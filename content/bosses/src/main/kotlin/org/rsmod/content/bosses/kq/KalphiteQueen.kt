@@ -12,6 +12,7 @@ import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.features.bossDropMultiplier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statSub
@@ -85,7 +86,8 @@ constructor(
             val hero = findHero(players)
             val at = npc.coords
             death.deathWithDrops(this)
-            hero?.let { dropConsumable(it, at) }
+            // One consumables roll per drop-table roll (the boss drop multiplier, default 1x).
+            hero?.let { h -> repeat(h.bossDropMultiplier.coerceAtLeast(1)) { dropConsumable(h, at) } }
             resetForm(npc)
         }
         BossArenas.onReset(KEY) { airborne.toList().forEach { resetForm(it) } }

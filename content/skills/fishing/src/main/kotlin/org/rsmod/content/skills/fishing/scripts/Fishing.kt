@@ -274,6 +274,20 @@ constructor(
             if (c.level == 0 && c.x in 2760..2800 && c.z in 3268..3300) {
                 diaries.complete(player, DiaryTask.ArdyFishingPlatform)
             }
+            // Kandarin Medium: "Catch and cook a Bass in Catherby." Step 1, the catch (the same
+            // Catherby shore bounds); the cooking (Cooking) completes it.
+            if (catch.fish == fishing_objs.raw_bass && c.x in 2830..2866 && c.z in 3416..3440) {
+                diaries.progressPart(player, DiaryTask.KandarinBass, part = 0, parts = 2)
+            }
+            // Western Medium: "Fish some Bass on Ape Atoll." (Quest Helper WesternMedium's apeAtoll
+            // zone, 2687-2817 x 2686-2814; its big net spots 0_42_42 and 0_43_42_memberfish)
+            if (catch.fish == fishing_objs.raw_bass && c.level == 0 && c.x in 2687..2817 && c.z in 2686..2814) {
+                diaries.complete(player, DiaryTask.WesternApeBass)
+            }
+            // Kandarin Hard: "Catch a Leaping Sturgeon." (anywhere, Wiki task text).
+            if (catch.fish == fishing_objs.leaping_sturgeon) {
+                diaries.complete(player, DiaryTask.KandarinSturgeon)
+            }
             // Karamja Easy: "Use the Fishing spots north of the banana plantation." (any catch;
             // authored bounds: Musa Point's spots, 2921-2926 x 3174-3181).
             if (c.x in 2915..2932 && c.z in 3168..3188) {
@@ -284,6 +298,8 @@ constructor(
             if (catch.fish == fishing_objs.raw_trout && c.x in 1255..1285 && c.z in 3695..3720) {
                 diaries.complete(player, DiaryTask.KourendTrout)
             }
+            // Karamja Medium: "Catch a karambwan."
+            if (catch.fish == fishing_objs.raw_karambwan) diaries.complete(player, DiaryTask.KaramjaKarambwan)
             advanceLesson(method)
             return
         }

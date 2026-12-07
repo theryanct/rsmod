@@ -1,0 +1,52 @@
+# Kandarin Hard (KandarinHardSpawns): the Shadow Dungeon's Shadow Hounds, Wiki "Shadow Hound"
+# LocLine (Shadow Dungeon, level 63, plane 0) points.
+
+# Wiki x=2717 y=5081.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_29_25'
+
+# Wiki x=2718 y=5108.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_30_52'
+
+# Wiki x=2721 y=5104.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_33_48'
+
+# Wiki x=2726 y=5091.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_38_35'
+
+# Wiki x=2731 y=5060.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_43_4'
+
+# Wiki x=2732 y=5073.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_44_17'
+
+# Wiki x=2740 y=5083.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_52_27'
+
+# Wiki x=2742 y=5103.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_54_47'
+
+# Wiki x=2747 y=5094.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_59_38'
+
+# Wiki x=2694 y=5067.
+[[spawn]]
+npc = 'shadow_dog_wild'
+coords = '0_42_79_6_11'

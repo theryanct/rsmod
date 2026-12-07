@@ -15696,6 +15696,9 @@ examine = 'Intimidating!'
 [[config]]
 npc = 'shadow_dog_wild'
 examine = 'Looks hungry!'
+attack_anim = 6562
+defend_anim = 6557
+death_anim = 6558
 
 [[config]]
 npc = 'secret_ghost_thief'
@@ -45633,10 +45636,16 @@ death_sound = 538
 [[config]]
 npc = 'venenatis_spiderling'
 examine = "It's more scared of you than you are of it... right?"
+attack_anim = 6249
+defend_anim = 6250
+death_anim = 6251
 
 [[config]]
 npc = 'spindel_spiderling'
 examine = "It's more scared of you than you are of it... right?"
+attack_anim = 6249
+defend_anim = 6250
+death_anim = 6251
 
 [[config]]
 npc = 'vetion_trans'

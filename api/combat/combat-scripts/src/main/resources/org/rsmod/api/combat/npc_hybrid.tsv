@@ -8,3 +8,8 @@ hybrid	sarachnis	10
 # Kalphite Queen: melee when adjacent, ranged/magic across her chamber (Wiki); both forms.
 hybrid	kalphite_queen	10
 hybrid	kalphite_flyingqueen	10
+# Callisto / Artio: melee when adjacent, ranged when he cannot reach the player (Wiki); the den.
+hybrid	callisto	10
+hybrid	callisto_singles	10
+hybrid	venenatis	10
+hybrid	venenatis_singles	10

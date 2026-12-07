@@ -20,6 +20,8 @@ internal object VarpBuilds : VarpBuilder() {
         build("diary_counts4")
         // Sir Renitee's family crest (1-16 = his list; 0 = not yet changed, the name-picked one) (world 65818).
         build("family_crest")
+        // Xeric's talisman charges (skilling 65589): lizardman fangs added, one per teleport.
+        build("xeric_talisman_charges")
 
         build("pk_prey1") { temporary = true }
         build("pk_prey2") { temporary = true }
@@ -79,6 +81,7 @@ internal object VarpBuilds : VarpBuilder() {
         // Bosses: difficulty, auto-prayer, drop multiplier (world 65813); tips seen (65814).
         build("feature_boss")
         build("boss_tips_seen")
+        build("boss_tips_seen_2") // 65817 (world range, given to skilling): boss tips bits 32-63.
         // Barrows run state (world 65815): tunnel brother, brothers spawned this run.
         build("barrows_run")
     }

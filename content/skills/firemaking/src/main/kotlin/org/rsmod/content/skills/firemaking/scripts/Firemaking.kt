@@ -139,6 +139,23 @@ constructor(
         diaries.complete(player, DiaryTask.FaladorTaverleyWillow)
     }
 
+    /**
+     * Western Medium: "Chop and burn some teak logs on Ape Atoll." Step 2: teak burnt on the island
+     * (Quest Helper's apeAtoll zone, 2687-2817 x 2686-2814) after teak was cut there (Woodcutting).
+     */
+    private fun ProtectedAccess.apeTeakDiary(log: ObjType) {
+        val task =
+            when (log) {
+                firemaking_objs.teak_logs -> DiaryTask.WesternApeTeak
+                // Western Hard: "Chop and burn some Mahogany logs on Ape Atoll." (same two steps)
+                firemaking_objs.mahogany_logs -> DiaryTask.WesternApeMahogany
+                else -> return
+            }
+        val c = player.coords
+        if (c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
+        if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
+    }
+
     private fun ProtectedAccess.feed(
         fire: BoundLocInfo,
         fireType: LocType,
@@ -174,6 +191,7 @@ constructor(
         varrockChurchYewDiary(job.log.obj)
         fremennikOakDiary(job.log.obj)
         taverleyWillowDiary(job.log.obj)
+        apeTeakDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
 
@@ -284,9 +302,22 @@ constructor(
         varrockChurchYewDiary(log.obj)
         fremennikOakDiary(log.obj)
         taverleyWillowDiary(log.obj)
+        apeTeakDiary(log.obj)
         resetAnim()
         stepAwayFromFire(tile)
         if (job.bowLesson) finishBowLesson(log)
+        if (job.bowLesson) seersMapleBowDiary(log.obj)
+    }
+
+    /**
+     * Kandarin Hard: "Burn some Maple logs with a bow in Seers' Village." (lit with a bow; Quest
+     * Helper KandarinHard's seers zone, 2682-2742 x 3455-3510).
+     */
+    private fun ProtectedAccess.seersMapleBowDiary(log: ObjType) {
+        if (log != firemaking_objs.maple_logs) return
+        val c = player.coords
+        if (c.level != 0 || c.x !in 2682..2742 || c.z !in 3455..3510) return
+        diaries.complete(player, DiaryTask.KandarinMapleBow)
     }
 
     /** OSRS order: west, then east, south, north. */

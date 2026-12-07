@@ -26,10 +26,23 @@ in that obj, api/shops ObjCurrencyShops).
 import json, os, re, sys, urllib.parse, urllib.request
 
 wiki_dir, sym_dir, dump_dir, out_path = sys.argv[1:5]
-titles = sys.argv[5:] or ["Dusuri's Star Shop", "Prospector Percy's Nugget Shop"]
+titles = sys.argv[5:] or [
+    "Dusuri's Star Shop", "Prospector Percy's Nugget Shop",
+    "Gabooty's Tai Bwo Wannai Cooperative", "Gabooty's Tai Bwo Wannai Drinky Store",
+]
 API = "https://oldschool.runescape.wiki/api.php"
 UA = {"User-Agent": "local-dev-tool/1.0 (personal offline project)"}
 MAX_RESTOCK_CYCLES = 65535
+# Owners with two stores name each store's op (Gabooty: "Trade-Co-op" / "Trade-Drinks"); default "Trade".
+# Stores whose cache inv name has no "shop" in it.
+STORE_INVS = {
+    "Gabooty's Tai Bwo Wannai Cooperative": "tai_bwo_wannai_cooperative",
+    "Gabooty's Tai Bwo Wannai Drinky Store": "tai_bwo_wannai_drinksies",
+}
+TRADE_OPS = {
+    "Gabooty's Tai Bwo Wannai Cooperative": "trade-co-op",
+    "Gabooty's Tai Bwo Wannai Drinky Store": "trade-drinks",
+}
 
 
 def page(title):
@@ -124,8 +137,19 @@ for internal, conf in objs.items():
 obj_id = {v: k for k, v in obj_sym.items()}
 
 
+# Wiki colour variants whose cache internal names use another word (villager clothing: the Wiki's
+# brown is tbw_villager_*_cream, pink is *_purple).
+COLOUR_ALIASES = {"brown": "cream", "pink": "purple"}
+
+
 def obj_named(name, prefer):
     cands = by_display.get(name.lower(), [])
+    variant = re.match(r"^(.*) \((\w+)\)$", name)
+    if not cands and variant:
+        # "Tribal top (brown)": the cache names it "Tribal top"; the variant word picks the obj.
+        colour = variant.group(2).lower()
+        want = COLOUR_ALIASES.get(colour, colour)
+        cands = [o for o in by_display.get(variant.group(1).lower(), []) if want in o.split("_")]
     if not cands:
         return None
     # A reused "cert_" obj (cert_arravshield1 is named "Coal bag" in the cache) loses to the real one.
@@ -148,18 +172,22 @@ for title in titles:
     sell, buy, delta = (int(head.get(k, d)) for k, d in (("sellmultiplier", 1000), ("buymultiplier", 1000), ("delta", 0)))
 
     owner = re.search(r"\|owner\s*=\s*\[\[([^\]|]+)", text).group(1)
-    ids = [int(i) for i in re.findall(r"\d+", re.search(r"\|id\s*=\s*([\d, ]+)", page(owner)).group(1))]
+    # Versioned infoboxes list |id1 = ... |id2 = ... (Gabooty) instead of one |id =.
+    ids = [int(i) for m in re.findall(r"\|id\d*\s*=\s*([\d, ]+)", page(owner)) for i in re.findall(r"\d+", m)]
     traders = []
     for i in ids:
         conf = npcs.get(npc_sym.get(i, ""), {})
         for op in range(1, 6):
-            if any(v.lower() == "trade" for v in conf.get("op%d" % op, [])):
+            if any(v.lower() == TRADE_OPS.get(title, "trade") for v in conf.get("op%d" % op, [])):
                 traders.append((npc_sym[i], op))
     if not traders:
         sys.exit("%s: no owner npc with a Trade op (%s)" % (title, ids))
 
     stock = []
-    for body in templates(text, "StoreLine"):
+    # A <tabber> of price tables (Gabooty: Default | Karamja gloves): the first table only.
+    heads = [m.start() for m in re.finditer(r"\{\{StoreTableHead", text)]
+    first = text[heads[0]:heads[1]] if len(heads) > 1 else text
+    for body in templates(first, "StoreLine"):
         f = fields(flat(body))
         # "Prospector helmet#Motherlode Mine": the page anchor names the variant, not the obj.
         obj = obj_named(f["name"].split("#")[0].strip(), prefer)
@@ -168,7 +196,7 @@ for title in titles:
         stock.append((obj, int(f["stock"]), min(int(f.get("restock") or 100), MAX_RESTOCK_CYCLES)))
 
     free = [(i, n) for i, n in inv_sym.items() if re.search(r"shop", n) and n not in used]
-    inv = max(free, key=lambda p: (len(words(p[1].replace("_", " ")) & prefer), p[0]))[1]
+    inv = STORE_INVS.get(title) or max(free, key=lambda p: (len(words(p[1].replace("_", " ")) & prefer), p[0]))[1]
     used.add(inv)
 
     out.append("\n" + "\t".join(map(str, ["shop", inv, len(stock), 0, sell, buy, delta, title, currency])) + "\n")

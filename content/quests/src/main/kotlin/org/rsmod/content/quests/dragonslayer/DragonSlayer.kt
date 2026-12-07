@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
@@ -86,7 +88,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * after a "hands you" / "You buy" box keeps what the box said.
  *
  * Approximate: the maze monsters' spawn tiles, the gangplank / beach / lair landing tiles.
- * Not done: the sawmill operator's planks, the Karamja secret passage, Klarense on Crandor, the
+ * The Karamja secret passage (the hidden wall) opens after the wreck. Not done: the sawmill
+ * operator's planks, Klarense on Crandor, the
  * other captains' refusals, Elvarg's head collection.
  */
 class DragonSlayer
@@ -98,7 +101,13 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val cutscenes: CutsceneRunner,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
+    /** Players who came through the secret wall from the Karamja side (Karamja Medium: Crandor). */
+    // transient: one dungeon walk (wall -> rope); a relog only means walking back through the wall,
+    // and the diary bit itself is a Perm varbit once the rope is climbed.
+    private val fromKaramja = HashSet<Int>()
+
     private val dialogue by lazy { QuestDialogue.load(DragonSlayer::class.java, "dragon_slayer") }
 
     private val voyageSpeakers: Map<String, NpcType> by lazy {
@@ -188,7 +197,8 @@ constructor(
 
         // Crandor
         onLocOpLabel(locTypes, Ds1Locs.volcano_hole, "Enter") { telejump(LAIR_ROPE) }
-        onLocOpLabel(locTypes, Ds1Locs.lair_rope, "Climb") { telejumpNear(VOLCANO_TOP) }
+        onLocOpLabel(locTypes, Ds1Locs.lair_rope, "Climb") { climbLairRope() }
+        onLocOpLabel(locTypes, Ds1Locs.secret_door, "Open") { secretDoor(it) }
         for (wall in Ds1Locs.lair_walls) {
             onLocOpLabel(locTypes, wall, "Climb-over") { passThroughWall(it) }
         }
@@ -196,6 +206,34 @@ constructor(
 
     private val ProtectedAccess.state: Int
         get() = player.questState(DRAGON_SLAYER)
+
+    /**
+     * The wall between the Karamja volcano dungeon and Crandor's (Wiki "Wall (Crandor and Karamja
+     * Dungeon)"): it opens once you have sailed to Crandor, from either side, and stays open.
+     * Karamja Medium: "Discover hidden wall in the dungeon below the volcano."
+     */
+    private suspend fun ProtectedAccess.secretDoor(wall: BoundLocInfo) {
+        val found = vars[Ds1VarBits.found_secret_door] != 0
+        if (!found && state < WRECKED) {
+            mes("You can't find a way to open this wall.") // Authored (not Wiki).
+            return
+        }
+        // The wall is on the south edge of its tile: the Karamja side is south.
+        val karamjaSide = player.coords.z < wall.coords.z
+        passThroughWall(wall)
+        if (!found) vars[Ds1VarBits.found_secret_door] = 1
+        diaries.complete(player, DiaryTask.KaramjaHiddenWall)
+        if (karamjaSide) fromKaramja += player.uid.packed else fromKaramja -= player.uid.packed
+    }
+
+    /**
+     * The rope up to Crandor. Karamja Medium: "Visit the Isle of Crandor via the dungeon below the
+     * volcano." (Wiki note: through the hidden wall from Karamja, past the lesser demons, up this rope.)
+     */
+    private fun ProtectedAccess.climbLairRope() {
+        telejumpNear(VOLCANO_TOP)
+        if (fromKaramja.remove(player.uid.packed)) diaries.complete(player, DiaryTask.KaramjaCrandor)
+    }
 
     private fun journalChecklist(player: Player): List<String> {
         val state = player.questState(DRAGON_SLAYER)
@@ -922,6 +960,8 @@ internal object Ds1Locs : LocReferences() {
     val ship_hole = find("dragonslayer_shiphole")
     val volcano_hole = find("dragon_slayer_qip_ruin_entrance")
     val lair_rope = find("dragon_slayer_qip_climbing_rope")
+    /** The hidden wall between the Karamja and Crandor dungeons (2836,9600). */
+    val secret_door = find("dragonsecretdoor")
     val lair_walls = listOf(find("dragon_slayer_qip_stalagtite_jump"))
 }
 
@@ -966,6 +1006,7 @@ internal object Ds1Varps : VarpReferences() {
 
 internal object Ds1VarBits : VarBitReferences() {
     val told_melzar = find("dragonslayer_instructions_melzar")
+    val found_secret_door = find("dragonslayer_crandor_found_secret_door")
     val told_oracle = find("dragonslayer_instructions_oracle")
     val told_wormbrain = find("dragonslayer_instructions_wormbrain")
     val told_ship = find("dragonslayer_instructions_ship")

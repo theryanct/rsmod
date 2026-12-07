@@ -2,6 +2,8 @@ package org.rsmod.content.skills.smithing.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseSmithingLvl
@@ -62,6 +64,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** One store slot: an ore (or coal) in the pot or a bar in the dispenser. */
     private class Slot(val key: String, val obj: ObjType, val varp: VarpType, val mirror: VarBitType)
@@ -276,6 +279,9 @@ constructor(
         startDialogue(npc) {
             if (player.baseSmithingLvl >= FREE_LEVEL) {
                 chatNpc(neutral, "You know your way around a forge. Use the furnace as you like.")
+                // Fremennik Hard: "Obtain the Blast Furnace Foreman's permission to use the Blast
+                // Furnace for free." (Wiki: 60 Smithing, then talk to him).
+                diaries.complete(player, DiaryTask.FremennikFreeBlastFurnace)
             } else {
                 chatNpc(neutral, "Below level $FREE_LEVEL Smithing you pay me ${"%,d".format(FEE)} coins for ten minutes on the furnace.")
             }
@@ -285,6 +291,7 @@ constructor(
     private suspend fun ProtectedAccess.payForeman(npc: Npc) {
         if (player.baseSmithingLvl >= FREE_LEVEL) {
             startDialogue(npc) { chatNpc(neutral, "You don't need to pay me; you're skilled enough already.") }
+            diaries.complete(player, DiaryTask.FremennikFreeBlastFurnace)
             return
         }
         if (invTotal(inv, BfObjs.coins) < FEE) {

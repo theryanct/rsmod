@@ -87,7 +87,7 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
 
     private suspend fun ProtectedAccess.orlando(npc: Npc) {
         // Varrock Hard: "Speak to Orlando Smith when you have achieved 153 Kudos."
-        if (MuseumKudos.get(player) >= HARD_KUDOS) diaries.complete(player, DiaryTask.VarrockKudos)
+        if (MuseumKudos.get(player) >= HARD_KUDOS) diaries.complete(player, DiaryTask.VarrockOrlandoKudos)
         when {
             player.vars[QuizVarBits.agreed] == 0 -> startDialogue(npc) { orlandoIntro() }
             player.vars[QuizVarBits.got_spiel] != 0 ->

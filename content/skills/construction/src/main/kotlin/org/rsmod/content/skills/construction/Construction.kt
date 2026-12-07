@@ -7,6 +7,8 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.interact.HeldSubOps
+import org.rsmod.api.player.interact.WornSubOps
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -23,12 +25,16 @@ import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onOpHeld3
+import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onOpWorn3
+import org.rsmod.api.script.onOpWorn4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.spells.MagicSpellRegistry
@@ -65,10 +71,14 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   door there are removed so the rooms connect (build mode keeps them: they don't block walking
  *   and are where rooms are built and removed).
  * - Build mode: "Build" on a door hotspot whose far side is empty offers the rooms (Wiki/cache
- *   level and coins, the Wiki's room count and yard size limits), then a facing if more than one
- *   keeps a door back through that doorway; on a doorway to an existing room it offers to remove
- *   that room (never the first garden, which holds the exit portal). The house is rebuilt and the
- *   player put back at the same spot.
+ *   level and coins, the Wiki's room count and yard size limits), then (Wiki "Player-owned
+ *   house": "the player will see a ghost version of the new room and will be able to rotate the
+ *   room to any desired rotation provided that the doorways line up") the room is shown unsaved
+ *   in build mode with Rotate clockwise / Rotate anticlockwise / Build / Cancel, turning only
+ *   through the facings that keep a door back through that doorway (a room built from stairs,
+ *   out of sight on another floor, keeps the facing text menu); on a doorway to an existing
+ *   room it offers to remove that room (never the first garden, which holds the exit portal).
+ *   The house is rebuilt and the player put back at the same spot.
  * - Furniture: "Build" on any hotspot offers that hotspot group's options (cache levels and
  *   materials, Wiki xp; hammer and saw), "Remove" (build mode) puts the hotspots back.
  *
@@ -212,6 +222,27 @@ constructor(
         for (doors in ConstructionComponents.options_doors) {
             onIfModalButton(doors) { mes("Door options aren't available yet; doorways have no doors.") } // Authored (not Wiki).
         }
+        // Wiki "Construction cape": unlimited teleports. "Tele to POH" (inventory op4, worn op4)
+        // lands inside the house; "Teleport" (op3) lists Home and the house portal towns, and its
+        // right-click sub-menu (inventory isubop3, worn sub-ops in the same order) goes straight
+        // there. Ryan 2026-12-06: the worn op did nothing.
+        for (cape in ConstructionObjs.construction_capes) {
+            onOpHeld4(cape) { capeTeleport(CAPE_HOME_INSIDE) }
+            onOpWorn4(cape) { capeTeleport(CAPE_HOME_INSIDE) }
+            onOpHeld3(cape) { capeTeleportMenu() }
+            onOpWorn3(cape) { capeTeleportMenu() }
+            HeldSubOps.register(cape) { _, label ->
+                val index = CAPE_DESTINATIONS.indexOfFirst { it.equals(label, ignoreCase = true) }
+                if (index < 0) return@register false
+                capeTeleport(index)
+                true
+            }
+            WornSubOps.register(cape) { _, op, subop ->
+                if (op != CAPE_TELEPORT_OP || subop !in CAPE_DESTINATIONS.indices) return@register false
+                capeTeleport(subop)
+                true
+            }
+        }
         val tab = ConstructionObjs.house_tab
         onOpHeldLabel(objTypes, tab, "Break") { breakTab(outside = false) }
         onOpHeldLabel(objTypes, tab, "Inside") { breakTab(outside = false) }
@@ -221,6 +252,7 @@ constructor(
             layout(player).count { it.room.key == "bedroom" && tier(player, it.slot, "bedroom", BED_GROUP) > 0 }
         }
         PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
+        PohHouseApi.inBuildMode = { player -> houses[player.uid.packed]?.buildMode == true }
         PohHouseApi.menageries = { player ->
             val house = houses[player.uid.packed]
             house?.rooms
@@ -410,6 +442,39 @@ constructor(
         if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = defaultBuildMode())
     }
 
+    private suspend fun ProtectedAccess.capeTeleportMenu() {
+        val picked = menu("Where would you like to teleport to?", hotkeys = true, choices = CAPE_DESTINATIONS)
+        if (picked in CAPE_DESTINATIONS.indices) capeTeleport(picked)
+    }
+
+    /**
+     * [index] into [CAPE_DESTINATIONS] (0 = Home: outside the player's own house portal), or
+     * [CAPE_HOME_INSIDE]. Aldarin and Prifddinas houses can't be reached here (no Varlamore
+     * portal, no Song of the Elves), so those refuse. Anim and graphic are the house teleport
+     * spell's (Authored: not the cape's own).
+     */
+    private suspend fun ProtectedAccess.capeTeleport(index: Int) {
+        val town =
+            when (index) {
+                CAPE_HOME_INSIDE, 0 -> null
+                else -> PohHouse.LOCATIONS.firstOrNull { it.label == CAPE_DESTINATIONS[index] }
+            }
+        if (index > 0 && (town == null || town.key == "prifddinas")) {
+            mes("You can't teleport there.") // Authored (not Wiki).
+            return
+        }
+        anim(ConstructionSeqs.cast_teleport)
+        spotanim(ConstructionSpots.teleport, height = TELEPORT_SPOT_HEIGHT)
+        delay(TELEPORT_DELAY)
+        resetAnim()
+        spotanim(null)
+        when {
+            index == CAPE_HOME_INSIDE -> enterHouse(buildMode = defaultBuildMode())
+            town == null -> telejump(PohHouse.location(player).outside)
+            else -> telejump(town.outside)
+        }
+    }
+
     private suspend fun ProtectedAccess.breakTab(outside: Boolean) {
         val slot = inv.indices.firstOrNull { inv[it]?.id == ConstructionObjs.house_tab.id } ?: return
         invDel(inv, ConstructionObjs.house_tab, count = 1, slot = slot)
@@ -443,8 +508,9 @@ constructor(
     }
 
     /** Builds the player's house region; null (with a message) when no region is free. */
-    private fun ProtectedAccess.buildHouse(player: Player, buildMode: Boolean): House? {
-        val rooms = layout(player)
+    /** [preview]: an unsaved room shown in the house (the room-build ghost); never in the varps. */
+    private fun ProtectedAccess.buildHouse(player: Player, buildMode: Boolean, preview: Placed? = null): House? {
+        val rooms = layout(player) + listOfNotNull(preview)
         val region = regionRepo.add(template(rooms, PohHouse.style(player)))
         if (region == null) {
             mes("Your house can't be loaded right now. Try again in a few seconds.")
@@ -589,13 +655,19 @@ constructor(
     }
 
     /** Rebuilds the house after a layout change and puts the player back on the same tile. */
-    private fun ProtectedAccess.rebuild(old: House, at: CoordGrid = player.coords, buildMode: Boolean = old.buildMode) {
+    private fun ProtectedAccess.rebuild(
+        old: House,
+        at: CoordGrid = player.coords,
+        buildMode: Boolean = old.buildMode,
+        preview: Placed? = null,
+    ) {
         val dx = at.x - old.region.southWest.x
         val dz = at.z - old.region.southWest.z
         val dl = at.level - old.region.southWest.level
-        val house = buildHouse(player, buildMode) ?: return
+        val house = buildHouse(player, buildMode, preview) ?: return
         val back = house.region.southWest.translate(dx, dz, dl)
         telejump(back)
+        // Every rebuild is a new region: pets and the servant (clear-then-spawn hooks) follow it.
         for (hook in PohHouseApi.onEnter) hook(player, back)
     }
 
@@ -719,26 +791,70 @@ constructor(
             mes("A ${room.name.lowercase()} has no door that could face that doorway.")
             return
         }
-        val rotation =
-            if (rotations.size == 1 || room.doors.size == 4) {
-                rotations.first()
-            } else {
-                val facing =
-                    rotations.map { r ->
-                        "Doors: " + room.doors(r).sorted().joinToString(", ") { EDGE_NAMES[it] }
-                    }
-                rotations.getOrNull(menu("Which way should it face?", hotkeys = false, choices = facing))
-                    ?: return
-            }
         val slot =
             (0 until ConstructionData.MAX_SLOTS).firstOrNull { s -> house.rooms.none { it.slot == s } }
                 ?: return
+        val rotation =
+            when {
+                fromEdge != null -> previewRotation(house, Placed(slot, x, z, room, rotations.first(), floor), rotations)
+                rotations.size == 1 || room.doors.size == 4 -> rotations.first()
+                else -> {
+                    val facing =
+                        rotations.map { r ->
+                            "Doors: " + room.doors(r).sorted().joinToString(", ") { EDGE_NAMES[it] }
+                        }
+                    rotations.getOrNull(menu("Which way should it face?", hotkeys = false, choices = facing))
+                }
+            } ?: return
+        // The coins may have gone while the preview was up (the inventory is still usable).
+        if (invTotal(inv, ConstructionObjs.coins) < room.coins) {
+            mes("You need ${"%,d".format(room.coins)} coins to build a ${room.name.lowercase()}.")
+            return
+        }
         invDel(inv, ConstructionObjs.coins, room.coins)
         setSlot(player, slot, x, z, room, rotation)
         setFloor(player, slot, floor)
         VarPlayerIntMapSetter.set(player, ConstructionVarps.furniture[slot], 0)
         mes("You build a ${room.name.lowercase()}.")
-        rebuild(house)
+        // A preview rebuilt the house: put the player back relative to the live one.
+        rebuild(houses[player.uid.packed] ?: house)
+    }
+
+    /**
+     * The room-build ghost: [ghost] shown unsaved in the house, turned through [rotations] (quarter
+     * turns clockwise, the ones that keep a door back through the doorway) until Build (its
+     * rotation) or Cancel (null, the house shown again without it). Option text authored (the
+     * Wiki only says the room can be rotated before it is built).
+     */
+    private suspend fun ProtectedAccess.previewRotation(house: House, ghost: Placed, rotations: List<Int>): Int? {
+        var index = 0
+        var shown = false
+        try {
+            while (true) {
+                val rotation = rotations[index]
+                val live = houses[player.uid.packed] ?: house
+                rebuild(live, preview = Placed(ghost.slot, ghost.x, ghost.z, ghost.room, rotation, ghost.floor))
+                shown = true
+                val picked =
+                    menu(
+                        "Select an Option",
+                        hotkeys = false,
+                        choices = listOf("Rotate clockwise", "Rotate anticlockwise", "Build", "Cancel"),
+                    )
+                when (picked) {
+                    0 -> index = (index + 1) % rotations.size
+                    1 -> index = (index + rotations.size - 1) % rotations.size
+                    2 -> {
+                        shown = false
+                        return rotation
+                    }
+                    else -> return null
+                }
+            }
+        } finally {
+            // Cancel, or the menu closed (walked off, logged out): the ghost goes. Never saved.
+            if (shown) houses[player.uid.packed]?.let { runCatching { rebuild(it) } }
+        }
     }
 
     /** The Wiki's yard limit: every room inside a [size] x [size] square. */
@@ -924,6 +1040,8 @@ constructor(
             if (farmingNeeded(furniture) > 0) statAdvance(stats.farming, furniture.xp * xpMods.get(player, stats.farming))
         }
         mes("You build a ${furniture.name.lowercase()}.")
+        // Western Hard: "Build an Isafdar painting in your POH Quest hall." (flatpacks count too)
+        if (room == "questhall" && furniture.name == "Isafdar") diaries.complete(player, DiaryTask.WesternIsafdarPainting)
     }
 
     /** Puts [furniture] (or the hotspots back, when null) on every tile of the group. */
@@ -1116,6 +1234,13 @@ constructor(
 }
 
 private const val TELEPORT_DELAY = 3
+
+/** The cape's Teleport sub-menu (cache isubop3 of skillcape_construction), in order. */
+private val CAPE_DESTINATIONS =
+    listOf("Home", "Rimmington", "Taverley", "Pollnivneach", "Hosidius", "Aldarin", "Rellekka", "Brimhaven", "Yanille", "Prifddinas")
+private const val CAPE_HOME_INSIDE = -1
+/** The worn "Teleport" op (If3Button op 3: op 1 Remove, op 2 Boost, op 3 Teleport, op 4 Tele to POH). */
+private const val CAPE_TELEPORT_OP = 3
 private const val TELEPORT_SPOT_HEIGHT = 92
 
 /** Beside the Rimmington house portal (the tablet's "Outside"). */

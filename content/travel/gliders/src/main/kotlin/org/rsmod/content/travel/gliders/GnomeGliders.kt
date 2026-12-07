@@ -2,6 +2,8 @@ package org.rsmod.content.travel.gliders
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.isNpcOpBound
@@ -40,8 +42,11 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  */
 class GnomeGliders
 @Inject
-constructor(private val npcTypes: NpcTypeList, private val collision: CollisionFlagMap) :
-    PluginScript() {
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     private val logger = InlineLogger()
 
     override fun ScriptContext.startup() {
@@ -99,6 +104,10 @@ constructor(private val npcTypes: NpcTypeList, private val collision: CollisionF
             sailTo(arrival, fare = 0, message = "You board the glider.", collision = collision)
         if (!flown) return
         VarPlayerIntMapSetter.set(player, GliderVarBits.previous, dest.index)
+        // Western Medium: "Travel to the Feldip Hills by Gnome Glider."
+        if (dest == Glider.LemantollyUndri) diaries.complete(player, DiaryTask.WesternGliderFeldip)
+        // Karamja Medium: "Use the gnome glider to travel to Karamja."
+        if (dest == Glider.Gandius) diaries.complete(player, DiaryTask.KaramjaGlider)
         if (dest == Glider.LemantoAndra) {
             mes("The glider becomes uncontrollable and crash-lands west of the Digsite!")
         }

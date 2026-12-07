@@ -39,6 +39,11 @@ MAP_FIXES = {
     "brother_jered": 1,
     # Port Sarim pier: r=12 walked him onto the water-side deck tiles (fix/world-customs-wander).
     "customs_officer": 2,
+    # Pier sweep (12-06): Talk-to npcs on a dock whose Wiki square (r 6-13) reaches off it; the
+    # spawn's 7x7 is mostly water (tools: water overlays 441/443/5 around the spawn).
+    "captain_shanks": 2,
+    "piscarilius_dockmaster": 2,
+    "zeah_dock_captain_janaway": 2,
 }
 # A pin on an animal's page marks where it spawns, not that it stands still (Badger, Morytania
 # spiders, Dog, enclosure sheep all roam in OSRS); monster pages likewise. Those pins are ambiguous.

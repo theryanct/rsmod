@@ -79,6 +79,8 @@ constructor(
         mes("You charge the orb with the power of ${orb.name}.")
         // Wilderness Medium: "Charge an Earth Orb." (the earth obelisk is in the Wilderness).
         if (orb.name == "earth") diaries.complete(player, DiaryTask.WildernessEarthOrb)
+        // Kandarin Hard: "Charge a Water Orb."
+        if (orb.orb == OrbObjs.water_orb) diaries.complete(player, DiaryTask.KandarinWaterOrb)
         delay(6)
     }
 }

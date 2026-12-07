@@ -16,6 +16,10 @@ internal typealias cooking_locs = CookingLocs
 internal object CookingObjs : ObjReferences() {
     val gauntlets_of_cooking = find("gauntlets_of_cooking")
     val bread = find("bread")
+    val bass = find("bass")
+    val spider_on_stick = find("tbw_spider_on_stick_cooked")
+    val spider_on_shaft = find("tbw_spider_on_shaft_cooked")
+    val monkfish = find("monkfish")
 
     val byName: Map<String, ObjType> = CookingData.objNames.associateWith { find(it) }
 }

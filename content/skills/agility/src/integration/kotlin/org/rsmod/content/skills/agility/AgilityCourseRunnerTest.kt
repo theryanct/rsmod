@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.minigamePoints
@@ -232,6 +233,11 @@ class AgilityCourseRunnerTest {
         runGameTest(Agility::class, GenericObstacles::class) {
             player.setFeature(Feature.MarksOfGracePerLap, marksPerLap)
             CourseRun(this, map, mapLocs, key, types, marksPerLap).lap()
+            // Kandarin Medium: "Complete a lap of the Barbarian agility course." (QH bit 12).
+            if (key == "barbarian") {
+                val bits = AchievementDiaries().taskBits(player, DiaryRegion.Kandarin)
+                check(bits and (1L shl DiaryTask.KandarinBarbarianAgility.bit) != 0L) { "barbarian lap: Kandarin bits $bits" }
+            }
         }
     }
 

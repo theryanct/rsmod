@@ -59,6 +59,8 @@ constructor(private val collision: CollisionFlagMap, private val diaries: Achiev
         telejump(arrival(dest.coords))
         // Varrock Medium: "Use the spirit tree north of Varrock." (travelling from the Grand Exchange tree).
         if (here.chebyshevDistance(GRAND_EXCHANGE_TREE) <= NEAR) diaries.complete(player, DiaryTask.VarrockSpiritTree)
+        // Western Medium: "Travel to the Gnome Stronghold by Spirit Tree."
+        if (dest.name == SpiritTreeData.GNOME_STRONGHOLD) diaries.complete(player, DiaryTask.WesternSpiritTree)
     }
 
     /** The player's farmed spirit trees that are grown and health-checked. */
@@ -95,11 +97,13 @@ constructor(private val collision: CollisionFlagMap, private val diaries: Achiev
 internal object SpiritTreeData {
     class Destination(val name: String, val coords: CoordGrid)
 
+    const val GNOME_STRONGHOLD = "Gnome Stronghold"
+
     /** Static trees (tiles from the cache map scan). */
     val network: List<Destination> =
         listOf(
             Destination("Tree Gnome Village", CoordGrid(2543, 3168, 0)),
-            Destination("Gnome Stronghold", CoordGrid(2460, 3445, 0)),
+            Destination(GNOME_STRONGHOLD, CoordGrid(2460, 3445, 0)),
             Destination("Battlefield of Khazard", CoordGrid(2555, 3260, 0)),
             Destination("Grand Exchange", CoordGrid(3184, 3509, 0)),
             Destination("Feldip Hills", CoordGrid(2486, 2850, 0)),

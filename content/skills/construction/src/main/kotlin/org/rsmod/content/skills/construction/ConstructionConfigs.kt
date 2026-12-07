@@ -37,6 +37,7 @@ internal object ConstructionLocs : LocReferences() {
 }
 
 internal object ConstructionObjs : ObjReferences() {
+    val construction_capes = listOf(find("skillcape_construction"), find("skillcape_construction_trimmed"))
     val hammer = find("hammer")
     val saw = find("poh_saw")
     val coins = find("coins")

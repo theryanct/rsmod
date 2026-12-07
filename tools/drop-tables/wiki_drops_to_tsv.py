@@ -8,7 +8,7 @@ Args: drops_pages.json item_ids.json obj.sym npc.sym out.tsv log.tsv spawns.toml
 Only npcs that appear in the given spawn files get a table. Per wiki page, drops are grouped by
 the DropsTableHead `dropversion` (e.g. "Drop table 1"); each infobox version's `dropversion` picks
 its table (default: the page's first table). Section headings decide how a line rolls:
-  "100%"/rarity Always -> always; "Tertiary" or "Pre-roll" -> independent roll; anything else -> main table
+  "100%"/rarity Always -> always; "Tertiary", "Pre-roll" or "Secondary" -> independent roll; anything else -> main table
 (one roll, the remainder is nothing). {{GemDropTable|r}}, {{RareDropTable|r}} and DropsLines named
 after the shared tables become main-table slots that roll the shared table.
 
@@ -96,6 +96,8 @@ DROP_TABLE_PAGE_SECTIONS = {
     "uncommonseed": "Uncommon seed drop table", "allotmentseed": "Allotment seed drop table",
     "treeherbseed": "Tree-herb seed drop table",
 }
+# Sections that are an extra roll without saying so in the heading (the page text does).
+EXTRA_ROLL_SECTIONS = {("Artio", "supplies"), ("Spindel", "supplies")}
 log, stats = [], Counter()
 
 
@@ -231,7 +233,11 @@ def build_table(lines, page):
             continue
         # "Pre-roll" items (Brutus, Vorkath, ...) roll on their own before the main table: kept as
         # independent rolls (a pre-roll hit does not skip the main roll here).
-        tert = "tertiary" in section.lower() or "pre-roll" in section.lower()
+        # A "Secondary Supply roll" (Callisto; Artio's "Supplies": "a 1/3 chance to receive a supply
+        # drop in addition to the regular drops") is its own roll, not part of the main table:
+        # kept as independent rolls too (six lines at 1/18 each, so about one in three kills).
+        tert = (any(w in section.lower() for w in ("tertiary", "pre-roll", "secondary"))
+                or (page, section.lower()) in EXTRA_ROLL_SECTIONS)
         if tert and r == "always":
             stats["conditional"] += 1; log.append((page, name, "skipped conditional tertiary (Always)", section)); continue
         oid = obj_id(name)
@@ -261,6 +267,15 @@ def infobox_versions(text):
 
 
 def fmt_entry(e): return f"{e[0]}\t{e[1]}\t{e[2]}\t{int(e[3])}"
+
+
+# Ryan (12-06): chest uniques moved to the boss's own drop (no chests, no keys). Wiki page ->
+# extra tertiary rows (obj id, min, max, noted, rate): the chest's 1/118 rolled independently of
+# the boss table, so it doesn't reshape the main table.
+EXTRA_TERTIARY = {
+    "Obor": [((20756, 1, 1, False), Fraction(1, 118))],  # hillgiant_boss_club, Chest (Obor's lair)
+    "Bryophyta": [((22372, 1, 1, False), Fraction(1, 118))],  # gb_moss_essence, Chest (Bryophyta's lair)
+}
 
 
 def write_table(w, always, main, tertiary, title):
@@ -321,6 +336,7 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
             if not npcs: continue
             wildy_before = stats["wilderness_only"]
             a, m, t = build_table(by_dv[dv], title)
+            t = t + EXTRA_TERTIARY.get(title, [])
             only_wildy = stats["wilderness_only"] > wildy_before and not (a or m or t)
             if not only_wildy and not (a or m) and (unexpanded or not t):
                 # The main table lives in a template we could not expand: emit no table so the npc

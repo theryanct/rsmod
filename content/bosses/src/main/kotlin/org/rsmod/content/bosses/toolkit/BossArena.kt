@@ -5,7 +5,9 @@ import jakarta.inject.Inject
 import org.rsmod.api.death.BossRewards
 import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -141,6 +143,9 @@ constructor(
 
     /* Exit: `kind = "loc_op"` -> optional message, land outside, then the boss's exit hooks. */
 
+    /** Exit loc ops bound by [bindExit] -> the specs sharing them. */
+    private val sharedExits = HashMap<Pair<Int, Int>, MutableList<BossSpec>>()
+
     private fun ScriptContext.bindExit(spec: BossSpec) {
         val exit = spec.arena.exit
         if (exit["kind"] != "loc_op") return
@@ -152,8 +157,18 @@ constructor(
             val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
             val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
             if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
+            // One exit loc in several arenas (Callisto's and Artio's caves): one binding, which
+            // leaves by the arena the player stands in.
+            val shared = sharedExits[loc.id to op]
+            if (shared != null) {
+                shared += spec
+                continue
+            }
             if (isLocOpBound(loc, op)) error("boss spec ${spec.key}: loc '$name' op '$label' bound twice")
-            val leave: ProtectedAccess.() -> Unit = { leaveVia(spec) }
+            val specs = mutableListOf(spec).also { sharedExits[loc.id to op] = it }
+            val leave: ProtectedAccess.() -> Unit = {
+                leaveVia(specs.firstOrNull { it.contains(player.coords) } ?: specs.first())
+            }
             when (op) {
                 1 -> onOpLoc1(loc) { leave() }
                 2 -> onOpLoc2(loc) { leave() }
@@ -210,7 +225,24 @@ constructor(
                 ?: error("boss spec ${spec.key}: no stat '${m.groupValues[1]}'")
             if (player.statBase(stat) < m.groupValues[2].toInt()) return false
         }
+        // `requires.diary = "<region>_<tier>"` (e.g. "wilderness_medium"): that tier complete. Only
+        // enforced with `diary_live = true`, set once the diary tier is built (manager 2026-12-07:
+        // a gate on an unbuilt diary would lock the boss away).
+        val diary = spec.arena.requires["diary"] as? String
+        if (diary != null && spec.arena.requires["diary_live"] == true) {
+            val (region, tier) = diaryTier(spec.key, diary)
+            if (!diaries.tierComplete(player, region, tier)) return false
+        }
         return true
+    }
+
+    private fun diaryTier(key: String, diary: String): Pair<DiaryRegion, DiaryTier> {
+        val region = DiaryRegion.entries.firstOrNull { diary.startsWith(it.name.lowercase() + "_") }
+            ?: error("boss spec $key: bad requires.diary '$diary'")
+        val tierName = diary.removePrefix(region.name.lowercase() + "_")
+        val tier = DiaryTier.entries.firstOrNull { it.name.equals(tierName, ignoreCase = true) }
+            ?: error("boss spec $key: bad requires.diary '$diary'")
+        return region to tier
     }
 
     /** A fight can be on: always for a static arena, only with its boss out for an on-entry one. */

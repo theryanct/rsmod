@@ -99,6 +99,11 @@ constructor(
             if (label.equals("Swing-on", ignoreCase = true) && d.level == 0 && d.x in 2700..2706 && d.z in 3200..3212) {
                 diaries.complete(player, DiaryTask.KaramjaRopeSwing)
             }
+            // Karamja Medium: "Climb the stairs within Brimhaven Dungeon." (the dungeon's two
+            // staircases: karam_dungeon_cavestairs* rows, either way).
+            if (type.internalName?.startsWith("karam_dungeon_cavestairs") == true) {
+                diaries.complete(player, DiaryTask.KaramjaStairs)
+            }
         }
     }
 }

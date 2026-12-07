@@ -88,8 +88,8 @@ public class AchievementDiaries @Inject constructor() {
      * `diary_counts2`), bits (N % 8) * 4. Slots 0-7 are where they always were (saves load as-is).
      */
     private fun slotOf(task: DiaryTask): Pair<VarpType, Int> {
-        val slot = COUNTED.indexOf(task)
-        require(slot >= 0) { "$task has no counter slot" }
+        val slot = COUNTED_SLOTS[task]
+        requireNotNull(slot) { "$task has no counter slot" }
         val varp = DiaryVarps.countVarps.getOrNull(slot / SLOTS_PER_VARP)
         checkNotNull(varp) { "$task: counter slot $slot is past the counts varps" }
         return varp to (slot % SLOTS_PER_VARP) * COUNTER_BITS
@@ -174,32 +174,49 @@ public class AchievementDiaries @Inject constructor() {
         public val COUNTER_CAPACITY: Int
             get() = DiaryVarps.countVarps.size * SLOTS_PER_VARP
 
-        /** Varp-bit tasks counted in `diary_counts` (never reorder or insert: slots are saved; append only, 8 slots per counts varp). */
-        /** A null keeps a slot another branch has claimed (skilling's Kandarin Medium 7-8, WesternApeTeak 9). */
-        public val COUNTED: List<DiaryTask?> =
-            listOf(
-                DiaryTask.FremennikRockCrabs,
-                DiaryTask.FremennikSnapeGrass,
-                DiaryTask.KandarinFlax,
+        /**
+         * Varp-bit tasks counted in `diary_counts`, by explicit slot (slots are saved: never move or
+         * reuse one; 8 per counts varp, slot / 8 picks the varp). Explicit so branches merged in any
+         * order can't shift a slot; claim new slots through world (skilling + world, 2026-12-07).
+         */
+        public val COUNTED_SLOTS: Map<DiaryTask, Int> =
+            mapOf(
+                DiaryTask.FremennikRockCrabs to 0,
+                DiaryTask.FremennikSnapeGrass to 1,
+                DiaryTask.KandarinFlax to 2,
                 // A part mask, not a count (progressPart).
-                DiaryTask.KandarinElementals,
-                DiaryTask.WildernessSpiderEggs,
-                DiaryTask.DesertClay,
-                DiaryTask.DesertPotatoCacti,
-                null, // 7: KandarinSuperAntipoison (skilling, Kandarin Medium)
-                null, // 8: KandarinBass (skilling, Kandarin Medium)
-                null, // 9: WesternApeTeak (skilling)
-                // A part mask: Flap, Slap Head, Idea, Stamp performed (progressPart).
-                DiaryTask.VarrockStrongholdEmotes,
-                // A part mask: yew logs chopped in Varrock (0), then burned atop the church (1).
-                DiaryTask.VarrockChurchYew,
-                null, // 12: KandarinYewLongbow (skilling, Kandarin Hard)
-                null, // 13: KandarinGraniteBody (skilling, Kandarin Hard)
-                null, // 14: FremennikJatizsoAddy (skilling, Fremennik Hard)
-                null, // 15: WesternApeMahogany (skilling, Western Hard)
-                // 16 (diary_counts3): a part mask: crafted (0), strung (1), enchanted (2) in Lumbridge.
-                DiaryTask.LumbAmuletOfPower,
+                DiaryTask.KandarinElementals to 3,
+                DiaryTask.WildernessSpiderEggs to 4,
+                DiaryTask.DesertClay to 5,
+                DiaryTask.DesertPotatoCacti to 6,
+                // Part masks of two-step tasks (Kandarin Medium: the unfinished potion / the bass
+                // caught, then the finished potion / the bass cooked).
+                DiaryTask.KandarinSuperAntipoison to 7,
+                DiaryTask.KandarinBass to 8,
+                // Western Medium: the teak chopped on Ape Atoll, then burnt there.
+                DiaryTask.WesternApeTeak to 9,
+                // Kandarin Hard: yew logs chopped in Seers' Village, then the longbow strung there;
+                // the granite body bought from Commander Connad, then equipped.
+                DiaryTask.KandarinYewLongbow to 12,
+                DiaryTask.KandarinGraniteBody to 13,
+                // Fremennik Hard: adamantite ores mined on Jatizso (a count, to 5).
+                DiaryTask.FremennikJatizsoAddy to 14,
+                // Western Hard: mahogany chopped on Ape Atoll, then burnt there (part mask).
+                DiaryTask.WesternApeMahogany to 15,
+                // Varrock Medium: the Stronghold emotes performed (part mask: Flap, Slap Head, Idea, Stamp).
+                DiaryTask.VarrockStrongholdEmotes to 10,
+                // Varrock Hard: yew logs chopped in Varrock (0), then burned atop the church (1) (part mask).
+                DiaryTask.VarrockChurchYew to 11,
+                // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
+                DiaryTask.LumbAmuletOfPower to 16,
             )
+
+        /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
+        public val RESERVED_SLOTS: Map<Int, String> =
+            emptyMap()
+
+        /** The counted tasks in slot order (tests; the slot itself is [COUNTED_SLOTS]). */
+        public val COUNTED: List<DiaryTask> = COUNTED_SLOTS.entries.sortedBy { it.value }.map { it.key }
     }
 }
 
@@ -423,7 +440,7 @@ public enum class DiaryTask(
     VarrockAgility(DiaryRegion.Varrock, DiaryTier.Medium, 28, "Complete a lap of the Varrock Agility course."),
     // Varrock Hard (Wiki order; real bits 29-38 per Quest Helper VarrockHard: 32+ in the second varp).
     VarrockSpottierCape(DiaryRegion.Varrock, DiaryTier.Hard, 29, "Trade furs with the Fancy Dress Seller for a spottier cape and equip it."),
-    VarrockKudos(DiaryRegion.Varrock, DiaryTier.Hard, 30, "Speak to Orlando Smith when you have achieved 153 Kudos."),
+    VarrockOrlandoKudos(DiaryRegion.Varrock, DiaryTier.Hard, 30, "Speak to Orlando Smith when you have achieved 153 Kudos."),
     VarrockWakaEdgeville(DiaryRegion.Varrock, DiaryTier.Hard, 31, "Make a Waka Canoe near Edgeville."),
     VarrockPaddewwa(DiaryRegion.Varrock, DiaryTier.Hard, 32, "Teleport to Paddewwa."),
     VarrockSkullSceptre(DiaryRegion.Varrock, DiaryTier.Hard, 33, "Teleport to Barbarian Village with a Skull sceptre."),
@@ -495,6 +512,27 @@ public enum class DiaryTask(
     KaramjaSeaweed(DiaryRegion.Karamja, DiaryTier.Easy, 7, "Collect 5 seaweed from anywhere on Karamja.", target = 5),
     KaramjaTzhaar(DiaryRegion.Karamja, DiaryTier.Easy, 8, "Attempt the TzHaar Fight Pits or Fight Cave."),
     KaramjaJogre(DiaryRegion.Karamja, DiaryTier.Easy, 9, "Kill a Jogre in the Pothole dungeon."),
+    // Karamja Medium (Wiki order). One cache varbit per task (atjun_med_*, Quest Helper
+    // KaramjaMedium); [bit] only orders them after Easy's (synthetic taskBits).
+    KaramjaArenaTicket(DiaryRegion.Karamja, DiaryTier.Medium, 10, "Claim a ticket from the Agility Arena in Brimhaven."),
+    KaramjaHiddenWall(DiaryRegion.Karamja, DiaryTier.Medium, 11, "Discover hidden wall in the dungeon below the volcano."),
+    KaramjaCrandor(DiaryRegion.Karamja, DiaryTier.Medium, 12, "Visit the Isle of Crandor via the dungeon below the volcano."),
+    KaramjaCart(DiaryRegion.Karamja, DiaryTier.Medium, 13, "Use Vigroy and Hajedy's cart service."),
+    KaramjaCleanup(DiaryRegion.Karamja, DiaryTier.Medium, 14, "Earn 100% favour in the village of Tai Bwo Wannai."),
+    KaramjaSpider(DiaryRegion.Karamja, DiaryTier.Medium, 15, "Cook a spider on a stick."),
+    KaramjaLadyOfTheWaves(DiaryRegion.Karamja, DiaryTier.Medium, 16, "Charter the Lady of the Waves from Cairn Isle to Port Khazard."),
+    KaramjaTeak(DiaryRegion.Karamja, DiaryTier.Medium, 17, "Cut a log from a teak tree."),
+    KaramjaMahogany(DiaryRegion.Karamja, DiaryTier.Medium, 18, "Cut a log from a mahogany tree."),
+    KaramjaKarambwan(DiaryRegion.Karamja, DiaryTier.Medium, 19, "Catch a karambwan."),
+    KaramjaMachete(DiaryRegion.Karamja, DiaryTier.Medium, 20, "Exchange gems for a machete."),
+    KaramjaGlider(DiaryRegion.Karamja, DiaryTier.Medium, 21, "Use the gnome glider to travel to Karamja."),
+    KaramjaFruitTree(DiaryRegion.Karamja, DiaryTier.Medium, 22, "Grow a healthy fruit tree in the patch near Brimhaven."),
+    KaramjaGraahk(DiaryRegion.Karamja, DiaryTier.Medium, 23, "Trap a horned graahk."),
+    KaramjaVines(DiaryRegion.Karamja, DiaryTier.Medium, 24, "Chop the vines to gain deeper access to Brimhaven Dungeon."),
+    KaramjaLava(DiaryRegion.Karamja, DiaryTier.Medium, 25, "Cross the lava using the stepping stones within Brimhaven Dungeon."),
+    KaramjaStairs(DiaryRegion.Karamja, DiaryTier.Medium, 26, "Climb the stairs within Brimhaven Dungeon."),
+    KaramjaShipyardCharter(DiaryRegion.Karamja, DiaryTier.Medium, 27, "Charter a ship from the shipyard in the far east of Karamja."),
+    KaramjaRedTopaz(DiaryRegion.Karamja, DiaryTier.Medium, 28, "Mine a red topaz from a gem rock."),
     // Kandarin Easy (Wiki order; real bits 1-11 per Quest Helper KandarinEasy).
     KandarinMackerel(DiaryRegion.Kandarin, DiaryTier.Easy, 1, "Catch a Mackerel at Catherby."),
     KandarinCandle(DiaryRegion.Kandarin, DiaryTier.Easy, 2, "Buy a candle from the candle maker in Catherby."),
@@ -507,6 +545,33 @@ public enum class DiaryTask(
     KandarinStew(DiaryRegion.Kandarin, DiaryTier.Easy, 9, "Buy a stew from the Seers' Village pub."),
     KandarinSherlock(DiaryRegion.Kandarin, DiaryTier.Easy, 10, "Speak to Sherlock between the Sorcerer's Tower and Keep Le Faye."),
     KandarinLogShortcut(DiaryRegion.Kandarin, DiaryTier.Easy, 11, "Cross the Coal truck log shortcut."),
+    // Kandarin Medium (Wiki order; real bits 12-25 per Quest Helper KandarinMedium).
+    KandarinBarbarianAgility(DiaryRegion.Kandarin, DiaryTier.Medium, 12, "Complete a lap of the Barbarian agility course."),
+    KandarinSuperAntipoison(DiaryRegion.Kandarin, DiaryTier.Medium, 13, "Create a Super Antipoison potion from scratch in the Seers/Catherby Area."),
+    KandarinRangingGuild(DiaryRegion.Kandarin, DiaryTier.Medium, 14, "Enter the Ranging guild."),
+    KandarinGrapple(DiaryRegion.Kandarin, DiaryTier.Medium, 15, "Use the grapple shortcut to get from the water obelisk to Catherby shore."),
+    KandarinBass(DiaryRegion.Kandarin, DiaryTier.Medium, 16, "Catch and cook a Bass in Catherby."),
+    KandarinCamelotTeleport(DiaryRegion.Kandarin, DiaryTier.Medium, 17, "Teleport to Camelot."),
+    KandarinMapleShortbow(DiaryRegion.Kandarin, DiaryTier.Medium, 18, "String a Maple shortbow in Seers' Village bank."),
+    KandarinLimpwurt(DiaryRegion.Kandarin, DiaryTier.Medium, 19, "Pick some Limpwurt root from the farming patch in Catherby."),
+    KandarinMindHelmet(DiaryRegion.Kandarin, DiaryTier.Medium, 20, "Create a Mind helmet."),
+    KandarinFireGiant(DiaryRegion.Kandarin, DiaryTier.Medium, 21, "Kill a Fire Giant inside Baxtorian Waterfall."),
+    KandarinBarbarianAssault(DiaryRegion.Kandarin, DiaryTier.Medium, 22, "Complete a wave of Barbarian Assault."),
+    KandarinHemensterChest(DiaryRegion.Kandarin, DiaryTier.Medium, 23, "Steal from the chest in Hemenster."),
+    KandarinFairyRing(DiaryRegion.Kandarin, DiaryTier.Medium, 24, "Travel to McGrubor's Wood by Fairy Ring."),
+    KandarinCoal(DiaryRegion.Kandarin, DiaryTier.Medium, 25, "Mine some coal near the coal trucks."),
+    // Kandarin Hard (Wiki order; real bits 26-31 then varp 2 bits 0-4 per Quest Helper KandarinHard).
+    KandarinSturgeon(DiaryRegion.Kandarin, DiaryTier.Hard, 26, "Catch a Leaping Sturgeon."),
+    KandarinSeersRooftop(DiaryRegion.Kandarin, DiaryTier.Hard, 27, "Complete a lap of the Seers' Village agility course."),
+    KandarinYewLongbow(DiaryRegion.Kandarin, DiaryTier.Hard, 28, "Create a Yew Longbow from scratch around Seers' Village."),
+    KandarinPietyCourthouse(DiaryRegion.Kandarin, DiaryTier.Hard, 29, "Enter the Seers' Village courthouse with piety turned on."),
+    KandarinWaterOrb(DiaryRegion.Kandarin, DiaryTier.Hard, 30, "Charge a Water Orb."),
+    KandarinMapleBow(DiaryRegion.Kandarin, DiaryTier.Hard, 31, "Burn some Maple logs with a bow in Seers' Village."),
+    KandarinShadowHound(DiaryRegion.Kandarin, DiaryTier.Hard, 32, "Kill a Shadow Hound in the Shadow dungeon."),
+    KandarinMithrilDragon(DiaryRegion.Kandarin, DiaryTier.Hard, 33, "Kill a Mithril Dragon."),
+    KandarinGraniteBody(DiaryRegion.Kandarin, DiaryTier.Hard, 34, "Purchase and equip a granite body from Barbarian Assault."),
+    KandarinFancyStone(DiaryRegion.Kandarin, DiaryTier.Hard, 35, "Have the Seers' estate agent decorate your house with Fancy Stone."),
+    KandarinAdamantSpear(DiaryRegion.Kandarin, DiaryTier.Hard, 36, "Smith an Adamant spear at Otto's Grotto."),
     // Fremennik Easy (Wiki order; real bits 1-10 per Quest Helper FremennikEasy).
     FremennikTwitch(DiaryRegion.Fremennik, DiaryTier.Easy, 1, "Catch a Cerulean twitch."),
     FremennikBoots(DiaryRegion.Fremennik, DiaryTier.Easy, 2, "Change your boots at Yrsa's Shoe Store."),
@@ -604,7 +669,82 @@ public enum class DiaryTask(
     DesertCamulet(DiaryRegion.Desert, DiaryTier.Medium, 20, "Teleport to Enakhra's Temple with the Camulet."),
     DesertGenie(DiaryRegion.Desert, DiaryTier.Medium, 21, "Visit the Genie."),
     DesertPollnivneachTablet(DiaryRegion.Desert, DiaryTier.Medium, 22, "Teleport to Pollnivneach with a redirected teleport to house tablet."),
-    DesertUzerTeak(DiaryRegion.Desert, DiaryTier.Medium, 23, "Chop some Teak Logs near Uzer.");
+    DesertUzerTeak(DiaryRegion.Desert, DiaryTier.Medium, 23, "Chop some Teak Logs near Uzer."),
+
+    // Fremennik Medium (Wiki order; real bits 11-20, no 16, per Quest Helper FremennikMedium).
+    FremennikBrineRat(DiaryRegion.Fremennik, DiaryTier.Medium, 11, "Slay a Brine rat."),
+    FremennikSnowyEagle(DiaryRegion.Fremennik, DiaryTier.Medium, 12, "Travel to the Snowy Hunter Area via Eagle."),
+    FremennikCoal(DiaryRegion.Fremennik, DiaryTier.Medium, 13, "Mine some coal in Rellekka."),
+    FremennikFishStall(DiaryRegion.Fremennik, DiaryTier.Medium, 14, "Steal from the Rellekka Fish stalls."),
+    FremennikMiscellania(DiaryRegion.Fremennik, DiaryTier.Medium, 15, "Travel to Miscellania by Fairy ring."),
+    FremennikSnowyKnight(DiaryRegion.Fremennik, DiaryTier.Medium, 17, "Catch a Snowy knight."),
+    FremennikPetRock(DiaryRegion.Fremennik, DiaryTier.Medium, 18, "Pick up your Pet Rock from your POH Menagerie."),
+    FremennikLighthouse(DiaryRegion.Fremennik, DiaryTier.Medium, 19, "Visit the Lighthouse from Waterbirth island."),
+    FremennikArzinianGold(DiaryRegion.Fremennik, DiaryTier.Medium, 20, "Mine some gold at the Arzinian mine."),
+    // Fremennik Hard (Wiki order; real bits 21 and 23-30 per Quest Helper FremennikHard, 22 unused).
+    FremennikTrollheimTeleport(DiaryRegion.Fremennik, DiaryTier.Hard, 21, "Teleport to Trollheim."),
+    FremennikKyatt(DiaryRegion.Fremennik, DiaryTier.Hard, 23, "Catch a Sabre-toothed Kyatt."),
+    FremennikSuperDefence(DiaryRegion.Fremennik, DiaryTier.Hard, 24, "Mix a super defence potion in the Fremennik Province."),
+    FremennikGemStall(DiaryRegion.Fremennik, DiaryTier.Hard, 25, "Steal from the Keldagrim Gem Stall."),
+    FremennikNeitiznotShield(DiaryRegion.Fremennik, DiaryTier.Hard, 26, "Craft a Neitiznot shield on Neitiznot."),
+    FremennikJatizsoAddy(DiaryRegion.Fremennik, DiaryTier.Hard, 27, "Mine 5 Adamantite ores on Jatizso."),
+    FremennikMiscSupport(DiaryRegion.Fremennik, DiaryTier.Hard, 28, "Obtain 100% support from your kingdom subjects."),
+    FremennikWaterbirthTeleport(DiaryRegion.Fremennik, DiaryTier.Hard, 29, "Teleport to Waterbirth Island."),
+    FremennikFreeBlastFurnace(DiaryRegion.Fremennik, DiaryTier.Hard, 30, "Obtain the Blast Furnace Foreman's permission to use the Blast Furnace for free."),
+
+    // Western Provinces Medium (Wiki order and text; real bits 12-24 per Quest Helper WesternMedium).
+    WesternGnomeShortcut(DiaryRegion.Western, DiaryTier.Medium, 12, "Take the agility shortcut from the Grand Tree to Otto's Grotto."),
+    WesternSpiritTree(DiaryRegion.Western, DiaryTier.Medium, 13, "Travel to the Gnome Stronghold by Spirit Tree."),
+    WesternLarupia(DiaryRegion.Western, DiaryTier.Medium, 14, "Trap a Spined Larupia."),
+    WesternApeBass(DiaryRegion.Western, DiaryTier.Medium, 15, "Fish some Bass on Ape Atoll."),
+    WesternApeTeak(DiaryRegion.Western, DiaryTier.Medium, 16, "Chop and burn some teak logs on Ape Atoll."),
+    WesternIntermediatePest(DiaryRegion.Western, DiaryTier.Medium, 17, "Complete an intermediate game of Pest Control."),
+    WesternGliderFeldip(DiaryRegion.Western, DiaryTier.Medium, 18, "Travel to the Feldip Hills by Gnome Glider."),
+    WesternChompyHat125(DiaryRegion.Western, DiaryTier.Medium, 19, "Claim a Chompy bird hat from Rantz after registering at least 125 kills."),
+    WesternEagleFeldip(DiaryRegion.Western, DiaryTier.Medium, 20, "Travel from Eagles' Peak to the Feldip Hills by Eagle."),
+    WesternChocolateBomb(DiaryRegion.Western, DiaryTier.Medium, 21, "Make a Chocolate Bomb at the Grand Tree."),
+    WesternGnomeDelivery(DiaryRegion.Western, DiaryTier.Medium, 22, "Complete a delivery for the Gnome Restaurant."),
+    WesternCrystalSaw(DiaryRegion.Western, DiaryTier.Medium, 23, "Turn your small crystal seed into a Crystal saw."),
+    WesternGrandTreeGold(DiaryRegion.Western, DiaryTier.Medium, 24, "Mine some Gold ore underneath the Grand Tree."),
+    // Kourend & Kebos Medium (Wiki order and text; real bits 13-25 per Quest Helper KourendMedium).
+    KourendFairyRing(DiaryRegion.Kourend, DiaryTier.Medium, 25, "Travel to the Fairy Ring south of Mount Karuulm."),
+    KourendLizardman(DiaryRegion.Kourend, DiaryTier.Medium, 13, "Kill a Lizardman."),
+    KourendMemoirs(DiaryRegion.Kourend, DiaryTier.Medium, 14, "Use Kharedst's memoirs to teleport to all five cities in Great Kourend."),
+    KourendSulphur(DiaryRegion.Kourend, DiaryTier.Medium, 15, "Mine some Volcanic Sulphur."),
+    KourendFarmingGuild(DiaryRegion.Kourend, DiaryTier.Medium, 21, "Enter the Farming Guild."),
+    KourendSpellbook(DiaryRegion.Kourend, DiaryTier.Medium, 16, "Switch to the Necromancy Spellbook at Tyss."),
+    KourendCrane(DiaryRegion.Kourend, DiaryTier.Medium, 17, "Repair a Piscarilius crane."),
+    KourendIntelligence(DiaryRegion.Kourend, DiaryTier.Medium, 18, "Deliver some intelligence to Captain Ginea."),
+    KourendBluegill(DiaryRegion.Kourend, DiaryTier.Medium, 19, "Catch a Bluegill on Molch Island."),
+    KourendBoulderLeap(DiaryRegion.Kourend, DiaryTier.Medium, 22, "Use the boulder leap shortcut in the Arceuus essence mine."),
+    KourendWintertodt(DiaryRegion.Kourend, DiaryTier.Medium, 20, "Subdue the Wintertodt."),
+    KourendChinchompa(DiaryRegion.Kourend, DiaryTier.Medium, 23, "Catch a Chinchompa in the Kourend Woodland."),
+    KourendMahogany(DiaryRegion.Kourend, DiaryTier.Medium, 24, "Chop some Mahogany logs north of the Farming Guild."),
+    // Western Provinces Hard (Wiki order; real bits 25-31, then varp 2 bits 0-5 = 32-37, Quest Helper WesternHard).
+    WesternElfCrystalBow(DiaryRegion.Western, DiaryTier.Hard, 25, "Kill an Elf with a Crystal bow."),
+    WesternPiscatorisMonkfish(DiaryRegion.Western, DiaryTier.Hard, 26, "Catch and cook a Monkfish in Piscatoris."),
+    WesternVeteranPest(DiaryRegion.Western, DiaryTier.Hard, 27, "Complete a Veteran game of Pest Control."),
+    WesternDashingKebbit(DiaryRegion.Western, DiaryTier.Hard, 28, "Catch a Dashing Kebbit."),
+    WesternApeAgility(DiaryRegion.Western, DiaryTier.Hard, 29, "Complete a lap of the Ape Atoll agility course."),
+    WesternApeMahogany(DiaryRegion.Western, DiaryTier.Hard, 30, "Chop and burn some Mahogany logs on Ape Atoll."),
+    WesternTirannwnAddy(DiaryRegion.Western, DiaryTier.Hard, 31, "Mine some Adamantite ore in Tirannwn."),
+    WesternLletyaPalm(DiaryRegion.Western, DiaryTier.Hard, 32, "Check the health of your Palm tree in Lletya."),
+    WesternChompyHat300(DiaryRegion.Western, DiaryTier.Hard, 33, "Claim a Chompy bird hat from Rantz after registering at least 300 kills."),
+    WesternIsafdarPainting(DiaryRegion.Western, DiaryTier.Hard, 34, "Build an Isafdar painting in your POH Quest hall."),
+    WesternZulrah(DiaryRegion.Western, DiaryTier.Hard, 35, "Kill Zulrah."),
+    WesternApeTeleport(DiaryRegion.Western, DiaryTier.Hard, 36, "Teleport to Ape Atoll."),
+    WesternGnomePickpocket(DiaryRegion.Western, DiaryTier.Hard, 37, "Pickpocket a Gnome."),
+    // Kourend & Kebos Hard (Wiki order; real bits 26-31, then varp 2 bits 0-3 = 32-35, Quest Helper KourendHard).
+    KourendWoodcuttingGuild(DiaryRegion.Kourend, DiaryTier.Hard, 26, "Enter the Woodcutting Guild."),
+    KourendForsakenAddy(DiaryRegion.Kourend, DiaryTier.Hard, 27, "Smelt an Adamantite bar in The Forsaken Tower."),
+    KourendLizardmanShaman(DiaryRegion.Kourend, DiaryTier.Hard, 28, "Kill a Lizardman Shaman in the Lizardman Temple."),
+    KourendLovakite(DiaryRegion.Kourend, DiaryTier.Hard, 29, "Mine some Lovakite."),
+    KourendLogavano(DiaryRegion.Kourend, DiaryTier.Hard, 31, "Plant some Logavano seeds at the Tithe Farm."),
+    KourendCryptZombie(DiaryRegion.Kourend, DiaryTier.Hard, 30, "Kill a Zombie in the Shayzien Crypts."),
+    KourendXericHeart(DiaryRegion.Kourend, DiaryTier.Hard, 32, "Teleport to Xeric's Heart using Xeric's Talisman."),
+    KourendArtefact(DiaryRegion.Kourend, DiaryTier.Hard, 33, "Deliver an artefact to Captain Khaled."),
+    KourendWyrm(DiaryRegion.Kourend, DiaryTier.Hard, 34, "Kill a Wyrm in the Karuulm Slayer Dungeon."),
+    KourendMonsterExamine(DiaryRegion.Kourend, DiaryTier.Hard, 35, "Cast Monster Examine on a Troll south of Mount Quidamortem.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =
