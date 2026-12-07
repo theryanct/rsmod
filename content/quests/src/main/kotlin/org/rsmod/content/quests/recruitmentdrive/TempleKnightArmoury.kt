@@ -32,7 +32,9 @@ internal object TempleKnightArmoury {
                     chatNpc(happy, "Jolly good show on getting into the White Knights, what?")
                     chatNpc(happy, "Now how can I help you old ${if (female) "girl" else "boy"}?")
                 }
-                else -> chatNpc(happy, "What ho, ${if (female) "milady" else "sir"}. Jolly good show on the old training grounds thingy, what?")
+                else ->
+                    if (female) chatNpc(happy, "What ho, milady. Jolly good show on the old training grounds thingy, what?")
+                    else chatNpc(happy, "What ho, sir. Jolly good show on the old training grounds thingy, what?")
             }
             while (true) {
                 val pick =
