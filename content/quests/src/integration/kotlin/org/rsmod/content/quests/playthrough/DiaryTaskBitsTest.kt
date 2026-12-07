@@ -83,6 +83,21 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FaladorStrut, "notMotherloadMine", 8, "strut"),
             Row(DiaryTask.FaladorSecurityBook, "notGotSecurityBook", 9, "security book"),
             Row(DiaryTask.FaladorBluriteLimbs, "notBluriteLimbs", 10, "Blurite Limbs"),
+            // QH FaladorMedium (FALADOR_ACHIEVEMENT_DIARY; bit 19 unused).
+            Row(DiaryTask.FaladorLantern, "notLitLantern", 11, "Bullseye lantern"),
+            Row(DiaryTask.FaladorTelegrabWine, "notTelegrabbedWine", 12, "Wine of Zamorak"),
+            Row(DiaryTask.FaladorCrystalChest, "notUnlockedCrystalChest", 13, "Crystal chest"),
+            Row(DiaryTask.FaladorScarecrow, "notPlacedScarecrow", 14, "Scarecrow"),
+            Row(DiaryTask.FaladorMogre, "notKilledMogre", 15, "Mogre"),
+            Row(DiaryTask.FaladorRatPits, "notVisitRatPits", 16, "Rat Pits"),
+            Row(DiaryTask.FaladorNorthWall, "notGrappleNorthWall", 17, "north Falador wall"),
+            Row(DiaryTask.FaladorPickpocketGuard, "notPickpocketGuard", 18, "guard"),
+            Row(DiaryTask.FaladorGuthixAltar, "notPrayAtAltar", 20, "Altar of Guthix"),
+            Row(DiaryTask.FaladorCraftingGuildGold, "notMineGold", 21, "Crafting Guild"),
+            Row(DiaryTask.FaladorDwarvenCrevice, "notDwarfShortcut", 22, "crevice"),
+            Row(DiaryTask.FaladorTaverleyWillow, "notChopBurnWillowTav", 23, "Willow logs"),
+            Row(DiaryTask.FaladorFruitBasket, "notBasketFalLoom", 24, "fruit basket"),
+            Row(DiaryTask.FaladorTeleport, "notTeleportFalador", 25, "Teleport to Falador"),
             // QH KaramjaEasy: one varbit per task (ATJUN_EASY_*); the bit is our order only.
             Row(DiaryTask.KaramjaBananas, "notPickedBananas", 0, "bananas"),
             Row(DiaryTask.KaramjaRopeSwing, "notSwungOnRope", 1, "rope swing"),
@@ -267,6 +282,8 @@ class DiaryTaskBitsTest {
     fun `wilderness easy has the cs2's 12 tasks`() {
         assertEquals(12, DiaryTask.of(DiaryRegion.Wilderness, DiaryTier.Easy).size)
         assertEquals(11, DiaryTask.of(DiaryRegion.Wilderness, DiaryTier.Medium).size)
+        assertEquals(13, DiaryTask.of(DiaryRegion.Varrock, DiaryTier.Medium).size)
+        assertEquals(14, DiaryTask.of(DiaryRegion.Falador, DiaryTier.Medium).size)
         // diary_completion_info: morytania_easy_count, then iconst 11.
         assertEquals(11, DiaryTask.of(DiaryRegion.Morytania, DiaryTier.Easy).size)
         assertEquals(11, DiaryTask.of(DiaryRegion.Desert, DiaryTier.Easy).size)
