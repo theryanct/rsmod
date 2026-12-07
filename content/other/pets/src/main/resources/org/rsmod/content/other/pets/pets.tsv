@@ -22,7 +22,7 @@ boss	vorki	vorkathpet	vorkath_pet	3000	vorkath,vorkath_quest,vorkath_sleeping,vo
 boss	sraracha	sarachnispet	sarachnispet	3000	sarachnis
 boss	callisto_cub	callisto_pet	callistopet	1500	callisto
 boss	venenatis_spiderling	venenatis_pet	venenatispet	1500	venenatis
-boss	vetion_jr	vetion_pet	vetionpet	1500	vetion,vetion_2
+boss	vetion_jr	vetion_pet	vetionpet	1500	vetion,vetion_2,vetion_single:2800,vetion_2_single:2800
 boss	scorpias_offspring	scorpia_pet	scorpiapet	2016	scorpia
 boss	pet_general_graardor	bandospet	bandos_pet	5000	godwars_bandos_avatar
 boss	pet_zilyana	saradominpet	saradomin_pet	5000	godwars_saradomin_avatar

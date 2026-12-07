@@ -20,3 +20,6 @@ hybrid	crazy_archaeologist	8
 # Vet'ion (both forms): lightning reaches across his lair.
 hybrid	vetion	10
 hybrid	vetion_2	10
+# Calvar'ion (both forms): lightning reaches across his tomb.
+hybrid	vetion_single	10
+hybrid	vetion_2_single	10

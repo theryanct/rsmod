@@ -41,7 +41,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
- * Vet'ion (specs/vetion.toml, hook vetion): at half health a hit summons two hellhounds that make
+ * Vet'ion and Calvar'ion (specs/vetion.toml, specs/calvarion.toml, hook vetion): at half health a hit summons two hellhounds that make
  * him immune; at 0 hp in his first form he rises as the enraged form at full health instead of dying.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -75,6 +75,28 @@ class VetionFightTest {
             assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "hp ${boss.hitpoints}/${boss.baseHitpointsLvl}" }
         }
 
+    @Test
+    fun GameTestState.`Calvar'ion summons his hellhounds and rises enraged`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp("vetion_single")
+            boss.hitpoints = boss.baseHitpointsLvl / 2 - 1
+            boss.queueHit(player, 1, HitType.Melee, 0)
+            advance(ticks = 2)
+            val hounds = hounds(deps, boss)
+            assertTrue(hounds.size == 2) { "hellhounds: ${hounds.size}; ${state(boss)}" }
+            assertTrue(hounds.all { it.type.internalName?.endsWith("_singles") == true }) {
+                "Calvar'ion summoned ${hounds.map { it.type.internalName }}"
+            }
+            for (h in hounds) h.hitpoints = 0
+            advance(ticks = 2)
+            val rises = VetionFight.rises
+            boss.heroPoints(player, boss.baseHitpointsLvl)
+            boss.queueHit(player, 1, HitType.Typeless, boss.baseHitpointsLvl)
+            advanceUntil({ VetionFight.rises > rises }, timeoutTicks = 20) { "he never rose; ${state(boss)}" }
+            assertTrue(boss.visType.internalName == "vetion_2_single") { "form ${boss.visType.internalName}" }
+            assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "hp ${boss.hitpoints}/${boss.baseHitpointsLvl}" }
+        }
+
     private fun GameTestScope.hounds(deps: Deps, boss: Npc): List<Npc> {
         val out = ArrayList<Npc>()
         for (dx in -8..8) for (dz in -8..8) {
@@ -83,7 +105,7 @@ class VetionFightTest {
         return out
     }
 
-    private fun GameTestScope.setUp(): Npc {
+    private fun GameTestScope.setUp(name: String = "vetion"): Npc {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         player.setBossDifficulty(BossDifficulty.Normal)
@@ -91,7 +113,7 @@ class VetionFightTest {
         player.setBaseLevel(stats.hitpoints, PLAYER_HP)
         player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
         advance(ticks = 10)
-        val type = npcTypes.values.first { it.internalName == "vetion" }
+        val type = npcTypes.values.first { it.internalName == name }
         val boss = spawnNpc(player.coords.translate(-type.size - GAP, 0), type)
         boss.infoProtocol = ObservedNpcInfo
         BossArenas.adopt(boss)
