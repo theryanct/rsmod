@@ -58,7 +58,9 @@ class ChaosElementalFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp()
             val start = player.coords
-            val distance = { player.coords.chebyshevDistance(boss.coords) }
+            // From its centre, as the engine measures "away".
+            val centre = boss.coords.translate(boss.type.size / 2, boss.type.size / 2)
+            val distance = { player.coords.chebyshevDistance(centre) }
             val before = distance()
             forced("confusion") {
                 boss.opPlayer2(player, deps.ai)
@@ -138,6 +140,11 @@ class ChaosElementalFightTest {
                 madnesses += m
                 if (d > 0 && c + m > 0) stacked++
                 repeat(d + c + m) { attackTicks += tick }
+                // Confusion's teleport (and placing the player back) can drop its target: re-engage
+                // after a silence, and keep those gaps out of the cadence check.
+                if (tick - (attackTicks.lastOrNull() ?: 0) > IDLE_TICKS) {
+                    boss.opPlayer2(player, deps.ai)
+                }
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 boss.hitpoints = boss.baseHitpointsLvl
                 for (slot in 0 until player.inv.size) player.inv[slot] = null
@@ -145,8 +152,11 @@ class ChaosElementalFightTest {
                 keepInRange(boss)
             }
             assertTrue(attackTicks.size >= ATTACKS) { "too few attacks in $tick ticks; ${summary()}" }
-            val perHundred = attackTicks.size * 100.0 / attackTicks.last()
-            assertTrue(perHundred in 22.0..28.0) { "attacks per 100 ticks = $perHundred (speed 4: 25); ${summary()}" }
+            val gaps = attackTicks.zipWithNext { a, b -> b - a }.filter { it in 1..IDLE_TICKS }
+            val meanGap = gaps.average()
+            assertTrue(gaps.size >= ATTACKS / 2 && meanGap in 3.5..4.5) {
+                "mean gap between attacks = $meanGap over ${gaps.size} (speed 4); ${summary()}"
+            }
             assertTrue(stacked == 0) { "a special landed with a Discord on the same tick; ${summary()}" }
             assertTrue(confusions in 150..250) { "confusion = $confusions of ${attackTicks.size} (a third ~200); ${summary()}" }
             assertTrue(madnesses in 150..250) { "madness = $madnesses of ${attackTicks.size} (a third ~200); ${summary()}" }
@@ -216,6 +226,7 @@ class ChaosElementalFightTest {
         const val FULL_PACK_TICKS = 200
         const val ATTACKS = 600
         const val SHOWN = 30
+        const val IDLE_TICKS = 8
         val discords = mutableListOf<NpcAttackHitEvent>()
 
         @Suppress("UNCHECKED_CAST")
