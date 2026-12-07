@@ -35,6 +35,12 @@ internal object CollectionLogComponents : ComponentReferences() {
 }
 
 internal object CollectionLogVarps : VarpReferences() {
+    /**
+     * What the Summary tab shows as "Collections Logged" (client script 3310 reads 4612, not
+     * `collection_count`; Ryan 12-06: 0/1742 with 9 items logged). Same as `collection_count` here.
+     */
+    val count_highscores = find("collection_count_highscores")
+
     /** Kill-count lines drawn under the page title (client proc collection_category_count). */
     val category_count = find("collection_category_count")
     val category_count2 = find("collection_category_count2")

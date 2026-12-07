@@ -180,7 +180,9 @@ constructor(
         val obtained = collectionLog.obtained
         fun Set<Int>.obtainedCount(): Int = count { (obtained[it] ?: 0) > 0 }
 
-        VarPlayerIntMapSetter.set(this, varps.collection_count, index.allItems.obtainedCount())
+        val logged = index.allItems.obtainedCount()
+        VarPlayerIntMapSetter.set(this, varps.collection_count, logged)
+        VarPlayerIntMapSetter.set(this, CollectionLogVarps.count_highscores, logged)
         VarPlayerIntMapSetter.set(this, varps.collection_count_max, index.allItems.size)
         for ((slot, varpPair) in totals.withIndex()) {
             val tab = index.tabs.getOrNull(slot) ?: continue
@@ -200,6 +202,7 @@ constructor(
     private fun Player.resyncCounts() {
         resyncVar(varps.collection_count)
         resyncVar(varps.collection_count_max)
+        resyncVar(CollectionLogVarps.count_highscores)
         for ((count, max) in totals) {
             resyncVar(count)
             resyncVar(max)
