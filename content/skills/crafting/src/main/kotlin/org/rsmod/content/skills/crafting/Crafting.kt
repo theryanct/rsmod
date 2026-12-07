@@ -280,6 +280,17 @@ constructor(
         if (recipe.product == "basket_empty" && c.x in 3030..3060 && c.z in 3278..3300) {
             diaries.complete(player, DiaryTask.FaladorFruitBasket)
         }
+        // Lumbridge & Draynor Hard: "Craft, string and enchant an Amulet of Power in Lumbridge." Parts
+        // 0 (the diamond amulet at the furnace) and 1 (strung, after part 0); Magic's Lvl-4 Enchant
+        // is part 2. Quest Helper's Lumbridge zone (3216-3234 x 3247-3261, the furnace inside).
+        if (c.level == 0 && c.x in 3216..3234 && c.z in 3247..3261) {
+            if (recipe.station == Station.Furnace && recipe.product == "unstrung_diamond_amulet") {
+                diaries.progressPart(player, DiaryTask.LumbAmuletOfPower, 0, parts = 3)
+            } else if (recipe.product == "strung_diamond_amulet" &&
+                diaries.progressOf(player, DiaryTask.LumbAmuletOfPower) and 1 != 0) {
+                diaries.progressPart(player, DiaryTask.LumbAmuletOfPower, 1, parts = 3)
+            }
+        }
         // Lumbridge & Draynor Medium: "Craft a coif in the Lumbridge cow pen." (Quest Helper's
         // cow pen zone, 3253-3265 x 3255-3298).
         if (recipe.product == "coif" && c.x in 3253..3265 && c.z in 3255..3298) {

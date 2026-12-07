@@ -100,9 +100,40 @@ constructor(
         onPlayerQueueWithArgs<SmithJob>(SmithingQueues.smithing) { smith(it.args) }
     }
 
+    /**
+     * Dragon sq shield (Wiki Creation): the left and right shield halves on an anvil, a hammer
+     * carried, 60 Smithing, 75 xp. Ardougne Hard: "Smith a Dragon sq shield in West Ardougne."
+     * (authored bounds: the walled city and the Mourner HQ, 2440-2557 x 3260-3340).
+     */
+    private suspend fun ProtectedAccess.dragonSqShield() {
+        if (player.smithingLvl < DRAGON_SQ_LEVEL) {
+            mesbox("You need a Smithing level of $DRAGON_SQ_LEVEL to join the shield halves.")
+            return
+        }
+        if (invTotal(inv, AnvilObjs.shield_left_half) == 0 || invTotal(inv, AnvilObjs.shield_right_half) == 0) {
+            mes("You need both halves of the shield to do that.") // Authored (not Wiki).
+            return
+        }
+        anim(SmithingSeqs.smithing)
+        delay(SMITH_TICKS)
+        invDel(inv, AnvilObjs.shield_left_half, 1)
+        invDel(inv, AnvilObjs.shield_right_half, 1)
+        invAdd(inv, AnvilObjs.dragon_sq_shield, 1)
+        statAdvance(stats.smithing, DRAGON_SQ_XP * xpMods.get(player, stats.smithing))
+        mes("You join the two halves of the shield together.")
+        val c = player.coords
+        if (c.level == 0 && c.x in WEST_ARDOUGNE_X && c.z in ARDOUGNE_Z) {
+            diaries.complete(player, DiaryTask.ArdyDragonSqShield)
+        }
+    }
+
     private suspend fun ProtectedAccess.openAnvil(usedObj: ObjType?) {
         if (!player.hasTool(smithing_objs.hammer)) {
             mesbox("You need a hammer to work the metal with.")
+            return
+        }
+        if (usedObj != null && (usedObj.id == AnvilObjs.shield_left_half.id || usedObj.id == AnvilObjs.shield_right_half.id)) {
+            dragonSqShield()
             return
         }
         val metal =
@@ -218,6 +249,12 @@ constructor(
             if (count > 1) "some ${productType.name.lowercase()}"
             else productType.name.lowercase().withArticle()
         spam("You hammer the ${metal.metal} and make $made.")
+        // Ardougne Hard: "Smith a Mithril platebody near Ardougne." (authored bounds: East and West
+        // Ardougne, 2440-2700 x 3260-3340).
+        val here = player.coords
+        if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in ARDOUGNE_X && here.z in ARDOUGNE_Z) {
+            diaries.complete(player, DiaryTask.ArdyMithrilPlatebody)
+        }
         // Falador Easy: "Smith some Blurite Limbs on Doric's anvil." (his house north of Falador).
         if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
             diaries.complete(player, DiaryTask.FaladorBluriteLimbs)
@@ -533,6 +570,11 @@ constructor(
 
     private companion object {
         private const val SMITH_TICKS = 5
+        private const val DRAGON_SQ_LEVEL = 60
+        private const val DRAGON_SQ_XP = 75.0
+        private val ARDOUGNE_X = 2440..2700
+        private val WEST_ARDOUGNE_X = 2440..2557
+        private val ARDOUGNE_Z = 3260..3340
         private const val MAKE_ALL = 28
     }
 }
