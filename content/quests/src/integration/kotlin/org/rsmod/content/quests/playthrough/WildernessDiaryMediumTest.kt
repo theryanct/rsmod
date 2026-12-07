@@ -148,8 +148,14 @@ class WildernessDiaryMediumTest {
         setLevel("attack", 99)
         give("rune_axe")
         kill("wilderness_ent", at = ENT)
+        // The trunk the ent leaves is the killer's own (EntTrunk): it must be there to click.
+        expectNpc("ent_trunk", near = ENT, radius = 12)
         npcOp("ent_trunk", "Chop", at = ENT, expectDialogue = false, scripted = true)
         idle(100)
+        server("the chop produced logs") { p ->
+            val held = p.inv.filterNotNull().map { "${it.id}x${it.count}" }
+            check(held.size > 1) { "no logs after chopping the trunk; pack=$held at ${p.coords}" }
+        }
         expectOnlyBit(14)
     }
 
