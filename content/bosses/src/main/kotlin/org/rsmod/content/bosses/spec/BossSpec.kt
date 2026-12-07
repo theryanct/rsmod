@@ -101,6 +101,7 @@ public object BossSpecFiles {
             "chaos_elemental",
             "chaos_fanatic",
             "crazy_archaeologist",
+            "scorpia",
         )
 }
 
