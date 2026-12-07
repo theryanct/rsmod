@@ -2,6 +2,8 @@ package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
@@ -32,7 +34,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Varlamore styles aren't offered; Hosidius needs no Kourend visit; Prifddinas always gets "Where?
  * Never heard of it." until Song of the Elves exists here.
  */
-class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+class PohEstateAgent
+@Inject
+constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             for (agent in EstateAgentNpcs.agents) default(npcTypes, agent) { talk(it) }
@@ -109,6 +113,12 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
                     invDel(inv, EstateAgentObjs.coins, style.cost)
                     PohHouse.setStyle(player, style)
                     chatNpc(neutral, "Your house has been redecorated.") // Authored (not Wiki).
+                    // Kandarin Hard: "Have the Seers' estate agent decorate your house with Fancy
+                    // Stone." (the Seers' agent at 2735,3500, Quest Helper KandarinHard).
+                    val c = npc.coords
+                    if (style.label == "Fancy stone" && c.level == 0 && c.x in 2725..2745 && c.z in 3490..3510) {
+                        diaries.complete(player, DiaryTask.KandarinFancyStone)
+                    }
                 }
             }
         }
