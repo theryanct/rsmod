@@ -1,0 +1,107 @@
+# Venenatis, the Silk Chasm (Wilderness). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Hook `wild_spider_attacks` (content/bosses wildspiders/WildSpiders.kt, shared with Spindel), per
+# Wiki "Venenatis" and "Venenatis/Strategies": melee when adjacent, otherwise 8 ranged then 8 magic
+# attacks; spiderlings on the 1st ranged attack of a cycle and the sticky web on the 3rd magic one.
+# Protection prayers fully block her attacks unless spiderlings are alive.
+# Not built: her shuffling to a new position every four attacks, the 10+ player variant.
+key = "venenatis"
+index = 32
+display = "Venenatis"
+kc_key = "venenatis"
+wiki_page = "Venenatis"
+hooks = ["wild_spider_attacks"]
+
+[npc]
+main = "venenatis"
+variants = []
+size = 4
+respawn_ticks = 10
+aggressive = true
+
+[stats.normal]
+hitpoints = 850
+attack = 300
+strength = 200
+defence = 321
+magic = 300
+ranged = 350
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 100
+def_slash = 100
+def_crush = 10
+def_magic = 300
+def_light = 150
+def_standard = 150
+def_heavy = 150
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "melee"
+style = "melee_stab"
+max_hit = 21
+range = 1
+speed = 4
+anim = "npc_venenatis_melee_01"
+impact_delay = 0
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 35
+range = 10
+speed = 4
+anim = "npc_venenatis_ranged_01"
+projectile = "fx_venenatis_ranged_projectile"
+impact_spotanim = "fx_venenatis_ranged_impact"
+impact_delay = 2
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 30
+range = 10
+speed = 4
+anim = "npc_venenatis_magic_01"
+projectile = "fx_venenatis_magic_projectile"
+impact_spotanim = "fx_venenatis_magic_impact"
+impact_delay = 2
+
+[estimates]
+# The Wiki gives no numbers for how much each spiderling weakens prayer or adds to her max hit,
+# nor how long the web lasts and how often it hits ("rapid hits", "every few ticks").
+spiderling_prayer_pierce_percent = 25
+spiderling_max_hit_bonus = 2
+web_ticks = 10
+web_hit_every = 2
+
+[arena]
+# The Silk Chasm floor is level 2 (cache): a 17x19 chamber with a corridor south to the exit
+# cave. "All players who enter the arena will appear to the north."
+area = [[3415, 10184], [3431, 10213], 2]
+spawn = [3421, 10201, 2]
+spawn_mode = "on_entry"
+# The medium Wilderness diary gate (Wiki: "In order to enter Venenatis' lair, the player must have
+# completed the medium Wilderness Diary tasks") is wired but off until it ships (requires.diary_live).
+requires = { diary = "wilderness_medium", diary_live = false }
+entry = { kind = "loc_op", target = "wild_venanatis_entrance01", op = "Enter", land = [3423, 10211, 2], message = "You enter the Silk Chasm." }
+exit = { kind = "loc_op", target = "wild_venanatis_exit", op = "Exit", land = [3321, 3792, 0] }
+safe_logout = [3321, 3792, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "6610"
+
+[tips]
+lines = [
+  "Venenatis fires 8 ranged then 8 magic attacks: pray accordingly, and fight from range.",
+  "Kill her spiderlings at once: while they live her attacks pierce your prayer.",
+  "Step out of the sticky web: it drains your prayer and run energy.",
+]

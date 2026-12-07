@@ -13,6 +13,8 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
@@ -333,6 +335,16 @@ constructor(
         if (spellObj.id == MagicUtilitySpells.ardougne_teleport.id) diaries.complete(player, DiaryTask.ArdyTeleport)
         // Lumbridge & Draynor Medium: "Cast the Teleport to Lumbridge spell."
         if (spellObj.id == MagicUtilitySpells.lumbridge_teleport.id) diaries.complete(player, DiaryTask.LumbTeleport)
+        // Kandarin Medium: "Teleport to Camelot." (the spell, Quest Helper's tpCam step)
+        if (spellObj.id == MagicUtilitySpells.camelot_teleport.id) diaries.complete(player, DiaryTask.KandarinCamelotTeleport)
+        // Fremennik Hard: "Teleport to Trollheim." / "Teleport to Waterbirth Island." (the spells;
+        // Quest Helper's tpTroll / tpWaterbirth steps; the group Waterbirth spell lands there too)
+        if (spellObj.id == MagicUtilitySpells.trollheim_teleport.id) diaries.complete(player, DiaryTask.FremennikTrollheimTeleport)
+        // Western Hard: "Teleport to Ape Atoll." (the spell, Quest Helper's tpApe step)
+        if (spellObj.id == MagicUtilitySpells.ape_atoll_teleport.id) diaries.complete(player, DiaryTask.WesternApeTeleport)
+        if (spellObj.id == MagicUtilitySpells.waterbirth_teleport.id || spellObj.id == MagicUtilitySpells.waterbirth_group.id) {
+            diaries.complete(player, DiaryTask.FremennikWaterbirthTeleport)
+        }
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {

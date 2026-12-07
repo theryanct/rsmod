@@ -224,6 +224,7 @@ constructor(
         invDel(inv, obj(recipe.first))
         invDel(inv, obj(recipe.second))
         invAdd(inv, obj(recipe.product))
+        superAntipoisonStep(recipe.product)
         if (recipe.xp > 0) {
             statAdvance(stats.herblore, recipe.xp * xpMods.get(player, stats.herblore))
         }
@@ -234,9 +235,32 @@ constructor(
         if (recipe.product == STRENGTH_POTION && at.level == 0 && at.x in DEEPER_LODE_X && at.z in DEEPER_LODE_Z) {
             diaries.complete(player, DiaryTask.KourendStrengthPotion)
         }
+        // Fremennik Hard: "Mix a super defence potion in the Fremennik Province." (authored bounds:
+        // the mainland province 2560-2815 x 3584-3903, as Fremennik Easy's oak; the Fremennik Isles
+        // 2300-2440 x 3770-3900; Miscellania and Etceteria 2492-2629 x 3814-3922)
+        if (recipe.product == SUPER_DEFENCE && at.level == 0 && inFremennikProvince(at.x, at.z)) {
+            diaries.complete(player, DiaryTask.FremennikSuperDefence)
+        }
         val remaining = job.remaining - 1
         if (remaining > 0 && maxMakes(recipe) > 0) {
             weakQueue(HerbloreQueues.make, recipe.ticks, MakeJob(recipe, remaining))
+        }
+    }
+
+    /**
+     * Kandarin Medium: "Create a Super Antipoison potion from scratch in the Seers/Catherby Area."
+     * (Quest Helper's seersCath zone, 2687-2839 x 3430-3510): the unfinished irit potion made there
+     * is step 1, the superantipoison mixed there after it completes the task. Simplified: other
+     * tasks in between don't reset the progress (Wiki note).
+     */
+    private fun ProtectedAccess.superAntipoisonStep(product: String) {
+        val here = player.coords
+        if (here.x !in 2687..2839 || here.z !in 3430..3510) return
+        val task = DiaryTask.KandarinSuperAntipoison
+        when (product) {
+            UNF_IRIT -> diaries.progressPart(player, task, part = 0, parts = 2)
+            SUPER_ANTIPOISON ->
+                if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
         }
     }
 
@@ -369,10 +393,18 @@ constructor(
 
     private companion object {
         const val STRENGTH_POTION = "3dose1strength"
+        const val SUPER_DEFENCE = "3dose2defense"
+
+        fun inFremennikProvince(x: Int, z: Int): Boolean =
+            (x in 2560..2815 && z in 3584..3903) ||
+                (x in 2300..2440 && z in 3770..3900) ||
+                (x in 2492..2629 && z in 3814..3922)
         val DEEPER_LODE_X = 1562..1569
         val DEEPER_LODE_Z = 3752..3765
         const val DRUIDIC_RITUAL_COMPLETE = 4
         const val MIX_LESSON_TAUGHT = 1
+        const val UNF_IRIT = "iritvial"
+        const val SUPER_ANTIPOISON = "3dose2antipoison"
         const val MIX_LESSON_DONE = 2
         const val DRINK_DELAY = 3
     }

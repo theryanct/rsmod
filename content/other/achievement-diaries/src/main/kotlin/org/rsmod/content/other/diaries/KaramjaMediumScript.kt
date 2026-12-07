@@ -1,0 +1,66 @@
+package org.rsmod.content.other.diaries
+
+import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * Karamja Achievement Diary, Medium tier (skilling). The tasks are hooked where their content is:
+ * BrimhavenArena (a ticket; Pirate Jackie's claim: Karamja gloves 2 and the medium lamp, and the
+ * gloves' +10% arena xp), DragonSlayer (the hidden wall; the rope up to Crandor after it),
+ * ShiloAccess (the cart), Cooking (a spider on a stick or shaft), Woodcutting (teak / mahogany on
+ * Karamja), Fishing (a karambwan), GnomeGliders (to Gandius), Farming (the Brimhaven fruit tree's
+ * health check), Pitfalls (a horned graahk), Charter (from the Karamja shipyard) and SpecialRocks
+ * (a red topaz from Shilo's gem rocks).
+ *
+ * "Earn 100% favour in the village of Tai Bwo Wannai." is a stand-in (manager 2026-12-06): helping
+ * Murcaily earns it (MyArmsBigAdventure), as Tai Bwo Wannai Cleanup isn't built.
+ *
+ * Here: the medium perk "Access to the underground portion of the Shilo Village mine" (Wiki "Shilo
+ * Village mine": the ladder at 2825,2998 shows once the medium reward is claimed, a cache multiloc
+ * on atjun_med_reward). The Lady of the Waves charter is hooked in the quests module's
+ * shilovillage.LadyOfTheWaves, "Exchange gems for a machete." in taibwowannai.SaftaDoc.
+ *
+ * The Brimhaven Dungeon tasks (vines, lava stepping stones) are hooked in the brimhaven-dungeon
+ * module's BrimhavenDungeon, the stairs in TransportFallback.
+ */
+class KaramjaMediumScript
+@Inject
+constructor(private val locTypes: LocTypeList, private val diaries: AchievementDiaries) : PluginScript() {
+
+    override fun ScriptContext.startup() {
+        onLocOpLabel(locTypes, KaramjaMediumLocs.mine_hole, "Climb-down") { mineDown() }
+        onLocOpLabel(locTypes, KaramjaMediumLocs.mine_ladder, "Climb-up") { telejumpNear(MINE_SURFACE, radius = 1) }
+    }
+
+    /** The hole only shows with the medium reward claimed; the check guards a stale client. */
+    private fun ProtectedAccess.mineDown() {
+        if (!diaries.claimed(player, DiaryRegion.Karamja, DiaryTier.Medium)) {
+            mes("You need to have completed the medium Karamja Diary to go down there.") // Authored (not Wiki).
+            return
+        }
+        telejumpNear(MINE_BOTTOM, radius = 1)
+    }
+
+    private companion object {
+        /** Beside atjun_mine_ladder (2838,9388) underground. */
+        val MINE_BOTTOM = CoordGrid(2838, 9387, 0)
+        /** Beside the surface ladder hole (2825,2998). */
+        val MINE_SURFACE = CoordGrid(2825, 2997, 0)
+    }
+}
+
+internal object KaramjaMediumLocs : LocReferences() {
+    /** atjun_ladder_multi's shown form once atjun_med_reward is set. */
+    val mine_hole = find("atjun_mine_ladder_hole")
+    val mine_ladder = find("atjun_mine_ladder")
+}

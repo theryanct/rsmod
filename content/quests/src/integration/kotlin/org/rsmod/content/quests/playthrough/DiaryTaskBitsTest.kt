@@ -124,6 +124,78 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FaladorTaverleyWillow, "notChopBurnWillowTav", 23, "Willow logs"),
             Row(DiaryTask.FaladorFruitBasket, "notBasketFalLoom", 24, "fruit basket"),
             Row(DiaryTask.FaladorTeleport, "notTeleportFalador", 25, "Teleport to Falador"),
+            // QH KandarinMedium (KANDARIN_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.KandarinBarbarianAgility, "notBarbAgi", 12, "Barbarian agility"),
+            Row(DiaryTask.KandarinSuperAntipoison, "notSuperAnti", 13, "Super Antipoison"),
+            Row(DiaryTask.KandarinRangingGuild, "notEnterRange", 14, "Ranging guild"),
+            Row(DiaryTask.KandarinGrapple, "notGrapOb", 15, "grapple"),
+            Row(DiaryTask.KandarinBass, "notCatchCookBass", 16, "Bass"),
+            Row(DiaryTask.KandarinCamelotTeleport, "notTPCam", 17, "Camelot"),
+            Row(DiaryTask.KandarinMapleShortbow, "notStringMaple", 18, "Maple shortbow"),
+            Row(DiaryTask.KandarinLimpwurt, "notPickLimp", 19, "Limpwurt"),
+            Row(DiaryTask.KandarinMindHelmet, "notMindHelm", 20, "Mind helmet"),
+            Row(DiaryTask.KandarinFireGiant, "notFireGiant", 21, "Fire Giant"),
+            Row(DiaryTask.KandarinBarbarianAssault, "notBarbAss", 22, "Barbarian Assault"),
+            Row(DiaryTask.KandarinHemensterChest, "notStealHemen", 23, "Hemenster"),
+            Row(DiaryTask.KandarinFairyRing, "notTravelMcGrubor", 24, "McGrubor"),
+            Row(DiaryTask.KandarinCoal, "notMineCoal", 25, "coal"),
+            // QH KandarinHard (KANDARIN_ACHIEVEMENT_DIARY bits 26-31, then _DIARY2 bits 0-4 = 32-36).
+            Row(DiaryTask.KandarinSturgeon, "notCatchSturgeon", 26, "Leaping Sturgeon"),
+            Row(DiaryTask.KandarinSeersRooftop, "notSeersRooftop", 27, "agility course"),
+            Row(DiaryTask.KandarinYewLongbow, "notYewLong", 28, "Yew Longbow"),
+            Row(DiaryTask.KandarinPietyCourthouse, "notPietyCourt", 29, "piety"),
+            Row(DiaryTask.KandarinWaterOrb, "notWaterOrb", 30, "Water Orb"),
+            Row(DiaryTask.KandarinMapleBow, "notBurnMaple", 31, "Maple logs"),
+            Row(DiaryTask.KandarinShadowHound, "notShadowHound", 32, "Shadow Hound"),
+            Row(DiaryTask.KandarinMithrilDragon, "notMithrilDrag", 33, "Mithril Dragon"),
+            Row(DiaryTask.KandarinGraniteBody, "notBuyGranite", 34, "granite body"),
+            Row(DiaryTask.KandarinFancyStone, "notFancyStone", 35, "Fancy Stone"),
+            Row(DiaryTask.KandarinAdamantSpear, "notAddySpear", 36, "Adamant spear"),
+            // QH FremennikMedium (FREMENNIK_ACHIEVEMENT_DIARY; bit 16 unused).
+            Row(DiaryTask.FremennikBrineRat, "notSlayBrineRat", 11, "Brine rat"),
+            Row(DiaryTask.FremennikSnowyEagle, "notSnowyHunter", 12, "Snowy Hunter"),
+            Row(DiaryTask.FremennikCoal, "notMineCoal", 13, "coal"),
+            Row(DiaryTask.FremennikFishStall, "notStealFish", 14, "Fish stall"),
+            Row(DiaryTask.FremennikMiscellania, "notTravelMisc", 15, "Miscellania"),
+            Row(DiaryTask.FremennikSnowyKnight, "notSnowyKnight", 17, "Snowy knight"),
+            Row(DiaryTask.FremennikPetRock, "notPetRockPOH", 18, "Pet Rock"),
+            Row(DiaryTask.FremennikLighthouse, "notLighthouse", 19, "Lighthouse"),
+            Row(DiaryTask.FremennikArzinianGold, "notMineGold", 20, "gold"),
+            // QH KourendMedium (KOUREND_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.KourendFairyRing, "notFairyRing", 25, "Fairy Ring"),
+            Row(DiaryTask.KourendLizardman, "notKillLizardman", 13, "Lizardman"),
+            Row(DiaryTask.KourendMemoirs, "notTravelWithMemoirs", 14, "memoirs"),
+            Row(DiaryTask.KourendSulphur, "notMineSulphur", 15, "Sulphur"),
+            Row(DiaryTask.KourendFarmingGuild, "notEnterFarmingGuild", 21, "Farming Guild"),
+            Row(DiaryTask.KourendSpellbook, "notSwitchSpellbooks", 16, "Spellbook"),
+            Row(DiaryTask.KourendCrane, "notRepairCrane", 17, "crane"),
+            Row(DiaryTask.KourendIntelligence, "notDeliverIntelligence", 18, "intelligence"),
+            Row(DiaryTask.KourendBluegill, "notCatchBluegill", 19, "Bluegill"),
+            Row(DiaryTask.KourendBoulderLeap, "notUseBoulderShortcut", 22, "boulder"),
+            Row(DiaryTask.KourendWintertodt, "notSubdueWintertodt", 20, "Wintertodt"),
+            Row(DiaryTask.KourendChinchompa, "notCatchChinchompa", 23, "Chinchompa"),
+            Row(DiaryTask.KourendMahogany, "notChopMahoganyTree", 24, "Mahogany"),
+            // QH FremennikHard (FREMENNIK_ACHIEVEMENT_DIARY bits 21, 23-30).
+            Row(DiaryTask.FremennikTrollheimTeleport, "notTPTroll", 21, "Trollheim"),
+            Row(DiaryTask.FremennikKyatt, "notCatchKyatt", 23, "Kyatt"),
+            Row(DiaryTask.FremennikSuperDefence, "notMixSuperDef", 24, "super defence"),
+            Row(DiaryTask.FremennikGemStall, "notStealGem", 25, "Gem Stall"),
+            Row(DiaryTask.FremennikNeitiznotShield, "notCraftShield", 26, "Neitiznot shield"),
+            Row(DiaryTask.FremennikJatizsoAddy, "notMineAddy", 27, "Adamantite"),
+            Row(DiaryTask.FremennikMiscSupport, "notMiscSupport", 28, "support"),
+            Row(DiaryTask.FremennikWaterbirthTeleport, "notTPWaterbirth", 29, "Waterbirth"),
+            Row(DiaryTask.FremennikFreeBlastFurnace, "notFreeBlast", 30, "Blast Furnace"),
+            // QH KourendHard (KOUREND_ACHIEVEMENT_DIARY bits 26-31, _DIARY2 bits 0-3 = 32-35).
+            Row(DiaryTask.KourendWoodcuttingGuild, "notWoodcuttingGuild", 26, "Woodcutting Guild"),
+            Row(DiaryTask.KourendForsakenAddy, "notSmeltAddyBar", 27, "Forsaken Tower"),
+            Row(DiaryTask.KourendLizardmanShaman, "notKillLizardmanShaman", 28, "Shaman"),
+            Row(DiaryTask.KourendLovakite, "notMineLovakite", 29, "Lovakite"),
+            Row(DiaryTask.KourendLogavano, "notPlantLogavano", 31, "Logavano"),
+            Row(DiaryTask.KourendCryptZombie, "notKillZombie", 30, "Zombie"),
+            Row(DiaryTask.KourendXericHeart, "notTeleportHeart", 32, "Xeric's Heart"),
+            Row(DiaryTask.KourendArtefact, "notDeliverArtifact", 33, "artefact"),
+            Row(DiaryTask.KourendWyrm, "notKillWyrm", 34, "Wyrm"),
+            Row(DiaryTask.KourendMonsterExamine, "notExamineMonster", 35, "Monster Examine"),
             // QH KaramjaEasy: one varbit per task (ATJUN_EASY_*); the bit is our order only.
             Row(DiaryTask.KaramjaBananas, "notPickedBananas", 0, "bananas"),
             Row(DiaryTask.KaramjaRopeSwing, "notSwungOnRope", 1, "rope swing"),
@@ -135,6 +207,26 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KaramjaSeaweed, "notPickedUpSeaweed", 7, "seaweed"),
             Row(DiaryTask.KaramjaTzhaar, "notEnteredFightCave", 8, "TzHaar"),
             Row(DiaryTask.KaramjaJogre, "notKilledJogre", 9, "Jogre"),
+            // QH KaramjaMedium: one varbit per task (ATJUN_MED_*); the bit is our order only.
+            Row(DiaryTask.KaramjaArenaTicket, "notClaimedTicket", 10, "ticket"),
+            Row(DiaryTask.KaramjaHiddenWall, "notEnteredWall", 11, "hidden wall"),
+            Row(DiaryTask.KaramjaCrandor, "notEnteredCrandor", 12, "Crandor"),
+            Row(DiaryTask.KaramjaCart, "notUsedCart", 13, "cart"),
+            Row(DiaryTask.KaramjaCleanup, "notEarned100", 14, "100% favour"),
+            Row(DiaryTask.KaramjaSpider, "notCookedSpider", 15, "spider"),
+            Row(DiaryTask.KaramjaLadyOfTheWaves, "notTraveledToKhazard", 16, "Port Khazard"),
+            Row(DiaryTask.KaramjaTeak, "notCutTeak", 17, "teak"),
+            Row(DiaryTask.KaramjaMahogany, "notCutMahog", 18, "mahogany"),
+            Row(DiaryTask.KaramjaKarambwan, "notCaughtKarambwan", 19, "karambwan"),
+            Row(DiaryTask.KaramjaMachete, "notExchangedGems", 20, "machete"),
+            Row(DiaryTask.KaramjaGlider, "notUsedGlider", 21, "glider"),
+            Row(DiaryTask.KaramjaFruitTree, "notGrownFruitTree", 22, "fruit tree"),
+            Row(DiaryTask.KaramjaGraahk, "notTrappedGraahk", 23, "graahk"),
+            Row(DiaryTask.KaramjaVines, "notCutVine", 24, "vines"),
+            Row(DiaryTask.KaramjaLava, "notCrossedLava", 25, "lava"),
+            Row(DiaryTask.KaramjaStairs, "notClimbedStairs", 26, "stairs"),
+            Row(DiaryTask.KaramjaShipyardCharter, "notCharteredFromShipyard", 27, "shipyard"),
+            Row(DiaryTask.KaramjaRedTopaz, "notMinedRedRopaz", 28, "red topaz"),
             // QH KandarinEasy (KANDARIN_ACHIEVEMENT_DIARY).
             Row(DiaryTask.KandarinMackerel, "notCatchMackerel", 1, "Mackerel"),
             Row(DiaryTask.KandarinCandle, "notBuyCandle", 2, "candle"),
@@ -159,6 +251,34 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.WesternBrimstail, "notBrimstailEssence", 9, "Brimstail"),
             Row(DiaryTask.WesternOakShortbow, "notOakShortbow", 10, "Oak Shortbow"),
             Row(DiaryTask.WesternTerrorbird, "notTerrorbird", 11, "Terrorbird"),
+            // QH WesternMedium (WESTERN_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.WesternGnomeShortcut, "notAgiShortcut", 12, "Otto's Grotto"),
+            Row(DiaryTask.WesternSpiritTree, "notSpiritToStronghold", 13, "Spirit Tree"),
+            Row(DiaryTask.WesternLarupia, "notSpinedLarupia", 14, "Spined Larupia"),
+            Row(DiaryTask.WesternApeBass, "notApeBass", 15, "Bass"),
+            Row(DiaryTask.WesternApeTeak, "notApeTeak", 16, "teak logs"),
+            Row(DiaryTask.WesternIntermediatePest, "notInterPest", 17, "intermediate game of Pest Control"),
+            Row(DiaryTask.WesternGliderFeldip, "notGliderToFeldip", 18, "Gnome Glider"),
+            Row(DiaryTask.WesternChompyHat125, "notChompyHat", 19, "125 kills"),
+            Row(DiaryTask.WesternEagleFeldip, "notEagleFeldip", 20, "Eagle"),
+            Row(DiaryTask.WesternChocolateBomb, "notChocolateBomb", 21, "Chocolate Bomb"),
+            Row(DiaryTask.WesternGnomeDelivery, "notGnomeDelivery", 22, "Gnome Restaurant"),
+            Row(DiaryTask.WesternCrystalSaw, "notCrystalSaw", 23, "Crystal saw"),
+            Row(DiaryTask.WesternGrandTreeGold, "notMineGold", 24, "Gold ore"),
+            // QH WesternHard (WESTERN_ACHIEVEMENT_DIARY bits 25-31, then _DIARY2 bits 0-5 = 32-37).
+            Row(DiaryTask.WesternElfCrystalBow, "notElfCystalBow", 25, "Crystal bow"),
+            Row(DiaryTask.WesternPiscatorisMonkfish, "notMonkfishPisc", 26, "Monkfish"),
+            Row(DiaryTask.WesternVeteranPest, "notVetPest", 27, "Veteran"),
+            Row(DiaryTask.WesternDashingKebbit, "notDashingKebbit", 28, "Dashing Kebbit"),
+            Row(DiaryTask.WesternApeAgility, "notApeAtollAgi", 29, "Ape Atoll agility"),
+            Row(DiaryTask.WesternApeMahogany, "notMahoganyBurned", 30, "Mahogany"),
+            Row(DiaryTask.WesternTirannwnAddy, "notMineAddyOre", 31, "Tirannwn"),
+            Row(DiaryTask.WesternLletyaPalm, "notLletyaPalm", 32, "Palm tree"),
+            Row(DiaryTask.WesternChompyHat300, "notChompyHat", 33, "300 kills"),
+            Row(DiaryTask.WesternIsafdarPainting, "notIsafdarPainting", 34, "Isafdar"),
+            Row(DiaryTask.WesternZulrah, "notKillZulrah", 35, "Zulrah"),
+            Row(DiaryTask.WesternApeTeleport, "notTPApe", 36, "Ape Atoll"),
+            Row(DiaryTask.WesternGnomePickpocket, "notPickpocketGnome", 37, "Gnome"),
             // QH FremennikEasy (FREMENNIK_ACHIEVEMENT_DIARY).
             Row(DiaryTask.FremennikTwitch, "notCatchCerulean", 1, "Cerulean"),
             Row(DiaryTask.FremennikBoots, "notChangeBoots", 2, "boots"),
@@ -268,12 +388,12 @@ class DiaryTaskBitsTest {
     }
 
     /**
-     * `diary_counts` slots are saved: b148's four stay where they were (no save migration), new
-     * counted tasks only append, no two tasks share a slot, and every slot fits a counts varp (8 per
-     * varp: `diary_counts`, `diary_counts2`).
+     * `diary_counts` slots are saved: b148's four stay where they were (no save migration), no two
+     * tasks share a slot or take a reserved one, and every slot fits a counts varp (8 per varp:
+     * `diary_counts`, `diary_counts2`).
      */
     @Test
-    fun `counted task slots are append-only, unique and fit the counts varps`() {
+    fun `counted task slots are fixed, unique and fit the counts varps`() {
         val counted = AchievementDiaries.COUNTED
         val b148 =
             listOf(
@@ -283,12 +403,28 @@ class DiaryTaskBitsTest {
                 DiaryTask.KandarinElementals,
             )
         assertEquals(b148, counted.take(b148.size), "b148's saved slots moved")
-        val tasks = counted.filterNotNull()
-        assertEquals(tasks.size, tasks.toSet().size, "a task holds two slots")
-        assertTrue(counted.size <= AchievementDiaries.COUNTER_CAPACITY) {
-            "${counted.size} counted tasks, ${AchievementDiaries.COUNTER_CAPACITY} slots"
+        val slots = AchievementDiaries.COUNTED_SLOTS
+        for ((i, task) in b148.withIndex()) assertEquals(i, slots[task], "b148's $task moved")
+        assertEquals(slots.size, slots.values.toSet().size, "two tasks share a slot")
+        val reserved = AchievementDiaries.RESERVED_SLOTS.keys
+        assertTrue(slots.values.none { it in reserved }) { "a task took a reserved slot: ${AchievementDiaries.RESERVED_SLOTS}" }
+        assertTrue((slots.values + reserved).all { it in 0 until AchievementDiaries.COUNTER_CAPACITY }) {
+            "a slot is past the counts varps (${AchievementDiaries.COUNTER_CAPACITY} slots)"
         }
         assertEquals(16, AchievementDiaries.COUNTER_CAPACITY, "two counts varps of 8 slots")
+    }
+
+    @Test
+    fun `every shipped medium tier is fully pinned and clear of its easy bits`() {
+        val pinned = rows.map { it.task }.toSet()
+        for (region in DiaryRegion.entries) {
+            val tasks = DiaryTask.of(region, DiaryTier.Medium)
+            if (tasks.isEmpty()) continue
+            assertTrue(pinned.containsAll(tasks), "$region Medium has unpinned tasks")
+            val bits = (DiaryTask.of(region, DiaryTier.Easy) + tasks).map { it.bit }
+            assertEquals(bits.size, bits.toSet().size, "$region Easy/Medium bit collision")
+        }
+        assertEquals(14, DiaryTask.of(DiaryRegion.Kandarin, DiaryTier.Medium).size)
     }
 
     @Test

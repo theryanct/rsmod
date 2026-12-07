@@ -2,12 +2,16 @@ package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.skillcapes.skillcapeOption
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -30,7 +34,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Varlamore styles aren't offered; Hosidius needs no Kourend visit; Prifddinas always gets "Where?
  * Never heard of it." until Song of the Elves exists here.
  */
-class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+class PohEstateAgent
+@Inject
+constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             for (agent in EstateAgentNpcs.agents) default(npcTypes, agent) { talk(it) }
@@ -41,11 +47,14 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
         var pick = 0
         startDialogue(npc) {
             chatNpc(neutral, "Hello. Welcome to the Gielinor Housing Agency! What can I do for you?")
+            // Wiki "Cape of Accomplishment": every estate agent sells the Construction cape (the
+            // option and talk are Alwyn's, Transcript:Alwyn).
             pick =
-                choice4(
+                choice5(
                     "Can you move my house please?", 1,
                     "Can you redecorate my house please?", 2,
                     "Tell me about houses!", 3,
+                    skillcapeOption(player, stats.construction) ?: "Tell me about skillcapes.", 4,
                     "Nothing, thanks.", 0, // Authored (not Wiki): a way out of the menu.
                 )
         }
@@ -53,6 +62,7 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
             1 -> move(npc)
             2 -> redecorate(npc)
             3 -> aboutHouses(npc)
+            4 -> skillcapeTalk(npc, stats.construction)
         }
     }
 
@@ -103,6 +113,12 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
                     invDel(inv, EstateAgentObjs.coins, style.cost)
                     PohHouse.setStyle(player, style)
                     chatNpc(neutral, "Your house has been redecorated.") // Authored (not Wiki).
+                    // Kandarin Hard: "Have the Seers' estate agent decorate your house with Fancy
+                    // Stone." (the Seers' agent at 2735,3500, Quest Helper KandarinHard).
+                    val c = npc.coords
+                    if (style.label == "Fancy stone" && c.level == 0 && c.x in 2725..2745 && c.z in 3490..3510) {
+                        diaries.complete(player, DiaryTask.KandarinFancyStone)
+                    }
                 }
             }
         }

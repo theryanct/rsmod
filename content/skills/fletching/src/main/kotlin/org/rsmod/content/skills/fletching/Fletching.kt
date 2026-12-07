@@ -74,6 +74,27 @@ constructor(
     }
 
     /** The two inventory objs used on each other to start [this] recipe. */
+    /**
+     * Kandarin Hard: "Create a Yew Longbow from scratch around Seers' Village." Steps 2 and 3 of 3:
+     * the unstrung bow cut, then strung, in Seers' Village (Quest Helper KandarinHard's seers zone,
+     * 2682-2742 x 3455-3510), each after the step before (Woodcutting's yew logs cut there).
+     */
+    private fun ProtectedAccess.seersYewLongbowStep(product: String) {
+        val part =
+            when (product) {
+                "unstrung_yew_longbow" -> 1
+                "yew_longbow" -> 2
+                else -> return
+            }
+        val c = player.coords
+        if (c.level != 0 || c.x !in 2682..2742 || c.z !in 3455..3510) return
+        val task = DiaryTask.KandarinYewLongbow
+        val progress = diaries.progressOf(player, task)
+        if (diaries.isDone(player, task) || progress and (1 shl (part - 1)) == 0 || progress and (1 shl part) != 0) return
+        diaries.progressPart(player, task, part = part, parts = 3)
+        if (!diaries.isDone(player, task)) mes("Achievement Diary Stage Task - Current stage: ${part + 1}.")
+    }
+
     private fun Recipe.trigger(): Pair<String, String> =
         when (kind) {
             Kind.Knife -> KNIFE to materials[0].obj
@@ -224,6 +245,13 @@ constructor(
             made = recipe.productCount
             xp = recipe.xp
         }
+        // Kandarin Medium: "String a Maple shortbow in Seers' Village bank." (Quest Helper's bank
+        // zone, 2721-2730 x 3490-3495)
+        val bank = player.coords
+        if (recipe.product == "maple_shortbow" && bank.level == 0 && bank.x in 2721..2730 && bank.z in 3490..3495) {
+            diaries.complete(player, DiaryTask.KandarinMapleShortbow)
+        }
+        seersYewLongbowStep(recipe.product)
         invAdd(inv, product, made)
         statAdvance(stats.fletching, xp * xpMods.get(player, stats.fletching))
         spam("You make ${if (made > 1) "$made x " else ""}${productName(recipe)}.")

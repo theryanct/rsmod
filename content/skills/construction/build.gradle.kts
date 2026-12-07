@@ -11,11 +11,13 @@ dependencies {
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.api.spellsRunes)
     integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.engine.game)
     integrationImplementation(projects.engine.map)
     integrationImplementation(projects.engine.routefinder)
     implementation(projects.api.registry)
     implementation(projects.api.spells)
     implementation(projects.content.other.pets)
+    implementation(projects.content.other.skillcapes)
     implementation(projects.content.quests)
 }

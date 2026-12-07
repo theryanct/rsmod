@@ -16,6 +16,7 @@ internal fun ProtectedAccess.diaryDailyReset() {
     vars[DailyVarBits.last_check_day] = today
     vars[DailyVarBits.western_rantz_arrows] = 0
     vars[DailyVarBits.lumbridge_energy_used] = 0
+    vars[DailyVarBits.kandarin_flax_exchanged] = 0
     vars[DailyVarBits.lumbridge_alchs_used] = 0
     vars[DailyVarBits.falador_shield_used] = 0
     vars[DailyVarBits.woodland_teleports_used] = 0
@@ -33,6 +34,8 @@ internal object DailyVarBits : VarBitReferences() {
     val western_rantz_arrows = find("western_rantz_arrows")
     val lumbridge_energy_used = find("lumbridge_energy_restore")
     val lumbridge_alchs_used = find("lumbridge_free_alchs")
+    /** Kandarin headgear: the flax keeper's exchange done today. */
+    val kandarin_flax_exchanged = find("seers_free_flax")
     val falador_shield_used = find("falador_shield_recharge")
     /** Rada's blessing's Kourend Woodland teleports today (3 bits). */
     val woodland_teleports_used = find("zeah_blessing_woodland_teleport")

@@ -35,6 +35,7 @@ import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -77,7 +78,9 @@ constructor(
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val elise by lazy {
-        DiaryTaskmaster(diaries, ELISE, KourendObjs.radas_blessing_1, KourendObjs.easy_lamp)
+        // Kourend Medium's claim: KourendMediumScript.
+        val medium = listOf(KourendMediumScript.KOUREND_MEDIUM_CLAIM, KourendHardScript.KOUREND_HARD_CLAIM)
+        DiaryTaskmaster(diaries, ELISE, KourendObjs.radas_blessing_1, KourendObjs.easy_lamp, medium)
     }
 
     override fun ScriptContext.startup() {
@@ -85,7 +88,10 @@ constructor(
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         for (deposit in KourendLocs.saltpetre) onLocOpLabel(locTypes, deposit, "Dig") { digSaltpetre() }
         onPlayerLogin { placeDeposits() }
-        bindBlessing()
+        bindBlessing(KourendObjs.radas_blessing_1, WOODLAND_PER_DAY)
+        bindBlessing(KourendObjs.radas_blessing_2, WOODLAND_PER_DAY_MEDIUM)
+        // Rada's blessing 3 (Transcript:Elise, Hard): "unlimited teleports to the Kourend Woodland".
+        bindBlessing(KourendObjs.radas_blessing_3, Int.MAX_VALUE)
     }
 
     private fun killed(npc: Npc, hero: Player) {
@@ -136,25 +142,26 @@ constructor(
 
     /* Rada's blessing 1 */
 
-    private fun ScriptContext.bindBlessing() {
-        val blessing = KourendObjs.radas_blessing_1
-        if (!onOpHeldLabel(objTypes, blessing, WOODLAND_LABEL) { woodland() }) {
-            logger.warn { "Rada's blessing 1: no free \"$WOODLAND_LABEL\" op." }
+    /** Rada's blessing 1 / 2: [perDay] daily Woodland teleports (Wiki: 3, then 5). */
+    private fun ScriptContext.bindBlessing(blessing: ObjType, perDay: Int) {
+        val name = objTypes[blessing].name
+        if (!onOpHeldLabel(objTypes, blessing, WOODLAND_LABEL) { woodland(perDay) }) {
+            logger.warn { "$name: no free \"$WOODLAND_LABEL\" op." }
         }
         val unpacked = objTypes[blessing]
         val slot = WEAR_OPS.indexOfFirst { unpacked.paramOrNull(it).equals(WOODLAND_LABEL, ignoreCase = true) }
         when (slot + 2) {
-            2 -> onOpWorn2(blessing) { woodland() }
-            3 -> onOpWorn3(blessing) { woodland() }
-            4 -> onOpWorn4(blessing) { woodland() }
-            5 -> onOpWorn5(blessing) { woodland() }
-            else -> logger.warn { "Rada's blessing 1: no worn \"$WOODLAND_LABEL\" op." }
+            2 -> onOpWorn2(blessing) { woodland(perDay) }
+            3 -> onOpWorn3(blessing) { woodland(perDay) }
+            4 -> onOpWorn4(blessing) { woodland(perDay) }
+            5 -> onOpWorn5(blessing) { woodland(perDay) }
+            else -> logger.warn { "$name: no worn \"$WOODLAND_LABEL\" op." }
         }
     }
 
-    private suspend fun ProtectedAccess.woodland() {
+    private suspend fun ProtectedAccess.woodland(perDay: Int) {
         diaryDailyReset()
-        if (vars[DailyVarBits.woodland_teleports_used] >= WOODLAND_PER_DAY) {
+        if (vars[DailyVarBits.woodland_teleports_used] >= perDay) {
             mes("You have used up all of your Kourend Woodland teleports for today.") // Authored (not Wiki).
             return
         }
@@ -192,6 +199,8 @@ constructor(
         const val WOODLAND_LABEL = "Kourend Woodland"
         /** Wiki "Rada's blessing 1": 3 daily teleports. */
         const val WOODLAND_PER_DAY = 3
+        /** Wiki "Rada's blessing 2": 5 daily teleports. */
+        const val WOODLAND_PER_DAY_MEDIUM = 5
         const val MAX_WILDERNESS = 20
         const val TELEPORT_DELAY = 3
         const val SPOT_HEIGHT = 92
@@ -319,6 +328,8 @@ internal object KourendLocs : LocReferences() {
 
 internal object KourendObjs : ObjReferences() {
     val radas_blessing_1 = find("zeah_blessing_easy")
+    val radas_blessing_2 = find("zeah_blessing_medium")
+    val radas_blessing_3 = find("zeah_blessing_hard")
     val easy_lamp = find("diary_easy_lamp")
     val saltpetre = find("hosidius_saltpetre")
     val spade = find("spade")

@@ -43,8 +43,16 @@ constructor(
     private val locTypes: LocTypeList,
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
-    private val wedge by lazy { DiaryTaskmaster(diaries, WEDGE, NorthWestObjs.kandarin_headgear_1, NorthWestObjs.easy_lamp) }
-    private val thorodin by lazy { DiaryTaskmaster(diaries, THORODIN, NorthWestObjs.fremennik_sea_boots_1, NorthWestObjs.easy_lamp) }
+    private val wedge by lazy {
+        // Kandarin Medium's and Hard's claims: KandarinMediumScript, KandarinHardScript.
+        val medium = listOf(KandarinMediumScript.KANDARIN_MEDIUM_CLAIM, KandarinHardScript.KANDARIN_HARD_CLAIM)
+        DiaryTaskmaster(diaries, WEDGE, NorthWestObjs.kandarin_headgear_1, NorthWestObjs.easy_lamp, medium)
+    }
+    private val thorodin by lazy {
+        // Fremennik Medium's claim: FremennikMediumScript.
+        val medium = listOf(FremennikMediumScript.FREMENNIK_MEDIUM_CLAIM, FremennikHardScript.FREMENNIK_HARD_CLAIM)
+        DiaryTaskmaster(diaries, THORODIN, NorthWestObjs.fremennik_sea_boots_1, NorthWestObjs.easy_lamp, medium)
+    }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {

@@ -141,6 +141,18 @@ obstacle	barbarian	5	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2537,
 obstacle	barbarian	6	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2540,3553,0	2538,3553,0
 obstacle	barbarian	7	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2543,3553,0	2541,3553,0
 
+# Ape Atoll Agility Course (Wiki "Ape Atoll Agility Course": level 48, 40/40/40/60/100/0 xp + a 300 lap bonus = 580;
+# no marks of grace). Locs from the cache map (maplocs.py, the 100_ilm_* placements); landings follow the Wiki's
+# course line (2755,2742 > 2753,2742 > 2752,2741 > 2747,2741 > 2742,2741 ... 2756,2731 ... 2770,2747) and need
+# in-game confirmation. A ninja (small/medium) or Kruk greegree must be worn (Agility.kt). A lap is Western Hard.
+course	apeatoll	Ape Atoll Agility Course	300	0	-
+obstacle	apeatoll	1	100_ilm_stepping_stone	48	40	walk	human_steppingstonejump	2	2753,2742,0	2755,2742,0
+obstacle	apeatoll	2	100_ilm_climbable_tree	48	40	climb	human_reachforladder	2	2752,2741,2	-
+obstacle	apeatoll	3	100_ilm_monkeybars_start	48	40	climb	human_monkeybars_walk	6	2747,2741,0	-
+obstacle	apeatoll	4	100_ilm_cliff_climb_1	48	60	climb	human_reachforladder	3	2742,2741,0	-
+obstacle	apeatoll	5	100_ilm_rope_swing	48	100	climb	human_ropeswing_long	4	2756,2731,0	-
+obstacle	apeatoll	6	100_ilm_agility_tree_base	48	0	climb	human_reachforladder	4	2770,2747,0	-
+
 # Shayzien Agility Course, basic tier (Wiki "Shayzien Agility Course": level 1, 153.5 xp a lap, the Gap's 106
 # includes the lap). Locs and planes from the cache map (maplocs.py, square 24_56; the Wiki obstacle pages' pins
 # agree). Landing tiles follow the cache decking (plane 3 top of the ladder, plane 2 platforms) and need in-game
@@ -216,6 +228,10 @@ shortcut	tavelryshortcut	66	25	human_reachforladder	3	2943,3439,0	2946,3439,0
 # Diary-named shortcuts are normal shortcuts at their Wiki level (diaries are never a gate).
 # Troll Stronghold rocks (Wiki: 73, My Arm's Big Adventure): rocks at 2839 and 2843,3693.
 shortcut	diary_troll_climbingrocks	73	0	human_reachforladder	5	2838,3693,0	2844,3693,0	varbit:myarm>=320:My Arm's Big Adventure
+# Tree Gnome Stronghold rocks (Wiki "Rocks (Tree Gnome Stronghold)": 37, 0 xp, The Grand Tree; ids 16534/16535).
+# Cache map: rock_top 2487,3515 inside the Stronghold's north-east corner, rock_bottom 2489,3520 north of it (the
+# rockfalloff locs between); climbs land on the other rock's tile (confirm). The Grand Tree done = varp 160 (GnomeGliders).
+shortcut	gnome_stronghold_sc_rock_top,gnome_stronghold_sc_rock_bottom	37	0	human_reachforladder	4	2487,3515,0	2489,3520,0	varp:grandtree>=160:The Grand Tree
 # Goblin Village tight-gap (Wiki 14): locs at 2927,3522 / 2928,3521, squeezed diagonally (confirm).
 shortcut	burthorpe_diary_shortcut	14	0	railing_squeeze	3	2926,3523,0	2931,3518,0
 # Miscellania stepping stone (Wiki 55) at 2573,3861; the navigator locs mark 2573,3860 and 2574,3861 (confirm).

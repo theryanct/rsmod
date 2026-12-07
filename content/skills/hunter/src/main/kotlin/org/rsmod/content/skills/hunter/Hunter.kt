@@ -74,6 +74,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
     private val npcInteractions: NpcInteractions,
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
@@ -266,6 +267,11 @@ constructor(
             if (creature.title == COPPER_LONGTAIL && c.x in 2295..2375 && c.z in 3570..3615) {
                 diaries.complete(player, DiaryTask.WesternLongtail)
             }
+            // Kourend & Kebos Medium: "Catch a Chinchompa in the Kourend Woodland." (its grey
+            // chinchompas spawn at 1479-1487 x 3501-3508, npcs_members.toml; authored bounds around them).
+            if ("hunting_chinchompa" in creature.npcs && c.x in 1465..1505 && c.z in 3485..3525) {
+                diaries.complete(player, DiaryTask.KourendChinchompa)
+            }
         }
         invAddOrDrop(objRepo, (trap?.kind ?: trapKindOf(loc)).item())
         if (trap?.state == State.Caught && creature != null) {
@@ -305,6 +311,8 @@ constructor(
             invAddGathered(HunterObjs.byName.getValue(entry.obj), entry.min)
         }
         statAdvance(stats.hunter, creature.xp * xpMods.get(player, stats.hunter))
+        // Fremennik Medium: "Catch a Snowy knight."
+        if ("butterfly_snowy" in creature.npcs) diaries.complete(player, DiaryTask.FremennikSnowyKnight)
         npcRepo.despawn(npc, BUTTERFLY_RESPAWN)
     }
 
