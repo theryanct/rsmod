@@ -199,6 +199,8 @@ public class AchievementDiaries @Inject constructor() {
                 // the granite body bought from Commander Connad, then equipped.
                 DiaryTask.KandarinYewLongbow to 12,
                 DiaryTask.KandarinGraniteBody to 13,
+                // Fremennik Hard: adamantite ores mined on Jatizso (a count, to 5).
+                DiaryTask.FremennikJatizsoAddy to 14,
             )
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
@@ -531,6 +533,16 @@ public enum class DiaryTask(
     FremennikPetRock(DiaryRegion.Fremennik, DiaryTier.Medium, 18, "Pick up your Pet Rock from your POH Menagerie."),
     FremennikLighthouse(DiaryRegion.Fremennik, DiaryTier.Medium, 19, "Visit the Lighthouse from Waterbirth island."),
     FremennikArzinianGold(DiaryRegion.Fremennik, DiaryTier.Medium, 20, "Mine some gold at the Arzinian mine."),
+    // Fremennik Hard (Wiki order; real bits 21 and 23-30 per Quest Helper FremennikHard, 22 unused).
+    FremennikTrollheimTeleport(DiaryRegion.Fremennik, DiaryTier.Hard, 21, "Teleport to Trollheim."),
+    FremennikKyatt(DiaryRegion.Fremennik, DiaryTier.Hard, 23, "Catch a Sabre-toothed Kyatt."),
+    FremennikSuperDefence(DiaryRegion.Fremennik, DiaryTier.Hard, 24, "Mix a super defence potion in the Fremennik Province."),
+    FremennikGemStall(DiaryRegion.Fremennik, DiaryTier.Hard, 25, "Steal from the Keldagrim Gem Stall."),
+    FremennikNeitiznotShield(DiaryRegion.Fremennik, DiaryTier.Hard, 26, "Craft a Neitiznot shield on Neitiznot."),
+    FremennikJatizsoAddy(DiaryRegion.Fremennik, DiaryTier.Hard, 27, "Mine 5 Adamantite ores on Jatizso."),
+    FremennikMiscSupport(DiaryRegion.Fremennik, DiaryTier.Hard, 28, "Obtain 100% support from your kingdom subjects."),
+    FremennikWaterbirthTeleport(DiaryRegion.Fremennik, DiaryTier.Hard, 29, "Teleport to Waterbirth Island."),
+    FremennikFreeBlastFurnace(DiaryRegion.Fremennik, DiaryTier.Hard, 30, "Obtain the Blast Furnace Foreman's permission to use the Blast Furnace for free."),
 
     // Western Provinces Medium (Wiki order and text; real bits 12-24 per Quest Helper WesternMedium).
     WesternGnomeShortcut(DiaryRegion.Western, DiaryTier.Medium, 12, "Take the agility shortcut from the Grand Tree to Otto's Grotto."),

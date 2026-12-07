@@ -120,6 +120,16 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KourendWintertodt, "notSubdueWintertodt", 20, "Wintertodt"),
             Row(DiaryTask.KourendChinchompa, "notCatchChinchompa", 23, "Chinchompa"),
             Row(DiaryTask.KourendMahogany, "notChopMahoganyTree", 24, "Mahogany"),
+            // QH FremennikHard (FREMENNIK_ACHIEVEMENT_DIARY bits 21, 23-30).
+            Row(DiaryTask.FremennikTrollheimTeleport, "notTPTroll", 21, "Trollheim"),
+            Row(DiaryTask.FremennikKyatt, "notCatchKyatt", 23, "Kyatt"),
+            Row(DiaryTask.FremennikSuperDefence, "notMixSuperDef", 24, "super defence"),
+            Row(DiaryTask.FremennikGemStall, "notStealGem", 25, "Gem Stall"),
+            Row(DiaryTask.FremennikNeitiznotShield, "notCraftShield", 26, "Neitiznot shield"),
+            Row(DiaryTask.FremennikJatizsoAddy, "notMineAddy", 27, "Adamantite"),
+            Row(DiaryTask.FremennikMiscSupport, "notMiscSupport", 28, "support"),
+            Row(DiaryTask.FremennikWaterbirthTeleport, "notTPWaterbirth", 29, "Waterbirth"),
+            Row(DiaryTask.FremennikFreeBlastFurnace, "notFreeBlast", 30, "Blast Furnace"),
             // QH KaramjaEasy: one varbit per task (ATJUN_EASY_*); the bit is our order only.
             Row(DiaryTask.KaramjaBananas, "notPickedBananas", 0, "bananas"),
             Row(DiaryTask.KaramjaRopeSwing, "notSwungOnRope", 1, "rope swing"),

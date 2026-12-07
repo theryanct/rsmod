@@ -321,6 +321,12 @@ constructor(
         magicXp(spell)
         // Kandarin Medium: "Teleport to Camelot." (the spell, Quest Helper's tpCam step)
         if (spellObj.id == MagicUtilitySpells.camelot_teleport.id) diaries.complete(player, DiaryTask.KandarinCamelotTeleport)
+        // Fremennik Hard: "Teleport to Trollheim." / "Teleport to Waterbirth Island." (the spells;
+        // Quest Helper's tpTroll / tpWaterbirth steps; the group Waterbirth spell lands there too)
+        if (spellObj.id == MagicUtilitySpells.trollheim_teleport.id) diaries.complete(player, DiaryTask.FremennikTrollheimTeleport)
+        if (spellObj.id == MagicUtilitySpells.waterbirth_teleport.id || spellObj.id == MagicUtilitySpells.waterbirth_group.id) {
+            diaries.complete(player, DiaryTask.FremennikWaterbirthTeleport)
+        }
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {

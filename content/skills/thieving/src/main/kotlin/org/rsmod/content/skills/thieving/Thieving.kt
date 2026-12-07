@@ -339,6 +339,10 @@ constructor(
         if (loc.id == ThievingDiaryLocs.keldagrim_bakery.id || loc.id == ThievingDiaryLocs.keldagrim_crafting.id) {
             diaries.complete(player, DiaryTask.FremennikStall)
         }
+        // Fremennik Hard: "Steal from the Keldagrim Gem Stall."
+        if (loc.id == ThievingDiaryLocs.keldagrim_gems.id) {
+            diaries.complete(player, DiaryTask.FremennikGemStall)
+        }
         // Kourend & Kebos Easy: "Steal from a Hosidius Food Stall." (Wiki: the Fruit Stall).
         if (ThievingDiaryLocs.hosidius_fruit.any { it.id == loc.id }) {
             diaries.complete(player, DiaryTask.KourendFruitStall)
@@ -497,6 +501,7 @@ private val ARDOUGNE_Z = 3200..3327
 internal object ThievingDiaryLocs : LocReferences() {
     val keldagrim_bakery = find("dwarf_market_bakery")
     val keldagrim_crafting = find("dwarf_market_crafting")
+    val keldagrim_gems = find("dwarf_market_gems")
     /** East Ardougne market's bakery stall (the diary's "Ardougne market stalls"). */
     val ardougne_bakery = find("cakethiefstall")
 

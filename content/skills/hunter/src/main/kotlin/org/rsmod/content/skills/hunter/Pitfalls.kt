@@ -214,6 +214,8 @@ constructor(
         if (prey == Prey.Larupia) diaries.complete(player, DiaryTask.WesternLarupia)
         // Karamja Medium: "Trap a horned graahk."
         if (prey == Prey.Graahk) diaries.complete(player, DiaryTask.KaramjaGraahk)
+        // Fremennik Hard: "Catch a Sabre-toothed Kyatt."
+        if (prey == Prey.Kyatt) diaries.complete(player, DiaryTask.FremennikKyatt)
     }
 
     /**
