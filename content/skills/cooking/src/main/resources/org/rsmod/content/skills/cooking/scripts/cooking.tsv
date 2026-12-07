@@ -95,4 +95,7 @@ multi	uncooked_cake	40	0.0	cake_tin	egg	-	pot_flour	pot_empty	bucket_milk	bucket
 ferment	jug_unfermented_wine	jug_wine	jug_bad_wine	35	200.0	48	352
 heat	spit_skewered_chompy	cooked_chompy	ruined_chompy	30	100.0	1	200	255	-	-	-	-	-	-	spit_iron
 heat	swan_raw_monkfish	swan_monkfish	burnt_monkfish	62	10.0	1	100	240	-	-	-	-	112	252	-
+heat	snail_corpse1	snail_corpse_cooked1	burnt_snail	12	70.0	1	93	444	103	464	-	-	105	456	-
+heat	snail_corpse2	snail_corpse_cooked2	burnt_snail	17	80.0	1	85	428	95	448	-	-	97	440	-
+heat	snail_corpse3	snail_corpse_cooked3	burnt_snail	22	95.0	1	73	402	83	422	-	-	85	414	-
 combine	spit_iron	raw_chompy	spit_skewered_chompy	1	0.0	-	-

@@ -198,6 +198,9 @@ for water, empty in (("Jug of water", "Jug"), ("Bucket of water", "Bucket"), ("B
 
 # Amethyst chisel products (Wiki Recipe templates; not in the recipe bucket).
 MANUAL = ['recipe\tchisel\tchisel\txbows_bolt_tips_amethyst\t15\t83\t60.0\t2\thuman_amethystcutting\t-\tamethyst\t1', 'recipe\tchisel\tchisel\tamethyst_arrowheads\t15\t85\t60.0\t2\thuman_amethystcutting\t-\tamethyst\t1', 'recipe\tchisel\tchisel\tamethyst_javelin_head\t5\t87\t60.0\t2\thuman_amethystcutting\t-\tamethyst\t1', 'recipe\tchisel\tchisel\tamethyst_dart_tip\t8\t89\t60.0\t2\thuman_amethystcutting\t-\tamethyst\t1']
+# Snelms (Wiki "Myre snelm" etc.: Crafting 15, 32.5 xp, 2 ticks, chisel on a blamish shell; not in
+# the recipe bucket). Morytania Easy: "Craft any Snelm from scratch in Morytania."
+MANUAL += ['recipe\tchisel\tchisel\tsnelm_round_swamp\t1\t15\t32.5\t2\t-\t-\tshellround_swamp\t1', 'recipe\tchisel\tchisel\tsnelm_round_red+black\t1\t15\t32.5\t2\t-\t-\tshellround_red+black\t1', 'recipe\tchisel\tchisel\tsnelm_round_yellow\t1\t15\t32.5\t2\t-\t-\tshellround_yellow\t1', 'recipe\tchisel\tchisel\tsnelm_round_blue\t1\t15\t32.5\t2\t-\t-\tshellround_blue\t1', 'recipe\tchisel\tchisel\tsnelm_round_orange\t1\t15\t32.5\t2\t-\t-\tshellround_orange\t1', 'recipe\tchisel\tchisel\tsnelm_point_swamp\t1\t15\t32.5\t2\t-\t-\tshellpoint_swamp\t1', 'recipe\tchisel\tchisel\tsnelm_point_red+black\t1\t15\t32.5\t2\t-\t-\tshellpoint_red+black\t1', 'recipe\tchisel\tchisel\tsnelm_point_yellow\t1\t15\t32.5\t2\t-\t-\tshellpoint_yellow\t1', 'recipe\tchisel\tchisel\tsnelm_point_blue\t1\t15\t32.5\t2\t-\t-\tshellpoint_blue\t1']
 rows += [r for r in MANUAL if r not in rows]
 
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
