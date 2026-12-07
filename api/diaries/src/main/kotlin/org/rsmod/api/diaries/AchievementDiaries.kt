@@ -65,15 +65,16 @@ public class AchievementDiaries @Inject constructor() {
     }
 
     /**
-     * One part of a "one of each" varp-bit task ("Defeat one of each elemental"): [part] (0-3) is
-     * set in the task's 4-bit `diary_counts` slot; all four done completes the task.
+     * One part of a "one of each" varp-bit task ("Defeat one of each elemental"): [part] (0 until
+     * [parts], at most 4) is set in the task's 4-bit `diary_counts` slot; all [parts] done
+     * completes the task.
      */
-    public fun progressPart(player: Player, task: DiaryTask, part: Int) {
+    public fun progressPart(player: Player, task: DiaryTask, part: Int, parts: Int = COUNTER_BITS) {
         if (isDone(player, task)) return
-        require(part in 0 until COUNTER_BITS) { "part $part" }
+        require(parts in 1..COUNTER_BITS && part in 0 until parts) { "part $part of $parts" }
         val mask = readSlot(player, task) or (1 shl part)
         writeSlot(player, task, mask)
-        if (mask == COUNTER_MASK) complete(player, task)
+        if (mask == (1 shl parts) - 1) complete(player, task)
     }
 
     /** A counted task's steps so far (tests). */
@@ -184,6 +185,10 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.WildernessSpiderEggs,
                 DiaryTask.DesertClay,
                 DiaryTask.DesertPotatoCacti,
+                // Part masks of two-step tasks (Kandarin Medium: the unfinished potion / the bass
+                // caught, then the finished potion / the bass cooked).
+                DiaryTask.KandarinSuperAntipoison,
+                DiaryTask.KandarinBass,
             )
     }
 }
@@ -389,6 +394,21 @@ public enum class DiaryTask(
     KandarinStew(DiaryRegion.Kandarin, DiaryTier.Easy, 9, "Buy a stew from the Seers' Village pub."),
     KandarinSherlock(DiaryRegion.Kandarin, DiaryTier.Easy, 10, "Speak to Sherlock between the Sorcerer's Tower and Keep Le Faye."),
     KandarinLogShortcut(DiaryRegion.Kandarin, DiaryTier.Easy, 11, "Cross the Coal truck log shortcut."),
+    // Kandarin Medium (Wiki order; real bits 12-25 per Quest Helper KandarinMedium).
+    KandarinBarbarianAgility(DiaryRegion.Kandarin, DiaryTier.Medium, 12, "Complete a lap of the Barbarian agility course."),
+    KandarinSuperAntipoison(DiaryRegion.Kandarin, DiaryTier.Medium, 13, "Create a Super Antipoison potion from scratch in the Seers/Catherby Area."),
+    KandarinRangingGuild(DiaryRegion.Kandarin, DiaryTier.Medium, 14, "Enter the Ranging guild."),
+    KandarinGrapple(DiaryRegion.Kandarin, DiaryTier.Medium, 15, "Use the grapple shortcut to get from the water obelisk to Catherby shore."),
+    KandarinBass(DiaryRegion.Kandarin, DiaryTier.Medium, 16, "Catch and cook a Bass in Catherby."),
+    KandarinCamelotTeleport(DiaryRegion.Kandarin, DiaryTier.Medium, 17, "Teleport to Camelot."),
+    KandarinMapleShortbow(DiaryRegion.Kandarin, DiaryTier.Medium, 18, "String a Maple shortbow in Seers' Village bank."),
+    KandarinLimpwurt(DiaryRegion.Kandarin, DiaryTier.Medium, 19, "Pick some Limpwurt root from the farming patch in Catherby."),
+    KandarinMindHelmet(DiaryRegion.Kandarin, DiaryTier.Medium, 20, "Create a Mind helmet."),
+    KandarinFireGiant(DiaryRegion.Kandarin, DiaryTier.Medium, 21, "Kill a Fire Giant inside Baxtorian Waterfall."),
+    KandarinBarbarianAssault(DiaryRegion.Kandarin, DiaryTier.Medium, 22, "Complete a wave of Barbarian Assault."),
+    KandarinHemensterChest(DiaryRegion.Kandarin, DiaryTier.Medium, 23, "Steal from the chest in Hemenster."),
+    KandarinFairyRing(DiaryRegion.Kandarin, DiaryTier.Medium, 24, "Travel to McGrubor's Wood by Fairy Ring."),
+    KandarinCoal(DiaryRegion.Kandarin, DiaryTier.Medium, 25, "Mine some coal near the coal trucks."),
     // Fremennik Easy (Wiki order; real bits 1-10 per Quest Helper FremennikEasy).
     FremennikTwitch(DiaryRegion.Fremennik, DiaryTier.Easy, 1, "Catch a Cerulean twitch."),
     FremennikBoots(DiaryRegion.Fremennik, DiaryTier.Easy, 2, "Change your boots at Yrsa's Shoe Store."),

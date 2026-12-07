@@ -47,20 +47,43 @@ internal class TaskmasterText(
 )
 
 /**
+ * A tier above Easy that a taskmaster claims (The 'Wedge''s Medium): its reward item, lamp and
+ * transcript pages.
+ */
+internal class TierClaim(
+    val tier: DiaryTier,
+    val reward: ObjType,
+    val lamp: ObjType,
+    /** The player's claim line ("I've completed all of the medium tasks in my ... diary!"). */
+    val claimAsk: String,
+    /** The reply when a lower tier isn't complete (transcripts have {{tmissing}} there). */
+    val previousIncomplete: String,
+    /** The npc's pages after "Yes please!". */
+    val claimed: List<String>,
+)
+
+/**
  * A diary taskmaster's Talk-to: the Easy claim when the tier is complete and unclaimed (reward
- * item + [easyLamp]), the reclaim of a lost reward item, and the standard menu. Only the Easy tier
- * is built (P2b), so only it is claimed here.
+ * item + [easyLamp]), the claims of the [higherTiers] built so far (each needs every lower tier
+ * complete, Wiki "Achievement Diary"), the reclaim of a lost reward item (the highest claimed
+ * tier's), and the standard menu.
  */
 internal class DiaryTaskmaster(
     private val diaries: AchievementDiaries,
     private val text: TaskmasterText,
     private val easyReward: ObjType,
     private val easyLamp: ObjType,
+    private val higherTiers: List<TierClaim> = emptyList(),
 ) {
     suspend fun ProtectedAccess.talk(npc: Npc) {
         val region = text.region
         if (diaries.tierComplete(player, region, DiaryTier.Easy) && !diaries.claimed(player, region, DiaryTier.Easy)) {
             claimEasy(npc)
+            return
+        }
+        val higher = higherTiers.firstOrNull { diaries.tierComplete(player, region, it.tier) && !diaries.claimed(player, region, it.tier) }
+        if (higher != null) {
+            claimHigher(npc, higher)
             return
         }
         startDialogue(npc) {
@@ -69,9 +92,47 @@ internal class DiaryTaskmaster(
         }
     }
 
-    private fun ProtectedAccess.lostReward(): Boolean =
-        diaries.claimed(player, text.region, DiaryTier.Easy) &&
-            invTotal(inv, easyReward) == 0 && invTotal(bank, easyReward) == 0 && invTotal(worn, easyReward) == 0
+    /** The highest claimed tier's reward item (what a reclaim gives), or null before any claim. */
+    private fun ProtectedAccess.reclaimItem(): ObjType? {
+        val region = text.region
+        val higher = higherTiers.lastOrNull { diaries.claimed(player, region, it.tier) }
+        if (higher != null) return higher.reward
+        return if (diaries.claimed(player, region, DiaryTier.Easy)) easyReward else null
+    }
+
+    private fun ProtectedAccess.lostReward(): Boolean {
+        val item = reclaimItem() ?: return false
+        return invTotal(inv, item) == 0 && invTotal(bank, item) == 0 && invTotal(worn, item) == 0
+    }
+
+    private suspend fun ProtectedAccess.claimHigher(npc: Npc, claim: TierClaim) {
+        val region = text.region
+        val previousDone = DiaryTier.entries.filter { it < claim.tier }.all { diaries.tierComplete(player, region, it) }
+        if (previousDone && text.claimSpaceLine == null && inv.freeSpace() < 2) {
+            mes("You need two free inventory spaces to claim your reward.") // Authored (not Wiki).
+            return
+        }
+        startDialogue(npc) {
+            chatPlayer(happy, claim.claimAsk)
+            if (!previousDone) {
+                chatNpc(neutral, claim.previousIncomplete)
+                mainMenu()
+                return@startDialogue
+            }
+            chatNpc(happy, "I can see that, well done! You'll be wanting your reward then!")
+            chatPlayer(happy, "Yes please!")
+            if (access.inv.freeSpace() < 2) {
+                text.claimSpaceLine?.let { chatNpc(neutral, it) }
+                return@startDialogue
+            }
+            access.invAdd(access.inv, claim.reward)
+            access.invAdd(access.inv, claim.lamp)
+            diaries.setClaimed(player, region, claim.tier)
+            for (page in claim.claimed) chatNpc(happy, page)
+            chatPlayer(happy, "Wow, thanks!")
+            mainMenu()
+        }
+    }
 
     private suspend fun ProtectedAccess.claimEasy(npc: Npc) {
         if (text.claimSpaceLine == null && inv.freeSpace() < 2) {
@@ -123,8 +184,9 @@ internal class DiaryTaskmaster(
             if (full != null) chatNpc(neutral, full) else mesbox("You don't have enough inventory space.") // Authored (not Wiki).
             return
         }
-        access.invAdd(access.inv, easyReward)
-        objbox(easyReward, text.anotherBox)
+        val item = access.reclaimItem() ?: easyReward
+        access.invAdd(access.inv, item)
+        objbox(item, text.anotherBox)
         mainMenu()
     }
 

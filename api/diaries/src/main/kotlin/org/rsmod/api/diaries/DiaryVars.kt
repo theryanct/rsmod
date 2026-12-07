@@ -100,6 +100,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val kandarin_easy_count = find("kandarin_easy_count")
     val kandarin_easy_complete = find("kandarin_diary_easy_complete")
     val kandarin_easy_reward = find("kandarin_easy_reward")
+    val kandarin_med_count = find("kandarin_med_count")
+    val kandarin_medium_complete = find("kandarin_diary_medium_complete")
+    val kandarin_medium_reward = find("kandarin_medium_reward")
     val fremennik_started = find("started_fremennik_diary")
     val fremennik_easy_count = find("fremennik_easy_count")
     val fremennik_easy_complete = find("fremennik_diary_easy_complete")
@@ -309,7 +312,13 @@ internal object DiaryVars {
                             DiaryVarBits.kandarin_easy_count,
                             DiaryVarBits.kandarin_easy_complete,
                             DiaryVarBits.kandarin_easy_reward,
-                        )
+                        ),
+                    DiaryTier.Medium to
+                        DiaryTierVars(
+                            DiaryVarBits.kandarin_med_count,
+                            DiaryVarBits.kandarin_medium_complete,
+                            DiaryVarBits.kandarin_medium_reward,
+                        ),
                 ),
             DiaryRegion.Fremennik to
                 mapOf(

@@ -172,6 +172,11 @@ constructor(
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3315 && c.z in 3260..3325) {
             diaries.complete(player, DiaryTask.LumbIron)
         }
+        // Kandarin Medium: "Mine some coal near the coal trucks." (the coal rocks at 2574-2590 x
+        // 3474-3485 by the trucks at 2574-2615 x 3487-3498, and their approach tiles)
+        if (ore.isType(mining_objs.coal) && c.level == 0 && c.x in 2570..2594 && c.z in 3470..3489) {
+            diaries.complete(player, DiaryTask.KandarinCoal)
+        }
         // Varrock Easy: "Mine some Iron in the south-east mining patch near Varrock." (authored
         // bounds: the iron rocks at 3285-3288,3368-3370 and their approach tiles).
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3295 && c.z in 3358..3375) {

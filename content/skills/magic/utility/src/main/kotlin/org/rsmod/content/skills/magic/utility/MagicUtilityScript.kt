@@ -7,12 +7,12 @@ import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.config.Constants
-import org.rsmod.api.diaries.AchievementDiaries
-import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
@@ -319,6 +319,8 @@ constructor(
         resetAnim()
         spotanim(null)
         magicXp(spell)
+        // Kandarin Medium: "Teleport to Camelot." (the spell, Quest Helper's tpCam step)
+        if (spellObj.id == MagicUtilitySpells.camelot_teleport.id) diaries.complete(player, DiaryTask.KandarinCamelotTeleport)
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {

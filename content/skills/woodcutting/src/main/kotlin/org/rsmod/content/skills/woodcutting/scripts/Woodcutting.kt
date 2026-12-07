@@ -7,13 +7,16 @@ import org.rsmod.api.config.locXpParam
 import org.rsmod.api.config.objParam
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.controllers
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
 import org.rsmod.api.config.refs.varcons
 import org.rsmod.api.controller.vars.intVarCon
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invFullForGathering
@@ -157,7 +160,7 @@ constructor(
 
         if (cutLogs) {
             val product = objTypes[type.treeLogs]
-            val xp = type.treeXp * xpMods.get(player, stats.woodcutting)
+            val xp = type.treeXp * xpMods.get(player, stats.woodcutting) * seersMapleBonus(tree, product.id)
             spam("You get some ${product.name.lowercase()}.")
             statAdvance(stats.woodcutting, xp)
             invAddGathered(product)
@@ -218,6 +221,17 @@ constructor(
 
         // Keep the controller alive.
         resetDuration()
+    }
+
+    /**
+     * Wiki "Kandarin Diary" medium reward: "10% increased experience from cutting maple trees in
+     * Seers' Village" (once claimed). Authored bounds: the village's maples, 2720-2749 x 3465-3501.
+     */
+    private fun ProtectedAccess.seersMapleBonus(tree: BoundLocInfo, logs: Int): Double {
+        if (logs != objs.maple_logs.id) return 1.0
+        val c = tree.coords
+        if (c.level != 0 || c.x !in 2715..2755 || c.z !in 3460..3506) return 1.0
+        return if (diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Medium)) 1.1 else 1.0
     }
 
     private fun treeSwingDespawnTick(tree: BoundLocInfo, type: UnpackedLocType) {

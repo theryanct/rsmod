@@ -5,7 +5,9 @@ import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.tools.hasTool
@@ -283,7 +285,7 @@ constructor(
 
         val remaining = job.remaining - 1
         if (remaining > 0 && maxActions(recipe) > 0) {
-            weakQueue(CraftingQueues.crafting, recipe.ticks, CraftJob(recipe, remaining))
+            weakQueue(CraftingQueues.crafting, ticksFor(recipe), CraftJob(recipe, remaining))
         }
     }
 
@@ -336,6 +338,17 @@ constructor(
             return lower
         }
         return if (lower.first() in "aeiou") "an $lower" else "a $lower"
+    }
+
+    /**
+     * Wiki "Kandarin Diary" medium reward: "The spinning wheel in Seers' Village spins 33% faster"
+     * (3 ticks -> 2, once claimed). The Seers' wheel is kr_spinningwheel, 2710,3471 upstairs.
+     */
+    private fun ProtectedAccess.ticksFor(recipe: Recipe): Int {
+        val c = player.coords
+        val seersWheel = recipe.station == Station.Spin && c.level == 1 && c.x in 2705..2715 && c.z in 3466..3476
+        if (!seersWheel || !diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Medium)) return recipe.ticks
+        return maxOf(1, recipe.ticks * 2 / 3)
     }
 
     private data class CraftJob(val recipe: Recipe, val remaining: Int)
