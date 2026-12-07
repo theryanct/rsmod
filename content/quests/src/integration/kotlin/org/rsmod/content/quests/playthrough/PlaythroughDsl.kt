@@ -173,6 +173,8 @@ sealed class PlaythroughStep {
         /** Stand on exactly this tile instead (a wall used from its own tile: Olaf's gate). */
         val from: CoordGrid? = null,
         val closeAt: CloseAt? = null,
+        /** false: don't wait for the player to settle (the op suspends on an interface). */
+        val settle: Boolean = true,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $loc${closeAt.suffix()}"
@@ -722,6 +724,7 @@ class PlaythroughBuilder {
         side: Side? = null,
         from: CoordGrid? = null,
         closeAt: CloseAt? = null,
+        settle: Boolean = true,
     ) {
         steps +=
             PlaythroughStep.LocOp(
@@ -734,6 +737,7 @@ class PlaythroughBuilder {
                 side = side,
                 from = from,
                 closeAt = closeAt,
+                settle = settle,
             )
     }
 

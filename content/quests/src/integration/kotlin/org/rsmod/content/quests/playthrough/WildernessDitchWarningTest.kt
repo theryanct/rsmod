@@ -30,7 +30,7 @@ class WildernessDitchWarningTest {
     @Test
     fun GameTestState.`yes on the warning screen (resume_pausebutton) jumps the ditch and remembers it`() = ditch {
         standAt(SOUTH, teleport = true)
-        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, settle = false)
         expectWarningOpen(true)
         expectNear(SOUTH, radius = 0)
         pauseButton("wilderness_warningscreen:universe", 1)
@@ -50,7 +50,7 @@ class WildernessDitchWarningTest {
     @Test
     fun GameTestState.`the warning's other sub (live sub 0) also crosses`() = ditch {
         standAt(SOUTH, teleport = true)
-        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, settle = false)
         expectWarningOpen(true)
         pauseButton("wilderness_warningscreen:universe", 0)
         idle(4)
