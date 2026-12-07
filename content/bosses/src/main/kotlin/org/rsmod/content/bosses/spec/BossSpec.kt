@@ -107,6 +107,7 @@ public object BossSpecFiles {
             "crazy_archaeologist",
             "scorpia",
             "vetion",
+            "calvarion",
         )
 }
 

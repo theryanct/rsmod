@@ -28,6 +28,7 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -76,10 +77,8 @@ constructor(
             if (cost != null) logger.warn { "boss spec ${spec.key}: [arena] requires.per_entry_cost = $cost ignored (no per-entry costs)" }
         }
         BossArenas.install(arenas, ::enter)
-        for (spec in arenas) {
-            bindEntry(spec)
-            bindExit(spec)
-        }
+        for (spec in arenas) bindEntry(spec)
+        bindExits(arenas)
         // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
         BossRewards.register { npc -> BossArenas.isBoss(npc) }
         onPlayerSoftTimer(ArenaTimers.inside) { tick(player) }
@@ -139,21 +138,37 @@ constructor(
         BossArenas.exitHooks[spec.key]?.forEach { it(player) }
     }
 
-    /* Exit: `kind = "loc_op"` -> optional message, land outside, then the boss's exit hooks. */
+    /*
+     * Exit: `kind = "loc_op"` -> optional message, land outside, then the boss's exit hooks. Lairs that
+     * are copies of one map share their exit loc (Vet'ion's and Calvar'ion's wild_vetion_exit01): one
+     * handler per loc op, leaving by the spec whose arena the player stands in.
+     */
 
-    private fun ScriptContext.bindExit(spec: BossSpec) {
-        val exit = spec.arena.exit
-        if (exit["kind"] != "loc_op") return
-        // `op` is one label or several (Obor's gate: "Open" and "Quick-exit").
-        val labels = targets(exit["op"]).ifEmpty { return }
-        if (exit["land"] !is List<*>) return
+    private fun ScriptContext.bindExits(arenas: List<BossSpec>) {
         val byName = locTypes.values.associateBy { it.internalName }
-        for (name in targets(exit["target"])) for (label in labels) {
-            val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
-            val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
-            if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
-            if (isLocOpBound(loc, op)) error("boss spec ${spec.key}: loc '$name' op '$label' bound twice")
-            val leave: ProtectedAccess.() -> Unit = { leaveVia(spec) }
+        val shared = LinkedHashMap<Pair<Int, Int>, MutableList<BossSpec>>()
+        val locs = HashMap<Int, UnpackedLocType>()
+        for (spec in arenas) {
+            val exit = spec.arena.exit
+            if (exit["kind"] != "loc_op") continue
+            // `op` is one label or several (Obor's gate: "Open" and "Quick-exit").
+            val labels = targets(exit["op"]).ifEmpty { continue }
+            if (exit["land"] !is List<*>) continue
+            for (name in targets(exit["target"])) for (label in labels) {
+                val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
+                val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+                if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
+                locs[loc.id] = loc
+                shared.getOrPut(loc.id to op) { ArrayList() } += spec
+            }
+        }
+        for ((key, specs) in shared) {
+            val (id, op) = key
+            val loc = locs.getValue(id)
+            if (isLocOpBound(loc, op)) error("boss spec ${specs.first().key}: loc '${loc.internalName}' op $op bound twice")
+            val leave: ProtectedAccess.() -> Unit = {
+                leaveVia(specs.firstOrNull { it.contains(player.coords) } ?: specs.first())
+            }
             when (op) {
                 1 -> onOpLoc1(loc) { leave() }
                 2 -> onOpLoc2(loc) { leave() }

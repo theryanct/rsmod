@@ -4,3 +4,8 @@
 [[spawn]]
 npc = 'vetion'
 coords = '1_51_159_31_27'
+
+# Calvar'ion in the Skeletal Tomb (copy of the lair; exit at 1886,11534,1).
+[[spawn]]
+npc = 'vetion_single'
+coords = '1_29_180_31_27'

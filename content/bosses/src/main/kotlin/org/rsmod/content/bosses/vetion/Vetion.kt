@@ -20,6 +20,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -28,8 +29,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
- * Vet'ion (specs/vetion.toml: stats, drops, KC, and his attacks through spec_attacks: lightning and
- * the shield bash). This script is his hook `vetion` (Wiki "Vet'ion" + "/Strategies"):
+ * Vet'ion, and Calvar'ion his singles-plus variant (specs/vetion.toml, specs/calvarion.toml: stats,
+ * drops, KC, and attacks through spec_attacks: lightning and the shield bash). This script is their
+ * hook `vetion` (Wiki "Vet'ion", "Calvar'ion" + "/Strategies"; same mechanics, smaller numbers):
  * - Once per form, the first player hit at or below half health summons two skeletal hellhounds
  *   (greater ones when enraged). While any lives he takes no damage.
  * - At 0 hp in his first form he does not die: lightning strikes in a ring around him (players
@@ -47,23 +49,58 @@ constructor(
     private val collision: CollisionFlagMap,
     private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
+    /** One boss: its two forms, its hellhounds, its ring max hit and its spec key. */
+    private class Kind(
+        val key: String,
+        val first: NpcType,
+        val second: NpcType,
+        val hound: NpcType,
+        val greaterHound: NpcType,
+        val ringMax: Int,
+    )
+
+    private val kinds by lazy {
+        listOf(
+            Kind("vetion", VetionNpcs.vetion, VetionNpcs.enraged, VetionNpcs.hound, VetionNpcs.greater_hound, 44),
+            Kind(
+                "calvarion",
+                VetionNpcs.calvarion,
+                VetionNpcs.calvarion_enraged,
+                VetionNpcs.calvarion_hound,
+                VetionNpcs.calvarion_greater_hound,
+                26,
+            ),
+        )
+    }
+
+    private fun kind(npc: Npc): Kind = kinds.first { it.first.id == npc.id }
+
     private val enraged: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
     /** Forms whose hellhounds have come: `npc` (first form) and `npc` again once enraged. */
     private val summonedIn = java.util.IdentityHashMap<Npc, MutableSet<Boolean>>()
     private val hounds = java.util.IdentityHashMap<Npc, MutableList<Npc>>()
 
     override fun ScriptContext.startup() {
-        BossHitHooks.register(VETION, "vetion:hellhounds") { if (hit.isFromPlayer) maybeSummon(npc) }
-        onModifyNpcHit(VetionNpcs.vetion) { shielded(npc, hit) }
-        onModifyNpcHit(VetionNpcs.enraged) { shielded(npc, hit) }
-        onNpcQueue(VetionNpcs.vetion, queues.death) { rise(npc) }
-        // Npc queues dispatch on the visible type: the enraged form's death comes here.
-        onNpcQueue(VetionNpcs.enraged, queues.death) {
-            dismissHounds(npc)
-            death.deathWithDrops(this)
-            resetForm(npc)
+        for (k in kinds) {
+            for (form in listOf(k.first, k.second)) {
+                val name = checkNotNull(form.internalName)
+                BossHitHooks.register(name, "vetion:hellhounds") { if (hit.isFromPlayer) maybeSummon(npc) }
+                onModifyNpcHit(form) { shielded(npc, hit) }
+            }
+            onNpcQueue(k.first, queues.death) { rise(npc) }
+            // Npc queues dispatch on the visible type: the enraged form's death comes here.
+            onNpcQueue(k.second, queues.death) {
+                dismissHounds(npc)
+                death.deathWithDrops(this)
+                resetForm(npc)
+            }
+            BossArenas.onReset(k.key) {
+                for (boss in (enraged + hounds.keys).filter { it.id == k.first.id }) {
+                    dismissHounds(boss)
+                    resetForm(boss)
+                }
+            }
         }
-        BossArenas.onReset(KEY) { for (boss in (enraged + hounds.keys).toList()) { dismissHounds(boss); resetForm(boss) } }
     }
 
     /* Hellhounds */
@@ -74,7 +111,8 @@ constructor(
         val form = boss in enraged
         val done = summonedIn.getOrPut(boss) { HashSet() }
         if (!done.add(form)) return
-        val type = npcTypes[if (form) VetionNpcs.greater_hound else VetionNpcs.hound]
+        val k = kind(boss)
+        val type = npcTypes[if (form) k.greaterHound else k.hound]
         val target = nearestPlayer(boss)
         val batch = ArrayList<Npc>()
         for (spot in spotsAround(boss).take(HOUNDS)) {
@@ -104,8 +142,9 @@ constructor(
         npc.hideAllOps()
         anim(VetionSeqs.enrage)
         delay(RING_TICKS)
-        ring(npc)
-        val type = npcTypes[VetionNpcs.enraged]
+        val k = kind(npc)
+        ring(npc, k.ringMax)
+        val type = npcTypes[k.second]
         npc.transmog(type, Int.MAX_VALUE)
         npc.copyStats(type)
         npc.hitpoints = npc.baseHitpointsLvl
@@ -116,14 +155,14 @@ constructor(
     }
 
     /** The lightning ring: players 1..[RING] tiles out from his footprint take a hit. */
-    private fun ring(npc: Npc) {
+    private fun ring(npc: Npc, max: Int) {
         val size = npc.visType.size
         for (p in players) {
             if (p.coords.level != npc.coords.level) continue
             val dx = maxOf(npc.coords.x - p.coords.x, p.coords.x - (npc.coords.x + size - 1), 0)
             val dz = maxOf(npc.coords.z - p.coords.z, p.coords.z - (npc.coords.z + size - 1), 0)
             val d = maxOf(dx, dz)
-            if (d in 1..RING) p.queueHit(npc, 0, HitType.Typeless, random.of(0, RING_MAX))
+            if (d in 1..RING) p.queueHit(npc, 0, HitType.Typeless, random.of(0, max))
         }
     }
 
@@ -132,7 +171,7 @@ constructor(
         summonedIn.remove(npc)
         if (npc.transmog == null) return
         npc.resetTransmog()
-        npc.copyStats(npcTypes[VetionNpcs.vetion])
+        npc.copyStats(npcTypes[kind(npc).first])
         npc.hitpoints = npc.baseHitpointsLvl
     }
 
@@ -161,15 +200,12 @@ constructor(
     private fun alive(npc: Npc): Boolean = npc.isSlotAssigned && npc.hitpoints > 0
 
     private companion object {
-        const val KEY = "vetion"
-        const val VETION = "vetion"
         const val HOUNDS = 2
         const val HOUND_MAX_TICKS = 1000
         const val TARGET_RANGE = 16
-        /** Authored: the charge before the ring strikes, and its reach and max (Wiki: none). */
+        /** Authored: the charge before the ring strikes and its reach (Wiki: none); the max is per boss. */
         const val RING_TICKS = 4
         const val RING = 4
-        const val RING_MAX = 44
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 }
@@ -191,6 +227,10 @@ internal object VetionNpcs : NpcReferences() {
     val enraged = find("vetion_2")
     val hound = find("vetion_hellhound_jnr")
     val greater_hound = find("vetion_hellhound_snr")
+    val calvarion = find("vetion_single")
+    val calvarion_enraged = find("vetion_2_single")
+    val calvarion_hound = find("vetion_hellhound_jnr_singles")
+    val calvarion_greater_hound = find("vetion_hellhound_snr_singles")
 }
 
 internal object VetionSeqs : SeqReferences() {

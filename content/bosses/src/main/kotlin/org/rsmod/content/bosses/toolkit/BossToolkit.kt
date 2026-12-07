@@ -311,6 +311,19 @@ public object Bosses {
                         "Beaten once, he rises enraged at full health and attacks faster.",
                     ),
             ),
+            BossDef(
+                index = 27,
+                display = "Calvar'ion",
+                kcName = "calvar'ion",
+                npcs = listOf("vetion_single", "vetion_2_single"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Every attack he makes is area damage: watch for glowing tiles and step off them.",
+                        "Next to him he bashes with his shield; at half health his hellhounds make him immune until they die.",
+                        "Beaten once, he rises enraged at full health and attacks faster.",
+                    ),
+            ),
         )
 }
 
