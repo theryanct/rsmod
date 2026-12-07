@@ -371,7 +371,6 @@ internal object GcObjs : ObjReferences() {
     val coins = find("coins")
     val chocolate_cake = find("chocolate_cake")
     val stew = find("stew")
-    val coins = find("coins")
     /** Ring of Charos(a). */
     val charos_a = find("ring_of_charos_unlocked")
 
