@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -57,8 +58,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - 20 Brutus the bull beaten; 21 Gillie hears he was Cassius' partner; 22 Cassius confronted:
  *   1 QP. Afterwards Gillie gives a cowbell amulet and a lamp (1,000 XP; `cowquest_reward`).
  *
- * Simplified: the bull is released from Gillie's dialogue (the pen gate and the instance aren't in
- * this build's map) and fights like a normal npc, without his snort/charge specials; the lamp's
+ * The bull is released at the pen gate (Release, the Brutus boss arena's entry, which hands it to
+ * the quest through BossEntryOverrides at 16/18) or from Gillie's offer, with the transcript's
+ * "Facing the bull". Simplified: no instance; he fights like a normal npc, without his snort/charge specials; the lamp's
  * skill picker isn't limited to combat skills.
  */
 class IdesOfMilk
@@ -92,6 +94,16 @@ constructor(
             }
         }
         onLocOpLabel(locTypes, IomLocs.shelf, "Search") { searchShelf() }
+        // The pen gate (fencegate_l/r_cowboss_start, Release) is the Brutus boss arena's entry; while
+        // the quest needs the bull it releases the quest's own (Ryan b143: the gate did nothing).
+        BossEntryOverrides["brutus"] = {
+            if (state == BULL_TALK || state == BULL_TASK) {
+                releaseBull(null)
+                true
+            } else {
+                false
+            }
+        }
         onHeldOpLabel(objTypes, IomObjs.sample_1, "Drink") { drinkFirst() }
         onHeldOpLabel(objTypes, IomObjs.sample_2, "Drink") { drinkSecond() }
         onEvent<NpcKilledEvent> { bullKilled(this) }
@@ -277,9 +289,10 @@ constructor(
         )
     }
 
-    private suspend fun ProtectedAccess.releaseBull(npc: Npc) {
+    /** Gillie's offer ([npc] = Gillie) or the pen gate's Release (null): the transcript's "Facing the bull". */
+    private suspend fun ProtectedAccess.releaseBull(npc: Npc?) {
         if (state == BULL_TALK) {
-            runQuestSection(npc, dialogue, "Talking to Gillie again (2)")
+            if (npc != null) runQuestSection(npc, dialogue, "Talking to Gillie again (2)")
             setState(BULL_TASK)
         }
         var release = false
