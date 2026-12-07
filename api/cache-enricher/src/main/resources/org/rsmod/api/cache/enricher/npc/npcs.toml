@@ -31012,6 +31012,8 @@ npc = 'hillgiant_boss'
 examine = 'He looks very dangerous.'
 attack_anim = 4652
 death_anim = 4653
+# Ryan 12-06: he blocked with human_unarmedblock (the default); his rig's block seq.
+defend_anim = 4651
 
 [[config]]
 npc = 'con_contractor_3op'
@@ -35748,6 +35750,8 @@ examine = 'A knight from a far-off kingdom.'
 npc = 'sarachnis'
 examine = "I'm going to need a really big newspaper..."
 attack_anim = 8147
+# No block seq on her rig in the cache: idle, not the human_unarmedblock default.
+defend_anim = 8320
 death_anim = 8318
 
 [[config]]
