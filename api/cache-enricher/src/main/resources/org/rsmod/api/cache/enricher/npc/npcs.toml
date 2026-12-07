@@ -45627,10 +45627,16 @@ death_sound = 538
 [[config]]
 npc = 'venenatis_spiderling'
 examine = "It's more scared of you than you are of it... right?"
+attack_anim = 6249
+defend_anim = 6250
+death_anim = 6251
 
 [[config]]
 npc = 'spindel_spiderling'
 examine = "It's more scared of you than you are of it... right?"
+attack_anim = 6249
+defend_anim = 6250
+death_anim = 6251
 
 [[config]]
 npc = 'vetion_trans'
