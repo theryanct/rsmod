@@ -78,7 +78,7 @@ constructor(
         }
         locRepo.change(tree, creature.set(), TRAP_LIFE)
         traps[tree.coords] = Trap(player, creature, tree, caught = false)
-        softQueue(NetTrapQueues.net_trap_check, random.of(8, 16), tree.coords)
+        queue(NetTrapQueues.net_trap_check, random.of(8, 16), tree.coords)
     }
 
     private fun ProtectedAccess.resolve(coords: CoordGrid) {

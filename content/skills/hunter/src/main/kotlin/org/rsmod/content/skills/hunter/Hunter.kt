@@ -185,7 +185,9 @@ constructor(
         invDel(inv, trapKind.item(), 1)
         addTrapLoc(coords, trapKind.laid())
         traps[coords] = Trap(player, trapKind, State.Laid, creature = null, tries = 0)
-        softQueue(HunterQueues.snare_check, random.of(8, 16), coords)
+        // A normal queue: the check is bound with onPlayerQueueWithArgs (a protected event); a
+        // softQueue publishes PlayerQueueEvents.Soft instead, so no trap ever resolved.
+        queue(HunterQueues.snare_check, random.of(8, 16), coords)
     }
 
     private fun ProtectedAccess.resolveTrap(coords: CoordGrid) {
@@ -203,7 +205,7 @@ constructor(
         if (creature == null) {
             trap.tries++
             if (trap.tries < MAX_TRIES) {
-                softQueue(HunterQueues.snare_check, random.of(10, 20), coords)
+                queue(HunterQueues.snare_check, random.of(10, 20), coords)
             }
             return
         }

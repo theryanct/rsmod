@@ -154,35 +154,35 @@ class WesternDiaryEasyTest {
         expectOnlyBit(4)
     }
 
-    /** After the pick: where the cast stands if the teleport never happened. */
-    private fun PlaythroughBuilder.castDiagnosis() {
-        server("the cast finished") { p ->
-            check(p.coords.chebyshevDistance(PEST_CONTROL_LANDING) <= 3) {
-                "no teleport: at ${p.coords} modals=${p.ui.modals.values} coroutine=${p.activeCoroutine} " +
-                    "delayed=${p.isDelayed} queues=${p.queueList.isNotEmpty}"
-            }
+    /**
+     * The test world allocates zone collision lazily, and ProtectedAccess.telejump refuses an
+     * unallocated zone ("Invalid teleport!"), so the landing's zone is allocated first (live, every
+     * zone is loaded).
+     */
+    private fun GameTestState.pestTask(block: PlaythroughBuilder.() -> Unit) =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class, MinigameTeleportScript::class, block = block)
+        ) {
+            allocZoneCollision(PEST_CONTROL_LANDING)
         }
-    }
 
     @Test
-    fun GameTestState.`7 the minigame teleport to pest control`() = task(MinigameTeleportScript::class) {
+    fun GameTestState.`7 the minigame teleport to pest control`() = pestTask {
         // The Wiki's 40+ combat for the Pest Control destination.
         for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 60)
         ifButton("magic_spellbook:teleport_minigame_standard")
         // The menu's 13th row (0-based 12): Pest Control.
         pauseButton("menu:lj_layer1", 12)
         idle(20)
-        castDiagnosis()
         expectNear(PEST_CONTROL_LANDING, radius = 3)
         expectOnlyBit(7)
     }
 
     @Test
-    fun GameTestState.`7 the pest control teleport below 40 combat sets nothing`() = task(MinigameTeleportScript::class) {
+    fun GameTestState.`7 the pest control teleport below 40 combat sets nothing`() = pestTask {
         ifButton("magic_spellbook:teleport_minigame_standard")
         pauseButton("menu:lj_layer1", 12)
         idle(20)
-        castDiagnosis()
         expectNear(PEST_CONTROL_LANDING, radius = 3)
         expectNoBits()
     }
