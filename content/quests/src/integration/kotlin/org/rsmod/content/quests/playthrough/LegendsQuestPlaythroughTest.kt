@@ -24,7 +24,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class LegendsQuestPlaythroughTest {
     @Test
-    fun GameTestState.`legends quest part A - guild to Gujuo`() =
+    fun GameTestState.`legends quest parts A-B1 - guild to the blessed bowl of sacred water`() =
         runPlaythrough(
             playthrough(LEGENDS_QUEST, LegendsQuest::class) {
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
@@ -85,6 +85,64 @@ class LegendsQuestPlaythroughTest {
                         ),
                 )
                 expectState(LegendsQuest.SEEK_UNGADULU)
+                // Part B1: the mossy rocks in the north-west (50 Agility; the crawl's roll pinned).
+                setLevel("agility", 50)
+                pinRandom(1)
+                locOp(
+                    "lgshamancaverock1",
+                    "Search",
+                    near = MOSSY_ROCK,
+                    radius = 2,
+                    expectDialogue = true,
+                    options = listOf("Yes, I'll crawl through. I'm very athletic."),
+                )
+                expectNear(LegendsQuest.CAVE_ARRIVAL, 3)
+                expectState(LegendsQuest.IN_CAVES)
+                // The possessed shaman in the fire asks for pure water.
+                locOp(
+                    "lqfirewall_straight",
+                    "Investigate",
+                    near = FIRE_WALL,
+                    radius = 2,
+                    expectDialogue = true,
+                    options = listOf("How can I extinguish the flames?", "Where do I get pure water from?"),
+                )
+                expectState(LegendsQuest.FIRE_WALL)
+                locOp("shaman_entrance_caver", "Walk through", near = CAVE_EXIT, radius = 2)
+                expectNear(LegendsQuest.MOSSY_ROCK_OUTSIDE, 3)
+                // Gujuo: the sacred pool, the metal of the sun and the sketch.
+                standAt(MAP_MIDDLE, teleport = true)
+                heldOp(
+                    "bullroarer",
+                    "Swing",
+                    expectDialogue = true,
+                    options =
+                        listOf(
+                            "I need some pure water to douse some magic flames.",
+                            "What kind of vessel?",
+                            "Okay, thanks for your help.",
+                        ),
+                )
+                expectState(LegendsQuest.PURE_WATER)
+                expectCarrying("goldbowlpic")
+                // Two gold bars on an anvil make the golden bowl (50 Smithing: no failure).
+                setLevel("smithing", 50)
+                give("gold_bar", 2)
+                give("hammer")
+                useOnLoc("gold_bar", "anvil", near = ANVIL, radius = 2, expectDialogue = true, options = listOf("Yes."))
+                idle(4)
+                expectCarrying("goldbowl_empty")
+                // Gujuo blesses it (42 Prayer; the failure roll pinned).
+                setLevel("prayer", 42)
+                standAt(MAP_MIDDLE, teleport = true)
+                pinRandom(1)
+                heldOp("bullroarer", "Swing", expectDialogue = true, options = listOf("Yes please!"))
+                expectCarrying("goldbowlbless_empty")
+                // A hollow reed from the tall reeds siphons sacred water into it.
+                locOp("tall_reeds", "Take", near = REEDS, radius = 2)
+                expectCarrying("reed_hollow")
+                useOnLoc("reed_hollow", "sacred_water", near = POOL, radius = 2, expectDialogue = true)
+                expectCarrying("goldbowlbless_pure")
             }
         )
 
@@ -113,6 +171,12 @@ class LegendsQuestPlaythroughTest {
         val RADIMUS = CoordGrid(2726, 3368, 0)
         val CUPBOARD = CoordGrid(2724, 3370, 0)
         val FORESTER = CoordGrid(2850, 2940, 0)
+        val MOSSY_ROCK = CoordGrid(2781, 2936, 0)
+        val FIRE_WALL = CoordGrid(2788, 9325, 0)
+        val CAVE_EXIT = CoordGrid(2773, 9342, 0)
+        val ANVIL = CoordGrid(3188, 3424, 0)
+        val REEDS = CoordGrid(2836, 2916, 0)
+        val POOL = CoordGrid(2837, 2915, 0)
 
         /** Quest Helper's sketch points (LegendsQuest sketchWest/Middle/East). */
         val MAP_WEST = CoordGrid(2791, 2917, 0)

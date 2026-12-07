@@ -28,6 +28,8 @@ internal object LegendsNpcs : NpcReferences() {
     val forester_m = find("jungleforester_m")
     val forester_f = find("jungleforester_f")
     val gujuo = find("gujuo")
+    val ungadulu_bad = find("ungadulu_bad")
+    val ungadulu_good = find("ungadulu_good")
 
     val guards = listOf(guard1, guard2)
     val foresters = listOf(forester_m, forester_f)
@@ -41,14 +43,36 @@ internal object LegendsObjs : ObjReferences() {
     val charcoal = find("charcoal")
     val bullroarer = find("bullroarer")
     val coins = find("coins")
+    val scrawled_note = find("scrawled_note1")
+    val scribbled_note = find("scrawled_note2")
+    val scrumpled_note = find("scrawled_note3")
+    val sketch = find("goldbowlpic")
+    val gold_bar = find("gold_bar")
+    val hammer = find("hammer")
+    val bowl = find("goldbowl_empty")
+    val bowl_water = find("goldbowl_water")
+    val bowl_blessed = find("goldbowlbless_empty")
+    val bowl_blessed_water = find("goldbowlbless_water")
+    val bowl_pure = find("goldbowlbless_pure")
+    val reed = find("reed_hollow")
+    val bucket_water = find("bucket_water")
 }
 
 internal object LegendsLocs : LocReferences() {
     val gate_left = find("legendsguildgatel")
     val gate_right = find("legendsguildgater")
     val cupboard_open = find("legends_cupboardopen")
+    val mossy_rocks = listOf(find("lgshamancaverock1"), find("lgshamancaverock2"), find("lgshamancaverock3"))
+    val cave_exits = listOf(find("shaman_entrance_cavel"), find("shaman_entrance_caver"))
+    val fire_walls = listOf(find("lqfirewall_straight"), find("lqfirewall_diagonal"))
+    val table = find("shaman_small_table")
+    val bed = find("shaman_poor_bed")
+    val crate = find("shaman_crate")
+    val reeds = find("tall_reeds")
+    val pool = find("sacred_water")
 }
 
 internal object LegendsSeqs : SeqReferences() {
     val swing = find("human_bullroarer")
+    val smith = find("human_smithing")
 }

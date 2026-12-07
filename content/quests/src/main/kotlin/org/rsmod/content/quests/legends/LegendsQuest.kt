@@ -3,12 +3,20 @@ package org.rsmod.content.quests.legends
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.craftingLvl
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.stat.smithingLvl
+import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -30,16 +38,21 @@ import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
+import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Legends' Quest (OSRS Wiki "Legends' Quest", its Quick guide and Transcript; Quest Helper
@@ -63,6 +76,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val dialogue by lazy { QuestDialogue.load(LegendsQuest::class.java, "legends_quest") }
@@ -76,6 +90,8 @@ constructor(
             "Radimus Erkle" to LegendsNpcs.radimus,
             "Jungle forester" to LegendsNpcs.forester_m,
             "Gujuo" to LegendsNpcs.gujuo,
+            "Ungadulu" to LegendsNpcs.ungadulu_bad,
+            "Ungadulu (possessed)" to LegendsNpcs.ungadulu_bad,
         )
     }
 
@@ -110,6 +126,35 @@ constructor(
         bindHeld(LegendsObjs.notes_complete, "Read") { talk(null, "Reading the complete Radimus notes") }
         bindHeld(LegendsObjs.bullroarer, "Swing") { swing() }
         bindTalk(LegendsNpcs.gujuo) { talkGujuo(it) }
+        for (rock in LegendsLocs.mossy_rocks) bindLoc(rock, "Search") { searchMossyRocks() }
+        for (exit in LegendsLocs.cave_exits) bindLoc(exit, "Walk through") { telejump(collision.nearestWalkable(MOSSY_ROCK_OUTSIDE, 2)) }
+        bindLoc(LegendsLocs.table, "Search") {
+            searchFurniture(LegendsObjs.scrawled_note, "Searching the table", "Searching the table or bed again")
+        }
+        bindLoc(LegendsLocs.bed, "Search") {
+            searchFurniture(LegendsObjs.scribbled_note, "Searching the bed", "Searching the table or bed again")
+        }
+        bindLoc(LegendsLocs.crate, "Search") {
+            searchFurniture(LegendsObjs.scrumpled_note, "Searching the crate", "Searching the crate again")
+        }
+        bindHeld(LegendsObjs.scrawled_note, "Read") { talk(null, "Reading the scrawled note") }
+        bindHeld(LegendsObjs.scribbled_note, "Read") { talk(null, "Reading the scribbled note") }
+        bindHeld(LegendsObjs.scrumpled_note, "Read") { talk(null, "Reading the scrumpled note") }
+        bindHeld(LegendsObjs.sketch, "Look") { talk(null, "Looking at the sketch") }
+        for (wall in LegendsLocs.fire_walls) {
+            bindLoc(wall, "Touch") { touchFireWall() }
+            bindLoc(wall, "Investigate") { investigateFireWall() }
+            onOpLocU(wall, LegendsObjs.bucket_water) { talk(null, "Using a bucket of water on the fire wall") }
+        }
+        for (anvil in locTypes.values.filter { it.name == "Anvil" }) {
+            onOpLocU(anvil, LegendsObjs.gold_bar) { makeBowl() }
+        }
+        bindLoc(LegendsLocs.reeds, "Take") { takeReeds() }
+        onOpLocU(LegendsLocs.reeds, LegendsObjs.machete) { takeReeds() }
+        bindLoc(LegendsLocs.pool, "Look") { talk(null, "Looking at the water pool") }
+        bindLoc(LegendsLocs.pool, "Investigate") { talk(null, "Investigating the water pool") }
+        onOpLocU(LegendsLocs.pool, LegendsObjs.reed) { reedOnPool() }
+        onOpNpcU(LegendsNpcs.gujuo, LegendsObjs.bowl) { blessBowl(it.npc) }
     }
 
     private fun ScriptContext.bindTalk(npc: NpcType, action: suspend ProtectedAccess.(Npc) -> Unit) {
@@ -118,8 +163,14 @@ constructor(
         }
     }
 
+    private fun ScriptContext.bindLoc(loc: LocType, label: String, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
+        if (!onLocOpLabel(locTypes, loc, label, action)) {
+            logger.warn { "Legends' Quest: ${loc.internalName} has no $label." }
+        }
+    }
+
     private fun ScriptContext.bindHeld(
-        obj: org.rsmod.game.type.obj.ObjType,
+        obj: ObjType,
         label: String,
         action: suspend ProtectedAccess.() -> Unit,
     ) {
@@ -141,7 +192,7 @@ constructor(
         VarPlayerIntMapSetter.set(player, LegendsVarps.progress, player.vars[LegendsVarps.progress] or bit)
     }
 
-    private fun ProtectedAccess.carries(obj: org.rsmod.game.type.obj.ObjType): Boolean = invTotal(inv, obj) > 0
+    private fun ProtectedAccess.carries(obj: ObjType): Boolean = invTotal(inv, obj) > 0
 
     private fun missingQuests(player: Player): List<String> =
         listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)
@@ -457,18 +508,233 @@ constructor(
                 }
             }
             else -> {
-                val hooks =
-                    SimpleQuestHooks(
-                        boxes =
-                            mapOf(
-                                "Gujuo disappears into the Kharazi Jungle as swiftly as he appeared..." to {
-                                    dismissGujuo()
-                                    false
-                                }
-                            )
-                    )
-                talk(npc, "Talking to Gujuo after agreeing to help find Ungadulu", hooks)
+                if (swung) swingBoxes()
+                when {
+                    state < FIRE_WALL -> talk(npc, "Talking to Gujuo after agreeing to help find Ungadulu", gujuoLeaves())
+                    state >= PURE_WATER && carries(LegendsObjs.bowl) -> blessBowl(npc)
+                    else -> metalOfTheSun(npc)
+                }
             }
+        }
+    }
+
+    private suspend fun ProtectedAccess.swingBoxes() {
+        mes("You swing the bullroarer above your head.")
+        mes("You see some movement in the trees...")
+    }
+
+    private fun ProtectedAccess.gujuoLeaves(): SimpleQuestHooks =
+        SimpleQuestHooks(
+            boxes =
+                mapOf(
+                    "Gujuo disappears into the Kharazi Jungle as swiftly as he appeared..." to {
+                        dismissGujuo()
+                        false
+                    },
+                    "Gujou disappears in the Kharazi Jungle as swiftly as he appeared..." to {
+                        dismissGujuo()
+                        false
+                    },
+                )
+        )
+
+    /** State 7+: the pure water, the metal of the sun and the sketch of the vessel (state 8). */
+    private suspend fun ProtectedAccess.metalOfTheSun(npc: Npc) {
+        val hadSketch = carries(LegendsObjs.sketch)
+        val leaves = gujuoLeaves()
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player doesn't have the sketch:" to { !hadSketch },
+                        "If the player has the sketch:" to { hadSketch },
+                    ),
+                boxes =
+                    mapOf(
+                        "Gujuo takes out a small scroll and some charcoal and draws a rough sketch. When he has finished, he gives the sketch to you." to {
+                            invAddOrDrop(objRepo, LegendsObjs.sketch)
+                            false
+                        },
+                        "Gujou disappears in the Kharazi Jungle as swiftly as he appeared..." to {
+                            dismissGujuo()
+                            false
+                        },
+                    ),
+                options = mapOf("What kind of vessel?" to { if (state < PURE_WATER) setState(PURE_WATER) }),
+                rewrites = { it.replace("Ungadulu called me a 'Vacu'", "Ungadulu called me 'Vacu'. What does that mean?") },
+            )
+        talk(npc, "Metal of the Sun", hooks)
+    }
+
+    /** Gujuo blesses the golden bowl: 42 Prayer points; a failed meditation drains some (authored odds). */
+    private suspend fun ProtectedAccess.blessBowl(npc: Npc) {
+        val faithful = player.prayerLvl >= BLESS_PRAYER
+        var blessed = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "With less than 42 prayer:" to { !faithful },
+                        "With at least 42 prayer:" to { faithful },
+                    ),
+                boxes =
+                    mapOf(
+                        "The bowl is blessed!" to {
+                            blessed = true
+                            false
+                        }
+                    ),
+                options = mapOf("No thanks, I need help with something else." to {}),
+            )
+        talk(npc, "Talking to Gujou with a golden bowl", hooks)
+        if (!blessed || !carries(LegendsObjs.bowl)) return
+        // The Quick guide: "you can fail this" and lose prayer points. Authored: 1 in 4.
+        if (random.of(BLESS_FAIL_ODDS) == 0) {
+            statSub(stats.prayer, constant = BLESS_FAIL_DRAIN, percent = 0)
+            mes("Your concentration slips and the blessing fails.") // Authored (not Wiki).
+            return
+        }
+        invReplace(inv, LegendsObjs.bowl, 1, LegendsObjs.bowl_blessed)
+    }
+
+    /* The Shaman Caves (part B1): the mossy rocks, the notes, the fire wall */
+
+    private suspend fun ProtectedAccess.searchMossyRocks() {
+        if (state < SEEK_UNGADULU) {
+            mes("You search the rocks but see nothing significant.")
+            return
+        }
+        var crawl = false
+        var picked = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "Before agreeing to help Ungadulu or the first time after agreeing to:" to { false },
+                        "If this is the first time searching the rocks after agreeing to free Ungadulu:" to { true },
+                        "If successful:" to { crawl },
+                        "If unsuccessful:" to { !crawl },
+                    ),
+                options =
+                    mapOf(
+                        "Yes, I'll crawl through. I'm very athletic." to {
+                            // 50 Agility, boostable (Quick guide). Authored: a level-scaled fail chance.
+                            picked = true
+                            crawl = player.agilityLvl >= CRAWL_AGILITY && random.of(1, 100) <= crawlChance()
+                        }
+                    ),
+            )
+        talk(null, "Searching rocks or mossy rocks", hooks)
+        if (!picked) return
+        if (player.agilityLvl < CRAWL_AGILITY) {
+            mes("You need an Agility level of $CRAWL_AGILITY to squeeze through the crevice.") // Authored.
+            return
+        }
+        if (!crawl) {
+            player.queueHit(delay = 1, type = HitType.Typeless, damage = minOf(CRAWL_FAIL_DAMAGE, player.hitpoints - 1).coerceAtLeast(0))
+            return
+        }
+        telejump(collision.nearestWalkable(CAVE_ARRIVAL, 2))
+        if (state < IN_CAVES) setState(IN_CAVES)
+    }
+
+    private fun ProtectedAccess.crawlChance(): Int = (CRAWL_BASE_CHANCE + (player.agilityLvl - CRAWL_AGILITY) * 2).coerceAtMost(95)
+
+    private suspend fun ProtectedAccess.searchFurniture(note: ObjType, first: String, again: String) {
+        if (state < IN_CAVES || carries(note)) {
+            talk(null, again)
+            return
+        }
+        talk(null, first)
+        invAddOrDrop(objRepo, note)
+    }
+
+    private suspend fun ProtectedAccess.touchFireWall() {
+        val burnt = random.of(2) == 0
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player gets burnt:" to { burnt },
+                        "If the player avoids getting burnt:" to { !burnt },
+                    )
+            )
+        talk(null, "Touching the fire wall", hooks)
+        if (burnt) player.queueHit(delay = 1, type = HitType.Typeless, damage = minOf(FIRE_DAMAGE, player.hitpoints - 1).coerceAtLeast(0))
+    }
+
+    private suspend fun ProtectedAccess.investigateFireWall() {
+        if (state < IN_CAVES) setState(IN_CAVES)
+        talk(null, "Investigating the fire wall")
+        if (state < FIRE_WALL) setState(FIRE_WALL)
+    }
+
+    /* The golden bowl, the reeds and the sacred pool */
+
+    private suspend fun ProtectedAccess.makeBowl() {
+        if (state < PURE_WATER) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (!player.hasTool(LegendsObjs.hammer)) {
+            mes("You need a hammer to work the metal with.")
+            return
+        }
+        val bars = invTotal(inv, LegendsObjs.gold_bar)
+        var make = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "With only 1 gold bar:" to { bars < 2 },
+                        "With 2 gold bars:" to { bars >= 2 },
+                    ),
+                options = mapOf("Yes." to { make = bars >= 2 }),
+                rewrites = { it.replace("solid gowl", "solid gold") },
+                boxes = mapOf("You forge a beautiful bowl from solid gowl." to { true }),
+            )
+        talk(null, "Making the golden bowl", hooks)
+        if (!make) return
+        anim(LegendsSeqs.smith)
+        delay(SMITH_TICKS)
+        // The Quick guide: "You can fail this." Authored odds: 50 Smithing always succeeds, else 3 in 4.
+        if (player.smithingLvl < BOWL_SMITHING && random.of(BOWL_FAIL_ODDS) == 0) {
+            mes("You fail to shape the gold into a bowl.") // Authored (not Wiki).
+            return
+        }
+        if (!invDel(inv, LegendsObjs.gold_bar, 2).success) return
+        invAdd(inv, LegendsObjs.bowl)
+        mes("You forge a beautiful bowl from solid gold.")
+    }
+
+    private suspend fun ProtectedAccess.takeReeds() {
+        if (!carries(LegendsObjs.machete)) {
+            mes("You need a machete to cut the reeds.") // Authored (Quick guide: machete on the reeds).
+            return
+        }
+        if (inv.isFull()) {
+            mes("You don't have enough room in your inventory.")
+            return
+        }
+        invAdd(inv, LegendsObjs.reed)
+        mes("You cut a hollow reed.") // Authored.
+    }
+
+    private suspend fun ProtectedAccess.reedOnPool() {
+        when {
+            carries(LegendsObjs.bowl_blessed) -> {
+                val hooks = SimpleQuestHooks(rewrites = { it.replace("enchanted vial", "blessed golden bowl") })
+                talk(null, "Using a hollow reed on the pool with an enchanted vial", hooks)
+                invReplace(inv, LegendsObjs.bowl_blessed, 1, LegendsObjs.bowl_pure)
+                invDel(inv, LegendsObjs.reed, 1)
+            }
+            carries(LegendsObjs.bowl) -> {
+                val hooks = SimpleQuestHooks(rewrites = { it.replace("your vial", "your golden bowl") })
+                talk(null, "Using a hollow reed on the pool with an empty gold bowl", hooks)
+                invReplace(inv, LegendsObjs.bowl, 1, LegendsObjs.bowl_water)
+                invDel(inv, LegendsObjs.reed, 1)
+            }
+            else -> talk(null, "Investigating the water pool")
         }
     }
 
@@ -489,6 +755,12 @@ constructor(
         const val BULLROARER = 3
         const val MET_GUJUO = 4
         const val SEEK_UNGADULU = 5
+        /** In the Shaman Caves (QH 5-7 "investigating the cave"). */
+        const val IN_CAVES = 6
+        /** Investigated the fire wall: Ungadulu asked for pure water (QH talkedToUngadulu). */
+        const val FIRE_WALL = 7
+        /** Gujuo told of the sacred pool and the vessel (QH 8-11 "solving the caves"). */
+        const val PURE_WATER = 8
         const val COMPLETE = 75
 
         const val QUEST_POINTS = 107
@@ -512,6 +784,22 @@ constructor(
 
         /** Where Gujuo leaves you: by the foresters south of Shilo (QH useNotes 2867,2942). */
         val JUNGLE_EDGE = CoordGrid(2867, 2944, 0)
+
+        /** Inside the Shaman Caves' entrance (QH caveRoom1P2, by the cave entrance 2772-2773,9342). */
+        val CAVE_ARRIVAL = CoordGrid(2774, 9340, 0)
+        /** Outside the mossy rocks (2780-2782,2935-2936). */
+        val MOSSY_ROCK_OUTSIDE = CoordGrid(2782, 2938, 0)
+
+        const val CRAWL_AGILITY = 50
+        const val CRAWL_BASE_CHANCE = 70
+        const val CRAWL_FAIL_DAMAGE = 3
+        const val FIRE_DAMAGE = 5
+        const val BLESS_PRAYER = 42
+        const val BLESS_FAIL_ODDS = 4
+        const val BLESS_FAIL_DRAIN = 5
+        const val BOWL_SMITHING = 50
+        const val BOWL_FAIL_ODDS = 4
+        const val SMITH_TICKS = 3
 
         val LEGENDS_QUEST =
             QuestDef(
