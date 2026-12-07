@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
@@ -136,6 +137,29 @@ class DiaryTaskBitsTest {
             assertEquals(r.bit, r.task.bit, "${r.task} (QH ${r.qhName})")
             assertTrue(r.keyword in r.task.text, "${r.task} text vs QH ${r.qhName}: ${r.task.text}")
         }
+    }
+
+    /**
+     * `diary_counts` slots are saved: b148's four stay where they were (no save migration), new
+     * counted tasks only append, no two tasks share a slot, and every slot fits a counts varp (8 per
+     * varp: `diary_counts`, `diary_counts2`).
+     */
+    @Test
+    fun `counted task slots are append-only, unique and fit the counts varps`() {
+        val counted = AchievementDiaries.COUNTED
+        val b148 =
+            listOf(
+                DiaryTask.FremennikRockCrabs,
+                DiaryTask.FremennikSnapeGrass,
+                DiaryTask.KandarinFlax,
+                DiaryTask.KandarinElementals,
+            )
+        assertEquals(b148, counted.take(b148.size), "b148's saved slots moved")
+        assertEquals(counted.size, counted.toSet().size, "a task holds two slots")
+        assertTrue(counted.size <= AchievementDiaries.COUNTER_CAPACITY) {
+            "${counted.size} counted tasks, ${AchievementDiaries.COUNTER_CAPACITY} slots"
+        }
+        assertEquals(16, AchievementDiaries.COUNTER_CAPACITY, "two counts varps of 8 slots")
     }
 
     @Test

@@ -59,12 +59,8 @@ public class AchievementDiaries @Inject constructor() {
      */
     public fun progress(player: Player, task: DiaryTask, need: Int) {
         if (isDone(player, task)) return
-        val slot = COUNTED.indexOf(task)
-        require(slot >= 0) { "$task has no counter slot" }
-        val shift = slot * COUNTER_BITS
-        val value = player.vars[DiaryVarps.counts]
-        val count = minOf(need, ((value ushr shift) and COUNTER_MASK) + 1)
-        VarPlayerIntMapSetter.set(player, DiaryVarps.counts, (value and (COUNTER_MASK shl shift).inv()) or (count shl shift))
+        val count = minOf(need, readSlot(player, task) + 1)
+        writeSlot(player, task, count)
         if (count >= need) complete(player, task)
     }
 
@@ -75,20 +71,38 @@ public class AchievementDiaries @Inject constructor() {
     public fun progressPart(player: Player, task: DiaryTask, part: Int) {
         if (isDone(player, task)) return
         require(part in 0 until COUNTER_BITS) { "part $part" }
-        val slot = COUNTED.indexOf(task)
-        require(slot >= 0) { "$task has no counter slot" }
-        val shift = slot * COUNTER_BITS
-        val value = player.vars[DiaryVarps.counts]
-        val mask = ((value ushr shift) and COUNTER_MASK) or (1 shl part)
-        VarPlayerIntMapSetter.set(player, DiaryVarps.counts, (value and (COUNTER_MASK shl shift).inv()) or (mask shl shift))
+        val mask = readSlot(player, task) or (1 shl part)
+        writeSlot(player, task, mask)
         if (mask == COUNTER_MASK) complete(player, task)
     }
 
     /** A counted task's steps so far (tests). */
     public fun progressOf(player: Player, task: DiaryTask): Int {
+        if (task !in COUNTED) return 0
+        return readSlot(player, task)
+    }
+
+    /**
+     * A [COUNTED] task's 4-bit slot: slot N lives in counts varp N / 8 (`diary_counts`, then
+     * `diary_counts2`), bits (N % 8) * 4. Slots 0-7 are where they always were (saves load as-is).
+     */
+    private fun slotOf(task: DiaryTask): Pair<VarpType, Int> {
         val slot = COUNTED.indexOf(task)
-        if (slot < 0) return 0
-        return (player.vars[DiaryVarps.counts] ushr (slot * COUNTER_BITS)) and COUNTER_MASK
+        require(slot >= 0) { "$task has no counter slot" }
+        val varp = DiaryVarps.countVarps.getOrNull(slot / SLOTS_PER_VARP)
+        checkNotNull(varp) { "$task: counter slot $slot is past the counts varps" }
+        return varp to (slot % SLOTS_PER_VARP) * COUNTER_BITS
+    }
+
+    private fun readSlot(player: Player, task: DiaryTask): Int {
+        val (varp, shift) = slotOf(task)
+        return (player.vars[varp] ushr shift) and COUNTER_MASK
+    }
+
+    private fun writeSlot(player: Player, task: DiaryTask, value: Int) {
+        val (varp, shift) = slotOf(task)
+        val old = player.vars[varp]
+        VarPlayerIntMapSetter.set(player, varp, (old and (COUNTER_MASK shl shift).inv()) or (value shl shift))
     }
 
     /** The one done-check (tab, journal, recount, reward): a varbit task's value reached its target. */
@@ -153,8 +167,13 @@ public class AchievementDiaries @Inject constructor() {
         private const val BITS = 32
         private const val COUNTER_BITS = 4
         private const val COUNTER_MASK = (1 shl COUNTER_BITS) - 1
+        private const val SLOTS_PER_VARP = 32 / COUNTER_BITS
 
-        /** Varp-bit tasks counted in `diary_counts` (never reorder: slots are saved; 8 slots of 4 bits). */
+        /** How many [COUNTED] tasks the counts varps hold (tests). */
+        public val COUNTER_CAPACITY: Int
+            get() = DiaryVarps.countVarps.size * SLOTS_PER_VARP
+
+        /** Varp-bit tasks counted in `diary_counts` (never reorder or insert: slots are saved; append only, 8 slots per counts varp). */
         public val COUNTED: List<DiaryTask> =
             listOf(
                 DiaryTask.FremennikRockCrabs,
