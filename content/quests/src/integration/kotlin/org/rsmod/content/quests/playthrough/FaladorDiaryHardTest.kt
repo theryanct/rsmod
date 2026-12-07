@@ -84,6 +84,8 @@ class FaladorDiaryHardTest {
     @Test
     fun GameTestState.`34 recharging prayer at the port sarim church in full proselyte`() =
         task(AltarPraying::class) {
+            // Proselyte armour's wear requirements (cache params): 30 Defence, 20 Prayer.
+            setLevel("defence", 30)
             setLevel("prayer", 52)
             for (piece in listOf("basic_tk_rank2_helm", "basic_tk_rank2_body", "basic_tk_rank2_plateskirt")) {
                 give(piece)
