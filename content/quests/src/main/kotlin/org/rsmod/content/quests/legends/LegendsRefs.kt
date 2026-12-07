@@ -70,6 +70,8 @@ internal object LegendsObjs : ObjReferences() {
     val ruby = find("ruby")
     val diamond = find("diamond")
     val binding_book = find("book_of_binding")
+    val yommi_seeds = find("yommiseeds")
+    val yommi_seeds_germ = find("yommiseeds_germ")
 
     /** "Ordered in stature": the cut gems by their Crafting level. */
     val gems = listOf(opal, jade, red_topaz, sapphire, emerald, ruby, diamond)

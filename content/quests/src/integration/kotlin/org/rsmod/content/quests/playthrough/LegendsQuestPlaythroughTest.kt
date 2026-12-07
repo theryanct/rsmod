@@ -24,7 +24,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class LegendsQuestPlaythroughTest {
     @Test
-    fun GameTestState.`legends quest parts A-C - guild to Nezikchened`() =
+    fun GameTestState.`legends quest parts A-D1 - guild to the bravery potion`() =
         runPlaythrough(
             playthrough(LEGENDS_QUEST, LegendsQuest::class) {
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
@@ -217,9 +217,36 @@ class LegendsQuestPlaythroughTest {
                 useOnNpc("book_of_binding", "ungadulu_good")
                 killSpawned("nezikchened", near = LegendsQuest.NEZIKCHENED_SPOT)
                 expectState(LegendsQuest.FREED)
+                // Part D1: Ungadulu's Yommi tree seeds.
+                talk("ungadulu_good", options = listOf("I need to collect some Yommi tree seeds for Gujuo.", "Okay, thanks..."))
+                expectCarrying("yommiseeds", 3)
                 // Ungadulu's spell now lets you walk through the flames.
                 locOp("lqfirewall_straight", "Touch", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true)
                 expectNear(OUTSIDE_FLAMES, 2)
+                // Fresh pure water germinates them; then the pool is found fouled.
+                locOp("tall_reeds", "Take", near = REEDS, radius = 2)
+                useOnLoc("reed_hollow", "sacred_water", near = POOL, radius = 2, expectDialogue = true)
+                useOnHeld("goldbowlbless_pure", "yommiseeds", expectDialogue = true)
+                expectCarrying("yommiseeds_germ", 3)
+                expectState(LegendsQuest.GERMINATED)
+                locOp("tall_reeds", "Take", near = REEDS, radius = 2)
+                useOnLoc("reed_hollow", "sacred_water", near = POOL, radius = 2, expectDialogue = true)
+                expectState(LegendsQuest.POOL_DRIED)
+                // Gujuo: the source lies deep below; a bravery potion is needed.
+                standAt(MAP_MIDDLE, teleport = true)
+                heldOp(
+                    "bullroarer",
+                    "Swing",
+                    expectDialogue = true,
+                    options =
+                        listOf(
+                            "The water pool has dried up, but I need more water.",
+                            "Where's the source of the pure water?",
+                            "If I looked for the source, could you help me?",
+                            "Okay, thanks for your help.",
+                        ),
+                )
+                expectState(LegendsQuest.BRAVERY)
             }
         )
 

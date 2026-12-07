@@ -20,6 +20,7 @@ import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
@@ -160,8 +161,15 @@ constructor(
         }
         bindLoc(LegendsLocs.reeds, "Take") { takeReeds() }
         onOpLocU(LegendsLocs.reeds, LegendsObjs.machete) { takeReeds() }
-        bindLoc(LegendsLocs.pool, "Look") { talk(null, "Looking at the water pool") }
-        bindLoc(LegendsLocs.pool, "Investigate") { talk(null, "Investigating the water pool") }
+        bindLoc(LegendsLocs.pool, "Look") {
+            talk(null, if (poolPolluted()) "Looking at the polluted pool" else "Looking at the water pool")
+        }
+        bindLoc(LegendsLocs.pool, "Investigate") {
+            talk(null, if (poolPolluted()) "Investigating the polluted pool" else "Investigating the water pool")
+        }
+        onOpHeldU(LegendsObjs.bowl_pure, LegendsObjs.yommi_seeds) { germinateSeeds() }
+        bindHeld(LegendsObjs.yommi_seeds, "Look") { talk(null, "Looking at the Yommi tree seeds") }
+        bindHeld(LegendsObjs.yommi_seeds_germ, "Look") { talk(null, "Looking at the germinated seeds") }
         onOpLocU(LegendsLocs.pool, LegendsObjs.reed) { reedOnPool() }
         onOpNpcU(LegendsNpcs.gujuo, LegendsObjs.bowl) { blessBowl(it.npc) }
         bindTalk(LegendsNpcs.ungadulu_good) { talkUngadulu(it) }
@@ -541,6 +549,10 @@ constructor(
                 if (swung) swingBoxes()
                 when {
                     state < FIRE_WALL -> talk(npc, "Talking to Gujuo after agreeing to help find Ungadulu", gujuoLeaves())
+                    state >= BRAVERY -> talk(npc, "Talking to Gujou again after learning how to make a bravery potion", gujuoLeaves())
+                    state >= POOL_DRIED -> poolDriedTalk(npc)
+                    state >= GERMINATED -> talk(npc, "Talking to Gujuo after germinating the seeds", gujuoLeaves())
+                    state >= FREED -> talk(npc, "Talking to Gujou (2)", gujuoLeaves())
                     state >= PURE_WATER && carries(LegendsObjs.bowl) -> blessBowl(npc)
                     else -> metalOfTheSun(npc)
                 }
@@ -745,7 +757,40 @@ constructor(
             talk(npc, "Talking to Ungadulu")
             return
         }
-        talk(npc, "Growing a Yommi Tree")
+        val hooks =
+            SimpleQuestHooks(
+                boxes =
+                    mapOf(
+                        "The Shaman holds out his gnarled old hand and reveals three largish green seeds." to {
+                            if (!carries(LegendsObjs.yommi_seeds) && !carries(LegendsObjs.yommi_seeds_germ)) {
+                                invAddOrDrop(objRepo, LegendsObjs.yommi_seeds, YOMMI_SEEDS)
+                            }
+                            false
+                        }
+                    )
+            )
+        talk(npc, "Growing a Yommi Tree", hooks)
+    }
+
+    /* The Yommi tree seeds and the dried-up pool (part D1) */
+
+    private suspend fun ProtectedAccess.germinateSeeds() {
+        val seeds = invTotal(inv, LegendsObjs.yommi_seeds)
+        if (seeds == 0 || !carries(LegendsObjs.bowl_pure)) return
+        talk(null, "Germinating the seeds")
+        invReplace(inv, LegendsObjs.bowl_pure, 1, LegendsObjs.bowl_blessed)
+        invReplace(inv, LegendsObjs.yommi_seeds, seeds, LegendsObjs.yommi_seeds_germ)
+        if (state in FREED until GERMINATED) setState(GERMINATED)
+    }
+
+    private fun ProtectedAccess.poolPolluted(): Boolean = state in GERMINATED until POOL_RESTORED
+
+    private suspend fun ProtectedAccess.poolDriedTalk(npc: Npc) {
+        val hooks =
+            SimpleQuestHooks(
+                options = mapOf("If I looked for the source, could you help me?" to { if (state < BRAVERY) setState(BRAVERY) })
+            )
+        talk(npc, "Talking to Gujuo", hooks)
     }
 
     /** The binding book draws Nezikchened out of Ungadulu: a personal fight in the octagram. */
@@ -1037,6 +1082,11 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.reedOnPool() {
+        if (poolPolluted()) {
+            talk(null, "Attempting to take more holy water")
+            if (state < POOL_DRIED) setState(POOL_DRIED)
+            return
+        }
         when {
             carries(LegendsObjs.bowl_blessed) -> {
                 val hooks = SimpleQuestHooks(rewrites = { it.replace("enchanted vial", "blessed golden bowl") })
@@ -1079,6 +1129,14 @@ constructor(
         const val PURE_WATER = 8
         /** Nezikchened driven out of Ungadulu (QH 12 talkingToUngadulu). */
         const val FREED = 12
+        /** The Yommi seeds soaked in pure water (QH 13 plantSeedAttempt). */
+        const val GERMINATED = 13
+        /** The sacred pool found fouled with sludge (QH 14 learnAboutThePool). */
+        const val POOL_DRIED = 14
+        /** Gujuo's bravery potion for the journey to the source (QH 15 reachingTheDeeperCaves). */
+        const val BRAVERY = 15
+        /** The source cleansed: the pool runs pure again (QH 22 saveTheSource done). */
+        const val POOL_RESTORED = 25
         const val COMPLETE = 75
 
         const val QUEST_POINTS = 107
@@ -1133,6 +1191,7 @@ constructor(
         const val JAGGED_DAMAGE = 2
         const val DROP_TICKS = 200
         const val BOOK_TICKS = 300
+        const val YOMMI_SEEDS = 3
         const val NEZIKCHENED_KEY = "legends_nezikchened"
         const val NEZIKCHENED_TICKS = 500
         const val NEZIKCHENED_PRAYER_DRAIN = 90
