@@ -234,6 +234,8 @@ constructor(
         if (altar.key == "water") diaries.complete(player, DiaryTask.LumbWaterRunes)
         // Varrock Easy: "Craft some Earth runes from Essence."
         if (altar.key == "earth") diaries.complete(player, DiaryTask.VarrockEarthRunes)
+        // Ardougne Hard: "Craft some Death runes from Essence."
+        if (altar.key == "death") diaries.complete(player, DiaryTask.ArdyDeathRunes)
         // Falador Hard: "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."
         if (altar.key == "mind" && essence * perEssence >= FALADOR_HARD_MIND_RUNES) {
             diaries.complete(player, DiaryTask.FaladorMindRunes)

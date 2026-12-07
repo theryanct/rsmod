@@ -831,6 +831,10 @@ constructor(
         } else if (actionDelay == mapClock) {
             invAddGathered(produce)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
+            // Ardougne Hard: "Pick some Poison Ivy berries from the patch south of Ardougne."
+            if (crop.key == "poison_ivy" && patch.key == "bush_ardougne") {
+                diaries.complete(player, DiaryTask.ArdyPoisonIvy)
+            }
             state.lives = fruit - 1
             player.save(patch, state, planted = nowMinutes())
             if (fruit - 1 == 0) {
@@ -1048,6 +1052,10 @@ constructor(
         }
         statAdvance(stats.farming, crop.checkXp * xpMods.get(player, stats.farming))
         mes("You examine the tree for signs of disease and find that it is in perfect health.")
+        // Ardougne Hard: "Check the health of a Palm tree near tree gnome village."
+        if (crop.key == "palm" && patch.key == "fruit_tree_gnome_village") {
+            diaries.complete(player, DiaryTask.ArdyPalmTree)
+        }
     }
 
     /**

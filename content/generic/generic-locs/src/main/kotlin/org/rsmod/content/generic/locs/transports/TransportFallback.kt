@@ -82,6 +82,10 @@ constructor(
             if (d.level == 0 && d.x in 1984..2047 && d.z in 5184..5247) {
                 diaries.complete(player, DiaryTask.VarrockStronghold)
             }
+            // Ardougne Hard: "Enter the Magic Guild." (Yanille, its 66-Magic doors: inside is east).
+            if (type.internalName?.startsWith("magicguild_door") == true && d.x == MAGIC_GUILD_INSIDE_X) {
+                diaries.complete(player, DiaryTask.ArdyMagicGuild)
+            }
             // Falador Hard: "Enter the mining guild while wearing a Prospector helmet." (the guild's
             // 60-Mining door and ladders, loc_transports.tsv; the gold helmet counts too).
             if (row.skills.any { (lvl, skill) -> lvl == MINING_GUILD_LEVEL && skill.equals("mining", ignoreCase = true) }) {
@@ -183,3 +187,6 @@ internal object LocTransports {
 
 /** The Mining Guild's entry level (its door and ladders in loc_transports.tsv). */
 private const val MINING_GUILD_LEVEL = 60
+
+/** The Magic Guild doors' inside column (loc_transports.tsv 1732/1733: 2584 -> 2585). */
+private const val MAGIC_GUILD_INSIDE_X = 2585

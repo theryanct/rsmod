@@ -5,6 +5,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
@@ -126,6 +128,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val launcher: ProtectedAccessLauncher,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MonkeyMadnessI::class.java, "monkey_madness_1") }
 
@@ -1140,10 +1143,19 @@ constructor(
     private suspend fun ProtectedAccess.talkMinder(npc: Npc) {
         val wanted = sawDisguise() && state == DISGUISED && flag(AWOWOGEI_ASKED) && !flag(MONKEY_DELIVERED) && !carries(MmObjs.monkey)
         if (!wanted || !disguised()) {
+            // Ardougne Hard: "Have a zookeeper put you in Ardougne Zoo's monkey cage." (Wiki: only
+            // as a Karamjan monkey). The quest's capture doesn't move you either: the cage is the
+            // capture dialogue (no pen telejump, so nobody is stranded behind the railings).
+            if (isKaramjan() && wearsAmulet()) {
+                talk(npc, "Getting captured by the monkey minder")
+                diaries.complete(player, DiaryTask.ArdyMonkeyCage)
+                return
+            }
             talk(npc, "Talking to the monkey minder")
             return
         }
         talk(npc, "Getting captured by the monkey minder")
+        if (isKaramjan()) diaries.complete(player, DiaryTask.ArdyMonkeyCage)
         talk(null, "Talking to a monkey in the cage")
         if (inv.isFull()) {
             mes("You don't have room for the monkey.") // Authored (not Wiki).

@@ -3,6 +3,8 @@ package org.rsmod.content.skills.thieving
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -48,6 +50,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Chest tile -> map clock when it can be looted again (shared, as in OSRS). */
     private val cooldowns = HashMap<CoordGrid, Int>()
@@ -101,7 +104,10 @@ constructor(
         giveLoot(chest.loot)
         statAdvance(stats.thieving, chest.xp * xpMods.get(player, stats.thieving))
         mes("You steal from the chest.")
+        // Ardougne Hard: "Steal from a chest in Ardougne Castle." (trapchest5, the castle's first floor).
+        if (ARDOUGNE_CASTLE_CHEST in chest.locs) diaries.complete(player, DiaryTask.ArdyCastleChest)
     }
+
 
     private fun ProtectedAccess.springTrap() {
         mes("You have activated a trap on the chest.")
@@ -143,6 +149,7 @@ constructor(
 
     private companion object {
         const val PPM = 1_000_000
+        const val ARDOUGNE_CASTLE_CHEST = "trapchest5"
     }
 }
 
