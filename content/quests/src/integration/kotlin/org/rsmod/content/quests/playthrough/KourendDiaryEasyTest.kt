@@ -290,7 +290,7 @@ class KourendDiaryEasyTest {
         /** Villia's spawn (0_25_59_27_39) and a bottom-floor bookcase beside her. */
         val VILLIA = CoordGrid(1627, 3815, 0)
         const val SHELF_LOC = "archeuus_library_bookcase_g1_middle_01"
-        val SHELF = CoordGrid(1632, 3807, 0)
+        val SHELF = CoordGrid(1621, 3823, 0) // bookcases.tsv row (exact loc origin)
         /** Shayzien Agility Course, basic tier (agility.tsv rows; cache loc tiles). */
         val SHAYZIEN_START = CoordGrid(1554, 3630, 0)
         val SHZ_LADDER = CoordGrid(1554, 3631, 0)

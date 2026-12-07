@@ -375,7 +375,8 @@ public object ArceuusLibraryLayout {
         if (now == period && placed.isNotEmpty()) return
         if (period != Long.MIN_VALUE && now != period) pinned.clear()
         period = now
-        val shuffled = shelves.map { it.coords }.shuffled(Random(now))
+        val taken = pinned.values.toSet()
+        val shuffled = shelves.map { it.coords }.filter { it !in taken }.shuffled(Random(now))
         val map = HashMap<CoordGrid, Int>()
         val at = arrayOfNulls<CoordGrid>(Books.COUNT)
         var next = 0
