@@ -79,7 +79,7 @@ class KalphiteQueenFightTest {
             val parent = locTypes.values.first { it.internalName == "kalphite_burrow_entrance" }
             val rope = objTypes.values.first { it.internalName == "rope" }
             val loc = placeMapLoc(BURROW, parent)
-            player.inv[0] = InvObj(rope.id, 2)
+            player.inv[0] = InvObj(rope, 2)
             player.withProtectedAccess {
                 deps.locU.interactOp(this, loc, loc, locTypes[loc], rope, player.inv, 0)
             }

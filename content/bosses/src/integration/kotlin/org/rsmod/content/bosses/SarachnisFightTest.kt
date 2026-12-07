@@ -64,7 +64,7 @@ class SarachnisFightTest {
     fun GameTestState.`aranea boots negate the web`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val sara = setUp(gap = 0)
-            player.feet = InvObj(objTypes.values.first { it.internalName == "aranea_boots" }.id, 1)
+            player.feet = InvObj(objTypes.values.first { it.internalName == "aranea_boots" }, 1)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
             sara.opPlayer2(player, deps.ai)
             var frozen = false
