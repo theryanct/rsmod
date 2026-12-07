@@ -54,7 +54,7 @@ style = "dragonfire"
 max_hit = 65
 range = 1
 speed = 4
-anim = "dragon_firebreath_attack"
+anim = "dragon_firebreath_all_attack"   # [cache] 1080 rig (86 is skeleton 1090)
 impact_delay = 1
 
 [arena]

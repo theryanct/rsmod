@@ -293,6 +293,44 @@ def main():
             blocks.append(f"\nnpc = '{npc}'\n" + (f"examine = {ex}\n" if ex else "") + f"{add}\n")
         open(ENRICHER, "w", encoding="utf-8", newline="\n").write("[[config]]".join(blocks).rstrip("\n") + "\n")
 
+    # Seqs played outside the npc's own params (Giant Mole / KBD, 2026-12-06): boss spec anims
+    # (content/bosses/specs: *anim keys, every [npc] main/variant) and the dragonfire breath seq
+    # (Dragonfire.kt DragonfireSeqs, every dragonfire.tsv npc). Each must be on the npc's rig.
+    extra = []
+    spec_dir = os.path.join(ROOT, "content", "bosses", "specs")
+    for fn in sorted(os.listdir(spec_dir)) if os.path.isdir(spec_dir) else []:
+        if not fn.endswith(".toml") or fn == "schema.toml": continue
+        text = open(os.path.join(spec_dir, fn), encoding="utf-8").read()
+        m = re.search(r'^main = "([^"]+)"', text, re.M)
+        if not m: continue
+        who = [m.group(1)]
+        v = re.search(r'^variants = \[([^\]]*)\]', text, re.M)
+        if v: who += re.findall(r'"([^"]+)"', v.group(1))
+        for key, seq in re.findall(r'^(\w*anim\w*) = "([^"]+)"', text, re.M):
+            if "spotanim" in key: continue
+            extra += [(n, seq, "spec " + fn) for n in who]
+    df_kt = os.path.join(ROOT, "api/combat/combat-scripts/src/main/kotlin/org/rsmod/api/combat/Dragonfire.kt")
+    df_tsv = os.path.join(ROOT, "api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/scripts/dragonfire.tsv")
+    if os.path.isfile(df_kt) and os.path.isfile(df_tsv):
+        blk = re.search(r"object DragonfireSeqs[^{]*\{(.*?)\n\}", open(df_kt, encoding="utf-8").read(), re.S)
+        breaths = re.findall(r'find\("([^"]+)"\)', blk.group(1)) if blk else []
+        for line in open(df_tsv, encoding="utf-8"):
+            if line.startswith("#") or not line.strip(): continue
+            extra += [(line.split()[0], seq, "Dragonfire.kt") for seq in breaths]
+    for npc, seq, where in extra:
+        nid, sid = npc_ids.get(npc), seq_ids.get(seq)
+        if nid is None or nid not in npcs: continue
+        _, ready, walk, _, _, _ = npcs[nid]
+        ref = ready if ready != -1 else walk
+        skel = seqs.get(ref, ("", -1))[1]
+        if skel < 0: counts["no_ref_skeleton"] += 1; continue
+        if sid is None:
+            rows.append((npc, where, "ERROR", "played", f"{seq} (no such seq)", "", "")); errors += 1; continue
+        kind, sk, ticks = seqs.get(sid, ("missing", -1, 0))
+        if sk == skel or (npc, "*") in allow: counts["played_ok"] += 1; continue
+        rows.append((npc, where, "ERROR", "played", f"{seq} (skel {sk})", f"{seq_names.get(ref, ref)} (skel {skel})",
+                     "use a seq on the npc's rig")); errors += 1
+
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "npc_anim_skeletons.tsv"), "w", encoding="utf-8", newline="\n") as w:
         w.write("npc\tfield\tlevel\tsource\tseq\tready\taction\n")
