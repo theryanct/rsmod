@@ -35,7 +35,7 @@ class SkillcapeTrimTest {
                 give("skillcape_prayer_hood")
                 server("mining 10 xp short of 99") { p ->
                     p.setFeature(Feature.NotedGathering, false)
-                    p.stats.setXP(stats.mining, XP_99 - 10)
+                    p.statMap.setXP(stats.mining, XP_99 - 10)
                 }
                 standAt(RELLEKKA_COAL.translate(-1, 0), teleport = true)
                 locOp("coalrock1", "Mine", near = RELLEKKA_COAL, radius = 1)
