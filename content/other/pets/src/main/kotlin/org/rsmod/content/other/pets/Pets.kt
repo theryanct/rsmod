@@ -103,6 +103,11 @@ constructor(
         PetData.pets.filter { it.boss }.flatMap { pet -> pet.bosses.map { PetNpcs.byName.getValue(it).id to pet } }.toMap()
     }
 
+    /** Per-boss rate overrides (`npc:rate` in pets.tsv): Chaos Fanatic's chaos elemental pet is 1/1000. */
+    private val bossRates by lazy {
+        PetData.pets.filter { it.boss }.flatMap { pet -> pet.bossRates.map { (n, r) -> PetNpcs.byName.getValue(n).id to r } }.toMap()
+    }
+
     override fun ScriptContext.startup() {
         for (form in PetForms.forms) {
             val item = PetFormObjs.byName.getValue(form.item)
@@ -127,7 +132,7 @@ constructor(
         onEvent<StatAdvanced> { rollSkillPet(player, stat, xp) }
         onEvent<NpcKilledEvent> {
             if (!BossRewards.eligible(npc)) return@onEvent
-            bossPets[npc.id]?.let { roll(hero, it, it.rate.toDouble()) }
+            bossPets[npc.id]?.let { roll(hero, it, (bossRates[npc.id] ?: it.rate).toDouble()) }
         }
         onPlayerQueueWithArgs<String>(PetQueues.award) { award(it.args) }
         onPlayerLogin { restoreFollower(player) }
@@ -768,6 +773,8 @@ internal object PetData {
         val actionXp: Double,
         val rate: Int,
         val bosses: List<String>,
+        /** Bosses rolling this pet at their own rate (`npc:rate` entries), else [rate]. */
+        val bossRates: Map<String, Int> = emptyMap(),
     )
 
     /** pets.tsv order is the saved index (active pet, obtained bits): append only. */
@@ -781,7 +788,9 @@ internal object PetData {
                 if (p[0] == "skill") {
                     Pet(p[1], p[2], p[3], false, p[4], p[5].toInt(), p[6].toDouble(), 0, emptyList())
                 } else {
-                    Pet(p[1], p[2], p[3], true, null, 0, 0.0, p[4].toInt(), p[5].split(','))
+                    val entries = p[5].split(',')
+                    val rates = entries.filter { ':' in it }.associate { it.substringBefore(':') to it.substringAfter(':').toInt() }
+                    Pet(p[1], p[2], p[3], true, null, 0, 0.0, p[4].toInt(), entries.map { it.substringBefore(':') }, rates)
                 }
             }
     }

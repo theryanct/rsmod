@@ -8,7 +8,7 @@ Args: drops_pages.json item_ids.json obj.sym npc.sym out.tsv log.tsv spawns.toml
 Only npcs that appear in the given spawn files get a table. Per wiki page, drops are grouped by
 the DropsTableHead `dropversion` (e.g. "Drop table 1"); each infobox version's `dropversion` picks
 its table (default: the page's first table). Section headings decide how a line rolls:
-  "100%"/rarity Always -> always; "Tertiary" or "Pre-roll" -> independent roll; anything else -> main table
+  "100%"/rarity Always -> always; "Tertiary", "Pre-roll" or "Minor drops" -> independent roll; anything else -> main table
 (one roll, the remainder is nothing). {{GemDropTable|r}}, {{RareDropTable|r}} and DropsLines named
 after the shared tables become main-table slots that roll the shared table.
 
@@ -231,7 +231,9 @@ def build_table(lines, page):
             continue
         # "Pre-roll" items (Brutus, Vorkath, ...) roll on their own before the main table: kept as
         # independent rolls (a pre-roll hit does not skip the main roll here).
-        tert = "tertiary" in section.lower() or "pre-roll" in section.lower()
+        # "Minor drops" (Chaos Elemental): one rolls alongside every major drop; with one main table
+        # per npc here, each is its own independent roll instead (about one per kill at 1/5 each).
+        tert = any(k in section.lower() for k in ("tertiary", "pre-roll", "minor drops"))
         if tert and r == "always":
             stats["conditional"] += 1; log.append((page, name, "skipped conditional tertiary (Always)", section)); continue
         oid = obj_id(name)

@@ -13,7 +13,7 @@ boss	kalphite_princess	kqpet_walking	kq_pet_walking	3000	kalphite_flyingqueen,ka
 boss	pet_dagannoth_prime	primepet	prime_pet	5000	dagcave_magic_boss
 boss	pet_dagannoth_rex	rexpet	rex_pet	5000	dagcave_melee_boss
 boss	pet_dagannoth_supreme	supremepet	supreme_pet	5000	dagcave_ranged_boss
-boss	pet_chaos_elemental	chaoselepet	chaos_elemental_pet	300	chaoselemental
+boss	pet_chaos_elemental	chaoselepet	chaos_elemental_pet	300	chaoselemental,chaos_fanatic:1000
 boss	pet_kraken	krakenpet	kraken_pet	3000	slayer_kraken_boss
 boss	hellpuppy	hell_pet	hellpet	3000	cerberus_attacking,cerberus_resetting,cerberus_sitting
 boss	pet_smoke_devil	smokepet	smoke_pet	3000	smoke_devil_boss
