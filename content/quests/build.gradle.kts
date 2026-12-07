@@ -49,6 +49,8 @@ dependencies {
     integrationImplementation(projects.content.interfaces.gameframe)
     // Falador Easy duck kill through the Ducks death queue (FaladorDiaryEasyTest).
     integrationImplementation(projects.content.generic.genericNpcs)
+    // Ides of Milk: the pen gate is the Brutus boss arena's entry (IdesOfMilkPlaythroughTest).
+    integrationImplementation(projects.content.bosses)
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)

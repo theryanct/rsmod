@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.toolkit
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.death.BossRewards
+import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -79,16 +80,19 @@ constructor(
         // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
         BossRewards.register { npc -> BossArenas.isBoss(npc) }
         onPlayerSoftTimer(ArenaTimers.inside) { tick(player) }
+        // The safe-logout move is for a fight in progress: an on-entry arena with no boss out is just
+        // the area (Brutus's covers the whole cow field, Gillie included; a relog there moved the
+        // player out, IdesOfMilkPlaythroughTest run 47731081437).
         onPlayerLogin {
             arenaAt(player.coords)?.let { spec ->
-                spec.arena.safeLogout?.let { player.coords = it.grid() }
+                if (fightOn(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
                 player.softTimer(ArenaTimers.inside, CHECK_TICKS)
             }
         }
         onPlayerLogout {
             val spec = arenaAt(player.coords) ?: return@onPlayerLogout
             val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
-            if ("on_logout" in spec.arena.reset) spec.arena.safeLogout?.let { player.coords = it.grid() }
+            if ("on_logout" in spec.arena.reset && fightOn(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
             for (s in empty) reset(s)
         }
     }
@@ -165,6 +169,8 @@ constructor(
         }
 
     private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
+        // A quest that still needs the entry (Ides of Milk's pen gate before Brutus is beaten).
+        if (BossEntryOverrides.claim(spec.key, this)) return
         if (!meetsRequirements(player, spec)) {
             mes("You aren't ready to face ${spec.display} yet.")
             return
@@ -201,6 +207,10 @@ constructor(
         }
         return true
     }
+
+    /** A fight can be on: always for a static arena, only with its boss out for an on-entry one. */
+    private fun fightOn(spec: BossSpec): Boolean =
+        spec.arena.spawnMode != "on_entry" || spawned[spec.key]?.let { isAlive(it) } == true
 
     private fun isAlive(npc: Npc): Boolean = npc.hitpoints > 0 || npc.respawns
 
