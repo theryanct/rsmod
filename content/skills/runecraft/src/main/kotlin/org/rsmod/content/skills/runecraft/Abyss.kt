@@ -1,6 +1,8 @@
 package org.rsmod.content.skills.runecraft
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
@@ -65,6 +67,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         bind(AbyssLocs.rock, "Mine") { mineRock(it) }
@@ -226,6 +229,8 @@ constructor(
         if (!passesRiftGate(key)) return
         val altar = RunecraftData.altars.first { it.key == key }
         telejumpNear(altar.inside, radius = ARRIVAL_RADIUS)
+        // Wilderness Easy: "Enter the Chaos Runecrafting temple." (the Abyss counts, Quest Helper).
+        if (key == "chaos") diaries.complete(player, DiaryTask.WildernessChaosTemple)
     }
 
     private fun ProtectedAccess.passesRiftGate(key: String): Boolean {

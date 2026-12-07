@@ -3,6 +3,8 @@ package org.rsmod.content.bosses.toolkit
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.death.BossRewards
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -57,6 +59,7 @@ constructor(
     private val varBitTypes: VarBitTypeList,
     private val statTypes: StatTypeList,
     private val npcRepo: NpcRepository,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -180,6 +183,8 @@ constructor(
             val c = l.map { (it as Number).toInt() }
             telejumpNear(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }), radius = 1)
         }
+        // Wilderness Easy: "Enter the King Black Dragon's lair." (the Lava Maze Dungeon lever).
+        if (spec.key == KBD_KEY) diaries.complete(player, DiaryTask.WildernessKbdLair)
         enter(player, spec)
     }
 
@@ -276,6 +281,7 @@ constructor(
         npcList.filter { it.type.internalName in names && it.hitpoints > 0 && spec.contains(it.coords) }
 
     private companion object {
+        const val KBD_KEY = "king_black_dragon"
         const val CHECK_TICKS = 4
         /** `"<varbit or stat> >= <value>"`. */
         val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
