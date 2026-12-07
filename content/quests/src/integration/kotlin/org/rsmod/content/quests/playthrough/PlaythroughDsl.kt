@@ -464,6 +464,15 @@ sealed class PlaythroughStep {
             get() = if (sub < 0 && op == 1) "click $component" else "click $component[$sub] op$op"
     }
 
+    /**
+     * Casts [spell] (a spellbook component sym, `magic_spellbook:low_alchemy`) on the held [obj]:
+     * the client's spell-on-item (alchemy, superheat, enchant).
+     */
+    class CastOnHeld(val spell: String, val obj: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "cast $spell on $obj"
+    }
+
     /** Takes worn [obj] off into the inventory. */
     class Unequip(val obj: String) : PlaythroughStep() {
         override val desc: String
@@ -956,6 +965,11 @@ class PlaythroughBuilder {
 
     fun unequip(obj: String) {
         steps += PlaythroughStep.Unequip(obj)
+    }
+
+    /** See [PlaythroughStep.CastOnHeld]. */
+    fun castOnHeld(spell: String, obj: String) {
+        steps += PlaythroughStep.CastOnHeld(spell, obj)
     }
 
     fun pauseButton(component: String, sub: Int) {

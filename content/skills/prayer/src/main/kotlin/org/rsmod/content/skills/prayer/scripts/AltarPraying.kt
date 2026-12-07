@@ -78,6 +78,16 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         if (at.level == 2 && at.x in KOUREND_CASTLE_X && at.z in KOUREND_CASTLE_Z) {
             diaries.complete(player, DiaryTask.KourendCastleAltar)
         }
+        // Wilderness Easy: "Pray at the Chaos Altar in the Western Wilderness." (Quest Helper
+        // 2947,3821: the Chaos Temple's altar, level 38 Wilderness).
+        if (at.level == 0 && at.x in CHAOS_TEMPLE_X && at.z in CHAOS_TEMPLE_Z) {
+            diaries.complete(player, DiaryTask.WildernessChaosAltar)
+        }
+        // Morytania Easy: "Restore your prayer points at the nature altar." (the Nature Grotto's
+        // altar, Quest Helper 3442,9741,1).
+        if (at.level == 1 && at.x in GROTTO_X && at.z in GROTTO_Z) {
+            diaries.complete(player, DiaryTask.MorytaniaGrotto)
+        }
     }
 
     private companion object {
@@ -87,6 +97,12 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         /** Kourend Castle's top-floor altar (1617,3673), with margin. */
         val KOUREND_CASTLE_X = 1611..1623
         val KOUREND_CASTLE_Z = 3667..3679
+        /** The Chaos Temple (2947,3821), with margin. */
+        val CHAOS_TEMPLE_X = 2941..2953
+        val CHAOS_TEMPLE_Z = 3815..3827
+        /** The Nature Grotto's altar (3442,9741,1), with margin. */
+        val GROTTO_X = 3436..3448
+        val GROTTO_Z = 9735..9747
 
         /** Synth 2674 (prayer recharge) has no symbol name in the rev 233 symbol dump. */
         val prayer_recharge = SynthType(internalId = 2674, internalName = "prayer_recharge")

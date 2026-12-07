@@ -187,6 +187,12 @@ constructor(
         if (ore.isType(mining_objs.iron_ore) && c.level == 0 && c.x in 1260..1290 && c.z in 3805..3830) {
             diaries.complete(player, DiaryTask.KourendIron)
         }
+        // Wilderness Easy: "Mine some Iron ore in the Wilderness." (surface x 2944-3391 z 3520-3967,
+        // or its dungeons z 9920-10367; Quest Helper's rocks are at 3104,3570).
+        val wild = c.x in 2944..3391 && (c.z in 3520..3967 || c.z in 9920..10367)
+        if (ore.isType(mining_objs.iron_ore) && wild) {
+            diaries.complete(player, DiaryTask.WildernessIron)
+        }
         rollVarrockArmour(ore, xp)
         rollCompanionOre(ore)
         rollMinerals(rock, ore)
