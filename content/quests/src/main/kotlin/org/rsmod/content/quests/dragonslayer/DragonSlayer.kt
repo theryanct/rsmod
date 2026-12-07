@@ -104,6 +104,8 @@ constructor(
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Players who came through the secret wall from the Karamja side (Karamja Medium: Crandor). */
+    // transient: one dungeon walk (wall -> rope); a relog only means walking back through the wall,
+    // and the diary bit itself is a Perm varbit once the rope is climbed.
     private val fromKaramja = HashSet<Int>()
 
     private val dialogue by lazy { QuestDialogue.load(DragonSlayer::class.java, "dragon_slayer") }
