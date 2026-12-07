@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -17,6 +18,7 @@ import org.rsmod.content.other.diaries.KourendMediumScript
 import org.rsmod.content.other.teleportjewellery.XericsTalismanScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.skills.magic.utility.MonsterExamineScript
 import org.rsmod.content.skills.mining.scripts.SpecialRocks
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -78,6 +80,42 @@ class KourendDiaryHardTest {
     fun GameTestState.`28 a lizardman shaman in the temple`() = task(KourendHardScript::class) {
         npcKilled("molch_lizardshaman_1", at = TEMPLE_SHAMAN)
         expectOnlyBit(28)
+    }
+
+    /** Lunar Monster Examine (Wiki: 66 Magic; 1 astral, 1 cosmic, 1 mind) on a mountain troll. */
+    @Test
+    fun GameTestState.`35 monster examine on a troll south of mount quidamortem`() = task(MonsterExamineScript::class) {
+        setLevel("magic", 66)
+        setVarbit("spellbook", 2)
+        give("astralrune")
+        give("cosmicrune")
+        give("mindrune")
+        standAt(QUIDAMORTEM_TROLLS, teleport = true)
+        // Cast from beside the troll: from 3 south the real map blocks the line ("I can't reach that!").
+        castOnNpcFrom("magic_spellbook:monster_examine", "death_troll_melee1", dx = 0, dz = -1)
+        idle(2)
+        server("the spell was cast (61 Magic xp)") { p ->
+            val base = org.rsmod.game.stat.PlayerSkillXPTable.getXPFromLevel(66)
+            val runes = p.inv.objs.filterNotNull().joinToString { "${it.id}x${it.count}" }
+            assertTrue(
+                p.statMap.getXP(org.rsmod.api.config.refs.stats.magic) > base,
+                "no Magic xp: the cast never ran (inv=$runes at ${p.coords}, book=${p.vars[org.rsmod.api.config.refs.varbits.spellbook]})",
+            )
+        }
+        expectOnlyBit(35)
+    }
+
+    @Test
+    fun GameTestState.`monster examine on a death plateau troll sets nothing`() = task(MonsterExamineScript::class) {
+        setLevel("magic", 66)
+        setVarbit("spellbook", 2)
+        give("astralrune")
+        give("cosmicrune")
+        give("mindrune")
+        standAt(DEATH_PLATEAU_TROLLS, teleport = true)
+        castOnNpcFrom("magic_spellbook:monster_examine", "death_troll_melee1", dx = 0, dz = -3)
+        idle(2)
+        expectNoBits()
     }
 
     @Test
@@ -149,6 +187,10 @@ class KourendDiaryHardTest {
         }
 
     private companion object {
+        /** npcs_members.toml: death_troll_melee1 at 0_19_54_21_62 (south of Mount Quidamortem). */
+        val QUIDAMORTEM_TROLLS = CoordGrid(19 * 64 + 21, 54 * 64 + 58, 0)
+        /** npcs_members.toml: death_troll_melee1 at 0_44_56_36_7 (Death Plateau). */
+        val DEATH_PLATEAU_TROLLS = CoordGrid(44 * 64 + 36, 56 * 64 + 3, 0)
         /** Cache map: wcguild_gatel/_r at 1657,3505/3504; the guild is west. */
         val GUILD_GATE = CoordGrid(1657, 3505, 0)
         val GUILD_OUTSIDE = CoordGrid(1658, 3505, 0)

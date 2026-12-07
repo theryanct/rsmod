@@ -1,0 +1,68 @@
+# Scorpia. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Scorpia" + "/Strategies": melee only (stab, max 16, every 4 ticks), poison starting at 20
+# (generic-poison poison.tsv); below half health two guardians heal her (hook scorpia_guardians).
+# Not built: each attack draining 2 prayer while Protect from Melee is on (backlog).
+key = "scorpia"
+index = 25
+display = "Scorpia"
+kc_key = "scorpia"
+wiki_page = "Scorpia"
+hooks = ["scorpia_guardians"]
+
+[npc]
+main = "scorpia"
+variants = []
+size = 5
+respawn_ticks = 14
+aggressive = true
+
+[stats.normal]
+hitpoints = 200
+attack = 250
+strength = 150
+defence = 180
+magic = 1
+ranged = 1
+attack_bonus = 60
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 246
+def_slash = 284
+def_crush = 284
+def_magic = 44
+def_light = 284
+def_standard = 284
+def_heavy = 284
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "sting"
+style = "melee_stab"
+max_hit = 16
+range = 1
+speed = 4
+anim = "scorpion_update_attack_tail"
+impact_delay = 0
+
+[arena]
+# Her cave beneath the Scorpion Pit (Wiki LocLine pin 3233,10341); multi-way combat.
+area = [[3216, 10320], [3256, 10360], 0]
+spawn = [3233, 10341, 0]
+spawn_mode = "world"
+safe_logout = [3233, 10325, 0]
+reset = ["on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "6615"
+
+[tips]
+lines = [
+  "She only uses melee, and her sting poisons hard: bring antipoison.",
+  "Below half health two guardians heal her from within 3 tiles: kill them, or lure her away.",
+]

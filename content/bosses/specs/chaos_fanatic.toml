@@ -1,0 +1,94 @@
+# Chaos Fanatic. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Chaos Fanatic": a red Magic attack (max 21, Protect from Magic blocks it) every 2 ticks;
+# a disarm (1/15 of attacks) that unequips the weapon into a free slot (a full pack blocks it).
+# Explosion: three slow green projectiles, one on the player's tile at the throw (Wiki: max 31);
+# the Wiki's 4/15 roll after a 12-attack cooldown is approximated as one every 12-16 attacks.
+# Authored: 3x3 blast, 4-tick flight, the other two within 2 tiles.
+key = "chaos_fanatic"
+index = 23
+display = "Chaos Fanatic"
+kc_key = "chaos fanatic"
+wiki_page = "Chaos_Fanatic"
+hooks = ["spec_attacks"]
+
+[npc]
+main = "chaos_fanatic"
+variants = []
+size = 1
+respawn_ticks = 15
+aggressive = true
+
+[stats.normal]
+hitpoints = 225
+attack = 1
+strength = 1
+defence = 220
+magic = 200
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 75
+def_stab = 260
+def_slash = 260
+def_crush = 250
+def_magic = 280
+def_light = 80
+def_standard = 50
+def_heavy = 80
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 21
+range = 8
+speed = 2
+anim = "human_caststrike"
+impact_delay = 2
+
+[[specials]]
+name = "disarm"
+effect = "unequip"
+trigger = { on_attack_percent = 7 }   # Wiki: 1/15 of his attacks
+
+[specials.params]
+max = 1
+slots = ["RightHand"]
+message = "The Chaos Fanatic's spell knocks your weapon from your hands!"   # Authored (not Wiki).
+
+[[specials]]
+name = "explosion"
+effect = "aoe_target"
+trigger = { after_attacks = [12, 16] }
+
+[specials.params]
+anim = "human_caststrike"
+count = 3
+spread = 2
+radius = 1
+land_ticks = 4
+damage = [0, 31]
+
+[arena]
+# Open Wilderness by the Lava Maze's west side (Wiki LocLine pin 2979,3846); single-way combat.
+area = [[2960, 3830], [2995, 3862], 0]
+spawn = [2979, 3846, 0]
+spawn_mode = "world"
+safe_logout = [2979, 3830, 0]
+reset = ["on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "6619"
+
+[tips]
+lines = [
+  "Protect from Magic stops his red spell; ranged is his weakness.",
+  "His green disarm spell unequips your weapon unless your inventory is full.",
+  "Step off your tile when he throws three green orbs: they explode where they land.",
+]

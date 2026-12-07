@@ -72,3 +72,16 @@ internal object NpcRangedMagicEditor : NpcEditor() {
         }
     }
 }
+
+/**
+ * Read-only view of the ranged/magic npc attacks (`npc_attacks.tsv`) for other modules, e.g. the
+ * Lunar spell Monster Examine (max hit, attack speed, main style).
+ */
+public object NpcAttackStats {
+    public class RangedMagic(public val magic: Boolean, public val maxHit: Int, public val speed: Int)
+
+    private val byName by lazy { NpcRangedMagicData.attacks.associateBy { it.npc } }
+
+    public fun rangedMagic(npc: String): RangedMagic? =
+        byName[npc]?.let { RangedMagic(it.style == NpcRangedMagicData.Style.Magic, it.maxHit, it.speed) }
+}
