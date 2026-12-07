@@ -58,24 +58,20 @@ class HouseTeleportTest {
             val flags = deps.collisionMap[at.x, at.z, at.level]
             assertTrue(flags and CollisionFlag.BLOCK_WALK == 0) {
                 val src = copy.normalZone()
-                "arrival $at is blocked (flags=$flags); copy=$src rot=${copy.rotation}
-" +
-                    "dest:
-" + dump(deps.collisionMap, ZoneKey.from(at).toCoords()) +
+                "arrival $at is blocked (flags=$flags); copy=$src rot=${copy.rotation} | " +
+                    "dest " + dump(deps.collisionMap, ZoneKey.from(at).toCoords()) +
                     (0..3).joinToString("") { l ->
-                        "src L$l:
-" + dump(deps.collisionMap, ZoneKey(src.x, src.z, l).toCoords())
+                        " | src L$l " + dump(deps.collisionMap, ZoneKey(src.x, src.z, l).toCoords())
                     }
             }
         }
 
-    /** The zone's walk-blocking flags, north row first: '#' blocked, 'r' roof only, '.' open. */
+    /** The zone's flags, rows north first split by '/': '#' blocked, 'r' roof only, 'o' other. */
     private fun dump(map: CollisionFlagMap, sw: CoordGrid): String =
-        if (!map.isZoneAllocated(sw.x, sw.z, sw.level)) "  (unallocated)
-"
+        if (!map.isZoneAllocated(sw.x, sw.z, sw.level)) "(unallocated)"
         else
-            (7 downTo 0).joinToString("") { dz ->
-                "  " + (0..7).joinToString("") { dx ->
+            (7 downTo 0).joinToString("/") { dz ->
+                (0..7).joinToString("") { dx ->
                     val f = map[sw.x + dx, sw.z + dz, sw.level]
                     when {
                         f and CollisionFlag.BLOCK_WALK != 0 -> "#"
@@ -83,8 +79,7 @@ class HouseTeleportTest {
                         f != 0 -> "o"
                         else -> "."
                     }
-                } + "
-"
+                }
             }
 
     @Test
