@@ -3,6 +3,8 @@ package org.rsmod.content.skills.thieving
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -48,6 +50,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Chest tile -> map clock when it can be looted again (shared, as in OSRS). */
     private val cooldowns = HashMap<CoordGrid, Int>()
@@ -101,6 +104,12 @@ constructor(
         giveLoot(chest.loot)
         statAdvance(stats.thieving, chest.xp * xpMods.get(player, stats.thieving))
         mes("You steal from the chest.")
+        // Kandarin Medium: "Steal from the chest in Hemenster." (Wiki "Chest (steel arrowtips)":
+        // the pickchest3 at 2639,3424)
+        val at = loc.coords
+        if ("pickchest3" in chest.locs && at.x in 2630..2650 && at.z in 3415..3435) {
+            diaries.complete(player, DiaryTask.KandarinHemensterChest)
+        }
     }
 
     private fun ProtectedAccess.springTrap() {

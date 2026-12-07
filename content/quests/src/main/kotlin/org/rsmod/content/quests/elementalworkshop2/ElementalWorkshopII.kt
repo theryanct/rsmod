@@ -3,6 +3,8 @@ package org.rsmod.content.quests.elementalworkshop2
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -743,7 +745,9 @@ internal object Ew2Dialogue {
  * schematic) and the mind helmet / mind shield (a primed mind bar). Elemental Workshop I's
  * workbench handler calls [handle] first, so the bench keeps one handler per op.
  */
-class Ew2Workbench @Inject constructor(private val xpMods: XpModifiers) {
+class Ew2Workbench
+@Inject
+constructor(private val xpMods: XpModifiers, private val diaries: AchievementDiaries) {
     private fun ProtectedAccess.stage(): Int =
         player.questState(ElementalWorkshopII.ELEMENTAL_WORKSHOP_II)
 
@@ -770,6 +774,9 @@ class Ew2Workbench @Inject constructor(private val xpMods: XpModifiers) {
                 return true
             }
             invAdd(inv, Ew2Objs.mind_helm)
+            // Kandarin Medium: "Create a Mind helmet." (Wiki: "automatically completed during
+            // Elemental Workshop II")
+            diaries.complete(player, DiaryTask.KandarinMindHelmet)
             val finishing =
                 stage() >= ElementalWorkshopII.MIND_BAR &&
                     !player.isQuestComplete(ElementalWorkshopII.ELEMENTAL_WORKSHOP_II)

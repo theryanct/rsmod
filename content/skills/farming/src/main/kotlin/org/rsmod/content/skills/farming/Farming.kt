@@ -6,7 +6,9 @@ import kotlin.math.abs
 import kotlin.math.max
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.features.invAddGathered
@@ -773,6 +775,9 @@ constructor(
             invAddGatheredOrDrop(objTypes, objRepo, produce, crop.fixedYield)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
             mes("You harvest the ${patch.kind.noun}.")
+            // Kandarin Medium: "Pick some Limpwurt root from the farming patch in Catherby." (Wiki:
+            // the flower patch next to Dantaera)
+            if (patch.key == "catherby_flower" && crop.key == "limpwurt") diaries.complete(player, DiaryTask.KandarinLimpwurt)
             empty(patch)
             return
         }
@@ -789,7 +794,10 @@ constructor(
             // Wiki "Magic secateurs": +10% chance to save a life on herbs, allotments and hops
             // (worn or in the inventory).
             val secateurs = patch.kind in SECATEURS_KINDS && hasMagicSecateurs()
-            val save = crop.saveChance(player.farmingLvl) * (if (secateurs) 1.1 else 1.0)
+            // Wiki "Kandarin Diary" medium reward: "5% increased chance to save a harvest life at
+            // the herb patch in Catherby" (once the medium reward is claimed).
+            val catherby = patch.key == "catherby_herb" && diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Medium)
+            val save = crop.saveChance(player.farmingLvl) * (if (secateurs) 1.1 else 1.0) * (if (catherby) 1.05 else 1.0)
             if (random.of(10_000) >= (save * 100).toInt()) {
                 state.lives--
             }

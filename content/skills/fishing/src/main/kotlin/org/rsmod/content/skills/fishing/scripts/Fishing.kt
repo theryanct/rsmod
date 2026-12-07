@@ -264,6 +264,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_mackerel && c.x in 2830..2866 && c.z in 3416..3440) {
                 diaries.complete(player, DiaryTask.KandarinMackerel)
             }
+            // Kandarin Medium: "Catch and cook a Bass in Catherby." Step 1, the catch (the same
+            // Catherby shore bounds); the cooking (Cooking) completes it.
+            if (catch.fish == fishing_objs.raw_bass && c.x in 2830..2866 && c.z in 3416..3440) {
+                diaries.progressPart(player, DiaryTask.KandarinBass, part = 0, parts = 2)
+            }
             // Karamja Easy: "Use the Fishing spots north of the banana plantation." (any catch;
             // authored bounds: Musa Point's spots, 2921-2926 x 3174-3181).
             if (c.x in 2915..2932 && c.z in 3168..3188) {

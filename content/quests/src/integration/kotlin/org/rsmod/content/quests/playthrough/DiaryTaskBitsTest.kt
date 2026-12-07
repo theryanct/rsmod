@@ -69,6 +69,21 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FaladorStrut, "notMotherloadMine", 8, "strut"),
             Row(DiaryTask.FaladorSecurityBook, "notGotSecurityBook", 9, "security book"),
             Row(DiaryTask.FaladorBluriteLimbs, "notBluriteLimbs", 10, "Blurite Limbs"),
+            // QH KandarinMedium (KANDARIN_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.KandarinBarbarianAgility, "notBarbAgi", 12, "Barbarian agility"),
+            Row(DiaryTask.KandarinSuperAntipoison, "notSuperAnti", 13, "Super Antipoison"),
+            Row(DiaryTask.KandarinRangingGuild, "notEnterRange", 14, "Ranging guild"),
+            Row(DiaryTask.KandarinGrapple, "notGrapOb", 15, "grapple"),
+            Row(DiaryTask.KandarinBass, "notCatchCookBass", 16, "Bass"),
+            Row(DiaryTask.KandarinCamelotTeleport, "notTPCam", 17, "Camelot"),
+            Row(DiaryTask.KandarinMapleShortbow, "notStringMaple", 18, "Maple shortbow"),
+            Row(DiaryTask.KandarinLimpwurt, "notPickLimp", 19, "Limpwurt"),
+            Row(DiaryTask.KandarinMindHelmet, "notMindHelm", 20, "Mind helmet"),
+            Row(DiaryTask.KandarinFireGiant, "notFireGiant", 21, "Fire Giant"),
+            Row(DiaryTask.KandarinBarbarianAssault, "notBarbAss", 22, "Barbarian Assault"),
+            Row(DiaryTask.KandarinHemensterChest, "notStealHemen", 23, "Hemenster"),
+            Row(DiaryTask.KandarinFairyRing, "notTravelMcGrubor", 24, "McGrubor"),
+            Row(DiaryTask.KandarinCoal, "notMineCoal", 25, "coal"),
             // QH KaramjaEasy: one varbit per task (ATJUN_EASY_*); the bit is our order only.
             Row(DiaryTask.KaramjaBananas, "notPickedBananas", 0, "bananas"),
             Row(DiaryTask.KaramjaRopeSwing, "notSwungOnRope", 1, "rope swing"),
@@ -196,6 +211,19 @@ class DiaryTaskBitsTest {
             "${counted.size} counted tasks, ${AchievementDiaries.COUNTER_CAPACITY} slots"
         }
         assertEquals(16, AchievementDiaries.COUNTER_CAPACITY, "two counts varps of 8 slots")
+    }
+
+    @Test
+    fun `every shipped medium tier is fully pinned and clear of its easy bits`() {
+        val pinned = rows.map { it.task }.toSet()
+        for (region in DiaryRegion.entries) {
+            val tasks = DiaryTask.of(region, DiaryTier.Medium)
+            if (tasks.isEmpty()) continue
+            assertTrue(pinned.containsAll(tasks), "$region Medium has unpinned tasks")
+            val bits = (DiaryTask.of(region, DiaryTier.Easy) + tasks).map { it.bit }
+            assertEquals(bits.size, bits.toSet().size, "$region Easy/Medium bit collision")
+        }
+        assertEquals(14, DiaryTask.of(DiaryRegion.Kandarin, DiaryTier.Medium).size)
     }
 
     @Test

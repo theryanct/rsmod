@@ -5,7 +5,9 @@ import java.util.WeakHashMap
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
@@ -162,6 +164,8 @@ constructor(
             return
         }
         val course = courses[obstacle.course] ?: return
+        // Kandarin Medium: "Complete a lap of the Barbarian agility course."
+        if (course.key == "barbarian") diaries.complete(player, DiaryTask.KandarinBarbarianAgility)
         if (course.lapBonusXp > 0) {
             statAdvance(stats.agility, course.lapBonusXp * xpMods.get(player, stats.agility))
         }
@@ -176,12 +180,14 @@ constructor(
         if (course.markChance <= 0) {
             return
         }
+        val bonus = if (course.key == "seers") seersMarkBonus() else 0
         if (player.isFeatureOn(Feature.MarksOfGracePerLap)) {
-            awardLapMarks()
+            awardLapMarks(bonus)
             return
         }
         val markSpawn = course.markSpawn
-        if (markSpawn != null && random.of(course.markChance) == 0) {
+        // A [bonus]% more marks: the 1/markChance lap roll scaled by 1 + bonus/100.
+        if (markSpawn != null && random.of(course.markChance * 100) < 100 + bonus) {
             objRepo.add(AgilityObjs.mark_of_grace, resolve(markSpawn), MARK_DURATION, player)
             mes("A Mark of Grace appears on the course.")
         }
@@ -192,8 +198,9 @@ constructor(
      * per lap, into the inventory; with no room, on the floor at the player's feet (Ryan
      * 2026-11-29: drop at feet, not the bank). No mark spawns on the course. // authored
      */
-    private fun ProtectedAccess.awardLapMarks() {
-        val marks = player.minigamePoints(1)
+    private fun ProtectedAccess.awardLapMarks(bonus: Int) {
+        // Authored: the Seers' diary bonus (Kandarin headgear) is a [bonus]% chance of one more.
+        val marks = player.minigamePoints(1) + (if (bonus > 0 && random.of(100) < bonus) 1 else 0)
         val mark = AgilityObjs.mark_of_grace
         if (!invAdd(inv, mark, marks).success) {
             objRepo.add(mark, player.coords, MARK_DURATION, player, count = marks)
@@ -201,6 +208,21 @@ constructor(
         }
         val word = if (marks == 1) "Mark" else "Marks"
         mes("You receive $marks $word of Grace for the lap.")
+    }
+
+    /**
+     * Wiki "Kandarin Diary" rewards: 5% more marks of grace on the Seers' Village Rooftop Course
+     * (easy), 10% (medium), 15% (hard): active once the tier's reward is claimed (Wiki "Kandarin
+     * headgear 2": "always active upon claiming rewards").
+     */
+    private fun ProtectedAccess.seersMarkBonus(): Int {
+        val claimed = { tier: DiaryTier -> diaries.claimed(player, DiaryRegion.Kandarin, tier) }
+        return when {
+            claimed(DiaryTier.Hard) -> 15
+            claimed(DiaryTier.Medium) -> 10
+            claimed(DiaryTier.Easy) -> 5
+            else -> 0
+        }
     }
 
     private suspend fun ProtectedAccess.shortcut(rows: List<Shortcut>) {

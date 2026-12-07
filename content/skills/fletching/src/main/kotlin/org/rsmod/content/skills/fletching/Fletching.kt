@@ -224,6 +224,12 @@ constructor(
             made = recipe.productCount
             xp = recipe.xp
         }
+        // Kandarin Medium: "String a Maple shortbow in Seers' Village bank." (Quest Helper's bank
+        // zone, 2721-2730 x 3490-3495)
+        val bank = player.coords
+        if (recipe.product == "maple_shortbow" && bank.level == 0 && bank.x in 2721..2730 && bank.z in 3490..3495) {
+            diaries.complete(player, DiaryTask.KandarinMapleShortbow)
+        }
         invAdd(inv, product, made)
         statAdvance(stats.fletching, xp * xpMods.get(player, stats.fletching))
         spam("You make ${if (made > 1) "$made x " else ""}${productName(recipe)}.")
