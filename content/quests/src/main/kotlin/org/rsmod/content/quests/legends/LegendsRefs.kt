@@ -30,6 +30,7 @@ internal object LegendsNpcs : NpcReferences() {
     val gujuo = find("gujuo")
     val ungadulu_bad = find("ungadulu_bad")
     val ungadulu_good = find("ungadulu_good")
+    val nezikchened = find("nezikchened")
 
     val guards = listOf(guard1, guard2)
     val foresters = listOf(forester_m, forester_f)

@@ -24,7 +24,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class LegendsQuestPlaythroughTest {
     @Test
-    fun GameTestState.`legends quest parts A-B - guild to the sacred water and the binding book`() =
+    fun GameTestState.`legends quest parts A-C - guild to Nezikchened`() =
         runPlaythrough(
             playthrough(LEGENDS_QUEST, LegendsQuest::class) {
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
@@ -209,6 +209,17 @@ class LegendsQuestPlaythroughTest {
                 pickUp("book_of_binding", near = LegendsQuest.GEM_ROOM_MIDDLE, radius = 4)
                 expectCarrying("book_of_binding")
                 expectState(LegendsQuest.PURE_WATER)
+                // Part C: the pure water parts the flames; the binding book draws out Nezikchened.
+                standAt(OUTSIDE_FLAMES, teleport = true)
+                useOnLoc("goldbowlbless_pure", "lqfirewall_straight", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true)
+                expectNear(LegendsQuest.OCTAGRAM_INSIDE, 2)
+                expectCarrying("goldbowlbless_empty")
+                useOnNpc("book_of_binding", "ungadulu_good")
+                killSpawned("nezikchened", near = LegendsQuest.NEZIKCHENED_SPOT)
+                expectState(LegendsQuest.FREED)
+                // Ungadulu's spell now lets you walk through the flames.
+                locOp("lqfirewall_straight", "Touch", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true)
+                expectNear(OUTSIDE_FLAMES, 2)
             }
         )
 
@@ -256,6 +267,9 @@ class LegendsQuestPlaythroughTest {
         val STRENGTH_GATE = CoordGrid(2810, 9314, 0)
         val PAST_STRENGTH_GATE = CoordGrid(2810, 9313, 0)
         val MARKED_WALL = CoordGrid(2779, 9305, 0)
+        /** North of the flaming octagram (QH useBowlOnFireWall 2790,9333). */
+        val FLAME_WALL_NORTH = CoordGrid(2790, 9333, 0)
+        val OUTSIDE_FLAMES = CoordGrid(2790, 9334, 0)
         /** QH caveRoom4P2, the riddle's side of the marked wall. */
         val MARKED_WALL_SIDE = CoordGrid(2780, 9306, 0)
         val INSIDE_MARKED_WALL = CoordGrid(2778, 9304, 0)

@@ -13216,3 +13216,8 @@ coords = '0_43_145_59_16'
 [[spawn]]
 npc = 'deathwing'
 coords = '0_43_145_59_21'
+
+# Ungadulu (Legends' Quest: inside the flaming octagram, QH 2792,9328)
+[[spawn]]
+npc = 'ungadulu_good'
+coords = '0_43_145_40_48'

@@ -30,6 +30,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -83,6 +84,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val collision: CollisionFlagMap,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val dialogue by lazy { QuestDialogue.load(LegendsQuest::class.java, "legends_quest") }
@@ -148,8 +150,9 @@ constructor(
         bindHeld(LegendsObjs.scrumpled_note, "Read") { talk(null, "Reading the scrumpled note") }
         bindHeld(LegendsObjs.sketch, "Look") { talk(null, "Looking at the sketch") }
         for (wall in LegendsLocs.fire_walls) {
-            bindLoc(wall, "Touch") { touchFireWall() }
-            bindLoc(wall, "Investigate") { investigateFireWall() }
+            bindLoc(wall, "Touch") { touchFireWall(it) }
+            bindLoc(wall, "Investigate") { investigateFireWall(it) }
+            onOpLocU(wall, LegendsObjs.bowl_pure) { pureWaterOnFire(it.loc) }
             onOpLocU(wall, LegendsObjs.bucket_water) { talk(null, "Using a bucket of water on the fire wall") }
         }
         for (anvil in locTypes.values.filter { it.name == "Anvil" }) {
@@ -161,6 +164,8 @@ constructor(
         bindLoc(LegendsLocs.pool, "Investigate") { talk(null, "Investigating the water pool") }
         onOpLocU(LegendsLocs.pool, LegendsObjs.reed) { reedOnPool() }
         onOpNpcU(LegendsNpcs.gujuo, LegendsObjs.bowl) { blessBowl(it.npc) }
+        bindTalk(LegendsNpcs.ungadulu_good) { talkUngadulu(it) }
+        onOpNpcU(LegendsNpcs.ungadulu_good, LegendsObjs.binding_book) { bindingBook(it.npc) }
         bindLoc(LegendsLocs.bookcase, "Search") { searchBookcase() }
         bindLoc(LegendsLocs.crevice, "Search") { backThroughCrevice() }
         bindLoc(LegendsLocs.crevice, "Look-at") { mes("It looks like a crevice, you could possibly squeeze through.") }
@@ -674,7 +679,24 @@ constructor(
         invAddOrDrop(objRepo, note)
     }
 
-    private suspend fun ProtectedAccess.touchFireWall() {
+    private fun inOctagram(c: CoordGrid): Boolean = c.level == 0 && c.x in OCTAGRAM_X && c.z in OCTAGRAM_Z
+
+    /** Steps from one side of the flames to the other (into or out of the octagram). */
+    private fun ProtectedAccess.crossFlames(wall: BoundLocInfo) {
+        val dest = if (inOctagram(player.coords)) across(wall.coords) else OCTAGRAM_INSIDE
+        telejump(collision.nearestWalkable(dest, 1))
+    }
+
+    private suspend fun ProtectedAccess.touchFireWall(wall: BoundLocInfo) {
+        if (state >= FREED) {
+            talk(null, "Touching or investigating the flames")
+            crossFlames(wall)
+            return
+        }
+        if (inOctagram(player.coords)) {
+            investigateFireWall(wall)
+            return
+        }
         val burnt = random.of(2) == 0
         val hooks =
             SimpleQuestHooks(
@@ -688,10 +710,67 @@ constructor(
         if (burnt) player.queueHit(delay = 1, type = HitType.Typeless, damage = minOf(FIRE_DAMAGE, player.hitpoints - 1).coerceAtLeast(0))
     }
 
-    private suspend fun ProtectedAccess.investigateFireWall() {
+    private suspend fun ProtectedAccess.investigateFireWall(wall: BoundLocInfo) {
+        if (state >= FREED) {
+            talk(null, "Touching or investigating the flames")
+            crossFlames(wall)
+            return
+        }
+        if (inOctagram(player.coords)) {
+            var leap = false
+            val hooks = SimpleQuestHooks(options = mapOf("Leap out of the flaming octagram." to { leap = true }))
+            talk(null, "Investigating the fire wall from the inside", hooks)
+            if (leap) crossFlames(wall)
+            return
+        }
         if (state < IN_CAVES) setState(IN_CAVES)
         talk(null, "Investigating the fire wall")
         if (state < FIRE_WALL) setState(FIRE_WALL)
+    }
+
+    /* Freeing Ungadulu (part C) */
+
+    private suspend fun ProtectedAccess.pureWaterOnFire(wall: BoundLocInfo) {
+        if (inOctagram(player.coords)) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        talk(null, "Using the golden bowl on the fire wall")
+        invReplace(inv, LegendsObjs.bowl_pure, 1, LegendsObjs.bowl_blessed)
+        crossFlames(wall)
+    }
+
+    private suspend fun ProtectedAccess.talkUngadulu(npc: Npc) {
+        if (state < FREED) {
+            talk(npc, "Talking to Ungadulu")
+            return
+        }
+        talk(npc, "Growing a Yommi Tree")
+    }
+
+    /** The binding book draws Nezikchened out of Ungadulu: a personal fight in the octagram. */
+    private suspend fun ProtectedAccess.bindingBook(npc: Npc) {
+        if (state < PURE_WATER || state >= FREED || !inOctagram(player.coords)) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (spawns.active(player, NEZIKCHENED_KEY) != null) return
+        talk(npc, "Using the binding book on Ungadulu", SimpleQuestHooks(conditions = mapOf("If the player soaked Ungadulu with holy water before using the binding book:" to { false })))
+        // "A sense of hopelessness": the Quick guide's 90% prayer drain, once per fight.
+        statSub(stats.prayer, constant = 0, percent = NEZIKCHENED_PRAYER_DRAIN)
+        val spot = collision.nearestWalkable(NEZIKCHENED_SPOT, 2)
+        spawns.spawn(player, NEZIKCHENED_KEY, LegendsNpcs.nezikchened, spot, NEZIKCHENED_TICKS, attack = true, onKilled = ::nezikchenedKilled)
+    }
+
+    private fun nezikchenedKilled(player: Player) {
+        if (player.questState(LEGENDS_QUEST) !in PURE_WATER until FREED) return
+        player.setQuestState(LEGENDS_QUEST, FREED)
+        // "Upon defeating Nezikchened": the parting bolt (the Quick guide: it can hit hard).
+        player.mes("Nezikchened: Ha ha ha... I shall return for thee when the time is right.")
+        player.mes("As he finishes the incantation, a powerful bolt of energy strikes you.")
+        val hp = player.hitpoints
+        if (hp > 1) player.queueHit(delay = 1, type = HitType.Typeless, damage = minOf(NEZIKCHENED_BOLT, hp - 1))
+        player.mes("The demon vanishes, leaving nothing but a pile of ashes where he stood.")
     }
 
     /* Deeper into the caves (part B2): the bookcase crevice to the binding book */
@@ -998,6 +1077,8 @@ constructor(
         const val FIRE_WALL = 7
         /** Gujuo told of the sacred pool and the vessel (QH 8-11 "solving the caves"). */
         const val PURE_WATER = 8
+        /** Nezikchened driven out of Ungadulu (QH 12 talkingToUngadulu). */
+        const val FREED = 12
         const val COMPLETE = 75
 
         const val QUEST_POINTS = 107
@@ -1052,6 +1133,16 @@ constructor(
         const val JAGGED_DAMAGE = 2
         const val DROP_TICKS = 200
         const val BOOK_TICKS = 300
+        const val NEZIKCHENED_KEY = "legends_nezikchened"
+        const val NEZIKCHENED_TICKS = 500
+        const val NEZIKCHENED_PRAYER_DRAIN = 90
+        const val NEZIKCHENED_BOLT = 15
+
+        /** Quest Helper's fire1 zone: the flaming octagram, Ungadulu at its middle (2792,9328). */
+        val OCTAGRAM_X = 2789..2796
+        val OCTAGRAM_Z = 9325..9332
+        val OCTAGRAM_INSIDE = CoordGrid(2791, 9328, 0)
+        val NEZIKCHENED_SPOT = CoordGrid(2793, 9330, 0)
 
         /** Behind the easternmost bookcase (QH caveRoom1P2) and the tunnel past it (caveRoom2P2). */
         val BEHIND_BOOKCASE = CoordGrid(2795, 9338, 0)

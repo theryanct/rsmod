@@ -26,3 +26,4 @@ brut_ascending_spirit
 lotg_zanik  # Land of the Goblins cutscene; the Wiki LocLine put her in Falador park (Ryan, b142)
 lotg_zanik_follower  # follows the player during Land of the Goblins only
 gujuo  # summoned by the bullroarer in Legends' Quest
+nezikchened  # rises from Ungadulu when the binding book is used (Legends' Quest)
