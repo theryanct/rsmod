@@ -3269,7 +3269,6 @@
 6268	graveyard_primary
 6269	graveyard_secondary
 6270	rooftop_general
-65300	slayer_current_master
 65400	feature_flags
 65401	feature_skillxp_attack
 65402	feature_skillxp_defence
@@ -3298,6 +3297,7 @@
 65425	feature_slayer_points
 65426	feature_flags_2
 65430	migration_flags
+65501	slayer_current_master
 65504	music_playlist
 65505	music_temp_state_3
 65506	music_temp_state_2
