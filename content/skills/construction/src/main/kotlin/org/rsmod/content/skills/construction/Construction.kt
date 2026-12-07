@@ -1079,6 +1079,12 @@ constructor(
                 return PohFurnitureLocs.byName.getValue(name)
             }
         }
+        // Crest shields show the family crest Sir Renitee keeps (Saradomin until one is set).
+        CrestShields.withCrest(built, player.vars[ConstructionVarps.family_crest])?.let { name ->
+            ConstructionLocs.byName[name]?.let {
+                return it
+            }
+        }
         if (built == TopiaryShape.Bush.loc) {
             val shape = TopiaryShape.entries.getOrNull(player.vars[ConstructionVarps.topiary_shape])
             if (shape != null) return TopiaryLocs.byShape.getValue(shape)

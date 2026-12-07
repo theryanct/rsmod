@@ -31,7 +31,10 @@ internal object ConstructionLocs : LocReferences() {
     val byName: Map<String, LocType> =
         (ConstructionData.spots.map { it.hotspot } +
                 ConstructionData.options.flatMap { it.locs.values } +
-                ConstructionData.gardenHotspots)
+                ConstructionData.gardenHotspots +
+                listOf("round", "square", "kite").flatMap { shape ->
+                    CrestShields.CRESTS.map { "poh_${shape}_shield_$it" }
+                })
             .distinct()
             .associateWith { find(it) }
 }
@@ -113,6 +116,9 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         // epoch: treasure can be added five minutes later). Skilling 65596-65597.
         build("poh_treasure_coins")
         build("poh_treasure_built_at")
+        // The family crest Sir Renitee keeps (1-16, Wiki "Heraldic crest" order; 0 = never asked):
+        // the crest shields show it. Skilling 65598.
+        build("poh_family_crest")
     }
 }
 
@@ -141,6 +147,7 @@ internal object ConstructionVarps : VarpReferences() {
     val topiary_shape = find("poh_topiary_shape")
     val treasure_coins = find("poh_treasure_coins")
     val treasure_built_at = find("poh_treasure_built_at")
+    val family_crest = find("poh_family_crest")
     val default_build_mode = find("poh_default_build_mode")
 }
 
@@ -239,4 +246,35 @@ internal object PohPassageLocs : LocReferences() {
     val benches = (1..3).map { find("poh_throneroom_bench_$it") }
     val dungeon_entrance = find("poh_crude_garden_centrepiece5")
     val prize_chests = listOf("oak", "teak", "mag").map { find("poh_prize_chest_${it}_closed") }
+}
+
+/** Wiki "Heraldic crest": the sixteen crests, in Sir Renitee's (and the varp's) order. */
+internal object CrestShields {
+    val CRESTS =
+        listOf(
+            "arrav",
+            "asgarnia",
+            "dorgeshuun",
+            "dragon",
+            "fairy",
+            "guthix",
+            "ham",
+            "horse",
+            "jogre",
+            "kandarin",
+            "misthalin",
+            "money",
+            "saradomin",
+            "skull",
+            "varrock",
+            "zamorak",
+        )
+    private val SHIELD = Regex("^poh_(round|square|kite)_shield_saradomin$")
+
+    /** The crest variant of a Saradomin crest shield loc name, or null if it isn't one. */
+    fun withCrest(name: String, crest: Int): String? {
+        val match = SHIELD.matchEntire(name) ?: return null
+        val key = CRESTS.getOrNull(crest - 1) ?: return null
+        return "poh_${match.groupValues[1]}_shield_$key"
+    }
 }

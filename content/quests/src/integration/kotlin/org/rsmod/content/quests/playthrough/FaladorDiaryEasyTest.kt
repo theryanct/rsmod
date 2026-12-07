@@ -68,6 +68,30 @@ class FaladorDiaryEasyTest {
     }
 
     @Test
+    fun GameTestState.`sir renitee changes your crest to saradomin for 5000 coins`() = task {
+        // Transcript:Sir Renitee: "I don't like that crest" -> 5,000 coins; divine symbols need 70 Prayer.
+        setLevel("construction", 16)
+        setLevel("prayer", 70)
+        give("coins", 5_000)
+        talk(
+            "poh_herald_of_falador",
+            at = RENITEE,
+            options =
+                listOf(
+                    "I don't know, what can you do for me?",
+                    "Can you see if I have a family crest?",
+                    "I don't like that crest. Can I have a different one?",
+                    "Saradomin",
+                ),
+        )
+        expectHeard("May he smile on your house")
+        server("crest saved") { p ->
+            // poh_family_crest (skilling 65598): Saradomin is the 13th crest.
+            assertEquals(13, p.vars.backing.get(65598))
+        }
+    }
+
+    @Test
     fun GameTestState.`closing sir renitee's crest chat early gives no credit`() = task {
         // Wiki: "You must finish the dialogue".
         setLevel("construction", 16)
