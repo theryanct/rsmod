@@ -224,7 +224,26 @@ class WesternDiaryMediumTest {
         expectVarbit("western_rantz_arrows", 1)
     }
 
+    /** Stand-in (Ryan Easy rule, manager 2026-12-07): the intermediate lander's gangplank at 70+ combat. */
+    @Test
+    fun GameTestState.`17 crossing the intermediate lander gangplank`() = task(WesternMediumScript::class) {
+        for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
+        locOp("pest_lander_gangplank_2", "Cross", near = INTERMEDIATE_GANGPLANK, radius = 3)
+        idle(3)
+        expectOnlyBit(17)
+    }
+
+    @Test
+    fun GameTestState.`the intermediate gangplank below 70 combat sets nothing`() = task(WesternMediumScript::class) {
+        for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 60)
+        locOp("pest_lander_gangplank_2", "Cross", near = INTERMEDIATE_GANGPLANK, radius = 3)
+        idle(3)
+        expectNoBits()
+    }
+
     private companion object {
+        /** Cache pest_lander_gangplank_2 (the intermediate lander) at the Void Knights' Outpost. */
+        val INTERMEDIATE_GANGPLANK = CoordGrid(2643, 2644, 0)
         /** Easy bits 1-11 and Medium bits 12-24 (Quest Helper WesternEasy / WesternMedium). */
         const val ALL_EASY_AND_MEDIUM = 0x1FFFFFE
 
