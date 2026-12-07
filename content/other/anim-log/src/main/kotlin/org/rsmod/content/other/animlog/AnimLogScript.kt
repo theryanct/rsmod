@@ -2,8 +2,9 @@ package org.rsmod.content.other.animlog
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import java.nio.file.Path
 import org.openrs2.cache.Cache
-import org.rsmod.annotations.GameCache
+import org.rsmod.annotations.VanillaCache
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.script.onEvent
 import org.rsmod.game.entity.Npc
@@ -14,33 +15,38 @@ import org.rsmod.game.entity.util.AnimHooks
 import org.rsmod.game.entity.util.AnimListener
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.type.seq.SeqTypeList
-import org.rsmod.game.type.seq.UnpackedSeqType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Ryan 2026-12-06: every seq / spotanim played on a player or npc goes to `.data/logs/anim.log`
- * (logger `anim`, see logback). For npcs, a seq whose skeleton differs from the skeleton of the
- * npc's ready anim (else walk anim) tears the model: logged once per (npc type, seq) as
- * ANIM_MISMATCH at WARN, so it also lands in gameplay-problems.log.
+ * (logger `anim`, see logback). For npcs, a seq whose skeleton differs from the npc's rig
+ * ([SeqSkeletons.rigOf]) tears the model: logged once per (npc type, seq) as ANIM_MISMATCH at
+ * WARN, so it also lands in gameplay-problems.log. A skeleton that can't be read is logged as
+ * `skel=unknown` and once as ANIM_SKEL_UNKNOWN (WARN): never as ok.
  *
- * Cheap by design: skeletons are read lazily from the game cache and memoised (one cache read per
- * distinct seq for the whole uptime); a repeat of the same seq on the same entity within
- * [REPEAT_CYCLES] is not logged again (idle loops, auto-attacks); the script class is only looked
- * up (stack walk) for a mismatch.
+ * Skeletons come from the vanilla cache through this script's own read-only handle (opened on
+ * first use), not the server's game cache handle: in b147 every read through that one failed.
+ *
+ * Cheap by design: one cache read per distinct seq for the whole uptime; a repeat of the same seq
+ * on the same entity within [REPEAT_CYCLES] is not logged again (idle loops, auto-attacks); the
+ * script class is only looked up (stack walk) for a mismatch.
  */
 class AnimLogScript
 @Inject
 constructor(
-    @GameCache private val cache: Cache,
+    @VanillaCache private val vanillaPath: Path,
     private val seqTypes: SeqTypeList,
     private val players: PlayerList,
 ) : PluginScript(), AnimListener {
-    /** seq id -> skeleton (framebase) id; -1 none, -2 unreadable. */
-    private val skeletons = HashMap<Int, Int>()
+    private val skeletons: SeqSkeletons? by lazy {
+        runCatching { SeqSkeletons(Cache.open(vanillaPath), seqTypes) }
+            .onFailure { logger.warn { "ANIM_SKEL_UNKNOWN cache open failed at $vanillaPath: $it" } }
+            .getOrNull()
+    }
     /** (entity key, seq or spot) -> cycle it was last logged. */
     private val lastLogged = HashMap<Long, Int>()
-    private val mismatchSeen = HashSet<Long>()
+    private val reportedOnce = HashSet<Long>()
     private var cycle = 0
 
     override fun ScriptContext.startup() {
@@ -58,21 +64,38 @@ constructor(
     override fun seq(entity: PathingEntity, seq: SeqType) {
         if (!logger.isInfoEnabled && !logger.isWarnEnabled) return
         val npc = entity as? Npc
-        val mismatch = npc?.let { checkSkeleton(it, seq) }
-        if (mismatch != null) {
+        val result = npc?.let { skeletons?.check(it.visType, seq.id) }
+        if (npc != null && result != null) {
             val key = (npc.visType.id.toLong() shl 32) or seq.id.toLong()
-            if (mismatchSeen.add(key)) {
-                logger.warn {
-                    "ANIM_MISMATCH ${describe(entity)} seq=${seq.id}:${seq.internalName} " +
-                        "seqSkel=${mismatch.first} npcSkel=${mismatch.second} " +
-                        "near=${nearPlayer(entity)} src=${callerClass()}"
-                }
+            when (result.status) {
+                SeqSkeletons.Status.MISMATCH ->
+                    if (reportedOnce.add(key)) {
+                        logger.warn {
+                            "ANIM_MISMATCH ${describe(entity)} seq=${seq.id}:${seq.internalName} " +
+                                "seqSkel=${result.seqSkeleton} npcSkel=${result.rigSkeleton} " +
+                                "near=${nearPlayer(entity)} src=${callerClass()}"
+                        }
+                    }
+                SeqSkeletons.Status.UNKNOWN ->
+                    if (reportedOnce.add(key)) {
+                        logger.warn {
+                            "ANIM_SKEL_UNKNOWN ${describe(entity)} seq=${seq.id}:${seq.internalName} " +
+                                "seqSkel=${result.seqSkeleton} npcSkel=${result.rigSkeleton} " +
+                                "error=${skeletons?.lastError}"
+                        }
+                    }
+                else -> Unit
             }
         }
         if (!repeatSuppressed(entity, seq.id)) {
+            val skel =
+                when {
+                    npc == null -> "-"
+                    result == null -> "unknown"
+                    else -> result.status.name.lowercase()
+                }
             logger.info {
-                "SEQ ${describe(entity)} seq=${seq.id}:${seq.internalName} " +
-                    "skel=${if (npc != null) (if (mismatch != null) "MISMATCH" else "ok") else "-"} " +
+                "SEQ ${describe(entity)} seq=${seq.id}:${seq.internalName} skel=$skel " +
                     "near=${nearPlayer(entity)}"
             }
         }
@@ -96,45 +119,6 @@ constructor(
             is Npc -> NPC_KEY_FLAG or (System.identityHashCode(entity).toLong() and 0x7FFFFFFFL)
             else -> 0L
         }
-
-    /** (seq skeleton, npc skeleton) when both are known and differ, else null. */
-    private fun checkSkeleton(npc: Npc, seq: SeqType): Pair<Int, Int>? {
-        val type = npc.visType
-        val base = type.readyAnim.takeIf { it >= 0 } ?: type.walkAnim
-        if (base < 0 || base == seq.id) return null
-        val npcSkel = skeletonOf(base)
-        val seqSkel = skeletonOf(seq.id)
-        if (npcSkel < 0 || seqSkel < 0 || npcSkel == seqSkel) return null
-        return seqSkel to npcSkel
-    }
-
-    private fun skeletonOf(seqId: Int): Int =
-        skeletons.getOrPut(seqId) {
-            val seq = seqTypes[seqId] ?: return@getOrPut -1
-            runCatching { readSkeleton(seq) }.getOrDefault(-2)
-        }
-
-    /** The u16 framebase at the start of the seq's first frame (archive 0) or keyframe set (22). */
-    private fun readSkeleton(seq: UnpackedSeqType): Int {
-        val buf =
-            if (seq.keyframeSet != -1) {
-                cache.read(KEYFRAMES, seq.keyframeSet ushr 16, seq.keyframeSet and 0xFFFF)
-            } else if (seq.frameGroup.isNotEmpty()) {
-                cache.read(
-                    ANIMS,
-                    seq.frameGroup[0].toInt() and 0xFFFF,
-                    seq.frameIndex[0].toInt() and 0xFFFF,
-                )
-            } else {
-                return -1
-            }
-        try {
-            val offset = if (seq.keyframeSet != -1) 1 else 0
-            return buf.getUnsignedShort(buf.readerIndex() + offset)
-        } finally {
-            buf.release()
-        }
-    }
 
     private fun describe(entity: PathingEntity): String =
         when (entity) {
@@ -160,7 +144,7 @@ constructor(
         return if (best != null && bestDist <= NEAR_DISTANCE) "${best.username}(${bestDist})" else "-"
     }
 
-    /** First stack frame outside the engine/api/this logger: the content script that played it. */
+    /** First stack frame in content outside this package: the script that played the seq. */
     private fun callerClass(): String =
         StackWalker.getInstance().walk { frames ->
             frames
@@ -172,8 +156,6 @@ constructor(
 
     private companion object {
         private val logger = InlineLogger("anim")
-        private const val ANIMS = 0
-        private const val KEYFRAMES = 22
         /** 50 cycles (30 s): idle loops and auto-attack swings log once per window per entity. */
         private const val REPEAT_CYCLES = 50
         private const val MAX_KEYS = 20_000
