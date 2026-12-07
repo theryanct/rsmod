@@ -44,9 +44,12 @@ internal object CookingLocs : LocReferences() {
     /** Lumbridge Castle kitchen range (lower burn rates; Cook's Assistant gate skipped). */
     val lumbridge_range = find("cooksquestrange")
 
-    /** Hosidius kitchen ranges (+5% burn bonus; the diary +10% is not implemented). */
-    val hosidius_range = find("hos_cooking_range")
-    val hosidius_range_02 = find("hos_cooking_range_02")
+    /**
+     * The Hosidius Kitchen's two "Clay oven"s (1677,3622 and 1680,3622 in the cache map; Wiki
+     * "Hosidius Kitchen"): +5% burn bonus, Kourend & Kebos Easy to use. The elite +10% is not
+     * implemented.
+     */
+    val hosidius_oven = find("iznot_clay_range")
 }
 
 /** Make-X repeats (heat, combinations, multi-ingredient): weak, so any walk or click stops them. */

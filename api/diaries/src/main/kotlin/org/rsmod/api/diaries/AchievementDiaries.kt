@@ -221,6 +221,13 @@ public enum class DiaryRegion(
         "Fremennik",
         "Speak to Thorodin south of Rellekka to claim your reward.",
         areaIndex = 3,
+    ),
+    // areaIndex 11: cs2 proc diary_completion_info (2200)'s switch, case 11 -> kourend_easy_count.
+    Kourend(
+        "Kourend & Kebos",
+        // Authored (not Wiki).
+        "Speak to Elise in the Kourend Castle courtyard to claim your reward.",
+        areaIndex = 11,
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
@@ -328,7 +335,20 @@ public enum class DiaryTask(
     FremennikStall(DiaryRegion.Fremennik, DiaryTier.Easy, 7, "Steal from the Keldagrim crafting or baker's stall."),
     FremennikBucket(DiaryRegion.Fremennik, DiaryTier.Easy, 8, "Fill a bucket with water at the Rellekka well."),
     FremennikTrollStronghold(DiaryRegion.Fremennik, DiaryTier.Easy, 9, "Enter the Troll Stronghold."),
-    FremennikOak(DiaryRegion.Fremennik, DiaryTier.Easy, 10, "Chop and burn some oak logs in the Fremennik Province.");
+    FremennikOak(DiaryRegion.Fremennik, DiaryTier.Easy, 10, "Chop and burn some oak logs in the Fremennik Province."),
+    // Kourend & Kebos Easy (Wiki order and text; real bits 1-12 per Quest Helper KourendEasy).
+    KourendIron(DiaryRegion.Kourend, DiaryTier.Easy, 1, "Mine some Iron at the Mount Karuulm mine."),
+    KourendSandCrab(DiaryRegion.Kourend, DiaryTier.Easy, 2, "Kill a Sandcrab."),
+    KourendLibraryBook(DiaryRegion.Kourend, DiaryTier.Easy, 3, "Hand in a book at the Arceuus Library."),
+    KourendFruitStall(DiaryRegion.Kourend, DiaryTier.Easy, 4, "Steal from a Hosidius Food Stall."),
+    KourendWarrensStore(DiaryRegion.Kourend, DiaryTier.Easy, 5, "Browse the Warrens General Store."),
+    KourendLandsEnd(DiaryRegion.Kourend, DiaryTier.Easy, 6, "Take a boat to Land's End."),
+    KourendCastleAltar(DiaryRegion.Kourend, DiaryTier.Easy, 7, "Pray at the Altar in Kourend Castle"),
+    KourendSaltpetre(DiaryRegion.Kourend, DiaryTier.Easy, 8, "Dig up some Saltpetre."),
+    KourendPoh(DiaryRegion.Kourend, DiaryTier.Easy, 9, "Enter your Player Owned House from Hosidius."),
+    KourendShayzienAgility(DiaryRegion.Kourend, DiaryTier.Easy, 10, "Do a lap of either tier of the Shayzien Agility Course."),
+    KourendStrengthPotion(DiaryRegion.Kourend, DiaryTier.Easy, 11, "Create a Strength potion in the Lovakengj Pub."),
+    KourendTrout(DiaryRegion.Kourend, DiaryTier.Easy, 12, "Fish a Trout from the River Molch.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =
