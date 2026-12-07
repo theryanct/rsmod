@@ -10,6 +10,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
@@ -143,6 +144,15 @@ constructor(
         onOpLocU(McLocs.beehive, McObjs.repellent) { beehive() }
         onOpLocU(McLocs.crystal, McObjs.excalibur) { smash() }
         onOpLocU(McLocs.star, McObjs.bat_bones) { ritual() }
+        // Ryan (b141): the Wiki quick guide DROPS the bat bones while standing on the star. Off the
+        // star (or outside the ritual) the bones drop as normal.
+        onOpHeld5(McObjs.bat_bones) {
+            if (state == RITUAL && player.coords.chebyshevDistance(STAR) <= 1) {
+                ritual()
+            } else {
+                invDrop(it.slot, it.inventory)
+            }
+        }
         onOpHeldU(McObjs.tinderbox, McObjs.black_candle) { lightCandle() }
         onEvent<NpcKilledEvent> { mordredDown(this) }
     }

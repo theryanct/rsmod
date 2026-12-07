@@ -13,6 +13,10 @@ import org.rsmod.api.type.refs.npc.NpcReferences
  */
 internal object StationaryNpcs : NpcReferences() {
     val iffie = find("varrock_granny_1")
+    /* Ryan (b141): wall beasts roamed the Lumbridge Swamp Caves. OSRS: the hole in the wall and
+     * the wall beast it becomes never leave their wall tile (no wander, no chase). */
+    val swamp_wallbeast = find("swamp_wallbeast")
+    val swamp_wallbeast_combat = find("swamp_wallbeast_combat")
     /* Ryan (2026-11-29): stands at his hut's counter window, Lumber Yard (the Wiki map has r=4). */
     val poh_sawmill_opp = find("poh_sawmill_opp")
     /* Ryan (2026-11-29): Filliman stays in the middle of the Nature Spirit stones; wandering pulled
@@ -67,6 +71,14 @@ internal object StationaryNpcs : NpcReferences() {
 internal object StationaryNpcEditor : NpcEditor() {
     init {
         edit(StationaryNpcs.iffie) { wanderRange = 0 }
+        edit(StationaryNpcs.swamp_wallbeast) {
+            wanderRange = 0
+            moveRestrict = nomove
+        }
+        edit(StationaryNpcs.swamp_wallbeast_combat) {
+            wanderRange = 0
+            moveRestrict = nomove
+        }
         edit(StationaryNpcs.poh_sawmill_opp) { wanderRange = 0 }
         edit(StationaryNpcs.filliman_tarlock_ns) { wanderRange = 0 }
         edit(StationaryNpcs.filliman_tarlock_spirit) { wanderRange = 0 }
