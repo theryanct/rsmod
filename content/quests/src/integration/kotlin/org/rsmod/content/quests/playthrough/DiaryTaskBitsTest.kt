@@ -203,7 +203,8 @@ class DiaryTaskBitsTest {
                 DiaryTask.KandarinElementals,
             )
         assertEquals(b148, counted.take(b148.size), "b148's saved slots moved")
-        assertEquals(counted.size, counted.toSet().size, "a task holds two slots")
+        val tasks = counted.filterNotNull()
+        assertEquals(tasks.size, tasks.toSet().size, "a task holds two slots")
         assertTrue(counted.size <= AchievementDiaries.COUNTER_CAPACITY) {
             "${counted.size} counted tasks, ${AchievementDiaries.COUNTER_CAPACITY} slots"
         }

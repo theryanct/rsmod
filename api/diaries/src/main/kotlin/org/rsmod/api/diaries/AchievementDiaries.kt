@@ -175,7 +175,8 @@ public class AchievementDiaries @Inject constructor() {
             get() = DiaryVarps.countVarps.size * SLOTS_PER_VARP
 
         /** Varp-bit tasks counted in `diary_counts` (never reorder or insert: slots are saved; append only, 8 slots per counts varp). */
-        public val COUNTED: List<DiaryTask> =
+        /** A null keeps a slot another branch has claimed (skilling's Kandarin Medium 7-8). */
+        public val COUNTED: List<DiaryTask?> =
             listOf(
                 DiaryTask.FremennikRockCrabs,
                 DiaryTask.FremennikSnapeGrass,
@@ -185,6 +186,10 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.WildernessSpiderEggs,
                 DiaryTask.DesertClay,
                 DiaryTask.DesertPotatoCacti,
+                null, // 7: KandarinSuperAntipoison (skilling, Kandarin Medium)
+                null, // 8: KandarinBass (skilling, Kandarin Medium)
+                // A part mask: Flap, Slap Head, Idea, Stamp performed (progressPart).
+                DiaryTask.VarrockStrongholdEmotes,
             )
     }
 }
