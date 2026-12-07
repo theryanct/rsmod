@@ -16,6 +16,7 @@ import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.type.refs.inv.InvReferences
@@ -79,8 +80,10 @@ constructor(
         with(QuestTalk) {
             default(npcTypes, WildernessNpcs.lesser_fanatic) { with(fanatic) { talk(it) } }
             default(npcTypes, WildernessNpcs.lundail) { lundail(it) }
+            default(npcTypes, WildernessNpcs.emblem_trader) { emblemTrader(it) }
         }
         onOpNpc4(WildernessNpcs.lundail) { claimRunes(it.npc) }
+        onOpNpc3(WildernessNpcs.emblem_trader) { emblemRewards(it.npc) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
         onEvent<HeldEquipEvents.WearposChange> { equipped(player, wearpos, objType) }
@@ -140,6 +143,40 @@ constructor(
     }
 
     /* Lundail (Transcript:Lundail) */
+
+    /*
+     * The Emblem Trader in Edgeville (Transcript:Emblem Trader, "Outside Daimon's Crater"). The
+     * Medium task "Talk to the Emblem Trader in Edgeville about emblems." is his opening question
+     * about emblems. Not built: the PK skull option and the Skull op (no skull system).
+     */
+    private suspend fun ProtectedAccess.emblemTrader(npc: Npc) {
+        startDialogue(npc) {
+            chatNpc(
+                quiz,
+                "Don't suppose you've come across any strange emblems or artefacts along your journey? " +
+                    "Ancient artefacts?",
+            )
+            chatPlayer(neutral, "Nothing to report now.")
+            diaries.complete(player, DiaryTask.WildernessEmblemTrader)
+            chatNpc(neutral, "If you find any, please bring them to me. I am happy to offer rewards for such items.")
+            when (choice2("Let's trade for rewards.", 0, "I'll leave you alone.", 1)) {
+                0 -> {
+                    chatPlayer(neutral, "Let's trade for rewards.")
+                    emblemNoRewards()
+                }
+                else -> chatPlayer(neutral, "I'll leave you alone.")
+            }
+        }
+    }
+
+    private suspend fun ProtectedAccess.emblemRewards(npc: Npc) {
+        startDialogue(npc) { emblemNoRewards() }
+    }
+
+    private suspend fun org.rsmod.api.player.dialogue.Dialogue.emblemNoRewards() {
+        chatNpc(neutral, "I don't carry rewards out here, it is far too dangerous.")
+        chatNpc(neutral, "Meet me in Daimon's Crater if you would like to buy rewards.")
+    }
 
     private suspend fun ProtectedAccess.lundail(npc: Npc) {
         var shop = false
@@ -338,6 +375,8 @@ internal object WildernessNpcs : NpcReferences() {
     val mammoth = find("wilderness_mammoth")
     val earth_warrior = find("earthwarrior")
     val ankou = find("wilderness_ankou")
+    /** Edgeville, north of the bank: Talk-to, Rewards (op 3), Skull (op 5). */
+    val emblem_trader = find("emblem_trader")
     val gwd_bloodveld = find("godwars_bloodveld")
     /** The Wilderness green dragons' types (Wiki: any of them counts; not the Myths' Guild ones). */
     private val greens =
