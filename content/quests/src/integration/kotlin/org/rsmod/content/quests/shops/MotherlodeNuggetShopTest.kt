@@ -1,4 +1,4 @@
-package org.rsmod.content.quests.playthrough
+package org.rsmod.content.quests.shops
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
