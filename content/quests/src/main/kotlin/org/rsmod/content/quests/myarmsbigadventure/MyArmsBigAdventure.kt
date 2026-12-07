@@ -652,9 +652,15 @@ constructor(
      * built, so helping Murcaily earns the Karamja Medium "Earn 100% favour" task directly. Wiki
      * "Tai Bwo Wannai Cleanup": the minigame needs Jungle Potion. Favour (varbit 907) isn't
      * written: nothing reads it here. The offer line and reply are authored.
+     *
+     * Stand-in (manager 2026-12-07): a gout tuber's only source is hacking jungle in the Cleanup,
+     * so helping also hands over one gout tuber (Safta Doc's machete needs it); asking again gives
+     * another while the player holds none and hasn't bought a machete from Safta Doc yet.
      */
     private suspend fun ProtectedAccess.murcailyCleanup(npc: Npc) {
-        val offer = player.isQuestComplete(JUNGLE_POTION) && !diaries.isDone(player, DiaryTask.KaramjaCleanup)
+        val favour = !diaries.isDone(player, DiaryTask.KaramjaCleanup)
+        val tuber = !diaries.isDone(player, DiaryTask.KaramjaMachete) && !carries(MabaObjs.gout_tuber)
+        val offer = player.isQuestComplete(JUNGLE_POTION) && (favour || tuber)
         startDialogue(npc) {
             chatNpc(neutral, "Is there anything I can do for you, Bwana?")
             if (!offer) return@startDialogue
@@ -662,7 +668,12 @@ constructor(
             if (!help) return@startDialogue
             chatPlayer(neutral, "I'd like to help clean up the village.") // Authored.
             chatNpc(happy, "Thank you Bwana! The whole village is grateful for your help.") // Authored.
-            diaries.complete(player, DiaryTask.KaramjaCleanup)
+            if (favour) diaries.complete(player, DiaryTask.KaramjaCleanup)
+            if (tuber) {
+                access.invAddOrDrop(objRepo, MabaObjs.gout_tuber)
+                // Authored line (not Wiki): the stand-in's tuber.
+                objbox(MabaObjs.gout_tuber, "Murcaily hands you an unusual plant he dug up while clearing the jungle.")
+            }
         }
     }
 

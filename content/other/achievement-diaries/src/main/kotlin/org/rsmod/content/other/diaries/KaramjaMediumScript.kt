@@ -1,6 +1,5 @@
 package org.rsmod.content.other.diaries
 
-import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
@@ -28,9 +27,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Here: the medium perk "Access to the underground portion of the Shilo Village mine" (Wiki "Shilo
  * Village mine": the ladder at 2825,2998 shows once the medium reward is claimed, a cache multiloc
- * on atjun_med_reward), and the blocked tasks' stubs (BACKLOG; never credited). The Lady of the
- * Waves charter is hooked in the quests module's shilovillage.LadyOfTheWaves:
- * - "Exchange gems for a machete." (Safta Doc's trade needs the cleanup's trading sticks)
+ * on atjun_med_reward). The Lady of the Waves charter is hooked in the quests module's
+ * shilovillage.LadyOfTheWaves, "Exchange gems for a machete." in taibwowannai.SaftaDoc.
  *
  * The Brimhaven Dungeon tasks (vines, lava stepping stones) are hooked in the brimhaven-dungeon
  * module's BrimhavenDungeon, the stairs in TransportFallback.
@@ -38,12 +36,10 @@ import org.rsmod.plugin.scripts.ScriptContext
 class KaramjaMediumScript
 @Inject
 constructor(private val locTypes: LocTypeList, private val diaries: AchievementDiaries) : PluginScript() {
-    private val logger = InlineLogger()
 
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, KaramjaMediumLocs.mine_hole, "Climb-down") { mineDown() }
         onLocOpLabel(locTypes, KaramjaMediumLocs.mine_ladder, "Climb-up") { telejumpNear(MINE_SURFACE, radius = 1) }
-        logger.info { "diary task KaramjaMachete blocked: Safta Doc's machete trade (Tai Bwo Wannai trading sticks) isn't built" }
     }
 
     /** The hole only shows with the medium reward claimed; the check guards a stale client. */

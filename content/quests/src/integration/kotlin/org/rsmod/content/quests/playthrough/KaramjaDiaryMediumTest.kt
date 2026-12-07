@@ -21,6 +21,7 @@ import org.rsmod.content.quests.dragonslayer.DragonSlayer
 import org.rsmod.content.quests.shilovillage.LadyOfTheWaves
 import org.rsmod.content.quests.shilovillage.ShiloAccess
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
+import org.rsmod.content.quests.taibwowannai.SaftaDoc
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.myarmsbigadventure.MyArmsBigAdventure
@@ -194,6 +195,41 @@ class KaramjaDiaryMediumTest {
         completeOtherQuest(JUNGLE_POTION)
         talk("tbwcu_murcaily_multinpc", options = listOf("I'd like to help clean up the village."), at = MURCAILY)
         expectMedium(DiaryTask.KaramjaCleanup, "atjun_med_cleanup")
+        // Stand-in (manager 2026-12-07): the Cleanup's gout tuber comes with the favour.
+        expectCarrying("village_rare_tuber")
+    }
+
+    @Test
+    fun GameTestState.`20 safta doc makes a jade machete`() = task(SaftaDoc::class) {
+        give("village_trade_sticks", 600)
+        give("uncut_jade", 2)
+        give("jade")
+        give("village_rare_tuber")
+        talk(
+            "tbwcu_safta_doc_multinpc",
+            at = SAFTA,
+            options = listOf("What do you do here?", "Yes, I'd like to get a machete.", "Jade machete.", "Order the Jade machete."),
+        )
+        expectCarrying("machette_jade")
+        expectNotCarrying("village_trade_sticks")
+        expectNotCarrying("village_rare_tuber")
+        expectNotCarrying("uncut_jade")
+        expectNotCarrying("jade")
+        expectMedium(DiaryTask.KaramjaMachete, "atjun_med_machette")
+    }
+
+    @Test
+    fun GameTestState.`safta doc needs the gout tuber`() = task(SaftaDoc::class) {
+        give("village_trade_sticks", 300)
+        give("uncut_opal", 3)
+        talk(
+            "tbwcu_safta_doc_multinpc",
+            at = SAFTA,
+            options = listOf("What do you do here?", "Yes, I'd like to get a machete.", "Opal machete.", "Order the Opal machete."),
+        )
+        expectNotCarrying("machette_opal")
+        expectCarrying("village_trade_sticks", 300)
+        expectVarbit("atjun_med_machette", 0)
     }
 
     @Test
@@ -422,6 +458,8 @@ class KaramjaDiaryMediumTest {
         /** charter.tsv berths. */
         val PORT_KHAZARD = CoordGrid(2674, 3143, 0)
         val PORT_SARIM = CoordGrid(3038, 3191, 0)
+        /** World spawns (npcs_members_infobox.toml) tbwcu_safta_doc_multinpc. */
+        val SAFTA = CoordGrid(0, 43, 48, 39, 30)
         /** MyArmsBigAdventurePlaythroughTest's Murcaily spawn (toml). */
         val MURCAILY = CoordGrid(0, 44, 48, 0, 12)
         const val WRECKED = 8
