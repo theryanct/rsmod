@@ -599,9 +599,25 @@ option	throne	0	4	Gilded throne	81	2600	plank_mahogany:5,marble_block:2,gold_lea
 option	throne	0	5	Skeleton throne	88	7003.5	poh_magic_crystal:5,marble_block:4,bones:5,skull:2	0	poh_throne_5	=poh_throne_5	
 option	throne	0	6	Crystal throne	95	15000	poh_magic_crystal:15	0	poh_throne_6	=poh_throne_6	
 option	throne	0	7	Demonic throne	99	25000	poh_magic_crystal:25	0	poh_throne_7	=poh_throne_7	
+option	throne	2	1	Oak decoration	16	120	plank_oak:2	0	poh_wall_crest_1	_q=poh_decor_oak_saradomin;_rimmington=poh_decor_oak_saradomin	
+option	throne	2	2	Teak decoration	36	180	plank_teak:2	0	poh_wall_crest_2	_q=poh_decor_teak_saradomin;_rimmington=poh_decor_teak_saradomin	
+option	throne	2	3	Gilded decoration	56	1020	plank_mahogany:3,gold_leaf:2	0	poh_wall_crest_3	_q=poh_decor_mahogany_saradomin;_rimmington=poh_decor_mahogany_saradomin	
+option	throne	2	4	Round shield	66	120	plank_oak:2	0	poh_wall_crest_4	_q=poh_round_shield_saradomin;_rimmington=poh_round_shield_saradomin	
+option	throne	2	5	Square shield	76	360	plank_teak:4	0	poh_wall_crest_5	_q=poh_square_shield_saradomin;_rimmington=poh_square_shield_saradomin	
+option	throne	2	6	Kite shield	86	420	plank_mahogany:3	0	poh_wall_crest_6	_q=poh_kite_shield_saradomin;_rimmington=poh_kite_shield_saradomin	
+option	throne	2	8	Greenman carving	1	0	greenman_wall_decoration:1	0	poh_greenman_wall_decoration	_q=poh_greenman_wall_decoration;_rimmington=poh_greenman_wall_decoration	
 option	throne	3	1	Oak lever	68	300	plank_oak:5	0	poh_lever_oak	=poh_lever_oak_4	
 option	throne	3	2	Teak lever	78	450	plank_teak:5	0	poh_lever_teak	=poh_lever_teak_4	
 option	throne	3	3	Mahogany lever	88	700	plank_mahogany:5	0	poh_lever_mag	=poh_lever_mag_4	
+option	throne	4	1	Carved teak bench	44	360	plank_teak:4	0	poh_dining_chairs_5	=poh_throneroom_bench_1	
+option	throne	4	2	Mahogany bench	52	560	plank_mahogany:4	0	poh_dining_chairs_6	=poh_throneroom_bench_2	
+option	throne	4	3	Gilded bench	61	1760	plank_mahogany:4,gold_leaf:4	0	poh_dining_chairs_7	=poh_throneroom_bench_3	
+option	throne	5	1	Carved teak bench	44	360	plank_teak:4	0	poh_dining_chairs_5	=poh_throneroom_bench_1	
+option	throne	5	2	Mahogany bench	52	560	plank_mahogany:4	0	poh_dining_chairs_6	=poh_throneroom_bench_2	
+option	throne	5	3	Gilded bench	61	1760	plank_mahogany:4,gold_leaf:4	0	poh_dining_chairs_7	=poh_throneroom_bench_3	
+option	throne	6	1	Oak trapdoor	68	300	plank_oak:5	0	poh_trapdoor_oak	=poh_trapdoor_oak_7	
+option	throne	6	2	Teak trapdoor	78	450	plank_teak:5	0	poh_trapdoor_teak	=poh_trapdoor_teak_7	
+option	throne	6	3	Mahogany trapdoor	88	700	plank_mahogany:5	0	poh_trapdoor_mag	=poh_trapdoor_mag_7	
 room	oubliette	Oubliette	65	150000	238	883	0,1,2,3
 reserve	oubliette	0	4
 reserve	oubliette	1	5
@@ -760,6 +776,19 @@ spot	treasure	poh_dungeon_7	6
 spot	treasure	poh_dungeon_treasure_1	0	
 spot	treasure	poh_dungeon_treasure_2	1	
 spot	treasure	poh_dungeon_treasure_5	4	
+option	treasure	0	1	Wooden crate	75	143	woodplank:5	5	poh_treasure_wood	=poh_treasure_woodencrate	
+option	treasure	0	2	Oak chest	79	340	plank_oak:5,steel_bar:2	0	poh_treasure_oak	=poh_treasure_oak_chest	
+option	treasure	0	3	Teak chest	83	530	plank_teak:5,steel_bar:4	0	poh_treasure_teak	=poh_treasure_teak_chest	
+option	treasure	0	4	Mahogany chest	87	1000	plank_mahogany:5,gold_leaf:1	0	poh_treasure_mahogany	=poh_treasure_mag_chest	
+option	treasure	0	5	Magic chest	91	1000	poh_magic_crystal:1	0	poh_treasure_magic	=poh_treasure_magic_chest	
+option	treasure	1	1	Demon	75	707	coins:500000	0	poh_demon	=poh_demon	
+option	treasure	1	2	Kalphite Soldier	80	866	coins:750000	0	poh_kalphite_soldier	=poh_kalphite_soldier	
+option	treasure	1	3	Tok-xil	85	2236	coins:5000000	0	poh_tok_xil	=poh_tok_xil	
+option	treasure	1	5	Steel dragon	95	3162	coins:10000000	0	poh_steel_dragon	=poh_steel_dragon	
+option	treasure	1	6	Rune dragon	99	5000	coins:25000000	0	poh_rune_dragon	=poh_rune_dragon	
+option	treasure	4	1	Round shield	66	120	plank_oak:2	0	poh_wall_crest_4	=poh_round_shield_saradomin	
+option	treasure	4	2	Square shield	76	360	plank_teak:4	0	poh_wall_crest_5	=poh_square_shield_saradomin	
+option	treasure	4	3	Kite shield	86	420	plank_mahogany:3	0	poh_wall_crest_6	=poh_kite_shield_saradomin	
 option	treasure	5	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch	
 option	treasure	5	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch	
 option	treasure	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood	
@@ -771,8 +800,8 @@ reserve	menagerie	3	3
 reserve	menagerie	4	3
 reserve	menagerie	5	1
 reserve	menagerie	6	3
-spot	menagerie	poh_menagerie_combatring_hotspot	4	
-spot	menagerie	poh_menagerie_combatring_mat_hotspot	4	
+spot	menagerie	poh_menagerie_combatring_hotspot	4	hotspot
+spot	menagerie	poh_menagerie_combatring_mat_hotspot	4	mat_hotspot
 spot	menagerie	poh_menagerie_petfeeder_hotspot	6	
 spot	menagerie	poh_menagerie_pethouse_hotspot	0	
 spot	menagerie	poh_menagerie_petlist_hotspot	5	
@@ -786,6 +815,9 @@ option	menagerie	0	6	Nature house	92	158	plank_mahogany:1,bucket_water:2,bucket_
 option	menagerie	3	1	Oak scratching post	39	124	plank_oak:2,rope:1	0	poh_menagerie_scratchingpost_1	=poh_menagerie_scratchingpost_1	
 option	menagerie	3	2	Teak scratching post	49	204	plank_teak:2,rope:1,limestonebrick:1	0	poh_menagerie_scratchingpost_2	=poh_menagerie_scratchingpost_2	
 option	menagerie	3	3	Mahogany scratching post	59	304	plank_mahogany:2,rope:1,limestonebrick:1	0	poh_menagerie_scratchingpost_3	=poh_menagerie_scratchingpost_3	
+option	menagerie	4	1	Simple arena	63	139	plank_oak:2,cloth:1,rope:1	0	poh_menagerie_combatring_1	hotspot=poh_menagerie_combatring_1;mat_hotspot=poh_menagerie_combatring_mat	
+option	menagerie	4	2	Advanced arena	73	199	plank_teak:2,cloth:1,rope:1	0	poh_menagerie_combatring_2	hotspot=poh_menagerie_combatring_2;mat_hotspot=poh_menagerie_combatring_mat	
+option	menagerie	4	3	Glorious arena	83	299	plank_mahogany:2,cloth:1,rope:1	0	poh_menagerie_combatring_3	hotspot=poh_menagerie_combatring_3;mat_hotspot=poh_menagerie_combatring_mat	
 option	menagerie	5	1	Pet list	38	198	plank_oak:3,cloth:1,papyrus:1	0	poh_menagerie_petlist_1	=poh_menagerie_petlist_1	
 option	menagerie	6	1	Oak feeder	37	182	plank_oak:3,bucket_milk:1	0	poh_menagerie_petfeeder_1	=poh_menagerie_petfeeder_1	
 option	menagerie	6	2	Teak feeder	48	272	plank_teak:3,bucket_milk:1	0	poh_menagerie_petfeeder_2	=poh_menagerie_petfeeder_2	
@@ -797,8 +829,8 @@ reserve	menagerie_out	3	3
 reserve	menagerie_out	4	3
 reserve	menagerie_out	5	1
 reserve	menagerie_out	6	3
-spot	menagerie_out	poh_menagerie_combatring_hotspot	4	
-spot	menagerie_out	poh_menagerie_combatring_mat_hotspot	4	
+spot	menagerie_out	poh_menagerie_combatring_hotspot	4	hotspot
+spot	menagerie_out	poh_menagerie_combatring_mat_hotspot	4	mat_hotspot
 spot	menagerie_out	poh_menagerie_habitat_feature	2	feature
 spot	menagerie_out	poh_menagerie_habitat_ground_corner	2	ground_corner
 spot	menagerie_out	poh_menagerie_habitat_ground_middle	2	ground_middle
@@ -813,9 +845,17 @@ option	menagerie_out	0	3	Mahogany house	59	560	plank_mahogany:4	0	poh_menagerie_
 option	menagerie_out	0	4	Consecrated house	70	1560	plank_mahogany:4,poh_magic_crystal:1	0	poh_menagerie_pethouse_4	=poh_menagerie_pethouse_4	
 option	menagerie_out	0	5	Desecrated house	81	160	plank_mahogany:1,limestonebrick:1	0	poh_menagerie_pethouse_5	=poh_menagerie_pethouse_5	
 option	menagerie_out	0	6	Nature house	92	158	plank_mahogany:1,bucket_water:2,bucket_supercompost:3	0	poh_menagerie_pethouse_6	=poh_menagerie_pethouse_6	
+option	menagerie_out	2	1	Grassland habitat	37	37	poh_sapling_tree_1:1,bucket_compost:2	0	poh_menagerie_habitat_1	feature=poh_menagerie_habitat_feature_1;ground_corner=poh_menagerie_habitat_ground_corner_1;ground_middle=poh_menagerie_habitat_ground_middle_1;ground_side=poh_menagerie_habitat_ground_side_1	
+option	menagerie_out	2	2	Forest habitat	47	51	poh_sapling_tree_2:1,bucket_compost:3	0	poh_menagerie_habitat_2	feature=poh_menagerie_habitat_feature_2;ground_corner=poh_menagerie_habitat_ground_corner_2;ground_middle=poh_menagerie_habitat_ground_middle_2;ground_side=poh_menagerie_habitat_ground_side_2	
+option	menagerie_out	2	3	Desert habitat	57	181	poh_sapling_plant_1:1,bucket_sand:5	0	poh_menagerie_habitat_3	feature=poh_menagerie_habitat_feature_3;ground_corner=poh_menagerie_habitat_ground_corner_3;ground_middle=poh_menagerie_habitat_ground_middle_3;ground_side=poh_menagerie_habitat_ground_side_3	
+option	menagerie_out	2	4	Polar habitat	67	271	plank_oak:3,waterrune:2000,slayer_icy_water:5	0	poh_menagerie_habitat_4	feature=poh_menagerie_habitat_feature_4;ground_corner=poh_menagerie_habitat_ground_corner_4;ground_middle=poh_menagerie_habitat_ground_middle_4;ground_side=poh_menagerie_habitat_ground_side_4	
+option	menagerie_out	2	5	Volcanic habitat	77	46	enakh_granite_medium:5,lavarune:100	0	poh_menagerie_habitat_5	feature=poh_menagerie_habitat_feature_5;ground_corner=poh_menagerie_habitat_ground_corner_5;ground_middle=poh_menagerie_habitat_ground_middle_5;ground_side=poh_menagerie_habitat_ground_side_5	
 option	menagerie_out	3	1	Oak scratching post	39	124	plank_oak:2,rope:1	0	poh_menagerie_scratchingpost_1	=poh_menagerie_scratchingpost_1	
 option	menagerie_out	3	2	Teak scratching post	49	204	plank_teak:2,rope:1,limestonebrick:1	0	poh_menagerie_scratchingpost_2	=poh_menagerie_scratchingpost_2	
 option	menagerie_out	3	3	Mahogany scratching post	59	304	plank_mahogany:2,rope:1,limestonebrick:1	0	poh_menagerie_scratchingpost_3	=poh_menagerie_scratchingpost_3	
+option	menagerie_out	4	1	Simple arena	63	139	plank_oak:2,cloth:1,rope:1	0	poh_menagerie_combatring_1	hotspot=poh_menagerie_combatring_1;mat_hotspot=poh_menagerie_combatring_mat	
+option	menagerie_out	4	2	Advanced arena	73	199	plank_teak:2,cloth:1,rope:1	0	poh_menagerie_combatring_2	hotspot=poh_menagerie_combatring_2;mat_hotspot=poh_menagerie_combatring_mat	
+option	menagerie_out	4	3	Glorious arena	83	299	plank_mahogany:2,cloth:1,rope:1	0	poh_menagerie_combatring_3	hotspot=poh_menagerie_combatring_3;mat_hotspot=poh_menagerie_combatring_mat	
 option	menagerie_out	5	1	Pet list	38	198	plank_oak:3,cloth:1,papyrus:1	0	poh_menagerie_petlist_1	=poh_menagerie_petlist_1	
 option	menagerie_out	6	1	Oak feeder	37	182	plank_oak:3,bucket_milk:1	0	poh_menagerie_petfeeder_1	=poh_menagerie_petfeeder_1	
 option	menagerie_out	6	2	Teak feeder	48	272	plank_teak:3,bucket_milk:1	0	poh_menagerie_petfeeder_2	=poh_menagerie_petfeeder_2	

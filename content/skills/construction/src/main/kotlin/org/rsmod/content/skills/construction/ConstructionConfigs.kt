@@ -37,7 +37,8 @@ internal object ConstructionLocs : LocReferences() {
 }
 
 internal object ConstructionObjs : ObjReferences() {
-    val construction_capes = listOf(find("skillcape_construction"), find("skillcape_construction_trimmed"))
+    val construction_capes =
+        listOf(find("skillcape_construction"), find("skillcape_construction_trimmed"))
     val hammer = find("hammer")
     val saw = find("poh_saw")
     val coins = find("coins")
@@ -72,7 +73,12 @@ internal object ConstructionComponents : ComponentReferences() {
     val options_expel_guests = find("poh_options:expel_guests")
     val options_call_servant = find("poh_options:call_servant")
     val options_viewer = find("poh_options:viewer")
-    val options_doors = listOf(find("poh_options:doors_closed"), find("poh_options:doors_open"), find("poh_options:doors_none"))
+    val options_doors =
+        listOf(
+            find("poh_options:doors_closed"),
+            find("poh_options:doors_open"),
+            find("poh_options:doors_none"),
+        )
 }
 
 /** Saved per character. PR1's parlour varp is world's (65770); PR2's are skilling's 65609+. */
@@ -83,7 +89,8 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         for (i in 1..ConstructionData.MAX_SLOTS) build("poh_room_furniture_$i")
         // P2a: the POH obelisk's chosen wilderness obelisk (index + 1; 0 = none). Skilling 65687.
         build("poh_obelisk_destination")
-        // P2a floors: 2 bits per room slot (0 ground, 1 upstairs, 2 basement). Skilling 65693-65695.
+        // P2a floors: 2 bits per room slot (0 ground, 1 upstairs, 2 basement). Skilling
+        // 65693-65695.
         for (i in 1..FLOOR_VARPS) build("poh_room_floor_$i")
         // P2a: the portal nexus's added teleports, one bit per cache teleport spell (31 per
         // varp). Skilling 65688-65689.
@@ -98,6 +105,9 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         // House Options "Default Building Mode" (1 = on: teleports and the portal's Enter land in
         // building mode). Skilling 65503; own varp for the same reason as poh_teleport_outside.
         build("poh_default_build_mode")
+        // The superior garden topiary's clipped shape (index into TopiaryShape; 0 = the bush).
+        // Skilling 65595.
+        build("poh_topiary_shape")
     }
 }
 
@@ -123,6 +133,7 @@ internal object ConstructionVarps : VarpReferences() {
     val furniture = (1..ConstructionData.MAX_SLOTS).map { find("poh_room_furniture_$it") }
     val floors = (1..FLOOR_VARPS).map { find("poh_room_floor_$it") }
     val teleport_outside = find("poh_teleport_outside")
+    val topiary_shape = find("poh_topiary_shape")
     val default_build_mode = find("poh_default_build_mode")
 }
 
@@ -134,8 +145,17 @@ internal object PohStairLocs : LocReferences() {
     val top = listOf(find("poh_stairstop_3"), find("poh_stairstop_4"), find("poh_stairstop_5"))
     val spiral = listOf(find("poh_spiralstairs"), find("poh_spiralstairs_2"))
     val byName: Map<String, LocType> =
-        (listOf("poh_stairs_3", "poh_stairs_4", "poh_stairs_5", "poh_stairstop_3", "poh_stairstop_4", "poh_stairstop_5",
-            "poh_spiralstairs", "poh_spiralstairs_2")).associateWith { find(it) }
+        (listOf(
+                "poh_stairs_3",
+                "poh_stairs_4",
+                "poh_stairs_5",
+                "poh_stairstop_3",
+                "poh_stairstop_4",
+                "poh_stairstop_5",
+                "poh_spiralstairs",
+                "poh_spiralstairs_2",
+            ))
+            .associateWith { find(it) }
 }
 
 /**
@@ -158,4 +178,30 @@ internal object PohTemplates {
 
     /** Outside the Rimmington house portal. */
     val rimmington: CoordGrid = CoordGrid(2954, 3224, 0)
+}
+
+/**
+ * Wiki "Topiary bush": the shapes Clip sculpts, each needing one kill of its boss (collection log
+ * kill names). Index 0 is the unclipped bush.
+ */
+internal enum class TopiaryShape(val label: String, val loc: String, val kills: String?) {
+    Bush("Bush", "poh_topiary_null", null),
+    Kraken("Kraken", "poh_topiary_kraken", "kraken"),
+    Zulrah("Zulrah", "poh_topiary_zulrah", "zulrah"),
+    KalphiteQueen("Kalphite Queen", "poh_topiary_kq", "kalphite queen"),
+    Cerberus("Cerberus", "poh_topiary_cerb", "cerberus"),
+    AbyssalSire("Abyssal Sire", "poh_topiary_sire", "abyssal sire"),
+    Skotizo("Skotizo", "poh_topiary_skotizo", "skotizo"),
+    Vorkath("Vorkath", "poh_topiary_vorkath", "vorkath"),
+    AlchemicalHydra("Alchemical Hydra", "poh_topiary_hydra", "alchemical hydra"),
+    Nightmare("The Nightmare", "poh_topiary_nightmare", "the nightmare"),
+}
+
+internal object TopiaryLocs : LocReferences() {
+    val byShape: Map<TopiaryShape, LocType> = TopiaryShape.entries.associateWith { find(it.loc) }
+}
+
+internal object TopiaryObjs : ObjReferences() {
+    val secateurs = find("secateurs")
+    val magic_secateurs = find("fairy_enchanted_secateurs")
 }

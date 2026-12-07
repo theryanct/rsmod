@@ -182,6 +182,10 @@ constructor(
         // no next option and says so.
         // Not here: the trophy mounts (hall) and achievement-gallery altars, whose groups aren't a
         // tier-by-tier chain (BACKLOG).
+        // Wiki "Topiary bush": Clip (secateurs or magic secateurs) sculpts it into a boss the
+        // player
+        // has killed. Every shape keeps the Clip op.
+        for (type in TopiaryLocs.byShape.values) onLocOp(type, "clip") { clipTopiary(it) }
         val upgradeable =
             ConstructionData.options
                 .filter { it.room !in NON_CHAIN_UPGRADE_ROOMS }
@@ -1048,6 +1052,10 @@ constructor(
                 return PohFurnitureLocs.byName.getValue(name)
             }
         }
+        if (built == TopiaryShape.Bush.loc) {
+            val shape = TopiaryShape.entries.getOrNull(player.vars[ConstructionVarps.topiary_shape])
+            if (shape != null) return TopiaryLocs.byShape.getValue(shape)
+        }
         return loc(built)
     }
 
@@ -1194,6 +1202,32 @@ constructor(
         buildOption(house, tile, room, furniture)
     }
 
+    private suspend fun ProtectedAccess.clipTopiary(loc: BoundLocInfo) {
+        if (
+            !player.hasTool(TopiaryObjs.secateurs) && !player.hasTool(TopiaryObjs.magic_secateurs)
+        ) {
+            mes("You need some secateurs to clip the bush.") // Authored (not Wiki).
+            return
+        }
+        val shapes =
+            TopiaryShape.entries.filter { shape ->
+                shape.kills == null || (player.collectionLog.kills[shape.kills] ?: 0) > 0
+            }
+        val picked =
+            menu(
+                "Clip the bush into which shape?",
+                hotkeys = true,
+                choices = shapes.map { it.label },
+            ) // Authored.
+        val shape = shapes.getOrNull(picked) ?: return
+        VarPlayerIntMapSetter.set(player, ConstructionVarps.topiary_shape, shape.ordinal)
+        locRepo.change(loc, TopiaryLocs.byShape.getValue(shape), PERMANENT)
+        mes(
+            if (shape == TopiaryShape.Bush) "You clip the bush back to its natural shape."
+            else "You clip the bush into the shape of ${shape.label}."
+        ) // Authored (not Wiki).
+    }
+
     private suspend fun ProtectedAccess.buildOption(
         house: House,
         tile: Tile,
@@ -1208,6 +1242,10 @@ constructor(
         anim(ConstructionSeqs.build)
         delay(2)
         setTier(player, tile.slot, room, tile.group, furniture.tier)
+        // A newly built topiary bush starts unclipped.
+        if (TopiaryShape.Bush.loc in furniture.locs.values) {
+            VarPlayerIntMapSetter.set(player, ConstructionVarps.topiary_shape, 0)
+        }
         placeGroup(house, tile.slot, tile.group, furniture)
         if (pack == null) {
             statAdvance(stats.construction, furniture.xp * xpMods.get(player, stats.construction))
