@@ -1,0 +1,54 @@
+# Generated from the OSRS Wiki page "Transcript:Biblia" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Biblia	I have much tidying to do, so please be brief.
+1	option	I'm looking for a book...
+2	line	Player	I'm looking for a book: [book]
+2	line	Biblia	Try the [bottom/middle/top] floor, [central area/north-eastern bay/south-eastern bay/south-western bay/north-western bay].
+2	line	Player	Thank you.
+2	action	end
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	line	Biblia	I assist the Chief Librarian, Logosia, in the running of the Library. There is always much tidying to be done.
+2	line	Biblia	Logosia is a truly great scholar, but her temperament may not be entirely suited to the duties of a librarian.
+2	line	Player	Okay, thanks.
+2	action	end
+1	option	I'll be off.
+2	line	Player	I'll be off.
+2	action	end
+0	section	Treasure Trails
+0	section	Master
+1	action	
+1	line	Biblia	Here you go.
+1	box	You are handed a torn part of a clue scroll.
+1	action	end
+0	section	Historical dialogue
+1	line	Biblia	I have much tidying to do, so please be brief.
+1	option	I'm looking for a book...
+2	line	Player	I'm looking for a book: [book]
+2	line	Biblia	Try the [bottom/middle/top] floor, [central area/north-eastern bay/south-eastern bay/south-western bay/north-western bay].
+2	line	Player	Thank you.
+2	action	end
+1	option	Have you seen any dark manuscripts?
+2	line	Player	Have you seen any dark manuscripts?
+2	line	Biblia	Try the [bottom/middle/top] floor, [central area/north-eastern bay/south-eastern bay/south-western bay/north-western bay].
+2	line	Player	Thank you.
+2	action	end
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	line	Biblia	I assist the Chief Librarian, Logosia, in the running of the Library. There is always much tidying to be done.
+2	line	Biblia	Logosia is a truly great scholar, but her temperament may not be entirely suited to the duties of a librarian.
+2	line	Player	Okay, thanks.
+2	action	end
+1	option	I'll be off.
+2	line	Player	I'll be off.
+2	action	end
+0	section	Treasure Trails
+0	section	Master
+1	cond	If the player has no free inventory spaces
+2	line	Biblia	Hey, I have something for you but you don't have any space for it!
+2	action	end
+1	cond	If the player has at least one free inventory space
+2	action	
+2	line	Biblia	Here you go.
+2	box	You are handed a torn part of a clue scroll.
+2	action	end
