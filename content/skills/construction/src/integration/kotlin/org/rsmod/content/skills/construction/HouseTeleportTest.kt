@@ -95,6 +95,26 @@ class HouseTeleportTest {
             assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Outside: at ${player.coords}" }
         }
 
+    /** House Options "Teleport Inside" off: Cast lands outside too; back on, inside again. */
+    @Test
+    fun GameTestState.`teleport inside off makes cast land by the portal`() =
+        runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
+            val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
+            val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
+            fun option(name: String) =
+                eventBus.publish(
+                    IfOverlayButton(player, cacheTypes.components.values.first { it.internalName == name }, -1, null, IfButtonOp.Op1)
+                )
+            allocZoneCollision(START)
+            allocZoneCollision(RIMMINGTON_OUTSIDE)
+            option("poh_options:tele_off")
+            castHouse(button, IfButtonOp.Op1, runes)
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Inside off: at ${player.coords}" }
+            option("poh_options:tele_on")
+            castHouse(button, IfButtonOp.Op1, runes)
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "Inside on: at ${player.coords}" }
+        }
+
     @Test
     fun GameTestState.`a house tablet's outside op lands by the house portal`() =
         runInjectedGameTest(Deps::class, SpellModule, Construction::class) {

@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.constructionLvl
@@ -153,8 +154,12 @@ constructor(
                     IfButtonOp.Op2 -> true
                     else -> return@onIfOverlayButton
                 }
-            protectedAccess.launch(player) { castHouseTeleport(outside) }
+            // Cast honours House Options' Teleport Inside (Wiki "Settings#House options").
+            val lands = outside || player.vars[ConstructionVarps.teleport_outside] == 1
+            protectedAccess.launch(player) { castHouseTeleport(lands) }
         }
+        onIfOverlayButton(ConstructionComponents.options_tele_on) { player.setTeleportInside(true) }
+        onIfOverlayButton(ConstructionComponents.options_tele_off) { player.setTeleportInside(false) }
         val tab = ConstructionObjs.house_tab
         onOpHeldLabel(objTypes, tab, "Break") { breakTab(outside = false) }
         onOpHeldLabel(objTypes, tab, "Inside") { breakTab(outside = false) }
@@ -318,6 +323,11 @@ constructor(
                 }
             }
         }
+
+    private fun Player.setTeleportInside(inside: Boolean) {
+        VarPlayerIntMapSetter.set(this, ConstructionVarps.teleport_outside, if (inside) 0 else 1)
+        mes(if (inside) "You will now teleport inside your house." else "You will now teleport outside your house.") // Authored (not Wiki).
+    }
 
     private suspend fun ProtectedAccess.castHouseTeleport(outside: Boolean) {
         val spell = spells.getObjSpell(objs.spell_poh_teleport) ?: return
