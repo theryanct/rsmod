@@ -32,6 +32,7 @@ import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.ui.IfOverlayButton
+import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
@@ -1893,6 +1894,14 @@ class PlaythroughRunner(
             if (!player.ui.containsOverlay(interfaces.inventory)) {
                 player.ifOpenOverlay(interfaces.inventory, components.toplevel_target_side3)
             }
+            // The handler also needs the slot's Target event, which the live InvOpenScript sets
+            // with the inventory (CI run 47748253371: the cast was dropped without it).
+            player.ifSetEvents(
+                components.inv_items,
+                player.inv.indices,
+                org.rsmod.game.type.interf.IfEvent.TgtCom,
+                org.rsmod.game.type.interf.IfEvent.Target,
+            )
         }
         val inv = components.inv_items.packed
         // The client's spell-on-item packet (spell component -> inventory slot), not a server event.
