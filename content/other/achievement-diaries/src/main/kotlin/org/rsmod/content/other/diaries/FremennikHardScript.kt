@@ -10,7 +10,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Fremennik Achievement Diary, Hard tier (skilling 2026-12-07): Thorodin's Hard claim
  * ([FREMENNIK_HARD_CLAIM]; Fremennik sea boots 3, five Rellekka teleports a day in
  * FremennikMediumScript, + the hard lamp). The tasks are hooked where their content is:
- * MagicUtilityScript (Trollheim and Waterbirth Teleport), Pitfalls (kyatt), Herblore (super
+ * MagicUtilityScript (Trollheim and Waterbirth Teleport; the Lunar book is reached at a POH altar,
+ * Lunar Diplomacy isn't built so it isn't required), Pitfalls (kyatt), Herblore (super
  * defence), Thieving (Keldagrim gem stall), Mining (5 adamantite on Jatizso) and BlastFurnace (the
  * foreman's free permission).
  *
@@ -19,8 +20,6 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   it), not built.
  * - "Obtain 100% support from your kingdom subjects." needs Managing Miscellania (the kingdom's
  *   approval rating), not built.
- * - "Teleport to Waterbirth Island." is a Lunar spell (Lunar Diplomacy, not built); the hook is in
- *   place for when the spellbook is reachable.
  */
 class FremennikHardScript : PluginScript() {
     private val logger = InlineLogger()
