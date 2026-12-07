@@ -200,7 +200,7 @@ class TeleportJewelleryScript @Inject constructor(private val objTypes: ObjTypeL
         mes(item.chargeMessage(left))
     }
 
-    private companion object {
+    internal companion object {
         val logger = InlineLogger()
         const val SLAYER = "slayer_ring"
         private val MENU_LABELS = listOf("Teleport", "Rub")

@@ -48,7 +48,8 @@ class SpiritTrees @Inject constructor(private val collision: CollisionFlagMap) :
         val options =
             (SpiritTreeData.network + grownFarmTrees(player))
                 .filter { it.coords.chebyshevDistance(here) > NEAR || it.coords.level != here.level }
-        val picked = menu("Where would you like to go?", hotkeys = true, choices = options.map { it.name } + "Cancel")
+        // The real title (Wiki; RuneLite spirit-tree-map keys on it).
+        val picked = menu("Spirit Tree Locations", hotkeys = true, choices = options.map { it.name } + "Cancel")
         val dest = options.getOrNull(picked) ?: return
         mes("You place your hands on the dry tough bark of the spirit tree, and feel a surge of energy run through your veins.")
         telejump(arrival(dest.coords))

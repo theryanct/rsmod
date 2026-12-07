@@ -7,4 +7,6 @@ dependencies {
     implementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(libs.rsprot.api)
 }
