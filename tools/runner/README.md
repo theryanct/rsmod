@@ -1,5 +1,9 @@
 # Gaming-PC CI runner (phase 1)
 
+> **PARKED 2026-12-06 (Ryan): not installed, branch not merged.** The boot job needs ~5.5 GB
+> available (measured peak 4.1-4.9 GB + margin, probe/mem); the PC has ~3 GB beside the homeserver.
+> Revisit with 32 GB RAM. No PAT, no install, CI stays on GitHub (#159/#161 caps).
+
 A self-hosted GitHub Actions runner on Ryan's gaming PC (the homeserver) that only ever uses spare
 capacity. It takes batch-boot's `boot` job when it is idle and nobody is playing; everything else
 (and everything when it is paused, offline or busy) stays on GitHub-hosted runners.
