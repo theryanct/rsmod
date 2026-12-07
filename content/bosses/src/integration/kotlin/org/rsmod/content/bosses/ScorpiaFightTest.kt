@@ -54,7 +54,7 @@ class ScorpiaFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp()
             assertTrue(guardians(deps, boss).isEmpty()) { "guardians before the summon" }
-            boss.hitpoints = boss.baseHitpointsLvl / 2 - 1
+            boss.hitpoints = boss.baseHitpointsLvl / 2 - BELOW_HALF
             boss.queueHit(player, 1, HitType.Melee, 0)
             // The queued hit lands a few ticks on (CI 47906580579: not yet after 2).
             advanceUntil({ guardians(deps, boss).isNotEmpty() }, timeoutTicks = HIT_WAIT) {
@@ -72,14 +72,14 @@ class ScorpiaFightTest {
     fun GameTestState.`guardians come once per fight and leave when she dies`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp()
-            boss.hitpoints = boss.baseHitpointsLvl / 2 - 1
+            boss.hitpoints = boss.baseHitpointsLvl / 2 - BELOW_HALF
             boss.queueHit(player, 1, HitType.Melee, 0)
             advanceUntil({ guardians(deps, boss).isNotEmpty() }, timeoutTicks = HIT_WAIT) {
                 "no guardians after the first hit; ${state(boss)}"
             }
             for (g in guardians(deps, boss)) deps.npcRepo.del(g, Int.MAX_VALUE)
             advance(ticks = 1)
-            boss.hitpoints = boss.baseHitpointsLvl / 2 - 1
+            boss.hitpoints = boss.baseHitpointsLvl / 2 - BELOW_HALF
             boss.queueHit(player, 1, HitType.Melee, 0)
             // Long enough for the second hit to land (it would summon by now).
             advance(ticks = HIT_WAIT)
@@ -133,6 +133,12 @@ class ScorpiaFightTest {
         const val GAP = 3
         /** Ticks for a queued player hit to land. */
         const val HIT_WAIT = 8
+        /**
+         * How far under half health the tests put her: a fresh npc's first regen tick (regenClock 0)
+         * heals 1 before the queued hit lands, and at exactly half she does not summon (CI 47908729159:
+         * 99 -> 100 of 200).
+         */
+        const val BELOW_HALF = 10
         const val FIGHT_TICKS = 40
         const val DODGE = 6
         const val LAND_WAIT = 8
