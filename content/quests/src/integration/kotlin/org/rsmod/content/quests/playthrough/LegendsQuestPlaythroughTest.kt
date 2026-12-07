@@ -24,7 +24,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class LegendsQuestPlaythroughTest {
     @Test
-    fun GameTestState.`legends quest parts A-D1 - guild to the bravery potion`() =
+    fun GameTestState.`legends quest parts A-D2 - guild to the Viyeldi caves`() =
         runPlaythrough(
             playthrough(LEGENDS_QUEST, LegendsQuest::class) {
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
@@ -247,6 +247,21 @@ class LegendsQuestPlaythroughTest {
                         ),
                 )
                 expectState(LegendsQuest.BRAVERY)
+                // Part D2: the bravery potion, the third gate, the winch and the rocky path.
+                for (herb in listOf("vial_water", "ardrigal", "snake_weed", "rope", "stafforb")) give(herb)
+                give("waterrune", 30)
+                give("cosmicrune", 3)
+                setLevel("magic", 56)
+                useOnHeld("vial_water", "ardrigal")
+                useOnHeld("ardrigal_sol", "snake_weed", expectDialogue = true)
+                heldOp("bravery_pot", "Drink", expectDialogue = true, options = listOf("Yes, I'll bravely drink the Bravery Potion."))
+                standAt(LegendsQuest.MAGIC_GATE_SOUTH, teleport = true)
+                castOnLoc("magic_spellbook:charge_water_orb", "lgmagictrialgateclosed", near = MAGIC_GATE, radius = 1, expectDialogue = true)
+                expectNear(LegendsQuest.MAGIC_GATE_NORTH, 3)
+                useOnLoc("rope", "lg_winchdown_norope", near = WINCH, radius = 2, expectDialogue = true)
+                pinRandom(1)
+                locOp("lg_winchdown_rope", "Climb-down", near = WINCH, radius = 2, expectDialogue = true, options = listOf("I'm not scared. Let's go!"))
+                expectNear(LegendsQuest.VIYELDI_LANDING, 3)
             }
         )
 
@@ -296,6 +311,8 @@ class LegendsQuestPlaythroughTest {
         val MARKED_WALL = CoordGrid(2779, 9305, 0)
         /** North of the flaming octagram (QH useBowlOnFireWall 2790,9333). */
         val FLAME_WALL_NORTH = CoordGrid(2790, 9333, 0)
+        val MAGIC_GATE = CoordGrid(2762, 9313, 0)
+        val WINCH = CoordGrid(2759, 9329, 0)
         val OUTSIDE_FLAMES = CoordGrid(2790, 9334, 0)
         /** QH caveRoom4P2, the riddle's side of the marked wall. */
         val MARKED_WALL_SIDE = CoordGrid(2780, 9306, 0)

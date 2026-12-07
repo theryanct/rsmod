@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.legends
 
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -72,6 +73,19 @@ internal object LegendsObjs : ObjReferences() {
     val binding_book = find("book_of_binding")
     val yommi_seeds = find("yommiseeds")
     val yommi_seeds_germ = find("yommiseeds_germ")
+    val vial_water = find("vial_water")
+    val vial_empty = find("vial_empty")
+    val ardrigal = find("ardrigal")
+    val snake_weed = find("snake_weed")
+    val ardrigal_mix = find("ardrigal_sol")
+    val snake_weed_mix = find("snakeweed_sol")
+    val bravery_potion = find("bravery_pot")
+    val rope = find("rope")
+    val unpowered_orb = find("stafforb")
+    val spell_water = find("56_charge_water_orb")
+    val spell_earth = find("60_charge_earth_orb")
+    val spell_fire = find("63_charge_fire_orb")
+    val spell_air = find("66_charge_air_orb")
 
     /** "Ordered in stature": the cut gems by their Crafting level. */
     val gems = listOf(opal, jade, red_topaz, sapphire, emerald, ruby, diamond)
@@ -98,6 +112,19 @@ internal object LegendsLocs : LocReferences() {
     val marked_wall = find("lgancientwalldoor")
     val gem_rock = find("lg_gemplacerock")
     val skeleton = find("lg_dwarfremains")
+    val magic_gate = find("lgmagictrialgateclosed")
+    val winch = find("lg_winchdown_norope")
+    val winch_rope = find("lg_winchdown_rope")
+    val climbing_rope = find("lgclimbrope_viyeldicaves")
+    val ledges = listOf(find("rocky_ledge"), find("rocky_ledge1"), find("rocky_ledge2"))
+    val rocks = listOf(find("viycaves_climbrock1"), find("viycaves_climbrock2"), find("viycaves_climbrock3"))
+}
+
+internal object LegendsComponents : ComponentReferences() {
+    val charge_water = find("magic_spellbook:charge_water_orb")
+    val charge_earth = find("magic_spellbook:charge_earth_orb")
+    val charge_fire = find("magic_spellbook:charge_fire_orb")
+    val charge_air = find("magic_spellbook:charge_air_orb")
 }
 
 internal object LegendsSeqs : SeqReferences() {

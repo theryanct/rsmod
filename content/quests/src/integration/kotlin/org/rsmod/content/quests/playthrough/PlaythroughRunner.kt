@@ -1196,6 +1196,7 @@ class PlaythroughRunner(
             is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
             is PlaythroughStep.ClearPins -> scope.random.clearQueued()
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
+            is PlaythroughStep.CastOnLoc -> castOnLoc(step)
             is PlaythroughStep.Server -> {
                 closeIdleModal()
                 step.action(player)
@@ -1575,6 +1576,22 @@ class PlaythroughRunner(
         drive(emptyList(), step.expectDialogue) {
             "cast ${step.spell} on ${step.obj} at ${obj.coords} from ${step.from} (held: ${player.inv.count(type)})"
         }
+    }
+
+    /** A spellbook spell cast on a loc, as the client's spell-on-loc targeting sends it (OpLocT). */
+    private fun castOnLoc(step: PlaythroughStep.CastOnLoc) {
+        val loc = locFor(step.loc, step.near, step.radius)
+        val type = scope.locTypes[loc]
+        closeIdleModal()
+        if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
+            with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
+            scope.advance()
+        }
+        val spell = deps.componentTypes[org.rsmod.game.ui.Component(PlaythroughNames.component(step.spell))]
+        approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
+        beginAction()
+        deps.locTInteractions.interact(player, loc, type, null, spell, -1)
+        drive(step.options, step.expectDialogue) { "cast ${step.spell} on ${step.loc} at ${loc.coords}" }
     }
 
     /** A spellbook spell cast on [npc], as the client's spell-on-npc targeting sends it. */

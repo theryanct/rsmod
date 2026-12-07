@@ -3,12 +3,15 @@ package org.rsmod.content.quests.legends
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import kotlin.math.sign
+import org.rsmod.api.combat.manager.MagicRuneManager
+import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
+import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.miningLvl
@@ -18,11 +21,14 @@ import org.rsmod.api.player.stat.strengthLvl
 import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onOpLocT
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -86,6 +92,9 @@ constructor(
     private val objRepo: ObjRepository,
     private val collision: CollisionFlagMap,
     private val spawns: TempSpawns,
+    private val locRepo: LocRepository,
+    private val spells: MagicSpellRegistry,
+    private val runes: MagicRuneManager,
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val dialogue by lazy { QuestDialogue.load(LegendsQuest::class.java, "legends_quest") }
@@ -175,6 +184,20 @@ constructor(
         bindTalk(LegendsNpcs.ungadulu_good) { talkUngadulu(it) }
         onOpNpcU(LegendsNpcs.ungadulu_good, LegendsObjs.binding_book) { bindingBook(it.npc) }
         bindLoc(LegendsLocs.bookcase, "Search") { searchBookcase() }
+        onOpHeldU(LegendsObjs.vial_water, LegendsObjs.ardrigal) { mixBravery(LegendsObjs.vial_water, LegendsObjs.ardrigal, LegendsObjs.ardrigal_mix) }
+        onOpHeldU(LegendsObjs.vial_water, LegendsObjs.snake_weed) { mixBravery(LegendsObjs.vial_water, LegendsObjs.snake_weed, LegendsObjs.snake_weed_mix) }
+        onOpHeldU(LegendsObjs.ardrigal_mix, LegendsObjs.snake_weed) { mixBravery(LegendsObjs.ardrigal_mix, LegendsObjs.snake_weed, LegendsObjs.bravery_potion) }
+        onOpHeldU(LegendsObjs.snake_weed_mix, LegendsObjs.ardrigal) { mixBravery(LegendsObjs.snake_weed_mix, LegendsObjs.ardrigal, LegendsObjs.bravery_potion) }
+        bindHeld(LegendsObjs.bravery_potion, "Drink") { drinkBravery() }
+        bindLoc(LegendsLocs.magic_gate, "Open") { openMagicGate(it) }
+        bindLoc(LegendsLocs.magic_gate, "Search") { searchMagicGate(it) }
+        for (spell in CHARGE_SPELLS) onOpLocT(LegendsLocs.magic_gate, spell.first) { chargeMagicGate(it.loc, spell.second) }
+        bindLoc(LegendsLocs.winch, "Search") { searchWinch(it) }
+        onOpLocU(LegendsLocs.winch, LegendsObjs.rope) { ropeOnWinch(it.loc) }
+        bindLoc(LegendsLocs.winch_rope, "Climb-down") { climbDownWinch() }
+        bindLoc(LegendsLocs.climbing_rope, "Climb") { telejump(collision.nearestWalkable(WINCH_ROOM, 2)) }
+        for (ledge in LegendsLocs.ledges) bindLoc(ledge, "Climb-over") { crossPath(it, "Crossing the rocky ledges") }
+        for (rock in LegendsLocs.rocks) bindLoc(rock, "Climb-over") { crossPath(it, "Crossing the rocks") }
         bindLoc(LegendsLocs.crevice, "Search") { backThroughCrevice() }
         bindLoc(LegendsLocs.crevice, "Look-at") { mes("It looks like a crevice, you could possibly squeeze through.") }
         for (gate in LegendsLocs.lockpick_gates) {
@@ -818,6 +841,171 @@ constructor(
         player.mes("The demon vanishes, leaving nothing but a pile of ashes where he stood.")
     }
 
+    /* To the source (part D2): the bravery potion, the third gate, the winch, the rocky path */
+
+    private suspend fun ProtectedAccess.mixBravery(base: ObjType, herb: ObjType, into: ObjType) {
+        if (state < BRAVERY) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (!invDel(inv, herb, 1).success) return
+        invReplace(inv, base, 1, into)
+        if (into.id != LegendsObjs.bravery_potion.id) {
+            mes("You mix the ${objTypes[herb].name} into the ${objTypes[base].name}.")
+            return
+        }
+        val first = "You mix the Ardigal into the Vial of Water."
+        talk(null, "Making a bravery potion", SimpleQuestHooks(boxes = mapOf(first to { true })))
+    }
+
+    private suspend fun ProtectedAccess.drinkBravery() {
+        var drink = false
+        talk(null, "Drinking the bravery potion", SimpleQuestHooks(options = mapOf("Yes, I'll bravely drink the Bravery Potion." to { drink = true })))
+        if (!drink) return
+        invReplace(inv, LegendsObjs.bravery_potion, 1, LegendsObjs.vial_empty)
+        setFlag(BRAVE)
+    }
+
+    /** The gate's south face leads on (QH caveRoom5P3 -> caveRoom6); its north face pulls you back. */
+    private fun northOfMagicGate(gate: BoundLocInfo): Boolean = gate.coords.z > MAGIC_GATE_Z
+
+    private suspend fun ProtectedAccess.openMagicGate(gate: BoundLocInfo) {
+        if (northOfMagicGate(gate)) {
+            talk(null, "Opening the third gate from the other side")
+            telejump(collision.nearestWalkable(MAGIC_GATE_SOUTH, 2))
+            return
+        }
+        talk(null, "Opening the third ancient gate")
+    }
+
+    private suspend fun ProtectedAccess.searchMagicGate(gate: BoundLocInfo) {
+        if (northOfMagicGate(gate)) {
+            openMagicGate(gate)
+            return
+        }
+        talk(null, "Searching the third ancient gate")
+    }
+
+    /** Any Charge Orb spell with an unpowered orb (consumed): "give me a taste of your power". */
+    private suspend fun ProtectedAccess.chargeMagicGate(gate: BoundLocInfo, spellObj: ObjType) {
+        if (northOfMagicGate(gate)) {
+            openMagicGate(gate)
+            return
+        }
+        if (!carries(LegendsObjs.unpowered_orb)) {
+            mes("You need an unpowered orb to charge.")
+            return
+        }
+        val spell = spells.getObjSpell(spellObj) ?: return
+        if (runes.attemptCast(player, spell) is CastResult.Failure) return
+        invDel(inv, LegendsObjs.unpowered_orb, 1)
+        talk(null, "Casting charge orb on the third gate")
+        telejump(collision.nearestWalkable(MAGIC_GATE_NORTH, 2))
+    }
+
+    private suspend fun ProtectedAccess.searchWinch(winch: BoundLocInfo) {
+        if (!flag(WINCH_ROPE)) {
+            talk(null, "Searching the winch")
+            return
+        }
+        talk(null, "Searching the winch after placing a rope on it")
+        locRepo.change(winch, LegendsLocs.winch_rope, WINCH_ROPE_TICKS)
+    }
+
+    private suspend fun ProtectedAccess.ropeOnWinch(winch: BoundLocInfo) {
+        if (!invDel(inv, LegendsObjs.rope, 1).success) return
+        talk(null, "Using a rope on the winch")
+        setFlag(WINCH_ROPE)
+        locRepo.change(winch, LegendsLocs.winch_rope, WINCH_ROPE_TICKS)
+    }
+
+    private suspend fun ProtectedAccess.climbDownWinch() {
+        if (!flag(BRAVE)) {
+            talk(null, "Attempting to climb down the winch")
+            return
+        }
+        var go = false
+        // The Quick guide: you may lose your grip and fall (15+ damage). Authored: 1 in 5.
+        val slip = random.of(WINCH_SLIP_ODDS) == 0
+        val hooks =
+            SimpleQuestHooks(
+                conditions = mapOf("If successful:" to { !slip }, "If unsuccessful:" to { slip }),
+                options = mapOf("I'm not scared. Let's go!" to { go = true }),
+            )
+        talk(null, "Bravely climbing down the winch", hooks)
+        if (!go) return
+        telejump(collision.nearestWalkable(VIYELDI_LANDING, 2))
+        if (slip) hurt(WINCH_FALL_DAMAGE)
+    }
+
+    private fun ProtectedAccess.hurt(damage: Int) {
+        val hp = player.hitpoints
+        if (hp > 1 && damage > 0) player.queueHit(delay = 1, type = HitType.Typeless, damage = minOf(damage, hp - 1))
+    }
+
+    /**
+     * The rocky path down from the winch (Agility 50; Wiki success 30/256 at 1 to 253/256 at 99).
+     * A slip either catches a handhold (a little damage, some Agility drained) or falls to the
+     * cavern floor (no, light 10% or major 50% damage, at most 49).
+     */
+    private suspend fun ProtectedAccess.crossPath(obstacle: BoundLocInfo, section: String) {
+        if (player.agilityLvl < PATH_AGILITY) {
+            mes("You need an Agility level of $PATH_AGILITY to climb over these rocks.") // Authored.
+            return
+        }
+        val success = random.of(0, 255) < pathChance(player.agilityLvl)
+        // Authored split of the four Wiki outcomes.
+        val outcome = if (success) -1 else random.of(0, 3)
+        var go = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If successful:" to { success },
+                        "If unsuccessful:" to { !success },
+                        "If you hold onto the ledge:" to { outcome == 0 },
+                        "If you fall down and don't take damage:" to { outcome == 1 },
+                        "If you fall down and take light damage:" to { outcome == 2 },
+                        "If you fall down and take major damage:" to { outcome == 3 },
+                    ),
+                options =
+                    mapOf(
+                        "Yes, I can think of nothing more exciting!" to { go = true },
+                        "Yes, I want to climb over the rocks." to { go = true },
+                    ),
+                boxes =
+                    mapOf(
+                        "You step confidently onto the rocky ledge." to { !go },
+                        "You climb confidently over the rocks and hold your balance well." to { !go },
+                        "You easily climb over the rocks..." to { true },
+                        "You easily climb over the rocks." to { true },
+                    ),
+            )
+        talk(null, section, hooks)
+        if (!go) return
+        when (outcome) {
+            -1 -> {
+                val dest = CoordGrid(2 * obstacle.coords.x - player.coords.x, 2 * obstacle.coords.z - player.coords.z, 0)
+                telejump(collision.nearestWalkable(dest, 1))
+            }
+            0 -> {
+                statSub(stats.agility, constant = PATH_AGILITY_DRAIN, percent = 0)
+                hurt(PATH_GRIP_DAMAGE)
+            }
+            else -> {
+                telejump(collision.nearestWalkable(VIYELDI_FLOOR, 2))
+                val max = player.baseHitpointsLvl
+                hurt(
+                    when (outcome) {
+                        2 -> max / 10
+                        3 -> minOf(max / 2, PATH_MAJOR_CAP)
+                        else -> 0
+                    }
+                )
+            }
+        }
+    }
+
     /* Deeper into the caves (part B2): the bookcase crevice to the binding book */
 
     private suspend fun ProtectedAccess.searchBookcase() {
@@ -1157,6 +1345,10 @@ constructor(
         /** Bits 6-12: gems standing on their carved rocks (reset when the book appears). */
         const val GEMS_SHIFT = 6
         const val GEMS_MASK = 0x7F
+        /** Bit 13: drank the bravery potion (the winch's fear is gone for good). */
+        const val BRAVE = 1 shl 13
+        /** Bit 14: a rope tied to the winch (searching it brings the rope back). */
+        const val WINCH_ROPE = 1 shl 14
 
         /** Quest Helper's map zones (westKharazi, middleKharazi, eastKharazi). */
         val WEST_X = 2753..2815
@@ -1192,6 +1384,35 @@ constructor(
         const val DROP_TICKS = 200
         const val BOOK_TICKS = 300
         const val YOMMI_SEEDS = 3
+        const val MAGIC_GATE_Z = 9315
+        const val WINCH_ROPE_TICKS = 500
+        const val WINCH_SLIP_ODDS = 5
+        const val WINCH_FALL_DAMAGE = 15
+        const val PATH_AGILITY = 50
+        const val PATH_AGILITY_DRAIN = 3
+        const val PATH_GRIP_DAMAGE = 3
+        const val PATH_MAJOR_CAP = 49
+
+        /** The third ancient gate (2762,9313 south face, 2762,9317 north face) and the winch room. */
+        val MAGIC_GATE_SOUTH = CoordGrid(2763, 9311, 0)
+        val MAGIC_GATE_NORTH = CoordGrid(2763, 9319, 0)
+        val WINCH_ROOM = CoordGrid(2760, 9327, 0)
+        /** The tall ledge by the climbing rope (2377,4711) and the blue hat (2379,4712). */
+        val VIYELDI_LANDING = CoordGrid(2378, 4712, 0)
+        /** The cavern floor below the path, among San Tojalon's spawns (Wiki 2393,4713). */
+        val VIYELDI_FLOOR = CoordGrid(2392, 4711, 0)
+
+        /** Wiki skilling chance: 30/256 at level 1 to 253/256 at 99. */
+        fun pathChance(level: Int): Int = 30 + (253 - 30) * (level.coerceIn(1, 99) - 1) / 98
+
+        val CHARGE_SPELLS
+            get() =
+                listOf(
+                    LegendsComponents.charge_water to LegendsObjs.spell_water,
+                    LegendsComponents.charge_earth to LegendsObjs.spell_earth,
+                    LegendsComponents.charge_fire to LegendsObjs.spell_fire,
+                    LegendsComponents.charge_air to LegendsObjs.spell_air,
+                )
         const val NEZIKCHENED_KEY = "legends_nezikchened"
         const val NEZIKCHENED_TICKS = 500
         const val NEZIKCHENED_PRAYER_DRAIN = 90
