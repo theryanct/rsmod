@@ -457,7 +457,14 @@ sealed class PlaythroughStep {
      * [sub] is a dynamic child's slot (-1: the component itself), [op] the op slot (1-10).
      */
     /** [obj]: the clicked slot's obj, as the client sends it (shop slots check it). */
-    class IfButton(val component: String, val sub: Int = -1, val op: Int = 1, val obj: String? = null) : PlaythroughStep() {
+    class IfButton(
+        val component: String,
+        val sub: Int = -1,
+        val op: Int = 1,
+        val obj: String? = null,
+        /** false: a click that opens a `menu()` (Minigame Teleport); the next step picks with pauseButton. */
+        val settle: Boolean = true,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = if (sub < 0 && op == 1) "click $component" else "click $component[$sub] op$op"
     }
@@ -946,8 +953,8 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.NpcKilled(npc, at, scripted)
     }
 
-    fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null) {
-        steps += PlaythroughStep.IfButton(component, sub, op, obj)
+    fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null, settle: Boolean = true) {
+        steps += PlaythroughStep.IfButton(component, sub, op, obj, settle)
     }
 
     fun unequip(obj: String) {

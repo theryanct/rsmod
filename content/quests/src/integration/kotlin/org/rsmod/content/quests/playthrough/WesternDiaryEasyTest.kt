@@ -190,7 +190,7 @@ class WesternDiaryEasyTest {
         // A fresh test world's map clock is within combat_activecombat_delay of lastcombat (0), so the
         // spell would say "You can't use this teleport while you are in combat."
         idle(10)
-        ifButton("magic_spellbook:teleport_minigame_standard")
+        ifButton("magic_spellbook:teleport_minigame_standard", settle = false)
         // The menu's coroutine is suspended here, so the server step leaves it open.
         server("the minigame menu is open") { p ->
             check(p.ui.modals.isNotEmpty() && p.activeCoroutine?.isSuspended == true) {
@@ -217,7 +217,7 @@ class WesternDiaryEasyTest {
         // A fresh test world's map clock is within combat_activecombat_delay of lastcombat (0), so the
         // spell would say "You can't use this teleport while you are in combat."
         idle(10)
-        ifButton("magic_spellbook:teleport_minigame_standard")
+        ifButton("magic_spellbook:teleport_minigame_standard", settle = false)
         // The menu's coroutine is suspended here, so the server step leaves it open.
         server("the minigame menu is open") { p ->
             check(p.ui.modals.isNotEmpty() && p.activeCoroutine?.isSuspended == true) {
