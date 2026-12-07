@@ -300,10 +300,15 @@ constructor(
                     }
                 }
             }
-            // Black void everywhere else on the ground level (unmapped zones render white).
+            // Black void everywhere else on the ground level (unmapped zones render white), and on
+            // the dungeon level below it: as in OSRS the ground floor is plane 1 over a plane-0
+            // dungeon, and a plane 1 with nothing mapped under it may leave the client a black
+            // screen (Ryan's find; hypothesis, manager 12-06).
             for (x in 0 until PohTemplates.REGION_ZONES) {
                 for (z in 0 until PohTemplates.REGION_ZONES) {
                     if (x to z !in used) this[x, z, planeOf(GROUND)] = PohTemplates.void
+                    val dungeon = planeOf(BASEMENT)
+                    if (Triple(x, z, dungeon) !in usedAt) this[x, z, dungeon] = PohTemplates.void
                 }
             }
         }
