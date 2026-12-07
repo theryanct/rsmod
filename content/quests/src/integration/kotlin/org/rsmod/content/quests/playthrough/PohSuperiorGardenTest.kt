@@ -216,8 +216,14 @@ class PohSuperiorGardenTest {
         op(5, door)
         idle(2)
         menu(roomMenuIndex(room))
+        if (room != "superior") {
+            // A two-door room (the workshop: doors 0 and 2) fits the doorway both ways round, so
+            // Construction asks "Which way should it face?": the first facing.
+            menu(0)
+            idle(3)
+            return
+        }
         idle(3)
-        if (room != "superior") return
         check(findIn(superior(RING), "poh_superior_garden_hotspot_treering") != null) {
             "no superior garden north of the garden (treering hotspot at ${superior(RING)}) ${messages()}"
         }
