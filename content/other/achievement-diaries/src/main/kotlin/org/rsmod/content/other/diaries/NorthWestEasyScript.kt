@@ -50,7 +50,7 @@ constructor(
     }
     private val thorodin by lazy {
         // Fremennik Medium's claim: FremennikMediumScript.
-        val medium = listOf(FremennikMediumScript.FREMENNIK_MEDIUM_CLAIM)
+        val medium = listOf(FremennikMediumScript.FREMENNIK_MEDIUM_CLAIM, FremennikHardScript.FREMENNIK_HARD_CLAIM)
         DiaryTaskmaster(diaries, THORODIN, NorthWestObjs.fremennik_sea_boots_1, NorthWestObjs.easy_lamp, medium)
     }
 

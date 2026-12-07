@@ -56,7 +56,7 @@ constructor(
     private val logger = InlineLogger()
     private val elderGnomeChild by lazy {
         // Western Medium's claim: WesternMediumScript.
-        val medium = listOf(WesternMediumScript.WESTERN_MEDIUM_CLAIM)
+        val medium = listOf(WesternMediumScript.WESTERN_MEDIUM_CLAIM, WesternHardScript.WESTERN_HARD_CLAIM)
         DiaryTaskmaster(diaries, ELDER_GNOME_CHILD, WesternObjs.western_banner_1, WesternObjs.easy_lamp, medium)
     }
 
@@ -84,6 +84,9 @@ constructor(
         }
         invAdd(inv, WesternObjs.chompy_hat_1)
         diaries.complete(player, DiaryTask.WesternChompyHat)
+        // Same stand-in for Western Hard (manager for Ryan 2026-12-07): "Claim a Chompy bird hat from
+        // Rantz after registering at least 300 kills." ticks on a claim too (no kill counts yet).
+        diaries.complete(player, DiaryTask.WesternChompyHat300)
         startDialogue(npc) { chatNpc(happy, "Here's da hatsie for da good shooter!") } // Authored (not Wiki).
     }
 
@@ -148,8 +151,13 @@ constructor(
             startDialogue(npc) { chatNpc(neutral, "No space 'uman. Make some for da stabbies.") }
             return
         }
-        val medium = diaries.tierComplete(player, DiaryRegion.Western, DiaryTier.Medium)
-        invAdd(inv, WesternObjs.ogre_arrow, if (medium) MEDIUM_ARROWS else EASY_ARROWS)
+        val arrows =
+            when {
+                diaries.tierComplete(player, DiaryRegion.Western, DiaryTier.Hard) -> HARD_ARROWS
+                diaries.tierComplete(player, DiaryRegion.Western, DiaryTier.Medium) -> MEDIUM_ARROWS
+                else -> EASY_ARROWS
+            }
+        invAdd(inv, WesternObjs.ogre_arrow, arrows)
         vars[DailyVarBits.western_rantz_arrows] = 1
         startDialogue(npc) { chatNpc(happy, "Hav' da stabbies. More toe'morrow if you come see Rantz.") }
     }
@@ -161,6 +169,8 @@ constructor(
         const val EASY_ARROWS = 25
         /** Wiki Western Provinces Diary, Medium rewards: 50 ogre arrows a day. */
         const val MEDIUM_ARROWS = 50
+        /** Wiki Western Provinces Diary, Hard rewards: 100 ogre arrows a day. */
+        const val HARD_ARROWS = 100
 
         /** Transcript:Elder Gnome child (the Easy pages; other tiers' text for the rewards menu). */
         val ELDER_GNOME_CHILD =

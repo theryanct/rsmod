@@ -94,6 +94,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val western_med_count = find("western_med_count")
     val western_medium_complete = find("western_diary_medium_complete")
     val western_medium_reward = find("western_medium_reward")
+    val western_hard_count = find("western_hard_count")
+    val western_hard_complete = find("western_diary_hard_complete")
+    val western_hard_reward = find("western_hard_reward")
     // Karamja: the cache names its tier flags atjun_* (count is karamja_easy_count).
     val karamja_started = find("atjun_started")
     val karamja_easy_count = find("karamja_easy_count")
@@ -138,6 +141,12 @@ internal object DiaryVarBits : VarBitReferences() {
     val kourend_med_count = find("kourend_med_count")
     val kourend_medium_complete = find("kourend_diary_medium_complete")
     val kourend_medium_reward = find("kourend_medium_reward")
+    val fremennik_hard_count = find("fremennik_hard_count")
+    val fremennik_hard_complete = find("fremennik_diary_hard_complete")
+    val fremennik_hard_reward = find("fremennik_hard_reward")
+    val kourend_hard_count = find("kourend_hard_count")
+    val kourend_hard_complete = find("kourend_diary_hard_complete")
+    val kourend_hard_reward = find("kourend_hard_reward")
     /** Karamja Easy: one cache varbit per task (Quest Helper KaramjaEasy). */
     val atjun_easy_banana = find("atjun_easy_banana")
     val atjun_easy_swing = find("atjun_easy_swing")
@@ -328,6 +337,12 @@ internal object DiaryVars {
                             DiaryVarBits.western_medium_complete,
                             DiaryVarBits.western_medium_reward,
                         ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.western_hard_count,
+                            DiaryVarBits.western_hard_complete,
+                            DiaryVarBits.western_hard_reward,
+                        ),
                 ),
             DiaryRegion.Lumbridge to
                 mapOf(
@@ -406,6 +421,12 @@ internal object DiaryVars {
                             DiaryVarBits.fremennik_medium_complete,
                             DiaryVarBits.fremennik_medium_reward,
                         ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.fremennik_hard_count,
+                            DiaryVarBits.fremennik_hard_complete,
+                            DiaryVarBits.fremennik_hard_reward,
+                        ),
                 ),
             DiaryRegion.Kourend to
                 mapOf(
@@ -420,6 +441,12 @@ internal object DiaryVars {
                             DiaryVarBits.kourend_med_count,
                             DiaryVarBits.kourend_medium_complete,
                             DiaryVarBits.kourend_medium_reward,
+                        ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.kourend_hard_count,
+                            DiaryVarBits.kourend_hard_complete,
+                            DiaryVarBits.kourend_hard_reward,
                         ),
                 ),
             DiaryRegion.Wilderness to

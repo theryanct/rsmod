@@ -199,6 +199,10 @@ public class AchievementDiaries @Inject constructor() {
                 // the granite body bought from Commander Connad, then equipped.
                 DiaryTask.KandarinYewLongbow to 12,
                 DiaryTask.KandarinGraniteBody to 13,
+                // Fremennik Hard: adamantite ores mined on Jatizso (a count, to 5).
+                DiaryTask.FremennikJatizsoAddy to 14,
+                // Western Hard: mahogany chopped on Ape Atoll, then burnt there (part mask).
+                DiaryTask.WesternApeMahogany to 15,
             )
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
@@ -531,6 +535,16 @@ public enum class DiaryTask(
     FremennikPetRock(DiaryRegion.Fremennik, DiaryTier.Medium, 18, "Pick up your Pet Rock from your POH Menagerie."),
     FremennikLighthouse(DiaryRegion.Fremennik, DiaryTier.Medium, 19, "Visit the Lighthouse from Waterbirth island."),
     FremennikArzinianGold(DiaryRegion.Fremennik, DiaryTier.Medium, 20, "Mine some gold at the Arzinian mine."),
+    // Fremennik Hard (Wiki order; real bits 21 and 23-30 per Quest Helper FremennikHard, 22 unused).
+    FremennikTrollheimTeleport(DiaryRegion.Fremennik, DiaryTier.Hard, 21, "Teleport to Trollheim."),
+    FremennikKyatt(DiaryRegion.Fremennik, DiaryTier.Hard, 23, "Catch a Sabre-toothed Kyatt."),
+    FremennikSuperDefence(DiaryRegion.Fremennik, DiaryTier.Hard, 24, "Mix a super defence potion in the Fremennik Province."),
+    FremennikGemStall(DiaryRegion.Fremennik, DiaryTier.Hard, 25, "Steal from the Keldagrim Gem Stall."),
+    FremennikNeitiznotShield(DiaryRegion.Fremennik, DiaryTier.Hard, 26, "Craft a Neitiznot shield on Neitiznot."),
+    FremennikJatizsoAddy(DiaryRegion.Fremennik, DiaryTier.Hard, 27, "Mine 5 Adamantite ores on Jatizso."),
+    FremennikMiscSupport(DiaryRegion.Fremennik, DiaryTier.Hard, 28, "Obtain 100% support from your kingdom subjects."),
+    FremennikWaterbirthTeleport(DiaryRegion.Fremennik, DiaryTier.Hard, 29, "Teleport to Waterbirth Island."),
+    FremennikFreeBlastFurnace(DiaryRegion.Fremennik, DiaryTier.Hard, 30, "Obtain the Blast Furnace Foreman's permission to use the Blast Furnace for free."),
 
     // Western Provinces Medium (Wiki order and text; real bits 12-24 per Quest Helper WesternMedium).
     WesternGnomeShortcut(DiaryRegion.Western, DiaryTier.Medium, 12, "Take the agility shortcut from the Grand Tree to Otto's Grotto."),
@@ -559,7 +573,32 @@ public enum class DiaryTask(
     KourendBoulderLeap(DiaryRegion.Kourend, DiaryTier.Medium, 22, "Use the boulder leap shortcut in the Arceuus essence mine."),
     KourendWintertodt(DiaryRegion.Kourend, DiaryTier.Medium, 20, "Subdue the Wintertodt."),
     KourendChinchompa(DiaryRegion.Kourend, DiaryTier.Medium, 23, "Catch a Chinchompa in the Kourend Woodland."),
-    KourendMahogany(DiaryRegion.Kourend, DiaryTier.Medium, 24, "Chop some Mahogany logs north of the Farming Guild.");
+    KourendMahogany(DiaryRegion.Kourend, DiaryTier.Medium, 24, "Chop some Mahogany logs north of the Farming Guild."),
+    // Western Provinces Hard (Wiki order; real bits 25-31, then varp 2 bits 0-5 = 32-37, Quest Helper WesternHard).
+    WesternElfCrystalBow(DiaryRegion.Western, DiaryTier.Hard, 25, "Kill an Elf with a Crystal bow."),
+    WesternPiscatorisMonkfish(DiaryRegion.Western, DiaryTier.Hard, 26, "Catch and cook a Monkfish in Piscatoris."),
+    WesternVeteranPest(DiaryRegion.Western, DiaryTier.Hard, 27, "Complete a Veteran game of Pest Control."),
+    WesternDashingKebbit(DiaryRegion.Western, DiaryTier.Hard, 28, "Catch a Dashing Kebbit."),
+    WesternApeAgility(DiaryRegion.Western, DiaryTier.Hard, 29, "Complete a lap of the Ape Atoll agility course."),
+    WesternApeMahogany(DiaryRegion.Western, DiaryTier.Hard, 30, "Chop and burn some Mahogany logs on Ape Atoll."),
+    WesternTirannwnAddy(DiaryRegion.Western, DiaryTier.Hard, 31, "Mine some Adamantite ore in Tirannwn."),
+    WesternLletyaPalm(DiaryRegion.Western, DiaryTier.Hard, 32, "Check the health of your Palm tree in Lletya."),
+    WesternChompyHat300(DiaryRegion.Western, DiaryTier.Hard, 33, "Claim a Chompy bird hat from Rantz after registering at least 300 kills."),
+    WesternIsafdarPainting(DiaryRegion.Western, DiaryTier.Hard, 34, "Build an Isafdar painting in your POH Quest hall."),
+    WesternZulrah(DiaryRegion.Western, DiaryTier.Hard, 35, "Kill Zulrah."),
+    WesternApeTeleport(DiaryRegion.Western, DiaryTier.Hard, 36, "Teleport to Ape Atoll."),
+    WesternGnomePickpocket(DiaryRegion.Western, DiaryTier.Hard, 37, "Pickpocket a Gnome."),
+    // Kourend & Kebos Hard (Wiki order; real bits 26-31, then varp 2 bits 0-3 = 32-35, Quest Helper KourendHard).
+    KourendWoodcuttingGuild(DiaryRegion.Kourend, DiaryTier.Hard, 26, "Enter the Woodcutting Guild."),
+    KourendForsakenAddy(DiaryRegion.Kourend, DiaryTier.Hard, 27, "Smelt an Adamantite bar in The Forsaken Tower."),
+    KourendLizardmanShaman(DiaryRegion.Kourend, DiaryTier.Hard, 28, "Kill a Lizardman Shaman in the Lizardman Temple."),
+    KourendLovakite(DiaryRegion.Kourend, DiaryTier.Hard, 29, "Mine some Lovakite."),
+    KourendLogavano(DiaryRegion.Kourend, DiaryTier.Hard, 31, "Plant some Logavano seeds at the Tithe Farm."),
+    KourendCryptZombie(DiaryRegion.Kourend, DiaryTier.Hard, 30, "Kill a Zombie in the Shayzien Crypts."),
+    KourendXericHeart(DiaryRegion.Kourend, DiaryTier.Hard, 32, "Teleport to Xeric's Heart using Xeric's Talisman."),
+    KourendArtefact(DiaryRegion.Kourend, DiaryTier.Hard, 33, "Deliver an artefact to Captain Khaled."),
+    KourendWyrm(DiaryRegion.Kourend, DiaryTier.Hard, 34, "Kill a Wyrm in the Karuulm Slayer Dungeon."),
+    KourendMonsterExamine(DiaryRegion.Kourend, DiaryTier.Hard, 35, "Cast Monster Examine on a Troll south of Mount Quidamortem.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

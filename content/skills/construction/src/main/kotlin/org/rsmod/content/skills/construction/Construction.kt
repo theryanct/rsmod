@@ -1036,6 +1036,8 @@ constructor(
             if (farmingNeeded(furniture) > 0) statAdvance(stats.farming, furniture.xp * xpMods.get(player, stats.farming))
         }
         mes("You build a ${furniture.name.lowercase()}.")
+        // Western Hard: "Build an Isafdar painting in your POH Quest hall." (flatpacks count too)
+        if (room == "questhall" && furniture.name == "Isafdar") diaries.complete(player, DiaryTask.WesternIsafdarPainting)
     }
 
     /** Puts [furniture] (or the hotspots back, when null) on every tile of the group. */

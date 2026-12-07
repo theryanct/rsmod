@@ -235,6 +235,8 @@ constructor(
             if ((name == "man" || name == "woman") && inLumbridge()) {
                 diaries.complete(player, DiaryTask.LumbPickpocket)
             }
+            // Western Hard: "Pickpocket a Gnome." (anywhere; the Gnome and Gnome woman rows)
+            if (name == "gnome" || name == "gnome woman") diaries.complete(player, DiaryTask.WesternGnomePickpocket)
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }
@@ -338,6 +340,10 @@ constructor(
         // Fremennik Easy: "Steal from the Keldagrim crafting or baker's stall."
         if (loc.id == ThievingDiaryLocs.keldagrim_bakery.id || loc.id == ThievingDiaryLocs.keldagrim_crafting.id) {
             diaries.complete(player, DiaryTask.FremennikStall)
+        }
+        // Fremennik Hard: "Steal from the Keldagrim Gem Stall."
+        if (loc.id == ThievingDiaryLocs.keldagrim_gems.id) {
+            diaries.complete(player, DiaryTask.FremennikGemStall)
         }
         // Kourend & Kebos Easy: "Steal from a Hosidius Food Stall." (Wiki: the Fruit Stall).
         if (ThievingDiaryLocs.hosidius_fruit.any { it.id == loc.id }) {
@@ -497,6 +503,7 @@ private val ARDOUGNE_Z = 3200..3327
 internal object ThievingDiaryLocs : LocReferences() {
     val keldagrim_bakery = find("dwarf_market_bakery")
     val keldagrim_crafting = find("dwarf_market_crafting")
+    val keldagrim_gems = find("dwarf_market_gems")
     /** East Ardougne market's bakery stall (the diary's "Ardougne market stalls"). */
     val ardougne_bakery = find("cakethiefstall")
 
