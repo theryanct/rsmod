@@ -141,6 +141,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.WildernessIron, "notIronOre", 10, "Iron ore"),
             Row(DiaryTask.WildernessAbyss, "notEnterAbyss", 11, "Abyss"),
             Row(DiaryTask.WildernessTeamCape, "notEquipTeamCape", 12, "team cape"),
+            // QH WildernessMedium (WILDERNESS_ACHIEVEMENT_DIARY; bit 17 unused).
+            Row(DiaryTask.WildernessMithril, "notMineMith", 13, "Mithril ore"),
+            Row(DiaryTask.WildernessEntYew, "notEntYew", 14, "fallen Ent"),
+            Row(DiaryTask.WildernessGodWars, "notWildyGodWars", 15, "Godwars Dungeon"),
+            Row(DiaryTask.WildernessAgility, "notWildyAgi", 16, "Agility course"),
+            Row(DiaryTask.WildernessGreenDragon, "notKillGreenDrag", 18, "Green Dragon"),
+            Row(DiaryTask.WildernessAnkou, "notKillAnkou", 19, "Ankou"),
+            Row(DiaryTask.WildernessEarthOrb, "notEarthOrb", 20, "Earth Orb"),
+            Row(DiaryTask.WildernessBloodveld, "notWildyGWBloodveld", 21, "Bloodveld"),
+            Row(DiaryTask.WildernessEmblemTrader, "notEmblemTrader", 22, "Emblem Trader"),
+            Row(DiaryTask.WildernessGoldHelmet, "notGoldHelm", 23, "Golden helmet"),
+            Row(DiaryTask.WildernessMuddyChest, "notMuddyChest", 24, "Muddy Chest"),
             // QH MorytaniaEasy (MORYTANIA_ACHIEVEMENT_DIARY).
             Row(DiaryTask.MorytaniaSnelm, "notCraftSnelm", 1, "Snelm"),
             Row(DiaryTask.MorytaniaThinSnail, "notCookSnail", 2, "thin Snail"),
@@ -239,6 +251,7 @@ class DiaryTaskBitsTest {
     @Test
     fun `wilderness easy has the cs2's 12 tasks`() {
         assertEquals(12, DiaryTask.of(DiaryRegion.Wilderness, DiaryTier.Easy).size)
+        assertEquals(11, DiaryTask.of(DiaryRegion.Wilderness, DiaryTier.Medium).size)
         // diary_completion_info: morytania_easy_count, then iconst 11.
         assertEquals(11, DiaryTask.of(DiaryRegion.Morytania, DiaryTier.Easy).size)
         assertEquals(11, DiaryTask.of(DiaryRegion.Desert, DiaryTier.Easy).size)
