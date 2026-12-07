@@ -70,7 +70,8 @@ constructor(
     private fun killed(npc: Npc, hero: Player) {
         if (WesternHardNpcs.elves.none { it.id == npc.id }) return
         val weapon = hero.worn[Wearpos.RightHand.slot]?.let { objTypes[it] } ?: return
-        if (weapon.internalName.contains("crystal_bow") && !weapon.internalName.contains("inactive")) {
+        val name = weapon.internalName.orEmpty()
+        if (name.contains("crystal_bow") && !name.contains("inactive")) {
             diaries.complete(hero, DiaryTask.WesternElfCrystalBow)
         }
     }
