@@ -117,14 +117,29 @@ constructor(
     }
 
     /**
+     * Falador Medium: "Chop and burn some Willow logs in Taverley." (burning one there; authored
+     * bounds around the village and its willows, 2875-2945 x 3400-3465).
+     */
+    private fun ProtectedAccess.taverleyWillowDiary(log: ObjType) {
+        if (log != firemaking_objs.willow_logs) return
+        if (player.coords.x !in 2875..2945 || player.coords.z !in 3400..3465) return
+        diaries.complete(player, DiaryTask.FaladorTaverleyWillow)
+    }
+
+    /**
      * Western Medium: "Chop and burn some teak logs on Ape Atoll." Step 2: teak burnt on the island
      * (Quest Helper's apeAtoll zone, 2687-2817 x 2686-2814) after teak was cut there (Woodcutting).
      */
     private fun ProtectedAccess.apeTeakDiary(log: ObjType) {
-        if (log != firemaking_objs.teak_logs) return
+        val task =
+            when (log) {
+                firemaking_objs.teak_logs -> DiaryTask.WesternApeTeak
+                // Western Hard: "Chop and burn some Mahogany logs on Ape Atoll." (same two steps)
+                firemaking_objs.mahogany_logs -> DiaryTask.WesternApeMahogany
+                else -> return
+            }
         val c = player.coords
         if (c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
-        val task = DiaryTask.WesternApeTeak
         if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
     }
 
@@ -161,6 +176,7 @@ constructor(
         spam("You add the logs to the fire.") // Authored (QoL feature).
         lumbridgeOakDiary(job.log.obj)
         fremennikOakDiary(job.log.obj)
+        taverleyWillowDiary(job.log.obj)
         apeTeakDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
@@ -270,6 +286,7 @@ constructor(
         mes("The fire catches and the logs begin to burn.")
         lumbridgeOakDiary(log.obj)
         fremennikOakDiary(log.obj)
+        taverleyWillowDiary(log.obj)
         apeTeakDiary(log.obj)
         resetAnim()
         stepAwayFromFire(tile)

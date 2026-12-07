@@ -187,6 +187,16 @@ constructor(
         if (ore.isType(mining_objs.gold_ore) && c.level == 0 && c.x in 2300..2430 && c.z in 4925..4990) {
             diaries.complete(player, DiaryTask.FremennikArzinianGold)
         }
+        // Fremennik Hard: "Mine 5 Adamantite ores on Jatizso." (the mine under Jatizso, Quest
+        // Helper FremennikHard's mineArea 2373-2429 x 10179-10234; counted to 5)
+        if (ore.isType(mining_objs.adamantite_ore) && c.level == 0 && c.x in 2373..2429 && c.z in 10179..10234) {
+            diaries.progress(player, DiaryTask.FremennikJatizsoAddy, need = 5)
+        }
+        // Western Hard: "Mine some Adamantite ore in Tirannwn." (authored bounds: Tirannwn's
+        // surface, 2140-2370 x 3040-3330; Quest Helper's rock at 2277,3160)
+        if (ore.isType(mining_objs.adamantite_ore) && c.level == 0 && c.x in 2140..2370 && c.z in 3040..3330) {
+            diaries.complete(player, DiaryTask.WesternTirannwnAddy)
+        }
         // Western Medium: "Mine some Gold ore underneath the Grand Tree." (Quest Helper WesternMedium's
         // strongholdBasement zone, 2431-2499 x 9855-9919; the cache map's gold rocks at 2487-2491 x
         // 9907-9910)
@@ -208,6 +218,11 @@ constructor(
         if (ore.isType(mining_objs.gold_ore) && c.x in 2726..2740 && c.z in 3218..3232) {
             diaries.complete(player, DiaryTask.KaramjaGold)
         }
+        // Falador Medium: "Mine some Gold ore at the Crafting Guild." (authored bounds: the guild,
+        // 2926-2943 x 3275-3291, ground floor).
+        if (ore.isType(mining_objs.gold_ore) && c.level == 0 && c.x in 2926..2943 && c.z in 3275..3291) {
+            diaries.complete(player, DiaryTask.FaladorCraftingGuildGold)
+        }
         // Kourend & Kebos Easy: "Mine some Iron at the Mount Karuulm mine." (authored bounds around
         // Quest Helper's 1275,3817).
         if (ore.isType(mining_objs.iron_ore) && c.level == 0 && c.x in 1260..1290 && c.z in 3805..3830) {
@@ -218,6 +233,10 @@ constructor(
         val wild = c.x in 2944..3391 && (c.z in 3520..3967 || c.z in 9920..10367)
         if (ore.isType(mining_objs.iron_ore) && wild) {
             diaries.complete(player, DiaryTask.WildernessIron)
+        }
+        // Wilderness Medium: "Mine some Mithril ore in the wilderness." (same bounds).
+        if (ore.isType(mining_objs.mithril_ore) && wild) {
+            diaries.complete(player, DiaryTask.WildernessMithril)
         }
         // Desert Easy: "Mine 5 clay in the north-eastern desert." (the Wiki links the Uzer mine;
         // Quest Helper's rocks at 3420,3163; authored bounds around them).

@@ -2,6 +2,8 @@ package org.rsmod.content.skills.hunter
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hunterLvl
 import org.rsmod.api.repo.loc.LocRepository
@@ -38,6 +40,7 @@ constructor(
     private val locRepo: LocRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private class Trap(val owner: Player, val creature: Salamander, val tree: BoundLocInfo, var caught: Boolean)
 
@@ -120,6 +123,10 @@ constructor(
         invAddOrDrop(objRepo, NetTrapObjs.net_trap)
         statAdvance(stats.hunter, trap.creature.xp * xpMods.get(player, stats.hunter))
         mes("You've caught a ${trap.creature.title}.")
+        // Morytania Medium: "Catch a swamp lizard."
+        if (trap.creature == Salamander.SwampLizard) diaries.complete(player, DiaryTask.MorytaniaSwampLizard)
+        // Desert Medium: "Catch an Orange Salamander."
+        if (trap.creature == Salamander.Orange) diaries.complete(player, DiaryTask.DesertOrangeSalamander)
     }
 
     private suspend fun ProtectedAccess.dismantle(loc: BoundLocInfo) {

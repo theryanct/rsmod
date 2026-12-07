@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
@@ -58,6 +60,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val cutscenes: CutsceneRunner,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue
         get() = GotqDialogue.quest
@@ -348,6 +351,8 @@ constructor(
                 }
                 QuestPatchEvent.PickedFruit -> {
                     mes("You pick a White Tree fruit.") // Authored (not Wiki).
+                    // Varrock Medium: "Pick a White tree fruit."
+                    diaries.complete(player, DiaryTask.VarrockWhiteTreeFruit)
                     return true
                 }
             }

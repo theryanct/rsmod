@@ -172,6 +172,16 @@ constructor(
             if (tree.id == TreeLocs.fai_varrock_dead_tree.id && c.x in 3285..3325 && c.z in 3485..3525) {
                 diaries.complete(player, DiaryTask.VarrockDyingTree)
             }
+            // Lumbridge & Draynor Medium: "Chop some willow logs in Draynor Village." (authored
+            // bounds: the village and its willows south of the bank, 3075-3110 x 3220-3290).
+            if (product.internalName == "willow_logs" && c.x in 3075..3110 && c.z in 3220..3290) {
+                diaries.complete(player, DiaryTask.LumbDraynorWillow)
+            }
+            // Desert Medium: "Chop some Teak Logs near Uzer." (authored bounds around the ruins
+            // and their teak trees, 3460-3525 x 3060-3115).
+            if (product.internalName == "teak_logs" && c.x in 3460..3525 && c.z in 3060..3115) {
+                diaries.complete(player, DiaryTask.DesertUzerTeak)
+            }
             apeTeakStep(product.id)
             // Kourend & Kebos Medium: "Chop some Mahogany logs north of the Farming Guild." (the
             // cache's two mahoganytree placements there, 1235,3772 and 1239,3769; authored margin).
@@ -184,6 +194,7 @@ constructor(
                 if (product.id == HardwoodObjs.teak_logs.id) diaries.complete(player, DiaryTask.KaramjaTeak)
                 if (product.id == HardwoodObjs.mahogany_logs.id) diaries.complete(player, DiaryTask.KaramjaMahogany)
             }
+            apeMahoganyStep(product.id)
             seersYewStep(product.id)
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
@@ -252,6 +263,20 @@ constructor(
         val c = player.coords
         if (logs != objs.teak_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
         val task = DiaryTask.WesternApeTeak
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    /**
+     * Western Hard: "Chop and burn some Mahogany logs on Ape Atoll." Step 1, mahogany cut on the
+     * island (Quest Helper WesternHard's apeAtoll zone, 2687-2817 x 2686-2814; its mahoganytree at
+     * 2718,2710); burning mahogany there (Firemaking) completes it.
+     */
+    private fun ProtectedAccess.apeMahoganyStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.mahogany_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
+        val task = DiaryTask.WesternApeMahogany
         if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
         diaries.progressPart(player, task, part = 0, parts = 2)
         mes("Achievement Diary Stage Task - Current stage: 1.")

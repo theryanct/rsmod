@@ -2,6 +2,8 @@ package org.rsmod.content.skills.smithing.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -33,6 +35,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         // Same furnaces Smelting binds: any loc named "...furnace" with a Smelt op.
@@ -90,6 +93,10 @@ constructor(
         invAdd(inv, CannonballObjs.cannonball, BALLS_PER_BAR)
         statAdvance(stats.smithing, XP_PER_BAR * xpMods.get(player, stats.smithing))
         spam("You remove the cannonballs from the mould.")
+        // Morytania Medium: "Make a batch of cannonballs at the Port Phasmatys furnace." (authored
+        // bounds: the town, furnace at 3687,3479).
+        val c = player.coords
+        if (c.x in 3650..3710 && c.z in 3455..3510) diaries.complete(player, DiaryTask.MorytaniaCannonballs)
         if (remaining > 1 && CannonballObjs.steel_bar in inv) {
             weakQueue(CannonballQueues.make, TICKS_PER_BAR, remaining - 1)
         }

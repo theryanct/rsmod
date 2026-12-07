@@ -44,6 +44,8 @@ constructor(
     private fun killed(npc: Npc, hero: Player) {
         // "Kill a Vulture." (Quest Helper: rag_vulture or its flying form).
         if (DesertNpcs.vultures.any { it.id == npc.id }) diaries.complete(hero, DiaryTask.DesertVulture)
+        // Desert Medium: "Slay a desert lizard." (the three large lizard forms, Wiki "Desert lizard").
+        if (DesertNpcs.desert_lizards.any { it.id == npc.id }) diaries.complete(hero, DiaryTask.DesertLizard)
     }
 
     private fun taken(player: Player, obj: Int, at: CoordGrid) {
@@ -123,6 +125,8 @@ constructor(
 internal object DesertNpcs : NpcReferences() {
     val jarr = find("jarr_desert_diary")
     val vultures = listOf(find("rag_vulture"), find("rag_vulture_flying"))
+    val desert_lizards =
+        listOf(find("slayer_lizard_large1_green"), find("slayer_lizard_large2_sandy"), find("slayer_lizard_large3_sandy"))
 }
 
 internal object DesertObjs : ObjReferences() {

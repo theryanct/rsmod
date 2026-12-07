@@ -5,16 +5,20 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.hat
+import org.rsmod.api.player.legs
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statRestore
+import org.rsmod.api.player.torso
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.skills.prayer.configs.prayer_seqs
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
@@ -60,6 +64,7 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
 
     private fun ProtectedAccess.pray(altar: BoundLocInfo) {
         faceSquare(altar.coords)
+        guthixAltarDiary(altar)
         if (player.prayerLvl >= player.basePrayerLvl) {
             mes("You already have full Prayer points.")
             return
@@ -90,6 +95,20 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         }
     }
 
+    /**
+     * Falador Medium: "Pray at the Altar of Guthix in Taverley whilst wearing full Initiate." (the
+     * stone circle's altar, 2925,3483; counts at full Prayer too, so it runs before that check).
+     */
+    private fun ProtectedAccess.guthixAltarDiary(altar: BoundLocInfo) {
+        val at = altar.coords
+        if (at.level != 0 || at.x !in 2920..2930 || at.z !in 3478..3488) return
+        val full =
+            player.hat?.id == AltarObjs.initiate_helm.id &&
+                player.torso?.id == AltarObjs.initiate_body.id &&
+                player.legs?.id == AltarObjs.initiate_legs.id
+        if (full) diaries.complete(player, DiaryTask.FaladorGuthixAltar)
+    }
+
     private companion object {
         /** East Ardougne church's altar (Wiki diary map pin 2618, 3309), with margin. */
         val ARDY_CHURCH_X = 2612..2624
@@ -107,4 +126,10 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         /** Synth 2674 (prayer recharge) has no symbol name in the rev 233 symbol dump. */
         val prayer_recharge = SynthType(internalId = 2674, internalName = "prayer_recharge")
     }
+}
+
+internal object AltarObjs : ObjReferences() {
+    val initiate_helm = find("basic_tk_helm")
+    val initiate_body = find("basic_tk_body")
+    val initiate_legs = find("basic_tk_legs")
 }

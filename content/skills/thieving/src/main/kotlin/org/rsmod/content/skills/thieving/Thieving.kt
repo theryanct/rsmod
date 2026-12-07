@@ -235,6 +235,20 @@ constructor(
             if ((name == "man" || name == "woman") && inLumbridge()) {
                 diaries.complete(player, DiaryTask.LumbPickpocket)
             }
+            // Falador Medium: "Pickpocket a Falador guard." (authored bounds: the city, 2935-3070 x
+            // 3305-3400).
+            if (name == "guard" && npc.coords.x in 2935..3070 && npc.coords.z in 3305..3400) {
+                diaries.complete(player, DiaryTask.FaladorPickpocketGuard)
+            }
+            // Ardougne Medium: "Pickpocket the master farmer north of Ardougne." (authored bounds
+            // around the farm patch's master farmer, 2636,3364).
+            if (name == "master farmer" && npc.coords.x in 2625..2650 && npc.coords.z in 3352..3378) {
+                diaries.complete(player, DiaryTask.ArdyMasterFarmer)
+            }
+            // Lumbridge & Draynor Medium: "Pickpocket Martin the Master Gardener."
+            if (name == "martin the master gardener") diaries.complete(player, DiaryTask.LumbPickpocketMartin)
+            // Western Hard: "Pickpocket a Gnome." (anywhere; the Gnome and Gnome woman rows)
+            if (name == "gnome" || name == "gnome woman") diaries.complete(player, DiaryTask.WesternGnomePickpocket)
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }
@@ -338,6 +352,10 @@ constructor(
         // Fremennik Easy: "Steal from the Keldagrim crafting or baker's stall."
         if (loc.id == ThievingDiaryLocs.keldagrim_bakery.id || loc.id == ThievingDiaryLocs.keldagrim_crafting.id) {
             diaries.complete(player, DiaryTask.FremennikStall)
+        }
+        // Fremennik Hard: "Steal from the Keldagrim Gem Stall."
+        if (loc.id == ThievingDiaryLocs.keldagrim_gems.id) {
+            diaries.complete(player, DiaryTask.FremennikGemStall)
         }
         // Kourend & Kebos Easy: "Steal from a Hosidius Food Stall." (Wiki: the Fruit Stall).
         if (ThievingDiaryLocs.hosidius_fruit.any { it.id == loc.id }) {
@@ -497,6 +515,7 @@ private val ARDOUGNE_Z = 3200..3327
 internal object ThievingDiaryLocs : LocReferences() {
     val keldagrim_bakery = find("dwarf_market_bakery")
     val keldagrim_crafting = find("dwarf_market_crafting")
+    val keldagrim_gems = find("dwarf_market_gems")
     /** East Ardougne market's bakery stall (the diary's "Ardougne market stalls"). */
     val ardougne_bakery = find("cakethiefstall")
 

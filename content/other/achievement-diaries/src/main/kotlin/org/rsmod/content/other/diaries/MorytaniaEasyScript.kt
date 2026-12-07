@@ -66,6 +66,8 @@ constructor(
             npc.id == MorytaniaNpcs.banshee.id && inSlayerTower(c) ->
                 diaries.complete(hero, DiaryTask.MorytaniaBanshee)
             npc.id == MorytaniaNpcs.ghoul.id -> diaries.complete(hero, DiaryTask.MorytaniaGhoul)
+            // Morytania Medium: "Kill a Fever Spider on Braindeath Island." (they only live there).
+            npc.id == MorytaniaNpcs.fever_spider.id -> diaries.complete(hero, DiaryTask.MorytaniaFeverSpider)
             MorytaniaNpcs.citizens.any { it.id == npc.id } &&
                 hero.worn[Wearpos.RightHand.slot]?.id == MorytaniaObjs.wolfbane.id ->
                 diaries.complete(hero, DiaryTask.MorytaniaWerewolf)
@@ -205,6 +207,7 @@ internal object MorytaniaNpcs : NpcReferences() {
     val le_sabre = find("lesabre_mort_diary")
     val banshee = find("slayer_banshee_1")
     val ghoul = find("ghoul")
+    val fever_spider = find("deal_fever_spiders1")
     /** Canifis citizens: the werewolves' human forms. */
     val citizens =
         (1..8).map { find("canafis_man$it") } + (1..12).map { find("canafis_woman$it") }

@@ -163,6 +163,12 @@ constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementD
         delay(VANISH_TICKS)
         telejump(coords)
         anim(FairyRingSeqs.appear)
+        // Ardougne Medium: "Enter the Unicorn pen in Ardougne zoo using Fairy rings." (BIS) and
+        // "Visit the Island East of the Necromancer's Tower." (AIR, unless a hook redirected it).
+        if (code == "BIS") diaries.complete(player, DiaryTask.ArdyUnicornPen)
+        if (code == "AIR" && coords == dest?.coords) diaries.complete(player, DiaryTask.ArdyNecromancerIsland)
+        // Lumbridge & Draynor Medium: "Travel to the Wizards' Tower by Fairy ring." (DIS)
+        if (code == "DIS") diaries.complete(player, DiaryTask.LumbWizardsFairyRing)
         // Kandarin Medium: "Travel to McGrubor's Wood by Fairy Ring." (code ALS)
         if (code == MCGRUBORS_CODE && coords == dest?.coords) diaries.complete(player, DiaryTask.KandarinFairyRing)
         // Fremennik Medium: "Travel to Miscellania by Fairy ring." (code CIP)

@@ -9,6 +9,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.basePrayerLvl
@@ -63,7 +64,33 @@ constructor(
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val rebral by lazy {
-        DiaryTaskmaster(diaries, SIR_REBRAL, FaladorObjs.falador_shield_1, FaladorObjs.easy_lamp)
+        DiaryTaskmaster(
+            diaries,
+            SIR_REBRAL,
+            FaladorObjs.falador_shield_1,
+            FaladorObjs.easy_lamp,
+            higherTiers = listOf(mediumClaim),
+        )
+    }
+
+    /**
+     * Transcript:Sir Rebral, "Medium tasks completed". The {{tmissing}} reply follows the
+     * transcript's elite-tier line ("You need to complete all of the easy ... tasks too").
+     */
+    private val mediumClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Medium,
+            reward = FaladorObjs.falador_shield_2,
+            lamp = FaladorObjs.medium_lamp,
+            claimAsk = "I've completed all of the medium tasks in my Falador achievement diary!",
+            previousIncomplete =
+                "You need to complete all of the easy tasks too before I can reward you for the medium task set.",
+            claimed =
+                listOf(
+                        "I've upgraded your Falador shield for you. It can restore half of your prayer points once per day and provides a 10% experience boost at Falador farm. You've got an increased chance of finding a clue scroll",
+                        "from a Guard and can access a shortcut within the Motherlode Mine.",
+                ),
+        )
     }
 
     override fun ScriptContext.startup() {
@@ -86,6 +113,11 @@ constructor(
         // ducks spawn 2977-2992 x 3356-3384).
         if (FaladorNpcs.ducks.any { it.id == npc.id } && c.level == 0 && c.x in 2975..3026 && c.z in 3353..3393) {
             diaries.complete(hero, DiaryTask.FaladorDuck)
+        }
+        // Falador Medium: "Kill a Mogre at Mudskipper Point." (authored bounds: the point,
+        // 2975-3015 x 3095-3135).
+        if (npc.id == FaladorNpcs.mogre.id && c.x in 2975..3015 && c.z in 3095..3135) {
+            diaries.complete(hero, DiaryTask.FaladorMogre)
         }
     }
 
@@ -467,6 +499,7 @@ constructor(
 
 internal object FaladorNpcs : NpcReferences() {
     // Ryan (b142): the park also spawns the on-land duck/drake types (2990,3379 / 2993,3386).
+    val mogre = find("mudskipper_ogre")
     val ducks =
         listOf(
             find("duck"),
@@ -485,5 +518,7 @@ internal object FaladorObjs : ObjReferences() {
     val security_book = find("sos_security_book")
     val bronze_med_helm = find("bronze_med_helm")
     val falador_shield_1 = find("falador_shield_easy")
+    val falador_shield_2 = find("falador_shield_medium")
+    val medium_lamp = find("diary_med_lamp")
     val easy_lamp = find("diary_easy_lamp")
 }

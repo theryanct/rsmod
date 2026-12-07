@@ -234,6 +234,8 @@ constructor(
         if (altar.key == "water") diaries.complete(player, DiaryTask.LumbWaterRunes)
         // Varrock Easy: "Craft some Earth runes from Essence."
         if (altar.key == "earth") diaries.complete(player, DiaryTask.VarrockEarthRunes)
+        // Karamja Hard: "Craft some nature runes from Essence."
+        if (altar.key == "nature") diaries.complete(player, DiaryTask.KaramjaNatureRunes)
     }
 
     /**
@@ -260,6 +262,8 @@ constructor(
         if (made > 0) {
             invAdd(inv, obj(combo.product), made)
             statAdvance(stats.runecrafting, made * combo.xp * xpMods.get(player, stats.runecrafting))
+            // Lumbridge & Draynor Medium: "Craft some Lava runes at the fire altar in Al Kharid."
+            if (combo.product == "lavarune" && combo.altar == "fire") diaries.complete(player, DiaryTask.LumbLavaRunes)
         }
         val name = objTypes[obj(combo.product)].name.lowercase()
         mes(if (made == count) "You bind the temple's power into ${name}s." else "You partially succeed to bind the temple's power into ${name}s.")

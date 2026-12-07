@@ -235,6 +235,12 @@ constructor(
         if (recipe.product == STRENGTH_POTION && at.level == 0 && at.x in DEEPER_LODE_X && at.z in DEEPER_LODE_Z) {
             diaries.complete(player, DiaryTask.KourendStrengthPotion)
         }
+        // Fremennik Hard: "Mix a super defence potion in the Fremennik Province." (authored bounds:
+        // the mainland province 2560-2815 x 3584-3903, as Fremennik Easy's oak; the Fremennik Isles
+        // 2300-2440 x 3770-3900; Miscellania and Etceteria 2492-2629 x 3814-3922)
+        if (recipe.product == SUPER_DEFENCE && at.level == 0 && inFremennikProvince(at.x, at.z)) {
+            diaries.complete(player, DiaryTask.FremennikSuperDefence)
+        }
         val remaining = job.remaining - 1
         if (remaining > 0 && maxMakes(recipe) > 0) {
             weakQueue(HerbloreQueues.make, recipe.ticks, MakeJob(recipe, remaining))
@@ -387,6 +393,12 @@ constructor(
 
     private companion object {
         const val STRENGTH_POTION = "3dose1strength"
+        const val SUPER_DEFENCE = "3dose2defense"
+
+        fun inFremennikProvince(x: Int, z: Int): Boolean =
+            (x in 2560..2815 && z in 3584..3903) ||
+                (x in 2300..2440 && z in 3770..3900) ||
+                (x in 2492..2629 && z in 3814..3922)
         val DEEPER_LODE_X = 1562..1569
         val DEEPER_LODE_Z = 3752..3765
         const val DRUIDIC_RITUAL_COMPLETE = 4

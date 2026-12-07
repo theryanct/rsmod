@@ -29,6 +29,7 @@ import org.rsmod.content.skills.agility.AgilityData.Target
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -141,6 +142,12 @@ constructor(
             mes("You need an Agility level of ${obstacle.level} to attempt this.")
             return
         }
+        // Wiki "Ape Atoll Agility Course": only a ninja monkey (small/medium) or Kruk greegree can
+        // use it; otherwise "Only the stealthiest and most agile monkey can use this!".
+        if (obstacle.course == APE_ATOLL && AgilityObjs.ninja_greegrees.none { player.worn[Wearpos.RightHand.slot]?.id == it.id }) {
+            mes("Only the stealthiest and most agile monkey can use this!")
+            return
+        }
         val start = obstacle.start
         if (start != null && !isNear(start)) {
             mes("You can't do that from here.")
@@ -174,11 +181,21 @@ constructor(
         mes("You complete a lap of the ${course.title}.")
         // Lumbridge & Draynor Easy: "Complete a lap of the Draynor Village agility course."
         if (course.key == "draynor") diaries.complete(player, DiaryTask.LumbDraynorAgility)
+        // Lumbridge & Draynor Medium: "Complete a lap of the Al Kharid agility course."
+        if (course.key == "alkharid") diaries.complete(player, DiaryTask.LumbAlKharidRooftop)
+        // Morytania Medium: "Complete a lap of the Canifis agility course."
+        if (course.key == "canifis") diaries.complete(player, DiaryTask.MorytaniaCanifisAgility)
         // Kourend & Kebos Easy: "Do a lap of either tier of the Shayzien Agility Course." (basic
         // tier built; the advanced tier isn't).
         if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)
+        // Western Provinces Hard: "Complete a lap of the Ape Atoll agility course."
+        if (course.key == APE_ATOLL) diaries.complete(player, DiaryTask.WesternApeAgility)
         // Western Provinces Easy: "Complete a lap of the Gnome agility course."
         if (course.key == "gnome") diaries.complete(player, DiaryTask.WesternGnomeAgility)
+        // Wilderness Medium: "Complete a lap of the Wilderness Agility Course."
+        if (course.key == "wilderness") diaries.complete(player, DiaryTask.WildernessAgility)
+        // Varrock Medium: "Complete a lap of the Varrock Agility course."
+        if (course.key == "varrock") diaries.complete(player, DiaryTask.VarrockAgility)
         if (course.markChance <= 0) {
             return
         }
@@ -270,6 +287,10 @@ constructor(
         if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
             diaries.complete(player, DiaryTask.FaladorWall)
         }
+        // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
+        if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
+            diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
+        }
     }
 
     /** Tiles from the player to the nearer side of [row]. */
@@ -320,6 +341,7 @@ constructor(
     private companion object {
         /** Marks of grace stay on the course for about ten minutes. */
         const val MARK_DURATION = 1000
+        const val APE_ATOLL = "apeatoll"
         /**
          * A shortcut row is used only when the player is this close to one of its sides (a loc copy
          * in another map square has no row and must not move the player across the map).

@@ -195,6 +195,12 @@ constructor(
         if (take.success) {
             take.commitAll()
             afterTaken(obj)
+            // Falador Medium: "Telegrab some Wine of Zamorak at the Chaos Temple by the
+            // Wilderness." (authored bounds: the Asgarnian temple, 2925-2940 x 3510-3522).
+            val c = obj.coords
+            if (obj.type == MagicUtilityObjs.wine_of_zamorak.id && c.x in 2925..2940 && c.z in 3510..3522) {
+                diaries.complete(player, DiaryTask.FaladorTelegrabWine)
+            }
         } else {
             objRepo.add(objTypes[obj], obj.coords, OBJ_DURATION, player, obj.count)
         }
@@ -319,8 +325,24 @@ constructor(
         resetAnim()
         spotanim(null)
         magicXp(spell)
+        // Varrock Medium: "Cast the teleport to Varrock spell."
+        if (spellObj.id == MagicUtilitySpells.varrock_teleport.id) diaries.complete(player, DiaryTask.VarrockTeleportSpell)
+        // Falador Medium: "Teleport to Falador."
+        if (spellObj.id == MagicUtilitySpells.falador_teleport.id) diaries.complete(player, DiaryTask.FaladorTeleport)
+        // Ardougne Medium: "Cast the Ardougne Teleport spell."
+        if (spellObj.id == MagicUtilitySpells.ardougne_teleport.id) diaries.complete(player, DiaryTask.ArdyTeleport)
+        // Lumbridge & Draynor Medium: "Cast the Teleport to Lumbridge spell."
+        if (spellObj.id == MagicUtilitySpells.lumbridge_teleport.id) diaries.complete(player, DiaryTask.LumbTeleport)
         // Kandarin Medium: "Teleport to Camelot." (the spell, Quest Helper's tpCam step)
         if (spellObj.id == MagicUtilitySpells.camelot_teleport.id) diaries.complete(player, DiaryTask.KandarinCamelotTeleport)
+        // Fremennik Hard: "Teleport to Trollheim." / "Teleport to Waterbirth Island." (the spells;
+        // Quest Helper's tpTroll / tpWaterbirth steps; the group Waterbirth spell lands there too)
+        if (spellObj.id == MagicUtilitySpells.trollheim_teleport.id) diaries.complete(player, DiaryTask.FremennikTrollheimTeleport)
+        // Western Hard: "Teleport to Ape Atoll." (the spell, Quest Helper's tpApe step)
+        if (spellObj.id == MagicUtilitySpells.ape_atoll_teleport.id) diaries.complete(player, DiaryTask.WesternApeTeleport)
+        if (spellObj.id == MagicUtilitySpells.waterbirth_teleport.id || spellObj.id == MagicUtilitySpells.waterbirth_group.id) {
+            diaries.complete(player, DiaryTask.FremennikWaterbirthTeleport)
+        }
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {

@@ -1,0 +1,44 @@
+# Generated from the OSRS Wiki page "Transcript:Miner Magnus" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue before Throne of Miscellania
+1	line	Miner Magnus	Hello.
+1	line	Player	Good day. What are you doing?
+1	line	Miner Magnus	I'm mining coal. It's pretty tough going.
+1	line	Player	Good luck with that.
+1	line	Miner Magnus	Thanks.
+1	action	end
+0	section	Standard dialogue after Throne of Miscellania
+1	line	Miner Magnus	Good day, Your Royal Highness.
+1	line	Player	Good day. What are you doing?
+1	line	Miner Magnus	I'm mining coal. It's pretty tough going.
+1	line	Player	Good luck with that.
+1	line	Miner Magnus	Thank you, Your Royal Highness.
+1	action	end
+0	section	Right-click Check-Approval
+1	line	Player	Can you tell me how the kingdom approves of me?
+1	line	Miner Magnus	[amount]% of people approve of you.
+1	action	end
+0	section	If the storerooms are full
+1	line	Miner Magnus	The storerooms are full, your Highness. You should talk to Advisor Ghrim to collect what we've gathered for you.
+1	action	end
+0	section	Treasure Trails
+0	section	Hard
+1	line	Miner Magnus	Ah! Here you go!
+1	line	Player	What?
+1	line	Miner Magnus	I need you to answer this for me.
+1	action	
+1	box	Miner Magnus has given you a challenge scroll!
+1	action	end
+0	section	When spoken to again
+1	line	Miner Magnus	Please enter the answer to the question.
+1	cond	When given the wrong answer:
+2	line	Miner Magnus	How can that be? Go check again!
+2	action	end
+1	cond	When given the correct answer:
+2	line	Miner Magnus	Spot on!
+2	action	
+2	box	Miner Magnus has given you another clue scroll!
+2	action	end
+1	cond	When given a reward casket:
+2	action	
+2	box	You've obtained a casket!
+2	action	end

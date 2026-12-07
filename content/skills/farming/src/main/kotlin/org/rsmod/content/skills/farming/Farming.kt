@@ -770,6 +770,10 @@ constructor(
             mes("You don't have enough room in your inventory.")
             return
         }
+        // Ardougne Medium: "Harvest some strawberries from the Ardougne farming patch."
+        if (crop.key == "strawberry" && patch.key.startsWith("ardougne_veg")) {
+            diaries.complete(player, DiaryTask.ArdyStrawberries)
+        }
         if (crop.fixedYield > 0) {
             anim(FarmingSeqs.pick)
             invAddGatheredOrDrop(objTypes, objRepo, produce, crop.fixedYield)
@@ -945,6 +949,8 @@ constructor(
         mes("You place the scarecrow in the ${patch.kind.noun}.") // Authored (not Wiki).
         // Morytania Easy: "Place a Scarecrow in the Morytania flower patch."
         if (patch.key == "morytania_flower") diaries.complete(player, DiaryTask.MorytaniaScarecrow)
+        // Falador Medium: "Place a Scarecrow in the Falador farm flower patch."
+        if (patch.key == "falador_flower") diaries.complete(player, DiaryTask.FaladorScarecrow)
     }
 
     /** Wiki "Scarecrow": a spade on the flower patch returns it to the inventory. */
@@ -1040,6 +1046,8 @@ constructor(
         if (patch.key == "fruit_brimhaven" && crop.kind in FarmingData.fruitKinds) {
             diaries.complete(player, DiaryTask.KaramjaFruitTree)
         }
+        // Western Hard: "Check the health of your Palm tree in Lletya."
+        if (patch.key == "fruit_lletya" && crop.key == "palm") diaries.complete(player, DiaryTask.WesternLletyaPalm)
     }
 
     /**

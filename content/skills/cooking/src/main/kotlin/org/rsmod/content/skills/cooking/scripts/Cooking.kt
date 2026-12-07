@@ -82,6 +82,24 @@ constructor(
             if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
             onOpLocU(type, cooked) { burnDeliberately(heat, cooked, burnt, noun) }
         }
+        val oomlieKey = EventBus.composeLongKey(type.id, cooking_objs.raw_oomlie.id)
+        if (!eventBus.isClaimed(LocUEvents.Op::class.java, oomlieKey)) {
+            onOpLocU(type, cooking_objs.raw_oomlie) { burnRawOomlie(heat) }
+        }
+    }
+
+    /**
+     * Wiki "Cooked oomlie wrap": "Cooking a raw oomlie on a fire will always burn it. Attempting to
+     * do so gives the message ..." (it must be wrapped in a palm leaf first). No xp.
+     */
+    private suspend fun ProtectedAccess.burnRawOomlie(heat: HeatSource) {
+        anim(if (heat == HeatSource.Range) cooking_seqs.human_cooking else cooking_seqs.human_firecooking)
+        delay(2)
+        if (invReplace(inv, cooking_objs.raw_oomlie, 1, cooking_objs.burnt_oomlie).failure) return
+        mes(
+            "The meat is far too delicate to cook like this. Perhaps you should wrap something " +
+                "around it to protect it from the heat."
+        )
     }
 
     /** Wiki: always burns, no xp. One item per use. */
@@ -316,6 +334,17 @@ constructor(
             // anywhere).
             if (job.cooked == cooking_objs.spider_on_stick || job.cooked == cooking_objs.spider_on_shaft) {
                 diaries.complete(player, DiaryTask.KaramjaSpider)
+            }
+            // Western Hard: "Catch and cook a Monkfish in Piscatoris." Simplified to the cooking,
+            // in Quest Helper WesternHard's pisc zone (2306-2364 x 3661-3707; the swan_stove at
+            // 2316,3668): raw monkfish are only fished in the colony.
+            if (job.cooked == cooking_objs.monkfish && c.level == 0 && c.x in 2306..2364 && c.z in 3661..3707) {
+                diaries.complete(player, DiaryTask.WesternPiscatorisMonkfish)
+            }
+            // Karamja Hard: "Cook a karambwan thoroughly." (the cooked karambwan, not Tai Bwo
+            // Wannai Trio's poison karambwan; anywhere)
+            if (job.cooked == cooking_objs.karambwan_cooked) {
+                diaries.complete(player, DiaryTask.KaramjaCookKarambwan)
             }
         } else {
             invAdd(inv, job.burnt!!)

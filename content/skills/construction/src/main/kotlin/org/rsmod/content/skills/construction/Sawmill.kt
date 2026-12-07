@@ -134,6 +134,10 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
         if (plank.plank == SawmillObjs.plank && at.x in 3290..3315 && at.z in 3480..3505) {
             diaries.complete(player, DiaryTask.VarrockPlank)
         }
+        // Varrock Medium: "Make 20 Mahogany Planks in one go." (the Lumber Yard's operator).
+        if (plank.plank == SawmillObjs.plank_mahogany && count >= 20 && at.x in 3290..3315 && at.z in 3480..3505) {
+            diaries.complete(player, DiaryTask.VarrockMahoganyPlanks)
+        }
         mes(
             if (count < wanted && count == affordable) {
                 "You can only afford $count ${plank.name.lowercase()}${if (count == 1) "" else "s"}."

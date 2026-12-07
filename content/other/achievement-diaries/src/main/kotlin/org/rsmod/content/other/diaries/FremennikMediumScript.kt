@@ -51,7 +51,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
         onOpLoc1(FremennikMediumLocs.waterbirth_exit_ladder) { lighthouseLadder() }
-        for (boots in listOf(FremennikMediumObjs.sea_boots_1, FremennikMediumObjs.sea_boots_2)) {
+        for (boots in listOf(FremennikMediumObjs.sea_boots_1, FremennikMediumObjs.sea_boots_2, FremennikMediumObjs.sea_boots_3)) {
             if (!onOpHeldLabel(objTypes, boots, "Teleport") { seaBootsTeleport(boots) }) {
                 logger.warn { "Fremennik sea boots: no \"Teleport\" op on ${objTypes[boots].name}." }
             }
@@ -83,13 +83,19 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
 
     /**
      * Wiki "Fremennik sea boots": the boots teleport to the Rellekka marketplace (2643,3675), once
-     * a day for sea boots 1 and three times for sea boots 2 (reset 00:00 UTC, [diaryDailyReset]).
+     * a day for sea boots 1, three times for sea boots 2 and five for sea boots 3 (Transcript:Thorodin,
+     * hard claim; reset 00:00 UTC, [diaryDailyReset]).
      * The day's uses are counted in the cache varbit `fremennik_alternative_teleport` (troll_varbit:
      * every sibling bit is server-set).
      */
     private suspend fun ProtectedAccess.seaBootsTeleport(boots: ObjType) {
         diaryDailyReset()
-        val max = if (boots.id == FremennikMediumObjs.sea_boots_2.id) MEDIUM_TELEPORTS else EASY_TELEPORTS
+        val max =
+            when (boots.id) {
+                FremennikMediumObjs.sea_boots_3.id -> HARD_TELEPORTS
+                FremennikMediumObjs.sea_boots_2.id -> MEDIUM_TELEPORTS
+                else -> EASY_TELEPORTS
+            }
         val used = vars[FremennikMediumVarBits.boots_teleports]
         if (used >= max) {
             mes("Your boots have run out of teleports for today.") // Authored (not Wiki).
@@ -111,6 +117,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         val RELLEKKA_MARKET = CoordGrid(2643, 3675, 0)
         const val EASY_TELEPORTS = 1
         const val MEDIUM_TELEPORTS = 3
+        const val HARD_TELEPORTS = 5
         const val TELEPORT_DELAY = 3
         const val SPOT_HEIGHT = 92
 
@@ -145,6 +152,7 @@ internal object FremennikMediumLocs : LocReferences() {
 internal object FremennikMediumObjs : ObjReferences() {
     val sea_boots_1 = find("fremennik_boots_easy")
     val sea_boots_2 = find("fremennik_boots_medium")
+    val sea_boots_3 = find("fremennik_boots_hard")
     val medium_lamp = find("diary_med_lamp")
     val pet_rock = find("vt_useless_rock")
 }

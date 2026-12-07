@@ -1,0 +1,57 @@
+# Generated from the OSRS Wiki page "Transcript:Gardener Gunnhild" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Before completion of Throne of Miscellania
+1	line	Gardener Gunnhild	Hello.
+1	line	Player	Good day. What are you doing?
+1	line	Gardener Gunnhild	I'm weeding this herb garden. It's hard work! I also sell a few gardening supplies.
+1	select	Select an option
+1	option	Good luck with that.
+2	line	Player	Good luck with that.
+2	line	Gardener Gunnhild	Thanks.
+2	action	end
+1	option	What do you have for sale?
+2	line	Player	What do you have for sale?
+2	line	Gardener Gunnhild	At the moment I'm selling garden rakes and iron sickles. They're 15gp each, if you'd like one?
+2	select	Select an option
+2	option	I'd like a rake, please.
+3	action	below
+2	option	I'd like an iron sickle, please.
+3	action	below
+2	option	No, thank you.
+3	action	below
+2	option	What are iron sickles for?
+3	line	Player	What are iron sickles for?
+3	line	Gardener Gunnhild	I can't think of anything just now. But you can buy one if you like!
+3	action	end
+0	section	After completion of Throne of Miscellania
+1	line	Player	Hello there.
+1	line	Gardener Gunnhild	Good day, Your Royal Highness.
+1	line	Player	Good day. What are you doing?
+1	line	Gardener Gunnhild	I'm weeding this herb garden. It's hard work! I also sell a few gardening supplies.
+1	option	Good luck with that.
+2	line	Player	Good luck with that.
+2	line	Gardener Gunnhild	Thank you, Your Royal Highness.
+2	action	end
+1	option	What do you have for sale?
+2	line	Player	What do you have for sale?
+2	line	Gardener Gunnhild	At the moment I'm selling garden rakes and iron sickles. If you'd like one, Your Royal Highness,
+1	option	I'd like a rake, please.
+2	line	Player	I'd like a rake, please.
+2	action	Player pays 15 GP and receives a Rake.
+2	line	Gardener Gunnhild	Thank you! Here you go.
+2	action	end
+1	option	I'd like an iron sickle, please.
+2	line	Player	I'd like an iron sickle, please.
+2	action	Player pays 15 GP and receives an Iron Sickle
+2	line	Gardener Gunnhild	Thank you! Here you go.
+2	action	end
+1	option	What are iron sickles for?
+2	line	Player	What are iron sickles for?
+2	line	Gardener Gunnhild	I can't think of anything just now. But you can buy one if you like, Your Highness!
+2	action	end
+1	option	No, thank you.
+2	line	Player	No, thank you.
+2	action	end
+0	section	If the storerooms are full
+1	line	Gardener Gunnhild	The storerooms are full, your Highness. You should talk to Advisor Ghrim to collect what we've gathered for you.
+1	action	end
