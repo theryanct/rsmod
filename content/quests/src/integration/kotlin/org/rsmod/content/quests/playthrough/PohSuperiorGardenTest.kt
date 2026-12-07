@@ -90,6 +90,36 @@ class PohSuperiorGardenTest {
     }
 
     /**
+     * Ryan's P0 (2026-12-07, "can't build anything"; his rooms are turned): in a rotated room,
+     * Build through the 458 menu resume builds the tool store, and Upgrade builds the next one.
+     */
+    @Test
+    fun GameTestState.`a rotated workshop builds and upgrades its tool store`() =
+        garden(room = "workshop", turns = 1) {
+            val centre = superior(3 to 3)
+            val storeA =
+                findNear(centre, "poh_workshop_3a", 6)
+                    ?: error("no tool store hotspot a in the rotated workshop ${messages()}")
+            give(TOOLS + listOf("plank_oak" to 4))
+            standAt(storeA.coords)
+            openFurnitureMenu { op(5, storeA) }
+            resumeFurniture(1)
+            idle(4)
+            val built =
+                findIn(storeA.coords, "poh_tools1")
+                    ?: error("rotated room: tool store 1 not built ${messages()}")
+            check(built.angleId == storeA.angleId) {
+                "tool store 1 angle ${built.angleId}, hotspot ${storeA.angleId}"
+            }
+            openFurnitureMenu { op(4, built) }
+            resumeFurniture(1)
+            idle(4)
+            check(findNear(centre, "poh_tools2", 6) != null) {
+                "rotated room: tool store 2 not built ${messages()}"
+            }
+        }
+
+    /**
      * Ryan's P2 (2026-12-06: RuneLite's teleport-menu / nexus-map plugins need the real interface):
      * a crystalline nexus's Teleport opens telenexus_teleport with the added teleports in the
      * cache slots, and the client's resume_pausebutton on a row (rows1) or an alternative's row
