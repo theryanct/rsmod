@@ -1,0 +1,108 @@
+# Chaos Elemental. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Chaos Elemental" + "/Strategies": Discord deals Magic, Ranged or Melee damage at random
+# (three attacks of equal weight, all from range); Confusion teleports the player nearby, away
+# from it; Madness unequips up to four worn items and cannot fire into a full inventory.
+# Authored: the Wiki gives no Confusion/Madness rates, so each is 1 in 6 boss attacks.
+key = "chaos_elemental"
+index = 22
+display = "Chaos Elemental"
+kc_key = "chaos elemental"
+wiki_page = "Chaos_Elemental"
+hooks = ["spec_attacks"]
+
+[npc]
+main = "chaoselemental"
+variants = []
+size = 3
+respawn_ticks = 14
+aggressive = true
+
+[stats.normal]
+hitpoints = 250
+attack = 270
+strength = 270
+defence = 270
+magic = 270
+ranged = 270
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 70
+def_slash = 70
+def_crush = 70
+def_magic = 70
+def_light = 70
+def_standard = 70
+def_heavy = 70
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "discord_magic"
+style = "magic"
+max_hit = 28
+range = 8
+speed = 4
+anim = "chaoselemental_attack"
+impact_delay = 2
+
+[[attacks]]
+name = "discord_ranged"
+style = "ranged"
+max_hit = 28
+range = 8
+speed = 4
+anim = "chaoselemental_attack"
+impact_delay = 2
+
+[[attacks]]
+name = "discord_melee"
+style = "melee_crush"
+max_hit = 28
+range = 8
+speed = 4
+anim = "chaoselemental_attack"
+impact_delay = 2
+
+[[specials]]
+name = "confusion"
+effect = "player_teleport"
+trigger = { on_attack_percent = 16 }
+
+[specials.params]
+min = 3
+max = 6
+message = "The Chaos Elemental's confusion teleports you away!"   # Authored (not Wiki).
+
+[[specials]]
+name = "madness"
+effect = "unequip"
+trigger = { on_attack_percent = 16 }
+
+[specials.params]
+max = 4
+message = "The Chaos Elemental's madness strips away your equipment!"   # Authored (not Wiki).
+
+[arena]
+# Open Wilderness west of the Rogues' Castle (Wiki LocLine pin 3261,3927; level 50). No entry or
+# exit: it is a world spawn that wanders its patch.
+area = [[3236, 3900], [3290, 3950], 0]
+spawn = [3261, 3927, 0]
+spawn_mode = "world"
+safe_logout = [3261, 3905, 0]
+reset = ["on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "2054"
+
+[tips]
+lines = [
+  "Its Discord attack hits with Magic, Ranged or Melee at random: no one protection prayer stops it.",
+  "Madness unequips your gear into empty inventory slots; a full inventory blocks it.",
+  "Confusion teleports you a few tiles away from it.",
+]

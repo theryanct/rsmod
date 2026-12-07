@@ -1,0 +1,6 @@
+# Chaos Fanatic by the Lava Maze (Wiki LocLine pin 2979,3846, Wilderness level 41).
+# The boss module owns this spawn.
+
+[[spawn]]
+npc = 'chaos_fanatic'
+coords = '0_46_60_35_6'
