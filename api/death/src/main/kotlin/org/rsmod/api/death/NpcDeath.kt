@@ -40,8 +40,14 @@ constructor(
     private val objTypes: ObjTypeList,
     private val clueDrops: ClueDrops,
 ) {
+    /**
+     * A death with no drops that still credits the kill: [NpcKilledEvent] for its hero, as
+     * [deathWithDrops] does (Ryan b144: Falador Easy's duck kill never ticked, ducks die here).
+     */
     public suspend fun deathNoDrops(access: StandardNpcAccess) {
         access.death(npcRepo, seqTypes, players)
+        val hero = access.findHero(players) ?: return
+        eventBus.publish(NpcKilledEvent(access.npc, hero))
     }
 
     public suspend fun deathWithDrops(

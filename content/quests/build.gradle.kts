@@ -47,6 +47,8 @@ dependencies {
     integrationImplementation(projects.content.areas.misc.worldSpawns)
     // Quest list "Show on map" opens the world map (QuestShowOnMapTest).
     integrationImplementation(projects.content.interfaces.gameframe)
+    // Falador Easy duck kill through the Ducks death queue (FaladorDiaryEasyTest).
+    integrationImplementation(projects.content.generic.genericNpcs)
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)
