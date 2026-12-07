@@ -23,6 +23,7 @@ import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.runecraft.Runecraft
 import org.rsmod.content.skills.smithing.scripts.Smithing
+import org.rsmod.content.skills.mining.scripts.Motherlode
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -30,8 +31,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * P2b Achievement Diaries: Falador Easy (Ryan 2026-11-30), on the Quest Helper spine. Each task
  * runs through its REAL hook (the npc op / loc op / held use / kill event), then the region's task
  * varps must hold exactly that task's QH bit (FaladorEasy: bits 0-10) and nothing else. The
- * Motherlode strut (8) is hooked in Motherlode.strutRoll but not driven here: struts only break
- * at random on a hopper deposit (1 in 30) and the fixed/broken state is private. Not built yet (no
+ * Motherlode strut (8) is driven by a deposit with the 1-in-30 break roll pinned. Not built yet (no
  * test): blurite limbs (10), so only the claim test (all bits set) completes the tier.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -163,6 +163,37 @@ class FaladorDiaryEasyTest {
         expectOnlyBit(1)
     }
 
+    /**
+     * Ryan's find: Hammer on the broken strut did nothing (the data had it on cache plane 1; it is
+     * on level 0 in game). A deposit breaks strut 1 (3742,5669; rolls pinned), Hammer fixes it.
+     */
+    @Test
+    fun GameTestState.`8 repairing a broken motherlode strut`() = task(Motherlode::class) {
+        give("paydirt", 5)
+        give("hammer")
+        standAt(MLM_INSIDE, teleport = true)
+        pinRandom(1, 1) // the 1-in-30 break, then the second fixed strut (3742,5669)
+        locOp("motherlode_hopper", "Deposit", near = MLM_HOPPER, radius = 2)
+        pinRandom(1) // the repair roll
+        locOp("motherlode_wheel_strut_broken", "Hammer", near = MLM_STRUT, radius = 2)
+        idle(3)
+        expectOnlyBit(8)
+    }
+
+    /** Using a hammer on the strut repairs it too. */
+    @Test
+    fun GameTestState.`8 using a hammer on a broken strut`() = task(Motherlode::class) {
+        give("paydirt", 5)
+        give("hammer")
+        standAt(MLM_INSIDE, teleport = true)
+        pinRandom(1, 1)
+        locOp("motherlode_hopper", "Deposit", near = MLM_HOPPER, radius = 2)
+        pinRandom(1)
+        useOnLoc("hammer", "motherlode_wheel_strut_broken", near = MLM_STRUT, radius = 2)
+        idle(3)
+        expectOnlyBit(8)
+    }
+
     @Test
     fun GameTestState.`2 browsing sarah's farm shop`() = task(GenericShopsScript::class) {
         npcOp("farming_shopkeeper_1", "Trade", at = SARAH, expectDialogue = false)
@@ -238,6 +269,10 @@ class FaladorDiaryEasyTest {
         val SIR_REBRAL = CoordGrid(2978, 3347, 0)
         /** The crumbling wall (2935,3355); agility.tsv sides 2934,3355 / 2936,3355. */
         val WALL = CoordGrid(2935, 3355, 0)
+        val MLM_INSIDE = CoordGrid(3728, 5691, 0)
+        /** Cache map tiles: the lower hopper and the strut Ryan hit (level 0 in game). */
+        val MLM_HOPPER = CoordGrid(3748, 5672, 0)
+        val MLM_STRUT = CoordGrid(3742, 5669, 0)
         val WALL_WEST = CoordGrid(2934, 3355, 0)
         val SARAH = CoordGrid(3036, 3294, 0)
         /** fai_falador_waterpump (2947,3382) and the grass tile north of it. */
