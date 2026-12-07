@@ -328,3 +328,19 @@ clue	hard	6619	1	128	# Chaos Fanatic (hand-added, world 12-07)
 clue	hard	6615	1	100	# Scorpia (hand-added, world 12-07)
 clue	elite	2054	1	200	# Chaos Elemental (hand-added, world 12-07)
 clue	elite	6611,6612	1	100	# Vet'ion (hand-added, world 12-07)
+# Boss rows the original run missed (their tables were added later); appended 2026-12-07 by world from a regen.
+clue	beginner	7416	1	50	# Obor#Members
+clue	beginner	8195	1	45	# Bryophyta#Members
+clue	beginner	15626	1	15	# Brutus
+clue	easy	15626	1	40	# Brutus
+clue	hard	2267	1	42	# Dagannoth Rex
+clue	hard	2265	1	42	# Dagannoth Supreme
+clue	hard	2266	1	42	# Dagannoth Prime
+clue	hard	8713	1	40	# Sarachnis
+clue	elite	239	1	450	# King Black Dragon
+clue	elite	5779	1	500	# Giant Mole
+clue	elite	963	1	100	# Kalphite Queen
+clue	elite	2267	1	750	# Dagannoth Rex
+clue	elite	2265	1	750	# Dagannoth Supreme
+clue	elite	2266	1	750	# Dagannoth Prime
+clue	elite	8713	1	60	# Sarachnis
