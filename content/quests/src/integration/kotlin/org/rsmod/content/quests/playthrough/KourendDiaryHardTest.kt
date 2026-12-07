@@ -91,8 +91,8 @@ class KourendDiaryHardTest {
         give("cosmicrune")
         give("mindrune")
         standAt(QUIDAMORTEM_TROLLS, teleport = true)
-        // DIAGNOSTIC (temporary): expectDialogue makes the runner report the trigger binding.
-        castOnNpcFrom("magic_spellbook:monster_examine", "death_troll_melee1", dx = 0, dz = -3, expectDialogue = true)
+        // Cast from beside the troll: from 3 south the real map blocks the line ("I can't reach that!").
+        castOnNpcFrom("magic_spellbook:monster_examine", "death_troll_melee1", dx = 0, dz = -1)
         idle(2)
         server("the spell was cast (61 Magic xp)") { p ->
             val base = org.rsmod.game.stat.PlayerSkillXPTable.getXPFromLevel(66)
