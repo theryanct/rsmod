@@ -87,7 +87,7 @@ entry = { type = "table", source = "person", keys = ["kind", "target", "op", "la
 exit = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm", "message"] }
 safe_logout = { type = "coord", source = "person" }
 reset = { type = "enum_list", source = "person", values = ["on_enter", "on_enter_if_empty", "on_leave", "on_death", "on_logout"] }
-requires = { type = "table", source = "person", keys = ["light_source", "quest", "skill", "per_entry_cost"] }
+requires = { type = "table", source = "person", keys = ["light_source", "quest", "skill", "per_entry_cost", "diary", "diary_live"] }
 cannon = { type = "bool", source = "person" }
 spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] }
 
@@ -104,3 +104,12 @@ lines = { type = "list", source = "person" }
 in_reach_unprayed_ranged_percent = { type = "int", source = "estimate", probe = '(?is)next to obor.{0,300}?(?:no|without|not using any) (?:protection )?prayer.{0,120}?(\d+%|1/\d+|chance)' }
 knockdown_ticks = { type = "int", source = "estimate", probe = '(?is)knocked down.{0,200}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
 in_reach_melee_percent = { type = "int", source = "estimate", probe = '(?is)(?:in|within) (?:melee )?(?:reach|range).{0,200}?(\d+%|1/\d+) chance (?:of|to) (?:use|using|attack)' }
+knockback_one_in = { type = "int", source = "estimate", probe = '(?is)(?:knockback|orb).{0,200}?(?:every|1/|one in) ?(\d+)' }
+stun_ticks = { type = "int", source = "estimate", probe = '(?is)stunned.{0,120}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+trap_count = { type = "int", source = "estimate", probe = '(?is)(\d+) bear traps' }
+trap_ticks = { type = "int", source = "estimate", probe = '(?is)traps? (?:last|linger)s?.{0,80}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+trap_bind_ticks = { type = "int", source = "estimate", probe = '(?is)bind (?:the player )?for.{0,40}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+spiderling_prayer_pierce_percent = { type = "int", source = "estimate", probe = '(?is)spiderlings?.{0,200}?(?:prayer|protection).{0,80}?(\d+%)' }
+spiderling_max_hit_bonus = { type = "int", source = "estimate", probe = '(?is)spiderlings?.{0,120}?max(?:imum)? hit (?:by|of) (\d+)' }
+web_ticks = { type = "int", source = "estimate", probe = '(?is)web.{0,120}?(?:lasts?|disappears?|for) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+web_hit_every = { type = "int", source = "estimate", probe = '(?is)web.{0,200}?every (\d+) ticks' }

@@ -8,7 +8,7 @@ Args: drops_pages.json item_ids.json obj.sym npc.sym out.tsv log.tsv spawns.toml
 Only npcs that appear in the given spawn files get a table. Per wiki page, drops are grouped by
 the DropsTableHead `dropversion` (e.g. "Drop table 1"); each infobox version's `dropversion` picks
 its table (default: the page's first table). Section headings decide how a line rolls:
-  "100%"/rarity Always -> always; "Tertiary" or "Pre-roll" -> independent roll; anything else -> main table
+  "100%"/rarity Always -> always; "Tertiary", "Pre-roll" or "Secondary" -> independent roll; anything else -> main table
 (one roll, the remainder is nothing). {{GemDropTable|r}}, {{RareDropTable|r}} and DropsLines named
 after the shared tables become main-table slots that roll the shared table.
 
@@ -96,6 +96,8 @@ DROP_TABLE_PAGE_SECTIONS = {
     "uncommonseed": "Uncommon seed drop table", "allotmentseed": "Allotment seed drop table",
     "treeherbseed": "Tree-herb seed drop table",
 }
+# Sections that are an extra roll without saying so in the heading (the page text does).
+EXTRA_ROLL_SECTIONS = {("Artio", "supplies"), ("Spindel", "supplies")}
 log, stats = [], Counter()
 
 
@@ -231,7 +233,11 @@ def build_table(lines, page):
             continue
         # "Pre-roll" items (Brutus, Vorkath, ...) roll on their own before the main table: kept as
         # independent rolls (a pre-roll hit does not skip the main roll here).
-        tert = "tertiary" in section.lower() or "pre-roll" in section.lower()
+        # A "Secondary Supply roll" (Callisto; Artio's "Supplies": "a 1/3 chance to receive a supply
+        # drop in addition to the regular drops") is its own roll, not part of the main table:
+        # kept as independent rolls too (six lines at 1/18 each, so about one in three kills).
+        tert = (any(w in section.lower() for w in ("tertiary", "pre-roll", "secondary"))
+                or (page, section.lower()) in EXTRA_ROLL_SECTIONS)
         if tert and r == "always":
             stats["conditional"] += 1; log.append((page, name, "skipped conditional tertiary (Always)", section)); continue
         oid = obj_id(name)
