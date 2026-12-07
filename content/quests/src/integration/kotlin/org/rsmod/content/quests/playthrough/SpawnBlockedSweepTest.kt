@@ -58,6 +58,47 @@ class SpawnBlockedSweepTest {
         }
     }
 
+    /**
+     * REPORT-ONLY (2026-12-06, Ryan: npcs on the water, Murphy then the Musa Point customs officer):
+     * spawns on a BLOCK_WALK (water/void) tile, which [`no npc spawns inside a loc`] skips, plus the
+     * booted map's collision around the reported docks. Grid: `#` BLOCK_WALK, `L` loc, `.` open,
+     * `O` the spawn, `?` no zone.
+     */
+    @Test
+    fun GameTestState.`report npc spawns on water and the dock collision`() = runBasicGameTest {
+        val names = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
+        val onWater =
+            spawns()
+                .mapNotNull { spawn ->
+                    val id = names.npcs[spawn.npc] ?: return@mapNotNull null
+                    val type = cacheTypes.npcs[id] ?: return@mapNotNull null
+                    if (!collision.isZoneAllocated(spawn.x, spawn.z, spawn.level)) return@mapNotNull null
+                    if ((collision[spawn.x, spawn.z, spawn.level] and CollisionFlag.BLOCK_WALK) == 0) return@mapNotNull null
+                    val ops = type.op.filterNotNull().joinToString("/")
+                    "${spawn.file}\t${spawn.npc}\t${spawn.coords}\twander=${type.wanderRange}\tops=$ops"
+                }
+                .sorted()
+        val report = StringBuilder("SPAWN-ON-WATER ${onWater.size}\n" + onWater.joinToString("\n") + "\n")
+        for ((label, x, z) in listOf(Triple("customs_officer Musa Point", 2950, 3151), Triple("murphy pier", 2667, 3163))) {
+            val rows = (z + 8 downTo z - 8).map { tz ->
+                "$tz " + (x - 12..x + 12).joinToString("") { tx ->
+                    when {
+                        tx == x && tz == z -> "O"
+                        !collision.isZoneAllocated(tx, tz, 0) -> "?"
+                        (collision[tx, tz, 0] and CollisionFlag.BLOCK_WALK) != 0 -> "#"
+                        (collision[tx, tz, 0] and CollisionFlag.LOC) != 0 -> "L"
+                        else -> "."
+                    }
+                }
+            }
+            report.append("DOCK-COLLISION $label (x ${x - 12}..${x + 12})\n" + rows.joinToString("\n") + "\n")
+        }
+        println(report)
+        // CI keeps .data/quest-check (the quest-check artifact); gradle hides test stdout.
+        File(repoRoot, ".data/quest-check").mkdirs()
+        File(repoRoot, ".data/quest-check/spawn_on_water.txt").writeText(report.toString())
+    }
+
     /** A loc on the tile (not plain BLOCK_WALK: fishing spots and the like stand on water). */
     private fun GameTestState.blocked(x: Int, z: Int, level: Int): Boolean =
         (collision[x, z, level] and CollisionFlag.LOC) != 0
