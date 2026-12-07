@@ -3,6 +3,8 @@ package org.rsmod.content.skills.construction
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -114,6 +116,48 @@ class HouseTeleportTest {
             castHouse(button, IfButtonOp.Op1, runes)
             assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "Inside on: at ${player.coords}" }
         }
+
+    /**
+     * Ryan's find (b144: House Options buttons unhandled). Building Mode on/off rebuilds the house
+     * where he stands (poh_building_mode tells the client); Default Building Mode makes the next
+     * teleport land in building mode; Leave House puts him by the portal outside.
+     */
+    @Test
+    fun GameTestState.`house options switch building mode and leave the house`() =
+        runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
+            val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
+            val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
+            val buildMode = cacheTypes.varbits.values.first { it.internalName == "poh_building_mode" }
+            fun option(name: String) {
+                eventBus.publish(
+                    IfOverlayButton(player, cacheTypes.components.values.first { it.internalName == name }, -1, null, IfButtonOp.Op1)
+                )
+                advance(ticks = 2)
+            }
+            allocZoneCollision(START)
+            allocZoneCollision(RIMMINGTON_OUTSIDE)
+            castHouse(button, IfButtonOp.Op1, runes)
+            assertEquals(0, player.vars[buildMode]) { "entered normally" }
+            option("poh_options:build_mode_on")
+            assertEquals(1, player.vars[buildMode]) { "building mode on" }
+            option("poh_options:build_mode_off")
+            assertEquals(0, player.vars[buildMode]) { "building mode off" }
+            option("poh_options:leave_house")
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "left: at ${player.coords}" }
+            option("poh_options:default_build_mode_on")
+            castHouse(button, IfButtonOp.Op1, runes)
+            assertEquals(1, player.vars[buildMode]) { "default building mode: teleport lands in building mode" }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "in the house: ${player.coords}" }
+        }
+
+    /** Ryan's find (b144: ghostly windows): every style swaps the template's ghost window for a real one. */
+    @Test
+    fun GameTestState.`every house style has a real window loc`() = runBasicGameTest {
+        for (style in PohHouse.STYLES) {
+            val window = cacheTypes.locs.types.values.firstOrNull { it.internalName == style.window }
+            assertTrue(window != null) { "${style.label}: no loc ${style.window}" }
+        }
+    }
 
     @Test
     fun GameTestState.`a house tablet's outside op lands by the house portal`() =

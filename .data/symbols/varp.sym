@@ -3300,6 +3300,7 @@
 65500	rc_essence_teleporter
 65501	slayer_current_master
 65502	poh_teleport_outside
+65503	poh_default_build_mode
 65504	music_playlist
 65505	music_temp_state_3
 65506	music_temp_state_2

@@ -68,6 +68,8 @@ constructor(
         onPlayerQueueWithArgs<Int>(PohServantQueues.trip) { tripBack() }
         PohHouseApi.onEnter += { player, arrive -> spawnInHouse(player, arrive) }
         PohHouseApi.onLeave += { player -> removeFromHouse(player) }
+        // House Options "Call Servant": the same as ringing a bell-pull (Wiki "Settings").
+        PohHouseApi.callServant = { access -> access.ring() }
     }
 
     /* Saved state: poh_servant = servant (bits 0-2, index + 1), paid trips (3-6), trip out (7),
@@ -453,6 +455,8 @@ internal object PohHouseApi {
     /** Called with the player and their arrival tile after entering their house. */
     val onEnter = ArrayList<(Player, CoordGrid) -> Unit>()
     val onLeave = ArrayList<(Player) -> Unit>()
+    /** House Options "Call Servant" (bound by [PohServants]). */
+    var callServant: suspend (ProtectedAccess) -> Unit = {}
 }
 
 internal object PohServantNpcs : NpcReferences() {

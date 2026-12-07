@@ -87,6 +87,8 @@ import org.rsmod.api.player.stat.statRestoreAll
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.ui.FURNITURE_ENTRY_SCRIPT
+import org.rsmod.api.player.ui.FURNITURE_LAYOUT_KEYS
+import org.rsmod.api.player.ui.FURNITURE_LAYOUT_SCRIPT
 import org.rsmod.api.player.ui.FURNITURE_MENU_MAX_ENTRIES
 import org.rsmod.api.player.ui.FurnitureMenuComponents
 import org.rsmod.api.player.ui.FurnitureMenuEntry
@@ -2193,26 +2195,31 @@ public class ProtectedAccess(
      * Opens the POH furniture build menu with [entries] (max [FURNITURE_MENU_MAX_ENTRIES]) and
      * waits for "Build" on one of them. Returns the chosen index, or `null` when the player built
      * nothing (the modal is closed either way).
+     *
+     * Rev 243 client contract: one [FURNITURE_ENTRY_SCRIPT] call per entry with its 1-based slot,
+     * then [FURNITURE_LAYOUT_SCRIPT]. "Build" (or the entry's number key) resumes a pause button on
+     * `poh_furniture_creation:contents` with sub = slot.
      */
     public suspend fun furnitureMenu(entries: List<FurnitureMenuEntry>): Int? {
         val shown = entries.take(FURNITURE_MENU_MAX_ENTRIES)
         require(shown.isNotEmpty()) { "furnitureMenu needs at least one entry" }
         ifOpenMainModal(FurnitureMenuRefs.menu)
-        for ((slot, entry) in shown.withIndex()) {
+        for ((index, entry) in shown.withIndex()) {
             runClientScript(
                 FURNITURE_ENTRY_SCRIPT,
-                slot,
-                entry.obj.id,
+                index + 1,
+                entry.row,
                 entry.level,
                 if (entry.available) 0 else 1,
-                entry.materials.joinToString("<br>"),
+                entry.name + "|" + entry.materials.joinToString("<br>"),
             )
         }
-        ifSetEvents(FurnitureMenuComponents.contents, shown.indices, IfEvent.PauseButton)
+        runClientScript(FURNITURE_LAYOUT_SCRIPT, shown.size, FURNITURE_LAYOUT_KEYS)
+        ifSetEvents(FurnitureMenuComponents.contents, 1..shown.size, IfEvent.PauseButton)
         val modal = player.ui.getModalOrNull(components.mainmodal)
         val input = coroutine.pause(ResumePauseButtonInput::class)
         val index =
-            input.subcomponent.takeIf {
+            (input.subcomponent - 1).takeIf {
                 FurnitureMenuComponents.contents.isType(input.component) && it in shown.indices
             }
         resumeWithModalProtectedAccess(Unit, modal, components.mainmodal)

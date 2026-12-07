@@ -40,6 +40,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.region.Region
+import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -94,6 +95,7 @@ constructor(
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val dbRows: DbRowTypeList,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -129,8 +131,8 @@ constructor(
         // Every town's house portal; only the house's own town lets you in (the estate agent moves it).
         for (town in PohHouse.LOCATIONS) {
             val portal = town.portal()
-            onLocOp(portal, "enter") { townPortal(town, buildMode = false) }
-            onLocOp(portal, "home") { townPortal(town, buildMode = false) }
+            onLocOp(portal, "enter") { townPortal(town, buildMode = defaultBuildMode()) }
+            onLocOp(portal, "home") { townPortal(town, buildMode = defaultBuildMode()) }
             onLocOp(portal, "build mode") { townPortal(town, buildMode = true) }
         }
         onLocOp(ConstructionLocs.exit_portal, "enter") { leaveHouse() }
@@ -167,6 +169,25 @@ constructor(
             protectedAccess.launch(player) { castHouseTeleport(lands) }
         }
         onIfOverlayButton(ConstructionComponents.options_tele_on) { player.setTeleportInside(true) }
+        // House Options (Wiki "Settings#House options"). Building Mode works only inside the house:
+        // it rebuilds the house in (or out of) building mode with the player on the same tile.
+        onIfOverlayButton(ConstructionComponents.options_build_mode_on) { protectedAccess.launch(player) { setBuildMode(true) } }
+        onIfOverlayButton(ConstructionComponents.options_build_mode_off) { protectedAccess.launch(player) { setBuildMode(false) } }
+        onIfOverlayButton(ConstructionComponents.options_default_build_on) { player.setDefaultBuildMode(true) }
+        onIfOverlayButton(ConstructionComponents.options_default_build_off) { player.setDefaultBuildMode(false) }
+        onIfOverlayButton(ConstructionComponents.options_leave_house) {
+            protectedAccess.launch(player) { if (houses.containsKey(player.uid.packed)) leaveHouse() else mes(NOT_IN_HOUSE) }
+        }
+        // Guests can't enter houses here (no house visiting), so there is nobody to expel.
+        onIfOverlayButton(ConstructionComponents.options_expel_guests) { player.mes("There are no guests in your house.") } // Authored (not Wiki).
+        onIfOverlayButton(ConstructionComponents.options_call_servant) {
+            protectedAccess.launch(player) { if (houses.containsKey(player.uid.packed)) PohHouseApi.callServant(this) else mes(NOT_IN_HOUSE) }
+        }
+        // Not built yet: the house viewer and door rendering (doors render as "no doors" today).
+        onIfOverlayButton(ConstructionComponents.options_viewer) { player.mes("The house viewer isn't available yet.") } // Authored (not Wiki).
+        for (doors in ConstructionComponents.options_doors) {
+            onIfOverlayButton(doors) { player.mes("Door options aren't available yet; doorways have no doors.") } // Authored (not Wiki).
+        }
         onIfOverlayButton(ConstructionComponents.options_tele_off) { player.setTeleportInside(false) }
         val tab = ConstructionObjs.house_tab
         onOpHeldLabel(objTypes, tab, "Break") { breakTab(outside = false) }
@@ -332,6 +353,23 @@ constructor(
             }
         }
 
+    private fun ProtectedAccess.setBuildMode(on: Boolean) {
+        val house = houses[player.uid.packed]
+        if (house == null) {
+            mes(NOT_IN_HOUSE)
+            return
+        }
+        if (house.buildMode == on) return
+        rebuild(house, buildMode = on)
+        mes(if (on) "You enter building mode." else "You leave building mode.") // Authored (not Wiki).
+    }
+
+    private fun Player.setDefaultBuildMode(on: Boolean) {
+        VarPlayerIntMapSetter.set(this, ConstructionVarps.default_build_mode, if (on) 1 else 0)
+        VarPlayerIntMapSetter.set(this, ConstructionVarBits.teleport_building_mode, if (on) 1 else 0)
+        mes(if (on) "You will now enter your house in building mode." else "You will now enter your house normally.") // Authored (not Wiki).
+    }
+
     private fun Player.setTeleportInside(inside: Boolean) {
         VarPlayerIntMapSetter.set(this, ConstructionVarps.teleport_outside, if (inside) 0 else 1)
         mes(if (inside) "You will now teleport inside your house." else "You will now teleport outside your house.") // Authored (not Wiki).
@@ -346,7 +384,7 @@ constructor(
         delay(TELEPORT_DELAY)
         resetAnim()
         spotanim(null)
-        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = false)
+        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = defaultBuildMode())
     }
 
     private suspend fun ProtectedAccess.breakTab(outside: Boolean) {
@@ -355,8 +393,11 @@ constructor(
         anim(ConstructionSeqs.break_tablet)
         delay(TELEPORT_DELAY)
         resetAnim()
-        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = false)
+        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = defaultBuildMode())
     }
+
+    /** House Options "Default Building Mode". */
+    private fun ProtectedAccess.defaultBuildMode(): Boolean = vars[ConstructionVarps.default_build_mode] == 1
 
     private fun ProtectedAccess.enterHouse(buildMode: Boolean) {
         val house = buildHouse(player, buildMode) ?: return
@@ -392,6 +433,7 @@ constructor(
         }
         val house = House(region, buildMode, rooms, tiles)
         houses[player.uid.packed] = house
+        vars[ConstructionVarBits.building_mode] = if (buildMode) 1 else 0
         return house
     }
 
@@ -406,7 +448,12 @@ constructor(
         val sw = region.zoneSw(placed)
         val locs = locRepo.findAll(ZoneKey.from(sw)).toList()
         val entrance = placed.slot == rooms.first().slot
+        val window = EstateAgentLocs.windows.getValue(PohHouse.style(player).window)
         for (loc in locs) {
+            if (loc.id == locTypes[EstateAgentLocs.dynamic_window].id) {
+                locRepo.change(loc, window, PERMANENT)
+                continue
+            }
             if (loc.id in doorIds) {
                 val edge = edgeOf(loc, sw) ?: continue
                 if (!buildMode && connected(rooms, placed, edge)) locRepo.del(loc, PERMANENT)
@@ -497,6 +544,7 @@ constructor(
 
     private fun ProtectedAccess.leaveHouse() {
         houses.remove(player.uid.packed)
+        vars[ConstructionVarBits.building_mode] = 0
         for (hook in PohHouseApi.onLeave) hook(player)
         telejump(PohHouse.location(player).outside)
     }
@@ -510,11 +558,11 @@ constructor(
     }
 
     /** Rebuilds the house after a layout change and puts the player back on the same tile. */
-    private fun ProtectedAccess.rebuild(old: House, at: CoordGrid = player.coords) {
+    private fun ProtectedAccess.rebuild(old: House, at: CoordGrid = player.coords, buildMode: Boolean = old.buildMode) {
         val dx = at.x - old.region.southWest.x
         val dz = at.z - old.region.southWest.z
         val dl = at.level - old.region.southWest.level
-        val house = buildHouse(player, old.buildMode) ?: return
+        val house = buildHouse(player, buildMode) ?: return
         val back = house.region.southWest.translate(dx, dz, dl)
         telejump(back)
         for (hook in PohHouseApi.onEnter) hook(player, back)
@@ -862,11 +910,22 @@ constructor(
         options: List<Option>,
         buildable: (Option) -> Boolean = { true },
     ): Option? {
-        val shown = options.take(MENU_ENTRIES)
+        // The rev 243 client draws each entry from its furniture dbrow: an option without one
+        // can't be shown (none today; logged so a data change can't silently break the menu).
+        val shown =
+            options
+                .filter { option ->
+                    (furnitureRow(option) != null).also {
+                        if (!it) logger.warn { "No furniture dbrow for ${option.room} ${option.name} (${option.icon})" }
+                    }
+                }
+                .take(MENU_ENTRIES)
+        if (shown.isEmpty()) return null
         val entries =
             shown.map { furniture ->
                 FurnitureMenuEntry(
-                    obj = ConstructionObjs.byName.getValue(furniture.icon),
+                    row = furnitureRow(furniture) ?: error("filtered above"),
+                    name = furniture.name,
                     level = furniture.level,
                     materials = materialLines(furniture),
                     available =
@@ -878,6 +937,35 @@ constructor(
             }
         val index = furnitureMenu(entries) ?: return null
         return shown.getOrNull(index)
+    }
+
+    /**
+     * `furniture` dbrows by (model_obj id, name). [Option.icon] is the row's model_obj and
+     * [Option.name] its name (tools/construction/poh_data.py); a few rows share a model_obj
+     * (staircase up/down, trophy variants), so the name picks the row.
+     */
+    private val furnitureRows: Map<Pair<Int, String>, Int> by lazy {
+        val table = ConstructionDbTables.furniture.id
+        val out = HashMap<Pair<Int, String>, Int>()
+        for ((id, row) in dbRows) {
+            if (row.table != table) continue
+            val obj = row.data[FURNITURE_MODEL_OBJ].orEmpty().filterIsInstance<Int>().firstOrNull() ?: continue
+            val name = row.data[FURNITURE_NAME].orEmpty().filterIsInstance<String>().firstOrNull() ?: continue
+            out.putIfAbsent(obj to name, id)
+        }
+        out
+    }
+
+    /** By model_obj alone (lowest row id), for an option whose name differs from its row's. */
+    private val furnitureRowsByObj: Map<Int, Int> by lazy {
+        val out = HashMap<Int, Int>()
+        for ((key, row) in furnitureRows) out.merge(key.first, row) { a, b -> minOf(a, b) }
+        out
+    }
+
+    private fun furnitureRow(option: Option): Int? {
+        val obj = ConstructionObjs.byName[option.icon]?.id ?: return null
+        return furnitureRows[obj to option.name] ?: furnitureRowsByObj[obj]
     }
 
     private fun ProtectedAccess.carriesFlatpack(furniture: Option): Boolean =
@@ -974,7 +1062,12 @@ constructor(
 
     private companion object {
         const val PERMANENT = Int.MAX_VALUE
-        const val MENU_ENTRIES = 7
+        const val NOT_IN_HOUSE = "You can only do that in your own house." // Authored (not Wiki).
+        /** The rev 243 build menu's rows (enum 1461: slots 1..31; the list scrolls). */
+        const val MENU_ENTRIES = 31
+        /** `furniture` dbtable columns. */
+        const val FURNITURE_MODEL_OBJ = 0
+        const val FURNITURE_NAME = 1
         /** Portal room hotspot groups 3-5 are its three portal frames. */
         const val FIRST_PORTAL_GROUP = 3
         const val PORTALS = 3
