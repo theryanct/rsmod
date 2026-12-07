@@ -1313,7 +1313,7 @@ coords = '1_47_52_38_55'
 # Brother Jered
 [[spawn]]
 npc = 'brother_jered'
-coords = '1_47_54_44_35'
+coords = '1_47_54_49_35'
 
 # Wizard Jalarast
 [[spawn]]

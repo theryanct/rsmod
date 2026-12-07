@@ -86,6 +86,10 @@ OVERRIDES = {
     # The Dwarven Mine map (mapID 6) draws the Motherlode Mine (square 58_88) over square 48_151:
     # pin 3116,9698 is 3756,5666 in-game (by the bank chest, 3761,5666). Percy is its only npc pin.
     "Prospector Percy": (None, "0_58_88_44_34"),
+    # The Wiki pin (3052,3491,1) is over the Edgeville Monastery's open courtyard: in our map the
+    # 1st floor is a 4-wide ring with no tiles in the middle, so he floated and Talk-to couldn't
+    # reach him. Nearest ring tile on the same row (the east side, by the 31-Prayer ladder).
+    "Brother Jered": (None, "1_47_54_49_35"),
 }
 # Extra spawns for pages whose further {{Map}} pins are distinct npc ids (the generator places a
 # page's first pin only): title -> [(npc sym, coords)], members spawns.
