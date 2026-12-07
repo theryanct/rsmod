@@ -1882,7 +1882,9 @@ class PlaythroughRunner(
         val (type, slot) = heldSlot(step.obj)
         val labels = step.op.split('|')
         val index = type.iop.indexOfFirst { iop -> labels.any { iop.equals(it, true) } }
-        val op = index + 1
+        // The client shows "Drop" for an obj whose iop5 is unset (e.g. bat_bones: [Bury, ..., null]).
+        val defaultDrop = type.iop.getOrNull(4) == null && labels.any { it.equals("Drop", true) }
+        val op = if (index < 0 && defaultDrop) 5 else index + 1
         if (op !in 1..5) {
             fail("${step.obj} has no ${labels.joinToString("/")} op (iops=${type.iop.toList()})")
         }
