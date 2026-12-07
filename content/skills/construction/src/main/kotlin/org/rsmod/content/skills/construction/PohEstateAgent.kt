@@ -112,6 +112,11 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
                 else -> {
                     invDel(inv, EstateAgentObjs.coins, style.cost)
                     PohHouse.setStyle(player, style)
+                    // Varrock Hard: "Have the Varrock estate agent decorate your house with Fancy
+                    // Stone." (the Varrock agent stands at 3240,3476).
+                    if (style.label == "Fancy stone" && npc.coords.chebyshevDistance(VARROCK_AGENT) <= AGENT_RANGE) {
+                        diaries.complete(player, DiaryTask.VarrockFancyStone)
+                    }
                     chatNpc(neutral, "Your house has been redecorated.") // Authored (not Wiki).
                     // Kandarin Hard: "Have the Seers' estate agent decorate your house with Fancy
                     // Stone." (the Seers' agent at 2735,3500, Quest Helper KandarinHard).
@@ -239,3 +244,7 @@ object EstateAgentNpcSpawns : MapNpcSpawnBuilder() {
         resourceFile<PohEstateAgent>("estate_agent_npcs.toml")
     }
 }
+
+/** The Varrock estate agent's spawn (estate_agent_npcs.toml) and how far he may wander. */
+private val VARROCK_AGENT = CoordGrid(3240, 3476, 0)
+private const val AGENT_RANGE = 10

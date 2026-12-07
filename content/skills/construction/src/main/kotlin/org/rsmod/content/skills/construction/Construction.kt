@@ -753,6 +753,10 @@ constructor(
         if (town.key == "hosidius" && houses.containsKey(player.uid.packed)) {
             diaries.complete(player, DiaryTask.KourendPoh)
         }
+        // Ardougne Hard: "Enter your POH from Yanille." (its house portal).
+        if (town.key == "yanille" && houses.containsKey(player.uid.packed)) {
+            diaries.complete(player, DiaryTask.ArdyYanillePoh)
+        }
     }
 
     private fun ProtectedAccess.leaveHouse() {

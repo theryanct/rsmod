@@ -774,6 +774,10 @@ constructor(
         if (crop.key == "strawberry" && patch.key.startsWith("ardougne_veg")) {
             diaries.complete(player, DiaryTask.ArdyStrawberries)
         }
+        // Lumbridge & Draynor Hard: "Pick some Belladonna from the farming patch at Draynor Manor."
+        if (crop.key == "belladonna" && patch.key == "belladonna_draynor") {
+            diaries.complete(player, DiaryTask.LumbBelladonna)
+        }
         if (crop.fixedYield > 0) {
             anim(FarmingSeqs.pick)
             invAddGatheredOrDrop(objTypes, objRepo, produce, crop.fixedYield)
@@ -839,6 +843,10 @@ constructor(
         } else if (actionDelay == mapClock) {
             invAddGathered(produce)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
+            // Ardougne Hard: "Pick some Poison Ivy berries from the patch south of Ardougne."
+            if (crop.key == "poison_ivy" && patch.key == "bush_ardougne") {
+                diaries.complete(player, DiaryTask.ArdyPoisonIvy)
+            }
             state.lives = fruit - 1
             player.save(patch, state, planted = nowMinutes())
             if (fruit - 1 == 0) {
@@ -980,7 +988,8 @@ constructor(
             digUpScarecrow(patch)
             return
         }
-        if (state.crop == null) {
+        val crop = state.crop
+        if (crop == null) {
             mes("There's nothing to dig up in this ${patch.kind.noun}.")
             return
         }
@@ -989,7 +998,20 @@ constructor(
             return
         }
         anim(FarmingSeqs.dig)
+        val roots = if (crop.kind == Kind.Tree && player.isStump(patch, state)) FarmingObjs.roots[crop.key] else null
         empty(patch)
+        if (roots != null) {
+            // Wiki "Tree roots (Farming)": 1 root at the tree's level, one more every 8 Farming
+            // levels above it, at most 4 (a boosted level counts).
+            val count = minOf(MAX_ROOTS, 1 + (player.farmingLvl - crop.level).coerceAtLeast(0) / ROOT_LEVEL_STEP)
+            invAddGatheredOrDrop(objTypes, objRepo, roots, count)
+            mes("You dig up the tree stump and find ${if (count == 1) "a root" else "$count roots"}.") // Authored.
+            // Varrock Hard: "Collect at least 2 yew roots from the tree patch in Varrock Palace."
+            if (crop.key == "yew" && patch.key == "tree_varrock" && count >= 2) {
+                diaries.complete(player, DiaryTask.VarrockYewRoots)
+            }
+            return
+        }
         mes("You dig up the ${patch.kind.noun}.")
     }
 
@@ -1042,6 +1064,10 @@ constructor(
         }
         statAdvance(stats.farming, crop.checkXp * xpMods.get(player, stats.farming))
         mes("You examine the tree for signs of disease and find that it is in perfect health.")
+        // Ardougne Hard: "Check the health of a Palm tree near tree gnome village."
+        if (crop.key == "palm" && patch.key == "fruit_tree_gnome_village") {
+            diaries.complete(player, DiaryTask.ArdyPalmTree)
+        }
         // Karamja Medium: "Grow a healthy fruit tree in the patch near Brimhaven."
         if (patch.key == "fruit_brimhaven" && crop.kind in FarmingData.fruitKinds) {
             diaries.complete(player, DiaryTask.KaramjaFruitTree)
@@ -1447,6 +1473,9 @@ constructor(
     }
 
     private companion object {
+        /** Wiki "Tree roots (Farming)": at most 4 roots, one more per 8 levels above the tree's. */
+        const val MAX_ROOTS = 4
+        const val ROOT_LEVEL_STEP = 8
         /** The flower patches' multiloc child for a scarecrow (farming_scarecrow; 33-35 are it with weeds). */
         const val SCARECROW_VALUE = 36
         /** Wiki "Scarecrow": Farming 23, 25 xp. */

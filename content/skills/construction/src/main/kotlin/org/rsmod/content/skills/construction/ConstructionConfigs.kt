@@ -116,9 +116,6 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         // epoch: treasure can be added five minutes later). Skilling 65596-65597.
         build("poh_treasure_coins")
         build("poh_treasure_built_at")
-        // The family crest Sir Renitee keeps (1-16, Wiki "Heraldic crest" order; 0 = never asked):
-        // the crest shields show it. Skilling 65598.
-        build("poh_family_crest")
     }
 }
 
@@ -147,7 +144,10 @@ internal object ConstructionVarps : VarpReferences() {
     val topiary_shape = find("poh_topiary_shape")
     val treasure_coins = find("poh_treasure_coins")
     val treasure_built_at = find("poh_treasure_built_at")
-    val family_crest = find("poh_family_crest")
+    /**
+     * World's diaries varp (FaladorEasyScript builds it): Sir Renitee's crest, 1-16; 0 = never set.
+     */
+    val family_crest = find("family_crest")
     val default_build_mode = find("poh_default_build_mode")
 }
 

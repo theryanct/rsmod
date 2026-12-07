@@ -3,6 +3,8 @@ package org.rsmod.content.travel.canoe.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.repo.loc.LocRepository
@@ -35,6 +37,7 @@ constructor(
     private val locRepo: LocRepository,
     private val invisibleLvls: InvisibleLevels,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(canoe_locs.ready_to_shape) { walkToAndShapeCanoe(it.loc) }
@@ -155,6 +158,10 @@ constructor(
             val station = resolveStation()
             this[station, canoe] = CanoeState.Ready
             confirmedCanoeType = false
+            // Varrock Hard: "Make a Waka Canoe near Edgeville."
+            if (station == Station.Edgeville && canoe == Canoe.Waka) {
+                diaries.complete(player, DiaryTask.VarrockWakaEdgeville)
+            }
 
             val xp = lcParam(canoe.loc, params.skill_xp) * xpMods.get(player, stats.woodcutting)
             resetAnim()

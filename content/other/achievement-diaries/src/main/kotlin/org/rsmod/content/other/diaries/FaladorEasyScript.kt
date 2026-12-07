@@ -1,12 +1,5 @@
 package org.rsmod.content.other.diaries
 
-import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
-import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
-import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
-import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
-import org.rsmod.content.quests.framework.isQuestComplete
-import org.rsmod.api.type.refs.varp.VarpReferences
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
@@ -22,6 +15,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpNpc4
@@ -32,7 +26,13 @@ import org.rsmod.api.script.onOpWorn4
 import org.rsmod.api.script.onOpWorn5
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.dragonslayer.DragonSlayer
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.lostcity.LostCity
+import org.rsmod.content.quests.losttribe.LostTribe
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcTypeList
@@ -76,7 +76,7 @@ constructor(
             SIR_REBRAL,
             FaladorObjs.falador_shield_1,
             FaladorObjs.easy_lamp,
-            higherTiers = listOf(mediumClaim),
+            higherTiers = listOf(mediumClaim, hardClaim),
         )
     }
 
@@ -96,6 +96,23 @@ constructor(
                 listOf(
                         "I've upgraded your Falador shield for you. It can restore half of your prayer points once per day and provides a 10% experience boost at Falador farm. You've got an increased chance of finding a clue scroll",
                         "from a Guard and can access a shortcut within the Motherlode Mine.",
+                ),
+        )
+    }
+
+    /** Transcript:Sir Rebral, "Hard tasks completed" ({{tmissing}} as the medium claim). */
+    private val hardClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Hard,
+            reward = FaladorObjs.falador_shield_3,
+            lamp = FaladorObjs.hard_lamp,
+            claimAsk = "I've completed all of the hard tasks in my Falador achievement diary!",
+            previousIncomplete =
+                "You need to complete all of the easy and medium tasks too before I can reward you for the hard task set.",
+            claimed =
+                listOf(
+                    "I've upgraded your Falador shield for you. It will restore all of your prayer points once per day, you can now access a bank deposit box at the crafting guild and a shortcut to the Heroes' Guild fountain. The Giant",
+                    "mole should now be easier to locate and it will drop noted skins and claws.",
                 ),
         )
     }
@@ -125,6 +142,18 @@ constructor(
         // 2975-3015 x 3095-3135).
         if (npc.id == FaladorNpcs.mogre.id && c.x in 2975..3015 && c.z in 3095..3135) {
             diaries.complete(hero, DiaryTask.FaladorMogre)
+        }
+        // Falador Hard: "Kill the Giant Mole beneath Falador Park."
+        if (npc.id == FaladorNpcs.giant_mole.id) diaries.complete(hero, DiaryTask.FaladorGiantMole)
+        // Falador Hard: "Kill a Skeletal Wyvern in the Asgarnia Ice Dungeon." (authored bounds:
+        // the wyvern cave, spawns 3025-3078 x 9539-9586).
+        if (FaladorNpcs.wyverns.any { it.id == npc.id } && c.level == 0 && c.x in 3010..3090 && c.z in 9525..9600) {
+            diaries.complete(hero, DiaryTask.FaladorSkeletalWyvern)
+        }
+        // Falador Hard: "Kill the Blue Dragon under the Heroes' Guild." (authored bounds: the guild
+        // basement, its dragon spawns at 2908,9905; Taverley Dungeon's are south of 9830).
+        if (npc.id == FaladorNpcs.blue_dragon.id && c.level == 0 && c.x in 2880..2945 && c.z in 9870..9925) {
+            diaries.complete(hero, DiaryTask.FaladorBlueDragon)
         }
     }
 
@@ -197,7 +226,9 @@ constructor(
             if (access.invTotal(access.inv, FaladorObjs.coins) < CREST_CHANGE_COINS) {
                 chatPlayer(neutral, "I'll have to go get some.")
             } else {
-                chooseCrest()
+                chatNpc(neutral, "There are sixteen different symbols; which one would you like?")
+                val picked = access.menu("Select an Option", hotkeys = false, choices = CREST_OPTIONS)
+                changeCrest(picked)
             }
             return true
         }
@@ -205,6 +236,90 @@ constructor(
         val boy = if (player.appearance.bodyType == constants.bodytype_a) "boy" else "girl"
         chatNpc(happy, "You're welcome, my $boy.")
         return true
+    }
+
+    /**
+     * Transcript:Sir Renitee, the sixteen symbols: their gates (quests, 70 Prayer, a toy horsey, a
+     * skull) and the 5,000 coins (500,000 for the money-bag). Falador Hard: "Change your family
+     * crest to the Saradomin symbol."
+     */
+    private suspend fun Dialogue.changeCrest(index: Int) {
+        val crest = CRESTS.getOrNull(index) ?: return
+        val divine = "You do not seem to be very devoted to any god. I will not let you have a divine symbol unless you have level 70 prayer."
+        val (allowed, line) =
+            when (crest) {
+                "Arrav" ->
+                    if (player.isQuestComplete(ShieldOfArrav.SHIELD_OF_ARRAV)) {
+                        true to "Ah yes, the shield that you helped to retrieve. You have certainly earned the right to wear its symbol."
+                    } else {
+                        false to "But that legendary shield is still lost! I don't think it would be proper for you to wear its symbol."
+                    }
+                "Asgarnia" -> true to "Ah, splendid, splendid. There is no better symbol than that of our fair land!"
+                "Dorgeshuun" ->
+                    if (player.isQuestComplete(LostTribe.LOST_TRIBE)) {
+                        true to "Ah yes, our new neighbours under Lumbridge. I hear you were the one who made contact with them, jolly good."
+                    } else {
+                        false to "Hmm, have you ever even met the Dorgeshuun? I don't think you should wear their symbol until you have made contact with that lost tribe."
+                    }
+                "Dragon" ->
+                    if (player.isQuestComplete(DragonSlayer.DRAGON_SLAYER)) {
+                        true to "I see you are a mighty dragon-slayer! You have certainly earned the right to wear a dragon symbol."
+                    } else {
+                        false to "When the dragon on Crandor Isle remains undefeated? I think you should prove yourself a dragon-slayer before you can wear a dragon symbol!"
+                    }
+                "Fairy" ->
+                    if (player.isQuestComplete(LostCity.LOST_CITY)) {
+                        true to "Hmm, mmm, yes, everyone likes pretty fairies."
+                    } else {
+                        false to "A fairy? Fairies are rumoured to exist in a lost city somewhere. I don't think I should let you use them as a symbol until you have met them in person."
+                    }
+                "Guthix" -> if (player.basePrayerLvl >= CREST_PRAYER) true to "Guthix, god of balance! I'm a Saradominist myself, you know, but we all find meaning in our way, what?" else false to divine
+                "HAM" -> true to "Hmm, I'm not sure I like that HAM group, their beliefs are a little extreme for me. But if that's what you want."
+                "Horse" ->
+                    if (FaladorObjs.horseys.any { access.invTotal(access.inv, it) > 0 }) {
+                        true to "Ah, I see you've brought a toy horse for me to see. An interesting beast. Certainly you can use that as your crest if you like, although it seems a bit strange to me."
+                    } else {
+                        false to "A horse? I know people talk about them, but I'm not at all sure they ever existed. I don't think I could let you use one as your symbol unless you can fetch me some kind of model of one."
+                    }
+                "Jogre" -> true to "A Jungle Ogre, eh? Odd beast, very odd."
+                "Kandarin" -> true to "Our neighbours in the west? Very good, very good."
+                "Misthalin" -> true to "Ah, the fair land of Lumbridge and Varrock."
+                "Money" -> return moneyCrest()
+                "Saradomin" -> if (player.basePrayerLvl >= CREST_PRAYER) true to "Ah, the great god Saradomin! May he smile on your house as you adorn it with his symbol!" else false to divine
+                "Skull" ->
+                    if (player.skullIcon != null) {
+                        true to "Of... of course you can have a skull symbol, ${if (player.appearance.bodyType == constants.bodytype_a) "sir" else "madam"}!"
+                    } else {
+                        false to "A symbol of death? You do not seem like a killer to me; perhaps some other symbol would suit you better."
+                    }
+                "Varrock" -> true to "Ah, Varrock, a fine city!"
+                else -> if (player.basePrayerLvl >= CREST_PRAYER) true to "The god of Chaos? It is a terrible thing to worship that evil being. But if that is what you wish..." else false to divine
+            }
+        chatNpc(neutral, line)
+        if (allowed) setCrest(crest, CREST_CHANGE_COINS)
+    }
+
+    private suspend fun Dialogue.moneyCrest() {
+        val ask = "You wish to represent yourself by a moneybag? I think to make that meaningful I should increase the price to 500,000 coins. Do you agree?"
+        chatNpc(neutral, ask)
+        if (!choice2("All right", true, "No way", false, title = "Select an Option")) {
+            chatPlayer(angry, "No way!")
+            chatNpc(neutral, "Well we can't have just any pauper using a money-bag as a symbol, can we? You'll have to choose a different symbol.")
+            return
+        }
+        chatPlayer(neutral, "All right.")
+        if (access.invTotal(access.inv, FaladorObjs.coins) < MONEY_CREST_COINS) {
+            chatPlayer(neutral, "But I'll have to go and fetch the money.")
+            return
+        }
+        chatNpc(happy, "Thank you very much! You may now use a money-bag as your symbol.")
+        setCrest("Money", MONEY_CREST_COINS)
+    }
+
+    private fun Dialogue.setCrest(crest: String, coins: Int) {
+        access.invDel(access.inv, FaladorObjs.coins, coins)
+        VarPlayerIntMapSetter.set(player, FaladorVarps.family_crest, CRESTS.indexOf(crest) + 1)
+        if (crest == "Saradomin") diaries.complete(player, DiaryTask.FaladorSaradominCrest)
     }
 
     private suspend fun Dialogue.painting() {
@@ -236,119 +351,10 @@ constructor(
         mesbox("Sir Renitee has no paintings for sale yet.") // Authored (not Wiki).
     }
 
-    /**
-     * The player's crest (`poh_family_crest`: 1-16 into [CRESTS], 0 = never asked). The Wiki's crest
-     * is random on the first ask; ours is a stable pick by name, saved then, so the POH shields show
-     * it (Construction reads the same varp).
-     */
-    private fun crestOf(player: Player): String {
-        var saved = player.vars[FaladorVarps.family_crest]
-        if (saved !in 1..CRESTS.size) {
-            saved = Math.floorMod(player.username.lowercase().hashCode(), CRESTS.size) + 1
-            VarPlayerIntMapSetter.set(player, FaladorVarps.family_crest, saved)
-        }
-        return CRESTS[saved - 1]
-    }
-
-    /** Transcript:Sir Renitee, "I don't like that crest": the sixteen symbols and their requirements. */
-    private suspend fun Dialogue.chooseCrest() {
-        chatNpc(neutral, "There are sixteen different symbols; which one would you like?")
-        val pick = access.menu("Select an Option", hotkeys = false, choices = CREST_OPTIONS)
-        val crest = CRESTS.getOrNull(pick) ?: return
-        val divine =
-            "You do not seem to be very devoted to any god. I will not let you have a divine " +
-                "symbol unless you have level 70 prayer."
-        var price = CREST_CHANGE_COINS
-        when (crest) {
-            "Arrav" ->
-                if (!player.isQuestComplete(SHIELD_OF_ARRAV)) {
-                    chatNpc(neutral, "But that legendary shield is still lost! I don't think it would be proper for you to wear its symbol.")
-                    return
-                } else {
-                    chatNpc(happy, "Ah yes, the shield that you helped to retrieve. You have certainly earned the right to wear its symbol.")
-                }
-            "Asgarnia" -> chatNpc(happy, "Ah, splendid, splendid. There is no better symbol than that of our fair land!")
-            "Dorgeshuun" ->
-                if (!player.isQuestComplete(LOST_TRIBE)) {
-                    chatNpc(neutral, "Hmm, have you ever even met the Dorgeshuun? I don't think you should wear their symbol until you have made contact with that lost tribe.")
-                    return
-                } else {
-                    chatNpc(happy, "Ah yes, our new neighbours under Lumbridge. I hear you were the one who made contact with them, jolly good.")
-                }
-            "Dragon" ->
-                if (!player.isQuestComplete(DRAGON_SLAYER)) {
-                    chatNpc(neutral, "When the dragon on Crandor Isle remains undefeated? I think you should prove yourself a dragon-slayer before you can wear a dragon symbol!")
-                    return
-                } else {
-                    chatNpc(happy, "I see you are a mighty dragon-slayer! You have certainly earned the right to wear a dragon symbol.")
-                }
-            "Fairy" ->
-                if (!player.isQuestComplete(LOST_CITY)) {
-                    chatNpc(neutral, "A fairy? Fairies are rumoured to exist in a lost city somewhere. I don't think I should let you use them as a symbol until you have met them in person.")
-                    return
-                } else {
-                    chatNpc(happy, "Hmm, mmm, yes, everyone likes pretty fairies.")
-                }
-            "Guthix" ->
-                if (player.basePrayerLvl < CREST_PRAYER) {
-                    chatNpc(neutral, divine)
-                    return
-                } else {
-                    chatNpc(neutral, "Guthix, god of balance! I'm a Saradominist myself, you know, but we all find meaning in our way, what?")
-                }
-            "HAM" -> chatNpc(neutral, "Hmm, I'm not sure I like that HAM group, their beliefs are a little extreme for me. But if that's what you want.")
-            "Horse" ->
-                if (FaladorObjs.horseys.none { access.invTotal(access.inv, it) > 0 }) {
-                    chatNpc(neutral, "A horse? I know people talk about them, but I'm not at all sure they ever existed. I don't think I could let you use one as your symbol unless you can fetch me some kind of model of one.")
-                    return
-                } else {
-                    chatNpc(happy, "Ah, I see you've brought a toy horse for me to see. An interesting beast. Certainly you can use that as your crest if you like, although it seems a bit strange to me.")
-                }
-            "Jogre" -> chatNpc(neutral, "A Jungle Ogre, eh? Odd beast, very odd.")
-            "Kandarin" -> chatNpc(happy, "Our neighbours in the west? Very good, very good.")
-            "Misthalin" -> chatNpc(happy, "Ah, the fair land of Lumbridge and Varrock.")
-            "Money" -> {
-                chatNpc(neutral, "You wish to represent yourself by a moneybag? I think to make that meaningful I should increase the price to 500,000 coins. Do you agree?")
-                if (!choice2("All right", true, "No way", false, title = "Select an Option")) {
-                    chatPlayer(angry, "No way!")
-                    chatNpc(neutral, "Well we can't have just any pauper using a money-bag as a symbol, can we? You'll have to choose a different symbol.")
-                    return
-                }
-                chatPlayer(neutral, "All right.")
-                if (access.invTotal(access.inv, FaladorObjs.coins) < CREST_MONEY_COINS) {
-                    chatPlayer(neutral, "But I'll have to go and fetch the money.")
-                    return
-                }
-                price = CREST_MONEY_COINS
-                chatNpc(happy, "Thank you very much! You may now use a money-bag as your symbol.")
-            }
-            "Saradomin" ->
-                if (player.basePrayerLvl < CREST_PRAYER) {
-                    chatNpc(neutral, divine)
-                    return
-                } else {
-                    chatNpc(happy, "Ah, the great god Saradomin! May he smile on your house as you adorn it with his symbol!")
-                }
-            "Skull" ->
-                if (player.skullIcon == null) {
-                    chatNpc(neutral, "A symbol of death? You do not seem like a killer to me; perhaps some other symbol would suit you better.")
-                    return
-                } else {
-                    val sir = if (player.appearance.bodyType == constants.bodytype_a) "sir" else "madam"
-                    chatNpc(worried, "Of... of course you can have a skull symbol, $sir!")
-                }
-            "Varrock" -> chatNpc(happy, "Ah, Varrock, a fine city!")
-            "Zamorak" ->
-                if (player.basePrayerLvl < CREST_PRAYER) {
-                    chatNpc(neutral, divine)
-                    return
-                } else {
-                    chatNpc(neutral, "The god of Chaos? It is a terrible thing to worship that evil being. But if that is what you wish...")
-                }
-        }
-        if (access.invDel(access.inv, FaladorObjs.coins, price).failure) return
-        VarPlayerIntMapSetter.set(player, FaladorVarps.family_crest, CRESTS.indexOf(crest) + 1)
-    }
+    /** Authored: the Wiki's crest is random on the first ask; with no crest varp, a stable pick. */
+    private fun crestOf(player: Player): String =
+        CRESTS.getOrNull(player.vars[FaladorVarps.family_crest] - 1)
+            ?: CRESTS[Math.floorMod(player.username.lowercase().hashCode(), CRESTS.size)]
 
     /* Security Guard (Port Sarim jail, upstairs) */
 
@@ -539,31 +545,26 @@ constructor(
     private companion object {
         const val CREST_CONSTRUCTION = 16
         const val CREST_CHANGE_COINS = 5_000
-        /** Transcript:Sir Renitee: the money-bag symbol costs 500,000. */
-        const val CREST_MONEY_COINS = 500_000
-        /** Transcript:Sir Renitee: the divine symbols need level 70 Prayer. */
-        const val CREST_PRAYER = 70
         /** Wiki "Falador shield 1": 25% prayer restore once daily. */
         const val SHIELD_USES_PER_DAY = 1
         const val SHIELD_RESTORE_PERCENT = 25
         val WEAR_OPS = listOf(params.wear_op1, params.wear_op2, params.wear_op3, params.wear_op4)
 
         /** Wiki "Heraldic crest": the sixteen crest names. */
+        /** Sir Renitee's options, in [CRESTS] order (Transcript:Sir Renitee). */
+        val CREST_OPTIONS =
+            listOf(
+                "Shield of Arrav", "Asgarnia", "Dorgeshuun symbol", "Dragon", "Fairy", "Guthix", "HAM", "Horse",
+                "Jogre", "Kandarin", "Misthalin", "Money", "Saradomin", "Skull", "Varrock", "Zamorak",
+            )
+        const val CREST_PRAYER = 70
+        const val MONEY_CREST_COINS = 500_000
+
         val CRESTS =
             listOf(
                 "Arrav", "Asgarnia", "Dorgeshuun", "Dragon", "Fairy", "Guthix", "HAM", "Horse",
                 "Jogre", "Kandarin", "Misthalin", "Money", "Saradomin", "Skull", "Varrock", "Zamorak",
             )
-
-        /** The change menu's option text (Transcript:Sir Renitee), in [CRESTS] order. */
-        val CREST_OPTIONS =
-            CRESTS.map {
-                when (it) {
-                    "Arrav" -> "Shield of Arrav"
-                    "Dorgeshuun" -> "Dorgeshuun symbol"
-                    else -> it
-                }
-            }
 
         /** Transcript:Sir Rebral (the Easy pages; other tiers' text for the rewards menu). */
         val SIR_REBRAL =
@@ -628,6 +629,9 @@ constructor(
 }
 
 internal object FaladorNpcs : NpcReferences() {
+    val giant_mole = find("mole_giant")
+    val blue_dragon = find("blue_dragon")
+    val wyverns = listOf(find("skeletal_wyvern1"), find("skeletal_wyvern2"), find("skeletal_wyvern3"), find("skeletal_wyvern4"))
     // Ryan (b142): the park also spawns the on-land duck/drake types (2990,3379 / 2993,3386).
     val mogre = find("mudskipper_ogre")
     val ducks =
@@ -643,19 +647,19 @@ internal object FaladorNpcs : NpcReferences() {
     val sir_rebral = find("white_knight_diary")
 }
 
+internal object FaladorVarps : VarpReferences() {
+    val family_crest = find("family_crest")
+}
+
 internal object FaladorObjs : ObjReferences() {
     val coins = find("coins")
-    /** Transcript:Sir Renitee: "some kind of model of" a horse (any toy horsey). */
-    val horseys = listOf("brown", "white", "black", "grey").map { find("horsey_$it") }
+    val horseys = listOf(find("horsey_brown"), find("horsey_white"), find("horsey_black"), find("horsey_grey"))
     val security_book = find("sos_security_book")
     val bronze_med_helm = find("bronze_med_helm")
     val falador_shield_1 = find("falador_shield_easy")
     val falador_shield_2 = find("falador_shield_medium")
     val medium_lamp = find("diary_med_lamp")
+    val falador_shield_3 = find("falador_shield_hard")
+    val hard_lamp = find("diary_hard_lamp")
     val easy_lamp = find("diary_easy_lamp")
-}
-
-/** Built by Construction (skilling 65598); Sir Renitee sets it, the POH crest shields show it. */
-internal object FaladorVarps : VarpReferences() {
-    val family_crest = find("poh_family_crest")
 }

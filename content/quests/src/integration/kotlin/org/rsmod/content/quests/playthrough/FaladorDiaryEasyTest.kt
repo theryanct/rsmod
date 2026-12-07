@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.rsmod.api.diaries.DiaryTask
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -85,9 +86,10 @@ class FaladorDiaryEasyTest {
                 ),
         )
         expectHeard("May he smile on your house")
-        server("crest saved") { p ->
-            // poh_family_crest (skilling 65598): Saradomin is the 13th crest.
-            assertEquals(13, p.vars.backing.get(65598))
+        server("crest saved, Falador Hard ticked") { p ->
+            // family_crest (varp 65818; POH crest shields read it): Saradomin is the 13th crest.
+            assertEquals(13, p.vars.backing.get(65818))
+            assertTrue(AchievementDiaries().isDone(p, DiaryTask.FaladorSaradominCrest)) { "no Saradomin crest task" }
         }
     }
 

@@ -15,6 +15,11 @@ internal object VarpBuilds : VarpBuilder() {
         build("diary_counts")
         // Slots 8-15 (world 65816).
         build("diary_counts2")
+        // Slots 16-23 and 24-31 (world 65819, 65820).
+        build("diary_counts3")
+        build("diary_counts4")
+        // Sir Renitee's family crest (1-16 = his list; 0 = not yet changed, the name-picked one) (world 65818).
+        build("family_crest")
         // Xeric's talisman charges (skilling 65589): lizardman fangs added, one per teleport.
         build("xeric_talisman_charges")
 

@@ -15,6 +15,7 @@ import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.shops.Shops
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -26,8 +27,8 @@ import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
-import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.HandIns
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -37,6 +38,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.takeAll
+import org.rsmod.content.quests.recruitmentdrive.TempleKnightArmoury
 import org.rsmod.content.quests.seaslug.SeaSlug.Companion.SEA_SLUG
 import org.rsmod.content.quests.wanted.Wanted.Companion.WANTED
 import org.rsmod.game.entity.Npc
@@ -96,8 +98,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   hands back a lost glued Page 3 (Authored line). Ezekial's "fishing supplies" option doesn't
  *   open his shop (use Shop).
  * - The Fishing Platform trip back is Sea Slug's Holgart (Jeb doesn't ride back). No cave lobsters.
- * - Proselyte armour: Sir Tiffy's armour shop isn't built (Recruitment Drive), so the promotion is
- *   the scroll line only. Tiffy's other menu options do nothing.
+ * - Tiffy's "Can I buy some armour?" opens the Initiate armoury here; after the quest his menu
+ *   (TempleKnightArmoury) sells Proselyte. His Gaze/respawn options here do nothing.
  */
 class SlugMenace
 @Inject
@@ -109,6 +111,7 @@ constructor(
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
     private val spawns: TempSpawns,
+    private val shops: Shops,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(SlugMenace::class.java, "slug_menace") }
 
@@ -281,17 +284,23 @@ constructor(
             if (!hasAnywhere(SlugObjs.orb)) invAddOrDrop(objRepo, SlugObjs.orb)
             // Wiki: "Continues with standard dialogue." (at 0 that's the quest start).
         }
+        // "Can I buy some armour?": the Initiate Temple Knight Armoury (Proselyte comes with the quest).
+        var armour = false
+        val menu = slugHooks(options = mapOf(BUY_ARMOUR to { armour = true }))
         when {
-            stage == 0 && !eligible() -> section(npc, "Talking to Sir Tiffy Cashien without the requirements")
-            stage == 0 -> startQuest(npc)
+            stage == 0 && !eligible() -> section(npc, "Talking to Sir Tiffy Cashien without the requirements", menu)
+            stage == 0 -> armour = startQuest(npc)
             stage == PRINCE_DEAD -> finish(npc)
-            else -> section(npc, "Talking to Sir Tiffy Cashien after starting the quest")
+            else -> section(npc, "Talking to Sir Tiffy Cashien after starting the quest", menu)
         }
+        if (armour) with(TempleKnightArmoury) { open(shops, proselyte = false) }
     }
 
     private fun ProtectedAccess.hasAnyOrb(): Boolean = carries(SlugObjs.old_orb) || carries(SlugObjs.orb)
 
-    private suspend fun ProtectedAccess.startQuest(npc: Npc) {
+    /** True if the player asked to buy armour. */
+    private suspend fun ProtectedAccess.startQuest(npc: Npc): Boolean {
+        var armour = false
         val hooks =
             slugHooks(
                 conditions =
@@ -311,9 +320,11 @@ constructor(
                                 setStage(STARTED)
                             }
                         },
+                        BUY_ARMOUR to { armour = true },
                     ),
             )
         section(npc, "Talking to Sir Tiffy Cashien to start the quest", hooks)
+        return armour
     }
 
     private suspend fun ProtectedAccess.finish(npc: Npc) {
@@ -840,6 +851,7 @@ constructor(
     )
 
     companion object {
+        const val BUY_ARMOUR = "Can I buy some armour?"
         const val STARTED = 1
         const val MET_ONIALL = 2
         const val SHRINE = 3

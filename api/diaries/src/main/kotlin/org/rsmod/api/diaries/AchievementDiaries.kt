@@ -205,11 +205,15 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.WesternApeMahogany to 15,
                 // Varrock Medium: the Stronghold emotes performed (part mask: Flap, Slap Head, Idea, Stamp).
                 DiaryTask.VarrockStrongholdEmotes to 10,
+                // Varrock Hard: yew logs chopped in Varrock (0), then burned atop the church (1) (part mask).
+                DiaryTask.VarrockChurchYew to 11,
+                // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
+                DiaryTask.LumbAmuletOfPower to 16,
             )
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
         public val RESERVED_SLOTS: Map<Int, String> =
-            mapOf(11 to "VarrockChurchYew (world)")
+            emptyMap()
 
         /** The counted tasks in slot order (tests; the slot itself is [COUNTED_SLOTS]). */
         public val COUNTED: List<DiaryTask> = COUNTED_SLOTS.entries.sortedBy { it.value }.map { it.key }
@@ -354,6 +358,19 @@ public enum class DiaryTask(
     ArdySwordchick(DiaryRegion.Ardougne, DiaryTier.Medium, 23, "Kill a swordchick in the Tower of Life."),
     ArdyIbanStaff(DiaryRegion.Ardougne, DiaryTier.Medium, 24, "Equip Iban's upgraded staff or upgrade an Iban staff."),
     ArdyNecromancerIsland(DiaryRegion.Ardougne, DiaryTier.Medium, 25, "Visit the Island East of the Necromancer's Tower."),
+    // Ardougne Hard (Wiki order; QH ArdougneHard bits 26-31, then 32-37 in the second varp).
+    ArdyTotemRecharge(DiaryRegion.Ardougne, DiaryTier.Hard, 26, "Recharge some Jewellery at the Totem in the Legends Guild."),
+    ArdyMagicGuild(DiaryRegion.Ardougne, DiaryTier.Hard, 27, "Enter the Magic Guild."),
+    ArdyCastleChest(DiaryRegion.Ardougne, DiaryTier.Hard, 28, "Steal from a chest in Ardougne Castle."),
+    ArdyMonkeyCage(DiaryRegion.Ardougne, DiaryTier.Hard, 29, "Have a zookeeper put you in Ardougne Zoo's monkey cage."),
+    ArdyWatchtowerTeleport(DiaryRegion.Ardougne, DiaryTier.Hard, 30, "Teleport to the Watchtower."),
+    ArdyRedSalamander(DiaryRegion.Ardougne, DiaryTier.Hard, 31, "Catch a Red Salamander."),
+    ArdyPalmTree(DiaryRegion.Ardougne, DiaryTier.Hard, 32, "Check the health of a Palm tree near tree gnome village."),
+    ArdyPoisonIvy(DiaryRegion.Ardougne, DiaryTier.Hard, 33, "Pick some Poison Ivy berries from the patch south of Ardougne."),
+    ArdyMithrilPlatebody(DiaryRegion.Ardougne, DiaryTier.Hard, 34, "Smith a Mithril platebody near Ardougne."),
+    ArdyYanillePoh(DiaryRegion.Ardougne, DiaryTier.Hard, 35, "Enter your POH from Yanille."),
+    ArdyDragonSqShield(DiaryRegion.Ardougne, DiaryTier.Hard, 36, "Smith a Dragon sq shield in West Ardougne."),
+    ArdyDeathRunes(DiaryRegion.Ardougne, DiaryTier.Hard, 37, "Craft some Death runes from Essence."),
     // Lumbridge & Draynor Easy (Wiki order; real bits 1-12 per Quest Helper LumbridgeEasy).
     LumbDraynorAgility(DiaryRegion.Lumbridge, DiaryTier.Easy, 1, "Complete a lap of the Draynor Village agility course."),
     LumbCaveBug(DiaryRegion.Lumbridge, DiaryTier.Easy, 2, "Slay a Cave bug beneath Lumbridge Swamp."),
@@ -380,6 +397,18 @@ public enum class DiaryTask(
     LumbChaeldar(DiaryRegion.Lumbridge, DiaryTier.Medium, 22, "Get a slayer task from Chaeldar."),
     LumbPuroImpling(DiaryRegion.Lumbridge, DiaryTier.Medium, 23, "Catch an Essence or Eclectic impling in Puro-Puro."),
     LumbLavaRunes(DiaryRegion.Lumbridge, DiaryTier.Medium, 24, "Craft some Lava runes at the fire altar in Al Kharid."),
+    // Lumbridge & Draynor Hard (Wiki order; QH LumbridgeHard bits 25-31, then 32-35 in the second varp).
+    LumbBonesToPeaches(DiaryRegion.Lumbridge, DiaryTier.Hard, 25, "Cast Bones to Peaches in Al Kharid palace."),
+    LumbJuttingWall(DiaryRegion.Lumbridge, DiaryTier.Hard, 26, "Squeeze past the jutting wall on your way to the cosmic altar."),
+    LumbCosmicRunes(DiaryRegion.Lumbridge, DiaryTier.Hard, 27, "Craft 56 Cosmic runes simultaneously from Essence without the use of Extracts."),
+    LumbWakaEdgeville(DiaryRegion.Lumbridge, DiaryTier.Hard, 28, "Travel from Lumbridge to Edgeville on a Waka Canoe."),
+    LumbTearsOfGuthix(DiaryRegion.Lumbridge, DiaryTier.Hard, 29, "Collect at least 100 Tears of Guthix in one visit."),
+    LumbKeldagrimTrain(DiaryRegion.Lumbridge, DiaryTier.Hard, 30, "Take the train from Dorgesh-Kaan to Keldagrim."),
+    LumbBarrowsGloves(DiaryRegion.Lumbridge, DiaryTier.Hard, 31, "Purchase some Barrows gloves from the Lumbridge bank chest."),
+    LumbBelladonna(DiaryRegion.Lumbridge, DiaryTier.Hard, 32, "Pick some Belladonna from the farming patch at Draynor Manor."),
+    LumbMiningHelmet(DiaryRegion.Lumbridge, DiaryTier.Hard, 33, "Light your mining helmet in the Lumbridge castle basement."),
+    LumbSmiteAltar(DiaryRegion.Lumbridge, DiaryTier.Hard, 34, "Recharge your prayer at Emir's Arena with Smite activated."),
+    LumbAmuletOfPower(DiaryRegion.Lumbridge, DiaryTier.Hard, 35, "Craft, string and enchant an Amulet of Power in Lumbridge."),
     // Varrock Easy (Wiki order; real bits 1-14 per Quest Helper VarrockEasy).
     VarrockThessalia(DiaryRegion.Varrock, DiaryTier.Easy, 1, "Browse Thessalia's store."),
     VarrockAubury(DiaryRegion.Varrock, DiaryTier.Easy, 2, "Have Aubury teleport you to the Essence mine."),
@@ -409,6 +438,17 @@ public enum class DiaryTask(
     VarrockWhiteTreeFruit(DiaryRegion.Varrock, DiaryTier.Medium, 26, "Pick a White tree fruit."),
     VarrockBalloon(DiaryRegion.Varrock, DiaryTier.Medium, 27, "Use the balloon to travel from Varrock."),
     VarrockAgility(DiaryRegion.Varrock, DiaryTier.Medium, 28, "Complete a lap of the Varrock Agility course."),
+    // Varrock Hard (Wiki order; real bits 29-38 per Quest Helper VarrockHard: 32+ in the second varp).
+    VarrockSpottierCape(DiaryRegion.Varrock, DiaryTier.Hard, 29, "Trade furs with the Fancy Dress Seller for a spottier cape and equip it."),
+    VarrockOrlandoKudos(DiaryRegion.Varrock, DiaryTier.Hard, 30, "Speak to Orlando Smith when you have achieved 153 Kudos."),
+    VarrockWakaEdgeville(DiaryRegion.Varrock, DiaryTier.Hard, 31, "Make a Waka Canoe near Edgeville."),
+    VarrockPaddewwa(DiaryRegion.Varrock, DiaryTier.Hard, 32, "Teleport to Paddewwa."),
+    VarrockSkullSceptre(DiaryRegion.Varrock, DiaryTier.Hard, 33, "Teleport to Barbarian Village with a Skull sceptre."),
+    VarrockChurchYew(DiaryRegion.Varrock, DiaryTier.Hard, 34, "Chop some yew logs in Varrock and burn them at the top of the Varrock church."),
+    VarrockFancyStone(DiaryRegion.Varrock, DiaryTier.Hard, 35, "Have the Varrock estate agent decorate your house with Fancy Stone."),
+    VarrockYewRoots(DiaryRegion.Varrock, DiaryTier.Hard, 36, "Collect at least 2 yew roots from the tree patch in Varrock Palace."),
+    VarrockSmiteAltar(DiaryRegion.Varrock, DiaryTier.Hard, 37, "Pray at the altar in Varrock palace with Smite active."),
+    VarrockObstaclePipe(DiaryRegion.Varrock, DiaryTier.Hard, 38, "Squeeze through the obstacle pipe in Edgeville dungeon."),
     // Falador Easy (Wiki order; real bits 0-10 per Quest Helper FaladorEasy).
     FaladorCrest(DiaryRegion.Falador, DiaryTier.Easy, 0, "Find out what your family crest is from Sir Renitee."),
     FaladorWall(DiaryRegion.Falador, DiaryTier.Easy, 1, "Climb over the western Falador wall."),
@@ -448,6 +488,18 @@ public enum class DiaryTask(
     FaladorTaverleyWillow(DiaryRegion.Falador, DiaryTier.Medium, 23, "Chop and burn some Willow logs in Taverley."),
     FaladorFruitBasket(DiaryRegion.Falador, DiaryTier.Medium, 24, "Craft a fruit basket on the Falador Farm loom."),
     FaladorTeleport(DiaryRegion.Falador, DiaryTier.Medium, 25, "Teleport to Falador."),
+    // Falador Hard (Wiki order; real bits 26-36 per Quest Helper FaladorHard: 32+ in the second varp).
+    FaladorMindRunes(DiaryRegion.Falador, DiaryTier.Hard, 26, "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."),
+    FaladorSaradominCrest(DiaryRegion.Falador, DiaryTier.Hard, 27, "Change your family crest to the Saradomin symbol."),
+    FaladorGiantMole(DiaryRegion.Falador, DiaryTier.Hard, 28, "Kill the Giant Mole beneath Falador Park."),
+    FaladorSkeletalWyvern(DiaryRegion.Falador, DiaryTier.Hard, 29, "Kill a Skeletal Wyvern in the Asgarnia Ice Dungeon."),
+    FaladorRooftop(DiaryRegion.Falador, DiaryTier.Hard, 30, "Complete a lap of the Falador rooftop agility course."),
+    FaladorMiningGuildProspector(DiaryRegion.Falador, DiaryTier.Hard, 31, "Enter the mining guild while wearing a Prospector helmet."),
+    FaladorBlueDragon(DiaryRegion.Falador, DiaryTier.Hard, 32, "Kill the Blue Dragon under the Heroes' Guild."),
+    FaladorWallSafe(DiaryRegion.Falador, DiaryTier.Hard, 33, "Crack a wall safe within Rogues Den."),
+    FaladorProselyteAltar(DiaryRegion.Falador, DiaryTier.Hard, 34, "Recharge your prayer in the Port Sarim church while wearing full Proselyte."),
+    FaladorWarriorsGuild(DiaryRegion.Falador, DiaryTier.Hard, 35, "Enter the Warriors' Guild."),
+    FaladorDwarvenHelmet(DiaryRegion.Falador, DiaryTier.Hard, 36, "Equip a dwarven helmet within the dwarven mines."),
     // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
     // KaramjaEasy); [bit] only orders them (synthetic taskBits).
     KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),
