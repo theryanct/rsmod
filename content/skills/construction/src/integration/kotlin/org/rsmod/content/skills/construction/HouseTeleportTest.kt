@@ -56,8 +56,36 @@ class HouseTeleportTest {
             assertTrue(copy != RegionZoneCopy.NULL) { "arrival zone ${ZoneKey.from(at)} has no map copy (black screen)" }
             assertTrue(deps.collisionMap.isZoneAllocated(at.x, at.z, at.level)) { "no collision at $at" }
             val flags = deps.collisionMap[at.x, at.z, at.level]
-            assertTrue(flags and CollisionFlag.BLOCK_WALK == 0) { "arrival $at is blocked (flags=$flags)" }
+            assertTrue(flags and CollisionFlag.BLOCK_WALK == 0) {
+                val src = copy.normalZone()
+                "arrival $at is blocked (flags=$flags); copy=$src rot=${copy.rotation}
+" +
+                    "dest:
+" + dump(deps.collisionMap, ZoneKey.from(at).toCoords()) +
+                    (0..3).joinToString("") { l ->
+                        "src L$l:
+" + dump(deps.collisionMap, ZoneKey(src.x, src.z, l).toCoords())
+                    }
+            }
         }
+
+    /** The zone's walk-blocking flags, north row first: '#' blocked, 'r' roof only, '.' open. */
+    private fun dump(map: CollisionFlagMap, sw: CoordGrid): String =
+        if (!map.isZoneAllocated(sw.x, sw.z, sw.level)) "  (unallocated)
+"
+        else
+            (7 downTo 0).joinToString("") { dz ->
+                "  " + (0..7).joinToString("") { dx ->
+                    val f = map[sw.x + dx, sw.z + dz, sw.level]
+                    when {
+                        f and CollisionFlag.BLOCK_WALK != 0 -> "#"
+                        f and CollisionFlag.ROOF != 0 -> "r"
+                        f != 0 -> "o"
+                        else -> "."
+                    }
+                } + "
+"
+            }
 
     @Test
     fun GameTestState.`breaking a house tablet uses it and enters the house`() =
