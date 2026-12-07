@@ -1809,7 +1809,6 @@ main	1623	4	4	1	5	128	# uncut_sapphire
 main	993	1	1	0	4	128	# sinister_key
 main	7936	250	250	1	2	128	# blankrune_high
 sharedref	rdt	4	128
-sharedref	gem	4	128
 tertiary	11941	1	1	0	1	3	# looting_bag
 
 table	10689	# Chaos Golem
