@@ -53,7 +53,7 @@ class KalphiteQueenFightTest {
             val queen = setUp()
             queen.hitpoints = 1
             player.opNpc2(queen)
-            holdUntil({ queen.transmog != null }, KILL_TICKS) {
+            holdUntil({ queen.transmog != null }, HOLD_TICKS) {
                 "the crawling form never became the airborne form; ${state(queen)}"
             }
             val airborne = npcTypes.values.first { it.internalName == "kalphite_flyingqueen" }
@@ -64,7 +64,7 @@ class KalphiteQueenFightTest {
             holdUntil({ false }, TRANSFORM_TICKS, fail = false) { "" }
             queen.hitpoints = 1
             player.opNpc2(queen)
-            holdUntil({ player.collectionLog.kills["kalphite queen"] == 1 }, KILL_TICKS) {
+            holdUntil({ player.collectionLog.kills["kalphite queen"] == 1 }, HOLD_TICKS) {
                 "Kalphite Queen kill count not +1: ${player.collectionLog.kills}; ${state(queen)}"
             }
             // Her reset follows the airborne death sequence (anim + drops), not the kill tick.
@@ -151,6 +151,8 @@ class KalphiteQueenFightTest {
         val SPOT = CoordGrid(6400, 6400)
         val BURROW = CoordGrid(6464, 6400)
         const val KILL_TICKS = 60
+        /** Unarmed hits on her (high defence) are rare: room for the first landed hit (run 47728520924). */
+        const val HOLD_TICKS = 300
         const val TRANSFORM_TICKS = 20
 
         @Suppress("UNCHECKED_CAST")
