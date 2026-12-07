@@ -2024,6 +2024,37 @@ main	995	8	8	0	3	16	# coins
 main	3008	1	1	0	13	128	# 4dose1energy
 sharedref	gem	1	64
 
+table	6618	# Crazy archaeologist
+# Hand-added 2026-12-07 (world, Crazy archaeologist boss) from the Wiki table; pre-roll shards as independent 1/256 rolls.
+always	526	1	1	0	# bones
+tertiary	11929	1	1	0	1	256	# odium_shard2
+tertiary	11932	1	1	0	1	256	# malediction_shard2
+main	1731	1	1	0	7	128	# amulet_of_power
+main	9185	2	2	0	5	128	# xbows_crossbow_runite
+main	2501	1	1	0	4	128	# red_dragonhide_body
+main	868	10	10	0	4	128	# rune_knife
+main	4698	30	30	0	4	128	# mudrune
+main	2	150	150	0	4	128	# mcannonball
+main	11212	75	75	0	1	128	# dragon_arrow
+main	385	1	1	0	8	128	# shark
+main	6705	3	3	0	8	128	# potato_cheese
+main	2434	1	1	0	8	128	# 4doseprayerrestore
+main	2297	8	8	1	4	128	# anchovie_pizza
+main	995	499	3998	0	18	128	# coins
+main	217	4	4	1	8	128	# unidentified_dwarf_weed
+main	239	10	10	1	6	128	# white_berries
+main	442	40	40	1	6	128	# silver_ore
+main	1621	6	6	1	5	128	# uncut_emerald
+main	1623	4	4	1	5	128	# uncut_sapphire
+main	1749	10	10	1	5	128	# dragonhide_red
+main	686	1	1	0	4	128	# digsitesword
+main	991	1	1	0	4	128	# muddy_key
+main	9194	12	12	0	4	128	# xbows_bolt_tips_onyx
+main	10976	1	1	0	2	128	# dorgesh_construction_bone
+sharedref	rdt	4	128
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	2722	1	1	0	1	128	# trail_clue_hard_map001
+tertiary	11990	1	1	0	1	128	# fedora
 table	4184,11581	# Crocodile / On water
 always	526	1	1	0	# bones
 

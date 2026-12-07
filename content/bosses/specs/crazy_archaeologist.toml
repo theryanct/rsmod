@@ -1,0 +1,93 @@
+# Crazy archaeologist. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Crazy archaeologist" + "/Strategies": explosive books thrown with Ranged (max 14, Protect
+# from Missiles blocks them), Melee (crush) as well when the player is adjacent; "Rain of
+# knowledge!" throws three books that land slowly and blast a 3x3 area each (max 24), one on the
+# player's tile. Authored: the Wiki gives no special rate, so one Rain every 6-9 attacks; 4-tick
+# flight, the other two books within 2 tiles.
+key = "crazy_archaeologist"
+index = 24
+display = "Crazy archaeologist"
+kc_key = "crazy archaeologist"
+wiki_page = "Crazy_archaeologist"
+hooks = ["spec_attacks"]
+
+[npc]
+main = "crazy_archaeologist"
+variants = []
+size = 1
+respawn_ticks = 15
+aggressive = true
+
+[stats.normal]
+hitpoints = 225
+attack = 160
+strength = 90
+defence = 240
+magic = 1
+ranged = 180
+attack_bonus = 0
+strength_bonus = 25
+magic_bonus = 0
+ranged_bonus = -15
+def_stab = 5
+def_slash = 5
+def_crush = 30
+def_magic = 250
+def_light = 250
+def_standard = 250
+def_heavy = 250
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "explosive_book"
+style = "ranged"
+max_hit = 14
+range = 8
+speed = 3
+anim = "human_throw"
+impact_delay = 2
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 14
+range = 1
+speed = 3
+anim = "human_unarmedpunch"
+impact_delay = 0
+
+[[specials]]
+name = "rain_of_knowledge"
+effect = "aoe_target"
+trigger = { after_attacks = [6, 9] }
+telegraph_text = "Rain of knowledge!"
+
+[specials.params]
+anim = "human_throw"
+count = 3
+spread = 2
+radius = 1
+land_ticks = 4
+damage = [0, 24]
+
+[arena]
+# The west Ruins in level 23 Wilderness (Wiki LocLine pin 2977,3702); single-way combat.
+area = [[2955, 3680], [3000, 3725], 0]
+spawn = [2977, 3702, 0]
+spawn_mode = "world"
+safe_logout = [2977, 3680, 0]
+reset = ["on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "6618"
+
+[tips]
+lines = [
+  "Protect from Missiles stops his thrown books; stay out of melee range or he punches too.",
+  "When he shouts \"Rain of knowledge!\", step off your tile: three books blast where they land.",
+]
