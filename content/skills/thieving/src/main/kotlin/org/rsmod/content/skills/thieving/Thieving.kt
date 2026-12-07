@@ -339,6 +339,10 @@ constructor(
         if (loc.id == ThievingDiaryLocs.keldagrim_bakery.id || loc.id == ThievingDiaryLocs.keldagrim_crafting.id) {
             diaries.complete(player, DiaryTask.FremennikStall)
         }
+        // Kourend & Kebos Easy: "Steal from a Hosidius Food Stall." (Wiki: the Fruit Stall).
+        if (ThievingDiaryLocs.hosidius_fruit.any { it.id == loc.id }) {
+            diaries.complete(player, DiaryTask.KourendFruitStall)
+        }
         mes("You steal from the ${stall.title.lowercase()}.")
         if (empty != null) {
             locRepo.change(loc, empty, stall.respawnTicks)
@@ -493,6 +497,9 @@ internal object ThievingDiaryLocs : LocReferences() {
 
     /** Varrock's tea stall (the Varrock Easy "Steal from the Tea stall"). */
     val varrock_tea = find("tea_stall")
+
+    /** Hosidius's fruit stalls (thieving.tsv "Fruit Stall": hos_fruit_stall_02, hos_fruit_stall). */
+    val hosidius_fruit = listOf(find("hos_fruit_stall_02"), find("hos_fruit_stall"))
 }
 
 internal object ThievingDiaryObjs : ObjReferences() {
