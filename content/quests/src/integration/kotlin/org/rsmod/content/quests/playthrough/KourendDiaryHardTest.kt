@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -92,6 +93,10 @@ class KourendDiaryHardTest {
         standAt(QUIDAMORTEM_TROLLS, teleport = true)
         castOnNpcFrom("magic_spellbook:monster_examine", "death_troll_melee1", dx = 0, dz = -3)
         idle(2)
+        server("the spell was cast (61 Magic xp)") { p ->
+            val base = org.rsmod.game.stat.PlayerSkillXPTable.getXPFromLevel(66)
+            assertTrue(p.statMap.getXP(org.rsmod.api.config.refs.stats.magic) > base, "no Magic xp: the cast never ran")
+        }
         expectOnlyBit(35)
     }
 

@@ -57,10 +57,11 @@ constructor(
         anim(MonsterExamineSeqs.cast)
         npc.spotanim(MonsterExamineSpots.target, height = 92)
         statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
+        // The task counts on the cast itself, before the suspension (an attack can cut it short).
+        if (isKourendTroll(npc)) diaries.complete(player, DiaryTask.KourendMonsterExamine)
         delay(1)
         ifOpenMainModal(MonsterExamineInterfaces.stats)
         runClientScript(POPULATE, statsString(npc))
-        if (isKourendTroll(npc)) diaries.complete(player, DiaryTask.KourendMonsterExamine)
     }
 
     private fun isKourendTroll(npc: Npc): Boolean {
