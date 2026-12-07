@@ -13,7 +13,6 @@ import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.death.BossRewards
 import org.rsmod.api.death.NpcDropReach
-import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -21,6 +20,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.BossArenaScript
@@ -34,6 +34,7 @@ import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
@@ -43,7 +44,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BossDropReachTest {
-    class Deps @Inject constructor(val objRepo: ObjRepository, val routes: RouteFactory)
+    class Deps
+    @Inject
+    constructor(val objRepo: ObjRepository, val routes: RouteFactory, val collision: CollisionFlagMap)
 
     private fun GameTestState.killBrutus(fenced: Boolean) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -57,7 +60,10 @@ class BossDropReachTest {
                 // A closed ring two tiles out from his 3x3 footprint (the pen fence + shut gate).
                 for (x in bullAt.x - 2..bullAt.x + 4) for (z in bullAt.z - 2..bullAt.z + 4) {
                     val edge = x == bullAt.x - 2 || x == bullAt.x + 4 || z == bullAt.z - 2 || z == bullAt.z + 4
-                    if (edge) this@killBrutus.collision.add(x, z, 0, CollisionFlag.BLOCK_WALK)
+                    // The injected game's map (the one NpcDeath routes on): GameTestState.collision is
+                    // the shared source the injector copies from, so a fence there was invisible to
+                    // this test and leaked into the next one's copy (fenced/unfenced came out swapped).
+                    if (edge) deps.collision.add(x, z, 0, CollisionFlag.BLOCK_WALK)
                 }
             }
             val bull = spawnNpc(bullAt, type)
