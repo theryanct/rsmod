@@ -7,6 +7,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onEvent
@@ -51,7 +52,7 @@ constructor(
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val leSabre by lazy {
-        DiaryTaskmaster(diaries, LE_SABRE, MorytaniaObjs.legs_1, MorytaniaObjs.easy_lamp)
+        DiaryTaskmaster(diaries, LE_SABRE, MorytaniaObjs.legs_1, MorytaniaObjs.easy_lamp, higherTiers = listOf(mediumClaim))
     }
 
     override fun ScriptContext.startup() {
@@ -213,8 +214,26 @@ internal object MorytaniaNpcs : NpcReferences() {
         (1..8).map { find("canafis_man$it") } + (1..12).map { find("canafis_woman$it") }
 }
 
+/** Transcript:Le-sabrè, "Medium tasks completed" ({{tmissing}} previous-tiers reply: Jarr's wording). */
+private val mediumClaim by lazy {
+    TierClaim(
+        tier = DiaryTier.Medium,
+        reward = MorytaniaObjs.legs_2,
+        lamp = MorytaniaObjs.medium_lamp,
+        claimAsk = "I've completed all of the medium tasks in my Morytania achievement diary!",
+        previousIncomplete = "You need to complete all of the easy tasks too before I can reward you for the more difficult sets.",
+        claimed =
+            listOf(
+                "I've upgraded your Morytania legs for you. They've now got 5 daily slime pit teleports and a built-in ghostspeak amulet. Robin in Port Phasmatys will exchange some bonemeal for bones for you, and you'll",
+                "receive a 5% increase in Slayer XP when on assignment in the Slayer Tower too.",
+            ),
+    )
+}
+
 internal object MorytaniaObjs : ObjReferences() {
     val legs_1 = find("morytania_legs_easy")
     val easy_lamp = find("diary_easy_lamp")
+    val legs_2 = find("morytania_legs_medium")
+    val medium_lamp = find("diary_med_lamp")
     val wolfbane = find("dagger_wolfbane")
 }
