@@ -171,6 +171,11 @@ constructor(
             if (tree.id == TreeLocs.fai_varrock_dead_tree.id && c.x in 3285..3325 && c.z in 3485..3525) {
                 diaries.complete(player, DiaryTask.VarrockDyingTree)
             }
+            // Kourend & Kebos Medium: "Chop some Mahogany logs north of the Farming Guild." (the
+            // cache's two mahoganytree placements there, 1235,3772 and 1239,3769; authored margin).
+            if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {
+                diaries.complete(player, DiaryTask.KourendMahogany)
+            }
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
                 mes("A bird's nest falls out of the tree.")
