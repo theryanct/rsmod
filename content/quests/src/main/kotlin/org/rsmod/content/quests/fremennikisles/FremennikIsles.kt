@@ -10,6 +10,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.shops.ShopDirectory
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -21,6 +22,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -55,8 +57,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class FremennikIsles
 @Inject
-constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepository) :
-    PluginScript() {
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val objRepo: ObjRepository,
+    private val xpMods: XpModifiers,
+) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(FremennikIsles::class.java, "the_fremennik_isles")
     }
@@ -80,6 +85,14 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     }
 
     override fun ScriptContext.startup() {
+        // The real ending (Mawnis, phase 3) and ::questcomplete both grant through this. The two
+        // 10,000 combat xp choices are Mawnis's dialogue, not granted here.
+        QuestRewards.register(FREMENNIK_ISLES) {
+            statAdvance(stats.construction, 5000.0 * xpMods.get(player, stats.construction))
+            statAdvance(stats.crafting, 5000.0 * xpMods.get(player, stats.crafting))
+            statAdvance(stats.woodcutting, 10000.0 * xpMods.get(player, stats.woodcutting))
+            invAddOrDrop(objRepo, FrisObjs.helm)
+        }
         with(QuestTalk) {
             default(
                 npcTypes,

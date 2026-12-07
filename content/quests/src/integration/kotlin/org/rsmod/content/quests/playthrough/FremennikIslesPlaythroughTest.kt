@@ -51,29 +51,19 @@ class FremennikIslesPlaythroughTest {
         expectNotCarrying("cert_mithril_ore")
         expectCarrying("coins", FremennikIsles.ORE_REWARD)
         expectState(FremennikIsles.SPY_MISSION)
-        // One piece per search; the last one is the menu's lone option.
+        // One search takes the pieces in turn; the last is the menu's lone option.
         locOp(
             "fris_chest_closed",
             "Open",
             near = CHEST,
-            options = listOf("Take the jester's hat."),
+            options =
+                listOf(
+                    "Take the jester's hat.",
+                    "Take the jester's top.",
+                    "Take the jester's tights.",
+                ),
             expectDialogue = true,
         )
-        locOp(
-            "fris_chest_closed",
-            "Open",
-            near = CHEST,
-            options = listOf("Take the jester's top."),
-            expectDialogue = true,
-        )
-        locOp(
-            "fris_chest_closed",
-            "Open",
-            near = CHEST,
-            options = listOf("Take the jester's tights."),
-            expectDialogue = true,
-        )
-        locOp("fris_chest_closed", "Open", near = CHEST, expectDialogue = true)
         expectCarrying("frisd_jester_hat")
         expectCarrying("frisd_jester_top")
         expectCarrying("frisd_jester_legs")
