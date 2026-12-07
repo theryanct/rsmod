@@ -193,6 +193,11 @@ constructor(
         if (ore.isType(mining_objs.iron_ore) && wild) {
             diaries.complete(player, DiaryTask.WildernessIron)
         }
+        // Desert Easy: "Mine 5 clay in the north-eastern desert." (the Wiki links the Uzer mine;
+        // Quest Helper's rocks at 3420,3163; authored bounds around them).
+        if (ore.isType(mining_objs.clay) && c.x in 3405..3440 && c.z in 3150..3180) {
+            diaries.progress(player, DiaryTask.DesertClay, need = 5)
+        }
         rollVarrockArmour(ore, xp)
         rollCompanionOre(ore)
         rollMinerals(rock, ore)

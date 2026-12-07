@@ -5,6 +5,8 @@ import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.queues
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.npc.events.NpcAttackHitEvent
@@ -61,6 +63,7 @@ constructor(
     private val death: NpcDeath,
     private val aiInteractions: AiPlayerInteractions,
     private val objRepo: ObjRepository,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Queens currently in the airborne form (identity). */
     private val airborne: MutableSet<Npc> =
@@ -166,6 +169,8 @@ constructor(
 
     private fun ProtectedAccess.climbDown() {
         telejump(LAIR_TOP)
+        // Desert Easy: "Enter the Kalphite Hive." (the burrow's tunnels: Quest Helper's zone).
+        diaries.complete(player, DiaryTask.DesertKalphiteHive)
     }
 
     private companion object {

@@ -6003,6 +6003,10 @@ defend_anim = 2020
 [[config]]
 npc = 'rag_vulture_flying'
 examine = 'If you see them circling: run.'
+# Its own skeleton (573): vulture_fly_attack / vulture_fly_death; block = vulture_ground_block (the gate's fix).
+death_anim = 2026
+attack_anim = 2025
+defend_anim = 2020
 
 [[config]]
 npc = 'fenk_fenkenstrain_model'

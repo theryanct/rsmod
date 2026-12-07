@@ -223,6 +223,11 @@ for title, text in sorted(pages.items()):
                 # ...and the middle floor (Burntmeat's kitchen) 64 east / 32 north of plane 1.
                 elif map_id and map_id[0] == 22 and 2880 <= x < 2940 and 10080 <= z <= 10180:
                     x, z, pl = x - 64, z - 32, 1
+                # The Wiki's Kalphite Lair map (mapID 42): the Queen's chamber sits 288 west / 72 south
+                # of the real plane-0 tiles, the hive above 288 west of plane 2 (her pin 3186,9424 vs
+                # her map spawn 3474,9496; Quest Helper's hive cacti 3463,9482,2).
+                elif map_id and map_id[0] == 42 and 3150 <= x <= 3240 and 9400 <= z <= 9540:
+                    x, z, pl = (x + 288, z + 72, 0) if z < 9450 else (x + 288, z, 2)
                 mx, mz = x >> 6, z >> 6
                 if (mx, mz) in owned_squares:
                     stats["owned_square"] += 1; continue

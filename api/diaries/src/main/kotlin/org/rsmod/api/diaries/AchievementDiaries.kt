@@ -182,6 +182,8 @@ public class AchievementDiaries @Inject constructor() {
                 // A part mask, not a count (progressPart).
                 DiaryTask.KandarinElementals,
                 DiaryTask.WildernessSpiderEggs,
+                DiaryTask.DesertClay,
+                DiaryTask.DesertPotatoCacti,
             )
     }
 }
@@ -264,6 +266,14 @@ public enum class DiaryRegion(
         // Authored (not Wiki).
         "Speak to Le-Sabrè near Canifis to claim your reward.",
         areaIndex = 7,
+    ),
+    // areaIndex 5: diary_completion_info (2200)'s switch table maps case 5 to the block reading
+    // desert_easy_count.
+    Desert(
+        "Desert",
+        // Authored (not Wiki).
+        "Speak to Jarr at the Shantay Pass to claim your reward.",
+        areaIndex = 5,
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
@@ -409,7 +419,19 @@ public enum class DiaryTask(
     MorytaniaScarecrow(DiaryRegion.Morytania, DiaryTier.Easy, 8, "Place a Scarecrow in the Morytania flower patch."),
     MorytaniaEctofuntus(DiaryRegion.Morytania, DiaryTier.Easy, 9, "Offer some bonemeal at the Ectofuntus."),
     MorytaniaWerewolf(DiaryRegion.Morytania, DiaryTier.Easy, 10, "Kill a werewolf in its human form using the Wolfbane Dagger."),
-    MorytaniaGrotto(DiaryRegion.Morytania, DiaryTier.Easy, 11, "Restore your prayer points at the nature altar.");
+    MorytaniaGrotto(DiaryRegion.Morytania, DiaryTier.Easy, 11, "Restore your prayer points at the nature altar."),
+    // Desert Easy (Wiki order; real bits 1-11 per Quest Helper DesertEasy).
+    DesertWarbler(DiaryRegion.Desert, DiaryTier.Easy, 1, "Catch a Golden Warbler."),
+    DesertClay(DiaryRegion.Desert, DiaryTier.Easy, 2, "Mine 5 clay in the north-eastern desert."),
+    DesertKalphiteHive(DiaryRegion.Desert, DiaryTier.Easy, 3, "Enter the Kalphite Hive."),
+    DesertRobes(DiaryRegion.Desert, DiaryTier.Easy, 4, "Enter the Desert with a set of desert robes equipped."),
+    DesertVulture(DiaryRegion.Desert, DiaryTier.Easy, 5, "Kill a Vulture."),
+    DesertNardahHerb(DiaryRegion.Desert, DiaryTier.Easy, 6, "Have the Nardah Herbalist clean a herb for you."),
+    DesertPotatoCacti(DiaryRegion.Desert, DiaryTier.Easy, 7, "Collect 5 Potato Cacti from the Kalphite Hive."),
+    DesertArtefact(DiaryRegion.Desert, DiaryTier.Easy, 8, "Sell some artefacts to Simon Templeton."),
+    DesertSarcophagus(DiaryRegion.Desert, DiaryTier.Easy, 9, "Open the Sarcophagus in the first room of Pyramid Plunder."),
+    DesertCactus(DiaryRegion.Desert, DiaryTier.Easy, 10, "Cut a desert cactus open to fill a waterskin."),
+    DesertCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by magic carpet.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

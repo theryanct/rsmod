@@ -37646,67 +37646,67 @@ coords = '0_49_146_53_39'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_147_48_10'
+coords = '0_54_148_16_18'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_147_51_24'
+coords = '0_54_148_19_32'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_147_60_30'
+coords = '0_54_148_28_38'
 
 [[spawn]]
 npc = 'kalphite_soldier'
-coords = '0_49_148_39_9'
+coords = '2_54_148_7_9'
 
 [[spawn]]
 npc = 'kalphite_soldier_strongholdcave'
-coords = '0_49_148_41_14'
+coords = '2_54_148_9_14'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_49_148_41_30'
+coords = '2_54_148_9_30'
 
 [[spawn]]
 npc = 'kalphite_soldier'
-coords = '0_49_148_42_4'
+coords = '2_54_148_10_4'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_148_43_13'
+coords = '2_54_148_11_13'
 
 [[spawn]]
 npc = 'kalphite_soldier_strongholdcave'
-coords = '0_49_148_43_17'
+coords = '2_54_148_11_17'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_148_43_31'
+coords = '2_54_148_11_31'
 
 [[spawn]]
 npc = 'kalphite_soldier'
-coords = '0_49_148_45_9'
+coords = '2_54_148_13_9'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_49_148_48_44'
+coords = '2_54_148_16_44'
 
 [[spawn]]
 npc = 'kalphite_soldier_strongholdcave'
-coords = '0_49_148_53_29'
+coords = '2_54_148_21_29'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
-coords = '0_49_148_55_6'
+coords = '2_54_148_23_6'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_49_148_58_54'
+coords = '2_54_148_26_54'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_148_62_28'
+coords = '2_54_148_30_28'
 
 [[spawn]]
 npc = 'cave_littlebug'
@@ -39002,75 +39002,75 @@ coords = '0_50_146_9_17'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_50_147_3_18'
+coords = '0_54_148_35_26'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_50_147_5_12'
+coords = '0_54_148_37_20'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_50_147_7_28'
+coords = '0_54_148_39_36'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_50_147_7_9'
+coords = '0_54_148_39_17'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_50_147_8_22'
+coords = '0_54_148_40_30'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_50_148_0_18'
+coords = '2_54_148_32_18'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
-coords = '0_50_148_11_39'
+coords = '2_54_148_43_39'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_50_148_12_48'
+coords = '2_54_148_44_48'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_50_148_15_55'
+coords = '2_54_148_47_55'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_50_148_17_21'
+coords = '2_54_148_49_21'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
-coords = '0_50_148_17_48'
+coords = '2_54_148_49_48'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_50_148_17_52'
+coords = '2_54_148_49_52'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_50_148_20_53'
+coords = '2_54_148_52_53'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_50_148_23_27'
+coords = '2_54_148_55_27'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
-coords = '0_50_148_5_38'
+coords = '2_54_148_37_38'
 
 [[spawn]]
 npc = 'kalphite_soldier'
-coords = '0_50_148_6_19'
+coords = '2_54_148_38_19'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_50_148_7_29'
+coords = '2_54_148_39_29'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_50_148_9_4'
+coords = '2_54_148_41_4'
 
 [[spawn]]
 npc = 'swamp_cave_slime'
