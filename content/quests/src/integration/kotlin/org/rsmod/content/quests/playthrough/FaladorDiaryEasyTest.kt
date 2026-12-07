@@ -31,8 +31,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * P2b Achievement Diaries: Falador Easy (Ryan 2026-11-30), on the Quest Helper spine. Each task
  * runs through its REAL hook (the npc op / loc op / held use / kill event), then the region's task
  * varps must hold exactly that task's QH bit (FaladorEasy: bits 0-10) and nothing else. The
- * Motherlode strut (8) is driven by a deposit with the 1-in-30 break roll pinned. Not built yet (no
- * test): blurite limbs (10), so only the claim test (all bits set) completes the tier.
+ * Motherlode strut (8) is driven by a deposit with the 1-in-30 break roll pinned.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class FaladorDiaryEasyTest {
