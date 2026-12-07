@@ -22,7 +22,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * to their largest dose. Spare containers come back empty; missing ones are bought for 5 coins each
  * (Wiki "Decanting": "will charge 5 coins per missing vial").
  *
- * Not built: noted potions (the Wiki says both accept them and return notes), Zahur's cleaning /
+ * Not built: noted potions (the Wiki says both accept them and return notes), Zahur's [cleaning: Zahur] /
  * unfinished-potion services and coconut milk, and the free-to-play refusal.
  */
 class Decanting : PluginScript() {

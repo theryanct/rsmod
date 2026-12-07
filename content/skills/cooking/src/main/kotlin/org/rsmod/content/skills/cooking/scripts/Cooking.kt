@@ -297,6 +297,13 @@ constructor(
             if (lumbridgeRange && job.cooked == cooking_objs.bread) {
                 diaries.complete(player, DiaryTask.LumbBread)
             }
+            // Morytania Easy: "Cook a thin Snail on the Port Phasmatys range." (Quest Helper's
+            // ahoy_range at 3676,3468; authored margin).
+            val at = player.coords
+            val phasmatysRange = job.heat == HeatSource.Range && at.level == 0 && at.x in 3670..3682 && at.z in 3462..3474
+            if (phasmatysRange && objTypes[job.cooked].internalName == "snail_corpse_cooked1") {
+                diaries.complete(player, DiaryTask.MorytaniaThinSnail)
+            }
         } else {
             invAdd(inv, job.burnt!!)
             spam("You accidentally burn the $name.")

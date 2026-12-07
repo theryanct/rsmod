@@ -7205,35 +7205,35 @@ coords = '0_48_61_34_52'
 
 [[spawn]]
 obj = 'cactus_potato'
-coords = '0_49_147_43_13'
+coords = '0_54_148_11_21'
 
 [[spawn]]
 obj = 'cactus_potato'
-coords = '0_49_147_46_20'
+coords = '0_54_148_14_28'
 
 [[spawn]]
 obj = 'cactus_potato'
-coords = '0_49_147_50_29'
+coords = '0_54_148_18_37'
 
 [[spawn]]
 obj = 'cactus_potato'
-coords = '0_49_147_55_3'
+coords = '0_54_148_23_11'
 
 [[spawn]]
 obj = 'cactus_potato'
-coords = '0_49_147_62_37'
+coords = '0_54_148_30_45'
 
 [[spawn]]
 obj = 'cactus_potato'
-coords = '0_49_148_36_12'
+coords = '2_54_148_4_12'
 
 [[spawn]]
 obj = 'cactus_potato'
-coords = '0_49_148_37_8'
+coords = '2_54_148_5_8'
 
 [[spawn]]
 obj = 'cactus_potato'
-coords = '0_49_148_41_5'
+coords = '2_54_148_9_5'
 
 [[spawn]]
 obj = 'coins'

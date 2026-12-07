@@ -25,8 +25,10 @@ import org.rsmod.content.skills.farming.SpiritTrees
 import org.rsmod.content.travel.fairyrings.FairyRingScript
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.dbrow.DbRowTypeList
+import org.rsmod.game.type.interf.InterfaceTypeList
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -56,6 +58,8 @@ class PohSuperiorGardenTest {
         val regions: RegionRegistry,
         val collision: CollisionFlagMap,
         val dbRows: DbRowTypeList,
+        val varbits: VarBitTypeList,
+        val interfaces: InterfaceTypeList,
     )
 
     /**
@@ -83,6 +87,91 @@ class PohSuperiorGardenTest {
         idle(4)
         check(findIn(storeA.coords, "poh_tools1") != null) { "tool store 2 keeps shelf a ${messages()}" }
         check(findIn(storeB.coords, "poh_tools2") != null) { "tool store 2: no poh_tools2 at ${storeB.coords} ${messages()}" }
+    }
+
+    /**
+     * Ryan's P2 (2026-12-06: RuneLite's teleport-menu / nexus-map plugins need the real interface):
+     * a crystalline nexus's Teleport opens telenexus_teleport with the added teleports in the
+     * cache slots, and the client's resume_pausebutton on a row (rows1) or an alternative's row
+     * (rows2) teleports there.
+     */
+    @Test
+    fun GameTestState.`the portal nexus lists its teleports in the real interface`() = garden(room = "nexus") {
+        val centre = superior(3 to 3)
+        val spot = findNear(centre, "poh_telenexus_1", 6) ?: error("no nexus hotspot in the nexus room ${messages()}")
+        give(TOOLS + listOf("poh_magic_crystal" to 2, "gold_leaf" to 2))
+        standAt(spot.coords.translate(0, -2))
+        openFurnitureMenu { op(5, spot) }
+        resumeFurniture(3)
+        idle(4)
+        findNear(spot.coords, "poh_nexus_portal_3", 2) ?: error("crystalline nexus not built ${messages()}")
+        // Varrock (bit 0) and Camelot (bit 3) added: the saved bitset (one bit per teleport spell).
+        scope.player.vars.backing[PlaythroughNames.varp("poh_nexus_destinations")] = 0b1001
+        fun open() {
+            // Re-entering the house rebuilds it: find the nexus again rather than reuse the old loc.
+            val here = findNear(superior(3 to 3), "poh_nexus_portal_3", 6) ?: error("nexus gone after re-entering ${messages()}")
+            standAt(here.coords.translate(0, -2))
+            op(1, here)
+            idle(2)
+            val p = scope.player
+            check(p.ui.containsModal(nexusInterface())) { "telenexus_teleport not open ${messages()}" }
+            check(varbit("poh_nexus_tele_1_temp") == 1) { "slot 1 = Varrock (enum 1377 key 1)" }
+            check(varbit("poh_nexus_tele_2_temp") == 4) { "slot 2 = Camelot (key 4)" }
+            check(varbit("poh_nexus_tele_3_temp") == 0) { "slot 3 empty" }
+            check(varbit("poh_nexus_id") == 3) { "crystalline nexus id" }
+        }
+        open()
+        resumeComponent("telenexus_teleport:rows1", 1)
+        idle(2)
+        expectNear(CAMELOT_TELE, 2, "nexus Camelot")
+        // Back home: the alternatives list (Grand Exchange is Varrock's, index 0).
+        enterFromPortal(op = 1)
+        open()
+        resumeComponent("telenexus_teleport:rows2", 0)
+        idle(2)
+        expectNear(GRAND_EXCHANGE_TELE, 2, "nexus Grand Exchange")
+    }
+
+    /**
+     * Ryan's find (2026-12-06): the nexus wouldn't take his noted bananas for Ape Atoll. With his
+     * save's 36 teleports (all but Ape Atoll), Configuration -> Add -> Ape Atoll takes 2,000 each of
+     * law, fire and water runes and 1,000 NOTED bananas.
+     */
+    @Test
+    fun GameTestState.`the portal nexus takes noted bananas for ape atoll`() = garden(room = "nexus") {
+        val centre = superior(3 to 3)
+        val spot = findNear(centre, "poh_telenexus_1", 6) ?: error("no nexus hotspot in the nexus room ${messages()}")
+        give(TOOLS + listOf("poh_magic_crystal" to 2, "gold_leaf" to 2))
+        standAt(spot.coords.translate(0, -2))
+        openFurnitureMenu { op(5, spot) }
+        resumeFurniture(3)
+        idle(4)
+        val nexus = findNear(spot.coords, "poh_nexus_portal_3", 2) ?: error("crystalline nexus not built ${messages()}")
+        val p = scope.player
+        p.vars.backing[PlaythroughNames.varp("poh_nexus_destinations")] = RYAN_NEXUS_1
+        p.vars.backing[PlaythroughNames.varp("poh_nexus_destinations_2")] = RYAN_NEXUS_2
+        give(listOf("lawrune" to 2000, "firerune" to 2000, "waterrune" to 2000, "cert_banana" to 1000))
+        standAt(nexus.coords.translate(0, -2))
+        op(3, nexus)
+        idle(2)
+        chatChoice(1) // Add a teleport
+        menu(0) // Ape Atoll: the only one not added
+        idle(1)
+        val bits = p.vars.backing.get(PlaythroughNames.varp("poh_nexus_destinations"))
+        check(bits and (1 shl APE_ATOLL_BIT) != 0) { "Ape Atoll not added: bits $bits ${messages()}" }
+        check(p.inv.count(obj("cert_banana")) == 0) { "noted bananas left: ${p.inv.count(obj("cert_banana"))}" }
+        check(p.inv.count(obj("lawrune")) == 0) { "law runes left" }
+    }
+
+    private fun House.varbit(name: String): Int =
+        scope.player.vars[deps.varbits.getValue(PlaythroughNames.varbit(name))]
+
+    private fun House.nexusInterface() = deps.interfaces.getValue(PlaythroughNames.component("telenexus_teleport:rows1") ushr 16)
+
+    private fun House.resumeComponent(name: String, sub: Int) {
+        val packed = PlaythroughNames.component(name)
+        scope.client.queue(deps.resume, ResumePauseButton(CombinedId(packed ushr 16, packed and 0xFFFF), sub))
+        idle(1)
     }
 
     @Test
@@ -211,7 +300,7 @@ class PohSuperiorGardenTest {
             "no exit portal in the garden at ${garden(EXIT_PORTAL)} (template not loaded); at ${p.coords} ${messages()}"
         }
         // The garden's north door hotspot: "Build" -> "Superior garden" (or [room]).
-        give(listOf("coins" to SUPERIOR_COINS))
+        give(listOf("coins" to roomRow(room)[4].toInt()))
         val door = findIn(garden(NORTH_DOOR), "poh_hotspot_doorr_rimmington") ?: error("no north door hotspot at ${garden(NORTH_DOOR)}")
         standAt(garden(NORTH_DOOR))
         op(5, door)
@@ -219,8 +308,9 @@ class PohSuperiorGardenTest {
         menu(roomMenuIndex(room))
         if (room != "superior") {
             // A two-door room (the workshop: doors 0 and 2) fits the doorway both ways round, so
-            // Construction asks "Which way should it face?": the first facing.
-            menu(0)
+            // Construction asks "Which way should it face?": the first facing. A four-door room
+            // (the portal nexus) just builds.
+            if (roomRow(room)[7] != "0,1,2,3") menu(0)
             idle(3)
             return
         }
@@ -473,6 +563,12 @@ class PohSuperiorGardenTest {
         }
     }
 
+    /** The room's poh_rooms.tsv row: room, key, name, level, cost, template x, template z, doors. */
+    private fun roomRow(room: String): List<String> {
+        val text = PohHouse::class.java.getResourceAsStream("poh_rooms.tsv")?.bufferedReader()?.readText() ?: error("no poh_rooms.tsv")
+        return text.lines().map { it.split('\t') }.first { it[0] == "room" && it[1] == room }
+    }
+
     private fun House.roomMenuIndex(room: String): Int {
         // Construction's room menu: every ground-floor room in poh_rooms.tsv order.
         val text = PohHouse::class.java.getResourceAsStream("poh_rooms.tsv")?.bufferedReader()?.readText() ?: error("no poh_rooms.tsv")
@@ -486,6 +582,13 @@ class PohSuperiorGardenTest {
         val TEMPLATE_X = 231..241
         val TEMPLATE_Z = 879..889
         /** The superior garden template's teleport space (zone 237,880; tile 3,3). */
+        /** SpellObjs: Camelot Teleport (0_43_54_5_22) and Wiki "Varrock Teleport" Grand Exchange. */
+        val CAMELOT_TELE = CoordGrid(0, 43, 54, 5, 22)
+        val GRAND_EXCHANGE_TELE = CoordGrid(3165, 3479, 0)
+        /** Ryan's save (2026-12-06): poh_nexus_destinations / _2, every legacy bit but 15 (Ape Atoll). */
+        const val RYAN_NEXUS_1 = 2147450879
+        const val RYAN_NEXUS_2 = 63
+        const val APE_ATOLL_BIT = 15
         val SUPERIOR_TEMPLATE_RING = CoordGrid(1899, 7043, 0)
         val OCCUPANCY = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
         /** The house ground floor's plane. */
@@ -498,7 +601,6 @@ class PohSuperiorGardenTest {
         val NORTH_DOOR = 3 to 7
         val RING = 3 to 3
         val POOL = 6 to 0
-        const val SUPERIOR_COINS = 75_000
         const val TIER_TREE = 1
         const val TIER_RING = 2
         const val TIER_COMBO = 3

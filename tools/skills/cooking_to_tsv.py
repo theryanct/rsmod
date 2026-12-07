@@ -217,6 +217,15 @@ for raw, rs in sorted(by_raw.items()):
 MANUAL_HEAT = [
     ["heat", "swan_raw_monkfish", "swan_monkfish", "burnt_monkfish", 62, 10.0, 1, 100, 240,
      "-", "-", "-", "-", 112, 252, "-"],
+    # Mort Myre snails (skipped above as "thin/lean/fat snail": raw and cooked pages share names).
+    # Wiki "Thin/Lean/Fat snail meat" charts: Fire or Range, Lumbridge range, Hosidius +5%. Lean's
+    # fire (93/444) and range (85/428) charts differ; one row holds one, so the range's is used.
+    ["heat", "snail_corpse1", "snail_corpse_cooked1", "burnt_snail", 12, 70.0, 1, 93, 444,
+     103, 464, "-", "-", 105, 456, "-"],
+    ["heat", "snail_corpse2", "snail_corpse_cooked2", "burnt_snail", 17, 80.0, 1, 85, 428,
+     95, 448, "-", "-", 97, 440, "-"],
+    ["heat", "snail_corpse3", "snail_corpse_cooked3", "burnt_snail", 22, 95.0, 1, 73, 402,
+     83, 422, "-", "-", 85, 414, "-"],
 ]
 rows.extend("	".join(map(str, r)) for r in MANUAL_HEAT)
 

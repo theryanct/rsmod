@@ -153,6 +153,9 @@ constructor(
         mes("You feel a powerful force take hold of you...")
         delay(1)
         telejump(arrival(altar, altar.inside))
+        // Wilderness Easy: "Enter the Chaos Runecrafting temple." (the ruins or the Abyss rift; Wiki:
+        // not the Tunnel of Chaos or Guardians of the Rift).
+        if (altar.key == "chaos") diaries.complete(player, DiaryTask.WildernessChaosTemple)
     }
 
     private fun ProtectedAccess.leaveAltar(altar: Altar) {

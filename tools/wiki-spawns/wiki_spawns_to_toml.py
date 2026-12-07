@@ -16,6 +16,14 @@ MOVES below always applies: hand-checked spawns that render floating in-game (Ry
 import json, os, re, sys
 from collections import Counter
 
+# Wiki maps with their own frame (ItemSpawnLine mapID): (x, z) -> (x, z, plane) in the game map.
+# mapID 42, the Kalphite Lair: the Queen's chamber (wiki z < 9450) sits at +288x/+72z on plane 0
+# (the Queen's Wiki pin 3186,9424 vs her map spawn 3474,9496); the hive above at +288x on plane 2
+# (Quest Helper's DesertEasy cacti step 3463,9482,2).
+MAP_FRAMES = {
+    "42": lambda x, z: (x + 288, z + 72, 0) if z < 9450 else (x + 288, z, 2),
+}
+
 # (obj, wiki x, wiki z, plane) -> (x, z): spawns confirmed floating in-game.
 MOVES = {
     ("hammer", 3223, 3252, 0): (3223, 3253),  # Lumbridge furnace house: on workbench2 + shutterwindow
@@ -143,6 +151,9 @@ for title, text in pages.items():
             x, z, rest = int(c.group(1)), int(c.group(2)), c.group(3)
             q = re.search(r"qty:(\d+)", rest); qty = int(q.group(1)) if q else 1
             pl = re.search(r"plane:(\d)", rest); plane = int(pl.group(1)) if pl else line_plane
+            frame = MAP_FRAMES.get(kv.get("mapID", ""))
+            if frame:
+                x, z, plane = frame(x, z)
             if (sym[oid], x, z, plane) in MOVES:
                 x, z = MOVES[(sym[oid], x, z, plane)]; skipped["moved_manual"] += 1
             elif decor_at and decor_at(x, z, plane):

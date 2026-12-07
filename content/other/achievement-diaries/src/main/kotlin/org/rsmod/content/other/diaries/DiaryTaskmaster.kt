@@ -26,6 +26,10 @@ internal class TaskmasterText(
     /** Easy, Medium, Hard, Elite: each tier's "Tell me more" pages. */
     val tierRewards: List<List<String>>,
     val howToClaim: String,
+    /** The player's Easy claim line, when the transcript doesn't say "my <area> Achievement Diary!" (Elder Gnome child). */
+    val claimAsk: String? = null,
+    /** The npc's reply to "Bye!" ("See you later." unless the transcript differs). */
+    val byeReply: String = "See you later.",
     val claimSpaceLine: String?,
     val easyClaimed: List<String>,
     val easyClaimedAfterThanks: String?,
@@ -77,7 +81,7 @@ internal class DiaryTaskmaster(
         startDialogue(npc) {
             chatPlayer(
                 happy,
-                "I've completed all of the easy tasks in my ${text.region.areaName} Achievement Diary!",
+                text.claimAsk ?: "I've completed all of the easy tasks in my ${text.region.areaName} Achievement Diary!",
             )
             chatNpc(happy, "I can see that, well done! You'll be wanting your reward then!")
             chatPlayer(happy, "Yes please!")
@@ -176,7 +180,7 @@ internal class DiaryTaskmaster(
 
     private suspend fun Dialogue.bye() {
         chatPlayer(happy, "Bye!")
-        chatNpc(happy, "See you later.")
+        chatNpc(happy, text.byeReply)
     }
 
     private companion object {

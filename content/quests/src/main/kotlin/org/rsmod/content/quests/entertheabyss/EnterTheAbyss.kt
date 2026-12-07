@@ -2,6 +2,8 @@ package org.rsmod.content.quests.entertheabyss
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -69,6 +71,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val shops: Shops,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(EnterTheAbyss::class.java, "enter_the_abyss") }
     private val standard by lazy { QuestDialogue.load(EnterTheAbyss::class.java, "mage_of_zamorak") }
@@ -304,6 +307,9 @@ constructor(
         npc.say("Veniens! Sallakar! Rinnesset!")
         delay(2)
         enterAbyss()
+        // Wilderness Easy: "Have the Mage of Zamorak teleport you to the Abyss." (the Wilderness
+        // mage; Temple of the Eye's Varrock teleport doesn't count, Wiki).
+        diaries.complete(player, DiaryTask.WildernessAbyss)
     }
 
     companion object {

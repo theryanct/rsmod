@@ -13,6 +13,8 @@ internal object VarpBuilds : VarpBuilder() {
         // Achievement Diaries: "do X 5 times" counters for varp-bit tasks (4 bits each, saved).
         // Skilling 65697.
         build("diary_counts")
+        // Slots 8-15 (world 65816).
+        build("diary_counts2")
 
         build("pk_prey1") { temporary = true }
         build("pk_prey2") { temporary = true }

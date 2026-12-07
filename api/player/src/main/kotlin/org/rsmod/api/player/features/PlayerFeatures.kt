@@ -163,6 +163,17 @@ public enum class Feature(
         defaultOn = false,
         slot = 17,
         declaredCategory = FeatureCategory.Combat,
+    ),
+    /**
+     * `::book next` / `::book prev` cycle the spellbooks without an altar (Ryan 2026-12-06: he
+     * hates swapping books). Interim for Prev/Next buttons on the magic tab, which need a cache edit.
+     */
+    SpellbookBrowse(
+        "bookbrowse",
+        "Spellbook browsing (::book next/prev)",
+        defaultOn = true,
+        slot = 22,
+        declaredCategory = FeatureCategory.Combat,
     );
 
     /**

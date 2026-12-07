@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
@@ -91,6 +92,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KandarinStew, "notBuyStew", 9, "stew"),
             Row(DiaryTask.KandarinSherlock, "notTalkSherlock", 10, "Sherlock"),
             Row(DiaryTask.KandarinLogShortcut, "notLogShortcut", 11, "log shortcut"),
+            // QH WesternEasy (WESTERN_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.WesternLongtail, "notCopperLongtail", 1, "Copper Longtail"),
+            Row(DiaryTask.WesternPestControl, "notNovicePest", 2, "novice game of Pest Control"),
+            Row(DiaryTask.WesternIron, "notMineIron", 3, "Iron Ore"),
+            Row(DiaryTask.WesternGnomeAgility, "notGnomeAgi", 4, "Gnome agility"),
+            Row(DiaryTask.WesternGnomeball, "notGnomeBall", 5, "Gnomeball"),
+            Row(DiaryTask.WesternChompyHat, "notChompyHat", 6, "Chompy bird hat"),
+            Row(DiaryTask.WesternPestTeleport, "notTPPest", 7, "Minigame Teleport"),
+            Row(DiaryTask.WesternSwampToad, "notSwampToadCollect", 8, "swamp toad"),
+            Row(DiaryTask.WesternBrimstail, "notBrimstailEssence", 9, "Brimstail"),
+            Row(DiaryTask.WesternOakShortbow, "notOakShortbow", 10, "Oak Shortbow"),
+            Row(DiaryTask.WesternTerrorbird, "notTerrorbird", 11, "Terrorbird"),
             // QH FremennikEasy (FREMENNIK_ACHIEVEMENT_DIARY).
             Row(DiaryTask.FremennikTwitch, "notCatchCerulean", 1, "Cerulean"),
             Row(DiaryTask.FremennikBoots, "notChangeBoots", 2, "boots"),
@@ -115,6 +128,43 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KourendShayzienAgility, "notDoneAgilityCourse", 10, "Shayzien Agility"),
             Row(DiaryTask.KourendStrengthPotion, "notStrengthPotion", 11, "Strength potion"),
             Row(DiaryTask.KourendTrout, "notFishTrout", 12, "Trout"),
+            // QH WildernessEasy (WILDERNESS_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.WildernessLowAlch, "notLowAlch", 1, "Low Alchemy"),
+            Row(DiaryTask.WildernessLever, "notWildyLever", 2, "lever"),
+            Row(DiaryTask.WildernessChaosAltar, "notChaosAltar", 3, "Chaos Altar"),
+            Row(DiaryTask.WildernessChaosTemple, "notChaosTemple", 4, "Chaos Runecrafting temple"),
+            Row(DiaryTask.WildernessMammoth, "notKillMammoth", 5, "Mammoth"),
+            Row(DiaryTask.WildernessEarthWarrior, "notEarthWarrior", 6, "Earth Warrior"),
+            Row(DiaryTask.WildernessDemonicRuins, "notDemonicPrayer", 7, "demonic ruins"),
+            Row(DiaryTask.WildernessKbdLair, "notEnterKBDLair", 8, "King Black Dragon"),
+            Row(DiaryTask.WildernessSpiderEggs, "notSpiderEggs", 9, "spiders' eggs"),
+            Row(DiaryTask.WildernessIron, "notIronOre", 10, "Iron ore"),
+            Row(DiaryTask.WildernessAbyss, "notEnterAbyss", 11, "Abyss"),
+            Row(DiaryTask.WildernessTeamCape, "notEquipTeamCape", 12, "team cape"),
+            // QH MorytaniaEasy (MORYTANIA_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.MorytaniaSnelm, "notCraftSnelm", 1, "Snelm"),
+            Row(DiaryTask.MorytaniaThinSnail, "notCookSnail", 2, "thin Snail"),
+            Row(DiaryTask.MorytaniaMazchna, "notMazchna", 3, "slayer task"),
+            Row(DiaryTask.MorytaniaBanshee, "notKillBanshee", 4, "Banshee"),
+            Row(DiaryTask.MorytaniaSbott, "notSbottTan", 5, "Sbott"),
+            Row(DiaryTask.MorytaniaSwamp, "notEnterSwamp", 6, "Mort Myre"),
+            Row(DiaryTask.MorytaniaGhoul, "notKillGhoul", 7, "Ghoul"),
+            Row(DiaryTask.MorytaniaScarecrow, "notPlaceScarecrow", 8, "Scarecrow"),
+            Row(DiaryTask.MorytaniaEctofuntus, "notOfferBonemeal", 9, "Ectofuntus"),
+            Row(DiaryTask.MorytaniaWerewolf, "notKillWerewolf", 10, "werewolf"),
+            Row(DiaryTask.MorytaniaGrotto, "notRestorePrayer", 11, "nature altar"),
+            // QH DesertEasy (DESERT_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.DesertWarbler, "notGoldWarbler", 1, "Golden Warbler"),
+            Row(DiaryTask.DesertClay, "notFiveClay", 2, "clay"),
+            Row(DiaryTask.DesertKalphiteHive, "notEnterKalph", 3, "Kalphite Hive"),
+            Row(DiaryTask.DesertRobes, "notEnterDesert", 4, "desert robes"),
+            Row(DiaryTask.DesertVulture, "notKillVulture", 5, "Vulture"),
+            Row(DiaryTask.DesertNardahHerb, "notNardahHerb", 6, "Nardah Herbalist"),
+            Row(DiaryTask.DesertPotatoCacti, "notCollectCacti", 7, "Potato Cacti"),
+            Row(DiaryTask.DesertArtefact, "notSellArtefact", 8, "Simon Templeton"),
+            Row(DiaryTask.DesertSarcophagus, "notOpenSarc", 9, "Sarcophagus"),
+            Row(DiaryTask.DesertCactus, "notCutCactus", 10, "cactus"),
+            Row(DiaryTask.DesertCarpet, "notMagicCarpet", 11, "magic carpet"),
         )
 
     @Test
@@ -123,6 +173,29 @@ class DiaryTaskBitsTest {
             assertEquals(r.bit, r.task.bit, "${r.task} (QH ${r.qhName})")
             assertTrue(r.keyword in r.task.text, "${r.task} text vs QH ${r.qhName}: ${r.task.text}")
         }
+    }
+
+    /**
+     * `diary_counts` slots are saved: b148's four stay where they were (no save migration), new
+     * counted tasks only append, no two tasks share a slot, and every slot fits a counts varp (8 per
+     * varp: `diary_counts`, `diary_counts2`).
+     */
+    @Test
+    fun `counted task slots are append-only, unique and fit the counts varps`() {
+        val counted = AchievementDiaries.COUNTED
+        val b148 =
+            listOf(
+                DiaryTask.FremennikRockCrabs,
+                DiaryTask.FremennikSnapeGrass,
+                DiaryTask.KandarinFlax,
+                DiaryTask.KandarinElementals,
+            )
+        assertEquals(b148, counted.take(b148.size), "b148's saved slots moved")
+        assertEquals(counted.size, counted.toSet().size, "a task holds two slots")
+        assertTrue(counted.size <= AchievementDiaries.COUNTER_CAPACITY) {
+            "${counted.size} counted tasks, ${AchievementDiaries.COUNTER_CAPACITY} slots"
+        }
+        assertEquals(16, AchievementDiaries.COUNTER_CAPACITY, "two counts varps of 8 slots")
     }
 
     @Test
@@ -142,5 +215,32 @@ class DiaryTaskBitsTest {
         assertEquals(11, DiaryRegion.Kourend.areaIndex)
         assertEquals(12, DiaryTask.of(DiaryRegion.Kourend, DiaryTier.Easy).size)
         assertEquals(DiaryRegion.entries.size, DiaryRegion.entries.map { it.areaIndex }.toSet().size, "areaIndex collision")
+    }
+    /**
+     * The tab's area index per region, from the cache cs2 `diary_completion_info` (proc 2200): its
+     * switch case N reads `<region>_easy_count` (tools/cache-check/cs2_dump.py <cache> 2200).
+     */
+    @Test
+    fun `every region sits on its cs2 diary_completion_info area index`() {
+        val expected =
+            mapOf(
+                DiaryRegion.Karamja to 0, DiaryRegion.Ardougne to 1, DiaryRegion.Falador to 2,
+                DiaryRegion.Fremennik to 3, DiaryRegion.Kandarin to 4, DiaryRegion.Lumbridge to 6,
+                DiaryRegion.Varrock to 8, DiaryRegion.Wilderness to 9, DiaryRegion.Kourend to 11,
+                DiaryRegion.Morytania to 7, DiaryRegion.Desert to 5,
+            )
+        for (region in DiaryRegion.entries) {
+            expected[region]?.let { assertEquals(it, region.areaIndex, "$region areaIndex") }
+        }
+        assertEquals(DiaryRegion.entries.size, DiaryRegion.entries.map { it.areaIndex }.toSet().size, "areaIndex collision")
+    }
+
+    /** The cs2's Easy totals (diary_completion_info's iconst after each count varbit). */
+    @Test
+    fun `wilderness easy has the cs2's 12 tasks`() {
+        assertEquals(12, DiaryTask.of(DiaryRegion.Wilderness, DiaryTier.Easy).size)
+        // diary_completion_info: morytania_easy_count, then iconst 11.
+        assertEquals(11, DiaryTask.of(DiaryRegion.Morytania, DiaryTier.Easy).size)
+        assertEquals(11, DiaryTask.of(DiaryRegion.Desert, DiaryTier.Easy).size)
     }
 }

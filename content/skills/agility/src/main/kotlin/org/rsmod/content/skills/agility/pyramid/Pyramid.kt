@@ -4,6 +4,10 @@ import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.agilityLvl
@@ -17,6 +21,7 @@ import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -31,6 +36,7 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
@@ -65,6 +71,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val npcRepo: NpcRepository,
     private val clock: MapClock,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Last map cycle each moving block was animated (dedupes several players on one level). */
     private val blockAnimated = IntArray(PyramidHazards.blocks.size) { -1 }
@@ -86,6 +93,10 @@ constructor(
         bindLoc(PyramidLocs.door) { leave() }
         bindLoc(PyramidLocs.door_mirror) { leave() }
         if (!isNpcOpBound(PyramidNpcs.simon, 1)) onOpNpc1(PyramidNpcs.simon) { simon(it.npc) }
+        // Wiki: an unnoted artefact used on Simon sells one (noted ones only through his dialogue).
+        for (artefact in PyramidObjs.artefacts.keys) {
+            onOpNpcU(PyramidNpcs.simon, artefact) { sellOne(it.npc, artefact) }
+        }
         // The blocks slide out of the wall from their spawn tile; the Wiki wander square (r=3) would
         // walk them along the walkway.
         NpcWanderRules.holdInPlace(PyramidNpcs.block_north.id)
@@ -340,7 +351,63 @@ constructor(
 
     /* Simon Templeton */
 
+    /** Artefacts Simon would take now: unnoted, plus noted ones once Desert Easy is done (Wiki). */
+    private fun ProtectedAccess.heldArtefacts(): List<Pair<ObjType, Int>> {
+        val noted = diaries.tierComplete(player, DiaryRegion.Desert, DiaryTier.Easy)
+        return PyramidObjs.artefacts.flatMap { (obj, price) ->
+            listOfNotNull(obj, if (noted) PyramidObjs.notes.getValue(obj) else null)
+                .filter { invTotal(inv, it) > 0 }
+                .map { it to price }
+        }
+    }
+
+    /** Transcript:Simon Templeton, "With Pyramid Plunder artefacts in inventory". */
+    private suspend fun ProtectedAccess.sellArtefacts(npc: Npc) {
+        var sell = false
+        startDialogue(npc) {
+            chatPlayer(neutral, "I have some interesting artefacts I'd like you to look at.")
+            chatNpc(happy, "Bonzer! Let's have a Butcher's mate.")
+            chatNpc(neutral, "Do you want to flog the lot of 'em?")
+            sell = choice2("Yes, show me the money.", true, "No, let me think about it.", false)
+            if (sell) {
+                chatPlayer(happy, "Yes, show me the money.")
+            } else {
+                chatPlayer(neutral, "No, let me think about it.")
+                chatNpc(neutral, "No probs mate. Just give me the items you want to sell and we can do them one by one.")
+            }
+        }
+        if (!sell) return
+        var coins = 0L
+        for ((obj, price) in heldArtefacts()) {
+            val count = invTotal(inv, obj)
+            if (invDel(inv, obj, count).failure) continue
+            coins += count.toLong() * price
+        }
+        if (coins <= 0 || coins > Int.MAX_VALUE) return
+        invAdd(inv, PyramidObjs.coins, coins.toInt())
+        diaries.complete(player, DiaryTask.DesertArtefact)
+        startDialogue(npc) { chatNpc(happy, "Fair Dinkum mate, Bonzer doing business with you mate.") }
+    }
+
+    /** Transcript:Simon Templeton, "Using items on him: Any Pyramid Plunder artefact". */
+    private suspend fun ProtectedAccess.sellOne(npc: Npc, artefact: ObjType) {
+        var sell = false
+        startDialogue(npc) {
+            chatNpc(neutral, "You wanna sell that mate?")
+            sell = choice2("Yes, show me the money.", true, "No, I think I'll keep it.", false)
+            if (sell) chatPlayer(happy, "Yes, show me the money.")
+        }
+        if (!sell || invDel(inv, artefact, 1).failure) return
+        invAdd(inv, PyramidObjs.coins, PyramidObjs.artefacts.getValue(artefact))
+        diaries.complete(player, DiaryTask.DesertArtefact)
+        startDialogue(npc) { chatNpc(happy, "Cheers mate!") }
+    }
+
     private suspend fun ProtectedAccess.simon(npc: Npc) {
+        if (heldArtefacts().isNotEmpty()) {
+            sellArtefacts(npc)
+            return
+        }
         val tops = invTotal(inv, PyramidObjs.top)
         var sell = false
         // Authored (not Wiki transcript): short lines in Simon's voice.

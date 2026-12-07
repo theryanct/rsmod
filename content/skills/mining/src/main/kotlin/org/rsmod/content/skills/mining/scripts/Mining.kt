@@ -177,6 +177,11 @@ constructor(
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3295 && c.z in 3358..3375) {
             diaries.complete(player, DiaryTask.VarrockIron)
         }
+        // Western Provinces Easy: "Mine some Iron Ore near Piscatoris." (Wiki: the Piscatoris mine;
+        // its three iron rocks at 2337-2339 x 3639-3640, and their approach tiles).
+        if (ore.isType(mining_objs.iron_ore) && c.x in 2330..2346 && c.z in 3632..3647) {
+            diaries.complete(player, DiaryTask.WesternIron)
+        }
         // Karamja Easy: "Mine some gold from the rocks on the north-west peninsula of Karamja."
         // (the map's four gold rocks at 2731-2734 x 3223-3227, and their approach tiles).
         if (ore.isType(mining_objs.gold_ore) && c.x in 2726..2740 && c.z in 3218..3232) {
@@ -186,6 +191,17 @@ constructor(
         // Quest Helper's 1275,3817).
         if (ore.isType(mining_objs.iron_ore) && c.level == 0 && c.x in 1260..1290 && c.z in 3805..3830) {
             diaries.complete(player, DiaryTask.KourendIron)
+        }
+        // Wilderness Easy: "Mine some Iron ore in the Wilderness." (surface x 2944-3391 z 3520-3967,
+        // or its dungeons z 9920-10367; Quest Helper's rocks are at 3104,3570).
+        val wild = c.x in 2944..3391 && (c.z in 3520..3967 || c.z in 9920..10367)
+        if (ore.isType(mining_objs.iron_ore) && wild) {
+            diaries.complete(player, DiaryTask.WildernessIron)
+        }
+        // Desert Easy: "Mine 5 clay in the north-eastern desert." (the Wiki links the Uzer mine;
+        // Quest Helper's rocks at 3420,3163; authored bounds around them).
+        if (ore.isType(mining_objs.clay) && c.x in 3405..3440 && c.z in 3150..3180) {
+            diaries.progress(player, DiaryTask.DesertClay, need = 5)
         }
         rollVarrockArmour(ore, xp)
         rollCompanionOre(ore)

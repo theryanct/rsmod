@@ -59,12 +59,8 @@ public class AchievementDiaries @Inject constructor() {
      */
     public fun progress(player: Player, task: DiaryTask, need: Int) {
         if (isDone(player, task)) return
-        val slot = COUNTED.indexOf(task)
-        require(slot >= 0) { "$task has no counter slot" }
-        val shift = slot * COUNTER_BITS
-        val value = player.vars[DiaryVarps.counts]
-        val count = minOf(need, ((value ushr shift) and COUNTER_MASK) + 1)
-        VarPlayerIntMapSetter.set(player, DiaryVarps.counts, (value and (COUNTER_MASK shl shift).inv()) or (count shl shift))
+        val count = minOf(need, readSlot(player, task) + 1)
+        writeSlot(player, task, count)
         if (count >= need) complete(player, task)
     }
 
@@ -75,20 +71,38 @@ public class AchievementDiaries @Inject constructor() {
     public fun progressPart(player: Player, task: DiaryTask, part: Int) {
         if (isDone(player, task)) return
         require(part in 0 until COUNTER_BITS) { "part $part" }
-        val slot = COUNTED.indexOf(task)
-        require(slot >= 0) { "$task has no counter slot" }
-        val shift = slot * COUNTER_BITS
-        val value = player.vars[DiaryVarps.counts]
-        val mask = ((value ushr shift) and COUNTER_MASK) or (1 shl part)
-        VarPlayerIntMapSetter.set(player, DiaryVarps.counts, (value and (COUNTER_MASK shl shift).inv()) or (mask shl shift))
+        val mask = readSlot(player, task) or (1 shl part)
+        writeSlot(player, task, mask)
         if (mask == COUNTER_MASK) complete(player, task)
     }
 
     /** A counted task's steps so far (tests). */
     public fun progressOf(player: Player, task: DiaryTask): Int {
+        if (task !in COUNTED) return 0
+        return readSlot(player, task)
+    }
+
+    /**
+     * A [COUNTED] task's 4-bit slot: slot N lives in counts varp N / 8 (`diary_counts`, then
+     * `diary_counts2`), bits (N % 8) * 4. Slots 0-7 are where they always were (saves load as-is).
+     */
+    private fun slotOf(task: DiaryTask): Pair<VarpType, Int> {
         val slot = COUNTED.indexOf(task)
-        if (slot < 0) return 0
-        return (player.vars[DiaryVarps.counts] ushr (slot * COUNTER_BITS)) and COUNTER_MASK
+        require(slot >= 0) { "$task has no counter slot" }
+        val varp = DiaryVarps.countVarps.getOrNull(slot / SLOTS_PER_VARP)
+        checkNotNull(varp) { "$task: counter slot $slot is past the counts varps" }
+        return varp to (slot % SLOTS_PER_VARP) * COUNTER_BITS
+    }
+
+    private fun readSlot(player: Player, task: DiaryTask): Int {
+        val (varp, shift) = slotOf(task)
+        return (player.vars[varp] ushr shift) and COUNTER_MASK
+    }
+
+    private fun writeSlot(player: Player, task: DiaryTask, value: Int) {
+        val (varp, shift) = slotOf(task)
+        val old = player.vars[varp]
+        VarPlayerIntMapSetter.set(player, varp, (old and (COUNTER_MASK shl shift).inv()) or (value shl shift))
     }
 
     /** The one done-check (tab, journal, recount, reward): a varbit task's value reached its target. */
@@ -153,8 +167,13 @@ public class AchievementDiaries @Inject constructor() {
         private const val BITS = 32
         private const val COUNTER_BITS = 4
         private const val COUNTER_MASK = (1 shl COUNTER_BITS) - 1
+        private const val SLOTS_PER_VARP = 32 / COUNTER_BITS
 
-        /** Varp-bit tasks counted in `diary_counts` (never reorder: slots are saved). */
+        /** How many [COUNTED] tasks the counts varps hold (tests). */
+        public val COUNTER_CAPACITY: Int
+            get() = DiaryVarps.countVarps.size * SLOTS_PER_VARP
+
+        /** Varp-bit tasks counted in `diary_counts` (never reorder or insert: slots are saved; append only, 8 slots per counts varp). */
         public val COUNTED: List<DiaryTask> =
             listOf(
                 DiaryTask.FremennikRockCrabs,
@@ -162,6 +181,9 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.KandarinFlax,
                 // A part mask, not a count (progressPart).
                 DiaryTask.KandarinElementals,
+                DiaryTask.WildernessSpiderEggs,
+                DiaryTask.DesertClay,
+                DiaryTask.DesertPotatoCacti,
             )
     }
 }
@@ -207,6 +229,12 @@ public enum class DiaryRegion(
         "Speak to Sir Rebral in the courtyard of the White Knights' Castle to claim your reward.",
         areaIndex = 2,
     ),
+    // areaIndex 10: cs2 proc diary_completion_info (2200)'s switch, case 10 -> western_easy_count.
+    Western(
+        "Western Provinces",
+        "Speak to the Elder Gnome child in the Tree Gnome Stronghold to claim your reward.", // Authored (not Wiki).
+        areaIndex = 10,
+    ),
     Karamja(
         "Karamja",
         "Speak to Pirate Jackie the Fruit in Brimhaven to claim your reward.",
@@ -228,6 +256,30 @@ public enum class DiaryRegion(
         // Authored (not Wiki).
         "Speak to Elise in the Kourend Castle courtyard to claim your reward.",
         areaIndex = 11,
+    ),
+    // areaIndex 9: cs2 proc diary_completion_info (2200)'s switch, case 9 -> wilderness_easy_count
+    // (tools/cache-check/cs2_dump.py <cache> 2200).
+    Wilderness(
+        "Wilderness",
+        // Authored (not Wiki).
+        "Speak to the Lesser Fanatic in Edgeville to claim your reward.",
+        areaIndex = 9,
+    ),
+    // areaIndex 7: diary_completion_info (2200) reads morytania_easy_count in the 8th case block,
+    // between Lumbridge (6) and Varrock (8) in the game's diary order.
+    Morytania(
+        "Morytania",
+        // Authored (not Wiki).
+        "Speak to Le-Sabrè near Canifis to claim your reward.",
+        areaIndex = 7,
+    ),
+    // areaIndex 5: diary_completion_info (2200)'s switch table maps case 5 to the block reading
+    // desert_easy_count.
+    Desert(
+        "Desert",
+        // Authored (not Wiki).
+        "Speak to Jarr at the Shantay Pass to claim your reward.",
+        areaIndex = 5,
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
@@ -301,6 +353,18 @@ public enum class DiaryTask(
     FaladorStrut(DiaryRegion.Falador, DiaryTier.Easy, 8, "Repair a broken strut in the Motherlode Mine."),
     FaladorSecurityBook(DiaryRegion.Falador, DiaryTier.Easy, 9, "Claim a security book from the Security guard at Port Sarim jail."),
     FaladorBluriteLimbs(DiaryRegion.Falador, DiaryTier.Easy, 10, "Smith some Blurite Limbs on Doric's anvil."),
+    // Western Provinces Easy (Wiki order and text; real bits 1-11 per Quest Helper WesternEasy).
+    WesternLongtail(DiaryRegion.Western, DiaryTier.Easy, 1, "Catch a Copper Longtail."),
+    WesternPestControl(DiaryRegion.Western, DiaryTier.Easy, 2, "Complete a novice game of Pest Control."),
+    WesternIron(DiaryRegion.Western, DiaryTier.Easy, 3, "Mine some Iron Ore near Piscatoris."),
+    WesternGnomeAgility(DiaryRegion.Western, DiaryTier.Easy, 4, "Complete a lap of the Gnome agility course."),
+    WesternGnomeball(DiaryRegion.Western, DiaryTier.Easy, 5, "Score a goal in a Gnomeball match."),
+    WesternChompyHat(DiaryRegion.Western, DiaryTier.Easy, 6, "Claim any Chompy bird hat from Rantz."),
+    WesternPestTeleport(DiaryRegion.Western, DiaryTier.Easy, 7, "Teleport to Pest Control using the Minigame Teleport."),
+    WesternSwampToad(DiaryRegion.Western, DiaryTier.Easy, 8, "Collect a swamp toad at the Gnome Stronghold."),
+    WesternBrimstail(DiaryRegion.Western, DiaryTier.Easy, 9, "Have Brimstail teleport you to the Essence Mine."),
+    WesternOakShortbow(DiaryRegion.Western, DiaryTier.Easy, 10, "Fletch an Oak Shortbow in the Gnome Stronghold."),
+    WesternTerrorbird(DiaryRegion.Western, DiaryTier.Easy, 11, "Kill a Terrorbird in the Terrorbird enclosure."),
     // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
     // KaramjaEasy); [bit] only orders them (synthetic taskBits).
     KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),
@@ -348,7 +412,44 @@ public enum class DiaryTask(
     KourendPoh(DiaryRegion.Kourend, DiaryTier.Easy, 9, "Enter your Player Owned House from Hosidius."),
     KourendShayzienAgility(DiaryRegion.Kourend, DiaryTier.Easy, 10, "Do a lap of either tier of the Shayzien Agility Course."),
     KourendStrengthPotion(DiaryRegion.Kourend, DiaryTier.Easy, 11, "Create a Strength potion in the Lovakengj Pub."),
-    KourendTrout(DiaryRegion.Kourend, DiaryTier.Easy, 12, "Fish a Trout from the River Molch.");
+    KourendTrout(DiaryRegion.Kourend, DiaryTier.Easy, 12, "Fish a Trout from the River Molch."),
+    // Wilderness Easy (Wiki order; real bits 1-12 per Quest Helper WildernessEasy).
+    WildernessLowAlch(DiaryRegion.Wilderness, DiaryTier.Easy, 1, "Cast Low Alchemy at the Fountain of Rune."),
+    WildernessLever(DiaryRegion.Wilderness, DiaryTier.Easy, 2, "Enter the Wilderness from the Ardougne or Edgeville lever."),
+    WildernessChaosAltar(DiaryRegion.Wilderness, DiaryTier.Easy, 3, "Pray at the Chaos Altar in the Western Wilderness."),
+    WildernessChaosTemple(DiaryRegion.Wilderness, DiaryTier.Easy, 4, "Enter the Chaos Runecrafting temple."),
+    WildernessMammoth(DiaryRegion.Wilderness, DiaryTier.Easy, 5, "Kill a Mammoth in the Wilderness."),
+    WildernessEarthWarrior(DiaryRegion.Wilderness, DiaryTier.Easy, 6, "Kill an Earth Warrior in the Wilderness beneath Edgeville."),
+    WildernessDemonicRuins(DiaryRegion.Wilderness, DiaryTier.Easy, 7, "Restore some prayer points at the demonic ruins."),
+    WildernessKbdLair(DiaryRegion.Wilderness, DiaryTier.Easy, 8, "Enter the King Black Dragon's lair."),
+    WildernessSpiderEggs(DiaryRegion.Wilderness, DiaryTier.Easy, 9, "Collect 5 Red spiders' eggs from the Wilderness."),
+    WildernessIron(DiaryRegion.Wilderness, DiaryTier.Easy, 10, "Mine some Iron ore in the Wilderness."),
+    WildernessAbyss(DiaryRegion.Wilderness, DiaryTier.Easy, 11, "Have the Mage of Zamorak teleport you to the Abyss."),
+    WildernessTeamCape(DiaryRegion.Wilderness, DiaryTier.Easy, 12, "Equip any team cape in the Wilderness."),
+    // Morytania Easy (Wiki order; real bits 1-11 per Quest Helper MorytaniaEasy).
+    MorytaniaSnelm(DiaryRegion.Morytania, DiaryTier.Easy, 1, "Craft any Snelm from scratch in Morytania."),
+    MorytaniaThinSnail(DiaryRegion.Morytania, DiaryTier.Easy, 2, "Cook a thin Snail on the Port Phasmatys range."),
+    MorytaniaMazchna(DiaryRegion.Morytania, DiaryTier.Easy, 3, "Get a slayer task from the Slayer Master in Canifis."),
+    MorytaniaBanshee(DiaryRegion.Morytania, DiaryTier.Easy, 4, "Kill a Banshee in the Slayer Tower."),
+    MorytaniaSbott(DiaryRegion.Morytania, DiaryTier.Easy, 5, "Have Sbott in Canifis tan something for you."),
+    MorytaniaSwamp(DiaryRegion.Morytania, DiaryTier.Easy, 6, "Enter Mort Myre Swamp."),
+    MorytaniaGhoul(DiaryRegion.Morytania, DiaryTier.Easy, 7, "Kill a Ghoul."),
+    MorytaniaScarecrow(DiaryRegion.Morytania, DiaryTier.Easy, 8, "Place a Scarecrow in the Morytania flower patch."),
+    MorytaniaEctofuntus(DiaryRegion.Morytania, DiaryTier.Easy, 9, "Offer some bonemeal at the Ectofuntus."),
+    MorytaniaWerewolf(DiaryRegion.Morytania, DiaryTier.Easy, 10, "Kill a werewolf in its human form using the Wolfbane Dagger."),
+    MorytaniaGrotto(DiaryRegion.Morytania, DiaryTier.Easy, 11, "Restore your prayer points at the nature altar."),
+    // Desert Easy (Wiki order; real bits 1-11 per Quest Helper DesertEasy).
+    DesertWarbler(DiaryRegion.Desert, DiaryTier.Easy, 1, "Catch a Golden Warbler."),
+    DesertClay(DiaryRegion.Desert, DiaryTier.Easy, 2, "Mine 5 clay in the north-eastern desert."),
+    DesertKalphiteHive(DiaryRegion.Desert, DiaryTier.Easy, 3, "Enter the Kalphite Hive."),
+    DesertRobes(DiaryRegion.Desert, DiaryTier.Easy, 4, "Enter the Desert with a set of desert robes equipped."),
+    DesertVulture(DiaryRegion.Desert, DiaryTier.Easy, 5, "Kill a Vulture."),
+    DesertNardahHerb(DiaryRegion.Desert, DiaryTier.Easy, 6, "Have the Nardah Herbalist clean a herb for you."),
+    DesertPotatoCacti(DiaryRegion.Desert, DiaryTier.Easy, 7, "Collect 5 Potato Cacti from the Kalphite Hive."),
+    DesertArtefact(DiaryRegion.Desert, DiaryTier.Easy, 8, "Sell some artefacts to Simon Templeton."),
+    DesertSarcophagus(DiaryRegion.Desert, DiaryTier.Easy, 9, "Open the Sarcophagus in the first room of Pyramid Plunder."),
+    DesertCactus(DiaryRegion.Desert, DiaryTier.Easy, 10, "Cut a desert cactus open to fill a waterskin."),
+    DesertCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by magic carpet.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

@@ -3,6 +3,8 @@ package org.rsmod.content.skills.fletching
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.fletchingLvl
@@ -38,7 +40,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class Fletching
 @Inject
-constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) : PluginScript() {
+constructor(
+    private val objTypes: ObjTypeList,
+    private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         val byPair = LinkedHashMap<Pair<String, String>, MutableList<Recipe>>()
         for (recipe in FletchingData.recipes) {
@@ -221,6 +227,12 @@ constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) 
         invAdd(inv, product, made)
         statAdvance(stats.fletching, xp * xpMods.get(player, stats.fletching))
         spam("You make ${if (made > 1) "$made x " else ""}${productName(recipe)}.")
+        // Western Provinces Easy: "Fletch an Oak Shortbow in the Gnome Stronghold." (Quest Helper
+        // WesternEasy's stronghold zone, 2376-2498 x 3391-3523).
+        val c = player.coords
+        if (recipe.product == OAK_SHORTBOW && c.x in 2376..2498 && c.z in 3391..3523) {
+            diaries.complete(player, DiaryTask.WesternOakShortbow)
+        }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && unitsPerAction(recipe) > 0) {
@@ -261,6 +273,7 @@ constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) 
         const val CHISEL = "chisel"
         const val BRUTAL_PREFIX = "zogre_brutal_"
         const val COMP_BOW = "unstrung_zogre_bow"
+        const val OAK_SHORTBOW = "oak_shortbow"
 
         /** The Birds and the Wasps: Bea asks for darts at this `baw` stage (BirdsAndWasps.kt). */
         const val BAW_DARTS_STAGE = 45

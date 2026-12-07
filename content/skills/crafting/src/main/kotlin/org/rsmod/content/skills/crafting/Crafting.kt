@@ -273,6 +273,13 @@ constructor(
         if (recipe.station == Station.Oven && recipe.product == "bowl_empty" && c.x in 3077..3090 && c.z in 3402..3414) {
             diaries.complete(player, DiaryTask.VarrockBowl)
         }
+        // Morytania Easy: "Craft any Snelm from scratch in Morytania." Simplified: chiselled inside
+        // Morytania (authored bounds: east of the Salve, surface and its dungeons); the shell's snail
+        // kill isn't tracked.
+        val inMorytania = c.x in 3392..3903 && (c.z in 3136..3583 || c.z in 9536..9983)
+        if (recipe.product.startsWith("snelm_") && inMorytania) {
+            diaries.complete(player, DiaryTask.MorytaniaSnelm)
+        }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && maxActions(recipe) > 0) {

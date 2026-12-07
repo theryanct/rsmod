@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.NpcDropReach
 import org.rsmod.api.death.NpcDropRolls
 import org.rsmod.api.death.NpcDropsEvent
 import org.rsmod.api.npc.events.NpcHitEvents
@@ -287,6 +288,7 @@ constructor(
         }
         onEvent<NpcDropsEvent> { bossOf(npc)?.takeIf { it.kcMessage }?.let { killCount(hero, it) } }
         NpcDropRolls.register { npc, hero -> if (bossOf(npc) != null) hero.bossDropMultiplier else 1 }
+        NpcDropReach.register { npc -> bossOf(npc) != null }
         PlayerHitModifiers.register { target ->
             if (!isFromNpc) return@register
             val slot = sourceSlot ?: return@register

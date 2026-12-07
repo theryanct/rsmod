@@ -3,6 +3,9 @@ package org.rsmod.content.quests.bigchompy
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -81,6 +84,7 @@ constructor(
     private val locRepo: LocRepository,
     private val random: GameRandom,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(BigChompy::class.java, "big_chompy") }
 
@@ -529,6 +533,13 @@ constructor(
         }
         npcRepo.add(chompy, CHOMPY_TICKS)
         chompy.say("Sqwirk!")
+        // Western banner 1 perk (Wiki Western Provinces Diary, Easy): a 25% chance of two chompy
+        // birds appearing when hunting (after the quest; the Easy tier complete).
+        if (state >= COMPLETE && diaries.tierComplete(player, DiaryRegion.Western, DiaryTier.Easy) && random.of(0, 3) == 0) {
+            val second = Npc(npcTypes[BcNpcs.chompy], at.translate(-1, 0))
+            npcRepo.add(second, CHOMPY_TICKS)
+            second.say("Sqwirk!")
+        }
     }
 
     private fun ogreBowsOnly(hit: HitBuilder) {

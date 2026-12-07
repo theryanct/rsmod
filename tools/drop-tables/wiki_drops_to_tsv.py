@@ -263,6 +263,15 @@ def infobox_versions(text):
 def fmt_entry(e): return f"{e[0]}\t{e[1]}\t{e[2]}\t{int(e[3])}"
 
 
+# Ryan (12-06): chest uniques moved to the boss's own drop (no chests, no keys). Wiki page ->
+# extra tertiary rows (obj id, min, max, noted, rate): the chest's 1/118 rolled independently of
+# the boss table, so it doesn't reshape the main table.
+EXTRA_TERTIARY = {
+    "Obor": [((20756, 1, 1, False), Fraction(1, 118))],  # hillgiant_boss_club, Chest (Obor's lair)
+    "Bryophyta": [((22372, 1, 1, False), Fraction(1, 118))],  # gb_moss_essence, Chest (Bryophyta's lair)
+}
+
+
 def write_table(w, always, main, tertiary, title):
     total = sum(r for k, _, r in main)
     if total > 1:
@@ -321,6 +330,7 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
             if not npcs: continue
             wildy_before = stats["wilderness_only"]
             a, m, t = build_table(by_dv[dv], title)
+            t = t + EXTRA_TERTIARY.get(title, [])
             only_wildy = stats["wilderness_only"] > wildy_before and not (a or m or t)
             if not only_wildy and not (a or m) and (unexpanded or not t):
                 # The main table lives in a template we could not expand: emit no table so the npc
