@@ -6772,7 +6772,7 @@ coords = '0_42_58_9_43'
 # Hunting expert (Rellekka Hunter area)
 [[spawn]]
 npc = 'hunting_polar_information'
-coords = '0_42_59_22_53'
+coords = '0_42_59_15_58' # snapped from 0_42_59_22_53: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 # Fishing spot (frog spawn, eels)
 [[spawn]]
