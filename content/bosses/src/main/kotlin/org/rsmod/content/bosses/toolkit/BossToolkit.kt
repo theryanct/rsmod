@@ -248,6 +248,69 @@ public object Bosses {
                         "He has very high defence against everything but melee.",
                     ),
             ),
+            BossDef(
+                index = 22,
+                display = "Chaos Elemental",
+                kcName = "chaos elemental",
+                npcs = listOf("chaoselemental"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Its Discord attack hits with Magic, Ranged or Melee at random: no one protection prayer stops it.",
+                        "Madness unequips your gear into empty inventory slots; a full inventory blocks it.",
+                        "Confusion teleports you a few tiles away from it.",
+                    ),
+            ),
+            BossDef(
+                index = 23,
+                display = "Chaos Fanatic",
+                kcName = "chaos fanatic",
+                npcs = listOf("chaos_fanatic"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Protect from Magic stops his red spell; ranged is his weakness.",
+                        "His green disarm spell unequips your weapon unless your inventory is full.",
+                        "Step off your tile when he throws three green orbs: they explode where they land.",
+                    ),
+            ),
+            BossDef(
+                index = 24,
+                display = "Crazy archaeologist",
+                kcName = "crazy archaeologist",
+                npcs = listOf("crazy_archaeologist"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Protect from Missiles stops his thrown books; stay out of melee range or he punches too.",
+                        "When he shouts \"Rain of knowledge!\", step off your tile: three books blast where they land.",
+                    ),
+            ),
+            BossDef(
+                index = 25,
+                display = "Scorpia",
+                kcName = "scorpia",
+                npcs = listOf("scorpia"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "She only uses melee, and her sting poisons hard: bring antipoison.",
+                        "Below half health two guardians heal her from within 3 tiles: kill them, or lure her away.",
+                    ),
+            ),
+            BossDef(
+                index = 26,
+                display = "Vet'ion",
+                kcName = "vet'ion",
+                npcs = listOf("vetion", "vetion_2"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Every attack he makes is area damage: watch for glowing tiles and step off them.",
+                        "Next to him he bashes with his shield; at half health his hellhounds make him immune until they die.",
+                        "Beaten once, he rises enraged at full health and attacks faster.",
+                    ),
+            ),
         )
 }
 
