@@ -83,6 +83,9 @@ OVERRIDES = {
     "Wanderer": ("ics_little_multi_wanderer", None),
     # Wiki tile is on a fish barrel (blocks the tile); Quest Helper talkToBarnaby 2683,3275.
     "Captain Barnaby": (None, "0_41_51_59_11"),
+    # The Dwarven Mine map (mapID 6) draws the Motherlode Mine (square 58_88) over square 48_151:
+    # pin 3116,9698 is 3756,5666 in-game (by the bank chest, 3761,5666). Percy is its only npc pin.
+    "Prospector Percy": (None, "0_58_88_44_34"),
 }
 # Extra spawns for pages whose further {{Map}} pins are distinct npc ids (the generator places a
 # page's first pin only): title -> [(npc sym, coords)], members spawns.
