@@ -19,6 +19,8 @@ import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecSpecial
+import org.rsmod.game.type.spot.SpotanimTypeList
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
@@ -52,8 +54,15 @@ constructor(
     private val seqTypes: SeqTypeList,
     private val npcList: NpcList,
     private val statTypes: StatTypeList,
+    private val spotTypes: SpotanimTypeList,
+    private val mapClock: MapClock,
 ) : PluginScript() {
     private val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
+    private val spotsByName by lazy { spotTypes.types.values.associateBy { it.internalName } }
+
+    /** Npcs underground mid-burrow, and when each may next burrow/teleport (map clock). */
+    private val relocating: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
+    private val relocateCooldown = java.util.IdentityHashMap<Npc, Int>()
 
     override fun ScriptContext.startup() {
         for (spec in BossSpecLoader.loadAll()) {
@@ -78,6 +87,8 @@ constructor(
                 if (!hit.isFromPlayer || hit.type == HitType.Typeless || npc.hitpoints <= 0 || !BossArenas.isBoss(npc)) {
                     return@register
                 }
+                // One roll per landed hit, none while she is underground or just surfaced.
+                if (npc in relocating || mapClock.cycle < (relocateCooldown[npc] ?: 0)) return@register
                 val attacker = hit.resolvePlayerSource(players)
                 val special = onHit.firstOrNull { rolls(npc, it) } ?: return@register
                 fire(spec, special, npc, attacker)
@@ -172,7 +183,7 @@ constructor(
 
     private class AttackState(var count: Int, var due: Int, var last: SpecSpecial?)
 
-    private class PendingSpecial(val spec: BossSpec, val special: SpecSpecial, val target: Player)
+    private class PendingSpecial(val spec: BossSpec, val special: SpecSpecial, val target: Player?)
 
     private fun countAttack(npc: Npc, target: Player) {
         val (spec, specials) = attackSpecials[npc.type.internalName ?: return] ?: return
@@ -201,10 +212,15 @@ constructor(
 
     private suspend fun StandardNpcAccess.runTelegraphed(p: PendingSpecial) {
         val special = p.special
+        if (special.effect == "burrow" || special.effect == "teleport") {
+            relocate(special, p.target)
+            return
+        }
         if (npc.hitpoints <= 0) return
+        val target = p.target ?: return
         // A charge that would run into a wall is not used: the other special instead (Wiki).
         val resolved =
-            if (special.effect == "charge" && chargePath(npc, p.target, special) == null) {
+            if (special.effect == "charge" && chargePath(npc, target, special) == null) {
                 attackState[npc]?.let { st ->
                     attackSpecials[npc.type.internalName ?: ""]?.second?.firstOrNull { it !== special }
                         ?.also { st.last = it }
@@ -220,8 +236,8 @@ constructor(
             if (resolved.telegraphTicks > 0) delay(resolved.telegraphTicks)
             if (npc.hitpoints <= 0) return
             when (resolved.effect) {
-                "charge" -> charge(npc, p.target, resolved)
-                "aoe_tiles" -> aoeTiles(npc, p.target, resolved)
+                "charge" -> charge(npc, target, resolved)
+                "aoe_tiles" -> aoeTiles(npc, target, resolved)
             }
         }
     }
@@ -305,15 +321,36 @@ constructor(
         BossSpecEngine.fired += "${spec.key}:${special.name}"
         when (special.effect) {
             "burrow",
-            "teleport" -> relocate(special, npc, attacker)
+            "teleport" -> {
+                relocating += npc
+                npc.queue(SpecQueues.special, 1, PendingSpecial(spec, special, attacker))
+            }
             "heal" -> heal(special, npc)
         }
     }
 
-    /** `burrow`/`teleport`: out anim, optional light dousing, drop targets, move, in anim. */
-    private fun relocate(special: SpecSpecial, npc: Npc, attacker: Player?) {
+    /**
+     * `burrow`/`teleport`: out anim (+ `out_spot`), optional light dousing, drop targets; she stays
+     * put, untargetable, for the out anim's length; then she moves, plays the in anim (+ `in_spot`)
+     * and can't burrow again for `cooldown_ticks` (Ryan 12-06: the mole re-dug at once, over and
+     * over, and the out anim never showed because the in anim replaced it on the same tick).
+     */
+    private suspend fun StandardNpcAccess.relocate(special: SpecSpecial, attacker: Player?) {
+        try {
+            relocateNow(special, attacker)
+        } finally {
+            relocating -= npc
+            val cooldown = (special.params["cooldown_ticks"] as? Number)?.toInt() ?: 0
+            relocateCooldown[npc] = mapClock.cycle + cooldown
+        }
+    }
+
+    private suspend fun StandardNpcAccess.relocateNow(special: SpecSpecial, attacker: Player?) {
+        if (npc.hitpoints <= 0) return
         val p = special.params
-        animNamed(npc, p["out_anim"])
+        val out = (p["out_anim"] as? String)?.let { seqsByName[it] }
+        out?.let { anim(it) }
+        (p["out_spot"] as? String)?.let { spotsByName[it] }?.let { spotanim(it) }
         if (p["douse_lights"] == true) {
             for (player in players) {
                 if (player.coords.level != npc.coords.level) continue
@@ -332,8 +369,16 @@ constructor(
                 .filter { it.chebyshevDistance(npc.coords) > minDistance }
         if (spots.isEmpty()) return
         npc.resetMode()
-        npc.telejump(collision, spots[random.of(spots.size)])
-        animNamed(npc, p["in_anim"])
+        npc.hideAllOps()
+        try {
+            delay((out?.tickDuration ?: 0).coerceAtLeast(1))
+            if (npc.hitpoints <= 0) return
+            npc.telejump(collision, spots[random.of(spots.size)])
+            animNamed(npc, p["in_anim"])
+            (p["in_spot"] as? String)?.let { spotsByName[it] }?.let { spotanim(it) }
+        } finally {
+            npc.showAllOps()
+        }
     }
 
     private fun heal(special: SpecSpecial, npc: Npc) {

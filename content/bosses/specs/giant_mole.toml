@@ -51,6 +51,9 @@ trigger = { on_hit_chance = 4, hp_between = [5, 50] }
 [specials.params]
 out_anim = "mole_burrow_down"
 in_anim = "mole_burrow_up"
+out_spot = "mole_mud_cloud_spotanim"   # cache spotanims beside her burrow seqs
+in_spot = "mole_mud_hole_up_spotanim"
+cooldown_ticks = 10   # Authored (manager call, Ryan 12-06): no re-dig right after surfacing; the Wiki gives no value
 min_distance = 10
 douse_lights = true
 douse_message = "Your light source has been extinguished by the mole's dirt!"
