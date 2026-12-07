@@ -241,7 +241,11 @@ def scan(path):
     declared = package_names(module_package_dirs(path))
     used = set(re.findall(r"(?<![\w.])([A-Z]\w*)", strip(src)))
     names = [u for u in used - imported - declared - BUILTIN if not u.isupper()]
-    return sorted(names) + sorted(missing_extensions(src, path))
+    # A merge that keeps both sides' import blocks: Kotlin rejects the repeat ("Conflicting
+    # import: imported name 'X' is ambiguous"), which bounced Kandarin and world's diaries.
+    lines = re.findall(r"^import [\w.]+(?: as \w+)?\s*$", src, re.M)
+    dups = sorted({f"duplicate {line.strip()}" for line in lines if lines.count(line) > 1})
+    return sorted(names) + sorted(missing_extensions(src, path)) + dups
 
 
 def changed_files(base):
