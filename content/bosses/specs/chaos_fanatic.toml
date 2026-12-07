@@ -9,7 +9,7 @@ index = 23
 display = "Chaos Fanatic"
 kc_key = "chaos fanatic"
 wiki_page = "Chaos_Fanatic"
-hooks = []
+hooks = ["spec_attacks"]
 
 [npc]
 main = "chaos_fanatic"

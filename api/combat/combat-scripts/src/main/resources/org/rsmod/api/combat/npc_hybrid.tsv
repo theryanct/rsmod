@@ -13,3 +13,7 @@ hybrid	callisto	10
 hybrid	callisto_singles	10
 hybrid	venenatis	10
 hybrid	venenatis_singles	10
+# Spec-attack Wilderness bosses (BossSpecEngine spec_attacks): their spec attack range.
+hybrid	chaoselemental	8
+hybrid	chaos_fanatic	8
+hybrid	crazy_archaeologist	8
