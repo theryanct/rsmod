@@ -324,7 +324,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.obeliskSetDestination() {
-        val picked = menu("Set the obelisk's destination", hotkeys = true, choices = OBELISKS.map { it.first } + "Cancel")
+        val picked = menu("Select Obelisk destination", hotkeys = true, choices = OBELISKS.map { it.first } + "Cancel")
         if (picked !in OBELISKS.indices) return
         VarPlayerIntMapSetter.set(player, PohObeliskVarps.destination, picked + 1)
         mes("The obelisk will now take you to ${OBELISKS[picked].first}.") // Authored.
