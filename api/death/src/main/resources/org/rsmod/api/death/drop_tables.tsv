@@ -6783,6 +6783,42 @@ sharedref	rdt	1	128
 table	7546	# Scavenger runt
 always	526	1	1	0	# bones
 
+table	6615	# Scorpia
+# Hand-added 2026-12-07 (world, Scorpia boss) from the Wiki table (main sums to 128/128); pre-roll shards as independent 1/256 rolls; the pet rolls in pets.tsv.
+tertiary	11930	1	1	0	1	256	# odium_shard3
+tertiary	11933	1	1	0	1	256	# malediction_shard3
+main	1391	5	8	1	6	128	# battlestaff
+main	1319	1	1	0	5	128	# rune_2h_sword
+main	1275	1	1	0	5	128	# rune_pickaxe
+main	1201	1	1	0	5	128	# rune_kiteshield
+main	1113	1	1	0	4	128	# rune_chainbody
+main	1079	1	1	0	4	128	# rune_platelegs
+main	1333	1	1	0	4	128	# rune_scimitar
+main	1347	1	1	0	4	128	# rune_warhammer
+main	1407	1	1	0	4	128	# mystic_earth_staff
+main	4091	1	1	0	1	128	# mystic_robe_top
+main	4093	1	1	0	1	128	# mystic_robe_bottom
+main	4587	1	1	0	1	128	# dragon_scimitar
+main	7158	1	1	0	1	128	# dragon_2h_sword
+main	560	100	150	0	8	128	# deathrune
+main	565	100	150	0	8	128	# bloodrune
+main	562	150	200	0	8	128	# chaosrune
+main	213	10	15	1	5	128	# unidentified_kwuarm
+main	217	10	15	1	5	128	# unidentified_dwarf_weed
+main	219	10	15	1	5	128	# unidentified_torstol
+main	3051	4	7	1	5	128	# unidentified_snapdragon
+main	1619	15	20	1	6	128	# uncut_ruby
+main	1617	10	15	1	4	128	# uncut_diamond
+main	451	3	3	1	4	128	# runite_ore
+main	19582	30	50	0	4	128	# dragon_javelin_head
+main	9194	6	10	0	2	128	# xbows_bolt_tips_onyx
+main	995	25002	34962	0	7	128	# coins
+main	24592	15	25	1	5	128	# blighted_anglerfish
+main	24598	5	5	1	5	128	# blighted_4dose2restore
+main	24251	2	2	0	2	128	# tablet_wildycrabs
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	13459	1	1	0	1	18	# arceuus_corpse_scorpion_initial
+tertiary	2722	1	1	0	1	100	# trail_clue_hard_map001
 table	6616	# Scorpia's offspring (monster)
 tertiary	13459	1	1	0	1	25	# arceuus_corpse_scorpion_initial
 
