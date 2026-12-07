@@ -31,8 +31,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * on atjun_med_reward), and the blocked tasks' stubs (BACKLOG; never credited):
  * - "Charter the Lady of the Waves from Cairn Isle to Port Khazard." (Seravel and the ship aren't built)
  * - "Exchange gems for a machete." (Safta Doc's trade needs the cleanup's trading sticks)
- * - "Chop the vines ...", "Cross the lava ..." and "Climb the stairs within Brimhaven Dungeon."
- *   (the dungeon's entrance, Saniboch's fee, the vines, stepping stones and stairs aren't built)
+ *
+ * The Brimhaven Dungeon tasks (vines, lava stepping stones) are hooked in the brimhaven-dungeon
+ * module's BrimhavenDungeon, the stairs in TransportFallback.
  */
 class KaramjaMediumScript
 @Inject
@@ -44,9 +45,6 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         onLocOpLabel(locTypes, KaramjaMediumLocs.mine_ladder, "Climb-up") { telejumpNear(MINE_SURFACE, radius = 1) }
         logger.info { "diary task KaramjaLadyOfTheWaves blocked: Seravel's tickets and the Lady of the Waves aren't built" }
         logger.info { "diary task KaramjaMachete blocked: Safta Doc's machete trade (Tai Bwo Wannai trading sticks) isn't built" }
-        logger.info { "diary task KaramjaVines blocked: Brimhaven Dungeon (Saniboch's entrance, the vines) isn't built" }
-        logger.info { "diary task KaramjaLava blocked: Brimhaven Dungeon's western stepping stones aren't built" }
-        logger.info { "diary task KaramjaStairs blocked: Brimhaven Dungeon (entrance, stairs) isn't built" }
     }
 
     /** The hole only shows with the medium reward claimed; the check guards a stale client. */

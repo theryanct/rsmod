@@ -37,6 +37,7 @@ dependencies {
     // Lumbridge & Draynor diary: Hans + Mikasi (LumbridgeDiaryEasyTest).
     integrationImplementation(projects.content.areas.city.lumbridge)
     integrationImplementation(projects.content.generic.genericLocs)
+    integrationImplementation(projects.content.areas.misc.brimhavenDungeon)
     // Varrock diary: the Lumber Yard's dying tree (VarrockDiaryEasyTest).
     integrationImplementation(projects.content.skills.woodcutting)
     // Falador Easy blurite limbs at Doric's anvil (FaladorDiaryEasyTest).
