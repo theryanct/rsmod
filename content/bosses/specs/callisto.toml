@@ -85,8 +85,8 @@ spawn_mode = "on_entry"
 requires = { diary = "wilderness_medium", diary_live = false }
 entry = { kind = "loc_op", target = "wild_callisto_entrance01", op = "Enter", land = [3359, 10336, 0], message = "You enter Callisto's Den." }
 # Simplified: OSRS drops the player at one of three Escape Caves points; here, beside the entrance.
-exit = { kind = "loc_op", target = "wild_callisto_exit01", op = "Exit", land = [3292, 3851, 0] }
-safe_logout = [3292, 3851, 0]
+exit = { kind = "loc_op", target = "wild_callisto_exit01", op = "Exit", land = [3293, 3848, 0] }
+safe_logout = [3293, 3848, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = false
 

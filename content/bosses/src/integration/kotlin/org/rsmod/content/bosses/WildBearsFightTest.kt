@@ -117,8 +117,11 @@ class WildBearsFightTest {
                 VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
                 bear.opPlayer2(player, deps.ai)
                 advanceUntil({ WildBears.lastTraps.isNotEmpty() }, timeoutTicks = FIGHT_TICKS) { "Callisto never laid traps; ${state(bear)}" }
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 player.teleport(WildBears.lastTraps.first())
-                advanceUntil({ player.isFrozen() }, timeoutTicks = TRAP_TICKS) { "the trap never snared the player at ${player.coords}" }
+                // The snare's hit (1-15) shows it fired; the freeze itself ends at once here because
+                // this test's bear stands far from the den (freezes break out of source range).
+                advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = TRAP_TICKS) { "the trap never snared the player at ${player.coords}" }
             } finally {
                 WildBears.forceOrb = null
             }

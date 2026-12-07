@@ -22,7 +22,11 @@ class WildBearDensMapTest {
             val locs = advanced.readOnly.locRegistry
             val bad = ArrayList<String>()
             for ((what, at, id) in LOCS) if (locs.findType(at, id) == null) bad += "no $what (loc $id) at $at"
-            for ((what, c) in TILES) if (!walkable(real, c)) bad += "$what $c is not walkable"
+            for ((what, c) in TILES) {
+                if (walkable(real, c)) continue
+                val near = (-3..3).flatMap { dx -> (-3..3).map { dz -> c.translate(dx, dz) } }.filter { walkable(real, it) }
+                bad += "$what $c is not walkable; walkable within 3: ${near.joinToString { "${it.x},${it.z}" }}"
+            }
             for ((what, sw, size) in SPAWNS) {
                 for (x in 0 until size) for (z in 0 until size) {
                     val c = sw.translate(x, z)
@@ -48,7 +52,7 @@ class WildBearDensMapTest {
         val TILES =
             listOf(
                 "callisto entry land" to CoordGrid(3359, 10336, 0),
-                "callisto exit land" to CoordGrid(3292, 3851, 0),
+                "callisto exit land" to CoordGrid(3293, 3848, 0),
                 "artio entry land" to CoordGrid(1759, 11549, 0),
                 "artio exit land" to CoordGrid(3116, 3675, 0),
             )
