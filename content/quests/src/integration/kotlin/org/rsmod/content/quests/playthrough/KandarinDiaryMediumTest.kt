@@ -19,7 +19,6 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
-import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.farming.Farming
 import org.rsmod.content.skills.farming.FarmingClock
@@ -37,7 +36,8 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * Kandarin Medium (skilling 2026-12-06). Each task runs through its REAL hook; the region's task
  * varps (`kandarin_achievement_diary`, Quest Helper KandarinMedium bits 12-25) must then hold
- * exactly that task's bit. Barbarian Assault is a Ryan-style stand-in (2026-12-06, talking
+ * exactly that task's bit. The Barbarian course lap (bit 12) is checked by the agility module's
+ * AgilityCourseRunnerTest, which runs the real lap. Barbarian Assault is a Ryan-style stand-in (2026-12-06, talking
  * to Captain Cain); the claim tests set the bits as a finished diary would.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -52,6 +52,14 @@ class KandarinDiaryMediumTest {
     private fun PlaythroughBuilder.expectNoBits() {
         server("no Kandarin task bits") { p ->
             assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Kandarin), "bits")
+        }
+    }
+
+    /** Only the Medium tier's bits (12-25): a bass catch can also net an Easy-tier mackerel. */
+    private fun PlaythroughBuilder.expectMediumBits(vararg bits: Int) {
+        server("Kandarin medium bits == ${bits.toList()}") { p ->
+            val medium = AchievementDiaries().taskBits(p, DiaryRegion.Kandarin) and ALL_MEDIUM
+            assertEquals(bits.fold(0L) { m, b -> m or (1L shl b) }, medium, "medium bits")
         }
     }
 
@@ -71,29 +79,6 @@ class KandarinDiaryMediumTest {
                 *scripts, block = block,
             )
         )
-
-    @Test
-    fun GameTestState.`12 a lap of the barbarian agility course`() = task(Agility::class) {
-        setLevel("agility", 35)
-        standAt(ROPESWING_TAKEOFF, teleport = true)
-        locOp("obstical_ropeswing1", "Swing-on", near = ROPESWING, radius = 6)
-        idle(8)
-        locOp("barbarian_log_balance1", "Walk-across", near = LOG, radius = 3)
-        idle(14)
-        locOp("agility_obstical_net_barbarian", "Climb-over", near = NET, radius = 3)
-        idle(5)
-        locOp("balancing_ledge1", "Walk-across", near = LEDGE, radius = 3)
-        idle(8)
-        // Down the generic ladder by the ledge: test setup puts the player at the first wall.
-        standAt(WALL_1_WEST, teleport = true)
-        locOp("castlecrumbly1", "Climb-over", near = WALL_1, radius = 2)
-        idle(4)
-        locOp("castlecrumbly1", "Climb-over", near = WALL_2, radius = 2)
-        idle(4)
-        locOp("castlecrumbly1", "Climb-over", near = WALL_3, radius = 2)
-        idle(4)
-        expectOnlyBit(12)
-    }
 
     @Test
     fun GameTestState.`13 a superantipoison from scratch in seers' village`() = task(Herblore::class) {
@@ -167,7 +152,7 @@ class KandarinDiaryMediumTest {
     fun GameTestState.`14 entering the ranging guild`() = task(KandarinMediumScript::class) {
         setLevel("ranged", 40)
         standAt(KandarinMediumScript.RANGING_GUILD_OUTSIDE, teleport = true)
-        locOp("ranging_guild_door", "Open", near = RANGING_GUILD_DOOR, radius = 2)
+        locOp("ranging_guild_door", "Open", near = RANGING_GUILD_DOOR, radius = 2, side = Side.North)
         idle(3)
         expectNear(KandarinMediumScript.RANGING_GUILD_INSIDE, radius = 0)
         expectOnlyBit(14)
@@ -177,7 +162,7 @@ class KandarinDiaryMediumTest {
     fun GameTestState.`the ranging guild door refuses below 40 ranged`() = task(KandarinMediumScript::class) {
         setLevel("ranged", 39)
         standAt(KandarinMediumScript.RANGING_GUILD_OUTSIDE, teleport = true)
-        locOp("ranging_guild_door", "Open", near = RANGING_GUILD_DOOR, radius = 2)
+        locOp("ranging_guild_door", "Open", near = RANGING_GUILD_DOOR, radius = 2, side = Side.North)
         idle(3)
         expectNear(KandarinMediumScript.RANGING_GUILD_OUTSIDE, radius = 0)
         expectNoBits()
@@ -193,11 +178,11 @@ class KandarinDiaryMediumTest {
         idle(300)
         expectCarrying("raw_bass")
         expectSteps(DiaryTask.KandarinBass, 0b01)
-        expectNoBits()
+        expectMediumBits()
         useOnLoc("raw_bass", "range", near = CATHERBY_RANGE, radius = 10, expectDialogue = true)
         idle(200)
         expectCarrying("bass")
-        expectOnlyBit(16)
+        expectMediumBits(16)
     }
 
     @Test
@@ -249,6 +234,7 @@ class KandarinDiaryMediumTest {
         try {
             task(Farming::class) {
                 setLevel("farming", 26)
+                server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
                 give("rake")
                 give("dibber")
                 give("limpwurt_seed")
@@ -294,7 +280,7 @@ class KandarinDiaryMediumTest {
 
     @Test
     fun GameTestState.`a fire giant outside the waterfall dungeon sets nothing`() = task(KandarinMediumScript::class) {
-        npcKilled("firegiant3", at = BRIMHAVEN_FIRE_GIANT)
+        npcKilled("firegiant3", at = OTHER_FIRE_GIANT)
         expectNoBits()
     }
 
@@ -429,16 +415,6 @@ class KandarinDiaryMediumTest {
         const val ALL_MEDIUM = 0x3FFF000
         const val ALL_EASY_AND_MEDIUM = ALL_EASY or ALL_MEDIUM
 
-        // Barbarian Outpost course (agility.tsv rows and the map's locs).
-        val ROPESWING = CoordGrid(2551, 3550, 0)
-        val ROPESWING_TAKEOFF = CoordGrid(2551, 3555, 0)
-        val LOG = CoordGrid(2550, 3546, 0)
-        val NET = CoordGrid(2538, 3545, 0)
-        val LEDGE = CoordGrid(2535, 3547, 1)
-        val WALL_1 = CoordGrid(2536, 3553, 0)
-        val WALL_1_WEST = CoordGrid(2535, 3553, 0)
-        val WALL_2 = CoordGrid(2539, 3553, 0)
-        val WALL_3 = CoordGrid(2542, 3553, 0)
 
         /** Inside Quest Helper's Seers' bank zone (2721-2730 x 3490-3495). */
         val SEERS_BANK = CoordGrid(2725, 3492, 0)
@@ -451,7 +427,8 @@ class KandarinDiaryMediumTest {
         val WORKBENCH = CoordGrid(2717, 9887, 0)
         /** Wiki "Fire giant" LocLine, Waterfall Dungeon. */
         val WATERFALL_FIRE_GIANT = CoordGrid(2575, 9891, 0)
-        val BRIMHAVEN_FIRE_GIANT = coords("0_41_148_31_8")
+        /** A world-spawned firegiant3 outside the Waterfall Dungeon (the nearest real spawn, 2402,9780). */
+        val OTHER_FIRE_GIANT = coords("0_37_152_34_52")
         val HEMENSTER_CHEST = CoordGrid(2639, 3424, 0)
         val ZANARIS_RING = CoordGrid(2412, 4434, 0)
         /** Wiki "Fairy ring" ALS: McGrubor's Wood. */
