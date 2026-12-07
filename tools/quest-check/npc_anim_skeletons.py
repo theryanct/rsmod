@@ -12,8 +12,9 @@ In scope: npcs spawned in content/**.toml, their multinpc children (combat reads
 from the visible type, death from the base type), and npc names content code find()s.
   config   attack_anim / defend_anim / death_anim from the cache-enricher npcs.toml on the wrong
            skeleton: ERROR (any npc, in scope or not).
-  default  an in-scope npc with an Attack op and no attack_anim / death_anim gets the human
-           defaults (human_unarmedpunch / human_death): ERROR on a non-human rig.
+  default  an in-scope npc with an Attack op and no attack_anim / defend_anim / death_anim gets
+           the human defaults (human_unarmedpunch / human_unarmedblock / human_death): ERROR on a
+           non-human rig. --fix falls back to the npc's ready seq for a rig with no block seq.
   length   a death_anim whose server tick duration is outside 1..17 (keyframe-only seqs are 0;
            a delay over 32767 goes negative in SeqType's ShortArray): ERROR, NpcDeath would
            throw and the npc never dies (Swan Song sea troll queen, 2026-11-29).
@@ -45,7 +46,7 @@ ENRICHER = os.path.join(ROOT, "api", "cache-enricher", "src", "main", "resources
 ALLOW = os.path.join(ROOT, "tools", "quest-check", "npc_anim_skeletons_allow.tsv")
 OUT = os.path.join(ROOT, ".data", "quest-check")
 FIELDS = ("attack_anim", "defend_anim", "death_anim")
-DEFAULTS = {"attack_anim": "human_unarmedpunch", "death_anim": "human_death"}
+DEFAULTS = {"attack_anim": "human_unarmedpunch", "defend_anim": "human_unarmedblock", "death_anim": "human_death"}
 ROLE = {
     "attack_anim": re.compile(r"attack|_atk|melee|punch|slash|stab|bite|claw|kick|swipe|strike|smash"),
     "defend_anim": re.compile(r"block|defend|defence|_def\b|_hit\b|hit$|flinch"),
@@ -243,6 +244,10 @@ def main():
             if not explicit and not in_scope:
                 counts["default_out_of_scope"] += 1; continue
             new = pick(npc, field, skel, ready, walk)
+            # No block seq on this rig: its own ready (else walk) seq holds the pose instead of the
+            # human block tearing it (Giant Mole, 2026-12-06: human_unarmedblock on every hit taken).
+            if new is None and field == "defend_anim" and not explicit and ref in seq_names:
+                new = ref
             if (npc, field) in allow or (npc, "*") in allow:
                 counts["allowlisted"] += 1; continue
             if new is not None:
