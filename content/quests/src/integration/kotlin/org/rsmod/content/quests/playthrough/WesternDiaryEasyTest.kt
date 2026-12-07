@@ -98,6 +98,7 @@ class WesternDiaryEasyTest {
             check("hunting_ojibway_trap" in locs) {
                 "no laid snare on $LONGTAIL_STAND: locs=$locs player=${p.coords} birds=$birds"
             }
+            check(p.queueList.isNotEmpty) { "the snare's check isn't queued (delayed=${p.isDelayed} coroutine=${p.activeCoroutine})" }
             check(birds.any { "hunting_bird_woodland" in it }) { "no longtail near the snare: $birds" }
         }
         idle(40)
@@ -109,7 +110,9 @@ class WesternDiaryEasyTest {
                     .map { "${it.visType.internalName}@${it.coords}" }
                     .toList()
             check("full_woodland" in locs.joinToString()) {
-                "the trap tile holds $locs after 40 ticks (player=${p.coords} birds=$birds)"
+                "the trap tile holds $locs after 40 ticks (player=${p.coords} birds=$birds " +
+                    "queued=${p.queueList.isNotEmpty} delayed=${p.isDelayed} coroutine=${p.activeCoroutine} " +
+                    "same player=${p === scope.player})"
             }
         }
         locOp("hunting_ojibway_trap_full_woodland", "Check", near = LONGTAIL_STAND, radius = 2)
@@ -151,6 +154,16 @@ class WesternDiaryEasyTest {
         expectOnlyBit(4)
     }
 
+    /** After the pick: where the cast stands if the teleport never happened. */
+    private fun PlaythroughBuilder.castDiagnosis() {
+        server("the cast finished") { p ->
+            check(p.coords.chebyshevDistance(PEST_CONTROL_LANDING) <= 3) {
+                "no teleport: at ${p.coords} modals=${p.ui.modals.values} coroutine=${p.activeCoroutine} " +
+                    "delayed=${p.isDelayed} queues=${p.queueList.isNotEmpty}"
+            }
+        }
+    }
+
     @Test
     fun GameTestState.`7 the minigame teleport to pest control`() = task(MinigameTeleportScript::class) {
         // The Wiki's 40+ combat for the Pest Control destination.
@@ -159,6 +172,7 @@ class WesternDiaryEasyTest {
         // The menu's 13th row (0-based 12): Pest Control.
         pauseButton("menu:lj_layer1", 12)
         idle(20)
+        castDiagnosis()
         expectNear(PEST_CONTROL_LANDING, radius = 3)
         expectOnlyBit(7)
     }
@@ -168,6 +182,7 @@ class WesternDiaryEasyTest {
         ifButton("magic_spellbook:teleport_minigame_standard")
         pauseButton("menu:lj_layer1", 12)
         idle(20)
+        castDiagnosis()
         expectNear(PEST_CONTROL_LANDING, radius = 3)
         expectNoBits()
     }
