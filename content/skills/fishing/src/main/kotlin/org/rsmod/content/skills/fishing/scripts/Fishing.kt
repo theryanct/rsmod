@@ -274,6 +274,10 @@ constructor(
             if (catch.fish == fishing_objs.raw_bass && c.level == 0 && c.x in 2687..2817 && c.z in 2686..2814) {
                 diaries.complete(player, DiaryTask.WesternApeBass)
             }
+            // Kandarin Hard: "Catch a Leaping Sturgeon." (anywhere, Wiki task text).
+            if (catch.fish == fishing_objs.leaping_sturgeon) {
+                diaries.complete(player, DiaryTask.KandarinSturgeon)
+            }
             // Karamja Easy: "Use the Fishing spots north of the banana plantation." (any catch;
             // authored bounds: Musa Point's spots, 2921-2926 x 3174-3181).
             if (c.x in 2915..2932 && c.z in 3168..3188) {

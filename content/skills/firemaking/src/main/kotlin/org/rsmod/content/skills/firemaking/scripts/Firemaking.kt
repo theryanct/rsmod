@@ -274,6 +274,18 @@ constructor(
         resetAnim()
         stepAwayFromFire(tile)
         if (job.bowLesson) finishBowLesson(log)
+        if (job.bowLesson) seersMapleBowDiary(log.obj)
+    }
+
+    /**
+     * Kandarin Hard: "Burn some Maple logs with a bow in Seers' Village." (lit with a bow; Quest
+     * Helper KandarinHard's seers zone, 2682-2742 x 3455-3510).
+     */
+    private fun ProtectedAccess.seersMapleBowDiary(log: ObjType) {
+        if (log != firemaking_objs.maple_logs) return
+        val c = player.coords
+        if (c.level != 0 || c.x !in 2682..2742 || c.z !in 3455..3510) return
+        diaries.complete(player, DiaryTask.KandarinMapleBow)
     }
 
     /** OSRS order: west, then east, south, north. */

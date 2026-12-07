@@ -44,8 +44,8 @@ constructor(
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val wedge by lazy {
-        // Kandarin Medium's claim: KandarinMediumScript.
-        val medium = listOf(KandarinMediumScript.KANDARIN_MEDIUM_CLAIM)
+        // Kandarin Medium's and Hard's claims: KandarinMediumScript, KandarinHardScript.
+        val medium = listOf(KandarinMediumScript.KANDARIN_MEDIUM_CLAIM, KandarinHardScript.KANDARIN_HARD_CLAIM)
         DiaryTaskmaster(diaries, WEDGE, NorthWestObjs.kandarin_headgear_1, NorthWestObjs.easy_lamp, medium)
     }
     private val thorodin by lazy {

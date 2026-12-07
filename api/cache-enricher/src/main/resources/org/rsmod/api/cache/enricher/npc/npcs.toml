@@ -15690,6 +15690,9 @@ examine = 'Intimidating!'
 [[config]]
 npc = 'shadow_dog_wild'
 examine = 'Looks hungry!'
+attack_anim = 6562
+defend_anim = 6557
+death_anim = 6558
 
 [[config]]
 npc = 'secret_ghost_thief'

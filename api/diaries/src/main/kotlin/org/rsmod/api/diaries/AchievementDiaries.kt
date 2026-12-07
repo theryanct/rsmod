@@ -88,8 +88,8 @@ public class AchievementDiaries @Inject constructor() {
      * `diary_counts2`), bits (N % 8) * 4. Slots 0-7 are where they always were (saves load as-is).
      */
     private fun slotOf(task: DiaryTask): Pair<VarpType, Int> {
-        val slot = COUNTED.indexOf(task)
-        require(slot >= 0) { "$task has no counter slot" }
+        val slot = COUNTED_SLOTS[task]
+        requireNotNull(slot) { "$task has no counter slot" }
         val varp = DiaryVarps.countVarps.getOrNull(slot / SLOTS_PER_VARP)
         checkNotNull(varp) { "$task: counter slot $slot is past the counts varps" }
         return varp to (slot % SLOTS_PER_VARP) * COUNTER_BITS
@@ -174,24 +174,39 @@ public class AchievementDiaries @Inject constructor() {
         public val COUNTER_CAPACITY: Int
             get() = DiaryVarps.countVarps.size * SLOTS_PER_VARP
 
-        /** Varp-bit tasks counted in `diary_counts` (never reorder or insert: slots are saved; append only, 8 slots per counts varp). */
-        public val COUNTED: List<DiaryTask> =
-            listOf(
-                DiaryTask.FremennikRockCrabs,
-                DiaryTask.FremennikSnapeGrass,
-                DiaryTask.KandarinFlax,
+        /**
+         * Varp-bit tasks counted in `diary_counts`, by explicit slot (slots are saved: never move or
+         * reuse one; 8 per counts varp, slot / 8 picks the varp). Explicit so branches merged in any
+         * order can't shift a slot; claim new slots through world (skilling + world, 2026-12-07).
+         */
+        public val COUNTED_SLOTS: Map<DiaryTask, Int> =
+            mapOf(
+                DiaryTask.FremennikRockCrabs to 0,
+                DiaryTask.FremennikSnapeGrass to 1,
+                DiaryTask.KandarinFlax to 2,
                 // A part mask, not a count (progressPart).
-                DiaryTask.KandarinElementals,
-                DiaryTask.WildernessSpiderEggs,
-                DiaryTask.DesertClay,
-                DiaryTask.DesertPotatoCacti,
+                DiaryTask.KandarinElementals to 3,
+                DiaryTask.WildernessSpiderEggs to 4,
+                DiaryTask.DesertClay to 5,
+                DiaryTask.DesertPotatoCacti to 6,
                 // Part masks of two-step tasks (Kandarin Medium: the unfinished potion / the bass
                 // caught, then the finished potion / the bass cooked).
-                DiaryTask.KandarinSuperAntipoison,
-                DiaryTask.KandarinBass,
+                DiaryTask.KandarinSuperAntipoison to 7,
+                DiaryTask.KandarinBass to 8,
                 // Western Medium: the teak chopped on Ape Atoll, then burnt there.
-                DiaryTask.WesternApeTeak,
+                DiaryTask.WesternApeTeak to 9,
+                // Kandarin Hard: yew logs chopped in Seers' Village, then the longbow strung there;
+                // the granite body bought from Commander Connad, then equipped.
+                DiaryTask.KandarinYewLongbow to 12,
+                DiaryTask.KandarinGraniteBody to 13,
             )
+
+        /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
+        public val RESERVED_SLOTS: Map<Int, String> =
+            mapOf(10 to "VarrockStrongholdEmotes (world)", 11 to "VarrockChurchYew (world)")
+
+        /** The counted tasks in slot order (tests; the slot itself is [COUNTED_SLOTS]). */
+        public val COUNTED: List<DiaryTask> = COUNTED_SLOTS.entries.sortedBy { it.value }.map { it.key }
     }
 }
 
@@ -411,6 +426,18 @@ public enum class DiaryTask(
     KandarinHemensterChest(DiaryRegion.Kandarin, DiaryTier.Medium, 23, "Steal from the chest in Hemenster."),
     KandarinFairyRing(DiaryRegion.Kandarin, DiaryTier.Medium, 24, "Travel to McGrubor's Wood by Fairy Ring."),
     KandarinCoal(DiaryRegion.Kandarin, DiaryTier.Medium, 25, "Mine some coal near the coal trucks."),
+    // Kandarin Hard (Wiki order; real bits 26-31 then varp 2 bits 0-4 per Quest Helper KandarinHard).
+    KandarinSturgeon(DiaryRegion.Kandarin, DiaryTier.Hard, 26, "Catch a Leaping Sturgeon."),
+    KandarinSeersRooftop(DiaryRegion.Kandarin, DiaryTier.Hard, 27, "Complete a lap of the Seers' Village agility course."),
+    KandarinYewLongbow(DiaryRegion.Kandarin, DiaryTier.Hard, 28, "Create a Yew Longbow from scratch around Seers' Village."),
+    KandarinPietyCourthouse(DiaryRegion.Kandarin, DiaryTier.Hard, 29, "Enter the Seers' Village courthouse with piety turned on."),
+    KandarinWaterOrb(DiaryRegion.Kandarin, DiaryTier.Hard, 30, "Charge a Water Orb."),
+    KandarinMapleBow(DiaryRegion.Kandarin, DiaryTier.Hard, 31, "Burn some Maple logs with a bow in Seers' Village."),
+    KandarinShadowHound(DiaryRegion.Kandarin, DiaryTier.Hard, 32, "Kill a Shadow Hound in the Shadow dungeon."),
+    KandarinMithrilDragon(DiaryRegion.Kandarin, DiaryTier.Hard, 33, "Kill a Mithril Dragon."),
+    KandarinGraniteBody(DiaryRegion.Kandarin, DiaryTier.Hard, 34, "Purchase and equip a granite body from Barbarian Assault."),
+    KandarinFancyStone(DiaryRegion.Kandarin, DiaryTier.Hard, 35, "Have the Seers' estate agent decorate your house with Fancy Stone."),
+    KandarinAdamantSpear(DiaryRegion.Kandarin, DiaryTier.Hard, 36, "Smith an Adamant spear at Otto's Grotto."),
     // Fremennik Easy (Wiki order; real bits 1-10 per Quest Helper FremennikEasy).
     FremennikTwitch(DiaryRegion.Fremennik, DiaryTier.Easy, 1, "Catch a Cerulean twitch."),
     FremennikBoots(DiaryRegion.Fremennik, DiaryTier.Easy, 2, "Change your boots at Yrsa's Shoe Store."),

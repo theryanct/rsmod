@@ -84,6 +84,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KandarinHemensterChest, "notStealHemen", 23, "Hemenster"),
             Row(DiaryTask.KandarinFairyRing, "notTravelMcGrubor", 24, "McGrubor"),
             Row(DiaryTask.KandarinCoal, "notMineCoal", 25, "coal"),
+            // QH KandarinHard (KANDARIN_ACHIEVEMENT_DIARY bits 26-31, then _DIARY2 bits 0-4 = 32-36).
+            Row(DiaryTask.KandarinSturgeon, "notCatchSturgeon", 26, "Leaping Sturgeon"),
+            Row(DiaryTask.KandarinSeersRooftop, "notSeersRooftop", 27, "agility course"),
+            Row(DiaryTask.KandarinYewLongbow, "notYewLong", 28, "Yew Longbow"),
+            Row(DiaryTask.KandarinPietyCourthouse, "notPietyCourt", 29, "piety"),
+            Row(DiaryTask.KandarinWaterOrb, "notWaterOrb", 30, "Water Orb"),
+            Row(DiaryTask.KandarinMapleBow, "notBurnMaple", 31, "Maple logs"),
+            Row(DiaryTask.KandarinShadowHound, "notShadowHound", 32, "Shadow Hound"),
+            Row(DiaryTask.KandarinMithrilDragon, "notMithrilDrag", 33, "Mithril Dragon"),
+            Row(DiaryTask.KandarinGraniteBody, "notBuyGranite", 34, "granite body"),
+            Row(DiaryTask.KandarinFancyStone, "notFancyStone", 35, "Fancy Stone"),
+            Row(DiaryTask.KandarinAdamantSpear, "notAddySpear", 36, "Adamant spear"),
             // QH FremennikMedium (FREMENNIK_ACHIEVEMENT_DIARY; bit 16 unused).
             Row(DiaryTask.FremennikBrineRat, "notSlayBrineRat", 11, "Brine rat"),
             Row(DiaryTask.FremennikSnowyEagle, "notSnowyHunter", 12, "Snowy Hunter"),
@@ -229,12 +241,12 @@ class DiaryTaskBitsTest {
     }
 
     /**
-     * `diary_counts` slots are saved: b148's four stay where they were (no save migration), new
-     * counted tasks only append, no two tasks share a slot, and every slot fits a counts varp (8 per
-     * varp: `diary_counts`, `diary_counts2`).
+     * `diary_counts` slots are saved: b148's four stay where they were (no save migration), no two
+     * tasks share a slot or take a reserved one, and every slot fits a counts varp (8 per varp:
+     * `diary_counts`, `diary_counts2`).
      */
     @Test
-    fun `counted task slots are append-only, unique and fit the counts varps`() {
+    fun `counted task slots are fixed, unique and fit the counts varps`() {
         val counted = AchievementDiaries.COUNTED
         val b148 =
             listOf(
@@ -244,9 +256,13 @@ class DiaryTaskBitsTest {
                 DiaryTask.KandarinElementals,
             )
         assertEquals(b148, counted.take(b148.size), "b148's saved slots moved")
-        assertEquals(counted.size, counted.toSet().size, "a task holds two slots")
-        assertTrue(counted.size <= AchievementDiaries.COUNTER_CAPACITY) {
-            "${counted.size} counted tasks, ${AchievementDiaries.COUNTER_CAPACITY} slots"
+        val slots = AchievementDiaries.COUNTED_SLOTS
+        for ((i, task) in b148.withIndex()) assertEquals(i, slots[task], "b148's $task moved")
+        assertEquals(slots.size, slots.values.toSet().size, "two tasks share a slot")
+        val reserved = AchievementDiaries.RESERVED_SLOTS.keys
+        assertTrue(slots.values.none { it in reserved }) { "a task took a reserved slot: ${AchievementDiaries.RESERVED_SLOTS}" }
+        assertTrue((slots.values + reserved).all { it in 0 until AchievementDiaries.COUNTER_CAPACITY }) {
+            "a slot is past the counts varps (${AchievementDiaries.COUNTER_CAPACITY} slots)"
         }
         assertEquals(16, AchievementDiaries.COUNTER_CAPACITY, "two counts varps of 8 slots")
     }

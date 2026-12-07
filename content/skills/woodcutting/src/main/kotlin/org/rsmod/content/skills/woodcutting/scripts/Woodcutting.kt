@@ -177,6 +177,7 @@ constructor(
             if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {
                 diaries.complete(player, DiaryTask.KourendMahogany)
             }
+            seersYewStep(product.id)
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
                 mes("A bird's nest falls out of the tree.")
@@ -246,6 +247,20 @@ constructor(
         val task = DiaryTask.WesternApeTeak
         if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
         diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    /**
+     * Kandarin Hard: "Create a Yew Longbow from scratch around Seers' Village." Step 1 of 3, yew
+     * logs cut in Seers' Village (Quest Helper KandarinHard's seers zone, 2682-2742 x 3455-3510);
+     * Fletching cuts (step 2) and strings (step 3) the bow there.
+     */
+    private fun ProtectedAccess.seersYewStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.yew_logs.id || c.level != 0 || c.x !in 2682..2742 || c.z !in 3455..3510) return
+        val task = DiaryTask.KandarinYewLongbow
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 3)
         mes("Achievement Diary Stage Task - Current stage: 1.")
     }
 
