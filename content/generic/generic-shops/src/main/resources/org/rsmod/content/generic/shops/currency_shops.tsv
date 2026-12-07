@@ -6,3 +6,14 @@ stock	celestial_ring	50	1
 stock	star_fragment	50	1
 stock	star_reward_gem_bag	100	1
 stock	star_pack_softclay	1000	1
+
+shop	dmm_all_star_nuggets_shop	8	0	1000	800	0	Prospector Percy's Nugget Shop	motherlode_nugget
+npc	motherlode_percy	3
+stock	motherlode_reward_hat	100	1
+stock	motherlode_reward_top	100	1
+stock	motherlode_reward_legs	100	1
+stock	motherlode_reward_boots	100	1
+stock	coal_bag	1	1
+stock	gem_bag	1	1
+stock	pack_softclay	1000	1
+stock	reward_gem_bag	100	1
