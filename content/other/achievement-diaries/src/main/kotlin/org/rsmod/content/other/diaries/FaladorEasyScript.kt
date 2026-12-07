@@ -75,7 +75,7 @@ constructor(
             SIR_REBRAL,
             FaladorObjs.falador_shield_1,
             FaladorObjs.easy_lamp,
-            higherTiers = listOf(mediumClaim),
+            higherTiers = listOf(mediumClaim, hardClaim),
         )
     }
 
@@ -95,6 +95,23 @@ constructor(
                 listOf(
                         "I've upgraded your Falador shield for you. It can restore half of your prayer points once per day and provides a 10% experience boost at Falador farm. You've got an increased chance of finding a clue scroll",
                         "from a Guard and can access a shortcut within the Motherlode Mine.",
+                ),
+        )
+    }
+
+    /** Transcript:Sir Rebral, "Hard tasks completed" ({{tmissing}} as the medium claim). */
+    private val hardClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Hard,
+            reward = FaladorObjs.falador_shield_3,
+            lamp = FaladorObjs.hard_lamp,
+            claimAsk = "I've completed all of the hard tasks in my Falador achievement diary!",
+            previousIncomplete =
+                "You need to complete all of the easy and medium tasks too before I can reward you for the hard task set.",
+            claimed =
+                listOf(
+                    "I've upgraded your Falador shield for you. It will restore all of your prayer points once per day, you can now access a bank deposit box at the crafting guild and a shortcut to the Heroes' Guild fountain. The Giant",
+                    "mole should now be easier to locate and it will drop noted skins and claws.",
                 ),
         )
     }
@@ -641,5 +658,7 @@ internal object FaladorObjs : ObjReferences() {
     val falador_shield_1 = find("falador_shield_easy")
     val falador_shield_2 = find("falador_shield_medium")
     val medium_lamp = find("diary_med_lamp")
+    val falador_shield_3 = find("falador_shield_hard")
+    val hard_lamp = find("diary_hard_lamp")
     val easy_lamp = find("diary_easy_lamp")
 }

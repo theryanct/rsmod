@@ -82,6 +82,15 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         mes("You recharge your Prayer points.")
         // Ardougne Easy: "Use the altar in East Ardougne's church." (needs less than full points).
         val at = altar.coords
+        // Falador Hard: "Recharge your prayer in the Port Sarim church while wearing full Proselyte."
+        // (Rimmington church, Wiki map 2999,3182 12x16; a tasset counts as the legs).
+        val proselyte =
+            player.hat?.id == AltarObjs.proselyte_helm.id &&
+                player.torso?.id == AltarObjs.proselyte_body.id &&
+                (player.legs?.id == AltarObjs.proselyte_legs.id || player.legs?.id == AltarObjs.proselyte_tasset.id)
+        if (proselyte && at.level == 0 && at.x in SARIM_CHURCH_X && at.z in SARIM_CHURCH_Z) {
+            diaries.complete(player, DiaryTask.FaladorProselyteAltar)
+        }
         if (at.level == 0 && at.x in ARDY_CHURCH_X && at.z in ARDY_CHURCH_Z) {
             diaries.complete(player, DiaryTask.ArdyAltar)
         }
@@ -124,6 +133,8 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         val KOUREND_CASTLE_X = 1611..1623
         val PALACE_X = 3199..3227
         val PALACE_Z = 3466..3501
+        val SARIM_CHURCH_X = 2993..3005
+        val SARIM_CHURCH_Z = 3174..3190
         val KOUREND_CASTLE_Z = 3667..3679
         /** The Chaos Temple (2947,3821), with margin. */
         val CHAOS_TEMPLE_X = 2941..2953
@@ -141,4 +152,8 @@ internal object AltarObjs : ObjReferences() {
     val initiate_helm = find("basic_tk_helm")
     val initiate_body = find("basic_tk_body")
     val initiate_legs = find("basic_tk_legs")
+    val proselyte_helm = find("basic_tk_rank2_helm")
+    val proselyte_body = find("basic_tk_rank2_body")
+    val proselyte_legs = find("basic_tk_rank2_legs")
+    val proselyte_tasset = find("basic_tk_rank2_plateskirt")
 }
