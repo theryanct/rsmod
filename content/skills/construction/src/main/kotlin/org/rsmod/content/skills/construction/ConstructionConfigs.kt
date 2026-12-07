@@ -3,6 +3,7 @@ package org.rsmod.content.skills.construction
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.dbtable.DbTableReferences
+import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -22,6 +23,7 @@ internal object ConstructionDbTables : DbTableReferences() {
 internal object ConstructionLocs : LocReferences() {
     val rimmington_portal = find("poh_rimmington_portal")
     val exit_portal = find("poh_exit_portal")
+    val quest_list = find("poh_quest_list")
     val garden_centrepiece = find("poh_crude_garden_1")
     val door_left = find("poh_hotspot_doorl_rimmington")
     val door_right = find("poh_hotspot_doorr_rimmington")
@@ -37,7 +39,8 @@ internal object ConstructionLocs : LocReferences() {
 }
 
 internal object ConstructionObjs : ObjReferences() {
-    val construction_capes = listOf(find("skillcape_construction"), find("skillcape_construction_trimmed"))
+    val construction_capes =
+        listOf(find("skillcape_construction"), find("skillcape_construction_trimmed"))
     val hammer = find("hammer")
     val saw = find("poh_saw")
     val coins = find("coins")
@@ -72,7 +75,12 @@ internal object ConstructionComponents : ComponentReferences() {
     val options_expel_guests = find("poh_options:expel_guests")
     val options_call_servant = find("poh_options:call_servant")
     val options_viewer = find("poh_options:viewer")
-    val options_doors = listOf(find("poh_options:doors_closed"), find("poh_options:doors_open"), find("poh_options:doors_none"))
+    val options_doors =
+        listOf(
+            find("poh_options:doors_closed"),
+            find("poh_options:doors_open"),
+            find("poh_options:doors_none"),
+        )
 }
 
 /** Saved per character. PR1's parlour varp is world's (65770); PR2's are skilling's 65609+. */
@@ -83,7 +91,8 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         for (i in 1..ConstructionData.MAX_SLOTS) build("poh_room_furniture_$i")
         // P2a: the POH obelisk's chosen wilderness obelisk (index + 1; 0 = none). Skilling 65687.
         build("poh_obelisk_destination")
-        // P2a floors: 2 bits per room slot (0 ground, 1 upstairs, 2 basement). Skilling 65693-65695.
+        // P2a floors: 2 bits per room slot (0 ground, 1 upstairs, 2 basement). Skilling
+        // 65693-65695.
         for (i in 1..FLOOR_VARPS) build("poh_room_floor_$i")
         // P2a: the portal nexus's added teleports, one bit per cache teleport spell (31 per
         // varp). Skilling 65688-65689.
@@ -134,8 +143,17 @@ internal object PohStairLocs : LocReferences() {
     val top = listOf(find("poh_stairstop_3"), find("poh_stairstop_4"), find("poh_stairstop_5"))
     val spiral = listOf(find("poh_spiralstairs"), find("poh_spiralstairs_2"))
     val byName: Map<String, LocType> =
-        (listOf("poh_stairs_3", "poh_stairs_4", "poh_stairs_5", "poh_stairstop_3", "poh_stairstop_4", "poh_stairstop_5",
-            "poh_spiralstairs", "poh_spiralstairs_2")).associateWith { find(it) }
+        (listOf(
+                "poh_stairs_3",
+                "poh_stairs_4",
+                "poh_stairs_5",
+                "poh_stairstop_3",
+                "poh_stairstop_4",
+                "poh_stairstop_5",
+                "poh_spiralstairs",
+                "poh_spiralstairs_2",
+            ))
+            .associateWith { find(it) }
 }
 
 /**
@@ -158,4 +176,8 @@ internal object PohTemplates {
 
     /** Outside the Rimmington house portal. */
     val rimmington: CoordGrid = CoordGrid(2954, 3224, 0)
+}
+
+internal object ConstructionInterfaces : InterfaceReferences() {
+    val questdisplay = find("questdisplay")
 }

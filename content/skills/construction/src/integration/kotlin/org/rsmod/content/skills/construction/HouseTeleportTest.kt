@@ -3,6 +3,7 @@ package org.rsmod.content.skills.construction
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -11,9 +12,9 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.inv.WornOpScript
 import org.rsmod.api.player.ui.IfOverlayButton
+import org.rsmod.api.player.ui.IfOverlaySubOp
 import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.player.ui.ifOpenSide
-import org.rsmod.api.player.ui.IfOverlaySubOp
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.spells.runes.combo.ComboRuneRepository
@@ -35,8 +36,8 @@ import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
- * Construction P2a (Wiki "Teleport to house (tablet)"): Break uses up one tablet and puts the player
- * in their house (a dynamic region, far from where they stood).
+ * Construction P2a (Wiki "Teleport to house (tablet)"): Break uses up one tablet and puts the
+ * player in their house (a dynamic region, far from where they stood).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class HouseTeleportTest {
@@ -65,10 +66,14 @@ class HouseTeleportTest {
             val region = deps.regions[at]
             assertTrue(region != null) { "arrived at $at outside any built region" }
             val copy = deps.regions[ZoneKey.from(at)]
-            assertTrue(copy != RegionZoneCopy.NULL) { "arrival zone ${ZoneKey.from(at)} has no map copy (black screen)" }
+            assertTrue(copy != RegionZoneCopy.NULL) {
+                "arrival zone ${ZoneKey.from(at)} has no map copy (black screen)"
+            }
             // The level under the ground floor is mapped too (dungeon plane 0, void when empty).
             val below = ZoneKey.from(at).let { ZoneKey(it.x, it.z, 0) }
-            assertTrue(deps.regions[below] != RegionZoneCopy.NULL) { "nothing mapped under the arrival at $below" }
+            assertTrue(deps.regions[below] != RegionZoneCopy.NULL) {
+                "nothing mapped under the arrival at $below"
+            }
             // Walkability isn't asserted: tests don't load the template area's map collision, so
             // the copied zones read as blocked here (source zone collision "unallocated").
         }
@@ -87,19 +92,48 @@ class HouseTeleportTest {
             assertTrue(player.coords.chebyshevDistance(START) > 64) { "still at ${player.coords}" }
         }
 
-    /** Ryan 12-06: the spell's "Cast" (op1) lands inside, its "Outside" (op2) by the house portal. */
+    /**
+     * Wiki "Quest list (Construction)": Read opens questdisplay with the player's quest progress.
+     */
+    @Test
+    fun GameTestState.`reading the quest list opens the quest display`() =
+        runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
+            allocZoneCollision(START)
+            player.teleport(START)
+            advance(ticks = 1)
+            val type = cacheTypes.locs.types.values.first { it.internalName == "poh_quest_list" }
+            val list = placeMapLoc(START.translate(1, 0), type)
+            player.opLoc1(list)
+            val sent = mutableListOf<Int>()
+            repeat(4) {
+                advance(ticks = 1)
+                sent += client.filterIsInstance<RunClientScript>().map { it.id }
+            }
+            assertTrue(5997 in sent) { "no questdisplay clientscript: $sent" }
+        }
+
+    /**
+     * Ryan 12-06: the spell's "Cast" (op1) lands inside, its "Outside" (op2) by the house portal.
+     */
     @Test
     fun GameTestState.`teleport to house cast lands inside and outside lands by the portal`() =
         runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
             val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
-            val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
+            val runes =
+                RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
             allocZoneCollision(START)
             allocZoneCollision(RIMMINGTON_OUTSIDE)
             castHouse(button, IfButtonOp.Op1, runes)
-            assertTrue(player.coords.chebyshevDistance(START) > 64) { "Cast: still at ${player.coords}" }
-            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "Cast went outside" }
+            assertTrue(player.coords.chebyshevDistance(START) > 64) {
+                "Cast: still at ${player.coords}"
+            }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) {
+                "Cast went outside"
+            }
             castHouse(button, IfButtonOp.Op2, runes)
-            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Outside: at ${player.coords}" }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) {
+                "Outside: at ${player.coords}"
+            }
         }
 
     /** House Options "Teleport Inside" off: Cast lands outside too; back on, inside again. */
@@ -107,7 +141,8 @@ class HouseTeleportTest {
     fun GameTestState.`teleport inside off makes cast land by the portal`() =
         runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
             val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
-            val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
+            val runes =
+                RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
             fun option(name: String) =
                 clickOption(
                     cacheTypes.components.values.first { it.internalName == name },
@@ -117,10 +152,14 @@ class HouseTeleportTest {
             allocZoneCollision(RIMMINGTON_OUTSIDE)
             option("poh_options:tele_off")
             castHouse(button, IfButtonOp.Op1, runes)
-            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Inside off: at ${player.coords}" }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) {
+                "Inside off: at ${player.coords}"
+            }
             option("poh_options:tele_on")
             castHouse(button, IfButtonOp.Op1, runes)
-            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "Inside on: at ${player.coords}" }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) {
+                "Inside on: at ${player.coords}"
+            }
         }
 
     /**
@@ -132,8 +171,10 @@ class HouseTeleportTest {
     fun GameTestState.`house options switch building mode and leave the house`() =
         runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
             val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
-            val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
-            val buildMode = cacheTypes.varbits.values.first { it.internalName == "poh_building_mode" }
+            val runes =
+                RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
+            val buildMode =
+                cacheTypes.varbits.values.first { it.internalName == "poh_building_mode" }
             fun option(name: String) =
                 clickOption(
                     cacheTypes.components.values.first { it.internalName == name },
@@ -148,11 +189,17 @@ class HouseTeleportTest {
             option("poh_options:build_mode_off")
             assertEquals(0, player.vars[buildMode]) { "building mode off" }
             option("poh_options:leave_house")
-            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "left: at ${player.coords}" }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) {
+                "left: at ${player.coords}"
+            }
             option("poh_options:default_build_mode_on")
             castHouse(button, IfButtonOp.Op1, runes)
-            assertEquals(1, player.vars[buildMode]) { "default building mode: teleport lands in building mode" }
-            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "in the house: ${player.coords}" }
+            assertEquals(1, player.vars[buildMode]) {
+                "default building mode: teleport lands in building mode"
+            }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) {
+                "in the house: ${player.coords}"
+            }
         }
 
     /**
@@ -174,11 +221,15 @@ class HouseTeleportTest {
         advance(ticks = 1)
     }
 
-    /** Ryan's find (b144: ghostly windows): every style swaps the template's ghost window for a real one. */
+    /**
+     * Ryan's find (b144: ghostly windows): every style swaps the template's ghost window for a real
+     * one.
+     */
     @Test
     fun GameTestState.`every house style has a real window loc`() = runBasicGameTest {
         for (style in PohHouse.STYLES) {
-            val window = cacheTypes.locs.types.values.firstOrNull { it.internalName == style.window }
+            val window =
+                cacheTypes.locs.types.values.firstOrNull { it.internalName == style.window }
             assertTrue(window != null) { "${style.label}: no loc ${style.window}" }
         }
     }
@@ -194,7 +245,9 @@ class HouseTeleportTest {
             advance(ticks = 1)
             player.withProtectedAccess { opHeld3(0) }
             advance(ticks = 6)
-            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Outside: at ${player.coords}" }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) {
+                "Outside: at ${player.coords}"
+            }
         }
 
     /**
@@ -215,21 +268,28 @@ class HouseTeleportTest {
             advance(ticks = 1)
             eventBus.publish(IfOverlayButton(player, slot, -1, null, IfButtonOp.Op4))
             advance(ticks = 6)
-            assertTrue(player.coords.chebyshevDistance(START) > 64) { "Tele to POH: still at ${player.coords}" }
-            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "Tele to POH went outside" }
+            assertTrue(player.coords.chebyshevDistance(START) > 64) {
+                "Tele to POH: still at ${player.coords}"
+            }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) {
+                "Tele to POH went outside"
+            }
             player.teleport(START)
             advance(ticks = 1)
             // Teleport > Rimmington: the 2nd entry, sub-op 1 (0-based).
             eventBus.publish(IfOverlaySubOp(player, slot, -1, cape, IfButtonOp.Op3, 1))
             advance(ticks = 6)
-            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Rimmington: at ${player.coords}" }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) {
+                "Rimmington: at ${player.coords}"
+            }
         }
 
     /** The inventory cape: "Tele to POH" (op 4) enters the house. */
     @Test
     fun GameTestState.`the carried construction cape teleports into the house`() =
         runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
-            val cape = cacheTypes.objs.values.first { it.internalName == "skillcape_construction_trimmed" }
+            val cape =
+                cacheTypes.objs.values.first { it.internalName == "skillcape_construction_trimmed" }
             allocZoneCollision(START)
             player.teleport(START)
             player.clearInv()
@@ -241,7 +301,11 @@ class HouseTeleportTest {
             assertTrue(player.inv[0]?.id == cape.id) { "the cape was used up" }
         }
 
-    private fun GameTestScope.castHouse(button: ComponentType, op: IfButtonOp, runes: List<UnpackedObjType>) {
+    private fun GameTestScope.castHouse(
+        button: ComponentType,
+        op: IfButtonOp,
+        runes: List<UnpackedObjType>,
+    ) {
         player.teleport(START)
         player.clearInv()
         player.setBaseLevel(stats.magic, 40)
