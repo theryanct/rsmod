@@ -6,15 +6,29 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.doors.DoorFallback
 import org.rsmod.content.other.diaries.MuseumCleaningScript
+import org.rsmod.content.other.diaries.MuseumClerkScript
 import org.rsmod.content.other.diaries.NaturalHistoryQuizScript
 import org.rsmod.content.other.diaries.VarrockMuseumScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
+import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
+import org.rsmod.content.quests.hazeelcult.HazeelCult.Companion.HAZEEL_CULT
+import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
+import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -176,6 +190,60 @@ class VarrockMuseumActivitiesTest {
             expectVarbit("vm_kudos", 2)
         }
 
+    /**
+     * Ryan (b142): "is kudos all set up?" 52 kudos by client clicks only (one quiz display by its
+     * plaque, ten quests told to Minas), then the information clerk's 51+ reward, the booth's Check
+     * Kudos list and Haig Halen's diary task.
+     */
+    @Test
+    fun GameTestState.`fifty-plus kudos by clicks - the clerk's mining reward and the booth`() =
+        museum(
+            NaturalHistoryQuizScript::class,
+            VarrockMuseumScript::class,
+            MuseumClerkScript::class,
+            ShieldOfArrav::class,
+            // Three Study draws: lizard questions 0, 1, 2.
+            seeds = listOf(0, 1, 2),
+        ) {
+            standAt(BASEMENT, teleport = true)
+            talk("vm_nathis_apprentice", at = ORLANDO, options = listOf("Sure thing."))
+            for (answer in listOf("03", "02", "02")) {
+                locOp("vm_plaque_lizard", "Study", near = NORTH_PLAQUES, radius = 20)
+                ifButton("vm_natural_history:vm_nathis_answer_$answer")
+            }
+            expectVarbit("vm_nathis_lizard_display", 3)
+            expectVarbit("vm_kudos", 2)
+            for (quest in TEN_QUESTS) completeOtherQuest(quest)
+            talk("vm_timeline_historian", at = MINAS, options = listOf(MINAS_INFORMATION))
+            expectVarbit("vm_kudos", 52)
+            var mining = 0
+            server("mining xp before the clerk") { p -> mining = p.statMap.getXP(stats.mining) }
+            talk(
+                "vm_info_booth_lady",
+                at = CLERK,
+                options = listOf("Yes, teach me something in those skills.", "Find out about Kudos.", "Bye"),
+            )
+            expectHeard("You feel more knowledgeable in the Mining skill.")
+            expectHeard("Unfortunately, you haven't earned enough Kudos yet")
+            expectVarbit("vm_reward_50", 1)
+            expectVarbit("vm_reward_100", 0)
+            server("1,000 Mining xp") { p ->
+                assertEquals(mining + 1_000, p.statMap.getXP(stats.mining), "mining xp")
+            }
+            // Claimed once: the next Talk-to is the plain welcome.
+            talk("vm_info_booth_lady", at = CLERK, options = listOf("Take a map of the Museum"))
+            expectHeard("Welcome to Varrock Museum. How can I help you today?")
+            expectCarrying("vm_museum_map")
+            locOp("vm_information_booth", "Check Kudos", near = BOOTH, radius = 3)
+            server("the kudos list is open") { p ->
+                assertEquals(true, KUDOS_INFO in p.ui.modals.values, "modals ${p.ui.modals.values}")
+            }
+            talk("curator", at = CURATOR)
+            server("Haig Halen's kudos task") { p ->
+                assertEquals(true, AchievementDiaries().taskBits(p, DiaryRegion.Varrock) != 0L, "varrock bits")
+            }
+        }
+
     @Test
     fun GameTestState.`a plaque before talking to orlando opens no quiz`() =
         museum(NaturalHistoryQuizScript::class) {
@@ -201,6 +269,20 @@ class VarrockMuseumActivitiesTest {
         val ORLANDO = CoordGrid(1759, 4956, 0)
         val BASEMENT = CoordGrid(1759, 4959, 0)
         val NORTH_PLAQUES = CoordGrid(1760, 4975, 0)
+        /** Information clerk (Wiki 3254,3454), the booth (3253,3455), Minas and Haig Halen. */
+        val CLERK = CoordGrid(3254, 3454, 0)
+        val BOOTH = CoordGrid(3253, 3455, 0)
+        val MINAS = CoordGrid(3265, 3454, 1)
+        val CURATOR = CoordGrid(3256, 3448, 0)
+        const val MINAS_INFORMATION = "I have some information which might be of use in your displays."
+        /** Interface `vm_kudos_info` (600). */
+        const val KUDOS_INFO = 600
+        /** The ten built quests Minas credits without an item (VarrockDiaryEasyTest's fifty kudos). */
+        val TEN_QUESTS =
+            listOf(
+                DEMON_SLAYER, SHIELD_OF_ARRAV, RUNE_MYSTERIES, OBSERVATORY_QUEST, MERLINS_CRYSTAL,
+                GRAND_TREE, PRIEST_IN_PERIL, MAKING_HISTORY, TEMPLE_OF_IKOV, HAZEEL_CULT,
+            )
         const val REWARD_XP = 1_000
         val OTHER_DISPLAYS =
             listOf(
