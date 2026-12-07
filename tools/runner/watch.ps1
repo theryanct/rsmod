@@ -22,7 +22,7 @@ param(
     [string]$RunnerName = 'rsmod-pc',
     [string]$RunnerUser = 'ghrunner',
     [string]$Root = 'D:\gh-runner',
-    [int]$StartMB = 4096,
+    [int]$StartMB = 5632,  # measured job peak ~4.1-4.9 GB + 1 GB margin (probe/mem 12-06)
     [int]$BusyFloorMB = 1024,
     [int]$ClearMinutes = 10,
     [string[]]$GameProcesses = @('RuneLite', 'JagexLauncher', 'osclient', 'steam', 'EpicGamesLauncher')
