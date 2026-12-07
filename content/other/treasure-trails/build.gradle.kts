@@ -9,4 +9,6 @@ dependencies {
     implementation(projects.api.type.typeSymbols)
     implementation(projects.api.player)
     implementation(projects.api.script)
+    integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.pluginCommons)
 }
