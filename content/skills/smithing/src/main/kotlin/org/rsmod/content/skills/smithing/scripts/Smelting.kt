@@ -3,6 +3,8 @@ package org.rsmod.content.skills.smithing.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.smithingLvl
@@ -52,6 +54,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         // Bind every loc named "Furnace" by the slot of its "Smelt" op (op2 on standard furnaces;
@@ -130,6 +133,12 @@ constructor(
             statAdvance(stats.smithing, barXp(bar) * xpMods.get(player, stats.smithing))
             spam("You retrieve a bar of ${bar.metal}.")
             rollVarrockArmour(bar)
+            // Kourend & Kebos Hard: "Smelt an Adamantite bar in The Forsaken Tower." (Quest
+            // Helper KourendHard's forsakenTower zone, 1377-1388 x 3817-3829; its furnace 1384,3828)
+            val c = player.coords
+            if (bar == Bar.Adamantite && c.level == 0 && c.x in 1377..1388 && c.z in 3817..3829) {
+                diaries.complete(player, DiaryTask.KourendForsakenAddy)
+            }
         }
 
         val remaining = job.remaining - 1

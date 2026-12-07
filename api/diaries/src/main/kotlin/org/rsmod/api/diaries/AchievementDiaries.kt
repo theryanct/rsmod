@@ -587,7 +587,18 @@ public enum class DiaryTask(
     WesternIsafdarPainting(DiaryRegion.Western, DiaryTier.Hard, 34, "Build an Isafdar painting in your POH Quest hall."),
     WesternZulrah(DiaryRegion.Western, DiaryTier.Hard, 35, "Kill Zulrah."),
     WesternApeTeleport(DiaryRegion.Western, DiaryTier.Hard, 36, "Teleport to Ape Atoll."),
-    WesternGnomePickpocket(DiaryRegion.Western, DiaryTier.Hard, 37, "Pickpocket a Gnome.");
+    WesternGnomePickpocket(DiaryRegion.Western, DiaryTier.Hard, 37, "Pickpocket a Gnome."),
+    // Kourend & Kebos Hard (Wiki order; real bits 26-31, then varp 2 bits 0-3 = 32-35, Quest Helper KourendHard).
+    KourendWoodcuttingGuild(DiaryRegion.Kourend, DiaryTier.Hard, 26, "Enter the Woodcutting Guild."),
+    KourendForsakenAddy(DiaryRegion.Kourend, DiaryTier.Hard, 27, "Smelt an Adamantite bar in The Forsaken Tower."),
+    KourendLizardmanShaman(DiaryRegion.Kourend, DiaryTier.Hard, 28, "Kill a Lizardman Shaman in the Lizardman Temple."),
+    KourendLovakite(DiaryRegion.Kourend, DiaryTier.Hard, 29, "Mine some Lovakite."),
+    KourendLogavano(DiaryRegion.Kourend, DiaryTier.Hard, 31, "Plant some Logavano seeds at the Tithe Farm."),
+    KourendCryptZombie(DiaryRegion.Kourend, DiaryTier.Hard, 30, "Kill a Zombie in the Shayzien Crypts."),
+    KourendXericHeart(DiaryRegion.Kourend, DiaryTier.Hard, 32, "Teleport to Xeric's Heart using Xeric's Talisman."),
+    KourendArtefact(DiaryRegion.Kourend, DiaryTier.Hard, 33, "Deliver an artefact to Captain Khaled."),
+    KourendWyrm(DiaryRegion.Kourend, DiaryTier.Hard, 34, "Kill a Wyrm in the Karuulm Slayer Dungeon."),
+    KourendMonsterExamine(DiaryRegion.Kourend, DiaryTier.Hard, 35, "Cast Monster Examine on a Troll south of Mount Quidamortem.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

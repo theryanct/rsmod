@@ -175,7 +175,7 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
         mes("You teleport to ${dest.label}.") // Authored (not Wiki).
     }
 
-    private companion object {
+    internal companion object {
         const val MENU = "Teleport Menu"
         /** cs2 poh_jewellery_box_init (1685). */
         const val BOX_INIT_SCRIPT = 1685
