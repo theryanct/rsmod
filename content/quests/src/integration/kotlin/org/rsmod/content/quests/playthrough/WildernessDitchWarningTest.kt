@@ -66,6 +66,29 @@ class WildernessDitchWarningTest {
         expectNear(NORTH, radius = 0)
     }
 
+    // Diagnostics for the return jump (CI 47756622728: from NORTH, the op moved nobody).
+    @Test
+    fun GameTestState.`already warned, a jump from the north lands south`() = ditch {
+        setVarp("wilderness_ditch_warned", 1)
+        standAt(NORTH, teleport = true)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        idle(4)
+        expectNear(SOUTH, radius = 0)
+    }
+
+    @Test
+    fun GameTestState.`already warned, north then back south`() = ditch {
+        setVarp("wilderness_ditch_warned", 1)
+        standAt(SOUTH, teleport = true)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        idle(4)
+        expectWarningOpen(false)
+        expectNear(NORTH, radius = 0)
+        locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
+        idle(4)
+        expectNear(SOUTH, radius = 0)
+    }
+
     private companion object {
         /** Ryan's tile from the 12-06 report (0_48_55_30_0), south of the Edgeville ditch. */
         val SOUTH = CoordGrid(3102, 3520, 0)
