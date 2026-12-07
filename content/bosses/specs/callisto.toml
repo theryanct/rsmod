@@ -1,0 +1,101 @@
+# Callisto, Callisto's Den (level 40 Wilderness). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Hook `wild_bear_attacks` (content/bosses wildbears/WildBears.kt, shared with Artio): melee when
+# adjacent (min hit 35, ~50% through Protect from Melee), ranged when he cannot reach, the slow
+# magic knockback orb, and the bear traps from 66% and 33% health (Wiki "Callisto/Strategies").
+# Not built: the melee splash onto other players near the target (multi-player only), the boss
+# unfreezing as he roars (npcs have no freeze here), the guaranteed first freeze.
+key = "callisto"
+index = 30
+display = "Callisto"
+kc_key = "callisto"
+wiki_page = "Callisto"
+hooks = ["wild_bear_attacks"]
+
+[npc]
+main = "callisto"
+variants = []
+size = 5
+respawn_ticks = 11
+aggressive = true
+
+[stats.normal]
+hitpoints = 1000
+attack = 350
+strength = 300
+defence = 225
+magic = 140
+ranged = 200
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 100
+def_stab = 150
+def_slash = 130
+def_crush = 125
+def_magic = 0
+def_light = 50
+def_standard = 50
+def_heavy = 50
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 55
+range = 1
+speed = 4
+anim = "npc_callisto_attack_melee01"
+impact_delay = 0
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 31
+range = 10
+speed = 4
+anim = "npc_callisto_attack_ranged01"
+projectile = "fx_callisto_ranged_projectile"
+impact_spotanim = "fx_callisto_ranged_impact"
+impact_delay = 2
+
+[estimates]
+# "Callisto will occasionally send out a slow magic attack": 1 in N attacks.
+knockback_one_in = 5
+# "knocked back and temporarily stunned".
+stun_ticks = 3
+# "deploys bear traps all across the arena" / "linger around for a short duration".
+trap_count = 8
+trap_ticks = 10
+# "bind the player for a few seconds".
+trap_bind_ticks = 5
+
+[arena]
+# The den's normal map squares (OSRS instances nothing here: the den is one shared multi area).
+# Callisto spawns south, in front of the exit cave; players enter in the north (Wiki Strategies).
+area = [[3348, 10312], [3370, 10339], 0]
+spawn = [3356, 10318, 0]
+spawn_mode = "on_entry"
+# Per Ryan: no 50,000 coin fee (a per-entry cost). The medium Wilderness diary gate (Wiki: "In
+# order to enter Callisto's lair, the player must have completed the medium Wilderness Diary")
+# is wired but off until Wilderness Medium ships (requires.diary_live).
+requires = { diary = "wilderness_medium", diary_live = false }
+entry = { kind = "loc_op", target = "wild_callisto_entrance01", op = "Enter", land = [3359, 10336, 0], message = "You enter Callisto's Den." }
+# Simplified: OSRS drops the player at one of three Escape Caves points; here, beside the entrance.
+exit = { kind = "loc_op", target = "wild_callisto_exit01", op = "Exit", land = [3292, 3851, 0] }
+safe_logout = [3292, 3851, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "6609"
+
+[tips]
+lines = [
+  "Callisto's melee hits through Protect from Melee for about half: keep your distance and range him.",
+  "Pray Protect from Magic against his slow white orb, or it knocks you back and stuns you.",
+  "At 66% and 33% health he roars and scatters bear traps: don't step on them.",
+]

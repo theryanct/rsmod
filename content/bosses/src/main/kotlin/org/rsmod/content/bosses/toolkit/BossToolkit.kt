@@ -247,6 +247,33 @@ public object Bosses {
                         "He has very high defence against everything but melee.",
                     ),
             ),
+            // 16-29: the draft specs (16-21) and world's Wilderness bosses (22-29), by agreement.
+            BossDef(
+                index = 30,
+                display = "Callisto",
+                kcName = "callisto",
+                npcs = listOf("callisto"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Callisto's melee hits through Protect from Melee for about half: keep your distance and range him.",
+                        "Pray Protect from Magic against his slow white orb, or it knocks you back and stuns you.",
+                        "At 66% and 33% health he roars and scatters bear traps: don't step on them.",
+                    ),
+            ),
+            BossDef(
+                index = 31,
+                display = "Artio",
+                kcName = "artio",
+                npcs = listOf("callisto_singles"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Artio is a smaller Callisto: Protect from Melee only halves her swipe, so fight from range.",
+                        "Pray Protect from Magic against the slow white orb, or it knocks you back and stuns you.",
+                        "At 66% and 33% health she roars and scatters bear traps: don't step on them.",
+                    ),
+            ),
         )
 }
 
