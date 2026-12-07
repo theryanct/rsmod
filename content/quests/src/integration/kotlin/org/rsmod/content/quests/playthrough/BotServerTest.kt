@@ -51,6 +51,9 @@ class BotServerTest {
         }
         runBotScope { deps, mapLocs, realCollision ->
             val session = BotSession(this, deps, mapLocs, realCollision, botDir)
+            // Past the active-combat delay: on a fresh world (clock ~0) every combat clock
+            // still reads "in combat" ("I'm already under attack").
+            repeat(STARTUP_TICKS) { advance() }
             http.start()
             println("BOT READY on 127.0.0.1:$port (dir $botDir)")
             try {
@@ -72,5 +75,6 @@ class BotServerTest {
     private companion object {
         const val DEFAULT_PORT = 43700
         const val GAME_PORT = 43594
+        const val STARTUP_TICKS = 16
     }
 }

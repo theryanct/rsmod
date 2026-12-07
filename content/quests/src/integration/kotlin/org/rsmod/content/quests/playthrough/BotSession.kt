@@ -4,6 +4,11 @@ import java.io.File
 import java.nio.file.Path
 import kotlin.math.abs
 import kotlin.math.max
+import org.rsmod.api.config.refs.varps
+import org.rsmod.api.player.isInPvnCombat
+import org.rsmod.api.player.isInPvpCombat
+import org.rsmod.api.player.stat.baseHitpointsLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.BuiltQuests
@@ -159,6 +164,11 @@ internal class BotSession(
         require(!norm.contains("/rsmod/.data/saves/")) { "refusing $file: that is a live save" }
         require(file.isFile) { "no mirror copy at $file (run: bot.sh mirror)" }
         val name = a.getOrNull(2) ?: "god"
+        // The save holds absolute map-clock ticks (delays, timers, combat clocks) from the live
+        // world, whose clock is far ahead of this one: jump this world's clock past them so they
+        // read as expired, as they would on live (a near-0 clock left the mirrored player unable
+        // to start combat).
+        if (scope.mapClock.cycle < MIRROR_CLOCK) scope.mapClock.cycle = MIRROR_CLOCK
         val loaded = scope.mirrorLogin(Path.of(file.path), name)
         runner = newRunner()
         runner.botWalker?.loadAround(loaded.coords, LOAD_RADIUS)
@@ -260,7 +270,17 @@ internal class BotSession(
         if (state != before.state) out.append(" -> $state")
         out.append("  idle=${runner.botIdle()}")
         if (dialogue != null) out.append("  dialogue=$dialogue")
+        out.append('\n').append(combatLine())
         return out.toString()
+    }
+
+    /** Hp, the combat clocks and the target, so a fight (or a refused one) can be judged. */
+    private fun combatLine(): String {
+        val p = player
+        val target = p.faceEntity.toString()
+        return "COMBAT hp=${p.hitpoints}/${p.baseHitpointsLvl} inPvn=${p.isInPvnCombat()} inPvp=${p.isInPvpCombat()}" +
+            " lastcombat=${p.vars[varps.lastcombat]} pvp=${p.vars[varps.lastcombat_pvp]}" +
+            " clock=${p.currentMapClock}/${scope.mapClock.cycle} face=$target"
     }
 
     private fun names(ids: Set<Int>): String =
@@ -294,6 +314,9 @@ internal class BotSession(
         private val PLACEHOLDER = setOf(25362)
         private const val LOAD_RADIUS = 40
         private const val LOOK_LOC_RADIUS = 15
+
+        /** Past any absolute tick a live save can hold (about a year of 0.6 s ticks). */
+        private const val MIRROR_CLOCK = 50_000_000
 
         const val HELP =
             "commands: login mirror [file] [name] | quest <name> [set <n>] | tele x z [lvl] | walk x z [lvl] | " +
