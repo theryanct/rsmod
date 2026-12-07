@@ -91,11 +91,16 @@ class KourendDiaryHardTest {
         give("cosmicrune")
         give("mindrune")
         standAt(QUIDAMORTEM_TROLLS, teleport = true)
-        castOnNpcFrom("magic_spellbook:monster_examine", "death_troll_melee1", dx = 0, dz = -3)
+        // DIAGNOSTIC (temporary): expectDialogue makes the runner report the trigger binding.
+        castOnNpcFrom("magic_spellbook:monster_examine", "death_troll_melee1", dx = 0, dz = -3, expectDialogue = true)
         idle(2)
         server("the spell was cast (61 Magic xp)") { p ->
             val base = org.rsmod.game.stat.PlayerSkillXPTable.getXPFromLevel(66)
-            assertTrue(p.statMap.getXP(org.rsmod.api.config.refs.stats.magic) > base, "no Magic xp: the cast never ran")
+            val runes = p.inv.objs.filterNotNull().joinToString { "${it.id}x${it.count}" }
+            assertTrue(
+                p.statMap.getXP(org.rsmod.api.config.refs.stats.magic) > base,
+                "no Magic xp: the cast never ran (inv=$runes at ${p.coords}, book=${p.vars[org.rsmod.api.config.refs.varbits.spellbook]})",
+            )
         }
         expectOnlyBit(35)
     }
