@@ -926,7 +926,7 @@ class PlaythroughRunner(
             is PlaythroughStep.NpcOp -> step.closeAt == null
             is PlaythroughStep.UseOnNpc -> step.closeAt == null
             is PlaythroughStep.UseOnLoc -> step.closeAt == null
-            is PlaythroughStep.LocOp -> true
+            is PlaythroughStep.LocOp -> step.settle
             is PlaythroughStep.UseOnHeld -> true
             is PlaythroughStep.HeldOp -> step.settle && step.closeAt == null
             is PlaythroughStep.NpcKilled -> true
@@ -1649,6 +1649,10 @@ class PlaythroughRunner(
                 4 -> player.opLoc4(loc)
                 else -> player.opLoc5(loc)
             }
+        }
+        if (!step.settle) {
+            repeat(SETTLE_TICKS) { scope.advance() }
+            return
         }
         drive(step.options, step.expectDialogue, closeAt = step.closeAt) {
             "loc ${type.internalName ?: type.id} at ${loc.coords}: op trigger bound=$bound"
