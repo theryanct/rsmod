@@ -255,6 +255,12 @@ constructor(
         if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in ARDOUGNE_X && here.z in ARDOUGNE_Z) {
             diaries.complete(player, DiaryTask.ArdyMithrilPlatebody)
         }
+        // Lumbridge & Draynor Elite: "Smith an Adamant platebody down Draynor sewer." (Quest Helper
+        // LumbridgeElite's draySewer zone, 3077-3132 x 9641-9699; the anvil at 3112,9689)
+        if (product.id == AnvilObjs.adamant_platebody.id && here.level == 0 && here.x in 3077..3132 &&
+            here.z in 9641..9699) {
+            diaries.complete(player, DiaryTask.LumbAdamantPlatebody)
+        }
         // Falador Easy: "Smith some Blurite Limbs on Doric's anvil." (his house north of Falador).
         if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
             diaries.complete(player, DiaryTask.FaladorBluriteLimbs)
