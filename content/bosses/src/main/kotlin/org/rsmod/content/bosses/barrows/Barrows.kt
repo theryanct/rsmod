@@ -133,7 +133,9 @@ constructor(
             ?: return false
         ensureTunnel(player)
         mes("You've broken into a crypt!")
-        telejumpNear(brother.cryptLanding(), radius = 2)
+        // A fixed in-crypt tile: telejumpNear(radius 2) could pick a void tile behind the crypt
+        // wall (Ryan at Verac, 12-06).
+        telejump(brother.cryptLanding())
         syncDoorLocs()
         player.softTimer(BarrowsTimers.drain, DRAIN_TICKS)
         ifOpenOverlay(BarrowsInterfaces.overlay, components.toplevel_target_overlay_hud)
@@ -468,13 +470,16 @@ enum class Brother(
     val mz: Int,
     val sx: Int,
     val sz: Int,
+    /** The landing tile: just past the foot of the 1x3 stairs (cache map), inside the crypt. */
+    val lx: Int,
+    val lz: Int,
 ) {
-    Ahrim("ahrim", "Ahrim the Blighted", 3565, 3289, 3558, 9703),
-    Dharok("dharok", "Dharok the Wretched", 3575, 3298, 3557, 9718),
-    Guthan("guthan", "Guthan the Infested", 3577, 3282, 3534, 9705),
-    Karil("karil", "Karil the Tainted", 3566, 3275, 3546, 9685),
-    Torag("torag", "Torag the Corrupted", 3553, 3283, 3565, 9683),
-    Verac("verac", "Verac the Defiled", 3557, 3297, 3578, 9703);
+    Ahrim("ahrim", "Ahrim the Blighted", 3565, 3289, 3558, 9703, 3557, 9703),
+    Dharok("dharok", "Dharok the Wretched", 3575, 3298, 3557, 9718, 3556, 9718),
+    Guthan("guthan", "Guthan the Infested", 3577, 3282, 3534, 9705, 3534, 9704),
+    Karil("karil", "Karil the Tainted", 3566, 3275, 3546, 9685, 3546, 9684),
+    Torag("torag", "Torag the Corrupted", 3553, 3283, 3565, 9683, 3568, 9683),
+    Verac("verac", "Verac the Defiled", 3557, 3297, 3578, 9703, 3578, 9706);
 
     val npc: String get() = "barrows_$key"
     val sarcophagus: String get() = "barrow_${key}_sarcophagus"
@@ -482,8 +487,11 @@ enum class Brother(
 
     fun mound(): CoordGrid = CoordGrid(mx, mz, 0)
 
-    /** By the stairs, inside the crypt (plane 3). */
-    fun cryptLanding(): CoordGrid = CoordGrid(sx, sz, 3)
+    /** The stairs loc's tile (plane 3). */
+    fun stairsTile(): CoordGrid = CoordGrid(sx, sz, 3)
+
+    /** At the foot of the stairs, inside the crypt (plane 3). */
+    fun cryptLanding(): CoordGrid = CoordGrid(lx, lz, 3)
 
     fun killedVarbit() = BarrowsVarBits.killed.getValue(this)
 }
