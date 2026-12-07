@@ -1,0 +1,2260 @@
+# Generated from the OSRS Wiki page "Transcript:Legends' Quest" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+1	cond	If interacting with the gate:
+2	box	A nearby guard approaches you...
+1	cond	If interacting with a guard:
+2	box	You approach a nearby guard...
+1	line	Legends' Guard	Yes, how can I help you?
+1	select	Select an option
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Legends' Guard	This is the Legends' Guild!
+2	line	Legends' Guard	Legendary citizens of Gielinor are invited on a quest in order to become members of the guild.
+2	select	Select an option
+2	option	Can I go on the quest?
+3	line	Player	Can I go on the quest?
+3	box	The guard gets out a scroll of paper and starts looking through it.
+3	line	Legends' Guard	Well, it looks as if you are eligible for the quest. Grand Vizier Erkle will give you the details about the quest. You can go and talk to him about it if you like?
+3	select	Select an option
+3	option	Who is Grand Vizier Erkle?
+4	line	Player	Who is Grand Vizier Erkle?
+4	line	Legends' Guard	He is the head of the Legends Guild. His full name is Radimus Erkle. Would you like to talk to him about the quest?
+4	select	Select an option
+4	option	Yes, I'd like to talk to Grand Vizier Erkle.
+5	line	Player	Yes, I'd like to talk to Grand Vizier Erkle.
+5	line	Legends' Guard	Ok, very well... You need to go into the building on the left, he's in his study.
+5	box	The guard unlocks the gate and pushes it open for you.
+5	line	Legends' Guard	Good Luck!
+5	action	end
+4	option	Some other time perhaps.
+5	line	Player	Some other time perhaps?
+5	action	end
+3	option	Yes, I'd like to talk to Grand Vizier Erkle.
+4	action	above
+3	option	Some other time perhaps.
+4	action	above
+2	option	What kind of quest is it?
+3	line	Player	What kind of quest is it?
+3	line	Legends' Guard	Well, to be honest, I'm not really sure. You'll need to talk to Grand Vizier Erkle to find that out.
+3	select	Select an option
+3	option	Can I go on the quest?
+4	action	above
+3	option	Thanks for your help.
+4	line	Player	Thanks for your help.
+4	line	Legends' Guard	You're welcome...
+4	box	The Guard marches off on patrol again.
+4	action	end
+1	option	How do I get in here?
+2	line	Player	How do I get in here?
+2	line	Legends' Guard	Well, you'll need to be a legendary citizen of Gielinor.
+2	line	Legends' Guard	If you want to enter the Legends' Guild, you'll be invited to complete a quest. Once you have completed that quest, you'll be a fully fledged member of the Guild.
+2	select	Select an option
+2	option	What is this place?
+3	action	above
+2	option	Can I speak to someone in charge?
+3	line	Player	Can I speak to someone in charge?
+3	line	Legends' Guard	Well, Radimus Erkle is the Grand Vizier of the Legends Guild. He's a very busy man. And he'll only talk to those people eligible for the quest.
+3	select	Select an option
+3	option	Can I go on the quest?
+4	line	Player	Can I go on the quest?
+4	box	The guard gets out a scroll of paper and starts looking through it.
+4	cond	If the player has not met all the requirements to start:
+5	line	Legends' Guard	I'm very sorry but you need to complete more quests before you can go on this quest. Additionally you need to gain [#] more quest points. They don't call it the Legends Guild for nothing you know!
+5	select	Select an option
+5	option	Which quests do I need to complete?
+6	line	Player	Which quests do I need to complete?
+6	line	Legends' Guard	Well, you'll need to complete the following quests: [Heroes' Quest], [Family Crest], [Shilo Village], [Underground Pass] and [Waterfall Quest].
+6	line	Legends' Guard	You also need a total of 107 quest points.
+6	line	Legends' Guard	They don't call it the Legends Guild for nothing you know! Best of luck if you intend to become a member!
+6	action	end
+5	option	Ok thanks.
+6	line	Player	Ok, thanks.
+6	line	Legends' Guard	That's no problem... Best of luck if you intend to become a member!
+6	action	end
+4	cond	If the player has met all the requirements to start:
+5	line	Legends' Guard	Well, it looks as if you are eligible for the quest. Grand Vizier Erkle will give you the details about the quest. You can go and talk to him about it if you like?
+5	select	Select an option
+5	option	Who is Grand Vizier Erkle?
+6	action	above
+5	option	Yes, I'd like to talk to Grand Vizier Erkle.
+6	action	above
+5	option	Some other time perhaps.
+6	action	above
+4	option	What kind of quest is it?
+5	action	above
+3	option	Can I go on the quest?
+4	action	above
+2	option	Can I speak to someone in charge?
+3	action	above
+2	option	It's okay, thanks.
+3	line	Player	It's ok thanks.
+3	line	Legends' Guard	Very well!
+3	action	end
+0	section	Attempting to open the Legends' Guild door
+1	box	You need to complete the Legends' quest before you can enter the Legends' Guild.
+1	action	end
+0	section	Talking to Radimus Erkle
+1	line	Radimus Erkle	Good day to you, adventurer! No doubt you are keen to become a member of the Legends' Guild?
+1	select	Select an option
+1	option	Yes actually, what's involved?
+2	line	Player	Yes actually, what's involved?
+2	line	Radimus Erkle	Well, you'll need to complete a quest for us as proof that you've got what it takes to be a Legend. How do you fancy mapping the Kharazi Jungle? It's the unexplored southern part of Karamja Island.
+2	line	Radimus Erkle	We'd also like you to befriend a Kharazi tribesman, and bring back a token of the tribe's friendship. The Legends' Guild has allies in all corners of the map, and we could always use more.
+2	line	Radimus Erkle	What do you say? Are you interested in this quest?
+2	select	Start the Legends' Quest?
+2	option	Yes.
+3	line	Player	Yes, it sounds great!
+3	line	Radimus Erkle	Excellent!
+3	line	Radimus Erkle	Excellent! I've already started mapping the jungle myself. You can take my research to help you along.
+3	box	Radimus Erkle gives you some notes and a map.
+3	line	Radimus Erkle	Complete this map when you get to the Kharazi Jungle. It's in the southernmost part of Karamja.
+3	line	Radimus Erkle	There's three sections I want you to focus on.
+3	line	Radimus Erkle	You'll need additional papyrus and charcoal to complete the map, of course.
+3	box	Radimus shuffles around the back of his desk and gives you a stern look.
+3	line	Radimus Erkle	It is likely to be very tough going. You'll need an axe and machete to cut through the dense Kharazi Jungle, so collect a machete from the cupboard before you leave. You'll need to find your own axe, preferably a
+3	line	Radimus Erkle	good one.
+3	line	Radimus Erkle	Finally, whatever token of friendship you bring back must be fit to display in our hall. I'll know if it's some cheap knock-off, and I will not be best pleased.
+3	line	Radimus Erkle	All that aside, I wish you the very best of luck!
+3	action	end
+2	option	No.
+3	line	Player	Not just at the moment.
+3	line	Radimus Erkle	Very well, if you change your mind, please come back and see me.
+3	action	end
+1	option	Maybe some other time.
+2	line	Player	Maybe some other time.
+2	line	Radimus Erkle	As you wish...
+2	action	end
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Radimus Erkle	My name is Radimus Erkle. I am the Grand Vizier of the Legends' Guild. Are you interested in becoming a member?
+2	select	Select an option
+2	option	Yes actually, what's involved?
+3	action	above
+2	option	Maybe some other time.
+3	action	above
+0	section	Talking to Radimus again
+1	line	Radimus Erkle	Hello there, how is the quest going?
+1	select	Select an option
+1	option	It's alright, but I've forgotten what to do.
+2	line	Player	It's alright, but I've forgotten what to do.
+2	line	Radimus Erkle	Taken one too many hits to the noggin, have you? Here's what I want you to do.
+2	line	Radimus Erkle	You need to find a way into the Kharazi Jungle.
+2	line	Radimus Erkle	Then you need to explore and map the three areas I asked you to.
+2	line	Radimus Erkle	While you're there you need to make contact with the Kharazi tribe and establish friendly relations.
+2	line	Radimus Erkle	As proof of all this, I want you to bring back the completed map and a token of the Kharazi's esteem - something we can put on display.
+2	line	Radimus Erkle	Did you get all that?
+2	action	other
+1	option	Terrible, I lost my map of the Kharazi jungle.
+2	line	Player	Terrible, I lost my map of the Kharazi Jungle.
+2	line	Radimus Erkle	Oh dear! Well, luckily one of those friendly foresters sent me a copy. But I'll need to charge you a fee of 30 Gold Pieces. The cost of postage these days is horrendous...
+2	cond	If the player doesn't have 30 coins:
+3	line	Radimus Erkle	It looks as though you don't have the funds for it at the moment. How irritating...
+3	action	end
+2	line	Radimus Erkle	Do you agree to pay?
+2	select	Select an option
+2	option	Yes, I'll pay for it.
+3	line	Player	Yes, I'll pay for it.
+3	line	Radimus Erkle	Right then. Please don't lose this one.
+3	action	
+2	option	No, I won't pay for it.
+3	line	Player	No, I won't pay for it.
+3	line	Radimus Erkle	Well, that's your decision, of course.. but you won't be able to complete the quest without it. Now, if you'll excuse me, I have other business to attend to.
+3	action	other
+1	option	I need another machete.
+2	line	Player	I need another machete.
+2	line	Radimus Erkle	Well, just get another one from the cupboard.
+2	action	other
+1	option	I've run out of charcoal.
+2	line	Player	I've run out of charcoal.
+2	line	Radimus Erkle	Well, get some more! Have a little initiative, would you?
+2	box	Radimus mutters under his breath.
+2	line	Radimus Erkle	It's hardly legendary to fail a quest because you can't find a little bit of burnt wood!
+2	action	other
+1	option	I've run out of papyrus.
+2	line	Player	I've run out of papyrus.
+2	line	Radimus Erkle	Well, get some more! Have a little initiative, would you?
+2	box	Radimus mutters under his breath.
+2	line	Radimus Erkle	It's hardly legendary to fail a quest because you can't find some papyrus!
+2	action	other
+1	option	I've completed the quest.
+2	line	Player	I've completed the quest.
+2	line	Radimus Erkle	Excellent! Does this mean you have a suitable gift from the Kharazi? Becoming a legend is more than just fighting you know. It also requires some careful diplomacy and problem solving skills.
+2	line	Radimus Erkle	I'd like to see the completed map, too.
+2	action	other
+0	section	Searching the cupboard
+0	section	Without a machete
+1	action	
+1	box	You find a machete in the cupboard.
+1	action	end
+0	section	Full inventory without a machete
+1	box	You find a machete in the cupboard. Unfortunately you don't have enough space in your inventory for it.
+1	action	end
+0	section	With a machete
+1	box	You don't think Radimus Erkle would be too pleased if he caught you rifling through his cupboards without permission.
+1	action	end
+0	section	Reading the Radimus notes
+1	select	Select an option
+1	option	Read Mission Briefing.
+2	box	Legends' Quest Map the Kharazi Jungle, at the Southern tip of Karamja. There are three key areas left to map. Try to contact the Kharazi tribe and establish friendly relations. Bring back a token of the Kharazi's esteem, as proof that you have
+2	box	completed your task.
+2	box	Note:There are foresters nearby who have some basic knowledge of the jungle. It would be wise to speak to them before venturing in.
+2	action	end
+1	option	Start Mapping Kharazi Jungle.
+2	box	You're not even in the Kharazi Jungle yet. You need to get to the Southern end of Karamja before you can start mapping.
+2	action	end
+0	section	Talking to a guard or entering/exiting the guild after starting the quest
+1	box	A guard nods at you as you walk past.
+1	line	Legends' Guard	Hope the quest is going [well, sir!/well, madam!/well!]
+1	action	end
+0	section	Mapping the jungle
+0	section	Trying to climb the vine shortcut into the jungle
+1	box	The vine looks extremely weak. It's not going to be able to support you.
+0	section	Using an item on a jungle forester
+1	line	Jungle forester	Sorry, but I have no use for that.
+1	action	end
+0	section	Talking to a jungle forester
+1	line	Jungle forester	Hello friend. You're a long way from Lumbridge!
+1	select	Select an Option
+1	option	How do I get into the Kharazi Jungle?
+2	line	Player	How do I get into the Kharazi Jungle?
+2	line	Jungle forester	Well, I don't recommend just walking in! The last guy I saw try that barely escaped with his life.
+2	line	Jungle forester	Apparently he was on a mission to map the area. How foolish is that?
+2	select	Select an Option
+2	option	Actually, I plan to map the jungle myself.
+3	line	Player	Actually, I plan to map the jungle myself.
+3	line	Jungle forester	Oh. Oops. Sorry if I sounded rude, it just seems like a really bad idea.
+3	line	Jungle forester	I mean it's a noble calling. Lots of people around here could use a proper map to navigate with. But, you know... there's something not quite right about that jungle.
+3	line	Jungle forester	Best of luck though... Guthix knows, you'll need it.
+3	select	Select an Option
+3	option	Do you have any other tips about the Kharazi Jungle?
+4	line	Player	Do you have any other tips about the Kharazi Jungle?
+4	line	Jungle forester	Not really. Just be careful - there's a lot of weird stuff going on in there lately.
+4	action	end
+3	option	Have you seen any Kharazi Tribesmen in the jungle?
+4	action	below
+3	option	Ok thanks.
+4	action	below
+2	option	Are you calling me foolish?
+3	line	Player	Are you calling me foolish?
+3	line	Jungle forester	Er... maybe? I'll just be on my way...
+3	action	end
+2	option	What do you do here?
+3	action	below
+2	option	Have you seen any Kharazi tribespeople in the jungle?
+3	action	below
+2	option	Okay, thanks.
+3	action	below
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	line	Jungle forester	I'm a forester, and I specialise in exotic woods. I haven't gone into the Kharazi myself, but I've found some interesting tree specimens out here.
+2	line	Jungle forester	If you do find a safe path into the jungle, do come and let me know. I'd love to have a nose around in there.
+2	select	Select an Option
+2	option	How do I get into the Kharazi Jungle?
+3	action	above
+2	option	Have you seen any Kharazi tribespeople in the jungle?
+3	action	below
+2	option	Okay, thanks.
+3	action	below
+1	option	Have you seen any Kharazi tribespeople in the jungle?
+2	line	Player	Have you seen any Kharazi tribespeople in the jungle?
+2	line	Jungle forester	Oh yes, I've met loads of them! Lovely lot. I haven't seen many about recently, though.
+2	line	Jungle forester	If you're looking to say hello, you'll need a Bullroarer. If you swing it above your head it makes a loud noise - that should attract someone's attention.
+2	select	Select an Option
+2	option	Do you have a Bullroarer I could borrow?
+3	line	Player	Do you have a Bullroarer I could borrow?
+3	line	Jungle forester	I wish I did! But I just have the one, and I've grown fond of it. Besides, I might need it if I ever get lost in the jungle.
+3	select	Select an Option
+3	option	Will you trade something for it?
+4	line	Player	Will you trade something for it?
+4	line	Jungle forester	Hmm, maybe. Tell you what, you show me something interesting and I'll see if it's worth my Bullroarer. How about that?
+4	line	Player	It's a deal!
+4	action	end
+3	option	Okay, thanks.
+4	action	below
+2	option	How do I get into the Kharazi jungle?
+3	action	above
+2	option	Ok thanks.
+3	line	Player	Okay, thanks.
+3	line	Jungle forester	You're welcome! See you around...
+3	action	end
+1	option	I have a question about my Achievement Diary.
+0	section	Completing the Radimus notes
+1	cond	If the area has not been mapped yet:
+2	box	You prepare to start mapping this area...
+2	cond	If unsuccessful:
+3	box	You make a mess of the map, but you think you can reuse this papyrus.
+3	action	end
+2	cond	If successful:
+3	box	You use your Crafting skill to neatly add a new section to your map.
+3	box	You still have some sections of the map to complete.
+3	action	continues
+1	cond	If the area has been mapped:
+2	box	You have already completed this part of the map.
+2	action	continues
+1	cond	If all areas have been mapped:
+2	box	Well done! You have finished mapping the Kharazi Jungle. Radimus Erkle will be pleased.
+2	action	continues
+1	box	*** Mapping the Kharazi Jungle *** Eastern Kharazi Jungle - *** [Complete/Incomplete] *** Middle Kharazi Jungle- *** [Complete/Incomplete] *** Western Kharazi Jungle- *** [Complete/Incomplete] ***
+0	section	Reading the complete Radimus notes
+1	box	The map of the Kharazi Jungle is complete! Radimus Erkle will be pleased.
+1	select	Select an option
+1	option	Read Mission Briefing.
+2	action	above
+1	option	Close.
+2	box	You put the notes away.
+0	section	Using the completed notes on a jungle forester
+1	box	You show the completed map of Kharazi Jungle to the Forester.
+1	line	Jungle forester	This is an impressive map! I'm amazed, it's just great! Do you mind if I make a copy of it? I'll give you my Bullroarer in return.
+1	select	Select an option
+1	option	Go ahead, make a copy!
+2	line	Player	Go ahead, make a copy!
+2	line	Jungle forester	Many thanks, friend.
+2	box	The Jungle Forester takes out a scrap of parchment and some charcoal. [He/She] studiously renders another copy of your map.
+2	line	Jungle forester	Perfect.
+2	box	He takes out a strange looking object and hands it to you.
+2	line	Jungle forester	That's a Bullroarer. Swing it above your head and it'll make a funny noise. It's great for attracting people's attention!
+2	action	end
+1	option	You'll give me your what in return?
+2	line	Player	You'll give me what in return?
+2	line	Jungle forester	My Bullroarer! Look.
+2	box	The Jungle Forester takes out a strange looking object. It looks like a wooden pole, with string attached to one end. At the other end of the string is an odd-shaped piece of wood.
+2	line	Jungle forester	If you swing it above your head it makes a funny noise. It's great for attracting people's attention!
+2	select	Select an option
+2	option	Go ahead, make a copy!
+3	action	above
+2	option	Sorry, I'm busy questing.
+3	action	above
+1	option	Sorry, I'm busy questing.
+2	line	Player	Sorry, I'm busy questing.
+2	line	Jungle forester	Oh, alright then.
+2	action	end
+0	section	Using the completed notes on a jungle forester again
+1	box	You show the completed map of Kharazi Jungle to the Forester.
+1	line	Jungle forester	This is a great map, thanks for letting me have a copy! I'm excited to explore more of the jungle.
+1	action	end
+0	section	Contacting the Kharazi tribe
+0	section	Swinging the bullroarer near a jungle forester
+1	box	You swing the bullroarer above your head.
+1	box	You feel a bit silly at first, but soon it makes an interesting sound.
+1	line	Jungle forester	You'll have better luck getting someone's attention if you use it in the jungle.
+1	action	end
+0	section	Swinging the bullroarer anywhere else outside of the Kharazi Jungle
+1	box	You swing the bullroarer above your head.
+1	box	You feel a bit silly at first, but soon it makes an interesting sound.
+1	box	Nothing much seems to happen, though.
+0	section	Swinging the bullroarer inside the Kharazi Jungle
+1	box	You swing the bullroarer above your head.
+1	box	You feel a bit silly at first, but soon it makes an interesting sound.
+1	box	You see some movement in the trees...
+1	box	...and a tall, dark, charismatic-looking man approaches you.
+1	box	Guojo approaches.
+1	line	Player	Hello there.
+1	line	Gujuo	Greetings, Bwana. Why do you make such strange sounds and disturb the peace of the jungle?
+1	select	Select an option
+2	option	I was hoping to attract the attention of a Kharazi tribe member.
+2	line	Player	I was hoping to attract the attention of a Kharazi tribe member.
+2	line	Gujuo	Well, it worked! I am Gujuo, proud member of the Kharazi tribe. What did you want to talk about, Bwana?
+2	select	Select an option
+2	option	I've been sent by the Legends' Guild.
+3	line	Player	I've been sent by the Legends' Guild. We want to develop friendly relations with your people.
+3	box	Gujuo smiles and shakes your hand warmly.
+3	line	Gujuo	Very good, Bwana... this is indeed a friendly gesture. However, you've come at a bad time.
+3	line	Gujuo	My people are scattered and in hiding.
+3	select	Select an option
+3	option	Can you get everyone together?
+4	line	Player	Can you get your people together?
+4	line	Gujuo	We normally meet regularly around our tribe's totem pole. Unfortunately, ours has been polluted by an evil spirit, and now we are all afraid to approach it.
+4	line	Gujuo	We send our shaman, Ungadulu, to confront the spirit... but he has not returned.
+4	select	Select an option
+4	option	Is there any way I could help?
+5	line	Player	Is there any way I could help?
+5	line	Gujuo	We could work together to make a new totem pole - but I'm afraid it won't be easy. We carve them from the trunk of the sacred Yommi tree.
+5	select	Select an option
+5	option	How do we make the totem pole?
+6	line	Player	How do we make a totem pole?
+6	line	Gujuo	First we need to plant a sacred Yommi tree. It is a magical tree of great power. Our shaman, Ungadulu, is the only one trusted with the seeds.
+6	line	Gujuo	And as I said, he hasn't returned from his mission. He was supposed to be communing with the spirits in some caves in the northwestern part of the jungle.
+6	select	Select an option
+6	option	I'll go find Ungadulu.
+7	line	Player	I'll go find Ungadulu.
+7	line	Gujuo	You mean it? That would be wonderful, Bwana! He was last seen in the northwestern part of the Kharazi Jungle, near the great cliffs. Look there, and you will see three rocks that form a triangle.
+7	line	Gujuo	They mark the secret entrance to the caves where Ungadulu communes with the spirits. If you rescue him, he will surely entrust you with the Yommi tree seeds, and we can restore our totem.
+7	line	Gujuo	I have to collect herbs now, Bwana...
+7	box	Gujuo disappears into the Kharazi Jungle as swiftly as he appeared...
+7	action	end
+6	option	Oh well, sorry to hear about that.
+7	line	Player	Oh well, sorry to hear about that.
+7	line	Gujuo	That's okay, Bwana. Ungadulu has probably been torn apart by wild beasts, or driven mad by spirits... there's no point searching for him now.
+7	line	Gujuo	If my people survive this calamity, it will be a miracle...
+7	select	Select an option
+7	option	I'll go find Ungadulu.
+8	action	above
+7	option	That's rough, buddy. Well, thanks for the help!
+8	line	Player	Okay, thanks for your help.
+8	line	Gujuo	You're more than welcome, Bwana.
+8	action	end
+7	option	If I find Ungadulu, what's in it for me?
+8	line	Player	If I find Ungadulu, what's in it for me?
+8	line	Gujuo	Well, the Kharazi would be forever in your debt. Return our shaman, and we will certainly be able to establish friendly relations with your Legends' Guild.
+8	select	Select an option
+8	option	I'll go find Ungadulu.
+9	action	above
+8	option	I'm lost, can you show me the way out?
+9	action	below
+5	option	I'm lost, can you show me the way out?
+6	action	below
+4	option	I'm lost, can you show me the way out?
+5	action	below
+3	option	I'm lost, can you show me the way out?
+4	line	Player	I'm lost, can you show me the way out?
+4	line	Gujuo	I can take you to the edge of the Kharazi Jungle. Shall we go now?
+4	select	Select an option
+4	option	Yes please...
+5	line	Player	Yes Please...
+5	line	Gujuo	Follow me...
+5	box	Gujuo takes you out of the jungle...
+4	option	No thanks...
+5	line	Player	No thanks...
+5	line	Gujuo	As you wish... Again, Bwana, What is it that brings you to the Kharazi Jungle?
+5	select	Select an option
+5	option	I want to develop friendly relations with your people.
+6	action	Same as "I've been sent by the Legends' Guild." above
+5	option	I'm lost, can you show me the way out?
+6	action	above
+2	option	Sorry, it was a mistake?
+3	action	below
+1	option	Sorry, it was a mistake?
+2	line	Player	Sorry, it was a mistake?
+2	line	Gujuo	That's quite alright, Bwana. But I have to ask... what are you doing in the Kharazi Jungle?
+2	select	Select an option
+2	option	I've been sent by the Legends' Guild.
+3	action	above
+2	option	I'm lost, can you show me the way out?
+3	action	above
+0	section	Occasionally when swinging the bullroarer near a monster in the jungle
+1	box	You start to swing the bullroarer above your head.
+1	box	You feel a bit silly at first, but soon it makes an interesting sound.
+1	box	The roaring sound attracts a nearby [Jungle Wolf/Oomlie Bird/Tormented Warrior]!
+0	section	Trying to swing the bullroarer while in combat
+1	box	You're a bit too busy to do that at the moment.
+0	section	Talking to Gujuo after agreeing to help find Ungadulu
+1	line	Player	Hello there.
+1	line	Gujuo	Bwana! Have you found Ungadulu?
+1	select	Select an option
+1	option	I can't find the caves...
+2	line	Player	I can't find the caves.
+2	line	Gujuo	Well, they were still there last time I checked... go west through the jungle until you reach the see, then walk eastwards again with the barrier rocks to the north.
+2	line	Gujuo	Walk past the covered pass and you'll find three rocks, arranged in a triangle shape on slightly elevated ground. You'll find the caves there.
+2	action	end
+1	option	Ok thanks for your help.
+2	line	Player	Okay, thanks for your help.
+2	line	Gujuo	You're more than welcome, Bwana.
+2	line	Gujuo	I am tired, Bwana, I must go and rest...
+2	box	Gujuo disappears into the Kharazi Jungle as swiftly as he appeared...
+2	action	end
+0	section	Looking at a Totem pole
+1	box	This totem pole looks corrupted. You don't like to look at it for too long.
+1	action	end
+0	section	Freeing Ungadulu
+0	section	Searching rocks or mossy rocks
+1	cond	Before agreeing to help Ungadulu or the first time after agreeing to:
+2	box	You search the rocks but see nothing significant.
+2	action	continue
+1	cond	If this is the first time searching the rocks after agreeing to free Ungadulu:
+2	action	continue
+1	box	You see that there is a small crevice that you may be able to crawl through.
+1	select	Crawl through hole?
+1	option	Yes, I'll crawl through. I'm very athletic.
+2	box	You try to crawl through.
+2	box	You contort your body to fit the crevice.
+2	cond	If successful:
+3	box	You adroitly squeeze, serpent-like, into the crevice.
+3	box	You find a small narrow tunnel that goes for some distance.
+3	box	After some time, you find a small cave opening... and walk through.
+2	cond	If unsuccessful:
+3	box	You get cramped in the tiny space and start to suffocate.
+3	box	You wriggle and wriggle but you cannot get out...
+3	box	Eventually you manage to break free.
+3	box	But you scrape yourself very badly as you force your way out.
+3	box	And you're totally exhausted from the ordeal.
+1	option	No, I'm a bit claustrophobic.
+2	box	You decide against forcing yourself into the tiny crevice.
+2	action	end
+0	section	Attempting to use the crevice shortcut
+1	box	You try to crawl through the gap, but you aren't familiar enough with this cave so get lost and come back out.
+1	action	end
+0	section	Searching the table
+1	box	You find a scrap of paper with what looks like nonsense written on it.
+1	action	end
+0	section	Searching the bed
+1	box	You search the flea-infested rags...
+1	box	You find a scrap of paper with spidery writing on it.
+0	section	Searching the table or bed again
+1	box	You cannot find anything else in here.
+0	section	Searching the crate
+1	box	You search the crate.
+1	box	After some time you find a scrumpled up piece of paper. It looks like rubbish.
+0	section	Searching the crate again
+1	box	You can't find anything else in here.
+0	section	Reading the scrawled note
+1	box	You try your best to decode the writing. This is what you make out:
+1	box	Day 1... I have prepared the incantations, and will invoke the spirits of my ancestors to pay them homage.
+1	box	Though I feel a strange presence in these caves, it is with the heart of a lion that I fight my fears and mark the magical octagram of binding.
+1	box	Day 2... What have I done? My spirit is overthrown by feelings of fear and evil. I feel helpless, and weak... from my teachings, I know -
+1	box	The note ends there.
+0	section	Reading the scribbled note
+1	box	You try your best to decode the writing...
+1	box	This is what you make out:
+1	box	The spirit of an ancient one lurks deep within my soul... I am too weak to cast the curse myself and fight the beast within.
+1	box	Day 3 ...my last hope is that someone will read this and aid me... I am undone and I fear the worst...
+1	box	You finish reading the note.
+0	section	Reading the scrumpled note
+1	box	You try your best to decode the writing. This is what you make out:
+1	box	Day 4... is it Day 4? I feel so confused... Day 5... A wizened charm will release me, but never magic that would harm...
+0	section	Touching the fire wall
+1	box	You approach the supernatural flames.
+1	box	They give off an incredibly intense heat.
+1	cond	If the player gets burnt:
+2	box	You get too close and the intense heat burns you!
+2	line	Player	Ouch!
+1	cond	If the player avoids getting burnt:
+2	box	You get close, but step back just in time to avoid getting burned. That could have been nasty!
+2	line	Player	Whew!
+0	section	Using a bucket of water on the fire wall
+1	box	The water evaporates into a cloud of steam...
+1	box	...before it gets anywhere near the flames.
+0	section	Investigating the fire wall
+1	box	The flames form a solid wall, rising straight up out of the ground. There's something odd about it...
+1	box	You see a white-clad figure in the midst of the flames...
+1	line	Player	Wow, that looks hot!
+1	box	The white-robed figure in the octagram waves his arms at you.
+1	line	Ungadulu	Please, come no closer! The flames will incinerate you.
+1	select	Select an option
+1	option	How can I extinguish the flames?
+2	line	Player	How can I extinguish the flames?
+2	line	Ungadulu	Please, don't try-
+2	line	Ungadulu (possessed)	Yes, douse the flames with water... pure water...
+2	line	Ungadulu	Please, leave now! Don't listen... I beg you, leave now, and do not return!
+2	select	Select an option
+2	option	Where do I get pure water from?
+3	line	Player	Where do I get pure water from?
+3	line	Ungadulu	No... I will not tell you!
+3	line	Ungadulu (possessed)	...from the sacred pool, in the lands above... hurry and release me...
+3	line	Ungadulu	N-no! Please, Bwana, just leave while you still can!
+3	line	Ungadulu (possessed)	Hurry, Vacu, the heat of these flames is killing me... ha ha ha!
+3	box	The shaman throws himself to the floor and starts convulsing.
+3	action	end
+2	option	Who are you?
+3	action	above
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Ungadulu	I am Ungadulu, shaman of the Kharazi tribe.
+2	line	Ungadulu (possessed)	Bring me pure water! Douse the flames, lest ye -
+2	line	Ungadulu	Please, Bwana, don't listen to me! Run, tell my people I am lost...
+2	select	Select an option
+2	option	How can I extinguish the flames?
+3	action	above
+2	option	Where do I get pure water from?
+3	action	above
+0	section	Metal of the Sun
+1	line	Player	Hello there.
+1	line	Gujuo	Bwana! Have you found Ungadulu?
+1	select	Select an option
+1	option	Ungadulu looks a little strange.
+2	line	Player	Ungadulu looks a little strange.
+2	line	Gujuo	Be wary, Bwana. The jungle is full of strange and powerful spirits. You may have been tricked...
+2	select	Select an option
+2	option	Goodbye.
+3	line	Player	Goodbye.
+3	line	Gujuo	Farewell Bwana, good luck.
+3	action	end
+2	option	What kind of trick?
+3	line	Player	What kind of trick?
+3	line	Gujuo	Our forefathers summoned many strange spirits, in an attempt to learn their wisdom.
+3	line	Gujuo	But something went wrong. Now they haunt the caves around this area, and make our lives miserable. Only the magic of the totem keeps them at bay.
+3	line	Gujuo	These spirits are full of tricks. Take nothing as it first appears.
+3	select	Select an option
+3	option	Sorry for bothering you.
+4	line	Player	Sorry for bothering you.
+4	line	Gujuo	That's fine Bwana, not to worry. I hope your quest is going well.
+4	select	Select an option
+4	option	Goodbye.
+5	action	above
+4	option	I'm not sure what to do.
+5	action	below
+4	option	Ungadulu looks a little strange.
+5	action	above
+3	option	I'm not sure what to do.
+4	action	below
+3	option	How did they summon the spirits?
+4	line	Player	How did they summon the spirits?
+4	line	Gujuo	Such matters are best left to the shamans. I am told that certain patterns, scored on the ground, can bind a spirit and prevent it from doing harm... but that's all I know.
+4	line	Player	Hmm... I think I might have seen one of those patterns recently.
+4	select	Select an option
+4	option	Ungadulu looks a little strange.
+5	action	above
+4	option	Sorry for bothering you.
+5	action	above
+4	option	I'm not sure what to do.
+5	action	below
+4	option	Goodbye.
+5	action	above
+3	option	Goodbye.
+4	action	above
+2	option	Sorry for bothering you.
+3	action	above
+2	option	I need some pure water to douse some magic flames.
+3	action	below
+2	option	Ungadulu called me 'Vacu'. What does that mean?
+3	action	below
+1	option	I'm not sure what to do.
+2	line	Player	I'm not sure what to do.
+2	line	Gujuo	I wish I could help, but I'm as confused as you. Normally I'd call upon Ungadulu to solve a mystery like this... but he's part of the puzzle!
+2	select	Select an option
+2	option	Goodbye.
+3	action	above
+2	option	Sorry for bothering you.
+3	action	above
+2	option	Ungadulu looks a little strange.
+3	action	above
+1	option	I need some pure water to douse some magic flames.
+2	line	Player	I need some pure water to douse some magic flames.
+2	line	Gujuo	This all sounds very odd. You're not possessed, are you Bwana?
+2	line	Player	I don't think so. I need the water to help Ungadulu!
+2	line	Gujuo	Well, then I suppose there's no harm in telling you. There is a sacred pool, right at the centre of the Kharazi jungle.
+2	line	Gujuo	The water contains special properties, but they will only be retained if it's stored in a blessed vessel made from the metal of the sun. It's no easy task, but I'm sure an adventurer like you could manage it.
+2	select	Select an option
+2	option	Sorry for bothering you.
+3	action	above
+2	option	I'm not sure what to do.
+3	action	above
+2	option	Goodbye.
+3	action	above
+2	option	Metal of the sun... what is that?
+3	line	Player	Metal of the sun... what is that?
+3	line	Gujuo	It is a bright and precious metal, much sought after, but uncommonly found. It is the same bright colour as the sun, and yet its light never fades. A blessed vessel made of this metal protects the purity of the water.
+3	select	Select an option
+3	option	Where can I find this metal?
+4	line	Player	Where can I find this metal?
+4	line	Gujuo	By mining it, of course!
+4	line	Gujuo	But be careful. This metal can influence people in strange ways. Fall under its power, and you will think of nothing else for the rest of your days, no matter how much of it you find.
+4	line	Gujuo	That's why we only use it to create blessed vessels for the sacred water.
+4	select	Select an option
+4	option	Metal of the sun... what is that?
+5	action	above
+4	option	What kind of vessel?
+5	action	below
+4	option	Okay thanks for your help.
+5	action	below
+3	option	What kind of vessel?
+4	action	below
+3	option	Okay, thanks for your help.
+4	action	below
+2	option	What kind of vessel?
+3	line	Player	What kind of a vessel?
+3	line	Gujuo	A bowl would hold plenty of water. However, it must be made from the metal of the sun, and it must be blessed.
+3	cond	If the player doesn't have the sketch:
+4	box	Gujuo takes out a small scroll and some charcoal and draws a rough sketch. When he has finished, he gives the sketch to you.
+4	line	Gujuo	Here, this is what the vessel should look like... I hope that helps.
+3	action	continues
+3	cond	If the player has the sketch:
+4	line	Gujuo	Similar to the one in the picture I have already given you.
+3	action	continues
+3	select	Select an option
+3	option	How do I bless the vessel?
+4	line	Player	How do I bless the vessel?
+4	line	Gujuo	When you have made the vessel, bring it to me. I will help but you need to ensure that you are devout and have faith. Your Prayer will be thoroughly tested.
+4	select	Select an option
+4	option	What kind of vessel?
+5	action	above
+4	option	Okay, thanks for your help.
+5	action	below
+3	option	Okay, thanks for your help.
+4	action	below
+1	option	Ungadulu called me a 'Vacu'
+2	line	Player	Ungadulu called me 'Vacu'. What does that mean?
+2	line	Gujuo	It seems that Ungadulu has started to lose his senses. In the days of our forefathers, the 'Vacu' were shamans who could summon powerful, wise spirits.
+2	line	Gujuo	But they asked too much, and were enslaved by the spirits they sought to command.
+2	line	Player	How terrible...
+2	line	Gujuo	Indeed. Every Kharazi child knows not to mess with evil spirits. What has our shaman gotten himself into?
+2	select	Select an option
+2	option	Goodbye.
+3	action	above
+2	option	Sorry for bothering you.
+3	action	above
+2	option	Ungadulu looks a little strange.
+3	action	above
+2	option	I'm not sure what to do.
+3	action	above
+1	option	Okay, thanks for your help.
+2	line	Player	Okay, thanks for your help.
+2	line	Gujuo	You're more than welcome, Bwana.
+2	line	Gujuo	I have work to do Bwana, best of luck on your quest...
+2	box	Gujou disappears in the Kharazi Jungle as swiftly as he appeared...
+2	action	end
+0	section	Looking at the sketch
+1	box	It's a hastily-scribbled charcoal drawing, depicting a bowl. This is what Gujuo was referring to when he said that you needed to make a vessel made from the metal of the sun.
+0	section	Making the golden bowl
+1	select	Would you like to make a golden bowl?
+1	option	Yes.
+2	cond	With only 1 gold bar:
+3	box	You need two Gold Bars to make a bowl.
+3	action	end
+2	cond	With 2 gold bars:
+3	box	You forge a beautiful bowl from solid gowl.
+1	option	No.
+2	action	end
+0	section	Talking to Gujou with a golden bowl
+1	line	Player	Hello there.
+1	line	Gujuo	Greetings, Bwana. Ah, I see you have the golden bowl! Would you like me to bless it for you?
+1	select	Select an option
+1	option	Yes please!
+2	cond	With less than 42 prayer:
+3	line	Gujuo	Bwana... your faith is not strong enough to bless this vessel.
+3	box	You need a Prayer level of at least 42 to complete this task.
+3	action	end
+2	cond	With at least 42 prayer:
+3	line	Gujuo	Very well, Bwana...
+3	box	Gujuo places the bowl on the floor in front of you, and leads you into a deep meditation...
+3	line	Gujuo	Ohhhhhmmmmmm.
+3	line	Player	Oooooommmmmmmmmm
+3	line	Gujuo	Ohhhhhmmmmmm.
+3	line	Player	Oooooohhhhmmmmmmmmmm
+3	line	Gujuo	Ohhhhhmmmmmm.
+3	box	You fall into a deep trance. When you awaken, you feel perfectly at ease, as though the gods themselves have smiled upon you.
+3	box	The bowl is blessed!
+3	action	end
+1	option	No thanks, I need help with something else.
+2	action	Continues from above with "Bwana! Have you found Ungadulu?"
+0	section	Using a golden bowl on Gujou
+1	line	Gujuo	Well done, Bwana! This is a fine vessel for the sacred water. Shall I show you how to bless it?
+1	select	Select an option
+1	option	Yes, I'd like to bless my golden bowl.
+2	action	above
+1	option	No thanks, I'll wait.
+2	line	Player	No thanks, I'll wait.
+2	line	Gujuo	Very well, let me know when you want to try.
+2	action	Continues from above with "Bwana! Have you found Ungadulu?"
+0	section	Using any other item on Gujou
+1	line	Gujuo	Sorry, but I don't need that, Bwana.
+1	action	end
+0	section	Looking at the water pool
+1	box	A pretty babbling spring. The water bubbles with a strange effervescence.
+1	action	end
+0	section	Investigating the water pool
+1	box	The water's hard to reach with all these rocks around. There's a narrow gap, but you'll struggle to fit a container through it.
+1	action	end
+0	section	Using a hollow reed on the pool with an empty gold bowl
+1	box	You use the hollow reed to siphon some water from the pool into your vial The water doesn't seem as sparkly as it looked in the pool.
+1	box	The hollow reed is soaked through with water.
+1	action	end
+0	section	Using a hollow reed on the pool with an empty vial
+1	box	You use the hollow reed to siphon some water from the pool into your vial The water doesn't seem as sparkly as it looked in the pool.
+1	box	The hollow reed is soaked through with water.
+0	section	Using a hollow reed on the pool with an enchanted vial
+1	box	You use the hollow reed to siphon some water from the pool into your enchanted vial. The water bubbles and sparkles as if alive.
+1	box	The hollow reed is soaked through with water.
+0	section	Using the golden bowl on the fire wall
+1	box	You splash some sacred water on the flames.
+0	section	Searching the desk
+1	box	You give the desk a good search, and find an interesting tome. It looks heavy and very unique.
+1	action	end
+0	section	Searching the desk again
+1	box	You give the desk a good search, but you find nothing else of interest here.
+1	action	end
+0	section	Reading the shaman's tome
+1	box	You read the ancient shaman's tome. It is written in a strange sort of language but you manage a rough translation...
+1	box	...scattered are my hopes that I will ever be released from this flaming Octagram. It is the only thing that will contain this beast within. Although its grip over me is weakened with magic, it is hopeless to know if a saviour would guess this. I am doomed...
+1	action	end
+0	section	Talking to Ungadulu
+1	line	Ungadulu	Please, just run...
+1	box	The shaman seems to be fighting an inner battle.
+1	line	Ungadulu	Go... go now...!
+1	box	The shaman's expression changes entirely.
+1	line	Ungadulu (possessed)	Welcome Vacu, to eternal...
+1	line	Ungadulu (possessed)	Foolish Vacu... now thou shalt be my pawn.
+1	box	The thing that was the shaman begins to chant...
+1	line	Ungadulu (possessed)	Iles Resti Yam Darkus Spiritus Possesi Yanai...
+1	box	You feel a strange power coming over you...
+1	box	You feel very weak..
+1	box	The thing seems to get stronger!
+1	box	Just in time, the shaman wrests back control.
+1	line	Ungadulu	Run, Bwana! Stay away from here!
+1	action	end
+0	section	Casting Confuse, Weaken, or Curse on Ungadulu
+1	cond	Inside the fire wall if successful:
+2	line	Ungadulu	Thank you, Bwana! You have released me from the demon's grasp, but only for a short while! You must seek out the Book of Binding - it's hidden in these caves somewhere!.
+2	line	Ungadulu	There are many trials you must pass... but please, you're my only hope of escape!
+2	box	The shaman's eyes roll back and he returns to his quiet, unassuming self.
+2	action	end
+1	cond	Inside the fire wall if unsuccessful:
+2	line	Ungadulu	What...what's happening...
+2	box	The shaman somehow resists the power of the spell.
+2	box	Perhaps you should try again?
+2	action	end
+1	cond	Outside the fire wall:
+2	box	The spell fizzles and has no effect as it passes through the flames.
+2	action	end
+0	section	Attempting to attack Ungadulu
+1	cond	Outside the fire wall:
+2	box	You feel certain that your weapon would melt if you tried to attack through these magical flames.
+2	action	end
+1	cond	Inside the fire wall:
+2	line	Ungadulu (possessed)	Ha ha ha ha! Die, Vacu!
+2	box	Ungadulu casts a spell!
+2	box	Ungadulu unleashes a bolt of magical energy at you. You're knocked out of the octagram by the power of the spell.
+2	line	Ungadulu (possessed)	Foolish Vacu... come for me again and thou shalt taste more of my power!
+2	action	end
+0	section	Investigating the fire wall from the inside
+1	box	The flames form a solid wall, rising straight up out of the ground. There's something odd about it...
+1	select	What would you like to do?
+1	option	Leap out of the flaming octagram.
+2	box	This is quite dangerous, but you find a suitable location to jump.
+2	box	You take a run up...
+2	box	You sail over the top of the flame wall...
+2	box	Getting only slightly singed as you go.
+2	action	end
+1	option	Attract the shaman's attention.
+2	action	above
+0	section	Book of binding
+0	section	Searching the bookcase
+1	box	After perusing the empty bookcase for a while, you decide to check behind it. There's a crevice in the wall! You might just be able to force your way through if you were in any way athletic.
+1	select	Would you like to squeeze into the crevice?
+1	option	Yes please, I love crevices!
+2	box	You successfully squeeze through the crevice into a small tunnel.
+1	option	No thanks!
+2	box	You decide not to try and squeeze yourself into that ridiculously small crevice.
+0	section	Going back through the crevice
+1	box	It looks like a crevice, you could possibly squeeze through.
+1	box	You search the crevice. It looks as if you might be able to squeeze through, would you like to try?
+1	select	Squeeze through incredibly tight crevice?
+1	option	Yes please!
+2	box	You squeeze your way through the crevice.
+1	option	No thanks.
+2	box	You decide not to try and squeeze your way through the crevice.
+0	section	Opening the first ancient gate
+1	box	You push on the doors, they're really shut. It looks like the doors have a huge locking mechanism. Although ancient, it looks very sophisticated.
+1	action	end
+0	section	Lockpicking the ancient gate
+1	box	You attempt to pick the lock...
+1	box	It looks very sophisticated...
+1	line	Player	Hmm, interesting.
+1	box	You carefully insert your lockpick into the lock.
+1	line	Player	This will be a challenge.
+1	box	You feel for the pins and levers in the mechanism.
+1	line	Player	Easy does it...
+1	box	CLICK!
+1	line	Player	Easy as pie...
+1	box	You tumble the lock mechanism and the door opens easily.
+1	action	end
+0	section	Opening the gate from the other side
+1	box	You see a lever and pull it, opening the door.
+1	box	The doors close with a satisfying click.
+1	action	end
+0	section	Smashing the boulders to bits
+1	box	You swing your pick at the rock.
+1	box	You manage to smash the rock to bits.
+1	box	Another boulder drops down behind you.
+0	section	Failing to mine a boulder
+1	box	You swing your pick at the rock.
+1	box	You only succeed in scratching the rock.
+1	box	The pick clangs heavily against the rock face and the vibrations rattle your nerves.
+0	section	Opening the second ancient gate
+1	cond	If going further into the cave:
+2	box	Two huge metal doors bar the way forward. There is an intense and unpleasant feeling from this place and as you peer through the cracks in the door you see why.
+2	box	You can just about see dark, shadowy shapes flitting around in the still, dark air...
+1	box	You push the doors. They're quite stiff... they won't budge with a normal push. Do you want to try to force them open with brute strength?
+1	select	Use brute strength on the gates?
+1	option	Yes, I'm very strong, I'll force them open.
+2	box	You ripple your muscles and prepare to exert yourself...
+2	line	Player	Hup!
+2	box	You brace yourself against the doors...
+2	line	Player	Urghhhhh!
+2	box	You start to force the doors open...
+2	line	Player	Arghhhhhhh!
+2	box	You push and push...
+2	cond	One of the following is picked:
+3	line	Player	Hnnnnnnnngh...!
+3	line	Player	Shhhhhhhshshehshsh
+2	cond	If successful:
+3	box	...and your effort results in the doors opening just enough for you to force yourself through.
+2	cond	If unsuccessful:
+3	box	...but you run out of steam before you're able to force the doors open. You feel exhausted.
+2	action	end
+1	option	No, I'm having second thoughts.
+2	box	You decide against forcing the doors.
+2	action	end
+0	section	Crossing the jagged wall
+1	box	You prepare to jump over the crumbling wall.
+1	cond	If successful:
+2	box	You take a good run up and sail majestically over the wall.
+2	box	You land perfectly!
+1	cond	If unsuccessful:
+2	box	You fail to jump the wall properly and clip it with your leg.
+2	box	You're thrown off-balance, and hit the floor with a thud.
+2	box	The fall knocks the wind out of you.
+0	section	Using the marked wall
+1	box	You don't see any way to use that.
+1	box	Perhaps you should search the door?
+0	section	Searching the marked wall
+1	box	You search the wall.
+1	box	You find five slightly round depressions and some strange markings. There is a lot of dirt and mould growing over the markings, but you clear it out. It looks like some kind of message - would you like to try and read it?
+1	select	Read message on wall?
+1	option	Yes, I'll read it.
+2	box	'Place five stones of magical power - but place them wrong, and your fate will sour. First is the spirit of man or beast, second the place where fools tread least. Third is the soil where plants do grow - and four and five are the rules you must know. Solve this riddle, and overcome your ignorance; arranged correct, it should make sense.
+1	option	No, I won't read it.
+2	action	end
+0	section	Using the wrong rune on the marked wall
+1	box	The rune burns red hot in your hand!
+1	box	You drop the [rune name] to the floor.
+1	action	The rune is dropped onto the ground.
+0	section	Using a soul rune on the marked wall
+1	action	A Soul Rune is removed from the player's inventory.
+1	box	You slide the Soul Rune into the first depression. It glows slightly and then merges with the wall. The letter 'S' appears where the Soul Rune merged with the wall.
+0	section	Using a mind rune on the marked wall
+1	action	A Mind Rune is removed from the player's inventory.
+1	box	You slide the Mind Rune into the second depression. It glows slightly and then merges with the wall. The letter 'M' appears where the Mind Rune merged with the wall.
+0	section	Using a earth rune on the marked wall
+1	action	An Earth Rune is removed from the player's inventory.
+1	box	You slide the Earth Rune into the third depression. It glows slightly and then merges with the wall. The letter 'E' appears where the Earth Rune merged with the wall.
+0	section	Using a law rune on the marked wall
+1	action	A Law Rune is removed from the player's inventory.
+1	box	You slide the Law Rune into the fourth depression. It glows slightly and then merges with the wall. The letter 'L' appears where the Law Rune merged with the wall.
+0	section	Using another law rune on the marked wall
+1	action	A Law Rune is removed from the player's inventory.
+1	box	You slide the Law Rune into the fifth depression. It glows slightly and then merges with the wall. The letter 'L' appears where the Law Rune merged with the wall.
+1	box	You place the last rune and the illusory wall fades away, revealing a door. Would you like to go through?
+1	select	Select an option
+1	option	Yes, I'll go through!
+2	action	below
+1	option	No, I'll stay here.
+2	box	You decide to stay where you are.
+2	action	end
+0	section	Using the marked wall after inserting all the runes
+1	box	You walk through the magical doorway...
+2	box	...and emerge in a large cavern filled with pools of water.
+2	box	You appear in a small walled cavern.
+2	box	There seems to be an exit to the south east.
+0	section	Searching the marked wall after inserting all the runes
+1	box	You search the wall.
+1	box	You find the word 'SMELL' carved into the rock wall, by the outline of the door. What would you like to do?
+1	select	Select an option
+1	option	Read the message on the wall?
+2	action	above
+1	option	Investigate the outline of the door.
+2	action	(Same as above starting from "You place the last rune and the illusory wall fades away, revealing a door.")
+0	section	Searching the buried skeleton
+1	box	It looks as though some poor unfortunate soul died here.
+1	box	There's nothing interesting about this remains.
+1	action	end
+0	section	Looking at the carved rocks
+1	box	It's meant to look like a stalagmite, but there's something unnatural about it. Looking carefully, you notice a strange carving on the rocky surface.
+1	action	end
+0	section	Searching the carved rocks
+1	box	You see a faded inscription.
+1	box	You see a faded inscription on the rock. 'Once there were crystals to make the pool shine. Ordered in stature to retrieve what's mine.'
+1	action	end
+0	section	Inserting the wrong gem onto a carved rock
+1	box	You carefully move the gem closer to the rock.
+1	box	But nothing happens.
+0	section	Inserting the right gem onto the right carved rock
+1	box	The [gem name] glows and start spinning as it hovers over the rock.
+1	box	The gem soon begins to fade.
+0	section	After placing the last gem
+1	box	You feel a powerful force picking you up....
+1	box	All the gems suddenly appear again...
+1	box	Suddenly the room is lit up with a brilliant light...
+1	box	...Strangely a book appears near the middle of the room.
+0	section	Talking to Gujou
+1	line	Player	Hello there.
+1	line	Gujuo	How goes your quest to release Ungadulu, Bwana?
+1	select	Select an option
+1	option	Ungadulu looks a little strange.
+2	line	Player	Ungadulu looks a little strange.
+2	line	Gujuo	Be wary, Bwana. The jungle is full of strange and powerful spirits. You may have been tricked...
+2	select	Select an option
+2	option	What kind of trick?
+3	action	above
+2	option	Sorry for bothering you.
+3	action	below
+2	option	I'm not sure what to do.
+3	action	below
+2	option	Ungadulu mumbled something about 'pure' water?
+3	line	Player	Ungadulu mumbled something about 'pure' water?
+3	line	Gujuo	That sounds odd. Perhaps our shaman has lost his mind. My apologies, Bwana, it seems that I've sent you on a fool's errand. Unless...
+3	select	Select an option
+3	option	Sorry for bothering you.
+4	action	above
+3	option	I'm not sure what to do.
+4	action	below
+3	option	Can we still get your people together?
+4	action	below
+3	option	Unless what?
+4	line	Player	Unless what?
+4	line	Gujuo	We do have a sacred pool which contains pure water. I don't know why Ungadulu would need it, though. Maybe you should talk to him again and get more information.
+4	select	Select an option
+4	option	Sorry for bothering you.
+5	action	above
+4	option	I'm not sure what to do.
+5	action	below
+4	option	I'll do that. Goodbye!
+5	line	Player	I'll do that. Goodbye!
+5	line	Gujuo	Farewell, Bwana, and good luck on your quest.
+5	action	end
+1	option	I need some pure water to douse some magic flames.
+2	line	Player	I need some pure water to douse some magic flames.
+2	line	Gujuo	Hmm... we have a pool of pure, sacred water nearby. I wonder if that's what Ungadulu meant?
+2	select	Select an option
+2	option	Goodbye.
+3	action	above
+2	option	Sorry for bothering you.
+3	action	above
+2	option	I'm not sure what to do.
+3	action	below
+2	option	Can we still get your people together?
+3	line	Player	Can we still get the people together?
+3	line	Gujuo	I am sorry, Bwana. Without the totem pole, it isn't safe to gather together. The evil spirits could strike at any time...
+3	select	Select an option
+3	option	Ungadulu looks a little strange.
+4	action	above
+3	option	Sorry for bothering you.
+4	action	above
+3	option	I'm not sure what to do.
+4	action	below
+3	option	Goodbye.
+4	action	above
+2	option	Where is this sacred pool of yours?
+3	line	Player	Where is this sacred pool of yours?
+3	line	Gujuo	If Ungadulu has requested your help, I suppose I can tell you. It's in the centre of the Kharazi jungle.
+3	line	Gujuo	But be careful! The water contains special properties which will only be retained if it's stored in a blessed vessel made from the metal of the sun.
+3	select	Select an option
+3	option	Sorry for bothering you.
+4	action	above
+3	option	I'm not sure what to do.
+4	action	below
+3	option	Goodbye.
+4	action	above
+3	option	Metal of the sun... what is that?
+4	action	above
+3	option	What kind of vessel?
+4	action	above
+1	option	I'm not sure what to do?
+2	line	Player	I'm not sure what to do.
+2	line	Gujuo	Don't you need to take some pure water down to the caves? If you haven't got the water yet, try getting some from the pool.
+2	select	Select an option
+2	option	Can you help me?
+3	action	below
+2	option	Okay, thanks for your help.
+3	action	below
+1	option	Can you help me?
+2	line	Player	Can you help me?
+2	line	Gujuo	I am sorry Bwana, but I have no adventuring experience to speak of. I would only get in your way...
+2	select	Select an option
+2	option	I'm not sure what to do.
+3	action	above
+2	option	Okay, thanks for your help.
+3	line	Player	Okay, thanks for your help.
+3	line	Gujuo	You're more than welcome, Bwana.
+3	line	Gujuo	I have to collect herbs now, Bwana...
+3	box	Gujuo disappears into the Kharazi Jungle as swiftly as he appeared...
+3	action	end
+0	section	Hitting Ungadulu while he is possessed with holy water
+1	line	Ungadulu (possessed)	Vile serpent, thou wilt pay for that!
+1	line	Ungadulu	!
+1	box	The vial smashes on Ungadulu, soaking him in sacred water.
+1	line	Ungadulu	...What, what happened? Why am I all wet?
+1	action	end
+0	section	Using the binding book on Ungadulu
+1	box	You open the Book of Binding in front of Ungadulu and a supernatural light emanates from the pages. Ungadulu's face twists and contorts in wild spasms.
+1	line	Ungadulu (possessed)	Curse you... foul intruder... wretched Vacu! Thy meddling ways hath brought thee to thy doom!
+1	box	Ungadulu drops to the floor, unconscious. From his prone body rises the shape of an enormous, angry demon...
+1	line	Nezikchened	Thy faith will help you little here.
+1	box	A sense of hopelessness fills your body.
+1	cond	If the player soaked Ungadulu with holy water before using the binding book:
+2	box	The holy water starts smoking on the demon's skin.
+2	line	Nezikchened	Argh! It burns...!
+1	action	end
+0	section	Upon defeating Nezikchened
+1	line	Nezikchened	Ha ha ha... I shall return for thee when the time is right.
+1	box	The demon starts to chant...
+1	line	Nezikchened	But I will leave thee with a taste of my power...
+1	box	As he finishes the incantation, a powerful bolt of energy strikes you.
+1	line	Nezikchened	Nezikchened: Ha ha ha ha ha!
+1	box	The demon vanishes, leaving nothing but a pile of ashes where he stood.
+1	action	end
+0	section	Attempting to attack Ungadulu
+1	line	Ungadulu	Hey! That's no way to treat a shaman.
+1	box	Ungadulu casts a spell!
+1	box	Ungadulu unleashes a bolt of magical energy at you. You're knocked out of the octagram by the power of the spell.
+1	line	Ungadulu	I hope that teaches you to respect your elders!
+1	action	end
+0	section	Touching or investigating the flames
+1	box	You feel completely fine to walk through these flames.
+1	box	The magic of Ungadulu's spell protects you from the flames.
+0	section	Growing a Yommi Tree
+1	line	Ungadulu	Bwana, you've saved me from the demon Nezikchened! How can I ever repay this favour?
+1	select	Select an option
+1	option	I need to collect some Yommi tree seeds for Gujuo.
+2	line	Player	I need to collect some Yommi tree seeds for Gujuo.
+2	line	Ungadulu	Yommi tree seeds? To grow a new totem? Then Nezikchened's influence has spread further than I thought...
+2	line	Ungadulu	You should know that growing a Yommi tree is no simple task - but I'll help you as much as I can.
+2	box	The Shaman holds out his gnarled old hand and reveals three largish green seeds.
+2	line	Ungadulu	Here you are, take these with my gratitude. You'll need to soak them in sacred water to germinate them before planting them.
+2	select	Select an option
+2	option	How do I grow the Yommi tree?
+3	line	Player	How do I grow the Yommi tree?
+3	line	Ungadulu	First you will need to soak the seeds in some sacred water. This will help them germinate and begin the growing process.
+3	line	Ungadulu	Next, you'll need to find a patch of fertile soil and plant the seeds.
+3	line	Ungadulu	Yommi trees are magical, and grow very quickly. You'll need to water them often with more sacred water - there should be plenty in the spring.
+3	select	Select an option
+3	option	What will you do now?
+4	action	below
+3	option	What do you know about the sacred water?
+4	action	below
+3	option	Okay, thanks...
+4	action	below
+2	option	What do you know about the sacred water?
+3	line	Player	What do you know about the sacred water?
+3	line	Ungadulu	The sacred water comes from a magical spring, the source of which lies deep underground.
+3	line	Ungadulu	Legend has it that the water is protected by spirits of long-dead adventurers who went in search of the spring's source. But you don't need to worry about that.
+3	select	Select an option
+3	option	What will you do now?
+4	action	below
+3	option	How do I get out of here?
+4	action	below
+3	option	Okay, thanks...
+4	action	below
+2	option	Okay, thanks...
+3	action	below
+1	option	How do I get out of here?
+2	line	Player	How do I get out of here?
+2	line	Ungadulu	Now that you have defeated the demon you can come and go as you please. I cast a spell on you which means that you can pass through the flames without harm.
+2	select	Select an option
+2	option	I need to collect some Yommi tree seeds for Gujuo.
+3	action	above
+2	option	What will you do now?
+3	line	Player	What will you do now?
+3	line	Ungadulu	I will remain here in the protection of the flaming octagram and continue my research into the spirit world. My recent experience has made me something of an authority on the subject!
+3	line	Ungadulu	But do please visit me here if you have any problems with your Yommi tree. I remember carving my first totem... it's no easy feat!
+3	select	Select an option
+3	option	I need to collect some Yommi tree seeds for Gujuo.
+4	action	above
+3	option	How do I get out of here?
+4	action	above
+3	option	Okay, thanks...
+4	action	below
+2	option	Okay, thanks...
+3	action	below
+1	option	Okay, thanks...
+2	line	Player	Okay, thanks...
+2	line	Ungadulu	It's the least I can do!
+2	action	end
+0	section	Looking at the Yommi tree seeds
+1	box	These seeds look magical. They need to be germinated in pure sacred water.
+0	section	Talking to Gujou
+1	line	Gujuo	How goes your quest to free Ungadulu?
+1	select	Select an option
+1	option	Ungadulu is free! He was possessed by a demon and I killed it.
+2	line	Player	Ungadulu is free! He was possessed by a demon and I killed it.
+2	line	Gujuo	A demon? You are truly brave, Bwana. Well done, and thank you for freeing our shaman.
+2	select	Select an option
+2	option	I have the Yommi tree seeds.
+3	action	below
+2	option	What do I do now?
+3	action	below
+2	option	Okay, thanks for your help.
+3	action	above
+1	option	I have the Yommi tree seeds.
+2	line	Player	I have the Yommi tree seeds.
+2	line	Gujuo	That's great, Bwana. Now you just need to germinate the seeds and then plant them in some fertile soil. I'm sure that Ungadulu has explained all this to you already.
+2	select	Select an option
+2	option	Ungadulu is free! He was possessed by a demon and I killed it.
+3	action	above
+2	option	What do I do now?
+3	action	below
+2	option	Okay, thanks for your help.
+3	action	above
+1	option	What do I do now?
+2	line	Player	What do I do now?
+2	line	Gujuo	If you have the Yommi tree seeds, you will need to germinate them.
+2	line	Gujuo	Place the seeds into pure water, and they will begin to sprout tiny shoots. You can then plant them in fertile soil.
+2	select	Select an option
+2	option	Ungadulu is free! He was possessed by a demon and I killed it.
+3	action	above
+2	option	I have the Yommi tree seeds.
+3	action	above
+2	option	Okay, thanks for your help.
+3	action	above
+0	section	Germinating the seeds
+1	box	You place the seeds into the golden bowl of pure sacred water.
+1	box	You start to see little shoots growing on the seeds. They're germinating!
+1	action	end
+0	section	Looking at the germinated seeds
+1	box	These seeds have been germinated in pure sacred water and are ready to be planted in fertile soil.
+0	section	Talking to Gujuo after germinating the seeds
+1	line	Player	Hello there.
+1	line	Gujuo	Thank you for releasing Ungadulu! My fellow Kharazi and I feel much safer now that our shaman is back. Is the Yommi tree growing well?
+1	select	Select an option
+1	option	I have germinated the Yommi tree seeds.
+2	line	Player	I have germinated the Yommi tree seeds.
+2	line	Gujuo	Well done, Bwana. Thanks to your hard work we'll soon have a new totem pole. Now you need to plant the seed in the fertile earth.
+2	select	Select an option
+2	option	Where can I find fertile soil?
+3	action	below
+2	option	Okay, thanks for your help.
+3	action	above
+1	option	Where can I find fertile soil?
+2	line	Player	Where can I find fertile soil?
+2	line	Gujuo	There's lots of fertile ground in the Kharazi jungle. My people have marked the patches we've seen with old wood.
+2	line	Gujuo	If you find a rotten tree, or what looks like a rotten totem pole, it's probably on fertile soil.
+2	line	Gujuo	You'll need to chop the markers down with a sharp Woodcutting axe.
+2	select	Select an option
+2	option	I have germinated the Yommi tree seeds.
+3	action	above
+2	option	Okay, thanks for your help.
+3	action	above
+1	option	Okay, thanks for your help.
+2	action	above
+0	section	Attempting to plant the seeds without more pur water
+1	box	You'll need some pure sacred water to feed the tree when it starts growing.
+1	action	end
+0	section	Attempting to take more holy water
+1	box	It looks as if this pool has dried up. A thick black sludge has replaced the sparkling pure water, and it smells like death. Maybe Gujuo knows what's happened.
+1	action	end
+0	section	Looking at the polluted pool
+1	box	Something's wrong with the sacred water!
+1	action	end
+0	section	Investigating the polluted pool
+1	box	A slow but steady trickle of mud and filth is making its way to the surface and then disappearing into the ground again. It stinks!
+1	action	end
+0	section	Talking to Gujuo
+1	line	Player	Hello there.
+1	line	Gujuo	I have visited Ungadulu in the caves. He's hard at work studying, but he looks well! Have you grown the Yommi tree yet?
+1	select	Select an option
+1	option	The water pool has dried up, but I need more water.
+2	line	Player	The water pool has dried up, but I need more pure water.
+2	line	Gujuo	This is indeed a bad omen, Bwana. I've never known the sacred pool to dry up before...
+2	select	Select an option
+2	option	Does the Yommi tree have to have pure water?
+3	line	Player	Does the Yommi tree have to have pure water?
+3	line	Gujuo	Of course! It is a magical tree and can only survive on the water from the sacred pool.
+3	select	Select an option
+3	option	Where's the source of the pure water?
+4	action	below
+3	option	Okay, thanks for your help.
+4	action	above
+2	option	Where's the source of the pure water?
+3	line	Player	Where's the source of the pure water?
+3	line	Gujuo	Oh, Bwana, it is a terrible place. Be thankful you don't have to go there.
+3	line	Gujuo	Bwana, you cannot be thinking of travelling to the source!
+3	line	Gujuo	But I suppose we have no choice...
+3	line	Gujuo	Deep in the caves where you found Ungadulu is a terrible place, guarded by the angry spirits of the undead.
+3	line	Gujuo	The legends say they died trying to find the source of the sacred water, and now they are cursed to guard it for all eternity.
+3	line	Gujuo	The first to die was a powerful sorcerer, and his strange magic lingers in the cave. Now all who venture near are struck by terror, and cannot proceed.
+3	line	Gujuo	With all my heart, Bwana, nothing could convince me to go near such a place.
+3	select	Select an option
+3	option	Okay, I won't go...
+4	line	Player	Okay, I won't go...
+4	line	Gujuo	That's sensible of you, Bwana. It would be a waste of a perfectly fine life. We will just have to restore the totem some other way... or else leave our home forever...
+4	select	Select an option
+4	option	If I looked for the source, could you help me?
+5	action	below
+4	option	Okay, thanks for your help.
+5	action	above
+3	option	If I looked for the source, could you help me?
+4	line	Player	If I looked for the source, could you help me?
+4	line	Gujuo	If you're determined to find the source, I will help as much as I can. First, you must overcome the curse of fear that blocks the cave.
+4	line	Gujuo	I know a potion that may help with that.
+4	line	Gujuo	You will need to find two herbs, Snake Weed and Ardrigal. Add them both to a Vial of Water, and you will feel braver than a lion!
+4	select	Select an option
+4	option	Where can I find Snake Weed?
+5	line	Player	Where can I find Snake Weed?
+5	line	Gujuo	Snake Weed is usually found in swampy, marshy areas.
+5	line	Gujuo	There's some marsh to the south of Tai Bwo Wannai village - maybe you could check there? It likes to grow near jungle vines, so look carefully.
+5	select	Select an option
+5	option	Where's the source of the pure water?
+6	action	above
+5	option	Where can I find Ardrigal?
+6	action	below
+5	option	Okay, thanks for your help.
+6	action	above
+4	option	Where's the source of the pure water?
+5	action	above
+4	option	Where can I find Ardrigal?
+5	line	Player	Where can I find Ardrigal?
+5	line	Gujuo	Ardrigal is often found growing near large groups of palms. If you head east out of Tai Bwo Wannai village you should come across a big group of them.
+5	line	Gujuo	The herb grows in the shade of the palm, so check carefully.
+5	select	Select an option
+5	option	Where's the source of the pure water?
+6	action	above
+5	option	Where can I find Snake Weed?
+6	action	above
+5	option	Okay, thanks for your help.
+6	action	above
+4	option	Will I really need this Potion? I'm already pretty brave.
+5	line	Player	Will I really need this Potion? I'm already pretty brave.
+5	line	Gujuo	The caves are protected by a supernatural curse which would leave even the bravest adventurer a trembling wreck.
+5	line	Gujuo	You must take the potion if you plan to journey there.
+5	select	Select an option
+5	option	Where can I find Snake Weed?
+6	action	above
+5	option	Where's the source of the pure water?
+6	action	above
+5	option	Where can I find Ardrigal?
+6	action	above
+5	option	Okay, thanks for your help.
+6	action	above
+4	option	Okay, thanks for your help.
+5	action	above
+3	option	I searched the caves thoroughly and didn't find any sacred water...
+4	line	Player	I searched the caves thoroughly and didn't find any sacred water...
+4	line	Gujuo	The source of the sacred water is a terribly dangerous place. Perhaps the elders have hidden the path, or buried it under rubble?
+4	select	Select an option
+4	option	Where's the source of the pure water?
+5	action	above
+4	option	Can you help me reach the source?
+5	action	above
+4	option	Okay, thanks for your help.
+5	action	above
+1	option	The Yommi tree died.
+2	line	Player	The Yommi tree died.
+2	line	Gujuo	Well, it requires pure, sacred water for it to grow. It is a very special tree...
+2	select	Select an option
+2	option	The sacred water pool has dried up, but I need more water.
+3	action	above
+2	option	Does the Yommi tree have to have pure water?
+3	action	above
+0	section	Talking to Gujou again after learning how to make a bravery potion
+1	line	Gujuo	I have visited Ungadulu in the caves. He's hard at work studying, but he looks well! How is your quest going, Bwana?
+1	select	Select an option
+1	option	Where can I get more water for the Yommi tree?
+2	line	Player	Where can I get more water for the Yommi tree?
+2	line	Gujuo	If the pool of sacred water has dried up, there may be a way to get to the source of the spring. But it is said to be very, very dangerous.
+2	select	Select an option
+2	option	Where's the source of the pure water?
+3	action	above
+2	option	Can you help me reach the source?
+3	action	above
+2	option	Okay, thanks for your help.
+3	action	above
+1	option	Where's the source of the pure water?
+2	action	above
+1	option	I searched the caves thoroughly and didn't find any sacred water...
+2	action	above
+1	option	Can you help me reach the source?
+2	action	above
+1	option	Okay, thanks for your help.
+2	action	above
+0	section	Talking to Ungadulu
+1	line	Ungadulu	Hello, Bwana! How is your Yommi tree doing?
+1	select	Select an option
+1	option	I am on a quest to get more sacred water.
+2	line	Player	I am on a quest to get more sacred water.
+2	line	Ungadulu	Well, if it's sacred water you want, you'd do well to have a look around here.
+2	line	Ungadulu	Long ago, the elders blocked off the entrance to the Viyeldi caves, somewhere in this same cave system. There's bound to be evidence of the entrance somewhere.
+2	line	Ungadulu	Beware though - the caves are deeply cursed, and should you fall, your spirit will be trapped within the caves forever, sworn to protect their secret.
+2	select	Select an option
+2	option	What do you know about the source of the sacred water?
+3	action	below
+2	option	Okay, thanks...
+3	line	Player	Okay, thanks...
+3	line	Ungadulu	It's the least I can do!
+3	action	end
+1	option	What do you know about the source of the sacred water?
+2	line	Player	What do you know about the source of the sacred water?
+2	line	Ungadulu	Many people have tried, and failed, to find it. My great-grandfather told me he once even saw an expedition of dwarves down there!
+2	line	Ungadulu	Something terrible must have happened to them, because they never returned.
+2	line	Ungadulu	They say the spirits of those poor adventurers linger still, cursed to protect the water even in undeath...forever...
+2	select	Select an option
+2	option	I am on a quest to get more sacred water.
+3	action	above
+2	option	Okay, thanks...
+3	action	above
+1	option	I need more Yommi tree seeds.
+2	line	Player	I need more Yommi tree seeds.
+2	cond	If the player already has some seeds:
+3	line	Ungadulu	You already have some Yommi tree seeds. Use those first and then come back to me if you need any more.
+3	box	Ungadulu goes back to his studies.
+3	box	Ungadulu goes back to his studies.
+3	action	end
+2	cond	If the player lost all their seeds:
+3	box	Ungadulu gives you some more seeds.
+3	line	Ungadulu	Take better care of these, please. They're very rare.
+3	action	end
+0	section	Making a bravery potion
+1	box	You mix the Ardigal into the Vial of Water.
+1	box	You mix the two ingredients together
+1	box	It makes a heady brew. This must be what Gujuo was talking about. You certainly would need to be brave to drink this!
+1	action	end
+0	section	Into the Viyeldi Caves
+0	section	Opening the third ancient gate
+1	box	This strange-looking gate is covered in mysterious symbols. Weirdly, the handle is a glass orb.
+1	action	end
+0	section	Searching the third ancient gate
+1	box	Upon searching the gate you discover that the metal bars look like letters. You think you could decipher the message - would you like to try?
+1	select	Select an option
+1	option	Yes, I'll read it.
+2	box	You attempt to read the message on the gate...
+2	box	To all those with learning and supernatural powers, who with book and rune spend the long dark hours. If further challenges you would endure, give me a taste of your power so pure.
+2	action	end
+1	option	No, I don't want to read that.
+2	box	You decide not to read the message.
+2	action	end
+1	option	Search further...
+2	box	You scour the gate for any more clues, and something etched into the wall nearby catches your eye. It's a picture of four pillars!
+2	box	Over the first pillar is a picture of a cloud. Etched over the second pillar are flickering flames. Over the third pillar is the carved image of a dew drop, or a tear. Over the fourth pillar is the likeness of a ploughed field.
+2	box	All four images are contained within separate spheres, much like the orb attached to the gate...
+2	action	end
+0	section	Casting charge orb on the third gate
+1	box	The orb attached to the door glows brightly as you charge it. The illusory doors glow, then fade away. Before you know it, you're sucked through the door and into a different part of the cave system.
+1	action	end
+0	section	Opening the third gate from the other side
+1	box	You feel yourself being pulled through the portal.
+0	section	Searching the winch
+1	box	You see nothing special about this...
+1	box	Perhaps with a rope, it might be a bit more functional.
+0	section	Using a rope on the winch
+1	box	You throw a rope around the winch.
+0	section	Searching the winch after placing a rope on it
+1	box	You search the wooden beams and find the rope you attached.
+0	section	Attempting to climb down the winch
+1	box	It's very dark down there. Are you sure you want to go down?
+1	select	Select an option
+1	option	I'm not scared. Let's go!
+2	box	You prepare to climb down the rope.
+2	box	But a terrible fear grips you...
+2	line	Player	Gulp!
+2	box	And you can go no further.
+2	line	Player	No! It's too scary!
+2	line	Player	Something funny's going on in these caves... I wonder if the Kharazi can help me get past this?
+2	action	end
+1	option	Actually, maybe this is a bad idea...
+2	box	You decide not to shimmy down the rope. It's scary down there!
+2	action	end
+0	section	Drinking the bravery potion
+1	box	The Bravery Potion bubbles with a strange effervescence, but it smells very strange, like oily burnt oranges. Are you sure you want to drink it?
+1	select	Drink the so-called 'Bravery Potion'?
+1	option	Yes, I'll bravely drink the Bravery Potion.
+2	box	You bravely swig down the entire contents of the vial and then wait for some sort of internal explosion. After a few seconds, you realise that you actually feel alright.
+2	action	end
+1	option	Actually, let me think it over a while longer; it smells a bit odd.
+2	box	You sensibly stopper the vial and place it back in your inventory. You consider that things aren't so desperate yet that you need to rely on strange jungle potions to make you brave.
+2	action	end
+0	section	Bravely climbing down the winch
+1	box	It's very dark down there. Are you sure you want to go down?
+1	select	Select an option
+1	option	I'm not scared. Let's go!
+2	box	You prepare to climb down the rope.
+2	cond	If successful:
+3	box	Although fear stabs at your heart...
+3	line	Player	Gulp!
+3	box	...you shimmy down the rope and into the darkness.
+2	cond	If unsuccessful:
+3	box	Fear stabs at your heart...
+3	line	Player	Gulp!
+3	box	...and your hands become sweaty.
+3	box	You lose your grip on the rope and fall into the pit!
+3	line	Player	Ahhhhhhhhhhhh!
+2	box	You land on a tall ledge...
+2	box	It's a long way down!
+2	action	end
+1	option	Actually, maybe this is a bad idea...
+2	action	above
+0	section	Checking the long rope rock shortcut
+1	box	You don't think this is a safe way down.
+0	section	Picking up the blue hat
+1	box	Your hand passes through the hat as though it wasn't there at all. Instantly, the other clothes begin to animate and walk towards you!
+1	line	Viyeldi	Beware, adventurer. You are brave, but braver folk than you have fallen in pursuit of the sacred water.
+1	box	The spirit wavers slightly and then stands proud.
+1	line	Viyeldi	Perilous dangers do await thee, Tojalon, Senay and Devere make three. None hold malice but will test your might, pray you do not lose these fights.
+1	line	Viyeldi	If, however, you win this day, take heart that see the spring you may.
+1	line	Viyeldi	Through Dragon's eye will you gain new heart. Heed these words, else swiftly depart.
+1	cond	First interaction:
+2	box	The clothes slump to the floor again after he has finished.
+1	cond	Subsequent interactions:
+2	box	The clothes slump to the floor again.
+1	action	end
+0	section	Trying to attack Viyeldi
+1	line	Viyeldi	Adventurer, I am already deceased, and therefore impervious to your attacks. Still, I can tell when I'm not wanted...
+1	box	The spirit of Viyeldi crumples back into a pile of clothes. You may have hurt his feelings.
+1	action	end
+0	section	Trying to take the hat while Viyeldi is walking around
+1	box	Your hand passes through the hat as though it wasn't there at all.
+1	action	end
+0	section	Crossing the rocky ledges
+1	box	You step confidently onto the rocky ledge.
+1	box	You climb confidently over the rocks and hold your balance well.
+1	box	This walkway looks dangerous. Are you sure you want to take this path?
+1	select	Walk along dangerous path?
+1	option	Yes, I can think of nothing more exciting!
+2	cond	If successful:
+4	box	You carefully step forward onto the pathway.
+4	box	You start to climb the precarious rocks.
+3	box	You climb confidently over the rocks and hold your balance well.
+2	cond	If unsuccessful:
+3	box	You step confidently onto the rocky ledge.
+3	box	You start to climb the precarious rocks.
+3	box	You slip and fall!
+3	cond	If you hold onto the ledge:
+4	line	Player	Ahhhhhhhhhh!
+4	box	You feel a little nervous from your near fall...
+4	box	You lose some Agility!
+4	box	You wrench your arm as you grab for a handhold.
+3	cond	If you fall down and don't take damage:
+4	box	You take a nasty fall down the side of the cliff...
+4	box	...but you use your Agility to avoid any damage.
+3	cond	If you fall down and take light damage:
+4	box	You take a nasty fall down the side of the cliff...
+4	box	...and take light damage.
+3	cond	If you fall down and take major damage:
+1	option	No, I'm having second thoughts.
+2	box	You decide to stay where you are.
+0	section	Crossing the rocks
+1	box	You easily climb over the rocks...
+1	box	You easily climb over the rocks.
+1	box	There's a sharp drop on either side of the path. Are you sure you want to risk climbing over these rocks?
+1	select	Climb over rocks?
+1	option	Yes, I want to climb over the rocks.
+2	cond	If successful:
+3	box	You attempt to climb over the rocks.
+3	box	You climb over the rocks quite easily.
+2	cond	If unsuccessful:
+3	action	above
+1	option	No thanks, I've changed my mind.
+2	box	You decide not to climb the rocks.
+0	section	Talking to Ranalph Devere
+1	cond	Without having the lump of crystal:
+2	line	Ranalph Devere	Your destiny awaits, adventurer...
+2	action	end
+1	cond	While having the lump of crystal:
+2	line	Ranalph Devere	My duty is done. I hope the source brings you all that you hoped for...
+2	action	end
+0	section	Fighting Ranalph Devere
+1	cond	Upon beginning to fight him:
+2	box	Ranalph Devere: Upon my honour I will defend the source to the bitter end.
+2	box	Ranalph Devere: May your aim be true, challenger.
+2	line	Ranalph Devere	May your aim be true, challenger.
+2	action	end
+1	cond	Defeating him while not having the lump of crystal:
+2	line	Ranalph Devere	You have proved yourself worthy of this prize.
+2	box	A lump of crystal forms mid-air and falls to the floor. You place the crystal lump into your inventory.
+2	action	end
+1	cond	Defeating him while already having the lump of crystal:
+2	line	Ranalph Devere	Your aim was true, challenger.
+2	action	end
+0	section	Talking to Irvig Senay
+1	cond	Without having the lump of crystal:
+2	line	Irvig Senay	Your destiny awaits, adventurer...
+2	action	end
+1	cond	While having the lump of crystal:
+2	line	Irvig Senay	You have bested me. Go forth, and discover the source.
+2	action	end
+0	section	Fighting Irvig Senay
+1	cond	Upon beginning to fight him:
+2	box	Irvig Senay: Upon my honour I will defend the source to the bitter end.
+2	box	Irvig Senay: Ready your weapon and defend yourself.
+2	line	Irvig Senay	Ready your weapon and defend yourself.
+2	action	end
+1	cond	Defeating him while not having the hunk of crystal:
+2	line	Irvig Senay	I am humbled by your honourable deeds.
+2	box	A hunk of crystal forms mid-air and falls to the floor. You place the crystal hunk into your inventory.
+2	action	end
+1	cond	Defeating him while already having the hunk of crystal:
+2	line	Irvig Senay	You fought well, adventurer.
+2	action	end
+0	section	Talking to San Tojalon
+1	cond	Without having the lump of crystal:
+2	line	San Tojalon	Are you ready to have your mettle tested?
+2	action	end
+1	cond	While having the lump of crystal:
+2	line	San Tojalon	You have defeated me in battle, and still you search for the source?
+2	action	end
+0	section	Fighting San Tojalon
+1	cond	Upon beginning to fight him:
+2	box	San Tojalon: Prepare yourself...
+2	box	San Tojalon will test your mettle.
+2	line	San Tojalon	Prepare yourself...
+2	action	end
+1	cond	Defeating him while not having the chunk of crystal:
+2	line	San Tojalon	You have proved yourself an honourable foe.
+2	box	A chunk of crystal forms mid-air and falls to the floor. You place the crystal chunk into your Inventory.
+2	action	end
+1	cond	Defeating him while already having the chunk of crystal:
+2	line	San Tojalon	You have fought the good fight this day.
+2	action	end
+0	section	Attempting to pass through the shimmering field
+1	box	You walk into an invisible barrier. Some kind of magical force will not allow you to pass into the cavern. You notice something interesting on the wall to the left.
+1	action	end
+0	section	Searching the recess
+1	box	You see a heart-shaped depression in the wall. A message reads... #0000ffAll ye who stand 'ere the dragons teeth, Place your full true heart within, and proceed...
+1	action	end
+0	section	Searching the mossy rock
+1	box	These rocks look somehow manufactured.
+0	section	Searching the furnace
+1	box	You search the lava furnace and find a small compartment with oddly-shaped sections. It looks designed to fuse things together at extremely high temperatures.
+1	box	The compartment in the furnace looks like it should hold something. It's divided into three seperate sections.
+1	action	end
+0	section	Placing in the chunk of crystal
+1	box	You place the piece of crystal into a specially-shaped compartment of the furnace.
+1	box	The compartment in the furnace looks like it should hold something. It looks like it needs two more pieces.
+1	action	end
+0	section	Placing in the hunk of crystal
+1	box	You place the piece of crystal into a specially-shaped compartment of the furnace.
+1	box	The compartment in the furnace looks like it should hold something. It looks like it needs one more piece.
+1	action	end
+0	section	Placing in the lump of crystal
+1	box	You place the piece of crystal into a specially shaped compartment of the furnace.
+1	box	You place the final segment of the crystal into the strangely shaped compartment. All the pieces seem to fit. You use your Crafting skill to control the furnace.
+1	box	The heat in the furnace slowly rises and soon fuses the parts together. As soon as the item cools, you pick it up.
+1	box	As the crystal touches your hands a voice inside of your head says... Bring life to the dragon's eye.
+1	action	end
+0	section	Looking at the heart crystal
+1	box	As the crystal touches your hands a voice inside of your head says... Bring life to the dragon's eye.
+1	action	end
+0	section	Placing the inactive heart crystal in the recess
+1	box	The crystal seems to fit into the recess perfectly, but nothing interesting happens.
+1	action	end
+0	section	Using the heart crystal on the mossy rock
+1	box	You carefully place the dragon crystal on the rock. The rocks seem to vibrate and hum and the crystal starts to glow. The vibration in the area diminishes, but the crystal continues to glow.
+1	action	end
+0	section	Looking at the activated heart crystal
+1	box	This crystal seems to glow and has a mystical aura about it. It seems to be vaguely heart shaped.
+1	action	end
+0	section	Placing the activated heart crystal in the recess
+1	box	You carefully place the glowing, heart-shaped crystal into the depression. It slots in perfectly and glows even brighter. You hear a snapping sound coming from in front of the cave.
+1	action	end
+0	section	Searching the recess again
+1	box	You've placed the dragon heart crystal in the wall, and now have access to the cavern.
+1	action	end
+0	section	Searching the filled recess
+1	box	You see a magical, glowing crystal shape in the wall. It grants access to the cavern.
+1	action	end
+0	section	Passing through the barrier
+1	box	You walk carefully through the magical barrier and
+1	box	into the darkness of the cavern.
+0	section	The Source of the Spring
+1	box	A thick green mist seems to emanate from the water... It slowly congeals into the shape of a body.
+1	box	In a rasping, barely audible voice you hear the entity speak.
+1	line	Echned Zekin	Who disturbs the rocks of Zekin?
+1	box	There seems to be something slightly familiar about this presence.
+1	select	Select an option
+1	option	Er... me?
+2	line	Player	Er... me?
+2	line	Echned Zekin	So, you desire the sacred water that flows here?
+2	select	Select an option
+2	option	Yes, I need it for my quest.
+3	line	Player	Yes, I need it for my quest.
+3	line	Echned Zekin	The water babbles so loudly and I am already so tortured. I cannot abide the sound, so I have stoppered the streams. Care you not for my torment and pain?
+3	select	Select an option
+3	option	Why are you tortured?
+4	action	below
+3	option	What can I do about that?
+4	action	below
+2	option	Not really, I just wondered if I could push that big rock.
+3	line	Player	Not really, I just wondered if I could push that big rock.
+3	line	Echned Zekin	The rock must remain! I placed it there to stop the sound of the water's babbling. The noise troubles my soul and I seek a little rest... rest from this terrible torture...
+3	select	Select an option
+3	option	Why are you tortured?
+4	line	Player	Why are you tortured?
+4	line	Echned Zekin	I was robbed of my life by a cruel man named Viyeldi. For centuries I have searched for him, so I might enact my vengeance.
+4	line	Echned Zekin	But, oh! Tragedy of tragedies, while searching for the source of the sacred water, his spirit became trapped! Now he is neither living nor dead, and I will never be released from my torment.
+4	select	Select an option
+4	option	What can I do about that?
+5	line	Player	What can I do about that?
+5	line	Echned Zekin	I was brutally murdered by a vicious man called Viyeldi. I sense his presence nearby.
+5	line	Echned Zekin	My spirit burns with the need for revenge. While that fiend yet lives, I cannot rest. If you seek the sacred water, you must ensure he meets his end.
+5	line	Echned Zekin	If you refuse, then I swear, the sacred water shall never flow again! Will you put an end to Viyeldi for me?
+5	select	Select an option
+5	option	I'll do what I must to get the water.
+6	line	Player	I'll do what I must to get the water.
+6	box	The shapeless spirit seems to crackle with energy.
+6	line	Echned Zekin	Destroy Viyeldi, and the sacred water is yours. But beware, for this is no simple task.
+6	cond	If the player doesn't have the dark dagger:
+7	line	Echned Zekin	I will furnish you with a weapon which will destroy Viyeldi for good. Here, take this.
+7	box	The spirit waves an arm and in front of you appears a dark dagger hewn from pure obsidian.
+7	line	Echned Zekin	To complete your task you must use this weapon on Viyeldi.
+7	action	continues
+6	cond	If the player has the dark dagger:
+7	line	Echned Zekin	Use this dagger to slay the fiendish Viyeldi, and bring it back to me once he is dead... for good, this time.
+7	action	continues
+6	select	Select an option
+6	option	Ok, I'll do it.
+7	line	Player	Ok, I'll do it.
+7	box	The formless shape shimmers brightly...
+7	line	Echned Zekin	You've made the right decision. Soon, the sacred water will be yours. Bring the dagger back to me when you have completed your task.
+7	action	end
+6	option	I've changed my mind, I can't do it.
+7	line	Player	I've changed my mind, I can't do it.
+7	line	Echned Zekin	That's your decision. Are you sure you don't need the sacred water, though? Deny me, and it will forever be out of your reach...
+7	select	Select an option
+7	option	I'll do what I must to get the water.
+8	action	above
+7	option	No, I won't take someone's life for you.
+8	action	below
+5	option	No, I won't take someone's life for you.
+6	line	Player	No, I won't take someone's life for you.
+6	line	Echned Zekin	A noble sentiment, but Viyeldi is not alive! He is merely a vessel for the sacred water's power.
+6	line	Echned Zekin	If that is your decision then so be it, but I cannot allow access to the stream until Viyeldi is dead.
+6	action	end
+4	option	Can't I just get some water?
+5	line	Player	Can't I just get some water?
+5	line	Echned Zekin	First, you must help me. Revenge is the only thing that keeps my spirit in this place.
+5	line	Echned Zekin	Help me take vengeance on Viyeldi and I will gladly remove the rocks and allow you access to the water. What say you, adventurer?
+5	select	Select an option
+5	option	I'll do what I must to get the water.
+6	action	above
+5	option	No, I won't take someone's life for you.
+6	action	above
+3	option	What can I do about that?
+4	action	above
+1	option	Who's asking?
+2	line	Player	Who's asking?
+2	box	The hooded, headless figure turns to face you... It's quite unnerving.
+2	line	Echned Zekin	I am Echned Zekin, and I seek peace from my eternal torture...
+2	select	Select an option
+2	option	What can I do about that?
+3	action	above
+2	option	Do I know you?
+3	line	Player	Do I know you?
+3	line	Echned Zekin	I am long since dead and buried, lost in the passages of time. My kin have departed and I am forgotten by all who knew me... so it is unlikely that you were one of them. I am but a poor tortured soul, trying to get
+3	line	Echned Zekin	some rest...
+3	select	Select an option
+3	option	Why are you tortured?
+4	action	above
+3	option	What can I do about that?
+4	action	above
+2	option	Why are you tortured?
+3	action	above
+0	section	Talking to Echned again after agreeing to kill Viyeldi
+1	box	A thick green mist seems to emanate from the water... It slowly congeals into the shape of a body.
+1	box	The shapeless entity of Echned Zekin appears in front of you.
+1	box	The shapeless form slowly floats towards you.
+1	line	Echned Zekin	Why do you return when your task is still incomplete?
+1	select	Select an option
+1	option	Who am I supposed to kill again?
+2	line	Player	Who am I supposed to kill again?
+2	line	Echned Zekin	I seek revenge on Viyeldi, the cruel fiend who slew me centuries ago.
+2	line	Echned Zekin	I sense he is nearby. Kill him, and I will grant you access to the sacred water.
+2	select	Select an option
+2	option	Er, I've had second thoughts.
+3	action	below
+2	option	I have to be going...
+3	action	below
+1	option	Er, I've had second thoughts.
+2	line	Player	Er, I've had second thoughts.
+2	line	Echned Zekin	It is too late for second thoughts... do as you promised and return to me, with haste! Viyeldi's presence torments me so...
+2	select	Select an option
+2	option	Who am I supposed to kill again?
+3	action	above
+2	option	I have to be going...
+3	action	below
+1	option	I have to be going...
+2	line	Player	I have to be going...
+2	line	Echned Zekin	Return the dagger to me when your task is complete.
+2	box	The spirit slowly fades and then disappears.
+2	action	end
+0	section	Investigating the dark dagger
+1	box	Although the dagger does not look particularly strong, it instils you with a sense of dread.
+1	action	end
+0	section	Killing Viyeldi (Dark Path)
+1	box	You thrust the dark dagger at Viyeldi...
+1	box	You hit Viyeldi squarely with the dagger.
+1	line	Viyeldi	So, you have fallen for the foul one's trick...
+1	line	Viyeldi	Alas! Alas!
+1	box	You see an ominous light flow from Viyeldi's body into the dagger.
+1	box	The dagger glows brightly as Viyeldi crumples to the floor.
+1	action	end
+0	section	Trying to take the wizard hat after killing Viyeldi
+1	box	Your hand passes straight through the hat as though it wasn't there at all. Nothing else seems to happen though.
+1	action	end
+0	section	Using the dark dagger on Echned
+1	box	You hand the dark dagger to the spirit.
+1	line	Echned Zekin	Does this mean you do not wish to help me take vengeance on Viyeldi?
+1	select	Select an option
+1	option	Yes, take the dagger back.
+2	line	Player	Here, take the dagger back.
+2	box	You feel a chill touch as the spirit removes the dagger from your hand.
+2	line	Echned Zekin	Very well, I respect your decision - but I cannot allow you to access the sacred water while my tormentor lives.
+2	action	end
+1	option	No, I'll complete the task.
+2	line	Player	No, I'll complete the task.
+2	line	Echned Zekin	Very well, return to me when it is done.
+2	action	end
+0	section	Talking to Gujou after reaching the source
+1	line	Player	Hello there.
+1	line	Gujuo	I have visited Ungadulu in the caves. He's hard at work studying, but he looks well! How is your quest going, Bwana?
+1	select	Select an option
+1	option	I have found the source of the sacred water!
+2	line	Player	I have found the source of the sacred water!
+2	line	Gujuo	That's great, Bwana! But please, be careful...
+2	select	Select an option
+2	option	Do you know anything more about the caves?
+3	line	Player	Do you know anything more about the caves?
+3	line	Gujuo	I have told you everything I know, Bwana.
+3	select	Select an option
+3	option	I have found the source of the sacred water!
+4	action	above
+3	option	Do you know the name 'Viyeldi'?
+4	action	below
+3	option	Okay, thanks for your help.
+4	action	below
+2	option	Do you know the name 'Viyeldi'?
+3	line	Player	Do you know the name 'Viyeldi'?
+3	box	Gujuo scratches his head for a moment.
+3	line	Gujuo	It seems familiar. Maybe I heard it from the Elders...?
+3	line	Gujuo	Of course! Viyeldi was the name of the sorcerer who first went in search of the sacred water's source.
+3	line	Gujuo	Have you encountered his spirit? Be careful, Bwana... he must be very powerful.
+3	select	Select an option
+3	option	I have found the source of the sacred water!
+4	action	above
+3	option	Do you know anything more about the caves?
+4	action	above
+3	option	Okay, thanks for your help.
+4	action	below
+2	option	Okay, thanks for your help.
+3	line	Player	Okay, thanks for your help.
+3	line	Gujuo	You're more than welcome, Bwana.
+3	line	Gujuo	Ouch! The mosquitoes are biting! I'm going for a swim...
+3	box	Gujuo disappears into the Kharazi Jungle as swiftly as he appeared...
+3	action	end
+1	option	Can you remind me where the source of the sacred water is?
+2	line	Player	Can you remind me where the source of the sacred water is?
+2	line	Gujuo	Deeper in the caves where you found Ungadulu is a terrible place, guarded by the angry spirits of the undead.
+2	line	Gujuo	The legends say they died trying to find the source of the sacred water, and now they are cursed to guard it for all eternity.
+2	line	Gujuo	The first to die was a powerful sorcerer, and his strange magic lingers in the cave. Now all who venture near are struck by terror, and cannot proceed.
+2	line	Gujuo	With all my heart, Bwana, nothing could convince me to go near such a place.
+2	select	Select an option
+2	option	If I looked for the source, could you help me?
+3	action	above
+2	option	I've forgotten how I got to the sacred water.
+3	action	below
+2	option	Okay, thanks for your help.
+3	action	above
+1	option	I've forgotten how I got to the sacred water.
+2	line	Player	I've forgotten how I got to the sacred water.
+2	line	Gujuo	The path must be well hidden. You should take another look around the cave where you found Ungadulu. The entrance is most certainly there somewhere!
+2	select	Select an option
+2	option	Can you remind me where the source of the sacred water is?
+3	action	above
+2	option	Can you help me reach the source?
+3	action	above
+2	option	Okay, thanks for your help.
+3	action	above
+1	option	Can you help me reach the source?
+2	action	above
+1	option	Okay, thanks for your help.
+2	action	above
+0	section	Talking to Ungadulu after reaching the source
+1	line	Ungadulu	Hello, Bwana. How goes your search for the sacred water?
+1	select	Select an option
+1	option	I have killed Viyeldi!
+2	line	Player	I have killed Viyeldi!
+2	line	Ungadulu	Why would you do that?!
+2	line	Player	A spirit called Echned Zekin said I had to avenge his spirit by killing Viyeldi if I wanted him to unblock the sacred spring.
+2	box	The Shaman puts his head in his hands.
+2	line	Ungadulu	Bwana, I'm afraid this spirit has tricked you! Viyeldi was the spirit of a powerful sorcerer, who controlled the spirits of those bound to the sacred water.
+2	line	Ungadulu	If he is truly dead, then those spirits are now free to be controlled by other, far worse forces - that lying spirit is probably one of them.
+2	select	Select an option
+2	option	Do you know anything about daggers?
+3	action	below
+2	option	What can we do?
+2	option	Okay, thanks...
+3	action	below
+1	option	I met a spirit in the Viyeldi Caves.
+2	line	Player	I met a spirit in the Viyeldi Caves.
+2	line	Ungadulu	You did well to come to me, Bwana. As I said before, I am an expert in these matters.
+2	line	Ungadulu	Spirits are tricky creatures. In most circumstances you should just ignore them - but be especially wary if they ask you for favours. They may be trying to trick you...
+2	select	Select an option
+2	option	The spirit told me to kill Viyeldi!
+3	action	below
+2	option	Okay, thanks...
+3	action	below
+1	option	The spirit told me to kill Viyeldi!
+2	line	Player	The spirit told me to kill Viyeldi!
+2	line	Ungadulu	Goodness! That sounds like a fiendish spirit indeed. You're better off banishing it - I have a spell that will do the trick.
+2	line	Ungadulu	But I need an item that belongs to the spirit to make it work.
+2	line	Ungadulu	If you have something like that, please show it to me.
+2	select	Select an option
+2	option	I met a spirit in the Viyeldi Caves.
+3	action	above
+2	option	Okay, thanks...
+3	action	below
+1	option	Do you know anything about daggers?
+2	line	Player	Do you know anything about daggers?
+2	line	Ungadulu	I know some things about them - especially the magical kind. Do you have one of those?
+2	select	Select an option
+2	option	I met a spirit in the Viyeldi Caves.
+3	action	above
+2	option	The spirit told me to kill Viyeldi!
+3	action	above
+2	option	Okay, thanks...
+3	action	below
+1	option	I need more Yommi tree seeds.
+2	action	above
+1	option	Okay, thanks...
+2	line	Player	Okay, thanks...
+2	line	Ungadulu	It's the least I can do!
+2	action	end
+0	section	Using the dark dagger on Ungadulu (Light Path)
+1	box	You hand the dagger over to the shaman and his face turns pale.
+1	line	Ungadulu	This dagger has been made for one purpose only... thank goodness you brought it to me.
+1	line	Ungadulu	Now we can turn the tables! I can make you a spell with this item which will force the spirit to reveal its true self. Once activated, you will be able to attack it like any normal creature.
+1	box	The Shaman takes the dagger and gives you a folded piece of paper.
+1	line	Ungadulu	Use this spell on the spirit. It will force it to show its true self and make it vulnerable to attack.
+1	action	end
+0	section	Using the glowing dagger on Ungadulu (Dark Path)
+0	section	Talking to Echned with the Holy Force spell (Light Path)
+1	box	A thick green mist seems to emanate from the water... It slowly congeals into the shape of a body.
+1	line	Echned Zekin	You seem filled with determination. Have you slain Viyeldi? Give me the dagger, quickly!
+1	select	Select an option
+1	option	I don't have the dagger.
+2	line	Player	I don't have the dagger.
+2	box	The spirit seems to shake with anger...
+2	line	Echned Zekin	Bring it to me with all haste, or feel my wrath!
+2	box	The spirit extends a wraithlike finger towards you. You feel a searing pain jolt through your body...
+2	action	end
+1	option	I haven't killed Viyeldi yet.
+2	line	Player	I haven't killed Viyeldi yet.
+2	line	Echned Zekin	Go now and slay him, as you agreed. Unless you'd like me to take vengeance on you, instead?
+2	select	Select an option
+2	option	I don't have the dagger.
+3	action	above
+2	option	I have something else in mind!
+3	action	below
+2	option	I have to be going...
+3	action	above
+1	option	I have something else in mind!
+2	line	Player	I have something else in mind!
+2	line	Echned Zekin	Worthless Vacu! How dare you lie to me! Go and slay Viyeldi, as you promised, or I will lay upon you all the pain and torment I have endured these long years!
+2	select	Select an option
+2	option	I don't have the dagger.
+3	action	above
+2	option	I haven't killed Viyeldi yet.
+3	action	above
+2	option	I have to be going...
+3	action	above
+1	option	I have to be going...
+2	action	above
+0	section	Using the Holy Force spell on Echned (Light Path)
+1	line	Echned Zekin	What's this we have here?
+1	box	You thrust the Holy Force spell in front of the spirit.
+1	box	A bright, holy light streams out from the page.
+1	box	The spirit lets out an unearthly, blood-curdling scream.
+1	box	A terrible fear comes over you...
+1	box	You feel a terrible sense of loss...
+1	box	The Holy Force spell seems to weaken the demon.
+1	line	Nezikchened	Perish, Vacu!
+1	box	Nezikchened: Perish, Vacu!
+1	box	A sense of loss and dread comes over you.
+0	section	Talking to Echned with the glowing dagger (Dark Path)
+1	box	A thick green mist seems to emanate from the water... It slowly congeals into the shape of a body.
+1	line	Echned Zekin	Aha, I see you have completed your task. I'll take that dagger from you now.
+1	box	The formless shape of Echned Zekin takes the dagger from you. As his ghostly hand wraps around the blade, a shadow flows from the dagger into the spirit's ethereal form.
+1	line	Echned Zekin	Ahhhhh, yes... I feel my power returning. Now, to deal with thee...
+1	line	Nezikchened	Perish, Vacu!
+1	box	Nezikchened: Perish, Vacu!
+0	section	Talking to Echned after giving him the glowing dagger (Dark Path)
+1	box	A thick green mist seems to emanate from the water... It slowly congeals into the shape of a body.
+1	line	Echned Zekin	Foolish Vacu! Thou hast fallen for my tricks...
+1	box	Echned Zekin: Foolish Vacu! Thou hast fallen for my tricks...
+1	line	Echned Zekin	Now, look upon my true face... and know thy doom!
+1	box	Echned Zekin: Now, look upon my true face... and know thy doom!
+1	box	A terrible fear comes over you...
+1	box	You feel a terrible sense of loss...
+1	line	Nezikchened	Perish, Vacu!
+1	box	Nezikchened: Perish, Vacu!
+1	box	A sense of loss and dread comes over you.
+0	section	During the fight
+1	line	Nezikchened	Ha, ha, ha... feel my power!
+1	box	The demon takes out a dark dagger and throws it at you.
+1	cond	If it misses:
+2	box	But you neatly manage to dodge the attack.
+1	cond	If it hits:
+2	box	The dagger hits you with an agonising blow.
+0	section	Trying to push the boulder
+1	box	The rock is motionless and impossible to budge.
+0	section	Defeating Nezikchened
+1	line	Nezikchened	Argh! Foul Vacu!
+1	box	The demon seems very angry now...
+1	line	Nezikchened	Still thou seekst to challenge me?!
+1	box	Nezikchened: Still thou seekst to challenge me?!
+1	box	You deliver a final, devastating blow.
+1	line	Nezikchened	This isn't over, Vacu.
+1	box	This isn't over, Vacu...
+1	box	Nezikchened's unearthly frame crumbles into dust.
+1	action	end
+0	section	Pushing a boulder
+1	box	You attempt to push the boulder out of the way.
+1	cond	From the wrong angle:
+2	box	You don't seem to be able to push it from this angle.
+1	cond	From the correct angle:
+2	box	You push the boulder out of the way.
+1	cond	After it has already been pushed:
+2	box	This boulder has already
+2	box	been pushed as far as it can go.
+0	section	Looking at the sacred water
+1	box	You see some sparkling, effervescent water, just like the kind you saw above ground.
+1	action	end
+0	section	Scooping up some sacred water
+1	box	You scoop some sacred water into the golden blessed bowl.
+1	action	end
+0	section	Growing the Yommi tree
+0	section	Talking to Ungadulu
+1	box	You approach Ungadulu...
+1	line	Ungadulu	Blessings upon you Bwana. Did you use the spell I gave you to deal with the spirit? And did you find the sacred water?
+1	select	Select an option
+1	option	Yes, I've killed the Spirit.
+2	line	Player	Yes, I've killed the spirit.
+2	line	Player	Well, actually, it wasn't a spirit at all - it was Nezikchened!
+2	line	Ungadulu	Nezikchened returned? And you defeated him a second time? You truly are a legend, Bwana.
+2	line	Ungadulu	Did you find the source of the sacred water, too?
+2	select	Select an option
+2	option	Yes, I've got the water.
+3	action	below
+2	option	What do I do now?
+3	action	below
+2	option	Okay, thanks...
+3	action	above
+1	option	Yes, I've got the water.
+2	line	Player	Yes, I've got the water.
+2	line	Ungadulu	That's wonderful, Bwana. Well done!
+2	select	Select an option
+2	option	What do I do now?
+3	line	Player	What do I do now?
+3	line	Ungadulu	Well, you should be able to plant the Yommi tree and keep it alive by watering it with the sacred water. After that, you can carve your totem pole!
+3	line	Ungadulu	Let us hope we've seen the last of Nezikchened... who knows what he might try next?
+3	select	Select an option
+3	option	Yes, I've got the water.
+4	action	above
+3	option	Yes, I've killed the spirit.
+4	action	above
+3	option	Okay, thanks...
+4	action	above
+2	option	Okay, thanks...
+3	action	above
+1	option	I need more Yommi tree seeds.
+2	action	above
+0	section	Talking to Gujuo
+1	line	Player	Hello there.
+1	line	Gujuo	Bwana! You're alive! I'm pleased to see you.
+1	line	Gujuo	Something feels different about the jungle... I suspect it's down to your good deeds.
+1	select	Select an option
+1	option	I found the source of the spring and I got some sacred water.
+2	line	Player	I found the source of the spring and I got some sacred water.
+2	line	Gujuo	You are truly a brave warrior, Bwana. Now your Yommi tree can grow to be just as strong as you are - and we'll have a new totem pole in no time.
+2	action	other
+1	option	I defeated the demon - for good this time!
+2	line	Player	I defeated the demon - for good this time!
+2	line	Gujuo	Can it be true? My people and I have noticed a difference in the jungle. The trees seem to sing again, the air tastes fresh and cool... and we have you to thank.
+2	action	other
+1	option	How do I make the totem pole?
+2	line	Player	How do I make the totem pole?
+2	line	Gujuo	First, your Yommi tree must be fully grown. Then, you must chop it down - quickly, before it rots!
+2	line	Gujuo	Once you have felled the tree, trim the branches.
+2	line	Gujuo	Finally, you can craft a new totem pole from the bare trunk.
+2	line	Gujuo	You'll need a very sharp, very tough axe for all of this.
+2	line	Gujuo	But when you're done, you can replace one of the rotten totem poles, and the Kharazi will be forever in your debt!
+2	action	other
+1	option	Okay, thanks for your help.
+2	line	Player	Okay, thanks for your help.
+2	line	Gujuo	You're more than welcome, Bwana.
+2	line	Gujuo	I must check in on my people... these are dangerous times.
+2	box	Gujuo disappears into the Kharazi Jungle as swiftly as he appeared.
+2	action	end
+0	section	Planting the Yommi tree
+1	box	You plant the Yommi tree seed in the soil.
+1	box	It starts to grow at a remarkable rate.
+1	box	It looks as if this Yommi tree needs to be watered.
+1	box	You water the Yommi tree from the Golden Bowl...
+1	box	It grows at a remarkable rate...
+1	box	Soon the tree stops growing.
+1	box	It looks tall enough now to make a good-sized totem pole.
+0	section	Carving the tree
+1	box	You prepare to chop the Yommi tree.
+1	box	You chop the Yommi tree down.
+1	box	You professionally wield your axe...
+1	box	and trim the branches from the Yommi Tree.
+1	box	You professionally wield your axe...
+1	box	as you carve a wonderful totem pole from the Yommi tree trunk.
+1	box	This totem pole looks very heavy.....
+1	box	But you manage to lift it.
+0	section	Talking to Gujuo after making a new totem pole
+1	line	Player	Hello there.
+1	line	Gujuo	Bwana! You're alive! I'm pleased to see you.
+1	line	Gujuo	Something feels different about the jungle... I suspect it's down to your good deeds.
+1	select	Select an option
+1	option	I've made the Totem pole, now what do I do with it?
+2	line	Player	I've made the totem pole, now what do I do with it?
+2	line	Gujuo	Well Bwana, that's a very interesting piece of work! Not bad at all.
+2	line	Gujuo	Now we need to replace an existing corrupted totem pole with your newly constructed one. You should be able to find totems within the Kharazi Jungle.
+2	action	other
+1	option	I found the source of the spring and I got some sacred water.
+2	action	above
+1	option	I defeated the demon - for good this time!
+2	action	above
+1	option	Okay, thanks for your help.
+2	action	above
+0	section	Talking to Ungadulu after making a new totem pole
+1	line	Ungadulu	Tales of your exploits are told throughout the jungle!
+1	line	Ungadulu	How goes your quest to grow the sacred Yommi tree?
+1	select	Select an option
+1	option	I've already made the totem pole.
+2	line	Player	I've already made the totem pole.
+2	line	Ungadulu	That's great news, Bwana. Once you replace the corrupted one, our people will be able to gather together once more.
+2	action	other
+1	option	I'm not sure what to do with the totem pole.
+2	line	Player	I'm not sure what to do with the totem pole.
+2	line	Ungadulu	Simply replace a corrupted totem pole with the one you've made. That should make any nearby spirits think twice about bothering my people!
+2	action	other
+1	option	Okay, thanks...
+2	line	Player	Okay, thanks...
+2	line	Ungadulu	It's the least I can do!
+2	action	end
+0	section	Using the Yommi totem on a totem pole
+1	box	You attempt to replace the corrupted totem pole. A black cloud emanates from the rotten wood, and it slowly coalesces into the dread demon Nezikchened.
+1	line	Nezikchened	And now thou seekst to defile my sanctuary...
+1	box	Nezikchened: And now thou seekst to defile my sanctuary...
+1	line	Nezikchened	I will teach thee a final lesson!
+1	box	Nezikchened: I will teach thee a final lesson!!
+1	action	continues
+0	section	If Viyeldi was slain
+1	box	The demon begins to chant...
+1	line	Nezikchened	Protectors of the sacred water, ye alive in death,
+1	box	Nezikchened: Protectors of the sacred water, ye alive in death,
+1	line	Nezikchened	do not rest while this Vacu draws breath!
+1	box	Nezikchened: do not rest while this Vacu draws breath!
+1	box	[Hero]: Corrupted we are now Viyeldi was slain..
+1	box	[Hero]: Slaves to this demon and forced to bring pain...
+0	section	Upon defeating each hero
+0	section	San Tojalon
+1	box	A nerve tingling scream echoes around you as you slay San Tojalon.
+1	line	San Tojalon	Argh!
+1	box	San Tojalon: Argh!
+1	line	San Tojalon	I beg you... slay the beast! Free me from this torment!
+1	box	San Tojalon: I beg you... slay the beast! Free me from this torment!
+0	section	Irvig Senay
+1	box	A nerve tingling scream echoes around you
+1	box	as you slay Irvig Senay.
+1	line	Irvig Senay	Argh!
+1	box	Irvig Senay: Argh!
+1	line	Irvig Senay	Doomed! Doomed to eternal torment...
+1	box	Irvig Senay: Doomed! Doomed to eternal torment...
+0	section	Ranalph Devere
+1	box	A nerve tingling scream echoes around you
+1	box	as you slay Ranalph Devere.
+1	line	Ranalph Devere	Argh!
+1	box	Ranalph Devere: Argh!
+1	line	Ranalph Devere	Forever will I languish in torment...
+1	box	Ranalph Deverey: Forever will I languish in torment...
+1	line	Ranalph Devere	...until the beast is slain!
+1	box	Ranalph Deverey: ...until the beast is slain!
+0	section	After defeating all the heroes, or if Viyeldi wasn't slain, continued from above
+1	box	The demon screams in rage...
+1	line	Nezikchened	Graaaaargh!
+1	box	Nezikchened: Graaaaargh!
+1	line	Nezikchened	I'll kill thee myself!
+1	box	Nezikchened: I'll kill thee myself!
+1	box	You feel a great sense of loss...
+1	line	Nezikchened	Thy faith will help you little here.
+1	box	Nezikchened: Thy faith will help you little here.
+0	section	Defeating Nezikchened one last time
+1	box	You deliver the final killing blow to the foul demon.
+1	line	Nezikchened	Noooooooooo...
+1	box	Nezikchened: Noooooooooo...
+1	line	Nezikchened	To be beaten by a mere mortal...
+1	box	Nezikchened: To be beaten by a mere mortal...
+1	line	Nezikchened	I will have... my... revenge...
+1	box	Nezikchened: I will have... my... revenge...
+1	line	Player	Yeah, yeah, whatever.
+1	line	Player	Heard it all before.
+1	action	end
+0	section	Finishing up
+1	box	You remove the corrupted totem pole and replace it with the one you carved yourself. As you do so, you feel a lightness in the air, as though the whole jungle were sighing in relief.
+1	line	Gujuo	Greetings, Bwana! I can tell you've already placed the totem. The jungle feels alive again, and my people can finally gather without being bothered by evil spirits.
+1	line	Gujuo	You have done us a great service, Bwana.
+1	box	Gujuo offers you an awe inspiring totem pole.
+1	line	Gujuo	Please accept this token of our friendship.
+1	line	Gujuo	Take this to your Legends' Guild - let them know that you are a friend of the Kharazi. And please, come back and visit us anytime.
+1	line	Gujuo	I must go and hunt now, Bwana...
+1	box	Gujuo disappears into the Kharazi Jungle as swiftly as he appeared.
+1	action	end
+0	section	Talking to Gujuo again
+1	line	Player	Hello there.
+1	line	Gujuo	Good day, Bwana. The Kharazi Jungle is especially beautiful today, isn't it?
+1	select	Select an option
+1	option	Do you have any news?
+2	line	Player	Do you have any news?
+2	line	Gujuo	None at all! Everything is fine now, thanks to you.
+2	action	other
+1	option	Where are all your people?
+2	line	Player	Where are all your people?
+2	line	Gujuo	The evil spirits you vanquished have haunted this jungle for many years. It will take some time for my people to fully trust strangers - even strangers as famous as you!
+2	line	Gujuo	Rest assured, you will always be a friend of the Kharazi.
+2	action	other
+1	option	I've lost the totem pole you gave me.
+2	line	Player	I've lost the totem pole you gave me.
+2	line	Gujuo	Lost it? That totem pole was a sign of our friendship, Bwana...
+2	line	Gujuo	Luckily, I made an extra one. Please be more careful with it this time.
+2	box	Gujuo hands over another totem pole.
+2	action	other
+1	option	Okay, thanks for your help.
+2	line	Player	Okay, thanks for your help.
+2	line	Gujuo	You're more than welcome, Bwana.
+2	line	Gujuo	I have work to do Bwana, best of luck on your quest...
+2	box	Gujuo disappears into the Kharazi Jungle as swiftly as he appeared.
+2	action	end
+0	section	Looking at the new totem pole
+1	box	This totem pole is truly awe inspiring. It depicts powerful Karamjan animals. It is very well carved and brings a sense of power and spiritual fulfillment to anyone who looks at it.
+1	action	end
+0	section	Talking to Ungadulu
+1	line	Ungadulu	Tales of your exploits are told throughout the jungle!
+1	line	Ungadulu	You have done well, Bwana, to have succeeded where so many others have failed. You are a true legend.
+1	action	end
+0	section	Returning to Radimus Erkle
+1	line	Radimus Erkle	Well, it looks as if you have something interesting there. Let's have a look!
+1	box	You show the totem pole to Radimus.
+1	line	Radimus Erkle	This is truly amazing...
+1	line	Radimus Erkle	This totem pole will take pride of place in the Legends' Guild, as a reminder of your quest. The legends of the future will surely be inspired by such a feat of craftsmanship.
+1	box	Radimus Erkle orders some guards to take the totem pole into the main hall of the Guild.
+1	line	Radimus Erkle	Well, you've completed the tasks I set you. That map of the Kharazi jungle will be very helpful for future expeditions.
+1	line	Radimus Erkle	Congratulations, welcome to the Legends' Guild. Please, go through to the main Legends' Guild building, and I will join you shortly.
+1	line	Radimus Erkle	Congratulations, welcome to the Legends' Guild. Please, go through to the main Legends' Guild building and I will join you shortly.
+1	action	end
+0	section	Talking to Radimus inside the guild
+1	line	Radimus Erkle	Welcome to the Legends' Guild Main Hall. As you can see, the totem pole you brought us has pride of place. Every member of the Legends' Guild can see it as soon as they come through the doors, and they'll know that it
+1	line	Radimus Erkle	was you who brought it back.
+1	line	Radimus Erkle	Now that you're a fully-fledged member of the guild, I'd like to offer you some training. Shall we get started now?
+1	select	Select an option
+1	option	Yes, I'll train now.
+1	line	Radimus Erkle	You can choose [four/three/two/one] skill[s] to increase your abilities in.
+1	select	Select an option
+1	option	* Attack *
+1	option	* Defence *
+1	option	* Strength *
+1	option	--- Go to Skill Menu 2 ----
+2	select	Select an option
+2	option	* Hitpoints *
+2	option	* Prayer *
+2	option	* Magic *
+2	option	--- Go to Skill Menu 3 ----
+3	select	Select an option
+3	option	* Woodcutting *
+3	option	* Crafting *
+3	option	* Smithing *
+3	option	--- Go to Skill Menu 4 ----
+4	select	Select an option
+4	option	* Herblore *
+4	option	* Agility *
+4	option	* Thieving *
+4	option	--- Go to Skill Menu 1 ----
+5	action	initial
+3	box	The training increases your [skill] experience.
+3	cond	If there are still experience rewards to claim:
+4	action	above
+3	cond	If the final experience reward has been claimed:
+4	line	Radimus Erkle	Right, that's all the training I can offer you. I hope you're happy with your new skills. Do feel free to explore the rest of the building.
+1	option	No, I've got something else to do at the moment.
+2	line	Player	No, I've got something else to do at the moment.
+2	line	Radimus Erkle	Very well. Return when you are able, but don't leave it too long. You'll benefit considerably from this training.
+2	line	Radimus Erkle	Now, please excuse me for a while. I have other matters to attend to. Do feel free to explore the rest of the building.
+2	action	end
