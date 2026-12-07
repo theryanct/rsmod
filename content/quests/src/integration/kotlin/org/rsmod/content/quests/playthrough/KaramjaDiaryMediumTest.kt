@@ -18,6 +18,8 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.dragonslayer.DragonSlayer
 import org.rsmod.content.quests.shilovillage.ShiloAccess
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
+import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
+import org.rsmod.content.quests.myarmsbigadventure.MyArmsBigAdventure
 import org.rsmod.content.skills.agility.brimhaven.BrimhavenArena
 import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.farming.Farming
@@ -182,6 +184,14 @@ class KaramjaDiaryMediumTest {
         expectMedium(DiaryTask.KaramjaKarambwan, "atjun_med_karambwan")
     }
 
+    /** Stand-in (manager 2026-12-06): helping Murcaily earns the favour task (no Cleanup minigame). */
+    @Test
+    fun GameTestState.`5 tai bwo wannai favour from murcaily`() = task(MyArmsBigAdventure::class) {
+        completeOtherQuest(JUNGLE_POTION)
+        talk("tbwcu_murcaily_multinpc", options = listOf("I'd like to help clean up the village."), at = MURCAILY)
+        expectMedium(DiaryTask.KaramjaCleanup, "atjun_med_cleanup")
+    }
+
     @Test
     fun GameTestState.`12 the gnome glider to karamja`() = task(GnomeGliders::class) {
         setVarp("grandtree", GRAND_TREE_DONE)
@@ -296,6 +306,8 @@ class KaramjaDiaryMediumTest {
     }
 
     private companion object {
+        /** MyArmsBigAdventurePlaythroughTest's Murcaily spawn (toml). */
+        val MURCAILY = CoordGrid(0, 44, 48, 0, 12)
         const val WRECKED = 8
         const val SHILO_DONE = 15
         const val GRAND_TREE_DONE = 160
