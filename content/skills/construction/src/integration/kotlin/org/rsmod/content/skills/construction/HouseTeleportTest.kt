@@ -22,6 +22,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.region.zone.RegionZoneCopy
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.IfButtonOp
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -84,12 +85,13 @@ class HouseTeleportTest {
     fun GameTestState.`teleport to house cast lands inside and outside lands by the portal`() =
         runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
             val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
+            val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
             allocZoneCollision(START)
             allocZoneCollision(RIMMINGTON_OUTSIDE)
-            castHouse(button, IfButtonOp.Op1)
+            castHouse(button, IfButtonOp.Op1, runes)
             assertTrue(player.coords.chebyshevDistance(START) > 64) { "Cast: still at ${player.coords}" }
             assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "Cast went outside" }
-            castHouse(button, IfButtonOp.Op2)
+            castHouse(button, IfButtonOp.Op2, runes)
             assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Outside: at ${player.coords}" }
         }
 
@@ -107,14 +109,14 @@ class HouseTeleportTest {
             assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Outside: at ${player.coords}" }
         }
 
-    private fun GameTestScope.castHouse(button: ComponentType, op: IfButtonOp) {
+    private fun GameTestScope.castHouse(button: ComponentType, op: IfButtonOp, runes: List<UnpackedObjType>) {
         player.teleport(START)
         player.clearInv()
         player.setBaseLevel(stats.magic, 40)
         player.setCurrentLevel(stats.magic, 40)
-        for ((rune, count) in listOf("lawrune" to 1, "earthrune" to 1, "airrune" to 1)) {
+        for (rune in runes) {
             val slot = player.inv.indices.first { player.inv[it] == null }
-            player.inv[slot] = InvObj(cacheTypes.objs.values.first { it.internalName == rune }, count)
+            player.inv[slot] = InvObj(rune, 1)
         }
         advance(ticks = 1)
         // The spellbook button's event (the client sends it for Cast / Outside on the spell).
@@ -139,6 +141,8 @@ class HouseTeleportTest {
         const val HOUSE_TAB = 8013
         val START = CoordGrid(0, 50, 50, 10, 10)
         const val HOUSE_SPELL = "magic_spellbook:teleport_to_your_house"
+        /** Teleport to House: 1 law, 1 earth, 1 air (Wiki). */
+        val RUNES = listOf("lawrune", "earthrune", "airrune")
         /** PohHouse's Rimmington "outside" tile (the default house location). */
         val RIMMINGTON_OUTSIDE = CoordGrid(2954, 3224, 0)
     }
