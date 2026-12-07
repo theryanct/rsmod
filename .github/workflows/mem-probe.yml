@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [current, small]
+        profile: [mid]
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -37,15 +37,16 @@ jobs:
       - name: Keep ephemeral ports clear of the game port
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
-      - name: Small profile (Gradle 1 GB, Kotlin in-process, test JVM 512 MB, server 1 GB)
-        if: matrix.profile == 'small'
+      - name: Mid profile (Gradle 1.5 GB, Kotlin daemon 2 GB, test JVM 1 GB, server 1 GB)
         run: |
-          sed -i 's/-Xmx2048m/-Xmx1024m/' gradle.properties
+          sed -i 's/-Xmx2048m/-Xmx1536m/' gradle.properties
           sed -i 's/^org.gradle.parallel=true/org.gradle.parallel=false/' gradle.properties
-          printf '\norg.gradle.workers.max=2\nkotlin.compiler.execution.strategy=in-process\n' >> gradle.properties
-          sed -i 's/maxHeapSize = "2048m"/maxHeapSize = "512m"/' build-logic/src/main/kotlin/test-conventions.gradle.kts
+          echo "" >> gradle.properties
+          echo "org.gradle.workers.max=2" >> gradle.properties
+          echo "kotlin.daemon.jvmargs=-Xmx2048m" >> gradle.properties
+          sed -i 's/maxHeapSize = "2048m"/maxHeapSize = "1024m"/' build-logic/src/main/kotlin/test-conventions.gradle.kts
           echo "JAVA_OPTS=-Xmx1024m" >> "$GITHUB_ENV"
-          cat gradle.properties; grep -n maxHeapSize build-logic/src/main/kotlin/test-conventions.gradle.kts
+          cat gradle.properties
 
       - name: Start memory sampler
         run: |
