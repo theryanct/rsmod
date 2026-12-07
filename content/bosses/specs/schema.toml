@@ -72,7 +72,7 @@ on_enter = { type = "string", source = "person" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
-effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip"] }
+effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target"] }
 trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "passive"] }
 weight = { type = "int", source = "person" }
 telegraph_anim = { type = "seq", source = "person" }
