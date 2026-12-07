@@ -2,7 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import java.time.LocalDate
 import java.time.ZoneOffset
-import kotlin.test.assertEquals
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
