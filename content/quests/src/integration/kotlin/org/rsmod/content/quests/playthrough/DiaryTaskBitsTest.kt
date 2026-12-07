@@ -55,6 +55,15 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.ArdyYanillePoh, "notYanPOH", 35, "Yanille"),
             Row(DiaryTask.ArdyDragonSqShield, "notDragSquare", 36, "Dragon sq shield"),
             Row(DiaryTask.ArdyDeathRunes, "notDeathRune", 37, "Death rune"),
+            // QH ArdougneElite (ARDOUNGE_ACHIEVEMENT_DIARY2 6-13 = 38-45).
+            Row(DiaryTask.ArdyTrawlerManta, "notTrawlerRay", 38, "Manta ray"),
+            Row(DiaryTask.ArdyYanilleLock, "notYanAgi", 39, "Yanille Agility Dungeon"),
+            Row(DiaryTask.ArdyRuneCrossbow, "notRuneCrossbow", 40, "rune crossbow"),
+            Row(DiaryTask.ArdyPickpocketHero, "notPickHero", 41, "Hero"),
+            Row(DiaryTask.ArdySalveImbue, "notImbueSalve", 42, "Salve amulet"),
+            Row(DiaryTask.ArdyTorstol, "notPickTorstol", 43, "Torstol"),
+            Row(DiaryTask.ArdyRooftop, "notArdyRooftops", 44, "rooftop"),
+            Row(DiaryTask.ArdyIceBarrage, "notIceBarrage", 45, "Ice Barrage"),
             // QH LumbridgeEasy (LUMB_DRAY_ACHIEVEMENT_DIARY).
             Row(DiaryTask.LumbDraynorAgility, "notDrayAgi", 1, "Draynor Village agility"),
             Row(DiaryTask.LumbCaveBug, "notKillCaveBug", 2, "Cave bug"),

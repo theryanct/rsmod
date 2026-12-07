@@ -95,6 +95,27 @@ constructor(
         if (!diaries.isDone(player, task)) mes("Achievement Diary Stage Task - Current stage: ${part + 1}.")
     }
 
+    /**
+     * Ardougne Elite: "Make a rune crossbow yourself from scratch within Witchaven or Yanille." Parts
+     * 2-4 of the part mask: the yew stock, the unstrung crossbow and the strung one, each in
+     * Witchaven or Yanille (Quest Helper ArdougneElite's zones). Crafting spins the string (part 0)
+     * and Smithing the limbs (part 1).
+     */
+    private fun ProtectedAccess.ardougneRuneCrossbowStep(product: String) {
+        val part =
+            when (product) {
+                "xbows_crossbow_stock_yew" -> 2
+                "xbows_crossbow_unstrung_runite" -> 3
+                "xbows_crossbow_runite" -> 4
+                else -> return
+            }
+        val c = player.coords
+        val yanille = c.x in 2540..2619 && c.z in 3075..3109
+        val witchaven = c.x in 2728..2736 && c.z in 3273..3280
+        if (c.level != 0 || !(yanille || witchaven)) return
+        diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = part, parts = 5)
+    }
+
     private fun Recipe.trigger(): Pair<String, String> =
         when (kind) {
             Kind.Knife -> KNIFE to materials[0].obj
@@ -252,6 +273,7 @@ constructor(
             diaries.complete(player, DiaryTask.KandarinMapleShortbow)
         }
         seersYewLongbowStep(recipe.product)
+        ardougneRuneCrossbowStep(recipe.product)
         invAdd(inv, product, made)
         statAdvance(stats.fletching, xp * xpMods.get(player, stats.fletching))
         spam("You make ${if (made > 1) "$made x " else ""}${productName(recipe)}.")

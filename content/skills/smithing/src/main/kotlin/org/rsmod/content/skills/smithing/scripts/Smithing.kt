@@ -255,6 +255,12 @@ constructor(
         if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in ARDOUGNE_X && here.z in ARDOUGNE_Z) {
             diaries.complete(player, DiaryTask.ArdyMithrilPlatebody)
         }
+        // Ardougne Elite rune crossbow, part 1: the runite limbs smithed in Yanille (Quest Helper
+        // ArdougneElite's yanille zone, 2540-2619 x 3075-3109).
+        if (product.id == AnvilObjs.xbows_crossbow_limbs_runite.id && here.level == 0 && here.x in 2540..2619 &&
+            here.z in 3075..3109) {
+            diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = 1, parts = 5)
+        }
         // Falador Easy: "Smith some Blurite Limbs on Doric's anvil." (his house north of Falador).
         if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
             diaries.complete(player, DiaryTask.FaladorBluriteLimbs)

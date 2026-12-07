@@ -9,6 +9,7 @@ import org.rsmod.api.obj.plugin.ObjTakenEvent
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpcU
@@ -346,6 +347,10 @@ constructor(
             }
             return
         }
+        // Transcript:Two-pints, "Hard tasks completed" and "Elite tasks completed" (each needs the
+        // tier below claimed first here; the Wiki's previous-tiers line is {{tmissing}}).
+        if (claimTier(npc, DiaryTier.Medium, DiaryTier.Hard)) return
+        if (claimTier(npc, DiaryTier.Hard, DiaryTier.Elite)) return
         val lostCloak = claimed && invTotal(inv, ArdyObjs.cloak_1) == 0 && invTotal(bank, ArdyObjs.cloak_1) == 0 &&
             invTotal(worn, ArdyObjs.cloak_1) == 0
         startDialogue(npc) {
@@ -373,6 +378,48 @@ constructor(
         }
     }
 
+    private suspend fun ProtectedAccess.claimTier(npc: Npc, below: DiaryTier, tier: DiaryTier): Boolean {
+        val region = DiaryRegion.Ardougne
+        if (!diaries.claimed(player, region, below) || diaries.claimed(player, region, tier)) return false
+        if (!diaries.tierComplete(player, region, tier)) return false
+        val elite = tier == DiaryTier.Elite
+        if (elite && player.smithingLvl < ELITE_SMITHING) {
+            startDialogue(npc) {
+                chatPlayer(happy, "I've completed all of the elite tasks in my Ardougne achievement diary!")
+                chatNpc(neutral, "What, with your stats? I don't believe you. You'd need a Smithing level of 91. Ask me again when you've got your Smithing level up.")
+            }
+            return true
+        }
+        if (inv.freeSpace() < 2) {
+            mes("You need two free inventory spaces to claim your reward.") // Authored (not Wiki).
+            return true
+        }
+        startDialogue(npc) {
+            if (elite) {
+                chatPlayer(happy, "I've completed all of the elite tasks in my Ardougne achievement diary!")
+                chatNpc(happy, "I can see that, well done! You've completed all of the tasks in Ardougne! Here's your reward!")
+            } else {
+                chatPlayer(happy, "I've completed all of the hard tasks in my Ardougne achievement diary!")
+                chatNpc(happy, "I can see that, well done! You'll be wanting your reward then!")
+                chatPlayer(happy, "Yes please!")
+            }
+        }
+        invAdd(inv, if (elite) ArdyObjs.cloak_4 else ArdyObjs.cloak_3)
+        invAdd(inv, if (elite) ArdyObjs.elite_lamp else ArdyObjs.hard_lamp)
+        diaries.setClaimed(player, region, tier)
+        startDialogue(npc) {
+            if (elite) {
+                chatNpc(happy, "I've upgraded your Ardougne cloak for you. Wizard Cromperty will give you 250 pure essence every day, you will catch 50% more fish from the Fishing Trawler and receive 25% more marks of grace on the")
+                chatNpc(happy, "Ardougne agility course. Your cape will have unlimited teleports to the Ardougne farming patch, Bert will automatically deliver your daily sand and you can hold up to 140 coin pouches whilst pickpocketing.")
+            } else {
+                chatNpc(happy, "I've upgraded your Ardougne cloak for you. Wizard Cromperty will give you 150 pure essence each day, you can toggle the Watchtower teleport to the centre of Yanille, claim further drops as notes in the Tower of")
+                chatNpc(happy, "Life, teleports to the farming patch increased to five per day, have a 10% better chance at pickpocketing everywhere and you can hold up to 84 coin pouches whilst pickpocketing.")
+            }
+            chatPlayer(happy, "Wow, thanks!")
+        }
+        return true
+    }
+
     private class SwordOutcome(val weight: Int, val result: ObjType?, val said: String = "")
 
     /**
@@ -386,6 +433,7 @@ constructor(
     }
 
     private companion object {
+        const val ELITE_SMITHING = 91
         const val SILK_TASK_PRICE = 60
         const val TINDEL_FEE = 100
         const val SWORD_TABLE_TOTAL = 100
@@ -436,6 +484,10 @@ internal object ArdyObjs : ObjReferences() {
     val cloak_1 = find("ardy_cape_easy")
     val cloak_2 = find("ardy_cape_medium")
     val medium_lamp = find("diary_med_lamp")
+    val cloak_3 = find("ardy_cape_hard")
+    val cloak_4 = find("ardy_cape_elite")
+    val hard_lamp = find("diary_hard_lamp")
+    val elite_lamp = find("diary_elite_lamp")
     val easy_lamp = find("diary_easy_lamp")
 }
 

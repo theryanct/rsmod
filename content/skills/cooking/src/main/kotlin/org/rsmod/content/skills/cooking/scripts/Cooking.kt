@@ -341,6 +341,12 @@ constructor(
             if (job.cooked == cooking_objs.monkfish && c.level == 0 && c.x in 2306..2364 && c.z in 3661..3707) {
                 diaries.complete(player, DiaryTask.WesternPiscatorisMonkfish)
             }
+            // Ardougne Elite: "Catch a Manta ray in the Fishing Trawler and cook it in Port Khazard."
+            // Simplified to the cooking (no Fishing Trawler here), in authored Port Khazard bounds
+            // (2620-2690 x 3140-3200).
+            if (job.cooked == cooking_objs.mantaray && c.level == 0 && c.x in 2620..2690 && c.z in 3140..3200) {
+                diaries.complete(player, DiaryTask.ArdyTrawlerManta)
+            }
             // Karamja Hard: "Cook a karambwan thoroughly." (the cooked karambwan, not Tai Bwo
             // Wannai Trio's poison karambwan; anywhere)
             if (job.cooked == cooking_objs.karambwan_cooked) {

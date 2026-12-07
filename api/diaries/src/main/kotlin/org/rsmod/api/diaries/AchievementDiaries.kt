@@ -209,11 +209,18 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.VarrockChurchYew to 11,
                 // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
                 DiaryTask.LumbAmuletOfPower to 16,
+                // Ardougne Elite: the rune crossbow from scratch (part mask: crossbow string spun in
+                // Witchaven, runite limbs smithed in Yanille, yew stock, unstrung, strung in either).
+                DiaryTask.ArdyRuneCrossbow to 20,
             )
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
         public val RESERVED_SLOTS: Map<Int, String> =
-            emptyMap()
+            mapOf(
+                17 to "Varrock Elite planks (WIDE, low nibble; feat/world-diary-varrock-elite)",
+                18 to "Varrock Elite planks (WIDE, high nibble)",
+                19 to "Varrock Elite rune darts",
+            )
 
         /** The counted tasks in slot order (tests; the slot itself is [COUNTED_SLOTS]). */
         public val COUNTED: List<DiaryTask> = COUNTED_SLOTS.entries.sortedBy { it.value }.map { it.key }
@@ -371,6 +378,15 @@ public enum class DiaryTask(
     ArdyYanillePoh(DiaryRegion.Ardougne, DiaryTier.Hard, 35, "Enter your POH from Yanille."),
     ArdyDragonSqShield(DiaryRegion.Ardougne, DiaryTier.Hard, 36, "Smith a Dragon sq shield in West Ardougne."),
     ArdyDeathRunes(DiaryRegion.Ardougne, DiaryTier.Hard, 37, "Craft some Death runes from Essence."),
+    // Ardougne Elite (Wiki order; QH ArdougneElite ARDOUNGE_ACHIEVEMENT_DIARY2 bits 6-13 = 38-45).
+    ArdyTrawlerManta(DiaryRegion.Ardougne, DiaryTier.Elite, 38, "Catch a Manta ray in the Fishing Trawler and cook it in Port Khazard."),
+    ArdyYanilleLock(DiaryRegion.Ardougne, DiaryTier.Elite, 39, "Picklock the door to the basement of Yanille Agility Dungeon."),
+    ArdyRuneCrossbow(DiaryRegion.Ardougne, DiaryTier.Elite, 40, "Make a rune crossbow yourself from scratch within Witchaven or Yanille."),
+    ArdyPickpocketHero(DiaryRegion.Ardougne, DiaryTier.Elite, 41, "Pickpocket a Hero."),
+    ArdySalveImbue(DiaryRegion.Ardougne, DiaryTier.Elite, 42, "Imbue a Salve amulet at Nightmare Zone, or equip a Salve amulet that was imbued there."),
+    ArdyTorstol(DiaryRegion.Ardougne, DiaryTier.Elite, 43, "Pick some Torstol from the patch north of Ardougne."),
+    ArdyRooftop(DiaryRegion.Ardougne, DiaryTier.Elite, 44, "Complete a lap of Ardougne's rooftop agility course."),
+    ArdyIceBarrage(DiaryRegion.Ardougne, DiaryTier.Elite, 45, "Cast Ice Barrage on another player within Castle Wars."),
     // Lumbridge & Draynor Easy (Wiki order; real bits 1-12 per Quest Helper LumbridgeEasy).
     LumbDraynorAgility(DiaryRegion.Lumbridge, DiaryTier.Easy, 1, "Complete a lap of the Draynor Village agility course."),
     LumbCaveBug(DiaryRegion.Lumbridge, DiaryTier.Easy, 2, "Slay a Cave bug beneath Lumbridge Swamp."),

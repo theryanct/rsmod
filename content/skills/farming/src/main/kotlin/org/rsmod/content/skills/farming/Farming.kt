@@ -774,6 +774,8 @@ constructor(
         if (crop.key == "strawberry" && patch.key.startsWith("ardougne_veg")) {
             diaries.complete(player, DiaryTask.ArdyStrawberries)
         }
+        // Ardougne Elite: "Pick some Torstol from the patch north of Ardougne."
+        if (crop.key == "torstol" && patch.key == "ardougne_herb") diaries.complete(player, DiaryTask.ArdyTorstol)
         // Lumbridge & Draynor Hard: "Pick some Belladonna from the farming patch at Draynor Manor."
         if (crop.key == "belladonna" && patch.key == "belladonna_draynor") {
             diaries.complete(player, DiaryTask.LumbBelladonna)
