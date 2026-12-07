@@ -1884,6 +1884,16 @@ class PlaythroughRunner(
         val (type, slot) = heldSlot(step.obj)
         val spell = org.rsmod.game.ui.Component(PlaythroughNames.component(step.spell))
         beginAction()
+        // IfButtonTHandler drops the packet unless both interfaces are open overlays (the live
+        // gameframe has them in side6 / side3; the headless player has none until we open them).
+        with(scope) {
+            if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
+                player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6)
+            }
+            if (!player.ui.containsOverlay(interfaces.inventory)) {
+                player.ifOpenOverlay(interfaces.inventory, components.toplevel_target_side3)
+            }
+        }
         val inv = components.inv_items.packed
         // The client's spell-on-item packet (spell component -> inventory slot), not a server event.
         val message =
