@@ -26,8 +26,10 @@ class MenuCloseScriptTest {
                 advance(ticks = 1)
                 client.clearOutgoing()
                 player.ifCloseModals(eventBus)
+                // advance() clears the capture each tick: collect before and after it.
+                val sent = client.filterIsInstance<RunClientScript>().map { it.id }.toMutableList()
                 advance(ticks = 1)
-                val sent = client.filterIsInstance<RunClientScript>().map { it.id }
+                sent += client.filterIsInstance<RunClientScript>().map { it.id }
                 if (RESTORE_INPUT !in sent)
                     missing += "${type.internalName ?: type.id} (sent $sent)"
             }
