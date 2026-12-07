@@ -424,6 +424,18 @@ public enum class DiaryTask(
     KaramjaStairs(DiaryRegion.Karamja, DiaryTier.Medium, 26, "Climb the stairs within Brimhaven Dungeon."),
     KaramjaShipyardCharter(DiaryRegion.Karamja, DiaryTier.Medium, 27, "Charter a ship from the shipyard in the far east of Karamja."),
     KaramjaRedTopaz(DiaryRegion.Karamja, DiaryTier.Medium, 28, "Mine a red topaz from a gem rock."),
+    // Karamja Hard (Wiki order). One cache varbit per task (atjun_hard_*, Quest Helper
+    // KaramjaHard); [bit] only orders them after Medium's (synthetic taskBits).
+    KaramjaFightPits(DiaryRegion.Karamja, DiaryTier.Hard, 29, "Become the Champion of the Fight Pits."),
+    KaramjaKetZek(DiaryRegion.Karamja, DiaryTier.Hard, 30, "Kill a Ket-Zek in the Fight Caves."),
+    KaramjaOomlie(DiaryRegion.Karamja, DiaryTier.Hard, 31, "Eat an oomlie wrap."),
+    KaramjaNatureRunes(DiaryRegion.Karamja, DiaryTier.Hard, 32, "Craft some nature runes from Essence."),
+    KaramjaCookKarambwan(DiaryRegion.Karamja, DiaryTier.Hard, 33, "Cook a karambwan thoroughly."),
+    KaramjaDeathwing(DiaryRegion.Karamja, DiaryTier.Hard, 34, "Kill a deathwing in the dungeon under the Kharazi Jungle."),
+    KaramjaStrongTree(DiaryRegion.Karamja, DiaryTier.Hard, 35, "Use the crossbow shortcut south of the volcano."),
+    KaramjaPalmLeaves(DiaryRegion.Karamja, DiaryTier.Hard, 36, "Collect 5 palm leaves.", target = 5),
+    KaramjaDuradel(DiaryRegion.Karamja, DiaryTier.Hard, 37, "Be assigned a Slayer task by the Slayer Master in Shilo Village."),
+    KaramjaMetalDragon(DiaryRegion.Karamja, DiaryTier.Hard, 38, "Kill a metal dragon in Brimhaven Dungeon."),
     // Kandarin Easy (Wiki order; real bits 1-11 per Quest Helper KandarinEasy).
     KandarinMackerel(DiaryRegion.Kandarin, DiaryTier.Easy, 1, "Catch a Mackerel at Catherby."),
     KandarinCandle(DiaryRegion.Kandarin, DiaryTier.Easy, 2, "Buy a candle from the candle maker in Catherby."),
