@@ -35,6 +35,8 @@ class SkillcapeTrimTest {
                 give("skillcape_prayer_hood")
                 server("mining 10 xp short of 99") { p ->
                     p.setFeature(Feature.NotedGathering, false)
+                    // One ore then stop: auto-resume would keep mining and the step never settles.
+                    p.setFeature(Feature.AutoResumeGathering, false)
                     p.statMap.setXP(stats.mining, XP_99 - 10)
                 }
                 standAt(RELLEKKA_COAL.translate(-1, 0), teleport = true)
