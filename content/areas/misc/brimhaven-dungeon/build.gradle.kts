@@ -8,4 +8,5 @@ dependencies {
     implementation(projects.content.skills.woodcutting)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.registry)
 }

@@ -179,7 +179,7 @@ class KaramjaDiaryMediumTest {
         give("tbwt_karambwan_vessel_loaded_with_karambwanji")
         give("tbwt_raw_karambwanji", 10)
         oneSlotFree(held = 2)
-        npcOp("0_45_48_karambwan", "Fish", at = KARAMBWAN_SPOT)
+        npcOp("0_45_48_karambwan", "Fish", at = KARAMBWAN_SPOT, expectDialogue = false)
         idle(10)
         server("fishing started") { p ->
             check(p.interaction != null) { "not fishing: at ${p.coords} (spot $KARAMBWAN_SPOT)" }
@@ -193,6 +193,7 @@ class KaramjaDiaryMediumTest {
     @Test
     fun GameTestState.`5 tai bwo wannai favour from murcaily`() = task(MyArmsBigAdventure::class) {
         completeOtherQuest(JUNGLE_POTION)
+        setVarbit("chat_murc", 2) // TaiBwoWannaiVillagers sets it on login.
         talk("tbwcu_murcaily_multinpc", options = listOf("I'd like to help clean up the village."), at = MURCAILY)
         expectMedium(DiaryTask.KaramjaCleanup, "atjun_med_cleanup")
         // Stand-in (manager 2026-12-07): the Cleanup's gout tuber comes with the favour.
@@ -205,6 +206,7 @@ class KaramjaDiaryMediumTest {
         give("uncut_jade", 2)
         give("jade")
         give("village_rare_tuber")
+        setVarbit("chat_safta", 2) // TaiBwoWannaiVillagers sets it on login.
         talk(
             "tbwcu_safta_doc_multinpc",
             at = SAFTA,
@@ -222,6 +224,7 @@ class KaramjaDiaryMediumTest {
     fun GameTestState.`safta doc needs the gout tuber`() = task(SaftaDoc::class) {
         give("village_trade_sticks", 300)
         give("uncut_opal", 3)
+        setVarbit("chat_safta", 2) // TaiBwoWannaiVillagers sets it on login.
         talk(
             "tbwcu_safta_doc_multinpc",
             at = SAFTA,
@@ -358,7 +361,7 @@ class KaramjaDiaryMediumTest {
         setLevel("woodcutting", 10)
         give("bronze_axe")
         standAt(VINE1_OUTER, teleport = true)
-        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1)
+        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1, expectDialogue = true) // TEMP diagnosis: the failure lists the messages.
         idle(6)
         expectNear(VINE1_INNER, 0)
         expectMedium(DiaryTask.KaramjaVines, "atjun_med_shilo_vines")
