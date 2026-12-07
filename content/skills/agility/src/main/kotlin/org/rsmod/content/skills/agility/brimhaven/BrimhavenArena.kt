@@ -467,7 +467,7 @@ constructor(
     }
 
     /**
-     * Karamja Easy and Medium rewards (Transcript:Pirate Jackie the Fruit, "I have a question about
+     * Karamja Easy, Medium and Hard rewards (Transcript:Pirate Jackie the Fruit, "I have a question about
      * my Achievement Diary"): Karamja gloves 1 and the Karamja lamp once every Easy task is done,
      * then Karamja gloves 2 and the medium lamp once every Medium task is done, or another pair of
      * the best gloves claimed if they're lost. Simplified: offered on Talk-to before her ticket menu.
@@ -478,22 +478,36 @@ constructor(
         val easyClaimed = diaries.claimed(player, region, DiaryTier.Easy)
         val medDone = diaries.tierComplete(player, region, DiaryTier.Medium)
         val medClaimed = diaries.claimed(player, region, DiaryTier.Medium)
+        val hardDone = diaries.tierComplete(player, region, DiaryTier.Hard)
+        val hardClaimed = diaries.claimed(player, region, DiaryTier.Hard)
         val tier =
             when {
                 easyDone && !easyClaimed -> DiaryTier.Easy
                 medDone && !medClaimed -> DiaryTier.Medium
+                hardDone && !hardClaimed && medClaimed -> DiaryTier.Hard
+                hardClaimed -> DiaryTier.Hard
                 medClaimed -> DiaryTier.Medium
                 easyClaimed -> DiaryTier.Easy
                 else -> return false
             }
         val claimed = diaries.claimed(player, region, tier)
         val medium = tier == DiaryTier.Medium
-        val gloves = if (medium) BrimhavenObjs.karamja_gloves_2 else BrimhavenObjs.karamja_gloves_1
+        val hard = tier == DiaryTier.Hard
+        val gloves =
+            when (tier) {
+                DiaryTier.Hard -> BrimhavenObjs.karamja_gloves_3
+                DiaryTier.Medium -> BrimhavenObjs.karamja_gloves_2
+                else -> BrimhavenObjs.karamja_gloves_1
+            }
         if (claimed && owns(gloves)) return false
         startDialogue(npc) {
             chatPlayer(neutral, "I have a question about my Achievement Diary.")
             if (claimed) {
                 chatPlayer(quiz, "Can I have another set of Karamja gloves?")
+            } else if (hard) {
+                chatPlayer(happy, "I've done all the hard tasks in my Karamja Achievement Diary.")
+                chatNpc(happy, "Arr, so ye have. I s'pose ye'll be wantin' yer reward upgraded again!")
+                chatPlayer(happy, "Yes please.")
             } else if (medium) {
                 chatPlayer(happy, "I've done all the medium tasks in my Karamja Achievement Diary.")
                 chatNpc(happy, "Arr, so ye have. I s'pose ye'll be wantin' yer reward upgraded then!")
@@ -513,9 +527,24 @@ constructor(
                 mesbox("Pirate Jackie gives you another pair of gloves.")
                 return@startDialogue
             }
-            access.invAdd(access.inv, if (medium) BrimhavenObjs.karamja_med_lamp else BrimhavenObjs.karamja_easy_lamp)
+            val lamp =
+                when (tier) {
+                    DiaryTier.Hard -> BrimhavenObjs.karamja_hard_lamp
+                    DiaryTier.Medium -> BrimhavenObjs.karamja_med_lamp
+                    else -> BrimhavenObjs.karamja_easy_lamp
+                }
+            access.invAdd(access.inv, lamp)
             diaries.setClaimed(player, region, tier)
-            if (medium) {
+            if (hard) {
+                chatNpc(
+                    happy,
+                    "The enchantment on these 'ere Karamja gloves be a symbol of yer exhaustive " +
+                        "explorin'. They'll take ye to a mine under Shilo Village now infinitely, an' all " +
+                        "the merchants will give ye discounts. Ye can have this lamp",
+                )
+                chatNpc(happy, "too.")
+                chatPlayer(happy, "Wow, thanks!")
+            } else if (medium) {
                 chatNpc(
                     happy,
                     "The enchantment on these 'ere Karamja gloves be a symbol of yer further explorin' on " +
