@@ -175,6 +175,8 @@ constructor(
         if (course.key == "gnome") diaries.complete(player, DiaryTask.WesternGnomeAgility)
         // Wilderness Medium: "Complete a lap of the Wilderness Agility Course."
         if (course.key == "wilderness") diaries.complete(player, DiaryTask.WildernessAgility)
+        // Varrock Medium: "Complete a lap of the Varrock Agility course."
+        if (course.key == "varrock") diaries.complete(player, DiaryTask.VarrockAgility)
         if (course.markChance <= 0) {
             return
         }

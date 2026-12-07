@@ -3,6 +3,7 @@ package org.rsmod.content.quests.enlightenedjourney
 import jakarta.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.events.interact.NpcUEvents
@@ -78,11 +79,12 @@ constructor(
     private val collision: CollisionFlagMap,
     private val random: GameRandom,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(EnlightenedJourney::class.java, "enlightened_journey") }
     private val augusteDialogue by lazy { QuestDialogue.load(EnlightenedJourney::class.java, "auguste") }
 
-    private val balloons by lazy { Balloons(objTypes, collision, random, xpMods) { dialogue } }
+    private val balloons by lazy { Balloons(objTypes, collision, random, xpMods, diaries) { dialogue } }
 
     private val speakers: Map<String, NpcType> by lazy { mapOf("Auguste" to EjNpcs.auguste, "Moe" to EjNpcs.moe) }
 

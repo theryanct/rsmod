@@ -319,6 +319,8 @@ constructor(
         resetAnim()
         spotanim(null)
         magicXp(spell)
+        // Varrock Medium: "Cast the teleport to Varrock spell."
+        if (spellObj.id == MagicUtilitySpells.varrock_teleport.id) diaries.complete(player, DiaryTask.VarrockTeleportSpell)
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {

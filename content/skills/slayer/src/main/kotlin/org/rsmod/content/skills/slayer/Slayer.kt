@@ -309,6 +309,8 @@ constructor(
         player.slayerCurrentMaster = master.id
         // Morytania Easy: "Get a slayer task from the Slayer Master in Canifis." (Mazchna).
         if (master.key == "Mazchna") diaries.complete(player, DiaryTask.MorytaniaMazchna)
+        // Varrock Medium: "Get a Slayer task from Vannaka."
+        if (master.key == "Vannaka") diaries.complete(player, DiaryTask.VarrockVannaka)
         val firstGem = player.slayerGemGiven == 0
         // The caller hands the first gem over (the dialogue path; auto-assign only follows a task).
         if (firstGem) player.slayerGemGiven = 1

@@ -3,6 +3,8 @@ package org.rsmod.content.quests.soulsbane
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
@@ -78,6 +80,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(SoulsBane::class.java, "souls_bane") }
 
@@ -202,7 +205,13 @@ constructor(
                 runQuestSection(null, dialogue, "Room of Hopelessness", speakers = speakers)
             }
             state < FREED -> enterFinal()
-            else -> mes("You have no reason to go back down there right now.") // Authored (not Wiki).
+            else -> {
+                // After the quest the rift is Tolna's dungeon again (Wiki: Varrock Medium "Enter the
+                // Tolna dungeon after completing A Soul's Bane."). The rooms' exits stay open; the
+                // last one leads back up (see enterFinal).
+                telejump(RAGE_START)
+                if (state >= COMPLETE) diaries.complete(player, DiaryTask.VarrockTolna)
+            }
         }
     }
 
@@ -265,6 +274,11 @@ constructor(
     private suspend fun ProtectedAccess.enterFinal() {
         if (state < HOPE_DONE) {
             mes("You can't leave this room until you've dealt with it.") // Authored (not Wiki).
+            return
+        }
+        if (state >= FREED) {
+            // Authored: after the quest the hopelessness exit climbs back out (no Tolna to free).
+            telejump(SURFACE)
             return
         }
         telejump(FINAL_START)

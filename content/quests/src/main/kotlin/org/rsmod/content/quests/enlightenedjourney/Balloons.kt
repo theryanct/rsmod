@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.enlightenedjourney
 
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -37,6 +39,7 @@ internal class Balloons(
     private val collision: CollisionFlagMap,
     private val random: GameRandom,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
     private val dialogue: () -> QuestDialogue,
 ) {
     enum class Station(
@@ -185,6 +188,8 @@ internal class Balloons(
             invDel(inv, dest.log(), 1)
             leaving(here)
             arrive(dest)
+            // Varrock Medium: "Use the balloon to travel from Varrock."
+            if (here == Station.VARROCK) diaries.complete(player, DiaryTask.VarrockBalloon)
             return
         }
         // Opening a new route (from Entrana only; see travelMenu).
