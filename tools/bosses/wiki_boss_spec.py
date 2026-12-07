@@ -165,6 +165,9 @@ def main():
     style = first_style(pick(box, "attack style", n))
     max_hit_text = pick(box, "max hit", n)
     labelled = labelled_max_hits(max_hit_text)
+    # An unlabelled max hit with several attack styles ("Slash, Magic": Vet'ion's 44 is his
+    # lightning, his Slash shield bash is 35) can't be pinned to the first [[attacks]] entry.
+    several_styles = len([x for x in re.split(r"[,;]|<br */?>", pick(box, "attack style", n)) if x.strip()]) > 1
 
     values = {
         ("", "display"): f'"{name}"',
@@ -172,7 +175,7 @@ def main():
         ("npc", "size"): num(pick(box, "size", n)),
         ("npc", "respawn_ticks"): num(pick(box, "respawn", n)),
         ("npc", "aggressive"): "true" if pick(box, "aggressive", n).lower().startswith("yes") else "false",
-        ("attacks", "max_hit"): None if labelled else num(max_hit_text),
+        ("attacks", "max_hit"): None if labelled or several_styles else num(max_hit_text),
         ("attacks", "speed"): num(pick(box, "attack speed", n)),
         ("attacks", "style"): f'"{style}"' if style else None,
     }

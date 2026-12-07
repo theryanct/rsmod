@@ -50,7 +50,7 @@ damage_percent = 125
 [[attacks]]
 name = "shield_bash"
 style = "melee_slash"
-max_hit = 44
+max_hit = 35
 range = 1
 speed = 6
 weight = 2
