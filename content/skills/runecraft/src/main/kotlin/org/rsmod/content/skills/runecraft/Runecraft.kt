@@ -245,6 +245,8 @@ constructor(
         if (altar.key == "mind" && essence * perEssence >= FALADOR_HARD_MIND_RUNES) {
             diaries.complete(player, DiaryTask.FaladorMindRunes)
         }
+        // Karamja Hard: "Craft some nature runes from Essence."
+        if (altar.key == "nature") diaries.complete(player, DiaryTask.KaramjaNatureRunes)
     }
 
     /**

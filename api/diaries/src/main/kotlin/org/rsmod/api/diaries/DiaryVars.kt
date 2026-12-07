@@ -109,6 +109,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val karamja_med_count = find("karamja_med_count")
     val karamja_med_complete = find("atjun_med_done")
     val karamja_med_reward = find("atjun_med_reward")
+    val karamja_hard_count = find("karamja_hard_count")
+    val karamja_hard_complete = find("atjun_hard_done")
+    val karamja_hard_reward = find("atjun_hard_reward")
     val kandarin_started = find("started_kandarin_diary")
     val kandarin_easy_count = find("kandarin_easy_count")
     val kandarin_easy_complete = find("kandarin_diary_easy_complete")
@@ -191,6 +194,16 @@ internal object DiaryVarBits : VarBitReferences() {
     val atjun_med_shilo_stairs = find("atjun_med_shilo_stairs")
     val atjun_med_charter = find("atjun_med_charter")
     val atjun_med_topaz = find("atjun_med_topaz")
+    val atjun_hard_fightpits = find("atjun_hard_fightpits")
+    val atjun_hard_fightcave = find("atjun_hard_fightcave")
+    val atjun_hard_oomlie = find("atjun_hard_oomlie")
+    val atjun_hard_nature = find("atjun_hard_nature")
+    val atjun_hard_karambwan = find("atjun_hard_karambwan")
+    val atjun_hard_deathwing = find("atjun_hard_deathwing")
+    val atjun_hard_xbow = find("atjun_hard_xbow")
+    val atjun_hard_palm = find("atjun_hard_palm")
+    val atjun_hard_duradel = find("atjun_hard_duradel")
+    val atjun_hard_dragon = find("atjun_hard_dragon")
 }
 
 internal object DiaryVars {
@@ -241,6 +254,16 @@ internal object DiaryVars {
             DiaryTask.KaramjaStairs to DiaryVarBits.atjun_med_shilo_stairs,
             DiaryTask.KaramjaShipyardCharter to DiaryVarBits.atjun_med_charter,
             DiaryTask.KaramjaRedTopaz to DiaryVarBits.atjun_med_topaz,
+            DiaryTask.KaramjaFightPits to DiaryVarBits.atjun_hard_fightpits,
+            DiaryTask.KaramjaKetZek to DiaryVarBits.atjun_hard_fightcave,
+            DiaryTask.KaramjaOomlie to DiaryVarBits.atjun_hard_oomlie,
+            DiaryTask.KaramjaNatureRunes to DiaryVarBits.atjun_hard_nature,
+            DiaryTask.KaramjaCookKarambwan to DiaryVarBits.atjun_hard_karambwan,
+            DiaryTask.KaramjaDeathwing to DiaryVarBits.atjun_hard_deathwing,
+            DiaryTask.KaramjaStrongTree to DiaryVarBits.atjun_hard_xbow,
+            DiaryTask.KaramjaPalmLeaves to DiaryVarBits.atjun_hard_palm,
+            DiaryTask.KaramjaDuradel to DiaryVarBits.atjun_hard_duradel,
+            DiaryTask.KaramjaMetalDragon to DiaryVarBits.atjun_hard_dragon,
         )
 
     val started: Map<DiaryRegion, VarBitType> =
@@ -397,6 +420,12 @@ internal object DiaryVars {
                             DiaryVarBits.karamja_med_count,
                             DiaryVarBits.karamja_med_complete,
                             DiaryVarBits.karamja_med_reward,
+                        ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.karamja_hard_count,
+                            DiaryVarBits.karamja_hard_complete,
+                            DiaryVarBits.karamja_hard_reward,
                         ),
                 ),
             DiaryRegion.Kandarin to

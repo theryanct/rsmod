@@ -313,6 +313,8 @@ constructor(
         if (master.key == "Vannaka") diaries.complete(player, DiaryTask.VarrockVannaka)
         // Lumbridge & Draynor Medium: "Get a slayer task from Chaeldar."
         if (master.key == "Chaeldar") diaries.complete(player, DiaryTask.LumbChaeldar)
+        // Karamja Hard: "Be assigned a Slayer task by the Slayer Master in Shilo Village."
+        if (master.key == "Duradel") diaries.complete(player, DiaryTask.KaramjaDuradel)
         val firstGem = player.slayerGemGiven == 0
         // The caller hands the first gem over (the dialogue path; auto-assign only follows a task).
         if (firstGem) player.slayerGemGiven = 1
