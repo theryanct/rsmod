@@ -82,6 +82,14 @@ class MorytaniaDiaryEasyTest {
     }
 
     @Test
+    fun GameTestState.`4 a banshee killed outside the slayer tower does not count`() = task {
+        // No banshee spawns outside the tower, so the test stages one in Canifis itself
+        // (scripted: placed at the given tile, not a world spawn).
+        npcKilled("slayer_banshee_1", at = CANIFIS, scripted = true)
+        expectNoBits()
+    }
+
+    @Test
     fun GameTestState.`6 entering mort myre through the gate`() =
         runPlaythrough(
             playthrough(NATURE_SPIRIT, NatureSpirit::class, MorytaniaEasyScript::class, DiaryTabScript::class) {
