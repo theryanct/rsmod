@@ -19,16 +19,13 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.type.refs.inv.InvReferences
-import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.quests.framework.QuestTalk
-import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
-import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
@@ -39,11 +36,12 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Wilderness Achievement Diary, Easy tier (ui 2026-11-30, P2b): the kill / pickup / equip tasks,
- * the Demonic Ruins' prayer restoration, the King Black Dragon lair levers, the Lesser Fanatic's
+ * the Demonic Ruins' prayer restoration, the Lesser Fanatic's
  * claim (Transcript:Lesser Fanatic) and Lundail's free runes (Transcript:Lundail). The other tasks
  * are hooked where their content is: MagicUtilityScript (Low Alchemy at the Fountain of Rune),
  * WildernessAccess (Edgeville / Ardougne lever), AltarPraying (Chaos Temple altar), Runecraft /
- * Abyss (the chaos altar ruins and rift), Mining (iron), EnterTheAbyss (the Mage of Zamorak).
+ * Abyss (the chaos altar ruins and rift), Mining (iron), EnterTheAbyss (the Mage of Zamorak), the
+ * bosses' BossArenaScript (the King Black Dragon lair's entry lever).
  *
  * - "Kill a Mammoth in the Wilderness." / "Kill an Earth Warrior in the Wilderness beneath
  *   Edgeville." (the hero of the death, inside the Wilderness bounds).
@@ -52,8 +50,6 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - "Equip any team cape in the Wilderness." (equipping, not entering with one on).
  * - Demonic Ruins (Wiki "Demonic Ruins"): 1 prayer point per 5 ticks inside 3272-3303 x 3872-3895;
  *   the task is the first point actually restored.
- * - KBD lair levers (Wiki "Lever (Lava Maze Dungeon)" / "Lever (King Black Dragon Lair)"): Pull
- *   in and out. Simplified: no private instance or Commune; the arrival tiles are authored.
  * - Lundail's "Claim-runes": 40 of one random catalytic rune a day once the Easy reward is claimed.
  * - Wilderness sword 1: always slashes webs (WildernessAccess).
  */
@@ -61,7 +57,6 @@ class WildernessEasyScript
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
-    private val locTypes: LocTypeList,
     private val players: PlayerList,
     private val clock: MapClock,
     private val objTypes: ObjTypeList,
@@ -84,8 +79,6 @@ constructor(
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
         onEvent<HeldEquipEvents.WearposChange> { equipped(player, wearpos, objType) }
         onEvent<GameLifecycle.LateCycle> { ruinsTick() }
-        onLocOpLabel(locTypes, WildernessLocs.kbd_lever_in, "Pull") { kbdLever(LAIR_ARRIVAL, into = true) }
-        onLocOpLabel(locTypes, WildernessLocs.kbd_lever_out, "Pull") { kbdLever(LAVA_MAZE_ARRIVAL, into = false) }
     }
 
     private fun killed(npc: Npc, hero: Player) {
@@ -130,17 +123,6 @@ constructor(
                 diaries.complete(player, DiaryTask.WildernessDemonicRuins)
             }
         }
-    }
-
-    /* King Black Dragon lair */
-
-    private suspend fun ProtectedAccess.kbdLever(dest: CoordGrid, into: Boolean) {
-        // Authored lines (not Wiki), as the Wilderness levers.
-        mes("You pull the lever...")
-        delay(LEVER_DELAY)
-        telejumpNear(dest, radius = 1)
-        mes("...and are teleported away.")
-        if (into) diaries.complete(player, DiaryTask.WildernessKbdLair)
     }
 
     /* Lundail (Transcript:Lundail) */
@@ -226,7 +208,6 @@ constructor(
     }
 
     private companion object {
-        const val LEVER_DELAY = 2
         const val RUINS_TICKS = 5
         const val DUNGEON_Z = 9920
         const val TEAM_CAPE_PREFIX = "wilderness_cape_"
@@ -235,10 +216,6 @@ constructor(
         /** Wiki "Demonic Ruins": the 24x32 restoration area (3272-3303 x 3872-3895). */
         val RUINS_X = 3272..3303
         val RUINS_Z = 3872..3895
-        /** Authored arrival tiles (Ryan-test): beside the lair's exit lever (Wiki 2271,4680)... */
-        val LAIR_ARRIVAL = CoordGrid(2271, 4681, 0)
-        /** ...and beside the Lava Maze Dungeon's lever (Wiki 3067,10253). */
-        val LAVA_MAZE_ARRIVAL = CoordGrid(3067, 10254, 0)
 
         /** Surface Wilderness (x 2944-3391, z 3520-3967) and its dungeons (z 9920-10367). */
         fun inWilderness(c: CoordGrid): Boolean = c.x in 2944..3391 && (c.z in 3520..3967 || c.z in 9920..10367)
@@ -321,12 +298,6 @@ internal object WildernessNpcs : NpcReferences() {
     val lundail = find("magearena_runeshop")
     val mammoth = find("wilderness_mammoth")
     val earth_warrior = find("earthwarrior")
-}
-
-internal object WildernessLocs : LocReferences() {
-    /** Lava Maze Dungeon lever (3067,10253) into the lair; the lair's lever (2271,4680) out. */
-    val kbd_lever_in = find("dragonkinginlever")
-    val kbd_lever_out = find("dragonkingoutlever")
 }
 
 internal object WildernessInvs : InvReferences() {

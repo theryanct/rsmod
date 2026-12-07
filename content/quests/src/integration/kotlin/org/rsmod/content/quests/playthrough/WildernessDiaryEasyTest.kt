@@ -15,6 +15,7 @@ import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.WildernessEasyScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
@@ -168,7 +169,7 @@ class WildernessDiaryEasyTest {
     }
 
     @Test
-    fun GameTestState.`8 the lava maze lever into the king black dragon lair and back`() = task {
+    fun GameTestState.`8 the lava maze lever into the king black dragon lair and back`() = task(BossArenaScript::class) {
         standAt(LAVA_MAZE_ARRIVAL, teleport = true)
         locOp("dragonkinginlever", "Pull", near = KBD_LEVER_IN, radius = 2)
         idle(4)
@@ -289,7 +290,8 @@ class WildernessDiaryEasyTest {
         val DEMONIC_RUINS = CoordGrid(3288, 3884, 0)
         val KBD_LEVER_IN = CoordGrid(3067, 10253, 0)
         val KBD_LEVER_OUT = CoordGrid(2271, 4680, 0)
-        val LAIR_ARRIVAL = CoordGrid(2271, 4681, 0)
+        /** The KBD spec's entry landing (content/bosses/specs/king_black_dragon.toml). */
+        val LAIR_ARRIVAL = CoordGrid(2271, 4680, 0)
         val LAVA_MAZE_ARRIVAL = CoordGrid(3067, 10254, 0)
         /** The Edgeville Dungeon's Wilderness egg spawns (3117-3129 x 9948-9958). */
         val SPIDER_EGGS = CoordGrid(3122, 9953, 0)
