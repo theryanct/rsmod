@@ -21,7 +21,9 @@ import org.rsmod.game.type.interf.InterfaceTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.ui.Component
 
-private val CLIENT_HANDLED = listOf("settings:searchbar_image")
+// bankmain:search: cs2 bankmain_search_toggle opens the chatbox search line (meslayer mode 11)
+// and filters the bank client-side; the server has nothing to do.
+private val CLIENT_HANDLED = listOf("settings:searchbar_image", "bankmain:search")
 private val STONE = Regex("""^toplevel[a-z_]*:stone\d+$""")
 
 class If3ButtonHandler
@@ -111,6 +113,8 @@ constructor(
                         // An unbound "Close" op (the lamp's X was unhandled): close like the
                         // client expects instead of leaving the modal stuck open.
                         ifClose()
+                    } else if (componentType.isClientHandled()) {
+                        InputLog.tag(player, InputLog.Outcome.NOOP) { "client-handled" }
                     } else {
                         GameplayLog.unhandled(player) {
                             "modal-button=${componentType.internalName} sub=$comsub " +
@@ -129,8 +133,8 @@ constructor(
     }
 
     /**
-     * Overlay buttons the client handles itself (side-panel tab stones, the All Settings search
-     * box): the transmit is informational, so an unbound one is not missing content.
+     * Buttons the client handles itself (side-panel tab stones, the All Settings search box, the
+     * bank's search toggle): the transmit is informational, so an unbound one is not missing content.
      */
     private fun UnpackedComponentType.isClientHandled(): Boolean {
         val name = internalName ?: return false
