@@ -316,7 +316,8 @@ constructor(
     private suspend fun ProtectedAccess.rewards(npc: Npc) {
         if (flag(IomVarBits.reward)) {
             when {
-                !carries(IomObjs.cowbell) && invTotal(worn, IomObjs.cowbell) == 0 -> {
+                !carries(IomObjs.cowbell) && !carries(IomObjs.cowbell_charged) &&
+                    invTotal(worn, IomObjs.cowbell) == 0 && invTotal(worn, IomObjs.cowbell_charged) == 0 -> {
                     runQuestSection(npc, dialogue, "Talking to Gillie without a cowbell amulet")
                     give(IomObjs.cowbell)
                 }
@@ -483,7 +484,9 @@ internal object IomObjs : ObjReferences() {
     val book = find("cowquest_husbandry_book")
     val sample_1 = find("cowquest_milk_sample_1")
     val sample_2 = find("cowquest_milk_sample_2")
-    val cowbell = find("cowbell_amulet")
+    /** Gillie hands out the empty one (Wiki: charged with air runes afterwards). */
+    val cowbell = find("cowbell_amulet_empty")
+    val cowbell_charged = find("cowbell_amulet")
     val lamp = find("cowboss_reward_lamp")
 }
 
