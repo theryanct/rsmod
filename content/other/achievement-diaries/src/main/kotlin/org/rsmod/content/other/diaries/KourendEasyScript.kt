@@ -79,7 +79,7 @@ constructor(
     private val logger = InlineLogger()
     private val elise by lazy {
         // Kourend Medium's claim: KourendMediumScript.
-        val medium = listOf(KourendMediumScript.KOUREND_MEDIUM_CLAIM)
+        val medium = listOf(KourendMediumScript.KOUREND_MEDIUM_CLAIM, KourendHardScript.KOUREND_HARD_CLAIM)
         DiaryTaskmaster(diaries, ELISE, KourendObjs.radas_blessing_1, KourendObjs.easy_lamp, medium)
     }
 
@@ -90,6 +90,8 @@ constructor(
         onPlayerLogin { placeDeposits() }
         bindBlessing(KourendObjs.radas_blessing_1, WOODLAND_PER_DAY)
         bindBlessing(KourendObjs.radas_blessing_2, WOODLAND_PER_DAY_MEDIUM)
+        // Rada's blessing 3 (Transcript:Elise, Hard): "unlimited teleports to the Kourend Woodland".
+        bindBlessing(KourendObjs.radas_blessing_3, Int.MAX_VALUE)
     }
 
     private fun killed(npc: Npc, hero: Player) {
@@ -327,6 +329,7 @@ internal object KourendLocs : LocReferences() {
 internal object KourendObjs : ObjReferences() {
     val radas_blessing_1 = find("zeah_blessing_easy")
     val radas_blessing_2 = find("zeah_blessing_medium")
+    val radas_blessing_3 = find("zeah_blessing_hard")
     val easy_lamp = find("diary_easy_lamp")
     val saltpetre = find("hosidius_saltpetre")
     val spade = find("spade")

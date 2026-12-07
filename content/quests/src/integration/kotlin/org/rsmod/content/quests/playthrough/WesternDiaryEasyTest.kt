@@ -340,7 +340,10 @@ class WesternDiaryEasyTest {
         npcOp("rantz_post_quest", "Claim-hats", at = RANTZ)
         idle(2)
         expectCarrying("cbhat1")
-        expectOnlyBit(6)
+        // The same claim also ticks Western Hard's 300-kill hat (bit 33, same stand-in).
+        server("Western task varps == bits 6 and 33") { p ->
+            assertEquals((1L shl 6) or (1L shl 33), AchievementDiaries().taskBits(p, DiaryRegion.Western), "bits")
+        }
     }
 
     @Test

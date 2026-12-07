@@ -15,6 +15,8 @@ internal object VarpBuilds : VarpBuilder() {
         build("diary_counts")
         // Slots 8-15 (world 65816).
         build("diary_counts2")
+        // Xeric's talisman charges (skilling 65589): lizardman fangs added, one per teleport.
+        build("xeric_talisman_charges")
 
         build("pk_prey1") { temporary = true }
         build("pk_prey2") { temporary = true }

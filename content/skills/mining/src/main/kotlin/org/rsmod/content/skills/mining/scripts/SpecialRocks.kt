@@ -111,6 +111,8 @@ constructor(
                 val c = loc.coords
                 val shilo = c.x in 2810..2880 && (c.z in 2940..3010 || c.z in 9360..9420)
                 if (product.obj == "uncut_red_topaz" && shilo) diaries.complete(player, DiaryTask.KaramjaRedTopaz)
+                // Kourend & Kebos Hard: "Mine some Lovakite." (anywhere: its rocks are Lovakengj's)
+                if (product.obj == "lovakite_ore") diaries.complete(player, DiaryTask.KourendLovakite)
                 val rolled = rock.depleteOneIn <= 1 || random.of(1, rock.depleteOneIn) == 1
                 val depletes = rolled && !player.isFeatureOn(Feature.ResourcesNeverDeplete)
                 if (depletes && deplete != null) {

@@ -1040,6 +1040,8 @@ constructor(
         if (patch.key == "fruit_brimhaven" && crop.kind in FarmingData.fruitKinds) {
             diaries.complete(player, DiaryTask.KaramjaFruitTree)
         }
+        // Western Hard: "Check the health of your Palm tree in Lletya."
+        if (patch.key == "fruit_lletya" && crop.key == "palm") diaries.complete(player, DiaryTask.WesternLletyaPalm)
     }
 
     /**

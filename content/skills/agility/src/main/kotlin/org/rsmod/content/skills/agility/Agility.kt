@@ -29,6 +29,7 @@ import org.rsmod.content.skills.agility.AgilityData.Target
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -141,6 +142,12 @@ constructor(
             mes("You need an Agility level of ${obstacle.level} to attempt this.")
             return
         }
+        // Wiki "Ape Atoll Agility Course": only a ninja monkey (small/medium) or Kruk greegree can
+        // use it; otherwise "Only the stealthiest and most agile monkey can use this!".
+        if (obstacle.course == APE_ATOLL && AgilityObjs.ninja_greegrees.none { player.worn[Wearpos.RightHand.slot]?.id == it.id }) {
+            mes("Only the stealthiest and most agile monkey can use this!")
+            return
+        }
         val start = obstacle.start
         if (start != null && !isNear(start)) {
             mes("You can't do that from here.")
@@ -177,6 +184,8 @@ constructor(
         // Kourend & Kebos Easy: "Do a lap of either tier of the Shayzien Agility Course." (basic
         // tier built; the advanced tier isn't).
         if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)
+        // Western Provinces Hard: "Complete a lap of the Ape Atoll agility course."
+        if (course.key == APE_ATOLL) diaries.complete(player, DiaryTask.WesternApeAgility)
         // Western Provinces Easy: "Complete a lap of the Gnome agility course."
         if (course.key == "gnome") diaries.complete(player, DiaryTask.WesternGnomeAgility)
         if (course.markChance <= 0) {
@@ -320,6 +329,7 @@ constructor(
     private companion object {
         /** Marks of grace stay on the course for about ten minutes. */
         const val MARK_DURATION = 1000
+        const val APE_ATOLL = "apeatoll"
         /**
          * A shortcut row is used only when the player is this close to one of its sides (a loc copy
          * in another map square has no row and must not move the player across the map).

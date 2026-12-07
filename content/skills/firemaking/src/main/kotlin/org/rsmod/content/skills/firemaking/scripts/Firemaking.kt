@@ -121,10 +121,15 @@ constructor(
      * (Quest Helper's apeAtoll zone, 2687-2817 x 2686-2814) after teak was cut there (Woodcutting).
      */
     private fun ProtectedAccess.apeTeakDiary(log: ObjType) {
-        if (log != firemaking_objs.teak_logs) return
+        val task =
+            when (log) {
+                firemaking_objs.teak_logs -> DiaryTask.WesternApeTeak
+                // Western Hard: "Chop and burn some Mahogany logs on Ape Atoll." (same two steps)
+                firemaking_objs.mahogany_logs -> DiaryTask.WesternApeMahogany
+                else -> return
+            }
         val c = player.coords
         if (c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
-        val task = DiaryTask.WesternApeTeak
         if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
     }
 
