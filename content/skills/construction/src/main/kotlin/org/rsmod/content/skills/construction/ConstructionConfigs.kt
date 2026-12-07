@@ -2,15 +2,22 @@ package org.rsmod.content.skills.construction
 
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.dbtable.DbTableReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+
+/** The cache's `furniture` dbtable: the rev 243 build menu draws each entry from its row. */
+internal object ConstructionDbTables : DbTableReferences() {
+    val furniture = find("furniture")
+}
 
 internal object ConstructionLocs : LocReferences() {
     val rimmington_portal = find("poh_rimmington_portal")
@@ -56,6 +63,15 @@ internal object ConstructionComponents : ComponentReferences() {
     val house_teleport = find("magic_spellbook:teleport_to_your_house")
     val options_tele_on = find("poh_options:tele_on")
     val options_tele_off = find("poh_options:tele_off")
+    val options_build_mode_on = find("poh_options:build_mode_on")
+    val options_build_mode_off = find("poh_options:build_mode_off")
+    val options_default_build_on = find("poh_options:default_build_mode_on")
+    val options_default_build_off = find("poh_options:default_build_mode_off")
+    val options_leave_house = find("poh_options:leave_house")
+    val options_expel_guests = find("poh_options:expel_guests")
+    val options_call_servant = find("poh_options:call_servant")
+    val options_viewer = find("poh_options:viewer")
+    val options_doors = listOf(find("poh_options:doors_closed"), find("poh_options:doors_open"), find("poh_options:doors_none"))
 }
 
 /** Saved per character. PR1's parlour varp is world's (65770); PR2's are skilling's 65609+. */
@@ -78,6 +94,9 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         // 65502. Not the cache's poh_tele_toggle: its varp (cws_var_3) shares bits the client
         // may set itself (magic filters), which a server write would wipe.
         build("poh_teleport_outside")
+        // House Options "Default Building Mode" (1 = on: teleports and the portal's Enter land in
+        // building mode). Skilling 65503; own varp for the same reason as poh_teleport_outside.
+        build("poh_default_build_mode")
     }
 }
 
@@ -87,6 +106,15 @@ internal const val LAYOUT_VARPS = (ConstructionData.MAX_SLOTS + 1) / 2
 /** Slot bits: x (4), z (4), room type id (5), rotation (2). */
 internal const val ROOM_SLOT_BITS = 15
 
+/**
+ * The client's POH state varbits (the House Options panel highlights from them). Their base varps
+ * (poh_debug, poh_leaguehall_1) hold only server-set bits, so writing them is safe.
+ */
+internal object ConstructionVarBits : VarBitReferences() {
+    val building_mode = find("poh_building_mode")
+    val teleport_building_mode = find("poh_teleport_building_mode")
+}
+
 internal object ConstructionVarps : VarpReferences() {
     /** PR1 parlour furniture (3 bits per PR1 group); migrated into slot 1 on first entry. */
     val parlour = find("poh_parlour_furniture")
@@ -94,6 +122,7 @@ internal object ConstructionVarps : VarpReferences() {
     val furniture = (1..ConstructionData.MAX_SLOTS).map { find("poh_room_furniture_$it") }
     val floors = (1..FLOOR_VARPS).map { find("poh_room_floor_$it") }
     val teleport_outside = find("poh_teleport_outside")
+    val default_build_mode = find("poh_default_build_mode")
 }
 
 internal const val FLOOR_VARPS = 3

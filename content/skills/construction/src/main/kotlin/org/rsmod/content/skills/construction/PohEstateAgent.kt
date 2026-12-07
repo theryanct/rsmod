@@ -129,7 +129,21 @@ object PohHouse {
      * A house style: Wiki level and cost, and where its room templates are: [dx] zones east of the
      * basic-wood templates, on [plane]; [door] names its door hotspots.
      */
-    class Style(val label: String, val level: Int, val cost: Int, val dx: Int, val plane: Int, val door: String)
+    /**
+     * [window]: the loc that replaces the template's poh_dynamic_window (a placeholder the client
+     * draws as a ghost window). Each is the style's own wall loc with a window, from the cache's
+     * POH style sets (the style wall's id + 1, e.g. village_wall 13098 -> village_wall_window
+     * 13099); tropical has no such neighbour and takes timberwall_with_window_2.
+     */
+    class Style(
+        val label: String,
+        val level: Int,
+        val cost: Int,
+        val dx: Int,
+        val plane: Int,
+        val door: String,
+        val window: String,
+    )
 
     val LOCATIONS =
         listOf(
@@ -146,12 +160,12 @@ object PohHouse {
     /** The cache's room-template copies (parlour walls per plane: region 29 planes 0-3, 30 0-3). */
     val STYLES =
         listOf(
-            Style("Basic wood", 1, 5_000, dx = 0, plane = 0, door = "rimmington"),
-            Style("Basic stone", 10, 5_000, dx = 0, plane = 1, door = "lumbridge"),
-            Style("Whitewashed stone", 20, 7_500, dx = 0, plane = 2, door = "pollnivneach"),
-            Style("Fremennik-style wood", 30, 10_000, dx = 0, plane = 3, door = "rellekka"),
-            Style("Tropical wood", 40, 15_000, dx = 8, plane = 0, door = "brimhaven"),
-            Style("Fancy stone", 50, 25_000, dx = 8, plane = 1, door = "yanille"),
+            Style("Basic wood", 1, 5_000, dx = 0, plane = 0, door = "rimmington", window = "village_wall_window"),
+            Style("Basic stone", 10, 5_000, dx = 0, plane = 1, door = "lumbridge", window = "brickwall_window"),
+            Style("Whitewashed stone", 20, 7_500, dx = 0, plane = 2, door = "pollnivneach", window = "desert_wall_window"),
+            Style("Fremennik-style wood", 30, 10_000, dx = 0, plane = 3, door = "rellekka", window = "viking_longhall_wall_window_inner"),
+            Style("Tropical wood", 40, 15_000, dx = 8, plane = 0, door = "brimhaven", window = "timberwall_with_window_2"),
+            Style("Fancy stone", 50, 25_000, dx = 8, plane = 1, door = "yanille", window = "yanille_poh_wall_window"),
         )
 
     private const val LOCATION_BITS = 4
@@ -185,6 +199,8 @@ internal object EstateAgentObjs : org.rsmod.api.type.refs.obj.ObjReferences() {
 
 internal object EstateAgentLocs : LocReferences() {
     val rimmington = find("poh_rimmington_portal")
+    val dynamic_window = find("poh_dynamic_window")
+    val windows = PohHouse.STYLES.associate { it.window to find(it.window) }
     val taverley = find("poh_taverly_portal")
     val pollnivneach = find("poh_pollnivneach_portal")
     val kourend = find("poh_kourend_portal")

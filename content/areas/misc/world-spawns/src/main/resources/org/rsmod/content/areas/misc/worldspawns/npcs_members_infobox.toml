@@ -8742,7 +8742,7 @@ coords = '0_48_151_41_27'
 # Prospector Percy
 [[spawn]]
 npc = 'motherlode_percy'
-coords = '0_48_151_44_34'
+coords = '0_58_88_44_34' # Wiki mapID 6 draws the MLM (square 58_88) over 48_151: pin 3116,9698 -> 3756,5666, by the bank chest
 
 # Hell-Rat
 [[spawn]]
@@ -13047,3 +13047,136 @@ coords = '3_42_81_19_55'
 [[spawn]]
 npc = 'agility_pyramid_penny_waterfall_npc_north'
 coords = '3_52_44_38_29'
+
+# Fishing spots missing vs the Wiki LocLine pins (fishing spot sweep, 2026-12-06):
+# one spawn per Wiki pin, real cache npc ids. Not from the infobox generator: keep on regeneration.
+
+# Fishing spot (small net, bait) - West of Land's End, Wiki pin 1485,3431.
+[[spawn]]
+npc = '0_23_53_saltfish'
+coords = '0_23_53_13_39'
+
+# Fishing spot (small net, bait) - West of Land's End, Wiki pin 1485,3432.
+[[spawn]]
+npc = '0_23_53_saltfish'
+coords = '0_23_53_13_40'
+
+# Fishing spot (small net, bait) - West of Land's End, Wiki pin 1494,3443.
+[[spawn]]
+npc = '0_23_53_saltfish'
+coords = '0_23_53_22_51'
+
+# Fishing spot (cage, harpoon) - Catherby, Wiki pin 2844,3429.
+[[spawn]]
+npc = '0_44_53_rarefish'
+coords = '0_44_53_28_37'
+
+# Fishing spot (cage, harpoon) - Catherby, Wiki pin 2853,3423.
+[[spawn]]
+npc = '0_44_53_rarefish'
+coords = '0_44_53_37_31'
+
+# Fishing spot (cage, harpoon) - Wyrmscraig, Wiki pin 2573,2219.
+[[spawn]]
+npc = '0_40_34_rarefish'
+coords = '0_40_34_13_43'
+
+# Fishing spot (cage, harpoon) - Wyrmscraig, Wiki pin 2577,2219.
+[[spawn]]
+npc = '0_40_34_rarefish'
+coords = '0_40_34_17_43'
+
+# Fishing spot (big net, harpoon) - Jatizso, Wiki pin 2403,3778.
+[[spawn]]
+npc = '0_37_59_tuna'
+coords = '0_37_59_35_2'
+
+# Fishing spot (big net, harpoon) - Jatizso, Wiki pin 2409,3780.
+[[spawn]]
+npc = '0_37_59_tuna'
+coords = '0_37_59_41_4'
+
+# Fishing spot (big net, harpoon) - Jatizso, Wiki pin 2419,3783.
+[[spawn]]
+npc = '0_37_59_tuna'
+coords = '0_37_59_51_7'
+
+# Fishing spot (big net, harpoon) - Jatizso, Wiki pin 2422,3789.
+[[spawn]]
+npc = '0_37_59_tuna'
+coords = '0_37_59_54_13'
+
+# Rod Fishing spot (lure, bait) - Custodia Pass, Wiki pin 1293,3382.
+[[spawn]]
+npc = '0_20_52_freshfish'
+coords = '0_20_52_13_54'
+
+# Rod Fishing spot (lure, bait) - Custodia Pass, Wiki pin 1288,3382.
+[[spawn]]
+npc = '0_20_52_freshfish'
+coords = '0_20_52_8_54'
+
+# Rod Fishing spot (lure, bait) - Tlati Rainforest, Wiki pin 1263,3131.
+[[spawn]]
+npc = '0_19_48_freshfish'
+coords = '0_19_48_47_59'
+
+# Rod Fishing spot (lure, bait) - Tlati Rainforest, Wiki pin 1266,3132.
+[[spawn]]
+npc = '0_19_48_freshfish'
+coords = '0_19_48_50_60'
+
+# Rod Fishing spot (lure, bait) - Nemus Retreat, Wiki pin 1394,3313.
+[[spawn]]
+npc = '0_21_51_freshfish'
+coords = '0_21_51_50_49'
+
+# Rod Fishing spot (lure, bait) - Nemus Retreat, Wiki pin 1394,3310.
+[[spawn]]
+npc = '0_21_51_freshfish'
+coords = '0_21_51_50_46'
+
+# Rod Fishing spot (lure, bait) - Nemus Retreat, Wiki pin 1397,3305.
+[[spawn]]
+npc = '0_21_51_freshfish'
+coords = '0_21_51_53_41'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3191,2432.
+[[spawn]]
+npc = '0_49_38_freshfish'
+coords = '0_49_38_55_0'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3191,2435.
+[[spawn]]
+npc = '0_49_38_freshfish'
+coords = '0_49_38_55_3'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3195,2436.
+[[spawn]]
+npc = '0_49_38_freshfish'
+coords = '0_49_38_59_4'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3198,2438.
+[[spawn]]
+npc = '0_49_38_freshfish'
+coords = '0_49_38_62_6'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3203,2434. Wiki pin in square 50_38 (no 0_50_38 type): nearest Great Conch type. Authored (not Wiki).
+[[spawn]]
+npc = '0_50_37_freshfish'
+coords = '0_50_38_3_2'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3206,2431.
+[[spawn]]
+npc = '0_50_37_freshfish'
+coords = '0_50_37_6_63'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3211,2426.
+[[spawn]]
+npc = '0_50_37_freshfish'
+coords = '0_50_37_11_58'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3213,2422.
+[[spawn]]
+npc = '0_50_37_freshfish'
+coords = '0_50_37_13_54'

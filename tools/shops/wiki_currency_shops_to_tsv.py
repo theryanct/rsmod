@@ -26,7 +26,7 @@ in that obj, api/shops ObjCurrencyShops).
 import json, os, re, sys, urllib.parse, urllib.request
 
 wiki_dir, sym_dir, dump_dir, out_path = sys.argv[1:5]
-titles = sys.argv[5:] or ["Dusuri's Star Shop"]
+titles = sys.argv[5:] or ["Dusuri's Star Shop", "Prospector Percy's Nugget Shop"]
 API = "https://oldschool.runescape.wiki/api.php"
 UA = {"User-Agent": "local-dev-tool/1.0 (personal offline project)"}
 MAX_RESTOCK_CYCLES = 65535
@@ -106,7 +106,9 @@ def flat(s):
 
 
 def words(s):
-    return {w for w in re.findall(r"[a-z]+", s.lower()) if len(w) >= 3} - {"shop", "store", "the", "and"}
+    """Name words, a plural's final s dropped ("nuggets" matches "nugget")."""
+    found = {w for w in re.findall(r"[a-z]+", s.lower()) if len(w) >= 3} - {"shop", "store", "the", "and"}
+    return {w[:-1] if w.endswith("s") and not w.endswith("ss") else w for w in found}
 
 
 objs = read_dump("dump.obj")
@@ -126,7 +128,8 @@ def obj_named(name, prefer):
     cands = by_display.get(name.lower(), [])
     if not cands:
         return None
-    return max(cands, key=lambda o: (len(words(o.replace("_", " ")) & prefer), -obj_id[o]))
+    # A reused "cert_" obj (cert_arravshield1 is named "Coal bag" in the cache) loses to the real one.
+    return max(cands, key=lambda o: (len(words(o.replace("_", " ")) & prefer), not o.startswith("cert_"), -obj_id[o]))
 
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -158,7 +161,8 @@ for title in titles:
     stock = []
     for body in templates(text, "StoreLine"):
         f = fields(flat(body))
-        obj = obj_named(f["name"], prefer)
+        # "Prospector helmet#Motherlode Mine": the page anchor names the variant, not the obj.
+        obj = obj_named(f["name"].split("#")[0].strip(), prefer)
         if obj is None:
             sys.exit("%s: no obj named %r" % (title, f["name"]))
         stock.append((obj, int(f["stock"]), min(int(f.get("restock") or 100), MAX_RESTOCK_CYCLES)))

@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -24,6 +25,7 @@ import org.rsmod.content.skills.farming.SpiritTrees
 import org.rsmod.content.travel.fairyrings.FairyRingScript
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -53,6 +55,7 @@ class PohSuperiorGardenTest {
         val resume: ResumePauseButtonHandler,
         val regions: RegionRegistry,
         val collision: CollisionFlagMap,
+        val dbRows: DbRowTypeList,
     )
 
     @Test
@@ -238,9 +241,13 @@ class PohSuperiorGardenTest {
         give(TOOLS + materials)
         val hotspot = findIn(superior(RING), "poh_superior_garden_hotspot_treering") ?: error("no treering hotspot")
         standAt(superior(RING).translate(0, -1))
-        op(5, hotspot)
-        idle(2)
-        furniture(tier - 1)
+        val menu = openFurnitureMenu { op(5, hotspot) }
+        check(menu.size == RING_LOCS.size) { "tree ring menu: ${menu.size} entries, expected ${RING_LOCS.size}" }
+        // Slot 0 has no row in the rev 243 menu: the client can't send it, and the server drops it.
+        resumeFurniture(0)
+        val menuInterface = PlaythroughNames.component("poh_furniture_creation:contents") ushr 16
+        check(scope.player.ui.modals.backing.containsValue(menuInterface)) { "sub 0 closed the furniture menu ${messages()}" }
+        resumeFurniture(tier)
         idle(4)
         check(findIn(superior(RING), RING_LOCS[tier - 1]) != null) {
             "tier $tier: ${RING_LOCS[tier - 1]} not built at ${superior(RING)} ${messages()}"
@@ -252,17 +259,15 @@ class PohSuperiorGardenTest {
         give(TOOLS + POOL_MATERIALS[0])
         val hotspot = findIn(superior(POOL), "poh_superior_garden_hotspot_pool") ?: error("no pool hotspot")
         standAt(superior(POOL).translate(-1, 0))
-        op(5, hotspot)
-        idle(2)
-        furniture(0)
+        openFurnitureMenu { op(5, hotspot) }
+        resumeFurniture(1)
         idle(4)
         for (tier in 1 until POOL_LOCS.size) {
             val built = findIn(superior(POOL), POOL_LOCS[tier - 1]) ?: error("${POOL_LOCS[tier - 1]} not built ${messages()}")
             give(TOOLS + POOL_MATERIALS[tier])
             standAt(superior(POOL).translate(-1, 0))
-            op(4, built)
-            idle(2)
-            furniture(0)
+            openFurnitureMenu { op(4, built) }
+            resumeFurniture(1)
             idle(4)
         }
         check(findIn(superior(POOL), POOL_LOCS.last()) != null) { "no ornate pool ${messages()}" }
@@ -365,10 +370,51 @@ class PohSuperiorGardenTest {
         idle(1)
     }
 
-    /** "Build" on the furniture build menu's entry [index] (poh_furniture_creation:contents). */
-    private fun House.furniture(index: Int) {
+    /**
+     * Runs [open] (the hotspot's "Build" / the furniture's "Upgrade") and checks the build menu
+     * against the rev 243 client scripts. Returns the entries as (slot, dbrow) pairs.
+     * - cs2 1404 per entry: (slot 1..n, furniture dbrow, level, unavailable, "name|materials").
+     *   Enum 1461 has rows for slots 1..31 only; the client draws the dbrow's model_obj and name.
+     * - cs2 1406 (n, 0) after the last 1404: shows and lays out the rows and creates the
+     *   poh_furniture_creation:contents children that "Build" (cs2 1405) resumes on.
+     */
+    private fun House.openFurnitureMenu(open: () -> Unit): List<Pair<Int, Int>> {
+        scope.client.clearOutgoing()
+        open()
+        // advance() clears the capture each tick: collect what every tick sent.
+        val sent = scope.client.filterIsInstance<RunClientScript>().toMutableList()
+        repeat(2) {
+            idle(1)
+            sent += scope.client.filterIsInstance<RunClientScript>()
+        }
+        val entries = sent.filter { it.id == FURNITURE_ENTRY_SCRIPT }
+        check(entries.isNotEmpty()) { "no furniture menu entries (cs2 $FURNITURE_ENTRY_SCRIPT) ${messages()}" }
+        val slots = entries.map { it.values[0] as Int }
+        check(slots == (1..entries.size).toList()) { "entry slots $slots, expected 1..${entries.size}" }
+        for (entry in entries) {
+            check(entry.values.size == 5) { "cs2 $FURNITURE_ENTRY_SCRIPT takes 5 args: ${entry.values}" }
+            val row = deps.dbRows[entry.values[1] as Int] ?: error("entry ${entry.values}: arg 1 is not a dbrow")
+            val rowObj = row.data[0].orEmpty().filterIsInstance<Int>().firstOrNull()
+            val rowName = row.data[1].orEmpty().filterIsInstance<String>().firstOrNull()
+            check(rowObj != null && rowName != null) { "entry ${entry.values}: dbrow ${entry.values[1]} is no furniture row" }
+            val text = entry.values[4] as String
+            check(text.substringBefore('|') == rowName && '|' in text) { "entry text '$text' vs row name '$rowName'" }
+        }
+        val tables = entries.map { deps.dbRows.getValue(it.values[1] as Int).table }.toSet()
+        check(tables.size == 1) { "entry rows from several tables $tables" }
+        val layout = sent.lastOrNull { it.id == FURNITURE_LAYOUT_SCRIPT } ?: error("cs2 $FURNITURE_LAYOUT_SCRIPT not sent")
+        check(layout.values == listOf<Any>(entries.size, 0)) { "cs2 $FURNITURE_LAYOUT_SCRIPT args ${layout.values}" }
+        check(sent.indexOf(layout) > sent.indexOf(entries.last())) { "cs2 $FURNITURE_LAYOUT_SCRIPT before the entries" }
+        return entries.map { (it.values[0] as Int) to (it.values[1] as Int) }
+    }
+
+    /**
+     * "Build" on the menu row in [slot] (1-based): cs2 1405 runs cc_find(poh_furniture_creation:contents,
+     * slot) + cc_resume_pausebutton, so the client sends resume_pausebutton(contents, sub = slot).
+     */
+    private fun House.resumeFurniture(slot: Int) {
         val packed = PlaythroughNames.component("poh_furniture_creation:contents")
-        scope.client.queue(deps.resume, ResumePauseButton(CombinedId(packed ushr 16, packed and 0xFFFF), index))
+        scope.client.queue(deps.resume, ResumePauseButton(CombinedId(packed ushr 16, packed and 0xFFFF), slot))
         idle(1)
     }
 
@@ -401,6 +447,8 @@ class PohSuperiorGardenTest {
     }
 
     private companion object {
+        const val FURNITURE_ENTRY_SCRIPT = 1404
+        const val FURNITURE_LAYOUT_SCRIPT = 1406
         val TEMPLATE_X = 231..241
         val TEMPLATE_Z = 879..889
         /** The superior garden template's teleport space (zone 237,880; tile 3,3). */
