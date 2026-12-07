@@ -2833,19 +2833,11 @@ npc = 'duck'
 coords = '0_46_52_33_29'
 
 [[spawn]]
-npc = 'lotg_zanik_follower'
-coords = '0_46_52_33_29'
-
-[[spawn]]
 npc = 'white_knight_f'
 coords = '0_46_52_34_20'
 
 [[spawn]]
 npc = 'duck_female'
-coords = '0_46_52_34_28'
-
-[[spawn]]
-npc = 'lotg_zanik_follower'
 coords = '0_46_52_34_28'
 
 [[spawn]]
@@ -2857,15 +2849,7 @@ npc = 'duck'
 coords = '0_46_52_37_30'
 
 [[spawn]]
-npc = 'lotg_zanik_follower'
-coords = '0_46_52_37_30'
-
-[[spawn]]
 npc = 'duck_female'
-coords = '0_46_52_38_29'
-
-[[spawn]]
-npc = 'lotg_zanik_follower'
 coords = '0_46_52_38_29'
 
 [[spawn]]
@@ -2905,10 +2889,6 @@ npc = 'duck_female'
 coords = '0_46_52_45_56'
 
 [[spawn]]
-npc = 'lotg_zanik_follower'
-coords = '0_46_52_45_56'
-
-[[spawn]]
 npc = 'duck_update_on_land_duck'
 coords = '0_46_52_46_51'
 
@@ -2917,23 +2897,11 @@ npc = 'duck'
 coords = '0_46_52_48_55'
 
 [[spawn]]
-npc = 'lotg_zanik_follower'
-coords = '0_46_52_48_55'
-
-[[spawn]]
 npc = 'duck_female'
 coords = '0_46_52_48_56'
 
 [[spawn]]
-npc = 'lotg_zanik_follower'
-coords = '0_46_52_48_56'
-
-[[spawn]]
 npc = 'duck_update_on_land_drake'
-coords = '0_46_52_49_58'
-
-[[spawn]]
-npc = 'lotg_zanik'
 coords = '0_46_52_49_58'
 
 [[spawn]]
