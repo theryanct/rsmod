@@ -68,7 +68,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(LegendsQuest::class.java, "legends_quest") }
 
     /** Each player's summoned Gujuo, by player uid (a temp npc; the quest state is the record). */
-    private val gujuos = HashMap<Int, Npc>()
+    private val gujuos = HashMap<Int, Npc>() // transient: Gujuo is a temp npc; a relog loses him and the bullroarer calls him again
 
     private val speakers: Map<String, NpcType> by lazy {
         mapOf(
@@ -91,7 +91,7 @@ constructor(
         with(QuestTalk) {
             register(npcTypes, LegendsNpcs.radimus, LEGENDS_QUEST, wants = { state < COMPLETE }) { talkRadimus(it) }
             for (forester in LegendsNpcs.foresters) {
-                register(npcTypes, forester, LEGENDS_QUEST, wants = { state in STARTED until COMPLETE }) {
+                default(npcTypes, forester, LEGENDS_QUEST, wants = { state in STARTED until COMPLETE }) {
                     // The diary option is the diary scripts' own conversation, not this one.
                     val hooks = SimpleQuestHooks(visibility = mapOf("I have a question about my Achievement Diary." to { false }))
                     talk(it, "Talking to a jungle forester", hooks)

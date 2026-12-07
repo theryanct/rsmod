@@ -7594,11 +7594,6 @@ coords = '0_44_159_55_23'
 npc = 'jungleforester_m'
 coords = '0_44_45_34_60'
 
-# Gujuo
-[[spawn]]
-npc = 'gujuo'
-coords = '0_44_45_48_32'
-
 # Vigroy
 [[spawn]]
 npc = 'shilocartdriver'
