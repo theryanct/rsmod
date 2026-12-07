@@ -46,6 +46,13 @@ class RegionLocAngleTest {
                 assertEquals(expected, found.angleId) { "rotation $rotation: findAll angle" }
                 val exact = deps.locs.findType(found.coords, window.id)
                 assertEquals(expected, exact?.angleId) { "rotation $rotation: findType angle" }
+                // del of a findAll result works in every rotation (hotspots and doors outside
+                // building mode), then the map loc comes back for the change below.
+                check(deps.locRepo.del(found, Int.MAX_VALUE)) { "rotation $rotation: del refused" }
+                check(findLocs(zoneBase).none { it.id == window.id }) {
+                    "rotation $rotation: window not deleted"
+                }
+                deps.locRepo.add(found, Int.MAX_VALUE)
                 deps.locRepo.change(found, swapped, Int.MAX_VALUE)
                 val changed =
                     findLocs(zoneBase).singleOrNull {

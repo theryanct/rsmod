@@ -1116,11 +1116,33 @@ constructor(
             mes("You can only build furniture in your own house in building mode.")
             return
         }
-        val tile = house.tiles[loc.coords to loc.layer] ?: return
-        val placed = house.rooms.firstOrNull { it.slot == tile.slot } ?: return
+        // Never a silent return (Ryan's P0 2026-12-07: Build on superior garden hotspots did
+        // nothing): every refusal says why, and the gaps are logged.
+        val tile = house.tiles[loc.coords to loc.layer]
+        val placed = tile?.let { t -> house.rooms.firstOrNull { it.slot == t.slot } }
+        if (tile == null || placed == null) {
+            logger.warn {
+                "Build: no hotspot tile for ${loc.id} at ${loc.coords} layer ${loc.layer}"
+            }
+            mes("You can't build anything there.") // Authored (not Wiki).
+            return
+        }
         val room = placed.room.key
-        if (tier(player, tile.slot, room, tile.group) > 0) return
-        val options = ConstructionData.optionsByGroup[room to tile.group] ?: return
+        if (tier(player, tile.slot, room, tile.group) > 0) {
+            logger.warn {
+                "Build: $room group ${tile.group} is built but shows hotspot ${loc.id} (suffix '${tile.suffix}')"
+            }
+            mes("Something is already built there; remove it first.") // Authored (not Wiki).
+            return
+        }
+        val options = ConstructionData.optionsByGroup[room to tile.group]
+        if (options == null) {
+            logger.warn {
+                "Build: no furniture data for $room group ${tile.group} (hotspot ${loc.id})"
+            }
+            mes("That furniture can't be built yet.") // Authored (not Wiki): a data gap.
+            return
+        }
         // An upgrade chain (the pools) starts at its first tier; the rest are Upgrades.
         val chain = (room to tile.group) in UPGRADE_GROUPS
         val furniture = chooseFurniture(options) { !chain || it.tier == 1 } ?: return
@@ -1140,8 +1162,15 @@ constructor(
             mes("You can only build furniture in your own house in building mode.")
             return
         }
-        val tile = house.tiles[loc.coords to loc.layer] ?: return
-        val placed = house.rooms.firstOrNull { it.slot == tile.slot } ?: return
+        val tile = house.tiles[loc.coords to loc.layer]
+        val placed = tile?.let { t -> house.rooms.firstOrNull { it.slot == t.slot } }
+        if (tile == null || placed == null) {
+            logger.warn {
+                "Upgrade: no hotspot tile for ${loc.id} at ${loc.coords} layer ${loc.layer}"
+            }
+            mes("You can't upgrade that.") // Authored (not Wiki).
+            return
+        }
         val room = placed.room.key
         val tier = tier(player, tile.slot, room, tile.group)
         // Every higher tier is listed, as in the build menu (level and materials shown; Ryan

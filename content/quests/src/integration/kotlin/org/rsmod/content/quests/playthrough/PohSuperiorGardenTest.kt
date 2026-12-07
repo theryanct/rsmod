@@ -109,6 +109,26 @@ class PohSuperiorGardenTest {
         }
 
     /**
+     * Ryan's P0 (2026-12-07): Build on a superior garden hotspot with no furniture data (the theme
+     * feature) did nothing at all. It must say why, never return silently.
+     */
+    @Test
+    fun GameTestState.`build on a hotspot without furniture data says why`() = garden {
+        val hotspot =
+            findNear(superior(3 to 3), "poh_superior_garden_hotspot_theme_feature", 8)
+                ?: error("no theme feature hotspot ${messages()}")
+        give(TOOLS)
+        standAt(hotspot.coords)
+        op(5, hotspot)
+        val said = mutableListOf<String>()
+        repeat(3) {
+            idle(1)
+            said += scope.client.filterIsInstance<MessageGame>().map { it.message }
+        }
+        check(said.any { "can't be built yet" in it }) { "no refusal message: $said" }
+    }
+
+    /**
      * Ryan's P0 (2026-12-07, "can't build anything"; his rooms are turned): in a rotated room,
      * Build through the 458 menu resume builds the tool store, and Upgrade builds the next one.
      */
