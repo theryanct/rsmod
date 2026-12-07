@@ -19,7 +19,7 @@ import org.rsmod.content.quests.soulsbane.SoulsBane
 import org.rsmod.content.quests.soulsbane.SoulsBane.Companion.SOULS_BANE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
-import org.rsmod.content.travel.spirittrees.SpiritTrees
+import org.rsmod.content.skills.farming.SpiritTrees
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -119,7 +119,7 @@ class VarrockDiaryMediumTest {
             expectDialogue = true,
         )
         idle(4)
-        expectNear(TGV_LANDING, 3)
+        expectNear(TGV_TREE, 2)
         expectOnlyBit(19)
     }
 
@@ -150,6 +150,8 @@ class VarrockDiaryMediumTest {
     @Test
     fun GameTestState.`21 the tolna dungeon after a soul's bane`() = task(SoulsBane::class) {
         completeOtherQuest(SOULS_BANE)
+        // The rope tied during the quest stays at the edge (the unroped edge's Enter is another loc).
+        setVarbit("soulbane_riftrope_pres", 1)
         locOp("soulbane_falloff2_rope", "Enter", near = TOLNA_RIFT, radius = 0)
         idle(3)
         expectOnlyBit(21)
@@ -162,7 +164,8 @@ class VarrockDiaryMediumTest {
         val CHAMPIONS_OUTSIDE = CoordGrid(3191, 3362, 0)
         val CHAMPIONS_INSIDE = CoordGrid(3191, 3363, 0)
         val GE_TREE = CoordGrid(3184, 3509, 0)
-        val TGV_LANDING = CoordGrid(2542, 3171, 0)
+        /** Tree Gnome Village's spirit tree (farming SpiritTreeData; arrival is a free tile beside it). */
+        val TGV_TREE = CoordGrid(2543, 3168, 0)
         val GIFT_OF_PEACE = CoordGrid(1907, 5222, 0)
         val TOLNA_RIFT = CoordGrid(3310, 3452, 0)
     }

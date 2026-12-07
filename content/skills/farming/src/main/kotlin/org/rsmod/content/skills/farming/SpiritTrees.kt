@@ -2,6 +2,8 @@ package org.rsmod.content.skills.farming
 
 import jakarta.inject.Inject
 import kotlin.math.abs
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -26,7 +28,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * quest varbit; with the QuestGates toggle on, Tree Gnome Village must be complete (the client's
  * `treequest` >= 9, its Travel threshold). Prifddinas is left out (no Song of the Elves here).
  */
-class SpiritTrees @Inject constructor(private val collision: CollisionFlagMap) : PluginScript() {
+class SpiritTrees
+@Inject
+constructor(private val collision: CollisionFlagMap, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         for (tree in SpiritTreeLocs.all) {
             if (!isLocOpBound(tree, 1)) onOpLoc1(tree) { travelFrom(it.loc) }
@@ -53,6 +57,8 @@ class SpiritTrees @Inject constructor(private val collision: CollisionFlagMap) :
         val dest = options.getOrNull(picked) ?: return
         mes("You place your hands on the dry tough bark of the spirit tree, and feel a surge of energy run through your veins.")
         telejump(arrival(dest.coords))
+        // Varrock Medium: "Use the spirit tree north of Varrock." (travelling from the Grand Exchange tree).
+        if (here.chebyshevDistance(GRAND_EXCHANGE_TREE) <= NEAR) diaries.complete(player, DiaryTask.VarrockSpiritTree)
     }
 
     /** The player's farmed spirit trees that are grown and health-checked. */
@@ -80,6 +86,7 @@ class SpiritTrees @Inject constructor(private val collision: CollisionFlagMap) :
     private companion object {
         const val TREE_GNOME_VILLAGE_DONE = 9
         const val NEAR = 6
+        val GRAND_EXCHANGE_TREE = CoordGrid(3184, 3509, 0)
         const val ARRIVAL_RADIUS = 4
         const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
     }

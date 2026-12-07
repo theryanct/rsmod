@@ -107,6 +107,9 @@ class FaladorDiaryMediumTest {
 
     @Test
     fun GameTestState.`20 praying at the guthix altar in full initiate`() = task(AltarPraying::class) {
+        // Initiate armour's wear requirements (Wiki): 20 Defence, 10 Prayer.
+        setLevel("defence", 20)
+        setLevel("prayer", 10)
         give("basic_tk_helm")
         give("basic_tk_body")
         give("basic_tk_legs")
