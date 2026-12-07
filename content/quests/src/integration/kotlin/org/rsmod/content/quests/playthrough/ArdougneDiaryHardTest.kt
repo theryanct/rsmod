@@ -49,7 +49,7 @@ class ArdougneDiaryHardTest {
     fun GameTestState.`27 entering the magic guild`() = task(TransportFallback::class) {
         setLevel("magic", 66)
         standAt(GUILD_OUTSIDE, teleport = true)
-        locOp("magicguild_door_r", "Open", near = GUILD_OUTSIDE, radius = 1, from = GUILD_OUTSIDE)
+        locOp("magicguild_door_r", "Open", near = GUILD_OUTSIDE, radius = 1)
         idle(3)
         expectNear(GUILD_INSIDE, 0)
         expectOnlyBit(27)
@@ -59,7 +59,7 @@ class ArdougneDiaryHardTest {
     fun GameTestState.`leaving the magic guild is not entering it`() = task(TransportFallback::class) {
         setLevel("magic", 66)
         standAt(GUILD_INSIDE, teleport = true)
-        locOp("magicguild_door_r", "Open", near = GUILD_INSIDE, radius = 1, from = GUILD_INSIDE)
+        locOp("magicguild_door_r", "Open", near = GUILD_INSIDE, radius = 1)
         idle(3)
         expectNear(GUILD_OUTSIDE, 0)
         expectNoBits()
@@ -122,8 +122,10 @@ class ArdougneDiaryHardTest {
     @Test
     fun GameTestState.`a human talking to the minder stays outside`() = task(MonkeyMadnessI::class) {
         talk("mm_monkey_minder", at = MONKEY_MINDER, options = listOf("Why have the monkeys been multiplying?"))
+        // The minder's own spawn (2603,3279) sits inside MonkeyMadnessI's pen bounds, so walking up
+        // to him is no evidence: the capture is his "Getting captured" line and the pen telejump.
+        expectNotHeard("Why do you monkeys keep trying to escape?")
         expectNoBits()
-        server("not in the pen") { p -> check(p.coords.x !in 2600..2606 || p.coords.z !in 3276..3282) { "in the pen: ${p.coords}" } }
     }
 
     private companion object {

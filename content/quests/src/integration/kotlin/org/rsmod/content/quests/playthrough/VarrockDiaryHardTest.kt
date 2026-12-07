@@ -130,6 +130,6 @@ class VarrockDiaryHardTest {
         const val SCEPTRE_ID = 9013
         val PALACE_ALTAR = CoordGrid(3208, 3494, 1)
         val PIPE_WEST = CoordGrid(3149, 9906, 0)
-        val PIPE_EAST = CoordGrid(3154, 9906, 0)
+        val PIPE_EAST = CoordGrid(3155, 9906, 0)
     }
 }
