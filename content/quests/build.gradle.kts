@@ -45,6 +45,8 @@ dependencies {
     integrationImplementation(projects.content.generic.genericShops)
     integrationImplementation(projects.content.skills.construction)
     integrationImplementation(projects.content.areas.misc.worldSpawns)
+    // Quest list "Show on map" opens the world map (QuestShowOnMapTest).
+    integrationImplementation(projects.content.interfaces.gameframe)
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)
