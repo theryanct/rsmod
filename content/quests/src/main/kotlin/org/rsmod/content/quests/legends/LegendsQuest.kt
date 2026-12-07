@@ -39,6 +39,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestLocU
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.QuestDrops
@@ -188,7 +189,8 @@ constructor(
             onOpLocU(wall, LegendsObjs.bucket_water) { talk(null, "Using a bucket of water on the fire wall") }
         }
         for (anvil in locTypes.values.filter { it.name == "Anvil" }) {
-            onOpLocU(anvil, LegendsObjs.gold_bar) { makeBowl() }
+            // Shared with Between a Rock's gold helmet (one handler per loc+obj key).
+            with(QuestLocU) { register(anvil, LegendsObjs.gold_bar, wants = { state in PURE_WATER until COMPLETE }) { makeBowl() } }
         }
         bindLoc(LegendsLocs.reeds, "Take") { takeReeds() }
         onOpLocU(LegendsLocs.reeds, LegendsObjs.machete) { takeReeds() }
