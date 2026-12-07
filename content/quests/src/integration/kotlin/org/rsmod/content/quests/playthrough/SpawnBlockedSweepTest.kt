@@ -78,7 +78,7 @@ class SpawnBlockedSweepTest {
                     "${spawn.file}\t${spawn.npc}\t${spawn.coords}\twander=${type.wanderRange}\tops=$ops"
                 }
                 .sorted()
-        println("SPAWN-ON-WATER ${onWater.size}\n" + onWater.joinToString("\n"))
+        val report = StringBuilder("SPAWN-ON-WATER ${onWater.size}\n" + onWater.joinToString("\n") + "\n")
         for ((label, x, z) in listOf(Triple("customs_officer Musa Point", 2950, 3151), Triple("murphy pier", 2667, 3163))) {
             val rows = (z + 8 downTo z - 8).map { tz ->
                 "$tz " + (x - 12..x + 12).joinToString("") { tx ->
@@ -91,8 +91,12 @@ class SpawnBlockedSweepTest {
                     }
                 }
             }
-            println("DOCK-COLLISION $label (x ${x - 12}..${x + 12})\n" + rows.joinToString("\n"))
+            report.append("DOCK-COLLISION $label (x ${x - 12}..${x + 12})\n" + rows.joinToString("\n") + "\n")
         }
+        println(report)
+        // CI keeps .data/quest-check (the quest-check artifact); gradle hides test stdout.
+        File(repoRoot, ".data/quest-check").mkdirs()
+        File(repoRoot, ".data/quest-check/spawn_on_water.txt").writeText(report.toString())
     }
 
     /** A loc on the tile (not plain BLOCK_WALK: fishing spots and the like stand on water). */
