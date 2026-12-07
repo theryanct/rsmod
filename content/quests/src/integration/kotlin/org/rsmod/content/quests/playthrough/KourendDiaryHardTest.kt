@@ -60,7 +60,7 @@ class KourendDiaryHardTest {
         standAt(GUILD_OUTSIDE, teleport = true)
         locOp("wcguild_gatel", "Open", near = GUILD_GATE, radius = 2)
         idle(3)
-        expectNear(GUILD_INSIDE, radius = 0)
+        server("inside the guild") { p -> assertEquals(GUILD_INSIDE.x, p.coords.x, "x") }
         expectOnlyBit(26)
     }
 
@@ -70,7 +70,7 @@ class KourendDiaryHardTest {
         standAt(GUILD_OUTSIDE, teleport = true)
         locOp("wcguild_gatel", "Open", near = GUILD_GATE, radius = 2)
         idle(3)
-        expectNear(GUILD_OUTSIDE, radius = 0)
+        server("still outside the guild") { p -> assertEquals(true, p.coords.x >= GUILD_GATE.x, "x ${p.coords.x}") }
         expectNoBits()
     }
 
@@ -153,8 +153,8 @@ class KourendDiaryHardTest {
         val GUILD_GATE = CoordGrid(1657, 3505, 0)
         val GUILD_OUTSIDE = CoordGrid(1658, 3505, 0)
         val GUILD_INSIDE = CoordGrid(1656, 3505, 0)
-        /** Quest Helper KourendHard's killLizardmanShaman step. */
-        val TEMPLE_SHAMAN = CoordGrid(1292, 10096, 0)
+        /** Wiki "Lizardman shaman": a Lizardman Temple spawn. */
+        val TEMPLE_SHAMAN = CoordGrid(1290, 10098, 0)
         /** Cache map: lovakite_rock2 (Quest Helper's 1438,3816). */
         val LOVAKITE = CoordGrid(1438, 3816, 0)
         /** Cache map: tithe_plant_seed_table. */

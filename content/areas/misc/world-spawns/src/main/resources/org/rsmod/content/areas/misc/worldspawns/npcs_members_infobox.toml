@@ -13181,3 +13181,28 @@ coords = '0_50_37_11_58'
 [[spawn]]
 npc = '0_50_37_freshfish'
 coords = '0_50_37_13_54'
+
+# Lizardman shaman - Lizardman Temple beneath Molch (Wiki "Lizardman shaman" LocLine; Kourend Hard task).
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_10_50'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_14_46'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_32_46'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_32_50'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_47_46'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_51_50'
