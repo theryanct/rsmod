@@ -240,8 +240,10 @@ class FaladorDiaryEasyTest {
 
     /** Ryan (b142): the park's on-land drake/duck (other npc types) did not tick the task. */
     @Test
-    fun GameTestState.`5 killing the park's on-land drake counts too`() = task(Ducks::class) {
-        kill("duck_update_on_land_drake", at = PARK_DRAKE)
+    fun GameTestState.`5 killing the park's on-land drake counts too`() = task {
+        // The on-land drake has no Attack op in the cache (a player can't fight it), so this only
+        // checks the diary's type list: a kill credited to it (another source) still counts.
+        npcKilled("duck_update_on_land_drake", at = PARK_DRAKE)
         expectOnlyBit(5)
     }
 
