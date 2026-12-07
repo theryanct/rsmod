@@ -7,6 +7,7 @@ import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.shops.ShopDirectory
@@ -71,8 +72,12 @@ constructor(
 
     /** The townsfolk's own transcripts (Transcript:<name>): post-quest greetings, item use. */
     private val npcDialogues: Map<String, QuestDialogue> by lazy {
-        listOf("gjuki", "thorkel", "keepa", "vanligga", "flosi", "hring", "skuli", "raum")
+        listOf("gjuki", "thorkel", "keepa", "vanligga", "flosi", "hring", "skuli", "raum", "eric")
             .associateWith { QuestDialogue.load(FremennikIsles::class.java, it) }
+    }
+
+    private val tax: FremennikIslesTax by lazy {
+        FremennikIslesTax(dialogue, npcDialogues.getValue("eric"), objRepo, court) { rewrite(it) }
     }
 
     private val court: Map<String, NpcType> by lazy {
@@ -127,7 +132,7 @@ constructor(
                     npcTypes,
                     merchant,
                     FREMENNIK_ISLES,
-                    wants = { state in SPY_MISSION until BRIDGES_DONE },
+                    wants = { state in SPY_MISSION until FremennikIslesTax.SPY_AGAIN },
                 ) {
                     talkMerchant(it)
                 }
@@ -144,6 +149,21 @@ constructor(
             feedHrafn(it.npc, FrisObjs.cert_raw_tuna)
         }
         onOpNpcU(FrisNpcs.hrafn, FrisObjs.cert_tuna) { feedHrafn(it.npc, FrisObjs.cert_tuna) }
+        with(QuestTalk) {
+            default(
+                npcTypes,
+                FrisNpcs.eric,
+                FREMENNIK_ISLES,
+                wants = { state in FremennikIslesTax.WINDOWS until FremennikIslesTax.SPY_AGAIN },
+            ) {
+                with(tax) { eric(it) }
+            }
+        }
+        for (bag in FrisTaxObjs.bags) {
+            onOpHeld1(bag) { with(tax) { checkBag() } }
+            onOpNpcU(FrisNpcs.gjuki, bag) { with(tax) { bagOnCourt(it.npc, king = true) } }
+            onOpNpcU(FrisNpcs.thorkel, bag) { with(tax) { bagOnCourt(it.npc, king = false) } }
+        }
         onOpLoc1(FrisLocs.chest_closed) { searchChest() }
         onOpLoc1(FrisLocs.chest_open) { searchChest() }
     }
@@ -219,7 +239,8 @@ constructor(
                 play(npc, KING_ORE, base, from = { nodes -> afterBox(nodes, COINS_BOX) })
                 if (state == ORE_GIVEN) setState(SPY_MISSION)
             }
-            in SPY_MISSION until COMPLETE -> play(npc, KING_WAITING, base)
+            in SPY_MISSION until BRIDGES_DONE -> play(npc, KING_WAITING, base)
+            in BRIDGES_DONE until COMPLETE -> with(tax) { king(npc) }
             // Authored (not Wiki): no audience before Mord brings you (no transcript).
             else -> mes("The King is too busy to speak with you.")
         }
@@ -343,7 +364,8 @@ constructor(
                 play(npc, "Talking to Thorkel (3)", hooks)
                 if (oreCarried(task) >= task.count) deliverOre(npc, fromThorkel = true)
             }
-            in SPY_MISSION until COMPLETE -> play(npc, "Talking to Thorkel (4)", base)
+            in SPY_MISSION until BRIDGES_DONE -> play(npc, "Talking to Thorkel (4)", base)
+            in BRIDGES_DONE until COMPLETE -> with(tax) { thorkel(npc) }
             else -> runQuestSection(npc, npcDialogues.getValue("thorkel"), AFTER_QUEST)
         }
     }
@@ -367,6 +389,7 @@ constructor(
 
     /** [section] of the quest transcript; after the quest, [own]'s "After completing" greeting. */
     private suspend fun ProtectedAccess.talkTownsfolk(npc: Npc, section: String, own: String?) {
+        if (taxRound(npc)) return
         val hooks = shopHooks(npc)
         if (own != null && state >= COMPLETE) {
             runQuestSection(npc, npcDialogues.getValue(own), AFTER_QUEST, hooks)
@@ -413,6 +436,7 @@ constructor(
      * their own transcript's greeting (the Wiki has it only for after the quest; used throughout).
      */
     private suspend fun ProtectedAccess.talkMerchant(npc: Npc) {
+        if (taxRound(npc)) return
         if (state in SPY_MISSION until BRIDGES_DONE) {
             val hooks =
                 shopHooks(
@@ -432,6 +456,22 @@ constructor(
                 else -> "raum"
             }
         runQuestSection(npc, npcDialogues.getValue(own), AFTER_QUEST, shopHooks(npc))
+    }
+
+    /** The King's taxes (and Vanligga's favour after them) take the talk while they're on. */
+    private suspend fun ProtectedAccess.taxRound(npc: Npc): Boolean {
+        val payer =
+            when (npc.type.id) {
+                FrisNpcs.flosi.id -> FremennikIslesTax.Payer.Flosi
+                FrisNpcs.keepa.id -> FremennikIslesTax.Payer.Keepa
+                FrisNpcs.vanligga.id -> FremennikIslesTax.Payer.Vanligga
+                FrisNpcs.skuli.id -> FremennikIslesTax.Payer.Skuli
+                FrisNpcs.raum.id -> FremennikIslesTax.Payer.Raum
+                FrisNpcs.hring.id -> FremennikIslesTax.Payer.Hring
+                else -> return false
+            }
+        if (state !in BRIDGES_DONE until COMPLETE) return false
+        return with(tax) { taxpayer(npc, payer) }
     }
 
     /* The jester costume chest */
@@ -579,6 +619,7 @@ internal object FrisNpcs : NpcReferences() {
     val skuli = find("frisd_weaponmerchant")
     val raum = find("frisd_armourmerchant")
     val ore_weapon_armour = listOf(hring, skuli, raum)
+    val eric = find("frisd_beggertax")
 
     /* The ferries (FremennikIslesFerries). */
     val mord_rellekka = find("fris_r_ferryman_rellekka")
@@ -632,5 +673,6 @@ internal object FrisVarps : VarpReferences() {
 internal object FrisVarpBuilds : VarpBuilder() {
     init {
         build("fris_ore_task")
+        build("fris_tax_bag")
     }
 }

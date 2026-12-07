@@ -448,6 +448,8 @@ constructor(
                     hall,
                 )
             }
+            in BRIDGES_DONE until FremennikIslesTax.SPY_AGAIN ->
+                runQuestSection(npc, dialogue, "Talking to Mawnis Burowgar (3)", plainHooks(), hall)
             else -> runQuestSection(npc, dialogue, "Talking to Mawnis again", plainHooks(), hall)
         }
     }

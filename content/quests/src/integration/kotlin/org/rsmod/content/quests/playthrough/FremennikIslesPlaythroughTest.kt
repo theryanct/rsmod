@@ -9,6 +9,7 @@ import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNI
 import org.rsmod.content.quests.fremennikisles.FremennikIslesBridges
 import org.rsmod.content.quests.fremennikisles.FremennikIslesFerries
 import org.rsmod.content.quests.fremennikisles.FremennikIslesNeitiznot
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.map.CoordGrid
 
@@ -239,6 +240,51 @@ class FremennikIslesPlaythroughTest {
         expectCarrying("arctic_pine_split", 2)
     }
 
+    @Test
+    fun GameTestState.`the window and beard taxes fill the king's bag`() = isles {
+        forceState(FremennikIsles.BRIDGES_DONE)
+        talk("fris_r_king", at = KING)
+        expectCarrying("frisd_taxbag_empty")
+        expectState(FremennikIslesTax.WINDOWS)
+        // Window Tax: one payer per building, the amount typed in.
+        val pay = "But rules are rules. Pay up!"
+        talk("frisd_armourmerchant", at = ARMOUR_HUT, options = listOf("#8000", pay))
+        expectVarbit("frisd_armourmerchant_taxcollected", 1)
+        talk("frisd_weaponmerchant", at = WEAPON_HUT, options = listOf("#6000", pay))
+        talk("frisd_cook", at = FISH_SHOP, options = listOf("#5000", pay))
+        // Vanligga's is paid for her: her favour.
+        give("coins", 5000)
+        talk(
+            "frisd_izso_landlady",
+            at = EATING_HALL,
+            options = listOf("#5000", "I suppose I could pay the tax for you."),
+        )
+        expectNotCarrying("coins")
+        expectVarbit("frisd_pub_favours", 1)
+        expectCarrying("frisd_taxbag_hefty")
+        talk("fris_r_king", at = KING)
+        expectState(FremennikIslesTax.BEARDS)
+        // Beard Tax: 1,000 from each of the five.
+        talk("frisd_armourmerchant", at = ARMOUR_HUT, options = listOf(pay))
+        talk("frisd_oremerchant", at = ARMOUR_HUT, options = listOf(pay))
+        talk("frisd_weaponmerchant", at = WEAPON_HUT, options = listOf(pay))
+        talk("frisd_fishmerchant", at = FISH_SHOP, options = listOf(pay))
+        talk("frisd_cook", at = FISH_SHOP, options = listOf(pay))
+        expectCarrying("frisd_taxbag_bulging")
+        talk("fris_r_king", at = KING)
+        expectNotCarrying("frisd_taxbag_bulging")
+        expectState(FremennikIslesTax.SPY_AGAIN)
+    }
+
+    @Test
+    fun GameTestState.`a wrong amount is refused and a lost bag is replaced`() = isles {
+        forceState(FremennikIslesTax.WINDOWS)
+        // No bag: "Something odd" hands a replacement, then Keepa won't pay a miscount.
+        talk("frisd_cook", at = FISH_SHOP, options = listOf("#4000"))
+        expectCarrying("frisd_taxbag_empty")
+        expectVarbit("frisd_cook_taxcollected", 0)
+    }
+
     private companion object {
         /* Quest Helper TheFremennikIsles WorldPoints. */
         val MORD_RELLEKKA = CoordGrid(2644, 3709, 0)
@@ -249,6 +295,10 @@ class FremennikIslesPlaythroughTest {
         val SLUG = CoordGrid(2336, 3811, 0)
         val MAWNIS = CoordGrid(2335, 3799, 0)
         val THAKKRAD = CoordGrid(2334, 3798, 0)
+        val ARMOUR_HUT = CoordGrid(2396, 3797, 0)
+        val WEAPON_HUT = CoordGrid(2397, 3805, 0)
+        val FISH_SHOP = CoordGrid(2417, 3813, 0)
+        val EATING_HALL = CoordGrid(2408, 3814, 0)
         /** Quest Helper's repair steps. */
         val BRIDGE_3 = CoordGrid(2314, 3840, 0)
         val BRIDGE_4 = CoordGrid(2355, 3840, 0)
