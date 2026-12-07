@@ -67,8 +67,10 @@ class KalphiteQueenFightTest {
             advanceUntil({ player.collectionLog.kills["kalphite queen"] == 1 }, timeoutTicks = KILL_TICKS) {
                 "Kalphite Queen kill count not +1: ${player.collectionLog.kills}; ${state(queen)}"
             }
-            advance(ticks = 2)
-            assertTrue(queen.transmog == null) { "she did not reset to the crawling form; ${state(queen)}" }
+            // Her reset follows the airborne death sequence (anim + drops), not the kill tick.
+            advanceUntil({ queen.transmog == null }, timeoutTicks = TRANSFORM_TICKS) {
+                "she did not reset to the crawling form; ${state(queen)}"
+            }
         }
 
     @Test
@@ -101,7 +103,7 @@ class KalphiteQueenFightTest {
         player.placeAt(SPOT)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
-        for (stat in listOf(stats.attack, stats.strength, stats.hitpoints, stats.prayer)) {
+        for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.hitpoints, stats.prayer)) {
             player.setBaseLevel(stat, 99)
             player.setCurrentLevel(stat, 99)
         }

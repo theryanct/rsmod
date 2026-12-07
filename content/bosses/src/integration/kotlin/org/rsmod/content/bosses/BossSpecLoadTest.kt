@@ -49,7 +49,9 @@ class BossSpecLoadTest {
                 )
             for ((k, v) in cache) {
                 val wiki = (spec.normal[k] as? Number)?.toInt() ?: continue
-                if (wiki != v) mismatched += "${spec.key}.$k wiki=$wiki cache=$v"
+                if (wiki != v && "${spec.key}.$k" !in WIKI_CACHE_DIFFS) {
+                    mismatched += "${spec.key}.$k wiki=$wiki cache=$v"
+                }
             }
             if (spec.npc.size != type.size) mismatched += "${spec.key}.size wiki=${spec.npc.size} cache=${type.size}"
         }
@@ -77,5 +79,13 @@ class BossSpecLoadTest {
         val error = runCatching { BossSpecLoader.parseText("typo", bad) }.exceptionOrNull()
         check(error is BossSpecException) { "a typo spec loaded: $error" }
         check("on_deth" in error.message!! && "sizee" in error.message!!) { error.message!! }
+    }
+
+    private companion object {
+        /**
+         * Known Wiki-vs-cache differences: the spec keeps the Wiki value (the drift gate checks it
+         * against the Wiki snapshot). The Wiki infoboxes give 255; the cache npc has 254.
+         */
+        val WIKI_CACHE_DIFFS = setOf("dagannoth_prime.magic", "dagannoth_supreme.ranged")
     }
 }

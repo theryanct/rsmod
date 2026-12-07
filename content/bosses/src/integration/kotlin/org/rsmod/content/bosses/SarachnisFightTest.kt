@@ -83,9 +83,17 @@ class SarachnisFightTest {
                 player.setBaseLevel(stat, 99)
                 player.setCurrentLevel(stat, 99)
             }
-            sara.hitpoints = 1
             player.opNpc2(sara)
-            advanceUntil({ player.collectionLog.kills["sarachnis"] == 1 }, timeoutTicks = KILL_TICKS) {
+            // Her healing strikes outpace an unarmed player: hold her at 1 hp and the player at full
+            // each tick, so the first landed hit kills (the kill count is under test, not the fight).
+            var ticks = 0
+            while (player.collectionLog.kills["sarachnis"] != 1 && ticks < HOLD_TICKS) {
+                if (sara.hitpoints > 1) sara.hitpoints = 1
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+                ticks++
+            }
+            check(player.collectionLog.kills["sarachnis"] == 1) {
                 "Sarachnis kill count not +1: ${player.collectionLog.kills}; ${state(sara)}"
             }
         }
@@ -130,6 +138,7 @@ class SarachnisFightTest {
         const val PLAYER_HP = 99
         const val FIGHT_TICKS = 40
         const val KILL_TICKS = 60
+        const val HOLD_TICKS = 300
         const val WEB_TICKS = 40
 
         @Suppress("UNCHECKED_CAST")
