@@ -444,6 +444,8 @@ constructor(
                     listOf(
                         // Tolna on the surface by the rift.
                         CompletionVar({ SbVarBits.tolna_surface }, 1),
+                        // The rope stays tied at the rift (its Enter leads to Tolna's dungeon).
+                        CompletionVar({ SbVarBits.rope }, 1),
                     ),
             )
     }
