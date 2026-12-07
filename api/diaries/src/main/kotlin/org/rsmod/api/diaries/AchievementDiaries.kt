@@ -427,6 +427,18 @@ public enum class DiaryTask(
     WildernessIron(DiaryRegion.Wilderness, DiaryTier.Easy, 10, "Mine some Iron ore in the Wilderness."),
     WildernessAbyss(DiaryRegion.Wilderness, DiaryTier.Easy, 11, "Have the Mage of Zamorak teleport you to the Abyss."),
     WildernessTeamCape(DiaryRegion.Wilderness, DiaryTier.Easy, 12, "Equip any team cape in the Wilderness."),
+    // Wilderness Medium (Wiki order; real bits 13-16, 18-24 per Quest Helper WildernessMedium).
+    WildernessMithril(DiaryRegion.Wilderness, DiaryTier.Medium, 13, "Mine some Mithril ore in the wilderness."),
+    WildernessEntYew(DiaryRegion.Wilderness, DiaryTier.Medium, 14, "Chop some yew logs from a fallen Ent."),
+    WildernessGodWars(DiaryRegion.Wilderness, DiaryTier.Medium, 15, "Enter the Wilderness Godwars Dungeon."),
+    WildernessAgility(DiaryRegion.Wilderness, DiaryTier.Medium, 16, "Complete a lap of the Wilderness Agility course."),
+    WildernessGreenDragon(DiaryRegion.Wilderness, DiaryTier.Medium, 18, "Kill a Green Dragon."),
+    WildernessAnkou(DiaryRegion.Wilderness, DiaryTier.Medium, 19, "Kill an Ankou in the Wilderness."),
+    WildernessEarthOrb(DiaryRegion.Wilderness, DiaryTier.Medium, 20, "Charge an Earth Orb."),
+    WildernessBloodveld(DiaryRegion.Wilderness, DiaryTier.Medium, 21, "Kill a Bloodveld in the Wilderness Godwars Dungeon."),
+    WildernessEmblemTrader(DiaryRegion.Wilderness, DiaryTier.Medium, 22, "Talk to the Emblem Trader in Edgeville about emblems."),
+    WildernessGoldHelmet(DiaryRegion.Wilderness, DiaryTier.Medium, 23, "Smith a Golden helmet in the Resource Area."),
+    WildernessMuddyChest(DiaryRegion.Wilderness, DiaryTier.Medium, 24, "Open the Muddy Chest in the lava maze."),
     // Morytania Easy (Wiki order; real bits 1-11 per Quest Helper MorytaniaEasy).
     MorytaniaSnelm(DiaryRegion.Morytania, DiaryTier.Easy, 1, "Craft any Snelm from scratch in Morytania."),
     MorytaniaThinSnail(DiaryRegion.Morytania, DiaryTier.Easy, 2, "Cook a thin Snail on the Port Phasmatys range."),

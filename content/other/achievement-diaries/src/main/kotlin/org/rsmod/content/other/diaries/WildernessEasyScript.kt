@@ -64,7 +64,13 @@ constructor(
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val fanatic by lazy {
-        DiaryTaskmaster(diaries, LESSER_FANATIC, WildernessObjs.wilderness_sword_1, WildernessObjs.easy_lamp)
+        DiaryTaskmaster(
+            diaries,
+            LESSER_FANATIC,
+            WildernessObjs.wilderness_sword_1,
+            WildernessObjs.easy_lamp,
+            higherTiers = listOf(MEDIUM_CLAIM),
+        )
     }
     /** transient: only gates the ruins' entry message; the restore itself reads coords each tick. */
     private val inRuins = HashSet<Int>()
@@ -87,6 +93,14 @@ constructor(
         // Beneath Edgeville: the Edgeville Dungeon's Wilderness part (z 9920+).
         if (npc.id == WildernessNpcs.earth_warrior.id && npc.coords.z >= DUNGEON_Z) {
             diaries.complete(hero, DiaryTask.WildernessEarthWarrior)
+        }
+        // Medium: "Kill a Green Dragon." (in the Wilderness, per the Wiki note), "Kill an Ankou in
+        // the Wilderness.", "Kill a Bloodveld in the Wilderness Godwars Dungeon." (its cave, z 9920+;
+        // the main God Wars Dungeon's bloodvelds are outside these bounds).
+        if (npc.id in WildernessNpcs.green_dragons) diaries.complete(hero, DiaryTask.WildernessGreenDragon)
+        if (npc.id == WildernessNpcs.ankou.id) diaries.complete(hero, DiaryTask.WildernessAnkou)
+        if (npc.id == WildernessNpcs.gwd_bloodveld.id && npc.coords.z >= DUNGEON_Z) {
+            diaries.complete(hero, DiaryTask.WildernessBloodveld)
         }
     }
 
@@ -197,11 +211,14 @@ constructor(
                 access.inv.isFull() && access.invTotal(access.inv, rune) == 0 ->
                     chatNpc(neutral, "You need more free space before you can claim your free runes.")
                 else -> {
+                    // Wiki "Lundail": 40 a day with the Easy reward, 80 with the Medium.
+                    val amount =
+                        if (diaries.claimed(player, DiaryRegion.Wilderness, DiaryTier.Medium)) FREE_RUNES_MEDIUM else FREE_RUNES_EASY
                     access.vars[DailyVarBits.lundail_claimed] = 1
-                    access.invAdd(access.inv, rune, FREE_RUNES_EASY)
+                    access.invAdd(access.inv, rune, amount)
                     chatNpc(happy, "There you go. Come back tomorrow for some more!")
                     val name = objTypes[rune].name.removeSuffix(" rune").lowercase()
-                    objbox(rune, "Lundail hands you $FREE_RUNES_EASY free $name runes.")
+                    objbox(rune, "Lundail hands you $amount free $name runes.")
                 }
             }
         }
@@ -213,6 +230,28 @@ constructor(
         const val TEAM_CAPE_PREFIX = "wilderness_cape_"
         /** Wiki "Lundail": 40 runes a day at Easy. */
         const val FREE_RUNES_EASY = 40
+        const val FREE_RUNES_MEDIUM = 80
+
+        /** Transcript:Lesser Fanatic, "Medium tasks completed". */
+        val MEDIUM_CLAIM by lazy {
+            TierClaim(
+                tier = DiaryTier.Medium,
+                reward = WildernessObjs.wilderness_sword_2,
+                lamp = WildernessObjs.medium_lamp,
+                claimAsk = "I've completed all of the medium tasks in my Wilderness Achievement Diary!",
+                previousIncomplete =
+                    "You need to complete all of the easy tasks too before I can reward you for the more " +
+                        "difficult sets.",
+                claimed =
+                    listOf(
+                        "I've upgraded your Wilderness Sword for you. Mandrith will give you a 20% discount off " +
+                            "entry to the Resource Area, you'll cut Ents faster, you can access a shortcut in the " +
+                            "deep Wilderness dungeon. You'll also",
+                        "receive increase rewards from the chests in Rogues' Castle, and you can also now own 4 " +
+                            "ecumenical keys and receive 80 runes a day from Lundail.",
+                    ),
+            )
+        }
         /** Wiki "Demonic Ruins": the 24x32 restoration area (3272-3303 x 3872-3895). */
         val RUINS_X = 3272..3303
         val RUINS_Z = 3872..3895
@@ -298,6 +337,12 @@ internal object WildernessNpcs : NpcReferences() {
     val lundail = find("magearena_runeshop")
     val mammoth = find("wilderness_mammoth")
     val earth_warrior = find("earthwarrior")
+    val ankou = find("wilderness_ankou")
+    val gwd_bloodveld = find("godwars_bloodveld")
+    /** The Wilderness green dragons' types (Wiki: any of them counts; not the Myths' Guild ones). */
+    private val greens =
+        listOf(find("green_dragon"), find("green_dragon2"), find("green_dragon3"), find("green_dragon4"), find("green_dragon5"))
+    val green_dragons: Set<Int> by lazy { greens.map { it.id }.toSet() }
 }
 
 internal object WildernessInvs : InvReferences() {
@@ -307,6 +352,8 @@ internal object WildernessInvs : InvReferences() {
 internal object WildernessObjs : ObjReferences() {
     val wilderness_sword_1 = find("wilderness_sword_easy")
     val easy_lamp = find("diary_easy_lamp")
+    val wilderness_sword_2 = find("wilderness_sword_medium")
+    val medium_lamp = find("diary_med_lamp")
     val red_spiders_eggs = find("red_spiders_eggs")
     /** Wiki "Lundail": one of the seven catalytic runes he sells. */
     val free_runes =
