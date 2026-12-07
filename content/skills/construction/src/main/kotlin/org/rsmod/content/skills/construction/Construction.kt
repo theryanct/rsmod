@@ -1206,7 +1206,10 @@ constructor(
             mes("Something is already built there; remove it first.") // Authored (not Wiki).
             return
         }
-        val options = ConstructionData.optionsByGroup[room to tile.group]
+        // Trophy mounts (hall heads and fish): the cache lists each trophy's mahogany / gilded
+        // mounts as rows of their own with the same name. Those are Upgrades of the built trophy
+        // (Wiki "Head trophy space"), not separate builds: the menu showed each name 2-3 times.
+        val options = ConstructionData.optionsByGroup[room to tile.group]?.let(::withoutVariants)
         if (options == null) {
             logger.warn {
                 "Build: no furniture data for $room group ${tile.group} (hotspot ${loc.id})"
@@ -1244,6 +1247,12 @@ constructor(
         }
         val room = placed.room.key
         val tier = tier(player, tile.slot, room, tile.group)
+        val group = ConstructionData.optionsByGroup[room to tile.group].orEmpty()
+        val built = group.firstOrNull { it.tier == tier }
+        if (built != null && group.any { it.name == built.name && it.tier != tier }) {
+            upgradeVariant(house, tile, room, group, built)
+            return
+        }
         // Every higher tier is listed, as in the build menu (level and materials shown; Ryan
         // 2026-12-07), but an upgrade builds only the next one: the rest are greyed out.
         val higher =
@@ -1264,6 +1273,36 @@ constructor(
         }
         buildOption(house, tile, room, furniture)
     }
+
+    /**
+     * A trophy's Upgrade: its same-name mounts above the built one (teak -> mahogany -> gilded),
+     * listed in order; only the next can be built.
+     */
+    private suspend fun ProtectedAccess.upgradeVariant(
+        house: House,
+        tile: Tile,
+        room: String,
+        group: List<ConstructionData.Option>,
+        built: ConstructionData.Option,
+    ) {
+        val higher =
+            group.filter { it.name == built.name && it.level > built.level }.sortedBy { it.level }
+        if (higher.isEmpty()) {
+            mes("This can't be upgraded any further.") // Authored (not Wiki).
+            return
+        }
+        val next = higher.first()
+        val furniture = chooseFurniture(higher) { it === next } ?: return
+        if (furniture !== next) {
+            mes("You need to upgrade to the ${mountOf(next)} mount first.") // Authored (not Wiki).
+            return
+        }
+        buildOption(house, tile, room, furniture)
+    }
+
+    /** The mount wood of a trophy row, from its built loc name (teak / mahogany / gilded). */
+    private fun mountOf(option: ConstructionData.Option): String =
+        option.locs.values.firstOrNull()?.substringAfterLast('_') ?: option.name.lowercase()
 
     private suspend fun ProtectedAccess.clipTopiary(loc: BoundLocInfo) {
         if (
@@ -1654,3 +1693,11 @@ private val MENAGERIES = setOf("menagerie", "menagerie_out")
 
 /** The menagerie's pet house space (poh_room hotspot 0). */
 private const val PET_HOUSE_GROUP = 0
+
+/** A group's rows minus same-name rows after the first (trophy mount upgrades). */
+internal fun withoutVariants(
+    options: List<ConstructionData.Option>
+): List<ConstructionData.Option> {
+    val seen = HashSet<String>()
+    return options.sortedBy { it.tier }.filter { seen.add(it.name) }
+}
