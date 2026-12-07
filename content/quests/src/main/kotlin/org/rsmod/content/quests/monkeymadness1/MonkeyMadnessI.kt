@@ -5,6 +5,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
@@ -20,11 +22,14 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.CompletionVar
@@ -126,6 +131,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val launcher: ProtectedAccessLauncher,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MonkeyMadnessI::class.java, "monkey_madness_1") }
 
@@ -206,6 +212,9 @@ constructor(
         bindTalk(MmNpcs.elder_guard) { talkElderGuard(it) }
         bindTalk(MmNpcs.monkey_child) { talkMonkeyChild(it) }
         bindTalk(MmNpcs.monkey_minder) { talkMinder(it) }
+        onPlayerTimer(MmTimers.zoo_pen) { penTick() }
+        // Logged out in the pen: the check carries on, so taking the greegree off still lets you out.
+        onPlayerLogin { if (inPen(player)) player.timer(MmTimers.zoo_pen, PEN_CHECK_TICKS) }
         bindTalk(MmNpcs.muruwoi) { npc ->
             if (understands()) {
                 val section = if (flag(MONKEY_DELIVERED)) "Talking to Muruwoi after bringing Awowogei a monkey" else "Talking to Muruwoi"
@@ -1140,10 +1149,20 @@ constructor(
     private suspend fun ProtectedAccess.talkMinder(npc: Npc) {
         val wanted = sawDisguise() && state == DISGUISED && flag(AWOWOGEI_ASKED) && !flag(MONKEY_DELIVERED) && !carries(MmObjs.monkey)
         if (!wanted || !disguised()) {
+            // Ardougne Hard: "Have a zookeeper put you in Ardougne Zoo's monkey cage." (Wiki: only
+            // as a Karamjan monkey).
+            if (isKaramjan() && wearsAmulet()) {
+                talk(npc, "Getting captured by the monkey minder")
+                putInPen()
+                diaries.complete(player, DiaryTask.ArdyMonkeyCage)
+                return
+            }
             talk(npc, "Talking to the monkey minder")
             return
         }
         talk(npc, "Getting captured by the monkey minder")
+        putInPen()
+        if (isKaramjan()) diaries.complete(player, DiaryTask.ArdyMonkeyCage)
         talk(null, "Talking to a monkey in the cage")
         if (inv.isFull()) {
             mes("You don't have room for the monkey.") // Authored (not Wiki).
@@ -1151,6 +1170,34 @@ constructor(
         }
         invAdd(inv, MmObjs.monkey)
         mes("The monkey jumps into your backpack.") // Authored (not Wiki).
+    }
+
+    /*
+     * The zoo's monkey pen (Wiki, Monkey Madness I: the minder "will place you in the cage"; to leave,
+     * "unequip the greegree and speak to the Monkey minder again. He will be confused and let you
+     * out."). The minder stands outside the railings, so taking the greegree off inside the pen is
+     * enough: he notices on the next check ("Escaping the cage") and lets you out by his post.
+     */
+    private fun ProtectedAccess.putInPen() {
+        telejump(collision.nearestWalkable(PEN_INSIDE, 1))
+        player.timer(MmTimers.zoo_pen, PEN_CHECK_TICKS)
+    }
+
+    private fun inPen(player: Player): Boolean {
+        val c = player.coords
+        return c.level == 0 && c.x in PEN_X && c.z in PEN_Z
+    }
+
+    private suspend fun ProtectedAccess.penTick() {
+        if (!inPen(player)) {
+            clearTimer(MmTimers.zoo_pen) // Teleported or walked out some other way.
+            return
+        }
+        if (wearsGreegree()) return
+        // Out first, then his lines: closing the chat can't leave anyone behind the railings.
+        clearTimer(MmTimers.zoo_pen)
+        telejump(collision.nearestWalkable(PEN_EXIT, 2))
+        talk(null, "Escaping the cage")
     }
 
     /* The final battle */
@@ -1229,6 +1276,13 @@ constructor(
     }
 
     companion object {
+        /** Ardougne Zoo's monkey pen (cache map: railings at x 2599/2607, z 3275/3283). */
+        val PEN_X = 2600..2606
+        val PEN_Z = 3276..3282
+        val PEN_INSIDE = CoordGrid(2605, 3279, 0)
+        /** Beside the minder's post (2608,3278), outside the east railing. */
+        val PEN_EXIT = CoordGrid(2608, 3280, 0)
+        const val PEN_CHECK_TICKS = 2
         private val logger = InlineLogger()
 
         // Real OSRS values (Quest Helper MonkeyMadnessI; endstate 9). Ryan unstarted: no migration.
@@ -1358,6 +1412,10 @@ internal enum class MonkeyRemains(val obj: () -> ObjType, val greegree: () -> Ob
 }
 
 // Every cache ref Monkey Madness I uses (re-check after cache updates).
+
+internal object MmTimers : TimerReferences() {
+    val zoo_pen = find("mm_zoo_pen")
+}
 
 internal object MmNpcs : NpcReferences() {
     val narnode_talk = find("grandtree_narnode_1op")

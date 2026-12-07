@@ -42,6 +42,19 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.ArdySwordchick, "notKillSwordchick", 23, "swordchick"),
             Row(DiaryTask.ArdyIbanStaff, "notIbanUpgrade", 24, "Iban"),
             Row(DiaryTask.ArdyNecromancerIsland, "notNecroTower", 25, "Necromancer"),
+            // QH ArdougneHard (bits 26-31, then ARDOUNGE_ACHIEVEMENT_DIARY2 0-5 = 32-37).
+            Row(DiaryTask.ArdyTotemRecharge, "notRecharge", 26, "Totem"),
+            Row(DiaryTask.ArdyMagicGuild, "notMagicGuild", 27, "Magic Guild"),
+            Row(DiaryTask.ArdyCastleChest, "notStealChest", 28, "chest"),
+            Row(DiaryTask.ArdyMonkeyCage, "notMonkeyCage", 29, "monkey cage"),
+            Row(DiaryTask.ArdyWatchtowerTeleport, "notTPWatchtower", 30, "Watchtower"),
+            Row(DiaryTask.ArdyRedSalamander, "notRedSally", 31, "Red Salamander"),
+            Row(DiaryTask.ArdyPalmTree, "notPalmTree", 32, "Palm tree"),
+            Row(DiaryTask.ArdyPoisonIvy, "notPoisonIvy", 33, "Poison Ivy"),
+            Row(DiaryTask.ArdyMithrilPlatebody, "notMithPlate", 34, "Mithril platebody"),
+            Row(DiaryTask.ArdyYanillePoh, "notYanPOH", 35, "Yanille"),
+            Row(DiaryTask.ArdyDragonSqShield, "notDragSquare", 36, "Dragon sq shield"),
+            Row(DiaryTask.ArdyDeathRunes, "notDeathRune", 37, "Death rune"),
             // QH LumbridgeEasy (LUMB_DRAY_ACHIEVEMENT_DIARY).
             Row(DiaryTask.LumbDraynorAgility, "notDrayAgi", 1, "Draynor Village agility"),
             Row(DiaryTask.LumbCaveBug, "notKillCaveBug", 2, "Cave bug"),
@@ -68,6 +81,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.LumbChaeldar, "notChaeldarTask", 22, "Chaeldar"),
             Row(DiaryTask.LumbPuroImpling, "notPuroImp", 23, "Puro-Puro"),
             Row(DiaryTask.LumbLavaRunes, "notCraftLava", 24, "Lava runes"),
+            // QH LumbridgeHard (bits 25-31, then LUMB_DRAY_ACHIEVEMENT_DIARY2 0-3 = 32-35).
+            Row(DiaryTask.LumbBonesToPeaches, "notBonesToPeachesPalace", 25, "Bones to Peaches"),
+            Row(DiaryTask.LumbJuttingWall, "notJuttingWall", 26, "jutting wall"),
+            Row(DiaryTask.LumbCosmicRunes, "notCosmics", 27, "Cosmic"),
+            Row(DiaryTask.LumbWakaEdgeville, "notWakaToEdge", 28, "Waka"),
+            Row(DiaryTask.LumbTearsOfGuthix, "notHundredTears", 29, "Tears of Guthix"),
+            Row(DiaryTask.LumbKeldagrimTrain, "notTrainToKeld", 30, "Keldagrim"),
+            Row(DiaryTask.LumbBarrowsGloves, "notBarrowsGloves", 31, "Barrows gloves"),
+            Row(DiaryTask.LumbBelladonna, "notBelladonna", 32, "Belladonna"),
+            Row(DiaryTask.LumbMiningHelmet, "notLightMiningHelm", 33, "mining helmet"),
+            Row(DiaryTask.LumbSmiteAltar, "notSmiteAltar", 34, "Smite"),
+            Row(DiaryTask.LumbAmuletOfPower, "notPowerAmmy", 35, "Amulet of Power"),
             // QH VarrockEasy (VARROCK_ACHIEVEMENT_DIARY).
             Row(DiaryTask.VarrockThessalia, "notThessalia", 1, "Thessalia"),
             Row(DiaryTask.VarrockAubury, "notAubury", 2, "Aubury"),
@@ -97,6 +122,17 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.VarrockWhiteTreeFruit, "notWhiteFruit", 26, "White tree fruit"),
             Row(DiaryTask.VarrockBalloon, "notBalloon", 27, "balloon"),
             Row(DiaryTask.VarrockAgility, "notVarrAgi", 28, "Agility course"),
+            // QH VarrockHard (bits 29-31, then VARROCK_ACHIEVEMENT_DIARY2 0-6 = 32-38).
+            Row(DiaryTask.VarrockSpottierCape, "notSpottyCape", 29, "spottier cape"),
+            Row(DiaryTask.VarrockOrlandoKudos, "not153Kudos", 30, "153 Kudos"),
+            Row(DiaryTask.VarrockWakaEdgeville, "notWakkaEdge", 31, "Waka"),
+            Row(DiaryTask.VarrockPaddewwa, "notPaddewwaTP", 32, "Paddewwa"),
+            Row(DiaryTask.VarrockSkullSceptre, "notSkullSceptre", 33, "Skull sceptre"),
+            Row(DiaryTask.VarrockChurchYew, "notYewChurch", 34, "church"),
+            Row(DiaryTask.VarrockFancyStone, "notFancyStone", 35, "Fancy Stone"),
+            Row(DiaryTask.VarrockYewRoots, "notYewRoots", 36, "yew roots"),
+            Row(DiaryTask.VarrockSmiteAltar, "notSmiteAltar", 37, "Smite"),
+            Row(DiaryTask.VarrockObstaclePipe, "notPipe", 38, "obstacle pipe"),
             // QH FaladorEasy (FALADOR_ACHIEVEMENT_DIARY).
             Row(DiaryTask.FaladorCrest, "notFamilyCrest", 0, "family crest"),
             Row(DiaryTask.FaladorWall, "notClimbedWall", 1, "wall"),
@@ -124,6 +160,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FaladorTaverleyWillow, "notChopBurnWillowTav", 23, "Willow logs"),
             Row(DiaryTask.FaladorFruitBasket, "notBasketFalLoom", 24, "fruit basket"),
             Row(DiaryTask.FaladorTeleport, "notTeleportFalador", 25, "Teleport to Falador"),
+            // QH FaladorHard (bits 26-31, then FALADOR_ACHIEVEMENT_DIARY2 0-4 = 32-36).
+            Row(DiaryTask.FaladorMindRunes, "notCraftedMindRunes", 26, "140 Mind runes"),
+            Row(DiaryTask.FaladorSaradominCrest, "notChangedFamilyCrest", 27, "Saradomin"),
+            Row(DiaryTask.FaladorGiantMole, "notKilledMole", 28, "Giant Mole"),
+            Row(DiaryTask.FaladorSkeletalWyvern, "notKilledWyvern", 29, "Skeletal Wyvern"),
+            Row(DiaryTask.FaladorRooftop, "notCompleteAgiCourse", 30, "rooftop"),
+            Row(DiaryTask.FaladorMiningGuildProspector, "notEnterMiningGuildWithProspector", 31, "Prospector"),
+            Row(DiaryTask.FaladorBlueDragon, "notKilledBlueDragon", 32, "Blue Dragon"),
+            Row(DiaryTask.FaladorWallSafe, "notCrackedWallSafe", 33, "wall safe"),
+            Row(DiaryTask.FaladorProselyteAltar, "notPraySarimAltarProsy", 34, "Proselyte"),
+            Row(DiaryTask.FaladorWarriorsGuild, "notEnterWarriorsGuild", 35, "Warriors' Guild"),
+            Row(DiaryTask.FaladorDwarvenHelmet, "notDwarvenHelmetDwarvenMines", 36, "dwarven helmet"),
             // QH KandarinMedium (KANDARIN_ACHIEVEMENT_DIARY).
             Row(DiaryTask.KandarinBarbarianAgility, "notBarbAgi", 12, "Barbarian agility"),
             Row(DiaryTask.KandarinSuperAntipoison, "notSuperAnti", 13, "Super Antipoison"),
@@ -401,7 +449,7 @@ class DiaryTaskBitsTest {
     /**
      * `diary_counts` slots are saved: b148's four stay where they were (no save migration), no two
      * tasks share a slot or take a reserved one, and every slot fits a counts varp (8 per varp:
-     * `diary_counts`, `diary_counts2`).
+     * `diary_counts`, `diary_counts2`, `diary_counts3`, `diary_counts4`).
      */
     @Test
     fun `counted task slots are fixed, unique and fit the counts varps`() {
@@ -414,6 +462,10 @@ class DiaryTaskBitsTest {
                 DiaryTask.KandarinElementals,
             )
         assertEquals(b148, counted.take(b148.size), "b148's saved slots moved")
+        // World's claimed Varrock slots (rsmod-QUEUE.md slot table).
+        assertEquals(10, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockStrongholdEmotes], "slot 10 moved")
+        assertEquals(11, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockChurchYew], "slot 11 moved")
+        assertEquals(16, AchievementDiaries.COUNTED_SLOTS[DiaryTask.LumbAmuletOfPower], "slot 16 moved")
         val slots = AchievementDiaries.COUNTED_SLOTS
         for ((i, task) in b148.withIndex()) assertEquals(i, slots[task], "b148's $task moved")
         assertEquals(slots.size, slots.values.toSet().size, "two tasks share a slot")
@@ -422,7 +474,7 @@ class DiaryTaskBitsTest {
         assertTrue((slots.values + reserved).all { it in 0 until AchievementDiaries.COUNTER_CAPACITY }) {
             "a slot is past the counts varps (${AchievementDiaries.COUNTER_CAPACITY} slots)"
         }
-        assertEquals(16, AchievementDiaries.COUNTER_CAPACITY, "two counts varps of 8 slots")
+        assertEquals(32, AchievementDiaries.COUNTER_CAPACITY, "four counts varps of 8 slots")
     }
 
     @Test

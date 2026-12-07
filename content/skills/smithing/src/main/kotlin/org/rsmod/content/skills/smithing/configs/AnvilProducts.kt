@@ -53,6 +53,10 @@ internal object AnvilObjs : ObjReferences() {
     val xbows_crossbow_bolts_blurite_unfeathered = find("xbows_crossbow_bolts_blurite_unfeathered")
     val xbows_crossbow_limbs_blurite = find("xbows_crossbow_limbs_blurite")
     val lovakite_bar = find("lovakite_bar")
+    /** Dragon sq shield halves (Legends' Guild / rare drop table) and the joined shield. */
+    val shield_left_half = find("dragonshield_a")
+    val shield_right_half = find("dragonshield_b")
+    val dragon_sq_shield = find("dragon_sq_shield")
 
     /** Sailing (smithing_setup other_4 / steel other_5; client shows keel parts once Sailing is unlocked). */
     val keel_part_bronze = find("sailing_boat_keel_part_bronze")
