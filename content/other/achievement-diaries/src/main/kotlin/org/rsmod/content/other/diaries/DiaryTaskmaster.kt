@@ -32,14 +32,6 @@ internal class TaskmasterText(
     /** The transcript's reclaim option and box when they aren't "another X" (Wedge, Thorodin). */
     val anotherAsk: String = "Can I have another $rewardNoun?",
     val anotherBox: String = "$npcName gives you another $rewardNoun.",
-    /** The transcript's full-inventory reclaim line (Elise's); null: an authored mesbox. */
-    val anotherFull: String? = null,
-    /** The player's "I have a question" line (Elise capitalises "Diary."). */
-    val questionAsk: String = "I have a question about my Achievement diary.",
-    /** The rewards menu's four tier options (Elise: "Tell me more about the easy rewards please."). */
-    val tierOptions: List<String> = listOf("Easy Rewards.", "Medium Rewards.", "Hard Rewards.", "Elite Rewards."),
-    /** The player's tier ask, from the tier label ("Easy"). */
-    val tierAsk: (String) -> String = { "Tell me more about the $it rewards please!" },
 )
 
 /**
@@ -115,8 +107,7 @@ internal class DiaryTaskmaster(
     private suspend fun Dialogue.another() {
         chatPlayer(quiz, text.anotherAsk)
         if (access.inv.isFull()) {
-            val full = text.anotherFull
-            if (full != null) chatNpc(neutral, full) else mesbox("You don't have enough inventory space.") // Authored (not Wiki).
+            mesbox("You don't have enough inventory space.") // Authored (not Wiki).
             return
         }
         access.invAdd(access.inv, easyReward)
@@ -140,7 +131,7 @@ internal class DiaryTaskmaster(
     }
 
     private suspend fun Dialogue.question() {
-        chatPlayer(quiz, text.questionAsk)
+        chatPlayer(quiz, "I have a question about my Achievement diary.")
         when (
             choice4(
                 "What is the Achievement Diary?", 1,
@@ -166,10 +157,10 @@ internal class DiaryTaskmaster(
 
     private suspend fun Dialogue.rewards() {
         for (page in text.rewardsIntro) chatNpc(neutral, page)
-        val options = text.tierOptions
-        val tier = choice4(options[0], 0, options[1], 1, options[2], 2, options[3], 3)
+        val tier =
+            choice4("Easy Rewards.", 0, "Medium Rewards.", 1, "Hard Rewards.", 2, "Elite Rewards.", 3)
         val label = listOf("Easy", "Medium", "Hard", "Elite")[tier]
-        chatPlayer(happy, text.tierAsk(label))
+        chatPlayer(happy, "Tell me more about the $label rewards please!")
         for (page in text.tierRewards[tier]) chatNpc(neutral, page)
         chatPlayer(happy, "Thanks!")
     }
