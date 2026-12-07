@@ -10,6 +10,7 @@ import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.WesternEasyScript
 import org.rsmod.content.quests.bigchompy.BigChompy
@@ -23,6 +24,7 @@ import org.rsmod.content.skills.hunter.Hunter
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.content.skills.runecraft.EssenceMine
 import org.rsmod.content.travel.minigames.MinigameTeleportScript
+import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -64,24 +66,52 @@ class WesternDiaryEasyTest {
      * Check ops.
      */
     @Test
-    fun GameTestState.`1 a copper longtail in the piscatoris hunter area`() =
+    fun GameTestState.`1 a copper longtail in the piscatoris hunter area`() {
+        var world: GameTestScope? = null
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class, Hunter::class) {
-                longtail()
+                longtail { world!! }
             }
         ) {
+            world = this
             val bird = npcTypes.values.first { it.internalName == "hunting_bird_woodland" }
+            // Held on its spawn so it stays within the snare's 8 tiles (as HunterNotedGatheringTest).
+            NpcWanderRules.holdInPlace(bird.id)
             allocZoneCollision(LONGTAIL_SPAWN)
             spawnNpc(LONGTAIL_SPAWN, bird)
         }
+    }
 
-    private fun PlaythroughBuilder.longtail() {
+    private fun PlaythroughBuilder.longtail(world: () -> GameTestScope) {
         // 99 Hunter: the snare always catches (hunter.tsv chart, high 390/256).
         setLevel("hunter", 99)
         give("hunting_ojibway_bird_snare")
         standAt(LONGTAIL_STAND, teleport = true)
         heldOp("hunting_ojibway_bird_snare", "Lay")
+        server("the snare is laid with a longtail in range") { p ->
+            val scope = world()
+            val locs = scope.findLocs(LONGTAIL_STAND).filter { it.coords == LONGTAIL_STAND }.map { scope.locTypes[it].internalName }.toList()
+            val birds =
+                scope.npcRepo.findAll(org.rsmod.map.zone.ZoneKey.from(LONGTAIL_STAND), 1)
+                    .map { "${it.visType.internalName}@${it.coords} multi=${it.visType.isMultiNpc}" }
+                    .toList()
+            check("hunting_ojibway_trap" in locs) {
+                "no laid snare on $LONGTAIL_STAND: locs=$locs player=${p.coords} birds=$birds"
+            }
+            check(birds.any { "hunting_bird_woodland" in it }) { "no longtail near the snare: $birds" }
+        }
         idle(40)
+        server("the snare caught") { p ->
+            val scope = world()
+            val locs = scope.findLocs(LONGTAIL_STAND).filter { it.coords == LONGTAIL_STAND }.map { scope.locTypes[it].internalName }.toList()
+            val birds =
+                scope.npcRepo.findAll(org.rsmod.map.zone.ZoneKey.from(LONGTAIL_STAND), 1)
+                    .map { "${it.visType.internalName}@${it.coords}" }
+                    .toList()
+            check("full_woodland" in locs.joinToString()) {
+                "the trap tile holds $locs after 40 ticks (player=${p.coords} birds=$birds)"
+            }
+        }
         locOp("hunting_ojibway_trap_full_woodland", "Check", near = LONGTAIL_STAND, radius = 2)
         idle(4)
         expectCarrying("hunting_ojibway_bird_snare")
