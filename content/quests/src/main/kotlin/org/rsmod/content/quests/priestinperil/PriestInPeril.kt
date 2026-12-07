@@ -105,15 +105,20 @@ constructor(
                 telejump(player.coords.translateLevel(1))
             }
         }
+        // `trapdoor` (1579) is the generic trapdoor (Edgeville Dungeon 3097,3468, Castle Wars,
+        // ...): this binding is global, so away from the temple it opens like any trapdoor (Ryan
+        // 12-06: Edgeville's said "won't budge").
         onLocOpLabel(locTypes, PipLocs.trapdoor, "Open") {
-            if (atTemple(it)) {
-                locRepo.change(it, PipLocs.trapdoor_open, TRAPDOOR_TICKS)
-            } else {
-                mes("The trapdoor won't budge.")
-            }
+            locRepo.change(it, PipLocs.trapdoor_open, TRAPDOOR_TICKS)
+            if (!atTemple(it)) mes("You open the trapdoor.") // Authored (not Wiki).
         }
         onLocOpLabel(locTypes, PipLocs.trapdoor_open, "Climb-down") {
-            telejump(if (atTemple(it)) MAUSOLEUM else it.coords.translate(0, CELLAR_OFFSET))
+            if (atTemple(it)) {
+                telejump(MAUSOLEUM)
+            } else {
+                // The cellar/dungeon below (Edgeville: beside ladder_from_cellar 3097,9867).
+                telejumpNear(it.coords.translate(0, CELLAR_OFFSET), radius = 1)
+            }
         }
         onLocOpLabel(locTypes, PipLocs.east_trapdoor, "Open") {
             locRepo.change(it, PipLocs.east_trapdoor_open, TRAPDOOR_TICKS)

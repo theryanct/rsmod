@@ -10,6 +10,7 @@ import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.vars.enumVarBit
 import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.content.interfaces.journal.tab.configs.journal_components
+import org.rsmod.content.interfaces.journal.tab.configs.journal_varps
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 
@@ -75,6 +76,7 @@ internal fun Player.prepareSummaryTab() {
     resyncVar(varps.collection_count_bosses)
     resyncVar(varps.collection_count_max)
     resyncVar(varps.collection_count)
+    resyncVar(journal_varps.collection_count_highscores)
 }
 
 internal fun Player.prepareQuestTab() {

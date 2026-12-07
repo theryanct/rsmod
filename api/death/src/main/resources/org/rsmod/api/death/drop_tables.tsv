@@ -9604,6 +9604,7 @@ tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
 tertiary	6800	1	1	0	1	5000	# champions_challenge_giant
 tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
 
+tertiary	20756	1	1	0	1	118	# hillgiant_boss_club
 table	8195	# Bryophyta / Members
 always	30898	1	1	0	# giant_bones
 main	1179	1	1	0	5	128	# black_sq_shield
@@ -9638,6 +9639,7 @@ tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
 tertiary	6800	1	1	0	1	5000	# champions_challenge_giant
 tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
 
+tertiary	22372	1	1	0	1	118	# gb_moss_essence
 table	8713	# Sarachnis
 main	1391	8	10	1	1	50	# battlestaff
 main	1127	1	1	0	1	50	# rune_platebody

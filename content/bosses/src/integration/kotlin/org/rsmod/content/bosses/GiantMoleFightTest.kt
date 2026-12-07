@@ -44,7 +44,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class GiantMoleFightTest {
-    class Deps @Inject constructor(val objRepo: ObjRepository)
+    class Deps @Inject constructor(val objRepo: ObjRepository, val varpTypes: org.rsmod.game.type.varp.VarpTypeList)
 
     @Test
     fun GameTestState.`the mole hits back when auto-prayer is off`() =
@@ -90,6 +90,14 @@ class GiantMoleFightTest {
             }
             assertTrue(player.collectionLog.kills["giant mole"] == 1) {
                 "Giant Mole kill count not +1: ${player.collectionLog.kills}"
+            }
+            // The Summary tab's "Collections Logged" reads collection_count_highscores (client
+            // script 3310), not collection_count (Ryan 12-06: 0/1742 with 9 items logged).
+            fun varp(name: String) = player.vars[deps.varpTypes.types.values.first { it.internalName == name }]
+            val logged = varp("collection_count")
+            assertTrue(logged >= 2 && varp("collection_count_highscores") == logged) {
+                "collection_count=$logged collection_count_highscores=${varp("collection_count_highscores")} " +
+                    "log=${player.collectionLog.obtained}"
             }
         }
 
