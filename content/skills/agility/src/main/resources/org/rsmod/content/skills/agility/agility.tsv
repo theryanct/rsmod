@@ -52,14 +52,14 @@ obstacle	varrock	7	rooftops_varrock_leapdown	30	4.5	walk	agility_shortcut_wall_j
 obstacle	varrock	8	rooftops_varrock_stepuproof	30	3.5	walk	agility_shortcut_wall_jump	2	3236,3410,3	-
 obstacle	varrock	9	rooftops_varrock_finish	30	143.7	climb	agility_shortcut_wall_jumpdown	2	3236,3417,0	-
 
-course	canifis	Canifis Rooftop Course	0	2	3500,3504,3
-obstacle	canifis	1	rooftops_canifis_start_tree	40	10	climb	human_reachforladder	2	3506,3492,3	-
-obstacle	canifis	2	rooftops_canifis_jump	40	8	walk	agility_shortcut_wall_jump	3	3502,3504,3	-
-obstacle	canifis	3	rooftops_canifis_jump_2	40	8	walk	agility_shortcut_wall_jump	3	3492,3504,3	-
+course	canifis	Canifis Rooftop Course	0	2	3500,3504,2
+obstacle	canifis	1	rooftops_canifis_start_tree	40	10	climb	human_reachforladder	2	3506,3492,2	-
+obstacle	canifis	2	rooftops_canifis_jump	40	8	walk	agility_shortcut_wall_jump	3	3502,3504,2	-
+obstacle	canifis	3	rooftops_canifis_jump_2	40	8	walk	agility_shortcut_wall_jump	3	3492,3504,2	-
 obstacle	canifis	4	rooftops_canifis_jump_5	40	10	walk	agility_shortcut_wall_jump	3	3479,3499,3	-
-obstacle	canifis	5	rooftops_canifis_jump_3	40	8	walk	agility_shortcut_wall_jump	3	3478,3486,3	-
+obstacle	canifis	5	rooftops_canifis_jump_3	40	8	walk	agility_shortcut_wall_jump	3	3478,3486,2	-
 obstacle	canifis	6	rooftops_canifis_polevault	40	10	walk	agility_shortcut_wall_jump2	5	3489,3476,3	-
-obstacle	canifis	7	rooftops_canifis_jump_4	40	11	walk	agility_shortcut_wall_jump	3	3510,3476,3	-
+obstacle	canifis	7	rooftops_canifis_jump_4	40	11	walk	agility_shortcut_wall_jump	3	3510,3476,2	-
 obstacle	canifis	8	rooftops_canifis_leapdown	40	175	climb	agility_shortcut_wall_jumpdown	2	3510,3485,0	-
 
 course	seers	Seers' Village Rooftop Course	0	4	2713,3493,2

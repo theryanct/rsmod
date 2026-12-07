@@ -31,3 +31,8 @@ coords = '0_49_54_30_33'
 [[spawn]]
 npc = 'banker1_east'
 coords = '0_49_54_30_34'
+
+# Bob Barter (herbs): Wiki map x=3155 y=3480 (south-west corner; decanting).
+[[spawn]]
+npc = 'ge_expert_herbs'
+coords = '0_49_54_19_24'

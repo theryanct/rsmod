@@ -289,7 +289,7 @@ constructor(
 
     private fun ProtectedAccess.boardTrawler() {
         // Ryan 2026-11-29: the trawler minigame isn't built; boarding counts as going out.
-        mes("You board the trawler, but Murphy isn't taking anyone out today.") // Authored (not Wiki).
+        mes("You step aboard the trawler. It isn't heading out today, so you step back onto the dock.") // Authored (not Wiki).
         diaries.complete(player, DiaryTask.ArdyTrawler)
     }
 

@@ -110,7 +110,7 @@ constructor(
         onLocOp(RunecraftLocs.essence_rock, "Mine") { mineEssence(it) }
         for (portal in RunecraftLocs.mine_portals) {
             val op = locTypes[portal].op.indexOfFirst { it != null && it != "Examine" } + 1
-            if (op > 0) onLocOpIndex(portal, op) { telejump(RunecraftData.auburyShop) }
+            if (op > 0) onLocOpIndex(portal, op) { telejump(player.essenceMineExit()) }
         }
         onNpcOp(RunecraftNpcs.aubury, "Talk-to") { talkToAubury(it) }
         onNpcOp(RunecraftNpcs.aubury_teleport, "Talk-to") { talkToAubury(it) }

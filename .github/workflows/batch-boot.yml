@@ -30,7 +30,19 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
 
 jobs:
+  # At most 2 batch-boot runs per worker (1 running + 1 pending) across all of its branches: a
+  # restack of 7 branches no longer takes 7 runners. A newer pending run replaces the older
+  # pending one (that run ends "cancelled": the newest push, usually the stack head, wins).
+  # integ/* and main get a group of their own per run, so they are never capped or cancelled.
   boot:
+    concurrency:
+      group: >-
+        boot-lane-${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/integ/')) && github.run_id
+        || contains(github.ref, '/world-') && 'world'
+        || contains(github.ref, '/skilling-') && 'skilling'
+        || contains(github.ref, '/ui-') && 'ui'
+        || github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -131,6 +143,11 @@ jobs:
       # Merlin's Crystal's beggar and Morgan Le Faye stood there before the quest summoned them).
       - name: Runtime quest npc spawn check
         run: python3 -I tools/quest-check/runtime_npc_spawns.py
+
+      # Loc handlers / playthrough steps must target an op the client can click (the cache loc's
+      # ops, multiloc children included). World 2026-12-06: Merlin's star op was unclickable.
+      - name: Loc clickable check
+        run: python3 -I tools/quest-check/loc_clickable_check.py .data/cache/vanilla
 
       # Real OSRS quest values (Ryan 2026-11-29): a quest's setState values must be Quest Helper's
       # (tools/quest-check/qh_state_values.tsv). Fails on a quest using own numbers that isn't in
@@ -238,9 +255,16 @@ jobs:
           if-no-files-found: error
 
   # A worker branch that changes core code (engine, api/player, build logic, ...): the full suite.
+  # ONE branch full suite at a time across all worker branches (6 shards each; 4 stacked branches at
+  # once starved integ/batch140 for 45 min on 2026-12-06). A newer branch's pending full suite
+  # replaces an older pending one (that run ends "cancelled": push or re-run the stack head).
+  # integ/* and main never take this lane (integ dispatches nightly-ci itself).
   full:
     needs: boot
-    if: needs.boot.outputs.mode == 'full'
+    if: needs.boot.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')
+    concurrency:
+      group: branch-full-lane
+      cancel-in-progress: false
     permissions:
       contents: read
     uses: ./.github/workflows/nightly-ci.yml

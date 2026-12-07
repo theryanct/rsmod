@@ -220,6 +220,31 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     }
 }
 
+/** Bot mode: a dialogue menu is open and no option was queued; the caller answers it. */
+internal class BotMenuPending(val labels: List<String>) : RuntimeException("menu open: $labels")
+
+/**
+ * The bot's world (tools/bot, BotSession): the same scope strict playthroughs get (every live
+ * PluginScript + its child module, the real map's locs and collision), handed to [body] once.
+ */
+internal fun GameTestState.runBotScope(
+    body: GameTestScope.(deps: PlaythroughDeps, mapLocs: LocRegistry?, realCollision: CollisionFlagMap?) -> Unit
+) {
+    PlaythroughMode.strict = true
+    resetQuestTalk()
+    val mapLocs = realMapLocs()
+    val realCollision = realCollision()
+    StrictScripts.probe(this)
+    val scripts = (INV_U_BRIDGES + strictLocScripts(all = true)).toSet().toTypedArray()
+    runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = true), *scripts) { deps ->
+        PlaythroughMode.strictScopeBuilt = true
+        PlaythroughTypes.varBits = deps.varBitTypes
+        PlaythroughTypes.varps = deps.varpTypes
+        println("BOT scope: all ${StrictScripts.all.size} live scripts + ${StrictScripts.modules.size} modules")
+        body(deps, mapLocs, realCollision)
+    }
+}
+
 /** Strict mode's child module for wrappers that build their own scope (else null). */
 internal fun strictChildModule(): com.google.inject.AbstractModule? =
     if (PlaythroughMode.strict) StrictScripts.childModule(all = true) else null
@@ -306,6 +331,65 @@ class PlaythroughRunner(
             if (strict) StrictInterceptors.restore()
         }
     }
+
+    /* Bot hooks (BotSession, tools/bot): one step at a time, menus left open for the caller. */
+
+    /** Bot mode: a menu with no queued option throws [BotMenuPending] instead of failing. */
+    internal var botMode = false
+
+    internal val botHeard: List<String>
+        get() = heard.toList()
+
+    internal val botMessages: List<String>
+        get() = driveMessages.toList()
+
+    internal val botWalker: StrictWalker?
+        get() = walker
+
+    internal fun botPrepare() {
+        if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
+        scope.advance()
+    }
+
+    /** Runs [step] through the normal dispatch; returns null, or the failure text. */
+    internal fun botStep(step: PlaythroughStep): String? {
+        stepIndex++
+        currentStep = step
+        return try {
+            execute(step)
+            null
+        } catch (e: PlaythroughFailure) {
+            e.message ?: e.toString()
+        }
+    }
+
+    /** Answers the open menu ([labels]) with [label], then drives the dialogue on. */
+    internal fun botAnswer(labels: List<String>, label: String): String? =
+        try {
+            currentStep = null
+            drive(listOf(label), expectDialogue = false, initialLabels = labels) { "bot answer \"$label\"" }
+            null
+        } catch (e: PlaythroughFailure) {
+            e.message ?: e.toString()
+        }
+
+    /** Strict walk (real route, doors, transports) to exactly [dest]; null or why it stopped. */
+    internal fun botWalk(dest: CoordGrid): String? =
+        try {
+            currentStep = null
+            strictWalk(StrictGoal(dest, exact = true))
+            null
+        } catch (e: PlaythroughFailure) {
+            e.message ?: e.toString()
+        }
+
+    internal fun botDescribe(npc: Npc): String = describe(npc)
+
+    internal fun botOpenDialogue(): String? = openDialogue()?.name
+
+    internal fun botIdle(): Boolean = isIdle()
+
+    internal fun botState(): Int = state()
 
     private fun runSteps() {
         PlaythroughMode.capture?.let {
@@ -1798,7 +1882,9 @@ class PlaythroughRunner(
         val (type, slot) = heldSlot(step.obj)
         val labels = step.op.split('|')
         val index = type.iop.indexOfFirst { iop -> labels.any { iop.equals(it, true) } }
-        val op = index + 1
+        // The client shows "Drop" for an obj whose iop5 is unset (e.g. bat_bones: [Bury, ..., null]).
+        val defaultDrop = type.iop.getOrNull(4) == null && labels.any { it.equals("Drop", true) }
+        val op = if (index < 0 && defaultDrop) 5 else index + 1
         if (op !in 1..5) {
             fail("${step.obj} has no ${labels.joinToString("/")} op (iops=${type.iop.toList()})")
         }
@@ -1997,6 +2083,7 @@ class PlaythroughRunner(
         closeAfter: Int? = null,
         closeAt: CloseAt? = null,
         chooser: ((List<String>) -> Int)? = null,
+        initialLabels: List<String>? = null,
         diagnosis: () -> String,
     ) {
         var pagesAfterOptions = 0
@@ -2005,7 +2092,7 @@ class PlaythroughRunner(
         val seen = ArrayList<String>()
         driveMessages = seen
         var sawDialogue = false
-        var labels: List<String>? = null
+        var labels: List<String>? = initialLabels
         var idleTicks = 0
         var stuckTicks = 0
         var settled = false
@@ -2162,7 +2249,8 @@ class PlaythroughRunner(
             }
             val want =
                 pending.firstOrNull()
-                    ?: fail("a menu opened with no option left to pick; options seen: $shown")
+                    ?: if (botMode) throw BotMenuPending(shown)
+                    else fail("a menu opened with no option left to pick; options seen: $shown")
             val index = labelIndex(shown, want)
             if (index < 0) {
                 fail("option label not found: \"$want\"; options seen: $shown")

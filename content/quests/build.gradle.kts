@@ -14,9 +14,11 @@ dependencies {
     implementation(projects.content.other.skillcapes)
     implementation(projects.content.generic.genericFood)
     implementation(projects.content.skills.cooking)
+    implementation(projects.content.skills.fletching)
     implementation(projects.content.skills.crafting)
     implementation(projects.content.skills.farming)
     implementation(projects.content.skills.fishing)
+    implementation(projects.content.skills.hunter)
     implementation(projects.content.skills.magic.utility)
     implementation(projects.content.skills.mining)
     implementation(projects.content.skills.runecraft)
@@ -50,6 +52,8 @@ dependencies {
     integrationImplementation(projects.content.skills.agility)
     // Fairytale II: the magic essence is made through the real herblore scripts.
     integrationImplementation(projects.content.skills.herblore)
+    // Remote Slayer: the gem, the masters and the rewards through the real scripts.
+    integrationImplementation(projects.content.skills.slayer)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.objPlugin)
@@ -80,4 +84,37 @@ tasks.withType<Test>().configureEach {
 tasks.named<Test>("integration") {
     outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
     outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
+}
+
+// The bug-hunting bot (tools/bot/bot.sh, BotServerTest): a self-contained classpath + the JUnit
+// console launcher under build/bot, uploaded by bot-dist.yml so the laptop never runs gradle for it.
+// Code only: never .data (the bot reads its own copy of the cache).
+val botLauncher by configurations.creating
+dependencies { botLauncher("org.junit.platform:junit-platform-console-standalone:1.13.2") }
+tasks.register("botDist") {
+    dependsOn("integrationClasses")
+    val classpath = sourceSets["integration"].runtimeClasspath
+    val launcher = files(botLauncher)
+    val out = layout.buildDirectory.dir("bot")
+    doLast {
+        val dir = out.get().asFile
+        dir.deleteRecursively()
+        val lib = dir.resolve("lib").apply { mkdirs() }
+        val entries = ArrayList<String>()
+        classpath.files.forEachIndexed { i, f ->
+            when {
+                f.isFile -> {
+                    val name = "${i}_${f.name}"
+                    f.copyTo(lib.resolve(name), overwrite = true)
+                    entries += "lib/$name"
+                }
+                f.isDirectory -> {
+                    f.copyRecursively(dir.resolve("dirs/$i"), overwrite = true)
+                    entries += "dirs/$i"
+                }
+            }
+        }
+        launcher.singleFile.copyTo(dir.resolve("junit-console.jar"), overwrite = true)
+        dir.resolve("classpath.txt").writeText(entries.joinToString("\n") + "\n")
+    }
 }

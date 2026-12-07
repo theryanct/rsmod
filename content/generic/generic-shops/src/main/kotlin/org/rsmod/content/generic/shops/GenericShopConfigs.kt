@@ -2,9 +2,11 @@ package org.rsmod.content.generic.shops
 
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.editors.inv.InvEditor
+import org.rsmod.api.type.refs.currency.CurrencyReferences
 import org.rsmod.api.type.refs.inv.InvReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.game.type.currency.CurrencyType
 import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.inv.InvStackType
 import org.rsmod.game.type.inv.InvType
@@ -14,6 +16,11 @@ import org.rsmod.game.type.obj.ObjType
 object GenericShopInvs : InvReferences() {
     val byName: Map<String, InvType> =
         GenericShopData.shops.map { it.inv }.distinct().associateWith { find(it) }
+}
+
+object GenericShopCurrencies : CurrencyReferences() {
+    val byName: Map<String, CurrencyType> =
+        GenericShopData.shops.map { it.currency }.distinct().associateWith { find(it) }
 }
 
 object GenericShopObjs : ObjReferences() {

@@ -27,6 +27,7 @@ object SlayerVarpBuilds : VarpBuilder() {
         build("slayer_streak")
         build("slayer_task_master")
         build("slayer_gem_given")
+        build("slayer_current_master")
     }
 }
 
@@ -60,6 +61,8 @@ object SlayerVarps : VarpReferences() {
     val master = find("slayer_task_master")
     /** 1 once the free enchanted gem from the first assignment has been given. */
     val gem_given = find("slayer_gem_given")
+    /** Remote Slayer: [SlayerData.Master.id] the player is with (kept between tasks), 0 = none. */
+    val current_master = find("slayer_current_master")
 }
 
 object SlayerSuperiorNpcs : NpcReferences() {

@@ -118,6 +118,42 @@ public enum class Feature(
         declaredCategory = FeatureCategory.Skilling,
     ),
     /**
+     * Authored (not Wiki): a game message to every player when a shooting star lands, naming the
+     * landing region only (the telescope's precision). Stands in for the out-of-game star lists
+     * OSRS players use. Off = find stars the OSRS way (telescope, searching).
+     */
+    StarLandingAlerts(
+        "staralerts",
+        "Star landing alerts",
+        defaultOn = true,
+        slot = 16,
+        declaredCategory = FeatureCategory.Skilling,
+    ),
+    /**
+     * Authored (not Wiki; Ryan): Waterbirth Island Dungeon's door-supports fall to any ranged or
+     * magic hit, from any side. Off = OSRS: your own door's support can't be hit from the front
+     * (another player, or a rune thrownaxe's Chainhit from a side path, knocks it down).
+     */
+    WaterbirthDoorSupports(
+        "waterbirthsupports",
+        "Waterbirth door-supports fall to any hit",
+        defaultOn = true,
+        slot = 19,
+        declaredCategory = FeatureCategory.Combat,
+    ),
+    /**
+     * Authored (not Wiki; Ryan): the enchanted gem's Contact gives the full Slayer master menu from
+     * anywhere (task, cancel, block, rewards, switching masters), and finishing a task assigns the
+     * next one at once. Off = visit masters the OSRS way.
+     */
+    RemoteSlayer(
+        "remoteslayer",
+        "Remote Slayer",
+        defaultOn = true,
+        slot = 18,
+        declaredCategory = FeatureCategory.Combat,
+    ),
+    /**
      * Barrows tunnels as in OSRS: locked doors in a random layout per run, a monster on each door
      * opened, and the chest-room puzzle. Off (default, per Ryan) = every door open, no puzzle.
      */
@@ -392,17 +428,16 @@ public val featureSkillNames: List<String> =
 
 internal object FeatureVarps : VarpReferences() {
     val flags = find("feature_flags")
+    /** Custom varp (65426, ui range): toggle slots 16-31. */
+    val flags2 = find("feature_flags_2")
+
+    fun flagsFor(slot: Int): VarpType = if (slot < 16) flags else flags2
     val slayerPoints = find("feature_slayer_points")
     val minigamePoints = find("feature_minigame_points")
     /** Custom varp (65001, skilling range): the thieving success multiplier in tenths. */
     val thievingSuccess = find("feature_thieving_success")
     /** Custom varp (65813, world range): boss settings, see [BossDifficulty]. */
     val boss = find("feature_boss")
-
-    /** Custom varp (65426, ui range): toggle slots 16-31. */
-    val flags2 = find("feature_flags_2")
-
-    fun flagsFor(slot: Int): VarpType = if (slot < 16) flags else flags2
 
     private val skillXp: List<VarpType> = featureSkillNames.map { find("feature_skillxp_$it") }
 

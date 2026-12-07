@@ -1,0 +1,24 @@
+# Kebbit tracking (OSRS Wiki "Tracking", "Polar kebbit"). Hand-transcribed: the Wiki has no tabular
+# source for trails. Topology (which connector links which nodes) is read from the Wiki trail map
+# File:Polar_Kebbit_Trail_Map.png; loc/varbit names and node tiles are the rev-243 cache's own
+# (hunting_trail_spawn_*/hunting_trail_end_*/hunting_trail_clueN_M + hunting_trail_stateN_M).
+# creature	key	level	xp	low	high	nmin	hide_loc	catch_seq	loot
+# node	key	name	x	z	level	den_loc (- = none)
+# log	key	trail_varbit	connector_loc	node_a	node_b
+# tunnel	key	trail_varbit	connector_loc	node	tunnel_group (a tunnel links any two mouths of its group)
+# Polar: Wiki 30 xp at Hunter 1; "around 93% at level 1, increasing to 100% at level 3" -> low 238,
+# high 1120 (derived so the skilling chart gives 93% at 1 and 100% at 3). N_min 3 (Wiki table).
+creature	polar	1	30	238	1120	3	hunting_trail_end_polar	hunting_noose_polar	bones,huntingbeast_polar_fur,spit_raw_beast_meat
+node	polar	blue	2712	3831	1	hunting_trail_spawn_polar1
+node	polar	red	2716	3827	1	-
+node	polar	green	2708	3819	1	-
+node	polar	yellow	2718	3820	1	hunting_trail_spawn_polar2
+log	polar	hunting_trail_state8_7	hunting_trail_clue8_7	blue	red
+log	polar	hunting_trail_state8_4	hunting_trail_clue8_4	blue	green
+log	polar	hunting_trail_state8_0	hunting_trail_clue8_0	green	yellow
+tunnel	polar	hunting_trail_state8_8	hunting_trail_clue8_8	blue	1
+tunnel	polar	hunting_trail_state8_6	hunting_trail_clue8_6	red	1
+tunnel	polar	hunting_trail_state8_3	hunting_trail_clue8_3	yellow	1
+tunnel	polar	hunting_trail_state8_1	hunting_trail_clue8_1	green	2
+tunnel	polar	hunting_trail_state8_5	hunting_trail_clue8_5	red	2
+tunnel	polar	hunting_trail_state8_2	hunting_trail_clue8_2	yellow	2

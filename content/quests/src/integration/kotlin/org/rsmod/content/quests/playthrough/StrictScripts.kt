@@ -109,6 +109,11 @@ internal object StrictScripts {
             override fun configure() {
                 install(TypeListModule())
                 for (c in classes) install(c.getConstructor().newInstance())
+                // Bound HERE so the probe gets the CHILD injector: a just-in-time ProbeDeps (it
+                // only needs Injector) lands in the parent, whose getInstance can't see these
+                // modules' bindings ("already configured on one or more child injectors"), which
+                // dropped 103 scripts (all combat, spells, POH) from strict worlds and the bot.
+                bind(ProbeDeps::class.java)
             }
         }
     }

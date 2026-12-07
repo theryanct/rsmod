@@ -392,6 +392,8 @@ WIKI_TITLES = {
     "Silverlight": "Silverlight (mounted)",
     "Excalibur": "Excalibur (mounted)",
     "Darklight": "Darklight (mounted)",
+    "Oak Telescope": "Oak telescope",
+    "Teak Telescope": "Teak telescope",
 }
 
 # Per-room page names: the costume room's magic wardrobes share names with the bedroom wardrobes.

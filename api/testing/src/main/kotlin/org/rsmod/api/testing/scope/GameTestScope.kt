@@ -346,6 +346,22 @@ constructor(
         return loaded
     }
 
+    /**
+     * Replaces the main [player] with [loginName] loaded from [copy] (a copied game.db, see
+     * [TestCharacterDatabase.loadMirror]), registered as a login does (the tail of [relog]).
+     */
+    public fun mirrorLogin(copy: java.nio.file.Path, loginName: String): Player {
+        val old = this.player
+        val slot = old.slotId
+        val uuid = old.uuid
+        unregisterPlayer(old)
+        val loaded = characterDatabase.loadMirror(copy, loginName)
+        invMapInit.init(loaded)
+        registerPlayer(loaded.coords, loaded, slot, CaptureClient(), uuid)
+        mainPlayer = loaded
+        return loaded
+    }
+
     public fun Player.setVarp(varp: VarpType, value: Int) {
         VarPlayerIntMapSetter.set(this, varp, value)
     }
