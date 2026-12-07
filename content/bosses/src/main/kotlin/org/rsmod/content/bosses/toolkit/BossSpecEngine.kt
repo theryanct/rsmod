@@ -341,7 +341,8 @@ constructor(
         } finally {
             relocating -= npc
             val cooldown = (special.params["cooldown_ticks"] as? Number)?.toInt() ?: 0
-            relocateCooldown[npc] = mapClock.cycle + cooldown
+            // StandardNpcAccess.mapClock (an Int) shadows the injected MapClock here.
+            relocateCooldown[npc] = mapClock + cooldown
         }
     }
 
