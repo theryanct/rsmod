@@ -23,10 +23,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  * health check), Pitfalls (a horned graahk), Charter (from the Karamja shipyard) and SpecialRocks
  * (a red topaz from Shilo's gem rocks).
  *
+ * "Earn 100% favour in the village of Tai Bwo Wannai." is a stand-in (manager 2026-12-06): helping
+ * Murcaily earns it (MyArmsBigAdventure), as Tai Bwo Wannai Cleanup isn't built.
+ *
  * Here: the medium perk "Access to the underground portion of the Shilo Village mine" (Wiki "Shilo
  * Village mine": the ladder at 2825,2998 shows once the medium reward is claimed, a cache multiloc
  * on atjun_med_reward), and the blocked tasks' stubs (BACKLOG; never credited):
- * - "Earn 100% favour in the village of Tai Bwo Wannai." (Tai Bwo Wannai Cleanup isn't built)
  * - "Charter the Lady of the Waves from Cairn Isle to Port Khazard." (Seravel and the ship aren't built)
  * - "Exchange gems for a machete." (Safta Doc's trade needs the cleanup's trading sticks)
  * - "Chop the vines ...", "Cross the lava ..." and "Climb the stairs within Brimhaven Dungeon."
@@ -40,7 +42,6 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, KaramjaMediumLocs.mine_hole, "Climb-down") { mineDown() }
         onLocOpLabel(locTypes, KaramjaMediumLocs.mine_ladder, "Climb-up") { telejumpNear(MINE_SURFACE, radius = 1) }
-        logger.info { "diary task KaramjaCleanup blocked: Tai Bwo Wannai Cleanup isn't built" }
         logger.info { "diary task KaramjaLadyOfTheWaves blocked: Seravel's tickets and the Lady of the Waves aren't built" }
         logger.info { "diary task KaramjaMachete blocked: Safta Doc's machete trade (Tai Bwo Wannai trading sticks) isn't built" }
         logger.info { "diary task KaramjaVines blocked: Brimhaven Dungeon (Saniboch's entrance, the vines) isn't built" }
