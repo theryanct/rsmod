@@ -16,6 +16,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_abberant_spectre_2'
@@ -23,6 +24,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_abberant_spectre_3'
@@ -30,6 +32,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_abberant_spectre_4'
@@ -37,6 +40,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_aberrantspectre_1_strongholdcave'
@@ -44,6 +48,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_aberrantspectre_2_strongholdcave'
@@ -51,6 +56,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_nechryael'
@@ -5217,6 +5223,7 @@ npc = 'soulbane_final_tolna2'
 examine = 'Is that really Tolna?'
 attack_anim = 3829
 death_anim = 3833
+defend_anim = 3828
 
 [[config]]
 npc = 'soulbane_final_tolna3'
@@ -8326,6 +8333,7 @@ attack_anim = 3467
 defend_sound = 412
 death_anim = 3468
 death_sound = 411
+defend_anim = 1014
 
 [[config]]
 npc = 'duck_female'
@@ -8343,6 +8351,7 @@ attack_anim = 3467
 defend_sound = 412
 death_anim = 3468
 death_sound = 411
+defend_anim = 1014
 
 [[config]]
 npc = 'fairy_godfather2'
@@ -8901,6 +8910,7 @@ attack_anim = 3467
 defend_sound = 412
 death_anim = 3468
 death_sound = 411
+defend_anim = 1014
 
 [[config]]
 npc = 'duck_update_ducklings'
@@ -10229,12 +10239,14 @@ npc = 'dagcave_ranged_boss'
 examine = 'The dagannoth king responsible for the death of the Bukalla.'
 attack_anim = 2855
 death_anim = 2856
+defend_anim = 2852
 
 [[config]]
 npc = 'dagcave_magic_boss'
 examine = 'A legendary dagannoth king, rumoured to fly on the North winds.'
 attack_anim = 2854
 death_anim = 2856
+defend_anim = 2852
 
 [[config]]
 npc = 'dagcave_melee_boss'
@@ -28372,6 +28384,7 @@ npc = 'evil_chicken'
 examine = 'A fowl beast.'
 death_anim = 2301
 attack_anim = 2299
+defend_anim = 2298
 
 [[config]]
 npc = 'macro_shade'
@@ -30447,6 +30460,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'cata_adventurer1'
@@ -33967,6 +33981,7 @@ npc = 'gb_mossgiant'
 examine = 'This is what organic growth looks like!'
 attack_anim = 4658
 death_anim = 4659
+defend_anim = 4657
 
 [[config]]
 npc = 'poh_dogadile_pet'
@@ -35740,6 +35755,7 @@ npc = 'sarachnis_mage_spawn'
 examine = 'Dedicated to protecting its mother.'
 attack_anim = 4410
 death_anim = 8318
+defend_anim = 8320
 
 [[config]]
 npc = 'br_reward_shopkeeper'
@@ -52483,12 +52499,14 @@ npc = 'vmq3_ruins_frost_nagua'
 examine = 'Brittle, cold and shimmering with frost magic.'
 attack_anim = 11530
 slayer_req = 48
+defend_anim = 10999
 
 [[config]]
 npc = 'frost_nagua'
 examine = 'Brittle, cold and shimmering with frost magic.'
 attack_anim = 11530
 slayer_req = 48
+defend_anim = 10999
 
 [[config]]
 npc = 'frostcrab'
