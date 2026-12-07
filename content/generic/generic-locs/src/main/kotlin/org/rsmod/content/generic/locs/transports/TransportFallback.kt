@@ -90,7 +90,7 @@ constructor(
             // 60-Mining door and ladders, loc_transports.tsv; the gold helmet counts too).
             if (row.skills.any { (lvl, skill) -> lvl == MINING_GUILD_LEVEL && skill.equals("mining", ignoreCase = true) }) {
                 val hat = player.worn[Wearpos.Hat.slot]?.id
-                if (hat != null && objTypes[hat].internalName?.startsWith("motherlode_reward_hat") == true) {
+                if (hat != null && objTypes[hat]?.internalName?.startsWith("motherlode_reward_hat") == true) {
                     diaries.complete(player, DiaryTask.FaladorMiningGuildProspector)
                 }
             }
