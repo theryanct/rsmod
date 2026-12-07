@@ -38,8 +38,17 @@ class WildernessDitchWarningTest {
         expectWarningOpen(false)
         expectNear(NORTH, radius = 0)
         // Back south and north again: no second warning (wilderness_ditch_warned remembered).
+        var before = ""
+        server("state before the return jump") { p ->
+            before = "at=${p.coords} delayed=${p.isDelayed} modals=${p.ui.modals.backing} active=${p.activeCoroutine}"
+        }
         locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
-        idle(4)
+        idle(6)
+        server("the return jump lands south") { p ->
+            check(p.coords == SOUTH) {
+                "return jump: at=${p.coords} delayed=${p.isDelayed} modals=${p.ui.modals.backing}; before: $before"
+            }
+        }
         expectNear(SOUTH, radius = 0)
         locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1)
         idle(4)
