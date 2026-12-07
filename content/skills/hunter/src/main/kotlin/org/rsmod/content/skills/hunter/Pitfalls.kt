@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import kotlin.math.abs
 import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hunterLvl
 import org.rsmod.api.player.tools.hasTool
@@ -57,6 +59,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private class Tease(val npc: Npc, val prey: Prey, var refusedPit: Int)
 
@@ -207,6 +210,8 @@ constructor(
         }
         statAdvance(stats.hunter, prey.xp * xpMods.get(player, stats.hunter))
         mes("You've caught a ${prey.title}.")
+        // Western Medium: "Trap a Spined Larupia."
+        if (prey == Prey.Larupia) diaries.complete(player, DiaryTask.WesternLarupia)
     }
 
     /**

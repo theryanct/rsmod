@@ -259,6 +259,11 @@ constructor(
         if ("mine_log_balance1" in shortcut.locs) {
             diaries.complete(player, DiaryTask.KandarinLogShortcut)
         }
+        // Western Medium: "Take the agility shortcut from the Grand Tree to Otto's Grotto." (the
+        // Stronghold rocks, climbed out to the bottom rock's side, 2489,3520)
+        if ("gnome_stronghold_sc_rock_top" in shortcut.locs && end.z >= GNOME_ROCKS_BOTTOM_Z) {
+            diaries.complete(player, DiaryTask.WesternGnomeShortcut)
+        }
         // Falador Easy: "Climb over the western Falador wall." (the crumbling wall, 2935,3355)
         if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
             diaries.complete(player, DiaryTask.FaladorWall)
@@ -318,6 +323,8 @@ constructor(
          * in another map square has no row and must not move the player across the map).
          */
         const val MAX_REACH = 12
+        /** North of the Stronghold rocks' rockfalloff: the bottom rock (2489,3520) side. */
+        const val GNOME_ROCKS_BOTTOM_Z = 3518
 
         const val STEPPING_STONE_ANIM = "human_steppingstonejump"
 

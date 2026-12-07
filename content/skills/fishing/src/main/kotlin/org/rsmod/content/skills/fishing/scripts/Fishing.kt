@@ -269,6 +269,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_bass && c.x in 2830..2866 && c.z in 3416..3440) {
                 diaries.progressPart(player, DiaryTask.KandarinBass, part = 0, parts = 2)
             }
+            // Western Medium: "Fish some Bass on Ape Atoll." (Quest Helper WesternMedium's apeAtoll
+            // zone, 2687-2817 x 2686-2814; its big net spots 0_42_42 and 0_43_42_memberfish)
+            if (catch.fish == fishing_objs.raw_bass && c.level == 0 && c.x in 2687..2817 && c.z in 2686..2814) {
+                diaries.complete(player, DiaryTask.WesternApeBass)
+            }
             // Karamja Easy: "Use the Fishing spots north of the banana plantation." (any catch;
             // authored bounds: Musa Point's spots, 2921-2926 x 3174-3181).
             if (c.x in 2915..2932 && c.z in 3168..3188) {

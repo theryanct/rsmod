@@ -187,6 +187,12 @@ constructor(
         if (ore.isType(mining_objs.gold_ore) && c.level == 0 && c.x in 2300..2430 && c.z in 4925..4990) {
             diaries.complete(player, DiaryTask.FremennikArzinianGold)
         }
+        // Western Medium: "Mine some Gold ore underneath the Grand Tree." (Quest Helper WesternMedium's
+        // strongholdBasement zone, 2431-2499 x 9855-9919; the cache map's gold rocks at 2487-2491 x
+        // 9907-9910)
+        if (ore.isType(mining_objs.gold_ore) && c.level == 0 && c.x in 2431..2499 && c.z in 9855..9919) {
+            diaries.complete(player, DiaryTask.WesternGrandTreeGold)
+        }
         // Varrock Easy: "Mine some Iron in the south-east mining patch near Varrock." (authored
         // bounds: the iron rocks at 3285-3288,3368-3370 and their approach tiles).
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3295 && c.z in 3358..3375) {

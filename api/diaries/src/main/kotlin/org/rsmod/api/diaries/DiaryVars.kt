@@ -91,6 +91,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val western_easy_count = find("western_easy_count")
     val western_easy_complete = find("western_diary_easy_complete")
     val western_easy_reward = find("western_easy_reward")
+    val western_med_count = find("western_med_count")
+    val western_medium_complete = find("western_diary_medium_complete")
+    val western_medium_reward = find("western_medium_reward")
     // Karamja: the cache names its tier flags atjun_* (count is karamja_easy_count).
     val karamja_started = find("atjun_started")
     val karamja_easy_count = find("karamja_easy_count")
@@ -270,7 +273,13 @@ internal object DiaryVars {
                             DiaryVarBits.western_easy_count,
                             DiaryVarBits.western_easy_complete,
                             DiaryVarBits.western_easy_reward,
-                        )
+                        ),
+                    DiaryTier.Medium to
+                        DiaryTierVars(
+                            DiaryVarBits.western_med_count,
+                            DiaryVarBits.western_medium_complete,
+                            DiaryVarBits.western_medium_reward,
+                        ),
                 ),
             DiaryRegion.Lumbridge to
                 mapOf(

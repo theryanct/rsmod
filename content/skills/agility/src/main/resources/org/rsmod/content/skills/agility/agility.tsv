@@ -205,6 +205,10 @@ shortcut	tavelryshortcut	66	25	human_reachforladder	3	2943,3439,0	2946,3439,0
 # Diary-named shortcuts are normal shortcuts at their Wiki level (diaries are never a gate).
 # Troll Stronghold rocks (Wiki: 73, My Arm's Big Adventure): rocks at 2839 and 2843,3693.
 shortcut	diary_troll_climbingrocks	73	0	human_reachforladder	5	2838,3693,0	2844,3693,0	varbit:myarm>=320:My Arm's Big Adventure
+# Tree Gnome Stronghold rocks (Wiki "Rocks (Tree Gnome Stronghold)": 37, 0 xp, The Grand Tree; ids 16534/16535).
+# Cache map: rock_top 2487,3515 inside the Stronghold's north-east corner, rock_bottom 2489,3520 north of it (the
+# rockfalloff locs between); climbs land on the other rock's tile (confirm). The Grand Tree done = varp 160 (GnomeGliders).
+shortcut	gnome_stronghold_sc_rock_top,gnome_stronghold_sc_rock_bottom	37	0	human_reachforladder	4	2487,3515,0	2489,3520,0	varp:grandtree>=160:The Grand Tree
 # Goblin Village tight-gap (Wiki 14): locs at 2927,3522 / 2928,3521, squeezed diagonally (confirm).
 shortcut	burthorpe_diary_shortcut	14	0	railing_squeeze	3	2926,3523,0	2931,3518,0
 # Miscellania stepping stone (Wiki 55) at 2573,3861; the navigator locs mark 2573,3860 and 2574,3861 (confirm).

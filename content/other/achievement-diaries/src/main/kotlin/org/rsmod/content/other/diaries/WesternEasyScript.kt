@@ -55,7 +55,9 @@ constructor(
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val elderGnomeChild by lazy {
-        DiaryTaskmaster(diaries, ELDER_GNOME_CHILD, WesternObjs.western_banner_1, WesternObjs.easy_lamp)
+        // Western Medium's claim: WesternMediumScript.
+        val medium = listOf(WesternMediumScript.WESTERN_MEDIUM_CLAIM)
+        DiaryTaskmaster(diaries, ELDER_GNOME_CHILD, WesternObjs.western_banner_1, WesternObjs.easy_lamp, medium)
     }
 
     override fun ScriptContext.startup() {
@@ -128,7 +130,8 @@ constructor(
 
     /**
      * Rantz's "Claim-arrows" (Transcript:Rantz, "Claiming arrows after completing any tier of
-     * Western Provinces Diary"; Wiki Rantz: 25 ogre arrows a day for the Easy tier). The cache's
+     * Western Provinces Diary"; Wiki Rantz: 25 ogre arrows a day for the Easy tier, 50 for the
+     * Medium tier, Wiki Western Provinces Diary Medium rewards). The cache's
      * `western_rantz_arrows` is the day's claim, cleared by the diary daily reset.
      */
     private suspend fun ProtectedAccess.claimArrows(npc: Npc) {
@@ -145,7 +148,8 @@ constructor(
             startDialogue(npc) { chatNpc(neutral, "No space 'uman. Make some for da stabbies.") }
             return
         }
-        invAdd(inv, WesternObjs.ogre_arrow, EASY_ARROWS)
+        val medium = diaries.tierComplete(player, DiaryRegion.Western, DiaryTier.Medium)
+        invAdd(inv, WesternObjs.ogre_arrow, if (medium) MEDIUM_ARROWS else EASY_ARROWS)
         vars[DailyVarBits.western_rantz_arrows] = 1
         startDialogue(npc) { chatNpc(happy, "Hav' da stabbies. More toe'morrow if you come see Rantz.") }
     }
@@ -155,6 +159,8 @@ constructor(
         const val NOVICE_COMBAT = 40
         /** Wiki Rantz: the Easy tier's daily ogre arrows. */
         const val EASY_ARROWS = 25
+        /** Wiki Western Provinces Diary, Medium rewards: 50 ogre arrows a day. */
+        const val MEDIUM_ARROWS = 50
 
         /** Transcript:Elder Gnome child (the Easy pages; other tiers' text for the rewards menu). */
         val ELDER_GNOME_CHILD =
