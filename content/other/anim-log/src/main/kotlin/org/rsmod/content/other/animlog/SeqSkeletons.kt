@@ -53,11 +53,15 @@ class SeqSkeletons(private val cache: Cache, private val seqs: Map<Int, Unpacked
         val buf =
             when {
                 keyframe -> cache.read(KEYFRAMES, seq.keyframeSet ushr 16, seq.keyframeSet and 0xFFFF)
+                // SeqTypeDecoder's names are swapped vs the cache: op 1 stores the frame FILE ids
+                // first, then the GROUP ids (frame id = group << 16 | file), and the decoder reads
+                // the first array into frameGroup. So frameIndex holds the group, frameGroup the
+                // file (b147: every read hit the wrong group -> FileNotFoundException).
                 seq.frameGroup.isNotEmpty() ->
                     cache.read(
                         ANIMS,
-                        seq.frameGroup[0].toInt() and 0xFFFF,
                         seq.frameIndex[0].toInt() and 0xFFFF,
+                        seq.frameGroup[0].toInt() and 0xFFFF,
                     )
                 else -> return NO_SEQ
             }
