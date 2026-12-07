@@ -54,6 +54,8 @@ internal object ConstructionSpots : SpotanimReferences() {
 
 internal object ConstructionComponents : ComponentReferences() {
     val house_teleport = find("magic_spellbook:teleport_to_your_house")
+    val options_tele_on = find("poh_options:tele_on")
+    val options_tele_off = find("poh_options:tele_off")
 }
 
 /** Saved per character. PR1's parlour varp is world's (65770); PR2's are skilling's 65609+. */
@@ -72,6 +74,10 @@ internal object ConstructionVarpBuilds : VarpBuilder() {
         build("poh_nexus_destinations_2")
         // P2a: the estate agent's house town (bits 0-3) and style (4-7). Skilling 65696.
         build("poh_house_location")
+        // House Options "Teleport Inside" (1 = off: Teleport to House lands outside). Skilling
+        // 65502. Not the cache's poh_tele_toggle: its varp (cws_var_3) shares bits the client
+        // may set itself (magic filters), which a server write would wipe.
+        build("poh_teleport_outside")
     }
 }
 
@@ -87,6 +93,7 @@ internal object ConstructionVarps : VarpReferences() {
     val layout = (1..LAYOUT_VARPS).map { find("poh_layout_$it") }
     val furniture = (1..ConstructionData.MAX_SLOTS).map { find("poh_room_furniture_$it") }
     val floors = (1..FLOOR_VARPS).map { find("poh_room_floor_$it") }
+    val teleport_outside = find("poh_teleport_outside")
 }
 
 internal const val FLOOR_VARPS = 3
