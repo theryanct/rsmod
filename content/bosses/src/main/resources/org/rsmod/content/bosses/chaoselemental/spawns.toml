@@ -1,0 +1,6 @@
+# Chaos Elemental west of the Rogues' Castle (Wiki LocLine pin 3261,3927, Wilderness level 50).
+# The boss module owns this spawn.
+
+[[spawn]]
+npc = 'chaoselemental'
+coords = '0_50_61_61_23'

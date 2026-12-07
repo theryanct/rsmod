@@ -102,6 +102,7 @@ public object BossSpecFiles {
             "artio",
             "venenatis",
             "spindel",
+            "chaos_elemental",
         )
 }
 
