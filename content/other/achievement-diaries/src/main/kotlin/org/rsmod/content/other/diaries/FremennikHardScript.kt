@@ -14,11 +14,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  * defence), Thieving (Keldagrim gem stall), Mining (5 adamantite on Jatizso) and BlastFurnace (the
  * foreman's free permission).
  *
+ * "Obtain 100% support from your kingdom subjects." is completed by Managing Miscellania
+ * (content/quests throneofmiscellania/ManagingMiscellania.kt) when `misc_approval` reaches 127.
+ *
  * Blocked (logged at startup):
  * - "Craft a Neitiznot shield on Neitiznot." needs The Fremennik Isles (Mawnis Burowgar teaches
  *   it), not built.
- * - "Obtain 100% support from your kingdom subjects." needs Managing Miscellania (the kingdom's
- *   approval rating), not built.
  * - "Teleport to Waterbirth Island." is a Lunar spell (Lunar Diplomacy, not built); the hook is in
  *   place for when the spellbook is reachable.
  */
@@ -27,7 +28,6 @@ class FremennikHardScript : PluginScript() {
 
     override fun ScriptContext.startup() {
         logger.info { "diary task Fremennik Hard Neitiznot shield blocked: The Fremennik Isles isn't built" }
-        logger.info { "diary task Fremennik Hard 100% Miscellania support blocked: Managing Miscellania isn't built" }
         logger.info { "diary perk Fremennik Hard lyre Waterbirth teleport / Rellekka rooftop xp blocked: not built" }
     }
 
