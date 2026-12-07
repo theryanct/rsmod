@@ -81,6 +81,35 @@ class WildernessDitchWarningTest {
         expectNear(SOUTH, radius = 0)
     }
 
+    /**
+     * Strict mode (the real map's locs and collision, real walking, no harness teleports), as Ryan
+     * played it: a first-time crossing from the south walks up, warns, Yes jumps north; then a
+     * walk-up from the north side jumps back south without a second warning.
+     */
+    @Test
+    fun GameTestState.`strict - a real walk-up warns from the south, crosses, and walks back over from the north`() {
+        PlaythroughMode.reset()
+        PlaythroughMode.strict = true
+        try {
+            ditch {
+                standAt(SOUTH.translate(0, -4), teleport = true)
+                locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, side = Side.South, settle = false)
+                expectWarningOpen(true)
+                pauseButton("wilderness_warningscreen:universe", 1)
+                idle(4)
+                expectWarningOpen(false)
+                expectNear(NORTH, radius = 0)
+                standAt(NORTH.translate(0, 4))
+                locOp("ditch_wilderness_cover", "Cross", near = DITCH, radius = 1, side = Side.North)
+                idle(4)
+                expectWarningOpen(false)
+                expectNear(SOUTH, radius = 0)
+            }
+        } finally {
+            PlaythroughMode.reset()
+        }
+    }
+
     private companion object {
         /** Ryan's tile from the 12-06 report (0_48_55_30_0), south of the Edgeville ditch. */
         val SOUTH = CoordGrid(3102, 3520, 0)
