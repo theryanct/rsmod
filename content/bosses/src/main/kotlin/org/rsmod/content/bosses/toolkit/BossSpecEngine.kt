@@ -156,18 +156,23 @@ constructor(
                         (p["message"] as? String)?.let { target.mes(it) }
                     }
                 }
-                // Chaos Elemental's Confusion: the player lands on a free tile `min`-`max` tiles
-                // away, farther from the boss than before (Wiki: "somewhere nearby, away from it").
-                "player_teleport" -> {
-                    val min = (p["min"] as? Number)?.toInt() ?: 2
-                    val max = (p["max"] as? Number)?.toInt() ?: 5
-                    val dest = awayTile(npc, target.coords, min, max) ?: continue
-                    PathingEntityCommon.telejump(target, collision, dest)
-                    (p["message"] as? String)?.let { target.mes(it) }
-                }
+                "player_teleport" -> playerTeleport(npc, target, special)
                 "unequip" -> unequip(target, special)
             }
         }
+    }
+
+    /**
+     * Chaos Elemental's Confusion: the player lands on a free tile `min`-`max` tiles away, farther
+     * from the boss than before (Wiki: "somewhere nearby, away from it").
+     */
+    private fun playerTeleport(npc: Npc, target: Player, special: SpecSpecial) {
+        val p = special.params
+        val min = (p["min"] as? Number)?.toInt() ?: 2
+        val max = (p["max"] as? Number)?.toInt() ?: 5
+        val dest = awayTile(npc, target.coords, min, max) ?: return
+        PathingEntityCommon.telejump(target, collision, dest)
+        (p["message"] as? String)?.let { target.mes(it) }
     }
 
     /**
@@ -304,6 +309,7 @@ constructor(
                 "aoe_tiles" -> aoeTiles(npc, target, resolved)
                 "aoe_target" -> aoeTarget(target, resolved)
                 "unequip" -> unequip(target, resolved)
+                "player_teleport" -> playerTeleport(npc, target, resolved)
             }
         }
     }
@@ -516,6 +522,11 @@ constructor(
                     }
                 Triple(a, choice, a.style.startsWith("melee") || a.range <= 1)
             }
+        // `skip_if_inv_full` specials are never chosen into a full pack (Wiki Chaos Elemental
+        // strategies: inventory-blocking food makes it "never use its Madness attack").
+        val skipWhenFull =
+            spec.attacks.filter { a -> spec.specials.firstOrNull { it.name == a.special }?.params?.get("skip_if_inv_full") == true }
+                .map { it.name }.toSet()
         NpcAttackChoosers.register(spec.npc.main) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             val reach = NpcAttackChoosers.meleeReach(npc, target)
@@ -527,7 +538,8 @@ constructor(
                 choices.filter {
                     (!it.third || reach) &&
                         (it.first.whenForm == null || it.first.whenForm == form) &&
-                        !(cooling && it.first.special != null)
+                        !(cooling && it.first.special != null) &&
+                        !(it.first.name in skipWhenFull && target.inv.freeSpace() == 0)
                 }
             if (usable.isEmpty()) return@register null
             BossSpecEngine.forceSpecial?.let { forced -> usable.firstOrNull { it.first.special == forced }?.let { return@register it.second } }
