@@ -256,6 +256,14 @@ public enum class DiaryRegion(
         // Authored (not Wiki).
         "Speak to the Lesser Fanatic in Edgeville to claim your reward.",
         areaIndex = 9,
+    ),
+    // areaIndex 7: diary_completion_info (2200) reads morytania_easy_count in the 8th case block,
+    // between Lumbridge (6) and Varrock (8) in the game's diary order.
+    Morytania(
+        "Morytania",
+        // Authored (not Wiki).
+        "Speak to Le-Sabrè near Canifis to claim your reward.",
+        areaIndex = 7,
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
@@ -389,7 +397,19 @@ public enum class DiaryTask(
     WildernessSpiderEggs(DiaryRegion.Wilderness, DiaryTier.Easy, 9, "Collect 5 Red spiders' eggs from the Wilderness."),
     WildernessIron(DiaryRegion.Wilderness, DiaryTier.Easy, 10, "Mine some Iron ore in the Wilderness."),
     WildernessAbyss(DiaryRegion.Wilderness, DiaryTier.Easy, 11, "Have the Mage of Zamorak teleport you to the Abyss."),
-    WildernessTeamCape(DiaryRegion.Wilderness, DiaryTier.Easy, 12, "Equip any team cape in the Wilderness.");
+    WildernessTeamCape(DiaryRegion.Wilderness, DiaryTier.Easy, 12, "Equip any team cape in the Wilderness."),
+    // Morytania Easy (Wiki order; real bits 1-11 per Quest Helper MorytaniaEasy).
+    MorytaniaSnelm(DiaryRegion.Morytania, DiaryTier.Easy, 1, "Craft any Snelm from scratch in Morytania."),
+    MorytaniaThinSnail(DiaryRegion.Morytania, DiaryTier.Easy, 2, "Cook a thin Snail on the Port Phasmatys range."),
+    MorytaniaMazchna(DiaryRegion.Morytania, DiaryTier.Easy, 3, "Get a slayer task from the Slayer Master in Canifis."),
+    MorytaniaBanshee(DiaryRegion.Morytania, DiaryTier.Easy, 4, "Kill a Banshee in the Slayer Tower."),
+    MorytaniaSbott(DiaryRegion.Morytania, DiaryTier.Easy, 5, "Have Sbott in Canifis tan something for you."),
+    MorytaniaSwamp(DiaryRegion.Morytania, DiaryTier.Easy, 6, "Enter Mort Myre Swamp."),
+    MorytaniaGhoul(DiaryRegion.Morytania, DiaryTier.Easy, 7, "Kill a Ghoul."),
+    MorytaniaScarecrow(DiaryRegion.Morytania, DiaryTier.Easy, 8, "Place a Scarecrow in the Morytania flower patch."),
+    MorytaniaEctofuntus(DiaryRegion.Morytania, DiaryTier.Easy, 9, "Offer some bonemeal at the Ectofuntus."),
+    MorytaniaWerewolf(DiaryRegion.Morytania, DiaryTier.Easy, 10, "Kill a werewolf in its human form using the Wolfbane Dagger."),
+    MorytaniaGrotto(DiaryRegion.Morytania, DiaryTier.Easy, 11, "Restore your prayer points at the nature altar.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =
