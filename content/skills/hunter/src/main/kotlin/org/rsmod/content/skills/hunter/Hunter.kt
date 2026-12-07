@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import kotlin.math.abs
 import kotlin.math.min
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -73,6 +75,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val npcInteractions: NpcInteractions,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private enum class State {
         Laid,
@@ -251,6 +254,10 @@ constructor(
             }
             statAdvance(stats.hunter, creature.xp * xpMods.get(player, stats.hunter))
             mes("You've caught a ${creature.title.lowercase()}.")
+            // Desert Easy: "Catch a Golden Warbler."
+            if (creature.title.equals(GOLDEN_WARBLER, ignoreCase = true)) {
+                diaries.complete(player, DiaryTask.DesertWarbler)
+            }
         }
         invAddOrDrop(objRepo, (trap?.kind ?: trapKindOf(loc)).item())
         if (trap?.state == State.Caught && creature != null) {
@@ -298,6 +305,7 @@ constructor(
     }
 
     private companion object {
+        const val GOLDEN_WARBLER = "Golden warbler"
         val TRAP_OPS = listOf("Check", "Dismantle", "Take", "Reset")
         const val MAX_TRAPS = 5
         const val MAX_TRIES = 10

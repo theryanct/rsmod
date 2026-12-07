@@ -141,6 +141,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.MorytaniaEctofuntus, "notOfferBonemeal", 9, "Ectofuntus"),
             Row(DiaryTask.MorytaniaWerewolf, "notKillWerewolf", 10, "werewolf"),
             Row(DiaryTask.MorytaniaGrotto, "notRestorePrayer", 11, "nature altar"),
+            // QH DesertEasy (DESERT_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.DesertWarbler, "notGoldWarbler", 1, "Golden Warbler"),
+            Row(DiaryTask.DesertClay, "notFiveClay", 2, "clay"),
+            Row(DiaryTask.DesertKalphiteHive, "notEnterKalph", 3, "Kalphite Hive"),
+            Row(DiaryTask.DesertRobes, "notEnterDesert", 4, "desert robes"),
+            Row(DiaryTask.DesertVulture, "notKillVulture", 5, "Vulture"),
+            Row(DiaryTask.DesertNardahHerb, "notNardahHerb", 6, "Nardah Herbalist"),
+            Row(DiaryTask.DesertPotatoCacti, "notCollectCacti", 7, "Potato Cacti"),
+            Row(DiaryTask.DesertArtefact, "notSellArtefact", 8, "Simon Templeton"),
+            Row(DiaryTask.DesertSarcophagus, "notOpenSarc", 9, "Sarcophagus"),
+            Row(DiaryTask.DesertCactus, "notCutCactus", 10, "cactus"),
+            Row(DiaryTask.DesertCarpet, "notMagicCarpet", 11, "magic carpet"),
         )
 
     @Test
@@ -203,7 +215,7 @@ class DiaryTaskBitsTest {
                 DiaryRegion.Karamja to 0, DiaryRegion.Ardougne to 1, DiaryRegion.Falador to 2,
                 DiaryRegion.Fremennik to 3, DiaryRegion.Kandarin to 4, DiaryRegion.Lumbridge to 6,
                 DiaryRegion.Varrock to 8, DiaryRegion.Wilderness to 9, DiaryRegion.Kourend to 11,
-                DiaryRegion.Morytania to 7,
+                DiaryRegion.Morytania to 7, DiaryRegion.Desert to 5,
             )
         for (region in DiaryRegion.entries) {
             expected[region]?.let { assertEquals(it, region.areaIndex, "$region areaIndex") }
@@ -217,5 +229,6 @@ class DiaryTaskBitsTest {
         assertEquals(12, DiaryTask.of(DiaryRegion.Wilderness, DiaryTier.Easy).size)
         // diary_completion_info: morytania_easy_count, then iconst 11.
         assertEquals(11, DiaryTask.of(DiaryRegion.Morytania, DiaryTier.Easy).size)
+        assertEquals(11, DiaryTask.of(DiaryRegion.Desert, DiaryTier.Easy).size)
     }
 }
