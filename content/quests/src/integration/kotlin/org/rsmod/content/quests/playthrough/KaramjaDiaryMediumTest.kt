@@ -11,6 +11,8 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.areas.misc.brimhavendungeon.BrimhavenDungeon
+import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.KaramjaMediumScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
@@ -305,7 +307,83 @@ class KaramjaDiaryMediumTest {
         expectNear(MINE_HOLE, 3)
     }
 
+    @Test
+    fun GameTestState.`saniboch takes 875 coins for one visit`() = task(BrimhavenDungeon::class) {
+        give("coins", 875)
+        npcOp("tribesman_doorman", "Pay", options = listOf("Yes"), at = SANIBOCH)
+        expectVarbit("karam_dungeon_entryfee", 1)
+        expectNotCarrying("coins")
+    }
+
+    @Test
+    fun GameTestState.`24 chopping a vine deeper into brimhaven dungeon`() = task(BrimhavenDungeon::class) {
+        setLevel("woodcutting", 10)
+        give("bronze_axe")
+        standAt(VINE1_OUTER, teleport = true)
+        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1)
+        idle(6)
+        expectNear(VINE1_INNER, 0)
+        expectMedium(DiaryTask.KaramjaVines, "atjun_med_shilo_vines")
+    }
+
+    @Test
+    fun GameTestState.`the vines need an axe going in but not going out`() = task(BrimhavenDungeon::class) {
+        setLevel("woodcutting", 99)
+        standAt(VINE1_OUTER, teleport = true)
+        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1)
+        idle(6)
+        expectNear(VINE1_OUTER, 0)
+        standAt(VINE1_INNER, teleport = true)
+        locOp("karam_dungeon_vineblocking1", "Chop-down", near = VINE1, radius = 1)
+        idle(4)
+        expectNear(VINE1_OUTER, 0)
+        expectVarbit("atjun_med_shilo_vines", 0)
+    }
+
+    @Test
+    fun GameTestState.`25 crossing the lava stepping stones`() = task(BrimhavenDungeon::class) {
+        setLevel("agility", 12)
+        standAt(STONES_NORTH, teleport = true)
+        locOp("karam_dungeon_stone1", "Jump-from", near = STONE1, radius = 1)
+        idle(20)
+        expectNear(STONES_SOUTH, 0)
+        expectMedium(DiaryTask.KaramjaLava, "atjun_med_shilo_lava")
+    }
+
+    @Test
+    fun GameTestState.`the lava stones need 12 agility from the north`() = task(BrimhavenDungeon::class) {
+        setLevel("agility", 11)
+        standAt(STONES_NORTH, teleport = true)
+        locOp("karam_dungeon_stone1", "Jump-from", near = STONE1, radius = 1)
+        idle(6)
+        expectNear(STONES_NORTH, 0)
+        expectVarbit("atjun_med_shilo_lava", 0)
+    }
+
+    @Test
+    fun GameTestState.`26 climbing the stairs in brimhaven dungeon`() = task(TransportFallback::class) {
+        standAt(STAIRS_FOOT, teleport = true)
+        locOp("karam_dungeon_cavestairs", "Walk-up", near = STAIRS, radius = 2)
+        idle(4)
+        expectNear(STAIRS_TOP, 1)
+        expectMedium(DiaryTask.KaramjaStairs, "atjun_med_shilo_stairs")
+    }
+
     private companion object {
+        /** World spawns (npcs_members_infobox.toml) tribesman_doorman. */
+        val SANIBOCH = CoordGrid(2744, 3152, 0)
+        /** Cache karam_dungeon_vineblocking1; its loc_transports.tsv row 2689 -> 2691 (out). */
+        val VINE1 = CoordGrid(2690, 9564, 0)
+        val VINE1_INNER = CoordGrid(2689, 9564, 0)
+        val VINE1_OUTER = CoordGrid(2691, 9564, 0)
+        /** Cache karam_dungeon_stone1 (north); BrimhavenDungeon.STONE_PATH's ends. */
+        val STONE1 = CoordGrid(2649, 9561, 0)
+        val STONES_NORTH = CoordGrid(2649, 9562, 0)
+        val STONES_SOUTH = CoordGrid(2647, 9557, 0)
+        /** Cache karam_dungeon_cavestairs at 2648,9592; loc_transports.tsv 2649,9591 -> 2643,9595,2. */
+        val STAIRS = CoordGrid(2648, 9592, 0)
+        val STAIRS_FOOT = CoordGrid(2649, 9591, 0)
+        val STAIRS_TOP = CoordGrid(2643, 9595, 2)
         /** MyArmsBigAdventurePlaythroughTest's Murcaily spawn (toml). */
         val MURCAILY = CoordGrid(0, 44, 48, 0, 12)
         const val WRECKED = 8
