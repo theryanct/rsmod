@@ -70,7 +70,8 @@ class PohSuperiorGardenTest {
         val storeA = findNear(centre, "poh_workshop_3a", 6) ?: error("no tool store hotspot a in the workshop ${messages()}")
         val storeB = findNear(centre, "poh_workshop_3b", 6) ?: error("no tool store hotspot b in the workshop ${messages()}")
         give(TOOLS + listOf("plank_oak" to 2))
-        standAt(storeA.coords.translate(0, -1))
+        // Tool stores are wall decoration: built from the hotspot's own tile, facing the wall.
+        standAt(storeA.coords)
         openFurnitureMenu { op(5, storeA) }
         resumeFurniture(1)
         idle(4)

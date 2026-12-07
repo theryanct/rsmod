@@ -25,6 +25,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.region.zone.RegionZoneCopy
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.IfButtonOp
+import org.rsmod.game.type.interf.InterfaceType
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -104,7 +105,11 @@ class HouseTeleportTest {
         runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
             val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
             val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
-            fun option(name: String) = clickOption(name)
+            fun option(name: String) =
+                clickOption(
+                    cacheTypes.components.values.first { it.internalName == name },
+                    cacheTypes.interfaces.values.first { it.internalName == "poh_options" },
+                )
             allocZoneCollision(START)
             allocZoneCollision(RIMMINGTON_OUTSIDE)
             option("poh_options:tele_off")
@@ -126,7 +131,11 @@ class HouseTeleportTest {
             val button = cacheTypes.components.values.first { it.internalName == HOUSE_SPELL }
             val runes = RUNES.map { rune -> cacheTypes.objs.values.first { it.internalName == rune } }
             val buildMode = cacheTypes.varbits.values.first { it.internalName == "poh_building_mode" }
-            fun option(name: String) = clickOption(name)
+            fun option(name: String) =
+                clickOption(
+                    cacheTypes.components.values.first { it.internalName == name },
+                    cacheTypes.interfaces.values.first { it.internalName == "poh_options" },
+                )
             allocZoneCollision(START)
             allocZoneCollision(RIMMINGTON_OUTSIDE)
             castHouse(button, IfButtonOp.Op1, runes)
@@ -148,9 +157,7 @@ class HouseTeleportTest {
      * side modal (Settings > House Options), so a click is a modal If3Button. Opens them the way
      * the settings button does and sends the client's packet through the real handler.
      */
-    private fun GameTestScope.clickOption(name: String) {
-        val component = cacheTypes.components.values.first { it.internalName == name }
-        val options = cacheTypes.interfaces.values.first { it.internalName == "poh_options" }
+    private fun GameTestScope.clickOption(component: ComponentType, options: InterfaceType) {
         if (!player.ui.containsModal(options)) {
             player.ifOpenSide(options, eventBus)
             advance(ticks = 1)
