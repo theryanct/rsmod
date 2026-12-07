@@ -289,6 +289,7 @@ constructor(
             when (resolved.effect) {
                 "charge" -> charge(npc, target, resolved)
                 "aoe_tiles" -> aoeTiles(npc, target, resolved)
+                "aoe_target" -> aoeTarget(target, resolved)
             }
         }
     }
@@ -334,6 +335,30 @@ constructor(
         if (dx != 0 && dz != 0) tiles += sw.translate(if (dx > 0) size else -1, if (dz > 0) size else -1)
         // Both slams also hit the tiles under him.
         for (x in 0 until size) for (z in 0 until size) tiles += sw.translate(x, z)
+        damagePlayersOn(npc, tiles, special)
+    }
+
+    /**
+     * Projectiles thrown at the ground (Crazy archaeologist's Rain of knowledge, Chaos Fanatic's
+     * explosion): one lands on the target's tile at the throw, the rest on random tiles within
+     * `spread` of it; after `land_ticks` each damages players within `radius` (1 = 3x3). Players who
+     * move off the marked tiles in time take nothing.
+     */
+    private suspend fun StandardNpcAccess.aoeTarget(target: Player, special: SpecSpecial) {
+        val p = special.params
+        val count = (p["count"] as? Number)?.toInt() ?: 3
+        val spread = (p["spread"] as? Number)?.toInt() ?: 2
+        val radius = (p["radius"] as? Number)?.toInt() ?: 1
+        val landTicks = (p["land_ticks"] as? Number)?.toInt() ?: AOE_LAND_TICKS
+        val rng = this@BossSpecEngineScript.random
+        val from = target.coords
+        val landings = ArrayList<CoordGrid>()
+        landings += from
+        repeat(count - 1) { landings += from.translate(rng.of(-spread, spread), rng.of(-spread, spread)) }
+        animNamed(npc, p["anim"])
+        delay(landTicks)
+        val tiles = HashSet<CoordGrid>()
+        for (c in landings) for (dx in -radius..radius) for (dz in -radius..radius) tiles += c.translate(dx, dz)
         damagePlayersOn(npc, tiles, special)
     }
 
@@ -447,11 +472,13 @@ constructor(
     }
 
     private companion object {
+        /** Authored (Wiki: "slow-moving"): ticks from the throw to the landing. */
+        const val AOE_LAND_TICKS = 4
         val BUILT_EFFECTS =
             setOf(
                 "burrow", "teleport", "heal", "charge", "aoe_tiles",
                 "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze",
-                "player_teleport", "unequip",
+                "player_teleport", "unequip", "aoe_target",
             )
         val BUILT_TRIGGERS =
             setOf("on_hit_chance", "hp_between", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "passive")

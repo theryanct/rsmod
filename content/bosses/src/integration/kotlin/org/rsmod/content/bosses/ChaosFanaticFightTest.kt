@@ -12,6 +12,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -21,6 +22,7 @@ import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -41,7 +43,8 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * The Chaos Fanatic (specs/chaos_fanatic.toml) with the real combat scripts: his disarm (unequip,
  * weapon slot only) moves the wielded weapon into a free slot and leaves the rest worn. The
- * special is forced on through [BossSpecEngine.alwaysTrigger].
+ * special is forced on through [BossSpecEngine.alwaysTrigger]. The explosion (aoe_target) lands on
+ * the player's tile at the throw: standing still is hit, stepping away is not.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ChaosFanaticFightTest {
@@ -66,6 +69,47 @@ class ChaosFanaticFightTest {
             assertTrue(player.worn[Wearpos.RightHand.slot] == null) { "still wielding ${player.worn[Wearpos.RightHand.slot]}" }
             assertTrue(player.worn[Wearpos.Hat.slot] != null) { "the helm was taken too" }
             assertTrue(player.inv.count { it != null } == 1) { "the sword is not in the pack: ${player.inv.filterNotNull()}" }
+        }
+
+    @Test
+    fun GameTestState.`the explosion hits a player who stays on the marked tile`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            // Protect from Magic blocks his red bolts, so only the explosion (typeless) can hurt.
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+            BossSpecEngine.fired.clear()
+            BossSpecEngine.alwaysTrigger = true
+            try {
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
+                    "no explosion hit a player standing still; ${state(boss)} fired=${BossSpecEngine.fired}"
+                }
+            } finally {
+                BossSpecEngine.alwaysTrigger = false
+            }
+            assertTrue("chaos_fanatic:explosion" in BossSpecEngine.fired) { "fired=${BossSpecEngine.fired}" }
+        }
+
+    @Test
+    fun GameTestState.`stepping off the marked tiles dodges the explosion`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+            BossSpecEngine.fired.clear()
+            BossSpecEngine.alwaysTrigger = true
+            try {
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ "chaos_fanatic:explosion" in BossSpecEngine.fired }, timeoutTicks = FIGHT_TICKS) {
+                    "the explosion never fired; ${state(boss)} fired=${BossSpecEngine.fired}"
+                }
+            } finally {
+                BossSpecEngine.alwaysTrigger = false
+            }
+            // Every landing is within spread 2 (+ radius 1) of the thrown-at tile: 6 tiles is clear.
+            player.placeAt(player.coords.translate(0, DODGE))
+            val hp = player.hitpoints
+            advance(ticks = LAND_WAIT)
+            assertTrue(player.hitpoints == hp) { "hit after dodging ($hp -> ${player.hitpoints}); ${state(boss)}" }
         }
 
     private fun GameTestScope.setUp(): Npc {
@@ -106,6 +150,8 @@ class ChaosFanaticFightTest {
         const val PLAYER_HP = 99
         const val GAP = 3
         const val FIGHT_TICKS = 40
+        const val DODGE = 6
+        const val LAND_WAIT = 8
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
