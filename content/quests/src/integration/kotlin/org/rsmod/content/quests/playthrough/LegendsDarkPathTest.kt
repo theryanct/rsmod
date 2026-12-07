@@ -1,0 +1,62 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.legends.LegendsQuest
+import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.map.CoordGrid
+
+/**
+ * Legends' Quest's Dark Path (focused: set up from Echned's bargain; the full Light Path run is
+ * [LegendsQuestPlaythroughTest]).
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class LegendsDarkPathTest {
+    /**
+     * The Dark Path (Quick guide's "short path"), from Echned's bargain: the blue hat raises
+     * Viyeldi, the dark dagger slays him, Echned takes the glowing dagger and shows his true face;
+     * at the totem the three corrupted heroes rise before Nezikchened's last stand.
+     */
+    @Test
+    fun GameTestState.`legends quest - the dark path`() =
+        runPlaythrough(
+            playthrough(LEGENDS_QUEST, LegendsQuest::class) {
+                setVarp("legendsquest", LegendsQuest.BARGAINED)
+                give("deathdagger")
+                standAt(BLUE_HAT, teleport = true)
+                pickUp("viyeldihat", near = BLUE_HAT, radius = 2)
+                useOnNpc("deathdagger", "viyeldi", at = BLUE_HAT, scripted = true)
+                expectCarrying("deathdaggerdone")
+                standAt(SOURCE_STAND, teleport = true)
+                npcOp("boulder_legends", "Push", at = SOURCE_BOULDER)
+                killSpawned("nezikchened", near = SOURCE_STAND, radius = 10)
+                expectState(LegendsQuest.SOURCE_FREED)
+                expectNotCarrying("deathdaggerdone")
+                // On to the totem (the tree is the Light Path test's): the heroes rise first.
+                setVarp("legendsquest", LegendsQuest.POOL_RESTORED)
+                give("thtotempole")
+                standAt(OLD_TOTEM_STAND, teleport = true)
+                useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
+                for (hero in listOf("san_tojalon", "irvig_senay", "ranalph_devere")) {
+                    killSpawned(hero, near = OLD_TOTEM, radius = 10)
+                }
+                killSpawned("nezikchened", near = OLD_TOTEM, radius = 10)
+                expectState(LegendsQuest.DEMON_SLAIN)
+                useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
+                expectCarrying("thtotempolegift")
+            }
+        )
+
+    private companion object {
+        val SOURCE_STAND = CoordGrid(2391, 4681, 0)
+        /** QH pushBoulder 2393,4679 (the Wiki's south boulder 2392,4678). */
+        val SOURCE_BOULDER = CoordGrid(2392, 4678, 0)
+        /** QH useTotemOnTotem 2852,2917 (the old totem just east of the pool). */
+        val OLD_TOTEM = CoordGrid(2852, 2917, 0)
+        val OLD_TOTEM_STAND = CoordGrid(2853, 2916, 0)
+        /** The blue hat's world spawn (objs.toml 0_37_73_11_40; QH pickUpHat 2379,4712). */
+        val BLUE_HAT = CoordGrid(2379, 4712, 0)
+    }
+}
