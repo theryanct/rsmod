@@ -13,6 +13,7 @@ import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.locs.water.WaterSources
+import org.rsmod.content.generic.npcs.ducks.Ducks
 import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.FaladorEasyScript
@@ -21,9 +22,9 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.skills.agility.Agility
+import org.rsmod.content.skills.mining.scripts.Motherlode
 import org.rsmod.content.skills.runecraft.Runecraft
 import org.rsmod.content.skills.smithing.scripts.Smithing
-import org.rsmod.content.skills.mining.scripts.Motherlode
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -211,8 +212,10 @@ class FaladorDiaryEasyTest {
     }
 
     @Test
-    fun GameTestState.`5 killing a duck in falador park`() = task {
-        npcKilled("duck", at = PARK_POND)
+    fun GameTestState.`5 killing a duck in falador park`() = task(Ducks::class) {
+        // A real fight's death (hit -> the Ducks death queue), on the world-spawned park duck: the
+        // kill event the diary counts comes from that path (Ryan b144: it never ticked live).
+        kill("duck", at = PARK_POND)
         expectOnlyBit(5)
     }
 
@@ -237,8 +240,8 @@ class FaladorDiaryEasyTest {
 
     /** Ryan (b142): the park's on-land drake/duck (other npc types) did not tick the task. */
     @Test
-    fun GameTestState.`5 killing the park's on-land drake counts too`() = task {
-        npcKilled("duck_update_on_land_drake", at = PARK_DRAKE)
+    fun GameTestState.`5 killing the park's on-land drake counts too`() = task(Ducks::class) {
+        kill("duck_update_on_land_drake", at = PARK_DRAKE)
         expectOnlyBit(5)
     }
 

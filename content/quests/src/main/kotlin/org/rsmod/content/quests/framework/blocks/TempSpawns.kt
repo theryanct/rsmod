@@ -27,8 +27,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * - one live spawn per (player uid, key); [spawn] is idempotent (returns the live one);
  * - `onKilled` runs for the OWNER, once, when the npc dies through `deathWithDrops`
- *   (NpcKilledEvent). A type that dies via `deathNoDrops` or a custom death queue never reports
- *   a kill: handle that death yourself;
+ *   or `deathNoDrops` (NpcKilledEvent). A type with its own death queue that calls neither never
+ *   reports a kill: handle that death yourself;
  * - `onGone` runs once if it despawned unkilled, noticed on the next [active]/[spawn] call. The
  *   NpcRepository guard defers deleting a hurt, interacting temp npc, so it can come later than
  *   the lifetime (never mid-fight);
