@@ -17,6 +17,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.dragonslayer.DragonSlayer
 import org.rsmod.content.quests.shilovillage.ShiloAccess
+import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.skills.agility.brimhaven.BrimhavenArena
 import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.farming.Farming
@@ -166,11 +167,12 @@ class KaramjaDiaryMediumTest {
     @Test
     fun GameTestState.`10 catching a karambwan`() = task(Fishing::class) {
         setLevel("fishing", 99)
+        // Wiki "Karambwan": catching one needs Tai Bwo Wannai Trio (Lubufu's lesson).
+        completeOtherQuest(TAI_BWO_WANNAI_TRIO)
         give("tbwt_karambwan_vessel_loaded_with_karambwanji")
         give("tbwt_raw_karambwanji", 10)
         oneSlotFree(held = 2)
-        // TEMP diagnosis: expectDialogue = true makes the runner print the op binding and the messages.
-        npcOp("0_45_48_karambwan", "Fish", at = KARAMBWAN_SPOT, expectDialogue = true)
+        npcOp("0_45_48_karambwan", "Fish", at = KARAMBWAN_SPOT)
         idle(10)
         server("fishing started") { p ->
             check(p.interaction != null) { "not fishing: at ${p.coords} (spot $KARAMBWAN_SPOT)" }
