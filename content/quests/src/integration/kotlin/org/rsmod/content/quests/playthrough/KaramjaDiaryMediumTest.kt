@@ -143,8 +143,9 @@ class KaramjaDiaryMediumTest {
         give("bronze_axe")
         oneSlotFree()
         standAt(GROVE, teleport = true)
-        // Rev 243 may hold the updated teak (teaktree_update) where the older cache had teaktree.
-        locOp("teaktree|teaktree_update", "Chop down", near = TEAK, radius = 1)
+        // Rev 243 has the updated teak (teaktree_update) where the older cache had teaktree (the
+        // runner looks the first name up in the real map).
+        locOp("teaktree_update|teaktree", "Chop down", near = TEAK, radius = 1)
         idle(60)
         expectCarrying("teak_logs")
         expectMedium(DiaryTask.KaramjaTeak, "atjun_med_teak")
@@ -168,7 +169,8 @@ class KaramjaDiaryMediumTest {
         give("tbwt_karambwan_vessel_loaded_with_karambwanji")
         give("tbwt_raw_karambwanji", 10)
         oneSlotFree(held = 2)
-        npcOp("0_45_48_karambwan", "Fish", at = KARAMBWAN_SPOT, expectDialogue = false)
+        // TEMP diagnosis: expectDialogue = true makes the runner print the op binding and the messages.
+        npcOp("0_45_48_karambwan", "Fish", at = KARAMBWAN_SPOT, expectDialogue = true)
         idle(10)
         server("fishing started") { p ->
             check(p.interaction != null) { "not fishing: at ${p.coords} (spot $KARAMBWAN_SPOT)" }
