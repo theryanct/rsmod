@@ -12,6 +12,7 @@ import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
 import org.rsmod.content.skills.smithing.scripts.Smithing
 import org.rsmod.content.skills.thieving.ThievingChests
 import org.rsmod.map.CoordGrid
@@ -100,7 +101,36 @@ class ArdougneDiaryHardTest {
         expectNoBits()
     }
 
+    @Test
+    fun GameTestState.`29 the zookeeper puts a karamjan monkey in the pen`() = task(MonkeyMadnessI::class) {
+        give("mm_monkey_greegree_for_normal_monkey")
+        give("mm_amulet_of_monkey_speak")
+        wear("mm_amulet_of_monkey_speak")
+        heldOp("mm_monkey_greegree_for_normal_monkey", "Hold") // Greegrees are held (weapon slot).
+        talk("mm_monkey_minder", at = MONKEY_MINDER)
+        expectNear(PEN_INSIDE, 1)
+        expectOnlyBit(29)
+        // Still a monkey: he keeps you in.
+        idle(6)
+        expectNear(PEN_INSIDE, 1)
+        // Wiki: take the greegree off and the minder, confused, lets you out.
+        unequip("mm_monkey_greegree_for_normal_monkey")
+        idle(6)
+        expectNear(PEN_EXIT, 2)
+    }
+
+    @Test
+    fun GameTestState.`a human talking to the minder stays outside`() = task(MonkeyMadnessI::class) {
+        talk("mm_monkey_minder", at = MONKEY_MINDER, options = listOf("Why have the monkeys been multiplying?"))
+        expectNoBits()
+        server("not in the pen") { p -> check(p.coords.x !in 2600..2606 || p.coords.z !in 3276..3282) { "in the pen: ${p.coords}" } }
+    }
+
     private companion object {
+        /** The monkey minder (QH MonkeyMadnessI talkToMinder) and his pen (MonkeyMadnessI.PEN_*). */
+        val MONKEY_MINDER = CoordGrid(2608, 3278, 0)
+        val PEN_INSIDE = CoordGrid(2605, 3279, 0)
+        val PEN_EXIT = CoordGrid(2608, 3280, 0)
         /** The Magic Guild doors (loc_transports.tsv 1732/1733: 2584 outside, 2585 inside). */
         val GUILD_OUTSIDE = CoordGrid(2584, 3087, 0)
         val GUILD_INSIDE = CoordGrid(2585, 3087, 0)

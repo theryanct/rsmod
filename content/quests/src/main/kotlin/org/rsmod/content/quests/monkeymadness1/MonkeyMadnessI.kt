@@ -22,11 +22,13 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.CompletionVar
@@ -209,6 +211,7 @@ constructor(
         bindTalk(MmNpcs.elder_guard) { talkElderGuard(it) }
         bindTalk(MmNpcs.monkey_child) { talkMonkeyChild(it) }
         bindTalk(MmNpcs.monkey_minder) { talkMinder(it) }
+        onPlayerTimer(MmTimers.zoo_pen) { penTick() }
         bindTalk(MmNpcs.muruwoi) { npc ->
             if (understands()) {
                 val section = if (flag(MONKEY_DELIVERED)) "Talking to Muruwoi after bringing Awowogei a monkey" else "Talking to Muruwoi"
@@ -1144,10 +1147,10 @@ constructor(
         val wanted = sawDisguise() && state == DISGUISED && flag(AWOWOGEI_ASKED) && !flag(MONKEY_DELIVERED) && !carries(MmObjs.monkey)
         if (!wanted || !disguised()) {
             // Ardougne Hard: "Have a zookeeper put you in Ardougne Zoo's monkey cage." (Wiki: only
-            // as a Karamjan monkey). The quest's capture doesn't move you either: the cage is the
-            // capture dialogue (no pen telejump, so nobody is stranded behind the railings).
+            // as a Karamjan monkey).
             if (isKaramjan() && wearsAmulet()) {
                 talk(npc, "Getting captured by the monkey minder")
+                putInPen()
                 diaries.complete(player, DiaryTask.ArdyMonkeyCage)
                 return
             }
@@ -1155,6 +1158,7 @@ constructor(
             return
         }
         talk(npc, "Getting captured by the monkey minder")
+        putInPen()
         if (isKaramjan()) diaries.complete(player, DiaryTask.ArdyMonkeyCage)
         talk(null, "Talking to a monkey in the cage")
         if (inv.isFull()) {
@@ -1163,6 +1167,29 @@ constructor(
         }
         invAdd(inv, MmObjs.monkey)
         mes("The monkey jumps into your backpack.") // Authored (not Wiki).
+    }
+
+    /*
+     * The zoo's monkey pen (Wiki, Monkey Madness I: the minder "will place you in the cage"; to leave,
+     * "unequip the greegree and speak to the Monkey minder again. He will be confused and let you
+     * out."). The minder stands outside the railings, so taking the greegree off inside the pen is
+     * enough: he notices on the next check ("Escaping the cage") and lets you out by his post.
+     */
+    private fun ProtectedAccess.putInPen() {
+        telejump(collision.nearestWalkable(PEN_INSIDE, 1))
+        player.timer(MmTimers.zoo_pen, PEN_CHECK_TICKS)
+    }
+
+    private suspend fun ProtectedAccess.penTick() {
+        val c = player.coords
+        if (c.level != 0 || c.x !in PEN_X || c.z !in PEN_Z) {
+            clearTimer(MmTimers.zoo_pen) // Teleported or walked out some other way.
+            return
+        }
+        if (wearsGreegree()) return
+        clearTimer(MmTimers.zoo_pen)
+        talk(null, "Escaping the cage")
+        telejump(collision.nearestWalkable(PEN_EXIT, 2))
     }
 
     /* The final battle */
@@ -1241,6 +1268,13 @@ constructor(
     }
 
     companion object {
+        /** Ardougne Zoo's monkey pen (cache map: railings at x 2599/2607, z 3275/3283). */
+        val PEN_X = 2600..2606
+        val PEN_Z = 3276..3282
+        val PEN_INSIDE = CoordGrid(2605, 3279, 0)
+        /** Beside the minder's post (2608,3278), outside the east railing. */
+        val PEN_EXIT = CoordGrid(2608, 3280, 0)
+        const val PEN_CHECK_TICKS = 2
         private val logger = InlineLogger()
 
         // Real OSRS values (Quest Helper MonkeyMadnessI; endstate 9). Ryan unstarted: no migration.
@@ -1370,6 +1404,10 @@ internal enum class MonkeyRemains(val obj: () -> ObjType, val greegree: () -> Ob
 }
 
 // Every cache ref Monkey Madness I uses (re-check after cache updates).
+
+internal object MmTimers : TimerReferences() {
+    val zoo_pen = find("mm_zoo_pen")
+}
 
 internal object MmNpcs : NpcReferences() {
     val narnode_talk = find("grandtree_narnode_1op")
