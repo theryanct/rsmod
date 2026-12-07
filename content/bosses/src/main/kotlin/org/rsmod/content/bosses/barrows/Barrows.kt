@@ -8,6 +8,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dig.DigSpots
 import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.bossDropMultiplier
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -208,7 +209,9 @@ constructor(
             return
         }
         val brothers = Brother.entries.filter { killed(player, it) }
-        val loot = BarrowsLoot.roll(brothers, potential) { bound -> random.of(bound) }
+        // The boss drop multiplier (default 1x) rolls the chest that many times (Ryan: the chest too).
+        val rolls = player.bossDropMultiplier.coerceAtLeast(1)
+        val loot = (1..rolls).flatMap { BarrowsLoot.roll(brothers, potential) { bound -> random.of(bound) } }
         for ((name, count) in loot) {
             val type = objTypes.values.first { it.internalName == name }
             invAddOrDrop(objRepo, type, count)
