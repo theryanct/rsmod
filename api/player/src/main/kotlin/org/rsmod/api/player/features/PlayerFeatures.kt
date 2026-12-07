@@ -152,6 +152,17 @@ public enum class Feature(
         defaultOn = true,
         slot = 18,
         declaredCategory = FeatureCategory.Combat,
+    ),
+    /**
+     * Barrows tunnels as in OSRS: locked doors in a random layout per run, a monster on each door
+     * opened, and the chest-room puzzle. Off (default, per Ryan) = every door open, no puzzle.
+     */
+    BarrowsDoorsPuzzle(
+        "barrowsdoors",
+        "Barrows doors + puzzle",
+        defaultOn = false,
+        slot = 17,
+        declaredCategory = FeatureCategory.Combat,
     );
 
     /**

@@ -72,8 +72,8 @@ on_enter = { type = "string", source = "person" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
-effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon"] }
-trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "cycle"] }
+effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze"] }
+trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "passive"] }
 weight = { type = "int", source = "person" }
 telegraph_anim = { type = "seq", source = "person" }
 telegraph_text = { type = "string", source = "person" }
@@ -96,3 +96,11 @@ table = { type = "string", source = "person" }
 
 [tips]
 lines = { type = "list", source = "person" }
+
+# Numbers the Wiki does not give (estimates). The importer never rewrites them; run live (not
+# --offline) it reports each one whose `probe` regex now matches the Wiki page, i.e. the Wiki may
+# have added the real number.
+[estimates]
+in_reach_unprayed_ranged_percent = { type = "int", source = "estimate", probe = '(?is)next to obor.{0,300}?(?:no|without|not using any) (?:protection )?prayer.{0,120}?(\d+%|1/\d+|chance)' }
+knockdown_ticks = { type = "int", source = "estimate", probe = '(?is)knocked down.{0,200}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+in_reach_melee_percent = { type = "int", source = "estimate", probe = '(?is)(?:in|within) (?:melee )?(?:reach|range).{0,200}?(\d+%|1/\d+) chance (?:of|to) (?:use|using|attack)' }

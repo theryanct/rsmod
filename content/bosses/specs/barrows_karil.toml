@@ -1,0 +1,63 @@
+# Karil the Tainted (Barrows brother). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Crypts, tunnels and the chest are the "barrows" hook (content/bosses barrows/Barrows.kt); KC is
+# Barrows chests, not brother kills.
+key = "barrows_karil"
+index = 6
+display = "Karil the Tainted"
+kc_key = "karil the tainted"
+wiki_page = "Karil_the_Tainted"
+hooks = ["barrows"]
+
+[npc]
+main = "barrows_karil"
+variants = []
+size = 1
+respawn_ticks = 0
+aggressive = true
+
+[stats.normal]
+hitpoints = 100
+attack = 1
+strength = 1
+defence = 100
+magic = 1
+ranged = 100
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = -26
+ranged_bonus = 134
+def_stab = 79
+def_slash = 71
+def_crush = 90
+def_magic = 106
+def_light = 100
+def_standard = 100
+def_heavy = 100
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "basic"
+style = "ranged"
+max_hit = 20
+range = 10
+speed = 4
+impact_delay = 0
+
+[[specials]]
+name = "tainted_shot"
+effect = "stat_drain"
+trigger = { on_attack_percent = 25 }   # Wiki: 25% per hit, -20% Agility, even through Protect from Missiles
+
+[specials.params]
+stat = "agility"
+percent = 20
+
+[tips]
+lines = [
+  "Protect from Missiles blocks his bolts, not the Agility drain.",
+  "He is weak to Magic and Melee.",
+]

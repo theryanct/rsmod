@@ -9570,3 +9570,269 @@ main	1511	2	2	0	5	81	# logs
 tertiary	33101	1	1	0	1	30	# mooleta
 tertiary	33091	1	1	0	2	75	# bottomless_milk_bucket
 tertiary	33093	1	1	0	1	150	# cow_slippers
+
+table	7416	# Obor / Members
+always	30898	1	1	0	# giant_bones
+main	20754	1	1	0	1	16	# hillgiant_boss_key
+main	1153	1	1	0	1	27	# iron_full_helm
+main	1203	1	1	0	4	135	# iron_dagger
+main	1191	1	1	0	1	45	# iron_kiteshield
+main	1295	1	1	0	2	135	# steel_longsword
+main	884	3	3	0	2	45	# iron_arrow
+main	554	15	15	0	1	45	# firerune
+main	555	7	7	0	1	45	# waterrune
+main	563	2	2	0	1	45	# lawrune
+main	886	10	10	0	2	135	# steel_arrow
+main	558	3	3	0	2	135	# mindrune
+main	564	2	2	0	2	135	# cosmicrune
+main	561	6	6	0	2	135	# naturerune
+main	562	2	2	0	1	135	# chaosrune
+main	560	2	2	0	1	135	# deathrune
+sharedref	herb	7	135
+sharedref	generalseed	2	15
+main	995	38	38	0	14	135	# coins
+main	995	52	52	0	2	27	# coins
+main	995	15	15	0	8	135	# coins
+main	995	8	8	0	2	45	# coins
+main	995	88	88	0	2	135	# coins
+main	225	1	1	0	11	135	# limpwurt_root
+main	1917	1	1	0	2	45	# beer
+main	1446	1	1	0	2	135	# body_talisman
+sharedref	gem	1	45
+tertiary	13474	1	1	0	1	25	# arceuus_corpse_giant_initial
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	6800	1	1	0	1	5000	# champions_challenge_giant
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	8195	# Bryophyta / Members
+always	30898	1	1	0	# giant_bones
+main	1179	1	1	0	5	128	# black_sq_shield
+main	1389	1	1	0	1	64	# magic_staff
+main	1141	1	1	0	1	64	# steel_med_helm
+main	1285	1	1	0	1	64	# mithril_sword
+main	1243	1	1	0	1	64	# mithril_spear
+main	1193	1	1	0	1	128	# steel_kiteshield
+main	563	3	3	0	1	32	# lawrune
+main	556	18	18	0	3	128	# airrune
+main	557	27	27	0	3	128	# earthrune
+main	562	7	7	0	3	128	# chaosrune
+main	561	6	6	0	3	128	# naturerune
+main	564	3	3	0	1	64	# cosmicrune
+main	884	15	15	0	1	64	# iron_arrow
+main	886	30	30	0	1	128	# steel_arrow
+main	560	3	3	0	1	128	# deathrune
+main	565	1	1	0	1	128	# bloodrune
+sharedref	herb	5	128
+sharedref	uncommonseed	35	128
+main	995	37	37	0	19	128	# coins
+main	995	2	2	0	1	16	# coins
+main	995	119	119	0	5	64	# coins
+main	995	300	300	0	1	64	# coins
+main	2353	1	1	0	3	64	# steel_bar
+main	453	1	1	0	1	128	# coal
+main	1969	1	1	0	1	128	# spinach_roll
+sharedref	gem	1	32
+tertiary	13474	1	1	0	1	24	# arceuus_corpse_giant_initial
+tertiary	22374	1	1	0	1	16	# mossy_key
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	6800	1	1	0	1	5000	# champions_challenge_giant
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	8713	# Sarachnis
+main	1391	8	10	1	1	50	# battlestaff
+main	1127	1	1	0	1	50	# rune_platebody
+main	1147	1	1	0	1	50	# rune_med_helm
+main	1319	1	1	0	1	50	# rune_2h_sword
+main	565	80	100	0	1	20	# bloodrune
+main	562	175	200	0	1	20	# chaosrune
+main	564	125	150	0	1	20	# cosmicrune
+main	560	80	100	0	1	20	# deathrune
+main	566	80	100	0	1	20	# soulrune
+main	888	450	600	0	1	50	# mithril_arrow
+main	9142	175	225	0	1	50	# xbows_crossbow_bolts_mithril
+sharedref	rareseed	1	50
+main	5314	2	2	0	1	100	# maple_seed
+main	5288	2	2	0	1	100	# papaya_tree_seed
+main	5315	1	1	0	1	100	# yew_seed
+main	213	10	15	1	3	160	# unidentified_kwuarm
+main	217	10	15	1	3	200	# unidentified_dwarf_weed
+main	215	10	15	1	3	200	# unidentified_cadantine
+main	211	5	10	1	1	80	# unidentified_avantoe
+main	2485	10	15	1	9	800	# unidentified_lantadyme
+main	3051	5	10	1	1	100	# unidentified_snapdragon
+main	207	5	10	1	1	100	# unidentified_ranarr
+main	219	5	10	1	3	400	# unidentified_torstol
+main	447	60	90	1	3	50	# mithril_ore
+main	1749	15	25	1	1	20	# dragonhide_red
+main	1623	20	30	1	1	25	# uncut_sapphire
+main	449	30	40	1	3	100	# adamantite_ore
+main	1621	20	30	1	3	100	# uncut_emerald
+main	9194	8	10	0	1	50	# xbows_bolt_tips_onyx
+main	1619	20	30	1	1	50	# uncut_ruby
+main	451	4	6	1	1	100	# runite_ore
+main	1617	20	30	1	1	100	# uncut_diamond
+main	995	17000	25000	0	3	50	# coins
+main	536	10	15	1	1	20	# dragon_bones
+main	7056	5	8	0	1	20	# potato_egg+tomato
+main	5940	4	6	1	1	50	# weapon_poison++
+main	989	1	1	0	1	100	# crystal_key
+main	6291	10	10	1	1	100	# village_spider_carcass
+sharedref	gem	1	100
+tertiary	1149	1	1	0	1	192	# dragon_med_helm
+tertiary	23528	1	1	0	1	384	# sarachnis_cudgel
+tertiary	23510	1	1	0	1	5	# hosdun_moon_page
+tertiary	23512	1	1	0	1	5	# hosdun_sun_page
+tertiary	23514	1	1	0	1	5	# hosdun_temple_page
+tertiary	23517	1	1	0	1	20	# hosdun_egg_sac_full
+tertiary	23499	1	1	0	1	15	# hosdun_grubby_key
+tertiary	33133	1	1	0	1	50	# slayer_spider_silk
+tertiary	23525	1	1	0	1	2000	# jar_of_eyes
+
+table	2266	# Dagannoth Prime
+always	6729	1	1	0	# dagannoth_king_bones
+always	6155	1	1	0	# dagganoth_hide
+main	1399	1	1	0	5	64	# earth_battlestaff
+main	1395	1	1	0	5	128	# water_battlestaff
+main	1397	1	1	0	1	32	# air_battlestaff
+main	1391	1	10	1	1	128	# battlestaff
+main	3757	1	1	0	1	128	# viking_sword
+main	3758	1	1	0	1	128	# viking_shield
+main	3748	1	1	0	1	128	# viking_helmet
+main	6562	1	1	0	1	128	# mud_battlestaff
+main	6739	1	1	0	1	128	# dragon_axe
+main	3755	1	1	0	1	128	# viking_helmet_magic
+main	6139	1	1	0	1	128	# dagganoth_mage_body
+main	6141	1	1	0	1	128	# dagganoth_mage_legs
+main	6731	1	1	0	1	128	# seer_ring
+main	556	100	200	0	3	64	# airrune
+main	557	50	100	0	5	128	# earthrune
+main	565	25	75	0	1	64	# bloodrune
+main	563	10	75	0	1	64	# lawrune
+main	561	25	75	0	1	64	# naturerune
+main	4698	25	75	0	1	64	# mudrune
+main	560	25	85	0	1	64	# deathrune
+sharedref	rareseed	7	128
+main	1440	25	75	1	5	64	# earth_talisman
+main	1438	25	75	1	7	128	# air_talisman
+main	1444	1	76	1	7	128	# water_talisman
+main	385	5	5	0	5	64	# shark
+main	995	500	1109	0	3	128	# coins
+main	413	1	1	0	5	128	# bigoysterpearls
+main	7936	150	150	1	5	128	# blankrune_high
+main	207	1	1	0	5	128	# unidentified_ranarr
+sharedref	rdt	1	16
+tertiary	13492	1	1	0	1	20	# arceuus_corpse_dagannoth_initial
+
+table	2267	# Dagannoth Rex
+always	6729	1	1	0	# dagannoth_king_bones
+always	6155	1	1	0	# dagganoth_hide
+main	1193	1	1	0	17	128	# steel_kiteshield
+main	1343	1	1	0	11	128	# mithril_warhammer
+main	1357	1	1	0	7	128	# adamant_axe
+main	1119	1	1	0	1	32	# steel_platebody
+main	1273	1	1	0	3	128	# mithril_pickaxe
+main	1123	1	1	0	1	64	# adamant_platebody
+main	3757	1	1	0	1	64	# viking_sword
+main	6739	1	1	0	1	128	# dragon_axe
+main	1359	1	1	0	1	128	# rune_axe
+main	3758	1	1	0	1	128	# viking_shield
+main	3748	1	1	0	1	128	# viking_helmet
+main	1315	1	1	0	1	128	# mithril_2h_sword
+main	2570	1	1	0	1	128	# ring_of_life
+main	6129	1	1	0	1	128	# dagganoth_melee_body
+main	6130	1	1	0	1	128	# dagganoth_melee_legs
+main	6737	1	1	0	1	128	# berzerker_ring
+main	6735	1	1	0	1	128	# warrior_ring
+main	2456	1	1	0	1	128	# 2dose1antidragon
+main	141	1	1	0	1	128	# 2doseprayerrestore
+main	129	1	1	0	1	128	# 2dosestatrestore
+main	147	1	1	0	1	128	# 2dose2attack
+main	159	1	1	0	1	128	# 2dose2strength
+main	165	1	1	0	1	128	# 2dose2defense
+main	191	1	1	0	1	128	# 2dosepotionofzamorak
+main	447	25	25	1	5	64	# mithril_ore
+main	2361	1	1	0	3	128	# adamantite_bar
+main	453	100	100	1	1	64	# coal
+main	440	150	150	1	1	128	# iron_ore
+main	2353	15	30	1	1	128	# steel_bar
+main	995	100	1209	0	5	64	# coins
+main	207	1	1	0	7	128	# unidentified_ranarr
+main	365	5	5	0	7	128	# bass
+main	373	5	5	0	1	32	# swordfish
+main	385	5	5	0	1	128	# shark
+sharedref	rdt	1	16
+tertiary	13492	1	1	0	1	20	# arceuus_corpse_dagannoth_initial
+
+table	2265	# Dagannoth Supreme
+always	6729	1	1	0	# dagannoth_king_bones
+always	6155	1	1	0	# dagganoth_hide
+main	866	25	50	0	5	64	# mithril_knife
+main	2489	1	1	0	7	128	# red_dragon_vambraces
+main	805	5	10	0	5	128	# rune_thrownaxe
+main	810	10	25	0	5	128	# adamant_dart
+main	863	200	500	0	5	128	# iron_knife
+main	865	50	150	0	5	128	# steel_knife
+main	3757	1	1	0	1	128	# viking_sword
+main	3758	1	1	0	1	128	# viking_shield
+main	3748	1	1	0	1	128	# viking_helmet
+main	6724	1	1	0	1	128	# daganoth_cave_magic_shortbow
+main	6739	1	1	0	1	128	# dragon_axe
+main	3749	1	1	0	1	128	# viking_helmet_range
+main	6133	1	1	0	1	128	# dagganoth_ranged_body
+main	6135	1	1	0	1	128	# dagganoth_ranged_legs
+main	6733	1	1	0	1	128	# ranger_ring
+main	886	50	250	0	5	128	# steel_arrow
+main	9144	2	12	0	5	128	# xbows_crossbow_bolts_runite
+main	884	200	700	0	1	32	# iron_arrow
+sharedref	rareseed	7	128
+main	995	500	1110	0	5	64	# coins
+main	413	1	1	0	3	64	# bigoysterpearls
+main	45	10	30	0	5	128	# opal_bolttips
+main	385	5	5	0	5	128	# shark
+main	1515	50	150	1	5	128	# yew_logs
+main	207	1	1	0	5	128	# unidentified_ranarr
+main	1517	15	65	1	3	128	# maple_logs
+main	9431	1	1	0	1	64	# xbows_crossbow_limbs_runite
+main	314	250	500	0	1	128	# feather
+sharedref	rdt	1	16
+tertiary	13492	1	1	0	1	20	# arceuus_corpse_dagannoth_initial
+
+table	963	# Kalphite Queen
+main	1391	10	10	1	5	126	# battlestaff
+main	1113	1	1	0	2	63	# rune_chainbody
+main	2501	1	1	0	2	63	# red_dragonhide_body
+main	5667	25	25	0	2	63	# rune_knife_p++
+main	3053	1	1	0	1	63	# lava_battlestaff
+main	560	150	150	0	1	21	# deathrune
+main	565	100	100	0	1	21	# bloodrune
+main	888	500	500	0	5	126	# mithril_arrow
+main	892	250	250	0	1	42	# rune_arrow
+main	3049	25	25	1	1	63	# unidentified_toadflax
+main	207	25	25	1	1	63	# unidentified_ranarr
+main	3051	25	25	1	1	63	# unidentified_snapdragon
+main	219	25	25	1	1	63	# unidentified_torstol
+main	5304	2	2	0	2	63	# torstol_seed
+main	5321	25	25	0	1	42	# watermelon_seed
+main	5288	2	2	0	1	42	# papaya_tree_seed
+main	5289	2	2	0	1	42	# palm_tree_seed
+main	5316	2	2	0	1	42	# magic_tree_seed
+main	2363	3	3	1	5	126	# runite_bar
+main	1783	100	100	1	2	63	# bucket_sand
+main	444	250	250	1	2	63	# gold_ore
+main	1513	60	60	1	2	63	# magic_logs
+main	1621	25	25	1	1	42	# uncut_emerald
+main	1619	25	25	1	1	42	# uncut_ruby
+main	1617	25	25	1	1	42	# uncut_diamond
+main	245	60	60	1	5	63	# wine_of_zamorak
+main	3138	100	100	1	4	63	# cactus_potato
+main	995	15000	20000	0	5	126	# coins
+main	1987	100	100	1	5	126	# grapes
+main	5940	5	5	1	5	126	# weapon_poison++
+main	6016	10	10	1	1	42	# cactus_spine
+sharedref	rdt	1	126
+tertiary	13489	1	1	0	1	20	# arceuus_corpse_kalphite_initial
+tertiary	7981	1	1	0	1	128	# poh_trophydrop_kalphitequeen
+tertiary	3140	1	1	0	1	128	# dragon_chainbody
+tertiary	7158	1	1	0	1	256	# dragon_2h_sword
+tertiary	11920	1	1	0	1	400	# dragon_pickaxe
+tertiary	12885	1	1	0	1	2000	# jar_of_sand

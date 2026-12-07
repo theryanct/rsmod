@@ -26,6 +26,8 @@ public data class BossSpec(
     val arena: SpecArena,
     val dropTable: String?,
     val tips: List<String>,
+    /** `[estimates]`: numbers the Wiki does not give (source = estimate), by key. */
+    val estimates: Map<String, Any> = emptyMap(),
 )
 
 public data class SpecNpc(
@@ -79,7 +81,24 @@ public data class SpecArena(
 
 /** Every boss spec file, by key. Append only ([BossSpec.index] is saved). */
 public object BossSpecFiles {
-    public val all: List<String> = listOf("giant_mole", "brutus", "king_black_dragon")
+    public val all: List<String> = listOf(
+            "giant_mole",
+            "brutus",
+            "king_black_dragon",
+            "barrows_ahrim",
+            "barrows_dharok",
+            "barrows_guthan",
+            "barrows_karil",
+            "barrows_torag",
+            "barrows_verac",
+            "obor",
+            "bryophyta",
+            "kalphite_queen",
+            "sarachnis",
+            "dagannoth_rex",
+            "dagannoth_prime",
+            "dagannoth_supreme",
+        )
 }
 
 public class BossSpecException(message: String) : IllegalStateException(message)
@@ -182,6 +201,7 @@ public object BossSpecLoader {
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),
+            estimates = data.table("estimates").filterValues { it != null }.mapValues { it.value!! },
         )
     }
 

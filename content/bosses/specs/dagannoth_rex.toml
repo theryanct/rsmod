@@ -1,0 +1,71 @@
+# Dagannoth Rex, one of the three Dagannoth Kings (Waterbirth Island Dungeon). Format: SCHEMA.md.
+# [wiki]/[cache] keys are importer-owned. A plain melee (slash) attacker: no hook. The three kings share
+# one lair arena (world spawns, content/bosses dks/spawns.toml); the Kings' ladder entry and exit
+# are on dagannoth_rex.toml only. Not instanced (Ryan).
+key = "dagannoth_rex"
+index = 13
+display = "Dagannoth Rex"
+kc_key = "dagannoth rex"
+wiki_page = "Dagannoth_Rex"
+hooks = []
+
+[npc]
+main = "dagcave_melee_boss"
+variants = []
+size = 3
+respawn_ticks = 150
+aggressive = true
+
+[stats.normal]
+hitpoints = 255
+attack = 255
+strength = 255
+defence = 255
+magic = 0
+ranged = 255
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 255
+def_slash = 255
+def_crush = 255
+def_magic = 10
+def_light = 255
+def_standard = 255
+def_heavy = 255
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "primary"
+style = "melee_slash"
+max_hit = 26
+range = 1
+speed = 4
+anim = "dagannoth_meganoth_attack_melee"
+impact_delay = 0
+
+[arena]
+# The kings' lair (the static map; the Slayer-only and private lairs are not used). Spawn from
+# OpenRune's map npc spawns (source = person).
+area = [[2892, 4428], [2936, 4471], 0]
+spawn = [2913, 4445, 0]
+spawn_mode = "world"
+entry = { kind = "loc_op", target = ["dagexp_bossroomladder_down_normal", "dagexp_bossroomladder_down_private"], op = "Standard", land = [2900, 4449, 0], message = "You climb down into the Dagannoth Kings' lair." }
+exit = { kind = "loc_op", target = "dagexp_bossroomladder_up", op = "Climb-up", land = [1912, 4367, 0] }
+safe_logout = [1912, 4367, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = true
+
+[drops]
+table = "2267"
+
+[tips]
+lines = [
+  "Rex fights with melee only: Protect from Melee blocks him.",
+  "He has very high defence against everything but magic.",
+]
