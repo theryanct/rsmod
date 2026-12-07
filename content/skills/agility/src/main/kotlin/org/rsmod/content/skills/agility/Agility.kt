@@ -173,6 +173,8 @@ constructor(
         if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)
         // Western Provinces Easy: "Complete a lap of the Gnome agility course."
         if (course.key == "gnome") diaries.complete(player, DiaryTask.WesternGnomeAgility)
+        // Wilderness Medium: "Complete a lap of the Wilderness Agility Course."
+        if (course.key == "wilderness") diaries.complete(player, DiaryTask.WildernessAgility)
         if (course.markChance <= 0) {
             return
         }
