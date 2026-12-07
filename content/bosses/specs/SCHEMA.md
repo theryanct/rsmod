@@ -58,6 +58,8 @@ stored, so Normal stays exact Wiki.
 | `impact_delay` | int | cache/person | Ticks from the anim to the hit landing. The auto-prayer switch and its forgiving window come from this. |
 | `protect` | enum? | derived | The prayer that blocks it. Derived from `style`; `none` for typeless. |
 | `when` | string? | person | A condition such as `"distance > 1"` or `"phase == 2"`. |
+| `special` | string? | person | (spec_attacks) Runs this `[[specials]]` entry as the attack instead of a plain hit; `weight` sets how often. |
+| `cooldown_attacks` | int? | wiki | (spec_attacks) After this attack, only attacks without `special` for this many attacks (Chaos Fanatic: 12 after the explosion). |
 
 ## `[[phases]]` (optional, ordered by threshold)
 | key | type | meaning |
