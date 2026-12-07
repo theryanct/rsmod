@@ -151,6 +151,17 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KaramjaStairs, "notClimbedStairs", 26, "stairs"),
             Row(DiaryTask.KaramjaShipyardCharter, "notCharteredFromShipyard", 27, "shipyard"),
             Row(DiaryTask.KaramjaRedTopaz, "notMinedRedRopaz", 28, "red topaz"),
+            // QH KaramjaHard: one varbit per task (ATJUN_HARD_*); the bit is our order only.
+            Row(DiaryTask.KaramjaFightPits, "notBecomeChampion", 29, "Fight Pits"),
+            Row(DiaryTask.KaramjaKetZek, "notKilledZek", 30, "Ket-Zek"),
+            Row(DiaryTask.KaramjaOomlie, "notEatenWrap", 31, "oomlie"),
+            Row(DiaryTask.KaramjaNatureRunes, "notCraftedNature", 32, "nature"),
+            Row(DiaryTask.KaramjaCookKarambwan, "notCookedKarambwan", 33, "cook karambwan"),
+            Row(DiaryTask.KaramjaDeathwing, "notKilledDeathwing", 34, "deathwing"),
+            Row(DiaryTask.KaramjaStrongTree, "notUsedShortcut", 35, "strong tree"),
+            Row(DiaryTask.KaramjaPalmLeaves, "notCollectedLeaves", 36, "palm leaves"),
+            Row(DiaryTask.KaramjaDuradel, "notAssignedTask", 37, "Duradel"),
+            Row(DiaryTask.KaramjaMetalDragon, "notKilledDragon", 38, "metal dragon"),
             // QH KandarinEasy (KANDARIN_ACHIEVEMENT_DIARY).
             Row(DiaryTask.KandarinMackerel, "notCatchMackerel", 1, "Mackerel"),
             Row(DiaryTask.KandarinCandle, "notBuyCandle", 2, "candle"),

@@ -103,3 +103,8 @@ heat	tbw_spider_on_stick_raw	tbw_spider_on_stick_cooked	tbw_spider_on_stick_burn
 heat	tbw_spider_on_shaft_raw	tbw_spider_on_shaft_cooked	tbw_spider_on_shaft_burnt	16	80.0	1	91	438	-	-	-	-	-	-	-
 combine	tbw_skewer_stick	village_spider_carcass	tbw_spider_on_stick_raw	1	0.0	-	-
 combine	arrow_shaft	village_spider_carcass	tbw_spider_on_shaft_raw	1	0.0	-	-
+# Hand-added (skilling 2026-12-07; not in the Wiki recipe bucket the generator reads - keep on regenerate):
+# Wiki "Wrapped oomlie": raw oomlie + palm leaf, 50 Cooking, 10 xp. Wiki "Cooked oomlie wrap": 50 Cooking,
+# 30 xp, a wrapped oomlie never burns (no burnt product). A raw oomlie on heat always burns (Cooking.kt).
+combine	raw_oomlie	palm_leaf	wrapped_oomlie	50	10.0	-	-
+heat	wrapped_oomlie	cooked_oomlie	-	50	30.0	1	255	255	-	-	-	-	-	-	-
