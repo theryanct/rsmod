@@ -73,12 +73,20 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         if (at.level == 0 && at.x in ARDY_CHURCH_X && at.z in ARDY_CHURCH_Z) {
             diaries.complete(player, DiaryTask.ArdyAltar)
         }
+        // Wilderness Easy: "Pray at the Chaos Altar in the Western Wilderness." (Quest Helper
+        // 2947,3821: the Chaos Temple's altar, level 38 Wilderness).
+        if (at.level == 0 && at.x in CHAOS_TEMPLE_X && at.z in CHAOS_TEMPLE_Z) {
+            diaries.complete(player, DiaryTask.WildernessChaosAltar)
+        }
     }
 
     private companion object {
         /** East Ardougne church's altar (Wiki diary map pin 2618, 3309), with margin. */
         val ARDY_CHURCH_X = 2612..2624
         val ARDY_CHURCH_Z = 3303..3315
+        /** The Chaos Temple (2947,3821), with margin. */
+        val CHAOS_TEMPLE_X = 2941..2953
+        val CHAOS_TEMPLE_Z = 3815..3827
 
         /** Synth 2674 (prayer recharge) has no symbol name in the rev 233 symbol dump. */
         val prayer_recharge = SynthType(internalId = 2674, internalName = "prayer_recharge")

@@ -154,7 +154,7 @@ public class AchievementDiaries @Inject constructor() {
         private const val COUNTER_BITS = 4
         private const val COUNTER_MASK = (1 shl COUNTER_BITS) - 1
 
-        /** Varp-bit tasks counted in `diary_counts` (never reorder: slots are saved). */
+        /** Varp-bit tasks counted in `diary_counts` (never reorder: slots are saved; 8 slots of 4 bits). */
         public val COUNTED: List<DiaryTask> =
             listOf(
                 DiaryTask.FremennikRockCrabs,
@@ -162,6 +162,7 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.KandarinFlax,
                 // A part mask, not a count (progressPart).
                 DiaryTask.KandarinElementals,
+                DiaryTask.WildernessSpiderEggs,
             )
     }
 }
@@ -221,6 +222,14 @@ public enum class DiaryRegion(
         "Fremennik",
         "Speak to Thorodin south of Rellekka to claim your reward.",
         areaIndex = 3,
+    ),
+    // areaIndex 9: cs2 proc diary_completion_info (2200)'s switch, case 9 -> wilderness_easy_count
+    // (tools/cache-check/cs2_dump.py <cache> 2200).
+    Wilderness(
+        "Wilderness",
+        // Authored (not Wiki).
+        "Speak to the Lesser Fanatic in Edgeville to claim your reward.",
+        areaIndex = 9,
     );
 
     internal fun taskVarp(bit: Int): VarpType = DiaryVars.taskVarps.getValue(this)[bit / 32]
@@ -328,7 +337,20 @@ public enum class DiaryTask(
     FremennikStall(DiaryRegion.Fremennik, DiaryTier.Easy, 7, "Steal from the Keldagrim crafting or baker's stall."),
     FremennikBucket(DiaryRegion.Fremennik, DiaryTier.Easy, 8, "Fill a bucket with water at the Rellekka well."),
     FremennikTrollStronghold(DiaryRegion.Fremennik, DiaryTier.Easy, 9, "Enter the Troll Stronghold."),
-    FremennikOak(DiaryRegion.Fremennik, DiaryTier.Easy, 10, "Chop and burn some oak logs in the Fremennik Province.");
+    FremennikOak(DiaryRegion.Fremennik, DiaryTier.Easy, 10, "Chop and burn some oak logs in the Fremennik Province."),
+    // Wilderness Easy (Wiki order; real bits 1-12 per Quest Helper WildernessEasy).
+    WildernessLowAlch(DiaryRegion.Wilderness, DiaryTier.Easy, 1, "Cast Low Alchemy at the Fountain of Rune."),
+    WildernessLever(DiaryRegion.Wilderness, DiaryTier.Easy, 2, "Enter the Wilderness from the Ardougne or Edgeville lever."),
+    WildernessChaosAltar(DiaryRegion.Wilderness, DiaryTier.Easy, 3, "Pray at the Chaos Altar in the Western Wilderness."),
+    WildernessChaosTemple(DiaryRegion.Wilderness, DiaryTier.Easy, 4, "Enter the Chaos Runecrafting temple."),
+    WildernessMammoth(DiaryRegion.Wilderness, DiaryTier.Easy, 5, "Kill a Mammoth in the Wilderness."),
+    WildernessEarthWarrior(DiaryRegion.Wilderness, DiaryTier.Easy, 6, "Kill an Earth Warrior in the Wilderness beneath Edgeville."),
+    WildernessDemonicRuins(DiaryRegion.Wilderness, DiaryTier.Easy, 7, "Restore some prayer points at the demonic ruins."),
+    WildernessKbdLair(DiaryRegion.Wilderness, DiaryTier.Easy, 8, "Enter the King Black Dragon's lair."),
+    WildernessSpiderEggs(DiaryRegion.Wilderness, DiaryTier.Easy, 9, "Collect 5 Red spiders' eggs from the Wilderness."),
+    WildernessIron(DiaryRegion.Wilderness, DiaryTier.Easy, 10, "Mine some Iron ore in the Wilderness."),
+    WildernessAbyss(DiaryRegion.Wilderness, DiaryTier.Easy, 11, "Have the Mage of Zamorak teleport you to the Abyss."),
+    WildernessTeamCape(DiaryRegion.Wilderness, DiaryTier.Easy, 12, "Equip any team cape in the Wilderness.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

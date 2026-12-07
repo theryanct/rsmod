@@ -17,6 +17,7 @@ internal fun ProtectedAccess.diaryDailyReset() {
     vars[DailyVarBits.lumbridge_energy_used] = 0
     vars[DailyVarBits.lumbridge_alchs_used] = 0
     vars[DailyVarBits.falador_shield_used] = 0
+    vars[DailyVarBits.lundail_claimed] = 0
 }
 
 /** daily_reset_lastcheckday is 13 bits wide. */
@@ -28,4 +29,6 @@ internal object DailyVarBits : VarBitReferences() {
     val lumbridge_energy_used = find("lumbridge_energy_restore")
     val lumbridge_alchs_used = find("lumbridge_free_alchs")
     val falador_shield_used = find("falador_shield_recharge")
+    /** Lundail's free runes today (1 bit). */
+    val lundail_claimed = find("lundail_last_claimed")
 }

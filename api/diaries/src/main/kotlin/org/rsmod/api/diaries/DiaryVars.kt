@@ -21,6 +21,8 @@ internal object DiaryVarps : VarpReferences() {
     val kandarin2 = find("kandarin_achievement_diary2")
     val fremennik1 = find("fremennik_achievement_diary")
     val fremennik2 = find("fremennik_achievement_diary2")
+    val wilderness1 = find("wilderness_achievement_diary")
+    val wilderness2 = find("wilderness_achievement_diary2")
 }
 
 internal object DiaryVarBits : VarBitReferences() {
@@ -86,6 +88,10 @@ internal object DiaryVarBits : VarBitReferences() {
     val fremennik_easy_count = find("fremennik_easy_count")
     val fremennik_easy_complete = find("fremennik_diary_easy_complete")
     val fremennik_easy_reward = find("fremennik_easy_reward")
+    val wilderness_started = find("started_wilderness_diary")
+    val wilderness_easy_count = find("wilderness_easy_count")
+    val wilderness_easy_complete = find("wilderness_diary_easy_complete")
+    val wilderness_easy_reward = find("wilderness_easy_reward")
     /** Karamja Easy: one cache varbit per task (Quest Helper KaramjaEasy). */
     val atjun_easy_banana = find("atjun_easy_banana")
     val atjun_easy_swing = find("atjun_easy_swing")
@@ -108,6 +114,7 @@ internal object DiaryVars {
             DiaryRegion.Falador to listOf(DiaryVarps.falador1, DiaryVarps.falador2),
             DiaryRegion.Kandarin to listOf(DiaryVarps.kandarin1, DiaryVarps.kandarin2),
             DiaryRegion.Fremennik to listOf(DiaryVarps.fremennik1, DiaryVarps.fremennik2),
+            DiaryRegion.Wilderness to listOf(DiaryVarps.wilderness1, DiaryVarps.wilderness2),
         )
 
     /** Tasks stored as their own varbit instead of a task-varp bit (Karamja). */
@@ -134,6 +141,7 @@ internal object DiaryVars {
             DiaryRegion.Karamja to DiaryVarBits.karamja_started,
             DiaryRegion.Kandarin to DiaryVarBits.kandarin_started,
             DiaryRegion.Fremennik to DiaryVarBits.fremennik_started,
+            DiaryRegion.Wilderness to DiaryVarBits.wilderness_started,
         )
 
     val tiers: Map<DiaryRegion, Map<DiaryTier, DiaryTierVars>> =
@@ -265,6 +273,15 @@ internal object DiaryVars {
                             DiaryVarBits.fremennik_easy_count,
                             DiaryVarBits.fremennik_easy_complete,
                             DiaryVarBits.fremennik_easy_reward,
+                        )
+                ),
+            DiaryRegion.Wilderness to
+                mapOf(
+                    DiaryTier.Easy to
+                        DiaryTierVars(
+                            DiaryVarBits.wilderness_easy_count,
+                            DiaryVarBits.wilderness_easy_complete,
+                            DiaryVarBits.wilderness_easy_reward,
                         )
                 ),
         )
