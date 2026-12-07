@@ -1,0 +1,29 @@
+# Generated from the OSRS Wiki page "Transcript:Lumberjack Leif" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue before Throne of Miscellania
+1	line	Lumberjack Leif	Hello.
+1	line	Player	Good day. What are you doing?
+1	line	Lumberjack Leif	I'm cutting down maple trees for their wood. It's a living.
+1	line	Player	Good luck with that.
+1	line	Lumberjack Leif	Thanks.
+1	action	end
+0	section	Standard dialogue after Throne of Miscellania
+1	line	Lumberjack Leif	Good day, Your Royal Highness.
+1	line	Player	Good day. What are you doing?
+1	line	Lumberjack Leif	I'm cutting down maple trees for their wood. It's a living.
+1	line	Player	Good luck with that.
+1	line	Lumberjack Leif	Thank you, Your Royal Highness.
+1	action	end
+0	section	Right-click Check-Approval
+0	section	Before Throne of Miscellania
+1	line	Lumberjack Leif	Who are you again?
+1	action	end
+0	section	After Throne of Miscellania
+1	line	Player	Can you tell me how the kingdom approves of me?
+1	line	Lumberjack Leif	[amount]% of people approve of you.
+1	action	end
+0	section	If the storerooms are full
+1	line	Lumberjack Leif	The storerooms are full, your Highness. You should talk to Advisor Ghrim to collect what we've gathered for you.
+1	action	end
+0	section	Overhead dialogue
+0	section	When gaining approval by chopping trees
+1	line	Lumberjack Leif	Thanks!

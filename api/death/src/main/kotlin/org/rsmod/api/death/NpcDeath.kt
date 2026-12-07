@@ -16,6 +16,7 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.vars.typeNpcUidVarp
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.route.RouteFactory
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -39,6 +40,7 @@ constructor(
     private val eventBus: EventBus,
     private val objTypes: ObjTypeList,
     private val clueDrops: ClueDrops,
+    private val routeFactory: RouteFactory,
 ) {
     /**
      * A death with no drops that still credits the kill: [NpcKilledEvent] for its hero, as
@@ -58,8 +60,9 @@ constructor(
         access.npc.spawnDeathDrops(dropCoords)
     }
 
-    private fun Npc.spawnDeathDrops(dropCoords: CoordGrid) {
+    private fun Npc.spawnDeathDrops(deathCoords: CoordGrid) {
         val hero = findHero(players) ?: return
+        val dropCoords = if (NpcDropReach.required(this) && !reachable(hero, deathCoords)) hero.coords else deathCoords
         eventBus.publish(NpcKilledEvent(this, hero))
         val duration = hero.lootDropDuration ?: constants.lootdrop_duration
         // Npcs without a wiki drop table keep the old default: a single bones drop.
@@ -81,6 +84,14 @@ constructor(
         for ((type, count) in tableDrops.orEmpty()) {
             objRepo.add(dropType(type, noted), dropCoords, duration, hero, count)
         }
+    }
+
+    /** Whether [hero] can walk onto [coords] (same level, a full route with no fallback). */
+    private fun reachable(hero: Player, coords: CoordGrid): Boolean {
+        if (hero.coords.level != coords.level) return false
+        if (hero.coords == coords) return true
+        val route = routeFactory.create(hero.avatar, coords)
+        return route.success && !route.alternative
     }
 
     /** The drop table rolled [NpcDropRolls] times (1 unless e.g. a boss drop multiplier is set). */
