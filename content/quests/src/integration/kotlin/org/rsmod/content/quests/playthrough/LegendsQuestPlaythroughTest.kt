@@ -24,7 +24,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class LegendsQuestPlaythroughTest {
     @Test
-    fun GameTestState.`legends quest parts A-D4 - guild to the freed source`() =
+    fun GameTestState.`legends quest - start to finish`() =
         runPlaythrough(
             playthrough(LEGENDS_QUEST, LegendsQuest::class) {
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
@@ -306,6 +306,44 @@ class LegendsQuestPlaythroughTest {
                 useOnLoc("goldbowlbless_empty", "lgwaterpool", near = SOURCE_BOULDER, radius = 3, expectDialogue = true)
                 expectCarrying("goldbowlbless_pure")
                 expectState(LegendsQuest.POOL_RESTORED)
+                // Part E: the Yommi tree, the totem, Nezikchened's last stand, the guild.
+                setLevel("herblore", 99)
+                setLevel("woodcutting", 50)
+                give("rune_axe")
+                standAt(SOIL, teleport = true)
+                useOnLoc("yommiseeds_germ", "fertilesoil", near = SOIL, radius = 2, expectDialogue = true)
+                useOnLoc("goldbowlbless_pure", "yommitree_sapling", near = SOIL, radius = 2, expectDialogue = true)
+                useOnLoc("rune_axe", "yommitree_adult", near = SOIL, radius = 2, expectDialogue = true)
+                useOnLoc("rune_axe", "yommitree_felled", near = SOIL, radius = 2, expectDialogue = true)
+                useOnLoc("rune_axe", "yommitree_trimmed", near = SOIL, radius = 2, expectDialogue = true)
+                locOp("yommitree_totem", "Lift", near = SOIL, radius = 2, expectDialogue = true)
+                expectCarrying("thtotempole")
+                standAt(OLD_TOTEM_STAND, teleport = true)
+                useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
+                killSpawned("nezikchened", near = OLD_TOTEM, radius = 10)
+                expectState(LegendsQuest.DEMON_SLAIN)
+                useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
+                expectCarrying("thtotempolegift")
+                expectState(LegendsQuest.GILDED)
+                standAt(RADIMUS, teleport = true)
+                talk("radimus_erkle_hut", at = RADIMUS)
+                expectState(LegendsQuest.IN_GUILD)
+                talk(
+                    "radimus_erkle_guild",
+                    at = RADIMUS_GUILD,
+                    options =
+                        listOf(
+                            "Yes, I'll train now.",
+                            "* Attack *",
+                            "* Defence *",
+                            "* Strength *",
+                            "--- Go to Skill Menu 2 ----",
+                            "* Hitpoints *",
+                        ),
+                )
+                expectState(LegendsQuest.TRAINED)
+                talk("radimus_erkle_guild", at = RADIMUS_GUILD)
+                expectState(LegendsQuest.COMPLETE)
             }
         )
 
@@ -372,6 +410,12 @@ class LegendsQuestPlaythroughTest {
         /** QH pushBoulder 2393,4679 (the Wiki's south boulder 2392,4678). */
         val SOURCE_BOULDER = CoordGrid(2392, 4678, 0)
         val SOURCE_STAND = CoordGrid(2391, 4681, 0)
+        /** QH plantSeed's fertile soil (map loc 2778,2916, 3x3). */
+        val SOIL = CoordGrid(2779, 2917, 0)
+        /** QH useTotemOnTotem 2852,2917 (the old totem just east of the pool). */
+        val OLD_TOTEM = CoordGrid(2852, 2917, 0)
+        val OLD_TOTEM_STAND = CoordGrid(2853, 2916, 0)
+        val RADIMUS_GUILD = CoordGrid(2729, 3382, 0)
         val OUTSIDE_FLAMES = CoordGrid(2790, 9334, 0)
         /** QH caveRoom4P2, the riddle's side of the marked wall. */
         val MARKED_WALL_SIDE = CoordGrid(2780, 9306, 0)

@@ -13,12 +13,14 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.craftingLvl
+import org.rsmod.api.player.stat.herbloreLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.player.stat.strengthLvl
 import org.rsmod.api.player.stat.thievingLvl
+import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
@@ -30,6 +32,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.spells.MagicSpellRegistry
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -101,6 +104,7 @@ constructor(
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
     private val drops: QuestDrops,
+    private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val dialogue by lazy { QuestDialogue.load(LegendsQuest::class.java, "legends_quest") }
@@ -135,7 +139,7 @@ constructor(
             }
         }
         with(QuestTalk) {
-            register(npcTypes, LegendsNpcs.radimus, LEGENDS_QUEST, wants = { state < COMPLETE }) { talkRadimus(it) }
+            register(npcTypes, LegendsNpcs.radimus, LEGENDS_QUEST, wants = { state <= COMPLETE }) { talkRadimus(it) }
             for (forester in LegendsNpcs.foresters) {
                 default(npcTypes, forester, LEGENDS_QUEST, wants = { state in STARTED until COMPLETE }) {
                     // The diary option is the diary scripts' own conversation, not this one.
@@ -235,11 +239,23 @@ constructor(
         bindHeld(LegendsObjs.glowing_dagger, "Investigate") { talk(null, "Investigating the dark dagger") }
         bindHeld(LegendsObjs.holy_force, "Cast Spell") { castHolyForce() }
         onOpNpcU(LegendsNpcs.ungadulu_good, LegendsObjs.dark_dagger) { daggerToUngadulu(it.npc) }
+        onOpNpcU(LegendsNpcs.radimus, LegendsObjs.gilded_totem) { talkRadimus(it.npc) }
         onOpObj3(LegendsObjs.blue_hat) { takeBlueHat(it.obj) }
         bindTalk(LegendsNpcs.viyeldi) { talk(it, "Picking up the blue hat", SimpleQuestHooks(boxes = mapOf(HAT_TOUCH to { true }))) }
         onOpNpcU(LegendsNpcs.viyeldi, LegendsObjs.dark_dagger) { stabViyeldi(it.npc) }
         bindLoc(LegendsLocs.source_pool, "Look") { talk(null, "Looking at the sacred water") }
         onOpLocU(LegendsLocs.source_pool, LegendsObjs.bowl_blessed) { scoopSource() }
+        onOpLocU(LegendsLocs.soil, LegendsObjs.yommi_seeds_germ) { plantYommi(it.loc) }
+        onOpLocU(LegendsLocs.tree_sapling, LegendsObjs.bowl_pure) { waterYommi(it.loc) }
+        for (axe in LegendsObjs.axes) {
+            onOpLocU(LegendsLocs.tree_adult, axe) { carveYommi(it.loc, LegendsLocs.tree_felled, 0) }
+            onOpLocU(LegendsLocs.tree_felled, axe) { carveYommi(it.loc, LegendsLocs.tree_trimmed, 2) }
+            onOpLocU(LegendsLocs.tree_trimmed, axe) { carveYommi(it.loc, LegendsLocs.tree_totem, 4) }
+        }
+        bindLoc(LegendsLocs.tree_totem, "Lift") { liftTotem() }
+        for (totem in listOf(LegendsLocs.totem_old, LegendsLocs.totem_evil)) {
+            onOpLocU(totem, LegendsObjs.yommi_totem) { useYommiTotem(it.loc) }
+        }
         bindLoc(LegendsLocs.crevice, "Search") { backThroughCrevice() }
         bindLoc(LegendsLocs.crevice, "Look-at") { mes("It looks like a crevice, you could possibly squeeze through.") }
         for (gate in LegendsLocs.lockpick_gates) {
@@ -391,6 +407,17 @@ constructor(
     /* Radimus Erkle */
 
     private suspend fun ProtectedAccess.talkRadimus(npc: Npc) {
+        when {
+            state >= COMPLETE ->
+                startDialogue(npc) { chatNpc(neutral, "Welcome back, legend. Do feel free to explore the rest of the building.") } // Authored.
+            state >= TRAINED -> completeQuest(LEGENDS_QUEST)
+            state >= IN_GUILD -> guildTraining(npc)
+            state >= GILDED && carries(LegendsObjs.gilded_totem) && carries(LegendsObjs.notes_complete) -> returnTotem(npc)
+            else -> talkRadimusQuest(npc)
+        }
+    }
+
+    private suspend fun ProtectedAccess.talkRadimusQuest(npc: Npc) {
         if (state == 0) {
             val hooks =
                 SimpleQuestHooks(
@@ -614,6 +641,10 @@ constructor(
                 if (swung) swingBoxes()
                 when {
                     state < FIRE_WALL -> talk(npc, "Talking to Gujuo after agreeing to help find Ungadulu", gujuoLeaves())
+                    state >= GILDED -> talk(npc, "Talking to Gujuo again", lostTotem())
+                    carries(LegendsObjs.yommi_totem) -> talk(npc, "Talking to Gujuo after making a new totem pole", gujuoLeaves())
+                    state >= POOL_RESTORED -> talk(npc, "Talking to Gujuo (2)", gujuoLeaves())
+                    state >= AT_SOURCE -> talk(npc, "Talking to Gujou after reaching the source", gujuoLeaves())
                     state >= BRAVERY -> talk(npc, "Talking to Gujou again after learning how to make a bravery potion", gujuoLeaves())
                     state >= POOL_DRIED -> poolDriedTalk(npc)
                     state >= GERMINATED -> talk(npc, "Talking to Gujuo after germinating the seeds", gujuoLeaves())
@@ -628,6 +659,24 @@ constructor(
     private suspend fun ProtectedAccess.swingBoxes() {
         mes("You swing the bullroarer above your head.")
         mes("You see some movement in the trees...")
+    }
+
+    private fun ProtectedAccess.lostTotem(): SimpleQuestHooks {
+        val lost = !carries(LegendsObjs.gilded_totem) && state < IN_GUILD
+        return SimpleQuestHooks(
+            visibility = mapOf("I've lost the totem pole you gave me." to { lost }),
+            boxes =
+                mapOf(
+                    "Gujuo hands over another totem pole." to {
+                        invAddOrDrop(objRepo, LegendsObjs.gilded_totem)
+                        false
+                    },
+                    "Gujuo disappears into the Kharazi Jungle as swiftly as he appeared." to {
+                        dismissGujuo()
+                        false
+                    },
+                ),
+        )
     }
 
     private fun ProtectedAccess.gujuoLeaves(): SimpleQuestHooks =
@@ -822,6 +871,12 @@ constructor(
             talk(npc, "Talking to Ungadulu")
             return
         }
+        when {
+            state >= GILDED -> return talk(npc, "Talking to Ungadulu (4)")
+            carries(LegendsObjs.yommi_totem) -> return talk(npc, "Talking to Ungadulu after making a new totem pole")
+            state >= SOURCE_FREED -> return talk(npc, "Talking to Ungadulu (3)", moreSeeds())
+            state >= AT_SOURCE -> return talk(npc, "Talking to Ungadulu after reaching the source")
+        }
         val hooks =
             SimpleQuestHooks(
                 boxes =
@@ -836,6 +891,18 @@ constructor(
             )
         talk(npc, "Growing a Yommi Tree", hooks)
     }
+
+    private fun ProtectedAccess.moreSeeds(): SimpleQuestHooks =
+        SimpleQuestHooks(
+            options =
+                mapOf(
+                    "I need more Yommi tree seeds." to {
+                        if (!carries(LegendsObjs.yommi_seeds) && !carries(LegendsObjs.yommi_seeds_germ)) {
+                            invAddOrDrop(objRepo, LegendsObjs.yommi_seeds, YOMMI_SEEDS)
+                        }
+                    }
+                )
+        )
 
     /* The Yommi tree seeds and the dried-up pool (part D1) */
 
@@ -1107,6 +1174,176 @@ constructor(
         }
         passThroughWall(barrier)
     }
+
+    /* The Yommi tree, the totem and the last battle (part E) */
+
+    private suspend fun ProtectedAccess.plantYommi(soil: BoundLocInfo) {
+        if (state < POOL_RESTORED) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (random.of(1, 100) > skillChance(player.herbloreLvl, PLANT_HERBLORE)) {
+            mes("You fail to plant the seed correctly. You'll have to try again.") // Authored (the Wiki: "planted the seeds incorrectly").
+            return
+        }
+        invDel(inv, LegendsObjs.yommi_seeds_germ, 1)
+        runNodes(null, dialogue.section("Planting the Yommi tree").take(PLANT_BOXES), SimpleQuestHooks())
+        locRepo.change(soil, LegendsLocs.tree_sapling, SAPLING_TICKS)
+    }
+
+    private suspend fun ProtectedAccess.waterYommi(sapling: BoundLocInfo) {
+        runNodes(null, dialogue.section("Planting the Yommi tree").drop(PLANT_BOXES), SimpleQuestHooks())
+        invReplace(inv, LegendsObjs.bowl_pure, 1, LegendsObjs.bowl_blessed)
+        // "Only a brief window" (the Wiki) before the adult tree rots back into the soil.
+        locRepo.change(sapling, LegendsLocs.tree_adult, ADULT_TICKS)
+    }
+
+    private suspend fun ProtectedAccess.carveYommi(tree: BoundLocInfo, into: LocType, box: Int) {
+        if (player.woodcuttingLvl < CARVE_WOODCUTTING) {
+            mes("You need a Woodcutting level of $CARVE_WOODCUTTING to cut the Yommi tree.") // Authored.
+            return
+        }
+        runNodes(null, dialogue.section("Carving the tree").drop(box).take(2), SimpleQuestHooks())
+        locRepo.change(tree, into, CARVED_TICKS)
+    }
+
+    private suspend fun ProtectedAccess.liftTotem() {
+        if (carries(LegendsObjs.yommi_totem) || state >= GILDED) {
+            mes("You already have a totem pole.") // Authored.
+            return
+        }
+        if (inv.isFull()) {
+            mes("You don't have enough room to carry the totem pole.") // Authored.
+            return
+        }
+        runNodes(null, dialogue.section("Carving the tree").drop(CARVE_LIFT_BOX), SimpleQuestHooks())
+        invAdd(inv, LegendsObjs.yommi_totem)
+    }
+
+    private suspend fun ProtectedAccess.useYommiTotem(totem: BoundLocInfo) {
+        when {
+            state < POOL_RESTORED || state >= GILDED -> mes("Nothing interesting happens.")
+            state >= DEMON_SLAIN -> finishTotem(totem)
+            spawns.active(player, FINAL_KEY) != null || HEROES.any { spawns.active(player, it.key) != null } ->
+                mes("The demon is still here!") // Authored.
+            else -> {
+                if (state < FINAL_FIGHT) setState(FINAL_FIGHT)
+                talk(null, "Using the Yommi totem on a totem pole")
+                val spot = collision.nearestWalkable(totem.coords.translate(1, 1), 2)
+                val hero = HEROES.firstOrNull { flag(VIYELDI_SLAIN) && !flag(it.bit) }
+                if (hero != null) {
+                    talk(null, "If Viyeldi was slain")
+                    raiseHero(player, hero, spot)
+                } else {
+                    talk(null, "After defeating all the heroes, or if Viyeldi wasn't slain, continued from above")
+                    statSub(stats.prayer, constant = 0, percent = 50)
+                    raiseFinalDemon(player, spot)
+                }
+            }
+        }
+    }
+
+    private fun raiseHero(player: Player, hero: Hero, at: CoordGrid) {
+        spawns.spawn(player, hero.key, hero.npc, at, FINAL_TICKS, attack = true, onKilled = { heroSlain(it, hero, at) })
+    }
+
+    private fun heroSlain(player: Player, hero: Hero, at: CoordGrid) {
+        VarPlayerIntMapSetter.set(player, LegendsVarps.progress, player.vars[LegendsVarps.progress] or hero.bit)
+        for (node in dialogue.section(hero.section)) if (node is Node.Box) player.mes(node.text)
+        val next = HEROES.firstOrNull { (player.vars[LegendsVarps.progress] and it.bit) == 0 }
+        if (next != null) {
+            raiseHero(player, next, at)
+        } else {
+            player.mes("Nezikchened: I'll kill thee myself!")
+            raiseFinalDemon(player, at)
+        }
+    }
+
+    private fun raiseFinalDemon(player: Player, at: CoordGrid) {
+        spawns.spawn(player, FINAL_KEY, LegendsNpcs.nezikchened, at, FINAL_TICKS, attack = true, onKilled = ::finalDemonSlain)
+    }
+
+    private fun finalDemonSlain(player: Player) {
+        if (player.questState(LEGENDS_QUEST) !in POOL_RESTORED until DEMON_SLAIN) return
+        player.setQuestState(LEGENDS_QUEST, DEMON_SLAIN)
+        for (node in dialogue.section("Defeating Nezikchened one last time")) if (node is Node.Box) player.mes(node.text)
+    }
+
+    private suspend fun ProtectedAccess.finishTotem(totem: BoundLocInfo) {
+        val hooks =
+            SimpleQuestHooks(
+                boxes =
+                    mapOf(
+                        "Gujuo offers you an awe inspiring totem pole." to {
+                            invReplace(inv, LegendsObjs.yommi_totem, 1, LegendsObjs.gilded_totem)
+                            false
+                        }
+                    )
+            )
+        locRepo.change(totem, LegendsLocs.totem_good, GOOD_TOTEM_TICKS)
+        talk(null, "Finishing up", hooks)
+        setState(GILDED)
+    }
+
+    /* Back at the guild: Radimus' training and the quest's end */
+
+    private suspend fun ProtectedAccess.returnTotem(npc: Npc) {
+        talk(npc, "Returning to Radimus Erkle")
+        invDel(inv, LegendsObjs.gilded_totem, 1)
+        setState(IN_GUILD)
+    }
+
+    private suspend fun ProtectedAccess.guildTraining(npc: Npc) {
+        val intro = dialogue.section("Talking to Radimus inside the guild").takeWhile { it !is Node.Select }
+        runNodes(npc, intro, SimpleQuestHooks())
+        startDialogue(npc) {
+            val train = choice2("Yes, I'll train now.", true, "No, I've got something else to do at the moment.", false)
+            if (!train) {
+                chatPlayer(neutral, "No, I've got something else to do at the moment.")
+                chatNpc(neutral, "Very well. Return when you are able, but don't leave it too long. You'll benefit considerably from this training.")
+                chatNpc(neutral, "Now, please excuse me for a while. I have other matters to attend to. Do feel free to explore the rest of the building.")
+                return@startDialogue
+            }
+            chatPlayer(neutral, "Yes, I'll train now.")
+            while (state < TRAINED) {
+                val left = (TRAINED - state) / TRAINING_STEP
+                chatNpc(neutral, "You can choose ${COUNT_WORDS[left]} skill${if (left == 1) "" else "s"} to increase your abilities in.")
+                var page = 0
+                var pick: Int
+                do {
+                    val skills = TRAINING_MENU[page]
+                    pick =
+                        choice4(
+                            "* ${skills[0]} *", 0, "* ${skills[1]} *", 1, "* ${skills[2]} *", 2,
+                            "--- Go to Skill Menu ${(page + 1) % TRAINING_MENU.size + 1} ----", -1,
+                        )
+                    if (pick < 0) page = (page + 1) % TRAINING_MENU.size
+                } while (pick < 0)
+                val name = TRAINING_MENU[page][pick]
+                val stat = trainingStat(name)
+                statAdvance(stat, TRAINING_XP * xpMods.get(player, stat))
+                mesbox("The training increases your $name experience.")
+                setState(state + TRAINING_STEP)
+            }
+            chatNpc(neutral, "Right, that's all the training I can offer you. I hope you're happy with your new skills. Do feel free to explore the rest of the building.")
+        }
+    }
+
+    private fun ProtectedAccess.trainingStat(name: String) =
+        when (name) {
+            "Attack" -> stats.attack
+            "Defence" -> stats.defence
+            "Strength" -> stats.strength
+            "Hitpoints" -> stats.hitpoints
+            "Prayer" -> stats.prayer
+            "Magic" -> stats.magic
+            "Woodcutting" -> stats.woodcutting
+            "Crafting" -> stats.crafting
+            "Smithing" -> stats.smithing
+            "Herblore" -> stats.herblore
+            "Agility" -> stats.agility
+            else -> stats.thieving
+        }
 
     /* The source (part D4): Echned Zekin, the dark dagger, Nezikchened again */
 
@@ -1593,6 +1830,17 @@ constructor(
         const val BARGAINED = 20
         /** Nezikchened beaten at the source (QH 22 saveTheSource). */
         const val SOURCE_FREED = 22
+        /** The old totem's demon woken (QH 30-34 placingTheTotem). */
+        const val FINAL_FIGHT = 30
+        /** Nezikchened slain for good (QH 35 useTotemOnTotemAgain). */
+        const val DEMON_SLAIN = 35
+        /** The new totem in place; Gujuo's gilded totem in hand (QH 45 returnWithTotem). */
+        const val GILDED = 45
+        /** In the guild; each training pick +5 (QH 50-65 talkToRadimusInGuild). */
+        const val IN_GUILD = 50
+        const val TRAINING_STEP = 5
+        /** All four trainings taken (QH 70 talkToRadimusInGuildAgain). */
+        const val TRAINED = 70
         /** The source cleansed: the pool runs pure again (QH 22 saveTheSource done). */
         const val POOL_RESTORED = 25
         const val COMPLETE = 75
@@ -1630,6 +1878,13 @@ constructor(
         const val WATER_FLOWS = 1 shl 20
         /** Bit 21: Viyeldi's spirit already met once. */
         const val VIYELDI_MET = 1 shl 21
+        /** Bits 22-24: each corrupted hero slain at the totem (they don't rise again). */
+        val HEROES =
+            listOf(
+                Hero(LegendsNpcs.san, "legends_hero_san", 1 shl 22, "San Tojalon"),
+                Hero(LegendsNpcs.irvig, "legends_hero_irvig", 1 shl 23, "Irvig Senay"),
+                Hero(LegendsNpcs.ranalph, "legends_hero_ranalph", 1 shl 24, "Ranalph Devere"),
+            )
 
         /** Quest Helper's map zones (westKharazi, middleKharazi, eastKharazi). */
         val WEST_X = 2753..2815
@@ -1675,6 +1930,25 @@ constructor(
         const val VIYELDI_KEY = "legends_viyeldi"
         const val VIYELDI_TICKS = 100
         const val SOURCE_POOL_TICKS = 300
+        const val PLANT_HERBLORE = 45
+        const val PLANT_BOXES = 3
+        const val CARVE_WOODCUTTING = 50
+        const val CARVE_LIFT_BOX = 6
+        const val SAPLING_TICKS = 100
+        const val ADULT_TICKS = 50
+        const val CARVED_TICKS = 200
+        const val GOOD_TOTEM_TICKS = 500
+        const val FINAL_KEY = "legends_nezikchened_final"
+        const val FINAL_TICKS = 500
+        const val TRAINING_XP = 30_000.0
+        val COUNT_WORDS = listOf("no", "one", "two", "three", "four")
+        val TRAINING_MENU =
+            listOf(
+                listOf("Attack", "Defence", "Strength"),
+                listOf("Hitpoints", "Prayer", "Magic"),
+                listOf("Woodcutting", "Crafting", "Smithing"),
+                listOf("Herblore", "Agility", "Thieving"),
+            )
         const val HAT_TOUCH =
             "Your hand passes through the hat as though it wasn't there at all. Instantly, the other clothes begin to animate and walk towards you!"
         const val RECESS_TICKS = 200
@@ -1770,11 +2044,14 @@ constructor(
                 questPoints = 4,
                 rewards =
                     listOf(
-                        "4 Quest Points",
-                        "4 x 7,650 experience in skills of your choice",
+                        "4 x 30,000 experience in skills of your choice",
                         "Access to the Legends' Guild",
                     ),
                 scrollObj = { LegendsObjs.notes_complete },
             )
     }
 }
+
+/** A corrupted hero Nezikchened raises at the totem when Viyeldi was slain. */
+internal data class Hero(val npc: NpcType, val key: String, val bit: Int, val section: String)
+
