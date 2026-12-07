@@ -43,7 +43,7 @@ class MenuCloseScript : PluginScript() {
  * number_pad_init, sailing_boat_selection_init, bugreport_init, tutorial_displayname_init,
  * canoe_map_init, chartering_menu_init, fossil_mushtree_init).
  */
-internal object StopInputInterfaces : InterfaceReferences() {
+object StopInputInterfaces : InterfaceReferences() {
     val all =
         listOf(
             find("menu_new"),
