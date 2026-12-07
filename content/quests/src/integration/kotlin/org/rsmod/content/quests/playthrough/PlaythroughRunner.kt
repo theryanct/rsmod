@@ -1187,6 +1187,7 @@ class PlaythroughRunner(
             is PlaythroughStep.Idle -> repeat(step.ticks) { scope.advance() }
             is PlaythroughStep.IfButton -> ifButton(step)
             is PlaythroughStep.Unequip -> unequip(step)
+            is PlaythroughStep.CastOnHeld -> castOnHeld(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
@@ -1876,6 +1877,22 @@ class PlaythroughRunner(
             )
         scope.client.queue(deps.ifSubOp, message)
         drive(emptyList(), expectDialogue = false) { "${step.op} > ${step.subop} on ${step.obj}" }
+    }
+
+    /** Spell-on-item: the client's targeting sends the spell component onto the inventory slot. */
+    private fun castOnHeld(step: PlaythroughStep.CastOnHeld) {
+        val (type, slot) = heldSlot(step.obj)
+        val spell = org.rsmod.game.ui.Component(PlaythroughNames.component(step.spell))
+        beginAction()
+        val inv = components.inv_items.packed
+        // The client's spell-on-item packet (spell component -> inventory slot), not a server event.
+        val message =
+            net.rsprot.protocol.game.incoming.buttons.IfButtonT(
+                CombinedId(spell.packed ushr 16, spell.packed and 0xFFFF), -1, -1,
+                CombinedId(inv ushr 16, inv and 0xFFFF), slot, type.id,
+            )
+        scope.client.queue(deps.ifButtonT, message)
+        drive(emptyList(), expectDialogue = false) { "cast ${step.spell} on ${step.obj}" }
     }
 
     private fun heldOp(step: PlaythroughStep.HeldOp) {

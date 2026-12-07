@@ -115,6 +115,19 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KourendShayzienAgility, "notDoneAgilityCourse", 10, "Shayzien Agility"),
             Row(DiaryTask.KourendStrengthPotion, "notStrengthPotion", 11, "Strength potion"),
             Row(DiaryTask.KourendTrout, "notFishTrout", 12, "Trout"),
+            // QH WildernessEasy (WILDERNESS_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.WildernessLowAlch, "notLowAlch", 1, "Low Alchemy"),
+            Row(DiaryTask.WildernessLever, "notWildyLever", 2, "lever"),
+            Row(DiaryTask.WildernessChaosAltar, "notChaosAltar", 3, "Chaos Altar"),
+            Row(DiaryTask.WildernessChaosTemple, "notChaosTemple", 4, "Chaos Runecrafting temple"),
+            Row(DiaryTask.WildernessMammoth, "notKillMammoth", 5, "Mammoth"),
+            Row(DiaryTask.WildernessEarthWarrior, "notEarthWarrior", 6, "Earth Warrior"),
+            Row(DiaryTask.WildernessDemonicRuins, "notDemonicPrayer", 7, "demonic ruins"),
+            Row(DiaryTask.WildernessKbdLair, "notEnterKBDLair", 8, "King Black Dragon"),
+            Row(DiaryTask.WildernessSpiderEggs, "notSpiderEggs", 9, "spiders' eggs"),
+            Row(DiaryTask.WildernessIron, "notIronOre", 10, "Iron ore"),
+            Row(DiaryTask.WildernessAbyss, "notEnterAbyss", 11, "Abyss"),
+            Row(DiaryTask.WildernessTeamCape, "notEquipTeamCape", 12, "team cape"),
         )
 
     @Test
@@ -142,5 +155,28 @@ class DiaryTaskBitsTest {
         assertEquals(11, DiaryRegion.Kourend.areaIndex)
         assertEquals(12, DiaryTask.of(DiaryRegion.Kourend, DiaryTier.Easy).size)
         assertEquals(DiaryRegion.entries.size, DiaryRegion.entries.map { it.areaIndex }.toSet().size, "areaIndex collision")
+    }
+    /**
+     * The tab's area index per region, from the cache cs2 `diary_completion_info` (proc 2200): its
+     * switch case N reads `<region>_easy_count` (tools/cache-check/cs2_dump.py <cache> 2200).
+     */
+    @Test
+    fun `every region sits on its cs2 diary_completion_info area index`() {
+        val expected =
+            mapOf(
+                DiaryRegion.Karamja to 0, DiaryRegion.Ardougne to 1, DiaryRegion.Falador to 2,
+                DiaryRegion.Fremennik to 3, DiaryRegion.Kandarin to 4, DiaryRegion.Lumbridge to 6,
+                DiaryRegion.Varrock to 8, DiaryRegion.Wilderness to 9, DiaryRegion.Kourend to 11,
+            )
+        for (region in DiaryRegion.entries) {
+            expected[region]?.let { assertEquals(it, region.areaIndex, "$region areaIndex") }
+        }
+        assertEquals(DiaryRegion.entries.size, DiaryRegion.entries.map { it.areaIndex }.toSet().size, "areaIndex collision")
+    }
+
+    /** The cs2's Easy totals (diary_completion_info's iconst after each count varbit). */
+    @Test
+    fun `wilderness easy has the cs2's 12 tasks`() {
+        assertEquals(12, DiaryTask.of(DiaryRegion.Wilderness, DiaryTier.Easy).size)
     }
 }
