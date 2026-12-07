@@ -186,6 +186,21 @@ constructor(
         // player
         // has killed. Every shape keeps the Clip op.
         for (type in TopiaryLocs.byShape.values) onLocOp(type, "clip") { clipTopiary(it) }
+        // Throne room trapdoors open onto the room below; the formal garden's dungeon entrance
+        // leads down too (Wiki "Trapdoor", "Dungeon entrance").
+        for ((closed, open) in PohPassageLocs.trapdoors) {
+            onLocOp(closed, "open") { locRepo.change(it, open, PERMANENT) }
+            onLocOp(open, "close") { locRepo.change(it, closed, PERMANENT) }
+            onLocOp(open, "go-down") { climb(it, up = false) }
+        }
+        onLocOp(PohPassageLocs.dungeon_entrance, "enter") { climb(it, up = false) }
+        for (bench in PohPassageLocs.benches) {
+            onLocOp(bench, "sit-on") { anim(ConstructionSeqs.sit_throne) }
+        }
+        // The games room prize chest holds prizes for guests' games; guests can't visit here.
+        for (chest in PohPassageLocs.prize_chests) {
+            onLocOp(chest, "open") { mes("The chest is empty.") } // Authored (not Wiki).
+        }
         // Dungeon and cage doors: the owner opens and closes them (Pick-lock and Force are for
         // guests, who can't visit here).
         for ((closed, open) in PohDoorLocs.pairs) {

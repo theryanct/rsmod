@@ -55,6 +55,7 @@ internal object ConstructionSeqs : SeqReferences() {
     val build = find("human_poh_build")
     val cast_teleport = find("human_castteleport")
     val break_tablet = find("poh_smash_magic_tablet")
+    val sit_throne = find("sitting_throne")
 }
 
 internal object ConstructionSpots : SpotanimReferences() {
@@ -224,4 +225,18 @@ internal object PohDoorLocs : LocReferences() {
             listOf("oak", "oak+steel", "steel", "steel+spikes", "bones").map { cage ->
                 find("poh_cage_dungeon_${cage}_door") to find("poh_cage_dungeon_${cage}_door_open")
             }
+}
+
+/**
+ * Throne room trapdoors (closed, open), the throne benches and the formal garden's dungeon
+ * entrance.
+ */
+internal object PohPassageLocs : LocReferences() {
+    val trapdoors: List<Pair<LocType, LocType>> =
+        listOf("oak", "teak", "mag").map {
+            find("poh_trapdoor_${it}_7") to find("poh_trapdoor_${it}_open_7")
+        }
+    val benches = (1..3).map { find("poh_throneroom_bench_$it") }
+    val dungeon_entrance = find("poh_crude_garden_centrepiece5")
+    val prize_chests = listOf("oak", "teak", "mag").map { find("poh_prize_chest_${it}_closed") }
 }
