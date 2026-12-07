@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -143,6 +144,7 @@ class WildernessDiaryMediumTest {
     }
 
     @Test
+    @Disabled("Ent trunk chop loop never runs in CI (47862202252: no game messages at all); manager 12-07: ship the other Mediums, fix separately (rsmod-BACKLOG.md)")
     fun GameTestState.`14 yew logs from a fallen ent`() = task(EntTrunk::class) {
         setLevel("woodcutting", 70)
         setLevel("attack", 99)
