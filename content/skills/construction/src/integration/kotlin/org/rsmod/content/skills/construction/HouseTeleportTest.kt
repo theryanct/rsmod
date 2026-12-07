@@ -9,9 +9,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.inv.WornOpScript
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.player.ui.ifOpenSide
+import org.rsmod.api.player.ui.IfOverlaySubOp
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.spells.runes.combo.ComboRuneRepository
@@ -195,6 +197,50 @@ class HouseTeleportTest {
             assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Outside: at ${player.coords}" }
         }
 
+    /**
+     * Ryan 2026-12-06 (If3Button wornitems:slot1 op 4 did nothing): the worn Construction cape's
+     * "Tele to POH" enters the house, and its Teleport sub-menu (IF_SUBOP, 0-based) goes to the
+     * picked portal town. Both through the equipment tab's real button events.
+     */
+    @Test
+    fun GameTestState.`the worn construction cape teleports into the house and to rimmington`() =
+        runInjectedGameTest(Deps::class, SpellModule, Construction::class, WornOpScript::class) {
+            val slot = cacheTypes.components.values.first { it.internalName == "wornitems:slot1" }
+            val cape = cacheTypes.objs.values.first { it.internalName == "skillcape_construction" }
+            allocZoneCollision(START)
+            allocZoneCollision(RIMMINGTON_OUTSIDE)
+            player.teleport(START)
+            player.clearInv()
+            player.worn[CAPE_SLOT] = InvObj(cape, 1)
+            advance(ticks = 1)
+            eventBus.publish(IfOverlayButton(player, slot, -1, null, IfButtonOp.Op4))
+            advance(ticks = 6)
+            assertTrue(player.coords.chebyshevDistance(START) > 64) { "Tele to POH: still at ${player.coords}" }
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) > 64) { "Tele to POH went outside" }
+            player.teleport(START)
+            advance(ticks = 1)
+            // Teleport > Rimmington: the 2nd entry, sub-op 1 (0-based).
+            eventBus.publish(IfOverlaySubOp(player, slot, -1, cape, IfButtonOp.Op3, 1))
+            advance(ticks = 6)
+            assertTrue(player.coords.chebyshevDistance(RIMMINGTON_OUTSIDE) <= 1) { "Rimmington: at ${player.coords}" }
+        }
+
+    /** The inventory cape: "Tele to POH" (op 4) enters the house. */
+    @Test
+    fun GameTestState.`the carried construction cape teleports into the house`() =
+        runInjectedGameTest(Deps::class, SpellModule, Construction::class) {
+            val cape = cacheTypes.objs.values.first { it.internalName == "skillcape_construction_trimmed" }
+            allocZoneCollision(START)
+            player.teleport(START)
+            player.clearInv()
+            player.inv[0] = InvObj(cape, 1)
+            advance(ticks = 1)
+            player.withProtectedAccess { opHeld4(0) }
+            advance(ticks = 6)
+            assertTrue(player.coords.chebyshevDistance(START) > 64) { "still at ${player.coords}" }
+            assertTrue(player.inv[0]?.id == cape.id) { "the cape was used up" }
+        }
+
     private fun GameTestScope.castHouse(button: ComponentType, op: IfButtonOp, runes: List<UnpackedObjType>) {
         player.teleport(START)
         player.clearInv()
@@ -225,6 +271,8 @@ class HouseTeleportTest {
     private companion object {
         /** poh_tablet_teleporttohouse. */
         const val HOUSE_TAB = 8013
+        /** Wearpos back (the cape slot). */
+        const val CAPE_SLOT = 1
         val START = CoordGrid(0, 50, 50, 10, 10)
         const val HOUSE_SPELL = "magic_spellbook:teleport_to_your_house"
         /** Teleport to House: 1 law, 1 earth, 1 air (Wiki). */

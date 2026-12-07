@@ -11,6 +11,7 @@ dependencies {
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.api.spellsRunes)
     integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.engine.game)
     integrationImplementation(projects.engine.map)
     integrationImplementation(projects.engine.routefinder)

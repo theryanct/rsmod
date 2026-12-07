@@ -44,6 +44,7 @@ dependencies {
     // The Sawmill operator across his hut counter: Buy-plank (construction) and Trade (shops).
     integrationImplementation(projects.content.generic.genericShops)
     integrationImplementation(projects.content.skills.construction)
+    integrationImplementation(projects.content.other.levelup)
     integrationImplementation(projects.content.areas.misc.worldSpawns)
     // Quest list "Show on map" opens the world map (QuestShowOnMapTest).
     integrationImplementation(projects.content.interfaces.gameframe)

@@ -2,6 +2,7 @@ package org.rsmod.content.other.levelup
 
 import jakarta.inject.Inject
 import java.util.WeakHashMap
+import org.rsmod.api.player.events.StatLevelledUp
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.script.advanced.onAdvanceStat
@@ -9,6 +10,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.jingle.JingleReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.jingle.JingleType
@@ -24,7 +26,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * TODO: "(Unlocks)" jingle variants and the combat level-up message.
  */
-class LevelUpScript @Inject constructor(private val statTypes: StatTypeList) : PluginScript() {
+class LevelUpScript
+@Inject
+constructor(private val statTypes: StatTypeList, private val eventBus: EventBus) : PluginScript() {
     /**
      * Last known base level per player and stat (snapshot at login, then each announced level). A
      * multi-level jump queues one `AdvanceStat` per level, but each reads the same (final) base
@@ -58,6 +62,7 @@ class LevelUpScript @Inject constructor(private val statTypes: StatTypeList) : P
             return
         }
         seen[stat.key] = level
+        eventBus.publish(StatLevelledUp(player, stat, previous, level))
         val maxed = level >= stat.maxLevel
         // One message per level gained (Ryan); the popup, jingle and fireworks are for the newest.
         for (gained in previous + 1 until level) {
