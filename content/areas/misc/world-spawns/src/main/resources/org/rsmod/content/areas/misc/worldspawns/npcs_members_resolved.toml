@@ -1331,3 +1331,8 @@ coords = '2_32_57_25_40'
 [[spawn]]
 npc = 'lotr_skeleton_possesed_1'
 coords = '2_49_71_19_22'
+
+# Wilderness God Wars Dungeon boulder (Wiki map pin 3053,10165, plane 3; size 2): its Move op is the 60 Strength path.
+[[spawn]]
+npc = 'wilderness_gwd_boulder'
+coords = '3_47_158_45_53'

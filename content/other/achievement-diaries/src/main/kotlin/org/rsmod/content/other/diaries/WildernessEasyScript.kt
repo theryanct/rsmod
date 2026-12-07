@@ -16,6 +16,7 @@ import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.type.refs.inv.InvReferences
@@ -64,7 +65,13 @@ constructor(
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val fanatic by lazy {
-        DiaryTaskmaster(diaries, LESSER_FANATIC, WildernessObjs.wilderness_sword_1, WildernessObjs.easy_lamp)
+        DiaryTaskmaster(
+            diaries,
+            LESSER_FANATIC,
+            WildernessObjs.wilderness_sword_1,
+            WildernessObjs.easy_lamp,
+            higherTiers = listOf(MEDIUM_CLAIM),
+        )
     }
     /** transient: only gates the ruins' entry message; the restore itself reads coords each tick. */
     private val inRuins = HashSet<Int>()
@@ -73,8 +80,10 @@ constructor(
         with(QuestTalk) {
             default(npcTypes, WildernessNpcs.lesser_fanatic) { with(fanatic) { talk(it) } }
             default(npcTypes, WildernessNpcs.lundail) { lundail(it) }
+            default(npcTypes, WildernessNpcs.emblem_trader) { emblemTrader(it) }
         }
         onOpNpc4(WildernessNpcs.lundail) { claimRunes(it.npc) }
+        onOpNpc3(WildernessNpcs.emblem_trader) { emblemRewards(it.npc) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
         onEvent<HeldEquipEvents.WearposChange> { equipped(player, wearpos, objType) }
@@ -87,6 +96,14 @@ constructor(
         // Beneath Edgeville: the Edgeville Dungeon's Wilderness part (z 9920+).
         if (npc.id == WildernessNpcs.earth_warrior.id && npc.coords.z >= DUNGEON_Z) {
             diaries.complete(hero, DiaryTask.WildernessEarthWarrior)
+        }
+        // Medium: "Kill a Green Dragon." (in the Wilderness, per the Wiki note), "Kill an Ankou in
+        // the Wilderness.", "Kill a Bloodveld in the Wilderness Godwars Dungeon." (its cave, z 9920+;
+        // the main God Wars Dungeon's bloodvelds are outside these bounds).
+        if (npc.id in WildernessNpcs.green_dragons) diaries.complete(hero, DiaryTask.WildernessGreenDragon)
+        if (npc.id == WildernessNpcs.ankou.id) diaries.complete(hero, DiaryTask.WildernessAnkou)
+        if (npc.id == WildernessNpcs.gwd_bloodveld.id && npc.coords.z >= DUNGEON_Z) {
+            diaries.complete(hero, DiaryTask.WildernessBloodveld)
         }
     }
 
@@ -126,6 +143,40 @@ constructor(
     }
 
     /* Lundail (Transcript:Lundail) */
+
+    /*
+     * The Emblem Trader in Edgeville (Transcript:Emblem Trader, "Outside Daimon's Crater"). The
+     * Medium task "Talk to the Emblem Trader in Edgeville about emblems." is his opening question
+     * about emblems. Not built: the PK skull option and the Skull op (no skull system).
+     */
+    private suspend fun ProtectedAccess.emblemTrader(npc: Npc) {
+        startDialogue(npc) {
+            chatNpc(
+                quiz,
+                "Don't suppose you've come across any strange emblems or artefacts along your journey? " +
+                    "Ancient artefacts?",
+            )
+            chatPlayer(neutral, "Nothing to report now.")
+            diaries.complete(player, DiaryTask.WildernessEmblemTrader)
+            chatNpc(neutral, "If you find any, please bring them to me. I am happy to offer rewards for such items.")
+            when (choice2("Let's trade for rewards.", 0, "I'll leave you alone.", 1)) {
+                0 -> {
+                    chatPlayer(neutral, "Let's trade for rewards.")
+                    emblemNoRewards()
+                }
+                else -> chatPlayer(neutral, "I'll leave you alone.")
+            }
+        }
+    }
+
+    private suspend fun ProtectedAccess.emblemRewards(npc: Npc) {
+        startDialogue(npc) { emblemNoRewards() }
+    }
+
+    private suspend fun org.rsmod.api.player.dialogue.Dialogue.emblemNoRewards() {
+        chatNpc(neutral, "I don't carry rewards out here, it is far too dangerous.")
+        chatNpc(neutral, "Meet me in Daimon's Crater if you would like to buy rewards.")
+    }
 
     private suspend fun ProtectedAccess.lundail(npc: Npc) {
         var shop = false
@@ -197,11 +248,14 @@ constructor(
                 access.inv.isFull() && access.invTotal(access.inv, rune) == 0 ->
                     chatNpc(neutral, "You need more free space before you can claim your free runes.")
                 else -> {
+                    // Wiki "Lundail": 40 a day with the Easy reward, 80 with the Medium.
+                    val amount =
+                        if (diaries.claimed(player, DiaryRegion.Wilderness, DiaryTier.Medium)) FREE_RUNES_MEDIUM else FREE_RUNES_EASY
                     access.vars[DailyVarBits.lundail_claimed] = 1
-                    access.invAdd(access.inv, rune, FREE_RUNES_EASY)
+                    access.invAdd(access.inv, rune, amount)
                     chatNpc(happy, "There you go. Come back tomorrow for some more!")
                     val name = objTypes[rune].name.removeSuffix(" rune").lowercase()
-                    objbox(rune, "Lundail hands you $FREE_RUNES_EASY free $name runes.")
+                    objbox(rune, "Lundail hands you $amount free $name runes.")
                 }
             }
         }
@@ -213,6 +267,28 @@ constructor(
         const val TEAM_CAPE_PREFIX = "wilderness_cape_"
         /** Wiki "Lundail": 40 runes a day at Easy. */
         const val FREE_RUNES_EASY = 40
+        const val FREE_RUNES_MEDIUM = 80
+
+        /** Transcript:Lesser Fanatic, "Medium tasks completed". */
+        val MEDIUM_CLAIM by lazy {
+            TierClaim(
+                tier = DiaryTier.Medium,
+                reward = WildernessObjs.wilderness_sword_2,
+                lamp = WildernessObjs.medium_lamp,
+                claimAsk = "I've completed all of the medium tasks in my Wilderness Achievement Diary!",
+                previousIncomplete =
+                    "You need to complete all of the easy tasks too before I can reward you for the more " +
+                        "difficult sets.",
+                claimed =
+                    listOf(
+                        "I've upgraded your Wilderness Sword for you. Mandrith will give you a 20% discount off " +
+                            "entry to the Resource Area, you'll cut Ents faster, you can access a shortcut in the " +
+                            "deep Wilderness dungeon. You'll also",
+                        "receive increase rewards from the chests in Rogues' Castle, and you can also now own 4 " +
+                            "ecumenical keys and receive 80 runes a day from Lundail.",
+                    ),
+            )
+        }
         /** Wiki "Demonic Ruins": the 24x32 restoration area (3272-3303 x 3872-3895). */
         val RUINS_X = 3272..3303
         val RUINS_Z = 3872..3895
@@ -298,6 +374,14 @@ internal object WildernessNpcs : NpcReferences() {
     val lundail = find("magearena_runeshop")
     val mammoth = find("wilderness_mammoth")
     val earth_warrior = find("earthwarrior")
+    val ankou = find("wilderness_ankou")
+    /** Edgeville, north of the bank: Talk-to, Rewards (op 3), Skull (op 5). */
+    val emblem_trader = find("emblem_trader")
+    val gwd_bloodveld = find("godwars_bloodveld")
+    /** The Wilderness green dragons' types (Wiki: any of them counts; not the Myths' Guild ones). */
+    private val greens =
+        listOf(find("green_dragon"), find("green_dragon2"), find("green_dragon3"), find("green_dragon4"), find("green_dragon5"))
+    val green_dragons: Set<Int> by lazy { greens.map { it.id }.toSet() }
 }
 
 internal object WildernessInvs : InvReferences() {
@@ -307,6 +391,8 @@ internal object WildernessInvs : InvReferences() {
 internal object WildernessObjs : ObjReferences() {
     val wilderness_sword_1 = find("wilderness_sword_easy")
     val easy_lamp = find("diary_easy_lamp")
+    val wilderness_sword_2 = find("wilderness_sword_medium")
+    val medium_lamp = find("diary_med_lamp")
     val red_spiders_eggs = find("red_spiders_eggs")
     /** Wiki "Lundail": one of the seven catalytic runes he sells. */
     val free_runes =

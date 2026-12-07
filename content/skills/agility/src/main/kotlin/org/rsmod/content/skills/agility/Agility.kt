@@ -181,6 +181,10 @@ constructor(
         mes("You complete a lap of the ${course.title}.")
         // Lumbridge & Draynor Easy: "Complete a lap of the Draynor Village agility course."
         if (course.key == "draynor") diaries.complete(player, DiaryTask.LumbDraynorAgility)
+        // Lumbridge & Draynor Medium: "Complete a lap of the Al Kharid agility course."
+        if (course.key == "alkharid") diaries.complete(player, DiaryTask.LumbAlKharidRooftop)
+        // Morytania Medium: "Complete a lap of the Canifis agility course."
+        if (course.key == "canifis") diaries.complete(player, DiaryTask.MorytaniaCanifisAgility)
         // Kourend & Kebos Easy: "Do a lap of either tier of the Shayzien Agility Course." (basic
         // tier built; the advanced tier isn't).
         if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)
@@ -188,6 +192,10 @@ constructor(
         if (course.key == APE_ATOLL) diaries.complete(player, DiaryTask.WesternApeAgility)
         // Western Provinces Easy: "Complete a lap of the Gnome agility course."
         if (course.key == "gnome") diaries.complete(player, DiaryTask.WesternGnomeAgility)
+        // Wilderness Medium: "Complete a lap of the Wilderness Agility Course."
+        if (course.key == "wilderness") diaries.complete(player, DiaryTask.WildernessAgility)
+        // Varrock Medium: "Complete a lap of the Varrock Agility course."
+        if (course.key == "varrock") diaries.complete(player, DiaryTask.VarrockAgility)
         if (course.markChance <= 0) {
             return
         }
@@ -278,6 +286,10 @@ constructor(
         // Falador Easy: "Climb over the western Falador wall." (the crumbling wall, 2935,3355)
         if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
             diaries.complete(player, DiaryTask.FaladorWall)
+        }
+        // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
+        if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
+            diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
         }
     }
 

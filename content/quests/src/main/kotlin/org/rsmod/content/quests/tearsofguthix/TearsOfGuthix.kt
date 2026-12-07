@@ -2,6 +2,8 @@ package org.rsmod.content.quests.tearsofguthix
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -68,6 +70,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
     private val minigame: TearsMinigame,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TearsOfGuthix::class.java, "tears_of_guthix") }
     private val junaDialogue by lazy { QuestDialogue.load(TearsOfGuthix::class.java, "juna") }
@@ -98,6 +101,7 @@ constructor(
             fitSapphire(TogObjs.bullseye_unlit, TogObjs.sapphire_unlit, lens = true)
         }
         heldU(TogObjs.tinderbox, TogObjs.sapphire_unlit) { lightLantern() }
+        heldU(TogObjs.tinderbox, TogObjs.bullseye_unlit) { lightBullseye() }
         onHeldOpLabel(objTypes, TogObjs.sapphire_lit, "Extinguish") {
             invReplace(inv, TogObjs.sapphire_lit, 1, TogObjs.sapphire_unlit)
             mes("You extinguish the lantern.") // Authored (not Wiki).
@@ -320,6 +324,24 @@ constructor(
         }
         invReplace(inv, TogObjs.sapphire_unlit, 1, TogObjs.sapphire_lit)
         mes("You light the lantern.") // Authored (not Wiki).
+    }
+
+    /**
+     * Wiki "Bullseye lantern": lit with a tinderbox at 49 Firemaking. Falador Medium: "Light a
+     * Bullseye lantern at the Chemist's in Rimmington." (authored bounds: the Chemist's house,
+     * stills at 2927,3212 / 2937,3210).
+     */
+    private fun ProtectedAccess.lightBullseye() {
+        if (stat(stats.firemaking) < FIREMAKING_LEVEL) {
+            mes("You need a Firemaking level of $FIREMAKING_LEVEL to light this lantern.") // Authored (not Wiki).
+            return
+        }
+        invReplace(inv, TogObjs.bullseye_unlit, 1, TogObjs.bullseye_lit)
+        mes("You light the lantern.") // Authored (not Wiki).
+        val c = player.coords
+        if (c.level == 0 && c.x in 2924..2940 && c.z in 3204..3216) {
+            diaries.complete(player, DiaryTask.FaladorLantern)
+        }
     }
 
     private fun ProtectedAccess.fillLantern(from: ObjType, into: ObjType) {

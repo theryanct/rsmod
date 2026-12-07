@@ -2,6 +2,8 @@ package org.rsmod.content.quests.gertrudescat
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
@@ -50,6 +52,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(GertrudesCat::class.java, "gertrudes_cat") }
 
@@ -65,11 +68,9 @@ constructor(
         // Gertrude is shared (QuestTalk): A Ruff Situation talks to her too.
         with(QuestTalk) {
             default(npcTypes, GcNpcs.gertrude, GERTRUDES_CAT, wants = { state < COMPLETE }) { talkGertrude(it) }
-            default(npcTypes, GcNpcs.gertrude_post) {
-                // authored: fallback line, the Wiki transcript has none
-                startDialogue(it) { chatNpc(happy, "Fluffs and her kitten are doing wonderfully!") }
-            }
+            default(npcTypes, GcNpcs.gertrude_post) { gertrudePost(it) }
         }
+        onNpcOpLabel(npcTypes, GcNpcs.gertrude_post, "Kitten") { buyKitten(it, fromMenu = false) }
         for (son in GcNpcs.sons) {
             onNpcOpLabel(npcTypes, son, "Talk-to") { talkSons(it) }
         }
@@ -196,6 +197,89 @@ constructor(
         runQuestSection(npc, dialogue, "Giving the seasoned sardines to Fluffs")
     }
 
+    /** Transcript:Gertrude, standard dialogue (pay-to-play worlds). */
+    private suspend fun ProtectedAccess.gertrudePost(npc: Npc) {
+        var buy = false
+        startDialogue(npc) {
+            chatPlayer(happy, "Hello again.")
+            chatNpc(quiz, "Did you ever get to talk to those ratcatchers I told you about?")
+            chatPlayer(neutral, "Yes, they were... interesting...")
+            chatNpc(happy, "Well, my dear. Is there anything I can do for you?")
+            when (choice2("Do you have any more kittens?", 0, "I'll be off. See you another time.", 1)) {
+                0 -> {
+                    chatPlayer(quiz, "Do you have any more kittens?")
+                    chatNpc(happy, "Indeed I have. They are 100 coins each, do you want one?")
+                    buy = true
+                }
+                else -> chatPlayer(neutral, "I'll be off. See you another time.")
+            }
+        }
+        if (buy) buyKitten(npc, fromMenu = true)
+    }
+
+    /**
+     * Transcript:Gertrude: a kitten for 100 coins; with the Ring of Charos(a) worn the player picks
+     * the colour (Varrock Medium: "Select a colour for your kitten."). Simplified: dialogue options
+     * stand in for the pick-a-kitten interface; the "already raising a kitten" check isn't built.
+     */
+    private suspend fun ProtectedAccess.buyKitten(npc: Npc, fromMenu: Boolean) {
+        val charmed = GcObjs.charos_a in worn
+        var kitten: ObjType? = null
+        var picked = false
+        val affordable = invTotal(inv, GcObjs.coins) >= KITTEN_PRICE
+        startDialogue(npc) {
+            if (!affordable) {
+                if (fromMenu) {
+                    chatPlayer(sad, "Oops, looks like I'm a bit short. I'll have to come back later.")
+                } else {
+                    chatNpc(neutral, "I'll want 100 coins for a kitten.")
+                }
+                return@startDialogue
+            }
+            var pick = !fromMenu && charmed
+            if (fromMenu) {
+                val answer =
+                    if (charmed) {
+                        choice3("Yes please.", 0, "No thanks.", 1, "[Charm] I'm quite fussy over cats - can I pick my own?", 2)
+                    } else {
+                        choice2("Yes please.", 0, "No thanks.", 1)
+                    }
+                when (answer) {
+                    0 -> {
+                        chatPlayer(happy, "Yes please.")
+                        chatNpc(happy, "Okay then, here you go.")
+                        chatPlayer(happy, "Thanks.")
+                    }
+                    1 -> {
+                        chatPlayer(neutral, "No thanks, I've paid that boy enough already.")
+                        return@startDialogue
+                    }
+                    else -> {
+                        chatPlayer(quiz, "I'm quite fussy over cats - can I pick my own?")
+                        chatNpc(happy, "Well okay, but they're all just as cuddly as each other.")
+                        pick = true
+                    }
+                }
+            }
+            kitten =
+                if (!pick) {
+                    GcObjs.kittens.random()
+                } else {
+                    picked = true
+                    val k = GcObjs.kittens
+                    // Authored colour labels (the interface shows the kittens themselves).
+                    choice5("Grey and white", k[0], "White", k[1], "Brown", k[2], "Black", k[3], "More...", null)
+                        ?: choice2("Brown and grey", k[4], "Blue and grey", k[5]) // Authored (colour labels).
+                }
+        }
+        val chosen = kitten ?: return
+        if (invTotal(inv, GcObjs.coins) < KITTEN_PRICE) return
+        invDel(inv, GcObjs.coins, KITTEN_PRICE)
+        invAddOrDrop(objRepo, chosen)
+        mesbox("Gertrude gives you another kitten.")
+        if (picked) diaries.complete(player, DiaryTask.VarrockKittenColour)
+    }
+
     private suspend fun ProtectedAccess.returnKitten(npc: Npc) {
         if (state != FED) return
         invDel(inv, GcObjs.kitten)
@@ -246,6 +330,8 @@ constructor(
         private const val TIP = 100
         private const val KITTEN_ODDS = 4
         private const val REWARD_XP = 1525.0
+        /** Transcript:Gertrude: "They are 100 coins each". */
+        private const val KITTEN_PRICE = 100
 
         val GERTRUDES_CAT =
             QuestDef(
@@ -285,6 +371,8 @@ internal object GcObjs : ObjReferences() {
     val coins = find("coins")
     val chocolate_cake = find("chocolate_cake")
     val stew = find("stew")
+    /** Ring of Charos(a). */
+    val charos_a = find("ring_of_charos_unlocked")
 
     /** The reward kitten's colours. */
     val kittens: List<ObjType> =

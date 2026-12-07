@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc4
@@ -36,7 +37,35 @@ class VarrockEasyScript
 @Inject
 constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) :
     PluginScript() {
-    private val toby by lazy { DiaryTaskmaster(diaries, TOBY, VarrockObjs.varrock_armour_1, VarrockObjs.easy_lamp) }
+    private val toby by lazy {
+        DiaryTaskmaster(
+            diaries,
+            TOBY,
+            VarrockObjs.varrock_armour_1,
+            VarrockObjs.easy_lamp,
+            higherTiers = listOf(mediumClaim),
+        )
+    }
+
+    /**
+     * Transcript:Toby, "Medium tasks completed". The {{tmissing}} reply follows the
+     * transcript's elite-tier line ("You need to complete all of the easy ... tasks too").
+     */
+    private val mediumClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Medium,
+            reward = VarrockObjs.varrock_armour_2,
+            lamp = VarrockObjs.medium_lamp,
+            claimAsk = "I've completed all of the medium tasks in my Varrock achievement diary!",
+            previousIncomplete =
+                "You need to complete all of the easy tasks too before I can reward you for the medium task set.",
+            claimed =
+                listOf(
+                        "I've upgraded your Varrock armour for you. You now have a 10% chance of mining two ores at once up to mithril and a 10% chance of smelting 2 bars at once up to mithril, when using the Edgeville furnace. Zaff will",
+                        "stock 30 Battlestaves per day.",
+                ),
+        )
+    }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
@@ -228,6 +257,8 @@ internal object VarrockObjs : ObjReferences() {
     val coins = find("coins")
     val newspaper = find("qip_soa_newspaper2")
     val varrock_armour_1 = find("varrock_armour_easy")
+    val varrock_armour_2 = find("varrock_armour_medium")
+    val medium_lamp = find("diary_med_lamp")
     val easy_lamp = find("diary_easy_lamp")
     val meats = listOf(find("raw_beef"), find("cooked_meat"))
     /** Wiki: Shaikahan bones and marinated j' bones are refused. */
