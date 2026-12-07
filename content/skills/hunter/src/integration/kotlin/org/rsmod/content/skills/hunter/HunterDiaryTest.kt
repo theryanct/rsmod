@@ -7,6 +7,8 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.righthand
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.entity.npc.NpcWanderRules
@@ -29,6 +31,7 @@ class HunterDiaryTest {
             val npc = spawnNpc(SNOWY_KNIGHTS, type)
             player.teleport(npc.coords.translateX(-1))
             player.clearInv()
+            player.setFeature(Feature.NotedGathering, false) // The jar stays unnoted.
             player.righthand = InvObj(firstObjType { it.internalName == "hunting_butterfly_net" })
             player.stats[stats.hunter] = 99
             player.inv[0] = InvObj(firstObjType { it.internalName == "butterfly_jar" })

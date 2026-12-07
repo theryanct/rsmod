@@ -103,7 +103,11 @@ class WesternDiaryMediumTest {
     @Test
     fun GameTestState.`13 the spirit tree to the gnome stronghold`() = task(SpiritTrees::class) {
         completeOtherQuest(TREE_GNOME_VILLAGE)
-        locOp("spirittree_small", "Travel", near = GE_SPIRIT_TREE, options = listOf("Gnome Stronghold"), expectDialogue = true)
+        locOp("spirittree_small", "Travel", near = GE_SPIRIT_TREE, settle = false)
+        idle(2)
+        // The "Spirit Tree Locations" list (menu:lj_layer1): row 1 is the Gnome Stronghold from
+        // the Grand Exchange (SpiritTreeData.network order, the tree you stand at left out).
+        pauseButton("menu:lj_layer1", 1)
         idle(3)
         expectNear(STRONGHOLD_SPIRIT_TREE, radius = 5)
         expectOnlyBit(13)
@@ -141,6 +145,7 @@ class WesternDiaryMediumTest {
         setLevel("firemaking", 99)
         give("bronze_axe")
         give("tinderbox")
+        give("bronze_bar", 25) // A full pack but one slot: the gathering stops after one.
         plainGathering()
         standAt(APE_TEAK_STAND, teleport = true)
         locOp("teaktree", "Chop down|Chop", near = APE_TEAK, radius = 1)
@@ -192,6 +197,7 @@ class WesternDiaryMediumTest {
     fun GameTestState.`24 gold ore underneath the grand tree`() = task(Mining::class) {
         setLevel("mining", 99)
         give("bronze_pickaxe")
+        give("bronze_bar", 26) // A full pack but one slot: the gathering stops after one.
         plainGathering()
         standAt(GRAND_TREE_GOLD.translate(0, -1), teleport = true)
         locOp("goldrock1", "Mine", near = GRAND_TREE_GOLD, radius = 1)

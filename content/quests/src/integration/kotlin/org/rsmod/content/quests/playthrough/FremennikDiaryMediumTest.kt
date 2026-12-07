@@ -78,6 +78,7 @@ class FremennikDiaryMediumTest {
     fun GameTestState.`13 coal in the rellekka mine`() = task(Mining::class) {
         setLevel("mining", 99)
         give("bronze_pickaxe")
+        give("bronze_bar", 26) // A full pack but one slot: the gathering stops after one.
         server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
         standAt(RELLEKKA_COAL.translate(-1, 0), teleport = true)
         locOp("coalrock1", "Mine", near = RELLEKKA_COAL, radius = 1)
@@ -138,6 +139,7 @@ class FremennikDiaryMediumTest {
     fun GameTestState.`20 gold in the arzinian mine`() = task(Mining::class) {
         setLevel("mining", 99)
         give("bronze_pickaxe")
+        give("bronze_bar", 26) // A full pack but one slot: the gathering stops after one.
         server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
         standAt(ARZINIAN_GOLD.translate(-1, 0), teleport = true)
         locOp("goldrock1", "Mine", near = ARZINIAN_GOLD, radius = 1)
