@@ -12,6 +12,8 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.death.BossRewards
+import org.rsmod.api.death.NpcDropReach
+import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -41,7 +43,7 @@ import org.rsmod.routefinder.flag.CollisionFlag
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BossDropReachTest {
-    class Deps @Inject constructor(val objRepo: ObjRepository)
+    class Deps @Inject constructor(val objRepo: ObjRepository, val routes: RouteFactory)
 
     private fun GameTestState.killBrutus(fenced: Boolean) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -62,10 +64,13 @@ class BossDropReachTest {
             BossArenas.adopt(bull)
             advance(ticks = 1)
             val deathAt = bull.coords
+            // Diagnostic: the route NpcDeath's reach check takes (hero -> death tile), before the kill.
+            val routeBefore = deps.routes.create(player.avatar, deathAt).let { "success=${it.success} alt=${it.alternative} wps=${it.waypoints.toList()}" }
             bull.heroPoints(player, 100)
             bull.queueHit(player, 1, HitType.Typeless, 100)
             advanceUntil({ bull.hitpoints <= 0 }, timeoutTicks = 10) { "Brutus never died" }
             advance(ticks = 8)
+            val routeAfter = deps.routes.create(player.avatar, deathAt).let { "success=${it.success} alt=${it.alternative} wps=${it.waypoints.toList()}" }
             fun steakAt(c: CoordGrid) =
                 deps.objRepo.findAll(c).any { objTypes[it].internalName?.removePrefix("cert_") == "raw_tbone_steak" }
             val expect = if (fenced) player.coords else deathAt
@@ -75,7 +80,8 @@ class BossDropReachTest {
                     .flatMap { c -> deps.objRepo.findAll(c).map { "${objTypes[it].internalName}@${c.x - SPOT.x},${c.z - SPOT.z}" } }
             assertTrue(steakAt(expect)) {
                 "fenced=$fenced: no raw t-bone steak (always drop) at $expect; eligible=${BossRewards.eligible(bull)} " +
-                    "bull at ${bull.coords} (died at $deathAt), player at ${player.coords}; objs near: $around"
+                    "bull at ${bull.coords} (died at $deathAt), player at ${player.coords}; objs near: $around; " +
+                    "reachRequired=${NpcDropReach.required(bull)} routeBefore=[$routeBefore] routeAfter=[$routeAfter]"
             }
             assertTrue(!steakAt(other)) { "fenced=$fenced: the drop also landed at $other" }
         }

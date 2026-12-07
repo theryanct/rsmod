@@ -72,6 +72,12 @@ class GiantMoleBurrowTest {
                 var digs = 0
                 for (tick in 0 until 80) {
                     player.setCurrentLevel(stats.hitpoints, 99)
+                    // She surfaces at one of her real burrow spots, far from SPOT: follow her (as a
+                    // player would), or the queued hits never land (CI 47855266545: 1 dig, then
+                    // 18 hits queued at her new spot and none resolved).
+                    if (player.coords.chebyshevDistance(mole.coords) > type.size + 1) {
+                        player.placeAt(mole.coords.translate(-1, 0))
+                    }
                     // A 0-damage melee hit from the player every tick: each one rolls her burrow.
                     mole.queueHit(player, 1, HitType.Melee, 0)
                     val before = mole.coords
