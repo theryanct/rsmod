@@ -74,16 +74,16 @@ constructor(
     override fun ScriptContext.startup() {
         NpcAttackChoosers.register(QUEEN) { npc, target -> chooseAttack(npc, target) }
         onEvent<NpcAttackHitEvent> { if (npc.type.internalName == QUEEN) onHit(target, type, damage) }
-        onNpcQueue(KqNpcs.crawling, queues.death) {
-            if (npc.transmog == null) {
-                transform(npc)
-            } else {
-                val hero = findHero(players)
-                val at = npc.coords
-                death.deathWithDrops(this)
-                hero?.let { dropConsumable(it, at) }
-                resetForm(npc)
-            }
+        onNpcQueue(KqNpcs.crawling, queues.death) { transform(npc) }
+        // Npc queues dispatch on the visible type, so the transmogged (airborne) form's death comes
+        // here, not to the crawling handler (CI run 47730339929: the default death counted the kill
+        // and left her airborne at 0 hp).
+        onNpcQueue(KqNpcs.airborne, queues.death) {
+            val hero = findHero(players)
+            val at = npc.coords
+            death.deathWithDrops(this)
+            hero?.let { dropConsumable(it, at) }
+            resetForm(npc)
         }
         BossArenas.onReset(KEY) { airborne.toList().forEach { resetForm(it) } }
         onOpLocU(KqLocs.burrow_norope, KqObjs.rope) { tieRope(KqVarBits.burrow_rope) }
