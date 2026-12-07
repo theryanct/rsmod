@@ -1155,6 +1155,8 @@ examine = "It's a Viceroy Butterfly."
 [[config]]
 npc = 'king_dragon'
 examine = 'One of the biggest, meanest dragons around.'
+attack_anim = 80
+death_anim = 92
 
 [[config]]
 npc = 'black_demon_strongholdcave_1'

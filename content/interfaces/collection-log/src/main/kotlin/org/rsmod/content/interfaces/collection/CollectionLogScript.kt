@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.NpcDropsEvent
+import org.rsmod.api.death.BossRewards
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.output.UpdateInventory
@@ -105,6 +106,7 @@ constructor(
         }
         onEvent<CollectionLogObtained> { player.record(obj, count) }
         onEvent<NpcKilledEvent> {
+            if (!BossRewards.eligible(npc)) return@onEvent
             val name = npc.name.lowercase()
             val kills = hero.collectionLog.kills
             kills[name] = (kills[name] ?: 0) + 1

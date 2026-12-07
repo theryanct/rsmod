@@ -25,7 +25,9 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.giantmole.GiantMoleScript
+import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.interfaces.collection.CollectionLogScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
@@ -69,8 +71,10 @@ class GiantMoleFightTest {
         }
 
     @Test
-    fun GameTestState.`killing her rolls the Wiki drop table`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+    fun GameTestState.`killing her rolls the Wiki drop table and counts the kill`() =
+        // With the arena (BossRewards filter) and the collection log loaded: the world-spawned
+        // mole (spawn_mode world) still gets her drops and kill count.
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class) { deps ->
             val mole = setUp(autoPrayer = true)
             for (stat in listOf(stats.attack, stats.strength)) {
                 player.setBaseLevel(stat, 99)
@@ -83,6 +87,9 @@ class GiantMoleFightTest {
             val drops = setOf("big_bones", "mole_claw", "mole_skin")
             advanceUntil({ droppedAt(deps, spot).containsAll(drops) }, timeoutTicks = KILL_TICKS) {
                 "no Giant Mole loot at $spot: ${droppedAt(deps, spot)}; ${state(mole)}"
+            }
+            assertTrue(player.collectionLog.kills["giant mole"] == 1) {
+                "Giant Mole kill count not +1: ${player.collectionLog.kills}"
             }
         }
 

@@ -19,3 +19,19 @@ public object NpcDropRolls {
     public fun rollsFor(npc: Npc, hero: Player): Int =
         sources.maxOfOrNull { it(npc, hero) }?.coerceAtLeast(1) ?: 1
 }
+
+/**
+ * Whether a kill of [Npc] earns its boss rewards (drop table, kill count, boss pet). True unless a
+ * registered filter says no: content/bosses answers false for a boss npc type its arena did not
+ * spawn (Ides of Milk's quest bull is the same npc as Brutus, but keeps its quest fight and drops).
+ */
+public object BossRewards {
+    private val filters = CopyOnWriteArrayList<(Npc) -> Boolean>()
+
+    /** Register from a plugin's `startup()`. */
+    public fun register(filter: (npc: Npc) -> Boolean) {
+        filters += filter
+    }
+
+    public fun eligible(npc: Npc): Boolean = filters.all { it(npc) }
+}

@@ -19,7 +19,6 @@ import org.rsmod.game.type.jingle.JingleTypeList
 import org.rsmod.game.type.midi.MidiTypeList
 import org.rsmod.game.type.model.ModelTypeList
 import org.rsmod.game.type.spot.SpotanimTypeList
-import org.rsmod.game.type.struct.StructTypeList
 import org.rsmod.game.type.varnbit.VarnBitTypeList
 import org.rsmod.game.type.walktrig.WalkTriggerTypeList
 import org.rsmod.plugin.scripts.ScriptContext
@@ -121,12 +120,9 @@ internal object StrictScripts {
 
     /**
      * The cache type lists GameTestScope's TestModule doesn't bind, from the same TypeListMap, as
-     * the server's CacheModule provides them (round 8: "No injectable constructor for type
-     * StructTypeList").
+     * the server's CacheModule provides them. StructTypeList is bound by GameTestScope itself now.
      */
     class TypeListModule : AbstractModule() {
-        @Provides fun structs(map: TypeListMap): StructTypeList = map.structs
-
         @Provides fun spotanims(map: TypeListMap): SpotanimTypeList = map.spotanims
 
         @Provides fun jingles(map: TypeListMap): JingleTypeList = map.jingles

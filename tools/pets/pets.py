@@ -87,6 +87,7 @@ BOSS_PETS = [
     ("abyssal_orphan", "Abyssal orphan", 2560, ["Abyssal Sire"]),
     ("pet_dark_core", "Pet dark core", 5000, ["Corporeal Beast"]),
     ("ikkle_hydra", "Ikkle hydra", 3000, ["Alchemical Hydra"]),
+    ("moo", "Moo", 1000, ["Brutus"]),
 ]
 
 warnings, lines = [], []
