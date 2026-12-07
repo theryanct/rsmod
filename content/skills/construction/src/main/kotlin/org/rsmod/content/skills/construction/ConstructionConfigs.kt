@@ -2,6 +2,7 @@ package org.rsmod.content.skills.construction
 
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.dbtable.DbTableReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -12,6 +13,11 @@ import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+
+/** The cache's `furniture` dbtable: the rev 243 build menu draws each entry from its row. */
+internal object ConstructionDbTables : DbTableReferences() {
+    val furniture = find("furniture")
+}
 
 internal object ConstructionLocs : LocReferences() {
     val rimmington_portal = find("poh_rimmington_portal")

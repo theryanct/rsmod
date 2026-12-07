@@ -40,6 +40,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.region.Region
+import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -94,6 +95,7 @@ constructor(
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val dbRows: DbRowTypeList,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -908,11 +910,22 @@ constructor(
         options: List<Option>,
         buildable: (Option) -> Boolean = { true },
     ): Option? {
-        val shown = options.take(MENU_ENTRIES)
+        // The rev 243 client draws each entry from its furniture dbrow: an option without one
+        // can't be shown (none today; logged so a data change can't silently break the menu).
+        val shown =
+            options
+                .filter { option ->
+                    (furnitureRow(option) != null).also {
+                        if (!it) logger.warn { "No furniture dbrow for ${option.room} ${option.name} (${option.icon})" }
+                    }
+                }
+                .take(MENU_ENTRIES)
+        if (shown.isEmpty()) return null
         val entries =
             shown.map { furniture ->
                 FurnitureMenuEntry(
-                    obj = ConstructionObjs.byName.getValue(furniture.icon),
+                    row = furnitureRow(furniture) ?: error("filtered above"),
+                    name = furniture.name,
                     level = furniture.level,
                     materials = materialLines(furniture),
                     available =
@@ -924,6 +937,35 @@ constructor(
             }
         val index = furnitureMenu(entries) ?: return null
         return shown.getOrNull(index)
+    }
+
+    /**
+     * `furniture` dbrows by (model_obj id, name). [Option.icon] is the row's model_obj and
+     * [Option.name] its name (tools/construction/poh_data.py); a few rows share a model_obj
+     * (staircase up/down, trophy variants), so the name picks the row.
+     */
+    private val furnitureRows: Map<Pair<Int, String>, Int> by lazy {
+        val table = ConstructionDbTables.furniture.id
+        val out = HashMap<Pair<Int, String>, Int>()
+        for ((id, row) in dbRows) {
+            if (row.table != table) continue
+            val obj = row.data[FURNITURE_MODEL_OBJ].orEmpty().filterIsInstance<Int>().firstOrNull() ?: continue
+            val name = row.data[FURNITURE_NAME].orEmpty().filterIsInstance<String>().firstOrNull() ?: continue
+            out.putIfAbsent(obj to name, id)
+        }
+        out
+    }
+
+    /** By model_obj alone (lowest row id), for an option whose name differs from its row's. */
+    private val furnitureRowsByObj: Map<Int, Int> by lazy {
+        val out = HashMap<Int, Int>()
+        for ((key, row) in furnitureRows) out.merge(key.first, row, ::minOf)
+        out
+    }
+
+    private fun furnitureRow(option: Option): Int? {
+        val obj = ConstructionObjs.byName[option.icon]?.id ?: return null
+        return furnitureRows[obj to option.name] ?: furnitureRowsByObj[obj]
     }
 
     private fun ProtectedAccess.carriesFlatpack(furniture: Option): Boolean =
@@ -1021,7 +1063,11 @@ constructor(
     private companion object {
         const val PERMANENT = Int.MAX_VALUE
         const val NOT_IN_HOUSE = "You can only do that in your own house." // Authored (not Wiki).
-        const val MENU_ENTRIES = 7
+        /** The rev 243 build menu's rows (enum 1461: slots 1..31; the list scrolls). */
+        const val MENU_ENTRIES = 31
+        /** `furniture` dbtable columns. */
+        const val FURNITURE_MODEL_OBJ = 0
+        const val FURNITURE_NAME = 1
         /** Portal room hotspot groups 3-5 are its three portal frames. */
         const val FIRST_PORTAL_GROUP = 3
         const val PORTALS = 3
