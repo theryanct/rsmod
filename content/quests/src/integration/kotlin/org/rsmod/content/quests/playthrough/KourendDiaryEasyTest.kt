@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.ArceuusLibraryShelves
 import org.rsmod.content.quests.framework.NpcBarriers
 import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.construction.Construction
+import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.fishing.scripts.Fishing
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.content.skills.mining.scripts.Mining
@@ -37,9 +38,9 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * P2b Achievement Diaries: Kourend & Kebos Easy (skilling 2026-12-06, from ui's 3c842d876). Each
  * built task runs through its REAL hook and the task varp must then hold exactly that Quest Helper
- * bit (KourendEasy: bits 1-12 of `kourend_achievement_diary`). Bits 3 (Arceuus Library) and 10
- * (Shayzien Agility Course) are BACKLOG (content not built). Then Elise's claim (+ relog) and Rada's
- * blessing 1's teleports.
+ * bit (KourendEasy: bits 1-12 of `kourend_achievement_diary`), Arceuus Library (3) and the
+ * Shayzien Agility Course (10) included. Then Elise's claim (+ relog), Rada's
+ * blessing 1's teleports and the Hosidius Kitchen range gate.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class KourendDiaryEasyTest {
@@ -258,6 +259,22 @@ class KourendDiaryEasyTest {
         expectVarbit("zeah_blessing_woodland_teleport", 3)
     }
 
+    @Test
+    fun GameTestState.`the hosidius kitchen range needs the easy diary`() = task(Cooking::class) {
+        setLevel("cooking", 99)
+        give("raw_shrimp")
+        useOnLoc("raw_shrimp", "hos_cooking_range", near = HOSIDIUS_KITCHEN, radius = 10)
+        idle(5)
+        expectCarrying("raw_shrimp")
+        // QH KourendEasy bits 1-12: the tier is complete.
+        setVarp("kourend_achievement_diary", 0x1FFE)
+        relogHere()
+        useOnLoc("raw_shrimp", "hos_cooking_range", near = HOSIDIUS_KITCHEN, radius = 10)
+        idle(8)
+        expectNotCarrying("raw_shrimp")
+        expectCarrying("shrimp")
+    }
+
     private companion object {
         /** ironrock1 at the Mount Karuulm mine (1275,3814). */
         val KARUULM_IRON = CoordGrid(1275, 3814, 0)
@@ -311,5 +328,7 @@ class KourendDiaryEasyTest {
         val SHZ_GAP = CoordGrid(1554, 3641, 2)
         val SHZ_GAP_STAND = CoordGrid(1554, 3642, 2)
         val SHZ_LANDING = CoordGrid(1554, 3639, 0)
+        /** Wiki "Hosidius Kitchen" map pin (its two ranges). */
+        val HOSIDIUS_KITCHEN = CoordGrid(1679, 3618, 0)
     }
 }

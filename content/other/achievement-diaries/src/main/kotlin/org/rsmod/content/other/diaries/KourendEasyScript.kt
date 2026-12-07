@@ -52,8 +52,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Tier-reward perks (Wiki "Kourend & Kebos Diary" Easy rewards): the blessing's 3 daily Woodland
  * teleports (here) and 2% extra fish (Fishing); Xeric's talisman 1/125 from lizardmen (here);
- * Eodan's 20% off (Tanning, by the reward varbits). The Hosidius Kitchen ranges' Easy-diary gate is
- * still DEFERRED (BACKLOG, manager's call): it would lock out players who haven't done the tier. Hosidius patches never diseasing: disease is off on this server (Farming). Crabclaw
+ * Eodan's 20% off (Tanning, by the reward varbits); the Hosidius Kitchen ranges (Cooking, gated on
+ * the tier). Hosidius patches never diseasing: disease is off on this server (Farming). Crabclaw
  * Isle's 5,000 fee: the isle isn't built (BACKLOG).
  *
  * - "Kill a Sandcrab." (Great Kourend and Kebos only: z 3328+, x < 2000; Varlamore's crabs share
