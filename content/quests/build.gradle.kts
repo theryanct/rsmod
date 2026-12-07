@@ -47,6 +47,8 @@ dependencies {
     integrationImplementation(projects.content.areas.misc.worldSpawns)
     // Quest list "Show on map" opens the world map (QuestShowOnMapTest).
     integrationImplementation(projects.content.interfaces.gameframe)
+    // Ides of Milk: the pen gate is the Brutus boss arena's entry (IdesOfMilkPlaythroughTest).
+    integrationImplementation(projects.content.bosses)
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)

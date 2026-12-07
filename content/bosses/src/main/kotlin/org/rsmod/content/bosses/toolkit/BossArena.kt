@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.toolkit
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.death.BossRewards
+import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -165,6 +166,8 @@ constructor(
         }
 
     private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
+        // A quest that still needs the entry (Ides of Milk's pen gate before Brutus is beaten).
+        if (BossEntryOverrides.claim(spec.key, this)) return
         if (!meetsRequirements(player, spec)) {
             mes("You aren't ready to face ${spec.display} yet.")
             return
