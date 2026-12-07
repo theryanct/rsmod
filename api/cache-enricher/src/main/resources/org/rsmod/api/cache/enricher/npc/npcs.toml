@@ -16,6 +16,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_abberant_spectre_2'
@@ -23,6 +24,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_abberant_spectre_3'
@@ -30,6 +32,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_abberant_spectre_4'
@@ -37,6 +40,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_aberrantspectre_1_strongholdcave'
@@ -44,6 +48,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_aberrantspectre_2_strongholdcave'
@@ -51,6 +56,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'slayer_nechryael'
@@ -58,6 +64,7 @@ examine = 'An evil death demon.'
 death_anim = 1530
 attack_anim = 1528
 slayer_req = 80
+defend_anim = 1527
 
 [[config]]
 npc = 'slayer_nechryael_spawn'
@@ -69,6 +76,7 @@ examine = 'An evil death demon.'
 death_anim = 1530
 attack_anim = 1528
 slayer_req = 80
+defend_anim = 1527
 
 [[config]]
 npc = 'gnome_hudo'
@@ -1157,6 +1165,7 @@ npc = 'king_dragon'
 examine = 'One of the biggest, meanest dragons around.'
 attack_anim = 80
 death_anim = 92
+defend_anim = 89
 
 [[config]]
 npc = 'black_demon_strongholdcave_1'
@@ -1919,6 +1928,7 @@ examine = 'A spiky crawling critter.'
 death_anim = 228
 attack_anim = 227
 slayer_req = 10
+defend_anim = 226
 
 [[config]]
 npc = 'slayer_cave_crawler_2'
@@ -1926,6 +1936,7 @@ examine = 'A spiky crawling critter.'
 death_anim = 228
 attack_anim = 227
 slayer_req = 10
+defend_anim = 226
 
 [[config]]
 npc = 'slayer_cave_crawler_3'
@@ -1933,6 +1944,7 @@ examine = 'A spiky crawling critter.'
 death_anim = 228
 attack_anim = 227
 slayer_req = 10
+defend_anim = 226
 
 [[config]]
 npc = 'slayer_cave_crawler_4'
@@ -1940,6 +1952,7 @@ examine = 'A spiky crawling critter.'
 death_anim = 228
 attack_anim = 227
 slayer_req = 10
+defend_anim = 226
 
 [[config]]
 npc = 'slayer_kursk_1'
@@ -1947,6 +1960,7 @@ examine = 'Large, heavy, with sharp things attached to its head.'
 death_anim = 1513
 attack_anim = 1512
 slayer_req = 70
+defend_anim = 1511
 
 [[config]]
 npc = 'slayer_kursk_2'
@@ -1959,6 +1973,7 @@ examine = 'Flies like a rock.'
 death_anim = 1518
 attack_anim = 1517
 slayer_req = 75
+defend_anim = 1516
 
 [[config]]
 npc = 'slayer_gargoyle_dead'
@@ -1971,6 +1986,7 @@ examine = 'A tortured screaming soul.'
 death_anim = 1524
 attack_anim = 1523
 slayer_req = 15
+defend_anim = 1522
 
 [[config]]
 npc = 'slayer_abyssal'
@@ -1978,6 +1994,7 @@ examine = 'A denizen of the Abyss!'
 death_anim = 1538
 attack_anim = 1537
 slayer_req = 85
+defend_anim = 1536
 
 [[config]]
 npc = 'slayer_abyssal_strongholdcave'
@@ -1985,6 +2002,7 @@ examine = 'A denizen of the Abyss!'
 death_anim = 1538
 attack_anim = 1537
 slayer_req = 85
+defend_anim = 1536
 
 [[config]]
 npc = 'slayer_basilisk'
@@ -3118,6 +3136,7 @@ npc = 'deal_evil_spirit'
 examine = 'The pun was intended.'
 attack_anim = 2804
 death_anim = 2805
+defend_anim = 2803
 
 [[config]]
 npc = 'deal_fever_spiders1'
@@ -4428,6 +4447,7 @@ examine = 'A summoned demon.'
 [[config]]
 npc = 'agrith_sandy'
 examine = 'A nasty sand storm.'
+defend_anim = 2882
 
 [[config]]
 npc = 'agrith_golem_throneroom'
@@ -5133,72 +5153,84 @@ npc = 'soulbane_fear_reaper'
 examine = 'AHHHHH!'
 attack_anim = 3812
 death_anim = 3813
+defend_anim = 3810
 
 [[config]]
 npc = 'soulbane_confu_creeper'
 examine = 'What on Gielinor is that?!?'
 attack_anim = 3816
 death_anim = 3821
+defend_anim = 3815
 
 [[config]]
 npc = 'soulbane_confu_creeper_fake1'
 examine = 'What on Gielinor is that?!?'
 attack_anim = 3816
 death_anim = 3821
+defend_anim = 3815
 
 [[config]]
 npc = 'soulbane_confu_creeper_fake2'
 examine = 'What on Gielinor is that?!?'
 attack_anim = 3816
 death_anim = 3821
+defend_anim = 3815
 
 [[config]]
 npc = 'soulbane_confu_creeper_fake3'
 examine = 'What on Gielinor is that?!?'
 attack_anim = 3816
 death_anim = 3821
+defend_anim = 3815
 
 [[config]]
 npc = 'soulbane_confu_creeper_fake4'
 examine = 'What on Gielinor is that?!?'
 attack_anim = 3816
 death_anim = 3821
+defend_anim = 3815
 
 [[config]]
 npc = 'soulbane_hope_monst3'
 examine = 'A hopeless poor creature.'
 death_anim = 3827
 attack_anim = 3823
+defend_anim = 3822
 
 [[config]]
 npc = 'soulbane_hope_monst2'
 examine = 'A hopeless poor creature.'
 death_anim = 3827
 attack_anim = 3823
+defend_anim = 3822
 
 [[config]]
 npc = 'soulbane_hope_monst1'
 examine = 'A hopeless poor creature.'
 death_anim = 3827
 attack_anim = 3823
+defend_anim = 3822
 
 [[config]]
 npc = 'soulbane_final_tolna1'
 examine = 'Is that really Tolna?'
 attack_anim = 3829
 death_anim = 3833
+defend_anim = 3828
 
 [[config]]
 npc = 'soulbane_final_tolna2'
 examine = 'Is that really Tolna?'
 attack_anim = 3829
 death_anim = 3833
+defend_anim = 3828
 
 [[config]]
 npc = 'soulbane_final_tolna3'
 examine = 'Is that really Tolna?'
 attack_anim = 3829
 death_anim = 3833
+defend_anim = 3828
 
 [[config]]
 npc = 'royal_barmaid'
@@ -6006,6 +6038,7 @@ examine = "One of Fenkenstrain's failed experiments."
 [[config]]
 npc = 'shadeshadow_level1'
 examine = 'A shadowy sort of entity, kind of creepy looking.'
+defend_anim = 1290
 
 [[config]]
 npc = 'shade_level1'
@@ -6256,6 +6289,7 @@ attack_anim = 3467
 defend_sound = 412
 death_anim = 3468
 death_sound = 411
+defend_anim = 1014
 
 [[config]]
 npc = 'sarim_seagull_pier_big'
@@ -6359,6 +6393,7 @@ npc = 'slagilith'
 examine = 'This monster totally rocks!'
 attack_anim = 1750
 death_anim = 1752
+defend_anim = 1749
 
 [[config]]
 npc = 'slagilith_hybernate'
@@ -6495,6 +6530,7 @@ examine = 'Queen Ellamaria of Varrock.'
 [[config]]
 npc = 'garden_trolley_saradomin'
 examine = "This statue of Saradomin has been 'borrowed' for a while."
+defend_anim = 2571
 
 [[config]]
 npc = 'garden_trolley_king'
@@ -6868,18 +6904,21 @@ npc = 'eaglepeak_eagle_todesert'
 examine = 'A very large, very dangerous, very sandy-looking birdy.'
 attack_anim = 5281
 death_anim = 5282
+defend_anim = 5280
 
 [[config]]
 npc = 'eaglepeak_eagle_tojungle'
 examine = 'A very large, very dangerous-looking birdy.'
 attack_anim = 5281
 death_anim = 5282
+defend_anim = 5280
 
 [[config]]
 npc = 'eaglepeak_eagle_topolar'
 examine = 'A very large, very dangerous, very cold-looking birdy.'
 attack_anim = 5281
 death_anim = 5282
+defend_anim = 5280
 
 [[config]]
 npc = 'eaglepeak_eagle_guard'
@@ -7092,6 +7131,7 @@ examine = 'Flies like a rock.'
 death_anim = 1518
 attack_anim = 1517
 slayer_req = 75
+defend_anim = 1516
 
 [[config]]
 npc = '0_39_55_saltfish'
@@ -7635,66 +7675,77 @@ npc = 'barrows_bloodworm'
 examine = 'I think I should keep my distance...'
 attack_anim = 2070
 death_anim = 2073
+defend_anim = 2072
 
 [[config]]
 npc = 'barrows_rat'
 examine = 'A nasty little rodent.'
 attack_anim = 240
 death_anim = 243
+defend_anim = 241
 
 [[config]]
 npc = 'barrows_giantrat'
 examine = 'A nasty overgrown rodent.'
 attack_anim = 4933
 death_anim = 4935
+defend_anim = 4934
 
 [[config]]
 npc = 'barrows_giantrat2'
 examine = 'A nasty overgrown rodent.'
 attack_anim = 4933
 death_anim = 4935
+defend_anim = 4934
 
 [[config]]
 npc = 'barrows_giantrat3'
 examine = 'A nasty overgrown rodent.'
 attack_anim = 4933
 death_anim = 4935
+defend_anim = 4934
 
 [[config]]
 npc = 'barrows_spider'
 examine = 'Incey wincey.'
 attack_anim = 6249
 death_anim = 6251
+defend_anim = 6250
 
 [[config]]
 npc = 'barrows_giantspider'
 examine = 'Not very incey wincey.'
 attack_anim = 5319
 death_anim = 5321
+defend_anim = 5320
 
 [[config]]
 npc = 'barrows_skeleton_unarmed'
 examine = 'Could do with gaining a few pounds.'
 attack_anim = 5485
 death_anim = 5491
+defend_anim = 5489
 
 [[config]]
 npc = 'barrows_skeleton_unarmed2'
 examine = 'Could do with gaining a few pounds.'
 attack_anim = 5485
 death_anim = 5491
+defend_anim = 5489
 
 [[config]]
 npc = 'barrows_skeleton_armed'
 examine = 'Could do with gaining a few pounds.'
 attack_anim = 5485
 death_anim = 5491
+defend_anim = 5489
 
 [[config]]
 npc = 'barrows_skeleton_armed2'
 examine = 'Could do with gaining a few pounds.'
 attack_anim = 5485
 death_anim = 5491
+defend_anim = 5489
 
 [[config]]
 npc = 'pest_splatter_1'
@@ -8068,6 +8119,7 @@ examine = "That's a strange hat for a local."
 npc = 'ntk_scarab_swarm'
 examine = "I think they're some kind of beetle."
 attack_anim = 1948
+defend_anim = 1947
 
 [[config]]
 npc = 'elemental_wizard_boss'
@@ -8281,6 +8333,7 @@ attack_anim = 3467
 defend_sound = 412
 death_anim = 3468
 death_sound = 411
+defend_anim = 1014
 
 [[config]]
 npc = 'duck_female'
@@ -8298,6 +8351,7 @@ attack_anim = 3467
 defend_sound = 412
 death_anim = 3468
 death_sound = 411
+defend_anim = 1014
 
 [[config]]
 npc = 'fairy_godfather2'
@@ -8856,6 +8910,7 @@ attack_anim = 3467
 defend_sound = 412
 death_anim = 3468
 death_sound = 411
+defend_anim = 1014
 
 [[config]]
 npc = 'duck_update_ducklings'
@@ -9617,78 +9672,91 @@ npc = 'tzhaar_mej1'
 examine = 'Appears to be some kind of mystic.'
 death_anim = 2608
 attack_anim = 2612
+defend_anim = 2604
 
 [[config]]
 npc = 'tzhaar_mej2'
 examine = 'Appears to be some kind of mystic.'
 death_anim = 2608
 attack_anim = 2612
+defend_anim = 2604
 
 [[config]]
 npc = 'tzhaar_mej3'
 examine = 'Appears to be some kind of mystic.'
 death_anim = 2608
 attack_anim = 2612
+defend_anim = 2604
 
 [[config]]
 npc = 'tzhaar_mej4'
 examine = 'Appears to be some kind of mystic.'
 death_anim = 2608
 attack_anim = 2612
+defend_anim = 2604
 
 [[config]]
 npc = 'tzhaar_mej5'
 examine = 'Appears to be some kind of mystic.'
 death_anim = 2608
 attack_anim = 2612
+defend_anim = 2604
 
 [[config]]
 npc = 'tzhaar_mej6'
 examine = 'Appears to be some kind of mystic.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_mej7'
 examine = 'Appears to be some kind of mystic.'
 death_anim = 2608
 attack_anim = 2612
+defend_anim = 2604
 
 [[config]]
 npc = 'tzhaar_hur1'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur2'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur3'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur4'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur5'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur6'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_xil1'
@@ -9699,6 +9767,7 @@ npc = 'tzhaar_xil2'
 examine = "Doesn't look very social."
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_xil3'
@@ -9713,6 +9782,7 @@ npc = 'tzhaar_xil5'
 examine = "Doesn't look very social."
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_xil6'
@@ -9723,42 +9793,49 @@ npc = 'tzhaar_ket1'
 examine = 'Must be a guard or something.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_ket2'
 examine = 'Must be a guard or something.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_ket3'
 examine = 'Must be a guard or something.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_ket4'
 examine = 'Must be a guard or something.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_ket5'
 examine = 'Must be a guard or something.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_ket6'
 examine = 'Must be a guard or something.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_ket7'
 examine = 'Must be a guard or something.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_fightcave_master'
@@ -10162,18 +10239,21 @@ npc = 'dagcave_ranged_boss'
 examine = 'The dagannoth king responsible for the death of the Bukalla.'
 attack_anim = 2855
 death_anim = 2856
+defend_anim = 2852
 
 [[config]]
 npc = 'dagcave_magic_boss'
 examine = 'A legendary dagannoth king, rumoured to fly on the North winds.'
 attack_anim = 2854
 death_anim = 2856
+defend_anim = 2852
 
 [[config]]
 npc = 'dagcave_melee_boss'
 examine = 'Firstborn of the legendary dagannoth kings.'
 attack_anim = 2853
 death_anim = 2856
+defend_anim = 2852
 
 [[config]]
 npc = 'dorgesh_male_1'
@@ -11029,18 +11109,21 @@ npc = 'sos_pest_catablepon'
 examine = "Big... Cow-like... But cows don't have serpent tails!"
 death_anim = 4270
 attack_anim = 4271
+defend_anim = 4269
 
 [[config]]
 npc = 'sos_pest_catablepon2'
 examine = "Big... Cow-like... But cows don't have serpent tails!"
 death_anim = 4270
 attack_anim = 4271
+defend_anim = 4269
 
 [[config]]
 npc = 'sos_pest_catablepon3'
 examine = "Big... Cow-like... But cows don't have serpent tails!"
 death_anim = 4270
 attack_anim = 4271
+defend_anim = 4269
 
 [[config]]
 npc = 'sos_pest_giantspider1'
@@ -11078,6 +11161,7 @@ npc = 'sos_war_minotaur'
 examine = "He doesn't look very pleased to see you."
 death_anim = 4265
 attack_anim = 4266
+defend_anim = 4264
 
 [[config]]
 npc = 'sos_war_minotaur2'
@@ -11088,6 +11172,7 @@ npc = 'sos_war_minotaur3'
 examine = "He doesn't look very pleased to see you."
 death_anim = 4265
 attack_anim = 4266
+defend_anim = 4264
 
 [[config]]
 npc = 'sos_war_goblin_armed'
@@ -13209,16 +13294,19 @@ defend_anim = 7035
 npc = 'hunting_chinchompa'
 examine = "It looks fluffy and cute; it's probably deadly."
 death_anim = 5183
+defend_anim = 5182
 
 [[config]]
 npc = 'hunting_chinchompa_big'
 examine = "It looks fluffy and cute; it's probably deadly."
 death_anim = 5183
+defend_anim = 5182
 
 [[config]]
 npc = 'hunting_chinchompa_black'
 examine = 'Volatile and dangerous, yet so cute.'
 death_anim = 5183
+defend_anim = 5182
 
 [[config]]
 npc = 'master_fisher'
@@ -16149,6 +16237,7 @@ examine = 'He knows everything has a reason.'
 [[config]]
 npc = 'tol_homonculus_nocage'
 examine = 'Is it male or female?'
+defend_anim = 5831
 
 [[config]]
 npc = 'tol_homonculus'
@@ -16157,6 +16246,7 @@ examine = 'It looks pretty unhappy.'
 [[config]]
 npc = 'tol_homonculus_cage_broken'
 examine = 'It looks pretty unhappy.'
+defend_anim = 5831
 
 [[config]]
 npc = 'tol_homonculus_cage_empty'
@@ -18757,6 +18847,7 @@ npc = 'ics_little_croc'
 examine = 'Never smile at a...'
 death_anim = 2038
 attack_anim = 2039
+defend_anim = 2037
 
 [[config]]
 npc = 'ics_little_jackal'
@@ -20684,12 +20775,14 @@ npc = 'soulbane_fear_beast'
 examine = 'AHHHH!'
 death_anim = 3813
 attack_anim = 3812
+defend_anim = 3810
 
 [[config]]
 npc = 'soulbane_conf_beast'
 examine = 'What on Gielinor is that?!?'
 death_anim = 3821
 attack_anim = 3816
+defend_anim = 3815
 
 [[config]]
 npc = 'soulbane_less_beast3'
@@ -21329,10 +21422,12 @@ examine = 'A large dim looking humanoid.'
 [[config]]
 npc = '100_jubbly_ogre_boat_full'
 examine = "Rantz's boat, operated by his kids Fycie and Bugs."
+defend_anim = 3473
 
 [[config]]
 npc = '100_jubbly_ogre_boat'
 examine = "Rantz's boat, operated by his kids Fycie and Bugs."
+defend_anim = 3473
 
 [[config]]
 npc = '100_jubbly_balloon_toad_brown'
@@ -22353,6 +22448,7 @@ examine = 'A gnarly old man.'
 npc = 'grim_grimgnash_awake'
 examine = 'An evil looking griffin.'
 attack_anim = 6508
+defend_anim = 6507
 
 [[config]]
 npc = 'grim_rupert_visible'
@@ -23678,10 +23774,12 @@ examine = 'A well dressed nobleman.'
 [[config]]
 npc = 'tog_light_creature_noop'
 examine = 'A shimmering creature of blue light.'
+defend_anim = 2051
 
 [[config]]
 npc = 'tog_light_creature_op'
 examine = 'A shimmering creature of blue light.'
+defend_anim = 2051
 
 [[config]]
 npc = 'macro_niles'
@@ -25039,6 +25137,7 @@ npc = 'mole_giant'
 examine = 'Holy Mole-y!'
 death_anim = 3310
 attack_anim = 3312
+defend_anim = 3311
 
 [[config]]
 npc = 'mole_baby_01'
@@ -28285,6 +28384,7 @@ npc = 'evil_chicken'
 examine = 'A fowl beast.'
 death_anim = 2301
 attack_anim = 2299
+defend_anim = 2298
 
 [[config]]
 npc = 'macro_shade'
@@ -30118,6 +30218,7 @@ examine = 'A denizen of the Abyss!'
 death_anim = 1538
 attack_anim = 1537
 slayer_req = 85
+defend_anim = 1536
 
 [[config]]
 npc = 'kourend_black_demon_1'
@@ -30305,6 +30406,7 @@ examine = 'A tortured screaming soul.'
 death_anim = 1524
 attack_anim = 1523
 slayer_req = 15
+defend_anim = 1522
 
 [[config]]
 npc = 'kourend_blue_dragon'
@@ -30350,6 +30452,7 @@ examine = 'An evil death demon.'
 death_anim = 1530
 attack_anim = 1528
 slayer_req = 80
+defend_anim = 1527
 
 [[config]]
 npc = 'kourend_spectre'
@@ -30357,6 +30460,7 @@ examine = 'A very smelly ghost.'
 death_anim = 1508
 attack_anim = 1507
 slayer_req = 60
+defend_anim = 1506
 
 [[config]]
 npc = 'cata_adventurer1'
@@ -31833,6 +31937,7 @@ npc = 'tzhaar_ket_strong'
 examine = 'One of the stronger guards of Mor Ul Rek.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_elder1'
@@ -31847,36 +31952,42 @@ npc = 'tzhaar_hur_city1'
 examine = 'Looks like an expert craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur_city2'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur_city3'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur_city4'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur_city5'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_hur_city6'
 examine = 'Looks like a craftsman of some kind.'
 death_anim = 2607
 attack_anim = 2609
+defend_anim = 2603
 
 [[config]]
 npc = 'tzhaar_merchant_cityequipment'
@@ -32228,6 +32339,7 @@ examine = 'When not dabbling with chemicals, likes a good curry.'
 [[config]]
 npc = 'fossil_pool_bobber'
 examine = 'This fossil is floating on the surface of the pool and will degrade shortly.'
+defend_anim = 7728
 
 [[config]]
 npc = 'roving_islwyn_1op'
@@ -33217,6 +33329,7 @@ examine = 'A strange phantom.'
 [[config]]
 npc = 'raids_temple_gnosi_visible'
 examine = 'An Arceuus Historian.'
+defend_anim = 8201
 
 [[config]]
 npc = 'poh_skillpet_runecrafting_wrath'
@@ -33861,12 +33974,14 @@ npc = 'gb_growthling'
 examine = 'Off-shoots of evil.'
 attack_anim = 3262
 death_anim = 3263
+defend_anim = 3260
 
 [[config]]
 npc = 'gb_mossgiant'
 examine = 'This is what organic growth looks like!'
 attack_anim = 4658
 death_anim = 4659
+defend_anim = 4657
 
 [[config]]
 npc = 'poh_dogadile_pet'
@@ -34619,12 +34734,14 @@ npc = 'my2arm_ambassador'
 examine = 'A visitor from a colder land.'
 attack_anim = 8158
 death_anim = 8160
+defend_anim = 8154
 
 [[config]]
 npc = 'my2arm_mother'
 examine = "He's the boss of the trolls of Weiss."
 attack_anim = 8158
 death_anim = 8160
+defend_anim = 8154
 
 [[config]]
 npc = 'my2arm_mother_enthroned'
@@ -34647,12 +34764,14 @@ npc = 'my2arm_snowflake'
 examine = 'A young troll of Weiss.'
 attack_anim = 8158
 death_anim = 8160
+defend_anim = 8154
 
 [[config]]
 npc = 'my2arm_mushroom'
 examine = 'A troll with an unusual capacity for imagination and invention.'
 attack_anim = 8158
 death_anim = 8160
+defend_anim = 8155
 
 [[config]]
 npc = 'my2arm_mushroom_dying'
@@ -34663,6 +34782,7 @@ npc = 'my2arm_dontknowwhat'
 examine = 'A troll of Weiss.'
 attack_anim = 8158
 death_anim = 8160
+defend_anim = 8156
 
 [[config]]
 npc = 'my2arm_dontknowwhat_battle'
@@ -34677,6 +34797,7 @@ npc = 'my2arm_sentry_boulder'
 examine = 'A troll of Weiss.'
 attack_anim = 8158
 death_anim = 8160
+defend_anim = 8154
 
 [[config]]
 npc = 'my2arm_sentry_root_background'
@@ -34731,6 +34852,7 @@ npc = 'my2arm_sentry_butterfly'
 examine = 'A troll of Weiss.'
 attack_anim = 8158
 death_anim = 8160
+defend_anim = 8154
 
 [[config]]
 npc = 'my2arm_sentry_butterfly_patrolling'
@@ -34741,6 +34863,7 @@ npc = 'my2arm_sentry_oddstone'
 examine = 'A troll of Weiss.'
 attack_anim = 8158
 death_anim = 8160
+defend_anim = 8154
 
 [[config]]
 npc = 'my2arm_sentry_oddstone_patrolling'
@@ -34751,6 +34874,7 @@ npc = 'my2arm_sentry_squirrel'
 examine = 'A troll of Weiss.'
 attack_anim = 8158
 death_anim = 8160
+defend_anim = 8154
 
 [[config]]
 npc = 'my2arm_sentry_squirrel_patrolling'
@@ -34859,10 +34983,12 @@ examine = 'His garb is oddly colourful.'
 [[config]]
 npc = 'arcquest_mori_visible'
 examine = 'She looks distressed.'
+defend_anim = 8201
 
 [[config]]
 npc = 'arcquest_mori_postquest_visible'
 examine = 'She seems sad.'
+defend_anim = 8201
 
 [[config]]
 npc = 'newbie_survival_instructor'
@@ -34871,10 +34997,12 @@ examine = 'Very much an outdoors type.'
 [[config]]
 npc = 'trobin_arceuus_focus_visible'
 examine = 'Leader of the Arceuus family. He seems to be in some sort of magical trance.'
+defend_anim = 8203
 
 [[config]]
 npc = 'trobin_arceuus_visible'
 examine = 'Leader of the Arceuus family.'
+defend_anim = 8202
 
 [[config]]
 npc = 'arcquest_towermage1'
@@ -35308,11 +35436,13 @@ examine = 'A ferocious Hydra!'
 death_anim = 8264
 attack_anim = 8261
 slayer_req = 95
+defend_anim = 8260
 
 [[config]]
 npc = 'wyrm_dark'
 examine = "Don't let it wyrm its way in."
 slayer_req = 62
+defend_anim = 8266
 
 [[config]]
 npc = 'wyrm_light'
@@ -35325,6 +35455,7 @@ examine = 'A dragon-like creature with no wings.'
 death_anim = 8277
 slayer_req = 84
 attack_anim = 8275
+defend_anim = 8274
 
 [[config]]
 npc = 'drake_death'
@@ -35337,6 +35468,7 @@ examine = 'A cold-blooded creature, partial to warmth.'
 death_anim = 8284
 slayer_req = 44
 attack_anim = 8283
+defend_anim = 8282
 
 [[config]]
 npc = 'hydraboss'
@@ -35433,6 +35565,7 @@ examine = 'She can look after my money.'
 [[config]]
 npc = 'fossil_puffer_fish_model'
 examine = 'Has a really bubbly personality.'
+defend_anim = 7663
 
 [[config]]
 npc = 'roving_islwyn_2ops'
@@ -35615,12 +35748,14 @@ npc = 'sarachnis_melee_spawn'
 examine = 'Dedicated to protecting its mother.'
 attack_anim = 8147
 death_anim = 8318
+defend_anim = 8320
 
 [[config]]
 npc = 'sarachnis_mage_spawn'
 examine = 'Dedicated to protecting its mother.'
 attack_anim = 4410
 death_anim = 8318
+defend_anim = 8320
 
 [[config]]
 npc = 'br_reward_shopkeeper'
@@ -37674,6 +37809,7 @@ examine = 'The greater eyes of evil.'
 death_anim = 8501
 slayer_req = 60
 attack_anim = 8499
+defend_anim = 8497
 
 [[config]]
 npc = 'bakuna'
@@ -38092,10 +38228,12 @@ examine = 'A brave warrior.'
 [[config]]
 npc = 'shura_1op'
 examine = 'A siren from the far east.'
+defend_anim = 8551
 
 [[config]]
 npc = 'shura_2op'
 examine = 'A siren from the far east.'
+defend_anim = 8551
 
 [[config]]
 npc = 'test_sillytwistedbow'
@@ -38818,6 +38956,7 @@ attack_anim = 3467
 defend_sound = 412
 death_anim = 3468
 death_sound = 411
+defend_anim = 1014
 
 [[config]]
 npc = 'myq5_bloodveld_noop'
@@ -39865,6 +40004,7 @@ npc = 'porcine_sourhog_second'
 examine = 'This piggy really did go to market.'
 attack_anim = 8769
 death_anim = 8771
+defend_anim = 8767
 
 [[config]]
 npc = 'porcine_sourhog_cutscene'
@@ -40767,6 +40907,7 @@ npc = 'bim_golem_boss'
 examine = 'The guardian of this ancient ruin.'
 attack_anim = 8942
 death_anim = 8943
+defend_anim = 8941
 
 [[config]]
 npc = 'bim_willow'
@@ -40921,6 +41062,7 @@ npc = 'camdozaal_golem_chaos'
 examine = "This golem looks like it's been touched by chaos."
 death_anim = 8943
 attack_anim = 8942
+defend_anim = 8941
 
 [[config]]
 npc = 'camdozaal_golem_chaos_rock'
@@ -40931,6 +41073,7 @@ npc = 'camdozaal_golem_body'
 examine = "This golem looks like it's been imbued with body energy."
 death_anim = 8943
 attack_anim = 8942
+defend_anim = 8941
 
 [[config]]
 npc = 'camdozaal_golem_body_rock'
@@ -40941,6 +41084,7 @@ npc = 'camdozaal_golem_mind'
 examine = "This golem looks like it's been imbued with mind energy."
 death_anim = 8943
 attack_anim = 8942
+defend_anim = 8941
 
 [[config]]
 npc = 'camdozaal_golem_mind_rock'
@@ -40951,6 +41095,7 @@ npc = 'camdozaal_golem_flawed'
 examine = 'How long has it dwelled down here?'
 death_anim = 8943
 attack_anim = 8942
+defend_anim = 8941
 
 [[config]]
 npc = 'camdozaal_golem_flawed_rock'
@@ -41667,6 +41812,7 @@ defend_anim = 4916
 [[config]]
 npc = 'asteros_arceuus_vis'
 examine = 'The only son of Lord Trobin Arceuus.'
+defend_anim = 8201
 
 [[config]]
 npc = 'akd_martin_holt_vis_protest'
@@ -42381,6 +42527,7 @@ npc = 'boar'
 examine = "That's one nasty looking piggy."
 death_anim = 9098
 attack_anim = 9097
+defend_anim = 9095
 
 [[config]]
 npc = 'boar02'
@@ -42391,6 +42538,7 @@ npc = 'lynx'
 examine = "Who's a good kitty?"
 death_anim = 9093
 attack_anim = 9092
+defend_anim = 9091
 
 [[config]]
 npc = 'lynx02'
@@ -42563,10 +42711,12 @@ examine = 'A warrior touched by darkness.'
 [[config]]
 npc = 'raidquest_library_historian_2op'
 examine = 'Chief historian and curator of the Library Historical Archive.'
+defend_anim = 8201
 
 [[config]]
 npc = 'raidquest_library_historian_3op'
 examine = 'Chief historian and curator of the Library Historical Archive.'
+defend_anim = 8201
 
 [[config]]
 npc = 'zeah_head_councillor_vis'
@@ -42644,6 +42794,7 @@ examine = 'A large odd-looking spider.'
 death_anim = 9141
 attack_anim = 9140
 slayer_req = 92
+defend_anim = 9137
 
 [[config]]
 npc = 'araxyte_large'
@@ -42651,6 +42802,7 @@ examine = 'A very large odd-looking spider.'
 death_anim = 9141
 attack_anim = 9140
 slayer_req = 92
+defend_anim = 9137
 
 [[config]]
 npc = 'tobquest_ranis'
@@ -42823,6 +42975,7 @@ examine = 'He can tell you about being a Group Ironman.'
 [[config]]
 npc = 'league_3_sage'
 examine = 'A mysterious hooded figure coursing with power.'
+defend_anim = 9258
 
 [[config]]
 npc = 'league_3_tutor'
@@ -42846,6 +42999,7 @@ examine = 'A denizen of the Abyss!'
 death_anim = 1538
 attack_anim = 1537
 slayer_req = 85
+defend_anim = 1536
 
 [[config]]
 npc = 'wild_cave_nechryael'
@@ -42853,6 +43007,7 @@ examine = 'An evil death demon.'
 death_anim = 1530
 attack_anim = 1528
 slayer_req = 80
+defend_anim = 1527
 
 [[config]]
 npc = 'wild_cave_jelly_1'
@@ -42888,12 +43043,14 @@ npc = 'inferno_master_1op'
 examine = 'Imposing, volcanic and vicious.'
 attack_anim = 2612
 death_anim = 2608
+defend_anim = 2604
 
 [[config]]
 npc = 'inferno_master_2op'
 examine = 'Imposing, volcanic and vicious.'
 attack_anim = 2612
 death_anim = 2608
+defend_anim = 2604
 
 [[config]]
 npc = 'general_bentnoze_red_noop'
@@ -44127,6 +44284,7 @@ npc = 'ics_little_croc_blocked'
 examine = 'Never smile at a...'
 death_anim = 2038
 attack_anim = 2039
+defend_anim = 2037
 
 [[config]]
 npc = 'ics_little_croc_normal'
@@ -44144,17 +44302,20 @@ npc = 'ics_little_locust_vis'
 examine = 'An obnoxious, overgrown insect.'
 death_anim = 2013
 attack_anim = 2015
+defend_anim = 2012
 
 [[config]]
 npc = 'ullek_locust'
 examine = 'An obnoxious, overgrown insect.'
 death_anim = 2013
 attack_anim = 2015
+defend_anim = 2012
 
 [[config]]
 npc = 'ics_little_plague_frog_vis'
 examine = 'A very smelly frog.'
 death_anim = 1022
+defend_anim = 1018
 
 [[config]]
 npc = 'ics_little_plague_cow1_vis'
@@ -45870,6 +46031,7 @@ examine = 'A member of the Hazeel Cult.'
 [[config]]
 npc = 'carnillean_dog_vis'
 examine = "The Carnillean family's pet dog."
+defend_anim = 2268
 
 [[config]]
 npc = 'vc_partyguests_sir_ceril_carnillean_vis'
@@ -48933,18 +49095,21 @@ npc = 'vmq2_quetzal_noname'
 examine = 'A big pretty bird.'
 attack_anim = 10948
 death_anim = 13230
+defend_anim = 10945
 
 [[config]]
 npc = 'vmq2_quetzal_noop'
 examine = 'A big pretty bird.'
 attack_anim = 10948
 death_anim = 13230
+defend_anim = 10945
 
 [[config]]
 npc = 'vmq2_quetzal_op'
 examine = 'A big pretty bird.'
 attack_anim = 10948
 death_anim = 13230
+defend_anim = 10945
 
 [[config]]
 npc = 'vmq2_quetzal_fortis'
@@ -49311,24 +49476,28 @@ npc = 'varlamore_jaguar'
 examine = 'The most powerful cat in all of Varlamore.'
 death_anim = 12492
 attack_anim = 9092
+defend_anim = 9091
 
 [[config]]
 npc = 'varlamore_jaguar_cub'
 examine = 'The most ambitious cat in all of Varlamore.'
 death_anim = 12492
 attack_anim = 9092
+defend_anim = 9091
 
 [[config]]
 npc = 'varlamore_dark_jaguar'
 examine = 'The most intimidating cat in all of Varlamore.'
 death_anim = 12492
 attack_anim = 9092
+defend_anim = 9091
 
 [[config]]
 npc = 'varlamore_white_jaguar'
 examine = 'The rarest cat in all of Varlamore.'
 death_anim = 12492
 attack_anim = 9092
+defend_anim = 9091
 
 [[config]]
 npc = 'varlamore_fennecfox'
@@ -49584,6 +49753,7 @@ examine = 'An ecosystem of a creature.'
 death_anim = 11046
 slayer_req = 44
 attack_anim = 11045
+defend_anim = 11044
 
 [[config]]
 npc = 'varlamore_cockatrice_moon01'
@@ -49597,6 +49767,7 @@ slayer_req = 25
 npc = 'varlamore_wyrm_dark01'
 examine = "Don't let it wyrm its way in."
 slayer_req = 62
+defend_anim = 8266
 
 [[config]]
 npc = 'varlamore_wyrm_light01'
@@ -49608,6 +49779,7 @@ npc = 'pmoon_sulphur_nagua'
 examine = 'Brittle, rocky skin hiding pockets of volatile explosive sulphur.'
 attack_anim = 11530
 slayer_req = 48
+defend_anim = 10999
 
 [[config]]
 npc = 'pmoon_little_frog'
@@ -51828,6 +52000,7 @@ examine = 'A large odd-looking spider.'
 death_anim = 9141
 attack_anim = 9140
 slayer_req = 92
+defend_anim = 9137
 
 [[config]]
 npc = 'araxyte_large_bigwander'
@@ -51835,6 +52008,7 @@ examine = 'A very large odd-looking spider.'
 death_anim = 9141
 attack_anim = 9140
 slayer_req = 92
+defend_anim = 9137
 
 [[config]]
 npc = 'araxxor'
@@ -52325,12 +52499,14 @@ npc = 'vmq3_ruins_frost_nagua'
 examine = 'Brittle, cold and shimmering with frost magic.'
 attack_anim = 11530
 slayer_req = 48
+defend_anim = 10999
 
 [[config]]
 npc = 'frost_nagua'
 examine = 'Brittle, cold and shimmering with frost magic.'
 attack_anim = 11530
 slayer_req = 48
+defend_anim = 10999
 
 [[config]]
 npc = 'frostcrab'
@@ -53088,6 +53264,7 @@ npc = 'varlamore_porcupine'
 examine = 'A spiky fellow.'
 death_anim = 9098
 attack_anim = 9097
+defend_anim = 12490
 
 [[config]]
 npc = 'salvager_overlook_general_store'
@@ -53141,11 +53318,13 @@ examine = 'Leader of the salvagers.'
 npc = 'varlamore_wyrm_agility_guide_1op'
 examine = 'Enjoys termites.'
 attack_anim = 7318
+defend_anim = 11751
 
 [[config]]
 npc = 'varlamore_wyrm_agility_guide_3op'
 examine = 'Enjoys termites.'
 attack_anim = 7318
+defend_anim = 11751
 
 [[config]]
 npc = 'varlamore_wyrm_agility_worker'
@@ -54581,6 +54760,7 @@ npc = 'earth_nagua'
 examine = 'Strong, sharp and dangerous.'
 attack_anim = 12291
 slayer_req = 48
+defend_anim = 12287
 
 [[config]]
 npc = 'earth_nagua_reinforced'
@@ -54643,6 +54823,7 @@ examine = 'An ecosystem of a creature.'
 death_anim = 11046
 slayer_req = 44
 attack_anim = 11045
+defend_anim = 11044
 
 [[config]]
 npc = 'vmq4_crypt_defender_ranged_m_fake_combat'
@@ -55813,11 +55994,13 @@ defend_anim = 2
 npc = 'castle_drakan_sanguidae'
 attack_anim = 14162
 death_anim = 14164
+defend_anim = 14161
 
 [[config]]
 npc = 'castle_drakan_sanguidae_full'
 attack_anim = 14162
 death_anim = 14164
+defend_anim = 14161
 
 [[config]]
 npc = 'cowboss'
@@ -55960,6 +56143,7 @@ defend_anim = 13478
 npc = 'great_conch_hermit_crab'
 attack_anim = 12532
 death_anim = 12533
+defend_anim = 12530
 
 [[config]]
 npc = 'greyhound_wander'
@@ -56014,14 +56198,17 @@ defend_anim = 13636
 [[config]]
 npc = 'slayer_gryphon_1'
 attack_anim = 12551
+defend_anim = 12547
 
 [[config]]
 npc = 'slayer_gryphon_2'
 attack_anim = 12551
+defend_anim = 12547
 
 [[config]]
 npc = 'slayer_lava_strykewyrm'
 attack_anim = 13654
+defend_anim = 13646
 
 [[config]]
 npc = 'tob_male_orator_vis'
@@ -56034,61 +56221,73 @@ defend_anim = 4705
 npc = 'tortugan_blunn_1op'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12591
 
 [[config]]
 npc = 'tortugan_blunn_2ops'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12591
 
 [[config]]
 npc = 'tortugan_coco_1op'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12591
 
 [[config]]
 npc = 'tortugan_coco_2ops'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12591
 
 [[config]]
 npc = 'tortugan_coral_farmer_locked'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12592
 
 [[config]]
 npc = 'tortugan_coral_farmer_unlocked'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12592
 
 [[config]]
 npc = 'tortugan_krill_1op'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12591
 
 [[config]]
 npc = 'tortugan_krill_2ops'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12591
 
 [[config]]
 npc = 'tortugan_mag_1op'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12591
 
 [[config]]
 npc = 'tortugan_mag_2ops'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12591
 
 [[config]]
 npc = 'tortugan_reggle_1op'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12601
 
 [[config]]
 npc = 'tortugan_reggle_2ops'
 attack_anim = 12596
 death_anim = 12597
+defend_anim = 12601
 
 [[config]]
 npc = 'vampyrium_ancient_feral_vyre'
@@ -56100,6 +56299,7 @@ defend_anim = 14186
 npc = 'vampyrium_dire_bat'
 attack_anim = 14012
 death_anim = 14013
+defend_anim = 14011
 
 [[config]]
 npc = 'vampyrium_impaler_deer'
@@ -56110,19 +56310,36 @@ defend_anim = 6375
 [[config]]
 npc = 'venator'
 attack_anim = 14046
+defend_anim = 14041
 
 [[config]]
 npc = 'venator_2'
 attack_anim = 14046
+defend_anim = 14041
 
 [[config]]
 npc = 'venator_3'
 attack_anim = 14046
+defend_anim = 14041
 
 [[config]]
 npc = 'venator_4'
 attack_anim = 14046
+defend_anim = 14041
 
 [[config]]
 npc = 'venator_5'
 attack_anim = 14046
+defend_anim = 14041
+
+[[config]]
+npc = 'crab_flotsam_1'
+defend_anim = 3743
+
+[[config]]
+npc = 'crab_flotsam_2'
+defend_anim = 3743
+
+[[config]]
+npc = 'crab_flotsam_3'
+defend_anim = 3743

@@ -9,6 +9,7 @@ import org.rsmod.api.combat.npc.attackingPlayer
 import org.rsmod.api.combat.npc.lastAttack
 import org.rsmod.api.combat.player.aggressiveNpc
 import org.rsmod.api.combat.player.lastCombat
+import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
@@ -19,6 +20,7 @@ import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.poison.applyPoison
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -60,6 +62,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val eventBus: EventBus,
     private val npcInteractions: NpcInteractions,
+    private val worldRepo: WorldRepository,
 ) {
     private val table: Map<Int, Family> by lazy {
         DragonfireNpcs.byName.entries.associate { (name, type) ->
@@ -131,7 +134,9 @@ constructor(
             actionDelay = mapClock + npc.attackRate()
             val breath = KbdBreath.entries[random.of(0, KbdBreath.entries.size - 1)]
             anim(DragonfireSeqs.breath)
-            spotanim(breath.spot(), height = BREATH_HEIGHT)
+            // OSRS: the four breaths are projectiles from the King Black Dragon to the player.
+            val (serverDelay, clientDelay) =
+                worldRepo.projAnim(npc, target, breath.spot(), projanims.magic_spell).durations
             val wyvern = invTotalWorn(target, DragonfireObjs.wyvern_shield.id) > 0
             val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
             val magicPrayer = target.vars[varbits.protect_from_magic] == 1
@@ -164,8 +169,8 @@ constructor(
             target.lastCombat = mapClock
             target.aggressiveNpc = npc.uid
             target.queueCombatRetaliate(npc)
-            target.queueHit(npc, 1, HitType.Typeless, damage)
-            target.combatPlayDefendAnim(objTypes)
+            target.queueHit(npc, serverDelay, HitType.Typeless, damage)
+            target.combatPlayDefendAnim(objTypes, clientDelay)
             eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, damage))
         }
     }
@@ -357,7 +362,9 @@ internal object DragonfireVarBits : VarBitReferences() {
 }
 
 internal object DragonfireSeqs : SeqReferences() {
-    val breath = find("dragon_firebreath_attack")
+    // dragon_firebreath_attack (86) is on skeleton 1090; every dragonfire npc (KBD, chromatic,
+    // metallic, Elvarg) is the 1080 dragon rig, so it tore the model (Ryan, KBD breaths 2026-12-06).
+    val breath = find("dragon_firebreath_all_attack")
 }
 
 internal object DragonfireSpots : SpotanimReferences() {
