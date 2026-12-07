@@ -187,6 +187,9 @@ class WesternDiaryEasyTest {
     fun GameTestState.`7 the minigame teleport to pest control`() = pestTask { world ->
         // The Wiki's 40+ combat for the Pest Control destination.
         for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 60)
+        // A fresh test world's map clock is within combat_activecombat_delay of lastcombat (0), so the
+        // spell would say "You can't use this teleport while you are in combat."
+        idle(10)
         ifButton("magic_spellbook:teleport_minigame_standard")
         // The menu's coroutine is suspended here, so the server step leaves it open.
         server("the minigame menu is open") { p ->
@@ -211,6 +214,9 @@ class WesternDiaryEasyTest {
 
     @Test
     fun GameTestState.`7 the pest control teleport below 40 combat sets nothing`() = pestTask { world ->
+        // A fresh test world's map clock is within combat_activecombat_delay of lastcombat (0), so the
+        // spell would say "You can't use this teleport while you are in combat."
+        idle(10)
         ifButton("magic_spellbook:teleport_minigame_standard")
         // The menu's coroutine is suspended here, so the server step leaves it open.
         server("the minigame menu is open") { p ->
