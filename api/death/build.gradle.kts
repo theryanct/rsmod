@@ -15,6 +15,8 @@ dependencies {
     implementation(projects.api.random)
     implementation(projects.api.repo)
     implementation(projects.api.route)
+    // NpcDropReach: the Route result type.
+    implementation(projects.engine.routefinder)
     implementation(projects.api.stats.levelmod)
     implementation(projects.api.type.typeReferences)
     implementation(projects.engine.events)
