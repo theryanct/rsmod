@@ -190,6 +190,8 @@ internal class Balloons(
             arrive(dest)
             // Varrock Medium: "Use the balloon to travel from Varrock."
             if (here == Station.VARROCK) diaries.complete(player, DiaryTask.VarrockBalloon)
+            // Ardougne Medium: "Travel to Castlewars by Hot Air Balloon."
+            if (dest == Station.CASTLE_WARS) diaries.complete(player, DiaryTask.ArdyBalloonCastleWars)
             return
         }
         // Opening a new route (from Entrana only; see travelMenu).

@@ -768,6 +768,10 @@ constructor(
             mes("You don't have enough room in your inventory.")
             return
         }
+        // Ardougne Medium: "Harvest some strawberries from the Ardougne farming patch."
+        if (crop.key == "strawberry" && patch.key.startsWith("ardougne_veg")) {
+            diaries.complete(player, DiaryTask.ArdyStrawberries)
+        }
         if (crop.fixedYield > 0) {
             anim(FarmingSeqs.pick)
             invAddGatheredOrDrop(objTypes, objRepo, produce, crop.fixedYield)

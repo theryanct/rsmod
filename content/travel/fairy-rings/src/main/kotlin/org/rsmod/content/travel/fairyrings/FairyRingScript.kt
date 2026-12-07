@@ -1,6 +1,8 @@
 package org.rsmod.content.travel.fairyrings
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -46,7 +48,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class FairyRingScript
 @Inject
-constructor(private val dbRows: DbRowTypeList) : PluginScript() {
+constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementDiaries) :
+    PluginScript() {
     private class Destination(val code: String, val coords: CoordGrid?)
 
     /** Dial state index (0..63) -> destination, from the `fairyring` dbtable. */
@@ -161,6 +164,10 @@ constructor(private val dbRows: DbRowTypeList) : PluginScript() {
         delay(VANISH_TICKS)
         telejump(coords)
         anim(FairyRingSeqs.appear)
+        // Ardougne Medium: "Enter the Unicorn pen in Ardougne zoo using Fairy rings." (BIS) and
+        // "Visit the Island East of the Necromancer's Tower." (AIR, unless a hook redirected it).
+        if (code == "BIS") diaries.complete(player, DiaryTask.ArdyUnicornPen)
+        if (code == "AIR" && coords == dest?.coords) diaries.complete(player, DiaryTask.ArdyNecromancerIsland)
     }
 
     private fun codeOf(state: Int): String =

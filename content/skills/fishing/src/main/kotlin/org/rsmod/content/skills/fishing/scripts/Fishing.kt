@@ -264,6 +264,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_mackerel && c.x in 2830..2866 && c.z in 3416..3440) {
                 diaries.complete(player, DiaryTask.KandarinMackerel)
             }
+            // Ardougne Medium: "Catch any fish on the Fishing Platform." (authored bounds: the
+            // platform, 2760-2800 x 3268-3300, surface).
+            if (c.level == 0 && c.x in 2760..2800 && c.z in 3268..3300) {
+                diaries.complete(player, DiaryTask.ArdyFishingPlatform)
+            }
             // Karamja Easy: "Use the Fishing spots north of the banana plantation." (any catch;
             // authored bounds: Musa Point's spots, 2921-2926 x 3174-3181).
             if (c.x in 2915..2932 && c.z in 3168..3188) {
