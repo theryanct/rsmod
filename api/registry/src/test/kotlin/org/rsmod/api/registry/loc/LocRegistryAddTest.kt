@@ -16,6 +16,7 @@ import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.loc.LocZoneKey
 import org.rsmod.game.map.LocZoneStorage
+import org.rsmod.game.map.collision.addLoc
 import org.rsmod.game.map.collision.get
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneGrid
@@ -203,5 +204,32 @@ class LocRegistryAddTest {
         // Map loc should no longer be found via `find` functions.
         assertNotEquals(mapLoc, registry.findType(mapLoc.coords, mapLoc.id))
         assertNotEquals(mapLoc, registry.findShape(mapLoc.coords, mapLoc.shapeId))
+    }
+
+    @Test
+    fun `a spawned loc masking a different map loc drops the map loc's collision until deleted`() {
+        // locRepo.change over a map loc (a slashed Wilderness web, 2026-12-06) kept the map loc's
+        // collision: the 2x2 map loc's far tile must clear when a 1x1 loc masks it.
+        val types = locTypeListFactory.createDefault()
+        val locZones = LocZoneStorage()
+        val collision = collisionFactory.create()
+        val registry = locRegistryFactory.createNormal(collision, locZones)
+        collision.allocateIfAbsent(0, 0, 0)
+
+        val mapLoc = locFactory.create(types.mediumBlockWalk())
+        val spawnLoc = locFactory.create(types.smallBlockWalk())
+        val zoneKey = ZoneKey.from(mapLoc.coords)
+        val locZoneKey = LocZoneKey(ZoneGrid.from(mapLoc.coords), mapLoc.layer)
+        locZones.mapLocs[zoneKey, locZoneKey] = LocEntity(mapLoc.id, mapLoc.shapeId, mapLoc.angleId)
+        collision.addLoc(mapLoc, types.mediumBlockWalk())
+        val farTile = mapLoc.coords.translate(1, 1)
+        check(collision[farTile] and CollisionFlag.LOC != 0)
+
+        registry.add(spawnLoc)
+        assertEquals(0, collision[farTile] and CollisionFlag.LOC)
+        assertNotEquals(0, collision[spawnLoc.coords] and CollisionFlag.LOC)
+
+        registry.del(spawnLoc)
+        assertNotEquals(0, collision[farTile] and CollisionFlag.LOC)
     }
 }
