@@ -84,6 +84,30 @@ class JewelleryBoxTest {
             assertTrue(player.coords.chebyshevDistance(EDGEVILLE) <= 3) { "glory Edgeville: at ${player.coords}" }
         }
 
+    /** Wiki "Mythical cape (mounted)": the quest hall trophy's Teleport goes to the Myths' Guild. */
+    @Test
+    fun GameTestState.`the mounted mythical cape teleports to the myths' guild`() =
+        runGameTest(MythicalCapeScript::class) {
+            allocZoneCollision(TILE)
+            allocZoneCollision(MythicalCapeScript.MYTHS_GUILD)
+            player.teleport(TILE)
+            advance(ticks = 1)
+            val type = loc("poh_trophy_mythical_cape")
+            val op = type.op.indexOfFirst { it.equals("Teleport", ignoreCase = true) } + 1
+            assertTrue(op in 1..5) { "poh_trophy_mythical_cape ops: ${type.op.toList()}" }
+            val mount = placeMapLoc(TILE.translate(1, 0), type)
+            when (op) {
+                1 -> player.opLoc1(mount)
+                2 -> player.opLoc2(mount)
+                3 -> player.opLoc3(mount)
+                4 -> player.opLoc4(mount)
+                else -> player.opLoc5(mount)
+            }
+            advance(ticks = 8)
+            val at = player.coords
+            assertTrue(at.chebyshevDistance(MythicalCapeScript.MYTHS_GUILD) <= 3) { "mythical cape mount: at $at" }
+        }
+
     private fun GameTestState.component(name: String) =
         cacheTypes.components.values.first { it.internalName == name }
 
