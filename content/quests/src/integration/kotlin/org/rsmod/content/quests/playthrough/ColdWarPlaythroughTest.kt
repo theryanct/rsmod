@@ -53,8 +53,9 @@ class ColdWarPlaythroughTest {
                 expectState(ColdWar.real(ColdWar.OBSERVED))
                 talk("peng_larry_ice", at = LARRY_ICE, options = listOf("That's crazy!"))
                 expectState(ColdWar.real(ColdWar.OBSERVED))
-                // Travel back to Rellekka on the nearby boat.
-                locOp("peng_boat_ice", "Travel", near = LARRY_ICE, radius = 16)
+                // Travel back to Rellekka on the nearby boat: its click zone sits on the iceberg
+                // (level 1); peng_boat_ice is the boat model on the water below (level 0).
+                locOp("peng_row_boat_clickzone", "Travel", near = LARRY_ICE, radius = 16)
                 expectState(ColdWar.real(ColdWar.OBSERVED))
                 // Talk to Larry on the dock: the clockwork book.
                 talk("peng_larry_rell", at = LARRY_RELL)
