@@ -469,7 +469,18 @@ public enum class DiaryTask(
     DesertArtefact(DiaryRegion.Desert, DiaryTier.Easy, 8, "Sell some artefacts to Simon Templeton."),
     DesertSarcophagus(DiaryRegion.Desert, DiaryTier.Easy, 9, "Open the Sarcophagus in the first room of Pyramid Plunder."),
     DesertCactus(DiaryRegion.Desert, DiaryTier.Easy, 10, "Cut a desert cactus open to fill a waterskin."),
-    DesertCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by magic carpet.");
+    DesertCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by magic carpet."),
+
+    // Fremennik Medium (Wiki order; real bits 11-20, no 16, per Quest Helper FremennikMedium).
+    FremennikBrineRat(DiaryRegion.Fremennik, DiaryTier.Medium, 11, "Slay a Brine rat."),
+    FremennikSnowyEagle(DiaryRegion.Fremennik, DiaryTier.Medium, 12, "Travel to the Snowy Hunter Area via Eagle."),
+    FremennikCoal(DiaryRegion.Fremennik, DiaryTier.Medium, 13, "Mine some coal in Rellekka."),
+    FremennikFishStall(DiaryRegion.Fremennik, DiaryTier.Medium, 14, "Steal from the Rellekka Fish stalls."),
+    FremennikMiscellania(DiaryRegion.Fremennik, DiaryTier.Medium, 15, "Travel to Miscellania by Fairy ring."),
+    FremennikSnowyKnight(DiaryRegion.Fremennik, DiaryTier.Medium, 17, "Catch a Snowy knight."),
+    FremennikPetRock(DiaryRegion.Fremennik, DiaryTier.Medium, 18, "Pick up your Pet Rock from your POH Menagerie."),
+    FremennikLighthouse(DiaryRegion.Fremennik, DiaryTier.Medium, 19, "Visit the Lighthouse from Waterbirth island."),
+    FremennikArzinianGold(DiaryRegion.Fremennik, DiaryTier.Medium, 20, "Mine some gold at the Arzinian mine.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

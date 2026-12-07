@@ -84,6 +84,16 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KandarinHemensterChest, "notStealHemen", 23, "Hemenster"),
             Row(DiaryTask.KandarinFairyRing, "notTravelMcGrubor", 24, "McGrubor"),
             Row(DiaryTask.KandarinCoal, "notMineCoal", 25, "coal"),
+            // QH FremennikMedium (FREMENNIK_ACHIEVEMENT_DIARY; bit 16 unused).
+            Row(DiaryTask.FremennikBrineRat, "notSlayBrineRat", 11, "Brine rat"),
+            Row(DiaryTask.FremennikSnowyEagle, "notSnowyHunter", 12, "Snowy Hunter"),
+            Row(DiaryTask.FremennikCoal, "notMineCoal", 13, "coal"),
+            Row(DiaryTask.FremennikFishStall, "notStealFish", 14, "Fish stall"),
+            Row(DiaryTask.FremennikMiscellania, "notTravelMisc", 15, "Miscellania"),
+            Row(DiaryTask.FremennikSnowyKnight, "notSnowyKnight", 17, "Snowy knight"),
+            Row(DiaryTask.FremennikPetRock, "notPetRockPOH", 18, "Pet Rock"),
+            Row(DiaryTask.FremennikLighthouse, "notLighthouse", 19, "Lighthouse"),
+            Row(DiaryTask.FremennikArzinianGold, "notMineGold", 20, "gold"),
             // QH KaramjaEasy: one varbit per task (ATJUN_EASY_*); the bit is our order only.
             Row(DiaryTask.KaramjaBananas, "notPickedBananas", 0, "bananas"),
             Row(DiaryTask.KaramjaRopeSwing, "notSwungOnRope", 1, "rope swing"),

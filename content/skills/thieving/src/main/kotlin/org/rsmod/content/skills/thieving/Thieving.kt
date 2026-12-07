@@ -343,6 +343,11 @@ constructor(
         if (ThievingDiaryLocs.hosidius_fruit.any { it.id == loc.id }) {
             diaries.complete(player, DiaryTask.KourendFruitStall)
         }
+        // Fremennik Medium: "Steal from the Rellekka Fish stalls." (Rellekka's market, 2630-2680 x
+        // 3660-3700)
+        if (stall.title == "Fish stall" && loc.coords.x in 2630..2680 && loc.coords.z in 3660..3700) {
+            diaries.complete(player, DiaryTask.FremennikFishStall)
+        }
         mes("You steal from the ${stall.title.lowercase()}.")
         if (empty != null) {
             locRepo.change(loc, empty, stall.respawnTicks)

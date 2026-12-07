@@ -221,6 +221,7 @@ constructor(
             layout(player).count { it.room.key == "bedroom" && tier(player, it.slot, "bedroom", BED_GROUP) > 0 }
         }
         PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
+        PohHouseApi.inBuildMode = { player -> houses[player.uid.packed]?.buildMode == true }
         PohHouseApi.menageries = { player ->
             val house = houses[player.uid.packed]
             house?.rooms

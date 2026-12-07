@@ -123,6 +123,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val desert_easy_count = find("desert_easy_count")
     val desert_easy_complete = find("desert_diary_easy_complete")
     val desert_easy_reward = find("desert_easy_reward")
+    val fremennik_med_count = find("fremennik_med_count")
+    val fremennik_medium_complete = find("fremennik_diary_medium_complete")
+    val fremennik_medium_reward = find("fremennik_medium_reward")
     /** Karamja Easy: one cache varbit per task (Quest Helper KaramjaEasy). */
     val atjun_easy_banana = find("atjun_easy_banana")
     val atjun_easy_swing = find("atjun_easy_swing")
@@ -327,7 +330,13 @@ internal object DiaryVars {
                             DiaryVarBits.fremennik_easy_count,
                             DiaryVarBits.fremennik_easy_complete,
                             DiaryVarBits.fremennik_easy_reward,
-                        )
+                        ),
+                    DiaryTier.Medium to
+                        DiaryTierVars(
+                            DiaryVarBits.fremennik_med_count,
+                            DiaryVarBits.fremennik_medium_complete,
+                            DiaryVarBits.fremennik_medium_reward,
+                        ),
                 ),
             DiaryRegion.Kourend to
                 mapOf(

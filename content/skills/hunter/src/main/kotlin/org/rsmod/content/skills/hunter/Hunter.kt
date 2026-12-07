@@ -8,6 +8,7 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.features.invAddGathered
+import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hunterLvl
 import org.rsmod.api.repo.loc.LocRepository
@@ -74,6 +75,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
     private val npcInteractions: NpcInteractions,
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
@@ -305,6 +307,8 @@ constructor(
             invAddGathered(HunterObjs.byName.getValue(entry.obj), entry.min)
         }
         statAdvance(stats.hunter, creature.xp * xpMods.get(player, stats.hunter))
+        // Fremennik Medium: "Catch a Snowy knight."
+        if ("butterfly_snowy" in creature.npcs) diaries.complete(player, DiaryTask.FremennikSnowyKnight)
         npcRepo.despawn(npc, BUTTERFLY_RESPAWN)
     }
 
