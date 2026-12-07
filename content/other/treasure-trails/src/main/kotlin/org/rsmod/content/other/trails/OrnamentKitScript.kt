@@ -59,7 +59,7 @@ class OrnamentKitScript @Inject constructor(private val objTypes: ObjTypeList) :
     }
 }
 
-internal object OrnamentKits {
+object OrnamentKits {
     class Row(val kit: String, val base: String, val result: String)
 
     val rows: List<Row> by lazy {
@@ -73,7 +73,7 @@ internal object OrnamentKits {
     }
 }
 
-internal object OrnamentKitObjs : ObjReferences() {
+object OrnamentKitObjs : ObjReferences() {
     val byName: Map<String, ObjType> =
         OrnamentKits.rows.flatMap { listOf(it.kit, it.base, it.result) }.distinct().associateWith { find(it) }
 }

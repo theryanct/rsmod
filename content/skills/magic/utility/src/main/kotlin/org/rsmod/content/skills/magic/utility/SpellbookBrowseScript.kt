@@ -28,7 +28,7 @@ class SpellbookBrowseScript : PluginScript() {
         }
     }
 
-    internal fun browse(player: Player, arg: String?) {
+    fun browse(player: Player, arg: String?) {
         if (!player.isFeatureOn(Feature.SpellbookBrowse)) {
             player.mes("Spellbook browsing is off (::toggle ${Feature.SpellbookBrowse.key}).")
             return
