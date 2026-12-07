@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -159,30 +160,48 @@ class WesternDiaryEasyTest {
      * unallocated zone ("Invalid teleport!"), so the landing's zone is allocated first (live, every
      * zone is loaded).
      */
-    private fun GameTestState.pestTask(block: PlaythroughBuilder.() -> Unit) =
+    private fun GameTestState.pestTask(block: PlaythroughBuilder.(() -> GameTestScope) -> Unit) {
+        var world: GameTestScope? = null
         runPlaythrough(
-            playthrough(COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class, MinigameTeleportScript::class, block = block)
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class, MinigameTeleportScript::class) {
+                block { world!! }
+            }
         ) {
+            world = this
             allocZoneCollision(PEST_CONTROL_LANDING)
         }
+    }
+
+    /** After the pick: what the client was sent since the spell click, if the teleport never happened. */
+    private fun PlaythroughBuilder.castDiagnosis(world: () -> GameTestScope) {
+        server("the cast finished") { p ->
+            val sent = world().client.outgoingMessages
+            check(p.coords.chebyshevDistance(PEST_CONTROL_LANDING) <= 3) {
+                "no teleport: at ${p.coords}; sent ${sent.map { it::class.simpleName }.distinct()}; messages " +
+                    "${world().client.filterIsInstance<MessageGame>().map { it.message }}"
+            }
+        }
+    }
 
     @Test
-    fun GameTestState.`7 the minigame teleport to pest control`() = pestTask {
+    fun GameTestState.`7 the minigame teleport to pest control`() = pestTask { world ->
         // The Wiki's 40+ combat for the Pest Control destination.
         for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 60)
         ifButton("magic_spellbook:teleport_minigame_standard")
         // The menu's 13th row (0-based 12): Pest Control.
         pauseButton("menu:lj_layer1", 12)
         idle(20)
+        castDiagnosis(world)
         expectNear(PEST_CONTROL_LANDING, radius = 3)
         expectOnlyBit(7)
     }
 
     @Test
-    fun GameTestState.`7 the pest control teleport below 40 combat sets nothing`() = pestTask {
+    fun GameTestState.`7 the pest control teleport below 40 combat sets nothing`() = pestTask { world ->
         ifButton("magic_spellbook:teleport_minigame_standard")
         pauseButton("menu:lj_layer1", 12)
         idle(20)
+        castDiagnosis(world)
         expectNear(PEST_CONTROL_LANDING, radius = 3)
         expectNoBits()
     }
