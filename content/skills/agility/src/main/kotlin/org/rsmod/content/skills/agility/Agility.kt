@@ -168,6 +168,8 @@ constructor(
         mes("You complete a lap of the ${course.title}.")
         // Lumbridge & Draynor Easy: "Complete a lap of the Draynor Village agility course."
         if (course.key == "draynor") diaries.complete(player, DiaryTask.LumbDraynorAgility)
+        // Lumbridge & Draynor Medium: "Complete a lap of the Al Kharid agility course."
+        if (course.key == "alkharid") diaries.complete(player, DiaryTask.LumbAlKharidRooftop)
         // Kourend & Kebos Easy: "Do a lap of either tier of the Shayzien Agility Course." (basic
         // tier built; the advanced tier isn't).
         if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)

@@ -245,6 +245,8 @@ constructor(
             if (name == "master farmer" && npc.coords.x in 2625..2650 && npc.coords.z in 3352..3378) {
                 diaries.complete(player, DiaryTask.ArdyMasterFarmer)
             }
+            // Lumbridge & Draynor Medium: "Pickpocket Martin the Master Gardener."
+            if (name == "martin the master gardener") diaries.complete(player, DiaryTask.LumbPickpocketMartin)
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }

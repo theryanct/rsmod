@@ -55,6 +55,19 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.LumbBread, "notBread", 10, "Bread"),
             Row(DiaryTask.LumbIron, "notIron", 11, "Iron ore"),
             Row(DiaryTask.LumbHam, "notEnterHAM", 12, "H.A.M."),
+            // QH LumbridgeMedium (LUMB_DRAY_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.LumbAlKharidRooftop, "notAlKharidRooftop", 13, "Al Kharid agility"),
+            Row(DiaryTask.LumbGrappleLum, "notGrappleLum", 14, "River Lum"),
+            Row(DiaryTask.LumbAvaDevice, "notUpgradeDevice", 15, "Ava"),
+            Row(DiaryTask.LumbWizardsFairyRing, "notWizardFairy", 16, "Fairy ring"),
+            Row(DiaryTask.LumbTeleport, "notTPlumb", 17, "Teleport to Lumbridge"),
+            Row(DiaryTask.LumbSalmon, "notCatchSalmon", 18, "Salmon"),
+            Row(DiaryTask.LumbCoif, "notCraftCoif", 19, "coif"),
+            Row(DiaryTask.LumbDraynorWillow, "notChopWillow", 20, "willow"),
+            Row(DiaryTask.LumbPickpocketMartin, "notPickGardener", 21, "Martin"),
+            Row(DiaryTask.LumbChaeldar, "notChaeldarTask", 22, "Chaeldar"),
+            Row(DiaryTask.LumbPuroImpling, "notPuroImp", 23, "Puro-Puro"),
+            Row(DiaryTask.LumbLavaRunes, "notCraftLava", 24, "Lava runes"),
             // QH VarrockEasy (VARROCK_ACHIEVEMENT_DIARY).
             Row(DiaryTask.VarrockThessalia, "notThessalia", 1, "Thessalia"),
             Row(DiaryTask.VarrockAubury, "notAubury", 2, "Aubury"),
@@ -298,6 +311,7 @@ class DiaryTaskBitsTest {
         assertEquals(13, DiaryTask.of(DiaryRegion.Varrock, DiaryTier.Medium).size)
         assertEquals(14, DiaryTask.of(DiaryRegion.Falador, DiaryTier.Medium).size)
         assertEquals(12, DiaryTask.of(DiaryRegion.Ardougne, DiaryTier.Medium).size)
+        assertEquals(12, DiaryTask.of(DiaryRegion.Lumbridge, DiaryTier.Medium).size)
         // diary_completion_info: morytania_easy_count, then iconst 11.
         assertEquals(11, DiaryTask.of(DiaryRegion.Morytania, DiaryTier.Easy).size)
         assertEquals(11, DiaryTask.of(DiaryRegion.Desert, DiaryTier.Easy).size)

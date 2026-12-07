@@ -168,6 +168,11 @@ constructor(
             if (tree.id == TreeLocs.fai_varrock_dead_tree.id && c.x in 3285..3325 && c.z in 3485..3525) {
                 diaries.complete(player, DiaryTask.VarrockDyingTree)
             }
+            // Lumbridge & Draynor Medium: "Chop some willow logs in Draynor Village." (authored
+            // bounds: the village and its willows south of the bank, 3075-3110 x 3220-3290).
+            if (product.internalName == "willow_logs" && c.x in 3075..3110 && c.z in 3220..3290) {
+                diaries.complete(player, DiaryTask.LumbDraynorWillow)
+            }
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
                 mes("A bird's nest falls out of the tree.")

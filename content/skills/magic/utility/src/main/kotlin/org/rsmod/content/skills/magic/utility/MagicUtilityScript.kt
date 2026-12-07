@@ -331,6 +331,8 @@ constructor(
         if (spellObj.id == MagicUtilitySpells.falador_teleport.id) diaries.complete(player, DiaryTask.FaladorTeleport)
         // Ardougne Medium: "Cast the Ardougne Teleport spell."
         if (spellObj.id == MagicUtilitySpells.ardougne_teleport.id) diaries.complete(player, DiaryTask.ArdyTeleport)
+        // Lumbridge & Draynor Medium: "Cast the Teleport to Lumbridge spell."
+        if (spellObj.id == MagicUtilitySpells.lumbridge_teleport.id) diaries.complete(player, DiaryTask.LumbTeleport)
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {

@@ -254,6 +254,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_anchovies && c.x in 3264..3327 && c.z in 3136..3199) {
                 diaries.complete(player, DiaryTask.LumbAnchovies)
             }
+            // Lumbridge & Draynor Medium: "Catch some Salmon in Lumbridge." (authored bounds: the
+            // River Lum rod spots east of the castle, 3225-3250 x 3230-3260).
+            if (catch.fish == fishing_objs.raw_salmon && c.x in 3225..3250 && c.z in 3230..3260) {
+                diaries.complete(player, DiaryTask.LumbSalmon)
+            }
             // Varrock Easy: "Catch some trout in the River Lum at Barbarian Village." (authored
             // bounds: the two rod spots at 3104,3424 and 3110,3434 and their bank tiles).
             if (catch.fish == fishing_objs.raw_trout && c.x in 3098..3116 && c.z in 3418..3440) {

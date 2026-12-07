@@ -168,6 +168,8 @@ constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementD
         // "Visit the Island East of the Necromancer's Tower." (AIR, unless a hook redirected it).
         if (code == "BIS") diaries.complete(player, DiaryTask.ArdyUnicornPen)
         if (code == "AIR" && coords == dest?.coords) diaries.complete(player, DiaryTask.ArdyNecromancerIsland)
+        // Lumbridge & Draynor Medium: "Travel to the Wizards' Tower by Fairy ring." (DIS)
+        if (code == "DIS") diaries.complete(player, DiaryTask.LumbWizardsFairyRing)
     }
 
     private fun codeOf(state: Int): String =

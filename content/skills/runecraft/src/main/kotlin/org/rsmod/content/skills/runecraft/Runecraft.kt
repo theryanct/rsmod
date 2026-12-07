@@ -260,6 +260,8 @@ constructor(
         if (made > 0) {
             invAdd(inv, obj(combo.product), made)
             statAdvance(stats.runecrafting, made * combo.xp * xpMods.get(player, stats.runecrafting))
+            // Lumbridge & Draynor Medium: "Craft some Lava runes at the fire altar in Al Kharid."
+            if (combo.product == "lavarune" && combo.altar == "fire") diaries.complete(player, DiaryTask.LumbLavaRunes)
         }
         val name = objTypes[obj(combo.product)].name.lowercase()
         mes(if (made == count) "You bind the temple's power into ${name}s." else "You partially succeed to bind the temple's power into ${name}s.")

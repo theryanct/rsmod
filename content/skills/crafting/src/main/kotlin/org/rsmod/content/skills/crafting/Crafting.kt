@@ -278,6 +278,11 @@ constructor(
         if (recipe.product == "basket_empty" && c.x in 3030..3060 && c.z in 3278..3300) {
             diaries.complete(player, DiaryTask.FaladorFruitBasket)
         }
+        // Lumbridge & Draynor Medium: "Craft a coif in the Lumbridge cow pen." (Quest Helper's
+        // cow pen zone, 3253-3265 x 3255-3298).
+        if (recipe.product == "coif" && c.x in 3253..3265 && c.z in 3255..3298) {
+            diaries.complete(player, DiaryTask.LumbCoif)
+        }
         // Morytania Easy: "Craft any Snelm from scratch in Morytania." Simplified: chiselled inside
         // Morytania (authored bounds: east of the Salve, surface and its dungeons); the shell's snail
         // kill isn't tracked.
