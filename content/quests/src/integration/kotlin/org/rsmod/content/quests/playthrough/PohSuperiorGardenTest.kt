@@ -217,24 +217,21 @@ class PohSuperiorGardenTest {
     }
 
     /**
-     * Ryan's P0 (2026-12-07): Build on a hotspot with no furniture data did nothing at all. It must
-     * say why, never return silently. (The kitchen's cat basket space has no data yet.)
+     * Ryan's P0 (2026-12-07): the kitchen's cat basket space had no furniture data, so Build did
+     * nothing at all. It now builds a Cat blanket (Construction 5).
      */
     @Test
-    fun GameTestState.`build on a hotspot without furniture data says why`() =
+    fun GameTestState.`the kitchen cat basket space builds a cat blanket`() =
         garden(room = "kitchen") {
             val hotspot =
                 findNear(superior(3 to 3), "poh_kitchen_4", 8)
                     ?: error("no cat basket hotspot ${messages()}")
-            give(TOOLS)
+            give(TOOLS + listOf("cloth" to 1))
             standAt(hotspot.coords)
-            op(5, hotspot)
-            val said = mutableListOf<String>()
-            repeat(3) {
-                idle(1)
-                said += scope.client.filterIsInstance<MessageGame>().map { it.message }
-            }
-            check(said.any { "can't be built yet" in it }) { "no refusal message: $said" }
+            openFurnitureMenu { op(5, hotspot) }
+            resumeFurniture(1)
+            idle(4)
+            check(findIn(hotspot.coords, "poh_pet_1") != null) { "no cat blanket ${messages()}" }
         }
 
     /**

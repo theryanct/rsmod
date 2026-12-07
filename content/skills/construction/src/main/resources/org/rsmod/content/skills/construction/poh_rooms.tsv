@@ -74,6 +74,9 @@ option	kitchen	2	3	Asgarnian Ale	18	184	plank_oak:3,asgarnian_ale:8	0	poh_barrel
 option	kitchen	2	4	Greenman's Ale	26	184	plank_oak:3,greenmans_ale:8	0	poh_barrel_4	=poh_barrel_4	poh_flatpack_beerbarrel4
 option	kitchen	2	5	Dragon bitter	36	224	plank_oak:3,steel_bar:2,dragon_bitter:8	0	poh_barrel_5	=poh_barrel_5	poh_flatpack_beerbarrel5
 option	kitchen	2	6	Chef's Delight	48	224	plank_oak:3,steel_bar:2,chefs_delight:8	0	poh_barrel_6	=poh_barrel_6	poh_flatpack_beerbarrel6
+option	kitchen	3	1	Cat blanket	5	15	cloth:1	0	poh_cat_basket_1	=poh_pet_1	
+option	kitchen	3	2	Cat basket	19	58	woodplank:2	2	poh_cat_basket_2	=poh_pet_2	
+option	kitchen	3	3	Cushioned basket	33	58	woodplank:2,wool:2	2	poh_cat_basket_3	=poh_pet_3	
 option	kitchen	4	1	Wooden larder	9	228	woodplank:8	8	poh_larder_1	=poh_larder_1	
 option	kitchen	4	2	Oak larder	33	480	plank_oak:8	0	poh_larder_2	=poh_larder_2	
 option	kitchen	4	3	Teak larder	43	750	plank_teak:8,cloth:2	0	poh_larder_3	=poh_larder_3	
@@ -357,6 +360,7 @@ option	gallery	3	1	Boss lair display	87	1483	steel_bar:4,molten_glass:5,plank_ma
 option	gallery	4	1	Mounted emblem	80	5300	marble_block:1,gold_leaf:1,bh_2020_emblem_10:1	0	poh_achievementgallery_mounteddisplay_emblem	=poh_mounted_emblem	
 option	gallery	4	2	Mounted coins	80	800	marble_block:1,gold_leaf:1,coins:100000000	0	poh_achievementgallery_mounteddisplay_coins	=poh_mounted_coins	
 option	gallery	4	3	Cape hanger	80	800	marble_block:1,gold_leaf:1	0	poh_achievementgallery_mounteddisplay_capestand	=poh_mounted_capestand_blank	
+option	gallery	5	1	Quest list	80	310	papyrus:10,gold_leaf:1	0	poh_achievementgallery_questlist	=poh_quest_list	
 room	nexus	Portal nexus	72	200000	235	888	0,1,2,3
 reserve	nexus	0	3
 reserve	nexus	1	4
@@ -572,6 +576,9 @@ spot	games	poh_games_room_5	4
 spot	games	poh_games_room_6	5	
 spot	games	poh_games_room_7	6	
 option	games	1	3	Hangman game	59	1200	plank_teak:12,steel_bar:6	0	poh_party_game_3	=poh_hangman_chest	
+option	games	3	1	Oak prize chest	34	240	plank_oak:4	0	poh_prize_chest_1	=poh_prize_chest_oak_closed	
+option	games	3	2	Teak prize chest	44	660	plank_teak:4,gold_leaf:1	0	poh_prize_chest_2	=poh_prize_chest_teak_closed	
+option	games	3	3	Mahogany chest	54	860	plank_mahogany:4,gold_leaf:1	0	poh_prize_chest_3	=poh_prize_chest_mag_closed	
 option	games	4	1	Clay attack stone	39	100	softclay:10	0	poh_attack_stone_1	=poh_tbt_limestone_new	
 option	games	5	1	Magical balance 1	37	176	airrune:500,waterrune:500,earthrune:500,firerune:500	0	poh_elemental_balance_1	=poh_elemental_orb_1	
 option	games	5	2	Magical balance 2	57	252	airrune:1000,waterrune:1000,earthrune:1000,firerune:1000	0	poh_elemental_balance_2	=poh_elemental_orb_2	
@@ -638,6 +645,11 @@ spot	oubliette	poh_oubliette_4	3
 spot	oubliette	poh_oubliette_5	4	
 option	oubliette	0	3	Flame pit	77	357	tinderbox:20,coins:125000	0	poh_oubliette_fire	=poh_oubliette_floor_fire	
 option	oubliette	0	4	Rocnar	83	387	coins:150000	0	poh_oub_monster1	=poh_oub_monster1	
+option	oubliette	1	1	Oak cage	65	640	plank_oak:10,steel_bar:2	0	poh_cage_dungeon_oak	_door=poh_cage_dungeon_oak_door;_front=poh_cage_dungeon_oak	
+option	oubliette	1	2	Oak and steel cage	70	800	plank_oak:10,steel_bar:10	0	poh_cage_dungeon_oak+steel	_door=poh_cage_dungeon_oak+steel_door;_front=poh_cage_dungeon_oak+steel	
+option	oubliette	1	3	Steel cage	75	1100	steel_bar:20	0	poh_cage_dungeon_steel	_door=poh_cage_dungeon_steel_door;_front=poh_cage_dungeon_steel	
+option	oubliette	1	4	Spiked cage	80	500	steel_bar:25	0	poh_cage_dungeon_steel+spikes	_door=poh_cage_dungeon_steel+spikes_door;_front=poh_cage_dungeon_steel+spikes	
+option	oubliette	1	5	Bone cage	85	603	plank_oak:10,bones:10	0	poh_cage_dungeon_bones	_door=poh_cage_dungeon_bones_door;_front=poh_cage_dungeon_bones	
 option	oubliette	2	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_skeleton	
 option	oubliette	2	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin	
 option	oubliette	2	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider	
@@ -681,6 +693,12 @@ option	corridor	2	2	Man trap	76	273	coins:75000	0	poh_man_trap	=poh_trap_2
 option	corridor	2	3	Tangle vine	80	316	coins:100000	0	poh_vine_trap	=poh_trap_3	
 option	corridor	2	4	Marble trap	84	387	coins:150000	0	poh_marble_trap	=poh_trap_4	
 option	corridor	2	5	Teleport trap	88	447	coins:200000	0	poh_teleport_trap	=poh_trap_5	
+option	corridor	3	1	Oak door	74	600	plank_oak:10	0	poh_dungeon_door_oak	l=poh_dungeon_ldoor_oak;r=poh_dungeon_rdoor_oak	
+option	corridor	3	2	Steel-plated door	84	800	plank_oak:10,steel_bar:10	0	poh_dungeon_door_steel	l=poh_dungeon_ldoor_steel;r=poh_dungeon_rdoor_steel	
+option	corridor	3	3	Marble door	94	2000	marble_block:4	0	poh_dungeon_door_marble	l=poh_dungeon_ldoor_marble;r=poh_dungeon_rdoor_marble	
+option	corridor	4	1	Oak door	74	600	plank_oak:10	0	poh_dungeon_door_oak	l=poh_dungeon_ldoor_oak;r=poh_dungeon_rdoor_oak	
+option	corridor	4	2	Steel-plated door	84	800	plank_oak:10,steel_bar:10	0	poh_dungeon_door_steel	l=poh_dungeon_ldoor_steel;r=poh_dungeon_rdoor_steel	
+option	corridor	4	3	Marble door	94	2000	marble_block:4	0	poh_dungeon_door_marble	l=poh_dungeon_ldoor_marble;r=poh_dungeon_rdoor_marble	
 option	corridor	5	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch	
 option	corridor	5	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch	
 option	corridor	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood	
@@ -717,6 +735,12 @@ option	junction	2	2	Man trap	76	273	coins:75000	0	poh_man_trap	=poh_trap_2
 option	junction	2	3	Tangle vine	80	316	coins:100000	0	poh_vine_trap	=poh_trap_3	
 option	junction	2	4	Marble trap	84	387	coins:150000	0	poh_marble_trap	=poh_trap_4	
 option	junction	2	5	Teleport trap	88	447	coins:200000	0	poh_teleport_trap	=poh_trap_5	
+option	junction	3	1	Oak door	74	600	plank_oak:10	0	poh_dungeon_door_oak	l=poh_dungeon_ldoor_oak;r=poh_dungeon_rdoor_oak	
+option	junction	3	2	Steel-plated door	84	800	plank_oak:10,steel_bar:10	0	poh_dungeon_door_steel	l=poh_dungeon_ldoor_steel;r=poh_dungeon_rdoor_steel	
+option	junction	3	3	Marble door	94	2000	marble_block:4	0	poh_dungeon_door_marble	l=poh_dungeon_ldoor_marble;r=poh_dungeon_rdoor_marble	
+option	junction	4	1	Oak door	74	600	plank_oak:10	0	poh_dungeon_door_oak	l=poh_dungeon_ldoor_oak;r=poh_dungeon_rdoor_oak	
+option	junction	4	2	Steel-plated door	84	800	plank_oak:10,steel_bar:10	0	poh_dungeon_door_steel	l=poh_dungeon_ldoor_steel;r=poh_dungeon_rdoor_steel	
+option	junction	4	3	Marble door	94	2000	marble_block:4	0	poh_dungeon_door_marble	l=poh_dungeon_ldoor_marble;r=poh_dungeon_rdoor_marble	
 option	junction	5	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch	
 option	junction	5	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch	
 option	junction	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood	
@@ -757,6 +781,12 @@ option	dstairs	2	1	Skeleton guard	70	223	coins:50000	0	poh_skeleton_guard	=poh_s
 option	dstairs	2	3	Hobgoblin guard	78	316	coins:100000	0	poh_hobgoblin	=poh_hobgoblin	
 option	dstairs	2	5	Huge spider	86	447	coins:200000	0	poh_spider	=poh_giantspider	
 option	dstairs	2	6	Troll guard	90	1000	coins:1000000	0	poh_troll	=poh_troll	
+option	dstairs	3	1	Oak door	74	600	plank_oak:10	0	poh_dungeon_door_oak	l=poh_dungeon_ldoor_oak;r=poh_dungeon_rdoor_oak	
+option	dstairs	3	2	Steel-plated door	84	800	plank_oak:10,steel_bar:10	0	poh_dungeon_door_steel	l=poh_dungeon_ldoor_steel;r=poh_dungeon_rdoor_steel	
+option	dstairs	3	3	Marble door	94	2000	marble_block:4	0	poh_dungeon_door_marble	l=poh_dungeon_ldoor_marble;r=poh_dungeon_rdoor_marble	
+option	dstairs	4	1	Oak door	74	600	plank_oak:10	0	poh_dungeon_door_oak	l=poh_dungeon_ldoor_oak;r=poh_dungeon_rdoor_oak	
+option	dstairs	4	2	Steel-plated door	84	800	plank_oak:10,steel_bar:10	0	poh_dungeon_door_steel	l=poh_dungeon_ldoor_steel;r=poh_dungeon_rdoor_steel	
+option	dstairs	4	3	Marble door	94	2000	marble_block:4	0	poh_dungeon_door_marble	l=poh_dungeon_ldoor_marble;r=poh_dungeon_rdoor_marble	
 option	dstairs	5	2	Torches	84	244	plank_oak:4,torch_lit:4	0	poh_dungeon_torch	=poh_dungeon_torch	
 option	dstairs	5	3	Skull torches	94	246	plank_oak:4,torch_lit:4,skull:4	0	poh_dungeon_skulltorch	=poh_dungeon_skulltorch	
 option	dstairs	6	1	Decorative blood	72	4	reddye:4	0	poh_dungeon_bloodstain	=poh_dungeon_walldecor_blood	
@@ -786,6 +816,9 @@ option	treasure	1	2	Kalphite Soldier	80	866	coins:750000	0	poh_kalphite_soldier	
 option	treasure	1	3	Tok-xil	85	2236	coins:5000000	0	poh_tok_xil	=poh_tok_xil	
 option	treasure	1	5	Steel dragon	95	3162	coins:10000000	0	poh_steel_dragon	=poh_steel_dragon	
 option	treasure	1	6	Rune dragon	99	5000	coins:25000000	0	poh_rune_dragon	=poh_rune_dragon	
+option	treasure	3	1	Oak door	74	600	plank_oak:10	0	poh_dungeon_door_oak	l=poh_dungeon_ldoor_oak;r=poh_dungeon_rdoor_oak	
+option	treasure	3	2	Steel-plated door	84	800	plank_oak:10,steel_bar:10	0	poh_dungeon_door_steel	l=poh_dungeon_ldoor_steel;r=poh_dungeon_rdoor_steel	
+option	treasure	3	3	Marble door	94	2000	marble_block:4	0	poh_dungeon_door_marble	l=poh_dungeon_ldoor_marble;r=poh_dungeon_rdoor_marble	
 option	treasure	4	1	Round shield	66	120	plank_oak:2	0	poh_wall_crest_4	=poh_round_shield_saradomin	
 option	treasure	4	2	Square shield	76	360	plank_teak:4	0	poh_wall_crest_5	=poh_square_shield_saradomin	
 option	treasure	4	3	Kite shield	86	420	plank_mahogany:3	0	poh_wall_crest_6	=poh_kite_shield_saradomin	
@@ -920,6 +953,13 @@ spot	formal	poh_posh_garden_5end	2	end
 spot	formal	poh_posh_garden_5mid	2	mid
 spot	formal	poh_posh_garden_6	5	
 spot	formal	poh_posh_garden_7	6	
+option	formal	0	1	Exit portal	1	100	iron_bar:10	0	poh_garden_centrepiece_1	=poh_exit_portal	
+option	formal	0	2	Gazebo	65	1200	plank_mahogany:8,steel_bar:4	0	poh_formal_garden_centrepiece_2	=poh_posh_garden_centrepiece2	
+option	formal	0	3	Dungeon entrance	70	500	marble_block:1	0	poh_garden_centrepiece_5	=poh_crude_garden_centrepiece5	
+option	formal	0	4	Small fountain	71	500	marble_block:1	0	poh_formal_garden_centrepiece_3	=poh_posh_garden_centrepiece3	
+option	formal	0	5	Large fountain	75	1000	marble_block:2	0	poh_formal_garden_centrepiece_4	=poh_posh_garden_centrepiece4	
+option	formal	0	6	Posh fountain	81	1500	marble_block:3	0	poh_formal_garden_centrepiece_5	=poh_posh_garden_centrepiece5	
+option	formal	0	8	Greenman statue	1	0	greenman_statue:1	0	poh_greenman_statue	=poh_greenman_statue_rot0	
 option	formal	1	1	Boundary stones	55	100	softclay:10	0	poh_fencing1	=poh_fencing1	
 option	formal	1	2	Wooden fence	59	280	woodplank:10	0	poh_fencing2	=poh_fencing2	
 option	formal	1	3	Stone wall	63	200	limestonebrick:10	0	poh_fencing3	=poh_fencing3	

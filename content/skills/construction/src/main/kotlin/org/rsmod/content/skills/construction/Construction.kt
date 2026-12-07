@@ -186,6 +186,18 @@ constructor(
         // player
         // has killed. Every shape keeps the Clip op.
         for (type in TopiaryLocs.byShape.values) onLocOp(type, "clip") { clipTopiary(it) }
+        // Dungeon and cage doors: the owner opens and closes them (Pick-lock and Force are for
+        // guests, who can't visit here).
+        for ((closed, open) in PohDoorLocs.pairs) {
+            onLocOp(closed, "open") { locRepo.change(it, open, PERMANENT) }
+            onLocOp(open, "close") { locRepo.change(it, closed, PERMANENT) }
+            onLocOp(closed, "pick-lock") {
+                mes("It's your own door; you can just open it.")
+            } // Authored.
+            onLocOp(closed, "force") {
+                mes("It's your own door; you can just open it.")
+            } // Authored.
+        }
         val upgradeable =
             ConstructionData.options
                 .filter { it.room !in NON_CHAIN_UPGRADE_ROOMS }

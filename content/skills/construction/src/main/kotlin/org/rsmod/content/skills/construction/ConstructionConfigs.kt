@@ -205,3 +205,17 @@ internal object TopiaryObjs : ObjReferences() {
     val secateurs = find("secateurs")
     val magic_secateurs = find("fairy_enchanted_secateurs")
 }
+
+/** Dungeon doors and oubliette cage doors: (closed, open) loc pairs for the owner's Open/Close. */
+internal object PohDoorLocs : LocReferences() {
+    val pairs: List<Pair<LocType, LocType>> =
+        listOf("l", "r").flatMap { side ->
+            listOf("oak", "steel", "marble").map { wood ->
+                find("poh_dungeon_${side}door_$wood") to
+                    find("poh_dungeon_${side}door_${wood}_open")
+            }
+        } +
+            listOf("oak", "oak+steel", "steel", "steel+spikes", "bones").map { cage ->
+                find("poh_cage_dungeon_${cage}_door") to find("poh_cage_dungeon_${cage}_door_open")
+            }
+}

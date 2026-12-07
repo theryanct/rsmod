@@ -170,7 +170,7 @@ CONSTRUCTION_XP = {"Spirit tree & fairy ring": 885}
 # Wiki xp the infoboxes don't give (the "Head trophy space" / "Fishing trophy space" / "Armour
 # space" tables); the gilded-only heads after KBD use its 223 (the table is cut off there).
 # Names shared by two rooms' furniture (Treasure space's chest vs the games room prize chest).
-XP_ROOM_OVERRIDES = {("treasure", "Mahogany chest"): 1000}
+XP_ROOM_OVERRIDES = {("treasure", "Mahogany chest"): 1000, ("games", "Mahogany chest"): 860}
 
 XP_OVERRIDES = {
     # Monster space / Treasure space tables (the guards' and chests' pages have no infobox xp).
@@ -229,6 +229,19 @@ for _role, _mat, _beam, _ped in (("floor_n", "side", "poh_balancebeam_middle", _
 
 RUG = lambda tier, suffix: f"poh_rug{suffix.strip('_')}{tier}" if tier <= 3 and suffix else None
 FAMILIES = {
+    # Round 3 (Ryan's P1 2026-12-07): the last groups with no options.
+    "dungeon_door_hotspot": lambda t, s: f"poh_dungeon_{s}door_{['oak', 'steel', 'marble'][t - 1]}" if s in ("l", "r") and t <= 3 else None,
+    "dungeon_cage_hotspot": lambda t, s: (lambda m: m and (f"poh_cage_dungeon_{m}_door" if s == "_door" else f"poh_cage_dungeon_{m}"))(
+        {1: "oak", 2: "oak+steel", 3: "steel", 4: "steel+spikes", 5: "bones"}.get(t)),
+    "cat_basket_hotspot": lambda t, s: f"poh_pet_{t}" if t <= 3 else None,
+    "prize_chest_hotspot": lambda t, s: {1: "poh_prize_chest_oak_closed", 2: "poh_prize_chest_teak_closed",
+                                         3: "poh_prize_chest_mag_closed"}.get(t),
+    "questlist_hotspot": lambda t, s: "poh_quest_list" if t == 1 else None,
+    # Formal garden centrepiece: tiers in cache order (the dungeon entrance dummy and the
+    # Annihilation portal unlock aren't offered).
+    "formal_garden_centerpiece_hotspot": lambda t, s: {1: "poh_exit_portal", 2: "poh_posh_garden_centrepiece2",
+        3: "poh_crude_garden_centrepiece5", 4: "poh_posh_garden_centrepiece3", 5: "poh_posh_garden_centrepiece4",
+        6: "poh_posh_garden_centrepiece5", 8: "poh_greenman_statue_rot0"}.get(t),
     # Round 2 (Ryan's P1 2026-12-07): throne, treasure and menagerie groups with no options.
     # Crests show the Saradomin heraldry, as the decorations do (no crest choice yet).
     "all_wall_crest_hotspot": lambda t, s: {
@@ -338,8 +351,7 @@ FAMILIES = {
                                          "poh_weapons_rack_gloves+woodenstuff+pugels"][t - 1] if not s and t <= 3 else None,
     "combat_dummy_hotspot": lambda t, s: ["poh_combat_dummy", "poh_combat_dummy_undeadslayer",
                                           "poh_combat_dummy_upgraded_1_undead"][t - 1] if not s and t <= 3 else None,
-    # Formal garden. Centrepieces not mapped yet (bits reserved); hedges by tile role.
-    "formal_garden_centerpiece_hotspot": lambda t, s: None,
+    # Formal garden (centrepieces: round 3 above); hedges by tile role.
     "fencing_1_hotspot": lambda t, s: f"poh_fencing{t}" if not s and t <= 7 else None,
     "hedge_hotspot": lambda t, s: f"poh_hedge{ {'cor': 'corner', 'end': 'end', 'mid': 'middle'}[s]}{t}" if s in ("cor", "end", "mid") and t <= 7 else None,
     "flower_1_hotspot": lambda t, s: f"poh_flowera{t}_big" if not s and t <= 3 else None,
@@ -412,6 +424,8 @@ WIKI_TITLES = {
     "Square shield": "Square shield (Construction)",
     "Kite shield": "Kite shield (Construction)",
     "Greenman carving": "Greenman carving (Construction)",
+    "Greenman statue": "Greenman statue (Construction)",
+    "Quest list": "Quest list (Construction)",
     "Asgarnian Ale": "Asgarnian ale barrel",
     "Greenman's Ale": "Greenman's ale barrel",
     "Dragon bitter": "Dragon bitter barrel",
@@ -515,8 +529,8 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
             fname = od["name"][0]
             xp, ids = wiki.get(wiki_title(fname, room).lower(), (None, []))
             if xp is None:
-                xp = XP_ROOM_OVERRIDES.get((room, fname), XP_OVERRIDES.get(fname))
-            xp = CONSTRUCTION_XP.get(fname, xp)
+                xp = XP_OVERRIDES.get(fname)
+            xp = XP_ROOM_OVERRIDES.get((room, fname), CONSTRUCTION_XP.get(fname, xp))
             wiki_locs = sorted({loc_syms[i] for i in ids if i in loc_syms and not loc_syms[i].endswith("_lit")})
             locs = []
             for suffix in sorted(suffixes[group]):
