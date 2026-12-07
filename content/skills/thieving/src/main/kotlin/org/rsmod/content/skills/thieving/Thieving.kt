@@ -235,6 +235,8 @@ constructor(
             if ((name == "man" || name == "woman") && inLumbridge()) {
                 diaries.complete(player, DiaryTask.LumbPickpocket)
             }
+            // Western Hard: "Pickpocket a Gnome." (anywhere; the Gnome and Gnome woman rows)
+            if (name == "gnome" || name == "gnome woman") diaries.complete(player, DiaryTask.WesternGnomePickpocket)
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }

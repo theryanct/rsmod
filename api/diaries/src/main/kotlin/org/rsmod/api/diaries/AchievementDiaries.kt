@@ -201,6 +201,8 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.KandarinGraniteBody to 13,
                 // Fremennik Hard: adamantite ores mined on Jatizso (a count, to 5).
                 DiaryTask.FremennikJatizsoAddy to 14,
+                // Western Hard: mahogany chopped on Ape Atoll, then burnt there (part mask).
+                DiaryTask.WesternApeMahogany to 15,
             )
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
@@ -571,7 +573,21 @@ public enum class DiaryTask(
     KourendBoulderLeap(DiaryRegion.Kourend, DiaryTier.Medium, 22, "Use the boulder leap shortcut in the Arceuus essence mine."),
     KourendWintertodt(DiaryRegion.Kourend, DiaryTier.Medium, 20, "Subdue the Wintertodt."),
     KourendChinchompa(DiaryRegion.Kourend, DiaryTier.Medium, 23, "Catch a Chinchompa in the Kourend Woodland."),
-    KourendMahogany(DiaryRegion.Kourend, DiaryTier.Medium, 24, "Chop some Mahogany logs north of the Farming Guild.");
+    KourendMahogany(DiaryRegion.Kourend, DiaryTier.Medium, 24, "Chop some Mahogany logs north of the Farming Guild."),
+    // Western Provinces Hard (Wiki order; real bits 25-31, then varp 2 bits 0-5 = 32-37, Quest Helper WesternHard).
+    WesternElfCrystalBow(DiaryRegion.Western, DiaryTier.Hard, 25, "Kill an Elf with a Crystal bow."),
+    WesternPiscatorisMonkfish(DiaryRegion.Western, DiaryTier.Hard, 26, "Catch and cook a Monkfish in Piscatoris."),
+    WesternVeteranPest(DiaryRegion.Western, DiaryTier.Hard, 27, "Complete a Veteran game of Pest Control."),
+    WesternDashingKebbit(DiaryRegion.Western, DiaryTier.Hard, 28, "Catch a Dashing Kebbit."),
+    WesternApeAgility(DiaryRegion.Western, DiaryTier.Hard, 29, "Complete a lap of the Ape Atoll agility course."),
+    WesternApeMahogany(DiaryRegion.Western, DiaryTier.Hard, 30, "Chop and burn some Mahogany logs on Ape Atoll."),
+    WesternTirannwnAddy(DiaryRegion.Western, DiaryTier.Hard, 31, "Mine some Adamantite ore in Tirannwn."),
+    WesternLletyaPalm(DiaryRegion.Western, DiaryTier.Hard, 32, "Check the health of your Palm tree in Lletya."),
+    WesternChompyHat300(DiaryRegion.Western, DiaryTier.Hard, 33, "Claim a Chompy bird hat from Rantz after registering at least 300 kills."),
+    WesternIsafdarPainting(DiaryRegion.Western, DiaryTier.Hard, 34, "Build an Isafdar painting in your POH Quest hall."),
+    WesternZulrah(DiaryRegion.Western, DiaryTier.Hard, 35, "Kill Zulrah."),
+    WesternApeTeleport(DiaryRegion.Western, DiaryTier.Hard, 36, "Teleport to Ape Atoll."),
+    WesternGnomePickpocket(DiaryRegion.Western, DiaryTier.Hard, 37, "Pickpocket a Gnome.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

@@ -2,6 +2,8 @@ package org.rsmod.content.skills.hunter
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hunterLvl
@@ -48,6 +50,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private class Out(val falcon: Npc, val prey: Kebbit, val leavesAt: Int)
 
@@ -135,6 +138,8 @@ constructor(
         }
         statAdvance(stats.hunter, current.prey.xp * xpMods.get(player, stats.hunter))
         mes("You retrieve the falcon as well as the fur of the dead kebbit.")
+        // Western Hard: "Catch a Dashing Kebbit." (retrieving the falcon from it)
+        if (current.prey == Kebbit.Dashing) diaries.complete(player, DiaryTask.WesternDashingKebbit)
     }
 
     private suspend fun ProtectedAccess.quickFalcon() {

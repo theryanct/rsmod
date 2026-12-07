@@ -317,6 +317,12 @@ constructor(
             if (job.cooked == cooking_objs.spider_on_stick || job.cooked == cooking_objs.spider_on_shaft) {
                 diaries.complete(player, DiaryTask.KaramjaSpider)
             }
+            // Western Hard: "Catch and cook a Monkfish in Piscatoris." Simplified to the cooking,
+            // in Quest Helper WesternHard's pisc zone (2306-2364 x 3661-3707; the swan_stove at
+            // 2316,3668): raw monkfish are only fished in the colony.
+            if (job.cooked == cooking_objs.monkfish && c.level == 0 && c.x in 2306..2364 && c.z in 3661..3707) {
+                diaries.complete(player, DiaryTask.WesternPiscatorisMonkfish)
+            }
         } else {
             invAdd(inv, job.burnt!!)
             spam("You accidentally burn the $name.")

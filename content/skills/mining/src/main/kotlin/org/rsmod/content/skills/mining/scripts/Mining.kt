@@ -192,6 +192,11 @@ constructor(
         if (ore.isType(mining_objs.adamantite_ore) && c.level == 0 && c.x in 2373..2429 && c.z in 10179..10234) {
             diaries.progress(player, DiaryTask.FremennikJatizsoAddy, need = 5)
         }
+        // Western Hard: "Mine some Adamantite ore in Tirannwn." (authored bounds: Tirannwn's
+        // surface, 2140-2370 x 3040-3330; Quest Helper's rock at 2277,3160)
+        if (ore.isType(mining_objs.adamantite_ore) && c.level == 0 && c.x in 2140..2370 && c.z in 3040..3330) {
+            diaries.complete(player, DiaryTask.WesternTirannwnAddy)
+        }
         // Western Medium: "Mine some Gold ore underneath the Grand Tree." (Quest Helper WesternMedium's
         // strongholdBasement zone, 2431-2499 x 9855-9919; the cache map's gold rocks at 2487-2491 x
         // 9907-9910)

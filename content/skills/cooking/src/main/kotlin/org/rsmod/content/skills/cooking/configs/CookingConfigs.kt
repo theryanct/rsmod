@@ -19,6 +19,7 @@ internal object CookingObjs : ObjReferences() {
     val bass = find("bass")
     val spider_on_stick = find("tbw_spider_on_stick_cooked")
     val spider_on_shaft = find("tbw_spider_on_shaft_cooked")
+    val monkfish = find("monkfish")
 
     val byName: Map<String, ObjType> = CookingData.objNames.associateWith { find(it) }
 }
