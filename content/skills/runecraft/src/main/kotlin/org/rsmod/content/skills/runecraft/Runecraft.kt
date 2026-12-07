@@ -234,6 +234,8 @@ constructor(
         if (altar.key == "water") diaries.complete(player, DiaryTask.LumbWaterRunes)
         // Varrock Easy: "Craft some Earth runes from Essence."
         if (altar.key == "earth") diaries.complete(player, DiaryTask.VarrockEarthRunes)
+        // Karamja Hard: "Craft some nature runes from Essence."
+        if (altar.key == "nature") diaries.complete(player, DiaryTask.KaramjaNatureRunes)
     }
 
     /**
