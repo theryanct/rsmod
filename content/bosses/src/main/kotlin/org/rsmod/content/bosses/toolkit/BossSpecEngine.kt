@@ -19,7 +19,6 @@ import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecSpecial
-import org.rsmod.game.type.spot.SpotanimTypeList
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
@@ -29,6 +28,7 @@ import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
+import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.game.type.stat.StatTypeList
@@ -54,11 +54,12 @@ constructor(
     private val seqTypes: SeqTypeList,
     private val npcList: NpcList,
     private val statTypes: StatTypeList,
-    private val spotTypes: SpotanimTypeList,
+    // TypeListMap, not SpotanimTypeList: the test injector binds only the map (BossDropMultiplierTest).
+    private val types: TypeListMap,
     private val mapClock: MapClock,
 ) : PluginScript() {
     private val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
-    private val spotsByName by lazy { spotTypes.types.values.associateBy { it.internalName } }
+    private val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
 
     /** Npcs underground mid-burrow, and when each may next burrow/teleport (map clock). */
     private val relocating: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
