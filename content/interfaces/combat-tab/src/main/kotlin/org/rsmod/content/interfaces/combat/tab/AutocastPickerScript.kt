@@ -74,13 +74,28 @@ constructor(
             return
         }
         pendingDefensive[this] = defensive
-        // autocast_setup lays the spells out by this varp (cs2 243 switches on it): the weapon's
-        // obj id for staves with their own layout, -1 for every other staff. Anything else (0,
-        // never set) hits its default case and the picker opens empty.
-        pickerWeapon = if (weapon.id in OWN_LAYOUT_WEAPONS) weapon.id else -1
+        pickerWeapon = pickerLayout(weapon.id, spellbook)
         ifOpenOverlay(AutocastInterfaces.autocast, components.toplevel_target_side0, eventBus)
         ifSetEvents(AutocastComponents.spells, 0..MAX_AUTOCAST_ID, IfEvent.Op1)
     }
+
+    /**
+     * autocast_setup lays the spells out by this varp (cs2 243 autocast_spellpos switches on it as
+     * an obj): null (-1) is the standard layout, staff_of_zaros the ancient one, sos_skull_sceptre
+     * (and kodai_wand) the Arceuus one; a few staves have their own standard-book layout, and
+     * Ahrim's staff / the imbued sceptre switch on the spellbook themselves. Anything else (0,
+     * never set) hits no case and the picker opens empty. Ryan's find (2026-12-06): the Kodai
+     * wand was sent as itself, whose case is the Arceuus layout, so the standard book showed only
+     * the six Arceuus spells.
+     */
+    private fun pickerLayout(weapon: Int, book: Spellbook): Int =
+        when {
+            weapon in BOOK_AWARE_LAYOUTS -> weapon
+            book == Spellbook.Ancients -> STAFF_OF_ZAROS
+            book == Spellbook.Arceuus -> SOS_SKULL_SCEPTRE
+            weapon in STANDARD_OWN_LAYOUTS -> weapon
+            else -> -1
+        }
 
     private fun Player.pick(autocastId: Int) {
         val defensive = pendingDefensive.remove(this) ?: false
@@ -123,9 +138,12 @@ constructor(
         const val MAX_AUTOCAST_ID = 58
 
         /** The weapon obj ids cs2 243 (autocast_spellpos) has its own case for (rev 243 cache). */
-        val OWN_LAYOUT_WEAPONS =
-            setOf(9013, 4675, 4170, 8841, 1409, 11791, 22296, 24144, 27785, 27788, 27676, 27679,
-                21006, 4710, 21276)
+        /** autocast_spellpos cases that pick the layout by spellbook themselves (Ahrim's staff, imbued sceptre). */
+        val BOOK_AWARE_LAYOUTS = setOf(4710, 21276)
+        /** Own standard-book layouts: slayer staff, void knight mace, Iban's, SotD/light/balance, wild cave sceptres. */
+        val STANDARD_OWN_LAYOUTS = setOf(4170, 8841, 1409, 11791, 22296, 24144, 27785, 27788, 27676, 27679)
+        const val STAFF_OF_ZAROS = 4675
+        const val SOS_SKULL_SCEPTRE = 9013
     }
 }
 

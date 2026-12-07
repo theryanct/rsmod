@@ -11,4 +11,6 @@ dependencies {
     implementation(projects.api.specials)
     implementation(projects.api.spells)
     implementation(projects.api.spellsAutocast)
+    integrationImplementation(projects.api.pluginCommons)
+    integrationImplementation(projects.api.player)
 }
