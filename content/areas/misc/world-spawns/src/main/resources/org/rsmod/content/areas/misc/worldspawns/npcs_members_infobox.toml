@@ -13181,3 +13181,43 @@ coords = '0_50_37_11_58'
 [[spawn]]
 npc = '0_50_37_freshfish'
 coords = '0_50_37_13_54'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_44_24'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_47_28'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_48_21'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_51_16'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_54_12'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_56_28'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_59_16'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_59_21'
