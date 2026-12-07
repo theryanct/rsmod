@@ -512,6 +512,18 @@ public enum class DiaryTask(
     MorytaniaEctofuntus(DiaryRegion.Morytania, DiaryTier.Easy, 9, "Offer some bonemeal at the Ectofuntus."),
     MorytaniaWerewolf(DiaryRegion.Morytania, DiaryTier.Easy, 10, "Kill a werewolf in its human form using the Wolfbane Dagger."),
     MorytaniaGrotto(DiaryRegion.Morytania, DiaryTier.Easy, 11, "Restore your prayer points at the nature altar."),
+    // Morytania Medium (Wiki order and text; real bits 12-22 per Quest Helper MorytaniaMedium).
+    MorytaniaSwampLizard(DiaryRegion.Morytania, DiaryTier.Medium, 12, "Catch a swamp lizard."),
+    MorytaniaCanifisAgility(DiaryRegion.Morytania, DiaryTier.Medium, 13, "Complete a lap of the Canifis agility course."),
+    MorytaniaHollowBark(DiaryRegion.Morytania, DiaryTier.Medium, 14, "Obtain some Bark from a Hollow tree."),
+    MorytaniaDragontooth(DiaryRegion.Morytania, DiaryTier.Medium, 15, "Travel to Dragontooth Isle."),
+    MorytaniaTerrorDog(DiaryRegion.Morytania, DiaryTier.Medium, 16, "Kill a Terror Dog."),
+    MorytaniaTroubleBrewing(DiaryRegion.Morytania, DiaryTier.Medium, 17, "Complete a game of trouble brewing."),
+    MorytaniaSwampBoaty(DiaryRegion.Morytania, DiaryTier.Medium, 18, "Board the Swampy boat at the Hollows."),
+    MorytaniaCannonballs(DiaryRegion.Morytania, DiaryTier.Medium, 19, "Make a batch of cannonballs at the Port Phasmatys furnace."),
+    MorytaniaFeverSpider(DiaryRegion.Morytania, DiaryTier.Medium, 20, "Kill a Fever Spider on Braindeath Island."),
+    MorytaniaEctophial(DiaryRegion.Morytania, DiaryTier.Medium, 21, "Use an ectophial to return to Port Phasmatys."),
+    MorytaniaGuthixBalance(DiaryRegion.Morytania, DiaryTier.Medium, 22, "Mix a Guthix Balance potion while in Morytania."),
     // Desert Easy (Wiki order; real bits 1-11 per Quest Helper DesertEasy).
     DesertWarbler(DiaryRegion.Desert, DiaryTier.Easy, 1, "Catch a Golden Warbler."),
     DesertClay(DiaryRegion.Desert, DiaryTier.Easy, 2, "Mine 5 clay in the north-eastern desert."),

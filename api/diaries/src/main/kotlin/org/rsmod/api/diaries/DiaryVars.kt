@@ -119,6 +119,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val morytania_easy_count = find("morytania_easy_count")
     val morytania_easy_complete = find("morytania_diary_easy_complete")
     val morytania_easy_reward = find("morytania_easy_reward")
+    val morytania_med_count = find("morytania_med_count")
+    val morytania_medium_complete = find("morytania_diary_medium_complete")
+    val morytania_medium_reward = find("morytania_medium_reward")
     val desert_started = find("started_desert_diary")
     val desert_easy_count = find("desert_easy_count")
     val desert_easy_complete = find("desert_diary_easy_complete")
@@ -354,7 +357,13 @@ internal object DiaryVars {
                             DiaryVarBits.morytania_easy_count,
                             DiaryVarBits.morytania_easy_complete,
                             DiaryVarBits.morytania_easy_reward,
-                        )
+                        ),
+                    DiaryTier.Medium to
+                        DiaryTierVars(
+                            DiaryVarBits.morytania_med_count,
+                            DiaryVarBits.morytania_medium_complete,
+                            DiaryVarBits.morytania_medium_reward,
+                        ),
                 ),
             DiaryRegion.Desert to
                 mapOf(

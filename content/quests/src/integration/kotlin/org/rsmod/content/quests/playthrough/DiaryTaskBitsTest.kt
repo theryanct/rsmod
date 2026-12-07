@@ -220,6 +220,18 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.MorytaniaEctofuntus, "notOfferBonemeal", 9, "Ectofuntus"),
             Row(DiaryTask.MorytaniaWerewolf, "notKillWerewolf", 10, "werewolf"),
             Row(DiaryTask.MorytaniaGrotto, "notRestorePrayer", 11, "nature altar"),
+            // QH MorytaniaMedium (MORYTANIA_ACHIEVEMENT_DIARY).
+            Row(DiaryTask.MorytaniaSwampLizard, "notSwampLizard", 12, "swamp lizard"),
+            Row(DiaryTask.MorytaniaCanifisAgility, "notCanifisAgi", 13, "Canifis agility"),
+            Row(DiaryTask.MorytaniaHollowBark, "notHollowTree", 14, "Hollow tree"),
+            Row(DiaryTask.MorytaniaDragontooth, "notDragontoothIsland", 15, "Dragontooth"),
+            Row(DiaryTask.MorytaniaTerrorDog, "notTerrorDog", 16, "Terror Dog"),
+            Row(DiaryTask.MorytaniaTroubleBrewing, "notTroubleBrewing", 17, "trouble brewing"),
+            Row(DiaryTask.MorytaniaSwampBoaty, "notSwampBoaty", 18, "Swampy boat"),
+            Row(DiaryTask.MorytaniaCannonballs, "notCannonBall", 19, "cannonballs"),
+            Row(DiaryTask.MorytaniaFeverSpider, "notFeverSpider", 20, "Fever Spider"),
+            Row(DiaryTask.MorytaniaEctophial, "notEctophialTP", 21, "ectophial"),
+            Row(DiaryTask.MorytaniaGuthixBalance, "notGuthBalance", 22, "Guthix Balance"),
             // QH DesertEasy (DESERT_ACHIEVEMENT_DIARY).
             Row(DiaryTask.DesertWarbler, "notGoldWarbler", 1, "Golden Warbler"),
             Row(DiaryTask.DesertClay, "notFiveClay", 2, "clay"),
@@ -312,6 +324,7 @@ class DiaryTaskBitsTest {
         assertEquals(14, DiaryTask.of(DiaryRegion.Falador, DiaryTier.Medium).size)
         assertEquals(12, DiaryTask.of(DiaryRegion.Ardougne, DiaryTier.Medium).size)
         assertEquals(12, DiaryTask.of(DiaryRegion.Lumbridge, DiaryTier.Medium).size)
+        assertEquals(11, DiaryTask.of(DiaryRegion.Morytania, DiaryTier.Medium).size)
         // diary_completion_info: morytania_easy_count, then iconst 11.
         assertEquals(11, DiaryTask.of(DiaryRegion.Morytania, DiaryTier.Easy).size)
         assertEquals(11, DiaryTask.of(DiaryRegion.Desert, DiaryTier.Easy).size)
