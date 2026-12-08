@@ -2,6 +2,7 @@ package org.rsmod.content.quests.giantdwarf
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -21,9 +22,7 @@ class KeldagrimCartsTest {
             player.inv[0] = InvObj(obj("dwarf_minecart_ticket_kelda_ice"))
             val cart = cartAt(track.tile)
             player.opLoc1(cart)
-            advanceUntil({ player.coords.chebyshevDistance(KeldagrimCarts.ICE_ARRIVAL) <= 5 }, timeoutTicks = 15) {
-                "still at ${player.coords}"
-            }
+            waitNear(KeldagrimCarts.ICE_ARRIVAL, cart)
             assertEquals(0, player.inv.count(obj("dwarf_minecart_ticket_kelda_ice")))
         }
 
@@ -35,8 +34,8 @@ class KeldagrimCartsTest {
             val start = player.coords
             val cart = cartAt(track.tile)
             player.opLoc1(cart)
-            advance(ticks = 8)
-            assertTrue(player.coords.chebyshevDistance(start) <= 2) { "rode without a ticket: ${player.coords}" }
+            val seen = advanceCollecting(8)
+            assertTrue(player.coords.chebyshevDistance(start) <= 2) { "rode without a ticket: ${player.coords}; messages=$seen" }
         }
 
     @Test
@@ -46,9 +45,7 @@ class KeldagrimCartsTest {
             setUp(trapdoor, started = true)
             val loc = placeMapLoc(trapdoor, loc("ge_keldagrim_trapdoor"))
             player.opLoc2(loc)
-            advanceUntil({ player.coords.chebyshevDistance(KeldagrimCarts.KELDAGRIM_ARRIVAL) <= 5 }, timeoutTicks = 15) {
-                "still at ${player.coords}"
-            }
+            waitNear(KeldagrimCarts.KELDAGRIM_ARRIVAL, loc)
         }
 
     @Test
@@ -59,9 +56,29 @@ class KeldagrimCartsTest {
             val start = player.coords
             val cart = cartAt(track.tile)
             player.opLoc1(cart)
-            advance(ticks = 8)
-            assertTrue(player.coords.chebyshevDistance(start) <= 2) { "rode before the quest: ${player.coords}" }
+            val seen = advanceCollecting(8)
+            assertTrue(player.coords.chebyshevDistance(start) <= 2) { "rode before the quest: ${player.coords}; messages=$seen" }
         }
+
+    /** CI 48121672159: the player ended 3-5 tiles off, no ride and no trace; say what happened. */
+    private fun GameTestScope.waitNear(dest: CoordGrid, loc: BoundLocInfo) {
+        val seen = mutableListOf<String>()
+        repeat(15) {
+            advance()
+            seen += client.filterIsInstance<MessageGame>().map { it.message }
+            if (player.coords.chebyshevDistance(dest) <= 5) return
+        }
+        error("no ride: at ${player.coords}, loc ${loc.coords} (${loc.entity.id}); messages=$seen; inv=${player.inv.filterNotNull().map { it.id }}")
+    }
+
+    private fun GameTestScope.advanceCollecting(ticks: Int): List<String> {
+        val seen = mutableListOf<String>()
+        repeat(ticks) {
+            advance()
+            seen += client.filterIsInstance<MessageGame>().map { it.message }
+        }
+        return seen
+    }
 
     /** The plugin places the carts at startup/login; place one here only if it didn't. */
     private fun GameTestScope.cartAt(tile: CoordGrid): BoundLocInfo {
