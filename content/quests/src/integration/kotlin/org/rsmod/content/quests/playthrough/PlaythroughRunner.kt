@@ -1143,6 +1143,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectNotCarrying,
             is PlaythroughStep.ExpectVarbit,
             is PlaythroughStep.ExpectHeard,
+            is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
@@ -1237,6 +1238,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
             is PlaythroughStep.ExpectLevel -> expectLevel(step.level)
             is PlaythroughStep.ExpectHeard -> expectHeard(step)
+            is PlaythroughStep.ExpectMessage -> expectMessage(step)
         }
     }
 
@@ -1250,6 +1252,12 @@ class PlaythroughRunner(
         if (found != step.heard) {
             val what = if (step.heard) "never showed" else "showed"
             fail("the last dialogue $what \"${step.text}\"; pages: ${heard.takeLast(LINES_SHOWN * 2)}")
+        }
+    }
+
+    private fun expectMessage(step: PlaythroughStep.ExpectMessage) {
+        if (recentMessages.none { step.text in it }) {
+            fail("no recent game message contained \"${step.text}\"; messages: ${recentMessages.toList()}")
         }
     }
 
@@ -1364,7 +1372,7 @@ class PlaythroughRunner(
         val type = objType(step.obj)
         val held = player.inv.count(type)
         if (held < step.count) {
-            fail("expected to carry ${step.count} x ${step.obj}, carrying $held; ${invSummary()}")
+            fail("expected to carry ${step.count} x ${step.obj}, carrying $held; ${invSummary()}; recent messages: ${recentMessages.toList()}")
         }
     }
 

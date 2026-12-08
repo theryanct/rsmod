@@ -3212,3 +3212,17 @@ coords = '0_44_58_18_30'
 [[spawn]]
 npc = 'azzanadra'
 coords = '0_50_145_32_37'
+
+# Contact!: the cellar guards under Jex's temple (multinpcs on contact_people_vis, shown from
+# state 40) and Osman outside Sophanem (multinpc on contact, shown at 70/80). Approximate.
+[[spawn]]
+npc = 'contact_guard_male_01_multi'
+coords = '0_43_80_13_12'
+
+[[spawn]]
+npc = 'contact_guard_female_01_multi'
+coords = '0_43_80_16_12'
+
+[[spawn]]
+npc = 'contact_osman_desert_multi'
+coords = '0_51_43_21_60'

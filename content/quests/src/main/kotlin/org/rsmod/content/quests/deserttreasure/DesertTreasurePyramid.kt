@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseMagicLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -59,6 +61,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue: QuestDialogue by lazy { QuestDialogue.load(DesertTreasure::class.java, "desert_treasure") }
 
@@ -231,6 +234,8 @@ constructor(
         val line =
             if (next == Spellbook.Ancients) "You feel a strange wisdom fill your mind..."
             else "You feel a strange drain upon your memory..."
+        // Desert Hard: "Activate Ancient Magicks at the altar in the Jaldraocht Pyramid."
+        if (next == Spellbook.Ancients) diaries.complete(player, DiaryTask.DesertAncientMagicks)
         startDialogue { mesbox(line) }
     }
 

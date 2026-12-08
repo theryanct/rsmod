@@ -6,6 +6,8 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.deserttreasure.DesertTreasure
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
@@ -67,6 +69,15 @@ class DesertTreasurePlaythroughTest {
                     check(player.vars[varbits.spellbook] == Spellbook.Standard.varValue) {
                         "the altar did not swap back to standard (${player.vars[varbits.spellbook]})"
                     }
+                }
+                server("swapping away sets no diary task") { player ->
+                    check(AchievementDiaries().taskBits(player, DiaryRegion.Desert) and (1L shl 30) == 0L) { "bit 30 early" }
+                }
+                // Desert Hard 30: "Activate Ancient Magicks at the altar in the Jaldraocht Pyramid."
+                locOp("dt_zaros_altar", "Pray-at", near = ALTAR, expectDialogue = true)
+                server("Ancient Magicks at the altar") { player ->
+                    check(player.vars[varbits.spellbook] == Spellbook.Ancients.varValue) { "not back on ancients" }
+                    check(AchievementDiaries().taskBits(player, DiaryRegion.Desert) and (1L shl 30) != 0L) { "no bit 30" }
                 }
             }
         )

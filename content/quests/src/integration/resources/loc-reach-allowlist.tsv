@@ -51,3 +51,4 @@ tog_blue_stone_rocks3	3234,9497,2	Tears of Guthix: one magic stone is needed; ~4
 punishrocks	3284,9428,0	Tourist Trap: one of 63 jail-mine rocks (15 rocks from any); ~57 others reach
 punishrocks	3286,9428,0	Tourist Trap: one of 63 jail-mine rocks (15 rocks from any); ~57 others reach
 biowatchtower	*	Biohazard: bird feed used on the spiked fence from the corner tile, onApLocU + isWithinApRange(3) (the fence is never walked to)
+quest_contact_scarab	*	Contact! wall scarab trap: a maze hazard that fires when the player walks past (ContactDungeon scanHazards), never clicked

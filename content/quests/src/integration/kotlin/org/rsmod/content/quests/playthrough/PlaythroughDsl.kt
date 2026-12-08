@@ -634,6 +634,12 @@ sealed class PlaythroughStep {
         override val desc: String
             get() = if (heard) "expect heard \"$text\"" else "expect not heard \"$text\""
     }
+
+    /** Asserts a game message (chatbox, not a dialogue page) of the last few steps contained [text]. */
+    class ExpectMessage(val text: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect message \"$text\""
+    }
 }
 
 @DslMarker annotation class PlaythroughDslMarker
@@ -1069,6 +1075,11 @@ class PlaythroughBuilder {
      */
     fun expectHeard(text: String) {
         steps += PlaythroughStep.ExpectHeard(text, heard = true)
+    }
+
+    /** Asserts a recent game message (a `mes`, not a dialogue page) contained [text]. */
+    fun expectMessage(text: String) {
+        steps += PlaythroughStep.ExpectMessage(text)
     }
 
     /** Asserts the previous dialogue step never showed [text] (the other branch). */

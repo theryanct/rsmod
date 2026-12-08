@@ -1,5 +1,8 @@
 package org.rsmod.content.skills.farming
 
+import org.rsmod.api.combat.manager.MagicRuneManager
+import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
+import org.rsmod.api.spells.MagicSpellRegistry
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import kotlin.math.abs
@@ -30,6 +33,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onOpLocT
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
@@ -94,6 +98,8 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val spells: MagicSpellRegistry,
+    private val runes: MagicRuneManager,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -195,6 +201,7 @@ constructor(
         onOpLocU(base, FarmingObjs.spade) { clear(patch) }
         onOpLocU(base, FarmingObjs.compost) { compost(patch, supercompost = false) }
         onOpLocU(base, FarmingObjs.supercompost) { compost(patch, supercompost = true) }
+        onOpLocT(base, FertileSoilComps.spell) { fertileSoil(patch) }
         onOpLocU(base, SeedlingObjs.empty_pot) { fillPot(patch) }
         if (patch.kind.wateredOffset > 0) {
             for (can in FarmingObjs.watering_cans.drop(1)) {
@@ -268,6 +275,7 @@ constructor(
             "harvest",
             "pick" -> harvest(loc, patch, op)
             "check-health" -> checkHealth(patch)
+            "chop",
             "chop down",
             "chop-down" -> chop(loc, patch, op)
             "clear" -> clear(patch)
@@ -341,6 +349,8 @@ constructor(
 
     /** Fruit/berries now on a health-checked fruit kind: stored count + regrowth since [planted]. */
     private fun Player.fruits(patch: Patch, state: State, crop: Crop): Int {
+        // Wiki "Celastrus tree": "Regrow: No".
+        if (crop.kind == Kind.Celastrus) return state.lives.coerceIn(0, crop.maxFruit)
         val regrown = max(0, nowMinutes() - planted(patch)) / max(1, crop.regrowMinutes)
         return (state.lives + regrown).coerceAtMost(crop.maxFruit)
     }
@@ -363,6 +373,7 @@ constructor(
             }
             if (state.stump) return crop.stumpValue
             val fruit = fruits(patch, state, crop)
+            if (crop.kind == Kind.Celastrus) return FarmingData.CELASTRUS_EMPTY - fruit
             return if (fruit == 0) crop.grownValue else crop.fruitValue + fruit - 1
         }
         val stage = stage(patch, crop)
@@ -598,6 +609,35 @@ constructor(
         )
     }
 
+    /**
+     * Wiki "Fertile Soil" (Lunar, 83 Magic, 87 Magic xp + 18 Farming xp; 3 astral, 2 nature, 15
+     * earth): treats the targeted patch with supercompost. Ultracompost (ash covered tome) isn't
+     * built. Morytania Elite: "Fertilize the Morytania herb patch using Lunar Magic."
+     */
+    private fun ProtectedAccess.fertileSoil(patch: Patch) {
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop != null && player.isGrown(patch, crop)) {
+            mes("Composting it isn't going to make it any bigger.")
+            return
+        }
+        if (state.compost > 0) {
+            mes("This ${patch.kind.noun} has already been treated with compost.")
+            return
+        }
+        val spell = spells.getObjSpell(FertileSoilObjs.spell) ?: return
+        if (runes.attemptCast(player, spell) is CastResult.Failure) return
+        anim(FertileSoilSeqs.cast)
+        spotanim(FertileSoilSpots.spot)
+        state.compost = 2
+        if (crop != null) state.lives += state.compost
+        player.save(patch, state)
+        mes("You treat the ${patch.kind.noun} with supercompost.")
+        statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
+        statAdvance(stats.farming, FERTILE_SOIL_FARMING_XP * xpMods.get(player, stats.farming))
+        if (patch.key == MORYTANIA_HERB) diaries.complete(player, DiaryTask.MorytaniaFertilizeHerb)
+    }
+
     private fun ProtectedAccess.plant(
         patch: Patch,
         crop: Crop,
@@ -799,6 +839,10 @@ constructor(
         } else if (actionDelay == mapClock) {
             invAddGathered(produce)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
+            // Morytania Hard: "Harvest some Bittercap Mushrooms from the patch in Canifis."
+            if (patch.key == "mushroom_canifis" && crop.key == "bittercap") {
+                diaries.complete(player, DiaryTask.MorytaniaBittercap)
+            }
             // Wiki "Magic secateurs": +10% chance to save a life on herbs, allotments and hops
             // (worn or in the inventory).
             val secateurs = patch.kind in SECATEURS_KINDS && hasMagicSecateurs()
@@ -830,6 +874,11 @@ constructor(
         val fruit = player.fruits(patch, state, crop)
         if (fruit == 0) {
             mes("There's nothing left to pick.")
+            return
+        }
+        // Wiki "Celastrus tree": the grown tree "can then be chopped with an axe" for its bark.
+        if (crop.kind == Kind.Celastrus && Woodcutting.findAxe(player, objTypes) == null) {
+            mes("You need an axe to harvest the bark from this tree.") // Authored (not Wiki).
             return
         }
         val produce = FarmingObjs.byName.getValue(crop.produce)
@@ -1006,6 +1055,11 @@ constructor(
             val count = minOf(MAX_ROOTS, 1 + (player.farmingLvl - crop.level).coerceAtLeast(0) / ROOT_LEVEL_STEP)
             invAddGatheredOrDrop(objTypes, objRepo, roots, count)
             mes("You dig up the tree stump and find ${if (count == 1) "a root" else "$count roots"}.") // Authored.
+            // Falador Elite: "Find at least 3 magic roots at once when digging up your magic tree in
+            // Falador." (the Falador Park tree patch)
+            if (crop.key == "magic" && patch.key == "tree_falador" && count >= 3) {
+                diaries.complete(player, DiaryTask.FaladorMagicRoots)
+            }
             // Varrock Hard: "Collect at least 2 yew roots from the tree patch in Varrock Palace."
             if (crop.key == "yew" && patch.key == "tree_varrock" && count >= 2) {
                 diaries.complete(player, DiaryTask.VarrockYewRoots)
@@ -1118,6 +1172,19 @@ constructor(
     private fun ProtectedAccess.chop(loc: BoundLocInfo, patch: Patch, op: Int) {
         val state = player.state(patch)
         val crop = state.crop ?: return
+        if (crop.kind == Kind.Celastrus && state.watered && !state.stump) {
+            // Wiki: the fully harvested tree has "Chop", leaving a stump to "Clear".
+            if (player.fruits(patch, state, crop) > 0) return
+            if (Woodcutting.findAxe(player, objTypes) == null) {
+                mes("You need an axe to chop down this tree.")
+                return
+            }
+            anim(FarmingSeqs.dig)
+            state.stump = true
+            player.save(patch, state)
+            mes("You chop down the tree; dig up the stump with a spade.")
+            return
+        }
         if (crop.kind == Kind.FruitTree && state.watered && !state.stump) {
             if (Woodcutting.findAxe(player, objTypes) == null) {
                 mes("You need an axe to chop down this tree.")
@@ -1473,6 +1540,10 @@ constructor(
     }
 
     private companion object {
+        /** Wiki "Fertile Soil": 18 Farming xp per cast. */
+        const val FERTILE_SOIL_FARMING_XP = 18.0
+        /** FarmingData's Morytania herb patch (Port Phasmatys, "morytania" area). */
+        const val MORYTANIA_HERB = "morytania_herb"
         /** Wiki "Tree roots (Farming)": at most 4 roots, one more per 8 levels above the tree's. */
         const val MAX_ROOTS = 4
         const val ROOT_LEVEL_STEP = 8
@@ -1496,6 +1567,8 @@ constructor(
                 "inspect",
                 "guide",
                 "check-health",
+                // The fully harvested celastrus tree (Wiki: "Chop").
+                "chop",
                 "chop down",
                 "chop-down",
                 "close",
@@ -1517,11 +1590,13 @@ constructor(
                 Kind.Hardwood,
                 Kind.Belladonna,
                 Kind.Mushroom,
-                Kind.SpiritTree -> 8
+                Kind.SpiritTree,
+                Kind.Celastrus -> 8
             }
 
         /** Kinds with a health check once grown. */
-        val TREE_LIKE = setOf(Kind.Tree, Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Hardwood, Kind.SpiritTree)
+        val TREE_LIKE =
+            setOf(Kind.Tree, Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus)
         const val CHOP_TICKS = 4
         const val STUMP_CHANCE = 8
         const val BRANCH_MINUTES = 5

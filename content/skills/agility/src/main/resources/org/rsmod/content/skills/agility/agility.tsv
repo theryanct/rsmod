@@ -171,6 +171,9 @@ shortcut	agility_obstical_pipe_barbarian	35	10	human_doublepipesqueeze	3	2552,35
 # Edgeville Dungeon obstacle pipe to the Varrock Sewers (Wiki: 51 Agility, 10 xp, 7 ticks either way; the 2-wide pipe locs cover 3150-3151 and 3153-3154,9906, so the far ends are 3149 and 3155).
 # Not built: the 1-6 damage when stuck.
 shortcut	varrock_dungeon_pipe_sc	51	10	human_doublepipesqueeze	7	3149,9906,0	3155,9906,0
+# Taverley Dungeon strange floor (Wiki: 80 Agility, 12.5 xp; the 1x1 holes at 2879,9813 between walls north and south,
+# so the jump is east-west, 2878 <-> 2880). Not built: the failure chance (Wiki 0-220/256 at 80) and its damage.
+shortcut	taverly_dungeon_floor_spikes_sc	80	12.5	human_jump_hurdle	3	2878,9813,0	2880,9813,0
 
 shortcut	fai_falador_castle_crumble_mid	5	0.5	human_jump_hurdle	2	2934,3355,0	2936,3355,0
 # Low-level shortcuts (wiki "Shortcuts" levels/xp; sides from the cache loc positions/orientation).
@@ -260,3 +263,25 @@ shortcut	dwarf_mines_sc_wall_crack	42	0	human_doublepipesqueeze	4	3028,9806,0	30
 # 2409,4401, 9.9 xp, Lost City). Lumbridge & Draynor Hard. Sides from the cache map's open path tiles (confirm in-game).
 shortcut	fairy_sc_juttingwall	46	9.9	railing_squeeze	3	2400,4402,0	2400,4404,0	varp:zanaris>=6:Lost City
 shortcut	fairy_sc_juttingwall	66	9.9	railing_squeeze	3	2409,4400,0	2409,4402,0	varp:zanaris>=6:Lost City
+# Ornate railings to the Salve bridge (Wiki "Shortcuts": 65 Agility, 0 xp; Morytania Hard). Wall locs: fence_1 on
+# 3424,3476's west edge, fence_2 on 3425,3484's south edge (rev-237 map); sides across each wall (confirm in game).
+# fence_1's own tile is solid bank (CI 48003631521): b is the first open tile of the walled path to the bridge.
+shortcut	morytania_railing_sc_fence_1	65	0	railing_squeeze	3	3423,3476,0	3427,3477,0
+shortcut	morytania_railing_sc_fence_2	65	0	railing_squeeze	3	3425,3483,0	3425,3484,0
+# Slayer Tower spikey chains (Wiki "Spikey chain (Slayer Tower)": medium 61 at 3422,3550 floor 0-1, advanced 71 at
+# 3447,3576 floor 1-2, 3 xp; falls not built). One loc pair; the side on the player's floor picks the row. Landing
+# tiles beside the chain (confirm in game). Morytania Hard: the advanced climb up.
+shortcut	slayertower_sc_chainbottom,slayertower_sc_chaintop	61	3	human_reachforladder	2	3422,3549,0	3422,3549,1
+shortcut	slayertower_sc_chainbottom,slayertower_sc_chaintop	71	3	human_reachforladder	2	3447,3575,1	3447,3575,2
+# Dorgesh-Kaan Agility Course, Agility route (Wiki "Dorgesh-Kaan Agility Course": 70 Agility, Death to the Dorgeshuun;
+# cable walk 25, cable swing 22, monkey bars 25, jutting wall 7.5, tunnel 7.5). Two-way: the parts loop runs it out and
+# back. Ends from the rev-237 map locs + the Wiki route map (confirm in game). Turgall, the parts, the pylons and the
+# delivery bonus are dorgesh/DorgeshCourse.kt. Not built: falls (and broken parts), teleports breaking parts, light source.
+shortcut	dorgesh_cablebalance_start	70	25	human_walk_logbalance	9	2721,5241,3	2721,5230,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_rope_swing	70	22	human_ropeswing_long	4	2728,5228,3	2737,5228,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2740,5225,3	2740,5214,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_rope_swing	70	22	human_ropeswing_long	4	2737,5215,3	2727,5215,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_cave_juttingwall	70	7.5	railing_squeeze	3	2721,5215,3	2721,5213,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_pipe_agility2	70	7.5	human_doublepipesqueeze	4	2721,5209,3	2721,5205,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_cablebalance_start	70	25	human_walk_logbalance	9	2720,5205,3	2720,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2718,5194,3	2707,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun

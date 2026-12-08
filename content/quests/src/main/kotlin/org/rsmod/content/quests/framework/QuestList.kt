@@ -17,6 +17,7 @@ import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHIL
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.clocktower.ClockTower.Companion.CLOCK_TOWER
 import org.rsmod.content.quests.coldwar.ColdWar.Companion.COLD_WAR
+import org.rsmod.content.quests.contact.Contact.Companion.CONTACT
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.corsaircurse.CorsairCurse.Companion.CORSAIR_CURSE
 import org.rsmod.content.quests.crabquest.CrabQuest.Companion.CRAB_QUEST
@@ -48,6 +49,7 @@ import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.forgettabletale.ForgettableTale.Companion.FORGETTABLE_TALE
 import org.rsmod.content.quests.forsakentower.ForsakenTower.Companion.THE_FORSAKEN_TOWER
+import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNIK_ISLES
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.gardenofdeath.GardenOfDeath.Companion.GARDEN_OF_DEATH
 import org.rsmod.content.quests.gardenoftranquillity.GARDEN_OF_TRANQUILLITY
@@ -161,6 +163,7 @@ public object BuiltQuests {
             CLIENT_OF_KOUREND,
             CLOCK_TOWER,
             COLD_WAR,
+            CONTACT,
             COOKS_ASSISTANT,
             CORSAIR_CURSE,
             CREATURE_OF_FENKENSTRAIN,
@@ -192,6 +195,7 @@ public object BuiltQuests {
             FISHING_CONTEST,
             FORGETTABLE_TALE,
             THE_FORSAKEN_TOWER,
+            FREMENNIK_ISLES,
             FREMENNIK_TRIALS,
             GARDEN_OF_DEATH,
             GARDEN_OF_TRANQUILLITY,

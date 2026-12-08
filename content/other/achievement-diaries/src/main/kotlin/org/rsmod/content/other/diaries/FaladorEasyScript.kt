@@ -17,6 +17,7 @@ import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.shops.ShopBoughtEvent
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
@@ -76,7 +77,7 @@ constructor(
             SIR_REBRAL,
             FaladorObjs.falador_shield_1,
             FaladorObjs.easy_lamp,
-            higherTiers = listOf(mediumClaim, hardClaim),
+            higherTiers = listOf(mediumClaim, hardClaim, eliteClaim),
         )
     }
 
@@ -117,8 +118,27 @@ constructor(
         )
     }
 
+    /** Transcript:Sir Rebral, "Elite tasks completed" ({{tmissing}} as the medium claim). */
+    private val eliteClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Elite,
+            reward = FaladorObjs.falador_shield_4,
+            lamp = FaladorObjs.elite_lamp,
+            claimAsk = "I've completed all of the elite tasks in my Falador achievement diary!",
+            previousIncomplete =
+                "You need to complete all of the easy, medium and hard tasks too before I can reward you for the elite task set.",
+            claimed =
+                listOf(
+                    "I've upgraded your Falador shield for you. The tree patch in Falador park will now never become diseased and the shield will restore all of your prayer points twice per day in addition to an increased chance at",
+                    "higher level ores from cleaning Pay-dirt.",
+                ),
+        )
+    }
+
     override fun ScriptContext.startup() {
         onEvent<NpcKilledEvent> { killed(npc, hero) }
+        // Elite: a White 2h sword from Sir Vyvin (his White Knight Armoury is its only shop).
+        onEvent<ShopBoughtEvent> { if (obj.id == FaladorObjs.white_2h_sword.id) diaries.complete(player, DiaryTask.FaladorWhite2h) }
         with(QuestTalk) {
             default(npcTypes, FaladorNpcs.sir_renitee) { sirRenitee(it) }
             default(npcTypes, FaladorNpcs.security_guard) { securityGuard(it) }
@@ -652,6 +672,7 @@ internal object FaladorVarps : VarpReferences() {
 }
 
 internal object FaladorObjs : ObjReferences() {
+    val white_2h_sword = find("white_2h_sword")
     val coins = find("coins")
     val horseys = listOf(find("horsey_brown"), find("horsey_white"), find("horsey_black"), find("horsey_grey"))
     val security_book = find("sos_security_book")
@@ -661,5 +682,7 @@ internal object FaladorObjs : ObjReferences() {
     val medium_lamp = find("diary_med_lamp")
     val falador_shield_3 = find("falador_shield_hard")
     val hard_lamp = find("diary_hard_lamp")
+    val falador_shield_4 = find("falador_shield_elite")
+    val elite_lamp = find("diary_elite_lamp")
     val easy_lamp = find("diary_easy_lamp")
 }
