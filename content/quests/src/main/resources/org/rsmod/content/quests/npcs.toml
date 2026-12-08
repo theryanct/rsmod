@@ -3246,3 +3246,33 @@ coords = '0_35_50_55_20'
 [[spawn]]
 npc = 'regicide_tyras_lazy_guard'
 coords = '0_34_49_7_49'
+
+# The Eyes of Glouphrie: spy 1, next to Brimstail 2408,9819 (Quest Helper; multinpc on eyeglo_killed_eye_1).
+[[spawn]]
+npc = 'eyeglo_fluffie_1'
+coords = '0_37_153_40_27'
+
+# The Eyes of Glouphrie: spy 2, by King Narnode 2465,3494 (Quest Helper; multinpc on eyeglo_killed_eye_2).
+[[spawn]]
+npc = 'eyeglo_fluffie_2'
+coords = '0_38_54_33_38'
+
+# The Eyes of Glouphrie: spy 3, top of the Grand Tree 2466,3496,3 (Quest Helper; multinpc on eyeglo_killed_eye_3).
+[[spawn]]
+npc = 'eyeglo_fluffie_3'
+coords = '3_38_54_34_40'
+
+# The Eyes of Glouphrie: spy 4, north-west Stronghold 2422,3526 (Quest Helper; multinpc on eyeglo_killed_eye_4).
+[[spawn]]
+npc = 'eyeglo_fluffie_4'
+coords = '0_37_55_54_6'
+
+# The Eyes of Glouphrie: spy 5, by the Stronghold entrance 2461,3388 (Quest Helper; multinpc on eyeglo_killed_eye_5).
+[[spawn]]
+npc = 'eyeglo_fluffie_5'
+coords = '0_38_52_29_60'
+
+# The Eyes of Glouphrie: spy 6, by the Spirit Tree 2462,3443 (Quest Helper; multinpc on eyeglo_killed_eye_6).
+[[spawn]]
+npc = 'eyeglo_fluffie_6'
+coords = '0_38_53_30_51'
