@@ -220,6 +220,22 @@ class TowerOfLifePlaythroughTest {
         expectLevel(0)
     }
 
+    /** Backlog (Ryan): using the beer ON 'The Guns' said "Nothing interesting happens". */
+    @Test
+    fun GameTestState.`using a beer on the guns gives the shirt`() =
+        runPlaythrough(
+            playthrough(TOWER_OF_LIFE, TowerOfLife::class) {
+                setLevel("construction", CONSTRUCTION)
+                talk("tol_npc_efergy01", at = EFFIGY, options = listOf("Yes."))
+                talk("tol_npc_barry01", at = BONAFIDO)
+                expectState(OUTFIT)
+                give("beer")
+                useOnNpc("beer", "tol_npc_builder04", at = THE_GUNS)
+                expectCarrying(SHIRT)
+                expectNotCarrying("beer")
+            }
+        )
+
     private companion object {
         /** TowerOfLife's stage consts (private there): the real Quest Helper values. */
         const val STARTED = 2
