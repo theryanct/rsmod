@@ -65,6 +65,8 @@ constructor(
             for (kazgar in DttdNpcs.kazgars) default(npcTypes, kazgar) { kazgarStandard(it) }
             default(npcTypes, DttdNpcs.zanik_marked) { zanikCellar(it) }
         }
+        // Using a robe piece on Zanik runs the same conversation as Talk-to (the hand-in).
+        onOpNpcU(DttdNpcs.zanik_marked) { zanikCellar(it.npc) }
         for (mistag in DttdNpcs.mistags) onNpcOpLabel(npcTypes, mistag, "Follow") { toKazgar() }
         for (mistag in DttdNpcs.mistags) onNpcOpLabel(npcTypes, mistag, "Cellar") { toKazgar() }
         for (kazgar in DttdNpcs.kazgars) onNpcOpLabel(npcTypes, kazgar, "Follow") { toMistag() }
