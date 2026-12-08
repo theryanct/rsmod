@@ -26,6 +26,7 @@ import org.rsmod.content.quests.fenkenstrain.CreatureOfFenkenstrain.Companion.CR
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair.Companion.DEPTHS_OF_DESPAIR
+import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
@@ -128,6 +129,7 @@ import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE
 import org.rsmod.content.quests.tribaltotem.TribalTotem.Companion.TRIBAL_TOTEM
 import org.rsmod.content.quests.trollromance.TrollRomance.Companion.TROLL_ROMANCE
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
+import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.content.quests.wanted.Wanted.Companion.WANTED
@@ -172,6 +174,7 @@ public object BuiltQuests {
             DEATH_PLATEAU,
             DEMON_SLAYER,
             DEPTHS_OF_DESPAIR,
+            DESERT_TREASURE,
             DIG_SITE,
             DORICS_QUEST,
             DRAGON_SLAYER,
@@ -275,6 +278,7 @@ public object BuiltQuests {
             TROLL_ROMANCE,
             TROLL_STRONGHOLD,
             UNDERGROUND_PASS,
+            REGICIDE,
             VAMPYRE_SLAYER,
             WANTED,
             WATCHTOWER,

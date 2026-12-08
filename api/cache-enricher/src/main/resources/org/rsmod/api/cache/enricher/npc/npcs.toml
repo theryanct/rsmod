@@ -3520,10 +3520,16 @@ examine = 'An ice troll.'
 [[config]]
 npc = 'trollrescue_icetroll_melee1'
 examine = 'Brrrrr...he must be cold!'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'trollrescue_icetroll_melee2'
 examine = 'Brrrrr...he must be cold!'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'trollrescue_icetroll_melee3'
@@ -3535,6 +3541,9 @@ defend_anim = 285
 [[config]]
 npc = 'trollrescue_icetroll_melee4'
 examine = 'Brrrrr...he must be cold!'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'trollrescue_icetroll_melee5'
@@ -3553,6 +3562,9 @@ defend_anim = 285
 [[config]]
 npc = 'trollrescue_icetroll_melee7'
 examine = 'Brrrrr...he must be cold!'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'fd_trollblock1'
@@ -3572,6 +3584,9 @@ defend_anim = 285
 [[config]]
 npc = 'fd_troll_mum'
 examine = 'An ice troll.'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'ice_wolf_1'
@@ -27966,10 +27981,15 @@ examine = 'A boney ghost.'
 [[config]]
 npc = 'callisto'
 examine = "I wouldn't want to eat his Porridge."
+attack_anim = 10012
+defend_anim = 10011
 
 [[config]]
 npc = 'venenatis'
 examine = "That'll get your arachnophobia going..."
+attack_anim = 9991
+defend_anim = 9986
+death_anim = 9992
 
 [[config]]
 npc = 'vetion'

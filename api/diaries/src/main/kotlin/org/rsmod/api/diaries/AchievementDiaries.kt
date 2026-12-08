@@ -254,6 +254,14 @@ public class AchievementDiaries @Inject constructor() {
                 // fletched (1) in Varrock (part mask).
                 DiaryTask.VarrockPlankMake to 17,
                 DiaryTask.VarrockRuneDarts to 19,
+                // Wilderness Hard + Elite (diary_counts3 / diary_counts4).
+                DiaryTask.WildernessThreeBosses to 21,
+                DiaryTask.WildernessDarkCrab to 22,
+                DiaryTask.WildernessRuneScimitar to 23,
+                DiaryTask.WildernessMagicLogs to 24,
+                // Wilderness Elite: Callisto (0), Venenatis (1), Vet'ion (2) killed (part mask; 25-26 are
+                // Kourend Elite / Ardougne Elite on their branches).
+                DiaryTask.WildernessWildyBosses to 27,
             )
 
         /**
@@ -722,6 +730,25 @@ public enum class DiaryTask(
     WildernessEmblemTrader(DiaryRegion.Wilderness, DiaryTier.Medium, 22, "Talk to the Emblem Trader in Edgeville about emblems."),
     WildernessGoldHelmet(DiaryRegion.Wilderness, DiaryTier.Medium, 23, "Smith a Golden helmet in the Resource Area."),
     WildernessMuddyChest(DiaryRegion.Wilderness, DiaryTier.Medium, 24, "Open the Muddy Chest in the lava maze."),
+    // Wilderness Hard (Wiki order and text; real bits 25-31 and 32-34 per Quest Helper WildernessHard).
+    WildernessGodSpell(DiaryRegion.Wilderness, DiaryTier.Hard, 25, "Cast any of the 3 God spells against another player in the Wilderness."),
+    WildernessAirOrb(DiaryRegion.Wilderness, DiaryTier.Hard, 26, "Charge an Air Orb."),
+    WildernessBlackSalamander(DiaryRegion.Wilderness, DiaryTier.Hard, 27, "Catch a Black Salamander in the Wilderness."),
+    WildernessAddyScimitar(DiaryRegion.Wilderness, DiaryTier.Hard, 28, "Smith an Adamant scimitar in the Resource Area."),
+    WildernessLavaDragon(DiaryRegion.Wilderness, DiaryTier.Hard, 29, "Kill a Lava Dragon."),
+    WildernessChaosElemental(DiaryRegion.Wilderness, DiaryTier.Hard, 30, "Kill the Chaos Elemental."),
+    WildernessThreeBosses(DiaryRegion.Wilderness, DiaryTier.Hard, 31, "Kill the Crazy Arc., Chaos Fanatic & Scorpia."),
+    WildernessTrollShortcut(DiaryRegion.Wilderness, DiaryTier.Hard, 32, "Take the agility shortcut from Trollheim into the Wilderness."),
+    WildernessSpiritualWarrior(DiaryRegion.Wilderness, DiaryTier.Hard, 33, "Kill a Spiritual warrior in the Wilderness Godwars Dungeon."),
+    WildernessLavaEel(DiaryRegion.Wilderness, DiaryTier.Hard, 34, "Fish some Raw Lava Eel in the Wilderness."),
+    // Wilderness Elite (Wiki order and text; real bits 35-43 per Quest Helper WildernessElite).
+    WildernessWildyBosses(DiaryRegion.Wilderness, DiaryTier.Elite, 35, "Kill Callisto, Venenatis & Vet'ion."),
+    WildernessGhorrock(DiaryRegion.Wilderness, DiaryTier.Elite, 37, "Teleport to Ghorrock."),
+    WildernessDarkCrab(DiaryRegion.Wilderness, DiaryTier.Elite, 39, "Fish and Cook a Dark Crab in the Resource Area."),
+    WildernessRuneScimitar(DiaryRegion.Wilderness, DiaryTier.Elite, 40, "Smith a rune scimitar from scratch in the Resource Area."),
+    WildernessRoguesChest(DiaryRegion.Wilderness, DiaryTier.Elite, 41, "Steal from the Rogues' chest."),
+    WildernessSpiritualMage(DiaryRegion.Wilderness, DiaryTier.Elite, 42, "Slay a spiritual mage inside the wilderness Godwars Dungeon."),
+    WildernessMagicLogs(DiaryRegion.Wilderness, DiaryTier.Elite, 43, "Cut and burn some magic logs in the Resource Area."),
     // Morytania Easy (Wiki order; real bits 1-11 per Quest Helper MorytaniaEasy).
     MorytaniaSnelm(DiaryRegion.Morytania, DiaryTier.Easy, 1, "Craft any Snelm from scratch in Morytania."),
     MorytaniaThinSnail(DiaryRegion.Morytania, DiaryTier.Easy, 2, "Cook a thin Snail on the Port Phasmatys range."),

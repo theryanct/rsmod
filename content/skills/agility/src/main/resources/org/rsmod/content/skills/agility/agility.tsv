@@ -285,3 +285,6 @@ shortcut	dorgesh_cave_juttingwall	70	7.5	railing_squeeze	3	2721,5215,3	2721,5213
 shortcut	dorgesh_caves_pipe_agility2	70	7.5	human_doublepipesqueeze	4	2721,5209,3	2721,5205,3	varbit:dttd_main>=13:Death to the Dorgeshuun
 shortcut	dorgesh_cablebalance_start	70	25	human_walk_logbalance	9	2720,5205,3	2720,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun
 shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2718,5194,3	2707,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+# Rocks (Wilderness, Trollheim): Wiki 64 Agility, 0 xp, Troll Stronghold partial (Dad beaten, troll_quest 20+);
+# three steps 2949,3680 -> 2947,3678 into level 21 Wilderness, one way (Agility.ONE_WAY_LOCS). Sides from the cache map.
+shortcut	trollheim_wildy_climb_rocks	64	0	human_reachforladder	6	2950,3681,0	2946,3678,0	varp:troll_quest>=20:Troll Stronghold

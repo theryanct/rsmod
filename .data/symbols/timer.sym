@@ -56,3 +56,5 @@
 65592	misc_weeds_regrow
 65630	castlewars_tick
 65631	contact_dungeon
+65632	dt_smoke_torches
+65760	regicide_still_tick

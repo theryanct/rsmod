@@ -2200,7 +2200,7 @@ class PlaythroughRunner(
         }
         val interfaceType = deps.interfaceTypes[org.rsmod.game.ui.Component(packed)]
         if (!player.ui.containsModal(interfaceType) && !player.ui.containsOverlay(interfaceType)) {
-            fail("${step.component}'s interface is not open")
+            fail("${step.component}'s interface is not open; recent messages: ${recentMessages.toList()}")
         }
         lastActionState = state()
         scope.client.clearOutgoing()
@@ -3516,7 +3516,10 @@ class PlaythroughRunner(
 
     private fun launch(block: suspend ProtectedAccess.() -> Unit) {
         if (!deps.protectedAccess.launch(player, block = block)) {
-            fail("the player is busy (protected access unavailable)")
+            fail(
+                "the player is busy (protected access unavailable): delayed=${player.isDelayed} " +
+                    "modals=${player.ui.modals.values} suspended=${player.activeCoroutine?.isSuspended}"
+            )
         }
     }
 

@@ -2,9 +2,12 @@ package org.rsmod.content.quests.golem
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.isNpcOpBound
@@ -65,6 +68,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
     private val random: GameRandom,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TheGolem::class.java, "the_golem") }
 
@@ -331,6 +335,11 @@ constructor(
             runQuestSection(null, dialogue, "Taking the phoenix feather", SimpleQuestHooks(defaultCondition = { it.contains("already") }), speakers = mapOf("Desert Phoenix" to GolemNpcs.phoenix))
             return
         }
+        // Wiki "Desert Phoenix": "Doing so requires level 25 in Thieving; boosts can be used."
+        if (player.thievingLvl < FEATHER_THIEVING) {
+            mes("You need a Thieving level of 25 to steal a feather from the Desert Phoenix.") // Authored (not Wiki).
+            return
+        }
         val success = statRandom(stats.thieving, THIEVING_LOW, THIEVING_HIGH, 0)
         runQuestSection(
             null,
@@ -339,7 +348,11 @@ constructor(
             SimpleQuestHooks(conditions = mapOf("If the player succeeds:" to { success }, "If the player fails:" to { !success })),
             speakers = mapOf("Desert Phoenix" to GolemNpcs.phoenix),
         )
-        if (success) invAdd(inv, GolemObjs.feather, 1)
+        if (success) {
+            invAdd(inv, GolemObjs.feather, 1)
+            // Desert Medium: "Steal a feather from the Desert Phoenix."
+            diaries.complete(player, DiaryTask.DesertPhoenixFeather)
+        }
     }
 
     private suspend fun ProtectedAccess.pickMushroom() {
@@ -423,6 +436,7 @@ constructor(
         private const val REWARD_XP = 1000.0
         private const val PICKPOCKET_XP = 0.0
         private const val THIEVING_LOW = 150
+        private const val FEATHER_THIEVING = 25
         private const val THIEVING_HIGH = 240
 
         // Statue varbits (cache multilocs): a-c 0 = facing right, 1 = facing left; d 0 = missing,

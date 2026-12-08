@@ -1,0 +1,1110 @@
+# Generated from the OSRS Wiki page "Transcript:Desert Treasure I" by tools/quests/transcript_to_dialogue.py
+0	section	Enchanting the mirrors
+0	section	Talking to Asgarnia without the required quests
+1	line	Player	Hello there.
+1	box	He seems to be lost in his own thoughts...
+1	action	end
+0	section	Talking to Asgarnia with the required quests
+1	line	Player	Hello there.
+1	line	Asgarnia Smith	Howdy stranger. What brings you out to these parts?
+1	select	Select an option
+1	option	What are you doing here?
+2	line	Player	Nothing much - What are you doing here? It doesn't seem like there's much to do out here in the desert!
+2	line	Asgarnia Smith	Well, that's where you'd be wrong. I work for the Archaeological Society of Varrock, and have been excavating around here recently.
+2	line	Asgarnia Smith	Was there something you specifically wanted?
+2	action	other
+1	option	Do you have any quests?
+2	line	Player	Do you have any quests? Call it a hunch, but you look like the type of man who might...
+2	line	Asgarnia Smith	Well, it's funny you should say that. I'm not sure if I would really call it a quest as such, but I found this ancient stone tablet in one of my excavations, and it would really help me out if you could go and take it back to the digsite for me and get it examined.
+2	line	Asgarnia Smith	It's very old, and I don't recognise any of the inscriptions on it.
+2	cond	Without the required skill levels
+3	box	Before starting this quest, be aware that one or more of your skill levels are lower than what is required to fully complete it.
+2	select	Start the Desert Treasure I quest?
+2	option	Yes.
+3	line	Player	Sure, I was heading that way anyway. Any particular person at the digsite you want me to talk to?
+3	line	Asgarnia Smith	His name's Terry Balando. Give it to nobody but him. I'm sorry, I can't entrust you with the actual tablet I found, it is far too valuable to give away, but I took these etchings - they should be enough for him to make
+3	line	Asgarnia Smith	a preliminary translation on. Come back and let me know what he says, I would hate to waste my time excavating anything that isn't worth my time as a world famous archaeologist!
+3	action	
+3	action	end
+2	option	No.
+3	line	Player	No thanks. Playing delivery boy doesn't really sound much like fun to me.
+3	line	Asgarnia Smith	Well, okay. Can't say as I blame you for thinking that. I'll go take it there myself later I guess.
+3	action	end
+1	option	Who are you?
+2	line	Player	Who are you, anyway?
+2	line	Asgarnia Smith	You don't recognise me??? I am the world famous Asgarnia Smith, Archaeologist extraordinaire!
+2	line	Asgarnia Smith	I am the one who discovered the long forgotten Temple of Ikov! The one who unearthed the strange trap filled arena in Brimhaven!
+2	line	Asgarnia Smith	I'm the leading archaeological expert of our time! I was voted archaeologist of the year four years running by the Varrock Herald! Are you REALLY sure you've never heard of me?
+2	line	Player	No, I really haven't.
+2	line	Asgarnia Smith	Well then, I'm confused. Why did you come over and speak to me if you don't know who I am? What do you want?
+2	action	other
+1	option	Nothing really.
+2	line	Player	Nothing really. I'm just wandering around for no good reason.
+2	line	Asgarnia Smith	Uh-huh. Well, if you'll excuse me, I have a lot more work to do before I can bed down for the night.
+2	action	end
+0	section	Talking to Asgarnia after starting the quest
+1	line	Player	Hello there.
+1	line	Asgarnia Smith	So what did Terry Balando say about those etchings? Did he give you a translation for me?
+1	cond	If the player has the etchings.
+2	line	Player	Um... yeah... about that... I kind of didn't go and speak to him yet...
+2	line	Asgarnia Smith	Well what are you waiting for? A written invitation? All I want you to do is take those etchings up to the digsite for me!
+2	line	Player	Okay, I'll do that then.
+2	action	end
+1	cond	If the player lost the etchings.
+2	line	Player	Um... yeah... about that... I kind of lost those etchings you gave me...
+2	line	Asgarnia Smith	Well how in the world did you do that? (sigh) Okay, I'll make another set, but try not to lose these ones this time!
+2	action	
+2	action	end
+0	section	Talking to Terry
+1	line	Player	Hello, are you Terry Balando?
+1	line	Terry Balando	That's right, who wants to know...?
+1	line	Terry Balando	Ah yes, I recognise you! You're the fellow who found that strange artefact about Zaros for the museum, aren't you? What can I do for you now?
+1	cond	If the player doesn't have the etchings.
+2	line	Player	I had some etchings to deliver to you, but I don't have them on me...
+2	line	Terry Balando	Then... you better go get them for me?
+2	action	end
+1	cond	If the player has the etchings.
+2	line	Player	That's right. I was in the desert down by the Bedabin Camp, and I found an archaeologist who asked me to deliver this to you.
+2	line	Terry Balando	You spoke to the legendary Asgarnia Smith??? Quickly, let me see what he had to give you! He is always at the forefront of archaeological breakthroughs!
+2	line	Player	So what does the inscription say? Anything interesting?
+2	line	Terry Balando	This... this is fascinating! These cuneiforms seem to predate even the settlement we are excavating here... Yes, yes, this is most interesting indeed!
+2	line	Player	Can you translate it for me?
+2	line	Terry Balando	Well, I am not familiar with this particular language, but the similarities inherent in the pictographs seem to show a prevalent trend towards a syllabary consistent with the phonemes we have discovered in this excavation!
+2	line	Player	Um... So, can you translate it for me or not?
+2	line	Terry Balando	Well, unfortunately this is the only example of this particular language I have ever seen, but I might be able to make a rough translation, of sorts...
+2	line	Terry Balando	It might be slightly obscure on the finer details, but it should be good enough to understand the rough meaning of what was originally written. Please, just wait a moment, I will write up what I can
+2	line	Terry Balando	translate into a journal for you. Then you can take it back to Asgarnia, I think he will be extremely interested in the translation!
+2	action	end
+0	section	Talking to Terry after delivering the etchings
+1	line	Terry Balando	There you go, that book contains the sum of my translating ability. If you would be so kind as to take that back to Asgarnia, I think it will reassure him that he is on the
+1	line	Terry Balando	right track for a find of great archaeological importance
+1	action	
+1	line	Player	Wow! You write really quickly don't you?
+1	line	Terry Balando	What can I say? It's a skill I picked up through my many years of taking field notes!
+1	action	end
+0	section	Talking to Terry after receiving the translation
+1	line	Terry Balando	Hello again. Was that translation any use to Asgarnia?
+1	line	Player	I, uh, kind of didn't take it to him yet...
+1	line	Terry Balando	Whyever not? You're the strangest delivery boy I've ever met!
+1	action	end
+0	section	Talking to Terry after losing the translation
+1	line	Player	I lost that translation you gave me...
+1	line	Terry Balando	Oh, no matter, I mostly remember what it said anyway! Here you go!
+1	action	
+1	action	end
+0	section	Talking to Asgarnia after receiving the translation
+1	line	Player	Hello there.
+1	line	Asgarnia Smith	So what did Terry Balando say about those etchings? Did he give you a translation for me?
+1	cond	If the player doesn't have the translation.
+2	line	Player	Yeah, he did. But I don't have it with me.
+2	line	Asgarnia Smith	...
+2	line	Asgarnia Smith	I see.
+2	line	Asgarnia Smith	Well could you go and get me that translation? It could be vital!
+1	cond	If the player has the translation.
+2	line	Player	Yeah, he did. I have it here in this book.
+2	line	Asgarnia Smith	Did you take a ready of this? It will do you good to understand how this profession works. Here, have a read.
+2	select	Select an option
+2	option	Read book
+3	action	
+3	action	end
+2	option	Don't read book
+3	line	Player	Yeah, I did. Kind of boring really.
+3	action	
+3	line	Asgarnia Smith	Excellent. Just give me a moment to read this, and talk to me again in a second.
+3	action	end
+0	section	Talking to Asgarnia after delivering the translation
+1	line	Player	Hello there.
+1	line	Asgarnia Smith	Hmmm. Interesting. It seems to me like there's some kind of treasure hidden out in the desert.
+1	line	Asgarnia Smith	So what do you say? Fancy being a treasure hunter like me?
+1	line	Player	Uh... don't you mean archaeologist?
+1	line	Asgarnia Smith	Yeeees... An archaeologist...
+1	line	Asgarnia Smith	It's all this hot sun getting to me I think.
+1	line	Asgarnia Smith	Well anyway, let's just assume there is a treasure hidden in the desert somewhere, and let's just say for the sake of argument that maybe if I found a big stash of gold and treasure I wouldn't necessarily just hand it
+1	line	Asgarnia Smith	all over to the Museum of Varrock.
+1	line	Asgarnia Smith	Let's also say, purely hypothetically, that if there were such a big stash of treasure and someone were to help me find it, then that hypothetical person might be entitled to, oh, let's say a purely for the sake of
+1	line	Asgarnia Smith	argument thirty percent split...
+1	line	Player	Fifty percent.
+1	line	Asgarnia Smith	That's right!
+1	line	Asgarnia Smith	A purely for the sake of argument fifty-fifty split on this hypothetical treasure, should it exist...
+1	line	Asgarnia Smith	Do you see where I'm going with this?
+1	line	Player	You want me to help you find some treasure for a fifty percent share, as long as I don't tell anybody, and your reputation as an esteemed archaeologist with the Museum of Varrock remains intact, and nobody
+1	line	Player	discovers you're actually just a treasure hunter?
+1	line	Asgarnia Smith	Uh... yes, but the way you said it makes it sound like I'm doing something wrong...
+1	line	Asgarnia Smith	So what do you say? Partners?
+1	select	Select an option
+1	option	Help him
+2	line	Player	Well... I guess nobody is really going to lose out on anything, and we don't even know if there is any treasure...
+2	line	Player	Aw, go on then. Count me in.
+2	line	Asgarnia Smith	That's what I like to hear! Now, if we split up we'll be able to find treasure quicker.
+2	line	Asgarnia Smith	I'll continue searching around here in this Bedabin Camp, you head due South to the Bandit Village. If either of us find anything, we'll come find each other and say what, okay?
+2	line	Asgarnia Smith	You head due South, see what you can find out about this tablet.
+2	action	end
+1	option	Don't help him
+2	line	Player	This all sounds very immoral, and I don't want any part of your seedy little schemes.
+2	line	Asgarnia Smith	Aw, c'mon, cut me a break here! Look, nobody is really getting hurt, right? This treasure is either going to lie around in some underground ruin, or lie around in some museum for
+2	line	Asgarnia Smith	people to look at!
+2	line	Asgarnia Smith	It makes sense for the people to go to all the risk to get a little payback for it, right? Besides, anything of real historical value we can hand over to the museum - we'll just keep the cash for
+2	line	Asgarnia Smith	ourselves!
+2	select	Select an option
+2	option	Help him
+3	action	above
+2	option	Don't help him
+3	line	Player	I don't trust anything about your little scheme, including you! I want nothing to do with this!
+3	line	Asgarnia Smith	Eh, you'll come running back when you realise just how much money we could be talking here.
+3	line	Asgarnia Smith	I'll see you again when you come crawling back, begging to be cut in on the deal.
+3	action	end
+0	section	Talking to Asgarnia after agreeing to hunt for treasure
+1	line	Player	Hello there.
+1	line	Asgarnia Smith	Hello again. You find any signs of that treasure yet?
+1	line	Player	Not yet...
+1	line	Asgarnia Smith	Well, head south to that bandit camp. I bet if there's anything out here, they'll know about it.
+1	line	Asgarnia Smith	Don't let on it might be valuable though! Those thieves will steal it as soon as look at you!
+1	action	end
+0	section	Talking to Terry after delivering his translation
+1	select	What would you like to talk about?
+1	option	Ask about the Desert Treasure quest.
+2	line	Terry Balando	Hello again. Was that translation any use to Asgarnia?
+2	line	Player	I think it was, thanks!
+2	action	end
+1	option	Ask about the Digsite quest.
+0	section	Talking to a bandit
+1	line	Bandit	What do you want?
+1	line	Player	I'm here on an archaeological expedition for the Museum of Varrock.
+1	line	Player	I believe there may be some interesting artefacts in the area.
+1	line	Bandit	I have no interest in the world that betrayed my people. Search where you will, you will find nothing.
+1	action	end
+0	section	Talking to Eblis before asking the bartender about the diamonds
+1	line	Player	Hello. I represent the Museum of Varrock, and I have reason to believe there may be some kinds of artefacts of historical significance in the nearby area...
+1	line	Eblis	Ah yes. The only time people care about our existence is when they think they have something to gain from us.
+1	line	Eblis	I have nothing to say to you. You and your kind are not welcome here.
+1	line	Player	Please, if I can just have a few minutes of your time to ask some questions...?
+1	line	Eblis	(sigh) I suppose I can spare you that. What do you wish to know about?
+1	select	Select an option
+1	option	Why is this village so hostile?
+2	line	Player	Why are all of the people here so hostile? You would think I was asking you for money instead of just for answers to a few questions...
+2	line	Eblis	It is a long story, and I doubt you have much interest in hearing it. Your sort never are, you just take what you can of ours, and then abandon us once more to the desert.
+2	select	Select an option
+2	option	No, I want to hear this story.
+3	line	Player	Actually, I'd be quite interested to hear what it is you have to say to excuse the attitude everybody in this village seems to have.
+3	line	Eblis	Ah, it all begun many generations ago, when our ancestors were the proud rulers of these lands...
+3	line	Eblis	My ancestors lived far to the North of here, and our lands stretched from the sea in the East to the river Lum, and the mountain of ice. From coast to coast, North to South, our domain was absolute.
+3	line	Eblis	Our god was kind to us, and blessed us with prosperity and happiness, and in return we were merciless to his enemies wherever we found them.
+3	line	Eblis	Then came the betrayal.
+3	line	Eblis	Our god was banished, leaving us helpless to our fates.
+3	line	Eblis	Without his protection, we were forced to fend for ourselves once more, against the enemies that sought to destroy us through their petty jealousies.
+3	line	Eblis	But we did not succumb without fighting! The spiteful Saradomin and pathetic Zamorak warred with each other, but the hatred they had for each other was as nothing to the hatred they held towards us!
+3	line	Eblis	With each battle they waged, we lost more and more land, unable to fight on all fronts, and were pushed further and further South into this gods-forsaken desert.
+3	line	Eblis	Our greatest hero, Azzanadra, was finally trapped in a strange stone structure to the South of here, and bound within by terrible powers...
+3	line	Eblis	And with that our lands, our homes, our very lives were stolen from us! Too weak to reclaim what was rightfully ours, we made our homes here, knowing that someday Azzanadra will
+3	line	Eblis	return with his magnificent power, and bring us back to our former glory...
+3	line	Player	So you're upset because of something that happened hundreds of years ago?
+3	line	Player	Seems to me like maybe you should find some closure, and let the past go...
+3	line	Eblis	The insults heaped upon my race will never be forgotten, will never be forgiven and will never again be overlooked.
+3	line	Eblis	Someday, a harsh wind will blow upon this land, uncovering the wrongs of the past, and we will get back what is rightfully ours. Until such a day we will bide our time here, and will
+3	line	Eblis	always be ready with our blades for our righteous vengeance.
+3	action	end
+2	option	I don't care about your story.
+3	line	Player	I don't really care what your story is to be honest, there is no excuse for such rudeness or hostility.
+3	line	Player	I have done nothing wrong to you, but everybody here treats me like I have committed some great crime against the village.
+3	line	Eblis	That is because, from our point of view, you have.
+3	line	Player	What? Just because I entered your village?
+3	line	Eblis	You have no right to be here! You have no right to the life you have, for it was taken at our expense!
+3	line	Player	Whatever... No wonder all you loonies live out here in the desert by yourselves.
+3	action	end
+1	option	Do you know anything about treasure near here?
+2	line	Player	I was wondering if you knew anything about some treasure somewhere around here?
+2	line	Player	I have some evidence that there might be some kind of treasure hidden very close to this village...
+2	line	Eblis	If I knew of any treasure I would not choose to spend my life in this gods-forsaken desert.
+2	action	end
+1	option	Do you know anything about a fortress near here?
+2	line	Player	Do you know anything about some kind of fortress nearby? I have reason to believe there is, or at least used to be, some kind of fortress very close to here...
+2	line	Eblis	Nobody would build anything in this wasteland unless they were forced to, to survive.
+2	line	Eblis	I know of no fortress, I know of no reason why anyone would ever bother doing anything out here in the desert.
+1	option	Nothing thanks.
+2	line	Player	Actually, there was nothing I really wanted to ask you about.
+2	line	Eblis	Yes, it is exactly like your sort to waste my time in such a way.
+2	action	end
+0	section	Talking to the bartender
+1	line	Bartender	If you're not buying anything, I have nothing to say to you.
+1	select	Select an option
+1	option	Ask about Desert Treasure I
+2	line	Player	As I understand it there's some kind of hidden treasure in these parts...
+2	line	Bartender	Look around pal. Does it looks like there's any treasure near here?
+2	line	Bartender	If I were you I'd get lost before someone takes a dislike to your face and removes it for you.
+2	action	end
+1	option	Buy a drink
+2	cond	If the player doesn't have 650 coins.
+3	line	Bartender	You ain't got the 650 coins it costs to buy it, and I'm glad 'cos I didn't want to serve you anyway.
+3	action	end
+2	cond	If the player has 650 coins.
+3	line	Bartender	What's that? You wanna buy a beer? It'll cost ya 650 coins.
+3	select	Select an option
+3	option	Buy a beer
+4	action	
+4	action	
+4	line	Bartender	There you go. Now get out, we don't like your sort around here.
+4	action	end
+3	option	Don't buy anything
+4	line	Bartender	Get out of my bar then! We don't like your sort round here!
+4	action	end
+0	section	Talking to the bartender after buying a drink
+1	line	Bartender	You've had your drink, now get out of here. I have nothing to say to the-
+1	line	Player	No, Wait! Look, I'm here on an archaeological expedition for the Museum of Varrock.
+1	line	Player	I am only here looking for artefacts...
+1	line	Bartender	Oh really? Our inheritance is only sand and death. What do you expect to find out here in this desert forsaken by the gods?
+1	select	Select an option
+1	option	I heard about treasure...
+2	action	above
+1	option	I heard about four diamonds...
+2	line	Player	I heard a rumour about four diamonds or crystals...
+2	line	Bartender	The four diamonds of Azzanadra??? How came you to know of this?
+2	line	Player	You've heard of them then?
+2	line	Bartender	It's just a fairy tale for children. Maybe one of the village elders might know more, but it's not really something I care about.
+2	line	Bartender	Now get out of here, your sort isn't welcome in my bar.
+2	action	end
+1	option	I heard about a fortress...
+2	line	Player	Certain things have led me to believe there may be some kind of ruined fortress around here...
+2	line	Bartender	Doubt it. What in the world would someone need to guard against in the middle of this desert?
+2	line	Bartender	A bad attack of sand? I think you're on the wrong track here, stranger.
+2	action	end
+0	section	Talking to the bartender after asking about the diamonds and before talking to Eblis
+1	line	Bartender	You've had your drink, now get out of here. I have nothing to say to the-
+1	line	Player	No, Wait! Look, I'm here on an archaeological expedition for the Museum of Varrock.
+1	line	Player	I am only here looking for artefacts...
+1	line	Bartender	Oh really? Our inheritance is only sand and death. What do you expect to find out here in this desert forsaken by the gods?
+1	select	Select an option
+1	option	I heard about treasure...
+2	action	above
+1	option	I heard about four diamonds...
+2	action	above
+1	option	I heard about a fortress...
+2	action	above
+1	option	I heard of the Diamonds of Azzanadra.
+2	line	Player	Tell me all you know about the Diamonds of Azzanadra.
+2	line	Bartender	Not that I think it's any of your business, but when I was a child I remember hearing the legend.
+2	line	Bartender	I don't recall it particularly well, other than they are said to contain an incredible power.
+2	line	Bartender	If you really want to hear more about it you'd be best off finding someone who cares about the past, and the history of this area, and stop bothering me.
+2	action	end
+0	section	Talking to the bandits
+1	line	Bandit	What do you want?
+1	line	Player	I'm here on an archaeological expedition for the Museum of Varrock.
+1	line	Player	I believe there may be some interesting artefacts in the area.
+1	option	Dialogue 1:
+2	line	Bandit	I'm sure there are many secrets buried beneath the sands here. The thing about this being a desert, is that they're likely to stay that way.
+2	action	end
+1	option	Dialogue 2:
+2	line	Bandit	The gods forsake us, and drove us to this place. Anything of worth has been long gone.
+2	action	end
+1	option	Dialogue 3:
+2	line	Bandit	Do I look like I care who you are or where you came from?
+2	action	end
+1	option	Dialogue 4:
+2	line	Bandit	You're crazy. The only thing you will find out here in the desert is your death.
+1	option	Dialogue 5:
+2	line	Bandit	I have no interest in the world that betrayed my people. Search where you will, you will find nothing.
+2	action	end
+0	section	Talking to Eblis after asking the bartender about the diamonds
+1	line	Player	Hello. I represent the Museum of Varrock, and I have reason to believe there may be some kinds of artefacts of historical significance in the nearby area...
+1	line	Eblis	Ah yes. The only time people care about our existence is when they think they have something to gain from us.
+1	line	Eblis	I have nothing to say to you. You and your kind are not welcome here.
+1	line	Player	Please, if I can just have a few minutes of your time to ask some questions...?
+1	line	Eblis	(sigh) I suppose I can spare you that. What do you wish to know about?
+1	select	Select an option
+1	option	Why is this village so hostile?
+2	action	above
+1	option	Do you know anything about treasure near here?
+2	action	above
+1	option	Do you know anything about a fortress near here?
+2	action	above
+1	option	Tell me of The four diamonds of Azzanadra
+2	line	Player	So tell me... Did you ever hear of something called the Diamonds of Azzanadra?
+2	line	Eblis	This is the treasure which you seek???
+2	line	Eblis	Please accept my apologies! I thought you were but some opportunistic thief, looking to steal what heritage we have left! Now I see that you are in fact a brave adventurer,
+2	line	Eblis	looking to restore our glories back upon us!
+2	line	Player	Uh... yeah... So anyway, you have heard of them?
+2	line	Eblis	Heard of them? Of course I have heard of them! They are the legacy of the great Mahjarrat hero, Azzanadra!
+2	line	Player	So... do you have any idea where they might be? I have a feeling they will be very valuable.
+2	line	Player	Uh, valuable as historical artefacts I mean, obviously.
+2	line	Eblis	They were stolen by warriors of the false god Zamorak generations ago. When you find the warriors, you will find the diamonds.
+2	line	Eblis	I suspect they will not willingly part with such objects of power however.
+2	line	Eblis	Beware too, for these warriors are very powerful; they have taken the powers of the diamonds into themselves!
+2	line	Player	How do you mean?
+2	line	Eblis	Each diamond has an elemental quality...
+2	line	Eblis	There is the Diamond of Blood, the Diamond of Ice, the Diamond of Smoke and the Diamond of Shadow.
+2	line	Eblis	You should expect the warriors to have taken some aspect of these diamonds as their own...
+2	line	Player	Do you have any idea how I could track down these warriors somehow, then?
+2	line	Eblis	There is an ancient spell I know of that may spy upon such power... But it will require a few ingredients for it to work.
+2	line	Eblis	Should you be willing to get these ingredients for me, I will be able to locate the rough area where each of these warriors has taken refuge. The spell is imprecise, but it should help you get on the
+2	line	Eblis	right track in your search.
+2	line	Eblis	Is your desire for our freedom strong enough? Will you gather the ingredients for this spell for me?
+2	select	Select an option
+2	option	Yes
+3	line	Player	Sure, what do you need?
+3	line	Eblis	For this spell, I will need to make some scrying glasses. I will need enough so that we can view the realm in its entirety.
+3	line	Eblis	When enchanted, the scrying glass will be able to let us view any area that has been influenced by the presence of the Diamonds of Azzanadra.
+3	line	Player	Okay, but what exactly do you need for this spell?
+3	line	Eblis	Well, six scrying glasses should be sufficient. For each scrying glass, I will need two magic logs, a steel bar and some molten glass. This makes a total of 12 magic logs, 6 pieces of molten
+3	line	Eblis	glass, and 6 steel bars.
+3	line	Eblis	In addition, for the actual spell to enchant the glasses, I will require one set of normal bones, some ash, some charcoal and a single blood rune.
+3	line	Eblis	Do you understand me, adventurer?
+3	line	Player	Quick question; what kind of bones do you need?
+3	line	Eblis	Standard bones. Other types of bones are of no use to me in this spell.
+3	select	Select an option
+3	option	Yes, I will go get those for you.
+4	line	Player	It's a slightly odd collection of ingredients, but I shouldn't have too much trouble getting those for you.
+4	action	end
+3	option	No, please repeat those ingredients.
+4	action	Same as "Talking to Eblis after agreeing to get ingredients" below.
+2	option	No
+3	line	Player	Actually I don't feel like going on a shopping trip for you right now.
+3	line	Eblis	As you wish. I should have known not to get my hopes up that our long cursed life may soon be at an end...
+3	action	end
+1	option	Nothing thanks.
+2	action	above
+0	section	Talking to Eblis after agreeing to get ingredients
+1	cond	If the player has some ingredients
+2	line	Player	I have some of the stuff you are looking for with me...
+2	line	Eblis	Thank you, pass over the ingredients so that I may begin working on the spell.
+1	line	Eblis	Before I can complete the spell I will still need the following items;
+2	line	Eblis	[X] magic logs [X] steel bars [X] molten glass
+2	line	Eblis	[X] bones, [X] ashes, [X] charcoal and [X] blood rune[s].
+1	action	end
+0	section	Giving Eblis ingredients
+0	section	Magic logs
+1	action	
+1	box	You hand over a magic log.
+0	section	Steel bar
+1	action	
+1	box	You hand over a steel bar.
+0	section	Molten glass
+1	action	
+1	box	You hand over some molten glass.
+0	section	Ashes
+1	action	
+1	box	You hand over some ashes.
+1	line	Eblis	Thank you, that is enough ash for the spell.
+1	action	end
+0	section	Bones
+1	action	
+1	box	You hand over some bones.
+1	line	Eblis	Thank you, those are enough bones for the spell.
+1	action	end
+0	section	Charcoal
+1	action	
+1	box	You hand over some charcoal.
+1	line	Eblis	Thank you, that is enough charcoal for the spell.
+1	action	end
+0	section	Blood rune
+1	action	
+1	box	You hand over a blood rune.
+1	line	Eblis	Thank you, that blood rune should be sufficient for the spell.
+1	action	end
+0	section	Talking to Eblis after giving all ingredients
+1	line	Eblis	Excellent! Those are all the ingredients I need to create the scrying glasses.
+1	line	Eblis	I will find a suitable spot in the desert to the East of here, and set them up. When you are ready to begin your search, please come and find me there, I will show you how to utilise the
+1	line	Eblis	mirrors to find the diamonds.
+1	action	end
+0	section	Talking to Eblis again after giving all ingredients
+1	line	Eblis	Meet me again in the desert East of here, I will use these ingredients to create a scrying glass for you.
+1	action	end
+0	section	Talking to Eblis at the mirrors
+1	line	Player	So can you give me any help on where to find these warriors and their diamonds?
+1	line	Eblis	No, the magic used in this spell is powerful, but inaccurate. The direction the scrying glass faces is roughly the direction you will find the warrior, but I'm afraid I
+1	line	Eblis	can't be any more help than that.
+1	line	Player	I don't understand why there are six mirrors when there are only four diamonds...
+1	line	Eblis	As I say, the enchantment is very inaccurate.
+1	line	Eblis	I can only focus upon the aura the diamonds have left behind them, so any place where the Diamonds were present for a significant period of time will still be shown - such as the Bandit Camp where I make my home.
+1	line	Eblis	My apologies, but magic is an inaccurate art in many respects.
+1	line	Eblis	Don't forget to come back here when you have collected all four diamonds.
+1	action	end
+0	section	Looking at a mirror
+1	box	You gaze into the mirror...
+0	section	Talking to Asgarnia after learning about the Diamonds of Azzanadra
+1	line	Player	Hello there.
+1	line	Asgarnia Smith	Hello again. You find any signs of that treasure yet?
+1	line	Player	Not as such... Although I think I'm onto something of a promising lead...
+1	line	Player	Did you ever hear of something called the Diamonds of Azzanadra?
+1	line	Asgarnia Smith	Diamonds of Azzanadra? That sounds very promising indeed!
+1	line	Player	So you have heard of them?
+1	line	Asgarnia Smith	Nope, never heard of them before, but you said diamonds! Diamonds are always promising!
+1	action	end
+0	section	Smoke diamond
+0	section	Climbing down the smokey well
+1	line	Player	I can see a lot of foul looking smoke at the bottom of this well.
+1	line	Player	I don't think breathing it in directly would be very good for my health.
+1	action	end
+0	section	Lighting a standing torch
+1	box	You light the torch.
+1	cond	If the last standing torch was lit:
+2	box	The path is lit, now claim the key...
+0	section	When standing torches burn out
+1	box	The [South-west/North-west/South-east/North-east] torch burns out...
+0	section	Opening the burnt chest
+1	cond	Without all standing torches lit:
+2	box	There seems to be no way to open this chest. Engraved where the keyhole should be is a message; 'Light the path, and find the key...'
+1	cond	With all standing torches lit:
+2	cond	Without the warm key:
+3	action	
+3	box	You open the chest and take a key.
+2	cond	With the warm key:
+3	box	The chest is empty.
+0	section	Opening the gate
+1	cond	Without the warm key:
+2	box	This gate is locked.
+1	cond	With the warm key:
+2	box	You unlock the gate and enter the room.
+2	line	Fareed	You dare trespass in my realm?
+0	section	Without wearing ice gloves
+1	box	The heat from the warrior causes you to drop your weapon.
+0	section	Upon defeating Fareed
+1	box	You take the Diamond of Smoke from the ashes of the warrior.
+0	section	Re-entering the room without the smoke diamond
+1	box	The Diamond of Smoke seems to have mystically found its way back here.
+0	section	Shadow diamond
+0	section	Talking to Hadley
+1	select	What would you like to ask about?
+1	option	Ask about Waterfall Quest
+1	option	Ask about Desert Treasure Quest
+2	line	Player	I don't suppose you know anything about some kind of diamond nearby here, do you?
+2	line	Hadley	I am afraid not [Sir/Madam]. But isn't our waterfall very pretty?
+2	line	Player	Um... yeah, I guess.
+2	line	Hadley	There was a very scruffy looking merchant in here the other day, perhaps he might have the item you are looking for?
+2	action	end
+0	section	Talking to Rasolo
+1	line	Rasolo	Greetings friend. I am Rasolo, the famous merchant. Would you care to see my wares?
+1	select	Select an option
+1	option	Yes
+1	option	No
+1	option	Ask about the Diamonds of Azzanadra
+2	line	Player	No, actually I was looking for something specific...
+2	line	Rasolo	Hmmmm? And what would that be?
+2	line	Player	I am looking for one of the Diamonds of Azzanadra. I have reason to believe it may be somewhere around here...
+2	line	Rasolo	Ahhh... The Shadow Diamond...
+2	line	Rasolo	I know the object of which you speak. It is guarded by a fearsome warrior known as Damis, they say, who lives in the shadows, invisible to prying eyes...
+2	line	Player	How can I find this 'Damis' then?
+2	line	Rasolo	Well now... perhaps we can help each other out here.
+2	line	Rasolo	I have in my possession a small trinket, a ring, that allows its wearer to see the unseen...
+2	line	Player	How much do you want for it?
+2	line	Rasolo	Ah, but it is not for sale... As such...
+2	line	Rasolo	I am offering to trade it for an item that was rightfully mine, but that was stolen by a bandit named Laheeb.
+2	line	Rasolo	The item in question is a gilded cross, that has some sentimental value to myself. I wish for you to recover this item for me, and I will happily let you have my ring of visibility.
+2	line	Player	Where can I find this Laheeb?
+2	line	Rasolo	Well, as a travelling merchant I have roamed these lands for many years...
+2	line	Rasolo	To the far east of here there is an area that is dry, and barren like the desert... it is called...
+2	line	Player	Al Kharid?
+2	line	Rasolo	...Yes, Al Kharid. Now, to the south of Al Kharid there is a passageway, it is called the...
+2	line	Player	Shantay Pass.
+2	line	Rasolo	...Yes. I didn't realise you had travelled there yourself.
+2	line	Rasolo	Anyway, when you have gone through the Shantay Pass, you will find yourself in a hostile desert... You will need to bring water with you to keep your life. Now, to the south-west of this pass, you will find a small
+2	line	Rasolo	village...
+2	line	Player	The Bedabin camp.
+2	line	Rasolo	If you know where Laheeb lives, why did you ask me?
+2	line	Player	I don't. Sorry, please continue.
+2	line	Rasolo	Well, okay then. Anyway, south of this encampment there is an area where few have ever been... It is a village of murderous bandits, and treacherous
+2	line	Rasolo	thieves... This is where Laheeb makes his home.
+2	line	Rasolo	He will have hidden his stolen treasure somewhere in that village, I am sure of it. When you find his loot, you will find my gilded cross. Return it to me, and I will reward you with my ring
+2	line	Rasolo	of visibility, so that you may find Damis. Does this seem fair to you?
+2	select	Select an option
+2	option	Yes
+3	line	Player	Not a problem. I'll be back with your cross before you know it.
+3	action	end
+2	option	No
+3	line	Player	Sounds like too much effort to me. I'll find this Damis by myself.
+3	line	Rasolo	As you wish.
+3	action	end
+0	section	Talking to Rasolo after declining to help him
+1	line	Player	Where can I find this Damis again?
+1	line	Rasolo	I have already told you, he is of the shadows. You will see neither him nor his lair without the aid of magic.
+1	line	Rasolo	Well now... perhaps we can help each other out here.
+1	action	above
+0	section	Talking to Rasolo after agreeing to help him
+1	line	Rasolo	Have you retrieved my gilded cross for me yet?
+1	line	Player	No, not yet...
+1	line	Rasolo	Well what seems to be the problem?
+1	select	Select an option
+1	option	Where can I find Laheeb?
+2	line	Player	Where can I find this Laheeb?
+2	line	Rasolo	Well, as a travelling merchant I have roamed these lands for many years...
+2	line	Rasolo	To the far east of here there is an area that is dry, and barren like the desert... it is called...
+2	line	Player	Al Kharid?
+2	line	Rasolo	...Yes, Al Kharid. Now, to the south of Al Kharid there is a passageway, it is called the...
+2	line	Player	Shantay Pass.
+2	line	Rasolo	...Yes. I didn't realise you had travelled there yourself.
+2	line	Rasolo	Anyway, when you have gone through the Shantay Pass, you will find yourself in a hostile desert... You will need to bring water with you to keep your life. Now, to the south-west of this pass, you will find a small
+2	line	Rasolo	village...
+2	line	Player	The Bedabin camp.
+2	line	Rasolo	If you know where Laheeb lives, why did you ask me?
+2	line	Player	I don't. Sorry, please continue.
+2	line	Rasolo	Well, okay then. Anyway, south of this encampment there is an area where few have ever been... It is a village of murderous bandits, and treacherous
+2	line	Rasolo	thieves... This is where Laheeb makes his home.
+2	action	end
+1	option	Can't I just buy your ring?
+2	line	Player	Can't I just buy your ring?
+2	line	Rasolo	No, it is not for sale. Some things are more important than money, and the return of my gilded cross is one of them.
+2	action	other
+1	option	Is Damis near here, then?
+2	line	Player	Is Damis near here, then?
+2	line	Rasolo	You would be surprised to know just how close he is...
+2	action	other
+0	section	Attempting to open Laheeb's chest
+1	box	Your skill as a thief allows you to see some kind of elaborate booby trapped locking mechanism on this chest.
+1	select	Try to open the chest?
+1	option	Yes
+2	cond	Without a lockpick:
+3	box	You will need a lockpick for this lock.
+2	cond	With a lockpick:
+3	action	below
+1	option	No
+2	action	end
+0	section	Picklocking the chest
+1	box	You attempt to pick the first lock...
+1	cond	If successful:
+2	box	...You successfully picked the first lock!
+2	box	You attempt to pick the second lock...
+2	cond	If successful:
+3	box	...You successfully picked the second lock!
+3	box	You attempt to pick the final lock...
+3	cond	If successful:
+4	box	You manage to pick final lock.
+4	action	
+4	box	Inside the chest, hidden under some rags, you find a Gilded Cross.
+3	cond	If unsuccessful:
+4	action	below
+2	cond	If unsuccessful:
+3	action	below
+1	cond	If unsuccessful:
+2	box	...and fail. The locking mechanism has reset itself.
+2	action	
+2	box	Your lock pick snapped while attempting to pick the lock.
+0	section	Opening the chest after successfully unlocking it
+1	cond	If the player lost the cross:
+2	box	Inside the chest, hidden under some rags, you find a Gilded Cross.
+1	cond	If the player still has the cross:
+2	box	You find nothing of interest inside the chest.
+0	section	Talking to Hadley after learning about Damis
+1	select	What would you like to ask about?
+1	option	Ask about Waterfall Quest
+1	option	Ask about Desert Treasure Quest
+2	line	Player	I don't suppose you've ever heard of someone named Damis, have you?
+2	line	Hadley	I heard a rumour many years ago, that there was a warrior by that name who had a secret hideout somewhere in these parts, but I have never seen it myself.
+2	line	Hadley	And why would you be looking for such a criminal element when you could be admiring the tranquil beauty of the waterfall, anyway?
+2	action	end
+0	section	Returning to Rasolo
+1	line	Rasolo	Have you retrieved my gilded cross for me yet?
+1	line	Player	Yes I have!
+1	line	Rasolo	Excellent, excellent. Here, take this ring. While you wear it, you will be able to see the things that live in shadows...
+1	line	Rasolo	And you will be able to find the entrance to Damis' lair.
+1	action	end
+0	section	Talking to Rasolo again
+1	line	Rasolo	So how goes your quest? Did you manage to find the Diamond you were looking for yet?
+1	line	Player	Not yet...
+1	cond	If the player lost the ring of visibility:
+2	line	Player	I lost that ring you gave me...
+2	line	Rasolo	Then by all means, take another. Only a foolish merchant would give away his only stock!
+2	action	end
+1	line	Rasolo	Well, his lair is very close to here. I suggest you look around for it.
+1	action	end
+0	section	Approaching Damis
+1	box	A voice seems to come from the walls around you;
+1	box	'You... do not be... long in this... place...
+1	box	Turn... back now, or... prepare... to meet your... doom...'
+1	line	Damis	You should... have listened to me!
+0	section	Upon defeating his first form
+1	line	Damis	This armour... is for restraint, not... protection...
+1	line	Damis	Now I show... you... my true... power!
+0	section	Fighting Damis
+1	option	Dialogue 1:
+2	line	Damis	I will crush you utterly!
+1	option	Dialogue 2:
+2	line	Damis	You are no match for my power!
+1	option	Dialogue 3:
+2	line	Damis	Taste my blade and feel my wrath!
+1	option	Dialogue 4:
+2	line	Damis	I... am... invincible!
+1	option	Dialogue 5:
+2	line	Damis	You will regret ever coming here!
+1	option	Dialogue 6:
+2	line	Damis	Hah! I fear not your feeble power!
+1	option	Dialogue 7:
+2	line	Damis	Your pathetic skill won't help you now!
+0	section	Blood diamond
+0	section	Entering the Hair of the Dog tavern
+1	line	Roavar	M-my lord Malak, what brings you here?
+1	cond	If the player has not completed The Blood Moon Rises:
+2	line	Malak	Hmm? You know very well that your tithe is due, Roavar. I am here to collect.
+2	line	Roavar	Y-yes of course, sire, but surely your graciousness is too important to perform such menial duties? Is this not Gadderanks job, your most high beneficence?
+2	line	Malak	Indeed it is Roavar, but I cannot find that incompetent fool. And assuming you are not the one who wishes to tell Lord Drakan that his tithe has not been collected, I saw fit to take on the duty myself this time.
+2	line	Roavar	Of course, my lord, I meant no disrespect.
+2	line	Malak	So you have the tithe ready for me?
+2	line	Roavar	Of course, my lord. I trust you will find it all there and in good order.
+2	line	Malak	Hmm... Well, for your sake, you had better hope that indeed it is. The mood I am in for having to come to this wolfen cesspit means any shortfall is coming from you directly.
+2	action	continues
+1	cond	If the player has completed The Blood Moon Rises quest:
+2	line	Malak	Hmm? You know very well that your tithe is due, Roavar. I am here to collect.
+2	line	Roavar	B-but under Lord Sugadinti, the tithes are no longer-
+2	line	Malak	Silence! Lord Drakan may be gone, but you owe a personal debt to me, Roavar, unless you have forgotten?
+2	line	Roavar	Of course, my lord, I meant no disrespect.
+2	line	Malak	So you have the tithe ready for me?
+2	line	Roavar	Of course, my lord. I trust you will find it all there and in good order.
+2	line	Malak	Hmmm... Well, for your sake, you had better hope that indeed it is. The mood I am in for having to come to this wolfen cesspit means any shortfall is coming from you directly.
+2	action	continues
+1	line	Malak	Then again... perhaps this was not a total waste of my time after all.
+1	line	Malak	You there!
+1	line	Player	M-me?
+1	line	Malak	Yes, you. Your bearing suggests you are not one of the usual peasants, and your stench suggests you are not one of these filthy wolfen folk.
+1	line	Malak	Come here, I would like to know what you are doing here.
+1	action	end
+0	section	Talking to Malak
+1	cond	If the player is wearing a Ring of Charos(a):
+2	line	Malak	A human, eh? Don't think that silly little ring of yours will fool me. Give me one good reason why I should not just take you to Lord Drakan now.
+2	action	continues
+1	cond	If the player is wearing a Ring of Charos(a) and has completed The Blood Moon Rises:
+2	line	Malak	A human, eh? Don't think that silly little ring of yours will fool me. Give me one good reason why I should not just kill you right now.
+2	action	continues
+1	cond	If the player is not wearing a Ring of Charos(a):
+2	line	Malak	A human, eh? Give me one good reason why I should not just take you to Lord Drakan now.
+2	action	continues
+1	cond	If the player is not wearing a Ring of Charos(a) and has completed the Blood Moon Rises:
+2	line	Malak	A human, eh? Give me one good reason why I should not just kill you right now.
+2	action	continues
+1	line	Malak	You had better make it a good one too, or you will not survive the night, I'll wager.
+1	select	Select an option
+1	option	I am here to worship Zamorak
+2	line	Player	I am here to worship the almighty Zamorak! Yay! Go Zamorak!
+2	line	Malak	I see. You are a moron. You have probably settled right in with the rest of the idiots in this pathetic excuse for a village.
+2	line	Malak	Unfortunately for you, that is not a good enough reason to explain your presence here.
+2	line	Malak	Now tell me the reason for your coming here, or I will ensure you suffer a horrible fate indeed.
+2	action	other
+1	option	Well, I could tell Sugadinti about you collecting tithes...
+2	line	Player	Well, I could tell Sugadinti about you collecting tithes...
+2	line	Malak	Hah! Most entertaining, human! Lord Sugadinti does not have time for a human like you. Besides, Roavar owes me a personal debt, and I do not intend any new laws to stop me from collecting it.
+2	line	Malak	Now, tell me the reason you are here.
+2	action	other
+1	option	I am here to praise Lord Drakan
+2	line	Player	I am here only to serve the mighty Drakan. Yup, Drakan, he's the man.
+2	cond	If the player has completed Vampyre Slayer:
+3	line	Malak	I see. I would perhaps be more inclined to believe you if I could not smell the death blood of his brother Draynor upon you.
+3	line	Malak	What are you real intentions here?
+3	action	other
+2	cond	If the player has not completed Vampyre Slayer:
+3	line	Malak	Really? That is interesting, that you would want to give your life by tresspassing in this land for such an unbelievable reason.
+3	line	Malak	Now speak, what is your purpose in coming here?
+3	action	other
+1	option	I am here to worship you, oh mighty Malak
+2	line	Player	I came here looking for you, oh mighty Malak, so that I might serve your glory.
+2	line	Malak	Please. Do not think that I am so vain and foolish as to allow you to avoid my question with such obvious sycophancy.
+2	line	Malak	Now tell me the reason behind your being here, or I will ensure that you suffer.
+2	action	other
+1	option	I am here to kill Lord Drakan
+2	line	Player	I am here to kill Lord Drakan, and every stinking one of his vampyre brood!
+2	line	Malak	Hah! Most entertaining, human!
+2	line	Malak	Now tell me the reason you are here, or we shall soon see who will be killing whom.
+2	action	other
+1	option	I am looking for a special Diamond...
+2	line	Player	I am here looking for a special diamond... I have reason to believe it is somewhere in this vicinity, and it is probably in the possession of a warrior of Zamorak.
+2	line	Player	I'm fairly sure it will have some kind of magical aura or something too. I don't suppose you've seen it, or know where it might be?
+2	line	Malak	Interesting... Well perhaps we can come to a little... arrangement, human.
+2	line	Malak	I may have information that may assist you, but you in turn will have to do something for me. What do you say? Do you think we could come to some form of
+2	line	Malak	agreement?
+2	line	Player	Well, what kind of something? No offence, but you're not exactly the trustworthy type...
+2	line	Malak	Ah, you have a healthy sense of paranoia, I see. It is not a particularly unfair request on my part...
+2	line	Malak	All I ask is that you ensure that the current owner of the diamond is killed. For my part, I will let you know his whereabouts, and how exactly to kill him.
+2	line	Malak	When he is dead, you may take the diamond from his corpse and do with it what you will. I have no interest in such baubles.
+2	line	Malak	So what say you? A life for a diamond. As a mark of good faith, I will give you some information free:
+2	line	Malak	The current owner of this diamond is named Dessous.
+2	select	Agree to this arrangement?
+2	option	Yes
+3	line	Player	Well... I can't see any drawback. Okay, I accept your offer. Now tell me what you know.
+3	line	Malak	What I know? Hah! After you have been alive for as long as I, the things I know are enough to fill a library.
+3	line	Malak	I'm afraid you will need to be a little more specific.
+3	select	Select an option
+3	option	Why do you want Dessous dead?
+4	line	Player	I don't see exactly how this bargain benefits you... Why exactly do you want Dessous killed anyway?
+4	line	Malak	That is an impertinent question to demand from myself.
+4	line	Malak	However, if it will help seal our deal, I will let you know some of the details.
+4	cond	If the player has not completed The Blood Moon Rises:
+5	line	Malak	As you may or may not know, myself and my blood kin are the rulers of this land, all serving under Lord Drakan. However, we tend not to die of old age or similar
+5	line	Malak	natural causes, which means that to gain another Lords tithe or land, there often need to be...
+5	action	continues
+4	cond	If the player has completed The Blood Moon Rises:
+5	line	Malak	While there may have been some changes to things around here recently, myself and my blood kin are still the rulers of this land. However, we tend not to die of old age or similar
+5	line	Malak	natural causes, which means that to gain another Lords title or land, there often need to be...
+5	action	continues
+4	line	Malak	Unnatural causes of death involved. Let us just say, that Dessous is in control of some land that I myself would like some say in, and that it is not in my interest to be seen to be responsible for the
+4	line	Malak	death of a fellow Lord.
+4	line	Malak	It would however be extremely advantageous to myself should some random human adventurer take it upon themself to remove this rival for me... Do you understand?
+4	line	Player	Yes... I think so...
+4	line	Malak	Good, we understand each other then. We will both benefit from the death of Dessous.
+4	action	other
+3	option	Where can I find Dessous?
+4	line	Player	Where can I find this Dessous?
+4	line	Malak	He currently resides in a graveyard to the South-East of here. You will not be able to move the gravestone which he lies beneath however, you will need to find some way to
+4	line	Malak	lure him out from his tomb.
+4	line	Player	And how exactly would I go about doing that?
+4	line	Malak	Well, he is a vampyre, so fresh blood would almost certainly entice him out.
+4	line	Malak	However, even though he is a frail and decrepit example of our species, he will be able to kill a weakling human such as yourself extremely easily. Having him in a bloodlust as he does so, will not make
+4	line	Malak	your job any easier.
+4	action	other
+3	option	How can I kill Dessous?
+4	line	Player	So what advice can you give me on killing Dessous?
+4	line	Malak	As ancient and weak as Dessous is, he is still more than a match for the likes of you.
+4	line	Malak	That is, assuming you were to fight him fairly.
+4	line	Malak	My proposal would be for you to even the odds up a little bit...
+4	line	Player	How would I go about doing that?
+4	line	Malak	Well, my plan would be as follows. First, take a silver bar to the man living in the sewers in Draynor. He was an assistant to Count Draynor in some of his...
+4	line	Malak	more interesting experiments many years past. Tell him you need a sacrificial offering pot. He will know what you speak of, it is a unique type of container used in various ancient vampyric ceremonies.
+4	line	Malak	Then take the pot to Entrana and get it blessed by the Head Monk. This will lend the pot some holy power.
+4	line	Malak	If you then bring that silver pot back to me, I will provide you with some fresh blood, to put into it. To that pot of blood, you will add some crushed garlic, and some spice to disguise the smell.
+4	line	Malak	Use that pot of blood upon Dessous' tomb, and he will be unable to resist rising and drinking from it.
+4	line	Malak	The combination of garlic, silver, and blessings from Saradomin will act upon him as a poison, and allow you to kill him.
+4	line	Malak	This is just my suggestion of course, you may ignore it if you wish, although I offer no guarantees of your ability to defeat him otherwise.
+4	line	Malak	Was there anything else you wanted?
+4	action	other
+3	option	Actually, I don't need to know anything.
+4	line	Player	Never mind, I will figure out all I need to know by myself.
+4	line	Malak	As you wish. Come and see me when you have managed to kill Dessous.
+4	action	end
+2	option	No
+3	line	Player	I don't trust you, or anything you say. I'm afraid I have to decline.
+3	line	Malak	As you wish human. I doubt anybody near here knows of the diamond you seek, however.
+3	line	Malak	If you wish to claim it as your own, you have little choice but to accept my bargain. I will wait here until such time as you change your mind.
+3	action	end
+0	section	Talking to Malak after agreeing to kill Dessous
+1	line	Malak	Why are you still here? I notice Dessous still lives.
+1	select	Select an option
+1	option	Where can I find Dessous?
+2	line	Player	Where can I find this Dessous?
+2	line	Malak	He currently resides in a graveyard to the South-East of here. You will not be able to move the gravestone which he lies beneath however, you will need to find some way to
+2	line	Malak	lure him out from his tomb.
+2	line	Player	And how exactly would I go about doing that?
+2	line	Malak	Come and see my when you have prepared a silver ritual pot in the manner I have told you.
+2	line	Malak	I will ensure that you get some fresh blood that you may taint with garlic and spices, to lure our Dessous.
+2	action	end
+1	option	How do I kill Dessous again?
+2	line	Player	How am I supposed to kill Dessous again?
+2	line	Malak	Take a silver bar to the man in the Draynor sewers. He will fashion a ritualistic pot for you, which you should then take to Entrana and get blessed.
+2	line	Malak	When you have done that, come back here and speak to me, I will provide you with some fresh blood which you will then crush some garlic into, and then add some spices to hide the garlic.
+2	line	Malak	In this way, you will be able to lure him from his tomb and he should be sufficiently weakened to be vulnerable to your attacks.
+2	action	end
+1	option	Actually, I don't need to know anything.
+2	action	above
+0	section	Talking to Ruantun
+1	line	Player	Hello.
+1	line	Ruantun	You ssshould not be down here...
+1	line	Player	Are you an assistant to Count Draynor?
+1	line	Ruantun	I usssed to have that honour... Why do you ssseek me?
+1	cond	If the player has a silver bar.
+2	line	Player	I have a silver bar with me, I was wondering if you could make it into a 'sacrificial offering pot' for me?
+2	line	Ruantun	Yesss, of courssse... There you are, put it to good usssse...
+2	action	end
+1	cond	If the player doesn't have a silver bar.
+2	line	Player	I understand that you can make me a 'sacrificial offering pot' if I bring you a bar of silver?
+2	line	Ruantun	And where did you hear thisss?
+2	line	Player	It was from Malak in Canifis.
+2	line	Ruantun	Ah, I sssee... Yesss, I know how to make sssuch an item... It has been many yearsss sssince I have needed to however...
+2	line	Ruantun	It is not my wisssh to quessstion your desssire for sssuch an item. I wasss merely sssurprisssed that one sssuch as you would make sssuch a requessst...
+2	line	Ruantun	I will happily make you thisss pot, but you mussst bring me a bar of sssilver... Alasss, I can no longer collect my own ingredientsss, and mussst remain here...
+2	action	end
+0	section	Using items on him
+1	line	Ruantun	I have no ussse for that...
+1	action	end
+0	section	Talking to the High Priest
+1	line	High Priest	Many greetings. Welcome to our fair island.
+1	line	Player	Hi, I was wondering, can you quickly bless this for me?
+1	line	High Priest	A somewhat strange request, but I see no harm in it. There you go. May Saradomin walk with you.
+1	action	end
+0	section	Talking to the High Priest with a silver pot of your own blood
+1	line	High Priest	Many greetings. Welcome to our fair island.
+1	line	Player	Hi, I was wondering, can you quickly bless this for me?
+1	line	High Priest	A somewhat strange request, but I see no harm in... Wait a moment... is that BLOOD?
+1	line	Player	Erm... yes...
+1	line	High Priest	Why do you want me to bless a pot full of someones blood???
+1	line	Player	Oh, don't worry, it's not 'someones', it's my own!
+1	line	High Priest	I... see... Well it is an unusual thing, but I see no harm in it. Take this, and walk in peace with Saradomin.
+1	action	end
+0	section	Talking to Malak with the blessed pot
+1	line	Player	I found Ruantun in Draynors sewers. He made me this pot, now where can I get some fresh blood to fill it with?
+1	box	Malak cuts you and pours some of your blood into the pot.
+1	line	Player	Ow!
+1	line	Malak	There you go. As fresh as it gets.
+1	line	Player	Thanks for nothing.
+1	line	Malak	Come and speak to me again when you have managed to kill Dessous.
+1	action	end
+0	section	Adding garlic to the blessed pot
+1	box	You add some crushed garlic to the pot.
+0	section	Adding spices to the blessed pot
+1	box	You add some spices to the pot.
+0	section	Using the blessed pot on Dessous's tomb
+1	box	You pour the blood from the pot onto the tomb.
+0	section	Using an empty blessed pot on the tomb
+1	box	There is nothing in the pot to pour onto the grave.
+0	section	When Dessous uses his bat attack
+1	line	Dessous	Hssssssssssss
+0	section	After defeating Dessous
+1	line	Player	Well that's Dessous dead, but where is the Diamond he was supposed to have?
+1	line	Player	If Malak lied to me about it, he is going to pay!
+1	action	end
+0	section	Talking to Malak after defeating Dessous
+1	line	Malak	Ah, the wandering hero returns! I take it you have dispatched poor old Dessous for me?
+1	line	Player	Quit playing games with me, Malak. I want that diamond, and I want it now!
+1	line	Malak	Do not take that tone of voice with me, meat. You should be thankful I have allowed you your life.
+1	line	Malak	Here, take your precious little bauble.
+1	cond	If the player has not completed The Blood Moon Rises:
+2	line	Malak	I will take that silver pot from you as well, humans are not meant to possess such artefacts. Now get out of my sight, our deal is complete, and if I see you here again I will not hesitate to take you to
+2	line	Malak	Lord Drakan.
+2	line	Malak	He will be extremely pleased to meet the murderer of poor Dessous, I suspect.
+2	action	end
+1	cond	If the player has completed The Blood Moon Rises:
+2	line	Malak	I will take that silver pot from you as well, humans are not meant to possess such artefacts. Now get out of my sight, our deal is complete, and if I see you here again I will not hesitate to put an end to
+2	line	Malak	you.
+2	action	end
+0	section	Talking to Malak after obtaining the blood diamond
+1	line	Malak	Be lucky I have let you live, meat. Our deal is done, I wish no further dealing with you.
+1	action	end
+0	section	Talking to Malak after losing the blood diamond
+1	line	Player	Where is the Diamond of Blood? I know you have it!
+1	line	Malak	Do not take that tone of voice with me, meat. Here, take your bauble. I have no use for it.
+1	action	end
+0	section	Ice diamond
+0	section	Talking to the troll child
+1	line	Player	Hello there.
+1	line	Troll child	Waaaaaaa!
+1	box	This troll seems very upset about something. Maybe some sweet food would take his mind off things?
+1	action	end
+0	section	Attempting to go through the gate
+1	box	The bars are frozen tightly shut and a sturdy layer of ice prevents you from slipping through.
+0	section	Giving the troll child an item other than sweet food
+1	line	Troll child	WAAAAAAAA!
+1	box	It doesn't look like that will cheer him up at all...
+1	action	end
+0	section	Giving the troll child sweet food
+1	line	Player	Hey there little troll... Take this and dry those tears...
+1	line	Troll child	(sniff)
+1	action	end
+0	section	Talking to the troll child after giving them sweet food
+1	line	Player	Hello there.
+1	line	Troll child	-sniff- H-hello there.
+1	line	Player	Why so sad, little troll?
+1	line	Troll child	It was the bad man! He hurt my mommy and daddy! He made them all freezey!
+1	line	Player	Bad man...?
+1	line	Troll child	He said it was because they stole his diamond! But they never did! They found it, and didn't know who it belonged to!
+1	line	Troll child	My mommy always told me stealing is wrong, they would never steal from someone!
+1	line	Troll child	Then he did some wavey hand thing and my mommy and daddy got frozified!
+1	line	Player	A diamond you say? Listen, I think I might be able to help your parents, but I need that Diamond in return.
+1	line	Troll child	-sniff- I don't think they really wanted it anyway, they would have given it back to the bad man if he'd asked before freezifying them...
+1	line	Troll child	I give you my promise, that if you unfreeze my mommy and daddy, you can have the stupid diamond.
+1	line	Troll child	Do we have a deal?
+1	select	Select an option
+1	option	Yes
+2	line	Player	Absolutely. Don't worry kid, I'll get your parents back to you safe and sound.
+2	action	end
+1	option	No
+2	line	Player	Sorry, I can't make any promises about that, and I don't think I have the time to waste trying to defrost some stupid ice trolls.
+2	line	Troll child	Waaaaaaa!
+2	action	end
+0	section	Talking to the troll child after agreeing to help
+1	line	Troll child	You didn't free my mommy and daddy yet?
+1	line	Player	Not yet...
+1	line	Troll child	Please try harder! I love my mommy and daddy!
+1	action	end
+0	section	Entering the ice gate for the first time
+1	line	Troll child	Oh, I'm sorry. My mommy says that we ice trolls are so cold we can freeze the air around us when we are upset or angry.
+1	line	Troll child	I'm afraid I must have frozen those gates too much when I was crying, but since you told me you are going to help rescue my mommy and daddy you should be able to squeeze through the bars.
+1	line	Troll child	You are much smaller than most trolls, it should be easy for you!
+1	action	end
+0	section	Entering the ice gate
+1	box	You squeeze through the large icy bars of the gate.
+0	section	Talking to the ice troll past the gate
+1	line	Ice troll	Hur hur hur! Well look here, a puny fleshy human!
+1	line	Ice troll	You should beware of the icy wind that runs through this valley, it will bring a fleshy like you to a cold end indeed!
+1	action	end
+0	section	Trying to enter the cave
+1	box	The entrance to the cave is covered in too much ice to get through.
+0	section	Killing an ice troll
+1	box	A chunk of ice falls away from the cave entrance.
+0	section	When Kamil uses his freezing spell
+1	line	Kamil	Sallamakar Ro!
+0	section	After defeating Kamil
+1	line	Player	Well, that must have been the 'bad man' that the troll kid was on about... His parents must be up ahead somewhere.
+1	action	end
+0	section	Trying to climb the ice ledge without wearing spiked boots
+1	line	Player	I don't think I'll make much headway along that icy slope without some spiked boots...
+1	action	end
+0	section	Passing through the ice gate after the ice ledge
+1	box	You Squeeze through the large icy bars of the gate.
+0	section	Talking to a frozen troll
+1	box	There is a thick layer of ice covering this troll. You will have to find some way of shattering it.
+0	section	Talking to the troll father before freeing the troll mother
+1	line	Troll father	Oh thank you! It was really cold in there! But please, you must free my wife as well! Our son is depending on us!
+1	action	end
+0	section	Talking to the troll mother before freeing the troll father
+1	line	Troll mother	Wow, thanks for breaking me out of that ice! But please, my husband is still trapped in there!
+1	action	end
+0	section	Talking to the troll parents after freeing them
+1	line	Troll father	Phew! Am I glad to be out of that big ice cube! Are you okay too darling?
+1	line	Troll mother	Yes, I thought we were done for! Why ever did that nasty Kamil freeze us up there anyway?
+1	line	Player	He must have been trying to protect his Diamond...
+1	line	Troll father	You mean that diamond I found the other day belonged to him? But why didn't he just ask for it back? It's not like I really want it or anything!
+1	line	Troll father	And how did you know we had that diamond anyway, fleshy?
+1	line	Player	Your son told me. That's why I rescued you, it is very important that I have that diamond...
+1	line	Troll mother	Ooohhhhh, my poor baby! He must have been so worried about us...
+1	line	Troll father	Yes, but he certainly inherited his Dad's smarts!
+1	line	Troll father	If he'd told this fleshy that he had the Diamond and not us, we might never have been rescued!
+1	line	Player	Wait... what? That stupid little troll kid had the diamond all along?
+1	line	Troll mother	Don't you talk about my baby like that!
+1	line	Troll father	Now, now dear, all's well that ends well. We've been freed and this fleshy has certainly earned himself that diamond.
+1	line	Troll father	Let's get out of this terrible place and see our son!
+1	line	Troll child	Mommy! Daddy! You're free!
+1	line	Troll father	That's right son, and it's all thanks to this brave adventurer here. Now, make sure you hand over that diamond he was looking for.
+1	line	Troll father	It has been nothing but trouble for us, let's just get back to our cave and have dinner.
+1	line	Troll mother	That's right son, it's your favorite tonight too! A big plate of raw mackerel!
+1	line	Troll child	RAW MACKEREL! YUMMY!
+1	line	Troll child	Here ya go! Thanks for getting my mom and dad away from the bad man!
+1	line	Player	Don't worry about it, just as long as I don't have to go back into that blizzard.
+1	action	end
+0	section	Talking to the troll father at the ice gate
+1	line	Troll father	Thanks again for freeing me from that ice block! I might be a troll, but it was real uncomfortable in there!
+1	action	end
+0	section	Talking to the troll mother at the ice gate
+1	line	Troll mother	Thanks again for freeing me from that ice block! I don't know what my little snookums would have done without us!
+1	action	end
+0	section	Talking to the troll child after receiving the ice diamond
+1	line	Troll child	Thanks for all your help! I'm surprised you managed to survive the blizzard, being a thin skinned fleshy and all!
+1	line	Player	What can I say? I'm a lot tougher than I look.
+1	action	end
+0	section	Talking to the troll child after losing the ice diamond
+1	line	Player	I lost that diamond of Ice you gave me...
+1	line	Troll child	That's okay, it blew back on an icy wind... It's almost like it wants to stay here! Here, take it back, you've earned it.
+1	action	end
+0	section	The Ancient Pyramid
+0	section	Stranger danger
+1	line	Stranger	You are not worthy of holding that Diamond of [Blood/Shadow/Smoke/Ice]!
+0	section	Upon defeating the stranger
+1	line	Player	I wonder what that was all about?
+1	action	end
+0	section	Talking to Eblis with one diamond
+1	line	Player	I have collected one Diamond so far!
+1	line	Eblis	That is a good start... but Azzanadra is still imprisoned!
+1	line	Player	So can you give me any help on where to find these warriors and their diamonds?
+1	action	above
+0	section	Talking to Eblis with two diamonds
+1	line	Player	I have collected 2 Diamonds so far!
+1	line	Eblis	That is a good start... but Azzanadra is still imprisoned!
+1	line	Player	So can you give me any help on where to find these warriors and their diamonds?
+1	action	above
+0	section	Talking to Eblis with three diamonds
+1	line	Player	I have collected 3 Diamonds so far!
+1	line	Eblis	That is a good start... but Azzanadra is still imprisoned!
+1	line	Player	So can you give me any help on where to find these warriors and their diamonds?
+1	action	above
+0	section	Talking to Eblis with four diamonds
+1	line	Player	So I have all four of these Diamonds of Azzanadra, now what?
+1	line	Eblis	Azzanadra was a Mahjarrat hero. He was unkillable, and the cowardly traitors who stole our lands did not know what to do with him, for his hatred for them was as strong as his magics.
+1	line	Eblis	In the end, they cast a spell upon him, to trap him in the stone structure to the South of here.
+1	line	Eblis	They stole his very life force, the essence of his power, and trapped it within four crystals - the very same Four Diamonds which you have now recovered from the brigands who stole from us.
+1	line	Eblis	The four pillars surrounding the structure are keeping the containment spell intact. By placing a diamond into each, you will breach the magical defences and begin to restore Azzanadra's
+1	line	Eblis	power, and be able to enter the structure.
+1	line	Eblis	Go, place the diamonds, and free my lord Azzanadra!
+1	line	Eblis	The path will be hard, for his prison is full of traps and danger to prevent his rescue, but he will reward you beyond your wildest dreams when freed!
+1	line	Eblis	Quickly... After all these centuries, Lord Azzanadra is nearly free! You must spare no time, place the Diamonds upon the pillars and enter the pyramid so that you may free him!
+1	action	end
+0	section	Talking to Asgarnia with all the diamonds
+1	line	Player	Hello there.
+1	line	Asgarnia Smith	Hello again. How's the treasure hunting going?
+1	line	Player	Well, I've found four diamonds.
+1	line	Asgarnia Smith	What? But you've been gone ages!
+1	line	Asgarnia Smith	C'mon, you can be square with me, you must have found more treasure than just four measly diamonds by now!
+1	line	Player	No, I really haven't.
+1	line	Asgarnia Smith	Hmmm. Well, okay a deal is a deal. Hand two of them over.
+1	line	Player	Actually, I think I'm going to need them to gain access to the real treasure...
+1	line	Asgarnia Smith	REALLY? Great, I love treasure!
+1	line	Asgarnia Smith	Don't worry about two measly diamonds if you think they'll lead to something better!
+1	line	Asgarnia Smith	I don't usually get out of bed for less than a hundred gold bars!
+1	action	end
+0	section	Attempting to replace the diamonds without level 50 Magic
+1	box	You are not a powerful enough mage to breach the protective aura.
+1	box	You need a magic level of at least 50 to enter the Pyramid.
+0	section	Replacing the diamonds
+1	box	The diamond is absorbed into the pillar...
+1	cond	Replacing the last diamond:
+2	box	The force preventing access to the Pyramid has now vanished.
+0	section	Trying to use the passage
+1	box	This passage doesn't seem to lead anywhere...
+0	section	After replacing the diamonds, before going inside
+0	section	Eblis
+1	line	Player	I used the Four Diamonds on the pillars surrounding the pyramid...
+1	line	Eblis	Yes? And what happened?
+1	line	Player	Er... they changed colour.
+1	line	Eblis	Ah, that was the power being re-absorbed back into them. That should have been sufficient to break the magic seal preventing anyone exiting or entering the structure.
+1	line	Eblis	Quickly, you must let Lord Azzanadra know that he is free again after these many years!
+1	line	Eblis	Please, when you have freed Azzanadra, let me know what words he has for his faithful followers...
+1	action	end
+0	section	Asgarnia Smith
+1	line	Player	Hello there.
+1	line	Asgarnia Smith	Hello again, apprentice archaeologist. How's the treasure hunting going?
+1	line	Player	Well... I found four diamonds...
+1	line	Asgarnia Smith	Great! Pass me my share, and it's a good job all around!
+1	line	Player	Um... sorry, I can't.
+1	line	Asgarnia Smith	Huh? You're not trying to break a deal here are ya???
+1	line	Player	No, it's just... There were these weird pillars around this pyramid...
+1	line	Asgarnia Smith	Yes?
+1	line	Player	Um... Well...
+1	line	Player	They kind of... ate the diamonds...
+1	line	Asgarnia Smith	Pyramid columns ate your diamonds?
+1	line	Asgarnia Smith	That's a crazy story kid. Why would you go putting diamonds into them in the first place anyway? Diamonds!
+1	line	Asgarnia Smith	Of all things!
+1	line	Player	Well, I have this feeling there is some better treasure inside that pyramid, and I needed to put the diamonds in to gain entrance.
+1	line	Asgarnia Smith	Well what are you wasting time talking to me for?
+1	line	Asgarnia Smith	Go get me some treasure, pal!
+1	action	end
+0	section	Praying at the altar before talking to Azzanadra
+1	box	This altar seems to do nothing...
+0	section	Talking to Azzanadra
+1	line	Azzanadra	I knew they could not trap me here for long! Well done, friend. Tell me, how goes the war?
+1	line	Player	War?
+1	line	Azzanadra	You do not know of the war for our survival? More time must have passed than I had thought...
+1	line	Azzanadra	Tell me, what news of great Paddewwa? Do the shining spires of Lassar still stand? And what of glorious Annakarl? The fortress is still intact?
+1	line	Player	Er... sorry, I've never heard of them...
+1	line	Azzanadra	No! My lord... what has become of you? I cannot hear your voice anymore!
+1	line	Azzanadra	My thanks to you friend for your help in freeing me from this accursed place, but it seems I have much to do to make amends. If our empire no longer stands, it means that we must have failed my lord...
+1	line	Azzanadra	How long have I been trapped here? Master... have you truly been dispatched from this world?
+1	line	Azzanadra	My friend, for your efforts in freeing me, I offer you the gift of knowledge. We Mahjarrat were once granted powerful ancient magicks by our lord. I now bestow their power upon you.
+1	line	Azzanadra	They will replace the knowledge you previously had, but you may switch between them by praying at the altar in this room at any time. May you use them well.
+1	line	Azzanadra	I trust that we shall meet again, but now I must leave you. Feel free to use the portal I shall create to return here easily in the future!
+1	line	Player	I should go and let Eblis know what's happened here...
+0	section	Post-quest
+0	section	Eblis
+1	line	Eblis	So have you spoken to my Lord Azzanadra yet?
+1	line	Player	Yes I have.
+1	line	Eblis	And what words did he have for his followers?
+1	line	Player	Er.... He didn't really mention you at all, but he did teach me some cool new magic spells.
+1	line	Eblis	It is understandable perhaps... His poor mind must be addled after all of those years of confinement, he would not willingly ignore his followers...
+1	line	Eblis	Anyway, if he has taught you our ancient magics, you may be interested in purchasing an ancient heirloom that was passed down to me. My ancestor fought in the ancient battles using the
+1	line	Eblis	magic of our god. This heirloom will help you with the speed of your spell-casting.
+1	line	Eblis	Normally I could not bear to part with such a priceless relic, but for your help in freeing my Lord Azzanadra, I will be prepared to sell it to you for a mere 80,000 gold.
+1	line	Eblis	Are you interested?
+1	select	Select an option
+1	option	Yes please
+2	cond	If the player has enough gold to purchase it:
+3	line	Eblis	Take care of it, it is the only heirloom from those times I possess, although rumour has it many of our ancient warriors were buried with identical weapons so that they could continue to fight for my Lord in their deaths.
+3	action	end
+2	cond	If the player doesn't have enough gold to purchase it:
+3	line	Eblis	Stranger... Do not abuse my generosity... I cannot possibly sell it for less than 80,000 gold.
+3	line	Eblis	Come back and see me when you have the necessary funds to buy.
+3	action	end
+1	option	No thanks
+2	line	Player	No thanks.
+2	line	Eblis	As you wish. Bear my offer in mind should you ever change your decision, I will remain here.
+2	option	Have you got any symbols of your god?
+3	action	below
+2	option	I'll leave you to it.
+3	line	Player	I'll leave you to it.
+3	action	end
+1	option	Have you got any symbols of your god?
+2	line	Player	Have you got any symbols of your god?
+2	box	Eblis gives you a little signet. Its shape matches the icon you saw on the altar in the pyramid.
+2	action	end
+0	section	After buying his staff
+1	line	Player	Hello again.
+1	line	Eblis	Greetings. I await the return of my Lord Azzanadra and of our god. I do not know why, but I feel this spot has some significance...
+1	action	end
