@@ -116,6 +116,7 @@ constructor(
         val cleared = HashMap<CoordGrid, org.rsmod.game.loc.LocInfo>()
     }
 
+    // transient: the running game; logout ends it and login moves the player out and takes supplies.
     private val games = WeakHashMap<Player, Game>()
 
     override fun ScriptContext.startup() {
