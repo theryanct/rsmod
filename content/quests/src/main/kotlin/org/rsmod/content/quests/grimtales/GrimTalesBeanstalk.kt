@@ -47,6 +47,10 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
+/** Glod's per-player key: [Player.userId] (kept by a relog), or a uid stand-in where unset. */
+private val Player.glodKey: Long
+    get() = runCatching { userId }.getOrElse { -1L - uid.packed }
+
 /**
  * Grim Tales part 4: the magic beans, Glod and the beanstalk (Wiki walkthrough, Transcript; Quest
  * Helper stages 20 / 30 / 40 / 50 and `grim_stalk_state` 1 planted, 2 grown, 3 shrunk).
@@ -245,7 +249,7 @@ constructor(
     /* Glod */
 
     private fun spawnGlod(player: Player) {
-        val key = player.userId
+        val key = player.glodKey
         if (glods[key]?.isSlotAssigned == true) return
         val glod = Npc(npcTypes[GtbNpcs.glod], GLOD_SPAWN)
         npcRepo.add(glod, GLOD_TICKS)
@@ -254,7 +258,7 @@ constructor(
     }
 
     private fun despawnGlod(player: Player) {
-        val glod = glods.remove(player.userId) ?: return
+        val glod = glods.remove(player.glodKey) ?: return
         boosted.remove(glod)
         if (glod.isSlotAssigned) npcRepo.del(glod, Int.MAX_VALUE)
     }
@@ -313,7 +317,7 @@ constructor(
         boosted.remove(event.npc)
         val player = event.hero
         if (player.questState(GRIM_TALES) != STALK) return
-        glods.remove(player.userId)
+        glods.remove(player.glodKey)
         VarPlayerIntMapSetter.set(player, GtbVarBits.giant_dead, 1)
         val at = event.npc.coords
         for ((obj, count) in GLOD_DROPS()) objRepo.add(obj, at, DROP_TICKS, receiver = player, count = count)
