@@ -1,6 +1,7 @@
 package org.rsmod.content.minigames.nmz
 
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -63,14 +64,15 @@ class NightmareZoneTest {
     fun GameTestState.`the chest imbues a salve amulet for 800k points`() =
         runGameTest(NmzRewards::class) {
             val chest = placeLoc("nzone_lobby_chest", CHEST, LocAngle.East)
-            // Two tiles off: the chest's forced approach side (cache opcode 69) is left to the router.
-            player.teleport(CHEST.translate(-2, -2))
+            // South of it: its forced approach side (cache opcode 69, rotated by the map angle East).
+            player.teleport(CHEST.translateZ(-1))
             advance()
             player.setVarp(varp("nzone_rewardpoints"), 800_000)
             player.inv[0] = InvObj(obj("crystalshard_necklace"), 1)
             player.opLoc1(chest)
             advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 15) {
-                "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}"
+                "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}, interaction " +
+                    "${player.interaction}, messages ${client.mapOf<MessageGame, String> { it.message }}"
             }
             advance()
             player.ifButton(component("nzone_rewards:upgrades"), comsub = 0)
@@ -83,13 +85,14 @@ class NightmareZoneTest {
     fun GameTestState.`resources cost their Wiki price`() =
         runGameTest(NmzRewards::class) {
             val chest = placeLoc("nzone_lobby_chest", CHEST, LocAngle.East)
-            // Two tiles off: the chest's forced approach side (cache opcode 69) is left to the router.
-            player.teleport(CHEST.translate(-2, -2))
+            // South of it: its forced approach side (cache opcode 69, rotated by the map angle East).
+            player.teleport(CHEST.translateZ(-1))
             advance()
             player.setVarp(varp("nzone_rewardpoints"), 1_000)
             player.opLoc1(chest)
             advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 15) {
-                "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}"
+                "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}, interaction " +
+                    "${player.interaction}, messages ${client.mapOf<MessageGame, String> { it.message }}"
             }
             advance()
             // Flax (enum 709 index 0, noted), Buy-10 at 75 points each.
@@ -126,6 +129,7 @@ class NightmareZoneTest {
         run {
             allocZoneCollision(at)
             allocZoneCollision(at.translateZ(-1))
+            allocZoneCollision(at.translateZ(1))
             allocZoneCollision(at.translate(-2, -2))
             placeMapLoc(at, findLocTypes { it.internalName == name }.first(), angle = angle)
         }

@@ -11,4 +11,5 @@ dependencies {
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.registry)
     integrationImplementation(projects.content.quests)
+    integrationImplementation(libs.rsprot.api)
 }
