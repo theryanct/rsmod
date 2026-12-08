@@ -79,18 +79,21 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // Out of the keep: "Walking outside the castle".
                 standAt(OUTSIDE, teleport = true, expectDialogue = true)
                 hop(OUTSIDE, MAN_SPOT)
-                idle(2)
+                // Zanik walks after the hops (the tour only answers with her within 8 tiles).
+                idle(8)
                 talk("man2", at = MAN)
                 expectVarbit("dttd_tour_citizens", 1)
                 hop(MAN_SPOT, CHURCH)
-                idle(2)
+                // Zanik walks after the hops (the tour only answers with her within 8 tiles).
+                idle(8)
                 talk("father_aereck", at = AERECK, options = listOf("Bye."))
                 expectVarbit("dttd_tour_priest", 1)
                 hop(CHURCH, GOBLIN_EDGE)
                 standAt(GOBLINS, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_tour_goblins", 1)
                 hop(GOBLINS, SHOP_DOOR)
-                idle(2)
+                // Zanik walks after the hops (the tour only answers with her within 8 tiles).
+                idle(8)
                 talk("generalshopkeeper1", at = SHOPKEEPER, options = listOf("Yes please. What are you selling?"))
                 expectVarbit("dttd_tour_shop", 1)
                 idle(1)
