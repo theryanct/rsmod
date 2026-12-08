@@ -136,6 +136,7 @@ import org.rsmod.content.quests.wanted.Wanted.Companion.WANTED
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
+import org.rsmod.content.quests.grimtales.GrimTales.Companion.GRIM_TALES
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.content.quests.witchspotion.WitchsPotion.Companion.WITCHS_POTION
 import org.rsmod.content.quests.writingsonthewall.WritingsOnTheWall.Companion.WRITINGS_ON_THE_WALL
@@ -207,6 +208,7 @@ public object BuiltQuests {
             GIANT_DWARF,
             GOBLIN_DIPLOMACY,
             GRAND_TREE,
+            GRIM_TALES,
             HAND_IN_THE_SAND,
             HAUNTED_MINE,
             HAZEEL_CULT,
