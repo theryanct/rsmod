@@ -124,7 +124,7 @@ constructor(
             onOpLocU(DtBloodLocs.tomb, obj()) { pour(form) }
         }
         onOpNpcU(DtBloodNpcs.ruantun, DtBloodObjs.silver_bar) { talkRuantun(it.npc) }
-        onEvent<NpcKilledEvent> { if (npc.type.id == DtBloodNpcs.dessous.id) dessousKilled(hero) }
+        onEvent<NpcKilledEvent> { if (npc.type.id == DtBloodNpcs.dessous.id) dessousKilled(hero, npc) }
     }
 
     private val ProtectedAccess.state: Int
@@ -300,10 +300,12 @@ constructor(
         summoned[player.uid.packed] = dessous
     }
 
-    private fun dessousKilled(player: Player) {
-        val npc = summoned.remove(player.uid.packed)
+    private fun dessousKilled(player: Player, npc: Npc) {
+        // Keyed by the summoner's slot uid, which a relog changes: the killer's own vars decide
+        // the credit (a Dessous is only ever summoned by a player on this step).
+        summoned.values.remove(npc)
         val blood = player.vars[DtBloodVarBits.blood]
-        if (npc == null || blood !in AGREED..ASKED) return
+        if (blood !in AGREED..ASKED || player.questState(DESERT_TREASURE) !in FIND_DIAMONDS until COMPLETE) return
         VarPlayerIntMapSetter.set(player, DtBloodVarBits.blood, DESSOUS_DEAD)
         launcher.launch(player) { play(null, "After defeating Dessous") }
     }
