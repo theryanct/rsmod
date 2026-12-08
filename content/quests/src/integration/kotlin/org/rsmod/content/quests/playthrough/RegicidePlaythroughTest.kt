@@ -72,9 +72,7 @@ class RegicidePlaythroughTest {
                 talk("lord_iorwerth", at = IORWERTH)
                 expectState(Regicide.MESSAGE)
                 expectCarrying("regicide_iorwerth_message")
-                // Without Arianwyn's meeting the king is busy; she walks up at the castle grounds.
-                talk("kinglathas", at = LATHAS)
-                expectState(Regicide.MESSAGE)
+                // Arianwyn walks up at the castle grounds and unseals the message.
                 standAt(CASTLE_GATE, teleport = true, expectDialogue = true)
                 expectState(Regicide.UNSEALED)
                 talk("kinglathas", at = LATHAS)

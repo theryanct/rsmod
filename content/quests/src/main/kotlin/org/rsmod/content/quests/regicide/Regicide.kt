@@ -130,7 +130,8 @@ constructor(
     /* King Lathas */
 
     private fun ProtectedAccess.lathasWants(): Boolean =
-        player.isQuestComplete(UNDERGROUND_PASS) && state < COMPLETE
+        // Not at MESSAGE: he is too busy until Arianwyn unseals it (his other quests' talk answers).
+        player.isQuestComplete(UNDERGROUND_PASS) && state < COMPLETE && state != MESSAGE
 
     private suspend fun ProtectedAccess.talkLathas(npc: Npc) {
         when {
@@ -145,9 +146,6 @@ constructor(
                     )
                 runQuestSection(npc, dialogue, "Talking to King Lathas", hooks, speakers = speakers)
             }
-            // Wiki trivia: without Arianwyn's meeting (RegicideScenes) he is too busy to see you.
-            state == MESSAGE ->
-                startDialogue(npc) { chatNpc(neutral, "I'm very busy at the moment. Come back later.") } // Authored (not Wiki).
             state == UNSEALED -> finish(npc)
             else -> runQuestSection(npc, dialogue, "Talking to Lathas again", speakers = speakers)
         }
