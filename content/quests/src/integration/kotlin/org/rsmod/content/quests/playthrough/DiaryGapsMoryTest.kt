@@ -55,7 +55,7 @@ class DiaryGapsMoryTest {
         standAt(HOLLOW_TREE.translate(-1, 0), teleport = true)
         locOp("hollow_tree", "Chop down", near = HOLLOW_TREE, radius = 1)
         idle(30)
-        expectCarrying("bark")
+        expectCarrying("hollow_bark")
         expectBits(1L shl 14)
     }
 
