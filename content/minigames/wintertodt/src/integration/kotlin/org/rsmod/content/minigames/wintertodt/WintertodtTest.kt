@@ -49,9 +49,9 @@ class WintertodtTest {
             advance(ticks = 105) // The 60-second wait (100 ticks) before the round.
             player.clearInv()
             player.inv[0] = InvObj(obj("tinderbox"))
-            // A few tiles off, so the route picks a side it may use: hugging the loc's west edge
-            // answered "I can't reach that!" (CI 48117086804; 3x3 locs, the cart has forceapproach).
-            player.teleport(SW_BRAZIER.translate(-3, 1))
+            // South edge: from the west the reach check refused twice (CI 48117086804, 48124454032);
+            // world: a WALL_EAST flag on the west tile would do that (rectangle reach).
+            player.teleport(SW_BRAZIER.translate(1, -1))
             advance(ticks = 1)
             val xp = player.statMap.getFineXP(stats.firemaking)
             player.opLoc1(brazier)
@@ -83,7 +83,8 @@ class WintertodtTest {
         runGameTest(WintertodtScript::class) {
             allocArea()
             val cart = placeOnce(CART, locType("wint_reward_pile"))
-            player.teleport(CART.translate(1, -3)) // Off the cart, as the brazier test.
+            // forceapproach 27 = N|E|W blocked: only the south side reaches (world, CI 48124454032).
+            player.teleport(CART.translate(1, -1))
             advance(ticks = 1)
             player.clearInv()
             player.setVarBit(WintVarBits.reward_pool, 3)
