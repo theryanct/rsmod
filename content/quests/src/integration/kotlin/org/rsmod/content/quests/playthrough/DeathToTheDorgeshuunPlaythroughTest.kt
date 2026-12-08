@@ -111,18 +111,14 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 idle(8)
                 talk("generalshopkeeper1", at = SHOPKEEPER, options = listOf("Yes please. What are you selling?"))
                 expectVarbit("dttd_tour_shop", 1)
+                expectNotHeard("Zanik has gone back to the Lumbridge Castle cellar.") // CI 48125243199
                 idle(1)
                 talk("dttd_zanik_follower", options = listOf("Have you seen enough of Lumbridge yet?", "Yes please!"))
                 expectState(DeathToTheDorgeshuun.TOLD_MARK)
                 idle(2)
 
                 // 4: the H.A.M. hideout: the deacon, Johanhus, the rubble, the trapdoor.
-                // The mark chat leaves the player beside Zanik (CI 48113056305: 3236,3230, she never
-                // reached the shop); a hop from the shop door was one long jump, and the tour's teleport
-                // check sent her home (step 84). Start the hops where the chat ends.
-                standAt(BY_ZANIK, teleport = true)
-                expectNpc("dttd_zanik_follower", near = BY_ZANIK, radius = 6) // bisect: before the hops
-                hop(BY_ZANIK, HAM_TOP)
+                hop(SHOP_DOOR, HAM_TOP)
                 idle(4)
                 expectNpc("dttd_zanik_follower", near = HAM_TOP, radius = 8) // bisect (CI 48083871437 step 91)
                 locOp("osf_trapdoor_closed", "Open", near = HAM_TRAPDOOR)
@@ -268,8 +264,6 @@ class DeathToTheDorgeshuunPlaythroughTest {
         val GOBLINS = CoordGrid(3241, 3244, 0)
         val SHOP_DOOR = CoordGrid(3213, 3246, 0)
         val SHOPKEEPER = CoordGrid(3209, 3247, 0)
-        /** Where talking to Zanik after the shop leaves the player (CI 48113056305). */
-        val BY_ZANIK = CoordGrid(3236, 3230, 0)
         val HAM_TOP = CoordGrid(3166, 3251, 0)
         val HAM_TRAPDOOR = CoordGrid(3166, 3252, 0)
         val HAM_INSIDE = CoordGrid(3149, 9652, 0)
@@ -318,5 +312,8 @@ private fun PlaythroughBuilder.hop(from: CoordGrid, to: CoordGrid) {
         val x = from.x + (to.x - from.x) * i / steps
         val z = from.z + (to.z - from.z) * i / steps
         standAt(CoordGrid(x, z, to.level), teleport = true)
+        // A follower walks: give her a moment each leg so she keeps up (CI 48125243199: Zanik was
+        // left behind at 3236,3231 and the next long jump sent her back to the cellar).
+        idle(2)
     }
 }
