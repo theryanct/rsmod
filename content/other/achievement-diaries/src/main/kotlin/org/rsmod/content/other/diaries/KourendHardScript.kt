@@ -112,6 +112,8 @@ constructor(
         if (npc.type.name == WYRM && c.x in 1240..1380 && c.z in 10140..10270) {
             diaries.complete(hero, DiaryTask.KourendWyrm)
         }
+        // Kourend & Kebos Elite: "Defeat Skotizo in the Catacombs of Kourend." (his lair, content/bosses).
+        if (npc.type.internalName == SKOTIZO) diaries.complete(hero, DiaryTask.KourendSkotizo)
         // Kourend & Kebos Elite: "Kill a Hydra in the Karuulm Slayer Dungeon." (same dungeon bounds)
         if (npc.type.name == HYDRA && c.x in 1240..1380 && c.z in 10140..10270) {
             diaries.complete(hero, DiaryTask.KourendHydra)
@@ -130,6 +132,7 @@ constructor(
         const val SHAMAN = "Lizardman shaman"
         const val WYRM = "Wyrm"
         const val HYDRA = "Hydra"
+        const val SKOTIZO = "cata_boss"
 
         /** Transcript:Elise, "Hard tasks completed". */
         internal val KOUREND_HARD_CLAIM by lazy {
