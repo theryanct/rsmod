@@ -6,7 +6,9 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.pets.PetHooks
 import org.rsmod.content.other.pets.Pets
+import org.rsmod.content.other.pets.petKey
 import org.rsmod.content.quests.gertrudescat.GertrudesCat
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.ratcatchers.RatPits
@@ -55,6 +57,14 @@ class RatcatchersPlaythroughTest {
                     check(cats.size == 1) {
                         "growncats after relog: ${cats.map { "${it.slotId}@${it.coords} del=${it.lifecycleDelCycle}" }}; " +
                             "player slot ${player.slotId} uid ${player.uid.packed} at ${player.coords}"
+                    }
+                    // Diagnostic (CI 48105264881: Chase said "This is not your pet."): the follower map
+                    // must hold this cat under the player's pet key after the relog.
+                    val owned = PetHooks.follower(player)
+                    check(owned === cats.single()) {
+                        "cat not the player's follower after relog: follower=${owned?.let { "${it.slotId}@${it.coords}" }} " +
+                            "cat=${cats.single().slotId}; userId=${runCatching { player.userId }.getOrNull()} " +
+                            "petKey=${player.petKey} uid=${player.uid.packed}"
                     }
                 }
                 pinRandom(0) // the cat's catch roll: 0 catches it
@@ -271,7 +281,7 @@ class RatcatchersPlaythroughTest {
                     if (page == 4) ifButton("ratcatcher_flute:rc_flute_up_octave")
                     ifButton("ratcatcher_flute:rc_flute_$note")
                     if (page == 4) ifButton("ratcatcher_flute:rc_flute_up_octave")
-                    if (page < 7) ifButton("ratcatcher_flute:rc_flute_next_layer")
+                    if (page < 7) ifButton("ratcatcher_flute:rc_flute_next_note") // next_layer is its graphic (if1 type 0)
                 }
                 expectVarbit("vc_note5", 127)
                 ifButton("ratcatcher_flute:rc_flute_play")
