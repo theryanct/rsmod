@@ -1000,6 +1000,11 @@ coords = '0_48_138_40_25'
 npc = 'slayer_gryphon_2'
 coords = '0_48_138_41_43'
 
+# Madam Sikaro, Voidwaker reassembly (MadamSikaro; Wiki map pin 3175,10040, Ferox Enclave Dungeon).
+[[spawn]]
+npc = 'wbr_voidwakermaker'
+coords = '0_49_156_39_56'
+
 [[spawn]]
 npc = 'slayer_gryphon_1'
 coords = '0_48_138_44_37'
