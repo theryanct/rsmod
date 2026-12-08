@@ -1,7 +1,7 @@
 package org.rsmod.content.quests.fremennikisles
 
 import jakarta.inject.Inject
-import org.rsmod.api.config.refs.constants
+import org.rsmod.api.config.constants
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
