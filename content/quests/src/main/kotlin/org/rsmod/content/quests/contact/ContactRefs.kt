@@ -69,8 +69,8 @@ internal object ContactObjs : ObjReferences() {
     val kerises: List<ObjType> by lazy { listOf(keris) + kerisPoisoned }
 
     /** Lights the scarab traps and the Giant Scarab can put out (Wiki: even bullseye lanterns). */
-    val doused: Map<ObjType, ObjType> =
-        mapOf(
+    private val dousedPairs =
+        listOf(
             find("lit_candle") to find("unlit_candle"),
             find("lit_black_candle") to find("unlit_black_candle"),
             torch_lit to torch_unlit,
@@ -82,6 +82,9 @@ internal object ContactObjs : ObjReferences() {
             find("tog_sapphire_lantern_lit") to find("tog_sapphire_lantern_unlit"),
             find("cave_goblin_mining_helmet_lit") to find("cave_goblin_mining_helmet_unlit"),
         )
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val doused: Map<ObjType, ObjType> by lazy { dousedPairs.toMap() }
 
     /** Lights that never go out (Wiki "Contact!": Kandarin headgear, a bruma torch, the cape). */
     val permanent: List<ObjType> =
