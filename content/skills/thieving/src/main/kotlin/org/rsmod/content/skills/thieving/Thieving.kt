@@ -253,6 +253,8 @@ constructor(
             if (name == "martin the master gardener") diaries.complete(player, DiaryTask.LumbPickpocketMartin)
             // Western Hard: "Pickpocket a Gnome." (anywhere; the Gnome and Gnome woman rows)
             if (name == "gnome" || name == "gnome woman") diaries.complete(player, DiaryTask.WesternGnomePickpocket)
+            // Ardougne Elite: "Pickpocket a Hero." (anywhere)
+            if (name == "hero") diaries.complete(player, DiaryTask.ArdyPickpocketHero)
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }

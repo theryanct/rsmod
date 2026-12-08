@@ -268,6 +268,12 @@ constructor(
         // Varrock Easy: "Spin a bowl on the pottery wheel and fire it in the oven in Barbarian
         // Village." (the firing completes it; the oven is at 3084,3407).
         val c = player.coords
+        // Ardougne Elite rune crossbow, part 0: the crossbow string spun on the Witchaven wheel
+        // (Quest Helper ArdougneElite's witchaven zone, 2728-2736 x 3273-3280).
+        if (recipe.station == Station.Spin && recipe.product == "xbows_crossbow_string" && c.level == 0 &&
+            c.x in 2728..2736 && c.z in 3273..3280) {
+            diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = 0, parts = 4)
+        }
         // Fremennik Easy: "Craft a tiara from scratch in Rellekka." Simplified: crafted at Rellekka's
         // furnace (2616,3666); the silver's mining and smelting aren't tracked.
         if (recipe.station == Station.Furnace && recipe.product == "tiara" && c.x in 2600..2640 && c.z in 3650..3690) {

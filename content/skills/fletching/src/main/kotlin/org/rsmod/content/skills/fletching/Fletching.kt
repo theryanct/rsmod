@@ -96,6 +96,26 @@ constructor(
     }
 
     /**
+     * Ardougne Elite: "Make a rune crossbow yourself from scratch within Witchaven or Yanille." Parts
+     * 2-3 of the 4-part mask (a counted slot holds 4 bits): the yew stock and the strung crossbow,
+     * each in Witchaven or Yanille (Quest Helper ArdougneElite's zones). Crafting spins the string
+     * (part 0) and Smithing the limbs (part 1); the unstrung assembly between is not located.
+     */
+    private fun ProtectedAccess.ardougneRuneCrossbowStep(product: String) {
+        val part =
+            when (product) {
+                "xbows_crossbow_stock_yew" -> 2
+                "xbows_crossbow_runite" -> 3
+                else -> return
+            }
+        val c = player.coords
+        val yanille = c.x in 2540..2619 && c.z in 3075..3109
+        val witchaven = c.x in 2728..2736 && c.z in 3273..3280
+        if (c.level != 0 || !(yanille || witchaven)) return
+        diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = part, parts = 4)
+    }
+
+    /**
      * Varrock Elite: "Smith and fletch ten rune darts within Varrock." Part 1: ten rune darts (one
      * fletch makes up to ten) fletched in Varrock (authored bounds 3175-3290 x 3380-3510, as
      * Varrock Hard's yews) after the tips were smithed there (Smithing, part 0).
@@ -267,6 +287,7 @@ constructor(
             diaries.complete(player, DiaryTask.KandarinMapleShortbow)
         }
         seersYewLongbowStep(recipe.product)
+        ardougneRuneCrossbowStep(recipe.product)
         invAdd(inv, product, made)
         // After the add: the ten darts are counted from the inventory (CI 48015455934).
         varrockRuneDartStep(recipe.product)
