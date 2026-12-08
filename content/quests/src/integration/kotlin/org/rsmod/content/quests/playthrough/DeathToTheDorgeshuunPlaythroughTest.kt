@@ -117,8 +117,13 @@ class DeathToTheDorgeshuunPlaythroughTest {
 
                 // 4: the H.A.M. hideout: the deacon, Johanhus, the rubble, the trapdoor.
                 hop(SHOP_DOOR, HAM_TOP)
+                idle(4)
+                expectNpc("dttd_zanik_follower", near = HAM_TOP, radius = 8) // bisect (CI 48083871437 step 91)
                 locOp("osf_trapdoor_closed", "Open", near = HAM_TRAPDOOR)
                 idle(3)
+                standAt(HAM_INSIDE, teleport = true)
+                idle(4)
+                expectNpc("dttd_zanik_follower", near = HAM_INSIDE, radius = 8) // bisect: through the trapdoor
                 hop(HAM_INSIDE, NEAR_JOHANHUS)
                 // Zanik walks after the hops (a follower within 10 tiles walks, not teleports); Johanhus
                 // only takes the quest line with her within 8 (zanikInHideout).
