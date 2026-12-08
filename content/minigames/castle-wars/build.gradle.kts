@@ -15,4 +15,6 @@ dependencies {
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.spells)
+    integrationImplementation(projects.engine.events)
 }

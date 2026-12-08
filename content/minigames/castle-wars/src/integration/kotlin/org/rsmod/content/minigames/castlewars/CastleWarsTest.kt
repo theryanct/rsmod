@@ -12,6 +12,9 @@ import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.spells.events.CastleWarsBarrageEvent
+import org.rsmod.api.spells.events.SpellHitEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.factory.npcTypeFactory
 import org.rsmod.api.testing.scope.GameTestScope
@@ -27,6 +30,8 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Castle Wars, slice A (Wiki "Castle Wars"): the lobby portals, the waiting room, the 20-minute
@@ -133,6 +138,74 @@ class CastleWarsTest {
             assertNull(player.worn[Wearpos.Back.slot])
         }
 
+    @Test
+    fun GameTestState.`taking the Zamorak standard home scores and pays a shut-out win`() =
+        runGameTest(CastleWarsScript::class) {
+            startSaradominGame()
+            val sword = firstObjType { it.internalName == "rune_sword" }
+            player.worn[Wearpos.RightHand.slot] = InvObj(sword)
+
+            allocZoneCollision(ZAM_STANDARD)
+            player.placeAt(ZAM_STANDARD.translate(1, 0))
+            advance(ticks = 1)
+            player.opLoc1(placeMapLoc(ZAM_STANDARD, locType("castlewars_zamorak_banner+stand")))
+            advance(ticks = 3)
+            val banner = firstObjType { it.internalName == "castlewars_zamorak_banner" }
+            assertEquals(banner.id, player.worn[Wearpos.RightHand.slot]?.id) { "no banner" }
+            assertEquals(1, player.inv.count(sword)) { "the sword didn't go to the pack" }
+
+            allocZoneCollision(SARA_STANDARD)
+            player.placeAt(SARA_STANDARD.translate(-1, 0))
+            advance(ticks = 1)
+            player.opLoc1(placeMapLoc(SARA_STANDARD, locType("castlewars_saradomin_banner+stand")))
+            advance(ticks = 3)
+            assertNull(player.worn[Wearpos.RightHand.slot]) { "banner kept after scoring" }
+
+            player.placeAt(SARA_RESPAWN)
+            advance(ticks = GAME_TICKS)
+            // 1-0: a shut-out win, 3 tickets at 1x.
+            assertEquals(3, player.inv.count(ticket()))
+        }
+
+    @Test
+    fun GameTestState.`an Ice Barrage on an opponent fires the Castle Wars barrage event`() =
+        runGameTest(CastleWarsScript::class, BarrageRecorder::class) {
+            BarrageRecorder.seen.clear()
+            startSaradominGame()
+            val spot = CastleWarsScript.Team.Zamorak.guardSpotsForTest().first()
+            val opponent =
+                npcRepo.findAll(org.rsmod.map.zone.ZoneKey.from(spot), 1).first {
+                    it.type.internalName == "zamorak_mage"
+                }
+            val barrage = firstObjType { it.internalName == "94_ice_barrage" }
+            val blast = firstObjType { it.internalName == "59_fire_blast" }
+            eventBus.publish(SpellHitEvent(player, opponent, blast))
+            assertEquals(0, BarrageRecorder.seen.size) { "a fire blast counted" }
+            eventBus.publish(SpellHitEvent(player, opponent, barrage))
+            assertEquals(1, BarrageRecorder.seen.size)
+        }
+
+    class BarrageRecorder : PluginScript() {
+        override fun ScriptContext.startup() {
+            onEvent<CastleWarsBarrageEvent> { seen += this }
+        }
+
+        companion object {
+            val seen = ArrayList<CastleWarsBarrageEvent>()
+        }
+    }
+
+    private fun GameTestScope.startSaradominGame() {
+        joinSaradomin()
+        allocZoneCollision(SARA_RESPAWN)
+        for (spot in CastleWarsScript.Team.Zamorak.guardSpotsForTest()) allocZoneCollision(spot)
+        advance(ticks = WAIT_TICKS + 1)
+        assertEquals(SARA_RESPAWN, player.coords)
+    }
+
+    private fun GameTestScope.locType(name: String) =
+        findLocTypes { it.internalName == name }.first()
+
     private fun GameTestScope.cloak(): UnpackedObjType = firstObjType {
         it.internalName == "castlewars_cloak_saradomin"
     }
@@ -169,6 +242,11 @@ class CastleWarsTest {
         val PORTAL_STAND = CoordGrid(2438, 3096, 0)
         /** The open field between the castles. */
         val ARENA = CoordGrid(2400, 3104, 0)
+        val SARA_STANDARD = CoordGrid(2429, 3074, 3)
+        val ZAM_STANDARD = CoordGrid(2370, 3133, 3)
+
+        fun CastleWarsScript.Team.guardSpotsForTest(): List<CoordGrid> =
+            with(CastleWarsScript.Companion) { guardSpots() }
 
         val enemy =
             npcTypeFactory.create {

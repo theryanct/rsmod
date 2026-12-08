@@ -2,18 +2,27 @@ package org.rsmod.content.minigames.castlewars
 
 import jakarta.inject.Inject
 import java.util.WeakHashMap
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.spells.events.CastleWarsBarrageEvent
+import org.rsmod.api.spells.events.SpellHitEvent
+import org.rsmod.events.EventBus
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
@@ -36,9 +45,14 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   stays free (Ryan's call; tickets are shown, harmless).
  * - Leaving (the portals, logging out, or getting out of the area any other way) ends the game
  *   without tickets; the cloak is taken back.
+ * - Flags: Capture on the enemy standard (its roof) wields its banner; Capture on your own standard
+ *   while carrying it scores. Dying, leaving or the game ending puts the banner back.
+ * - Opponents: four Battle mages of the other god (aggressive, Mage Arena's) guard their castle and
+ *   the field. They don't take your flag (solo), so a game you score in is a shut-out win.
+ * - Ardougne Elite: an Ice Barrage landing on one of them publishes [CastleWarsBarrageEvent].
  *
- * Not yet: flags and score, npc opponents, the Ardougne Elite barrage, barricades, tunnels, rocks,
- * the catapult, bandages and the supply tables, the overlays.
+ * Not yet: the standards' empty-stand look while carried, barricades, tunnels, rocks, the catapult,
+ * bandages and the supply tables, the overlays.
  */
 class CastleWarsScript
 @Inject
@@ -46,15 +60,39 @@ constructor(
     private val objTypes: ObjTypeList,
     private val collision: CollisionFlagMap,
     private val playerDeath: PlayerDeath,
+    private val npcRepo: NpcRepository,
+    private val npcTypes: NpcTypeList,
+    private val eventBus: EventBus,
 ) : PluginScript() {
     internal enum class Team(
         val waiting: CoordGrid,
         val respawn: CoordGrid,
         val cloak: () -> Int,
         val godName: String,
+        /** The banner obj a player carries away from this team's standard. */
+        val banner: () -> Int,
+        /** The npc type this team fields against a solo player of the other team. */
+        val soldier: () -> Int,
     ) {
-        Saradomin(SARA_WAITING, SARA_RESPAWN, { CwObjs.cloak_saradomin.id }, "Saradomin"),
-        Zamorak(ZAM_WAITING, ZAM_RESPAWN, { CwObjs.cloak_zamorak.id }, "Zamorak"),
+        Saradomin(
+            SARA_WAITING,
+            SARA_RESPAWN,
+            { CwObjs.cloak_saradomin.id },
+            "Saradomin",
+            { CwObjs.banner_saradomin.id },
+            { CwNpcs.saradomin_mage.id },
+        ),
+        Zamorak(
+            ZAM_WAITING,
+            ZAM_RESPAWN,
+            { CwObjs.cloak_zamorak.id },
+            "Zamorak",
+            { CwObjs.banner_zamorak.id },
+            { CwNpcs.zamorak_mage.id },
+        );
+
+        val enemy: Team
+            get() = if (this == Saradomin) Zamorak else Saradomin
     }
 
     internal class Game(val team: Team) {
@@ -63,6 +101,9 @@ constructor(
         var playedTicks = 0
         var score = 0
         var enemyScore = 0
+        /** The player carries the enemy banner. */
+        var carrying = false
+        val opponents = ArrayList<Npc>()
     }
 
     private val games = WeakHashMap<Player, Game>()
@@ -75,6 +116,9 @@ constructor(
         onOpLoc1(CwLocs.zamorak_exit) { leave("You leave the waiting room.") }
         onOpLoc1(CwLocs.saradomin_quit) { leave("You leave the game.") }
         onOpLoc1(CwLocs.zamorak_quit) { leave("You leave the game.") }
+        onOpLoc1(CwLocs.saradomin_standard) { standard(Team.Saradomin) }
+        onOpLoc1(CwLocs.zamorak_standard) { standard(Team.Zamorak) }
+        onEvent<SpellHitEvent> { barrageHit(caster, target, spell.id) }
         onPlayerSoftTimer(CwTimers.tick) { player.gameTick() }
         onPlayerLogout { player.logoutGame() }
         onPlayerLogin { player.loginCleanup() }
@@ -85,6 +129,7 @@ constructor(
 
     private fun respawnFor(player: Player): CoordGrid? {
         val game = games[player] ?: return null
+        if (game.carrying) dropBanner(player, game)
         return walkable(if (game.playing) game.team.respawn else game.team.waiting)
     }
 
@@ -130,8 +175,59 @@ constructor(
     private fun isFood(obj: InvObj): Boolean =
         objTypes[obj].iop.any { it.equals("Eat", ignoreCase = true) }
 
+    /**
+     * Capture on a standard: the enemy's takes its banner (wielded, Wiki "Flag holding"); your own,
+     * while carrying the enemy banner, scores a point and puts that banner back on its stand.
+     */
+    private fun ProtectedAccess.standard(owner: Team) {
+        val game = games[player]
+        if (game == null || !game.playing) {
+            mes("You can only do that during a game.")
+            return
+        }
+        if (owner == game.team) {
+            if (!game.carrying) {
+                mes("Bring the ${owner.enemy.godName} standard here to score.")
+                return
+            }
+            dropBanner(player, game)
+            game.score++
+            val score = "${game.team.godName} ${game.score} - ${game.enemyScore}"
+            mes("You capture the ${owner.enemy.godName} standard! $score.")
+            return
+        }
+        if (game.carrying) {
+            mes("You're already carrying their standard.")
+            return
+        }
+        val hands = listOf(Wearpos.RightHand.slot, Wearpos.LeftHand.slot)
+        val held = hands.count { player.worn[it] != null }
+        if (player.inv.count { it == null } < held) {
+            mes("You need free inventory space to hold the standard.")
+            return
+        }
+        for (slot in hands) {
+            val obj = player.worn[slot] ?: continue
+            player.worn[slot] = null
+            val free = player.inv.indexOfFirst { it == null }
+            player.inv[free] = obj
+        }
+        player.worn[Wearpos.RightHand.slot] = InvObj(owner.banner(), 1)
+        game.carrying = true
+        mes("You take the ${owner.godName} standard! Take it back to your own.")
+    }
+
+    /** Castle Wars' Ardougne Elite barrage: an Ice Barrage landing on an opponent in a game. */
+    private fun barrageHit(caster: Player, target: PathingEntity, spell: Int) {
+        if (spell != objs.spell_ice_barrage.id) return
+        val game = games[caster] ?: return
+        if (!game.playing || target !is Npc || target !in game.opponents) return
+        eventBus.publish(CastleWarsBarrageEvent(caster, target))
+    }
+
     private fun ProtectedAccess.leave(message: String) {
         val game = games.remove(player)
+        if (game != null) endOpponents(player, game)
         takeCloaks(player)
         telejump(walkable(LOBBY))
         if (game != null) mes(message)
@@ -141,6 +237,7 @@ constructor(
         val game = games[this] ?: return clearSoftTimer(CwTimers.tick)
         if (!coords.inCastleWars()) {
             games.remove(this)
+            endOpponents(this, game)
             takeCloaks(this)
             clearSoftTimer(CwTimers.tick)
             mes("You have left Castle Wars.")
@@ -163,11 +260,18 @@ constructor(
         game.playing = true
         game.playedTicks = 0
         PathingEntityCommon.teleport(this, collision, walkable(game.team.respawn))
+        val enemy = game.team.enemy
+        for (spot in enemy.guardSpots()) {
+            val npc = Npc(npcTypes[enemy.soldier()], walkable(spot))
+            npcRepo.add(npc, GAME_TICKS + MINUTE)
+            game.opponents += npc
+        }
         mes("The game has begun! Take the enemy standard back to your own.")
     }
 
     private fun Player.endGame(game: Game) {
         games.remove(this)
+        endOpponents(this, game)
         clearSoftTimer(CwTimers.tick)
         takeCloaks(this)
         PathingEntityCommon.teleport(this, collision, walkable(LOBBY))
@@ -189,10 +293,28 @@ constructor(
     }
 
     private fun Player.logoutGame() {
-        if (games.remove(this) != null || coords.inCastleWars()) {
+        val game = games.remove(this)
+        if (game != null) endOpponents(this, game)
+        if (game != null || coords.inCastleWars()) {
             takeCloaks(this)
             if (coords.inCastleWars()) coords = LOBBY
         }
+    }
+
+    /** Game over for [player]: the opponents go and the banner leaves the player's hands. */
+    private fun endOpponents(player: Player, game: Game) {
+        if (game.carrying) dropBanner(player, game)
+        for (npc in game.opponents) if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+        game.opponents.clear()
+    }
+
+    /** The carried enemy banner goes back to its standard. */
+    private fun dropBanner(player: Player, game: Game) {
+        game.carrying = false
+        val banner = game.team.enemy.banner()
+        val hand = Wearpos.RightHand.slot
+        if (player.worn[hand]?.id == banner) player.worn[hand] = null
+        for (slot in player.inv.indices) if (player.inv[slot]?.id == banner) player.inv[slot] = null
     }
 
     /** Login: no game survives one. Inside the arena or the waiting rooms, back to the lobby. */
@@ -218,6 +340,27 @@ constructor(
         val SARA_RESPAWN = CoordGrid(2427, 3076, 1)
         val ZAM_RESPAWN = CoordGrid(2372, 3131, 1)
 
+        /**
+         * Where a team's soldiers stand against a solo player: outside its main doors and on the
+         * field between the castles (solo-tuned, logged for Ryan: four Battle mages).
+         */
+        fun Team.guardSpots(): List<CoordGrid> =
+            if (this == Team.Zamorak) {
+                listOf(
+                    CoordGrid(2372, 3116, 0),
+                    CoordGrid(2375, 3114, 0),
+                    CoordGrid(2390, 3112, 0),
+                    CoordGrid(2398, 3106, 0),
+                )
+            } else {
+                listOf(
+                    CoordGrid(2427, 3091, 0),
+                    CoordGrid(2424, 3093, 0),
+                    CoordGrid(2409, 3097, 0),
+                    CoordGrid(2401, 3103, 0),
+                )
+            }
+
         /** Wiki "Rewards", non-Castle-Wars worlds. */
         fun tickets(score: Int, enemy: Int): Int =
             when {
@@ -233,9 +376,17 @@ constructor(
             (x in 2368..2431 && z in 3072..3135) || (x in 2360..2432 && z in 9470..9540)
 
         fun takeCloaks(player: Player) {
-            val cloaks = setOf(CwObjs.cloak_saradomin.id, CwObjs.cloak_zamorak.id)
+            val cloaks =
+                setOf(
+                    CwObjs.cloak_saradomin.id,
+                    CwObjs.cloak_zamorak.id,
+                    CwObjs.banner_saradomin.id,
+                    CwObjs.banner_zamorak.id,
+                )
             val back = player.worn[Wearpos.Back.slot]
             if (back != null && back.id in cloaks) player.worn[Wearpos.Back.slot] = null
+            val hand = player.worn[Wearpos.RightHand.slot]
+            if (hand != null && hand.id in cloaks) player.worn[Wearpos.RightHand.slot] = null
             for (slot in player.inv.indices) {
                 val obj = player.inv[slot] ?: continue
                 if (obj.id in cloaks) player.inv[slot] = null
