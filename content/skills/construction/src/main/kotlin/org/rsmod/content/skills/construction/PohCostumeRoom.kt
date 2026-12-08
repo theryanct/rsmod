@@ -54,7 +54,7 @@ constructor(
 ) : PluginScript() {
     private class Session(val kind: String, val tier: Int, val enumId: Int)
 
-    private val sessions = HashMap<Long, Session>()
+    private val sessions = HashMap<Int, Session>()
 
     private val enums: PohCostumeLayout.Enums by lazy { CacheCostumeEnums(enumTypes) }
 
