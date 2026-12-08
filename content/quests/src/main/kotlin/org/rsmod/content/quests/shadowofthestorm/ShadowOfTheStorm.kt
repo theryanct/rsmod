@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.shadowofthestorm
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
@@ -686,8 +687,15 @@ constructor(
             return
         }
         if (first) {
-            startDialogue(spawns.active(player, "denath") ?: return) {
-                chatNpcNoAnim(personalised("{player} will lead us in the incantation."))
+            // The cast can be missing (never rebuilt since entering): rebuild it, never return silently.
+            val denath = spawns.active(player, "denath") ?: run {
+                rebuildCast(player)
+                spawns.active(player, "denath")
+            }
+            if (denath != null) {
+                startDialogue(denath) { chatNpcNoAnim(personalised("{player} will lead us in the incantation.")) }
+            } else {
+                castLogger.warn { "SotS chant: no Denath (state=$state coords=${player.coords} inThroneRoom=${player.coords.inThroneRoom()})" }
             }
         }
         val spoken = ArrayList<String>()
@@ -1092,3 +1100,5 @@ internal object SotsQueues : QueueReferences() {
     /** Custom (skilling overflow range, 65499): the Darklight reward after unequipping it. */
     val reward = find("agrith_reward")
 }
+
+private val castLogger = InlineLogger()
