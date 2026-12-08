@@ -354,6 +354,18 @@ class InAidOfTheMyrequePlaythroughTest {
                 expectState(InAidOfTheMyreque.ROD_MADE)
                 castOnHeld("magic_spellbook:enchant_1", "burgh_rod_command1")
                 idle(4) // The spell-on-item packet is handled on a later tick (as WildernessDiaryEasyTest).
+                // CI 48118254542: no rod_command2 and no message. The silent outcomes are a wrong
+                // spellbook or a dropped packet: report them if the rod is still unenchanted.
+                server("enchant diagnostics") { p ->
+                    val rod = p.inv.any { it != null && PlaythroughNames.obj("burgh_rod_command2") == it.id }
+                    check(rod) {
+                        "rod not enchanted: magic=${p.statMap.getCurrentLevel(org.rsmod.api.config.refs.stats.magic)} " +
+                            "spellbookOpen=${p.ui.containsOverlay(org.rsmod.api.config.refs.interfaces.magic_spellbook)} " +
+                            "invOpen=${p.ui.containsOverlay(org.rsmod.api.config.refs.interfaces.inventory)} " +
+                            "modals=${p.ui.modals} busy=${p.isAccessProtected} " +
+                            "inv=${p.inv.filterNotNull().map { it.id }}"
+                    }
+                }
                 // Carrying first: its failure lists the inventory and recent messages (CI 48109668126
                 // only said "state unchanged (390)"), telling a dropped cast from a missed hook.
                 expectCarrying("burgh_rod_command2")
