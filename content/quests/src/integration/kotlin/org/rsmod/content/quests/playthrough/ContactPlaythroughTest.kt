@@ -201,7 +201,7 @@ class ContactPlaythroughTest {
         /** Map: a 2x2 floor trap's SW tile and a wall scarab (quest_contact_scarab), plane 2. */
         val SPIKES = CoordGrid(2138, 4408, 2)
         val SCARAB = CoordGrid(2148, 4384, 2)
-        val BOSS = CoordGrid(2287, 4307, 0)
+        val BOSS = CoordGrid(2276, 4320, 0)
         val OSMAN_CAVE = CoordGrid(2272, 4323, 0)
     }
 }

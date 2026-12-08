@@ -448,7 +448,8 @@ constructor(
         val DUNGEON_LANDING = CoordGrid(2166, 4409, MAZE_LEVEL)
         val CHASM_LADDER_TOP = CoordGrid(2116, 4366, MAZE_LEVEL)
         val CHASM_LANDING = CoordGrid(2297, 4296, 0)
-        private val BOSS_SPAWN = CoordGrid(2287, 4307, 0)
+        /** Quest Helper killGiantScarab marks the fight at 2272,4323; the scarab rises a few tiles off. */
+        private val BOSS_SPAWN = CoordGrid(2276, 4320, 0)
         /** Quest Helper talkToOsmanChasm (2272,4323); 2290,4300 sat behind the chasm walls. */
         private val OSMAN_SPAWN = CoordGrid(2272, 4323, 0)
 
