@@ -348,9 +348,10 @@ class LegendsQuestPlaythroughTest {
                 useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
                 expectCarrying("thtotempolegift")
                 expectState(LegendsQuest.GILDED)
-                // Radimus is walled into his hut: talk across from the east doorway, as in step 52.
-                standAt(HUT_EAST, teleport = true)
-                talk("radimus_erkle_hut", at = RADIMUS, from = HUT_EAST)
+                // Radimus stands on the doorway tile; the door on its east edge may be shut by now, so
+                // talk from inside the hut (run 47998277202: "I can't reach that!" from 2727,3368).
+                standAt(HUT_INSIDE, teleport = true)
+                talk("radimus_erkle_hut", at = RADIMUS, from = HUT_INSIDE)
                 expectState(LegendsQuest.IN_GUILD)
                 talk(
                     "radimus_erkle_guild",
@@ -396,6 +397,7 @@ class LegendsQuestPlaythroughTest {
         val GATE = CoordGrid(2728, 3349, 0)
         val HUT_DOOR = CoordGrid(2726, 3368, 0)
         val HUT_EAST = CoordGrid(2727, 3368, 0)
+        val HUT_INSIDE = CoordGrid(2725, 3368, 0)
         val INSIDE_GATE = CoordGrid(2728, 3350, 0)
         val OUTSIDE_GATE = CoordGrid(2728, 3348, 0)
         val RADIMUS = CoordGrid(2726, 3368, 0)
