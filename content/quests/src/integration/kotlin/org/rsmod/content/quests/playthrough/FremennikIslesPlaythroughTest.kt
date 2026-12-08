@@ -285,6 +285,52 @@ class FremennikIslesPlaythroughTest {
         expectVarbit("frisd_cook_taxcollected", 0)
     }
 
+    @Test
+    fun GameTestState.`the second act, slug's report and the king's decree for mawnis`() = isles {
+        forceState(FremennikIslesTax.SPY_AGAIN)
+        for (piece in JESTER) {
+            give(piece)
+            wear(piece)
+        }
+        talk("fris_spymaster", at = SLUG)
+        expectState(FremennikIslesTax.PERFORM_AGAIN)
+        talk("fris_r_burgher", at = MAWNIS)
+        expectVarbit("minimap_state", FremennikIslesNeitiznot.MINIMAP_HIDDEN)
+        idle(4)
+        for (round in 0 until FremennikIslesNeitiznot.ROUNDS) {
+            ifButton("frisd_jestertask:" + CALLS[round % CALLS.size], settle = false)
+            idle(3)
+        }
+        expectState(FremennikIslesTax.PERFORMED_AGAIN)
+        talk(
+            "fris_spymaster",
+            at = SLUG,
+            options =
+                listOf(
+                    "Yes, I am.",
+                    "They are in a secluded bay, near Etceteria.",
+                    "They will be given some potions.",
+                    "I have been helping Neitiznot.",
+                ),
+        )
+        expectCarrying("coins", FremennikIslesNeitiznot.REPORT_REWARD)
+        expectState(FremennikIslesTax.REPORTED_AGAIN)
+        talk("fris_r_king", at = KING)
+        expectCarrying("frisd_reciept")
+        expectState(FremennikIslesTax.DECREE)
+        talk("fris_r_burgher", at = MAWNIS)
+        expectNotCarrying("frisd_reciept")
+        expectState(FremennikIslesTax.GEAR)
+    }
+
+    @Test
+    fun GameTestState.`a lost decree is written out again`() = isles {
+        forceState(FremennikIslesTax.DECREE)
+        talk("fris_r_king", at = KING)
+        expectCarrying("frisd_reciept")
+        expectState(FremennikIslesTax.DECREE)
+    }
+
     private companion object {
         /* Quest Helper TheFremennikIsles WorldPoints. */
         val MORD_RELLEKKA = CoordGrid(2644, 3709, 0)

@@ -216,9 +216,71 @@ internal class FremennikIslesTax(
                             court,
                         )
                 }
-            else ->
+            SPY_AGAIN ->
                 runQuestSection(npc, dialogue, "Talking to King Sorvott again (3)", hooks(), court)
+            in PERFORM_AGAIN until REPORTED_AGAIN ->
+                runQuestSection(npc, dialogue, "Talking to King Sorvott (4)", hooks(), court)
+            REPORTED_AGAIN -> decree(npc)
+            DECREE -> decreeAgain(npc)
+            else -> runQuestSection(npc, dialogue, "Talking to King Sorvott (5)", hooks(), court)
         }
+    }
+
+    /* The decree (260-270) */
+
+    private fun ProtectedAccess.hasDecree(): Boolean =
+        invTotal(inv, FrisTaxObjs.decree) > 0 || invTotal(bank, FrisTaxObjs.decree) > 0
+
+    /** 260: "Returning to King Sorvott": the outburst, then his decree for Mawnis -> 270. */
+    private suspend fun ProtectedAccess.decree(npc: Npc) {
+        val space = hasSpace()
+        val hooks =
+            hooks(
+                conditions =
+                    mapOf(
+                        "With a full inventory:" to { !space },
+                        "With open inventory space:" to { space },
+                    ),
+                boxes =
+                    mapOf(
+                        DECREE_HANDED to
+                            suspend {
+                                giveDecree()
+                                false
+                            }
+                    ),
+            )
+        runQuestSection(npc, dialogue, "Returning to King Sorvott", hooks, court)
+    }
+
+    /** 270: "Talking to King Sorvott again": a lost decree is written out again. */
+    private suspend fun ProtectedAccess.decreeAgain(npc: Npc) {
+        val has = hasDecree()
+        val space = hasSpace()
+        val hooks =
+            hooks(
+                conditions =
+                    mapOf(
+                        "If the player has the decree:" to { has },
+                        "If the decree was lost:" to { !has },
+                        "With a full inventory:" to { !space },
+                        "With open inventory space:" to { space },
+                    ),
+                boxes =
+                    mapOf(
+                        DECREE_AGAIN to
+                            suspend {
+                                giveDecree()
+                                false
+                            }
+                    ),
+            )
+        runQuestSection(npc, dialogue, "Talking to King Sorvott again (4)", hooks, court)
+    }
+
+    private fun ProtectedAccess.giveDecree() {
+        if (!hasDecree()) invAddOrDrop(objRepo, FrisTaxObjs.decree)
+        if (state == REPORTED_AGAIN) setState(DECREE)
     }
 
     suspend fun ProtectedAccess.thorkel(npc: Npc) {
@@ -507,12 +569,22 @@ internal class FremennikIslesTax(
         const val WINDOWS = 200
         const val BEARDS = 210
         const val SPY_AGAIN = 230
+        /* The second spy round and the decree (Quest Helper 235-280). */
+        const val PERFORM_AGAIN = 235
+        const val PERFORMED_AGAIN = 240
+        const val REPORTED_AGAIN = 260
+        const val DECREE = 270
+        const val DECREE_GIVEN = 275
+        /** Mawnis has the decree: the champion's gear (yak-hide armour, shield) is next. */
+        const val GEAR = 280
 
         const val BEARD_TAX = 1000
         /** Wiki: "The tax bag now contains 29,000 coins." */
         const val FULL = 29000
         const val REFUND = 5000
         const val CONTRABAND = "Contraband yak produce."
+        private const val DECREE_HANDED = "King Sorvott hands you a document."
+        private const val DECREE_AGAIN = "King Sorvott hands you a sealed document."
         private const val BAG_HANDED =
             "Thorkel Silkbeard hands you an empty money bag, which bears the symbol of King Sorvott IV."
     }
@@ -521,6 +593,8 @@ internal class FremennikIslesTax(
 internal object FrisTaxObjs : ObjReferences() {
     val coins = find("coins")
     val cabbage = find("cabbage")
+    /** The royal decree (its internal name is the cache's). */
+    val decree = find("frisd_reciept")
     val bag_empty = find("frisd_taxbag_empty")
     val bag_light = find("frisd_taxbag_light")
     val bag_normal = find("frisd_taxbag_normal")

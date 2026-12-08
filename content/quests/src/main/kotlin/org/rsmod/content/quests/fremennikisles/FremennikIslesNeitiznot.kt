@@ -33,6 +33,13 @@ import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.BRIDGES_
 import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.COMPLETE
 import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNIK_ISLES
 import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.SPY_MISSION
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.DECREE
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.DECREE_GIVEN
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.GEAR
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.PERFORMED_AGAIN
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.PERFORM_AGAIN
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.REPORTED_AGAIN
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.SPY_AGAIN
 import org.rsmod.content.quests.fremenniktrials.fremennikName
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
@@ -79,7 +86,7 @@ constructor(
     }
 
     /** A performance in progress, per player (the soft timer drives it). */
-    private class Show(val mawnis: Npc) {
+    private class Show(val mawnis: Npc, val plans: List<Pair<Boolean, String>>) {
         var round = 0
         var expected: Move? = null
         var ticksLeft = 0
@@ -135,7 +142,7 @@ constructor(
                     npcTypes,
                     mawnis,
                     FREMENNIK_ISLES,
-                    wants = { state in SPY_MISSION until BRIDGES_DONE },
+                    wants = { state in SPY_MISSION until COMPLETE },
                 ) {
                     talkMawnis(it)
                 }
@@ -214,6 +221,11 @@ constructor(
                     hall,
                 )
             in PERFORMED until MAWNIS_OFFER -> report(npc)
+            SPY_AGAIN,
+            PERFORM_AGAIN -> briefAgain(npc)
+            in PERFORMED_AGAIN until REPORTED_AGAIN -> reportAgain(npc)
+            in REPORTED_AGAIN until COMPLETE ->
+                runQuestSection(npc, dialogue, "Talking to Slug again (3)", plainHooks())
             MAWNIS_OFFER ->
                 runQuestSection(
                     npc,
@@ -291,9 +303,115 @@ constructor(
         }
     }
 
+    /**
+     * 230: "Meeting with Slug again": dressed (and empty-handed) -> 235; otherwise a box for each
+     * missing piece. At 235 the same briefing repeats.
+     */
+    private suspend fun ProtectedAccess.briefAgain(npc: Npc) {
+        val ready = wearsJester() && handsFree()
+        val missing = FrisObjs.jester.map { (obj, _) -> invTotal(worn, obj) == 0 }
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If not wearing the outfit and with something in hands:" to { !ready },
+                        "With the jester outfit equipped and nothing in hands:" to { ready },
+                    ),
+                // true hides a box: only the missing pieces (and full hands) are named.
+                boxes =
+                    mapOf(
+                        "You are not wearing the jester's hat." to suspend { !missing[0] },
+                        "You are not wearing the jester's shirt." to suspend { !missing[1] },
+                        "You are not wearing the jester's leggings." to suspend { !missing[2] },
+                        "You are not wearing the jester's boots." to suspend { !missing[3] },
+                        "You still have items in your hands." to suspend { handsFree() },
+                    ),
+                rewrites = { rewrite(it) },
+            )
+        runQuestSection(npc, dialogue, "Meeting with Slug again", hooks, hall)
+        if (ready && state == SPY_AGAIN) setState(PERFORM_AGAIN)
+    }
+
+    /**
+     * 240: "Talking to Slug" (the second report): Etceteria / potions / you; wrong answers are
+     * heard out, then refused -> 2,500 coins, 260.
+     */
+    private suspend fun ProtectedAccess.reportAgain(npc: Npc) {
+        var paid = false
+        val name = player.fremennikName
+        startDialogue(npc) {
+            chatNpc(neutral, "Are you ready to make your report, $name?")
+            val start = choice2("Yes, I am.", 1, "No, I need to make a fool of myself again.", 2)
+            if (start == 2) {
+                chatPlayer(neutral, "No, I need to make a fool of myself again.")
+                chatNpc(
+                    neutral,
+                    "Please pay more attention to what the Burgher's advisors say this time. Are you ready?",
+                )
+                chatPlayer(neutral, "I am ready.")
+                if (!(wearsJester() && handsFree())) {
+                    chatNpc(
+                        neutral,
+                        "Not dressed like that you're not! You'd better get the rest of your kit, or empty your hands if you have anything in them.",
+                    )
+                    return@startDialogue
+                }
+                chatNpc(neutral, "Indeed, you look very dapper in your costume.")
+                chatNpc(
+                    neutral,
+                    "When you are done, come back and talk to me to give your report. I will make sure the King is informed.",
+                )
+                return@startDialogue
+            }
+            chatPlayer(neutral, "Yes, I am.")
+            chatNpc(
+                neutral,
+                "Now I will ask you some questions, but be warned I have other sources of information that can corroborate your answers.",
+            )
+            chatPlayer(neutral, "I am ready to answer your questions.")
+            var right = 0
+            for ((question, answers, correct) in REPORT_AGAIN) {
+                chatNpc(neutral, question)
+                val picked = choice3(answers[0], 0, answers[1], 1, answers[2], 2)
+                chatPlayer(neutral, answers[picked])
+                if (picked == correct) right++
+            }
+            if (right < REPORT_AGAIN.size) {
+                chatNpc(
+                    neutral,
+                    "Do not think you can lie to me. Come back when you are more inclined to give me the information I require.",
+                )
+                return@startDialogue
+            }
+            chatNpc(
+                neutral,
+                "Hmmm, that is very interesting. I believe you're telling me the truth.",
+            )
+            chatPlayer(neutral, "I would not lie to you.")
+            chatNpc(neutral, "Clearly not. Well, here is your fee.")
+            if (!hasSpace()) {
+                chatNpc(neutral, "You don't have space for the King's reward.")
+                return@startDialogue
+            }
+            paid = true
+            mesbox("The Spymaster hands you 2500 coins.")
+            chatNpc(
+                neutral,
+                "Right, $name, you had better go and talk to the King. I expect he'll want to discuss your intelligence.",
+            )
+        }
+        if (!paid || state >= REPORTED_AGAIN) return
+        invAddOrDrop(objRepo, FrisObjs.coins, REPORT_REWARD)
+        setState(REPORTED_AGAIN)
+    }
+
     /* Mawnis */
 
     private suspend fun ProtectedAccess.talkMawnis(npc: Npc) {
+        if (state in PERFORM_AGAIN until REPORTED_AGAIN && wearsJester()) {
+            performAgain(npc)
+            return
+        }
         if (state >= MAWNIS_OFFER) {
             talkMawnisTasks(npc)
             return
@@ -331,12 +449,44 @@ constructor(
                 rewrites = { rewrite(it) },
             )
         runQuestSection(npc, dialogue, "Talking to Mawnis (2)", hooks, hall)
-        if (free) startShow(npc)
+        if (free) startShow(npc, PLANS)
     }
 
-    private fun ProtectedAccess.startShow(mawnis: Npc) {
+    /**
+     * 235: "Performing for the Burgher again" (from 240 an encore is allowed): the same act, while
+     * Fridleif and Thakkrad discuss the militia near Etceteria and Thakkrad's potions -> 240.
+     */
+    private suspend fun ProtectedAccess.performAgain(npc: Npc) {
+        if (!handsFree()) {
+            // The first act's search ("If the player is holding something:").
+            val hooks =
+                SimpleQuestHooks(
+                    conditions =
+                        mapOf(
+                            "If the player is holding something:" to { true },
+                            "If the player's hands are free:" to { false },
+                        ),
+                    rewrites = { rewrite(it) },
+                )
+            runQuestSection(npc, dialogue, "Talking to Mawnis (2)", hooks, hall)
+            return
+        }
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "First performance:" to { state == PERFORM_AGAIN },
+                        "Subsequent performances:" to { state > PERFORM_AGAIN },
+                    ),
+                rewrites = { rewrite(it) },
+            )
+        runQuestSection(npc, dialogue, "Talking to Mawnis Burowgar (4)", hooks, hall)
+        startShow(npc, PLANS_AGAIN)
+    }
+
+    private fun ProtectedAccess.startShow(mawnis: Npc, plans: List<Pair<Boolean, String>>) {
         if (shows.containsKey(player.uid.packed)) return
-        shows[player.uid.packed] = Show(mawnis)
+        shows[player.uid.packed] = Show(mawnis, plans)
         VarPlayerIntMapSetter.set(player, FrisNeitVarBits.minimap_state, MINIMAP_HIDDEN)
         ifOpenOverlay(FrisJesterInterfaces.task, components.toplevel_target_side12)
         // The moves are op1 clicks on the panel (the server drops clicks without events).
@@ -384,7 +534,7 @@ constructor(
         show.expected = move
         show.ticksLeft = RESPONSE_TICKS
         show.mawnis.say(move.call)
-        PLANS.getOrNull(show.round)?.let { (thakkrad, line) ->
+        show.plans.getOrNull(show.round)?.let { (thakkrad, line) ->
             val speaker =
                 nearby(show.mawnis, if (thakkrad) FrisNeitNpcs.thakkrad else FrisNeitNpcs.fridleif)
             speaker?.say(line)
@@ -407,8 +557,10 @@ constructor(
             return
         }
         show.mawnis.say("Well, thank you, that was much better than the last jester.")
-        if (player.questState(FREMENNIK_ISLES) == PERFORM)
-            player.setQuestState(FREMENNIK_ISLES, PERFORMED)
+        when (player.questState(FREMENNIK_ISLES)) {
+            PERFORM -> player.setQuestState(FREMENNIK_ISLES, PERFORMED)
+            PERFORM_AGAIN -> player.setQuestState(FREMENNIK_ISLES, PERFORMED_AGAIN)
+        }
     }
 
     /* Mawnis's tasks (90-160): the rope, the split logs, the bridges. */
@@ -448,13 +600,45 @@ constructor(
                     hall,
                 )
             }
-            in BRIDGES_DONE until FremennikIslesTax.SPY_AGAIN ->
+            in BRIDGES_DONE until DECREE ->
                 runQuestSection(npc, dialogue, "Talking to Mawnis Burowgar (3)", plainHooks(), hall)
+            DECREE -> deliverDecree(npc)
+            in DECREE_GIVEN until COMPLETE ->
+                runQuestSection(npc, dialogue, "Talking to Mawnis again (2)", plainHooks(), hall)
             else -> runQuestSection(npc, dialogue, "Talking to Mawnis again", plainHooks(), hall)
         }
     }
 
     private fun ProtectedAccess.plainHooks() = SimpleQuestHooks(rewrites = { rewrite(it) })
+
+    /**
+     * 270: "Talking to Mawnis Burowgar" with the King's decree (carried): handed over (275), then
+     * the rites of a Fremennik champion -> 280. Lost: back to the King for another copy.
+     */
+    private suspend fun ProtectedAccess.deliverDecree(npc: Npc) {
+        val has = invTotal(inv, FrisTaxObjs.decree) > 0
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the royal decree was lost:" to { !has },
+                        "If the player has the royal decree:" to { has },
+                    ),
+                boxes =
+                    mapOf(
+                        DECREE_HANDED to
+                            suspend {
+                                if (invDel(inv, FrisTaxObjs.decree, 1).success && state == DECREE) {
+                                    setState(DECREE_GIVEN)
+                                }
+                                false
+                            }
+                    ),
+                rewrites = { rewrite(it) },
+            )
+        runQuestSection(npc, dialogue, "Talking to Mawnis Burowgar (5)", hooks, hall)
+        if (state == DECREE_GIVEN) setState(GEAR)
+    }
 
     private fun ProtectedAccess.spaceConditions(): Map<String, () -> Boolean> =
         mapOf(
@@ -572,6 +756,11 @@ constructor(
         }
         val section =
             when {
+                state >= DECREE_GIVEN ->
+                    if (thakkrad) "Talking to Thakkrad (4)" else "Talking to Fridleif (3)"
+                state >= SPY_AGAIN ->
+                    if (thakkrad) "Talking to Thakkrad Sigmundson"
+                    else "Talking to Fridleif Shieldson (2)"
                 state >= BRIDGES_DONE ->
                     if (thakkrad) "Talking to Thakkrad (3)" else "Talking to Fridleif (2)"
                 state >= LOGS_ASKED ->
@@ -597,6 +786,8 @@ constructor(
             )
         val section =
             when {
+                state >= DECREE_GIVEN -> "Talking to Trogen or Kjedelig (2)"
+                state >= SPY_AGAIN -> "Talking to Trogen or Kjedelig"
                 state >= ROPE_ASKED -> "Talking to Kjedelig or Trogen (4)"
                 state >= MAWNIS_OFFER -> "Talking to Kjedelig or Trogen (3)"
                 state >= PERFORMED -> "Talking to Kjedelig or Trogen after the performance"
@@ -655,6 +846,55 @@ constructor(
                 false to "And the two bridges we need repaired?",
                 true to "I will fix them as soon as I can.",
             )
+
+        /** "Friedleif and Thakkrad's plans" in the second act (Quest Helper 235). */
+        private val PLANS_AGAIN =
+            listOf(
+                false to "So what do you think of the Burgher's Champion?",
+                true to "They seem honourable and courageous to me.",
+                false to "What about their collaboration with King Sorvott?",
+                true to "Well I trust Mord Gunnars, and he works for the King.",
+                false to "And the Champion did help repair your bridges.",
+                true to "Yes, well. So are your militia ready?",
+                false to "I have them anchored near Etceteria.",
+                true to "Then I shall sail the potions to them tonight.",
+                false to "Then we are ready to launch our raid at dawn?",
+                true to "Absolutely. Long live Burgher Burowgar",
+            )
+
+        /** Slug's second questions ("Talking to Slug" after the second act), in Wiki order. */
+        private val REPORT_AGAIN =
+            listOf(
+                Triple(
+                    "Where are Neitiznot's militia?",
+                    listOf(
+                        "They are in a secluded bay, near Miscellania.",
+                        "They are in a secluded bay, near Etceteria.",
+                        "They are in a secluded bay, near Rellekka.",
+                    ),
+                    1,
+                ),
+                Triple(
+                    "What will Thakkrad deliver to Neitiznot's militia tonight?",
+                    listOf(
+                        "They will be given some potions.",
+                        "They will be given some fine ale and meat.",
+                        "They will be given some party hats and balloons.",
+                    ),
+                    0,
+                ),
+                Triple(
+                    "Who has been helping Burgher Mawnis Burowgar?",
+                    listOf(
+                        "Chieftain Brundt of Rellekka has been helping Neitiznot.",
+                        "Advisor Ghrim of Miscellania has been helping Neitiznot.",
+                        "I have been helping Neitiznot.",
+                    ),
+                    2,
+                ),
+            )
+
+        private const val DECREE_HANDED = "You hand King Sorvott's document to Mawnis Burowgar."
 
         /** Slug's questions, their answers and the right one ("Reporting to Slug"). */
         private val REPORT =
