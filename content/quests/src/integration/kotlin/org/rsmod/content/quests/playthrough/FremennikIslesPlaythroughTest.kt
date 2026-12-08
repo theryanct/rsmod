@@ -374,10 +374,10 @@ class FremennikIslesPlaythroughTest {
         expectVarbit("fris_task", 0)
         expectHeard("You have defeated enough trolls to attack the King.")
         locOp("frisb_bridge_6_n", "Walk-across", near = BRIDGE_6, expectDialogue = true)
-        killSpawned("fris_troll_king_true", near = KING, radius = 12)
+        killSpawned("fris_troll_king_true", near = TROLL_KING, radius = 12)
         expectState(Stage.KING_DEAD)
         expectVarbit("fris_king", 1)
-        locOp("fris_troll_king_dead_head", "Decapitate", near = KING, radius = 12)
+        locOp("fris_troll_king_dead_head", "Decapitate", near = TROLL_KING, radius = 12)
         expectCarrying("frisr_trollkinghead")
         expectState(Stage.HEAD)
         locOp("fris_ramp_mid_02", "Exit-cave", near = CAVE_RAMP, from = CAVE_RAMP.translateZ(-2))
@@ -436,7 +436,7 @@ class FremennikIslesPlaythroughTest {
         val BRIDGE_6 = CoordGrid(2385, 10263, 1)
         val CAVE_RAMP = CoordGrid(2394, 10298, 1)
         val TROLLS = CoordGrid(2392, 10280, 1)
-        val KING = CoordGrid(2386, 10249, 1)
+        val TROLL_KING = CoordGrid(2386, 10249, 1)
         val JESTER =
             listOf(
                 "frisd_jester_hat",
