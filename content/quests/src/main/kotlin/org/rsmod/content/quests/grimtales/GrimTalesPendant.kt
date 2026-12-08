@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.grimtales.GrimTales.Companion.GRIM_TALES
+import org.rsmod.content.quests.grimtales.GrimTales.Companion.COMPLETE
 import org.rsmod.content.quests.grimtales.GrimTales.Companion.ITEMS
 import org.rsmod.content.quests.grimtales.GrimTalesTower.Companion.TOLD
 import org.rsmod.game.entity.Npc
@@ -57,12 +58,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            register(npcTypes, GtpNpcs.miazrqa, GRIM_TALES, wants = { state == ITEMS && vars[GtpVarBits.dwarfquest] >= TOLD }) {
-                talkMiazrqa(it)
-            }
-            register(npcTypes, GtpNpcs.rupert, GRIM_TALES, wants = { state == ITEMS && vars[GtpVarBits.dwarf_vis] == 1 }) {
-                talkRupertFreed(it)
-            }
+            register(npcTypes, GtpNpcs.miazrqa, GRIM_TALES, wants = { state in ITEMS until COMPLETE }) { talkMiazrqa(it) }
+            register(npcTypes, GtpNpcs.rupert, GRIM_TALES, wants = { state in ITEMS until COMPLETE }) { talkRupertFreed(it) }
         }
         GrimTalesHooks.rupertInTower = { rupertInTower() }
         onLocOpLabel(locTypes, GtpLocs.piano_closed, "Play") { openPiano() }
@@ -92,10 +89,11 @@ constructor(
     private suspend fun ProtectedAccess.talkMiazrqa(npc: Npc) {
         val quest = vars[GtpVarBits.dwarfquest]
         when {
-            quest >= PENDANT_GIVEN -> runQuestSection(npc, dialogue, "Talking to Miazrqa again", speakers = speakers())
+            state > ITEMS || quest >= PENDANT_GIVEN -> runQuestSection(npc, dialogue, "Talking to Miazrqa again", speakers = speakers())
             quest >= ASKED && GtpObjs.pendant in inv -> returnPendant(npc)
             quest >= ASKED -> runQuestSection(npc, dialogue, "Talking to Miazrqa again before leaving", keyHooks(), speakers())
-            else -> runQuestSection(npc, dialogue, "Looking for Miazrqa's pendant", keyHooks(), speakers())
+            quest >= TOLD -> runQuestSection(npc, dialogue, "Looking for Miazrqa's pendant", keyHooks(), speakers())
+            else -> GrimTalesHooks.miazrqaEarly(this, npc)
         }
     }
 
@@ -155,7 +153,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkRupertFreed(npc: Npc) {
         val owned = GtpObjs.helmet in inv || GtpObjs.helmet in bank || vars[GtpVarBits.given_helmet] == 1
-        if (owned) {
+        if (owned || state > ITEMS) {
             runQuestSection(npc, dialogue, "Rupert's response", speakers = speakers())
             return
         }

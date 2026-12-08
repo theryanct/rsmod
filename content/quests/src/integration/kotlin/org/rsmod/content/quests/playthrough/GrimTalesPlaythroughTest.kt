@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.grimtales.GrimTales
 import org.rsmod.content.quests.grimtales.GrimTales.Companion.GRIM_TALES
+import org.rsmod.content.quests.grimtales.GrimTalesBeanstalk
 import org.rsmod.content.quests.grimtales.GrimTalesPendant
 import org.rsmod.content.quests.grimtales.GrimTalesTower
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
@@ -143,6 +144,57 @@ class GrimTalesPlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 4 the beans, glod, the beanstalk and the rewards`() {
+        runPlaythrough(
+            playthrough(GRIM_TALES, GrimTales::class, GrimTalesBeanstalk::class) {
+                setVarbit("grim_quest", GrimTales.ITEMS)
+                setVarbit("grim_given_feather", 1)
+                setLevel("agility", 59)
+                setLevel("woodcutting", 71)
+                give("grim_helmet")
+                standAt(SYLAS.translate(0, -1), teleport = true)
+                talk("grim_sylas", at = SYLAS)
+                expectVarbit("grim_given_helmet", 1)
+                expectState(GrimTalesBeanstalk.BEANS)
+                expectCarrying("grim_beans")
+
+                give("dibber")
+                give("watering_can_8")
+                standAt(MOUND.translate(0, -2), teleport = true)
+                useOnLoc("grim_beans", "grim_beanstalk_multi", near = MOUND, radius = 2)
+                expectVarbit("grim_stalk_state", GrimTalesBeanstalk.PLANTED)
+                useOnLoc("watering_can_8", "grim_beanstalk_multi", near = MOUND, radius = 2)
+                expectState(GrimTalesBeanstalk.STALK)
+
+                locOp("grim_beanstalk_multi", "Climb", near = MOUND, radius = 2)
+                expectNear(GrimTalesBeanstalk.CLOUD_LANDING, radius = 3)
+                expectNpc("grim_glod", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
+                killSpawned("grim_glod", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
+                expectVarbit("grim_giant_dead", 1)
+                pickUp("grim_golden_goblin", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
+                expectCarrying("grim_golden_goblin")
+                locOp("grim_beanstalk_top_top", "Climb-down", near = STALK_TOP, radius = 6)
+                standAt(SYLAS.translate(0, -1), teleport = true)
+                talk("grim_sylas", at = SYLAS)
+                expectState(GrimTalesBeanstalk.CHOP)
+
+                give("grim_shrinking_potion")
+                give("bronze_axe")
+                standAt(MOUND.translate(0, -2), teleport = true)
+                useOnLoc("grim_shrinking_potion", "grim_beanstalk_multi", near = MOUND, radius = 2)
+                expectVarbit("grim_stalk_state", GrimTalesBeanstalk.SHRUNK)
+                locOp("grim_beanstalk_multi", "Chop", near = MOUND, radius = 2)
+                expectState(GrimTalesBeanstalk.CHOPPED)
+
+                standAt(SYLAS.translate(0, -1), teleport = true)
+                talk("grim_sylas", at = SYLAS)
+                expectState(GrimTales.COMPLETE)
+                expectCarrying("grim_wear_helmet")
+            }
+        )
+    }
+
     private companion object {
         /** grim_sylas spawn, world-spawns 0_45_53_11_62. */
         val SYLAS = CoordGrid(2891, 3454, 0)
@@ -167,6 +219,10 @@ class GrimTalesPlaythroughTest {
                 CoordGrid(2284, 5542, 2),
             )
         val PENDANT = CoordGrid(2279, 5555, 3)
+        /** The Earth Mound south-east of Taverley (QH 2922,3425). */
+        val MOUND = CoordGrid(2922, 3425, 0)
+        /** The top of the beanstalk on the cloud (cache map). */
+        val STALK_TOP = CoordGrid(2139, 5518, 3)
         /** Rupert once freed, outside his tower (world spawn 0_46_54_26_17). */
         val RUPERT = CoordGrid(2970, 3473, 0)
     }

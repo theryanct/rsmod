@@ -74,9 +74,9 @@ constructor(
             invAddOrDrop(objRepo, GtObjs.dwarven_helmet)
         }
         with(QuestTalk) {
-            default(npcTypes, GtNpcs.sylas, GRIM_TALES, wants = { state < COMPLETE }) { talkSylas(it) }
+            default(npcTypes, GtNpcs.sylas, GRIM_TALES, wants = { state <= ITEMS }) { talkSylas(it) }
             for (griffin in GtNpcs.grimgnash) {
-                register(npcTypes, griffin, GRIM_TALES, wants = { state == ITEMS }) { talkGrimgnash(it) }
+                register(npcTypes, griffin, GRIM_TALES, wants = { state in ITEMS until COMPLETE }) { talkGrimgnash(it) }
             }
         }
         for (griffin in GtNpcs.grimgnash) onOpNpcU(griffin) { itemOnGrimgnash(it.npc) }
@@ -111,9 +111,17 @@ constructor(
                     vars[GtVarBits.given_feather] = 1
                 }
             }
-            state == ITEMS -> runQuestSection(npc, dialogue, "Speaking to Sylas again")
-            else -> GrimTalesHooks.sylas[state]?.invoke(this, npc)
+            state == ITEMS && vars[GtVarBits.given_feather] == 1 && GtObjs.helmet in inv -> giveHelmet(npc)
+            else -> runQuestSection(npc, dialogue, "Speaking to Sylas again")
         }
+    }
+
+    private suspend fun ProtectedAccess.giveHelmet(npc: Npc) {
+        runQuestSection(npc, dialogue, "Returning to Sylas")
+        if (GtObjs.helmet in inv) invDel(inv, GtObjs.helmet, 1)
+        vars[GtVarBits.given_helmet] = 1
+        if (GtObjs.beans !in inv) invAddOrDrop(objRepo, GtObjs.beans)
+        player.setQuestState(GRIM_TALES, BEANS)
     }
 
     private fun ProtectedAccess.meetsRequirements(): Boolean =
@@ -127,7 +135,7 @@ constructor(
     /* Grimgnash */
 
     private suspend fun ProtectedAccess.talkGrimgnash(npc: Npc) {
-        if (vars[GtVarBits.griffin_asleep] == 1) {
+        if (vars[GtVarBits.griffin_asleep] == 1 || state > ITEMS) {
             runQuestSection(npc, dialogue, "Trying to talk to Grimgnash after he's asleep")
             return
         }
@@ -192,6 +200,7 @@ constructor(
     companion object {
         const val NOT_STARTED = 0
         const val ITEMS = 10
+        const val BEANS = 20
         const val COMPLETE = 60
 
         const val LASH_BOX =
@@ -220,9 +229,10 @@ constructor(
     }
 }
 
-/** Later parts' Sylas conversations by quest stage (the tower, the beans, Glod). */
+/** Cross-part hooks. */
 internal object GrimTalesHooks {
-    val sylas: MutableMap<Int, suspend ProtectedAccess.(Npc) -> Unit> = LinkedHashMap()
+    /** Miazrqa before Rupert has told his story (part 2). */
+    var miazrqaEarly: suspend ProtectedAccess.(Npc) -> Unit = {}
 
     /** Rupert at the tower window once he has told his story (part 3: the pendant). */
     var rupertInTower: (suspend ProtectedAccess.() -> Unit)? = null
@@ -238,6 +248,7 @@ internal object GtObjs : ObjReferences() {
     val helmet = find("grim_helmet")
     val dwarven_helmet = find("grim_wear_helmet")
     val golden_goblin = find("grim_golden_goblin")
+    val beans = find("grim_beans")
 }
 
 internal object GtLocs : LocReferences() {

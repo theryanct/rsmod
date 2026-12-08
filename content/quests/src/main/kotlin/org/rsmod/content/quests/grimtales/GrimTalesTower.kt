@@ -8,7 +8,6 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDialogue
-import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -41,11 +40,7 @@ class GrimTalesTower @Inject constructor(private val npcTypes: NpcTypeList, priv
     private val dialogue by lazy { QuestDialogue.load(GrimTales::class.java, "grimtales") }
 
     override fun ScriptContext.startup() {
-        with(QuestTalk) {
-            register(npcTypes, GttNpcs.miazrqa, GRIM_TALES, wants = { state == ITEMS && vars[GttVarBits.dwarfquest] < TOLD }) {
-                talkMiazrqa(it)
-            }
-        }
+        GrimTalesHooks.miazrqaEarly = { npc -> talkMiazrqa(npc) }
         onOpNpcU(GttNpcs.miazrqa) { runQuestSection(it.npc, dialogue, "Using any item on Miazrqa", speakers = speakers()) }
         onLocOpLabel(locTypes, GttLocs.wall, "Climb-over") { climbWall() }
         onLocOpLabel(locTypes, GttLocs.pipe, "Talk-into") { talkPipe() }
