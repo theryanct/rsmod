@@ -47,8 +47,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   leaf; any 5 palm-leaf pickups on Karamja count (Wiki: the same leaf dropped and picked up counts).
  * - "Kill a deathwing in the dungeon under the Kharazi Jungle." / "Kill a metal dragon in Brimhaven
  *   Dungeon." Kill hooks (Quest Helper KaramjaHard's zones).
+ * - "Kill a Ket-Zek in the Fight Caves." Kill hook (content/bosses FightCavesScript).
  *
- * Blocked (logged at startup): Ket-Zek (the Fight Caves aren't built; BACKLOG); the deathwing hook
+ * Blocked (logged at startup): the deathwing hook
  * waits on the Shaman Caves (Legends' Quest), which have no spawns yet.
  */
 class KaramjaHardScript
@@ -70,7 +71,6 @@ constructor(
         onLocOpLabel(locTypes, KaramjaHardLocs.leafy_palm, "Shake") { shakePalm(it) }
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
-        logger.info { "diary task KaramjaKetZek blocked: the Fight Caves aren't built" }
         logger.info { "diary task KaramjaDeathwing: hooked, but the Shaman Caves (Legends' Quest) have no deathwing spawns" }
         logger.info { "diary perk Karamja Hard (gloves 3 unlimited Shilo mine teleports, merchant discounts) blocked: not built" }
     }
@@ -139,6 +139,10 @@ constructor(
 
     private fun killed(npc: Npc, hero: Player) {
         val c = npc.coords
+        // "Kill a Ket-Zek in the Fight Caves." (either cache form; the cave is 2368-2431 x 5056-5119).
+        if (npc.type.internalName?.startsWith(KET_ZEK) == true && c.x in 2368..2431 && c.z in 5056..5119) {
+            diaries.complete(hero, DiaryTask.KaramjaKetZek)
+        }
         // Quest Helper KaramjaHard's brimhavenDungeon zone (2560-2752 x 9411-9599, levels 0-2).
         if (KaramjaHardNpcs.metal_dragons.any { it.id == npc.id } && c.x in 2560..2752 && c.z in 9411..9599) {
             diaries.complete(hero, DiaryTask.KaramjaMetalDragon)
@@ -155,6 +159,8 @@ constructor(
     }
 
     private companion object {
+        /** Ket-Zek's cache forms (tzhaar_fightcave_swarm_5a / 5b). */
+        const val KET_ZEK = "tzhaar_fightcave_swarm_5"
         /** Wiki "Strong Tree (Karamja)" Agility info. */
         const val GRAPPLE_AGILITY = 53
         const val GRAPPLE_RANGED = 42
