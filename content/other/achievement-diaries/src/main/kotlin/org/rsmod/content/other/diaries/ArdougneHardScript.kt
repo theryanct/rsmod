@@ -5,6 +5,7 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
@@ -31,6 +32,11 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
     override fun ScriptContext.startup() {
         for (totem in TotemLocs.totems) {
             onLocOpLabel(locTypes, totem, "Recharge-jewellery") { recharge() }
+        }
+        // The desktop totem only has Look (cache): there the jewellery is used on it (Wiki: "It can
+        // be used to recharge skills necklaces and combat bracelets").
+        for (totem in TotemLocs.all) {
+            for (jewellery in TotemObjs.chargeable) onOpLocU(totem, jewellery) { recharge() }
         }
     }
 
@@ -75,6 +81,8 @@ internal object TotemVarps : VarpReferences() {
 internal object TotemLocs : LocReferences() {
     /** The children of `lg_totem_pole_legends` (desktop / mobile versions). */
     val totems = listOf(find("lg_totem_pole_legends_desktop"), find("lg_totem_pole_legends_osm"))
+    /** The map's multiloc and both children (use-on binds whichever type the click resolves to). */
+    val all = totems + find("lg_totem_pole_legends")
 }
 
 internal object TotemObjs : ObjReferences() {
@@ -94,6 +102,8 @@ internal object TotemObjs : ObjReferences() {
             find("jewl_bracelet_of_combat_1"),
             find("jewl_bracelet_of_combat"),
         )
+
+    val chargeable: List<ObjType> get() = necklaces_below + bracelets_below
 
     fun fullFor(obj: InvObj): ObjType? =
         when {

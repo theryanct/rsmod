@@ -84,7 +84,7 @@ class DiaryGapsArdFalTest {
     @Test
     fun GameTestState.`18 bert delivers 84 buckets of sand once a day`() = task(ArdougneMediumScript::class) {
         setOtherQuestState(HAND_IN_THE_SAND, HAND_IN_THE_SAND.complete)
-        talk("handsand_bert", at = BERT, options = listOf("Can you deliver my sand"))
+        talk("handsand_bert", at = BERT, options = listOf("Can you deliver my sand to my bank, please?"))
         server("84 buckets of sand in the bank") { p ->
             val bank = p.invMap.values.first { it.type.id == invs.bank.id }
             assertEquals(84, bank.objs.filterNotNull().filter { it.id == SAND }.sumOf { it.count }, "sand")
@@ -144,7 +144,7 @@ class DiaryGapsArdFalTest {
         setVarp("legendsquest", 75)
         give("jewl_necklace_of_skills")
         standAt(TOTEM.translate(0, -2), teleport = true)
-        locOp("lg_totem_pole_legends_desktop", "Recharge-jewellery", near = TOTEM, radius = 2)
+        useOnLoc("jewl_necklace_of_skills", "lg_totem_pole_legends", near = TOTEM, radius = 2)
         expectCarrying("jewl_necklace_of_skills_4")
         expectBits(DiaryRegion.Ardougne, 1L shl 26)
     }
