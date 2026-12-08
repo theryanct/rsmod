@@ -21,17 +21,6 @@ wom_fakeplayer1	Purepker895	Purepker895	no Wiki store found
 wom_fakeplayer3	1337sp34kr	1337sp34kr	no Wiki store found
 wom_fakeplayer4	Elfinlocks	Elfinlocks	no Wiki store found
 wom_fakeplayer5	Cool Mom227	Cool Mom227	no Wiki store found
-	Agmundi	Skirt (lilac)	skipped stock line obj=None stock=3
-	Agmundi	Skirt (blue)	skipped stock line obj=None stock=3
-	Agmundi	Trousers (lilac)	skipped stock line obj=None stock=3
-	Agmundi	Trousers (blue)	skipped stock line obj=None stock=3
-	Agmundi	Shorts (yellow)	skipped stock line obj=None stock=3
-	Agmundi	Shorts (blue)	skipped stock line obj=None stock=3
-	Agmundi	Woven top (yellow)	skipped stock line obj=None stock=3
-	Agmundi	Woven top (blue)	skipped stock line obj=None stock=3
-	Agmundi	Shirt (yellow)	skipped stock line obj=None stock=3
-	Agmundi	Shirt (lilac)	skipped stock line obj=None stock=3
-dwarf_city_shop_cloth	Agmundi		no usable stock
 fishing_npc_angler	Alry the Angler		non-coin currency: molch pearl
 baker_merchant_ardougne	Baker		several store tables on the page
 baker_merchant_ardougne2	Baker		several store tables on the page
@@ -73,10 +62,11 @@ tzhaar_merchant_rune	TzHaar-Mej-Roh		several store tables on the page
 	Bartender (Auburn Pub)	runeshop_gim	container inv (no name match)
 	Bartender (Atlazora's Rest)	keldagrim_quality_weapons_shop_gim	container inv (no name match)
 	Bartender (The Windbreaker)	keldagrim_quality_weapons_shop_uim	container inv (no name match)
-	Bartender (Nemus Retreat)	hallowed_rewardshop	container inv (no name match)
-	Bartender (Stick Your Ore Inn)	lletyaarcheryshop_gim	container inv (no name match)
-	Bartender (The Lost Pickaxe)	runeshop_uim	container inv (no name match)
-	Bartender (The Rolling Tide)	runeshop_skillcape	container inv (no name match)
-	Brikka	runeshop_skillcape_gim	container inv (no name match)
+	Agmundi	hallowed_rewardshop	container inv (no name match)
+	Bartender (Nemus Retreat)	lletyaarcheryshop_gim	container inv (no name match)
+	Bartender (Stick Your Ore Inn)	runeshop_uim	container inv (no name match)
+	Bartender (The Lost Pickaxe)	runeshop_skillcape	container inv (no name match)
+	Bartender (The Rolling Tide)	runeshop_skillcape_gim	container inv (no name match)
+	Brikka	runeshop_skillcape_trimmed	container inv (no name match)
 	Roavar	razmirebuildingstore_gim	container inv (no name match)
 	Blackjack seller	aldarin_gem_store_gim	container inv (no name match)

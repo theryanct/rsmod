@@ -203,6 +203,18 @@ alias	swordshop2	3	Varrock Swordshop
 alias	thessalia_league	3	Thessalia's Fine Clothes.
 alias	tortugan_coral_farmer_unlocked	5	Farming Supplies
 alias	wom_olivia	3	Draynor Seed Market
+shop	hallowed_rewardshop	10	0	1300	550	30	Agmundi
+npc	dwarf_city_shop_cloth	3
+stock	dwarf_skirt2	3	50
+stock	dwarf_skirt3	3	50
+stock	dwarf_trousers2	3	40
+stock	dwarf_trousers3	3	40
+stock	dwarf_shorts2	3	35
+stock	dwarf_shorts3	3	35
+stock	dwarf_jumper2	3	55
+stock	dwarf_jumper3	3	55
+stock	dwarf_shirt2	3	50
+stock	dwarf_shirt3	3	50
 shop	keldagrim_quality_weapons_shop_gim	11	0	1300	400	30	Bartender (Atlazora's Rest)
 npc	fortis_bartender_2	3
 stock	beer	100	100
@@ -230,7 +242,7 @@ stock	moonlite	100	100
 stock	jug_wine	100	100
 stock	stew	100	100
 stock	meat_pie	100	100
-shop	hallowed_rewardshop	10	0	1300	400	30	Bartender (Nemus Retreat)
+shop	lletyaarcheryshop_gim	11	0	1300	400	30	Bartender (Nemus Retreat)
 npc	nemus_retreat_bartender	3
 stock	beer	100	100
 stock	cider	100	100
@@ -242,7 +254,7 @@ stock	brew_red_rum	100	100
 stock	whisky	100	100
 stock	gin	100	100
 stock	stew	100	100
-shop	lletyaarcheryshop_gim	11	0	1300	400	30	Bartender (Stick Your Ore Inn)
+shop	runeshop_uim	14	0	1300	400	30	Bartender (Stick Your Ore Inn)
 npc	pub_mistrock	3
 stock	beer	100	100
 stock	cider	100	100
@@ -290,7 +302,7 @@ stock	eclipse_wine	100	100
 stock	cup_of_tea	100	100
 stock	stew	100	100
 stock	meat_pie	100	100
-shop	runeshop_uim	14	0	1300	400	30	Bartender (The Lost Pickaxe)
+shop	runeshop_skillcape	15	0	1300	400	30	Bartender (The Lost Pickaxe)
 npc	cam_torum_bartender	3
 stock	beer	100	100
 stock	cider	100	100
@@ -302,7 +314,7 @@ stock	sunshine	100	100
 stock	jug_wine	100	100
 stock	stew	100	100
 stock	meat_pie	100	100
-shop	runeshop_skillcape	15	0	1300	400	30	Bartender (The Rolling Tide)
+shop	runeshop_skillcape_gim	15	0	1300	400	30	Bartender (The Rolling Tide)
 npc	port_roberts_bartender	3
 stock	beer	100	100
 stock	cider	100	100
@@ -329,7 +341,7 @@ stock	meat_pie	100	15
 shop	aldarin_gem_store_gim	8	0	1300	400	30	Blackjack seller
 npc	feud_bjseller	3
 stock	blackjack_willow	100	100
-shop	runeshop_skillcape_gim	15	0	1000	0	30	Brikka
+shop	runeshop_skillcape_trimmed	15	0	1000	0	30	Brikka
 npc	deepfin_dwarf_brikka	3
 stock	beer	100	100
 stock	cider	100	100

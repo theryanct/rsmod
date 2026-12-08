@@ -72,8 +72,19 @@ for line in open(dump_obj, encoding="utf-8"):
         by_name.setdefault(line[5:].lower(), []).append(cur)
 
 
+# Wiki names the cache doesn't carry (colour variants), by Wiki item id: Agmundi's dwarf clothes.
+OBJ_OVERRIDES = {
+    "skirt (lilac)": "dwarf_skirt2", "skirt (blue)": "dwarf_skirt3",
+    "trousers (lilac)": "dwarf_trousers2", "trousers (blue)": "dwarf_trousers3",
+    "shorts (yellow)": "dwarf_shorts2", "shorts (blue)": "dwarf_shorts3",
+    "woven top (yellow)": "dwarf_jumper2", "woven top (blue)": "dwarf_jumper3",
+    "shirt (yellow)": "dwarf_shirt2", "shirt (lilac)": "dwarf_shirt3",
+}
+
+
 def obj_name(item):
     item = re.sub(r"\s*\(noted\)$", "", item.strip(), flags=re.I)
+    if item.lower() in OBJ_OVERRIDES: return OBJ_OVERRIDES[item.lower()]
     names = by_name.get(item.lower())
     return min(names, key=lambda n: obj_ids[n]) if names else None
 
@@ -194,7 +205,8 @@ pairs = sorted(((inv_score(p, inv), -abs(size - len(p["stock"])), pi, inv)
                 if size >= len(p["stock"]) and ("general" in inv) == p["general"]), reverse=True)
 taken = set()
 for score, _, pi, inv in pairs:
-    if score < 1 or "inv" in plans[pi] or inv in taken: continue
+    # A named inv needs a store-title word (2); an npc-name word alone (dwarf_city_*) is too weak.
+    if score < 2 or "inv" in plans[pi] or inv in taken: continue
     plans[pi]["inv"] = inv; taken.add(inv)
 for p in sorted(plans, key=lambda p: -len(p["stock"])):
     if "inv" in p: continue
