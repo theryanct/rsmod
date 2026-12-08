@@ -404,7 +404,11 @@ constructor(
 internal object DwarfNpcs : NpcReferences() {
     val old_dwarf = find("hundred_dwarf_dad")
     val rohak = find("hundred_dwarf_dad_rohak")
-    val rohaks = listOf(find("hundred_dwarf_dad_multi"), find("hundred_dwarf_drunk_multi"))
+    /**
+     * The faces of `hundred_dwarf_dad_multi` / `hundred_dwarf_drunk_multi` (`hundred_dwarf_multi_dad`):
+     * the bases have no ops, so Talk-to binds on the children.
+     */
+    val rohaks = listOf(find("hundred_dwarf_dad"), find("hundred_dwarf_dad_rohak"), find("hundred_dwarf_dad_drunk"))
     /** Emily, Kaylee and Tina at the Rising Sun Inn. */
     val barmaids = listOf(find("risingsun_barmaid"), find("risingsun_barmaid2"), find("risingsun_barmaid3"))
     val icefiend = find("godwars_icefiend_1")

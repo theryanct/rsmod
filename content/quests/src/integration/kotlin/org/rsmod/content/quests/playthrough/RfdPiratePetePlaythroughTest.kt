@@ -37,7 +37,6 @@ class RfdPiratePetePlaythroughTest {
                     at = COOK,
                     options =
                         listOf(
-                            "Speak about Freeing Pirate Pete",
                             "Protecting the Pirate",
                             "Where do I get Ground Cod?",
                             "Where do I get Ground Kelp?",
@@ -121,7 +120,7 @@ class RfdPiratePetePlaythroughTest {
                 expectCarrying("hundred_pirate_breadcrumbs")
 
                 standAt(KITCHEN, teleport = true)
-                talk("cook", at = COOK, options = listOf("Speak about Freeing Pirate Pete", "Protecting the Pirate"))
+                talk("cook", at = COOK, options = listOf("Protecting the Pirate"))
                 expectState(RfdPirate.RECIPE_KNOWN)
                 useOnHeld("hundred_pirate_ground_cod", "hundred_pirate_ground_kelp", expectDialogue = true)
                 expectCarrying("hundred_pirate_raw_fishcake")

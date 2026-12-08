@@ -241,8 +241,8 @@
 2	cond	If the player has lost the cake
 3	line	Player	I made the cake... but I lost it.
 3	line	Wizard Traiborn	Oopsy daisy! You'll have to make another one!
-3	line	Player	I lost the [ingredient]!
-3	action	above
+# Authored (not Wiki): the Wiki's "I lost the [ingredient]!" placeholder dropped; the conversation ends.
+3	action	end
 1	option	Talk about other issues.
 0	section	Inspecting the Lumbridge Guide after baking the cake
 1	line	Player	I have made the cake!

@@ -60,3 +60,4 @@ sir_pelleas	Merlin's Crystal	# PENDING world (silent)
 sir_tristram	Holy Grail	# PENDING world (silent)
 sir_tristram	Merlin's Crystal	# PENDING world (silent)
 route_veliaf_hurtz	In Search of the Myreque	# PENDING skilling (over: at 71 a second Talk-to respawns the despawned/relog-lost skeleton hellhound; the transcript has no section for it)
+cook	Another Cook's Quest	# PENDING skilling (over): state 2 = complete runs the Wiki's "Talking to the Cook again" (banquet nag before the council), post-hand-in dialogue under a non post-quest heading

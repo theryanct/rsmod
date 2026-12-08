@@ -178,23 +178,14 @@ constructor(
         if (state == BAKED && !owns(GuideObjs.cake) && !owns(GuideObjs.cake_uncooked)) setState(ENCHANTED)
     }
 
-    /** "Talking to Wizard Traiborn after baking the Cake of Guidance" (the transcript's lines). */
+    /** "Talking to Wizard Traiborn after baking the Cake of Guidance". */
     private suspend fun ProtectedAccess.afterBaking(npc: Npc) {
         val kept = owns(GuideObjs.cake)
-        startDialogue(npc) {
-            chatNpc(neutral, "Ello young thingummywut.")
-            val ask = choice2("Ask about helping the Lumbridge Guide.", true, "Talk about other issues.", false, title = "Select an option")
-            if (!ask) return@startDialogue
-            if (kept) {
-                chatPlayer(happy, "I made the cake. Just need to go use it now! Thanks for your help!")
-                chatNpc(happy, "Wah hey! Good work Bill.")
-                chatPlayer(confused, "Who's Bill?")
-                chatNpc(neutral, "Who knows!?")
-            } else {
-                chatPlayer(neutral, "I made the cake... but I lost it.")
-                chatNpc(neutral, "Oopsy daisy! You'll have to make another one!")
-            }
-        }
+        section(
+            npc,
+            "Talking to Wizard Traiborn after baking the Cake of Guidance",
+            conditions = mapOf("If the player still has the cake" to { kept }, "If the player has lost the cake" to { !kept }),
+        )
     }
 
     /** "Finishing up": Traiborn hands over whichever enchanted ingredient the player is missing. */
@@ -225,6 +216,10 @@ constructor(
         val egg = has(GuideObjs.egg) && !done(GuideVarBits.egg_done)
         val milk = has(GuideObjs.milk) && !done(GuideVarBits.milk_done)
         val flour = has(GuideObjs.flour) && !done(GuideVarBits.flour_done)
+        if (!egg && !milk && !flour) {
+            section(npc, "Talking to Wizard Traiborn again", conditions = mapOf("No ingredients in inventory" to { true }))
+            return
+        }
         var quiz = 0
         startDialogue(npc) {
             chatNpc(neutral, "Ello young thingummywut.")
