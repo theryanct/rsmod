@@ -13404,3 +13404,7 @@ coords = '0_49_150_45_33'
 [[spawn]]
 npc = 'favour_deacon'
 coords = '0_49_150_30_28'
+# Jimmy the Chisel in the H.A.M. Hideout's cell (Wiki map 3184,9610).
+[[spawn]]
+npc = 'favour_jimmy'
+coords = '0_49_150_48_10'
