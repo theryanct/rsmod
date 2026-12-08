@@ -153,7 +153,7 @@ constructor(
     private class Hooks(
         private val conditions: Map<String, () -> Boolean> = emptyMap(),
         private val options: Map<String, suspend () -> Unit> = emptyMap(),
-        private val boxes: Map<String, suspend () -> Boolean> = emptyMap(),
+        private val boxes: Map<String, suspend Dialogue.() -> Boolean> = emptyMap(),
     ) : QuestDialogueHooks {
         override fun visible(label: String): Boolean = label !in HIDDEN
 
@@ -163,7 +163,7 @@ constructor(
             options[label]?.invoke()
         }
 
-        override suspend fun Dialogue.onBox(text: String): Boolean = boxes[text]?.invoke() ?: false
+        override suspend fun Dialogue.onBox(text: String): Boolean = boxes[text]?.invoke(this) ?: false
     }
 
     private suspend fun ProtectedAccess.play(npc: Npc?, nodes: List<Node>, hooks: QuestDialogueHooks) {
