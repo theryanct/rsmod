@@ -106,6 +106,8 @@ constructor(
             }
         }
         onEvent<NpcAttackHitEvent> {
+            // A plain attack counts down a `cooldown_attacks` window (Chaos Fanatic: 12 reds).
+            specialCooldown.computeIfPresent(npc) { _, left -> if (left > 1) left - 1 else null }
             countAttack(npc, target)
             attackEffect(npc, target, damage)
         }
@@ -116,6 +118,9 @@ constructor(
     /* on_attack_percent: effects on the player each boss attack may apply (Barrows set effects). */
 
     private val attackEffects = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
+
+    /** Plain attacks left before a spec_attacks special may be picked again (`cooldown_attacks`). */
+    private val specialCooldown = java.util.IdentityHashMap<Npc, Int>()
     private val hitModifiers = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
 
     private fun attackEffect(npc: Npc, target: Player, damage: Int) {
@@ -153,36 +158,46 @@ constructor(
                         (p["message"] as? String)?.let { target.mes(it) }
                     }
                 }
-                // Chaos Elemental's Confusion: the player lands on a free tile `min`-`max` tiles
-                // away, farther from the boss than before (Wiki: "somewhere nearby, away from it").
-                "player_teleport" -> {
-                    val min = (p["min"] as? Number)?.toInt() ?: 2
-                    val max = (p["max"] as? Number)?.toInt() ?: 5
-                    val dest = awayTile(npc, target.coords, min, max) ?: continue
-                    PathingEntityCommon.telejump(target, collision, dest)
-                    (p["message"] as? String)?.let { target.mes(it) }
-                }
-                // Chaos Elemental's Madness / Chaos Fanatic's disarm: up to `max` worn items go to free inventory slots; a
-                // full inventory blocks it (Wiki strategies: inventory-blocking food).
-                "unequip" -> {
-                    val max = (p["max"] as? Number)?.toInt() ?: 4
-                    // Optional `slots`: Wearpos names (e.g. ["RightHand"]) the effect may take from.
-                    val only = (p["slots"] as? List<*>)?.mapNotNull { n -> Wearpos.entries.firstOrNull { it.name.equals(n as? String, ignoreCase = true) }?.slot }
-                    val slots = (0 until target.worn.size).filter { target.worn[it] != null && (only == null || it in only) }.toMutableList()
-                    // Fisher-Yates on the game random (tests can pin it).
-                    for (i in slots.size - 1 downTo 1) {
-                        val j = random.of(0, i)
-                        slots[i] = slots[j].also { slots[j] = slots[i] }
-                    }
-                    var moved = 0
-                    for (slot in slots) {
-                        if (moved >= max || target.inv.freeSpace() == 0) break
-                        if (unequipOp.unequip(target, slot, target.worn, target.inv) is WornUnequipResult.Success) moved++
-                    }
-                    if (moved > 0) (p["message"] as? String)?.let { target.mes(it) }
-                }
+                "player_teleport" -> playerTeleport(npc, target, special)
+                "unequip" -> unequip(target, special)
             }
         }
+    }
+
+    /**
+     * Chaos Elemental's Confusion: the player lands on a free tile `min`-`max` tiles away, farther
+     * from the boss than before (Wiki: "somewhere nearby, away from it").
+     */
+    private fun playerTeleport(npc: Npc, target: Player, special: SpecSpecial) {
+        val p = special.params
+        val min = (p["min"] as? Number)?.toInt() ?: 2
+        val max = (p["max"] as? Number)?.toInt() ?: 5
+        val dest = awayTile(npc, target.coords, min, max) ?: return
+        PathingEntityCommon.telejump(target, collision, dest)
+        (p["message"] as? String)?.let { target.mes(it) }
+    }
+
+    /**
+     * Chaos Elemental's Madness / Chaos Fanatic's disarm: up to `max` worn items go to free inventory
+     * slots; a full inventory blocks it (Wiki strategies: inventory-blocking food).
+     */
+    private fun unequip(target: Player, special: SpecSpecial) {
+        val p = special.params
+        val max = (p["max"] as? Number)?.toInt() ?: 4
+        // Optional `slots`: Wearpos names (e.g. ["RightHand"]) the effect may take from.
+        val only = (p["slots"] as? List<*>)?.mapNotNull { n -> Wearpos.entries.firstOrNull { it.name.equals(n as? String, ignoreCase = true) }?.slot }
+        val slots = (0 until target.worn.size).filter { target.worn[it] != null && (only == null || it in only) }.toMutableList()
+        // Fisher-Yates on the game random (tests can pin it).
+        for (i in slots.size - 1 downTo 1) {
+            val j = random.of(0, i)
+            slots[i] = slots[j].also { slots[j] = slots[i] }
+        }
+        var moved = 0
+        for (slot in slots) {
+            if (moved >= max || target.inv.freeSpace() == 0) break
+            if (unequipOp.unequip(target, slot, target.worn, target.inv) is WornUnequipResult.Success) moved++
+        }
+        if (moved > 0) (p["message"] as? String)?.let { target.mes(it) }
     }
 
     /** A free tile [min]-[max] tiles from [from] that is farther from [npc] than [from] (20 tries). */
@@ -297,6 +312,8 @@ constructor(
                 "charge" -> charge(npc, target, resolved)
                 "aoe_tiles" -> aoeTiles(npc, target, resolved)
                 "aoe_target" -> aoeTarget(target, resolved)
+                "unequip" -> unequip(target, resolved)
+                "player_teleport" -> playerTeleport(npc, target, resolved)
             }
         }
     }
@@ -500,6 +517,7 @@ constructor(
                     when {
                         special != null ->
                             NpcAttackChoice.Special(a.speed) { npc, target ->
+                                if (a.cooldownAttacks > 0) specialCooldown[npc] = a.cooldownAttacks
                                 npc.queue(SpecQueues.special, 1, PendingSpecial(spec, special, target))
                             }
                         a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq)
@@ -509,12 +527,27 @@ constructor(
                     }
                 Triple(a, choice, a.style.startsWith("melee") || a.range <= 1)
             }
+        // `skip_if_inv_full` specials are never chosen into a full pack (Wiki Chaos Elemental
+        // strategies: inventory-blocking food makes it "never use its Madness attack").
+        val skipWhenFull =
+            spec.attacks.filter { a -> spec.specials.firstOrNull { it.name == a.special }?.params?.get("skip_if_inv_full") == true }
+                .map { it.name }.toSet()
         NpcAttackChoosers.register(spec.npc.main) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             val reach = NpcAttackChoosers.meleeReach(npc, target)
             val form = npc.visType.internalName
-            val usable = choices.filter { (!it.third || reach) && (it.first.whenForm == null || it.first.whenForm == form) }
+            // While a `cooldown_attacks` window runs only plain attacks are picked (the chooser runs
+            // every tick; the window counts real attacks, see NpcAttackHitEvent).
+            val cooling = (specialCooldown[npc] ?: 0) > 0
+            val usable =
+                choices.filter {
+                    (!it.third || reach) &&
+                        (it.first.whenForm == null || it.first.whenForm == form) &&
+                        !(cooling && it.first.special != null) &&
+                        !(it.first.name in skipWhenFull && target.inv.freeSpace() == 0)
+                }
             if (usable.isEmpty()) return@register null
+            BossSpecEngine.forceSpecial?.let { forced -> usable.firstOrNull { it.first.special == forced }?.let { return@register it.second } }
             var roll = random.of(usable.sumOf { it.first.weight.coerceAtLeast(1) })
             usable.first { roll -= it.first.weight.coerceAtLeast(1); roll < 0 }.second
         }
