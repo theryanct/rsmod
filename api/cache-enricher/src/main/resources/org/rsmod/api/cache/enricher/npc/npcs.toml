@@ -22572,6 +22572,9 @@ examine = 'A huge mouse. It looks hungry...'
 [[config]]
 npc = 'grim_glod'
 examine = 'A cloud giant.'
+death_anim = 6502
+attack_anim = 6501
+defend_anim = 6503
 attack_type = 'Crush'
 elemental_weakness_type = 'Earth'
 elemental_weakness_percent = 50
