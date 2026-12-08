@@ -97,6 +97,8 @@ class GrimTalesPlaythroughTest {
                 setVarbit("grim_dwarfquest", GrimTalesTower.TOLD)
                 setLevel("agility", 59)
                 setLevel("woodcutting", 71)
+                setLevel("hitpoints", 99)
+                setLevel("defence", 99)
                 standAt(MIAZRQA.translate(0, -2), teleport = true)
                 talk(
                     "grim_miazrqa",
