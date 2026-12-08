@@ -79,7 +79,8 @@ constructor(
             bindNpcU(DigNpcs.panning_guide, tea) { talkPanningGuide(it) }
         }
 
-        bindTalk(DigNpcs.terry) { talkTerry(it) }
+        // Shared (QuestTalk): Desert Treasure I's etchings go to Terry too.
+        with(QuestTalk) { default(npcTypes, DigNpcs.terry) { talkTerry(it) } }
         bindNpcU(DigNpcs.terry, DigObjs.talisman) { useTalismanOnTerry(it) }
         bindNpcU(DigNpcs.terry, DigObjs.tablet) { useTabletOnTerry(it) }
         bindNpcU(DigNpcs.terry, DigObjs.invitation) { section(it, "Using the invitation on Terry") }

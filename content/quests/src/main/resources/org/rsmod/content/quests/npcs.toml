@@ -3175,3 +3175,8 @@ coords = '0_45_51_51_21'
 [[spawn]]
 npc = 'master_crafter_3'
 coords = '0_45_51_52_23'
+
+# Desert Treasure I: Asgarnia Smith on the Bedabin road (QH 3177,3043; multinpc on dt2).
+[[spawn]]
+npc = 'fourdiamonds_indiana'
+coords = '0_49_47_41_35'
