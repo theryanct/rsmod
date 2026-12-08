@@ -8,6 +8,7 @@ import org.rsmod.content.quests.gertrudescat.GertrudesCat
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.ratcatchers.Ratcatchers
 import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
+import org.rsmod.content.quests.ratcatchers.RatcatchersJack
 import org.rsmod.content.quests.ratcatchers.RatcatchersMansion
 import org.rsmod.map.CoordGrid
 
@@ -119,6 +120,59 @@ class RatcatchersPlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 3 hooknosed jack, the poisoned rat holes, pox and the king rat`() {
+        runPlaythrough(
+            playthrough(RATCATCHERS, Ratcatchers::class, RatcatchersJack::class, Pets::class) {
+                setVarbit("ratcatch_var", RatcatchersJack.SENT_TO_JACK)
+                give("vial_empty")
+                give("kwuarm")
+                give("red_spiders_eggs")
+                give("cheese", 4)
+                talk("vc_hooknosed_jack", at = JACK)
+                expectState(RatcatchersJack.POISONING)
+                talk("vc_hooknosed_jack", at = JACK, options = listOf("Can you make me some rat poison?"))
+                expectCarrying("rat_poison")
+
+                repeat(4) { useOnHeld("rat_poison", "cheese") }
+                expectCarrying("ratcatchers_poisonedcheese")
+                standAt(LOFT, teleport = true)
+                for ((i, hole) in RAT_HOLES.withIndex()) {
+                    useOnLoc("ratcatchers_poisonedcheese", "ratcatchers_rathole${i + 1}", near = hole, radius = 1)
+                }
+                expectState(RatcatchersJack.RATS_POISONED)
+
+                standAt(JACK.translate(0, -1), teleport = true)
+                talk("vc_hooknosed_jack", at = JACK)
+                expectState(RatcatchersJack.POX_SICK)
+
+                give("bucket_milk")
+                give("unicorn_horn_dust")
+                give("marentill")
+                talk("apothecary", at = APOTHECARY, options = listOf("Talk about something else.", "Talk about the Ratcatchers Quest."))
+                expectState(RatcatchersJack.ANTIPOISON_MADE)
+                expectCarrying("ratcatchers_cat_antipoison")
+
+                talk("vc_hooknosed_jack", at = JACK)
+                expectState(RatcatchersJack.KING_RAT)
+
+                // A wily cat (12 hp, max hit 2) that hits for 2 every round while the king rat
+                // misses: five rounds (rolls: cat hit, cat damage, rat hit).
+                give("wileycatobject")
+                standAt(LOFT, teleport = true)
+                useOnLoc("wileycatobject", "vc_blank_walldecor", near = WALL_HOLE, radius = 2, options = listOf("Yes", "Be careful in there, cat!"))
+                pinRandom(0, 2, 9999, 0, 2, 9999, 0, 2, 9999, 0, 2, 9999, 0, 2)
+                idle(24)
+                expectState(RatcatchersJack.KING_RAT_DEAD)
+                expectCarrying("wileycatobject")
+
+                standAt(JACK.translate(0, -1), teleport = true)
+                talk("vc_hooknosed_jack", at = JACK)
+                expectState(RatcatchersJack.SENT_TO_JOE)
+            }
+        )
+    }
+
     private companion object {
         const val CAT = "growncatobject"
         /** gertrude spawn, quests npcs.toml 0_49_53_15_17. */
@@ -126,6 +180,16 @@ class RatcatchersPlaythroughTest {
         /** vc_grimesquit spawn, world-spawns 0_50_154_43_10. */
         val SISTERS = CoordGrid(3243, 9866, 0)
         val RAT = CoordGrid(3241, 9863, 0)
+        /** vc_hooknosed_jack spawn, world-spawns 0_51_53_5_9. */
+        val JACK = CoordGrid(3269, 3401, 0)
+        /** apothecary spawn, quests npcs.toml 0_49_53_59_12. */
+        val APOTHECARY = CoordGrid(3195, 3404, 0)
+        /** The warehouse loft, beside the ladder top (fai_varrock_laddertop 3268,3379,1). */
+        val LOFT = CoordGrid(3268, 3380, 1)
+        /** ratcatchers_rathole1-4 (cache map). */
+        val RAT_HOLES = listOf(CoordGrid(3265, 3378, 1), CoordGrid(3273, 3377, 1), CoordGrid(3273, 3381, 1), CoordGrid(3271, 3384, 1))
+        /** vc_blank_walldecor (cache map). */
+        val WALL_HOLE = CoordGrid(3270, 3379, 1)
         /** vc_jimmy_dazzler spawn, world-spawns (Wiki 2562,3320). */
         val JIMMY = CoordGrid(2562, 3320, 0)
         /** vc_trellis_base (cache map 2844,5105); outside is north of it, the top is upstairs. */
