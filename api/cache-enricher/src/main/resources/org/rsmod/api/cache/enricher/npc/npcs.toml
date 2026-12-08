@@ -21354,18 +21354,30 @@ examine = 'A fat, angry Ogre in a highly amusing hat.'
 [[config]]
 npc = 'hundred_pirate_giant_crab_2'
 examine = 'Nice claw!'
+attack_anim = 3428
+defend_anim = 3429
+death_anim = 3430
 
 [[config]]
 npc = 'hundred_pirate_giant_mudskipper'
 examine = 'Not the most beautiful fish in the sea.'
+attack_anim = 3433
+defend_anim = 3434
+death_anim = 3435
 
 [[config]]
 npc = 'hundred_pirate_giant_mudskipper_2'
 examine = 'Not the most beautiful fish in the sea.'
+attack_anim = 3433
+defend_anim = 3434
+death_anim = 3435
 
 [[config]]
 npc = 'hundred_pirate_giant_crab'
 examine = 'Nice claw!'
+attack_anim = 3428
+defend_anim = 3429
+death_anim = 3430
 
 [[config]]
 npc = '100_pirate_fish_fantail'
