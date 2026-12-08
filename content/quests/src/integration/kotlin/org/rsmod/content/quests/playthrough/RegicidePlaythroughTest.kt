@@ -16,7 +16,8 @@ import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERG
  * cloth fuse), the catapult guard's rabbit, the catapult, Iorwerth's message and King Lathas.
  * Loc coords are the real map's (cache loc placements). Travel through Isafdar isn't under test
  * (the runner stands the player by each npc/loc); the guard fight isn't simulated (`npcKilled`).
- * The cloth comes from the generic loom recipe (crafting.tsv), so it is given here.
+ * The cloth comes from the generic loom recipe (crafting.tsv), so it is given here. The catapult
+ * guard is hidden while `regicide_given_rabbit` is set (his multinpc config) and back once fired.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -28,6 +29,7 @@ class RegicidePlaythroughTest {
             playthrough(REGICIDE, Regicide::class) {
                 completeOtherQuest(BIOHAZARD)
                 completeOtherQuest(UNDERGROUND_PASS)
+                setLevel("agility", 56)
                 talk("kinglathas", at = LATHAS, options = listOf("I assume you have a plan?", "Yes."))
                 expectState(Regicide.STARTED)
 
@@ -41,7 +43,7 @@ class RegicidePlaythroughTest {
                 expectCarrying("regicide_crystal_pendant")
                 talk("regicide_old_camp_tracker", at = TRACKER)
                 expectState(Regicide.PENDANT_SHOWN)
-                locOp("regicide_old_camp_footprints", "Follow", near = TRACKS, radius = 1)
+                locOp("regicide_old_camp_footprints", "Follow", near = TRACKS, radius = 1, expectDialogue = true)
                 expectState(Regicide.TRACKS_FOUND)
                 talk("regicide_old_camp_tracker", at = TRACKER)
                 expectState(Regicide.FOREST)
@@ -72,6 +74,22 @@ class RegicidePlaythroughTest {
                 talk("kinglathas", at = LATHAS)
                 expectComplete()
                 expectNotCarrying("regicide_iorwerth_message")
+            }
+        )
+
+    /** Requirements: Underground Pass and 56 Agility (Wiki). */
+    @Test
+    fun GameTestState.`regicide requirements`() =
+        runPlaythrough(
+            playthrough(REGICIDE, Regicide::class) {
+                completeOtherQuest(BIOHAZARD)
+                completeOtherQuest(UNDERGROUND_PASS)
+                setLevel("agility", 55)
+                talk("kinglathas", at = LATHAS)
+                expectState(0)
+                setLevel("agility", 56)
+                talk("kinglathas", options = listOf("I assume you have a plan?", "Yes."))
+                expectState(Regicide.STARTED)
             }
         )
 

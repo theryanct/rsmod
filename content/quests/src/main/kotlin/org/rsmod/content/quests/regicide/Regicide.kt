@@ -33,7 +33,6 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -60,7 +59,6 @@ class Regicide
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
-    private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
     private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
@@ -111,10 +109,8 @@ constructor(
         onOpLocU(RegicideLocs.still, RegicideObjs.barrel_tar) { distil() }
         onOpLocU(RegicideLocs.catapult, RegicideObjs.bomb) { fireCatapult() }
         onOpLocU(RegicideLocs.catapult_winch, RegicideObjs.bomb) { fireCatapult() }
-        for (type in locTypes.values) {
-            if (!type.name.equals("Furnace", ignoreCase = true) && !type.name.equals("Small furnace", ignoreCase = true)) continue
-            onOpLocU(type, RegicideObjs.limestone) { burnLimestone() }
-        }
+        // The small furnace in the old camp (2193,3146); other furnaces keep their Smelting menus.
+        onOpLocU(RegicideLocs.furnace, RegicideObjs.limestone) { burnLimestone() }
         onOpNpcU(RegicideNpcs.lathas_vis, RegicideObjs.message) {
             if (state == MESSAGE || state == UNSEALED) talkLathas(it.npc) else mes("Nothing interesting happens.")
         }
@@ -136,10 +132,14 @@ constructor(
     /* King Lathas */
 
     private fun ProtectedAccess.lathasWants(): Boolean =
-        player.isQuestComplete(UNDERGROUND_PASS) && (state < STARTED || state >= MESSAGE) && state < COMPLETE
+        player.isQuestComplete(UNDERGROUND_PASS) && state < COMPLETE
 
     private suspend fun ProtectedAccess.talkLathas(npc: Npc) {
         when {
+            state < STARTED && stat(stats.agility) < AGILITY_LEVEL ->
+                startDialogue(npc) {
+                    chatNpc(neutral, "My brother's lands lie beyond the Arandar mountains. You'll need to be more agile to make that journey.") // Authored (not Wiki).
+                }
             state < STARTED -> {
                 val hooks =
                     SimpleQuestHooks(
@@ -390,6 +390,8 @@ constructor(
         delay(2)
         mes("You light the fuse and launch the barrel bomb into Tyras' camp.") // Authored (not Wiki).
         player.setQuestState(REGICIDE, FIRED)
+        // He's back from his rabbit (the varbit hides him while he eats: npc multinpc config).
+        player.vars[RegicideVarBits.given_rabbit] = 0
     }
 
     companion object {
@@ -408,6 +410,8 @@ constructor(
         const val UNSEALED = 14
         const val COMPLETE = 15
 
+        /** Wiki "Regicide" requirements: 56 Agility (boostable). */
+        private const val AGILITY_LEVEL = 56
         /** Wiki "Regicide": 13,750 Agility XP. */
         private const val REWARD_AGILITY_XP = 13_750.0
         /** Authored (not Wiki): coal the simplified still burns per barrel. */
@@ -483,6 +487,7 @@ internal object RegicideLocs : LocReferences() {
     val tar = find("regicide_tar_collection")
     val sulphur = listOf(find("regicide_sulphar1"), find("regicide_sulphar2"), find("regicide_sulphar3"))
     val still = find("regicide_fractionalizing_still")
+    val furnace = find("regicide_furnace")
     val catapult = find("regicide_catapult_right")
     val catapult_winch = find("regicide_catapult_left")
 }
