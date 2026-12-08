@@ -130,6 +130,18 @@ constructor(
         diaries.progressPart(player, task, part = 1, parts = 2)
     }
 
+    /**
+     * Kourend Elite: "Create your own Battlestaff from scratch within the Farming Guild." A
+     * battlestaff fletched inside the guild (celastrus bark only grows in its patch). Authored
+     * bounds: north of the main door (1248,3723) to the guild's walls, 1220-1278 x 3724-3770.
+     */
+    private fun ProtectedAccess.farmingGuildBattlestaff(product: String) {
+        if (product != "battlestaff") return
+        val c = player.coords
+        if (c.x !in 1220..1278 || c.z !in 3724..3770) return
+        diaries.complete(player, DiaryTask.KourendBattlestaff)
+    }
+
     private fun Recipe.trigger(): Pair<String, String> =
         when (kind) {
             Kind.Knife -> KNIFE to materials[0].obj
@@ -287,6 +299,7 @@ constructor(
             diaries.complete(player, DiaryTask.KandarinMapleShortbow)
         }
         seersYewLongbowStep(recipe.product)
+        farmingGuildBattlestaff(recipe.product)
         ardougneRuneCrossbowStep(recipe.product)
         invAdd(inv, product, made)
         // After the add: the ten darts are counted from the inventory (CI 48015455934).
