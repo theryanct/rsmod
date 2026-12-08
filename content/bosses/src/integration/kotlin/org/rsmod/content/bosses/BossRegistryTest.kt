@@ -32,7 +32,7 @@ class BossRegistryTest {
     }
 
     /**
-     * Every built spec file (content/bosses/specs/*.toml but schema.toml and "# DRAFT" files) is
+     * Every built spec file (the .toml files in content/bosses/specs but schema.toml and "# DRAFT" files) is
      * listed in BossSpecFiles.all: Skotizo shipped (b189) with its toml but not the list entry, so
      * his arena and altar entry never loaded live (world 2026-12-08).
      */
