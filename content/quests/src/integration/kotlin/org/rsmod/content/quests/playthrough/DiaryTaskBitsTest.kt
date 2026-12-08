@@ -133,6 +133,12 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.VarrockYewRoots, "notYewRoots", 36, "yew roots"),
             Row(DiaryTask.VarrockSmiteAltar, "notSmiteAltar", 37, "Smite"),
             Row(DiaryTask.VarrockObstaclePipe, "notPipe", 38, "obstacle pipe"),
+            // QH VarrockElite (VARROCK_ACHIEVEMENT_DIARY2 7-11 = 39-43).
+            Row(DiaryTask.VarrockSuperCombat, "notSuperCombat", 39, "super combat"),
+            Row(DiaryTask.VarrockPlankMake, "notPlankMake", 40, "mahogany planks"),
+            Row(DiaryTask.VarrockSummerPie, "notSummerPie", 41, "summer pie"),
+            Row(DiaryTask.VarrockRuneDarts, "notRuneDart", 42, "rune darts"),
+            Row(DiaryTask.VarrockEarthRunes100, "not100Earth", 43, "earth runes"),
             // QH FaladorEasy (FALADOR_ACHIEVEMENT_DIARY).
             Row(DiaryTask.FaladorCrest, "notFamilyCrest", 0, "family crest"),
             Row(DiaryTask.FaladorWall, "notClimbedWall", 1, "wall"),
@@ -495,6 +501,12 @@ class DiaryTaskBitsTest {
         assertEquals(10, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockStrongholdEmotes], "slot 10 moved")
         assertEquals(11, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockChurchYew], "slot 11 moved")
         assertEquals(16, AchievementDiaries.COUNTED_SLOTS[DiaryTask.LumbAmuletOfPower], "slot 16 moved")
+        assertEquals(17, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockPlankMake], "slot 17 moved")
+        assertEquals(19, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockRuneDarts], "slot 19 moved")
+        // A WIDE counter's high nibble is the next slot: no task may take it.
+        assertTrue(AchievementDiaries.COUNTED_SLOTS.values.none { it in AchievementDiaries.WIDE_HIGH_SLOTS }) {
+            "a task took a wide counter's high slot: ${AchievementDiaries.WIDE_HIGH_SLOTS}"
+        }
         val slots = AchievementDiaries.COUNTED_SLOTS
         for ((i, task) in b148.withIndex()) assertEquals(i, slots[task], "b148's $task moved")
         assertEquals(slots.size, slots.values.toSet().size, "two tasks share a slot")
