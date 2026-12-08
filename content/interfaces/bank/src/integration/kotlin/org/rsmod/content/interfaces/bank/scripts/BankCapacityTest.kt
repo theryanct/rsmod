@@ -52,18 +52,22 @@ class BankCapacityTest {
 
     /** [count] distinct objs a bank keeps as they are (no notes, placeholders or dummies). */
     private fun GameTestState.bankable(count: Int): List<UnpackedObjType> {
+        val all = cacheTypes.objs.values.toList()
+        // Templates are "none" as 0 or -1 depending on the codec path: accept both.
         val objs =
-            cacheTypes.objs.values
-                .filter {
+            all.filter {
                     !it.isCert &&
                         !it.isPlaceholder &&
-                        it.certtemplate == 0 &&
-                        it.placeholdertemplate == 0 &&
-                        it.dummyitem == 0 &&
-                        it.name != "null"
+                        it.certtemplate <= 0 &&
+                        it.placeholdertemplate <= 0 &&
+                        it.dummyitem <= 0
                 }
                 .take(count)
-        check(objs.size == count) { "only ${objs.size} bankable objs" }
+        val certs = all.count { it.isCert }
+        val placeholders = all.count { it.isPlaceholder }
+        check(objs.size == count) {
+            "only ${objs.size} bankable objs of ${all.size} ($certs certs, $placeholders placeholders)"
+        }
         return objs
     }
 }
