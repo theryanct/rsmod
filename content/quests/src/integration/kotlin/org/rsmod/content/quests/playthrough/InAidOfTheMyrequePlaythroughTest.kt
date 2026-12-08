@@ -7,6 +7,7 @@ import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeInn
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeStore
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTithe
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTrek
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTown
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.map.CoordGrid
@@ -237,6 +238,38 @@ class InAidOfTheMyrequePlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 6 polmafi, radigad and ivan to paterdomus`() {
+        runPlaythrough(
+            playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeTrek::class) {
+                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                setVarbit("myreque_2_quest", InAidOfTheMyreque.HIDEOUT_TALKED)
+
+                standAt(POLMAFI.translate(1, 0), teleport = true)
+                talk("route_polmafi_ferdygris", at = POLMAFI)
+                expectState(InAidOfTheMyreque.MEMBERS_TOLD)
+                standAt(RADIGAD.translate(1, 0), teleport = true)
+                talk("route_radigad_ponfit", at = RADIGAD)
+
+                standAt(IVAN.translate(1, 0), teleport = true)
+                talk("route_ivan_strom", at = IVAN)
+                expectState(InAidOfTheMyreque.TREKKING)
+                expectNear(InAidOfTheMyrequeTrek.AMBUSH, radius = 1)
+
+                // A restart (as after a logout or death): Ivan sets off again, one fresh ambush.
+                standAt(IVAN.translate(1, 0), teleport = true)
+                talk("route_ivan_strom", at = IVAN)
+                expectNear(InAidOfTheMyrequeTrek.AMBUSH, radius = 1)
+
+                killSpawned("burgh_ivan_temple_vampire_juve_1", near = InAidOfTheMyrequeTrek.AMBUSH)
+                expectState(InAidOfTheMyreque.TREKKING)
+                killSpawned("burgh_ivan_temple_vampire_juve_2", near = InAidOfTheMyrequeTrek.AMBUSH)
+                expectState(InAidOfTheMyreque.AT_TEMPLE)
+                idle(3) // Ivan's thanks (a queued dialogue) open.
+            }
+        )
+    }
+
     private companion object {
         /** Veliaf in the old hideout (route_veliaf_hurtz_parent's spawn). */
         val VELIAF = coords("0_54_153_49_44")
@@ -266,6 +299,10 @@ class InAidOfTheMyrequePlaythroughTest {
         /** The blood tithe's juvinate and Wiskit in the store (quests npcs.toml). */
         val JUVE_1 = CoordGrid(3514, 3242, 0)
         val WISKIT = CoordGrid(3514, 3240, 0)
-        val GADDERANKS = CoordGrid(3516, 3242, 0)
+        val GADDERANKS = coords("0_54_50_60_42")
+        /** The old hideout's members (world/quest spawns). */
+        val POLMAFI = coords("0_54_153_58_46")
+        val RADIGAD = coords("0_54_153_53_39")
+        val IVAN = coords("0_54_153_51_48")
     }
 }

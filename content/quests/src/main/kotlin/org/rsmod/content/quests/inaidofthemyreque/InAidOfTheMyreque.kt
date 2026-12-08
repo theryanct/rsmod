@@ -138,8 +138,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                     conditions =
                         mapOf(
                             "If speaking to again:" to { true },
-                            "If the player has not spoken to Polmafi and Radigad:" to { true },
-                            "If the player has spoken to Polmafi and Radigad:" to { false },
+                            "If the player has not spoken to Polmafi and Radigad:" to { state < MEMBERS_TOLD },
+                            "If the player has spoken to Polmafi and Radigad:" to { state >= MEMBERS_TOLD },
                         )
                 )
             talk(npc, "Veliaf (2)", hooks)
@@ -290,6 +290,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         const val GADDERANKS_DEFEATED = 260
         const val VELIAF_RETURNING = 280
         const val HIDEOUT_TALKED = 290
+        const val MEMBERS_TOLD = 300
+        const val TREKKING = 310
+        const val AT_TEMPLE = 315
         const val COMPLETE = 430
 
         /** The stage until which the old hideout's members talk about this quest. */
