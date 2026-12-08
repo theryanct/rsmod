@@ -104,6 +104,17 @@ for path in [os.path.join(dp, fn) for dp, _, fns in os.walk("content") for fn in
     for m in re.finditer(r'find\("([a-z0-9_]+)"', open(path, encoding="utf-8").read()):
         used_invs.add(m.group(1))
 
+# Hand-written stores' stock sets: a Wiki npc page with the same items (a gardener's inline
+# Farming Supplies table) aliases that store.
+hand_stock, cur_title = {}, None
+for line in hand.splitlines():
+    f = line.split("\t")
+    if f[0] == "shop": cur_title = f[7]; hand_stock[cur_title] = set()
+    elif f[0] == "stock" and cur_title: hand_stock[cur_title].add(f[1])
+# Reward-reclaim and quest-reward shops: their stock is earned, not bought; needs hand-written
+# gating (Wiki: Chris/Perdu re-sell lost diary/quest items, Ivan Strom's flails need Sins of the Father).
+GATED = {"Chris", "Perdu", "Ivan Strom"}
+
 resolved = json.load(open(resolved_path, encoding="utf-8"))
 log = []
 aliases = []
@@ -126,6 +137,9 @@ for npc, e in sorted(resolved.items()):
 plans = []
 for title, s in sorted(stores.items()):
     text = s["text"]
+    if title in GATED:
+        for npc, _ in s["npcs"]: log.append((npc, title, "", "earned stock: needs hand-written gating"))
+        continue
     if text.count("{{StoreTableHead") > 1:
         # One page, several stores (Baker: one per town): needs a hand pick of the right table.
         for npc, _ in s["npcs"]: log.append((npc, title, "", "several store tables on the page"))
@@ -153,6 +167,10 @@ for title, s in sorted(stores.items()):
     general = bool(box) and "general store" in fields(strip_nested(box)).get("special", "").lower()
     if not stock:
         for npc, _ in s["npcs"]: log.append((npc, title, "", "no usable stock"))
+        continue
+    same = next((t for t, objs in hand_stock.items() if objs == {st[0] for st in stock}), None)
+    if same:
+        aliases.extend((npc, op, same) for npc, op in s["npcs"])
         continue
     plans.append({"title": title, "npcs": s["npcs"], "stock": stock, "general": general,
                   "sell": sell, "buy": buy, "delta": delta})
