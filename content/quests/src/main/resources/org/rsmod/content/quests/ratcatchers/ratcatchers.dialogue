@@ -1,0 +1,969 @@
+# Generated from the OSRS Wiki page "Transcript:Ratcatchers" by tools/quests/transcript_to_dialogue.py
+0	section	Talking to Gertrude
+1	line	Player	Hello again.
+1	line	Gertrude	Oh yes, before I forget - are you still in the adventuring business?
+1	line	Player	I am! Do you have another quest for me?
+1	line	Gertrude	Well, I don't - but I happen to know someone who might!
+1	line	Player	Who's that then?
+1	line	Gertrude	Well, there are these two ladies who are looking for adventurers with cats.
+1	line	Gertrude	They called themselves 'The Ratcatchers'.
+1	select	Start the Ratcatchers quest?
+1	option	Yes.
+2	line	Player	Ratcatchers, eh? Where would I find them?
+2	line	Gertrude	They told me they generally hang about in the sewers below Varrock. I can't stand it down there, or I'd have looked into this ratcatching business myself.
+2	line	Player	I wouldn't have thought you'd have much business down in the sewers.
+2	line	Gertrude	I've had to drag Shilop and Wilough out of there more times than I care to count, the little rascals.
+2	line	Gertrude	I don't know which is harder, raising kids or cats.
+2	line	Player	Thank you Gertrude, I'll be sure to have a look for these ratcatchers.
+2	line	Gertrude	Very well. Is there anything else I can do for you?
+2	select	Select an option
+2	option	Do you have any more kittens?
+2	option	I'll be off. See you another time.
+3	line	Player	I'll be off. See you another time.
+3	action	end
+1	option	No.
+2	line	Player	Interesting, but I'm a bit busy right now. Maybe another time.
+2	line	Gertrude	Very well. Is there anything else I can do for you?
+2	select	Select an option
+2	option	Do you have any more kittens?
+2	option	I'll be off. See you another time.
+0	section	Talking to Gertrude again after starting the quest
+1	line	Player	Hello again.
+1	line	Gertrude	Oh yes, before I forget I think there are some people you should meet.
+1	line	Player	The two ladies you said I could find in Varrock's sewers? Yes, you told me about them.
+1	line	Gertrude	Oh good. You can go and see them in the sewers whenever you're not too busy. Now, is there anything else I can do for you?
+1	select	Select an option
+1	option	Do you have any more kittens?
+1	option	I'll be off. See you another time.
+0	section	Grimesquit & Phingspet
+0	section	After speaking with Gertrude
+1	line	Grimesquit	Who are you?
+1	line	Phingspet	And what do you want?
+1	line	Player	I'm Gertrude's friend. She said you two were-
+1	line	Grimesquit	Ratcatchers?
+1	line	Phingspet	Oh yes, we know lots about ratcatching.
+1	line	Grimesquit	But why should we tell you?
+1	line	Grimesquit	These are our trade secrets, you know.
+1	line	Player	My cat and I are adventurers. If you could teach us a trick or two I bet it would come in handy!
+1	line	Phingspet	We'll have to confer.
+1	line	Grimesquit	What do you think?
+1	line	Phingspet	I don't think cats even do tricks.
+1	line	Grimesquit	Don't be stupid! Can we teach [him/her/them] ratcatching?
+1	line	Phingspet	I don't know. Seems a bit weird.
+1	line	Player	I can hear you, you know!
+1	line	Phingspet	We'll set [him/her/them] a task, see how it goes.
+1	line	Grimesquit	Great idea!
+1	cond	If the player has a cat training medal:
+2	line	Player	I already have this medal that Gertrude gave me for catching 100 rats. Will that do?
+2	line	Grimesquit	That's no good. How do we know you didn't buy it?
+2	line	Player	You could trust me?
+2	line	Phingspet	Boo! Bring on the task!
+2	action	continues
+1	line	Phingspet	Right, if you catch 8 ratsies with your cat...
+1	line	Grimesquit	We'll tell you what we know.
+1	line	Phingspet	Sound fair?
+1	line	Player	I suppose so. How will you know that I've completed your task?
+1	line	Phingspet	We'll smell your cat, of course!
+1	line	Player	Um... alright.
+1	line	Grimesquit	Great! Let's have a sniff then.
+1	box	The sisters pick up your cat and take a powerful whiff of it before placing it gently back on the ground.
+1	line	Player	Are you alright, cat?
+1	cond	If the player is wearing a catspeak amulet:
+2	line	Cat	I'll live.
+1	cond	If the player is not wearing a catspeak amulet:
+2	line	Cat	Miaoww!
+1	line	Phingspet	Yup. Definitely a cat!
+1	line	Grimesquit	A real pongy one, too.
+1	line	Phingspet	Go on then, go splat them ratsies!
+1	line	Grimesquit	Splat 'em! Squash 'em!
+1	line	Player	Er, will do.
+1	action	end
+0	section	Before catching 8 rats
+1	line	Player	Hello.
+1	line	Grimesquit	[He's/She's/They're] back!
+1	line	Phingspet	[Has he/Has she/Have they] splatted some ratsies?
+1	box	They sniff theatrically.
+1	cond	If you've caught at least 1 rat:
+2	line	Phingspet	[He needs/She needs/They need] [amount] more of 'em.
+2	line	Player	How many, er, 'ratsies' do I have to catch again?
+2	line	Grimesquit	8 ratsies. And your cat has to catch them. Any you get don't count.
+2	line	Player	Got it!
+2	action	end
+1	cond	If you haven't caught any rats:
+2	line	Player	Nope!
+2	line	Grimesquit	Not even one!
+2	line	Player	Rubbish!
+2	line	Grimesquit	Boo!
+2	line	Player	Alright, no need to rub it in.
+2	line	Player	How many, er, 'ratsies' do I have to catch again?
+2	line	Grimesquit	8 ratsies. And your cat has to catch them. Any you get don't count.
+2	line	Player	Got it!
+2	action	end
+0	section	Upon catching the 8th rat
+1	line	Player	Good job puss, we really showed those rats what for.
+1	cond	If the player is wearing a catspeak amulet:
+2	line	Cat	What for what now?
+2	line	Player	Oh never mind, it's just a turn of phrase.
+2	line	Cat	Speaking of turning faces, we should tell those funny-smelling humans that we're done.
+2	line	Player	Suppose so.
+2	action	end
+1	cond	If the player is not wearing a catspeak amulet:
+2	line	Cat	Miaow.
+2	line	Player	Well cat, we should tell Grimesquit and Phingspet that we're done.
+2	action	end
+0	section	Talking to the sisters without your cat with you
+1	line	Player	They're not going to be able to sniff whether I was successful or not unless I bring my cat with me.
+1	action	end
+0	section	Talking to the sisters after completing their task
+1	line	Player	I splatted the ratsies for you.
+1	line	Grimesquit	...
+1	line	Phingspet	Why are you talking like that?
+1	line	Grimesquit	Are you making fun of us?
+1	line	Player	Sorry, I just thought... won't happen again.
+1	line	Phingspet	So did you splat them ratsies or what?
+1	line	Player	Er, yes, I did... catch the rats.
+1	line	Grimesquit	Haha, nice!
+1	line	Phingspet	Splat! Splat!
+1	line	Player	Can you tell me about ratcatching now?
+1	line	Grimesquit	Ha! Seems you already know plenty!
+1	line	Phingspet	Oh yes, you're a real ratcatching prodigy.
+1	line	Grimesquit	Reminds me of us when we were little.
+1	line	Player	I'm not sure that's a compliment...
+1	line	Grimesquit	Well, there's nothing more we can teach you.
+1	line	Phingspet	Not much at all!
+1	line	Player	What? So we've just caught all these rats for nothing?
+1	line	Player	Isn't there anything you can teach me? I caught a lot of rats, you know...
+1	line	Grimesquit	Here, have a rat pole.
+1	box	Grimesquit hands you a rat pole.
+1	line	Player	Um, thanks. What's this for?
+1	line	Phingspet	You can stick all the ratsies your cat splats on it.
+1	line	Player	Oh. Just what I wanted.
+1	line	Phingspet	You're welcome!
+1	line	Grimesquit	Now now, keep your shirt on.
+1	line	Phingspet	We'll send you to Jimmy.
+1	line	Grimesquit	Ooh, yes, Jimmy will know how to help.
+1	line	Player	Where do I find this... Jimmy?
+1	line	Phingspet	Jimmy Dazzler hangs out in Ardougne.
+1	line	Grimesquit	Ooh, and he is dazzling!
+1	line	Phingspet	Shut up, Grimesquit!
+1	line	Grimesquit	Say hello to Jimmikins from me, won't you?
+1	line	Player	Er, sure.
+1	action	end
+0	section	Talking to the sisters again
+1	line	Grimesquit	Would you look at that!
+1	line	Phingspet	At what?
+1	line	Grimesquit	It's {player} again!
+1	line	Phingspet	What do you want?
+1	line	Player	Can I have another rat pole please?
+1	line	Grimesquit	Here you go.
+1	line	Grimesquit	Stick the ratsies your cat splats on it!
+1	line	Player	Er... will do.
+1	line	Phingspet	Anything else?
+1	line	Player	Where can I find Jimmy Dazzler again?
+1	line	Grimesquit	Didn't you find him in Ardougne?
+1	line	Phingspet	He's normally in the Flying Horse Inn.
+1	line	Grimesquit	Give him a kiss from me!
+1	line	Player	I will absolutely not be doing that.
+1	action	end
+0	section	Jimmy Dazzler's Task
+0	section	After helping Grimesquit and Phingspet
+1	line	Player	Hello.
+1	line	Jimmy Dazzler	Ah, you must be {player}. I've been expectorating you.
+1	line	Player	You... have?
+1	line	Jimmy Dazzler	I have. The Sisters Grime told me you'd be dropping in.
+1	line	Player	They said you could teach me a thing or two about ratcatching.
+1	line	Jimmy Dazzler	Well, I could, but I need a little more motivation than that.
+1	line	Jimmy Dazzler	I didn't get this far by giving out help freely to every adventurer who came my way.
+1	line	Player	Maybe I could help you out with something then?
+1	line	Player	I am an adventurer after all.
+1	line	Jimmy Dazzler	Ah, that's mincemeat to my ears!
+1	line	Player	Music?
+1	line	Jimmy Dazzler	No thank you! Your unrefined caterwauling would only draw attention.
+1	line	Jimmy Dazzler	How about I test your ratcatching mettle instead?
+1	cond	If the player's inventory is full:
+2	line	Jimmy Dazzler	Oh, your hands are full. Don't worry, I'll hold onto this map until you can jettison all that rubbish.
+2	action	end
+1	line	Jimmy Dazzler	Take a good long look at this map.
+1	box	Jimmy hands you a map. It seems to be a mansion in the woods nearby.
+1	line	Jimmy Dazzler	A client of mine, a merchant of some repute, is having a sorbet.
+1	line	Player	A what?
+1	line	Jimmy Dazzler	A soy - a fancy party. Don't interrupt me again.
+1	line	Jimmy Dazzler	This client of mine has a problem, a small furry one.
+1	line	Player	He'd be better off calling a doctor about that.
+1	line	Jimmy Dazzler	No, you fool! A rat problem.
+1	line	Player	So you want me to go to his place and kill some rats? That sounds easy enough.
+1	line	Jimmy Dazzler	Ah, but it's not that simple. Here's your first lesson - we ratcatchers must be discreet.
+1	line	Jimmy Dazzler	Our wealthier clients would be ruined if word got out that their fancy mansions were filled with vermin.
+1	line	Player	Oh, I see. So I have to do this covertly?
+1	line	Jimmy Dazzler	Precisely!
+1	line	Jimmy Dazzler	Now just in case, I'm going to cast a spell on you that will allow you carry out this task with some element of safety.
+1	line	Player	Are you going to cast an invisibility spell on me? That should make it easy.
+1	line	Jimmy Dazzler	Not quite. If you're spotted, this spell will teleport you a short distance away and render the last few seconds of your discoverer's memory blank.
+1	line	Player	That's really useful!
+1	box	Jimmy waves his hands about and mutters something under his breath.
+1	line	Player	Where'd you learn that spell, anyway?
+1	line	Jimmy Dazzler	That's a trade secret, m'afraid.
+1	line	Player	Well, can you teach me?
+1	line	Jimmy Dazzler	Oh my, no. Can you imagine if all the riffraff in Ardougne got wind of this?
+1	line	Jimmy Dazzler	We already have a serious crime problem.
+1	line	Player	Oh, I see.
+1	line	Jimmy Dazzler	But there's plenty more I can teach you about ratcatching... if you complete the task I've set you.
+1	line	Player	Do you have any tips for me now?
+1	line	Jimmy Dazzler	Of course! Use a cat to catch the rats.
+1	line	Player	That's it?
+1	line	Jimmy Dazzler	Don't look a gilt horse in the mouth!
+1	line	Player	You mean a gift horse?
+1	line	Jimmy Dazzler	I'll gift you no such thing! Now go on, get out of here!
+1	line	Player	Off I go then...
+1	action	end
+0	section	Before following the map
+1	line	Player	Hello.
+1	line	Jimmy Dazzler	Ah, you're back. Have you completed your mission?
+1	cond	If you lost the directions:
+2	line	Player	I've lost the map you gave me. Can I have another?
+2	cond	With a full inventory:
+3	line	Jimmy Dazzler	Oh, your hands are full. Don't worry, I'll hold onto this map until you can jettison all that rubbish.
+3	action	Continues below at "Is there anything else?"
+2	line	Jimmy Dazzler	Here you go, don't lose this one.
+2	line	Jimmy Dazzler	Is there anything else?
+2	action	continues
+1	cond	If you have the directions stored somewhere:
+2	line	Player	I've lost the map you gave me. Can I have another?
+2	line	Jimmy Dazzler	Haven't I given you the map already? I'm sure I have. I can't afford to be throwing maps around nilly willy.
+2	line	Jimmy Dazzler	Is there anything else?
+2	action	continues
+1	line	Player	What am I meant to do again?
+1	line	Jimmy Dazzler	Read the directions on the map to get to the manor. Once there, eliminate any rats you see with your cat and return to me unseen. Got it?
+1	line	Player	Got it. Thanks for the reminder.
+1	line	Jimmy Dazzler	Good, good.
+1	action	end
+0	section	Reading the scroll
+1	box	The scroll contains directions to a manor in a densely wooded area near Ardougne.
+1	select	Select an option
+1	option	Follow the directions to the house.
+2	cond	If the player is within Ardougne:
+3	cond	If the player doesn't have a grown cat with them:
+4	line	Player	I think I should have a cat big enough to catch rats with me before I go.
+4	action	end
+3	cond	If the player has not yet cleared the manor of rats:
+4	action	The player gets transported to the manor.
+4	action	end
+3	cond	If the player has cleared the manor of rats and informed Jimmy Dazzler:
+4	line	Player	I don't want to go there again. I barely managed to get out the first time.
+4	action	end
+2	cond	If the player is not within Ardougne:
+3	line	Player	These directions are from Ardougne. It would be much easier to find the place if I left from there.
+3	action	end
+1	option	Follow the directions another time.
+2	line	Player	I think I'll go there some other time.
+2	action	end
+0	section	At the manor
+0	section	Reading the directions while at the mansion
+1	line	Player	Directions to... here, actually! I'd better hold onto them until I complete Jimmy's task.
+1	action	end
+0	section	Leaving through the gates
+1	select	Do you want to leave the grounds?
+1	option	Yes, let's get out of here!
+1	option	No I've changed my mind.
+2	action	end
+0	section	Guards
+1	option	Dialogue 1
+2	line	Guard	*Whistles*
+1	option	Dialogue 2
+2	line	Guard	At least I'm not guarding the market.
+1	option	Dialogue 3
+2	line	Guard	10 green bottles... or was it 9 green bottles?
+1	option	Dialogue 4
+2	line	Guard	99 green bottles...
+1	option	Dialogue 5
+2	line	Guard	508 green bottles...
+1	option	Dialogue 6
+2	line	Guard	Why me?
+1	option	Dialogue 7
+2	line	Guard	Fun party...
+1	option	Dialogue 8
+2	line	Guard	I need a new job.
+1	option	Dialogue 9
+2	line	Guard	I'd kill for a kebab.
+1	option	Dialogue 10
+2	line	Guard	Can't wait for the weekend.
+1	option	Dialogue 11
+2	line	Guard	I'm hungry.
+1	option	Dialogue 12
+2	line	Guard	Where's that relief guard?
+1	option	Dialogue 13
+2	line	Guard	I wonder if Ali Morissane is hiring?
+1	option	Dialogue 14
+2	line	Guard	These night shifts just go on and on.
+1	option	Dialogue 15
+2	line	Guard	I'm so bored...
+0	section	Spotted by a guard
+1	line	Guard	Halt thief!
+1	box	You've been spotted and teleported a small distance away.
+0	section	Spotted by a party attendees
+1	line	Guest	A Thief!
+1	box	You've been spotted and teleported a small distance away.
+0	section	Spotted by Ali Morrisane if The Feud has been completed
+1	box	Ali Morrisane spots you, gives you a knowing wink, and looks the other way.
+0	section	Attempting to chop a tree
+1	box	If you cut down this tree the guards will hear you, and that would compromise your stealth mission!
+0	section	After catching the final rat
+1	line	Player	Good job, Puss, I think that just about wraps things up here.
+1	line	Cat	Aw, really? I was enjoying that.
+1	line	Cat	I'm a cold blooded, claw toting, hitkitty.
+1	line	Player	A what?
+1	line	Cat	A callous cat.
+1	line	Player	I knew you had a dark side.
+1	line	Cat	I have many dark sides.
+1	line	Player	A what?
+1	line	Cat	Well, we had better get out of here. Let's do it quietly.
+1	action	end
+0	section	Returning to Jimmy
+1	line	Jimmy Dazzler	Ah {player}, aren't you just the ticket?
+1	line	Player	I am?
+1	line	Jimmy Dazzler	A job well done. Confabulations!
+1	line	Player	No, the job really is done!
+1	line	Jimmy Dazzler	What?
+1	line	Player	Never mind. So you'll teach me all about ratcatching now?
+1	line	Jimmy Dazzler	Of course! If you want to learn about ratcatching, get yourself to the Rat Pits here in Ardougne.
+1	line	Jimmy Dazzler	It's a great place for training kittens. Just look at Bones here!
+1	cond	If the player has a catspeak amulet equipped:
+2	line	Bones	I think of nothing but murder all day!
+2	action	continues
+1	cond	If the player doesn't have a catspeak amulet equipped:
+2	line	Bones	Mew!
+2	action	continues
+1	line	Player	He does look good at catching rats. But what about older cats?
+1	line	Jimmy Dazzler	Ah, well. My good friend Hooknosed Jack can tell you all about those.
+1	line	Jimmy Dazzler	He has the oldest cat I've ever seen.
+1	line	Player	Where do I find this... Hooknosed Jack?
+1	line	Jimmy Dazzler	He hangs around in a rather unfashionable part of Varrock. He likes a good scrap, does Jack.
+1	line	Jimmy Dazzler	I'll tell him to look out for you.
+1	line	Player	Can you tell me more about the Rat Pits?
+1	line	Jimmy Dazzler	The pits lie below this very pub.
+1	line	Jimmy Dazzler	See that ladder there? That's the way in.
+1	line	Player	What goes on in these pits then?
+1	line	Jimmy Dazzler	I'd have thought it was self-exploratory. Here, have a manual.
+1	line	Jimmy Dazzler	Here, take this, you might find it useful.
+1	box	You are handed the rat pits manual.
+1	action	end
+0	section	Hooknosed Jack
+0	section	Receiving Jack's task
+1	line	Player	Hello! Are you Hooknosed Jack?
+1	line	Hooknosed Jack	Depends who's asking. What do you want?
+1	line	Player	Jimmy Dazzler sent me. He said you could help train my grown cat to catch rats.
+1	line	Hooknosed Jack	I expect he wants me to do that for free, does he?
+1	line	Player	Well, I'm an adventurer. There must be something I can do for you in return.
+1	line	Hooknosed Jack	Forget it.
+1	line	Player	What?
+1	line	Hooknosed Jack	I'm too busy to babysit you and your moggy.
+1	line	Player	Oh, come on.
+1	line	Hooknosed Jack	No, really. Me and Pox have too much going on.
+1	line	Hooknosed Jack	We've got a big job to finish today, I can't teach you how to catch rats on top of that.
+1	line	Player	Well I could be your apprentice! I've already got hands-on experience.
+1	line	Hooknosed Jack	Oh yes? What sort of experience?
+1	line	Player	I helped the Grime Sisters catch loads of rats in the sewers, and I cleared out a whole mansion in Ardougne for Jimmy Dazzler.
+1	line	Hooknosed Jack	I bet you did. Typical Jimmy, leaving the hard work to everyone else.
+1	line	Player	So what do you say? Can me and my cat help you out?
+1	line	Hooknosed Jack	Oh, alright then. But you'd better not give me or Pox any trouble!
+1	line	Player	We won't!
+1	line	Hooknosed Jack	I'd better not regret this...
+1	line	Hooknosed Jack	Right, your first task is to clear out a warehouse south of here.
+1	line	Hooknosed Jack	All you need to do is poison the rat holes with some bait. Can you handle that?
+1	line	Player	I think so. Will any type of poison do?
+1	line	Hooknosed Jack	Are you daft? You need rat poison to kill rats!
+1	line	Hooknosed Jack	If you can't mix a batch up for yourself, there's sure to be some lying around here somewhere.
+1	cond	If the player has Rat poison in their inventory:
+2	line	Player	Would this stuff do?
+2	line	Hooknosed Jack	It certainly will! There's hope for you yet.
+2	action	continue
+1	cond	If the player doesn't have Rat poison in their inventory:
+2	line	Player	How would I mix my own rat poison?
+2	line	Hooknosed Jack	Honestly, kids these days...
+2	line	Hooknosed Jack	Just bring me the base ingredients, and I'll mix it up for you.
+2	line	Player	What are the ingredients then?
+2	line	Hooknosed Jack	Get me some Kwuarm, some red spider eggs, and a vial.
+2	action	continue
+1	line	Hooknosed Jack	Right, to poison the rats you'll need some tasty bait.
+1	line	Hooknosed Jack	They love a bit of cheese, so pour some poison on that and then leave it in the rat holes.
+1	line	Player	Okay, can do.
+1	line	Hooknosed Jack	Report back to me when you're done.
+1	line	Hooknosed Jack	And no slacking!
+1	action	end
+0	section	Before poisoning the rat holes
+1	line	Player	Hey!
+1	line	Hooknosed Jack	What?
+1	select	Select an Option
+1	option	Can you make me some rat poison?
+2	line	Player	Can you make me some rat poison?
+2	line	Hooknosed Jack	Have you got the ingredients for me yet?
+2	cond	If the player has a vial, kwuarm, and red spiders' eggs in their inventory:
+3	box	You hand Jack the ingredients and quick as a flash he hands you back a vial of the rat poison.
+3	action	end
+2	cond	If the player does not have the above ingredients in their inventory:
+3	line	Player	No, not yet. What do I need again?
+3	line	Hooknosed Jack	Get some Kwuarm, Red Spider Eggs and an empty vial. Bring them to me, and I'll make a batch of rat poison for you.
+3	action	end
+1	option	Where's the warehouse again?
+2	line	Hooknosed Jack	Do you see that bar to the south of here? Well, behind that is the warehouse. The rats are on the first floor.
+2	action	end
+1	option	I've finished the job.
+2	line	Player	I've finished the job. Now will you teach me more about ratcatching?
+2	line	Hooknosed Jack	You're pulling my leg!
+2	line	Player	Who, me?
+2	line	Hooknosed Jack	Yes, you! You think I can't tell you're lying? Now get back to the warehouse and kill those rats!
+2	action	end
+0	section	Poisoning the cheese
+1	box	You pour a tiny drop of rat poison on the cheese.
+0	section	Attempting to eat poisoned cheese
+1	line	Player	Um... let me think about this one.
+1	line	Player	No! That would be stupid.
+1	action	end
+0	section	Putting anything but cheese in the rat hole
+1	line	Player	Putting random things in rat holes isn't my idea of fun.
+1	action	end
+0	section	Putting unpoisoned cheese in the rat hole
+1	box	You place the cheese near the rat hole.
+1	box	You hear the scuttling of little animal feet, followed quickly by the sounds of something devouring the cheese.
+0	section	Poisoning the rat holes
+1	box	You place the poisoned cheese near the rat hole.
+1	box	You hear the scuttling of little animal feet, followed quickly by the sounds of something devouring the cheese.
+1	action	First three holes
+2	line	Player	Well that's one less rat hole. I had better finish the job off quick before they start to reproduce again.
+2	action	end
+1	action	Final hole
+2	line	Player	Hmm, that should do the trick. Those rats should soon die off.
+2	action	end
+0	section	After poisoning the rat holes
+1	line	Player	I poisoned the rats in the warehouse! Do you have time to teach me about grown cats yet?
+1	line	Hooknosed Jack	Not right now, {player}.
+1	line	Player	Are you serious? I've gone and done a job for you, the least you could do is say thanks.
+1	line	Hooknosed Jack	Can't you see I'm upset?
+1	line	Hooknosed Jack	It's my cat, Pox. She's half dead, bless her.
+1	line	Player	Oh no! What happened?
+1	line	Hooknosed Jack	They found her at the warehouse you were working at. She must have eaten some of the rats you poisoned.
+1	line	Player	Oh no...
+1	line	Player	Can I help? I feel somewhat responsible...
+1	line	Hooknosed Jack	That's kind of you, {player}.
+1	line	Hooknosed Jack	There's an apothecary here in town, he could help. Tell him that the poison was made from red spiders eggs and kwuarm. He should know what to do. Go quickly.
+1	action	end
+0	section	Using any item on the poisoned rat holes
+1	line	Player	Putting things in poisoned rat holes isn't my idea of fun.
+1	action	end
+0	section	Talking to Pox while they are poisoned
+1	line	Player	Hi cat!
+1	box	The cat is too sick to respond.
+1	action	end
+0	section	To the Apothecary
+1	line	Apothecary	I am the Apothecary. I brew potions. Do you need anything specific?
+1	select	Select an Option
+1	option	
+1	option	Talk about something else.
+2	select	Select an Option
+2	option	
+2	option	Talk about the Ratcatchers Quest.
+3	line	Player	I need to talk to you about cats.
+3	line	Apothecary	As I said before, I'm the apothecary not the vet.
+3	line	Player	Well, do you know anything about poisons?
+3	line	Apothecary	Of course I do! What kind of poison do you need help with?
+3	line	Player	How about rat poisons and anti-posisons for cats?
+3	line	Apothecary	I think I can help you with that. What happened?
+3	line	Player	Okay. Hooknosed Jack's cat, Pox, ate some rats which were poisoned with a Kwuarm and Red Spider Egg based concoction.
+3	line	Apothecary	Not Pox! I remember when she was a kitten... hang on, I have no time for dilly dallying.
+3	line	Apothecary	I know just the thing to help Pox out.
+3	line	Player	Great! How can I help?
+3	line	Apothecary	I need a Bucket of Milk, some Ground Unicorn Horn, and a bit of Marrentill.
+3	cond	If the player has all the ingredients:
+4	box	The apothecary carefully mixes the ingredients together. He then hands you a bottle of cat anti-poison.
+4	line	Apothecary	Quick, get this to Jack. If I know him, he wouldn't have sent someone else to do this if Pox wasn't seriously ill.
+4	action	end
+3	action	end
+0	section	Talking to the Apothecary again without all the ingredients
+1	line	Apothecary	I am the Apothecary. I brew potions. Do you need anything specific?
+1	select	Select an Option
+1	option	
+1	option	Talk about something else.
+2	select	Select an Option
+2	option	
+2	option	Talk about the Ratcatchers Quest.
+3	cond	Missing all the ingredients:
+4	line	Apothecary	You need to get a Bucket of Milk, Ground Unicorn Horn and some Marrentill before I can create a cat anti-poison potion for you.
+3	cond	With only Bucket of milk:
+4	line	Apothecary	You need to get some Ground Unicorn Horn and Marrentill before we can proceed.
+3	cond	With only Unicorn horn dust:
+4	line	Apothecary	You need to get a Bucket of Milk and some Marrentill before we can proceed.
+3	cond	With only Marrentil:
+4	line	Apothecary	You need to get a Bucket of Milk and some Ground Unicorn Horn before we can proceed.
+3	cond	Missing Unicorn horn dust:
+4	line	Apothecary	You need to get some Ground Unicorn Horn before we can proceed.
+3	cond	Missing Marrentil:
+4	line	Apothecary	You need to get some Marrentill before we can proceed.
+3	cond	Missing Bucket of milk:
+4	line	Apothecary	You need to get a Bucket of Milk before we can proceed.
+3	action	end
+0	section	Talking to the Apothecary after he has given the player cat antipoison
+1	line	Apothecary	I am the Apothecary. I brew potions. Do you need anything specific?
+1	select	Select an Option
+1	option	
+1	option	Talk about something else.
+2	select	Select an Option
+2	option	
+2	option	Talk about the Ratcatchers Quest.
+3	cond	If the player has the cat antipoison in their inventory:
+4	line	Apothecary	What are you hanging around here for? You've got the anti-poison, so go give it to Jack. Quickly!
+3	cond	If the player doesn't have the cat antipoison:
+4	line	Player	Could you make me another cat anti-poison potion?
+4	line	Apothecary	No problem! I'll need some more ingredients though.
+4	line	Player	Uh... I don't have all the ingredients on me at the moment.
+4	cond	If the player is missing ingredients:
+5	action	(Apothecary lists missing ingredients, same as above.)
+5	line	Apothecary	Well hurry up and fetch them! Poor Pox is in serious danger. That poison she consumed was incredibly strong.
+4	cond	If the player has all the ingredients:
+5	action	above
+3	action	end
+0	section	Returning to Jack
+1	line	Hooknosed Jack	Have you got the anti-poison?
+1	cond	Without the cat antipoison:
+2	line	Player	I knew I forgot something. I'll be back in a second.
+2	line	Hooknosed Jack	Just hurry up, will you?
+2	action	end
+1	cond	With the cat antipoison:
+2	line	Player	Yes, I've got it right here.
+2	box	You hand the vial of cat anti-poison to Jack.
+2	line	Hooknosed Jack	Thank you {player}. Thank you so much.
+2	line	Player	No worries there, I'd be sorry to see poor Pox come to harm.
+2	line	Hooknosed Jack	Well, thanks to you, she'll live to see another day.
+2	line	Hooknosed Jack	I have to have a word with you about the job you did in the warehouse.
+2	line	Player	I did a good job, didn't I?
+2	line	Hooknosed Jack	The thing is, you didn't quite finish the warehouse job.
+2	line	Player	Wait, but I poisoned all the rat holes just like you said.
+2	line	Hooknosed Jack	You did, but one rat survived... the biggest, nastiest one of the lot.
+2	line	Player	Well, I'm not scared of big, nasty rats.
+2	line	Hooknosed Jack	I hope not, because someone's got to get rid of it, and me and Pox are out of action.
+2	line	Player	Don't worry - we're on the case.
+2	line	Hooknosed Jack	I really underestimated you, {player}. Best of luck.
+2	action	end
+0	section	Talking to Jack before killing the king rat
+1	line	Hooknosed Jack	Have you killed the King Rat yet?
+1	line	Player	Umm... no.
+1	line	Hooknosed Jack	Look, you did me and Pox a big favour, but that's not an excuse to slack off.
+1	line	Player	How's Pox doing anyway?
+1	line	Hooknosed Jack	Oh, she's doing alright...
+1	line	Hooknosed Jack	Oi! You can't distract me like that. Get on with you, and get rid of that rat!
+1	action	end
+0	section	Fighting the king rat
+0	section	Using the cat on the hole in wall
+1	box	The rat inside the room looks vicious. It could definitely hold its own against your cat.
+1	select	Are you sure you want to do this?
+1	option	Yes
+2	box	Your cat squeezes through the broken wall.
+2	box	Perhaps you could also supply your cat with food through this opening.
+2	select	Select an option
+2	option	Be careful in there, cat!
+3	line	Player	Be careful in there, cat!
+3	action	continue
+2	option	Go get that nasty rat, don't back down!
+3	line	Player	Go get that nasty rat, don't hold back!
+3	action	continue
+2	line	Cat	Hisss!
+2	line	King rat	Pfssst!
+2	line	Player	Go get him, kitty!
+2	action	end
+1	option	No
+2	box	You change your mind. You and your cat aren't ready to deal with the King Rat just yet.
+2	action	end
+0	section	If your cat reaches 1 health during the fight after telling it to be careful
+1	box	Your cat flees from the king rat, barely escaping with its life.
+1	action	end
+0	section	If your cat dies to the king rat
+1	box	Your cat has passed away.
+0	section	Using fish on the wall to heal the cat
+1	box	You drop some supplies through the broken wall to help your cat.
+0	section	After defeating the king rat
+1	box	The rat is dead!
+1	line	Cat	Miaooow!
+1	line	Player	Come here, kitty.
+1	line	Cat	Miaooow!
+0	section	Returning to Jack
+1	line	Hooknosed Jack	They say you've killed the King Rat.
+1	line	Player	Just barely! I was getting worried for my cat, but we pulled through.
+1	line	Hooknosed Jack	Your cat?
+1	line	Player	Yes! The King Rat was holed up behind a wall, so I had to send my cat in to get it.
+1	line	Hooknosed Jack	Well, imagine that. You two must have a great bond. Perhaps I can show you a thing or two after all.
+1	line	Hooknosed Jack	See that manhole over there? Climb down it to enter the Varrock Rat Pits.
+1	line	Player	Thank you so much! I imagine my cat will learn a lot in there.
+1	line	Hooknosed Jack	Just you look after it.
+1	line	Hooknosed Jack	Say, if you want to know more about the ratcatching business, you should seek out Smokin' Joe in Keldagrim. He was a skilled ratcatcher, back in the day.
+1	action	end
+0	section	Smokin' Joe
+0	section	Meeting Joe
+1	line	Player	Hi! What are you doing?
+1	line	Smokin' Joe	Isn't it obvious?
+1	line	Player	No, not really.
+1	line	Smokin' Joe	Bluaaghhaha! Ahem. Sorry.
+1	line	Smokin' Joe	I'm trying to smoke these pesky rats out. Ahem-hem-hem.
+1	line	Player	Are you alright?
+1	line	Smokin' Joe	I'll - ugh - I'll be fine, youngin'. My lungs just aren't up for ratcatchin' like they used to be.
+1	line	Smokin' Joe	Bluaaghhaha!
+1	line	Player	Ratcatching, you say?
+1	line	Player	I could help you. I'm young-ish and my lungs are doing fine so far.
+1	line	Smokin' Joe	That's-
+1	line	Smokin' Joe	Bluaaaghhaha!
+1	line	Smokin' Joe	-kind of you, youngin'.
+1	line	Player	What's up with your lungs anyway?
+1	line	Smokin' Joe	Years of blowin' smoke into rat holes, youngin'.
+1	line	Player	Oh dear. Speaking of rats...
+1	line	Smokin' Joe	You offered to help me out.
+1	line	Player	That's right! Me and my cat have been learning from the best of the best.
+1	line	Player	The Sisters Grime, Jimmy Dazzler, Hooknosed Jack...
+1	line	Smokin' Joe	Blimey, that's my old crew! How are they all?
+1	line	Player	Better now that I've helped them out, I think.
+1	line	Player	Now, how should I get rid of these rats?
+1	line	Smokin' Joe	That's sim-
+1	line	Smokin' Joe	bluaaghhaha...
+1	line	Smokin' Joe	simple. Take this pot, light the contents, and blow the smoke into the hole.
+1	line	Player	Er... this pot specifically?
+1	line	Smokin' Joe	Aye, this pot. What's wrong with it?
+1	line	Player	It's a bit... phlegmy...
+1	line	Smokin' Joe	You'd better make your own then. A-hem-hem.
+1	line	Smokin' Joe	Just take a simple pot and stick some ordinary garden weeds in it. Then light the pot and use it on a rat hole.
+1	line	Player	Great. I'll get to it.
+1	action	end
+0	section	Talking to Joe again before smoking out the rats
+1	line	Smokin' Joe	Have you got that job done yet, youngin'?
+1	line	Player	No, not yet.
+1	line	Player	How's your cough?
+1	line	Smokin' Joe	Aheeh - hoo.
+1	line	Smokin' Joe	Better with you helpin' me out, youngin'.
+1	line	Smokin' Joe	Say, when the job's done, how about I show you to the Rat Pits here in Keldagrim?
+1	line	Player	That seems a fair deal. But I'd appreciate any pointers you could give me.
+1	line	Smokin' Joe	An extra pair of eyes or set of claws can often come in handy.
+1	line	Player	Do you have any more straightforward hints?
+1	line	Smokin' Joe	Bluaaaghhaha! Hurk-!
+1	line	Player	Never mind, I'll figure it out!
+1	action	end
+0	section	Placing weeds into a pot
+1	box	You place the garden weeds into the pot.
+0	section	Using a smouldering pot on the rat hole
+1	action	The player smokes the rat hole
+1	box	The rats quickly scamper back into their hole as soon as the smoke clears.
+1	line	Player	Hmm... this isn't working as well as I'd hoped.
+1	action	end
+0	section	Using a smouldering pot on the other side of the rat hole
+1	box	There is a draught blowing out of this rat hole.
+0	section	Smoking out the rat hole again
+1	cond	If the player does not have a catspeak amulet equipped
+2	line	Cat	Miaaaaow!
+2	line	Player	Hold on, let me equip my Catspeak Amulet so we can talk.
+2	action	The player smokes the rat hole
+2	box	The rats quickly scamper back into their hole as soon as the smoke clears.
+2	line	Player	Hmm... this isn't working as well as I'd hoped.
+2	action	end
+1	cond	If the player has a catspeak amulet equipped
+2	line	Cat	Hey {player}, talk to me.
+2	line	Player	Can't you see I'm busy adventuring?
+2	line	Cat	Look, I know you're having fun, but you're doing this all wrong.
+2	line	Player	Well then smarty paws, what should I be doing?
+2	line	Cat	What we have here is a two cat job.
+2	line	Cat	You're smoking the rats out, but the smoke clears fast enough for them to run back in before you can catch them.
+2	line	Player	I can see that for myself, thanks.
+2	line	Cat	Listen, why don't you leave the rat-catching to the expert? Tell me when you're going to start the fire and I'll run and catch the rats.
+2	line	Player	Great idea. I'll get right to it.
+2	line	Player	Hey cat, you know the drill, get going!
+2	line	Cat	Exterminate! Exterminate!
+2	line	Player	What?
+2	line	Cat	Sorry, I got a little carried away there.
+2	action	The player smokes the rat hole
+2	line	Player	Hey cat, great job. What an ambush!
+2	line	Cat	Mua-ha-ha!
+2	line	Player	...?
+2	line	Player	You know, you really scare me sometimes.
+2	action	end
+0	section	Returning to Smokin' Joe
+1	line	Player	I got the rats.
+1	line	Smokin' Joe	Well good - ahem - good show.
+1	line	Smokin' Joe	I'd better show you our rat pits here in Keldagrim.
+1	line	Player	Great stuff. Let's go.
+1	line	Smokin' Joe	They're nice, but the ones they have in Port Sarim are even better.
+1	line	Player	They have rat pits in Port Sarim?
+1	line	Smokin' Joe	Oh yes! It's the best place to train your wily cat.
+1	line	Player	Wily cats?
+1	line	Smokin' Joe	Well, I suppose there's no harm tellin' you.
+1	line	Smokin' Joe	A-hem!
+1	line	Smokin' Joe	Look for 'The Face' in Port Sarim. She'll show you.
+1	line	Player	So where are the Keldagrim rat pits then?
+1	line	Smokin' Joe	Down the stairs to the basement of the 'Laughing Miner'. Get yourself a drink, too, you've earned it.
+1	action	end
+0	section	Port Sarim
+0	section	The Face
+1	line	The Face	...{player}?
+1	line	Player	Um, yes?
+1	line	The Face	Boss wants to talk to you. She's downstairs in the pits.
+1	line	Player	Got it!
+1	action	end
+0	section	Meeting Felkrash
+1	line	Player	Hello, The Face said you wanted to speak with me.
+1	line	Felkrash	Ah, we meet at last. My fellow ratcatchers tell me you're quite the talent.
+1	line	Player	Well I can't take all the credit, I've had more than a little help from my cat.
+1	line	Felkrash	Ah, modesty. A trait seldom displayed by adventurers like yourself.
+1	line	Felkrash	Too many more like you and I'll lose half of my business.
+1	line	Player	Why's that?
+1	line	Felkrash	Epic poems aren't usually commissioned by the shy and retiring.
+1	line	Player	Smokin' Joe said that you know lots about training wily cats.
+1	line	Felkrash	I do indeed. In fact, that's why I wanted to talk to you.
+1	line	Player	So you'll show me how to turn my cat into a wily cat?
+1	line	Felkrash	Ah, ah, ah - not so fast.
+1	line	Player	Let me guess... you want me to catch some rats for you first?
+1	line	Felkrash	Bingo.
+1	line	Player	Alright then, what's the job?
+1	line	Felkrash	Nothing too difficult. Just rid the port of every single rat... at once.
+1	line	Player	At once?!
+1	line	Felkrash	Yep. I expect to see all the rats in Port Sarim dead in one, decisive action.
+1	line	Player	Are you serious?
+1	line	Felkrash	Deadly!
+1	line	Player	So why do you want all the rats wiped out at once?
+1	line	Felkrash	I want to write a new poem.
+1	line	Player	About me?! How flattering.
+1	line	Felkrash	No, silly. A poem about the art of ratcatching.
+1	line	Felkrash	Poetry might be my bread and butter, but catching rats is my real passion.
+1	line	Player	Couldn't you just use some 'creative license' instead?
+1	line	Player	Not to disappoint you, but this task might be beyond my capabilities...
+1	line	Felkrash	Don't be so hard on yourself!
+1	line	Felkrash	Besides, it's not difficult. I myself performed the very same feat just a few years ago.
+1	line	Player	You did? How?
+1	line	Felkrash	Ha! Nice try. You'll have to figure that out for yourself.
+1	line	Player	It was worth a shot...
+1	action	end
+0	section	Speaking with Felkrash again before ridding the port of rats
+1	line	Felkrash	Any luck killing all the rats yet?
+1	line	Player	What do I have to do again?
+1	line	Felkrash	Kill all the rats in Port Sarim in one, swift action.
+1	line	Player	Right. I'd better figure out how I'm going to do that...
+1	action	end
+0	section	Returning to The Face for ideas
+1	line	Player	Hello.
+1	line	The Face	Oh. It's you again.
+1	line	The Face	Have you spoken with the boss yet?
+1	line	Player	Yes. Actually, I wanted to ask you about the task she gave me...
+1	line	The Face	Stop right there. You'll get not hints out of me.
+1	select	Select an Option
+1	option	You know, you're very pretty...
+2	line	Player	You know, you're very pretty...
+2	line	The Face	...
+2	line	Player	...
+2	line	The Face	Ha! That's a good one.
+2	line	The Face	I hope you're better at ratcatching than lying.
+2	action	end
+1	option	That's a nice cat you have there.
+2	line	Player	That's a powerful-looking cat you have there.
+2	line	The Face	Bellemorde? Beautiful, isn't she?
+2	line	Player	Er... yes.
+2	line	The Face	I've had her since she was a kitten. Felkrash trained her for me.
+2	line	Player	Oh really? Does she know any cool tricks?
+2	line	The Face	Oh yes! There was this one time she helped Felkrash wipe out all the rats in town by -
+2	line	Bellemorde	Hiss!
+2	line	The Face	Oh, I see. Nice try, {player}, but you'll have to be cleverer than that.
+2	line	Player	Almost had it...
+2	action	end
+1	option	I just don't think Felkrash was that impressive.
+2	line	Player	I just don't think Felkrash was that impressive.
+2	line	The Face	What?
+2	line	Player	All the other ratcatchers I've met had loads of tricks to show me.
+2	line	Player	In comparison, Felkrash was just... disappointing.
+2	line	The Face	How dare you! Felkrash is the greatest ratcatcher Gielinor's ever seen!
+2	line	Player	Oh yeah? What's the most impressive thing she's done then?
+2	line	The Face	I'll have you know she once killed all the rats in Port Sarim with just one attack!
+2	line	Player	I don't know. That just sounds like one of her stories.
+2	line	The Face	It's true! I saw it happen. She used a magic flute to charm the rats into the sea!
+2	line	The Face	Wait... I uh, I shouldn't have said that.
+2	line	Player	Don't worry, I won't tell Felkrash you snitched.
+2	line	The Face	You'd better not!
+2	line	Player	They charm snakes over in Pollnivneach... maybe they charm rats, too?
+2	action	end
+0	section	After hearing the story
+1	line	Player	Hello.
+1	line	The Face	Oh it's you again.
+1	line	The Face	Felkrash told me of the task she set you.
+1	line	Player	Oh, er, really?
+1	line	The Face	I shouldn't have told you that story. Shame on you for coaxing it out of me.
+1	line	Player	If it makes you feel better, I lie to a lot of people.
+1	action	end
+0	section	Speaking to Felkrash after hearing The Face's story
+1	line	Player	I think I know how to carry out your task.
+1	line	Felkrash	Oh yes? Has The Face been telling tales again?
+1	line	Player	Oh no, she didn't say a word.
+1	line	Player	Really, she didn't.
+1	action	end
+0	section	Learning to charm animals
+0	section	Using a coin on the snake charmer's money pot
+1	box	The snake charmer snaps out of his trance and directs his full attention to you.
+1	select	Select an Option
+1	option	Wow, a snake charmer! Can I have a go? Can I have a go? Please?
+1	option	I want to talk to you about animal charming.
+2	line	Player	I want to talk to you about animal charming.
+2	line	Player	Can you help me learn how to charm animals?
+2	line	Ali the Snake Charmer	That depends. How much are you willing to pay?
+2	line	Player	I'm not paying you again!
+2	line	Player	Listen, do you know someone called Felkrash?
+2	line	Ali the Snake Charmer	Felkrash the Bard? Pah!
+2	line	Ali the Snake Charmer	I taught her all she knows about animal charming, and then she used my knowledge to kill!
+2	line	Player	What's wrong with killing rats? That is her job, after all.
+2	line	Ali the Snake Charmer	Music should never be used to kill.
+2	line	Ali the Snake Charmer	When I first met Felkrash we sang about love, not war.
+2	line	Ali the Snake Charmer	Oh, things were a lot better in those days.
+2	line	Player	So there's nothing I could do to get you teach me how to charm rats?
+2	line	Ali the Snake Charmer	Absolutely nothing.
+2	select	Select an option
+2	option	What if I offered you a drink?
+3	line	Player	What if I offered you a drink?
+3	line	Ali the Snake Charmer	I'd say thank you very much and take it.
+3	line	Player	But would you teach me?
+3	line	Ali the Snake Charmer	That might depend on how the drink tasted.
+3	line	Player	So what's your favourite drink then?
+3	line	Ali the Snake Charmer	Beer, just plain old beer.
+3	cond	If the player has beer with them
+4	box	You offer the snake charmer a beer.
+4	action	The snake charmer takes the beer
+4	line	Ali the Snake Charmer	Ahh, that hit the spot.
+4	line	Player	So will you teach me now?
+4	line	Ali the Snake Charmer	Nope.
+4	line	Player	But... but...
+4	line	Ali the Snake Charmer	Sorry!
+4	action	end
+3	cond	If the player does not have beer with them
+4	line	Player	I don't have any beer on me.
+4	line	Ali the Snake Charmer	That's too bad!
+4	action	end
+2	option	What if I offered you some food?
+3	line	Player	What if I offered you some food?
+3	line	Ali the Snake Charmer	I'd say I wasn't hungry.
+3	action	end
+2	option	What if I offered you some money?
+3	line	Player	What if I offered you some money?
+3	line	Ali the Snake Charmer	Now we're talking.
+3	line	Player	How much money are we talking about?
+3	line	Ali the Snake Charmer	I'll teach you for [amount] coins.
+3	line	Player	I don't have that much money!
+3	line	Ali the Snake Charmer	You're a resourceful looking adventurer. I'm sure you'll figure something out.
+3	cond	If the player has the ring of Charos equipped
+4	select	Select an option
+4	option	I'll go get more money...
+5	line	Player	I'll go get more money...
+5	line	Ali the Snake Charmer	I'll be waiting!
+5	action	end
+4	option	(Charm) How about I give you 50 coins?
+5	line	Player	What if I offered you 50 coins?
+5	line	Ali the Snake Charmer	Yes... that sounds fair...
+5	line	Ali the Snake Charmer	It's not that difficult. Here, take these.
+5	cond	If the player has a Snake charm in their inventory:
+6	line	Ali the Snake Charmer	I'd give you a flute to go with it, but I see you've kept the last one I gave you!
+6	action	continue
+5	line	Ali the Snake Charmer	Study the sheet music carefully. Playing it on the flute will draw rats to you like flies to a bucket of camel dung.
+5	action	end
+3	cond	If the player does not have the ring of Charos equipped
+4	select	Select an option
+4	option	I'll go get more money...
+5	line	Player	I'll go get more money...
+5	line	Ali the Snake Charmer	I'll be waiting!
+5	action	end
+4	option	Forget about it. I don't care that much.
+5	line	Player	Forget about it. I don't care that much.
+5	line	Ali the Snake Charmer	What? I'm offering something invaluable, and you'll quibble over a couple of coins?
+5	select	Select an option
+5	option	Walk away
+6	line	Player	No, I'm done here.
+6	line	Ali the Snake Charmer	Good luck finding someone else to help...
+6	action	end
+5	option	Walk away slowly
+6	box	You start slowly walking away from the snake charmer.
+6	line	Ali the Snake Charmer	I'll do it for half the price.
+6	box	You keep walking.
+6	line	Ali the Snake Charmer	I'll do it for quarter the price.
+6	box	You don't even break stride.
+6	line	Ali the Snake Charmer	I'll...
+6	select	Select an option
+6	option	Stop
+7	line	Player	You'll what?
+7	line	Ali the Snake Charmer	An eighth?
+7	line	Player	No!
+7	line	Player	I'll give you no more than 100 coins.
+7	line	Ali the Snake Charmer	Deal!
+7	line	Ali the Snake Charmer	It's not that difficult. Here, take these.
+7	cond	If the player has a Snake charm in their inventory:
+8	line	Ali the Snake Charmer	I'd give you a flute to go with it, but I see you've kept the last one I gave you!
+8	action	continue
+7	line	Ali the Snake Charmer	Study the sheet music carefully. Playing it on the flute will draw rats to you like flies to a bucket of camel dung.
+7	action	end
+6	option	Keep walking
+7	line	Player	No, I'm done here.
+7	line	Ali the Snake Charmer	Good luck finding someone else to help...
+7	action	end
+2	option	What if I said I'd kill you?
+3	line	Player	What if I said I'd kill you?
+3	line	Ali the Snake Charmer	If you killed me, you'd never learn my technique.
+3	line	Player	You've got me there...
+4	action	end
+0	section	Reclaiming the snake charm if lost
+1	box	The snake charmer snaps out of his trance and directs his full attention to you.
+1	select	Select an Option
+1	option	Wow, a snake charmer! Can I have a go? Can I have a go? Please?
+1	option	I want to talk to you about animal charming.
+2	line	Player	I want to talk to you about animal charming.
+2	line	Player	I've lost some of the gear you gave me.
+2	line	Ali the Snake Charmer	What do you need?
+2	cond	if the player lost the flute:
+3	line	Player	I've lost the flute.
+2	cond	if the player lost the music:
+3	line	Player	I've lost the music.
+2	cond	if the player lost both the flute and the music:
+3	line	Player	I need a new flute and some music.
+2	line	Ali the Snake Charmer	There you go. Now if you don't mind, I'm busy performing.
+2	action	end
+0	section	Talking to the snake charmer again
+1	box	The snake charmer snaps out of his trance and directs his full attention to you.
+1	select	Select an Option
+1	option	Wow, a snake charmer! Can I have a go? Can I have a go? Please?
+1	option	I want to talk to you about animal charming.
+2	line	Player	I want to talk to you about animal charming.
+2	line	Player	Hello.
+2	line	Ali the Snake Charmer	Yes?
+2	line	Player	How do I charm rats again?
+2	line	Ali the Snake Charmer	Do you remember that flute I gave you?
+2	line	Player	Yes.
+2	line	Ali the Snake Charmer	And the music?
+2	line	Player	Yes.
+2	line	Ali the Snake Charmer	Well, play the music that's on the sheet and that should do the trick.
+2	line	Player	Thanks!
+2	action	end
+0	section	Back to Port Sarim
+0	section	Attempting to charm the rats at the wrong location
+1	line	Player	I don't think I should play that tune here.
+1	action	end
+0	section	Charming the rats
+1	box	Rats appear as if from nowhere, drawn to your music.
+1	box	Each rat in turn throws itself into the water and drowns.
+0	section	Talking to The Face after charming the rats
+1	line	Player	Hello.
+1	line	The Face	Oh. It's you again.
+1	line	The Face	That was an amazing performance! I've only seen one like it... as you know.
+1	line	Player	Don't worry, Felkrash has no idea how I figured it out.
+1	line	The Face	And it had better stay that way!
+1	action	end
+0	section	Playing the correct song again after charming the rats
+1	line	Player	I don't want to play that tune again - I'll have a pack of rats chasing after me!
+1	action	end
+0	section	Returning to Felkrash
+1	line	Player	Ha! I did it. Did you see?
+1	line	Felkrash	I did indeed! A performance for the ages.
+1	line	Felkrash	Now that you're a real ratcatcher, I'd be happy to train that cat of yours.
+1	line	Player	Can you train my cat to be a wily cat?
+1	cond	If the player does not have an overgrown cat:
+2	line	Felkrash	I can only train overgrown cats into wily cats.
+2	action	end
+1	cond	If the player has an overgrown cat:
+2	box	Your overgrown cat has grown into a lean mean hunting cat.
+2	line	Felkrash	A heroic cat like yours needs a heroic name, don't you think?
+2	line	Felkrash	Shall we rename it?
+2	line	Cat	Hey {player}, you finally got around to naming me.
+2	line	Player	Sorry I took so long, [Cat name], it took a while to come up with a name for you.
+2	action	end

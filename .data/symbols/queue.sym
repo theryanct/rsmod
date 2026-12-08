@@ -71,6 +71,8 @@
 65530	fightcave_wave
 65531	fightcave_reward
 65532	fightcave_heal
+65540	ratcatch_mansion_spotted
+65541	ratcatch_kingrat_end
 65760	regicide_messenger
 65770	skotizo_tick
 65550	aerial_fishing_catch

@@ -113,6 +113,18 @@ The Lost Tribe	witness.second	0,11	window: no registration wants this state and 
 The Lost Tribe	witness.second	3-10	window: no registration wants this state and no default	progress
 Troll Stronghold	death_ig_commander	0,50	window: no registration wants this state and no default	cosmetic
 Troll Stronghold	death_ig_commander	1-4	window: no registration wants this state and no default	progress
+Ratcatchers	vc_face	0,127	window: no registration wants this state and no default	cosmetic
+Ratcatchers	vc_face	5,10,15,20,25,30,35,40,50,55,60,65,70,80,85,90,95,100	window: no registration wants this state and no default	progress
+Ratcatchers	vc_felkrash_the_bard	0,127	window: no registration wants this state and no default	cosmetic
+Ratcatchers	vc_felkrash_the_bard	5,10,15,20,25,30,35,40,50,55,60,65,70,80,85,90,95,100	window: no registration wants this state and no default	progress
+Ratcatchers	vc_hooknosed_jack	0,127	window: no registration wants this state and no default	cosmetic
+Ratcatchers	vc_hooknosed_jack	5,10,15,20,25,30,35,90,95,100,105,110,115,120,125	window: no registration wants this state and no default	progress
+Ratcatchers	vc_jimmy_dazzler	0,127	window: no registration wants this state and no default	cosmetic
+Ratcatchers	vc_jimmy_dazzler	5,10,15,40,50,55,60,65,70,80,85,90,95,100,105,110,115,120,125	window: no registration wants this state and no default	progress
+Ratcatchers	vc_pox	0,127	window: no registration wants this state and no default	cosmetic
+Ratcatchers	vc_pox	5,10,15,20,25,30,35,40,50,80,85,90,95,100,105,110,115,120,125	window: no registration wants this state and no default	progress
+Ratcatchers	vc_smokin_joe	0,127	window: no registration wants this state and no default	cosmetic
+Ratcatchers	vc_smokin_joe	5,10,15,20,25,30,35,40,50,55,60,65,70,80,85,105,110,115,120,125	window: no registration wants this state and no default	progress
 Grim Tales	griffin	0,60	window: no registration wants this state and no default	cosmetic
 Grim Tales	grim_miazrqa	0,60	window: no registration wants this state and no default	cosmetic
 Grim Tales	grim_rupert	0,60	window: no registration wants this state and no default	cosmetic

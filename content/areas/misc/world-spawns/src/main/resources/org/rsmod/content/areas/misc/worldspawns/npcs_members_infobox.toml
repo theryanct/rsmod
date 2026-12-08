@@ -8643,7 +8643,7 @@ coords = '0_47_50_10_33'
 # The Face
 [[spawn]]
 npc = 'vc_face'
-coords = '0_47_50_10_33'
+coords = '0_47_50_11_33'
 
 # Squire (Void Knights)
 [[spawn]]
