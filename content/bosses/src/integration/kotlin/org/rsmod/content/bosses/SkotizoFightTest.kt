@@ -125,6 +125,8 @@ class SkotizoFightTest {
         return boss
     }
 
+    private fun GameTestScope.obj(name: String) = objTypes.values.first { it.internalName == name }
+
     private fun openAltars(deps: Deps): List<Npc> =
         deps.npcs.filter { it.type.internalName?.startsWith("cata_boss_altar_open") == true && it.hitpoints > 0 }
 
