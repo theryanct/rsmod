@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.BaseInvs
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -89,6 +90,7 @@ constructor(
     private val collision: CollisionFlagMap,
     private val objTypes: ObjTypeList,
     private val tears: TearsMinigame,
+    private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dttd") }
     private val mistagTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "mistag") }
@@ -156,6 +158,22 @@ constructor(
             }
         }
         OpInterceptors.register(JunaTalk())
+        // Stage 9-13: the water mill.
+        onLocOpLabel(locTypes, DttdLocs.empty_crate, "Search") { searchEmptyCrate() }
+        for (crate in DttdLocs.parts_crates) onLocOpLabel(locTypes, crate, "Search") { searchPartsCrate() }
+        onLocOpLabel(locTypes, DttdLocs.mill_trapdoor_closed, "Open") {
+            mes("The trapdoor won't budge.") // Authored (not Wiki): it opens once the parts arrive (7).
+        }
+        onLocOpLabel(locTypes, DttdLocs.mill_trapdoor_open, "Go-down") { enterMill() }
+        onLocOpLabel(locTypes, DttdLocs.mill_ladder, "Climb-up") { leaveMill() }
+        onLocOpLabel(locTypes, DttdLocs.drill, "Smash") { smashDrill() }
+        onLocOpLabel(locTypes, DttdLocs.tunnel_blocked, "Unblock") { unblockTunnel() }
+        onLocOpLabel(locTypes, DttdLocs.tunnel_mill_open, "Squeeze-through") { telejump(TUNNEL_MINE_SIDE) }
+        onLocOpLabel(locTypes, DttdLocs.tunnel_mine_open, "Squeeze-through") { telejump(TUNNEL_MILL_SIDE) }
+        with(QuestTalk) {
+            default(npcTypes, DttdNpcs.delivery_dwarf) { talkDwarf(it) }
+            default(npcTypes, DttdNpcs.zanik_showdown) { zanikShowdown(it) }
+        }
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
         onPlayerLogin {
             if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
@@ -322,8 +340,8 @@ constructor(
 
     /** Zanik should be following [player] (the tour and the walk to the H.A.M. lair). */
     private fun wantsZanik(player: Player): Boolean =
-        (player.questState(DTTD) in TOUR..STOREROOM || player.questState(DTTD) == MILL) &&
-            player.vars[DttdVarbits.zanik_in_cellar] == 0
+        ((player.questState(DTTD) in TOUR..STOREROOM || player.questState(DTTD) == MILL) &&
+            player.vars[DttdVarbits.zanik_in_cellar] == 0 && invTotalOf(player, DttdObjs.zanik_crate) == 0)
 
     private fun zanik(player: Player): Npc? = followers.active(player, ZANIK_KEY)
 
@@ -1004,6 +1022,211 @@ constructor(
                 "All" to DttdNpcs.deacon,
             )
 
+    // ------------------------------------------------------------------ The water mill (9-13)
+
+    private fun invTotalOf(player: Player, obj: ObjType): Int =
+        player.inv.objs.sumOf { if (it?.id == obj.id) it.count else 0 }
+
+    private fun inMillRoom(c: CoordGrid): Boolean = c.level == 0 && c.x in 1988..2030 && c.z in 5056..5100
+
+    private suspend fun ProtectedAccess.searchEmptyCrate() {
+        if (state != MILL || zanik(player) == null || inMillRoom(player.coords)) {
+            runQuestSection(null, dialogue, "Without Zanik with you (2)")
+            return
+        }
+        var good = false
+        val busy = tears.handsBusy(player)
+        val hooks =
+            SimpleQuestHooks(
+                conditions = mapOf("If the player is wielding something" to { busy }),
+                options = mapOf("Good idea." to { good = true }),
+            )
+        runQuestSection(zanik(player), dialogue, "Searching an empty crate", hooks)
+        if (!good || busy || inv.isFull()) return
+        // Wiki: "pick her up, and go down the trapdoor. You must have free hands."
+        followers.stop(player, ZANIK_KEY)
+        invAdd(inv, DttdObjs.zanik_crate, 1)
+        mes("You pick up the crate with Zanik inside.") // Authored (not Wiki).
+    }
+
+    private suspend fun ProtectedAccess.searchPartsCrate() {
+        val zanik = zanik(player)
+        if (state != MILL || zanik == null) {
+            runQuestSection(null, dialogue, "Without Zanik with you")
+            return
+        }
+        runQuestSection(zanik, dialogue, "Searching the crates with parts")
+    }
+
+    private suspend fun ProtectedAccess.talkDwarf(npc: Npc) {
+        val section = if (wearsHam(player)) "Talking to dwarf while in disguise" else "Talking to the dwarf at the mill without a disguise"
+        runQuestSection(npc, dialogue, section)
+    }
+
+    private suspend fun ProtectedAccess.dwarfSays(section: String) {
+        val dwarf = npcRepo.findAll(ZoneKey.from(player.coords), 1).firstOrNull { it.type.id == DttdNpcs.delivery_dwarf_base.id }
+        runQuestSection(dwarf, dialogue, section, speakers = mapOf("Dwarf" to DttdNpcs.delivery_dwarf_there))
+    }
+
+    private suspend fun ProtectedAccess.enterMill() {
+        when {
+            state >= COMPLETE -> telejump(MILL_CELLAR_REAL)
+            state in SIGMUND..EXIT -> enterRoom()
+            state == MILL && invTotal(inv, DttdObjs.zanik_crate) > 0 && wearsHam(player) -> {
+                invDel(inv, DttdObjs.zanik_crate, 1)
+                setState(SIGMUND)
+                enterRoom()
+            }
+            zanik(player) != null -> dwarfSays("Trying to enter the trapdoor while Zanik is following you")
+            !wearsHam(player) -> dwarfSays("Trying to enter the trapdoor without a disguise")
+            else -> dwarfSays("Trying to enter the trapdoor while disguised without Zanik")
+        }
+    }
+
+    /** The machine room (the cache's own copy of the mill cellar, 1991-2030,5056-5097). */
+    private suspend fun ProtectedAccess.enterRoom() {
+        val first = !roomVisited.contains(player)
+        telejump(MILL_ROOM_LANDING)
+        lastSeen.remove(player)
+        followers.start(player, ZANIK_KEY, DttdNpcs.zanik_showdown)
+        roomVisited += player
+        when (state) {
+            SIGMUND -> {
+                spawnFight()
+                if (player.vars[DttdVarbits.mill_guards_dead] == 0 && first && !confronted.contains(player)) {
+                    confronted += player
+                    runQuestSection(zanik(player), dialogue, "Arriving in the water mill cellar", speakers = showdownSpeakers)
+                    runQuestSection(sigmund(player), dialogue, "Confronting Sigmund", speakers = showdownSpeakers)
+                } else {
+                    runQuestSection(zanik(player), dialogue, "Re-entering the water mill cellar", speakers = showdownSpeakers)
+                }
+            }
+            SMASH -> runQuestSection(zanik(player), dialogue, "Leaving and returning to the water mill cellar before smashing the machine", speakers = showdownSpeakers)
+            EXIT -> runQuestSection(zanik(player), dialogue, "Leaving and returning to the water mill cellar", speakers = showdownSpeakers)
+        }
+    }
+
+    private val roomVisited = java.util.Collections.newSetFromMap(WeakHashMap<Player, Boolean>()) // transient: only picks a greeting.
+    private val confronted = java.util.Collections.newSetFromMap(WeakHashMap<Player, Boolean>()) // transient: Sigmund's greeting.
+
+    private fun sigmund(player: Player): Npc? = spawns.active(player, SIGMUND_KEY)
+
+    /** Sigmund and his three guards (Wiki: level 50 and three level 22 H.A.M. guards). */
+    private fun ProtectedAccess.spawnFight() {
+        for (i in 0 until MILL_GUARDS) {
+            if (i < player.vars[DttdVarbits.mill_guards_dead]) continue
+            spawns.spawn(player, "dttd_mill_guard_$i", DttdNpcs.mill_guard, MILL_GUARD_POSTS[i], GUARD_LIFETIME, attack = true, onKilled = { p ->
+                val dead = (p.vars[DttdVarbits.mill_guards_dead] + 1).coerceAtMost(MILL_GUARDS)
+                VarPlayerIntMapSetter.set(p, DttdVarbits.mill_guards_dead, dead)
+                if (dead == MILL_GUARDS) zanikJoins(p)
+            })
+        }
+        spawns.spawn(player, SIGMUND_KEY, DttdNpcs.sigmund, SIGMUND_POST, GUARD_LIFETIME, attack = true, onKilled = { p -> sigmundBeaten(p) })
+    }
+
+    private fun despawnFight(player: Player) {
+        for (i in 0 until MILL_GUARDS) spawns.despawn(player, "dttd_mill_guard_$i")
+        spawns.despawn(player, SIGMUND_KEY)
+    }
+
+    /** Wiki: "Once the henchmen are dead, Zanik will attack Sigmund with her crossbow". */
+    private fun zanikJoins(player: Player) {
+        val sigmund = sigmund(player) ?: return
+        sigmund.say("Saradomin protect me from this foul goblin!")
+    }
+
+    /** Sigmund "escapes with a ring of life" (Wiki): his death is the escape. */
+    @OptIn(org.rsmod.annotations.InternalApi::class)
+    private fun sigmundBeaten(player: Player) {
+        if (player.questState(DTTD) != SIGMUND) return
+        despawnFight(player)
+        player.setQuestState(DTTD, SMASH)
+        launcher.launchLenient(player) {
+            runQuestSection(null, dialogue, "Defeating Sigmund", speakers = showdownSpeakers)
+        }
+    }
+
+    private suspend fun ProtectedAccess.zanikShowdown(npc: Npc) {
+        val section =
+            when (state) {
+                SIGMUND -> "Talking to Zanik during the fight"
+                SMASH -> "Talking to Zanik before destroying the machine"
+                else -> "Talking to Zanik after destroying the machine"
+            }
+        runQuestSection(npc, dialogue, section)
+    }
+
+    private suspend fun ProtectedAccess.leaveMill() {
+        if (inMillRoom(player.coords) && state in SIGMUND..EXIT) {
+            var leave = false
+            val hooks = SimpleQuestHooks(options = mapOf("Don't worry, I'll be back!" to { leave = true }))
+            if (state == SIGMUND) {
+                runQuestSection(zanik(player), dialogue, "Trying to leave the cellar whilst Zanik is still fighting", hooks, speakers = showdownSpeakers)
+            } else {
+                runQuestSection(zanik(player), dialogue, "Trying to leave via the ladder", speakers = showdownSpeakers)
+                // Its options are a bare "above": the fight's own Okay/Don't worry menu.
+                leave = choice2("Okay, I'll stay!", false, "Don't worry, I'll be back!", true)
+                runQuestBranch(zanik(player), dialogue, "Trying to leave the cellar whilst Zanik is still fighting",
+                    if (leave) "Don't worry, I'll be back!" else "Okay, I'll stay!", speakers = showdownSpeakers)
+            }
+            if (!leave) return
+            followers.stop(player, ZANIK_KEY)
+            despawnFight(player)
+        }
+        telejump(MILL_TRAPDOOR_TOP)
+        lastSeen.remove(player)
+    }
+
+    private suspend fun ProtectedAccess.smashDrill() {
+        when (state) {
+            SIGMUND -> runQuestSection(null, dialogue, "Trying to smash the machine while Sigmund is undefeated")
+            SMASH -> {
+                anim(SMASH_ANIM)
+                delay(2)
+                setState(EXIT)
+                runQuestSection(zanik(player), dialogue, "Smashing the machine", speakers = showdownSpeakers)
+                // The cache's machine room has no tunnel of its own (the real cellar's, 3245,9661,
+                // is in the next map square): Sigmund's tunnel takes you both to it. Authored.
+                telejump(TUNNEL_MILL_SIDE.translate(0, 2))
+                lastSeen.remove(player)
+                zanik(player)?.teleport(collision, TUNNEL_MILL_SIDE.translate(0, 3))
+            }
+            else -> mes("The machine is smashed beyond repair.") // Authored (not Wiki).
+        }
+    }
+
+    private suspend fun ProtectedAccess.unblockTunnel() {
+        when {
+            state == EXIT -> finish()
+            state == SMASH -> runQuestSection(zanik(player), dialogue, "Trying to unlock the tunnel before destroying the machine", speakers = showdownSpeakers)
+            else -> runQuestSection(zanik(player), dialogue, "Trying to unlock the water mill tunnel", speakers = showdownSpeakers)
+        }
+    }
+
+    private suspend fun ProtectedAccess.finish() {
+        val dark = !hasLight()
+        val hooks = SimpleQuestHooks(conditions = mapOf("If the player left the water mill cellar without a light source:" to { dark }))
+        runQuestSection(zanik(player), dialogue, "Leaving through the tunnel", hooks, speakers = showdownSpeakers)
+        if (state != EXIT) return
+        followers.stop(player, ZANIK_KEY)
+        roomVisited -= player
+        confronted -= player
+        telejump(MINE_ARRIVAL)
+        lastSeen.remove(player)
+        // Wiki trivia: "If you complete the quest with no light source, a lit torch will be given to you."
+        if (dark) invAddOrDrop(objRepo, DttdObjs.lit_torch, 1)
+        completeQuest(DTTD)
+    }
+
+    private fun ProtectedAccess.hasLight(): Boolean =
+        (player.inv.objs.asSequence() + player.worn.objs.asSequence()).filterNotNull().any { obj ->
+            val name = objTypes[obj].internalName.orEmpty()
+            LIGHT_HINTS.any { it in name }
+        }
+
+    private val showdownSpeakers: Map<String, NpcType>
+        get() = mapOf("Zanik" to DttdNpcs.zanik_showdown, "Sigmund" to DttdNpcs.sigmund, "Ur-tag" to DttdNpcs.urtag)
+
     companion object {
         const val STARTED = 1
         const val MET_ZANIK = 2
@@ -1014,6 +1237,27 @@ constructor(
         const val JUNA_TEARS = 7
         const val ZANIK_STORY = 8
         const val MILL = 9
+        const val SIGMUND = 10
+        const val SMASH = 11
+        const val EXIT = 12
+        const val MILL_GUARDS = 3
+        const val SIGMUND_KEY = "dttd_sigmund"
+        /** Authored: the human "punch" swing for smashing (the Wiki gives no animation). */
+        const val SMASH_ANIM = 422
+        /** Lit light sources by internal-name hint (lit torch, candles, lanterns, bullseye...). */
+        val LIGHT_HINTS = listOf("_lit", "lit_", "lantern_lit", "sapphire_lantern_lit", "bullseye_lantern_lit")
+        /** Dwarf map (Wiki 3224,3286); the trapdoor (QH 3230,3286); the cellar ladder (2024,5087). */
+        val MILL_TRAPDOOR_TOP = CoordGrid(3230, 3287, 0)
+        val MILL_ROOM_LANDING = CoordGrid(2023, 5087, 0)
+        val MILL_CELLAR_REAL = CoordGrid(3239, 9695, 0)
+        /** QH: "Kill the guards to the west." (2000,5087); the drill at 1997,5087. */
+        val SIGMUND_POST = CoordGrid(2001, 5088, 0)
+        val MILL_GUARD_POSTS = listOf(CoordGrid(2003, 5086, 0), CoordGrid(2003, 5089, 0), CoordGrid(2005, 5088, 0))
+        /** The tunnel ends (dttd_tunnel_millside 3245,9661 / mineside 3245,9649). */
+        val TUNNEL_MILL_SIDE = CoordGrid(3245, 9662, 0)
+        val TUNNEL_MINE_SIDE = CoordGrid(3245, 9648, 0)
+        /** "~ return victorious to the Dorgeshuun mine ~": by Ur-tag (Lost Tribe's mine). */
+        val MINE_ARRIVAL = CoordGrid(3318, 9615, 0)
         const val TEARS_GOAL = 20
         /** Jimmy the Chisel's cell door (favour_prisondoor, a west-edge wall at 3183,9611). */
         val CELL_DOOR = CoordGrid(3183, 9611, 0)
@@ -1117,6 +1361,13 @@ internal object DttdNpcs : NpcReferences() {
     val johanhus = find("favour_johanhus_ulsbrecht")
     val sigmund_ham = find("lost_tribe_sigmund_ham_there")
     val jimmy = find("favour_jimmy")
+    val delivery_dwarf = find("dttd_delivery_dwarf_there")
+    val delivery_dwarf_there = find("dttd_delivery_dwarf_there")
+    val delivery_dwarf_base = find("dttd_delivery_dwarf")
+    val zanik_showdown = find("dttd_zanik_follower_showdown")
+    val sigmund = find("dttd_sigmund_melee")
+    val mill_guard = find("dttd_ham_guard_mill")
+    val urtag = find("dorgesh_urtaq")
     val deacon = find("favour_deacon")
     val ham_member = find("favour_male_ham_civilian")
     val stealth_guards =
@@ -1137,6 +1388,15 @@ internal object DttdLocs : LocReferences() {
     val prison_door = find("favour_prisondoor")
     /** `dttd_zanik_corpse` (3161,3245) shows this on `dttd_zanik_corpse` = 1. */
     val zanik_body = find("dttd_zanik_dead_body")
+    val empty_crate = find("dttd_machine_crate_open_with_lid")
+    val parts_crates = listOf(find("dttd_machine_parts_crate_small_full"), find("dttd_machine_parts_crate_big_full"))
+    val mill_trapdoor_closed = find("dttd_mill_trapdoor_closed")
+    val mill_trapdoor_open = find("dttd_mill_trapdoor_open")
+    val mill_ladder = find("dttd_ladder_up_out_of_mill_basement")
+    val drill = find("dttd_drilling_machine")
+    val tunnel_blocked = find("dttd_cave_entrance_millside_blocked")
+    val tunnel_mill_open = find("dttd_cave_entrance_millside_open")
+    val tunnel_mine_open = find("dttd_cave_entrance_hamside_open")
 }
 
 internal object DttdObjs : ObjReferences() {
@@ -1145,6 +1405,8 @@ internal object DttdObjs : ObjReferences() {
     val coins = find("coins")
     val bone_dagger = find("dttd_bone_dagger")
     val dead_zanik = find("dttd_dead_zanik")
+    val zanik_crate = find("dttd_zanik_crate")
+    val lit_torch = find("torch_lit")
     val ham_set: List<ObjType> =
         listOf(
             find("ham_shirt"),
@@ -1172,6 +1434,7 @@ internal object DttdVarbits : VarBitReferences() {
     val ham_johanhus = find("dttd_tour_ham_johanhus")
     val trapdoor_state = find("dttd_ham_trapdoor_state")
     val zanik_corpse = find("dttd_zanik_corpse")
+    val mill_guards_dead = find("dttd_mill_guards_dead")
     val guard_dead =
         listOf(
             find("dttd_guard_1_dead"),
