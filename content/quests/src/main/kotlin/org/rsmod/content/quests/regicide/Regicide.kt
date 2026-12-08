@@ -50,10 +50,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * tar distilled to naphtha by the Rimmington chemist's still, a cloth fuse); 12 the bomb fired from
  * Tyras' catapult; 13 Iorwerth's sealed message; 14 Arianwyn unseals it; 15 King Lathas, done.
  *
- * Simplified (authored): the fractionalising still is no valve/heat puzzle; using the tar barrel
- * on it with coal in the pack distils naphtha (10 coal). Arianwyn meets the player as they report
- * to King Lathas rather than at the castle door. The King's messenger isn't sent (Lathas starts the
- * quest directly, as the Wiki allows). Isafdar's traps are [IsafdarObstacles].
+ * The still is [RegicideStill]; the King's Messenger and Arianwyn walk up in [RegicideScenes];
+ * Isafdar's traps are [IsafdarObstacles] (cross-only for now, as Underground Pass's).
  */
 class Regicide
 @Inject
@@ -106,13 +104,12 @@ constructor(
         }
         onOpLocU(RegicideLocs.tar, RegicideObjs.barrel_empty) { fillTar() }
         for (sulphur in RegicideLocs.sulphur) onOpLoc1(sulphur) { takeSulphur() }
-        onOpLocU(RegicideLocs.still, RegicideObjs.barrel_tar) { distil() }
         onOpLocU(RegicideLocs.catapult, RegicideObjs.bomb) { fireCatapult() }
         onOpLocU(RegicideLocs.catapult_winch, RegicideObjs.bomb) { fireCatapult() }
         // The small furnace in the old camp (2193,3146); other furnaces keep their Smelting menus.
         onOpLocU(RegicideLocs.furnace, RegicideObjs.limestone) { burnLimestone() }
         onOpNpcU(RegicideNpcs.lathas_vis, RegicideObjs.message) {
-            if (state == MESSAGE || state == UNSEALED) talkLathas(it.npc) else mes("Nothing interesting happens.")
+            if (state == UNSEALED) talkLathas(it.npc) else mes("Nothing interesting happens.")
         }
         onEvent<NpcKilledEvent> { if (npc.type.id == RegicideNpcs.old_camp_guard.id) guardKilled(hero) }
         // The bomb (Wiki quick guide, "Preparing the bomb" / "Deadly chemistry").
@@ -147,12 +144,9 @@ constructor(
                     )
                 runQuestSection(npc, dialogue, "Talking to King Lathas", hooks, speakers = speakers)
             }
-            state == MESSAGE -> {
-                // Arianwyn unseals the message on the way in (simplified: see the class KDoc).
-                runQuestSection(null, dialogue, "Meeting Arianwyn", speakers = speakers)
-                player.setQuestState(REGICIDE, UNSEALED)
-                finish(npc)
-            }
+            // Wiki trivia: without Arianwyn's meeting (RegicideScenes) he is too busy to see you.
+            state == MESSAGE ->
+                startDialogue(npc) { chatNpc(neutral, "I'm very busy at the moment. Come back later.") } // Authored (not Wiki).
             state == UNSEALED -> finish(npc)
             else -> runQuestSection(npc, dialogue, "Talking to Lathas again", speakers = speakers)
         }
@@ -337,21 +331,6 @@ constructor(
         player.vars[RegicideVarBits.chemist_chat] = 1
     }
 
-    private suspend fun ProtectedAccess.distil() {
-        if (state != BOOK || player.vars[RegicideVarBits.chemist_chat] == 0) {
-            mes("You should ask the chemist before using his still.") // Authored (not Wiki).
-            return
-        }
-        if (invTotal(inv, RegicideObjs.coal) < STILL_COAL) {
-            mes("You need $STILL_COAL coal to heat the still.") // Authored (not Wiki).
-            return
-        }
-        invDel(inv, RegicideObjs.coal, count = STILL_COAL)
-        mes("You heat the tar in the still and draw off the naphtha.") // Authored (not Wiki).
-        delay(STILL_TICKS)
-        invDel(inv, RegicideObjs.barrel_tar)
-        invAdd(inv, RegicideObjs.barrel_naphtha)
-    }
 
     private suspend fun ProtectedAccess.talkLazyGuard(npc: Npc) {
         if (state >= FIRED) {
@@ -414,9 +393,6 @@ constructor(
         private const val AGILITY_LEVEL = 56
         /** Wiki "Regicide": 13,750 Agility XP. */
         private const val REWARD_AGILITY_XP = 13_750.0
-        /** Authored (not Wiki): coal the simplified still burns per barrel. */
-        private const val STILL_COAL = 10
-        private const val STILL_TICKS = 3
 
         val REGICIDE =
             QuestDef(
@@ -456,10 +432,12 @@ internal object RegicideNpcs : NpcReferences() {
     val arianwyn = find("regicide_good_elf3")
     val morvran = find("regicide_evil_elf2")
     val essyllt = find("regicide_evil_elf1")
+    val messenger = find("regicide_kings_messenger")
 }
 
 internal object RegicideObjs : ObjReferences() {
     val pendant = find("regicide_crystal_pendant")
+    val summons = find("regicide_quest_kings_summons")
     val book = find("regicide_alchemy")
     val message = find("regicide_iorwerth_message")
     val barrel_empty = find("regicide_barrel_empty")

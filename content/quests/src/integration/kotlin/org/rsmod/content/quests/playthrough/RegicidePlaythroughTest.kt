@@ -18,6 +18,7 @@ import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERG
  * (the runner stands the player by each npc/loc); the guard fight isn't simulated (`npcKilled`).
  * The cloth comes from the generic loom recipe (crafting.tsv), so it is given here. The catapult
  * guard is hidden while `regicide_given_rabbit` is set (his multinpc config) and back once fired.
+ * The King's Messenger (optional; he walks up after a login) is not driven.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -71,6 +72,11 @@ class RegicidePlaythroughTest {
                 talk("lord_iorwerth", at = IORWERTH)
                 expectState(Regicide.MESSAGE)
                 expectCarrying("regicide_iorwerth_message")
+                // Without Arianwyn's meeting the king is busy; she walks up at the castle grounds.
+                talk("kinglathas", at = LATHAS)
+                expectState(Regicide.MESSAGE)
+                standAt(CASTLE_GATE, teleport = true, expectDialogue = true)
+                expectState(Regicide.UNSEALED)
                 talk("kinglathas", at = LATHAS)
                 expectComplete()
                 expectNotCarrying("regicide_iorwerth_message")
@@ -114,9 +120,7 @@ class RegicidePlaythroughTest {
         locOp("regicide_tar_collection", "Take", near = TAR, radius = 1)
         expectCarrying("regicide_barrel_tar")
         talk("chemist", at = CHEMIST, options = listOf("Speak about Regicide"))
-        useOnLoc("regicide_barrel_tar", "regicide_fractionalizing_still", near = STILL, radius = 1)
-        expectCarrying("regicide_barrel_naphtha")
-        expectNotCarrying("coal")
+        distil()
         useOnHeld("regicide_quicklime_dust", "regicide_barrel_naphtha")
         expectCarrying("regicide_barrel_naphtha_quicklime_mix")
         useOnHeld("regicide_sulphar_dust", "regicide_barrel_naphtha_quicklime_mix")
@@ -125,7 +129,35 @@ class RegicidePlaythroughTest {
         expectCarrying("regicide_barrel_lid_fused")
     }
 
+    /**
+     * The still (Wiki "easy way"): tar regulator full open, pressure valve to the middle once the
+     * needle is in the green, two coal, then one each time the heat sags; close it when the bar is
+     * full. Clicks don't settle (the dials move every tick).
+     */
+    private fun PlaythroughBuilder.distil() {
+        useOnLoc("regicide_barrel_tar", "regicide_fractionalizing_still", near = STILL, radius = 1)
+        ifButton(TAR_UP, settle = false)
+        ifButton(TAR_UP, settle = false)
+        idle(3)
+        ifButton(PRESSURE_UP, settle = false)
+        ifButton(ADD_COAL, settle = false)
+        ifButton(ADD_COAL, settle = false)
+        idle(8)
+        repeat(5) {
+            ifButton(ADD_COAL, settle = false)
+            idle(10)
+        }
+        server("close the still") {}
+        expectCarrying("regicide_barrel_naphtha")
+        expectNotCarrying("regicide_barrel_tar")
+    }
+
     private companion object {
+        const val TAR_UP = "regicide_still:com_131"
+        const val PRESSURE_UP = "regicide_still:com_129"
+        const val ADD_COAL = "regicide_still:com_119"
+        /** East of the castle drawbridge, inside the custom `regicide_castle` area. */
+        val CASTLE_GATE = coords("0_40_51_30_33") // 2590,3297
         val LATHAS = coords("1_40_51_18_30")
         /** npcs.toml spawns (Quest Helper positions). */
         val IDRIS = coords("0_35_50_55_20")
