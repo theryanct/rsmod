@@ -275,6 +275,7 @@ constructor(
             "harvest",
             "pick" -> harvest(loc, patch, op)
             "check-health" -> checkHealth(patch)
+            "chop",
             "chop down",
             "chop-down" -> chop(loc, patch, op)
             "clear" -> clear(patch)
@@ -348,6 +349,8 @@ constructor(
 
     /** Fruit/berries now on a health-checked fruit kind: stored count + regrowth since [planted]. */
     private fun Player.fruits(patch: Patch, state: State, crop: Crop): Int {
+        // Wiki "Celastrus tree": "Regrow: No".
+        if (crop.kind == Kind.Celastrus) return state.lives.coerceIn(0, crop.maxFruit)
         val regrown = max(0, nowMinutes() - planted(patch)) / max(1, crop.regrowMinutes)
         return (state.lives + regrown).coerceAtMost(crop.maxFruit)
     }
@@ -370,6 +373,7 @@ constructor(
             }
             if (state.stump) return crop.stumpValue
             val fruit = fruits(patch, state, crop)
+            if (crop.kind == Kind.Celastrus) return FarmingData.CELASTRUS_EMPTY - fruit
             return if (fruit == 0) crop.grownValue else crop.fruitValue + fruit - 1
         }
         val stage = stage(patch, crop)
@@ -872,6 +876,11 @@ constructor(
             mes("There's nothing left to pick.")
             return
         }
+        // Wiki "Celastrus tree": the grown tree "can then be chopped with an axe" for its bark.
+        if (crop.kind == Kind.Celastrus && Woodcutting.findAxe(player, objTypes) == null) {
+            mes("You need an axe to harvest the bark from this tree.") // Authored (not Wiki).
+            return
+        }
         val produce = FarmingObjs.byName.getValue(crop.produce)
         if (invFullForGathering(objTypes, listOf(produce))) {
             mes("You don't have enough room in your inventory.")
@@ -1046,6 +1055,11 @@ constructor(
             val count = minOf(MAX_ROOTS, 1 + (player.farmingLvl - crop.level).coerceAtLeast(0) / ROOT_LEVEL_STEP)
             invAddGatheredOrDrop(objTypes, objRepo, roots, count)
             mes("You dig up the tree stump and find ${if (count == 1) "a root" else "$count roots"}.") // Authored.
+            // Falador Elite: "Find at least 3 magic roots at once when digging up your magic tree in
+            // Falador." (the Falador Park tree patch)
+            if (crop.key == "magic" && patch.key == "tree_falador" && count >= 3) {
+                diaries.complete(player, DiaryTask.FaladorMagicRoots)
+            }
             // Varrock Hard: "Collect at least 2 yew roots from the tree patch in Varrock Palace."
             if (crop.key == "yew" && patch.key == "tree_varrock" && count >= 2) {
                 diaries.complete(player, DiaryTask.VarrockYewRoots)
@@ -1158,6 +1172,19 @@ constructor(
     private fun ProtectedAccess.chop(loc: BoundLocInfo, patch: Patch, op: Int) {
         val state = player.state(patch)
         val crop = state.crop ?: return
+        if (crop.kind == Kind.Celastrus && state.watered && !state.stump) {
+            // Wiki: the fully harvested tree has "Chop", leaving a stump to "Clear".
+            if (player.fruits(patch, state, crop) > 0) return
+            if (Woodcutting.findAxe(player, objTypes) == null) {
+                mes("You need an axe to chop down this tree.")
+                return
+            }
+            anim(FarmingSeqs.dig)
+            state.stump = true
+            player.save(patch, state)
+            mes("You chop down the tree; dig up the stump with a spade.")
+            return
+        }
         if (crop.kind == Kind.FruitTree && state.watered && !state.stump) {
             if (Woodcutting.findAxe(player, objTypes) == null) {
                 mes("You need an axe to chop down this tree.")
@@ -1540,6 +1567,8 @@ constructor(
                 "inspect",
                 "guide",
                 "check-health",
+                // The fully harvested celastrus tree (Wiki: "Chop").
+                "chop",
                 "chop down",
                 "chop-down",
                 "close",
@@ -1561,11 +1590,13 @@ constructor(
                 Kind.Hardwood,
                 Kind.Belladonna,
                 Kind.Mushroom,
-                Kind.SpiritTree -> 8
+                Kind.SpiritTree,
+                Kind.Celastrus -> 8
             }
 
         /** Kinds with a health check once grown. */
-        val TREE_LIKE = setOf(Kind.Tree, Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Hardwood, Kind.SpiritTree)
+        val TREE_LIKE =
+            setOf(Kind.Tree, Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus)
         const val CHOP_TICKS = 4
         const val STUMP_CHANCE = 8
         const val BRANCH_MINUTES = 5

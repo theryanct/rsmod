@@ -428,6 +428,13 @@ public enum class DiaryTask(
     LumbMiningHelmet(DiaryRegion.Lumbridge, DiaryTier.Hard, 33, "Light your mining helmet in the Lumbridge castle basement."),
     LumbSmiteAltar(DiaryRegion.Lumbridge, DiaryTier.Hard, 34, "Recharge your prayer at Emir's Arena with Smite activated."),
     LumbAmuletOfPower(DiaryRegion.Lumbridge, DiaryTier.Hard, 35, "Craft, string and enchant an Amulet of Power in Lumbridge."),
+    // Lumbridge & Draynor Elite (Wiki order; QH LumbridgeElite LUMB_DRAY_ACHIEVEMENT_DIARY2 bits 4-9 = 36-41).
+    LumbRichChest(DiaryRegion.Lumbridge, DiaryTier.Elite, 36, "Steal from a Dorgesh-Kaan rich chest."),
+    LumbGrapplePylon(DiaryRegion.Lumbridge, DiaryTier.Elite, 37, "Grapple across a pylon on the Dorgesh-Kaan Agility Course."),
+    LumbMagicLogsMta(DiaryRegion.Lumbridge, DiaryTier.Elite, 38, "Chop some magic logs at the Mage Training Arena."),
+    LumbAdamantPlatebody(DiaryRegion.Lumbridge, DiaryTier.Elite, 39, "Smith an Adamant platebody down Draynor sewer."),
+    LumbWaterRunes140(DiaryRegion.Lumbridge, DiaryTier.Elite, 40, "Craft 140 or more Water runes simultaneously from Essence without the use of Extracts."),
+    LumbQuestCapeEmote(DiaryRegion.Lumbridge, DiaryTier.Elite, 41, "Perform the Quest cape emote in the Wise Old Man's house."),
     // Varrock Easy (Wiki order; real bits 1-14 per Quest Helper VarrockEasy).
     VarrockThessalia(DiaryRegion.Varrock, DiaryTier.Easy, 1, "Browse Thessalia's store."),
     VarrockAubury(DiaryRegion.Varrock, DiaryTier.Easy, 2, "Have Aubury teleport you to the Essence mine."),
@@ -525,6 +532,13 @@ public enum class DiaryTask(
     FaladorProselyteAltar(DiaryRegion.Falador, DiaryTier.Hard, 34, "Recharge your prayer in the Port Sarim church while wearing full Proselyte."),
     FaladorWarriorsGuild(DiaryRegion.Falador, DiaryTier.Hard, 35, "Enter the Warriors' Guild."),
     FaladorDwarvenHelmet(DiaryRegion.Falador, DiaryTier.Hard, 36, "Equip a dwarven helmet within the dwarven mines."),
+    // Falador Elite (Wiki order; QH FaladorElite FALADOR_ACHIEVEMENT_DIARY2 bits 5-10 = 37-42).
+    FaladorAirRunes(DiaryRegion.Falador, DiaryTier.Elite, 37, "Craft 252 Air Runes simultaneously from Essence without the use of Extracts."),
+    FaladorWhite2h(DiaryRegion.Falador, DiaryTier.Elite, 38, "Purchase a White 2h Sword from Sir Vyvin."),
+    FaladorMagicRoots(DiaryRegion.Falador, DiaryTier.Elite, 39, "Find at least 3 magic roots at once when digging up your magic tree in Falador."),
+    FaladorCapeEmote(DiaryRegion.Falador, DiaryTier.Elite, 40, "Perform a skillcape or quest cape emote at the top of Falador Castle."),
+    FaladorStrangeFloor(DiaryRegion.Falador, DiaryTier.Elite, 41, "Jump over the strange floor in Taverley dungeon."),
+    FaladorSaraBrew(DiaryRegion.Falador, DiaryTier.Elite, 42, "Mix a Saradomin brew in Falador east bank."),
     // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
     // KaramjaEasy); [bit] only orders them (synthetic taskBits).
     KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),

@@ -74,6 +74,11 @@ internal object FletchingData {
                 )
             )
         }
+        // Not in the Wiki recipe bucket export: Wiki "Battlestaff" Creation (Fletching 40, 80 xp,
+        // 4 ticks, knife, 1 celastrus bark -> 1 battlestaff).
+        if (recipes.none { it.product == "battlestaff" }) {
+            recipes += Recipe(Kind.Knife, "battlestaff", 1, 40, 80.0, 4, "human_fletching", listOf(Material("celastrus_wood", 1)))
+        }
         return recipes
     }
 }

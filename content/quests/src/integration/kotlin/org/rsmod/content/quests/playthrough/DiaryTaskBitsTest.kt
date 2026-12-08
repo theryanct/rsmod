@@ -93,6 +93,13 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.LumbMiningHelmet, "notLightMiningHelm", 33, "mining helmet"),
             Row(DiaryTask.LumbSmiteAltar, "notSmiteAltar", 34, "Smite"),
             Row(DiaryTask.LumbAmuletOfPower, "notPowerAmmy", 35, "Amulet of Power"),
+            // QH LumbridgeElite (LUMB_DRAY_ACHIEVEMENT_DIARY2 4-9 = 36-41).
+            Row(DiaryTask.LumbRichChest, "notRichChest", 36, "rich chest"),
+            Row(DiaryTask.LumbGrapplePylon, "notGrapplePylon", 37, "pylon"),
+            Row(DiaryTask.LumbMagicLogsMta, "notChopMagic", 38, "magic logs"),
+            Row(DiaryTask.LumbAdamantPlatebody, "notAddyPlatebody", 39, "Adamant platebody"),
+            Row(DiaryTask.LumbWaterRunes140, "notWaterRunes", 40, "Water runes"),
+            Row(DiaryTask.LumbQuestCapeEmote, "notQCEmote", 41, "Quest cape emote"),
             // QH VarrockEasy (VARROCK_ACHIEVEMENT_DIARY).
             Row(DiaryTask.VarrockThessalia, "notThessalia", 1, "Thessalia"),
             Row(DiaryTask.VarrockAubury, "notAubury", 2, "Aubury"),
@@ -178,6 +185,13 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FaladorProselyteAltar, "notPraySarimAltarProsy", 34, "Proselyte"),
             Row(DiaryTask.FaladorWarriorsGuild, "notEnterWarriorsGuild", 35, "Warriors' Guild"),
             Row(DiaryTask.FaladorDwarvenHelmet, "notDwarvenHelmetDwarvenMines", 36, "dwarven helmet"),
+            // QH FaladorElite (FALADOR_ACHIEVEMENT_DIARY2 5-10 = 37-42).
+            Row(DiaryTask.FaladorAirRunes, "notCraftedAirRunes", 37, "252 Air Runes"),
+            Row(DiaryTask.FaladorWhite2h, "notPurchasedWhite2hSword", 38, "White 2h Sword"),
+            Row(DiaryTask.FaladorMagicRoots, "notGotMagicRoots", 39, "magic roots"),
+            Row(DiaryTask.FaladorCapeEmote, "notPerformedSkillCapeEmote", 40, "cape emote"),
+            Row(DiaryTask.FaladorStrangeFloor, "notJumpedOverStrangeFloor", 41, "strange floor"),
+            Row(DiaryTask.FaladorSaraBrew, "notMadeSaraBrew", 42, "Saradomin brew"),
             // QH KandarinMedium (KANDARIN_ACHIEVEMENT_DIARY).
             Row(DiaryTask.KandarinBarbarianAgility, "notBarbAgi", 12, "Barbarian agility"),
             Row(DiaryTask.KandarinSuperAntipoison, "notSuperAnti", 13, "Super Antipoison"),

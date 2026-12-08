@@ -7,6 +7,7 @@ import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.ClientScripts.toplevelSidebuttonSwitch
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -70,31 +71,58 @@ class HatiusCosaintus @Inject constructor(private val diaries: AchievementDiarie
             }
             return
         }
-        // Transcript:Mikasi, "Medium tasks completed" (needs Easy claimed first here).
-        if (diaries.claimed(player, region, DiaryTier.Easy) && diaries.tierComplete(player, region, DiaryTier.Medium) &&
-            !diaries.claimed(player, region, DiaryTier.Medium)) {
-            if (inv.freeSpace() < 2) {
-                mes("You need two free inventory spaces to claim your reward.") // Authored (not Wiki).
-                return
-            }
-            startDialogue(npc) {
-                chatPlayer(happy, "I've completed all of the medium tasks in my Lumbridge & Draynor achievement diary!")
-                chatNpc(neutral, "Quite... You'll be wanting a reward then.")
-                chatPlayer(happy, "Yes please!")
-            }
-            invAdd(inv, MikasiObjs.explorers_ring_2)
-            invAdd(inv, MikasiObjs.medium_lamp)
-            diaries.setClaimed(player, region, DiaryTier.Medium)
-            startDialogue(npc) {
-                chatNpc(happy, "I've upgraded your Explorer's ring for you. It can restore half of your run energy and teleport you to the Draynor cabbage patch three times per day.")
-                chatPlayer(happy, "Wow, thanks!")
-            }
-            return
-        }
+        // Transcript:Hatius Cosaintus, "Medium/Hard/Elite tasks completed" (each needs the tier
+        // below claimed first here).
+        if (claimTier(npc, DiaryTier.Easy, DiaryTier.Medium)) return
+        if (claimTier(npc, DiaryTier.Medium, DiaryTier.Hard)) return
+        if (claimTier(npc, DiaryTier.Hard, DiaryTier.Elite)) return
         val ring = MikasiObjs.explorers_ring_1
         val lostRing = diaries.claimed(player, region, DiaryTier.Easy) &&
             invTotal(inv, ring) == 0 && invTotal(bank, ring) == 0 && invTotal(worn, ring) == 0
         startDialogue(npc) { mainMenu(lostRing) }
+    }
+
+    private suspend fun ProtectedAccess.claimTier(npc: Npc, below: DiaryTier, tier: DiaryTier): Boolean {
+        val region = DiaryRegion.Lumbridge
+        if (!diaries.claimed(player, region, below) || diaries.claimed(player, region, tier)) return false
+        if (!diaries.tierComplete(player, region, tier)) return false
+        if (inv.freeSpace() < 2) {
+            mes("You need two free inventory spaces to claim your reward.") // Authored (not Wiki).
+            return true
+        }
+        val name = tier.name.lowercase()
+        startDialogue(npc) {
+            chatPlayer(happy, "I've completed all of the $name tasks in my Lumbridge & Draynor achievement diary!")
+            if (tier == DiaryTier.Elite) {
+                chatNpc(happy, "I can see that, well done! You've completed all of the tasks in the Lumbridge & Draynor diary! You've earned another reward.")
+            } else {
+                chatNpc(neutral, "Quite... You'll be wanting a reward then.")
+                chatPlayer(happy, "Yes please!")
+            }
+        }
+        val (ring, lamp) =
+            when (tier) {
+                DiaryTier.Medium -> MikasiObjs.explorers_ring_2 to MikasiObjs.medium_lamp
+                DiaryTier.Hard -> MikasiObjs.explorers_ring_3 to MikasiObjs.hard_lamp
+                else -> MikasiObjs.explorers_ring_4 to MikasiObjs.elite_lamp
+            }
+        invAdd(inv, ring)
+        invAdd(inv, lamp)
+        diaries.setClaimed(player, region, tier)
+        startDialogue(npc) {
+            when (tier) {
+                DiaryTier.Medium ->
+                    chatNpc(happy, "I've upgraded your Explorer's ring for you. It can restore half of your run energy and teleport you to the Draynor cabbage patch three times per day.")
+                DiaryTier.Hard ->
+                    chatNpc(happy, "I've upgraded your Explorer's ring for you. It now has unlimited cabbage teleports and four charges to restore half your run energy. Collecting Tears of Guthix will now provide increased experience.")
+                else -> {
+                    chatNpc(happy, "I've upgraded your Explorer's ring for you. In addition to the previous benefits you can now block an additional slayer target with slayer masters, recharge all of your run energy three times per day and cast high")
+                    chatNpc(happy, "level alchemy thirty times per day. The Culinaromancer's chest is now 20% cheaper and you'll receive double wire when thieving in Dorgesh-Kaan.")
+                }
+            }
+            chatPlayer(happy, "Wow, thanks!")
+        }
+        return true
     }
 
     private suspend fun Dialogue.mainMenu(lostRing: Boolean = false) {
@@ -283,5 +311,9 @@ internal object MikasiObjs : ObjReferences() {
     val explorers_ring_1 = find("lumbridge_ring_easy")
     val easy_lamp = find("diary_easy_lamp")
     val explorers_ring_2 = find("lumbridge_ring_medium")
+    val explorers_ring_3 = find("lumbridge_ring_hard")
+    val explorers_ring_4 = find("lumbridge_ring_elite")
     val medium_lamp = find("diary_med_lamp")
+    val hard_lamp = find("diary_hard_lamp")
+    val elite_lamp = find("diary_elite_lamp")
 }
