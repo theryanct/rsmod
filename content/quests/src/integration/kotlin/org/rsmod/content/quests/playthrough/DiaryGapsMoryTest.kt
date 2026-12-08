@@ -40,6 +40,12 @@ class DiaryGapsMoryTest {
         server("morytania task bits") { p -> assertEquals(bits, AchievementDiaries().taskBits(p, DiaryRegion.Morytania), "bits") }
     }
 
+    /** One free slot ends the gathering auto-repeat after one product (KaramjaDiaryMediumTest). */
+    private fun PlaythroughBuilder.oneSlotFree(held: Int = 1) {
+        server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
+        give("bronze_bar", 28 - 1 - held)
+    }
+
     @Test
     fun GameTestState.`14 bark from a hollow tree`() = task(Woodcutting::class) {
         setLevel("woodcutting", 99)
