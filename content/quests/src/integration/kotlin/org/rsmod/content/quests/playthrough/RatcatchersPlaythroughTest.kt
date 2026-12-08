@@ -9,6 +9,7 @@ import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CA
 import org.rsmod.content.quests.ratcatchers.Ratcatchers
 import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
 import org.rsmod.content.quests.ratcatchers.RatcatchersJack
+import org.rsmod.content.quests.ratcatchers.RatcatchersJoe
 import org.rsmod.content.quests.ratcatchers.RatcatchersMansion
 import org.rsmod.map.CoordGrid
 
@@ -173,6 +174,40 @@ class RatcatchersPlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 4 smokin' joe and the smoked-out rats`() {
+        runPlaythrough(
+            playthrough(RATCATCHERS, Ratcatchers::class, RatcatchersJoe::class, Pets::class) {
+                setVarbit("ratcatch_var", RatcatchersJoe.SENT_TO_JOE)
+                talk("vc_smokin_joe", at = JOE)
+                expectState(RatcatchersJoe.SMOKING)
+
+                give("weeds")
+                give("pot_empty")
+                give("tinderbox")
+                useOnHeld("weeds", "pot_empty")
+                expectCarrying("ratcatchers_weedpot")
+                useOnHeld("tinderbox", "ratcatchers_weedpot")
+                expectCarrying("ratcatchers_smokey_weedpot")
+
+                give("ics_little_amulet_of_catspeak")
+                wear("ics_little_amulet_of_catspeak")
+                give(CAT)
+                standAt(JOE_HOLE.translate(-1, 0), teleport = true)
+                heldOp(CAT, "Drop", expectDialogue = false)
+                idle(2)
+                useOnLoc("ratcatchers_smokey_weedpot", "ratcatchers_rathole5", near = JOE_HOLE, radius = 1)
+                expectVarbit("ratcatch_catknowsdrill", 1)
+                expectState(RatcatchersJoe.SMOKING)
+                useOnLoc("ratcatchers_smokey_weedpot", "ratcatchers_rathole5", near = JOE_HOLE, radius = 1)
+                expectState(RatcatchersJoe.RATS_SMOKED)
+
+                talk("vc_smokin_joe", at = JOE)
+                expectState(RatcatchersJoe.SENT_TO_FACE)
+            }
+        )
+    }
+
     private companion object {
         const val CAT = "growncatobject"
         /** gertrude spawn, quests npcs.toml 0_49_53_15_17. */
@@ -180,6 +215,9 @@ class RatcatchersPlaythroughTest {
         /** vc_grimesquit spawn, world-spawns 0_50_154_43_10. */
         val SISTERS = CoordGrid(3243, 9866, 0)
         val RAT = CoordGrid(3241, 9863, 0)
+        /** vc_smokin_joe spawn, world-spawns (Wiki 2930,10213); his rat hole (cache map). */
+        val JOE = CoordGrid(2930, 10213, 0)
+        val JOE_HOLE = CoordGrid(2933, 10212, 0)
         /** vc_hooknosed_jack spawn, world-spawns 0_51_53_5_9. */
         val JACK = CoordGrid(3269, 3401, 0)
         /** apothecary spawn, quests npcs.toml 0_49_53_59_12. */
