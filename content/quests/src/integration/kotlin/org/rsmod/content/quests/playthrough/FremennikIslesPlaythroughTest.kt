@@ -9,6 +9,7 @@ import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNI
 import org.rsmod.content.quests.fremennikisles.FremennikIslesBridges
 import org.rsmod.content.quests.fremennikisles.FremennikIslesFerries
 import org.rsmod.content.quests.fremennikisles.FremennikIslesNeitiznot
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTrolls
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.map.CoordGrid
 
@@ -28,6 +29,7 @@ class FremennikIslesPlaythroughTest {
                 FremennikIslesFerries::class,
                 FremennikIslesNeitiznot::class,
                 FremennikIslesBridges::class,
+                FremennikIslesTrolls::class,
             ) {
                 completeOtherQuest(FREMENNIK_TRIALS)
                 block()
@@ -339,11 +341,7 @@ class FremennikIslesPlaythroughTest {
             expectNotCarrying("yak_hide")
             expectNotCarrying("coins")
             give("yak_hide_armour_body")
-            talk(
-                "fris_r_burgher",
-                at = MAWNIS,
-                options = listOf("No, thanks. I'll be off then."),
-            )
+            talk("fris_r_burgher", at = MAWNIS, options = listOf("No, thanks. I'll be off then."))
             expectState(Stage.GEAR)
             give("yak_hide_armour_greaves")
             talk("fris_r_burgher", at = MAWNIS)
@@ -360,6 +358,44 @@ class FremennikIslesPlaythroughTest {
             talk("fris_r_burgher", at = MAWNIS)
             expectState(Stage.TROLLS)
         }
+
+    @Test
+    fun GameTestState.`the troll cave, the ice troll king's head and the rewards`() = isles {
+        forceState(Stage.TROLLS)
+        locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR, expectDialogue = true)
+        expectState(Stage.BATTLE)
+        expectVarbit("fris_task", 10)
+        locOp("frisb_bridge_6_n", "Walk-across", near = BRIDGE_6, expectDialogue = true)
+        expectState(Stage.BATTLE)
+        // One troll left: the first spawn (an ice troll female) is the tenth kill.
+        setVarbit("fris_task", 1)
+        killSpawned("fris_trollf", near = TROLLS, radius = 20)
+        expectVarbit("fris_task", 0)
+        expectHeard("You have defeated enough trolls to attack the King.")
+        locOp("frisb_bridge_6_n", "Walk-across", near = BRIDGE_6, expectDialogue = true)
+        killSpawned("fris_troll_king_true", near = KING, radius = 12)
+        expectState(Stage.KING_DEAD)
+        expectVarbit("fris_king", 1)
+        locOp("fris_troll_king_dead_head", "Decapitate", near = KING, radius = 12)
+        expectCarrying("frisr_trollkinghead")
+        expectState(Stage.HEAD)
+        locOp("fris_ramp_mid_02", "Exit-cave", near = CAVE_RAMP)
+        talk("fris_r_burgher", at = MAWNIS, options = listOf("Attack", "Defence"))
+        expectNotCarrying("frisr_trollkinghead")
+        expectComplete()
+        expectCarrying("fris_kingly_helm")
+    }
+
+    @Test
+    fun GameTestState.`bork hands out each supply once`() = isles {
+        forceState(Stage.BATTLE)
+        setVarbit("fris_task", 10)
+        locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR)
+        talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
+        expectCarrying("tuna", 8)
+        talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
+        expectHeard("Bork has none of those left.")
+    }
 
     @Test
     fun GameTestState.`a lost decree is written out again`() = isles {
@@ -388,6 +424,12 @@ class FremennikIslesPlaythroughTest {
         val BRIDGE_4 = CoordGrid(2355, 3840, 0)
         /** Wiki "Woodcutting stump" map pin. */
         val STUMP = CoordGrid(2343, 3808, 0)
+        /** Quest Helper's enterCave; map: bridge 6 north end, the cave ramp. */
+        val EAST_TRAPDOOR = CoordGrid(2402, 3890, 0)
+        val BRIDGE_6 = CoordGrid(2385, 10263, 1)
+        val CAVE_RAMP = CoordGrid(2394, 10298, 1)
+        val TROLLS = CoordGrid(2392, 10280, 1)
+        val KING = CoordGrid(2386, 10249, 1)
         val JESTER =
             listOf(
                 "frisd_jester_hat",
@@ -419,4 +461,7 @@ private object Stage {
     const val GEAR = 280
     const val SHIELD = 290
     const val TROLLS = 300
+    const val BATTLE = 310
+    const val KING_DEAD = 320
+    const val HEAD = 325
 }

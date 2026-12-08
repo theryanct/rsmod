@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.seqs
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -16,6 +17,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -27,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -43,6 +46,9 @@ import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.REPOR
 import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.SHIELD
 import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.SPY_AGAIN
 import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.TROLLS
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTrolls.Companion.HANDED
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTrolls.Companion.HEAD
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTrolls.Companion.KING_DEAD
 import org.rsmod.content.quests.fremenniktrials.fremennikName
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
@@ -84,6 +90,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val events: EventBus,
+    private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(FremennikIsles::class.java, "the_fremennik_isles")
@@ -614,6 +621,12 @@ constructor(
             DECREE -> deliverDecree(npc)
             GEAR -> armourTalk(npc)
             SHIELD -> shieldTalk(npc)
+            // Authored (not Wiki): no Mawnis lines during the battle; Fridleif, at his side,
+            // repeats where the militia went.
+            in TROLLS until KING_DEAD ->
+                runQuestSection(npc, dialogue, "Talking to Fridleif (4)", plainHooks(), hall)
+            in KING_DEAD until HANDED -> victorious(npc)
+            in HANDED until COMPLETE -> chooseRewards(npc)
             in DECREE_GIVEN until COMPLETE ->
                 runQuestSection(npc, dialogue, "Talking to Mawnis again (2)", plainHooks(), hall)
             else -> runQuestSection(npc, dialogue, "Talking to Mawnis again", plainHooks(), hall)
@@ -699,6 +712,70 @@ constructor(
             else ->
                 runQuestSection(npc, dialogue, "Talking to Mawnis again (2)", plainHooks(), hall)
         }
+    }
+
+    /* The Troll King's head and the rewards (320-340) */
+
+    /**
+     * 320/325 "Returning to Mawnis victorious": the head (carried) is handed over -> 330. The helm
+     * comes with the quest rewards at the end (QuestRewards), not at "hands you his crown".
+     */
+    private suspend fun ProtectedAccess.victorious(npc: Npc) {
+        val has = invTotal(inv, FrisTrollObjs.head) > 0
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "Without the ice troll king head:" to { !has },
+                        "With the ice troll king head:" to { has },
+                    ),
+                boxes =
+                    mapOf(
+                        HEAD_HANDED to
+                            suspend {
+                                if (
+                                    state in KING_DEAD..HEAD &&
+                                        invDel(inv, FrisTrollObjs.head, 1).success
+                                ) {
+                                    setState(HANDED)
+                                }
+                                false
+                            }
+                    ),
+                rewrites = { rewrite(it) },
+            )
+        runQuestSection(npc, dialogue, "Returning to Mawnis victorious", hooks, hall)
+        if (state in HANDED until COMPLETE) chooseRewards(npc)
+    }
+
+    /**
+     * Wiki: "Two lots of 10,000 Combat experience (choose between Strength, Attack, Defence or
+     * Hitpoints)", the same skill allowed twice. 330 -> 331 -> 332, then the quest completes.
+     * Authored: the menu's wording.
+     */
+    private suspend fun ProtectedAccess.chooseRewards(npc: Npc) {
+        while (state in HANDED until COMPLETE && state < BOTH_CHOSEN) {
+            var skill: org.rsmod.game.type.stat.StatType? = null
+            startDialogue(npc) {
+                skill =
+                    choice4(
+                        "Attack",
+                        stats.attack,
+                        "Strength",
+                        stats.strength,
+                        "Defence",
+                        stats.defence,
+                        "Hitpoints",
+                        stats.hitpoints,
+                        title = "Choose a skill for 10,000 experience",
+                    )
+            }
+            val chosen = skill ?: return
+            if (state !in HANDED until BOTH_CHOSEN) return
+            statAdvance(chosen, COMBAT_REWARD_XP * xpMods.get(player, chosen))
+            setState(state + 1)
+        }
+        if (state == BOTH_CHOSEN) completeQuest(FREMENNIK_ISLES)
     }
 
     /** 290: with the Neitiznot shield (carried or worn), the oaths -> 300. */
@@ -881,7 +958,10 @@ constructor(
         }
         val section =
             when {
-                state >= TROLLS && state < COMPLETE ->
+                state >= COMPLETE ->
+                    if (thakkrad) "Talking to Thakkrad (6)" else "Talking to Fridleif (5)"
+                state >= KING_DEAD -> "Talking to Thakkrad or Fridleif"
+                state >= TROLLS ->
                     if (thakkrad) "Talking to Thakkrad (5)" else "Talking to Fridleif (4)"
                 state >= DECREE_GIVEN ->
                     if (thakkrad) "Talking to Thakkrad (4)" else "Talking to Fridleif (3)"
@@ -913,6 +993,7 @@ constructor(
             )
         val section =
             when {
+                state >= COMPLETE -> "Talking to Trogen or Kjedelig (3)"
                 state >= DECREE_GIVEN -> "Talking to Trogen or Kjedelig (2)"
                 state >= SPY_AGAIN -> "Talking to Trogen or Kjedelig"
                 state >= ROPE_ASKED -> "Talking to Kjedelig or Trogen (4)"
@@ -947,6 +1028,11 @@ constructor(
 
         /** Wiki: "Slug rewards you with 2,500 coins." */
         const val REPORT_REWARD = 2500
+
+        /** 330 head handed, 331 one combat skill chosen, 332 both. */
+        const val BOTH_CHOSEN = 332
+        const val COMBAT_REWARD_XP = 10000.0
+        private const val HEAD_HANDED = "You hand the Troll King's head to Mawnis Burowgar."
 
         /** Wiki "Cured yak-hide": Thakkrad cures a hide for 5 coins. */
         const val CURE_PRICE = 5

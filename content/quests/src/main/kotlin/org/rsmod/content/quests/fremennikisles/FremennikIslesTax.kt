@@ -222,6 +222,16 @@ internal class FremennikIslesTax(
                 runQuestSection(npc, dialogue, "Talking to King Sorvott (4)", hooks(), court)
             REPORTED_AGAIN -> decree(npc)
             DECREE -> decreeAgain(npc)
+            in TROLLS until KING_DEAD_STAGE ->
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to King Sorvott after the start of the battle",
+                    hooks(),
+                    court,
+                )
+            in KING_DEAD_STAGE until COMPLETE_STAGE ->
+                runQuestSection(npc, dialogue, "Talking to King Sorvott (6)", hooks(), court)
             else -> runQuestSection(npc, dialogue, "Talking to King Sorvott (5)", hooks(), court)
         }
     }
@@ -581,6 +591,8 @@ internal class FremennikIslesTax(
         const val SHIELD = 290
         /** Sworn in as Champion of Neitiznot: the troll caves are next. */
         const val TROLLS = 300
+        private const val KING_DEAD_STAGE = 320
+        private const val COMPLETE_STAGE = 340
 
         const val BEARD_TAX = 1000
         /** Wiki: "The tax bag now contains 29,000 coins." */
