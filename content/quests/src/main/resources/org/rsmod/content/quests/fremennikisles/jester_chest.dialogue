@@ -1,0 +1,21 @@
+# Generated from the OSRS Wiki page "Transcript:Chest (Jester costume)" by tools/quests/transcript_to_dialogue.py
+0	section	Upon opening or searching the chest
+1	select	Select an Option
+1	option	Take the jester's hat.
+2	box	You take the jester's hat. It's pointy.
+2	action	other
+1	option	Take the jester's top.
+2	box	You take the jester's top. It's top.
+2	action	other
+1	option	Take the jester's tights.
+2	box	You take the jester's tights. They're tight.
+2	action	other
+1	option	Take the jester's boots.
+2	box	You take the jester's boots. They're, err, booty!
+2	action	other
+0	section	After taking a piece with no more room left in the inventory
+1	box	You have no space in your bag
+0	section	Searching the chest while owning the full costume
+1	box	I have the complete jester's costume.
+0	section	Searching the chest with a full inventory
+1	box	You have no space in your bag.
