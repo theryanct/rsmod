@@ -172,10 +172,13 @@ class LegendsQuestPlaythroughTest {
                 pinRandom(1)
                 locOp("lglockpickgatebottoml", "Search", near = LOCKPICK_GATE, radius = 2, expectDialogue = true)
                 expectNear(PAST_LOCKPICK_GATE, 2)
+                // The swing rolls after the walk and a 3-tick delay, so the world's other random
+                // users (wandering npcs) take pins first: ten weren't enough for boulder 3 in CI
+                // (run 47977043979). 99 Mining is the 95% cap (52 is the requirement, not a limit),
+                // and a long queue covers the walk + delay.
+                setLevel("mining", 99)
                 for ((boulder, at) in BOULDERS) {
-                    // The swing rolls after a 3-tick delay, so other random users can take a single
-                    // pin first (boulder 3 failed twice in CI): queue several, then drop the rest.
-                    pinRandom(1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+                    pinRandom(*IntArray(PINS_PER_SWING) { 1 })
                     locOp(boulder, "Smash-to-bits", near = at, radius = 2, expectDialogue = true)
                     clearPins()
                 }
@@ -404,6 +407,7 @@ class LegendsQuestPlaythroughTest {
                 "mine_test_boulder3" to CoordGrid(2809, 9319, 0),
             )
         val PAST_BOULDERS = CoordGrid(2810, 9318, 0)
+        const val PINS_PER_SWING = 100
         val STRENGTH_GATE = CoordGrid(2810, 9314, 0)
         val PAST_STRENGTH_GATE = CoordGrid(2810, 9313, 0)
         val MARKED_WALL = CoordGrid(2779, 9305, 0)
