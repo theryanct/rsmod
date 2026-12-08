@@ -16337,26 +16337,44 @@ examine = 'He likes to weightlift a little too much.'
 [[config]]
 npc = 'tol_frogeel'
 examine = 'Is it a frog, or is it an eel?'
+attack_anim = 5842
+defend_anim = 5843
+death_anim = 5841
 
 [[config]]
 npc = 'tol_unicow'
 examine = 'Half unicorn, half cow.'
+attack_anim = 5849
+defend_anim = 5850
+death_anim = 5851
 
 [[config]]
 npc = 'tol_spidine'
 examine = "It's a spider. No, a giant sardine..."
+attack_anim = 143
+defend_anim = 144
+death_anim = 146
 
 [[config]]
 npc = 'tol_swordchick'
 examine = 'Definitely not a chicken or a swordfish.'
+attack_anim = 5387
+defend_anim = 5388
+death_anim = 5389
 
 [[config]]
 npc = 'tol_jubster'
 examine = 'A jubbly bird with claws.'
+attack_anim = 6800
+defend_anim = 6802
+death_anim = 6801
 
 [[config]]
 npc = 'tol_newtroost'
 examine = 'Since when did newts have beaks?'
+attack_anim = 2299
+defend_anim = 2298
+death_anim = 2301
 
 [[config]]
 npc = 'brother_kojo'

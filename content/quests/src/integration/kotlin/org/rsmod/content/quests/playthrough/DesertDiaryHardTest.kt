@@ -72,7 +72,7 @@ class DesertDiaryHardTest {
         server("every Desert Easy, Medium and Hard task done") { p ->
             val diaries = AchievementDiaries()
             DiaryTask.entries
-                .filter { it.region == DiaryRegion.Desert }
+                .filter { it.region == DiaryRegion.Desert && it.tier != DiaryTier.Elite }
                 .forEach { diaries.complete(p, it) }
             check(
                 DiaryTask.entries.any {

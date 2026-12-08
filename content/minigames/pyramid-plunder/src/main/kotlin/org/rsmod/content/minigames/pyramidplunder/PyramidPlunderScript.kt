@@ -412,6 +412,9 @@ constructor(
         }
         loot(rollLoot(CHEST_LOOT[r]))
         rollSceptre(run)
+        // Desert Elite: "Steal from the Grand Gold Chest in the final room of Pyramid Plunder." (Wiki
+        // tier table: "Open the Grand Gold Chest"; the loot comes with or without the scarabs.)
+        if (run.room >= rooms.size) diaries.complete(player, DiaryTask.DesertGrandGoldChest)
     }
 
     /* Sarcophagus */
