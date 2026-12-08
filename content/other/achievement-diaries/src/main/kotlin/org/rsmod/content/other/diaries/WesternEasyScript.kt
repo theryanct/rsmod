@@ -56,7 +56,7 @@ constructor(
     private val logger = InlineLogger()
     private val elderGnomeChild by lazy {
         // Western Medium's claim: WesternMediumScript.
-        val medium = listOf(WesternMediumScript.WESTERN_MEDIUM_CLAIM, WesternHardScript.WESTERN_HARD_CLAIM)
+        val medium = listOf(WesternMediumScript.WESTERN_MEDIUM_CLAIM, WesternHardScript.WESTERN_HARD_CLAIM, WesternHardScript.WESTERN_ELITE_CLAIM)
         DiaryTaskmaster(diaries, ELDER_GNOME_CHILD, WesternObjs.western_banner_1, WesternObjs.easy_lamp, medium)
     }
 
@@ -86,9 +86,14 @@ constructor(
         // Chompy Bird Hunting page.
         publish(org.rsmod.api.player.events.CollectionLogObtained(player, WesternObjs.chompy_hat_1.id))
         diaries.complete(player, DiaryTask.WesternChompyHat)
+        // Same stand-in for Western Medium (manager for Ryan 2026-12-08): "Claim a Chompy bird hat
+        // from Rantz after registering at least 125 kills."
+        diaries.complete(player, DiaryTask.WesternChompyHat125)
         // Same stand-in for Western Hard (manager for Ryan 2026-12-07): "Claim a Chompy bird hat from
         // Rantz after registering at least 300 kills." ticks on a claim too (no kill counts yet).
         diaries.complete(player, DiaryTask.WesternChompyHat300)
+        // ... and Western Elite's "after registering at least 1,000 kills" (same stand-in).
+        diaries.complete(player, DiaryTask.WesternChompyHat1000)
         startDialogue(npc) { chatNpc(happy, "Here's da hatsie for da good shooter!") } // Authored (not Wiki).
     }
 

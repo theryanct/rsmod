@@ -48,9 +48,6 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - "Kill a deathwing in the dungeon under the Kharazi Jungle." / "Kill a metal dragon in Brimhaven
  *   Dungeon." Kill hooks (Quest Helper KaramjaHard's zones).
  * - "Kill a Ket-Zek in the Fight Caves." Kill hook (content/bosses FightCavesScript).
- *
- * Blocked (logged at startup): the deathwing hook
- * waits on the Shaman Caves (Legends' Quest), which have no spawns yet.
  */
 class KaramjaHardScript
 @Inject
@@ -71,7 +68,6 @@ constructor(
         onLocOpLabel(locTypes, KaramjaHardLocs.leafy_palm, "Shake") { shakePalm(it) }
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
-        logger.info { "diary task KaramjaDeathwing: hooked, but the Shaman Caves (Legends' Quest) have no deathwing spawns" }
         logger.info { "diary perk Karamja Hard (gloves 3 unlimited Shilo mine teleports, merchant discounts) blocked: not built" }
     }
 

@@ -130,6 +130,18 @@ constructor(
         diaries.progressPart(player, task, part = 1, parts = 2)
     }
 
+    /**
+     * Kourend Elite: "Create your own Battlestaff from scratch within the Farming Guild." A
+     * battlestaff fletched inside the guild (celastrus bark only grows in its patch). Authored
+     * bounds: north of the main door (1248,3723) to the guild's walls, 1220-1278 x 3724-3770.
+     */
+    private fun ProtectedAccess.farmingGuildBattlestaff(product: String) {
+        if (product != "battlestaff") return
+        val c = player.coords
+        if (c.x !in 1220..1278 || c.z !in 3724..3770) return
+        diaries.complete(player, DiaryTask.KourendBattlestaff)
+    }
+
     private fun Recipe.trigger(): Pair<String, String> =
         when (kind) {
             Kind.Knife -> KNIFE to materials[0].obj
@@ -287,6 +299,7 @@ constructor(
             diaries.complete(player, DiaryTask.KandarinMapleShortbow)
         }
         seersYewLongbowStep(recipe.product)
+        farmingGuildBattlestaff(recipe.product)
         ardougneRuneCrossbowStep(recipe.product)
         invAdd(inv, product, made)
         // After the add: the ten darts are counted from the inventory (CI 48015455934).
@@ -303,6 +316,11 @@ constructor(
         // bed zone, 3163-3181 x 3024-3049.)
         if (recipe.product == "dragon_dart" && c.level == 0 && c.x in 3163..3181 && c.z in 3024..3049) {
             diaries.complete(player, DiaryTask.DesertDragonDarts)
+        }
+        // Western Provinces Elite: "Fletch a Magic Longbow in Tirannwn." (Quest Helper's tirannwn zone,
+        // 2142-2317 x 3032-3272)
+        if (recipe.product == "magic_longbow" && c.x in 2142..2317 && c.z in 3032..3272) {
+            diaries.complete(player, DiaryTask.WesternMagicLongbow)
         }
 
         val remaining = job.remaining - 1

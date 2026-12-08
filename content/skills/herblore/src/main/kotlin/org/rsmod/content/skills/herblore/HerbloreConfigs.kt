@@ -22,7 +22,12 @@ internal object HerbloreObjs : ObjReferences() {
                     HerbloreData.PESTLE,
                     HerbloreData.ROE,
                     HerbloreData.CAVIAR,
-                ))
+                ) +
+                // Guthix balance (Herblore.kt): restores, garlic, silver dust and both potion forms.
+                (1..4).flatMap {
+                    listOf("${it}dosestatrestore", "burgh_unfinished_guthix_balance_$it", "burgh_guthix_balance_$it")
+                } +
+                listOf("garlic", "silver_dust"))
             .distinct()
             .associateWith { find(it) }
 }
@@ -58,4 +63,7 @@ internal object HerbloreVarBits : VarBitReferences() {
 
     /** Zogre Flesh Eaters' quest varbit (complete = 14): Sanfew serum needs it (Wiki). */
     val zogre = find("zogre")
+
+    /** In Aid of the Myreque's quest varbit (Quest Helper MYREQUE_2_QUEST): Guthix balance. */
+    val myreque_2_quest = find("myreque_2_quest")
 }

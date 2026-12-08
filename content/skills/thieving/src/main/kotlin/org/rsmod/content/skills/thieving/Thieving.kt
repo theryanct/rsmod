@@ -255,6 +255,8 @@ constructor(
             if (name == "gnome" || name == "gnome woman") diaries.complete(player, DiaryTask.WesternGnomePickpocket)
             // Ardougne Elite: "Pickpocket a Hero." (anywhere)
             if (name == "hero") diaries.complete(player, DiaryTask.ArdyPickpocketHero)
+            // Western Provinces Elite: "Pickpocket an Elf." (the Elf rows; elves have their own names)
+            if (pickpocket.title.startsWith("Elf")) diaries.complete(player, DiaryTask.WesternElfPickpocket)
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }

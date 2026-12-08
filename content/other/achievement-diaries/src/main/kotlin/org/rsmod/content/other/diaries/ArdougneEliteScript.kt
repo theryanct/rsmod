@@ -18,7 +18,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - 42 "Imbue a Salve amulet at Nightmare Zone, or equip a Salve amulet that was imbued there.":
  *   wearing the Nightmare Zone salve amulet (i) or (ei).
  * - 45 "Cast Ice Barrage on another player within Castle Wars.": Castle Wars publishes
- *   [CastleWarsBarrageEvent] when one lands on an opponent (an npc opponent counts, manager 12-07).
+ *   [CastleWarsBarrageEvent] for each game played by talking to Lanthus (Trawler-style, Ryan 12-08).
  */
 class ArdougneEliteScript @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {

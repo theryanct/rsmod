@@ -30593,14 +30593,22 @@ examine = 'Not very civilised looking.'
 [[config]]
 npc = 'cata_boss'
 examine = 'A darkly altared demon.'
+attack_anim = 4629
+defend_anim = 4676
+death_anim = 4677
 
 [[config]]
 npc = 'cata_boss_minion'
 examine = 'Guard your ankles.'
+attack_anim = 64
+defend_anim = 65
+death_anim = 67
 
 [[config]]
 npc = 'cata_boss_altar_open_n'
 examine = 'A power emanates from this structure.'
+defend_anim = 1473
+death_anim = 1475
 
 [[config]]
 npc = 'cata_boss_altar_closed_n'
@@ -30609,6 +30617,8 @@ examine = 'Power no longer emanates from this structure.'
 [[config]]
 npc = 'cata_boss_altar_open_e'
 examine = 'A power emanates from this structure.'
+defend_anim = 1473
+death_anim = 1475
 
 [[config]]
 npc = 'cata_boss_altar_closed_e'
@@ -30617,6 +30627,8 @@ examine = 'Power no longer emanates from this structure.'
 [[config]]
 npc = 'cata_boss_altar_open_s'
 examine = 'A power emanates from this structure.'
+defend_anim = 1473
+death_anim = 1475
 
 [[config]]
 npc = 'cata_boss_altar_closed_s'
@@ -30625,6 +30637,8 @@ examine = 'Power no longer emanates from this structure.'
 [[config]]
 npc = 'cata_boss_altar_open_w'
 examine = 'A power emanates from this structure.'
+defend_anim = 1473
+death_anim = 1475
 
 [[config]]
 npc = 'cata_boss_altar_closed_w'

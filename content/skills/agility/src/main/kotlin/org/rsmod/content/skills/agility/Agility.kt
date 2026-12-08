@@ -322,6 +322,10 @@ constructor(
         }
         // Wilderness Hard: "Take the agility shortcut from Trollheim into the Wilderness."
         if ("trollheim_wildy_climb_rocks" in shortcut.locs) diaries.complete(player, DiaryTask.WildernessTrollShortcut)
+        // Western Elite: "Use the Elven overpass advanced cliffside shortcut." (the 85 row, either way)
+        if ("elves_overpass_sc_rocks_top" in shortcut.locs && shortcut.level == ELVEN_ADVANCED_LEVEL) {
+            diaries.complete(player, DiaryTask.WesternAdvancedShortcut)
+        }
         // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
         if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
             diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
@@ -431,5 +435,7 @@ constructor(
          * step "is one-way and can not be used to leave the Wilderness".
          */
         val ONE_WAY_LOCS = setOf("trollheim_wildy_climb_rocks")
+        /** Wiki "Rocks (Tirannwn)": the advanced shortcut's Agility level. */
+        const val ELVEN_ADVANCED_LEVEL = 85
     }
 }

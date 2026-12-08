@@ -115,3 +115,4 @@ spiderling_prayer_pierce_percent = { type = "int", source = "estimate", probe = 
 spiderling_max_hit_bonus = { type = "int", source = "estimate", probe = '(?is)spiderlings?.{0,120}?max(?:imum)? hit (?:by|of) (\d+)' }
 web_ticks = { type = "int", source = "estimate", probe = '(?is)web.{0,120}?(?:lasts?|disappears?|for) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 web_hit_every = { type = "int", source = "estimate", probe = '(?is)web.{0,200}?every (\d+) ticks' }
+ankou_one_in = { type = "int", source = "estimate", probe = '(?is)dark ankou.{0,200}?(1/\d+|\d+ ticks|every \d+)' }

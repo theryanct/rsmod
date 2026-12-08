@@ -108,6 +108,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val western_hard_count = find("western_hard_count")
     val western_hard_complete = find("western_diary_hard_complete")
     val western_hard_reward = find("western_hard_reward")
+    val western_elite_count = find("western_elite_count")
+    val western_elite_complete = find("western_diary_elite_complete")
+    val western_elite_reward = find("western_elite_reward")
     // Karamja: the cache names its tier flags atjun_* (count is karamja_easy_count).
     val karamja_started = find("atjun_started")
     val karamja_easy_count = find("karamja_easy_count")
@@ -203,6 +206,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val kourend_hard_count = find("kourend_hard_count")
     val kourend_hard_complete = find("kourend_diary_hard_complete")
     val kourend_hard_reward = find("kourend_hard_reward")
+    val kourend_elite_count = find("kourend_elite_count")
+    val kourend_elite_complete = find("kourend_diary_elite_complete")
+    val kourend_elite_reward = find("kourend_elite_reward")
     /** Karamja Easy: one cache varbit per task (Quest Helper KaramjaEasy). */
     val atjun_easy_banana = find("atjun_easy_banana")
     val atjun_easy_swing = find("atjun_easy_swing")
@@ -430,6 +436,12 @@ internal object DiaryVars {
                             DiaryVarBits.western_hard_complete,
                             DiaryVarBits.western_hard_reward,
                         ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.western_elite_count,
+                            DiaryVarBits.western_elite_complete,
+                            DiaryVarBits.western_elite_reward,
+                        ),
                 ),
             DiaryRegion.Lumbridge to
                 mapOf(
@@ -558,6 +570,12 @@ internal object DiaryVars {
                             DiaryVarBits.kourend_hard_count,
                             DiaryVarBits.kourend_hard_complete,
                             DiaryVarBits.kourend_hard_reward,
+                        ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.kourend_elite_count,
+                            DiaryVarBits.kourend_elite_complete,
+                            DiaryVarBits.kourend_elite_reward,
                         ),
                 ),
             DiaryRegion.Wilderness to
