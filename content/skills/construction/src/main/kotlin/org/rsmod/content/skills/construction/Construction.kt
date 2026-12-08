@@ -3,10 +3,10 @@ package org.rsmod.content.skills.construction
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
-import org.rsmod.api.diaries.AchievementDiaries
-import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.interact.HeldSubOps
 import org.rsmod.api.player.interact.WornSubOps
 import org.rsmod.api.player.output.mes
@@ -61,7 +61,6 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Construction PR2: a player-owned house of rooms on a grid (PR1 had a fixed garden + parlour).
- *
  * - The layout is saved per player: up to 38 room slots (x, z, room type, rotation), two per
  *   `poh_layout_N` varp, plus one furniture varp per slot. A house that has never been saved is a
  *   garden with a parlour to its east; the PR1 parlour varp is moved into that parlour once.
@@ -71,14 +70,14 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   door there are removed so the rooms connect (build mode keeps them: they don't block walking
  *   and are where rooms are built and removed).
  * - Build mode: "Build" on a door hotspot whose far side is empty offers the rooms (Wiki/cache
- *   level and coins, the Wiki's room count and yard size limits), then (Wiki "Player-owned
- *   house": "the player will see a ghost version of the new room and will be able to rotate the
- *   room to any desired rotation provided that the doorways line up") the room is shown unsaved
- *   in build mode with Rotate clockwise / Rotate anticlockwise / Build / Cancel, turning only
- *   through the facings that keep a door back through that doorway (a room built from stairs,
- *   out of sight on another floor, keeps the facing text menu); on a doorway to an existing
- *   room it offers to remove that room (never the first garden, which holds the exit portal).
- *   The house is rebuilt and the player put back at the same spot.
+ *   level and coins, the Wiki's room count and yard size limits), then (Wiki "Player-owned house":
+ *   "the player will see a ghost version of the new room and will be able to rotate the room to any
+ *   desired rotation provided that the doorways line up") the room is shown unsaved in build mode
+ *   with Rotate clockwise / Rotate anticlockwise / Build / Cancel, turning only through the facings
+ *   that keep a door back through that doorway (a room built from stairs, out of sight on another
+ *   floor, keeps the facing text menu); on a doorway to an existing room it offers to remove that
+ *   room (never the first garden, which holds the exit portal). The house is rebuilt and the player
+ *   put back at the same spot.
  * - Furniture: "Build" on any hotspot offers that hotspot group's options (cache levels and
  *   materials, Wiki xp; hammer and saw), "Remove" (build mode) puts the hotspots back.
  *
@@ -114,7 +113,14 @@ constructor(
     private val logger = InlineLogger()
 
     /** A placed room: slot index, grid position, room and rotation. */
-    private class Placed(val slot: Int, val x: Int, val z: Int, val room: Room, val rotation: Int, val floor: Int = GROUND)
+    private class Placed(
+        val slot: Int,
+        val x: Int,
+        val z: Int,
+        val room: Room,
+        val rotation: Int,
+        val floor: Int = GROUND,
+    )
 
     /** A furniture hotspot tile in the live house: which slot / group it belongs to. */
     private class Tile(val slot: Int, val group: Int, val suffix: String, val hotspot: LocType)
@@ -136,13 +142,13 @@ constructor(
     }
 
     private val doorIds by lazy {
-        setOf(
-            locTypes[ConstructionLocs.door_dungeon].id,
-        ) + EstateAgentLocs.doors.map { locTypes[it].id }
+        setOf(locTypes[ConstructionLocs.door_dungeon].id) +
+            EstateAgentLocs.doors.map { locTypes[it].id }
     }
 
     override fun ScriptContext.startup() {
-        // Every town's house portal; only the house's own town lets you in (the estate agent moves it).
+        // Every town's house portal; only the house's own town lets you in (the estate agent moves
+        // it).
         for (town in PohHouse.LOCATIONS) {
             val portal = town.portal()
             onLocOp(portal, "enter") { townPortal(town, buildMode = defaultBuildMode()) }
@@ -164,11 +170,14 @@ constructor(
         for ((room, group) in UPGRADE_GROUPS) {
             val tiers = ConstructionData.optionsByGroup[room to group].orEmpty()
             for (option in tiers.dropLast(1)) {
-                for (name in option.locs.values.distinct()) onLocOp(loc(name), "upgrade") { upgradeFurniture(it) }
+                for (name in option.locs.values.distinct()) onLocOp(loc(name), "upgrade") {
+                    upgradeFurniture(it)
+                }
             }
         }
         // Every other built furniture whose cache loc has an "Upgrade" op (tool stores 1-4,
-        // workbenches, clockmaking benches, cape racks, ...): Upgrade builds the group's next tier in
+        // workbenches, clockmaking benches, cape racks, ...): Upgrade builds the group's next tier
+        // in
         // place (Wiki "Tool store": stores 2-5 are upgrades of the one before). The last tier has
         // no next option and says so.
         // Not here: the trophy mounts (hall) and achievement-gallery altars, whose groups aren't a
@@ -199,7 +208,8 @@ constructor(
             val lands = outside || player.vars[ConstructionVarps.teleport_outside] == 1
             protectedAccess.launch(player) { castHouseTeleport(lands) }
         }
-        // House Options (Wiki "Settings#House options") opens in the side modal, so the client sends
+        // House Options (Wiki "Settings#House options") opens in the side modal, so the client
+        // sends
         // modal-button packets for it (overlay bindings logged UNHANDLED live, b146). Building Mode
         // works only inside the house: it rebuilds the house in (or out of) building mode with the
         // player on the same tile.
@@ -207,20 +217,31 @@ constructor(
         onIfModalButton(ConstructionComponents.options_tele_off) { player.setTeleportInside(false) }
         onIfModalButton(ConstructionComponents.options_build_mode_on) { setBuildMode(true) }
         onIfModalButton(ConstructionComponents.options_build_mode_off) { setBuildMode(false) }
-        onIfModalButton(ConstructionComponents.options_default_build_on) { player.setDefaultBuildMode(true) }
-        onIfModalButton(ConstructionComponents.options_default_build_off) { player.setDefaultBuildMode(false) }
+        onIfModalButton(ConstructionComponents.options_default_build_on) {
+            player.setDefaultBuildMode(true)
+        }
+        onIfModalButton(ConstructionComponents.options_default_build_off) {
+            player.setDefaultBuildMode(false)
+        }
         onIfModalButton(ConstructionComponents.options_leave_house) {
             if (houses.containsKey(player.uid.packed)) leaveHouse() else mes(NOT_IN_HOUSE)
         }
         // Guests can't enter houses here (no house visiting), so there is nobody to expel.
-        onIfModalButton(ConstructionComponents.options_expel_guests) { mes("There are no guests in your house.") } // Authored (not Wiki).
+        onIfModalButton(ConstructionComponents.options_expel_guests) {
+            mes("There are no guests in your house.")
+        } // Authored (not Wiki).
         onIfModalButton(ConstructionComponents.options_call_servant) {
-            if (houses.containsKey(player.uid.packed)) PohHouseApi.callServant(this) else mes(NOT_IN_HOUSE)
+            if (houses.containsKey(player.uid.packed)) PohHouseApi.callServant(this)
+            else mes(NOT_IN_HOUSE)
         }
         // Not built yet: the house viewer and door rendering (doors render as "no doors" today).
-        onIfModalButton(ConstructionComponents.options_viewer) { mes("The house viewer isn't available yet.") } // Authored (not Wiki).
+        onIfModalButton(ConstructionComponents.options_viewer) {
+            mes("The house viewer isn't available yet.")
+        } // Authored (not Wiki).
         for (doors in ConstructionComponents.options_doors) {
-            onIfModalButton(doors) { mes("Door options aren't available yet; doorways have no doors.") } // Authored (not Wiki).
+            onIfModalButton(doors) {
+                mes("Door options aren't available yet; doorways have no doors.")
+            } // Authored (not Wiki).
         }
         // Wiki "Construction cape": unlimited teleports. "Tele to POH" (inventory op4, worn op4)
         // lands inside the house; "Teleport" (op3) lists Home and the house portal towns, and its
@@ -238,7 +259,8 @@ constructor(
                 true
             }
             WornSubOps.register(cape) { _, op, subop ->
-                if (op != CAPE_TELEPORT_OP || subop !in CAPE_DESTINATIONS.indices) return@register false
+                if (op != CAPE_TELEPORT_OP || subop !in CAPE_DESTINATIONS.indices)
+                    return@register false
                 capeTeleport(subop)
                 true
             }
@@ -249,14 +271,20 @@ constructor(
         onOpHeldLabel(objTypes, tab, "Outside") { breakTab(outside = true) }
         // For the servants (PohServants): beds in bedrooms, whether the player is home.
         PohHouseApi.bedroomsWithBeds = { player ->
-            layout(player).count { it.room.key == "bedroom" && tier(player, it.slot, "bedroom", BED_GROUP) > 0 }
+            layout(player).count {
+                it.room.key == "bedroom" && tier(player, it.slot, "bedroom", BED_GROUP) > 0
+            }
         }
         PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
         PohHouseApi.inBuildMode = { player -> houses[player.uid.packed]?.buildMode == true }
         PohHouseApi.menageries = { player ->
             val house = houses[player.uid.packed]
-            house?.rooms
-                ?.filter { it.room.key in MENAGERIES && tier(player, it.slot, it.room.key, PET_HOUSE_GROUP) > 0 }
+            house
+                ?.rooms
+                ?.filter {
+                    it.room.key in MENAGERIES &&
+                        tier(player, it.slot, it.room.key, PET_HOUSE_GROUP) > 0
+                }
                 ?.map { house.region.zoneSw(it).translate(3, 3) }
                 .orEmpty()
         }
@@ -301,7 +329,15 @@ constructor(
         for (slot in 0 until ConstructionData.MAX_SLOTS) {
             val bits = slotBits(player, slot)
             val room = ConstructionData.roomsById[(bits shr 8) and 0x1F] ?: continue
-            rooms += Placed(slot, bits and 0xF, (bits shr 4) and 0xF, room, (bits shr 13) and 3, floorOf(player, slot))
+            rooms +=
+                Placed(
+                    slot,
+                    bits and 0xF,
+                    (bits shr 4) and 0xF,
+                    room,
+                    (bits shr 13) and 3,
+                    floorOf(player, slot),
+                )
         }
         return rooms
     }
@@ -315,7 +351,11 @@ constructor(
     private fun setFloor(player: Player, slot: Int, floor: Int) {
         val varp = ConstructionVarps.floors[slot / FLOOR_SLOTS_PER_VARP]
         val shift = (slot % FLOOR_SLOTS_PER_VARP) * 2
-        VarPlayerIntMapSetter.set(player, varp, (player.vars[varp] and (3 shl shift).inv()) or (floor shl shift))
+        VarPlayerIntMapSetter.set(
+            player,
+            varp,
+            (player.vars[varp] and (3 shl shift).inv()) or (floor shl shift),
+        )
     }
 
     private fun slotBits(player: Player, slot: Int): Int {
@@ -416,18 +456,30 @@ constructor(
         }
         if (house.buildMode == on) return
         rebuild(house, buildMode = on)
-        mes(if (on) "You enter building mode." else "You leave building mode.") // Authored (not Wiki).
+        mes(
+            if (on) "You enter building mode." else "You leave building mode."
+        ) // Authored (not Wiki).
     }
 
     private fun Player.setDefaultBuildMode(on: Boolean) {
         VarPlayerIntMapSetter.set(this, ConstructionVarps.default_build_mode, if (on) 1 else 0)
-        VarPlayerIntMapSetter.set(this, ConstructionVarBits.teleport_building_mode, if (on) 1 else 0)
-        mes(if (on) "You will now enter your house in building mode." else "You will now enter your house normally.") // Authored (not Wiki).
+        VarPlayerIntMapSetter.set(
+            this,
+            ConstructionVarBits.teleport_building_mode,
+            if (on) 1 else 0,
+        )
+        mes(
+            if (on) "You will now enter your house in building mode."
+            else "You will now enter your house normally."
+        ) // Authored (not Wiki).
     }
 
     private fun Player.setTeleportInside(inside: Boolean) {
         VarPlayerIntMapSetter.set(this, ConstructionVarps.teleport_outside, if (inside) 0 else 1)
-        mes(if (inside) "You will now teleport inside your house." else "You will now teleport outside your house.") // Authored (not Wiki).
+        mes(
+            if (inside) "You will now teleport inside your house."
+            else "You will now teleport outside your house."
+        ) // Authored (not Wiki).
     }
 
     private suspend fun ProtectedAccess.castHouseTeleport(outside: Boolean) {
@@ -439,24 +491,31 @@ constructor(
         delay(TELEPORT_DELAY)
         resetAnim()
         spotanim(null)
-        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = defaultBuildMode())
+        if (outside) telejump(PohHouse.location(player).outside)
+        else enterHouse(buildMode = defaultBuildMode())
     }
 
     private suspend fun ProtectedAccess.capeTeleportMenu() {
-        val picked = menu("Where would you like to teleport to?", hotkeys = true, choices = CAPE_DESTINATIONS)
+        val picked =
+            menu(
+                "Where would you like to teleport to?",
+                hotkeys = true,
+                choices = CAPE_DESTINATIONS,
+            )
         if (picked in CAPE_DESTINATIONS.indices) capeTeleport(picked)
     }
 
     /**
      * [index] into [CAPE_DESTINATIONS] (0 = Home: outside the player's own house portal), or
-     * [CAPE_HOME_INSIDE]. Aldarin and Prifddinas houses can't be reached here (no Varlamore
-     * portal, no Song of the Elves), so those refuse. Anim and graphic are the house teleport
-     * spell's (Authored: not the cape's own).
+     * [CAPE_HOME_INSIDE]. Aldarin and Prifddinas houses can't be reached here (no Varlamore portal,
+     * no Song of the Elves), so those refuse. Anim and graphic are the house teleport spell's
+     * (Authored: not the cape's own).
      */
     private suspend fun ProtectedAccess.capeTeleport(index: Int) {
         val town =
             when (index) {
-                CAPE_HOME_INSIDE, 0 -> null
+                CAPE_HOME_INSIDE,
+                0 -> null
                 else -> PohHouse.LOCATIONS.firstOrNull { it.label == CAPE_DESTINATIONS[index] }
             }
         if (index > 0 && (town == null || town.key == "prifddinas")) {
@@ -476,16 +535,19 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.breakTab(outside: Boolean) {
-        val slot = inv.indices.firstOrNull { inv[it]?.id == ConstructionObjs.house_tab.id } ?: return
+        val slot =
+            inv.indices.firstOrNull { inv[it]?.id == ConstructionObjs.house_tab.id } ?: return
         invDel(inv, ConstructionObjs.house_tab, count = 1, slot = slot)
         anim(ConstructionSeqs.break_tablet)
         delay(TELEPORT_DELAY)
         resetAnim()
-        if (outside) telejump(PohHouse.location(player).outside) else enterHouse(buildMode = defaultBuildMode())
+        if (outside) telejump(PohHouse.location(player).outside)
+        else enterHouse(buildMode = defaultBuildMode())
     }
 
     /** House Options "Default Building Mode". */
-    private fun ProtectedAccess.defaultBuildMode(): Boolean = vars[ConstructionVarps.default_build_mode] == 1
+    private fun ProtectedAccess.defaultBuildMode(): Boolean =
+        vars[ConstructionVarps.default_build_mode] == 1
 
     private fun ProtectedAccess.enterHouse(buildMode: Boolean) {
         val house = buildHouse(player, buildMode) ?: return
@@ -509,7 +571,11 @@ constructor(
 
     /** Builds the player's house region; null (with a message) when no region is free. */
     /** [preview]: an unsaved room shown in the house (the room-build ghost); never in the varps. */
-    private fun ProtectedAccess.buildHouse(player: Player, buildMode: Boolean, preview: Placed? = null): House? {
+    private fun ProtectedAccess.buildHouse(
+        player: Player,
+        buildMode: Boolean,
+        preview: Placed? = null,
+    ): House? {
         val rooms = layout(player) + listOfNotNull(preview)
         val region = regionRepo.add(template(rooms, PohHouse.style(player)))
         if (region == null) {
@@ -553,7 +619,8 @@ constructor(
                 continue
             }
             val spot = spotsByLoc[placed.room.key to loc.id] ?: continue
-            tiles[loc.coords to loc.layer] = Tile(placed.slot, spot.group, spot.suffix, loc(spot.hotspot))
+            tiles[loc.coords to loc.layer] =
+                Tile(placed.slot, spot.group, spot.suffix, loc(spot.hotspot))
             val tier = tier(player, placed.slot, placed.room.key, spot.group)
             val built =
                 builtLoc(player, placed.slot, placed.room.key, spot.group, tier, spot.suffix)
@@ -578,15 +645,24 @@ constructor(
     }
 
     /**
-     * A room with no stairs of its own over / under a room with built stairs shows their other
-     * end on its stairs space ([STAIRS_GROUP], suffix [STAIRS_SUFFIX]).
+     * A room with no stairs of its own over / under a room with built stairs shows their other end
+     * on its stairs space ([STAIRS_GROUP], suffix [STAIRS_SUFFIX]).
      */
-    private fun stairsFromNeighbour(player: Player, rooms: List<Placed>, placed: Placed, group: Int, suffix: String): LocType? {
+    private fun stairsFromNeighbour(
+        player: Player,
+        rooms: List<Placed>,
+        placed: Placed,
+        group: Int,
+        suffix: String,
+    ): LocType? {
         if (group != STAIRS_GROUP || suffix != STAIRS_SUFFIX) return null
         for (other in listOfNotNull(floorAbove(placed.floor), floorBelow(placed.floor))) {
-            val room = rooms.firstOrNull { it.x == placed.x && it.z == placed.z && it.floor == other } ?: continue
+            val room =
+                rooms.firstOrNull { it.x == placed.x && it.z == placed.z && it.floor == other }
+                    ?: continue
             val tier = tier(player, room.slot, room.room.key, STAIRS_GROUP)
-            val name = option(room.room.key, STAIRS_GROUP, tier)?.locs?.get(STAIRS_SUFFIX) ?: continue
+            val name =
+                option(room.room.key, STAIRS_GROUP, tier)?.locs?.get(STAIRS_SUFFIX) ?: continue
             val end = stairsOtherEnd(name) ?: continue
             return ConstructionLocs.byName[end] ?: PohStairLocs.byName[end]
         }
@@ -616,7 +692,9 @@ constructor(
 
     private fun connected(rooms: List<Placed>, placed: Placed, edge: Int): Boolean {
         val (nx, nz) = neighbour(placed, edge)
-        val other = rooms.firstOrNull { it.x == nx && it.z == nz && it.floor == placed.floor } ?: return false
+        val other =
+            rooms.firstOrNull { it.x == nx && it.z == nz && it.floor == placed.floor }
+                ?: return false
         return ((edge + 2) and 3) in other.room.doors(other.rotation)
     }
 
@@ -682,7 +760,14 @@ constructor(
     /* Floors and stairs */
 
     private suspend fun ProtectedAccess.climbEither(loc: BoundLocInfo) {
-        val up = choice2("Climb up.", true, "Climb down.", false, title = "Climb up or down the stairs?") // Authored.
+        val up =
+            choice2(
+                "Climb up.",
+                true,
+                "Climb down.",
+                false,
+                title = "Climb up or down the stairs?",
+            ) // Authored.
         climb(loc, up)
     }
 
@@ -694,7 +779,8 @@ constructor(
             mes(if (up) "You can't build any higher." else "You can't dig any deeper.") // Authored.
             return
         }
-        val there = house.rooms.firstOrNull { it.x == placed.x && it.z == placed.z && it.floor == target }
+        val there =
+            house.rooms.firstOrNull { it.x == placed.x && it.z == placed.z && it.floor == target }
         val dl = planeOf(target) - player.coords.level
         if (there != null) {
             telejump(player.coords.translate(0, 0, dl))
@@ -706,8 +792,13 @@ constructor(
         }
         val build =
             choice2(
-                "Yes.", true, "No.", false,
-                title = if (up) "Build a room upstairs?" else "Build a room in the basement?", // Authored.
+                "Yes.",
+                true,
+                "No.",
+                false,
+                title =
+                    if (up) "Build a room upstairs?"
+                    else "Build a room in the basement?", // Authored.
             )
         if (!build) return
         addRoom(house, placed.x, placed.z, fromEdge = null, floor = target)
@@ -718,7 +809,8 @@ constructor(
     }
 
     /** The stairs-top loc for the built stairs [built] (the end that leads back down / up). */
-    private fun stairsOtherEnd(built: String): String? = STAIRS_TOPS[built] ?: built.takeIf { it in SPIRALS }
+    private fun stairsOtherEnd(built: String): String? =
+        STAIRS_TOPS[built] ?: built.takeIf { it in SPIRALS }
 
     /* Rooms */
 
@@ -741,7 +833,8 @@ constructor(
                 else -> return
             }
         val (nx, nz) = neighbour(placed, edge)
-        val existing = house.rooms.firstOrNull { it.x == nx && it.z == nz && it.floor == placed.floor }
+        val existing =
+            house.rooms.firstOrNull { it.x == nx && it.z == nz && it.floor == placed.floor }
         if (existing != null) {
             removeRoom(house, existing)
         } else {
@@ -749,7 +842,13 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.addRoom(house: House, x: Int, z: Int, fromEdge: Int?, floor: Int = GROUND) {
+    private suspend fun ProtectedAccess.addRoom(
+        house: House,
+        x: Int,
+        z: Int,
+        fromEdge: Int?,
+        floor: Int = GROUND,
+    ) {
         val level = player.constructionLvl
         if (house.rooms.size >= ConstructionData.maxRooms(level)) {
             mes("You can't build any more rooms at your Construction level.")
@@ -759,11 +858,16 @@ constructor(
             mes("Your house can't be any bigger at your Construction level.")
             return
         }
-        if (x !in 1 until PohTemplates.REGION_ZONES - 1 || z !in 1 until PohTemplates.REGION_ZONES - 1) {
+        if (
+            x !in 1 until PohTemplates.REGION_ZONES - 1 ||
+                z !in 1 until PohTemplates.REGION_ZONES - 1
+        ) {
             mes("You can't build any further in that direction.")
             return
         }
-        if (floor == UPSTAIRS && house.rooms.none { it.x == x && it.z == z && it.floor == GROUND }) {
+        if (
+            floor == UPSTAIRS && house.rooms.none { it.x == x && it.z == z && it.floor == GROUND }
+        ) {
             mes("You can only build upstairs over a room on the ground floor.") // Authored.
             return
         }
@@ -776,7 +880,9 @@ constructor(
         val picked = menu("Choose a room", hotkeys = false, choices = labels + "Cancel")
         val room = choices.getOrNull(picked) ?: return
         if (level < room.level) {
-            mes("You need a Construction level of ${room.level} to build a ${room.name.lowercase()}.")
+            mes(
+                "You need a Construction level of ${room.level} to build a ${room.name.lowercase()}."
+            )
             return
         }
         if (invTotal(inv, ConstructionObjs.coins) < room.coins) {
@@ -792,18 +898,26 @@ constructor(
             return
         }
         val slot =
-            (0 until ConstructionData.MAX_SLOTS).firstOrNull { s -> house.rooms.none { it.slot == s } }
-                ?: return
+            (0 until ConstructionData.MAX_SLOTS).firstOrNull { s ->
+                house.rooms.none { it.slot == s }
+            } ?: return
         val rotation =
             when {
-                fromEdge != null -> previewRotation(house, Placed(slot, x, z, room, rotations.first(), floor), rotations)
+                fromEdge != null ->
+                    previewRotation(
+                        house,
+                        Placed(slot, x, z, room, rotations.first(), floor),
+                        rotations,
+                    )
                 rotations.size == 1 || room.doors.size == 4 -> rotations.first()
                 else -> {
                     val facing =
                         rotations.map { r ->
                             "Doors: " + room.doors(r).sorted().joinToString(", ") { EDGE_NAMES[it] }
                         }
-                    rotations.getOrNull(menu("Which way should it face?", hotkeys = false, choices = facing))
+                    rotations.getOrNull(
+                        menu("Which way should it face?", hotkeys = false, choices = facing)
+                    )
                 }
             } ?: return
         // The coins may have gone while the preview was up (the inventory is still usable).
@@ -823,23 +937,32 @@ constructor(
     /**
      * The room-build ghost: [ghost] shown unsaved in the house, turned through [rotations] (quarter
      * turns clockwise, the ones that keep a door back through the doorway) until Build (its
-     * rotation) or Cancel (null, the house shown again without it). Option text authored (the
-     * Wiki only says the room can be rotated before it is built).
+     * rotation) or Cancel (null, the house shown again without it). Option text authored (the Wiki
+     * only says the room can be rotated before it is built).
      */
-    private suspend fun ProtectedAccess.previewRotation(house: House, ghost: Placed, rotations: List<Int>): Int? {
+    private suspend fun ProtectedAccess.previewRotation(
+        house: House,
+        ghost: Placed,
+        rotations: List<Int>,
+    ): Int? {
         var index = 0
         var shown = false
         try {
             while (true) {
                 val rotation = rotations[index]
                 val live = houses[player.uid.packed] ?: house
-                rebuild(live, preview = Placed(ghost.slot, ghost.x, ghost.z, ghost.room, rotation, ghost.floor))
+                rebuild(
+                    live,
+                    preview =
+                        Placed(ghost.slot, ghost.x, ghost.z, ghost.room, rotation, ghost.floor),
+                )
                 shown = true
                 val picked =
                     menu(
                         "Select an Option",
                         hotkeys = false,
-                        choices = listOf("Rotate clockwise", "Rotate anticlockwise", "Build", "Cancel"),
+                        choices =
+                            listOf("Rotate clockwise", "Rotate anticlockwise", "Build", "Cancel"),
                     )
                 when (picked) {
                     0 -> index = (index + 1) % rotations.size
@@ -869,7 +992,10 @@ constructor(
             mes("You can't remove the garden with your house's exit portal.")
             return
         }
-        if (placed.floor == GROUND && house.rooms.any { it.x == placed.x && it.z == placed.z && it.floor == UPSTAIRS }) {
+        if (
+            placed.floor == GROUND &&
+                house.rooms.any { it.x == placed.x && it.z == placed.z && it.floor == UPSTAIRS }
+        ) {
             mes("You can't remove a room with another room on top of it.") // Authored.
             return
         }
@@ -902,7 +1028,8 @@ constructor(
     /* Furniture */
 
     private fun option(room: String, group: Int, tier: Int): Option? =
-        if (tier <= 0) null else ConstructionData.optionsByGroup[room to group]?.firstOrNull { it.tier == tier }
+        if (tier <= 0) null
+        else ConstructionData.optionsByGroup[room to group]?.firstOrNull { it.tier == tier }
 
     /** The loc built on a hotspot tile; portal frames show their directed destination. */
     private fun builtLoc(
@@ -915,7 +1042,9 @@ constructor(
     ): LocType? {
         val built = option(room, group, tier)?.locs?.get(suffix) ?: return null
         val portal = group - FIRST_PORTAL_GROUP
-        if (room == "portal" && portal in 0 until PORTALS && tier in 1..PohFurnitureData.frames.size) {
+        if (
+            room == "portal" && portal in 0 until PORTALS && tier in 1..PohFurnitureData.frames.size
+        ) {
             val dest = destination(player, slot, portal)
             if (dest > 0) {
                 val name =
@@ -969,7 +1098,8 @@ constructor(
             mes("You need a Magic level of ${dest.level} to direct a portal there.")
             return
         }
-        val runes = dest.runes.map { (name, count) -> PohFurnitureObjs.byName.getValue(name) to count }
+        val runes =
+            dest.runes.map { (name, count) -> PohFurnitureObjs.byName.getValue(name) to count }
         if (runes.any { (type, count) -> invTotal(inv, type) < count }) {
             val needed = dest.runes.joinToString(", ") { (n, c) -> "$c ${n.removeSuffix("rune")}" }
             mes("You need these runes to direct a portal there: $needed.")
@@ -990,16 +1120,40 @@ constructor(
             mes("You can only build furniture in your own house in building mode.")
             return
         }
-        val tile = house.tiles[loc.coords to loc.layer] ?: return
-        val placed = house.rooms.firstOrNull { it.slot == tile.slot } ?: return
+        // Never a silent return (Ryan's P0 2026-12-07: Build on superior garden hotspots did
+        // nothing): every refusal says why, and the gaps are logged.
+        val tile = house.tiles[loc.coords to loc.layer]
+        val placed = tile?.let { t -> house.rooms.firstOrNull { it.slot == t.slot } }
+        if (tile == null || placed == null) {
+            logger.warn {
+                "Build: no hotspot tile for ${loc.id} at ${loc.coords} layer ${loc.layer}"
+            }
+            mes("You can't build anything there.") // Authored (not Wiki).
+            return
+        }
         val room = placed.room.key
-        if (tier(player, tile.slot, room, tile.group) > 0) return
-        val options = ConstructionData.optionsByGroup[room to tile.group] ?: return
+        if (tier(player, tile.slot, room, tile.group) > 0) {
+            logger.warn {
+                "Build: $room group ${tile.group} is built but shows hotspot ${loc.id} (suffix '${tile.suffix}')"
+            }
+            mes("Something is already built there; remove it first.") // Authored (not Wiki).
+            return
+        }
+        val options = ConstructionData.optionsByGroup[room to tile.group]
+        if (options == null) {
+            logger.warn {
+                "Build: no furniture data for $room group ${tile.group} (hotspot ${loc.id})"
+            }
+            mes("That furniture can't be built yet.") // Authored (not Wiki): a data gap.
+            return
+        }
         // An upgrade chain (the pools) starts at its first tier; the rest are Upgrades.
         val chain = (room to tile.group) in UPGRADE_GROUPS
         val furniture = chooseFurniture(options) { !chain || it.tier == 1 } ?: return
         if (chain && furniture.tier != 1) {
-            mes("You need to build the ${options.first().name.lowercase()} first, then upgrade it.") // Authored (not Wiki).
+            mes(
+                "You need to build the ${options.first().name.lowercase()} first, then upgrade it."
+            ) // Authored (not Wiki).
             return
         }
         buildOption(house, tile, room, furniture)
@@ -1012,22 +1166,47 @@ constructor(
             mes("You can only build furniture in your own house in building mode.")
             return
         }
-        val tile = house.tiles[loc.coords to loc.layer] ?: return
-        val placed = house.rooms.firstOrNull { it.slot == tile.slot } ?: return
+        val tile = house.tiles[loc.coords to loc.layer]
+        val placed = tile?.let { t -> house.rooms.firstOrNull { it.slot == t.slot } }
+        if (tile == null || placed == null) {
+            logger.warn {
+                "Upgrade: no hotspot tile for ${loc.id} at ${loc.coords} layer ${loc.layer}"
+            }
+            mes("You can't upgrade that.") // Authored (not Wiki).
+            return
+        }
         val room = placed.room.key
         val tier = tier(player, tile.slot, room, tile.group)
-        val next = option(room, tile.group, tier + 1)
-        if (next == null) {
+        // Every higher tier is listed, as in the build menu (level and materials shown; Ryan
+        // 2026-12-07), but an upgrade builds only the next one: the rest are greyed out.
+        val higher =
+            ConstructionData.optionsByGroup[room to tile.group].orEmpty()
+                .filter { it.tier > tier }
+                .sortedBy { it.tier }
+        if (higher.isEmpty()) {
             mes("This can't be upgraded any further.") // Authored (not Wiki).
             return
         }
-        val furniture = chooseFurniture(listOf(next)) ?: return
+        val furniture = chooseFurniture(higher) { it.tier == tier + 1 } ?: return
+        if (furniture.tier != tier + 1) {
+            val next = higher.firstOrNull { it.tier == tier + 1 } ?: higher.first()
+            mes(
+                "You need to upgrade to the ${next.name.lowercase()} first."
+            ) // Authored (not Wiki).
+            return
+        }
         buildOption(house, tile, room, furniture)
     }
 
-    private suspend fun ProtectedAccess.buildOption(house: House, tile: Tile, room: String, furniture: Option) {
+    private suspend fun ProtectedAccess.buildOption(
+        house: House,
+        tile: Tile,
+        room: String,
+        furniture: Option,
+    ) {
         // Wiki "Flatpack": a carried flatpack builds the furniture without materials or xp.
-        val pack = furniture.flatpack?.let { PohFlatpackObjs.byName[it] }?.takeIf { invTotal(inv, it) > 0 }
+        val pack =
+            furniture.flatpack?.let { PohFlatpackObjs.byName[it] }?.takeIf { invTotal(inv, it) > 0 }
         if (!canBuild(furniture, flatpack = pack != null)) return
         if (pack != null) invDel(inv, pack, 1) else consumeMaterials(furniture)
         anim(ConstructionSeqs.build)
@@ -1036,16 +1215,24 @@ constructor(
         placeGroup(house, tile.slot, tile.group, furniture)
         if (pack == null) {
             statAdvance(stats.construction, furniture.xp * xpMods.get(player, stats.construction))
-            // Wiki "Spirit tree (Construction)", "Spirit tree & fairy ring": the same xp in Farming.
-            if (farmingNeeded(furniture) > 0) statAdvance(stats.farming, furniture.xp * xpMods.get(player, stats.farming))
+            // Wiki "Spirit tree (Construction)", "Spirit tree & fairy ring": the same xp in
+            // Farming.
+            if (farmingNeeded(furniture) > 0)
+                statAdvance(stats.farming, furniture.xp * xpMods.get(player, stats.farming))
         }
         mes("You build a ${furniture.name.lowercase()}.")
         // Western Hard: "Build an Isafdar painting in your POH Quest hall." (flatpacks count too)
-        if (room == "questhall" && furniture.name == "Isafdar") diaries.complete(player, DiaryTask.WesternIsafdarPainting)
+        if (room == "questhall" && furniture.name == "Isafdar")
+            diaries.complete(player, DiaryTask.WesternIsafdarPainting)
     }
 
     /** Puts [furniture] (or the hotspots back, when null) on every tile of the group. */
-    private fun ProtectedAccess.placeGroup(house: House, slot: Int, group: Int, furniture: Option?) {
+    private fun ProtectedAccess.placeGroup(
+        house: House,
+        slot: Int,
+        group: Int,
+        furniture: Option?,
+    ) {
         val room = house.rooms.firstOrNull { it.slot == slot }?.room?.key ?: return
         for ((key, tile) in house.tiles) {
             if (tile.slot != slot || tile.group != group) continue
@@ -1069,7 +1256,10 @@ constructor(
             options
                 .filter { option ->
                     (furnitureRow(option) != null).also {
-                        if (!it) logger.warn { "No furniture dbrow for ${option.room} ${option.name} (${option.icon})" }
+                        if (!it)
+                            logger.warn {
+                                "No furniture dbrow for ${option.room} ${option.name} (${option.icon})"
+                            }
                     }
                 }
                 .take(MENU_ENTRIES)
@@ -1102,8 +1292,12 @@ constructor(
         val out = HashMap<Pair<Int, String>, Int>()
         for ((id, row) in dbRows) {
             if (row.table != table) continue
-            val obj = row.data[FURNITURE_MODEL_OBJ].orEmpty().filterIsInstance<Int>().firstOrNull() ?: continue
-            val name = row.data[FURNITURE_NAME].orEmpty().filterIsInstance<String>().firstOrNull() ?: continue
+            val obj =
+                row.data[FURNITURE_MODEL_OBJ].orEmpty().filterIsInstance<Int>().firstOrNull()
+                    ?: continue
+            val name =
+                row.data[FURNITURE_NAME].orEmpty().filterIsInstance<String>().firstOrNull()
+                    ?: continue
             out.putIfAbsent(obj to name, id)
         }
         out
@@ -1122,7 +1316,8 @@ constructor(
     }
 
     private fun ProtectedAccess.carriesFlatpack(furniture: Option): Boolean =
-        furniture.flatpack?.let { PohFlatpackObjs.byName[it] }?.let { invTotal(inv, it) > 0 } == true
+        furniture.flatpack?.let { PohFlatpackObjs.byName[it] }?.let { invTotal(inv, it) > 0 } ==
+            true
 
     /** "Plank: 2" style lines, green when carried and red when not (as the OSRS menu shows). */
     private fun ProtectedAccess.materialLines(furniture: Option): List<String> {
@@ -1164,7 +1359,11 @@ constructor(
             return false
         }
         if (flatpack) return true
-        if (!furniture.materials.all { (name, count) -> invTotal(inv, ConstructionObjs.byName.getValue(name)) >= count }) {
+        if (
+            !furniture.materials.all { (name, count) ->
+                invTotal(inv, ConstructionObjs.byName.getValue(name)) >= count
+            }
+        ) {
             mes("You don't have the materials to build that.")
             return false
         }
@@ -1227,7 +1426,9 @@ constructor(
         /** Destinations (3 bits per portal) sit above the room's furniture bits (< 16). */
         const val PORTAL_SHIFT = 16
         val EDGE_NAMES = listOf("north", "east", "south", "west")
-        /** (room, group)s built tier by tier: the superior garden's pools (Wiki "Superior garden"). */
+        /**
+         * (room, group)s built tier by tier: the superior garden's pools (Wiki "Superior garden").
+         */
         val UPGRADE_GROUPS = setOf("superior" to 2)
         val NON_CHAIN_UPGRADE_ROOMS = setOf("hall", "gallery")
     }
@@ -1237,9 +1438,23 @@ private const val TELEPORT_DELAY = 3
 
 /** The cape's Teleport sub-menu (cache isubop3 of skillcape_construction), in order. */
 private val CAPE_DESTINATIONS =
-    listOf("Home", "Rimmington", "Taverley", "Pollnivneach", "Hosidius", "Aldarin", "Rellekka", "Brimhaven", "Yanille", "Prifddinas")
+    listOf(
+        "Home",
+        "Rimmington",
+        "Taverley",
+        "Pollnivneach",
+        "Hosidius",
+        "Aldarin",
+        "Rellekka",
+        "Brimhaven",
+        "Yanille",
+        "Prifddinas",
+    )
 private const val CAPE_HOME_INSIDE = -1
-/** The worn "Teleport" op (If3Button op 3: op 1 Remove, op 2 Boost, op 3 Teleport, op 4 Tele to POH). */
+/**
+ * The worn "Teleport" op (If3Button op 3: op 1 Remove, op 2 Boost, op 3 Teleport, op 4 Tele to
+ * POH).
+ */
 private const val CAPE_TELEPORT_OP = 3
 private const val TELEPORT_SPOT_HEIGHT = 92
 
@@ -1304,7 +1519,11 @@ private const val STAIRS_SUFFIX = "_stairs_up"
 
 /** Built stairs -> the loc at their other end (spiral stairs are the same both ways). */
 private val STAIRS_TOPS =
-    mapOf("poh_stairs_3" to "poh_stairstop_3", "poh_stairs_4" to "poh_stairstop_4", "poh_stairs_5" to "poh_stairstop_5")
+    mapOf(
+        "poh_stairs_3" to "poh_stairstop_3",
+        "poh_stairs_4" to "poh_stairstop_4",
+        "poh_stairs_5" to "poh_stairstop_5",
+    )
 private val SPIRALS = setOf("poh_spiralstairs", "poh_spiralstairs_2")
 
 private val MENAGERIES = setOf("menagerie", "menagerie_out")
