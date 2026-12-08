@@ -5,7 +5,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.invAddGathered
-import org.rsmod.api.player.lefthand
+import org.rsmod.api.player.hands
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.fishingLvl
@@ -15,6 +15,7 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -44,9 +45,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * tench go to the floor. Alry trades a golden tench for 100 pearls and, for 20 pearls once, lets
  * the bird eat whole fish (no bait needed).
  *
- * Authored: one bait per cast (the Wiki's "1 offcut per 3 or 4 catches" applies to the 2026 bait
- * change, not modelled); frenzied spots fish like normal ones; Alry's lines are authored (the Wiki
- * has no transcript); no clue bottles; the heron comes from the Pets skilling roll on Fishing xp.
+ * Alry's dialogue is Transcript:Alry the Angler. Authored: one bait per cast (the Wiki's "1 offcut
+ * per 3 or 4 catches" isn't modelled); frenzied spots fish like normal ones; the cast/catch game
+ * messages; the pre-August-2026 fish sack refund isn't offered (no old purchases exist here); no
+ * clue bottles; the heron comes from the Pets skilling roll on Fishing xp.
  */
 class AerialFishing
 @Inject
@@ -61,7 +63,7 @@ constructor(
         onOpNpc1(AerialNpcs.frenzied_spot) { cast(it.npc) }
         onPlayerQueueWithArgs<Fish>(AerialQueues.catch) { land(it.args) }
         onOpNpc1(AerialNpcs.alry) { talkAlry(it.npc) }
-        onOpNpc4(AerialNpcs.alry) { giveBird() }
+        onOpNpc4(AerialNpcs.alry) { giveBird(it.npc) }
         for (fish in Fish.entries) onOpHeldU(fishing_objs.knife, fish.obj()) { cutFish(fish) }
     }
 
@@ -77,7 +79,7 @@ constructor(
             return
         }
         if (player.fishingLvl < Fish.Bluegill.fishing || player.hunterLvl < Fish.Bluegill.hunter) {
-            mes("You need a Fishing level of 43 and a Hunter level of 35 to fish here.") // Authored (not Wiki).
+            mes("You need 43 Fishing and 35 Hunter to go aerial fishing.")
             return
         }
         val bait = if (vars[AerialVarBits.whole_fish] == 1) null else AerialObjs.baits.firstOrNull { it in inv }
@@ -140,69 +142,192 @@ constructor(
 
     /* Alry the Angler */
 
-    private fun ProtectedAccess.ownsBird(): Boolean =
-        player.righthand?.id in setOf(AerialObjs.glove.id, AerialObjs.glove_bird.id) ||
-            AerialObjs.glove in inv || AerialObjs.glove_bird in inv
+    private fun ProtectedAccess.wearsGlove(): Boolean =
+        player.righthand?.id == AerialObjs.glove.id || player.righthand?.id == AerialObjs.glove_bird.id
 
-    private fun ProtectedAccess.giveBird() {
-        if (ownsBird()) {
-            mes("You already have a cormorant.") // Authored (not Wiki).
-            return
-        }
-        if (player.righthand != null || player.lefthand != null) {
-            mes("You need both hands free to take the cormorant's glove.") // Authored (not Wiki).
-            return
-        }
-        player.righthand = InvObj(AerialObjs.glove_bird)
-        mes("Alry hands you a cormorant on its glove.") // Authored (not Wiki).
-    }
+    private fun ProtectedAccess.hasLevels(): Boolean =
+        player.fishingLvl >= Fish.Bluegill.fishing && player.hunterLvl >= Fish.Bluegill.hunter
 
-    private suspend fun ProtectedAccess.talkAlry(npc: Npc) {
-        // Authored (not Wiki): the Wiki has no Alry transcript.
-        val paid = vars[AerialVarBits.whole_fish_paid] == 1
-        var pick = 4
+    /** Transcript "Get bird" (also the "Could I have a go with your bird?" options). */
+    private suspend fun ProtectedAccess.giveBird(npc: Npc, askLine: Boolean = true, checkLevels: Boolean = true) {
+        if (wearsGlove()) return // Authored: he only lends one bird.
+        var equip = false
         startDialogue(npc) {
-            chatNpc(neutral, "Ahoy there! Fancy trying your hand at aerial fishing? My cormorants do all the hard work.")
-            pick =
-                choice4(
-                    "Can I borrow a cormorant?", 1,
-                    "I have a golden tench for you.", 2,
-                    if (paid) "Make my bird need bait again." else "Teach my bird to eat whole fish (20 pearls).", 3,
-                    "Goodbye.", 4,
-                )
-            if (pick == 4) chatPlayer(neutral, "Goodbye.")
+            if (askLine) chatPlayer(quiz, "Could I have a go with your bird?")
+            if (checkLevels && !hasLevels()) {
+                chatNpc(neutral, "These birds can be a lot of work... I'm not sure you could handle them, let alone to catch a fish!")
+                mes("You need 43 Fishing and 35 Hunter to go aerial fishing.")
+                return@startDialogue
+            }
+            chatNpc(neutral, "I don't know, I doubt that your type's up to the task...")
+            chatNpc(laugh, "But it would be quite the amusing sight. Go on!")
+            if (player.righthand != null || player.hands != null) {
+                chatNpc(neutral, "You're going to need to free up your hands first, though. Nothing in or on your hands.")
+                return@startDialogue
+            }
+            chatNpc(neutral, "I'll keep an eye on you and make sure you don't have too much trouble with her!")
+            equip = true
         }
-        when (pick) {
-            1 -> giveBird()
-            2 -> tradeTench()
-            3 -> wholeFish(paid)
+        if (equip) {
+            invDel(inv, AerialObjs.glove, invTotal(inv, AerialObjs.glove))
+            invDel(inv, AerialObjs.glove_bird, invTotal(inv, AerialObjs.glove_bird))
+            player.righthand = InvObj(AerialObjs.glove_bird)
         }
     }
 
-    private fun ProtectedAccess.tradeTench() {
-        if (AerialObjs.golden_tench !in inv) {
-            mes("You don't have a golden tench.") // Authored (not Wiki).
-            return
+    /** Transcript "Talking without / with the Cormorant's glove equipped". */
+    private suspend fun ProtectedAccess.talkAlry(npc: Npc) {
+        if (wearsGlove()) return talkGloved(npc)
+        val tench = AerialObjs.golden_tench in inv
+        var next = 0
+        startDialogue(npc) {
+            chatPlayer(happy, "Hello there.")
+            chatNpc(quiz, "What brings you to these parts, stranger?")
+            next =
+                if (tench) {
+                    choice5(
+                        "What is this place?", 1,
+                        "Could I have a go with your bird?", 2,
+                        "What's in the sack?", 3,
+                        "I found this big fish...", 4,
+                        "About feeding the bird...", 5,
+                    )
+                } else {
+                    choice4(
+                        "What is this place?", 1,
+                        "Could I have a go with your bird?", 2,
+                        "What's in the sack?", 3,
+                        "About feeding the bird...", 5,
+                    )
+                }
+            if (next == 1) {
+                chatPlayer(quiz, "What is this place?")
+                chatNpc(neutral, "I suppose it is a little different to the places your type are used to...")
+                chatNpc(happy, "This is my humble little hideaway! Plenty of fish around to sustain a man like me, with the help of my trusty cormorant.")
+                chatPlayer(confused, "A bird helps you to fish?")
+                chatNpc(happy, "Sure she does! I haven't used a rod in years, just send her out to the waters and she takes care of it for me!")
+                if (choice2("Could I have a go with your bird?", true, "I don't think that's for me.", false)) {
+                    next = 6
+                } else {
+                    chatPlayer(neutral, "I don't think that's for me... I'll leave that to you.")
+                    chatNpc(laugh, "No surprises there! Your type never have been cut out for it.")
+                    next = 0
+                }
+            }
         }
+        when (next) {
+            2 -> giveBird(npc, checkLevels = false) // The top-level option has no level check (Transcript).
+            6 -> giveBird(npc)
+            3 -> sack(npc)
+            4 -> tradeTench(npc)
+            5 -> feeding(npc)
+        }
+    }
+
+    private suspend fun ProtectedAccess.talkGloved(npc: Npc) {
+        val tench = AerialObjs.golden_tench in inv
+        var next = 0
+        startDialogue(npc) {
+            chatPlayer(happy, "Hello again.")
+            chatNpc(quiz, "Ah, it's you. How are you finding things?")
+            chatPlayer(neutral, "It certainly is a challenge...")
+            chatNpc(laugh, "Yes, your type do often seem to underestimate it! Are you finished?")
+            next =
+                if (tench) {
+                    choice3("Not yet. I think I'll keep trying.", 1, "Yeah, I'll try again another time.", 2, "I found this big fish...", 3)
+                } else {
+                    choice2("Not yet. I think I'll keep trying.", 1, "Yeah, I'll try again another time.", 2)
+                }
+            when (next) {
+                1 -> {
+                    chatPlayer(neutral, "Not yet. I think I'll keep trying.")
+                    chatNpc(neutral, "Just come back and let me know when you get tired!")
+                }
+                2 -> chatPlayer(neutral, "I'll try again another time.")
+            }
+        }
+        when (next) {
+            2 -> if (wearsGlove()) player.righthand = null
+            3 -> tradeTench(npc)
+        }
+    }
+
+    private suspend fun ProtectedAccess.sack(npc: Npc) {
+        var open = false
+        startDialogue(npc) {
+            chatPlayer(quiz, "What's in the sack?")
+            chatNpc(happy, "Oh, this? This is my trusty old fish sack!")
+            chatPlayer(confused, "Fish sack?")
+            chatNpc(happy, "Yeah, fish sack! I might sell you one if you've found any of those pearls around here.")
+            open = choice2("Let's take a look.", true, "No thanks.", false)
+            if (!open) chatPlayer(neutral, "No thanks.")
+        }
+        if (open) ShopDirectory.open(this, SHOP)
+    }
+
+    private suspend fun ProtectedAccess.tradeTench(npc: Npc) {
+        var deal = false
+        startDialogue(npc) {
+            chatPlayer(neutral, "I found this big fish...")
+            chatNpc(happy, "Now that is a biggun! How she managed to wrangle one like that I'll never know.")
+            chatNpc(neutral, "If you don't want it, I could take it off your hands for a few of those pearls!")
+            chatPlayer(quiz, "I'm interested... How many pearls are we talking?")
+            chatNpc(happy, "I'll give you a hundred pearls for it. What do you say?")
+            if (!choice2("It's a deal.", true, "No thanks.", false, title = "Trade in your golden tench for 100 molch pearls?")) {
+                chatPlayer(neutral, "No thanks.")
+                chatNpc(neutral, "Well, let me know if you change your mind.")
+                return@startDialogue
+            }
+            if (!choice2("No, keep the tench.", false, "Yes, exchange the golden tench.", true, title = "Are you REALLY sure?")) {
+                chatPlayer(neutral, "On seconds thoughts, I'd rather keep it.")
+                chatNpc(neutral, "As you wish.")
+                return@startDialogue
+            }
+            chatPlayer(happy, "It's a deal.")
+            deal = true
+        }
+        if (!deal || AerialObjs.golden_tench !in inv) return
         invDel(inv, AerialObjs.golden_tench, 1)
         invAdd(inv, AerialObjs.pearl, TENCH_PEARLS)
-        mes("Alry gives you $TENCH_PEARLS molch pearls for the golden tench.") // Authored (not Wiki).
+        startDialogue(npc) { chatNpc(happy, "Pleasure doing business with you!") }
     }
 
-    private fun ProtectedAccess.wholeFish(paid: Boolean) {
-        if (paid) {
-            vars[AerialVarBits.whole_fish] = 1 - vars[AerialVarBits.whole_fish]
-            mes(if (vars[AerialVarBits.whole_fish] == 1) "Your cormorant will eat whole fish." else "Your cormorant will need bait.") // Authored (not Wiki).
-            return
+    private suspend fun ProtectedAccess.feeding(npc: Npc) {
+        val paid = vars[AerialVarBits.whole_fish_paid] == 1
+        var pay = false
+        var whole: Boolean? = null
+        startDialogue(npc) {
+            chatPlayer(quiz, "About feeding the bird... Do I have to cut up the fish for it?")
+            chatNpc(neutral, "Yes, she likes her food chopped up.")
+            chatPlayer(quiz, "But she could eat them whole in a pinch?")
+            chatNpc(neutral, "I suppose, but you wouldn't want me to catch you feeding her that way.")
+            if (!paid) {
+                if (invTotal(inv, AerialObjs.pearl) < WHOLE_FISH_PEARLS) {
+                    chatPlayer(neutral, "Of course, I'd never do such a thing.")
+                    objbox(AerialObjs.pearl, "You could bargain better if you had some pearls.")
+                    return@startDialogue
+                }
+                chatPlayer(neutral, "What if I were to... Sweeten the deal.")
+                objbox(AerialObjs.pearl, "You flash a handful of pearls.")
+                chatNpc(happy, "I do like pearls...")
+                chatNpc(neutral, "I'll do it for 20 of them.")
+                if (!choice2("Yes", true, "No", false, title = "Pay 20 pearls?")) {
+                    chatPlayer(neutral, "I'm afraid that's a little too steep for me.")
+                    chatNpc(angry, "Then get out of my sight!")
+                    return@startDialogue
+                }
+                chatPlayer(happy, "Here you go.")
+                pay = true
+            }
+            // Authored: once paid, the transcript's "Feed the cormorant whole fish?" toggle is offered here.
+            whole = choice2("Yes", true, "No", false, title = "Feed the cormorant whole fish?")
         }
-        if (invTotal(inv, AerialObjs.pearl) < WHOLE_FISH_PEARLS) {
-            mes("You need $WHOLE_FISH_PEARLS molch pearls for that.") // Authored (not Wiki).
-            return
+        if (pay) {
+            if (invTotal(inv, AerialObjs.pearl) < WHOLE_FISH_PEARLS) return
+            invDel(inv, AerialObjs.pearl, WHOLE_FISH_PEARLS)
+            vars[AerialVarBits.whole_fish_paid] = 1
         }
-        invDel(inv, AerialObjs.pearl, WHOLE_FISH_PEARLS)
-        vars[AerialVarBits.whole_fish_paid] = 1
-        vars[AerialVarBits.whole_fish] = 1
-        mes("Your cormorant will now eat whole fish.") // Authored (not Wiki).
+        whole?.let { if (vars[AerialVarBits.whole_fish_paid] == 1) vars[AerialVarBits.whole_fish] = if (it) 1 else 0 }
     }
 
     enum class Fish(
@@ -226,6 +351,7 @@ constructor(
         const val TENCH_PEARLS = 100
         const val WHOLE_FISH_PEARLS = 20
         const val DROP_TICKS = 200
+        const val SHOP = "Alry the Angler"
     }
 }
 
