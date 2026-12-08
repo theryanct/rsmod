@@ -172,10 +172,10 @@ class EyesOfGlouphriePlaythroughTest {
         /** A regular tree north of Brimstail's cave (Wiki: "a tree just north ... between two Oak trees"). */
         val SAP_TREE = CoordGrid(2397, 3425, 0)
 
-        /** Quest Helper's spy tiles, eyeglo_fluffie_1..6. */
+        /** Quest Helper's spy tiles, eyeglo_fluffie_1..6 (spy 1 one tile off: QH's is inside a loc). */
         val SPIES =
             listOf(
-                CoordGrid(2408, 9819, 0),
+                CoordGrid(2407, 9820, 0),
                 CoordGrid(2465, 3494, 0),
                 CoordGrid(2466, 3496, 3),
                 CoordGrid(2422, 3526, 0),

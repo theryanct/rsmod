@@ -3247,10 +3247,11 @@ coords = '0_35_50_55_20'
 npc = 'regicide_tyras_lazy_guard'
 coords = '0_34_49_7_49'
 
-# The Eyes of Glouphrie: spy 1, next to Brimstail 2408,9819 (Quest Helper; multinpc on eyeglo_killed_eye_1).
+# The Eyes of Glouphrie: spy 1, next to Brimstail (Quest Helper 2408,9819 is inside a loc: the nearest free tile 2407,9820;
+# SpawnBlockedSweepTest; multinpc on eyeglo_killed_eye_1).
 [[spawn]]
 npc = 'eyeglo_fluffie_1'
-coords = '0_37_153_40_27'
+coords = '0_37_153_39_28'
 
 # The Eyes of Glouphrie: spy 2, by King Narnode 2465,3494 (Quest Helper; multinpc on eyeglo_killed_eye_2).
 [[spawn]]
