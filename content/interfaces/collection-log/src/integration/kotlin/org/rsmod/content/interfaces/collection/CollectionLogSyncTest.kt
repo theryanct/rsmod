@@ -104,7 +104,7 @@ class CollectionLogSyncTest {
         val sent = ArrayList<Any>(client.outgoingMessages)
         repeat(ticks) {
             advance()
-            sent += client.outgoingMessages
+            sent.addAll(client.outgoingMessages)
         }
         return sent
     }
