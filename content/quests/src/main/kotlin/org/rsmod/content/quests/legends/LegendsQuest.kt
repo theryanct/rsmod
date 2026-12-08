@@ -2103,6 +2103,7 @@ constructor(
                         "Access to the Legends' Guild",
                     ),
                 scrollObj = { LegendsObjs.notes_complete },
+                listRow = "quest_legends", // the cache dbrow (not quest_legendsquest)
             )
     }
 }
