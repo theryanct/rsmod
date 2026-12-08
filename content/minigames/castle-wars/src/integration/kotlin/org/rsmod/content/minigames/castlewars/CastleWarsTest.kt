@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.commons.player.queueCombatRetaliate
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.PlayerDeathScript
@@ -31,6 +33,7 @@ import org.rsmod.map.CoordGrid
  * solo game, safe death into the respawn room, tickets at the end, and leaving / relogging taking
  * the cloak back and putting the player in the lobby.
  */
+@Execution(ExecutionMode.SAME_THREAD)
 class CastleWarsTest {
     @Test
     fun `the ticket table is the Wiki's non-Castle-Wars-world one`() {
@@ -90,13 +93,18 @@ class CastleWarsTest {
             val rune = firstObjType { it.internalName == "rune_platebody" }
             player.inv[0] = InvObj(rune)
 
-            val arena = SARA_RESPAWN.translate(0, -2)
-            allocZoneCollision(arena)
-            val npc = spawnNpc(arena, enemy)
+            // Out on the arena's ground floor, away from the respawn room.
+            allocZoneCollision(ARENA)
+            player.placeAt(ARENA)
+            val npc = spawnNpc(ARENA.translate(1, 0), enemy)
             player.setCurrentLevel(stats.hitpoints, 5)
             player.queueCombatRetaliate(npc, delay = 1)
             player.queueHit(npc, delay = 1, HitType.Typeless, damage = 5)
+            advanceUntil({ player.hitpoints == 0 }, timeoutTicks = 5) { "the hit didn't kill" }
             advanceUntil({ player.hitpoints > 0 }, timeoutTicks = 20) { "never respawned" }
+            assertEquals(SARA_RESPAWN.level, player.coords.level) {
+                "respawned at ${player.coords}"
+            }
             assertTrue(player.coords.chebyshevDistance(SARA_RESPAWN) <= 2) {
                 "respawned at ${player.coords}"
             }
@@ -159,6 +167,8 @@ class CastleWarsTest {
         /** castlewars_saradomin_tele, the cache map's placement. */
         val PORTAL = CoordGrid(2436, 3096, 0)
         val PORTAL_STAND = CoordGrid(2438, 3096, 0)
+        /** The open field between the castles. */
+        val ARENA = CoordGrid(2400, 3104, 0)
 
         val enemy =
             npcTypeFactory.create {

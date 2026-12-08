@@ -20,6 +20,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Castle Wars (OSRS Wiki "Castle Wars"; manager 12-07: Ryan plays solo, so the other team is npc
@@ -41,8 +42,11 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  */
 class CastleWarsScript
 @Inject
-constructor(private val objTypes: ObjTypeList, private val collision: CollisionFlagMap) :
-    PluginScript() {
+constructor(
+    private val objTypes: ObjTypeList,
+    private val collision: CollisionFlagMap,
+    private val playerDeath: PlayerDeath,
+) : PluginScript() {
     internal enum class Team(
         val waiting: CoordGrid,
         val respawn: CoordGrid,
@@ -74,14 +78,14 @@ constructor(private val objTypes: ObjTypeList, private val collision: CollisionF
         onPlayerSoftTimer(CwTimers.tick) { player.gameTick() }
         onPlayerLogout { player.logoutGame() }
         onPlayerLogin { player.loginCleanup() }
-        PlayerDeath.registerRespawn { player -> respawnFor(player) }
+        playerDeath.registerRespawn { player -> respawnFor(player) }
     }
 
     internal fun gameOf(player: Player): Game? = games[player]
 
     private fun respawnFor(player: Player): CoordGrid? {
         val game = games[player] ?: return null
-        return if (game.playing) game.team.respawn else game.team.waiting
+        return walkable(if (game.playing) game.team.respawn else game.team.waiting)
     }
 
     private fun ProtectedAccess.join(choice: Team?) {
@@ -102,9 +106,25 @@ constructor(private val objTypes: ObjTypeList, private val collision: CollisionF
         val team = choice ?: if (random.of(2) == 0) Team.Saradomin else Team.Zamorak
         player.worn[Wearpos.Back.slot] = InvObj(team.cloak(), 1)
         games[player] = Game(team)
-        telejump(team.waiting)
+        telejump(walkable(team.waiting))
         mes("You join the ${team.godName} team. The next game starts in 2 minutes.")
         player.softTimer(CwTimers.tick, 1)
+    }
+
+    /** The pin, or the nearest walkable tile to it (the pins are read off the map by hand). */
+    private fun walkable(pin: CoordGrid): CoordGrid {
+        if (!collision.isZoneAllocated(pin.x, pin.z, pin.level)) return pin
+        for (r in 0..3) {
+            for (dx in -r..r) {
+                for (dz in -r..r) {
+                    if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) != r) continue
+                    val c = pin.translate(dx, dz)
+                    val flags = collision[c.x, c.z, c.level]
+                    if ((flags and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0) return c
+                }
+            }
+        }
+        return pin
     }
 
     private fun isFood(obj: InvObj): Boolean =
@@ -113,7 +133,7 @@ constructor(private val objTypes: ObjTypeList, private val collision: CollisionF
     private fun ProtectedAccess.leave(message: String) {
         val game = games.remove(player)
         takeCloaks(player)
-        telejump(LOBBY)
+        telejump(walkable(LOBBY))
         if (game != null) mes(message)
     }
 
@@ -142,7 +162,7 @@ constructor(private val objTypes: ObjTypeList, private val collision: CollisionF
     private fun Player.startGame(game: Game) {
         game.playing = true
         game.playedTicks = 0
-        PathingEntityCommon.teleport(this, collision, game.team.respawn)
+        PathingEntityCommon.teleport(this, collision, walkable(game.team.respawn))
         mes("The game has begun! Take the enemy standard back to your own.")
     }
 
@@ -150,7 +170,7 @@ constructor(private val objTypes: ObjTypeList, private val collision: CollisionF
         games.remove(this)
         clearSoftTimer(CwTimers.tick)
         takeCloaks(this)
-        PathingEntityCommon.teleport(this, collision, LOBBY)
+        PathingEntityCommon.teleport(this, collision, walkable(LOBBY))
         val result =
             when {
                 game.score > game.enemyScore -> "You are victorious!"
@@ -179,7 +199,7 @@ constructor(private val objTypes: ObjTypeList, private val collision: CollisionF
     private fun Player.loginCleanup() {
         takeCloaks(this)
         if (coords.inCastleWars()) {
-            PathingEntityCommon.teleport(this, collision, LOBBY)
+            PathingEntityCommon.teleport(this, collision, walkable(LOBBY))
             mes("The game ended while you were away.")
         }
     }

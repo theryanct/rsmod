@@ -42,15 +42,12 @@ constructor(
         public fun respawn(player: Player): CoordGrid?
     }
 
-    public companion object {
-        private val respawns = java.util.concurrent.CopyOnWriteArrayList<Respawn>()
+    private val respawns = java.util.concurrent.CopyOnWriteArrayList<Respawn>()
 
-        /** Registers a [Respawn] (content startup); the first non-null answer wins. */
-        public fun registerRespawn(respawn: Respawn) {
-            // One per registering site (a restarted test world registers again).
-            respawns.removeIf { it.javaClass == respawn.javaClass }
-            respawns += respawn
-        }
+    /** Registers a [Respawn] (content startup); the first non-null answer wins. */
+    public fun registerRespawn(respawn: Respawn) {
+        respawns += respawn
+    }
     }
 
     public suspend fun death(access: ProtectedAccess) {
