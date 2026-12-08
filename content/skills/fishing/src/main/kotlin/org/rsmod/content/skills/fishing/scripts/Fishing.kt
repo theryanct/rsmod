@@ -298,6 +298,15 @@ constructor(
             if (catch.fish == fishing_objs.raw_trout && c.x in 1255..1285 && c.z in 3695..3720) {
                 diaries.complete(player, DiaryTask.KourendTrout)
             }
+            // Kourend & Kebos Elite: "Catch an Anglerfish and cook it whilst in Great Kourend." Step 1:
+            // the catch (Piscarilius has the only spots; Cooking does step 2).
+            if (catch.fish == fishing_objs.raw_anglerfish) {
+                val angler = DiaryTask.KourendAnglerfish
+                if (!diaries.isDone(player, angler) && diaries.progressOf(player, angler) and 1 == 0) {
+                    diaries.progressPart(player, angler, part = 0, parts = 2)
+                    mes("Achievement Diary Stage Task - Current stage: 1.")
+                }
+            }
             // Karamja Medium: "Catch a karambwan."
             if (catch.fish == fishing_objs.raw_karambwan) diaries.complete(player, DiaryTask.KaramjaKarambwan)
             advanceLesson(method)

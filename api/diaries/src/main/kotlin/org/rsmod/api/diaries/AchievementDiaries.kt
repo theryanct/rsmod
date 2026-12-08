@@ -209,6 +209,9 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.VarrockChurchYew to 11,
                 // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
                 DiaryTask.LumbAmuletOfPower to 16,
+                // 17-24 are claimed by world's Varrock Elite / Morytania Hard / Wilderness branches (rsmod-QUEUE.md).
+                // Kourend Elite: an anglerfish caught (0), then cooked in Great Kourend (1) (part mask).
+                DiaryTask.KourendAnglerfish to 25,
             )
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
@@ -756,7 +759,24 @@ public enum class DiaryTask(
     KourendXericHeart(DiaryRegion.Kourend, DiaryTier.Hard, 32, "Teleport to Xeric's Heart using Xeric's Talisman."),
     KourendArtefact(DiaryRegion.Kourend, DiaryTier.Hard, 33, "Deliver an artefact to Captain Khaled."),
     KourendWyrm(DiaryRegion.Kourend, DiaryTier.Hard, 34, "Kill a Wyrm in the Karuulm Slayer Dungeon."),
-    KourendMonsterExamine(DiaryRegion.Kourend, DiaryTier.Hard, 35, "Cast Monster Examine on a Troll south of Mount Quidamortem.");
+    KourendMonsterExamine(DiaryRegion.Kourend, DiaryTier.Hard, 35, "Cast Monster Examine on a Troll south of Mount Quidamortem."),
+    // Kourend & Kebos Elite (Wiki order and text; real bits per Quest Helper KourendElite: _DIARY2 4-11).
+    KourendBloodRune(DiaryRegion.Kourend, DiaryTier.Elite, 36, "Craft one or more Blood runes from Dark essence."),
+    KourendRedwood(DiaryRegion.Kourend, DiaryTier.Elite, 37, "Chop some Redwood logs."),
+    KourendSkotizo(DiaryRegion.Kourend, DiaryTier.Elite, 38, "Defeat Skotizo in the Catacombs of Kourend."),
+    KourendAnglerfish(DiaryRegion.Kourend, DiaryTier.Elite, 39, "Catch an Anglerfish and cook it whilst in Great Kourend."),
+    KourendHydra(DiaryRegion.Kourend, DiaryTier.Elite, 40, "Kill a Hydra in the Karuulm Slayer Dungeon."),
+    KourendApeTablet(DiaryRegion.Kourend, DiaryTier.Elite, 41, "Create an Ape Atoll teleport tablet."),
+    KourendRaid(DiaryRegion.Kourend, DiaryTier.Elite, 42, "Complete a Raid in the Chambers of Xeric."),
+    KourendBattlestaff(DiaryRegion.Kourend, DiaryTier.Elite, 43, "Create your own Battlestaff from scratch within the Farming Guild."),
+    // Western Provinces Elite (Wiki order and text; Quest Helper WesternElite: _DIARY2 6-9, 12-14).
+    WesternMagicLongbow(DiaryRegion.Western, DiaryTier.Elite, 38, "Fletch a Magic Longbow in Tirannwn."),
+    WesternThermy(DiaryRegion.Western, DiaryTier.Elite, 39, "Kill the Thermonuclear Smoke Devil."),
+    WesternPrissyScilla(DiaryRegion.Western, DiaryTier.Elite, 40, "Have Prissy Scilla protect your Magic tree."),
+    WesternAdvancedShortcut(DiaryRegion.Western, DiaryTier.Elite, 41, "Use the Elven overpass advanced cliffside shortcut."),
+    WesternVoidSet(DiaryRegion.Western, DiaryTier.Elite, 44, "Equip any complete void set."),
+    WesternChompyHat1000(DiaryRegion.Western, DiaryTier.Elite, 45, "Claim a Chompy bird hat from Rantz after registering at least 1,000 kills."),
+    WesternElfPickpocket(DiaryRegion.Western, DiaryTier.Elite, 46, "Pickpocket an Elf.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

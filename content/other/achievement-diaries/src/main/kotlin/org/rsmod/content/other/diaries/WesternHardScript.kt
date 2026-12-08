@@ -102,6 +102,29 @@ constructor(
                     ),
             )
         }
+
+        /** Transcript:Elder Gnome child, "Elite tasks completed". */
+        internal val WESTERN_ELITE_CLAIM by lazy {
+            TierClaim(
+                tier = DiaryTier.Elite,
+                reward = WesternHardObjs.western_banner_4,
+                lamp = WesternHardObjs.elite_lamp,
+                claimAsk = "I've completed all of the elite tasks in my Western achievement diary!",
+                // Authored (not Wiki): the transcript has {{tmissing}} here.
+                previousIncomplete =
+                    "You need to complete all of the easy, medium and hard tasks too before I can reward you for the elite task set.",
+                granted = "I can see that, well done! You've completed all of the tasks in the Western Provinces! Here's your reward!",
+                claimed =
+                    listOf(
+                        // The transcript's "[Nieve/Steve]": Nieve (the Slayer master before Monkey Madness II).
+                        "I've upgraded your Western banner for you. Two Chompy birds will now always appear and " +
+                            "they have a chance of dropping a pet, Nieve will reward your slayer assignments with " +
+                            "more points and Rantz will provide",
+                        "you with 150 free ogre arrows every day. The banner will teleport you to Piscatoris as " +
+                            "much as you desire and you may resurrect once per day while battling Zulrah.",
+                    ),
+            )
+        }
     }
 }
 
@@ -122,4 +145,6 @@ internal object WesternHardNpcs : NpcReferences() {
 internal object WesternHardObjs : ObjReferences() {
     val western_banner_3 = find("western_banner_hard")
     val hard_lamp = find("diary_hard_lamp")
+    val western_banner_4 = find("western_banner_elite")
+    val elite_lamp = find("diary_elite_lamp")
 }

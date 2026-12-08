@@ -330,6 +330,14 @@ constructor(
             if (job.cooked == cooking_objs.bass && c.x in 2790..2866 && c.z in 3416..3460 && diaries.progressOf(player, bass) and 1 != 0) {
                 diaries.progressPart(player, bass, part = 1, parts = 2)
             }
+            // Kourend & Kebos Elite anglerfish, step 2: cooked in Great Kourend (authored bounds: the
+            // five houses' city and its surroundings, 1400-1890 x 3450-3900) after one was caught.
+            val angler = DiaryTask.KourendAnglerfish
+            if (job.cooked == cooking_objs.anglerfish && c.x in 1400..1890 && c.z in 3450..3900 &&
+                diaries.progressOf(player, angler) and 1 != 0
+            ) {
+                diaries.progressPart(player, angler, part = 1, parts = 2)
+            }
             // Karamja Medium: "Cook a spider on a stick." (Wiki: a spider on a shaft counts too,
             // anywhere).
             if (job.cooked == cooking_objs.spider_on_stick || job.cooked == cooking_objs.spider_on_shaft) {

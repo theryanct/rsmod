@@ -194,6 +194,8 @@ constructor(
             if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {
                 diaries.complete(player, DiaryTask.KourendMahogany)
             }
+            // Kourend & Kebos Elite: "Chop some Redwood logs." (the Woodcutting Guild's redwoods)
+            if (product.internalName == "redwood_logs") diaries.complete(player, DiaryTask.KourendRedwood)
             // Karamja Medium: "Cut a log from a teak tree." / "... a mahogany tree." (the Hardwood
             // Grove or the Kharazi Jungle; authored bounds: Karamja, 2740-2970 x 2880-3230).
             if (c.x in 2740..2970 && c.z in 2880..3230) {

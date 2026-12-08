@@ -261,6 +261,11 @@ constructor(
         if (recipe.product == OAK_SHORTBOW && c.x in 2376..2498 && c.z in 3391..3523) {
             diaries.complete(player, DiaryTask.WesternOakShortbow)
         }
+        // Western Provinces Elite: "Fletch a Magic Longbow in Tirannwn." (Quest Helper's tirannwn zone,
+        // 2142-2317 x 3032-3272)
+        if (recipe.product == "magic_longbow" && c.x in 2142..2317 && c.z in 3032..3272) {
+            diaries.complete(player, DiaryTask.WesternMagicLongbow)
+        }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && unitsPerAction(recipe) > 0) {

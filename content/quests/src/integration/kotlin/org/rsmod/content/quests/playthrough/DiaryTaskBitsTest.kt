@@ -244,6 +244,23 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KourendArtefact, "notDeliverArtifact", 33, "artefact"),
             Row(DiaryTask.KourendWyrm, "notKillWyrm", 34, "Wyrm"),
             Row(DiaryTask.KourendMonsterExamine, "notExamineMonster", 35, "Monster Examine"),
+            // QH KourendElite (KOUREND_ACHIEVEMENT_DIARY2 bits 4-11 = 36-43).
+            Row(DiaryTask.KourendBloodRune, "notCraftBloodRune", 36, "Blood rune"),
+            Row(DiaryTask.KourendRedwood, "notChopRedwood", 37, "Redwood"),
+            Row(DiaryTask.KourendSkotizo, "notDefeatSkotizo", 38, "Skotizo"),
+            Row(DiaryTask.KourendAnglerfish, "notCatchAngler", 39, "Anglerfish"),
+            Row(DiaryTask.KourendHydra, "notKillHydra", 40, "Hydra"),
+            Row(DiaryTask.KourendApeTablet, "notCreateTeleport", 41, "Ape Atoll"),
+            Row(DiaryTask.KourendRaid, "notCompleteRaid", 42, "Chambers of Xeric"),
+            Row(DiaryTask.KourendBattlestaff, "notFletchBattlestaff", 43, "Battlestaff"),
+            // QH WesternElite (WESTERN_ACHIEVEMENT_DIARY2 bits 6-9 and 12-14).
+            Row(DiaryTask.WesternMagicLongbow, "notMagicLong", 38, "Magic Longbow"),
+            Row(DiaryTask.WesternThermy, "notKillThermy", 39, "Smoke Devil"),
+            Row(DiaryTask.WesternPrissyScilla, "notPrissyScilla", 40, "Prissy Scilla"),
+            Row(DiaryTask.WesternAdvancedShortcut, "notAdvancedAgi", 41, "cliffside"),
+            Row(DiaryTask.WesternVoidSet, "notFullVoid", 44, "void set"),
+            Row(DiaryTask.WesternChompyHat1000, "notChompyHat", 45, "1,000"),
+            Row(DiaryTask.WesternElfPickpocket, "notPickpocketElf", 46, "Elf"),
             // QH KaramjaEasy: one varbit per task (ATJUN_EASY_*); the bit is our order only.
             Row(DiaryTask.KaramjaBananas, "notPickedBananas", 0, "bananas"),
             Row(DiaryTask.KaramjaRopeSwing, "notSwungOnRope", 1, "rope swing"),
