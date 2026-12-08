@@ -79,11 +79,14 @@ constructor(
 
     /** What the quest spawned for each player (by uid). */
     private class Battle {
+        // transient: spawned npcs; logout clears them and re-entering the cave respawns the battle.
         val trolls = mutableListOf<Npc>()
         val company = mutableListOf<Npc>()
+        // transient: as trolls (the king respawns on re-entry until his head is taken).
         var king: Npc? = null
     }
 
+    // transient: the live cave battle; logout clears it, progress is in the quest varp.
     private val battles = HashMap<Int, Battle>()
 
     override fun ScriptContext.startup() {
