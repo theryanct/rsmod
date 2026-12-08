@@ -79,6 +79,8 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dttd") }
     private val mistagTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "mistag") }
     private val kazgarTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "kazgar") }
+    private val johanhusTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "johanhus") }
+    private val sigmundTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "sigmund") }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
@@ -102,6 +104,9 @@ constructor(
             register(npcTypes, DttdNpcs.johanhus, DTTD, wants = { zanikInHideout(player) }) { hamJohanhus(it) }
             register(npcTypes, DttdNpcs.sigmund_ham, DTTD, wants = { zanikInHideout(player) }) { hamSigmund(it) }
             default(npcTypes, DttdNpcs.zanik_follower_ham) { zanikTour(it) }
+            // Their own Wiki transcripts when Zanik isn't with you (no other quest's default).
+            default(npcTypes, DttdNpcs.johanhus) { runQuestSection(it, johanhusTalk, "Standard dialogue") }
+            default(npcTypes, DttdNpcs.sigmund_ham) { runQuestSection(it, sigmundTalk, "After The Lost Tribe") }
         }
         onLocOpLabel(locTypes, DttdLocs.trapdoor_closed, "Pick-lock") { pickTrapdoor() }
         onLocOpLabel(locTypes, DttdLocs.trapdoor_closed, "Open") {
@@ -401,7 +406,11 @@ constructor(
             zanikHam(npc)
             return
         }
-        if (player.questState(DTTD) != TOUR) return
+        if (player.questState(DTTD) != TOUR) {
+            // Before the robes she isn't out; from the storeroom on her own sections take over.
+            runQuestSection(npc, dialogue, "Talking to Zanik while in disguise")
+            return
+        }
         val underground = player.coords.z >= UNDERGROUND_Z
         val label =
             if (underground) {

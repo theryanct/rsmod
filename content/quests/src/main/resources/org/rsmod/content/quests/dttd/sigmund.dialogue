@@ -1,0 +1,17 @@
+# Generated from the OSRS Wiki page "Transcript:Sigmund" by tools/quests/transcript_to_dialogue.py
+0	section	Before Rune Mysteries
+1	line	Sigmund	Can I help you?
+1	option	Do you have any quests for me?
+2	line	Player	Do you have any quests for me?
+2	line	Sigmund	I hear the Duke has a task for an adventurer. Otherwise, if you want to make yourself useful, there are always evil monsters to slay.
+2	line	Player	Okay, I might just do that.
+2	action	end
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Sigmund	I'm the Duke's advisor.
+2	line	Player	Can you give me any advice then?
+2	line	Sigmund	I only advise the Duke. But if you want to make yourself useful, there are evil goblins to slay on the other side of the river.
+2	action	end
+0	section	After The Lost Tribe
+1	line	Sigmund	...And I would have gotten away with it too, if it wasn't for that pesky adventurer!
+1	action	end

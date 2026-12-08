@@ -27,3 +27,5 @@ lotg_zanik  # Land of the Goblins cutscene; the Wiki LocLine put her in Falador 
 lotg_zanik_follower  # follows the player during Land of the Goblins only
 dttd_zanik_marked  # multinpc child of the spawned dttd_zanik_cellar (varbit dttd_zanik_in_cellar)
 dttd_zanik_follower  # Followers.start in Death to the Dorgeshuun (the tour)
+dttd_zanik_follower_ham  # Followers.start in Death to the Dorgeshuun (the H.A.M. hideout)
+lost_tribe_sigmund_ham_there  # multinpc child of the spawned lost_tribe_sigmund_ham (varbit lost_tribe_quest)
