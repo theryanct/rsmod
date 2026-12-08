@@ -117,7 +117,7 @@ class RegicidePlaythroughTest {
         pickUp("regicide_barrel_empty", near = CAMP_BARREL, radius = 1)
         locOp("regicide_tar_collection", "Take", near = TAR, radius = 1)
         expectCarrying("regicide_barrel_tar")
-        talk("chemist", at = CHEMIST, options = listOf("Speak about Regicide"))
+        talk("chemist", at = CHEMIST) // Biohazard is complete: Regicide is his only topic
         distil()
         useOnHeld("regicide_quicklime_dust", "regicide_barrel_naphtha")
         expectCarrying("regicide_barrel_naphtha_quicklime_mix")
