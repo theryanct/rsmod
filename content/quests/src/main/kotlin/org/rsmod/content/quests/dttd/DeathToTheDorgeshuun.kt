@@ -205,6 +205,9 @@ constructor(
         for (guide in DttdNpcs.mistags + DttdNpcs.kazgars) onNpcOpLabel(npcTypes, guide, "Watermill") { toWatermill() }
         onNpcOpLabel(npcTypes, DttdNpcs.dartog, "Mines") { telejump(DARTOG_TO_MISTAG) }
         onNpcOpLabel(npcTypes, DttdNpcs.dartog, "Cellar") { telejump(DARTOG_TO_CELLAR) }
+        // Dorgesh-Kaan's door in the mines opens with the quest's end (Wiki rewards). The city side
+        // (the bone door) is a plain data transport back here.
+        for (door in DttdLocs.city_doors) onLocOpLabel(locTypes, door, "Open") { enterCity() }
     }
 
     private val ProtectedAccess.state: Int
@@ -293,6 +296,14 @@ constructor(
     private fun ProtectedAccess.toMistag() = telejump(KAZGAR_TO_MISTAG)
 
     private fun ProtectedAccess.toKazgar() = telejump(MISTAG_TO_KAZGAR)
+
+    private fun ProtectedAccess.enterCity() {
+        if (!player.isQuestComplete(DTTD)) {
+            mes("The door is locked.") // Authored (not Wiki).
+            return
+        }
+        telejump(CITY_ENTRANCE)
+    }
 
     private fun ProtectedAccess.toWatermill() {
         if (!player.isQuestComplete(DTTD)) {
@@ -1448,6 +1459,9 @@ constructor(
         val DARTOG_TO_MISTAG = CoordGrid(3313, 9613, 0)
         val DARTOG_TO_CELLAR = CoordGrid(3232, 9610, 0)
 
+        /** Inside Dorgesh-Kaan's bone door (shortest-path transports: door 6919 -> 2747,5374). */
+        val CITY_ENTRANCE = CoordGrid(2747, 5374, 0)
+
         val STANDARD_MISTAG =
             listOf(
                 "Can I sell you some ore?",
@@ -1518,6 +1532,8 @@ internal object DttdLocs : LocReferences() {
     val trapdoor_closed = find("dttd_ham_trapdoor_closed")
     val trapdoor_open = find("dttd_ham_trapdoor_open")
     val storeroom_ladder = find("dttd_ladder_up_out_of_ham_storerooms")
+    /** Dorgesh-Kaan's double door in the Dorgeshuun mines (3317-3318,9601). */
+    val city_doors = listOf(find("cave_goblin_city_doorr"), find("cave_goblin_city_doorl"))
     val crack = find("dttd_cave_walls_cracked")
     val prison_door = find("favour_prisondoor")
     /** `dttd_zanik_corpse` (3161,3245) shows this on `dttd_zanik_corpse` = 1. */

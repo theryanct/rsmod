@@ -198,6 +198,9 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectComplete()
                 // Wiki rewards: 2,000 Thieving and 2,000 Ranged xp.
                 server("2,000 ranged xp") { assertEquals(20_000, it.statMap.getFineXP(stats.ranged)) }
+                // Rewards: Dorgesh-Kaan's door in the mines now opens.
+                locOp("cave_goblin_city_doorr", "Open", near = CITY_DOOR, radius = 2)
+                expectNear(CITY_ENTRANCE, 1)
                 server("test switches off") {
                     TearsMinigameTesting.allBlue = false
                     DttdTesting.patrolAway = false
@@ -263,6 +266,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
         val SIGMUND = CoordGrid(2001, 5088, 0)
         val DRILL = CoordGrid(1997, 5087, 0)
         val TUNNEL = CoordGrid(3245, 9661, 0)
+        val CITY_DOOR = CoordGrid(3317, 9601, 0)
+        val CITY_ENTRANCE = CoordGrid(2747, 5374, 0)
     }
 }
 
