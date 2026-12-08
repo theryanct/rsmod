@@ -86,8 +86,9 @@ constructor(
             }
             // Outside their windows (shown only by blood_tithe_visible): their own lines again.
             for (juve in TitheNpcs.juvinates) {
-                default(npcTypes, juve) { runSection(it, "Vampyre Juvinate", mapOf("First time talking:" to { false }, "Talking again:" to { true })) }
+                default(npcTypes, juve) { runSection(it, "Vampyre Juvinate", AGAIN) }
             }
+            default(npcTypes, TitheNpcs.gadderanks) { runSection(it, "Gadderanks", AGAIN) }
             default(npcTypes, TitheNpcs.wiskit) { runSection(it, "Wiskit", emptyMap()) }
             default(npcTypes, TitheNpcs.wounded) { mes("Gadderanks is too weak to talk.") } // Authored (not Wiki).
             default(npcTypes, TitheNpcs.veliaf) { mes("Veliaf is heading back to the Hollows.") } // Authored (not Wiki).
@@ -108,6 +109,7 @@ constructor(
     private suspend fun ProtectedAccess.talkGadderanks(npc: Npc) {
         if (state >= FIGHT_STARTED) {
             // Back after a logout mid-fight: the fight resumes (deaths kept).
+            runSection(npc, "Gadderanks", AGAIN)
             startFight()
             return
         }
@@ -211,6 +213,7 @@ constructor(
         /** The two juvinates then Gadderanks ([TitheNpcs.fighters]), in the store (Aurel: 3515,3241). */
         val FIGHTERS = listOf(CoordGrid(3514, 3242, 0), CoordGrid(3516, 3240, 0), CoordGrid(3516, 3242, 0))
         private const val FIGHT_TICKS = 1500
+        private val AGAIN: Map<String, () -> Boolean> = mapOf("First time talking:" to { false }, "Talking again:" to { true })
         private const val VELIAF_ARRIVES = "Fear not my friend! I will come to your aid!"
     }
 }
