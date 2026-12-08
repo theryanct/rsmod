@@ -15,6 +15,7 @@ import org.rsmod.api.player.ui.SkillMultiProduct
 import org.rsmod.api.player.ui.SkillMultiVerb
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -47,7 +48,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 // Covers heat recipes (incl. karambwan; cake hands its tin back), two-item combinations (incl.
 // stews, unfermented wine), 3+ ingredient recipes on a base item (cake) and wine fermentation.
 // Poison karambwan: Tai Bwo Wannai Trio swaps the karambwan product via CookingOverrides.
-// Not yet: Hosidius +10% (diary), gnome cooking, brewing, fermenting in the bank.
+// Gnome cooking: gnome_cooking.tsv (Prepare op = bindPrepare).
+// Not yet: Hosidius +10% (diary), brewing, fermenting in the bank.
 // Make-X repeats run on a weak queue (like Smelting) so a walk or any click stops them; a delay()
 // loop dropped those clicks until the whole batch was done.
 class Cooking
@@ -66,6 +68,7 @@ constructor(
         bindHeatSources()
         bindCombinations()
         bindMulti()
+        bindPrepare()
         onPlayerTimer(CookingTimers.wine_ferment) { ferment() }
         onPlayerQueueWithArgs<CookJob>(CookingQueues.repeat) {
             when (val job = it.args) {
@@ -487,7 +490,7 @@ constructor(
     private fun ScriptContext.bindMulti() {
         var pairs = 0
         for (recipe in CookingData.multi) {
-            for (ingredient in recipe.ingredients) {
+            for (ingredient in recipe.ingredients.distinct()) {
                 onOpHeldU(obj(recipe.base), obj(ingredient)) { makeMulti(recipe) }
                 pairs++
             }
@@ -497,12 +500,14 @@ constructor(
 
     private suspend fun ProtectedAccess.makeMulti(recipe: CookingData.Multi) {
         val inputs = (listOf(recipe.base) + recipe.ingredients).map(::obj)
-        val missing = inputs.filter { it !in inv }
+        // Counted: a recipe can need the same ingredient twice (2 pots of cream on a chocolate bomb).
+        val needs = inputs.groupingBy { it }.eachCount()
+        val missing = needs.filter { (obj, n) -> invTotal(inv, obj) < n }.keys
         if (missing.isNotEmpty()) {
             mes("You also need ${missing.joinToString(" and ") { objTypes[it].name.lowercase() }}.")
             return
         }
-        val sets = inputs.minOf { invTotal(inv, it) }
+        val sets = needs.minOf { (obj, n) -> invTotal(inv, obj) / n }
         val quantity =
             if (sets > 1) {
                 val product = objTypes[obj(recipe.product)]
@@ -533,7 +538,7 @@ constructor(
             mes("You need a Cooking level of ${recipe.level} to make that.")
             return false
         }
-        if (inputs.any { it !in inv }) {
+        if (inputs.groupingBy { it }.eachCount().any { (obj, n) -> invTotal(inv, obj) < n }) {
             return false
         }
         // N in, (1 + leftovers) out: never needs more space than it frees.
@@ -547,7 +552,54 @@ constructor(
             statAdvance(stats.cooking, recipe.xp * xpMods.get(player, stats.cooking))
         }
         spam("You make ${objTypes[product].name.lowercase()}.")
+        // Western Medium: "Make a Chocolate Bomb at the Grand Tree." (Quest Helper WesternMedium's
+        // strongholdFirst zone: the Grand Tree's first floor, 2436-2496 x 3475-3515, level 1.)
+        val c = player.coords
+        if (recipe.product == "chocolate_bomb" && c.level == 1 && c.x in 2436..2496 && c.z in 3475..3515) {
+            diaries.complete(player, DiaryTask.WesternChocolateBomb)
+        }
         return true
+    }
+
+    /**
+     * Gnome cooking's "Prepare" op on a half baked bowl, batta or crunchy (Wiki "Half baked bowl":
+     * "selecting prepare and choosing a gnomebowl type"): the cache's preparing interface has no
+     * clientscript here, so the types are offered as a skillmulti, Make-X included.
+     */
+    private fun ScriptContext.bindPrepare() {
+        for ((base, recipes) in CookingData.prepare.groupBy { it.base }) {
+            val bound = onOpHeldLabel(objTypes, obj(base), "Prepare") { prepare(recipes) }
+            if (!bound) logger.warn { "Gnome cooking: no free Prepare op on $base" }
+        }
+    }
+
+    /** Level and every ingredient (counted) held: what the skillmulti lights up. */
+    private fun ProtectedAccess.canPrepare(recipe: CookingData.Multi): Boolean =
+        player.cookingLvl >= recipe.level &&
+            (listOf(recipe.base) + recipe.ingredients).groupingBy { it }.eachCount().all { (name, n) -> invTotal(inv, obj(name)) >= n }
+
+    private suspend fun ProtectedAccess.prepare(recipes: List<CookingData.Multi>) {
+        val products = recipes.map { objTypes[obj(it.product)] }
+        val choice =
+            skillMulti(
+                verb = SkillMultiVerb.MAKE,
+                title = "What would you like to make?",
+                products = recipes.zip(products) { r, t -> SkillMultiProduct(t, t.name, available = canPrepare(r)) },
+                maxQuantity = invTotal(inv, obj(recipes.first().base)),
+            )
+        val recipe = recipes.getOrNull(choice.index) ?: return
+        if (player.cookingLvl < recipe.level) {
+            mes("You need a Cooking level of ${recipe.level} to make that.")
+            return
+        }
+        val inputs = (listOf(recipe.base) + recipe.ingredients).map(::obj)
+        val missing = inputs.groupingBy { it }.eachCount().filter { (obj, n) -> invTotal(inv, obj) < n }
+        if (missing.isNotEmpty()) {
+            // Authored (not Wiki).
+            mes("You don't have the ingredients: ${missing.entries.joinToString { (obj, n) -> "$n ${objTypes[obj].name.lowercase()}" }}.")
+            return
+        }
+        multiNext(CookJob.Multi(recipe, inputs, choice.quantity))
     }
 
     /**
