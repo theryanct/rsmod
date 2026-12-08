@@ -4,6 +4,8 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -50,6 +52,7 @@ class AerialFishingTest {
         val npc = spawnNpc(CoordGrid(0, 50, 50, 34, 31), type)
         player.teleport(npc.coords.translateX(-2))
         player.clearInv()
+        player.setFeature(Feature.NotedGathering, false) // Count the unnoted catch.
         player.righthand = InvObj(firstObjType { it.internalName == "aerial_fishing_gloves_bird" })
         player.stats[stats.fishing] = 43
         player.stats[stats.hunter] = 35
