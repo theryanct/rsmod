@@ -34,7 +34,7 @@ class CastleWarsScript @Inject constructor(private val eventBus: EventBus) : Plu
     }
 
     private suspend fun ProtectedAccess.playGame(npc: Npc) {
-        val count = minigamePoints(WIN_TICKETS)
+        val count = player.minigamePoints(WIN_TICKETS)
         if (invAdd(inv, CwObjs.ticket, count).failure) {
             mes("You have no space for your Castle Wars tickets.") // Authored (not Wiki).
             return
