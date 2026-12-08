@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.BaseInvs
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
@@ -28,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.Followers
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -37,6 +39,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -46,6 +49,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Death to the Dorgeshuun (OSRS Wiki "Death to the Dorgeshuun", its quick guide and
@@ -75,12 +79,15 @@ constructor(
     private val followers: Followers,
     private val npcRepo: NpcRepository,
     private val shops: Shops,
+    private val spawns: TempSpawns,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dttd") }
     private val mistagTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "mistag") }
     private val kazgarTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "kazgar") }
     private val johanhusTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "johanhus") }
     private val sigmundTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "sigmund") }
+    private val hamGuardTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "ham_guard") }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
@@ -100,7 +107,10 @@ constructor(
         // while Zanik is with you on the tour (as clue steps do).
         OpInterceptors.register(TourTalk())
         with(QuestTalk) {
-            for (guard in DttdNpcs.ham_guards) register(npcTypes, guard, DTTD, wants = { zanikInHideout(player) }) { hamGuard(it) }
+            for (guard in DttdNpcs.ham_guards) {
+                register(npcTypes, guard, DTTD, wants = { zanikInHideout(player) }) { hamGuard(it) }
+                default(npcTypes, guard) { hamGuardStandard(it) }
+            }
             register(npcTypes, DttdNpcs.johanhus, DTTD, wants = { zanikInHideout(player) }) { hamJohanhus(it) }
             register(npcTypes, DttdNpcs.sigmund_ham, DTTD, wants = { zanikInHideout(player) }) { hamSigmund(it) }
             default(npcTypes, DttdNpcs.zanik_follower_ham) { zanikTour(it) }
@@ -109,6 +119,13 @@ constructor(
             default(npcTypes, DttdNpcs.sigmund_ham) { runQuestSection(it, sigmundTalk, "After The Lost Tribe") }
         }
         onLocOpLabel(locTypes, DttdLocs.trapdoor_closed, "Pick-lock") { pickTrapdoor() }
+        onLocOpLabel(locTypes, DttdLocs.trapdoor_open, "Climb-down") { enterStoreroom() }
+        onLocOpLabel(locTypes, DttdLocs.storeroom_ladder, "Climb-up") { leaveStoreroom() }
+        for (crack in listOf(DttdLocs.crack)) onLocOpLabel(locTypes, crack, "Squeeze-through") { squeeze(it) }
+        for ((i, guard) in DttdNpcs.stealth_guards.withIndex()) {
+            with(QuestTalk) { default(npcTypes, guard) { talkStealthGuard(i, it) } }
+        }
+        OpInterceptors.register(ListenDoor())
         onLocOpLabel(locTypes, DttdLocs.trapdoor_closed, "Open") {
             mes("The trapdoor is locked.") // Authored (not Wiki).
         }
@@ -261,7 +278,7 @@ constructor(
 
     /** Zanik should be following [player] (the tour and the walk to the H.A.M. lair). */
     private fun wantsZanik(player: Player): Boolean =
-        player.questState(DTTD) in TOUR..TOLD_MARK && player.vars[DttdVarbits.zanik_in_cellar] == 0
+        player.questState(DTTD) in TOUR..STOREROOM && player.vars[DttdVarbits.zanik_in_cellar] == 0
 
     private fun zanik(player: Player): Npc? = followers.active(player, ZANIK_KEY)
 
@@ -359,6 +376,10 @@ constructor(
             hideoutTick(here)
             return
         }
+        if (player.questState(DTTD) == STOREROOM) {
+            if (inStoreroom(here)) storeroomTick(here) else hideoutTick(here)
+            return
+        }
         if (player.questState(DTTD) != TOUR || here.z >= UNDERGROUND_Z) return
         if (!inLumbridge(here)) {
             if (!player.flag(DttdVarbits.edge_warned)) {
@@ -402,8 +423,12 @@ constructor(
     private fun inCastleKeep(c: CoordGrid): Boolean = c.x in 3200..3216 && c.z in 3201..3237
 
     private suspend fun ProtectedAccess.zanikTour(npc: Npc) {
-        if (player.questState(DTTD) == TOLD_MARK) {
+        if (player.questState(DTTD) == TOLD_MARK || (player.questState(DTTD) == STOREROOM && !inStoreroom(player.coords))) {
             zanikHam(npc)
+            return
+        }
+        if (player.questState(DTTD) == STOREROOM) {
+            zanikStoreroom(npc)
             return
         }
         if (player.questState(DTTD) != TOUR) {
@@ -512,6 +537,20 @@ constructor(
         runQuestSection(npc, dialogue, "Talking to HAM guard near the door", speakers = zanikHamSpeaker)
     }
 
+    /** Transcript:H.A.M. Guard, the guards' own talk when Zanik isn't with you. */
+    private suspend fun ProtectedAccess.hamGuardStandard(npc: Npc) {
+        val robed = wearsHam(player)
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player is wearing full H.A.M. robes:" to { robed },
+                        "If the player is not wearing full H.A.M. robes:" to { !robed },
+                    )
+            )
+        runQuestSection(npc, hamGuardTalk, "Standard dialogue", hooks)
+    }
+
     private suspend fun ProtectedAccess.hamJohanhus(npc: Npc) {
         val hooks =
             SimpleQuestHooks(
@@ -560,12 +599,269 @@ constructor(
         mes("You pick the lock on the trapdoor.") // Authored (not Wiki).
     }
 
+    // ------------------------------------------------------------------ The storeroom (5)
+
+    private fun inStoreroom(c: CoordGrid): Boolean = c.level == 0 && c.x in 2560..2582 && c.z in 5184..5212
+
+    private fun Player.guardDead(i: Int): Boolean = vars[DttdVarbits.guard_dead[i]] != 0
+
+    private fun Player.deadCount(): Int = DttdVarbits.guard_dead.indices.count { guardDead(it) }
+
+    private fun guardKey(i: Int) = "dttd_guard_$i"
+
+    private fun guard(player: Player, i: Int): Npc? = spawns.active(player, guardKey(i))
+
+    /** The guards stand per player (the storeroom guards have no shared spawn). */
+    private fun ProtectedAccess.spawnGuards() {
+        for (i in STEALTH_POSTS.indices) {
+            if (player.guardDead(i)) continue
+            spawns.spawn(player, guardKey(i), DttdNpcs.stealth_guards[i], STEALTH_POSTS[i], GUARD_LIFETIME)
+        }
+    }
+
+    private fun ProtectedAccess.despawnGuards() {
+        for (i in STEALTH_POSTS.indices) spawns.despawn(player, guardKey(i))
+    }
+
+    private suspend fun ProtectedAccess.enterStoreroom() {
+        if (player.questState(DTTD) < STOREROOM) return
+        telejump(STOREROOM_LANDING)
+        if (player.questState(DTTD) != STOREROOM) return
+        spawnGuards()
+        zanik(player)?.let { it.teleport(collision, STOREROOM_LANDING) }
+        timer(DttdTimers.tour, 1)
+    }
+
+    private fun ProtectedAccess.leaveStoreroom() {
+        despawnGuards()
+        telejump(TRAPDOOR.translate(0, 1))
+        zanik(player)?.let { it.teleport(collision, TRAPDOOR.translate(0, 1)) }
+        waiting.remove(player)
+    }
+
+    /** Wiki: 23 Agility to squeeze through the cracks; you come out the other side. */
+    private suspend fun ProtectedAccess.squeeze(crack: org.rsmod.game.loc.BoundLocInfo) {
+        if (player.agilityLvl < AGILITY_LEVEL) {
+            runQuestSection(zanik(player), dialogue, "Trying to squeeze through a crack without 23 Agility", speakers = zanikHamSpeaker)
+            return
+        }
+        // A west-edge wall (shape 0): east of it is the crack's own tile, west is x - 1.
+        val dest = if (player.coords.x >= crack.coords.x) crack.coords.translate(-1, 0) else crack.coords
+        telejump(dest)
+    }
+
+    /** Zanik told to wait (Wiki: the last guard needs her waiting in the other passage). */
+    private val waiting = WeakHashMap<Player, Boolean>() // transient: a relog resets the storeroom anyway.
+
+    private suspend fun ProtectedAccess.zanikStoreroom(npc: Npc) {
+        val dead = player.deadCount()
+        val section =
+            when {
+                dead >= 5 -> "Before listening at the door"
+                dead == 4 -> "Deciding the plan for the final guard"
+                dead == 3 && guard(player, 3)?.coords?.chebyshevDistance(player.coords)?.let { it <= 8 } == true -> "Near the eastern guard"
+                dead == 3 -> "Three down, two more to go"
+                dead >= 1 -> "Talking to Zanik after seeing her snipe the guard"
+                spotted.contains(player) -> "Talking to Zanik after getting spotted"
+                else -> "Talking to Zanik inside the trapdoor"
+            }
+        val hooks =
+            SimpleQuestHooks(
+                options =
+                    mapOf(
+                        "Wait here." to { holdZanik(true) },
+                        "Follow me!" to { holdZanik(false) },
+                        "Okay." to { holdZanik(false) },
+                    )
+            )
+        runQuestSection(npc, dialogue, section, hooks, speakers = zanikHamSpeaker)
+    }
+
+    private fun ProtectedAccess.holdZanik(hold: Boolean) {
+        val zanik = zanik(player) ?: return
+        if (hold) {
+            waiting[player] = true
+            zanik.resetMovement()
+            zanik.noneMode()
+        } else {
+            waiting.remove(player)
+            zanik.mode = NpcMode.PlayerFollow
+        }
+    }
+
+    private val spotted = java.util.Collections.newSetFromMap(WeakHashMap<Player, Boolean>()) // transient: the first guard's warning.
+
+    private val lastGuard3 = WeakHashMap<Player, Int>() // transient: the patrol's last distance (the "Now!" timing).
+
+    private suspend fun ProtectedAccess.talkStealthGuard(i: Int, npc: Npc) {
+        if (player.questState(DTTD) != STOREROOM) {
+            runQuestSection(npc, dialogue, "Talking to the guard")
+            return
+        }
+        when (i) {
+            0 -> {
+                // Wiki: walk past him, then talk: he turns his back on Zanik.
+                if (player.coords.z > npc.coords.z) {
+                    runQuestSection(npc, dialogue, "Walking past the first guard", speakers = zanikHamSpeaker)
+                    killGuard(0)
+                } else {
+                    runQuestSection(npc, dialogue, "Talking to the guard")
+                }
+            }
+            1 -> {
+                var now = false
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions = mapOf("If the player gets the timing wrong" to { !patrolWalkingAway() }),
+                        options = mapOf("Now!" to { now = true }),
+                        actions = mapOf("The player is caught by the guards and sent back to the jail." to { }),
+                    )
+                killGuard(1)
+                runQuestSection(npc, dialogue, "Dealing with the second & third guard", hooks, speakers = zanikHamSpeaker)
+                if (now) {
+                    if (patrolWalkingAway()) killGuard(2) else caught()
+                }
+            }
+            2 -> runQuestSection(null, dialogue, "Trying to talk to the patrolling guard")
+            else -> runQuestSection(npc, dialogue, "Talking to the guard")
+        }
+    }
+
+    /** The patrolling guard (3) is walking away from you: his distance grew since last tick. */
+    private fun ProtectedAccess.patrolWalkingAway(): Boolean {
+        val g = guard(player, 2) ?: return true
+        val before = lastGuard3[player] ?: return false
+        return g.coords.chebyshevDistance(player.coords) > before
+    }
+
+    private fun ProtectedAccess.killGuard(i: Int) {
+        VarPlayerIntMapSetter.set(player, DttdVarbits.guard_dead[i], 1)
+        spawns.despawn(player, guardKey(i))
+    }
+
+    private suspend fun ProtectedAccess.storeroomTick(here: CoordGrid) {
+        dressZanik(true)
+        guard(player, 2)?.let { g ->
+            // The patrol walks the central corridor end to end.
+            if (g.coords == PATROL[0]) g.walk(PATROL[1]) else if (g.coords == PATROL[1] || g.routeDestination.isEmpty()) g.walk(PATROL[0])
+        }
+        val g1 = guard(player, 0)
+        if (g1 != null && !spotted.contains(player) && g1.coords.chebyshevDistance(here) <= 3) {
+            spotted += player
+            runQuestSection(g1, dialogue, "Getting spotted by the first guard", speakers = zanikHamSpeaker)
+            return
+        }
+        // Authored sight ranges (the Wiki describes the puzzle, not the tiles).
+        val g3 = guard(player, 2)
+        if (g3 != null) {
+            val d = g3.coords.chebyshevDistance(here)
+            if (d <= 2) {
+                runQuestSection(g3, dialogue, "Getting spotted by the patrolling guard")
+                caught()
+                return
+            }
+            lastGuard3[player] = d
+        }
+        val g4 = guard(player, 3)
+        if (g4 != null && player.deadCount() >= 3) {
+            val zanik = zanik(player)
+            if (g4.coords.chebyshevDistance(here) <= 5) g4.walk(here)
+            if (zanik != null && waiting[player] != true && g4.coords.chebyshevDistance(zanik.coords) <= 2 && g4.coords.chebyshevDistance(here) <= 5) {
+                killGuard(3)
+                runQuestSection(zanik, dialogue, "Luring the fourth guard towards you")
+                return
+            }
+            if (g4.coords.chebyshevDistance(here) <= 1) {
+                caught()
+                return
+            }
+        }
+        val g5 = guard(player, 4)
+        if (g5 != null && player.deadCount() >= 4 && g5.coords.chebyshevDistance(here) <= 4) {
+            val zanik = zanik(player)
+            val flanked = zanik != null && waiting[player] == true && zanik.coords.chebyshevDistance(g5.coords) <= 7 &&
+                zanik.coords.chebyshevDistance(here) >= 3
+            if (flanked) {
+                killGuard(4)
+                runQuestSection(g5, dialogue, "Dealing with the final guard", speakers = zanikHamSpeaker)
+            } else {
+                runQuestSection(g5, dialogue, "Getting spotted by the guard at the door")
+                caught()
+            }
+        }
+    }
+
+    /** Caught: the guards jail you, Zanik lets you out, and the storeroom starts over (Wiki). */
+    private suspend fun ProtectedAccess.caught() {
+        despawnGuards()
+        for (v in DttdVarbits.guard_dead) VarPlayerIntMapSetter.set(player, v, 0)
+        spotted -= player
+        waiting.remove(player)
+        lastGuard3.remove(player)
+        telejump(JAIL)
+        zanik(player)?.let { it.teleport(collision, JAIL_OUTSIDE); it.mode = NpcMode.PlayerFollow }
+        runQuestSection(zanik(player), dialogue, "Getting caught by the guards", speakers = zanikHamSpeaker)
+        telejump(JAIL_OUTSIDE)
+    }
+
+    /** The meeting-room doors: listening once every guard is down (Quest Helper 2571,5204). */
+    private inner class ListenDoor : OpInterceptors.LocOp {
+        override fun claims(player: Player, loc: org.rsmod.game.loc.BoundLocInfo, op: InteractionOp): Boolean =
+            op == InteractionOp.Op1 && loc.coords in MEETING_DOORS && player.questState(DTTD) == STOREROOM
+
+        override suspend fun ProtectedAccess.run(loc: org.rsmod.game.loc.BoundLocInfo, op: InteractionOp) {
+            if (player.deadCount() < 5) {
+                runQuestSection(guard(player, 4), dialogue, "Getting spotted by the guard at the door")
+                caught()
+                return
+            }
+            runQuestSection(zanik(player), dialogue, "Listening at the door", speakers = zanikHamSpeaker)
+            overheard()
+        }
+    }
+
+    /**
+     * Caught listening: jailed, and Zanik (killed by Sigmund, Wiki) lies outside the hideout. The
+     * next stage (6) picks up in the cell with Jimmy the Chisel.
+     */
+    private fun ProtectedAccess.overheard() {
+        despawnGuards()
+        followers.stop(player, ZANIK_KEY)
+        waiting.remove(player)
+        VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_corpse, 1)
+        player.setQuestState(DTTD, ZANIK_KILLED)
+        telejump(JAIL)
+    }
+
     companion object {
         const val STARTED = 1
         const val MET_ZANIK = 2
         const val TOUR = 3
         const val TOLD_MARK = 4
         const val STOREROOM = 5
+        const val ZANIK_KILLED = 6
+        const val AGILITY_LEVEL = 23
+        const val GUARD_LIFETIME = Int.MAX_VALUE - 1
+
+        /** The storeroom ladder (map: dttd_ladder_up_out_of_ham_storerooms 2567,5185). */
+        val STOREROOM_LANDING = CoordGrid(2568, 5186, 0)
+
+        /** Quest Helper's guard steps: 1 2570,5189; 2 2566,5192; the patrol, the north-east and door guards. */
+        val STEALTH_POSTS =
+            listOf(
+                CoordGrid(2570, 5189, 0),
+                CoordGrid(2566, 5192, 0),
+                CoordGrid(2568, 5195, 0),
+                CoordGrid(2577, 5202, 0),
+                CoordGrid(2571, 5203, 0),
+            )
+        /** The central corridor's ends (authored from the map's walls). */
+        val PATROL = listOf(CoordGrid(2568, 5195, 0), CoordGrid(2575, 5195, 0))
+        val MEETING_DOORS = setOf(CoordGrid(2571, 5204, 0), CoordGrid(2572, 5204, 0))
+
+        /** Jimmy the Chisel's cell (Wiki map 3184,9610; prison door 3183,9611) and just outside it. */
+        val JAIL = CoordGrid(3185, 9610, 0)
+        val JAIL_OUTSIDE = CoordGrid(3181, 9611, 0)
         const val THIEVING_LEVEL = 23
         const val PICK_TICKS = 3
 
@@ -642,11 +938,21 @@ internal object DttdNpcs : NpcReferences() {
     val ham_guards = listOf(find("favour_guard_male_no_beard"), find("favour_guard_male_bearded"), find("favour_guard_long_beard"))
     val johanhus = find("favour_johanhus_ulsbrecht")
     val sigmund_ham = find("lost_tribe_sigmund_ham_there")
+    val stealth_guards =
+        listOf(
+            find("dttd_ham_guard_1"),
+            find("dttd_ham_guard_2"),
+            find("dttd_ham_guard_3"),
+            find("dttd_ham_guard_4"),
+            find("dttd_ham_guard_5"),
+        )
 }
 
 internal object DttdLocs : LocReferences() {
     val trapdoor_closed = find("dttd_ham_trapdoor_closed")
     val trapdoor_open = find("dttd_ham_trapdoor_open")
+    val storeroom_ladder = find("dttd_ladder_up_out_of_ham_storerooms")
+    val crack = find("dttd_cave_walls_cracked")
 }
 
 internal object DttdObjs : ObjReferences() {
@@ -680,6 +986,15 @@ internal object DttdVarbits : VarBitReferences() {
     val ham_deacon = find("dttd_tour_ham_deacon")
     val ham_johanhus = find("dttd_tour_ham_johanhus")
     val trapdoor_state = find("dttd_ham_trapdoor_state")
+    val zanik_corpse = find("dttd_zanik_corpse")
+    val guard_dead =
+        listOf(
+            find("dttd_guard_1_dead"),
+            find("dttd_guard_2_dead"),
+            find("dttd_guard_3_dead"),
+            find("dttd_guard_4_dead"),
+            find("dttd_guard_5_dead"),
+        )
 
     /** "Have you seen enough of Lumbridge yet?": the five things Zanik asks to see. */
     val required: List<org.rsmod.game.type.varbit.VarBitType>
