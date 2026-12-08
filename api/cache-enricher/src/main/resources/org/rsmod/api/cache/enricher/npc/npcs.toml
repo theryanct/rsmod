@@ -10168,16 +10168,25 @@ defend_anim = 165
 npc = 'godwars_spiritual_bandos_ranger'
 examine = 'The spirit of a ranger, serving Bandos beyond death.'
 slayer_req = 63
+attack_anim = 6972
+defend_anim = 4322
+death_anim = 7031
 
 [[config]]
 npc = 'godwars_spiritual_bandos_warrior'
 examine = 'A true servant of Bandos.'
 slayer_req = 68
+attack_anim = 4320
+defend_anim = 4322
+death_anim = 7031
 
 [[config]]
 npc = 'godwars_spiritual_bandos_mage'
 examine = "One of Bandos's chosen."
 slayer_req = 83
+attack_anim = 6982
+defend_anim = 4322
+death_anim = 7031
 
 [[config]]
 npc = 'godwars_goblin1'
@@ -14653,16 +14662,25 @@ examine = 'Graceful, bird-like creature.'
 npc = 'godwars_spiritual_armadyl_warrior'
 examine = 'A servant of Armadyl.'
 slayer_req = 68
+attack_anim = 6975
+defend_anim = 6958
+death_anim = 6959
 
 [[config]]
 npc = 'godwars_spiritual_armadyl_ranger'
 examine = "Armadyl's favourite servant."
 slayer_req = 63
+attack_anim = 6955
+defend_anim = 6958
+death_anim = 6959
 
 [[config]]
 npc = 'godwars_spiritual_armadyl_mage'
 examine = 'A mage who serves Armadyl above all else - even death.'
 slayer_req = 83
+attack_anim = 6955
+defend_anim = 6958
+death_anim = 6959
 
 [[config]]
 npc = 'godwars_armadyl_male_armor01_blue'

@@ -36421,7 +36421,7 @@ npc = 'godwars_spiritual_zamorak_mage'
 coords = '0_47_158_12_47'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '0_47_158_14_10'
 
 [[spawn]]
@@ -36429,7 +36429,7 @@ npc = 'godwars_spiritual_zamorak_warrior'
 coords = '0_47_158_14_13'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_armadyl_ranger'
 coords = '0_47_158_14_35'
 
 [[spawn]]
@@ -36441,15 +36441,15 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '0_47_158_16_8'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '0_47_158_17_12'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '0_47_158_18_30'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '0_47_158_18_44'
 
 [[spawn]]
@@ -36457,23 +36457,23 @@ npc = 'godwars_spiritual_zamorak_mage'
 coords = '0_47_158_19_12'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '0_47_158_19_6'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '0_47_158_20_9'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '0_47_158_21_15'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_armadyl_ranger'
 coords = '0_47_158_23_36'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '0_47_158_24_40'
 
 [[spawn]]
@@ -36489,7 +36489,7 @@ npc = 'godwars_spiritual_zamorak_warrior'
 coords = '0_47_158_29_32'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '0_47_158_29_39'
 
 [[spawn]]
@@ -36497,7 +36497,7 @@ npc = 'godwars_spiritual_zamorak_warrior'
 coords = '0_47_158_31_26'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '0_47_158_32_24'
 
 [[spawn]]
@@ -36505,7 +36505,7 @@ npc = 'godwars_spiritual_zamorak_mage'
 coords = '0_47_158_32_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '0_47_158_34_22'
 
 [[spawn]]
@@ -36529,11 +36529,11 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '0_47_158_39_26'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '0_47_158_40_11'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '0_47_158_43_13'
 
 [[spawn]]
@@ -36541,11 +36541,11 @@ npc = 'godwars_spiritual_zamorak_warrior'
 coords = '0_47_158_45_10'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '0_47_158_46_12'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '0_47_158_48_16'
 
 [[spawn]]
@@ -36553,7 +36553,7 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '0_47_158_50_17'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '0_47_158_50_19'
 
 [[spawn]]
@@ -53177,19 +53177,19 @@ npc = 'warguild_cyclops5'
 coords = '2_44_55_56_32'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '2_44_82_14_36'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '2_44_82_21_17'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '2_44_82_21_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '2_44_82_25_33'
 
 [[spawn]]
@@ -53197,11 +53197,11 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '2_44_82_27_18'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_armadyl_ranger'
 coords = '2_44_82_29_12'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_armadyl_ranger'
 coords = '2_44_82_32_26'
 
 [[spawn]]
@@ -53209,159 +53209,159 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '2_44_82_32_34'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '2_44_82_38_25'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '2_44_82_42_15'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '2_44_82_51_18'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_11_19'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_11_22'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_13_16'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_14_3'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_16_28'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_18_38'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_19_26'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_20_8'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_21_30'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_21_32'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_22_13'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_22_17'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_23_48'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_23_7'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_26_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_27_18'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_27_29'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_27_52'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_27_8'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_28_16'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_29_35'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_29_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_30_20'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_30_46'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_31_28'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_32_30'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_34_39'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_35_34'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_35_47'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_36_45'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_38_39'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_39_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_40_35'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_43_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_44_41'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_44_44'
 
 [[spawn]]
@@ -53381,187 +53381,187 @@ npc = 'fai_dark_wizard_young_1'
 coords = '2_45_52_30_8'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_0_42'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_0_59'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_10_35'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_11_39'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_11_61'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_16_44'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_16_49'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_16_55'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_17_39'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_17_63'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_18_59'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_18_63'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_1_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_1_36'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_1_44'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_20_36'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_23_44'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_24_51'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_25_54'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_27_42'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_2_46'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_30_19'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_30_48'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_30_51'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_33_19'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_35_19'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_36_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_38_38'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_39_41'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_39_48'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_3_37'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_3_49'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_3_55'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_3_62'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_40_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_41_29'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_41_37'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_41_42'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_44_38'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_5_57'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_6_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_6_63'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_7_63'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_8_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_8_47'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_8_52'
 
 [[spawn]]
