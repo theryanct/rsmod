@@ -72,12 +72,12 @@ constructor(
 
     private suspend fun ProtectedAccess.plankMake(slot: Int) {
         val log = inv[slot] ?: return
-        val plank = ExtraObjs.planks.entries.firstOrNull { it.key.id == log.id }
+        val plank = ExtraObjs.planks.firstOrNull { it.first.id == log.id }
         if (plank == null) {
             mes("You can only cast Plank Make on logs, oak, teak or mahogany logs.")
             return
         }
-        val (product, cost) = plank.value
+        val (product, cost) = plank.second
         if (invTotal(inv, ExtraObjs.coins) < cost) {
             mes("You need $cost coins to make that plank.")
             return
@@ -91,7 +91,7 @@ constructor(
         // Varrock Elite: "Use Lunar magic to make 20 mahogany planks at the Lumberyard." (Quest
         // Helper VarrockElite's lumb zone, 3300-3313 x 3493-3501: past the fence).
         val c = player.coords
-        if (plank.key.internalName == "mahogany_logs" && c.level == 0 && c.x in 3300..3313 && c.z in 3493..3501) {
+        if (plank.first.internalName == "mahogany_logs" && c.level == 0 && c.x in 3300..3313 && c.z in 3493..3501) {
             diaries.progress(player, DiaryTask.VarrockPlankMake, need = VARROCK_ELITE_PLANKS)
         }
     }
@@ -108,7 +108,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.degrime() {
-        val slots = inv.indices.filter { slot -> ExtraObjs.herbs.keys.any { it.id == inv[slot]?.id } }
+        val slots = inv.indices.filter { slot -> ExtraObjs.herbs.any { it.first.id == inv[slot]?.id } }
         if (slots.isEmpty()) {
             mes("You have no grimy herbs to clean.")
             return
@@ -116,17 +116,16 @@ constructor(
         if (!cast(objs.spell_degrime)) return
         var xp = 0.0
         for (slot in slots) {
-            val grimy = ExtraObjs.herbs.keys.first { it.id == inv[slot]?.id }
-            val (clean, herbXp) = ExtraObjs.herbs.getValue(grimy)
+            val (clean, herbXp) = ExtraObjs.herbs.first { it.first.id == inv[slot]?.id }.second
             inv[slot] = InvObj(clean)
             xp += herbXp
         }
         skillXp(stats.herblore, xp)
     }
 
-    private suspend fun ProtectedAccess.offering(spellObj: ObjType, table: Map<ObjType, Double>) {
+    private suspend fun ProtectedAccess.offering(spellObj: ObjType, table: List<Pair<ObjType, Double>>) {
         val slots =
-            inv.indices.filter { slot -> table.keys.any { it.id == inv[slot]?.id } }.take(OFFERING_COUNT)
+            inv.indices.filter { slot -> table.any { it.first.id == inv[slot]?.id } }.take(OFFERING_COUNT)
         if (slots.size < OFFERING_COUNT) {
             mes("You need $OFFERING_COUNT suitable items in your inventory for this offering.")
             return
@@ -134,8 +133,7 @@ constructor(
         if (!cast(spellObj)) return
         var xp = 0.0
         for (slot in slots) {
-            val item = table.keys.first { it.id == inv[slot]?.id }
-            xp += table.getValue(item) * OFFERING_MULTIPLIER
+            xp += table.first { it.first.id == inv[slot]?.id }.second * OFFERING_MULTIPLIER
             inv[slot] = null
         }
         skillXp(stats.prayer, xp)
@@ -159,9 +157,13 @@ internal object ExtraComponents : ComponentReferences() {
 internal object ExtraObjs : ObjReferences() {
     val coins = find("coins")
 
-    /** Log -> (plank, coin cost) per the Wiki. */
+    /**
+     * Log -> (plank, coin cost) per the Wiki. Lists, not maps: a type's equals/hashCode use its
+     * id, which is unresolved while this object initialises, so map keys collapsed into one entry
+     * (only plain logs worked, and made mahogany planks; Varrock Elite CI 48017415928).
+     */
     val planks =
-        mapOf(
+        listOf(
             find("logs") to (find("woodplank") to 70),
             find("oak_logs") to (find("plank_oak") to 175),
             find("teak_logs") to (find("plank_teak") to 350),
@@ -170,7 +172,7 @@ internal object ExtraObjs : ObjReferences() {
 
     /** Grimy -> (clean, Herblore xp) (HerbloreData values). */
     val herbs =
-        mapOf(
+        listOf(
             find("unidentified_guam") to (find("guam_leaf") to 2.5),
             find("unidentified_marentill") to (find("marentill") to 3.8),
             find("unidentified_tarromin") to (find("tarromin") to 5.0),
@@ -189,7 +191,7 @@ internal object ExtraObjs : ObjReferences() {
 
     /** Demonic ashes -> scatter xp (Wiki). */
     val ashes =
-        mapOf(
+        listOf(
             find("fiendish_ashes") to 10.0,
             find("vile_ashes") to 25.0,
             find("malicious_ashes") to 65.0,
@@ -199,7 +201,7 @@ internal object ExtraObjs : ObjReferences() {
 
     /** Bones -> bury xp (Wiki). */
     val bones =
-        mapOf(
+        listOf(
             find("bones") to 4.5,
             find("big_bones") to 15.0,
             find("babydragon_bones") to 30.0,
