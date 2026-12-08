@@ -8,19 +8,19 @@ before	<col=800000>Medium</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Level 30 Crafting
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Father Reen</col> outside <col=800000>Al Kharid</col> bank.</col>
-step	2	-	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<col=000080>Travel to the <col=800000>Ruins of Uzer</col> via the <col=800000>magic carpet</col> south of Al Kharid (or use the <col=800000>necklace of passage</col> teleport to <col=800000>Eagle's Eyrie</col> and run south-east). You can also use a fairy ring (DLQ) and go north-east.</col>
-step	3	-	Quick guide step 3
+step	3	10	Quick guide step 3
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
 line	
 line	<col=000080>Talk to <col=800000>Father Badden</col> near the ruin entrance. Be sure to have Silverlight in your inventory.</col>
-step	4	-	Quick guide step 4
+step	4	20	Quick guide step 4
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Talk to Father Badden near the ruin entrance. Be sure to have Silverlight in your inventory.</str>
 line	
 line	<col=000080>Pick and use a black mushroom (or black dye) on Silverlight to dye it black (you can find some beside the staircase).</col>
-step	5	-	Quick guide step 5
+step	5	20	Quick guide step 5
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Pick and use a black mushroom (or black dye) on Silverlight to dye it black (you can find some beside the staircase).</str>
 line	
 line	<col=000080>Go down the stairs and grab a copy of the <col=800000>Strange implement</col> in the north-west corner of the ruin.</col>
-step	6	-	Quick guide step 6
+step	6	20	Quick guide step 6
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Go down the stairs and grab a copy of the Strange implement in the north-west corner of the ruin.</str>
 line	
 line	<col=000080>Talk to <col=800000>Evil Dave</col> in the dungeon wearing your 3 black items and your dyed Silverlight.</col>
-step	7	-	Quick guide step 7
+step	7	30	Quick guide step 7
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Talk to Evil Dave in the dungeon wearing your 3 black items and your dyed Silverlight.</str>
 line	
 line	<col=000080>Talk to <col=800000>Denath</col> on the other side of the portal.</col>
-step	8	-	Quick guide step 8
+step	8	40	Quick guide step 8
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Talk to Denath on the other side of the portal.</str>
 line	
 line	<col=000080>Talk to <col=800000>Jennifer</col> to get a <col=800000>demonic sigil mould</col>.</col>
-step	9	-	Quick guide step 9
+step	9	40	Quick guide step 9
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Talk to Jennifer to get a demonic sigil mould.</str>
 line	
 line	<col=000080>Talk to <col=800000>Matthew</col>.</col>
-step	10	-	Quick guide step 10
+step	10	50	Quick guide step 10
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Talk to Matthew.</str>
 line	
 line	<col=000080>Go to any <col=800000>furnace</col> and smelt a <col=800000>demonic sigil</col> (use <col=800000>silver bar</col> on furnace and select 'demonic sigil').</col>
-step	11	-	Quick guide step 11
+step	11	50	Quick guide step 11
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Go to any furnace and smelt a demonic sigil (use silver bar on furnace and select 'demonic sigil').</str>
 line	
 line	<col=000080>Your black outfit can now be discarded and replaced with combat gear (keep Silverlight with you).</col>
-step	12	-	Quick guide step 12
+step	12	50	Quick guide step 12
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Your black outfit can now be discarded and replaced with combat gear (keep Silverlight with you).</str>
 line	
 line	<col=000080>Head back to Uzer and talk to the clay golem outside about last night.</col>
-step	13	-	Quick guide step 13
+step	13	60	Quick guide step 13
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Head back to Uzer and talk to the clay golem outside about last night.</str>
 line	
 line	<col=000080>Search the nearby kilns for a book (there are four kilns – the last two are on the east side of the ruin, and by the magic carpet).</col>
-step	14	-	Quick guide step 14
+step	14	60	Quick guide step 14
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Search the nearby kilns for a book (there are four kilns – the last two are on the east side of the ruin, and by the magic carpet).</str>
 line	
 line	<col=000080>Read the book, and take it to Matthew on the other side of the portal</col>
-step	15	-	Quick guide step 15
+step	15	70	Quick guide step 15
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Read the book, and take it to Matthew on the other side of the portal</str>
 line	
 line	<col=000080>Go north and talk to Denath. (or during the ritual). Write down the incantation he tells you as it is used twice during the quest.</col>
-step	16	-	Quick guide step 16
+step	16	80	Quick guide step 16
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Go north and talk to Denath. (or during the ritual). Write down the incantation he tells you as it is used twice during the quest.</str>
 line	
 line	<col=000080>Complete the circle and click the sigil in your inventory to chant the incantation (unequip the Silverlight if nothing happens).</col>
-step	17	-	Quick guide step 17
+step	17	90	Quick guide step 17
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Complete the circle and click the sigil in your inventory to chant the incantation (unequip the Silverlight if nothing happens).</str>
 line	
 line	<col=000080>TAKE THE DEMONIC SIGIL DENATH DROPPED ON THE FLOOR. (If you do not, you will have to create another Demonic sigil)</col>
-step	18	-	Quick guide step 18
+step	18	90	Quick guide step 18
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -350,7 +350,7 @@ line
 line	<str>TAKE THE DEMONIC SIGIL DENATH DROPPED ON THE FLOOR. (If you do not, you will have to create another Demonic sigil)</str>
 line	
 line	<col=000080>Enter the portal to exit the room and take Tanya's sigil.</col>
-step	19	-	Quick guide step 19
+step	19	100	Quick guide step 19
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -388,7 +388,7 @@ line
 line	<str>Enter the portal to exit the room and take Tanya's sigil.</str>
 line	
 line	<col=000080>Tell Evil Dave to return to the lair – you should have 4 sigils now.</col>
-step	20	-	Quick guide step 20
+step	20	100	Quick guide step 20
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -428,7 +428,7 @@ line
 line	<str>Tell Evil Dave to return to the lair – you should have 4 sigils now.</str>
 line	
 line	<col=000080>Talk to Father Badden outside.</col>
-step	21	-	Quick guide step 21
+step	21	100	Quick guide step 21
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -470,7 +470,7 @@ line
 line	<str>Talk to Father Badden outside.</str>
 line	
 line	<col=000080>Convince Father Reen to join the ritual.</col>
-step	22	-	Quick guide step 22
+step	22	100	Quick guide step 22
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -514,7 +514,7 @@ line
 line	<str>Convince Father Reen to join the ritual.</str>
 line	
 line	<col=000080>Talk to the golem, he will refuse to help.</col>
-step	23	-	Quick guide step 23
+step	23	100	Quick guide step 23
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -560,7 +560,7 @@ line
 line	<str>Talk to the golem, he will refuse to help.</str>
 line	
 line	<col=000080>Use the Strange implement on the golem to reprogram him.</col>
-step	24	-	Quick guide step 24
+step	24	100	Quick guide step 24
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -608,7 +608,7 @@ line
 line	<str>Use the Strange implement on the golem to reprogram him.</str>
 line	
 line	<col=000080>Talk to the golem again to make him enter the dungeon.</col>
-step	25	-	Quick guide step 25
+step	25	110	Quick guide step 25
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -658,7 +658,7 @@ line
 line	<str>Talk to the golem again to make him enter the dungeon.</str>
 line	
 line	<col=000080>Talk to Matthew to start the incantation, say it backwards.</col>
-step	26	-	Quick guide step 26
+step	26	120	Quick guide step 26
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -710,7 +710,7 @@ line
 line	<str>Talk to Matthew to start the incantation, say it backwards.</str>
 line	
 line	<col=000080>Kill <col=800000>Agrith Naar</col> with any weapon, but the final blow must be with Silverlight. The demon will heal if you run away as the final blow is being dealt.</col>
-step	27	-	Quick guide step 27
+step	27	124	Quick guide step 27
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>
@@ -764,7 +764,7 @@ line
 line	<str>Kill Agrith Naar with any weapon, but the final blow must be with Silverlight. The demon will heal if you run away as the final blow is being dealt.</str>
 line	
 line	<col=000080>Unequip Silverlight.</col>
-step	28	-	Quick guide step 28
+step	28	124	Quick guide step 28
 line	<str>Talk to Father Reen outside Al Kharid bank.</str>
 line	
 line	<str>Travel to the Ruins of Uzer via the magic carpet south of Al Kharid (or use the necklace of passage teleport to Eagle's Eyrie and run south-east). You can also use a fairy ring (DLQ) and go north-east.</str>

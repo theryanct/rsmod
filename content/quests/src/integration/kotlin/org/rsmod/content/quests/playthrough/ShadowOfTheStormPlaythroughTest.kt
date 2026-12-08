@@ -88,7 +88,7 @@ class ShadowOfTheStormPlaythroughTest {
         // Any furnace: Edgeville's (as in Between a Rock...).
         give("silver_bar")
         standAt(FURNACE_SIDE, teleport = true)
-        useOnLoc("silver_bar", "furnace", near = FURNACE, radius = 3)
+        useOnLoc("silver_bar", "varrock_diary_furnace", near = FURNACE, radius = 3)
         expectCarrying("agrith_sigil")
         standAt(UZER_SQUARE, teleport = true)
         talk("golem_golem", at = GOLEM, options = listOf("Speak about Shadow of the Storm", "Did you see anything happen last night?"))
@@ -192,7 +192,7 @@ class ShadowOfTheStormPlaythroughTest {
         val FIRST_CIRCLE = coords("2_42_76_30_38")
         val SECOND_CIRCLE = coords("2_42_76_32_39")
         val NAAR = coords("2_42_76_32_44")
-        val FURNACE = CoordGrid(3108, 3500, 0)
-        val FURNACE_SIDE = CoordGrid(3108, 3498, 0)
+        val FURNACE = CoordGrid(3110, 3499, 0)
+        val FURNACE_SIDE = CoordGrid(3108, 3499, 0)
     }
 }
