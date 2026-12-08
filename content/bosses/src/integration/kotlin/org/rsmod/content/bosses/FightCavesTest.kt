@@ -260,7 +260,11 @@ class FightCavesTest {
     }
 
     private fun GameTestScope.killAll(npcs: List<Npc>) {
-        for (npc in npcs) npc.queueHit(player, 1, HitType.Melee, npc.hitpoints)
+        for (npc in npcs) {
+            // The combat manager credits the hero; a bare test hit must too, or no kill event fires.
+            npc.heroPoints(player, npc.hitpoints)
+            npc.queueHit(player, 1, HitType.Melee, npc.hitpoints)
+        }
     }
 
     private fun GameTestScope.caveNpcs(): List<Npc> {
