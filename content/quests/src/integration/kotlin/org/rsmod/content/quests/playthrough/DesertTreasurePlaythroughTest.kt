@@ -268,7 +268,8 @@ class DesertTreasurePlaythroughTest {
         locOp("trollrescue_blankmodel", "Use", near = LEDGE)
         locOp("icegate_right_small", "Go-through", near = SMALL_GATE, expectDialogue = true)
         npcOp("fd_trollblock1", "Smash-ice", at = DAD_BLOCK)
-        npcOp("fd_trollblock2", "Smash-ice", at = MUM_BLOCK)
+        // The second block frees both parents with a game message, no dialogue.
+        npcOp("fd_trollblock2", "Smash-ice", at = MUM_BLOCK, expectDialogue = false)
         expectVarbit("fd_icewarrior_subquest", DesertTreasureIce.PARENTS_FREE)
         // Travel: back down to the troll child at the gate.
         standAt(TROLL_CHILD.translate(1, 0), teleport = true)
