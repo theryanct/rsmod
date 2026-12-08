@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.grimtales.GrimTales
 import org.rsmod.content.quests.grimtales.GrimTales.Companion.GRIM_TALES
+import org.rsmod.content.quests.grimtales.GrimTalesPendant
 import org.rsmod.content.quests.grimtales.GrimTalesTower
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.map.CoordGrid
@@ -86,6 +87,62 @@ class GrimTalesPlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 3 the pendant, the piano, the mouse hole and rupert's helmet`() {
+        runPlaythrough(
+            playthrough(GRIM_TALES, GrimTales::class, GrimTalesTower::class, GrimTalesPendant::class) {
+                setVarbit("grim_quest", GrimTales.ITEMS)
+                setVarbit("grim_dwarfquest", GrimTalesTower.TOLD)
+                standAt(MIAZRQA.translate(0, -2), teleport = true)
+                talk(
+                    "grim_miazrqa",
+                    at = MIAZRQA,
+                    options =
+                        listOf(
+                            "I see there is an embarrassed-looking dwarf...",
+                            "Your second-cousin, twice removed?",
+                            "Your first-cousin, once removed?",
+                            "I need a key for the house.",
+                            "I should be off, I think.",
+                        ),
+                )
+                expectVarbit("grim_dwarfquest", GrimTalesPendant.ASKED)
+                expectCarrying("witches_doorkey")
+
+                standAt(PIANO.translate(0, 2), teleport = true)
+                locOp("grim_grandpiano", "Play", near = PIANO, radius = 2)
+                for (key in listOf("ue", "uf", "ue", "ud", "uc", "la", "le", "lg", "la")) ifButton("grim_piano:$key")
+                expectVarbit("grim_piano_used", 1)
+                locOp("grim_grandpiano", "Search", near = PIANO, radius = 2)
+                expectCarrying("grim_turnip", GrimTalesPendant.OGLEROOTS)
+                give("tarrominvial", 2)
+                useOnHeld("grim_turnip", "tarrominvial")
+                useOnHeld("grim_turnip", "tarrominvial")
+                expectCarrying("grim_shrinking_potion", 2)
+
+                standAt(GrimTalesPendant.SOUTH_ROOM, teleport = true)
+                heldOp("grim_shrinking_potion", "Drink")
+                expectNear(GrimTalesPendant.MAZE_START, radius = 2)
+                expectCarrying("grim_shrinking_potion", 1)
+                locOp("grim_mouse_hole_wall_climb_up", "Climb-up", near = NAILS[0], radius = 1)
+                locOp("grim_mouse_hole_wall_climb_up", "Climb-up", near = NAILS[1], radius = 1)
+                locOp("grim_mouse_hole_wall_climb_up", "Climb-up", near = NAILS[2], radius = 1)
+                locOp("grim_mouse_hole_wall_climb_down", "Climb-down", near = NAILS[3], radius = 1)
+                locOp("grim_mouse_hole_wall_climb_up", "Climb-up", near = NAILS[4], radius = 1)
+                locOp("grim_pendant_multi", "Take", near = PENDANT, radius = 3)
+                expectCarrying("grim_pendant")
+                expectNear(GrimTalesPendant.SOUTH_ROOM, radius = 1)
+
+                standAt(MIAZRQA.translate(0, -2), teleport = true)
+                talk("grim_miazrqa", at = MIAZRQA)
+                expectVarbit("grim_dwarfquest", GrimTalesPendant.PENDANT_GIVEN)
+                expectVarbit("grim_dwarf_vis", 1)
+                talk("grim_rupert", at = RUPERT)
+                expectCarrying("grim_helmet")
+            }
+        )
+    }
+
     private companion object {
         /** grim_sylas spawn, world-spawns 0_45_53_11_62. */
         val SYLAS = CoordGrid(2891, 3454, 0)
@@ -97,5 +154,20 @@ class GrimTalesPlaythroughTest {
         val PIPE = CoordGrid(2966, 3465, 0)
         val BEARD = CoordGrid(2968, 3464, 0)
         val WINDOW = CoordGrid(2968, 3467, 2)
+        /** Miazrqa (QH 2968,3473); the witch's basement piano (QH 2908,9870). */
+        val MIAZRQA = CoordGrid(2968, 3473, 0)
+        val PIANO = CoordGrid(2908, 9870, 0)
+        /** QH's five sets of nails and the pendant (2279,5555,3). */
+        val NAILS =
+            listOf(
+                CoordGrid(2282, 5543, 0),
+                CoordGrid(2268, 5520, 1),
+                CoordGrid(2270, 5515, 2),
+                CoordGrid(2283, 5530, 3),
+                CoordGrid(2284, 5542, 2),
+            )
+        val PENDANT = CoordGrid(2279, 5555, 3)
+        /** Rupert once freed, outside his tower (world spawn 0_46_54_26_17). */
+        val RUPERT = CoordGrid(2970, 3473, 0)
     }
 }
