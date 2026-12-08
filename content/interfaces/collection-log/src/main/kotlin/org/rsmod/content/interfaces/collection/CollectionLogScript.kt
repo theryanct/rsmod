@@ -174,9 +174,11 @@ constructor(
                 owned[id] = (owned[id] ?: 0) + obj.count
             }
         }
-        scan(inv)
-        scan(worn)
-        for (saved in invMap.values) scan(saved)
+        // `inv` and `worn` normally sit in invMap too: scan each inventory once (by identity).
+        val invs = java.util.IdentityHashMap<Any, Unit>()
+        for (saved in listOf(inv, worn) + invMap.values) {
+            if (invs.put(saved, Unit) == null) scan(saved)
+        }
         val obtained = collectionLog.obtained
         val added = ArrayList<String>()
         for ((id, count) in owned) {

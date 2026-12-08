@@ -30,13 +30,13 @@ class CollectionLogSyncTest {
             val hat = obj("trawler_reward_hat")
             client.clearOutgoing()
             eventBus.publish(ShopBoughtEvent(player, shopInv(), hat, 1))
-            advance(ticks = 1)
+            val first = collect(ticks = 1)
             assertTrue((player.collectionLog.obtained[hat.id] ?: 0) == 1) { "not logged: ${player.collectionLog.obtained}" }
-            assertTrue(unlockLines() == listOf(line(hat))) { "lines: ${unlockLines()}" }
+            assertTrue(unlockLines(first) == listOf(line(hat))) { "lines: ${unlockLines(first)}" }
             eventBus.publish(ShopBoughtEvent(player, shopInv(), hat, 1))
-            advance(ticks = 1)
+            val second = collect(ticks = 1)
             assertTrue(player.collectionLog.obtained[hat.id] == 2) { "count: ${player.collectionLog.obtained}" }
-            assertTrue(unlockLines().size == 1) { "a second buy re-announced: ${unlockLines()}" }
+            assertTrue(unlockLines(second).isEmpty()) { "a second buy re-announced: ${unlockLines(second)}" }
         }
 
     @Test
@@ -51,19 +51,19 @@ class CollectionLogSyncTest {
             player.inv[0] = InvObj(legs, 1)
             client.clearOutgoing()
             eventBus.publish(SessionStateEvent.Login(player))
-            advance(ticks = 6)
+            val lines = unlockLines(collect(ticks = 6))
             for (type in listOf(hat, top, legs)) {
-                assertTrue((player.collectionLog.obtained[type.id] ?: 0) == 1) { "${type.internalName} not synced" }
+                val count = player.collectionLog.obtained[type.id] ?: 0
+                assertTrue(count == 1) { "${type.internalName} synced as $count" }
             }
-            val lines = unlockLines()
             assertTrue(lines.toSet() == listOf(hat, top, legs).map { line(it) }.toSet() && lines.size == 3) {
                 "one line per item expected: $lines"
             }
             // A relog with nothing new: no lines, counts unchanged (raised to owned, never added).
             client.clearOutgoing()
             eventBus.publish(SessionStateEvent.Login(player))
-            advance(ticks = 6)
-            assertTrue(unlockLines().isEmpty()) { "second login re-announced: ${unlockLines()}" }
+            val again = unlockLines(collect(ticks = 6))
+            assertTrue(again.isEmpty()) { "second login re-announced: $again" }
             assertTrue(player.collectionLog.obtained[hat.id] == 1) { "count inflated: ${player.collectionLog.obtained}" }
         }
 
@@ -75,9 +75,9 @@ class CollectionLogSyncTest {
             VarPlayerIntMapSetter.set(player, option, POPUP_ONLY)
             client.clearOutgoing()
             eventBus.publish(ShopBoughtEvent(player, shopInv(), hat, 1))
-            advance(ticks = 2)
-            assertTrue(unlockLines().isEmpty()) { "chat line with popup-only: ${unlockLines()}" }
-            assertTrue(toasts() == 1) { "toasts: ${toasts()}" }
+            val sent = collect(ticks = 2)
+            assertTrue(unlockLines(sent).isEmpty()) { "chat line with popup-only: ${unlockLines(sent)}" }
+            assertTrue(toasts(sent) == 1) { "toasts: ${toasts(sent)}" }
         }
 
     @Test
@@ -87,8 +87,8 @@ class CollectionLogSyncTest {
             player.setFeature(Feature.CollectionLogPopup, true)
             client.clearOutgoing()
             eventBus.publish(ShopBoughtEvent(player, shopInv(), hat, 1))
-            advance(ticks = 2)
-            assertTrue(unlockLines().size == 1 && toasts() == 1) { "lines=${unlockLines()} toasts=${toasts()}" }
+            val sent = collect(ticks = 2)
+            assertTrue(unlockLines(sent).size == 1 && toasts(sent) == 1) { "lines=${unlockLines(sent)} toasts=${toasts(sent)}" }
         }
 
     private fun GameTestScope.obj(name: String): UnpackedObjType =
@@ -96,10 +96,23 @@ class CollectionLogSyncTest {
 
     private fun GameTestScope.shopInv(): Inventory = Inventory.create(player.inv.type)
 
-    private fun GameTestScope.unlockLines(): List<String> =
-        client.filterIsInstance<MessageGame>().map { it.message }.filter { it.startsWith(PREFIX) }
+    /**
+     * What the client got now and over the next [ticks]: `advance` clears the capture client
+     * before every tick, so a check after it only sees the last tick.
+     */
+    private fun GameTestScope.collect(ticks: Int): List<Any> {
+        val sent = ArrayList<Any>(client.outgoingMessages)
+        repeat(ticks) {
+            advance()
+            sent += client.outgoingMessages
+        }
+        return sent
+    }
 
-    private fun GameTestScope.toasts(): Int = client.filterIsInstance<RunClientScript>().count { it.id == NOTIFICATION_INIT }
+    private fun unlockLines(sent: List<Any>): List<String> =
+        sent.filterIsInstance<MessageGame>().map { it.message }.filter { it.startsWith(PREFIX) }
+
+    private fun toasts(sent: List<Any>): Int = sent.filterIsInstance<RunClientScript>().count { it.id == NOTIFICATION_INIT }
 
     private fun line(type: UnpackedObjType) = "$PREFIX<col=ef1020>${type.name}</col>"
 
