@@ -93,7 +93,7 @@ message = "The Chaos Elemental's madness strips away your equipment!"   # Author
 area = [[3236, 3900], [3290, 3950], 0]
 spawn = [3261, 3927, 0]
 spawn_mode = "world"
-safe_logout = [3261, 3905, 0]
+# No safe_logout: an open-field boss keeps the logout tile (Ryan's rule).
 reset = ["on_death", "on_logout"]
 cannon = false
 
