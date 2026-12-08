@@ -103,7 +103,9 @@ constructor(
             if (it.objType.id == RegicideObjs.cooked_rabbit.id) talkLazyGuard(it.npc) else mes("Nothing interesting happens.")
         }
         onOpLoc1(RegicideLocs.footprints_op) { followTracks() }
-        onOpLoc1(RegicideLocs.tar) { mes("You need a barrel to collect the tar in.") } // Authored (not Wiki).
+        onOpLoc1(RegicideLocs.tar) {
+            if (carries(RegicideObjs.barrel_empty)) fillTar() else mes("You need a barrel to collect the tar in.") // Authored (not Wiki).
+        }
         onOpLocU(RegicideLocs.tar, RegicideObjs.barrel_empty) { fillTar() }
         for (sulphur in RegicideLocs.sulphur) onOpLoc1(sulphur) { takeSulphur() }
         onOpLocU(RegicideLocs.still, RegicideObjs.barrel_tar) { distil() }
