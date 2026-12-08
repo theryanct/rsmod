@@ -172,7 +172,10 @@ class KourendDiaryHardTest {
     @Test
     fun GameTestState.`38 elite - defeat skotizo`() = task(KourendHardScript::class) {
         npcKilled("cata_boss", at = SKOTIZO, scripted = true) // no world spawn: the lair spawns him on entry
-        expectOnlyBit(38)
+        server("Kourend task varps == QH bit 38 only") { p ->
+            assertEquals(1L shl 38, AchievementDiaries().taskBits(p, DiaryRegion.Kourend), "bits")
+        }
+        expectVarbit("kourend_elite_count", 1)
     }
 
     @Test
