@@ -194,6 +194,9 @@ constructor(
                 diaries.complete(player, DiaryTask.DesertUzerTeak)
             }
             apeTeakStep(product.id)
+            // Morytania Medium: "Obtain some Bark from a Hollow tree." (any hollow tree: bark only
+            // comes from them.)
+            if (product.internalName == "bark") diaries.complete(player, DiaryTask.MorytaniaHollowBark)
             // Kourend & Kebos Medium: "Chop some Mahogany logs north of the Farming Guild." (the
             // cache's two mahoganytree placements there, 1235,3772 and 1239,3769; authored margin).
             if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {

@@ -58,4 +58,7 @@ internal object HerbloreVarBits : VarBitReferences() {
 
     /** Zogre Flesh Eaters' quest varbit (complete = 14): Sanfew serum needs it (Wiki). */
     val zogre = find("zogre")
+
+    /** In Aid of the Myreque's quest varbit (Quest Helper MYREQUE_2_QUEST): Guthix balance. */
+    val myreque_2_quest = find("myreque_2_quest")
 }

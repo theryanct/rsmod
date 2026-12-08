@@ -45,6 +45,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         for ((bone, _) in EctoObjs.meals) {
             onOpLocU(EctoLocs.loader, bone) { grindAll() }
         }
+        onOpLocU(EctoLocs.loader, EctoObjs.silver_bar) { grindSilver() }
         onOpLoc1(EctoLocs.grinder_handle) { grindAll() }
         onOpLoc1(EctoLocs.grinder) { grindAll() }
         onOpLoc1(EctoLocs.bin) { grindAll() }
@@ -57,6 +58,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
             when (val job = it.args) {
                 is EctoJob.Wind -> wind(job)
                 is EctoJob.Fill -> fillPot(job)
+                is EctoJob.Silver -> silverGround()
                 is EctoJob.Slime -> fillSlime(job.filled)
                 is EctoJob.Worship -> worship(job.worshipped)
             }
@@ -99,6 +101,25 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         invAdd(inv, job.meal)
         mes("You fill a pot with bonemeal.")
         loadHopper()
+    }
+
+    /**
+     * Wiki "Silver dust": a silver bar ground in the bone grinder (4 ticks manually, no pot).
+     * Simplified: loading and winding are one step per bar, repeated for every bar carried. The
+     * messages are authored (not Wiki).
+     */
+    private fun ProtectedAccess.grindSilver() {
+        if (invTotal(inv, EctoObjs.silver_bar) == 0) return
+        mes("You put a silver bar in the hopper and wind the handle.")
+        weakQueue(EctoQueues.repeat, SILVER_TICKS, EctoJob.Silver)
+    }
+
+    private fun ProtectedAccess.silverGround() {
+        if (invTotal(inv, EctoObjs.silver_bar) == 0) return
+        invDel(inv, EctoObjs.silver_bar)
+        invAdd(inv, EctoObjs.silver_dust)
+        mes("The silver bar is ground into dust.")
+        grindSilver()
     }
 
     /** One bucket per tick. */
@@ -166,6 +187,8 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
 
         class Slime(val filled: Int) : EctoJob()
 
+        data object Silver : EctoJob()
+
         class Worship(val worshipped: Int) : EctoJob()
     }
 
@@ -173,6 +196,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
         const val WORSHIP_MULTIPLIER = 4.0
         const val TOKENS_PER_WORSHIP = 5
         const val GRIND_TICKS = 2
+        const val SILVER_TICKS = 4
         const val WORSHIP_TICKS = 3
     }
 }
@@ -202,6 +226,8 @@ internal object EctoNpcs : NpcReferences() {
 
 internal object EctoObjs : ObjReferences() {
     val pot = find("pot_empty")
+    val silver_bar = find("silver_bar")
+    val silver_dust = find("silver_dust")
     val bucket = find("bucket_empty")
     val slime = find("bucket_ectoplasm")
     val ecto_token = find("ectotoken")

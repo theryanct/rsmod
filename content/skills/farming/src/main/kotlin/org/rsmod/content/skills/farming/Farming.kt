@@ -814,6 +814,10 @@ constructor(
         if (crop.key == "strawberry" && patch.key.startsWith("ardougne_veg")) {
             diaries.complete(player, DiaryTask.ArdyStrawberries)
         }
+        // Morytania Hard: "Harvest some Watermelon from the Allotment patch on Harmony Island."
+        if (crop.key == "watermelon" && patch.key == "veg_harmony") {
+            diaries.complete(player, DiaryTask.MorytaniaWatermelon)
+        }
         // Lumbridge & Draynor Hard: "Pick some Belladonna from the farming patch at Draynor Manor."
         if (crop.key == "belladonna" && patch.key == "belladonna_draynor") {
             diaries.complete(player, DiaryTask.LumbBelladonna)

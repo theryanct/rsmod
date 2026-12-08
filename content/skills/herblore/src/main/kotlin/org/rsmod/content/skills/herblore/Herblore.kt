@@ -91,6 +91,16 @@ constructor(
                 }
             }
         }
+        // Wiki "Guthix balance": garlic into a restore potion (unf), then silver dust, dose for dose
+        // (22 Herblore, 25 xp each step). Needs part of In Aid of the Myreque.
+        for (dose in 1..4) {
+            val restore = "${dose}dosestatrestore"
+            val unf = "burgh_unfinished_guthix_balance_$dose"
+            val unfRecipe = Recipe(unf, restore, GARLIC, GUTHIX_LEVEL, GUTHIX_XP, 2)
+            onOpHeldU(obj(restore), obj(GARLIC)) { if (knowsGuthixBalance()) selectMake(unfRecipe) }
+            val balance = Recipe("burgh_guthix_balance_$dose", unf, SILVER_DUST, GUTHIX_LEVEL, GUTHIX_XP, 2)
+            onOpHeldU(obj(unf), obj(SILVER_DUST)) { if (knowsGuthixBalance()) selectMake(balance) }
+        }
         onPlayerQueueWithArgs<MakeJob>(HerbloreQueues.make) { make(it.args) }
         onPlayerSoftTimer(AntifireTimers.tick) { Antifire.tick(player) }
         onPlayerSoftTimer(PotionTimers.divine) { Divine.tick(player) }
@@ -180,6 +190,16 @@ constructor(
         return false
     }
 
+    /**
+     * In Aid of the Myreque (`myreque_2_quest`) teaches the potion part-way through. The exact stage
+     * isn't on the Wiki; authored: from returning to the Hollows after Gadderanks (QH 280).
+     */
+    private fun ProtectedAccess.knowsGuthixBalance(): Boolean {
+        if (vars[HerbloreVarBits.myreque_2_quest] >= GUTHIX_STAGE) return true
+        mes("You need to have made progress in In Aid of the Myreque to make this potion.") // Authored (not Wiki).
+        return false
+    }
+
     private data class Recipe(
         val product: String,
         val first: String,
@@ -235,6 +255,12 @@ constructor(
             statAdvance(stats.herblore, recipe.xp * xpMods.get(player, stats.herblore))
         }
         spam("You put the ingredients in the vial and make ${name.lowercase()}.")
+        // Morytania Medium: "Mix a Guthix Balance potion while in Morytania." (the Snelm task's
+        // Morytania bounds, Crafting.kt: east of the Salve, surface and dungeons).
+        val moryAt = player.coords
+        if (recipe.product.startsWith("burgh_guthix_balance_") && moryAt.x in 3392..3903 && (moryAt.z in 3136..3583 || moryAt.z in 9536..9983)) {
+            diaries.complete(player, DiaryTask.MorytaniaGuthixBalance)
+        }
         // Kourend & Kebos Easy: "Create a Strength potion in the Lovakengj Pub." (The Deeper Lode,
         // Quest Helper's zone 1562-1569 x 3752-3765).
         val at = player.coords
@@ -399,6 +425,11 @@ constructor(
 
     private companion object {
         const val STRENGTH_POTION = "3dose1strength"
+        const val GARLIC = "garlic"
+        const val SILVER_DUST = "silver_dust"
+        const val GUTHIX_LEVEL = 22
+        const val GUTHIX_XP = 25.0
+        const val GUTHIX_STAGE = 280
         const val SUPER_DEFENCE = "3dose2defense"
 
         fun inFremennikProvince(x: Int, z: Int): Boolean =
