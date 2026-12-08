@@ -27578,6 +27578,9 @@ examine = 'A terrifying statue.'
 [[config]]
 npc = 'lotr_terror_dog_large'
 examine = 'A terrifying dog beast.'
+death_anim = 5627
+attack_anim = 5625
+defend_anim = 5626
 slayer_req = 40
 
 [[config]]
@@ -27600,6 +27603,9 @@ slayer_req = 40
 [[config]]
 npc = 'lotr_tran_razorlor_mutant'
 examine = 'I preferred him when he was human.'
+death_anim = 5619
+attack_anim = 5617
+defend_anim = 5618
 slayer_req = 40
 
 [[config]]
