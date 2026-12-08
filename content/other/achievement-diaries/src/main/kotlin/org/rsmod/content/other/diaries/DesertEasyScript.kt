@@ -92,6 +92,9 @@ constructor(
         if (npc.id == DesertNpcs.dust_devil.id && inSmokeDungeon(npc.coords) && wearsSlayerHelm(hero)) {
             diaries.complete(hero, DiaryTask.DesertDustDevil)
         }
+        // Desert Hard: "Defeat a Locust Rider with Keris." (Wiki note: the keris or a keris partisan
+        // only has to be wielded as it dies.)
+        if (npc.id in DesertNpcs.locust_riders && wieldsKeris(hero)) diaries.complete(hero, DiaryTask.DesertLocustRider)
     }
 
     private fun taken(player: Player, obj: Int, at: CoordGrid) {
@@ -105,6 +108,11 @@ constructor(
         fun inHive(c: CoordGrid): Boolean = c.level == 2 && c.x in 3454..3520 && c.z in 9473..9531
 
         fun inSmokeDungeon(c: CoordGrid): Boolean = c.level == 0 && c.x in 3166..3332 && c.z in 9344..9408
+
+        fun wieldsKeris(player: Player): Boolean {
+            val weapon = player.worn[Wearpos.RightHand.slot] ?: return false
+            return weapon.id in DesertObjs.kerises
+        }
 
         fun wearsSlayerHelm(player: Player): Boolean {
             val hat = player.worn[Wearpos.Hat.slot] ?: return false
@@ -182,6 +190,9 @@ internal object DesertNpcs : NpcReferences() {
     private val kq_airborne = find("kalphite_flyingqueen")
     val kalphite_queen: Set<Int> by lazy { setOf(kq_crawling.id, kq_airborne.id) }
     val dust_devil = find("slayer_dustdevil")
+    private val riders =
+        listOf(find("contact_locust_lance"), find("contact_locust_bow"), find("contact_locust_lance_b"), find("contact_locust_bow_b"))
+    val locust_riders: Set<Int> by lazy { riders.map { it.id }.toSet() }
     val desert_lizards =
         listOf(find("slayer_lizard_large1_green"), find("slayer_lizard_large2_sandy"), find("slayer_lizard_large3_sandy"))
 }
@@ -197,5 +208,9 @@ internal object DesertObjs : ObjReferences() {
     private val helm_variants =
         listOf("", "_black", "_green", "_red", "_purple", "_turquoise", "_hydra", "_twisted", "_jad", "_verzik", "_zuk", "_araxyte", "_hooded")
     private val helms = helm_variants.flatMap { listOf(find("slayer_helm$it"), find("slayer_helm_i$it")) }
+    private val keris_types =
+        listOf("contact_keris", "contact_keris_p", "contact_keris_p+", "contact_keris_p++", "keris_partisan",
+            "keris_partisan_breach", "keris_partisan_corruption", "keris_partisan_sun", "keris_partisan_amascut").map { find(it) }
+    val kerises: Set<Int> by lazy { keris_types.map { it.id }.toSet() }
     val slayer_helms: Set<Int> by lazy { helms.map { it.id }.toSet() }
 }

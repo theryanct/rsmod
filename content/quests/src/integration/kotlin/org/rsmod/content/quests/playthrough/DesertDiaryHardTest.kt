@@ -57,6 +57,17 @@ class DesertDiaryHardTest {
     }
 
     @Test
+    fun GameTestState.`31 a locust rider killed while wielding a keris`() = task {
+        npcKilled("contact_locust_lance", at = SMOKE_DUNGEON)
+        expectBits(0L)
+        setLevel("attack", 50)
+        give("contact_keris")
+        wear("contact_keris")
+        npcKilled("contact_locust_lance", at = SMOKE_DUNGEON)
+        expectBits(1L shl 31)
+    }
+
+    @Test
     fun GameTestState.`jarr gives desert amulet 3 once every hard task is done`() = task {
         server("every Desert Easy, Medium and Hard task done") { p ->
             val diaries = AchievementDiaries()
