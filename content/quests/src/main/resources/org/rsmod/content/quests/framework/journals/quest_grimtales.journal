@@ -12,7 +12,7 @@ req	Level 52 Herblore
 req	Level 58 Thieving
 req	Level 59 Agility
 req	Level 71 Woodcutting
-step	1	0	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Sylas</col> by the POH portal in Taverley.</col>
 step	2	10	Quick guide step 2
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
