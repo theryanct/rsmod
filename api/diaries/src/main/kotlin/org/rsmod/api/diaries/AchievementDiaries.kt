@@ -209,6 +209,8 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.VarrockChurchYew to 11,
                 // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
                 DiaryTask.LumbAmuletOfPower to 16,
+                // Morytania Hard: mahogany chopped on Mos Le'Harmless, then burnt there (part mask).
+                DiaryTask.MorytaniaMahogany to 20,
             )
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
@@ -657,6 +659,24 @@ public enum class DiaryTask(
     MorytaniaFeverSpider(DiaryRegion.Morytania, DiaryTier.Medium, 20, "Kill a Fever Spider on Braindeath Island."),
     MorytaniaEctophial(DiaryRegion.Morytania, DiaryTier.Medium, 21, "Use an ectophial to return to Port Phasmatys."),
     MorytaniaGuthixBalance(DiaryRegion.Morytania, DiaryTier.Medium, 22, "Mix a Guthix Balance potion while in Morytania."),
+    // Morytania Hard (Wiki order and text; real bits 23-30 and 33-34 per Quest Helper MorytaniaHard).
+    MorytaniaKharyrll(DiaryRegion.Morytania, DiaryTier.Hard, 23, "Enter the Kharyrll Portal in your POH."),
+    MorytaniaAdvancedSpikes(DiaryRegion.Morytania, DiaryTier.Hard, 24, "Climb up the advanced spike chain within Slayer Tower."),
+    MorytaniaWatermelon(DiaryRegion.Morytania, DiaryTier.Hard, 25, "Harvest some Watermelon from the Allotment patch on Harmony Island."),
+    MorytaniaMahogany(DiaryRegion.Morytania, DiaryTier.Hard, 26, "Chop and burn some mahogany logs on Mos Le'Harmless."),
+    MorytaniaTempleTrek(DiaryRegion.Morytania, DiaryTier.Hard, 27, "Complete a temple trek with a hard companion."),
+    MorytaniaCaveHorror(DiaryRegion.Morytania, DiaryTier.Hard, 28, "Kill a Cave Horror."),
+    MorytaniaBittercap(DiaryRegion.Morytania, DiaryTier.Hard, 29, "Harvest some Bittercap Mushrooms from the patch in Canifis."),
+    MorytaniaPietyAltar(DiaryRegion.Morytania, DiaryTier.Hard, 30, "Pray at the Altar of Nature with Piety activated."),
+    MorytaniaSalveBridge(DiaryRegion.Morytania, DiaryTier.Hard, 33, "Use the shortcut to get to the bridge over the Salve."),
+    MorytaniaAbandonedMithril(DiaryRegion.Morytania, DiaryTier.Hard, 34, "Mine some Mithril ore in the Abandoned Mine."),
+    // Morytania Elite (Wiki order and text; real bits 35-40 per Quest Helper MorytaniaElite).
+    MorytaniaBareHandShark(DiaryRegion.Morytania, DiaryTier.Elite, 35, "Catch a shark in Burgh de Rott with your bare hands."),
+    MorytaniaCremateShade(DiaryRegion.Morytania, DiaryTier.Elite, 36, "Cremate any Shade remains on a Magic or Redwood pyre."),
+    MorytaniaFertilizeHerb(DiaryRegion.Morytania, DiaryTier.Elite, 37, "Fertilize the Morytania herb patch using Lunar Magic."),
+    MorytaniaBlackDhideBody(DiaryRegion.Morytania, DiaryTier.Elite, 38, "Craft a Black dragonhide body in Canifis bank."),
+    MorytaniaAbyssalDemon(DiaryRegion.Morytania, DiaryTier.Elite, 39, "Kill an Abyssal demon in the Slayer Tower."),
+    MorytaniaBarrowsSet(DiaryRegion.Morytania, DiaryTier.Elite, 40, "Loot the Barrows chest while wearing any complete barrows set."),
     // Desert Easy (Wiki order; real bits 1-11 per Quest Helper DesertEasy).
     DesertWarbler(DiaryRegion.Desert, DiaryTier.Easy, 1, "Catch a Golden Warbler."),
     DesertClay(DiaryRegion.Desert, DiaryTier.Easy, 2, "Mine 5 clay in the north-eastern desert."),

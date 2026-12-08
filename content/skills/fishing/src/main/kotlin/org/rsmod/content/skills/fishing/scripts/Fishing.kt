@@ -254,6 +254,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_anchovies && c.x in 3264..3327 && c.z in 3136..3199) {
                 diaries.complete(player, DiaryTask.LumbAnchovies)
             }
+            // Morytania Elite: "Catch a shark in Burgh de Rott with your bare hands." (the
+            // 0_54_49_memberfish spots, map square 54_49).
+            if (method == FishingMethod.BarehandShark && catch.fish == fishing_objs.raw_shark && c.x in 3456..3519 && c.z in 3136..3199) {
+                diaries.complete(player, DiaryTask.MorytaniaBareHandShark)
+            }
             // Lumbridge & Draynor Medium: "Catch some Salmon in Lumbridge." (authored bounds: the
             // River Lum rod spots east of the castle, 3225-3250 x 3230-3260).
             if (catch.fish == fishing_objs.raw_salmon && c.x in 3225..3250 && c.z in 3230..3260) {

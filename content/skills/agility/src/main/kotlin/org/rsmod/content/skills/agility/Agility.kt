@@ -280,6 +280,14 @@ constructor(
         }
         // Lumbridge & Draynor Hard: "Squeeze past the jutting wall on your way to the cosmic altar."
         if ("fairy_sc_juttingwall" in shortcut.locs) diaries.complete(player, DiaryTask.LumbJuttingWall)
+        // Morytania Hard: "Use the shortcut to get to the bridge over the Salve." (either railing)
+        if (shortcut.locs.any { it.startsWith("morytania_railing_sc_fence") }) {
+            diaries.complete(player, DiaryTask.MorytaniaSalveBridge)
+        }
+        // Morytania Hard: "Climb up the advanced spike chain within Slayer Tower." (up to floor 2)
+        if ("slayertower_sc_chainbottom" in shortcut.locs && end.level == 2) {
+            diaries.complete(player, DiaryTask.MorytaniaAdvancedSpikes)
+        }
         // Varrock Hard: "Squeeze through the obstacle pipe in Edgeville dungeon." (either way)
         if ("varrock_dungeon_pipe_sc" in shortcut.locs) diaries.complete(player, DiaryTask.VarrockObstaclePipe)
         // Kandarin Easy: "Cross the Coal truck log shortcut." (2598-2603,3477, either way)
@@ -344,7 +352,9 @@ constructor(
     private fun ProtectedAccess.resolve(target: Target): CoordGrid =
         CoordGrid(target.x ?: player.coords.x, target.z ?: player.coords.z, target.level)
 
-    private fun distance(a: CoordGrid, b: CoordGrid): Int = abs(a.x - b.x) + abs(a.z - b.z)
+    // A side on another floor (the Slayer Tower chains) is never the near side.
+    private fun distance(a: CoordGrid, b: CoordGrid): Int =
+        abs(a.x - b.x) + abs(a.z - b.z) + if (a.level != b.level) OTHER_FLOOR else 0
 
     private companion object {
         /** Marks of grace stay on the course for about ten minutes. */
@@ -355,6 +365,7 @@ constructor(
          * in another map square has no row and must not move the player across the map).
          */
         const val MAX_REACH = 12
+        const val OTHER_FLOOR = 1000
         /** North of the Stronghold rocks' rockfalloff: the bottom rock (2489,3520) side. */
         const val GNOME_ROCKS_BOTTOM_Z = 3518
 
@@ -370,6 +381,8 @@ constructor(
          */
         val AP_REACH =
             mapOf(
+                // Salve railing: used back from the path at 3427,3477, across the bank (CI 48003631521).
+                "morytania_railing_sc_fence_1" to 4,
                 "rooftops_kharid_bamboo_tree_top" to 2,
                 "rooftops_varrock_wallswing" to 3,
                 "rooftops_pollnivneach_marketstall" to 3,

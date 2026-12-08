@@ -201,6 +201,7 @@ constructor(
                 if (product.id == HardwoodObjs.mahogany_logs.id) diaries.complete(player, DiaryTask.KaramjaMahogany)
             }
             apeMahoganyStep(product.id)
+            mosMahoganyStep(product.id)
             seersYewStep(product.id)
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
@@ -279,6 +280,20 @@ constructor(
      * island (Quest Helper WesternHard's apeAtoll zone, 2687-2817 x 2686-2814; its mahoganytree at
      * 2718,2710); burning mahogany there (Firemaking) completes it.
      */
+    /**
+     * Morytania Hard: "Chop and burn some mahogany logs on Mos Le'Harmless." Step 1, mahogany cut on
+     * the island (Quest Helper MorytaniaHard's mos zone, 3642-3855 x 2924-3077, levels 0-1); burning
+     * mahogany there (Firemaking) completes it.
+     */
+    private fun ProtectedAccess.mosMahoganyStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.mahogany_logs.id || c.level !in 0..1 || c.x !in 3642..3855 || c.z !in 2924..3077) return
+        val task = DiaryTask.MorytaniaMahogany
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
     private fun ProtectedAccess.apeMahoganyStep(logs: Int) {
         val c = player.coords
         if (logs != objs.mahogany_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
