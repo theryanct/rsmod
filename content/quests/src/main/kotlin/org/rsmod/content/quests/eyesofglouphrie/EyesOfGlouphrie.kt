@@ -264,6 +264,8 @@ constructor(
 
     /** Brimstail's disc hand-outs: the transcript's two, then three random (no circles, no red). */
     private fun ProtectedAccess.brimstailDiscs() {
+        // His post-quest seed hand-out (brimstail.dialogue) is a blank action too: no discs there.
+        if (state !in REPAIRED..PANEL_TOLD) return
         if (state == REPAIRED) {
             invAddOrDrop(objRepo, EogObjs.red_square)
             invAddOrDrop(objRepo, EogObjs.yellow_triangle)
