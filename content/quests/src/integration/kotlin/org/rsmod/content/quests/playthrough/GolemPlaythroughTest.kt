@@ -41,6 +41,8 @@ class GolemPlaythroughTest {
                 expectVarbit("golem_head_open", 1)
                 useOnNpc("golem_program", "golem_golem")
                 expectComplete()
+                // Finished the normal way, the golem_clay completion var already holds (repaired).
+                expectVarbit("golem_clay", 4)
                 expectNotCarrying("golem_program")
                 expectVarbit("golem_head_open", 0)
             }

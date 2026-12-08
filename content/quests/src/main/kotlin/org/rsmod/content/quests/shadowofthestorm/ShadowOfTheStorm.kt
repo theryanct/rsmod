@@ -92,6 +92,7 @@ constructor(
     private val spawns: TempSpawns,
     private val xpMods: XpModifiers,
     private val random: GameRandom,
+    private val golemHooks: GolemHooks,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(ShadowOfTheStorm::class.java, "shadow_of_the_storm") }
     private val speakers by lazy {
@@ -146,9 +147,9 @@ constructor(
                 register(npcTypes, golem, SHADOW_OF_THE_STORM, wants = { state in STARTED until COMPLETE }) { talkGolem(it) }
             }
         }
-        GolemHooks.implementOnGolem = { npc -> reprogramGolem(npc) }
-        GolemHooks.enteredThroneRoom = { enteredThroneRoom() }
-        GolemHooks.leftThroneRoom = { leftThroneRoom() }
+        golemHooks.implementOnGolem = { npc -> reprogramGolem(npc) }
+        golemHooks.enteredThroneRoom = { enteredThroneRoom() }
+        golemHooks.leftThroneRoom = { leftThroneRoom() }
         FurnaceHooks.register { access, used -> access.smeltSigil(used) }
         // Handing a sigil over is the same as talking to them about the ritual.
         onOpNpcU(SotsNpcs.reen, SotsObjs.sigil) { talkReen(it.npc) }
@@ -225,9 +226,16 @@ constructor(
         conditions: Map<String, () -> Boolean> = emptyMap(),
         options: Map<String, suspend () -> Unit> = emptyMap(),
         boxes: Map<String, suspend () -> Boolean> = emptyMap(),
+        actions: Map<String, suspend () -> Unit> = emptyMap(),
     ) {
         val hooks =
-            SimpleQuestHooks(conditions = conditions, options = options, boxes = boxes, rewrites = { rewrite(it) })
+            SimpleQuestHooks(
+                conditions = conditions,
+                options = options,
+                boxes = boxes,
+                actions = actions,
+                rewrites = { rewrite(it) },
+            )
         runQuestSection(npc, dialogue, title, hooks, speakers)
     }
 
@@ -354,6 +362,7 @@ constructor(
                     npc,
                     "Talking to Evil Dave (3)",
                     options = mapOf("You've got to get back to the throne room!" to { daveReturns() }),
+                    actions = END_ON_OTHER,
                 )
             state < SECOND_RITUAL -> section(npc, "Talking to Evil Dave inside the throne room")
             state == SECOND_RITUAL -> section(npc, "Evil Dave (2)")
@@ -446,6 +455,7 @@ constructor(
             state == BOOK_SHOWN -> {
                 section(npc, "Talking to Matthew again after showing him the book")
                 setState(RITUAL)
+                rebuildCast(player)
                 section(spawns.active(player, "denath"), "Performing the ritual")
             }
             state == RITUAL -> section(npc, "Talking to Matthew")
@@ -477,7 +487,10 @@ constructor(
                             "With a demonic sigil but without Silverlight:" to { sigil && !sword },
                             "With a demonic sigil and Silverlight:" to { sigil && sword },
                         ),
-                    options = mapOf("Yes." to { if (sigil && sword) setState(SECOND_RITUAL) }),
+                    options = mapOf("Yes." to { if (sigil && sword) {
+                                setState(SECOND_RITUAL)
+                                rebuildCast(player)
+                            } }),
                 )
             }
             else -> section(npc, "Matthew (2)")
@@ -562,8 +575,9 @@ constructor(
                     npc,
                     "Talking to the clay golem (2)",
                     options = mapOf("I could just reprogram you again." to { setVarbit(SotsVarBits.convinced_golem, GOLEM_REFUSED) }),
+                    actions = END_ON_OTHER,
                 )
-            GOLEM_REFUSED -> section(npc, "Talking to the clay golem (2)")
+            GOLEM_REFUSED -> section(npc, "Talking to the clay golem (2)", actions = END_ON_OTHER)
             else -> {
                 // The transcript records the conversation twice; the second copy carries the branches.
                 val nodes = dialogue.section("Talking to the golem after reprogramming").drop(GOLEM_REPEAT)
@@ -840,7 +854,7 @@ constructor(
             spawns.spawn(
                 player,
                 key,
-                npcTypes[spot.type()],
+                spot.type(),
                 spot.at,
                 CAST_TICKS,
                 attack = attack,
@@ -856,6 +870,9 @@ constructor(
     private class CastSpot(val type: () -> NpcType, val at: CoordGrid)
 
     companion object {
+        /** Their menus' answers all end in `other` (back to the same menu): end the talk instead. */
+        private val END_ON_OTHER: Map<String, suspend () -> Unit> = mapOf("other" to {})
+
         private const val STARTED = 10
         private const val INFILTRATE = 20
         private const val JOINED = 30

@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.golem
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
@@ -70,6 +71,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val random: GameRandom,
     private val diaries: AchievementDiaries,
+    private val hooks: GolemHooks,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TheGolem::class.java, "the_golem") }
 
@@ -103,7 +105,7 @@ constructor(
         onLocOpLabel(locTypes, GolemLocs.door_open, "Enter") { enterPortal() }
         onLocOpLabel(locTypes, GolemLocs.demon_portal, "Enter") {
             telejump(PORTAL_BACK)
-            GolemHooks.leftThroneRoom?.invoke(this)
+            hooks.leftThroneRoom?.invoke(this)
         }
         // The alcoves are multilocs (statuette facing right / left, or empty); the base loc says which.
         for (child in GolemLocs.statue_children) {
@@ -330,7 +332,7 @@ constructor(
         }
         runQuestSection(null, dialogue, "Entering the portal")
         telejump(THRONE_ROOM)
-        GolemHooks.enteredThroneRoom?.invoke(this)
+        hooks.enteredThroneRoom?.invoke(this)
     }
 
     /* The program */
@@ -400,7 +402,7 @@ constructor(
 
     private suspend fun ProtectedAccess.openHead(npc: Npc) {
         // Shadow of the Storm reprograms the golem again (it answers only while it wants to).
-        GolemHooks.implementOnGolem?.let { hook -> if (hook(this, npc)) return }
+        hooks.implementOnGolem?.let { hook -> if (hook(this, npc)) return }
         if (state < NEEDS_PROGRAM) {
             runQuestSection(npc, dialogue, "Using the strange implement on the Golem without the new instructions", speakers = speakers)
             return
@@ -479,9 +481,11 @@ constructor(
 /**
  * Later quests in Uzer (Shadow of the Storm) share The Golem's bindings: one op handler per id, so
  * they hook in here instead of binding again. Unset (or answering false), The Golem behaves exactly
- * as without them. Each script's startup sets its own (the latest loaded wins).
+ * as without them. A per-world singleton (injected, like TempSpawns): a static object would let
+ * another test world's script take the hooks over.
  */
-object GolemHooks {
+@Singleton
+class GolemHooks @Inject constructor() {
     /** Runs first when the strange implement is used on the golem; true = handled. */
     @Volatile var implementOnGolem: (suspend ProtectedAccess.(Npc) -> Boolean)? = null
 

@@ -142,7 +142,7 @@ class ShadowOfTheStormPlaythroughTest {
     private fun PlaythroughBuilder.enterThroneRoom() {
         standAt(UZER_SQUARE, teleport = true)
         locOp("golem_insidestairs_top", "Climb-down", near = BADDEN, radius = 8)
-        locOp("golem_portal", "Enter", near = PORTAL, radius = 3)
+        locOp("golem_demon_door", "Enter", near = PORTAL, radius = 8)
     }
 
     private companion object {
