@@ -144,6 +144,11 @@ jobs:
       - name: Runtime quest npc spawn check
         run: python3 -I tools/quest-check/runtime_npc_spawns.py
 
+      # Every npc a script binds a click to (onOpNpcN, QuestTalk, team reward shops) must have a
+      # spawn. Ryan 2026-12-07: Lanthus had a Trade shop but stood nowhere. Baseline = old misses.
+      - name: Bound npc spawn check
+        run: python3 -I tools/quest-check/bound_npc_spawns.py
+
       # Loc handlers / playthrough steps must target an op the client can click (the cache loc's
       # ops, multiloc children included). World 2026-12-06: Merlin's star op was unclickable.
       - name: Loc clickable check
