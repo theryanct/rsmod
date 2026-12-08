@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dig.DigSpots
@@ -47,6 +49,7 @@ import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -88,6 +91,7 @@ constructor(
     private val bus: EventBus,
     private val locRepo: LocRepository,
     private val players: PlayerList,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Brothers raised for each player this run (despawned when he leaves or logs out). */
     private val raised = HashMap<Int, MutableMap<Brother, Npc>>()
@@ -204,6 +208,20 @@ constructor(
         VarPlayerIntMapSetter.set(player, BarrowsVarBits.chest_open, 0)
     }
 
+    /**
+     * One brother's helm, body, legs and weapon worn, any charge (`_100`..`_0`) or Ahrim's ornament
+     * versions; broken pieces can't be worn.
+     */
+    private fun ProtectedAccess.wearsBarrowsSet(): Boolean {
+        val slots = listOf(Wearpos.Hat, Wearpos.Torso, Wearpos.Legs, Wearpos.RightHand)
+        val names = slots.map { slot -> player.worn[slot.slot]?.let { objTypes[it].internalName } ?: return false }
+        return BARROWS_BROTHERS.any { brother ->
+            listOf("head", "body", "legs", "weapon").zip(names).all { (piece, name) ->
+                Regex("barrows_${brother}_$piece(_ornament)?(_[0-9]+)?").matches(name ?: "")
+            }
+        }
+    }
+
     private fun ProtectedAccess.searchChest() {
         val tunnel = tunnelBrother(player)
         if (tunnel != null && raised[player.uid.packed]?.get(tunnel)?.let(::alive) == true) {
@@ -226,6 +244,8 @@ constructor(
         val chests = player.vars[BarrowsVarps.total_chests] + 1
         VarPlayerIntMapSetter.set(player, BarrowsVarps.total_chests, chests)
         mes("Your Barrows chest count is: <col=ff0000>$chests</col>.")
+        // Morytania Elite: "Loot the Barrows chest while wearing any complete barrows set."
+        if (wearsBarrowsSet()) diaries.complete(player, DiaryTask.MorytaniaBarrowsSet)
         endRun(player)
     }
 
@@ -444,6 +464,7 @@ constructor(
         c.x in 3520..3590 && c.z in 9660..9730 && (c.level == 0 || c.level == 3)
 
     private companion object {
+        val BARROWS_BROTHERS = listOf("ahrim", "dharok", "guthan", "karil", "torag", "verac")
         val DOOR = Regex("barrows_door_([a-p]|unlocked)_[lr]")
         val TUNNEL_X = 3520..3583
         val TUNNEL_Z = 9664..9727

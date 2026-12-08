@@ -143,6 +143,15 @@ constructor(
      * Western Medium: "Chop and burn some teak logs on Ape Atoll." Step 2: teak burnt on the island
      * (Quest Helper's apeAtoll zone, 2687-2817 x 2686-2814) after teak was cut there (Woodcutting).
      */
+    /** Morytania Hard: mahogany burnt on Mos Le'Harmless after step 1 (Woodcutting) completes it. */
+    private fun ProtectedAccess.mosMahoganyDiary(log: ObjType) {
+        if (log != firemaking_objs.mahogany_logs) return
+        val c = player.coords
+        if (c.level !in 0..1 || c.x !in 3642..3855 || c.z !in 2924..3077) return
+        val task = DiaryTask.MorytaniaMahogany
+        if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
+    }
+
     private fun ProtectedAccess.apeTeakDiary(log: ObjType) {
         val task =
             when (log) {
@@ -192,6 +201,7 @@ constructor(
         fremennikOakDiary(job.log.obj)
         taverleyWillowDiary(job.log.obj)
         apeTeakDiary(job.log.obj)
+        mosMahoganyDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
 
@@ -303,6 +313,7 @@ constructor(
         fremennikOakDiary(log.obj)
         taverleyWillowDiary(log.obj)
         apeTeakDiary(log.obj)
+        mosMahoganyDiary(log.obj)
         resetAnim()
         stepAwayFromFire(tile)
         if (job.bowLesson) finishBowLesson(log)

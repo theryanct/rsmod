@@ -3,6 +3,8 @@ package org.rsmod.content.quests.shadesofmortton
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -62,6 +64,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private class Pyre(val log: PyreLog, var remains: Int)
 
@@ -221,6 +224,11 @@ constructor(
         val (obj, count) = pyreReward(remains)
         val stand = STANDS.minByOrNull { it.chebyshevDistance(loc.coords) } ?: loc.coords
         objRepo.add(obj, stand, REWARD_TICKS, receiver = player, count = count)
+        // Morytania Elite: "Cremate any Shade remains on a Magic or Redwood pyre."
+        val pyreObj = pyre.log.pyre()
+        if (pyreObj.id == SmObjs.magic_pyre.id || pyreObj.id == SmObjs.redwood_pyre.id) {
+            diaries.complete(player, DiaryTask.MorytaniaCremateShade)
+        }
         if (player.questState(SHADES_OF_MORTTON) == REMAINS_ON_PYRE) player.setQuestState(SHADES_OF_MORTTON, BURNED)
     }
 

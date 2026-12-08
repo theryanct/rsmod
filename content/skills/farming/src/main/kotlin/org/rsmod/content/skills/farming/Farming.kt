@@ -799,6 +799,10 @@ constructor(
         } else if (actionDelay == mapClock) {
             invAddGathered(produce)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
+            // Morytania Hard: "Harvest some Bittercap Mushrooms from the patch in Canifis."
+            if (patch.key == "mushroom_canifis" && crop.key == "bittercap") {
+                diaries.complete(player, DiaryTask.MorytaniaBittercap)
+            }
             // Wiki "Magic secateurs": +10% chance to save a life on herbs, allotments and hops
             // (worn or in the inventory).
             val secateurs = patch.kind in SECATEURS_KINDS && hasMagicSecateurs()
