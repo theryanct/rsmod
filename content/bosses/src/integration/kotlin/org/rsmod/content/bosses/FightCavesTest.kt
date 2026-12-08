@@ -116,7 +116,8 @@ class FightCavesTest {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(ENTRANCE.translate(dx, dz))
         val type = findLocTypes { it.internalName == "tzhaar_fightcave_wall_entrance" }.first()
         val loc = placeMapLoc(ENTRANCE, type)
-        player.placeAt(ENTRANCE.translate(1, 1))
+        // South of the loc's footprint (placeMapLoc adds its collision).
+        player.placeAt(ENTRANCE.translate(0, -1))
         when (type.op.indexOfFirst { it.equals("Enter", ignoreCase = true) } + 1) {
             1 -> player.opLoc1(loc)
             2 -> player.opLoc2(loc)
