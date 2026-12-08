@@ -260,3 +260,15 @@ shortcut	dwarf_mines_sc_wall_crack	42	0	human_doublepipesqueeze	4	3028,9806,0	30
 # 2409,4401, 9.9 xp, Lost City). Lumbridge & Draynor Hard. Sides from the cache map's open path tiles (confirm in-game).
 shortcut	fairy_sc_juttingwall	46	9.9	railing_squeeze	3	2400,4402,0	2400,4404,0	varp:zanaris>=6:Lost City
 shortcut	fairy_sc_juttingwall	66	9.9	railing_squeeze	3	2409,4400,0	2409,4402,0	varp:zanaris>=6:Lost City
+# Dorgesh-Kaan Agility Course, Agility route (Wiki "Dorgesh-Kaan Agility Course": 70 Agility, Death to the Dorgeshuun;
+# cable walk 25, cable swing 22, monkey bars 25, jutting wall 7.5, tunnel 7.5). Two-way: the parts loop runs it out and
+# back. Ends from the rev-237 map locs + the Wiki route map (confirm in game). Turgall, the parts, the pylons and the
+# delivery bonus are dorgesh/DorgeshCourse.kt. Not built: falls (and broken parts), teleports breaking parts, light source.
+shortcut	dorgesh_cablebalance_start	70	25	human_walk_logbalance	9	2721,5241,3	2721,5230,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_rope_swing	70	22	human_ropeswing_long	4	2728,5228,3	2737,5228,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2740,5225,3	2740,5214,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_rope_swing	70	22	human_ropeswing_long	4	2737,5215,3	2727,5215,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_cave_juttingwall	70	7.5	railing_squeeze	3	2721,5215,3	2721,5213,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_pipe_agility2	70	7.5	human_doublepipesqueeze	4	2721,5207,3	2721,5205,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_cablebalance_start	70	25	human_walk_logbalance	9	2720,5205,3	2720,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2718,5194,3	2707,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun

@@ -26,6 +26,9 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.agility.AgilityData.Obstacle
 import org.rsmod.content.skills.agility.AgilityData.Shortcut
 import org.rsmod.content.skills.agility.AgilityData.Target
+import org.rsmod.content.skills.agility.dorgesh.DorgeshState
+import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegAllowed
+import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegCrossed
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
@@ -265,10 +268,14 @@ constructor(
             mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
             return
         }
+        val dorgesh = shortcut.locs.any { it in DorgeshState.COURSE_LOCS }
+        // Dorgesh-Kaan Agility Course: delicate parts only go by the grapple route.
+        if (dorgesh && !agilityLegAllowed()) return
         val a = resolve(shortcut.sideA)
         val b = resolve(shortcut.sideB)
         val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
         move(shortcut.anim, shortcut.ticks, end, climb = false)
+        if (dorgesh) agilityLegCrossed()
         if (shortcut.xp > 0) {
             statAdvance(stats.agility, shortcut.xp * xpMods.get(player, stats.agility))
         }
