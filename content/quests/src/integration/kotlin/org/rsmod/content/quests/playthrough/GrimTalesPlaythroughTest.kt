@@ -161,6 +161,9 @@ class GrimTalesPlaythroughTest {
                 locOp("grim_beanstalk_multi", "Climb", near = MOUND, radius = 2)
                 expectNear(GrimTalesBeanstalk.CLOUD_LANDING, radius = 3)
                 expectNpc("grim_glod", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
+                // His first swing calls on the gods for Attack and Strength (Transcript).
+                idle(12)
+                expectMessage("Glod appears to have more Strength and Attack power than before!")
                 killSpawned("grim_glod", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
                 expectVarbit("grim_giant_dead", 1)
                 pickUp("grim_golden_goblin", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
