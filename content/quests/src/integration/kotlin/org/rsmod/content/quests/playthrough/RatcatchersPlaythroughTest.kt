@@ -108,13 +108,14 @@ class RatcatchersPlaythroughTest {
         runPlaythrough(
             playthrough(RATCATCHERS, Ratcatchers::class, RatcatchersMansion::class, GertrudesCat::class, Pets::class) {
                 completeOtherQuest(GERTRUDES_CAT)
-                setVarbit("ratcatch_var", RatcatchersMansion.DIRECTED)
+                setVarbit("ratcatch_var", Ratcatchers.SENT_TO_JIMMY)
                 setVarbit("vc_raton_off1", 1)
                 give(CAT)
-                give("ratcatchers_party_directions")
                 standAt(JIMMY.translate(0, -1), teleport = true)
                 heldOp(CAT, "Drop", expectDialogue = false)
                 idle(2)
+                talk("vc_jimmy_dazzler", at = JIMMY)
+                expectState(RatcatchersMansion.DIRECTED)
                 heldOp("ratcatchers_party_directions", "Read", options = listOf("Follow the directions to the house."))
                 idle(2)
                 // On the south-west guard's own tile (his first stop): seen without a line-of-sight

@@ -131,6 +131,7 @@ constructor(
                 if (state != RATS_CHARMED) return
                 if (overgrown != null && overgrown.first in inv) {
                     invDel(inv, overgrown.first, 1)
+                    // inline-rewards: allow the carried overgrown cat becomes a wily cat (a form change, not a reward)
                     invAdd(inv, overgrown.second, 1)
                 }
                 completeQuest(RATCATCHERS)
