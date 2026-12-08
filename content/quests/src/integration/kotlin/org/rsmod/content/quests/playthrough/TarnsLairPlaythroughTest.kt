@@ -53,6 +53,10 @@ class TarnsLairPlaythroughTest {
                 locOp("lotr_ruins_door_30", "Enter", near = DOOR_30, radius = 1, expectDialogue = true)
                 expectState(TarnsLair.ENTERED)
                 killSpawned("lotr_tran_razorlor_mutant", near = TarnsLair.TARN_AT)
+                // The runner's mid-quest relog ends the fight (a logout puts you back at his door);
+                // back in, the slain mutant's ghost is waiting.
+                standAt(TarnsLair.OUTSIDE_TARN, teleport = true)
+                locOp("lotr_ruins_door_30", "Enter", near = DOOR_30, radius = 1)
                 killSpawned(
                     "lotr_tran_razorlor_ghost",
                     near = TarnsLair.TARN_AT,
@@ -102,11 +106,21 @@ class TarnsLairPlaythroughTest {
                 server("a searched spike doesn't fire") { player -> before = player.hitpoints }
                 standAt(UNSEARCHED.translate(-1, 0), teleport = true)
                 idle(2)
+                var slot = -1
+                server("slot before the spike") { player -> slot = player.slotId }
                 standAt(UNSEARCHED, teleport = true)
-                idle(3)
-                expectMessage("You step on a floor spike trap!") // Fired at all (CI 48146259074: hp unchanged).
+                // Per tick: hp@slot (a changed slot = a relog dropped the queued hit). CI 48154263756
+                // saw the trap message but no damage.
+                val seen = mutableListOf<String>()
+                repeat(4) {
+                    idle(1)
+                    server("spike tick") { player -> seen += "${player.hitpoints}@${player.slotId}" }
+                }
+                expectMessage("You step on a floor spike trap!")
                 server("an armed spike hits 7-8") { player ->
-                    assertTrue(player.hitpoints in before - 8..before - 7) { "hp ${player.hitpoints}, was $before" }
+                    assertTrue(player.hitpoints in before - 8..before - 7) {
+                        "hp ${player.hitpoints}, was $before; slot before $slot, per tick $seen; queues=${player.queueList}"
+                    }
                 }
             }
         )

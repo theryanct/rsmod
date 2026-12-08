@@ -12,6 +12,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseSlayerLvl
 import org.rsmod.api.player.stat.statAdvance
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -19,11 +20,13 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.interfaces.bank.openBank
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -105,7 +108,8 @@ constructor(
     private val flagstone = HashMap<Int, Int>() // transient: the flagstone springs back within seconds
     /** Players inside the real ending's [completeQuest] (the kill already paid the xp). */
     private val finishing = HashSet<Int>() // transient: only set during one completeQuest call
-    private val lastTile = HashMap<Int, CoordGrid>() // transient: the last tile checked for a trap
+    private val lastTile = HashMap<Int, CoordGrid>()
+ // transient: the last tile checked for a trap
 
     override fun ScriptContext.startup() {
         // The Slayer xp comes when Tarn dies (Wiki); the real ending (picking up the diary) grants
@@ -222,6 +226,9 @@ constructor(
         if (state >= KILLED) return
         if (spawns.active(player, MUTANT_KEY) != null || spawns.active(player, GHOST_KEY) != null) return
         if (state < ENTERED) player.setQuestState(TARNS_LAIR, ENTERED)
+        // Back in after a logout with the mutant already slain: his ghost waits (a logout ends the
+        // fight but doesn't bring the mutant back).
+        if (player.vars[TarnVarps.mutant_slain] == 1) return mutantDown(player)
         runQuestSection(null, dialogue, "Upon entering Tarn's room", speakers = speakers)
         val owner = player
         spawns.spawn(owner, MUTANT_KEY, npcTypes[TarnNpcs.mutant], TARN_AT, FIGHT_TICKS, attack = true, onKilled = { mutantDown(it) })
@@ -231,11 +238,13 @@ constructor(
     }
 
     private fun mutantDown(player: Player) {
+        VarPlayerIntMapSetter.set(player, TarnVarps.mutant_slain, 1)
         val ghost = spawns.spawn(player, GHOST_KEY, npcTypes[TarnNpcs.ghost], TARN_AT, FIGHT_TICKS, attack = true, onKilled = { ghostDown(it) })
         ghost.say(MUTANT_OVERHEAD)
     }
 
     private fun ghostDown(player: Player) {
+        VarPlayerIntMapSetter.set(player, TarnVarps.mutant_slain, 0)
         for (i in DOGS_AT.indices) spawns.despawn(player, "$DOG_KEY$i")
         player.mes(dialogue.firstLine("Upon killing ghost Tarn"))
         player.statAdvance(stats.slayer, SLAYER_XP)
@@ -509,6 +518,21 @@ internal object TarnObjs : ObjReferences() {
     val diary = find("lotr_diary")
     val salve = find("crystalshard_necklace")
     val salve_e = find("lotr_crystalshard_necklace_upgrade")
+}
+
+/**
+ * Custom (skilling overflow range, 65494): 1 once mutant Tarn is slain and until his ghost is.
+ * Saved, so a logout (or the test runner's mid-quest relog) mid-fight brings back the ghost, not
+ * the mutant.
+ */
+object TarnVarpBuilds : VarpBuilder() {
+    init {
+        build("tarn_mutant_slain")
+    }
+}
+
+internal object TarnVarps : VarpReferences() {
+    val mutant_slain = find("tarn_mutant_slain")
 }
 
 internal object TarnVarBits : VarBitReferences() {
