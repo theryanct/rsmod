@@ -18,12 +18,12 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
-import org.rsmod.api.script.onNpcQueueWithArgs
+import org.rsmod.api.script.onNpcTimer
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
-import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAutoPrayer
@@ -113,7 +113,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         NpcAttackChoosers.register(RANGED, onlyWhenReady = true) { npc, target -> choose(npc, target) }
-        onNpcQueueWithArgs<Unit>(ZulrahQueues.tick) { tick(npc) }
+        onNpcTimer(ZulrahTimers.tick) { tick(npc) }
         for (type in listOf(ZulrahNpcs.ranged, ZulrahNpcs.melee, ZulrahNpcs.magic)) {
             onModifyNpcHit(type) { cap(hit) }
         }
@@ -172,7 +172,9 @@ constructor(
         fight.units += units(OPENING)
         fights[boss] = fight
         ZulrahFight.started++
-        boss.queue(ZulrahQueues.tick, 1, Unit)
+        // A repeating timer, not a self-requeued queue: NpcQueueProcessor re-runs a queue re-added
+        // while another is pending (her own queued hits) in the same tick, forever (CI 48169149068).
+        boss.timer(ZulrahTimers.tick, 1)
         return fight
     }
 
@@ -244,10 +246,10 @@ constructor(
             }
         }
         fight.snakelings.removeAll { !it.isSlotAssigned || it.hitpoints <= 0 }
-        boss.queue(ZulrahQueues.tick, 1, Unit)
     }
 
     private fun end(boss: Npc) {
+        boss.clearTimer(ZulrahTimers.tick)
         val fight = fights.remove(boss) ?: return
         for (s in fight.snakelings) if (s.isSlotAssigned) runCatching { npcRepo.del(s, Int.MAX_VALUE) }
         if (boss.transmog != null) boss.resetTransmog()
@@ -585,7 +587,7 @@ internal object ZulrahLocs : LocReferences() {
     val exit = find("snakeboss_exit")
 }
 
-internal object ZulrahQueues : QueueReferences() {
-    /** Custom queue (65772, world range): the fight's per-tick work. */
+internal object ZulrahTimers : TimerReferences() {
+    /** Custom timer (65792, world range): the fight's per-tick work. */
     val tick = find("zulrah_tick")
 }
