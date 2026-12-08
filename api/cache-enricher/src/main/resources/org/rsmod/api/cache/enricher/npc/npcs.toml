@@ -10007,6 +10007,9 @@ defend_anim = 7035
 [[config]]
 npc = 'godwars_saradomin_centaur'
 examine = 'Champion of truth.'
+attack_anim = 7026
+defend_anim = 7027
+death_anim = 7028
 
 [[config]]
 npc = 'godwars_ancient_saradomin_wizard'

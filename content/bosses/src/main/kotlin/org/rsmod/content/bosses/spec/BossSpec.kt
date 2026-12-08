@@ -115,6 +115,7 @@ public object BossSpecFiles {
             "vetion",
             "calvarion",
             "general_graardor",
+            "commander_zilyana",
         )
 }
 

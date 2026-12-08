@@ -2,7 +2,7 @@
 # Wiki "General Graardor" + "/Strategies": two thirds of his attacks are a crush melee (max 60);
 # one third, and only when he is in melee range of his target, is a ranged slam that hits every
 # player in the chamber for 15-35 (equal chance). Protect from Melee blocks the melee, Protect
-# from Missiles the slam. The slam is his hook `graardor` (gwd/Graardor.kt), which also runs his
+# from Missiles the slam. The slam is the hook `gwd_generals` (gwd/GodWarsGenerals.kt), which also runs his
 # three bodyguards (world spawns, gwd/spawns.toml): they attack the last player to hit him, and are
 # healed and put back with him when the chamber resets. His stats reset when nobody is inside.
 # Entry: the generals' doors are content/quests GodWarsDungeon (70 Strength + a hammer, no
@@ -12,7 +12,7 @@ index = 18
 display = "General Graardor"
 kc_key = "general graardor"
 wiki_page = "General_Graardor"
-hooks = ["graardor"]
+hooks = ["gwd_generals"]
 
 [npc]
 main = "godwars_bandos_avatar"
@@ -54,7 +54,7 @@ speed = 6
 anim = "godwars_bandos_attack"
 weight = 2
 
-# The slam: every player in the chamber, 15-35 each (Wiki). Run by the graardor hook.
+# The slam: every player in the chamber, 15-35 each (Wiki). Run by the gwd_generals hook.
 [[attacks]]
 name = "slam"
 style = "ranged"

@@ -24,8 +24,8 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.bosses.gwd.GraardorFight
-import org.rsmod.content.bosses.gwd.GraardorScript
+import org.rsmod.content.bosses.gwd.GodWarsFight
+import org.rsmod.content.bosses.gwd.GodWarsGeneralsScript
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
@@ -39,42 +39,61 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
- * General Graardor's hook with the real combat scripts (Wiki General Graardor/Strategies): the slam
- * hits players in his chamber with ranged damage and Protect from Missiles blocks it, and his
- * bodyguards go for the player who hit him.
+ * The God Wars generals' hook with the real combat scripts (Wiki General Graardor, Commander
+ * Zilyana and their /Strategies): Graardor's slam and Zilyana's magic hit players in the chamber
+ * and the matching protection prayer blocks them, and bodyguards go for the player who hit their
+ * general.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-class GraardorFightTest {
+class GodWarsGeneralsFightTest {
     class Deps @Inject constructor(val npcs: NpcList)
 
     @Test
-    fun GameTestState.`his slam hits the player in his chamber`() =
+    fun GameTestState.`Graardor's slam hits the player in his chamber`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
-            val boss = setUp()
-            GraardorFight.forceSlam = true
+            val boss = setUp(GRAARDOR, protectMelee = true)
             player.opNpc2(boss)
             advanceUntil({ player.hitpoints < 99 }, timeoutTicks = HIT_TICKS) { "no slam damage: ${state(boss)}" }
-            check(GraardorFight.slams >= 1) { "damage without a slam: ${state(boss)}" }
+            check(GodWarsFight.roomHits >= 1) { "damage without a slam: ${state(boss)}" }
         }
 
     @Test
-    fun GameTestState.`Protect from Missiles blocks the slam`() =
+    fun GameTestState.`Protect from Missiles blocks Graardor's slam`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
-            val boss = setUp()
-            GraardorFight.forceSlam = true
-            VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 0)
+            val boss = setUp(GRAARDOR, protectMelee = false)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
             player.opNpc2(boss)
-            advanceUntil({ GraardorFight.slams >= 3 }, timeoutTicks = HIT_TICKS) { "fewer than 3 slams: ${state(boss)}" }
+            advanceUntil({ GodWarsFight.roomHits >= 3 }, timeoutTicks = HIT_TICKS) { "fewer than 3 slams: ${state(boss)}" }
             advance(ticks = 2)
             check(player.hitpoints == 99) { "a slam went through Protect from Missiles: ${state(boss)}" }
         }
 
     @Test
-    fun GameTestState.`his bodyguards go for the player who hit him`() =
+    fun GameTestState.`Zilyana's magic hits the player in her chamber`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+            val boss = setUp(ZILYANA, protectMelee = true)
+            player.opNpc2(boss)
+            advanceUntil({ player.hitpoints < 99 }, timeoutTicks = HIT_TICKS) { "no magic damage: ${state(boss)}" }
+            check(GodWarsFight.roomHits >= 1) { "damage without her magic: ${state(boss)}" }
+            check(99 - player.hitpoints >= 10) { "her magic hits 10-20: ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`Protect from Magic blocks Zilyana's magic`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+            val boss = setUp(ZILYANA, protectMelee = false)
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+            player.opNpc2(boss)
+            advanceUntil({ GodWarsFight.roomHits >= 3 }, timeoutTicks = HIT_TICKS) { "fewer than 3 casts: ${state(boss)}" }
+            advance(ticks = 2)
+            check(player.hitpoints == 99) { "her magic went through Protect from Magic: ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`Graardor's bodyguards go for the player who hit him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
-            val boss = setUp()
-            GraardorFight.forceSlam = false
+            val boss = setUp(GRAARDOR, protectMelee = true)
+            GodWarsFight.forceRoom = false
             val type = npcTypes.values.first { it.internalName == "godwars_sergeant_goblin1" }
             val guard = spawnNpc(STRONGSTACK, type)
             guard.infoProtocol = ObservedNpcInfo
@@ -84,30 +103,36 @@ class GraardorFightTest {
             }
         }
 
-    private fun GameTestScope.setUp(): Npc {
-        GraardorFight.reset()
-        for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
-        player.placeAt(SPAWN.translate(-1, 1))
+    private class General(val npc: String, val spawn: CoordGrid, val playerAt: CoordGrid)
+
+    /** Spawns [general] with the player next to it; the room attack forced on. */
+    private fun GameTestScope.setUp(general: General, protectMelee: Boolean): Npc {
+        GodWarsFight.reset()
+        GodWarsFight.forceRoom = true
+        for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(general.spawn.translate(dx, dz))
+        player.placeAt(general.playerAt)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
         for (stat in listOf(stats.attack, stats.strength, stats.hitpoints, stats.prayer)) {
             player.setBaseLevel(stat, 99)
             player.setCurrentLevel(stat, 99)
         }
-        // Defence 1: his slam lands. Protect from Melee: only the slam does damage.
+        // Defence 1: the room attack lands. Protect from Melee: only the room attack does damage.
         player.setBaseLevel(stats.defence, 1)
         player.setCurrentLevel(stats.defence, 1)
-        VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
+        player.setBaseLevel(stats.magic, 1)
+        player.setCurrentLevel(stats.magic, 1)
+        if (protectMelee) VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
         advance(ticks = 10)
-        val type = npcTypes.values.first { it.internalName == "godwars_bandos_avatar" }
-        val boss = spawnNpc(SPAWN, type)
+        val type = npcTypes.values.first { it.internalName == general.npc }
+        val boss = spawnNpc(general.spawn, type)
         boss.infoProtocol = ObservedNpcInfo
         return boss
     }
 
     private fun GameTestScope.state(boss: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}, boss hp=${boss.hitpoints} at ${boss.coords} " +
-            "interaction=${boss.interaction}, slams=${GraardorFight.slams}"
+            "interaction=${boss.interaction}, roomHits=${GodWarsFight.roomHits}"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
@@ -123,8 +148,9 @@ class GraardorFightTest {
     }
 
     private companion object {
-        /** Wiki spawns in his chamber (GWD level 2). */
-        val SPAWN = CoordGrid(2872, 5358, 2)
+        /** Wiki spawns (GWD map): Graardor (level 2, size 4) and Zilyana (level 0, size 2). */
+        val GRAARDOR = General("godwars_bandos_avatar", CoordGrid(2872, 5358, 2), CoordGrid(2871, 5359, 2))
+        val ZILYANA = General("godwars_saradomin_avatar", CoordGrid(2897, 5269, 0), CoordGrid(2896, 5269, 0))
         val STRONGSTACK = CoordGrid(2866, 5358, 2)
         const val HIT_TICKS = 60
 
@@ -144,7 +170,7 @@ class GraardorFightTest {
                 NpcDeathScript::class,
                 PrayerTabScript::class,
                 BossToolkitScript::class,
-                GraardorScript::class,
+                GodWarsGeneralsScript::class,
             )
     }
 }

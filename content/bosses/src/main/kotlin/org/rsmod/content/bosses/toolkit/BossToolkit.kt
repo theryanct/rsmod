@@ -404,6 +404,19 @@ public object Bosses {
                         "His bodyguards go for whoever hit Graardor last.",
                     ),
             ),
+            BossDef(
+                index = 19,
+                display = "Commander Zilyana",
+                kcName = "commander zilyana",
+                npcs = listOf("godwars_saradomin_avatar"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Her magic hits everyone in the room, even players who never attacked her: Protect from Magic.",
+                        "She attacks every 2 ticks but only at melee distance.",
+                        "Her bodyguards go for whoever hit her last.",
+                    ),
+            ),
         )
 }
 

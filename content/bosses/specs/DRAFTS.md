@@ -19,7 +19,6 @@ Current effect vocabulary: burrow, teleport, charge, aoe_tiles, heal, summon, st
 | Dagannoth Kings (Rex/Prime/Supreme) | A **multi-boss arena**: three mains with their own respawns in one lair. Per-boss style immunity: Rex takes only magic, Prime only ranged, Supreme only melee (`style_immunity`). Waterbirth entry is world content (a transport). |
 | Zulrah | A form rotation hook: fixed rotations, dive/resurface by position, then `transform` between the three forms. Venom (`venom`, new player status). Toxic clouds reuse `aoe_tiles`; snakelings reuse `summon`. |
 | Vorkath | A quest unlock: `requires.quest` = Dragon Slayer II complete. Wake-on-poke (the sleeping npc transforms into the awake one). Acid phase: `aoe_tiles` plus a rapid-fire walk-path barrage. The zombified spawn reuses `freeze` and `summon`, but needs a spell-only kill rule (Crumble Undead). Dragonfire bomb on the target tile (`aoe_tiles` on the target). Venom, and a prayer-disabling magic attack (`prayer_disable`). |
-| Commander Zilyana | `aoe_room` magic and bodyguards. She moves fast but always reaches the target, so movement needs nothing new. |
 | Kree'arra | `aoe_room` ranged + magic, a knockback effect (`knockback`: generalise Obor's hook), and a flying rule (melee only with halberds/reach). Bodyguards. |
 | K'ril Tsutsaroth | Prayer-piercing smash: `pierce`, plus prayer drained by half via `stat_drain` (prayer). Poison 16 (a `poison` effect param). `aoe_room` magic and bodyguards. |
 

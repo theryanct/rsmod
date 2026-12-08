@@ -1,12 +1,18 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): Commander Zilyana. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Melee + area magic; very fast; three bodyguards.
+# Commander Zilyana. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Commander Zilyana" + "/Strategies": attack speed 2; she only attacks at melee distance,
+# with a crush melee (max 27) or magic that hits every player in the chamber for 10-20 on a hit
+# (Mod Ash; it reaches players who never attacked her). Protect from Melee blocks the melee,
+# Protect from Magic the magic. The room magic is the hook `gwd_generals` (gwd/GodWarsGenerals.kt),
+# which also runs her bodyguards Starlight, Growler and Bree (world spawns, gwd/spawns.toml). Her
+# stats reset when nobody is inside.
+# Entry: the Saradomin generals' door in content/quests GodWarsDungeon (the encampment's 70 Agility
+# rope descents; no killcount: Ryan's no-per-entry-cost rule); it reports the entry here.
 key = "commander_zilyana"
 index = 19
 display = "Commander Zilyana"
 kc_key = "commander zilyana"
 wiki_page = "Commander_Zilyana"
-hooks = []
+hooks = ["gwd_generals"]
 
 [npc]
 main = "godwars_saradomin_avatar"
@@ -45,11 +51,34 @@ style = "melee_crush"
 max_hit = 27
 range = 1
 speed = 2
+anim = "godwars_saradomin_attack"
 
-# Wiki infobox max hit (multi-style text): person until built.
+# Every player in the chamber, 10-20 each on a hit (Wiki). Run by the gwd_generals hook.
 [[attacks]]
 name = "magic"
 style = "magic"
 max_hit = 20
-range = 10
-speed = 0
+range = 1
+speed = 2
+anim = "godwars_saradomin_magic_attack"
+
+[arena]
+# Her chamber behind the Saradomin door (2908,5265; GWD map, level 0), its altar end included.
+# Wiki spawns: Zilyana 2897,5269, Bree 2902,5274; Starlight 2893,5262 and Growler 2902,5262 are
+# authored (their Wiki pins are the Nex prison copies).
+area = [[2885, 5258], [2907, 5275], 0]
+spawn = [2897, 5269, 0]
+spawn_mode = "world"
+safe_logout = [2909, 5265, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "2205"
+
+[tips]
+lines = [
+  "Her magic hits everyone in the room, even players who never attacked her: Protect from Magic.",
+  "She attacks every 2 ticks but only at melee distance.",
+  "Her bodyguards go for whoever hit her last.",
+]

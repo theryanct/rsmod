@@ -10554,3 +10554,226 @@ main	9741	1	1	0	2	127	# 3dosecombat
 main	157	1	1	0	2	127	# 3dose2strength
 tertiary	1971	1	1	0	1	6	# kebab
 tertiary	6801	1	1	0	1	5000	# champions_challenge_goblin
+# Commander Zilyana + her bodyguards: Wiki tables (wiki_drops_to_tsv.py, world 12-08); frozen key piece left out (The Frozen Door not built).
+shared	gem
+main	1623	1	1	0	1	4	# uncut_sapphire
+main	1621	1	1	0	1	8	# uncut_emerald
+main	1619	1	1	0	1	16	# uncut_ruby
+main	1452	1	1	0	3	128	# chaos_talisman
+main	1462	1	1	0	3	128	# nature_talisman
+main	1617	1	1	0	1	64	# uncut_diamond
+main	830	5	5	0	1	128	# rune_javelin
+main	987	1	1	0	1	128	# keyhalf2
+main	985	1	1	0	1	128	# keyhalf1
+sharedref	megarare	1	128
+
+shared	megarare
+main	1247	1	1	0	1	16	# rune_spear
+main	2366	1	1	0	1	32	# dragonshield_a
+main	1249	1	1	0	3	128	# dragon_spear
+
+shared	rdt
+main	561	67	67	0	3	128	# naturerune
+main	829	20	20	0	1	64	# adamant_javelin
+main	560	45	45	0	1	64	# deathrune
+main	563	45	45	0	1	64	# lawrune
+main	892	42	42	0	1	64	# rune_arrow
+main	886	150	150	0	1	64	# steel_arrow
+main	1319	1	1	0	3	128	# rune_2h_sword
+main	1373	1	1	0	3	128	# rune_battleaxe
+main	1185	1	1	0	1	64	# rune_sq_shield
+main	1149	1	1	0	1	128	# dragon_med_helm
+main	1201	1	1	0	1	128	# rune_kiteshield
+main	995	3000	3000	0	21	128	# coins
+main	987	1	1	0	5	32	# keyhalf2
+main	985	1	1	0	5	32	# keyhalf1
+main	2363	1	1	0	5	128	# runite_bar
+main	1615	1	1	0	1	64	# dragonstone
+main	442	100	100	1	1	64	# silver_ore
+sharedref	gem	5	32
+sharedref	megarare	15	128
+
+shared	herb
+main	199	1	1	0	1	4	# unidentified_guam
+main	201	1	1	0	3	16	# unidentified_marentill
+main	203	1	1	0	9	64	# unidentified_tarromin
+main	205	1	1	0	7	64	# unidentified_harralander
+main	207	1	1	0	11	128	# unidentified_ranarr
+main	209	1	1	0	1	16	# unidentified_irit
+main	211	1	1	0	3	64	# unidentified_avantoe
+main	213	1	1	0	5	128	# unidentified_kwuarm
+main	215	1	1	0	1	32	# unidentified_cadantine
+main	2485	1	1	0	3	128	# unidentified_lantadyme
+main	217	1	1	0	3	128	# unidentified_dwarf_weed
+
+shared	usefulherb
+main	211	1	1	0	5	16	# unidentified_avantoe
+main	3051	1	1	0	1	4	# unidentified_snapdragon
+main	207	1	1	0	1	4	# unidentified_ranarr
+main	219	1	1	0	3	16	# unidentified_torstol
+
+shared	combatherb
+main	213	1	1	0	5	16	# unidentified_kwuarm
+main	217	1	1	0	1	4	# unidentified_dwarf_weed
+main	215	1	1	0	1	4	# unidentified_cadantine
+main	2485	1	1	0	3	16	# unidentified_lantadyme
+
+shared	generalseed
+main	5318	4	4	0	23	63	# potato_seed
+main	5319	4	4	0	23	84	# onion_seed
+main	5324	4	4	0	23	126	# cabbage_seed
+main	5322	3	3	0	23	252	# tomato_seed
+main	5320	3	3	0	23	504	# sweetcorn_seed
+main	5323	2	2	0	23	1008	# strawberry_seed
+main	5321	2	2	0	11	1008	# watermelon_seed
+main	22879	2	2	0	1	126	# snape_grass_seed
+
+shared	rareseed
+main	5296	1	1	0	108	545	# toadflax_seed
+main	5297	1	1	0	74	545	# irit_seed
+main	5281	1	1	0	143	1090	# belladonna_seed
+main	5298	1	1	0	103	1090	# avantoe_seed
+main	5106	1	1	0	101	1090	# poisonivy_bush_seed
+main	5280	1	1	0	48	545	# cactus_seed
+main	22873	1	1	0	7	109	# potato_cactus_seed
+main	5299	1	1	0	69	1090	# kwuarm_seed
+main	5300	1	1	0	23	545	# snapdragon_seed
+main	5301	1	1	0	16	545	# cadantine_seed
+main	5302	1	1	0	23	1090	# lantadyme_seed
+main	22879	3	3	0	2	109	# snape_grass_seed
+main	5303	1	1	0	7	545	# dwarf_weed_seed
+main	5304	1	1	0	9	1090	# torstol_seed
+
+shared	uncommonseed
+main	5100	1	1	0	137	1048	# limpwurt_seed
+main	5323	1	1	0	1	8	# strawberry_seed
+main	5292	1	1	0	125	1048	# marrentill_seed
+main	5104	1	1	0	23	262	# jangerberry_bush_seed
+main	5293	1	1	0	85	1048	# tarromin_seed
+main	5311	1	1	0	83	1048	# wildblood_hop_seed
+main	5321	1	1	0	63	1048	# watermelon_seed
+main	5294	1	1	0	7	131	# harralander_seed
+main	22879	1	1	0	5	131	# snape_grass_seed
+main	5295	1	1	0	39	1048	# ranarr_seed
+main	5105	1	1	0	17	524	# whiteberry_bush_seed
+main	5282	1	1	0	29	1048	# mushroom_seed
+main	5296	1	1	0	27	1048	# toadflax_seed
+main	5281	1	1	0	9	524	# belladonna_seed
+main	5297	1	1	0	9	524	# irit_seed
+main	5106	1	1	0	13	1048	# poisonivy_bush_seed
+main	5298	1	1	0	3	262	# avantoe_seed
+main	5280	1	1	0	3	262	# cactus_seed
+main	5299	1	1	0	9	1048	# kwuarm_seed
+main	22873	1	1	0	1	131	# potato_cactus_seed
+main	5300	1	1	0	5	1048	# snapdragon_seed
+main	5301	1	1	0	1	262	# cadantine_seed
+main	5302	1	1	0	3	1048	# lantadyme_seed
+main	5303	1	1	0	1	524	# dwarf_weed_seed
+main	5304	1	1	0	1	1048	# torstol_seed
+
+shared	allotmentseed
+main	5318	1	4	0	1	2	# potato_seed
+main	5319	1	3	0	1	4	# onion_seed
+main	5324	1	3	0	1	8	# cabbage_seed
+main	5322	1	2	0	1	16	# tomato_seed
+main	5320	1	2	0	1	32	# sweetcorn_seed
+main	5323	1	1	0	1	64	# strawberry_seed
+main	5321	1	1	0	1	128	# watermelon_seed
+main	22879	1	1	0	1	128	# snape_grass_seed
+
+shared	treeherbseed
+main	5295	1	1	0	3	25	# ranarr_seed
+main	5300	1	1	0	14	125	# snapdragon_seed
+main	5304	1	1	0	11	125	# torstol_seed
+main	5321	15	15	0	21	250	# watermelon_seed
+main	5313	1	1	0	2	25	# willow_seed
+main	21488	1	1	0	9	125	# mahogany_seed
+main	5314	1	1	0	9	125	# maple_seed
+main	21486	1	1	0	9	125	# teak_seed
+main	5315	1	1	0	9	125	# yew_seed
+main	5288	1	1	0	7	125	# papaya_tree_seed
+main	5316	1	1	0	11	250	# magic_tree_seed
+main	5289	1	1	0	1	25	# palm_tree_seed
+main	5317	1	1	0	4	125	# spirit_tree_seed
+main	22877	1	1	0	3	125	# dragonfruit_tree_seed
+main	22869	1	1	0	2	125	# celastrus_tree_seed
+main	22871	1	1	0	2	125	# redwood_tree_seed
+
+table	2208	# Bree
+always	526	1	1	0	# bones
+main	11838	1	1	0	3	16129	# saradomin_sword
+main	995	1400	1500	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	8	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	563	5	10	0	8	127	# lawrune
+main	7946	3	3	0	8	127	# monkfish
+main	7218	1	1	0	8	127	# summer_pie
+main	995	1300	1400	0	62	127	# coins
+main	207	1	1	1	8	127	# unidentified_ranarr
+main	231	5	5	1	7	127	# snape_grass
+main	237	6	6	1	8	127	# unicorn_horn
+
+table	2205	# Commander Zilyana
+always	526	1	1	0	# bones
+main	11838	1	1	0	10	1347	# saradomin_sword
+main	13256	1	1	0	5	1347	# saradomin_light
+main	11785	1	1	0	5	2694	# acb
+main	11814	1	1	0	5	2694	# godwars_godsword_hilt_saradomin
+main	11818	1	1	0	5	4041	# godwars_godsword_blade1
+main	11820	1	1	0	5	4041	# godwars_godsword_blade2
+main	11822	1	1	0	5	4041	# godwars_godsword_blade3
+main	1123	1	1	0	80	1347	# adamant_platebody
+main	811	35	40	0	80	1347	# rune_dart
+main	1201	1	1	0	80	1347	# rune_kiteshield
+main	1093	1	1	0	80	1347	# rune_plateskirt
+main	2434	3	3	0	80	1347	# 4doseprayerrestore
+main	6687	3	3	0	20	449	# 3dosepotionofsaradomin
+main	3024	3	3	0	20	449	# 4dose2restore
+main	163	3	3	0	80	1347	# 3dose2defense
+main	3042	3	3	0	80	1347	# 3dose1magic
+main	995	19500	20000	0	104	449	# coins
+main	1601	6	6	1	80	1347	# diamond
+main	563	95	100	0	80	1347	# lawrune
+main	207	5	5	1	80	1347	# unidentified_ranarr
+main	5295	2	2	0	80	1347	# ranarr_seed
+main	5316	1	1	0	10	1347	# magic_tree_seed
+
+table	2207	# Growler
+always	526	1	1	0	# bones
+main	11838	1	1	0	3	16129	# saradomin_sword
+main	995	1400	1500	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	8	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	563	5	10	0	8	127	# lawrune
+main	7946	3	3	0	8	127	# monkfish
+main	7218	1	1	0	8	127	# summer_pie
+main	995	1300	1400	0	62	127	# coins
+main	207	1	1	1	8	127	# unidentified_ranarr
+main	231	5	5	1	7	127	# snape_grass
+main	237	6	6	1	8	127	# unicorn_horn
+
+table	2206	# Starlight
+always	526	1	1	0	# bones
+main	11838	1	1	0	3	16129	# saradomin_sword
+main	995	1400	1500	0	124	16129	# coins
+main	11818	1	1	0	1	1524	# godwars_godsword_blade1
+main	11820	1	1	0	1	1524	# godwars_godsword_blade2
+main	11822	1	1	0	1	1524	# godwars_godsword_blade3
+main	995	1300	1400	0	3	508	# coins
+main	886	95	100	0	8	127	# steel_arrow
+main	808	95	100	0	8	127	# steel_dart
+main	563	5	10	0	8	127	# lawrune
+main	7946	3	3	0	8	127	# monkfish
+main	7218	1	1	0	8	127	# summer_pie
+main	995	1300	1400	0	62	127	# coins
+main	207	1	1	1	8	127	# unidentified_ranarr
+main	231	5	5	1	7	127	# snape_grass
+main	237	6	6	1	8	127	# unicorn_horn
