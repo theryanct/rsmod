@@ -174,14 +174,18 @@ class LegendsQuestPlaythroughTest {
                 expectNear(PAST_LOCKPICK_GATE, 2)
                 // The world's other random users (wandering npcs) took every pin during the walk to
                 // boulder 3, then the seeded roll failed (runs 47977043979, 47979292574). Stand next
-                // to each boulder first (its north side) so the swing, which rolls as it starts,
-                // takes the pin; 99 Mining (the 95% cap; 52 is the requirement) backs it up.
+                // to each boulder first (its north side), then queue a deep pin so the swing's roll
+                // gets a 1 whatever else rolls that tick (one pin still lost boulder 3 in run
+                // 47980549393: the failure line satisfied expectDialogue). Each landing is checked
+                // so a failed swing names its boulder. 99 Mining is the 95% cap (52 the requirement).
                 setLevel("mining", 99)
                 for ((boulder, at) in BOULDERS) {
                     standAt(at.translate(0, 2), teleport = true)
-                    pinRandom(1)
+                    pinRandom(*IntArray(PINS_PER_SWING) { 1 })
                     locOp(boulder, "Smash-to-bits", near = at, radius = 2, expectDialogue = true)
                     clearPins()
+                    // Landed just south of the 2x2 boulder.
+                    expectNear(at.translate(0, -1), 1)
                 }
                 expectNear(PAST_BOULDERS, 2)
                 pinRandom(1)
@@ -408,6 +412,7 @@ class LegendsQuestPlaythroughTest {
                 "mine_test_boulder3" to CoordGrid(2809, 9319, 0),
             )
         val PAST_BOULDERS = CoordGrid(2810, 9318, 0)
+        const val PINS_PER_SWING = 100
         val STRENGTH_GATE = CoordGrid(2810, 9314, 0)
         val PAST_STRENGTH_GATE = CoordGrid(2810, 9313, 0)
         val MARKED_WALL = CoordGrid(2779, 9305, 0)
