@@ -80,7 +80,7 @@ area = [[3241, 3254], [3268, 3301], 0]
 spawn = [3263, 3297, 0]
 spawn_mode = "on_entry"
 entry = { kind = "loc_op", target = ["fencegate_r_cowboss_start", "fencegate_l_cowboss_start"], op = "Release", confirm = "Release Brutus?" }
-safe_logout = [3253, 3266, 0]
+# No safe_logout: the cow field is open map; the logout tile is kept (Ryan's rule).
 reset = ["on_leave", "on_death", "on_logout"]
 requires = { quest = "cowquest >= 22" }
 cannon = false

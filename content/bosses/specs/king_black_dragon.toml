@@ -65,7 +65,7 @@ spawn = [2274, 4698, 0]
 spawn_mode = "world"
 entry = { kind = "loc_op", target = "dragonkinginlever", op = "Pull", land = [2271, 4680, 0], message = "You pull the lever and teleport into the dragon's lair." }
 exit = { kind = "loc_op", target = "dragonkingoutlever", op = "Pull", land = [3067, 10254, 0], message = "You pull the lever and teleport out of the dragon's lair." }
-safe_logout = [2271, 4680, 0]
+safe_logout = [3067, 10254, 0]   # Ryan's rule: outside the lair, by the entry lever in the Wilderness dungeon (where the lair lever lands).
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = true
 

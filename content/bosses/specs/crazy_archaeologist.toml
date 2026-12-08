@@ -79,7 +79,7 @@ damage = [0, 24]
 area = [[2955, 3680], [3000, 3725], 0]
 spawn = [2977, 3702, 0]
 spawn_mode = "world"
-safe_logout = [2977, 3680, 0]
+# No safe_logout: an open-field boss keeps the logout tile (Ryan's rule).
 reset = ["on_death", "on_logout"]
 cannon = false
 
