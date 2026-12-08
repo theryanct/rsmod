@@ -206,6 +206,9 @@ constructor(
             }
         if (transaction.success) {
             restockProcess += shopInv
+            // Free reward shops count as purchases too (collection log, diary tasks): Ryan's
+            // angler outfit from Murphy never reached the log.
+            events.publish(org.rsmod.api.shops.ShopBoughtEvent(player, shopInv, objType, count))
         } else {
             player.mes(NOT_ENOUGH_INV_SPACE)
         }

@@ -60,6 +60,16 @@ public object GameplayLog {
         logger.info { "HELD player=${player.username} ${what()}" }
     }
 
+    /** A reward roll's outcome (MLM sack: pay-dirt cleaned, nugget hits, nuggets given), to audit. */
+    public fun reward(player: Player, what: () -> String) {
+        logger.info { "REWARD player=${player.username} ${what()}" }
+    }
+
+    /** A collection log change outside a normal drop: login-sync grants and cleanup removals. */
+    public fun clog(player: Player, what: () -> String) {
+        logger.info { "CLOG player=${player.username} ${what()}" }
+    }
+
     public fun session(player: Player, what: () -> String) {
         logger.info { "SESSION player=${player.username} at=${player.coords} ${what()}" }
     }

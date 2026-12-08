@@ -25,6 +25,7 @@ import net.rsprot.protocol.game.incoming.misc.user.CloseModal
 import net.rsprot.protocol.game.incoming.misc.user.IfCrmViewOp
 import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
 import net.rsprot.protocol.game.incoming.misc.user.MoveMinimapClick
+import net.rsprot.protocol.game.incoming.misc.user.SetChatFilterSettings
 import net.rsprot.protocol.game.incoming.misc.user.SetHeading
 import net.rsprot.protocol.game.incoming.misc.user.Teleport
 import net.rsprot.protocol.game.incoming.npcs.OpNpc
@@ -85,6 +86,7 @@ import org.rsmod.api.net.rsprot.handlers.ResumePNameDialogHandler
 import org.rsmod.api.net.rsprot.handlers.ResumePObjDialogHandler
 import org.rsmod.api.net.rsprot.handlers.ResumePStringDialogHandler
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
+import org.rsmod.api.net.rsprot.handlers.SetChatFilterSettingsHandler
 import org.rsmod.api.net.rsprot.handlers.UnhandledMessageHandler
 import org.rsmod.api.net.rsprot.handlers.WindowStatusHandler
 import org.rsmod.game.entity.Player
@@ -142,6 +144,7 @@ constructor(
         builder.addListener(OpLoc6V1::class.java, opLoc6)
         builder.addListener(OpLoc6V2::class.java, opLoc6V2)
         builder.addListener(ClientCheat::class.java, clientCheat)
+        builder.addListener(SetChatFilterSettings::class.java, SetChatFilterSettingsHandler())
         builder.addListener(OpNpc::class.java, opNpc)
         builder.addListener(OpNpcT::class.java, opNpcT)
         builder.addListener(OpNpc6::class.java, opNpc6)
