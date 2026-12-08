@@ -46,9 +46,9 @@ class CollectionLogSyncTest {
             val top = obj("trawler_reward_top")
             val legs = obj("trawler_reward_legs")
             player.collectionLog.obtained.clear()
-            player.invMap.getOrPut(cacheTypes.invs[invs.bank])[0] = InvObj(hat.id, 1)
-            player.worn[4] = InvObj(top.id, 1)
-            player.inv[0] = InvObj(legs.id, 1)
+            player.invMap.getOrPut(cacheTypes.invs[invs.bank])[0] = InvObj(hat, 1)
+            player.worn[4] = InvObj(top, 1)
+            player.inv[0] = InvObj(legs, 1)
             client.clearOutgoing()
             eventBus.publish(SessionStateEvent.Login(player))
             advance(ticks = 6)
@@ -92,9 +92,9 @@ class CollectionLogSyncTest {
         }
 
     private fun GameTestScope.obj(name: String): UnpackedObjType =
-        cacheTypes.objs.values.first { it.internalName == name }
+        objTypes.values.first { it.internalName == name }
 
-    private fun GameTestScope.shopInv(): Inventory = Inventory.create(cacheTypes.invs[invs.bank])
+    private fun GameTestScope.shopInv(): Inventory = Inventory.create(player.inv.type)
 
     private fun GameTestScope.unlockLines(): List<String> =
         client.filterIsInstance<MessageGame>().map { it.message }.filter { it.startsWith(PREFIX) }
