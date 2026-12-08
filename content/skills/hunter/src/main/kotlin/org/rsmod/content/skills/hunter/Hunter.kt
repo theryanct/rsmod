@@ -260,6 +260,9 @@ constructor(
             if (creature.title.equals(GOLDEN_WARBLER, ignoreCase = true)) {
                 diaries.complete(player, DiaryTask.DesertWarbler)
             }
+            // Fremennik Easy: "Catch a Cerulean twitch." (anywhere: they only live in the Rellekka
+            // Hunter area.)
+            if ("hunting_bird_polar" in creature.npcs) diaries.complete(player, DiaryTask.FremennikTwitch)
             // Western Provinces Easy: "Catch a Copper Longtail." (Wiki: in the Piscatoris Hunter
             // area; authored bounds around its longtail spawns, 2305-2364 x 3584-3604).
             val c = loc.coords

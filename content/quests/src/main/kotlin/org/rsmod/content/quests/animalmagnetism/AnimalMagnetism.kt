@@ -2,12 +2,16 @@ package org.rsmod.content.quests.animalmagnetism
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
@@ -74,6 +78,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(AnimalMagnetism::class.java, "animal_magnetism")
@@ -241,6 +246,7 @@ constructor(
                 runQuestSection(npc, dialogue, CONTAINER_LOST)
                 invAddOrDrop(objRepo, AmObjs.pattern)
             }
+            state >= COMPLETE -> talkAvaAfter(npc)
             else -> runQuestSection(npc, dialogue, "Talking to Ava again (2)")
         }
     }
@@ -273,6 +279,81 @@ constructor(
                 runQuestSection(npc, dialogue, "Handing over the second chicken to Ava")
                 invDel(inv, AmObjs.chicken, if (state == CHICKENS) 2 else 1)
                 setState(BOTH_CHICKENS)
+            }
+        }
+    }
+
+    /**
+     * Transcript:Ava, standard dialogue (after the quest): devices, information or her shop. Locator
+     * orbs (Dragon Slayer II), cannonballs (Pandemonium) and Dizana's quiver aren't offered. Her
+     * Devices interface is a menu here: Ava's attractor for 999 coins (Wiki stock), or Ava's
+     * accumulator for 75 steel arrows plus an attractor or 999 coins at 50 Ranged (Wiki Lumbridge
+     * Diary; unboostable). Buying the accumulator is Lumbridge & Draynor Medium "Purchase an upgraded
+     * device from Ava." The menu's lines and refusals are authored (not Wiki).
+     */
+    private suspend fun ProtectedAccess.talkAvaAfter(npc: Npc) {
+        var pick = 0
+        startDialogue(npc) {
+            chatNpc(neutral, "Hello again. Are you after another device, or some information, or would you like to see my goods for sale?")
+            pick =
+                choice3(
+                    "Devices, please.",
+                    1,
+                    "I'd like information, please.",
+                    2,
+                    "I'd like to see your stuff for sale, please.",
+                    3,
+                )
+            when (pick) {
+                1 -> chatPlayer(neutral, "Devices, please.")
+                2 -> {
+                    chatPlayer(neutral, "I'd like information, please.")
+                    for (line in AVA_INFO) chatNpc(neutral, line)
+                }
+                else -> {
+                    chatPlayer(neutral, "I'd like to see your stuff for sale, please.")
+                    chatNpc(neutral, "Here's my shop.")
+                }
+            }
+        }
+        when (pick) {
+            1 -> avaDevices(npc)
+            3 -> ShopDirectory.open(this, AVA_SHOP)
+        }
+    }
+
+    private suspend fun ProtectedAccess.avaDevices(npc: Npc) {
+        val device =
+            menu(
+                "Ava's devices",
+                hotkeys = true,
+                choices = listOf("Ava's attractor (999 coins)", "Ava's accumulator (75 steel arrows and 999 coins or an attractor)"),
+            )
+        when (device) {
+            0 -> {
+                if (invTotal(inv, AmObjs.coins) < DEVICE_COINS) {
+                    mes("You need 999 coins for Ava's attractor.")
+                    return
+                }
+                invDel(inv, AmObjs.coins, DEVICE_COINS)
+                invAddOrDrop(objRepo, AmObjs.attractor)
+                startDialogue(npc) { objbox(AmObjs.attractor, "Ava gives you an attractor.") }
+            }
+            1 -> {
+                if (statBase(stats.ranged) < ACCUMULATOR_RANGED) {
+                    mes("You need a Ranged level of 50 to use Ava's accumulator.")
+                    return
+                }
+                val hasAttractor = invTotal(inv, AmObjs.attractor) > 0
+                if (invTotal(inv, AmObjs.steel_arrow) < ACCUMULATOR_ARROWS || (!hasAttractor && invTotal(inv, AmObjs.coins) < DEVICE_COINS)) {
+                    mes("You need 75 steel arrows and either Ava's attractor or 999 coins for Ava's accumulator.")
+                    return
+                }
+                invDel(inv, AmObjs.steel_arrow, ACCUMULATOR_ARROWS)
+                if (hasAttractor) invDel(inv, AmObjs.attractor) else invDel(inv, AmObjs.coins, DEVICE_COINS)
+                invAddOrDrop(objRepo, AmObjs.accumulator)
+                diaries.complete(player, DiaryTask.LumbAvaDevice)
+                startDialogue(npc) { objbox(AmObjs.accumulator, "Ava gives you an accumulator.") }
             }
         }
     }
@@ -674,6 +755,22 @@ constructor(
         private const val IRON_BARS = 5
         private const val MAGNET_XP = 50.0
         private const val ACCUMULATOR_RANGED = 50
+        private const val ACCUMULATOR_ARROWS = 75
+        private const val DEVICE_COINS = 999
+        /** generic-shops shops.tsv title of anma_shop. */
+        private const val AVA_SHOP = "Ava's Odds and Ends"
+        private val AVA_INFO =
+            listOf(
+                "Just a few bits of information before you run away to persecute rock crabs or cows.",
+                "Firstly, your new device won't work if you are wearing certain metallic chest armours.",
+                "The magnetic attraction required for operation would cause feedback, so the device does not allow such incompatible item equip page.",
+                "Secondly, although the device is calibrated to attract only arrow heads, there is a chance that other magnetically active items will be attracted.",
+                "The arrow recovery function of the devices is slightly different and relies upon a harmonic bond between your arrows and the chicken's magnet. You'll thus only recover arrows which you have fired rather than those",
+                "fired by nearby folks.",
+                "You'll also need to move about if you want to collect arrows since the gathering of long-lost arrowheads can't work otherwise.",
+                "Finally, the device will only work when worn. It automatically deactivates in other circumstances.",
+                "I was worried about what would happen if you were to place it in a bank in its active state, so I've made sure it only works when it's on your back.",
+            )
         private const val CHOP_ODDS = 3
 
         private val MINE_X = 2965..2992
@@ -782,6 +879,8 @@ internal object AmObjs : ObjReferences() {
     val container = find("anma_container")
     val attractor = find("anma_30_reward")
     val accumulator = find("anma_50_reward")
+    val steel_arrow = find("steel_arrow")
+    val coins = find("coins")
 }
 
 internal object AmInterfaces : InterfaceReferences() {
