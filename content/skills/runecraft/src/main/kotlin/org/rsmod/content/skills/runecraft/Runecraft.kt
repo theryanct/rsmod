@@ -248,7 +248,7 @@ constructor(
         // Varrock Elite: "Craft 100 or more earth runes simultaneously from Essence without the use of
         // Extracts."
         if (altar.key == "earth" && essence * perEssence >= VARROCK_ELITE_EARTH_RUNES) {
-            diaries.complete(player, DiaryTask.VarrockEarthRunes)
+            diaries.complete(player, DiaryTask.VarrockEarthRunes100)
         }
         // Karamja Hard: "Craft some nature runes from Essence."
         if (altar.key == "nature") diaries.complete(player, DiaryTask.KaramjaNatureRunes)

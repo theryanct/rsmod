@@ -138,7 +138,7 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.VarrockPlankMake, "notPlankMake", 40, "mahogany planks"),
             Row(DiaryTask.VarrockSummerPie, "notSummerPie", 41, "summer pie"),
             Row(DiaryTask.VarrockRuneDarts, "notRuneDart", 42, "rune darts"),
-            Row(DiaryTask.VarrockEarthRunes, "not100Earth", 43, "earth runes"),
+            Row(DiaryTask.VarrockEarthRunes100, "not100Earth", 43, "earth runes"),
             // QH FaladorEasy (FALADOR_ACHIEVEMENT_DIARY).
             Row(DiaryTask.FaladorCrest, "notFamilyCrest", 0, "family crest"),
             Row(DiaryTask.FaladorWall, "notClimbedWall", 1, "wall"),

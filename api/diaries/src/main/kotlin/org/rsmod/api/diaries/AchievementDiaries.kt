@@ -471,7 +471,7 @@ public enum class DiaryTask(
     VarrockPlankMake(DiaryRegion.Varrock, DiaryTier.Elite, 40, "Use Lunar magic to make 20 mahogany planks at the Lumberyard."),
     VarrockSummerPie(DiaryRegion.Varrock, DiaryTier.Elite, 41, "Bake a summer pie in the Cooking Guild."),
     VarrockRuneDarts(DiaryRegion.Varrock, DiaryTier.Elite, 42, "Smith and fletch ten rune darts within Varrock."),
-    VarrockEarthRunes(DiaryRegion.Varrock, DiaryTier.Elite, 43, "Craft 100 or more earth runes simultaneously from Essence without the use of Extracts."),
+    VarrockEarthRunes100(DiaryRegion.Varrock, DiaryTier.Elite, 43, "Craft 100 or more earth runes simultaneously from Essence without the use of Extracts."),
     // Falador Easy (Wiki order; real bits 0-10 per Quest Helper FaladorEasy).
     FaladorCrest(DiaryRegion.Falador, DiaryTier.Easy, 0, "Find out what your family crest is from Sir Renitee."),
     FaladorWall(DiaryRegion.Falador, DiaryTier.Easy, 1, "Climb over the western Falador wall."),
