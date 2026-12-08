@@ -61,7 +61,12 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         // Aurel (InAidOfTheMyrequeStore) talks as a citizen outside his store's part.
         citizenTalk = { npc, name -> talkCitizen(npc, name) }
         with(QuestTalk) {
-            register(npcTypes, IaNpcs.veliaf, IN_AID_OF_THE_MYREQUE, wants = { player.isQuestComplete(IN_SEARCH_OF_THE_MYREQUE) && state < COMPLETE }) {
+            // Split so every in-progress state is statically covered (silent_progress_npcs); the start
+            // needs In Search done. Before and after, In Search / his vendor talk (generic shops) run.
+            register(npcTypes, IaNpcs.veliaf, IN_AID_OF_THE_MYREQUE, wants = { state in STARTED until COMPLETE }) {
+                talkVeliaf(it)
+            }
+            register(npcTypes, IaNpcs.veliaf, IN_AID_OF_THE_MYREQUE, wants = { state < STARTED && player.isQuestComplete(IN_SEARCH_OF_THE_MYREQUE) }) {
                 talkVeliaf(it)
             }
             for ((npc, name) in IaNpcs.members) {
