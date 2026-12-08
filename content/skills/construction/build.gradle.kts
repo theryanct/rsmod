@@ -15,6 +15,8 @@ dependencies {
     integrationImplementation(projects.engine.game)
     integrationImplementation(projects.engine.map)
     integrationImplementation(projects.engine.routefinder)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(libs.rsprot.api)
     implementation(projects.api.registry)
     implementation(projects.api.spells)
     implementation(projects.content.other.pets)

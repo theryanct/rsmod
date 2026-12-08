@@ -1,0 +1,156 @@
+# Calvar'ion, Vet'ion's singles-plus variant. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Calvar'ion" + "/Strategies": Vet'ion's fight with smaller numbers (hp 150, max hit 26): five
+# lightning bolts (3x3 blasts), a shield bash in melee distance, two skeleton hellhounds at half health
+# in each form that make him immune, and an enraged second form (attack speed 5) after a lightning
+# ring. Hook `vetion` runs both bosses.
+# Authored: as Vet'ion (bolt spread 5, 3-tick glow, bash weight 2:1); the enraged max hit has no Wiki
+# number (kept at 26). Not built: the Wilderness Hard diary entry requirement (the Hard tier is not
+# built yet: backlog), the bash's attack lockout, the 5-minute revert of the enraged form.
+key = "calvarion"
+index = 27
+display = "Calvar'ion"
+kc_key = "calvar'ion"
+wiki_page = "Calvar'ion"
+hooks = ["spec_attacks", "vetion"]
+
+[npc]
+main = "vetion_single"
+variants = ["vetion_2_single"]
+size = 3
+respawn_ticks = 14
+aggressive = true
+
+[stats.normal]
+hitpoints = 150
+attack = 250
+strength = 250
+defence = 225
+magic = 178
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 130
+def_slash = 128
+def_crush = -10
+def_magic = 198
+def_light = 211
+def_standard = 211
+def_heavy = 211
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# The importer owns the first [[attacks]] entry (Wiki infobox "attack style = Slash, Magic"),
+# so the shield bash leads; the chooser picks by weight, not order.
+[[attacks]]
+name = "shield_bash"
+style = "melee_slash"
+max_hit = 26
+range = 1
+speed = 6
+weight = 2
+anim = "npc_vetion_attack_melee_01"
+special = "shield_bash"
+when = "vetion_single"
+
+[[attacks]]
+name = "lightning"
+style = "magic"
+max_hit = 26
+range = 10
+speed = 6
+anim = "npc_vetion_attack_magic_01"
+special = "lightning"
+when = "vetion_single"
+
+[[attacks]]
+name = "lightning_enraged"
+style = "magic"
+max_hit = 26
+range = 10
+speed = 5
+anim = "npc_vetion_attack_magic_02"
+special = "lightning_enraged"
+when = "vetion_2_single"
+
+[[attacks]]
+name = "shield_bash_enraged"
+style = "melee_slash"
+max_hit = 26
+range = 1
+speed = 5
+weight = 2
+anim = "npc_vetion_attack_melee_02"
+special = "shield_bash_enraged"
+when = "vetion_2_single"
+
+[[specials]]
+name = "lightning"
+effect = "aoe_target"
+trigger = { passive = true }
+
+[specials.params]
+anim = "npc_vetion_attack_magic_01"
+count = 5
+spread = 5
+radius = 1
+land_ticks = 3
+damage = [0, 26]
+
+[[specials]]
+name = "shield_bash"
+effect = "aoe_tiles"
+trigger = { passive = true }
+
+[specials.params]
+anim = "npc_vetion_attack_melee_01"
+damage = [0, 26]
+
+[[specials]]
+name = "lightning_enraged"
+effect = "aoe_target"
+trigger = { passive = true }
+
+[specials.params]
+anim = "npc_vetion_attack_magic_02"
+count = 5
+spread = 5
+radius = 1
+land_ticks = 3
+damage = [0, 26]
+
+[[specials]]
+name = "shield_bash_enraged"
+effect = "aoe_tiles"
+trigger = { passive = true }
+
+[specials.params]
+anim = "npc_vetion_attack_melee_02"
+damage = [0, 26]
+
+[arena]
+# The Skeletal Tomb, under the Graveyard of Shadows north of Ferox Enclave (level 21 Wilderness): the
+# tomb entrance (wild_vetion_singles_entrance01 at 3180,3683, "Enter") leads to a copy of Vet'ion's
+# lair (exit wild_vetion_exit01 at 1886,11534,1); singles-plus combat.
+area = [[1876, 11530], [1898, 11560], 1]
+spawn = [1887, 11547, 1]
+spawn_mode = "world"
+entry = { kind = "loc_op", target = ["wild_vetion_singles_entrance01"], op = "Enter", land = [1886, 11536, 1], message = "You enter the Skeletal Tomb." }
+exit = { kind = "loc_op", target = ["wild_vetion_exit01"], op = "Exit", land = [3181, 3681, 0] }
+safe_logout = [3181, 3681, 0]
+reset = ["on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "11993"
+
+[tips]
+lines = [
+  "Every attack he makes is area damage: watch for glowing tiles and step off them.",
+  "Next to him he bashes with his shield; at half health his hellhounds make him immune until they die.",
+  "Beaten once, he rises enraged at full health and attacks faster.",
+]

@@ -13,6 +13,7 @@ import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.shops.Shops
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -23,8 +24,8 @@ import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RI
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
-import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -100,6 +101,7 @@ constructor(
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
     private val spawns: TempSpawns,
+    private val shops: Shops,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(RecruitmentDrive::class.java, "recruitment_drive")
@@ -259,8 +261,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkTiffy(npc: Npc) {
         if (player.isQuestComplete(RECRUITMENT_DRIVE)) {
-            // Authored line (not Wiki): the armour shop and respawn option aren't built.
-            startDialogue(npc) { chatNpc(happy, "What ho, Initiate! Jolly good to see you again, what?") }
+            with(TempleKnightArmoury) { tiffyMenu(npc, shops) }
             return
         }
         if (stage < STARTED) {

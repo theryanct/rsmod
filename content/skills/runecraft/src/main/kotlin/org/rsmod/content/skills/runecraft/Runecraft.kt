@@ -234,6 +234,17 @@ constructor(
         if (altar.key == "water") diaries.complete(player, DiaryTask.LumbWaterRunes)
         // Varrock Easy: "Craft some Earth runes from Essence."
         if (altar.key == "earth") diaries.complete(player, DiaryTask.VarrockEarthRunes)
+        // Ardougne Hard: "Craft some Death runes from Essence."
+        if (altar.key == "death") diaries.complete(player, DiaryTask.ArdyDeathRunes)
+        // Lumbridge & Draynor Hard: "Craft 56 Cosmic runes simultaneously from Essence without the use
+        // of Extracts." (no runic extracts on this server).
+        if (altar.key == "cosmic" && essence * perEssence >= LUMBRIDGE_HARD_COSMIC_RUNES) {
+            diaries.complete(player, DiaryTask.LumbCosmicRunes)
+        }
+        // Falador Hard: "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."
+        if (altar.key == "mind" && essence * perEssence >= FALADOR_HARD_MIND_RUNES) {
+            diaries.complete(player, DiaryTask.FaladorMindRunes)
+        }
         // Karamja Hard: "Craft some nature runes from Essence."
         if (altar.key == "nature") diaries.complete(player, DiaryTask.KaramjaNatureRunes)
     }
@@ -262,6 +273,8 @@ constructor(
         if (made > 0) {
             invAdd(inv, obj(combo.product), made)
             statAdvance(stats.runecrafting, made * combo.xp * xpMods.get(player, stats.runecrafting))
+            // Lumbridge & Draynor Medium: "Craft some Lava runes at the fire altar in Al Kharid."
+            if (combo.product == "lavarune" && combo.altar == "fire") diaries.complete(player, DiaryTask.LumbLavaRunes)
         }
         val name = objTypes[obj(combo.product)].name.lowercase()
         mes(if (made == count) "You bind the temple's power into ${name}s." else "You partially succeed to bind the temple's power into ${name}s.")
@@ -420,3 +433,7 @@ private const val LOST_CITY_COMPLETE = 6
 private const val COSMIC = "cosmic"
 private const val ARRIVAL_RADIUS = 6
 private const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
+
+/** Falador Hard: mind runes crafted in one bind (Wiki). */
+private const val FALADOR_HARD_MIND_RUNES = 140
+private const val LUMBRIDGE_HARD_COSMIC_RUNES = 56

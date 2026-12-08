@@ -1,6 +1,8 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.NpcAttackChoice
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
@@ -10,6 +12,8 @@ import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.player.worn.WornUnequipOp
+import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcQueueWithArgs
@@ -19,15 +23,21 @@ import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecSpecial
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
+import org.rsmod.game.map.collision.isZoneValid
+import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.map.CoordGrid
@@ -52,8 +62,17 @@ constructor(
     private val seqTypes: SeqTypeList,
     private val npcList: NpcList,
     private val statTypes: StatTypeList,
+    // TypeListMap, not SpotanimTypeList: the test injector binds only the map (BossDropMultiplierTest).
+    private val types: TypeListMap,
+    private val mapClock: MapClock,
+    private val unequipOp: WornUnequipOp,
 ) : PluginScript() {
     private val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
+    private val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
+
+    /** Npcs underground mid-burrow, and when each may next burrow/teleport (map clock). */
+    private val relocating: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
+    private val relocateCooldown = java.util.IdentityHashMap<Npc, Int>()
 
     override fun ScriptContext.startup() {
         for (spec in BossSpecLoader.loadAll()) {
@@ -72,18 +91,23 @@ constructor(
             if (hitTime.isNotEmpty()) hitModifiers[spec.npc.main] = spec to hitTime
             val afterAttacks = spec.specials.filter { "after_attacks" in it.trigger }
             if (afterAttacks.isNotEmpty()) attackSpecials[spec.npc.main] = spec to afterAttacks
+            if (SPEC_ATTACKS_HOOK in spec.hooks) registerAttacks(spec)
             val onHit = spec.specials.filter { "on_hit_chance" in it.trigger }
             if (onHit.isEmpty()) continue
             BossHitHooks.register(spec.npc.main, "spec:${spec.key}") {
                 if (!hit.isFromPlayer || hit.type == HitType.Typeless || npc.hitpoints <= 0 || !BossArenas.isBoss(npc)) {
                     return@register
                 }
+                // One roll per landed hit, none while she is underground or just surfaced.
+                if (npc in relocating || mapClock.cycle < (relocateCooldown[npc] ?: 0)) return@register
                 val attacker = hit.resolvePlayerSource(players)
                 val special = onHit.firstOrNull { rolls(npc, it) } ?: return@register
                 fire(spec, special, npc, attacker)
             }
         }
         onEvent<NpcAttackHitEvent> {
+            // A plain attack counts down a `cooldown_attacks` window (Chaos Fanatic: 12 reds).
+            specialCooldown.computeIfPresent(npc) { _, left -> if (left > 1) left - 1 else null }
             countAttack(npc, target)
             attackEffect(npc, target, damage)
         }
@@ -94,6 +118,9 @@ constructor(
     /* on_attack_percent: effects on the player each boss attack may apply (Barrows set effects). */
 
     private val attackEffects = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
+
+    /** Plain attacks left before a spec_attacks special may be picked again (`cooldown_attacks`). */
+    private val specialCooldown = java.util.IdentityHashMap<Npc, Int>()
     private val hitModifiers = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
 
     private fun attackEffect(npc: Npc, target: Player, damage: Int) {
@@ -104,6 +131,7 @@ constructor(
             val percent = (special.trigger["on_attack_percent"] as Number).toInt()
             if (!BossSpecEngine.alwaysTrigger && random.of(1, 100) > percent) continue
             BossSpecEngine.fired += "${spec.key}:${special.name}"
+            CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
             val p = special.params
             when (special.effect) {
                 "stat_drain" -> {
@@ -130,8 +158,62 @@ constructor(
                         (p["message"] as? String)?.let { target.mes(it) }
                     }
                 }
+                "player_teleport" -> playerTeleport(npc, target, special)
+                "unequip" -> unequip(target, special)
             }
         }
+    }
+
+    /**
+     * Chaos Elemental's Confusion: the player lands on a free tile `min`-`max` tiles away, farther
+     * from the boss than before (Wiki: "somewhere nearby, away from it").
+     */
+    private fun playerTeleport(npc: Npc, target: Player, special: SpecSpecial) {
+        val p = special.params
+        val min = (p["min"] as? Number)?.toInt() ?: 2
+        val max = (p["max"] as? Number)?.toInt() ?: 5
+        val dest = awayTile(npc, target.coords, min, max) ?: return
+        PathingEntityCommon.telejump(target, collision, dest)
+        (p["message"] as? String)?.let { target.mes(it) }
+    }
+
+    /**
+     * Chaos Elemental's Madness / Chaos Fanatic's disarm: up to `max` worn items go to free inventory
+     * slots; a full inventory blocks it (Wiki strategies: inventory-blocking food).
+     */
+    private fun unequip(target: Player, special: SpecSpecial) {
+        val p = special.params
+        val max = (p["max"] as? Number)?.toInt() ?: 4
+        // Optional `slots`: Wearpos names (e.g. ["RightHand"]) the effect may take from.
+        val only = (p["slots"] as? List<*>)?.mapNotNull { n -> Wearpos.entries.firstOrNull { it.name.equals(n as? String, ignoreCase = true) }?.slot }
+        val slots = (0 until target.worn.size).filter { target.worn[it] != null && (only == null || it in only) }.toMutableList()
+        // Fisher-Yates on the game random (tests can pin it).
+        for (i in slots.size - 1 downTo 1) {
+            val j = random.of(0, i)
+            slots[i] = slots[j].also { slots[j] = slots[i] }
+        }
+        var moved = 0
+        for (slot in slots) {
+            if (moved >= max || target.inv.freeSpace() == 0) break
+            if (unequipOp.unequip(target, slot, target.worn, target.inv) is WornUnequipResult.Success) moved++
+        }
+        if (moved > 0) (p["message"] as? String)?.let { target.mes(it) }
+    }
+
+    /** A free tile [min]-[max] tiles from [from] that is farther from [npc] than [from] (20 tries). */
+    private fun awayTile(npc: Npc, from: CoordGrid, min: Int, max: Int): CoordGrid? {
+        val centre = npc.coords.translate(npc.type.size / 2, npc.type.size / 2)
+        val now = from.chebyshevDistance(centre)
+        repeat(AWAY_TRIES) {
+            val dx = random.of(-max, max)
+            val dz = random.of(-max, max)
+            if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) < min) return@repeat
+            val c = from.translate(dx, dz)
+            if (c.chebyshevDistance(centre) <= now) return@repeat
+            if (!collision.isZoneValid(c) || collision[c.x, c.z, c.level] and BLOCKING != 0) return@repeat
+            return c
+        }
+        return null
     }
 
     /** Hit-time specials (on the queued hit, before it lands): pierce and damage_per_missing_hp. */
@@ -147,6 +229,7 @@ constructor(
                     val percent = (special.trigger["on_attack_percent"] as? Number)?.toInt() ?: 0
                     if (!BossSpecEngine.alwaysTrigger && random.of(1, 100) > percent) continue
                     BossSpecEngine.fired += "${spec.key}:${special.name}"
+                    CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
                     val max = (p["max_hit"] as? Number)?.toInt() ?: spec.attacks.firstOrNull()?.maxHit ?: 0
                     val protectedMax = (p["max_hit_protected"] as? Number)?.toInt() ?: max
                     val prayed = target.vars[varbits.protect_from_melee] == 1
@@ -172,7 +255,7 @@ constructor(
 
     private class AttackState(var count: Int, var due: Int, var last: SpecSpecial?)
 
-    private class PendingSpecial(val spec: BossSpec, val special: SpecSpecial, val target: Player)
+    private class PendingSpecial(val spec: BossSpec, val special: SpecSpecial, val target: Player?)
 
     private fun countAttack(npc: Npc, target: Player) {
         val (spec, specials) = attackSpecials[npc.type.internalName ?: return] ?: return
@@ -201,16 +284,22 @@ constructor(
 
     private suspend fun StandardNpcAccess.runTelegraphed(p: PendingSpecial) {
         val special = p.special
+        if (special.effect == "burrow" || special.effect == "teleport") {
+            relocate(special, p.target)
+            return
+        }
         if (npc.hitpoints <= 0) return
+        val target = p.target ?: return
         // A charge that would run into a wall is not used: the other special instead (Wiki).
         val resolved =
-            if (special.effect == "charge" && chargePath(npc, p.target, special) == null) {
+            if (special.effect == "charge" && chargePath(npc, target, special) == null) {
                 attackState[npc]?.let { st ->
                     attackSpecials[npc.type.internalName ?: ""]?.second?.firstOrNull { it !== special }
                         ?.also { st.last = it }
                 } ?: return
             } else special
         BossSpecEngine.fired += "${p.spec.key}:${resolved.name}"
+        CombatHooks.notify { this.special(npc, "${p.spec.key}:${resolved.name}", resolved.trigger) }
         val repeats = (resolved.params["repeats"] as? List<*>)?.let {
             this@BossSpecEngineScript.random.of((it[0] as Number).toInt(), (it[1] as Number).toInt())
         } ?: 1
@@ -220,8 +309,11 @@ constructor(
             if (resolved.telegraphTicks > 0) delay(resolved.telegraphTicks)
             if (npc.hitpoints <= 0) return
             when (resolved.effect) {
-                "charge" -> charge(npc, p.target, resolved)
-                "aoe_tiles" -> aoeTiles(npc, p.target, resolved)
+                "charge" -> charge(npc, target, resolved)
+                "aoe_tiles" -> aoeTiles(npc, target, resolved)
+                "aoe_target" -> aoeTarget(target, resolved)
+                "unequip" -> unequip(target, resolved)
+                "player_teleport" -> playerTeleport(npc, target, resolved)
             }
         }
     }
@@ -270,6 +362,30 @@ constructor(
         damagePlayersOn(npc, tiles, special)
     }
 
+    /**
+     * Projectiles thrown at the ground (Crazy archaeologist's Rain of knowledge, Chaos Fanatic's
+     * explosion): one lands on the target's tile at the throw, the rest on random tiles within
+     * `spread` of it; after `land_ticks` each damages players within `radius` (1 = 3x3). Players who
+     * move off the marked tiles in time take nothing.
+     */
+    private suspend fun StandardNpcAccess.aoeTarget(target: Player, special: SpecSpecial) {
+        val p = special.params
+        val count = (p["count"] as? Number)?.toInt() ?: 3
+        val spread = (p["spread"] as? Number)?.toInt() ?: 2
+        val radius = (p["radius"] as? Number)?.toInt() ?: 1
+        val landTicks = (p["land_ticks"] as? Number)?.toInt() ?: AOE_LAND_TICKS
+        val rng = this@BossSpecEngineScript.random
+        val from = target.coords
+        val landings = ArrayList<CoordGrid>()
+        landings += from
+        repeat(count - 1) { landings += from.translate(rng.of(-spread, spread), rng.of(-spread, spread)) }
+        animNamed(npc, p["anim"])
+        delay(landTicks)
+        val tiles = HashSet<CoordGrid>()
+        for (c in landings) for (dx in -radius..radius) for (dz in -radius..radius) tiles += c.translate(dx, dz)
+        damagePlayersOn(npc, tiles, special)
+    }
+
     private fun damagePlayersOn(npc: Npc, tiles: Set<CoordGrid>, special: SpecSpecial) {
         val range = special.params["damage"] as? List<*> ?: return
         val lo = (range[0] as Number).toInt()
@@ -303,17 +419,43 @@ constructor(
 
     private fun fire(spec: BossSpec, special: SpecSpecial, npc: Npc, attacker: Player?) {
         BossSpecEngine.fired += "${spec.key}:${special.name}"
+        CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
         when (special.effect) {
             "burrow",
-            "teleport" -> relocate(special, npc, attacker)
+            "teleport" -> {
+                relocating += npc
+                npc.queue(SpecQueues.special, 1, PendingSpecial(spec, special, attacker))
+            }
             "heal" -> heal(special, npc)
         }
     }
 
-    /** `burrow`/`teleport`: out anim, optional light dousing, drop targets, move, in anim. */
-    private fun relocate(special: SpecSpecial, npc: Npc, attacker: Player?) {
+    /**
+     * `burrow`/`teleport`: out anim (+ `out_spot`), optional light dousing, drop targets; she stays
+     * put, untargetable, for the out anim's length; then she moves, plays the in anim (+ `in_spot`)
+     * and can't burrow again for `cooldown_ticks` (Ryan 12-06: the mole re-dug at once, over and
+     * over, and the out anim never showed because the in anim replaced it on the same tick).
+     */
+    private suspend fun StandardNpcAccess.relocate(special: SpecSpecial, attacker: Player?) {
+        try {
+            relocateNow(special, attacker)
+        } finally {
+            relocating -= npc
+            val cooldown = (special.params["cooldown_ticks"] as? Number)?.toInt() ?: 0
+            // StandardNpcAccess.mapClock (an Int) shadows the injected MapClock here.
+            relocateCooldown[npc] = mapClock + cooldown
+        }
+    }
+
+    private suspend fun StandardNpcAccess.relocateNow(special: SpecSpecial, attacker: Player?) {
+        if (npc.hitpoints <= 0) return
         val p = special.params
-        animNamed(npc, p["out_anim"])
+        val out = (p["out_anim"] as? String)?.let { seqsByName[it] }
+        out?.let {
+            anim(it)
+            BossSpecEngine.relocationAnims += BossSpecEngine.RelocationAnim(it.internalName, npc.coords)
+        }
+        (p["out_spot"] as? String)?.let { spotsByName[it] }?.let { spotanim(it) }
         if (p["douse_lights"] == true) {
             for (player in players) {
                 if (player.coords.level != npc.coords.level) continue
@@ -332,8 +474,19 @@ constructor(
                 .filter { it.chebyshevDistance(npc.coords) > minDistance }
         if (spots.isEmpty()) return
         npc.resetMode()
-        npc.telejump(collision, spots[random.of(spots.size)])
-        animNamed(npc, p["in_anim"])
+        npc.hideAllOps()
+        try {
+            delay((out?.tickDuration ?: 0).coerceAtLeast(1))
+            if (npc.hitpoints <= 0) return
+            npc.telejump(collision, spots[random.of(spots.size)])
+            animNamed(npc, p["in_anim"])
+            (p["in_anim"] as? String)?.let { seqsByName[it] }?.let {
+                BossSpecEngine.relocationAnims += BossSpecEngine.RelocationAnim(it.internalName, npc.coords)
+            }
+            (p["in_spot"] as? String)?.let { spotsByName[it] }?.let { spotanim(it) }
+        } finally {
+            npc.showAllOps()
+        }
     }
 
     private fun heal(special: SpecSpecial, npc: Npc) {
@@ -344,19 +497,80 @@ constructor(
         npc.hitpoints = (npc.hitpoints + amount).coerceAtMost(max)
     }
 
+    /**
+     * `hooks = ["spec_attacks"]`: the boss fights with its spec `[[attacks]]` (weighted pick per
+     * attack; a melee style, or any range-1 attack, only when the player stands in melee reach,
+     * which uses the npc's own melee). `when` limits an attack to one form (the shown npc);
+     * `special` runs that `[[specials]]` entry as the attack (Vet'ion's lightning). The npc also
+     * needs its ranged reach in api/combat npc_hybrid.tsv.
+     */
+    private fun registerAttacks(spec: BossSpec) {
+        val choices =
+            spec.attacks.map { a ->
+                val seq = a.anim?.let { seqsByName[it] }
+                val special =
+                    a.special?.let { name ->
+                        spec.specials.firstOrNull { it.name == name }
+                            ?: throw BossSpecException("boss spec ${spec.key}: attack ${a.name} names unknown special '$name'")
+                    }
+                val choice: NpcAttackChoice =
+                    when {
+                        special != null ->
+                            NpcAttackChoice.Special(a.speed) { npc, target ->
+                                if (a.cooldownAttacks > 0) specialCooldown[npc] = a.cooldownAttacks
+                                npc.queue(SpecQueues.special, 1, PendingSpecial(spec, special, target))
+                            }
+                        a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq)
+                        a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq)
+                        a.style.startsWith("melee") -> NpcAttackChoice.Melee
+                        else -> throw BossSpecException("boss spec ${spec.key}: attack style '${a.style}' has no spec_attacks mapping")
+                    }
+                Triple(a, choice, a.style.startsWith("melee") || a.range <= 1)
+            }
+        // `skip_if_inv_full` specials are never chosen into a full pack (Wiki Chaos Elemental
+        // strategies: inventory-blocking food makes it "never use its Madness attack").
+        val skipWhenFull =
+            spec.attacks.filter { a -> spec.specials.firstOrNull { it.name == a.special }?.params?.get("skip_if_inv_full") == true }
+                .map { it.name }.toSet()
+        NpcAttackChoosers.register(spec.npc.main) { npc, target ->
+            if (!BossArenas.isBoss(npc)) return@register null
+            val reach = NpcAttackChoosers.meleeReach(npc, target)
+            val form = npc.visType.internalName
+            // While a `cooldown_attacks` window runs only plain attacks are picked (the chooser runs
+            // every tick; the window counts real attacks, see NpcAttackHitEvent).
+            val cooling = (specialCooldown[npc] ?: 0) > 0
+            val usable =
+                choices.filter {
+                    (!it.third || reach) &&
+                        (it.first.whenForm == null || it.first.whenForm == form) &&
+                        !(cooling && it.first.special != null) &&
+                        !(it.first.name in skipWhenFull && target.inv.freeSpace() == 0)
+                }
+            if (usable.isEmpty()) return@register null
+            BossSpecEngine.forceSpecial?.let { forced -> usable.firstOrNull { it.first.special == forced }?.let { return@register it.second } }
+            var roll = random.of(usable.sumOf { it.first.weight.coerceAtLeast(1) })
+            usable.first { roll -= it.first.weight.coerceAtLeast(1); roll < 0 }.second
+        }
+    }
+
     private fun animNamed(npc: Npc, name: Any?) {
         val seq = (name as? String)?.let { seqsByName[it] } ?: return
         npc.anim(seq)
     }
 
     private companion object {
+        /** Authored (Wiki: "slow-moving"): ticks from the throw to the landing. */
+        const val AOE_LAND_TICKS = 4
+        const val SPEC_ATTACKS_HOOK = "spec_attacks"
         val BUILT_EFFECTS =
             setOf(
                 "burrow", "teleport", "heal", "charge", "aoe_tiles",
                 "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze",
+                "player_teleport", "unequip", "aoe_target",
             )
         val BUILT_TRIGGERS =
             setOf("on_hit_chance", "hp_between", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "passive")
+        const val AWAY_TRIES = 20
         val BLOCKING =
             CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.WALL_NORTH or
                 CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST
@@ -367,6 +581,14 @@ constructor(
 public object BossSpecEngine {
     /** Every special fired, as "boss:special" (tests assert each fires). */
     public val fired: MutableList<String> = ArrayList()
+
+    /**
+     * Every burrow/teleport out and in anim, with where the npc stood when it played (tests: an
+     * npc's pending sequence is cleared by the end of the tick, so it can't be read afterwards).
+     */
+    public val relocationAnims: MutableList<RelocationAnim> = ArrayList()
+
+    public data class RelocationAnim(val seq: String?, val at: CoordGrid)
 
     /** Tests: every chance roll succeeds and after_attacks specials come on the first attack. */
     public var alwaysTrigger: Boolean = false

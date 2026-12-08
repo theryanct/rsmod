@@ -57,6 +57,8 @@ constructor(private val collision: CollisionFlagMap, private val diaries: Achiev
         val dest = options.getOrNull(picked) ?: return
         mes("You place your hands on the dry tough bark of the spirit tree, and feel a surge of energy run through your veins.")
         telejump(arrival(dest.coords))
+        // Varrock Medium: "Use the spirit tree north of Varrock." (travelling from the Grand Exchange tree).
+        if (here.chebyshevDistance(GRAND_EXCHANGE_TREE) <= NEAR) diaries.complete(player, DiaryTask.VarrockSpiritTree)
         // Western Medium: "Travel to the Gnome Stronghold by Spirit Tree."
         if (dest.name == SpiritTreeData.GNOME_STRONGHOLD) diaries.complete(player, DiaryTask.WesternSpiritTree)
     }
@@ -86,6 +88,7 @@ constructor(private val collision: CollisionFlagMap, private val diaries: Achiev
     private companion object {
         const val TREE_GNOME_VILLAGE_DONE = 9
         const val NEAR = 6
+        val GRAND_EXCHANGE_TREE = CoordGrid(3184, 3509, 0)
         const val ARRIVAL_RADIUS = 4
         const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
     }

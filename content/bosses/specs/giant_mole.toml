@@ -51,6 +51,9 @@ trigger = { on_hit_chance = 4, hp_between = [5, 50] }
 [specials.params]
 out_anim = "mole_burrow_down"
 in_anim = "mole_burrow_up"
+out_spot = "mole_mud_cloud_spotanim"   # cache spotanims beside her burrow seqs
+in_spot = "mole_mud_hole_up_spotanim"
+cooldown_ticks = 10   # Authored (manager call, Ryan 12-06): no re-dig right after surfacing; the Wiki gives no value
 min_distance = 10
 douse_lights = true
 douse_message = "Your light source has been extinguished by the mole's dirt!"
@@ -66,7 +69,7 @@ area = [[1728, 5120], [1791, 5247], 0]
 spawn = [1759, 5189, 0]          # from spawns.toml (0_27_81_31_5)
 entry = { kind = "dig", target = "mole_hills", land = [1752, 5237, 0] }
 exit = { kind = "loc_op", target = "mole_rope_02", op = "Climb", land = [2985, 3316, 0], message = "You climb up the rope." } # mole_rope_02 is the climbable rope (mole_rope_01 is scenery, no ops); Wiki: to the well S of White Knights' Castle (fai_falador_well 2985,3314)
-safe_logout = [1752, 5237, 0]
+safe_logout = [2985, 3316, 0]   # Ryan's rule: outside, where the lair's rope (12230) lands.
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 requires = { light_source = true } # without one: 1-3 dmg every 8 ticks (dark timer)
 cannon = true

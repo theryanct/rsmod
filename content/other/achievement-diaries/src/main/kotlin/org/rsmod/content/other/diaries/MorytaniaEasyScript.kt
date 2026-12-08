@@ -7,6 +7,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onEvent
@@ -51,7 +52,7 @@ constructor(
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val leSabre by lazy {
-        DiaryTaskmaster(diaries, LE_SABRE, MorytaniaObjs.legs_1, MorytaniaObjs.easy_lamp)
+        DiaryTaskmaster(diaries, LE_SABRE, MorytaniaObjs.legs_1, MorytaniaObjs.easy_lamp, higherTiers = listOf(mediumClaim))
     }
 
     override fun ScriptContext.startup() {
@@ -66,6 +67,8 @@ constructor(
             npc.id == MorytaniaNpcs.banshee.id && inSlayerTower(c) ->
                 diaries.complete(hero, DiaryTask.MorytaniaBanshee)
             npc.id == MorytaniaNpcs.ghoul.id -> diaries.complete(hero, DiaryTask.MorytaniaGhoul)
+            // Morytania Medium: "Kill a Fever Spider on Braindeath Island." (they only live there).
+            npc.id == MorytaniaNpcs.fever_spider.id -> diaries.complete(hero, DiaryTask.MorytaniaFeverSpider)
             MorytaniaNpcs.citizens.any { it.id == npc.id } &&
                 hero.worn[Wearpos.RightHand.slot]?.id == MorytaniaObjs.wolfbane.id ->
                 diaries.complete(hero, DiaryTask.MorytaniaWerewolf)
@@ -205,13 +208,32 @@ internal object MorytaniaNpcs : NpcReferences() {
     val le_sabre = find("lesabre_mort_diary")
     val banshee = find("slayer_banshee_1")
     val ghoul = find("ghoul")
+    val fever_spider = find("deal_fever_spiders1")
     /** Canifis citizens: the werewolves' human forms. */
     val citizens =
         (1..8).map { find("canafis_man$it") } + (1..12).map { find("canafis_woman$it") }
 }
 
+/** Transcript:Le-sabrè, "Medium tasks completed" ({{tmissing}} previous-tiers reply: Jarr's wording). */
+private val mediumClaim by lazy {
+    TierClaim(
+        tier = DiaryTier.Medium,
+        reward = MorytaniaObjs.legs_2,
+        lamp = MorytaniaObjs.medium_lamp,
+        claimAsk = "I've completed all of the medium tasks in my Morytania achievement diary!",
+        previousIncomplete = "You need to complete all of the easy tasks too before I can reward you for the more difficult sets.",
+        claimed =
+            listOf(
+                "I've upgraded your Morytania legs for you. They've now got 5 daily slime pit teleports and a built-in ghostspeak amulet. Robin in Port Phasmatys will exchange some bonemeal for bones for you, and you'll",
+                "receive a 5% increase in Slayer XP when on assignment in the Slayer Tower too.",
+            ),
+    )
+}
+
 internal object MorytaniaObjs : ObjReferences() {
     val legs_1 = find("morytania_legs_easy")
     val easy_lamp = find("diary_easy_lamp")
+    val legs_2 = find("morytania_legs_medium")
+    val medium_lamp = find("diary_med_lamp")
     val wolfbane = find("dagger_wolfbane")
 }

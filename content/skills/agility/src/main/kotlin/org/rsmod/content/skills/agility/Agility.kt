@@ -181,6 +181,10 @@ constructor(
         mes("You complete a lap of the ${course.title}.")
         // Lumbridge & Draynor Easy: "Complete a lap of the Draynor Village agility course."
         if (course.key == "draynor") diaries.complete(player, DiaryTask.LumbDraynorAgility)
+        // Lumbridge & Draynor Medium: "Complete a lap of the Al Kharid agility course."
+        if (course.key == "alkharid") diaries.complete(player, DiaryTask.LumbAlKharidRooftop)
+        // Morytania Medium: "Complete a lap of the Canifis agility course."
+        if (course.key == "canifis") diaries.complete(player, DiaryTask.MorytaniaCanifisAgility)
         // Kourend & Kebos Easy: "Do a lap of either tier of the Shayzien Agility Course." (basic
         // tier built; the advanced tier isn't).
         if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)
@@ -188,6 +192,12 @@ constructor(
         if (course.key == APE_ATOLL) diaries.complete(player, DiaryTask.WesternApeAgility)
         // Western Provinces Easy: "Complete a lap of the Gnome agility course."
         if (course.key == "gnome") diaries.complete(player, DiaryTask.WesternGnomeAgility)
+        // Wilderness Medium: "Complete a lap of the Wilderness Agility Course."
+        if (course.key == "wilderness") diaries.complete(player, DiaryTask.WildernessAgility)
+        // Varrock Medium: "Complete a lap of the Varrock Agility course."
+        if (course.key == "varrock") diaries.complete(player, DiaryTask.VarrockAgility)
+        // Falador Hard: "Complete a lap of the Falador rooftop agility course."
+        if (course.key == "falador") diaries.complete(player, DiaryTask.FaladorRooftop)
         if (course.markChance <= 0) {
             return
         }
@@ -266,6 +276,10 @@ constructor(
         if ("lumbridge_sc_fencejump" in shortcut.locs && a.x in 3235..3245 && a.z in 3330..3340) {
             diaries.complete(player, DiaryTask.VarrockFence)
         }
+        // Lumbridge & Draynor Hard: "Squeeze past the jutting wall on your way to the cosmic altar."
+        if ("fairy_sc_juttingwall" in shortcut.locs) diaries.complete(player, DiaryTask.LumbJuttingWall)
+        // Varrock Hard: "Squeeze through the obstacle pipe in Edgeville dungeon." (either way)
+        if ("varrock_dungeon_pipe_sc" in shortcut.locs) diaries.complete(player, DiaryTask.VarrockObstaclePipe)
         // Kandarin Easy: "Cross the Coal truck log shortcut." (2598-2603,3477, either way)
         if ("mine_log_balance1" in shortcut.locs) {
             diaries.complete(player, DiaryTask.KandarinLogShortcut)
@@ -278,6 +292,10 @@ constructor(
         // Falador Easy: "Climb over the western Falador wall." (the crumbling wall, 2935,3355)
         if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
             diaries.complete(player, DiaryTask.FaladorWall)
+        }
+        // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
+        if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
+            diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
         }
     }
 

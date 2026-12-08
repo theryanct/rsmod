@@ -114,3 +114,7 @@ venator_4	death_anim	no usable death seq for this rig (own one has a 0/negative 
 venator_5	death_anim	no usable death seq for this rig (own one has a 0/negative server tick duration: keyframe-only or a >32767 hold delay); human default kept so it still dies
 vmq3_ruins_frost_nagua	death_anim	no usable death seq for this rig (own one has a 0/negative server tick duration: keyframe-only or a >32767 hold delay); human default kept so it still dies
 elemental_air	death_anim	cache has no death_anim seq for this rig (elemental_air_ready (skel 485)); elemental_air_death (1041) runs 669 ticks; human default kept
+vetion	death_anim	npc_vetion_death_01 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
+vetion_single	death_anim	npc_vetion_death_01 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
+vetion_2	death_anim	npc_vetion_death_02 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
+vetion_2_single	death_anim	npc_vetion_death_02 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept

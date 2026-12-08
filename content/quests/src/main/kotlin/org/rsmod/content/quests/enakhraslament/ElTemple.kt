@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -90,6 +92,7 @@ constructor(
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val quest
         get() = ElDialogue.quest
@@ -557,6 +560,8 @@ constructor(
         anim(ElSeqs.teleport)
         delay(3)
         telejump(collision.nearestWalkable(CAMULET_DEST, 2))
+        // Desert Medium: "Teleport to Enakhra's Temple with the Camulet."
+        diaries.complete(player, DiaryTask.DesertCamulet)
         if (used != UNLIMITED) {
             setElVar(ElVarBits.camulet_charge, used + 1)
             // Wiki changelog: teleporting tells you the charges left (wording authored).

@@ -254,6 +254,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_anchovies && c.x in 3264..3327 && c.z in 3136..3199) {
                 diaries.complete(player, DiaryTask.LumbAnchovies)
             }
+            // Lumbridge & Draynor Medium: "Catch some Salmon in Lumbridge." (authored bounds: the
+            // River Lum rod spots east of the castle, 3225-3250 x 3230-3260).
+            if (catch.fish == fishing_objs.raw_salmon && c.x in 3225..3250 && c.z in 3230..3260) {
+                diaries.complete(player, DiaryTask.LumbSalmon)
+            }
             // Varrock Easy: "Catch some trout in the River Lum at Barbarian Village." (authored
             // bounds: the two rod spots at 3104,3424 and 3110,3434 and their bank tiles).
             if (catch.fish == fishing_objs.raw_trout && c.x in 3098..3116 && c.z in 3418..3440) {
@@ -263,6 +268,11 @@ constructor(
             // spots, 2836-2861 x 3420-3436).
             if (catch.fish == fishing_objs.raw_mackerel && c.x in 2830..2866 && c.z in 3416..3440) {
                 diaries.complete(player, DiaryTask.KandarinMackerel)
+            }
+            // Ardougne Medium: "Catch any fish on the Fishing Platform." (authored bounds: the
+            // platform, 2760-2800 x 3268-3300, surface).
+            if (c.level == 0 && c.x in 2760..2800 && c.z in 3268..3300) {
+                diaries.complete(player, DiaryTask.ArdyFishingPlatform)
             }
             // Kandarin Medium: "Catch and cook a Bass in Catherby." Step 1, the catch (the same
             // Catherby shore bounds); the cooking (Cooking) completes it.

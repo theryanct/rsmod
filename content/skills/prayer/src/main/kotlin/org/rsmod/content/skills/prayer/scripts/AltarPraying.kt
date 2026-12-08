@@ -3,18 +3,23 @@ package org.rsmod.content.skills.prayer.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.hat
+import org.rsmod.api.player.legs
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statRestore
+import org.rsmod.api.player.torso
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.skills.prayer.configs.prayer_seqs
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
@@ -60,6 +65,18 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
 
     private fun ProtectedAccess.pray(altar: BoundLocInfo) {
         faceSquare(altar.coords)
+        guthixAltarDiary(altar)
+        // Varrock Hard: "Pray at the altar in Varrock palace with Smite active." (the palace's first
+        // floor, Quest Helper zone 3199-3227, 3466-3501; Smite drains, so the points are not full).
+        val palace = altar.coords
+        if (palace.level == 1 && palace.x in PALACE_X && palace.z in PALACE_Z && player.vars[varbits.smite] != 0) {
+            diaries.complete(player, DiaryTask.VarrockSmiteAltar)
+        }
+        // Lumbridge & Draynor Hard: "Recharge your prayer at Emir's Arena with Smite activated." (the
+        // arena's altar, cache map 3376,3285; Smite drains, so the points are not full).
+        if (palace.level == 0 && palace.x == EMIRS_ALTAR_X && palace.z == EMIRS_ALTAR_Z && player.vars[varbits.smite] != 0) {
+            diaries.complete(player, DiaryTask.LumbSmiteAltar)
+        }
         if (player.prayerLvl >= player.basePrayerLvl) {
             mes("You already have full Prayer points.")
             return
@@ -70,6 +87,15 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         mes("You recharge your Prayer points.")
         // Ardougne Easy: "Use the altar in East Ardougne's church." (needs less than full points).
         val at = altar.coords
+        // Falador Hard: "Recharge your prayer in the Port Sarim church while wearing full Proselyte."
+        // (Rimmington church, Wiki map 2999,3182 12x16; a tasset counts as the legs).
+        val proselyte =
+            player.hat?.id == AltarObjs.proselyte_helm.id &&
+                player.torso?.id == AltarObjs.proselyte_body.id &&
+                (player.legs?.id == AltarObjs.proselyte_legs.id || player.legs?.id == AltarObjs.proselyte_tasset.id)
+        if (proselyte && at.level == 0 && at.x in SARIM_CHURCH_X && at.z in SARIM_CHURCH_Z) {
+            diaries.complete(player, DiaryTask.FaladorProselyteAltar)
+        }
         if (at.level == 0 && at.x in ARDY_CHURCH_X && at.z in ARDY_CHURCH_Z) {
             diaries.complete(player, DiaryTask.ArdyAltar)
         }
@@ -90,12 +116,32 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         }
     }
 
+    /**
+     * Falador Medium: "Pray at the Altar of Guthix in Taverley whilst wearing full Initiate." (the
+     * stone circle's altar, 2925,3483; counts at full Prayer too, so it runs before that check).
+     */
+    private fun ProtectedAccess.guthixAltarDiary(altar: BoundLocInfo) {
+        val at = altar.coords
+        if (at.level != 0 || at.x !in 2920..2930 || at.z !in 3478..3488) return
+        val full =
+            player.hat?.id == AltarObjs.initiate_helm.id &&
+                player.torso?.id == AltarObjs.initiate_body.id &&
+                player.legs?.id == AltarObjs.initiate_legs.id
+        if (full) diaries.complete(player, DiaryTask.FaladorGuthixAltar)
+    }
+
     private companion object {
         /** East Ardougne church's altar (Wiki diary map pin 2618, 3309), with margin. */
         val ARDY_CHURCH_X = 2612..2624
         val ARDY_CHURCH_Z = 3303..3315
         /** Kourend Castle's top-floor altar (1617,3673), with margin. */
         val KOUREND_CASTLE_X = 1611..1623
+        val PALACE_X = 3199..3227
+        val PALACE_Z = 3466..3501
+        const val EMIRS_ALTAR_X = 3376
+        const val EMIRS_ALTAR_Z = 3285
+        val SARIM_CHURCH_X = 2993..3005
+        val SARIM_CHURCH_Z = 3174..3190
         val KOUREND_CASTLE_Z = 3667..3679
         /** The Chaos Temple (2947,3821), with margin. */
         val CHAOS_TEMPLE_X = 2941..2953
@@ -107,4 +153,14 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         /** Synth 2674 (prayer recharge) has no symbol name in the rev 233 symbol dump. */
         val prayer_recharge = SynthType(internalId = 2674, internalName = "prayer_recharge")
     }
+}
+
+internal object AltarObjs : ObjReferences() {
+    val initiate_helm = find("basic_tk_helm")
+    val initiate_body = find("basic_tk_body")
+    val initiate_legs = find("basic_tk_legs")
+    val proselyte_helm = find("basic_tk_rank2_helm")
+    val proselyte_body = find("basic_tk_rank2_body")
+    val proselyte_legs = find("basic_tk_rank2_legs")
+    val proselyte_tasset = find("basic_tk_rank2_plateskirt")
 }

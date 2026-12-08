@@ -195,6 +195,12 @@ constructor(
         if (take.success) {
             take.commitAll()
             afterTaken(obj)
+            // Falador Medium: "Telegrab some Wine of Zamorak at the Chaos Temple by the
+            // Wilderness." (authored bounds: the Asgarnian temple, 2925-2940 x 3510-3522).
+            val c = obj.coords
+            if (obj.type == MagicUtilityObjs.wine_of_zamorak.id && c.x in 2925..2940 && c.z in 3510..3522) {
+                diaries.complete(player, DiaryTask.FaladorTelegrabWine)
+            }
         } else {
             objRepo.add(objTypes[obj], obj.coords, OBJ_DURATION, player, obj.count)
         }
@@ -319,6 +325,18 @@ constructor(
         resetAnim()
         spotanim(null)
         magicXp(spell)
+        // Varrock Medium: "Cast the teleport to Varrock spell."
+        if (spellObj.id == MagicUtilitySpells.varrock_teleport.id) diaries.complete(player, DiaryTask.VarrockTeleportSpell)
+        // Falador Medium: "Teleport to Falador."
+        if (spellObj.id == MagicUtilitySpells.falador_teleport.id) diaries.complete(player, DiaryTask.FaladorTeleport)
+        // Ardougne Medium: "Cast the Ardougne Teleport spell."
+        if (spellObj.id == MagicUtilitySpells.ardougne_teleport.id) diaries.complete(player, DiaryTask.ArdyTeleport)
+        // Ardougne Hard: "Teleport to the Watchtower."
+        if (spellObj.id == MagicUtilitySpells.watchtower_teleport.id) diaries.complete(player, DiaryTask.ArdyWatchtowerTeleport)
+        // Lumbridge & Draynor Medium: "Cast the Teleport to Lumbridge spell."
+        if (spellObj.id == MagicUtilitySpells.lumbridge_teleport.id) diaries.complete(player, DiaryTask.LumbTeleport)
+        // Varrock Hard: "Teleport to Paddewwa."
+        if (spellObj.id == MagicUtilitySpells.paddewwa_teleport.id) diaries.complete(player, DiaryTask.VarrockPaddewwa)
         // Kandarin Medium: "Teleport to Camelot." (the spell, Quest Helper's tpCam step)
         if (spellObj.id == MagicUtilitySpells.camelot_teleport.id) diaries.complete(player, DiaryTask.KandarinCamelotTeleport)
         // Fremennik Hard: "Teleport to Trollheim." / "Teleport to Waterbirth Island." (the spells;
@@ -484,6 +502,12 @@ constructor(
             return
         }
         val spell = cast(if (peaches) MagicUtilitySpells.bones_peaches else MagicUtilitySpells.bones_bananas) ?: return
+        // Lumbridge & Draynor Hard: "Cast Bones to Peaches in Al Kharid palace." (QH LumbridgeHard
+        // palace zone 3282-3303 x 3159-3166).
+        val here = player.coords
+        if (peaches && here.level == 0 && here.x in 3282..3303 && here.z in 3159..3166) {
+            diaries.complete(player, DiaryTask.LumbBonesToPeaches)
+        }
         anim(MagicUtilitySeqs.bones_bananas)
         spotanim(MagicUtilitySpots.bones_bananas, height = 92)
         for ((type, count) in held) {
@@ -528,6 +552,18 @@ constructor(
         magicXp(spell)
         hooked?.onCast?.invoke(this) // Authored
         delay(2)
+    }
+
+    /**
+     * Lumbridge & Draynor Hard: "Craft, string and enchant an Amulet of Power in Lumbridge." The
+     * last of three parts (Crafting marks the furnace and the string); Quest Helper's Lumbridge zone.
+     */
+    private fun ProtectedAccess.amuletOfPowerDiary(into: ObjType) {
+        if (into.id != MagicUtilityObjs.amulet_of_power.id) return
+        val c = player.coords
+        if (c.level != 0 || c.x !in LUMBRIDGE_X || c.z !in LUMBRIDGE_Z) return
+        if (diaries.progressOf(player, DiaryTask.LumbAmuletOfPower) and 0b11 != 0b11) return
+        diaries.progressPart(player, DiaryTask.LumbAmuletOfPower, 2, parts = 3)
     }
 
     /** Enchant 3-7: ruby, diamond, dragonstone, onyx, zenyte jewellery (Wiki products). */
@@ -580,6 +616,7 @@ constructor(
         invDel(inv, objTypes[target], 1, slot = slot)
         invAdd(inv, into, 1, slot = slot)
         magicXp(spell)
+        amuletOfPowerDiary(into)
         hooked?.onCast?.invoke(this) // Authored
         delay(2)
     }
@@ -617,6 +654,9 @@ constructor(
     }
 
     private companion object {
+        /** Quest Helper LumbridgeHard "lumby" zone (the castle grounds and the furnace). */
+        val LUMBRIDGE_X = 3216..3234
+        val LUMBRIDGE_Z = 3247..3261
         /** Quest Helper WildernessEasy's Fountain of Rune zone. */
         val FOUNTAIN_X = 3366..3380
         val FOUNTAIN_Z = 3890..3902

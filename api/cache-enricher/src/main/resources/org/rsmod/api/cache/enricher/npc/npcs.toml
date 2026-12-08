@@ -2261,11 +2261,17 @@ slayer_req = 22
 [[config]]
 npc = 'slayer_lizard_large2_sandy'
 examine = 'A cold-blooded creature, partial to warmth.'
+death_anim = 2778
+attack_anim = 2776
+defend_anim = 2777
 slayer_req = 22
 
 [[config]]
 npc = 'slayer_lizard_large3_sandy'
 examine = 'A cold-blooded creature, partial to warmth.'
+death_anim = 2778
+attack_anim = 2776
+defend_anim = 2777
 slayer_req = 22
 
 [[config]]
@@ -9152,6 +9158,9 @@ examine = 'His motives are see-through.'
 [[config]]
 npc = 'chaoselemental'
 examine = 'pUre A cHaOs of crEatuRe!'
+death_anim = 3147
+attack_anim = 3146
+defend_anim = 3144
 
 [[config]]
 npc = 'chaos_elemental_pet'
@@ -27935,22 +27944,35 @@ examine = "That'll get your arachnophobia going..."
 [[config]]
 npc = 'vetion'
 examine = 'Only the true lord & king of the lands can lift his burden.'
+attack_anim = 9969
+defend_anim = 9973
 
 [[config]]
 npc = 'vetion_2'
 examine = 'ONLY THE TRUE LORD & KING OF THE LANDS CAN LIFT HIS BURDEN!'
+attack_anim = 9970
+defend_anim = 9974
 
 [[config]]
 npc = 'vetion_hellhound_jnr'
 examine = 'Can never possibly go hungry.'
+death_anim = 6558
+attack_anim = 6579
+defend_anim = 6578
 
 [[config]]
 npc = 'vetion_hellhound_snr'
 examine = 'Can never possibly go hungry.'
+death_anim = 6558
+attack_anim = 6579
+defend_anim = 6578
 
 [[config]]
 npc = 'scorpia'
 examine = 'Queen of the Scorpions.'
+death_anim = 6256
+attack_anim = 6254
+defend_anim = 6255
 
 [[config]]
 npc = 'scorpia_minion'
@@ -27962,6 +27984,9 @@ defend_anim = 6255
 [[config]]
 npc = 'scorpia_guardian'
 examine = 'It lives to protect its queen.'
+death_anim = 6260
+attack_anim = 6261
+defend_anim = 6259
 
 [[config]]
 npc = 'crazy_archaeologist'
@@ -31016,6 +31041,8 @@ npc = 'hillgiant_boss'
 examine = 'He looks very dangerous.'
 attack_anim = 4652
 death_anim = 4653
+# Ryan 12-06: he blocked with human_unarmedblock (the default); his rig's block seq.
+defend_anim = 4651
 
 [[config]]
 npc = 'con_contractor_3op'
@@ -35752,6 +35779,8 @@ examine = 'A knight from a far-off kingdom.'
 npc = 'sarachnis'
 examine = "I'm going to need a really big newspaper..."
 attack_anim = 8147
+# No block seq on her rig in the cache: idle, not the human_unarmedblock default.
+defend_anim = 8320
 death_anim = 8318
 
 [[config]]
@@ -45604,10 +45633,14 @@ examine = 'She looks mad that her forest has died.'
 [[config]]
 npc = 'vetion_single'
 examine = 'Only the true lord & king of the lands can lift his burden.'
+attack_anim = 9969
+defend_anim = 9973
 
 [[config]]
 npc = 'vetion_2_single'
 examine = 'ONLY THE TRUE LORD & KING OF THE LANDS CAN LIFT HIS BURDEN!'
+attack_anim = 9970
+defend_anim = 9974
 
 [[config]]
 npc = 'vetion_trans_single'
@@ -46077,10 +46110,16 @@ examine = 'Only the true lord & king of the lands can lift his burden.'
 [[config]]
 npc = 'vetion_hellhound_jnr_singles'
 examine = 'Can never possibly go hungry.'
+death_anim = 6558
+attack_anim = 6579
+defend_anim = 6578
 
 [[config]]
 npc = 'vetion_hellhound_snr_singles'
 examine = 'Can never possibly go hungry.'
+death_anim = 6558
+attack_anim = 6579
+defend_anim = 6578
 
 [[config]]
 npc = 'farming_tools_leprechaun_draynor'

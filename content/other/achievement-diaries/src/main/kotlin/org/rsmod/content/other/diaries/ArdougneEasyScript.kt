@@ -5,10 +5,12 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.obj.plugin.ObjTakenEvent
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -20,10 +22,12 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -55,6 +59,7 @@ constructor(
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
+        onEvent<ObjTakenEvent> { taken(player, obj, at) }
         with(QuestTalk) {
             default(npcTypes, ArdyNpcs.silk_merchant) { silkMerchant(it) }
             default(npcTypes, ArdyNpcs.tindel) { tindel(it) }
@@ -319,6 +324,28 @@ constructor(
             }
             return
         }
+        // Transcript:Two-pints, "Medium tasks completed" (needs Easy claimed first here).
+        val mediumDone = diaries.tierComplete(player, DiaryRegion.Ardougne, DiaryTier.Medium)
+        if (claimed && mediumDone && !diaries.claimed(player, DiaryRegion.Ardougne, DiaryTier.Medium)) {
+            if (inv.freeSpace() < 2) {
+                mes("You need two free inventory spaces to claim your reward.") // Authored (not Wiki).
+                return
+            }
+            startDialogue(npc) {
+                chatPlayer(happy, "I've completed all of the medium tasks in my Ardougne achievement diary!")
+                chatNpc(happy, "I can see that, well done! You'll be wanting your reward then!")
+                chatPlayer(happy, "Yes please!")
+            }
+            invAdd(inv, ArdyObjs.cloak_2)
+            invAdd(inv, ArdyObjs.medium_lamp)
+            diaries.setClaimed(player, DiaryRegion.Ardougne, DiaryTier.Medium)
+            startDialogue(npc) {
+                chatNpc(happy, "I've upgraded your Ardougne cloak for you. Wizard Cromperty will give you 100 noted pure essence each day, even more drops will be noted in the Tower of Life, you've got a 10% better chance at pickpocketing in")
+                chatNpc(happy, "Ardougne, you can toggle the ring of life to teleport to Ardougne, you get three teleports each day to the Ardougne farming patch and you can hold up to 56 coin pouches whilst pickpocketing.")
+                chatPlayer(happy, "Wow, thanks!")
+            }
+            return
+        }
         val lostCloak = claimed && invTotal(inv, ArdyObjs.cloak_1) == 0 && invTotal(bank, ArdyObjs.cloak_1) == 0 &&
             invTotal(worn, ArdyObjs.cloak_1) == 0
         startDialogue(npc) {
@@ -347,6 +374,16 @@ constructor(
     }
 
     private class SwordOutcome(val weight: Int, val result: ObjType?, val said: String = "")
+
+    /**
+     * Ardougne Medium: "Collect some Nightshade from the Skavid Caves." (the caves' map square
+     * 39_147, where the nightshade spawns).
+     */
+    private fun taken(player: Player, obj: Int, at: CoordGrid) {
+        if (obj == ArdyMediumObjs.nightshade.id && at.x in 2496..2559 && at.z in 9408..9471) {
+            diaries.complete(player, DiaryTask.ArdyCaveNightshade)
+        }
+    }
 
     private companion object {
         const val SILK_TASK_PRICE = 60
@@ -397,10 +434,16 @@ internal object ArdyObjs : ObjReferences() {
     val black_sword = find("black_sword")
     val black_longsword = find("black_longsword")
     val cloak_1 = find("ardy_cape_easy")
+    val cloak_2 = find("ardy_cape_medium")
+    val medium_lamp = find("diary_med_lamp")
     val easy_lamp = find("diary_easy_lamp")
 }
 
 internal object ArdyLocs : LocReferences() {
     val camp_gates = listOf(find("lathastraining_gatel"), find("lathastraining_gater"))
     val trawler_gangplank = find("trawler_gangplank")
+}
+
+internal object ArdyMediumObjs : ObjReferences() {
+    val nightshade = find("nightshade")
 }

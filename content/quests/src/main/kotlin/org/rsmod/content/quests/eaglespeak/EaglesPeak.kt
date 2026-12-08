@@ -853,6 +853,8 @@ constructor(
         mes("You lasso the eagle with your rope and climb onto its back.") // Authored (not Wiki).
         delay(2)
         telejump(if (atPeak) eyrie.landing else eyrie.peakLanding)
+        // Desert Medium: "Travel to the Desert via Eagle."
+        if (atPeak && eyrie == Eyrie.Desert) diaries.complete(player, DiaryTask.DesertEagle)
         // Fremennik Medium: "Travel to the Snowy Hunter Area via Eagle." (the polar eyrie)
         if (atPeak && eyrie == Eyrie.Polar) diaries.complete(player, DiaryTask.FremennikSnowyEagle)
         // Western Medium: "Travel from Eagles' Peak to the Feldip Hills by Eagle." (the jungle eyrie)

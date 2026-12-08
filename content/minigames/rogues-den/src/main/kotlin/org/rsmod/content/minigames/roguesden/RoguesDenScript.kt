@@ -3,6 +3,9 @@ package org.rsmod.content.minigames.roguesden
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.stat
@@ -33,9 +36,11 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -69,6 +74,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val npcList: NpcList,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private enum class HazardKind { Pendulum, Blade, Spinning, FloorTrap }
 
@@ -99,6 +105,7 @@ constructor(
         bind(RdLocs.passage, 1) { passage(it) }
         bind(RdLocs.mosaic_door, 1) { mosaicDoor() }
         bind(RdLocs.maze_safe, 1) { crackSafe() }
+        bind(RdLocs.lobby_safe, 1) { crackLobbySafe() }
         bind(RdLocs.gallery_door, 1) { leave(success = false, "You leave the maze for the viewing gallery.") }
         for (trap in RdLocs.searchable_traps) bind(trap, 5) { searchTrap(it) }
         if (!isHeldOpBound(RdObjs.mystic_jewel, 1)) {
@@ -310,6 +317,35 @@ constructor(
         invAdd(inv, reward, 1)
     }
 
+    /**
+     * Wall safe (lobby): 50 Thieving, 70 xp, success 8/160 (16/192 with a stethoscope carried),
+     * coins or an uncut gem; a failure sets off a 2-6 damage trap. Falador Hard: "Crack a wall safe
+     * within Rogues' Den." (the maze's safes don't count). Simplified: one attempt per click, where
+     * the Wiki's player keeps trying every 4 ticks until it cracks or a trap fires.
+     */
+    private suspend fun ProtectedAccess.crackLobbySafe() {
+        if (player.statBase(stats.thieving) < LOBBY_SAFE_LEVEL) {
+            mes("You need a Thieving level of $LOBBY_SAFE_LEVEL to crack this safe.")
+            return
+        }
+        mes("You start cracking the safe.")
+        delay(LOBBY_SAFE_TICKS)
+        val stethoscope = invTotal(inv, RdObjs.stethoscope) > 0
+        val cracked =
+            if (stethoscope) statRandom(stats.thieving, 16, 192, 0) else statRandom(stats.thieving, 8, 160, 0)
+        if (!cracked) {
+            mes("You slip and trigger a trap!")
+            player.queueHit(delay = 1, type = HitType.Typeless, damage = random.of(2, 6))
+            return
+        }
+        statAdvance(stats.thieving, LOBBY_SAFE_XP * xpMods.get(player, stats.thieving))
+        var roll = random.of(LOBBY_SAFE_ROLL)
+        val loot = LOBBY_SAFE_LOOT.first { roll -= it.weight; roll < 0 }
+        invAdd(inv, loot.obj, loot.count)
+        mes("You get some loot.")
+        diaries.complete(player, DiaryTask.FaladorWallSafe)
+    }
+
     private fun daze(npc: Npc) {
         dazedUntil[npc] = clock + DAZE_TICKS
     }
@@ -410,6 +446,24 @@ constructor(
         const val HAZARD_DRAIN = 3
         const val TRAP_DRAIN = 1
         const val SAFE_ROLL = 200
+        const val LOBBY_SAFE_LEVEL = 50
+        const val LOBBY_SAFE_XP = 70.0
+        const val LOBBY_SAFE_TICKS = 4
+        const val LOBBY_SAFE_ROLL = 128
+
+        private class SafeLoot(val obj: ObjType, val count: Int, val weight: Int)
+
+        /** Wall safe (lobby) drops, x/128 (Wiki). */
+        private val LOBBY_SAFE_LOOT =
+            listOf(
+                SafeLoot(RdObjs.coins, 10, 25),
+                SafeLoot(RdObjs.coins, 20, 56),
+                SafeLoot(RdObjs.coins, 40, 21),
+                SafeLoot(RdObjs.uncut_sapphire, 1, 12),
+                SafeLoot(RdObjs.uncut_emerald, 1, 9),
+                SafeLoot(RdObjs.uncut_ruby, 1, 4),
+                SafeLoot(RdObjs.uncut_diamond, 1, 1),
+            )
         const val XP_PER_LEVEL = 12.0
         /** Unknown on the Wiki; half the xp for leaving early (authored). */
         const val EARLY_FRACTION = 0.5
@@ -433,6 +487,8 @@ constructor(
 
 internal object RdLocs : LocReferences() {
     val trapdoor = find("roguesden_trapdoor_entrance")
+    /** Wall safe (lobby), 7236. */
+    val lobby_safe = find("roguesden_walldecor_safe")
     val pub_passage = find("roguesden_passage_to_pub")
     val maze_entrance = find("roguesden_mazeentrance")
     val contortion_bars = find("roguesden_obstacle_contortion_bars")
@@ -469,6 +525,12 @@ internal object RdNpcs : NpcReferences() {
 
 internal object RdObjs : ObjReferences() {
     val mystic_jewel = find("roguesden_gem")
+    val stethoscope = find("roguesden_stethoscope")
+    val coins = find("coins")
+    val uncut_sapphire = find("uncut_sapphire")
+    val uncut_emerald = find("uncut_emerald")
+    val uncut_ruby = find("uncut_ruby")
+    val uncut_diamond = find("uncut_diamond")
     val flash_powder = find("roguesden_flash_powder")
     /** The mosaic tiles; the first is the correct one (5568). */
     val tiles =

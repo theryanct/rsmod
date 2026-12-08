@@ -118,6 +118,10 @@ internal object SpellObjEditor : ObjEditor() {
         tele(objs.spell_ghorrock_teleport, 106.0, CoordGrid(0, 46, 60, 32, 32))
     }
 
+    /**
+     * Tele Group spells land where the solo spell does (Wiki "Tele Group <x>" maps; Moonclan's is
+     * by the bank, 2107-2112 x 3915-3916) and move only the caster (no Accept Aid prompt yet).
+     */
     private fun editLunarSpells() {
         spell(objs.spell_hometeleport_lunar, 0.0)
         spell(objs.spell_bake_pie, 60.0)
@@ -128,21 +132,21 @@ internal object SpellObjEditor : ObjEditor() {
         spell(objs.spell_cure_other, 65.0)
         spell(objs.spell_humidify, 65.0)
         tele(objs.spell_moonclan_teleport, 66.0, CoordGrid(0, 33, 61, 2, 11))
-        spell(objs.spell_moonclan_telegroup, 67.0)
+        tele(objs.spell_moonclan_telegroup, 67.0, CoordGrid(0, 32, 61, 62, 11))
         spell(objs.spell_cure_me, 69.0)
         tele(objs.spell_zmi_teleport, 69.0, CoordGrid(0, 38, 50, 36, 46))
         spell(objs.spell_hunter_kit, 70.0)
         tele(objs.spell_waterbirth_teleport, 71.0, CoordGrid(0, 39, 58, 50, 44))
-        spell(objs.spell_waterbirth_telegroup, 72.0)
+        tele(objs.spell_waterbirth_telegroup, 72.0, CoordGrid(0, 39, 58, 50, 44))
         spell(objs.spell_cure_group, 74.0)
         spell(objs.spell_stat_spy, 76.0)
         tele(objs.spell_barboutpost_teleport, 76.0, CoordGrid(0, 39, 55, 47, 49))
-        spell(objs.spell_barboutpost_telegroup, 77.0)
+        tele(objs.spell_barboutpost_telegroup, 77.0, CoordGrid(0, 39, 55, 47, 49))
         spell(objs.spell_spin_flax, 75.0)
         spell(objs.spell_superglass, 78.0)
         spell(objs.spell_tan_leather, 81.0)
         tele(objs.spell_portkhazard_teleport, 80.0, CoordGrid(0, 41, 49, 12, 31))
-        spell(objs.spell_portkhazard_telegroup, 81.0)
+        tele(objs.spell_portkhazard_telegroup, 81.0, CoordGrid(0, 41, 49, 12, 31))
         spell(objs.spell_dream, 82.0)
         spell(objs.spell_string_jewelry, 83.0)
         spell(objs.spell_res_pot_share, 84.0)
@@ -150,13 +154,13 @@ internal object SpellObjEditor : ObjEditor() {
         spell(objs.spell_treat_soil, 87.0)
         spell(objs.spell_statboost_pot_share, 88.0)
         tele(objs.spell_fishguild_teleport, 89.0, CoordGrid(0, 40, 52, 51, 63))
-        spell(objs.spell_fishguard_telegroup, 90.0)
+        tele(objs.spell_fishguard_telegroup, 90.0, CoordGrid(0, 40, 52, 51, 63))
         spell(objs.spell_plank_make, 90.0)
         tele(objs.spell_catherby_teleport, 92.0, CoordGrid(0, 43, 53, 49, 57))
-        spell(objs.spell_catherby_telegroup, 93.0)
+        tele(objs.spell_catherby_telegroup, 93.0, CoordGrid(0, 43, 53, 49, 57))
         spell(objs.spell_recharge_dragonstone, 97.5)
         tele(objs.spell_lunarghorrock_teleport, 96.0, CoordGrid(0, 46, 61, 30, 34))
-        spell(objs.spell_lunarghorrock_telegroup, 99.0)
+        tele(objs.spell_lunarghorrock_telegroup, 99.0, CoordGrid(0, 46, 61, 30, 34))
         spell(objs.spell_energy_transfer, 100.0)
         spell(objs.spell_heal_other, 101.0)
         spell(objs.spell_vengeance_other, 108.0)

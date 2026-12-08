@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.ghostsahoy
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
@@ -38,6 +40,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val locRepo: LocRepository,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** The villager each player asked last (identity), so they can't ask the same one twice. */
     // transient: which robe npc was asked last (dialogue variety only).
@@ -306,6 +309,8 @@ constructor(
         delay(3)
         telejump(ECTOFUNTUS)
         mes("...and the world changes around you.")
+        // Morytania Medium: "Use an ectophial to return to Port Phasmatys."
+        diaries.complete(player, DiaryTask.MorytaniaEctophial)
         delay(1)
         refill()
     }

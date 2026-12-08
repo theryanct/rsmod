@@ -203,11 +203,17 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.FremennikJatizsoAddy to 14,
                 // Western Hard: mahogany chopped on Ape Atoll, then burnt there (part mask).
                 DiaryTask.WesternApeMahogany to 15,
+                // Varrock Medium: the Stronghold emotes performed (part mask: Flap, Slap Head, Idea, Stamp).
+                DiaryTask.VarrockStrongholdEmotes to 10,
+                // Varrock Hard: yew logs chopped in Varrock (0), then burned atop the church (1) (part mask).
+                DiaryTask.VarrockChurchYew to 11,
+                // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
+                DiaryTask.LumbAmuletOfPower to 16,
             )
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
         public val RESERVED_SLOTS: Map<Int, String> =
-            mapOf(10 to "VarrockStrongholdEmotes (world)", 11 to "VarrockChurchYew (world)")
+            emptyMap()
 
         /** The counted tasks in slot order (tests; the slot itself is [COUNTED_SLOTS]). */
         public val COUNTED: List<DiaryTask> = COUNTED_SLOTS.entries.sortedBy { it.value }.map { it.key }
@@ -339,6 +345,32 @@ public enum class DiaryTask(
     ArdyLever(DiaryRegion.Ardougne, DiaryTier.Easy, 9, "Use the Ardougne lever to teleport to the Wilderness."),
     ArdyAleck(DiaryRegion.Ardougne, DiaryTier.Easy, 11, "View Aleck's Hunter Emporium in Yanille."),
     ArdyProbita(DiaryRegion.Ardougne, DiaryTier.Easy, 12, "Check what pets you have insured with Probita in Ardougne."),
+    // Ardougne Medium (Wiki order; real bits 13-21, 23-25 per Quest Helper ArdougneMedium).
+    ArdyUnicornPen(DiaryRegion.Ardougne, DiaryTier.Medium, 13, "Enter the Unicorn pen in Ardougne zoo using Fairy rings."),
+    ArdyYanilleWall(DiaryRegion.Ardougne, DiaryTier.Medium, 14, "Grapple over Yanille's south wall."),
+    ArdyStrawberries(DiaryRegion.Ardougne, DiaryTier.Medium, 15, "Harvest some strawberries from the Ardougne farming patch."),
+    ArdyTeleport(DiaryRegion.Ardougne, DiaryTier.Medium, 16, "Cast the Ardougne Teleport spell."),
+    ArdyBalloonCastleWars(DiaryRegion.Ardougne, DiaryTier.Medium, 17, "Travel to Castlewars by Hot Air Balloon."),
+    ArdyBertSand(DiaryRegion.Ardougne, DiaryTier.Medium, 18, "Claim buckets of sand from Bert in Yanille."),
+    ArdyFishingPlatform(DiaryRegion.Ardougne, DiaryTier.Medium, 19, "Catch any fish on the Fishing Platform."),
+    ArdyMasterFarmer(DiaryRegion.Ardougne, DiaryTier.Medium, 20, "Pickpocket the master farmer north of Ardougne."),
+    ArdyCaveNightshade(DiaryRegion.Ardougne, DiaryTier.Medium, 21, "Collect some Nightshade from the Skavid Caves."),
+    ArdySwordchick(DiaryRegion.Ardougne, DiaryTier.Medium, 23, "Kill a swordchick in the Tower of Life."),
+    ArdyIbanStaff(DiaryRegion.Ardougne, DiaryTier.Medium, 24, "Equip Iban's upgraded staff or upgrade an Iban staff."),
+    ArdyNecromancerIsland(DiaryRegion.Ardougne, DiaryTier.Medium, 25, "Visit the Island East of the Necromancer's Tower."),
+    // Ardougne Hard (Wiki order; QH ArdougneHard bits 26-31, then 32-37 in the second varp).
+    ArdyTotemRecharge(DiaryRegion.Ardougne, DiaryTier.Hard, 26, "Recharge some Jewellery at the Totem in the Legends Guild."),
+    ArdyMagicGuild(DiaryRegion.Ardougne, DiaryTier.Hard, 27, "Enter the Magic Guild."),
+    ArdyCastleChest(DiaryRegion.Ardougne, DiaryTier.Hard, 28, "Steal from a chest in Ardougne Castle."),
+    ArdyMonkeyCage(DiaryRegion.Ardougne, DiaryTier.Hard, 29, "Have a zookeeper put you in Ardougne Zoo's monkey cage."),
+    ArdyWatchtowerTeleport(DiaryRegion.Ardougne, DiaryTier.Hard, 30, "Teleport to the Watchtower."),
+    ArdyRedSalamander(DiaryRegion.Ardougne, DiaryTier.Hard, 31, "Catch a Red Salamander."),
+    ArdyPalmTree(DiaryRegion.Ardougne, DiaryTier.Hard, 32, "Check the health of a Palm tree near tree gnome village."),
+    ArdyPoisonIvy(DiaryRegion.Ardougne, DiaryTier.Hard, 33, "Pick some Poison Ivy berries from the patch south of Ardougne."),
+    ArdyMithrilPlatebody(DiaryRegion.Ardougne, DiaryTier.Hard, 34, "Smith a Mithril platebody near Ardougne."),
+    ArdyYanillePoh(DiaryRegion.Ardougne, DiaryTier.Hard, 35, "Enter your POH from Yanille."),
+    ArdyDragonSqShield(DiaryRegion.Ardougne, DiaryTier.Hard, 36, "Smith a Dragon sq shield in West Ardougne."),
+    ArdyDeathRunes(DiaryRegion.Ardougne, DiaryTier.Hard, 37, "Craft some Death runes from Essence."),
     // Lumbridge & Draynor Easy (Wiki order; real bits 1-12 per Quest Helper LumbridgeEasy).
     LumbDraynorAgility(DiaryRegion.Lumbridge, DiaryTier.Easy, 1, "Complete a lap of the Draynor Village agility course."),
     LumbCaveBug(DiaryRegion.Lumbridge, DiaryTier.Easy, 2, "Slay a Cave bug beneath Lumbridge Swamp."),
@@ -352,6 +384,31 @@ public enum class DiaryTask(
     LumbBread(DiaryRegion.Lumbridge, DiaryTier.Easy, 10, "Bake some Bread on the Lumbridge kitchen range."),
     LumbIron(DiaryRegion.Lumbridge, DiaryTier.Easy, 11, "Mine some Iron ore at the Al Kharid mine."),
     LumbHam(DiaryRegion.Lumbridge, DiaryTier.Easy, 12, "Enter the H.A.M. Hideout."),
+    // Lumbridge & Draynor Medium (Wiki order and text; real bits 13-24 per Quest Helper LumbridgeMedium).
+    LumbAlKharidRooftop(DiaryRegion.Lumbridge, DiaryTier.Medium, 13, "Complete a lap of the Al Kharid agility course."),
+    LumbGrappleLum(DiaryRegion.Lumbridge, DiaryTier.Medium, 14, "Grapple across the River Lum."),
+    LumbAvaDevice(DiaryRegion.Lumbridge, DiaryTier.Medium, 15, "Purchase an upgraded device from Ava."),
+    LumbWizardsFairyRing(DiaryRegion.Lumbridge, DiaryTier.Medium, 16, "Travel to the Wizards' Tower by Fairy ring."),
+    LumbTeleport(DiaryRegion.Lumbridge, DiaryTier.Medium, 17, "Cast the Teleport to Lumbridge spell."),
+    LumbSalmon(DiaryRegion.Lumbridge, DiaryTier.Medium, 18, "Catch some Salmon in Lumbridge."),
+    LumbCoif(DiaryRegion.Lumbridge, DiaryTier.Medium, 19, "Craft a coif in the Lumbridge cow pen."),
+    LumbDraynorWillow(DiaryRegion.Lumbridge, DiaryTier.Medium, 20, "Chop some willow logs in Draynor Village."),
+    LumbPickpocketMartin(DiaryRegion.Lumbridge, DiaryTier.Medium, 21, "Pickpocket Martin the Master Gardener."),
+    LumbChaeldar(DiaryRegion.Lumbridge, DiaryTier.Medium, 22, "Get a slayer task from Chaeldar."),
+    LumbPuroImpling(DiaryRegion.Lumbridge, DiaryTier.Medium, 23, "Catch an Essence or Eclectic impling in Puro-Puro."),
+    LumbLavaRunes(DiaryRegion.Lumbridge, DiaryTier.Medium, 24, "Craft some Lava runes at the fire altar in Al Kharid."),
+    // Lumbridge & Draynor Hard (Wiki order; QH LumbridgeHard bits 25-31, then 32-35 in the second varp).
+    LumbBonesToPeaches(DiaryRegion.Lumbridge, DiaryTier.Hard, 25, "Cast Bones to Peaches in Al Kharid palace."),
+    LumbJuttingWall(DiaryRegion.Lumbridge, DiaryTier.Hard, 26, "Squeeze past the jutting wall on your way to the cosmic altar."),
+    LumbCosmicRunes(DiaryRegion.Lumbridge, DiaryTier.Hard, 27, "Craft 56 Cosmic runes simultaneously from Essence without the use of Extracts."),
+    LumbWakaEdgeville(DiaryRegion.Lumbridge, DiaryTier.Hard, 28, "Travel from Lumbridge to Edgeville on a Waka Canoe."),
+    LumbTearsOfGuthix(DiaryRegion.Lumbridge, DiaryTier.Hard, 29, "Collect at least 100 Tears of Guthix in one visit."),
+    LumbKeldagrimTrain(DiaryRegion.Lumbridge, DiaryTier.Hard, 30, "Take the train from Dorgesh-Kaan to Keldagrim."),
+    LumbBarrowsGloves(DiaryRegion.Lumbridge, DiaryTier.Hard, 31, "Purchase some Barrows gloves from the Lumbridge bank chest."),
+    LumbBelladonna(DiaryRegion.Lumbridge, DiaryTier.Hard, 32, "Pick some Belladonna from the farming patch at Draynor Manor."),
+    LumbMiningHelmet(DiaryRegion.Lumbridge, DiaryTier.Hard, 33, "Light your mining helmet in the Lumbridge castle basement."),
+    LumbSmiteAltar(DiaryRegion.Lumbridge, DiaryTier.Hard, 34, "Recharge your prayer at Emir's Arena with Smite activated."),
+    LumbAmuletOfPower(DiaryRegion.Lumbridge, DiaryTier.Hard, 35, "Craft, string and enchant an Amulet of Power in Lumbridge."),
     // Varrock Easy (Wiki order; real bits 1-14 per Quest Helper VarrockEasy).
     VarrockThessalia(DiaryRegion.Varrock, DiaryTier.Easy, 1, "Browse Thessalia's store."),
     VarrockAubury(DiaryRegion.Varrock, DiaryTier.Easy, 2, "Have Aubury teleport you to the Essence mine."),
@@ -367,6 +424,31 @@ public enum class DiaryTask(
     VarrockEarthRunes(DiaryRegion.Varrock, DiaryTier.Easy, 12, "Craft some Earth runes from Essence."),
     VarrockTrout(DiaryRegion.Varrock, DiaryTier.Easy, 13, "Catch some trout in the River Lum at Barbarian Village."),
     VarrockTeaStall(DiaryRegion.Varrock, DiaryTier.Easy, 14, "Steal from the Tea stall in Varrock."),
+    // Varrock Medium (Wiki order; real bits 15-16, 18-28 per Quest Helper VarrockMedium).
+    VarrockApothecary(DiaryRegion.Varrock, DiaryTier.Medium, 15, "Have the Apothecary in Varrock make you a strength potion."),
+    VarrockChampionsGuild(DiaryRegion.Varrock, DiaryTier.Medium, 16, "Enter the Champions' Guild."),
+    VarrockKittenColour(DiaryRegion.Varrock, DiaryTier.Medium, 18, "Select a colour for your kitten."),
+    VarrockSpiritTree(DiaryRegion.Varrock, DiaryTier.Medium, 19, "Use the spirit tree north of Varrock."),
+    VarrockStrongholdEmotes(DiaryRegion.Varrock, DiaryTier.Medium, 20, "Perform the 4 emotes from the Stronghold of Security."),
+    VarrockTolna(DiaryRegion.Varrock, DiaryTier.Medium, 21, "Enter the Tolna dungeon after completing A Soul's Bane."),
+    VarrockDigsitePendant(DiaryRegion.Varrock, DiaryTier.Medium, 22, "Teleport to the digsite using a Digsite pendant."),
+    VarrockTeleportSpell(DiaryRegion.Varrock, DiaryTier.Medium, 23, "Cast the teleport to Varrock spell."),
+    VarrockVannaka(DiaryRegion.Varrock, DiaryTier.Medium, 24, "Get a Slayer task from Vannaka."),
+    VarrockMahoganyPlanks(DiaryRegion.Varrock, DiaryTier.Medium, 25, "Make 20 Mahogany Planks in one go."),
+    VarrockWhiteTreeFruit(DiaryRegion.Varrock, DiaryTier.Medium, 26, "Pick a White tree fruit."),
+    VarrockBalloon(DiaryRegion.Varrock, DiaryTier.Medium, 27, "Use the balloon to travel from Varrock."),
+    VarrockAgility(DiaryRegion.Varrock, DiaryTier.Medium, 28, "Complete a lap of the Varrock Agility course."),
+    // Varrock Hard (Wiki order; real bits 29-38 per Quest Helper VarrockHard: 32+ in the second varp).
+    VarrockSpottierCape(DiaryRegion.Varrock, DiaryTier.Hard, 29, "Trade furs with the Fancy Dress Seller for a spottier cape and equip it."),
+    VarrockOrlandoKudos(DiaryRegion.Varrock, DiaryTier.Hard, 30, "Speak to Orlando Smith when you have achieved 153 Kudos."),
+    VarrockWakaEdgeville(DiaryRegion.Varrock, DiaryTier.Hard, 31, "Make a Waka Canoe near Edgeville."),
+    VarrockPaddewwa(DiaryRegion.Varrock, DiaryTier.Hard, 32, "Teleport to Paddewwa."),
+    VarrockSkullSceptre(DiaryRegion.Varrock, DiaryTier.Hard, 33, "Teleport to Barbarian Village with a Skull sceptre."),
+    VarrockChurchYew(DiaryRegion.Varrock, DiaryTier.Hard, 34, "Chop some yew logs in Varrock and burn them at the top of the Varrock church."),
+    VarrockFancyStone(DiaryRegion.Varrock, DiaryTier.Hard, 35, "Have the Varrock estate agent decorate your house with Fancy Stone."),
+    VarrockYewRoots(DiaryRegion.Varrock, DiaryTier.Hard, 36, "Collect at least 2 yew roots from the tree patch in Varrock Palace."),
+    VarrockSmiteAltar(DiaryRegion.Varrock, DiaryTier.Hard, 37, "Pray at the altar in Varrock palace with Smite active."),
+    VarrockObstaclePipe(DiaryRegion.Varrock, DiaryTier.Hard, 38, "Squeeze through the obstacle pipe in Edgeville dungeon."),
     // Falador Easy (Wiki order; real bits 0-10 per Quest Helper FaladorEasy).
     FaladorCrest(DiaryRegion.Falador, DiaryTier.Easy, 0, "Find out what your family crest is from Sir Renitee."),
     FaladorWall(DiaryRegion.Falador, DiaryTier.Easy, 1, "Climb over the western Falador wall."),
@@ -391,6 +473,33 @@ public enum class DiaryTask(
     WesternBrimstail(DiaryRegion.Western, DiaryTier.Easy, 9, "Have Brimstail teleport you to the Essence Mine."),
     WesternOakShortbow(DiaryRegion.Western, DiaryTier.Easy, 10, "Fletch an Oak Shortbow in the Gnome Stronghold."),
     WesternTerrorbird(DiaryRegion.Western, DiaryTier.Easy, 11, "Kill a Terrorbird in the Terrorbird enclosure."),
+    // Falador Medium (Wiki order; real bits 11-18, 20-25 per Quest Helper FaladorMedium).
+    FaladorLantern(DiaryRegion.Falador, DiaryTier.Medium, 11, "Light a Bullseye lantern at the Chemist's in Rimmington."),
+    FaladorTelegrabWine(DiaryRegion.Falador, DiaryTier.Medium, 12, "Telegrab some Wine of Zamorak at the Chaos Temple by the Wilderness."),
+    FaladorCrystalChest(DiaryRegion.Falador, DiaryTier.Medium, 13, "Unlock the Crystal chest in Taverley."),
+    FaladorScarecrow(DiaryRegion.Falador, DiaryTier.Medium, 14, "Place a Scarecrow in the Falador farm flower patch."),
+    FaladorMogre(DiaryRegion.Falador, DiaryTier.Medium, 15, "Kill a Mogre at Mudskipper Point."),
+    FaladorRatPits(DiaryRegion.Falador, DiaryTier.Medium, 16, "Visit the Port Sarim Rat Pits."),
+    FaladorNorthWall(DiaryRegion.Falador, DiaryTier.Medium, 17, "Grapple up and then jump off the north Falador wall."),
+    FaladorPickpocketGuard(DiaryRegion.Falador, DiaryTier.Medium, 18, "Pickpocket a Falador guard."),
+    FaladorGuthixAltar(DiaryRegion.Falador, DiaryTier.Medium, 20, "Pray at the Altar of Guthix in Taverley whilst wearing full Initiate."),
+    FaladorCraftingGuildGold(DiaryRegion.Falador, DiaryTier.Medium, 21, "Mine some Gold ore at the Crafting Guild."),
+    FaladorDwarvenCrevice(DiaryRegion.Falador, DiaryTier.Medium, 22, "Squeeze through the crevice in the Dwarven mines."),
+    FaladorTaverleyWillow(DiaryRegion.Falador, DiaryTier.Medium, 23, "Chop and burn some Willow logs in Taverley."),
+    FaladorFruitBasket(DiaryRegion.Falador, DiaryTier.Medium, 24, "Craft a fruit basket on the Falador Farm loom."),
+    FaladorTeleport(DiaryRegion.Falador, DiaryTier.Medium, 25, "Teleport to Falador."),
+    // Falador Hard (Wiki order; real bits 26-36 per Quest Helper FaladorHard: 32+ in the second varp).
+    FaladorMindRunes(DiaryRegion.Falador, DiaryTier.Hard, 26, "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."),
+    FaladorSaradominCrest(DiaryRegion.Falador, DiaryTier.Hard, 27, "Change your family crest to the Saradomin symbol."),
+    FaladorGiantMole(DiaryRegion.Falador, DiaryTier.Hard, 28, "Kill the Giant Mole beneath Falador Park."),
+    FaladorSkeletalWyvern(DiaryRegion.Falador, DiaryTier.Hard, 29, "Kill a Skeletal Wyvern in the Asgarnia Ice Dungeon."),
+    FaladorRooftop(DiaryRegion.Falador, DiaryTier.Hard, 30, "Complete a lap of the Falador rooftop agility course."),
+    FaladorMiningGuildProspector(DiaryRegion.Falador, DiaryTier.Hard, 31, "Enter the mining guild while wearing a Prospector helmet."),
+    FaladorBlueDragon(DiaryRegion.Falador, DiaryTier.Hard, 32, "Kill the Blue Dragon under the Heroes' Guild."),
+    FaladorWallSafe(DiaryRegion.Falador, DiaryTier.Hard, 33, "Crack a wall safe within Rogues Den."),
+    FaladorProselyteAltar(DiaryRegion.Falador, DiaryTier.Hard, 34, "Recharge your prayer in the Port Sarim church while wearing full Proselyte."),
+    FaladorWarriorsGuild(DiaryRegion.Falador, DiaryTier.Hard, 35, "Enter the Warriors' Guild."),
+    FaladorDwarvenHelmet(DiaryRegion.Falador, DiaryTier.Hard, 36, "Equip a dwarven helmet within the dwarven mines."),
     // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
     // KaramjaEasy); [bit] only orders them (synthetic taskBits).
     KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),
@@ -512,6 +621,18 @@ public enum class DiaryTask(
     WildernessIron(DiaryRegion.Wilderness, DiaryTier.Easy, 10, "Mine some Iron ore in the Wilderness."),
     WildernessAbyss(DiaryRegion.Wilderness, DiaryTier.Easy, 11, "Have the Mage of Zamorak teleport you to the Abyss."),
     WildernessTeamCape(DiaryRegion.Wilderness, DiaryTier.Easy, 12, "Equip any team cape in the Wilderness."),
+    // Wilderness Medium (Wiki order; real bits 13-16, 18-24 per Quest Helper WildernessMedium).
+    WildernessMithril(DiaryRegion.Wilderness, DiaryTier.Medium, 13, "Mine some Mithril ore in the wilderness."),
+    WildernessEntYew(DiaryRegion.Wilderness, DiaryTier.Medium, 14, "Chop some yew logs from a fallen Ent."),
+    WildernessGodWars(DiaryRegion.Wilderness, DiaryTier.Medium, 15, "Enter the Wilderness Godwars Dungeon."),
+    WildernessAgility(DiaryRegion.Wilderness, DiaryTier.Medium, 16, "Complete a lap of the Wilderness Agility course."),
+    WildernessGreenDragon(DiaryRegion.Wilderness, DiaryTier.Medium, 18, "Kill a Green Dragon."),
+    WildernessAnkou(DiaryRegion.Wilderness, DiaryTier.Medium, 19, "Kill an Ankou in the Wilderness."),
+    WildernessEarthOrb(DiaryRegion.Wilderness, DiaryTier.Medium, 20, "Charge an Earth Orb."),
+    WildernessBloodveld(DiaryRegion.Wilderness, DiaryTier.Medium, 21, "Kill a Bloodveld in the Wilderness Godwars Dungeon."),
+    WildernessEmblemTrader(DiaryRegion.Wilderness, DiaryTier.Medium, 22, "Talk to the Emblem Trader in Edgeville about emblems."),
+    WildernessGoldHelmet(DiaryRegion.Wilderness, DiaryTier.Medium, 23, "Smith a Golden helmet in the Resource Area."),
+    WildernessMuddyChest(DiaryRegion.Wilderness, DiaryTier.Medium, 24, "Open the Muddy Chest in the lava maze."),
     // Morytania Easy (Wiki order; real bits 1-11 per Quest Helper MorytaniaEasy).
     MorytaniaSnelm(DiaryRegion.Morytania, DiaryTier.Easy, 1, "Craft any Snelm from scratch in Morytania."),
     MorytaniaThinSnail(DiaryRegion.Morytania, DiaryTier.Easy, 2, "Cook a thin Snail on the Port Phasmatys range."),
@@ -524,6 +645,18 @@ public enum class DiaryTask(
     MorytaniaEctofuntus(DiaryRegion.Morytania, DiaryTier.Easy, 9, "Offer some bonemeal at the Ectofuntus."),
     MorytaniaWerewolf(DiaryRegion.Morytania, DiaryTier.Easy, 10, "Kill a werewolf in its human form using the Wolfbane Dagger."),
     MorytaniaGrotto(DiaryRegion.Morytania, DiaryTier.Easy, 11, "Restore your prayer points at the nature altar."),
+    // Morytania Medium (Wiki order and text; real bits 12-22 per Quest Helper MorytaniaMedium).
+    MorytaniaSwampLizard(DiaryRegion.Morytania, DiaryTier.Medium, 12, "Catch a swamp lizard."),
+    MorytaniaCanifisAgility(DiaryRegion.Morytania, DiaryTier.Medium, 13, "Complete a lap of the Canifis agility course."),
+    MorytaniaHollowBark(DiaryRegion.Morytania, DiaryTier.Medium, 14, "Obtain some Bark from a Hollow tree."),
+    MorytaniaDragontooth(DiaryRegion.Morytania, DiaryTier.Medium, 15, "Travel to Dragontooth Isle."),
+    MorytaniaTerrorDog(DiaryRegion.Morytania, DiaryTier.Medium, 16, "Kill a Terror Dog."),
+    MorytaniaTroubleBrewing(DiaryRegion.Morytania, DiaryTier.Medium, 17, "Complete a game of trouble brewing."),
+    MorytaniaSwampBoaty(DiaryRegion.Morytania, DiaryTier.Medium, 18, "Board the Swampy boat at the Hollows."),
+    MorytaniaCannonballs(DiaryRegion.Morytania, DiaryTier.Medium, 19, "Make a batch of cannonballs at the Port Phasmatys furnace."),
+    MorytaniaFeverSpider(DiaryRegion.Morytania, DiaryTier.Medium, 20, "Kill a Fever Spider on Braindeath Island."),
+    MorytaniaEctophial(DiaryRegion.Morytania, DiaryTier.Medium, 21, "Use an ectophial to return to Port Phasmatys."),
+    MorytaniaGuthixBalance(DiaryRegion.Morytania, DiaryTier.Medium, 22, "Mix a Guthix Balance potion while in Morytania."),
     // Desert Easy (Wiki order; real bits 1-11 per Quest Helper DesertEasy).
     DesertWarbler(DiaryRegion.Desert, DiaryTier.Easy, 1, "Catch a Golden Warbler."),
     DesertClay(DiaryRegion.Desert, DiaryTier.Easy, 2, "Mine 5 clay in the north-eastern desert."),
@@ -536,6 +669,19 @@ public enum class DiaryTask(
     DesertSarcophagus(DiaryRegion.Desert, DiaryTier.Easy, 9, "Open the Sarcophagus in the first room of Pyramid Plunder."),
     DesertCactus(DiaryRegion.Desert, DiaryTier.Easy, 10, "Cut a desert cactus open to fill a waterskin."),
     DesertCarpet(DiaryRegion.Desert, DiaryTier.Easy, 11, "Travel from the Shantay Pass to Pollnivneach by magic carpet."),
+    // Desert Medium (Wiki order and text; real bits 12-23 per Quest Helper DesertMedium).
+    DesertPyramidSummit(DiaryRegion.Desert, DiaryTier.Medium, 12, "Climb to the summit of the Agility Pyramid."),
+    DesertLizard(DiaryRegion.Desert, DiaryTier.Medium, 13, "Slay a desert lizard."),
+    DesertOrangeSalamander(DiaryRegion.Desert, DiaryTier.Medium, 14, "Catch an Orange Salamander."),
+    DesertPhoenixFeather(DiaryRegion.Desert, DiaryTier.Medium, 15, "Steal a feather from the Desert Phoenix."),
+    DesertCarpetUzer(DiaryRegion.Desert, DiaryTier.Medium, 16, "Travel to Uzer via Magic Carpet."),
+    DesertEagle(DiaryRegion.Desert, DiaryTier.Medium, 17, "Travel to the Desert via Eagle."),
+    DesertElidinis(DiaryRegion.Desert, DiaryTier.Medium, 18, "Pray at the Elidinis statuette in Nardah."),
+    DesertCombatPotion(DiaryRegion.Desert, DiaryTier.Medium, 19, "Create a combat potion in the desert."),
+    DesertCamulet(DiaryRegion.Desert, DiaryTier.Medium, 20, "Teleport to Enakhra's Temple with the Camulet."),
+    DesertGenie(DiaryRegion.Desert, DiaryTier.Medium, 21, "Visit the Genie."),
+    DesertPollnivneachTablet(DiaryRegion.Desert, DiaryTier.Medium, 22, "Teleport to Pollnivneach with a redirected teleport to house tablet."),
+    DesertUzerTeak(DiaryRegion.Desert, DiaryTier.Medium, 23, "Chop some Teak Logs near Uzer."),
 
     // Fremennik Medium (Wiki order; real bits 11-20, no 16, per Quest Helper FremennikMedium).
     FremennikBrineRat(DiaryRegion.Fremennik, DiaryTier.Medium, 11, "Slay a Brine rat."),
