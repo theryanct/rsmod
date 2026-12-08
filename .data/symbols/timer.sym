@@ -63,3 +63,5 @@
 65740	nzone_tick
 65761	intel_gathering_meeting
 65650	wint_tick
+65790	fossilquest_sail_tick
+65791	fossilquest_sail_end
