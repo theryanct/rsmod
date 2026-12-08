@@ -59,7 +59,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   stand-ins for the cache interfaces (tol_pressure_machine / tol_pipe_machine / tol_cage_puzzle
  *   / tol_homonculus_overlay), using the Wiki solutions; each supply crate holds one material
  *   (Quest Helper's crate steps) and a search finds nothing 1 time in 4; builder lines outside the transcript; the plant with the trousers is random.
- * - Not built: Creature Creation (the Symbol of life altars in the basement).
+ * - Creature Creation (the Symbol of life altars in the basement): CreatureCreation.
  */
 class TowerOfLife
 @Inject
