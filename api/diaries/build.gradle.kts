@@ -12,5 +12,6 @@ dependencies {
     implementation(projects.api.playerOutput)
     implementation(projects.api.type.typeReferences)
     implementation(projects.api.type.typeBuilders)
+    implementation(projects.api.type.typeScriptDsl)
     implementation(projects.engine.game)
 }
