@@ -8,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
+import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.comp.ComponentReferences
@@ -41,6 +42,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 class RegicideStill @Inject constructor() : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLocU(RegicideLocs.still, RegicideObjs.barrel_tar) { openStill() }
+        // The still stands in a fenced pen by the chemist's house: the barrel is used over the fence.
+        onApLocU(RegicideLocs.still, RegicideObjs.barrel_tar) { if (isWithinApRange(it.loc, OVER_FENCE)) openStill() }
         onIfModalButton(StillComponents.add_coal) { addCoal() }
         onIfModalButton(StillComponents.pressure_down) { turn(player, pressureValve = -1) }
         onIfModalButton(StillComponents.pressure_up) { turn(player, pressureValve = +1) }
@@ -180,3 +183,6 @@ internal object StillTimers : TimerReferences() {
     /** Custom timer (65760): the still's dials move each tick while it's open. */
     val tick = find("regicide_still_tick")
 }
+
+/** Tiles: the pen's fence stands between the path and the still. */
+private const val OVER_FENCE = 2

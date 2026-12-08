@@ -133,7 +133,7 @@ class RegicidePlaythroughTest {
      * full. Clicks don't settle (the dials move every tick).
      */
     private fun PlaythroughBuilder.distil() {
-        useOnLoc("regicide_barrel_tar", "regicide_fractionalizing_still", near = STILL, radius = 1)
+        useOnLoc("regicide_barrel_tar", "regicide_fractionalizing_still", near = STILL, radius = 1, from = STILL_FENCE)
         ifButton(TAR_UP, settle = false)
         ifButton(TAR_UP, settle = false)
         idle(3)
@@ -173,6 +173,7 @@ class RegicidePlaythroughTest {
         val SULPHUR = coords("0_34_48_46_53") // 2222,3125: an outer rock of the clump
         val TAR = coords("0_34_48_47_51") // 2223,3123
         val STILL = coords("0_45_50_47_12") // 2927,3212
+        val STILL_FENCE = coords("0_45_50_45_12") // 2925,3212: outside the pen's fence
         val CATAPULT = coords("0_34_49_8_47") // 2184,3183
     }
 }
