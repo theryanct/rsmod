@@ -244,7 +244,7 @@ public enum class FeatureCategory(public val displayName: String) {
  * Per-skill xp multiplier used when the player hasn't set one (replaces the old fixed
  * `SkillXpRateOverrides`; prayer = 10x per Ryan).
  */
-private val skillXpDefaults: Map<StatType, Double> = mapOf(stats.prayer to 10.0)
+private val skillXpDefaults: Map<StatType, Double> by lazy { mapOf(stats.prayer to 10.0) } // hashed key: lazy
 
 /** The default multiplier for [stat] when the player hasn't set one, if any. */
 public fun skillXpDefault(stat: StatType): Double? =
