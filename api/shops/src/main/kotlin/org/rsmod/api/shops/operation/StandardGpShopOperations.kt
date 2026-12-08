@@ -12,6 +12,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.objExamine
 import org.rsmod.api.player.stat.Skillcapes
 import org.rsmod.api.shops.ShopBuyGates
+import org.rsmod.api.shops.ShopPrices
 import org.rsmod.api.shops.cost.StandardGpCostCalculations
 import org.rsmod.api.shops.restock.ShopRestockProcess
 import org.rsmod.api.utils.format.formatAmount
@@ -27,8 +28,8 @@ import org.rsmod.objtx.TransactionResult
 private typealias CostCalculation = StandardGpCostCalculations
 
 /**
- * Shop operations paid in coins. [ObjCurrencyShopOperations] reuses them for any other obj
- * currency (stardust, tokkul, ...) by overriding [currencyObj] and the currency wording.
+ * Shop operations paid in coins. [ObjCurrencyShopOperations] reuses them for any other obj currency
+ * (stardust, tokkul, ...) by overriding [currencyObj] and the currency wording.
  */
 public open class StandardGpShopOperations
 @Inject
@@ -61,7 +62,7 @@ constructor(
             CostCalculation.calculateShopSellSingleValue(
                 initialStock = shopInitialObjCount,
                 currentStock = obj.count,
-                baseCost = objType.cost,
+                baseCost = ShopPrices.baseCost(shop, objType),
                 sellPercentage = shop.sellPercentage,
                 changePercentage = shop.changePercentage,
             )
@@ -83,7 +84,6 @@ constructor(
         val shopInv = shop.inv
         val obj = shopInv[slot] ?: return
         val objType = objTypes[obj]
-
 
         val initialPurchaseRequest = min(shopInv.count(obj, objType), request)
         if (initialPurchaseRequest == 0) {
@@ -108,7 +108,7 @@ constructor(
             CostCalculation.calculateShopSellBulkParameters(
                 initialStock = shopInitialObjCount,
                 currentStock = obj.count,
-                baseCost = objType.cost,
+                baseCost = ShopPrices.baseCost(shop, objType),
                 requestedCount = max(1, cappedRequest),
                 availableCurrency = availableCurrencyCount,
                 sellPercentage = shop.sellPercentage,
@@ -156,7 +156,9 @@ constructor(
                 else -> null
             }
         if (success && finalPurchaseCount > 0) {
-            events.publish(org.rsmod.api.shops.ShopBoughtEvent(player, shopInv, objType, finalPurchaseCount))
+            events.publish(
+                org.rsmod.api.shops.ShopBoughtEvent(player, shopInv, objType, finalPurchaseCount)
+            )
         }
         message?.let(player::mes)
 
@@ -170,8 +172,8 @@ constructor(
     }
 
     /**
-     * A free shop (sell percentage 0; e.g. team-minigame rewards, which this server hands out at
-     * no cost): take up to [request] with no coins, limited only by inventory space.
+     * A free shop (sell percentage 0; e.g. team-minigame rewards, which this server hands out at no
+     * cost): take up to [request] with no coins, limited only by inventory space.
      */
     private fun freeBuy(player: Player, sideInv: Inventory, shop: Shop, slot: Int, request: Int) {
         val shopInv = shop.inv
@@ -259,7 +261,7 @@ constructor(
             CostCalculation.calculateShopBuySingleValue(
                 initialStock = shopInitialObjCount,
                 currentStock = shopCurrentObjCount,
-                baseCost = objType.cost,
+                baseCost = ShopPrices.baseCost(shop, objType),
                 buyPercentage = shop.buyPercentage,
                 changePercentage = shop.changePercentage,
             )
@@ -308,7 +310,7 @@ constructor(
             CostCalculation.calculateShopBuyBulkParameters(
                 initialStock = shopInitialObjCount,
                 currentStock = shopCurrentObjCount,
-                baseCost = uncertType.cost,
+                baseCost = ShopPrices.baseCost(shop, uncertType),
                 requestedCount = max(1, cappedRequest),
                 currencyCap = Int.MAX_VALUE - currencyCount,
                 buyPercentage = shop.buyPercentage,

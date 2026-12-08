@@ -63,3 +63,14 @@ object GenericShopNpcSpawns : MapNpcSpawnBuilder() {
         resourceFile<GenericShopNpcSpawns>("npcs.toml")
     }
 }
+
+/** Karamja gloves 1-4 (Wiki: worn, any tier discounts the TzHaar stores and Gabooty's). */
+object KaramjaGloves : ObjReferences() {
+    val all =
+        listOf(
+            find("atjun_gloves_easy"),
+            find("atjun_gloves_med"),
+            find("atjun_gloves_hard"),
+            find("atjun_gloves_elite"),
+        )
+}

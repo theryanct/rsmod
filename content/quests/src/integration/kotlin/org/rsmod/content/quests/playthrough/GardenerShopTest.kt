@@ -38,7 +38,37 @@ class GardenerShopTest {
             }
         )
 
+    /**
+     * manual_shops.tsv `alias`: the Falador shop assistant trades with the Falador General Store.
+     */
+    @Test
+    fun GameTestState.`the falador shop assistant's trade opens the general store`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, GenericShopsScript::class) {
+                npcOp("generalassistant4", "Trade", at = FALADOR_ASSISTANT, expectDialogue = false)
+                server("the general store is open") {
+                    check(it.openedShop != null) { "Trade opened no shop" }
+                }
+            }
+        )
+
+    /** manual_shops.tsv generated store: Brikka (Deepfin Point) sells her Wiki drinks. */
+    @Test
+    fun GameTestState.`brikka's trade opens her shop`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, GenericShopsScript::class) {
+                npcOp("deepfin_dwarf_brikka", "Trade", at = BRIKKA, expectDialogue = false)
+                server("Brikka's shop is open") {
+                    check(it.openedShop != null) { "Trade opened no shop" }
+                }
+            }
+        )
+
     private companion object {
+        /** world-spawns 0_46_52_14_60. */
+        val FALADOR_ASSISTANT = CoordGrid(2958, 3388, 0)
+        /** world-spawns 0_30_43_20_8. */
+        val BRIKKA = CoordGrid(1940, 2760, 0)
         /** Dreven, by the Champions' Guild bush patch (world-spawns 0_49_52_47_28). */
         val DREVEN = CoordGrid(3183, 3356, 0)
     }
