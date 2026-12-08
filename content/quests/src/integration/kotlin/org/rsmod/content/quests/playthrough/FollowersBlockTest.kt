@@ -84,4 +84,44 @@ class FollowersBlockTest {
             assertFalse(deps.followers.has(again, "dog"))
         }
     }
+    /**
+     * Regression (DttD's Zanik, runs 47999669445 / 48010769282): a chat line from a follower used to
+     * switch it to a face mode, so it stood still once the chat closed. A quest follower and a bare
+     * PlayerFollow npc (as pets and thralls are) keep following through a chat; an ordinary npc
+     * still turns to face the player for its line.
+     */
+    @Test
+    fun GameTestState.`followers keep following through a chat, other npcs still face the player`() {
+        resetQuestTalk()
+        runInjectedGameTest(Deps::class, null, TempSpawnsScript::class) { deps ->
+            val start = player.coords
+            allocZoneCollision(start)
+            allocZoneCollision(start.translate(4, 0))
+            val dog = npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }
+            val quest = deps.followers.start(player, "dog", dog)
+            val pet =
+                spawnNpc(start.translate(-1, 0), npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }) {
+                    mode = NpcMode.PlayerFollow
+                    facePlayer(player)
+                }
+            val man = spawnNpc(start.translate(0, 2), npcTypes.values.first { it.internalName == "man" })
+            for (npc in listOf(quest, pet)) {
+                player.withProtectedAccess { startDialogue(npc) { chatNpc(neutral, "Woof.") } }
+                advance()
+                assertEquals(NpcMode.PlayerFollow, npc.mode, "${npc.id} still follows during the chat")
+                player.ifClose()
+                advance()
+                assertEquals(NpcMode.PlayerFollow, npc.mode, "${npc.id} still follows after the chat")
+            }
+            player.teleport(start.translate(4, 0))
+            advance(ticks = 4)
+            for (npc in listOf(quest, pet)) {
+                assertTrue(npc.coords.chebyshevDistance(player.coords) <= 2) { "${npc.id} caught up: ${npc.coords} vs ${player.coords}" }
+            }
+            player.withProtectedAccess { startDialogue(man) { chatNpc(neutral, "Hello.") } }
+            advance()
+            assertEquals(NpcMode.PlayerFaceClose, man.mode, "an ordinary npc faces the player for its line")
+            player.ifClose()
+        }
+    }
 }
