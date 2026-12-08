@@ -301,7 +301,6 @@ class ShortcutBindingsTest {
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
                 "taverley_dragon_jump" to "Wiki agility shortcut, not built yet",
-                "trollheim_wildy_climb_rocks" to "Wiki agility shortcut, not built yet",
                 "elves_overpass_sc_rocks_falloff" to "scenery beside the Arandar rocks (top/bottom are bound)",
                 "yanille_wallclimb" to "Wiki agility shortcut, not built yet",
                 "falador_wallclimb" to "Wiki agility shortcut, not built yet",
