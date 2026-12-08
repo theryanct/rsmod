@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.testing.GameTestState
@@ -182,9 +183,10 @@ class GrimTalesPlaythroughTest {
                     check(glod.attackLvl > before) {
                         "glod ${glod.id}/${glod.coords} not boosted (attack $before -> ${glod.attackLvl}); player ${player.coords}"
                     }
+                    // Sent between ticks: the next advance clears the capture client, so read it here.
+                    val text = "Glod appears to have more Strength and Attack power than before!"
+                    check(scope.client.filterIsInstance<MessageGame>().any { text in it.message }) { "no message: $text" }
                 }
-                idle(1) // the runner collects game messages as it ticks
-                expectMessage("Glod appears to have more Strength and Attack power than before!")
                 killSpawned("grim_glod", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
                 expectVarbit("grim_giant_dead", 1)
                 pickUp("grim_golden_goblin", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
