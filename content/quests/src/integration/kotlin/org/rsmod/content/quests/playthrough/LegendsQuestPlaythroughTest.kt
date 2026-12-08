@@ -65,7 +65,8 @@ class LegendsQuestPlaythroughTest {
                     heldOp("thkaramjamap", "Complete")
                     idle(5)
                 }
-                expectHeard("Well done! You have finished mapping the Kharazi Jungle. Radimus Erkle will be pleased.")
+                // "Well done! You have finished mapping..." is a game message, not a dialogue page
+                // (expectHeard reads dialogue only): the finished map and the state show it.
                 expectCarrying("thkaramjamapcomp")
                 expectNotCarrying("papyrus")
                 expectState(LegendsQuest.MAPPED)
