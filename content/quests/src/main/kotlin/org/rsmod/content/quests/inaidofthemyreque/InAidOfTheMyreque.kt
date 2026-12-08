@@ -298,6 +298,10 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         const val MEMBERS_TOLD = 300
         const val TREKKING = 310
         const val AT_TEMPLE = 315
+        const val KEY_GIVEN = 350
+        const val LIBRARY_OPEN = 360
+        const val BOOK_FOUND = 370
+        const val BOOK_READ = 375
         const val COMPLETE = 430
 
         /** The stage until which the old hideout's members talk about this quest. */

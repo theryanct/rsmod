@@ -5,9 +5,11 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeInn
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeLibrary
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeStore
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTithe
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTrek
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTown
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.map.CoordGrid
@@ -270,6 +272,44 @@ class InAidOfTheMyrequePlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 7 drezel's key and the sleeping seven`() {
+        runPlaythrough(
+            playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeLibrary::class) {
+                completeOtherQuest(PRIEST_IN_PERIL)
+                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                setVarbit("myreque_2_quest", InAidOfTheMyreque.AT_TEMPLE)
+
+                standAt(DREZEL.translate(1, 0), teleport = true)
+                talk(
+                    "priestperiltrappedmonk_vis",
+                    at = DREZEL,
+                    options =
+                        listOf(
+                            "Veliaf told me about Ivandis.",
+                            "Is there somewhere that I might get more information on Ivandis?",
+                            "The lives of those pitiful few left in Morytania could rest on this!",
+                        ),
+                )
+                expectState(InAidOfTheMyreque.KEY_GIVEN)
+                expectCarrying("burgh_key")
+
+                standAt(InAidOfTheMyrequeLibrary.KEYHOLE.translate(-1, 0), teleport = true)
+                locOp("burgh_library_keyhole", "Inspect", near = InAidOfTheMyrequeLibrary.KEYHOLE, radius = 1, options = listOf("Yes."))
+                expectState(InAidOfTheMyreque.LIBRARY_OPEN)
+                locOp("burgh_temple_library_trapdoor_open", "Climb-down", near = InAidOfTheMyrequeLibrary.TRAPDOOR, radius = 1)
+                expectNear(InAidOfTheMyrequeLibrary.LIBRARY_LANDING, radius = 1)
+
+                standAt(InAidOfTheMyrequeLibrary.BOOKCASE.translate(1, 0), teleport = true)
+                locOp("burgh_library_bookcase_ivandis", "Search", near = InAidOfTheMyrequeLibrary.BOOKCASE, radius = 1)
+                expectState(InAidOfTheMyreque.BOOK_FOUND)
+                expectCarrying("burgh_book_sevenwarriors")
+                heldOp("burgh_book_sevenwarriors", "Read")
+                expectState(InAidOfTheMyreque.BOOK_READ)
+            }
+        )
+    }
+
     private companion object {
         /** Veliaf in the old hideout (route_veliaf_hurtz_parent's spawn). */
         val VELIAF = coords("0_54_153_49_44")
@@ -304,5 +344,7 @@ class InAidOfTheMyrequePlaythroughTest {
         val POLMAFI = coords("0_54_153_58_46")
         val RADIGAD = coords("0_54_153_53_39")
         val IVAN = coords("0_54_153_51_48")
+        /** Drezel in the mausoleum under Paterdomus (quests npcs.toml; QH 3439,9896). */
+        val DREZEL = coords("0_53_154_48_39")
     }
 }
