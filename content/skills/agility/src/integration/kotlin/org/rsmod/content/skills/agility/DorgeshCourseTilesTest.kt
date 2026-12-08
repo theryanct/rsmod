@@ -18,19 +18,21 @@ class DorgeshCourseTilesTest {
     @Test
     fun GameTestState.`dorgesh course tiles are walkable`() = runAdvancedGameTest { advanced ->
         val collision = advanced.readOnly.collision
-        for (level in listOf(3, 2)) printMap(collision, level)
+        val map = listOf(3, 2).joinToString("\n") { courseMap(collision, it) }
         val bad = ArrayList<String>()
         for ((label, tile) in DorgeshCourse.TILES) {
             val flags = AgilityCourseData.blockedFlags(collision, tile) ?: continue
             bad += "$label at ${tile.x},${tile.z},${tile.level}: $flags; nearest walkable ${nearest(collision, tile)}"
         }
         bad.forEach { println("BAD DORGESH TILE $it") }
-        assertTrue(bad.isEmpty()) { "Dorgesh-Kaan course tiles not walkable:\n" + bad.joinToString("\n") }
+        // The map goes in the failure message: CI logs don't show test stdout.
+        assertTrue(bad.isEmpty()) { "Dorgesh-Kaan course tiles not walkable:\n" + bad.joinToString("\n") + "\n" + map }
     }
 
-    private fun printMap(collision: CollisionFlagMap, level: Int) {
-        println("DORGESH MAP plane $level, x $MIN_X..$MAX_X (left to right), z $MAX_Z..$MIN_Z (top to bottom)")
-        println("DORGESH MAP legend: '.' walkable, '#' BLOCK_WALK, 'L' loc, ' ' no zone")
+    private fun courseMap(collision: CollisionFlagMap, level: Int): String {
+        val out = StringBuilder()
+        out.append("DORGESH MAP plane $level, x $MIN_X..$MAX_X (left to right), z $MAX_Z..$MIN_Z (top to bottom)\n")
+        out.append("DORGESH MAP legend: '.' walkable, '#' BLOCK_WALK, 'L' loc, ' ' no zone\n")
         for (z in MAX_Z downTo MIN_Z) {
             val row = StringBuilder()
             for (x in MIN_X..MAX_X) {
@@ -43,8 +45,9 @@ class DorgeshCourseTilesTest {
                     }
                 )
             }
-            println("DORGESH MAP $level z=$z $row")
+            out.append("DORGESH MAP $level z=$z $row\n")
         }
+        return out.toString()
     }
 
     private fun nearest(collision: CollisionFlagMap, tile: CoordGrid): String {

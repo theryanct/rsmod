@@ -392,9 +392,11 @@ constructor(
          */
         public val PYLONS: List<Crossing> =
             listOf(
-                Crossing(CoordGrid(2721, 5242, 3), CoordGrid(2713, 5242, 3)),
-                Crossing(CoordGrid(2705, 5235, 3), CoordGrid(2705, 5227, 3)),
-                Crossing(CoordGrid(2704, 5223, 3), CoordGrid(2704, 5215, 3)),
+                // Landings: the walkable tile beside each pylon (2710,5241 / 2705,5224 / 2704,5212),
+                // from DorgeshCourseTilesTest's nearest-walkable report (CI 47998981424).
+                Crossing(CoordGrid(2721, 5242, 3), CoordGrid(2709, 5238, 3)),
+                Crossing(CoordGrid(2705, 5235, 3), CoordGrid(2702, 5223, 3)),
+                Crossing(CoordGrid(2704, 5223, 3), CoordGrid(2701, 5212, 3)),
             )
 
         /** Every authored tile, for the walkability test. */

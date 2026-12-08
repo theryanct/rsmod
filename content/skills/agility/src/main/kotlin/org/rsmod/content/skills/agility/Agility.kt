@@ -386,6 +386,9 @@ constructor(
                 // Goblin Village tight gap: used from the south-east bank across the rocks
                 // (shortcut sweep, CI 46294085365).
                 "burthorpe_diary_shortcut" to 3,
+                // Dorgesh-Kaan cable swings: both ropes hang at the gap's west edge (x 2728/2729) and
+                // are swung from the east bank too (Wiki: the route is run back and forth; CI 47998981424).
+                "dorgesh_caves_rope_swing" to 9,
             )
         /**
          * Tiles from a stepping stone the jump starts from: shortcut sides are the bank tiles, up to
