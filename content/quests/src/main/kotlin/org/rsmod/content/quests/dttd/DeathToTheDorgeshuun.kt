@@ -1,15 +1,26 @@
 package org.rsmod.content.quests.dttd
 
 import jakarta.inject.Inject
+import java.util.WeakHashMap
+import kotlin.random.Random
+import org.rsmod.api.config.refs.BaseInvs
+import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerTimer
+import org.rsmod.api.shops.Shops
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
-import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
@@ -23,10 +34,12 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -42,6 +55,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Mistag's favour starts the quest (1); Zanik waits in the castle cellar (`dttd_zanik_in_cellar`
  *   shows her): meeting her (2), then two full sets of H.A.M. robes (shirt, robe, hood, cloak,
  *   gloves, boots, badge): she takes one set and the tour starts (3).
+ * - The tour of Lumbridge (3): Zanik follows you (persisted over a relog; a teleport or "I need to
+ *   do something else" sends her back to the cellar, where "Yes." resumes it). The cache's tour
+ *   flags: the Duke, Father Aereck and any man or woman (Talk-to while she is with you), the
+ *   general store, and walking near goblins and out of the castle (a per-tick check while she
+ *   follows). Once the Duke, a citizen, the priest, the goblins and the shop are seen she tells
+ *   you about her mark (4).
  */
 class DeathToTheDorgeshuun
 @Inject
@@ -49,6 +68,8 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objRepo: ObjRepository,
     private val followers: Followers,
+    private val npcRepo: NpcRepository,
+    private val shops: Shops,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dttd") }
     private val mistagTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "mistag") }
@@ -64,7 +85,16 @@ constructor(
             }
             for (kazgar in DttdNpcs.kazgars) default(npcTypes, kazgar) { kazgarStandard(it) }
             default(npcTypes, DttdNpcs.zanik_marked) { zanikCellar(it) }
+            default(npcTypes, DttdNpcs.zanik_follower) { zanikTour(it) }
+            register(npcTypes, DttdNpcs.duke, DTTD, wants = { zanikNear(player) }) { tourDuke(it) }
+            register(npcTypes, DttdNpcs.aereck, DTTD, wants = { zanikNear(player) }) { tourAereck(it) }
         }
+        // Men, women and the general store already have their own Talk-to scripts: claim it only
+        // while Zanik is with you on the tour (as clue steps do).
+        OpInterceptors.register(TourTalk())
+        followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
+        onPlayerLogin { if (wantsZanik(player)) player.timer(DttdTimers.tour, 1) }
+        onPlayerTimer(DttdTimers.tour) { tourTick() }
         // Using a robe piece on Zanik runs the same conversation as Talk-to (the hand-in).
         onOpNpcU(DttdNpcs.zanik_marked) { zanikCellar(it.npc) }
         for (mistag in DttdNpcs.mistags) onNpcOpLabel(npcTypes, mistag, "Follow") { toKazgar() }
@@ -188,20 +218,244 @@ constructor(
                 if (took) {
                     setState(TOUR)
                     VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_in_cellar, 0)
-                    followers.start(player, ZANIK_KEY, DttdNpcs.zanik_follower)
+                    resumeTour()
                 }
             }
-            else -> runQuestSection(npc, dialogue, "Talking to Zanik after dismissing her")
+            else -> {
+                var resume = false
+                val hooks = SimpleQuestHooks(options = mapOf("Yes." to { resume = true }))
+                runQuestSection(npc, dialogue, "Talking to Zanik after dismissing her", hooks)
+                if (resume) resumeTour()
+            }
         }
+    }
+
+    // ------------------------------------------------------------------ The tour of Lumbridge
+
+    private fun Player.flag(varbit: org.rsmod.game.type.varbit.VarBitType): Boolean = vars[varbit] != 0
+
+    private fun Player.setFlag(varbit: org.rsmod.game.type.varbit.VarBitType) =
+        VarPlayerIntMapSetter.set(this, varbit, 1)
+
+    /** Zanik should be following [player] (the tour and the walk to the H.A.M. lair). */
+    private fun wantsZanik(player: Player): Boolean =
+        player.questState(DTTD) in TOUR..TOLD_MARK && player.vars[DttdVarbits.zanik_in_cellar] == 0
+
+    private fun zanik(player: Player): Npc? = followers.active(player, ZANIK_KEY)
+
+    /** On the tour with Zanik next to you (she joins the conversation). */
+    private fun zanikNear(player: Player): Boolean {
+        if (player.questState(DTTD) != TOUR) return false
+        val zanik = zanik(player) ?: return false
+        return zanik.coords.level == player.coords.level && zanik.coords.chebyshevDistance(player.coords) <= NEAR
+    }
+
+    private fun tourDone(player: Player): Boolean =
+        DttdVarbits.required.all { player.flag(it) }
+
+    private fun ProtectedAccess.resumeTour() {
+        VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_in_cellar, 0)
+        followers.start(player, ZANIK_KEY, DttdNpcs.zanik_follower)
+        lastSeen.remove(player)
+        timer(DttdTimers.tour, 1)
+    }
+
+    /** Zanik goes back to the castle cellar (dismissed, or a teleport: Wiki walkthrough). */
+    private fun ProtectedAccess.sendZanikToCellar() {
+        followers.stop(player, ZANIK_KEY)
+        VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_in_cellar, 1)
+        lastSeen.remove(player)
+        clearTimer(DttdTimers.tour)
+    }
+
+    private val zanikSpeaker: Map<String, NpcType>
+        get() = mapOf("Zanik" to DttdNpcs.zanik_follower, "Juna" to DttdNpcs.juna)
+
+    private suspend fun ProtectedAccess.tourDuke(npc: Npc) {
+        val first = !player.flag(DttdVarbits.tour_duke)
+        player.setFlag(DttdVarbits.tour_duke)
+        val section = if (first) "Duke Horacio" else "Talking to Duke Horacio a second time"
+        runQuestSection(npc, dialogue, section, speakers = zanikSpeaker)
+    }
+
+    private suspend fun ProtectedAccess.tourAereck(npc: Npc) {
+        player.setFlag(DttdVarbits.tour_priest)
+        runQuestSection(npc, dialogue, "Father Aereck", speakers = zanikSpeaker)
+    }
+
+    private suspend fun ProtectedAccess.tourCitizen(npc: Npc) {
+        val first = !player.flag(DttdVarbits.tour_citizens)
+        player.setFlag(DttdVarbits.tour_citizens)
+        val section = if (first) "Talking to a man or woman around Lumbridge" else "Talking to a man or woman again"
+        runQuestSection(npc, dialogue, section, speakers = zanikSpeaker)
+    }
+
+    private suspend fun ProtectedAccess.tourShop(npc: Npc) {
+        val first = !player.flag(DttdVarbits.tour_shop)
+        player.setFlag(DttdVarbits.tour_shop)
+        var trade = false
+        val hooks = SimpleQuestHooks(options = mapOf("Yes please. What are you selling?" to { trade = true }))
+        val section = if (first) "Shop keeper/assistant" else "Talking to the shop keeper or assistant again"
+        runQuestSection(npc, dialogue, section, hooks, speakers = zanikSpeaker)
+        // The same store GeneralStore's Trade opens.
+        if (trade) shops.open(player, npc, "Lumbridge General Store", BaseInvs.generalshop1)
+    }
+
+    private inner class TourTalk : OpInterceptors.NpcOp {
+        override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
+            op == InteractionOp.Op1 && (isCitizen(npc) || isShop(npc)) && zanikNear(player)
+
+        override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
+            if (isShop(npc)) tourShop(npc) else tourCitizen(npc)
+        }
+    }
+
+    private fun isCitizen(npc: Npc): Boolean = npc.name == "Man" || npc.name == "Woman"
+
+    private fun isShop(npc: Npc): Boolean =
+        npc.type.isType(DttdNpcs.shop_keeper) || npc.type.isType(DttdNpcs.shop_assistant)
+
+    /** Where the player stood last tick, for the teleport check. */
+    private val lastSeen = WeakHashMap<Player, CoordGrid>()
+
+    private suspend fun ProtectedAccess.tourTick() {
+        if (!wantsZanik(player) || zanik(player) == null) {
+            lastSeen.remove(player)
+            return
+        }
+        timer(DttdTimers.tour, 1)
+        val here = player.coords
+        val before = lastSeen.put(player, here)
+        if (before != null && teleported(before, here)) {
+            // Wiki walkthrough: "any teleports will make her return to the basement below the cook".
+            sendZanikToCellar()
+            mes("Zanik has gone back to the Lumbridge Castle cellar.") // Authored (not Wiki).
+            return
+        }
+        if (player.questState(DTTD) != TOUR || here.z >= UNDERGROUND_Z) return
+        if (!inLumbridge(here)) {
+            if (!player.flag(DttdVarbits.edge_warned)) {
+                player.setFlag(DttdVarbits.edge_warned)
+                var leave = false
+                val hooks = SimpleQuestHooks(options = mapOf("I'm going anyway." to { leave = true }))
+                runQuestSection(zanik(player), dialogue, "Walking too far from Lumbridge", hooks)
+                if (leave) sendZanikToCellar()
+            }
+            return
+        }
+        if (player.flag(DttdVarbits.edge_warned)) VarPlayerIntMapSetter.set(player, DttdVarbits.edge_warned, 0)
+        if (!player.flag(DttdVarbits.tour_sun) && here.level == 0 && !inCastleKeep(here)) {
+            player.setFlag(DttdVarbits.tour_sun)
+            runQuestSection(zanik(player), dialogue, "Walking outside the castle")
+            return
+        }
+        if (!player.flag(DttdVarbits.tour_goblins)) {
+            val goblin =
+                npcRepo.findAll(ZoneKey.from(here), 1).firstOrNull {
+                    it.name == "Goblin" && it.coords.level == here.level && it.coords.chebyshevDistance(here) <= GOBLIN_RANGE
+                }
+            if (goblin != null) {
+                player.setFlag(DttdVarbits.tour_goblins)
+                runQuestSection(goblin, dialogue, "Walking near the goblins in the forest", speakers = zanikSpeaker)
+            }
+        }
+    }
+
+    /** A jump no walk or run makes in a tick, except the castle cellar ladder (same x, z +-6400). */
+    private fun teleported(from: CoordGrid, to: CoordGrid): Boolean {
+        if (from.chebyshevDistance(to) <= MAX_STEP) return false
+        val ladder = kotlin.math.abs(from.x - to.x) <= MAX_STEP && kotlin.math.abs(kotlin.math.abs(from.z - to.z) - 6400) <= MAX_STEP
+        return !ladder
+    }
+
+    // Authored bounds (the Wiki gives none): Lumbridge town with the goblins east of the river,
+    // the church, the general store and the castle.
+    private fun inLumbridge(c: CoordGrid): Boolean = c.x in 3136..3271 && c.z in 3168..3311
+
+    private fun inCastleKeep(c: CoordGrid): Boolean = c.x in 3200..3216 && c.z in 3201..3237
+
+    private suspend fun ProtectedAccess.zanikTour(npc: Npc) {
+        if (player.questState(DTTD) != TOUR) {
+            runQuestSection(npc, dialogue, "Talking to Zanik without the HAM disguise")
+            return
+        }
+        val underground = player.coords.z >= UNDERGROUND_Z
+        val label =
+            if (underground) {
+                "Dialogue 11; if you took her underground"
+            } else {
+                TOUR_CHATTER.map { (flag, before, after) -> if (player.flag(flag())) after else before }.random(Random)
+            }
+        val section = dialogue.section("Talking to Zanik")
+        val chatter = dialogue.branch("Talking to Zanik", label).filterNot { it is Node.Action && it.tag.equals("continues", true) }
+        val menu = section.subList(section.indexOfFirst { it is Node.Select }, section.size)
+        var story = false
+        var dismiss = false
+        val done = tourDone(player)
+        val inTown = inLumbridge(player.coords) && !underground
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "Before talking to the Duke:" to { !player.flag(DttdVarbits.tour_duke) },
+                        "Before talking to a common man/woman:" to { !player.flag(DttdVarbits.tour_citizens) },
+                        "Before talking to Father Aereck:" to { !player.flag(DttdVarbits.tour_priest) },
+                        "Before talking to goblins:" to { !player.flag(DttdVarbits.tour_goblins) },
+                        "Before talking to the shopkeeper:" to { !player.flag(DttdVarbits.tour_shop) },
+                        "After showing her everything she wanted to see:" to { done },
+                        "If you're not done touring yet" to { !done },
+                        "If you are done touring and in Lumbridge" to { done && inTown },
+                        "If you are done touring, but outside Lumbridge" to { done && !inTown },
+                    ),
+                options =
+                    mapOf(
+                        "Yes please!" to { advanceToMark(player) },
+                        "Will you tell me about the mark on your forehead?" to { story = done && inTown },
+                        "I need to do something else for a bit." to { dismiss = true },
+                    ),
+            )
+        val dismissLines = dialogue.branch("Talking to Zanik after giving her the disguise", "I need to do something else for a bit.")
+        startDialogue(npc) {
+            val runner = QuestDialogueRunner(hooks, zanikSpeaker)
+            runner.run(this, chatter + menu)
+            if (dismiss) QuestDialogueRunner(hooks).run(this, dismissLines)
+            if (story) {
+                advanceToMark(player)
+                // The story itself: "Yes please!"'s answer without the player's line.
+                QuestDialogueRunner(hooks, zanikSpeaker).run(this, dialogue.branch("Talking to Zanik", "Yes please!").drop(1))
+            }
+        }
+        if (dismiss) sendZanikToCellar()
+    }
+
+    private fun advanceToMark(player: Player) {
+        if (player.questState(DTTD) == TOUR && tourDone(player)) player.setQuestState(DTTD, TOLD_MARK)
     }
 
     companion object {
         const val STARTED = 1
         const val MET_ZANIK = 2
         const val TOUR = 3
+        const val TOLD_MARK = 4
         const val COMPLETE = 13
 
         const val ZANIK_KEY = "dttd_zanik"
+
+        /** Tiles: Zanik within this of you joins a conversation (authored). */
+        const val NEAR = 8
+        const val GOBLIN_RANGE = 6
+        const val MAX_STEP = 12
+        const val UNDERGROUND_Z = 6400
+
+        /** Zanik's random chatter: (flag, before it, after it), from Transcript "Talking to Zanik". */
+        val TOUR_CHATTER: List<Triple<() -> org.rsmod.game.type.varbit.VarBitType, String, String>> =
+            listOf(
+                Triple({ DttdVarbits.tour_duke }, "Dialogue 1", "Dialogue 2; after talking to the Duke"),
+                Triple({ DttdVarbits.tour_citizens }, "Dialogue 3", "Dialogue 4; after introducing her to a common man or woman"),
+                Triple({ DttdVarbits.tour_shop }, "Dialogue 5", "Dialogue 6; after taking her to a shop"),
+                Triple({ DttdVarbits.tour_goblins }, "Dialogue 7", "Dialogue 8; after introducing her to a goblin"),
+                Triple({ DttdVarbits.tour_priest }, "Dialogue 9", "Dialogue 10; after introducing her to Father Aereck"),
+            )
 
         /** Wiki maps: Kazgar 3230,9611 (by the cellar hole); Mistag 3319,9615 (the mines). */
         val KAZGAR_TO_MISTAG = CoordGrid(3318, 9615, 0)
@@ -241,6 +495,11 @@ internal object DttdNpcs : NpcReferences() {
     val kazgars = listOf(find("lost_tribe_guide_2ops"), find("lost_tribe_guide_3ops"))
     val zanik_marked = find("dttd_zanik_marked")
     val zanik_follower = find("dttd_zanik_follower")
+    val duke = find("duke_of_lumbridge")
+    val aereck = find("father_aereck")
+    val shop_keeper = find("generalshopkeeper1")
+    val shop_assistant = find("generalassistant1")
+    val juna = find("tog_juna_1op")
 }
 
 internal object DttdObjs : ObjReferences() {
@@ -263,6 +522,22 @@ internal object DttdObjs : ObjReferences() {
 internal object DttdVarbits : VarBitReferences() {
     val main = find("dttd_main")
     val zanik_in_cellar = find("dttd_zanik_in_cellar")
+    val tour_duke = find("dttd_tour_duke")
+    val tour_priest = find("dttd_tour_priest")
+    val tour_goblins = find("dttd_tour_goblins")
+    val tour_citizens = find("dttd_tour_citizens")
+    val tour_sun = find("dttd_tour_sun")
+    val tour_shop = find("dttd_tour_shop")
+    val edge_warned = find("dttd_tour_edge_warned")
+
+    /** "Have you seen enough of Lumbridge yet?": the five things Zanik asks to see. */
+    val required: List<org.rsmod.game.type.varbit.VarBitType>
+        get() = listOf(tour_duke, tour_citizens, tour_priest, tour_goblins, tour_shop)
+}
+
+internal object DttdTimers : TimerReferences() {
+    /** Custom timer (65734): the tour's per-tick checks while Zanik follows. */
+    val tour = find("dttd_tour")
 }
 
 /**
