@@ -109,6 +109,10 @@ constructor(
                     )
                 play(it, "Talking to Ruantun", hooks)
             }
+            // Off both quests (Holy Grail also asks him): his greeting from the Wiki transcript.
+            default(npcTypes, DtBloodNpcs.priest) {
+                startDialogue(it) { chatNpc(neutral, "Many greetings. Welcome to our fair island.") }
+            }
             register(npcTypes, DtBloodNpcs.priest, DESERT_TREASURE, wants = { carriesPot { !it.blessed } }) {
                 bless(it)
             }
