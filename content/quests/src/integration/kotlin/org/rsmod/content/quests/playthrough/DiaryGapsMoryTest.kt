@@ -44,6 +44,7 @@ class DiaryGapsMoryTest {
     fun GameTestState.`14 bark from a hollow tree`() = task(Woodcutting::class) {
         setLevel("woodcutting", 99)
         give("bronze_axe")
+        oneSlotFree() // one bark fills the inventory and the chop settles (KaramjaDiaryMediumTest's teak)
         placeLoc("hollow_tree", HOLLOW_TREE)
         standAt(HOLLOW_TREE.translate(-1, 0), teleport = true)
         locOp("hollow_tree", "Chop down", near = HOLLOW_TREE, radius = 1)
