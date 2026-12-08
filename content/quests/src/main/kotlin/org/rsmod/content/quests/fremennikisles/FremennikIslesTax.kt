@@ -307,21 +307,21 @@ internal class FremennikIslesTax(
         }
     }
 
-    /** The tax bag used on Thorkel or the King: a full round reports; else "before it's full". */
-    suspend fun ProtectedAccess.bagOnCourt(npc: Npc, king: Boolean) {
-        val full = (state == WINDOWS && windowsDone()) || (state == BEARDS && beardsDone())
-        when {
-            full && king -> king(npc)
-            full -> thorkel(npc)
-            else ->
-                runQuestSection(
-                    npc,
-                    dialogue,
-                    "Using the tax bag on Thorkel before it's full",
-                    hooks(),
-                    court,
-                )
-        }
+    /** The tax bag used on the King: a full round reports; else "before it's full". */
+    suspend fun ProtectedAccess.bagOnKing(npc: Npc) {
+        if (bagFull()) king(npc) else bagNotFull(npc)
+    }
+
+    /** Thorkel takes a full bag himself (Wiki transcript: "talk to me or the King"). */
+    suspend fun ProtectedAccess.bagOnThorkel(npc: Npc) {
+        if (bagFull()) thorkel(npc) else bagNotFull(npc)
+    }
+
+    private fun ProtectedAccess.bagFull(): Boolean =
+        (state == WINDOWS && windowsDone()) || (state == BEARDS && beardsDone())
+
+    private suspend fun ProtectedAccess.bagNotFull(npc: Npc) {
+        runQuestSection(npc, dialogue, "Using the tax bag on Thorkel before it's full", hooks(), court)
     }
 
     /** 160: "Talking to King Sorvott (2)"; with space Thorkel hands over the empty bag -> 200. */

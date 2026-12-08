@@ -161,8 +161,8 @@ constructor(
         }
         for (bag in FrisTaxObjs.bags) {
             onOpHeld1(bag) { with(tax) { checkBag() } }
-            onOpNpcU(FrisNpcs.gjuki, bag) { with(tax) { bagOnCourt(it.npc, king = true) } }
-            onOpNpcU(FrisNpcs.thorkel, bag) { with(tax) { bagOnCourt(it.npc, king = false) } }
+            onOpNpcU(FrisNpcs.gjuki, bag) { with(tax) { bagOnKing(it.npc) } }
+            onOpNpcU(FrisNpcs.thorkel, bag) { with(tax) { bagOnThorkel(it.npc) } }
         }
         onOpLoc1(FrisLocs.chest_closed) { searchChest() }
         onOpLoc1(FrisLocs.chest_open) { searchChest() }
