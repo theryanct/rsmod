@@ -13551,3 +13551,8 @@ coords = '0_29_83_7_5'
 [[spawn]]
 npc = 'hundred_aris'
 coords = '0_29_83_9_5'
+
+# Authored: drunk Rohak (hundred_dwarf_multi_dad=2) on Rohak's tile (RFD Mountain Dwarf).
+[[spawn]]
+npc = 'hundred_dwarf_drunk_multi'
+coords = '0_44_154_49_21'
