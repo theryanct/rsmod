@@ -101,6 +101,9 @@ EXTRA_ROLL_SECTIONS = {("Artio", "supplies"), ("Spindel", "supplies")}
 # Sections this format can't express, rolled by the boss's own hook instead: Skotizo's ancient
 # shards are their own guaranteed roll of 1-5 (content/bosses skotizo/Skotizo.kt).
 HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards")}
+# Pages whose main table rolls more than once a kill (always and tertiary drops still once):
+# Zulrah's Drops intro, "two rolls on Zulrah's drop table, excluding tertiary items".
+MAIN_ROLLS = {"Zulrah": 2}
 log, stats = [], Counter()
 
 
@@ -353,6 +356,7 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
                 continue
             assigned |= npcs
             w.write(f"\ntable\t{','.join(map(str, sorted(npcs)))}\t# {title}" + (f" / {dv}" if dv else "") + "\n")
+            if MAIN_ROLLS.get(title, 1) > 1: w.write(f"mainrolls\t{MAIN_ROLLS[title]}\n")
             write_table(w, a, m, t, title + (f" / {dv}" if dv else "")); tables += 1; stats["npcs"] += len(npcs)
 with open(log_path, "w", encoding="utf-8", newline="\n") as f:
     f.write("page\titem\treason\tdetail\n")

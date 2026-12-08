@@ -35,7 +35,7 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
         for (entry in table.always) {
             drops.addDrop(entry)
         }
-        rollMain(table.main, drops, depth = 0)
+        repeat(table.mainRolls) { rollMain(table.main, drops, depth = 0) }
         for (slot in table.tertiary) {
             if (random.of(PPM) < slot.ppm) {
                 drops.addDrop(slot.entry)
@@ -91,6 +91,8 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
         val always: List<DropEntry>,
         val main: List<MainSlot>,
         val tertiary: List<TertiarySlot>,
+        /** Main-table rolls per kill (`mainrolls N`; Wiki Zulrah: "two rolls on Zulrah's drop table"). */
+        val mainRolls: Int = 1,
     )
 
     internal class DropData(val byNpc: Map<Int, DropTable>, val shared: Map<String, List<MainSlot>>) {
@@ -112,9 +114,10 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                 var always = ArrayList<DropEntry>()
                 var main = ArrayList<MainSlot>()
                 var tertiary = ArrayList<TertiarySlot>()
+                var mainRolls = 1
 
                 fun flush() {
-                    val table = DropTable(always, main, tertiary)
+                    val table = DropTable(always, main, tertiary, mainRolls)
                     npcs?.forEach { byNpc[it] = table }
                     sharedKey?.let { shared[it] = main }
                     npcs = null
@@ -122,6 +125,7 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                     always = ArrayList()
                     main = ArrayList()
                     tertiary = ArrayList()
+                    mainRolls = 1
                 }
 
                 for (raw in lines) {
@@ -139,6 +143,7 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                             flush()
                             sharedKey = parts[1]
                         }
+                        "mainrolls" -> mainRolls = parts[1].toInt()
                         "always" -> always.add(entry(parts))
                         "main" -> main.add(MainSlot(ppm(parts[5], parts[6]), entry(parts), null))
                         "tertiary" -> tertiary.add(TertiarySlot(ppm(parts[5], parts[6]), entry(parts)))
