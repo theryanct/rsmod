@@ -45,7 +45,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   resets the boss (always / only when nobody else is inside).
  * - `on_leave` / `on_death`: a player soft timer notices the player is no longer inside (walked
  *   out, climbed out, died and respawned elsewhere); the boss resets once the arena is empty.
- * - `on_logout`: the player is saved at `safe_logout` and the boss resets once the arena is empty,
+ * - `on_logout`: the boss resets once the arena is empty; a spec with `safe_logout` (bosses behind
+ *   an entrance, Ryan's rule) also saves the player there, outside the entrance,
  *   so a relog never finds a half-dead boss or stale special/phase state.
  *
  * A reset heals the boss to full, clears its target, puts it back on its spawn and runs the boss's
@@ -90,14 +91,14 @@ constructor(
         // player out, IdesOfMilkPlaythroughTest run 47731081437).
         onPlayerLogin {
             arenaAt(player.coords)?.let { spec ->
-                if (fightOn(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
+                if (movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
                 player.softTimer(ArenaTimers.inside, CHECK_TICKS)
             }
         }
         onPlayerLogout {
             val spec = arenaAt(player.coords) ?: return@onPlayerLogout
             val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
-            if ("on_logout" in spec.arena.reset && fightOn(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
+            if ("on_logout" in spec.arena.reset && movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
             for (s in empty) reset(s)
         }
     }
@@ -248,6 +249,15 @@ constructor(
     /** A fight can be on: always for a static arena, only with its boss out for an on-entry one. */
     private fun fightOn(spec: BossSpec): Boolean =
         spec.arena.spawnMode != "on_entry" || spawned[spec.key]?.let { isAlive(it) } == true
+
+    /**
+     * Ryan's rule (2026-12-07, not OSRS): logging out inside a boss reached through an entrance
+     * (cave, tomb, lair, dungeon) puts you outside it, on the tile you click to enter, whether or not
+     * a fight is on. Those specs set `safe_logout` to that outer tile; open-field bosses (Chaos
+     * Elemental, Chaos Fanatic, Crazy Archaeologist, Brutus's cow field) set none and keep the
+     * logout tile. (Scorpia's old in-lair tile sat in the cave wall and stuck him.)
+     */
+    private fun movesOnLogout(spec: BossSpec): Boolean = spec.arena.safeLogout != null
 
     private fun isAlive(npc: Npc): Boolean = npc.hitpoints > 0 || npc.respawns
 

@@ -64,6 +64,7 @@ impact_delay = { type = "int", source = "person" }
 protect = { type = "enum", source = "derived", values = ["melee", "ranged", "magic", "none"] }
 when = { type = "string", source = "person" }
 special = { type = "string", source = "person" }
+cooldown_attacks = { type = "int", source = "wiki" }
 
 ["phases[]"]
 below_hp_percent = { type = "int", source = "person" }

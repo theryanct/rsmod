@@ -58,6 +58,8 @@ stored, so Normal stays exact Wiki.
 | `impact_delay` | int | cache/person | Ticks from the anim to the hit landing. The auto-prayer switch and its forgiving window come from this. |
 | `protect` | enum? | derived | The prayer that blocks it. Derived from `style`; `none` for typeless. |
 | `when` | string? | person | A condition such as `"distance > 1"` or `"phase == 2"`. |
+| `special` | string? | person | (spec_attacks) Runs this `[[specials]]` entry as the attack instead of a plain hit; `weight` sets how often. |
+| `cooldown_attacks` | int? | wiki | (spec_attacks) After this attack, only attacks without `special` for this many attacks (Chaos Fanatic: 12 after the explosion). |
 
 ## `[[phases]]` (optional, ordered by threshold)
 | key | type | meaning |
@@ -84,6 +86,8 @@ stored, so Normal stays exact Wiki.
 | `charge` | `tiles` (dash length), `damage = [lo, hi]`, `anim`. Dashes toward the target's side; walls/scenery cancel it (the other special is used), npcs never block it; only players on the swept tiles are hit (typeless). |
 | `aoe_tiles` | `anim`, `repeats = [lo, hi]` (each repeat telegraphs again), `damage = [lo, hi]`; built pattern: the tiles in front (3) or an L when the target is diagonal, plus the tiles under the boss. Planned: `pattern` (`front3`, `corners`, `ring1`, `target_tile`), `damage = [lo, hi]`, `repeats = [lo, hi]`, `delay_ticks` |
 | `heal` | `amount` or `percent` |
+| `unequip` | `max` (items), `slots` (Wearpos names), `message`, `skip_if_inv_full = true` (a spec_attacks special that is never chosen into a full pack: Chaos Elemental's Madness). |
+| `player_teleport` | `min`, `max` (tiles, always farther from the boss), `message`. |
 | `summon` | `npc`, `count`, `spots`, `despawn_on_boss_death = true` |
 | `stat_drain` | On the player hit: `stat` (stat name), `amount` or `percent` (of the current level). |
 | `energy_drain` | On the player hit: `percent` of the current run energy. |

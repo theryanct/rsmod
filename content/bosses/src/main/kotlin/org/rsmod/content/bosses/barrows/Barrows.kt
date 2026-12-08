@@ -123,6 +123,13 @@ constructor(
             despawnRaised(player)
             puzzles.remove(player.uid.packed)
             syncDoorLocs(leaving = player)
+            // Ryan's rule (2026-12-07, not OSRS): a logout below ground saves you outside, where you
+            // went in: a crypt -> that brother's mound, the tunnels -> the surface.
+            val here = player.coords
+            if (underground(here)) {
+                val crypt = Brother.entries.filter { here.level == 3 }.minByOrNull { it.stairsTile().chebyshevDistance(here) }
+                player.coords = crypt?.mound() ?: SURFACE
+            }
         }
     }
 

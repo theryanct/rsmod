@@ -1336,3 +1336,28 @@ coords = '2_49_71_19_22'
 [[spawn]]
 npc = 'wilderness_gwd_boulder'
 coords = '3_47_158_45_53'
+
+# Lanthus, the Castle Wars reward shop (TeamRewardsScript; Wiki map pin 2441,3090).
+[[spawn]]
+npc = 'castlewars_judge_model'
+coords = '0_38_48_9_18'
+
+# Honest Jimmy, the Trouble Brewing reward shop (TeamRewardsScript; Wiki map pin 3812,3021).
+[[spawn]]
+npc = 'honest_jimmy'
+coords = '0_59_47_36_13'
+
+# Nomad, the Soul Wars reward shop (TeamRewardsScript; Wiki map pin 2214,2858).
+[[spawn]]
+npc = 'soul_wars_nomad_1op'
+coords = '0_34_44_38_42'
+
+# Commander Connad, the Barbarian Assault reward shop (TeamRewardsScript; Wiki map pin 2534,3574).
+[[spawn]]
+npc = 'barbassault_barbarian_commander'
+coords = '0_39_55_38_54'
+
+# Justine, the Last Man Standing reward shop (TeamRewardsScript; Wiki map pin 3142,3635).
+[[spawn]]
+npc = 'br_reward_shopkeeper'
+coords = '0_49_56_6_51'
