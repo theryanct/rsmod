@@ -64,9 +64,7 @@
 65522	prayer_libation_chisel
 65523	prayer_libation_sacrifice
 65524	wild_bear_orb
-65525	wild_bear_traps
 65526	wild_spider_web
-65527	wild_spider_web_tick
 65740	scorpia_guardian_heal
 65530	fightcave_wave
 65531	fightcave_reward
@@ -75,7 +73,6 @@
 65541	ratcatch_kingrat_end
 65760	regicide_messenger
 65545	myreque2_ivan_safe
-65770	skotizo_tick
 65550	aerial_fishing_catch
 65771	fishing_crane_repair
 65499	agrith_reward
