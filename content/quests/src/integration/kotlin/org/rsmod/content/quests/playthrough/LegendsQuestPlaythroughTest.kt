@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.locs.doors.DoorScript
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
@@ -27,7 +28,7 @@ class LegendsQuestPlaythroughTest {
     @Test
     fun GameTestState.`legends quest - start to finish`() =
         runPlaythrough(
-            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class) {
+            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, DoorScript::class) {
                 for (quest in listOf(HEROES_QUEST, FAMILY_CREST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
                     completeOtherQuest(quest)
                 }
@@ -44,7 +45,8 @@ class LegendsQuestPlaythroughTest {
                 )
                 expectNear(INSIDE_GATE, 1)
                 // Radimus in his study starts the quest with his notes.
-                // Radimus stands just inside his hut's east door (poshdoor 2726,3368): open it first.
+                // Radimus stands just inside his hut's east door (poshdoor 2726,3368): open it first
+                // (DoorScript is loaded above: the runner adds it only in strict mode).
                 locOp("poshdoor", "Open", near = HUT_DOOR, radius = 1)
                 // The runner's reach check reads the static map (door shut): click across the doorway.
                 talk("radimus_erkle_hut", at = RADIMUS, options = listOf("Yes actually, what's involved?", "Yes."), from = HUT_EAST)
@@ -355,7 +357,7 @@ class LegendsQuestPlaythroughTest {
     @Test
     fun GameTestState.`legends quest - the guard turns away an ineligible player`() =
         runPlaythrough(
-            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class) {
+            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class, DoorScript::class) {
                 setQuestPoints(50)
                 // From outside: the runner otherwise approaches the gate from the guild side.
                 standAt(OUTSIDE_GATE, teleport = true)
