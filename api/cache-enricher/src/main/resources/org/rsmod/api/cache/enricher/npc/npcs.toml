@@ -14682,14 +14682,23 @@ death_anim = 6979
 [[config]]
 npc = 'godwars_armadyl_bodyguard_skree'
 examine = 'Graceful, bird-like creature.'
+attack_anim = 6955
+defend_anim = 6958
+death_anim = 6959
 
 [[config]]
 npc = 'godwars_armadyl_bodyguard_geerin'
 examine = 'Graceful, bird-like creature.'
+attack_anim = 6955
+defend_anim = 6958
+death_anim = 6959
 
 [[config]]
 npc = 'godwars_armadyl_bodyguard_kilisa'
 examine = 'Graceful, bird-like creature.'
+attack_anim = 6957
+defend_anim = 6958
+death_anim = 6959
 
 [[config]]
 npc = 'godwars_spiritual_armadyl_warrior'

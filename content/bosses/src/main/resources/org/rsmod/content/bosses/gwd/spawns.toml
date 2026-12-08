@@ -56,3 +56,20 @@ coords = '2_45_83_39_15'
 npc = 'godwars_ancient_black_demon'
 coords = '2_45_83_41_7'
 
+# Kree'arra's eyrie (Armadyl, level 2).
+
+[[spawn]]
+npc = 'godwars_armadyl_avatar'
+coords = '2_44_82_16_54'
+
+[[spawn]]
+npc = 'godwars_armadyl_bodyguard_skree'
+coords = '2_44_82_24_55'
+
+[[spawn]]
+npc = 'godwars_armadyl_bodyguard_geerin'
+coords = '2_44_82_12_51'
+
+[[spawn]]
+npc = 'godwars_armadyl_bodyguard_kilisa'
+coords = '2_44_82_17_49'

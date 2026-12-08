@@ -1,12 +1,19 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): Kree'arra. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Area ranged/magic + knockback; three bodyguards; flying (melee needs halberds).
+# Kree'arra. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Kree'arra" + "/Strategies": attack speed 3. While anyone is attacking him he stays at range
+# and every attack is a ranged (max 69) or magic (max 21) tornado on every player in the chamber,
+# each able to knock a player back a tile; only when nobody attacks him does he fly up to his
+# target and claw (max 25). He, his bodyguards (Flight Kilisa, Wingman Skree, Flockleader Geerin;
+# world spawns, gwd/spawns.toml) and the Armadylean aviansies can only be meleed with a halberd or
+# a salamander (api/combat NpcMeleeImmunity). The tornadoes are the hook `gwd_generals`
+# (gwd/GodWarsGenerals.kt). His stats reset when nobody is inside.
+# Entry: the Armadyl generals' door in content/quests GodWarsDungeon (the eyrie's grapple; no
+# killcount: Ryan's no-per-entry-cost rule); it reports the entry here.
 key = "kreearra"
 index = 20
 display = "Kree'arra"
 kc_key = "kree'arra"
 wiki_page = "Kree'arra"
-hooks = []
+hooks = ["gwd_generals"]
 
 [npc]
 main = "godwars_armadyl_avatar"
@@ -46,7 +53,7 @@ max_hit = 69
 range = 10
 speed = 3
 
-# Wiki infobox max hit (multi-style text): person until built.
+# Every player in the chamber (Wiki). Run by the gwd_generals hook, as is the ranged primary.
 [[attacks]]
 name = "magic"
 style = "magic"
@@ -54,10 +61,30 @@ max_hit = 21
 range = 10
 speed = 0
 
-# Wiki infobox max hit (multi-style text): person until built.
+# Only when nobody is attacking him (Wiki).
 [[attacks]]
 name = "melee"
 style = "melee_crush"
 max_hit = 25
 range = 1
 speed = 0
+
+[arena]
+# His eyrie behind the Armadyl door (2839,5295; GWD map, level 2), the altar alcove included.
+# Wiki spawns: Kree'arra 2832,5302, Skree 2840,5303, Geerin 2828,5299, Kilisa 2833,5297.
+area = [[2821, 5296], [2842, 5308], 2]
+spawn = [2832, 5302, 2]
+spawn_mode = "world"
+safe_logout = [2839, 5294, 2]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "3162"
+
+[tips]
+lines = [
+  "His tornadoes hit everyone in the room every 3 ticks: keep Protect from Missiles on.",
+  "Attack him from range; melee needs a halberd or a salamander. Nobody attacking him brings him in to claw.",
+  "His bodyguards go for whoever hit him last.",
+]

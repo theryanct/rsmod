@@ -4,7 +4,9 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.formulas.AccuracyFormulae
+import org.rsmod.api.combat.NpcMeleeImmunity
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
@@ -23,12 +25,16 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionNpc
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.type.spot.SpotanimType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
@@ -39,6 +45,11 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   are the general's second attack, rolled for accuracy per player; the matching protection
  *   prayer blocks it. Graardor's ranged slam (15-35) and Zilyana's magic (10-20) hit every player
  *   in the chamber; K'ril's magic (10-30) hits only his target. The rest are the general's melee.
+ * - Kree'arra ([General.range]) fights from range: every attack is his ranged (0-69) or magic
+ *   (0-21) tornado on every player in the chamber, each knocking a hit player back a tile when the
+ *   tile behind is free. Only when nobody is attacking him does he fly up to his target and claw.
+ *   He, his bodyguards and the Armadylean aviansies can only be meleed with a halberd or a
+ *   salamander (NpcMeleeImmunity).
  * - K'ril's prayer smash ([Smash]): 1 in 9 of his melee attacks on a target praying Protect from
  *   Melee; "YARRRRRRR!", 35-49 through the prayer, and half the target's prayer points drained.
  * - The bodyguards (world spawns in gwd/spawns.toml) attack the last player to hit the general.
@@ -53,8 +64,17 @@ constructor(
     private val collision: CollisionFlagMap,
     private val accuracy: AccuracyFormulae,
     private val aiInteractions: AiPlayerInteractions,
+    private val npcTypes: NpcTypeList,
 ) : PluginScript() {
+    private val steps by lazy { StepValidator(collision) }
+
     override fun ScriptContext.startup() {
+        // Wiki: "cannot be attacked with Melee, except when using Halberds or Salamanders".
+        for ((name, message) in KREE_MESSAGES) NpcMeleeImmunity.register(name, message)
+        for (type in npcTypes.values) {
+            val name = type.internalName ?: continue
+            if (AVIANSIE.matches(name)) NpcMeleeImmunity.register(name, AVIANSIE_MESSAGE)
+        }
         for (general in GENERALS) {
             NpcAttackChoosers.register(general.npc) { npc, target -> choose(general, npc, target) }
             BossHitHooks.register(general.npc, "gwd:bodyguards") {
@@ -66,13 +86,47 @@ constructor(
 
     private fun choose(general: General, npc: Npc, target: Player): NpcAttackChoice? {
         if (!BossArenas.isBoss(npc)) return null
+        if (general.range != null) return chooseFromRange(general, general.range, npc, target)
         if (!NpcAttackChoosers.meleeReach(npc, target)) return NpcAttackChoice.Melee
         val room = GodWarsFight.forceRoom ?: (random.of(general.roomOneIn) == 0)
-        if (room) return NpcAttackChoice.Special(general.speed) { boss, player -> roomAttack(general, boss, player) }
+        if (room) return NpcAttackChoice.Special(general.speed) { boss, player -> roomAttack(general, general.room, boss, player) }
         val smash = general.smash ?: return NpcAttackChoice.Melee
         if (target.vars[varbits.protect_from_melee] != 1) return NpcAttackChoice.Melee
         if (!(GodWarsFight.forceSmash ?: (random.of(smash.oneIn) == 0))) return NpcAttackChoice.Melee
         return NpcAttackChoice.Special(general.speed) { boss, player -> smash(smash, boss, player) }
+    }
+
+    /** Kree'arra: tornadoes from range while someone attacks him, else he flies in and claws. */
+    private fun chooseFromRange(general: General, range: Int, npc: Npc, target: Player): NpcAttackChoice {
+        val targeted =
+            GodWarsFight.forceTargeted
+                ?: BossRoom.players(general.key, players).any { (it.interaction as? InteractionNpc)?.target === npc }
+        if (!targeted) {
+            setReach(npc, 1)
+            return NpcAttackChoice.Melee
+        }
+        setReach(npc, range)
+        val second = general.room2
+        val attack = if (second != null && random.of(2) == 0) second else general.room
+        return NpcAttackChoice.Special(general.speed) { boss, player -> roomAttack(general, attack, boss, player) }
+    }
+
+    /** His ap range: 1 flies him in, [range] fights from afar (kept across his mode's rebuilds). */
+    private fun setReach(npc: Npc, range: Int) {
+        NpcApRanges[npc] = range
+        npc.interaction?.apRange = range
+    }
+
+    /** Kree'arra's tornadoes push a hit player a tile away from him when the tile is free. */
+    private fun knockBack(boss: Npc, player: Player) {
+        val size = boss.visType.size
+        val from = player.coords
+        val dx = if (from.x < boss.coords.x) -1 else if (from.x > boss.coords.x + size - 1) 1 else 0
+        val dz = if (from.z < boss.coords.z) -1 else if (from.z > boss.coords.z + size - 1) 1 else 0
+        if (dx == 0 && dz == 0) return
+        if (!steps.canTravel(from.level, from.x, from.z, dx, dz)) return
+        PathingEntityCommon.telejump(player, collision, from.translate(dx, dz))
+        GodWarsFight.knockbacks++
     }
 
     /** K'ril's prayer smash: always 35-49 through Protect from Melee, half the prayer drained. */
@@ -86,8 +140,7 @@ constructor(
     }
 
     /** Every player in the general's chamber (or only [target]), rolled one by one. */
-    private fun roomAttack(general: General, boss: Npc, target: Player) {
-        val attack = general.room
+    private fun roomAttack(general: General, attack: RoomAttack, boss: Npc, target: Player) {
         boss.anim(attack.anim)
         val spot = attack.spotanim
         val victims = if (attack.wholeRoom) BossRoom.players(general.key, players) else listOf(target)
@@ -100,6 +153,7 @@ constructor(
             val damage = if (hit) random.of(attack.min, attack.max) else 0
             spot?.let { player.spotanim(it, delay = 0) }
             player.queueHit(boss, ROOM_HIT_DELAY, attack.type, damage)
+            if (hit && attack.knockback) knockBack(boss, player)
             GodWarsFight.roomHits++
         }
     }
@@ -132,6 +186,8 @@ constructor(
         val spotanim: SpotanimType? = null,
         /** False: only the general's target (K'ril). */
         val wholeRoom: Boolean = true,
+        /** A hit pushes the player a tile away (Kree'arra). */
+        val knockback: Boolean = false,
     )
 
     /** A prayer-piercing melee special on a target praying Protect from Melee (K'ril). */
@@ -146,6 +202,10 @@ constructor(
         val room: RoomAttack,
         val bodyguards: Map<String, CoordGrid>,
         val smash: Smash? = null,
+        /** Fights from this far (Kree'arra); null: only in melee range. */
+        val range: Int? = null,
+        /** A second room attack, picked half the time (Kree'arra's magic). */
+        val room2: RoomAttack? = null,
     )
 
     internal companion object {
@@ -153,6 +213,19 @@ constructor(
         const val ROOM_HIT_DELAY = 1
         /** Covers a chamber from any spot in it. */
         const val ROOM_RADIUS = 24
+
+        /** Wiki (Aviansie). */
+        const val AVIANSIE_MESSAGE = "The Aviansie is flying too high for you to attack using melee."
+        /** The Armadylean aviansies of the dungeon (cache names). */
+        val AVIANSIE = Regex("godwars_armadyl_(male|female)_armor\\d+_\\w+")
+        // Kree'arra and his bodyguards. Authored (not Wiki): the Wiki gives the aviansie line only.
+        val KREE_MESSAGES =
+            mapOf(
+                "godwars_armadyl_avatar" to "Kree'arra is flying too high for you to attack using melee.",
+                "godwars_armadyl_bodyguard_skree" to "Wingman Skree is flying too high for you to attack using melee.",
+                "godwars_armadyl_bodyguard_geerin" to "Flockleader Geerin is flying too high for you to attack using melee.",
+                "godwars_armadyl_bodyguard_kilisa" to "Flight Kilisa is flying too high for you to attack using melee.",
+            )
 
         val GENERALS =
             listOf(
@@ -221,6 +294,27 @@ constructor(
                         ),
                     smash = Smash(oneIn = 9, min = 35, max = 49, anim = GodWarsSeqs.zamorak_attack, shout = "YARRRRRRR!"),
                 ),
+                // Wiki: speed 3; ranged (max 69) and magic (max 21) tornadoes hit every player in
+                // the room and can knock a player back a tile; he claws (26) only when nobody is
+                // attacking him. Authored (not Wiki): ranged and magic half each, range 10, a
+                // knockback on every landed tornado, and the magic rolls Kree's magic accuracy
+                // against the player's magic defence (Mod Ash: it is really vs ranged defence).
+                // Bodyguards at the Wiki pins (GWD map; the Armadyl eyrie is level 2).
+                General(
+                    key = "kreearra",
+                    npc = "godwars_armadyl_avatar",
+                    speed = 3,
+                    roomOneIn = 1,
+                    range = 10,
+                    room = RoomAttack(HitType.Ranged, 0, 69, anim = GodWarsSeqs.armadyl_wind, knockback = true),
+                    room2 = RoomAttack(HitType.Magic, 0, 21, anim = GodWarsSeqs.armadyl_wind, knockback = true),
+                    bodyguards =
+                        mapOf(
+                            "godwars_armadyl_bodyguard_skree" to CoordGrid(2840, 5303, 2),
+                            "godwars_armadyl_bodyguard_geerin" to CoordGrid(2828, 5299, 2),
+                            "godwars_armadyl_bodyguard_kilisa" to CoordGrid(2833, 5297, 2),
+                        ),
+                ),
             )
     }
 }
@@ -234,12 +328,18 @@ public object GodWarsFight {
     @Volatile public var smashes: Int = 0
     /** Tests: true = always smash a Protect from Melee target, false = never; null = 1 in 9. */
     @Volatile public var forceSmash: Boolean? = null
+    /** Kree'arra's knockbacks so far. */
+    @Volatile public var knockbacks: Int = 0
+    /** Tests: whether someone is attacking Kree'arra (null: look at the room). */
+    @Volatile public var forceTargeted: Boolean? = null
 
     public fun reset() {
         roomHits = 0
         forceRoom = null
         smashes = 0
         forceSmash = null
+        knockbacks = 0
+        forceTargeted = null
     }
 }
 
@@ -248,6 +348,7 @@ internal object GodWarsSeqs : SeqReferences() {
     val saradomin_magic = find("godwars_saradomin_magic_attack")
     val zamorak_magic = find("godwars_zamorak_magic_attack")
     val zamorak_attack = find("godwars_zamorak_attack")
+    val armadyl_wind = find("godwars_armadyl_avatar_wind_attack")
 }
 
 internal object GodWarsSpots : SpotanimReferences() {

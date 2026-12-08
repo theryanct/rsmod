@@ -4,6 +4,7 @@ import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -11,14 +12,18 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -36,6 +41,7 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.interact.InteractionPlayer
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -43,12 +49,13 @@ import org.rsmod.plugin.scripts.PluginScript
  * The God Wars generals' hook with the real combat scripts (Wiki General Graardor, Commander
  * Zilyana, K'ril Tsutsaroth and their /Strategies): Graardor's slam and Zilyana's magic hit players
  * in the chamber and the matching protection prayer blocks them, K'ril's magic hits his target and
- * his prayer smash goes through Protect from Melee, and bodyguards go for the player who hit their
- * general.
+ * his prayer smash goes through Protect from Melee, Kree'arra's tornadoes hit from range and knock
+ * back (he flies in only when nobody attacks him, and only a halberd melees him), and bodyguards go
+ * for the player who hit their general.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class GodWarsGeneralsFightTest {
-    class Deps @Inject constructor(val npcs: NpcList)
+    class Deps @Inject constructor(val npcs: NpcList, val ai: AiPlayerInteractions)
 
     @Test
     fun GameTestState.`Graardor's slam hits the player in his chamber`() =
@@ -116,6 +123,47 @@ class GodWarsGeneralsFightTest {
         }
 
     @Test
+    fun GameTestState.`Kree'arra's tornadoes hit from range and knock the player back`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+            val boss = setUp(KREE, protectMelee = false)
+            GodWarsFight.forceTargeted = true
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ GodWarsFight.knockbacks >= 1 }, timeoutTicks = HIT_TICKS) { "no knockback: ${state(boss)}" }
+            check(player.coords.x < KREE.playerAt.x) { "not pushed west, away from him: ${state(boss)}" }
+            check(GodWarsFight.roomHits >= 1) { "a knockback without a tornado: ${state(boss)}" }
+            check(boss.coords.chebyshevDistance(KREE.spawn) <= 2) { "he flew in while targeted: ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`nobody attacking Kree'arra brings him in to claw`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+            val boss = setUp(KREE, protectMelee = false)
+            GodWarsFight.forceTargeted = false
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ NpcAttackChoosers.meleeReach(boss, player) }, timeoutTicks = HIT_TICKS) {
+                "he never flew in: ${state(boss)}"
+            }
+            check(GodWarsFight.roomHits == 0) { "a tornado while nobody attacked him: ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`Kree'arra can't be meleed without a halberd`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+            val boss = setUp(KREE, protectMelee = false)
+            player.placeAt(CoordGrid(2831, 5302, 2))
+            player.opNpc2(boss)
+            advance(ticks = 6)
+            val refusal = "Kree'arra is flying too high for you to attack using melee."
+            check(refusal in messages()) { "no refusal (${messages()}): ${state(boss)}" }
+            check(boss.hitpoints == boss.baseHitpointsLvl) { "an unarmed punch landed: ${state(boss)}" }
+            player.righthand = InvObj(objTypes.values.first { it.internalName == "dragon_halberd" })
+            val refusals = messages().count { it == refusal }
+            player.opNpc2(boss)
+            advance(ticks = 6)
+            check(messages().count { it == refusal } == refusals) { "a halberd was refused (${messages()}): ${state(boss)}" }
+        }
+
+    @Test
     fun GameTestState.`Graardor's bodyguards go for the player who hit him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val boss = setUp(GRAARDOR, protectMelee = true)
@@ -156,9 +204,11 @@ class GodWarsGeneralsFightTest {
         return boss
     }
 
+    private fun GameTestScope.messages(): List<String> = client.filterIsInstance<MessageGame>().map { it.message }
+
     private fun GameTestScope.state(boss: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}, boss hp=${boss.hitpoints} at ${boss.coords} " +
-            "interaction=${boss.interaction}, roomHits=${GodWarsFight.roomHits}"
+            "interaction=${boss.interaction}, roomHits=${GodWarsFight.roomHits}, knockbacks=${GodWarsFight.knockbacks}"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
@@ -178,6 +228,8 @@ class GodWarsGeneralsFightTest {
         val GRAARDOR = General("godwars_bandos_avatar", CoordGrid(2872, 5358, 2), CoordGrid(2871, 5359, 2))
         val KRIL = General("godwars_zamorak_avatar", CoordGrid(2925, 5322, 2), CoordGrid(2924, 5322, 2))
         val ZILYANA = General("godwars_saradomin_avatar", CoordGrid(2897, 5269, 0), CoordGrid(2896, 5269, 0))
+        /** Kree'arra (level 2, size 5) with the player 5 tiles west, a free tile behind them. */
+        val KREE = General("godwars_armadyl_avatar", CoordGrid(2832, 5302, 2), CoordGrid(2827, 5303, 2))
         val STRONGSTACK = CoordGrid(2866, 5358, 2)
         const val HIT_TICKS = 60
 

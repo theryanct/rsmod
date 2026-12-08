@@ -418,6 +418,19 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 20,
+                display = "Kree'arra",
+                kcName = "kree'arra",
+                npcs = listOf("godwars_armadyl_avatar"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "His tornadoes hit everyone in the room every 3 ticks: keep Protect from Missiles on.",
+                        "Attack him from range; melee needs a halberd or a salamander. Nobody attacking him brings him in to claw.",
+                        "His bodyguards go for whoever hit him last.",
+                    ),
+            ),
+            BossDef(
                 index = 21,
                 display = "K'ril Tsutsaroth",
                 kcName = "k'ril tsutsaroth",

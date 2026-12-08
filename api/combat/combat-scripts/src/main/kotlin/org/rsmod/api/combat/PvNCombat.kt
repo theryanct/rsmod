@@ -29,6 +29,7 @@ import org.rsmod.api.weapons.attack
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.WeaponCategory
 
 internal class PvNCombat
 @Inject
@@ -53,6 +54,13 @@ constructor(
 
     private suspend fun ProtectedAccess.attackMelee(npc: Npc, attack: CombatAttack.Melee) {
         if (!canAttack(npc)) {
+            return
+        }
+
+        // Flying npcs (NpcMeleeImmunity): only a halberd or a salamander reaches them.
+        val flying = NpcMeleeImmunity.message(npc.type.internalName)
+        if (flying != null && !reachesFlying()) {
+            mes(flying)
             return
         }
 
@@ -297,6 +305,11 @@ constructor(
         // their unique behavior is handled explicitly rather than relying on fallback logic.
         manager.stopCombat(player)
         mes("Your staff fails to respond.")
+    }
+
+    private fun ProtectedAccess.reachesFlying(): Boolean {
+        val weapon = player.righthand?.let { objTypes[it] } ?: return false
+        return weapon.isCategoryType(categories.halberd) || weapon.weaponCategory == WeaponCategory.Salamander.id
     }
 
     private fun ProtectedAccess.canAttack(npc: Npc): Boolean {
