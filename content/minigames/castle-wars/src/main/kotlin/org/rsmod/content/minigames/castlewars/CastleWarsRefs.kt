@@ -23,6 +23,10 @@ internal object CwLocs : LocReferences() {
     val table_potion = find("castlewars_table_potion")
     val table_pickaxes = find("castlewars_table_pickaxes")
     val table_buckets = find("castlewars_table_buckets")
+    val tunnel_rocks = find("castlewars_blocked_tunnel_1")
+    val cave_wall = find("castlewars_cavewall_rockslide")
+    val catapult_saradomin = find("castlewars_catapult_saradomin")
+    val catapult_zamorak = find("castlewars_catapult_zamorak")
 }
 
 internal object CwObjs : ObjReferences() {
@@ -39,6 +43,10 @@ internal object CwObjs : ObjReferences() {
     val pickaxe = find("bronze_pickaxe")
     val bucket = find("bucket_empty")
     val tinderbox = find("tinderbox")
+}
+
+internal object CwSeqs : org.rsmod.api.type.refs.seq.SeqReferences() {
+    val mine = find("human_mining_bronze_pickaxe")
 }
 
 internal object CwTimers : TimerReferences() {

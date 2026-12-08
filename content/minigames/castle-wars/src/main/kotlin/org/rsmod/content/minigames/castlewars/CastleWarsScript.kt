@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -67,6 +68,8 @@ constructor(
     private val npcRepo: NpcRepository,
     private val npcTypes: NpcTypeList,
     private val eventBus: EventBus,
+    private val locRepo: org.rsmod.api.repo.loc.LocRepository,
+    private val hitModifier: org.rsmod.api.npc.hit.modifier.NpcHitModifier,
 ) : PluginScript() {
     internal enum class Team(
         val waiting: CoordGrid,
@@ -109,6 +112,8 @@ constructor(
         var carrying = false
         val opponents = ArrayList<Npc>()
         val barricades = ArrayList<Npc>()
+        /** Tunnel rocks mined away this game (restored by Collapse or when the game ends). */
+        val cleared = HashMap<CoordGrid, org.rsmod.game.loc.LocInfo>()
     }
 
     private val games = WeakHashMap<Player, Game>()
@@ -136,6 +141,10 @@ constructor(
         onOpHeld1(CwObjs.barricade) { setUpBarricade(it.slot) }
         onOpNpc3(CwNpcs.barricade_saradomin) { burn(it.npc) }
         onOpNpc3(CwNpcs.barricade_zamorak) { burn(it.npc) }
+        onOpLoc1(CwLocs.tunnel_rocks) { mineRocks(it.loc) }
+        onOpLoc1(CwLocs.cave_wall) { collapse(it.loc.coords) }
+        onOpLoc1(CwLocs.catapult_saradomin) { catapult(Team.Saradomin) }
+        onOpLoc1(CwLocs.catapult_zamorak) { catapult(Team.Zamorak) }
         onPlayerSoftTimer(CwTimers.tick) { player.gameTick() }
         onPlayerLogout { player.logoutGame() }
         onPlayerLogin { player.loginCleanup() }
@@ -317,6 +326,108 @@ constructor(
         mes("You set the barricade alight.")
     }
 
+    private fun ProtectedAccess.hasPickaxe(): Boolean {
+        val held = player.worn[Wearpos.RightHand.slot]
+        val all = inv.filterNotNull() + listOfNotNull(held)
+        return all.any { objTypes[it].internalName.endsWith("pickaxe") }
+    }
+
+    /** Wiki "Underground": the rocks at a tunnel mouth are mined away with a pickaxe. */
+    private suspend fun ProtectedAccess.mineRocks(rocks: org.rsmod.game.loc.BoundLocInfo) {
+        val game = games[player]
+        if (game == null || !game.playing) {
+            mes("You can only do that during a game.")
+            return
+        }
+        if (!hasPickaxe()) {
+            mes("You need a pickaxe to clear these rocks.")
+            return
+        }
+        anim(CwSeqs.mine)
+        delay(MINE_TICKS)
+        resetAnim()
+        val info = org.rsmod.game.loc.LocInfo(rocks.layer, rocks.coords, rocks.entity)
+        val left = GAME_TICKS - game.playedTicks
+        if (locRepo.del(info, maxOf(left, 1))) {
+            game.cleared[rocks.coords] = info
+            mes("You clear the rocks.")
+        }
+    }
+
+    /**
+     * Wiki "Collapsible rocks": a pickaxe or an explosive potion brings a tunnel's cave wall down,
+     * filling the passage again (the nearest mined-out mouth).
+     */
+    private fun ProtectedAccess.collapse(wall: CoordGrid) {
+        val game = games[player]
+        if (game == null || !game.playing) {
+            mes("You can only do that during a game.")
+            return
+        }
+        val mouth = game.cleared.keys.minByOrNull { it.chebyshevDistance(wall) }
+        if (mouth == null || mouth.chebyshevDistance(wall) > 4) {
+            mes("The passage is already blocked.")
+            return
+        }
+        val potion = inv.indexOfFirst { it?.id == CwObjs.explosive_potion.id }
+        if (!hasPickaxe() && potion < 0) {
+            mes("You need a pickaxe or an explosive potion to collapse the cave wall.")
+            return
+        }
+        if (!hasPickaxe()) inv[potion] = null
+        val info = game.cleared.remove(mouth) ?: return
+        locRepo.add(info, Int.MAX_VALUE)
+        mes("The cave wall collapses!")
+    }
+
+    /**
+     * Wiki "The catapult": fire a rock (its ammo, from the tables) at the enemy; everyone in the
+     * 5x5 impact takes 5-15. The aiming window (x/y up to 30) is a chat menu of the targets that
+     * matter here (authored).
+     */
+    private suspend fun ProtectedAccess.catapult(owner: Team) {
+        val game = games[player]
+        if (game == null || !game.playing) {
+            mes("You can only do that during a game.")
+            return
+        }
+        if (owner != game.team) {
+            mes("That's the enemy's catapult.")
+            return
+        }
+        val rock = inv.indexOfFirst { it?.id == CwObjs.rock.id }
+        if (rock < 0) {
+            mes("You need a rock to fire the catapult.")
+            return
+        }
+        val spots = owner.enemy.guardSpots()
+        var aim: CoordGrid? = null
+        startDialogue {
+            // Authored (not Wiki): the aiming window as a menu.
+            aim = choice2("Their castle doors", spots[0], "The middle of the field", spots[3])
+        }
+        val target = aim ?: return
+        val obj = inv[rock] ?: return
+        inv[rock] = if (obj.count > 1) InvObj(obj.id, obj.count - 1) else null
+        val impact = target.translate(random.of(5) - 2, random.of(5) - 2)
+        var hit = 0
+        for (npc in game.opponents) {
+            if (!npc.isSlotAssigned || npc.coords.chebyshevDistance(impact) > 2) continue
+            npc.queueHit(
+                player,
+                3,
+                org.rsmod.game.hit.HitType.Typeless,
+                random.of(5, 15),
+                hitModifier,
+            )
+            hit++
+        }
+        mes(
+            if (hit > 0) "The rock crashes down on $hit of them!"
+            else "The rock lands without hitting anyone."
+        )
+    }
+
     /** Castle Wars' Ardougne Elite barrage: an Ice Barrage landing on an opponent in a game. */
     private fun barrageHit(caster: Player, target: PathingEntity, spell: Int) {
         if (spell != objs.spell_ice_barrage.id) return
@@ -409,6 +520,8 @@ constructor(
         }
         game.opponents.clear()
         game.barricades.clear()
+        for (info in game.cleared.values) locRepo.add(info, Int.MAX_VALUE)
+        game.cleared.clear()
         takeSupplies(player)
     }
 
@@ -453,6 +566,8 @@ constructor(
         const val MAX_BARRICADES = 10
         /** Not on the Wiki: how long a burning barricade stays before it's gone. */
         const val BURN_TICKS = 8
+        /** Not on the Wiki: how long clearing a tunnel's rocks takes. */
+        const val MINE_TICKS = 5
 
         /** The lobby, by the portals. */
         val LOBBY = CoordGrid(2440, 3089, 0)
