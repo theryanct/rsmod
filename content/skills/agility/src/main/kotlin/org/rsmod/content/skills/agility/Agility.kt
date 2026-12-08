@@ -268,6 +268,10 @@ constructor(
         val a = resolve(shortcut.sideA)
         val b = resolve(shortcut.sideB)
         val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
+        if (end == a && shortcut.locs.any { it in ONE_WAY_LOCS }) {
+            mes("You can't climb back up the rocks from here.") // Authored (not Wiki).
+            return
+        }
         move(shortcut.anim, shortcut.ticks, end, climb = false)
         if (shortcut.xp > 0) {
             statAdvance(stats.agility, shortcut.xp * xpMods.get(player, stats.agility))
@@ -293,6 +297,8 @@ constructor(
         if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
             diaries.complete(player, DiaryTask.FaladorWall)
         }
+        // Wilderness Hard: "Take the agility shortcut from Trollheim into the Wilderness."
+        if ("trollheim_wildy_climb_rocks" in shortcut.locs) diaries.complete(player, DiaryTask.WildernessTrollShortcut)
         // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
         if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
             diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
@@ -385,5 +391,11 @@ constructor(
          * 3 tiles off (Lumbridge Swamp stone 3151,3363: banks 3149 and 3154).
          */
         const val STONE_REACH = 3
+
+        /**
+         * Shortcuts used from side a to side b only. Wiki "Rocks (Wilderness, Trollheim)": the final
+         * step "is one-way and can not be used to leave the Wilderness".
+         */
+        val ONE_WAY_LOCS = setOf("trollheim_wildy_climb_rocks")
     }
 }
