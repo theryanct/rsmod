@@ -82,7 +82,7 @@ class RegicidePlaythroughTest {
                 standAt(CASTLE_GATE, teleport = true)
                 // Test worlds fire no area triggers on their own (as Demon Slayer's stone circle).
                 server("walk into the castle grounds (area regicide_castle)") { it.engineQueueArea(CASTLE_AREA) }
-                standAt(CASTLE_GATE, expectDialogue = true)
+                idle(4)
                 expectState(Regicide.UNSEALED)
                 talk("kinglathas", at = LATHAS)
                 expectComplete()

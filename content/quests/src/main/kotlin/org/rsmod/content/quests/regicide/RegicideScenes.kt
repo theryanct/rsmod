@@ -68,8 +68,9 @@ constructor(
 
     private suspend fun ProtectedAccess.arianwyn() {
         val npc = walkUp(RegicideNpcs.arianwyn)
-        runQuestSection(npc, dialogue, "Meeting Arianwyn")
+        // Set first: closing the chat (walking off) must not leave the seal unbroken.
         player.setQuestState(Regicide.REGICIDE, Regicide.UNSEALED)
+        runQuestSection(npc, dialogue, "Meeting Arianwyn")
         npcRepo.del(npc, Int.MAX_VALUE)
     }
 
