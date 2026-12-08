@@ -3,6 +3,7 @@ package org.rsmod.content.skills.construction
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.dbtable.DbTableReferences
+import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -22,6 +23,7 @@ internal object ConstructionDbTables : DbTableReferences() {
 internal object ConstructionLocs : LocReferences() {
     val rimmington_portal = find("poh_rimmington_portal")
     val exit_portal = find("poh_exit_portal")
+    val quest_list = find("poh_quest_list")
     val garden_centrepiece = find("poh_crude_garden_1")
     val door_left = find("poh_hotspot_doorl_rimmington")
     val door_right = find("poh_hotspot_doorr_rimmington")
@@ -192,6 +194,10 @@ internal object PohTemplates {
 
     /** Outside the Rimmington house portal. */
     val rimmington: CoordGrid = CoordGrid(2954, 3224, 0)
+}
+
+internal object ConstructionInterfaces : InterfaceReferences() {
+    val questdisplay = find("questdisplay")
 }
 
 /**

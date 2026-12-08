@@ -8,6 +8,7 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.hit.queueHit
@@ -360,6 +361,7 @@ constructor(
         val count = player.minigamePoints(1)
         invAddOrDrop(objRepo, BrimhavenObjs.ticket, count)
         invAddOrDrop(objRepo, BrimhavenObjs.voucher, count)
+        publish(CollectionLogObtained(player, BrimhavenObjs.voucher.id, count))
         mes("You have received an Agility Arena Ticket and Brimhaven Voucher!")
         // Karamja Medium: "Claim a ticket from the Agility Arena in Brimhaven."
         diaries.complete(player, DiaryTask.KaramjaArenaTicket)
@@ -607,6 +609,7 @@ constructor(
         }
         invDel(inv, BrimhavenObjs.voucher, count * price)
         invAdd(inv, obj, count)
+        publish(CollectionLogObtained(player, obj.id, count))
         mes("You trade ${count * price} vouchers for $count noted $name.")
     }
 
@@ -623,6 +626,7 @@ constructor(
         }
         invDel(inv, BrimhavenObjs.voucher, price)
         invAdd(inv, obj, count)
+        publish(CollectionLogObtained(player, obj.id, count))
         mes("You trade $price vouchers for $name.")
     }
 
