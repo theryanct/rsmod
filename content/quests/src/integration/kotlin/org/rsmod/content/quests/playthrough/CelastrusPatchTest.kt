@@ -3,6 +3,8 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
@@ -23,6 +25,8 @@ class CelastrusPatchTest {
         try {
             runPlaythrough(
                 playthrough(COOKS_ASSISTANT, CooksAssistant::class, Farming::class) {
+                    // Noted gathering (::features, default on) would hand the bark over noted.
+                    server("noted gathering off") { it.setFeature(Feature.NotedGathering, false) }
                     setLevel("farming", 99)
                     setLevel("woodcutting", 99)
                     give("rake")
