@@ -848,6 +848,13 @@ def main():
             if h[0] == "default":
                 defaulted.add(n)
             others.setdefault(n, set()).add(p.pkg)
+    # Data-driven QuestTalk.default: team-rewards vendors whose shop op is Talk-to (rewards.tsv).
+    rewards = os.path.join(ROOT, "content/minigames/team-rewards/src/main/resources/org/rsmod/content/minigames/teamrewards/rewards.tsv")
+    if os.path.exists(rewards):
+        for line in read(rewards).splitlines():
+            cols = line.split("	")
+            if len(cols) >= 4 and cols[0] == "shop" and cols[3].strip().lower() == "talk-to":
+                defaulted.add(cols[2].strip())
     grouped = {}
     unscanned = []
     for p in pkgs:
