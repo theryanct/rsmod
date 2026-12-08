@@ -1,0 +1,4 @@
+# Dominic Onion, Nightmare Zone host, north of Yanille (Wiki map 2610,3115).
+[[spawn]]
+npc = 'nzone_host'
+coords = '0_40_48_50_43'
