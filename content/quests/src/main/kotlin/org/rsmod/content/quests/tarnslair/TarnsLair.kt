@@ -13,10 +13,8 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseSlayerLvl
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onGameStartup
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.script.onPlayerLogin
@@ -81,7 +79,6 @@ constructor(
     private val locTypes: LocTypeList,
     private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val spawns: TempSpawns,
     private val diaries: AchievementDiaries,
@@ -103,9 +100,9 @@ constructor(
     private val partners: Map<CoordGrid, CoordGrid> by lazy { buildPartners() }
 
     /** Per player (uid): trap tile -> the map clock it re-arms at. */
-    private val disarmed = HashMap<Long, HashMap<CoordGrid, Int>>()
-    private val flagstone = HashMap<Long, Int>()
-    private val lastTile = HashMap<Long, CoordGrid>()
+    private val disarmed = HashMap<Long, HashMap<CoordGrid, Int>>() // transient: a disarmed trap re-arms anyway (OSRS)
+    private val flagstone = HashMap<Long, Int>() // transient: the flagstone springs back within seconds
+    private val lastTile = HashMap<Long, CoordGrid>() // transient: the last tile checked for a trap
 
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, TarnLocs.entrance, "Enter") { enterLair() }
@@ -124,7 +121,6 @@ constructor(
         onNpcOpLabel(npcTypes, TarnNpcs.odovacar, "Talk-to") { talkOdovacar(it) }
         onNpcOpLabel(npcTypes, TarnNpcs.odovacar, "Bank") { payAndBank(collect = false) }
         onNpcOpLabel(npcTypes, TarnNpcs.odovacar, "Collect") { payAndBank(collect = true) }
-        onGameStartup { spawnOdovacar() }
 
         onOpObj3(TarnObjs.diary) { takeDiary(it.obj) }
         onOpHeldU(TarnObjs.diary, TarnObjs.salve) { upgradeSalve() }
@@ -250,10 +246,13 @@ constructor(
             return
         }
         if (!objRepo.del(obj, Int.MAX_VALUE)) return
+        // Picking it up, not a reward: it lies on the floor of the room past Tarn's.
         invAdd(inv, TarnObjs.diary)
-        if (state < KILLED) return
+        if (state >= KILLED) finish()
+    }
+
+    private fun ProtectedAccess.finish() {
         // Wiki: the camera pans to the terror dog cages unlocking (not played).
-        player.setQuestState(TARNS_LAIR, COMPLETE - 1)
         completeQuest(TARNS_LAIR)
     }
 
@@ -264,11 +263,6 @@ constructor(
     }
 
     /* Odovacar */
-
-    private fun spawnOdovacar() {
-        if (npcRepo.findAll(ODOVACAR_AT).any { it.type.id == TarnNpcs.odovacar.id }) return
-        npcRepo.add(Npc(npcTypes[TarnNpcs.odovacar], ODOVACAR_AT), Int.MAX_VALUE)
-    }
 
     private suspend fun ProtectedAccess.talkOdovacar(npc: Npc) {
         val coins = inv.count(objTypes[objs.coins]) >= FEE
@@ -392,6 +386,7 @@ constructor(
         val DOGS_AT = listOf(CoordGrid(3183, 4620, 0), CoordGrid(3189, 4620, 0))
         /** The room north of Tarn's (door 3186,4631). */
         val DIARY_AT = CoordGrid(3186, 4635, 0)
+        /** Odovacar's world spawn (npcs_members_infobox.toml). */
         val ODOVACAR_AT = CoordGrid(3195, 4569, 0)
         /** The flagstone that stops the log over pillars 04-07 (Quest Helper's TarnRoute). */
         val FLAGSTONE = CoordGrid(3138, 4595, 1)
