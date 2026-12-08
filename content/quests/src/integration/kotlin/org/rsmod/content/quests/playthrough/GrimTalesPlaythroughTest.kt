@@ -178,6 +178,7 @@ class GrimTalesPlaythroughTest {
                         }
                     scope.eventBus.publish(NpcAttackHitEvent(glod, player, HitType.Melee, 0))
                 }
+                idle(1) // the runner collects game messages as it ticks
                 expectMessage("Glod appears to have more Strength and Attack power than before!")
                 killSpawned("grim_glod", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
                 expectVarbit("grim_giant_dead", 1)
