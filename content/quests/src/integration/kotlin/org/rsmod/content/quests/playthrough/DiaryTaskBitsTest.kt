@@ -314,6 +314,12 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KaramjaPalmLeaves, "notCollectedLeaves", 36, "palm leaves"),
             Row(DiaryTask.KaramjaDuradel, "notAssignedTask", 37, "Shilo Village"),
             Row(DiaryTask.KaramjaMetalDragon, "notKilledDragon", 38, "metal dragon"),
+            // QH KaramjaElite (ATJUN_TASKS_4 bits 1-5 through our atjun_elite_* varbits; bit = our order).
+            Row(DiaryTask.KaramjaNatureRunes56, "notCraftedRunes", 39, "Nature runes"),
+            Row(DiaryTask.KaramjaFireCapeMorUlRek, "notEquippedCape", 40, "Fire Cape"),
+            Row(DiaryTask.KaramjaPalmHealth, "notCheckedPalm", 41, "palm tree"),
+            Row(DiaryTask.KaramjaAntivenom, "notMadePotion", 42, "antivenom"),
+            Row(DiaryTask.KaramjaCalquatHealth, "notCheckedCalquat", 43, "Calquat"),
             // QH KandarinEasy (KANDARIN_ACHIEVEMENT_DIARY).
             Row(DiaryTask.KandarinMackerel, "notCatchMackerel", 1, "Mackerel"),
             Row(DiaryTask.KandarinCandle, "notBuyCandle", 2, "candle"),

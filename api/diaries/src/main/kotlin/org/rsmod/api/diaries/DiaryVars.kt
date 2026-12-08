@@ -1,12 +1,15 @@
 package org.rsmod.api.diaries
 
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.builders.varbit.VarBitBuilder
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.game.type.varp.VarpType
 
 internal object DiaryVarps : VarpReferences() {
+    /** Karamja Elite's task flags (bits 1-5, Quest Helper KaramjaElite). */
+    val karamja_tasks_4 = find("atjun_tasks_4")
     /** Ardougne's task varps (the cache spells them "ardounge"). */
     val ardougne1 = find("ardounge_achievement_diary")
     val ardougne2 = find("ardounge_achievement_diary2")
@@ -113,6 +116,15 @@ internal object DiaryVarBits : VarBitReferences() {
     val karamja_hard_count = find("karamja_hard_count")
     val karamja_hard_complete = find("atjun_hard_done")
     val karamja_hard_reward = find("atjun_hard_reward")
+    val karamja_elite_count = find("karamja_elite_count")
+    val karamja_elite_complete = find("karamja_diary_elite_complete")
+    val karamja_elite_reward = find("karamja_elite_reward")
+    /** Karamja Elite tasks: custom varbits over varp atjun_tasks_4 bits 1-5 ([DiaryVarBitBuilds]). */
+    val atjun_elite_nature = find("atjun_elite_nature")
+    val atjun_elite_cape = find("atjun_elite_cape")
+    val atjun_elite_palm = find("atjun_elite_palm")
+    val atjun_elite_antivenom = find("atjun_elite_antivenom")
+    val atjun_elite_calquat = find("atjun_elite_calquat")
     val kandarin_started = find("started_kandarin_diary")
     val kandarin_easy_count = find("kandarin_easy_count")
     val kandarin_easy_complete = find("kandarin_diary_easy_complete")
@@ -277,6 +289,11 @@ internal object DiaryVars {
             DiaryTask.KaramjaPalmLeaves to DiaryVarBits.atjun_hard_palm,
             DiaryTask.KaramjaDuradel to DiaryVarBits.atjun_hard_duradel,
             DiaryTask.KaramjaMetalDragon to DiaryVarBits.atjun_hard_dragon,
+            DiaryTask.KaramjaNatureRunes56 to DiaryVarBits.atjun_elite_nature,
+            DiaryTask.KaramjaFireCapeMorUlRek to DiaryVarBits.atjun_elite_cape,
+            DiaryTask.KaramjaPalmHealth to DiaryVarBits.atjun_elite_palm,
+            DiaryTask.KaramjaAntivenom to DiaryVarBits.atjun_elite_antivenom,
+            DiaryTask.KaramjaCalquatHealth to DiaryVarBits.atjun_elite_calquat,
         )
 
     val started: Map<DiaryRegion, VarBitType> =
@@ -439,6 +456,12 @@ internal object DiaryVars {
                             DiaryVarBits.karamja_hard_count,
                             DiaryVarBits.karamja_hard_complete,
                             DiaryVarBits.karamja_hard_reward,
+                        ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.karamja_elite_count,
+                            DiaryVarBits.karamja_elite_complete,
+                            DiaryVarBits.karamja_elite_reward,
                         ),
                 ),
             DiaryRegion.Kandarin to
@@ -612,4 +635,20 @@ internal object DiaryTempVarpBuilds : VarpBuilder() {
 
 internal object DiaryTempVarps : VarpReferences() {
     val kandarin_sharks = find("kandarin_elite_sharks")
+}
+/**
+ * Custom varbits (skilling range 65695-65699) over the cache varp atjun_tasks_4, where OSRS keeps
+ * the Karamja Elite task flags at bits 1-5 (Quest Helper KaramjaElite): the tasks keep Karamja's
+ * one-varbit-per-task model and the save holds the real bits.
+ */
+internal object DiaryVarBitBuilds : VarBitBuilder() {
+    init {
+        for ((i, name) in listOf("nature", "cape", "palm", "antivenom", "calquat").withIndex()) {
+            build("atjun_elite_$name") {
+                baseVar = DiaryVarps.karamja_tasks_4
+                startBit = i + 1
+                endBit = i + 1
+            }
+        }
+    }
 }

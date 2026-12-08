@@ -619,6 +619,13 @@ public enum class DiaryTask(
     KaramjaPalmLeaves(DiaryRegion.Karamja, DiaryTier.Hard, 36, "Collect 5 palm leaves.", target = 5),
     KaramjaDuradel(DiaryRegion.Karamja, DiaryTier.Hard, 37, "Be assigned a Slayer task by the Slayer Master in Shilo Village."),
     KaramjaMetalDragon(DiaryRegion.Karamja, DiaryTier.Hard, 38, "Kill a metal dragon in Brimhaven Dungeon."),
+    // Karamja Elite (Wiki order): real storage is varp atjun_tasks_4 bits 1-5 (Quest Helper
+    // KaramjaElite), read through the custom varbits in DiaryVars; the bit is our order only.
+    KaramjaNatureRunes56(DiaryRegion.Karamja, DiaryTier.Elite, 39, "Craft 56 Nature runes simultaneously from Essence without the use of Extracts."),
+    KaramjaFireCapeMorUlRek(DiaryRegion.Karamja, DiaryTier.Elite, 40, "Equip a Fire Cape or Infernal Cape in Mor Ul Rek."),
+    KaramjaPalmHealth(DiaryRegion.Karamja, DiaryTier.Elite, 41, "Check the health of a palm tree in Brimhaven."),
+    KaramjaAntivenom(DiaryRegion.Karamja, DiaryTier.Elite, 42, "Create an antivenom potion whilst standing in the horse shoe mine."),
+    KaramjaCalquatHealth(DiaryRegion.Karamja, DiaryTier.Elite, 43, "Check the health of your Calquat tree patch."),
     // Kandarin Easy (Wiki order; real bits 1-11 per Quest Helper KandarinEasy).
     KandarinMackerel(DiaryRegion.Kandarin, DiaryTier.Easy, 1, "Catch a Mackerel at Catherby."),
     KandarinCandle(DiaryRegion.Kandarin, DiaryTier.Easy, 2, "Buy a candle from the candle maker in Catherby."),

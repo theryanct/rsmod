@@ -1124,6 +1124,12 @@ constructor(
         if (crop.key == "palm" && patch.key == "fruit_tree_gnome_village") {
             diaries.complete(player, DiaryTask.ArdyPalmTree)
         }
+        // Karamja Elite: "Check the health of a palm tree in Brimhaven."
+        if (crop.key == "palm" && patch.key == "fruit_brimhaven") {
+            diaries.complete(player, DiaryTask.KaramjaPalmHealth)
+        }
+        // Karamja Elite: "Check the health of your Calquat tree patch." (Tai Bwo Wannai, the only one).
+        if (crop.key == "calquat") diaries.complete(player, DiaryTask.KaramjaCalquatHealth)
         // Karamja Medium: "Grow a healthy fruit tree in the patch near Brimhaven."
         if (patch.key == "fruit_brimhaven" && crop.kind in FarmingData.fruitKinds) {
             diaries.complete(player, DiaryTask.KaramjaFruitTree)
