@@ -83,9 +83,12 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 idle(8)
                 talk("man2", at = MAN)
                 expectVarbit("dttd_tour_citizens", 1)
+                expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48033494403): after the man
                 hop(MAN_SPOT, CHURCH)
+                expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48033494403): after the hops to the church
                 // Zanik walks after the hops (the tour only answers with her within 8 tiles).
                 idle(8)
+                expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48033494403): before Aereck
                 talk("father_aereck", at = AERECK, options = listOf("Bye."))
                 expectVarbit("dttd_tour_priest", 1)
                 expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48029141357): after Aereck

@@ -1376,7 +1376,7 @@ class PlaythroughRunner(
         val type = deps.varBitTypes.types[id] ?: fail("no varbit type '${step.varbit}'")
         val actual = player.vars[type]
         if (actual != step.value) {
-            fail("expected varbit ${step.varbit} = ${step.value}, found $actual")
+            fail("expected varbit ${step.varbit} = ${step.value}, found $actual; at ${player.coords}; recent messages: ${recentMessages.toList()}")
         }
     }
 
