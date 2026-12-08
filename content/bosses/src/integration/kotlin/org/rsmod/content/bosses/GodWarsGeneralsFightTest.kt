@@ -150,10 +150,15 @@ class GodWarsGeneralsFightTest {
     fun GameTestState.`Kree'arra can't be meleed without a halberd`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
             val boss = setUp(KREE, protectMelee = false)
-            player.placeAt(CoordGrid(2831, 5302, 2))
-            player.opNpc2(boss)
-            advance(ticks = 6)
+            // Beside him, not under him; his tornadoes knock the player back (clearing the attack),
+            // so the attack is re-issued until the refusal shows (CI 48184789763).
+            player.placeAt(boss.coords.translate(-1, 0))
             val refusal = "Kree'arra is flying too high for you to attack using melee."
+            for (attempt in 0 until 6) {
+                if (refusal in messages()) break
+                player.opNpc2(boss)
+                advance(ticks = 2)
+            }
             check(refusal in messages()) { "no refusal (${messages()}): ${state(boss)}" }
             check(boss.hitpoints == boss.baseHitpointsLvl) { "an unarmed punch landed: ${state(boss)}" }
             player.righthand = InvObj(objTypes.values.first { it.internalName == "dragon_halberd" })
