@@ -50,7 +50,7 @@ class DesertTreasureSmoke
 constructor(
     private val objRepo: ObjRepository,
     private val players: PlayerList,
-    private val mapClock: MapClock,
+    private val clock: MapClock,
     private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
     private class Torch(val unlit: () -> org.rsmod.game.type.loc.LocType, val varbit: () -> VarBitType, val name: String)
@@ -89,7 +89,7 @@ constructor(
         val torch = torches[index]
         if (player.vars[torch.varbit()] == 1) return
         VarPlayerIntMapSetter.set(player, torch.varbit(), 1)
-        litAt.getOrPut(player.uid.packed) { IntArray(torches.size) }[index] = mapClock.cycle
+        litAt.getOrPut(player.uid.packed) { IntArray(torches.size) }[index] = clock.cycle
         player.softTimer(DtSmokeTimers.torches, BURN_CHECK_TICKS)
         startDialogue {
             mesbox("You light the torch.")
@@ -103,7 +103,7 @@ constructor(
         for ((index, torch) in torches.withIndex()) {
             if (vars[torch.varbit()] != 1) continue
             val at = times?.get(index) ?: 0
-            if (mapClock.cycle - at >= BURN_TICKS) {
+            if (clock.cycle - at >= BURN_TICKS) {
                 VarPlayerIntMapSetter.set(this, torch.varbit(), 0)
                 mes("The ${torch.name} torch burns out...")
             } else {
