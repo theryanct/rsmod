@@ -187,7 +187,8 @@ class InAidOfTheMyrequePlaythroughTest {
                 expectVarbit("burgh_bank_teller", 1)
 
                 standAt(RAZVAN.translate(1, 0), teleport = true)
-                talk("burgh_vilager_rat_2", at = RAZVAN, options = listOf("What should I do now?", "Okay, thanks."))
+                // The furnace-section menu ends after "What should I do now?" (Wiki: no way back to the menu).
+                talk("burgh_vilager_rat_2", at = RAZVAN, options = listOf("What should I do now?"))
                 expectState(InAidOfTheMyreque.FURNACE_ASKED)
 
                 standAt(FURNACE.translate(0, -2), teleport = true)
@@ -353,8 +354,10 @@ class InAidOfTheMyrequePlaythroughTest {
                 expectState(InAidOfTheMyreque.ROD_MADE)
                 castOnHeld("magic_spellbook:enchant_1", "burgh_rod_command1")
                 idle(4) // The spell-on-item packet is handled on a later tick (as WildernessDiaryEasyTest).
-                expectState(InAidOfTheMyreque.ROD_ENCHANTED)
+                // Carrying first: its failure lists the inventory and recent messages (CI 48109668126
+                // only said "state unchanged (390)"), telling a dropped cast from a missed hook.
                 expectCarrying("burgh_rod_command2")
+                expectState(InAidOfTheMyreque.ROD_ENCHANTED)
 
                 standAt(InAidOfTheMyrequeTomb.WELL.translate(1, 0), teleport = true)
                 useOnLoc("burgh_rod_command2", "priestperil_well", near = InAidOfTheMyrequeTomb.WELL, radius = 1)

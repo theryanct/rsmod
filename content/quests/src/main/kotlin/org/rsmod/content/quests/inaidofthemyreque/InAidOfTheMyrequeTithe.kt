@@ -9,6 +9,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -97,6 +98,9 @@ constructor(
         }
         onEvent<NpcKilledEvent> { fighterKilled(this) }
         onPlayerLogout { despawnFight(player) }
+        // Back in the store mid-fight (the logout despawned the fighters): the fight resumes, as
+        // talking to Wiskit again does. CI 48109668126: the relog after the first kill left none.
+        onPlayerLogin { if (fightOn(player) && inStore(player.coords)) startFight(player) }
     }
 
     private val ProtectedAccess.state: Int
@@ -112,7 +116,7 @@ constructor(
         if (state >= FIGHT_STARTED) {
             // Back after a logout mid-fight: the fight resumes (deaths kept).
             runSection(npc, "Gadderanks", AGAIN)
-            startFight()
+            startFight(player)
             return
         }
         val first = vars[TitheVarBits.gadderanks_chat] == 0
@@ -132,7 +136,7 @@ constructor(
         runSection(npc, "Wiskit", emptyMap())
         if (state >= FIGHT_STARTED) {
             // Back after a logout mid-fight (the fighters despawn): the fight resumes, as Gadderanks's.
-            startFight()
+            startFight(player)
             return
         }
         vars[TitheVarBits.villager_chat] = 1
@@ -145,15 +149,20 @@ constructor(
         val challenge = dialogue.section("After speaking to all three").filterIsInstance<Node.Line>().take(1)
         startDialogue(npc) { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, challenge) }
         advance(FIGHT_STARTED)
-        startFight()
+        startFight(player)
     }
 
     /* The fight */
 
-    private fun ProtectedAccess.startFight() {
+    private fun fightOn(player: Player): Boolean =
+        player.questState(IN_AID_OF_THE_MYREQUE) in FIGHT_STARTED until GADDERANKS_DEFEATED
+
+    private fun inStore(at: CoordGrid): Boolean = at.level == 0 && at.chebyshevDistance(STORE) <= STORE_RADIUS
+
+    private fun startFight(player: Player) {
         val key = player.titheKey
         if (fights[key]?.any { it.isSlotAssigned } == true) return
-        val deaths = vars[TitheVarBits.deaths]
+        val deaths = player.vars[TitheVarBits.deaths]
         val spawned = mutableListOf<Npc>()
         for ((index, spot) in FIGHTERS.withIndex()) {
             // Gadderanks is the last to fall: respawn only the fighters still standing.
@@ -220,6 +229,8 @@ constructor(
         /** The two juvinates then Gadderanks ([TitheNpcs.fighters]), in the store (Aurel: 3515,3241). */
         val FIGHTERS = listOf(CoordGrid(3514, 3242, 0), CoordGrid(3516, 3240, 0), CoordGrid(3516, 3242, 0))
         private const val FIGHT_TICKS = 1500
+        private val STORE = CoordGrid(3515, 3241, 0)
+        private const val STORE_RADIUS = 8
         private val AGAIN: Map<String, () -> Boolean> = mapOf("First time talking:" to { false }, "Talking again:" to { true })
         private const val VELIAF_ARRIVES = "Fear not my friend! I will come to your aid!"
     }
