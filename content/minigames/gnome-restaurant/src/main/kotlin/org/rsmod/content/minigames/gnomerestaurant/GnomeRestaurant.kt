@@ -3,8 +3,6 @@ package org.rsmod.content.minigames.gnomerestaurant
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
-import org.rsmod.api.invtx.invAdd
-import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -289,11 +287,12 @@ constructor(
         invDel(inv, AluftObjs.delivery_box, count = 1)
         // Western Medium: "Complete a delivery for the Gnome Restaurant."
         diaries.complete(player, DiaryTask.WesternGnomeDelivery)
+        // The tip lands with the hand-over, not after the chat is clicked through.
+        tip(hard)
         startDialogue(npc) {
             mesbox("You hand over your delivery of ${food.article} ${food.display} to ${customer.name}")
             chatNpc(happy, customer.thanks)
         }
-        tip(hard)
     }
 
     private fun ProtectedAccess.tip(hard: Boolean) {
