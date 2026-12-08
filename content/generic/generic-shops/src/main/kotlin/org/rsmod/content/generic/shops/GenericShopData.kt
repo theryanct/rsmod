@@ -30,7 +30,7 @@ internal object GenericShopData {
 
     class VendorDef(val npc: String, val op: Int, val title: String, val items: List<VendorItem>)
 
-    private val FILES = listOf("shops.tsv", "currency_shops.tsv")
+    private val FILES = listOf("shops.tsv", "currency_shops.tsv", "manual_shops.tsv")
     private const val STANDARD_GP = "standard_gp"
 
     private class Parsed(val shops: List<ShopDef>, val vendors: List<VendorDef>)

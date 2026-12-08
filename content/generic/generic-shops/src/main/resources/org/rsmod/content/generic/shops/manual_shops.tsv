@@ -1,0 +1,44 @@
+# Hand-written stores the Wiki shop generator misses (same format as shops.tsv).
+# Farming Supplies (Wiki): every Group of Advanced Gardeners gardener sells it via Trade.
+shop	farmer_supplies	7	0	1000	400	10	Farming Supplies
+npc	farming_gardener_bush_1	5
+npc	farming_gardener_bush_2	5
+npc	farming_gardener_bush_3	5
+npc	farming_gardener_bush_4	5
+npc	farming_gardener_cactus	5
+npc	farming_gardener_calquat	5
+npc	farming_gardener_calquat_2	5
+npc	farming_gardener_calquat_3	5
+npc	farming_gardener_farmguild_celastrus	5
+npc	farming_gardener_farmguild_redwood	5
+npc	farming_gardener_farmguild_t1	5
+npc	farming_gardener_farmguild_t2	5
+npc	farming_gardener_farmguild_t3	5
+npc	farming_gardener_fruit_1	5
+npc	farming_gardener_fruit_2	5
+npc	farming_gardener_fruit_4	5
+npc	farming_gardener_fruit_7	5
+npc	farming_gardener_fruit_tree_5	5
+npc	farming_gardener_hardwood_tree_5	5
+npc	farming_gardener_hops_1	5
+npc	farming_gardener_hops_3	5
+npc	farming_gardener_hops_4	5
+npc	farming_gardener_hops_5	5
+npc	farming_gardener_spirit_tree_1	5
+npc	farming_gardener_spirit_tree_2	5
+npc	farming_gardener_spirit_tree_3	5
+npc	farming_gardener_spirit_tree_4	5
+npc	farming_gardener_spirit_tree_5	5
+npc	farming_gardener_tree_2	5
+npc	farming_gardener_tree_3	5
+npc	farming_gardener_tree_3_02	5
+npc	farming_gardener_tree_4	5
+npc	farming_gardener_tree_7	5
+npc	farming_gardener_tree_gnome	5
+stock	plant_cure	100	10
+stock	bucket_compost	100	10
+stock	rake	100	10
+stock	plantpot_empty	100	10
+stock	watering_can_0	100	10
+stock	gardening_trowel	100	10
+stock	dibber	100	10
