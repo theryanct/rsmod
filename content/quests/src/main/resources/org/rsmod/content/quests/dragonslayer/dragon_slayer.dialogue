@@ -292,6 +292,7 @@
 1	action	end
 0	section	An old crandorian ship
 0	section	Using a map piece on another while only having 2
+1	box	You still need one more piece of map.
 0	section	Joining the maps together
 1	box	You put the three pieces together and assemble a map that shows the route through the reefs to Crandor.
 0	section	Attempting to board the ship before purchasing it

@@ -391,6 +391,7 @@
 1	box	I think I'd better learn the words of binding before summoning a mighty spirit...
 1	action	end
 0	section	Dropping bat bones on the ritual circle without a lit black candle
+1	box	You can sense a powerful presence here...
 0	section	Dropping bat bones on the ritual circle with a lit black candle after reading the incantation
 1	box	Suddenly a mighty spirit appears!
 1	line	Player	Now what were those magic words again?
