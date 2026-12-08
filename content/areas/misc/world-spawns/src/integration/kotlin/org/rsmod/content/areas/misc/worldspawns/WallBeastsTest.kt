@@ -1,5 +1,6 @@
 package org.rsmod.content.areas.misc.worldspawns
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -23,8 +24,8 @@ class WallBeastsTest {
             val hole = spawnNpc(HOLE, npcTypes.values.first { it.internalName == "swamp_wallbeast" })
             player.setCurrentLevel(stats.hitpoints, 99)
             player.placeAt(HOLE.translate(1, 0))
-            advance(ticks = 3)
-            assertMessageSent("A giant hand appears and grabs your head.")
+            // advance() clears captured messages before each tick: stop on the tick that sends it.
+            advanceUntil({ "A giant hand appears and grabs your head." in client.mapOf<MessageGame, String> { it.message } }, timeoutTicks = 4)
             assertEquals("swamp_wallbeast", hole.visType.internalName, "the hole emerged without a helmet")
         }
 
@@ -36,8 +37,8 @@ class WallBeastsTest {
             player.worn[Wearpos.Hat.slot] = InvObj(helmet, 1)
             player.setCurrentLevel(stats.hitpoints, 99)
             player.placeAt(HOLE.translate(1, 0))
-            advance(ticks = 3)
-            assertMessageSent("Your helmet repels the wall beast!")
+            // advance() clears captured messages before each tick: stop on the tick that sends it.
+            advanceUntil({ "Your helmet repels the wall beast!" in client.mapOf<MessageGame, String> { it.message } }, timeoutTicks = 4)
             assertEquals("swamp_wallbeast_combat", hole.visType.internalName, "no wall beast")
         }
 

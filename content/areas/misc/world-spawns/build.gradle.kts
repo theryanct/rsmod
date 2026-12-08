@@ -18,4 +18,6 @@ dependencies {
     integrationImplementation(projects.api.registry)
     integrationImplementation(libs.fastutil)
     integrationImplementation(projects.api.spells)
+    // WallBeastsTest: reads the MessageGame packets each tick.
+    integrationImplementation(libs.rsprot.api)
 }
