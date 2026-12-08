@@ -114,6 +114,11 @@ constructor(
                 continue
             }
 
+            // Content vetoes (NpcHuntRules.addVeto), e.g. GWD god-item tolerance.
+            if (NpcHuntRules.vetoed(seenType.id, player)) {
+                continue
+            }
+
             if (mode.checkNotBusy && player.isBusy) {
                 continue
             }

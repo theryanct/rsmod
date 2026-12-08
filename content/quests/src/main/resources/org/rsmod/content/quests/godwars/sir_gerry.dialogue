@@ -1,0 +1,20 @@
+# Generated from the OSRS Wiki page "Transcript:Knight (Sir Gerry)" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Who are you? What are you doing here in the snow?
+1	line	Knight	My name is...Sir Gerry. I am...a member of a secret...society of knights. My time is short and I need...your help.
+1	cond	If the player has not completed Recruitment Drive:
+2	line	Player	A secret society of knights? What a surprise! Is there an old charter or decree that says if you're a knight you have to belong to a secret order?
+2	line	Knight	I'm sorry, my friend... I do not understand your meaning. Please, time is short... Take this scroll to Sir Tiffy. You will find him in Falador park... You should not...read it... It contains information for his eyes only.
+2	box	The knight hands you a scroll.
+2	action	end
+1	cond	If the player has completed Recruitment Drive:
+2	line	Player	A secret society of knights? You don't mean the Temple Knights, do you?
+2	line	Knight	Yes! Praise Saradomin! You...have been sent in...my hour of need. Please, take...this scroll to Sir Tiffy in Falador park... You should not...read it.
+2	box	The knight hands you a scroll.
+2	action	end
+0	section	If the player attempts to enter hole before speaking to the Knight
+1	line	Knight	Cough... Hey, over here.
+1	action	end
+0	section	Trying to talk to the knight after receiving his notes
+1	box	He's still alive, but in no condition to talk. He appears to be almost comatose.
+1	action	end

@@ -118,8 +118,8 @@ constructor(
         val wildyBoss = WildernessNpcs.wildy_bosses.indexOf(npc.id)
         if (wildyBoss >= 0) diaries.progressPart(hero, DiaryTask.WildernessWildyBosses, part = wildyBoss, parts = 3)
         if (npc.coords.z >= DUNGEON_Z) {
-            if (npc.id == WildernessNpcs.spiritual_warrior.id) diaries.complete(hero, DiaryTask.WildernessSpiritualWarrior)
-            if (npc.id == WildernessNpcs.spiritual_mage.id) diaries.complete(hero, DiaryTask.WildernessSpiritualMage)
+            if (npc.id in WildernessNpcs.spiritual_warriors) diaries.complete(hero, DiaryTask.WildernessSpiritualWarrior)
+            if (npc.id in WildernessNpcs.spiritual_mages) diaries.complete(hero, DiaryTask.WildernessSpiritualMage)
         }
     }
 
@@ -453,9 +453,23 @@ internal object WildernessNpcs : NpcReferences() {
     val three_bosses: List<Int> by lazy { bosses.map { it.id } }
     private val wildyBossTypes = listOf(find("callisto"), find("venenatis"), find("vetion_2"))
     val wildy_bosses: List<Int> by lazy { wildyBossTypes.map { it.id } }
-    /** The Wilderness GWD spawns only Zamorak's spirituals. */
-    val spiritual_warrior = find("godwars_spiritual_zamorak_warrior")
-    val spiritual_mage = find("godwars_spiritual_zamorak_mage")
+    /** The Wilderness GWD spawns every god's spirituals (Wiki LocLine pins, world 12-08). */
+    private val spiritualWarriorTypes =
+        listOf(
+            find("godwars_spiritual_armadyl_warrior"),
+            find("godwars_spiritual_bandos_warrior"),
+            find("godwars_spiritual_saradomin_warrior"),
+            find("godwars_spiritual_zamorak_warrior"),
+        )
+    private val spiritualMageTypes =
+        listOf(
+            find("godwars_spiritual_armadyl_mage"),
+            find("godwars_spiritual_bandos_mage"),
+            find("godwars_spiritual_saradomin_mage"),
+            find("godwars_spiritual_zamorak_mage"),
+        )
+    val spiritual_warriors: Set<Int> by lazy { spiritualWarriorTypes.mapTo(HashSet()) { it.id } }
+    val spiritual_mages: Set<Int> by lazy { spiritualMageTypes.mapTo(HashSet()) { it.id } }
 }
 
 internal object WildernessInvs : InvReferences() {
