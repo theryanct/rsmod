@@ -114,6 +114,31 @@ class CollectionLogSyncTest {
         }
 
     @Test
+    fun GameTestState.`Ryan's pre-fix Barrows chest is granted once, to his account only`() =
+        runGameTest(CollectionLogScript::class) {
+            val flag = cacheTypes.varps.values.first { it.internalName == "clog_sync_cleanup" }
+            val log = player.collectionLog.obtained
+            // Another account: nothing, but the stage still advances.
+            log.clear()
+            player.username = "someone"
+            VarPlayerIntMapSetter.set(player, flag, 1)
+            eventBus.publish(SessionStateEvent.Login(player))
+            advance()
+            assertTrue(log.isEmpty()) { "granted to another account: $log" }
+            assertTrue(player.vars[flag] == 2) { "stage ${player.vars[flag]}" }
+            // Ryan: the chest's pieces (Ahrim's staff, Dharok's helm, 2 Karil's crossbows) + LMS Deadman's set.
+            player.username = "god"
+            VarPlayerIntMapSetter.set(player, flag, 1)
+            eventBus.publish(SessionStateEvent.Login(player))
+            advance()
+            assertTrue(log == mapOf(4710 to 1, 4716 to 1, 4734 to 2, 24189 to 1, 24190 to 1, 24191 to 1)) { "grant: $log" }
+            // Once only.
+            eventBus.publish(SessionStateEvent.Login(player))
+            advance()
+            assertTrue(log == mapOf(4710 to 1, 4716 to 1, 4734 to 2, 24189 to 1, 24190 to 1, 24191 to 1)) { "granted twice: $log" }
+        }
+
+    @Test
     fun GameTestState.`popup only setting sends the toast and no chat line`() =
         runGameTest(CollectionLogScript::class) {
             val hat = obj("trawler_reward_hat")

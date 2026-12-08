@@ -52,7 +52,10 @@ internal object CollectionLogVarps : VarpReferences() {
     /** The three lines, in client order (varps 2048, 2941, 2942). */
     val kill_count_lines = listOf(category_count, category_count2, category_count3)
 
-    /** Server varp (65834): 1 once the b166 sync's tradeable grants were removed (one-time). */
+    /**
+     * Server varp (65834), one-time login fixes by stage: 1 once the b166 sync's tradeable grants
+     * were removed, 2 once Ryan's pre-fix Barrows chest was granted.
+     */
     val sync_cleanup = find("clog_sync_cleanup")
 }
 
