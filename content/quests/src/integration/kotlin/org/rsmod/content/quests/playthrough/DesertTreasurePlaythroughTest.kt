@@ -208,6 +208,8 @@ class DesertTreasurePlaythroughTest {
             at = MALAK,
             options =
                 listOf(
+                    // The menu's sixth option sits on its second page.
+                    "More...",
                     "I am looking for a special Diamond...",
                     "Yes",
                     "How can I kill Dessous?",
@@ -246,7 +248,7 @@ class DesertTreasurePlaythroughTest {
         talk("fourdiamonds_troll_child_crying", at = TROLL_CHILD, options = listOf("Yes"))
         expectVarbit("fd_icewarrior_subquest", DesertTreasureIce.DEAL)
         standAt(ICE_GATE.translate(-1, 0))
-        locOp("icegate_left", "Open", near = ICE_GATE, expectDialogue = true)
+        locOp("icegate_left", "Go-through", near = ICE_GATE, expectDialogue = true)
         for (troll in ICE_TROLLS) kill(troll, at = TROLL_FIELD)
         expectVarbit("fd_icewarrior_trollskilled", 5)
         kill("icediamond_icewarrior", at = KAMIL)
@@ -255,8 +257,8 @@ class DesertTreasurePlaythroughTest {
         wear("death_spikedboots")
         // Travel: Kamil's valley north to the foot of the ice ledge.
         standAt(LEDGE.translate(0, -2), teleport = true)
-        locOp("trollrescue_blankmodel", "Climb", near = LEDGE)
-        locOp("icegate_right_small", "Open", near = SMALL_GATE, expectDialogue = true)
+        locOp("trollrescue_blankmodel", "Use", near = LEDGE)
+        locOp("icegate_right_small", "Go-through", near = SMALL_GATE, expectDialogue = true)
         npcOp("fd_trollblock1", "Smash-ice", at = DAD_BLOCK)
         npcOp("fd_trollblock2", "Smash-ice", at = MUM_BLOCK)
         expectVarbit("fd_icewarrior_subquest", DesertTreasureIce.PARENTS_FREE)
