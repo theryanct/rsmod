@@ -822,6 +822,14 @@ public enum class DiaryTask(
     FremennikMiscSupport(DiaryRegion.Fremennik, DiaryTier.Hard, 28, "Obtain 100% support from your kingdom subjects."),
     FremennikWaterbirthTeleport(DiaryRegion.Fremennik, DiaryTier.Hard, 29, "Teleport to Waterbirth Island."),
     FremennikFreeBlastFurnace(DiaryRegion.Fremennik, DiaryTier.Hard, 30, "Obtain the Blast Furnace Foreman's permission to use the Blast Furnace for free."),
+    // Fremennik Elite (Wiki order; Quest Helper FremennikElite: FREMENNIK_ACHIEVEMENT_DIARY bit 31,
+    // then FREMENNIK_ACHIEVEMENT_DIARY2 bits 0-4 = 32-36).
+    FremennikDagannothKings(DiaryRegion.Fremennik, DiaryTier.Elite, 31, "Kill each of the Dagannoth Kings."),
+    FremennikAstralRunes(DiaryRegion.Fremennik, DiaryTier.Elite, 32, "Craft 56 astral runes simultaneously from Essence without the use of Extracts."),
+    FremennikDragonstoneAmulet(DiaryRegion.Fremennik, DiaryTier.Elite, 33, "Create a dragonstone amulet in the Neitiznot furnace."),
+    FremennikRellekkaRooftop(DiaryRegion.Fremennik, DiaryTier.Elite, 34, "Complete a lap of the Rellekka agility course."),
+    FremennikGodWarsGenerals(DiaryRegion.Fremennik, DiaryTier.Elite, 35, "Kill the generals of Armadyl, Bandos, Saradomin and Zamorak in the God Wars Dungeon."),
+    FremennikSpiritualMage(DiaryRegion.Fremennik, DiaryTier.Elite, 36, "Slay a Spiritual mage within the Godwars Dungeon."),
 
     // Western Provinces Medium (Wiki order and text; real bits 12-24 per Quest Helper WesternMedium).
     WesternGnomeShortcut(DiaryRegion.Western, DiaryTier.Medium, 12, "Take the agility shortcut from the Grand Tree to Otto's Grotto."),

@@ -449,6 +449,11 @@ class FremennikIslesPlaythroughTest {
         idle(5)
         expectCarrying("fremmenik_round_shield")
         expectNotCarrying("arctic_pine_log")
+        server("Fremennik Hard: Neitiznot shield") { p ->
+            check(org.rsmod.api.diaries.AchievementDiaries().isDone(p, org.rsmod.api.diaries.DiaryTask.FremennikNeitiznotShield)) {
+                "Fremennik Hard shield task not done"
+            }
+        }
         talk("fris_r_burgher", at = MAWNIS)
         expectState(Stage.TROLLS)
     }
