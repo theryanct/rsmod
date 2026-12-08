@@ -142,6 +142,9 @@ public object EatingHooks {
         listeners[owner] = listener
     }
 
+    /** Hitpoints the food or drink named [objName] (a `food.tsv` obj) heals per bite; 0 if none. */
+    public fun heal(objName: String): Int = FoodData.foods.firstOrNull { it.obj == objName }?.heal ?: 0
+
     internal suspend fun run(access: ProtectedAccess, obj: ObjType) {
         for (listener in listeners.values.toList()) listener(access, obj)
     }

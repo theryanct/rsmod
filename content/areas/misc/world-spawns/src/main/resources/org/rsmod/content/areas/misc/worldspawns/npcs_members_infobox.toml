@@ -13562,3 +13562,7 @@ coords = '0_49_150_30_28'
 [[spawn]]
 npc = 'favour_jimmy'
 coords = '0_49_150_48_10'
+# Brew'ma in the Wintertodt prison (Wiki map 1635,3986).
+[[spawn]]
+npc = 'wint_brewma'
+coords = '0_25_62_35_18'
