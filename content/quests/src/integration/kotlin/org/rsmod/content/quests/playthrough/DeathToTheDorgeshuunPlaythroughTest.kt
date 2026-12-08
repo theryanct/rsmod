@@ -53,7 +53,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 setLevel("hitpoints", 99)
 
                 // 0 -> 1: Mistag's favour.
-                talk("lost_tribe_mistag", at = MISTAG, options = listOf("What is this favour?", "Yes."))
+                // After the three pages that follow "Yes.", the transcript returns to his menu: close there.
+                talk("lost_tribe_mistag", at = MISTAG, options = listOf("What is this favour?", "Yes."), closeAt = CloseAt.AfterPages(3))
                 expectState(DeathToTheDorgeshuun.STARTED)
 
                 // 1 -> 2 -> 3: Zanik in the cellar, then two sets of robes.

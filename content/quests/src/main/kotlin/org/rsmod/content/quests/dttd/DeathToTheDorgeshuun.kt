@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import java.util.WeakHashMap
 import kotlin.random.Random
 import org.rsmod.api.config.refs.BaseInvs
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -25,6 +27,7 @@ import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
@@ -95,6 +98,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val tears: TearsMinigame,
     private val launcher: ProtectedAccessLauncher,
+    private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dttd") }
     private val mistagTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "mistag") }
@@ -106,6 +110,11 @@ constructor(
     private val jimmyTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "jimmy_the_chisel") }
 
     override fun ScriptContext.startup() {
+        // Wiki Rewards: 2,000 Thieving and 2,000 Ranged xp (the real ending and ::questcomplete).
+        QuestRewards.register(DTTD) {
+            statAdvance(stats.thieving, REWARD_XP * xpMods.get(player, stats.thieving))
+            statAdvance(stats.ranged, REWARD_XP * xpMods.get(player, stats.ranged))
+        }
         with(QuestTalk) {
             for (mistag in DttdNpcs.mistags) {
                 register(npcTypes, mistag, DTTD, wants = { state == 0 && player.isQuestComplete(LOST_TRIBE) }) {
@@ -1360,6 +1369,7 @@ constructor(
         get() = mapOf("Zanik" to DttdNpcs.zanik_showdown, "Sigmund" to DttdNpcs.sigmund, "Ur-tag" to DttdNpcs.urtag)
 
     companion object {
+        const val REWARD_XP = 2000.0
         const val STARTED = 1
         const val MET_ZANIK = 2
         const val TOUR = 3
