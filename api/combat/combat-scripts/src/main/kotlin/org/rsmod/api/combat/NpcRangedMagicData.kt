@@ -60,7 +60,11 @@ internal object NpcRangedMagicNpcs : NpcReferences() {
  */
 internal object NpcRangedMagicEditor : NpcEditor() {
     init {
+        // Hybrid attackers (npc_hybrid.tsv) get their range from NpcHybridEditor; a second edit of
+        // the same type here never round-trips through the cache pack (Zulrah's boot, 12-08).
+        val hybrid = NpcHybridData.rows.mapTo(HashSet()) { it.npc }
         for (attack in NpcRangedMagicData.attacks) {
+            if (attack.npc in hybrid) continue
             val type = NpcRangedMagicNpcs.byName.getValue(attack.npc)
             edit(type) {
                 attackRange =
