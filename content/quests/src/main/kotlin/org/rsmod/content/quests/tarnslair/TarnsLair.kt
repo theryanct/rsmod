@@ -108,8 +108,7 @@ constructor(
     private val flagstone = HashMap<Int, Int>() // transient: the flagstone springs back within seconds
     /** Players inside the real ending's [completeQuest] (the kill already paid the xp). */
     private val finishing = HashSet<Int>() // transient: only set during one completeQuest call
-    private val lastTile = HashMap<Int, CoordGrid>()
- // transient: the last tile checked for a trap
+    private val lastTile = HashMap<Int, CoordGrid>() // transient: the last tile checked for a trap
 
     override fun ScriptContext.startup() {
         // The Slayer xp comes when Tarn dies (Wiki); the real ending (picking up the diary) grants
