@@ -4,12 +4,14 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeInn
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.map.CoordGrid
 
 /**
  * In Aid of the Myreque (OSRS Wiki walkthrough; Quest Helper InAidOfTheMyreque). Part 1: Veliaf's
- * job, Florin's locked gate, the food chest and the citizens' tip about the inn.
+ * job, Florin's locked gate, the food chest and the citizens' tip about the inn. Part 2: the inn's
+ * broken wall, the trapdoor rubble and the cellar's fifteen loads.
  */
 class InAidOfTheMyrequePlaythroughTest {
     @Test
@@ -53,6 +55,45 @@ class InAidOfTheMyrequePlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 2 the inn, the trapdoor and the cellar rubble`() {
+        runPlaythrough(
+            playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeInn::class) {
+                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                setVarbit("myreque_2_quest", InAidOfTheMyreque.INN_TIP)
+                setLevel("agility", 25)
+                setLevel("mining", 15)
+                give("bronze_pickaxe")
+                give("spade")
+                give("bucket_empty", 5)
+
+                // Over the inn's broken wall, then the pickaxe on the rubble over the trapdoor.
+                standAt(OUTSIDE_WALL, teleport = true)
+                locOp("burgh_inn_climb_over", "Climb-over", near = WALL)
+                expectNear(INSIDE_WALL, radius = 1)
+                useOnLoc("bronze_pickaxe", "burgh_inn_rubble_blocked", near = BLOCKED, radius = 2)
+                expectState(InAidOfTheMyreque.RUBBLE_CLEARED)
+                locOp("burgh_inn_trapdoor_closed", "Open", near = TRAPDOOR, radius = 2)
+                expectState(InAidOfTheMyreque.TRAPDOOR_OPEN)
+                locOp("burgh_inn_trapdoor_open", "Climb-down", near = TRAPDOOR, radius = 2)
+                expectNear(InAidOfTheMyrequeInn.CELLAR_LANDING, radius = 2)
+                expectState(InAidOfTheMyreque.IN_CELLAR)
+
+                // Fifteen loads (five buckets of three): mine the pile, then scoop it up.
+                val pile = InAidOfTheMyrequeInn.RUBBLE[0]
+                repeat(InAidOfTheMyrequeInn.LOADS) {
+                    locOp("burgh_rubble_a_1", "Mine", near = pile, radius = 0)
+                    idle(4)
+                    locOp("burgh_rubble_a_4", "Remove", near = pile, radius = 0)
+                }
+                expectState(InAidOfTheMyreque.CELLAR_CLEARED)
+                expectCarrying("burgh_plaster_inscription_ivandis")
+                expectCarrying("burgh_efaritay_info_scroll")
+                expectCarrying("burgh_rubble_bucket_3", 5)
+            }
+        )
+    }
+
     private companion object {
         /** Veliaf in the old hideout (route_veliaf_hurtz_parent's spawn). */
         val VELIAF = coords("0_54_153_49_44")
@@ -63,5 +104,11 @@ class InAidOfTheMyrequePlaythroughTest {
         val CHEST = CoordGrid(3483, 3246, 0)
         /** World spawn burgh_vilager_rat_2. */
         val RAZVAN = coords("0_54_50_36_35")
+        /** The inn (maplocs): burgh_inn_climb_over, the collapsed wall's rubble and the trapdoor. */
+        val WALL = CoordGrid(3491, 3230, 0)
+        val OUTSIDE_WALL = CoordGrid(3491, 3229, 0)
+        val INSIDE_WALL = CoordGrid(3491, 3231, 0)
+        val BLOCKED = CoordGrid(3489, 3231, 0)
+        val TRAPDOOR = CoordGrid(3490, 3232, 0)
     }
 }
