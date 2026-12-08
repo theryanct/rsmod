@@ -379,6 +379,8 @@ constructor(
          */
         val AP_REACH =
             mapOf(
+                // Salve railing: used back from the path at 3427,3477, across the bank (CI 48003631521).
+                "morytania_railing_sc_fence_1" to 4,
                 "rooftops_kharid_bamboo_tree_top" to 2,
                 "rooftops_varrock_wallswing" to 3,
                 "rooftops_pollnivneach_marketstall" to 3,
