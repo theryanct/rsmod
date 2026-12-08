@@ -33,7 +33,6 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
-import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -183,12 +182,12 @@ constructor(
      * The exit ramp's column carries the map's LINK_BELOW bridge flag, so the ramp loads at level 0
      * while the cave floor around it is level 1, and a loc op resolves at the player's own level:
      * from the cave the ramp could never be used (FI playthrough, 12-08). A permanent level-1 copy
-     * of the same loc (same shape and angle) makes the op resolve.
+     * of the same loc (the map's shape and angle) makes the op resolve.
      */
     private fun ensureRamp() {
         if (locRepo.findExact(RAMP, FrisTrollLocs.ramp) != null) return
-        val below = locRepo.findExact(CoordGrid(RAMP.x, RAMP.z, 0), FrisTrollLocs.ramp) ?: return
-        locRepo.add(LocInfo(below.layer, RAMP, below.entity), Int.MAX_VALUE)
+        // Map: fris_ramp_mid_02 2394,10298, shape 10 angle 0 (loaded at level 0).
+        locRepo.add(RAMP, FrisTrollLocs.ramp, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
     }
 
     private fun ProtectedAccess.leaveCave() {
