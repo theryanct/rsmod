@@ -30,8 +30,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * River Lum."
  *
  * Simplified: the grapple and the jump off the raft are one crossing; the raft's other quarters
- * (Jump-to) cross the same way. Landings are the bank tiles at the ends of the raft's invisible
- * walkway (`xbows_inv_floor`, x 3249-3255). Messages authored (not Wiki).
+ * (Jump-to) cross the same way. Landings are the bank tiles just past the ends of the raft's
+ * walk-blocking invisible walkway (`xbows_inv_floor`, x 3247-3258), where the cache puts the
+ * agility shortcut icons (3246,3179 and 3259,3179). Messages authored (not Wiki).
  */
 class RiverLumRaftScript
 @Inject
@@ -75,8 +76,8 @@ constructor(
         const val BAREHANDED = 48
         const val GRAPPLE_RANGE = 8
         const val RAFT_X = 3252
-        val WEST_BANK = CoordGrid(3248, 3179, 0)
-        val EAST_BANK = CoordGrid(3256, 3179, 0)
+        val WEST_BANK = CoordGrid(3246, 3179, 0)
+        val EAST_BANK = CoordGrid(3259, 3179, 0)
     }
 }
 

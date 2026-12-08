@@ -122,7 +122,7 @@ class DiaryGapsFremLumTest {
         setLevel("ranged", 70)
         grappleKit()
         standAt(PYLON_FROM, teleport = true)
-        locOp("dorgesh_pylon_grapple_base", "Grapple", near = PYLON, radius = 6)
+        locOp("dorgesh_pylon_grapple_base", "Grapple", near = PYLON, radius = 6, from = PYLON_FROM)
         idle(10)
         expectNear(PYLON_TO, radius = 1)
         expectBits(DiaryRegion.Lumbridge, 1L shl 37)
