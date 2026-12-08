@@ -14,6 +14,7 @@ import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -140,9 +141,16 @@ constructor(
         }
         setPermits(left - 1)
         val (obj, count, noted) = roll()
-        invAdd(inv, obj, count, cert = noted)
-        publish(CollectionLogObtained(player, objTypes[obj].id, count))
+        val pet = obj === RewardObjs.byName.getValue("temporosspet")
+        if (pet) {
+            // The pets module awards it (follower or backpack, owned flag, collection log).
+            queue(TemporossPetQueues.award, 1, "tiny_tempor")
+        } else {
+            invAdd(inv, obj, count, cert = noted)
+            publish(CollectionLogObtained(player, objTypes[obj].id, count))
+        }
         statAdvance(stats.fishing, REWARD_XP * xpMods.get(player, stats.fishing))
+        if (pet) return true
         spam("You find ${if (count > 1) "$count x " else ""}${objTypes[obj].name.lowercase()} in the pool.")
         return true
     }
@@ -183,6 +191,11 @@ constructor(
         const val REWARD_XP = 10.0
         const val UNIQUE_DENOMINATOR = 8000
     }
+}
+
+/** The pets module's award queue (pets_award, arg = pet key in pets.tsv). */
+internal object TemporossPetQueues : QueueReferences() {
+    val award = find("pets_award")
 }
 
 internal object RewardLocs : LocReferences() {
