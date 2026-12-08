@@ -194,11 +194,16 @@ constructor(
                 diaries.complete(player, DiaryTask.DesertUzerTeak)
             }
             apeTeakStep(product.id)
+            // Morytania Medium: "Obtain some Bark from a Hollow tree." (any hollow tree: bark only
+            // comes from them.)
+            if (product.internalName == "hollow_bark") diaries.complete(player, DiaryTask.MorytaniaHollowBark)
             // Kourend & Kebos Medium: "Chop some Mahogany logs north of the Farming Guild." (the
             // cache's two mahoganytree placements there, 1235,3772 and 1239,3769; authored margin).
             if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {
                 diaries.complete(player, DiaryTask.KourendMahogany)
             }
+            // Kourend & Kebos Elite: "Chop some Redwood logs." (the Woodcutting Guild's redwoods)
+            if (product.internalName == "redwood_logs") diaries.complete(player, DiaryTask.KourendRedwood)
             // Karamja Medium: "Cut a log from a teak tree." / "... a mahogany tree." (the Hardwood
             // Grove or the Kharazi Jungle; authored bounds: Karamja, 2740-2970 x 2880-3230).
             if (c.x in 2740..2970 && c.z in 2880..3230) {

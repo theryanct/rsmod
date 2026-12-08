@@ -98,6 +98,9 @@ DROP_TABLE_PAGE_SECTIONS = {
 }
 # Sections that are an extra roll without saying so in the heading (the page text does).
 EXTRA_ROLL_SECTIONS = {("Artio", "supplies"), ("Spindel", "supplies")}
+# Sections this format can't express, rolled by the boss's own hook instead: Skotizo's ancient
+# shards are their own guaranteed roll of 1-5 (content/bosses skotizo/Skotizo.kt).
+HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards")}
 log, stats = [], Counter()
 
 
@@ -225,6 +228,8 @@ def build_table(lines, page):
         f = fields(strip_nested(body))
         name = f.get("name", "")
         if not name or name.lower() in SKIP_ITEMS: continue
+        if (page, section.lower()) in HOOK_ROLLED_SECTIONS:
+            log.append((page, name, "rolled by the boss hook", section)); continue
         r = rarity(f.get("rarity"))
         if r is None:
             stats["bad_rarity"] += 1; log.append((page, name, "unparsed rarity", f.get("rarity", ""))); continue

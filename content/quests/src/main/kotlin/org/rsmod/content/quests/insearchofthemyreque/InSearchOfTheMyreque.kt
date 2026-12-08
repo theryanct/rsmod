@@ -3,6 +3,8 @@ package org.rsmod.content.quests.insearchofthemyreque
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
@@ -67,6 +69,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(InSearchOfTheMyreque::class.java, "in_search_of_the_myreque")
@@ -237,6 +240,8 @@ constructor(
         mes(if (toHollows) "The boatman rows you through the swamp to the Hollows." else "The boatman rows you back to Mort'ton.")
         telejump(if (toHollows) HOLLOWS else MORTTON)
         if (toHollows && stage == BOAT_FIXED) advance(IN_HOLLOWS) // QH 20 -> 25
+        // Morytania Medium: "Board the Swampy boat at the Hollows."
+        if (!toHollows) diaries.complete(player, DiaryTask.MorytaniaSwampBoaty)
     }
 
     /* Curpile's questions */
