@@ -49,7 +49,9 @@ class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList, private
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, RcNpcs.gertrude, RATCATCHERS, wants = { state < TASK_SET }) { talkGertrude(it) }
-            for (sister in RcNpcs.sisters) default(npcTypes, sister, RATCATCHERS) { talkSisters(it) }
+            for (sister in RcNpcs.sisters) {
+                default(npcTypes, sister, RATCATCHERS, wants = { state in TOLD until COMPLETE }) { talkSisters(it) }
+            }
             register(npcTypes, RcNpcs.jimmy, RATCATCHERS, wants = { state in SENT_TO_JIMMY..MANOR_CLEARED }) {
                 talkJimmy(it)
             }
