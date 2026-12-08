@@ -16,6 +16,8 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -29,6 +31,7 @@ import org.rsmod.content.bosses.skotizo.SkotizoFight
 import org.rsmod.content.bosses.skotizo.SkotizoScript
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
@@ -48,7 +51,22 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class SkotizoFightTest {
-    class Deps @Inject constructor(val objRepo: ObjRepository, val npcs: NpcList)
+    class Deps
+    @Inject
+    constructor(val objRepo: ObjRepository, val npcs: NpcList, val ai: AiPlayerInteractions)
+
+    @Test
+    fun GameTestState.`from range he casts magic and stays back`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossSpecEngineScript::class) { deps ->
+            val boss = setUp()
+            // Wiki Strategies: he "tends to prefer using melee while in melee distance"; from range
+            // he casts, and "does not approach to use melee attacks".
+            player.placeAt(boss.coords.translate(-6, 1))
+            val at = boss.coords
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ player.hitpoints < 99 }, timeoutTicks = 40) { "no magic from range: ${state(deps, boss)}" }
+            assertTrue(boss.coords == at) { "he walked in ($at -> ${boss.coords}): ${state(deps, boss)}" }
+        }
 
     @Test
     fun GameTestState.`four awake altars stop every weapon but Arclight`() =

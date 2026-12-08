@@ -47,9 +47,6 @@ class BossHybridFormsTest {
                 "godwars_bandos_avatar" to "room attack only from melee reach",
                 "godwars_saradomin_avatar" to "room attack only from melee reach",
                 "godwars_zamorak_avatar" to "room attack only from melee reach",
-                // Live gap (world 12-08, reported to the manager): the spec lists his magic, but
-                // Skotizo.kt has no chooser, so he only melees. Remove this line when it's built.
-                "cata_boss" to "magic from range not built yet (BACKLOG)",
             )
     }
 }

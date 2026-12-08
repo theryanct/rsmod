@@ -31,3 +31,5 @@ hybrid	tzhaar_fightcave_swarm_5b	10
 hybrid	tzhaar_fightcave_swarm_boss	10
 # Thermonuclear smoke devil (world 12-08): its smoke reaches across the cave.
 hybrid	smoke_devil_boss	10
+# Skotizo (world 12-08): melee in reach, magic from range (spec_attacks); he stays back to cast.
+hybrid	cata_boss	10

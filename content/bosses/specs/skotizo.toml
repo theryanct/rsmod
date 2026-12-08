@@ -14,7 +14,9 @@ index = 34
 display = "Skotizo"
 kc_key = "skotizo"
 wiki_page = "Skotizo"
-hooks = ["skotizo"]
+# spec_attacks: his [[attacks]] (Wiki Strategies: "uses melee and magic attacks, and tends to prefer
+# using melee while in melee distance"; from range he casts and "does not approach").
+hooks = ["skotizo", "spec_attacks"]
 
 [npc]
 main = "cata_boss"
