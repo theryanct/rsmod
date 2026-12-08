@@ -239,14 +239,25 @@ constructor(
         runQuestSection(npc, dialogue, title, hooks, speakers)
     }
 
-    /** Plays [nodes] (part of a section) as one conversation. */
+    /** Plays [nodes] (part of a section) as one conversation with [npc]. */
     private suspend fun ProtectedAccess.play(
-        npc: Npc?,
+        npc: Npc,
         nodes: List<QuestDialogue.Node>,
         conditions: Map<String, () -> Boolean> = emptyMap(),
     ) {
         val runner = QuestDialogueRunner(SimpleQuestHooks(conditions = conditions, rewrites = { rewrite(it) }), speakers)
-        if (npc != null) startDialogue(npc) { runner.run(this, nodes) } else startDialogue { runner.run(this, nodes) }
+        startDialogue(npc) { runner.run(this, nodes) }
+    }
+
+    /** As [play], for a cast member who may be gone (then the lines play without a head). */
+    private suspend fun ProtectedAccess.playCast(
+        npc: Npc?,
+        nodes: List<QuestDialogue.Node>,
+        conditions: Map<String, () -> Boolean>,
+    ) {
+        if (npc != null) return play(npc, nodes, conditions)
+        val runner = QuestDialogueRunner(SimpleQuestHooks(conditions = conditions, rewrites = { rewrite(it) }), speakers)
+        startDialogue { runner.run(this, nodes) }
     }
 
     /* Father Reen */
@@ -698,7 +709,7 @@ constructor(
         if (first) {
             val right = spoken == denathWords()
             val group = condGroup("Getting in place")
-            play(
+            playCast(
                 spawns.active(player, "denath"),
                 group,
                 mapOf("If you got the incantation wrong:" to { !right }, "If you got the incantation correct:" to { right }),
@@ -707,7 +718,7 @@ constructor(
         } else {
             val right = spoken == tomeWords()
             val group = condGroup("In position")
-            play(
+            playCast(
                 spawns.active(player, "matthew"),
                 group,
                 mapOf("If you did the incantation backwards:" to { !right }, "If you got the incantation correct:" to { right }),
