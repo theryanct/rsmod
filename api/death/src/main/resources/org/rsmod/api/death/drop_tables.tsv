@@ -7420,6 +7420,33 @@ always	4850	1	1	0	# zogre_coffinkey
 tertiary	6806	1	1	0	1	5000	# champions_challenge_skeleton
 tertiary	6807	1	1	0	1	5000	# champions_challenge_zombie
 
+table	7286	# Skotizo
+always	25778	1	1	0	# infernal_ashes
+main	1631	10	10	1	9	1000	# uncut_dragonstone
+main	6571	1	1	0	1	1000	# uncut_onyx
+main	1127	3	3	1	7	100	# rune_platebody
+main	1079	3	3	1	7	100	# rune_platelegs
+main	1093	3	3	1	7	100	# rune_plateskirt
+main	560	500	500	0	7	100	# deathrune
+main	566	450	450	0	7	100	# soulrune
+main	565	450	450	0	7	100	# bloodrune
+main	449	75	75	1	7	100	# adamantite_ore
+main	3051	20	20	1	7	100	# unidentified_snapdragon
+main	219	20	20	1	7	100	# unidentified_torstol
+main	13439	60	60	1	7	100	# raw_anglerfish
+main	2363	20	20	1	7	100	# runite_bar
+main	8782	150	150	1	7	100	# plank_mahogany
+main	1391	25	25	1	7	100	# battlestaff
+main	9194	40	40	0	7	100	# xbows_bolt_tips_onyx
+main	2366	1	1	0	1	100	# dragonshield_a
+tertiary	13501	1	1	0	1	10	# arceuus_corpse_demon_initial
+tertiary	21275	1	1	0	1	25	# cata_boss_claw
+tertiary	19679	1	1	0	3	128	# cata_totem1
+tertiary	19681	1	1	0	3	128	# cata_totem2
+tertiary	19683	1	1	0	3	128	# cata_totem3
+tertiary	19685	1	1	0	1	128	# cata_totem
+tertiary	19701	1	1	0	1	200	# jar_of_darkness
+
 table	773	# Skraeling (Etceteria)
 always	526	1	1	0	# bones
 
