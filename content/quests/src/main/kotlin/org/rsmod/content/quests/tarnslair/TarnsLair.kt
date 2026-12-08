@@ -27,6 +27,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.interfaces.bank.openBank
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.completeQuest
@@ -102,9 +103,18 @@ constructor(
     /** Per player (uid): trap tile -> the map clock it re-arms at. */
     private val disarmed = HashMap<Int, HashMap<CoordGrid, Int>>() // transient: a disarmed trap re-arms anyway (OSRS)
     private val flagstone = HashMap<Int, Int>() // transient: the flagstone springs back within seconds
+    /** Players inside the real ending's [completeQuest] (the kill already paid the xp). */
+    private val finishing = HashSet<Int>() // transient: only set during one completeQuest call
     private val lastTile = HashMap<Int, CoordGrid>() // transient: the last tile checked for a trap
 
     override fun ScriptContext.startup() {
+        // The Slayer xp comes when Tarn dies (Wiki); the real ending (picking up the diary) grants
+        // nothing more. ::questcomplete, which skips the fight, grants the xp and the diary.
+        QuestRewards.register(TARNS_LAIR) {
+            if (player.uid.packed in finishing) return@register
+            statAdvance(stats.slayer, SLAYER_XP)
+        }
+        QuestRewards.keepItems(TARNS_LAIR, QuestRewards.KeptItem(TarnObjs.diary))
         onLocOpLabel(locTypes, TarnLocs.entrance, "Enter") { enterLair() }
         val doors = LAIR_LOCS.filter { it.op == "Enter" }.map { it.name }.toSet()
         for (name in doors) onLocOpLabel(locTypes, TarnLairLocs.byName.getValue(name), "Enter") { passage(it) }
@@ -178,7 +188,8 @@ constructor(
 
     /** Onto the far side of [partner]: its tile plus one step the way it faces. */
     private fun ProtectedAccess.arrive(partner: CoordGrid) {
-        val info = locsAt.getValue(partner)
+        // PAIRS' hand rows (door 30, Tarn's north door) name a room tile, not a loc (CI 48135456339).
+        val info = locsAt[partner] ?: return telejump(collision.nearestWalkable(partner, 3))
         val (dx, dz) = FACING[info.angle]
         telejump(collision.nearestWalkable(partner.translate(dx, dz), 3))
     }
@@ -253,7 +264,12 @@ constructor(
 
     private fun ProtectedAccess.finish() {
         // Wiki: the camera pans to the terror dog cages unlocking (not played).
-        completeQuest(TARNS_LAIR)
+        finishing += player.uid.packed
+        try {
+            completeQuest(TARNS_LAIR)
+        } finally {
+            finishing -= player.uid.packed
+        }
     }
 
     private fun ProtectedAccess.upgradeSalve() {

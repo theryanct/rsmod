@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
@@ -83,10 +82,9 @@ class TarnsLairPlaythroughTest {
                 give("coins", 150)
                 standAt(TarnsLair.ODOVACAR_AT.translate(0, -1), teleport = true)
                 npcOp("lotr_banker", "Bank", at = TarnsLair.ODOVACAR_AT, expectDialogue = false)
+                // The fee is the evidence: the runner closes idle modals between steps, so the bank
+                // window itself is gone by the next step (CI 48135456339).
                 expectCarrying("coins", 50)
-                server("the bank is open") { player ->
-                    assertTrue(player.ui.containsModal(interfaces.bank_main)) { "bank not open" }
-                }
             }
         )
 
@@ -95,6 +93,8 @@ class TarnsLairPlaythroughTest {
         runPlaythrough(
             playthrough(TARNS_LAIR, TarnsLair::class) {
                 var before = 0
+                // The test player starts at 1 hp (CI 48135456339: "hp 1, was 1").
+                setLevel("hitpoints", 99)
                 standAt(SPIKE.translate(-1, 0), teleport = true)
                 locOp("lotr_trap_floor_spike", "Search", near = SPIKE, radius = 0)
                 standAt(SPIKE, teleport = true)
