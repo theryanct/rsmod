@@ -5,8 +5,11 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
+import org.rsmod.content.quests.regicide.IsafdarObstacles
 import org.rsmod.content.quests.regicide.Regicide
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
+import org.rsmod.content.quests.regicide.RegicideScenes
+import org.rsmod.content.quests.regicide.RegicideStill
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 
 /**
@@ -27,7 +30,7 @@ class RegicidePlaythroughTest {
     @Test
     fun GameTestState.`regicide playthrough`() =
         runPlaythrough(
-            playthrough(REGICIDE, Regicide::class) {
+            playthrough(REGICIDE, Regicide::class, RegicideStill::class, RegicideScenes::class, IsafdarObstacles::class) {
                 completeOtherQuest(BIOHAZARD)
                 completeOtherQuest(UNDERGROUND_PASS)
                 setLevel("agility", 56)
@@ -85,7 +88,7 @@ class RegicidePlaythroughTest {
     @Test
     fun GameTestState.`regicide requirements`() =
         runPlaythrough(
-            playthrough(REGICIDE, Regicide::class) {
+            playthrough(REGICIDE, Regicide::class, RegicideStill::class, RegicideScenes::class, IsafdarObstacles::class) {
                 completeOtherQuest(BIOHAZARD)
                 completeOtherQuest(UNDERGROUND_PASS)
                 setLevel("agility", 55)
@@ -133,7 +136,7 @@ class RegicidePlaythroughTest {
      * full. Clicks don't settle (the dials move every tick).
      */
     private fun PlaythroughBuilder.distil() {
-        useOnLoc("regicide_barrel_tar", "regicide_fractionalizing_still", near = STILL, radius = 1, from = STILL_FENCE)
+        useOnLoc("regicide_barrel_tar", "regicide_fractionalizing_still", near = STILL, radius = 1)
         ifButton(TAR_UP, settle = false)
         ifButton(TAR_UP, settle = false)
         idle(3)
@@ -173,7 +176,6 @@ class RegicidePlaythroughTest {
         val SULPHUR = coords("0_34_48_46_53") // 2222,3125: an outer rock of the clump
         val TAR = coords("0_34_48_47_51") // 2223,3123
         val STILL = coords("0_45_50_47_12") // 2927,3212
-        val STILL_FENCE = coords("0_45_50_45_12") // 2925,3212: outside the pen's fence
         val CATAPULT = coords("0_34_49_8_47") // 2184,3183
     }
 }
