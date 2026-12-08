@@ -48,7 +48,6 @@ constructor(
     public fun registerRespawn(respawn: Respawn) {
         respawns += respawn
     }
-    }
 
     public suspend fun death(access: ProtectedAccess) {
         access.deathSequence()
