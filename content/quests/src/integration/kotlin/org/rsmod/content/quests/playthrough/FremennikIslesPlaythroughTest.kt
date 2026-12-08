@@ -372,7 +372,7 @@ class FremennikIslesPlaythroughTest {
         setVarbit("fris_task", 1)
         killSpawned("fris_trollf", near = TROLLS, radius = 20)
         expectVarbit("fris_task", 0)
-        expectHeard("You have defeated enough trolls to attack the King.")
+        expectMessage("You have defeated enough trolls to attack the King.")
         locOp("frisb_bridge_6_n", "Walk-across", near = BRIDGE_6, expectDialogue = true)
         killSpawned("fris_troll_king_true", near = TROLL_KING, radius = 12)
         expectState(Stage.KING_DEAD)
@@ -396,7 +396,7 @@ class FremennikIslesPlaythroughTest {
         talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
         expectCarrying("tuna", 8)
         talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
-        expectHeard("Bork has none of those left.")
+        expectMessage("Bork has none of those left.")
     }
 
     /** Four trolls and the King attack in these tests: keep the test player alive. */
