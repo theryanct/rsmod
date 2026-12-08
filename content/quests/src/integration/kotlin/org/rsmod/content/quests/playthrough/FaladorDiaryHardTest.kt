@@ -16,6 +16,7 @@ import org.rsmod.content.other.diaries.FaladorEasyScript
 import org.rsmod.content.other.diaries.WarriorsGuildDoor
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.grimtales.GrimTales
 import org.rsmod.content.skills.prayer.scripts.AltarPraying
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -106,6 +107,24 @@ class FaladorDiaryHardTest {
         }
 
     @Test
+    fun GameTestState.`36 equipping a dwarven helmet in the dwarven mine`() = task(GrimTales::class) {
+        give("grim_wear_helmet")
+        standAt(DWARVEN_MINE, teleport = true)
+        heldOp("grim_wear_helmet", "Wear")
+        idle(1)
+        expectOnlyBit(36)
+    }
+
+    @Test
+    fun GameTestState.`a dwarven helmet equipped outside the mine is not the task`() = task(GrimTales::class) {
+        give("grim_wear_helmet")
+        standAt(FALADOR_SQUARE, teleport = true)
+        heldOp("grim_wear_helmet", "Wear")
+        idle(1)
+        expectNoBits()
+    }
+
+    @Test
     fun GameTestState.`35 entering the warriors' guild`() = task(WarriorsGuildDoor::class) {
         setLevel("attack", 65)
         setLevel("strength", 65)
@@ -128,6 +147,9 @@ class FaladorDiaryHardTest {
     }
 
     private companion object {
+        /** Inside Quest Helper's Dwarven Mine zone (3011-3069 x 9730-9856): the crevice's west side. */
+        val DWARVEN_MINE = CoordGrid(3028, 9806, 0)
+        val FALADOR_SQUARE = CoordGrid(2965, 3380, 0)
         /** Sir Renitee (Wiki map 2982,3341 plane 1), as FaladorDiaryEasyTest. */
         val RENITEE = CoordGrid(2982, 3341, 1)
         val CREST_CHANGE =

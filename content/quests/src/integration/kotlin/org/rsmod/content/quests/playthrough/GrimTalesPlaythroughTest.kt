@@ -101,7 +101,7 @@ class GrimTalesPlaythroughTest {
                     options =
                         listOf(
                             "I see there is an embarrassed-looking dwarf...",
-                            "Your second-cousin, twice removed?",
+                            // A wrong guess: Miazrqa corrects it and still makes the request.
                             "Your first-cousin, once removed?",
                             "I need a key for the house.",
                             "I should be off, I think.",

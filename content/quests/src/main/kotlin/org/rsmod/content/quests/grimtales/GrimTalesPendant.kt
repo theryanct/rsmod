@@ -87,6 +87,7 @@ constructor(
     /* Miazrqa */
 
     private suspend fun ProtectedAccess.talkMiazrqa(npc: Npc) {
+        restorePendant()
         val quest = vars[GtpVarBits.dwarfquest]
         when {
             state > ITEMS || quest >= PENDANT_GIVEN -> runQuestSection(npc, dialogue, "Talking to Miazrqa again", speakers = speakers())
@@ -108,15 +109,29 @@ constructor(
                 ),
             options =
                 mapOf(
-                    "Your second-cousin, twice removed?" to {
-                        if (access.vars[GtpVarBits.dwarfquest] < ASKED) access.vars[GtpVarBits.dwarfquest] = ASKED
-                    },
+                    "Your first-cousin, once removed?" to { access.asked() },
+                    "Your second-cousin, once removed?" to { access.asked() },
+                    "Your first-cousin, twice removed?" to { access.asked() },
+                    "Your second-cousin, twice removed?" to { access.asked() },
                     "I need a key for the house." to {
                         hadKey = GtpObjs.door_key in access.inv || GtpObjs.door_key in access.bank
                         if (!hadKey) access.invAddOrDrop(objRepo, GtpObjs.door_key)
                     },
                 ),
         )
+    }
+
+    /** Every cousin guess leads into the pendant request (the wrong ones are corrected first). */
+    private fun ProtectedAccess.asked() {
+        if (vars[GtpVarBits.dwarfquest] < ASKED) vars[GtpVarBits.dwarfquest] = ASKED
+    }
+
+    /** A destroyed or lost pendant can be fetched again (the nook shows it while this is 0). */
+    private fun ProtectedAccess.restorePendant() {
+        val lost = GtpObjs.pendant !in inv && GtpObjs.pendant !in bank
+        if (vars[GtpVarBits.have_pendant] == 1 && lost && vars[GtpVarBits.dwarfquest] < PENDANT_GIVEN) {
+            vars[GtpVarBits.have_pendant] = 0
+        }
     }
 
     private suspend fun ProtectedAccess.returnPendant(npc: Npc) {
@@ -136,6 +151,7 @@ constructor(
         if (vars[GtpVarBits.dwarfquest] == PENDANT_GIVEN) {
             vars[GtpVarBits.dwarf_vis] = 1
             vars[GtpVarBits.dwarf_vis_tower] = 0
+            vars[GtpVarBits.beard_climb] = 0
         }
     }
 
@@ -188,10 +204,7 @@ constructor(
 
     private suspend fun ProtectedAccess.searchPiano() {
         if (vars[GtpVarBits.head_found] == 0) {
-            mesbox(
-                "You find what appears to be a To-Do list for the day, some sort of odd potion recipe and " +
-                    "what can only be described as a shrunken vegetable of some sort."
-            )
+            runQuestSection(null, dialogue, "Searching the piano", SimpleQuestHooks(actions = mapOf("" to {})))
             invAddOrDrop(objRepo, GtpObjs.todo_list)
             invAddOrDrop(objRepo, GtpObjs.recipe)
             invAddOrDrop(objRepo, GtpObjs.ogleroot, OGLEROOTS)
@@ -219,6 +232,7 @@ constructor(
             mes("You'd better not drink that here; it's for getting into the mouse hole in the witch's house.")
             return
         }
+        restorePendant()
         runQuestSection(null, dialogue, "Drinking the shrink potion")
         invDel(inv, GtpObjs.shrink_potion, 1)
         telejump(walkableNear(MAZE_START))
@@ -319,4 +333,5 @@ internal object GtpVarBits : VarBitReferences() {
     val head_found = find("grim_head_found")
     val have_pendant = find("grim_have_pendant")
     val given_helmet = find("grim_given_helmet")
+    val beard_climb = find("grim_beard_climb")
 }

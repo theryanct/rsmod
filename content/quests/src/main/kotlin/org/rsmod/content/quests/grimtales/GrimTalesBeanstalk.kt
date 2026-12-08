@@ -8,6 +8,7 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.FollowerRegistry
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.tools.bestTool
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -32,8 +33,11 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
@@ -61,6 +65,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val followers: FollowerRegistry,
     private val aiInteractions: AiPlayerInteractions,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(GrimTales::class.java, "grimtales") }
     // transient: Glod despawns on logout; climbing again respawns him while grim_giant_dead is 0.
@@ -71,8 +76,8 @@ constructor(
 
         onOpLocU(GtbLocs.mound) { useOnMound(it.objType.id) }
         onOpLocU(GtbLocs.bean_mound) { useOnBeanMound(it.objType.id) }
-        onOpLocU(GtbLocs.grown) { useOnStalk(it.objType.id) }
-        onOpLocU(GtbLocs.shrunk) { useOnStalk(it.objType.id) }
+        onOpLocU(GtbLocs.grown) { useOnStalk(it.objType) }
+        onOpLocU(GtbLocs.shrunk) { useOnStalk(it.objType) }
         onLocOpLabel(locTypes, GtbLocs.grown, "Climb") { climbStalk() }
         onLocOpLabel(locTypes, GtbLocs.grown, "Chop") {
             runQuestSection(null, dialogue, "Chopping the beanstalk without shrinking it")
@@ -160,14 +165,14 @@ constructor(
         player.setQuestState(GRIM_TALES, STALK)
     }
 
-    private suspend fun ProtectedAccess.useOnStalk(obj: Int) {
+    private suspend fun ProtectedAccess.useOnStalk(obj: UnpackedObjType) {
         when {
-            obj == GtbObjs.shrink_potion.id && vars[GtbVarBits.stalk_state] == GROWN && state == CHOP -> {
+            obj.id == GtbObjs.shrink_potion.id && vars[GtbVarBits.stalk_state] == GROWN && state == CHOP -> {
                 invDel(inv, GtbObjs.shrink_potion, 1)
                 runQuestSection(null, dialogue, "Shrinking the beanstalk")
                 vars[GtbVarBits.stalk_state] = SHRUNK
             }
-            objTypes[obj].isContentType(content.woodcutting_axe) ->
+            obj.isContentType(content.woodcutting_axe) ->
                 if (vars[GtbVarBits.stalk_state] == SHRUNK) chopStalk()
                 else runQuestSection(null, dialogue, "Chopping the beanstalk without shrinking it")
             else -> runQuestSection(null, dialogue, "Using any item besides axe on the stalk")
@@ -198,12 +203,27 @@ constructor(
             mes("You can't climb the beanstalk with a follower. You'd better leave it behind.")
             return
         }
-        telejump(CLOUD_LANDING)
+        telejump(walkableNear(CLOUD_LANDING))
         if (vars[GtbVarBits.giant_dead] == 0) {
             spawnGlod(player)
         } else if (!ownsGoblin()) {
             objRepo.add(GtbObjs.golden_goblin, CLOUD_DROP, DROP_TICKS, receiver = player)
         }
+    }
+
+    private fun walkableNear(c: CoordGrid): CoordGrid {
+        for (r in 0..3) {
+            for (dx in -r..r) for (dz in -r..r) {
+                if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) != r) continue
+                val x = c.x + dx
+                val z = c.z + dz
+                if (!collision.isZoneAllocated(x, z, c.level)) continue
+                if (collision[x, z, c.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) == 0) {
+                    return CoordGrid(x, z, c.level)
+                }
+            }
+        }
+        return c
     }
 
     private fun ProtectedAccess.ownsGoblin(): Boolean = GtbObjs.golden_goblin in inv || GtbObjs.golden_goblin in bank
@@ -229,7 +249,7 @@ constructor(
         val player = event.hero
         if (player.questState(GRIM_TALES) != STALK) return
         glods.remove(player.uid.packed)
-        player.vars[GtbVarBits.giant_dead] = 1
+        VarPlayerIntMapSetter.set(player, GtbVarBits.giant_dead, 1)
         val at = event.npc.coords
         for ((obj, count) in GLOD_DROPS()) objRepo.add(obj, at, DROP_TICKS, receiver = player, count = count)
     }
