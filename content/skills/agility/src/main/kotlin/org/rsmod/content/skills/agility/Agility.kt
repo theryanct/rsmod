@@ -413,6 +413,9 @@ constructor(
                 // Dorgesh-Kaan cable swings: both ropes hang at the gap's west edge (x 2728/2729) and
                 // are swung from the east bank too (Wiki: the route is run back and forth; CI 47998981424).
                 "dorgesh_caves_rope_swing" to 9,
+                // Trollheim rocks into the Wilderness: ground rocks on a slope, climbed from the top tile
+                // 2950,3681 beside them (shortcut sweep, CI 48048847920).
+                "trollheim_wildy_climb_rocks" to 2,
             )
         /**
          * Tiles from a stepping stone the jump starts from: shortcut sides are the bank tiles, up to
