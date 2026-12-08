@@ -107,7 +107,13 @@ constructor(
         onPlayerSoftTimer(RcmTimers.tick) { player.mansionTick() }
         onPlayerQueue(RcmQueues.spotted) { spotted() }
         onPlayerLogout { player.endVisit() }
-        onPlayerLogin { if (inGrounds(player.coords) && player.questState(RATCATCHERS) in DIRECTED until DONE) player.startVisit() }
+        onPlayerLogin {
+            if (!inGrounds(player.coords) || player.questState(RATCATCHERS) !in DIRECTED until DONE) return@onPlayerLogin
+            player.startVisit()
+            // Upstairs means the trellis was climbed: its balcony stays the checkpoint (a relog
+            // mid-run must not send a spotted player back to the entrance).
+            if (player.coords.level > 0) visits[player]?.trellisX = player.coords.x
+        }
         PetHooks.verminFinders["ratcatchers_mansion"] = { access, cat -> access.partyRat(cat) }
     }
 

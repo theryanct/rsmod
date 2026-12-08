@@ -9,15 +9,16 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.quests.gertrudescat.GertrudesCat
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
+import org.rsmod.content.quests.ratcatchers.RatPits
 import org.rsmod.content.quests.ratcatchers.Ratcatchers
 import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
-import org.rsmod.content.quests.ratcatchers.RatPits
 import org.rsmod.content.quests.ratcatchers.RatcatchersFelkrash
-import org.rsmod.content.quests.thefeud.TheFeud
 import org.rsmod.content.quests.ratcatchers.RatcatchersJack
 import org.rsmod.content.quests.ratcatchers.RatcatchersJoe
 import org.rsmod.content.quests.ratcatchers.RatcatchersMansion
+import org.rsmod.content.quests.thefeud.TheFeud
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 
 /**
  * Ratcatchers, part 1 (stages 0-20): Gertrude, Grimesquit and Phingspet, the cat's 8 sewer rats
@@ -46,6 +47,15 @@ class RatcatchersPlaythroughTest {
                     val rat = scope.npcTypes.values.first { it.internalName == "rat" }
                     scope.allocZoneCollision(RAT)
                     scope.spawnNpc(RAT, rat)
+                }
+                server("one cat follows the player") { player ->
+                    // The runner relogs (new slot) while the cat follows: exactly one cat may be left.
+                    val cats =
+                        world!!.npcRepo.findAll(ZoneKey.from(player.coords), 2).filter { it.type.internalName == "growncat" }.toList()
+                    check(cats.size == 1) {
+                        "growncats after relog: ${cats.map { "${it.slotId}@${it.coords} del=${it.lifecycleDelCycle}" }}; " +
+                            "player slot ${player.slotId} uid ${player.uid.packed} at ${player.coords}"
+                    }
                 }
                 pinRandom(0) // the cat's catch roll: 0 catches it
                 npcOp("growncat", "Chase", at = SISTERS.translate(0, -2)) // opens "Upon catching the 8th rat"
@@ -157,7 +167,7 @@ class RatcatchersPlaythroughTest {
                 give("bucket_milk")
                 give("unicorn_horn_dust")
                 give("marentill")
-                talk("apothecary", at = APOTHECARY, options = listOf("Talk about something else.", "Talk about the Ratcatchers Quest."))
+                talk("apothecary", at = APOTHECARY)
                 expectState(RatcatchersJack.ANTIPOISON_MADE)
                 expectCarrying("ratcatchers_cat_antipoison")
 
@@ -240,7 +250,8 @@ class RatcatchersPlaythroughTest {
                     radius = 2,
                     options =
                         listOf(
-                            "I want to talk to you about animal charming.",
+                            // "I want to talk to you about animal charming." is the only option left
+                            // (the "Can I have a go?" one is hidden): a one-option menu is auto-picked.
                             "What if I offered you some money?",
                             "Forget about it. I don't care that much.",
                             "Walk away slowly",
