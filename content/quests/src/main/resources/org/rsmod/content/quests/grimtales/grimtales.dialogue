@@ -1,0 +1,980 @@
+# Generated from the OSRS Wiki page "Transcript:Grim Tales" by tools/quests/transcript_to_dialogue.py
+0	section	Getting started
+1	line	Player	Hello there. My name's {player}.
+1	cond	If the player does not have the requirements to begin the quest:
+2	line	Sylas	Ahhh, good day young adventurer. I can't stop to talk right now I'm afraid.
+2	box	You do not meet all of the requirements to start the Grim Tales quest.
+2	action	end
+1	line	Sylas	Ahhh, good day young adventurer. A good day indeed! Sylas is the name. It is lucky for you that you met me.
+1	line	Player	Why, what do you mean?
+1	line	Sylas	Well it just so happens, {player}, that I have something you simply must have!
+1	line	Player	Really? What is it?
+1	line	Sylas	Beans, my friend! Beans!
+1	line	Player	Why would I want beans exactly? I mean, beans are good, of course, but I'm pretty sure I can get them anywhere.
+1	line	Sylas	Ahhh, but not beans like this, young {player}. No, not at all! These are 'magic' beans.
+1	line	Player	Ok then. So what do they do exactly?
+1	line	Sylas	An excellent question! Excellent indeed! What do they do? What do they do? Yes, yes! A most excellent question!
+1	line	Player	O...kay. So, are you going to tell me what they do?
+1	line	Sylas	You must plant them in the ground. Water them well. Then the magic will work, it's...er...magic...yes! Plant them, {player}.
+1	line	Player	So, can I have the beans then?
+1	line	Sylas	All in good time, my excitable young friend. All in good time.
+1	line	Sylas	Few things in this world are free, you know, and beans - magical or otherwise - are no exception!
+1	line	Player	So, how much gold do you want for the beans, if I decide to buy them?
+1	line	Sylas	Ah, well you see now I am a collector of rare and unusual trinkets and objects. Not much in value, but very important to me.
+1	line	Player	Oh, I see. Ok then.
+1	line	Sylas	Right, well I think that for magic beans, I will need something magical back and I know of just the right items that would help my collection.
+1	line	Player	Ok, so if I get these items, you will trade them for the beans. Is that right?
+1	line	Sylas	Yes! Excellent! You do catch on quick! I can see that we will become great business partners indeed. Oh, yes. Yes indeed! Hmm-ha! Yes.
+1	line	Player	What items do you need me to find then - assuming I still want those beans of course. Not that I do, but I might.
+1	line	Sylas	Well, there are two. The first item should be nice and simple for you to get for me. I want a griffin feather. Now, this is not just any feather, this one is special.
+1	line	Player	What's so special about it?
+1	line	Sylas	There is a griffin named Grimgnash who lives in a nest on one of the peaks of White Wolf Mountain. It is one of his feathers that I want.
+1	line	Sylas	But although this task should be easy, you must be careful {player}. Grimgnash has a very bad temper and even sharper claws!
+1	line	Player	Ok, thanks for the advice.
+1	option	What do you need the feather for?
+2	line	Player	What do you need the feather for?
+2	line	Sylas	I told you, {player}. It is for my collection of magical items and trinkets, weird and wonderful thereof.
+2	line	Player	Thereof?
+2	line	Sylas	Yes, I was quite happy with that word. I think it went rather well in that last sentence, don't you?
+2	line	Player	I guess. If you say so.
+2	line	Sylas	Yes. Excellent! Yes. Now...er...was there anything else?
+2	action	previous
+1	option	How do I find Grimgnash again?
+2	line	Player	How do I find Grimgnash again?
+2	line	Sylas	When he's not chewing on some poor soul's bones or raining terror on an unsuspecting village, he can be found in his nest, atop White Wolf Mountain.
+2	line	Player	Excuse me...say what now? He chews people's bones? I thought you said this was an easy task?
+2	line	Sylas	Oh, I daresay he has to eat sometimes. But I don't think he'd take too much fancy for you. Not much meat on you at all. Oh dear me, no!
+2	line	Player	You know, I'm not sure that was even a compliment.
+2	line	Sylas	I'm sure it was meant to be! Don't worry, {player}, you'll be fine. Now was there anything else?
+2	action	previous
+1	option	What's the other item I need to find?
+2	line	Player	What's the other item I need to find?
+2	line	Sylas	Right, well, the second item is this. I know of a dwarf named Rupert the Beard who has a very fine dwarven helmet. I'd like you to see if you can obtain it for me.
+2	line	Player	Ok. Where can I find him?
+2	line	Sylas	Travel north-east from here and between the Goblin Village and Ice Mountain you will find Rupert in a tower there.
+2	line	Player	Ok, that seems simple enough. I'll get the helmet for you as well.
+2	line	Sylas	Excellent! Yes, yes. Now was there anything else?
+2	action	previous
+1	option	Do you have any weird items in your collection?
+2	line	Player	Do you have any weird items in your collection?
+2	line	Sylas	Haha! Weird items? Oh yes. Yes indeed! Yes. Many items. Many items. Yes.
+2	line	Player	Umm...I see. Well, can you tell me about any of them?
+2	line	Sylas	Hmm. Well let's see now. I have the second eye of a mutant two-eyed cyclops. That was a rare find indeed! And at a tidy price too!
+2	line	Player	A two-eyed cyclops? Uh...wouldn't that be a normal giant perhaps?
+2	line	Sylas	Whatever do you mean? How many mutant two-eyed cyclops do you think there are out there? Not many, I'd wager!
+2	line	Player	Umm...no, I guess not. Well, what else do you have?
+2	line	Sylas	Ah, well I'm glad you asked. My most prized possession to date: Through my connections, I managed to acquire a horn-less Unicorn!
+2	line	Player	Really? That's amazing! A unicorn without a horn?
+2	line	Sylas	Yes. Yes indeed! Indeed yes! And I'm very proud of it, too! It was an exceptionally lucky find, I must say!
+2	line	Player	I expect so. Well, on to other things for now then, I guess.
+2	line	Sylas	Of course. Was there anything else you wanted?
+2	action	previous
+1	option	I should be off, I think.
+2	line	Player	I should be off, I think.
+2	line	Sylas	Excellent, excellent! Best of luck then, my friend. I'll be right here waiting for you to return.
+2	action	end
+0	section	Speaking to Sylas again
+1	line	Player	I have a question or two I would like to ask you.
+1	line	Sylas	Of course. Go ahead.
+1	option	What do you need the feather for?
+2	action	above
+1	option	How do I find Grimgnash again?
+2	action	above
+1	option	What's the other item I need to find?
+2	action	above
+1	option	Do you have any weird items in your collection?
+2	action	above
+1	option	I should be off, I think.
+2	action	above
+0	section	Obtaining Grimgnash's feather
+0	section	Initial conversation with Grimgnash
+1	line	Player	Uh...hello?
+1	line	Grimgnash	Human? Human come to Grimgnash? Grimgnash pleased! Grimgnash hungry!
+1	line	Player	No, wait! I didn't come to be eaten!
+1	line	Grimgnash	What human come for then? Grimgnash tired and hungry. Be quick, human. Answer Grimgnash before Grimgnash eats your legs!
+1	line	Player	Uh...uh...
+1	option	I heard you were a great and mighty Griffin!
+2	line	Player	I heard you were a great and mighty Griffin!
+2	line	Grimgnash	Hah! Human hears right about Grimgnash! Grimgnash great and mighty griffin!
+2	line	Grimgnash	Now what human want? Grimgnash tired and can't sleep. Wolves make awful howling racket. Keep Grimgnash up all night.
+2	line	Player	Perhaps I can help you get to sleep in some way. Is there anything I can do?
+2	action	below
+1	option	I have come for your magic feather!
+2	line	Player	I have come for your magic feather!
+2	line	Grimgnash	Grimgnash's feather? Human come to steal feather? How dare human! Puny, scrawny little morsel! Grimgnash should eat human where human stands!
+2	action	(Grimgnash attacks the player, and does a large amount of damage.)
+2	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+2	action	end
+1	option	Do you have any quests for me?
+2	line	Player	Do you have any quests for me?
+2	line	Grimgnash	Quests? Quests? Human morsel wants a quest from Grimgnash? Human think Grimgnash is drunken dwarf or lazy ork? Grimgnash not gives quests!
+2	line	Grimgnash	Grimgnash tired and hungry and will eat little bite-size human!
+2	line	Player	Argh!
+2	action	(Grimgnash attacks the player, and does a large amount of damage.)
+2	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+2	action	end
+0	section	Using any item on Grimgnash
+1	line	Player	Look what I've got!
+1	line	Grimgnash	Grargk! Grimgnash not care for stupid human things! Grimgnash hungry!
+1	action	(Grimgnash attacks the player, and does a large amount of damage.)
+1	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+1	action	end
+0	section	Putting Grimgnash to sleep
+1	line	Grimgnash	Human toothpick dares to approach Grimgnash again after what human just say? Why human disturb Grimgnash? Human have death wish?
+1	line	Player	No, wait! I was wondering if perhaps I could help you at all. You said you couldn't sleep. Is there anything I can do?
+1	line	Grimgnash	Human help Grimgnash sleep? This good. Grimgnash let human help.
+1	line	Player	Ok. What can I do?
+1	line	Grimgnash	Hmm. When Grimgnash little grifflet, Grimgnash's mother-griff used to tell bedtime story to Grimgnash. That always help Grimgnash sleep.
+1	line	Player	So you want me to tell you a bed-time story, is that right?
+1	line	Grimgnash	Yes! Grimgnash like stories!
+1	line	Player	Right, well I'm sure that shouldn't be too hard. I know lots of stories!
+1	line	Grimgnash	Good. Grimgnash like stories. Lots of death and fire and destruction! Grimgnash ready!
+1	line	Player	Death and fire?...ok then. Let me see...
+1	line	Grimgnash	And make story good. Otherwise, if no sleep, Grimgnash more hungry!
+1	line	Player	Ok!
+1	option	There once was a graveyard filled with undead.
+2	line	Player	There once was a graveyard filled with undead.
+2	line	Grimgnash	Graveyard is good place for story. Is undeads all horrible and ugly?
+2	line	Player	Uh...yes...yes I suppose they could be.
+2	line	Grimgnash	Grimgnash like this story. Go on. Go on.
+2	option	There lived a skeleton named Grimgnash.
+3	line	Player	There lived a skeleton named Grimgnash.
+3	line	Grimgnash	Grimgnash? That Grimgnash's name! Not stupid skeleton's name! How skeleton have Grimgnash's name?
+3	line	Player	Oh, wait! Sorry! I got that bit wrong there. I was thinking of your name. My mistake! What I meant was...
+3	action	previous
+2	option	There lived a skeleton named Skullrot.
+3	line	Player	There lived a skeleton named Skullrot.
+3	line	Grimgnash	Oh yes! Skullrot. That great name! Grimgnash like that name. Maybe Grimgnash call himself Grimgnash Skullrotter? What human think?
+3	line	Player	I...er..I'm sure nobody would disagree with you.
+3	line	Grimgnash	Yes. Grimgnash Skullrotter. Grimgnash like that very much. What happens next? This good story...for human.
+3	line	Player	Thank you.
+3	option	Skullrot was happy!
+4	line	Player	Skullrot was happy!
+4	line	Grimgnash	Why Skullrot happy?
+4	line	Player	Uh...he was happy because...er...he was dead?
+4	line	Grimgnash	Because he dead? That stupid. How someone happy if they dead? Stupid human tell stupid story! Raaargh!
+4	action	(Grimgnash attacks the player, and does a large amount of damage.)
+4	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+4	action	end
+3	option	Skullrot was sad!
+4	line	Player	Skullrot was sad!
+4	line	Grimgnash	Sad? Why he sad?
+4	line	Player	Uh...I guess because he was...er...dead?
+4	line	Grimgnash	What human mean, dead? How Skullrot dead if he alive and walking around? That stupid!
+4	line	Player	No, I don't think you understand what a skeleton is, exactly...
+4	line	Grimgnash	Now human call Grimgnash stupid? Human is stupid! Human is tasty morsel! Grimgnash likes tasty morsels!
+4	line	Player	Argh...!
+4	action	(Grimgnash attacks the player, and does a large amount of damage.)
+4	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+4	action	end
+3	option	Skullrot was angry!
+4	line	Player	Skullrot was angry!
+4	line	Grimgnash	What Skullrot angry about?
+4	line	Player	Uh...he was angry because...er...he had a headache?
+4	line	Grimgnash	A headache? That daft idea. Skeletons have nothing in head to ache. Grimgnash think human is making story up. Not real story like mother-griff used to tell.
+4	line	Grimgnash	Grimgnash just eat human instead!
+4	line	Player	Oww!
+4	action	(Grimgnash attacks the player, and does a large amount of damage.)
+4	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+4	action	end
+3	option	Skullrot was insane!
+4	line	Player	Skullrot was insane!
+4	line	Grimgnash	Yes, insane! Grimgnash like that word! Grimgnash mother always say Grimgnash's daddy insane. Grimgnash's daddy eat own claws. Grimgnash laughed.
+4	box	Grimgnash cackles in what you can only imagine must be a griffin's laugh.
+4	line	Player	That's...lovely. Uh...shall I continue?
+4	line	Grimgnash	Yes! Grimgnash liking this story now! Go on!
+4	line	Player	Ok, then. So Skullrot was completely insane. He was off his rocker. One noodle short of a bowl of spaghetti. Not quite all there.
+4	line	Player	Anyway, he was out haunting his graveyard one day when he came across a small gnome.
+4	line	Grimgnash	Grimgnash not like gnomes. They stringy and chewy and they not have much meat for Grimgnash's belly.
+4	line	Player	Uh, I'm sorry to hear that. Anyway, this poor gnome had somehow got his foot stuck under a fallen gravestone.
+4	option	Skullrot lifted the gravestone off.
+5	line	Player	Skullrot lifted the gravestone off.
+5	line	Player	And the gnome ran away as quick as his little feet could carry him.
+5	line	Grimgnash	What?! Gnome snack gets away? That dumb. How Skullrot eat? Stupid human can't tell good story!
+5	line	Player	No, wait...!
+5	action	(Grimgnash attacks the player, and does a large amount of damage.)
+5	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+5	action	end
+4	option	Skullrot left the gnome there to die.
+5	line	Player	Skullrot left the gnome there to die.
+5	line	Player	So the gnome, thinking this was his chance, found a log to lever the stone off his foot and he scarpered away quickly.
+5	line	Grimgnash	What?! Gnome snack gets away? That stupid. That not good story! Grimgnash only feel more hungry now!
+5	line	Player	No, wait, I got it wrong! Wait...!
+5	action	(Grimgnash attacks the player, and does a large amount of damage.)
+5	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+5	action	end
+4	option	Skullrot laughed at the gnome.
+5	line	Player	Skullrot laughed at the gnome.
+5	line	Player	In fact, he laughed so hard that he fell backwards into an empty grave and was never seen again. The end.
+5	line	Grimgnash	Graah! That good stor...wait. What happen to gnome?
+5	line	Player	Eh? Oh, uh...well without Skullrot there he was able to get himself free again and ran away, vowing never to return to the graveyard ever again.
+5	line	Grimgnash	What?! Little bite-size gnome runs away? That not good ending! Gnome should be mashed by something like...something like Grimgnash! Stupid human get eaten now!
+5	line	Player	No, wait, I got it wrong! Wait...!
+5	action	(Grimgnash attacks the player, and does a large amount of damage.)
+5	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+5	action	end
+4	option	Skullrot hungrily grabbed the gnome's hair.
+5	line	Player	Skullrot hungrily grabbed the gnome's hair.
+5	line	Player	Skullrot wrenched the gnome out with one hand, pulling hard on his hair. The poor gnome's foot snapped out of the gravestone and went crack as his foot dislocated!
+5	line	Grimgnash	Raahahaha! Stupid gnome! Serves gnome right for being stringy and chewy! What happen next?
+5	line	Player	Well, the poor gnome - Nobby was his name - was in terrible pain and fear as to what would happen to him next.
+5	line	Grimgnash	Grimgnash not care what gnome's name is. Grimgnash not give food names. Does human call a carrot Jasper or something? Tell rest of story!
+5	line	Player	Ok, ok. Anyway, the gnome was in awful pain, so Skullrot took him back to his home in his grave where he...
+5	option	Locked him in an iron cage.
+6	line	Player	Locked him in an iron cage.
+6	line	Player	Luckily, the bars were built for a human sized person and so the gnome quickly slipped through them and ran - painfully - out the door.
+6	line	Player	The gnome headed straight out the graveyard, glad to still be alive and never wanting to return.
+6	line	Grimgnash	Stringy gnome gets away? Stupid human make Grimgnash more hungry with story like that!
+6	line	Player	No, stop! Arrgh...!
+6	action	(Grimgnash attacks the player, and does a large amount of damage.)
+6	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+6	action	end
+5	option	Put him into a pot for dinner.
+6	line	Player	Put him into a pot for dinner.
+6	line	Player	Skullrot was making a stew and had decided that the gnome would taste wonderful in it.
+6	line	Grimgnash	Ah! Grimgnash likes gnome stew. Just like Grimgnash used to eat at home. Mmmm!
+6	line	Player	However, Skullrot had filled the pot up too much, and so while the skeleton's back was turned, the gnome swam to the edge of the pot and up, over the side.
+6	line	Player	With a little shout of glee, the gnome hopped on one leg straight out of the door and fled as fast as his little foot could hop him!
+6	line	Grimgnash	Gnome gets away? What kind of story that? Grimgnash think he eat human now!
+6	line	Player	Argh...!
+6	action	(Grimgnash attacks the player, and does a large amount of damage.)
+6	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+6	action	end
+5	option	Started to strangle the poor gnome.
+6	line	Player	Started to strangle the poor gnome.
+6	line	Player	The gnome struggled with the cold boney fingers that were trying to end his life until he managed to pry himself free!
+6	line	Grimgnash	Ohhh! This getting good! Grimgnash like this. (Yawn!) Grimgnash feels sleepy.
+6	line	Player	Ok, it was all the little gnome could do to crawl painfully across the floor away from Skullrot, who was busy getting a pot to put the gnome in.
+6	line	Player	Then, when all seemed lost for the little gnome, he suddenly saw something that might save his little life!
+6	line	Grimgnash	Grargh! What? What? What little gnome see? He must not escape! Grimgnash hungry to think of it!
+6	line	Player	Ok, ok! Don't worry, we're almost done.
+6	line	Grimgnash	Grmmm. Good. Grimgnash getting sleepy...(yawn).
+6	box	It looks like Grimgnash is almost asleep. You better think about the best way to finish this story!
+6	line	Player	So, then. The gnome looked up and he saw what might be his best chance to get out alive!
+6	option	He saw a hole he could just fit through.
+7	line	Player	He saw a hole he could just fit through.
+7	line	Player	As he crawled forward two yellow slitted eyes appeared in the gloom before him. He froze in fear!
+7	line	Player	Skullrot did not get his dinner that night, but something else...something much worse...did. The end.
+7	line	Player	So what did you think, Grimgnash?
+7	line	Grimgnash	Zzzzzz....zzzz....zzz...
+7	box	It looks like that did the trick. Grimgnash is snoring loudly! You better grab the feather and get out before he wakes up again!
+7	action	end
+6	option	He saw a big axe leaning on the wall.
+7	line	Player	He saw a big axe leaning on the wall.
+7	line	Player	He crawled painfully, oh so painfully over to the axe. He could use it to kill Skullrot.
+7	line	Player	As he grasped the axe he realised it was a lot heavier than it looked! In fact much heavier indeed! He couldn't hold it or stop it falling off the wall!
+7	line	Player	SCHNUNK!!
+7	line	Grimgnash	What happened? Human tell Grimgnash!
+7	line	Player	As the axe fell, the poor gnome could not get out of the way in time and the razor sharp blade fell CRACK! And it killed him instantly.
+7	line	Player	And so Skullrot was pleased to find that he had a nice dinner for that night and sat down for a big supper! The end.
+7	line	Player	What did you think, Grimgnash?
+7	line	Grimgnash	Zzzzzz....zzzz....zzz...
+7	box	It looks like that did the trick. Grimgnash is snoring loudly! You better grab the feather and get out before he wakes up again!
+7	action	end
+6	option	He saw some bones lying in the corner.
+7	line	Player	He saw some bones lying in the corner.
+7	line	Player	He quickly remembered that if he buried them he could get his prayer up and so might be able to cast a heal spell on his legs!
+7	line	Player	He dragged his painful body over to the bones and buried them all - there was quite a large pile - in the floor.
+7	line	Player	All of a sudden, he remembered a good spell to heal himself from his injuries. He started to recite the prayer quickly.
+7	line	Player	Just then, a huge zombie appeared out of nowhere and mumbled something about his bones being disturbed! The zombie crunched his fist down on the gnome's head.
+7	line	Player	The gnome cried out in terror and realised that all was lost! He could not get away now!
+7	line	Player	And so, Skullrot decided to invite the zombie to dinner as he never usually had guests.
+7	line	Player	Then the two of them laughed and joked merrily throughout the night with their stomachs full of a hearty dinner! The end.
+7	line	Player	So what did you think, Grimgnash?
+7	line	Grimgnash	Zzzzzz....zzzz....zzz...
+7	box	It looks like that did the trick. Grimgnash is snoring loudly! You better grab the feather and get out before he wakes up again!
+7	action	end
+6	option	He saw a small sandwich on the floor.
+7	line	Player	He saw a small sandwich on the floor.
+7	line	Player	He pulled himself over to it. In his desperation he thought to himself, there's a sandwich here. A sandwich! Maybe the skeleton will eat that instead?
+7	line	Player	He quickly grasped the sandwich in his little hands. Strangely, in his panic-stricken state, he noticed that it was long and tubular shaped.
+7	line	Player	What an odd thing to notice, he thought. And then all of a sudden he heard an almighty voice boom out of nowhere!
+7	line	Player	'SANDWICHES!!!'
+7	line	Player	'Oi!', said the voice. 'I didn't say you could take that!' And with that, there was an almighty crunch on his little gnome head, and that was the last thing he felt.
+7	line	Player	Skullrot sat down for the night and had a lovely big dinner, followed by many baguette sandwiches. Not triangle ones, no, no! The end.
+7	line	Player	What did you think, Grimgnash?
+7	line	Grimgnash	Zzzzzz....zzzz....zzz...
+7	box	It looks like that did the trick. Grimgnash is snoring loudly! You better grab the feather and get out before he wakes up again!
+7	action	end
+5	option	Locked the gnome in the attic to die.
+6	line	Player	Locked the gnome in the attic to die.
+6	line	Player	Fortunately for the gnome, Skullrot forgot that he lived in a grave, so he didn't have an attic. Instead the gnome was locked outside.
+6	line	Player	The gnome quickly limped away, glad to still be alive.
+6	line	Grimgnash	Gnome gets away? What kind of story that? Stupid human make Grimgnash more hungry!
+6	line	Player	Argh...!
+6	action	(Grimgnash attacks the player, and does a large amount of damage.)
+6	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+6	action	end
+2	option	There lived a skeleton named Boney.
+3	line	Player	There lived a skeleton named Boney.
+3	line	Grimgnash	Boney? That stupid name for skeleton. Of course he boney. Human think Grimgnash stupid? Human make fun of Grimgnash? Grimgnash think human look better in Grimgnash's belly!
+3	line	Player	No wait...I...
+3	action	(Grimgnash attacks the player, and does a large amount of damage.)
+3	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+3	action	end
+2	option	There lived a skeleton named Harry.
+3	line	Player	There lived a skeleton named Harry.
+3	line	Grimgnash	What kind of name Harry for skeleton? That stupid name. How many skeletons called Harry you meet?
+3	line	Player	Uh, I've not really...
+3	line	Grimgnash	Grimgnash think Grimgnash just eat you instead of story!
+3	action	(Grimgnash attacks the player, and does a large amount of damage.)
+3	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+3	action	end
+1	option	There once was a king named Roland.
+2	line	Player	There once was a king named Roland.
+2	line	Grimgnash	Gaah! This sound like boring story! Maybe Grimgnash eat you instead, yes?
+2	line	Player	What? No! Wait, I got that bit wrong! Sorry. What I meant was...
+2	action	(Grimgnash attacks the player, and does a large amount of damage.)
+2	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+2	action	end
+1	option	There once was a princess named Esmerelda.
+2	line	Player	There once was a princess named Esmerelda.
+2	line	Grimgnash	Urgh! Grimgnash hate princesses. They bones and no meat. Need eating more, Grimgnash thinks. Speak of eating, Grimgnash maybe eat you instead of story!
+2	action	(Grimgnash attacks the player, and does a large amount of damage.)
+2	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+2	action	end
+1	option	There once was a little bunny called Flumper.
+2	line	Player	There once was a little bunny called Flumper.
+2	line	Grimgnash	Bunnies? Bunnies!? Grimgnash hate this story! This story smell worse than Grimgnash's feet. Stupid human tell awful story! Make Grimgnash more hungry than ever!
+2	action	(Grimgnash attacks the player, and does a large amount of damage.)
+2	box	Grimgnash lashes out at you and you recoil backwards in pain. You must be more careful what you say. Grimgnash could eat you at any moment!
+2	action	end
+0	section	Taking the griffin feather
+1	box	You quickly take a feather while Grimgnash is sleeping.
+1	action	end
+1	action	If the player already owns a Griffin feather:
+2	box	You already have a feather from Grimgnash's nest. You don't need another one.
+2	action	end
+0	section	Trying to talk to Grimgnash after he's asleep
+1	box	Grimgnash looks like he's sleeping nicely. It would probably be dangerous to your health to try and wake him up now!
+1	action	end
+0	section	Giving Sylas the feather
+1	line	Player	Hi, Sylas. I have Grimgnash's feather for you.
+1	line	Sylas	Ah! Good work. Let me take that from you then.
+1	line	Sylas	I still need you to find Rupert the Beard's Helmet for me.
+1	line	Player	Ok, I'll get that next.
+1	line	Player	I have a question or two I would like to ask you.
+1	line	Sylas	Of course. Go ahead.
+1	option	What's the other item I need to find?
+2	action	above
+1	option	Do you have any weird items in your collection?
+2	action	above
+1	option	I should be off, I think.
+2	action	above
+0	section	Entering the tower
+0	section	Attempting to enter the tower door
+1	box	This door appears to be securely locked.
+1	line	Miazrqa	Excuse me. You can't go in there.
+1	line	Player	Oh, sorry.
+1	action	end
+0	section	Talking to Miazrqa before speaking with Rupert
+1	line	Player	Hello there.
+1	line	Miazrqa	Oh, hello.
+1	line	Player	Who are you?
+1	line	Miazrqa	Who am I? Why, how impertinent! I am a princess and I will be spoken to like one. Now be off with you. I have no time for scruffy adventurers like yourself!
+1	line	Player	Uh...ok. Never mind then!
+1	action	end
+0	section	Using any item on Miazrqa
+1	line	Player	Look what I've got!
+1	line	Miazrqa	I'm pretty sure I don't want that.
+1	line	Player	Well it's mine and you can't have it anyway. So there!
+1	action	end
+0	section	Trying to climb the crumbled wall without the thieving level
+1	line	Miazrqa	Hey, what's that noise over there? Is someone there? Who's near my tower?
+1	line	Player	Uh...no...no, nothing to see here. It was just the...er...wind! Yes, the wind.
+1	box	It looks like you will need a Thieving level of 58 to climb over this wall without being seen.
+1	action	end
+0	section	Speaking to Rupert through the pipe
+1	cond	If the player hasn't spoken to Rupert before starting the quest:
+2	line	Player	Hello there!
+2	line	Drain pipe	I say! Where on Gielinor did that voice come from?
+2	line	Player	Uh...hello there! Can you hear me?
+2	line	Drain pipe	Why yes. Yes I can. My word. Is that...is that one of the gods? Guthix perhaps? Saradomin?
+2	line	Player	No, no. I'm not either of them.
+2	line	Drain pipe	Egad! You're not...Zamorak...are you? I mean, uh...begging your pardon of course, my Lord. No offence intended!
+2	line	Player	Ha ha! No, I'm speaking to you through the pipe here! I'm at the bottom of your tower.
+2	line	Drain pipe	Oh. Oh I see! Oh, yes. How clever! Remarkable idea! However did you think of that? Good show, old bean!
+2	line	Player	Who are you?
+2	line	Drain pipe	Rupert the Beard. At your service, old fruit.
+2	line	Player	Rupert the Beard?
+2	line	Drain pipe	Yes, old ogleroot! On account of my wonderfully long bearded chin, you see.
+2	line	Player	So what are you doing up there exactly? And how come you talk so strangely?
+2	line	Drain pipe	What am I doing? Well, I guess I'm stuck in a matter of speaking. Dear me, yes! I'm stuck. And I speak in the King's speech, I'll have you know.
+2	line	Player	Really? Which king?
+2	line	Drain pipe	Which K...? Why, THE King old spud! THE King! Only one worth mentioning in my opinion.
+2	line	Player	Hey, you're not related to Sir Tiffy by any chance are you?
+2	line	Drain pipe	What? That namby pamby nincompoop? Not on your nelly! More fluff in the ears than sense, that man!
+2	line	Player	I see. Well is there anything I can do to help you up there?
+2	line	Drain pipe	By Guthix, I know how you can help me!
+2	line	Player	Sure. What can I do?
+2	line	Miazrqa	Hey, what's that noise over there? Is someone there?
+2	line	Drain pipe	Ye gods! We can't talk like this anymore. You need to find a way up to speak to me privately, old boot!
+2	line	Player	Why? I don't understand what's going on!
+2	line	Drain pipe	That woman is a princess. She's holding me prisoner. If she sees you I will be in even more trouble and who knows what she'll do to you!
+2	line	Player	Right! Let me have a think, then!
+2	action	end
+1	cond	If the player has previously spoken to Rupert before starting the quest:
+2	line	Player	Hello there!
+2	line	Drain pipe	I say! Where on Gielinor did that voice come from?
+2	line	Player	Umm...it's me again. {player}. I'm speaking in the drain pipe, remember?
+2	line	Drain pipe	Drain pi...oh, yes! Of course! Well, hello again old cigar! How great to se...er...hear from you again.
+2	line	Player	I'm sure there must be something I can do to help you up there.
+2	line	Drain pipe	Hmm. Let me think now.
+2	line	Player	Sure. What can I do?
+2	line	Miazrqa	Hey, what's that noise over there? Is someone there?
+2	line	Player	Why? I don't understand what's going on!
+2	line	Drain pipe	That woman is a princess. She's holding me prisoner. If she sees you I will be in even more trouble and who knows what she'll do to you!
+2	line	Player	Right! Let me have a think, then!
+2	line	Player	I think I might have an idea!
+2	action	end
+0	section	Speaking with Miazrqa after first dialogue with Rupert
+1	line	Player	Excuse me?
+1	line	Miazrqa	You there! Young scrub! Was that you making all that noise back there? Well? Speak up now.
+1	line	Player	Noise? What noise? I didn't hear any noise.
+1	line	Miazrqa	Well I distinctly heard voices at least! In any case, keep away from my tower.
+1	line	Player	You're not very nice, are you?
+1	line	Miazrqa	I am a princess. I don't have to be nice.
+1	line	Player	I thought princesses were usually kind and loving and graceful?
+1	line	Miazrqa	Ha! This isn't a fairytale, you know. This is rea...well, it's life!
+1	line	Player	I see. Well I think I had better go then.
+1	line	Miazrqa	Yes, and stay away from my dwar...uh...tower!
+1	action	end
+0	section	Speaking to Rupert again
+1	line	Player	I think I might have an idea!
+1	line	Drain pipe	Jolly good show, old bean! What do you suggest?
+1	option	You could try and climb down.
+2	line	Player	You could try and climb down.
+2	line	Drain pipe	Climb down? What what what? It's miles! People are like little ants from up here...oh wait...no that's just a line of ants on the wall.
+2	line	Player	It's really not that far.
+2	line	Drain pipe	Tish, posh and nonsense! You and your gangly long legs might be fine, but we dwarves are of shorter, stockier breed, old toothbrush!
+2	line	Player	So you won't try it then?
+2	line	Drain pipe	Indeed, definitely and most indubitably not! Think of something else!
+2	line	Player	Right...
+2	action	end
+1	option	I could try and climb up.
+2	line	Player	I could try and climb up.
+2	line	Drain pipe	Hmm, a worthy endeavour I would say. Possibly with its merits. Yes, indeed. Now how will you get up here?
+2	option	I could try and climb the walls.
+3	line	Player	I could try and climb the walls.
+3	line	Drain pipe	I don't know if that would work, old trousers. These walls are made from very smooth and flat stone. Excellent workmanship. Simply excellent.
+3	line	Player	I'm glad you're able to admire the architecture, but you're still stuck up there!
+3	line	Drain pipe	Right you are, old pockets! Keep thinking! These are excellent ideas you're having!
+3	action	end
+2	option	Is there anything up there that can help?
+3	line	Player	Is there anything up there that can help?
+3	line	Drain pipe	Not really, old spoon. There's not much up here except for me and my beard. Ha ha!
+3	line	Player	Wait! That's it!
+3	line	Drain pipe	What's it, old banana?
+3	line	Player	I can't believe I'm going to say this, but...Rupert, Rupert, let down your beard!
+3	line	Drain pipe	Eh? Let down my beard? Have you lost it down there, old chum? Going a bit loopy?
+3	line	Player	No, I mean hang your beard down over the tower and I'll climb up it, ok?
+3	line	Drain pipe	Ah ha ha! Excellent idea, old tomato! Here it comes then!
+3	action	Rupert's beard is let down.
+3	action	end
+2	option	I can fly!
+3	line	Player	I can fly!
+3	line	Drain pipe	By Guthix and Saradomin, that's astounding! You are an absolute marvel! Can you really fly?
+3	line	Player	Well...er...no, sorry, I made that last bit up!
+3	line	Drain pipe	I see. Not very sporting in the circumstances, was it?
+3	line	Player	Umm, no I guess not. Sorry about that.
+3	action	end
+2	option	There must be something down here that might help.
+3	line	Player	There must be something down here that might help.
+3	line	Drain pipe	I'm afraid I have no idea! It's a long way down as I said, so I can't see much from way up here!
+3	line	Player	I'm telling you, it's really not that high.
+3	line	Drain pipe	Lies! Lies! Now can you see anything down there that might help, old chicken?
+3	line	Player	Not really, no.
+3	action	end
+2	option	I could ask the princess!
+3	line	Player	I could ask the princess!
+3	line	Drain pipe	Hang on, old underpants!...you're going to ask the princess to help you climb up this wall to see her prisoner.
+3	line	Player	You know, on second thought maybe that's not such a good idea after all.
+3	line	Drain pipe	No, indeed. Indeed, no.
+3	line	Player	Well, I could try and ask her to let you out, perhaps? You know, get her to listen to reason.
+3	line	Drain pipe	Reason, eh? Hmmm. Well you could give that a try.
+1	option	I could try speaking to the princess.
+2	line	Player	I could try speaking to the princess.
+2	line	Drain pipe	Well, I suppose it wouldn't hurt to try, old socks! What would you say?
+2	line	Player	Well, I could try and get her to listen to reason, I suppose.
+2	line	Drain pipe	Reason, eh? Hmmm. Well, you could give that a try.
+2	action	end
+1	option	I could kill the princess for you!
+2	line	Player	I could kill the princess for you!
+2	line	Drain pipe	What? Kill the princess?
+2	line	Player	Sure, she doesn't look so tough!
+2	line	Drain pipe	What ever has gotten into your head, old war wound? Kill the princess. No, no, no. We don't do that sort of thing round here.
+2	line	Player	But she's kidnapped you. Surely that makes her evil?
+2	line	Drain pipe	Well, yes of course. In a manner of speaking, yes. But...but that still doesn't give us the right to go around lopping people's heads off because they're not very nice!
+2	line	Drain pipe	No, there must be another way! Keep thinking!
+2	line	Player	Ok...
+2	line	Player	But it would have been fun though, wouldn't it? Haha!
+2	line	Drain pipe	Hmmm.
+2	line	Player	She would never have seen it coming! Blam!
+2	line	Drain pipe	Yes, I get the idea. Now be a sport and think of a better idea!
+2	line	Player	Right!
+2	action	end
+0	section	Speaking to Miazrqa about letting Rupert out before entering the tower
+1	line	Player	Pardon me...?
+1	line	Miazrqa	Yes? Please make it quick, I am waiting for someone.
+1	line	Player	Oh, really? Who are you waiting for? Maybe I've met them?
+1	line	Miazrqa	You think so? Ha! Although you'd most likely remember if you had met this person. If you must know, I am waiting for a relative of mine to arrive.
+1	line	Player	Oh, okay. Can I ask you something?
+1	line	Miazrqa	I suppose so.
+1	line	Player	I notice you have a dwarf in the tower here. I was wondering why he is locked in there?
+1	line	Miazrqa	You are a nosy young person! Well, if you must know, he's in there because I have caught him for someone.
+1	line	Player	Oh, who's that then?
+1	line	Miazrqa	I am not at liberty to say. In any case, this dwarf was caught spying and snooping and that sort of thing is not taken lightly.
+1	line	Player	But he seems like a very nice person to me. A bit odd perhaps, but couldn't you let him go?
+1	line	Miazrqa	No, I don't think so. I will be nicely rewarded for catching him.
+1	line	Player	Oh go on. Please?
+1	line	Miazrqa	Hmm, well as you asked nicely. Ok then.
+1	line	Player	Really?
+1	line	Miazrqa	No! Now please leave. You're annoying me!
+1	action	end
+0	section	Speaking to Rupert through the drain pipe after he let down his beard
+1	line	Player	Hello? Rupert?
+1	line	Drain pipe	Eh? What? Oh! You don't have to use that anymore, old spoon! Climb up to speak to me!
+1	line	Player	Climb up how?
+1	line	Drain pipe	Up my beard of course! It was your idea after all, old spinach.
+1	action	end
+0	section	Climbing up Rupert's beard
+1	box	You nimbly scale up the beard to the top of the tower.
+0	section	Speaking to Rupert in the tower
+1	line	Rupert the Beard	Aha! You made it. Well done, old sausage!
+1	line	Player	Yes, it was quite a climb, but you have a very strong beard.
+1	line	Rupert the Beard	Indeed I do. Indeed I do.
+1	line	Player	So, what can I help you with?
+1	line	Rupert the Beard	Ah! Straight to the point, eh, what? Good show old carrot, good show. Now let me explain.
+1	line	Rupert the Beard	I'm in a bit of a fix right now. You see, the princess down there has this horrible relative who happens to be a witch.
+1	line	Player	A witch? Let me guess, would this witch be her evil stepmother?
+1	line	Rupert the Beard	Stepmother? Ho! Good lord, no. No king in his right mind would marry a hag like that! No, this is her evil second-cousin, twice-removed.
+1	line	Player	I see. Go on.
+1	line	Rupert the Beard	Right, well a young gnome friend of mine by the name of Winkin recently disappeared whilst delivering ogleroots to the market in Draynor.
+1	line	Player	Really? What happened to him?
+1	line	Rupert the Beard	I don't know exactly, but someone told me he was last seen talking to a witch before he disappeared.
+1	line	Player	Ok, so how can I help?
+1	line	Rupert the Beard	My investigations brought me to our friend the princess down there, old pinata. She's related to this witch, as I mentioned. I was...you know...showing a bit of interest in her to get her to give me information.
+1	line	Player	And then what happened?
+1	line	Rupert the Beard	She invited me back to her 'tower', saying she would tell me all I wanted to know, and then as I walked in the door she slammed it shut behind me.
+1	line	Player	Goodness me! How rude!
+1	line	Rupert the Beard	Yes, indeed! Rude indeed! Then, as I was hammering on the door I heard a hissing sound and smelt something strange. The next thing I remember is waking up to find my armour gone!
+1	line	Rupert the Beard	That wench must have taken it!
+1	line	Player	Ok, let me go and talk to her for you, then.
+1	line	Rupert the Beard	Excellent! Good show, old spice! Off you go then.
+1	action	end
+0	section	Speaking to Rupert again
+1	line	Rupert the Beard	Ahh, you're back. Have you spoken to the princess yet, old mushroom?
+1	line	Player	Oh, no I haven't had a chance yet. I'll be back when I have.
+1	line	Rupert the Beard	Right you are then, old chestnut.
+1	action	end
+0	section	Attempting to leave the tower through the trapdoor
+1	box	The trapdoor is locked. You can hear a clinking sound as you pull on it. You figure it must be connected to a mechanism of some sort through the tower.
+1	action	end
+0	section	Climbing down Rupert's beard
+1	box	You nimbly scale back down the beard to the floor below.
+0	section	Looking for Miazrqa's pendant
+1	line	Player	Pardon me, your ladyship.
+1	line	Miazrqa	Ah! What nice manners. It's so hard to find decently mannered young people these days. My name is Princess Miazrqa.
+1	line	Player	Pleased to meet you, Princess Miarz... er... Mizaz... Miquipzi... Marzipan?
+1	line	Miazrqa	Miazrqa. With a silent Q.
+1	option	That's an unusual name. Where is it from?
+2	line	Player	That's an unusual name. Where is it from?
+2	line	Miazrqa	My birth certificate. Now. how can I be of help?
+2	action	continue
+1	option	I see there is an embarrassed-looking dwarf...
+2	line	Player	I see there is an embarrassed-looking dwarf in the tower there.
+2	line	Miazrqa	Yes, that's right. I'm waiting for him to be collected by someone.
+2	option	Your first-cousin, once removed?
+3	line	Player	Your first-cousin, once removed?
+3	line	Miazrqa	No. You shouldn't guess answers like that. It's not very becoming. She is my second-cousin, twice removed and she is also a very powerful witch who could turn you into something nasty!
+3	line	Player	Gosh! Sorry, please continue.
+3	line	Miazrqa	Now as I was saying, my second-cousin, twice-removed is coming to collect the dwarf. She will find out why he's been snooping around. She has most...persuasive methods.
+3	line	Player	Yes, that's actually why I came to speak with you. I was wondering if you couldn't let Rupert go? He's a nice fellow and I can't think he'd have done anything wrong.
+3	line	Miazrqa	Ha! That won't matter to my cousin. She values her privacy above all else, you see.
+3	line	Player	Surely there must be something that will change your mind? Is there anything you want?
+3	line	Miazrqa	Hmmm...well I suppose there is something you can do for me that might make me change my mind.
+3	line	Player	Ok, what's that?
+3	line	Miazrqa	I was at my second-cousin's house just the other day when I suddenly dropped a very valuable pendant that I was wearing. The chain must have broken, you see.
+3	line	Player	Ok, go on.
+3	line	Miazrqa	Well, no sooner had it touched the ground when all of a sudden a mouse ran out from a hole in the wall. It took my pendant in its teeth and disappeared back inside its hole.
+3	line	Miazrqa	As I'm sure you will believe, I was most upset as the pendant was a gift from my mother. I simply must get it back somehow.
+3	line	Player	So you would like me to find it for you?
+3	line	Miazrqa	Oh, yes please! It means so much to me. If you are able to find the pendant for me, I will let your dwarf friend go.
+3	line	Player	Very well. I will find it for you.
+3	option	Where is your second-cousin's house?
+4	line	Player	Where is your second-cousin's house?
+4	line	Miazrqa	It's not far to the west of here, in Taverley village. It has a beautiful long garden - you can't miss it!
+4	line	Player	Hey! I do know that house! I rescued some little kid's ball from there!
+4	line	Miazrqa	That was you? Oh, my cousin was absolutely furious when she found out about that! She went on about it for ages and even made her hair turn a quite ghastly green colour!
+4	line	Player	Oh dear.
+4	line	Miazrqa	Well I suggest you be extra careful when you look for my pendant then.
+4	action	previous
+3	option	What does your pendant look like?
+4	line	Player	What does your pendant look like?
+4	line	Miazrqa	It's a lovely gold pendant.
+4	line	Player	Is it particularly valuable?
+4	line	Miazrqa	Only to me really. It's not worth much and isn't magical, but it has a lot of sentimental value. It was my mother's pendant. She gave it to me on my tenth birthday.
+4	action	previous
+3	option	Where are you the princess of exactly?
+4	line	Player	Where are you the princess of exactly?
+4	line	Miazrqa	I am the daughter of a great and powerful king. In a land far, far away.
+4	line	Player	How far, exactly?
+4	line	Miazrqa	Far, far.
+4	line	Player	Oh. What's the place called?
+4	line	Miazrqa	Asgarnia.
+4	line	Player	Asgarnia? Aren't we in Asgarnia?
+4	line	Miazrqa	Well...yes. I suppose, but that doesn't mean it's not far, far away from somewhere else.
+4	line	Player	Uh...I see.
+4	line	Miazrqa	I am the great niece of King Vallance himself.
+4	line	Player	How impressive!
+4	line	Miazrqa	Yes, it is, isn't it? Now was there anything else?
+4	action	previous
+3	option	I need a key for the house.
+4	line	Player	I need a key for the house.
+4	cond	If the player doesn't own the Door key
+5	line	Miazrqa	Of course. You may have one of my spare keys.
+5	action	
+5	line	Player	Thanks very much.
+5	action	other
+4	cond	If the player already has the key
+5	line	Miazrqa	Don't be silly. You have one already in your bag. Goodness me, how ever will you find my pendant with a memory like that?
+5	line	Player	Ah, yes. Sorry.
+5	action	other
+3	option	I should be off, I think.
+4	line	Player	I should be off, I think.
+4	line	Miazrqa	Very well. Good luck with finding my pendant.
+4	action	end
+2	option	Your second-cousin, once removed?
+3	line	Player	Your second-cousin, once removed?
+3	line	Miazrqa	No. You shouldn't guess answers like that. It's not very becoming. She is my second-cousin, twice removed and she is also a very powerful witch who could turn you into something nasty!
+3	action	above
+2	option	Your first-cousin, twice removed?
+3	line	Player	Your first-cousin, twice removed?
+3	line	Miazrqa	No. You shouldn't guess answers like that. It's not very becoming. She is my second-cousin, twice removed and she is also a very powerful witch who could turn you into something nasty!
+3	action	above
+2	option	Your second-cousin, twice removed?
+3	line	Player	Your second-cousin, twice removed?
+3	line	Miazrqa	Why, yes! That was a very clever guess indeed! She's actually a very powerful witch. Now allow me to reward you in some way as I am feeling generous.
+3	line	Miazrqa	As I said, my cousin is a witch but she is also a lover of music. She has a lovely gramophone and she keeps a piano in her basement - why? I have no idea - but you may find it interesting to examine.
+3	line	Player	What's so special about it? I've seen pianos all over the place.
+3	line	Miazrqa	I don't really know. I know my cousin goes on about that piano a lot, but I've played on it many times and I can't figure out why she likes it so much.
+3	line	Player	I see. Thank you for that...er...useful knowledge.
+3	action	above
+0	section	Talking to Miazrqa if you walked away mid-dialogue
+1	line	Player	Please can you repeat that last bit? A flock of noisy birds flew overhead there and I couldn't hear you.
+1	line	Miazrqa	I see. How ghastly. Let me continue.
+1	line	Miazrqa	Now as I was saying, my second-cousin, twice-removed is coming to collect the dwarf. She will find out why he's been snooping around. She has most...persuasive methods.
+1	action	above
+0	section	Talking to Miazrqa again before leaving
+1	line	Player	I just have another question before I look for your pendant.
+1	line	Miazrqa	If you must, but you are wasting time.
+1	option	Where is your second-cousin's house?
+2	action	above
+1	option	What does your pendant look like?
+2	action	above
+1	option	Where are you the princess of exactly?
+2	action	above
+1	option	I need a key for the house.
+2	action	above
+1	option	I should be off, I think.
+0	section	Talking to Rupert before looking for Miazrqa's pendant
+1	line	Player	Hi Rupert.
+1	line	Rupert	Ah! Welcome back, old curtains! How did it go with the old princess down there? Did she agree to let me out?
+1	line	Player	Sort of. She's asked me to do something for her first.
+1	line	Rupert	Oh, right. What was it then, old parrot?
+1	line	Player	I have to find a gold pendant of hers that she lost in that witch's house in Taverley.
+1	line	Rupert	By all the gods! You have to go in there? You must be careful, {player}. She's a wily one that witch, from what I've heard. No doubt there's all sorts of weird magics over there!
+1	line	Player	Don't worry. I'll be careful. I've been in there once before, so I know what's there.
+1	line	Rupert	You've been in there? Goodness me! What did you see? Did you see a gnome in there anywhere?
+1	line	Player	I don't think so. I'm sure I would have remembered. I was looking for a ball for a boy who had lost it in the witch's garden.
+1	line	Rupert	Hmm, he was probably lucky that was all he lost with all that weird magic going on, eh?
+1	line	Player	Yes, quite. I'll see what I can find out though.
+1	line	Rupert	Ah! Good show, old kebab! I'll wait here for you. But don't be long. Who knows what that princess will do to me next!
+1	action	end
+0	section	Playing the correct tune at the piano
+1	box	Play an Upper E
+1	box	Play an Upper F
+1	box	Play an Upper E
+1	box	Play an Upper D
+1	box	Play an Upper C
+1	box	Play an A
+1	box	Play an E
+1	box	Play a G
+1	box	Play an A
+1	box	A compartment opens in the piano. It looks like you found the right tune.
+1	action	end
+0	section	Searching the piano
+1	box	You find what appears to be a To-Do list for the day, some sort of odd potion recipe and what can only be described as a shrunken vegetable of some sort.
+1	action	
+1	action	end
+0	section	Searching the piano again
+1	box	There are no more shrunken ogleroots in here. You'll have to find one somewhere else.
+0	section	Mixing the potions
+1	box	The potion swirls and steams within the vial. It looks almost as if it is trying to make itself smaller as you look at it...
+1	action	end
+0	section	Upon entering the room with the mouse hole
+1	box	You sense a strange magical aura around you as you enter this room.
+0	section	Drinking the shrink potion
+1	box	You drink the potion.
+1	line	Player	Nnnngh!
+1	action	end
+0	section	Taking the pendant
+1	box	You take the pendant. It shrinks in your hand as you touch it.
+0	section	Talking to Rupert the Beard before handing the pendant
+1	line	Player	Hi Rupert.
+1	line	Rupert the Beard	Ah! {player}, old pantaloons! Good to see you, good to see you. What news?
+1	line	Player	Princess Miazrqa has agreed to free you.
+1	line	Rupert the Beard	Princess Marzipan, eh? What a mouthful.
+1	line	Player	Miazrqa. It's a silent Q.
+1	line	Rupert the Beard	Ah, I see. Good show. Say, did you find out anything about my missing friend?
+1	line	Player	I did, I think. But it's not good news. The witch has your friend locked up in a cage, down under the house itself.
+1	line	Rupert the Beard	Good gods! That's awful! I won't have all this kidnapping nonsense! And to think we're supposed to be a civilised land!
+1	line	Player	What will you do?
+1	line	Rupert the Beard	I'll think of something. In the meantime, you still need to get me out of here. Maybe you should see if Miazrqa is ready to let me out.
+1	line	Player	Right. I'm on it!
+1	action	end
+0	section	Returning Miazrqa's pendant
+1	line	Player	I found your pendant, Princess Miazrqa!
+1	line	Miazrqa	Oh, how wonderful! I'm so grateful.
+1	line	Player	Umm, your second-cousin has some very strange...creatures she keeps.
+1	line	Miazrqa	Oh yes. Those are her little darlings. I shudder to think what she might do if something were to happen to any of them.
+1	line	Player	Uh... Really?
+1	line	Miazrqa	Oh yes. Why, only last month one of them got out for a wander and some horrid farmer attacked it with his ear!
+1	line	Player	With his ear?
+1	line	Miazrqa	Indeed! Tried to choke the poor thing with it. Anyway, my cousin went into a frightful rage and turned that wretched farmer into one of his own chickens. We had a lovely roast meal that day. Happy memories...
+1	line	Player	I think I feel a little ill...
+1	line	Miazrqa	Oh dear, I hope you're not coming down with something.
+1	line	Miazrqa	Now, can I have the pendant please?
+1	line	Player	Will you agree to let Rupert go free?
+1	line	Miazrqa	Of course. The pendant means more to me than anything.
+1	box	You hand over the pendant.
+1	box	The princess looks pleased...
+1	action	(Miazrqa unlocks the door.)
+1	box	(Sound of heavy footsteps!)
+1	line	Rupert the Beard	By Saradomin! My armour was on the stairs up there!
+1	line	Rupert the Beard	That's better!
+1	action	(Rupert comes out of the tower.)
+1	line	Rupert the Beard	FREEDOM!
+1	line	Rupert the Beard	Aha! Sweet freedom! It's good to be alive, old sweet shop! Thank you for freeing me, {player}.
+1	action	end
+0	section	Speaking with Rupert
+1	action	(Player automatically walks up to Rupert after the cutscene.)
+1	line	Rupert the Beard	Thank you, {player}. You've done a great service for me and all the dwarves and gnomes.
+1	line	Player	I'm just happy I could help...hey! What happened to your long beard? Where did it go?
+1	line	Rupert the Beard	Hah! Don't fret, old penny whistle! It's still here. The front of my armour was specially crafted to allow my beard to fold up inside. Do you see?
+1	line	Player	Oh yes! I can see it now. That's pretty clever!
+1	line	Rupert the Beard	Indeed it is, old cheese! Now allow me to reward you in some way. All I have is my armour, but you are welcome to take any piece of it that you wish.
+1	line	Player	Please could I have the helmet?
+1	line	Rupert the Beard	Of course, of course. Here you go, old pumpkin.
+1	action	
+1	line	Player	So what will you be doing now, Rupert?
+1	line	Rupert the Beard	Thanks to you I can carry on my investigations. Good show, old brussels sprout!
+1	line	Player	I'm glad I could help.
+1	action	end
+0	section	Miazrqa's unusual cousins
+1	line	Player	Princess Miazrqa, I found out what your cousin is up to.
+1	line	Miazrqa	Really? You know, I have always wondered. She's ever so secretive and never tells me anything. I was hoping she might tell me when I saw her next.
+1	line	Player	So you didn't know that she kidnaps poor defenceless gnomes?
+1	line	Miazrqa	What?! Never! That's absolutely awful! How could she? Oh, that's just so...so...mean!
+1	line	Player	I thought so too.
+1	line	Miazrqa	It's quite hard to believe. Do you have any proof?
+1	line	Player	Yes. There is a gnome in her basement right now!
+1	line	Miazrqa	How horrid! Well, when I see her I will tell her exactly what I think. Thank you for telling me all this, {player}.
+1	line	Player	You know, Rupert - the dwarf here - is trying to put a stop to what is going on. I am sure he could use your help.
+1	line	Miazrqa	Really? You may tell him that I will help him in any way I can.
+1	line	Player	Great! Thanks.
+1	action	end
+0	section	Rupert's response
+1	line	Player	Rupert, I told Miazrqa about what the witch was doing and she was horrified by it.
+1	line	Rupert the Beard	I'm not surprised, old kiwi. It's a pretty ghastly business with all this kidnapping gnomes and dwarves.
+1	line	Player	Yes. Miazrqa has said she would like to help you with your investigations and that you can use this tower as your base of operations if you want.
+1	line	Rupert the Beard	Really? That's just fantastic! You are certainly full of surprises, {player}. Good show!
+1	line	Player	Well, I had better be going for now. Good luck.
+1	line	Rupert the Beard	And to you, my friend. And to you.
+1	action	end
+0	section	Talking to Miazrqa again
+1	line	Miazrqa	Thanks again for finding my pendant. I felt so lost without it.
+1	line	Player	You're welcome. Goodbye.
+1	action	end
+0	section	Getting Sylas' magic bean
+0	section	Returning to Sylas
+1	line	Player	I managed to get Rupert's helmet for you.
+1	line	Sylas	Excellent, {player}! I'll take that as well. I hope all this work wasn't too difficult.
+1	action	
+1	line	Player	Difficult? You have no idea! There were huge creatures trying to eat me, other creatures trying to tear me apart, witches, gnomes in distress, princesses, and I had to deal with them all!
+1	line	Sylas	Goodness me! I'm glad I sent you instead of going myself.
+1	line	Player	What?
+1	line	Sylas	Er...I mean...I knew sending you was the right thing to do. I was sure you could handle anything that came up. Now then, the beans...
+1	line	Player	Yes, that's what all this was about wasn't it? Some beans! They must be worth a lot for this much trouble!
+1	line	Sylas	Actually, the beans are almost worthless.
+1	line	Player	Worthless? So why did I go to all of this trouble for you? I'm not particularly happy about that.
+1	line	Sylas	Calm down, my young, hot-headed friend. There was a good reason for getting these beans.
+1	line	Sylas	Now that you have proven yourself worthy of being a competent and trustworthy treasure collector, I can tell the real use for the beans.
+1	line	Sylas	As I said before, these beans are magical. There is a specially prepared mound of earth to the south-east of Taverley.
+1	line	Sylas	Plant the beans there and then be sure to water them well. You will need to have some knowledge of farming for this.
+1	line	Player	Ok, so then what do I do?
+1	line	Sylas	When the beans are planted and watered, they will grow into an enormous plant of some sort. I'm not sure what exactly. At the top of this plant is our prize.
+1	line	Player	Our prize? What exactly is this prize?
+1	line	Sylas	The ultimate collectible item, my dear friend. It is rumoured that in a land of clouds where none dare to tread lest they plummet to the earth, lies a goblin made of gold...
+1	line	Player	A golden goblin?
+1	line	Sylas	Yes. Yes, indeed! A golden goblin. Legend tells of a time when goblins discovered gold in an abandoned dwarf mine and began to mine and smelt it. What for, nobody knows. Something evil, I'd wager.
+1	line	Sylas	The goblins produced great smelting works, overseen by a particularly smart goblin with a head for business. Gubblebak was his name. He was shrewd, cunning and he loved gold...
+1	line	Sylas	He worked his fellow goblins day and night to produce more and more gold, until finally they could stand his hard labour no more and they mutinied.
+1	line	Player	They mutinied?
+1	line	Sylas	That's right. They turned on him. No-one is sure about the exact events, but somehow Gubblebak fell into one of the smelting pots of liquid gold.
+1	line	Player	That's horrible! Was he killed?
+1	line	Sylas	Well now, goblins are tough little creatures and he managed to somehow crawl out of the pot covered in hot, molten gold.
+1	line	Sylas	He was smart indeed, but even smart people do foolish things. He threw himself into a nearby water trough.
+1	line	Player	But surely that's what anyone would have done? Why is that a bad thing?
+1	line	Sylas	Ahh, well you see...when you take hot liquid metal and cool it instantly, it becomes rock hard straight away. That's how blacksmiths make their weapons and armour.
+1	line	Player	Oh, I see. So Gubblebak became hard as a rock?
+1	line	Sylas	That's right. And that's the way he stayed ever afterwards. So the legend says, at least. And the cloud area will be waiting for you when you have planted the beans to find this golden goblin.
+1	line	Player	So let me see if I have this straight.
+1	line	Player	I need to plant the beans in an earth mound south-east of here, water them, let them grow into some big plant and then climb the plant to get to a cloudy area, find a golden goblin and bring it back to you?
+1	line	Sylas	Exactly right! You've got it. Now did I mention about the giant?
+1	line	Player	The...giant?
+1	line	Sylas	Yes, that's right. The giant.
+1	line	Player	No, I'm pretty sure you didn't mention any giants! What giant? Now would be a good time to mention it if you were going to!
+1	line	Sylas	Oh right, sorry. Must have slipped my mind. There's a bit of a large-ish giant up there. Uh...shouldn't be anything to worry about. But...uh...I think he might have the goblin, you see.
+1	line	Player	So how exactly do I get the goblin then?
+1	line	Sylas	Well, you're probably going to have to kill him for it. But...but a big strong adventurer like yourself shouldn't have any trouble whatsoever with that, I'm sure!
+1	line	Sylas	Here are the beans as promised.
+1	action	
+1	line	Player	Ok then, to recap. I need to plant the beans over there, water them, let them grow into some big plant, climb the plant to get to a cloudy area, kill a giant, find a golden goblin and bring it back to you?
+1	line	Sylas	Oh, well done! You do pay attention! Good luck!
+1	line	Player	Thanks...I think I'm going to need it.
+1	action	end
+0	section	Asking Sylas about the bean again
+1	line	Sylas	So then. Do you want to run through what you need to do for me again?
+1	line	Player	Ok then, to recap: I need to plant the beans, water them, let them grow into some big plant, climb the plant to get to a cloudy area, kill a giant, find a golden goblin and bring it back to you?
+1	line	Sylas	Oh, well done! You do pay attention! Good luck!
+1	action	end
+0	section	The final battle
+0	section	Reading the signpost next to the Earth Mound
+1	box	There is more writing on the sign. It reads: 'This earth mound has been magically prepared. Please keep off. Farming strictly prohibited. You have been warned!'
+1	action	end
+0	section	Watering the mound before planting the bean
+1	box	You succeed in making the ground a little muddy...but not much else.
+0	section	Planting the bean in the Earth Mound
+1	box	You plant the beans in the dry ground. Perhaps you should give them some water as well.
+0	section	Watering the Bean Mound
+1	box	You sense something about to happen...
+1	action	(Player waters the soil and it immediately grows into a giant beanstalk.)
+1	line	Player	Woah!
+1	action	(Player performs Jump for Joy emote.)
+0	section	Talking to Sylas after growing the beanstalk
+1	line	Player	I've grown the beans into a huge stalk, as you asked. What am I supposed to do now?
+1	line	Sylas	Hmm, have you climbed up the stalk yet?
+1	option	Yes.
+2	line	Player	Yes.
+2	line	Sylas	Very well. Did you find the giant?
+2	option	Yes.
+3	line	Player	Yes.
+3	line	Sylas	Right then. Did you defeat him and find the golden goblin?
+3	option	Yes.
+4	line	Player	Yes.
+4	line	Sylas	Excellent! Well done. Now bring me the golden goblin and we're almost done.
+4	line	Player	Umm...what happens if I forget to pick up the golden goblin after defeating the giant and leave?
+4	line	Sylas	Well, I expect it will still be waiting up there for you when you go back up. It's highly unlikely anyone would risk going up there to steal it.
+4	line	Player	Ok, thanks.
+4	action	end
+3	option	No.
+4	line	Player	No.
+4	line	Sylas	Right then, that's your next task. You will need to defeat that giant to get the golden goblin from him.
+4	action	end
+2	option	No.
+3	line	Player	No.
+3	line	Sylas	He wasn't there? This is highly irregular. Are you sure you looked properly? I expect he'd be hard to miss.
+3	line	Player	I'll go and have another look.
+3	action	end
+1	option	No.
+2	line	Player	No.
+2	line	Sylas	Right, then you will need to climb the stalk and find the golden goblin for me.
+2	line	Player	Where can I find it?
+2	line	Sylas	I think a big giant has it at the top of the stalk. You will need to get it from him.
+2	line	Player	Right. I'm on my way.
+2	action	end
+0	section	The battle with Glod
+1	cond	Early during fight, only happens once:
+2	line	Glod	Gods, give Glod strength!
+2	box	Glod appears to have more Strength and Attack power than before!
+2	line	Glod	You wouldn't like Glod when Glod angry!
+2	line	Glod	Glod bash!
+2	line	Glod	Glod smash!
+2	line	Glod	Stupid clouds make Glod angry!
+2	line	Glod	Grind your bones!
+2	line	Glod	Why everyone attack Glod?
+1	cond	(During an attack)
+2	line	Glod	Flee, pesky mortal!
+2	box	At Glod's cry you are forced to run away!
+2	action	end
+2	line	Glod	You puny human. Come to Glod!
+2	box	You are enraged by Glod's taunts and forced to charge towards him to fight!
+2	action	end
+2	line	Glod	GLOD SMASH!
+2	box	Your prayer is drained by Glod's attack!
+2	action	end
+1	cond	At low Hitpoints:
+2	line	Glod	Glod not die so easily!
+2	box	Gold heals himself slightly.
+0	section	Speaking to Sylas after defeating Glod
+1	line	Player	Sylas! I found the golden goblin!
+1	line	Sylas	Excellent work, Player! Now, that giant will likely have friends. It is too dangerous to leave that stalk up there like that.
+1	line	Player	Ok, so what should we do?
+1	line	Sylas	First, let me take that goblin from you. Next we need to cut down that beanstalk as soon as possible. I hope you're a good woodcutter!
+1	line	Sylas	Find an axe. Any axe should do. Then cut down that stalk as soon as you can before another giant finds out what you have done and comes for us!
+1	line	Player	Right!
+1	action	end
+0	section	Asking Sylas how to cut down the stock
+1	line	Player	Can you remind me what I am doing now?
+1	line	Sylas	You've forgotten already? Did you get hit on the head by that giant? Do you have amnesia?
+1	line	Player	No, I just can't remember what I am supposed to do.
+1	line	Sylas	I see.
+1	line	Sylas	Find an axe. Any axe should do. Then cut down that stalk as soon as you can before another giant finds out what you have done and comes for us!
+1	line	Player	Right!
+1	action	end
+0	section	Finishing the quest
+0	section	Trying to climb back up
+1	box	You've given the Golden Goblin to Sylas already. You don't think going back up there would be prudent!
+1	action	end
+0	section	Trying to chop down the stalk without an axe
+1	box	You will need an axe to cut down the beanstalk.
+0	section	Chopping the beanstalk without shrinking it
+1	box	The beanstalk is too thick for you to cut through. Perhaps there is a way of making it thinner?
+1	action	end
+0	section	Shrinking the beanstalk
+1	box	You sense something about to happen...
+1	action	(Player pours the shrinking potion on the beanstalk.)
+1	line	Player	Cool!
+1	action	(Player performs Laugh emote.)
+0	section	Chopping down the beanstalk
+1	box	You attempt to cut the beanstalk down...
+1	line	Player	Timber!
+1	action	(Player chops down the stalk.)
+1	line	Player	Yes!
+1	action	(Player performs Dance emote.)
+0	section	Using axe on the stalk after it's chopped
+1	box	You have already cut the beanstalk down.
+0	section	Using any item besides axe on the stalk
+1	box	You decide that doing that would not be the most prudent of actions.
+0	section	Finishing up
+1	line	Sylas	Have you cut down the stalk?
+1	line	Player	Yes, it's done.
+1	line	Sylas	Good work, {player}! At last we can relax. We've completed our task and you have done me a great service!
+1	line	Player	I'm glad I could help.
+1	line	Sylas	Now, let me reward you. You may have wondered what possible use I could have had for Rupert's helmet.
+1	line	Player	It did indeed seem like an odd item to look for.
+1	line	Sylas	Ah, yes! However, tucked inside the helmet is a tiny bottle with a very special potion. It was made by a witch, here in Taverley, but Rupert must have found it.
+1	line	Sylas	Not knowing what the potion was, he simply tucked it away in his helmet.
+1	line	Player	Not more potions?! I've had enough of potions for now.
+1	line	Sylas	Relax, my friend. This potion is almost harmless. It is actually a particularly strong hair-tonic.
+1	line	Player	Oh! Well, that would explain Rupert's beard then.
+1	line	Sylas	Yes, indeed! I also imagine poor Rupert never understood why his beard grew so alarmingly fast. Poor lad.
+1	line	Sylas	Anyway, I have removed the potion now and you may keep the helmet along with your rewards. Don't worry, it's quite harmless and the helmet should help you in your adventures.
+1	action	
+1	action	end
+0	section	Talking to Sylas without a free inventory space
+1	line	Sylas	Have you cut down the stalk?
+1	line	Player	Yes, it's done.
+1	line	Sylas	Great work, {player}. Now, I have something for you, but you're going to need a space in your inventory. Speak to me again when you have made some room.
+1	action	end

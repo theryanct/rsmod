@@ -8,6 +8,8 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.poison.curePoison
 import org.rsmod.api.player.poison.cureVenom
@@ -28,6 +30,8 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
+import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.enums.EnumTypeList
 import org.rsmod.game.type.interf.IfEvent
@@ -78,6 +82,7 @@ constructor(
     private val spells: MagicSpellRegistry,
     private val enumTypes: EnumTypeList,
     private val structTypes: StructTypeList,
+    private val diaries: AchievementDiaries,
 ) :
     PluginScript() {
     override fun ScriptContext.startup() {
@@ -370,6 +375,8 @@ constructor(
     private fun ProtectedAccess.enterPortal(dest: String) {
         val coords = PohFurnitureData.destinations.getValue(dest).coords
         telejump(coords)
+        // Morytania Hard: "Enter the Kharyrll Portal in your POH."
+        if (dest == "kharyrll") diaries.complete(player, DiaryTask.MorytaniaKharyrll)
     }
 
     private fun ProtectedAccess.light(loc: BoundLocInfo, unlit: String, lit: String) {
@@ -395,7 +402,14 @@ constructor(
 
 /** Item lists per furniture loc, from the OSRS Wiki tables. */
 internal object PohFurnitureData {
-    class Destination(val coords: CoordGrid, val level: Int, val xp: Double, val runes: List<Pair<String, Int>>)
+    /** [quest]: the spell's quest requirement, also needed to direct the portal (Wiki). */
+    class Destination(
+        val coords: CoordGrid,
+        val level: Int,
+        val xp: Double,
+        val runes: List<Pair<String, Int>>,
+        val quest: (() -> QuestDef)? = null,
+    )
 
     private val larderItems =
         listOf(
@@ -475,11 +489,15 @@ internal object PohFurnitureData {
                 Destination(CoordGrid(2662, 3305), 51, 305.0, listOf("lawrune" to 200, "waterrune" to 200)),
             "yanille" to
                 Destination(CoordGrid(2546, 3114, 2), 58, 340.0, listOf("lawrune" to 200, "earthrune" to 200)),
+            // Wiki "Kharyrll Teleport": Magic 66, 2 law + 1 blood (x100), 76 xp (x5), Desert Treasure;
+            // the portal doesn't need the Ancient spellbook. Lands at the spell's tile (3494,3473).
+            "kharyrll" to
+                Destination(CoordGrid(3494, 3473), 66, 380.0, listOf("lawrune" to 200, "bloodrune" to 100), quest = { DESERT_TREASURE }),
         )
 
     /** Saved destination ids (1-based, never reorder). */
     val destinationOrder: List<String> =
-        listOf("varrock", "lumbridge", "falador", "camelot", "ardougne", "yanille")
+        listOf("varrock", "lumbridge", "falador", "camelot", "ardougne", "yanille", "kharyrll")
 
     /** Portal frame tier (1 teak, 2 mahogany, 3 marble) -> loc family. */
     val frames: List<String> = listOf("teak", "mag", "marble")

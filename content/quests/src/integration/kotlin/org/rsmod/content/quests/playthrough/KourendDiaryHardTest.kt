@@ -170,6 +170,15 @@ class KourendDiaryHardTest {
     }
 
     @Test
+    fun GameTestState.`38 elite - defeat skotizo`() = task(KourendHardScript::class) {
+        npcKilled("cata_boss", at = SKOTIZO, scripted = true) // no world spawn: the lair spawns him on entry
+        server("Kourend task varps == QH bit 38 only") { p ->
+            assertEquals(1L shl 38, AchievementDiaries().taskBits(p, DiaryRegion.Kourend), "bits")
+        }
+        expectVarbit("kourend_elite_count", 1)
+    }
+
+    @Test
     fun GameTestState.`elise gives rada's blessing 3 after the medium claim`() =
         task(KourendEasyScript::class, KourendMediumScript::class, KourendHardScript::class) {
             setVarp("kourend_achievement_diary", ALL_EASY_MEDIUM_HARD1)
@@ -207,6 +216,8 @@ class KourendDiaryHardTest {
         val KHALED = CoordGrid(28 * 64 + 54, 58 * 64 + 42, 0)
         /** Quest Helper KourendHard's killWyrm step. */
         val WYRM = CoordGrid(1282, 10189, 0)
+        /** Skotizo's lair (specs/skotizo.toml spawn). */
+        val SKOTIZO = CoordGrid(2271, 5661, 0)
         val ELISE = CoordGrid(1648, 3665, 0)
         /** QH KourendEasy bits 1-12, Medium 13-25, Hard 26-31 (varp 1) and 0-3 (varp 2). */
         const val ALL_EASY_MEDIUM_HARD1 = 0x3FFFFFE or (0x3F shl 26)

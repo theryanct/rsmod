@@ -84,4 +84,29 @@ class FollowersBlockTest {
             assertFalse(deps.followers.has(again, "dog"))
         }
     }
+
+    /**
+     * Regression (DttD's Zanik, runs 48091354743 / 48104549006 step 77): the playthrough runner's
+     * state-change relog logs back in on the SAME slot. A persistent follower must come back then
+     * too, twice in a row, and the old npc must not linger for the logged-out player object.
+     */
+    @Test
+    fun GameTestState.`a persistent follower comes back after a same-slot relog`() {
+        resetQuestTalk()
+        val scripts = arrayOf(TempSpawnsScript::class, FollowersScript::class)
+        runInjectedGameTest(Deps::class, null, *scripts) { deps ->
+            val dog = npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }
+            deps.followers.persist("dog", dog) { true }
+            val before = deps.followers.start(player, "dog", dog)
+            repeat(2) { round ->
+                val loaded = relog()
+                advance(ticks = 2)
+                assertFalse(before.isSlotAssigned, "round $round: the old follower went with the logout")
+                val after = deps.followers.active(loaded, "dog")
+                assertTrue(after != null && after.isSlotAssigned, "round $round: back for the same-slot login")
+                assertEquals(NpcMode.PlayerFollow, after!!.mode, "round $round: and following")
+                assertSame(after, deps.registry.current(loaded), "round $round: re-registered")
+            }
+        }
+    }
 }

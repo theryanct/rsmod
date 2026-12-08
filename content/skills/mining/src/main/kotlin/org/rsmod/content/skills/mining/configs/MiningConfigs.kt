@@ -74,6 +74,10 @@ internal object MiningLocs : LocReferences() {
 
     val rocks1 = find("rocks1")
     val rocks2 = find("rocks2")
+    val sulphur_rock_01 = find("sulphur_rock_01")
+    val sulphur_rock_02 = find("sulphur_rock_02")
+    val sulphur_rock_03 = find("sulphur_rock_03")
+    val sulphur_soil = find("sulphur_dugupsoil_1")
     val rocks3 = find("rocks3")
     val prif_rocks1_empty = find("prif_mine_rocks1_empty")
 
@@ -92,6 +96,9 @@ internal object MiningObjs : ObjReferences() {
     val dragon_pickaxe = find("dragon_pickaxe")
 
     val copper_ore = find("copper_ore")
+    val volcanic_sulphur = find("lovakengj_sulphur")
+    val gas_mask = find("gasmask")
+    val face_mask = find("slayer_facemask")
     val tin_ore = find("tin_ore")
     val clay = find("clay")
     val iron_ore = find("iron_ore")
@@ -186,6 +193,13 @@ internal object MiningRocks : LocEditor() {
         rock(mining_locs.adamantiterock2, mining_locs.rocks2, adamantite)
         rock(mining_locs.runiterock1, mining_locs.rocks1, runite)
         rock(mining_locs.runiterock2, mining_locs.rocks2, runite)
+        // Lovakengj volcanic sulphur (Wiki "Volcanic sulphur (rock)": 42, 35 xp, respawn 25.2 s;
+        // chart ~39.45% at 1 .. ~86.33% at 99 -> 101/221 of 256). Only `sulphur_rock_03` is placed;
+        // the dug-up soil stands in while it respawns (authored: no depleted rock in the cache).
+        val sulphur = Rock(mining_objs.volcanic_sulphur, level = 42, xp = 35.0, 101, 221, respawn = 42)
+        rock(mining_locs.sulphur_rock_01, mining_locs.sulphur_soil, sulphur)
+        rock(mining_locs.sulphur_rock_02, mining_locs.sulphur_soil, sulphur)
+        rock(mining_locs.sulphur_rock_03, mining_locs.sulphur_soil, sulphur)
         // Prifddinas mine: same ores (cache categories match), one shared empty rock.
         rock(mining_locs.prif_silverrock1, mining_locs.prif_rocks1_empty, silver)
         rock(mining_locs.prif_goldrock1, mining_locs.prif_rocks1_empty, gold)

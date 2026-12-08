@@ -4,12 +4,14 @@ import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.ui.IfOverlayButtonT
 import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.spells.runes.combo.ComboRuneRepository
 import org.rsmod.api.spells.runes.combo.ComboRuneScript
 import org.rsmod.api.spells.runes.compact.CompactRuneRepository
@@ -37,9 +39,37 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class EnchantCastTest {
-    class Deps @Inject constructor()
+    class Deps @Inject constructor(val registry: MagicSpellRegistry)
+
+    private lateinit var injected: Deps
 
     private class Cast(val bus: EventBus, val spell: Component, val inv: Component)
+
+    /**
+     * Every spell the spellbooks list, and the jewellery enchants in the "Jewellery Enchantments"
+     * folder's sub-list (an unnamed enum the walk over `spellbooks` never reaches), is a registered
+     * spell: an unregistered one makes every cast a silent no-op.
+     */
+    @Test
+    fun GameTestState.`every spellbook entry and jewellery enchant is a registered spell`() =
+        runSpellTest { _ ->
+            val registry = injected.registry
+            val enums = cacheTypes.enums
+            val books = enums.values.first { it.internalName == "spellbooks" }
+            val missing = mutableListOf<String>()
+            for (book in books.primitiveMap.values) {
+                val spells = enums.getValue(book as Int)
+                for (id in spells.primitiveMap.values) {
+                    val obj = cacheTypes.objs[id as Int] ?: continue
+                    if (registry.getObjSpell(obj) == null) missing += obj.internalName
+                }
+            }
+            for (level in 1..7) {
+                val name = ENCHANT_NAMES[level - 1]
+                if (registry.getObjSpell(obj(name)) == null) missing += name
+            }
+            assertTrue(missing.isEmpty()) { "unregistered spells: $missing" }
+        }
 
     @Test
     fun GameTestState.`lvl-1 enchant turns a sapphire ring into a ring of recoil`() =
@@ -106,7 +136,8 @@ class EnchantCastTest {
             StaffSubstituteScript::class,
             RuneSubstituteScript::class,
             UnlimitedRuneScript::class,
-        ) {
+        ) { deps ->
+            injected = deps
             body(cast)
         }
     }
@@ -125,5 +156,17 @@ class EnchantCastTest {
 
     private companion object {
         val TILE = CoordGrid(0, 50, 50, 0, 0)
+
+        /** The "Jewellery Enchantments" sub-list (obj.sym names). */
+        val ENCHANT_NAMES =
+            listOf(
+                "07_enchant_amulet_lvl1",
+                "27_enchant_amulet_lvl2",
+                "49_enchant_amulet_lvl3",
+                "57_enchant_amulet_lvl4",
+                "68_enchant_amulet_lvl5",
+                "87_enchant_amulet_lvl6",
+                "93_enchant_amulet_lvl7",
+            )
     }
 }
