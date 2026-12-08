@@ -25341,6 +25341,9 @@ examine = 'I can see fish swimming in the water.'
 [[config]]
 npc = 'fris_troll_king_true'
 examine = 'An impressive-looking troll.'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'fris_baby_troll_lowxp'
