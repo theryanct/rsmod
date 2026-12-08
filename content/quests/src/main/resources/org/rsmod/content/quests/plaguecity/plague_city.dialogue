@@ -247,6 +247,7 @@
 1	box	You climb down through the manhole.
 1	action	end
 0	section	Opening manhole cover
+1	box	You pull back the manhole cover.
 0	section	Closing manhole cover
 0	section	Opening doors to leave West Ardougne
 0	section	Talking to Men and Women in West Ardougne
