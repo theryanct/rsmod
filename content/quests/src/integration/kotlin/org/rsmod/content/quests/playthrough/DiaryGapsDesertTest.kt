@@ -36,6 +36,7 @@ class DiaryGapsDesertTest {
     @Test
     fun GameTestState.`15 stealing a feather from the desert phoenix`() = task(TheGolem::class) {
         setLevel("thieving", 99)
+        pinRandom(0) // the grab roll (statRandom): 0 succeeds (99 still fails ~6%)
         npcOp("golem_phoenix", "Grab-feather", at = PHOENIX, expectDialogue = false)
         idle(2)
         expectCarrying("golem_phoenixfeather")
