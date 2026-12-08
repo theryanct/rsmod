@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.mta
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -165,6 +166,7 @@ constructor(private val names: NameMapping, private val objTypes: ObjTypeList) :
         }
         access.invDel(player.inv, MtaObjs.coins, BOOK_PRICE)
         access.invAdd(player.inv, book)
+        access.publish(CollectionLogObtained(player, book.id))
         chatNpc(neutral, "Thank you.")
         return true
     }
@@ -258,7 +260,9 @@ constructor(private val names: NameMapping, private val objTypes: ObjTypeList) :
             return
         }
         if (!pay(reward, 1)) return
-        invAdd(inv, obj(reward.obj))
+        val bought = obj(reward.obj)
+        invAdd(inv, bought)
+        publish(CollectionLogObtained(player, bought.id))
     }
 
     private fun ProtectedAccess.buyItems(reward: MtaReward, wanted: Int) {
@@ -296,6 +300,7 @@ constructor(private val names: NameMapping, private val objTypes: ObjTypeList) :
         } else {
             invAdd(inv, type, affordable)
         }
+        publish(CollectionLogObtained(player, type.id, affordable))
     }
 
     /** Spends [count] x [reward] if the points cover it; otherwise says so. */
