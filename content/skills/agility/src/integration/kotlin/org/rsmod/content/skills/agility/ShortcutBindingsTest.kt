@@ -283,7 +283,6 @@ class ShortcutBindingsTest {
                 "wild_cave_agility_jump" to "Revenant Caves pillars: per-pillar landing tiles",
                 "grimstone_shortcut" to "Grimstone ledges: landing tiles",
                 "fairy_sc_juttingwall" to "Zanaris jutting walls (46 / 66): landing tiles",
-                "archeuus_runestone_shortcut_boulder" to "dense essence boulder: single loc",
                 "archeuus_runestone_shortcut_grey_shortcut_north" to "dense essence north: single loc",
             )
 
