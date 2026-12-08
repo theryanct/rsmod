@@ -204,7 +204,9 @@ class FremennikIslesPlaythroughTest {
         idle(5)
         expectVarbit("fris_m_b3", 1)
         expectCarrying("rope", 4)
-        // A repaired bridge crosses to the northern isle.
+        // A repaired bridge crosses to the northern isle: the landing is past its paired north
+        // end (map: 7 tiles north), which the test world only has once placed.
+        placeLoc("frisb_bridge_3_n", BRIDGE_3.translateZ(7))
         locOp("frisb_bridge_3_s", "Walk-across", near = BRIDGE_3)
         server("crossed north of bridge 3") { p ->
             check(p.coords.z > BRIDGE_3.z + 1) { "still south of the bridge at ${p.coords}" }
