@@ -261,6 +261,23 @@ constructor(
             here.z in 3075..3109) {
             diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = 1, parts = 5)
         }
+        // Desert Hard: "Create a Mithril Platebody in Nardah." (authored town bounds, 3395-3450 x
+        // 2880-2935; its anvil is in the westernmost building).
+        if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in 3395..3450 && here.z in 2880..2935) {
+            diaries.complete(player, DiaryTask.DesertNardahPlatebody)
+        }
+        // Varrock Elite: "Smith and fletch ten rune darts within Varrock." Part 0: rune dart tips
+        // smithed at Varrock's west anvils (Quest Helper VarrockElite's anvil zone, 3185-3190 x
+        // 3420-3427); Fletching's darts in Varrock are part 1.
+        if (productType.internalName == "rune_dart_tip" && here.level == 0 && here.x in 3185..3190 && here.z in 3420..3427) {
+            diaries.progressPart(player, DiaryTask.VarrockRuneDarts, part = 0, parts = 2)
+        }
+        // Lumbridge & Draynor Elite: "Smith an Adamant platebody down Draynor sewer." (Quest Helper
+        // LumbridgeElite's draySewer zone, 3077-3132 x 9641-9699; the anvil at 3112,9689)
+        if (product.id == AnvilObjs.adamant_platebody.id && here.level == 0 && here.x in 3077..3132 &&
+            here.z in 9641..9699) {
+            diaries.complete(player, DiaryTask.LumbAdamantPlatebody)
+        }
         // Falador Easy: "Smith some Blurite Limbs on Doric's anvil." (his house north of Falador).
         if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
             diaries.complete(player, DiaryTask.FaladorBluriteLimbs)

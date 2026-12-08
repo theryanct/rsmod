@@ -263,8 +263,8 @@ internal object PyramidObjs : ObjReferences() {
     val coins = find("coins")
 
     /** Pyramid Plunder artefacts and Simon's prices (Wiki "Simon Templeton"). */
-    val artefacts: Map<ObjType, Int> =
-        linkedMapOf(
+    private val artefactsPairs =
+        listOf(
             find("ntk_ivory_comb") to 50,
             find("ntk_scarab_pottery") to 75,
             find("ntk_statuette_pottery") to 100,
@@ -276,13 +276,19 @@ internal object PyramidObjs : ObjReferences() {
             find("ntk_statuette_gold") to 1_250,
         )
 
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val artefacts: Map<ObjType, Int> by lazy { artefactsPairs.toMap() }
+
     /** Their banknotes (sold through dialogue once Desert Easy is done). */
-    val notes: Map<ObjType, ObjType> =
+    private val notePairs =
         listOf(
             "ntk_ivory_comb", "ntk_scarab_pottery", "ntk_statuette_pottery", "ntk_seal_stone",
             "ntk_scarab_stone", "ntk_statuette_stone", "ntk_seal_gold", "ntk_scarab_gold",
             "ntk_statuette_gold",
-        ).associate { find(it) to find("cert_$it") }
+        ).map { find(it) to find("cert_$it") }
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val notes: Map<ObjType, ObjType> by lazy { notePairs.toMap() }
 }
 
 internal object PyramidNpcs : NpcReferences() {

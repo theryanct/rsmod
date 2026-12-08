@@ -278,6 +278,11 @@ constructor(
         if (recipe.station == Station.Furnace && recipe.product == "tiara" && c.x in 2600..2640 && c.z in 3650..3690) {
             diaries.complete(player, DiaryTask.FremennikTiara)
         }
+        // Morytania Elite: "Craft a Black dragonhide body in Canifis bank." (Quest Helper canifisBank
+        // 3509-3514, 3476-3483).
+        if (recipe.product == "black_dragonhide_body" && c.level == 0 && c.x in 3509..3514 && c.z in 3476..3483) {
+            diaries.complete(player, DiaryTask.MorytaniaBlackDhideBody)
+        }
         if (recipe.station == Station.Oven && recipe.product == "bowl_empty" && c.x in 3077..3090 && c.z in 3402..3414) {
             diaries.complete(player, DiaryTask.VarrockBowl)
         }

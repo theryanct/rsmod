@@ -340,11 +340,11 @@ coords = '0_37_59_29_29'
 
 [[spawn]]
 npc = 'frisd_fishmerchant'
-coords = '0_37_59_49_37'
+coords = '0_37_59_50_37'
 
 [[spawn]]
 npc = 'frisd_cook'
-coords = '0_37_59_49_37'
+coords = '0_37_59_49_40'
 
 [[spawn]]
 npc = 'fairy2_repair_2ops'

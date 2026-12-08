@@ -147,6 +147,12 @@ internal object DiaryVarBits : VarBitReferences() {
     val morytania_med_count = find("morytania_med_count")
     val morytania_medium_complete = find("morytania_diary_medium_complete")
     val morytania_medium_reward = find("morytania_medium_reward")
+    val morytania_hard_count = find("morytania_hard_count")
+    val morytania_hard_complete = find("morytania_diary_hard_complete")
+    val morytania_hard_reward = find("morytania_hard_reward")
+    val morytania_elite_count = find("morytania_elite_count")
+    val morytania_elite_complete = find("morytania_diary_elite_complete")
+    val morytania_elite_reward = find("morytania_elite_reward")
     val desert_started = find("started_desert_diary")
     val desert_easy_count = find("desert_easy_count")
     val desert_easy_complete = find("desert_diary_easy_complete")
@@ -154,6 +160,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val desert_med_count = find("desert_med_count")
     val desert_medium_complete = find("desert_diary_medium_complete")
     val desert_medium_reward = find("desert_medium_reward")
+    val desert_hard_count = find("desert_hard_count")
+    val desert_hard_complete = find("desert_diary_hard_complete")
+    val desert_hard_reward = find("desert_hard_reward")
     val fremennik_med_count = find("fremennik_med_count")
     val fremennik_medium_complete = find("fremennik_diary_medium_complete")
     val fremennik_medium_reward = find("fremennik_medium_reward")
@@ -556,6 +565,18 @@ internal object DiaryVars {
                             DiaryVarBits.morytania_medium_complete,
                             DiaryVarBits.morytania_medium_reward,
                         ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.morytania_hard_count,
+                            DiaryVarBits.morytania_hard_complete,
+                            DiaryVarBits.morytania_hard_reward,
+                        ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.morytania_elite_count,
+                            DiaryVarBits.morytania_elite_complete,
+                            DiaryVarBits.morytania_elite_reward,
+                        ),
                 ),
             DiaryRegion.Desert to
                 mapOf(
@@ -570,6 +591,12 @@ internal object DiaryVars {
                             DiaryVarBits.desert_med_count,
                             DiaryVarBits.desert_medium_complete,
                             DiaryVarBits.desert_medium_reward,
+                        ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.desert_hard_count,
+                            DiaryVarBits.desert_hard_complete,
+                            DiaryVarBits.desert_hard_reward,
                         ),
                 ),
         )

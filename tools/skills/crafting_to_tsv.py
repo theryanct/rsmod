@@ -50,7 +50,14 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
+# Wiki names whose obj symbol doesn't normalise to them.
+OBJ_ALIASES = {"Yak-hide armour (legs)": "yak_hide_armour_greaves",
+               "Yak-hide armour (top)": "yak_hide_armour_body"}
+
+
 def obj_name(item):
+    if item in OBJ_ALIASES:
+        return OBJ_ALIASES[item]
     ids = [i for i in item_ids.get(item, []) if i in obj_sym]
     if not ids:
         return None

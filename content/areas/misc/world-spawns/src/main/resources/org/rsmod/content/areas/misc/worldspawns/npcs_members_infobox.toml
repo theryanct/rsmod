@@ -4560,7 +4560,7 @@ coords = '0_37_59_39_28'
 # Thorkel Silkbeard
 [[spawn]]
 npc = 'fris_r_chancellor'
-coords = '0_37_59_40_28'
+coords = '0_37_59_41_28'
 
 # King Gjuki Sorvott IV
 [[spawn]]
@@ -4570,7 +4570,7 @@ coords = '0_37_59_40_28'
 # HRH Hrafn
 [[spawn]]
 npc = 'fris_r_kingscat'
-coords = '0_37_59_40_28'
+coords = '0_37_59_38_29'
 
 # Guard (Jatizso)
 [[spawn]]
@@ -4585,12 +4585,12 @@ coords = '0_37_59_40_38'
 # Grundt
 [[spawn]]
 npc = 'fris_red_axe_trader'
-coords = '0_37_59_40_38'
+coords = '0_37_59_42_38'
 
 # Vanligga Gastfrihet
 [[spawn]]
 npc = 'frisd_izso_landlady'
-coords = '0_37_59_40_38'
+coords = '0_37_59_37_37'
 
 # Fishing spot (cage, harpoon)
 [[spawn]]
@@ -9465,12 +9465,14 @@ coords = '0_50_95_38_46'
 # Amrod
 [[spawn]]
 npc = 'prif_citizen_amrod'
-coords = '0_50_95_38_46'
+# Wiki: wanders r=4 around 3238,6126 (Eira's pin, the bar counter); the customer side
+coords = '0_50_95_38_45'
 
 # Miriel
 [[spawn]]
 npc = 'prif_citizen_miriel'
-coords = '0_50_95_38_46'
+# Wiki: wanders r=4 around 3238,6126 (the bar counter); the customer side, 1 west
+coords = '0_50_95_37_45'
 
 # Curufin
 [[spawn]]
@@ -11575,7 +11577,8 @@ coords = '0_58_59_25_45'
 # Dog (Museum Camp)
 [[spawn]]
 npc = 'fossil_dog_tray'
-coords = '0_58_59_27_29'
+# off the Fossil Collector's pin (Wiki r=3 around 3739,3805)
+coords = '0_58_59_28_30'
 
 # Fossil Collector
 [[spawn]]
@@ -13206,3 +13209,205 @@ coords = '0_20_157_47_46'
 [[spawn]]
 npc = 'molch_lizardshaman_1'
 coords = '0_20_157_51_50'
+
+# H.A.M. Hideout (Wiki: H.A.M. Guard LocLine, H.A.M. Member male/female maps, H.A.M. Deacon map).
+# The Wiki doesn't say which guard model stands where: the three ids take turns.
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_11_20'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_14_50'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_16_47'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_19_29'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_21_42'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_22_29'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_23_13'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_23_21'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_25_16'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_25_38'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_28_26'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_30_26'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_33_38'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_35_29'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_36_22'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_37_48'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_39_40'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_41_17'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_42_44'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_43_14'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_27_28'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_31_28'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_8_19'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_14_21'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_16_27'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_21_12'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_22_11'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_24_18'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_25_14'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_26_36'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_28_30'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_30_32'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_31_34'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_33_32'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_33_34'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_36_46'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_37_55'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_46_30'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_13_24'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_25_32'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_28_34'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_30_30'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_30_36'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_36_51'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_38_43'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_39_46'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_41_30'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_45_33'
+
+[[spawn]]
+npc = 'favour_deacon'
+coords = '0_49_150_30_28'
+# Jimmy the Chisel in the H.A.M. Hideout's cell (Wiki map 3184,9610).
+[[spawn]]
+npc = 'favour_jimmy'
+coords = '0_49_150_48_10'

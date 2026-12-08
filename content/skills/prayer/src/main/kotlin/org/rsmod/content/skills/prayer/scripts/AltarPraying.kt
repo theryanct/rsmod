@@ -77,6 +77,11 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         if (palace.level == 0 && palace.x == EMIRS_ALTAR_X && palace.z == EMIRS_ALTAR_Z && player.vars[varbits.smite] != 0) {
             diaries.complete(player, DiaryTask.LumbSmiteAltar)
         }
+        // Morytania Hard: "Pray at the Altar of Nature with Piety activated." (the Nature Grotto's altar;
+        // Piety drains, so the points are not full).
+        if (palace.level == 1 && palace.x in GROTTO_X && palace.z in GROTTO_Z && player.vars[varbits.piety] != 0) {
+            diaries.complete(player, DiaryTask.MorytaniaPietyAltar)
+        }
         if (player.prayerLvl >= player.basePrayerLvl) {
             mes("You already have full Prayer points.")
             return

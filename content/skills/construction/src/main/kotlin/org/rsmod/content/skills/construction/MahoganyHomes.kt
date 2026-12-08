@@ -2,6 +2,7 @@ package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -597,6 +598,7 @@ constructor(
         }
         player.setPoints(player.points() - cost)
         invAdd(inv, ware.obj, count)
+        publish(CollectionLogObtained(player, objTypes[ware.obj].id, count))
         val what = if (count == 1) ware.name.lowercase() else "$count ${ware.name.lowercase()}s"
         mes("You spend ${"%,d".format(cost)} carpenter points on $what.")
     }
@@ -612,6 +614,7 @@ constructor(
         val count = random.of(loot.min, loot.max)
         invDel(inv, MhObjs.supply_crate, 1)
         invAdd(inv, loot.obj, count)
+        publish(CollectionLogObtained(player, objTypes[loot.obj].id, count))
         mes("You open the supply crate and find $count x ${objTypes[loot.obj].name.lowercase()}.")
     }
 

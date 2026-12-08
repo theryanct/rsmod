@@ -11,6 +11,8 @@ counts as xp / actionXp actions.
 Output (tab separated):
   skill <key> <item> <npc> <stat> <base chance> <action xp>
   boss  <key> <item> <npc> <1/rate> <boss npc names comma>
+  reward <key> <item> <npc>   (a minigame's own pet: Tempoross/GotR award it, or a free shop
+                               stocks it where the minigame isn't playable here)
 """
 import json, os, re, sys, urllib.parse, urllib.request
 
@@ -91,6 +93,19 @@ BOSS_PETS = [
     ("moo", "Moo", 1000, ["Brutus"]),
 ]
 
+# Minigame pets (key, page): appended after the boss pets (saved index order).
+REWARD_PETS = [
+    ("pet_penance_queen", "Pet penance queen"),
+    ("lil_creator", "Lil' creator"),
+    ("tzrek_jad", "TzRek-Jad"),
+    ("jal_nib_rek", "Jal-nib-rek"),
+    ("phoenix", "Phoenix"),
+    ("youngllef", "Youngllef"),
+    ("smol_heredit", "Smol heredit"),
+    ("tiny_tempor", "Tiny tempor"),
+    ("abyssal_protector", "Abyssal protector"),
+]
+
 warnings, lines = [], []
 
 
@@ -122,6 +137,11 @@ for key, page, rate, bosses in BOSS_PETS:
         warnings.append(f"{page}: no boss npc ids for {bosses}")
     if ids and boss_npcs:
         lines.append(["boss", key, *ids, rate, ",".join(boss_npcs)])
+
+for key, page in REWARD_PETS:
+    ids = pet_ids(page)
+    if ids:
+        lines.append(["reward", key, *ids])
 
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
     w.write("# Generated from OSRS Wiki pet pages by tools/pets/pets.py - do not edit.\n")

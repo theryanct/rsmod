@@ -13,6 +13,7 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.shops.ShopDirectory
+import org.rsmod.api.shops.ShopPrices
 import org.rsmod.api.shops.Shops
 import org.rsmod.content.generic.shops.GenericShopData.ShopDef
 import org.rsmod.content.generic.shops.GenericShopData.VendorDef
@@ -30,8 +31,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Opens the generated wiki shops from each shopkeeper's "Trade" op (prices use the store's wiki
- * sell/buy/delta multipliers, stored x10 like the `shop_*_percentage` npc params), and runs a
- * small buy dialogue from the "Talk-to" op of dialogue vendors such as bartenders.
+ * sell/buy/delta multipliers, stored x10 like the `shop_*_percentage` npc params), and runs a small
+ * buy dialogue from the "Talk-to" op of dialogue vendors such as bartenders.
  */
 class GenericShopsScript
 @Inject
@@ -50,6 +51,11 @@ constructor(
             }
         }
         for (shop in GenericShopData.shops) {
+            val inv = GenericShopInvs.byName.getValue(shop.inv)
+            for (def in shop.stock) {
+                val price = def.price ?: continue
+                ShopPrices.set(inv.id, GenericShopObjs.byName.getValue(def.obj).id, price)
+            }
             ShopDirectory.register(shop.title) { openShop(shop) }
             for ((npcName, op) in shop.npcs) {
                 val npc = GenericShopNpcs.byName.getValue(npcName)
@@ -66,8 +72,12 @@ constructor(
             val npc = GenericShopNpcs.byName.getValue(vendor.npc)
             // A Talk-to vendor goes through QuestTalk, so quests (e.g. the Barcrawl) can claim the
             // conversation; with no quest wanting it the vendor dialogue runs as before.
-            if (vendor.op == 1 && npcTypes[npc].op.getOrNull(0).equals("Talk-to", ignoreCase = true)) {
-                with(QuestTalk) { default(npcTypes, npc) { target -> vendorDialogue(target, vendor) } }
+            if (
+                vendor.op == 1 && npcTypes[npc].op.getOrNull(0).equals("Talk-to", ignoreCase = true)
+            ) {
+                with(QuestTalk) {
+                    default(npcTypes, npc) { target -> vendorDialogue(target, vendor) }
+                }
             } else {
                 onNpcOp(npc, vendor.op, vendor.title) { target -> vendorDialogue(target, vendor) }
             }
@@ -91,13 +101,15 @@ constructor(
     }
 
     private fun ProtectedAccess.openShop(shop: ShopDef) {
+        val discount =
+            shop.glovesDiscount?.takeIf { KaramjaGloves.all.any { invTotal(worn, it) > 0 } }
         shops.open(
             player = player,
             title = shop.title,
             shopInv = GenericShopInvs.byName.getValue(shop.inv),
-            buyPercentage = shop.buyPercentage / 10.0,
-            sellPercentage = shop.sellPercentage / 10.0,
-            changePercentage = shop.changePercentage / 10.0,
+            buyPercentage = (discount?.buyPercentage ?: shop.buyPercentage) / 10.0,
+            sellPercentage = (discount?.sellPercentage ?: shop.sellPercentage) / 10.0,
+            changePercentage = (discount?.changePercentage ?: shop.changePercentage) / 10.0,
             currency = GenericShopCurrencies.byName.getValue(shop.currency),
         )
         DIARY_SHOPS[shop.inv]?.let { diaries.complete(player, it) }
@@ -105,7 +117,8 @@ constructor(
 
     private companion object {
         const val TINY_NET_PRICE = 10
-        val YRSA_LINES = listOf("Hey! They look great!", "Nice choice!", "Good call!", "I think they suit you!")
+        val YRSA_LINES =
+            listOf("Hey! They look great!", "Nice choice!", "Good call!", "I think they suit you!")
 
         /** Diary "view this shop" tasks, by the shop's stock inv. */
         val DIARY_SHOPS =
@@ -125,7 +138,7 @@ constructor(
         val DIARY_BUYS =
             mapOf(
                 // Kandarin Easy: "Buy a candle from the candle maker in Catherby."
-                ("candleshop" to "unlit_candle") to DiaryTask.KandarinCandle,
+                ("candleshop" to "unlit_candle") to DiaryTask.KandarinCandle
             )
     }
 
@@ -145,8 +158,14 @@ constructor(
             val pick =
                 if (water || weed) {
                     choice4(
-                        "Let's see what you've got then.", 0, "Can I get a fish for this bowl?", 1,
-                        "Do you have any fishfood?", 2, "Sorry, I'm not interested.", 3,
+                        "Let's see what you've got then.",
+                        0,
+                        "Can I get a fish for this bowl?",
+                        1,
+                        "Do you have any fishfood?",
+                        2,
+                        "Sorry, I'm not interested.",
+                        3,
                     )
                 } else {
                     choice2("Let's see what you've got then.", 0, "Sorry, I'm not interested.", 3)
@@ -158,7 +177,10 @@ constructor(
                     if (!weed) {
                         chatNpc(neutral, "Sorry, you need to put some seaweed into the bowl first.")
                         chatPlayer(quiz, "Seaweed?")
-                        chatNpc(neutral, "Yes, the fish seem to like it. Come and see me when you have put some in the bowl.")
+                        chatNpc(
+                            neutral,
+                            "Yes, the fish seem to like it. Come and see me when you have put some in the bowl.",
+                        )
                         return@startDialogue
                     }
                     chatNpc(happy, "Yes you can!")
@@ -166,11 +188,17 @@ constructor(
                         neutral,
                         "I can see that you have a nicely filled fishbowl there to use, and you can catch a fish from my aquarium if you want.",
                     )
-                    chatNpc(neutral, "You will need a special net to do this though, and I sell them for 10 gold.")
+                    chatNpc(
+                        neutral,
+                        "You will need a special net to do this though, and I sell them for 10 gold.",
+                    )
                     if (choice2("I'll take it!", true, "No thanks, later maybe", false)) {
                         chatPlayer(happy, "I'll take it!")
                         if (access.invTotal(access.inv, objs.coins) < TINY_NET_PRICE) {
-                            chatNpc(neutral, "Well, I'll be happy to give you the net once you have the cash, but not before!")
+                            chatNpc(
+                                neutral,
+                                "Well, I'll be happy to give you the net once you have the cash, but not before!",
+                            )
                             return@startDialogue
                         }
                         access.invDel(access.inv, objs.coins, TINY_NET_PRICE)
@@ -182,7 +210,10 @@ constructor(
                 }
                 2 -> {
                     chatPlayer(quiz, "Do you have any fishfood?")
-                    chatNpc(neutral, "Sorry, I'm all out. I used up the last of it feeding the fish in the aquarium.")
+                    chatNpc(
+                        neutral,
+                        "Sorry, I'm all out. I used up the last of it feeding the fish in the aquarium.",
+                    )
                     chatNpc(
                         neutral,
                         "I have some empty boxes though, they have the ingredients written on the back. I'm sure if you pick up a pestle and mortar you will be able to make your own.",
@@ -193,27 +224,43 @@ constructor(
                 else -> chatPlayer(neutral, "Sorry, I'm not interested.")
             }
         }
-        if (shop) GenericShopData.shops.firstOrNull { it.inv == "fishingshop" }?.let { openShop(it) }
+        if (shop)
+            GenericShopData.shops.firstOrNull { it.inv == "fishingshop" }?.let { openShop(it) }
     }
 
     /**
-     * Transcript:Yrsa. Before the Fremennik Trials she won't serve an outerlander. "I'd like to change
-     * my shoes" is the shoe makeover (Fremennik Easy: "Change your boots at Yrsa's Shoe Store.").
-     * Simplified (Authored, not Wiki): the makeover catalogue isn't built; the change counts as
-     * made and one of her four lines follows.
+     * Transcript:Yrsa. Before the Fremennik Trials she won't serve an outerlander. "I'd like to
+     * change my shoes" is the shoe makeover (Fremennik Easy: "Change your boots at Yrsa's Shoe
+     * Store."). Simplified (Authored, not Wiki): the makeover catalogue isn't built; the change
+     * counts as made and one of her four lines follows.
      */
     private suspend fun ProtectedAccess.yrsa(npc: Npc) {
         if (!player.isQuestComplete(FremennikTrials.FREMENNIK_TRIALS)) {
             startDialogue(npc) {
                 chatPlayer(happy, "Hello!")
-                chatNpc(neutral, "I'm sorry outerlander, I cannot sell you any clothes. Our customs forbid it.")
+                chatNpc(
+                    neutral,
+                    "I'm sorry outerlander, I cannot sell you any clothes. Our customs forbid it.",
+                )
             }
             return
         }
         var shop = false
         startDialogue(npc) {
-            chatNpc(happy, "Hi. You wanted to buy some clothes? Or did you want to makeover your shoes?")
-            when (choice3("I'd like to buy some clothes", 0, "I'd like to change my shoes", 1, "Neither thanks", 2)) {
+            chatNpc(
+                happy,
+                "Hi. You wanted to buy some clothes? Or did you want to makeover your shoes?",
+            )
+            when (
+                choice3(
+                    "I'd like to buy some clothes",
+                    0,
+                    "I'd like to change my shoes",
+                    1,
+                    "Neither thanks",
+                    2,
+                )
+            ) {
                 0 -> shop = true
                 1 -> {
                     chatNpc(
@@ -232,7 +279,10 @@ constructor(
                 }
             }
         }
-        if (shop) GenericShopData.shops.firstOrNull { it.title == "Yrsa's Accoutrements" }?.let { openShop(it) }
+        if (shop)
+            GenericShopData.shops
+                .firstOrNull { it.title == "Yrsa's Accoutrements" }
+                ?.let { openShop(it) }
     }
 
     private suspend fun ProtectedAccess.vendorDialogue(npc: Npc, vendor: VendorDef) {
@@ -247,7 +297,8 @@ constructor(
                     1 -> choice2(labels[0], 0, none, -1)
                     2 -> choice3(labels[0], 0, labels[1], 1, none, -1)
                     3 -> choice4(labels[0], 0, labels[1], 1, labels[2], 2, none, -1)
-                    else -> choice5(labels[0], 0, labels[1], 1, labels[2], 2, labels[3], 3, none, -1)
+                    else ->
+                        choice5(labels[0], 0, labels[1], 1, labels[2], 2, labels[3], 3, none, -1)
                 }
             if (chosen < 0) {
                 chatPlayer(neutral, none)

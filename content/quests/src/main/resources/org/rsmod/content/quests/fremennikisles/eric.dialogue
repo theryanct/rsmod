@@ -1,0 +1,18 @@
+# Generated from the OSRS Wiki page "Transcript:Eric (Jatizso)" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Eric	Spare us a few coppers [mister/miss]
+1	line	Player	No, go away!
+1	action	end
+0	section	Collecting the window tax during The Fremennik Isles
+1	line	Player	Hello, I'm the tax collector. Got any windows I can tax?
+1	line	Eric	I dream of windows.
+1	action	end
+0	section	Collecting the beard tax during The Fremennik Isles
+1	line	Player	Hello, I'm the tax collector. I'm taxing beards and I can't help noticing you have a beard.
+1	line	Eric	What? I'm a beggar. Do I look as if I have any money? Look, take everything I own why don't you?
+1	box	The beggar throws a cabbage at you with disdain.
+1	action	
+1	line	Player	Err, thanks. Maybe I don't need to tax you.
+1	line	Eric	No, take it!
+1	line	Eric	I don't care any more.
+1	action	end

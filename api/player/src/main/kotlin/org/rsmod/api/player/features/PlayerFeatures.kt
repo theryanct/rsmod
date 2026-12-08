@@ -174,6 +174,41 @@ public enum class Feature(
         defaultOn = true,
         slot = 22,
         declaredCategory = FeatureCategory.Combat,
+    ),
+    /**
+     * OSRS Settings > Chat > "Loot drop notifications": a game message for every npc drop worth at
+     * least the threshold ([lootNotifyThreshold], Grand Exchange price x count). Here because the
+     * All Settings toggle is client-only and never reaches the server. Off by default, as in OSRS.
+     */
+    LootDropNotifications(
+        "lootnotify",
+        "Valuable drop notifications",
+        defaultOn = false,
+        slot = 20,
+        declaredCategory = FeatureCategory.Loot,
+    ),
+    /**
+     * OSRS "Untradeable loot notifications": a game message for every untradeable npc drop. Wiki:
+     * only with loot drop notifications enabled. Off by default.
+     */
+    UntradeableLootNotifications(
+        "untradeablenotify",
+        "Untradeable drop notifications",
+        defaultOn = false,
+        slot = 21,
+        declaredCategory = FeatureCategory.Loot,
+    ),
+    /**
+     * Ryan (2026-12-07): the collection log's "new item" popup, as OSRS's All Settings option
+     * (varbit option_collection_new_item bit 1) does; that client toggle doesn't reach the server
+     * yet, so this turns it on from here. Off by default.
+     */
+    CollectionLogPopup(
+        "clogpopup",
+        "Collection log popup",
+        defaultOn = false,
+        slot = 23,
+        declaredCategory = FeatureCategory.Other,
     );
 
     /**
@@ -209,7 +244,7 @@ public enum class FeatureCategory(public val displayName: String) {
  * Per-skill xp multiplier used when the player hasn't set one (replaces the old fixed
  * `SkillXpRateOverrides`; prayer = 10x per Ryan).
  */
-private val skillXpDefaults: Map<StatType, Double> = mapOf(stats.prayer to 10.0)
+private val skillXpDefaults: Map<StatType, Double> by lazy { mapOf(stats.prayer to 10.0) } // hashed key: lazy
 
 /** The default multiplier for [stat] when the player hasn't set one, if any. */
 public fun skillXpDefault(stat: StatType): Double? =
@@ -393,6 +428,24 @@ private const val BOSS_AUTO_PRAYER_OFF = 0b100
 public const val THIEVING_NEVER_FAIL: Int = 9999
 
 /** Every toggle back to its default, every skill xp rate cleared, Slayer points back to 1x. */
+/** The valuable drop notification threshold in coins ([LOOT_NOTIFY_DEFAULT] until the player sets one). */
+public val Player.lootNotifyThreshold: Int
+    get() = vars[FeatureVarps.lootNotifyValue].takeIf { it > 0 } ?: LOOT_NOTIFY_DEFAULT
+
+/** Sets (or with `null`, resets to the default) the valuable drop notification threshold. */
+public fun Player.setLootNotifyThreshold(coins: Int?) {
+    VarPlayerIntMapSetter.set(this, FeatureVarps.lootNotifyValue, coins?.coerceIn(1, LOOT_NOTIFY_MAX) ?: 0)
+}
+
+/**
+ * Wiki (Settings, 'Minimum item value needed for loot notification') gives no default, only the
+ * 500,000,000 cap; 1 coin (every tradeable drop) stands in until a source says otherwise.
+ */
+public const val LOOT_NOTIFY_DEFAULT: Int = 1
+
+/** Wiki (Settings): "The maximum value is 500,000,000 coins." */
+public const val LOOT_NOTIFY_MAX: Int = 500_000_000
+
 public fun Player.resetAllFeatures() {
     VarPlayerIntMapSetter.set(this, FeatureVarps.flags, 0)
     VarPlayerIntMapSetter.set(this, FeatureVarps.flags2, 0)
@@ -403,6 +456,7 @@ public fun Player.resetAllFeatures() {
     VarPlayerIntMapSetter.set(this, FeatureVarps.minigamePoints, 0)
     VarPlayerIntMapSetter.set(this, FeatureVarps.thievingSuccess, 0)
     VarPlayerIntMapSetter.set(this, FeatureVarps.boss, 0)
+    VarPlayerIntMapSetter.set(this, FeatureVarps.lootNotifyValue, 0)
     syncFeatureClientVars()
 }
 
@@ -450,6 +504,8 @@ internal object FeatureVarps : VarpReferences() {
     val thievingSuccess = find("feature_thieving_success")
     /** Custom varp (65813, world range): boss settings, see [BossDifficulty]. */
     val boss = find("feature_boss")
+    /** Custom varp (65832, world range): the valuable drop threshold in coins (0 = default). */
+    val lootNotifyValue = find("loot_notify_value")
 
     private val skillXp: List<VarpType> = featureSkillNames.map { find("feature_skillxp_$it") }
 

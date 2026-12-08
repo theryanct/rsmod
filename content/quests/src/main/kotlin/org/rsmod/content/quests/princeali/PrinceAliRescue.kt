@@ -68,7 +68,6 @@ constructor(
             invAddOrDrop(objRepo, PrinceObjs.coins, REWARD_COINS)
         }
         onNpcOpLabel(npcTypes, PrinceNpcs.hassan, "Talk-to") { talkHassan(it) }
-        onNpcOpLabel(npcTypes, PrinceNpcs.osman, "Talk-to") { talkOsman(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         for (handIn in listOf(PrinceObjs.bronze_bar, PrinceObjs.key_print)) {
             onOpNpcU(PrinceNpcs.osman, handIn) { talkOsman(it.npc) }
@@ -76,6 +75,8 @@ constructor(
         onNpcOpLabel(npcTypes, PrinceNpcs.leela, "Talk-to") { talkLeela(it) }
         // Tagged: while Dragon Slayer wants Ned (the boat), his wig stays offered for the rescue.
         with(QuestTalk) {
+            // Shared with Contact! (which registers its own Osman conversation).
+            default(npcTypes, PrinceNpcs.osman) { talkOsman(it) }
             default(npcTypes, PrinceNpcs.ned, PRINCE_ALI_RESCUE, wants = { state in STARTED until ESCAPED }) {
                 talkNed(it)
             }

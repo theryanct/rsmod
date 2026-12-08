@@ -326,6 +326,11 @@ constructor(
             // Catherby (authored bounds: the village and its shore, 2790-2866 x 3416-3460; the
             // ranges at 2817,3444 and 2818,3455) after one was caught there (Fishing).
             val c = player.coords
+            // Varrock Elite: "Bake a summer pie in the Cooking Guild." (Quest Helper VarrockElite's
+            // cGuild zone, 3138-3148 x 3444-3453, any floor).
+            if (objTypes[job.cooked].internalName == "summer_pie" && c.x in 3138..3148 && c.z in 3444..3453) {
+                diaries.complete(player, DiaryTask.VarrockSummerPie)
+            }
             val bass = DiaryTask.KandarinBass
             if (job.cooked == cooking_objs.bass && c.x in 2790..2866 && c.z in 3416..3460 && diaries.progressOf(player, bass) and 1 != 0) {
                 diaries.progressPart(player, bass, part = 1, parts = 2)

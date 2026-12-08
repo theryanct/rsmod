@@ -52,7 +52,7 @@ constructor(
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val leSabre by lazy {
-        DiaryTaskmaster(diaries, LE_SABRE, MorytaniaObjs.legs_1, MorytaniaObjs.easy_lamp, higherTiers = listOf(mediumClaim))
+        DiaryTaskmaster(diaries, LE_SABRE, MorytaniaObjs.legs_1, MorytaniaObjs.easy_lamp, higherTiers = listOf(mediumClaim, hardClaim, eliteClaim))
     }
 
     override fun ScriptContext.startup() {
@@ -72,6 +72,11 @@ constructor(
             MorytaniaNpcs.citizens.any { it.id == npc.id } &&
                 hero.worn[Wearpos.RightHand.slot]?.id == MorytaniaObjs.wolfbane.id ->
                 diaries.complete(hero, DiaryTask.MorytaniaWerewolf)
+            // Morytania Hard: "Kill a Cave Horror." (they only live under Mos Le'Harmless).
+            MorytaniaNpcs.cave_horrors.any { it.id == npc.id } -> diaries.complete(hero, DiaryTask.MorytaniaCaveHorror)
+            // Morytania Elite: "Kill an Abyssal demon in the Slayer Tower."
+            MorytaniaNpcs.abyssal_demons.any { it.id == npc.id } && inSlayerTower(c) ->
+                diaries.complete(hero, DiaryTask.MorytaniaAbyssalDemon)
         }
     }
 
@@ -212,6 +217,16 @@ internal object MorytaniaNpcs : NpcReferences() {
     /** Canifis citizens: the werewolves' human forms. */
     val citizens =
         (1..8).map { find("canafis_man$it") } + (1..12).map { find("canafis_woman$it") }
+    val cave_horrors =
+        listOf(
+            "harmless_island_cave_horror_alpha",
+            "harmless_island_cave_horror_guard",
+            "harmless_island_cave_horror_small_guard",
+            "harmless_island_cave_horror_worker",
+            "harmless_island_cave_horror_young_worker",
+            "superior_cave_horror",
+        ).map { find(it) }
+    val abyssal_demons = listOf(find("slayer_abyssal"))
 }
 
 /** Transcript:Le-sabrè, "Medium tasks completed" ({{tmissing}} previous-tiers reply: Jarr's wording). */
@@ -230,10 +245,48 @@ private val mediumClaim by lazy {
     )
 }
 
+/** Transcript:Le-sabrè, "Hard tasks completed" ({{tmissing}} previous-tiers reply as the medium claim). */
+private val hardClaim by lazy {
+    TierClaim(
+        tier = DiaryTier.Hard,
+        reward = MorytaniaObjs.legs_3,
+        lamp = MorytaniaObjs.hard_lamp,
+        claimAsk = "I've completed all of the hard tasks in my Morytania achievement diary!",
+        previousIncomplete =
+            "You need to complete all of the easy and medium tasks too before I can reward you for the hard task set.",
+        claimed =
+            listOf(
+                "I've upgraded your Morytania legs for you. You can now pick double Mort Myre Fungi in the swamp, get more experience from burning shades, receive more runes from Barrows, Robin will exchange more",
+                "bonemeal for bones each day and you'll receive a 7.5% increase in Slayer XP when on assignment in the Slayer Tower. The disciples at the Ectofuntus have something for you too.",
+            ),
+    )
+}
+
+/** Transcript:Le-sabrè, "Elite tasks completed". */
+private val eliteClaim by lazy {
+    TierClaim(
+        tier = DiaryTier.Elite,
+        reward = MorytaniaObjs.legs_4,
+        lamp = MorytaniaObjs.elite_lamp,
+        claimAsk = "I've completed all of the elite tasks in my Morytania achievement diary!",
+        previousIncomplete =
+            "You need to complete all of the easy, medium and hard tasks too before I can reward you for the elite task set.",
+        claimed =
+            listOf(
+                "I've upgraded your Morytania legs for you. Robin will exchange even more bonemeal for bones, you'll receive a 10% increase in Slayer XP when on assignment in the Slayer Tower, there's a new herb farming patch on",
+                "Harmony Island, you'll receive 50% more experience when cremating shade remains and the experience provided by the Bonecrusher has been increased too.",
+            ),
+    )
+}
+
 internal object MorytaniaObjs : ObjReferences() {
     val legs_1 = find("morytania_legs_easy")
     val easy_lamp = find("diary_easy_lamp")
     val legs_2 = find("morytania_legs_medium")
     val medium_lamp = find("diary_med_lamp")
+    val legs_3 = find("morytania_legs_hard")
+    val hard_lamp = find("diary_hard_lamp")
+    val legs_4 = find("morytania_legs_elite")
+    val elite_lamp = find("diary_elite_lamp")
     val wolfbane = find("dagger_wolfbane")
 }
