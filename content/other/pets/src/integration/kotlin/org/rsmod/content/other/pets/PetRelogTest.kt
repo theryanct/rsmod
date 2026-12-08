@@ -1,5 +1,6 @@
 package org.rsmod.content.other.pets
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -29,8 +30,14 @@ class PetRelogTest {
             advance(ticks = 2)
             assertTrue(cats().size == 1) { "No cat let out: ${cats()}" }
 
+            // The userId path, not the petKey fallback: set here and kept by the relog (real logins
+            // set it in AccountLoadResponseHook.createPlayer, before SessionStateEvent.Login).
+            val userId = player.userId
+            assertEquals(userId, player.petKey)
             relog(newSlot = true)
             advance(ticks = 2)
+            assertEquals(userId, player.userId)
+            assertEquals(userId, player.petKey)
             val after = cats()
             assertTrue(after.size == 1) { "Expected one cat after the relog, found ${after.map { it.coords }}" }
 
