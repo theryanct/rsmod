@@ -109,7 +109,16 @@ class HouseTeleportTest {
                 advance(ticks = 1)
                 sent += client.filterIsInstance<RunClientScript>().map { it.id }
             }
-            assertTrue(5997 in sent) { "no questdisplay clientscript: $sent" }
+            val modal = cacheTypes.interfaces.values.first { it.internalName == "questdisplay" }
+            assertTrue(5997 in sent) {
+                listOf(
+                        "no questdisplay clientscript: $sent",
+                        "modal open=${player.ui.containsModal(modal)}",
+                        "player=${player.coords} list=${list.coords}",
+                        "locs=${findLocs(list.coords).toList()} ops=${type.op.toList()}",
+                    )
+                    .joinToString("; ")
+            }
         }
 
     /**
