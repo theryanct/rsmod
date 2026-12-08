@@ -244,7 +244,7 @@ class RatcatchersPlaythroughTest {
                 talk("vc_felkrash_the_bard", at = FELKRASH)
                 expectState(RatcatchersFelkrash.PORT_TASK_SET)
 
-                standAt(FACE.translate(0, -1), teleport = true)
+                standAt(FACE.translate(-1, -1), teleport = true)
                 talk(
                     "vc_face",
                     at = FACE,
@@ -344,9 +344,9 @@ class RatcatchersPlaythroughTest {
         /** vc_ladder_down (Ardougne Rat Pits) and vc_manhole_open (Port Sarim), cache map. */
         val ARDY_PIT_TOP = CoordGrid(2561, 3320, 0)
         val SARIM_MANHOLE = CoordGrid(3018, 3232, 0)
-        /** vc_felkrash_the_bard and vc_face spawns (world-spawns 0_46_150_33_39, 0_47_50_10_33). */
+        /** vc_felkrash_the_bard and vc_face spawns (world-spawns 0_46_150_33_39, 0_47_50_11_33: one east of Bellemorde, the stack sweep). */
         val FELKRASH = CoordGrid(2977, 9639, 0)
-        val FACE = CoordGrid(3018, 3233, 0)
+        val FACE = CoordGrid(3019, 3233, 0)
         /** feud_money_bowl (QH 3355,2953). */
         val MONEY_POT = CoordGrid(3355, 2953, 0)
         /** vc_smokin_joe spawn, world-spawns (Wiki 2930,10213); his rat hole (cache map). */
