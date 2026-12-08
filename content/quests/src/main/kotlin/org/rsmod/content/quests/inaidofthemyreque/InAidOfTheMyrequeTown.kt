@@ -90,7 +90,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
      */
     private suspend fun ProtectedAccess.recruitCornelius(npc: Npc) {
         val recruit = dialogue.section("Recruiting Cornelius").first { it is Node.Option && it.label == ASK }
-        val nodes = dialogue.section("Speaking to citizens while fixing the bank").map { node ->
+        val bank = dialogue.section(InAidOfTheMyreque.BANK_SECTION).also { InAidOfTheMyreque.foldBankCond(it) }
+        val nodes = bank.map { node ->
             if (node is Node.Option && node.label == ASK) recruit else node
         }
         var recruited = false

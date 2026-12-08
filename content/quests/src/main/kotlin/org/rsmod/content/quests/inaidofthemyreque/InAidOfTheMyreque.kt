@@ -224,10 +224,11 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                 state < CELLAR_CLEARED -> "Speaking to citizens while clearing the inn"
                 state < AUREL_ASKED -> "Speaking to citizens after clearing the inn"
                 state < STOCKED -> "Speaking to citizens while fixing the general store"
-                state < TELLER_RECRUITED -> "Speaking to citizens while fixing the bank"
+                state < TELLER_RECRUITED -> BANK_SECTION
                 state < GADDERANKS_ARRIVED -> "Speaking to citizens while fixing the furnace"
                 else -> "Speaking to citizens after fixing the furnace"
             }
+        if (section == BANK_SECTION) foldBankCond(dialogue.section(BANK_SECTION))
         talk(npc, section, citizenHooks(name))
     }
 
@@ -268,6 +269,27 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     companion object {
+        const val BANK_SECTION = "Speaking to citizens while fixing the bank"
+
+        /**
+         * The Wiki transcript indents "After fixing the bank booth and wall:" one level too shallow,
+         * between two options of [BANK_SECTION]'s menu, which closed the menu after two options
+         * (Cornelius's "What should I do now?" was never offered). Folds such a cond into the
+         * preceding option's branch; idempotent, so every caller can apply it.
+         */
+        fun foldBankCond(nodes: List<Node>) {
+            val list = nodes as? MutableList<Node> ?: return
+            var i = 1
+            while (i < list.size - 1) {
+                val prev = list[i - 1]
+                val node = list[i]
+                val strayCond =
+                    prev is Node.Option && node is Node.Cond && list[i + 1] is Node.Option &&
+                        node.children.none { it is Node.Option || it is Node.Select }
+                if (strayCond) (prev as Node.Option).children += list.removeAt(i) else i++
+            }
+        }
+
         /** Polmafi, Radigad and Ivan from Veliaf's return on ([InAidOfTheMyrequeTrek]), set at startup. */
         internal var memberTalk: (suspend ProtectedAccess.(Npc, String) -> Unit)? = null
 

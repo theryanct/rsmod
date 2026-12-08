@@ -1,16 +1,19 @@
 package org.rsmod.content.quests.inaidofthemyreque
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseCraftingLvl
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
@@ -58,12 +61,19 @@ constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
+    private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(InAidOfTheMyreque::class.java, "inaidofthemyreque") }
 
     private val speakers by lazy { mapOf("Veliaf Hurtz" to npcTypes[TombNpcs.veliaf]) }
 
     override fun ScriptContext.startup() {
+        // The Wiki's rewards (2,000 xp each); completeQuest and ::questcomplete both grant it.
+        QuestRewards.register(IN_AID_OF_THE_MYREQUE) {
+            for (stat in listOf(stats.attack, stats.strength, stats.crafting, stats.defence)) {
+                statAdvance(stat, REWARD_XP * xpMods.get(player, stat))
+            }
+        }
         with(QuestTalk) {
             register(npcTypes, TombNpcs.veliaf, IN_AID_OF_THE_MYREQUE, wants = { state in AT_TEMPLE until COMPLETE }) { talkHideoutVeliaf(it) }
             default(npcTypes, TombNpcs.veliaf) { mes("Veliaf is busy planning.") } // Authored (not Wiki).
@@ -206,6 +216,7 @@ constructor(
     }
 
     companion object {
+        private const val REWARD_XP = 2_000.0
         const val CRAFTING = 25
         /** Inside the boarded cave (exit 3491,9877) and back out by the boards (3484,9832). */
         val COFFIN_ROOM = CoordGrid(3492, 9876, 0)

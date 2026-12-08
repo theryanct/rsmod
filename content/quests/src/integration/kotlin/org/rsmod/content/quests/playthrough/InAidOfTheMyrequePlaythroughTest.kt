@@ -114,7 +114,7 @@ class InAidOfTheMyrequePlaythroughTest {
                 give("nails_bronze", 24)
 
                 standAt(AUREL.translate(0, -1), teleport = true)
-                talk("burgh_general_store_owner", at = AUREL, options = listOf("I'd like to help fix up the town.", "I'd best be off."))
+                talk("burgh_general_store_owner", at = AUREL, options = listOf("I'd like to help fix up the town.", MORE, "I'd best be off."))
                 expectState(InAidOfTheMyreque.AUREL_ASKED)
 
                 standAt(InAidOfTheMyrequeStore.LADDER_FOOT, teleport = true)
@@ -132,7 +132,7 @@ class InAidOfTheMyrequePlaythroughTest {
                 expectNotCarrying("woodplank")
 
                 standAt(AUREL.translate(0, -1), teleport = true)
-                talk("burgh_general_store_owner", at = AUREL, options = listOf("What should I do now?", "I'd best be off."))
+                talk("burgh_general_store_owner", at = AUREL, options = listOf(MORE, "What should I do now?", MORE, "I'd best be off."))
                 expectState(InAidOfTheMyreque.CRATE_GIVEN)
                 expectCarrying("burgh_generalstore_crate")
 
@@ -352,6 +352,7 @@ class InAidOfTheMyrequePlaythroughTest {
                 useOnLoc("silver_bar", "varrock_diary_furnace", near = EDGEVILLE_FURNACE, radius = 2)
                 expectState(InAidOfTheMyreque.ROD_MADE)
                 castOnHeld("magic_spellbook:enchant_1", "burgh_rod_command1")
+                idle(4) // The spell-on-item packet is handled on a later tick (as WildernessDiaryEasyTest).
                 expectState(InAidOfTheMyreque.ROD_ENCHANTED)
                 expectCarrying("burgh_rod_command2")
 
@@ -368,6 +369,9 @@ class InAidOfTheMyrequePlaythroughTest {
     }
 
     private companion object {
+        /** Aurel's six-option menu pages: "What should I do now?" and "I'd best be off." are on page 2. */
+        const val MORE = "More..."
+
         /** Veliaf in the old hideout (route_veliaf_hurtz_parent's spawn). */
         val VELIAF = coords("0_54_153_49_44")
         /** Burgh de Rott's town gate (maplocs burgh_fencegate_l) and the food chest north of it. */

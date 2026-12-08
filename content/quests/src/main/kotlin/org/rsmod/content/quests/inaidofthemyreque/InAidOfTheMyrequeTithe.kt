@@ -79,7 +79,9 @@ constructor(
             for (juve in TitheNpcs.juvinates) {
                 register(npcTypes, juve, IN_AID_OF_THE_MYREQUE, wants = { state == GADDERANKS_ARRIVED }) { talkJuvinate(it) }
             }
-            register(npcTypes, TitheNpcs.wiskit, IN_AID_OF_THE_MYREQUE, wants = { state == GADDERANKS_ARRIVED }) { talkWiskit(it) }
+            register(npcTypes, TitheNpcs.wiskit, IN_AID_OF_THE_MYREQUE, wants = { state in GADDERANKS_ARRIVED until GADDERANKS_DEFEATED }) {
+                talkWiskit(it)
+            }
             register(npcTypes, TitheNpcs.wounded, IN_AID_OF_THE_MYREQUE, wants = { state == GADDERANKS_DEFEATED }) { talkWounded(it) }
             register(npcTypes, TitheNpcs.veliaf, IN_AID_OF_THE_MYREQUE, wants = { state == VELIAF_RETURNING && vars[TitheVarBits.visible] == 2 }) {
                 talkVeliafInStore(it)
@@ -128,6 +130,11 @@ constructor(
 
     private suspend fun ProtectedAccess.talkWiskit(npc: Npc) {
         runSection(npc, "Wiskit", emptyMap())
+        if (state >= FIGHT_STARTED) {
+            // Back after a logout mid-fight (the fighters despawn): the fight resumes, as Gadderanks's.
+            startFight()
+            return
+        }
         vars[TitheVarBits.villager_chat] = 1
         checkAllThree(npc)
     }

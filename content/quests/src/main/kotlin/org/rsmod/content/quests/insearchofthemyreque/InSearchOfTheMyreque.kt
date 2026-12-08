@@ -101,9 +101,12 @@ constructor(
                 talkVeliaf(it)
             }
             for ((npc, name) in MyqNpcs.members) {
-                register(npcTypes, npc, IN_SEARCH_OF_THE_MYREQUE, wants = { !membersWanted(player) || name !in IA_MEMBERS }) {
+                // Offered only while the quest runs (the hideout sections); before and after, the
+                // same talk is their plain conversation (the post-hellhound lines), untagged.
+                register(npcTypes, npc, IN_SEARCH_OF_THE_MYREQUE, wants = { stage in STARTED until COMPLETE && (!membersWanted(player) || name !in IA_MEMBERS) }) {
                     talkMember(it, name)
                 }
+                default(npcTypes, npc) { talkMember(it, name) }
             }
             register(npcTypes, MyqNpcs.stranger, IN_SEARCH_OF_THE_MYREQUE, wants = { stage >= ESCAPED }) {
                 talkStranger(it)
