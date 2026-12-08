@@ -7,6 +7,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -16,7 +17,9 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.mapMultiway
 import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.isInPvnCombat
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
@@ -43,7 +46,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class KrakenFightTest {
-    class Deps @Inject constructor(val npcs: NpcList)
+    class Deps @Inject constructor(val npcs: NpcList, val areas: AreaChecker)
 
     @Test
     fun GameTestState.`the big whirlpool ignores a disturbance until all four tentacles are up`() =
@@ -81,12 +84,16 @@ class KrakenFightTest {
 
     @Test
     fun GameTestState.`its magic goes through Protect from Magic`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) {
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val room = setUp()
             VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
             raiseAll(room)
-            advanceUntil({ player.hitpoints < 99 }, timeoutTicks = ATTACK_TICKS) {
-                "no damage through Protect from Magic: attacks=${KrakenFight.attacks} ${state(room)}"
+            // Diag (CI 48187765575: mode=Wander, interaction=null): the big one's mode per tick.
+            val modes = mutableListOf<String>()
+            advanceUntil({ modes += "${room.big.mode}/${room.big.interaction != null}"; player.hitpoints < 99 }, timeoutTicks = ATTACK_TICKS) {
+                "no damage through Protect from Magic: attacks=${KrakenFight.attacks} ${state(room)}; " +
+                    "multiway big=${room.big.mapMultiway(deps.areas)} player pvn=${player.isInPvnCombat()} " +
+                    "aggressiveNpc=${player.aggressiveNpc} bigUid=${room.big.uid}; modes=${modes.distinct()} first=${modes.take(4)}"
             }
             assertTrue(KrakenFight.attacks > 0) { "damage but no Kraken attack: ${state(room)}" }
         }
