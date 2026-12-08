@@ -112,7 +112,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 talk("generalshopkeeper1", at = SHOPKEEPER, options = listOf("Yes please. What are you selling?"))
                 expectVarbit("dttd_tour_shop", 1)
                 idle(1)
-                talk("dttd_zanik_follower", options = listOf("Yes please!", "Follow me!"))
+                talk("dttd_zanik_follower", options = listOf("Have you seen enough of Lumbridge yet?", "Yes please!", "Follow me!"))
                 expectState(DeathToTheDorgeshuun.TOLD_MARK)
 
                 // 4: the H.A.M. hideout: the deacon, Johanhus, the rubble, the trapdoor.
