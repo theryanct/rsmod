@@ -3212,3 +3212,8 @@ coords = '0_44_58_18_28'
 [[spawn]]
 npc = 'troll_frozen_2'
 coords = '0_44_58_18_30'
+
+# Desert Treasure I: Azzanadra in the Jaldraocht temple (QH 3232,9317; multinpc, shown at quest state 13-14).
+[[spawn]]
+npc = 'azzanadra'
+coords = '0_50_145_32_37'
