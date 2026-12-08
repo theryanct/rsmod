@@ -596,22 +596,28 @@ internal object PohServantObjs : ObjReferences() {
             find("poh_magic_crystal"),
         )
 
-    val sawmill =
-        linkedMapOf(
+    private val sawmillPairs =
+        listOf(
             find("logs") to find("woodplank"),
             find("oak_logs") to find("plank_oak"),
             find("teak_logs") to find("plank_teak"),
             find("mahogany_logs") to find("plank_mahogany"),
         )
 
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val sawmill by lazy { sawmillPairs.toMap() }
+
     /** The sawmill's fee per plank (Sawmill.kt, Wiki). */
-    val fees: Map<ObjType, Int> =
-        mapOf(
+    private val feesPairs =
+        listOf(
             find("woodplank") to 100,
             find("plank_oak") to 250,
             find("plank_teak") to 500,
             find("plank_mahogany") to 1500,
         )
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val fees: Map<ObjType, Int> by lazy { feesPairs.toMap() }
 }
 
 internal object PohServantVarpBuilds : VarpBuilder() {

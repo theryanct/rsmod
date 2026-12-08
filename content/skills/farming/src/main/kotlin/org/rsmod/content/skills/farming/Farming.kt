@@ -1,5 +1,8 @@
 package org.rsmod.content.skills.farming
 
+import org.rsmod.api.combat.manager.MagicRuneManager
+import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
+import org.rsmod.api.spells.MagicSpellRegistry
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import kotlin.math.abs
@@ -30,6 +33,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onOpLocT
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
@@ -94,6 +98,8 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val spells: MagicSpellRegistry,
+    private val runes: MagicRuneManager,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -195,6 +201,7 @@ constructor(
         onOpLocU(base, FarmingObjs.spade) { clear(patch) }
         onOpLocU(base, FarmingObjs.compost) { compost(patch, supercompost = false) }
         onOpLocU(base, FarmingObjs.supercompost) { compost(patch, supercompost = true) }
+        onOpLocT(base, FertileSoilComps.spell) { fertileSoil(patch) }
         onOpLocU(base, SeedlingObjs.empty_pot) { fillPot(patch) }
         if (patch.kind.wateredOffset > 0) {
             for (can in FarmingObjs.watering_cans.drop(1)) {
@@ -598,6 +605,35 @@ constructor(
         )
     }
 
+    /**
+     * Wiki "Fertile Soil" (Lunar, 83 Magic, 87 Magic xp + 18 Farming xp; 3 astral, 2 nature, 15
+     * earth): treats the targeted patch with supercompost. Ultracompost (ash covered tome) isn't
+     * built. Morytania Elite: "Fertilize the Morytania herb patch using Lunar Magic."
+     */
+    private fun ProtectedAccess.fertileSoil(patch: Patch) {
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop != null && player.isGrown(patch, crop)) {
+            mes("Composting it isn't going to make it any bigger.")
+            return
+        }
+        if (state.compost > 0) {
+            mes("This ${patch.kind.noun} has already been treated with compost.")
+            return
+        }
+        val spell = spells.getObjSpell(FertileSoilObjs.spell) ?: return
+        if (runes.attemptCast(player, spell) is CastResult.Failure) return
+        anim(FertileSoilSeqs.cast)
+        spotanim(FertileSoilSpots.spot)
+        state.compost = 2
+        if (crop != null) state.lives += state.compost
+        player.save(patch, state)
+        mes("You treat the ${patch.kind.noun} with supercompost.")
+        statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
+        statAdvance(stats.farming, FERTILE_SOIL_FARMING_XP * xpMods.get(player, stats.farming))
+        if (patch.key == MORYTANIA_HERB) diaries.complete(player, DiaryTask.MorytaniaFertilizeHerb)
+    }
+
     private fun ProtectedAccess.plant(
         patch: Patch,
         crop: Crop,
@@ -799,6 +835,10 @@ constructor(
         } else if (actionDelay == mapClock) {
             invAddGathered(produce)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
+            // Morytania Hard: "Harvest some Bittercap Mushrooms from the patch in Canifis."
+            if (patch.key == "mushroom_canifis" && crop.key == "bittercap") {
+                diaries.complete(player, DiaryTask.MorytaniaBittercap)
+            }
             // Wiki "Magic secateurs": +10% chance to save a life on herbs, allotments and hops
             // (worn or in the inventory).
             val secateurs = patch.kind in SECATEURS_KINDS && hasMagicSecateurs()
@@ -1473,6 +1513,10 @@ constructor(
     }
 
     private companion object {
+        /** Wiki "Fertile Soil": 18 Farming xp per cast. */
+        const val FERTILE_SOIL_FARMING_XP = 18.0
+        /** FarmingData's Morytania herb patch (Port Phasmatys, "morytania" area). */
+        const val MORYTANIA_HERB = "morytania_herb"
         /** Wiki "Tree roots (Farming)": at most 4 roots, one more per 8 levels above the tree's. */
         const val MAX_ROOTS = 4
         const val ROOT_LEVEL_STEP = 8

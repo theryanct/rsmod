@@ -133,6 +133,12 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.VarrockYewRoots, "notYewRoots", 36, "yew roots"),
             Row(DiaryTask.VarrockSmiteAltar, "notSmiteAltar", 37, "Smite"),
             Row(DiaryTask.VarrockObstaclePipe, "notPipe", 38, "obstacle pipe"),
+            // QH VarrockElite (VARROCK_ACHIEVEMENT_DIARY2 7-11 = 39-43).
+            Row(DiaryTask.VarrockSuperCombat, "notSuperCombat", 39, "super combat"),
+            Row(DiaryTask.VarrockPlankMake, "notPlankMake", 40, "mahogany planks"),
+            Row(DiaryTask.VarrockSummerPie, "notSummerPie", 41, "summer pie"),
+            Row(DiaryTask.VarrockRuneDarts, "notRuneDart", 42, "rune darts"),
+            Row(DiaryTask.VarrockEarthRunes100, "not100Earth", 43, "earth runes"),
             // QH FaladorEasy (FALADOR_ACHIEVEMENT_DIARY).
             Row(DiaryTask.FaladorCrest, "notFamilyCrest", 0, "family crest"),
             Row(DiaryTask.FaladorWall, "notClimbedWall", 1, "wall"),
@@ -411,6 +417,24 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.MorytaniaFeverSpider, "notFeverSpider", 20, "Fever Spider"),
             Row(DiaryTask.MorytaniaEctophial, "notEctophialTP", 21, "ectophial"),
             Row(DiaryTask.MorytaniaGuthixBalance, "notGuthBalance", 22, "Guthix Balance"),
+            // QH MorytaniaHard (MORYTANIA_ACHIEVEMENT_DIARY 23-30, MORYTANIA_ACHIEVEMENT_DIARY2 1-2).
+            Row(DiaryTask.MorytaniaKharyrll, "notKharyrll", 23, "Kharyrll"),
+            Row(DiaryTask.MorytaniaAdvancedSpikes, "notAdvancedSpikes", 24, "spike chain"),
+            Row(DiaryTask.MorytaniaWatermelon, "notHarvestWatermelon", 25, "Watermelon"),
+            Row(DiaryTask.MorytaniaMahogany, "notBurnMaho", 26, "mahogany"),
+            Row(DiaryTask.MorytaniaTempleTrek, "notHardTempleTrekk", 27, "temple trek"),
+            Row(DiaryTask.MorytaniaCaveHorror, "notCaveHorror", 28, "Cave Horror"),
+            Row(DiaryTask.MorytaniaBittercap, "notBittercapMush", 29, "Bittercap"),
+            Row(DiaryTask.MorytaniaPietyAltar, "notPietyAltar", 30, "Piety"),
+            Row(DiaryTask.MorytaniaSalveBridge, "notBridgeSalve", 33, "Salve"),
+            Row(DiaryTask.MorytaniaAbandonedMithril, "notMithOre", 34, "Mithril"),
+            // QH MorytaniaElite (MORYTANIA_ACHIEVEMENT_DIARY2 3-8).
+            Row(DiaryTask.MorytaniaBareHandShark, "notBareHandShark", 35, "bare hands"),
+            Row(DiaryTask.MorytaniaCremateShade, "notCremateShade", 36, "Shade remains"),
+            Row(DiaryTask.MorytaniaFertilizeHerb, "notFertilizeHerb", 37, "Lunar"),
+            Row(DiaryTask.MorytaniaBlackDhideBody, "notCraftBlackDhideBody", 38, "Black dragonhide"),
+            Row(DiaryTask.MorytaniaAbyssalDemon, "notAbyssalDemon", 39, "Abyssal demon"),
+            Row(DiaryTask.MorytaniaBarrowsSet, "notBarrowsChest", 40, "barrows set"),
             // QH DesertEasy (DESERT_ACHIEVEMENT_DIARY).
             Row(DiaryTask.DesertWarbler, "notGoldWarbler", 1, "Golden Warbler"),
             Row(DiaryTask.DesertClay, "notFiveClay", 2, "clay"),
@@ -436,6 +460,17 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.DesertGenie, "notVisitGenie", 21, "Genie"),
             Row(DiaryTask.DesertPollnivneachTablet, "notTPPollnivneach", 22, "Pollnivneach"),
             Row(DiaryTask.DesertUzerTeak, "notChopTeak", 23, "Teak"),
+            // QH DesertHard (bits 24-31, then DESERT_ACHIEVEMENT_DIARY2 0-1 = 32-33).
+            Row(DiaryTask.DesertMenaphiteThug, "notMenaThug", 24, "Menaphite Thug"),
+            Row(DiaryTask.DesertGranite, "notGranite", 25, "Granite"),
+            Row(DiaryTask.DesertHumidify, "notRefillWaterskin", 26, "waterskins"),
+            Row(DiaryTask.DesertKalphiteQueen, "notKalphQueen", 27, "Kalphite Queen"),
+            Row(DiaryTask.DesertPollnivneachRooftop, "notPollRooftop", 28, "Pollnivneach"),
+            Row(DiaryTask.DesertDustDevil, "notKillDust", 29, "Dust Devil"),
+            Row(DiaryTask.DesertAncientMagicks, "notAncientMagicks", 30, "Ancient Magicks"),
+            Row(DiaryTask.DesertLocustRider, "notKillLocustRider", 31, "Locust Rider"),
+            Row(DiaryTask.DesertNardahYew, "notBurnYew", 32, "yew logs"),
+            Row(DiaryTask.DesertNardahPlatebody, "notMithPlatebody", 33, "Mithril Platebody"),
         )
 
     @Test
@@ -466,6 +501,12 @@ class DiaryTaskBitsTest {
         assertEquals(10, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockStrongholdEmotes], "slot 10 moved")
         assertEquals(11, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockChurchYew], "slot 11 moved")
         assertEquals(16, AchievementDiaries.COUNTED_SLOTS[DiaryTask.LumbAmuletOfPower], "slot 16 moved")
+        assertEquals(17, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockPlankMake], "slot 17 moved")
+        assertEquals(19, AchievementDiaries.COUNTED_SLOTS[DiaryTask.VarrockRuneDarts], "slot 19 moved")
+        // A WIDE counter's high nibble is the next slot: no task may take it.
+        assertTrue(AchievementDiaries.COUNTED_SLOTS.values.none { it in AchievementDiaries.WIDE_HIGH_SLOTS }) {
+            "a task took a wide counter's high slot: ${AchievementDiaries.WIDE_HIGH_SLOTS}"
+        }
         val slots = AchievementDiaries.COUNTED_SLOTS
         for ((i, task) in b148.withIndex()) assertEquals(i, slots[task], "b148's $task moved")
         assertEquals(slots.size, slots.values.toSet().size, "two tasks share a slot")
