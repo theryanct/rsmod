@@ -4,6 +4,8 @@ canoeing_bullrush
 canoeing_bullrush_leaf
 canoeing_scenery_1
 canoeing_scenery_2
+contact_maisa  # Contact!: the shown child of the world-spawned multinpc contact_maisa_multi
+contact_osman_cave_instance  # Contact!: Osman in the chasm after the Giant Scarab (ContactDungeon)
 corscurs_navigator_combat
 count_draynor
 delrith

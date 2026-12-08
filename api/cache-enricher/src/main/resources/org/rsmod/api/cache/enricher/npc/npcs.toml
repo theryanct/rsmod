@@ -3946,6 +3946,9 @@ defend_anim = 5448
 [[config]]
 npc = 'contact_scarab_boss'
 examine = 'A huge scarab.'
+attack_anim = 5457
+defend_anim = 5458
+death_anim = 9801
 
 [[config]]
 npc = 'contact_dummy_boss'

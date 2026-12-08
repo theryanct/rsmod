@@ -1,0 +1,29 @@
+# Generated from the OSRS Wiki page "Transcript:Combat lamp" by tools/quests/transcript_to_dialogue.py
+0	section	Rub option
+1	select	Which stat do you wish for?
+1	option	Attack.
+2	box	You wish for strengthened Attack - your wish comes true as you gain 7000 XP.
+2	action	continues
+1	option	Strength.
+2	box	You wish for strengthened Strength - your muscles bulge as you gain 7000 XP.
+2	action	continues
+1	option	Defence.
+2	box	You wish for strengthened Defence - your wish comes true as you gain 7000 XP.
+2	action	continues
+1	option	Hitpoints.
+2	box	You wish for strengthened Hitpoints - you feel tougher as you gain 7000 XP.
+2	action	continues
+1	option	Another wish
+2	select	Which stat do you wish for?
+2	option	Ranged.
+3	box	You wish for strengthened Ranged skill - your eye becomes keener as you gain 7000 XP.
+3	action	continues
+2	option	Magic.
+3	box	You wish for strengthened Magic skill - your mind feels expansive as you gain 7000 XP.
+3	action	continues
+2	option	Nothing at the moment.
+3	box	You pack the lamp away to use later.
+2	option	Previous wishes.
+3	action	initial
+1	cond	If the player is receiving experience for the second time from the lamp:
+2	box	The lamp dissipates into smoke that drifts away.
