@@ -1,7 +1,7 @@
 package org.rsmod.api.shops
 
 import org.rsmod.game.shop.Shop
-import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.UnpackedObjType
 
 /**
  * Fixed Wiki prices for items whose shop price isn't their cache value (reward shops: Belona's bag
@@ -16,7 +16,7 @@ public object ShopPrices {
     }
 
     /** [type]'s base price in [shop]: its fixed price there, else its cache value. */
-    public fun baseCost(shop: Shop, type: ObjType): Int =
+    public fun baseCost(shop: Shop, type: UnpackedObjType): Int =
         prices[key(shop.inv.type.id, type.id)] ?: type.cost
 
     private fun key(inv: Int, obj: Int): Long =
