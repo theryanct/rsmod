@@ -47,7 +47,7 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             for (bert in ArdyMedNpcs.berts) {
-                register(npcTypes, bert, HAND_IN_THE_SAND, wants = { complete }) { talkBert(it) }
+                register(npcTypes, bert, HAND_IN_THE_SAND, wants = { player.isQuestComplete(HAND_IN_THE_SAND) }) { talkBert(it) }
             }
             for (mage in ArdyMedNpcs.dark_mages) default(npcTypes, mage) { talkDarkMage(it) }
         }
