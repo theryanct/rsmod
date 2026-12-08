@@ -56,6 +56,7 @@ import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -1460,8 +1461,8 @@ constructor(
     private fun ProtectedAccess.materialLines(furniture: Option): List<String> {
         val lines = ArrayList<String>()
         for ((name, count) in furniture.materials) {
-            val type = ConstructionObjs.byName.getValue(name)
-            lines += colour("${objTypes[type].name}: $count", invTotal(inv, type) >= count)
+            val type = alternatives(name).first()
+            lines += colour("${objTypes[type].name}: $count", carried(name) >= count)
         }
         if (furniture.nails > 0) {
             lines += colour("Nails: ${furniture.nails}", nailCount() >= furniture.nails)
@@ -1472,13 +1473,19 @@ constructor(
     private fun colour(text: String, ok: Boolean): String =
         if (ok) "<col=00ff00>$text</col>" else "<col=ff0000>$text</col>"
 
+    /**
+     * A material may name alternatives, "a|b" (the KQ head takes the stuffed head or the stuffed
+     * tattered head, Wiki "Kalphite Queen head (mounted)"): any one carried counts.
+     */
+    private fun alternatives(name: String): List<ObjType> = name.split('|').map { ConstructionObjs.byName.getValue(it) }
+
+    private fun ProtectedAccess.carried(name: String): Int = alternatives(name).maxOf { invTotal(inv, it) }
+
     private fun ProtectedAccess.nailCount(): Int =
         ConstructionData.nails.sumOf { invTotal(inv, ConstructionObjs.byName.getValue(it)) }
 
     private fun ProtectedAccess.hasMaterials(furniture: Option): Boolean =
-        furniture.materials.all { (name, count) ->
-            invTotal(inv, ConstructionObjs.byName.getValue(name)) >= count
-        } && nailCount() >= furniture.nails
+        furniture.materials.all { (name, count) -> carried(name) >= count } && nailCount() >= furniture.nails
 
     private fun ProtectedAccess.canBuild(furniture: Option, flatpack: Boolean = false): Boolean {
         if (player.farmingLvl < farmingNeeded(furniture)) {
@@ -1497,9 +1504,7 @@ constructor(
         }
         if (flatpack) return true
         if (
-            !furniture.materials.all { (name, count) ->
-                invTotal(inv, ConstructionObjs.byName.getValue(name)) >= count
-            }
+            !furniture.materials.all { (name, count) -> carried(name) >= count }
         ) {
             mes("You don't have the materials to build that.")
             return false
@@ -1513,7 +1518,8 @@ constructor(
 
     private fun ProtectedAccess.consumeMaterials(furniture: Option) {
         for ((name, count) in furniture.materials) {
-            invDel(inv, ConstructionObjs.byName.getValue(name), count)
+            val options = alternatives(name)
+            invDel(inv, options.firstOrNull { invTotal(inv, it) >= count } ?: options.first(), count)
         }
         var nails = furniture.nails
         for (name in ConstructionData.nails) {

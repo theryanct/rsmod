@@ -240,7 +240,7 @@ option	hall	1	3	Basilisk head	38	63	plank_teak:2,poh_trophydrop_basilisk_stuffed
 option	hall	1	4	Kurask head	58	77	plank_mahogany:2,poh_trophydrop_kurask_stuffed:1	0	poh_trophy_kurask	=poh_trophy_kurask_mahogany	
 option	hall	1	5	Abyssal head	58	109	plank_mahogany:2,poh_trophydrop_abyssaldemon_stuffed:1	0	poh_trophy_abyssal	=poh_trophy_abyssal_mahogany	
 option	hall	1	6	KBD heads	78	223	plank_mahogany:2,gold_leaf:2,poh_trophydrop_kbd_stuffed:1	0	poh_trophy_kbd	=poh_trophy_kbd_gilded	
-option	hall	1	7	KQ head	78	223	plank_mahogany:2,gold_leaf:2,poh_trophydrop_kalphitequeen_stuffed:1	0	poh_trophy_kalphitequeen	=poh_trophy_kalphitequeen_gilded	
+option	hall	1	7	KQ head	78	223	plank_mahogany:2,gold_leaf:2,poh_trophydrop_kalphitequeen_stuffed|poh_pitydrop_kalphitequeen_stuffed:1	0	poh_trophy_kalphitequeen	=poh_trophy_kalphitequeen_gilded	
 option	hall	1	8	Vorkath's Head	82	223	plank_mahogany:2,vorkath_head_stuffed:1,gold_leaf:2	0	poh_trophy_vorkath	=poh_trophy_vorkath_gilded	
 option	hall	1	9	Alchemical Hydra head	82	223	plank_mahogany:2,poh_alchemical_hydra_head_stuffed:1,gold_leaf:2	0	poh_trophy_alchemical_hydra_head	=poh_trophy_alchemical_hydra_gilded	
 option	hall	1	10	Crawling hand	58	31	plank_mahogany:2	0	poh_trophy_crawlinghand	=poh_trophy_crawlinghand_mahogany	

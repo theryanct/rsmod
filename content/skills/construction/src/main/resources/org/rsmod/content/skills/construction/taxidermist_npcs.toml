@@ -1,0 +1,5 @@
+# The taxidermist, Canifis (Wiki "Taxidermist" map 3479,3484).
+
+[[spawn]]
+npc = 'poh_taxidermist'
+coords = '0_54_54_23_28'
