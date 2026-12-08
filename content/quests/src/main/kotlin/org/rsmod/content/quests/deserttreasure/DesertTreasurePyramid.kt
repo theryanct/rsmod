@@ -97,6 +97,8 @@ constructor(
                 talkAzzanadra(it)
             }
             forwardBase(npcTypes, DtPyramidNpcs.azzanadra_base, DtPyramidNpcs.azzanadra)
+            // After the quest: his pyramid-columns story (the last Wiki section for him).
+            default(npcTypes, DtNpcs.asgarnia_vis) { play(it, "Asgarnia Smith") }
         }
         for (column in columns) {
             for (other in columns) onOpLocU(column.loc(), other.diamond()) { place(column, other) }
@@ -145,14 +147,17 @@ constructor(
             play(npc, "After buying his staff")
             return
         }
+        // Snapshot: the conds read the purse as it was when "Yes please" was picked.
+        val afford = invTotal(inv, DtObjs.coins) >= STAFF_PRICE
+        var buy = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If the player has enough gold to purchase it:" to { invTotal(inv, DtObjs.coins) >= STAFF_PRICE },
-                        "If the player doesn't have enough gold to purchase it:" to { invTotal(inv, DtObjs.coins) < STAFF_PRICE },
+                        "If the player has enough gold to purchase it:" to { afford },
+                        "If the player doesn't have enough gold to purchase it:" to { !afford },
                     ),
-                options = mapOf("Yes please" to { buyStaff() }),
+                options = mapOf("Yes please" to { buy = afford }),
                 boxes =
                     mapOf(
                         "Eblis gives you a little signet. Its shape matches the icon you saw on the altar in the pyramid." to
@@ -163,6 +168,7 @@ constructor(
                     ),
             )
         play(npc, "Eblis (2)", hooks)
+        if (buy) buyStaff()
     }
 
     private fun ProtectedAccess.buyStaff() {

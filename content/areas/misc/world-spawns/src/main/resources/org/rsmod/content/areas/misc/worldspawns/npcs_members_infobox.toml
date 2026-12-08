@@ -7839,10 +7839,6 @@ coords = '0_44_57_38_42'
 npc = 'fourdiamonds_troll_child'
 coords = '0_44_58_20_29'
 
-# Troll father
-[[spawn]]
-npc = 'troll_block_1'
-coords = '0_44_58_20_29'
 
 # Mountain goat
 [[spawn]]
@@ -9255,10 +9251,6 @@ coords = '0_50_39_58_1'
 npc = 'magic_carpet_seller6'
 coords = '0_50_43_43_61'
 
-# Azzanadra
-[[spawn]]
-npc = 'azzanadra'
-coords = '0_50_45_32_10'
 
 # Eblis
 [[spawn]]

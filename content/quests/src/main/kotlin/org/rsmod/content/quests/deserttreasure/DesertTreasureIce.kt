@@ -74,6 +74,11 @@ constructor(
                 register(npcTypes, child, DESERT_TREASURE, wants = { wantsIce() }) { talkChild(it) }
             }
             forwardBase(npcTypes, DtIceNpcs.child_base, DtIceNpcs.child_crying)
+            // Off the quest: the crying child before it, the thankful one after the diamond.
+            default(npcTypes, DtIceNpcs.child_crying) { play(it, "Talking to the troll child") }
+            default(npcTypes, DtIceNpcs.child_okay) { play(it, "Talking to the troll child after receiving the ice diamond") }
+            default(npcTypes, DtIceNpcs.dad) { play(it, "Talking to the troll father at the ice gate") }
+            default(npcTypes, DtIceNpcs.mum) { play(it, "Talking to the troll mother at the ice gate") }
             register(npcTypes, DtIceNpcs.dad, DESERT_TREASURE, wants = { state in FIND_DIAMONDS until COMPLETE }) {
                 talkParent(it, father = true)
             }

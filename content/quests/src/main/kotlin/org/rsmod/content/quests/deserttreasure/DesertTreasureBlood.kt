@@ -93,6 +93,22 @@ constructor(
             register(npcTypes, DtBloodNpcs.ruantun, DESERT_TREASURE, wants = { wantsBlood() && blood >= AGREED }) {
                 talkRuantun(it)
             }
+            // Off the quest (before, after the diamond): the Wiki lines with no progress.
+            default(npcTypes, DtBloodNpcs.malak) {
+                if (blood >= DIAMOND) play(it, "Talking to Malak after obtaining the blood diamond")
+                else play(it, "Talking to Malak", malakHooks())
+            }
+            default(npcTypes, DtBloodNpcs.ruantun) {
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If the player has a silver bar." to { false },
+                                "If the player doesn't have a silver bar." to { true },
+                            )
+                    )
+                play(it, "Talking to Ruantun", hooks)
+            }
             register(npcTypes, DtBloodNpcs.priest, DESERT_TREASURE, wants = { carriesPot { !it.blessed } }) {
                 bless(it)
             }
@@ -186,30 +202,37 @@ constructor(
             }
             else -> {
                 var agreed = false
+                var asked = false
                 val hooks =
-                    SimpleQuestHooks(
-                        conditions =
-                            mapOf(
-                                "If the player is wearing a Ring of Charos(a):" to { false },
-                                "If the player is wearing a Ring of Charos(a) and has completed The Blood Moon Rises:" to { false },
-                                "If the player is not wearing a Ring of Charos(a):" to { true },
-                                "If the player is not wearing a Ring of Charos(a) and has completed the Blood Moon Rises:" to { false },
-                                "If the player has completed Vampyre Slayer:" to { false },
-                                "If the player has not completed Vampyre Slayer:" to { true },
-                                "If the player has not completed The Blood Moon Rises:" to { true },
-                                "If the player has completed The Blood Moon Rises:" to { false },
-                            ),
+                    malakHooks(
                         options =
                             mapOf(
                                 "Yes" to { agreed = true },
-                                "How can I kill Dessous?" to { agreed = true },
-                            ),
+                                "How can I kill Dessous?" to { asked = true },
+                            )
                     )
                 play(npc, "Talking to Malak", hooks)
-                if (agreed && blood < AGREED) setBlood(AGREED)
+                // QH: 1 agreed, 2 asked how to kill him.
+                if (asked && agreed) setBlood(maxOf(blood, ASKED)) else if (agreed && blood < AGREED) setBlood(AGREED)
             }
         }
     }
+
+    private fun malakHooks(options: Map<String, suspend () -> Unit> = emptyMap()): SimpleQuestHooks =
+        SimpleQuestHooks(
+            conditions =
+                mapOf(
+                    "If the player is wearing a Ring of Charos(a):" to { false },
+                    "If the player is wearing a Ring of Charos(a) and has completed The Blood Moon Rises:" to { false },
+                    "If the player is not wearing a Ring of Charos(a):" to { true },
+                    "If the player is not wearing a Ring of Charos(a) and has completed the Blood Moon Rises:" to { false },
+                    "If the player has completed Vampyre Slayer:" to { false },
+                    "If the player has not completed Vampyre Slayer:" to { true },
+                    "If the player has not completed The Blood Moon Rises:" to { true },
+                    "If the player has completed The Blood Moon Rises:" to { false },
+                ),
+            options = options,
+        )
 
     /* Ruantun and the High Priest */
 
