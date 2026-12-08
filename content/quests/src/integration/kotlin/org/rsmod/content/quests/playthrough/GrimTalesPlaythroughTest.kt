@@ -176,7 +176,12 @@ class GrimTalesPlaythroughTest {
                         scope.npcRepo.findAll(ZoneKey.from(GrimTalesBeanstalk.GLOD_SPAWN), 2).first {
                             it.type.internalName == "grim_glod"
                         }
-                    scope.eventBus.publish(NpcAttackHitEvent(glod, player, HitType.Melee, 0))
+                    val before = glod.attackLvl
+                    val handled = scope.eventBus.publish(NpcAttackHitEvent(glod, player, HitType.Melee, 0))
+                    check(handled) { "no NpcAttackHitEvent subscriber" }
+                    check(glod.attackLvl > before) {
+                        "glod ${glod.id}/${glod.coords} not boosted (attack $before -> ${glod.attackLvl}); player ${player.coords}"
+                    }
                 }
                 idle(1) // the runner collects game messages as it ticks
                 expectMessage("Glod appears to have more Strength and Attack power than before!")
