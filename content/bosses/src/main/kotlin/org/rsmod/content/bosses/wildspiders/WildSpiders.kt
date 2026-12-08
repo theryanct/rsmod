@@ -22,9 +22,11 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcQueueWithArgs
+import org.rsmod.api.script.onNpcTimer
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.content.bosses.spec.BossSpec
@@ -122,7 +124,7 @@ constructor(
         onEvent<NpcKilledEvent> { if (spiderOf(npc) != null) clear(npc) }
         for (spider in SPIDERS) BossArenas.onReset(spider.key) { for (npc in states.keys.filter { it.type.internalName == spider.npc }) clear(npc) }
         onNpcQueueWithArgs<CoordGrid>(SpiderQueues.web) { webLands(npc, it.args) }
-        onNpcQueueWithArgs<Unit>(SpiderQueues.web_tick) { webTick(npc) }
+        onNpcTimer(SpiderTimers.web_tick) { webTick(npc) }
     }
 
     private fun spiderOf(npc: Npc): Spider? = SPIDERS.firstOrNull { it.npc == npc.type.internalName }?.takeIf { BossArenas.isBoss(npc) }
@@ -252,17 +254,20 @@ constructor(
         WildSpiders.lastWeb += tiles
         if (!state.webQueued) {
             state.webQueued = true
-            npc.queue(SpiderQueues.web_tick, 1, Unit)
+            // A repeating npc timer, not a queue re-added from its own handler: that re-ran inside one tick
+            // while another queue was pending and could hang the server (CI 48169149068, Zulrah).
+            npc.timer(SpiderTimers.web_tick, 1)
         }
     }
 
     private fun webTick(npc: Npc) {
-        val state = states[npc] ?: return
+        val state = states[npc] ?: return npc.clearTimer(SpiderTimers.web_tick)
         val spider = spiderOf(npc)
         state.webTicks--
         if (spider == null || npc.hitpoints <= 0 || state.webTicks < 0) {
             state.web = emptySet()
             state.webQueued = false
+            npc.clearTimer(SpiderTimers.web_tick)
             return
         }
         val e = estimates(spider)
@@ -275,7 +280,6 @@ constructor(
                 player.mes("You're stuck in the sticky web!") // Authored (not Wiki).
             }
         }
-        npc.queue(SpiderQueues.web_tick, 1, Unit)
     }
 
     private fun clear(npc: Npc) {
@@ -331,8 +335,11 @@ public object WildSpiders {
 internal object SpiderQueues : QueueReferences() {
     /** Custom queue (65526, skilling range): the sticky web landing. */
     val web = find("wild_spider_web")
-    /** Custom queue (65527, skilling range): the sticky web's per-tick check. */
-    val web_tick = find("wild_spider_web_tick")
+}
+
+internal object SpiderTimers : TimerReferences() {
+    /** Custom timer (65795, world range): the sticky web's per-tick check. */
+    val web_tick = find("wild_spider_web_timer")
 }
 
 internal object SpiderNpcs : NpcReferences() {

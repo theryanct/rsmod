@@ -16,7 +16,20 @@ constructor(private val eventBus: EventBus, private val accessLauncher: Standard
     }
 
     private fun Npc.publishExpiredQueues() {
+        if (queueList.isEmpty) return
+        // The entries queued before this npc's turn: anything else was queued by a handler below.
+        val before = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<NpcQueueList.Queue, Boolean>())
+        queueList.iterator()?.let { start ->
+            while (start.hasNext()) before += start.next()
+            start.cleanUp()
+        }
+        var pass = 0
         while (queueList.isNotEmpty) {
+            if (++pass > MAX_PASSES) {
+                // Safety net: never hang the game thread on one npc's queues; the rest wait a tick.
+                NpcQueueSpin.report(this, pass)
+                break
+            }
             var processedNone = true
 
             val iterator = queueList.iterator() ?: break
@@ -25,7 +38,13 @@ constructor(private val eventBus: EventBus, private val accessLauncher: Standard
 
                 if (queue.processedCycle != currentMapClock) {
                     queue.processedCycle = currentMapClock
-                    queue.remainingCycles--
+                    // The first pass keeps the OSRS "speed-up" quirk (an entry a handler appends
+                    // behind the iterator is counted down and can run this tick). On later passes an
+                    // entry a handler queued this tick waits for the next tick (a delay of 0 still runs
+                    // now): counting it down there re-ran a 1-tick self-requeue inside the same tick,
+                    // forever while any other entry was pending (Zulrah beside her queued hits,
+                    // CI 48169149068).
+                    if (pass == 1 || queue in before || queue.remainingCycles <= 0) queue.remainingCycles--
                 }
 
                 if (queue.remainingCycles > 0) {
@@ -44,6 +63,11 @@ constructor(private val eventBus: EventBus, private val accessLauncher: Standard
                 break
             }
         }
+    }
+
+    private companion object {
+        /** Passes over one npc's queues per tick before [NpcQueueSpin] cuts it off. */
+        const val MAX_PASSES = 32
     }
 
     private fun Npc.publishEvent(queue: NpcQueueList.Queue, type: UnpackedNpcType = visType) {
@@ -96,5 +120,21 @@ public object UnhandledNpcQueues {
         val what = "npc queue $queueId on ${npc.visType.internalName ?: npc.visType.id} has no handler (entry dropped)"
         check(!strict) { "UNHANDLED-QUEUE: $what: load the script that handles it (e.g. NpcHitScript for hits)" }
         if (logged.add(queueId)) System.err.println("[WARN] UNHANDLED-QUEUE: $what")
+    }
+}
+
+/** One npc's queues still running after [NpcQueueProcessor]'s pass cap: a requeue loop, cut off. */
+public object NpcQueueSpin {
+    @Volatile public var count: Int = 0
+    private val logged = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
+
+    public fun report(npc: Npc, passes: Int) {
+        count++
+        if (logged.add(npc.visType.id)) {
+            System.err.println(
+                "[WARN] NPC-QUEUE-SPIN: ${npc.visType.internalName ?: npc.visType.id} still had " +
+                    "${npc.queueList.size} queues after $passes passes this tick: cut off until next tick"
+            )
+        }
     }
 }
