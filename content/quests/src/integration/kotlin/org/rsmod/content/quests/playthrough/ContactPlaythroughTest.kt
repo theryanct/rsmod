@@ -92,6 +92,9 @@ class ContactPlaythroughTest {
                 completeOtherQuest(PRINCE_ALI_RESCUE)
                 sturdy()
                 forceState(Contact.OSMAN_INSIDE)
+                // As after Jex and the first trip down (the chasm ladder is a multiloc on these).
+                setVarbit("contact_people_vis", 1)
+                setVarbit("contact_been_downstairs", 1)
                 locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
                 expectState(Contact.FIGHT)
                 locOp("contact_boss_ug_ladder", "Climb-up", near = CHASM_LANDING, radius = 4)
@@ -135,10 +138,11 @@ class ContactPlaythroughTest {
                     check(player.hitpoints < 99) { "floor trap did no damage (hp ${player.hitpoints})" }
                 }
                 // Evade from the west lands east of the block, and back from the east lands west.
+                // `from`: op from that exact side (the runner's approach may pick another tile).
                 standAt(SPIKES.translate(-1, 1), teleport = true)
-                locOp("contact_spiketrap_floor", "Evade", near = SPIKES.translateZ(1), radius = 1)
+                locOp("contact_spiketrap_floor", "Evade", near = SPIKES.translateZ(1), radius = 1, from = SPIKES.translate(-1, 1))
                 expectNear(SPIKES.translate(2, 1), radius = 0)
-                locOp("contact_spiketrap_floor", "Evade", near = SPIKES.translate(1, 1), radius = 1)
+                locOp("contact_spiketrap_floor", "Evade", near = SPIKES.translate(1, 1), radius = 1, from = SPIKES.translate(2, 1))
                 expectNear(SPIKES.translate(-1, 1), radius = 0)
                 // The scarab on the wall: down to level 0, the torch out.
                 standAt(SCARAB.translateX(-1), teleport = true)
@@ -152,6 +156,9 @@ class ContactPlaythroughTest {
     /** The dungeon's light and the fight: keep the test player lit and alive. */
     private fun PlaythroughBuilder.sturdy() {
         give("torch_lit")
+        // A light that never goes out (Wiki: the bruma torch): a doused torch means insect bites,
+        // and a queued hit ends an open conversation (Maisa's).
+        give("wint_torch")
         setLevel("hitpoints", 99)
         setLevel("attack", 99)
         setLevel("strength", 99)
