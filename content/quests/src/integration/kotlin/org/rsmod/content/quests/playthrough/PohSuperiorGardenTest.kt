@@ -25,6 +25,7 @@ import org.rsmod.content.skills.farming.SpiritTrees
 import org.rsmod.content.travel.fairyrings.FairyRingScript
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.interf.InterfaceTypeList
@@ -108,25 +109,130 @@ class PohSuperiorGardenTest {
             }
         }
 
+    /** Round 2: the throne room's bench space builds a Carved teak bench (44, 4 teak planks). */
+    @Test
+    fun GameTestState.`a throne room bench builds`() =
+        garden(room = "throne") {
+            val spot =
+                findNear(superior(3 to 3), "poh_throne_room_5", 8)
+                    ?: error("no throne bench hotspot ${messages()}")
+            give(TOOLS + listOf("plank_teak" to 4))
+            standAt(spot.coords)
+            openFurnitureMenu { op(5, spot) }
+            resumeFurniture(1)
+            idle(4)
+            check(findNear(spot.coords, "poh_throneroom_bench_1", 2) != null) {
+                "no carved teak bench ${messages()}"
+            }
+        }
+
+    /** Round 2: the outdoor menagerie's habitat space lays a Grassland habitat on every tile. */
+    @Test
+    fun GameTestState.`an outdoor menagerie grassland habitat builds`() =
+        garden(room = "menagerie_out") {
+            val spot =
+                findNear(superior(3 to 3), "poh_menagerie_habitat_ground_middle", 8)
+                    ?: error("no habitat hotspot ${messages()}")
+            give(TOOLS + listOf("poh_sapling_tree_1" to 1, "bucket_compost" to 2))
+            standAt(spot.coords)
+            openFurnitureMenu { op(5, spot) }
+            resumeFurniture(1)
+            idle(4)
+            check(findNear(spot.coords, "poh_menagerie_habitat_ground_middle_1", 1) != null) {
+                "no grassland ground ${messages()}"
+            }
+            check(findNear(superior(3 to 3), "poh_menagerie_habitat_feature_1", 8) != null) {
+                "no grassland feature ${messages()}"
+            }
+        }
+
+    /** Round 2: the menagerie's arena space builds a Simple arena (ring and mats). */
+    @Test
+    fun GameTestState.`a menagerie simple arena builds`() =
+        garden(room = "menagerie") {
+            val spot =
+                findNear(superior(3 to 3), "poh_menagerie_combatring_hotspot", 8)
+                    ?: error("no arena hotspot ${messages()}")
+            give(TOOLS + listOf("plank_oak" to 2, "cloth" to 1, "rope" to 1))
+            standAt(spot.coords)
+            openFurnitureMenu { op(5, spot) }
+            resumeFurniture(1)
+            idle(4)
+            check(findNear(superior(3 to 3), "poh_menagerie_combatring_1", 8) != null) {
+                "no simple arena ring ${messages()}"
+            }
+            check(findNear(superior(3 to 3), "poh_menagerie_combatring_mat", 8) != null) {
+                "no arena mat ${messages()}"
+            }
+        }
+
     /**
-     * Ryan's P0 (2026-12-07): Build on a superior garden hotspot with no furniture data (the theme
-     * feature) did nothing at all. It must say why, never return silently.
+     * Wiki "Topiary bush": Clip (secateurs) offers the bush and the shapes of bosses the player has
+     * killed; the shape is saved and survives the house being rebuilt.
      */
     @Test
-    fun GameTestState.`build on a hotspot without furniture data says why`() = garden {
-        val hotspot =
-            findNear(superior(3 to 3), "poh_superior_garden_hotspot_theme_feature", 8)
-                ?: error("no theme feature hotspot ${messages()}")
-        give(TOOLS)
-        standAt(hotspot.coords)
-        op(5, hotspot)
-        val said = mutableListOf<String>()
-        repeat(3) {
-            idle(1)
-            said += scope.client.filterIsInstance<MessageGame>().map { it.message }
+    fun GameTestState.`a topiary bush clips into a killed boss's shape`() = garden {
+        val spot =
+            findNear(superior(3 to 3), "poh_superior_garden_hotspot_topiary", 8)
+                ?: error("no topiary hotspot ${messages()}")
+        give(TOOLS + listOf("poh_sapling_hedge4" to 1, "secateurs" to 1))
+        standAt(spot.coords)
+        openFurnitureMenu { op(5, spot) }
+        resumeFurniture(1)
+        idle(4)
+        val bush = findIn(spot.coords, "poh_topiary_null") ?: error("no topiary bush ${messages()}")
+        scope.player.collectionLog.kills["zulrah"] = 1
+        op(locOpIndex(bush, "Clip"), bush)
+        idle(2)
+        // Shapes offered: Bush, Zulrah (the only kill).
+        menu(1)
+        idle(2)
+        check(findIn(spot.coords, "poh_topiary_zulrah") != null) {
+            "bush not clipped into Zulrah ${messages()}"
         }
-        check(said.any { "can't be built yet" in it }) { "no refusal message: $said" }
     }
+
+    /**
+     * Ryan's P1 (2026-12-07): the superior garden's seating, theme, fence and topiary spaces build.
+     * Seating a: a Teak garden bench (Construction 66, 6 teak planks) on both its halves.
+     */
+    @Test
+    fun GameTestState.`a superior garden teak bench builds on both halves`() = garden {
+        val left =
+            findNear(superior(3 to 3), "poh_superior_garden_hotspot_seating_a_left", 8)
+                ?: error("no seating a left hotspot ${messages()}")
+        give(TOOLS + listOf("plank_teak" to 6))
+        standAt(left.coords)
+        val menu = openFurnitureMenu { op(5, left) }
+        check(menu.size == 4) { "bench menu: ${menu.size} entries, expected 4 benches" }
+        resumeFurniture(1)
+        idle(4)
+        check(findIn(left.coords, "poh_garden_bench_teak_left") != null) {
+            "no teak bench left ${messages()}"
+        }
+        check(findNear(left.coords, "poh_garden_bench_teak_right", 3) != null) {
+            "no teak bench right ${messages()}"
+        }
+        check(scope.player.inv.count(obj("plank_teak")) == 0) { "teak planks not used" }
+    }
+
+    /**
+     * Ryan's P0 (2026-12-07): the kitchen's cat basket space had no furniture data, so Build did
+     * nothing at all. It now builds a Cat blanket (Construction 5).
+     */
+    @Test
+    fun GameTestState.`the kitchen cat basket space builds a cat blanket`() =
+        garden(room = "kitchen") {
+            val hotspot =
+                findNear(superior(3 to 3), "poh_kitchen_4", 8)
+                    ?: error("no cat basket hotspot ${messages()}")
+            give(TOOLS + listOf("cloth" to 1))
+            standAt(hotspot.coords)
+            openFurnitureMenu { op(5, hotspot) }
+            resumeFurniture(1)
+            idle(4)
+            check(findIn(hotspot.coords, "poh_pet_1") != null) { "no cat blanket ${messages()}" }
+        }
 
     /**
      * Ryan's P0 (2026-12-07, "can't build anything"; his rooms are turned): in a rotated room,
@@ -616,6 +722,14 @@ class PohSuperiorGardenTest {
         val id = locId(name)
         val loc = scope.findLocs(at).firstOrNull { it.id == id && it.coords == at } ?: return null
         return BoundLocInfo(loc, scope.locTypes[loc])
+    }
+
+    /** [loc]'s 1-based op index for [label] (cache op text). */
+    private fun House.locOpIndex(loc: BoundLocInfo, label: String): Int {
+        val type = scope.locTypes[LocInfo(loc.layer, loc.coords, loc.entity)]
+        val op = type.op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+        check(op in 1..5) { "${type.internalName} has no '$label' op: ${type.op.toList()}" }
+        return op
     }
 
     private fun House.findNear(at: CoordGrid, name: String, radius: Int): BoundLocInfo? {

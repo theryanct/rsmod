@@ -182,6 +182,37 @@ constructor(
         // no next option and says so.
         // Not here: the trophy mounts (hall) and achievement-gallery altars, whose groups aren't a
         // tier-by-tier chain (BACKLOG).
+        // Wiki "Topiary bush": Clip (secateurs or magic secateurs) sculpts it into a boss the
+        // player
+        // has killed. Every shape keeps the Clip op.
+        for (type in TopiaryLocs.byShape.values) onLocOp(type, "clip") { clipTopiary(it) }
+        // Throne room trapdoors open onto the room below; the formal garden's dungeon entrance
+        // leads down too (Wiki "Trapdoor", "Dungeon entrance").
+        for ((closed, open) in PohPassageLocs.trapdoors) {
+            onLocOp(closed, "open") { locRepo.change(it, open, PERMANENT) }
+            onLocOp(open, "close") { locRepo.change(it, closed, PERMANENT) }
+            onLocOp(open, "go-down") { climb(it, up = false) }
+        }
+        onLocOp(PohPassageLocs.dungeon_entrance, "enter") { climb(it, up = false) }
+        for (bench in PohPassageLocs.benches) {
+            onLocOp(bench, "sit-on") { anim(ConstructionSeqs.sit_throne) }
+        }
+        // The games room prize chest holds prizes for guests' games; guests can't visit here.
+        for (chest in PohPassageLocs.prize_chests) {
+            onLocOp(chest, "open") { mes("The chest is empty.") } // Authored (not Wiki).
+        }
+        // Dungeon and cage doors: the owner opens and closes them (Pick-lock and Force are for
+        // guests, who can't visit here).
+        for ((closed, open) in PohDoorLocs.pairs) {
+            onLocOp(closed, "open") { locRepo.change(it, open, PERMANENT) }
+            onLocOp(open, "close") { locRepo.change(it, closed, PERMANENT) }
+            onLocOp(closed, "pick-lock") {
+                mes("It's your own door; you can just open it.")
+            } // Authored.
+            onLocOp(closed, "force") {
+                mes("It's your own door; you can just open it.")
+            } // Authored.
+        }
         val upgradeable =
             ConstructionData.options
                 .filter { it.room !in NON_CHAIN_UPGRADE_ROOMS }
@@ -277,6 +308,17 @@ constructor(
         }
         PohHouseApi.inHouse = { player -> houses.containsKey(player.uid.packed) }
         PohHouseApi.inBuildMode = { player -> houses[player.uid.packed]?.buildMode == true }
+        PohHouseApi.furnitureLocs = { player ->
+            val house = houses[player.uid.packed]
+            house
+                ?.tiles
+                ?.keys
+                ?.map { it.first }
+                ?.distinct()
+                ?.flatMap { coords -> locRepo.findAll(coords).filter { it.coords == coords } }
+                ?.distinct()
+                .orEmpty()
+        }
         PohHouseApi.menageries = { player ->
             val house = houses[player.uid.packed]
             house
@@ -1052,6 +1094,16 @@ constructor(
                 return PohFurnitureLocs.byName.getValue(name)
             }
         }
+        // Crest shields show the family crest Sir Renitee keeps (Saradomin until one is set).
+        CrestShields.withCrest(built, player.vars[ConstructionVarps.family_crest])?.let { name ->
+            ConstructionLocs.byName[name]?.let {
+                return it
+            }
+        }
+        if (built == TopiaryShape.Bush.loc) {
+            val shape = TopiaryShape.entries.getOrNull(player.vars[ConstructionVarps.topiary_shape])
+            if (shape != null) return TopiaryLocs.byShape.getValue(shape)
+        }
         return loc(built)
     }
 
@@ -1198,6 +1250,32 @@ constructor(
         buildOption(house, tile, room, furniture)
     }
 
+    private suspend fun ProtectedAccess.clipTopiary(loc: BoundLocInfo) {
+        if (
+            !player.hasTool(TopiaryObjs.secateurs) && !player.hasTool(TopiaryObjs.magic_secateurs)
+        ) {
+            mes("You need some secateurs to clip the bush.") // Authored (not Wiki).
+            return
+        }
+        val shapes =
+            TopiaryShape.entries.filter { shape ->
+                shape.kills == null || (player.collectionLog.kills[shape.kills] ?: 0) > 0
+            }
+        val picked =
+            menu(
+                "Clip the bush into which shape?",
+                hotkeys = true,
+                choices = shapes.map { it.label },
+            ) // Authored.
+        val shape = shapes.getOrNull(picked) ?: return
+        VarPlayerIntMapSetter.set(player, ConstructionVarps.topiary_shape, shape.ordinal)
+        locRepo.change(loc, TopiaryLocs.byShape.getValue(shape), PERMANENT)
+        mes(
+            if (shape == TopiaryShape.Bush) "You clip the bush back to its natural shape."
+            else "You clip the bush into the shape of ${shape.label}."
+        ) // Authored (not Wiki).
+    }
+
     private suspend fun ProtectedAccess.buildOption(
         house: House,
         tile: Tile,
@@ -1212,6 +1290,11 @@ constructor(
         anim(ConstructionSeqs.build)
         delay(2)
         setTier(player, tile.slot, room, tile.group, furniture.tier)
+        if (room == "treasure" && tile.group == TREASURE_GROUP) PohTreasureChest.onBuilt(player)
+        // A newly built topiary bush starts unclipped.
+        if (TopiaryShape.Bush.loc in furniture.locs.values) {
+            VarPlayerIntMapSetter.set(player, ConstructionVarps.topiary_shape, 0)
+        }
         placeGroup(house, tile.slot, tile.group, furniture)
         if (pack == null) {
             statAdvance(stats.construction, furniture.xp * xpMods.get(player, stats.construction))
@@ -1396,10 +1479,32 @@ constructor(
             mes("You can only remove furniture in your own house in building mode.")
             return
         }
-        val tile = house.tiles[loc.coords to loc.layer] ?: return
-        val placed = house.rooms.firstOrNull { it.slot == tile.slot } ?: return
-        val tier = tier(player, tile.slot, placed.room.key, tile.group)
-        val built = option(placed.room.key, tile.group, tier) ?: return
+        val tile = house.tiles[loc.coords to loc.layer]
+        val placed = tile?.let { t -> house.rooms.firstOrNull { it.slot == t.slot } }
+        val built =
+            if (tile == null || placed == null) null
+            else
+                option(
+                    placed.room.key,
+                    tile.group,
+                    tier(player, tile.slot, placed.room.key, tile.group),
+                )
+        if (tile == null || placed == null || built == null) {
+            logger.warn {
+                "Remove: no built furniture for ${loc.id} at ${loc.coords} layer ${loc.layer}"
+            }
+            mes("There's nothing here you can remove.") // Authored (not Wiki).
+            return
+        }
+        // The treasure chest's coins would be lost with it.
+        if (
+            placed.room.key == "treasure" &&
+                tile.group == TREASURE_GROUP &&
+                player.vars[ConstructionVarps.treasure_coins] > 0
+        ) {
+            mes("You should take the treasure out of the chest first.") // Authored (not Wiki).
+            return
+        }
         var confirmed = false
         startDialogue {
             confirmed =
@@ -1414,6 +1519,8 @@ constructor(
 
     private companion object {
         const val PERMANENT = Int.MAX_VALUE
+        /** The treasure room's treasure space (its chest holds coins). */
+        const val TREASURE_GROUP = 0
         const val NOT_IN_HOUSE = "You can only do that in your own house." // Authored (not Wiki).
         /** The rev 243 build menu's rows (enum 1461: slots 1..31; the list scrolls). */
         const val MENU_ENTRIES = 31

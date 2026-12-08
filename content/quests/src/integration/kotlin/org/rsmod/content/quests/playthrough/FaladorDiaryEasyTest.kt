@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.rsmod.api.diaries.DiaryTask
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -65,6 +66,31 @@ class FaladorDiaryEasyTest {
         )
         expectHeard("According to my records, your crest is")
         expectOnlyBit(0)
+    }
+
+    @Test
+    fun GameTestState.`sir renitee changes your crest to saradomin for 5000 coins`() = task {
+        // Transcript:Sir Renitee: "I don't like that crest" -> 5,000 coins; divine symbols need 70 Prayer.
+        setLevel("construction", 16)
+        setLevel("prayer", 70)
+        give("coins", 5_000)
+        talk(
+            "poh_herald_of_falador",
+            at = RENITEE,
+            options =
+                listOf(
+                    "I don't know, what can you do for me?",
+                    "Can you see if I have a family crest?",
+                    "I don't like that crest. Can I have a different one?",
+                    "Saradomin",
+                ),
+        )
+        expectHeard("May he smile on your house")
+        server("crest saved, Falador Hard ticked") { p ->
+            // family_crest (varp 65818; POH crest shields read it): Saradomin is the 13th crest.
+            assertEquals(13, p.vars.backing.get(65818))
+            assertTrue(AchievementDiaries().isDone(p, DiaryTask.FaladorSaradominCrest)) { "no Saradomin crest task" }
+        }
     }
 
     @Test
