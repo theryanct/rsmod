@@ -67,6 +67,52 @@ class CollectionLogSyncTest {
             assertTrue(player.collectionLog.obtained[hat.id] == 1) { "count inflated: ${player.collectionLog.obtained}" }
         }
 
+    /** Ryan 2026-12-07: b166's sync logged GE-bought wards; owned tradeables prove nothing. */
+    @Test
+    fun GameTestState.`login never grants a grand exchange tradeable`() =
+        runGameTest(CollectionLogScript::class) {
+            val hat = obj("trawler_reward_hat")
+            val ward = obj("elidinis_ward")
+            val ancestral = obj("ancestral_hat")
+            assertTrue(ward.stockmarket && ancestral.stockmarket && !hat.stockmarket) { "cache flags changed" }
+            player.collectionLog.obtained.clear()
+            val bank = player.invMap.getOrPut(cacheTypes.invs[invs.bank])
+            bank[0] = InvObj(hat, 1)
+            bank[1] = InvObj(ward, 1)
+            player.inv[0] = InvObj(ancestral, 1)
+            client.clearOutgoing()
+            eventBus.publish(SessionStateEvent.Login(player))
+            val lines = unlockLines(collect(ticks = 6))
+            assertTrue(player.collectionLog.obtained[hat.id] == 1) { "untradeable not synced: ${player.collectionLog.obtained}" }
+            assertTrue(ward.id !in player.collectionLog.obtained && ancestral.id !in player.collectionLog.obtained) {
+                "tradeable granted: ${player.collectionLog.obtained}"
+            }
+            assertTrue(lines == listOf(line(hat))) { "lines: $lines" }
+        }
+
+    @Test
+    fun GameTestState.`the one time cleanup removes the b166 tradeables and nothing else`() =
+        runGameTest(CollectionLogScript::class) {
+            val hat = obj("trawler_reward_hat")
+            val ward = obj("elidinis_ward")
+            val log = player.collectionLog.obtained
+            log.clear()
+            log[hat.id] = 1
+            log[ward.id] = 1
+            log[obj("ancestral_robe_top").id] = 1
+            // The harness login already ran the one-time cleanup on an empty log: arm it again.
+            val flag = cacheTypes.varps.values.first { it.internalName == "clog_sync_cleanup" }
+            VarPlayerIntMapSetter.set(player, flag, 0)
+            eventBus.publish(SessionStateEvent.Login(player))
+            advance()
+            assertTrue(log.keys == setOf(hat.id)) { "after cleanup: $log" }
+            // Once only: a ward logged later (a real drop) stays on the next login.
+            log[ward.id] = 1
+            eventBus.publish(SessionStateEvent.Login(player))
+            advance()
+            assertTrue(log[ward.id] == 1) { "cleanup ran twice: $log" }
+        }
+
     @Test
     fun GameTestState.`popup only setting sends the toast and no chat line`() =
         runGameTest(CollectionLogScript::class) {

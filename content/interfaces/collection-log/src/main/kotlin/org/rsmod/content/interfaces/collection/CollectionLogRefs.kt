@@ -1,5 +1,6 @@
 package org.rsmod.content.interfaces.collection
 
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.inv.InvReferences
@@ -50,6 +51,15 @@ internal object CollectionLogVarps : VarpReferences() {
 
     /** The three lines, in client order (varps 2048, 2941, 2942). */
     val kill_count_lines = listOf(category_count, category_count2, category_count3)
+
+    /** Server varp (65834): 1 once the b166 sync's tradeable grants were removed (one-time). */
+    val sync_cleanup = find("clog_sync_cleanup")
+}
+
+internal object CollectionLogVarpBuilds : VarpBuilder() {
+    init {
+        build("clog_sync_cleanup")
+    }
 }
 
 internal object CollectionLogVarBits : VarBitReferences() {
