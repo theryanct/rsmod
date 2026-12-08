@@ -103,6 +103,7 @@ import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster.Companion.RFD_INTRO
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf.Companion.RFD_DWARF
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins.Companion.RFD_GOBLINS
+import org.rsmod.content.quests.recipefordisaster.dave.RfdDave.Companion.RFD_DAVE
 import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide.Companion.RFD_GUIDE
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
@@ -262,6 +263,7 @@ public object BuiltQuests {
             RFD_GOBLINS,
             RFD_PIRATE,
             RFD_GUIDE,
+            RFD_DAVE,
             RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
             ROMEO_AND_JULIET,

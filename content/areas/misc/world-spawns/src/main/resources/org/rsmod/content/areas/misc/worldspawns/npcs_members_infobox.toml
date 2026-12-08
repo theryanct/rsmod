@@ -8746,14 +8746,34 @@ coords = '0_58_88_44_34' # Wiki mapID 6 draws the MLM (square 58_88) over 48_151
 npc = 'hundred_dave_hellrat'
 coords = '0_48_154_3_24'
 
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_5_30'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_10_30'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_6_38'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_11_37'
+
 # Hell-Rat Behemoth
 [[spawn]]
 npc = 'hundred_dave_bigrat'
 coords = '0_48_154_6_45'
 
-# Evil Dave
+# Evil Dave (his mum's basement: the Talk-to Dave, not the frozen dining-room one)
 [[spawn]]
-npc = 'hundred_dave_frozen'
+npc = 'hundred_evil_dave'
 coords = '0_48_154_8_34'
 
 # Guppa
