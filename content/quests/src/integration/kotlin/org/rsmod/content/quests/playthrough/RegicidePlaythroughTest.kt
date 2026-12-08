@@ -1,8 +1,11 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.regicide.IsafdarObstacles
@@ -76,7 +79,10 @@ class RegicidePlaythroughTest {
                 expectState(Regicide.MESSAGE)
                 expectCarrying("regicide_iorwerth_message")
                 // Arianwyn walks up at the castle grounds and unseals the message.
-                standAt(CASTLE_GATE, teleport = true, expectDialogue = true)
+                standAt(CASTLE_GATE, teleport = true)
+                // Test worlds fire no area triggers on their own (as Demon Slayer's stone circle).
+                server("walk into the castle grounds (area regicide_castle)") { it.engineQueueArea(CASTLE_AREA) }
+                standAt(CASTLE_GATE, expectDialogue = true)
                 expectState(Regicide.UNSEALED)
                 talk("kinglathas", at = LATHAS)
                 expectComplete()
@@ -159,6 +165,8 @@ class RegicidePlaythroughTest {
         const val ADD_COAL = "regicide_still:regicide_add_coal"
         /** East of the castle drawbridge, inside the custom `regicide_castle` area. */
         val CASTLE_GATE = coords("0_40_51_30_33") // 2590,3297
+        /** area.sym regicide_castle. */
+        const val CASTLE_AREA: Short = 32740
         val LATHAS = coords("1_40_51_18_30")
         /** npcs.toml spawns (Quest Helper positions). */
         val IDRIS = coords("0_35_50_55_20")
