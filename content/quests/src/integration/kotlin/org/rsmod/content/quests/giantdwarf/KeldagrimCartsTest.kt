@@ -45,7 +45,7 @@ class KeldagrimCartsTest {
             setUp(trapdoor, started = true)
             val loc = placeMapLoc(trapdoor, loc("ge_keldagrim_trapdoor"))
             player.opLoc2(loc)
-            waitNear(KeldagrimCarts.KELDAGRIM_CART_STOP, loc)
+            waitNear(KeldagrimCarts.RAIL_TERMINUS, loc)
         }
 
     @Test
@@ -95,7 +95,7 @@ class KeldagrimCartsTest {
 
     private fun GameTestScope.setUp(near: CoordGrid, started: Boolean) {
         for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(near.translate(dx, dz))
-        for (dest in listOf(KeldagrimCarts.ICE_ARRIVAL, KeldagrimCarts.KELDAGRIM_CART_STOP, KeldagrimCarts.GE_ARRIVAL)) {
+        for (dest in listOf(KeldagrimCarts.ICE_ARRIVAL, KeldagrimCarts.RAIL_TERMINUS, KeldagrimCarts.GE_ARRIVAL)) {
             allocZoneCollision(dest)
         }
         player.teleport(near.translate(1, 0))

@@ -387,7 +387,7 @@ constructor(
             go = choice2("Yes please.", true, "No thanks.", false)
             chatPlayer(if (go) happy else neutral, if (go) "Yes please." else "No thanks.")
         }
-        if (go) rideTo(KELDAGRIM_CART_STOP)
+        if (go) rideTo(RAIL_TERMINUS)
     }
 
     private suspend fun ProtectedAccess.travelFromGe() {
@@ -395,7 +395,7 @@ constructor(
             mes("The trapdoor won't open.") // Authored.
             return
         }
-        rideTo(KELDAGRIM_CART_STOP)
+        rideTo(RAIL_TERMINUS)
     }
 
     /* Riding. */
@@ -436,7 +436,7 @@ constructor(
         const val WOLF_FARE = 100
         private const val RIDE_TICKS = 4
 
-        val KELDAGRIM_CART_STOP = CoordGrid(2914, 10178, 0)
+        val RAIL_TERMINUS = CoordGrid(2914, 10178, 0)
         val ICE_ARRIVAL = CoordGrid(2994, 9838, 0)
         val WOLF_ARRIVAL = CoordGrid(2876, 9868, 0)
         val GE_ARRIVAL = CoordGrid(3141, 3504, 0)
@@ -447,8 +447,8 @@ constructor(
                 Track(CoordGrid(2911, 10169, 0), { CartObjs.kelda_ice }, ICE_ARRIVAL),
                 Track(CoordGrid(2911, 10173, 0), null, GE_ARRIVAL),
                 Track(CoordGrid(2911, 10175, 0), { CartObjs.kelda_wolf }, WOLF_ARRIVAL),
-                Track(CoordGrid(2995, 9836, 0), { CartObjs.ice_kelda }, KELDAGRIM_CART_STOP),
-                Track(CoordGrid(2875, 9869, 0), { CartObjs.wolf_kelda }, KELDAGRIM_CART_STOP),
+                Track(CoordGrid(2995, 9836, 0), { CartObjs.ice_kelda }, RAIL_TERMINUS),
+                Track(CoordGrid(2875, 9869, 0), { CartObjs.wolf_kelda }, RAIL_TERMINUS),
             )
 
         val MINE = Outer(ICE_FARE, { CartObjs.ice_kelda }) { it.player.gdState >= GdStages.STARTED }

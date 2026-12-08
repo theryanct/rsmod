@@ -194,7 +194,7 @@ constructor(
     private fun ProtectedAccess.exit() {
         ifCloseSub(BfInterfaces.hud)
         player.clearSoftTimer(BfTimers.tick)
-        telejump(KELDAGRIM_CART_STOP)
+        telejump(RAIL_TERMINUS)
     }
 
     /* Coffer: 12 gp per tick while in the basement (Wiki); bars cool on their own after a while. */
@@ -444,7 +444,7 @@ constructor(
         val BASEMENT_Z = 4928..4991
         // Not in the cache: stair landing tiles (check in-game).
         val BASEMENT_ARRIVAL = CoordGrid(1940, 4958, 0)
-        val KELDAGRIM_CART_STOP = CoordGrid(2930, 10198, 0)
+        val RAIL_TERMINUS = CoordGrid(2930, 10198, 0)
 
         const val TICK_INTERVAL = 10
         const val COFFER_PER_TICK = 12
