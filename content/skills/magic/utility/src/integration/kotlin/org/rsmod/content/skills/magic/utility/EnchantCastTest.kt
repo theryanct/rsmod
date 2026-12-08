@@ -61,7 +61,7 @@ class EnchantCastTest {
                 val spells = enums.getValue(book as Int)
                 for (id in spells.primitiveMap.values) {
                     val obj = cacheTypes.objs[id as Int] ?: continue
-                    if (registry.getObjSpell(obj) == null) missing += obj.internalName
+                    if (registry.getObjSpell(obj) == null) missing += obj.internalName ?: "obj $id"
                 }
             }
             for (level in 1..7) {
