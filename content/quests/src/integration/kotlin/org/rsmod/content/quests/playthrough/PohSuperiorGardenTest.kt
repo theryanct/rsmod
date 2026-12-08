@@ -18,6 +18,7 @@ import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.construction.ClockmakersBench
 import org.rsmod.content.skills.construction.Construction
 import org.rsmod.content.skills.construction.PohFurniture
 import org.rsmod.content.skills.construction.PohHouse
@@ -261,6 +262,40 @@ class PohSuperiorGardenTest {
             idle(4)
             check(findNear(centre, "poh_tools2", 6) != null) {
                 "rotated room: tool store 2 not built ${messages()}"
+            }
+        }
+
+    /**
+     * Ryan's P0 (2026-12-07 16:47, "clockmaking bench reach refused"): in a rotated workshop the
+     * built clockmaker's bench answers Craft from a couple of tiles off (the route walks up to it)
+     * instead of "I can't reach that!".
+     */
+    @Test
+    fun GameTestState.`a rotated workshop's clockmaking bench is reachable`() =
+        garden(room = "workshop", turns = 1) {
+            val centre = superior(3 to 3)
+            val space =
+                findNear(centre, "poh_workshop_1", 6)
+                    ?: error("no clockmaking space in the rotated workshop ${messages()}")
+            give(TOOLS + listOf("plank_oak" to 4))
+            standAt(space.coords)
+            openFurnitureMenu { op(5, space) }
+            resumeFurniture(1)
+            idle(4)
+            val bench =
+                findNear(space.coords, "poh_clockmaking_1", 2)
+                    ?: findNear(space.coords, "poh_crafting_table_1", 2)
+                    ?: error("rotated room: crafting table 1 not built ${messages()}")
+            standAt(centre)
+            op(1, bench)
+            val seen = mutableListOf<String>()
+            repeat(12) {
+                idle(1)
+                seen += scope.client.filterIsInstance<MessageGame>().map { it.message }
+            }
+            check(seen.none { "reach" in it }) { "bench at ${bench.coords} refused: $seen" }
+            check(seen.any { "useful on this table" in it }) {
+                "no Craft answer from the bench at ${bench.coords} (player ${scope.player.coords}): $seen"
             }
         }
 
@@ -535,6 +570,7 @@ class PohSuperiorGardenTest {
             PohFurniture::class,
             SpiritTrees::class,
             FairyRingScript::class,
+            ClockmakersBench::class,
         ) { deps ->
             val house = House(this, deps, mapLocs, real)
             house.setUp(room, turns, cancel)
