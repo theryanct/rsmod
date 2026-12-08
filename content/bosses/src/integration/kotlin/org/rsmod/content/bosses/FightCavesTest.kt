@@ -1,5 +1,7 @@
 package org.rsmod.content.bosses
 
+import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -9,12 +11,16 @@ import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.baseHitpointsLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.fightcaves.FightCaveVarBits
 import org.rsmod.content.bosses.fightcaves.FightCaveVarps
 import org.rsmod.content.bosses.fightcaves.FightCavesScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -109,6 +115,115 @@ class FightCavesTest {
             check(caveNpcs().isEmpty()) { "left behind: ${names(caveNpcs())}" }
         }
 
+    /*
+     * Karamja Elite's daily resurrection (PlayerDeath.Reprieve). Manager 12-08: shared death code,
+     * so a normal death must behave exactly as before; it fires only in the cave, once a day.
+     */
+
+    @Test
+    fun GameTestState.`the elite resurrection spares one death in the cave, the next is a normal safe death`() =
+        runGameTest(*SCRIPTS) {
+            player.setVarBit(FightCaveVarBits.eliteClaimed, 1)
+            enter()
+            setWave(11)
+            awaitWave(11)
+            val pack = carry()
+            kill()
+            advanceUntil({ player.vars[FightCaveVarBits.resurrection] == 1 }, timeoutTicks = 10) { "not resurrected; at ${player.coords}" }
+            advance(10)
+            check(inCave(player.coords)) { "left the cave at ${player.coords}" }
+            check(player.hitpoints == player.baseHitpointsLvl) { "hitpoints ${player.hitpoints}/${player.baseHitpointsLvl}" }
+            check(wave() == 11) { "wave ${wave()}" }
+            check(caveNpcs().isNotEmpty()) { "the wave's monsters were removed" }
+            check(player.count(obj("tzhaar_token")) == 0) { "paid out on a spared death" }
+            check(snapshot() == pack) { "pack changed: ${snapshot()} vs $pack" }
+            check(day() == today()) { "day stamp ${day()} != ${today()}" }
+            // The same day: an ordinary safe death (out with the Tokkul), pack untouched.
+            kill()
+            advanceUntil({ player.count(obj("tzhaar_token")) > 0 }, timeoutTicks = 30) { "no tokkul after the second death; at ${player.coords}" }
+            check(!inCave(player.coords)) { "still in the cave at ${player.coords}" }
+            check(wave() == 0) { "state left: wave ${wave()}" }
+            check(withoutTokkul() == pack) { "pack changed: ${snapshot()} vs $pack" }
+        }
+
+    @Test
+    fun GameTestState.`without the elite claim a cave death is the normal safe death`() =
+        runGameTest(*SCRIPTS) {
+            enter()
+            setWave(11)
+            awaitWave(11)
+            val pack = carry()
+            kill()
+            advanceUntil({ player.count(obj("tzhaar_token")) > 0 }, timeoutTicks = 30) { "no tokkul after death; at ${player.coords}" }
+            check(!inCave(player.coords)) { "still in the cave at ${player.coords}" }
+            check(player.vars[FightCaveVarBits.resurrection] == 0) { "resurrection used without the claim" }
+            check(player.count(obj("tzhaar_token")) == 110) { "tokkul ${player.count(obj("tzhaar_token"))}" }
+            check(withoutTokkul() == pack) { "pack changed: ${snapshot()} vs $pack" }
+        }
+
+    @Test
+    fun GameTestState.`the elite resurrection never fires outside the cave`() =
+        runGameTest(*SCRIPTS) {
+            player.setVarBit(FightCaveVarBits.eliteClaimed, 1)
+            for (dx in -16..16 step 8) for (dz in -16..16 step 8) {
+                allocZoneCollision(OUTSIDE_TEST.translate(dx, dz))
+                allocZoneCollision(LUMBRIDGE.translate(dx, dz))
+            }
+            player.placeAt(OUTSIDE_TEST)
+            val pack = carry()
+            kill()
+            advanceUntil({ player.coords.chebyshevDistance(LUMBRIDGE) <= 2 }, timeoutTicks = 20) { "no Lumbridge respawn; at ${player.coords}" }
+            check(player.vars[FightCaveVarBits.resurrection] == 0) { "resurrection used outside the cave" }
+            check(snapshot() == pack) { "pack changed: ${snapshot()} vs $pack" }
+        }
+
+    @Test
+    fun GameTestState.`yesterday's resurrection is available again today`() =
+        runGameTest(*SCRIPTS) {
+            player.setVarBit(FightCaveVarBits.eliteClaimed, 1)
+            player.setVarBit(FightCaveVarBits.resurrection, 1)
+            enter()
+            setWave(5)
+            setDay((today() - 1 + 8192) % 8192)
+            awaitWave(5)
+            kill()
+            advanceUntil({ day() == today() }, timeoutTicks = 10) { "not resurrected; day ${day()}, at ${player.coords}" }
+            advance(10)
+            check(inCave(player.coords)) { "left the cave at ${player.coords}" }
+            check(wave() == 5) { "wave ${wave()}" }
+            check(player.count(obj("tzhaar_token")) == 0) { "paid out on a spared death" }
+        }
+
+    private fun GameTestScope.kill() {
+        player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
+    }
+
+    /** A pack worth checking: a whip, a coin stack, a shark, gaps between them. */
+    private fun GameTestScope.carry(): List<InvObj?> {
+        player.inv[0] = InvObj(obj("abyssal_whip"))
+        player.inv[1] = InvObj(obj("coins"), 5000)
+        player.inv[3] = InvObj(obj("shark"))
+        return snapshot()
+    }
+
+    private fun GameTestScope.snapshot(): List<InvObj?> = player.inv.objs.toList()
+
+    /** The pack with the Tokkul a death pays taken out (its slot back to empty). */
+    private fun GameTestScope.withoutTokkul(): List<InvObj?> {
+        val tokkul = obj("tzhaar_token").id
+        return snapshot().map { if (it?.id == tokkul) null else it }
+    }
+
+    private fun GameTestScope.day(): Int = (player.vars[FightCaveVarps.state] ushr 11) and 0x1fff
+
+    private fun GameTestScope.setDay(day: Int) {
+        val state = player.vars[FightCaveVarps.state]
+        player.setVarp(FightCaveVarps.state, (state and (0x1fff shl 11).inv()) or (day shl 11))
+    }
+
+    /** FightCavesScript.resurrect's day: UTC epoch day mod 8192. */
+    private fun today(): Int = (LocalDate.now(ZoneOffset.UTC).toEpochDay() % 8192).toInt()
+
     /* Helpers */
 
     private fun GameTestScope.enter() {
@@ -172,6 +287,10 @@ class FightCavesTest {
     private companion object {
         val ENTRANCE = CoordGrid(2437, 5166, 0)
         val CENTRE = CoordGrid(2400, 5088, 0)
+        /** PlayerDeath's default respawn (0_50_50_21_18). */
+        val LUMBRIDGE = CoordGrid(50 * 64 + 21, 50 * 64 + 18, 0)
+        /** Somewhere outside the cave (Varrock square). */
+        val OUTSIDE_TEST = CoordGrid(3212, 3428, 0)
 
         /** No npc combat: the monsters stand still, the tests deal every hit. */
         val SCRIPTS: Array<KClass<out PluginScript>> =

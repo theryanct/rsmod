@@ -197,7 +197,7 @@ constructor(
      */
     private fun resurrect(player: Player): Boolean {
         if (runs[player.uid.packed] == null || !inCave(player.coords)) return false
-        if (!diaries.claimed(player, DiaryRegion.Karamja, DiaryTier.Elite)) return false
+        if (player.vars[FightCaveVarBits.eliteClaimed] == 0) return false
         val today = (LocalDate.now(ZoneOffset.UTC).toEpochDay() % DAY_WRAP).toInt()
         val state = player.vars[FightCaveVarps.state]
         val usedToday = (state ushr DAY_SHIFT and DAY_MASK) == today && player.vars[FightCaveVarBits.resurrection] != 0
@@ -583,4 +583,9 @@ object FightCaveVarps : VarpReferences() {
 /** Karamja Elite's daily Fight Cave resurrection, used today (cache varbit). */
 object FightCaveVarBits : VarBitReferences() {
     val resurrection = find("karamja_fightcave_ressurection")
+    /**
+     * Karamja Elite claimed from Pirate Jackie (the cache keys Jackie's ops on it); read directly
+     * so the perk doesn't wait on the diary module's Elite tier vars.
+     */
+    val eliteClaimed = find("karamja_elite_reward")
 }
