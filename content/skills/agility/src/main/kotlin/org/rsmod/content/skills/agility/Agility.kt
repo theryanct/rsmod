@@ -26,6 +26,9 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.agility.AgilityData.Obstacle
 import org.rsmod.content.skills.agility.AgilityData.Shortcut
 import org.rsmod.content.skills.agility.AgilityData.Target
+import org.rsmod.content.skills.agility.dorgesh.DorgeshState
+import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegAllowed
+import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegCrossed
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
@@ -185,6 +188,8 @@ constructor(
         if (course.key == "alkharid") diaries.complete(player, DiaryTask.LumbAlKharidRooftop)
         // Morytania Medium: "Complete a lap of the Canifis agility course."
         if (course.key == "canifis") diaries.complete(player, DiaryTask.MorytaniaCanifisAgility)
+        // Desert Hard: "Complete a lap of the Pollnivneach agility course."
+        if (course.key == "pollnivneach") diaries.complete(player, DiaryTask.DesertPollnivneachRooftop)
         // Kourend & Kebos Easy: "Do a lap of either tier of the Shayzien Agility Course." (basic
         // tier built; the advanced tier isn't).
         if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)
@@ -265,6 +270,9 @@ constructor(
             mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
             return
         }
+        val dorgesh = shortcut.locs.any { it in DorgeshState.COURSE_LOCS }
+        // Dorgesh-Kaan Agility Course: delicate parts only go by the grapple route.
+        if (dorgesh && !agilityLegAllowed()) return
         val a = resolve(shortcut.sideA)
         val b = resolve(shortcut.sideB)
         val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
@@ -273,6 +281,7 @@ constructor(
             return
         }
         move(shortcut.anim, shortcut.ticks, end, climb = false)
+        if (dorgesh) agilityLegCrossed()
         if (shortcut.xp > 0) {
             statAdvance(stats.agility, shortcut.xp * xpMods.get(player, stats.agility))
         }
@@ -282,8 +291,19 @@ constructor(
         }
         // Lumbridge & Draynor Hard: "Squeeze past the jutting wall on your way to the cosmic altar."
         if ("fairy_sc_juttingwall" in shortcut.locs) diaries.complete(player, DiaryTask.LumbJuttingWall)
+        // Morytania Hard: "Use the shortcut to get to the bridge over the Salve." (either railing)
+        if (shortcut.locs.any { it.startsWith("morytania_railing_sc_fence") }) {
+            diaries.complete(player, DiaryTask.MorytaniaSalveBridge)
+        }
+        // Morytania Hard: "Climb up the advanced spike chain within Slayer Tower." (up to floor 2)
+        if ("slayertower_sc_chainbottom" in shortcut.locs && end.level == 2) {
+            diaries.complete(player, DiaryTask.MorytaniaAdvancedSpikes)
+        }
         // Varrock Hard: "Squeeze through the obstacle pipe in Edgeville dungeon." (either way)
         if ("varrock_dungeon_pipe_sc" in shortcut.locs) diaries.complete(player, DiaryTask.VarrockObstaclePipe)
+        // Falador Elite: "Jump over the strange floor in Taverley dungeon." (the jump never fails
+        // here, so no damage is ever taken).
+        if ("taverly_dungeon_floor_spikes_sc" in shortcut.locs) diaries.complete(player, DiaryTask.FaladorStrangeFloor)
         // Kandarin Easy: "Cross the Coal truck log shortcut." (2598-2603,3477, either way)
         if ("mine_log_balance1" in shortcut.locs) {
             diaries.complete(player, DiaryTask.KandarinLogShortcut)
@@ -348,7 +368,9 @@ constructor(
     private fun ProtectedAccess.resolve(target: Target): CoordGrid =
         CoordGrid(target.x ?: player.coords.x, target.z ?: player.coords.z, target.level)
 
-    private fun distance(a: CoordGrid, b: CoordGrid): Int = abs(a.x - b.x) + abs(a.z - b.z)
+    // A side on another floor (the Slayer Tower chains) is never the near side.
+    private fun distance(a: CoordGrid, b: CoordGrid): Int =
+        abs(a.x - b.x) + abs(a.z - b.z) + if (a.level != b.level) OTHER_FLOOR else 0
 
     private companion object {
         /** Marks of grace stay on the course for about ten minutes. */
@@ -359,6 +381,7 @@ constructor(
          * in another map square has no row and must not move the player across the map).
          */
         const val MAX_REACH = 12
+        const val OTHER_FLOOR = 1000
         /** North of the Stronghold rocks' rockfalloff: the bottom rock (2489,3520) side. */
         const val GNOME_ROCKS_BOTTOM_Z = 3518
 
@@ -374,6 +397,8 @@ constructor(
          */
         val AP_REACH =
             mapOf(
+                // Salve railing: used back from the path at 3427,3477, across the bank (CI 48003631521).
+                "morytania_railing_sc_fence_1" to 4,
                 "rooftops_kharid_bamboo_tree_top" to 2,
                 "rooftops_varrock_wallswing" to 3,
                 "rooftops_pollnivneach_marketstall" to 3,
@@ -385,6 +410,9 @@ constructor(
                 // Goblin Village tight gap: used from the south-east bank across the rocks
                 // (shortcut sweep, CI 46294085365).
                 "burthorpe_diary_shortcut" to 3,
+                // Dorgesh-Kaan cable swings: both ropes hang at the gap's west edge (x 2728/2729) and
+                // are swung from the east bank too (Wiki: the route is run back and forth; CI 47998981424).
+                "dorgesh_caves_rope_swing" to 9,
             )
         /**
          * Tiles from a stepping stone the jump starts from: shortcut sides are the bank tiles, up to

@@ -43,7 +43,7 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
             TOBY,
             VarrockObjs.varrock_armour_1,
             VarrockObjs.easy_lamp,
-            higherTiers = listOf(mediumClaim, hardClaim),
+            higherTiers = listOf(mediumClaim, hardClaim, eliteClaim),
         )
     }
 
@@ -80,6 +80,23 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
                 listOf(
                     "I've upgraded your Varrock armour for you. You now have a 10% chance of mining two ores at once up to adamant and a 10% chance of smelting 2 bars at once up to adamant, when using the Edgeville furnace. Zaff",
                     "will stock 60 Battlestaves per day and you can now access the bank at the Cooking guild.",
+                ),
+        )
+    }
+
+    /** Transcript:Toby, "Elite tasks completed". */
+    private val eliteClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Elite,
+            reward = VarrockObjs.varrock_armour_4,
+            lamp = VarrockObjs.elite_lamp,
+            claimAsk = "I've completed all of the elite tasks in my Varrock achievement diary!",
+            previousIncomplete =
+                "You need to complete all of the easy, medium and hard tasks too before I can reward you for the elite task set.",
+            claimed =
+                listOf(
+                    "I've upgraded your Varrock armour for you. You now have a 10% chance of mining two ores at once up to runite and a 10% chance of smelting 2 bars at once up to runite, when using the Edgeville furnace. Zaff will",
+                    "stock 120 Battlestaves per day and the plate functions as a Prospector top.",
                 ),
         )
     }
@@ -277,6 +294,8 @@ internal object VarrockObjs : ObjReferences() {
     val varrock_armour_2 = find("varrock_armour_medium")
     val varrock_armour_3 = find("varrock_armour_hard")
     val hard_lamp = find("diary_hard_lamp")
+    val varrock_armour_4 = find("varrock_armour_elite")
+    val elite_lamp = find("diary_elite_lamp")
     val medium_lamp = find("diary_med_lamp")
     val easy_lamp = find("diary_easy_lamp")
     val meats = listOf(find("raw_beef"), find("cooked_meat"))

@@ -1,0 +1,9 @@
+# Generated from the OSRS Wiki page "Transcript:Thorkel Silkbeard" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	After completing The Fremennik Isles
+1	line	Thorkel Silkbeard	I hear you killed the Troll King. Thanks you for that, however I'm afraid I can't really talk to you any more, the King would be unhappy!
+1	line	Player	Good luck with dealing with the King. You'll need it!
+1	action	end
+0	section	Using any non-quest item on Thorkel
+1	line	Thorkel Silkbeard	What on earth am I supposed to do with that? Take it away.
+1	action	end

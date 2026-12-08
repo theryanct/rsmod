@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	10	Quick guide step 1
 line	<col=000080>Talk to the <col=800000>High Priest</col> in <col=800000>Sophanem</col>.</col>
-step	2	-	Quick guide step 2
+step	2	30	Quick guide step 2
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<col=000080>Go to the most north-eastern building in Sophanem and talk to <col=800000>Jex</col>.</col>
-step	3	-	Quick guide step 3
+step	3	40	Quick guide step 3
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
 line	
 line	<col=000080>Climb-down the ladder in the building, then the trapdoor.</col>
-step	4	-	Quick guide step 4
+step	4	40	Quick guide step 4
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Climb-down the ladder in the building, then the trapdoor.</str>
 line	
 line	<col=000080>Follow the red line on the map to the ladder and/or use the provided tile markers for guidance. Protection from magic is recommended. It is also recommended to turn off auto-retaliate in the combat tab.</col>
-step	5	-	Quick guide step 5
+step	5	40	Quick guide step 5
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Follow the red line on the map to the ladder and/or use the provided tile markers for guidance. Protection from magic is recommended. It is also recommended to turn off auto-retaliate in the combat tab.</str>
 line	
 line	<col=000080>You will encounter one scarab trap via this path. BE HIGHLY CAUTIOUS as triggering it would drop you to a multi combat lower level.</col>
-step	6	-	Quick guide step 6
+step	6	40	Quick guide step 6
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -50,7 +50,7 @@ line
 line	<str>You will encounter one scarab trap via this path. BE HIGHLY CAUTIOUS as triggering it would drop you to a multi combat lower level.</str>
 line	
 line	<col=000080>Search Kaleef's body.</col>
-step	7	-	Quick guide step 7
+step	7	40	Quick guide step 7
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Search Kaleef's body.</str>
 line	
 line	<col=000080>Read the parchment.</col>
-step	8	-	Quick guide step 8
+step	8	50	Quick guide step 8
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Read the parchment.</str>
 line	
 line	<col=000080>Talk to <col=800000>Maisa</col> to the west.</col>
-step	9	-	Quick guide step 9
+step	9	60	Quick guide step 9
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Talk to Maisa to the west.</str>
 line	
 line	<col=000080>Speak to <col=800000>Osman</col> in front of the Al Kharid palace.</col>
-step	10	-	Quick guide step 10
+step	10	70	Quick guide step 10
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Speak to Osman in front of the Al Kharid palace.</str>
 line	
 line	<col=000080>Travel to Sophanem and speak to Osman again outside the gates.</col>
-step	11	-	Quick guide step 11
+step	11	80	Quick guide step 11
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Travel to Sophanem and speak to Osman again outside the gates.</str>
 line	
 line	<col=000080>Navigate the tunnels to the ladder again.</col>
-step	12	-	Quick guide step 12
+step	12	90	Quick guide step 12
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Navigate the tunnels to the ladder again.</str>
 line	
 line	<col=000080>Kill the level 191 <col=800000>Giant scarab</col>.</col>
-step	13	-	Quick guide step 13
+step	13	110	Quick guide step 13
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Kill the level 191 Giant scarab.</str>
 line	
 line	<col=000080>Talk to Osman.</col>
-step	14	-	Quick guide step 14
+step	14	110	Quick guide step 14
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Talk to Osman.</str>
 line	
 line	<col=000080>Pick up <col=800000>Keris</col> if you wish (needed for <col=800000>Desert hard diary</col>).</col>
-step	15	-	Quick guide step 15
+step	15	120	Quick guide step 15
 line	<str>Talk to the High Priest in Sophanem.</str>
 line	
 line	<str>Go to the most north-eastern building in Sophanem and talk to Jex.</str>

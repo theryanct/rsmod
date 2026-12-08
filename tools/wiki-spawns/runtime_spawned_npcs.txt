@@ -4,6 +4,8 @@ canoeing_bullrush
 canoeing_bullrush_leaf
 canoeing_scenery_1
 canoeing_scenery_2
+contact_maisa  # Contact!: the shown child of the world-spawned multinpc contact_maisa_multi
+contact_osman_cave_instance  # Contact!: Osman in the chasm after the Giant Scarab (ContactDungeon)
 corscurs_navigator_combat
 count_draynor
 delrith
@@ -25,3 +27,5 @@ zadimus_ghost
 brut_ascending_spirit
 lotg_zanik  # Land of the Goblins cutscene; the Wiki LocLine put her in Falador park (Ryan, b142)
 lotg_zanik_follower  # follows the player during Land of the Goblins only
+castlewars_barricade_saradomin  # Castle Wars: set up from a barricade item during a game
+castlewars_barricade_zamorak  # Castle Wars: set up from a barricade item during a game

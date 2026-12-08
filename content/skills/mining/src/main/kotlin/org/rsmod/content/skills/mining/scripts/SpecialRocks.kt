@@ -113,6 +113,8 @@ constructor(
                 if (product.obj == "uncut_red_topaz" && shilo) diaries.complete(player, DiaryTask.KaramjaRedTopaz)
                 // Kourend & Kebos Hard: "Mine some Lovakite." (anywhere: its rocks are Lovakengj's)
                 if (product.obj == "lovakite_ore") diaries.complete(player, DiaryTask.KourendLovakite)
+                // Desert Hard: "Mine some Granite." (the Desert Quarry; the Wiki also counts Cape Conch)
+                if (product.obj.startsWith("enakh_granite")) diaries.complete(player, DiaryTask.DesertGranite)
                 val rolled = rock.depleteOneIn <= 1 || random.of(1, rock.depleteOneIn) == 1
                 val depletes = rolled && !player.isFeatureOn(Feature.ResourcesNeverDeplete)
                 if (depletes && deplete != null) {

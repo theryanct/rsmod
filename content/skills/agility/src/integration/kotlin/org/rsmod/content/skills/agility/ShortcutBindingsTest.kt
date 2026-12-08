@@ -327,9 +327,8 @@ class ShortcutBindingsTest {
                 "balancing_ledge3" to "Wiki agility shortcut, not built yet",
                 "climbing_tree2" to "Wiki agility shortcut, not built yet",
                 "kharid_poshwall_topless" to "Wiki agility shortcut, not built yet",
-                "dorgesh_cave_juttingwall" to "Wiki agility shortcut, not built yet",
-                "dorgesh_caves_" to "Wiki agility shortcut, not built yet",
-                "dorgesh_cablebalance_start" to "Wiki agility shortcut, not built yet",
+                "dorgesh_caves_ladder_down" to "Dorgesh-Kaan course fall return (falls not built yet)",
+                "dorgesh_caves_wall_step_rocks_top" to "Dorgesh-Kaan course fall return (falls not built yet)",
                 "wyrmscraig_cathedral_pew_broken_climb" to "Wiki agility shortcut, not built yet",
                 // Agility course or minigame obstacle (course not built / minigame-owned)
                 "werewolf_" to "Agility course or minigame obstacle",

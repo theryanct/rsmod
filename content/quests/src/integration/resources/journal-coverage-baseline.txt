@@ -13,3 +13,4 @@ Recruitment Drive # PENDING ui: 4/4 journal steps unpinned (quest_recruitmentdri
 Skippy and the Mogres # PENDING ui: 6/6 journal steps unpinned (miniquest_skippyandthemogres.journal: pin each step to its quest state)
 Tai Bwo Wannai Trio # PENDING ui: 37/37 journal steps unpinned (quest_taibwowannaitrio.journal: pin each step to its quest state)
 The Slug Menace # PENDING ui: 24/24 journal steps unpinned (quest_slugmenace.journal: pin each step to its quest state)
+The Fremennik Isles # PENDING skilling: 45/45 journal steps unpinned (quest_fremennikisles.journal: pin each step; built in phases 1-3, pinned with phase 3)
