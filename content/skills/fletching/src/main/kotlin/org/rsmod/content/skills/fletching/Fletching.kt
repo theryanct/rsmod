@@ -278,6 +278,11 @@ constructor(
         if (recipe.product == OAK_SHORTBOW && c.x in 2376..2498 && c.z in 3391..3523) {
             diaries.complete(player, DiaryTask.WesternOakShortbow)
         }
+        // Desert Elite: "Fletch some Dragon darts at the Bedabin Camp." (Quest Helper DesertElite's
+        // bed zone, 3163-3181 x 3024-3049.)
+        if (recipe.product == "dragon_dart" && c.level == 0 && c.x in 3163..3181 && c.z in 3024..3049) {
+            diaries.complete(player, DiaryTask.DesertDragonDarts)
+        }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && unitsPerAction(recipe) > 0) {

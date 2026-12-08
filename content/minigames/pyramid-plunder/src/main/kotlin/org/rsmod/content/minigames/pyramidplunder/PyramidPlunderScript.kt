@@ -406,6 +406,9 @@ constructor(
         val r = run.room - 1
         if (statRandom(stats.thieving, 130, 220, 0)) {
             xp(stats.thieving, CHEST_XP[r].toDouble())
+            // Desert Elite: "Steal from the Grand Gold Chest in the final room of Pyramid Plunder."
+            // (a successful search in room 8; the room needs 91 Thieving, unboostable.)
+            if (run.room >= rooms.size) diaries.complete(player, DiaryTask.DesertGrandGoldChest)
         } else {
             mes("A swarm of scarabs pours out of the chest!")
             spawnHostile(run, PpNpcs.scarab_swarm)

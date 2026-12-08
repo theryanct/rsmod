@@ -346,6 +346,11 @@ constructor(
             if (job.cooked == cooking_objs.monkfish && c.level == 0 && c.x in 2306..2364 && c.z in 3661..3707) {
                 diaries.complete(player, DiaryTask.WesternPiscatorisMonkfish)
             }
+            // Desert Elite: "Bake a wild pie at the Nardah Clay Oven." (Quest Helper DesertElite's
+            // elid_clay_oven at 3434,2886; the cook stands beside it.)
+            if (objTypes[job.cooked].internalName == "wild_pie" && c.level == 0 && c.x in 3431..3437 && c.z in 2883..2889) {
+                diaries.complete(player, DiaryTask.DesertWildPie)
+            }
             // Karamja Hard: "Cook a karambwan thoroughly." (the cooked karambwan, not Tai Bwo
             // Wannai Trio's poison karambwan; anywhere)
             if (job.cooked == cooking_objs.karambwan_cooked) {
