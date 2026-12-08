@@ -59,7 +59,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
 
                 // 1 -> 2 -> 3: Zanik in the cellar, then two sets of robes.
                 standAt(CELLAR, teleport = true)
-                talk("dttd_zanik_cellar", at = ZANIK, options = listOf("Yes, I'm", "OK"))
+                // "Yes, I'm {player}!": the test player's display name is empty.
+                talk("dttd_zanik_cellar", at = ZANIK, options = listOf("Yes, I'm !", "OK"))
                 expectState(DeathToTheDorgeshuun.MET_ZANIK)
                 for (piece in HAM_SET) give(piece, 2)
                 talk("dttd_zanik_cellar", at = ZANIK)
