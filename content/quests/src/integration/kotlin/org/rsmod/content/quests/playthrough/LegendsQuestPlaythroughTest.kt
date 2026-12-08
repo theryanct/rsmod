@@ -348,8 +348,9 @@ class LegendsQuestPlaythroughTest {
                 useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
                 expectCarrying("thtotempolegift")
                 expectState(LegendsQuest.GILDED)
-                standAt(RADIMUS, teleport = true)
-                talk("radimus_erkle_hut", at = RADIMUS)
+                // Radimus is walled into his hut: talk across from the east doorway, as in step 52.
+                standAt(HUT_EAST, teleport = true)
+                talk("radimus_erkle_hut", at = RADIMUS, from = HUT_EAST)
                 expectState(LegendsQuest.IN_GUILD)
                 talk(
                     "radimus_erkle_guild",
