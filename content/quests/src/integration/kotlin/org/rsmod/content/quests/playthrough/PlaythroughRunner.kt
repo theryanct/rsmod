@@ -291,7 +291,8 @@ class PlaythroughRunner(
      * just done can't be (Legends' heroes: killing San Tojalon raises Irvig, a relog clears him,
      * and the player uses the totem again).
      */
-    private var lastRedoable: PlaythroughStep? = null
+    /** Recent [redoable] steps, newest last (a mid-relog redo falls back to them). */
+    private val recentRedoables = ArrayDeque<PlaythroughStep>()
 
     /** The last plain door an "Open" left shut (evidence for a later "can't reach"). */
     private var shutDoor: String? = null
@@ -460,7 +461,10 @@ class PlaythroughRunner(
             }
             // Not after a dialogue walk / probe: they visit every branch, not a player's sequence.
             if (midRelogs(step)) autoMidRelog(step)
-            if (redoable(step)) lastRedoable = step
+            if (redoable(step)) {
+                recentRedoables.addLast(step)
+                if (recentRedoables.size > RECENT_REDOABLES) recentRedoables.removeFirst()
+            }
         }
         PlaythroughMode.finalItems = items()
         recordStrict()
@@ -889,7 +893,10 @@ class PlaythroughRunner(
             log("step $stepIndex mid-relog", "the login re-created ${recreated.joinToString { describe(it) }}: no redo")
             return
         }
-        val redo = if (redoable(step)) step else lastRedoable
+        // The newest step a player could do again: one whose item was used up (a spell cast,
+        // a dagger handed over) can't be, so an older one restarts the sequence instead
+        // (Legends: the cast Holy Force -> push the boulder again).
+        val redo = (listOf(step).filter(::redoable) + recentRedoables.reversed()).firstOrNull(::canRedo)
         if (redo == null) {
             fail("MID-RELOG ($why): the quest despawned ${gone.size} of its npcs on the relog and '${step.desc}' can't be redone to restart the sequence")
         }
@@ -910,6 +917,18 @@ class PlaythroughRunner(
             fail("MID-RELOG ($why): '${redo.desc}' again (state $stateBefore -> ${state()}) didn't restart the sequence (no quest npc came back)")
         }
         midRelogged += back
+    }
+
+    /** A [redoable] step whose held item (if it uses one) the player still carries. */
+    private fun canRedo(step: PlaythroughStep): Boolean {
+        val obj =
+            when (step) {
+                is PlaythroughStep.HeldOp -> step.obj
+                is PlaythroughStep.UseOnNpc -> step.obj
+                is PlaythroughStep.UseOnLoc -> step.obj
+                else -> return true
+            }
+        return player.inv.objs.any { it != null && scope.objTypes.types[it.id]?.internalName == obj }
     }
 
     /** Steps a player can simply do again after a relog to restart a sequence. */
@@ -3536,6 +3555,7 @@ class PlaythroughRunner(
         val midRelogBaseline: Set<String> by lazy { baseline(MID_RELOG_BASELINE) }
         /** How close a quest temp npc must be to count as the player's (fight, tail, cutscene). */
         const val MID_RELOG_RADIUS = 32
+        const val RECENT_REDOABLES = 8
 
         /** Quest Helper split vars: tools/quest-check/qh_helper_vars.tsv (written by qh_semantic.py --regen). */
         const val QH_HELPER_VARS = "tools/quest-check/qh_helper_vars.tsv"
