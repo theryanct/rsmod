@@ -100,6 +100,9 @@ class CollectionLogSyncTest {
             log[hat.id] = 1
             log[ward.id] = 1
             log[obj("ancestral_robe_top").id] = 1
+            // The harness login already ran the one-time cleanup on an empty log: arm it again.
+            val flag = cacheTypes.varps.values.first { it.internalName == "clog_sync_cleanup" }
+            VarPlayerIntMapSetter.set(player, flag, 0)
             eventBus.publish(SessionStateEvent.Login(player))
             advance()
             assertTrue(log.keys == setOf(hat.id)) { "after cleanup: $log" }
