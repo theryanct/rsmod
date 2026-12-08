@@ -590,6 +590,10 @@ constructor(
     private fun ProtectedAccess.ropes(): Int = invTotal(inv, FrisNeitObjs.rope)
 
     private suspend fun ProtectedAccess.talkMawnisTasks(npc: Npc) {
+        if (state >= COMPLETE) {
+            postQuest(npc)
+            return
+        }
         // Mawnis cures only while the armour is being made; Thakkrad cures for good.
         if (state == GEAR && hasYakHide()) {
             cure(npc)
@@ -776,6 +780,81 @@ constructor(
             setState(state + 1)
         }
         if (state == BOTH_CHOSEN) completeQuest(FREMENNIK_ISLES)
+    }
+
+    /**
+     * Post-quest "Talking to Mawnis Burowgar": another helm for 50,000 coins. Written out here
+     * because the transcript's coin check shares a cond group with the helm checks (the runner
+     * takes only the first true cond). Authored: one helm per purchase (no Reclaim interface).
+     */
+    private suspend fun ProtectedAccess.postQuest(npc: Npc) {
+        val helm = FrisObjs.helm
+        val owns = invTotal(inv, helm) + invTotal(bank, helm) + invTotal(worn, helm) > 0
+        startDialogue(npc) {
+            chatNpc(
+                neutral,
+                rewrite(
+                    "I am proud that the helm of my ancestors will be worn in battle. I thank " +
+                        "you on behalf of all my kinsmen, [Fremennik name]."
+                ),
+            )
+            val more =
+                choice2(
+                    "I thank you again for presenting me with such a helm.",
+                    1,
+                    "Have you got any more of those helms?",
+                    2,
+                    title = "Select an Option",
+                )
+            if (more == 1) {
+                chatPlayer(neutral, "I thank you again for presenting me with such a helm.")
+                return@startDialogue
+            }
+            chatPlayer(quiz, "Have you got any more of those helms?")
+            if (!owns) {
+                chatNpc(
+                    neutral,
+                    "What, the priceless heirloom that I gave to you as a sign of my trust and " +
+                        "gratitude?",
+                )
+                chatPlayer(neutral, "Err yes, that one. I may have mislaid it.")
+                chatNpc(
+                    neutral,
+                    "It's a good job I have alert and loyal men who notice when such a precious " +
+                        "item is left laying around, and who pick it up.",
+                )
+                chatNpc(neutral, "I'm afraid I'm going to have to charge you a 50,000 coin handling cost.")
+            } else {
+                chatNpc(
+                    neutral,
+                    "Well, yes, I do. But I'm going to have to charge you 50,000 coins - these are " +
+                        "precious, you know!",
+                )
+            }
+            if (invTotal(inv, objs.coins) < HELM_PRICE) {
+                chatPlayer(neutral, "I don't have that much money on me.")
+                chatNpc(neutral, "Well, come back when you do.")
+                return@startDialogue
+            }
+            val accept =
+                choice2(
+                    "Very well, I accept.",
+                    1,
+                    "I don't think I can afford that, sorry.",
+                    2,
+                    title = "Select an Option",
+                )
+            if (accept != 1) {
+                chatPlayer(neutral, "I don't think I can afford that, sorry.")
+                chatNpc(neutral, "Well, come back when you can.")
+                return@startDialogue
+            }
+            chatPlayer(neutral, "Very well, I accept.")
+            if (invDel(inv, objs.coins, HELM_PRICE).success) {
+                invAddOrDrop(objRepo, helm)
+                objbox(helm, "The Burgher hands you his helm.")
+            }
+        }
     }
 
     /** 290: with the Neitiznot shield (carried or worn), the oaths -> 300. */
@@ -1031,6 +1110,8 @@ constructor(
 
         /** 330 head handed, 331 one combat skill chosen, 332 both. */
         const val BOTH_CHOSEN = 332
+        /** Transcript: "I'm going to have to charge you 50,000 coins". */
+        const val HELM_PRICE = 50000
         const val COMBAT_REWARD_XP = 10000.0
         private const val HEAD_HANDED = "You hand the Troll King's head to Mawnis Burowgar."
 
