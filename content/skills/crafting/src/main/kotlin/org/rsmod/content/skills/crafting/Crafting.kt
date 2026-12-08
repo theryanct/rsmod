@@ -120,8 +120,9 @@ constructor(
             name.equals("Loom", true) -> Station.Loom
             name.equals("Potter's wheel", true) -> Station.Wheel
             name.equals("Pottery oven", true) -> Station.Oven
-            name.contains("furnace", true) -> {
-                val exact = name.equals("Furnace", true)
+            // Neitiznot's furnace is the "Clay forge" (iznot_clay_forge, "For smelting metal.").
+            name.contains("furnace", true) || name.equals("Clay forge", true) -> {
+                val exact = name.equals("Furnace", true) || name.equals("Clay forge", true)
                 val smelt =
                     type.op.any { it.equals("Smelt", true) || (exact && it.equals("Use", true)) }
                 if (smelt) Station.Furnace else null
@@ -276,6 +277,12 @@ constructor(
         // 3509-3514, 3476-3483).
         if (recipe.product == "black_dragonhide_body" && c.level == 0 && c.x in 3509..3514 && c.z in 3476..3483) {
             diaries.complete(player, DiaryTask.MorytaniaBlackDhideBody)
+        }
+        // Fremennik Elite: "Create a dragonstone amulet in the Neitiznot furnace." (Quest Helper
+        // FremennikElite's neitiznot zone, 2306-2367 x 3779-3825; the clay forge there is its furnace)
+        if (recipe.station == Station.Furnace && recipe.product == "unstrung_dragonstone_amulet" &&
+            c.level == 0 && c.x in 2306..2367 && c.z in 3779..3825) {
+            diaries.complete(player, DiaryTask.FremennikDragonstoneAmulet)
         }
         if (recipe.station == Station.Oven && recipe.product == "bowl_empty" && c.x in 3077..3090 && c.z in 3402..3414) {
             diaries.complete(player, DiaryTask.VarrockBowl)

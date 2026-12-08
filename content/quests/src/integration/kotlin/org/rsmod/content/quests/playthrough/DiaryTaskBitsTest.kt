@@ -253,6 +253,13 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FremennikMiscSupport, "notMiscSupport", 28, "support"),
             Row(DiaryTask.FremennikWaterbirthTeleport, "notTPWaterbirth", 29, "Waterbirth"),
             Row(DiaryTask.FremennikFreeBlastFurnace, "notFreeBlast", 30, "Blast Furnace"),
+            // QH FremennikElite (FREMENNIK_ACHIEVEMENT_DIARY bit 31, then DIARY2 bits 0-4 = 32-36).
+            Row(DiaryTask.FremennikDagannothKings, "notDagKings", 31, "Dagannoth Kings"),
+            Row(DiaryTask.FremennikAstralRunes, "notAstralRunes", 32, "astral runes"),
+            Row(DiaryTask.FremennikDragonstoneAmulet, "notDragonAmulet", 33, "dragonstone amulet"),
+            Row(DiaryTask.FremennikRellekkaRooftop, "notRellRooftop", 34, "Rellekka agility course"),
+            Row(DiaryTask.FremennikGodWarsGenerals, "notGodwarsGenerals", 35, "generals"),
+            Row(DiaryTask.FremennikSpiritualMage, "notSpiritualMage", 36, "Spiritual mage"),
             // QH KourendHard (KOUREND_ACHIEVEMENT_DIARY bits 26-31, _DIARY2 bits 0-3 = 32-35).
             Row(DiaryTask.KourendWoodcuttingGuild, "notWoodcuttingGuild", 26, "Woodcutting Guild"),
             Row(DiaryTask.KourendForsakenAddy, "notSmeltAddyBar", 27, "Forsaken Tower"),
