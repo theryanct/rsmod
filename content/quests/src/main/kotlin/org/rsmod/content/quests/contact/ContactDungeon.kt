@@ -16,6 +16,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
@@ -109,6 +110,8 @@ constructor(
         onPlayerSoftTimer(ContactTimers.dungeon) { player.dungeonTick() }
         onEvent<NpcKilledEvent> { killed(this) }
         onPlayerLogin { player.loginReset() }
+        // The fight's npcs go with the player (the state is kept: a login in the chasm restarts it).
+        onPlayerLogout { endFight(player, "logged out", keepState = true) }
     }
 
     private fun ScriptContext.bind(
