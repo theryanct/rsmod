@@ -42,7 +42,6 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         for (door in KourendMediumLocs.guild_doors) onLocOpLabel(locTypes, door, "Open") { guildDoor() }
         logger.info { "diary task KourendSulphur blocked: Lovakengj's volcanic sulphur rocks (and the face-mask fumes) aren't built" }
-        logger.info { "diary task KourendIntelligence blocked: Shayzien intelligence and Captain Ginea aren't built" }
         logger.info { "diary task KourendBluegill blocked: Molch Island aerial fishing isn't built" }
         logger.info { "diary task KourendWintertodt blocked: the Wintertodt minigame isn't built" }
         logger.info { "diary perk Kourend Medium dense essence 5% double, Thirus's 20 dynamite, Crabclaw Isle blocked: not built" }
