@@ -114,6 +114,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 idle(1)
                 talk("dttd_zanik_follower", options = listOf("Have you seen enough of Lumbridge yet?", "Yes please!"))
                 expectState(DeathToTheDorgeshuun.TOLD_MARK)
+                idle(2)
+                expectNpc("dttd_zanik_follower", near = SHOP_DOOR, radius = 10) // bisect: after the mark chat
 
                 // 4: the H.A.M. hideout: the deacon, Johanhus, the rubble, the trapdoor.
                 hop(SHOP_DOOR, HAM_TOP)

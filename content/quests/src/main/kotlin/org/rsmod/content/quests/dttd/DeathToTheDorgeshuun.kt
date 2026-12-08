@@ -624,7 +624,15 @@ constructor(
                 QuestDialogueRunner(hooks, zanikSpeaker).run(this, dialogue.branch(TOUR_SECTION, "Yes please!").drop(1))
             }
         }
-        if (dismiss) sendZanikToCellar()
+        if (dismiss) sendZanikToCellar() else keepFollowing()
+    }
+
+    /** After a chat with her she follows on (an op on her may have left her standing; CI 48087632040). */
+    private fun ProtectedAccess.keepFollowing() {
+        val zanik = zanik(player) ?: return
+        if (zanik.mode == NpcMode.PlayerFollow) return
+        zanik.mode = NpcMode.PlayerFollow
+        zanik.facePlayer(player)
     }
 
     private fun advanceToMark(player: Player) {
