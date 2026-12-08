@@ -25,6 +25,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
@@ -80,6 +81,10 @@ constructor(
             }
         }
         for (griffin in GtNpcs.grimgnash) onOpNpcU(griffin) { itemOnGrimgnash(it.npc) }
+        // Handing Sylas the feather (or, later, the helmet and the golden goblin) opens his talk.
+        for (obj in listOf(GtObjs.feather, GtObjs.helmet, GtObjs.golden_goblin)) {
+            onOpNpcU(GtNpcs.sylas, obj) { questTalk(it.npc, GtNpcs.sylas) }
+        }
         onLocOpLabel(locTypes, GtLocs.feathers, "Take") { takeFeather() }
     }
 
@@ -229,6 +234,7 @@ internal object GtObjs : ObjReferences() {
     val feather = find("grim_griffin_feather")
     val helmet = find("grim_helmet")
     val dwarven_helmet = find("grim_wear_helmet")
+    val golden_goblin = find("grim_golden_goblin")
 }
 
 internal object GtLocs : LocReferences() {
