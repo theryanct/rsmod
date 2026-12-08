@@ -402,6 +402,15 @@ private constructor(
         diaries.progressPart(player, DiaryTask.VarrockStrongholdEmotes, part, parts = 4)
     }
 
+    /**
+     * Lumbridge & Draynor Elite: "Perform the Quest cape emote in the Wise Old Man's house." (Quest
+     * Helper LumbridgeElite's oldman zone, 3087-3094 x 3251-3255)
+     */
+    private fun ProtectedAccess.wiseOldManQuestCape() {
+        val c = player.coords
+        if (c.level == 0 && c.x in 3087..3094 && c.z in 3251..3255) diaries.complete(player, DiaryTask.LumbQuestCapeEmote)
+    }
+
     private suspend fun ProtectedAccess.skillCapeEmote() {
         stopAction()
 
@@ -412,6 +421,7 @@ private constructor(
         }
 
         if (ocIsType(player.back, objs.quest_point_cape, objs.quest_point_cape_t)) {
+            wiseOldManQuestCape()
             val seq = seqs.skillcapes_player_quest_cape
             val spot = spotanims.skillcapes_quest_cape_spotanim
             masteryCapeEmote(seq, spot)

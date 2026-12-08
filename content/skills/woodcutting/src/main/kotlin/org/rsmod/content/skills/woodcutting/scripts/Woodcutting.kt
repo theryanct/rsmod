@@ -178,6 +178,11 @@ constructor(
             if (product.internalName == "yew_logs" && c.x in VARROCK_X && c.z in VARROCK_Z && c.level == 0) {
                 diaries.progressPart(player, DiaryTask.VarrockChurchYew, 0, parts = 2)
             }
+            // Lumbridge & Draynor Elite: "Chop some magic logs at the Mage Training Arena." (its two
+            // magic trees, 3356,3311 and 3368,3311; authored bounds 3340-3385 x 3290-3330)
+            if (product.internalName == "magic_logs" && c.level == 0 && c.x in 3340..3385 && c.z in 3290..3330) {
+                diaries.complete(player, DiaryTask.LumbMagicLogsMta)
+            }
             // Lumbridge & Draynor Medium: "Chop some willow logs in Draynor Village." (authored
             // bounds: the village and its willows south of the bank, 3075-3110 x 3220-3290).
             if (product.internalName == "willow_logs" && c.x in 3075..3110 && c.z in 3220..3290) {

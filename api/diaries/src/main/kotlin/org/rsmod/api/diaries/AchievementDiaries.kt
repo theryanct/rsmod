@@ -428,6 +428,13 @@ public enum class DiaryTask(
     LumbMiningHelmet(DiaryRegion.Lumbridge, DiaryTier.Hard, 33, "Light your mining helmet in the Lumbridge castle basement."),
     LumbSmiteAltar(DiaryRegion.Lumbridge, DiaryTier.Hard, 34, "Recharge your prayer at Emir's Arena with Smite activated."),
     LumbAmuletOfPower(DiaryRegion.Lumbridge, DiaryTier.Hard, 35, "Craft, string and enchant an Amulet of Power in Lumbridge."),
+    // Lumbridge & Draynor Elite (Wiki order; QH LumbridgeElite LUMB_DRAY_ACHIEVEMENT_DIARY2 bits 4-9 = 36-41).
+    LumbRichChest(DiaryRegion.Lumbridge, DiaryTier.Elite, 36, "Steal from a Dorgesh-Kaan rich chest."),
+    LumbGrapplePylon(DiaryRegion.Lumbridge, DiaryTier.Elite, 37, "Grapple across a pylon on the Dorgesh-Kaan Agility Course."),
+    LumbMagicLogsMta(DiaryRegion.Lumbridge, DiaryTier.Elite, 38, "Chop some magic logs at the Mage Training Arena."),
+    LumbAdamantPlatebody(DiaryRegion.Lumbridge, DiaryTier.Elite, 39, "Smith an Adamant platebody down Draynor sewer."),
+    LumbWaterRunes140(DiaryRegion.Lumbridge, DiaryTier.Elite, 40, "Craft 140 or more Water runes simultaneously from Essence without the use of Extracts."),
+    LumbQuestCapeEmote(DiaryRegion.Lumbridge, DiaryTier.Elite, 41, "Perform the Quest cape emote in the Wise Old Man's house."),
     // Varrock Easy (Wiki order; real bits 1-14 per Quest Helper VarrockEasy).
     VarrockThessalia(DiaryRegion.Varrock, DiaryTier.Easy, 1, "Browse Thessalia's store."),
     VarrockAubury(DiaryRegion.Varrock, DiaryTier.Easy, 2, "Have Aubury teleport you to the Essence mine."),

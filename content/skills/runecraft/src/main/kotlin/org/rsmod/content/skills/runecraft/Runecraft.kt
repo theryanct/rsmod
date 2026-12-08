@@ -254,6 +254,11 @@ constructor(
         if (altar.key == "air" && essence * perEssence >= FALADOR_ELITE_AIR_RUNES) {
             diaries.complete(player, DiaryTask.FaladorAirRunes)
         }
+        // Lumbridge & Draynor Elite: "Craft 140 or more Water runes simultaneously from Essence
+        // without the use of Extracts."
+        if (altar.key == "water" && essence * perEssence >= LUMB_ELITE_WATER_RUNES) {
+            diaries.complete(player, DiaryTask.LumbWaterRunes140)
+        }
         // Karamja Hard: "Craft some nature runes from Essence."
         if (altar.key == "nature") diaries.complete(player, DiaryTask.KaramjaNatureRunes)
     }
@@ -447,4 +452,5 @@ private const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
 private const val FALADOR_HARD_MIND_RUNES = 140
 private const val VARROCK_ELITE_EARTH_RUNES = 100
 private const val FALADOR_ELITE_AIR_RUNES = 252
+private const val LUMB_ELITE_WATER_RUNES = 140
 private const val LUMBRIDGE_HARD_COSMIC_RUNES = 56
