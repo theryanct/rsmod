@@ -140,6 +140,8 @@ class BigChompyBirdHuntingPlaythroughTest {
         talk("rantz")
         expectComplete()
         expectNotCarrying("cooked_s_chompy")
+        // After the quest: Transcript:Rantz's hat talk (no kill count yet: "no new hats").
+        talk("rantz", options = listOf("What are the hats like?", "How do I get a hat?", "Ok, thanks."))
     }
 
     /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
