@@ -86,7 +86,7 @@ class MotherlodeUpperTest {
 
     /** One pay-dirt used on the upper hopper with [flags]: the pay-dirt left in the inventory. */
     private fun GameTestScope.upperDeposit(types: TypeListMap, flags: Int): Int {
-        setUp(mining = 60, at = UPPER_HOPPER.translate(1, 0))
+        setUp(mining = 60, at = UPPER_HOPPER.translate(-1, 0))
         setFlags(types, flags)
         val paydirt = types.objs.values.first { it.internalName == "paydirt" }
         val hopperType = types.locs.types.values.first { it.internalName == "motherlode_hopper" }
