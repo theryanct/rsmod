@@ -58,7 +58,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The player's follower key: [Player.userId] (kept across a relog onto another slot), or, where it
  * was never set (engine test scopes publish login without one), a negative slot-uid stand-in.
  */
-internal val Player.petKey: Long
+val Player.petKey: Long
     get() = runCatching { userId }.getOrElse { -1L - uid.packed }
 
 /**
