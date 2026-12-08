@@ -829,6 +829,15 @@ public enum class DiaryTask(
     DesertNardahYew(DiaryRegion.Desert, DiaryTier.Hard, 32, "Burn some yew logs on the Nardah Mayor's balcony."),
     DesertNardahPlatebody(DiaryRegion.Desert, DiaryTier.Hard, 33, "Create a Mithril Platebody in Nardah."),
 
+    // Desert Elite (Wiki order; real bits: varp desert_achievement_diary2 bits 2, 4-8 per Quest
+    // Helper DesertElite).
+    DesertWildPie(DiaryRegion.Desert, DiaryTier.Elite, 34, "Bake a wild pie at the Nardah Clay Oven."),
+    DesertIceBarrage(DiaryRegion.Desert, DiaryTier.Elite, 36, "Cast Ice Barrage against a foe in the Desert."),
+    DesertDragonDarts(DiaryRegion.Desert, DiaryTier.Elite, 37, "Fletch some Dragon darts at the Bedabin Camp."),
+    DesertKqHead(DiaryRegion.Desert, DiaryTier.Elite, 38, "Speak to the KQ head in your POH."),
+    DesertGrandGoldChest(DiaryRegion.Desert, DiaryTier.Elite, 39, "Steal from the Grand Gold Chest in the final room of Pyramid Plunder."),
+    DesertSophanemPrayer(DiaryRegion.Desert, DiaryTier.Elite, 40, "Restore at least 85 Prayer points when praying at the Altar in Sophanem."),
+
     // Fremennik Medium (Wiki order; real bits 11-20, no 16, per Quest Helper FremennikMedium).
     FremennikBrineRat(DiaryRegion.Fremennik, DiaryTier.Medium, 11, "Slay a Brine rat."),
     FremennikSnowyEagle(DiaryRegion.Fremennik, DiaryTier.Medium, 12, "Travel to the Snowy Hunter Area via Eagle."),

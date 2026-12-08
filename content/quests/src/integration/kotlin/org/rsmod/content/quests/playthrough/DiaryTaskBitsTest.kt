@@ -525,6 +525,13 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.DesertLocustRider, "notKillLocustRider", 31, "Locust Rider"),
             Row(DiaryTask.DesertNardahYew, "notBurnYew", 32, "yew logs"),
             Row(DiaryTask.DesertNardahPlatebody, "notMithPlatebody", 33, "Mithril Platebody"),
+            // QH DesertElite (DESERT_ACHIEVEMENT_DIARY2 2, 4-8 = 34, 36-40).
+            Row(DiaryTask.DesertWildPie, "notWildPie", 34, "wild pie"),
+            Row(DiaryTask.DesertIceBarrage, "notIceBarrage", 36, "Ice Barrage"),
+            Row(DiaryTask.DesertDragonDarts, "notDragonDarts", 37, "Dragon darts"),
+            Row(DiaryTask.DesertKqHead, "notTalkKQHead", 38, "KQ head"),
+            Row(DiaryTask.DesertGrandGoldChest, "notGrandGoldChest", 39, "Grand Gold Chest"),
+            Row(DiaryTask.DesertSophanemPrayer, "notRestorePrayer", 40, "Sophanem"),
         )
 
     @Test
