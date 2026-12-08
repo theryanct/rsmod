@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.locs.doors.DoorScript
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
@@ -184,6 +185,14 @@ class LegendsQuestPlaythroughTest {
                     pinRandom(*IntArray(PINS_PER_SWING) { 1 })
                     locOp(boulder, "Smash-to-bits", near = at, radius = 2, expectDialogue = true)
                     clearPins()
+                    // Diagnostic (runs 47980549393, 47982208595: a boulder left the player in place
+                    // even with 100 pins): a failed swing drains Mining (99 -> 98), a swing that
+                    // never ran leaves it at 99.
+                    server("$boulder landed") { p ->
+                        check(p.coords.z < at.z) {
+                            "$boulder: still at ${p.coords}; mining ${p.statMap.getCurrentLevel(stats.mining)}/${p.statMap.getBaseLevel(stats.mining)}"
+                        }
+                    }
                     // Landed just south of the 2x2 boulder.
                     expectNear(at.translate(0, -1), 1)
                 }
