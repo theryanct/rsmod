@@ -93,10 +93,10 @@ constructor(
     private val eventBus: EventBus,
     private val registry: FollowerRegistry,
 ) : PluginScript() {
-    /** Active follower per player uid. */
-    private val followers = HashMap<Int, Npc>()
-    /** Kitten care timer fires since the kitten came out, per player uid (growth sub-cycle). */
-    private val kittenFires = HashMap<Int, Int>()
+    /** Active follower per player [Player.userId] (survives a relog onto another slot; uid does not). */
+    private val followers = HashMap<Long, Npc>()
+    /** Kitten care timer fires since the kitten came out, per player userId (growth sub-cycle). */
+    private val kittenFires = HashMap<Long, Int>()
 
     private val formsByItem by lazy { PetForms.forms.associateBy { PetFormObjs.byName.getValue(it.item).id } }
     private val formsByNpc by lazy { PetForms.forms.associateBy { PetFormNpcs.byName.getValue(it.npc).id } }
@@ -223,7 +223,7 @@ constructor(
             mes("You have a funny feeling like you would have been followed...")
             return
         }
-        if (followers[player.uid.packed] == null) {
+        if (followers[player.userId] == null) {
             spawnFollower(player, form, player.coords)
             setActive(player, form)
             mes("You have a funny feeling like you're being followed.")
@@ -237,7 +237,7 @@ constructor(
 
     /** Any form of [form]'s family out, carried, banked or worn. */
     private fun ProtectedAccess.owns(form: PetForms.Form): Boolean {
-        val out = followers[player.uid.packed]?.let { formsByNpc[it.id] }
+        val out = followers[player.userId]?.let { formsByNpc[it.id] }
         if (out != null && out.family == form.family) return true
         for (other in PetForms.byFamily.getValue(form.family)) {
             val item = PetFormObjs.byName.getValue(other.item)
@@ -256,7 +256,7 @@ constructor(
     /* Followers */
 
     private fun ProtectedAccess.letOut(form: PetForms.Form, item: ObjType) {
-        if (followers[player.uid.packed] != null) {
+        if (followers[player.userId] != null) {
             mes("You already have a follower.")
             return
         }
@@ -267,7 +267,7 @@ constructor(
     }
 
     private fun ProtectedAccess.pickUp(npc: Npc) {
-        val owned = followers[player.uid.packed]
+        val owned = followers[player.userId]
         if (owned !== npc) {
             mes("This is not your pet.")
             return
@@ -286,7 +286,7 @@ constructor(
 
     /** Swaps the follower for the next metamorph form of its family, wrapping round. */
     private fun ProtectedAccess.metamorph(npc: Npc) {
-        if (followers[player.uid.packed] !== npc) {
+        if (followers[player.userId] !== npc) {
             mes("This is not your pet.")
             return
         }
@@ -308,13 +308,13 @@ constructor(
         npc.resetMovement()
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
-        followers[player.uid.packed] = npc
+        followers[player.userId] = npc
         registry.register(player, npc) { respawnFollower(it, form) }
     }
 
     private fun removeFollower(player: Player) {
-        kittenFires.remove(player.uid.packed)
-        val npc = followers.remove(player.uid.packed) ?: return
+        kittenFires.remove(player.userId)
+        val npc = followers.remove(player.userId) ?: return
         registry.unregister(player, npc)
         if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
     }
@@ -324,16 +324,16 @@ constructor(
      * (kitten care keeps going). Null when the player has since put it away or changed it.
      */
     private fun respawnFollower(player: Player, form: PetForms.Form): Npc? {
-        val old = followers[player.uid.packed] ?: return null
+        val old = followers[player.userId] ?: return null
         if (old.isSlotAssigned || old.id != PetFormNpcs.byName.getValue(form.npc).id) return null
-        followers.remove(player.uid.packed)
+        followers.remove(player.userId)
         spawnFollower(player, form, player.coords)
-        return followers[player.uid.packed]
+        return followers[player.userId]
     }
 
     /** The saved form ([PetVarps.activeForm]), else a save from before forms ([PetVarps.active]). */
     private fun restoreFollower(player: Player) {
-        if (followers[player.uid.packed] != null) return
+        if (followers[player.userId] != null) return
         val saved = PetForms.forms.getOrNull(player.vars[PetVarps.activeForm] - 1)
         val legacy =
             PetData.pets.getOrNull(player.vars[PetVarps.active] - 1)?.let {
@@ -360,20 +360,20 @@ constructor(
         if (PetForms.catKind(form) != PetForms.CatKind.Kitten) return
         val state = player.vars[KittenVarps.state]
         if (KittenCare.growth(state) >= KittenCare.GROWN) VarPlayerIntMapSetter.set(player, KittenVarps.state, 0)
-        kittenFires[player.uid.packed] = 0
+        kittenFires[player.userId] = 0
         player.softTimer(KittenTimers.care, KittenCare.TICK)
     }
 
     private fun kittenTick(player: Player) {
-        val npc = followers[player.uid.packed]
+        val npc = followers[player.userId]
         val form = npc?.let { formsByNpc[it.id] }
         if (npc == null || form == null || PetForms.catKind(form) != PetForms.CatKind.Kitten) {
             player.clearSoftTimer(KittenTimers.care)
             return
         }
         val state = player.vars[KittenVarps.state]
-        val fires = (kittenFires[player.uid.packed] ?: 0) + 1
-        kittenFires[player.uid.packed] = fires
+        val fires = (kittenFires[player.userId] ?: 0) + 1
+        kittenFires[player.userId] = fires
         var growth = KittenCare.growth(state)
         if (fires % KittenCare.GROWTH_FIRES == 0) growth++
         val hunger = KittenCare.hunger(state) + 1
@@ -442,7 +442,7 @@ constructor(
         removeFollower(player)
         spawnFollower(player, cat, at)
         setActive(player, cat)
-        followers[player.uid.packed]?.say("Meeeooow!")
+        followers[player.userId]?.say("Meeeooow!")
         player.queue(PetQueues.award, 1, KITTEN_EVENT + GROWN)
     }
 
@@ -457,7 +457,7 @@ constructor(
     }
 
     private fun ProtectedAccess.ownsCat(npc: Npc): Boolean {
-        if (followers[player.uid.packed] === npc) return true
+        if (followers[player.userId] === npc) return true
         mes("This is not your pet.")
         return false
     }
@@ -668,7 +668,7 @@ constructor(
                     "killed by a chicken before too long, hisss!",
             )
         }
-        if (followers[player.uid.packed] !== npc) return
+        if (followers[player.userId] !== npc) return
         say("Shoo cat!")
         npc.say("Meeeooow!")
         removeFollower(player)
