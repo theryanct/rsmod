@@ -33,6 +33,12 @@ class VarrockDiaryEliteTest {
         expectVarbit("varrock_elite_count", 1)
     }
 
+    private fun PlaythroughBuilder.expectBits(vararg bits: Int) {
+        server("Varrock task varps == QH bits ${bits.toList()}") { p ->
+            assertEquals(bits.fold(0L) { acc, b -> acc or (1L shl b) }, AchievementDiaries().taskBits(p, DiaryRegion.Varrock), "bits")
+        }
+    }
+
     private fun PlaythroughBuilder.expectNoBits() {
         server("no Varrock task bit") { p ->
             assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Varrock), "bits")
@@ -140,7 +146,8 @@ class VarrockDiaryEliteTest {
         standAt(EARTH_ALTAR, teleport = true)
         locOp("earth_altar", "Craft-rune", near = EARTH_ALTAR, radius = 12)
         expectCarrying("earthrune", 100)
-        expectOnlyBit(43)
+        // Varrock Easy's "Craft some Earth runes" (bit 12) lands with it.
+        expectBits(12, 43)
     }
 
     @Test
@@ -150,7 +157,8 @@ class VarrockDiaryEliteTest {
         standAt(EARTH_ALTAR, teleport = true)
         locOp("earth_altar", "Craft-rune", near = EARTH_ALTAR, radius = 12)
         expectCarrying("earthrune", 96)
-        expectNoBits()
+        expectBits(12) // only the Easy task
+        expectVarbit("varrock_elite_count", 0)
     }
 
     private companion object {

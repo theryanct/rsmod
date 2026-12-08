@@ -267,8 +267,9 @@ constructor(
             diaries.complete(player, DiaryTask.KandarinMapleShortbow)
         }
         seersYewLongbowStep(recipe.product)
-        varrockRuneDartStep(recipe.product)
         invAdd(inv, product, made)
+        // After the add: the ten darts are counted from the inventory (CI 48015455934).
+        varrockRuneDartStep(recipe.product)
         statAdvance(stats.fletching, xp * xpMods.get(player, stats.fletching))
         spam("You make ${if (made > 1) "$made x " else ""}${productName(recipe)}.")
         // Western Provinces Easy: "Fletch an Oak Shortbow in the Gnome Stronghold." (Quest Helper

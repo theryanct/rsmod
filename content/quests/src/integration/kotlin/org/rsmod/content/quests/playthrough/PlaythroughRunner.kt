@@ -1364,7 +1364,7 @@ class PlaythroughRunner(
         val type = objType(step.obj)
         val held = player.inv.count(type)
         if (held < step.count) {
-            fail("expected to carry ${step.count} x ${step.obj}, carrying $held; ${invSummary()}")
+            fail("expected to carry ${step.count} x ${step.obj}, carrying $held; ${invSummary()}; recent messages: ${recentMessages.toList()}")
         }
     }
 
