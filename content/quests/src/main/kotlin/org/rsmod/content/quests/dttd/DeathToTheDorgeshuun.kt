@@ -380,8 +380,8 @@ constructor(
             state == ZANIK_STORY || state == MILL -> {
                 var go = false
                 val hooks = SimpleQuestHooks(options = mapOf("Let's go!" to { go = true }))
-                // The transcript's second "Talking to Zanik" headings (after her revival).
-                val section = if (state == ZANIK_STORY) "Talking to Zanik (2)" else "Talking to Zanik after dismissing her (2)"
+                // The transcript's later "Talking to Zanik" headings (after her revival; the tour is (2)).
+                val section = if (state == ZANIK_STORY) "Talking to Zanik (3)" else "Talking to Zanik after dismissing her (2)"
                 runQuestSection(npc, dialogue, section, hooks)
                 if (go) {
                     if (state == ZANIK_STORY) setState(MILL)
@@ -568,7 +568,7 @@ constructor(
         if (player.questState(DTTD) == MILL) {
             var leave = false
             val hooks = SimpleQuestHooks(options = mapOf("I need to do something else for a bit." to { leave = true }))
-            runQuestSection(npc, dialogue, "Talking to Zanik (2)", hooks)
+            runQuestSection(npc, dialogue, "Talking to Zanik (3)", hooks) // at the mill, after her revival
             if (leave) sendZanikToCellar()
             return
         }
@@ -584,8 +584,9 @@ constructor(
             } else {
                 TOUR_CHATTER.map { (flag, before, after) -> if (player.flag(flag())) after else before }.random(Random)
             }
-        val section = dialogue.section("Talking to Zanik")
-        val chatter = dialogue.branch("Talking to Zanik", label).filterNot { it is Node.Action && it.tag.equals("continues", true) }
+        // The tour's heading is the transcript's second "Talking to Zanik" (the first is the cellar meeting).
+        val section = dialogue.section(TOUR_SECTION)
+        val chatter = dialogue.branch(TOUR_SECTION, label).filterNot { it is Node.Action && it.tag.equals("continues", true) }
         val menu = section.subList(section.indexOfFirst { it is Node.Select }, section.size)
         var story = false
         var dismiss = false
@@ -620,7 +621,7 @@ constructor(
             if (story) {
                 advanceToMark(player)
                 // The story itself: "Yes please!"'s answer without the player's line.
-                QuestDialogueRunner(hooks, zanikSpeaker).run(this, dialogue.branch("Talking to Zanik", "Yes please!").drop(1))
+                QuestDialogueRunner(hooks, zanikSpeaker).run(this, dialogue.branch(TOUR_SECTION, "Yes please!").drop(1))
             }
         }
         if (dismiss) sendZanikToCellar()
@@ -1451,7 +1452,10 @@ constructor(
         const val LADDER_DX = 24
         const val UNDERGROUND_Z = 6400
 
-        /** Zanik's random chatter: (flag, before it, after it), from Transcript "Talking to Zanik". */
+        /** The tour's Transcript heading (the second "Talking to Zanik"). */
+        const val TOUR_SECTION = "Talking to Zanik (2)"
+
+        /** Zanik's random chatter: (flag, before it, after it), from [TOUR_SECTION]. */
         val TOUR_CHATTER: List<Triple<() -> org.rsmod.game.type.varbit.VarBitType, String, String>> =
             listOf(
                 Triple({ DttdVarbits.tour_duke }, "Dialogue 1", "Dialogue 2; after talking to the Duke"),
