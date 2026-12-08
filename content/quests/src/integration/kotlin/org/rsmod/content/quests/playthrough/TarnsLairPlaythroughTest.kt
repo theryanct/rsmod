@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.features.setFeature
@@ -58,6 +59,8 @@ class TarnsLairPlaythroughTest {
                 locOp("lotr_ruins_door_30", "Enter", near = DOOR_30, radius = 1, expectDialogue = true)
                 expectState(TarnsLair.ENTERED)
                 killSpawned("lotr_tran_razorlor_mutant", near = TarnsLair.TARN_AT)
+                // CI 48171247793: no ghost anywhere near after re-entering. Is it there at the kill?
+                expectNpc("lotr_tran_razorlor_ghost", near = TarnsLair.TARN_AT, radius = 40)
                 // The runner's mid-quest relog ends the fight (a logout puts you back at his door) and
                 // redoes the door: back in, the slain mutant's ghost is waiting (tarn_mutant_slain).
                 // It chases the player across his room, so look room-wide.
@@ -105,7 +108,9 @@ class TarnsLairPlaythroughTest {
     @Test
     fun GameTestState.`a floor spike hits until searched`() =
         runPlaythrough(
-            playthrough(TARNS_LAIR, TarnsLair::class) {
+            // PlayerHitScript: the runner only loads npc hits; without it a queued hit on the player is
+            // consumed with no damage (as ContactPlaythroughTest's traps).
+            playthrough(TARNS_LAIR, TarnsLair::class, PlayerHitScript::class) {
                 var before = 0
                 // The test player starts at 1 hp (CI 48135456339: "hp 1, was 1").
                 setLevel("hitpoints", 99)
