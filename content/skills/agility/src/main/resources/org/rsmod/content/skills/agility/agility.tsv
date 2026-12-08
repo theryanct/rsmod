@@ -269,6 +269,6 @@ shortcut	dorgesh_caves_rope_swing	70	22	human_ropeswing_long	4	2728,5228,3	2737,
 shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2740,5225,3	2740,5214,3	varbit:dttd_main>=13:Death to the Dorgeshuun
 shortcut	dorgesh_caves_rope_swing	70	22	human_ropeswing_long	4	2737,5215,3	2727,5215,3	varbit:dttd_main>=13:Death to the Dorgeshuun
 shortcut	dorgesh_cave_juttingwall	70	7.5	railing_squeeze	3	2721,5215,3	2721,5213,3	varbit:dttd_main>=13:Death to the Dorgeshuun
-shortcut	dorgesh_caves_pipe_agility2	70	7.5	human_doublepipesqueeze	4	2721,5208,3	2721,5205,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_pipe_agility2	70	7.5	human_doublepipesqueeze	4	2722,5208,3	2721,5205,3	varbit:dttd_main>=13:Death to the Dorgeshuun
 shortcut	dorgesh_cablebalance_start	70	25	human_walk_logbalance	9	2720,5205,3	2720,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun
 shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2718,5194,3	2707,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun
