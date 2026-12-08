@@ -224,6 +224,9 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.WildernessDarkCrab to 22,
                 DiaryTask.WildernessRuneScimitar to 23,
                 DiaryTask.WildernessMagicLogs to 24,
+                // Wilderness Elite: Callisto (0), Venenatis (1), Vet'ion (2) killed (part mask; 25-26 are
+                // Kourend Elite / Ardougne Elite on their branches).
+                DiaryTask.WildernessWildyBosses to 27,
             )
 
         /**

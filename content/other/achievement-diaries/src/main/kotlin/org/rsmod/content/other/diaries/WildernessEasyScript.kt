@@ -113,6 +113,10 @@ constructor(
         if (npc.id == WildernessNpcs.chaos_elemental.id) diaries.complete(hero, DiaryTask.WildernessChaosElemental)
         val boss = WildernessNpcs.three_bosses.indexOf(npc.id)
         if (boss >= 0) diaries.progressPart(hero, DiaryTask.WildernessThreeBosses, part = boss, parts = 3)
+        // Elite: "Kill Callisto, Venenatis & Vet'ion." (one part each; Vet'ion's real death is his
+        // enraged vetion_2 form; the singles-plus Artio, Spindel and Calvar'ion do not count).
+        val wildyBoss = WildernessNpcs.wildy_bosses.indexOf(npc.id)
+        if (wildyBoss >= 0) diaries.progressPart(hero, DiaryTask.WildernessWildyBosses, part = wildyBoss, parts = 3)
         if (npc.coords.z >= DUNGEON_Z) {
             if (npc.id == WildernessNpcs.spiritual_warrior.id) diaries.complete(hero, DiaryTask.WildernessSpiritualWarrior)
             if (npc.id == WildernessNpcs.spiritual_mage.id) diaries.complete(hero, DiaryTask.WildernessSpiritualMage)
@@ -447,6 +451,8 @@ internal object WildernessNpcs : NpcReferences() {
     /** Wilderness Hard 7's parts, in task order: Crazy archaeologist, Chaos Fanatic, Scorpia. */
     private val bosses = listOf(find("crazy_archaeologist"), find("chaos_fanatic"), find("scorpia"))
     val three_bosses: List<Int> by lazy { bosses.map { it.id } }
+    private val wildyBossTypes = listOf(find("callisto"), find("venenatis"), find("vetion_2"))
+    val wildy_bosses: List<Int> by lazy { wildyBossTypes.map { it.id } }
     /** The Wilderness GWD spawns only Zamorak's spirituals. */
     val spiritual_warrior = find("godwars_spiritual_zamorak_warrior")
     val spiritual_mage = find("godwars_spiritual_zamorak_mage")
