@@ -35,6 +35,12 @@ private val logger = InlineLogger()
  * op, stocked with every fixed reward item on the OSRS Wiki page (rewards.tsv). Not included:
  * random rolls (BA gambles, Trouble Brewing's clue), imbues (Soul Wars), PC's herb/seed/mineral
  * packs and LMS's animation unlocks. Later polish: each minigame's own reward interface.
+ *
+ * Minigame pets (Ryan 12-07: every minigame pet easy to get) for minigames not playable here are
+ * stocked free too: the penance queen (Connad), Lil' creator (Nomad), and two pet shops, at
+ * TzHaar-Mej-Jal (TzRek-Jad, Jal-nib-rek, Smol heredit) and Ignisia (Phoenix, Youngllef). Bryn
+ * (Gauntlet) and Minimus (Colosseum) aren't spawned here, so their pets are hosted there instead.
+ * Buying a pet marks it owned through the pets module (ShopBoughtEvent).
  */
 class TeamRewardsScript
 @Inject
@@ -77,7 +83,7 @@ constructor(private val shops: Shops, private val npcTypes: NpcTypeList) : Plugi
             buyPercentage = 0.0,
             sellPercentage = 0.0,
             changePercentage = 0.0,
-            subtext = "Free (team minigame rewards)",
+            subtext = "Free (minigame rewards)",
         )
     }
 }
@@ -121,7 +127,7 @@ internal object TeamRewardsNpcs : NpcReferences() {
         TeamRewardsData.shops.map { it.npc }.distinct().associateWith { find(it) }
 }
 
-/** Custom shop invs (ui range 65301..65307), one per minigame. */
+/** Custom shop invs (ui range 65301..65309), one per minigame. */
 internal object TeamRewardsInvBuilder : InvBuilder() {
     init {
         for (shop in TeamRewardsData.shops) {
