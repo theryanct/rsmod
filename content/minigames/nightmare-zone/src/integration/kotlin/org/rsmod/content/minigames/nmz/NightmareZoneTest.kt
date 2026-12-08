@@ -63,11 +63,13 @@ class NightmareZoneTest {
     fun GameTestState.`the chest imbues a salve amulet for 800k points`() =
         runGameTest(NmzRewards::class) {
             val chest = placeLoc("nzone_lobby_chest", CHEST, LocAngle.East)
-            player.teleport(CHEST.translateZ(-1))
+            // Two tiles off: the chest's forced approach side (cache opcode 69) is left to the router.
+            player.teleport(CHEST.translate(-2, -2))
+            advance()
             player.setVarp(varp("nzone_rewardpoints"), 800_000)
             player.inv[0] = InvObj(obj("crystalshard_necklace"), 1)
             player.opLoc1(chest)
-            advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 10) {
+            advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 15) {
                 "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}"
             }
             advance()
@@ -81,10 +83,12 @@ class NightmareZoneTest {
     fun GameTestState.`resources cost their Wiki price`() =
         runGameTest(NmzRewards::class) {
             val chest = placeLoc("nzone_lobby_chest", CHEST, LocAngle.East)
-            player.teleport(CHEST.translateZ(-1))
+            // Two tiles off: the chest's forced approach side (cache opcode 69) is left to the router.
+            player.teleport(CHEST.translate(-2, -2))
+            advance()
             player.setVarp(varp("nzone_rewardpoints"), 1_000)
             player.opLoc1(chest)
-            advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 10) {
+            advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 15) {
                 "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}"
             }
             advance()
@@ -122,6 +126,7 @@ class NightmareZoneTest {
         run {
             allocZoneCollision(at)
             allocZoneCollision(at.translateZ(-1))
+            allocZoneCollision(at.translate(-2, -2))
             placeMapLoc(at, findLocTypes { it.internalName == name }.first(), angle = angle)
         }
 
