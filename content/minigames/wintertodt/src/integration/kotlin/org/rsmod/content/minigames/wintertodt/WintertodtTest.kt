@@ -49,9 +49,9 @@ class WintertodtTest {
             advance(ticks = 105) // The 60-second wait (100 ticks) before the round.
             player.clearInv()
             player.inv[0] = InvObj(obj("tinderbox"))
-            // South edge: from the west the reach check refused twice (CI 48117086804, 48124454032);
-            // world: a WALL_EAST flag on the west tile would do that (rectangle reach).
-            player.teleport(SW_BRAZIER.translate(1, -1))
+            // East edge: the map walls the SW brazier's west and south edges (wint_inviswall on
+            // x 1620 and z 3996), so both refused (CI 48124454032, 48134365160).
+            player.teleport(SW_BRAZIER.translate(3, 1))
             advance(ticks = 1)
             val xp = player.statMap.getFineXP(stats.firemaking)
             player.opLoc1(brazier)
