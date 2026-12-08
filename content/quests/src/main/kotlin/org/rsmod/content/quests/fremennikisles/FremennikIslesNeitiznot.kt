@@ -793,10 +793,7 @@ constructor(
         startDialogue(npc) {
             chatNpc(
                 neutral,
-                rewrite(
-                    "I am proud that the helm of my ancestors will be worn in battle. I thank " +
-                        "you on behalf of all my kinsmen, [Fremennik name]."
-                ),
+                rewrite(POST_QUEST_THANKS),
             )
             val more =
                 choice2(
@@ -1112,6 +1109,8 @@ constructor(
         const val BOTH_CHOSEN = 332
         /** Transcript: "I'm going to have to charge you 50,000 coins". */
         const val HELM_PRICE = 50000
+        private const val POST_QUEST_THANKS =
+            "I am proud that the helm of my ancestors will be worn in battle. I thank you on behalf of all my kinsmen, [Fremennik name]."
         const val COMBAT_REWARD_XP = 10000.0
         private const val HEAD_HANDED = "You hand the Troll King's head to Mawnis Burowgar."
 
