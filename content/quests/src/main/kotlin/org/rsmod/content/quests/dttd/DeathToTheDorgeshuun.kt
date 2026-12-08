@@ -13,6 +13,7 @@ import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerTimer
@@ -98,6 +99,7 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dttd") }
     private val mistagTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "mistag") }
     private val kazgarTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "kazgar") }
+    private val dartogTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dartog") }
     private val johanhusTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "johanhus") }
     private val sigmundTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "sigmund") }
     private val hamGuardTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "ham_guard") }
@@ -112,6 +114,7 @@ constructor(
                 default(npcTypes, mistag) { mistagStandard(it) }
             }
             for (kazgar in DttdNpcs.kazgars) default(npcTypes, kazgar) { kazgarStandard(it) }
+            default(npcTypes, DttdNpcs.dartog) { dartogStandard(it) }
             default(npcTypes, DttdNpcs.zanik_marked) { zanikCellar(it) }
             default(npcTypes, DttdNpcs.zanik_follower) { zanikTour(it) }
             register(npcTypes, DttdNpcs.duke, DTTD, wants = { zanikNear(player) }) { tourDuke(it) }
@@ -146,6 +149,7 @@ constructor(
             with(QuestTalk) { default(npcTypes, guard) { talkStealthGuard(i, it) } }
         }
         OpInterceptors.register(ListenDoor())
+        OpInterceptors.register(HamReturn())
         onLocOpLabel(locTypes, DttdLocs.trapdoor_closed, "Open") {
             mes("The trapdoor is locked.") // Authored (not Wiki).
         }
@@ -177,6 +181,7 @@ constructor(
             default(npcTypes, DttdNpcs.delivery_dwarf) { talkDwarf(it) }
             default(npcTypes, DttdNpcs.zanik_showdown) { zanikShowdown(it) }
         }
+        onModifyNpcHit(DttdNpcs.sigmund) { if (hit.isFromPlayer) sigmundPrays(npc, hit.type.name) }
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
         onPlayerLogin {
             if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
@@ -196,6 +201,10 @@ constructor(
         for (mistag in DttdNpcs.mistags) onNpcOpLabel(npcTypes, mistag, "Cellar") { toKazgar() }
         for (kazgar in DttdNpcs.kazgars) onNpcOpLabel(npcTypes, kazgar, "Follow") { toMistag() }
         for (kazgar in DttdNpcs.kazgars) onNpcOpLabel(npcTypes, kazgar, "Mines") { toMistag() }
+        // The water wheel tunnel opens with the quest's end (Wiki rewards: Dartog guards it).
+        for (guide in DttdNpcs.mistags + DttdNpcs.kazgars) onNpcOpLabel(npcTypes, guide, "Watermill") { toWatermill() }
+        onNpcOpLabel(npcTypes, DttdNpcs.dartog, "Mines") { telejump(DARTOG_TO_MISTAG) }
+        onNpcOpLabel(npcTypes, DttdNpcs.dartog, "Cellar") { telejump(DARTOG_TO_CELLAR) }
     }
 
     private val ProtectedAccess.state: Int
@@ -245,10 +254,11 @@ constructor(
                 mapOf(
                     "Okay" to { sellOre(ore, price) },
                     "Can you show me the way out of the mines?" to { lead(MISTAG_TO_KAZGAR) },
+                    "Can you show me the way to the water mill cellar?" to { lead(WATERMILL_TUNNEL) },
                 ),
             rewrites = { it.replace("[X]", price.toString()) },
-            // Dartog's water wheel tunnel comes with the quest's end (not built yet).
-            visibility = mapOf("Can you show me the way to the water mill cellar?" to { false }),
+            // Dartog's water wheel tunnel comes with the quest's end.
+            visibility = mapOf("Can you show me the way to the water mill cellar?" to { player.isQuestComplete(DTTD) }),
         )
     }
 
@@ -272,8 +282,9 @@ constructor(
                 options =
                     mapOf(
                         "Can you show me the way to the mines?" to { lead = KAZGAR_TO_MISTAG },
+                        "Can you show me the way to the water mill cellar?" to { lead = WATERMILL_TUNNEL },
                     ),
-                visibility = mapOf("Can you show me the way to the water mill cellar?" to { false }),
+                visibility = mapOf("Can you show me the way to the water mill cellar?" to { player.isQuestComplete(DTTD) }),
             )
         runQuestSection(npc, kazgarTalk, "Standard dialogue", hooks)
         lead?.let { telejump(it) }
@@ -282,6 +293,29 @@ constructor(
     private fun ProtectedAccess.toMistag() = telejump(KAZGAR_TO_MISTAG)
 
     private fun ProtectedAccess.toKazgar() = telejump(MISTAG_TO_KAZGAR)
+
+    private fun ProtectedAccess.toWatermill() {
+        if (!player.isQuestComplete(DTTD)) {
+            mes("The way to the water mill is still blocked.") // Authored (not Wiki).
+            return
+        }
+        telejump(WATERMILL_TUNNEL)
+    }
+
+    /** Dartog, by the water wheel tunnel once the quest is done (Transcript:Dartog). */
+    private suspend fun ProtectedAccess.dartogStandard(npc: Npc) {
+        var lead: CoordGrid? = null
+        val hooks =
+            SimpleQuestHooks(
+                options =
+                    mapOf(
+                        "Can you show me the way to the mines?" to { lead = DARTOG_TO_MISTAG },
+                        "Can you show me the way to Lumbridge Castle cellar?" to { lead = DARTOG_TO_CELLAR },
+                    ),
+            )
+        runQuestSection(npc, dartogTalk, "Standard dialogue", hooks)
+        lead?.let { telejump(it) }
+    }
 
     // ------------------------------------------------------------------ Zanik in the cellar
 
@@ -935,6 +969,28 @@ constructor(
     }
 
     /**
+     * Back to the H.A.M. hideout's trapdoor with Zanik in tow on the way to the mill (9): she
+     * objects, and waits in the castle if you go anyway (Transcript: "Attempting to go back into
+     * HAM hideout").
+     */
+    private inner class HamReturn : OpInterceptors.LocOp {
+        override fun claims(player: Player, loc: org.rsmod.game.loc.BoundLocInfo, op: InteractionOp): Boolean =
+            loc.id in HAM_TRAPDOOR_IDS && player.questState(DTTD) == MILL && zanik(player) != null && !hasCrate(player)
+
+        override suspend fun ProtectedAccess.run(loc: org.rsmod.game.loc.BoundLocInfo, op: InteractionOp) {
+            var anyway = false
+            val hooks = SimpleQuestHooks(options = mapOf("I'm going down anyway." to { anyway = true }))
+            runQuestSection(zanik(player), dialogue, "Attempting to go back into HAM hideout", hooks, zanikSpeaker)
+            if (!anyway) return
+            sendZanikToCellar()
+            mes("You climb down through the trapdoor.")
+            telejump(collision.nearestWalkable(HAM_HIDEOUT, 3))
+        }
+    }
+
+    private val HAM_TRAPDOOR_IDS by lazy { org.rsmod.content.quests.onesmallfavour.OsfLocs.ham_trapdoors.map { it.id }.toSet() }
+
+    /**
      * Caught listening: jailed, and Zanik (killed by Sigmund, Wiki) lies outside the hideout. The
      * next stage (6) picks up in the cell with Jimmy the Chisel.
      */
@@ -1166,6 +1222,7 @@ constructor(
     }
 
     private fun despawnFight(player: Player) {
+        sigmund(player)?.let { sigmundPrayer.remove(it) }
         for (i in 0 until MILL_GUARDS) spawns.despawn(player, "dttd_mill_guard_$i")
         spawns.despawn(player, SIGMUND_KEY)
     }
@@ -1173,7 +1230,29 @@ constructor(
     /** Wiki: "Once the henchmen are dead, Zanik will attack Sigmund with her crossbow". */
     private fun zanikJoins(player: Player) {
         val sigmund = sigmund(player) ?: return
-        sigmund.say("Saradomin protect me from this foul goblin!")
+        sigmundPrays(sigmund, GOBLIN)
+    }
+
+    /** Each Sigmund's current protection prayer (a HitType name, or [GOBLIN] for Zanik's bolts). */
+    private val sigmundPrayer = HashMap<Npc, String>()
+
+    /**
+     * Wiki: Sigmund prays against the style he's attacked with ("Saradomin protect me from ...!"),
+     * once per switch. His prayers don't actually block anything (Wiki trivia), so the hit stands.
+     */
+    private fun sigmundPrays(sigmund: Npc, style: String) {
+        if (sigmundPrayer[sigmund] == style) return
+        val section =
+            when (style) {
+                GOBLIN -> "When Zanik attacks Sigmund"
+                "Melee" -> "Attacking Sigmund with melee"
+                "Ranged" -> "Attacking Sigmund with ranged"
+                "Magic" -> "Attacking Sigmund with magic"
+                else -> return
+            }
+        sigmundPrayer[sigmund] = style
+        val line = dialogue.section(section).filterIsInstance<QuestDialogue.Node.Line>().firstOrNull() ?: return
+        sigmund.say(line.text)
     }
 
     /** Sigmund "escapes with a ring of life" (Wiki): his death is the escape. */
@@ -1358,6 +1437,17 @@ constructor(
         val KAZGAR_TO_MISTAG = CoordGrid(3318, 9615, 0)
         val MISTAG_TO_KAZGAR = CoordGrid(3231, 9611, 0)
 
+        /** The H.A.M. hideout's ladder foot (One Small Favour's HAM_INSIDE). */
+        val HAM_HIDEOUT = CoordGrid(3149, 9652, 0)
+
+        /** [sigmundPrays]' key for Zanik's crossbow. */
+        const val GOBLIN = "Goblin"
+
+        /** Dartog (3246,9648) by the water wheel tunnel; his ops' targets (shortest-path transports). */
+        val WATERMILL_TUNNEL = CoordGrid(3246, 9646, 0)
+        val DARTOG_TO_MISTAG = CoordGrid(3313, 9613, 0)
+        val DARTOG_TO_CELLAR = CoordGrid(3232, 9610, 0)
+
         val STANDARD_MISTAG =
             listOf(
                 "Can I sell you some ore?",
@@ -1390,6 +1480,8 @@ internal object DttdNpcs : NpcReferences() {
     val mistags =
         listOf(find("lost_tribe_mistag_1op"), find("lost_tribe_mistag_2ops"), find("lost_tribe_mistag_3ops"))
     val kazgars = listOf(find("lost_tribe_guide_2ops"), find("lost_tribe_guide_3ops"))
+    /** Dartog: `dttd_maze_guide`'s child at `dttd_main` 13. */
+    val dartog = find("dttd_maze_guide_there")
     val zanik_marked = find("dttd_zanik_marked")
     val zanik_follower = find("dttd_zanik_follower")
     val duke = find("duke_of_lumbridge")
