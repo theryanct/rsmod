@@ -436,6 +436,17 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.DesertGenie, "notVisitGenie", 21, "Genie"),
             Row(DiaryTask.DesertPollnivneachTablet, "notTPPollnivneach", 22, "Pollnivneach"),
             Row(DiaryTask.DesertUzerTeak, "notChopTeak", 23, "Teak"),
+            // QH DesertHard (bits 24-31, then DESERT_ACHIEVEMENT_DIARY2 0-1 = 32-33).
+            Row(DiaryTask.DesertMenaphiteThug, "notMenaThug", 24, "Menaphite Thug"),
+            Row(DiaryTask.DesertGranite, "notGranite", 25, "Granite"),
+            Row(DiaryTask.DesertHumidify, "notRefillWaterskin", 26, "waterskins"),
+            Row(DiaryTask.DesertKalphiteQueen, "notKalphQueen", 27, "Kalphite Queen"),
+            Row(DiaryTask.DesertPollnivneachRooftop, "notPollRooftop", 28, "Pollnivneach"),
+            Row(DiaryTask.DesertDustDevil, "notKillDust", 29, "Dust Devil"),
+            Row(DiaryTask.DesertAncientMagicks, "notAncientMagicks", 30, "Ancient Magicks"),
+            Row(DiaryTask.DesertLocustRider, "notKillLocustRider", 31, "Locust Rider"),
+            Row(DiaryTask.DesertNardahYew, "notBurnYew", 32, "yew logs"),
+            Row(DiaryTask.DesertNardahPlatebody, "notMithPlatebody", 33, "Mithril Platebody"),
         )
 
     @Test

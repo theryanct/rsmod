@@ -255,6 +255,11 @@ constructor(
         if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in ARDOUGNE_X && here.z in ARDOUGNE_Z) {
             diaries.complete(player, DiaryTask.ArdyMithrilPlatebody)
         }
+        // Desert Hard: "Create a Mithril Platebody in Nardah." (authored town bounds, 3395-3450 x
+        // 2880-2935; its anvil is in the westernmost building).
+        if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in 3395..3450 && here.z in 2880..2935) {
+            diaries.complete(player, DiaryTask.DesertNardahPlatebody)
+        }
         // Falador Easy: "Smith some Blurite Limbs on Doric's anvil." (his house north of Falador).
         if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
             diaries.complete(player, DiaryTask.FaladorBluriteLimbs)
