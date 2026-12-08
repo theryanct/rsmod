@@ -73,7 +73,7 @@ constructor(
     private val locRepo: org.rsmod.api.repo.loc.LocRepository,
     private val hitModifier: org.rsmod.api.npc.hit.modifier.NpcHitModifier,
 ) : PluginScript() {
-    internal enum class Team(
+    enum class Team(
         val waiting: CoordGrid,
         val respawn: CoordGrid,
         val cloak: () -> Int,
@@ -561,7 +561,7 @@ constructor(
         }
     }
 
-    internal companion object {
+    companion object {
         const val MINUTE = 100
         const val WAIT_TICKS = 2 * MINUTE
         const val GAME_TICKS = 20 * MINUTE
