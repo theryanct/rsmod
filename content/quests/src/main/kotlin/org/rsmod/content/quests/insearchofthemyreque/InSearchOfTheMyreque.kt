@@ -95,8 +95,9 @@ constructor(
             register(npcTypes, MyqNpcs.vanstrom, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkVanstrom(it) }
             register(npcTypes, MyqNpcs.cyreg, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkCyreg(it) }
             register(npcTypes, MyqNpcs.curpile, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkCurpile(it) }
-            // Veliaf's own talk; In Aid of the Myreque takes him over once this quest is done.
-            default(npcTypes, MyqNpcs.veliaf, IN_SEARCH_OF_THE_MYREQUE, wants = { stage < COMPLETE }) {
+            // Veliaf's own talk; In Aid of the Myreque takes him over once this quest is done, and
+            // after both his vendor talk (generic shops' default) runs.
+            register(npcTypes, MyqNpcs.veliaf, IN_SEARCH_OF_THE_MYREQUE, wants = { stage < COMPLETE }) {
                 talkVeliaf(it)
             }
             for ((npc, name) in MyqNpcs.members) {
