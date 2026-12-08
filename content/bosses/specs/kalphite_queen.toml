@@ -73,7 +73,7 @@ spawn_mode = "world"
 # The chamber rope (varbit kalphite_chamber_entrance = 1 once tied: the "normal" child).
 entry = { kind = "loc_op", target = "kalphite_chamber_entrance_withrope_normal", op = "Climb-down", land = [3508, 9493, 0], message = "You climb down the rope." }
 exit = { kind = "loc_op", target = "kalphite_chamber_exit", op = "Climb-up", land = [3508, 9497, 2] }
-safe_logout = [3508, 9497, 2]
+safe_logout = [3226, 3108, 0]   # Ryan's rule: outside the dungeon, at the Kalphite Lair rope (where its Climb-up lands).
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = true
 

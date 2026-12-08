@@ -7,6 +7,7 @@ import net.rsprot.protocol.game.outgoing.misc.client.HideObjOps
 import net.rsprot.protocol.game.outgoing.misc.client.MinimapToggle
 import net.rsprot.protocol.game.outgoing.misc.client.ResetAnims
 import net.rsprot.protocol.game.outgoing.misc.player.ChatFilterSettings
+import net.rsprot.protocol.game.outgoing.misc.player.ChatFilterSettingsPrivateChat
 import net.rsprot.protocol.game.outgoing.varp.VarpReset
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.inv.weight.InvWeight
@@ -17,6 +18,9 @@ import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.output.UpdateStat
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
+import org.rsmod.api.player.social.ChatFilters.privateChatFilter
+import org.rsmod.api.player.social.ChatFilters.publicChatFilter
+import org.rsmod.api.player.social.ChatFilters.tradeChatFilter
 import org.rsmod.api.player.startInvTransmit
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.boolVarBit
@@ -66,7 +70,9 @@ constructor(
     }
 
     private fun Player.sendChatFilters() {
-        client.write(ChatFilterSettings(0, 0))
+        // Saved by SetChatFilterSettingsHandler; 0 (On) for a player who never picked one.
+        client.write(ChatFilterSettings(publicChatFilter, tradeChatFilter))
+        client.write(ChatFilterSettingsPrivateChat(privateChatFilter))
     }
 
     private fun Player.sendOpVisibility() {

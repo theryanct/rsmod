@@ -29,3 +29,5 @@ gujuo  # summoned by the bullroarer in Legends' Quest
 nezikchened  # rises from Ungadulu when the binding book is used (Legends' Quest)
 echned_zekin  # rises from the source when a boulder is pushed (Legends' Quest)
 viyeldi  # the blue hat's spirit, summoned by picking it up (Legends' Quest)
+castlewars_barricade_saradomin  # Castle Wars: set up from a barricade item during a game
+castlewars_barricade_zamorak  # Castle Wars: set up from a barricade item during a game

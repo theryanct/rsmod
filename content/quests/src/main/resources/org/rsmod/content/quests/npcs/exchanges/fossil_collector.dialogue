@@ -1,0 +1,124 @@
+# Generated from the OSRS Wiki page "Transcript:Fossil Collector" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello!
+1	line	Fossil Collector	Hello there. Do you have any fossils for me?
+1	select	Select an Option
+1	option	Who are you?
+2	line	Fossil Collector	I'm Mary. In the tent you'll find Tray, my dog. He's quite friendly and doesn't bite. I'm here for the fossils. I'll go anywhere for fossils!
+2	action	initial
+1	option	Why are you here?
+1	line	Fossil Collector	Well, I have some rather nice things I've found. I collect fossils, infact you might say I'm obsessed with them. Large or small, but especially the small numulites.
+2	action	initial
+1	option	I'd like to trade some fossils.
+2	cond	If the player has multiple tiers of Fossil Island fossils in their inventory:
+3	line	Fossil Collector	What fossils would you like to trade?
+3	select	Select an Option
+3	option	Small fossils.
+4	action	The player chooses how many small fossils to trade with the Fossil Collector
+4	action	
+4	action	
+4	line	Fossil Collector	All done. Would you like to trade in any more fossils?
+4	select	Select an Option
+4	option	Yes please.
+5	cond	If the player still has multiple tiers of fossils in their inventory:
+6	action	above
+5	cond	If the player has only one tier of fossils in their inventory:
+6	action	below
+5	cond	If the player doesn't have any more fossils in their inventory:
+6	action	below
+4	option	Goodbye.
+5	action	below
+3	option	Medium fossils.
+4	action	The player chooses how many medium fossils to trade with the Fossil Collector
+4	action	
+4	action	
+4	action	above
+3	option	Large fossils.
+4	action	The player chooses how many large fossils to trade with the Fossil Collector
+4	action	
+4	action	
+4	action	above
+3	option	Rare fossils.
+4	action	The player chooses how many rare fossils to trade with the Fossil Collector
+4	action	
+4	action	
+4	action	above
+2	cond	If the player has only one tier of Fossil Island fossils in their inventory:
+3	action	The player chooses how many fossils to trade with the Fossil Collector
+3	action	
+3	action	
+3	line	Fossil Collector	All done. Would you like to trade in any more fossils?
+3	select	Select an Option
+3	option	Yes please.
+4	cond	If the player still has fossils in their inventory:
+5	action	above
+4	cond	If the player doesn't have any more fossils in their inventory:
+5	action	below
+3	option	Goodbye.
+4	action	below
+2	cond	If the player doesn't have any Fossil Island fossils in their inventory:
+3	line	Fossil Collector	It looks like you don't have any fossils to trade.
+3	action	initial
+2	option	I've lost my notebook.
+2	cond	If the player has no inventory space:
+3	line	Fossil Collector	You don't have space for that.
+3	action	end
+2	cond	If there is at least one free inventory space:
+3	line	Fossil Collector	Of course, you left it here and I kept it for you.
+3	action	
+3	action	end
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end
+0	section	Right-click Trade option
+1	cond	If the player has multiple tiers of Fossil Island fossils in their inventory:
+2	line	Fossil Collector	What fossils would you like to trade?
+2	select	Select an Option
+2	option	Small fossils.
+3	action	The player chooses how many small fossils to trade with the Fossil Collector
+3	action	
+3	action	
+3	line	Fossil Collector	All done. Would you like to trade in any more fossils?
+3	select	Select an Option
+3	option	Yes please.
+4	cond	If the player still has multiple tiers of fossils in their inventory:
+5	action	above
+4	cond	If the player has only one tier of fossils in their inventory:
+5	action	below
+4	cond	If the player doesn't have any more fossils in their inventory:
+5	action	below
+3	option	Goodbye.
+4	line	Player	Goodbye.
+4	action	end
+2	option	Medium fossils.
+3	action	The player chooses how many medium fossils to trade with the Fossil Collector
+3	action	
+3	action	
+3	action	above
+3	option	Large fossils.
+3	action	The player chooses how many large fossils to trade with the Fossil Collector
+3	action	
+3	action	
+3	action	above
+2	option	Rare fossils.
+3	action	The player chooses how many rare fossils to trade with the Fossil Collector
+3	action	
+3	action	
+3	action	above
+1	cond	If the player has only one tier of Fossil Island fossils in their inventory:
+2	action	The player chooses how many fossils to trade with the Fossil Collector
+2	action	
+2	action	
+2	line	Fossil Collector	All done. Would you like to trade in any more fossils?
+2	select	Select an Option
+2	option	Yes please.
+3	cond	If the player still has fossils in their inventory:
+4	action	above
+3	cond	If the player doesn't have any more fossils in their inventory:
+4	action	below
+2	option	Goodbye.
+3	line	Player	Goodbye.
+3	action	end
+1	cond	If the player doesn't have any Fossil Island fossils in their inventory:
+2	line	Fossil Collector	It looks like you don't have any fossils to trade.
+2	action	end

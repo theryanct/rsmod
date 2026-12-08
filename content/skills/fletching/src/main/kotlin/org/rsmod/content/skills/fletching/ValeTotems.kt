@@ -3,6 +3,7 @@ package org.rsmod.content.skills.fletching
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -388,6 +389,7 @@ constructor(
         repeat(rolls) {
             val (obj, count) = roll(player.fletchingLvl)
             invAddOrDrop(objRepo, obj, count)
+            publish(CollectionLogObtained(player, objTypes[obj].id, count))
         }
         mes("You rummage through the offerings.") // Authored.
     }
