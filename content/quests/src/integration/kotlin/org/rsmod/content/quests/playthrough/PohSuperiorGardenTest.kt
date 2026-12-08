@@ -275,7 +275,7 @@ class PohSuperiorGardenTest {
         garden(room = "workshop", turns = 1) {
             val centre = superior(3 to 3)
             val space =
-                findNear(centre, "poh_workshop_1", 6)
+                findNear(centre, "poh_workshop_2", 6)
                     ?: error("no clockmaking space in the rotated workshop ${messages()}")
             give(TOOLS + listOf("plank_oak" to 4))
             standAt(space.coords)
