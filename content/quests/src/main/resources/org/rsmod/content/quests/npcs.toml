@@ -3264,3 +3264,9 @@ coords = '0_54_50_60_40'
 [[spawn]]
 npc = 'burgh_villager_tithe_multinpc'
 coords = '0_54_50_58_40'
+
+# In Aid of the Myreque: Veliaf in the new hideout under Burgh de Rott's inn (Quest Helper
+# 3494,9628; authored: there from the start, OSRS moves him there with the quest).
+[[spawn]]
+npc = 'myq5_veliaf_child'
+coords = '0_54_150_38_28'

@@ -8,8 +8,11 @@ import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeInn
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeLibrary
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeStore
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTithe
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTomb
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTrek
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.skills.crafting.Crafting
+import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTown
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.map.CoordGrid
@@ -310,6 +313,60 @@ class InAidOfTheMyrequePlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 8 ivandis' tomb, the rod and veliaf`() {
+        runPlaythrough(
+            playthrough(
+                IN_AID_OF_THE_MYREQUE,
+                InAidOfTheMyreque::class,
+                InAidOfTheMyrequeTomb::class,
+                Crafting::class,
+                MagicUtilityScript::class,
+            ) {
+                completeOtherQuest(PRIEST_IN_PERIL)
+                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                setVarbit("myreque_2_quest", InAidOfTheMyreque.BOOK_READ)
+                setLevel("crafting", 25)
+                setLevel("magic", 7)
+                give("hammer")
+                give("softclay")
+                give("silver_bar")
+                give("mithril_bar")
+                give("sapphire")
+                give("rope")
+                give("waterrune")
+                give("cosmicrune")
+
+                standAt(InAidOfTheMyrequeTomb.OUTSIDE_TOMB, teleport = true)
+                useOnLoc("hammer", "burgh_ivandis_boardedupdoor", near = InAidOfTheMyrequeTomb.BOARDS, radius = 1, options = listOf("Yes."))
+                expectVarbit("ivandis_tomb_boards", 1)
+                locOp("burgh_ivandis_tomb_entrance", "Enter", near = InAidOfTheMyrequeTomb.ENTRANCE, radius = 1)
+                expectNear(InAidOfTheMyrequeTomb.COFFIN_ROOM, radius = 1)
+
+                standAt(InAidOfTheMyrequeTomb.COFFIN.translate(-1, 0), teleport = true)
+                useOnLoc("softclay", "burgh_ancient_coffin", near = InAidOfTheMyrequeTomb.COFFIN, radius = 1)
+                expectState(InAidOfTheMyreque.MOULD_MADE)
+                expectCarrying("burgh_rod_clay")
+
+                standAt(EDGEVILLE_FURNACE.translate(0, -2), teleport = true)
+                useOnLoc("silver_bar", "varrock_diary_furnace", near = EDGEVILLE_FURNACE, radius = 2)
+                expectState(InAidOfTheMyreque.ROD_MADE)
+                castOnHeld("magic_spellbook:enchant_1", "burgh_rod_command1")
+                expectState(InAidOfTheMyreque.ROD_ENCHANTED)
+                expectCarrying("burgh_rod_command2")
+
+                standAt(InAidOfTheMyrequeTomb.WELL.translate(1, 0), teleport = true)
+                useOnLoc("burgh_rod_command2", "priestperil_well", near = InAidOfTheMyrequeTomb.WELL, radius = 1)
+                expectState(InAidOfTheMyreque.ROD_BLESSED)
+                expectCarrying("burgh_rod_command_final_10")
+
+                standAt(NEW_HIDEOUT_VELIAF.translate(1, 0), teleport = true)
+                talk("myq5_veliaf_child", at = NEW_HIDEOUT_VELIAF)
+                expectComplete()
+            }
+        )
+    }
+
     private companion object {
         /** Veliaf in the old hideout (route_veliaf_hurtz_parent's spawn). */
         val VELIAF = coords("0_54_153_49_44")
@@ -346,5 +403,8 @@ class InAidOfTheMyrequePlaythroughTest {
         val IVAN = coords("0_54_153_51_48")
         /** Drezel in the mausoleum under Paterdomus (quests npcs.toml; QH 3439,9896). */
         val DREZEL = coords("0_53_154_48_39")
+        /** Edgeville's furnace (maplocs) and Veliaf in the new hideout (quests npcs.toml). */
+        val EDGEVILLE_FURNACE = CoordGrid(3110, 3499, 0)
+        val NEW_HIDEOUT_VELIAF = coords("0_54_150_38_28")
     }
 }

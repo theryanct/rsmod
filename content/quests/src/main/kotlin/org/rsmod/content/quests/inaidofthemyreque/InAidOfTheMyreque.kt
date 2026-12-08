@@ -302,6 +302,10 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         const val LIBRARY_OPEN = 360
         const val BOOK_FOUND = 370
         const val BOOK_READ = 375
+        const val MOULD_MADE = 380
+        const val ROD_MADE = 390
+        const val ROD_ENCHANTED = 400
+        const val ROD_BLESSED = 420
         const val COMPLETE = 430
 
         /** The stage until which the old hideout's members talk about this quest. */
