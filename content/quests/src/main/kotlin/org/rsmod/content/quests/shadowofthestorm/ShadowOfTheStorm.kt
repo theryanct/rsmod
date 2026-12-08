@@ -687,11 +687,8 @@ constructor(
             return
         }
         if (first) {
-            // The cast can be missing (never rebuilt since entering): rebuild it, never return silently.
-            val denath = spawns.active(player, "denath") ?: run {
-                rebuildCast(player)
-                spawns.active(player, "denath")
-            }
+            // Never return silently: a missing Denath is logged (the incantation still runs).
+            val denath = spawns.active(player, "denath")
             if (denath != null) {
                 startDialogue(denath) { chatNpcNoAnim(personalised("{player} will lead us in the incantation.")) }
             } else {
@@ -865,7 +862,10 @@ constructor(
     }
 
     private fun rebuildCast(player: Player) {
-        if (!player.coords.inThroneRoom()) return
+        if (!player.coords.inThroneRoom()) {
+            castLogger.warn { "SotS cast not rebuilt: ${player.coords} is outside the throne room" }
+            return
+        }
         val wanted = castFor(player).toMap()
         for (key in CAST_KEYS) if (key !in wanted) spawns.despawn(player, key)
         for ((key, spot) in wanted) {

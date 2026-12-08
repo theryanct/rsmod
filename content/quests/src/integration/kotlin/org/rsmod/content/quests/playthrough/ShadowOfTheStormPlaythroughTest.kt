@@ -98,11 +98,16 @@ class ShadowOfTheStormPlaythroughTest {
         expectCarrying("agrith_book")
         heldOp("agrith_book", "Read", expectDialogue = true)
         enterThroneRoom()
+        // Denath's cast spawn, checked per step (step 53 chant once found none).
+        expectNpc("agrith_denath", near = DENATH)
         talk("agrith_matthew")
         expectState(BOOK_SHOWN)
+        expectNpc("agrith_denath", near = DENATH)
         talk("agrith_matthew")
         expectState(RITUAL)
+        expectNpc("agrith_denath", near = DENATH)
         standAt(FIRST_CIRCLE)
+        expectNpc("agrith_denath", near = DENATH)
         heldOp("agrith_sigil", "Chant", options = DENATH_ORDER, expectDialogue = true)
         expectState(AFTER_RITUAL)
         expectVarbit("agrith_convinced_dave", 1)
@@ -192,6 +197,8 @@ class ShadowOfTheStormPlaythroughTest {
         val FIRST_CIRCLE = coords("2_42_76_30_38")
         val SECOND_CIRCLE = coords("2_42_76_32_39")
         val NAAR = coords("2_42_76_32_44")
+        /** Denath's throne-room cast tile (ShadowOfTheStorm CAST_DENATH). */
+        val DENATH = CoordGrid(2720, 4912, 2)
         val FURNACE = CoordGrid(3110, 3499, 0)
         val FURNACE_SIDE = CoordGrid(3108, 3499, 0)
     }
