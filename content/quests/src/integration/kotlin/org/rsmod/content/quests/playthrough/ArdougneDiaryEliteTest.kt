@@ -10,7 +10,9 @@ import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.spells.events.CastleWarsBarrageEvent
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.diaries.ArdougneEliteScript
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.YanilleBasementDoor
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
@@ -23,8 +25,8 @@ import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * Ardougne Elite (QH ArdougneElite bits 38-45). Not driven here: the torstol harvest and rooftop lap
- * (one-line hooks beside tested Medium ones), the Salve imbue (Nightmare Zone) and Ice Barrage in
- * Castle Wars (both backlogged), and the string/limbs halves of the crossbow (set server-side).
+ * (one-line hooks beside tested Medium ones) and the string/limbs halves of the crossbow (set
+ * server-side). The Salve is credited on wearing the imbued amulet; Ice Barrage via Castle Wars's event.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ArdougneDiaryEliteTest {
@@ -120,6 +122,29 @@ class ArdougneDiaryEliteTest {
         }
         expectOnlyBit(41)
     }
+
+    @Test
+    fun GameTestState.`42 wearing a salve amulet imbued at nightmare zone`() = task(ArdougneEliteScript::class) {
+        give("nzone_salve_amulet")
+        wear("nzone_salve_amulet")
+        expectOnlyBit(42)
+    }
+
+    @Test
+    fun GameTestState.`a plain salve amulet sets nothing`() = task(ArdougneEliteScript::class) {
+        give("crystalshard_necklace")
+        wear("crystalshard_necklace")
+        expectNoBits()
+    }
+
+    @Test
+    fun GameTestState.`45 an ice barrage landing in castle wars`() =
+        runGameTest(ArdougneEliteScript::class, DiaryTabScript::class) {
+            assertEquals(0L, AchievementDiaries().taskBits(player, DiaryRegion.Ardougne), "before")
+            // Castle Wars publishes this when a barrage lands on an opponent (CastleWarsTest covers that).
+            eventBus.publish(CastleWarsBarrageEvent(player, player))
+            assertEquals(1L shl 45, AchievementDiaries().taskBits(player, DiaryRegion.Ardougne), "bits")
+        }
 
     private companion object {
         /** A cooking fire in Port Khazard (cache map 2661,3156). */
