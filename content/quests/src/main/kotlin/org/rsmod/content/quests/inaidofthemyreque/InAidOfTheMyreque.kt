@@ -65,7 +65,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
             }
             for ((npc, name) in IaNpcs.members) {
                 register(npcTypes, npc, IN_AID_OF_THE_MYREQUE, wants = { state in STARTED until MEMBERS_UNTIL }) {
-                    talk(it, name)
+                    // From Veliaf's return to the Hollows: InAidOfTheMyrequeTrek (leaving, Ivan's trek).
+                    val trek = memberTalk
+                    if (state >= HIDEOUT_TALKED && trek != null) trek(this, it, name) else talk(it, name)
                 }
             }
             default(npcTypes, IaNpcs.florin, IN_AID_OF_THE_MYREQUE, wants = { state < COMPLETE }) { talkFlorin(it) }
@@ -260,6 +262,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     companion object {
+        /** Polmafi, Radigad and Ivan from Veliaf's return on ([InAidOfTheMyrequeTrek]), set at startup. */
+        internal var memberTalk: (suspend ProtectedAccess.(Npc, String) -> Unit)? = null
+
         /** A citizen's conversation for [InAidOfTheMyrequeStore] (Aurel), set at startup. */
         internal var citizenTalk: suspend ProtectedAccess.(Npc, String) -> Unit = { _, _ -> }
 
@@ -296,7 +301,7 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         const val COMPLETE = 430
 
         /** The stage until which the old hideout's members talk about this quest. */
-        const val MEMBERS_UNTIL = 290
+        const val MEMBERS_UNTIL = COMPLETE
 
         private const val AGILITY = 25
         private const val CRAFTING = 25

@@ -13,14 +13,11 @@ import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.content.quests.framework.QuestDialogue
-import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.AT_TEMPLE
-import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.COMPLETE
-import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.HIDEOUT_TALKED
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.MEMBERS_TOLD
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.TREKKING
@@ -67,14 +64,13 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
-        with(QuestTalk) {
-            register(npcTypes, TrekNpcs.polmafi, IN_AID_OF_THE_MYREQUE, wants = { state in HIDEOUT_TALKED until COMPLETE }) {
-                tellMember(it, "Polmafi", "Speaking to Polmafi before Polmafi:")
+        // Polmafi, Radigad and Ivan's registration is InAidOfTheMyreque's (STARTED until COMPLETE).
+        InAidOfTheMyreque.memberTalk = { npc, name ->
+            when (name) {
+                "Polmafi Ferdygris" -> tellMember(npc, "Polmafi", "Speaking to Polmafi before Polmafi:")
+                "Radigad Ponfit" -> tellMember(npc, "Radigad", "Speaking to Radigad before Polmafi:")
+                else -> if (state < AT_TEMPLE) talkIvan(npc) else runQuestSection(npc, dialogue, name, speakers = speakers)
             }
-            register(npcTypes, TrekNpcs.radigad, IN_AID_OF_THE_MYREQUE, wants = { state in HIDEOUT_TALKED until COMPLETE }) {
-                tellMember(it, "Radigad", "Speaking to Radigad before Polmafi:")
-            }
-            register(npcTypes, TrekNpcs.ivan, IN_AID_OF_THE_MYREQUE, wants = { state in HIDEOUT_TALKED until AT_TEMPLE }) { talkIvan(it) }
         }
         onEvent<NpcKilledEvent> { ambusherKilled(this) }
         onPlayerQueue(TrekQueues.safe) { safeArrival() }
