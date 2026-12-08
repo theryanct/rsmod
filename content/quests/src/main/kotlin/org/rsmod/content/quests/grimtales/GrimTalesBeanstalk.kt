@@ -78,12 +78,14 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(GrimTales::class.java, "grimtales") }
     // transient: Glod despawns on logout; climbing again respawns him while grim_giant_dead is 0.
-    private val glods = HashMap<Long, Npc>()
+    private val glods = HashMap<Int, Npc>()
     // transient: per-fight flags of a live Glod; a respawned Glod starts a fresh fight.
     private val boosted = HashSet<Npc>()
 
     override fun ScriptContext.startup() {
-        QuestTalk.register(npcTypes, GtbNpcs.sylas, GRIM_TALES, wants = { state in BEANS..CHOPPED }) { talkSylas(it) }
+        with(QuestTalk) {
+            register(npcTypes, GtbNpcs.sylas, GRIM_TALES, wants = { state in BEANS..CHOPPED }) { talkSylas(it) }
+        }
 
         onOpLocU(GtbLocs.mound) { useOnMound(it.objType.id) }
         onOpLocU(GtbLocs.bean_mound) { useOnBeanMound(it.objType.id) }
