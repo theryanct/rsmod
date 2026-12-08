@@ -449,7 +449,8 @@ constructor(
         val CHASM_LADDER_TOP = CoordGrid(2116, 4366, MAZE_LEVEL)
         val CHASM_LANDING = CoordGrid(2297, 4296, 0)
         private val BOSS_SPAWN = CoordGrid(2287, 4307, 0)
-        private val OSMAN_SPAWN = CoordGrid(2290, 4300, 0)
+        /** Quest Helper talkToOsmanChasm (2272,4323); 2290,4300 sat behind the chasm walls. */
+        private val OSMAN_SPAWN = CoordGrid(2272, 4323, 0)
 
 
         private const val DARK_BITE_CHANCE = 6
