@@ -93,6 +93,12 @@ BOSS_PETS = [
     ("moo", "Moo", 1000, ["Brutus"]),
 ]
 
+# Boss pets added after the reward pets: a pet's row is its saved index (PetVarps.obtained bits),
+# so these go after REWARD_PETS; inserting into BOSS_PETS would shift every later pet.
+LATE_BOSS_PETS = [
+    ("skotos", "Skotos", 65, ["Skotizo"]),
+]
+
 # Minigame pets (key, page): appended after the boss pets (saved index order).
 REWARD_PETS = [
     ("pet_penance_queen", "Pet penance queen"),
@@ -126,22 +132,30 @@ for key, page, stat, base, action_xp in SKILL_PETS:
     if ids:
         lines.append(["skill", key, *ids, stat, base, action_xp])
 
-for key, page, rate, bosses in BOSS_PETS:
-    ids = pet_ids(page)
-    def npc_names(b):
-        page, own = (b, None) if isinstance(b, str) else b
-        return {npc_sym[i] + (f":{own}" if own else "") for i in monster_ids(page)
-                if i in npc_sym and not re.match(r"(clancup|deadman|twocats)_|.*cutscene", npc_sym[i])}
-    boss_npcs = sorted({n for b in bosses for n in npc_names(b)})
-    if not boss_npcs:
-        warnings.append(f"{page}: no boss npc ids for {bosses}")
-    if ids and boss_npcs:
-        lines.append(["boss", key, *ids, rate, ",".join(boss_npcs)])
+def npc_names(b):
+    page, own = (b, None) if isinstance(b, str) else b
+    return {npc_sym[i] + (f":{own}" if own else "") for i in monster_ids(page)
+            if i in npc_sym and not re.match(r"(clancup|deadman|twocats)_|.*cutscene", npc_sym[i])}
+
+
+def boss_rows(pets):
+    for key, page, rate, bosses in pets:
+        ids = pet_ids(page)
+        boss_npcs = sorted({n for b in bosses for n in npc_names(b)})
+        if not boss_npcs:
+            warnings.append(f"{page}: no boss npc ids for {bosses}")
+        if ids and boss_npcs:
+            lines.append(["boss", key, *ids, rate, ",".join(boss_npcs)])
+
+
+boss_rows(BOSS_PETS)
 
 for key, page in REWARD_PETS:
     ids = pet_ids(page)
     if ids:
         lines.append(["reward", key, *ids])
+
+boss_rows(LATE_BOSS_PETS)
 
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
     w.write("# Generated from OSRS Wiki pet pages by tools/pets/pets.py - do not edit.\n")
