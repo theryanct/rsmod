@@ -18,6 +18,7 @@ internal object CookingObjs : ObjReferences() {
     val bread = find("bread")
     val bass = find("bass")
     val shark = find("shark")
+    val dark_crab = find("dark_crab")
     val spider_on_stick = find("tbw_spider_on_stick_cooked")
     val spider_on_shaft = find("tbw_spider_on_shaft_cooked")
     val monkfish = find("monkfish")

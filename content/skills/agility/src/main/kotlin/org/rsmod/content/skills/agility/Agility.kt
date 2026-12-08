@@ -278,6 +278,10 @@ constructor(
         val a = resolve(shortcut.sideA)
         val b = resolve(shortcut.sideB)
         val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
+        if (end == a && shortcut.locs.any { it in ONE_WAY_LOCS }) {
+            mes("You can't climb back up the rocks from here.") // Authored (not Wiki).
+            return
+        }
         move(shortcut.anim, shortcut.ticks, end, climb = false)
         if (dorgesh) agilityLegCrossed()
         if (shortcut.xp > 0) {
@@ -315,6 +319,8 @@ constructor(
         if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
             diaries.complete(player, DiaryTask.FaladorWall)
         }
+        // Wilderness Hard: "Take the agility shortcut from Trollheim into the Wilderness."
+        if ("trollheim_wildy_climb_rocks" in shortcut.locs) diaries.complete(player, DiaryTask.WildernessTrollShortcut)
         // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
         if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
             diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
@@ -409,11 +415,20 @@ constructor(
                 // Dorgesh-Kaan cable swings: both ropes hang at the gap's west edge (x 2728/2729) and
                 // are swung from the east bank too (Wiki: the route is run back and forth; CI 47998981424).
                 "dorgesh_caves_rope_swing" to 9,
+                // Trollheim rocks into the Wilderness: ground rocks on a slope, climbed from the top tile
+                // 2950,3681 beside them (shortcut sweep, CI 48048847920).
+                "trollheim_wildy_climb_rocks" to 2,
             )
         /**
          * Tiles from a stepping stone the jump starts from: shortcut sides are the bank tiles, up to
          * 3 tiles off (Lumbridge Swamp stone 3151,3363: banks 3149 and 3154).
          */
         const val STONE_REACH = 3
+
+        /**
+         * Shortcuts used from side a to side b only. Wiki "Rocks (Wilderness, Trollheim)": the final
+         * step "is one-way and can not be used to leave the Wilderness".
+         */
+        val ONE_WAY_LOCS = setOf("trollheim_wildy_climb_rocks")
     }
 }

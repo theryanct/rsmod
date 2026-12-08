@@ -343,6 +343,14 @@ constructor(
             if (job.cooked == cooking_objs.shark && gauntlets && c.level == 0 && c.chebyshevDistance(CATHERBY_SHARK_RANGE) <= 2) {
                 diaries.kandarinSharkCooked(player)
             }
+            // Wilderness Elite: "Fish and Cook a Dark Crab in the Resource Area." Step 2: cooked
+            // there (a fire: the yard has no range) after one was caught there (Fishing).
+            val crab = DiaryTask.WildernessDarkCrab
+            if (job.cooked == cooking_objs.dark_crab && c.level == 0 && c.x in 3174..3196 && c.z in 3923..3945 &&
+                diaries.progressOf(player, crab) and 1 != 0
+            ) {
+                diaries.progressPart(player, crab, part = 1, parts = 2)
+            }
             // Karamja Medium: "Cook a spider on a stick." (Wiki: a spider on a shaft counts too,
             // anywhere).
             if (job.cooked == cooking_objs.spider_on_stick || job.cooked == cooking_objs.spider_on_shaft) {

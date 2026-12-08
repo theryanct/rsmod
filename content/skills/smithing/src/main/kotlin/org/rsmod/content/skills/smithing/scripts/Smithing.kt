@@ -276,6 +276,12 @@ constructor(
         if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
             diaries.complete(player, DiaryTask.FaladorBluriteLimbs)
         }
+        // Wilderness Hard: "Smith an Adamant scimitar in the Resource Area."; Elite: "Smith a rune
+        // scimitar from scratch in the Resource Area." (its last step: mined and smelted there).
+        if (inResourceArea(here)) {
+            if (product.id == AnvilObjs.adamant_scimitar.id) diaries.complete(player, DiaryTask.WildernessAddyScimitar)
+            if (product.id == AnvilObjs.rune_scimitar.id) runeScimitarStep(diaries, part = 2)
+        }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && invTotal(inv, metal.bar()) >= bars) {

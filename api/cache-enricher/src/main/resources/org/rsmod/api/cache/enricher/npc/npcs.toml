@@ -27966,10 +27966,15 @@ examine = 'A boney ghost.'
 [[config]]
 npc = 'callisto'
 examine = "I wouldn't want to eat his Porridge."
+attack_anim = 10012
+defend_anim = 10011
 
 [[config]]
 npc = 'venenatis'
 examine = "That'll get your arachnophobia going..."
+attack_anim = 9991
+defend_anim = 9986
+death_anim = 9992
 
 [[config]]
 npc = 'vetion'

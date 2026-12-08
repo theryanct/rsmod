@@ -348,6 +348,8 @@ constructor(
         }
         // Western Hard: "Teleport to Ape Atoll." (the spell, Quest Helper's tpApe step)
         if (spellObj.id == MagicUtilitySpells.ape_atoll_teleport.id) diaries.complete(player, DiaryTask.WesternApeTeleport)
+        // Wilderness Elite: "Teleport to Ghorrock." (the Ancient Magicks spell)
+        if (spellObj.id == MagicUtilitySpells.ghorrock_teleport.id) diaries.complete(player, DiaryTask.WildernessGhorrock)
         if (spellObj.id == MagicUtilitySpells.waterbirth_teleport.id || spellObj.id == MagicUtilitySpells.waterbirth_group.id) {
             diaries.complete(player, DiaryTask.FremennikWaterbirthTeleport)
         }
