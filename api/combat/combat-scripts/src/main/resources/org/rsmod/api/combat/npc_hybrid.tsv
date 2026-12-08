@@ -29,3 +29,5 @@ hybrid	tzhaar_fightcave_swarm_3b	10
 hybrid	tzhaar_fightcave_swarm_5a	10
 hybrid	tzhaar_fightcave_swarm_5b	10
 hybrid	tzhaar_fightcave_swarm_boss	10
+# Thermonuclear smoke devil (world 12-08): its smoke reaches across the cave.
+hybrid	smoke_devil_boss	10

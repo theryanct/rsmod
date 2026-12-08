@@ -2509,6 +2509,9 @@ slayer_req = 93
 npc = 'smoke_devil_boss'
 examine = 'Woah.'
 slayer_req = 93
+attack_anim = 3847
+defend_anim = 3848
+death_anim = 3849
 
 [[config]]
 npc = 'seed_merchant'

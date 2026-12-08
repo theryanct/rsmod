@@ -391,6 +391,19 @@ public object Bosses {
                         "Below a third of his health he raises three demon spawns.",
                     ),
             ),
+            BossDef(
+                index = 36,
+                display = "Thermonuclear smoke devil",
+                kcName = "thermonuclear smoke devil",
+                npcs = listOf("smoke_devil_boss"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Its smoke goes through protection prayers: bring food, or out-heal it with blood magic.",
+                        "Wear a face mask, gas mask or Slayer helmet in the dungeon.",
+                        "Max hit 8: Redemption works if you keep above 9 hitpoints.",
+                    ),
+            ),
         )
 }
 

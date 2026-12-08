@@ -1,0 +1,68 @@
+# Thermonuclear smoke devil. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Thermonuclear smoke devil" + "/Strategies": a Slayer boss (93 Slayer, kept; no task needed:
+# Ryan's per-visit rule) in its cave off the Smoke Devil Dungeon. Magical ranged with 100% prayer
+# penetration, max 8 every 2 ticks. The crevices and its attack are thermy/Thermy.kt.
+key = "thermonuclear_smoke_devil"
+index = 36
+display = "Thermonuclear smoke devil"
+kc_key = "thermonuclear smoke devil"
+wiki_page = "Thermonuclear_smoke_devil"
+hooks = []
+
+[npc]
+main = "smoke_devil_boss"
+variants = []
+size = 4
+respawn_ticks = 15
+aggressive = false
+
+[stats.normal]
+hitpoints = 240
+attack = 230
+strength = 220
+defence = 360
+magic = 1
+ranged = 310
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 11
+def_slash = 4
+def_crush = 9
+def_magic = 800
+def_light = 900
+def_standard = 900
+def_heavy = 900
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Magical ranged, through protection prayers (Wiki). Run by thermy/Thermy.kt.
+[[attacks]]
+name = "smoke"
+style = "ranged"
+max_hit = 8
+range = 10
+speed = 2
+
+[arena]
+# Its cave behind the crevice (2378,9452; Smoke Devil Dungeon). Wiki pin 2360,9452.
+area = [[2349, 9437], [2377, 9463], 0]
+spawn = [2360, 9452, 0]
+spawn_mode = "world"
+safe_logout = [2379, 9452, 0]
+reset = ["on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "499"
+
+[tips]
+lines = [
+  "Its smoke goes through protection prayers: bring food, or out-heal it with blood magic.",
+  "Wear a face mask, gas mask or Slayer helmet in the dungeon.",
+  "Max hit 8: Redemption works if you keep above 9 hitpoints.",
+]

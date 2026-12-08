@@ -1,0 +1,5 @@
+# The Thermonuclear smoke devil's cave (Smoke Devil Dungeon), at the Wiki pin.
+
+[[spawn]]
+npc = 'smoke_devil_boss'
+coords = '0_36_147_56_44'

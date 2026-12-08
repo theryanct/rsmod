@@ -10316,3 +10316,50 @@ table	3600	# Frogeel
 always	526	1	1	0	# bones
 main	10859	1	1	0	1	10	# tol_tea (tea flask)
 main	10877	1	1	0	3	20	# tol_plain_sack
+
+# Thermonuclear smoke devil: Wiki table (wiki_drops_to_tsv.py, world 12-08).
+table	499	# Thermonuclear smoke devil
+always	592	1	1	0	# ashes
+main	1213	1	1	0	5	107	# rune_dagger
+main	1113	1	1	0	4	107	# rune_chainbody
+main	2501	1	1	0	3	107	# red_dragonhide_body
+main	1373	1	1	0	3	107	# rune_battleaxe
+main	1405	1	1	0	3	107	# mystic_air_staff
+main	1401	1	1	0	3	107	# mystic_fire_staff
+main	1333	1	1	0	2	107	# rune_scimitar
+main	5667	50	50	0	1	107	# rune_knife_p++
+main	4587	1	1	0	1	107	# dragon_scimitar
+main	4675	1	1	0	1	107	# staff_of_zaros
+main	4697	100	100	0	10	107	# smokerune
+main	556	300	300	0	8	107	# airrune
+main	566	100	100	0	8	107	# soulrune
+main	892	100	100	0	2	107	# rune_arrow
+main	1885	3	3	0	1	107	# ugthanki_kebab
+main	7060	3	3	0	3	107	# potato_tuna+sweetcorn
+main	10925	2	2	0	3	107	# sanfew_salve_4_dose
+main	2434	2	2	0	1	107	# 4doseprayerrestore
+main	7936	300	300	1	2	107	# blankrune_high
+main	1775	100	100	1	2	107	# molten_glass
+main	2359	20	20	1	2	107	# mithril_bar
+main	1513	20	20	1	2	107	# magic_logs
+main	444	200	200	1	2	107	# gold_ore
+main	1601	10	10	1	1	107	# diamond
+main	383	30	30	1	5	856	# raw_shark
+main	30900	60	60	0	3	856	# shark_lure
+main	995	10000	19999	0	15	107	# coins
+main	590	1	1	0	1	107	# tinderbox
+main	1442	1	1	0	1	107	# fire_talisman
+main	9735	50	50	1	2	107	# desert_goat_horn
+main	3049	15	15	1	2	107	# unidentified_toadflax
+main	9194	12	12	0	2	107	# xbows_bolt_tips_onyx
+main	5300	2	2	0	2	107	# snapdragon_seed
+main	5295	2	2	0	2	107	# ranarr_seed
+main	1987	100	100	1	1	107	# grapes
+main	5316	1	1	0	1	107	# magic_tree_seed
+main	1645	1	1	0	1	107	# dragonstone_ring
+main	989	1	1	0	1	107	# crystal_key
+sharedref	gem	2	107
+tertiary	12002	1	1	0	1	350	# occult_necklace
+tertiary	11998	1	1	0	1	512	# smoke_battlestaff
+tertiary	3140	1	1	0	1	2000	# dragon_chainbody
+tertiary	25524	1	1	0	1	2000	# jar_of_smoke
