@@ -285,6 +285,13 @@ class PlaythroughRunner(
      */
     private val copiedMapLocs = HashSet<Pair<CoordGrid, Int>>()
 
+    /**
+     * The last step a player could do again ([redoable]): what restarts a chain when the step
+     * just done can't be (Legends' heroes: killing San Tojalon raises Irvig, a relog clears him,
+     * and the player uses the totem again).
+     */
+    private var lastRedoable: PlaythroughStep? = null
+
     private var stepIndex = 0
     private var currentStep: PlaythroughStep? = null
 
@@ -449,6 +456,7 @@ class PlaythroughRunner(
             }
             // Not after a dialogue walk / probe: they visit every branch, not a player's sequence.
             if (midRelogs(step)) autoMidRelog(step)
+            if (redoable(step)) lastRedoable = step
         }
         PlaythroughMode.finalItems = items()
         recordStrict()
@@ -877,14 +885,15 @@ class PlaythroughRunner(
             log("step $stepIndex mid-relog", "the login re-created ${recreated.joinToString { describe(it) }}: no redo")
             return
         }
-        if (!redoable(step)) {
+        val redo = if (redoable(step)) step else lastRedoable
+        if (redo == null) {
             fail("MID-RELOG ($why): the quest despawned ${gone.size} of its npcs on the relog and '${step.desc}' can't be redone to restart the sequence")
         }
-        log("step $stepIndex mid-relog", "the quest cleared ${gone.size} npc(s) on the relog: doing '${step.desc}' again")
+        log("step $stepIndex mid-relog", "the quest cleared ${gone.size} npc(s) on the relog: doing '${redo.desc}' again")
         val stateBefore = state()
         lenientRedo = true
         try {
-            execute(step)
+            execute(redo)
         } catch (e: PlaythroughFailure) {
             fail("MID-RELOG ($why): redoing the step after the relog failed: ${e.message?.substringAfter(": ")}")
         } catch (e: RedoUnavailable) {
@@ -894,7 +903,7 @@ class PlaythroughRunner(
         }
         val back = questTempNpcs().filter { it !in midRelogged }
         if (back.isEmpty()) {
-            fail("MID-RELOG ($why): '${step.desc}' again (state $stateBefore -> ${state()}) didn't restart the sequence (no quest npc came back)")
+            fail("MID-RELOG ($why): '${redo.desc}' again (state $stateBefore -> ${state()}) didn't restart the sequence (no quest npc came back)")
         }
         midRelogged += back
     }
@@ -2376,8 +2385,9 @@ class PlaythroughRunner(
             return
         }
         if (expectDialogue && !sawDialogue) {
+            val reach = if (seen.any { "can't reach" in it }) "; ${reachDump()}" else ""
             fail(
-                "dialogue never opened; ${diagnosis()}; messages: ${seen.takeLast(LINES_SHOWN)}"
+                "dialogue never opened; ${diagnosis()}; messages: ${seen.takeLast(LINES_SHOWN)}$reach"
             )
         }
         if (hardCloseAfter != null && !closed) {
@@ -3368,6 +3378,29 @@ class PlaythroughRunner(
 
     private fun walkable(flags: CollisionFlagMap, coords: CoordGrid): Boolean =
         (flags[coords.x, coords.z, coords.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
+
+    /**
+     * "I can't reach that!" evidence: where the player and the npcs nearby stand, the collision
+     * flags around the player, and every loc within 2 tiles (name, shape, angle).
+     */
+    private fun reachDump(): String {
+        val at = player.coords
+        val npcs = deps.npcList.filter { it.coords.chebyshevDistance(at) <= 3 }
+            .joinToString { "${it.type.internalName}@${it.coords.x},${it.coords.z}" }
+        val flags = buildList {
+            for (dz in 1 downTo -1) for (dx in -2..1) {
+                val c = at.translate(dx, dz)
+                val f = if (deps.collision.isZoneAllocated(c.x, c.z, c.level)) deps.collision[c.x, c.z, c.level].toString(16) else "-"
+                add("${c.x},${c.z}=$f")
+            }
+        }
+        val locs = (setOf(at) + (-2..2).flatMap { dx -> (-2..2).map { dz -> at.translate(dx, dz) } })
+            .map { CoordGrid(it.x and 7.inv(), it.z and 7.inv(), it.level) }.toSet()
+            .flatMap { scope.findLocs(it) }
+            .filter { it.coords.chebyshevDistance(at) <= 2 }
+            .joinToString { "${scope.locTypes[it].internalName}@${it.coords.x},${it.coords.z} s${it.shapeId} a${it.angleId}" }
+        return "REACH player@${at.x},${at.z} npcs[$npcs] flags[${flags.joinToString(" ")}] locs[$locs]"
+    }
 
     private fun isWalkable(coords: CoordGrid): Boolean {
         val collision = deps.collision
