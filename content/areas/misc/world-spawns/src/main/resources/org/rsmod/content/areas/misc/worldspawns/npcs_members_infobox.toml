@@ -4560,7 +4560,7 @@ coords = '0_37_59_39_28'
 # Thorkel Silkbeard
 [[spawn]]
 npc = 'fris_r_chancellor'
-coords = '0_37_59_40_28'
+coords = '0_37_59_41_28'
 
 # King Gjuki Sorvott IV
 [[spawn]]
@@ -4570,7 +4570,7 @@ coords = '0_37_59_40_28'
 # HRH Hrafn
 [[spawn]]
 npc = 'fris_r_kingscat'
-coords = '0_37_59_40_28'
+coords = '0_37_59_38_29'
 
 # Guard (Jatizso)
 [[spawn]]
@@ -4585,12 +4585,12 @@ coords = '0_37_59_40_38'
 # Grundt
 [[spawn]]
 npc = 'fris_red_axe_trader'
-coords = '0_37_59_40_38'
+coords = '0_37_59_42_38'
 
 # Vanligga Gastfrihet
 [[spawn]]
 npc = 'frisd_izso_landlady'
-coords = '0_37_59_40_38'
+coords = '0_37_59_37_37'
 
 # Fishing spot (cage, harpoon)
 [[spawn]]
