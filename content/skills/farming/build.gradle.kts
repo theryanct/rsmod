@@ -5,6 +5,9 @@ plugins {
 
 dependencies {
     implementation(projects.api.pluginCommons)
+    // Lunar Fertile Soil on patches.
+    implementation(projects.api.spells)
+    implementation(projects.api.spellsRunes)
     implementation(projects.content.interfaces.skillGuides)
     implementation(projects.content.skills.woodcutting)
     integrationImplementation(projects.api.pluginCommons)
