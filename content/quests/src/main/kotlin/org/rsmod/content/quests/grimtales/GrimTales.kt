@@ -7,7 +7,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseAgilityLvl
 import org.rsmod.api.player.stat.baseFarmingLvl
 import org.rsmod.api.player.stat.baseHerbloreLvl
-import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.baseThievingLvl
 import org.rsmod.api.player.stat.baseWoodcuttingLvl
 import org.rsmod.api.repo.obj.ObjRepository
@@ -45,7 +44,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * asleep (`grim_griffin_asleep`) when told a gruesome enough bedtime story; his feather pile then
  * gives the griffin feather, which Sylas takes (`grim_given_feather`).
  *
- * Authored: Grimgnash's "large amount of damage" is a quarter of base Hitpoints and never kills.
+ * Grimgnash's lash costs 20% of current Hitpoints, rounded up (Wiki); authored: it never kills.
  * Starting needs Witch's House and 45 Farming, 52 Herblore, 58 Thieving, 59 Agility, 71
  * Woodcutting (Wiki; not boostable here).
  */
@@ -171,7 +170,8 @@ constructor(
     private fun ProtectedAccess.lashOut() {
         vars[GtVarBits.storyline] = 1
         val hp = stat(stats.hitpoints)
-        val damage = minOf(player.baseHitpointsLvl / 4, hp - 1)
+        // Wiki: a wrong answer costs 20% of current Hitpoints, rounded up.
+        val damage = minOf((hp + 4) / 5, hp - 1)
         if (damage > 0) player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
     }
 
