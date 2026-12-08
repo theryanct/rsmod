@@ -1,6 +1,14 @@
-package org.rsmod.content.quests.recipefordisaster
+package org.rsmod.content.quests.recipefordisaster.dwarf
 
 import jakarta.inject.Inject
+import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdObjs
+import org.rsmod.content.quests.recipefordisaster.RfdLocs
+import org.rsmod.content.quests.recipefordisaster.RfdStatues
+import org.rsmod.content.quests.recipefordisaster.varbit
+import org.rsmod.content.quests.recipefordisaster.setVarbit
+import org.rsmod.content.quests.recipefordisaster.councilLeft
+import org.rsmod.content.quests.recipefordisaster.DWARF_FREED
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.hands
@@ -361,7 +369,7 @@ constructor(
         const val DRUNK = 30
         const val PAID = 40
         const val CAKE_MADE = 50
-        const val FREED = 60
+        const val FREED = DWARF_FREED
 
         private const val ROHAK = 1
         private const val ROHAK_DRUNK = 2
@@ -390,29 +398,6 @@ constructor(
             )
     }
 }
-
-/** Council members still frozen (of the eight seats; the goblin generals are one). */
-internal fun councilLeft(player: Player): Int =
-    listOf(
-            RfdVarBits.dwarf to RfdDwarf.FREED,
-            RfdVarBits.goblins to GOBLINS_FREED,
-            RfdVarBits.pirate to PIRATE_FREED,
-            RfdVarBits.guide to GUIDE_FREED,
-            RfdVarBits.dave to DAVE_FREED,
-            RfdVarBits.ogre to OGRE_FREED,
-            RfdVarBits.amik to AMIK_FREED,
-            RfdVarBits.monkey to MONKEY_FREED,
-        )
-        .count { (varbit, freed) -> player.vars[varbit] < freed }
-
-/** The subquests' end states (quest_end_states.tsv). */
-internal const val GOBLINS_FREED = 40
-internal const val PIRATE_FREED = 110
-internal const val GUIDE_FREED = 5
-internal const val DAVE_FREED = 5
-internal const val OGRE_FREED = 170
-internal const val AMIK_FREED = 20
-internal const val MONKEY_FREED = 50
 
 internal object DwarfNpcs : NpcReferences() {
     val old_dwarf = find("hundred_dwarf_dad")

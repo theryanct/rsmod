@@ -25,6 +25,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -308,9 +309,9 @@ class RfdStatues @Inject constructor(private val npcTypes: NpcTypeList) {
         /** Statue loc, its subquest's dialogue file, its first Inspect section. */
         val SECTIONS: List<Triple<() -> LocType, String, String>> =
             listOf(
-                Triple({ RfdLocs.statue_dwarf }, "rfd_mountain_dwarf", "Inspecting the dwarf"),
-                Triple({ RfdLocs.statue_bentnoze }, "rfd_goblin_generals", "Inspecting the Goblin Generals"),
-                Triple({ RfdLocs.statue_wartface }, "rfd_goblin_generals", "Inspecting the Goblin Generals"),
+                Triple({ RfdLocs.statue_dwarf }, "dwarf/rfd_mountain_dwarf", "Inspecting the dwarf"),
+                Triple({ RfdLocs.statue_bentnoze }, "goblins/rfd_goblin_generals", "Inspecting the Goblin Generals"),
+                Triple({ RfdLocs.statue_wartface }, "goblins/rfd_goblin_generals", "Inspecting the Goblin Generals"),
                 Triple({ RfdLocs.statue_pirate }, "rfd_pirate_pete", "Inspecting Pirate Pete"),
                 Triple({ RfdLocs.statue_guide }, "rfd_lumbridge_guide", "Inspecting the Lumbridge Guide"),
                 Triple({ RfdLocs.statue_dave }, "rfd_evil_dave", "Inspecting Evil Dave"),
@@ -407,3 +408,27 @@ internal object RfdVarBits : VarBitReferences() {
     val amik = find("chickenquest")
     val monkey = find("hundred_ilm_quest")
 }
+
+/** Council members still frozen (of the eight seats; the goblin generals are one). */
+internal fun councilLeft(player: Player): Int =
+    listOf(
+            RfdVarBits.dwarf to DWARF_FREED,
+            RfdVarBits.goblins to GOBLINS_FREED,
+            RfdVarBits.pirate to PIRATE_FREED,
+            RfdVarBits.guide to GUIDE_FREED,
+            RfdVarBits.dave to DAVE_FREED,
+            RfdVarBits.ogre to OGRE_FREED,
+            RfdVarBits.amik to AMIK_FREED,
+            RfdVarBits.monkey to MONKEY_FREED,
+        )
+        .count { (varbit, freed) -> player.vars[varbit] < freed }
+
+/** The subquests' end states (quest_end_states.tsv). */
+internal const val DWARF_FREED = 60
+internal const val GOBLINS_FREED = 40
+internal const val PIRATE_FREED = 110
+internal const val GUIDE_FREED = 5
+internal const val DAVE_FREED = 5
+internal const val OGRE_FREED = 170
+internal const val AMIK_FREED = 20
+internal const val MONKEY_FREED = 50

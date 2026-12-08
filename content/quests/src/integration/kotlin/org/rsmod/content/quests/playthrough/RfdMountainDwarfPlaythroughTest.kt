@@ -6,8 +6,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
-import org.rsmod.content.quests.recipefordisaster.RfdDwarf
-import org.rsmod.content.quests.recipefordisaster.RfdDwarf.Companion.RFD_DWARF
+import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf
+import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf.Companion.RFD_DWARF
 import org.rsmod.map.CoordGrid
 
 /**
