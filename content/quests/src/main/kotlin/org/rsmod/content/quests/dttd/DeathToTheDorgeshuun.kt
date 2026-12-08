@@ -227,24 +227,26 @@ constructor(
     // ------------------------------------------------------------------ Mistag and Kazgar
 
     private suspend fun ProtectedAccess.offerFavour(npc: Npc) {
-        var accepted = false
         var lead: CoordGrid? = null
         // The favour's menu also lists Mistag's own questions (no branch in the quest transcript):
-        // they run his Transcript:Mistag replies.
+        // they run his Transcript:Mistag replies. "Yes." starts the quest at once: the transcript
+        // returns to the menu afterwards, so closing it there must not lose the start.
         val hooks =
             WithBranches(
-                base = SimpleQuestHooks(options = mapOf("Yes." to { accepted = true })),
+                base = SimpleQuestHooks(options = mapOf("Yes." to { acceptFavour() })),
                 other = mistagTalk,
                 section = "Standard dialogue",
                 labels = STANDARD_MISTAG.toSet(),
                 otherHooks = mistagHooks { lead = it },
             )
         runQuestSection(npc, dialogue, "Talking to Mistag", hooks)
-        if (accepted && state == 0) {
-            setState(STARTED)
-            VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_in_cellar, 1)
-        }
         lead?.let { telejump(it) }
+    }
+
+    private fun ProtectedAccess.acceptFavour() {
+        if (state != 0) return
+        setState(STARTED)
+        VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_in_cellar, 1)
     }
 
     private suspend fun ProtectedAccess.mistagStandard(npc: Npc) {
