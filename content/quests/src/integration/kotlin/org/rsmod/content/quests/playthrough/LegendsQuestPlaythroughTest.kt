@@ -366,8 +366,7 @@ class LegendsQuestPlaythroughTest {
                             "* Hitpoints *",
                         ),
                 )
-                expectState(LegendsQuest.TRAINED)
-                talk("radimus_erkle_guild", at = RADIMUS_GUILD)
+                // The quest completes right after the last training pick (run 48006401622).
                 expectState(LegendsQuest.COMPLETE)
             }
         )

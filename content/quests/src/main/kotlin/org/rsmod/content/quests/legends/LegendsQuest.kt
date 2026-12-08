@@ -1344,6 +1344,8 @@ constructor(
             }
             chatNpc(neutral, "Right, that's all the training I can offer you. I hope you're happy with your new skills. Do feel free to explore the rest of the building.")
         }
+        // Transcript: "Congratulations! Quest complete!" follows the last training line at once.
+        if (state >= TRAINED && state < COMPLETE) completeQuest(LEGENDS_QUEST)
     }
 
     private fun ProtectedAccess.trainingStat(name: String) =
