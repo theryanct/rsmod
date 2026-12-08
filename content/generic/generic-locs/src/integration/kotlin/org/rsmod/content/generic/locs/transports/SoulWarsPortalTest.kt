@@ -64,7 +64,7 @@ class SoulWarsPortalTest {
         val EDGEVILLE_PORTAL = CoordGrid(3082, 3473, 0)
         val LOBBY_PORTAL = CoordGrid(2205, 2857, 0)
         val LOBBY = CoordGrid(2207, 2858, 0)
-        val EDGEVILLE = CoordGrid(3083, 3475, 0)
+        val EDGEVILLE = CoordGrid(3082, 3476, 0)
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 }

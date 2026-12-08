@@ -53,7 +53,7 @@
 # Soul Wars portals (Wiki "Soul Wars Portal", "Portal (Isle of Souls)"): Edgeville's portal (3082,3473 in
 # our map; Wiki pin 3083,3474) to Nomad's camp in the lobby, and the lobby portal (2205,2857; pin
 # 2205,2858) back to Edgeville. Its "Enter" asks where in OSRS; here it takes Edgeville. The Ferox
-# Enclave ends are left out for now.
+# Enclave ends are left out for now. Both portals are 3x3: Edgeville's landing is just north of it.
 40474	Enter	3082	3473	0	2207	2858	0		1	soul_wars_edgeville_portal
-40476	Enter	2205	2857	0	3083	3475	0		1	soul_wars_leave_soulwars_portal
-40476	Edgeville	2205	2857	0	3083	3475	0		1	soul_wars_leave_soulwars_portal
+40476	Enter	2205	2857	0	3082	3476	0		1	soul_wars_leave_soulwars_portal
+40476	Edgeville	2205	2857	0	3082	3476	0		1	soul_wars_leave_soulwars_portal
