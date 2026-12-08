@@ -31,7 +31,8 @@ for line in open(dump, encoding="utf-8"):
 
 spawned = set()
 for path in glob.glob(os.path.join(repo, "**", "resources", "**", "*.toml"), recursive=True):
-    if "/build/" in path.replace("\\", "/"):
+    # The cache-enricher npcs.toml is examine text for every npc, not spawns.
+    if "/build/" in path.replace("\\", "/") or "cache-enricher" in path.replace("\\", "/"):
         continue
     for m in re.finditer(r"npc\s*=\s*['\"]([^'\"]+)['\"]", open(path, encoding="utf-8").read()):
         spawned.add(m.group(1))
@@ -40,7 +41,7 @@ bound = set()
 for path in glob.glob(os.path.join(repo, "content", "generic", "generic-shops", "src", "main", "resources", "**", "*.tsv"), recursive=True):
     for line in open(path, encoding="utf-8"):
         f = line.rstrip("\r\n").split("\t")
-        if f[0] == "npc" and len(f) > 1:
+        if f[0] in ("npc", "alias") and len(f) > 1:
             bound.add(f[1])
 
 code = set()

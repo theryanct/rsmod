@@ -29,6 +29,9 @@ wiki_dir, sym_dir, dump_dir, out_path = sys.argv[1:5]
 titles = sys.argv[5:] or [
     "Dusuri's Star Shop", "Prospector Percy's Nugget Shop",
     "Gabooty's Tai Bwo Wannai Cooperative", "Gabooty's Tai Bwo Wannai Drinky Store",
+    "TzHaar-Hur-Tel's Equipment Store", "TzHaar-Hur-Lek's Ore and Gem Store",
+    "TzHaar-Hur-Rin's Ore and Gem Store", "TzHaar-Hur-Zal's Equipment Store", "TzHaar-Mej-Roh",
+    "Alry the Angler", "Belona", "Ticket Merchant",
 ]
 API = "https://oldschool.runescape.wiki/api.php"
 UA = {"User-Agent": "local-dev-tool/1.0 (personal offline project)"}
@@ -38,6 +41,15 @@ MAX_RESTOCK_CYCLES = 65535
 STORE_INVS = {
     "Gabooty's Tai Bwo Wannai Cooperative": "tai_bwo_wannai_cooperative",
     "Gabooty's Tai Bwo Wannai Drinky Store": "tai_bwo_wannai_drinksies",
+    # TzHaar (Tokkul). shops.tsv already borrowed tzhaar_shop_rune and tzhaar_shop_cityequipment as
+    # containers for coin stores, so Mej-Roh and Hur-Zal take free TzHaar variant invs.
+    "TzHaar-Hur-Tel's Equipment Store": "tzhaar_shop_equipment",
+    "TzHaar-Hur-Lek's Ore and Gem Store": "tzhaar_shop_oreandgem",
+    "TzHaar-Hur-Rin's Ore and Gem Store": "tzhaar_shop_cityoreandgem",
+    "TzHaar-Hur-Zal's Equipment Store": "tzhaar_shop_cityoreandgem_gim",
+    "TzHaar-Mej-Roh": "tzhaar_shop_oreandgem_gim",
+    # Belona's own mguild_rewardshop was borrowed by a coin store in shops.tsv; she takes a free one.
+    "Ticket Merchant": "rangingguild_trade_tickets",
 }
 TRADE_OPS = {
     "Gabooty's Tai Bwo Wannai Cooperative": "trade-co-op",
@@ -171,7 +183,9 @@ for title in titles:
     prefer = words(currency.replace("_", " "))
     sell, buy, delta = (int(head.get(k, d)) for k, d in (("sellmultiplier", 1000), ("buymultiplier", 1000), ("delta", 0)))
 
-    owner = re.search(r"\|owner\s*=\s*\[\[([^\]|]+)", text).group(1)
+    # An npc page with its own stock table (TzHaar-Mej-Roh) is its own owner.
+    m = re.search(r"\|owner\s*=\s*\[\[([^\]|]+)", text)
+    owner = m.group(1) if m else title
     # Versioned infoboxes list |id1 = ... |id2 = ... (Gabooty) instead of one |id =.
     ids = [int(i) for m in re.findall(r"\|id\d*\s*=\s*([\d, ]+)", page(owner)) for i in re.findall(r"\d+", m)]
     traders = []
@@ -187,20 +201,47 @@ for title in titles:
     # A <tabber> of price tables (Gabooty: Default | Karamja gloves): the first table only.
     heads = [m.start() for m in re.finditer(r"\{\{StoreTableHead", text)]
     first = text[heads[0]:heads[1]] if len(heads) > 1 else text
-    for body in templates(first, "StoreLine"):
+    # TzHaar pages list stock with {{Tzhaar shop row}} (same name/stock/restock fields).
+    lines = templates(first, "StoreLine") + templates(first, "Tzhaar shop row")
+    # Every line "buy=N/A": the store buys nothing back (Ticket Merchant), not at full value.
+    if lines and all(fields(flat(b)).get("buy", "").upper() == "N/A" for b in lines):
+        buy = 0
+    for body in lines:
         f = fields(flat(body))
+        if re.search(r"\(x\d+\)", f.get("displayname", "")):
+            # Sold in bundles ("Barb bolttips (x30)"): the shop engine sells one at a time. BACKLOG.
+            print("%s: skipped bundle %s" % (title, f["displayname"]), file=sys.stderr)
+            continue
         # "Prospector helmet#Motherlode Mine": the page anchor names the variant, not the obj.
         obj = obj_named(f["name"].split("#")[0].strip(), prefer)
         if obj is None:
             sys.exit("%s: no obj named %r" % (title, f["name"]))
-        stock.append((obj, int(f["stock"]), min(int(f.get("restock") or 100), MAX_RESTOCK_CYCLES)))
+        # Reward shops list "inf" stock (and "N/A" restock): 100, restocked like the coin converter.
+        count = re.match(r"\d+", f.get("stock", ""))
+        restock = re.match(r"\d+", f.get("restock") or "")
+        # A Wiki sell= price that isn't the cache value x the multiplier: a fixed base price
+        # (5th stock column, api/shops ShopPrices), so the shop charges the Wiki price.
+        price = re.match(r"\d+", f.get("sell") or "")
+        cost = int((objs.get(obj, {}).get("cost") or ["1"])[0])
+        base = round(int(price.group(0)) * 1000 / sell) if price else None
+        stock.append((obj, int(count.group(0)) if count else 100,
+                      min(int(restock.group(0)) if restock else 100, MAX_RESTOCK_CYCLES),
+                      base if base is not None and base != cost else None))
 
     free = [(i, n) for i, n in inv_sym.items() if re.search(r"shop", n) and n not in used]
     inv = STORE_INVS.get(title) or max(free, key=lambda p: (len(words(p[1].replace("_", " ")) & prefer), p[0]))[1]
     used.add(inv)
 
     out.append("\n" + "\t".join(map(str, ["shop", inv, len(stock), 0, sell, buy, delta, title, currency])) + "\n")
+    # The tabber's "Karamja gloves=" table: its multipliers while Karamja gloves are worn.
+    gloves = re.search(r"Karamja gloves\s*=\s*\{\{StoreTableHead([^\n]*)", text)
+    if gloves:
+        g = fields(flat("x" + gloves.group(1)))
+        out.append("\t".join(map(str, ["discount", "karamja_gloves"] + [
+            int(re.match(r"\d+", g.get(k) or str(d)).group(0))
+            for k, d in (("sellmultiplier", sell), ("buymultiplier", buy), ("delta", delta))])) + "\n")
     out += ["\t".join(map(str, ["npc", n, op])) + "\n" for n, op in traders]
-    out += ["\t".join(map(str, ["stock", o, c, r])) + "\n" for o, c, r in stock]
+    out += ["\t".join(map(str, ["stock", o, c, r] + ([p] if p is not None else []))) + "\n"
+            for o, c, r, p in stock]
 open(out_path, "w", encoding="utf-8", newline="\n").writelines(out)
 print("".join(out))
