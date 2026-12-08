@@ -231,7 +231,7 @@ class LegendsQuestPlaythroughTest {
                 expectState(LegendsQuest.PURE_WATER)
                 // Part C: the pure water parts the flames; the binding book draws out Nezikchened.
                 standAt(OUTSIDE_FLAMES, teleport = true)
-                useOnLoc("goldbowlbless_pure", "lqfirewall_straight", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true)
+                useOnLoc("goldbowlbless_pure", "lqfirewall_straight", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true, from = OUTSIDE_FLAMES)
                 expectNear(LegendsQuest.OCTAGRAM_INSIDE, 2)
                 expectCarrying("goldbowlbless_empty")
                 useOnNpc("book_of_binding", "ungadulu_good")
@@ -241,7 +241,7 @@ class LegendsQuestPlaythroughTest {
                 talk("ungadulu_good", options = listOf("I need to collect some Yommi tree seeds for Gujuo.", "Okay, thanks..."))
                 expectCarrying("yommiseeds", 3)
                 // Ungadulu's spell now lets you walk through the flames.
-                locOp("lqfirewall_straight", "Touch", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true)
+                locOp("lqfirewall_straight", "Touch", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true, from = INSIDE_FLAMES)
                 expectNear(OUTSIDE_FLAMES, 2)
                 // Fresh pure water germinates them; then the pool is found fouled.
                 locOp("tall_reeds", "Take", near = REEDS, radius = 2)
@@ -444,6 +444,8 @@ class LegendsQuestPlaythroughTest {
         val OLD_TOTEM_STAND = CoordGrid(2853, 2916, 0)
         val RADIMUS_GUILD = CoordGrid(2729, 3382, 0)
         val OUTSIDE_FLAMES = CoordGrid(2790, 9334, 0)
+        /** Inside the octagram, just south of the north flame wall (side-dependent ops need from=). */
+        val INSIDE_FLAMES = CoordGrid(2790, 9332, 0)
         /** QH caveRoom4P2, the riddle's side of the marked wall. */
         val MARKED_WALL_SIDE = CoordGrid(2780, 9306, 0)
         val INSIDE_MARKED_WALL = CoordGrid(2778, 9304, 0)
