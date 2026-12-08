@@ -426,6 +426,12 @@ class PetFollowersTest {
                 advance(ticks = 2)
                 println("PET FOLLOW river z$z: ${diag(pet)}")
             }
+            // Zanik's case: where the pet stands before the last jump is more than VALID_DISTANCE from
+            // it, so only the catch-up teleport (not walking) can put her adjacent within 4 ticks.
+            val stranded = pet.coords
+            assertTrue(stranded.chebyshevDistance(RIVER_GOBLINS) > 10) {
+                "not Zanik's case: the pet at $stranded is within 10 of $RIVER_GOBLINS before the jump"
+            }
             player.teleport(RIVER_GOBLINS)
             repeat(4) { tick ->
                 advance()
