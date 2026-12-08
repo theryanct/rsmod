@@ -39,9 +39,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * InAidOfTheMyreque, varbit `myreque_2_quest`, stages 0-420, complete 430 (quest dbrow endstate)).
  *
  * Part 1 (this file): Veliaf, in the old Myreque hideout, sends the player to scout Burgh de Rott
- * (20). Florin keeps the town gate locked (30 once the player has tried it or spoken to him) until
- * the player puts a piece of food in the chest outside it (40). Inside, any citizen asked about
- * "'out of the way' places" points at the inn (50; QH: Razvan, skippable).
+ * (20). Florin keeps the town gate locked (30 once the player has tried the gate, where he shouts, or spoken to him) until the player
+ * puts a piece of food in the chest outside it (40). Inside, any citizen asked about "'out of the
+ * way' places" points at the inn (60; QH 40/50 is Razvan, skippable: the inn's rubble can be
+ * cleared from 40). Part 2 (the inn and its cellar, 60-110) is [InAidOfTheMyrequeInn].
  *
  * Starting needs In Search of the Myreque, 25 Agility, 25 Crafting, 15 Mining and 7 Magic (Wiki;
  * Agility and Magic boostable). Authored: the gate opens for a player who has fed the town (the
@@ -147,6 +148,7 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
             return
         }
         talk(null, "Attempting to open the gate")
+        // Florin answers from inside the gate (QH 20: talk to Florin at the entrance).
         if (state == STARTED) advance(AT_GATE)
     }
 
@@ -156,6 +158,7 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
             if (state == STARTED) advance(AT_GATE)
             return
         }
+        if (state >= INN_TIP) return talkCitizen(npc, "Florin")
         // "Speaking to Florin after using food on the chest" ends on "below": the citizens' talk.
         val nodes =
             dialogue.section("Speaking to Florin after using food on the chest").filterNot {
@@ -167,7 +170,7 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     private fun isFood(obj: UnpackedObjType): Boolean = obj.iop.any { it.equals("eat", ignoreCase = true) }
 
     private suspend fun ProtectedAccess.useOnChest(obj: UnpackedObjType) {
-        if (!isFood(obj) || state !in STARTED until FED) {
+        if (!isFood(obj) || state != AT_GATE) {
             mes("Nothing interesting happens.")
             return
         }
@@ -187,7 +190,13 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     /* The citizens */
 
     private suspend fun ProtectedAccess.talkCitizen(npc: Npc, name: String) {
-        talk(npc, "Speaking to citizens", citizenHooks(name))
+        val section =
+            when {
+                state < INN_TIP -> "Speaking to citizens"
+                state < CELLAR_CLEARED -> "Speaking to citizens while clearing the inn"
+                else -> "Speaking to citizens after clearing the inn"
+            }
+        talk(npc, section, citizenHooks(name))
     }
 
     /**
@@ -198,7 +207,7 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     private fun ProtectedAccess.citizenHooks(name: String): SimpleQuestHooks =
         SimpleQuestHooks(
             defaultCondition = { text -> speakingTo(text, name) },
-            options = mapOf("Are there any 'out of the way' places here?" to { if (state == FED) advance(INN_TIP) }),
+            options = mapOf("Are there any 'out of the way' places here?" to { if (state < INN_TIP) advance(INN_TIP) }),
             rewrites = { it.replace("[citizen name]", name).replace("[Citizen name]", name) },
         )
 
@@ -213,8 +222,12 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         const val STARTED = 20
         const val AT_GATE = 30
         const val FED = 40
-        const val INN_TIP = 50
-        const val INN_RUBBLE = 60
+        /** QH 40/50: talk to Razvan (skippable); 60/70: clear the trapdoor's rubble. */
+        const val INN_TIP = 60
+        const val RUBBLE_CLEARED = 80
+        const val TRAPDOOR_OPEN = 90
+        const val IN_CELLAR = 100
+        const val CELLAR_CLEARED = 110
         const val COMPLETE = 430
 
         /** The stage until which the old hideout's members talk about this quest. */
