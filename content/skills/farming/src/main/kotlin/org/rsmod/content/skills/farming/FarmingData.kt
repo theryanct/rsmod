@@ -363,7 +363,36 @@ internal object FarmingData {
                     regrowMinutes = 0,
                     payment = "cactus_potato",
                     paymentCount = 8,
-                )
+                ),
+                // Wiki "Calquat tree": level 72, 129.5 planting xp, 12,096 check-health, 48.5 per
+                // fruit, 8 x 160 min, 6 fruit regrowing (as fruit trees, 40 min each), 8 poison ivy
+                // berries to protect. Stage values: the farming_calquat_tree_patch multiloc
+                // (farming_transmit_a): 4 seedling, 5-11 growing, 12 fully grown (no fruit),
+                // 13-18 = 1-6 fruit, 33 stump, 34 check-health.
+                Crop(
+                    key = "calquat",
+                    kind = Kind.FruitTree,
+                    seed = "plantpot_calquat_sapling",
+                    seedsPer = 1,
+                    produce = "calquat_fruit",
+                    level = 72,
+                    plantXp = 129.5,
+                    harvestXp = 48.5,
+                    cycles = 8,
+                    minutesPerCycle = 160,
+                    seedValue = 4,
+                    save1 = 0.0,
+                    save99 = 0.0,
+                    checkXp = 12_096.0,
+                    grownOverride = 12,
+                    fruitValue = 13,
+                    maxFruit = 6,
+                    checkOverride = 34,
+                    stumpOverride = 33,
+                    regrowMinutes = 40,
+                    payment = "poisonivy_berries",
+                    paymentCount = 8,
+                ),
             )
 
     /** farming_pr3.tsv: fruit trees and bushes (tools/skills/farming_pr3.py). */
@@ -509,6 +538,8 @@ internal object FarmingData {
                 "farming_celastrus_patch_1",
                 "farming_transmit_l",
             ),
+            // Tai Bwo Wannai's calquat patch (map 2795,3100; varps 65495-65496).
+            single("calquat_tai_bwo_wannai", CoordGrid(2796, 3101), Kind.FruitTree, "farming_calquat_tree_patch"),
         )
 
     /**
