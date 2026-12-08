@@ -1201,7 +1201,7 @@ class PlaythroughRunner(
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
-            is PlaythroughStep.WorldNpc -> npcFor(step.npc, step.at)
+            is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
             is PlaythroughStep.Idle -> {
                 // Keep the game messages an idle step sees (a background action's own, e.g. a
                 // chop loop) for later failure messages: they only live one tick.
@@ -2836,6 +2836,13 @@ class PlaythroughRunner(
      * [scripted]: the quest spawns it; staged at [at] / next to the player, unchecked. [lenient]
      * (dialogue walks): staged with a WARN instead of failing.
      */
+    /** Spawns [step]'s world npc without moving the player (npcFor approaches it: a jump scripts see). */
+    private fun stageWorldNpc(step: PlaythroughStep.WorldNpc) {
+        if (spawned[step.npc]?.takeIf { deps.npcList[it.slotId] === it } == null) {
+            spawned[step.npc] = spawnFor(step.npc, step.at, scripted = false, lenient = false)
+        }
+    }
+
     private fun npcFor(
         name: String,
         at: CoordGrid?,
