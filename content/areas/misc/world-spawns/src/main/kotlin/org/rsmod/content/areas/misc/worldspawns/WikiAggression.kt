@@ -49,6 +49,12 @@ class WikiAggression @Inject constructor(private val npcTypes: NpcTypeList) : Pl
             }
         }
 
+        /**
+         * Aggressive on the Wiki, but the attack is scripted, not a hunt: the wall beast's hole
+         * grabs whoever stops in front of it ([WallBeasts]).
+         */
+        private val SCRIPTED = setOf("swamp_wallbeast")
+
         /** Registers the table's hunt overrides for [types]; returns (applied, skipped). */
         public fun apply(types: Collection<UnpackedNpcType>): Pair<Int, Int> {
             val byName = types.associateBy { it.internalName }
@@ -58,7 +64,7 @@ class WikiAggression @Inject constructor(private val npcTypes: NpcTypeList) : Pl
             var skipped = 0
             for ((name, style) in load()) {
                 val type = byName[name]
-                if (type == null || type.huntMode != null || type.huntRange == 0) {
+                if (type == null || type.huntMode != null || type.huntRange == 0 || name in SCRIPTED) {
                     skipped++
                     continue
                 }

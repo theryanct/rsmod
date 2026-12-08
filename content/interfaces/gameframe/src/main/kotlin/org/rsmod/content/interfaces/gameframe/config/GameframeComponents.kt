@@ -13,7 +13,7 @@ object GameframeComponents : ComponentReferences() {
     val toplevel_stone3 = find("toplevel_osrs_stretch:stone3")
     val toplevel_stone4 = find("toplevel_osrs_stretch:stone4", 3826555936407378608)
     val toplevel_stone5 = find("toplevel_osrs_stretch:stone5", 5778898284672798350)
-    val toplevel_stone6 = find("toplevel_osrs_stretch:stone6", 5256018297228768444)
+    val toplevel_stone6 = find("toplevel_osrs_stretch:stone6")
     val toplevel_stone7 = find("toplevel_osrs_stretch:stone7", 8656006399908518748)
     val toplevel_stone8 = find("toplevel_osrs_stretch:stone8", 6900523157646970347)
     val toplevel_stone9 = find("toplevel_osrs_stretch:stone9", 5720097379007613499)
