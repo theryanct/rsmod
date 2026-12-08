@@ -7839,10 +7839,6 @@ coords = '0_44_57_38_42'
 npc = 'fourdiamonds_troll_child'
 coords = '0_44_58_20_29'
 
-# Troll father
-[[spawn]]
-npc = 'troll_block_1'
-coords = '0_44_58_20_29'
 
 # Mountain goat
 [[spawn]]
@@ -9255,10 +9251,6 @@ coords = '0_50_39_58_1'
 npc = 'magic_carpet_seller6'
 coords = '0_50_43_43_61'
 
-# Azzanadra
-[[spawn]]
-npc = 'azzanadra'
-coords = '0_50_45_32_10'
 
 # Eblis
 [[spawn]]
@@ -10577,7 +10569,7 @@ coords = '0_54_54_38_14'
 # Malak
 [[spawn]]
 npc = 'fourdiamonds_vampire_lord'
-coords = '0_54_54_39_20'
+coords = '0_54_54_40_23'
 
 # Stranger (In Search of the Myreque)
 [[spawn]]

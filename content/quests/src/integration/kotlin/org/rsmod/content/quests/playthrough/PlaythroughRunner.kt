@@ -3417,7 +3417,10 @@ class PlaythroughRunner(
 
     private fun launch(block: suspend ProtectedAccess.() -> Unit) {
         if (!deps.protectedAccess.launch(player, block = block)) {
-            fail("the player is busy (protected access unavailable)")
+            fail(
+                "the player is busy (protected access unavailable): delayed=${player.isDelayed} " +
+                    "modals=${player.ui.modals.values} suspended=${player.activeCoroutine?.isSuspended}"
+            )
         }
     }
 
