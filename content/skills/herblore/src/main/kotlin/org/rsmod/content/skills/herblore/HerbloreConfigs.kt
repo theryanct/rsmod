@@ -22,7 +22,12 @@ internal object HerbloreObjs : ObjReferences() {
                     HerbloreData.PESTLE,
                     HerbloreData.ROE,
                     HerbloreData.CAVIAR,
-                ))
+                ) +
+                // Guthix balance (Herblore.kt): restores, garlic, silver dust and both potion forms.
+                (1..4).flatMap {
+                    listOf("${it}dosestatrestore", "burgh_unfinished_guthix_balance_$it", "burgh_guthix_balance_$it")
+                } +
+                listOf("garlic", "silver_dust"))
             .distinct()
             .associateWith { find(it) }
 }
