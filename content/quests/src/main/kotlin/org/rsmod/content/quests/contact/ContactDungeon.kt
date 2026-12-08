@@ -211,6 +211,8 @@ constructor(
             mes("You are bitten by insects in the dark!") // Authored (not Wiki).
             queueHit(delay = 1, type = HitType.Typeless, damage = random.of(1, 3))
         }
+        // Logged back in mid-fight inside the chasm: the Giant Scarab returns.
+        if (questState(CONTACT) == FIGHT && inChasm(here) && fights[uid.packed] == null) spawnFight(this)
         fights[uid.packed]?.let { fightTick(this, it) }
         val previous = lastTile.put(uid.packed, here)
         if (previous == here) return
@@ -358,6 +360,11 @@ constructor(
     /* The Giant Scarab */
 
     private fun ProtectedAccess.startFight() {
+        spawnFight(player)
+        startTimer()
+    }
+
+    private fun spawnFight(player: Player) {
         val existing = fights[player.uid.packed]
         if (existing != null && existing.boss.isSlotAssigned) {
             existing.boss.opPlayer2(player, aiInteractions)
@@ -367,7 +374,6 @@ constructor(
         npcRepo.add(boss, FIGHT_TICKS)
         fights[player.uid.packed] = Fight(boss)
         boss.opPlayer2(player, aiInteractions)
-        startTimer()
     }
 
     private fun fightTick(player: Player, fight: Fight) {
@@ -385,11 +391,13 @@ constructor(
         if (fight.ticks % DOUSE_TICKS == 0) douse(player)
     }
 
-    private fun endFight(player: Player, why: String) {
+    private fun endFight(player: Player, why: String, keepState: Boolean = false) {
         ContactFightLog.note("endFight($why): state ${player.questState(CONTACT)} at ${player.coords}")
-        val fight = fights.remove(player.uid.packed) ?: return
-        for (npc in fight.minions + fight.boss) if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
-        if (player.questState(CONTACT) == FIGHT) player.setQuestState(CONTACT, OSMAN_INSIDE)
+        val fight = fights.remove(player.uid.packed)
+        if (fight != null) {
+            for (npc in fight.minions + fight.boss) if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+        }
+        if (!keepState && player.questState(CONTACT) == FIGHT) player.setQuestState(CONTACT, OSMAN_INSIDE)
     }
 
     private fun killed(event: NpcKilledEvent) {
@@ -412,7 +420,16 @@ constructor(
 
     private fun Player.loginReset() {
         ContactFightLog.note("loginReset: state ${questState(CONTACT)} at $coords")
-        if (questState(CONTACT) == FIGHT) setQuestState(CONTACT, OSMAN_INSIDE)
+        if (questState(CONTACT) == FIGHT) {
+            // The old fight's npcs are gone with the logout (or stale): clear them either way.
+            endFight(this, "logged in", keepState = inChasm(coords))
+            // Still in the chasm: the Giant Scarab waits there again (the dungeon tick respawns it);
+            // anywhere else the fight is over and the ladder starts it anew.
+            if (inChasm(coords)) {
+                softTimer(ContactTimers.dungeon, 1)
+                return
+            }
+        }
         if (inDungeon(coords)) softTimer(ContactTimers.dungeon, 1)
     }
 
@@ -447,6 +464,8 @@ constructor(
 
         /** A loc's facing by angle: 0 west, 1 north, 2 east, 3 south (the spear pairs face inward). */
         private val FACING = listOf(-1 to 0, 0 to 1, 1 to 0, 0 to -1)
+
+        fun inChasm(c: CoordGrid): Boolean = c.x in CHASM_X && c.z in CHASM_Z && c.level == 0
 
         fun inDungeon(c: CoordGrid): Boolean =
             (c.x in MAZE_X && c.z in MAZE_Z && (c.level == MAZE_LEVEL || c.level == 0)) ||
