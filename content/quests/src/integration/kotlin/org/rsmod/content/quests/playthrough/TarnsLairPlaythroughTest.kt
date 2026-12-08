@@ -115,14 +115,8 @@ class TarnsLairPlaythroughTest {
         val DOOR_19A = CoordGrid(3195, 4571, 0)
         val DOOR_30 = CoordGrid(3185, 4602, 0)
         val TRAN_DOOR = CoordGrid(3186, 4627, 0)
-        val SPIKE = SPIKES[0]
-        val UNSEARCHED = SPIKES[1]
+        /** Two lair floor spikes (L0; TarnLairData's rows, which are internal to main). */
+        val SPIKE = CoordGrid(3141, 4555, 0)
+        val UNSEARCHED = CoordGrid(3143, 4594, 0)
     }
-}
-
-/** Two lair floor spikes (L0) from the generated map rows. */
-private val SPIKES: List<CoordGrid> by lazy {
-    org.rsmod.content.quests.tarnslair.LAIR_LOCS.filter { it.name == "lotr_trap_floor_spike" && it.level == 0 }
-        .take(2)
-        .map { CoordGrid(it.x, it.z, it.level) }
 }
