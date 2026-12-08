@@ -11,11 +11,14 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
+import org.rsmod.content.other.diaries.FishingCraneScript
 import org.rsmod.content.other.diaries.KourendEasyScript
 import org.rsmod.content.other.diaries.KourendMediumScript
+import org.rsmod.content.other.diaries.TyssScript
 import org.rsmod.content.quests.clientofkourend.KharedstsMemoirs
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.content.travel.fairyrings.FairyRingScript
 import org.rsmod.map.CoordGrid
@@ -167,6 +170,51 @@ class KourendDiaryMediumTest {
         expectVarbit("zeah_blessing_woodland_teleport", 5)
     }
 
+    @Test
+    fun GameTestState.`16 the arceuus spellbook from tyss`() = task(TyssScript::class) {
+        talk("arceuus_darkguardian", at = TYSS, options = listOf("Can I try the magicks myself?"))
+        expectVarbit("spellbook", 3)
+        expectOnlyBit(16)
+    }
+
+    /** Wiki "Fishing Crane": a hammer, 3 planks, 9+ nails; attempts repeat every 10 ticks until one succeeds. */
+    @Test
+    fun GameTestState.`17 repairing a piscarilius crane`() = task(FishingCraneScript::class) {
+        setLevel("crafting", 99)
+        setLevel("construction", 99)
+        give("hammer")
+        give("woodplank", 3)
+        give("nails_bronze", 60)
+        locOp("piscarilius_fishingcrane_broken", "Repair", near = CRANE, radius = 2)
+        idle(300)
+        expectNotCarrying("woodplank")
+        expectOnlyBit(17)
+    }
+
+    @Test
+    fun GameTestState.`the crane needs 30 construction`() = task(FishingCraneScript::class) {
+        setLevel("crafting", 99)
+        setLevel("construction", 29)
+        give("hammer")
+        give("woodplank", 3)
+        give("nails_bronze", 60)
+        locOp("piscarilius_fishingcrane_broken", "Repair", near = CRANE, radius = 2)
+        idle(12)
+        expectCarrying("woodplank", 3)
+        expectNoBits()
+    }
+
+    /** shortest-path's transport: 1776,3884 -> 1776,3880 (one way, back to the mine). */
+    @Test
+    fun GameTestState.`22 the dense essence mine boulder leap`() = task(Agility::class) {
+        setLevel("agility", 49)
+        standAt(BOULDER_TOP, teleport = true)
+        locOp("archeuus_runestone_shortcut_boulder", "Jump", near = BOULDER, radius = 2)
+        idle(6)
+        expectNear(BOULDER_BOTTOM, radius = 0)
+        expectOnlyBit(22)
+    }
+
     private companion object {
         const val INV_SIZE = 28
         /** QH KourendEasy bits 1-12 and KourendMedium bits 13-25. */
@@ -186,5 +234,12 @@ class KourendDiaryMediumTest {
         /** KourendDiaryEasyTest's Elise and Woodland landing. */
         val ELISE = CoordGrid(1648, 3665, 0)
         val WOODLAND = CoordGrid(1555, 3456, 0)
+        /** npcs_members_infobox.toml: Tyss (arceuus_darkguardian) at 0_26_60_50_43. */
+        val TYSS = CoordGrid(26 * 64 + 50, 60 * 64 + 43, 0)
+        /** Cache map: piscarilius_fishingcrane_broken at 1831,3732 (Quest Helper's crane). */
+        val CRANE = CoordGrid(1831, 3732, 0)
+        val BOULDER = CoordGrid(1776, 3883, 0)
+        val BOULDER_TOP = CoordGrid(1776, 3884, 0)
+        val BOULDER_BOTTOM = CoordGrid(1776, 3880, 0)
     }
 }

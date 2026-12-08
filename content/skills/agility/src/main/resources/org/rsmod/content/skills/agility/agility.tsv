@@ -294,3 +294,5 @@ shortcut	trollheim_wildy_climb_rocks	64	0	human_reachforladder	6	2950,3681,0	294
 shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	59	0	human_reachforladder	4	2346,3300,0	2344,3294,0	varp:regicide_quest>=15:Regicide
 shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	68	0	human_reachforladder	4	2338,3281,0	2338,3286,0	varp:regicide_quest>=15:Regicide
 shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	85	0	human_reachforladder	4	2332,3252,0	2338,3253,0	varp:regicide_quest>=15:Regicide
+# Dense essence mine boulder (Wiki "Boulder (dense essence mine)": 49 Agility, one-way back to the mine; sides: shortest-path's transport).
+shortcut	archeuus_runestone_shortcut_boulder	49	0	human_jump_hurdle	4	1776,3884,0	1776,3880,0
