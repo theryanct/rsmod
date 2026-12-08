@@ -2,18 +2,24 @@ package org.rsmod.content.minigames.teamrewards
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.isNpcOpBound
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
+import org.rsmod.api.shops.ShopBoughtEvent
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.type.builders.inv.InvBuilder
 import org.rsmod.api.type.refs.inv.InvReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.inv.InvStackType
 import org.rsmod.game.type.inv.InvType
@@ -57,6 +63,26 @@ constructor(private val shops: Shops, private val npcTypes: NpcTypeList) : Plugi
             bound++
         }
         logger.info { "Team rewards: bound $bound free reward shops." }
+        onEvent<ShopBoughtEvent> { unlockGoldenSpec(player, obj.internalName) }
+    }
+
+    /**
+     * LMS's golden godsword special attacks (Wiki "Animation overrides": unlocked at Justine's
+     * shop): the bought obj is the unlock itself, so it's taken back and its varbit set for good.
+     * The collection log has already recorded the buy (its own ShopBoughtEvent listener).
+     */
+    private fun unlockGoldenSpec(player: Player, obj: String?) {
+        val varbit = GoldenSpecVarbits.byObj[obj] ?: return
+        val type = TeamRewardsObjs.byName[obj] ?: return
+        for (slot in player.inv.indices) {
+            if (player.inv[slot]?.id == type.id) player.inv[slot] = null
+        }
+        if (player.vars[varbit] != 0) {
+            player.mes("You have already unlocked that special attack.") // Authored (not Wiki).
+            return
+        }
+        VarPlayerIntMapSetter.set(player, varbit, 1)
+        player.mes("You unlock the golden special attack for that godsword.") // Authored (not Wiki).
     }
 
     private fun ScriptContext.bindOp(npc: NpcType, op: Int, action: ProtectedAccess.() -> Unit) {
@@ -119,6 +145,17 @@ internal object TeamRewardsObjs : ObjReferences() {
 internal object TeamRewardsNpcs : NpcReferences() {
     val byName: Map<String, NpcType> =
         TeamRewardsData.shops.map { it.npc }.distinct().associateWith { find(it) }
+}
+
+/** `item_redemption` bits 9-16: one 2-bit unlock per godsword (1 = unlocked). */
+internal object GoldenSpecVarbits : VarBitReferences() {
+    val byObj =
+        mapOf(
+            "bh_ags_spec" to find("bh_unlocks_ags_spec"),
+            "bh_bgs_spec" to find("bh_unlocks_bgs_spec"),
+            "bh_sgs_spec" to find("bh_unlocks_sgs_spec"),
+            "bh_zgs_spec" to find("bh_unlocks_zgs_spec"),
+        )
 }
 
 /** Custom shop invs (ui range 65301..65307), one per minigame. */

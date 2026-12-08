@@ -42,6 +42,7 @@ item	castlewars_zamorak_halo
 item	castlewars_guthix_halo
 shop	soulwars	soul_wars_nomad_1op	Talk-to	Soul Wars rewards
 item	soul_cape_red
+item	soul_cape_blue
 item	soul_wars_ectoplasmator
 item	soul_wars_spoils
 item	blighted_sack_entangle
@@ -110,9 +111,13 @@ item	trawler_reward_top
 item	trawler_reward_legs
 item	trawler_reward_boots
 shop	lms	br_reward_shopkeeper	Trade	Last Man Standing rewards
-item	deadman_body
-item	deadman_legs
-item	deadman_cape
+item	br_deadman_body
+item	br_deadman_legs
+item	br_deadman_cape
+item	bh_ags_spec
+item	bh_bgs_spec
+item	bh_sgs_spec
+item	bh_zgs_spec
 item	swift_blade
 item	icon_of_guthix
 item	trouver_parchment
