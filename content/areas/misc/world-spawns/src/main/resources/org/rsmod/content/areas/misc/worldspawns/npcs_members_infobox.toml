@@ -9465,12 +9465,14 @@ coords = '0_50_95_38_46'
 # Amrod
 [[spawn]]
 npc = 'prif_citizen_amrod'
-coords = '0_50_95_38_46'
+# Wiki: wanders r=4 around 3238,6126 (Eira's pin, the bar counter); the customer side
+coords = '0_50_95_38_45'
 
 # Miriel
 [[spawn]]
 npc = 'prif_citizen_miriel'
-coords = '0_50_95_38_46'
+# Wiki: wanders r=4 around 3238,6126 (the bar counter); the customer side, 1 west
+coords = '0_50_95_37_45'
 
 # Curufin
 [[spawn]]
@@ -11575,7 +11577,8 @@ coords = '0_58_59_25_45'
 # Dog (Museum Camp)
 [[spawn]]
 npc = 'fossil_dog_tray'
-coords = '0_58_59_27_29'
+# off the Fossil Collector's pin (Wiki r=3 around 3739,3805)
+coords = '0_58_59_28_30'
 
 # Fossil Collector
 [[spawn]]
