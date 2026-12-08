@@ -101,9 +101,14 @@ class GodWarsDungeonTest {
                 locOp("godwars_dungeon_bandos_altar01", "Teleport", near = BANDOS_ALTAR, radius = 2)
                 expectNear(BANDOS_CHAMBER_OUT, radius = 0)
                 // Armadyl: grapple across and back.
+                // Clicked from the north ledge itself (the River Lum / Catherby grapple tests' from=):
+                // the pillar is across the chasm, 9 tiles off, so only the ap reach fires it.
                 standAt(EYRIE_OUTSIDE, teleport = true)
-                locOp("godwars_grapple_pillar", "Grapple", near = PILLAR, radius = 10)
-                expectNear(EYRIE_INSIDE, radius = 0)
+                locOp("godwars_grapple_pillar", "Grapple", near = PILLAR, radius = 10, from = EYRIE_OUTSIDE)
+                idle(3) // the grapple fires, then 2 ticks to the far side
+                server("grappled across to the eyrie") { player ->
+                    check(player.coords == EYRIE_INSIDE) { "grapple didn't fire from the ledge: at ${player.coords}" }
+                }
                 // Saradomin: tie both ropes, climb down both rocks.
                 standAt(ROCK1_TOP, teleport = true)
                 locOp("godwars_rock_rope_multi1", "Tie-rope", near = ROCK1, radius = 1, from = ROCK1_TOP)
@@ -120,6 +125,24 @@ class GodWarsDungeonTest {
                 locOp("godwars_bridge_clickzone", "Climb-off", near = BRIDGE_SOUTH, radius = 1, from = MAIN_BANK)
                 expectNear(ZAMORAK_BANK, radius = 0)
                 expectMessage("Dripping, you climb out of the water.")
+            }
+        )
+
+    @Test
+    fun GameTestState.`the pillar refuses a grapple without the crossbow`() =
+        runPlaythrough(
+            playthrough(TROLL_STRONGHOLD, GodWarsDungeon::class) {
+                forceState(TROLL_STRONGHOLD.complete)
+                setLevel("ranged", 70)
+                give("xbows_grapple_tip_bolt_mithril_rope")
+                wear("xbows_grapple_tip_bolt_mithril_rope")
+                standAt(EYRIE_OUTSIDE, teleport = true)
+                locOp("godwars_grapple_pillar", "Grapple", near = PILLAR, radius = 10, from = EYRIE_OUTSIDE)
+                idle(3)
+                expectMessage("You need a crossbow and a mith grapple equipped to grapple across.")
+                server("still on the ledge") { player ->
+                    check(player.coords.z > PILLAR.z) { "crossed without a crossbow: at ${player.coords}" }
+                }
             }
         )
 
