@@ -307,8 +307,8 @@ constructor(
     private suspend fun ProtectedAccess.grapple(loc: BoundLocInfo) {
         val here = player.coords
         val crossing =
-            PYLONS.filter { it.a.level == here.level }.minByOrNull { minOf(it.a.chebyshev(here), it.b.chebyshev(here)) }
-        if (crossing == null || minOf(crossing.a.chebyshev(here), crossing.b.chebyshev(here)) > GRAPPLE_RANGE) {
+            PYLONS.filter { it.a.level == here.level }.minByOrNull { minOf(it.a.chebyshevDistance(here), it.b.chebyshevDistance(here)) }
+        if (crossing == null || minOf(crossing.a.chebyshevDistance(here), crossing.b.chebyshevDistance(here)) > GRAPPLE_RANGE) {
             mes("I can't do that from here, get closer.")
             return
         }
@@ -331,7 +331,7 @@ constructor(
             mes("The ${objTypes[carrying.obj].name.lowercase()} is too heavy to grapple across with.") // Authored (not Wiki).
             return
         }
-        val end = if (crossing.a.chebyshev(here) <= crossing.b.chebyshev(here)) crossing.b else crossing.a
+        val end = if (crossing.a.chebyshevDistance(here) <= crossing.b.chebyshevDistance(here)) crossing.b else crossing.a
         val start = if (end == crossing.b) crossing.a else crossing.b
         agilityCross(collision, DorgeshSeqs.grapple, DorgeshSeqs.GRAPPLE_ANIM, GRAPPLE_TICKS, end, start)
         statAdvance(stats.agility, PYLON_XP * xpMods.get(player, stats.agility))
