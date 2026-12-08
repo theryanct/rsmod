@@ -205,6 +205,7 @@ constructor(
         if (course.key == "varrock") diaries.complete(player, DiaryTask.VarrockAgility)
         // Falador Hard: "Complete a lap of the Falador rooftop agility course."
         if (course.key == "falador") diaries.complete(player, DiaryTask.FaladorRooftop)
+        if (course.key == "ardougne") diaries.complete(player, DiaryTask.ArdyRooftop)
         if (course.markChance <= 0) {
             return
         }
