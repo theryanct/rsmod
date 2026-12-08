@@ -16,7 +16,9 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcQueueWithArgs
+import org.rsmod.api.script.onNpcTimer
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.content.bosses.spec.BossSpec
@@ -90,7 +92,7 @@ constructor(
         onEvent<NpcKilledEvent> { if (bearOf(npc) != null) clear(npc) }
         for (bear in BEARS) BossArenas.onReset(bear.key) { for (npc in states.keys.filter { it.type.internalName == bear.npc }) clear(npc) }
         onNpcQueueWithArgs<Player>(BearQueues.orb) { orbLands(npc, it.args) }
-        onNpcQueueWithArgs<Unit>(BearQueues.traps) { trapTick(npc) }
+        onNpcTimer(BearTimers.traps) { trapTick(npc) }
     }
 
     private fun bearOf(npc: Npc): Bear? = BEARS.firstOrNull { it.npc == npc.type.internalName }?.takeIf { BossArenas.isBoss(npc) }
@@ -214,18 +216,21 @@ constructor(
         WildBears.lastTraps += state.traps.keys
         if (!state.trapsQueued) {
             state.trapsQueued = true
-            npc.queue(BearQueues.traps, 1, Unit)
+            // A repeating npc timer, not a queue re-added from its own handler: that re-ran inside one tick
+            // while another queue was pending and could hang the server (CI 48169149068, Zulrah).
+            npc.timer(BearTimers.traps, 1)
         }
     }
 
     private fun trapTick(npc: Npc) {
-        val state = states[npc] ?: return
+        val state = states[npc] ?: return npc.clearTimer(BearTimers.traps)
         val bear = bearOf(npc)
         // Each check is one tick: count the traps' remaining ticks down and drop expired ones.
         for (c in state.traps.keys.toList()) state.traps[c] = state.traps.getValue(c) - 1
         state.traps.values.removeAll { it <= 0 }
         if (bear == null || npc.hitpoints <= 0 || state.traps.isEmpty()) {
             state.trapsQueued = false
+            npc.clearTimer(BearTimers.traps)
             return
         }
         val e = estimates(bear)
@@ -236,7 +241,6 @@ constructor(
             player.freeze(e.bindTicks, source = npc)
             player.mes("You've been caught in a bear trap!") // Authored (not Wiki).
         }
-        npc.queue(BearQueues.traps, 1, Unit)
     }
 
     private fun underNpc(npc: Npc, c: CoordGrid): Boolean {
@@ -283,8 +287,11 @@ public object WildBears {
 internal object BearQueues : QueueReferences() {
     /** Custom queue (65524, skilling range): the knockback orb landing. */
     val orb = find("wild_bear_orb")
-    /** Custom queue (65525, skilling range): the bear traps' per-tick check. */
-    val traps = find("wild_bear_traps")
+}
+
+internal object BearTimers : TimerReferences() {
+    /** Custom timer (65794, world range): the bear traps' per-tick check. */
+    val traps = find("wild_bear_traps_tick")
 }
 
 internal object BearSeqs : SeqReferences() {
