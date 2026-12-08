@@ -20,4 +20,6 @@ for f in $(git diff --name-only "$base" HEAD -- '*.kt'); do
 done
 kts=$(git diff --name-only "$base" HEAD -- '*.kt' | while read -r f; do [ -f "$f" ] && echo "$f"; done)
 [ -n "$kts" ] && { python3 -I "$(dirname "$0")/lazyfind.py" $kts || hits=1; }
+# Hashed cache types as keys of maps/sets built at init (Plank Make, 2026-12-08).
+[ -n "$kts" ] && { python3 -I "$(dirname "$0")/hashed_keys.py" $kts || hits=1; }
 exit $hits

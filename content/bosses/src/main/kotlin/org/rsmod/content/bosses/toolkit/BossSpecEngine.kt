@@ -599,13 +599,16 @@ public object BossSpecEngine {
 
 /** Open light sources a boss's dirt or water can put out, to their unlit form (lanterns are covered). */
 public object BossLights : ObjReferences() {
-    private val open: Map<ObjType, ObjType> =
-        mapOf(
+    private val openPairs =
+        listOf(
             find("lit_candle") to find("unlit_candle"),
             find("lit_black_candle") to find("unlit_black_candle"),
             find("torch_lit") to find("torch_unlit"),
             find("oil_lamp_lit") to find("oil_lamp_unlit"),
         )
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    private val open: Map<ObjType, ObjType> by lazy { openPairs.toMap() }
 
     /** Puts out [player]'s open lights; true if any went out. */
     public fun douse(player: Player): Boolean {
