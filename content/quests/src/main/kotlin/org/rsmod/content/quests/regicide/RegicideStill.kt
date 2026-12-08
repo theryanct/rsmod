@@ -164,11 +164,11 @@ internal object StillInterfaces : InterfaceReferences() {
 }
 
 internal object StillComponents : ComponentReferences() {
-    val add_coal = find("regicide_still:com_119")
-    val pressure_down = find("regicide_still:com_128")
-    val pressure_up = find("regicide_still:com_129")
-    val tar_down = find("regicide_still:com_130")
-    val tar_up = find("regicide_still:com_131")
+    val add_coal = find("regicide_still:regicide_add_coal")
+    val pressure_down = find("regicide_still:regicide_pressure_valve_down")
+    val pressure_up = find("regicide_still:regicide_pressure_valve_up")
+    val tar_down = find("regicide_still:regicide_tar_valve_down")
+    val tar_up = find("regicide_still:regicide_tar_valve_up")
 }
 
 internal object StillVarps : VarpReferences() {

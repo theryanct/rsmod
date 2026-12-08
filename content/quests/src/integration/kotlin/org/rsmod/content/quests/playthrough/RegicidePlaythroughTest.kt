@@ -153,9 +153,9 @@ class RegicidePlaythroughTest {
     }
 
     private companion object {
-        const val TAR_UP = "regicide_still:com_131"
-        const val PRESSURE_UP = "regicide_still:com_129"
-        const val ADD_COAL = "regicide_still:com_119"
+        const val TAR_UP = "regicide_still:regicide_tar_valve_up"
+        const val PRESSURE_UP = "regicide_still:regicide_pressure_valve_up"
+        const val ADD_COAL = "regicide_still:regicide_add_coal"
         /** East of the castle drawbridge, inside the custom `regicide_castle` area. */
         val CASTLE_GATE = coords("0_40_51_30_33") // 2590,3297
         val LATHAS = coords("1_40_51_18_30")
