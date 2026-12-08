@@ -17934,6 +17934,9 @@ examine = "An eccentric shopkeeper, related to the Grand Vizier of the Legends' 
 [[config]]
 npc = 'nezikchened'
 examine = 'An ancient, powerful demon of the underworld.'
+attack_anim = 64
+defend_anim = 65
+death_anim = 67
 
 [[config]]
 npc = 'viyeldi'
@@ -17942,14 +17945,23 @@ examine = 'The spirit of a long-dead wizard.'
 [[config]]
 npc = 'san_tojalon'
 examine = 'The spirit of a long-dead warrior.'
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'irvig_senay'
 examine = 'The spirit of a long-dead warrior.'
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'ranalph_devere'
 examine = 'The spirit of a long-dead warrior.'
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'boulder_legends'
