@@ -8,7 +8,7 @@ Bound: `onOpNpcN(Refs.x)`, `QuestTalk` `default/register(npcTypes, Refs.x, ...)`
 of team-rewards' rewards.tsv. Refs are resolved through `NpcReferences` objects (`val x = find("y")`).
 Standing: any `npc = '...'` in a content resources .toml, an npc listed in
 tools/wiki-spawns/runtime_spawned_npcs.txt, or a Refs.x that code spawns (`Npc(npcTypes[Refs.x]`,
-`spawns.spawn(..., Refs.x, ...)`, `.spawn(Refs.x`).
+`spawns.spawn(..., Refs.x, ...)`, `.spawn(Refs.x`), and a multinpc child forwarded from a standing base (`forwardBase`).
 
 Exit 1 on a bound npc with neither that is not in the baseline
 (tools/quest-check/bound_npc_spawns_baseline.txt: the misses when this check landed, to work down).
@@ -23,6 +23,7 @@ TOMLS = "content/**/src/main/resources/**/*.toml"
 REWARDS = "content/minigames/team-rewards/src/main/resources/org/rsmod/content/minigames/teamrewards/rewards.tsv"
 RUNTIME_LIST = "tools/wiki-spawns/runtime_spawned_npcs.txt"
 BASELINE = "tools/quest-check/bound_npc_spawns_baseline.txt"
+FAMILIES = "tools/quest-check/npc_multinpc_families.tsv"
 
 REF_OBJ = re.compile(r"object\s+(\w+)\s*:\s*NpcReferences\(\)\s*\{(.*?)^\}", re.S | re.M)
 REF_VAL = re.compile(r"val\s+(\w+)\s*=\s*find\(\"([^\"]+)\"")
@@ -30,6 +31,7 @@ BIND = [
     re.compile(r"onOpNpc\d\(\s*(\w+)\.(\w+)"),
     re.compile(r"\b(?:default|register)\(\s*npcTypes,\s*(\w+)\.(\w+)"),
 ]
+FORWARD = re.compile(r"forwardBase\(\s*npcTypes,\s*(\w+)\.(\w+),\s*(\w+)\.(\w+)")
 SPAWN = [
     re.compile(r"Npc\(\s*npcTypes\[\s*(\w+)\.(\w+)"),
     re.compile(r"\.spawn\([^)]*?\b(\w+)\.(\w+)\s*,"),
@@ -68,6 +70,19 @@ def main() -> int:
             for obj, prop in pat.findall(text):
                 if (obj, prop) in refs:
                     standing.add(refs[(obj, prop)])
+
+    # A multinpc child stands wherever its base does (npc_multinpc_families.tsv "multi" rows).
+    for line in open(FAMILIES, encoding="utf-8"):
+        p = line.rstrip("\n").split("\t")
+        if len(p) > 2 and p[0] == "multi" and p[1] in standing:
+            standing.update(p[2].split(","))
+    # QuestTalk.forwardBase(npcTypes, Refs.base, Refs.shown): the shown multinpc child stands
+    # wherever its spawned base does.
+    for text in sources.values():
+        for bo, bp, co, cp in FORWARD.findall(text):
+            base, child = refs.get((bo, bp)), refs.get((co, cp))
+            if base in standing and child:
+                standing.add(child)
 
     missing = sorted(n for n in bound if n not in standing)
     if "--write-baseline" in sys.argv:

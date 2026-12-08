@@ -2,10 +2,12 @@ package org.rsmod.content.skills.farming
 
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
@@ -168,4 +170,21 @@ internal object ScarecrowLocs : LocReferences() {
             find("haystack"), find("haystack2"), find("haystack3"), find("haybail"),
             find("hay_bale"), find("hay_bale_stack"),
         )
+}
+
+/** Lunar Fertile Soil cast on a patch (Farming.fertileSoil). */
+internal object FertileSoilComps : ComponentReferences() {
+    val spell = find("magic_spellbook:fertile_soil")
+}
+
+internal object FertileSoilObjs : ObjReferences() {
+    val spell = find("83_treat_soil")
+}
+
+internal object FertileSoilSeqs : SeqReferences() {
+    val cast = find("quest_lunar_spell_raining_fertile_soil")
+}
+
+internal object FertileSoilSpots : SpotanimReferences() {
+    val spot = find("quest_lunar_spellbook_fertile_soil_spot_anim")
 }

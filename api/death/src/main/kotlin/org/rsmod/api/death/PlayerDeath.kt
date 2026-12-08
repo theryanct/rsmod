@@ -34,12 +34,49 @@ constructor(
 ) {
     private var Player.specialAttackType by intVarp(varps.sa_attack)
 
+    /**
+     * Where a minigame sends its dead instead of Lumbridge (e.g. Castle Wars: the team's respawn
+     * room). Returns null when [player] isn't in that minigame. Asked when the death starts.
+     */
+    public fun interface Respawn {
+        public fun respawn(player: Player): CoordGrid?
+    }
+
+    private val respawns = java.util.concurrent.CopyOnWriteArrayList<Respawn>()
+
+    /**
+     * A death that doesn't happen (e.g. Karamja Elite's daily Fight Cave resurrection): asked when
+     * the death starts; true spares [player], who is restored to full health and stats instead.
+     */
+    public fun interface Reprieve {
+        public fun spare(player: Player): Boolean
+    }
+
+    private val reprieves = java.util.concurrent.CopyOnWriteArrayList<Reprieve>()
+
+    /** Registers a [Reprieve] (content startup); the first that spares the player wins. */
+    public fun registerReprieve(reprieve: Reprieve) {
+        reprieves += reprieve
+    }
+
+    /** Registers a [Respawn] (content startup); the first non-null answer wins. */
+    public fun registerRespawn(respawn: Respawn) {
+        respawns += respawn
+    }
+
     public suspend fun death(access: ProtectedAccess) {
         access.deathSequence()
     }
 
     private suspend fun ProtectedAccess.deathSequence() {
-        val respawn = CoordGrid(0, 50, 50, 21, 18)
+        if (reprieves.any { it.spare(player) }) {
+            combatClearQueue()
+            clearQueue(queues.death)
+            statRestoreAll(statTypes.values)
+            return
+        }
+        val respawn =
+            respawns.firstNotNullOfOrNull { it.respawn(player) } ?: CoordGrid(0, 50, 50, 21, 18)
         val randomRespawn = mapFindSquareLineOfWalk(respawn, minRadius = 0, maxRadius = 2)
         stopAction()
         retribution()
@@ -88,7 +125,12 @@ constructor(
             if (abs(npc.coords.x - centre.x) > 1 || abs(npc.coords.z - centre.z) > 1) continue
             if (npc.visType.op.none { it.equals("Attack", ignoreCase = true) }) continue
             val damage = minOf(random.of(0, max), npc.hitpoints)
-            npc.queueHit(delay = 1, type = HitType.Typeless, damage = damage, modifier = npcHitModifier)
+            npc.queueHit(
+                delay = 1,
+                type = HitType.Typeless,
+                damage = damage,
+                modifier = npcHitModifier,
+            )
         }
     }
 

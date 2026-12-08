@@ -77,10 +77,16 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         if (palace.level == 0 && palace.x == EMIRS_ALTAR_X && palace.z == EMIRS_ALTAR_Z && player.vars[varbits.smite] != 0) {
             diaries.complete(player, DiaryTask.LumbSmiteAltar)
         }
+        // Morytania Hard: "Pray at the Altar of Nature with Piety activated." (the Nature Grotto's altar;
+        // Piety drains, so the points are not full).
+        if (palace.level == 1 && palace.x in GROTTO_X && palace.z in GROTTO_Z && player.vars[varbits.piety] != 0) {
+            diaries.complete(player, DiaryTask.MorytaniaPietyAltar)
+        }
         if (player.prayerLvl >= player.basePrayerLvl) {
             mes("You already have full Prayer points.")
             return
         }
+        val restored = player.basePrayerLvl - player.prayerLvl
         anim(prayer_seqs.human_pray)
         soundSynth(prayer_recharge)
         player.statRestore(stats.prayer)
@@ -108,6 +114,11 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         // 2947,3821: the Chaos Temple's altar, level 38 Wilderness).
         if (at.level == 0 && at.x in CHAOS_TEMPLE_X && at.z in CHAOS_TEMPLE_Z) {
             diaries.complete(player, DiaryTask.WildernessChaosAltar)
+        }
+        // Desert Elite: "Restore at least 85 Prayer points when praying at the Altar in Sophanem."
+        // (Quest Helper DesertElite's contact_high_priest_temple_altar at 3281,2774.)
+        if (restored >= 85 && at.level == 0 && at.x in 3279..3283 && at.z in 2772..2776) {
+            diaries.complete(player, DiaryTask.DesertSophanemPrayer)
         }
         // Morytania Easy: "Restore your prayer points at the nature altar." (the Nature Grotto's
         // altar, Quest Helper 3442,9741,1).

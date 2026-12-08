@@ -18,7 +18,6 @@ import org.rsmod.api.script.onIfOpen
 import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.content.interfaces.bank.configs.bank_components
 import org.rsmod.content.interfaces.bank.configs.bank_comsubs
-import org.rsmod.content.interfaces.bank.configs.bank_constants
 import org.rsmod.content.interfaces.bank.configs.bank_interfaces
 import org.rsmod.content.interfaces.bank.configs.bank_queues
 import org.rsmod.content.interfaces.bank.configs.bank_varbits
@@ -55,7 +54,6 @@ constructor(
 
     private fun Player.onBankOpen() {
         if (!disableIfEvents) {
-            val capacityIncrease = bank_constants.purchasable_capacity
             withdrawCert = false
             setBanksideExtraOps(objTypes)
             setBankIfEvents()
@@ -63,8 +61,8 @@ constructor(
             ifSetText(bank_components.capacity_text, bankCapacity.toString())
             tooltip(
                 this,
-                "Members' capacity: ${bank_constants.default_capacity}<br>" +
-                    "A banker can sell you up to $capacityIncrease more.",
+                // Authored (not Wiki): there is no bank space limit here (Ryan 12-07).
+                "Capacity: $bankCapacity<br>No bank space limit.",
                 bank_components.capacity_container,
                 bank_components.tooltip,
             )

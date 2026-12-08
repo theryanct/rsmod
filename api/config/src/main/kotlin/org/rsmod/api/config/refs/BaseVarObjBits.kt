@@ -13,6 +13,13 @@ object BaseVarObjBits : VarObjBitBuilder() {
             endBit = 13
         }
 
+    /** Custom varobj (65700, world range): 15-bit charges for the powered staves (up to 20,000). */
+    val charges_32767 =
+        build("charges_32767") {
+            startBit = 0
+            endBit = 14
+        }
+
     val tumeken_charges =
         build("tumeken_charges") {
             startBit = 0

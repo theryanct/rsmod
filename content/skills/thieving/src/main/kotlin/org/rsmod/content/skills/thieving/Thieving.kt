@@ -231,6 +231,10 @@ constructor(
             mes("You pick the $name's pocket.")
             giveLoot(pickpocket.loot, pouch)
             statAdvance(stats.thieving, pickpocket.xp * xpMods.get(player, stats.thieving))
+            // Desert Hard: "Knock out and pickpocket a Menaphite Thug." (a pick while it's out)
+            if (knocked != null && name == "menaphite thug") {
+                diaries.complete(player, DiaryTask.DesertMenaphiteThug)
+            }
             // Lumbridge & Draynor Easy: "Pickpocket a man or woman in Lumbridge."
             if ((name == "man" || name == "woman") && inLumbridge()) {
                 diaries.complete(player, DiaryTask.LumbPickpocket)
@@ -249,6 +253,10 @@ constructor(
             if (name == "martin the master gardener") diaries.complete(player, DiaryTask.LumbPickpocketMartin)
             // Western Hard: "Pickpocket a Gnome." (anywhere; the Gnome and Gnome woman rows)
             if (name == "gnome" || name == "gnome woman") diaries.complete(player, DiaryTask.WesternGnomePickpocket)
+            // Ardougne Elite: "Pickpocket a Hero." (anywhere)
+            if (name == "hero") diaries.complete(player, DiaryTask.ArdyPickpocketHero)
+            // Western Provinces Elite: "Pickpocket an Elf." (the Elf rows; elves have their own names)
+            if (pickpocket.title.startsWith("Elf")) diaries.complete(player, DiaryTask.WesternElfPickpocket)
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }

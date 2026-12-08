@@ -558,6 +558,19 @@ sealed class PlaythroughStep {
             get() = "cast $spell on $obj"
     }
 
+    /** A spellbook [spell] (`interface:component`) cast on the [loc] nearest [near] (OpLocT). */
+    class CastOnLoc(
+        val spell: String,
+        val loc: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val options: List<String>,
+        val expectDialogue: Boolean,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "cast $spell on $loc"
+    }
+
     /** Queues [values] on the test RNG (`random.then`), for a roll made mid-run. */
     object ClearPins : PlaythroughStep() {
         override val desc: String = "clear pinned random"
@@ -639,6 +652,12 @@ sealed class PlaythroughStep {
     class ExpectHeard(val text: String, val heard: Boolean) : PlaythroughStep() {
         override val desc: String
             get() = if (heard) "expect heard \"$text\"" else "expect not heard \"$text\""
+    }
+
+    /** Asserts a game message (chatbox, not a dialogue page) of the last few steps contained [text]. */
+    class ExpectMessage(val text: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect message \"$text\""
     }
 }
 
@@ -1039,6 +1058,17 @@ class PlaythroughBuilder {
     }
 
     /** Drops pinned rolls a segment didn't use (so they don't steer later, unrelated rolls). */
+    fun castOnLoc(
+        spell: String,
+        loc: String,
+        near: CoordGrid,
+        radius: Int = DEFAULT_LOC_RADIUS,
+        options: List<String> = emptyList(),
+        expectDialogue: Boolean = false,
+    ) {
+        steps += PlaythroughStep.CastOnLoc(spell, loc, near, radius, options, expectDialogue)
+    }
+
     fun clearPins() {
         steps += PlaythroughStep.ClearPins
     }
@@ -1080,6 +1110,11 @@ class PlaythroughBuilder {
      */
     fun expectHeard(text: String) {
         steps += PlaythroughStep.ExpectHeard(text, heard = true)
+    }
+
+    /** Asserts a recent game message (a `mes`, not a dialogue page) contained [text]. */
+    fun expectMessage(text: String) {
+        steps += PlaythroughStep.ExpectMessage(text)
     }
 
     /** Asserts the previous dialogue step never showed [text] (the other branch). */

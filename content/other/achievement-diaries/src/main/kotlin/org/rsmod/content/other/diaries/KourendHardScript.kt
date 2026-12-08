@@ -112,6 +112,12 @@ constructor(
         if (npc.type.name == WYRM && c.x in 1240..1380 && c.z in 10140..10270) {
             diaries.complete(hero, DiaryTask.KourendWyrm)
         }
+        // Kourend & Kebos Elite: "Defeat Skotizo in the Catacombs of Kourend." (his lair, content/bosses).
+        if (npc.type.internalName == SKOTIZO) diaries.complete(hero, DiaryTask.KourendSkotizo)
+        // Kourend & Kebos Elite: "Kill a Hydra in the Karuulm Slayer Dungeon." (same dungeon bounds)
+        if (npc.type.name == HYDRA && c.x in 1240..1380 && c.z in 10140..10270) {
+            diaries.complete(hero, DiaryTask.KourendHydra)
+        }
     }
 
     companion object {
@@ -125,6 +131,8 @@ constructor(
         const val ARTEFACT_THIEVING = 49
         const val SHAMAN = "Lizardman shaman"
         const val WYRM = "Wyrm"
+        const val HYDRA = "Hydra"
+        const val SKOTIZO = "cata_boss"
 
         /** Transcript:Elise, "Hard tasks completed". */
         internal val KOUREND_HARD_CLAIM by lazy {
@@ -149,6 +157,32 @@ constructor(
                     ),
             )
         }
+        /** Transcript:Elise, "Elite tasks completed". */
+        internal val KOUREND_ELITE_CLAIM by lazy {
+            TierClaim(
+                tier = DiaryTier.Elite,
+                reward = KourendHardObjs.radas_blessing_4,
+                lamp = KourendHardObjs.elite_lamp,
+                claimAsk = "I've completed all of the elite tasks in my Kourend & Kebos Achievement Diary!",
+                previousIncomplete =
+                    "You need to complete all of the easy, medium and hard tasks too before I can reward you for the elite task set.",
+                granted = "I can see that, well done! You've completed all of the tasks in the Kourend & Kebos area! Here's your reward!",
+                claimed =
+                    listOf(
+                        "I've upgraded your Rada's blessing for you. You now have an 8% chance of catching two " +
+                            "fish at once while using the blessing. It also provides unlimited teleports to the " +
+                            "Kourend Woodland and to Mount Karuulm. On",
+                        "top of that, Konar quo Maten will give you 20 Slayer Points per task rather than 18, " +
+                            "you'll be 10% less likely to burn food at the Hosidius City Kitchens, you'll get 10% " +
+                            "more Blood runes when Runecrafting, you'll no",
+                        "longer need to wear heat protection inside the Karuulm Slayer Dungeon, Thirus will give " +
+                            "you 80 free Dynamite per day, Eodan in the Forthos Dungeon will now tan hide for you at " +
+                            "2 times the normal price down",
+                        "from 4 times and the experience provided by the ash sanctifier is increased too, and " +
+                            "finally you'll be more likely to gain higher tiered ores from Blast Mining.",
+                    ),
+            )
+        }
     }
 }
 
@@ -164,4 +198,6 @@ internal object KourendHardNpcs : NpcReferences() {
 internal object KourendHardObjs : ObjReferences() {
     val radas_blessing_3 = find("zeah_blessing_hard")
     val hard_lamp = find("diary_hard_lamp")
+    val radas_blessing_4 = find("zeah_blessing_elite")
+    val elite_lamp = find("diary_elite_lamp")
 }

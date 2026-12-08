@@ -39,6 +39,11 @@ public class AchievementDiaries @Inject constructor() {
             VarPlayerIntMapSetter.set(player, varp, value)
         }
         if (player.vars[region.started] == 0) VarPlayerIntMapSetter.set(player, region.started, 1)
+        // Wiki (Kandarin Elite sharks): "Completing or updating any other task in-between these
+        // steps will reset the progress for this task."
+        if (task != DiaryTask.KandarinFiveSharks && player.vars[DiaryTempVarps.kandarin_sharks] != 0) {
+            VarPlayerIntMapSetter.set(player, DiaryTempVarps.kandarin_sharks, 0)
+        }
         // OSRS game messages (the chat lines RuneLite's diary tracking reads).
         player.mes(
             "Well done! You have completed ${task.tier.article} ${task.tier.label} task in the " +
@@ -51,6 +56,33 @@ public class AchievementDiaries @Inject constructor() {
                     "${region.areaName} area. ${region.claimHint}"
             )
         }
+    }
+
+    /**
+     * Kandarin Elite "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets": a shark
+     * caught in Catherby. Progress is the temp varp kandarin_elite_sharks (not saved; Wiki: any
+     * other task completed in between resets it): caught in bits 0-2, cooked in bits 3-5.
+     */
+    public fun kandarinSharkCaught(player: Player) {
+        if (isDone(player, DiaryTask.KandarinFiveSharks)) return
+        val value = player.vars[DiaryTempVarps.kandarin_sharks]
+        val caught = value and 7
+        if (caught >= SHARKS) return
+        VarPlayerIntMapSetter.set(player, DiaryTempVarps.kandarin_sharks, (value and 7.inv()) or (caught + 1))
+    }
+
+    /** A shark cooked at the Catherby range with the cooking gauntlets worn, after five caught. */
+    public fun kandarinSharkCooked(player: Player) {
+        if (isDone(player, DiaryTask.KandarinFiveSharks)) return
+        val value = player.vars[DiaryTempVarps.kandarin_sharks]
+        if (value and 7 < SHARKS) return
+        val cooked = (value shr 3 and 7) + 1
+        if (cooked >= SHARKS) {
+            VarPlayerIntMapSetter.set(player, DiaryTempVarps.kandarin_sharks, 0)
+            complete(player, DiaryTask.KandarinFiveSharks)
+            return
+        }
+        VarPlayerIntMapSetter.set(player, DiaryTempVarps.kandarin_sharks, (value and 7) or (cooked shl 3))
     }
 
     /**
@@ -95,15 +127,18 @@ public class AchievementDiaries @Inject constructor() {
         return varp to (slot % SLOTS_PER_VARP) * COUNTER_BITS
     }
 
+    private fun slotMask(task: DiaryTask): Int = if (task in WIDE) (1 shl (2 * COUNTER_BITS)) - 1 else COUNTER_MASK
+
     private fun readSlot(player: Player, task: DiaryTask): Int {
         val (varp, shift) = slotOf(task)
-        return (player.vars[varp] ushr shift) and COUNTER_MASK
+        return (player.vars[varp] ushr shift) and slotMask(task)
     }
 
     private fun writeSlot(player: Player, task: DiaryTask, value: Int) {
         val (varp, shift) = slotOf(task)
+        val mask = slotMask(task)
         val old = player.vars[varp]
-        VarPlayerIntMapSetter.set(player, varp, (old and (COUNTER_MASK shl shift).inv()) or (value shl shift))
+        VarPlayerIntMapSetter.set(player, varp, (old and (mask shl shift).inv()) or ((value and mask) shl shift))
     }
 
     /** The one done-check (tab, journal, recount, reward): a varbit task's value reached its target. */
@@ -165,6 +200,9 @@ public class AchievementDiaries @Inject constructor() {
     }
 
     public companion object {
+        /** Kandarin Elite: sharks caught, then cooked. */
+        private const val SHARKS = 5
+
         private const val BITS = 32
         private const val COUNTER_BITS = 4
         private const val COUNTER_MASK = (1 shl COUNTER_BITS) - 1
@@ -209,7 +247,37 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.VarrockChurchYew to 11,
                 // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
                 DiaryTask.LumbAmuletOfPower to 16,
+                // Morytania Hard: mahogany chopped on Mos Le'Harmless, then burnt there (part mask).
+                DiaryTask.MorytaniaMahogany to 20,
+                // Varrock Elite: mahogany planks Plank Made in the Lumber Yard, to 20 (a WIDE
+                // counter: slots 17 and 18), then the rune dart tips smithed (0) and the darts
+                // fletched (1) in Varrock (part mask).
+                DiaryTask.VarrockPlankMake to 17,
+                DiaryTask.VarrockRuneDarts to 19,
+                // Wilderness Hard + Elite (diary_counts3 / diary_counts4).
+                DiaryTask.WildernessThreeBosses to 21,
+                DiaryTask.WildernessDarkCrab to 22,
+                DiaryTask.WildernessRuneScimitar to 23,
+                DiaryTask.WildernessMagicLogs to 24,
+                // Wilderness Elite: Callisto (0), Venenatis (1), Vet'ion (2) killed (part mask; 25-26 are
+                // Kourend Elite / Ardougne Elite on their branches).
+                DiaryTask.WildernessWildyBosses to 27,
+                // Ardougne Elite: the rune crossbow from scratch (part mask: crossbow string spun in
+                // Witchaven, runite limbs smithed in Yanille, yew stock, strung in either; 4 parts).
+                DiaryTask.ArdyRuneCrossbow to 26, // diary_counts4 (21-25: Wilderness Hard/Elite, Kourend Elite)
+                // 21-24: world's Wilderness Hard + Elite branch (diary_counts3 / diary_counts4).
+                // Kourend Elite: an anglerfish caught (0), then cooked in Great Kourend (1) (part mask).
+                DiaryTask.KourendAnglerfish to 25,
             )
+
+        /**
+         * Counted tasks past 15: their slot and the next one hold one 8-bit count (the next slot
+         * is never assigned: it's in [WIDE_HIGH_SLOTS]).
+         */
+        public val WIDE: Set<DiaryTask> = setOf(DiaryTask.VarrockPlankMake)
+
+        /** The high-nibble slots of the [WIDE] counters (taken; never assign them). */
+        public val WIDE_HIGH_SLOTS: Set<Int> = WIDE.map { COUNTED_SLOTS.getValue(it) + 1 }.toSet()
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
         public val RESERVED_SLOTS: Map<Int, String> =
@@ -371,6 +439,15 @@ public enum class DiaryTask(
     ArdyYanillePoh(DiaryRegion.Ardougne, DiaryTier.Hard, 35, "Enter your POH from Yanille."),
     ArdyDragonSqShield(DiaryRegion.Ardougne, DiaryTier.Hard, 36, "Smith a Dragon sq shield in West Ardougne."),
     ArdyDeathRunes(DiaryRegion.Ardougne, DiaryTier.Hard, 37, "Craft some Death runes from Essence."),
+    // Ardougne Elite (Wiki order; QH ArdougneElite ARDOUNGE_ACHIEVEMENT_DIARY2 bits 6-13 = 38-45).
+    ArdyTrawlerManta(DiaryRegion.Ardougne, DiaryTier.Elite, 38, "Catch a Manta ray in the Fishing Trawler and cook it in Port Khazard."),
+    ArdyYanilleLock(DiaryRegion.Ardougne, DiaryTier.Elite, 39, "Picklock the door to the basement of Yanille Agility Dungeon."),
+    ArdyRuneCrossbow(DiaryRegion.Ardougne, DiaryTier.Elite, 40, "Make a rune crossbow yourself from scratch within Witchaven or Yanille."),
+    ArdyPickpocketHero(DiaryRegion.Ardougne, DiaryTier.Elite, 41, "Pickpocket a Hero."),
+    ArdySalveImbue(DiaryRegion.Ardougne, DiaryTier.Elite, 42, "Imbue a Salve amulet at Nightmare Zone, or equip a Salve amulet that was imbued there."),
+    ArdyTorstol(DiaryRegion.Ardougne, DiaryTier.Elite, 43, "Pick some Torstol from the patch north of Ardougne."),
+    ArdyRooftop(DiaryRegion.Ardougne, DiaryTier.Elite, 44, "Complete a lap of Ardougne's rooftop agility course."),
+    ArdyIceBarrage(DiaryRegion.Ardougne, DiaryTier.Elite, 45, "Cast Ice Barrage on another player within Castle Wars."),
     // Lumbridge & Draynor Easy (Wiki order; real bits 1-12 per Quest Helper LumbridgeEasy).
     LumbDraynorAgility(DiaryRegion.Lumbridge, DiaryTier.Easy, 1, "Complete a lap of the Draynor Village agility course."),
     LumbCaveBug(DiaryRegion.Lumbridge, DiaryTier.Easy, 2, "Slay a Cave bug beneath Lumbridge Swamp."),
@@ -409,6 +486,13 @@ public enum class DiaryTask(
     LumbMiningHelmet(DiaryRegion.Lumbridge, DiaryTier.Hard, 33, "Light your mining helmet in the Lumbridge castle basement."),
     LumbSmiteAltar(DiaryRegion.Lumbridge, DiaryTier.Hard, 34, "Recharge your prayer at Emir's Arena with Smite activated."),
     LumbAmuletOfPower(DiaryRegion.Lumbridge, DiaryTier.Hard, 35, "Craft, string and enchant an Amulet of Power in Lumbridge."),
+    // Lumbridge & Draynor Elite (Wiki order; QH LumbridgeElite LUMB_DRAY_ACHIEVEMENT_DIARY2 bits 4-9 = 36-41).
+    LumbRichChest(DiaryRegion.Lumbridge, DiaryTier.Elite, 36, "Steal from a Dorgesh-Kaan rich chest."),
+    LumbGrapplePylon(DiaryRegion.Lumbridge, DiaryTier.Elite, 37, "Grapple across a pylon on the Dorgesh-Kaan Agility Course."),
+    LumbMagicLogsMta(DiaryRegion.Lumbridge, DiaryTier.Elite, 38, "Chop some magic logs at the Mage Training Arena."),
+    LumbAdamantPlatebody(DiaryRegion.Lumbridge, DiaryTier.Elite, 39, "Smith an Adamant platebody down Draynor sewer."),
+    LumbWaterRunes140(DiaryRegion.Lumbridge, DiaryTier.Elite, 40, "Craft 140 or more Water runes simultaneously from Essence without the use of Extracts."),
+    LumbQuestCapeEmote(DiaryRegion.Lumbridge, DiaryTier.Elite, 41, "Perform the Quest cape emote in the Wise Old Man's house."),
     // Varrock Easy (Wiki order; real bits 1-14 per Quest Helper VarrockEasy).
     VarrockThessalia(DiaryRegion.Varrock, DiaryTier.Easy, 1, "Browse Thessalia's store."),
     VarrockAubury(DiaryRegion.Varrock, DiaryTier.Easy, 2, "Have Aubury teleport you to the Essence mine."),
@@ -449,6 +533,12 @@ public enum class DiaryTask(
     VarrockYewRoots(DiaryRegion.Varrock, DiaryTier.Hard, 36, "Collect at least 2 yew roots from the tree patch in Varrock Palace."),
     VarrockSmiteAltar(DiaryRegion.Varrock, DiaryTier.Hard, 37, "Pray at the altar in Varrock palace with Smite active."),
     VarrockObstaclePipe(DiaryRegion.Varrock, DiaryTier.Hard, 38, "Squeeze through the obstacle pipe in Edgeville dungeon."),
+    // Varrock Elite (Wiki order; QH VarrockElite VARROCK_ACHIEVEMENT_DIARY2 bits 7-11 = 39-43).
+    VarrockSuperCombat(DiaryRegion.Varrock, DiaryTier.Elite, 39, "Create a super combat potion in Varrock west bank."),
+    VarrockPlankMake(DiaryRegion.Varrock, DiaryTier.Elite, 40, "Use Lunar magic to make 20 mahogany planks at the Lumberyard."),
+    VarrockSummerPie(DiaryRegion.Varrock, DiaryTier.Elite, 41, "Bake a summer pie in the Cooking Guild."),
+    VarrockRuneDarts(DiaryRegion.Varrock, DiaryTier.Elite, 42, "Smith and fletch ten rune darts within Varrock."),
+    VarrockEarthRunes100(DiaryRegion.Varrock, DiaryTier.Elite, 43, "Craft 100 or more earth runes simultaneously from Essence without the use of Extracts."),
     // Falador Easy (Wiki order; real bits 0-10 per Quest Helper FaladorEasy).
     FaladorCrest(DiaryRegion.Falador, DiaryTier.Easy, 0, "Find out what your family crest is from Sir Renitee."),
     FaladorWall(DiaryRegion.Falador, DiaryTier.Easy, 1, "Climb over the western Falador wall."),
@@ -500,6 +590,13 @@ public enum class DiaryTask(
     FaladorProselyteAltar(DiaryRegion.Falador, DiaryTier.Hard, 34, "Recharge your prayer in the Port Sarim church while wearing full Proselyte."),
     FaladorWarriorsGuild(DiaryRegion.Falador, DiaryTier.Hard, 35, "Enter the Warriors' Guild."),
     FaladorDwarvenHelmet(DiaryRegion.Falador, DiaryTier.Hard, 36, "Equip a dwarven helmet within the dwarven mines."),
+    // Falador Elite (Wiki order; QH FaladorElite FALADOR_ACHIEVEMENT_DIARY2 bits 5-10 = 37-42).
+    FaladorAirRunes(DiaryRegion.Falador, DiaryTier.Elite, 37, "Craft 252 Air Runes simultaneously from Essence without the use of Extracts."),
+    FaladorWhite2h(DiaryRegion.Falador, DiaryTier.Elite, 38, "Purchase a White 2h Sword from Sir Vyvin."),
+    FaladorMagicRoots(DiaryRegion.Falador, DiaryTier.Elite, 39, "Find at least 3 magic roots at once when digging up your magic tree in Falador."),
+    FaladorCapeEmote(DiaryRegion.Falador, DiaryTier.Elite, 40, "Perform a skillcape or quest cape emote at the top of Falador Castle."),
+    FaladorStrangeFloor(DiaryRegion.Falador, DiaryTier.Elite, 41, "Jump over the strange floor in Taverley dungeon."),
+    FaladorSaraBrew(DiaryRegion.Falador, DiaryTier.Elite, 42, "Mix a Saradomin brew in Falador east bank."),
     // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
     // KaramjaEasy); [bit] only orders them (synthetic taskBits).
     KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),
@@ -545,6 +642,13 @@ public enum class DiaryTask(
     KaramjaPalmLeaves(DiaryRegion.Karamja, DiaryTier.Hard, 36, "Collect 5 palm leaves.", target = 5),
     KaramjaDuradel(DiaryRegion.Karamja, DiaryTier.Hard, 37, "Be assigned a Slayer task by the Slayer Master in Shilo Village."),
     KaramjaMetalDragon(DiaryRegion.Karamja, DiaryTier.Hard, 38, "Kill a metal dragon in Brimhaven Dungeon."),
+    // Karamja Elite (Wiki order): real storage is varp atjun_tasks_4 bits 1-5 (Quest Helper
+    // KaramjaElite), read through the custom varbits in DiaryVars; the bit is our order only.
+    KaramjaNatureRunes56(DiaryRegion.Karamja, DiaryTier.Elite, 39, "Craft 56 Nature runes simultaneously from Essence without the use of Extracts."),
+    KaramjaFireCapeMorUlRek(DiaryRegion.Karamja, DiaryTier.Elite, 40, "Equip a Fire Cape or Infernal Cape in Mor Ul Rek."),
+    KaramjaPalmHealth(DiaryRegion.Karamja, DiaryTier.Elite, 41, "Check the health of a palm tree in Brimhaven."),
+    KaramjaAntivenom(DiaryRegion.Karamja, DiaryTier.Elite, 42, "Create an antivenom potion whilst standing in the horse shoe mine."),
+    KaramjaCalquatHealth(DiaryRegion.Karamja, DiaryTier.Elite, 43, "Check the health of your Calquat tree patch."),
     // Kandarin Easy (Wiki order; real bits 1-11 per Quest Helper KandarinEasy).
     KandarinMackerel(DiaryRegion.Kandarin, DiaryTier.Easy, 1, "Catch a Mackerel at Catherby."),
     KandarinCandle(DiaryRegion.Kandarin, DiaryTier.Easy, 2, "Buy a candle from the candle maker in Catherby."),
@@ -584,6 +688,14 @@ public enum class DiaryTask(
     KandarinGraniteBody(DiaryRegion.Kandarin, DiaryTier.Hard, 34, "Purchase and equip a granite body from Barbarian Assault."),
     KandarinFancyStone(DiaryRegion.Kandarin, DiaryTier.Hard, 35, "Have the Seers' estate agent decorate your house with Fancy Stone."),
     KandarinAdamantSpear(DiaryRegion.Kandarin, DiaryTier.Hard, 36, "Smith an Adamant spear at Otto's Grotto."),
+    // Kandarin Elite (Wiki order; real bits KANDARIN_ACHIEVEMENT_DIARY2 5-11 = 37-43, Quest Helper KandarinElite).
+    KandarinBlackboard(DiaryRegion.Kandarin, DiaryTier.Elite, 37, "Read the Blackboard at Barbarian Assault after reaching level 5 in every role."),
+    KandarinDwarfWeed(DiaryRegion.Kandarin, DiaryTier.Elite, 38, "Pick some Dwarf weed from the herb patch at Catherby."),
+    KandarinFiveSharks(DiaryRegion.Kandarin, DiaryTier.Elite, 39, "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets."),
+    KandarinStaminaMix(DiaryRegion.Kandarin, DiaryTier.Elite, 40, "Mix a Stamina Mix on top of the Seers' Village bank."),
+    KandarinRuneHasta(DiaryRegion.Kandarin, DiaryTier.Elite, 41, "Smith a Rune Hasta at Otto's Grotto."),
+    KandarinPyreShip(DiaryRegion.Kandarin, DiaryTier.Elite, 42, "Construct a Pyre ship from Magic Logs."),
+    KandarinCatherbyTeleport(DiaryRegion.Kandarin, DiaryTier.Elite, 43, "Teleport to Catherby."),
     // Fremennik Easy (Wiki order; real bits 1-10 per Quest Helper FremennikEasy).
     FremennikTwitch(DiaryRegion.Fremennik, DiaryTier.Easy, 1, "Catch a Cerulean twitch."),
     FremennikBoots(DiaryRegion.Fremennik, DiaryTier.Easy, 2, "Change your boots at Yrsa's Shoe Store."),
@@ -633,6 +745,25 @@ public enum class DiaryTask(
     WildernessEmblemTrader(DiaryRegion.Wilderness, DiaryTier.Medium, 22, "Talk to the Emblem Trader in Edgeville about emblems."),
     WildernessGoldHelmet(DiaryRegion.Wilderness, DiaryTier.Medium, 23, "Smith a Golden helmet in the Resource Area."),
     WildernessMuddyChest(DiaryRegion.Wilderness, DiaryTier.Medium, 24, "Open the Muddy Chest in the lava maze."),
+    // Wilderness Hard (Wiki order and text; real bits 25-31 and 32-34 per Quest Helper WildernessHard).
+    WildernessGodSpell(DiaryRegion.Wilderness, DiaryTier.Hard, 25, "Cast any of the 3 God spells against another player in the Wilderness."),
+    WildernessAirOrb(DiaryRegion.Wilderness, DiaryTier.Hard, 26, "Charge an Air Orb."),
+    WildernessBlackSalamander(DiaryRegion.Wilderness, DiaryTier.Hard, 27, "Catch a Black Salamander in the Wilderness."),
+    WildernessAddyScimitar(DiaryRegion.Wilderness, DiaryTier.Hard, 28, "Smith an Adamant scimitar in the Resource Area."),
+    WildernessLavaDragon(DiaryRegion.Wilderness, DiaryTier.Hard, 29, "Kill a Lava Dragon."),
+    WildernessChaosElemental(DiaryRegion.Wilderness, DiaryTier.Hard, 30, "Kill the Chaos Elemental."),
+    WildernessThreeBosses(DiaryRegion.Wilderness, DiaryTier.Hard, 31, "Kill the Crazy Arc., Chaos Fanatic & Scorpia."),
+    WildernessTrollShortcut(DiaryRegion.Wilderness, DiaryTier.Hard, 32, "Take the agility shortcut from Trollheim into the Wilderness."),
+    WildernessSpiritualWarrior(DiaryRegion.Wilderness, DiaryTier.Hard, 33, "Kill a Spiritual warrior in the Wilderness Godwars Dungeon."),
+    WildernessLavaEel(DiaryRegion.Wilderness, DiaryTier.Hard, 34, "Fish some Raw Lava Eel in the Wilderness."),
+    // Wilderness Elite (Wiki order and text; real bits 35-43 per Quest Helper WildernessElite).
+    WildernessWildyBosses(DiaryRegion.Wilderness, DiaryTier.Elite, 35, "Kill Callisto, Venenatis & Vet'ion."),
+    WildernessGhorrock(DiaryRegion.Wilderness, DiaryTier.Elite, 37, "Teleport to Ghorrock."),
+    WildernessDarkCrab(DiaryRegion.Wilderness, DiaryTier.Elite, 39, "Fish and Cook a Dark Crab in the Resource Area."),
+    WildernessRuneScimitar(DiaryRegion.Wilderness, DiaryTier.Elite, 40, "Smith a rune scimitar from scratch in the Resource Area."),
+    WildernessRoguesChest(DiaryRegion.Wilderness, DiaryTier.Elite, 41, "Steal from the Rogues' chest."),
+    WildernessSpiritualMage(DiaryRegion.Wilderness, DiaryTier.Elite, 42, "Slay a spiritual mage inside the wilderness Godwars Dungeon."),
+    WildernessMagicLogs(DiaryRegion.Wilderness, DiaryTier.Elite, 43, "Cut and burn some magic logs in the Resource Area."),
     // Morytania Easy (Wiki order; real bits 1-11 per Quest Helper MorytaniaEasy).
     MorytaniaSnelm(DiaryRegion.Morytania, DiaryTier.Easy, 1, "Craft any Snelm from scratch in Morytania."),
     MorytaniaThinSnail(DiaryRegion.Morytania, DiaryTier.Easy, 2, "Cook a thin Snail on the Port Phasmatys range."),
@@ -657,6 +788,24 @@ public enum class DiaryTask(
     MorytaniaFeverSpider(DiaryRegion.Morytania, DiaryTier.Medium, 20, "Kill a Fever Spider on Braindeath Island."),
     MorytaniaEctophial(DiaryRegion.Morytania, DiaryTier.Medium, 21, "Use an ectophial to return to Port Phasmatys."),
     MorytaniaGuthixBalance(DiaryRegion.Morytania, DiaryTier.Medium, 22, "Mix a Guthix Balance potion while in Morytania."),
+    // Morytania Hard (Wiki order and text; real bits 23-30 and 33-34 per Quest Helper MorytaniaHard).
+    MorytaniaKharyrll(DiaryRegion.Morytania, DiaryTier.Hard, 23, "Enter the Kharyrll Portal in your POH."),
+    MorytaniaAdvancedSpikes(DiaryRegion.Morytania, DiaryTier.Hard, 24, "Climb up the advanced spike chain within Slayer Tower."),
+    MorytaniaWatermelon(DiaryRegion.Morytania, DiaryTier.Hard, 25, "Harvest some Watermelon from the Allotment patch on Harmony Island."),
+    MorytaniaMahogany(DiaryRegion.Morytania, DiaryTier.Hard, 26, "Chop and burn some mahogany logs on Mos Le'Harmless."),
+    MorytaniaTempleTrek(DiaryRegion.Morytania, DiaryTier.Hard, 27, "Complete a temple trek with a hard companion."),
+    MorytaniaCaveHorror(DiaryRegion.Morytania, DiaryTier.Hard, 28, "Kill a Cave Horror."),
+    MorytaniaBittercap(DiaryRegion.Morytania, DiaryTier.Hard, 29, "Harvest some Bittercap Mushrooms from the patch in Canifis."),
+    MorytaniaPietyAltar(DiaryRegion.Morytania, DiaryTier.Hard, 30, "Pray at the Altar of Nature with Piety activated."),
+    MorytaniaSalveBridge(DiaryRegion.Morytania, DiaryTier.Hard, 33, "Use the shortcut to get to the bridge over the Salve."),
+    MorytaniaAbandonedMithril(DiaryRegion.Morytania, DiaryTier.Hard, 34, "Mine some Mithril ore in the Abandoned Mine."),
+    // Morytania Elite (Wiki order and text; real bits 35-40 per Quest Helper MorytaniaElite).
+    MorytaniaBareHandShark(DiaryRegion.Morytania, DiaryTier.Elite, 35, "Catch a shark in Burgh de Rott with your bare hands."),
+    MorytaniaCremateShade(DiaryRegion.Morytania, DiaryTier.Elite, 36, "Cremate any Shade remains on a Magic or Redwood pyre."),
+    MorytaniaFertilizeHerb(DiaryRegion.Morytania, DiaryTier.Elite, 37, "Fertilize the Morytania herb patch using Lunar Magic."),
+    MorytaniaBlackDhideBody(DiaryRegion.Morytania, DiaryTier.Elite, 38, "Craft a Black dragonhide body in Canifis bank."),
+    MorytaniaAbyssalDemon(DiaryRegion.Morytania, DiaryTier.Elite, 39, "Kill an Abyssal demon in the Slayer Tower."),
+    MorytaniaBarrowsSet(DiaryRegion.Morytania, DiaryTier.Elite, 40, "Loot the Barrows chest while wearing any complete barrows set."),
     // Desert Easy (Wiki order; real bits 1-11 per Quest Helper DesertEasy).
     DesertWarbler(DiaryRegion.Desert, DiaryTier.Easy, 1, "Catch a Golden Warbler."),
     DesertClay(DiaryRegion.Desert, DiaryTier.Easy, 2, "Mine 5 clay in the north-eastern desert."),
@@ -683,6 +832,27 @@ public enum class DiaryTask(
     DesertPollnivneachTablet(DiaryRegion.Desert, DiaryTier.Medium, 22, "Teleport to Pollnivneach with a redirected teleport to house tablet."),
     DesertUzerTeak(DiaryRegion.Desert, DiaryTier.Medium, 23, "Chop some Teak Logs near Uzer."),
 
+    // Desert Hard (Wiki order and text; real bits 24-33 per Quest Helper DesertHard).
+    DesertMenaphiteThug(DiaryRegion.Desert, DiaryTier.Hard, 24, "Knock out and pickpocket a Menaphite Thug."),
+    DesertGranite(DiaryRegion.Desert, DiaryTier.Hard, 25, "Mine some Granite."),
+    DesertHumidify(DiaryRegion.Desert, DiaryTier.Hard, 26, "Refill your waterskins in the Desert using Lunar magic."),
+    DesertKalphiteQueen(DiaryRegion.Desert, DiaryTier.Hard, 27, "Kill the Kalphite Queen."),
+    DesertPollnivneachRooftop(DiaryRegion.Desert, DiaryTier.Hard, 28, "Complete a lap of the Pollnivneach agility course."),
+    DesertDustDevil(DiaryRegion.Desert, DiaryTier.Hard, 29, "Slay a Dust Devil in the desert cave with a Slayer helmet equipped."),
+    DesertAncientMagicks(DiaryRegion.Desert, DiaryTier.Hard, 30, "Activate Ancient Magicks at the altar in the Jaldraocht Pyramid."),
+    DesertLocustRider(DiaryRegion.Desert, DiaryTier.Hard, 31, "Defeat a Locust Rider with Keris."),
+    DesertNardahYew(DiaryRegion.Desert, DiaryTier.Hard, 32, "Burn some yew logs on the Nardah Mayor's balcony."),
+    DesertNardahPlatebody(DiaryRegion.Desert, DiaryTier.Hard, 33, "Create a Mithril Platebody in Nardah."),
+
+    // Desert Elite (Wiki order; real bits: varp desert_achievement_diary2 bits 2, 4-8 per Quest
+    // Helper DesertElite).
+    DesertWildPie(DiaryRegion.Desert, DiaryTier.Elite, 34, "Bake a wild pie at the Nardah Clay Oven."),
+    DesertIceBarrage(DiaryRegion.Desert, DiaryTier.Elite, 36, "Cast Ice Barrage against a foe in the Desert."),
+    DesertDragonDarts(DiaryRegion.Desert, DiaryTier.Elite, 37, "Fletch some Dragon darts at the Bedabin Camp."),
+    DesertKqHead(DiaryRegion.Desert, DiaryTier.Elite, 38, "Speak to the KQ head in your POH."),
+    DesertGrandGoldChest(DiaryRegion.Desert, DiaryTier.Elite, 39, "Steal from the Grand Gold Chest in the final room of Pyramid Plunder."),
+    DesertSophanemPrayer(DiaryRegion.Desert, DiaryTier.Elite, 40, "Restore at least 85 Prayer points when praying at the Altar in Sophanem."),
+
     // Fremennik Medium (Wiki order; real bits 11-20, no 16, per Quest Helper FremennikMedium).
     FremennikBrineRat(DiaryRegion.Fremennik, DiaryTier.Medium, 11, "Slay a Brine rat."),
     FremennikSnowyEagle(DiaryRegion.Fremennik, DiaryTier.Medium, 12, "Travel to the Snowy Hunter Area via Eagle."),
@@ -703,6 +873,14 @@ public enum class DiaryTask(
     FremennikMiscSupport(DiaryRegion.Fremennik, DiaryTier.Hard, 28, "Obtain 100% support from your kingdom subjects."),
     FremennikWaterbirthTeleport(DiaryRegion.Fremennik, DiaryTier.Hard, 29, "Teleport to Waterbirth Island."),
     FremennikFreeBlastFurnace(DiaryRegion.Fremennik, DiaryTier.Hard, 30, "Obtain the Blast Furnace Foreman's permission to use the Blast Furnace for free."),
+    // Fremennik Elite (Wiki order; Quest Helper FremennikElite: FREMENNIK_ACHIEVEMENT_DIARY bit 31,
+    // then FREMENNIK_ACHIEVEMENT_DIARY2 bits 0-4 = 32-36).
+    FremennikDagannothKings(DiaryRegion.Fremennik, DiaryTier.Elite, 31, "Kill each of the Dagannoth Kings."),
+    FremennikAstralRunes(DiaryRegion.Fremennik, DiaryTier.Elite, 32, "Craft 56 astral runes simultaneously from Essence without the use of Extracts."),
+    FremennikDragonstoneAmulet(DiaryRegion.Fremennik, DiaryTier.Elite, 33, "Create a dragonstone amulet in the Neitiznot furnace."),
+    FremennikRellekkaRooftop(DiaryRegion.Fremennik, DiaryTier.Elite, 34, "Complete a lap of the Rellekka agility course."),
+    FremennikGodWarsGenerals(DiaryRegion.Fremennik, DiaryTier.Elite, 35, "Kill the generals of Armadyl, Bandos, Saradomin and Zamorak in the God Wars Dungeon."),
+    FremennikSpiritualMage(DiaryRegion.Fremennik, DiaryTier.Elite, 36, "Slay a Spiritual mage within the Godwars Dungeon."),
 
     // Western Provinces Medium (Wiki order and text; real bits 12-24 per Quest Helper WesternMedium).
     WesternGnomeShortcut(DiaryRegion.Western, DiaryTier.Medium, 12, "Take the agility shortcut from the Grand Tree to Otto's Grotto."),
@@ -756,7 +934,24 @@ public enum class DiaryTask(
     KourendXericHeart(DiaryRegion.Kourend, DiaryTier.Hard, 32, "Teleport to Xeric's Heart using Xeric's Talisman."),
     KourendArtefact(DiaryRegion.Kourend, DiaryTier.Hard, 33, "Deliver an artefact to Captain Khaled."),
     KourendWyrm(DiaryRegion.Kourend, DiaryTier.Hard, 34, "Kill a Wyrm in the Karuulm Slayer Dungeon."),
-    KourendMonsterExamine(DiaryRegion.Kourend, DiaryTier.Hard, 35, "Cast Monster Examine on a Troll south of Mount Quidamortem.");
+    KourendMonsterExamine(DiaryRegion.Kourend, DiaryTier.Hard, 35, "Cast Monster Examine on a Troll south of Mount Quidamortem."),
+    // Kourend & Kebos Elite (Wiki order and text; real bits per Quest Helper KourendElite: _DIARY2 4-11).
+    KourendBloodRune(DiaryRegion.Kourend, DiaryTier.Elite, 36, "Craft one or more Blood runes from Dark essence."),
+    KourendRedwood(DiaryRegion.Kourend, DiaryTier.Elite, 37, "Chop some Redwood logs."),
+    KourendSkotizo(DiaryRegion.Kourend, DiaryTier.Elite, 38, "Defeat Skotizo in the Catacombs of Kourend."),
+    KourendAnglerfish(DiaryRegion.Kourend, DiaryTier.Elite, 39, "Catch an Anglerfish and cook it whilst in Great Kourend."),
+    KourendHydra(DiaryRegion.Kourend, DiaryTier.Elite, 40, "Kill a Hydra in the Karuulm Slayer Dungeon."),
+    KourendApeTablet(DiaryRegion.Kourend, DiaryTier.Elite, 41, "Create an Ape Atoll teleport tablet."),
+    KourendRaid(DiaryRegion.Kourend, DiaryTier.Elite, 42, "Complete a Raid in the Chambers of Xeric."),
+    KourendBattlestaff(DiaryRegion.Kourend, DiaryTier.Elite, 43, "Create your own Battlestaff from scratch within the Farming Guild."),
+    // Western Provinces Elite (Wiki order and text; Quest Helper WesternElite: _DIARY2 6-9, 12-14).
+    WesternMagicLongbow(DiaryRegion.Western, DiaryTier.Elite, 38, "Fletch a Magic Longbow in Tirannwn."),
+    WesternThermy(DiaryRegion.Western, DiaryTier.Elite, 39, "Kill the Thermonuclear Smoke Devil."),
+    WesternPrissyScilla(DiaryRegion.Western, DiaryTier.Elite, 40, "Have Prissy Scilla protect your Magic tree."),
+    WesternAdvancedShortcut(DiaryRegion.Western, DiaryTier.Elite, 41, "Use the Elven overpass advanced cliffside shortcut."),
+    WesternVoidSet(DiaryRegion.Western, DiaryTier.Elite, 44, "Equip any complete void set."),
+    WesternChompyHat1000(DiaryRegion.Western, DiaryTier.Elite, 45, "Claim a Chompy bird hat from Rantz after registering at least 1,000 kills."),
+    WesternElfPickpocket(DiaryRegion.Western, DiaryTier.Elite, 46, "Pickpocket an Elf.");
 
     public companion object {
         public fun of(region: DiaryRegion, tier: DiaryTier): List<DiaryTask> =

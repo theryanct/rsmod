@@ -49,3 +49,16 @@
 10227	Climb-down	1961	4392	3	1961	4392	2		1	dagexp_ladder33
 53252	Climb	2547	3748	0	2547	3744	0	85 agility	1	dagannoth_waterbirth_rock_climb_agility_shortcut_bottom
 53254	Climb	2547	3745	0	2547	3749	0	85 agility	1	dagannoth_waterbirth_rock_climb_agility_shortcut_top
+#
+# Soul Wars portals (Wiki "Soul Wars Portal", "Portal (Isle of Souls)"): Edgeville's portal (3082,3473 in
+# our map; Wiki pin 3083,3474) to Nomad's camp in the lobby, and the lobby portal (2205,2857; pin
+# 2205,2858) back to Edgeville. Its "Enter" asks where in OSRS; here it takes Edgeville. The Ferox
+# Enclave ends are left out for now. Both portals are 3x3: Edgeville's landing is just north of it.
+40474	Enter	3082	3473	0	2207	2858	0		1	soul_wars_edgeville_portal
+40476	Enter	2205	2857	0	3082	3476	0		1	soul_wars_leave_soulwars_portal
+40476	Edgeville	2205	2857	0	3082	3476	0		1	soul_wars_leave_soulwars_portal
+# Well of Voyage cave <-> Isafdar (Wiki "Underground Pass (dungeon)": climb down the well in Iban's rebuilt temple, "Head
+# west and exit the cave"). Cache: regicide_voyage_temple_exit 4007 "Leave" at 2312,9623, regicide_voyage_temple_entrance
+# 4006 "Enter" at 2313,3215. Landing tiles authored from the cache map's open tiles beside each.
+4007	Leave	2312	9623	0	2312	3213	0		2	Cave exit
+4006	Enter	2313	3215	0	2315	9624	0		2	Cave entrance

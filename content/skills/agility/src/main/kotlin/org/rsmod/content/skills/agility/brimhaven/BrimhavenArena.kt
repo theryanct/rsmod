@@ -482,11 +482,15 @@ constructor(
         val medClaimed = diaries.claimed(player, region, DiaryTier.Medium)
         val hardDone = diaries.tierComplete(player, region, DiaryTier.Hard)
         val hardClaimed = diaries.claimed(player, region, DiaryTier.Hard)
+        val eliteDone = diaries.tierComplete(player, region, DiaryTier.Elite)
+        val eliteClaimed = diaries.claimed(player, region, DiaryTier.Elite)
         val tier =
             when {
                 easyDone && !easyClaimed -> DiaryTier.Easy
                 medDone && !medClaimed -> DiaryTier.Medium
                 hardDone && !hardClaimed && medClaimed -> DiaryTier.Hard
+                eliteDone && !eliteClaimed && hardClaimed -> DiaryTier.Elite
+                eliteClaimed -> DiaryTier.Elite
                 hardClaimed -> DiaryTier.Hard
                 medClaimed -> DiaryTier.Medium
                 easyClaimed -> DiaryTier.Easy
@@ -495,8 +499,10 @@ constructor(
         val claimed = diaries.claimed(player, region, tier)
         val medium = tier == DiaryTier.Medium
         val hard = tier == DiaryTier.Hard
+        val elite = tier == DiaryTier.Elite
         val gloves =
             when (tier) {
+                DiaryTier.Elite -> BrimhavenObjs.karamja_gloves_4
                 DiaryTier.Hard -> BrimhavenObjs.karamja_gloves_3
                 DiaryTier.Medium -> BrimhavenObjs.karamja_gloves_2
                 else -> BrimhavenObjs.karamja_gloves_1
@@ -506,6 +512,14 @@ constructor(
             chatPlayer(neutral, "I have a question about my Achievement Diary.")
             if (claimed) {
                 chatPlayer(quiz, "Can I have another set of Karamja gloves?")
+            } else if (elite) {
+                chatPlayer(happy, "I've done all the elite tasks in my Karamja Achievement Diary.")
+                chatNpc(
+                    happy,
+                    "Arr, that be an incredible achievement, so it be! I suppose ye'll be wanting yer reward " +
+                        "upgraded again.",
+                )
+                chatPlayer(happy, "Yes please.")
             } else if (hard) {
                 chatPlayer(happy, "I've done all the hard tasks in my Karamja Achievement Diary.")
                 chatNpc(happy, "Arr, so ye have. I s'pose ye'll be wantin' yer reward upgraded again!")
@@ -531,13 +545,30 @@ constructor(
             }
             val lamp =
                 when (tier) {
+                    DiaryTier.Elite -> BrimhavenObjs.diary_elite_lamp
                     DiaryTier.Hard -> BrimhavenObjs.karamja_hard_lamp
                     DiaryTier.Medium -> BrimhavenObjs.karamja_med_lamp
                     else -> BrimhavenObjs.karamja_easy_lamp
                 }
             access.invAdd(access.inv, lamp)
             diaries.setClaimed(player, region, tier)
-            if (hard) {
+            if (elite) {
+                // Transcript:Pirate Jackie the Fruit, "After completing elite tier".
+                chatNpc(
+                    happy,
+                    "The enchantment on these 'ere Karamja gloves be the ultimate symbol of yer exhaustive " +
+                        "explorin'. Ye'll now get double TokKul from the Fight Cave, Inferno an' TzHaar-Ket-Rak's " +
+                        "Challenges.",
+                )
+                chatNpc(
+                    happy,
+                    "Ye'll have a chance for double tickets in our Agility Arena 'ere. Ye can resurrect in the " +
+                        "Fight Cave once per day, an' even enter some places fer free.",
+                )
+                chatNpc(happy, "I can make the metal dragons under Brimhaven give ye bars as banknotes too, if ye likes.")
+                chatNpc(happy, "Ye can have that lamp too.")
+                chatPlayer(happy, "Wow, thanks!")
+            } else if (hard) {
                 chatNpc(
                     happy,
                     "The enchantment on these 'ere Karamja gloves be a symbol of yer exhaustive " +

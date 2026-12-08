@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(projects.api.pluginCommons)
+    implementation(projects.api.death)
     implementation(projects.api.npc)
     // Boss specs (content/bosses/specs/*.toml) are parsed with Jackson TOML.
     implementation(projects.api.parsers.toml)

@@ -95,6 +95,53 @@ constructor(
         if (!diaries.isDone(player, task)) mes("Achievement Diary Stage Task - Current stage: ${part + 1}.")
     }
 
+    /**
+     * Ardougne Elite: "Make a rune crossbow yourself from scratch within Witchaven or Yanille." Parts
+     * 2-3 of the 4-part mask (a counted slot holds 4 bits): the yew stock and the strung crossbow,
+     * each in Witchaven or Yanille (Quest Helper ArdougneElite's zones). Crafting spins the string
+     * (part 0) and Smithing the limbs (part 1); the unstrung assembly between is not located.
+     */
+    private fun ProtectedAccess.ardougneRuneCrossbowStep(product: String) {
+        val part =
+            when (product) {
+                "xbows_crossbow_stock_yew" -> 2
+                "xbows_crossbow_runite" -> 3
+                else -> return
+            }
+        val c = player.coords
+        val yanille = c.x in 2540..2619 && c.z in 3075..3109
+        val witchaven = c.x in 2728..2736 && c.z in 3273..3280
+        if (c.level != 0 || !(yanille || witchaven)) return
+        diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = part, parts = 4)
+    }
+
+    /**
+     * Varrock Elite: "Smith and fletch ten rune darts within Varrock." Part 1: ten rune darts (one
+     * fletch makes up to ten) fletched in Varrock (authored bounds 3175-3290 x 3380-3510, as
+     * Varrock Hard's yews) after the tips were smithed there (Smithing, part 0).
+     */
+    private fun ProtectedAccess.varrockRuneDartStep(product: String) {
+        if (product != "rune_dart") return
+        val c = player.coords
+        if (c.level != 0 || c.x !in 3175..3290 || c.z !in 3380..3510) return
+        val task = DiaryTask.VarrockRuneDarts
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 == 0) return
+        if (invTotal(inv, obj("rune_dart")) < RUNE_DARTS) return
+        diaries.progressPart(player, task, part = 1, parts = 2)
+    }
+
+    /**
+     * Kourend Elite: "Create your own Battlestaff from scratch within the Farming Guild." A
+     * battlestaff fletched inside the guild (celastrus bark only grows in its patch). Authored
+     * bounds: north of the main door (1248,3723) to the guild's walls, 1220-1278 x 3724-3770.
+     */
+    private fun ProtectedAccess.farmingGuildBattlestaff(product: String) {
+        if (product != "battlestaff") return
+        val c = player.coords
+        if (c.x !in 1220..1278 || c.z !in 3724..3770) return
+        diaries.complete(player, DiaryTask.KourendBattlestaff)
+    }
+
     private fun Recipe.trigger(): Pair<String, String> =
         when (kind) {
             Kind.Knife -> KNIFE to materials[0].obj
@@ -252,7 +299,11 @@ constructor(
             diaries.complete(player, DiaryTask.KandarinMapleShortbow)
         }
         seersYewLongbowStep(recipe.product)
+        farmingGuildBattlestaff(recipe.product)
+        ardougneRuneCrossbowStep(recipe.product)
         invAdd(inv, product, made)
+        // After the add: the ten darts are counted from the inventory (CI 48015455934).
+        varrockRuneDartStep(recipe.product)
         statAdvance(stats.fletching, xp * xpMods.get(player, stats.fletching))
         spam("You make ${if (made > 1) "$made x " else ""}${productName(recipe)}.")
         // Western Provinces Easy: "Fletch an Oak Shortbow in the Gnome Stronghold." (Quest Helper
@@ -260,6 +311,16 @@ constructor(
         val c = player.coords
         if (recipe.product == OAK_SHORTBOW && c.x in 2376..2498 && c.z in 3391..3523) {
             diaries.complete(player, DiaryTask.WesternOakShortbow)
+        }
+        // Desert Elite: "Fletch some Dragon darts at the Bedabin Camp." (Quest Helper DesertElite's
+        // bed zone, 3163-3181 x 3024-3049.)
+        if (recipe.product == "dragon_dart" && c.level == 0 && c.x in 3163..3181 && c.z in 3024..3049) {
+            diaries.complete(player, DiaryTask.DesertDragonDarts)
+        }
+        // Western Provinces Elite: "Fletch a Magic Longbow in Tirannwn." (Quest Helper's tirannwn zone,
+        // 2142-2317 x 3032-3272)
+        if (recipe.product == "magic_longbow" && c.x in 2142..2317 && c.z in 3032..3272) {
+            diaries.complete(player, DiaryTask.WesternMagicLongbow)
         }
 
         val remaining = job.remaining - 1
@@ -297,6 +358,8 @@ constructor(
     private data class FletchJob(val recipe: Recipe, val remaining: Int)
 
     private companion object {
+        /** Varrock Elite's "ten rune darts". */
+        const val RUNE_DARTS = 10
         const val KNIFE = "knife"
         const val CHISEL = "chisel"
         const val BRUTAL_PREFIX = "zogre_brutal_"

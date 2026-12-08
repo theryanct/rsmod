@@ -86,5 +86,7 @@ internal object VarpBuilds : VarpBuilder() {
         build("barrows_run")
         // Chatbox public/private/trade filters (world 65831): org.rsmod.api.player.social.ChatFilters.
         build("chat_filters")
+        // Valuable drop notification threshold (world 65832): Feature.LootDropNotifications.
+        build("loot_notify_value")
     }
 }

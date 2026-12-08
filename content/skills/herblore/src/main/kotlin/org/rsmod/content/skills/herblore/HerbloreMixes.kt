@@ -3,6 +3,8 @@ package org.rsmod.content.skills.herblore
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
@@ -17,6 +19,7 @@ import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -33,7 +36,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class HerbloreMixes
 @Inject
-constructor(private val xpMods: XpModifiers, private val objTypes: ObjTypeList) : PluginScript() {
+constructor(
+    private val xpMods: XpModifiers,
+    private val objTypes: ObjTypeList,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         for (mix in HerbloreData.doseMixes) {
             val secondary = HerbloreObjs.byName.getValue(mix.secondary)
@@ -106,7 +113,12 @@ constructor(private val xpMods: XpModifiers, private val objTypes: ObjTypeList) 
         anim(HerbloreSeqs.mix)
         statAdvance(stats.herblore, ANTI_VENOM_XP_PER_DOSE * doses * xpMods.get(player, stats.herblore))
         mes("You mix the scales into the antidote and make an anti-venom potion.")
+        // Karamja Elite: "Create an antivenom potion whilst standing in the horse shoe mine."
+        if (inHorseshoeMine(player.coords)) diaries.complete(player, DiaryTask.KaramjaAntivenom)
     }
+
+    /** Quest Helper KaramjaElite's horse-shoe-mine zone (2731,3222 - 2736,3227). */
+    private fun inHorseshoeMine(c: CoordGrid): Boolean = c.level == 0 && c.x in 2731..2736 && c.z in 3222..3227
 
     private fun ProtectedAccess.antiVenomPlus(herb: ObjType) {
         if (player.herbloreLvl < ANTI_VENOM_PLUS_LEVEL) {
@@ -154,6 +166,10 @@ constructor(private val xpMods: XpModifiers, private val objTypes: ObjTypeList) 
         anim(HerbloreSeqs.mix)
         statAdvance(stats.herblore, SUPER_COMBAT_XP * xpMods.get(player, stats.herblore))
         mes("You mix the ingredients to make a super combat potion.")
+        // Varrock Elite: "Create a super combat potion in Varrock west bank." (Quest Helper
+        // VarrockElite's bank zone, 3179-3191 x 3432-3448).
+        val c = player.coords
+        if (c.level == 0 && c.x in 3179..3191 && c.z in 3432..3448) diaries.complete(player, DiaryTask.VarrockSuperCombat)
     }
 
     private fun ProtectedAccess.stamina(doses: Int, energy: ObjType, product: ObjType) {

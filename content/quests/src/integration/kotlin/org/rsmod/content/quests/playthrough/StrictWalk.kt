@@ -139,6 +139,10 @@ internal class StrictWalker(
         }
     }
 
+    /** Whether [coords]' zone already holds its real collision and locs (copied by [loadZone]). */
+    fun isLoaded(coords: CoordGrid): Boolean =
+        ZoneKey.fromAbsolute(coords.x, coords.z, coords.level).packed in loaded
+
     /** Copies zone (x, z, level)'s real collision and locs into the test world (once). */
     fun loadZone(x: Int, z: Int, level: Int) {
         if (x < 0 || z < 0) return

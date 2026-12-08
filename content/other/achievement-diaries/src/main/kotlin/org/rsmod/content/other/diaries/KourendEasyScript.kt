@@ -79,7 +79,7 @@ constructor(
     private val logger = InlineLogger()
     private val elise by lazy {
         // Kourend Medium's claim: KourendMediumScript.
-        val medium = listOf(KourendMediumScript.KOUREND_MEDIUM_CLAIM, KourendHardScript.KOUREND_HARD_CLAIM)
+        val medium = listOf(KourendMediumScript.KOUREND_MEDIUM_CLAIM, KourendHardScript.KOUREND_HARD_CLAIM, KourendHardScript.KOUREND_ELITE_CLAIM)
         DiaryTaskmaster(diaries, ELISE, KourendObjs.radas_blessing_1, KourendObjs.easy_lamp, medium)
     }
 

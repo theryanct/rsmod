@@ -17,6 +17,7 @@ import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHIL
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.clocktower.ClockTower.Companion.CLOCK_TOWER
 import org.rsmod.content.quests.coldwar.ColdWar.Companion.COLD_WAR
+import org.rsmod.content.quests.contact.Contact.Companion.CONTACT
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.corsaircurse.CorsairCurse.Companion.CORSAIR_CURSE
 import org.rsmod.content.quests.crabquest.CrabQuest.Companion.CRAB_QUEST
@@ -25,6 +26,7 @@ import org.rsmod.content.quests.fenkenstrain.CreatureOfFenkenstrain.Companion.CR
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair.Companion.DEPTHS_OF_DESPAIR
+import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
@@ -47,6 +49,7 @@ import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.forgettabletale.ForgettableTale.Companion.FORGETTABLE_TALE
 import org.rsmod.content.quests.forsakentower.ForsakenTower.Companion.THE_FORSAKEN_TOWER
+import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNIK_ISLES
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.gardenofdeath.GardenOfDeath.Companion.GARDEN_OF_DEATH
 import org.rsmod.content.quests.gardenoftranquillity.GARDEN_OF_TRANQUILLITY
@@ -69,6 +72,7 @@ import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Compan
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
 import org.rsmod.content.quests.learningtheropes.LearningTheRopes.Companion.LEARNING_THE_ROPES
+import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
 import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
@@ -126,6 +130,7 @@ import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE
 import org.rsmod.content.quests.tribaltotem.TribalTotem.Companion.TRIBAL_TOTEM
 import org.rsmod.content.quests.trollromance.TrollRomance.Companion.TROLL_ROMANCE
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
+import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.content.quests.wanted.Wanted.Companion.WANTED
@@ -161,6 +166,7 @@ public object BuiltQuests {
             CLIENT_OF_KOUREND,
             CLOCK_TOWER,
             COLD_WAR,
+            CONTACT,
             COOKS_ASSISTANT,
             CORSAIR_CURSE,
             CREATURE_OF_FENKENSTRAIN,
@@ -169,6 +175,7 @@ public object BuiltQuests {
             DEATH_PLATEAU,
             DEMON_SLAYER,
             DEPTHS_OF_DESPAIR,
+            DESERT_TREASURE,
             DIG_SITE,
             DORICS_QUEST,
             DRAGON_SLAYER,
@@ -191,6 +198,7 @@ public object BuiltQuests {
             FISHING_CONTEST,
             FORGETTABLE_TALE,
             THE_FORSAKEN_TOWER,
+            FREMENNIK_ISLES,
             FREMENNIK_TRIALS,
             GARDEN_OF_DEATH,
             GARDEN_OF_TRANQUILLITY,
@@ -213,6 +221,7 @@ public object BuiltQuests {
             JUNGLE_POTION,
             KNIGHTS_SWORD,
             LEARNING_THE_ROPES,
+            LEGENDS_QUEST,
             LOST_CITY,
             MAGE_ARENA_I,
             MERLINS_CRYSTAL,
@@ -271,6 +280,7 @@ public object BuiltQuests {
             TROLL_ROMANCE,
             TROLL_STRONGHOLD,
             UNDERGROUND_PASS,
+            REGICIDE,
             VAMPYRE_SLAYER,
             WANTED,
             WATCHTOWER,

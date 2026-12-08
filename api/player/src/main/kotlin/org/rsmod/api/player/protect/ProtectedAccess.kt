@@ -33,6 +33,7 @@ import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.combatClearQueue
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.events.StatAdvanced
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
@@ -1037,6 +1038,24 @@ public class ProtectedAccess(
         inv: Inventory = this.inv,
     ): Boolean {
         return player.invAddOrDrop(repo, obj, count, coords = coords, inv = inv)
+    }
+
+    /**
+     * [invAddOrDrop] for a reward that the collection log counts (a chest, a casket, a reward NPC:
+     * anything outside the npc drop pipeline and shops). Publishes [CollectionLogObtained] for the
+     * full [count], whether it went into [inv] or onto the floor (Ryan 12-07: the Barrows chest's
+     * armour never reached the log).
+     */
+    public fun invAddOrDropLogged(
+        repo: ObjRepository,
+        obj: ObjType,
+        count: Int = 1,
+        coords: CoordGrid = this.coords,
+        inv: Inventory = this.inv,
+    ): Boolean {
+        val added = invAddOrDrop(repo, obj, count, coords, inv)
+        publish(CollectionLogObtained(player, obj.id, count))
+        return added
     }
 
     public fun invDel(

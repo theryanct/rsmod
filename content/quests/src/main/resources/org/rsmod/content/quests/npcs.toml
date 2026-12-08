@@ -3181,3 +3181,74 @@ coords = '0_45_51_52_23'
 [[spawn]]
 npc = 'dttd_zanik_cellar'
 coords = '0_50_150_12_20'
+
+# Desert Treasure I: Asgarnia Smith on the Bedabin road (QH 3177,3043; multinpc on dt2).
+[[spawn]]
+npc = 'fourdiamonds_indiana'
+coords = '0_49_47_41_35'
+
+# Desert Treasure I: Fareed in the Smoke Dungeon, behind his gate (QH 3315,9375).
+[[spawn]]
+npc = 'firediamond_firewarrior'
+coords = '0_51_146_51_31'
+
+# Desert Treasure I: Damis in the Shadow Dungeon (QH 2745,5115; seen with a ring of visibility).
+[[spawn]]
+npc = 'fd_damis_normal'
+coords = '0_42_79_57_59'
+
+# Desert Treasure I: the frozen troll mother (QH 2826,3812,2), Kamil (QH 2863,3757) and the freed parents back at the ice gate (multinpcs, shown from fd_icewarrior_subquest 4).
+[[spawn]]
+npc = 'troll_block_2'
+coords = '2_44_59_10_36'
+
+[[spawn]]
+npc = 'icediamond_icewarrior'
+coords = '0_44_58_47_45'
+
+[[spawn]]
+npc = 'troll_frozen_1'
+coords = '0_44_58_18_28'
+
+[[spawn]]
+npc = 'troll_frozen_2'
+coords = '0_44_58_18_30'
+
+# Desert Treasure I: Azzanadra in the Jaldraocht temple (QH 3232,9317; multinpc, shown at quest state 13-14).
+[[spawn]]
+npc = 'azzanadra'
+coords = '0_50_145_32_37'
+
+# Contact!: the cellar guards under Jex's temple (multinpcs on contact_people_vis, shown from
+# state 40) and Osman outside Sophanem (multinpc on contact, shown at 70/80). Approximate.
+[[spawn]]
+npc = 'contact_guard_male_01_multi'
+coords = '0_43_80_13_12'
+
+[[spawn]]
+npc = 'contact_guard_female_01_multi'
+coords = '0_43_80_16_12'
+
+[[spawn]]
+npc = 'contact_osman_desert_multi'
+coords = '0_51_43_21_60'
+# Regicide: Lord Iorwerth in his camp (Quest Helper 2203,3255; multinpc base).
+[[spawn]]
+npc = 'lord_iorwerth'
+coords = '0_34_50_27_55'
+
+# Regicide: the Elf Tracker (Quest Helper 2258,3148; multinpc base, hidden after stage 12).
+[[spawn]]
+npc = 'regicide_old_camp_tracker'
+coords = '0_35_49_18_12'
+
+# Regicide: Idris, west of the cave out of the Underground Pass (authored: the Wiki has him appear
+# as the player runs west through the forest).
+[[spawn]]
+npc = 'regicide_good_elf1'
+coords = '0_35_50_55_20'
+
+# Regicide: the Tyras guard by the catapult (Quest Helper 2183,3185; multinpc base).
+[[spawn]]
+npc = 'regicide_tyras_lazy_guard'
+coords = '0_34_49_7_49'

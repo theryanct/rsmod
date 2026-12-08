@@ -125,13 +125,13 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 idle(3)
                 standAt(HAM_INSIDE, teleport = true)
                 idle(4)
-                expectNpc("dttd_zanik_follower", near = HAM_INSIDE, radius = 8) // bisect: through the trapdoor
+                expectNpc("dttd_zanik_follower_ham", near = HAM_INSIDE, radius = 8) // bisect: through the trapdoor
                 hop(HAM_INSIDE, NEAR_JOHANHUS)
                 // Zanik walks after the hops (a follower within 10 tiles walks, not teleports); Johanhus
                 // only takes the quest line with her within 8 (zanikInHideout).
                 idle(6)
                 expectNotHeard("Zanik has gone back to the Lumbridge Castle cellar.")
-                expectNpc("dttd_zanik_follower", near = NEAR_JOHANHUS, radius = 8)
+                expectNpc("dttd_zanik_follower_ham", near = NEAR_JOHANHUS, radius = 8)
                 talk("favour_johanhus_ulsbrecht", at = JOHANHUS, options = listOf("Are you planning to do anything about the cave goblins?"))
                 expectVarbit("dttd_tour_ham_johanhus", 1)
                 standAt(BY_DEACON, teleport = true, expectDialogue = true)

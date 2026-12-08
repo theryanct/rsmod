@@ -254,6 +254,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_anchovies && c.x in 3264..3327 && c.z in 3136..3199) {
                 diaries.complete(player, DiaryTask.LumbAnchovies)
             }
+            // Morytania Elite: "Catch a shark in Burgh de Rott with your bare hands." (the
+            // 0_54_49_memberfish spots, map square 54_49).
+            if (method == FishingMethod.BarehandShark && catch.fish == fishing_objs.raw_shark && c.x in 3456..3519 && c.z in 3136..3199) {
+                diaries.complete(player, DiaryTask.MorytaniaBareHandShark)
+            }
             // Lumbridge & Draynor Medium: "Catch some Salmon in Lumbridge." (authored bounds: the
             // River Lum rod spots east of the castle, 3225-3250 x 3230-3260).
             if (catch.fish == fishing_objs.raw_salmon && c.x in 3225..3250 && c.z in 3230..3260) {
@@ -268,6 +273,11 @@ constructor(
             // spots, 2836-2861 x 3420-3436).
             if (catch.fish == fishing_objs.raw_mackerel && c.x in 2830..2866 && c.z in 3416..3440) {
                 diaries.complete(player, DiaryTask.KandarinMackerel)
+            }
+            // Kandarin Elite: "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets."
+            // Step 1, five caught (Quest Helper KandarinElite's catherby zone, 2801-2864 x 3416-3457).
+            if (catch.fish == fishing_objs.raw_shark && c.level == 0 && c.x in 2801..2864 && c.z in 3416..3457) {
+                diaries.kandarinSharkCaught(player)
             }
             // Ardougne Medium: "Catch any fish on the Fishing Platform." (authored bounds: the
             // platform, 2760-2800 x 3268-3300, surface).
@@ -298,8 +308,27 @@ constructor(
             if (catch.fish == fishing_objs.raw_trout && c.x in 1255..1285 && c.z in 3695..3720) {
                 diaries.complete(player, DiaryTask.KourendTrout)
             }
+            // Kourend & Kebos Elite: "Catch an Anglerfish and cook it whilst in Great Kourend." Step 1:
+            // the catch (Piscarilius has the only spots; Cooking does step 2).
+            if (catch.fish == fishing_objs.raw_anglerfish) {
+                val angler = DiaryTask.KourendAnglerfish
+                if (!diaries.isDone(player, angler) && diaries.progressOf(player, angler) and 1 == 0) {
+                    diaries.progressPart(player, angler, part = 0, parts = 2)
+                    mes("Achievement Diary Stage Task - Current stage: 1.")
+                }
+            }
             // Karamja Medium: "Catch a karambwan."
             if (catch.fish == fishing_objs.raw_karambwan) diaries.complete(player, DiaryTask.KaramjaKarambwan)
+            // Wilderness Hard: "Fish some Raw Lava Eel in the Wilderness." (the Lava Maze spot;
+            // surface x 2944-3391 z 3520-3967).
+            if (catch.fish == fishing_objs.raw_lava_eel && c.x in 2944..3391 && c.z in 3520..3967) {
+                diaries.complete(player, DiaryTask.WildernessLavaEel)
+            }
+            // Wilderness Elite: "Fish and Cook a Dark Crab in the Resource Area." Step 1: caught in
+            // the Resource Area (3174-3196 x 3923-3945; Cooking does step 2).
+            if (catch.fish == fishing_objs.raw_dark_crab && c.level == 0 && c.x in 3174..3196 && c.z in 3923..3945) {
+                diaries.progressPart(player, DiaryTask.WildernessDarkCrab, part = 0, parts = 2)
+            }
             advanceLesson(method)
             return
         }

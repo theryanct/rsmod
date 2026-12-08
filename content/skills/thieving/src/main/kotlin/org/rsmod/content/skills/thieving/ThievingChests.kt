@@ -106,12 +106,16 @@ constructor(
         mes("You steal from the chest.")
         // Ardougne Hard: "Steal from a chest in Ardougne Castle." (trapchest5, the castle's first floor).
         if (ARDOUGNE_CASTLE_CHEST in chest.locs) diaries.complete(player, DiaryTask.ArdyCastleChest)
+        // Lumbridge & Draynor Elite: "Steal from a Dorgesh-Kaan rich chest."
+        if ("dorgesh_rich_chest_closed" in chest.locs) diaries.complete(player, DiaryTask.LumbRichChest)
         // Kandarin Medium: "Steal from the chest in Hemenster." (Wiki "Chest (steel arrowtips)":
         // the pickchest3 at 2639,3424)
         val at = loc.coords
         if ("pickchest3" in chest.locs && at.x in 2630..2650 && at.z in 3415..3435) {
             diaries.complete(player, DiaryTask.KandarinHemensterChest)
         }
+        // Wilderness Elite: "Steal from the Rogues' chest."
+        if ("wilderness_rogue_chest" in chest.locs) diaries.complete(player, DiaryTask.WildernessRoguesChest)
     }
 
 

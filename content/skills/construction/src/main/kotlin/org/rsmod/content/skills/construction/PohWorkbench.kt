@@ -75,7 +75,12 @@ constructor(private val locTypes: LocTypeList, private val xpMods: XpModifiers) 
             mes("You need a hammer and a saw to make a flatpack.") // Authored (not Wiki).
             return
         }
-        val materials = furniture.materials.map { (name, count) -> ConstructionObjs.byName.getValue(name) to count }
+        // A material may name alternatives ("a|b", Construction): the first one carried is used.
+        val materials =
+            furniture.materials.map { (name, count) ->
+                val options = name.split('|').map { ConstructionObjs.byName.getValue(it) }
+                (options.firstOrNull { invTotal(inv, it) >= count } ?: options.first()) to count
+            }
         if (materials.any { (obj, count) -> invTotal(inv, obj) < count } || nails() < furniture.nails) {
             mes("You don't have the materials to make that.") // Authored (not Wiki).
             return

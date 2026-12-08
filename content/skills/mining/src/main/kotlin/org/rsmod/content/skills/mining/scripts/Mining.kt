@@ -172,6 +172,13 @@ constructor(
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3315 && c.z in 3260..3325) {
             diaries.complete(player, DiaryTask.LumbIron)
         }
+        // Morytania Hard: "Mine some Mithril ore in the Abandoned Mine." (Quest Helper MorytaniaHard
+        // hauntedMine1 / hauntedMine2 zones).
+        val abandonedMine = c.level == 0 &&
+            ((c.x in 3400..3439 && c.z in 9614..9662) || (c.x in 2767..2817 && c.z in 4405..4556))
+        if (ore.isType(mining_objs.mithril_ore) && abandonedMine) {
+            diaries.complete(player, DiaryTask.MorytaniaAbandonedMithril)
+        }
         // Kandarin Medium: "Mine some coal near the coal trucks." (the coal rocks at 2574-2590 x
         // 3474-3485 by the trucks at 2574-2615 x 3487-3498, and their approach tiles)
         if (ore.isType(mining_objs.coal) && c.level == 0 && c.x in 2570..2594 && c.z in 3470..3489) {
@@ -237,6 +244,15 @@ constructor(
         // Wilderness Medium: "Mine some Mithril ore in the wilderness." (same bounds).
         if (ore.isType(mining_objs.mithril_ore) && wild) {
             diaries.complete(player, DiaryTask.WildernessMithril)
+        }
+        // Wilderness Elite rune scimitar "from scratch" (Smithing's runeScimitarStep): its first
+        // step, runite mined in the Resource Area (3174-3196 x 3923-3945).
+        val task = DiaryTask.WildernessRuneScimitar
+        if (ore.isType(mining_objs.runite_ore) && c.level == 0 && c.x in 3174..3196 && c.z in 3923..3945 &&
+            !diaries.isDone(player, task) && diaries.progressOf(player, task) and 1 == 0
+        ) {
+            diaries.progressPart(player, task, part = 0, parts = 3)
+            mes("Achievement Diary Stage Task - Current stage: 1.")
         }
         // Desert Easy: "Mine 5 clay in the north-eastern desert." (the Wiki links the Uzer mine;
         // Quest Helper's rocks at 3420,3163; authored bounds around them).

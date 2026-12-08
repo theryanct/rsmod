@@ -1,0 +1,15 @@
+# Generated from the OSRS Wiki page "Transcript:Amrod" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello there.
+1	line	Amrod	Adventurer.
+1	line	Player	What do you do?
+1	line	Amrod	I'm a trader of sorts, but only to those who don't ask too many questions.
+1	line	Player	Interesting, what do you offer?
+1	line	Amrod	I can give you crystal shards in return for crystal seeds.
+1	option	Yes.
+2	action	Chatbox trade interface opens for crystal seed exchanging.
+1	option	No.
+2	line	Player	I'll pass, maybe another time.
+2	action	end
+0	section	Trading in enhanced weapon seed
+1	box	You trade in your Enhanced crystal weapon seed for 1500 crystal shards.

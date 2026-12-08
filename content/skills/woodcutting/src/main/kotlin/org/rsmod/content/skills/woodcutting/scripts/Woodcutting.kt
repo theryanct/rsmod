@@ -178,6 +178,11 @@ constructor(
             if (product.internalName == "yew_logs" && c.x in VARROCK_X && c.z in VARROCK_Z && c.level == 0) {
                 diaries.progressPart(player, DiaryTask.VarrockChurchYew, 0, parts = 2)
             }
+            // Lumbridge & Draynor Elite: "Chop some magic logs at the Mage Training Arena." (its two
+            // magic trees, 3356,3311 and 3368,3311; authored bounds 3340-3385 x 3290-3330)
+            if (product.internalName == "magic_logs" && c.level == 0 && c.x in 3340..3385 && c.z in 3290..3330) {
+                diaries.complete(player, DiaryTask.LumbMagicLogsMta)
+            }
             // Lumbridge & Draynor Medium: "Chop some willow logs in Draynor Village." (authored
             // bounds: the village and its willows south of the bank, 3075-3110 x 3220-3290).
             if (product.internalName == "willow_logs" && c.x in 3075..3110 && c.z in 3220..3290) {
@@ -189,11 +194,16 @@ constructor(
                 diaries.complete(player, DiaryTask.DesertUzerTeak)
             }
             apeTeakStep(product.id)
+            // Morytania Medium: "Obtain some Bark from a Hollow tree." (any hollow tree: bark only
+            // comes from them.)
+            if (product.internalName == "hollow_bark") diaries.complete(player, DiaryTask.MorytaniaHollowBark)
             // Kourend & Kebos Medium: "Chop some Mahogany logs north of the Farming Guild." (the
             // cache's two mahoganytree placements there, 1235,3772 and 1239,3769; authored margin).
             if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {
                 diaries.complete(player, DiaryTask.KourendMahogany)
             }
+            // Kourend & Kebos Elite: "Chop some Redwood logs." (the Woodcutting Guild's redwoods)
+            if (product.internalName == "redwood_logs") diaries.complete(player, DiaryTask.KourendRedwood)
             // Karamja Medium: "Cut a log from a teak tree." / "... a mahogany tree." (the Hardwood
             // Grove or the Kharazi Jungle; authored bounds: Karamja, 2740-2970 x 2880-3230).
             if (c.x in 2740..2970 && c.z in 2880..3230) {
@@ -201,6 +211,8 @@ constructor(
                 if (product.id == HardwoodObjs.mahogany_logs.id) diaries.complete(player, DiaryTask.KaramjaMahogany)
             }
             apeMahoganyStep(product.id)
+            resourceAreaMagicStep(product.id)
+            mosMahoganyStep(product.id)
             seersYewStep(product.id)
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
@@ -269,6 +281,33 @@ constructor(
         val c = player.coords
         if (logs != objs.teak_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
         val task = DiaryTask.WesternApeTeak
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    /**
+     * Wilderness Elite: "Cut and burn some magic logs in the Resource Area." Step 1, magic logs
+     * cut in the Resource Area (3174-3196 x 3923-3945); Firemaking does step 2.
+     */
+    private fun ProtectedAccess.resourceAreaMagicStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.magic_logs.id || c.level != 0 || c.x !in 3174..3196 || c.z !in 3923..3945) return
+        val task = DiaryTask.WildernessMagicLogs
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    /**
+     * Morytania Hard: "Chop and burn some mahogany logs on Mos Le'Harmless." Step 1, mahogany cut on
+     * the island (Quest Helper MorytaniaHard's mos zone, 3642-3855 x 2924-3077, levels 0-1); burning
+     * mahogany there (Firemaking) completes it.
+     */
+    private fun ProtectedAccess.mosMahoganyStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.mahogany_logs.id || c.level !in 0..1 || c.x !in 3642..3855 || c.z !in 2924..3077) return
+        val task = DiaryTask.MorytaniaMahogany
         if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
         diaries.progressPart(player, task, part = 0, parts = 2)
         mes("Achievement Diary Stage Task - Current stage: 1.")

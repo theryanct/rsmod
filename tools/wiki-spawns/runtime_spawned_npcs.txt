@@ -4,6 +4,8 @@ canoeing_bullrush
 canoeing_bullrush_leaf
 canoeing_scenery_1
 canoeing_scenery_2
+contact_maisa  # Contact!: the shown child of the world-spawned multinpc contact_maisa_multi
+contact_osman_cave_instance  # Contact!: Osman in the chasm after the Giant Scarab (ContactDungeon)
 corscurs_navigator_combat
 count_draynor
 delrith
@@ -32,3 +34,9 @@ lost_tribe_sigmund_ham_there  # multinpc child of the spawned lost_tribe_sigmund
 dttd_delivery_dwarf_there  # multinpc child of the spawned dttd_delivery_dwarf (dttd_main 7-9)
 dttd_zanik_follower_showdown  # Followers.start in Death to the Dorgeshuun (the water mill cellar)
 dttd_maze_guide_there  # Dartog: multinpc child of the spawned dttd_maze_guide (dttd_main 13)
+gujuo  # summoned by the bullroarer in Legends' Quest
+nezikchened  # rises from Ungadulu when the binding book is used (Legends' Quest)
+echned_zekin  # rises from the source when a boulder is pushed (Legends' Quest)
+viyeldi  # the blue hat's spirit, summoned by picking it up (Legends' Quest)
+castlewars_barricade_saradomin  # Castle Wars: set up from a barricade item during a game
+castlewars_barricade_zamorak  # Castle Wars: set up from a barricade item during a game

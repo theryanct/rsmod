@@ -245,8 +245,30 @@ constructor(
         if (altar.key == "mind" && essence * perEssence >= FALADOR_HARD_MIND_RUNES) {
             diaries.complete(player, DiaryTask.FaladorMindRunes)
         }
+        // Varrock Elite: "Craft 100 or more earth runes simultaneously from Essence without the use of
+        // Extracts."
+        if (altar.key == "earth" && essence * perEssence >= VARROCK_ELITE_EARTH_RUNES) {
+            diaries.complete(player, DiaryTask.VarrockEarthRunes100)
+        }
+        // Falador Elite: "Craft 252 Air Runes simultaneously from Essence without the use of Extracts."
+        if (altar.key == "air" && essence * perEssence >= FALADOR_ELITE_AIR_RUNES) {
+            diaries.complete(player, DiaryTask.FaladorAirRunes)
+        }
+        // Lumbridge & Draynor Elite: "Craft 140 or more Water runes simultaneously from Essence
+        // without the use of Extracts."
+        if (altar.key == "water" && essence * perEssence >= LUMB_ELITE_WATER_RUNES) {
+            diaries.complete(player, DiaryTask.LumbWaterRunes140)
+        }
         // Karamja Hard: "Craft some nature runes from Essence."
         if (altar.key == "nature") diaries.complete(player, DiaryTask.KaramjaNatureRunes)
+        // Karamja Elite: "Craft 56 Nature runes simultaneously from Essence without the use of Extracts."
+        if (altar.key == "nature" && essence * perEssence >= KARAMJA_ELITE_NATURE_RUNES) {
+            diaries.complete(player, DiaryTask.KaramjaNatureRunes56)
+        }
+        // Fremennik Elite: "Craft 56 astral runes simultaneously from Essence without the use of Extracts."
+        if (altar.key == "astral" && essence * perEssence >= FREMENNIK_ELITE_ASTRAL_RUNES) {
+            diaries.complete(player, DiaryTask.FremennikAstralRunes)
+        }
     }
 
     /**
@@ -436,4 +458,9 @@ private const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
 
 /** Falador Hard: mind runes crafted in one bind (Wiki). */
 private const val FALADOR_HARD_MIND_RUNES = 140
+private const val VARROCK_ELITE_EARTH_RUNES = 100
+private const val FALADOR_ELITE_AIR_RUNES = 252
+private const val LUMB_ELITE_WATER_RUNES = 140
 private const val LUMBRIDGE_HARD_COSMIC_RUNES = 56
+private const val KARAMJA_ELITE_NATURE_RUNES = 56
+private const val FREMENNIK_ELITE_ASTRAL_RUNES = 56

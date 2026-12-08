@@ -32,7 +32,6 @@ import org.rsmod.content.interfaces.bank.alwaysPlacehold
 import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.content.interfaces.bank.configs.bank_components
 import org.rsmod.content.interfaces.bank.configs.bank_comsubs
-import org.rsmod.content.interfaces.bank.configs.bank_constants
 import org.rsmod.content.interfaces.bank.configs.bank_enums
 import org.rsmod.content.interfaces.bank.configs.bank_objs
 import org.rsmod.content.interfaces.bank.configs.bank_queues
@@ -57,6 +56,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.inv.InvTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.obj.isType
@@ -85,6 +85,7 @@ constructor(
     private val wornBonuses: WornBonuses,
     private val weaponSpeeds: WeaponSpeeds,
     private val enumResolver: EnumTypeMapResolver,
+    private val invTypes: InvTypeList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onPlayerLogin { player.setDefaultCapacity() }
@@ -1227,9 +1228,15 @@ constructor(
         }
     }
 
+    /**
+     * No bank space limit (Ryan 12-07): every character gets the whole bank inv, the most the
+     * client's bank layer can show (the cache inv size; the item layer's tab-divider comsubs sit
+     * right after it, so it can't grow). Older characters on 800 / bought space are raised.
+     */
     private fun Player.setDefaultCapacity() {
-        if (bankCapacity == 0) {
-            bankCapacity = bank_constants.default_capacity
+        val max = invTypes[invs.bank].size
+        if (bankCapacity < max) {
+            bankCapacity = max
         }
     }
 }

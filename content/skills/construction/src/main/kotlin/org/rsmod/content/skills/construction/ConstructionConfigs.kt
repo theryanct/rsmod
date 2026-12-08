@@ -50,7 +50,7 @@ internal object ConstructionObjs : ObjReferences() {
     val house_tab = find("poh_tablet_teleporttohouse")
 
     val byName: Map<String, ObjType> =
-        (ConstructionData.options.flatMap { o -> o.materials.map { it.first } + o.icon } +
+        (ConstructionData.options.flatMap { o -> o.materials.flatMap { it.first.split('|') } + o.icon } +
                 ConstructionData.nails)
             .distinct()
             .associateWith { find(it) }

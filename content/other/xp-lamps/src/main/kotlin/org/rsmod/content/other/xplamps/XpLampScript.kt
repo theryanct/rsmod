@@ -145,6 +145,10 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 Lamp(LampObjs.atjun_easy_lamp) { 1_000.0 },
                 // Karamja Medium's own lamp (Wiki "Karamja Diary"): 5,000 XP in a skill of level 30+.
                 Lamp(LampObjs.atjun_med_lamp, minLevel = 30) { 5_000.0 },
+                // Karamja Hard's own lamp (Wiki "Karamja Diary"): 10,000 XP in a skill of level 40+.
+                Lamp(LampObjs.atjun_hard_lamp, minLevel = 40) { 10_000.0 },
+                // Antique lamp (elite): every diary's elite reward, 50,000 XP, skill 70+ (Wiki).
+                Lamp(LampObjs.diary_elite_lamp, minLevel = 70) { 50_000.0 },
                 // Antique lamp (Varrock Museum): Historian Minas's for telling him about Shield of
                 // Arrav, Merlin's Crystal or Making History, 1,000 XP in a skill of level 20+.
                 Lamp(LampObjs.vm_reward_arrav, minLevel = 20) { 1_000.0 },
@@ -216,6 +220,8 @@ internal object LampObjs : ObjReferences() {
     val diary_hard_lamp = find("diary_hard_lamp")
     val atjun_easy_lamp = find("atjun_easy_lamp")
     val atjun_med_lamp = find("atjun_med_lamp")
+    val atjun_hard_lamp = find("atjun_hard_lamp")
+    val diary_elite_lamp = find("diary_elite_lamp")
     val vm_reward_arrav = find("vm_reward_arrav")
     val vm_reward_merlin = find("vm_reward_merlin")
     val vm_reward_history = find("vm_reward_history")

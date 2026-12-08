@@ -378,6 +378,19 @@ public object Bosses {
                         "Step out of the sticky web: it drains your prayer and run energy.",
                     ),
             ),
+            BossDef(
+                index = 34,
+                display = "Skotizo",
+                kcName = "skotizo",
+                npcs = listOf("cata_boss"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Skotizo melees in reach and casts magic from range: Protect from Magic away from him.",
+                        "Awakened altars on the four walls shield him (25% each); a charged Arclight disables one in a hit.",
+                        "Below a third of his health he raises three demon spawns.",
+                    ),
+            ),
         )
 }
 

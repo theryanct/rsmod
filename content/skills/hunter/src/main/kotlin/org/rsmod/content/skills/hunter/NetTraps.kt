@@ -129,6 +129,8 @@ constructor(
         if (trap.creature == Salamander.Orange) diaries.complete(player, DiaryTask.DesertOrangeSalamander)
         // Ardougne Hard: "Catch a Red Salamander."
         if (trap.creature == Salamander.Red) diaries.complete(player, DiaryTask.ArdyRedSalamander)
+        // Wilderness Hard: "Catch a Black Salamander in the Wilderness." (they only live there).
+        if (trap.creature == Salamander.Black) diaries.complete(player, DiaryTask.WildernessBlackSalamander)
     }
 
     private suspend fun ProtectedAccess.dismantle(loc: BoundLocInfo) {
