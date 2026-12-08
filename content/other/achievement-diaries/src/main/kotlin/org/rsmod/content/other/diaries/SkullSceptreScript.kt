@@ -53,6 +53,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val random: GameRandom,
     private val diaries: AchievementDiaries,
+    private val events: org.rsmod.events.EventBus,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -93,6 +94,8 @@ constructor(
         val piece = PIECES[npc.type.internalName] ?: return
         if (random.of(1, PIECE_CHANCE) != 1) return
         objRepo.add(piece, npc.coords, constants.lootdrop_duration, hero, 1)
+        // A drop outside the npc drop pipeline: logged here, as the drop table's are.
+        events.publish(org.rsmod.api.player.events.CollectionLogObtained(hero, piece.id))
     }
 
     /* Assembly */

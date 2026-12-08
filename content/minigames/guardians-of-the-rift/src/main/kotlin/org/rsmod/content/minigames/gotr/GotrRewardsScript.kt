@@ -19,6 +19,7 @@ import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.api.type.symbols.name.NameMapping
@@ -245,8 +246,8 @@ constructor(
             give(dyes[random.of(dyes.size)], 1)
         }
         if (random.of(PET_ODDS) == 0) {
-            give(GotrRewardObjs.abyssal_protector, 1)
-            mes("You have a funny feeling like you're being followed.")
+            // The pets module awards it (follower or backpack, owned flag, collection log, message).
+            queue(GotrRewardQueues.pet_award, 1, "abyssal_protector")
         }
     }
 
@@ -311,6 +312,11 @@ constructor(
     }
 }
 
+/** The pets module's award queue (pets_award, arg = pet key in pets.tsv). */
+internal object GotrRewardQueues : QueueReferences() {
+    val pet_award = find("pets_award")
+}
+
 internal object GotrRewardLocs : LocReferences() {
     val reward_rift = find("gotr_reward_rift")
 }
@@ -331,7 +337,6 @@ internal object GotrRewardObjs : ObjReferences() {
     val red_dye = find("abyssal_red_dye")
     val green_dye = find("abyssal_green_dye")
     val blue_dye = find("abyssal_blue_dye")
-    val abyssal_protector = find("abyssalpet")
     val blood_essence = find("blood_essence_inactive")
     val lamp = find("macro_genilamp")
     val tarnished_locket = find("gotr_tarnished_locket")

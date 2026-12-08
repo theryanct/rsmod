@@ -7,6 +7,7 @@ import kotlin.math.abs
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.ClueDrops
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.poison.applyPoison
@@ -675,7 +676,9 @@ constructor(
     }
 
     private fun ProtectedAccess.give(obj: ObjType, count: Int) {
-        if (count > 0) invAddOrDrop(objRepo, obj, count)
+        if (count <= 0) return
+        invAddOrDrop(objRepo, obj, count)
+        publish(CollectionLogObtained(player, objTypes[obj].id, count))
     }
 
     private fun ProtectedAccess.roll(table: List<Drop>) {

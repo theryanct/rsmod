@@ -32,3 +32,12 @@ boss	abyssal_orphan	abyssalsire_pet	abyssalsire_pet	2560	abyssalsire_sire_apocal
 boss	pet_dark_core	corepet	core_pet	5000	corp_beast
 boss	ikkle_hydra	hydrapet	hydra_pet	3000	hydraboss,hydraboss_2,hydraboss_3,hydraboss_4,hydraboss_finaldeath,hydraboss_p1_transition,hydraboss_p2_transition,hydraboss_p3_transition
 boss	moo	cowbosspet	cowboss_pet	1000	cowboss
+reward	pet_penance_queen	penancepet	penance_pet
+reward	lil_creator	soulwarspet_blue	soulwars_pet_blue
+reward	tzrek_jad	jad_pet	jadpet
+reward	jal_nib_rek	infernopet	inferno_pet
+reward	phoenix	phoenixpet	phoenix_pet
+reward	youngllef	gauntletpet	gauntlet_pet
+reward	smol_heredit	solhereditpet	solheredit_pet
+reward	tiny_tempor	temporosspet	tempoross_pet
+reward	abyssal_protector	abyssalpet	abyssal_pet

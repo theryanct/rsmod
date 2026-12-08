@@ -30,8 +30,8 @@ private val logger = InlineLogger()
  * Swap/Insert button (bank) and on the inventory tab button (inventory; see BankAnywhereScript).
  *
  * The bank is laid out into the 9 tabs by category (rules in `sort/bank_sort_rules.tsv`), with
- * coins and anything unmatched in the main tab. Empty categories are skipped, since bank tabs
- * can't have gaps. Worn items are never touched.
+ * coins and anything unmatched in the main tab. Empty categories are skipped, since bank tabs can't
+ * have gaps. Worn items are never touched.
  */
 class BankSortScript
 @Inject
@@ -138,6 +138,8 @@ constructor(
             tradeable = type.stockmarket,
             level = level,
             setName = setNames[type.id],
+            internalName = type.internalName,
+            category = type.category,
         )
     }
 

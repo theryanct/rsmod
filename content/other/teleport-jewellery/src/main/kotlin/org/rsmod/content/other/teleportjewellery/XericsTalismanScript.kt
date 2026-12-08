@@ -38,7 +38,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Kourend & Kebos Hard: "Teleport to Xeric's Heart using Xeric's Talisman."
  */
-class XericsTalismanScript @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
+class XericsTalismanScript @Inject constructor(private val diaries: AchievementDiaries) :
+    PluginScript() {
     private var ProtectedAccess.charges by intVarp(XericVarps.charges)
 
     override fun ScriptContext.startup() {
@@ -68,7 +69,9 @@ class XericsTalismanScript @Inject constructor(private val diaries: AchievementD
         invDel(inv, XericObjs.fang, fangs)
         charges += fangs
         swapTalisman(inv, XericObjs.inert.id, XericObjs.charged)
-        mes("You add $fangs lizardman fangs to your talisman. It now has $charges charges.") // Authored (not Wiki).
+        mes(
+            "You add $fangs lizardman fangs to your talisman. It now has $charges charges."
+        ) // Authored (not Wiki).
     }
 
     private fun ProtectedAccess.check() {
@@ -88,17 +91,18 @@ class XericsTalismanScript @Inject constructor(private val diaries: AchievementD
         mes("You remove $fangs lizardman fangs from your talisman.") // Authored (not Wiki).
     }
 
+    /**
+     * Rub: the real menu interface (187), as the mounted talisman uses (RuneLite's teleport plugins
+     * read its title), not chat options: those only fit five lines, which dropped Xeric's Honour.
+     */
     private suspend fun ProtectedAccess.rub(worn: Boolean) {
-        val choices = DESTS.map { it.label to it } + ("Nothing." to null)
         val picked =
-            choice5(
-                choices[0].first, choices[0].second, choices[1].first, choices[1].second,
-                choices[2].first, choices[2].second, choices[3].first, choices[3].second,
-                choices[4].first, choices[4].second,
-                title = "Where would you like to teleport to?",
+            menu(
+                JewelleryBoxScript.XERIC_MENU_TITLE,
+                hotkeys = true,
+                choices = DESTS.map { it.label },
             )
-        ifClose()
-        val dest = picked as? JewelleryDest ?: return
+        val dest = DESTS.getOrNull(picked) ?: return
         teleport(dest, worn)
     }
 

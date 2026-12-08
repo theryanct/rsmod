@@ -1,7 +1,10 @@
 package org.rsmod.content.interfaces.collection
 
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.inv.InvReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 
 internal object CollectionLogInvs : InvReferences() {
@@ -48,4 +51,33 @@ internal object CollectionLogVarps : VarpReferences() {
 
     /** The three lines, in client order (varps 2048, 2941, 2942). */
     val kill_count_lines = listOf(category_count, category_count2, category_count3)
+
+    /**
+     * Server varp (65834), one-time login fixes by stage: 1 once the b166 sync's tradeable grants
+     * were removed, 2 once Ryan's pre-fix Barrows chest was granted.
+     */
+    val sync_cleanup = find("clog_sync_cleanup")
+}
+
+internal object CollectionLogVarpBuilds : VarpBuilder() {
+    init {
+        build("clog_sync_cleanup")
+    }
+}
+
+internal object CollectionLogVarBits : VarBitReferences() {
+    /**
+     * All Settings "new collection log item" (11959), a bitfield: cs2 5188/5189 toggle bit 0 (chat
+     * message, setting 85) and bit 1 (popup, setting 171).
+     */
+    val option_new_item = find("option_collection_new_item")
+}
+
+internal object CollectionLogInterfaces : InterfaceReferences() {
+    /** The popup toast; cs2 notification_display_init (3343) fills its title and text. */
+    val notification = find("notification_display")
+}
+
+internal object CollectionLogTargets : ComponentReferences() {
+    val notifications = find("toplevel_osrs_stretch:notifications")
 }
