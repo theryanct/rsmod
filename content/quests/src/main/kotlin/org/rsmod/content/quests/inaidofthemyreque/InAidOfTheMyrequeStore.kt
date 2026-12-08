@@ -20,6 +20,8 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.AUREL_ASKED
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.BANK_WALL_FIXED
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.BOOTH_FIXED
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.COMPLETE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.CELLAR_CLEARED
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.CRATE_GIVEN
@@ -74,7 +76,8 @@ constructor(
         onLocOpLabel(locTypes, StoreLocs.ladder_up, "Climb-up") { telejump(ROOF_LANDING) }
         onLocOpLabel(locTypes, StoreLocs.ladder_down, "Climb-down") { telejump(LADDER_FOOT) }
         onLocOpLabel(locTypes, StoreLocs.roof_broken, "Inspect") { fixRoof() }
-        onLocOpLabel(locTypes, StoreLocs.wall_broken, "Inspect") { fixWall() }
+        // One clickzone loc for both broken walls: the store's (3517,3238) and the bank's (3491,3211).
+        onLocOpLabel(locTypes, StoreLocs.wall_broken, "Inspect") { if (it.coords.z < BANK_WALL_MAX_Z) fixBankWall() else fixWall() }
         onHeldOpLabel(objTypes, StoreObjs.crate, "Search") { searchCrate() }
         for (stock in Stock.entries) for (obj in stock.objs()) onOpHeldU(StoreObjs.crate, obj) { fillCrate(stock) }
     }
@@ -143,21 +146,6 @@ constructor(
 
     /* The roof and the wall */
 
-    private fun ProtectedAccess.hasRepairItems(): Boolean =
-        player.hasAnyTool(StoreObjs.hammers) && invTotal(inv, StoreObjs.plank) >= PLANKS && nails() >= NAILS
-
-    private fun ProtectedAccess.nails(): Int = StoreObjs.nails.sumOf { invTotal(inv, it) }
-
-    private fun ProtectedAccess.useRepairItems() {
-        invDel(inv, StoreObjs.plank, PLANKS)
-        var left = NAILS
-        for (type in StoreObjs.nails) {
-            val take = minOf(left, invTotal(inv, type))
-            if (take > 0) invDel(inv, type, take)
-            left -= take
-        }
-    }
-
     private suspend fun ProtectedAccess.fixRoof() {
         if (state < AUREL_ASKED || vars[StoreVarBits.roof] == 1) {
             mes("The roof looks like it's seen better days.") // Authored (not Wiki).
@@ -180,23 +168,20 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.repair(section: String, done: () -> Unit) {
-        val has = hasRepairItems()
-        var yes = false
-        val hooks =
-            SimpleQuestHooks(
-                conditions =
-                    mapOf(
-                        "If the player does not have the items to fix the hole:" to { !has },
-                        "If the player does have the items to fix the hole:" to { has },
-                    ),
-                options = mapOf("Yes." to { yes = true }),
-            )
-        runQuestSection(null, dialogue, section, hooks)
-        if (!yes || !has) return
-        useRepairItems()
-        done()
+    /** The bank's west wall (part 4, after the booth): see [InAidOfTheMyrequeTown]. */
+    private suspend fun ProtectedAccess.fixBankWall() {
+        if (state < BOOTH_FIXED || vars[StoreVarBits.bank_wall] == 1) {
+            mes("The wall has a large hole in it.") // Authored (not Wiki).
+            return
+        }
+        repair("Fixing the bank wall") {
+            vars[StoreVarBits.bank_wall] = 1
+            advance(BANK_WALL_FIXED)
+        }
     }
+
+    private suspend fun ProtectedAccess.repair(section: String, done: () -> Unit) =
+        repairWith(dialogue, section, PLANKS, NAILS, done = done)
 
     /* The crate */
 
@@ -314,11 +299,60 @@ constructor(
         const val NAILS = 12
         const val FOOD_MACKEREL = 1
         const val FOOD_SNAILS = 2
+        /** South of the store: the bank wall's clickzone (z 3211) vs the store's (z 3238). */
+        private const val BANK_WALL_MAX_Z = 3225
 
         /** The roof ladder (3513,3238): the roof beside its top, the ground outside its foot. */
         val ROOF_LANDING = CoordGrid(3513, 3239, 2)
         val LADDER_FOOT = CoordGrid(3513, 3237, 0)
     }
+}
+
+/** Carried hammer, [planks] planks, [nails] nails of any kind and, when given, [extra]. */
+internal fun ProtectedAccess.hasRepairItems(planks: Int, nails: Int, extra: ObjType? = null): Boolean =
+    player.hasAnyTool(StoreObjs.hammers) &&
+        invTotal(inv, StoreObjs.plank) >= planks &&
+        StoreObjs.nails.sumOf { invTotal(inv, it) } >= nails &&
+        (extra == null || invTotal(inv, extra) > 0)
+
+internal fun ProtectedAccess.useRepairItems(planks: Int, nails: Int, extra: ObjType? = null) {
+    invDel(inv, StoreObjs.plank, planks)
+    var left = nails
+    for (type in StoreObjs.nails) {
+        val take = minOf(left, invTotal(inv, type))
+        if (take > 0) invDel(inv, type, take)
+        left -= take
+    }
+    if (extra != null) invDel(inv, extra, 1)
+}
+
+/**
+ * A "Fix the ...?" section (box, Yes/No, then "If the player does (not) have the items to fix the
+ * hole:"): on Yes with the items they're used and [done] runs.
+ */
+internal suspend fun ProtectedAccess.repairWith(
+    dialogue: QuestDialogue,
+    section: String,
+    planks: Int,
+    nails: Int,
+    extra: ObjType? = null,
+    done: () -> Unit,
+) {
+    val has = hasRepairItems(planks, nails, extra)
+    var yes = false
+    val hooks =
+        SimpleQuestHooks(
+            conditions =
+                mapOf(
+                    "If the player does not have the items to fix the hole:" to { !has },
+                    "If the player does have the items to fix the hole:" to { has },
+                ),
+            options = mapOf("Yes." to { yes = true }),
+        )
+    runQuestSection(null, dialogue, section, hooks)
+    if (!yes || !has) return
+    useRepairItems(planks, nails, extra)
+    done()
 }
 
 internal object StoreNpcs : NpcReferences() {
@@ -369,4 +403,5 @@ internal object StoreVarBits : VarBitReferences() {
     val axes = find("burgh_axes_crate")
     val food = find("burgh_food_crate")
     val tinderboxes = find("burgh_tinderbox_crate")
+    val bank_wall = find("burgh_bank_wall")
 }

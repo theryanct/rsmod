@@ -6,6 +6,7 @@ import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeInn
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeStore
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTown
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.map.CoordGrid
 
@@ -145,6 +146,55 @@ class InAidOfTheMyrequePlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 4 the bank, cornelius and the furnace`() {
+        runPlaythrough(
+            playthrough(
+                IN_AID_OF_THE_MYREQUE,
+                InAidOfTheMyreque::class,
+                InAidOfTheMyrequeStore::class,
+                InAidOfTheMyrequeTown::class,
+            ) {
+                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                setVarbit("myreque_2_quest", InAidOfTheMyreque.STOCKED)
+                give("hammer")
+                give("woodplank", 5)
+                give("nails_bronze", 20)
+                give("swamppaste")
+                give("steel_bar", 2)
+                give("coal")
+                give("tinderbox")
+
+                standAt(BOOTH.translate(-1, 0), teleport = true)
+                locOp("burgh_bankbooth_damaged", "Inspect", near = BOOTH, radius = 1, options = listOf("Yes."))
+                expectState(InAidOfTheMyreque.BOOTH_FIXED)
+                expectVarbit("burgh_bank_booth_open", 1)
+                standAt(BANK_WALL.translate(-1, 0), teleport = true)
+                locOp("burgh_boared_up_wall_clickzone", "Inspect", near = BANK_WALL, radius = 1, options = listOf("Yes."))
+                expectState(InAidOfTheMyreque.BANK_WALL_FIXED)
+                expectNotCarrying("woodplank")
+
+                standAt(CORNELIUS.translate(1, 0), teleport = true)
+                talk("burgh_potential_bank_teller", at = CORNELIUS, options = listOf("What should I do now?"))
+                expectState(InAidOfTheMyreque.TELLER_RECRUITED)
+                expectVarbit("burgh_bank_teller", 1)
+
+                standAt(RAZVAN.translate(1, 0), teleport = true)
+                talk("burgh_vilager_rat_2", at = RAZVAN, options = listOf("What should I do now?", "Okay, thanks."))
+                expectState(InAidOfTheMyreque.FURNACE_ASKED)
+
+                standAt(FURNACE.translate(0, -2), teleport = true)
+                locOp("burgh_furnace_broken", "Inspect", near = FURNACE, radius = 2, options = listOf("Yes."))
+                expectState(InAidOfTheMyreque.CHIMNEY_FIXED)
+                locOp("burgh_furnace_repaired", "Inspect", near = FURNACE, radius = 2, options = listOf("Yes."))
+                expectVarbit("burgh_furnace_fix", 2)
+                locOp("burgh_furnace_coal_loaded", "Inspect", near = FURNACE, radius = 2, options = listOf("Yes."))
+                expectHeard("Smoke. It's coming from Burgh de Rott.")
+                expectState(InAidOfTheMyreque.GADDERANKS_ARRIVED)
+            }
+        )
+    }
+
     private companion object {
         /** Veliaf in the old hideout (route_veliaf_hurtz_parent's spawn). */
         val VELIAF = coords("0_54_153_49_44")
@@ -166,5 +216,10 @@ class InAidOfTheMyrequePlaythroughTest {
         val STORE_LADDER = CoordGrid(3513, 3238, 0)
         val ROOF = CoordGrid(3515, 3240, 2)
         val STORE_WALL = CoordGrid(3517, 3238, 0)
+        /** The bank booth and the bank's broken west wall (maplocs), Cornelius and the furnace. */
+        val BOOTH = CoordGrid(3494, 3211, 0)
+        val BANK_WALL = CoordGrid(3491, 3211, 0)
+        val CORNELIUS = coords("0_54_50_38_11")
+        val FURNACE = CoordGrid(3527, 3209, 0)
     }
 }

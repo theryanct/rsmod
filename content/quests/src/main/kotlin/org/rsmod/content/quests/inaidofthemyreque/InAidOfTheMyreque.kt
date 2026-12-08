@@ -197,7 +197,10 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                 state < INN_TIP -> "Speaking to citizens"
                 state < CELLAR_CLEARED -> "Speaking to citizens while clearing the inn"
                 state < AUREL_ASKED -> "Speaking to citizens after clearing the inn"
-                else -> "Speaking to citizens while fixing the general store"
+                state < STOCKED -> "Speaking to citizens while fixing the general store"
+                state < TELLER_RECRUITED -> "Speaking to citizens while fixing the bank"
+                state < GADDERANKS_ARRIVED -> "Speaking to citizens while fixing the furnace"
+                else -> "Speaking to citizens after fixing the furnace"
             }
         talk(npc, section, citizenHooks(name))
     }
@@ -216,9 +219,19 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                     "After fixing the roof and wall:" to { state >= WALL_FIXED },
                     "After offering to fix the roof and wall:" to { state < CRATE_GIVEN },
                     "After promising to bring stock:" to { state >= CRATE_GIVEN },
+                    "After fixing the bank booth:" to { state == BOOTH_FIXED },
+                    "After fixing the bank booth and wall:" to { state >= BANK_WALL_FIXED },
+                    "Before fixing the bank booth:" to { state < BOOTH_FIXED },
+                    "Before fixing the bank wall:" to { state < BANK_WALL_FIXED },
+                    "If speaking to any other citizen:" to { true },
                 ),
             defaultCondition = { text -> speakingTo(text, name) },
-            options = mapOf("Are there any 'out of the way' places here?" to { if (state < INN_TIP) advance(INN_TIP) }),
+            options =
+                mapOf(
+                    "Are there any 'out of the way' places here?" to { if (state < INN_TIP) advance(INN_TIP) },
+                    // QH 200 -> 205: Razvan's (any citizen's) "What should I do now?" names the furnace.
+                    "What should I do now?" to { if (state == TELLER_RECRUITED) advance(FURNACE_ASKED) },
+                ),
             rewrites = { it.replace("[citizen name]", name).replace("[Citizen name]", name) },
         )
 
@@ -247,6 +260,13 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         const val WALL_FIXED = 160
         const val CRATE_GIVEN = 165
         const val STOCKED = 170
+        const val BOOTH_FIXED = 180
+        const val BANK_WALL_FIXED = 190
+        const val TELLER_RECRUITED = 200
+        const val FURNACE_ASKED = 205
+        const val CHIMNEY_FIXED = 210
+        const val FURNACE_LIT = 220
+        const val GADDERANKS_ARRIVED = 230
         const val COMPLETE = 430
 
         /** The stage until which the old hideout's members talk about this quest. */
@@ -312,7 +332,6 @@ internal object IaNpcs : NpcReferences() {
             find("burgh_vilager_rat_1_vis") to "Vasile",
             find("burgh_vilager_rat_2") to "Razvan",
             find("burgh_vilager_rat_3") to "Luminata",
-            find("burgh_potential_bank_teller") to "Cornelius",
         )
     val children =
         listOf(
