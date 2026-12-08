@@ -34,7 +34,7 @@ import org.rsmod.content.quests.recipefordisaster.councilLeft
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.obj.Obj
+import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType

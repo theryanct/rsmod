@@ -39,7 +39,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.obj.Obj
+import org.rsmod.game.obj.Obj
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.npc.NpcType
@@ -48,6 +48,7 @@ import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Recipe for Disaster: Freeing the Mountain Dwarf (OSRS Wiki, Transcript:Recipe for Disaster/Freeing
@@ -66,6 +67,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val statues: RfdStatues,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RfdDwarf::class.java, "rfd_mountain_dwarf") }
 
