@@ -137,7 +137,13 @@ class KrakenFightTest {
     private fun GameTestScope.state(room: Room): String =
         "player hp=${player.hitpoints} at ${player.coords}; big ${room.big.visType.internalName} hp=${room.big.hitpoints} " +
             "at ${room.big.coords} interaction=${room.big.interaction}; small=${room.small.map { "${it.visType.internalName}:${it.hitpoints}" }} " +
-            "emerged=${KrakenFight.emerged} attacks=${KrakenFight.attacks}"
+            "emerged=${KrakenFight.emerged} attacks=${KrakenFight.attacks}; " +
+            "diag big=${diag(room.big)} small0=${diag(room.small.first())}"
+
+    /** Why an npc isn't fighting: its mode, ranges and chase flag (CI 48183868769: attacks=0). */
+    private fun diag(npc: Npc): String =
+        "mode=${npc.mode} busy=${npc.isBusy} visRange=${npc.visType.attackRange} baseRange=${npc.type.attackRange} " +
+            "maxRange=${npc.type.maxRange} chase=${npc.visType.giveChase} spawn=${npc.spawnCoords} at=${npc.coords}"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
