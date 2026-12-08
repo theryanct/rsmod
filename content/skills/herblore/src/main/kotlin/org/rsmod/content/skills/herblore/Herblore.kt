@@ -227,8 +227,8 @@ constructor(
         superAntipoisonStep(recipe.product)
         // Falador Elite: "Mix a Saradomin brew in Falador east bank." (Quest Helper FaladorElite's
         // eastBank zone, 3009-3018 x 3355-3358).
-        val at = player.coords
-        if (recipe.product == "3dosepotionofsaradomin" && at.level == 0 && at.x in 3009..3018 && at.z in 3355..3358) {
+        val brewAt = player.coords
+        if (recipe.product == "3dosepotionofsaradomin" && brewAt.level == 0 && brewAt.x in 3009..3018 && brewAt.z in 3355..3358) {
             diaries.complete(player, DiaryTask.FaladorSaraBrew)
         }
         if (recipe.xp > 0) {
