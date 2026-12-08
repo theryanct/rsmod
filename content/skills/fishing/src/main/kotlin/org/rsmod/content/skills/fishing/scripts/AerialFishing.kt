@@ -46,7 +46,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * the bird eat whole fish (no bait needed).
  *
  * Alry's dialogue is Transcript:Alry the Angler. Authored: one bait per cast (the Wiki's "1 offcut
- * per 3 or 4 catches" isn't modelled); frenzied spots fish like normal ones; the cast/catch game
+ * per 3 or 4 catches" isn't modelled); no frenzied spots (the cache spot has no spawn); the cast/catch game
  * messages; the pre-August-2026 fish sack refund isn't offered (no old purchases exist here); no
  * clue bottles; the heron comes from the Pets skilling roll on Fishing xp.
  */
@@ -60,7 +60,6 @@ constructor(
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(AerialNpcs.spot) { cast(it.npc) }
-        onOpNpc1(AerialNpcs.frenzied_spot) { cast(it.npc) }
         onPlayerQueueWithArgs<Fish>(AerialQueues.catch) { land(it.args) }
         onOpNpc1(AerialNpcs.alry) { talkAlry(it.npc) }
         onOpNpc4(AerialNpcs.alry) { giveBird(it.npc) }
@@ -357,7 +356,6 @@ constructor(
 
 internal object AerialNpcs : NpcReferences() {
     val spot = find("fishing_spot_aerial")
-    val frenzied_spot = find("fishing_spot_aerial_large")
     val alry = find("fishing_npc_angler")
 }
 
