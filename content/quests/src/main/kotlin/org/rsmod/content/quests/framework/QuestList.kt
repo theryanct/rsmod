@@ -99,6 +99,7 @@ import org.rsmod.content.quests.queenofthieves.QueenOfThieves.Companion.QUEEN_OF
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_BONE_MAN_I
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_BONE_MAN_II
 import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
+import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster.Companion.RFD_INTRO
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
@@ -250,6 +251,7 @@ public object BuiltQuests {
             RAG_AND_BONE_MAN_I,
             RAG_AND_BONE_MAN_II,
             RATCATCHERS,
+            RFD_INTRO,
             RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
             ROMEO_AND_JULIET,

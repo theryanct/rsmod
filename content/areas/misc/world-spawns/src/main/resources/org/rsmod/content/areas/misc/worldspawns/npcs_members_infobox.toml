@@ -13541,3 +13541,13 @@ coords = '0_49_150_48_10'
 [[spawn]]
 npc = 'wint_brewma'
 coords = '0_25_62_35_18'
+
+# Recipe for Disaster dining room (main var 3-4): Aris beside the frozen Culinaromancer
+# (Wiki map 1863,5317; Aris authored one tile east of him).
+[[spawn]]
+npc = 'hundred_culinaromancer'
+coords = '0_29_83_7_5'
+
+[[spawn]]
+npc = 'hundred_aris'
+coords = '0_29_83_9_5'

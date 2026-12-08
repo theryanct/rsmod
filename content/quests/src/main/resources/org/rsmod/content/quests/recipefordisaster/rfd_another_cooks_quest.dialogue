@@ -1,0 +1,558 @@
+# Generated from the OSRS Wiki page "Transcript:Recipe for Disaster/Another Cook's Quest" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+1	line	Cook	How is the adventuring going, my friend?
+1	select	Select an option
+1	option	Do you have any other quests for me?
+2	line	Player	Do you have any other quests for me? That last one of yours was so much fun, I was hoping you would!
+2	line	Cook	Ooooh dear, I might have, but it's all very embarrassing...
+2	line	Player	Embarrassing? How do you mean?
+2	line	Cook	Weeellll... You know I told you that it was the Duke's birthday?
+2	line	Player	Yup, that's why I had to go and collect you things to make a cake with wasn't it?
+2	line	Cook	Yeeeesssss... Weeeelllll...
+2	line	Cook	It isn't. I don't even know when his birthday is!
+2	select	How does that make you feel?
+2	option	Angry! It makes me angry!
+3	line	Player	GRRRR! Why did you have me running around finding ingredients for you then?!?!
+3	action	continue
+2	option	I don't really care to be honest.
+3	line	Player	So you lied to me to get me to do you a favour?
+3	line	Player	Fair enough, you're not the first, but why lie? You could have just asked me, I'd have been happy to help.
+3	action	continue
+4	line	Cook	I needed to test you and see if I could trust you...
+4	line	Cook	I am in a terrible pickle, and I desperately need somebody trustworthy to help me out!
+4	select	Select an option
+4	option	What seems to be the problem?
+5	line	Player	You need help AGAIN? Well, what seems to be the problem?
+5	line	Cook	Well, you're obviously trustworthy, I guess I could tell you...
+5	line	Player	Please do. The suffering of others always seems to turn out very profitable for me.
+5	line	Cook	Well... It's like this...
+5	line	Cook	Did you ever hear of Franizzard Van Lumbcook?
+5	line	Player	Erm... Can't say I have.
+5	line	Player	And with a name like that, I'm sure I would remember.
+5	line	Cook	Well, he was a great chef, and also my ancestor.
+5	line	Cook	One hundred years ago there was a very important meeting held here in Lumbridge Castle, and he cooked a banquet for the meeting, which was so stupendously amazing that he was offered a job for life, along with all
+5	line	Cook	of his descendants.
+5	line	Player	So you have your job because a hundred years ago your ancestor was a very good cook.
+5	line	Player	I don't see how that's much of a problem for you...
+5	line	Player	In fact I would say you are a VERY LUCKY man indeed. Frankly, I'd have fired you by now if you worked for me.
+5	line	Cook	Oooooh no.... You don't understand...
+5	line	Cook	This big important secret meeting that Franizzard cooked for is held here in Lumbridge castle every 10 years, and tonight will be the tenth anniversary of it!
+5	line	Player	Still not seeing the problem...
+5	line	Cook	Well, I have always felt like a failure as a cook, and that my job here is down to the skills of my ancestor.
+5	line	Cook	I want to prove to the world that I am a great cook too!
+5	line	Cook	But to do that... (sigh) No, it just won't work...
+5	line	Player	What won't? Come on man, pull yourself together and speak to me!
+5	line	Cook	(sniff) Weeeeelll... I thought that I would recreate the meal Franizzard cooked all of those years ago, the one that impressed
+5	line	Cook	everybody so much... There's just this small problem though...
+5	line	Player	Let me take a wild guess: You have the recipe but you don't have any of the ingredients, and OBVIOUSLY you can't just go and get them yourself?
+5	line	Cook	Yes! However did you know?
+5	line	Player	Call it a hunch.
+5	line	Player	Okay, tell me what you're after and then I'll decide if I want to help you or not.
+5	line	Cook	Well, they are common enough ingredients, although I must admit the recipe I am following is very strange indeed...
+5	line	Cook	I will pay you upfront for any expenses you may incur while obtaining them, and of course you may keep the change for being so helpful to me.
+5	line	Cook	Please can you help me? The feast is scheduled to start very soon, and I simply cannot leave!
+5	select	Start the Recipe for Disaster quest?
+5	option	Yes.
+6	line	Player	I would love to help you! What do I have to do?
+6	line	Cook	Well, I have an incredibly important banquet that I have to prepare for, and I am using an ancient cookbook to recreate the meal my famous ancestor made a hundred years ago.
+6	line	Cook	Most of the ingredients I was able to obtain fairly easily, but there were some... oddities... that I have been unable to lay my hands on.
+6	line	Player	Like what?
+6	line	Cook	I need the following ingredients as soon as possible!
+6	line	Cook	One Eye Of Newt A freshly made 'Dirty Blast' A rotten tomato
+6	line	Cook	And a glass of greenman's ale.
+6	line	Cook	I have given you 100 coins to cover any expenses you may incur, feel free to keep the change.
+6	line	Player	I'll go look for those for you then!
+6	action	end
+5	option	No.
+6	line	Player	To be honest... I just can't be bothered.
+6	line	Player	Sorry about that.
+6	line	Cook	Oh nooooo... What am I going to do now?
+6	line	Player	Dunno. Maybe I'll change my mind and come back later and help you.
+6	line	Cook	Oooohhh... I really hope you do...
+6	action	end
+4	option	No thanks, I don't want to help.
+5	line	Player	You know... Thinking about it...
+5	line	Player	I just can't be bothered to help you out. You'll have to find some other adventurer to do your little quest for you.
+5	line	Cook	I guess I don't have anything more to say to you then.
+5	line	Player	I guess you don't.
+5	action	end
+4	option	How do you still have a job?
+5	line	Player	I'm curious... How exactly do you still have a job?
+5	line	Cook	I'm sorry? How do you mean?
+5	line	Player	It's just surprising that you would still have employment as head cook of Lumbridge castle, given how obviously bad at your job you are.
+5	line	Cook	WHAT?
+5	line	Player	Well, things you would expect every kitchen to have... Eggs, milk, flour... You know... But you don't.
+5	line	Player	And what is worse, you don't even go off and get them yourself, you expect people like me to run around after you!
+5	line	Cook	I know I'm such a failure... I bring shame to my honourable ancestor, and now I need help again...
+5	line	Player	Help again?
+5	line	Player	You need help AGAIN? Well, what seems to be the problem?
+5	action	above
+1	option	I am getting strong and mighty.
+1	option	I keep on dying.
+1	option	Can I use your range?
+0	section	Déjà vu
+0	section	Talking to the cook without all of the ingredients
+1	line	Player	About those ingredients you wanted for the banquet...
+1	line	Cook	Did you bring them? Remember, I need an eye of newt, a glass of greenman's ale, a rotten tomato, and a 'Dirty Blast'!
+1	cond	If the player has none of the ingredients:
+2	line	Player	Erm... Sorry, I don't have any of that with me...
+2	line	Cook	Well come back when you have all of them! And hurry! It is a VERY important meeting!
+2	action	continue
+1	cond	If the player has some of the ingredients:
+2	line	Player	Weeelll... I have some of that stuff with me, but not all of it...
+2	cond	If the player has only one of the ingredients:
+3	line	Player	I'm afraid I only have [a/an] [item name] with me...
+2	cond	If the player has only two of the ingredients:
+3	line	Player	I'm afraid I only have [a/an] [item 1] and [a/an] [item 2] with me...
+2	cond	If the player is missing only the eye of newt:
+3	line	Player	I've got a 'Dirty Blast', a Greenman's ale and a rotten tomato, I just need to get the eye of newt!
+2	cond	If the player is missing only the rotten tomato:
+3	line	Player	I've got the 'Dirty Blast', a Greenman's ale and the eye of newt, I just have to find myself a rotten tomato...
+2	cond	If the player is missing only the greenman's ale:
+3	line	Player	I managed to find a 'Dirty Blast', a rotten tomato and an eye of newt, but I didn't manage to get a hold of a Greenman's ale yet...
+2	cond	If the player is missing only the dirty blast:
+3	line	Player	I've got you a Greenman's ale, the rotten tomato and the eye of newt, but haven't had any luck on the 'Dirty Blast' yet...
+3	action	continue
+2	line	Cook	Come back and see me when you've got everything I need!
+2	action	continue
+1	select	Select an option
+1	option	Okay then.
+2	line	Player	Okay then. I'll get on it.
+2	action	end
+1	option	Where do I get an eye of newt?
+2	line	Player	Where would I find an eye of newt?
+2	line	Cook	I don't know. A newt's face?
+2	line	Player	Thank you so much for that help.
+2	line	Cook	Ah, I don't know where they get them, they usually have them at herblore and magic shops.
+2	action	previous
+1	option	Where do I get a rotten tomato?
+2	line	Player	Where would I find a rotten tomato?
+2	line	Cook	I'm not entirely sure, but I hear they're sold for public spectacles.
+2	line	Player	Public spectacles?
+2	line	Cook	Yeah. Pre-arranged combats, caught thieves on show, that sort of thing.
+2	action	previous
+1	option	Where do I get a greenman's ale?
+2	line	Player	Where would I find a greenman's ale?
+2	line	Cook	Well, as the official sponsored drink of Castle Wars it might be worth looking around there.
+2	action	previous
+1	option	Where do I get a 'Dirty Blast'?
+2	line	Player	Where would I find a 'Dirty Blast'? I've never heard of it before.
+2	line	Cook	Yes, I must admit I had never heard of it either until reading through my ancestor's cookbook.
+2	line	Cook	Tell me, do you know how to make a Fruit Blast?
+2	select	Select an option
+2	option	YES
+3	line	Player	A Fruit Blast? Sure, like they sell at Blurberry's Bar, right?
+3	line	Cook	Ah, so you've heard of it then? But for this recipe I'd need a fresh one; you can't just buy me one from a shop or from your friends.
+3	line	Cook	Well, a 'Dirty Blast' is a freshly made Fruit Blast, but then for some reason you add ash at the end!
+3	line	Player	Freshly made? Why did you specify that?
+3	line	Cook	Apparently the ash reacts with the freshly squeezed juice in the glass. It means you can't just buy one Blurberry made earlier, you'll have to make it yourself.
+3	line	Player	Oh. Well, it shouldn't take that long.
+3	line	Cook	That's the spirit!
+3	action	previous
+2	option	NO
+3	line	Player	A Fruit Blast? Can't say I've ever heard of it...
+3	line	Cook	Ah, well, they're a popular Gnomic delicacy served at the Blurberry bar. But for this recipe I'd need a fresh one; you can't just buy me one from a shop or from your friends.
+3	line	Cook	Basically, what you do is juice a pineapple, an orange and a lemon, then put them all into a cocktail shaker.
+3	line	Cook	Pour that into a glass, then top with a slice of lemon.
+3	line	Player	Okaaaay... So what's a 'Dirty Blast'?
+3	line	Cook	Well, apparently after you have done the above then by adding ashes you create a unique new drink.
+3	line	Player	Sounds horrible..
+3	line	Cook	I agree, but it's what the recipe specifically needs.
+3	line	Cook	Bear in mind it will only work with very fresh ingredients, so you will have to make your own cocktail, not rely on one of the pre made ones Blurberry sells.
+3	action	previous
+0	section	Using ashes on a fruit blast
+1	line	Player	That looks disgusting, but it's what the cook asked for...
+1	action	
+1	action	end
+0	section	Attempting to drink the dirty blast
+1	line	Player	No thanks, that looks DISGUSTING! I won't drink that!
+1	action	end
+0	section	Talking to the cook with all of the ingredients
+1	line	Player	About those ingredients you wanted for the banquet...
+1	line	Cook	Did you bring them? Remember, I need an eye of newt, a glass of greenman's ale, a rotten tomato, and a 'Dirty Blast'!
+1	line	Player	You will be happy to know... I have all of that with me!
+1	line	Cook	You absolutely MUST go through into the dining room just there and see the feast I have prepared.
+1	line	Cook	I simply won't take no for an answer!
+1	action	end
+0	section	Talking to the Cook again
+1	line	Player	How's that banquet going?
+1	line	Cook	Why haven't you gone and looked at the feast I have prepared yet? Trust me, it will be a sight the likes of which you will never see again!
+1	line	Player	I don't know... I'm just... quite busy, I guess...
+1	line	Cook	No, honestly, you MUST go in there!
+1	line	Cook	GO IN THERE!
+1	action	end
+0	section	Chef Surprise
+0	section	The Lumbridge Secret Council
+1	line	Duke Horacio	Welcome, gentlemen, to Lumbridge Castle.
+1	cond	If Beneath Cursed Sands hasn't been completed:
+2	line	Duke Horacio	I welcome Osman, Spymaster for the Emir of Al Kharid.
+2	line	Osman	I thank you for your hospitality.
+2	action	continues
+1	cond	If Beneath Cursed Sands has been completed:
+2	line	Duke Horacio	I welcome Selim, acting Spymaster for the Emir of Al Kharid.
+2	line	Selim	I thank you for your hospitality.
+2	action	continues
+1	line	Duke Horacio	I welcome the chief guard of the White Wolf Mountain dwarves.
+1	line	Mountain Dwarf	The beer's good!
+1	line	Duke Horacio	I welcome Pirate Pete from Braindeath Island.
+1	line	Pirate Pete	Your rum's got no flavour!
+1	line	Duke Horacio	I welcome the chief of the Goblin Village.
+1	line	General Bentnoze	That me! Give me chair!
+1	line	General Wartface	No, it me! Chair mine!
+1	line	Duke Horacio	I welcome Skrach Uglogwee of the Feldip Hills ogres.
+1	line	Skrach Uglogwee	Der ogres, dey call me Bone Cruncher.
+1	line	Duke Horacio	I welcome my neighbour, Phileas the Lumbridge Guide.
+1	line	Lumbridge Guide	I didn't have far to travel!
+1	line	Duke Horacio	From the town of Edgeville, I welcome Evil Dave.
+1	line	Evil Dave	These secret meetings are SOOO EVIL!
+1	line	Duke Horacio	A hearty welcome to Sir Amik Varze, leader of the White Knights...
+1	line	Sir Amik Varze	Do get a move on!
+1	line	Duke Horacio	...and finally, I welcome the ruler of Ape Atoll, Awowogei.
+1	line	Duke Horacio	Awowogei?
+1	line	Duke Horacio	Please sit down!
+1	line	Awowogei	Ikik...
+1	line	Duke Horacio	SIT DOWN!
+1	line	Lumbridge Guide	I think he's lost his Amulet of Manspeak.
+1	line	Duke Horacio	Aris seems to be late...
+1	line	Mysterious Old Man	Greetings, Horacio!
+1	line	Duke Horacio	Oh, what now?
+1	line	Mysterious Old Man	Here you go Horacio, it's all yours!
+1	line	Duke Horacio	Excuse me while I deal with this...
+1	line	Osman/Selim	We should do something about that old man.
+1	line	Mountain Dwarf	Agreed.
+1	line	Evil Bob	Meoooooow!
+1	line	Osman/Selim	Nooooooooooooo!
+1	line	Mountain Dwarf	Wow – another one!
+1	line	Player	Ooh – nice food!
+1	line	Skrach Uglogwee	You come here.
+1	line	Player	Hello?
+1	line	Skrach Uglogwee	Is you my dinner?
+1	line	General Bentnoze	Let go!
+1	line	Player	No, I'm not!
+1	line	Culinaromancer	Aha! I'm BACK!
+1	line	Awowogei	Ek uhuh!
+1	line	Sir Amik Varze	Did we invite you?
+1	line	Culinaromancer	Hah! Your chef did! And now I'll kill you!
+1	line	Culinaromancer	MUAHAHAHA!
+1	line	Aris	Sorry I'm late...
+1	line	Culinaromancer	I remember you...
+1	line	Aris	Aaargh!
+1	line	Culinaromancer	Muahahaha!
+1	line	Aris	TEMPUS CESSIT!
+1	line	Aris	{player}, you must help me defeat this evil!
+1	action	end
+0	section	Talking to Aris
+1	line	Player	Hi.
+1	line	Aris	Hello there adventurer. How can I assist you?
+1	select	Select an option
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Aris	I am the fortune-teller. My friends call me Aris.
+2	line	Player	Okay then Aris...
+2	line	Aris	Was there something you wanted to ask me about?
+2	action	previous
+1	option	What just happened?
+2	line	Player	I do have a question. A very GOOD question.
+2	line	Aris	Oh yes? What's that then?
+2	line	Player	Just what in the flipping hippo is going on?!?!?
+2	line	Aris	...flipping hippo?
+2	line	Player	Yeeeess.... You've never heard that phrase?
+2	line	Aris	No, no I'm quite sure that I never have.
+2	line	Player	Well, that's not the point!
+2	line	Player	Please, tell me what just happened!
+2	line	Aris	Certainly. That fellow over there in the chef's hat is called the Culinaromancer.
+2	line	Aris	A hundred years ago, he threatened the secret council with death, but was foiled by the quick thinking of his assistant, who managed to trap him in another dimension.
+2	line	Aris	As a result of that action, the assistant was offered a job for life as head cook of Lumbridge, for himself and all his future descendants.
+2	line	Aris	Now, apparently the current head cook of Lumbridge decided to recreate his ancestors greatest achievement, not realising that his achievement was not a meal but a powerful food-magic, and by recreating the spell he has
+2	line	Aris	inadvertently freed the evil Culinaromancer from his prison, to wreak havoc upon this world once more.
+2	line	Aris	Naturally, when I saw what was happening, I intervened with a simple Tempus Cessit spell, so that we would have time to immunise the secret council from his attack, and so that we can defeat the Culinaromancer
+2	line	Aris	once and for all.
+2	line	Player	Um... what?
+2	line	Aris	You want me to explain it again?
+2	line	Player	Yes please. But slower. And more understandable.
+2	line	Aris	(sigh) Okay then: 100 years ago, the evil food magician was defeated and banished.
+2	line	Aris	Because of you and the Lumbridge cook, he is now free.
+2	line	Aris	He was about to slaughter all of these people, but I stopped time so that you could protect them.
+2	line	Player	You stopped time? And... wait, I have to protect them? Why me?
+2	line	Aris	Yes I stopped time. And YOU have to do it partly because you helped release him by getting those ingredients, and partly because I am stuck here keeping the spell intact.
+2	line	Player	Isn't stopping time kind of... You know, dangerous?
+2	line	Aris	Oh, unbelievably so. This is why I have limited the time bubble to this room and this room alone.
+2	line	Player	Huh? How does that work?
+2	line	Aris	Everything outside this room continues to flow through time. This is why outside of this room you have already defeated the Culinaromancer, and protected the
+2	line	Aris	members of the secret council.
+2	line	Aris	Inside this room however you have not.
+2	line	Player	Uh... what?
+2	line	Aris	Where time has been frozen in this room, outside it continues to flow, so this room is now currently in what we would call 'the past', meaning events inside here have already happened, and the longer time continues to flow
+2	line	Aris	outside, the more removed from normal time this room becomes.
+2	line	Player	Wait... so I've already saved all of these council members and defeated the Culinaromancer?
+2	line	Aris	Yes. But only outside. What you need to do now is save them in here as well, so that time can resume its normal ebb and flow.
+2	line	Aris	Otherwise there will be increasing temporal pressure, and the entire universe might explode!
+2	line	Player	Not the whole universe! That's where I keep my stuff!
+2	line	Aris	Yes. That is why it is so important that you protect them all.
+2	line	Player	But... You said I already had...?
+2	line	Aris	Yes. You have. In the future, which is also the present, but not in the present, which is also the past.
+2	line	Player	My brain hurts...
+2	line	Aris	Yes, time travel tends to do that to people.
+2	line	Aris	I suggest you don't worry about it too much, just make sure you protect each council member and then defeat the Culinaromancer.
+2	line	Player	How would I do that?
+2	line	Aris	Each council member will have their own unique dish that will serve to counteract the Culinaromancer's spell.
+2	line	Aris	Inspect the one you wish to save, and I will offer any advice I have.
+2	line	Aris	Was there anything else you wanted to ask me about?
+2	action	previous
+1	option	Who's that guy?
+2	line	Player	Who's that guy over there? Seemed like you knew each other.
+2	line	Aris	He calls himself the Culinaromancer. He is an extremely evil man, with incredibly powerful magics.
+2	line	Player	Culinaromancer?
+2	line	Aris	Yes, that's correct. Just as an Oneiromancer draws their magical powers from dreams, or a necromancer draws their strength from the energies of the dead, a Culinaromancer uses
+2	line	Aris	food as his source of magical power.
+2	line	Player	Food? What's so dangerous about food?
+2	line	Aris	Do not underestimate the latent power of foodstuffs as a source of magical energy.
+2	line	Aris	Not only are they a fundamental life-force, but they often evoke great emotional attachment.
+2	line	Aris	Do not underestimate him, part of his strength lies in the fact his unique type of magical power is quite obscure, I have seen many fall before him.
+2	line	Player	Okay, so he's powerful, but I don't get why he's here!
+2	line	Aris	Ah, it is a very old story indeed.
+2	line	Aris	A hundred years ago, he worked here in Lumbridge castle for the then Duke as a cook.
+2	line	Aris	This was all a pretence, of course. As part of his duties he was allowed access to many exotic and esoteric foodstuffs. These allowed him to experiment with his magic and increase his power exponentially.
+2	line	Aris	Building his power was just the first step however.
+2	line	Player	How do you mean?
+2	line	Aris	Knowing of the regular meetings of the secret council here in Lumbridge, the Culinaromancer decided that he would eliminate all of them as the first step to his plans for world domination.
+2	line	Player	Would that have worked?
+2	line	Aris	Possibly, we might never know. As his plans were coming to fruition his assistant discovered them, and used his own magic against him, to trap him in another dimension where his powers would
+2	line	Aris	be useless.
+2	line	Player	Then how did he escape?
+2	line	Aris	Well, the current cook of Lumbridge obviously discovered an ancient manuscript of his ancestors, and believing it to be a recipe decided to recreate the spell that banished him.
+2	line	Aris	Which obviously seems to have opened the portal enough for him to escape back to this dimension. So this is partly your fault.
+2	line	Player	Oh. Those ingredients?
+2	line	Aris	Yes, those ingredients. So I hold you responsible for assisting me in ridding him of this dimension once and for all.
+2	line	Player	Yeah... I had a feeling you were going to say that...
+2	line	Aris	Are you clear on what you have to do, or was there something you wished me to explain?
+2	action	previous
+1	option	Who are these people?
+2	line	Player	Who are these people? Seems like quite the random selection in here!
+2	line	Aris	The people you see assembled here are the self-styled secret council of Gielinor.
+2	line	Player	'Self-styled' council? What do you mean?
+2	line	Aris	Many centuries ago, a small group from around the world of Gielinor decided that these lands needed to be directed, that it was too risky to leave the fates of this land to luck and the gods.
+2	line	Aris	They decided that every 10 years they would meet to discuss current events, and shape how the world might then develop.
+2	line	Player	So they're pretty influential people?
+2	line	Aris	No, not really. For all of their grand schemes and ideas, nothing ever gets done except every ten years they have a bit of a posh meal together and a bit of a gossip.
+2	line	Player	I see... But this evil cook guy that just appeared thinks they might be important?
+2	line	Aris	I don't really know what he thinks.
+2	line	Aris	Either way I'm not prepared to let him get away with a brazen attack on anybody while I have the power to stop him.
+2	line	Aris	And given that this is partly your fault, I fully expect your assistance in saving them.
+2	line	Player	MY fault??
+2	line	Aris	Yes. You were the one who provided the cook with the ingredients that he needed to allow the Culinaromancer to return to this dimension.
+2	line	Player	I just don't understand any of this...
+2	line	Aris	What exactly is it that you don't understand?
+2	action	previous
+1	option	Did this room get bigger?
+2	line	Player	Uh... Is it me, or did this room just get much bigger?
+2	line	Aris	Ah, that would be the time dilation effect.
+2	line	Player	The... time dilation... effect?
+2	line	Aris	Yes. As time has stopped flowing in the normal way, your eyes are playing tricks on you, as the pictures absorbed by your eyes take slightly longer to reach your brain
+2	line	Aris	than normal.
+2	line	Player	Erm... what?
+2	line	Aris	As everybody knows, time flows from north to south, so my freezing time means that this room has apparently stretched slightly along its horizontal axis.
+2	line	Player	Um... does that even make sense?
+2	line	Aris	Don't let it worry you too much. It's just an optical illusion, the room is exactly the same size as it always has been, it just appears to be a tiny bit bigger.
+2	line	Aris	Anything else you wanted to know?
+2	action	previous
+1	option	Nothing thanks.
+2	line	Player	Ah, forget it, I don't want to talk to you now.
+2	line	Aris	Yes, I'm sure you have far more important things to do than SAVING THE ENTIRE UNIVERSE!
+2	action	end
+0	section	Talking to Aris in Varrock
+1	cond	If the player has not started or is in the middle of Demon Slayer:
+2	select	What do you wish to ask about?
+2	option	The Demon Slayer Quest
+2	option	The Recipe For Disaster Quest
+3	action	below
+1	cond	If the player has completed Demon Slayer:
+2	line	Player	Fancy seeing you here again.
+2	line	Aris	Don't talk to me! It might cause a time paradox!
+2	line	Player	Huh? But how can it when you're...
+2	line	Aris	LA-LA-LA I'M NOT TALKING TO YOU LA-LA-LA TIME PARADOX LA-LA-LA
+2	line	Player	Uh... Okay then.
+2	action	end
+0	section	Recipe for Success
+1	line	Player	Can we talk about what happened in the dining room?
+1	line	Cook	Wow! You were incredible! The way you defeated the Culinaromancer, you made it seem so easy!
+1	cond	When talking to the cook for the first time:
+2	line	Player	Uh... What?
+2	line	Cook	With the foods, and that big portal thingy, and everything!
+2	line	Cook	I'm just glad you were around, who knows WHAT could have happened if you weren't able to help us!
+2	line	Player	I'm sorry, I don't have any clue what you...
+2	line	Player	Oh. Oh, right. This must be part of that whole time-bubble thing that Aris told me about.
+2	line	Player	So the cook outside of the bubble remembers me having already saved the council members even though I haven't actually gone and done it yet...
+2	line	Player	Gah! This time travel stuff makes my head hurt!
+2	action	end
+1	line	Player	So... I don't suppose you can remember exactly how I defeated him can you?
+1	line	Cook	Of course! Which bit can't you remember doing?
+1	select	Select an option
+1	option	Protecting the Dwarf
+2	line	Player	That dwarf... I somehow can't remember how I managed to save him...
+2	cond	If the player has not inspected the mountain dwarf:
+3	line	Aris	Ask me how to protect him first, otherwise you will cause a time paradox! I'm keeping an eye on you, you know!
+3	action	end
+2	cond	If the player has inspected the mountain dwarf:
+2	line	Player	That dwarf... I somehow can't remember how I managed to save him...
+3	line	Cook	The dwarf? Oh, yeah, I think that was an easy one, didn't you say?
+3	line	Player	I did? Er, I did.
+3	line	Cook	You went to see his dad in the tunnels under white wolf mountain, and then got some rock cakes, if I remember rightly.
+3	line	Player	Oh yeah... I remember now...
+3	line	Cook	Did you want a reminder on any other of your brave exploits?
+3	action	initial
+1	option	Protecting the Goblins
+2	line	Player	Those bickering goblins... How did I protect them again?
+2	cond	If the player has not inspected the goblin generals:
+3	line	Aris	Ask me how to protect them first, otherwise you will cause a time paradox! I'm keeping an eye on you, you know!
+3	action	end
+2	cond	If the player has inspected the goblin generals:
+3	line	Cook	Well, that was a weird one alright, you told me that they couldn't agree on what food they liked, so you ended up just mushing a bunch of stuff together somehow which seemed to do the trick.
+3	line	Player	Oh yeah... I remember now...
+3	line	Cook	Did you want a reminder on any other of your brave exploits?
+3	action	initial
+1	option	Protecting the Pirate
+2	line	Player	I can't quite remember how I managed to save that pirate...
+2	cond	If the player has not inspected Pirate Pete:
+3	line	Aris	Ask me how to protect him first, otherwise you will cause a time paradox! I'm keeping an eye on you, you know!
+3	action	end
+2	cond	If the player has inspected Pirate Pete:
+3	line	Player	I can't quite remember how I managed to save that pirate...
+3	line	Cook	The pirate? Yes, you used fishcakes didn't you?
+3	line	Player	I did? Er... I mean I did.
+3	line	Player	Out of interest, could you just help me quickly with that?
+3	line	Player	Can you tell me how to make fishcakes?
+3	line	Cook	Fishcakes? As in with fish eggs and fish milk?
+3	line	Player	Don't be silly, that would never work.
+3	line	Player	Can you check to see if there is a recipe for them?
+3	line	Cook	Of course.
+3	box	The Chef checks one of his cookbooks.
+3	line	Cook	Found it!
+3	line	Cook	Apparently you need Ground Cod, Ground Kelp, Ground Giant Crab Meat and Breadcrumbs.
+3	select	Select an Option
+3	option	Where do I get Ground Cod?
+4	line	Player	Where do I get Ground Cod?
+4	line	Cook	Well, if you use a pestle and mortar on a raw cod that will grind it up nicely.
+4	action	other
+3	option	Where do I get Ground Kelp?
+4	line	Player	Where do I get Ground kelp?
+4	line	Cook	There are apparently some kelp patches off the coast near Rimmington. Murphy knows more about that.
+4	line	Cook	As for the grinding part, all you have to do is use a pestle and mortar on it, that ought to get it sorted.
+4	line	Cook	Murphy also used to bring in Giant Crabs occasionally. He hasn't had any of them in for a while though.
+4	line	Cook	You had best go and have a word with him to see if he can tell you what happened.
+4	action	other
+3	option	Where do I get Ground Giant Crab Meat?
+4	line	Player	Where do I get Ground Giant Crab meat?
+4	line	Cook	Well, Murphy used to bring in Giant Crabs occasionally. He hasn't had any of them in for a while though.
+4	line	Cook	You had best go and have a word with him to see if he can tell you what happened.
+5	line	Cook	Oh, and there are apparently some kelp patches off the coast near Rimmington. Murphy knows about that too.
+4	line	Cook	As for the grinding part, all you have to do is use a pestle and mortar on it, that ought to get it sorted.
+4	action	other
+3	option	Where do I get Breadcrumbs?
+4	line	Player	Where do I get Breadcrumbs?
+4	line	Cook	That's easy, all you do is use a knife to slice the bread up into tiny, tiny chunks.
+4	action	other
+3	option	What do I do with all of it?
+4	line	Player	What did I do with all of it?
+4	line	Cook	I'm not entirely sure. What am I, an encyclopedia?
+4	line	Cook	I'll have a look through my cookbook while I wait for the ingredients.
+4	line	Player	Ok, I'll go out and get all of the stuff and bring it to you.
+4	line	Cook	Ok.
+4	line	Cook	Is there anything else you need to know?
+4	action	other
+3	option	Thanks!
+4	line	Player	Thanks!
+4	line	Cook	No problem!
+4	action	end
+1	option	More...
+2	select	Select an option
+2	option	Previous...
+3	action	previous
+2	option	Protecting the Lumbridge Guide
+3	line	Player	The Lumbridge guide... I can't really rememember what I did to save him...
+3	cond	If the player has not inspected the Lumbridge Guide:
+4	line	Aris	Ask me how to protect him first, otherwise you will cause a time paradox! I'm keeping an eye on you, you know!
+4	action	end
+3	cond	If the player has inspected the Lumbridge Guide:
+4	line	Player	The Lumbridge guide... I can't really rememember what I did to save him...
+4	line	Cook	Oh, you told me that that crazy wizard in the wizards' tower helped you with that.
+4	line	Player	That crazy wizard at the wizards' tower? Was I not any more specific than that?
+4	line	Cook	No, not really. I think you might have mentioned the name Traiborn though.
+4	line	Player	Oh yeah... I remember now...
+4	line	Cook	Did you want a reminder on any other of your brave exploits?
+4	action	initial
+2	option	Protecting Evil Dave
+3	line	Player	That fellow with the unhealthy obsession with black... Dave his name is...
+3	line	Player	I can't quite remember what I did to protect him...
+3	cond	If the player has not inspected Evil Dave:
+4	line	Aris	Ask me how to protect him first, otherwise you will cause a time paradox! I'm keeping an eye on you, you know!
+4	action	end
+3	cond	If the player has inspected Evil Dave:
+4	line	Player	That fellow with the unhealthy obsession with black... Dave his name is...
+4	line	Player	I can't quite remember what I did to protect him...
+4	line	Cook	Oh yeah! I didn't understand that one myself, but apparently you went and asked him how he likes his stew, then made him remember it after he'd tasted it!
+4	line	Player	Uh... what?
+4	line	Cook	Yeah, I didn't understand it either, but you mentioned something about demonic incursions and evil cats too!
+4	line	Player	Oh yeah... I remember now...
+4	line	Cook	Did you want a reminder on any other of your brave exploits?
+4	action	initial
+2	option	Protecting the Ogre
+3	line	Player	Just remind me again how I managed to unfreeze Skrach?
+3	cond	If the player has not inspected Skrach Uglogwee:
+4	line	Aris	Ask me how to protect him first, otherwise you will cause a time paradox! I'm keeping an eye on you, you know!
+4	action	end
+3	cond	If the player has inspected Skrach Uglogwee:
+4	line	Player	Just remind me again how I managed to unfreeze Skrach?
+4	line	Cook	Certainly. Everyone knows that Skrach loves Jubbly Chompy, preferably roasted on a spit! The bird's carcass is so big, it can't be cooked any other way.
+4	line	Player	And how do I get one of those?
+4	line	Cook	I wouldn't know much about that, but I believe you talked to Rantz quite a bit over in the Feldip hills. Apparently, he got you to do him quite a few favours before you actually got the Jubbly.
+4	line	Player	Oh yeah... I remember now...
+4	line	Cook	Did you want a reminder on any other of your brave exploits?
+4	action	initial
+2	option	More...
+3	option	Previous...
+4	action	previous
+3	option	Protecting Sir Amik Varze
+4	line	Player	That white knight... Sir Amik Varze... I can't quite remember how I saved him...
+4	cond	If the player has not inspected Sir Amik Varze:
+5	line	Aris	Ask me how to protect him first, otherwise you will cause a time paradox! I'm keeping an eye on you, you know!
+5	action	end
+4	cond	If the player has inspected Sir Amik Varze:
+5	line	Player	but it was something to do with creme brulee supreme...
+5	line	Cook	Ah yes! Why, I was so impressed with that recipe you created that I memorised it!
+5	line	Player	Ah, you did, did you? I don't suppose you could refresh my memory about that?
+5	line	Cook	But of course! It was an unusual dish, an unusual dish indeed! First you blend together, in a pot, some milk and some cream. Then add cornflour to the mixture.
+5	line	Player	Cornflour? How do I... er, how DID I make that then?
+5	line	Cook	Oh, you told me you used sweetcorn in a mill!
+5	line	Player	Really? Weird. Okay, what did I do then?
+5	line	Cook	Then you travelled to the Kharazi Jungle and searched the plants there until you found a vanilla stick, which was then added to the mixture.
+5	line	Cook	After that you told me that you sought out and killed the fearsome Evil Chicken, to get one of his eggs, which was then mixed with the other ingredients.
+5	line	Cook	Finally you made some cinnamon by grinding the branch of a Dramen Tree and sprinkled it on top of the creme brulee.
+5	line	Player	Sounds easy enough so far. Er, I mean it was easy enough up to that point.
+5	line	Cook	Yes, but then came the impressive part!
+5	line	Cook	Apparently, a creme brulee supreme needs to be flambed at exactly the right temperature, and the only fire that is hot enough to do this is the breath of a dragon. Luckily, while killing black dragons near the Evil
+5	line	Cook	Chicken's lair, you came across a method of forcing a dragon to your will so that it would complete the dish, which you then used to protect Sir Amik!
+5	line	Player	I definitely said that I had to kill some black dragons to do that?
+5	line	Cook	Oh yes. You were quite adamant about it. Specifically black dragons. Specifically near the Evil Chicken's lair.
+5	line	Player	Oh yeah... I remember now...
+5	line	Cook	Did you want a reminder on any other of your brave exploits?
+5	action	initial
+3	option	Protecting the Monkey
+4	line	Player	The monkey king... However did I save him from the culinaromancer...?
+4	cond	If the player has not inspected King Awowogei:
+5	line	Aris	Ask me how to protect him first, otherwise you will cause a time paradox! I'm keeping an eye on you, you know!
+5	action	end
+4	cond	If the player has inspected King Awowogei:
+5	line	Player	The monkey king... However did I save him from the culinaromancer...?
+5	line	Cook	Well, it was something that sounded ABSOLUTELY DISGUSTING that you picked up on Ape Atoll...
+5	line	Player	Oh yeah... I remember now...
+5	line	Cook	Did you want a reminder on any other of your brave exploits?
+5	action	initial
+3	option	Defeating the Culinaromancer
+4	line	Cook	Oh MAN! That was AWESOME!
+4	line	Cook	After you managed to save all of the members of the secret council with those weird foods, the culinaromancer tried to make a run for it, but you followed him into his magic portal and Biff! Bang! Boom!
+4	line	Cook	sorted him out once and for all!
+4	line	Cook	Did you ever know that you're my hero?
+4	line	Player	Oh yeah... I remember now...
+4	line	Cook	Did you want a reminder on any other of your brave exploits?
+4	action	initial

@@ -1,0 +1,256 @@
+# Generated from the OSRS Wiki page "Transcript:Recipe for Disaster/Freeing the Lumbridge Guide" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+0	section	Inspecting the Lumbridge Guide
+1	line	Player	How can I help the Lumbridge Guide?
+1	line	Aris	Well, what better to help the Lumbridge Guide than a 'Cake of Guidance'. Would you like to help?
+1	select	Select an option
+1	option	Yes, I'm sure I can make a cake.
+2	line	Player	Yes, I'm sure I can make a cake.
+2	line	Player	Sounds a bit weird though. What does it involve?
+2	line	Aris	Well, I'm not too familiar with the fine details, you'll have to go and speak with Traiborn in the Wizards' Tower. He'll know what you need.
+2	line	Player	Okay, thanks, I'll get right on it!
+2	action	end
+1	option	Nah, leave him where he is.
+0	section	Inspecting the Lumbridge Guide again
+1	line	Player	Hi, what do I have to do again to help the Lumbridge Guide?
+1	line	Aris	Go have a word with Traiborn in the Wizards' Tower, he should be able to help you out with a Cake of Guidance!
+1	line	Player	Okay.
+1	action	end
+0	section	Talking to the cook
+1	line	Player	Can we talk about what happened in the dining room?
+1	line	Cook	Wow! You were incredible! The way you defeated the Culinaromancer, you made it seem so easy!
+1	line	Player	So... I don't suppose you can remember how I defeated him can you?
+1	line	Cook	Of course! Which bit can't you remember doing?
+1	select	Select an Option
+1	option	Protecting the Dwarf
+1	option	Protecting the Goblins
+1	option	Protecting the Pirate
+1	option	Protecting the Lumbridge Guide
+2	line	Player	The Lumbridge guide... I can't really rememember what I did to save him...
+2	line	Cook	Oh, you told me that that crazy wizard in the wizards' tower helped you with that.
+2	line	Player	That crazy wizard at the wizards' tower? Was I not any more specific than that?
+2	line	Cook	No, not really. I think you might have mentioned the name Traiborn though.
+2	line	Player	Oh yeah... I remember now...
+2	line	Cook	Did you want a reminder on any other of your brave exploits?
+2	action	previous
+1	option	Protecting Evil Dave
+1	option	Protecting the Ogre
+1	option	Protecting the Sir Amik Varze
+1	option	Protecting the Monkey
+1	option	Defeating the Culinaromancer
+0	section	The quiz
+0	section	Talking to Wizard Traiborn
+1	line	Wizard Traiborn	Ello young thingummywut.
+1	select	Select an option
+1	option	Ask about helping the Lumbridge Guide.
+2	line	Player	Hi. I was wondering if you could help me?
+2	line	Wizard Traiborn	You don't look like you have a problem.
+2	line	Player	Well I do. I need to make something called a Cake of Guidance, and I was told that you could help me out.
+2	line	Wizard Traiborn	Mmmmm. Cake of Guidance. Yummy Yum! Did you know they're imbued with knowledge and information itself? When eaten it will give anyone the guidance they need to get back on track. So you say you're a chef?
+2	line	Player	Erm. No I don't think I did. I need to make that cake for the Lumbridge Guide. He's been frozen in time and needs help.
+2	line	Wizard Traiborn	Oh dear, it's a strange day when the Lumbridge Guide needs guidance. Don't worry, I shall help you make your chocolate cake.
+2	line	Player	Not a chocolate cake - a CAKE OF GUIDANCE.
+2	line	Wizard Traiborn	Make up your mind!
+2	line	Player	I have. So what do I need to do?
+2	line	Wizard Traiborn	You don't know? Deary me. You'll need to enchant three ingredients with your own knowledge. Bring me the basic ingredients and I will help you with the enchantment.
+2	line	Player	What are the ingredients?
+2	line	Wizard Traiborn	An eggy peggy, some floury woury and some milky wilky.
+2	line	Player	So to the sane world, an egg, flour and milk. No problem, I'll be right back.
+2	line	Wizard Traiborn	Have a nice time!
+2	line	Player	...Thanks.
+2	action	end
+1	option	Talk about other issues.
+0	section	Talking to Wizard Traiborn again
+1	line	Wizard Traiborn	Ello young thingummywut.
+1	select	Select an option
+1	option	Ask about helping the Lumbridge Guide.
+2	line	Player	Hi!
+2	line	Wizard Traiborn	Brought any ingredients?
+2	cond	No ingredients in inventory
+3	line	Player	What do I need again?
+3	line	Wizard Traiborn	I need you to bring me...
+3	cond	Traiborn will only list missing ingredients
+3	line	Wizard Traiborn	An egg.
+3	line	Wizard Traiborn	A pot of flour.
+3	line	Wizard Traiborn	A bucket of milk.
+3	line	Wizard Traiborn	I will then enchant them for you so you can make your Chocolate cake!
+3	line	Player	Cake of guidance.
+3	line	Wizard Traiborn	That's what I said.
+3	line	Player	I hope you know what you're doing.
+3	line	Wizard Traiborn	Of course. Take care, and don't talk to strangers!
+3	action	end
+2	cond	Egg in inventory
+3	line	Player	Yes, an egg!
+3	line	Wizard Traiborn	Egg-cellent...
+3	line	Player	I can't believe you said that, so I will just pretend you didn't.
+3	line	Wizard Traiborn	Boo. Hiss. You're no fun. I will need your help for the enchantment - you must imbue it with knowledge itself. You must complete a quiz to enact the enchantment.
+3	select	Select an option
+3	option	Okay. Let's start!
+4	line	Player	Okay. Let's start!
+4	line	Wizard Traiborn	Okay. You will be presented with some people that you may have come across on your travels - it's up to you to recall their names. Guess three correctly without error and you will succeed in enchanting the egg.
+4	line	Wizard Traiborn	Name that person!
+4	cond	If correct name is chosen
+5	line	Wizard Traiborn	Correct - and now the second character:
+5	line	Wizard Traiborn	Name that person!
+5	cond	If correct name is chosen
+6	line	Wizard Traiborn	Correct - and now the third and final character:
+6	line	Wizard Traiborn	Name that person!
+6	cond	If correct name is chosen
+7	line	Wizard Traiborn	Congratulations!
+7	line	Wizard Traiborn	That's correct.
+7	line	Player	That wasn't so bad. Now what?
+7	line	Wizard Traiborn	Well, there is the case of the magic words of enchantment - repeat after me:
+7	line	Wizard Traiborn	Dandolino Zadribrim!
+7	line	Player	Dandy lino zadim!
+7	line	Wizard Traiborn	Not quite, but it'll do. I will hold onto the Enchanted Egg for you until you need it.
+7	cond	If the player still has missing ingredients
+8	action	end
+7	cond	If the player has enchanted all ingredients
+8	line	Player	So I've enchanted all three ingredients now?
+8	line	Wizard Traiborn	Indeed, best you go bake the cake! You can do it the same way as making an ordinary cake.
+8	line	Player	Thank you.
+8	action	end
+6	cond	If wrong name is chosen
+7	action	below
+5	cond	If wrong name is chosen
+6	action	below
+4	cond	If wrong name is chosen
+5	line	Wizard Traiborn	Nope, that's not right, you'll have to start again.
+5	select	Try again?
+5	option	Okay. Let's start!
+6	action	above
+5	option	No thanks.
+6	action	end
+3	option	Maybe later.
+4	line	Player	Maybe later.
+4	line	Wizard Traiborn	Okie dokey, watch out for evil cows.
+4	line	Player	Erm, okay.
+4	action	end
+2	cond	Milk in inventory
+3	line	Player	I've got some milk! Can we enchant it?
+3	line	Wizard Traiborn	Mmmm milk. By all means, you're going to have to complete a quiz first to bring forth guidance and enact the enchantment.
+3	select	Select an option
+3	option	Okay. I'm ready!
+4	line	Player	Okay. I'm ready!
+4	line	Wizard Traiborn	Okay. You must answer 3 general questions about our lands correctly without getting one wrong. You have as many chances as you need.
+4	box	--- Question 1 ---
+4	action	See Recipe_for_Disaster/Freeing_the_Lumbridge_Guide#Milk for possible questions.
+4	cond	If given correct answer
+5	cond	First correct answer
+5	line	Wizard Traiborn	Correct! Good job! Two more to go.
+5	box	--- Question 2 ---
+5	cond	Second correct answer
+5	line	Wizard Traiborn	Correct! Well done. One more to go.
+5	box	--- Question 3 ---
+5	cond	Third correct answer
+5	line	Wizard Traiborn	Correct! Well done. That's all three answered!
+5	line	Wizard Traiborn	That's correct.
+5	line	Player	Now what?
+5	line	Wizard Traiborn	Repeat after me... Skalindom Ralinaplo.
+5	line	Player	Skelly domy ralipo!
+5	line	Wizard Traiborn	....Close enough. The milk has now been enchanted!
+5	line	Player	You're making this up aren't you?
+5	line	Wizard Traiborn	How dare you! Now get me the next ingredient! I will hold onto the Enchanted Milk for you until you need it.
+5	cond	If the player still has missing ingredients
+6	action	end
+5	cond	If the player has enchanted all ingredients
+6	action	above
+4	cond	If given wrong answer
+5	line	Wizard Traiborn	That's not right. You'll have to start again.
+5	action	above
+3	option	Maybe later.
+4	action	above
+2	cond	Flour in inventory
+3	line	Player	I have obtained a pot of flour!
+3	line	Wizard Traiborn	So you want to enchant it now? You'll have to take active part by completing a little quiz to imbue the flour with knowledge and enact the enchantment.
+3	select	Select an option
+3	option	Quiz me!
+4	line	Player	Quiz me!
+4	line	Wizard Traiborn	For enchanting this item you will be shown a selection of items, when you stop viewing this selection you'll have to answer three questions correctly in a row and then the flour will be enchanted with guidance.
+4	action	See Recipe_for_Disaster/Freeing_the_Lumbridge_Guide#Flour for possible item combinations and questions.
+4	cond	If given correct answer
+5	cond	First correct answer
+5	line	Wizard Traiborn	That's correct - onto the second set!
+5	cond	Second correct answer
+5	line	Wizard Traiborn	Correct - and now the third and final set:
+5	cond	Third correct answer
+5	line	Wizard Traiborn	That's correct.
+5	line	Player	And that's it?
+5	line	Wizard Traiborn	You have to repeat the magic words of course!
+5	line	Player	Oh, of course...
+5	line	Wizard Traiborn	Splendidium romelno!
+5	line	Player	Spendy dum romeo!
+5	line	Wizard Traiborn	We shall make a wizard of you yet. I will hold onto the enchanted flour for you until you need it.
+5	cond	If the player still has missing ingredients
+6	action	end
+5	cond	If the player has enchanted all ingredients
+6	action	above
+4	cond	If given wrong answer
+5	line	Wizard Traiborn	Sorry, that's not right. You'll have to start again.
+5	select	Try again?
+5	option	Quiz me!
+6	action	above
+5	option	No thanks.
+6	action	above
+3	option	Maybe later.
+4	line	Player	Maybe later.}}
+4	action	above
+1	option	Talk about other issues.
+0	section	Finishing up
+0	section	Talking to Wizard Traiborn again
+1	line	Wizard Traiborn	Ello young thingummywut.
+1	select	Select an option
+1	option	Ask about helping the Lumbridge Guide.
+2	line	Player	What should I be doing now?
+2	line	Wizard Traiborn	Sleeping?
+2	line	Player	No I mean in regards to making the cake.
+2	line	Wizard Traiborn	Ah, bake it!
+2	cond	If the player still has all the ingredients
+3	line	Player	Thank you.
+3	action	end
+2	cond	If the player lost the enchanted egg
+3	line	Player	I lost the egg!
+3	line	Wizard Traiborn	That's okay, I have another up my sleeve.
+3	line	Player	Strange place to put it.
+3	line	Wizard Traiborn	Is it?
+3	line	Player	Yes!
+3	line	Player	Thank you.
+3	action	end
+2	cond	If the player lost the enchanted flour
+3	line	Player	I lost the flour!
+3	line	Wizard Traiborn	Good job I have another to hand then isn't it!
+3	line	Player	Thank you.
+3	action	end
+2	cond	If the player lost the enchanted milk
+3	line	Player	I lost the milk!
+3	line	Wizard Traiborn	What would you do without me? I can give you another...
+3	line	Player	Thank you.
+3	action	end
+2	action	end
+1	option	Talk about other issues.
+0	section	Talking to Wizard Traiborn after baking the Cake of Guidance
+1	line	Wizard Traiborn	Ello young thingummywut.
+1	select	Select an option
+1	option	Ask about helping the Lumbridge Guide.
+2	cond	If the player still has the cake
+3	line	Player	I made the cake. Just need to go use it now! Thanks for your help!
+3	line	Wizard Traiborn	Wah hey! Good work Bill.
+3	line	Player	Who's Bill?
+3	line	Wizard Traiborn	Who knows!?
+3	action	end
+2	cond	If the player has lost the cake
+3	line	Player	I made the cake... but I lost it.
+3	line	Wizard Traiborn	Oopsy daisy! You'll have to make another one!
+3	line	Player	I lost the [ingredient]!
+3	action	above
+1	option	Talk about other issues.
+0	section	Inspecting the Lumbridge Guide after baking the cake
+1	line	Player	I have made the cake!
+1	line	Aris	What do you want? A prize? Use it on the Lumbridge Guide already!
+1	action	end
+1	line	Player	I made the cake... but I lost it.
+1	line	Aris	Best you go see Traiborn again then and see if he can help you.
+1	action	end
+0	section	Freeing the Lumbridge Guide
+1	line	Aris	Good work adventurer, I've teleported them away to safety! You only have [number] council members left to protect!
+1	action	end
