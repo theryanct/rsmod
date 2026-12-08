@@ -66,7 +66,10 @@ class NightmareZoneTest {
             player.setVarp(varp("nzone_rewardpoints"), 800_000)
             player.inv[0] = InvObj(obj("crystalshard_necklace"), 1)
             player.opLoc1(chest)
-            advance(ticks = 2)
+            advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 10) {
+                "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}"
+            }
+            advance()
             player.ifButton(component("nzone_rewards:upgrades"), comsub = 0)
             advance()
             assertEquals(obj("nzone_salve_amulet").id, player.inv[0]?.id) { "inv: ${player.inv.objs.toList()}" }
@@ -80,7 +83,10 @@ class NightmareZoneTest {
             player.teleport(CHEST.translateZ(-1))
             player.setVarp(varp("nzone_rewardpoints"), 1_000)
             player.opLoc1(chest)
-            advance(ticks = 2)
+            advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 10) {
+                "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}"
+            }
+            advance()
             // Flax (enum 709 index 0, noted), Buy-10 at 75 points each.
             player.ifButton(component("nzone_rewards:resources"), comsub = 0, op = org.rsmod.game.type.interf.IfButtonOp.Op3)
             advance()
