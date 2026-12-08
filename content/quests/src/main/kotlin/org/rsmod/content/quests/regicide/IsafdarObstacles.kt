@@ -21,7 +21,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Isafdar's forest obstacles (OSRS Wiki "Isafdar", Regicide quick guide): "Dense forest" (Enter),
- * the leaves over a pit (Jump), sticks (Pass) and tripwires (Step-over). Each moves the player
+ * the leaves over a pit (Jump), sticks (Pass), tripwires (Step-over) and the Iorwerth Camp log
+ * balance (Cross; only its start pieces have the op). Each moves the player
  * across the obstacle to the far side from where they stand: the obstacle is the clicked loc's
  * footprint grown over touching locs of the same kind (a pit is nine 1x1 leaves), crossed along
  * the axis the player is outside it on, landing on the first walkable tile past it.
@@ -39,7 +40,11 @@ constructor(
     override fun ScriptContext.startup() {
         for (kind in IsafdarObstacleKind.entries) {
             val family = kind.locs().map { it.id }.toSet()
-            for (loc in kind.locs()) onOpLoc1(loc) { cross(it, family, kind) }
+            // Only types with a first op (the log's middle pieces have none; they still join the family).
+            for (loc in kind.locs()) {
+                if (locTypes[loc].op.getOrNull(0) == null) continue
+                onOpLoc1(loc) { cross(it, family, kind) }
+            }
         }
     }
 
@@ -132,7 +137,8 @@ internal enum class IsafdarObstacleKind {
     DenseForest,
     Leaves,
     Sticks,
-    Tripwire;
+    Tripwire,
+    LogBalance;
 
     fun locs(): List<LocType> =
         when (this) {
@@ -140,6 +146,7 @@ internal enum class IsafdarObstacleKind {
             Leaves -> IsafdarLocs.leaves
             Sticks -> IsafdarLocs.sticks
             Tripwire -> IsafdarLocs.tripwire
+            LogBalance -> IsafdarLocs.log_balance
         }
 
     fun seq(): SeqType = if (this == DenseForest) IsafdarSeqs.tight_fit else IsafdarSeqs.step_over
@@ -157,6 +164,15 @@ internal object IsafdarLocs : LocReferences() {
     val leaves = listOf(find("regicide_pitfall_corner"), find("regicide_pitfall_mid"), find("regicide_pitfall_side"))
     val sticks = listOf(find("regicide_trap_woodspring"))
     val tripwire = listOf(find("regicide_trap_tripwire"))
+    /** The Iorwerth Camp log over the river (QH: Cross at 2201,3237 / 2197,3237). */
+    val log_balance =
+        listOf(
+            find("regicide_logbalance1_start"),
+            find("regicide_logbalance2_start"),
+            find("regicide_logbalance3_start"),
+            find("regicide_logbalance1"),
+            find("regicide_logbalance2"),
+        )
 }
 
 internal object IsafdarSeqs : SeqReferences() {
