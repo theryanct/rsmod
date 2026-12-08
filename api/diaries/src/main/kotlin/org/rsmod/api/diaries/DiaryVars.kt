@@ -1,5 +1,6 @@
 package org.rsmod.api.diaries
 
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.varbit.VarBitType
@@ -122,6 +123,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val kandarin_hard_count = find("kandarin_hard_count")
     val kandarin_hard_complete = find("kandarin_diary_hard_complete")
     val kandarin_hard_reward = find("kandarin_hard_reward")
+    val kandarin_elite_count = find("kandarin_elite_count")
+    val kandarin_elite_complete = find("kandarin_diary_elite_complete")
+    val kandarin_elite_reward = find("kandarin_elite_reward")
     val fremennik_started = find("started_fremennik_diary")
     val fremennik_easy_count = find("fremennik_easy_count")
     val fremennik_easy_complete = find("fremennik_diary_easy_complete")
@@ -457,6 +461,12 @@ internal object DiaryVars {
                             DiaryVarBits.kandarin_hard_complete,
                             DiaryVarBits.kandarin_hard_reward,
                         ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.kandarin_elite_count,
+                            DiaryVarBits.kandarin_elite_complete,
+                            DiaryVarBits.kandarin_elite_reward,
+                        ),
                 ),
             DiaryRegion.Fremennik to
                 mapOf(
@@ -591,4 +601,15 @@ internal object DiaryVars {
                         ),
                 ),
         )
+}
+
+/** Custom temp varp 65498 (skilling overflow): Kandarin Elite's shark progress (not saved). */
+internal object DiaryTempVarpBuilds : VarpBuilder() {
+    init {
+        build("kandarin_elite_sharks") { temporary = true }
+    }
+}
+
+internal object DiaryTempVarps : VarpReferences() {
+    val kandarin_sharks = find("kandarin_elite_sharks")
 }

@@ -247,6 +247,11 @@ constructor(
         if (recipe.product == SUPER_DEFENCE && at.level == 0 && inFremennikProvince(at.x, at.z)) {
             diaries.complete(player, DiaryTask.FremennikSuperDefence)
         }
+        // Kandarin Elite: "Mix a Stamina Mix on top of the Seers' Village bank." (Quest Helper
+        // KandarinElite's bankRoof zone, 2721-2730 x 3490-3495, level 3).
+        if (recipe.product == STAMINA_MIX && at.level == 3 && at.x in 2721..2730 && at.z in 3490..3495) {
+            diaries.complete(player, DiaryTask.KandarinStaminaMix)
+        }
         val remaining = job.remaining - 1
         if (remaining > 0 && maxMakes(recipe) > 0) {
             weakQueue(HerbloreQueues.make, recipe.ticks, MakeJob(recipe, remaining))
@@ -400,6 +405,7 @@ constructor(
     private companion object {
         const val STRENGTH_POTION = "3dose1strength"
         const val SUPER_DEFENCE = "3dose2defense"
+        const val STAMINA_MIX = "brutal_2dosestamina"
 
         fun inFremennikProvince(x: Int, z: Int): Boolean =
             (x in 2560..2815 && z in 3584..3903) ||

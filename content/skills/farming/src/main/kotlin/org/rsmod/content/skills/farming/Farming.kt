@@ -843,6 +843,8 @@ constructor(
             if (patch.key == "mushroom_canifis" && crop.key == "bittercap") {
                 diaries.complete(player, DiaryTask.MorytaniaBittercap)
             }
+            // Kandarin Elite: "Pick some Dwarf weed from the herb patch at Catherby."
+            if (patch.key == "catherby_herb" && crop.key == "dwarf_weed") diaries.complete(player, DiaryTask.KandarinDwarfWeed)
             // Wiki "Magic secateurs": +10% chance to save a life on herbs, allotments and hops
             // (worn or in the inventory).
             val secateurs = patch.kind in SECATEURS_KINDS && hasMagicSecateurs()

@@ -335,6 +335,14 @@ constructor(
             if (job.cooked == cooking_objs.bass && c.x in 2790..2866 && c.z in 3416..3460 && diaries.progressOf(player, bass) and 1 != 0) {
                 diaries.progressPart(player, bass, part = 1, parts = 2)
             }
+            // Kandarin Elite sharks, step 2: five cooked at the range between Catherby bank and the
+            // archery shop (2817,3444, Quest Helper; the Wiki: not the one north of it) with the
+            // cooking gauntlets worn.
+            val gloves = player.hands
+            val gauntlets = gloves != null && gloves.id == objTypes[cooking_objs.gauntlets_of_cooking].id
+            if (job.cooked == cooking_objs.shark && gauntlets && c.level == 0 && c.chebyshevDistance(CATHERBY_SHARK_RANGE) <= 2) {
+                diaries.kandarinSharkCooked(player)
+            }
             // Karamja Medium: "Cook a spider on a stick." (Wiki: a spider on a shaft counts too,
             // anywhere).
             if (job.cooked == cooking_objs.spider_on_stick || job.cooked == cooking_objs.spider_on_shaft) {
@@ -577,6 +585,8 @@ constructor(
 
     private companion object {
         const val COOK_TICKS = 4
+        /** Quest Helper KandarinElite: the Catherby range for the shark task. */
+        val CATHERBY_SHARK_RANGE = CoordGrid(2817, 3444, 0)
         const val COMBINE_TICKS = 2
         /** 12 seconds. */
         const val FERMENT_TICKS = 20
