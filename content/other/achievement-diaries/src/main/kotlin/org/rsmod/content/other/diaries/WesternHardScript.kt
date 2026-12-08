@@ -6,7 +6,13 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.player.events.interact.HeldEquipEvents
+import org.rsmod.api.player.hands
+import org.rsmod.api.player.hat
+import org.rsmod.api.player.legs
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.torso
+import org.rsmod.api.player.worn.EquipmentChecks
 import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -53,6 +59,7 @@ constructor(
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, WesternHardLocs.veteran_gangplank, "Cross") { boardVeteranLander() }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
+        onEvent<HeldEquipEvents.WearposChange> { checkVoidSet(player) }
         logger.info { "diary task WesternZulrah blocked: Zulrah isn't built" }
         logger.info { "diary perk Western Hard (crystal halberd, Ape Atoll door, Void upgrade, hunting ground, Piscatoris teleport) blocked: not built" }
     }
@@ -67,7 +74,26 @@ constructor(
         mes("The Void Knights thank you for helping defend the outpost.") // Authored (not Wiki).
     }
 
+    /** Western Elite: "Equip any complete void set." (any void helm, top, robe and gloves) */
+    private fun checkVoidSet(player: Player) {
+        val helm = player.hat
+        val anyHelm =
+            EquipmentChecks.isVoidMeleeHelm(helm) ||
+                EquipmentChecks.isVoidRangerHelm(helm) ||
+                EquipmentChecks.isVoidMageHelm(helm)
+        if (
+            anyHelm &&
+                EquipmentChecks.isVoidTop(player.torso) &&
+                EquipmentChecks.isVoidRobe(player.legs) &&
+                EquipmentChecks.isVoidGloves(player.hands)
+        ) {
+            diaries.complete(player, DiaryTask.WesternVoidSet)
+        }
+    }
+
     private fun killed(npc: Npc, hero: Player) {
+        // Western Elite: "Kill the Thermonuclear Smoke Devil."
+        if (npc.type.name == THERMY) diaries.complete(hero, DiaryTask.WesternThermy)
         if (WesternHardNpcs.elves.none { it.id == npc.id }) return
         val weapon = hero.worn[Wearpos.RightHand.slot]?.let { objTypes[it] } ?: return
         val name = weapon.internalName.orEmpty()
@@ -77,6 +103,8 @@ constructor(
     }
 
     companion object {
+        const val THERMY = "Thermonuclear smoke devil"
+
         /** Wiki "Pest Control": the veteran lander's combat level. */
         const val VETERAN_COMBAT = 100
 
