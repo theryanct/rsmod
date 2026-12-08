@@ -949,6 +949,8 @@ constructor(
         invDel(inv, fee, crop.paymentCount)
         state.protected = true
         player.save(patch, state)
+        // Western Provinces Elite: "Have Prissy Scilla protect your Magic tree." (the Gnome Stronghold patch)
+        if (patch.key == "tree_gnome" && crop.key == "magic") diaries.complete(player, DiaryTask.WesternPrissyScilla)
         startDialogue(npc) {
             chatNpc(happy, "That'll do nicely. Leave it with me - I'll make sure it grows for you.")
         }

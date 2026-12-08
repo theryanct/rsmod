@@ -264,7 +264,6 @@ class ShortcutBindingsTest {
                 "bush_shortcut" to "Vampyrium (The Blood Moon Rises, not built)",
                 "stalker_den_" to "Stalker Den (Shadows of Custodia, not built)",
                 "tapoyauik_" to "post-quest chain (The Heart of Darkness, not built)",
-                "elves_overpass_sc_rocks" to "Arandar rocks (Regicide, not built)",
                 "prif_slayer_dungeon_shortcut" to "Iorwerth Dungeon (Song of the Elves, not built)",
                 "viyeldi_" to "Viyeldi caves (Legends' Quest, not built)",
                 "mos_les_" to "Mos Le'Harmless (Cabin Fever, not built)",
@@ -302,6 +301,8 @@ class ShortcutBindingsTest {
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
                 "taverley_dragon_jump" to "Wiki agility shortcut, not built yet",
+                "trollheim_wildy_climb_rocks" to "Wiki agility shortcut, not built yet",
+                "elves_overpass_sc_rocks_falloff" to "scenery beside the Arandar rocks (top/bottom are bound)",
                 "yanille_wallclimb" to "Wiki agility shortcut, not built yet",
                 "falador_wallclimb" to "Wiki agility shortcut, not built yet",
                 "tlati_north_river_log_balance" to "Wiki agility shortcut, not built yet",
