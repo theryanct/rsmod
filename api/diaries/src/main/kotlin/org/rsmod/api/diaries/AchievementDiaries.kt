@@ -95,15 +95,18 @@ public class AchievementDiaries @Inject constructor() {
         return varp to (slot % SLOTS_PER_VARP) * COUNTER_BITS
     }
 
+    private fun slotMask(task: DiaryTask): Int = if (task in WIDE) (1 shl (2 * COUNTER_BITS)) - 1 else COUNTER_MASK
+
     private fun readSlot(player: Player, task: DiaryTask): Int {
         val (varp, shift) = slotOf(task)
-        return (player.vars[varp] ushr shift) and COUNTER_MASK
+        return (player.vars[varp] ushr shift) and slotMask(task)
     }
 
     private fun writeSlot(player: Player, task: DiaryTask, value: Int) {
         val (varp, shift) = slotOf(task)
+        val mask = slotMask(task)
         val old = player.vars[varp]
-        VarPlayerIntMapSetter.set(player, varp, (old and (COUNTER_MASK shl shift).inv()) or (value shl shift))
+        VarPlayerIntMapSetter.set(player, varp, (old and (mask shl shift).inv()) or ((value and mask) shl shift))
     }
 
     /** The one done-check (tab, journal, recount, reward): a varbit task's value reached its target. */
@@ -209,10 +212,26 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.VarrockChurchYew to 11,
                 // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
                 DiaryTask.LumbAmuletOfPower to 16,
-                // 17-24 are claimed by world's Varrock Elite / Morytania Hard / Wilderness branches (rsmod-QUEUE.md).
+                // Morytania Hard: mahogany chopped on Mos Le'Harmless, then burnt there (part mask).
+                DiaryTask.MorytaniaMahogany to 20,
+                // Varrock Elite: mahogany planks Plank Made in the Lumber Yard, to 20 (a WIDE
+                // counter: slots 17 and 18), then the rune dart tips smithed (0) and the darts
+                // fletched (1) in Varrock (part mask).
+                DiaryTask.VarrockPlankMake to 17,
+                DiaryTask.VarrockRuneDarts to 19,
+                // 21-24: world's Wilderness Hard + Elite branch (diary_counts3 / diary_counts4).
                 // Kourend Elite: an anglerfish caught (0), then cooked in Great Kourend (1) (part mask).
                 DiaryTask.KourendAnglerfish to 25,
             )
+
+        /**
+         * Counted tasks past 15: their slot and the next one hold one 8-bit count (the next slot
+         * is never assigned: it's in [WIDE_HIGH_SLOTS]).
+         */
+        public val WIDE: Set<DiaryTask> = setOf(DiaryTask.VarrockPlankMake)
+
+        /** The high-nibble slots of the [WIDE] counters (taken; never assign them). */
+        public val WIDE_HIGH_SLOTS: Set<Int> = WIDE.map { COUNTED_SLOTS.getValue(it) + 1 }.toSet()
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */
         public val RESERVED_SLOTS: Map<Int, String> =
@@ -412,6 +431,13 @@ public enum class DiaryTask(
     LumbMiningHelmet(DiaryRegion.Lumbridge, DiaryTier.Hard, 33, "Light your mining helmet in the Lumbridge castle basement."),
     LumbSmiteAltar(DiaryRegion.Lumbridge, DiaryTier.Hard, 34, "Recharge your prayer at Emir's Arena with Smite activated."),
     LumbAmuletOfPower(DiaryRegion.Lumbridge, DiaryTier.Hard, 35, "Craft, string and enchant an Amulet of Power in Lumbridge."),
+    // Lumbridge & Draynor Elite (Wiki order; QH LumbridgeElite LUMB_DRAY_ACHIEVEMENT_DIARY2 bits 4-9 = 36-41).
+    LumbRichChest(DiaryRegion.Lumbridge, DiaryTier.Elite, 36, "Steal from a Dorgesh-Kaan rich chest."),
+    LumbGrapplePylon(DiaryRegion.Lumbridge, DiaryTier.Elite, 37, "Grapple across a pylon on the Dorgesh-Kaan Agility Course."),
+    LumbMagicLogsMta(DiaryRegion.Lumbridge, DiaryTier.Elite, 38, "Chop some magic logs at the Mage Training Arena."),
+    LumbAdamantPlatebody(DiaryRegion.Lumbridge, DiaryTier.Elite, 39, "Smith an Adamant platebody down Draynor sewer."),
+    LumbWaterRunes140(DiaryRegion.Lumbridge, DiaryTier.Elite, 40, "Craft 140 or more Water runes simultaneously from Essence without the use of Extracts."),
+    LumbQuestCapeEmote(DiaryRegion.Lumbridge, DiaryTier.Elite, 41, "Perform the Quest cape emote in the Wise Old Man's house."),
     // Varrock Easy (Wiki order; real bits 1-14 per Quest Helper VarrockEasy).
     VarrockThessalia(DiaryRegion.Varrock, DiaryTier.Easy, 1, "Browse Thessalia's store."),
     VarrockAubury(DiaryRegion.Varrock, DiaryTier.Easy, 2, "Have Aubury teleport you to the Essence mine."),
@@ -452,6 +478,12 @@ public enum class DiaryTask(
     VarrockYewRoots(DiaryRegion.Varrock, DiaryTier.Hard, 36, "Collect at least 2 yew roots from the tree patch in Varrock Palace."),
     VarrockSmiteAltar(DiaryRegion.Varrock, DiaryTier.Hard, 37, "Pray at the altar in Varrock palace with Smite active."),
     VarrockObstaclePipe(DiaryRegion.Varrock, DiaryTier.Hard, 38, "Squeeze through the obstacle pipe in Edgeville dungeon."),
+    // Varrock Elite (Wiki order; QH VarrockElite VARROCK_ACHIEVEMENT_DIARY2 bits 7-11 = 39-43).
+    VarrockSuperCombat(DiaryRegion.Varrock, DiaryTier.Elite, 39, "Create a super combat potion in Varrock west bank."),
+    VarrockPlankMake(DiaryRegion.Varrock, DiaryTier.Elite, 40, "Use Lunar magic to make 20 mahogany planks at the Lumberyard."),
+    VarrockSummerPie(DiaryRegion.Varrock, DiaryTier.Elite, 41, "Bake a summer pie in the Cooking Guild."),
+    VarrockRuneDarts(DiaryRegion.Varrock, DiaryTier.Elite, 42, "Smith and fletch ten rune darts within Varrock."),
+    VarrockEarthRunes100(DiaryRegion.Varrock, DiaryTier.Elite, 43, "Craft 100 or more earth runes simultaneously from Essence without the use of Extracts."),
     // Falador Easy (Wiki order; real bits 0-10 per Quest Helper FaladorEasy).
     FaladorCrest(DiaryRegion.Falador, DiaryTier.Easy, 0, "Find out what your family crest is from Sir Renitee."),
     FaladorWall(DiaryRegion.Falador, DiaryTier.Easy, 1, "Climb over the western Falador wall."),
@@ -503,6 +535,13 @@ public enum class DiaryTask(
     FaladorProselyteAltar(DiaryRegion.Falador, DiaryTier.Hard, 34, "Recharge your prayer in the Port Sarim church while wearing full Proselyte."),
     FaladorWarriorsGuild(DiaryRegion.Falador, DiaryTier.Hard, 35, "Enter the Warriors' Guild."),
     FaladorDwarvenHelmet(DiaryRegion.Falador, DiaryTier.Hard, 36, "Equip a dwarven helmet within the dwarven mines."),
+    // Falador Elite (Wiki order; QH FaladorElite FALADOR_ACHIEVEMENT_DIARY2 bits 5-10 = 37-42).
+    FaladorAirRunes(DiaryRegion.Falador, DiaryTier.Elite, 37, "Craft 252 Air Runes simultaneously from Essence without the use of Extracts."),
+    FaladorWhite2h(DiaryRegion.Falador, DiaryTier.Elite, 38, "Purchase a White 2h Sword from Sir Vyvin."),
+    FaladorMagicRoots(DiaryRegion.Falador, DiaryTier.Elite, 39, "Find at least 3 magic roots at once when digging up your magic tree in Falador."),
+    FaladorCapeEmote(DiaryRegion.Falador, DiaryTier.Elite, 40, "Perform a skillcape or quest cape emote at the top of Falador Castle."),
+    FaladorStrangeFloor(DiaryRegion.Falador, DiaryTier.Elite, 41, "Jump over the strange floor in Taverley dungeon."),
+    FaladorSaraBrew(DiaryRegion.Falador, DiaryTier.Elite, 42, "Mix a Saradomin brew in Falador east bank."),
     // Karamja Easy (Wiki order). Each task is its own cache varbit (atjun_easy_*, Quest Helper
     // KaramjaEasy); [bit] only orders them (synthetic taskBits).
     KaramjaBananas(DiaryRegion.Karamja, DiaryTier.Easy, 0, "Pick 5 bananas from the plantation located east of the volcano.", target = 5),
@@ -660,6 +699,24 @@ public enum class DiaryTask(
     MorytaniaFeverSpider(DiaryRegion.Morytania, DiaryTier.Medium, 20, "Kill a Fever Spider on Braindeath Island."),
     MorytaniaEctophial(DiaryRegion.Morytania, DiaryTier.Medium, 21, "Use an ectophial to return to Port Phasmatys."),
     MorytaniaGuthixBalance(DiaryRegion.Morytania, DiaryTier.Medium, 22, "Mix a Guthix Balance potion while in Morytania."),
+    // Morytania Hard (Wiki order and text; real bits 23-30 and 33-34 per Quest Helper MorytaniaHard).
+    MorytaniaKharyrll(DiaryRegion.Morytania, DiaryTier.Hard, 23, "Enter the Kharyrll Portal in your POH."),
+    MorytaniaAdvancedSpikes(DiaryRegion.Morytania, DiaryTier.Hard, 24, "Climb up the advanced spike chain within Slayer Tower."),
+    MorytaniaWatermelon(DiaryRegion.Morytania, DiaryTier.Hard, 25, "Harvest some Watermelon from the Allotment patch on Harmony Island."),
+    MorytaniaMahogany(DiaryRegion.Morytania, DiaryTier.Hard, 26, "Chop and burn some mahogany logs on Mos Le'Harmless."),
+    MorytaniaTempleTrek(DiaryRegion.Morytania, DiaryTier.Hard, 27, "Complete a temple trek with a hard companion."),
+    MorytaniaCaveHorror(DiaryRegion.Morytania, DiaryTier.Hard, 28, "Kill a Cave Horror."),
+    MorytaniaBittercap(DiaryRegion.Morytania, DiaryTier.Hard, 29, "Harvest some Bittercap Mushrooms from the patch in Canifis."),
+    MorytaniaPietyAltar(DiaryRegion.Morytania, DiaryTier.Hard, 30, "Pray at the Altar of Nature with Piety activated."),
+    MorytaniaSalveBridge(DiaryRegion.Morytania, DiaryTier.Hard, 33, "Use the shortcut to get to the bridge over the Salve."),
+    MorytaniaAbandonedMithril(DiaryRegion.Morytania, DiaryTier.Hard, 34, "Mine some Mithril ore in the Abandoned Mine."),
+    // Morytania Elite (Wiki order and text; real bits 35-40 per Quest Helper MorytaniaElite).
+    MorytaniaBareHandShark(DiaryRegion.Morytania, DiaryTier.Elite, 35, "Catch a shark in Burgh de Rott with your bare hands."),
+    MorytaniaCremateShade(DiaryRegion.Morytania, DiaryTier.Elite, 36, "Cremate any Shade remains on a Magic or Redwood pyre."),
+    MorytaniaFertilizeHerb(DiaryRegion.Morytania, DiaryTier.Elite, 37, "Fertilize the Morytania herb patch using Lunar Magic."),
+    MorytaniaBlackDhideBody(DiaryRegion.Morytania, DiaryTier.Elite, 38, "Craft a Black dragonhide body in Canifis bank."),
+    MorytaniaAbyssalDemon(DiaryRegion.Morytania, DiaryTier.Elite, 39, "Kill an Abyssal demon in the Slayer Tower."),
+    MorytaniaBarrowsSet(DiaryRegion.Morytania, DiaryTier.Elite, 40, "Loot the Barrows chest while wearing any complete barrows set."),
     // Desert Easy (Wiki order; real bits 1-11 per Quest Helper DesertEasy).
     DesertWarbler(DiaryRegion.Desert, DiaryTier.Easy, 1, "Catch a Golden Warbler."),
     DesertClay(DiaryRegion.Desert, DiaryTier.Easy, 2, "Mine 5 clay in the north-eastern desert."),
@@ -685,6 +742,18 @@ public enum class DiaryTask(
     DesertGenie(DiaryRegion.Desert, DiaryTier.Medium, 21, "Visit the Genie."),
     DesertPollnivneachTablet(DiaryRegion.Desert, DiaryTier.Medium, 22, "Teleport to Pollnivneach with a redirected teleport to house tablet."),
     DesertUzerTeak(DiaryRegion.Desert, DiaryTier.Medium, 23, "Chop some Teak Logs near Uzer."),
+
+    // Desert Hard (Wiki order and text; real bits 24-33 per Quest Helper DesertHard).
+    DesertMenaphiteThug(DiaryRegion.Desert, DiaryTier.Hard, 24, "Knock out and pickpocket a Menaphite Thug."),
+    DesertGranite(DiaryRegion.Desert, DiaryTier.Hard, 25, "Mine some Granite."),
+    DesertHumidify(DiaryRegion.Desert, DiaryTier.Hard, 26, "Refill your waterskins in the Desert using Lunar magic."),
+    DesertKalphiteQueen(DiaryRegion.Desert, DiaryTier.Hard, 27, "Kill the Kalphite Queen."),
+    DesertPollnivneachRooftop(DiaryRegion.Desert, DiaryTier.Hard, 28, "Complete a lap of the Pollnivneach agility course."),
+    DesertDustDevil(DiaryRegion.Desert, DiaryTier.Hard, 29, "Slay a Dust Devil in the desert cave with a Slayer helmet equipped."),
+    DesertAncientMagicks(DiaryRegion.Desert, DiaryTier.Hard, 30, "Activate Ancient Magicks at the altar in the Jaldraocht Pyramid."),
+    DesertLocustRider(DiaryRegion.Desert, DiaryTier.Hard, 31, "Defeat a Locust Rider with Keris."),
+    DesertNardahYew(DiaryRegion.Desert, DiaryTier.Hard, 32, "Burn some yew logs on the Nardah Mayor's balcony."),
+    DesertNardahPlatebody(DiaryRegion.Desert, DiaryTier.Hard, 33, "Create a Mithril Platebody in Nardah."),
 
     // Fremennik Medium (Wiki order; real bits 11-20, no 16, per Quest Helper FremennikMedium).
     FremennikBrineRat(DiaryRegion.Fremennik, DiaryTier.Medium, 11, "Slay a Brine rat."),

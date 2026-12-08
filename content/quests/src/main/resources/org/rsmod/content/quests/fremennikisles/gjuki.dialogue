@@ -1,0 +1,5 @@
+# Generated from the OSRS Wiki page "Transcript:King Gjuki Sorvott IV" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Using any item on King Sorvott
+1	line	King Sorvott IV	I don't dirty my hands with that sort of thing.
+1	action	end

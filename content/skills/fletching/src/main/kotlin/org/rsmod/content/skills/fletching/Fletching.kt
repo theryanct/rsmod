@@ -95,6 +95,21 @@ constructor(
         if (!diaries.isDone(player, task)) mes("Achievement Diary Stage Task - Current stage: ${part + 1}.")
     }
 
+    /**
+     * Varrock Elite: "Smith and fletch ten rune darts within Varrock." Part 1: ten rune darts (one
+     * fletch makes up to ten) fletched in Varrock (authored bounds 3175-3290 x 3380-3510, as
+     * Varrock Hard's yews) after the tips were smithed there (Smithing, part 0).
+     */
+    private fun ProtectedAccess.varrockRuneDartStep(product: String) {
+        if (product != "rune_dart") return
+        val c = player.coords
+        if (c.level != 0 || c.x !in 3175..3290 || c.z !in 3380..3510) return
+        val task = DiaryTask.VarrockRuneDarts
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 == 0) return
+        if (invTotal(inv, obj("rune_dart")) < RUNE_DARTS) return
+        diaries.progressPart(player, task, part = 1, parts = 2)
+    }
+
     private fun Recipe.trigger(): Pair<String, String> =
         when (kind) {
             Kind.Knife -> KNIFE to materials[0].obj
@@ -253,6 +268,8 @@ constructor(
         }
         seersYewLongbowStep(recipe.product)
         invAdd(inv, product, made)
+        // After the add: the ten darts are counted from the inventory (CI 48015455934).
+        varrockRuneDartStep(recipe.product)
         statAdvance(stats.fletching, xp * xpMods.get(player, stats.fletching))
         spam("You make ${if (made > 1) "$made x " else ""}${productName(recipe)}.")
         // Western Provinces Easy: "Fletch an Oak Shortbow in the Gnome Stronghold." (Quest Helper
@@ -302,6 +319,8 @@ constructor(
     private data class FletchJob(val recipe: Recipe, val remaining: Int)
 
     private companion object {
+        /** Varrock Elite's "ten rune darts". */
+        const val RUNE_DARTS = 10
         const val KNIFE = "knife"
         const val CHISEL = "chisel"
         const val BRUTAL_PREFIX = "zogre_brutal_"

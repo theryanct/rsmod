@@ -20,6 +20,16 @@ baw_wasp_swarm	death_anim	cache has no death_anim seq for this rig (swarm_walk (
 baw_wasp_swarm_furious	death_anim	cache has no death_anim seq for this rig (swarm_walk (skel 344)); human default kept
 carnillean_dog_vis	attack_anim	cache has no attack_anim seq for this rig (sittingdog_ready (skel 289)); human default kept
 carnillean_dog_vis	death_anim	cache has no death_anim seq for this rig (sittingdog_ready (skel 289)); human default kept
+castlewars_barricade_burning_saradomin	attack_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_saradomin	death_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_saradomin	defend_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_zamorak	attack_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_zamorak	death_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_zamorak	defend_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+contact_locust_bow_b	death_anim	no death seq on the locust rider skeleton (1278) in this cache; human default kept (Contact! summons)
+contact_locust_lance	death_anim	no death seq on the locust rider skeleton (1278) in this cache; human default kept (Desert Hard locust riders)
+contact_locust_bow_b	death_anim	no death seq on the locust rider skeleton (1278) in this cache; human default kept (Contact! summons)
+contact_locust_lance_b	death_anim	no death seq on the locust rider skeleton (1278) in this cache; human default kept (Contact! summons)
 crab_flotsam_1	attack_anim	cache has no attack_anim seq for this rig (templetrek_boat_ripples (skel 147)); human default kept
 crab_flotsam_1	death_anim	cache has no death_anim seq for this rig (templetrek_boat_ripples (skel 147)); human default kept
 crab_flotsam_2	attack_anim	cache has no attack_anim seq for this rig (templetrek_boat_ripples (skel 147)); human default kept

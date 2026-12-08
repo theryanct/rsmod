@@ -1,0 +1,86 @@
+# Generated from the OSRS Wiki page "Transcript:Sir Vyvin" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Player	Hello.
+1	line	Sir Vyvin	Greetings traveller.
+1	option	Do you have anything to trade?
+2	line	Player	Do you have anything to trade?
+2	cond	If the player is unranked
+3	line	Sir Vyvin	No, I'm sorry.
+3	action	end
+2	cond	If the player has become unrated as a White Knight
+3	line	Sir Vyvin	Well, maybe I do, but you need to prove yourself worthy as a White Knight before I will sell you anything.
+3	line	Player	And how can I do that?
+3	line	Sir Vyvin	Kill Black Knights and make sure you don't kill any White Knights!
+3	line	Player	Well, okay then.
+3	action	end
+2	cond	If the player is a Novice rank white knight
+3	line	Sir Vyvin	You are currently at Novice level within the White Knights, so your access to equipment is limited.
+3	line	Sir Vyvin	I can sell you a White Knight Chainmail body for 1440 coins, and White Platemail legs for 1920 coins.
+3	select	What would you like to buy?
+3	option	White Chainmail Body
+3	option	White Chainmail Legs
+3	option	Nothing
+4	line	Player	No thanks.
+2	cond	If the player is a Peon rank white knight
+3	line	Sir Vyvin	You are at Peon level within the White Knights, not much to choose from I'm afraid.
+3	action	
+2	cond	If the player is a Page rank white knight
+3	line	Sir Vyvin	You've reached Page level, that shows a bit of dedication you know! Your available equipment will reflect that!
+3	action	
+2	cond	If the player is a Noble rank white knight
+3	line	Sir Vyvin	And may I say what a pleasure it is to serve any Knight who has achieved Noble level!
+3	action	
+2	cond	If the player is an Adept rank white knight
+3	line	Sir Vyvin	And it is so very rare that I see any White Knight who has reached Adept level!
+3	action	
+2	cond	If the player is a Master rank white knight
+3	line	Sir Vyvin	Well of course! I AM the White Knights armourer after all!
+3	line	Sir Vyvin	And for a dedicated White Knight to have reached Master level like yourself, you get only the very best of all equipment available!
+3	action	
+1	option	Why are there so many knights in this city?
+2	line	Player	Why are there so many knights in this city?
+2	line	Sir Vyvin	We are the White Knights of Falador. We are the most powerful order of knights in the land. We are helping the king Vallance rule the kingdom as he is getting old and tired.
+2	action	end
+1	option	Can I just distract you for a minute?
+2	line	Player	Can I just talk to you very slowly for a few minutes, while I distract you, so that my friend over there can do something while you're busy being distracted by me?
+2	line	Sir Vyvin	... ...what?
+2	line	Sir Vyvin	I'm... not sure what you're asking me... you want to join the White Knights?
+2	line	Player	Nope. I'm just trying to distract you.
+2	line	Sir Vyvin	... ...you are very odd.
+2	line	Player	So can I distract you some more?
+2	line	Sir Vyvin	... ...I don't think I want to talk to you anymore.
+2	line	Player	Ok. My work here is done. 'Bye!
+2	action	end
+0	section	Crack the Clue III
+1	line	Sir Vyvin	Excellent work! I have new information to share with you.
+1	box	You've found a new special clue! However, a magical force prevents you from putting this item in your inventory!
+1	action	Interface showing the next clue opens.
+0	section	Treasure Trails
+0	section	Hard
+1	line	Sir Vyvin	You're not done yet! Do this for me!
+1	box	Sir Vyvin has given you a puzzle box!
+1	action	end
+0	section	While holding the puzzle box
+1	cond	If the puzzle is not solved:
+2	line	Sir Vyvin	The black knights can do puzzles better than that!
+2	action	end
+1	cond	If the puzzle is solved:
+2	line	Sir Vyvin	Excellent work!
+2	cond	When given another clue scroll:
+3	box	Sir Vyvin has given you another clue scroll!
+3	action	
+3	action	end
+2	cond	When given a reward casket:
+3	box	You've obtained a casket!
+3	action	
+3	action	end
+0	section	Master
+1	cond	With a full inventory:
+2	line	Sir Vyvin	Hey, I have something for you but you don't have any space for it!
+2	line	Sir Vyvin	Your commitment to the white knights is fantastic {player}.
+2	action	end
+1	action	
+1	line	Sir Vyvin	Here you go.
+1	box	You are handed a torn part of a clue scroll.
+1	line	Sir Vyvin	Your commitment to the white knights is fantastic {player}.
+1	action	end
