@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.membersWanted
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -94,9 +95,18 @@ constructor(
             register(npcTypes, MyqNpcs.vanstrom, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkVanstrom(it) }
             register(npcTypes, MyqNpcs.cyreg, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkCyreg(it) }
             register(npcTypes, MyqNpcs.curpile, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkCurpile(it) }
-            register(npcTypes, MyqNpcs.veliaf, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkVeliaf(it) }
+            // Veliaf's own talk; In Aid of the Myreque takes him over once this quest is done, and
+            // after both his vendor talk (generic shops' default) runs.
+            register(npcTypes, MyqNpcs.veliaf, IN_SEARCH_OF_THE_MYREQUE, wants = { stage < COMPLETE }) {
+                talkVeliaf(it)
+            }
             for ((npc, name) in MyqNpcs.members) {
-                register(npcTypes, npc, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkMember(it, name) }
+                // Offered only while the quest runs (the hideout sections); before and after, the
+                // same talk is their plain conversation (the post-hellhound lines), untagged.
+                register(npcTypes, npc, IN_SEARCH_OF_THE_MYREQUE, wants = { stage in STARTED until COMPLETE && (!membersWanted(player) || name !in IA_MEMBERS) }) {
+                    talkMember(it, name)
+                }
+                default(npcTypes, npc) { talkMember(it, name) }
             }
             register(npcTypes, MyqNpcs.stranger, IN_SEARCH_OF_THE_MYREQUE, wants = { stage >= ESCAPED }) {
                 talkStranger(it)
@@ -506,6 +516,9 @@ constructor(
 
         /** Members with a third, post-hellhound section in the transcript. */
         private val AFTER_HELLHOUND = setOf("Radigad Ponfit", "Polmafi Ferdygris", "Ivan Strom")
+
+        /** The members In Aid of the Myreque has lines for (Sani and Harold keep theirs). */
+        private val IA_MEMBERS = setOf("Radigad Ponfit", "Polmafi Ferdygris", "Ivan Strom")
 
         /** Authored arrival tiles (Ryan-test). */
         private val MORTTON = CoordGrid(3522, 3286, 0)

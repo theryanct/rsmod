@@ -119,6 +119,10 @@ internal suspend fun ProtectedAccess.teleportToEssenceMine(npc: Npc, spot: Essen
     return true
 }
 
+/** Brimstail's Talk-to "Can you teleport me to the Rune Essence Mine?" (The Eyes of Glouphrie / his transcript). */
+public suspend fun ProtectedAccess.brimstailEssenceTeleport(npc: Npc): Boolean =
+    teleportToEssenceMine(npc, EssenceSpot.Brimstail)
+
 private fun ProtectedAccess.chargeScryingOrb(spot: EssenceSpot) {
     if (invTotal(inv, EssenceMineObjs.orb_empty) == 0) return
     val varbit = spot.varbit()

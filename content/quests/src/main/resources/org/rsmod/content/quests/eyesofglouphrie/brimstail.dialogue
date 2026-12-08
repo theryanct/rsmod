@@ -1,0 +1,68 @@
+# Generated from the OSRS Wiki page "Transcript:Brimstail" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	select	Select an option
+1	option	What's that cute creature wandering around?
+2	action	Continues in Transcript:The Eyes of Glouphrie
+1	option	Hello, just wanted a chat.
+2	line	Player	Hello, just wanted a chat..
+2	line	Brimstail	It's always a pleasure to catch up with an another mage! Especially one who has helped me so much!
+2	cond	If the player does not have a crystal saw or crystal seed:
+3	line	Brimstail	Oh, by the way, I found this odd thing lying around, does it belong to you?
+3	box	Brimstail shows you a small crystal seed.
+3	line	Player	Oh, yes - I was wondering where that had gone...
+3	line	Brimstail	You should look after your things more carefully you know...
+3	action	
+3	line	Player	Thanks!
+3	action	end
+2	cond	If the player has a crystal saw or crystal seed:
+3	line	Brimstail	How are your researches going?
+3	line	Player	Oh, not so bad. I'll let you know if I find anything I think you'll find interesting...
+3	line	Brimstail	Thanks! I'd appreciate that.
+3	action	end
+2	cond	If the player has a crystal seed or uses it on Brimstail:
+3	line	Player	What's this seed do?
+3	line	Brimstail	Fascinating ... a crystal seed. You should have a look at the crystal bowl in the other room, must be related...
+3	line	Player	Thanks, I'll do that...
+3	action	end
+2	cond	If the player has a crystal saw or uses it on Brimstail:
+3	line	Player	What's this crystal saw do?
+3	line	Brimstail	I've no idea, it must have been Oaknock's, he liked talking to the elves.
+3	line	Player	Where would I find out how the thing works?
+3	line	Brimstail	Errm, I'm not sure. Have a chat with Hazelmere, maybe he'll know. He was around when
+3	line	Brimstail	Oaknock was alive and might have seen him use it.
+3	line	Player	Excellent idea, I'll do that. Thanks.
+3	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+2	line	Player	Can you teleport me to the Rune Essence?
+2	line	Brimstail	Okay. Hold onto your hat!
+2	line	Brimstail	Senventior Disthine Molenko!
+0	section	Attempting to take the bowl from the table
+1	box	You reach over to pick up the bowl of water...
+1	line	Brimstail	Hey! Leave the bowl alone. Where would all the drips go? All over my books that's where.
+1	action	end
+0	section	Gnome Restaurant dialogue
+1	cond	If the player doesn't have the correct item in their inventory:
+2	box	Although you have found your customer you don't appear to have brought the correct food with you! You need [a/some] [ordered gnome food/drink item]!
+2	action	end
+1	cond	If the player has a premade item in their inventory:
+2	box	Premade dishes will not do I'm afraid. Only hand made Gnome Cuisine is good enough for customers of Aluft Aloft.
+2	action	end
+1	cond	If the player has the correct item in their inventory:
+2	box	You hand over your delivery of [a/some] [ordered gnome food/drink item] to Brimstail
+2	line	Brimstail	You have my gratitude, young delivery person!
+2	cond	If the player does have a reward token available:
+3	box	You have [number] credits towards your free delivery token. You may get [number] pieces of gnome food delivered to you.
+3	cond	If the player has an unclaimed reward token:
+4	box	Don't forget to pick up your free delivery token from Aluft Gianne jnr.
+3	cond	If the player has claimed their reward token:
+4	action	end
+1	cond	If the player ran out of time:
+2	box	Your delivery is too late! Go back to Aluft jnr. to get another order. You discard your delivery box as you don't need it any more.
+2	action	end
+0	section	Treasure Trails
+0	section	Medium
+1	line	Brimstail	Well done!
+1	action	
+1	box	You've obtained a [new clue/casket]!
+1	action	end
