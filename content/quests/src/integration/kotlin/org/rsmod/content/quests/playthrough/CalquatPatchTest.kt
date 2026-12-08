@@ -47,6 +47,11 @@ class CalquatPatchTest {
                     locOp(PATCH_LOC, "Check-health", near = PATCH, radius = 2)
                     idle(4)
                     expectVarbit(TRANSMIT, 18)
+                    server("Karamja Elite: calquat health checked") { p ->
+                        check(org.rsmod.api.diaries.AchievementDiaries().isDone(p, org.rsmod.api.diaries.DiaryTask.KaramjaCalquatHealth)) {
+                            "Karamja Elite calquat task not done"
+                        }
+                    }
                     locOp(PATCH_LOC, "Pick-fruit", near = PATCH, radius = 2)
                     idle(25)
                     expectCarrying("calquat_fruit", 6)

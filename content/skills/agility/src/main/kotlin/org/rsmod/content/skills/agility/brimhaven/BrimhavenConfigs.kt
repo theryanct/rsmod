@@ -190,6 +190,8 @@ internal object BrimhavenObjs : ObjReferences() {
     val karamja_med_lamp = find("atjun_med_lamp")
     val karamja_gloves_3 = find("atjun_gloves_hard")
     val karamja_hard_lamp = find("atjun_hard_lamp")
+    val karamja_gloves_4 = find("atjun_gloves_elite")
+    val diary_elite_lamp = find("diary_elite_lamp")
     /** Gloves with the medium perks (2, 3 and 4). */
     val karamja_gloves_2_plus = listOf(karamja_gloves_2, find("atjun_gloves_hard"), find("atjun_gloves_elite"))
     val coins = find("coins")

@@ -219,6 +219,14 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KandarinGraniteBody, "notBuyGranite", 34, "granite body"),
             Row(DiaryTask.KandarinFancyStone, "notFancyStone", 35, "Fancy Stone"),
             Row(DiaryTask.KandarinAdamantSpear, "notAddySpear", 36, "Adamant spear"),
+            // QH KandarinElite (KANDARIN_ACHIEVEMENT_DIARY2 bits 5-11 = 37-43).
+            Row(DiaryTask.KandarinBlackboard, "notbarb5", 37, "Blackboard"),
+            Row(DiaryTask.KandarinDwarfWeed, "notPickDwarf", 38, "Dwarf weed"),
+            Row(DiaryTask.KandarinFiveSharks, "not5Shark", 39, "Sharks"),
+            Row(DiaryTask.KandarinStaminaMix, "notStamMix", 40, "Stamina Mix"),
+            Row(DiaryTask.KandarinRuneHasta, "notRuneHasta", 41, "Rune Hasta"),
+            Row(DiaryTask.KandarinPyreShip, "notPyre", 42, "Pyre ship"),
+            Row(DiaryTask.KandarinCatherbyTeleport, "notTPCath", 43, "Catherby"),
             // QH FremennikMedium (FREMENNIK_ACHIEVEMENT_DIARY; bit 16 unused).
             Row(DiaryTask.FremennikBrineRat, "notSlayBrineRat", 11, "Brine rat"),
             Row(DiaryTask.FremennikSnowyEagle, "notSnowyHunter", 12, "Snowy Hunter"),
@@ -306,6 +314,12 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KaramjaPalmLeaves, "notCollectedLeaves", 36, "palm leaves"),
             Row(DiaryTask.KaramjaDuradel, "notAssignedTask", 37, "Shilo Village"),
             Row(DiaryTask.KaramjaMetalDragon, "notKilledDragon", 38, "metal dragon"),
+            // QH KaramjaElite (ATJUN_TASKS_4 bits 1-5 through our atjun_elite_* varbits; bit = our order).
+            Row(DiaryTask.KaramjaNatureRunes56, "notCraftedRunes", 39, "Nature runes"),
+            Row(DiaryTask.KaramjaFireCapeMorUlRek, "notEquippedCape", 40, "Fire Cape"),
+            Row(DiaryTask.KaramjaPalmHealth, "notCheckedPalm", 41, "palm tree"),
+            Row(DiaryTask.KaramjaAntivenom, "notMadePotion", 42, "antivenom"),
+            Row(DiaryTask.KaramjaCalquatHealth, "notCheckedCalquat", 43, "Calquat"),
             // QH KandarinEasy (KANDARIN_ACHIEVEMENT_DIARY).
             Row(DiaryTask.KandarinMackerel, "notCatchMackerel", 1, "Mackerel"),
             Row(DiaryTask.KandarinCandle, "notBuyCandle", 2, "candle"),

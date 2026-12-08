@@ -44,6 +44,8 @@ internal object MagicUtilitySpells : ObjReferences() {
     val ape_atoll_teleport = find("64_ape_atoll_teleport")
     val waterbirth_teleport = find("72_tele_waterbirth")
     val waterbirth_group = find("73_tele_waterbirth_group")
+    val catherby_teleport = find("87_tele_catherby")
+    val catherby_group = find("88_tele_catherby_group")
     val low_alchemy = find("21_low_alchemy")
     val high_alchemy = find("55_high_alchemy")
     val superheat = find("43_superheat_item")

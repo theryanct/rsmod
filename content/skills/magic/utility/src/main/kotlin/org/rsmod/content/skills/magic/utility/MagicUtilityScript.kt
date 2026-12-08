@@ -342,6 +342,10 @@ constructor(
         // Fremennik Hard: "Teleport to Trollheim." / "Teleport to Waterbirth Island." (the spells;
         // Quest Helper's tpTroll / tpWaterbirth steps; the group Waterbirth spell lands there too)
         if (spellObj.id == MagicUtilitySpells.trollheim_teleport.id) diaries.complete(player, DiaryTask.FremennikTrollheimTeleport)
+        // Kandarin Elite: "Teleport to Catherby." (the Lunar spell; Wiki: Tele Group Catherby too)
+        if (spellObj.id == MagicUtilitySpells.catherby_teleport.id || spellObj.id == MagicUtilitySpells.catherby_group.id) {
+            diaries.complete(player, DiaryTask.KandarinCatherbyTeleport)
+        }
         // Western Hard: "Teleport to Ape Atoll." (the spell, Quest Helper's tpApe step)
         if (spellObj.id == MagicUtilitySpells.ape_atoll_teleport.id) diaries.complete(player, DiaryTask.WesternApeTeleport)
         if (spellObj.id == MagicUtilitySpells.waterbirth_teleport.id || spellObj.id == MagicUtilitySpells.waterbirth_group.id) {
