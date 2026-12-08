@@ -200,7 +200,8 @@ class CastleWarsTest {
 
             player.setBaseLevel(stats.hitpoints, 50)
             player.setCurrentLevel(stats.hitpoints, 20)
-            player.opHeld1(player.inv.indexOfFirst { it?.id == bandages.id })
+            val slot = player.inv.indexOfFirst { it?.id == bandages.id }
+            player.withProtectedAccess { opHeld1(slot) }
             advance(ticks = 2)
             assertEquals(25, player.hitpoints)
             assertEquals(4, player.inv.count(bandages))
