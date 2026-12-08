@@ -60,7 +60,6 @@ constructor(
         delay(CROSS_TICKS)
         resetAnim()
         telejump(dest, collision)
-        crossed?.invoke(this, dest)
     }
 
     /** Tiles of the clicked loc and every touching same-kind loc, as (minX, minZ, maxX, maxZ). */
@@ -125,11 +124,8 @@ constructor(
 
     private fun key(c: CoordGrid): Long = (c.x.toLong() shl 20) or c.z.toLong()
 
-    companion object {
-        /** Regicide's hook after a crossing (the Tyras guard past the tracks' dense forest). */
-        var crossed: (ProtectedAccess.(CoordGrid) -> Unit)? = null
-
-        private const val CROSS_TICKS = 2
+    private companion object {
+        const val CROSS_TICKS = 2
         private const val SEARCH = 2
         private const val MAX_TILES = 40
         private val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK

@@ -3,12 +3,9 @@ package org.rsmod.content.quests.regicide
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
-import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
@@ -40,7 +37,6 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -50,7 +46,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * 0-1 not started (King Lathas, after Underground Pass); 2 sent west through the pass; 3 Idris,
  * Morvran and Essyllt met in Isafdar; 4 Lord Iorwerth met; 5 the Elf Tracker sends you back for
  * proof; 6 the tracker has seen the crystal pendant; 7 the tracks followed; 8 the tracker points to
- * the dense forest (the Tyras guard appears past it); 9 the guard is dead; 10 General Hining met in
+ * the dense forest (the Tyras guard waits past it, at its world spawn); 9 the guard is dead; 10 General Hining met in
  * Tyras' camp; 11 Iorwerth's Big Book of Bangs (the bomb is made: quicklime, ground sulphur, coal
  * tar distilled to naphtha by the Rimmington chemist's still, a cloth fuse); 12 the bomb fired from
  * Tyras' catapult; 13 Iorwerth's sealed message; 14 Arianwyn unseals it; 15 King Lathas, done.
@@ -65,10 +61,8 @@ class Regicide
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val objTypes: ObjTypeList,
-    private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(Regicide::class.java, "regicide") }
@@ -119,7 +113,9 @@ constructor(
             if (!type.name.equals("Furnace", ignoreCase = true) && !type.name.equals("Small furnace", ignoreCase = true)) continue
             onOpLocU(type, RegicideObjs.limestone) { burnLimestone() }
         }
-        IsafdarObstacles.crossed = { dest -> afterCross(dest) }
+        onOpNpcU(RegicideNpcs.lathas_vis, RegicideObjs.message) {
+            if (state == MESSAGE || state == UNSEALED) talkLathas(it.npc) else mes("Nothing interesting happens.")
+        }
         onEvent<NpcKilledEvent> { if (npc.type.id == RegicideNpcs.old_camp_guard.id) guardKilled(hero) }
         // The bomb (Wiki quick guide, "Preparing the bomb" / "Deadly chemistry").
         onOpHeldU(RegicideObjs.pestle, RegicideObjs.quicklime) { grind(RegicideObjs.quicklime, RegicideObjs.ground_quicklime, needsPot = true) }
@@ -268,20 +264,7 @@ constructor(
         if (state == PENDANT_SHOWN) player.setQuestState(REGICIDE, TRACKS_FOUND)
     }
 
-    /** Past the dense forest by the tracks at stage 8, a Tyras guard attacks (Wiki quick guide). */
-    private fun ProtectedAccess.afterCross(dest: CoordGrid) {
-        if (state != FOREST || dest.chebyshevDistance(GUARD_FOREST) > GUARD_RADIUS) return
-        if (guards[player.uid.packed]?.isSlotAssigned == true) return
-        val guard = Npc(npcTypes[RegicideNpcs.old_camp_guard], dest.translate(-2, 0))
-        npcRepo.add(guard, GUARD_TICKS)
-        guards[player.uid.packed] = guard
-        guard.opPlayer2(player, aiInteractions)
-    }
-
-    private val guards = HashMap<Int, Npc>()
-
     private fun guardKilled(hero: Player) {
-        guards.remove(hero.uid.packed)
         if (hero.questState(REGICIDE) == FOREST) hero.setQuestState(REGICIDE, GUARD_DEAD)
     }
 
@@ -428,10 +411,6 @@ constructor(
         /** Authored (not Wiki): coal the simplified still burns per barrel. */
         private const val STILL_COAL = 10
         private const val STILL_TICKS = 3
-        /** QH: the dense forest by the tracks (2239,3149). */
-        private val GUARD_FOREST = CoordGrid(2236, 3149, 0)
-        private const val GUARD_RADIUS = 6
-        private const val GUARD_TICKS = 500
 
         val REGICIDE =
             QuestDef(

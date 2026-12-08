@@ -23,6 +23,7 @@ TOMLS = "content/**/src/main/resources/**/*.toml"
 REWARDS = "content/minigames/team-rewards/src/main/resources/org/rsmod/content/minigames/teamrewards/rewards.tsv"
 RUNTIME_LIST = "tools/wiki-spawns/runtime_spawned_npcs.txt"
 BASELINE = "tools/quest-check/bound_npc_spawns_baseline.txt"
+FAMILIES = "tools/quest-check/npc_multinpc_families.tsv"
 
 REF_OBJ = re.compile(r"object\s+(\w+)\s*:\s*NpcReferences\(\)\s*\{(.*?)^\}", re.S | re.M)
 REF_VAL = re.compile(r"val\s+(\w+)\s*=\s*find\(\"([^\"]+)\"")
@@ -69,6 +70,11 @@ def main() -> int:
                 if (obj, prop) in refs:
                     standing.add(refs[(obj, prop)])
 
+    # A multinpc child stands wherever its base does (npc_multinpc_families.tsv "multi" rows).
+    for line in open(FAMILIES, encoding="utf-8"):
+        p = line.rstrip("\n").split("\t")
+        if len(p) > 2 and p[0] == "multi" and p[1] in standing:
+            standing.update(p[2].split(","))
     missing = sorted(n for n in bound if n not in standing)
     if "--write-baseline" in sys.argv:
         with open(BASELINE, "w", encoding="utf-8", newline="\n") as out:
