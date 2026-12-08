@@ -9,7 +9,6 @@ import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNI
 import org.rsmod.content.quests.fremennikisles.FremennikIslesBridges
 import org.rsmod.content.quests.fremennikisles.FremennikIslesFerries
 import org.rsmod.content.quests.fremennikisles.FremennikIslesNeitiznot
-import org.rsmod.content.quests.fremennikisles.FremennikIslesTax
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.map.CoordGrid
 
@@ -245,7 +244,7 @@ class FremennikIslesPlaythroughTest {
         forceState(FremennikIsles.BRIDGES_DONE)
         talk("fris_r_king", at = KING)
         expectCarrying("frisd_taxbag_empty")
-        expectState(FremennikIslesTax.WINDOWS)
+        expectState(Stage.WINDOWS)
         // Window Tax: one payer per building, the amount typed in.
         val pay = "But rules are rules. Pay up!"
         talk("frisd_armourmerchant", at = ARMOUR_HUT, options = listOf("#8000", pay))
@@ -263,7 +262,7 @@ class FremennikIslesPlaythroughTest {
         expectVarbit("frisd_pub_favours", 1)
         expectCarrying("frisd_taxbag_hefty")
         talk("fris_r_king", at = KING)
-        expectState(FremennikIslesTax.BEARDS)
+        expectState(Stage.BEARDS)
         // Beard Tax: 1,000 from each of the five.
         talk("frisd_armourmerchant", at = ARMOUR_HUT, options = listOf(pay))
         talk("frisd_oremerchant", at = ARMOUR_HUT, options = listOf(pay))
@@ -273,12 +272,12 @@ class FremennikIslesPlaythroughTest {
         expectCarrying("frisd_taxbag_bulging")
         talk("fris_r_king", at = KING)
         expectNotCarrying("frisd_taxbag_bulging")
-        expectState(FremennikIslesTax.SPY_AGAIN)
+        expectState(Stage.SPY_AGAIN)
     }
 
     @Test
     fun GameTestState.`a wrong amount is refused and a lost bag is replaced`() = isles {
-        forceState(FremennikIslesTax.WINDOWS)
+        forceState(Stage.WINDOWS)
         // No bag: "Something odd" hands a replacement, then Keepa won't pay a miscount.
         talk("frisd_cook", at = FISH_SHOP, options = listOf("#4000"))
         expectCarrying("frisd_taxbag_empty")
@@ -287,13 +286,13 @@ class FremennikIslesPlaythroughTest {
 
     @Test
     fun GameTestState.`the second act, slug's report and the king's decree for mawnis`() = isles {
-        forceState(FremennikIslesTax.SPY_AGAIN)
+        forceState(Stage.SPY_AGAIN)
         for (piece in JESTER) {
             give(piece)
             wear(piece)
         }
         talk("fris_spymaster", at = SLUG)
-        expectState(FremennikIslesTax.PERFORM_AGAIN)
+        expectState(Stage.PERFORM_AGAIN)
         talk("fris_r_burgher", at = MAWNIS)
         expectVarbit("minimap_state", FremennikIslesNeitiznot.MINIMAP_HIDDEN)
         idle(4)
@@ -301,7 +300,7 @@ class FremennikIslesPlaythroughTest {
             ifButton("frisd_jestertask:" + CALLS[round % CALLS.size], settle = false)
             idle(3)
         }
-        expectState(FremennikIslesTax.PERFORMED_AGAIN)
+        expectState(Stage.PERFORMED_AGAIN)
         talk(
             "fris_spymaster",
             at = SLUG,
@@ -314,21 +313,21 @@ class FremennikIslesPlaythroughTest {
                 ),
         )
         expectCarrying("coins", FremennikIslesNeitiznot.REPORT_REWARD)
-        expectState(FremennikIslesTax.REPORTED_AGAIN)
+        expectState(Stage.REPORTED_AGAIN)
         talk("fris_r_king", at = KING)
         expectCarrying("frisd_reciept")
-        expectState(FremennikIslesTax.DECREE)
+        expectState(Stage.DECREE)
         talk("fris_r_burgher", at = MAWNIS)
         expectNotCarrying("frisd_reciept")
-        expectState(FremennikIslesTax.GEAR)
+        expectState(Stage.GEAR)
     }
 
     @Test
     fun GameTestState.`a lost decree is written out again`() = isles {
-        forceState(FremennikIslesTax.DECREE)
+        forceState(Stage.DECREE)
         talk("fris_r_king", at = KING)
         expectCarrying("frisd_reciept")
-        expectState(FremennikIslesTax.DECREE)
+        expectState(Stage.DECREE)
     }
 
     private companion object {
@@ -367,4 +366,16 @@ class FremennikIslesPlaythroughTest {
                 "frisd_jigbutton",
             )
     }
+}
+
+/** FremennikIslesTax's stages (that class is internal to the main source set). */
+private object Stage {
+    const val WINDOWS = 200
+    const val BEARDS = 210
+    const val SPY_AGAIN = 230
+    const val PERFORM_AGAIN = 235
+    const val PERFORMED_AGAIN = 240
+    const val REPORTED_AGAIN = 260
+    const val DECREE = 270
+    const val GEAR = 280
 }
