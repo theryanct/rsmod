@@ -12,6 +12,7 @@ kinds:
                                             ("Dialogue N" options are random variants, no menu)
   cond    <text>           {{tcond|...}}     a branch taken when the quest's condition holds
   box     <text>           {{tbox|...}}      an item/message box
+                           a plain bullet     (no speaker or template) a game message
                            {{mes|...}}       a game message (also emitted as a box)
   action  <tag>            {{tact|...}}      e.g. "end"
 Wiki links, bold/italics and inline templates are stripped; "[player name]" becomes {player}.
@@ -134,6 +135,12 @@ for raw in text.splitlines():
         sp = re.match(r"^'''(.+?):'''\s*(.*)$", body)
         if sp:
             rows.append((depth, "line", clean(sp.group(1)), clean(sp.group(2))))
+        elif not body.startswith("{{"):
+            # A plain bullet (no speaker, no template) is a message the game shows, e.g. Tarn's
+            # Slayer-40 aura: a box. Dropping it left that section empty and firstLine threw in game.
+            plain = clean(body)
+            if plain:
+                rows.append((depth, "box", plain))
 
 with open(out_path, "w", encoding="utf-8", newline="\n") as f:
     f.write(f"# Generated from the OSRS Wiki page \"{title}\" by tools/quests/transcript_to_dialogue.py\n")

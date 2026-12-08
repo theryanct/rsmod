@@ -421,6 +421,7 @@
 0	section	Using hammer on selected iron without facing north
 1	action	end
 0	section	Using hammer on selected iron as intended
+1	box	You hammer the iron bar and create a magnet.
 0	section	Talking to the Witch after creating the magnet
 1	line	Witch	Hoorah for you, you have the magnet. Just hand it over to Ava. I'm working on my new recipe for spit-roast adventurer, so disturbing me isn't wise.
 1	action	end
@@ -445,6 +446,7 @@
 1	action	end
 0	section	Trying to chop an undead tree without mithril axe or better (or without carrying an axe)
 0	section	Trying to chop an undead tree with mithril axe or better
+1	box	The axe bounces off the undead wood. You should report this to Ava.
 0	section	Talking to the Witch after handing over the magnet
 1	line	Witch	Hello my ickle...oh, it's you. What do you want?
 1	line	Player	I wondered whether you had anything interesting to say.
@@ -560,7 +562,9 @@
 1	line	Ava	What do you want? A prize? Go and get the wood; it's not as if the trees are wandering about and hard to find.
 1	action	end
 0	section	Failing to chop an undead tree
+1	box	You almost remove a suitable twig, but you don't quite manage it.
 0	section	Successfully chopping an undead tree
+1	box	You cut some undead twigs.
 0	section	Research and development
 0	section	Delivering the twigs
 1	line	Player	I have that undead wood at last. Well, twigs anyway.
@@ -586,6 +590,7 @@
 1	line	Ava	So, take the hint and go off and translate them. If it's too hard, you can always go and shoot demons in cages.
 1	action	end
 0	section	Reading the research notes
+1	box	You fiddle with the notes.
 0	section	Successfully translating the notes
 1	action	end
 0	section	Talking to Ava after losing the translated notes
@@ -614,8 +619,11 @@
 1	line	Ava	Here's a replacement; perhaps if I charged for them, you'd be more careful.
 1	action	end
 0	section	Trying to combine buttons and leather without a pattern
+1	box	You need a pattern as well as these 2 items.
 0	section	Trying to combine buttons with pattern without hard leather
+1	box	You need hard leather as well as these 2 items.
 0	section	Trying to combine hard leather with pattern without buttons
+1	box	You need polished buttons as well as these 2 items.
 0	section	Talking to Ava having lost the container (or having it in the bank)
 1	line	Ava	You've made the container, I assume?
 1	line	Player	Well, yes, although I seem to have mislaid it.

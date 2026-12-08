@@ -562,7 +562,6 @@ constructor(
     private suspend fun ProtectedAccess.joinMap() {
         if (!Ds1Objs.pieces.all { carries(it) }) {
             runQuestSection(null, dialogue, "Using a map piece on another while only having 2")
-            mes("You still need one more piece of map.")
             return
         }
         for (piece in Ds1Objs.pieces) invDel(inv, piece)
