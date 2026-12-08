@@ -38,6 +38,180 @@ class FremennikIslesPlaythroughTest {
 
     @Test
     fun GameTestState.`mord to jatizso, the cat, the ore and the jester chest`() = isles {
+        jatizso()
+    }
+
+    @Test
+    fun GameTestState.`the king takes the tuna himself and sets the ore by mining level`() = isles {
+        forceState(FremennikIsles.TUNA_ASKED)
+        give("raw_tuna")
+        talk("fris_r_king", at = KING)
+        expectNotCarrying("raw_tuna")
+        // Mining 1 when asked: eight tin.
+        expectState(FremennikIsles.ORE_ASKED)
+        give("tin_ore", 8)
+        talk("fris_r_king", at = KING)
+        expectNotCarrying("tin_ore")
+        expectState(FremennikIsles.SPY_MISSION)
+    }
+
+    @Test
+    fun GameTestState.`thorkel takes unnoted coal and hands over to the king`() = isles {
+        forceState(FremennikIsles.ORE_ASKED)
+        setVarp("fris_ore_task", 2)
+        give("coal", 7)
+        talk("fris_r_chancellor", at = KING)
+        expectNotCarrying("coal")
+        expectCarrying("coins", FremennikIsles.ORE_REWARD)
+        expectState(FremennikIsles.SPY_MISSION)
+    }
+
+    @Test
+    fun GameTestState.`maria sails to neitiznot once the king has sent you`() = isles {
+        forceState(FremennikIsles.SPY_MISSION)
+        npcOp("fris_r_ferry_rellikka", "Neitiznot", at = MORD_RELLEKKA, expectDialogue = false)
+        idle(8)
+        expectNear(NEITIZNOT_JETTY, radius = 4)
+    }
+
+    @Test
+    fun GameTestState.`slug sends the jester in and the burgher's council gives away its plans`() = isles {
+        forceState(FremennikIsles.SPY_MISSION)
+        firstAct()
+    }
+
+    @Test
+    fun GameTestState.`a wrong move ends the act and slug refuses a wrong answer`() = isles {
+        forceState(FremennikIslesNeitiznot.PERFORM)
+        for (piece in JESTER) {
+            give(piece)
+            wear(piece)
+        }
+        talk("fris_r_burgher", at = MAWNIS)
+        idle(4)
+        // The first call is "Talk, fool": a bow is wrong.
+        ifButton("frisd_jestertask:frisd_bowbutton", settle = false)
+        idle(2)
+        expectVarbit("minimap_state", 0)
+        expectState(FremennikIslesNeitiznot.PERFORM)
+        forceState(FremennikIslesNeitiznot.PERFORMED)
+        talk(
+            "fris_spymaster",
+            at = SLUG,
+            options =
+                listOf(
+                    "Yes I have.",
+                    "They are ready now.",
+                    "Seventeen militia have been trained.",
+                    "There are two bridges to repair.",
+                ),
+        )
+        expectNotCarrying("coins")
+        expectState(FremennikIslesNeitiznot.PERFORMED)
+    }
+
+    @Test
+    fun GameTestState.`the burgher's rope and split logs, then both bridges repaired`() = isles {
+        forceState(FremennikIslesNeitiznot.MAWNIS_OFFER)
+        bridges()
+    }
+
+    @Test
+    fun GameTestState.`a broken bridge turns you back and the stump splits arctic pine`() = isles {
+        forceState(FremennikIslesNeitiznot.LOGS_ASKED)
+        locOp("frisb_bridge_3_s", "Repair", near = BRIDGE_3, expectDialogue = true)
+        expectVarbit("fris_m_b3", 0)
+        setLevel("woodcutting", 56)
+        give("bronze_axe")
+        give("arctic_pine_log", 2)
+        locOp("iznot_shield_stump", "Cut-wood", near = STUMP, settle = false)
+        idle(8)
+        expectNotCarrying("arctic_pine_log")
+        expectCarrying("arctic_pine_split", 2)
+    }
+
+    @Test
+    fun GameTestState.`the window and beard taxes fill the king's bag`() = isles {
+        forceState(FremennikIsles.BRIDGES_DONE)
+        taxes()
+    }
+
+    @Test
+    fun GameTestState.`a wrong amount is refused and a lost bag is replaced`() = isles {
+        forceState(Stage.WINDOWS)
+        // No bag: "Something odd" hands a replacement, then Keepa won't pay a miscount.
+        talk("frisd_cook", at = FISH_SHOP, options = listOf("#4000"))
+        expectCarrying("frisd_taxbag_empty")
+        expectVarbit("frisd_cook_taxcollected", 0)
+    }
+
+    @Test
+    fun GameTestState.`the second act, slug's report and the king's decree for mawnis`() = isles {
+        forceState(Stage.SPY_AGAIN)
+        secondAct()
+    }
+
+    @Test
+    fun GameTestState.`yak-hide cured, the armour shown, the shield made and the oaths sworn`() = isles {
+        forceState(Stage.GEAR)
+        gear()
+    }
+
+    @Test
+    fun GameTestState.`the troll cave, the ice troll king's head and the rewards`() = isles {
+        forceState(Stage.TROLLS)
+        trolls()
+    }
+
+    /** The exit ramp loads at level 0 (a LINK_BELOW column): from the level-1 cave it still works. */
+    @Test
+    fun GameTestState.`the cave's exit ramp takes a player in the cave back to the surface`() = isles {
+        forceState(Stage.TROLLS)
+        sturdy()
+        locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR, expectDialogue = true)
+        locOp("fris_ramp_mid_02", "Exit-cave", near = CAVE_RAMP, from = CAVE_RAMP.translateZ(-2))
+        expectNear(SURFACE, radius = 5)
+    }
+
+    @Test
+    fun GameTestState.`bork hands out each supply once`() = isles {
+        forceState(Stage.BATTLE)
+        sturdy()
+        setVarbit("fris_task", 10)
+        locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR)
+        talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
+        expectCarrying("tuna", 8)
+        talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
+        expectMessage("Bork has none of those left.")
+    }
+
+    /**
+     * The whole quest in one run, 0 to complete (340) with no ForceState (the full-runner DoD
+     * check reads one unbroken QH-TRACE chain): the sections above in order. Between sections the
+     * inventory is emptied, as a player banks: each section asserts its own coin rewards.
+     */
+    @Test
+    fun GameTestState.`the whole quest from mord to the kingly helm`() = isles {
+        jatizso()
+        emptyInventory()
+        firstAct()
+        emptyInventory()
+        bridges()
+        emptyInventory()
+        taxes()
+        emptyInventory()
+        secondAct()
+        emptyInventory()
+        gear()
+        emptyInventory()
+        trolls()
+    }
+
+    private fun PlaythroughBuilder.emptyInventory() {
+        server("bank everything") { p -> for (slot in p.inv.objs.indices) p.inv[slot] = null }
+    }
+
+    private fun PlaythroughBuilder.jatizso() {
         setLevel("mining", 60)
         talk(
             "fris_r_ferryman_rellekka",
@@ -80,107 +254,39 @@ class FremennikIslesPlaythroughTest {
         expectCarrying("frisd_jester_boots")
     }
 
-    @Test
-    fun GameTestState.`the king takes the tuna himself and sets the ore by mining level`() = isles {
-        forceState(FremennikIsles.TUNA_ASKED)
-        give("raw_tuna")
-        talk("fris_r_king", at = KING)
-        expectNotCarrying("raw_tuna")
-        // Mining 1 when asked: eight tin.
-        expectState(FremennikIsles.ORE_ASKED)
-        give("tin_ore", 8)
-        talk("fris_r_king", at = KING)
-        expectNotCarrying("tin_ore")
-        expectState(FremennikIsles.SPY_MISSION)
-    }
-
-    @Test
-    fun GameTestState.`thorkel takes unnoted coal and hands over to the king`() = isles {
-        forceState(FremennikIsles.ORE_ASKED)
-        setVarp("fris_ore_task", 2)
-        give("coal", 7)
-        talk("fris_r_chancellor", at = KING)
-        expectNotCarrying("coal")
-        expectCarrying("coins", FremennikIsles.ORE_REWARD)
-        expectState(FremennikIsles.SPY_MISSION)
-    }
-
-    @Test
-    fun GameTestState.`maria sails to neitiznot once the king has sent you`() = isles {
-        forceState(FremennikIsles.SPY_MISSION)
-        npcOp("fris_r_ferry_rellikka", "Neitiznot", at = MORD_RELLEKKA, expectDialogue = false)
-        idle(8)
-        expectNear(NEITIZNOT_JETTY, radius = 4)
-    }
-
-    @Test
-    fun GameTestState.`slug sends the jester in and the burgher's council gives away its plans`() =
-        isles {
-            forceState(FremennikIsles.SPY_MISSION)
-            for (piece in JESTER) {
-                give(piece)
-                wear(piece)
-            }
-            talk("fris_spymaster", at = SLUG, options = listOf("Free stuff please.", "I am ready."))
-            expectState(FremennikIslesNeitiznot.PERFORM)
-            talk("fris_r_burgher", at = MAWNIS)
-            expectVarbit("minimap_state", FremennikIslesNeitiznot.MINIMAP_HIDDEN)
-            idle(4)
-            // Mawnis calls the moves in the transcript's order; each answered in time.
-            for (round in 0 until FremennikIslesNeitiznot.ROUNDS) {
-                ifButton("frisd_jestertask:" + CALLS[round % CALLS.size], settle = false)
-                idle(3)
-            }
-            expectState(FremennikIslesNeitiznot.PERFORMED)
-            expectVarbit("minimap_state", 0)
-            talk(
-                "fris_spymaster",
-                at = SLUG,
-                options =
-                    listOf(
-                        "Yes I have.",
-                        "They will be ready in two days.",
-                        "Seventeen militia have been trained.",
-                        "There are two bridges to repair.",
-                    ),
-            )
-            expectCarrying("coins", FremennikIslesNeitiznot.REPORT_REWARD)
-            expectState(FremennikIslesNeitiznot.MAWNIS_OFFER)
-        }
-
-    @Test
-    fun GameTestState.`a wrong move ends the act and slug refuses a wrong answer`() = isles {
-        forceState(FremennikIslesNeitiznot.PERFORM)
+    private fun PlaythroughBuilder.firstAct() {
         for (piece in JESTER) {
             give(piece)
             wear(piece)
         }
-        talk("fris_r_burgher", at = MAWNIS)
-        idle(4)
-        // The first call is "Talk, fool": a bow is wrong.
-        ifButton("frisd_jestertask:frisd_bowbutton", settle = false)
-        idle(2)
-        expectVarbit("minimap_state", 0)
+        talk("fris_spymaster", at = SLUG, options = listOf("Free stuff please.", "I am ready."))
         expectState(FremennikIslesNeitiznot.PERFORM)
-        forceState(FremennikIslesNeitiznot.PERFORMED)
+        talk("fris_r_burgher", at = MAWNIS)
+        expectVarbit("minimap_state", FremennikIslesNeitiznot.MINIMAP_HIDDEN)
+        idle(4)
+        // Mawnis calls the moves in the transcript's order; each answered in time.
+        for (round in 0 until FremennikIslesNeitiznot.ROUNDS) {
+            ifButton("frisd_jestertask:" + CALLS[round % CALLS.size], settle = false)
+            idle(3)
+        }
+        expectState(FremennikIslesNeitiznot.PERFORMED)
+        expectVarbit("minimap_state", 0)
         talk(
             "fris_spymaster",
             at = SLUG,
             options =
                 listOf(
                     "Yes I have.",
-                    "They are ready now.",
+                    "They will be ready in two days.",
                     "Seventeen militia have been trained.",
                     "There are two bridges to repair.",
                 ),
         )
-        expectNotCarrying("coins")
-        expectState(FremennikIslesNeitiznot.PERFORMED)
+        expectCarrying("coins", FremennikIslesNeitiznot.REPORT_REWARD)
+        expectState(FremennikIslesNeitiznot.MAWNIS_OFFER)
     }
 
-    @Test
-    fun GameTestState.`the burgher's rope and split logs, then both bridges repaired`() = isles {
-        forceState(FremennikIslesNeitiznot.MAWNIS_OFFER)
+    private fun PlaythroughBuilder.bridges() {
         // Eight ropes carried: shown at once (kept), 1,000 coins, and the split-log task.
         give("rope", 8)
         talk("fris_r_burgher", at = MAWNIS)
@@ -229,23 +335,7 @@ class FremennikIslesPlaythroughTest {
         expectState(FremennikIsles.BRIDGES_DONE)
     }
 
-    @Test
-    fun GameTestState.`a broken bridge turns you back and the stump splits arctic pine`() = isles {
-        forceState(FremennikIslesNeitiznot.LOGS_ASKED)
-        locOp("frisb_bridge_3_s", "Repair", near = BRIDGE_3, expectDialogue = true)
-        expectVarbit("fris_m_b3", 0)
-        setLevel("woodcutting", 56)
-        give("bronze_axe")
-        give("arctic_pine_log", 2)
-        locOp("iznot_shield_stump", "Cut-wood", near = STUMP, settle = false)
-        idle(8)
-        expectNotCarrying("arctic_pine_log")
-        expectCarrying("arctic_pine_split", 2)
-    }
-
-    @Test
-    fun GameTestState.`the window and beard taxes fill the king's bag`() = isles {
-        forceState(FremennikIsles.BRIDGES_DONE)
+    private fun PlaythroughBuilder.taxes() {
         talk("fris_r_king", at = KING)
         expectCarrying("frisd_taxbag_empty")
         expectState(Stage.WINDOWS)
@@ -279,18 +369,7 @@ class FremennikIslesPlaythroughTest {
         expectState(Stage.SPY_AGAIN)
     }
 
-    @Test
-    fun GameTestState.`a wrong amount is refused and a lost bag is replaced`() = isles {
-        forceState(Stage.WINDOWS)
-        // No bag: "Something odd" hands a replacement, then Keepa won't pay a miscount.
-        talk("frisd_cook", at = FISH_SHOP, options = listOf("#4000"))
-        expectCarrying("frisd_taxbag_empty")
-        expectVarbit("frisd_cook_taxcollected", 0)
-    }
-
-    @Test
-    fun GameTestState.`the second act, slug's report and the king's decree for mawnis`() = isles {
-        forceState(Stage.SPY_AGAIN)
+    private fun PlaythroughBuilder.secondAct() {
         for (piece in JESTER) {
             give(piece)
             wear(piece)
@@ -326,42 +405,37 @@ class FremennikIslesPlaythroughTest {
         expectState(Stage.GEAR)
     }
 
-    @Test
-    fun GameTestState.`yak-hide cured, the armour shown, the shield made and the oaths sworn`() =
-        isles {
-            forceState(Stage.GEAR)
-            give("yak_hide", 3)
-            give("coins", 15)
-            talk(
-                "fris_r_engineer",
-                at = THAKKRAD,
-                options = listOf("Cure my yak-hide, please.", "Cure all my hides."),
-            )
-            expectCarrying("yak_hide_cured", 3)
-            expectNotCarrying("yak_hide")
-            expectNotCarrying("coins")
-            give("yak_hide_armour_body")
-            talk("fris_r_burgher", at = MAWNIS, options = listOf("No, thanks. I'll be off then."))
-            expectState(Stage.GEAR)
-            give("yak_hide_armour_greaves")
-            talk("fris_r_burgher", at = MAWNIS)
-            expectState(Stage.SHIELD)
-            setLevel("woodcutting", 56)
-            give("hammer")
-            give("arctic_pine_log", 2)
-            give("rope")
-            give("nails_bronze")
-            useOnLoc("rope", "iznot_shield_stump", near = STUMP, expectDialogue = true)
-            idle(5)
-            expectCarrying("fremmenik_round_shield")
-            expectNotCarrying("arctic_pine_log")
-            talk("fris_r_burgher", at = MAWNIS)
-            expectState(Stage.TROLLS)
-        }
+    private fun PlaythroughBuilder.gear() {
+        give("yak_hide", 3)
+        give("coins", 15)
+        talk(
+            "fris_r_engineer",
+            at = THAKKRAD,
+            options = listOf("Cure my yak-hide, please.", "Cure all my hides."),
+        )
+        expectCarrying("yak_hide_cured", 3)
+        expectNotCarrying("yak_hide")
+        expectNotCarrying("coins")
+        give("yak_hide_armour_body")
+        talk("fris_r_burgher", at = MAWNIS, options = listOf("No, thanks. I'll be off then."))
+        expectState(Stage.GEAR)
+        give("yak_hide_armour_greaves")
+        talk("fris_r_burgher", at = MAWNIS)
+        expectState(Stage.SHIELD)
+        setLevel("woodcutting", 56)
+        give("hammer")
+        give("arctic_pine_log", 2)
+        give("rope")
+        give("nails_bronze")
+        useOnLoc("rope", "iznot_shield_stump", near = STUMP, expectDialogue = true)
+        idle(5)
+        expectCarrying("fremmenik_round_shield")
+        expectNotCarrying("arctic_pine_log")
+        talk("fris_r_burgher", at = MAWNIS)
+        expectState(Stage.TROLLS)
+    }
 
-    @Test
-    fun GameTestState.`the troll cave, the ice troll king's head and the rewards`() = isles {
-        forceState(Stage.TROLLS)
+    private fun PlaythroughBuilder.trolls() {
         sturdy()
         locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR, expectDialogue = true)
         expectState(Stage.BATTLE)
@@ -385,28 +459,6 @@ class FremennikIslesPlaythroughTest {
         expectNotCarrying("frisr_trollkinghead")
         expectComplete()
         expectCarrying("fris_kingly_helm")
-    }
-
-    /** The exit ramp loads at level 0 (a LINK_BELOW column): from the level-1 cave it still works. */
-    @Test
-    fun GameTestState.`the cave's exit ramp takes a player in the cave back to the surface`() = isles {
-        forceState(Stage.TROLLS)
-        sturdy()
-        locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR, expectDialogue = true)
-        locOp("fris_ramp_mid_02", "Exit-cave", near = CAVE_RAMP, from = CAVE_RAMP.translateZ(-2))
-        expectNear(SURFACE, radius = 5)
-    }
-
-    @Test
-    fun GameTestState.`bork hands out each supply once`() = isles {
-        forceState(Stage.BATTLE)
-        sturdy()
-        setVarbit("fris_task", 10)
-        locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR)
-        talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
-        expectCarrying("tuna", 8)
-        talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
-        expectMessage("Bork has none of those left.")
     }
 
     /** Four trolls and the King attack in these tests: keep the test player alive. */
