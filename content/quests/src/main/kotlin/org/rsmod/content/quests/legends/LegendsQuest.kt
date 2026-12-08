@@ -1596,9 +1596,11 @@ constructor(
             mes("You need a Mining level of $BOULDER_MINING to smash this boulder.") // Authored.
             return
         }
+        // Rolled as the swing starts (the outcome shows after it lands).
+        val failed = random.of(1, 100) > skillChance(player.miningLvl, BOULDER_MINING)
         anim(objTypes[pickaxe].pickaxeAnim)
         delay(BOULDER_TICKS)
-        if (random.of(1, 100) > skillChance(player.miningLvl, BOULDER_MINING)) {
+        if (failed) {
             talk(null, "Failing to mine a boulder")
             statSub(stats.mining, constant = 1, percent = 0)
             return
