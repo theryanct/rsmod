@@ -85,6 +85,7 @@ stored, so Normal stays exact Wiki.
 | `teleport` | Same as `burrow`, without the dig. |
 | `charge` | `tiles` (dash length), `damage = [lo, hi]`, `anim`. Dashes toward the target's side; walls/scenery cancel it (the other special is used), npcs never block it; only players on the swept tiles are hit (typeless). |
 | `aoe_tiles` | `anim`, `repeats = [lo, hi]` (each repeat telegraphs again), `damage = [lo, hi]`; built pattern: the tiles in front (3) or an L when the target is diagonal, plus the tiles under the boss. Planned: `pattern` (`front3`, `corners`, `ring1`, `target_tile`), `damage = [lo, hi]`, `repeats = [lo, hi]`, `delay_ticks` |
+| `aoe_target` | `anim`, `count` (books), `spread` (tiles around the target the others land in), `radius`, `land_ticks`, `damage = [lo, hi]` (typeless, per player in the blast); optional `direct_damage = [lo, hi]`: each book then hits its own tile for that and its ring for `damage` (several books stack). One book always lands on the target's tile. |
 | `heal` | `amount` or `percent` |
 | `unequip` | `max` (items), `slots` (Wearpos names), `message`, `skip_if_inv_full = true` (a spec_attacks special that is never chosen into a full pack: Chaos Elemental's Madness). |
 | `player_teleport` | `min`, `max` (tiles, always farther from the boss), `message`. |

@@ -10316,3 +10316,35 @@ table	3600	# Frogeel
 always	526	1	1	0	# bones
 main	10859	1	1	0	1	10	# tol_tea (tea flask)
 main	10877	1	1	0	3	20	# tol_plain_sack
+table	7806	# Deranged archaeologist
+always	526	1	1	0	# bones
+main	30895	1	1	0	3	131	# steel_ring
+main	2503	1	1	0	6	131	# black_dragonhide_body
+main	1319	1	1	0	3	131	# rune_2h_sword
+main	1289	1	1	0	4	131	# rune_sword
+main	555	100	100	0	6	131	# waterrune
+main	4698	40	40	0	6	131	# mudrune
+main	868	25	25	0	6	131	# rune_knife
+main	11212	60	60	0	1	131	# dragon_arrow
+main	2	80	80	0	4	131	# mcannonball
+sharedref	treeherbseed	1	131
+main	217	4	4	1	8	131	# unidentified_dwarf_weed
+main	239	10	10	1	7	131	# white_berries
+main	9431	1	1	0	5	131	# xbows_crossbow_limbs_runite
+main	1747	8	8	1	5	131	# dragonhide_black
+main	444	10	10	1	6	131	# gold_ore
+main	1617	5	5	1	5	131	# uncut_diamond
+main	9194	6	6	0	6	131	# xbows_bolt_tips_onyx
+main	2297	2	2	0	4	131	# anchovie_pizza
+main	139	1	1	0	8	131	# 3doseprayerrestore
+main	6705	3	3	0	8	131	# potato_cheese
+main	385	2	2	0	8	131	# shark
+main	989	1	1	0	7	131	# crystal_key
+main	10976	1	1	0	2	131	# dorgesh_construction_bone
+sharedref	rdt	6	131
+tertiary	21555	5	32	0	108	175	# fossil_numulite (Wiki FossilDropLines fossil=12 numulite=28)
+tertiary	21562	1	1	0	12	350	# fossil_small_unid
+tertiary	21564	1	1	0	12	700	# fossil_medium_unid
+tertiary	21566	1	1	0	12	875	# fossil_large_unid
+tertiary	21568	1	1	0	12	3500	# fossil_rare_unid
+# Brimstone key: Konar tasks only (slayer task drops not built).

@@ -1,0 +1,6 @@
+# Deranged archaeologist at the south end of the Tar Swamp (Wiki LocLine pin 3683,3706).
+# The boss module owns this spawn.
+
+[[spawn]]
+npc = 'fossil_crazy_archaeologist'
+coords = '0_57_57_35_58'

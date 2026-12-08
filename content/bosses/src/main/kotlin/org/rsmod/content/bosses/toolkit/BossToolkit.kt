@@ -391,6 +391,18 @@ public object Bosses {
                         "Below a third of his health he raises three demon spawns.",
                     ),
             ),
+            BossDef(
+                index = 37,
+                display = "Deranged archaeologist",
+                kcName = "deranged archaeologist",
+                npcs = listOf("fossil_crazy_archaeologist"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Protect from Missiles stops his thrown books; stay out of melee range or he hits you in melee too.",
+                        "When he shouts \"Learn to Read!\", run in a straight line: the books land 4 ticks later and the one on your tile hits for up to 56.",
+                    ),
+            ),
         )
 }
 

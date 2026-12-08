@@ -381,9 +381,31 @@ constructor(
         repeat(count - 1) { landings += from.translate(rng.of(-spread, spread), rng.of(-spread, spread)) }
         animNamed(npc, p["anim"])
         delay(landTicks)
+        val direct = p["direct_damage"] as? List<*>
+        if (direct != null) {
+            // Each book hits its own tile for `direct_damage` and the ring around it for `damage`
+            // (Deranged archaeologist: 56 direct, 18 indirect; a player can take several books).
+            booksOn(npc, landings, radius, direct, special)
+            return
+        }
         val tiles = HashSet<CoordGrid>()
         for (c in landings) for (dx in -radius..radius) for (dz in -radius..radius) tiles += c.translate(dx, dz)
         damagePlayersOn(npc, tiles, special)
+    }
+
+    private fun booksOn(npc: Npc, landings: List<CoordGrid>, radius: Int, direct: List<*>, special: SpecSpecial) {
+        val ring = special.params["damage"] as? List<*> ?: return
+        for (player in players) {
+            for (c in landings) {
+                val dx = kotlin.math.abs(player.coords.x - c.x)
+                val dz = kotlin.math.abs(player.coords.z - c.z)
+                if (player.coords.level != c.level || dx > radius || dz > radius) continue
+                val range = if (dx == 0 && dz == 0) direct else ring
+                val lo = (range[0] as Number).toInt()
+                val hi = (range[1] as Number).toInt()
+                player.queueHit(npc, 0, HitType.Typeless, random.of(lo, hi))
+            }
+        }
     }
 
     private fun damagePlayersOn(npc: Npc, tiles: Set<CoordGrid>, special: SpecSpecial) {

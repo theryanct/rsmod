@@ -1,0 +1,110 @@
+# Deranged archaeologist. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Deranged archaeologist" + "/Strategies": Ranged (max 25, Protect from Missiles blocks it),
+# Melee (crush, max 25) only when the player is next to him. "Learn to Read!": three books land 4
+# ticks after the shout, one on the player's tile; that one bursts into two more inside the 5x5.
+# Each book hits its own tile for up to 56 and the tiles around it for up to 18, ignoring defence
+# (direct 56 + two indirect 18 = the Wiki's 92). 1/3 chance instead of a normal attack, then a
+# 25-tick cooldown (Mod Ash): 8 plain attacks at speed 3.
+# Authored: the two burst books are thrown with the first three (5 books, one landing), all inside
+# the 5x5; the Wiki's rare 9x9 landings are not built.
+key = "deranged_archaeologist"
+index = 37
+display = "Deranged archaeologist"
+kc_key = "deranged archaeologist"
+wiki_page = "Deranged_archaeologist"
+hooks = ["spec_attacks"]
+
+[npc]
+main = "fossil_crazy_archaeologist"
+variants = []
+size = 1
+respawn_ticks = 50
+aggressive = true
+
+[stats.normal]
+hitpoints = 200
+attack = 280
+strength = 160
+defence = 280
+magic = 1
+ranged = 320
+attack_bonus = 280
+strength_bonus = 30
+magic_bonus = 0
+ranged_bonus = 90
+def_stab = 20
+def_slash = 20
+def_crush = 50
+def_magic = 300
+def_light = 300
+def_standard = 300
+def_heavy = 300
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 25
+range = 8
+speed = 3
+anim = "human_throw"
+impact_delay = 2
+weight = 2   # Wiki: the special is a 1/3 chance instead of a normal attack
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 25
+range = 1
+speed = 3
+anim = "human_unarmedpunch"
+impact_delay = 0
+weight = 2
+
+[[attacks]]
+name = "learn_to_read"
+style = "ranged"
+max_hit = 25   # Wiki infobox; the books deal their own damage
+range = 8
+speed = 3
+anim = "human_throw"
+weight = 1   # Wiki: 1/3
+special = "learn_to_read"
+cooldown_attacks = 8   # Wiki: 25-tick cooldown at attack speed 3
+
+[[specials]]
+name = "learn_to_read"
+effect = "aoe_target"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+telegraph_text = "Learn to Read!"
+
+[specials.params]
+anim = "human_throw"
+count = 5
+spread = 2
+radius = 1
+land_ticks = 4
+damage = [0, 18]
+direct_damage = [0, 56]
+
+[arena]
+# The south end of the Tar Swamp on Fossil Island (Wiki LocLine pin 3683,3706); single-way combat.
+area = [[3668, 3692], [3698, 3720], 0]
+spawn = [3683, 3706, 0]
+spawn_mode = "world"
+# No safe_logout: an open-field boss keeps the logout tile (Ryan's rule).
+reset = ["on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "7806"
+
+[tips]
+lines = [
+  "Protect from Missiles stops his thrown books; stay out of melee range or he hits you in melee too.",
+  "When he shouts \"Learn to Read!\", run in a straight line: the books land 4 ticks later and the one on your tile hits for up to 56.",
+]
