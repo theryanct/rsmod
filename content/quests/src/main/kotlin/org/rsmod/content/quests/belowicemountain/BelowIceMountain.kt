@@ -34,6 +34,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.SharedHeldUse
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questPoints
@@ -121,7 +122,8 @@ constructor(
         onNpcOpLabel(npcTypes, BimNpcs.marley, "Talk-to") { talkMarley(it) }
         onOpNpcU(BimNpcs.marley, BimObjs.sandwich) { talkMarley(it.npc) }
         onNpcOpLabel(npcTypes, BimNpcs.cook, "Talk-to") { talkCook(it) }
-        onOpHeldU(BimObjs.knife, BimObjs.bread) { makeSandwich() }
+        // Shared with Recipe for Disaster's breadcrumbs: the sandwich is the pair's fallback.
+        with(SharedHeldUse) { register(BimObjs.knife, BimObjs.bread) { makeSandwich() } }
         // Any order works in OSRS (skilling's runner: knife on the meat did nothing).
         onOpHeldU(BimObjs.knife, BimObjs.cooked_meat) { makeSandwich() }
         onOpHeldU(BimObjs.bread, BimObjs.cooked_meat) { makeSandwich() }

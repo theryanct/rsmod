@@ -20,6 +20,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.SharedHeldUse
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -127,8 +128,11 @@ constructor(
                 "Using crab meat on a pestle and mortar",
             )
         }
-        onOpHeldU(PirateObjs.knife, PirateObjs.bread) {
-            grind(PirateVarBits.crumb_intro, PirateObjs.bread, PirateObjs.breadcrumbs, "Using a knife on bread")
+        // Knife on bread is Below Ice Mountain's sandwich too: breadcrumbs once the Cook has told us.
+        with(SharedHeldUse) {
+            register(PirateObjs.knife, PirateObjs.bread, claims = { varbit(PirateVarBits.crumb_intro) != 0 && state < PIRATE_FREED }) {
+                grind(PirateVarBits.crumb_intro, PirateObjs.bread, PirateObjs.breadcrumbs, "Using a knife on bread")
+            }
         }
         val parts = PirateObjs.fishcake_parts
         for (i in parts.indices) for (j in i + 1 until parts.size) onOpHeldU(parts[i], parts[j]) { combine() }
