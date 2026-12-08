@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.grimtales.GrimTales
 import org.rsmod.content.quests.grimtales.GrimTales.Companion.GRIM_TALES
+import org.rsmod.content.quests.grimtales.GrimTalesTower
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.map.CoordGrid
 
@@ -51,11 +52,50 @@ class GrimTalesPlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 2 the tower, the drain pipe and rupert's beard`() {
+        runPlaythrough(
+            playthrough(GRIM_TALES, GrimTales::class, GrimTalesTower::class) {
+                setVarbit("grim_quest", GrimTales.ITEMS)
+                setLevel("thieving", 58)
+                standAt(GrimTalesTower.WALL_OUTSIDE, teleport = true)
+                locOp("grim_watchtower_courtyard_wall_jump", "Climb-over", near = WALL, radius = 1, from = GrimTalesTower.WALL_OUTSIDE)
+                idle(2)
+                expectNear(GrimTalesTower.WALL_INSIDE, radius = 0)
+
+                locOp("grim_watchtower_03_pipe", "Talk-into", near = PIPE, radius = 1)
+                expectVarbit("grim_dwarfquest", GrimTalesTower.PIPE_TALKED)
+                locOp(
+                    "grim_watchtower_03_pipe",
+                    "Talk-into",
+                    near = PIPE,
+                    radius = 1,
+                    options = listOf("I could try and climb up.", "Is there anything up there that can help?"),
+                )
+                expectVarbit("grim_dwarfquest", GrimTalesTower.BEARD_DOWN)
+
+                locOp("grim_watchtower_beard_bottom_multi", "Climb up", near = BEARD, radius = 1)
+                idle(1)
+                expectNear(GrimTalesTower.TOWER_TOP, radius = 1)
+                locOp("grim_watchtower_south_window_multi", "Talk-to", near = WINDOW, radius = 1)
+                expectVarbit("grim_dwarfquest", GrimTalesTower.TOLD)
+                locOp("grim_watchtower_south_window_multi", "Climb-down", near = WINDOW, radius = 1)
+                idle(1)
+                expectNear(GrimTalesTower.BEARD_FOOT, radius = 1)
+            }
+        )
+    }
+
     private companion object {
         /** grim_sylas spawn, world-spawns 0_45_53_11_62. */
         val SYLAS = CoordGrid(2891, 3454, 0)
         /** grim_grimgnash spawn, world-spawns 0_44_54_49_54; his feather pile (QH 2864,3510). */
         val GRIMGNASH = CoordGrid(2865, 3510, 0)
         val FEATHERS = CoordGrid(2864, 3510, 0)
+        /** Rupert's tower (cache map): the crumbling wall, drain pipe, beard foot and window. */
+        val WALL = CoordGrid(2971, 3462, 0)
+        val PIPE = CoordGrid(2966, 3465, 0)
+        val BEARD = CoordGrid(2968, 3464, 0)
+        val WINDOW = CoordGrid(2968, 3467, 2)
     }
 }

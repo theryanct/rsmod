@@ -115,3 +115,5 @@ Troll Stronghold	death_ig_commander	0,50	window: no registration wants this stat
 Troll Stronghold	death_ig_commander	1-4	window: no registration wants this state and no default	progress
 Grim Tales	griffin	0,60	window: no registration wants this state and no default	cosmetic
 Grim Tales	grim_sylas	60	empty: branch shows nothing	cosmetic
+Grim Tales	grim_miazrqa	0,60	window: no registration wants this state and no default	cosmetic
+Grim Tales	grim_miazrqa	10	window: no registration wants this state and no default	progress

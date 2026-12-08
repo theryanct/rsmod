@@ -223,6 +223,9 @@ constructor(
 /** Later parts' Sylas conversations by quest stage (the tower, the beans, Glod). */
 internal object GrimTalesHooks {
     val sylas: MutableMap<Int, suspend ProtectedAccess.(Npc) -> Unit> = LinkedHashMap()
+
+    /** Rupert at the tower window once he has told his story (part 3: the pendant). */
+    var rupertInTower: (suspend ProtectedAccess.() -> Unit)? = null
 }
 
 internal object GtNpcs : NpcReferences() {
