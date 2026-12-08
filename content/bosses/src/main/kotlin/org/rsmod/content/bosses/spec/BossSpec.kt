@@ -116,6 +116,7 @@ public object BossSpecFiles {
             "calvarion",
             "general_graardor",
             "commander_zilyana",
+            "kril_tsutsaroth",
         )
 }
 

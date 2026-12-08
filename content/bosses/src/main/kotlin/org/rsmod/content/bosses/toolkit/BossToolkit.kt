@@ -417,6 +417,19 @@ public object Bosses {
                         "Her bodyguards go for whoever hit her last.",
                     ),
             ),
+            BossDef(
+                index = 21,
+                display = "K'ril Tsutsaroth",
+                kcName = "k'ril tsutsaroth",
+                npcs = listOf("godwars_zamorak_avatar"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Protect from Melee stops his melee but invites his prayer smash: it hits through and halves your prayer.",
+                        "His magic only reaches his target; he attacks only at melee distance.",
+                        "His melee can poison you even through Protect from Melee.",
+                    ),
+            ),
         )
 }
 

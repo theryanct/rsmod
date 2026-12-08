@@ -1,12 +1,18 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): K'ril Tsutsaroth. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Melee + area magic; prayer-piercing smash; poison; three bodyguards.
+# K'ril Tsutsaroth. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "K'ril Tsutsaroth" + "/Strategies": attack speed 6; in melee range only, 2/3 slash melee
+# (max 46, poisons 16) and 1/3 magic at his target (10-30 on a hit, Mod Ash). Against a target
+# praying Protect from Melee, 1 in 9 of his melee attacks are the prayer smash: "YARRRRRRR!",
+# 35-49 through the prayer, and half the target's prayer drained. The magic and smash are the hook
+# `gwd_generals` (gwd/GodWarsGenerals.kt), which also runs his bodyguards Tstanon Karlak, Zakl'n
+# Gritch and Balfrug Kreeyath (world spawns, gwd/spawns.toml). Poison: generic-poison poison.tsv.
+# Entry: the Zamorak generals' door in content/quests GodWarsDungeon (the ice bridge; no
+# killcount: Ryan's no-per-entry-cost rule); it reports the entry here.
 key = "kril_tsutsaroth"
 index = 21
 display = "K'ril Tsutsaroth"
 kc_key = "k'ril tsutsaroth"
 wiki_page = "K'ril_Tsutsaroth"
-hooks = []
+hooks = ["gwd_generals"]
 
 [npc]
 main = "godwars_zamorak_avatar"
@@ -45,19 +51,35 @@ style = "melee_slash"
 max_hit = 46
 range = 1
 speed = 6
+anim = "godwars_zamorak_attack"
+weight = 2
 
-# Wiki infobox max hit (multi-style text): person until built.
+# At his target only, 10-30 on a hit (Wiki). Run by the gwd_generals hook.
 [[attacks]]
 name = "magic"
 style = "magic"
 max_hit = 30
-range = 10
-speed = 0
+range = 1
+speed = 6
+anim = "godwars_zamorak_magic_attack"
+weight = 1
 
-# Wiki infobox max hit (multi-style text): person until built.
-[[attacks]]
-name = "smash"
-style = "typeless"
-max_hit = 49
-range = 10
-speed = 0
+[arena]
+# His chamber behind the Zamorak door (2925,5332; GWD map, level 2), the altar alcove included.
+# Wiki spawns: K'ril 2925,5322, Tstanon 2932,5328, Zakl'n 2919,5327, Balfrug 2921,5319.
+area = [[2918, 5318], [2939, 5331], 2]
+spawn = [2925, 5322, 2]
+spawn_mode = "world"
+safe_logout = [2925, 5333, 2]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "3129"
+
+[tips]
+lines = [
+  "Protect from Melee stops his melee but invites his prayer smash: it hits through and halves your prayer.",
+  "His magic only reaches his target; he attacks only at melee distance.",
+  "His melee can poison you even through Protect from Melee.",
+]

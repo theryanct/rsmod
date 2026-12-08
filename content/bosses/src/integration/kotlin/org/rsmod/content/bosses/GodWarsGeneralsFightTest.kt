@@ -20,6 +20,7 @@ import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
@@ -40,8 +41,9 @@ import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * The God Wars generals' hook with the real combat scripts (Wiki General Graardor, Commander
- * Zilyana and their /Strategies): Graardor's slam and Zilyana's magic hit players in the chamber
- * and the matching protection prayer blocks them, and bodyguards go for the player who hit their
+ * Zilyana, K'ril Tsutsaroth and their /Strategies): Graardor's slam and Zilyana's magic hit players
+ * in the chamber and the matching protection prayer blocks them, K'ril's magic hits his target and
+ * his prayer smash goes through Protect from Melee, and bodyguards go for the player who hit their
  * general.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -87,6 +89,30 @@ class GodWarsGeneralsFightTest {
             advanceUntil({ GodWarsFight.roomHits >= 3 }, timeoutTicks = HIT_TICKS) { "fewer than 3 casts: ${state(boss)}" }
             advance(ticks = 2)
             check(player.hitpoints == 99) { "her magic went through Protect from Magic: ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`K'ril's magic hits his target`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+            val boss = setUp(KRIL, protectMelee = true)
+            GodWarsFight.forceSmash = false
+            player.opNpc2(boss)
+            advanceUntil({ player.hitpoints < 99 }, timeoutTicks = HIT_TICKS) { "no magic damage: ${state(boss)}" }
+            check(GodWarsFight.roomHits >= 1) { "damage without his magic: ${state(boss)}" }
+            check(99 - player.hitpoints >= 10) { "his magic hits 10-30: ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`K'ril's prayer smash goes through Protect from Melee and halves prayer`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+            val boss = setUp(KRIL, protectMelee = true)
+            GodWarsFight.forceRoom = false
+            GodWarsFight.forceSmash = true
+            player.opNpc2(boss)
+            advanceUntil({ GodWarsFight.smashes >= 1 }, timeoutTicks = HIT_TICKS) { "no smash: ${state(boss)}" }
+            check(player.prayerLvl <= 50) { "prayer not halved: ${player.prayerLvl}; ${state(boss)}" }
+            advanceUntil({ player.hitpoints < 99 }, timeoutTicks = 4) { "the smash did not hit through the prayer: ${state(boss)}" }
+            check(99 - player.hitpoints >= 35) { "the smash hits 35-49: ${state(boss)}" }
         }
 
     @Test
@@ -150,6 +176,7 @@ class GodWarsGeneralsFightTest {
     private companion object {
         /** Wiki spawns (GWD map): Graardor (level 2, size 4) and Zilyana (level 0, size 2). */
         val GRAARDOR = General("godwars_bandos_avatar", CoordGrid(2872, 5358, 2), CoordGrid(2871, 5359, 2))
+        val KRIL = General("godwars_zamorak_avatar", CoordGrid(2925, 5322, 2), CoordGrid(2924, 5322, 2))
         val ZILYANA = General("godwars_saradomin_avatar", CoordGrid(2897, 5269, 0), CoordGrid(2896, 5269, 0))
         val STRONGSTACK = CoordGrid(2866, 5358, 2)
         const val HIT_TICKS = 60

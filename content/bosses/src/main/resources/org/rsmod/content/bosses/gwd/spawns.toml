@@ -37,3 +37,22 @@ coords = '0_45_82_22_14'
 [[spawn]]
 npc = 'godwars_saradomin_centaur'
 coords = '0_45_82_22_26'
+
+# K'ril Tsutsaroth's chamber (Zamorak fortress, level 2).
+
+[[spawn]]
+npc = 'godwars_zamorak_avatar'
+coords = '2_45_83_45_10'
+
+[[spawn]]
+npc = 'godwars_ancient_greater_demon'
+coords = '2_45_83_52_16'
+
+[[spawn]]
+npc = 'godwars_ancient_lesser_demon'
+coords = '2_45_83_39_15'
+
+[[spawn]]
+npc = 'godwars_ancient_black_demon'
+coords = '2_45_83_41_7'
+

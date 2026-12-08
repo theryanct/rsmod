@@ -14506,14 +14506,23 @@ death_anim = 6949
 [[config]]
 npc = 'godwars_ancient_greater_demon'
 examine = 'Destroyer of 1000 planes!'
+attack_anim = 4644
+defend_anim = 65
+death_anim = 68
 
 [[config]]
 npc = 'godwars_ancient_lesser_demon'
 examine = 'Scourge of the Light.'
+attack_anim = 4680
+defend_anim = 65
+death_anim = 67
 
 [[config]]
 npc = 'godwars_ancient_black_demon'
 examine = 'Despoiler of Ullek.'
+attack_anim = 64
+defend_anim = 65
+death_anim = 67
 
 [[config]]
 npc = 'godwars_ancient_hellhound'

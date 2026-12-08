@@ -6,7 +6,12 @@ import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -31,9 +36,11 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * general is one [General] in [GENERALS]; the shared mechanics (Wiki General Graardor, Commander
  * Zilyana and their /Strategies pages):
  * - Out of melee range the general walks in. In melee range [General.roomOneIn] of the attacks
- *   are the room attack, which hits every player in the chamber with its own accuracy roll per
- *   player (Graardor's ranged slam 15-35, Zilyana's magic 10-20); the matching protection prayer
- *   blocks it. The rest are the general's melee.
+ *   are the general's second attack, rolled for accuracy per player; the matching protection
+ *   prayer blocks it. Graardor's ranged slam (15-35) and Zilyana's magic (10-20) hit every player
+ *   in the chamber; K'ril's magic (10-30) hits only his target. The rest are the general's melee.
+ * - K'ril's prayer smash ([Smash]): 1 in 9 of his melee attacks on a target praying Protect from
+ *   Melee; "YARRRRRRR!", 35-49 through the prayer, and half the target's prayer points drained.
  * - The bodyguards (world spawns in gwd/spawns.toml) attack the last player to hit the general.
  * - The chamber reset (empty room: spec `reset`) heals them and puts them back on their spawns.
  */
@@ -61,16 +68,30 @@ constructor(
         if (!BossArenas.isBoss(npc)) return null
         if (!NpcAttackChoosers.meleeReach(npc, target)) return NpcAttackChoice.Melee
         val room = GodWarsFight.forceRoom ?: (random.of(general.roomOneIn) == 0)
-        if (!room) return NpcAttackChoice.Melee
-        return NpcAttackChoice.Special(general.speed) { boss, _ -> roomAttack(general, boss) }
+        if (room) return NpcAttackChoice.Special(general.speed) { boss, player -> roomAttack(general, boss, player) }
+        val smash = general.smash ?: return NpcAttackChoice.Melee
+        if (target.vars[varbits.protect_from_melee] != 1) return NpcAttackChoice.Melee
+        if (!(GodWarsFight.forceSmash ?: (random.of(smash.oneIn) == 0))) return NpcAttackChoice.Melee
+        return NpcAttackChoice.Special(general.speed) { boss, player -> smash(smash, boss, player) }
     }
 
-    /** Every player in the general's chamber, rolled one by one. */
-    private fun roomAttack(general: General, boss: Npc) {
+    /** K'ril's prayer smash: always 35-49 through Protect from Melee, half the prayer drained. */
+    private fun smash(smash: Smash, boss: Npc, target: Player) {
+        boss.say(smash.shout)
+        boss.anim(smash.anim)
+        target.queueHit(boss, ROOM_HIT_DELAY, HitType.Melee, random.of(smash.min, smash.max), modifier = NoopPlayerHitModifier)
+        val drain = target.prayerLvl / 2
+        if (drain > 0) target.statSub(stats.prayer, drain, percent = 0)
+        GodWarsFight.smashes++
+    }
+
+    /** Every player in the general's chamber (or only [target]), rolled one by one. */
+    private fun roomAttack(general: General, boss: Npc, target: Player) {
         val attack = general.room
         boss.anim(attack.anim)
         val spot = attack.spotanim
-        for (player in BossRoom.players(general.key, players)) {
+        val victims = if (attack.wholeRoom) BossRoom.players(general.key, players) else listOf(target)
+        for (player in victims) {
             val hit =
                 when (attack.type) {
                     HitType.Magic -> accuracy.rollMagicAccuracy(boss, player, random)
@@ -103,7 +124,18 @@ constructor(
     }
 
     /** A general's room attack: [type] damage [min]..[max] (equal chance) on an accurate roll. */
-    internal class RoomAttack(val type: HitType, val min: Int, val max: Int, val anim: SeqType, val spotanim: SpotanimType? = null)
+    internal class RoomAttack(
+        val type: HitType,
+        val min: Int,
+        val max: Int,
+        val anim: SeqType,
+        val spotanim: SpotanimType? = null,
+        /** False: only the general's target (K'ril). */
+        val wholeRoom: Boolean = true,
+    )
+
+    /** A prayer-piercing melee special on a target praying Protect from Melee (K'ril). */
+    internal class Smash(val oneIn: Int, val min: Int, val max: Int, val anim: SeqType, val shout: String)
 
     /** One built general: spec [key], npc [npc], its room attack and bodyguards (Wiki spawns). */
     internal class General(
@@ -113,6 +145,7 @@ constructor(
         val roomOneIn: Int,
         val room: RoomAttack,
         val bodyguards: Map<String, CoordGrid>,
+        val smash: Smash? = null,
     )
 
     internal companion object {
@@ -162,6 +195,32 @@ constructor(
                             "godwars_saradomin_centaur" to CoordGrid(2902, 5274, 0),
                         ),
                 ),
+                // Wiki: speed 6; melee 2/3, magic 1/3 (10-30 on a hit, Mod Ash; "a magical shock
+                // wave at his target": single target). Prayer smash 1/9 of melee vs Protect from
+                // Melee, 35-49, half the prayer drained, "YARRRRRRR!". Bodyguards at the Wiki pins
+                // (GWD map; the Zamorak chamber is level 2).
+                General(
+                    key = "kril_tsutsaroth",
+                    npc = "godwars_zamorak_avatar",
+                    speed = 6,
+                    roomOneIn = 3,
+                    room =
+                        RoomAttack(
+                            HitType.Magic,
+                            10,
+                            30,
+                            anim = GodWarsSeqs.zamorak_magic,
+                            spotanim = GodWarsSpots.zamorak_magic,
+                            wholeRoom = false,
+                        ),
+                    bodyguards =
+                        mapOf(
+                            "godwars_ancient_greater_demon" to CoordGrid(2932, 5328, 2),
+                            "godwars_ancient_lesser_demon" to CoordGrid(2919, 5327, 2),
+                            "godwars_ancient_black_demon" to CoordGrid(2921, 5319, 2),
+                        ),
+                    smash = Smash(oneIn = 9, min = 35, max = 49, anim = GodWarsSeqs.zamorak_attack, shout = "YARRRRRRR!"),
+                ),
             )
     }
 }
@@ -171,20 +230,29 @@ public object GodWarsFight {
     @Volatile public var roomHits: Int = 0
     /** Tests: true = always the room attack in reach, false = never; null = the Wiki odds. */
     @Volatile public var forceRoom: Boolean? = null
+    /** K'ril's prayer smashes so far. */
+    @Volatile public var smashes: Int = 0
+    /** Tests: true = always smash a Protect from Melee target, false = never; null = 1 in 9. */
+    @Volatile public var forceSmash: Boolean? = null
 
     public fun reset() {
         roomHits = 0
         forceRoom = null
+        smashes = 0
+        forceSmash = null
     }
 }
 
 internal object GodWarsSeqs : SeqReferences() {
     val bandos_ranged = find("godwars_bandos_ranged")
     val saradomin_magic = find("godwars_saradomin_magic_attack")
+    val zamorak_magic = find("godwars_zamorak_magic_attack")
+    val zamorak_attack = find("godwars_zamorak_attack")
 }
 
 internal object GodWarsSpots : SpotanimReferences() {
     val saradomin_magic = find("godwars_saradomin_magic_attack_spotanim")
+    val zamorak_magic = find("godwars_zamorak_magic_attack_spotanim")
 }
 
 /** The generals and their bodyguards in their chambers (gwd/spawns.toml). */
