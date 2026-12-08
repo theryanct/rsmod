@@ -92,9 +92,6 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 talk("father_aereck", at = AERECK, options = listOf("Bye."))
                 expectVarbit("dttd_tour_priest", 1)
                 expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48029141357): after Aereck
-                // The forest goblin Zanik reacts to (the runner only stages npcs a step talks to).
-                worldNpc("goblin_unarmed_melee_1", GOBLINS)
-                expectVarbit("dttd_zanik_in_cellar", 0) // bisect: after staging the goblin
                 // West bank only: x=3241 north of 3228 is the River Lum, where Zanik can't follow
                 // (she was stranded at 3236,3231; CI 48125243199 / 48129137024).
                 for (hopTo in listOf(CoordGrid(3241, 3214, 0), CoordGrid(3235, 3220, 0), GOBLIN_EDGE)) {
@@ -106,6 +103,9 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectVarbit("dttd_zanik_in_cellar", 0)
                 expectVarbit("dttd_tour_edge_warned", 0)
                 expectNpc("dttd_zanik_follower", near = GOBLIN_EDGE, radius = 8)
+                // The forest goblin Zanik reacts to (the runner only stages npcs a step talks to),
+                // staged only now: staged before the hops it had wandered off by here (CI 48174292240).
+                worldNpc("goblin_unarmed_melee_1", GOBLINS)
                 expectNpc("goblin_unarmed_melee_1", near = GOBLINS, radius = 6)
                 standAt(GOBLIN_WATCH, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_tour_goblins", 1)
