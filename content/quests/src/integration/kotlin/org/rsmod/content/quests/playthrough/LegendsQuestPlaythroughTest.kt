@@ -231,7 +231,9 @@ class LegendsQuestPlaythroughTest {
                 expectState(LegendsQuest.PURE_WATER)
                 // Part C: the pure water parts the flames; the binding book draws out Nezikchened.
                 standAt(OUTSIDE_FLAMES, teleport = true)
-                useOnLoc("goldbowlbless_pure", "lqfirewall_straight", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true, from = OUTSIDE_FLAMES)
+                // The wall is on the tile's south edge: its own tile is the outside reach tile (useOnLoc's
+                // from= is where the use fires, not an approach start).
+                useOnLoc("goldbowlbless_pure", "lqfirewall_straight", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true, from = FLAME_WALL_NORTH)
                 expectNear(LegendsQuest.OCTAGRAM_INSIDE, 2)
                 expectCarrying("goldbowlbless_empty")
                 useOnNpc("book_of_binding", "ungadulu_good")
