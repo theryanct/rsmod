@@ -14440,10 +14440,16 @@ examine = 'Good doggy-lizard-thing...'
 [[config]]
 npc = 'tzhaar_fightcave_swarm_boss'
 examine = 'This is going to hurt...'
+attack_anim = 2652
+defend_anim = 2653
+death_anim = 2654
 
 [[config]]
 npc = 'tzhaar_fightcave_swarm_boss_cleric'
 examine = 'Mini menace.'
+attack_anim = 2637
+defend_anim = 2635
+death_anim = 2638
 
 [[config]]
 npc = 'godwars_zamorak_avatar'
