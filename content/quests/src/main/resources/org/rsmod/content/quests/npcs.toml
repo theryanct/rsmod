@@ -3190,3 +3190,8 @@ coords = '0_51_146_51_31'
 [[spawn]]
 npc = 'fd_damis_normal'
 coords = '0_42_79_57_59'
+
+# Desert Treasure I: Malak in the Hair of the Dog, Canifis (QH 3496,3479).
+[[spawn]]
+npc = 'fourdiamonds_vampire_lord'
+coords = '0_54_54_40_23'
