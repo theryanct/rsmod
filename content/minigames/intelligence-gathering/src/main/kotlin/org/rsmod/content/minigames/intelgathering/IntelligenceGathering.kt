@@ -156,7 +156,7 @@ constructor(
             chatNpc(neutral, "No thanks, I don't need that.")
             return
         }
-        access.invDel(access.inv, GangObjs.intelligence, count = count)
+        if (!access.invDel(access.inv, GangObjs.intelligence, count = count).success) return
         access.invAddOrDrop(objRepo, GangObjs.manual, count)
         diaries.complete(player, DiaryTask.KourendIntelligence)
         objbox(GangObjs.manual, "Captain Ginea exchanges your $count intelligence documents for training manuals.")

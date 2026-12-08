@@ -55,7 +55,8 @@ class IntelligenceGatheringTest {
             val intel = deps.objTypes.values.first { it.internalName == "shayzien_gang_intelligence" }
             player.teleport(AT.translateX(-1))
             player.clearInv()
-            player.inv[0] = InvObj(intel.id, 3)
+            // Intelligence doesn't stack: one document per slot.
+            for (slot in 0 until 3) player.inv[slot] = InvObj(intel.id, 1)
             deps.npcT.interact(player, ginea, components.inv_items, 0, intel)
             advance(ticks = 4)
             assertNotNull(player.ui.getModalOrNull(components.chatbox_chatmodal), "the hand-over box should show")
