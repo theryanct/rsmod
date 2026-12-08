@@ -1,0 +1,104 @@
+package org.rsmod.content.minigames.wintertodt
+
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.interact.HeldUInteractions
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.map.CoordGrid
+
+/** The solo Wintertodt (Wiki): entry gate, rounds, braziers, kindling and the reward cart. */
+class WintertodtTest {
+    class Deps @Inject constructor(val heldU: HeldUInteractions)
+
+    @Test
+    fun GameTestState.`the doors of dinh need 50 firemaking`() =
+        runGameTest(WintertodtScript::class) {
+            player.stats[stats.firemaking] = 49
+            val door = door()
+            player.teleport(OUTSIDE)
+            player.opLoc1(door)
+            advance(ticks = 8)
+            assertTrue(player.coords.z < PRISON_SOUTH) { "entered at ${player.coords}" }
+        }
+
+    @Test
+    fun GameTestState.`a round starts a minute after entering and lighting a brazier pays 6 x firemaking`() =
+        runGameTest(WintertodtScript::class) {
+            player.stats[stats.firemaking] = 60
+            // Cold hits are (16 - W - 2B) x 100 / FM = 26 at FM 60 with no warm items.
+            player.setBaseLevel(stats.hitpoints, 99)
+            player.setCurrentLevel(stats.hitpoints, 99)
+            val door = door()
+            player.teleport(OUTSIDE)
+            player.opLoc1(door)
+            advanceUntil({ player.coords.z >= PRISON_SOUTH }, timeoutTicks = 12)
+            assertEquals(1000, player.vars[WintVarBits.warmth])
+            val brazier = brazier()
+            advance(ticks = 105) // The 60-second wait (100 ticks) before the round.
+            player.clearInv()
+            player.inv[0] = InvObj(obj("tinderbox"))
+            player.teleport(SW_BRAZIER.translate(-1, 1))
+            val xp = player.statMap.getFineXP(stats.firemaking)
+            player.opLoc1(brazier)
+            advanceUntil({ player.statMap.getFineXP(stats.firemaking) > xp }, timeoutTicks = 10)
+            assertEquals(3600, player.statMap.getFineXP(stats.firemaking) - xp) // 6 x 60 = 360 xp.
+            assertTrue(locExists(SW_BRAZIER, locType("wint_brazier_lit"))) { "brazier not lit" }
+        }
+
+    @Test
+    fun GameTestState.`a knife turns a bruma root into kindling`() =
+        runInjectedGameTest(Deps::class, null, WintertodtScript::class) { deps ->
+            player.stats[stats.fletching] = 50
+            player.teleport(SW_BRAZIER.translate(-1, 5)) // Outside the safe area.
+            player.clearInv()
+            val knife = obj("knife")
+            val root = obj("wint_bruma_root")
+            player.inv[0] = InvObj(knife)
+            player.inv[1] = InvObj(root)
+            val xp = player.statMap.getFineXP(stats.fletching)
+            player.withProtectedAccess { deps.heldU.interact(this, player.inv, knife, 0, root, 1) }
+            advanceUntil({ player.count(obj("wint_bruma_kindling")) > 0 }, timeoutTicks = 10)
+            assertEquals(0, player.count(root))
+            assertEquals(300, player.statMap.getFineXP(stats.fletching) - xp) // 0.6 x 50 = 30 xp.
+        }
+
+    @Test
+    fun GameTestState.`the reward cart pays out stored rewards`() =
+        runGameTest(WintertodtScript::class) {
+            val cart = placeOnce(CART, locType("wint_reward_pile"))
+            player.teleport(CART.translateX(-1))
+            player.clearInv()
+            player.setVarBit(WintVarBits.reward_pool, 3)
+            player.opLoc3(cart) // Big-search: up to 5.
+            advanceUntil({ player.vars[WintVarBits.reward_pool] == 0 }, timeoutTicks = 10)
+            assertTrue(player.inv.count { it != null } > 0) { "no rewards" }
+        }
+
+    private fun GameTestScope.obj(name: String) = firstObjType { it.internalName == name }
+
+    private fun GameTestScope.locType(name: String): UnpackedLocType = findLocTypes { it.internalName == name }.first()
+
+    private fun GameTestScope.placeOnce(at: CoordGrid, type: UnpackedLocType): BoundLocInfo {
+        val existing = findLoc(at, type)
+        return if (existing != null) BoundLocInfo(existing, type) else placeMapLoc(at, type)
+    }
+
+    private fun GameTestScope.door(): BoundLocInfo = placeOnce(DOOR, locType("wint_door"))
+
+    private fun GameTestScope.brazier(): BoundLocInfo = placeOnce(SW_BRAZIER, locType("wint_brazier"))
+
+    private companion object {
+        val DOOR = CoordGrid(1627, 3964, 0)
+        val OUTSIDE = CoordGrid(1630, 3961, 0)
+        val SW_BRAZIER = CoordGrid(1620, 3997, 0)
+        val CART = CoordGrid(1635, 3941, 0)
+        const val PRISON_SOUTH = 3968
+    }
+}

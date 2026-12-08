@@ -47,7 +47,6 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
         logger.info { "diary task KourendIntelligence blocked: Shayzien intelligence and Captain Ginea aren't built" }
         logger.info { "diary task KourendBluegill blocked: Molch Island aerial fishing isn't built" }
         logger.info { "diary task KourendBoulderLeap blocked: the dense essence mine boulder shortcut isn't built" }
-        logger.info { "diary task KourendWintertodt blocked: the Wintertodt minigame isn't built" }
         logger.info { "diary perk Kourend Medium dense essence 5% double, Thirus's 20 dynamite, Crabclaw Isle blocked: not built" }
     }
 
