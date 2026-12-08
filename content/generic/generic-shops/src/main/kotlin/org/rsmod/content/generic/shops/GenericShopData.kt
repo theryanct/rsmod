@@ -7,6 +7,8 @@ package org.rsmod.content.generic.shops
  * currency, default `standard_gp`):
  * - **shops** name a cache shop inv, its stock (by internal obj name) and the shopkeeper npcs with
  *   the op slot of their "Trade" option;
+ * - **aliases** (`manual_shops.tsv`: `alias <npc> <op> <store title>`) add a Trade npc to a store
+ *   defined elsewhere, e.g. a general store's shop assistant (same inv, same stock);
  * - **vendors** are dialogue shops (e.g. bartenders): an npc whose "Talk-to" op offers a few
  *   fixed-price items.
  */
@@ -44,12 +46,13 @@ internal object GenericShopData {
         get() = parsed.vendors
 
     private fun load(): Parsed {
-        val lines = FILES.flatMap { file ->
-            val input =
-                GenericShopData::class.java.getResourceAsStream(file)
-                    ?: error("Generic shop resource not found: $file")
-            input.bufferedReader().use { it.readLines() } + ""
-        }
+        val lines =
+            FILES.flatMap { file ->
+                val input =
+                    GenericShopData::class.java.getResourceAsStream(file)
+                        ?: error("Generic shop resource not found: $file")
+                input.bufferedReader().use { it.readLines() } + ""
+            }
         val shops = ArrayList<ShopDef>()
         val vendors = ArrayList<VendorDef>()
 
@@ -58,6 +61,7 @@ internal object GenericShopData {
         var npcs = ArrayList<Pair<String, Int>>()
         var stock = ArrayList<StockDef>()
         var items = ArrayList<VendorItem>()
+        val aliases = ArrayList<Triple<String, Int, String>>()
 
         fun flush() {
             val s = shopHeader
@@ -106,10 +110,29 @@ internal object GenericShopData {
                 "npc" -> npcs.add(parts[1] to parts[2].toInt())
                 "stock" -> stock.add(StockDef(parts[1], parts[2].toInt(), parts[3].toInt()))
                 "item" -> items.add(VendorItem(parts[1], parts[2].toInt(), parts[3]))
+                "alias" -> aliases.add(Triple(parts[1], parts[2].toInt(), parts[3]))
                 else -> error("Unknown generic shop line: $raw")
             }
         }
         flush()
+        for ((npc, op, title) in aliases) {
+            val index = shops.indexOfFirst { it.title == title }
+            check(index >= 0) { "Generic shop alias $npc: no store titled \"$title\"" }
+            val shop = shops[index]
+            shops[index] =
+                ShopDef(
+                    shop.inv,
+                    shop.size,
+                    shop.general,
+                    shop.sellPercentage,
+                    shop.buyPercentage,
+                    shop.changePercentage,
+                    shop.title,
+                    shop.currency,
+                    shop.npcs + (npc to op),
+                    shop.stock,
+                )
+        }
         return Parsed(shops, vendors)
     }
 }
