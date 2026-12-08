@@ -1402,7 +1402,7 @@ constructor(
                     spawns.despawn(player, ECHNED_KEY)
                     return
                 }
-                mesbox("The spirit's form twists and darkens... Nezikchened stands before you once more!")
+                mesbox("The spirit's form twists and darkens... Nezikchened stands before you once more!") // Authored (not Wiki).
                 revealNezikchened(echned)
             }
             state < BARGAINED -> {
