@@ -2134,7 +2134,14 @@ class PlaythroughRunner(
 
     private fun expectNpc(step: PlaythroughStep.ExpectNpc) {
         val found = spawnedNear(step.npc, step.near, step.radius)
-        if (step.present && found == null) fail("no live ${step.npc} within ${step.radius} of ${step.near}")
+        if (step.present && found == null) {
+            // What IS around (a follower that went missing after a relog, CI 48104549006 step 77).
+            val around =
+                deps.npcList
+                    .filter { it.coords.level == player.coords.level && it.coords.chebyshevDistance(player.coords) <= 16 }
+                    .joinToString { "${it.type.internalName}@${it.coords}" }
+            fail("no live ${step.npc} within ${step.radius} of ${step.near}; player ${player.coords}, npcs within 16: [$around]")
+        }
         if (!step.present && found != null) fail("${describe(found)} is still near ${step.near}")
     }
 
