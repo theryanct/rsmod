@@ -13206,3 +13206,201 @@ coords = '0_20_157_47_46'
 [[spawn]]
 npc = 'molch_lizardshaman_1'
 coords = '0_20_157_51_50'
+
+# H.A.M. Hideout (Wiki: H.A.M. Guard LocLine, H.A.M. Member male/female maps, H.A.M. Deacon map).
+# The Wiki doesn't say which guard model stands where: the three ids take turns.
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_11_20'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_14_50'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_16_47'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_19_29'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_21_42'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_22_29'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_23_13'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_23_21'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_25_16'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_25_38'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_28_26'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_30_26'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_33_38'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_35_29'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_36_22'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_37_48'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_39_40'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_41_17'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_42_44'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_43_14'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_27_28'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_31_28'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_8_19'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_14_21'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_16_27'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_21_12'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_22_11'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_24_18'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_25_14'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_26_36'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_28_30'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_30_32'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_31_34'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_33_32'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_33_34'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_36_46'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_37_55'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_46_30'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_13_24'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_25_32'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_28_34'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_30_30'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_30_36'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_36_51'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_38_43'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_39_46'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_41_30'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_45_33'
+
+[[spawn]]
+npc = 'favour_deacon'
+coords = '0_49_150_30_28'
