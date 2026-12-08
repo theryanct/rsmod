@@ -265,10 +265,11 @@ class RatcatchersPlaythroughTest {
 
                 standAt(RatcatchersFelkrash.DOCKS, teleport = true)
                 heldOp("snake_flute", "Play", expectDialogue = false)
-                // D, G, E, F#, (octave) D, B, C#, A: hole buttons 1, 4, 2, 3, 1, 6, 7, 5.
-                for ((page, hole) in listOf(1, 4, 2, 3, 1, 6, 7, 5).withIndex()) {
+                // D, G, E, F#, (octave) D, B, C#, A by the note-name buttons (the cache's hole buttons
+                // are if1 buttontype 0: the client sends nothing for them).
+                for ((page, note) in listOf("d", "g", "e", "fsharp", "d", "b", "csharp", "a").withIndex()) {
                     if (page == 4) ifButton("ratcatcher_flute:rc_flute_up_octave")
-                    ifButton("ratcatcher_flute:ratcatcher_mini_flute$hole")
+                    ifButton("ratcatcher_flute:rc_flute_$note")
                     if (page == 4) ifButton("ratcatcher_flute:rc_flute_up_octave")
                     if (page < 7) ifButton("ratcatcher_flute:rc_flute_next_layer")
                 }

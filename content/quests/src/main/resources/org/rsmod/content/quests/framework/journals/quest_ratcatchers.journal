@@ -8,7 +8,7 @@ before	<col=800000>Medium</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	0	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Gertrude</col>.</col>
 step	2	5	Quick guide step 2
 line	<str>Talk to Gertrude.</str>
