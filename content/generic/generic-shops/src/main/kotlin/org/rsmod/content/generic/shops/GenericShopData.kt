@@ -13,8 +13,17 @@ package org.rsmod.content.generic.shops
  *   fixed-price items.
  */
 internal object GenericShopData {
-    /** [price]: a fixed Wiki price (optional 5th stock column), else the obj's cache value. */
-    class StockDef(val obj: String, val count: Int, val restockCycles: Int, val price: Int? = null)
+    /**
+     * [price]: a fixed Wiki price (optional 5th stock column, `-` for none), else the obj's cache
+     * value; [bundle]: how many one stock unit gives (optional 6th column, the Wiki's "(x50)").
+     */
+    class StockDef(
+        val obj: String,
+        val count: Int,
+        val restockCycles: Int,
+        val price: Int? = null,
+        val bundle: Int = 1,
+    )
 
     class ShopDef(
         val inv: String,
@@ -123,7 +132,8 @@ internal object GenericShopData {
                             parts[1],
                             parts[2].toInt(),
                             parts[3].toInt(),
-                            parts.getOrNull(4)?.toInt(),
+                            parts.getOrNull(4)?.takeIf { it != "-" }?.toInt(),
+                            parts.getOrNull(5)?.toInt() ?: 1,
                         )
                     )
                 "item" -> items.add(VendorItem(parts[1], parts[2].toInt(), parts[3]))

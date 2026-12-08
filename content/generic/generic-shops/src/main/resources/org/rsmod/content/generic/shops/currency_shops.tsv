@@ -167,8 +167,11 @@ stock	mguild_gloves_superior	100	1
 stock	pack_softclay	1000	1
 stock	reward_gem_bag	100	1	20
 
-shop	rangingguild_trade_tickets	3	0	1000	0	0	Ticket Merchant	archery_ticket
+shop	rangingguild_trade_tickets	6	0	1000	0	0	Ticket Merchant	archery_ticket
 npc	ranging_guild_ticket_exchange	1
+stock	barbed_bolttips	100	100	140	30
 stock	studded_body	100	100	150
+stock	rune_arrow	100	100	2000	50
 stock	coif	100	100	100
 stock	dragonhide_body	100	100	2400
+stock	adamant_javelin	100	100	2000	20

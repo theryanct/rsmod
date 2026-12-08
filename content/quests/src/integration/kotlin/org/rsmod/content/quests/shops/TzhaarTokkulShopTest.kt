@@ -111,6 +111,40 @@ class TzhaarTokkulShopTest {
             Assertions.assertEquals(10, player.inv.count(minerals), "minerals left (30 - 20)")
         }
 
+    /**
+     * A bundle (stock column 6, ShopBundles): the Ticket Merchant's "Rune arrow (x50)" is 2,000
+     * archery tickets for 50 arrows, and arrows aren't bought back.
+     */
+    @Test
+    fun GameTestState.`the ticket merchant sells rune arrows fifty at a time`() =
+        runGameTest(GenericShopsScript::class, ShopScript::class) {
+            val tickets = obj("archery_ticket")
+            val arrows = obj("rune_arrow")
+            val merchant =
+                npcTypes.values.first { it.internalName == "ranging_guild_ticket_exchange" }
+            allocZoneCollision(TILE)
+            player.teleport(TILE)
+            player.inv[0] = InvObj(tickets, 2500)
+            advance(ticks = 1)
+            val npc = spawnNpc(TILE.translate(1, 0), merchant)
+            player.opNpc1(npc)
+            advance(ticks = 3)
+            val shop = checkNotNull(player.openedShop) { "no shop open" }
+            val slot = shop.inv.indexOfFirst { it?.id == arrows.id }
+            check(slot != -1) { "no rune arrows in stock: ${shop.inv}" }
+            val stockBefore = shop.inv[slot]!!.count
+            player.ifButton(
+                ShopComponents.shop_inv,
+                comsub = slot + 1,
+                obj = arrows.id,
+                op = IfButtonOp.Op2,
+            )
+            advance(ticks = 1)
+            Assertions.assertEquals(50, player.inv.count(arrows), "arrows bought")
+            Assertions.assertEquals(500, player.inv.count(tickets), "tickets left (2500 - 2000)")
+            Assertions.assertEquals(stockBefore - 1, shop.inv[slot]?.count, "one bundle of stock")
+        }
+
     private fun GameTestScope.obj(name: String): UnpackedObjType =
         objTypes.values.first { it.internalName == name }
 

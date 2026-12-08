@@ -11,6 +11,7 @@ import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.objExamine
 import org.rsmod.api.player.stat.Skillcapes
+import org.rsmod.api.shops.ShopBundles
 import org.rsmod.api.shops.ShopBuyGates
 import org.rsmod.api.shops.ShopPrices
 import org.rsmod.api.shops.cost.StandardGpCostCalculations
@@ -67,7 +68,9 @@ constructor(
                 changePercentage = shop.changePercentage,
             )
 
-        player.mes("${objType.name}: currently costs ${currencyAmount(value)}.")
+        val bundle = ShopBundles.size(shop, objType)
+        val name = if (bundle > 1) "${objType.name} (x$bundle)" else objType.name
+        player.mes("$name: currently costs ${currencyAmount(value)}.")
     }
 
     /**
@@ -97,11 +100,13 @@ constructor(
             freeBuy(player, sideInv, shop, slot, initialPurchaseRequest)
             return
         }
+        // A bundle (ShopBundles): each stock unit bought gives [bundle] of the obj.
+        val bundle = ShopBundles.size(shop, objType)
         val cappedRequest =
             if (objType.isStackable) {
-                min(Int.MAX_VALUE - sideInv.count(objType), initialPurchaseRequest)
+                min((Int.MAX_VALUE - sideInv.count(objType)) / bundle, initialPurchaseRequest)
             } else {
-                min(sideInv.freeSpace(), initialPurchaseRequest)
+                min(sideInv.freeSpace() / bundle, initialPurchaseRequest)
             }
 
         val (finalPurchaseCount, totalCost, firstObjPrice) =
@@ -133,7 +138,7 @@ constructor(
                 insert {
                     this.into = inv
                     this.obj = obj.id
-                    this.strictCount = finalPurchaseCount
+                    this.strictCount = finalPurchaseCount * bundle
                 }
             }
 
@@ -157,7 +162,12 @@ constructor(
             }
         if (success && finalPurchaseCount > 0) {
             events.publish(
-                org.rsmod.api.shops.ShopBoughtEvent(player, shopInv, objType, finalPurchaseCount)
+                org.rsmod.api.shops.ShopBoughtEvent(
+                    player,
+                    shopInv,
+                    objType,
+                    finalPurchaseCount * bundle,
+                )
             )
         }
         message?.let(player::mes)
@@ -179,11 +189,12 @@ constructor(
         val shopInv = shop.inv
         val obj = shopInv[slot] ?: return
         val objType = objTypes[obj]
+        val bundle = ShopBundles.size(shop, objType)
         val count =
             if (objType.isStackable) {
-                min(Int.MAX_VALUE - sideInv.count(objType), request)
+                min((Int.MAX_VALUE - sideInv.count(objType)) / bundle, request)
             } else {
-                min(sideInv.freeSpace(), request)
+                min(sideInv.freeSpace() / bundle, request)
             }
         if (count <= 0) {
             player.mes(NOT_ENOUGH_INV_SPACE)
@@ -201,7 +212,7 @@ constructor(
                 insert {
                     this.into = inv
                     this.obj = obj.id
-                    this.strictCount = count
+                    this.strictCount = count * bundle
                 }
             }
         if (transaction.success) {
@@ -284,6 +295,13 @@ constructor(
         val saleRestricted = uncertType.param(params.shop_sale_restricted)
         if (saleRestricted) {
             player.mes("You can't sell this item to a shop.")
+            return
+        }
+
+        // Bundled stock (ShopBundles) is priced per bundle: one sold back would pay for a whole
+        // bundle. Authored refusal (the Wiki's bundle stores buy nothing).
+        if (ShopBundles.size(shop, uncertType) > 1) {
+            player.mes("You can't sell this item to this shop.")
             return
         }
 

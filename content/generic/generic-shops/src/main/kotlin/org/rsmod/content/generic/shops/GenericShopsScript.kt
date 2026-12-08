@@ -12,6 +12,7 @@ import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
+import org.rsmod.api.shops.ShopBundles
 import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.shops.ShopPrices
 import org.rsmod.api.shops.Shops
@@ -53,8 +54,10 @@ constructor(
         for (shop in GenericShopData.shops) {
             val inv = GenericShopInvs.byName.getValue(shop.inv)
             for (def in shop.stock) {
+                val obj = GenericShopObjs.byName.getValue(def.obj).id
+                if (def.bundle > 1) ShopBundles.set(inv.id, obj, def.bundle)
                 val price = def.price ?: continue
-                ShopPrices.set(inv.id, GenericShopObjs.byName.getValue(def.obj).id, price)
+                ShopPrices.set(inv.id, obj, price)
             }
             ShopDirectory.register(shop.title) { openShop(shop) }
             for ((npcName, op) in shop.npcs) {

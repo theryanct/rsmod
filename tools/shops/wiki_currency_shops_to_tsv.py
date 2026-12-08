@@ -208,10 +208,10 @@ for title in titles:
         buy = 0
     for body in lines:
         f = fields(flat(body))
-        if re.search(r"\(x\d+\)", f.get("displayname", "")):
-            # Sold in bundles ("Barb bolttips (x30)"): the shop engine sells one at a time. BACKLOG.
-            print("%s: skipped bundle %s" % (title, f["displayname"]), file=sys.stderr)
-            continue
+        # Sold in bundles ("Barb bolttips (x30)"): 6th stock column (api/shops ShopBundles); the
+        # Wiki sell= price is the bundle's.
+        bundled = re.search(r"\(x(\d+)\)", f.get("displayname", ""))
+        bundle = int(bundled.group(1)) if bundled else 1
         # "Prospector helmet#Motherlode Mine": the page anchor names the variant, not the obj.
         obj = obj_named(f["name"].split("#")[0].strip(), prefer)
         if obj is None:
@@ -226,7 +226,8 @@ for title in titles:
         base = round(int(price.group(0)) * 1000 / sell) if price else None
         stock.append((obj, int(count.group(0)) if count else 100,
                       min(int(restock.group(0)) if restock else 100, MAX_RESTOCK_CYCLES),
-                      base if base is not None and base != cost else None))
+                      base if base is not None and (base != cost or bundle > 1) else None,
+                      bundle))
 
     free = [(i, n) for i, n in inv_sym.items() if re.search(r"shop", n) and n not in used]
     inv = STORE_INVS.get(title) or max(free, key=lambda p: (len(words(p[1].replace("_", " ")) & prefer), p[0]))[1]
@@ -241,7 +242,10 @@ for title in titles:
             int(re.match(r"\d+", g.get(k) or str(d)).group(0))
             for k, d in (("sellmultiplier", sell), ("buymultiplier", buy), ("delta", delta))])) + "\n")
     out += ["\t".join(map(str, ["npc", n, op])) + "\n" for n, op in traders]
-    out += ["\t".join(map(str, ["stock", o, c, r] + ([p] if p is not None else []))) + "\n"
-            for o, c, r, p in stock]
+    # Columns 5 (fixed price, "-" for none) and 6 (bundle size) only when needed.
+    out += ["\t".join(map(str, ["stock", o, c, r]
+                           + (["-" if p is None else p] if p is not None or b > 1 else [])
+                           + ([b] if b > 1 else []))) + "\n"
+            for o, c, r, p, b in stock]
 open(out_path, "w", encoding="utf-8", newline="\n").writelines(out)
 print("".join(out))
