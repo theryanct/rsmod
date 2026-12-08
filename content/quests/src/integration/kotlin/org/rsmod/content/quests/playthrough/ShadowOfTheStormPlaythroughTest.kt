@@ -42,6 +42,8 @@ class ShadowOfTheStormPlaythroughTest {
             ) {
                 completeOtherQuest(DEMON_SLAYER)
                 completeOtherQuest(THE_GOLEM)
+                // The Golem leaves the Uzer golem fixed (four soft clay): the multinpc shows golem_fixed_golem.
+                setVarbit("golem_clay", 4)
                 setLevel("crafting", 30)
                 setLevel("defence", 10)
                 startingOut()
