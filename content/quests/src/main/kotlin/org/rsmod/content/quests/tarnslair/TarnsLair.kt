@@ -202,7 +202,7 @@ constructor(
         if (info != null && info.name in LOG_PILLARS && !flagstoneDown(player)) {
             // The Wiki: 15-20 damage and knocked to the level below.
             mes("A swinging log knocks you off the pillar!") // Authored (not Wiki).
-            player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(15, 20))
+            player.queueHit(delay = 1, type = HitType.Typeless, damage = random.of(15, 20))
             telejump(collision.nearestWalkable(CoordGrid(to.x, to.z, 0), 4))
         }
     }
@@ -344,7 +344,7 @@ constructor(
         if ((disarmed[uid.packed]?.get(trap.first) ?: 0) > now) return
         val damage = if (trap.second) random.of(SPIKE_MIN, SPIKE_MAX) else random.of(SPEAR_MIN, SPEAR_MAX)
         mes(if (trap.second) SPIKE_MES else SPEAR_MES) // Authored (not Wiki).
-        queueHit(delay = 0, type = HitType.Typeless, damage = damage)
+        queueHit(delay = 1, type = HitType.Typeless, damage = damage)
     }
 
     /** The trap that fires on [tile]: its loc tile and whether it is a floor spike. */

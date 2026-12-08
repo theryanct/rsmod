@@ -104,6 +104,7 @@ class TarnsLairPlaythroughTest {
                 idle(2)
                 standAt(UNSEARCHED, teleport = true)
                 idle(3)
+                expectMessage("You step on a floor spike trap!") // Fired at all (CI 48146259074: hp unchanged).
                 server("an armed spike hits 7-8") { player ->
                     assertTrue(player.hitpoints in before - 8..before - 7) { "hp ${player.hitpoints}, was $before" }
                 }
