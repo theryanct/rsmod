@@ -221,7 +221,7 @@ constructor(
         val loot = (1..rolls).flatMap { BarrowsLoot.roll(brothers, potential) { bound -> random.of(bound) } }
         for ((name, count) in loot) {
             val type = objTypes.values.first { it.internalName == name }
-            invAddOrDrop(objRepo, type, count)
+            invAddOrDropLogged(objRepo, type, count)
         }
         val chests = player.vars[BarrowsVarps.total_chests] + 1
         VarPlayerIntMapSetter.set(player, BarrowsVarps.total_chests, chests)

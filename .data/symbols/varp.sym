@@ -3709,9 +3709,12 @@
 65818	family_crest
 65819	diary_counts3
 65820	diary_counts4
+65831	chat_filters
+65832	loot_notify_value
 65590	misc_kingdom_day
 65591	misc_kingdom_visit
 65595	poh_topiary_shape
 65596	poh_treasure_coins
 65597	poh_treasure_built_at
 65833	wk_kill_score
+65834	clog_sync_cleanup

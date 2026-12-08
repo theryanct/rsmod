@@ -86,13 +86,24 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
     private suspend fun ProtectedAccess.categoryMenu(category: FeatureCategory) {
         while (true) {
             val toggles = Feature.entries.filter { it.category == category }
+            val extra =
+                if (category == FeatureCategory.Loot) {
+                    listOf("Valuable drop threshold: ${"%,d".format(player.lootNotifyThreshold)} coins...")
+                } else {
+                    emptyList()
+                }
             val lines =
-                toggles.map { "${it.displayName}: ${onOff(player.isFeatureOn(it))}" } + listOf("Back")
+                toggles.map { "${it.displayName}: ${onOff(player.isFeatureOn(it))}" } + extra + listOf("Back")
             val index = menu(title = category.displayName, hotkeys = false, choices = lines)
-            if (index >= toggles.size) {
+            if (index < toggles.size) {
+                toggle(player, toggles[index])
+            } else if (index < toggles.size + extra.size) {
+                val value = countDialog("Valuable drop threshold in coins (0 = default, 1):")
+                player.setLootNotifyThreshold(value.takeIf { it > 0 })
+                player.mes("Valuable drop threshold: ${"%,d".format(player.lootNotifyThreshold)} coins.")
+            } else {
                 return
             }
-            toggle(player, toggles[index])
         }
     }
 
