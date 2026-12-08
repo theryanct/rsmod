@@ -10336,6 +10336,31 @@ coords = '0_54_48_27_18'
 npc = 'golem_golem'
 coords = '0_54_48_32_18'
 
+# Father Reen (Shadow of the Storm: Al Kharid bank, quest 0-20; Quest Helper 3270,3159)
+[[spawn]]
+npc = 'agrith_reen_alkharid'
+coords = '0_51_49_6_23'
+
+# Father Badden (Shadow of the Storm: by the ruin, agrith_badden_uzer 1; Quest Helper 3490,3090)
+[[spawn]]
+npc = 'agrith_badden_uzer'
+coords = '0_54_48_34_18'
+
+# Father Reen (Shadow of the Storm: Uzer, agrith_reen_uzer 1; beside Badden, authored tile)
+[[spawn]]
+npc = 'agrith_reen_uzer'
+coords = '0_54_48_35_19'
+
+# Evil Dave (Shadow of the Storm: guarding the portal, quest 10-70; Quest Helper 2721,4911)
+[[spawn]]
+npc = 'agrith_dave_at_portal'
+coords = '0_42_76_33_47'
+
+# Evil Dave (Shadow of the Storm: hiding in the passage, agrith_convinced_dave 1; Quest Helper 2721,4900)
+[[spawn]]
+npc = 'agrith_dave_in_passage'
+coords = '0_42_76_33_36'
+
 # Fishing spot (big net, harpoon)
 [[spawn]]
 npc = '0_54_49_memberfish'

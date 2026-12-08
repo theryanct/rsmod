@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -100,7 +101,10 @@ constructor(
         // The throne-room door is a multiloc on the quest varbit: locked below 5, open from 5.
         onLocOpLabel(locTypes, GolemLocs.door_locked, "Open") { mes("The door won't budge.") }
         onLocOpLabel(locTypes, GolemLocs.door_open, "Enter") { enterPortal() }
-        onLocOpLabel(locTypes, GolemLocs.demon_portal, "Enter") { telejump(PORTAL_BACK) }
+        onLocOpLabel(locTypes, GolemLocs.demon_portal, "Enter") {
+            telejump(PORTAL_BACK)
+            GolemHooks.leftThroneRoom?.invoke(this)
+        }
         // The alcoves are multilocs (statuette facing right / left, or empty); the base loc says which.
         for (child in GolemLocs.statue_children) {
             onLocOpLabel(locTypes, child, "Turn") { turnStatue(GolemLocs.statues.indexOfFirst { s -> s.id == it.id }) }
@@ -326,6 +330,7 @@ constructor(
         }
         runQuestSection(null, dialogue, "Entering the portal")
         telejump(THRONE_ROOM)
+        GolemHooks.enteredThroneRoom?.invoke(this)
     }
 
     /* The program */
@@ -394,6 +399,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.openHead(npc: Npc) {
+        // Shadow of the Storm reprograms the golem again (it answers only while it wants to).
+        GolemHooks.implementOnGolem?.let { hook -> if (hook(this, npc)) return }
         if (state < NEEDS_PROGRAM) {
             runQuestSection(npc, dialogue, "Using the strange implement on the Golem without the new instructions", speakers = speakers)
             return
@@ -462,8 +469,27 @@ constructor(
                 rewards = listOf("1,000 Thieving XP", "1,000 Crafting XP", "Access to the Carpet rides to Uzer"),
                 scrollObj = { GolemObjs.statuette },
                 listRow = "quest_golem",
+                // The repaired golem (golem_clay 4: the multinpc shows golem_fixed_golem, which
+                // Shadow of the Storm talks to); completing always passes through the repair.
+                completionVars = listOf(CompletionVar({ GolemVarbits.clay }, CLAY_NEEDED)),
             )
     }
+}
+
+/**
+ * Later quests in Uzer (Shadow of the Storm) share The Golem's bindings: one op handler per id, so
+ * they hook in here instead of binding again. Unset (or answering false), The Golem behaves exactly
+ * as without them. Each script's startup sets its own (the latest loaded wins).
+ */
+object GolemHooks {
+    /** Runs first when the strange implement is used on the golem; true = handled. */
+    @Volatile var implementOnGolem: (suspend ProtectedAccess.(Npc) -> Boolean)? = null
+
+    /** Runs after the player steps through the portal into the demon's throne room. */
+    @Volatile var enteredThroneRoom: (suspend ProtectedAccess.() -> Unit)? = null
+
+    /** Runs after the player steps back out of the throne room through the demon portal. */
+    @Volatile var leftThroneRoom: (suspend ProtectedAccess.() -> Unit)? = null
 }
 
 internal object GolemNpcs : NpcReferences() {
