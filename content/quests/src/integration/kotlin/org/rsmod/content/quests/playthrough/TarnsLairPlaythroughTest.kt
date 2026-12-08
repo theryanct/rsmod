@@ -11,6 +11,7 @@ import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.tarnslair.TarnsLair
 import org.rsmod.content.quests.tarnslair.TarnsLair.Companion.TARNS_LAIR
@@ -28,7 +29,8 @@ class TarnsLairPlaythroughTest {
     @Test
     fun GameTestState.`lair of tarn razorlor playthrough`() =
         runPlaythrough(
-            playthrough(TARNS_LAIR, TarnsLair::class) {
+            // TempSpawnsScript: the mutant's / ghost's onKilled (without it the ghost never comes).
+            playthrough(TARNS_LAIR, TarnsLair::class, TempSpawnsScript::class) {
                 expectLoginRelocation(
                     3176..3196,
                     4611..4626,
