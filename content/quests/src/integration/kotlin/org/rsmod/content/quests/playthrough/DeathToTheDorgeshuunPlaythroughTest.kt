@@ -95,8 +95,11 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // The forest goblin Zanik reacts to (the runner only stages npcs a step talks to).
                 worldNpc("goblin_unarmed_melee_1", GOBLINS)
                 expectVarbit("dttd_zanik_in_cellar", 0) // bisect: after staging the goblin
-                for (z in listOf(3214, 3220, 3226, 3232)) {
-                    standAt(CoordGrid(3241, z, 0), teleport = true)
+                // West bank only: x=3241 north of 3228 is the River Lum, where Zanik can't follow
+                // (she was stranded at 3236,3231; CI 48125243199 / 48129137024).
+                for (hopTo in listOf(CoordGrid(3241, 3214, 0), CoordGrid(3235, 3220, 0), GOBLIN_EDGE)) {
+                    standAt(hopTo, teleport = true)
+                    idle(2)
                     expectVarbit("dttd_zanik_in_cellar", 0) // bisect: each hop toward the forest
                 }
                 // Diagnostics for the goblin scene (CI 48025555736): each gate of the tour tick.
@@ -104,9 +107,9 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectVarbit("dttd_tour_edge_warned", 0)
                 expectNpc("dttd_zanik_follower", near = GOBLIN_EDGE, radius = 8)
                 expectNpc("goblin_unarmed_melee_1", near = GOBLINS, radius = 6)
-                standAt(GOBLINS, teleport = true, expectDialogue = true)
+                standAt(GOBLIN_WATCH, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_tour_goblins", 1)
-                hop(GOBLINS, SHOP_DOOR)
+                hop(GOBLIN_WATCH, SHOP_DOOR)
                 // Zanik walks after the hops (the tour only answers with her within 8 tiles).
                 idle(8)
                 talk("generalshopkeeper1", at = SHOPKEEPER, options = listOf("Yes please. What are you selling?"))
@@ -259,9 +262,13 @@ class DeathToTheDorgeshuunPlaythroughTest {
         val CHURCH = CoordGrid(3242, 3208, 0)
         val AERECK = CoordGrid(3244, 3206, 0)
         /** 12 tiles (one walk-sized step) south of the goblin spawn: out of GOBLIN_RANGE even after it wanders. */
-        val GOBLIN_EDGE = CoordGrid(3241, 3232, 0)
+        /** West bank, 7 tiles from the staged goblin (out of the tour's 6-tile goblin range). */
+        val GOBLIN_EDGE = CoordGrid(3233, 3226, 0)
         /** The goblin_unarmed_melee_1 spawn (Lumbridge npcs.toml 0_50_50_41_44; the old spot was 11 tiles off). */
-        val GOBLINS = CoordGrid(3241, 3244, 0)
+        /** The staged forest goblin, on the west bank of the River Lum (Zanik can reach it). */
+        val GOBLINS = CoordGrid(3230, 3233, 0)
+        /** Where the player meets it (3 tiles off). */
+        val GOBLIN_WATCH = CoordGrid(3231, 3230, 0)
         val SHOP_DOOR = CoordGrid(3213, 3246, 0)
         val SHOPKEEPER = CoordGrid(3209, 3247, 0)
         val HAM_TOP = CoordGrid(3166, 3251, 0)
