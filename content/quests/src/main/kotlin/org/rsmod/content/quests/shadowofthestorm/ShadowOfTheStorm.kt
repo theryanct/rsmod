@@ -154,7 +154,7 @@ constructor(
         // Handing a sigil over is the same as talking to them about the ritual.
         onOpNpcU(SotsNpcs.reen, SotsObjs.sigil) { talkReen(it.npc) }
         onOpNpcU(SotsNpcs.badden, SotsObjs.sigil) { talkBadden(it.npc) }
-        onOpNpcU(SotsNpcs.golem, SotsObjs.sigil) { talkGolem(it.npc) }
+        for (golem in SotsNpcs.uzer_golems) onOpNpcU(golem, SotsObjs.sigil) { talkGolem(it.npc) }
         onOpHeldU(SotsObjs.mushroom, SotsObjs.silverlight) { dyeSilverlight(SotsObjs.mushroom) }
         onOpHeldU(SotsObjs.ink, SotsObjs.silverlight) { dyeSilverlight(SotsObjs.ink) }
         onOpHeldU(SotsObjs.ink, SotsObjs.desert_shirt) { dyeClothing(SotsObjs.desert_shirt, SotsObjs.desert_shirt_dyed) }
@@ -993,7 +993,11 @@ internal object SotsNpcs : NpcReferences() {
     val golem_throneroom = find("agrith_golem_throneroom")
     val agrith_naar = find("agrith_naar")
     /** The Uzer golem after The Golem (the multinpc golem_golem shows it; The Golem binds the base). */
-    val uzer_golems = listOf(golem)
+    /**
+     * Every face of the Uzer golem multinpc (golem_clay picks it): SotS must not depend on The
+     * Golem's clay count (a save from before CompletionVar existed may hold under 4).
+     */
+    val uzer_golems = listOf(find("golem_broken_golem"), find("golem_partially_broken_golem"), golem)
 }
 
 internal object SotsObjs : ObjReferences() {
