@@ -7,6 +7,7 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.contact.Contact
+import org.rsmod.content.quests.contact.ContactFightLog
 import org.rsmod.content.quests.contact.Contact.Companion.CONTACT
 import org.rsmod.content.quests.contact.ContactDungeon
 import org.rsmod.content.quests.framework.questState
@@ -103,7 +104,9 @@ class ContactPlaythroughTest {
                 // Diagnostics: did the climb land, and what is the state right after it?
                 expectNear(CHASM, radius = 4)
                 server("state after the descent") { player ->
-                    println("contact fight test: at ${player.coords}, state ${player.questState(CONTACT)}")
+                    check(player.questState(CONTACT) == Contact.FIGHT) {
+                        "at ${player.coords}, state ${player.questState(CONTACT)}; fight log ${ContactFightLog.events}"
+                    }
                 }
                 expectState(Contact.FIGHT)
                 locOp("contact_boss_ug_ladder", "Climb-up", near = CHASM_LANDING, radius = 4)

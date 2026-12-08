@@ -153,6 +153,7 @@ constructor(
 
     private suspend fun ProtectedAccess.descendChasm() {
         climb(CHASM_LANDING)
+        ContactFightLog.note("descend: state $state at ${player.coords}")
         when (state) {
             OSMAN_INSIDE -> {
                 // State first: closing the cut scene must not leave the fight unstarted.
@@ -165,7 +166,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.leaveChasm() {
-        endFight(player)
+        endFight(player, "climbed out")
         climb(CHASM_LADDER_TOP)
     }
 
@@ -203,7 +204,7 @@ constructor(
         if (!inDungeon(here)) {
             clearSoftTimer(ContactTimers.dungeon)
             lastTile.remove(uid.packed)
-            endFight(this)
+            endFight(this, "left the dungeon")
             return
         }
         if (!hasLight() && random.of(1, DARK_BITE_CHANCE) == 1) {
@@ -384,7 +385,8 @@ constructor(
         if (fight.ticks % DOUSE_TICKS == 0) douse(player)
     }
 
-    private fun endFight(player: Player) {
+    private fun endFight(player: Player, why: String) {
+        ContactFightLog.note("endFight($why): state ${player.questState(CONTACT)} at ${player.coords}")
         val fight = fights.remove(player.uid.packed) ?: return
         for (npc in fight.minions + fight.boss) if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
         if (player.questState(CONTACT) == FIGHT) player.setQuestState(CONTACT, OSMAN_INSIDE)
@@ -409,6 +411,7 @@ constructor(
     }
 
     private fun Player.loginReset() {
+        ContactFightLog.note("loginReset: state ${questState(CONTACT)} at $coords")
         if (questState(CONTACT) == FIGHT) setQuestState(CONTACT, OSMAN_INSIDE)
         if (inDungeon(coords)) softTimer(ContactTimers.dungeon, 1)
     }
@@ -455,6 +458,18 @@ constructor(
 internal object ContactBattles {
     // transient: the post-fight Osman spawn per player; a relog just leaves it to expire.
     val osmans = HashMap<Int, Npc>()
+}
+
+/** Test seam: the chasm fight's last transitions (why a fight started or ended), newest last. */
+public object ContactFightLog {
+    public val events: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
+
+    internal fun note(event: String) {
+        events += event
+        if (events.size > MAX) events.removeAt(0)
+    }
+
+    private const val MAX = 20
 }
 
 internal object ContactSeqs : SeqReferences() {
