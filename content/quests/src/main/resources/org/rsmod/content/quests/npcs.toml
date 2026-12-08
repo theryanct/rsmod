@@ -3180,3 +3180,8 @@ coords = '0_45_51_52_23'
 [[spawn]]
 npc = 'fourdiamonds_indiana'
 coords = '0_49_47_41_35'
+
+# Desert Treasure I: Fareed in the Smoke Dungeon, behind his gate (QH 3315,9375).
+[[spawn]]
+npc = 'firediamond_firewarrior'
+coords = '0_51_146_51_31'
