@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.api.player.output.InputLog
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -122,16 +123,22 @@ class NightmareZoneTest {
     /** Search the chest from where the player stands; a failure says why (bound op, messages, coords). */
     private fun GameTestScope.openChest(chest: BoundLocInfo) {
         val bound = eventBus.contains(LocEvents.Op1::class.java, chest.id.toLong())
+        val inputLog = mutableListOf<String>()
+        InputLog.sink = { inputLog += it }
         player.opLoc1(chest)
         val messages = mutableListOf<String>()
         repeat(15) {
-            if (player.ui.modals.isNotEmpty()) return
+            if (player.ui.modals.isNotEmpty()) {
+                InputLog.sink = null
+                return
+            }
             advance()
             messages += client.mapOf<MessageGame, String> { it.message }
         }
+        InputLog.sink = null
         error(
             "the chest opened no modal: op1 bound=$bound, at ${player.coords}, chest ${chest.coords} " +
-                "angle ${chest.angleId}, interaction ${player.interaction}, messages $messages"
+                "angle ${chest.angleId}, interaction ${player.interaction}, messages $messages, input log $inputLog"
         )
     }
 
