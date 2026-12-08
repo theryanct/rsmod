@@ -288,3 +288,9 @@ shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2718,5194,3
 # Rocks (Wilderness, Trollheim): Wiki 64 Agility, 0 xp, Troll Stronghold partial (Dad beaten, troll_quest 20+);
 # three steps 2949,3680 -> 2947,3678 into level 21 Wilderness, one way (Agility.ONE_WAY_LOCS). Sides from the cache map.
 shortcut	trollheim_wildy_climb_rocks	64	0	human_reachforladder	6	2950,3681,0	2946,3678,0	varp:troll_quest>=20:Troll Stronghold
+# Rocks (Tirannwn), the Arandar pass: Wiki 59 / 68 / 85 Agility (easy 2345,3301 / medium 2337,3289 / advanced
+# 2337,3254), 0 xp, Regicide done (regicide_quest 15, after Quest Helper's last step 14). All three share the
+# objects, so the row nearest the player applies. Sides from the cache map's open tiles beside top/bottom.
+shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	59	0	human_reachforladder	4	2346,3300,0	2344,3294,0	varp:regicide_quest>=15:Regicide
+shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	68	0	human_reachforladder	4	2338,3281,0	2338,3286,0	varp:regicide_quest>=15:Regicide
+shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	85	0	human_reachforladder	4	2332,3252,0	2338,3253,0	varp:regicide_quest>=15:Regicide
