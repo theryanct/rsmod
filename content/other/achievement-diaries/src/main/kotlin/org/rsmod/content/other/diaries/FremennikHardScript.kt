@@ -18,15 +18,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * "Obtain 100% support from your kingdom subjects." is completed by Managing Miscellania
  * (content/quests throneofmiscellania/ManagingMiscellania.kt) when `misc_approval` reaches 127.
  *
- * Blocked (logged at startup):
- * - "Craft a Neitiznot shield on Neitiznot." needs The Fremennik Isles (Mawnis Burowgar teaches
- *   it), not built.
+ * "Craft a Neitiznot shield on Neitiznot." is completed by The Fremennik Isles' woodcutting stump
+ * (content/quests fremennikisles/FremennikIslesBridges.kt).
  */
 class FremennikHardScript : PluginScript() {
     private val logger = InlineLogger()
 
     override fun ScriptContext.startup() {
-        logger.info { "diary task Fremennik Hard Neitiznot shield blocked: The Fremennik Isles isn't built" }
         logger.info { "diary perk Fremennik Hard lyre Waterbirth teleport / Rellekka rooftop xp blocked: not built" }
     }
 
