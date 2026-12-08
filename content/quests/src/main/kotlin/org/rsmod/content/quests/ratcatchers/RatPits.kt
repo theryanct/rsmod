@@ -127,6 +127,7 @@ constructor(
     /* Matches */
 
     private suspend fun ProtectedAccess.offerMatch(pit: Pit, npc: Npc) {
+        // Authored lines (the Wiki has no Rat Pits transcript).
         if (player.questState(RATCATCHERS) < pit.opens) {
             startDialogue(npc) { chatNpc(neutral, "Not now, I'm busy.") }
             return
