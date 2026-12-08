@@ -336,6 +336,7 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                         "The ability to make the Rod of Ivandis",
                     ),
                 listRow = "quest_inaidofthemyreque",
+                scrollObj = { TombObjs.rod_final },
             )
     }
 }

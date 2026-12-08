@@ -104,7 +104,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.useOnTrapdoorRubble(obj: UnpackedObjType) {
-        if (!obj.internalName.endsWith("pickaxe")) {
+        if (!obj.internalName.orEmpty().endsWith("pickaxe")) {
             mes("Nothing interesting happens.")
             return
         }
@@ -166,8 +166,8 @@ constructor(
     }
 
     private fun ProtectedAccess.carriesPickaxe(): Boolean =
-        inv.any { it != null && objType(it).internalName.endsWith("pickaxe") } ||
-            player.worn.any { it != null && objType(it).internalName.endsWith("pickaxe") }
+        inv.any { it != null && objType(it).internalName.orEmpty().endsWith("pickaxe") } ||
+            player.worn.any { it != null && objType(it).internalName.orEmpty().endsWith("pickaxe") }
 
     private fun objType(obj: InvObj): ObjType = objTypes[obj]
 
