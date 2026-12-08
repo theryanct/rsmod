@@ -10504,7 +10504,7 @@ coords = '0_54_50_60_10'
 # Gabriela
 [[spawn]]
 npc = 'burgh_bed_man_wife'
-coords = '0_54_50_60_10'
+coords = '0_54_50_61_10'
 
 # Dampe
 [[spawn]]
