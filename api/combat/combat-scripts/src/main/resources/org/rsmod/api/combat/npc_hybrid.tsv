@@ -31,4 +31,7 @@ hybrid	tzhaar_fightcave_swarm_5b	10
 hybrid	tzhaar_fightcave_swarm_boss	10
 # Kraken (world 12-08): the whirlpools never leave their pools; their magic reaches the bridge.
 hybrid	slayer_kraken_boss_whirlpool	10
+# Range is read off the visible form: the risen Kraken and tentacles need their own rows (CI 48183868769).
+hybrid	slayer_kraken_boss	10
+hybrid	slayer_kraken_boss_tentacle	10
 hybrid	slayer_kraken_boss_tentacle_whirlpool	10
