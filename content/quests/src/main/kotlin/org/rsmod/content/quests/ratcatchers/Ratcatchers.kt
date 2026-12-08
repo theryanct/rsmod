@@ -45,7 +45,7 @@ class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList) : Plugi
             register(npcTypes, RcNpcs.gertrude, RATCATCHERS, wants = { state < TASK_SET }) { talkGertrude(it) }
             for (sister in RcNpcs.sisters) default(npcTypes, sister, RATCATCHERS) { talkSisters(it) }
         }
-        PetHooks.ratCaught += { access, _ -> with(access) { ratCaught() } }
+        PetHooks.ratCaught["ratcatchers"] = { access, _ -> with(access) { ratCaught() } }
     }
 
     private val ProtectedAccess.state: Int

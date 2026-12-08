@@ -702,7 +702,7 @@ constructor(
         }
         say("Hey well done puss, you got it!")
         rat.queueDeath()
-        for (listener in PetHooks.ratCaught) listener(this, rat)
+        for (listener in PetHooks.ratCaught.values) listener(this, rat)
     }
 
     /** One in [odds] (the injected [random]; ProtectedAccess shadows `random`). */
@@ -948,8 +948,11 @@ object PetHooks {
     internal var followerLookup: (Player) -> Npc? = { null }
     internal var catKindLookup: (Player) -> PetForms.CatKind? = { null }
 
-    /** Called as the owner with the rat after the owner's cat catches it. */
-    val ratCaught: MutableList<suspend (ProtectedAccess, Npc) -> Unit> = ArrayList()
+    /**
+     * Called as the owner with the rat after the owner's cat catches it, keyed by the listening
+     * script so a restarted game (integration tests share the JVM) replaces, not stacks, it.
+     */
+    val ratCaught: MutableMap<String, suspend (ProtectedAccess, Npc) -> Unit> = LinkedHashMap()
 
     fun follower(player: Player): Npc? = followerLookup(player)
 
