@@ -50,7 +50,10 @@ constructor(
             dragonfire.breathe(this, target)
             return
         }
-        // Hybrid attackers (melee + ranged/magic) pick their style per attack.
+        // Hybrid attackers (melee + ranged/magic) pick their style per attack: ask only when the npc
+        // can swing. This op runs every tick; a stateful chooser (Zulrah's rotation) would otherwise
+        // spend a step each tick of the attack delay (ZulrahFightTest, 12-08).
+        if (NpcAttackChoosers.has(npc) && actionDelay > mapClock) return
         when (val choice = NpcAttackChoosers.choose(npc, target)) {
             null -> Unit
             NpcAttackChoice.Melee -> {
