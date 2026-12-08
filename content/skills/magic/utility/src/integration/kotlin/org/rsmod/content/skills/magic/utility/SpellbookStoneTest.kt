@@ -12,7 +12,9 @@ class SpellbookStoneTest {
     fun GameTestState.`magic stone next and previous book switch the spellbook`() =
         runGameTest(SpellbookBrowseScript::class, SpellbookStoneScript::class) {
             val stone =
-                types.components.values.first { it.internalName == "toplevel_osrs_stretch:stone6" }
+                cacheTypes.components.values.first {
+                    it.internalName == "toplevel_osrs_stretch:stone6"
+                }
             eventBus.publish(IfOverlayButton(player, stone, -1, null, IfButtonOp.Op2))
             check(player.vars[varbits.spellbook] == 1) {
                 "Next book: ${player.vars[varbits.spellbook]}"
