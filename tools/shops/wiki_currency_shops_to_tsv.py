@@ -31,6 +31,7 @@ titles = sys.argv[5:] or [
     "Gabooty's Tai Bwo Wannai Cooperative", "Gabooty's Tai Bwo Wannai Drinky Store",
     "TzHaar-Hur-Tel's Equipment Store", "TzHaar-Hur-Lek's Ore and Gem Store",
     "TzHaar-Hur-Rin's Ore and Gem Store", "TzHaar-Hur-Zal's Equipment Store", "TzHaar-Mej-Roh",
+    "Alry the Angler", "Belona", "Ticket Merchant",
 ]
 API = "https://oldschool.runescape.wiki/api.php"
 UA = {"User-Agent": "local-dev-tool/1.0 (personal offline project)"}
@@ -47,6 +48,8 @@ STORE_INVS = {
     "TzHaar-Hur-Rin's Ore and Gem Store": "tzhaar_shop_cityoreandgem",
     "TzHaar-Hur-Zal's Equipment Store": "tzhaar_shop_cityoreandgem_gim",
     "TzHaar-Mej-Roh": "tzhaar_shop_oreandgem_gim",
+    # Belona's own mguild_rewardshop was borrowed by a coin store in shops.tsv; she takes a free one.
+    "Ticket Merchant": "rangingguild_trade_tickets",
 }
 TRADE_OPS = {
     "Gabooty's Tai Bwo Wannai Cooperative": "trade-co-op",
@@ -199,20 +202,46 @@ for title in titles:
     heads = [m.start() for m in re.finditer(r"\{\{StoreTableHead", text)]
     first = text[heads[0]:heads[1]] if len(heads) > 1 else text
     # TzHaar pages list stock with {{Tzhaar shop row}} (same name/stock/restock fields).
-    for body in templates(first, "StoreLine") + templates(first, "Tzhaar shop row"):
+    lines = templates(first, "StoreLine") + templates(first, "Tzhaar shop row")
+    # Every line "buy=N/A": the store buys nothing back (Ticket Merchant), not at full value.
+    if lines and all(fields(flat(b)).get("buy", "").upper() == "N/A" for b in lines):
+        buy = 0
+    for body in lines:
         f = fields(flat(body))
+        if re.search(r"\(x\d+\)", f.get("displayname", "")):
+            # Sold in bundles ("Barb bolttips (x30)"): the shop engine sells one at a time. BACKLOG.
+            print("%s: skipped bundle %s" % (title, f["displayname"]), file=sys.stderr)
+            continue
         # "Prospector helmet#Motherlode Mine": the page anchor names the variant, not the obj.
         obj = obj_named(f["name"].split("#")[0].strip(), prefer)
         if obj is None:
             sys.exit("%s: no obj named %r" % (title, f["name"]))
-        stock.append((obj, int(f["stock"]), min(int(f.get("restock") or 100), MAX_RESTOCK_CYCLES)))
+        # Reward shops list "inf" stock (and "N/A" restock): 100, restocked like the coin converter.
+        count = re.match(r"\d+", f.get("stock", ""))
+        restock = re.match(r"\d+", f.get("restock") or "")
+        # A Wiki sell= price that isn't the cache value x the multiplier: a fixed base price
+        # (5th stock column, api/shops ShopPrices), so the shop charges the Wiki price.
+        price = re.match(r"\d+", f.get("sell") or "")
+        cost = int((objs.get(obj, {}).get("cost") or ["1"])[0])
+        base = round(int(price.group(0)) * 1000 / sell) if price else None
+        stock.append((obj, int(count.group(0)) if count else 100,
+                      min(int(restock.group(0)) if restock else 100, MAX_RESTOCK_CYCLES),
+                      base if base is not None and base != cost else None))
 
     free = [(i, n) for i, n in inv_sym.items() if re.search(r"shop", n) and n not in used]
     inv = STORE_INVS.get(title) or max(free, key=lambda p: (len(words(p[1].replace("_", " ")) & prefer), p[0]))[1]
     used.add(inv)
 
     out.append("\n" + "\t".join(map(str, ["shop", inv, len(stock), 0, sell, buy, delta, title, currency])) + "\n")
+    # The tabber's "Karamja gloves=" table: its multipliers while Karamja gloves are worn.
+    gloves = re.search(r"Karamja gloves\s*=\s*\{\{StoreTableHead([^\n]*)", text)
+    if gloves:
+        g = fields(flat("x" + gloves.group(1)))
+        out.append("\t".join(map(str, ["discount", "karamja_gloves"] + [
+            int(re.match(r"\d+", g.get(k) or str(d)).group(0))
+            for k, d in (("sellmultiplier", sell), ("buymultiplier", buy), ("delta", delta))])) + "\n")
     out += ["\t".join(map(str, ["npc", n, op])) + "\n" for n, op in traders]
-    out += ["\t".join(map(str, ["stock", o, c, r])) + "\n" for o, c, r in stock]
+    out += ["\t".join(map(str, ["stock", o, c, r] + ([p] if p is not None else []))) + "\n"
+            for o, c, r, p in stock]
 open(out_path, "w", encoding="utf-8", newline="\n").writelines(out)
 print("".join(out))

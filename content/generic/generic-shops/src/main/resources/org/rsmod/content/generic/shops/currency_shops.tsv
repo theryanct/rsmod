@@ -19,6 +19,7 @@ stock	pack_softclay	1000	1
 stock	reward_gem_bag	100	1
 
 shop	tai_bwo_wannai_cooperative	30	0	1200	600	20	Gabooty's Tai Bwo Wannai Cooperative	village_trade_sticks
+discount	karamja_gloves	1000	800	20
 npc	tbwcu_gabooty	3
 npc	tbwcu_gabooty_nosticks	3
 stock	tbw_villager_shirt_cream	50	100
@@ -53,6 +54,7 @@ stock	tbw_villager_armband_purple	50	100
 stock	village_rare_tuber	0	15
 
 shop	tai_bwo_wannai_drinksies	7	0	1000	600	20	Gabooty's Tai Bwo Wannai Drinky Store	village_trade_sticks
+discount	karamja_gloves	950	700	20
 npc	tbwcu_gabooty	4
 npc	tbwcu_gabooty_nosticks	4
 stock	fruit_blast	0	50
@@ -64,6 +66,7 @@ stock	chocolate_saturday	0	50
 stock	sgg	0	50
 
 shop	tzhaar_shop_equipment	8	0	1500	150	20	TzHaar-Hur-Tel's Equipment Store	tzhaar_token
+discount	karamja_gloves	1300	350	20
 npc	tzhaar_merchant_equipment	3
 stock	tzhaar_throwingring	500	10
 stock	tzhaar_splitsword	1	100
@@ -75,6 +78,7 @@ stock	tzhaar_cape_obsidian	1	100
 stock	tzhaar_spikeshield	1	100
 
 shop	tzhaar_shop_oreandgem	16	0	1500	150	20	TzHaar-Hur-Lek's Ore and Gem Store	tzhaar_token
+discount	karamja_gloves	1300	350	20
 npc	tzhaar_merchant_oreandgem	3
 stock	tin_ore	5	100
 stock	copper_ore	5	100
@@ -94,6 +98,7 @@ stock	uncut_onyx	1	100
 stock	xbows_bolt_tips_onyx	50	100
 
 shop	tzhaar_shop_cityoreandgem	16	0	1500	150	20	TzHaar-Hur-Rin's Ore and Gem Store	tzhaar_token
+discount	karamja_gloves	1300	350	20
 npc	tzhaar_merchant_cityoreandgem	3
 stock	tin_ore	25	100
 stock	copper_ore	25	100
@@ -113,6 +118,7 @@ stock	uncut_onyx	1	100
 stock	xbows_bolt_tips_onyx	50	100
 
 shop	tzhaar_shop_cityoreandgem_gim	11	0	1500	150	20	TzHaar-Hur-Zal's Equipment Store	tzhaar_token
+discount	karamja_gloves	1300	350	20
 npc	tzhaar_merchant_cityequipment	3
 stock	tzhaar_throwingring	500	10
 stock	tzhaar_splitsword	1	100
@@ -127,6 +133,7 @@ stock	obsidian_platebody	1	100
 stock	obsidian_platelegs	1	100
 
 shop	tzhaar_shop_oreandgem_gim	12	0	1500	150	20	TzHaar-Mej-Roh	tzhaar_token
+discount	karamja_gloves	1300	350	20
 npc	tzhaar_merchant_rune	3
 stock	pack_firerune_tzhaar	50	40
 stock	pack_waterrune_tzhaar	50	40
@@ -140,3 +147,28 @@ stock	mindrune	5000	20
 stock	bodyrune	5000	20
 stock	chaosrune	2500	95
 stock	deathrune	2500	105
+
+shop	baw_bea_post_quest_shop	9	0	1000	0	0	Alry the Angler	aerial_fishing_pearl
+npc	fishing_npc_angler	3
+stock	fishingrod_pearl	1000	1
+stock	fishingrod_pearl_fly	1000	1
+stock	fishingrod_pearl_brut	1000	1
+stock	fish_sack	1000	1
+stock	trawler_reward_hat	1000	1
+stock	trawler_reward_top	1000	1
+stock	trawler_reward_legs	1000	1
+stock	trawler_reward_boots	1000	1
+stock	shark_lure_pack	10000	1
+
+shop	efaritay_weapon_shop	4	0	1000	800	0	Belona	mguild_minerals
+npc	mguild_rewardseller	3
+stock	mguild_gloves	100	1
+stock	mguild_gloves_superior	100	1
+stock	pack_softclay	1000	1
+stock	reward_gem_bag	100	1	20
+
+shop	rangingguild_trade_tickets	3	0	1000	0	0	Ticket Merchant	archery_ticket
+npc	ranging_guild_ticket_exchange	1
+stock	studded_body	100	100	150
+stock	coif	100	100	100
+stock	dragonhide_body	100	100	2400

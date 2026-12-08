@@ -13,7 +13,8 @@ package org.rsmod.content.generic.shops
  *   fixed-price items.
  */
 internal object GenericShopData {
-    class StockDef(val obj: String, val count: Int, val restockCycles: Int)
+    /** [price]: a fixed Wiki price (optional 5th stock column), else the obj's cache value. */
+    class StockDef(val obj: String, val count: Int, val restockCycles: Int, val price: Int? = null)
 
     class ShopDef(
         val inv: String,
@@ -26,7 +27,12 @@ internal object GenericShopData {
         val currency: String,
         val npcs: List<Pair<String, Int>>,
         val stock: List<StockDef>,
+        /** The Wiki's "Karamja gloves" price tab (TzHaar, Gabooty): used while any are worn. */
+        val glovesDiscount: Discount? = null,
     )
+
+    /** Alternative sell/buy/delta percentages (x10, as the shop row). */
+    class Discount(val sellPercentage: Int, val buyPercentage: Int, val changePercentage: Int)
 
     class VendorItem(val obj: String, val price: Int, val label: String)
 
@@ -61,6 +67,7 @@ internal object GenericShopData {
         var npcs = ArrayList<Pair<String, Int>>()
         var stock = ArrayList<StockDef>()
         var items = ArrayList<VendorItem>()
+        var discount: Discount? = null
         val aliases = ArrayList<Triple<String, Int, String>>()
 
         fun flush() {
@@ -78,6 +85,7 @@ internal object GenericShopData {
                         currency = s.getOrNull(8) ?: STANDARD_GP,
                         npcs = npcs,
                         stock = stock,
+                        glovesDiscount = discount,
                     )
                 )
             }
@@ -89,6 +97,7 @@ internal object GenericShopData {
             vendorHeader = null
             npcs = ArrayList()
             stock = ArrayList()
+            discount = null
             items = ArrayList()
         }
 
@@ -108,8 +117,20 @@ internal object GenericShopData {
                     vendorHeader = parts
                 }
                 "npc" -> npcs.add(parts[1] to parts[2].toInt())
-                "stock" -> stock.add(StockDef(parts[1], parts[2].toInt(), parts[3].toInt()))
+                "stock" ->
+                    stock.add(
+                        StockDef(
+                            parts[1],
+                            parts[2].toInt(),
+                            parts[3].toInt(),
+                            parts.getOrNull(4)?.toInt(),
+                        )
+                    )
                 "item" -> items.add(VendorItem(parts[1], parts[2].toInt(), parts[3]))
+                "discount" -> {
+                    check(parts[1] == "karamja_gloves") { "Unknown shop discount: $raw" }
+                    discount = Discount(parts[2].toInt(), parts[3].toInt(), parts[4].toInt())
+                }
                 "alias" -> aliases.add(Triple(parts[1], parts[2].toInt(), parts[3]))
                 else -> error("Unknown generic shop line: $raw")
             }
@@ -131,6 +152,7 @@ internal object GenericShopData {
                     shop.currency,
                     shop.npcs + (npc to op),
                     shop.stock,
+                    shop.glovesDiscount,
                 )
         }
         return Parsed(shops, vendors)
