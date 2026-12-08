@@ -144,7 +144,13 @@ class DesertTreasurePlaythroughTest {
             options = listOf("Tell me of The four diamonds of Azzanadra", "Yes", "Yes, I will go get those for you."),
         )
         expectState(DesertTreasure.INGREDIENTS)
-        for ((obj, count) in INGREDIENTS) give(obj, count)
+        // Two trips (the 27 unstackable items, the blood rune and the bartender's beer don't fit
+        // in one pack); Eblis keeps count of a partial delivery.
+        for ((obj, count) in INGREDIENTS.take(2)) give(obj, count)
+        talk("fd_elder_village", at = EBLIS)
+        expectState(DesertTreasure.INGREDIENTS)
+        expectVarbit("fd_magiclog", 12)
+        for ((obj, count) in INGREDIENTS.drop(2)) give(obj, count)
         talk("fd_elder_village", at = EBLIS)
         expectState(DesertTreasure.MIRRORS)
         for ((obj, _) in INGREDIENTS) expectNotCarrying(obj)
