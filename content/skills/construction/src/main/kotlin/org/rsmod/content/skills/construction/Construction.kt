@@ -39,6 +39,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questDisplayStatus
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questPointsMax
@@ -1140,7 +1141,7 @@ constructor(
     /**
      * Wiki "Portal chamber": the owner directs a portal from the focus (any mode) for 100x the
      * teleport spell's runes and the spell's Magic level, gaining 5x the spell's xp. Elemental
-     * staves don't count; quest requirements are not checked here.
+     * staves don't count; a spell's quest requirement (Kharyrll: Desert Treasure) applies.
      */
     private suspend fun ProtectedAccess.directPortal(loc: BoundLocInfo) {
         val house = houses[player.uid.packed] ?: return
@@ -1164,6 +1165,11 @@ constructor(
         val dest = PohFurnitureData.destinations.getValue(key)
         if (player.magicLvl < dest.level) {
             mes("You need a Magic level of ${dest.level} to direct a portal there.")
+            return
+        }
+        val quest = dest.quest?.invoke()
+        if (quest != null && !player.isQuestComplete(quest)) {
+            mes("You need to complete ${quest.name} to direct a portal there.") // Authored (Wiki rule).
             return
         }
         val runes =
