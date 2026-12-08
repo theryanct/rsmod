@@ -178,6 +178,8 @@ constructor(
         if (course.key == "barbarian") diaries.complete(player, DiaryTask.KandarinBarbarianAgility)
         // Kandarin Hard: "Complete a lap of the Seers' Village agility course."
         if (course.key == "seers") diaries.complete(player, DiaryTask.KandarinSeersRooftop)
+        // Fremennik Elite: "Complete a lap of the Rellekka agility course."
+        if (course.key == "rellekka") diaries.complete(player, DiaryTask.FremennikRellekkaRooftop)
         if (course.lapBonusXp > 0) {
             statAdvance(stats.agility, course.lapBonusXp * xpMods.get(player, stats.agility))
         }

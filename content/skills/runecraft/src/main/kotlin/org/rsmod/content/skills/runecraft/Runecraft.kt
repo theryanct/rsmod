@@ -265,6 +265,10 @@ constructor(
         if (altar.key == "nature" && essence * perEssence >= KARAMJA_ELITE_NATURE_RUNES) {
             diaries.complete(player, DiaryTask.KaramjaNatureRunes56)
         }
+        // Fremennik Elite: "Craft 56 astral runes simultaneously from Essence without the use of Extracts."
+        if (altar.key == "astral" && essence * perEssence >= FREMENNIK_ELITE_ASTRAL_RUNES) {
+            diaries.complete(player, DiaryTask.FremennikAstralRunes)
+        }
     }
 
     /**
@@ -459,3 +463,4 @@ private const val FALADOR_ELITE_AIR_RUNES = 252
 private const val LUMB_ELITE_WATER_RUNES = 140
 private const val LUMBRIDGE_HARD_COSMIC_RUNES = 56
 private const val KARAMJA_ELITE_NATURE_RUNES = 56
+private const val FREMENNIK_ELITE_ASTRAL_RUNES = 56
