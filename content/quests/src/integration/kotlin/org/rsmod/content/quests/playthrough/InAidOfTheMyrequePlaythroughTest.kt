@@ -5,6 +5,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeInn
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeStore
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.map.CoordGrid
 
@@ -94,6 +95,56 @@ class InAidOfTheMyrequePlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 3 aurel's roof, wall and stock crate`() {
+        runPlaythrough(
+            playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeStore::class) {
+                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                setVarbit("myreque_2_quest", InAidOfTheMyreque.CELLAR_CLEARED)
+                give("hammer")
+                give("woodplank", 6)
+                give("nails_bronze", 24)
+
+                standAt(AUREL.translate(0, -1), teleport = true)
+                talk("burgh_general_store_owner", at = AUREL, options = listOf("I'd like to help fix up the town.", "I'd best be off."))
+                expectState(InAidOfTheMyreque.AUREL_ASKED)
+
+                standAt(InAidOfTheMyrequeStore.LADDER_FOOT, teleport = true)
+                locOp("burgh_ladder_generalstore_up", "Climb-up", near = STORE_LADDER)
+                expectNear(InAidOfTheMyrequeStore.ROOF_LANDING, radius = 1)
+                locOp("burgh_store_roof_broken", "Inspect", near = ROOF, radius = 3, options = listOf("Yes."))
+                expectState(InAidOfTheMyreque.ROOF_FIXED)
+                expectVarbit("burgh_store_roof", 1)
+                locOp("burgh_ladder_generalstore_down", "Climb-down", near = STORE_LADDER.translate(0, 0, 2))
+                expectNear(InAidOfTheMyrequeStore.LADDER_FOOT, radius = 1)
+
+                standAt(STORE_WALL.translate(0, -1), teleport = true)
+                locOp("burgh_boared_up_wall_clickzone", "Inspect", near = STORE_WALL, radius = 1, options = listOf("Yes."))
+                expectState(InAidOfTheMyreque.WALL_FIXED)
+                expectNotCarrying("woodplank")
+
+                standAt(AUREL.translate(0, -1), teleport = true)
+                talk("burgh_general_store_owner", at = AUREL, options = listOf("What should I do now?", "I'd best be off."))
+                expectState(InAidOfTheMyreque.CRATE_GIVEN)
+                expectCarrying("burgh_generalstore_crate")
+
+                setVarbit("burgh_food_type", InAidOfTheMyrequeStore.FOOD_MACKEREL)
+                give("bronze_axe", 10)
+                give("tinderbox", 3)
+                give("raw_mackerel", 10)
+                useOnHeld("bronze_axe", "burgh_generalstore_crate", options = listOf("Yes, I'll fill the crate."))
+                useOnHeld("tinderbox", "burgh_generalstore_crate", options = listOf("Yes, I'll fill the crate."))
+                useOnHeld("raw_mackerel", "burgh_generalstore_crate", options = listOf("Yes, I'll fill the crate."))
+                expectVarbit("burgh_crate_overseer", 938)
+                expectNotCarrying("bronze_axe")
+
+                talk("burgh_general_store_owner", at = AUREL)
+                expectState(InAidOfTheMyreque.STOCKED)
+                expectNotCarrying("burgh_generalstore_crate")
+            }
+        )
+    }
+
     private companion object {
         /** Veliaf in the old hideout (route_veliaf_hurtz_parent's spawn). */
         val VELIAF = coords("0_54_153_49_44")
@@ -110,5 +161,10 @@ class InAidOfTheMyrequePlaythroughTest {
         val INSIDE_WALL = CoordGrid(3491, 3231, 0)
         val BLOCKED = CoordGrid(3489, 3231, 0)
         val TRAPDOOR = CoordGrid(3490, 3232, 0)
+        /** Aurel (QH 3515,3241) and his store's ladder, roof and broken wall (maplocs). */
+        val AUREL = CoordGrid(3515, 3241, 0)
+        val STORE_LADDER = CoordGrid(3513, 3238, 0)
+        val ROOF = CoordGrid(3515, 3240, 2)
+        val STORE_WALL = CoordGrid(3517, 3238, 0)
     }
 }

@@ -194,7 +194,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
             when {
                 state < INN_TIP -> "Speaking to citizens"
                 state < CELLAR_CLEARED -> "Speaking to citizens while clearing the inn"
-                else -> "Speaking to citizens after clearing the inn"
+                state < AUREL_ASKED -> "Speaking to citizens after clearing the inn"
+                else -> "Speaking to citizens while fixing the general store"
             }
         talk(npc, section, citizenHooks(name))
     }
@@ -206,6 +207,14 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
      */
     private fun ProtectedAccess.citizenHooks(name: String): SimpleQuestHooks =
         SimpleQuestHooks(
+            conditions =
+                mapOf(
+                    "Before fixing the roof and wall:" to { state < WALL_FIXED },
+                    "After fixing the roof and wall, before offering to bring stock:" to { state == WALL_FIXED },
+                    "After fixing the roof and wall:" to { state >= WALL_FIXED },
+                    "After offering to fix the roof and wall:" to { state < CRATE_GIVEN },
+                    "After promising to bring stock:" to { state >= CRATE_GIVEN },
+                ),
             defaultCondition = { text -> speakingTo(text, name) },
             options = mapOf("Are there any 'out of the way' places here?" to { if (state < INN_TIP) advance(INN_TIP) }),
             rewrites = { it.replace("[citizen name]", name).replace("[Citizen name]", name) },
@@ -228,6 +237,11 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         const val TRAPDOOR_OPEN = 90
         const val IN_CELLAR = 100
         const val CELLAR_CLEARED = 110
+        const val AUREL_ASKED = 120
+        const val ROOF_FIXED = 150
+        const val WALL_FIXED = 160
+        const val CRATE_GIVEN = 165
+        const val STOCKED = 170
         const val COMPLETE = 430
 
         /** The stage until which the old hideout's members talk about this quest. */
