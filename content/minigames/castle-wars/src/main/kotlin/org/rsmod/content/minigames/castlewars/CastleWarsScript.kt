@@ -30,6 +30,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.type.util.UncheckedType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -59,6 +60,7 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * Not yet: the standards' empty-stand look while carried, barricades, tunnels, rocks, the catapult,
  * bandages and the supply tables, the overlays.
  */
+@OptIn(UncheckedType::class)
 class CastleWarsScript
 @Inject
 constructor(
@@ -116,7 +118,8 @@ constructor(
         val cleared = HashMap<CoordGrid, org.rsmod.game.loc.LocInfo>()
     }
 
-    // transient: the running game; logout ends it and login moves the player out and takes supplies.
+    // transient: the running game; logout ends it and login moves the player out and takes
+    // supplies.
     private val games = WeakHashMap<Player, Game>()
 
     override fun ScriptContext.startup() {
@@ -330,7 +333,7 @@ constructor(
     private fun ProtectedAccess.hasPickaxe(): Boolean {
         val held = player.worn[Wearpos.RightHand.slot]
         val all = inv.filterNotNull() + listOfNotNull(held)
-        return all.any { objTypes[it].internalName.endsWith("pickaxe") }
+        return all.any { objTypes[it]?.internalName?.endsWith("pickaxe") == true }
     }
 
     /** Wiki "Underground": the rocks at a tunnel mouth are mined away with a pickaxe. */
@@ -474,7 +477,7 @@ constructor(
         PathingEntityCommon.teleport(this, collision, walkable(game.team.respawn))
         val enemy = game.team.enemy
         for (spot in enemy.guardSpots()) {
-            val npc = Npc(npcTypes[enemy.soldier()], walkable(spot))
+            val npc = Npc(npcTypes.getValue(enemy.soldier()), walkable(spot))
             npcRepo.add(npc, GAME_TICKS + MINUTE)
             game.opponents += npc
         }
