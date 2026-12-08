@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.contact.Contact
 import org.rsmod.content.quests.contact.Contact.Companion.CONTACT
@@ -97,6 +98,47 @@ class ContactPlaythroughTest {
             }
         )
 
+    /**
+     * The labyrinth's traps (ContactDungeon's hazard scan reads the placed map locs on the first
+     * tick): stepping onto a floor trap hurts, Evade hops its 2x2 block from either side, and the
+     * scarab on the wall drops the player to the lower level and puts out the torch.
+     */
+    @Test
+    fun GameTestState.`labyrinth traps hurt, evade and drop`() =
+        runPlaythrough(
+            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class, IcthlarinsLittleHelper::class) {
+                completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
+                completeOtherQuest(PRINCE_ALI_RESCUE)
+                sturdy()
+                forceState(Contact.INVESTIGATE)
+                setVarbit("contact_people_vis", 1)
+                setVarbit("contact_been_downstairs", 1)
+                for (dx in 0..1) for (dz in 0..1) placeLoc("contact_spiketrap_floor", SPIKES.translate(dx, dz))
+                placeLoc("quest_contact_scarab", SCARAB)
+                locOp("contact_ladder_barricaded", "Climb-down", near = CELLAR)
+                expectNear(DUNGEON, radius = 4)
+                // Walking onto the trap: 10% of current hitpoints + 10.
+                standAt(SPIKES.translateX(-1), teleport = true)
+                standAt(SPIKES, teleport = true)
+                idle(3)
+                server("the floor trap hit") { player ->
+                    check(player.hitpoints < 99) { "floor trap did no damage (hp ${player.hitpoints})" }
+                }
+                // Evade from the west lands east of the block, and back from the east lands west.
+                standAt(SPIKES.translate(-1, 1), teleport = true)
+                locOp("contact_spiketrap_floor", "Evade", near = SPIKES.translateZ(1), radius = 1)
+                expectNear(SPIKES.translate(2, 1), radius = 0)
+                locOp("contact_spiketrap_floor", "Evade", near = SPIKES.translate(1, 1), radius = 1)
+                expectNear(SPIKES.translate(-1, 1), radius = 0)
+                // The scarab on the wall: down to level 0, the torch out.
+                standAt(SCARAB.translateX(-1), teleport = true)
+                standAt(SCARAB, teleport = true)
+                idle(3)
+                expectLevel(0)
+                expectCarrying("torch_unlit")
+            }
+        )
+
     /** The dungeon's light and the fight: keep the test player lit and alive. */
     private fun PlaythroughBuilder.sturdy() {
         give("torch_lit")
@@ -126,6 +168,9 @@ class ContactPlaythroughTest {
         val CHASM = ContactDungeon.CHASM_LANDING
         val CHASM_LANDING = CoordGrid(2297, 4297, 0)
         val KALEEF = CoordGrid(2284, 4315, 0)
+        /** Map: a 2x2 floor trap's SW tile and a wall scarab (quest_contact_scarab), plane 2. */
+        val SPIKES = CoordGrid(2138, 4408, 2)
+        val SCARAB = CoordGrid(2148, 4384, 2)
         val BOSS = CoordGrid(2287, 4307, 0)
         val OSMAN_CAVE = CoordGrid(2290, 4300, 0)
     }
