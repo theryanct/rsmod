@@ -47,6 +47,12 @@ constructor(private val objTypes: ObjTypeList, private val enumResolver: EnumTyp
                 spells[spellObj.id] = spellObj.toMagicSpell()
             }
         }
+        // The jewellery enchants live in the "Jewellery Enchantments" folder's sub-list (an unnamed
+        // enum), not in normal_spellbook, so the walk above misses them and every enchant cast was
+        // a silent no-op (CI 48142695839, EnchantCastTest).
+        for (spellObj in JEWELLERY_ENCHANTS) {
+            spells.getOrPut(spellObj.id) { spellObj.toMagicSpell() }
+        }
 
         return spells
     }
@@ -134,4 +140,17 @@ constructor(private val objTypes: ObjTypeList, private val enumResolver: EnumTyp
         } else {
             this
         }
+
+    private companion object {
+        val JEWELLERY_ENCHANTS =
+            listOf(
+                objs.spell_enchant_lvl_1,
+                objs.spell_enchant_lvl_2,
+                objs.spell_enchant_lvl_3,
+                objs.spell_enchant_lvl_4,
+                objs.spell_enchant_lvl_5,
+                objs.spell_enchant_lvl_6,
+                objs.spell_enchant_lvl_7,
+            )
+    }
 }

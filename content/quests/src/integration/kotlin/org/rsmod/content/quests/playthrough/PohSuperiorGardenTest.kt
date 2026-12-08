@@ -283,8 +283,8 @@ class PohSuperiorGardenTest {
             resumeFurniture(1)
             idle(4)
             val bench =
-                findNear(space.coords, "poh_clockmaking_1", 2)
-                    ?: findNear(space.coords, "poh_crafting_table_1", 2)
+                findIn(space.coords, "poh_clockmaking_1")
+                    ?: findNear(space.coords, "poh_clockmaking_1", 3)
                     ?: error("rotated room: crafting table 1 not built ${messages()}")
             standAt(centre)
             op(1, bench)
