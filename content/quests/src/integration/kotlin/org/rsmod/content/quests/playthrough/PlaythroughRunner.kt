@@ -2212,7 +2212,7 @@ class PlaythroughRunner(
             heard += scope.client.filterIsInstance<IfSetText>().map { it.text }
             val menu =
                 scope.client.filterIsInstance<RunClientScript>().lastOrNull {
-                    it.id == CHATBOX_MULTI_SCRIPT
+                    it.id == CHATBOX_MULTI_SCRIPT || it.id == MENU_SCRIPT
                 }
             if (menu != null) {
                 labels = (menu.values.getOrNull(1) as? String)?.split('|')
@@ -2309,7 +2309,7 @@ class PlaythroughRunner(
                     closed = true
                     continue
                 }
-                resume(dialogue.button, picked + 1)
+                resume(dialogue.button, picked + dialogue.firstSub)
                 continue
             }
             if (lenient) {
@@ -2324,7 +2324,7 @@ class PlaythroughRunner(
                     if (retalking) redoPicked += pick
                     log("step $stepIndex menu", "picked \"$pick\" from $shown (lenient)")
                     labels = null
-                    resume(dialogue.button, labelIndex(shown, pick) + 1)
+                    resume(dialogue.button, labelIndex(shown, pick) + dialogue.firstSub)
                     continue
                 }
                 // A re-talk after an interruption: a resume menu the plain run never sees.
@@ -2333,7 +2333,7 @@ class PlaythroughRunner(
                     firstPicks++
                     closes += "step $stepIndex re-talk offered none of the listed options, picked the first: $shown"
                     labels = null
-                    resume(dialogue.button, 1)
+                    resume(dialogue.button, dialogue.firstSub)
                     continue
                 }
                 log("step $stepIndex lenient", "no listed option in $shown; closing")
@@ -2352,7 +2352,7 @@ class PlaythroughRunner(
             log("step $stepIndex menu", "picked \"$want\" from $shown")
             pending.removeFirst()
             labels = null
-            resume(dialogue.button, index + 1)
+            resume(dialogue.button, index + dialogue.firstSub)
         }
         if (!settled) {
             fail(
@@ -2400,6 +2400,8 @@ class PlaythroughRunner(
         val button: ComponentType,
         val sub: Int,
         val menu: Boolean = false,
+        /** The resume sub of a menu's first option: chat menus count from 1, `menu()` lists from 0. */
+        val firstSub: Int = 1,
     )
 
     // Subcomponents match the if_events each dialogue enables (PlayerInterfaceExtensions).
@@ -2417,6 +2419,8 @@ class PlaythroughRunner(
             ),
             Pause("levelup", interfaces.levelup_display, components.levelup_continue, -1),
             Pause("chatmenu", interfaces.chatmenu, components.chatmenu_pbutton, 1, menu = true),
+            // A main-modal `menu()` list (Sir Renitee's crests, ...): its labels come in script 217.
+            Pause("menu", interfaces.menu, components.menu_list, 0, menu = true, firstSub = 0),
             skillMultiPause,
         )
 
@@ -3454,6 +3458,8 @@ class PlaythroughRunner(
 
         val BOX_DIALOGUES = setOf("messagebox", "objectbox", "objectbox_double")
         const val CHATBOX_MULTI_SCRIPT = 58
+        /** ClientScripts.menu: (title, joined choices, hotkeys). */
+        const val MENU_SCRIPT = 217
         const val OBSERVER_UUID = 1L
         const val MAX_TICKS = 300
         const val SETTLE_TICKS = 2

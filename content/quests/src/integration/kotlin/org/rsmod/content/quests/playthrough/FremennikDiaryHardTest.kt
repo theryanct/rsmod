@@ -66,6 +66,34 @@ class FremennikDiaryHardTest {
         expectOnlyBit(21)
     }
 
+    /** Lunar book (a POH altar; Lunar Diplomacy isn't built). Wiki cost: 2 astral, 1 water, 1 law. */
+    @Test
+    fun GameTestState.`29 teleport to waterbirth island`() = task(MagicUtilityScript::class) {
+        setLevel("magic", 72)
+        setVarbit("spellbook", 2)
+        give("astralrune", 2)
+        give("waterrune", 1)
+        give("lawrune", 1)
+        ifButton("magic_spellbook:tele_waterbirth")
+        idle(8)
+        expectNear(WATERBIRTH_LANDING, radius = 2)
+        expectOnlyBit(29)
+    }
+
+    /** Wiki cost: 2 astral, 5 water, 1 law; the caster lands by Jarvald's ship too. */
+    @Test
+    fun GameTestState.`29 tele group waterbirth counts too`() = task(MagicUtilityScript::class) {
+        setLevel("magic", 73)
+        setVarbit("spellbook", 2)
+        give("astralrune", 2)
+        give("waterrune", 5)
+        give("lawrune", 1)
+        ifButton("magic_spellbook:tele_group_waterbirth")
+        idle(8)
+        expectNear(WATERBIRTH_LANDING, radius = 2)
+        expectOnlyBit(29)
+    }
+
     @Test
     fun GameTestState.`24 a super defence mixed in rellekka`() = task(Herblore::class) {
         setLevel("herblore", 66)
@@ -146,6 +174,8 @@ class FremennikDiaryHardTest {
     private companion object {
         /** Wiki "Trollheim Teleport" map 2890,3679. */
         val TROLLHEIM_LANDING = CoordGrid(2890, 3679, 0)
+        /** Wiki "Waterbirth Teleport" map 2546,3755 (r 2); SpellObjs 2546,3756. */
+        val WATERBIRTH_LANDING = CoordGrid(2546, 3756, 0)
         /** Quest Helper FremennikHard's mixSuperDef step (Rellekka). */
         val RELLEKKA = CoordGrid(2662, 3657, 0)
         /** Cache map: dwarf_market_gems. */

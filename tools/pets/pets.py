@@ -69,7 +69,8 @@ BOSS_PETS = [
     ("pet_dagannoth_prime", "Pet dagannoth prime", 5000, ["Dagannoth Prime"]),
     ("pet_dagannoth_rex", "Pet dagannoth rex", 5000, ["Dagannoth Rex"]),
     ("pet_dagannoth_supreme", "Pet dagannoth supreme", 5000, ["Dagannoth Supreme"]),
-    ("pet_chaos_elemental", "Pet chaos elemental", 300, ["Chaos Elemental"]),
+    # Chaos Fanatic also drops it, at 1/1000 (Wiki): ("page", rate) entries become npc:rate.
+    ("pet_chaos_elemental", "Pet chaos elemental", 300, ["Chaos Elemental", ("Chaos Fanatic", 1000)]),
     ("pet_kraken", "Pet kraken", 3000, ["Kraken"]),
     ("hellpuppy", "Hellpuppy", 3000, ["Cerberus"]),
     ("pet_smoke_devil", "Pet smoke devil", 3000, ["Thermonuclear smoke devil"]),
@@ -112,8 +113,11 @@ for key, page, stat, base, action_xp in SKILL_PETS:
 
 for key, page, rate, bosses in BOSS_PETS:
     ids = pet_ids(page)
-    boss_npcs = sorted({npc_sym[i] for b in bosses for i in monster_ids(b)
-                        if i in npc_sym and not re.match(r"(clancup|deadman|twocats)_|.*cutscene", npc_sym[i])})
+    def npc_names(b):
+        page, own = (b, None) if isinstance(b, str) else b
+        return {npc_sym[i] + (f":{own}" if own else "") for i in monster_ids(page)
+                if i in npc_sym and not re.match(r"(clancup|deadman|twocats)_|.*cutscene", npc_sym[i])}
+    boss_npcs = sorted({n for b in bosses for n in npc_names(b)})
     if not boss_npcs:
         warnings.append(f"{page}: no boss npc ids for {bosses}")
     if ids and boss_npcs:

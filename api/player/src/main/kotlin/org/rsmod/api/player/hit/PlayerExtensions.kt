@@ -15,6 +15,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
@@ -211,6 +212,7 @@ private fun Player.modifyAndStrongQueueHit(
     // Queues need >= 1 cycle; 23 content callers pass 0 ("hit now") and threw (Dwarf Cannon's
     // failed railing repair, Mort Myre, Scorpion Catcher stings, ...).
     strongQueue(hit_queues.standard, delay.coerceAtLeast(1), hit)
+    CombatHooks.notify { this.hitQueued(this@modifyAndStrongQueueHit, hit, delay) }
     return hit
 }
 
@@ -222,6 +224,7 @@ private fun Player.modifyAndQueueHit(
     modifier.modify(builder, this)
     val hit = builder.build()
     queue(hit_queues.standard, delay.coerceAtLeast(1), hit)
+    CombatHooks.notify { this.hitQueued(this@modifyAndQueueHit, hit, delay) }
     return hit
 }
 

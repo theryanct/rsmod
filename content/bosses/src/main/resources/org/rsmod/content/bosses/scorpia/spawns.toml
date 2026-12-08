@@ -1,0 +1,6 @@
+# Scorpia in her cave under the Scorpion Pit (Wiki LocLine pin 3233,10341, Wilderness level 54).
+# The boss module owns this spawn.
+
+[[spawn]]
+npc = 'scorpia'
+coords = '0_50_161_33_37'

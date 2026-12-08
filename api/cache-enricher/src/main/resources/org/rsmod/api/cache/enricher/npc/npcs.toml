@@ -9158,6 +9158,9 @@ examine = 'His motives are see-through.'
 [[config]]
 npc = 'chaoselemental'
 examine = 'pUre A cHaOs of crEatuRe!'
+death_anim = 3147
+attack_anim = 3146
+defend_anim = 3144
 
 [[config]]
 npc = 'chaos_elemental_pet'
@@ -27953,22 +27956,35 @@ examine = "That'll get your arachnophobia going..."
 [[config]]
 npc = 'vetion'
 examine = 'Only the true lord & king of the lands can lift his burden.'
+attack_anim = 9969
+defend_anim = 9973
 
 [[config]]
 npc = 'vetion_2'
 examine = 'ONLY THE TRUE LORD & KING OF THE LANDS CAN LIFT HIS BURDEN!'
+attack_anim = 9970
+defend_anim = 9974
 
 [[config]]
 npc = 'vetion_hellhound_jnr'
 examine = 'Can never possibly go hungry.'
+death_anim = 6558
+attack_anim = 6579
+defend_anim = 6578
 
 [[config]]
 npc = 'vetion_hellhound_snr'
 examine = 'Can never possibly go hungry.'
+death_anim = 6558
+attack_anim = 6579
+defend_anim = 6578
 
 [[config]]
 npc = 'scorpia'
 examine = 'Queen of the Scorpions.'
+death_anim = 6256
+attack_anim = 6254
+defend_anim = 6255
 
 [[config]]
 npc = 'scorpia_minion'
@@ -27980,6 +27996,9 @@ defend_anim = 6255
 [[config]]
 npc = 'scorpia_guardian'
 examine = 'It lives to protect its queen.'
+death_anim = 6260
+attack_anim = 6261
+defend_anim = 6259
 
 [[config]]
 npc = 'crazy_archaeologist'
@@ -45626,10 +45645,14 @@ examine = 'She looks mad that her forest has died.'
 [[config]]
 npc = 'vetion_single'
 examine = 'Only the true lord & king of the lands can lift his burden.'
+attack_anim = 9969
+defend_anim = 9973
 
 [[config]]
 npc = 'vetion_2_single'
 examine = 'ONLY THE TRUE LORD & KING OF THE LANDS CAN LIFT HIS BURDEN!'
+attack_anim = 9970
+defend_anim = 9974
 
 [[config]]
 npc = 'vetion_trans_single'
@@ -46099,10 +46122,16 @@ examine = 'Only the true lord & king of the lands can lift his burden.'
 [[config]]
 npc = 'vetion_hellhound_jnr_singles'
 examine = 'Can never possibly go hungry.'
+death_anim = 6558
+attack_anim = 6579
+defend_anim = 6578
 
 [[config]]
 npc = 'vetion_hellhound_snr_singles'
 examine = 'Can never possibly go hungry.'
+death_anim = 6558
+attack_anim = 6579
+defend_anim = 6578
 
 [[config]]
 npc = 'farming_tools_leprechaun_draynor'

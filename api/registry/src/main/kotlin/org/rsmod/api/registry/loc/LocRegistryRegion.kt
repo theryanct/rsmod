@@ -107,7 +107,8 @@ constructor(
             return LocRegistryResult.Delete.RegionSpawned(region)
         }
 
-        val deletedMapLoc = deleteStaticLoc(regionZone, regionLocKey, normalZone, normalLocKey, loc)
+        val deletedMapLoc =
+            deleteStaticLoc(regionZone, regionLocKey, normalZone, normalLocKey, rotation, loc)
         if (deletedMapLoc) {
             return LocRegistryResult.Delete.RegionMapLoc(region)
         }
@@ -135,7 +136,7 @@ constructor(
         }
 
         val deletedMapLoc =
-            deleteStaticLoc(regionZone, regionLocKey, remappedZone, remappedLocKey, loc)
+            deleteStaticLoc(regionZone, regionLocKey, remappedZone, remappedLocKey, rotation, loc)
         if (deletedMapLoc) {
             return LocRegistryResult.Delete.RegionMapLoc(region)
         }
@@ -359,7 +360,11 @@ constructor(
                         continue
                     }
 
-                    val loc = LocInfo(regionLocKey.layer, regionCoords, entity)
+                    // The map loc turns with its zone, as in `findType` and `add`: callers that
+                    // respawn it (`LocRepository.change`) must get the angle the client draws.
+                    val rotatedAngle = (entity.angle + copiedZone.rotation) and ANGLE_BIT_MASK
+                    val loc =
+                        LocInfo(regionLocKey.layer, regionCoords, entity.copy(angle = rotatedAngle))
                     yield(loc)
                 }
             }
@@ -459,6 +464,7 @@ constructor(
         regionLocKey: LocZoneKey,
         normalZone: ZoneKey,
         normalLocKey: LocZoneKey,
+        regionRot: Int,
         loc: LocInfo,
     ): Boolean {
         val staticZone = mapLocs[normalZone] ?: return false
@@ -469,7 +475,12 @@ constructor(
         // This acts as a safeguard against trying to delete a loc info that may share the same
         // layer and zone grid as the found loc, but does not share other metadata such as its
         // type, which could lead to incorrect data being used for i.e., removing its collision.
-        if (loc.entity.packed != staticLoc) {
+        // [mapLocs] keeps the normal (unrotated) angle; [loc] comes from the region (findAll /
+        // findType apply the zone's rotation), so compare it with the rotation applied.
+        val staticEntity = LocEntity(staticLoc)
+        val rotatedStatic =
+            staticEntity.copy(angle = (staticEntity.angle + regionRot) and ANGLE_BIT_MASK)
+        if (loc.entity.packed != rotatedStatic.packed) {
             return false
         }
 
