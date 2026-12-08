@@ -114,6 +114,8 @@ class SkotizoFightTest {
             advanceUntil({ SkotizoFight.started > 0 }, timeoutTicks = START_TICKS) { "no fight: ${state(deps, boss)}" }
             // Hits in flight, as from a ranged weapon: they sit in his queue while the fight ticks.
             boss.hitpoints = 40
+            // Scripted hits record no hero points: credit the kill, or it drops nothing.
+            boss.heroPoints(player, 40)
             for (delay in 2..6) boss.queueHit(player, delay, HitType.Ranged, 10)
             advanceUntil({ shardsAt(deps, spot) > 0 }, timeoutTicks = KILL_TICKS) { "no shards at $spot: ${state(deps, boss)}" }
         }
