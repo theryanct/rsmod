@@ -225,9 +225,9 @@ constructor(
 
     private class Line(val obj: String, val count: IntRange, val weight: Int, val noted: Boolean = false)
 
-    internal class Meeting(val message: String, val coords: CoordGrid)
+    class Meeting(val message: String, val coords: CoordGrid)
 
-    internal companion object {
+    companion object {
         const val CHECK_TICKS = 2
         const val ARRIVAL_RADIUS = 10
         const val SPREAD = 3
@@ -309,7 +309,7 @@ constructor(
 }
 
 /** Each player's meeting (keyed by userId, which survives a relog's new session uid). */
-internal object GangMeetings {
+object GangMeetings {
     class Meeting(val index: Int, val npcs: MutableList<Npc> = mutableListOf())
 
     // transient: losing a meeting only means asking Ginea again; the task is a diary bit (persisted).
@@ -326,14 +326,14 @@ internal object GangMeetings {
     }
 }
 
-internal object GangNpcs : NpcReferences() {
+object GangNpcs : NpcReferences() {
     val ginea = find("shayzien_crime_controller")
     val gangsters =
         listOf(find("shayzien_criminal_1"), find("shayzien_criminal_2"), find("shayzien_criminal_3"), find("shayzien_criminal_4"))
     val bosses = listOf(find("shayzien_criminal_boss_1_fighting"), find("shayzien_criminal_boss_2_fighting"))
 }
 
-internal object GangObjs : ObjReferences() {
+object GangObjs : ObjReferences() {
     val intelligence = find("shayzien_gang_intelligence")
     val manual = find("shayzien_crime_reward")
     val bones = find("bones")
@@ -348,11 +348,11 @@ internal object GangObjs : ObjReferences() {
     fun byName(name: String): ObjType = main.getValue(name)
 }
 
-internal object GangVarbits : VarBitReferences() {
+object GangVarbits : VarBitReferences() {
     /** Set once the player has offered Ginea their help ("Can I help?"). */
     val met = find("zeah_shayzien_metcrimefighter")
 }
 
-internal object GangTimers : TimerReferences() {
+object GangTimers : TimerReferences() {
     val meeting = find("intel_gathering_meeting")
 }
