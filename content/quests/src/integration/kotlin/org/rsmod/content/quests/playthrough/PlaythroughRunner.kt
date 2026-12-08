@@ -14,6 +14,7 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.inv.HeldOpScript
@@ -291,6 +292,9 @@ class PlaythroughRunner(
      * and the player uses the totem again).
      */
     private var lastRedoable: PlaythroughStep? = null
+
+    /** The last plain door an "Open" left shut (evidence for a later "can't reach"). */
+    private var shutDoor: String? = null
 
     private var stepIndex = 0
     private var currentStep: PlaythroughStep? = null
@@ -1720,6 +1724,16 @@ class PlaythroughRunner(
         drive(step.options, step.expectDialogue, closeAt = step.closeAt) {
             "loc ${type.internalName ?: type.id} at ${loc.coords}: op trigger bound=$bound"
         }
+        // A plain door still shut after its op (the click never reached it): kept for the next
+        // "can't reach" failure, which is where it shows.
+        if (type.contentGroup == content.closed_single_door.id) {
+            val zone = CoordGrid(loc.coords.x and 7.inv(), loc.coords.z and 7.inv(), loc.coords.level)
+            val stillShut = scope.findLocs(zone).any { it.coords == loc.coords && it.id == loc.id && it.shapeId == loc.shapeId }
+            if (stillShut) {
+                shutDoor = "step $stepIndex '${step.op}' left ${type.internalName} at ${loc.coords} shut (${reachDump()}; player ${player.coords}, last tick: ${scope.client.filterIsInstance<MessageGame>().map { it.message }})"
+                log("step $stepIndex", shutDoor!!)
+            }
+        }
     }
 
     /**
@@ -2385,7 +2399,7 @@ class PlaythroughRunner(
             return
         }
         if (expectDialogue && !sawDialogue) {
-            val reach = if (seen.any { "can't reach" in it }) "; ${reachDump()}" else ""
+            val reach = if (seen.any { "can't reach" in it }) "; ${reachDump()}${shutDoor?.let { "; earlier: $it" } ?: ""}" else ""
             fail(
                 "dialogue never opened; ${diagnosis()}; messages: ${seen.takeLast(LINES_SHOWN)}$reach"
             )
