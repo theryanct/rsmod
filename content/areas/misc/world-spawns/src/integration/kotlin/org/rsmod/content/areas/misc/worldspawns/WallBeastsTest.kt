@@ -33,7 +33,7 @@ class WallBeastsTest {
         runGameTest(WallBeasts::class) {
             val hole = spawnNpc(HOLE, npcTypes.values.first { it.internalName == "swamp_wallbeast" })
             val helmet = objTypes.values.first { it.internalName == "wallbeast_spike_helmet" }
-            player.worn[Wearpos.Hat.slot] = InvObj(helmet.id, 1)
+            player.worn[Wearpos.Hat.slot] = InvObj(helmet, 1)
             player.setCurrentLevel(stats.hitpoints, 99)
             player.placeAt(HOLE.translate(1, 0))
             advance(ticks = 3)

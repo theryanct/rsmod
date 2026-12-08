@@ -69,11 +69,15 @@ constructor(
         }
     }
 
-    private fun frontsOf(hole: CoordGrid): List<CoordGrid> =
-        fronts.getOrPut(hole) {
+    /** Cached once non-empty: an unloaded zone reads fully blocked (-1) and must not stick. */
+    private fun frontsOf(hole: CoordGrid): List<CoordGrid> {
+        fronts[hole]?.let { return it }
+        val open =
             listOf(hole.translate(0, 1), hole.translate(0, -1), hole.translate(1, 0), hole.translate(-1, 0))
                 .filter { collision[it.x, it.z, it.level] and CollisionFlag.BLOCK_WALK == 0 }
-        }
+        if (open.isNotEmpty()) fronts[hole] = open
+        return open
+    }
 
     private fun hasHelmet(player: Player): Boolean {
         val hat = player.worn[Wearpos.Hat.slot]?.let { objTypes[it] } ?: return false
