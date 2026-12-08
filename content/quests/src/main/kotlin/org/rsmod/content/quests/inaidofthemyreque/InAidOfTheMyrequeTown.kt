@@ -137,7 +137,13 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         if (!yesNo("Lighting the furnace", "If the player does not have the items to light the furnace:", has)) return
         vars[TownVarBits.furnace] = 3
         advance(FURNACE_LIT)
-        runQuestSection(null, dialogue, "At Castle Drakan")
+        val cutscene =
+            mapOf(
+                "Vanstrom Klause" to npcTypes[TownNpcs.vanstrom],
+                "Gadderanks" to npcTypes[TownNpcs.gadderanks],
+                "Gabriela" to npcTypes[TownNpcs.gabriela],
+            )
+        runQuestSection(null, dialogue, "At Castle Drakan", speakers = cutscene)
         advance(GADDERANKS_ARRIVED)
     }
 
@@ -166,6 +172,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
 
 internal object TownNpcs : NpcReferences() {
     val cornelius = find("burgh_potential_bank_teller")
+    val vanstrom = find("myq3_vanstrom_klause_human")
+    val gadderanks = find("burgh_gadderanks_cutscene")
+    val gabriela = find("burgh_bed_man_wife")
 }
 
 internal object TownLocs : LocReferences() {
