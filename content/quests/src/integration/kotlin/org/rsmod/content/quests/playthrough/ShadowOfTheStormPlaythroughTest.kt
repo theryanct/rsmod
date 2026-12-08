@@ -5,9 +5,12 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.golem.TheGolem
 import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
 import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
+import org.rsmod.content.skills.crafting.Crafting
 
 /**
  * Shadow of the Storm, one step per OSRS Wiki Quick guide step: Father Reen, Father Badden,
@@ -27,7 +30,15 @@ class ShadowOfTheStormPlaythroughTest {
     @Test
     fun GameTestState.`shadow of the storm playthrough`() =
         runPlaythrough(
-            playthrough(SHADOW_OF_THE_STORM, ShadowOfTheStorm::class) {
+            // TheGolem: the portal and the golem's head (GolemHooks); TempSpawnsScript: the throne
+            // room cast's kills (onKilled); Crafting: the furnace use the sigil smelt answers.
+            playthrough(
+                SHADOW_OF_THE_STORM,
+                ShadowOfTheStorm::class,
+                TheGolem::class,
+                TempSpawnsScript::class,
+                Crafting::class,
+            ) {
                 completeOtherQuest(DEMON_SLAYER)
                 completeOtherQuest(THE_GOLEM)
                 setLevel("crafting", 30)
