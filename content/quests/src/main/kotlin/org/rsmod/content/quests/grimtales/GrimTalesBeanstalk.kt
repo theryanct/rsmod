@@ -78,7 +78,7 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(GrimTales::class.java, "grimtales") }
     // transient: Glod despawns on logout; climbing again respawns him while grim_giant_dead is 0.
-    private val glods = HashMap<Int, Npc>()
+    private val glods = HashMap<Long, Npc>()
     // transient: per-fight flags of a live Glod; a respawned Glod starts a fresh fight.
     private val boosted = HashSet<Npc>()
 
@@ -245,7 +245,7 @@ constructor(
     /* Glod */
 
     private fun spawnGlod(player: Player) {
-        val key = player.uid.packed
+        val key = player.userId
         if (glods[key]?.isSlotAssigned == true) return
         val glod = Npc(npcTypes[GtbNpcs.glod], GLOD_SPAWN)
         npcRepo.add(glod, GLOD_TICKS)
@@ -254,7 +254,7 @@ constructor(
     }
 
     private fun despawnGlod(player: Player) {
-        val glod = glods.remove(player.uid.packed) ?: return
+        val glod = glods.remove(player.userId) ?: return
         boosted.remove(glod)
         if (glod.isSlotAssigned) npcRepo.del(glod, Int.MAX_VALUE)
     }
@@ -313,7 +313,7 @@ constructor(
         boosted.remove(event.npc)
         val player = event.hero
         if (player.questState(GRIM_TALES) != STALK) return
-        glods.remove(player.uid.packed)
+        glods.remove(player.userId)
         VarPlayerIntMapSetter.set(player, GtbVarBits.giant_dead, 1)
         val at = event.npc.coords
         for ((obj, count) in GLOD_DROPS()) objRepo.add(obj, at, DROP_TICKS, receiver = player, count = count)

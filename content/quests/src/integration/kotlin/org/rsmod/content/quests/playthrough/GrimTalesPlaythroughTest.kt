@@ -1,14 +1,18 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.grimtales.GrimTales
 import org.rsmod.content.quests.grimtales.GrimTales.Companion.GRIM_TALES
 import org.rsmod.content.quests.grimtales.GrimTalesBeanstalk
 import org.rsmod.content.quests.grimtales.GrimTalesPendant
 import org.rsmod.content.quests.grimtales.GrimTalesTower
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 
 /**
  * Grim Tales (OSRS Wiki walkthrough; Quest Helper GrimTales). Part 1: Sylas, Grimgnash's bedtime
@@ -90,6 +94,7 @@ class GrimTalesPlaythroughTest {
 
     @Test
     fun GameTestState.`parts 3 and 4 the pendant, the helmet, the beans, glod and the stalk`() {
+        var world: GameTestScope? = null
         runPlaythrough(
             playthrough(GRIM_TALES, GrimTales::class, GrimTalesTower::class, GrimTalesPendant::class, GrimTalesBeanstalk::class) {
                 setVarbit("grim_quest", GrimTales.ITEMS)
@@ -163,8 +168,16 @@ class GrimTalesPlaythroughTest {
                 locOp("grim_beanstalk_multi", "Climb", near = MOUND, radius = 2)
                 expectNear(GrimTalesBeanstalk.CLOUD_LANDING, radius = 3)
                 expectNpc("grim_glod", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
-                // His first swing calls on the gods for Attack and Strength (Transcript).
-                idle(12)
+                // His first swing calls on the gods for Attack and Strength (Transcript). Playthroughs
+                // load no npc combat, so the swing's hit event (NvPCombat's) is published here.
+                server("glod swings at the player") { player ->
+                    val scope = world!!
+                    val glod =
+                        scope.npcRepo.findAll(ZoneKey.from(GrimTalesBeanstalk.GLOD_SPAWN), 2).first {
+                            it.type.internalName == "grim_glod"
+                        }
+                    scope.eventBus.publish(NpcAttackHitEvent(glod, player, HitType.Melee, 0))
+                }
                 expectMessage("Glod appears to have more Strength and Attack power than before!")
                 killSpawned("grim_glod", near = GrimTalesBeanstalk.GLOD_SPAWN, radius = 10)
                 expectVarbit("grim_giant_dead", 1)
@@ -187,7 +200,9 @@ class GrimTalesPlaythroughTest {
                 expectState(GrimTales.COMPLETE)
                 expectCarrying("grim_wear_helmet")
             }
-        )
+        ) {
+            world = this
+        }
     }
 
     private companion object {

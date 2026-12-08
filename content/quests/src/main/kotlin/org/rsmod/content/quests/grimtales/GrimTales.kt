@@ -2,8 +2,6 @@ package org.rsmod.content.quests.grimtales
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.diaries.AchievementDiaries
-import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseAgilityLvl
@@ -12,7 +10,6 @@ import org.rsmod.api.player.stat.baseHerbloreLvl
 import org.rsmod.api.player.stat.baseThievingLvl
 import org.rsmod.api.player.stat.baseWoodcuttingLvl
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.advanced.onWearposChange
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -32,7 +29,6 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -59,7 +55,6 @@ constructor(
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
-    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(GrimTales::class.java, "grimtales") }
 
@@ -90,15 +85,6 @@ constructor(
             onOpNpcU(GtNpcs.sylas, obj) { questTalk(it.npc, GtNpcs.sylas) }
         }
         onLocOpLabel(locTypes, GtLocs.feathers, "Take") { takeFeather() }
-        onWearposChange { if (objType.id == GtObjs.dwarven_helmet.id) helmetWorn(player) }
-    }
-
-    /** Falador Hard: "Equip a dwarven helmet within the dwarven mines." (QH zone 3011-3069 x 9730-9856). */
-    private fun helmetWorn(player: Player) {
-        val c = player.coords
-        if (c.level != 0 || c.x !in 3011..3069 || c.z !in 9730..9856) return
-        if (GtObjs.dwarven_helmet !in player.worn) return
-        diaries.complete(player, DiaryTask.FaladorDwarvenHelmet)
     }
 
     private val ProtectedAccess.state: Int

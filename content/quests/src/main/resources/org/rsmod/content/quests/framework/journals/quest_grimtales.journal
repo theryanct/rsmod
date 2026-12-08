@@ -12,19 +12,19 @@ req	Level 52 Herblore
 req	Level 58 Thieving
 req	Level 59 Agility
 req	Level 71 Woodcutting
-step	1	-	Quick guide step 1
+step	1	0	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Sylas</col> by the POH portal in Taverley.</col>
-step	2	-	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<col=000080>Talk to <col=800000>Grimgnash the griffin</col> on the NE side of <col=800000>White Wolf Mountain</col> (see map).</col>
-step	3	-	Quick guide step 3
+step	3	10	Quick guide step 3
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
 line	
 line	<col=000080>Steal a feather from next to his nest.</col>
-step	4	-	Quick guide step 4
+step	4	10	Quick guide step 4
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -32,7 +32,7 @@ line
 line	<str>Steal a feather from next to his nest.</str>
 line	
 line	<col=000080>Return to Sylas and give him the feather.</col>
-step	5	-	Quick guide step 5
+step	5	10	Quick guide step 5
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -42,7 +42,7 @@ line
 line	<str>Return to Sylas and give him the feather.</str>
 line	
 line	<col=000080>Go to the stone tower south of the <col=800000>Mind Altar</col>.</col>
-step	6	-	Quick guide step 6
+step	6	10	Quick guide step 6
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -54,7 +54,7 @@ line
 line	<str>Go to the stone tower south of the Mind Altar.</str>
 line	
 line	<col=000080>Climb over the crumbling wall on the East side (58 Thieving)</col>
-step	7	-	Quick guide step 7
+step	7	10	Quick guide step 7
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -68,7 +68,7 @@ line
 line	<str>Climb over the crumbling wall on the East side (58 Thieving)</str>
 line	
 line	<col=000080>Talk-into to the drain pipe. Then talk into it again</col>
-step	8	-	Quick guide step 8
+step	8	10	Quick guide step 8
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -84,7 +84,7 @@ line
 line	<str>Talk-into to the drain pipe. Then talk into it again</str>
 line	
 line	<col=000080>Climb the beard and talk to <col=800000>Rupert the Beard</col>. (59 Agility)</col>
-step	9	-	Quick guide step 9
+step	9	10	Quick guide step 9
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -102,7 +102,7 @@ line
 line	<str>Climb the beard and talk to Rupert the Beard. (59 Agility)</str>
 line	
 line	<col=000080>Climb down the beard and talk to <col=800000>Miazrqa</col> behind the tower.</col>
-step	10	-	Quick guide step 10
+step	10	10	Quick guide step 10
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -122,7 +122,7 @@ line
 line	<str>Climb down the beard and talk to Miazrqa behind the tower.</str>
 line	
 line	<col=000080>Enter the basement of the <col=800000>witch's house</col> next to the POH portal in Taverley.</col>
-step	11	-	Quick guide step 11
+step	11	10	Quick guide step 11
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -144,7 +144,7 @@ line
 line	<str>Enter the basement of the witch's house next to the POH portal in Taverley.</str>
 line	
 line	<col=000080>Go to the piano on the southern wall, play the notes E-F-E-D-C on the right side (upper), then A-E-G-A on the left side (lower).</col>
-step	12	-	Quick guide step 12
+step	12	10	Quick guide step 12
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -168,7 +168,7 @@ line
 line	<str>Go to the piano on the southern wall, play the notes E-F-E-D-C on the right side (upper), then A-E-G-A on the left side (lower).</str>
 line	
 line	<col=000080>Search the piano.</col>
-step	13	-	Quick guide step 13
+step	13	10	Quick guide step 13
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -194,7 +194,7 @@ line
 line	<str>Search the piano.</str>
 line	
 line	<col=000080>Add the <col=800000>Shrunk ogleroot</col> to your unfinished potions (52 Herblore).</col>
-step	14	-	Quick guide step 14
+step	14	10	Quick guide step 14
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -222,7 +222,7 @@ line
 line	<str>Add the Shrunk ogleroot to your unfinished potions (52 Herblore).</str>
 line	
 line	<col=000080>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</col>
-step	15	-	Quick guide step 15
+step	15	10	Quick guide step 15
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -252,7 +252,7 @@ line
 line	<str>Go through the south door on uk=0 and drink a shrinking potion by the mouse hole.</str>
 line	
 line	<col=000080>Climb up the nails to the north-east.</col>
-step	16	-	Quick guide step 16
+step	16	10	Quick guide step 16
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -284,7 +284,7 @@ line
 line	<str>Climb up the nails to the north-east.</str>
 line	
 line	<col=000080>Climb up the nails to the south-west.</col>
-step	17	-	Quick guide step 17
+step	17	10	Quick guide step 17
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -318,7 +318,7 @@ line
 line	<str>Climb up the nails to the south-west.</str>
 line	
 line	<col=000080>Climb up the nails to the south.</col>
-step	18	-	Quick guide step 18
+step	18	10	Quick guide step 18
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -354,7 +354,7 @@ line
 line	<str>Climb up the nails to the south.</str>
 line	
 line	<col=000080>Climb down the nails to the north-east.</col>
-step	19	-	Quick guide step 19
+step	19	10	Quick guide step 19
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -392,7 +392,7 @@ line
 line	<str>Climb down the nails to the north-east.</str>
 line	
 line	<col=000080>Climb up the nails to the north-east.</col>
-step	20	-	Quick guide step 20
+step	20	10	Quick guide step 20
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -432,7 +432,7 @@ line
 line	<str>Climb up the nails to the north-east.</str>
 line	
 line	<col=000080>Take the pendant.</col>
-step	21	-	Quick guide step 21
+step	21	10	Quick guide step 21
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -474,7 +474,7 @@ line
 line	<str>Take the pendant.</str>
 line	
 line	<col=000080>Travel back to the tower and give the pendant to <col=800000>Miazrqa</col>.</col>
-step	22	-	Quick guide step 22
+step	22	10	Quick guide step 22
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -518,7 +518,7 @@ line
 line	<str>Travel back to the tower and give the pendant to Miazrqa.</str>
 line	
 line	<col=000080>Talk to <col=800000>Rupert</col>.</col>
-step	23	-	Quick guide step 23
+step	23	10	Quick guide step 23
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -564,7 +564,7 @@ line
 line	<str>Talk to Rupert.</str>
 line	
 line	<col=000080>Optional: You can talk to Miazrqa and Rupert again to unlock extra humorous dialogue.</col>
-step	24	-	Quick guide step 24
+step	24	10	Quick guide step 24
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -612,7 +612,7 @@ line
 line	<str>Optional: You can talk to Miazrqa and Rupert again to unlock extra humorous dialogue.</str>
 line	
 line	<col=000080>Give Rupert's helmet to <col=800000>Sylas</col>.</col>
-step	25	-	Quick guide step 25
+step	25	20	Quick guide step 25
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -662,7 +662,7 @@ line
 line	<str>Give Rupert's helmet to Sylas.</str>
 line	
 line	<col=000080>Plant and water the beans in the plot south-west of the Taverley tree patch (45 Farming).</col>
-step	26	-	Quick guide step 26
+step	26	30	Quick guide step 26
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -714,7 +714,7 @@ line
 line	<str>Plant and water the beans in the plot south-west of the Taverley tree patch (45 Farming).</str>
 line	
 line	<col=000080>Climb up the beanstalk (59 Agility). You cannot climb with a follower/pet, even if it's in your inventory.</col>
-step	27	-	Quick guide step 27
+step	27	30	Quick guide step 27
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -768,7 +768,7 @@ line
 line	<str>Climb up the beanstalk (59 Agility). You cannot climb with a follower/pet, even if it's in your inventory.</str>
 line	
 line	<col=000080>Defeat <col=800000>Glod</col> and pick up the <col=800000>golden goblin</col>.</col>
-step	28	-	Quick guide step 28
+step	28	30	Quick guide step 28
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -824,7 +824,7 @@ line
 line	<str>Defeat Glod and pick up the golden goblin.</str>
 line	
 line	<col=000080>Talk to Sylas.</col>
-step	29	-	Quick guide step 29
+step	29	40	Quick guide step 29
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
@@ -882,7 +882,7 @@ line
 line	<str>Talk to Sylas.</str>
 line	
 line	<col=000080>Use a shrinking potion on the beanstalk then chop it down (71 Woodcutting). Be careful not to drink it!</col>
-step	30	-	Quick guide step 30
+step	30	50	Quick guide step 30
 line	<str>Talk to Sylas by the POH portal in Taverley.</str>
 line	
 line	<str>Talk to Grimgnash the griffin on the NE side of White Wolf Mountain (see map).</str>
