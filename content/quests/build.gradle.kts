@@ -60,6 +60,7 @@ dependencies {
     integrationImplementation(projects.content.skills.agility)
     // FaladorDiaryHardTest: the Rogues' Den lobby wall safe.
     integrationImplementation(projects.content.minigames.roguesDen)
+    integrationImplementation(projects.content.minigames.teamRewards)
     // Fairytale II: the magic essence is made through the real herblore scripts.
     integrationImplementation(projects.content.skills.herblore)
     // Remote Slayer: the gem, the masters and the rewards through the real scripts.
