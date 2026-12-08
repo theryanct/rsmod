@@ -361,7 +361,7 @@ internal object FarmingData {
                     checkOverride = 13,
                     stumpOverride = 28,
                     regrowMinutes = 0,
-                    payment = "potato_cactus",
+                    payment = "cactus_potato",
                     paymentCount = 8,
                 )
             )
