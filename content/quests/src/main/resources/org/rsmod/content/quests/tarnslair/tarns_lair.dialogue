@@ -1,0 +1,9 @@
+# Generated from the OSRS Wiki page "Transcript:Lair of Tarn Razorlor" by tools/quests/transcript_to_dialogue.py
+0	section	Attempting to enter Tarn's room without 40 Slayer
+0	section	Upon entering Tarn's room
+1	line	Tarn	Who? How did you get here? Never mind. I'll deal with you myself!
+0	section	Upon defeating mutant Tarn
+1	line	Mutant tarn	Ha! I can't be slain that easily, fool!
+0	section	Upon killing ghost Tarn
+1	box	Killing Tarn Razorlor has greatly improved your Slayer knowledge. You gain 5000 Slayer XP.
+0	section	Taking Tarn's diary
