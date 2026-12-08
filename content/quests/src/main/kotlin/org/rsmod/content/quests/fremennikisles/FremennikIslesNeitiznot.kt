@@ -583,7 +583,8 @@ constructor(
     private fun ProtectedAccess.ropes(): Int = invTotal(inv, FrisNeitObjs.rope)
 
     private suspend fun ProtectedAccess.talkMawnisTasks(npc: Npc) {
-        if (state >= GEAR && hasYakHide()) {
+        // Mawnis cures only while the armour is being made; Thakkrad cures for good.
+        if (state == GEAR && hasYakHide()) {
             cure(npc)
             return
         }

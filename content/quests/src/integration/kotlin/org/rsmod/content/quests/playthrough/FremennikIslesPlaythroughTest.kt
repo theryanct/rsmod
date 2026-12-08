@@ -339,7 +339,11 @@ class FremennikIslesPlaythroughTest {
             expectNotCarrying("yak_hide")
             expectNotCarrying("coins")
             give("yak_hide_armour_body")
-            talk("fris_r_burgher", at = MAWNIS)
+            talk(
+                "fris_r_burgher",
+                at = MAWNIS,
+                options = listOf("No, thanks. I'll be off then."),
+            )
             expectState(Stage.GEAR)
             give("yak_hide_armour_greaves")
             talk("fris_r_burgher", at = MAWNIS)
