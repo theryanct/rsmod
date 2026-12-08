@@ -57,8 +57,21 @@ public sealed interface NpcAttackChoice {
 public object NpcAttackChoosers {
     private val choosers = HashMap<String, (Npc, Player) -> NpcAttackChoice?>()
 
-    public fun register(npc: String, chooser: (npc: Npc, target: Player) -> NpcAttackChoice?) {
+    /** Choosers asked only when the npc can attack (see [register]). */
+    private val onlyWhenReady = HashSet<String>()
+
+    /**
+     * Registers [npc]'s chooser. It is asked every tick of the combat op (stateless choosers set
+     * their reach there, Obor). [onlyWhenReady]: asked only when the npc's attack delay is up, for
+     * a chooser whose every call spends state (Zulrah's rotation).
+     */
+    public fun register(
+        npc: String,
+        onlyWhenReady: Boolean = false,
+        chooser: (npc: Npc, target: Player) -> NpcAttackChoice?,
+    ) {
         choosers[npc] = chooser
+        if (onlyWhenReady) this.onlyWhenReady += npc else this.onlyWhenReady -= npc
     }
 
     /**
@@ -72,8 +85,8 @@ public object NpcAttackChoosers {
         return npc.coords.level == target.coords.level && dx + dz == 1
     }
 
-    /** Whether [npc]'s type has a chooser. */
-    internal fun has(npc: Npc): Boolean = npc.type.internalName?.let { it in choosers } == true
+    /** Whether [npc]'s chooser is asked only when it can attack. */
+    internal fun onlyWhenReady(npc: Npc): Boolean = npc.type.internalName?.let { it in onlyWhenReady } == true
 
     internal fun choose(npc: Npc, target: Player): NpcAttackChoice? {
         val name = npc.type.internalName ?: return null

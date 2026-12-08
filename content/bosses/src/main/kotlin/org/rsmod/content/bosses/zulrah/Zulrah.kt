@@ -112,7 +112,7 @@ constructor(
     private fun estimate(key: String): Int = (estimates.getValue(key) as Number).toInt()
 
     override fun ScriptContext.startup() {
-        NpcAttackChoosers.register(RANGED) { npc, target -> choose(npc, target) }
+        NpcAttackChoosers.register(RANGED, onlyWhenReady = true) { npc, target -> choose(npc, target) }
         onNpcQueueWithArgs<Unit>(ZulrahQueues.tick) { tick(npc) }
         for (type in listOf(ZulrahNpcs.ranged, ZulrahNpcs.melee, ZulrahNpcs.magic)) {
             onModifyNpcHit(type) { cap(hit) }

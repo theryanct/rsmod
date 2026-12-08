@@ -88,8 +88,16 @@ class ZulrahFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
             val boss = setUp(rotation = 0)
             boss.hitpoints = 1
-            player.opNpc2(boss)
-            advanceUntil({ scales(deps) > 0 }, timeoutTicks = 30) { "no scales: ${state(boss)}" }
+            // She dives between phases (ops hidden): the player clicks her again once she is up.
+            repeat(KILL_TICKS) {
+                if (scales(deps) > 0) return@repeat
+                boss.hitpoints = minOf(boss.hitpoints, 1)
+                // Her hits and venom are not under test here: keep the player up.
+                player.setCurrentLevel(stats.hitpoints, 99)
+                if (player.interaction == null && boss.isSlotAssigned && boss.hitpoints > 0) player.opNpc2(boss)
+                advance(ticks = 1)
+            }
+            check(scales(deps) > 0) { "no scales: ${state(boss)}" }
             check(locTypeNear(deps, "snakeboss_exit")) { "no Zul-andra teleport near ${player.coords}" }
         }
 
@@ -152,6 +160,8 @@ class ZulrahFightTest {
     }
 
     private companion object {
+        /** A kill at 1 hp, through her dives (the opening alone is 4 barrages and a dive). */
+        const val KILL_TICKS = 90
         /** Her middle spot (south-west tile). */
         val MIDDLE = CoordGrid(2266, 3072, 0)
         /** Just south of her footprint, in melee reach. */
