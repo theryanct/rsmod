@@ -27,16 +27,18 @@ internal object FarmingData {
         Belladonna("belladonna patch", 0),
         Mushroom("mushroom patch", 0),
         SpiritTree("spirit tree patch", 0),
+        /** Wiki "Celastrus tree": bark harvested with an axe, no regrowth; then chop and clear. */
+        Celastrus("celastrus patch", 0),
     }
 
     /** Trees chopped for logs (health check, stump that regrows). */
     val woodKinds = setOf(Kind.Tree, Kind.Hardwood, Kind.SpiritTree)
 
     /** Kinds planted from a sapling with a spade. */
-    val saplingKinds = setOf(Kind.Tree, Kind.FruitTree, Kind.Hardwood, Kind.SpiritTree)
+    val saplingKinds = setOf(Kind.Tree, Kind.FruitTree, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus)
 
     /** PR3 kinds: health check when grown, then fruit/berries that regrow. */
-    val fruitKinds = setOf(Kind.FruitTree, Kind.Bush, Kind.Cactus)
+    val fruitKinds = setOf(Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Celastrus)
 
     class Crop(
         val key: String,
@@ -331,6 +333,37 @@ internal object FarmingData {
                 tree("maple", 45, 45.0, 3403.4, 8, 24, 45, 100.0),
                 tree("yew", 60, 81.0, 7069.9, 10, 35, 60, 175.0),
                 tree("magic", 75, 145.5, 13768.3, 12, 48, 75, 250.0, "plantpot_magic_tree_sapling"),
+            ) +
+            // Wiki "Celastrus tree" / "Special patches": level 85, 204 planting xp (the patch
+            // table; the tree infobox says 200), 14,130 check-health, 23.5 per bark, 5 x 160 min,
+            // at least 3 bark (no regrowth), 8 potato cacti to protect. Stage values: the
+            // farming_celastrus_patch_1 multiloc (farming_transmit_l): 8 seedling, 9-12 growing,
+            // 13 check-health, 14/15/16 = 3/2/1 bark, 17 empty (Chop), 28 stump.
+            listOf(
+                Crop(
+                    key = "celastrus",
+                    kind = Kind.Celastrus,
+                    seed = "plantpot_celastrus_tree_sapling",
+                    seedsPer = 1,
+                    produce = "celastrus_wood",
+                    level = 85,
+                    plantXp = 204.0,
+                    harvestXp = 23.5,
+                    cycles = 5,
+                    minutesPerCycle = 160,
+                    seedValue = 8,
+                    save1 = 0.0,
+                    save99 = 0.0,
+                    checkXp = 14_130.0,
+                    grownOverride = CELASTRUS_EMPTY,
+                    fruitValue = CELASTRUS_ONE_BARK,
+                    maxFruit = 3,
+                    checkOverride = 13,
+                    stumpOverride = 28,
+                    regrowMinutes = 0,
+                    payment = "cactus_potato",
+                    paymentCount = 8,
+                )
             )
 
     /** farming_pr3.tsv: fruit trees and bushes (tools/skills/farming_pr3.py). */
@@ -446,8 +479,12 @@ internal object FarmingData {
             Bin("${key}_bin", "farming_compost_bin_$bin", "farming_transmit_e"),
         )
 
-    private fun single(key: String, centre: CoordGrid, kind: Kind, loc: String) =
-        Area(key, centre, listOf(Patch(key, kind, loc, "farming_transmit_a")))
+    private fun single(key: String, centre: CoordGrid, kind: Kind, loc: String, transmit: String = "farming_transmit_a") =
+        Area(key, centre, listOf(Patch(key, kind, loc, transmit)))
+
+    /** Celastrus bark stages count down: 3 bark at 14, 2 at 15, 1 at [CELASTRUS_ONE_BARK]. */
+    const val CELASTRUS_ONE_BARK = 16
+    const val CELASTRUS_EMPTY = 17
 
     val areas: List<Area> =
         listOf(
@@ -464,6 +501,14 @@ internal object FarmingData {
             single("hops_seers", CoordGrid(2811, 3337), Kind.Hops, "farming_hops_patch_2"),
             single("hops_lumbridge", CoordGrid(3229, 3315), Kind.Hops, "farming_hops_patch_3"),
             single("hops_mcgrubor", CoordGrid(2666, 3525), Kind.Hops, "farming_hops_patch_4"),
+            // The Farming Guild's advanced tier (map 1243,3749; varps 65598-65599).
+            single(
+                "celastrus_guild",
+                CoordGrid(1243, 3749),
+                Kind.Celastrus,
+                "farming_celastrus_patch_1",
+                "farming_transmit_l",
+            ),
         )
 
     /**
