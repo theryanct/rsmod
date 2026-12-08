@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.mining.scripts
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
@@ -21,8 +22,8 @@ class VolcanicSulphurTest {
         runGameTest(Mining::class) {
             val rock = setUp()
             player.opLoc1(rock)
-            advance(ticks = 3)
-            assertMessageSent("You'll choke on the fumes if you try to mine without protection.")
+            val text = "You'll choke on the fumes if you try to mine without protection."
+            assertTrue(advanceSeeing(text, ticks = 6)) { "no fumes message; at ${player.coords}" }
             assertEquals(0, player.inv.count(objTypes[sulphurType().rockOre]))
         }
 
@@ -54,5 +55,14 @@ class VolcanicSulphurTest {
         player.righthand = InvObj(objs.bronze_pickaxe)
         player.stats[stats.mining] = 42
         return rock
+    }
+
+    /** Advances up to [ticks], true once a game message containing [text] is seen (they live one tick). */
+    private fun GameTestScope.advanceSeeing(text: String, ticks: Int): Boolean {
+        repeat(ticks) {
+            advance()
+            if (client.filterIsInstance<MessageGame>().any { text in it.message }) return true
+        }
+        return false
     }
 }

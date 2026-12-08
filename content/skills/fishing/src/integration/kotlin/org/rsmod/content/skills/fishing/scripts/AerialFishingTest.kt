@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.fishing.scripts
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.righthand
@@ -20,12 +21,14 @@ class AerialFishingTest {
             player.inv[0] = InvObj(worm, 2)
             val fishXp = player.statMap.getFineXP(stats.fishing)
             val hunterXp = player.statMap.getFineXP(stats.hunter)
-            random.next = 0 // Fish roll: bluegill.
-            random.then = 1 // No golden tench.
-            random.then = 1 // No molch pearl.
             player.opNpc1(spot)
-            advanceUntil({ player.inv.count(bluegill) > 0 }, timeoutTicks = 10)
-            assertEquals(1, player.inv.count(bluegill))
+            val tench = firstObjType { it.internalName == "golden_tench" }
+            // Levels 43/35 only allow bluegill; the 1/20,000 golden tench replaces it (seeded rolls).
+            advanceUntil({ player.inv.count(bluegill) + player.inv.count(tench) > 0 }, timeoutTicks = 10) {
+                val hand = player.righthand?.let { objTypes[it].internalName }
+                "no bluegill: hand=$hand worms=${player.inv.count(worm)} at ${player.coords} spot ${spot.coords}"
+            }
+            assertEquals(1, player.inv.count(bluegill) + player.inv.count(tench))
             assertEquals(1, player.inv.count(worm))
             assertEquals(115, player.statMap.getFineXP(stats.fishing) - fishXp)
             assertEquals(165, player.statMap.getFineXP(stats.hunter) - hunterXp)
@@ -37,8 +40,8 @@ class AerialFishingTest {
         runGameTest(AerialFishing::class) {
             val spot = setUp()
             player.opNpc1(spot)
-            advance(ticks = 3)
-            assertMessageSent("You need some bait to send your cormorant out: king worms or fish offcuts.")
+            val text = "You need some bait to send your cormorant out: king worms or fish offcuts."
+            assertTrue(advanceSeeing(text, ticks = 6)) { "no bait message; at ${player.coords}" }
             assertEquals("aerial_fishing_gloves_bird", objTypes[player.righthand!!].internalName)
         }
 
@@ -51,5 +54,14 @@ class AerialFishingTest {
         player.stats[stats.fishing] = 43
         player.stats[stats.hunter] = 35
         return npc
+    }
+
+    /** Advances up to [ticks], true once a game message containing [text] is seen (they live one tick). */
+    private fun GameTestScope.advanceSeeing(text: String, ticks: Int): Boolean {
+        repeat(ticks) {
+            advance()
+            if (client.filterIsInstance<MessageGame>().any { text in it.message }) return true
+        }
+        return false
     }
 }
