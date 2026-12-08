@@ -76,19 +76,20 @@ class MotherlodeUpperTest {
 
     @Test
     fun GameTestState.`the upper hopper refuses without its unlock`() =
-        runGameTest(Motherlode::class) { assertEquals(1, upperDeposit(FLAG_UPPER)) }
+        runGameTest(Motherlode::class) { assertEquals(1, upperDeposit(cacheTypes, FLAG_UPPER)) }
 
     @Test
     fun GameTestState.`the upper hopper takes pay-dirt once unlocked`() =
-        runGameTest(Motherlode::class) { assertEquals(0, upperDeposit(FLAG_UPPER or FLAG_HOPPER)) }
+        runGameTest(Motherlode::class) {
+            assertEquals(0, upperDeposit(cacheTypes, FLAG_UPPER or FLAG_HOPPER))
+        }
 
     /** One pay-dirt used on the upper hopper with [flags]: the pay-dirt left in the inventory. */
-    private fun GameTestScope.upperDeposit(flags: Int): Int {
+    private fun GameTestScope.upperDeposit(types: TypeListMap, flags: Int): Int {
         setUp(mining = 60, at = UPPER_HOPPER.translate(1, 0))
-        setFlags(cacheTypes, flags)
-        val paydirt = cacheTypes.objs.values.first { it.internalName == "paydirt" }
-        val hopperType =
-            cacheTypes.locs.types.values.first { it.internalName == "motherlode_hopper" }
+        setFlags(types, flags)
+        val paydirt = types.objs.values.first { it.internalName == "paydirt" }
+        val hopperType = types.locs.types.values.first { it.internalName == "motherlode_hopper" }
         player.inv[0] = InvObj(paydirt, 1)
         advance(ticks = 1)
         val hopper = placeMapLoc(UPPER_HOPPER, hopperType)
