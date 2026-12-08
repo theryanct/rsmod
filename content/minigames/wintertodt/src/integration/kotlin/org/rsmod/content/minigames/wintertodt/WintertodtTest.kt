@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.interact.HeldUInteractions
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
@@ -58,6 +59,29 @@ class WintertodtTest {
             waitFor("brazier lit", 20) { player.statMap.getFineXP(stats.firemaking) > xp }
             assertEquals(3600, player.statMap.getFineXP(stats.firemaking) - xp) // 6 x 60 = 360 xp.
             assertTrue(locExists(SW_BRAZIER, locType("wint_brazier_lit"))) { "brazier not lit" }
+        }
+
+    /** Ryan 2026-12-08: 0 warmth still kills, but it is a safe death that keeps every item. */
+    @Test
+    fun GameTestState.`freezing at 0 warmth is a safe death that keeps every item`() =
+        runGameTest(WintertodtScript::class) {
+            allocArea()
+            level(stats.firemaking, 60)
+            level(stats.hitpoints, 99)
+            val door = door()
+            player.teleport(OUTSIDE)
+            player.opLoc1(door)
+            advanceUntil({ player.coords.z >= PRISON_SOUTH }, timeoutTicks = 12)
+            player.clearInv()
+            player.inv[0] = InvObj(obj("tinderbox"))
+            player.inv[1] = InvObj(obj("coins"), 500)
+            advance(ticks = 105) // The round starts; the cold hits outside the safe area.
+            player.teleport(SW_BRAZIER.translate(3, 1))
+            VarPlayerIntMapSetter.set(player, WintVarBits.warmth, 10) // 1%: the next cold hit takes it to 0.
+            waitFor("frozen to death", 150) { player.coords.z < PRISON_SOUTH - 50 || player.coords.x !in 1600..1660 }
+            advance(ticks = 8)
+            assertEquals(obj("tinderbox").id, player.inv[0]?.id) { "inv=${player.inv.filterNotNull()}" }
+            assertEquals(500, player.inv.count(obj("coins"))) { "inv=${player.inv.filterNotNull()}" }
         }
 
     @Test

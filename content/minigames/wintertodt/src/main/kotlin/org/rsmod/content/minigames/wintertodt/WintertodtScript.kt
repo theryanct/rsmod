@@ -74,8 +74,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Bruma roots: Chop (axe; 0.3 x Woodcutting xp per root); knife on a root makes kindling (0.6 x
  *   Fletching xp, 4 ticks, 3 with a fletching knife from the second). Roots and kindling can't
  *   leave the prison.
- * - Warmth (`wint_warmth`, 0-1000) is the player's health inside: 0 is death (the Wiki: an
- *   unsafe death). Regains 8% a minute + 1% per warm item (max 4); food healing 4+ restores 35% a
+ * - Warmth (`wint_warmth`, 0-1000) is the player's health inside: 0 is death. The Wiki's is an
+ *   unsafe death; here it is SAFE, keeping every item (Ryan 2026-12-08). Regains 8% a minute +
+ *   1% per warm item (max 4); food healing 4+ restores 35% a
  *   bite (not triangle sandwiches or wine); a rejuvenation potion dose 30%.
  * - The Wintertodt's attacks (Mod Ed's formulas, rounded down; FM = base Firemaking, W = warm
  *   items max 4, B = lit braziers max 3): the standard cold every 10 ticks outside the safe area,
@@ -401,6 +402,7 @@ constructor(
         if (warmth == 0) {
             player.leave(silent = true)
             VarPlayerIntMapSetter.set(player, WintVarBits.warmth, WARMTH_MAX)
+            // A safe death (Ryan 2026-12-08): PlayerDeath drops nothing; WintertodtTest checks it.
             player.queueDeath()
         }
     }
