@@ -246,6 +246,9 @@ internal object FarmingData {
             allotment("tomato", 12, 12.5, 14.0, 4, 27, 44.1),
             allotment("sweetcorn", 20, 17.0, 19.0, 6, 34, 34.8),
             allotment("strawberry", 31, 26.0, 29.0, 6, 43, 40.6),
+            // Wiki "Watermelons": 47 Farming, 48.5 / 54.5 xp, 8 x 10 min; seed value 52 (cache
+            // farming_veg_patch multiloc); yield save 49.6% at 1 (Wiki "Watermelon seed").
+            allotment("watermelon", 47, 48.5, 54.5, 8, 52, 49.6),
             herb("guam", "guam_seed", "unidentified_guam", 9, 11.0, 12.5, 4, 10.2),
             herb(
                 "marrentill",
