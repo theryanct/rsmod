@@ -84,3 +84,28 @@ coords = '0_44_159_22_44'
 [[spawn]]
 obj = 'dwarf_perfect_right_boot'
 coords = '0_44_159_20_50'
+
+# RFD Freeing Pirate Pete: rocks in the walled patch by the Underwater Cavern Entrance (authored tiles; the Wiki has no pins).
+[[spawn]]
+obj = 'hundred_pirate_rock'
+coords = '1_46_148_7_38'
+
+[[spawn]]
+obj = 'hundred_pirate_rock'
+coords = '1_46_148_8_39'
+
+[[spawn]]
+obj = 'hundred_pirate_rock'
+coords = '1_46_148_7_40'
+
+[[spawn]]
+obj = 'hundred_pirate_rock'
+coords = '1_46_148_8_37'
+
+[[spawn]]
+obj = 'hundred_pirate_rock'
+coords = '1_46_148_9_40'
+
+[[spawn]]
+obj = 'hundred_pirate_rock'
+coords = '1_46_148_6_39'

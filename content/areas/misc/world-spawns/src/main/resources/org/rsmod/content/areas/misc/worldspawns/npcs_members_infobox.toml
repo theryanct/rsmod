@@ -8393,7 +8393,7 @@ coords = '0_45_90_45_50'
 # Nung
 [[spawn]]
 npc = '100_pirate_mogre_nung'
-coords = '0_46_148_31_40'
+coords = '1_46_148_31_40' # level 1: the seabed (its locs, Quest Helper)
 
 # Pusskins
 [[spawn]]
@@ -13556,3 +13556,85 @@ coords = '0_29_83_9_5'
 [[spawn]]
 npc = 'hundred_dwarf_drunk_multi'
 coords = '0_44_154_49_21'
+
+# RFD Freeing Pirate Pete: the seabed off Mudskipper Point is map level 1 (the Wiki pins say plane 0).
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_4_50'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_5_53'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_5_56'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_7_50'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_8_53'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_8_56'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_9_51'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_10_58'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_28_44'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_28_47'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_31_46'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_32_44'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_33_48'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_33_50'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_34_46'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_37_45'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_39_47'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_40_44'
+
+# Authored: Mogre Guards either side of the Pen Door (no Wiki pins).
+[[spawn]]
+npc = '100_pirate_mogre_guard'
+coords = '1_46_148_29_41'
+
+[[spawn]]
+npc = '100_pirate_mogre_guard'
+coords = '1_46_148_32_41'
