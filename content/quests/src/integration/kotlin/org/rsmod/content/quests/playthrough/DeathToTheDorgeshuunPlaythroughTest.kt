@@ -103,11 +103,13 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectVarbit("dttd_zanik_in_cellar", 0)
                 expectVarbit("dttd_tour_edge_warned", 0)
                 expectNpc("dttd_zanik_follower", near = GOBLIN_EDGE, radius = 8)
-                // The forest goblin Zanik reacts to (the runner only stages npcs a step talks to),
-                // staged only now: staged before the hops it had wandered off by here (CI 48174292240).
+                // The goblin Zanik reacts to (the runner only stages npcs a step talks to): worldNpc
+                // puts it on its real toml spawn, east of the river (CI 48181700013: the old west-bank
+                // tile was 11 tiles from any goblin spawn, so the check found none).
                 worldNpc("goblin_unarmed_melee_1", GOBLINS)
                 expectNpc("goblin_unarmed_melee_1", near = GOBLINS, radius = 6)
-                standAt(GOBLIN_WATCH, teleport = true, expectDialogue = true)
+                // Walked, over the bridge: a jump of more than 12 tiles sends Zanik back to the cellar.
+                standAt(GOBLIN_WATCH, expectDialogue = true)
                 expectVarbit("dttd_tour_goblins", 1)
                 hop(GOBLIN_WATCH, SHOP_DOOR)
                 // Zanik walks after the hops (the tour only answers with her within 8 tiles).
@@ -264,11 +266,10 @@ class DeathToTheDorgeshuunPlaythroughTest {
         /** 12 tiles (one walk-sized step) south of the goblin spawn: out of GOBLIN_RANGE even after it wanders. */
         /** West bank, 7 tiles from the staged goblin (out of the tour's 6-tile goblin range). */
         val GOBLIN_EDGE = CoordGrid(3233, 3226, 0)
-        /** The goblin_unarmed_melee_1 spawn (Lumbridge npcs.toml 0_50_50_41_44; the old spot was 11 tiles off). */
-        /** The staged forest goblin, on the west bank of the River Lum (Zanik can reach it). */
-        val GOBLINS = CoordGrid(3230, 3233, 0)
-        /** Where the player meets it (3 tiles off). */
-        val GOBLIN_WATCH = CoordGrid(3231, 3230, 0)
+        /** The goblin_unarmed_melee_1 spawn east of the River Lum (Lumbridge npcs.toml 0_50_50_41_44). */
+        val GOBLINS = CoordGrid(3241, 3244, 0)
+        /** Where the player meets it (2 tiles south; floor decor only in the cache map). */
+        val GOBLIN_WATCH = CoordGrid(3241, 3242, 0)
         val SHOP_DOOR = CoordGrid(3213, 3246, 0)
         val SHOPKEEPER = CoordGrid(3209, 3247, 0)
         val HAM_TOP = CoordGrid(3166, 3251, 0)
