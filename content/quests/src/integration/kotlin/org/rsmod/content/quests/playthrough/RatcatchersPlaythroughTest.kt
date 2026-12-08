@@ -287,7 +287,7 @@ class RatcatchersPlaythroughTest {
     }
 
     @Test
-    fun GameTestState.`rat pits - the gates, the port sarim visit and a house match`() {
+    fun GameTestState.`rat pits - the gates, the port sarim visit and a match`() {
         runPlaythrough(
             playthrough(RATCATCHERS, Ratcatchers::class, RatPits::class, Pets::class) {
                 // Ardougne's pit stays shut before Jimmy's manual.
@@ -311,18 +311,13 @@ class RatcatchersPlaythroughTest {
                     assertTrue(bits and (1L shl 16) != 0L, "FaladorRatPits bit")
                 }
 
-                // A Varrock house match: cat against cat for 100 coins.
+                // Varrock: talking to Jack with a cat following is a won match (Trawler-style, no bet).
                 give(CAT)
-                give("coins", 100)
                 standAt(JACK.translate(0, -1), teleport = true)
                 heldOp(CAT, "Drop", expectDialogue = false)
                 idle(2)
-                talk("vc_hooknosed_jack", at = JACK, options = listOf("Yes, let's fight.", "#100"))
-                idle(ROUND_CAP_TICKS)
-                server("match settled") { p ->
-                    val coins = p.inv.objs.filterNotNull().filter { it.id == COINS_ID }.sumOf { it.count }
-                    assertTrue(coins in setOf(0, 100, 200), "coins after the match: $coins")
-                }
+                talk("vc_hooknosed_jack", at = JACK)
+                expectMessage("Your cat wins the match!")
             }
         )
     }
@@ -337,9 +332,6 @@ class RatcatchersPlaythroughTest {
         /** vc_ladder_down (Ardougne Rat Pits) and vc_manhole_open (Port Sarim), cache map. */
         val ARDY_PIT_TOP = CoordGrid(2561, 3320, 0)
         val SARIM_MANHOLE = CoordGrid(3018, 3232, 0)
-        const val COINS_ID = 995
-        /** RatPits.ROUND_CAP rounds of 4 ticks, plus the dialogue. */
-        const val ROUND_CAP_TICKS = 410
         /** vc_felkrash_the_bard and vc_face spawns (world-spawns 0_46_150_33_39, 0_47_50_10_33). */
         val FELKRASH = CoordGrid(2977, 9639, 0)
         val FACE = CoordGrid(3018, 3233, 0)
