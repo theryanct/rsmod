@@ -56,10 +56,10 @@ class EyesOfGlouphriePlaythroughTest {
                 expectCarrying("eyeglo_violet_pentagon")
 
                 // The sabotage.
-                talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("I've visited Hazelmere"))
+                talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("I've visited Hazelmere, he told me all sorts of interesting things."))
                 expectState(EyesOfGlouphrie.SABOTAGED)
                 expectVarbit("eyeglo_machine_broken", EyesOfGlouphrie.MACHINE_BROKEN)
-                talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("The machine is broken"))
+                talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("The machine is broken, I suspect sabotage...!"))
                 expectState(EyesOfGlouphrie.SABOTAGE_TOLD)
                 locOp("eyeglo_gnome_machine_02_multiloc", "Repair", near = MACHINE, radius = 1)
                 expectState(EyesOfGlouphrie.INSPECTED)
@@ -99,7 +99,7 @@ class EyesOfGlouphriePlaythroughTest {
                 expectState(EyesOfGlouphrie.UNLOCKED)
                 expectVarbit("eyeglo_machine_broken", EyesOfGlouphrie.MACHINE_FIXED)
                 expectCarrying("eyeglo_yellow_triangle")
-                talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("I think Oaknock's machine is now unlocked"))
+                talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("I think Oaknock's machine is now unlocked, what do I do now?"))
                 expectState(EyesOfGlouphrie.PANEL_TOLD)
 
                 // The exchanger: the red square and the yellow triangle (13 points) for six red
@@ -120,7 +120,7 @@ class EyesOfGlouphriePlaythroughTest {
                 expectVarbit("eyeglo_killed_eye_1", EyesOfGlouphrie.SPY_SHOWN)
                 expectNotCarrying("eyeglo_violet_circle")
 
-                talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("Phew!"))
+                talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("Phew! I've got that machine working now. What do I need to do now?"))
                 expectState(EyesOfGlouphrie.BRIMSTAIL_WARNED)
                 talk(KING, at = KING_SPAWN)
                 expectState(EyesOfGlouphrie.KING_TOLD)
