@@ -50,7 +50,7 @@ class VoidwakerSpecialAttack : SpecialAttackMap {
         }
     }
 
-    internal companion object {
+    companion object {
         const val XP_PER_DAMAGE = 2.0
 
         /** [roll] in 0..maxHit maps onto maxHit/2 .. maxHit*3/2 (Wiki: 50-150% of the max hit). */
