@@ -10,7 +10,7 @@ the LINK_BELOW ("bridge") flag sits one level lower. The mine's struts and upper
 on plane 1 over bridged tiles, so they are on level 0 in game.
 
 Output (tab separated):
-  vein   <depleted loc> <x> <z> <level>
+  vein   <depleted loc> <x> <z> <level> <upper: 1 = the upper level (stored on plane 1), else 0>
   strut  <loc> <x> <z> <level>
   wheel  <loc> <x> <z> <level>
 """
@@ -64,11 +64,12 @@ for mx in range(57, 60):
     for mz in range(87, 90):
         tiles = terrain_flags(mx, mz)
         for lid, x, z, plane, shape, rot in locs_in_square(cache, keys, mx, mz):
+            stored = plane
             if tiles[(1 << 12) | ((x & 63) << 6) | (z & 63)] & LINK_BELOW:
                 plane -= 1
             n = names.get(lid, "")
             if n.startswith("motherlode_depleted_"):
-                rows.append(("vein", n, x, z, plane))
+                rows.append(("vein", n, x, z, plane, 1 if stored == 1 else 0))
             elif n.startswith("motherlode_wheel_strut_"):
                 rows.append(("strut", n, x, z, plane))
             elif n.startswith("motherlode_wheel_") :
