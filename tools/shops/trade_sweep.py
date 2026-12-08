@@ -44,6 +44,13 @@ for path in glob.glob(os.path.join(repo, "content", "generic", "generic-shops", 
         if f[0] in ("npc", "alias") and len(f) > 1:
             bound.add(f[1])
 
+# Team minigame reward shops (content/minigames/team-rewards rewards.tsv): shop <key> <npc> ...
+for path in glob.glob(os.path.join(repo, "content", "minigames", "**", "resources", "**", "rewards.tsv"), recursive=True):
+    for line in open(path, encoding="utf-8"):
+        f = line.rstrip("\r\n").split("\t")
+        if f[0] == "shop" and len(f) > 2:
+            bound.add(f[2])
+
 code = set()
 for path in glob.glob(os.path.join(repo, "content", "**", "src", "main", "**", "*.kt"), recursive=True):
     for m in re.finditer(r'find\("([a-z0-9_]+)"', open(path, encoding="utf-8").read()):
