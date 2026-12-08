@@ -75,28 +75,29 @@ class MotherlodeUpperTest {
         }
 
     @Test
-    fun GameTestState.`the upper hopper needs its own unlock`() =
-        runGameTest(Motherlode::class) {
-            setUp(mining = 60, at = UPPER_HOPPER.translate(0, -1))
-            setFlags(cacheTypes, FLAG_UPPER)
-            val paydirt = cacheTypes.objs.values.first { it.internalName == "paydirt" }
-            val hopperType =
-                cacheTypes.locs.types.values.first { it.internalName == "motherlode_hopper" }
-            val hopper = placeMapLoc(UPPER_HOPPER, hopperType)
-            player.inv[0] = InvObj(paydirt, 1)
+    fun GameTestState.`the upper hopper refuses without its unlock`() =
+        runGameTest(Motherlode::class) { assertEquals(1, upperDeposit(FLAG_UPPER)) }
 
-            player.opLoc1(hopper)
-            advance(ticks = 4)
-            assertEquals(1, player.inv.count(paydirt)) {
-                "the locked upper hopper took the pay-dirt"
-            }
+    @Test
+    fun GameTestState.`the upper hopper takes pay-dirt once unlocked`() =
+        runGameTest(Motherlode::class) { assertEquals(0, upperDeposit(FLAG_UPPER or FLAG_HOPPER)) }
 
-            setFlags(cacheTypes, FLAG_UPPER or FLAG_HOPPER)
-            random.next = 2 // The 1-in-30 strut break roll: no break.
-            player.opLoc1(hopper)
-            advance(ticks = 4)
-            assertEquals(0, player.inv.count(paydirt)) { "the unlocked upper hopper refused" }
-        }
+    /** One pay-dirt used on the upper hopper with [flags]: the pay-dirt left in the inventory. */
+    private fun GameTestScope.upperDeposit(flags: Int): Int {
+        setUp(mining = 60, at = UPPER_HOPPER.translate(1, 0))
+        setFlags(cacheTypes, flags)
+        val paydirt = cacheTypes.objs.values.first { it.internalName == "paydirt" }
+        val hopperType =
+            cacheTypes.locs.types.values.first { it.internalName == "motherlode_hopper" }
+        player.inv[0] = InvObj(paydirt, 1)
+        advance(ticks = 1)
+        val hopper = placeMapLoc(UPPER_HOPPER, hopperType)
+        random.next = 2 // The 1-in-30 strut break roll: no break.
+        random.then = 1 // The pay-dirt's nugget roll: missed.
+        player.opLoc1(hopper)
+        advance(ticks = 4)
+        return player.inv.count(paydirt)
+    }
 
     private fun GameTestScope.setUp(mining: Int, at: CoordGrid = LADDER.translate(0, -1)) {
         allocZoneCollision(at)
