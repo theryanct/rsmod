@@ -387,6 +387,16 @@ class FremennikIslesPlaythroughTest {
         expectCarrying("fris_kingly_helm")
     }
 
+    /** The exit ramp loads at level 0 (a LINK_BELOW column): from the level-1 cave it still works. */
+    @Test
+    fun GameTestState.`the cave's exit ramp takes a player in the cave back to the surface`() = isles {
+        forceState(Stage.TROLLS)
+        sturdy()
+        locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR, expectDialogue = true)
+        locOp("fris_ramp_mid_02", "Exit-cave", near = CAVE_RAMP, from = CAVE_RAMP.translateZ(-2))
+        expectNear(SURFACE, radius = 5)
+    }
+
     @Test
     fun GameTestState.`bork hands out each supply once`() = isles {
         forceState(Stage.BATTLE)
@@ -435,6 +445,8 @@ class FremennikIslesPlaythroughTest {
         val EAST_TRAPDOOR = CoordGrid(2402, 3890, 0)
         val BRIDGE_6 = CoordGrid(2385, 10263, 1)
         val CAVE_RAMP = CoordGrid(2394, 10298, 1)
+        /** FremennikIslesTrolls.SURFACE_LANDING: next to the eastern trapdoor. */
+        val SURFACE = CoordGrid(2403, 3887, 0)
         val TROLLS = CoordGrid(2392, 10280, 1)
         val TROLL_KING = CoordGrid(2386, 10249, 1)
         val JESTER =

@@ -12,6 +12,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -32,6 +33,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -94,6 +96,7 @@ constructor(
         onOpLoc1(FrisTrollLocs.trapdoor_west) { wrongCave(WEST_CAVE) }
         onOpLoc1(FrisTrollLocs.trapdoor_central) { wrongCave(null) }
         onOpLoc1(FrisTrollLocs.ramp) { leaveCave() }
+        onPlayerLogin { if (player.coords.level == 1) ensureRamp() }
         onOpLoc1(FrisTrollLocs.bridge_n) { crossSouth() }
         onOpLoc1(FrisTrollLocs.bridge_s) { crossNorth() }
         onOpLoc1(FrisTrollLocs.corpse) { decapitate(it.loc) }
@@ -142,11 +145,13 @@ constructor(
             now in KING_DEAD until HANDED && !carriesHead() -> {
                 // Wiki: "returning to the lair will transport the player directly to the Troll
                 // King's corpse".
+                ensureRamp()
                 telejump(landing(KING_CORPSE))
                 placeCorpse(KING_CORPSE)
                 return
             }
         }
+        ensureRamp()
         telejump(landing(CAVE_LANDING))
         if (now >= COMPLETE || now >= KING_DEAD) return
         val battle = battles.getOrPut(player.uid.packed) { Battle() }
@@ -170,7 +175,20 @@ constructor(
             )
             return
         }
+        if (route != null) ensureRamp()
         if (route != null) telejump(route) else mes("Nothing interesting happens.")
+    }
+
+    /**
+     * The exit ramp's column carries the map's LINK_BELOW bridge flag, so the ramp loads at level 0
+     * while the cave floor around it is level 1, and a loc op resolves at the player's own level:
+     * from the cave the ramp could never be used (FI playthrough, 12-08). A permanent level-1 copy
+     * of the same loc (same shape and angle) makes the op resolve.
+     */
+    private fun ensureRamp() {
+        if (locRepo.findExact(RAMP, FrisTrollLocs.ramp) != null) return
+        val below = locRepo.findExact(CoordGrid(RAMP.x, RAMP.z, 0), FrisTrollLocs.ramp) ?: return
+        locRepo.add(LocInfo(below.layer, RAMP, below.entity), Int.MAX_VALUE)
     }
 
     private fun ProtectedAccess.leaveCave() {
@@ -385,6 +403,7 @@ constructor(
 
         /** Map: the cave's exit ramp (`fris_ramp_mid_02`) at 2394,10298 on level 1. */
         val CAVE_LANDING = CoordGrid(2394, 10295, 1)
+        val RAMP = CoordGrid(2394, 10298, 1)
         /** Next to the eastern trapdoor (Quest Helper 2402,3890). */
         val SURFACE_LANDING = CoordGrid(2403, 3887, 0)
         /** loc_transports.tsv: the west trapdoor (21585) -> 2420,10279 level 1. */
