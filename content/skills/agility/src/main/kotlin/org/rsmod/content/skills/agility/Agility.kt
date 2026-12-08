@@ -293,6 +293,10 @@ constructor(
         if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
             diaries.complete(player, DiaryTask.FaladorWall)
         }
+        // Western Elite: "Use the Elven overpass advanced cliffside shortcut." (the 85 row, either way)
+        if ("elves_overpass_sc_rocks_top" in shortcut.locs && shortcut.level == ELVEN_ADVANCED_LEVEL) {
+            diaries.complete(player, DiaryTask.WesternAdvancedShortcut)
+        }
         // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
         if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
             diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
@@ -385,5 +389,8 @@ constructor(
          * 3 tiles off (Lumbridge Swamp stone 3151,3363: banks 3149 and 3154).
          */
         const val STONE_REACH = 3
+
+        /** Wiki "Rocks (Tirannwn)": the advanced shortcut's Agility level. */
+        const val ELVEN_ADVANCED_LEVEL = 85
     }
 }

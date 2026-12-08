@@ -260,3 +260,9 @@ shortcut	dwarf_mines_sc_wall_crack	42	0	human_doublepipesqueeze	4	3028,9806,0	30
 # 2409,4401, 9.9 xp, Lost City). Lumbridge & Draynor Hard. Sides from the cache map's open path tiles (confirm in-game).
 shortcut	fairy_sc_juttingwall	46	9.9	railing_squeeze	3	2400,4402,0	2400,4404,0	varp:zanaris>=6:Lost City
 shortcut	fairy_sc_juttingwall	66	9.9	railing_squeeze	3	2409,4400,0	2409,4402,0	varp:zanaris>=6:Lost City
+# Rocks (Tirannwn), the Arandar pass: Wiki 59 / 68 / 85 Agility (easy 2345,3301 / medium 2337,3289 / advanced
+# 2337,3254), 0 xp, Regicide done (regicide_quest 15, after Quest Helper's last step 14). All three share the
+# objects, so the row nearest the player applies. Sides from the cache map's open tiles beside top/bottom.
+shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	59	0	human_reachforladder	4	2346,3300,0	2344,3294,0	varp:regicide_quest>=15:Regicide
+shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	68	0	human_reachforladder	4	2338,3281,0	2338,3286,0	varp:regicide_quest>=15:Regicide
+shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	85	0	human_reachforladder	4	2332,3252,0	2338,3253,0	varp:regicide_quest>=15:Regicide
