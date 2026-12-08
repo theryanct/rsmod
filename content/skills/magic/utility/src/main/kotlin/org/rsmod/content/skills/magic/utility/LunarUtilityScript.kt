@@ -199,28 +199,34 @@ internal object LunarObjs : ObjReferences() {
     val spell_bake_pie = find("65_bake_pie")
     val spell_cure_me = find("71_cure_me")
 
-    val empties =
-        mapOf(
+    private val emptiesPairs =
+        listOf(
             find("vial_empty") to find("vial_water"),
             find("bucket_empty") to find("bucket_water"),
             find("jug_empty") to find("jug_water"),
             find("bowl_empty") to find("bowl_water"),
         )
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val empties by lazy { emptiesPairs.toMap() }
     val flax = find("flax")
     val bow_string = find("bow_string")
     val bucket_sand = find("bucket_sand")
     val glass_ash = listOf(find("seaweed"), find("soda_ash"), find("giant_seaweed"))
     val molten_glass = find("molten_glass")
-    val hides =
-        mapOf(
+    private val hidesPairs =
+        listOf(
             find("cow_hide") to find("leather"),
             find("dragonhide_green") to find("dragon_leather"),
             find("dragonhide_blue") to find("dragon_leather_blue"),
             find("dragonhide_red") to find("dragon_leather_red"),
             find("dragonhide_black") to find("dragon_leather_black"),
         )
-    val amulets =
-        mapOf(
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val hides by lazy { hidesPairs.toMap() }
+    private val amuletsPairs =
+        listOf(
             find("unstrung_gold_amulet") to find("strung_gold_amulet"),
             find("unstrung_sapphire_amulet") to find("strung_sapphire_amulet"),
             find("unstrung_emerald_amulet") to find("strung_emerald_amulet"),
@@ -229,7 +235,10 @@ internal object LunarObjs : ObjReferences() {
             find("unstrung_dragonstone_amulet") to find("strung_dragonstone_amulet"),
             find("unstrung_onyx_amulet") to find("strung_onyx_amulet"),
         )
-    val pies =
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val amulets by lazy { amuletsPairs.toMap() }
+    private val piePairs =
         listOf(
                 "apple",
                 "meat",
@@ -244,5 +253,8 @@ internal object LunarObjs : ObjReferences() {
                 "mushroom",
                 "dragonfruit",
             )
-            .associate { find("uncooked_${it}_pie") to find("${it}_pie") }
+            .map { find("uncooked_${it}_pie") to find("${it}_pie") }
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val pies by lazy { piePairs.toMap() }
 }
