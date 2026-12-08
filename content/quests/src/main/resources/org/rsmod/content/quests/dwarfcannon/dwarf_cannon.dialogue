@@ -115,6 +115,8 @@
 1	action	end
 0	section	The dwarf child
 0	section	Searching the crate containing Lollk before returning the remains
+1	box	You search the crate...
+1	box	You search the crate but find nothing.
 0	section	Searching the crate containing Lollk
 1	line	Lollk	Thank the heavens, you saved me! I thought I'd be goblin lunch for sure!
 1	line	Player	Are you okay?

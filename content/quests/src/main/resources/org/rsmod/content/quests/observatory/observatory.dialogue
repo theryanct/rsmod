@@ -387,11 +387,14 @@
 0	section	Searching for the lens mould
 0	section	Opening a chest
 0	section	Searching an empty chest
+1	box	The chest is empty.
 0	section	Searching a spider chest
 0	section	Searching an antipoison chest
 0	section	Searching the key chest
 1	box	You find a kitchen key.
 0	section	Searching the key chest with one in the inventory
+1	box	You already have a kitchen key.
+1	box	Another one will be of no use.
 0	section	Speaking to the observatory assistant with the goblin kitchen key
 1	option	Dialogue 1
 2	line	Player	Can I interrupt you?
@@ -435,6 +438,7 @@
 1	line	Player	Will do, thanks.
 1	action	end
 0	section	Attempting to unlock the kitchen gate without waking the goblin guard
+1	box	If you open the gate, the guard will hear you. You need to get rid of him.
 0	section	Subsequent attempts after unlocking to open the kitchen gate without waking the goblin guard
 0	section	Prodding the goblin guard
 1	line	Goblin guard	Oi, how dare you wake me up!
@@ -592,6 +596,7 @@
 2	action	end
 1	option	Talk about Treasure Trails.
 0	section	Viewing the telescope
+1	box	You look through the telescope.
 0	section	After viewing the telescope
 1	line	Observatory professor	Welcome back.
 1	select	Select an Option

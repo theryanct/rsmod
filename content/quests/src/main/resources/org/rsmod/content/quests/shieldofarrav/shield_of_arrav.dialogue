@@ -163,6 +163,7 @@
 2	line	Katrine	And you expect to find that up the back streets of Varrock? Keep dreaming.
 2	action	end
 0	section	Attempting to enter the Black Arm Gang hideout before joining
+1	box	This door seems to be locked from the inside.
 0	section	Talking to Charlie the Tramp after accepting Katrine's task
 1	line	Charlie the Tramp	Spare some change, guv?
 1	select	Select an option
