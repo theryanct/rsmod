@@ -100,9 +100,9 @@ constructor(
     private val partners: Map<CoordGrid, CoordGrid> by lazy { buildPartners() }
 
     /** Per player (uid): trap tile -> the map clock it re-arms at. */
-    private val disarmed = HashMap<Long, HashMap<CoordGrid, Int>>() // transient: a disarmed trap re-arms anyway (OSRS)
-    private val flagstone = HashMap<Long, Int>() // transient: the flagstone springs back within seconds
-    private val lastTile = HashMap<Long, CoordGrid>() // transient: the last tile checked for a trap
+    private val disarmed = HashMap<Int, HashMap<CoordGrid, Int>>() // transient: a disarmed trap re-arms anyway (OSRS)
+    private val flagstone = HashMap<Int, Int>() // transient: the flagstone springs back within seconds
+    private val lastTile = HashMap<Int, CoordGrid>() // transient: the last tile checked for a trap
 
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, TarnLocs.entrance, "Enter") { enterLair() }
