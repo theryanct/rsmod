@@ -3175,3 +3175,17 @@ coords = '0_45_51_51_21'
 [[spawn]]
 npc = 'master_crafter_3'
 coords = '0_45_51_52_23'
+
+# Contact!: the cellar guards under Jex's temple (multinpcs on contact_people_vis, shown from
+# state 40) and Osman outside Sophanem (multinpc on contact, shown at 70/80). Approximate.
+[[spawn]]
+npc = 'contact_guard_male_01_multi'
+coords = '0_43_80_13_12'
+
+[[spawn]]
+npc = 'contact_guard_female_01_multi'
+coords = '0_43_80_16_12'
+
+[[spawn]]
+npc = 'contact_osman_desert_multi'
+coords = '0_51_43_21_60'
