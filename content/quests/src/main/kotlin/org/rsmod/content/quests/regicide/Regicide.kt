@@ -331,8 +331,9 @@ constructor(
 
     private suspend fun ProtectedAccess.talkChemist(npc: Npc) {
         val hooks = SimpleQuestHooks(visibility = mapOf("Lamps." to { false }, "Impling jars." to { false }))
-        runQuestSection(npc, dialogue, "Speaking with the Chemist", hooks, speakers = speakers)
+        // Set first: closing the chat's last page ends this coroutine (CI 48040546676).
         VarPlayerIntMapSetter.set(player, RegicideVarBits.chemist_chat, 1)
+        runQuestSection(npc, dialogue, "Speaking with the Chemist", hooks, speakers = speakers)
     }
 
 
