@@ -174,7 +174,7 @@ constructor(
 
     /** The transcript's "[a/an] [item name]" / "[a/an] [item 1] and [a/an] [item 2]". */
     private fun heldItems(text: String, held: List<ObjType>): String {
-        val names = held.map { INGREDIENT_NAMES.getValue(it.internalName) }
+        val names = held.map { INGREDIENT_NAMES[it.internalName] ?: "" }
         return when {
             "[item name]" in text && names.isNotEmpty() -> text.replace("[a/an] [item name]", names[0])
             "[item 1]" in text && names.size >= 2 ->
