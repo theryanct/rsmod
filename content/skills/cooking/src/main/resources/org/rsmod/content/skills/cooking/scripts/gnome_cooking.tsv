@@ -1,0 +1,47 @@
+# Gnome cooking (OSRS Wiki recipe pages, world 12-08): same kinds as cooking.tsv, plus
+# prepare = the half baked item's "Prepare" op (product level xp base, then ingredient/leftover
+# pairs; a gnome spice listed with itself as leftover is a tool, kept). Burn curves: the Wiki's
+# gnome food range chart (118/492; Hosidius 130/504) on every bake.
+combine	gianne_dough	gnomebowl_mould	raw_gnomebowl	1	0.0	-	-
+combine	gianne_dough	batta_tin	raw_batta	1	0.0	-	-
+combine	gianne_dough	crunchy_tray	raw_crunchies	1	0.0	-	-
+heat	raw_gnomebowl	half_baked_bowl	burnt_gnomebowl	1	30.0	0	118	492	-	-	-	-	130	504	-
+heat	raw_batta	half_baked_batta	burnt_batta	1	30.0	0	118	492	-	-	-	-	130	504	-
+heat	raw_crunchies	half_baked_crunchy	burnt_crunchies	1	30.0	0	118	492	-	-	-	-	130	504	-
+prepare	aluft_half_baked_toad_crunchy	10	30.0	half_baked_crunchy	gnome_spice	gnome_spice	toads_legs	-	toads_legs	-
+prepare	aluft_half_baked_spicy_crunchy	12	30.0	half_baked_crunchy	gnome_spice	gnome_spice	equa_leaves	-	equa_leaves	-
+prepare	aluft_half_baked_worm_crunchy	14	30.0	half_baked_crunchy	gnome_spice	gnome_spice	equa_leaves	-	king_worm	-	king_worm	-
+prepare	aluft_half_baked_choc_chip_crunchy	16	30.0	half_baked_crunchy	gnome_spice	gnome_spice	chocolate_bar	-	chocolate_bar	-
+prepare	aluft_half_made_fruit_batta	25	40.0	half_baked_batta	equa_leaves	-	equa_leaves	-	equa_leaves	-	equa_leaves	-	lime_chunks	-	orange_chunks	-	pineapple_chunks	-
+prepare	aluft_half_made_toad_batta	26	40.0	half_baked_batta	gnome_spice	gnome_spice	equa_leaves	-	cheese	-	toads_legs	-
+prepare	aluft_half_made_worm_batta	27	40.0	half_baked_batta	gnome_spice	gnome_spice	king_worm	-	cheese	-
+prepare	aluft_half_made_veg_batta	28	40.0	half_baked_batta	tomato	-	tomato	-	cheese	-	dwellberries	-	onion	-	cabbage	-
+prepare	aluft_half_made_cheese_tom_batta	29	40.0	half_baked_batta	tomato	-	cheese	-
+prepare	aluft_half_baked_worm_hole	30	50.0	half_baked_bowl	gnome_spice	gnome_spice	king_worm	-	king_worm	-	king_worm	-	king_worm	-	onion	-	onion	-
+prepare	aluft_half_baked_veg_ball	35	50.0	half_baked_bowl	gnome_spice	gnome_spice	potato	-	potato	-	onion	-	onion	-
+prepare	aluft_half_baked_tangled_toads_legs	40	50.0	half_baked_bowl	gnome_spice	gnome_spice	toads_legs	-	toads_legs	-	toads_legs	-	toads_legs	-	cheese	-	cheese	-	dwellberries	-	equa_leaves	-	equa_leaves	-
+prepare	aluft_half_baked_choc_bomb	42	50.0	half_baked_bowl	chocolate_bar	-	chocolate_bar	-	chocolate_bar	-	chocolate_bar	-	equa_leaves	-
+heat	aluft_half_baked_toad_crunchy	aluft_baked_toad_crunchy	burnt_crunchies	10	0.0	0	118	492	-	-	-	-	130	504	crunchy_tray
+heat	aluft_half_baked_spicy_crunchy	aluft_baked_spicy_crunchy	burnt_crunchies	12	0.0	0	118	492	-	-	-	-	130	504	crunchy_tray
+heat	aluft_half_baked_worm_crunchy	aluft_baked_worm_crunchy	burnt_crunchies	14	0.0	0	118	492	-	-	-	-	130	504	crunchy_tray
+heat	aluft_half_baked_choc_chip_crunchy	aluft_baked_choc_chip_crunchy	burnt_crunchies	16	0.0	0	118	492	-	-	-	-	130	504	crunchy_tray
+heat	aluft_half_made_fruit_batta	aluft_baked_fruit_batta	burnt_batta	25	0.0	0	118	492	-	-	-	-	130	504	batta_tin
+heat	aluft_half_made_worm_batta	aluft_baked_worm_batta	burnt_batta	27	0.0	0	118	492	-	-	-	-	130	504	batta_tin
+heat	aluft_half_made_veg_batta	aluft_baked_veg_batta	burnt_batta	28	0.0	0	118	492	-	-	-	-	130	504	batta_tin
+heat	aluft_half_made_cheese_tom_batta	aluft_baked_cheese_tom_batta	burnt_batta	29	0.0	0	118	492	-	-	-	-	130	504	batta_tin
+heat	aluft_half_baked_worm_hole	aluft_baked_worm_hole	burnt_gnomebowl	30	0.0	0	118	492	-	-	-	-	130	504	gnomebowl_mould
+heat	aluft_half_baked_veg_ball	aluft_baked_veg_ball	burnt_gnomebowl	35	0.0	0	118	492	-	-	-	-	130	504	gnomebowl_mould
+heat	aluft_half_baked_choc_bomb	aluft_baked_choc_bomb	burnt_gnomebowl	42	0.0	0	118	492	-	-	-	-	130	504	gnomebowl_mould
+heat	aluft_half_made_toad_batta	toad_batta	burnt_batta	26	82.0	0	118	492	-	-	-	-	130	504	batta_tin
+heat	aluft_half_baked_tangled_toads_legs	tangled_toads_legs	burnt_gnomebowl	40	105.0	0	118	492	-	-	-	-	130	504	gnomebowl_mould
+combine	equa_leaves	aluft_baked_toad_crunchy	toad_crunchies	1	40.0	-	-
+combine	gnome_spice	aluft_baked_spicy_crunchy	spicy_crunchies	1	42.0	gnome_spice	-
+combine	gnome_spice	aluft_baked_worm_crunchy	worm_crunchies	1	44.0	gnome_spice	-
+combine	chocolate_dust	aluft_baked_choc_chip_crunchy	chocchip_crunchies	1	46.0	-	-
+combine	gnome_spice	aluft_baked_fruit_batta	fruit_batta	1	80.0	gnome_spice	-
+combine	equa_leaves	aluft_baked_worm_batta	worm_batta	1	84.0	-	-
+combine	equa_leaves	aluft_baked_veg_batta	vegetable_batta	1	86.0	-	-
+combine	equa_leaves	aluft_baked_cheese_tom_batta	cheese+tom_batta	1	88.0	-	-
+combine	equa_leaves	aluft_baked_worm_hole	worm_hole	1	90.0	-	-
+combine	equa_leaves	aluft_baked_veg_ball	veg_ball	1	95.0	-	-
+multi	chocolate_bomb	1	110.0	aluft_baked_choc_bomb	chocolate_dust	-	pot_of_cream	-	pot_of_cream	-

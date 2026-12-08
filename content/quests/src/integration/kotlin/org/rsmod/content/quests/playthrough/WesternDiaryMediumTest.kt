@@ -22,6 +22,7 @@ import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.skills.agility.Agility
+import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.farming.SpiritTrees
 import org.rsmod.content.skills.firemaking.scripts.Firemaking
 import org.rsmod.content.skills.fishing.scripts.Fishing
@@ -247,7 +248,44 @@ class WesternDiaryMediumTest {
         expectNoBits()
     }
 
+    /**
+     * Gnome cooking end to end (Wiki "Chocolate bomb" steps 1-5): dough in the mould, bake, Prepare
+     * with 4 chocolate bars + equa leaves, bake (the mould comes back), then chocolate dust and two
+     * pots of cream, on the Grand Tree's first-floor range.
+     */
+    @Test
+    fun GameTestState.`21 a chocolate bomb at the grand tree`() = task(Cooking::class) {
+        setLevel("cooking", 42)
+        standAt(GRAND_TREE_RANGE.translateX(-1), teleport = true)
+        give("gianne_dough")
+        give("gnomebowl_mould")
+        give("chocolate_bar", 4)
+        give("equa_leaves")
+        give("chocolate_dust")
+        give("pot_of_cream", 2)
+        useOnHeld("gianne_dough", "gnomebowl_mould")
+        expectCarrying("raw_gnomebowl")
+        useOnLoc("raw_gnomebowl", "range", near = GRAND_TREE_RANGE, radius = 2)
+        idle(6)
+        expectCarrying("half_baked_bowl")
+        heldOp("half_baked_bowl", "Prepare", expectDialogue = true)
+        idle(2)
+        expectCarrying("aluft_half_baked_choc_bomb")
+        expectNotCarrying("chocolate_bar")
+        useOnLoc("aluft_half_baked_choc_bomb", "range", near = GRAND_TREE_RANGE, radius = 2)
+        idle(6)
+        expectCarrying("aluft_baked_choc_bomb")
+        expectCarrying("gnomebowl_mould")
+        useOnHeld("chocolate_dust", "aluft_baked_choc_bomb")
+        idle(2)
+        expectCarrying("chocolate_bomb")
+        expectNotCarrying("pot_of_cream")
+        expectOnlyBit(21)
+    }
+
     private companion object {
+        /** Cache map: the range on the Grand Tree's first floor (Quest Helper's strongholdFirst zone). */
+        val GRAND_TREE_RANGE = CoordGrid(2482, 3479, 1)
         /** Cache pest_lander_gangplank_2 (the intermediate lander) at the Void Knights' Outpost. */
         val INTERMEDIATE_GANGPLANK = CoordGrid(2643, 2644, 0)
         /** Easy bits 1-11 and Medium bits 12-24 (Quest Helper WesternEasy / WesternMedium). */
