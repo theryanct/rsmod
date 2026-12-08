@@ -1214,6 +1214,7 @@ constructor(
         telejump(MINE_ARRIVAL)
         lastSeen.remove(player)
         // Wiki trivia: "If you complete the quest with no light source, a lit torch will be given to you."
+        // inline-rewards: allow the no-light-source torch (Wiki trivia), not a quest reward
         if (dark) invAddOrDrop(objRepo, DttdObjs.lit_torch, 1)
         completeQuest(DTTD)
     }
