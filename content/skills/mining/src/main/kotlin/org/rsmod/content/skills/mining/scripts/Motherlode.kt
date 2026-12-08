@@ -11,6 +11,7 @@ import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.features.minigamePoints
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.smithingLvl
@@ -194,7 +195,7 @@ constructor(
             return
         }
         val carried = invTotal(inv, MotherlodeObjs.paydirt)
-        if (sackTotal() + pending() + carried >= capacity()) {
+        if (oreTotal() + pending() + carried >= capacity()) {
             mes("You already have enough pay-dirt to fill the sack.")
             return
         }
@@ -237,6 +238,13 @@ constructor(
 
     private fun ProtectedAccess.sackTotal(): Int = MotherlodeVarps.sack.sumOf { vars[it] }
 
+    /**
+     * What fills the sack: ores only. Nuggets are a stack, and at a boosted minigame multiplier one
+     * hit is 100 of them, which counted as 100 pay-dirt filled the 81-space sack (Ryan 12-07).
+     */
+    private fun ProtectedAccess.oreTotal(): Int =
+        sackTotal() - vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]]
+
     private fun ProtectedAccess.pending(): Int = vars[MotherlodeVarps.pending]
 
     private fun ProtectedAccess.deposit() {
@@ -245,7 +253,7 @@ constructor(
             mes("You don't have any pay-dirt to put in the hopper.")
             return
         }
-        val space = capacity() - sackTotal() - pending()
+        val space = capacity() - oreTotal() - pending()
         val count = minOf(carried, space)
         if (count <= 0) {
             mes("The sack is full; search it before adding more pay-dirt.")
@@ -273,17 +281,22 @@ constructor(
         vars[MotherlodeVarps.pending] = 0
         var xp = 0.0
         val counts = IntArray(MotherlodeData.ores.size)
+        var hits = 0
         repeat(count) {
             val ore = rollOre()
             // Golden nuggets are MLM's reward currency: x the minigame point multiplier (Ryan
             // 12-06; 1x = the Wiki's one per roll). Ores and xp are unchanged.
+            if (ore == MotherlodeData.NUGGET) hits++
             counts[ore] += if (ore == MotherlodeData.NUGGET) player.minigamePoints(1) else 1
             xp += MotherlodeData.ores[ore].bonusXp
+        }
+        GameplayLog.reward(player) {
+            "mlm=flush paydirt=$count nugget_hits=$hits nuggets=${counts[MotherlodeData.NUGGET]}"
         }
         for ((i, varp) in MotherlodeVarps.sack.withIndex()) vars[varp] = vars[varp] + counts[i]
         if (xp > 0) statAdvance(stats.mining, xp * xpMods.get(player, stats.mining))
         syncSack()
-        if (sackTotal() >= capacity()) mes("Some ore is ready to be collected from the sack. It's getting full.")
+        if (oreTotal() >= capacity()) mes("Some ore is ready to be collected from the sack. It's getting full.")
     }
 
     /** Wiki cascade: try nugget, runite, adamantite, mithril, gold in turn; coal otherwise. */
@@ -297,7 +310,7 @@ constructor(
     }
 
     private fun ProtectedAccess.syncSack() {
-        vars[MotherlodeVarBits.sack_transmit] = minOf(sackTotal(), 255)
+        vars[MotherlodeVarBits.sack_transmit] = minOf(oreTotal(), 255)
     }
 
     private fun ProtectedAccess.searchSack() {
@@ -310,9 +323,9 @@ constructor(
         val nuggets = vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]]
         if (nuggets > 0) {
             // Nuggets stay in the sack when there is no room for them (no silent loss).
-            if (invAdd(inv, MotherlodeObjs.nugget, nuggets).success) {
-                vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]] = 0
-            }
+            val added = invAdd(inv, MotherlodeObjs.nugget, nuggets).success
+            if (added) vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]] = 0
+            GameplayLog.reward(player) { "mlm=search nuggets=$nuggets added=$added" }
         }
         var taken = 0
         for (index in MotherlodeData.collectOrder) {
