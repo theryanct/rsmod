@@ -159,6 +159,11 @@ constructor(
             onOpNpcU(forester, LegendsObjs.notes_complete) { showMap(it.npc) }
             onOpNpcU(forester, LegendsObjs.notes) { talk(it.npc, "Using an item on a jungle forester") }
         }
+        // Radimus's cupboard opens here rather than through the generic container fallback, so the
+        // machete search never depends on which interceptor claims it (b175 48013270751).
+        if (!onLocOpLabel(locTypes, LegendsLocs.cupboard, "Open") { openCupboard(it) }) {
+            logger.warn { "Legends' Quest: the cupboard has no Open." }
+        }
         if (!onLocOpLabel(locTypes, LegendsLocs.cupboard_open, "Search") { searchCupboard() }) {
             logger.warn { "Legends' Quest: the open cupboard has no Search." }
         }
@@ -1027,6 +1032,11 @@ constructor(
         invDel(inv, LegendsObjs.unpowered_orb, 1)
         talk(null, "Casting charge orb on the third gate")
         telejump(collision.nearestWalkable(MAGIC_GATE_NORTH, 2))
+    }
+
+    private fun ProtectedAccess.openCupboard(cupboard: BoundLocInfo) {
+        locRepo.change(cupboard, LegendsLocs.cupboard_open, CUPBOARD_OPEN_TICKS)
+        mes("You open the cupboard.")
     }
 
     private suspend fun ProtectedAccess.searchWinch(winch: BoundLocInfo) {
@@ -2010,6 +2020,7 @@ constructor(
         val FURNACE_SECTIONS =
             listOf("Placing in the chunk of crystal", "Placing in the hunk of crystal", "Placing in the lump of crystal")
         const val WINCH_ROPE_TICKS = 500
+        const val CUPBOARD_OPEN_TICKS = 300
         const val WINCH_SLIP_ODDS = 5
         const val WINCH_FALL_DAMAGE = 15
         const val PATH_AGILITY = 50
