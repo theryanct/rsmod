@@ -14,10 +14,10 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
-import org.rsmod.api.script.onNpcQueueWithArgs
+import org.rsmod.api.script.onNpcTimer
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
-import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossHitHooks
@@ -81,7 +81,7 @@ constructor(
             onModifyNpcHit(open) { arclightBreaks(npc, hit) }
             onNpcQueue(open, queues.death) { disable(npc) }
         }
-        onNpcQueueWithArgs<Unit>(SkotizoQueues.tick) { tick(npc) }
+        onNpcTimer(SkotizoTimers.tick) { tick(npc) }
         onEvent<NpcKilledEvent> {
             if (npc.type.internalName != BOSS) return@onEvent
             dropShards(npc, hero)
@@ -101,11 +101,13 @@ constructor(
         }
         fights[boss] = fight
         SkotizoFight.started++
-        boss.queue(SkotizoQueues.tick, 1, Unit)
+        // A repeating npc timer, not a queue re-added from its own handler: that re-ran inside one tick
+        // while another queue was pending and could hang the server (CI 48169149068, Zulrah).
+        boss.timer(SkotizoTimers.tick, 1)
     }
 
     private fun tick(boss: Npc) {
-        val fight = fights[boss] ?: return
+        val fight = fights[boss] ?: return boss.clearTimer(SkotizoTimers.tick)
         if (!boss.isSlotAssigned || boss.hitpoints <= 0) return end(boss)
         for (altar in fight.altars) {
             if (altar.cooldown > 0) altar.cooldown--
@@ -117,10 +119,10 @@ constructor(
         }
         maybeRaiseMinions(boss, fight)
         maybeAnkou(boss, fight)
-        boss.queue(SkotizoQueues.tick, 1, Unit)
     }
 
     private fun end(boss: Npc) {
+        boss.clearTimer(SkotizoTimers.tick)
         val fight = fights.remove(boss) ?: return
         for (altar in fight.altars) altar.npc?.let(::remove)
         for (m in fight.minions) remove(m)
@@ -307,7 +309,7 @@ internal object SkotizoObjs : ObjReferences() {
     val shard = find("cata_shard")
 }
 
-internal object SkotizoQueues : QueueReferences() {
-    /** Custom queue (65770, world range): the fight's per-tick altar/minion check. */
+internal object SkotizoTimers : TimerReferences() {
+    /** Custom timer (65793, world range): the fight's per-tick altar/minion check. */
     val tick = find("skotizo_tick")
 }

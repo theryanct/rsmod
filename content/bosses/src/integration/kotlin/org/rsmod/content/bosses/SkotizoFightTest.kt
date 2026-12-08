@@ -36,6 +36,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
@@ -98,6 +99,23 @@ class SkotizoFightTest {
             player.opNpc2(boss)
             advanceUntil({ shardsAt(deps, spot) > 0 }, timeoutTicks = KILL_TICKS) { "no shards at $spot: ${state(deps, boss)}" }
             assertTrue(shardsAt(deps, spot) in 1..5) { "shards: ${shardsAt(deps, spot)}" }
+        }
+
+    /**
+     * His fight tick runs beside queued hits (a pending queue): as a self-requeued queue it re-ran
+     * inside one tick forever and hung the server (CI 48169149068, Zulrah's identical tick).
+     */
+    @Test
+    fun GameTestState.`a fight to the kill with hits queued keeps ticking and drops shards`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+            val boss = setUp()
+            val spot = boss.coords
+            player.opNpc2(boss)
+            advanceUntil({ SkotizoFight.started > 0 }, timeoutTicks = START_TICKS) { "no fight: ${state(deps, boss)}" }
+            // Hits in flight, as from a ranged weapon: they sit in his queue while the fight ticks.
+            boss.hitpoints = 40
+            for (delay in 2..6) boss.queueHit(player, delay, HitType.Ranged, 10)
+            advanceUntil({ shardsAt(deps, spot) > 0 }, timeoutTicks = KILL_TICKS) { "no shards at $spot: ${state(deps, boss)}" }
         }
 
     private fun GameTestScope.setUp(): Npc {
