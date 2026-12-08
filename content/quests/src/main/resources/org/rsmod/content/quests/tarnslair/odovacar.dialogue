@@ -1,0 +1,114 @@
+# Generated from the OSRS Wiki page "Transcript:Odovacar" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Without at least 100 coins in your inventory
+1	line	Odovacar	Well met, fellow adventurer! How can I help you?
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Odovacar	How frightfully rude of me, my dear [chap/girl]. My name is Odovacar and I work for that excellent enterprise, the Bank of Gielinor.
+2	option	If you work for the bank, what are you doing here?
+3	line	Player	If you work for the bank, what are you doing here?
+3	line	Odovacar	As part of our ongoing service to provide you, the customer, with an absolutely world-class banking experience, we are investigating the option of opening a chain of travelling banks. These will provide you, our
+3	line	Odovacar	esteemed customer, with the convenience of having banking facilities where they will be of optimum use to you. Such as here!
+3	line	Player	Huh?
+3	line	Odovacar	I am the first of a new generation of travelling bankers that will wander the perilous areas of the world to provide you, the valued customer, with a bank when you need it most!
+3	line	Player	So I can access my bank account simply by talking to you?
+3	line	Odovacar	Absolutely correct, dear [sir/lady]. I must warn you, however, that due to the significantly increased overheads of an enterprise such as this, there is a small bank charge of 100gp every time you want to access your account.
+3	option	I don't have the money. Can I get it from my bank?
+4	line	Player	I don't have the money. Can I get it from my bank?
+4	line	Odovacar	It's not that I don't trust you to pay afterwards, old [chap/girl], but as the old adage goes, 'money comes before friends'.
+4	action	end
+3	option	That's preposterous! I'm not paying to withdraw my own money!
+4	line	Player	That's preposterous! I'm not paying to withdraw my own money!
+4	line	Odovacar	I'm sorry to hear that, [sir/madam]. If you should reconsider, because I believe this service offers excellent value for money, do not hesitate to contact me.
+4	action	end
+2	option	I'd like to access my bank account, please.
+3	action	below
+2	option	I'd like to check my PIN settings.
+3	action	below
+2	option	I'd like to collect items.
+3	action	below
+1	option	I'd like to access my bank account, please.
+2	line	Odovacar	I'm afraid you don't have the necessary funds with you at this time so I can't allow you to access your account. Please come again, when you have 100 gold to cover the fee.
+2	action	end
+1	option	I'd like to check my PIN settings.
+2	line	Player	I'd like to check my PIN settings.
+2	action	
+1	option	I'd like to collect items.
+2	line	Player	I'd like to collect items.
+2	line	Odovacar	I'm afraid you don't have the necessary funds with you at this time so I can't allow you to collect your items. Please come again, when you have 100 gold to cover the fee.
+2	action	end
+0	section	With at least 100 coins in your inventory
+1	line	Odovacar	Well met, fellow adventurer! How can I help you?
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Odovacar	How frightfully rude of me, my dear [chap/lady]. My name is Odovacar and I work for that excellent enterprise, the Bank of Gielinor.
+2	option	If you work for the bank, what are you doing here?
+3	line	Player	If you work for the bank, what are you doing here?
+3	line	Odovacar	As part of our ongoing service to provide you, the customer, with an absolutely world-class banking experience, we are investigating the option of opening a chain of travelling banks. These will provide you, our
+3	line	Odovacar	esteemed customer, with the convenience of having banking facilities where they will be of optimum use to you. Such as here!
+3	line	Player	Huh?
+3	line	Odovacar	I am the first of a new generation of travelling bankers that will wander the perilous areas of the world to provide you, the valued customer, with a bank when you need it most!
+3	line	Player	So I can access my bank account simply by talking to you?
+3	line	Odovacar	Absolutely correct, dear [sir/lady]. I must warn you, however, that due to the significantly increased overheads of an enterprise such as this, there is a small bank charge of 100gp every time you want to access your account.
+3	option	Here's 100 coins. Let me access my account now.
+4	cond	If the player has never paid Odovacar 100 coins:
+5	line	Odovacar	My services will cost you 100 coins.
+4	line	Player	Here's 100 coins. Let me access my account now.
+4	cond	If the player is an ultimate iron man/iron woman:
+5	box	As an Ultimate Iron [Man/Woman] you cannot use the bank.
+5	action	end
+4	action	
+3	option	Here's 100 coins. Let me collect my items now.
+4	cond	If the player has never paid Odovacar 100 coins:
+5	line	Odovacar	My services will cost you 100 coins.
+4	line	Player	Here's 100 coins. Let me collect my items now.
+4	cond	If the player is an ultimate iron man/iron woman:
+5	box	As an Ultimate Iron [Man/Woman] you cannot use the bank.
+5	action	end
+4	action	
+3	option	That's preposterous! I'm not paying to withdraw my own money!
+4	line	Player	That's preposterous! I'm not paying to withdraw my own money!
+4	line	Odovacar	I'm sorry to hear that, [sir/madam]. If you should reconsider, because I believe this service offers excellent value for money, do not hesitate to contact me.
+4	action	end
+2	option	I'd like to access my bank account, please.
+3	action	below
+2	option	I'd like to check my PIN settings.
+3	action	below
+2	option	I'd like to collect items.
+3	action	below
+1	option	I'd like to access my bank account, please.
+2	line	Player	I'd like to access my bank account, please.
+2	cond	If the player has never paid Odovacar 100 coins:
+3	line	Odovacar	My services will cost you 100 coins.
+3	option	Here's 100 coins. Let me access my account now.
+4	line	Player	Here's 100 coins. Let me access my account now.
+4	action	continues
+3	option	That's preposterous! I'm not paying to withdraw my own money!
+4	line	Player	That's preposterous! I'm not paying to withdraw my own money!
+4	line	Odovacar	I'm sorry to hear that, [sir/madam]. If you should reconsider, because I believe this service offers excellent value for money, do not hesitate to contact me.
+4	action	end
+2	cond	If the player is an ultimate iron man/iron woman:
+3	box	As an Ultimate Iron [Man/Woman] you cannot use the bank.
+3	action	end
+2	action	
+1	option	I'd like to check my PIN settings.
+2	line	Player	I'd like to check my PIN settings.
+2	action	
+1	option	I'd like to collect items.
+2	line	Player	I'd like to collect items.
+2	cond	If the player has never paid Odovacar 100 coins:
+3	line	Odovacar	My services will cost you 100 coins.
+3	option	Here's 100 coins. Let me collect my items now.
+4	line	Player	Here's 100 coins. Let me collect my items now.
+4	action	continues
+3	option	That's preposterous! I'm not paying to withdraw my own money!
+4	line	Player	That's preposterous! I'm not paying to withdraw my own money!
+4	line	Odovacar	I'm sorry to hear that, [sir/madam]. If you should reconsider, because I believe this service offers excellent value for money, do not hesitate to contact me.
+4	action	end
+2	cond	If the player is an ultimate iron man/iron woman:
+3	box	As an Ultimate Iron [Man/Woman] you cannot use the bank.
+3	action	end
+2	action	
+0	section	When using coins, platinum tokens, or noted items on Odovacar
+1	line	Odovacar	Sorry, I don't perform that service.
+1	action	end

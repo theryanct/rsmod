@@ -120,6 +120,7 @@ import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_
 import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
 import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.TALE_OF_THE_RIGHTEOUS
+import org.rsmod.content.quests.tarnslair.TarnsLair.Companion.TARNS_LAIR
 import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix.Companion.TEARS_OF_GUTHIX
 import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
@@ -224,6 +225,7 @@ public object BuiltQuests {
             IN_SEARCH_OF_THE_MYREQUE,
             JUNGLE_POTION,
             KNIGHTS_SWORD,
+            TARNS_LAIR,
             LEARNING_THE_ROPES,
             LEGENDS_QUEST,
             LOST_CITY,
