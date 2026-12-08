@@ -52,3 +52,10 @@ punishrocks	3284,9428,0	Tourist Trap: one of 63 jail-mine rocks (15 rocks from a
 punishrocks	3286,9428,0	Tourist Trap: one of 63 jail-mine rocks (15 rocks from any); ~57 others reach
 biowatchtower	*	Biohazard: bird feed used on the spiked fence from the corner tile, onApLocU + isWithinApRange(3) (the fence is never walked to)
 quest_contact_scarab	*	Contact! wall scarab trap: a maze hazard that fires when the player walks past (ContactDungeon scanHazards), never clicked
+regicide_sulphar1	*	Regicide: sulphur clump (2219-2222 x 3124-3126); inner rocks are taken from beside, onApLoc1 + isWithinApRange(1)
+regicide_sulphar2	*	Regicide: sulphur clump, as regicide_sulphar1
+regicide_sulphar3	*	Regicide: sulphur clump, as regicide_sulphar1
+regicide_pitfall_side	2208,3203,0	Regicide: an Isafdar pit's side leaf hemmed in by forest; the pit (nine leaves, IsafdarObstacles) is jumped from its reachable leaves
+regicide_pitfall_side	2210,3203,0	Regicide: an Isafdar pit's side leaf hemmed in by forest; the pit (nine leaves, IsafdarObstacles) is jumped from its reachable leaves
+regicide_pitfall_side	3232,5955,0	Regicide: an Isafdar pit's side leaf hemmed in by forest; the pit (nine leaves, IsafdarObstacles) is jumped from its reachable leaves
+regicide_pitfall_side	3234,5955,0	Regicide: an Isafdar pit's side leaf hemmed in by forest; the pit (nine leaves, IsafdarObstacles) is jumped from its reachable leaves

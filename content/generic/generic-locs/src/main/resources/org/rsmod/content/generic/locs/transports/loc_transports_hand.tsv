@@ -57,3 +57,8 @@
 40474	Enter	3082	3473	0	2207	2858	0		1	soul_wars_edgeville_portal
 40476	Enter	2205	2857	0	3082	3476	0		1	soul_wars_leave_soulwars_portal
 40476	Edgeville	2205	2857	0	3082	3476	0		1	soul_wars_leave_soulwars_portal
+# Well of Voyage cave <-> Isafdar (Wiki "Underground Pass (dungeon)": climb down the well in Iban's rebuilt temple, "Head
+# west and exit the cave"). Cache: regicide_voyage_temple_exit 4007 "Leave" at 2312,9623, regicide_voyage_temple_entrance
+# 4006 "Enter" at 2313,3215. Landing tiles authored from the cache map's open tiles beside each.
+4007	Leave	2312	9623	0	2312	3213	0		2	Cave exit
+4006	Enter	2313	3215	0	2315	9624	0		2	Cave entrance

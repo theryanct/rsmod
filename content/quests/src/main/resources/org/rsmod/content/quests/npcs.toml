@@ -3226,3 +3226,23 @@ coords = '0_43_80_16_12'
 [[spawn]]
 npc = 'contact_osman_desert_multi'
 coords = '0_51_43_21_60'
+# Regicide: Lord Iorwerth in his camp (Quest Helper 2203,3255; multinpc base).
+[[spawn]]
+npc = 'lord_iorwerth'
+coords = '0_34_50_27_55'
+
+# Regicide: the Elf Tracker (Quest Helper 2258,3148; multinpc base, hidden after stage 12).
+[[spawn]]
+npc = 'regicide_old_camp_tracker'
+coords = '0_35_49_18_12'
+
+# Regicide: Idris, west of the cave out of the Underground Pass (authored: the Wiki has him appear
+# as the player runs west through the forest).
+[[spawn]]
+npc = 'regicide_good_elf1'
+coords = '0_35_50_55_20'
+
+# Regicide: the Tyras guard by the catapult (Quest Helper 2183,3185; multinpc base).
+[[spawn]]
+npc = 'regicide_tyras_lazy_guard'
+coords = '0_34_49_7_49'

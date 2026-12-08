@@ -2200,7 +2200,7 @@ class PlaythroughRunner(
         }
         val interfaceType = deps.interfaceTypes[org.rsmod.game.ui.Component(packed)]
         if (!player.ui.containsModal(interfaceType) && !player.ui.containsOverlay(interfaceType)) {
-            fail("${step.component}'s interface is not open")
+            fail("${step.component}'s interface is not open; recent messages: ${recentMessages.toList()}")
         }
         lastActionState = state()
         scope.client.clearOutgoing()
