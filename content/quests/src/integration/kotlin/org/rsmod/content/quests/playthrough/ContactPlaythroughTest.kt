@@ -60,8 +60,9 @@ class ContactPlaythroughTest {
                 // Quick guide: Maisa, "Draynor Village", "Leela".
                 talk("contact_maisa_multi", at = MAISA, options = listOf("Draynor Village.", "Leela."))
                 expectState(Contact.MAISA_AGREED)
-                // Quick guide: Osman in front of the Al Kharid palace.
-                talk("osman", at = OSMAN, options = listOf(SOPHANEM, WEDGE))
+                // Quick guide: Osman in front of the Al Kharid palace (with Maisa's word he goes
+                // straight to the persuasion menu).
+                talk("osman", at = OSMAN, options = listOf(WEDGE))
                 expectState(Contact.OSMAN_PERSUADED)
                 // Quick guide: Osman outside the gates; cut scene 2.
                 talk("contact_osman_desert_multi", at = OSMAN_DESERT)
@@ -95,6 +96,8 @@ class ContactPlaythroughTest {
                 // As after Jex and the first trip down (the chasm ladder is a multiloc on these).
                 setVarbit("contact_people_vis", 1)
                 setVarbit("contact_been_downstairs", 1)
+                // Into the maze beside the chasm ladder (`from` only picks the side; it does not teleport).
+                standAt(CHASM_LADDER.translateZ(1), teleport = true)
                 locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
                 expectState(Contact.FIGHT)
                 locOp("contact_boss_ug_ladder", "Climb-up", near = CHASM_LANDING, radius = 4)
@@ -145,7 +148,7 @@ class ContactPlaythroughTest {
                 locOp("contact_spiketrap_floor", "Evade", near = SPIKES.translate(1, 1), radius = 1, from = SPIKES.translate(2, 1))
                 expectNear(SPIKES.translate(-1, 1), radius = 0)
                 // The scarab on the wall: down to level 0, the torch out.
-                standAt(SCARAB.translateX(-1), teleport = true)
+                // Straight onto the scarab's tile (the tile beside it is part of the trap).
                 standAt(SCARAB, teleport = true)
                 idle(3)
                 expectLevel(0)
@@ -167,7 +170,6 @@ class ContactPlaythroughTest {
 
     private companion object {
         const val FROM_BELOW = "Is there any way into Menaphos from below?"
-        const val SOPHANEM = "I want to talk to you about Sophanem."
         const val WEDGE = "It could drive a wedge between the Menaphite cities."
 
         /** Spawns: the High Priest 0_51_43_17_18, Jex 0_51_43_48_47, Maisa 0_35_67_13_32. */
