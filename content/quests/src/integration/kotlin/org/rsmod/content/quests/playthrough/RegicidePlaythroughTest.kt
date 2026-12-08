@@ -170,7 +170,7 @@ class RegicidePlaythroughTest {
         /** Cache loc placements. */
         val TRACKS = coords("0_35_49_1_14") // 2241,3150
         val FURNACE = coords("0_34_49_17_10") // 2193,3146
-        val SULPHUR = coords("0_34_48_44_52") // 2220,3124
+        val SULPHUR = coords("0_34_48_46_53") // 2222,3125: an outer rock of the clump
         val TAR = coords("0_34_48_47_51") // 2223,3123
         val STILL = coords("0_45_50_47_12") // 2927,3212
         val CATAPULT = coords("0_34_49_8_47") // 2184,3183

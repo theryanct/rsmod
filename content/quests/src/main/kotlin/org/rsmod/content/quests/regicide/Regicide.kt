@@ -9,6 +9,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
@@ -104,7 +105,11 @@ constructor(
             if (carries(RegicideObjs.barrel_empty)) fillTar() else mes("You need a barrel to collect the tar in.") // Authored (not Wiki).
         }
         onOpLocU(RegicideLocs.tar, RegicideObjs.barrel_empty) { fillTar() }
-        for (sulphur in RegicideLocs.sulphur) onOpLoc1(sulphur) { takeSulphur() }
+        for (sulphur in RegicideLocs.sulphur) {
+            onOpLoc1(sulphur) { takeSulphur() }
+            // The rocks sit in a clump (2219-2222 x 3124-3126): inner ones are taken from beside.
+            onApLoc1(sulphur) { if (isWithinApRange(it.loc, 1)) takeSulphur() }
+        }
         onOpLocU(RegicideLocs.catapult, RegicideObjs.bomb) { fireCatapult() }
         onOpLocU(RegicideLocs.catapult_winch, RegicideObjs.bomb) { fireCatapult() }
         // The small furnace in the old camp (2193,3146); other furnaces keep their Smelting menus.
