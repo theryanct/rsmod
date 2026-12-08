@@ -42,3 +42,5 @@ reward	smol_heredit	solhereditpet	solheredit_pet
 reward	tiny_tempor	temporosspet	tempoross_pet
 reward	abyssal_protector	abyssalpet	abyssal_pet
 boss	skotos	skotizopet	skotizo_pet	65	cata_boss
+# Hand-added (world 12-08): Grotesque Guardians, Wiki 1/3000 (Mod Ash); Metamorphosis turns Noon into Midnight.
+boss	noon	dawnpet	dawn_pet	3000	gargboss_dusk_phase4

@@ -32738,11 +32738,17 @@ examine = "The Guardian of Dawn, she's alive!"
 npc = 'gargboss_dusk_phase1_defensive'
 examine = "The Guardian of Dusk, he's alive!"
 slayer_req = 75
+attack_anim = 7785
+defend_anim = 7794
+death_anim = 7803
 
 [[config]]
 npc = 'gargboss_dawn_phase1'
 examine = "The Guardian of Dawn, she's alive!"
 slayer_req = 75
+attack_anim = 7769
+defend_anim = 7775
+death_anim = 7776
 
 [[config]]
 npc = 'gargboss_dawn_phase1_transition'
@@ -32930,16 +32936,25 @@ death_sound = 535
 npc = 'gargboss_dusk_phase2_attacking'
 examine = "The Guardian of Dusk, he's alive!"
 slayer_req = 75
+attack_anim = 7785
+defend_anim = 7794
+death_anim = 7803
 
 [[config]]
 npc = 'gargboss_dusk_phase3_defensive'
 examine = "The Guardian of Dusk, he's alive!"
 slayer_req = 75
+attack_anim = 7785
+defend_anim = 7794
+death_anim = 7803
 
 [[config]]
 npc = 'gargboss_dawn_phase3'
 examine = "The Guardian of Dawn, she's alive!"
 slayer_req = 75
+attack_anim = 7769
+defend_anim = 7775
+death_anim = 7776
 
 [[config]]
 npc = 'gargboss_dawn_death'
@@ -32960,6 +32975,9 @@ slayer_req = 75
 npc = 'gargboss_dusk_phase4'
 examine = "The Guardian of Dusk, he's alive!"
 slayer_req = 75
+attack_anim = 7799
+defend_anim = 7794
+death_anim = 7803
 
 [[config]]
 npc = 'gargboss_dusk_death'

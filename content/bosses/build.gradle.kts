@@ -13,8 +13,13 @@ dependencies {
     implementation(projects.content.interfaces.prayerTab)
     // Hybrid attackers (Obor) pick their style through api/combat NpcAttackChoosers.
     implementation(projects.api.combat.combatScripts)
+    // Grotesque Guardians roll their special hits' accuracy (MeleeAttackType from combat-commons).
+    implementation(projects.api.combat.combatCommons)
+    implementation(projects.api.combat.combatFormulas)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
+    // Item-on-npc in tests (the Grotesque Guardians' rock hammer): the inventory's OpNpcT bridge.
+    integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.combat.combatScripts)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.deathPlugin)

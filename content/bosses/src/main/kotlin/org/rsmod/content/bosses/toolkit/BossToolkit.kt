@@ -391,6 +391,28 @@ public object Bosses {
                         "Below a third of his health he raises three demon spawns.",
                     ),
             ),
+            BossDef(
+                index = 38,
+                display = "Grotesque Guardians",
+                kcName = "dusk",
+                // The final Dusk first (drops, KC, pet); then the spec's main and variants.
+                npcs =
+                    listOf(
+                        "gargboss_dusk_phase4",
+                        "gargboss_dusk_phase1_defensive",
+                        "gargboss_dusk_phase2_attacking",
+                        "gargboss_dusk_phase3_defensive",
+                        "gargboss_dawn_phase1",
+                        "gargboss_dawn_phase3",
+                    ),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Dawn first, from range (or a halberd): Dusk can't be hurt. Step out of her stone balls.",
+                        "Then Dusk, with melee only. Step one tile away when his wing glows, and never stand under him.",
+                        "Use a rock hammer on each guardian below 10 health; walk into Dawn's energy spheres first.",
+                    ),
+            ),
         )
 }
 

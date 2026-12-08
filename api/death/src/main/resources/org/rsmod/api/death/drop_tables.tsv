@@ -10316,3 +10316,93 @@ table	3600	# Frogeel
 always	526	1	1	0	# bones
 main	10859	1	1	0	1	10	# tol_tea (tea flask)
 main	10877	1	1	0	3	20	# tol_plain_sack
+
+# Grotesque Guardians: Wiki table (wiki_drops_to_tsv.py from the "Grotesque Guardians" page, world 12-08),
+# rolled on the final Dusk (7888). The Wiki gives two rolls on the main table per kill: 7888 is the
+# 100% granite dust, one main roll and the tertiaries; 7889 (gargboss_dusk_death, never alive) is the
+# same main table for the second roll (GrotesqueGuardians.kt). Noon (1/3000) rolls in pets.tsv; the
+# Brimstone key (Konar tasks only) is not built; the clue is in clue_drops.tsv.
+table	7888	# Grotesque Guardians (Dusk)
+always	21726	50	100	0	# granite_dust
+main	4153	1	1	0	852	233201	# granite_maul
+main	21736	1	1	0	426	233201	# granite_gloves
+main	21739	1	1	0	426	233201	# granite_ring
+main	21742	1	1	0	284	233201	# granite_hammer
+main	21730	1	1	0	213	233201	# tourmaline_core
+main	1275	1	1	0	9000	233201	# rune_pickaxe
+main	1163	1	1	0	7500	233201	# rune_full_helm
+main	1079	1	1	0	7500	233201	# rune_platelegs
+main	1319	1	1	0	6000	233201	# rune_2h_sword
+main	1373	1	1	0	4500	233201	# rune_battleaxe
+main	1305	1	1	0	1500	233201	# dragon_longsword
+main	4129	1	1	0	1500	233201	# adamant_armoured_boots
+main	1149	1	1	0	1500	233201	# dragon_med_helm
+main	7058	4	6	0	15000	233201	# potato_mushroom+onion
+main	6685	2	2	0	12000	233201	# 4dosepotionofsaradomin
+main	3044	1	1	0	9000	233201	# 2dose1magic
+main	171	1	1	0	9000	233201	# 2doserangerspotion
+main	12699	1	1	0	9000	233201	# 2dose2combat
+main	2434	1	2	0	6000	233201	# 4doseprayerrestore
+main	444	40	50	1	10500	233201	# gold_ore
+main	2361	25	40	1	9000	233201	# adamantite_bar
+main	2357	35	50	1	9000	233201	# gold_bar
+main	2359	35	45	1	9000	233201	# mithril_bar
+main	453	180	250	1	7500	233201	# coal
+main	451	3	6	1	6000	233201	# runite_ore
+main	2363	3	5	1	4500	233201	# runite_bar
+main	383	20	20	1	2250	233201	# raw_shark
+main	30900	40	40	0	2250	233201	# shark_lure
+main	395	20	20	1	1500	233201	# raw_seaturtle
+main	995	10000	20000	0	15000	233201	# coins
+main	562	100	150	0	12000	233201	# chaosrune
+main	995	25000	25000	0	7500	233201	# coins
+main	989	1	1	0	7500	233201	# crystal_key
+main	560	90	130	0	7500	233201	# deathrune
+main	11232	15	25	0	7500	233201	# dragon_dart_tip
+main	9192	100	150	0	4500	233201	# xbows_bolt_tips_diamond
+main	9193	20	40	0	3000	233201	# xbows_bolt_tips_dragonstone
+main	9194	10	15	0	3000	233201	# xbows_bolt_tips_onyx
+main	11237	50	150	0	1500	233201	# dragon_arrowheads
+main	566	20	40	0	1500	233201	# soulrune
+tertiary	21745	1	1	0	1	5000	# jar_of_stone
+table	7889	# Grotesque Guardians: second main roll
+main	4153	1	1	0	852	233201	# granite_maul
+main	21736	1	1	0	426	233201	# granite_gloves
+main	21739	1	1	0	426	233201	# granite_ring
+main	21742	1	1	0	284	233201	# granite_hammer
+main	21730	1	1	0	213	233201	# tourmaline_core
+main	1275	1	1	0	9000	233201	# rune_pickaxe
+main	1163	1	1	0	7500	233201	# rune_full_helm
+main	1079	1	1	0	7500	233201	# rune_platelegs
+main	1319	1	1	0	6000	233201	# rune_2h_sword
+main	1373	1	1	0	4500	233201	# rune_battleaxe
+main	1305	1	1	0	1500	233201	# dragon_longsword
+main	4129	1	1	0	1500	233201	# adamant_armoured_boots
+main	1149	1	1	0	1500	233201	# dragon_med_helm
+main	7058	4	6	0	15000	233201	# potato_mushroom+onion
+main	6685	2	2	0	12000	233201	# 4dosepotionofsaradomin
+main	3044	1	1	0	9000	233201	# 2dose1magic
+main	171	1	1	0	9000	233201	# 2doserangerspotion
+main	12699	1	1	0	9000	233201	# 2dose2combat
+main	2434	1	2	0	6000	233201	# 4doseprayerrestore
+main	444	40	50	1	10500	233201	# gold_ore
+main	2361	25	40	1	9000	233201	# adamantite_bar
+main	2357	35	50	1	9000	233201	# gold_bar
+main	2359	35	45	1	9000	233201	# mithril_bar
+main	453	180	250	1	7500	233201	# coal
+main	451	3	6	1	6000	233201	# runite_ore
+main	2363	3	5	1	4500	233201	# runite_bar
+main	383	20	20	1	2250	233201	# raw_shark
+main	30900	40	40	0	2250	233201	# shark_lure
+main	395	20	20	1	1500	233201	# raw_seaturtle
+main	995	10000	20000	0	15000	233201	# coins
+main	562	100	150	0	12000	233201	# chaosrune
+main	995	25000	25000	0	7500	233201	# coins
+main	989	1	1	0	7500	233201	# crystal_key
+main	560	90	130	0	7500	233201	# deathrune
+main	11232	15	25	0	7500	233201	# dragon_dart_tip
+main	9192	100	150	0	4500	233201	# xbows_bolt_tips_diamond
+main	9193	20	40	0	3000	233201	# xbows_bolt_tips_dragonstone
+main	9194	10	15	0	3000	233201	# xbows_bolt_tips_onyx
+main	11237	50	150	0	1500	233201	# dragon_arrowheads
+main	566	20	40	0	1500	233201	# soulrune
