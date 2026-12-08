@@ -84,5 +84,7 @@ internal object VarpBuilds : VarpBuilder() {
         build("boss_tips_seen_2") // 65817 (world range, given to skilling): boss tips bits 32-63.
         // Barrows run state (world 65815): tunnel brother, brothers spawned this run.
         build("barrows_run")
+        // Valuable drop notification threshold (world 65832): Feature.LootDropNotifications.
+        build("loot_notify_value")
     }
 }
