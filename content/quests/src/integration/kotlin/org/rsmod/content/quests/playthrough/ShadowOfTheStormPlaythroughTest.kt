@@ -11,6 +11,7 @@ import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
 import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
 import org.rsmod.content.skills.crafting.Crafting
+import org.rsmod.map.CoordGrid
 
 /**
  * Shadow of the Storm, one step per OSRS Wiki Quick guide step: Father Reen, Father Badden,
@@ -84,10 +85,10 @@ class ShadowOfTheStormPlaythroughTest {
         expectCarrying("agrith_sigil_mould")
         talk("agrith_matthew", options = listOf("Do you know what happened to Josef?"))
         expectState(ASKED_MATTHEW)
-        // Any furnace: the Al Kharid one.
+        // Any furnace: Edgeville's (as in Between a Rock...).
         give("silver_bar")
         standAt(FURNACE_SIDE, teleport = true)
-        useOnLoc("silver_bar", "furnace2", near = FURNACE, radius = 3)
+        useOnLoc("silver_bar", "furnace", near = FURNACE, radius = 3)
         expectCarrying("agrith_sigil")
         standAt(UZER_SQUARE, teleport = true)
         talk("golem_golem", at = GOLEM, options = listOf("Speak about Shadow of the Storm", "Did you see anything happen last night?"))
@@ -191,7 +192,7 @@ class ShadowOfTheStormPlaythroughTest {
         val FIRST_CIRCLE = coords("2_42_76_30_38")
         val SECOND_CIRCLE = coords("2_42_76_32_39")
         val NAAR = coords("2_42_76_32_44")
-        val FURNACE = coords("0_51_49_9_48")
-        val FURNACE_SIDE = coords("0_51_49_11_50")
+        val FURNACE = CoordGrid(3108, 3500, 0)
+        val FURNACE_SIDE = CoordGrid(3108, 3498, 0)
     }
 }
