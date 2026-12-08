@@ -58,7 +58,7 @@ class RatcatchersPlaythroughTest {
                         "growncats after relog: ${cats.map { "${it.slotId}@${it.coords} del=${it.lifecycleDelCycle}" }}; " +
                             "player slot ${player.slotId} uid ${player.uid.packed} at ${player.coords}"
                     }
-                    // Diagnostic (CI 48105264881: Chase said "This is not your pet."): the follower map
+                    // The follower map
                     // must hold this cat under the player's pet key after the relog.
                     val owned = PetHooks.follower(player)
                     check(owned === cats.single()) {
@@ -68,7 +68,7 @@ class RatcatchersPlaythroughTest {
                     }
                 }
                 pinRandom(0) // the cat's catch roll: 0 catches it
-                npcOp("growncat", "Chase", at = SISTERS.translate(0, -2)) // opens "Upon catching the 8th rat"
+                npcOp("growncat", "Chase", at = SISTERS.translate(0, -2), scripted = true) // opens "Upon catching the 8th rat"
                 idle(6)
                 expectState(Ratcatchers.RATS_CAUGHT)
 
@@ -110,7 +110,7 @@ class RatcatchersPlaythroughTest {
                 standAt(LAST_RAT.translate(0, -2), teleport = true)
                 idle(3)
                 pinRandom(0) // the catch roll: 0 is under the cat's 75%
-                npcOp("growncat", "Chase", at = LAST_RAT.translate(0, -2)) // opens "After catching the final rat"
+                npcOp("growncat", "Chase", at = LAST_RAT.translate(0, -2), scripted = true) // opens "After catching the final rat"
                 idle(6)
                 expectState(Ratcatchers.MANOR_CLEARED)
 
