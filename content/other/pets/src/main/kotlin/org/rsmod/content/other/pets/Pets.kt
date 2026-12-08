@@ -683,6 +683,19 @@ constructor(
     /** Chase (Wiki: kittens catch rats 10% of the time, cats 50%). */
     private suspend fun ProtectedAccess.chaseVermin(npc: Npc) {
         if (!ownsCat(npc)) return
+        for (finder in PetHooks.verminFinders.values) {
+            val vermin = finder(this, npc) ?: continue
+            say("Go on puss...kill that rat!")
+            npc.say("Meeeeeoooowww!")
+            vermin.rat.say("Eek!")
+            if (!rollPercent(vermin.percent(isKitten(npc)))) {
+                mes("The rat manages to get away!")
+                return
+            }
+            say("Hey well done puss, you got it!")
+            vermin.caught(this)
+            return
+        }
         val rat =
             npcRepo.findAll(ZoneKey.from(npc.coords), 1)
                 .filter { it !== npc && it.isSlotAssigned && it.hitpoints > 0 }
@@ -704,6 +717,9 @@ constructor(
         rat.queueDeath()
         for (listener in PetHooks.ratCaught.values) listener(this, rat)
     }
+
+    /** [percent] in 100 (the injected [random]). */
+    private fun rollPercent(percent: Int): Boolean = random.of(100) < percent
 
     /** One in [odds] (the injected [random]; ProtectedAccess shadows `random`). */
     private fun catches(odds: Int): Boolean = random.of(odds) == 0
@@ -953,6 +969,20 @@ object PetHooks {
      * script so a restarted game (integration tests share the JVM) replaces, not stacks, it.
      */
     val ratCaught: MutableMap<String, suspend (ProtectedAccess, Npc) -> Unit> = LinkedHashMap()
+
+    /**
+     * A quest's own vermin near the cat (Ratcatchers' party rats, which are per-player multinpcs
+     * the plain "Rat" search can't see), with its catch chance in percent (kitten or not) and what
+     * a catch does (instead of the rat dying). Keyed like [ratCaught].
+     */
+    class Vermin(
+        val rat: Npc,
+        val percent: (kitten: Boolean) -> Int,
+        val caught: suspend (ProtectedAccess) -> Unit,
+    )
+
+    /** Given the owner and the cat: a [Vermin] in reach, or null. */
+    val verminFinders: MutableMap<String, (ProtectedAccess, Npc) -> Vermin?> = LinkedHashMap()
 
     fun follower(player: Player): Npc? = followerLookup(player)
 

@@ -3,6 +3,7 @@ package org.rsmod.content.quests.ratcatchers
 import jakarta.inject.Inject
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -34,16 +35,24 @@ import org.rsmod.plugin.scripts.ScriptContext
  * `ratcatch_ometer`; 15); the sisters hand over a rat pole and send the player to Jimmy Dazzler
  * (20). A carried rat pole takes each rat the cat catches (vc_rat_pole_1.._6, Wiki "Rat pole").
  *
- * Not built yet: parts 2-5 (Jimmy's mansion, Hooknosed Jack's king rat, Smokin' Joe, The Face's
- * rat charming and the ending).
+ * Part 2 (20-40): Jimmy Dazzler hands over the directions (25); the mansion ([RatcatchersMansion]:
+ * guards, the trellis (30), six party rats (35)); Jimmy gives the Rat Pits manual and sends the
+ * player to Hooknosed Jack (40).
+ *
+ * Not built yet: parts 3-5 (Hooknosed Jack's king rat, Smokin' Joe, The Face's rat charming and
+ * the ending).
  */
-class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepository) :
+    PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(Ratcatchers::class.java, "ratcatchers") }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, RcNpcs.gertrude, RATCATCHERS, wants = { state < TASK_SET }) { talkGertrude(it) }
             for (sister in RcNpcs.sisters) default(npcTypes, sister, RATCATCHERS) { talkSisters(it) }
+            register(npcTypes, RcNpcs.jimmy, RATCATCHERS, wants = { state in SENT_TO_JIMMY..MANOR_CLEARED }) {
+                talkJimmy(it)
+            }
         }
         PetHooks.ratCaught["ratcatchers"] = { access, _ -> with(access) { ratCaught() } }
     }
@@ -102,6 +111,49 @@ class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList) : Plugi
         runQuestSection(npc, dialogue, "Talking to the sisters without your cat with you")
     }
 
+    /* Jimmy Dazzler (part 2; the mansion itself is RatcatchersMansion) */
+
+    private suspend fun ProtectedAccess.talkJimmy(npc: Npc) {
+        when (state) {
+            SENT_TO_JIMMY -> {
+                val full = inv.isFull()
+                runQuestSection(npc, dialogue, "After helping Grimesquit and Phingspet", jimmyHooks(full))
+                if (full || state != SENT_TO_JIMMY) return
+                invAdd(inv, RcObjs.directions, 1)
+                setState(RatcatchersMansion.DIRECTED)
+            }
+            RatcatchersMansion.DIRECTED,
+            RatcatchersMansion.CATCHING -> {
+                val lost = RcObjs.directions !in inv && RcObjs.directions !in bank
+                runQuestSection(npc, dialogue, "Before following the map", jimmyHooks(inv.isFull()))
+                if (lost && !inv.isFull()) invAdd(inv, RcObjs.directions, 1)
+            }
+            MANOR_CLEARED -> {
+                runQuestSection(npc, dialogue, "Returning to Jimmy", jimmyHooks(false), mapOf("Bones" to npcTypes[RcNpcs.bones]))
+                if (state != MANOR_CLEARED) return
+                invAddOrDrop(objRepo, RcObjs.manual)
+                setState(SENT_TO_JACK)
+            }
+        }
+    }
+
+    private fun ProtectedAccess.jimmyHooks(full: Boolean): SimpleQuestHooks {
+        val carried = RcObjs.directions in inv
+        val banked = RcObjs.directions in bank
+        val catspeak = RcObjs.catspeak.any { it in worn }
+        return SimpleQuestHooks(
+            conditions =
+                mapOf(
+                    "If the player's inventory is full:" to { full },
+                    "If you lost the directions:" to { !carried && !banked },
+                    "If you have the directions stored somewhere:" to { !carried && banked },
+                    "If the player has a catspeak amulet equipped:" to { catspeak },
+                    "If the player doesn't have a catspeak amulet equipped:" to { !catspeak },
+                ),
+            defaultCondition = { it.startsWith("With a full inventory") && full },
+        )
+    }
+
     /* The cat's rats */
 
     private suspend fun ProtectedAccess.ratCaught() {
@@ -149,6 +201,8 @@ class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList) : Plugi
         const val TASK_SET = 10
         const val RATS_CAUGHT = 15
         const val SENT_TO_JIMMY = 20
+        const val MANOR_CLEARED = 35
+        const val SENT_TO_JACK = 40
         const val COMPLETE = 127
 
         const val RATS_NEEDED = 8
@@ -188,6 +242,8 @@ internal object RcNpcs : NpcReferences() {
     val grimesquit = find("vc_grimesquit")
     val phingspet = find("vc_phingspet")
     val sisters = listOf(grimesquit, phingspet)
+    val jimmy = find("vc_jimmy_dazzler")
+    val bones = find("vc_bones")
 }
 
 internal object RcObjs : ObjReferences() {
@@ -195,6 +251,8 @@ internal object RcObjs : ObjReferences() {
     /** The rat pole with 0..6 rats on it. */
     val rat_poles: List<ObjType> = listOf(rat_pole) + (1..6).map { find("vc_rat_pole_$it") }
     val medal = find("felinemedal")
+    val directions = find("ratcatchers_party_directions")
+    val manual = find("ratpits_manual")
     val catspeak = listOf(find("ics_little_amulet_of_catspeak"), find("twocats_amuletofcatspeak"))
 }
 
