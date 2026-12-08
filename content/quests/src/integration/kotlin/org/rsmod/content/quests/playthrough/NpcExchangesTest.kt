@@ -53,7 +53,7 @@ class NpcExchangesTest {
 
     private companion object {
         val JALARAST = coords("1_48_49_34_27")
-        val AMROD = coords("0_50_95_38_46")
+        val AMROD = coords("0_50_95_38_45")
         val MARY = coords("0_58_59_27_29")
     }
 }

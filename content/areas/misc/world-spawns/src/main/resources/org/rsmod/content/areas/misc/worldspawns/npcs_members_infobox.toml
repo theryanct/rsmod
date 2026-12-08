@@ -9465,14 +9465,14 @@ coords = '0_50_95_38_46'
 # Amrod
 [[spawn]]
 npc = 'prif_citizen_amrod'
-# Wiki: wanders r=4 around 3238,6126 (Eira's pin); 2 east
-coords = '0_50_95_40_46'
+# Wiki: wanders r=4 around 3238,6126 (Eira's pin, the bar counter); the customer side
+coords = '0_50_95_38_45'
 
 # Miriel
 [[spawn]]
 npc = 'prif_citizen_miriel'
-# Wiki: wanders r=4 around 3238,6126; 2 west
-coords = '0_50_95_36_46'
+# Wiki: wanders r=4 around 3238,6126 (the bar counter); the customer side, 1 west
+coords = '0_50_95_37_45'
 
 # Curufin
 [[spawn]]
