@@ -1,0 +1,11 @@
+# Generated from the OSRS Wiki page "Transcript:Skuli Myrka" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	After completing The Fremennik Isles
+1	line	Skuli Myrka	Oh, hello again. Want to buy some weapons?
+1	select	Select an Option
+1	option	I'll have a look.
+2	line	Player	I'll have a look.
+2	action	
+1	option	Not right now...
+2	line	Player	Not right now.
+2	action	end
