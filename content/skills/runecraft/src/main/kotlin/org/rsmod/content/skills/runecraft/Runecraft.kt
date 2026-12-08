@@ -248,7 +248,7 @@ constructor(
         // Lumbridge & Draynor Elite: "Craft 140 or more Water runes simultaneously from Essence
         // without the use of Extracts."
         if (altar.key == "water" && essence * perEssence >= LUMB_ELITE_WATER_RUNES) {
-            diaries.complete(player, DiaryTask.LumbWaterRunes)
+            diaries.complete(player, DiaryTask.LumbWaterRunes140)
         }
         // Karamja Hard: "Craft some nature runes from Essence."
         if (altar.key == "nature") diaries.complete(player, DiaryTask.KaramjaNatureRunes)

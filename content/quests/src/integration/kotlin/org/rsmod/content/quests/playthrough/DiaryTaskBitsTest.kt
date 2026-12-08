@@ -98,7 +98,7 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.LumbGrapplePylon, "notGrapplePylon", 37, "pylon"),
             Row(DiaryTask.LumbMagicLogsMta, "notChopMagic", 38, "magic logs"),
             Row(DiaryTask.LumbAdamantPlatebody, "notAddyPlatebody", 39, "Adamant platebody"),
-            Row(DiaryTask.LumbWaterRunes, "notWaterRunes", 40, "Water runes"),
+            Row(DiaryTask.LumbWaterRunes140, "notWaterRunes", 40, "Water runes"),
             Row(DiaryTask.LumbQuestCapeEmote, "notQCEmote", 41, "Quest cape emote"),
             // QH VarrockEasy (VARROCK_ACHIEVEMENT_DIARY).
             Row(DiaryTask.VarrockThessalia, "notThessalia", 1, "Thessalia"),
