@@ -2,6 +2,8 @@ package org.rsmod.content.bosses.fightcaves
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Collections
 import java.util.IdentityHashMap
 import org.rsmod.api.combat.NpcAttackChoice
@@ -41,6 +43,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -124,6 +127,7 @@ constructor(
         onNpcHit(FightCaveNpcs.jad) { callHealers(npc) }
         onNpcHit(FightCaveNpcs.healer) { if (hit.isFromPlayer) distract(npc) }
         playerDeath.registerRespawn { player -> died(player) }
+        playerDeath.registerReprieve { player -> resurrect(player) }
         onPlayerLogout { logout(player) }
         onPlayerLogin { login(player) }
         registerAttacks()
@@ -183,6 +187,26 @@ constructor(
     private fun endRun(player: Player) {
         runs.remove(player.uid.packed)?.let(::despawn)
         setState(player, wave = 0, rotation = 0)
+    }
+
+    /**
+     * Karamja Elite (Wiki "Karamja Diary" rewards): "Resurrect with full health and restored stats
+     * once per day when you reach 0 hitpoints in the TzHaar Fight Cave, allowing you to continue on
+     * with the fight." The use is the cache varbit karamja_fightcave_ressurection (the diary's task
+     * list shows it); its day (UTC, as the diary dailies) is kept in fightcave_state bits 11-23.
+     */
+    private fun resurrect(player: Player): Boolean {
+        if (runs[player.uid.packed] == null || !inCave(player.coords)) return false
+        if (!diaries.claimed(player, DiaryRegion.Karamja, DiaryTier.Elite)) return false
+        val today = (LocalDate.now(ZoneOffset.UTC).toEpochDay() % DAY_WRAP).toInt()
+        val state = player.vars[FightCaveVarps.state]
+        val usedToday = (state ushr DAY_SHIFT and DAY_MASK) == today && player.vars[FightCaveVarBits.resurrection] != 0
+        if (usedToday) return false
+        val stamped = (state and (DAY_MASK shl DAY_SHIFT).inv()) or (today shl DAY_SHIFT)
+        VarPlayerIntMapSetter.set(player, FightCaveVarps.state, stamped)
+        VarPlayerIntMapSetter.set(player, FightCaveVarBits.resurrection, 1)
+        player.mes("You have been resurrected! You can only do this once a day.") // Authored (not Wiki).
+        return true
     }
 
     /** Safe death: out of the cave with the Tokkul earned so far. */
@@ -373,7 +397,9 @@ constructor(
     private fun rotation(player: Player): Int = (player.vars[FightCaveVarps.state] shr ROTATION_SHIFT) and ROTATION_MASK
 
     private fun setState(player: Player, wave: Int, rotation: Int) {
-        VarPlayerIntMapSetter.set(player, FightCaveVarps.state, (wave and WAVE_MASK) or ((rotation and ROTATION_MASK) shl ROTATION_SHIFT))
+        // Bits 11+ (the resurrection day) are kept.
+        val kept = player.vars[FightCaveVarps.state] and (DAY_MASK shl DAY_SHIFT)
+        VarPlayerIntMapSetter.set(player, FightCaveVarps.state, kept or (wave and WAVE_MASK) or ((rotation and ROTATION_MASK) shl ROTATION_SHIFT))
     }
 
     /* Map */
@@ -458,6 +484,10 @@ constructor(
         const val WAVE_MASK = 0x7f
         const val ROTATION_SHIFT = 7
         const val ROTATION_MASK = 0xf
+        /** The resurrection day (UTC epoch day mod 8192, as daily_reset_lastcheckday) in bits 11-23. */
+        const val DAY_SHIFT = 11
+        const val DAY_MASK = 0x1fff
+        const val DAY_WRAP = 8192L
 
         /** Where a run starts (by the exit), the middle (relog), and outside the entrance. */
         val START = CoordGrid(2413, 5116, 0)
@@ -548,4 +578,9 @@ internal object FightCaveVarpBuilds : VarpBuilder() {
 
 object FightCaveVarps : VarpReferences() {
     val state = find("fightcave_state")
+}
+
+/** Karamja Elite's daily Fight Cave resurrection, used today (cache varbit). */
+object FightCaveVarBits : VarBitReferences() {
+    val resurrection = find("karamja_fightcave_ressurection")
 }
