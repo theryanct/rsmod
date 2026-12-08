@@ -54,7 +54,7 @@ impact_delay = 0
 area = [[3216, 10320], [3256, 10360], 0]
 spawn = [3233, 10341, 0]
 spawn_mode = "world"
-safe_logout = [3233, 10325, 0]
+safe_logout = [3233, 3938, 0]   # Ryan's rule: outside, by the Scorpion Pit crevice (where its exit lands, loc_transports.tsv).
 reset = ["on_death", "on_logout"]
 cannon = false
 

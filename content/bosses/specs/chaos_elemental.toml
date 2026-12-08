@@ -1,8 +1,12 @@
 # Chaos Elemental. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
 # Wiki "Chaos Elemental" + "/Strategies": Discord deals Magic, Ranged or Melee damage at random
 # (three attacks of equal weight, all from range); Confusion teleports the player nearby, away
-# from it; Madness unequips up to four worn items and cannot fire into a full inventory.
-# Authored: the Wiki gives no Confusion/Madness rates, so each is 1 in 6 boss attacks.
+# from it; Madness unequips up to four worn items. The three are alternative attacks, one per
+# attack, and a full inventory makes it "never use its Madness attack" (Discord and Confusion "in
+# turn" instead), so madness has skip_if_inv_full.
+# Authored: the Wiki gives no weights. From range Discord 4 (magic 2 + ranged 2; melee 2 more when
+# adjacent), confusion 1, madness 1: each special 1 in 6 attacks, never on top of a Discord (Ryan
+# 2026-12-07 via the manager: they were rolled on top of every Discord, too often).
 key = "chaos_elemental"
 index = 22
 display = "Chaos Elemental"
@@ -49,6 +53,7 @@ range = 8
 speed = 4
 anim = "chaoselemental_attack"
 impact_delay = 2
+weight = 2
 
 [[attacks]]
 name = "discord_ranged"
@@ -58,6 +63,7 @@ range = 8
 speed = 4
 anim = "chaoselemental_attack"
 impact_delay = 2
+weight = 2
 
 [[attacks]]
 name = "discord_melee"
@@ -67,11 +73,32 @@ range = 8
 speed = 4
 anim = "chaoselemental_attack"
 impact_delay = 2
+weight = 2
+
+[[attacks]]
+name = "confusion"
+style = "magic"
+max_hit = 28   # Wiki infobox; the teleport deals no damage
+range = 8
+speed = 4
+anim = "chaoselemental_attack"
+weight = 1
+special = "confusion"
+
+[[attacks]]
+name = "madness"
+style = "magic"
+max_hit = 28   # Wiki infobox; the unequip deals no damage
+range = 8
+speed = 4
+anim = "chaoselemental_attack"
+weight = 1
+special = "madness"
 
 [[specials]]
 name = "confusion"
 effect = "player_teleport"
-trigger = { on_attack_percent = 16 }
+trigger = { passive = true }   # Run by its [[attacks]] entry.
 
 [specials.params]
 min = 3
@@ -81,19 +108,22 @@ message = "The Chaos Elemental's confusion teleports you away!"   # Authored (no
 [[specials]]
 name = "madness"
 effect = "unequip"
-trigger = { on_attack_percent = 16 }
+trigger = { passive = true }   # Run by its [[attacks]] entry.
 
 [specials.params]
 max = 4
+skip_if_inv_full = true
 message = "The Chaos Elemental's madness strips away your equipment!"   # Authored (not Wiki).
 
 [arena]
 # Open Wilderness west of the Rogues' Castle (Wiki LocLine pin 3261,3927; level 50). No entry or
 # exit: it is a world spawn that wanders its patch.
-area = [[3236, 3900], [3290, 3950], 0]
+# North edge 3944: Scorpia's surface crevices (3242,3948 / 3243,3948 / 3233,3950) sit just north,
+# and a box over them made a relog there count as "in the Chaos Elemental's area" (Ryan 12-07).
+area = [[3236, 3900], [3290, 3944], 0]
 spawn = [3261, 3927, 0]
 spawn_mode = "world"
-safe_logout = [3261, 3905, 0]
+# No safe_logout: an open-field boss keeps the logout tile (Ryan's rule).
 reset = ["on_death", "on_logout"]
 cannon = false
 

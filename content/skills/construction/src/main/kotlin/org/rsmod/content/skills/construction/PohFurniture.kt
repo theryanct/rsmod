@@ -339,7 +339,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.obeliskSetDestination() {
-        val picked = menu("Select Obelisk destination", hotkeys = true, choices = OBELISKS.map { it.first } + "Cancel")
+        // Wiki "Wilderness Obelisk interface.png": the six levels only, closed with the scroll's button.
+        val picked = menu("Select Obelisk destination", hotkeys = true, choices = OBELISKS.map { it.first })
         if (picked !in OBELISKS.indices) return
         VarPlayerIntMapSetter.set(player, PohObeliskVarps.destination, picked + 1)
         mes("The obelisk will now take you to ${OBELISKS[picked].first}.") // Authored.

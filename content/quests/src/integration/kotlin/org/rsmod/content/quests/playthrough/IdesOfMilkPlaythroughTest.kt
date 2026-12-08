@@ -51,7 +51,7 @@ class IdesOfMilkPlaythroughTest {
                 expectComplete()
                 // After the quest: Gillie's cowbell amulet and lamp.
                 talk("gillie_the_milkmaid")
-                expectCarrying("cowbell_amulet")
+                expectCarrying("cowbell_amulet_empty")
                 expectCarrying("cowboss_reward_lamp")
                 expectVarbit("cowquest_reward", 1)
             }

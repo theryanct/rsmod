@@ -1,8 +1,13 @@
 # Chaos Fanatic. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
 # Wiki "Chaos Fanatic": a red Magic attack (max 21, Protect from Magic blocks it) every 2 ticks;
-# a disarm (1/15 of attacks) that unequips the weapon into a free slot (a full pack blocks it).
-# Explosion: three slow green projectiles, one on the player's tile at the throw (Wiki: max 31);
-# the Wiki's 4/15 roll after a 12-attack cooldown is approximated as one every 12-16 attacks.
+# a disarm that unequips the weapon into a free slot (a full pack blocks it).
+# Explosion: three slow green projectiles, one on the player's tile at the throw (Wiki: max 31).
+# Wiki: "The explosion attack is always followed by a 12-attack cooldown during which he can only
+# launch the standard red attacks ... Following the cooldown, and at the beginning of the fight,
+# there is a 10/15 chance for him to launch a standard red attack, 4/15 to launch an explosion, and
+# 1/15 to launch the disarming attack." Modelled exactly as weighted spec_attacks 10/4/1 with
+# cooldown_attacks = 12 on the explosion: a disarm about once per 63 attacks (Ryan 2026-12-07: the
+# old flat 7% per attack disarmed him every ~16 s).
 # Authored: 3x3 blast, 4-tick flight, the other two within 2 tiles.
 key = "chaos_fanatic"
 index = 23
@@ -50,11 +55,33 @@ range = 8
 speed = 2
 anim = "human_caststrike"
 impact_delay = 2
+weight = 10   # Wiki: 10/15 outside the cooldown
+
+[[attacks]]
+name = "explosion"
+style = "magic"
+max_hit = 21   # Wiki infobox; the special deals its own damage (none for the disarm)
+range = 8
+speed = 2
+anim = "human_caststrike"
+weight = 4   # Wiki: 4/15
+special = "explosion"
+cooldown_attacks = 12   # Wiki: then 12 red attacks only
+
+[[attacks]]
+name = "disarm"
+style = "magic"
+max_hit = 21   # Wiki infobox; the special deals its own damage (none for the disarm)
+range = 8
+speed = 2
+anim = "human_caststrike"
+weight = 1   # Wiki: 1/15
+special = "disarm"
 
 [[specials]]
 name = "disarm"
 effect = "unequip"
-trigger = { on_attack_percent = 7 }   # Wiki: 1/15 of his attacks
+trigger = { passive = true }   # Run by its [[attacks]] entry.
 
 [specials.params]
 max = 1
@@ -64,7 +91,7 @@ message = "The Chaos Fanatic's spell knocks your weapon from your hands!"   # Au
 [[specials]]
 name = "explosion"
 effect = "aoe_target"
-trigger = { after_attacks = [12, 16] }
+trigger = { passive = true }   # Run by its [[attacks]] entry.
 
 [specials.params]
 anim = "human_caststrike"
@@ -79,7 +106,7 @@ damage = [0, 31]
 area = [[2960, 3830], [2995, 3862], 0]
 spawn = [2979, 3846, 0]
 spawn_mode = "world"
-safe_logout = [2979, 3830, 0]
+# No safe_logout: an open-field boss keeps the logout tile (Ryan's rule).
 reset = ["on_death", "on_logout"]
 cannon = false
 

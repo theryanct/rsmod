@@ -5,6 +5,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.obj.plugin.ObjTakenEvent
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -33,7 +34,24 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
-    private val jarr by lazy { DiaryTaskmaster(diaries, JARR, DesertObjs.amulet_1, DesertObjs.easy_lamp) }
+    private val jarr by lazy {
+        DiaryTaskmaster(diaries, JARR, DesertObjs.amulet_1, DesertObjs.easy_lamp, higherTiers = listOf(mediumClaim))
+    }
+
+    /** Transcript:Jarr, "Medium tasks completed". */
+    private val mediumClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Medium,
+            reward = DesertObjs.amulet_2,
+            lamp = DesertObjs.medium_lamp,
+            claimAsk = "I've completed all of the medium tasks in my Desert achievement diary!",
+            previousIncomplete = "You need to complete all of the easy tasks too before I can reward you for the more difficult sets.",
+            claimed =
+                listOf(
+                    "I've upgraded your Desert amulet for you. You can now charge a Pharaoh's sceptre with 25 charges and the amulet will teleport you to Nardah once per day."
+                ),
+        )
+    }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) { default(npcTypes, DesertNpcs.jarr) { with(jarr) { talk(it) } } }
@@ -132,5 +150,7 @@ internal object DesertNpcs : NpcReferences() {
 internal object DesertObjs : ObjReferences() {
     val amulet_1 = find("desert_amulet_easy")
     val easy_lamp = find("diary_easy_lamp")
+    val amulet_2 = find("desert_amulet_medium")
+    val medium_lamp = find("diary_med_lamp")
     val potato_cactus = find("cactus_potato")
 }

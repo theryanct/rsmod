@@ -38,6 +38,9 @@ class RspCycle(
 
     private var knownBuildArea: CoordGrid = CoordGrid.NULL
 
+    /** The build area the client derived from [RebuildLogin] ([LoginRebuild.clientBuildArea]). */
+    private var loginBuildArea: CoordGrid? = null
+
     private var knownCachedSpeed: MoveSpeed = MoveSpeed.Stationary
 
     private var knownFaceEntity: Int? = -1
@@ -63,6 +66,7 @@ class RspCycle(
     private fun Player.queueRebuildLogin() {
         // Rev 237+: maps are unencrypted, rebuild messages no longer carry xtea keys.
         val rebuild = RebuildLogin(x shr 3, z shr 3, worldId, playerInfo)
+        loginBuildArea = LoginRebuild.clientBuildArea(x shr 3, z shr 3)
         session.queue(rebuild)
     }
 
@@ -139,10 +143,15 @@ class RspCycle(
             return
         }
 
-        // Skip log-in rebuild as RebuildLogin is already sent.
+        // Skip log-in rebuild as RebuildLogin is already sent, unless a login handler moved the
+        // player since (a boss arena's safe-logout spot): then the client's origin is off and every
+        // zone update draws displaced (Ryan 2026-12-07: Chaos Fanatic loot drawn 16 tiles north of
+        // where it lay, so Take found nothing). Send a rebuild for the real area instead.
         if (knownBuildArea == CoordGrid.NULL) {
             knownBuildArea = buildArea
-            return
+            if (!LoginRebuild.needsRebuild(loginBuildArea, buildArea)) {
+                return
+            }
         }
 
         if (regionUid == null) {
