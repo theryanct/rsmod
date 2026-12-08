@@ -196,6 +196,9 @@ class FremennikIslesPlaythroughTest {
     fun GameTestState.`the whole quest from mord to the kingly helm`() = isles {
         jatizso()
         firstAct(fresh = false)
+        // Mawnis turns a jester away ("Right now I need a Champion, not a jester."): the player
+        // takes the outfit off (kept in the pack for the second act).
+        undress()
         bridges()
         taxes()
         secondAct(fresh = false)
@@ -225,6 +228,10 @@ class FremennikIslesPlaythroughTest {
             if (fresh) give(piece)
             wear(piece)
         }
+    }
+
+    private fun PlaythroughBuilder.undress() {
+        for (piece in JESTER) unequip(piece)
     }
 
     private fun PlaythroughBuilder.jatizso() {
