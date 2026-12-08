@@ -142,7 +142,6 @@ constructor(
         for (painting in MistLocs.wrong_paintings) {
             onOpLocU(painting, MistObjs.knife) {
                 runQuestSection(null, dialogue, "Slashing the wrong painting")
-                mes("You don't want to ruin a perfectly good painting.")
             }
         }
         onLocOpLabel(locTypes, MistLocs.painting_slashed, "Search") { searchPainting() }

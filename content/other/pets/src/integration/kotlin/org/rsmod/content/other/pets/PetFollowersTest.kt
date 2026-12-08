@@ -411,6 +411,29 @@ class PetFollowersTest {
             assertFollowing(pet, "after plane change")
         }
 
+    /**
+     * DttD's Zanik (CI 48125243199 / 48129137024): short hops up x=3241 east of Lumbridge castle put
+     * the player on the River Lum (3241,3232 is water), so the follower stops on the west bank; the
+     * next hop lands 13 tiles from her across the river. Past VALID_DISTANCE (10) she must teleport
+     * next to the player, not stay stranded on the bank. Real Lumbridge collision.
+     */
+    @Test
+    fun GameTestState.`a follower stranded across the river catches up once the player is far`() =
+        runGameTest(Pets::class) {
+            val pet = dropAndExpectFollower(cacheTypes.objs.getValue(LAB_PUPPY_OBJ), LAB_PUPPY_NPC)
+            for (z in listOf(3214, 3220, 3226, 3232)) {
+                player.teleport(CoordGrid(3241, z, 0))
+                advance(ticks = 2)
+                println("PET FOLLOW river z$z: ${diag(pet)}")
+            }
+            player.teleport(RIVER_GOBLINS)
+            repeat(4) { tick ->
+                advance()
+                println("PET FOLLOW river goblins t$tick: ${diag(pet)}")
+            }
+            assertFollowing(pet, "across the river")
+        }
+
     private fun GameTestScope.dropPuppyWithRoom(puppy: UnpackedObjType): Npc {
         for (dx in -24..48 step 8) for (dz in -16..16 step 8) allocZoneCollision(FOLLOW_START.translate(dx, dz))
         val pet = dropAndExpectFollower(puppy, LAB_PUPPY_NPC)
@@ -510,6 +533,8 @@ class PetFollowersTest {
         const val PET_LIST_ENUM = 985
         /** A map square with no cache map data: allocated zones are open floor (no real collision). */
         val FOLLOW_START = CoordGrid(0, 100, 100, 32, 32)
+        /** DttD's goblin spot, east bank of the River Lum. */
+        val RIVER_GOBLINS = CoordGrid(3241, 3244, 0)
         const val FORMS_PARAM = 446
         const val MIN_PET_OBJS = 220
         const val MIN_FOLLOWER_NPCS = 290
