@@ -172,8 +172,7 @@ private constructor(
     private suspend fun Dialogue.talkToBanker() {
         chatNpc(quiz, "Good day, how may I help you?")
 
-        val blocks = access.vars[banker_varbits.blocks_purchased]
-        if (spaceShop.hasPurchasedAll(blocks)) {
+        if (noSlotsToBuy()) {
             talkToBankerPurchasedAllSlots()
             return
         }
@@ -226,8 +225,7 @@ private constructor(
     private suspend fun Dialogue.talkToBankerTutor() {
         chatNpc(quiz, "Good day, how may I help you?")
 
-        val blocks = access.vars[banker_varbits.blocks_purchased]
-        if (spaceShop.hasPurchasedAll(blocks)) {
+        if (noSlotsToBuy()) {
             talkToBankerTutorPurchasedAllSlots()
             return
         }
@@ -287,6 +285,14 @@ private constructor(
     private fun ProtectedAccess.openCollectionBox() {
         ifOpenMainModal(interfaces.ge_collection_box)
     }
+
+    /**
+     * Every block bought, or the bank already at its full size (no bank space limit here, Ryan
+     * 12-07): the banker offers no slots for sale.
+     */
+    private fun Dialogue.noSlotsToBuy(): Boolean =
+        spaceShop.hasPurchasedAll(access.vars[banker_varbits.blocks_purchased]) ||
+            access.vars[varbits.bank_capacity] >= access.bank.size
 
     private suspend fun Dialogue.buyBankSlots() {
         // TODO(content): Check if player is ultimate ironman. If so, give dialogue and return

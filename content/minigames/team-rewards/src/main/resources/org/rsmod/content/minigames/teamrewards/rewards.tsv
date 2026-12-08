@@ -52,6 +52,7 @@ item	blighted_mantaray
 item	blighted_anglerfish
 item	blighted_karambwan
 item	blighted_4dose2restore
+item	soulwarspet_blue
 shop	troublebrewing	honest_jimmy	Trade	Trouble Brewing rewards
 item	brew_uniform_blue
 item	brew_tricorn_blue
@@ -104,6 +105,7 @@ item	barbassault_penance_ranger_legs
 item	barbassault_penance_runner_boots
 item	barbassault_penance_gloves
 item	granite_body
+item	penancepet
 shop	trawler	murphy	Talk-to	Fishing Trawler rewards
 item	trawler_reward_hat
 item	trawler_reward_top
@@ -174,3 +176,13 @@ item	tablet_ghorrock
 item	tablet_kharyll
 item	tablet_lassar
 item	tablet_target
+# Minigame pets for minigames not playable here (Ryan 12-07), free; buying one marks the pet owned
+# (pets module). Bryn (Gauntlet) and Minimus (Colosseum) aren't spawned here, so Ignisia hosts
+# Youngllef and TzHaar-Mej-Jal hosts Smol heredit.
+shop	tzhaar	tzhaar_fightcave_master	Exchange fire cape	TzHaar pets
+item	jad_pet
+item	infernopet
+item	solhereditpet
+shop	wintertodt	wint_master_pyromancer	Exchange	Wintertodt pets
+item	phoenixpet
+item	gauntletpet
