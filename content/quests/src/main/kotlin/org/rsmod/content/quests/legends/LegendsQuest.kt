@@ -1603,11 +1603,12 @@ constructor(
             statSub(stats.mining, constant = 1, percent = 0)
             return
         }
-        talk(null, "Smashing the boulders to bits")
-        // The boulder is 2x2: land just past it.
+        // The boulder is 2x2: land just past it. Moved before the message, so closing the
+        // dialogue early can't leave the player behind a smashed boulder.
         val north = player.coords.z > boulder.coords.z
         val dest = CoordGrid(player.coords.x, if (north) boulder.coords.z - 1 else boulder.coords.z + 2, 0)
         telejump(collision.nearestWalkable(dest, 1))
+        talk(null, "Smashing the boulders to bits")
     }
 
     /** The second ancient gate: brute strength (50 Strength); a failure drains Strength. */
