@@ -202,7 +202,7 @@ constructor(
     /** Black items worn (Quest Helper's darkItems list). */
     private fun ProtectedAccess.blackItemsWorn(): Int = SotsObjs.black_items.sumOf { invTotal(worn, it) }
 
-    private fun ProtectedAccess.say(text: String): String =
+    private fun ProtectedAccess.personalised(text: String): String =
         text.replace("{player}", player.displayName).replace("Snotra", player.displayName)
 
     /** The tome's incantation (varbits 1..5 in order); Denath recites it reversed. */
@@ -213,7 +213,7 @@ constructor(
 
     /** Denath's lines name the Wiki's own words: this player's are his reversed tome order. */
     private fun ProtectedAccess.rewrite(text: String): String {
-        var out = say(text)
+        var out = personalised(text)
         for (wiki in WIKI_INCANTATIONS) {
             if (out.contains(wiki)) out = out.replace(wiki, denathWords().joinToString(" "))
         }
@@ -676,7 +676,7 @@ constructor(
         }
         if (first) {
             startDialogue(spawns.active(player, "denath") ?: return) {
-                chatNpcNoAnim(say("{player} will lead us in the incantation."))
+                chatNpcNoAnim(personalised("{player} will lead us in the incantation."))
             }
         }
         val spoken = ArrayList<String>()
