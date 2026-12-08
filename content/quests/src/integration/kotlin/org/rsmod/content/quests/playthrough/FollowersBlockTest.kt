@@ -94,17 +94,18 @@ class FollowersBlockTest {
     fun GameTestState.`followers keep following through a chat, other npcs still face the player`() {
         resetQuestTalk()
         runInjectedGameTest(Deps::class, null, TempSpawnsScript::class) { deps ->
-            // Off the region edge (the default spawn is 0_50_50_0_0): the pet starts a tile west.
+            // Off the region edge (the default spawn is 0_50_50_0_0); everyone stays inside one
+            // allocated zone (x/z 16-23), as unallocated tiles block the walk (CI 48019956152).
             val start = player.coords.translate(16, 16)
             allocZoneCollision(start)
             player.teleport(start)
             advance()
-            allocZoneCollision(start)
-            allocZoneCollision(start.translate(4, 0))
+            // The quest follower spawns on a neighbour tile, possibly in the zone west or south.
+            for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(start.translate(dx, dz))
             val dog = npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }
             val quest = deps.followers.start(player, "dog", dog)
             val pet =
-                spawnNpc(start.translate(-1, 0), npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }) {
+                spawnNpc(start.translate(1, 1), npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }) {
                     mode = NpcMode.PlayerFollow
                     facePlayer(player)
                 }

@@ -1144,6 +1144,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectVarbit,
             is PlaythroughStep.ExpectHeard,
             is PlaythroughStep.ExpectNpc,
+            is PlaythroughStep.WorldNpc,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
         }
@@ -1200,6 +1201,7 @@ class PlaythroughRunner(
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
+            is PlaythroughStep.WorldNpc -> npcFor(step.npc, step.at)
             is PlaythroughStep.Idle -> {
                 // Keep the game messages an idle step sees (a background action's own, e.g. a
                 // chop loop) for later failure messages: they only live one tick.

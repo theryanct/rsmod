@@ -88,6 +88,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 idle(8)
                 talk("father_aereck", at = AERECK, options = listOf("Bye."))
                 expectVarbit("dttd_tour_priest", 1)
+                // The forest goblin Zanik reacts to (the runner only stages npcs a step talks to).
+                worldNpc("goblin_unarmed_melee_1", GOBLINS)
                 hop(CHURCH, GOBLIN_EDGE)
                 standAt(GOBLINS, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_tour_goblins", 1)
