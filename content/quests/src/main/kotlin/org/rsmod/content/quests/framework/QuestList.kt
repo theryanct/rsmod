@@ -70,6 +70,7 @@ import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Compan
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
 import org.rsmod.content.quests.learningtheropes.LearningTheRopes.Companion.LEARNING_THE_ROPES
+import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
 import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
@@ -214,6 +215,7 @@ public object BuiltQuests {
             JUNGLE_POTION,
             KNIGHTS_SWORD,
             LEARNING_THE_ROPES,
+            LEGENDS_QUEST,
             LOST_CITY,
             MAGE_ARENA_I,
             MERLINS_CRYSTAL,

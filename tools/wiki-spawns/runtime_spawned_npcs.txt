@@ -27,5 +27,9 @@ zadimus_ghost
 brut_ascending_spirit
 lotg_zanik  # Land of the Goblins cutscene; the Wiki LocLine put her in Falador park (Ryan, b142)
 lotg_zanik_follower  # follows the player during Land of the Goblins only
+gujuo  # summoned by the bullroarer in Legends' Quest
+nezikchened  # rises from Ungadulu when the binding book is used (Legends' Quest)
+echned_zekin  # rises from the source when a boulder is pushed (Legends' Quest)
+viyeldi  # the blue hat's spirit, summoned by picking it up (Legends' Quest)
 castlewars_barricade_saradomin  # Castle Wars: set up from a barricade item during a game
 castlewars_barricade_zamorak  # Castle Wars: set up from a barricade item during a game

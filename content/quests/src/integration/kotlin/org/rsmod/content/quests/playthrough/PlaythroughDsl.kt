@@ -552,6 +552,19 @@ sealed class PlaythroughStep {
             get() = "cast $spell on $obj"
     }
 
+    /** A spellbook [spell] (`interface:component`) cast on the [loc] nearest [near] (OpLocT). */
+    class CastOnLoc(
+        val spell: String,
+        val loc: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val options: List<String>,
+        val expectDialogue: Boolean,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "cast $spell on $loc"
+    }
+
     /** Queues [values] on the test RNG (`random.then`), for a roll made mid-run. */
     object ClearPins : PlaythroughStep() {
         override val desc: String = "clear pinned random"
@@ -1028,6 +1041,17 @@ class PlaythroughBuilder {
     }
 
     /** Drops pinned rolls a segment didn't use (so they don't steer later, unrelated rolls). */
+    fun castOnLoc(
+        spell: String,
+        loc: String,
+        near: CoordGrid,
+        radius: Int = DEFAULT_LOC_RADIUS,
+        options: List<String> = emptyList(),
+        expectDialogue: Boolean = false,
+    ) {
+        steps += PlaythroughStep.CastOnLoc(spell, loc, near, radius, options, expectDialogue)
+    }
+
     fun clearPins() {
         steps += PlaythroughStep.ClearPins
     }
