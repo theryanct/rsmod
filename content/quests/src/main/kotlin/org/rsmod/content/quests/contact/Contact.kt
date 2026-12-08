@@ -348,10 +348,16 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkOsman(npc: Npc) {
-        when (npc.id) {
-            ContactNpcs.osman_desert.id -> return talkOsmanDesert(npc)
-            ContactNpcs.osman_cave.id -> return talkOsmanCave(npc)
+        if (npc.id == ContactNpcs.osman_desert.id) {
+            talkOsmanDesert(npc)
+        } else if (npc.id == ContactNpcs.osman_cave.id && state == SCARAB_DEAD) {
+            talkOsmanCave(npc)
+        } else {
+            talkOsmanAlKharid(npc)
         }
+    }
+
+    private suspend fun ProtectedAccess.talkOsmanAlKharid(npc: Npc) {
         val now = state
         when {
             now == MAISA_AGREED -> {
@@ -391,7 +397,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkOsmanCave(npc: Npc) {
-        if (state != SCARAB_DEAD) return
         val hooks =
             Hooks(
                 conditions = mapOf("If the Keris dagger hasn't been picked up yet:" to { !ownsKeris() }),

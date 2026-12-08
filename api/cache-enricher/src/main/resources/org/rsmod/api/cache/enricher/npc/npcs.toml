@@ -3944,6 +3944,9 @@ defend_anim = 5448
 [[config]]
 npc = 'contact_scarab_boss'
 examine = 'A huge scarab.'
+attack_anim = 5457
+defend_anim = 5458
+death_anim = 9801
 
 [[config]]
 npc = 'contact_dummy_boss'
@@ -3956,10 +3959,14 @@ examine = 'Part scarab, part human.'
 [[config]]
 npc = 'contact_locust_lance_b'
 examine = 'A mounted lancer.'
+attack_anim = 5450
+defend_anim = 5448
 
 [[config]]
 npc = 'contact_locust_bow_b'
 examine = 'A mounted archer.'
+attack_anim = 5451
+defend_anim = 5448
 
 [[config]]
 npc = 'viking_olaf'
