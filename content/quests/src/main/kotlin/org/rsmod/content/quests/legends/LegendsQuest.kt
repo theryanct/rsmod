@@ -1720,7 +1720,13 @@ constructor(
             return
         }
         var go = false
-        val hooks = SimpleQuestHooks(options = mapOf("Yes, I'll go through!" to { go = true }))
+        // "Yes, I'll go through!" answers with a bare "below" (the next section): claimed here, or
+        // the dialogue runner repeats the menu forever (run 47984343758).
+        val hooks =
+            SimpleQuestHooks(
+                options = mapOf("Yes, I'll go through!" to { go = true }),
+                actions = mapOf("below" to { go = true }),
+            )
         talk(null, RUNE_SECTIONS[placed], hooks)
         if (go) telejump(collision.nearestWalkable(across(wall.coords), 1))
     }
