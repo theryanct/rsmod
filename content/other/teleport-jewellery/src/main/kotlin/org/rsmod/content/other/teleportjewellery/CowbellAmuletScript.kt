@@ -1,6 +1,7 @@
 package org.rsmod.content.other.teleportjewellery
 
 import jakarta.inject.Inject
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeld1
@@ -109,6 +110,7 @@ constructor(private val npcList: NpcList, private val worldClock: MapClock) : Pl
     }
 
     /** "one of the nearby cows or cow calves at the destination will say Moo? or M-Moo?". */
+    @OptIn(InternalApi::class)
     private fun moo(at: CoordGrid) {
         val cow =
             npcList
@@ -119,6 +121,7 @@ constructor(private val npcList: NpcList, private val worldClock: MapClock) : Pl
     }
 
     /** Brutus (`cowboss`) waiting to respawn comes back 13 ticks after the ring. */
+    @OptIn(InternalApi::class)
     private fun ProtectedAccess.ring() {
         mes("You ring the cowbell.") // Authored.
         val due = worldClock.cycle + RING_RESPAWN_TICKS
