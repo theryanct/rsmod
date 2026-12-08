@@ -62,3 +62,81 @@ stock	wizard_blizzard	0	50
 stock	blurberry_special	0	50
 stock	chocolate_saturday	0	50
 stock	sgg	0	50
+
+shop	tzhaar_shop_equipment	8	0	1500	150	20	TzHaar-Hur-Tel's Equipment Store	tzhaar_token
+npc	tzhaar_merchant_equipment	3
+stock	tzhaar_throwingring	500	10
+stock	tzhaar_splitsword	1	100
+stock	tzhaar_knife	1	100
+stock	tzhaar_maul	1	100
+stock	tzhaar_staff	1	100
+stock	tzhaar_mace	1	100
+stock	tzhaar_cape_obsidian	1	100
+stock	tzhaar_spikeshield	1	100
+
+shop	tzhaar_shop_oreandgem	16	0	1500	150	20	TzHaar-Hur-Lek's Ore and Gem Store	tzhaar_token
+npc	tzhaar_merchant_oreandgem	3
+stock	tin_ore	5	100
+stock	copper_ore	5	100
+stock	iron_ore	2	100
+stock	silver_ore	0	100
+stock	coal	0	100
+stock	gold_ore	0	100
+stock	mithril_ore	0	100
+stock	adamantite_ore	0	100
+stock	runite_ore	0	100
+stock	uncut_sapphire	1	100
+stock	uncut_emerald	1	100
+stock	uncut_ruby	0	100
+stock	uncut_diamond	0	100
+stock	uncut_dragonstone	0	100
+stock	uncut_onyx	1	100
+stock	xbows_bolt_tips_onyx	50	100
+
+shop	tzhaar_shop_cityoreandgem	16	0	1500	150	20	TzHaar-Hur-Rin's Ore and Gem Store	tzhaar_token
+npc	tzhaar_merchant_cityoreandgem	3
+stock	tin_ore	25	100
+stock	copper_ore	25	100
+stock	iron_ore	15	100
+stock	silver_ore	12	100
+stock	coal	20	100
+stock	gold_ore	12	100
+stock	mithril_ore	4	100
+stock	adamantite_ore	2	100
+stock	runite_ore	1	100
+stock	uncut_sapphire	16	100
+stock	uncut_emerald	12	300
+stock	uncut_ruby	8	500
+stock	uncut_diamond	6	1000
+stock	uncut_dragonstone	0	100
+stock	uncut_onyx	1	100
+stock	xbows_bolt_tips_onyx	50	100
+
+shop	tzhaar_shop_cityoreandgem_gim	11	0	1500	150	20	TzHaar-Hur-Zal's Equipment Store	tzhaar_token
+npc	tzhaar_merchant_cityequipment	3
+stock	tzhaar_throwingring	500	10
+stock	tzhaar_splitsword	1	100
+stock	tzhaar_knife	1	100
+stock	tzhaar_maul	1	100
+stock	tzhaar_staff	1	100
+stock	tzhaar_mace	1	100
+stock	tzhaar_cape_obsidian	1	100
+stock	tzhaar_spikeshield	1	100
+stock	obsidian_helmet	1	100
+stock	obsidian_platebody	1	100
+stock	obsidian_platelegs	1	100
+
+shop	tzhaar_shop_oreandgem_gim	12	0	1500	150	20	TzHaar-Mej-Roh	tzhaar_token
+npc	tzhaar_merchant_rune	3
+stock	pack_firerune_tzhaar	50	40
+stock	pack_waterrune_tzhaar	50	40
+stock	pack_airrune_tzhaar	50	40
+stock	pack_earthrune_tzhaar	50	40
+stock	firerune	5000	20
+stock	waterrune	5000	20
+stock	airrune	5000	20
+stock	earthrune	5000	20
+stock	mindrune	5000	20
+stock	bodyrune	5000	20
+stock	chaosrune	2500	95
+stock	deathrune	2500	105

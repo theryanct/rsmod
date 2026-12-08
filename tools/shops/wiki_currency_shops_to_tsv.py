@@ -29,6 +29,8 @@ wiki_dir, sym_dir, dump_dir, out_path = sys.argv[1:5]
 titles = sys.argv[5:] or [
     "Dusuri's Star Shop", "Prospector Percy's Nugget Shop",
     "Gabooty's Tai Bwo Wannai Cooperative", "Gabooty's Tai Bwo Wannai Drinky Store",
+    "TzHaar-Hur-Tel's Equipment Store", "TzHaar-Hur-Lek's Ore and Gem Store",
+    "TzHaar-Hur-Rin's Ore and Gem Store", "TzHaar-Hur-Zal's Equipment Store", "TzHaar-Mej-Roh",
 ]
 API = "https://oldschool.runescape.wiki/api.php"
 UA = {"User-Agent": "local-dev-tool/1.0 (personal offline project)"}
@@ -38,6 +40,13 @@ MAX_RESTOCK_CYCLES = 65535
 STORE_INVS = {
     "Gabooty's Tai Bwo Wannai Cooperative": "tai_bwo_wannai_cooperative",
     "Gabooty's Tai Bwo Wannai Drinky Store": "tai_bwo_wannai_drinksies",
+    # TzHaar (Tokkul). shops.tsv already borrowed tzhaar_shop_rune and tzhaar_shop_cityequipment as
+    # containers for coin stores, so Mej-Roh and Hur-Zal take free TzHaar variant invs.
+    "TzHaar-Hur-Tel's Equipment Store": "tzhaar_shop_equipment",
+    "TzHaar-Hur-Lek's Ore and Gem Store": "tzhaar_shop_oreandgem",
+    "TzHaar-Hur-Rin's Ore and Gem Store": "tzhaar_shop_cityoreandgem",
+    "TzHaar-Hur-Zal's Equipment Store": "tzhaar_shop_cityoreandgem_gim",
+    "TzHaar-Mej-Roh": "tzhaar_shop_oreandgem_gim",
 }
 TRADE_OPS = {
     "Gabooty's Tai Bwo Wannai Cooperative": "trade-co-op",
@@ -171,7 +180,9 @@ for title in titles:
     prefer = words(currency.replace("_", " "))
     sell, buy, delta = (int(head.get(k, d)) for k, d in (("sellmultiplier", 1000), ("buymultiplier", 1000), ("delta", 0)))
 
-    owner = re.search(r"\|owner\s*=\s*\[\[([^\]|]+)", text).group(1)
+    # An npc page with its own stock table (TzHaar-Mej-Roh) is its own owner.
+    m = re.search(r"\|owner\s*=\s*\[\[([^\]|]+)", text)
+    owner = m.group(1) if m else title
     # Versioned infoboxes list |id1 = ... |id2 = ... (Gabooty) instead of one |id =.
     ids = [int(i) for m in re.findall(r"\|id\d*\s*=\s*([\d, ]+)", page(owner)) for i in re.findall(r"\d+", m)]
     traders = []
@@ -187,7 +198,8 @@ for title in titles:
     # A <tabber> of price tables (Gabooty: Default | Karamja gloves): the first table only.
     heads = [m.start() for m in re.finditer(r"\{\{StoreTableHead", text)]
     first = text[heads[0]:heads[1]] if len(heads) > 1 else text
-    for body in templates(first, "StoreLine"):
+    # TzHaar pages list stock with {{Tzhaar shop row}} (same name/stock/restock fields).
+    for body in templates(first, "StoreLine") + templates(first, "Tzhaar shop row"):
         f = fields(flat(body))
         # "Prospector helmet#Motherlode Mine": the page anchor names the variant, not the obj.
         obj = obj_named(f["name"].split("#")[0].strip(), prefer)
