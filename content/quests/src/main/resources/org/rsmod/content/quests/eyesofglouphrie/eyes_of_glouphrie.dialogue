@@ -1,0 +1,526 @@
+# Generated from the OSRS Wiki page "Transcript:The Eyes of Glouphrie" by tools/quests/transcript_to_dialogue.py
+0	section	Getting started
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	What's that cute creature wandering around?
+2	line	Player	What's that cute creature wandering around?
+2	line	Brimstail	Oh Izzie? He's my pet.
+2	line	Player	What kind of creature is Izzie?
+2	line	Brimstail	I'm not sure. He's very cute though don't you think? It's very restful having a pet, especially when you are stuck in a cave for as long as I am!
+2	line	Player	So, what do you do down here anyway?
+2	line	Brimstail	Isn't that obvious? I investigate Thaumaturgy, I research the Arcane, I attempt to explain the inexplicable.
+2	line	Player	You study magic then, what kind of magic? I do a bit of magic myself you know.
+2	line	Brimstail	Are you a budding mage? I can tell you more about my research if you'd like.
+2	option	Yes, that sounds fascinating...
+3	line	Player	Yes, that sounds fascinating...
+3	line	Brimstail	Excellent, it's so rare I can find someone to discuss my researches, most gnomes seem to find it all very tedious.
+3	line	Player	Never. How could they think that? Though, I suppose gnomes aren't known for their magic.
+3	line	Brimstail	Well that's true. These days, apart from a few combat spells most gnomes seem to be a bit suspicious of mages.
+3	line	Player	Really? Why is that?
+3	line	Brimstail	Well there is a bit of history there, do you want me to tell you about it?
+3	option	Oh, yes I love a bit of History.
+4	line	Player	Oh, yes I love a bit of History.
+4	line	Brimstail	Very wise, a good knowledge of the History of Magic is crucial to understanding the Arcane.
+4	line	Brimstail	Well, the most famous Gnomish Mage of all got into a bit of .... trouble.
+4	line	Brimstail	Most gnomes don't really talk about him. Other than telling stories about him as if he was some sort of boogie-man.
+4	line	Brimstail	Ridiculous! He was a gnome like any other - he sounds like a fascinating character.
+4	line	Brimstail	He was one of King Healthorg the Great's advisors during the Grand Migration. But he was exiled after the Goblin Wars.
+4	line	Player	Why was that?
+4	line	Brimstail	Well, I'm not really sure. This was all before I was born - and no-one talks about what happened to Glouphrie these days.
+4	line	Player	He must have done something very bad then.
+4	line	Brimstail	Well, maybe? I'm not so sure. As it happens I've been looking into that part of our History. All I've managed to establish was that he was particularly interested in optics and light magic.
+4	line	Player	It's hard to see what he could misuse light in a way that would get him exiled.
+4	line	Brimstail	Well, indeed. I have also found though he was generally disliked by other gnomes - his moniker was 'Glouphrie the Untrusted'.
+4	line	Brimstail	Oaknock the Engineer and Glouphrie didn't like each other either...
+4	line	Player	Oaknock? I haven't heard of him before.
+4	line	Brimstail	Ah, Oaknock was an engineer and architect. Very famous. There are statues to him around the place - his reputation amongst gnomes is second only to King Healthorg himself. He built most of the Stronghold you know.
+4	line	Brimstail	Are you really interested in all of this? Do you want to see something interesting?
+4	select	Start the The Eyes of Glouphrie quest?
+4	option	Yes.
+5	line	Player	Of course!
+5	line	Brimstail	Well, have a careful look around at everything in the next cave and come back and tell me what you find.
+5	action	end
+4	option	No.
+5	line	Player	Errm, not right now. I'd better go.
+5	line	Brimstail	Fine! Humans really do prefer to live their lives in ignorance...
+5	action	end
+3	option	I'm more interested in your researches right now.
+4	line	Player	I'm more interested in your researches right now.
+4	line	Brimstail	Gah! Young mages these days. No patience. No perseverance. Magic is not a toy or a shiny weapon you know! You cannot alter reality unless you understand it. And you cannot understand unless you search for the true causes of things. And history is a record of the causes of things.
+4	line	Player	I stand corrected - tell me more.
+4	action	above
+3	option	Actually I'd better get going...
+4	line	Player	Actually I'd better get going...
+4	line	Brimstail	Well, I'd better carry on with my research then..
+4	action	end
+2	option	Err, maybe some other time.
+3	line	Player	Err, maybe some other time.
+3	line	Brimstail	Well, I'd better carry on with my research then..
+3	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Investigating the next room
+0	section	Talking to Brimstail again before looking at the room
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	We were discussing gnome magic...
+2	line	Player	We were discussing gnome magic...
+2	line	Brimstail	Ah, yes indeed. Well I do have a little mystery for you. Has your curiosity been piqued?
+2	option	Of course!
+3	line	Player	Of course!
+3	line	Brimstail	Well, have a careful look around at everything in the next cave and come back and tell me what you find.
+3	action	end
+2	option	Actually, I'm a bit busy right now.
+3	line	Player	Actually, I'm a bit busy right now.
+3	line	Brimstail	Fine, wander blindly on then!
+3	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	After looking at the room
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	I've had a look in the other room now.
+2	line	Player	I've had a look in the other room now.
+2	line	Brimstail	So? What did you find?
+2	line	Player	There was a pit with a crystalline looking bowl in the centre.
+2	line	Brimstail	Indeed, sadly I know very little about that, it looks elven to me though...
+2	line	Player	There is also a large strange looking machine...
+2	line	Brimstail	That's right. It was built by Oaknock.
+2	line	Player	How do you know that?
+2	line	Brimstail	That room used to be Oaknock's workshop. I'd also recognise his style anywhere.
+2	line	Player	What does it do?
+2	line	Brimstail	I have no idea. But I do know someone who might.
+2	line	Brimstail	There is one gnome left who knew Oaknock, and King Healthorg and Glouphrie for that matter...
+2	line	Player	Who is that?
+2	line	Brimstail	Have a guess.
+2	line	Player	Errm....
+2	line	Brimstail	Well, King Narnode tells me you've already visited him...
+2	line	Player	Err....
+2	line	Player	Oh I know, you're talking about Hazelmere aren't you?
+2	line	Brimstail	Very good, young apprentice.
+2	line	Player	Didn't he help create the Grand Tree?
+2	line	Brimstail	That's right. He was the third advisor to King Healthorg, he found and tended to the Grand Tree.
+2	line	Brimstail	If you are really interested in all of this, then could you do me a favour and visit Hazelmere for me? I've been meaning to go for a while, but I have responsibilities here - there's always someone who wants to use the Rune Essence mines.
+2	option	Of course, I'd love to!
+3	line	Player	Of course, I'd love to!
+3	line	Brimstail	Good! Good!
+3	line	Player	Wait a minute, am I going to have to translate everything he says using that dictionary again?
+3	line	Brimstail	Ha! He's an old fashioned kind of gnome and doesn't like visitors much. But I'm sure he'll want to talk about the Old Days.
+3	line	Player	But he only speaks Ancient Gnomish!
+3	line	Brimstail	That may be true, though he may just be faking it to deter visitors. Either way - he is a wise old gnome. If he really wants to talk to you I'm sure he'll find a way.
+3	line	Player	Well alright, if you say so. What do you want me to ask him?
+3	line	Brimstail	Well ask him if he knows anything about Oaknock's machine. And anything you can find about Glouphrie would be very interesting, wouldn't you agree?
+3	line	Player	Right then. I'd better be on my way. I'll be back soon.
+3	action	end
+2	option	Actually, I'm a bit busy right now.
+3	line	Player	Actually, I'm a bit busy right now.
+3	line	Brimstail	Fine, wander blindly on then!
+3	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Talking to Brimstail again before going to Hazelmere
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	So where do I find this Hazelmere chap then?
+2	line	Brimstail	So haven't you managed to have a chat with Hazelmere yet?
+2	line	Player	Not yet I'm afraid. Where do I find him again?
+2	line	Brimstail	He has a hut in a small island east of Yanille. It has a lovely sea-view, I'm jealous. I love my cave, but it's not very picturesque.
+2	line	Player	Maybe you need some pictures. Though your pot plant adds something to ambiance of the place.
+2	line	Brimstail	Oh, that's not my potplant. I think it was Oaknock's.
+2	line	Player	Really? It's survived a long time. It must be a special pot plant.
+2	line	Brimstail	I suppose it must be. It shakes every now and again you know... I don't know why.
+2	line	Player	How very odd. Anyway, I'd better get on my way to Hazelmere... See you soon.
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Discussion with Hazelmere
+0	section	Speaking with Hazelmere
+1	box	The mage starts to speak but all you hear is:
+1	line	Hazelmere	Blah. Blah, blah, blah, blah...blah!
+1	line	Player	Err, hello Hazelmere.
+1	line	Hazelmere	Blah blah blah human. Sarko!
+1	line	Player	Brimstail has sent me to ask you some questions.
+1	line	Hazelmere	Ha! Atarischeray! Blah blah mesi blah blah.
+1	line	Player	I have some questions about the old days. Brimstail has been filling me in about Gnomish History.
+1	line	Hazelmere	Blah Brimstail blah blah human blah minahar!
+1	line	Player	It sounds like a fascinating time. It also sounds like some important things happened then. Events that we shouldn't forget.
+1	line	Hazelmere	Hmmph. Laquinay blah human. Blah blah blah.
+1	line	Player	He has also found a machine - he says it was built by Oaknock...
+1	line	Hazelmere	Oaknock! Ha blah blah minapor blah blah blah.
+1	line	Hazelmere	Blah blah blah blah Oaknock blah blah blah.
+1	line	Hazelmere	Blah blah blah blah.
+1	line	Hazelmere	Blah blah blah blah Healthorg cinqo blah blah blah.
+1	line	Player	Erm, I'm sorry I don't understand a word you're saying.
+1	line	Hazelmere	*SIGH* Ipmesi human.
+1	cond	If the player doesn't have level 46 Magic:
+2	line	Hazelmere	... ethereal link ... failed ... puny human mind ... insufficiently disciplined ... mental rigour required ... trained ... magical skills ...
+2	action	end
+1	cond	If the player has level 46 Magic:
+2	line	Hazelmere	Hmph. Not bad for a human.
+2	line	Player	Weird! How are you doing this Hazelmere?
+2	line	Hazelmere	Old magicks beyond your skill human. You can stop flapping your big human lips as well. Just think.
+2	line	Player	So how do I do this. Wow. That's impressive. Brimstail was telling me that Gnomes don't trust Mages these days. Can you hear me? Glouphrie wasn't it? He did something bad and got exiled. Ooh, I'm feeling a little dizzy. You knew him didn't you? What can you tell me about him? And what's this machine that Oaknock built? Isn't that magical as well? Do you know what it does?
+2	line	Hazelmere	Stop wittering on {player}. You're giving me a headache. This mind speech is hard enough without having to listen to your incoherent babbling. Think about nothing. Clear your mind.
+2	line	Player	Clear my mind? Hey, how did you know my name.
+2	line	Hazelmere	I'm reading your mind foolish human. How do you think? Now CLEAR YOUR MIND...
+2	line	Player	How do I think about nothing? I'll give it a go.
+2	line	Player	...
+2	line	Player	......
+2	line	Player	Hmm tasty lobster. Gah! I'm thinking about something. Stop thinking about Lobsters. Pink Lobsters. Big Lobsters. Lobsters with wings. Wings? Lobsters don't have wings. ARRGH. I can't do this.
+2	line	Hazelmere	Just shut up and listen! I have a story to tell you that will answer most of your questions.
+2	line	Hazelmere	Let us travel back in time, to the time you humans call the Fourth Age. King Healthorg had become King. The elves mysteriously decided to travel west, leaving most of Kandarin open for conquest. The humans weren't here yet, only King Healthorg and the gnomes to the north, and a collection of Goblin tribes to the south.
+2	action	A map appears showing armies (flags) advancing towards each other
+2	line	Hazelmere	Both armies moved to claim the lands, and were of course destined to meet in battle...
+2	line	Hazelmere	And so it came to pass the Goblins and Gnome armies met at the battle of Atarisundri.
+2	line	Hazelmere	Both sides faced each other on the Battlefield. A bloody battle was in prospect, our gnomes were brave, but we were no match for the mass of brute goblin stupidity...
+2	line	Hazelmere	... but Glouphrie and King Healthorg had devised a plan...
+2	line	Hazelmere	... If you don't lead an invincible army - pretend you do...
+2	action	Glouphrie begins casting a spell.
+2	line	Glouphrie	Em Gal lauf rei!
+2	line	Glouphrie	Emeto Laufolly egramentos umesco lamiten gan!
+2	action	A large group of tortoises appear behind the gnomes.
+2	line	Hazelmere	And so, Glouphrie created an army of illusory Giant tortoises, knowing that goblins would be scared of anything bigger than they were.
+2	line	Goblin 1 (unnamed)	Big Boss didn' say nuffin 'bout de nomiez havin' monsta tortisses!
+2	line	Goblin 2 (unnamed)	Dey be huges! Tortisses too scary and pointy. We runz away!
+2	action	The two goblins flee the battle, soon followed by others.
+2	line	Goblin 3 (unnamed)	Scarey tortisses! Runz!
+2	line	Goblin 4 (unnamed)	Runz away!
+2	line	Player	Hey! Was that you next to the tortoise? You look so handsome!
+2	line	Hazelmere	Handsome! Hmph! That was a long time ago...
+2	line	Hazelmere	Anyway, where was I? Oh yes...
+2	line	Hazelmere	Sadly, the golden times were not destined to last for long...
+2	line	Hazelmere	There was once a very special Spirit Tree in the Stronghold. Silver as a birch, old and wise - I considered him a friend. I called him Argento, his true name was unpronouncable.
+2	line	Hazelmere	He was the first Spirit Tree I had befriended, and the one I knew the best. I would sometimes travel, visiting and finding other Spirit trees, and during one such trip, I was filled with a great sense of foreboding...
+2	line	Hazelmere	I felt a shadow pass over me, and a tingling in the air, even though the weather was fine and dry.
+2	action	A large shadow appears and passes over the spirit tree.
+2	line	Hazelmere	Then I felt a sudden pain, as if the Anima Mundi was crying out with the loss of a favoured child...
+2	action	A lightning bolt strikes Argento, splitting him in half.
+2	line	Hazelmere	And I knew that one of the Old Ones had died, and I had lost a friend.
+2	line	Hazelmere	I rushed straight back to the Grand Tree, only to find that no-one had noticed anything, and that Argento was still standing and seemed alive. But I knew something was wrong. He refused to talk to me and his aura was
+2	line	Hazelmere	no longer present. Someone had hidden his death. I talked to Oaknock and he was incensed. He immediately blamed Glouphrie, and although Oaknock could be rather irrational when it came to Glouphrie -
+2	line	Hazelmere	they never saw eye to eye - I knew he was right this time. Glouphrie had used his magicks to hide the truth from all of us.
+2	line	Hazelmere	Oaknock had made a machine - an anti-illusion machine, with some help from the elves. He prepared it, and summoned the advisors to Argento..
+2	line	King Healthorg	Why have you summoned us here?
+2	line	Oaknock the Engineer	You'll see sire. Switch the machine on!
+2	action	The anti-illusion machine is activated, revealing the true state of the Silver Spirit Tree.
+2	line	King Healthorg	What is the meaning of this?
+2	line	Oaknock the Engineer	The Silver Spirit Tree is dead!
+2	line	Oaknock the Engineer	Glouphrie has been using his foul arts to mask the truth! What other secrets has he been keeping?
+2	action	The King turns to Glouphrie.
+2	line	King Healthorg	Explain yourself!
+2	line	Glouphrie the Untrusted	I live to serve you sire. I work for the good of us all.
+2	line	King Healthorg	How can lying to your fellow gnomes be 'Good'?
+2	line	Glouphrie the Untrusted	Some things are best kept secret...
+2	line	King Healthorg	Even from your King!?
+2	line	Glouphrie the Untrusted	Occasionally.
+2	line	King Healthorg	Enough! How can I trust a gnome who hides things from me?
+2	line	Glouphrie the Untrusted	No gnome can blame you for what you do not know.
+2	line	King Healthorg	That is NOT how I rule.
+2	line	King Healthorg	Glouphrie. You are no longer my advisor. Leave this place.
+2	line	Glouphrie the Untrusted	Only the naive believe they can rule without someone like me.
+2	line	Glouphrie the Untrusted	Your empire will crack and the gnomes will become but a joke.
+2	line	King Healthorg	Sarko!
+2	line	Glouphrie the Untrusted	So be it. I'll be watching.
+2	line	Hazelmere	And so Glouphrie left and travelled with some companions to a place they called Arposandra. We have heard nothing but rumours about them since...
+2	line	Player	So where's this Arposandra place anyway?
+2	line	Hazelmere	Nobody knows for certain, somewhere rocky I suppose. The rumour is that after founding his new home, Glouphrie used his magicks to shroud the city in mist. Arposandra may not exist at all, however I suspect that
+2	line	Hazelmere	Glouphrie is still around, one way or another.
+2	line	Player	Why do you think that?
+2	line	Hazelmere	Just call it Gnomish intuition.
+2	line	Player	So the machine that Brimstail has found is the one that Oaknock built to stop Glouphrie's illusions. Do you know how it worked?
+2	line	Hazelmere	I never studied it, but I believe it used elven magic - So it must have used crystals of some sort. Crystal discs, yes that sounds familiar. Actually come to think of it I think I may have one lying around. Here take
+2	line	Player	this, maybe it will help you.
+2	action	
+2	line	Player	Well, thank you, Hazelmere. You've told me a lot of things I need to ponder for a while.
+2	line	Hazelmere	Very well. Oh and when you see that lazy toad Brimstail, tell him next time he needs information to come himself.
+2	line	Player	I'll do that. Farewell.
+2	action	end
+0	section	Speaking with Hazelmere again if his dialogue is interrupted
+1	box	The mage starts to speak but all you hear is:
+1	line	Hazelmere	Blah. Blah, blah, blah, blah...blah!
+1	action	above
+0	section	Talking to Hazelmere again before going back to Brimstail
+1	box	The mage starts to speak but all you hear is:
+1	line	Hazelmere	Blah. Blah, blah, blah, blah...blah!
+1	line	Hazelmere	What do you want now? Go and talk to Brimstail, that's why you came to see me in the first place...
+1	line	Player	Oh yes...
+1	action	end
+0	section	The anti-illusion machine
+0	section	Returning to Brimstail
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	I've visited Hazelmere, he told me all sorts of interesting things.
+2	line	Player	I've visited Hazelmere, he told me all sorts of interesting things.
+2	line	Brimstail	Ah, thank you my young apprentice. What did he tell you?
+2	line	Player	Right. Well it starts during the Great Migration...
+2	box	You tell Brimstail everything Hazelmere told you - Brimstail takes lots of notes.
+2	line	Brimstail	So the machine emits an anti-illusion glamour?
+2	line	Player	Glamour? What's that?
+2	line	Brimstail	Don't you know anything? *sigh* A glamour is a type of enchantment or magical effect.
+2	line	Player	Oh yes it does have such a glamour. It seems to use crystal discs to work in some way.
+2	box	You show Brimstail the disc Hazelmere gave you.
+2	line	Brimstail	Oh, crystal discs? I may have a few of those in a drawer somewhere.
+2	line	Player	What's that? Something just moved behind you...
+2	line	Brimstail	Really? Wait - what's that banging noise?
+2	line	Brimstail	What's happened to the machine? It's broken!
+2	line	Player	Hmm, something is afoot. I sense sabotage....
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Speaking to Brimstail after the sabotage
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	The machine is broken, I suspect sabotage...!
+2	line	Player	The machine is broken, I suspect sabotage...!
+2	line	Brimstail	This is intolerable! How could this happen?
+2	line	Player	I'm confused, it must have happened while we were here talking!
+2	line	Brimstail	But we were just standing here, how could someone get past us?
+2	line	Player	I did see something odd behind you...
+2	line	Brimstail	Wait a minute, how did the saboteur know about the machine?
+2	line	Brimstail	Hmmm ... You're the only person I've told about the machine...
+2	line	Player	Hey! Don't look at me like that. The only person I've talked to is Hazelmere.
+2	line	Brimstail	Surely this couldn't be the work of Hazelmere... That turncoat!!
+2	line	Player	Wait! Wait! None of this makes any sense. There must be another explanation.
+2	line	Brimstail	Alright. Someone snuck in here without us noticing. How?
+2	line	Player	The intruder must have been invisible.
+2	line	Brimstail	Right, and how does one make oneself invisible?
+2	cond	If the player has progressed far enough into Monkey Madness I:
+3	line	Player	Of course! I've seen this before. Karam in the 10th squad used some sort of magic to make himself invisible.
+3	line	Brimstail	Do you think the 10th squad did this?
+3	line	Player	No, but I think our saboteur must have learnt the same magicks. Is Glouphrie still alive?
+3	action	continues
+2	cond	If the player hasn't progressed far enough into Monkey Madness I:
+3	line	Player	Illusion magic?
+3	line	Brimstail	Invisibility is a form of illusion magic. So that makes sense...
+3	line	Player	So this was done by Glouphrie? Is he still alive?
+3	action	continues
+2	line	Brimstail	Who knows, but he may well have taught the skills to his gnomes.
+2	line	Player	You mean the gnomes that went with Glouphrie to Arposandra?
+2	line	Brimstail	Right. And why would they sabotage an anti-illusion device?
+2	line	Player	Because there is an illusion that they want to remain hidden?
+2	line	Brimstail	Of course. Which makes it imperative that we fix this machine and find out what it is!
+2	line	Brimstail	Have a look at the machine and assess the damage. I'll hunt around my boxes and see if I can find anything that might help.
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Talking to Brimstail again without inspecting the machine
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	Something's happened to the machine! It's broken!
+2	line	Brimstail	Have you had a look at the damage yet?
+2	line	Player	Not yet. I'll get right to it.
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Inspecting the broken machine
+1	box	You look at the damage done. There are two main wooden parts that need to be repaired. It looks as if you'll need two types of wood; maple and oak, to complete the repairs. It also looks as if everything was stuck together by some sort of resin based glue that smells of pine, and contains flecks of grey powder that glint and sparkle in a
+1	box	magical way.
+1	box	You think that you'll need some skill in construction (level 5) and the standard construction tools to repair the machine.
+0	section	Inspecting the broken machine again
+1	cond	If the player doesn't have glue:
+2	box	You need something to stick all the bits together.
+1	cond	If the player doesn't have oak logs:
+2	box	You need some oak logs to repair this.
+1	cond	If the player doesn't have maple logs:
+2	box	You need some maple logs to repair this.
+1	cond	If the player doesn't have a saw:
+2	box	You need a saw to repair this machine.
+1	cond	If the player doesn't have a hammer:
+2	box	You need a hammer to repair this machine.
+0	section	Talking to Brimstail again after inspecting the machine
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	I'm still a bit confused about how to fix Oaknock's machine.
+2	line	Brimstail	So how are your investigations going?
+2	line	Player	I'm not getting anywhere with these 'sticky runes'.
+2	line	Brimstail	Hmmm, which runes would you think are sticky.
+2	line	Player	Runes are runes! None of them are sticky! They're all round and disc-like and definitely non-adhesive.
+2	line	Brimstail	Open your mind and think laterally. Thinking sideways is an important skill for a mage.
+2	line	Player	Oh, all right. I'll give it a go. Well - air, water and fire and earth runes. There's nothing sticky about them.
+2	line	Brimstail	I concur.
+2	line	Player	Mind and body runes. Again distinctly non-glue-like in any way.
+2	line	Brimstail	Keep going.
+2	line	Player	Nature and Cosmic runes. Once more distinctly lacking in any gooeyness. Bah! This is a waste of time.
+2	line	Brimstail	Patience young apprentice. You are on the right path - just think it through and I'm sure it will become obvious.
+2	line	Player	Maybe. What do I do with the rune when I find it?
+2	line	Brimstail	What did Oaknock do?
+2	line	Player	Well it looked powdered in the glue.
+2	line	Brimstail	So there you go. What more do you need to know?
+2	cond	If the player doesn't have a bucket of sap:
+3	line	Player	Well, I'm still a bit unsure about getting this glue.
+3	line	Brimstail	So, what do you know so far?
+3	line	Player	It looked ambery in colour and sticky, smelt of pine and had flecks of silvery stuff in it.
+3	line	Brimstail	It smelt of pine and was ambery in colour, that sounds like tree sap. From a coniferous tree probably.
+3	line	Player	Tree sap?
+3	line	Brimstail	Have you never tried cutting a coniferous tree and watching the sap drip out?
+3	line	Player	Err no.
+3	line	Brimstail	Well maybe if you had, you'd know something about tree sap!
+3	line	Player	So where do I put the stuff?
+3	line	Brimstail	Hmmm, use your head! What kind of substance is this tree sap?
+3	line	Player	What do you mean?
+3	line	Brimstail	Is it a solid, a liquid or a gas?
+3	line	Player	Oh, I see - a liquid I suppose.
+3	line	Brimstail	So where do you put liquids?
+3	line	Player	Some form of container?
+3	line	Brimstail	Right! I think you know everything you need now...
+3	line	Player	Thanks!
+3	action	end
+2	cond	If the player has a bucket of sap:
+3	line	Player	Right. I'll go away and think about what you've said.
+3	line	Brimstail	That's right, use your noddle, exercise your noggin, employ your cranium. Think, think, think!
+3	line	Player	Now you're just confusing me more...
+3	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Making magic glue
+1	box	You mix the mud rune powder into the tree sap. It looks sticky.
+0	section	Repairing the machine
+1	box	You start repairing the machine.
+1	box	You've fixed it! It seems to be working now, though it does appear to be locked.
+0	section	After repairing the machine
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	I think I've fixed the machine now!
+2	line	Player	I think I've fixed the machine now!
+2	line	Brimstail	Well done! You're almost as good at fixing things as a gnome! Who'd have thought?
+2	line	Player	Though I still don't think it's actually activated. There appears to be some sort of lock on the front. I think I know what the discs are for though. There's a slot in the front that looks like it might fit a disc, and a
+2	line	Player	number.
+2	line	Brimstail	So what do you think the number means?
+2	line	Player	I'm not sure yet. Maybe I should put a disc into the slot and see what happens?
+2	line	Brimstail	That reminds me, I found those crystal discs I mentioned before.
+2	action	
+2	line	Brimstail	They are not quite the same as the one Hazelmere gave you, but they look similar in size and weight.
+2	line	Player	They also look as if they might fit in the slots on both of the machines. Maybe I should try it out?
+2	line	Brimstail	I wonder if the different sizes and shapes mean anything.
+2	line	Player	I've been thinking that as well, I shall ponder it some more.. I'll work it out.
+2	line	Brimstail	That's the spirit! This is all good training for the mind...
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Talking to Brimstail again before unlocking the machine
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	I can't work out what to do with these discs!
+2	line	Brimstail	Hmmm. Maybe all of these discs all have different values and you have to choose the right one in order for it to work?
+2	line	Player	Interesting. But how do I work out which discs are worth what value?
+2	line	Brimstail	I'm not sure, but there will be some logic somewhere. Maybe if you look around the workshop you'll find some clues?
+2	line	Player	I'll have a look.
+2	cond	If the player has not received the three extra discs from Brimstail:
+3	line	Brimstail	Oh, I've been rooting through my drawers and I've found a few more discs that you might find useful.
+3	action	
+3	line	Player	Thanks, I'm sure they'll be very useful.
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Inspecting the machine panel
+1	box	The panel shows a diagram of boxes stacked on top of each other. The stacks are split into seven columns, with each column being taller than the previous. Each column is also a different colour. From left to right, the colours are: red, orange, yellow, green, blue, indigo and violet.
+0	section	Using the machine
+0	section	Attempting to unlock the machine without the correct disc
+1	box	You have not unlocked the machine yet...
+0	section	Attempting to accept an exchange without a disc in the exchanger
+1	box	You'll need to insert some discs and change them first.
+0	section	Attempting to cancel an exchange without a disc in the exchanger
+1	box	You press the button. Not a lot happens...
+0	section	Attempting to exchange without enough discs in the exchanger
+1	box	Not a lot happens. Maybe you need to insert a disc first...
+0	section	Attempting to insert a disc in the exchanger without one in hand
+1	box	You cannot add more discs after you have exchanged.
+0	section	Attempting to insert a disc in the exchanger after previewing an exchange
+1	box	No coin selected.
+0	section	Cancelling an exchange
+1	box	The discs you put into the slot, clunk out into your hand.
+0	section	Attempting to accept an exchange without previewing the exchange
+1	box	You'll need to press either the exchange or cancel buttons to return discs.
+0	section	Previewing an exchange
+1	box	You hear the machine make some whirring noises.
+0	section	Accepting an exchange
+1	box	The discs shown in the window clunk out of the machine into your hands.
+0	section	Unlocking the machine's front panel
+1	box	The front panel of the machine is unlocked! Well done.
+0	section	Attempting to insert a disc in the machine without one in hand
+1	box	No disc selected.
+0	section	Attempting to activate the machine without the correct discs
+1	box	The machine is still not fully operational.
+0	section	Cancelling machine activation
+1	box	The discs you have put in clunk out.
+0	section	Talking to Brimstail after unlocking the machine's front panel
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	I think Oaknock's machine is now unlocked, what do I do now?
+2	line	Player	I seem to have opened some sort of control panel.
+2	line	Brimstail	I wonder how it works? a similar way to the locking mechanism I'd guess.
+2	line	Player	There seems to be more than one slot. Maybe I need more than one disc?
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Unlocking the machine
+1	box	The machine is now fully operational. Congratulations!
+1	line	Player	Huzzah! It's working!
+1	line	Brimstail	Well done {player}! I knew you'd work it out. I'll make a mage out of you yet...
+1	line	Brimstail	Wait... What's happening... Eek!
+1	line	Player	What on earth!?
+1	line	Brimstail	Izzie! No! There's something very wrong going on here...
+0	section	Attempting to operate the machine after it activates
+1	box	The machine is now working, you don't need to do anything to it any more.
+0	section	Assassination
+0	section	Talking to Brimstail after activating the machine
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	Phew! I've got that machine working now. What do I need to do now?
+2	line	Player	Phew! I've got that machine working now. What do I need to do now?
+2	line	Brimstail	Well, it seems that Izzie was not so cute after all! How awful! How mysterious!
+2	line	Player	So this was an illusion the Arposandrans went to so much effort to conceal? A pet. That wasn't cute enough.
+2	line	Player	Where did you find this one?
+2	line	Brimstail	Izzie just wandered into my cave. He was cute and friendly so I kept him.
+2	line	Brimstail	He seemed very curious, and used to watch me do my researches. I liked the companionship – research is lonely work...
+2	line	Player	So he's been keeping an eye on you while you do important magical research...
+2	line	Brimstail	I suppose it has. I hadn't thought of it like that. I'm sure I've seen others of these creatures around the place...
+2	line	Player	Where?
+2	line	Brimstail	I think King Narnode has one, and I think I saw one by the gates. And I'm sure I've seen a few more wandering around.
+2	line	Player	In other words all places to keep an eye on what's going in the Stronghold...
+2	line	Brimstail	Oh my goodness. I think I'm beginning to understand where you are going with this.
+2	line	Player	Yes, they must be spies. They are watching us with those creepy red eyes. And they must have told someone that we were working on the machine.
+2	line	Brimstail	So that horrible thing was listening to us all along. You'd better tell the King what's going on.
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Talking to Brimstail again
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	What should we do about these creatures?
+2	line	Brimstail	So this horrible thing is listening to us right now... Aargh. Get rid of it! Don't forget to tell the king what's going on!
+2	line	Player	I'll get on it now.
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Killing an evil creature
+1	box	I've killed [number] spying creatures so far, maybe there are more to find...
+0	section	Talking to Brimstail after killing his evil creature
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	What should we do about these creatures?
+2	line	Player	What should we do about these creatures?
+2	line	Brimstail	Have you talked to the King yet?
+2	line	Player	I'll get on it now.
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Talking to Narnode
+1	line	Player	Good day sire, I take it you've noticed that cute creature you had in here is looking rather different now.
+1	line	King Narnode Shareen	Why yes! Do you know what's going on?
+1	line	Player	I think I do. It's a long story but the short version is this. The Arposandran gnomes have planted these creatures as spies to watch what's going on in the Stronghold.
+1	line	King Narnode Shareen	What!? That's outrageous!
+1	line	Player	I have just reactivated a machine that was built by Oaknock that dispels illusions, and now these creatures true forms are revealed.
+1	line	King Narnode Shareen	Glouphrie! Now we know what he has been up to all these years. Gah! Never trust a Mage.
+1	line	Player	Well, I wouldn't go as far as that – it is only through Brimstail's and my researches that we have established this is going on.
+1	line	King Narnode Shareen	Harumph! Well, all of these creatures must be removed, we cannot allow the Arposandrans to spy on us any more. How many of these things are there?
+1	line	Player	I don't know sire.
+1	line	King Narnode Shareen	Well find them all and dispatch them now.
+1	line	Player	I'm right on it.
+1	action	end
+0	section	Talking to Narnode again
+1	line	King Narnode Shareen	Have you found all of those spies yet?
+1	line	Player	Not yet, I'm still looking for them.
+1	action	end
+0	section	Killing all evil creatures
+1	box	You've killed all the creatures now, you'd better tell the King...
+0	section	Talking to Brimstail after killing all evil creatures
+1	line	Brimstail	Hello adventurer, what can I do for you?
+1	option	I've killed all of the spies.
+2	line	Brimstail	That's a relief. Well, that's all good work, but I think you'd better inform the King now.
+2	line	Player	I'll get on it now.
+2	action	end
+1	option	Can you teleport me to the Rune Essence Mine?
+0	section	Talking to Narnode again
+1	line	King Narnode Shareen	Have you found all of those spies yet?
+1	line	Player	I think so. There were six in total.
+1	line	King Narnode Shareen	Thank goodness. Thank you for your help. Brimstail also tells me that you helped him a lot finding out what was going on!
+1	line	Player	Help? I did all of the hard work!
+1	line	King Narnode Shareen	Aha! Getting others to do the donkey work seems to be a skill that Mages develop well.
+1	line	Player	So what will you do now?
+1	line	King Narnode Shareen	Well, I have many things to think about. Why are the Arposandrans spying on us, and what are they planning?
+1	line	Player	It's certainly worrying, and whoever sabotaged the machine couldn't have been far from here. Are there gnomes here who are also spies?
+1	line	King Narnode Shareen	Indeed, that is another thing that worries me...
+1	line	Player	If you find out more I'd be willing to help investigate.
+1	line	King Narnode Shareen	That may well be useful. Thank you – I may well call for your help again.
+1	line	King Narnode Shareen	Oh, before you leave – I have something you might like.
+1	line	Player	What's that?
+1	line	King Narnode Shareen	It was passed down to me from King to King. It belonged to Oaknock. He proclaimed that only a hero of the gnomes should have it. I think you count as a hero. Also since you have been looking into Oaknock you
+1	line	King Narnode Shareen	might be able to work out what it is.
+1	box	King Narnode gives you a small crystal seed.
+1	line	Player	Hmm I wonder what it does?
+1	line	King Narnode Shareen	Well, I'm sure that your magical research skills will help you there. Good luck!
+1	box	Congratulations, you've completed a quest: The Eyes of Glouphrie
+1	action	end

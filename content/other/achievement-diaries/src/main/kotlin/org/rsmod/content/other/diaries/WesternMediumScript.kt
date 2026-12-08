@@ -45,7 +45,6 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
 
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, WesternMediumLocs.intermediate_gangplank, "Cross") { boardIntermediateLander() }
-        logger.info { "diary task WesternCrystalSaw blocked: The Eyes of Glouphrie (the singing bowl in Brimstail's cave) isn't built" }
         logger.info { "diary perk Western Medium crystal saw 56 charges blocked: the crystal saw's charges aren't built" }
     }
 

@@ -42,6 +42,10 @@ def _template_text(m):
     if name.strip().lower() in ("sic", "!", "^") or not rest:
         return ""
     args = [a for a in rest.split("|") if not re.match(r"^\w+=", a)]
+    # {{Colour|#fg|text|#bg}}: the shown text is the second argument, not the background colour
+    # (Hazelmere's translated speech in The Eyes of Glouphrie came out as "#c8b593").
+    if name.strip().lower() in ("colour", "color") and len(args) >= 2:
+        return args[1]
     return args[-1] if args else ""
 
 
