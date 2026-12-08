@@ -326,6 +326,8 @@ constructor(
         if ("elves_overpass_sc_rocks_top" in shortcut.locs && shortcut.level == ELVEN_ADVANCED_LEVEL) {
             diaries.complete(player, DiaryTask.WesternAdvancedShortcut)
         }
+        // Kourend & Kebos Medium: "Use the boulder leap shortcut in the Arceuus essence mine."
+        if ("archeuus_runestone_shortcut_boulder" in shortcut.locs) diaries.complete(player, DiaryTask.KourendBoulderLeap)
         // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
         if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
             diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
@@ -434,7 +436,7 @@ constructor(
          * Shortcuts used from side a to side b only. Wiki "Rocks (Wilderness, Trollheim)": the final
          * step "is one-way and can not be used to leave the Wilderness".
          */
-        val ONE_WAY_LOCS = setOf("trollheim_wildy_climb_rocks")
+        val ONE_WAY_LOCS = setOf("trollheim_wildy_climb_rocks", "archeuus_runestone_shortcut_boulder")
         /** Wiki "Rocks (Tirannwn)": the advanced shortcut's Agility level. */
         const val ELVEN_ADVANCED_LEVEL = 85
     }

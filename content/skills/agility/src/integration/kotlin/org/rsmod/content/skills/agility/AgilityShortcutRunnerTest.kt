@@ -74,6 +74,8 @@ class AgilityShortcutRunnerTest {
             linkedMapOf(
                 "trollheim_wildy_climb_rocks" to
                     ("a->b" to "Wiki: one way into the Wilderness (Agility.ONE_WAY_LOCS refuses b -> a)"),
+                "archeuus_runestone_shortcut_boulder" to
+                    ("a->b" to "Wiki: one way back to the dense essence mine (Agility.ONE_WAY_LOCS refuses b -> a)"),
                 "wyrmscraig_cliff_shortcut_bottom" to
                     ("a->b" to "the top shows the multiloc wyrmscraig_cliff_shortcut_top beside a blockage; its " +
                         "climbable variant top_vis depends on a varbit the sweep does not set"),
