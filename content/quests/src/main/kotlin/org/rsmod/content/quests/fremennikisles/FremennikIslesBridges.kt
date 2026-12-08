@@ -106,6 +106,13 @@ constructor(
         cross(loc)
     }
 
+    /** The zones within [PAIR_ZONE_RADIUS] of [centre] (LocRepository searches one zone). */
+    private fun nearbyZones(centre: ZoneKey): Sequence<ZoneKey> = sequence {
+        for (x in -PAIR_ZONE_RADIUS..PAIR_ZONE_RADIUS) {
+            for (z in -PAIR_ZONE_RADIUS..PAIR_ZONE_RADIUS) yield(centre.translate(x, z))
+        }
+    }
+
     /**
      * The landing past the paired end: two tiles beyond it, along the line from this end, on the
      * nearest walkable tile.
@@ -114,8 +121,8 @@ constructor(
         val partner = pairs[loc.id] ?: return null
         val here = loc.coords
         val other =
-            locRepo
-                .findAll(ZoneKey.from(here), PAIR_ZONE_RADIUS)
+            nearbyZones(ZoneKey.from(here))
+                .flatMap { locRepo.findAll(it) }
                 .filter { it.id == partner.id && it.coords.level == here.level }
                 .minByOrNull { it.coords.chebyshevDistance(here) } ?: return null
         val dx = Integer.signum(other.coords.x - here.x)
