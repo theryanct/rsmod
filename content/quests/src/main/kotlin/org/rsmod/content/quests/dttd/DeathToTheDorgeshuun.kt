@@ -316,6 +316,7 @@ constructor(
         npc.type.isType(DttdNpcs.shop_keeper) || npc.type.isType(DttdNpcs.shop_assistant)
 
     /** Where the player stood last tick, for the teleport check. */
+    // transient: only compares consecutive ticks; a relog starts a fresh comparison.
     private val lastSeen = WeakHashMap<Player, CoordGrid>()
 
     private suspend fun ProtectedAccess.tourTick() {
@@ -499,7 +500,8 @@ internal object DttdNpcs : NpcReferences() {
     val aereck = find("father_aereck")
     val shop_keeper = find("generalshopkeeper1")
     val shop_assistant = find("generalassistant1")
-    val juna = find("tog_juna_1op")
+    /** Juna is a loc; her chathead in Zanik's story uses the cache's npc stand-in. */
+    val juna = find("tog_juna_dummy")
 }
 
 internal object DttdObjs : ObjReferences() {
