@@ -85,7 +85,7 @@ class EyesOfGlouphriePlaythroughTest {
                 expectNotCarrying("eyeglo_magic_glue")
 
                 talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("I think I've fixed the machine now!"))
-                expectState(EyesOfGlouphrie.DISCS)
+                expectState(EyesOfGlouphrie.DISCS_GIVEN)
                 expectCarrying("eyeglo_red_square")
                 expectCarrying("eyeglo_yellow_triangle")
 

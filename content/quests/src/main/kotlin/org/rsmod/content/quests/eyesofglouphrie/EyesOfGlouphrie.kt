@@ -53,7 +53,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * States (varbit eyeglo_quest, cache end 60): 0; 1 look around (eyeglo_bowl_seen + eyeglo_machine_seen
  * -> 2); 2 tell Brimstail; 5 see Hazelmere (10 his mind-speech story started); 15 back to Brimstail
  * (the violet pentagon); 20 the sabotage (machine multilocs on eyeglo_machine_broken 1); 21 Brimstail
- * told; 22 the damage inspected; 25 repaired (eyeglo_machine_broken 0, locked); 27 Brimstail's discs
+ * told; 22 the damage inspected; 25 repaired (eyeglo_machine_broken 0, locked); 27 (DISCS_GIVEN) Brimstail's discs
  * (the four eyeglo_coin_value targets are rolled); 30 front panel unlocked (eyeglo_machine_broken 2);
  * 35 Brimstail on the control panel; 36 the machine is running and the spies show (eyeglo_killed_eye_N
  * 1); 40 Brimstail sends you to the King; 45 the King knows; 50 all six spies dead (eyeglo_killed_eye_N
@@ -102,7 +102,7 @@ constructor(
         QuestRewards.register(EYES_OF_GLOUPHRIE) {
             statAdvance(stats.magic, 12000.0 * xpMods.get(player, stats.magic))
             statAdvance(stats.woodcutting, 2500.0 * xpMods.get(player, stats.woodcutting))
-            statAdvance(stats.runecraft, 6000.0 * xpMods.get(player, stats.runecraft))
+            statAdvance(stats.runecrafting, 6000.0 * xpMods.get(player, stats.runecrafting))
             statAdvance(stats.construction, 250.0 * xpMods.get(player, stats.construction))
             invAddOrDrop(objRepo, EogObjs.saw_seed)
         }
@@ -164,7 +164,7 @@ constructor(
             in INSPECTED until REPAIRED ->
                 runQuestSection(npc, dialogue, "Talking to Brimstail again after inspecting the machine", hooks, speakers)
             REPAIRED -> runQuestSection(npc, dialogue, "After repairing the machine", hooks, speakers)
-            DISCS, PANEL_TOLD ->
+            DISCS_GIVEN, PANEL_TOLD ->
                 runQuestSection(npc, dialogue, "Talking to Brimstail again before unlocking the machine", hooks, speakers)
             UNLOCKED ->
                 runQuestSection(npc, dialogue, "Talking to Brimstail after unlocking the machine's front panel", hooks, speakers)
@@ -268,7 +268,7 @@ constructor(
             invAddOrDrop(objRepo, EogObjs.red_square)
             invAddOrDrop(objRepo, EogObjs.yellow_triangle)
             rollTargets()
-            setState(DISCS)
+            setState(DISCS_GIVEN)
             return
         }
         repeat(3) { invAddOrDrop(objRepo, BRIMSTAIL_DISCS.random().obj) }
@@ -437,7 +437,7 @@ constructor(
 
     /** "Unlock": one disc equal to the front panel's number (eyeglo_coin_value_1). */
     private suspend fun ProtectedAccess.unlockMachine(used: Disc?) {
-        if (state < DISCS) {
+        if (state < DISCS_GIVEN) {
             if (state == STARTED) {
                 VarPlayerIntMapSetter.set(player, EogVarbits.machine_seen, 1)
                 lookedAround()
@@ -625,7 +625,7 @@ constructor(
         public const val SABOTAGE_TOLD: Int = 21
         public const val INSPECTED: Int = 22
         public const val REPAIRED: Int = 25
-        public const val DISCS: Int = 27
+        public const val DISCS_GIVEN: Int = 27
         public const val UNLOCKED: Int = 30
         public const val PANEL_TOLD: Int = 35
         public const val OPERATIONAL: Int = 36
