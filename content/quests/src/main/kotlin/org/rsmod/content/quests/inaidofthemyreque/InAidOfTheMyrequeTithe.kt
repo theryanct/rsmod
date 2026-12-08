@@ -84,6 +84,13 @@ constructor(
             register(npcTypes, TitheNpcs.veliaf, IN_AID_OF_THE_MYREQUE, wants = { state == VELIAF_RETURNING && vars[TitheVarBits.visible] == 2 }) {
                 talkVeliafInStore(it)
             }
+            // Outside their windows (shown only by blood_tithe_visible): their own lines again.
+            for (juve in TitheNpcs.juvinates) {
+                default(npcTypes, juve) { runSection(it, "Vampyre Juvinate", mapOf("First time talking:" to { false }, "Talking again:" to { true })) }
+            }
+            default(npcTypes, TitheNpcs.wiskit) { runSection(it, "Wiskit", emptyMap()) }
+            default(npcTypes, TitheNpcs.wounded) { mes("Gadderanks is too weak to talk.") } // Authored (not Wiki).
+            default(npcTypes, TitheNpcs.veliaf) { mes("Veliaf is heading back to the Hollows.") } // Authored (not Wiki).
         }
         onEvent<NpcKilledEvent> { fighterKilled(this) }
         onPlayerLogout { despawnFight(player) }
