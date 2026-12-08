@@ -197,6 +197,18 @@ public enum class Feature(
         defaultOn = false,
         slot = 21,
         declaredCategory = FeatureCategory.Loot,
+    ),
+    /**
+     * Ryan (2026-12-07): the collection log's "new item" popup, as OSRS's All Settings option
+     * (varbit option_collection_new_item bit 1) does; that client toggle doesn't reach the server
+     * yet, so this turns it on from here. Off by default.
+     */
+    CollectionLogPopup(
+        "clogpopup",
+        "Collection log popup",
+        defaultOn = false,
+        slot = 23,
+        declaredCategory = FeatureCategory.Other,
     );
 
     /**
