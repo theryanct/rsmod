@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.fremennikisles.FremennikIsles
 import org.rsmod.content.quests.fremennikisles.FremennikIsles.Companion.FREMENNIK_ISLES
@@ -187,28 +188,43 @@ class FremennikIslesPlaythroughTest {
 
     /**
      * The whole quest in one run, 0 to complete (340) with no ForceState (the full-runner DoD
-     * check reads one unbroken QH-TRACE chain): the sections above in order. Between sections the
-     * inventory is emptied, as a player banks: each section asserts its own coin rewards.
+     * check reads one unbroken QH-TRACE chain): the sections above in order, carrying everything
+     * from one into the next (the jester outfit from the chest is worn, not given again). Coin
+     * rewards are checked as gains over each section's start.
      */
     @Test
     fun GameTestState.`the whole quest from mord to the kingly helm`() = isles {
         jatizso()
-        emptyInventory()
-        firstAct()
-        emptyInventory()
+        firstAct(fresh = false)
         bridges()
-        emptyInventory()
         taxes()
-        emptyInventory()
-        secondAct()
-        emptyInventory()
+        secondAct(fresh = false)
         gear()
-        emptyInventory()
         trolls()
     }
 
-    private fun PlaythroughBuilder.emptyInventory() {
-        server("bank everything") { p -> for (slot in p.inv.objs.indices) p.inv[slot] = null }
+    /** Coins carried at the last [markCoins] (one test instance per test: a plain field). */
+    private var coinMark = 0
+
+    private fun coins(p: org.rsmod.game.entity.Player): Int =
+        p.inv.objs.filterNotNull().filter { it.id == objs.coins.id }.sumOf { it.count }
+
+    private fun PlaythroughBuilder.markCoins() {
+        server("mark coins") { p -> coinMark = coins(p) }
+    }
+
+    private fun PlaythroughBuilder.expectCoinsGained(amount: Int) {
+        server("coins gained $amount") { p ->
+            check(coins(p) - coinMark == amount) { "coins ${coins(p)} - ${coinMark} at the mark != $amount" }
+        }
+    }
+
+    /** The jester outfit: a fresh test is given it; the full run wears the chest's (jatizso). */
+    private fun PlaythroughBuilder.jester(fresh: Boolean) {
+        for (piece in JESTER) {
+            if (fresh) give(piece)
+            wear(piece)
+        }
     }
 
     private fun PlaythroughBuilder.jatizso() {
@@ -254,11 +270,9 @@ class FremennikIslesPlaythroughTest {
         expectCarrying("frisd_jester_boots")
     }
 
-    private fun PlaythroughBuilder.firstAct() {
-        for (piece in JESTER) {
-            give(piece)
-            wear(piece)
-        }
+    private fun PlaythroughBuilder.firstAct(fresh: Boolean = true) {
+        markCoins()
+        jester(fresh)
         talk("fris_spymaster", at = SLUG, options = listOf("Free stuff please.", "I am ready."))
         expectState(FremennikIslesNeitiznot.PERFORM)
         talk("fris_r_burgher", at = MAWNIS)
@@ -282,15 +296,16 @@ class FremennikIslesPlaythroughTest {
                     "There are two bridges to repair.",
                 ),
         )
-        expectCarrying("coins", FremennikIslesNeitiznot.REPORT_REWARD)
+        expectCoinsGained(FremennikIslesNeitiznot.REPORT_REWARD)
         expectState(FremennikIslesNeitiznot.MAWNIS_OFFER)
     }
 
     private fun PlaythroughBuilder.bridges() {
+        markCoins()
         // Eight ropes carried: shown at once (kept), 1,000 coins, and the split-log task.
         give("rope", 8)
         talk("fris_r_burgher", at = MAWNIS)
-        expectCarrying("coins", FremennikIslesNeitiznot.ROPE_REWARD)
+        expectCoinsGained(FremennikIslesNeitiznot.ROPE_REWARD)
         expectCarrying("rope", 8)
         expectState(FremennikIslesNeitiznot.LOGS_ASKED)
         // Eight arctic pine logs split on the stump (3 ticks each).
@@ -301,10 +316,7 @@ class FremennikIslesPlaythroughTest {
         idle(28)
         expectCarrying("arctic_pine_split", 8)
         talk("fris_r_engineer", at = THAKKRAD)
-        expectCarrying(
-            "coins",
-            FremennikIslesNeitiznot.ROPE_REWARD + FremennikIslesNeitiznot.LOGS_REWARD,
-        )
+        expectCoinsGained(FremennikIslesNeitiznot.ROPE_REWARD + FremennikIslesNeitiznot.LOGS_REWARD)
         expectState(FremennikIslesBridges.REPAIRING)
         setLevel("construction", 20)
         give("knife")
@@ -326,11 +338,8 @@ class FremennikIslesPlaythroughTest {
         expectNotCarrying("arctic_pine_split")
         expectState(FremennikIslesBridges.BRIDGES_REPAIRED)
         talk("fris_r_burgher", at = MAWNIS)
-        expectCarrying(
-            "coins",
-            FremennikIslesNeitiznot.ROPE_REWARD +
-                FremennikIslesNeitiznot.LOGS_REWARD +
-                FremennikIslesNeitiznot.BRIDGES_REWARD,
+        expectCoinsGained(
+            FremennikIslesNeitiznot.ROPE_REWARD + FremennikIslesNeitiznot.LOGS_REWARD + FremennikIslesNeitiznot.BRIDGES_REWARD
         )
         expectState(FremennikIsles.BRIDGES_DONE)
     }
@@ -347,12 +356,13 @@ class FremennikIslesPlaythroughTest {
         talk("frisd_cook", at = FISH_SHOP, options = listOf("#5000", pay))
         // Vanligga's is paid for her: her favour.
         give("coins", 5000)
+        markCoins()
         talk(
             "frisd_izso_landlady",
             at = EATING_HALL,
             options = listOf("#5000", "I suppose I could pay the tax for you."),
         )
-        expectNotCarrying("coins")
+        expectCoinsGained(-5000)
         expectVarbit("frisd_pub_favours", 1)
         expectCarrying("frisd_taxbag_hefty")
         talk("fris_r_king", at = KING)
@@ -369,11 +379,10 @@ class FremennikIslesPlaythroughTest {
         expectState(Stage.SPY_AGAIN)
     }
 
-    private fun PlaythroughBuilder.secondAct() {
-        for (piece in JESTER) {
-            give(piece)
-            wear(piece)
-        }
+    private fun PlaythroughBuilder.secondAct(fresh: Boolean = true) {
+        markCoins()
+        // Still in the outfit from the first act in a full run.
+        if (fresh) jester(fresh = true)
         talk("fris_spymaster", at = SLUG)
         expectState(Stage.PERFORM_AGAIN)
         talk("fris_r_burgher", at = MAWNIS)
@@ -395,7 +404,7 @@ class FremennikIslesPlaythroughTest {
                     "I have been helping Neitiznot.",
                 ),
         )
-        expectCarrying("coins", FremennikIslesNeitiznot.REPORT_REWARD)
+        expectCoinsGained(FremennikIslesNeitiznot.REPORT_REWARD)
         expectState(Stage.REPORTED_AGAIN)
         talk("fris_r_king", at = KING)
         expectCarrying("frisd_reciept")
@@ -408,6 +417,7 @@ class FremennikIslesPlaythroughTest {
     private fun PlaythroughBuilder.gear() {
         give("yak_hide", 3)
         give("coins", 15)
+        markCoins()
         talk(
             "fris_r_engineer",
             at = THAKKRAD,
@@ -415,7 +425,7 @@ class FremennikIslesPlaythroughTest {
         )
         expectCarrying("yak_hide_cured", 3)
         expectNotCarrying("yak_hide")
-        expectNotCarrying("coins")
+        expectCoinsGained(-15)
         give("yak_hide_armour_body")
         talk("fris_r_burgher", at = MAWNIS, options = listOf("No, thanks. I'll be off then."))
         expectState(Stage.GEAR)
