@@ -30,6 +30,12 @@ class LumbridgeDiaryEliteTest {
         expectVarbit("lumbridge_elite_count", 1)
     }
 
+    private fun PlaythroughBuilder.expectBits(vararg bits: Int) {
+        server("Lumbridge task varps == QH bits ${bits.toList()}") { p ->
+            assertEquals(bits.fold(0L) { acc, b -> acc or (1L shl b) }, AchievementDiaries().taskBits(p, DiaryRegion.Lumbridge), "bits")
+        }
+    }
+
     private fun PlaythroughBuilder.expectNoBits() {
         server("no Lumbridge task bit") { p ->
             assertEquals(0L, AchievementDiaries().taskBits(p, DiaryRegion.Lumbridge), "bits")
@@ -52,7 +58,9 @@ class LumbridgeDiaryEliteTest {
         standAt(WATER_ALTAR, teleport = true)
         locOp("water_altar", "Craft-rune", near = WATER_ALTAR, radius = 12)
         expectCarrying("waterrune", 140)
-        expectOnlyBit(40)
+        // Lumbridge Easy's "Craft some water runes" (bit 4) lands with it.
+        expectBits(4, 40)
+        expectVarbit("lumbridge_elite_count", 1)
     }
 
     @Test
@@ -62,7 +70,8 @@ class LumbridgeDiaryEliteTest {
         standAt(WATER_ALTAR, teleport = true)
         locOp("water_altar", "Craft-rune", near = WATER_ALTAR, radius = 12)
         expectCarrying("waterrune", 135)
-        expectNoBits()
+        expectBits(4) // only the Easy task
+        expectVarbit("lumbridge_elite_count", 0)
     }
 
     private companion object {
