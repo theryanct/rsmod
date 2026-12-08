@@ -107,7 +107,9 @@ class KaramjaDiaryEliteTest {
             // The task flags are the real varp's bits 1-5 (Quest Helper KaramjaElite).
             server("atjun_tasks_4 holds bits 1-5") { p ->
                 val varp = PlaythroughTypes.varps[PlaythroughNames.varp("atjun_tasks_4")]!!
-                assertEquals(0b111110, p.vars[varp], "atjun_tasks_4")
+                // Bit 7 is the cache's karamja_diary_elite_complete, set once all five are done.
+                assertEquals(0b111110, p.vars[varp] and 0b111110, "atjun_tasks_4 bits 1-5")
+                assertEquals(1, (p.vars[varp] shr 7) and 1, "karamja_diary_elite_complete")
             }
             talk("agilityarena_tickettrader", at = JACKIE)
             expectCarrying("atjun_gloves_elite")
