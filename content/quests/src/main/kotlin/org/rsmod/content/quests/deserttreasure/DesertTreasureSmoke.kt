@@ -12,6 +12,7 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -64,6 +65,7 @@ constructor(
         )
 
     /** Per player (uid), the map clock each torch was lit at. */
+    // transient: on login every torch is put out (see startup), so a relog only relights them.
     private val litAt = HashMap<Int, IntArray>()
 
     override fun ScriptContext.startup() {
@@ -74,6 +76,7 @@ constructor(
         onOpLoc1(DtSmokeLocs.gate_left) { openGate() }
         onOpLoc1(DtSmokeLocs.gate_right) { openGate() }
         onPlayerSoftTimer(DtSmokeTimers.torches) { player.burnOut() }
+        onPlayerLogin { for (torch in torches) VarPlayerIntMapSetter.set(player, torch.varbit(), 0) }
         onNpcHit(DtSmokeNpcs.fareed) {
             if (hit.isFromPlayer) hit.resolvePlayerSource(players)?.let { heatCheck(it) }
         }

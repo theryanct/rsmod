@@ -3185,3 +3185,8 @@ coords = '0_49_47_41_35'
 [[spawn]]
 npc = 'firediamond_firewarrior'
 coords = '0_51_146_51_31'
+
+# Desert Treasure I: Damis in the Shadow Dungeon (QH 2745,5115; seen with a ring of visibility).
+[[spawn]]
+npc = 'fd_damis_normal'
+coords = '0_42_79_57_59'
