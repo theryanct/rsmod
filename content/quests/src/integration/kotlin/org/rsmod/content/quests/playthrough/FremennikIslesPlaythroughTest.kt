@@ -362,6 +362,7 @@ class FremennikIslesPlaythroughTest {
     @Test
     fun GameTestState.`the troll cave, the ice troll king's head and the rewards`() = isles {
         forceState(Stage.TROLLS)
+        sturdy()
         locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR, expectDialogue = true)
         expectState(Stage.BATTLE)
         expectVarbit("fris_task", 10)
@@ -379,7 +380,7 @@ class FremennikIslesPlaythroughTest {
         locOp("fris_troll_king_dead_head", "Decapitate", near = KING, radius = 12)
         expectCarrying("frisr_trollkinghead")
         expectState(Stage.HEAD)
-        locOp("fris_ramp_mid_02", "Exit-cave", near = CAVE_RAMP)
+        locOp("fris_ramp_mid_02", "Exit-cave", near = CAVE_RAMP, from = CAVE_RAMP.translateZ(-2))
         talk("fris_r_burgher", at = MAWNIS, options = listOf("Attack", "Defence"))
         expectNotCarrying("frisr_trollkinghead")
         expectComplete()
@@ -389,12 +390,18 @@ class FremennikIslesPlaythroughTest {
     @Test
     fun GameTestState.`bork hands out each supply once`() = isles {
         forceState(Stage.BATTLE)
+        sturdy()
         setVarbit("fris_task", 10)
         locOp("fris_troll_trapdoor_r2", "Open", near = EAST_TRAPDOOR)
         talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
         expectCarrying("tuna", 8)
         talk("frisb_n_phy", at = CAVE_RAMP, options = listOf("Give me food, Bork!"))
         expectHeard("Bork has none of those left.")
+    }
+
+    /** Four trolls and the King attack in these tests: keep the test player alive. */
+    private fun PlaythroughBuilder.sturdy() {
+        for (stat in listOf("hitpoints", "defence", "attack", "strength")) setLevel(stat, 99)
     }
 
     @Test

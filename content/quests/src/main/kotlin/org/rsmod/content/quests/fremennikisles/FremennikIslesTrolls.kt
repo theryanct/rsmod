@@ -88,12 +88,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         onOpLoc1(FrisTrollLocs.trapdoor_east) { enterCave() }
-        onOpLoc1(FrisTrollLocs.trapdoor_west) { wrongCave() }
-        onOpLoc1(FrisTrollLocs.trapdoor_central) { wrongCave() }
+        onOpLoc1(FrisTrollLocs.trapdoor_west) { wrongCave(WEST_CAVE) }
+        onOpLoc1(FrisTrollLocs.trapdoor_central) { wrongCave(null) }
         onOpLoc1(FrisTrollLocs.ramp) { leaveCave() }
         onOpLoc1(FrisTrollLocs.bridge_n) { crossSouth() }
         onOpLoc1(FrisTrollLocs.bridge_s) { crossNorth() }
-        onOpLoc1(FrisTrollLocs.corpse) { decapitate(it) }
+        onOpLoc1(FrisTrollLocs.corpse) { decapitate(it.loc) }
         with(QuestTalk) { default(npcTypes, FrisTrollNpcs.bork) { talkBork(it) } }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onPlayerLogout { battles.remove(player.uid.packed)?.let(::clear) }
@@ -156,7 +156,8 @@ constructor(
         topUp(battle)
     }
 
-    private suspend fun ProtectedAccess.wrongCave() {
+    /** Outside the battle the west trapdoor keeps its old route ([WEST_CAVE], loc_transports). */
+    private suspend fun ProtectedAccess.wrongCave(route: CoordGrid?) {
         if (state in TROLLS until COMPLETE) {
             runQuestSection(
                 null,
@@ -166,7 +167,7 @@ constructor(
             )
             return
         }
-        mes("Nothing interesting happens.")
+        if (route != null) telejump(route) else mes("Nothing interesting happens.")
     }
 
     private fun ProtectedAccess.leaveCave() {
@@ -383,6 +384,8 @@ constructor(
         val CAVE_LANDING = CoordGrid(2394, 10295, 1)
         /** Next to the eastern trapdoor (Quest Helper 2402,3890). */
         val SURFACE_LANDING = CoordGrid(2403, 3887, 0)
+        /** loc_transports.tsv: the west trapdoor (21585) -> 2420,10279 level 1. */
+        val WEST_CAVE = CoordGrid(2420, 10279, 1)
         /** Map: bridge 6 runs 2385,10263 (north end) to 2385,10260 (south end). */
         val LAIR_LANDING = CoordGrid(2385, 10258, 1)
         val BRIDGE_NORTH_LANDING = CoordGrid(2385, 10265, 1)
