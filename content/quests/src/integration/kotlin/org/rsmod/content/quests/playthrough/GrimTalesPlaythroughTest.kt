@@ -89,11 +89,14 @@ class GrimTalesPlaythroughTest {
     }
 
     @Test
-    fun GameTestState.`part 3 the pendant, the piano, the mouse hole and rupert's helmet`() {
+    fun GameTestState.`parts 3 and 4 the pendant, the helmet, the beans, glod and the stalk`() {
         runPlaythrough(
-            playthrough(GRIM_TALES, GrimTales::class, GrimTalesTower::class, GrimTalesPendant::class) {
+            playthrough(GRIM_TALES, GrimTales::class, GrimTalesTower::class, GrimTalesPendant::class, GrimTalesBeanstalk::class) {
                 setVarbit("grim_quest", GrimTales.ITEMS)
+                setVarbit("grim_given_feather", 1)
                 setVarbit("grim_dwarfquest", GrimTalesTower.TOLD)
+                setLevel("agility", 59)
+                setLevel("woodcutting", 71)
                 standAt(MIAZRQA.translate(0, -2), teleport = true)
                 talk(
                     "grim_miazrqa",
@@ -140,19 +143,7 @@ class GrimTalesPlaythroughTest {
                 expectVarbit("grim_dwarf_vis", 1)
                 talk("grim_rupert", at = RUPERT)
                 expectCarrying("grim_helmet")
-            }
-        )
-    }
 
-    @Test
-    fun GameTestState.`part 4 the beans, glod, the beanstalk and the rewards`() {
-        runPlaythrough(
-            playthrough(GRIM_TALES, GrimTales::class, GrimTalesBeanstalk::class) {
-                setVarbit("grim_quest", GrimTales.ITEMS)
-                setVarbit("grim_given_feather", 1)
-                setLevel("agility", 59)
-                setLevel("woodcutting", 71)
-                give("grim_helmet")
                 standAt(SYLAS.translate(0, -1), teleport = true)
                 talk("grim_sylas", at = SYLAS)
                 expectVarbit("grim_given_helmet", 1)
@@ -179,7 +170,6 @@ class GrimTalesPlaythroughTest {
                 talk("grim_sylas", at = SYLAS)
                 expectState(GrimTalesBeanstalk.CHOP)
 
-                give("grim_shrinking_potion")
                 give("bronze_axe")
                 standAt(MOUND.translate(0, -2), teleport = true)
                 useOnLoc("grim_shrinking_potion", "grim_beanstalk_multi", near = MOUND, radius = 2)
