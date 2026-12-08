@@ -337,7 +337,7 @@ constructor(
                 }
                 invDel(inv, AmObjs.coins, DEVICE_COINS)
                 invAddOrDrop(objRepo, AmObjs.attractor)
-                startDialogue(npc) { objbox(AmObjs.attractor, "Ava gives you an attractor.") }
+                startDialogue(npc) { objbox(AmObjs.attractor, "Ava gives you an attractor.") } // Authored (not Wiki).
             }
             1 -> {
                 if (statBase(stats.ranged) < ACCUMULATOR_RANGED) {
@@ -353,7 +353,7 @@ constructor(
                 if (hasAttractor) invDel(inv, AmObjs.attractor) else invDel(inv, AmObjs.coins, DEVICE_COINS)
                 invAddOrDrop(objRepo, AmObjs.accumulator)
                 diaries.complete(player, DiaryTask.LumbAvaDevice)
-                startDialogue(npc) { objbox(AmObjs.accumulator, "Ava gives you an accumulator.") }
+                startDialogue(npc) { objbox(AmObjs.accumulator, "Ava gives you an accumulator.") } // Authored (not Wiki).
             }
         }
     }

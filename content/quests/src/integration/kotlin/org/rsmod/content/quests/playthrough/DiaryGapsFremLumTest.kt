@@ -102,7 +102,7 @@ class DiaryGapsFremLumTest {
         setLevel("ranged", 50)
         give("steel_arrow", 75)
         give("coins", 999)
-        talk("anma_assistant_multi", options = listOf("Devices, please."))
+        talk("anma_assistant", at = AVA, options = listOf("Devices, please."))
         // Ava's devices menu: 0 attractor, 1 accumulator.
         pauseButton("menu:lj_layer1", 1)
         idle(2)
@@ -133,9 +133,11 @@ class DiaryGapsFremLumTest {
     }
 
     private companion object {
-        /** hunting_bird_polar spawn 0_22_50_22_43 (npcs_members.toml). */
-        val TWITCH_SPAWN = CoordGrid(1430, 3243, 0)
-        val TWITCH_STAND = CoordGrid(1428, 3242, 0)
+        /** A hunting_bird_polar spawn in the Rellekka Hunter area (npcs_members.toml). */
+        val TWITCH_SPAWN = CoordGrid(2709, 3806, 0)
+        val TWITCH_STAND = CoordGrid(2707, 3805, 0)
+        /** Ava, generic-shops npcs.toml 0_48_52_22_29 (Draynor Manor). */
+        val AVA = CoordGrid(3094, 3357, 0)
         /** DorgeshCourse.PYLONS[0]: Turgall's side to the first landing; the pylon between. */
         val PYLON_FROM = CoordGrid(2721, 5242, 3)
         val PYLON_TO = CoordGrid(2709, 5238, 3)
