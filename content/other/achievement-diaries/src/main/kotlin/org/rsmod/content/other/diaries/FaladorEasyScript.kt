@@ -17,6 +17,7 @@ import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.shops.ShopBoughtEvent
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
@@ -136,6 +137,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onEvent<NpcKilledEvent> { killed(npc, hero) }
+        // Elite: a White 2h sword from Sir Vyvin (his White Knight Armoury is its only shop).
+        onEvent<ShopBoughtEvent> { if (obj.id == FaladorObjs.white_2h_sword.id) diaries.complete(player, DiaryTask.FaladorWhite2h) }
         with(QuestTalk) {
             default(npcTypes, FaladorNpcs.sir_renitee) { sirRenitee(it) }
             default(npcTypes, FaladorNpcs.security_guard) { securityGuard(it) }
@@ -669,6 +672,7 @@ internal object FaladorVarps : VarpReferences() {
 }
 
 internal object FaladorObjs : ObjReferences() {
+    val white_2h_sword = find("white_2h_sword")
     val coins = find("coins")
     val horseys = listOf(find("horsey_brown"), find("horsey_white"), find("horsey_black"), find("horsey_grey"))
     val security_book = find("sos_security_book")

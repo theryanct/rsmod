@@ -7,6 +7,8 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.shops.ShopBoughtEvent
+import org.rsmod.content.other.diaries.FaladorEasyScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
@@ -18,8 +20,8 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
- * Falador Elite (QH FaladorElite bits 37-42). Not driven here: Sir Vyvin's White 2h (the White
- * Knight rank shop is backlogged), the magic roots (a fully grown magic tree) and the castle-top cape
+ * Falador Elite (QH FaladorElite bits 37-42). Sir Vyvin's White 2h: the purchase event (the
+ * runner can't click a shop; WhiteKnightRankTest covers the rank). Not driven here: the magic roots (a fully grown magic tree) and the castle-top cape
  * emote (the emote tab).
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -99,6 +101,17 @@ class FaladorDiaryEliteTest {
         expectCarrying("3dosepotionofsaradomin")
         expectNoBits()
     }
+
+    @Test
+    fun GameTestState.`38 a white 2h sword bought from sir vyvin`() =
+        runGameTest(FaladorEasyScript::class, DiaryTabScript::class) {
+            val sword = objTypes.values.first { it.internalName == "white_2h_sword" }
+            val longsword = objTypes.values.first { it.internalName == "white_longsword" }
+            eventBus.publish(ShopBoughtEvent(player, player.inv, longsword, 1))
+            assertEquals(0L, AchievementDiaries().taskBits(player, DiaryRegion.Falador), "another white weapon")
+            eventBus.publish(ShopBoughtEvent(player, player.inv, sword, 1))
+            assertEquals(1L shl 38, AchievementDiaries().taskBits(player, DiaryRegion.Falador), "bits")
+        }
 
     private companion object {
         val AIR_ALTAR = CoordGrid(2841, 4830, 0)
