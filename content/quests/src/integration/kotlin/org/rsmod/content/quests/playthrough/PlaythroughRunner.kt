@@ -2894,6 +2894,9 @@ class PlaythroughRunner(
             .flatMap { registry.findAll(ZoneKey.from(it)) }
             .filter { it.coords.level == at.level && it.shapeId in WALL_SHAPES }
             .filter { it.coords.x in minX..maxX && it.coords.z in minZ..maxZ }
+            // A zone the strict walker loaded already has its real walls; one missing now was
+            // removed by a script (an opened door) and must stay gone.
+            .filter { walker?.isLoaded(it.coords) != true }
             .filter { (it.coords to it.shapeId) !in copiedMapLocs && placed.add(it.coords to it.shapeId) }
             .forEach {
                 copiedMapLocs += it.coords to it.shapeId

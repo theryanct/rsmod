@@ -1395,6 +1395,16 @@ constructor(
 
     private suspend fun ProtectedAccess.echnedTalk(echned: Npc) {
         when {
+            // Authored (not Wiki): the dagger/spell was spent on him before a logout despawned
+            // Nezikchened; he takes his true form again instead of a dead-end chat.
+            flag(NEZIK_REVEALED) -> {
+                if (spawns.active(player, NEZIKCHENED_SOURCE_KEY) != null) {
+                    spawns.despawn(player, ECHNED_KEY)
+                    return
+                }
+                mesbox("The spirit's form twists and darkens... Nezikchened stands before you once more!")
+                revealNezikchened(echned)
+            }
             state < BARGAINED -> {
                 val hadDagger = carries(LegendsObjs.dark_dagger) || carries(LegendsObjs.glowing_dagger)
                 val hooks =
@@ -1467,7 +1477,8 @@ constructor(
     private fun ProtectedAccess.revealNezikchened(echned: Npc) {
         val spot = echned.coords
         spawns.despawn(player, ECHNED_KEY)
-        statSub(stats.prayer, constant = 0, percent = 50)
+        if (!flag(NEZIK_REVEALED)) statSub(stats.prayer, constant = 0, percent = 50)
+        setFlag(NEZIK_REVEALED)
         spawns.spawn(player, NEZIKCHENED_SOURCE_KEY, LegendsNpcs.nezikchened, spot, NEZIKCHENED_TICKS, attack = true, onKilled = ::nezikchenedSourceKilled)
     }
 
@@ -1895,6 +1906,11 @@ constructor(
         const val WATER_FLOWS = 1 shl 20
         /** Bit 21: Viyeldi's spirit already met once. */
         const val VIYELDI_MET = 1 shl 21
+        /**
+         * Bit 25: Echned has shown his true face at the source (the glowing dagger or Holy Force is
+         * spent). A logout despawns Nezikchened; pushing the boulder again brings him back.
+         */
+        const val NEZIK_REVEALED = 1 shl 25
         /** Bits 22-24: each corrupted hero slain at the totem (they don't rise again). */
         private val HEROES =
             listOf(
