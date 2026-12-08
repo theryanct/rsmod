@@ -20,6 +20,7 @@ import org.rsmod.api.shops.Shops
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
@@ -31,6 +32,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -43,6 +45,7 @@ import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.content.quests.tearsofguthix.TearsMinigame
 import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix.Companion.TEARS_OF_GUTHIX
 import org.rsmod.content.quests.tearsofguthix.TogLocs
+import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
@@ -178,7 +181,11 @@ constructor(
         onPlayerLogin {
             if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
             // Wiki: "If you for some reason die with Zanik, she will spawn again at the H.A.M hideout."
-            if (state == ZANIK_KILLED && player.vars[DttdVarbits.zanik_corpse] == 0 && invTotal(inv, DttdObjs.dead_zanik) == 0) {
+            if (
+                player.questState(DTTD) == ZANIK_KILLED &&
+                    player.vars[DttdVarbits.zanik_corpse] == 0 &&
+                    invTotalOf(player, DttdObjs.dead_zanik) == 0
+            ) {
                 VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_corpse, 1)
             }
         }
@@ -341,7 +348,7 @@ constructor(
     /** Zanik should be following [player] (the tour and the walk to the H.A.M. lair). */
     private fun wantsZanik(player: Player): Boolean =
         ((player.questState(DTTD) in TOUR..STOREROOM || player.questState(DTTD) == MILL) &&
-            player.vars[DttdVarbits.zanik_in_cellar] == 0 && invTotalOf(player, DttdObjs.zanik_crate) == 0)
+            player.vars[DttdVarbits.zanik_in_cellar] == 0 && !hasCrate(player))
 
     private fun zanik(player: Player): Npc? = followers.active(player, ZANIK_KEY)
 
@@ -709,7 +716,7 @@ constructor(
 
     private suspend fun ProtectedAccess.enterStoreroom() {
         if (player.questState(DTTD) < STOREROOM) return
-        telejump(STOREROOM_LANDING)
+        telejump(collision.nearestWalkable(STOREROOM_LANDING, 2))
         lastSeen.remove(player)
         if (player.questState(DTTD) != STOREROOM) return
         spawnGuards()
@@ -731,8 +738,16 @@ constructor(
             runQuestSection(zanik(player), dialogue, "Trying to squeeze through a crack without 23 Agility", speakers = zanikHamSpeaker)
             return
         }
-        // A west-edge wall (shape 0): east of it is the crack's own tile, west is x - 1.
-        val dest = if (player.coords.x >= crack.coords.x) crack.coords.translate(-1, 0) else crack.coords
+        // A wall (shape 0) on one edge of its tile, by angle: 0 west, 1 north, 2 east, 3 south (the
+        // two storeroom cracks are a south and a north edge: QH's route 2569,5189 -> 2569,5195).
+        val (dx, dz) =
+            when (crack.entity.angle) {
+                0 -> -1 to 0
+                1 -> 0 to 1
+                2 -> 1 to 0
+                else -> 0 to -1
+            }
+        val dest = if (player.coords == crack.coords) crack.coords.translate(dx, dz) else crack.coords
         telejump(dest)
     }
 
@@ -852,7 +867,8 @@ constructor(
         if (g4 != null && player.deadCount() >= 3) {
             val zanik = zanik(player)
             if (g4.coords.chebyshevDistance(here) <= 5) g4.walk(here)
-            if (zanik != null && waiting[player] != true && g4.coords.chebyshevDistance(zanik.coords) <= 2 && g4.coords.chebyshevDistance(here) <= 5) {
+            // QH: Zanik waits by 2576,5195; you run east then south and the guard chases you past her.
+            if (zanik != null && waiting[player] == true && g4.coords.chebyshevDistance(zanik.coords) <= 1) {
                 killGuard(3)
                 runQuestSection(zanik, dialogue, "Luring the fourth guard towards you")
                 return
@@ -865,8 +881,9 @@ constructor(
         val g5 = guard(player, 4)
         if (g5 != null && player.deadCount() >= 4 && g5.coords.chebyshevDistance(here) <= 4) {
             val zanik = zanik(player)
-            val flanked = zanik != null && waiting[player] == true && zanik.coords.chebyshevDistance(g5.coords) <= 7 &&
-                zanik.coords.chebyshevDistance(here) >= 3
+            // QH: Zanik waits in the north-east (2577,5200) and you come at him from the west.
+            val flanked = zanik != null && waiting[player] == true && zanik.coords.chebyshevDistance(g5.coords) <= 9 &&
+                here.x < g5.coords.x
             if (flanked) {
                 killGuard(4)
                 runQuestSection(g5, dialogue, "Dealing with the final guard", speakers = zanikHamSpeaker)
@@ -884,7 +901,7 @@ constructor(
         spotted -= player
         waiting.remove(player)
         lastGuard3.remove(player)
-        telejump(JAIL)
+        telejump(collision.nearestWalkable(JAIL, 1))
         lastSeen.remove(player)
         zanik(player)?.let { it.teleport(collision, JAIL_OUTSIDE); it.mode = NpcMode.PlayerFollow }
         runQuestSection(zanik(player), dialogue, "Getting caught by the guards", speakers = zanikHamSpeaker)
@@ -918,7 +935,7 @@ constructor(
         waiting.remove(player)
         VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_corpse, 1)
         player.setQuestState(DTTD, ZANIK_KILLED)
-        telejump(JAIL)
+        telejump(collision.nearestWalkable(JAIL, 1))
         lastSeen.remove(player)
         delay(2)
         runQuestSection(null, dialogue, "A rude awakening")
@@ -1027,6 +1044,14 @@ constructor(
     private fun invTotalOf(player: Player, obj: ObjType): Int =
         player.inv.objs.sumOf { if (it?.id == obj.id) it.count else 0 }
 
+    /** The crate may be worn (Quest Helper lists it as equipped): count both. */
+    private fun hasCrate(player: Player): Boolean =
+        invTotalOf(player, DttdObjs.zanik_crate) > 0 || player.worn.objs.any { it?.id == DttdObjs.zanik_crate.id }
+
+    private fun ProtectedAccess.removeCrate() {
+        if (invTotal(inv, DttdObjs.zanik_crate) > 0) invDel(inv, DttdObjs.zanik_crate, 1) else invDel(player.worn, DttdObjs.zanik_crate, 1)
+    }
+
     private fun inMillRoom(c: CoordGrid): Boolean = c.level == 0 && c.x in 1988..2030 && c.z in 5056..5100
 
     private suspend fun ProtectedAccess.searchEmptyCrate() {
@@ -1070,10 +1095,17 @@ constructor(
 
     private suspend fun ProtectedAccess.enterMill() {
         when {
-            state >= COMPLETE -> telejump(MILL_CELLAR_REAL)
-            state in SIGMUND..EXIT -> enterRoom()
-            state == MILL && invTotal(inv, DttdObjs.zanik_crate) > 0 && wearsHam(player) -> {
-                invDel(inv, DttdObjs.zanik_crate, 1)
+            state >= COMPLETE -> telejump(collision.nearestWalkable(MILL_CELLAR_REAL, 2))
+            state in SIGMUND..SMASH -> enterRoom()
+            // The machine is smashed: back down by the tunnel (the copy room has none).
+            state == EXIT -> {
+                telejump(collision.nearestWalkable(TUNNEL_MILL_SIDE.translate(0, 2), 2))
+                lastSeen.remove(player)
+                followers.start(player, ZANIK_KEY, DttdNpcs.zanik_showdown)
+                runQuestSection(zanik(player), dialogue, "Leaving and returning to the water mill cellar", speakers = showdownSpeakers)
+            }
+            state == MILL && hasCrate(player) && wearsHam(player) -> {
+                removeCrate()
                 setState(SIGMUND)
                 enterRoom()
             }
@@ -1086,7 +1118,7 @@ constructor(
     /** The machine room (the cache's own copy of the mill cellar, 1991-2030,5056-5097). */
     private suspend fun ProtectedAccess.enterRoom() {
         val first = !roomVisited.contains(player)
-        telejump(MILL_ROOM_LANDING)
+        telejump(collision.nearestWalkable(MILL_ROOM_LANDING, 2))
         lastSeen.remove(player)
         followers.start(player, ZANIK_KEY, DttdNpcs.zanik_showdown)
         roomVisited += player
@@ -1102,7 +1134,6 @@ constructor(
                 }
             }
             SMASH -> runQuestSection(zanik(player), dialogue, "Leaving and returning to the water mill cellar before smashing the machine", speakers = showdownSpeakers)
-            EXIT -> runQuestSection(zanik(player), dialogue, "Leaving and returning to the water mill cellar", speakers = showdownSpeakers)
         }
     }
 
@@ -1115,7 +1146,7 @@ constructor(
     private fun ProtectedAccess.spawnFight() {
         for (i in 0 until MILL_GUARDS) {
             if (i < player.vars[DttdVarbits.mill_guards_dead]) continue
-            spawns.spawn(player, "dttd_mill_guard_$i", DttdNpcs.mill_guard, MILL_GUARD_POSTS[i], GUARD_LIFETIME, attack = true, onKilled = { p ->
+            spawns.spawn(player, "dttd_mill_guard_$i", DttdNpcs.mill_guard, collision.nearestWalkable(MILL_GUARD_POSTS[i], 2), GUARD_LIFETIME, attack = true, onKilled = { p ->
                 val dead = (p.vars[DttdVarbits.mill_guards_dead] + 1).coerceAtMost(MILL_GUARDS)
                 VarPlayerIntMapSetter.set(p, DttdVarbits.mill_guards_dead, dead)
                 if (dead == MILL_GUARDS) zanikJoins(p)
@@ -1181,15 +1212,15 @@ constructor(
         when (state) {
             SIGMUND -> runQuestSection(null, dialogue, "Trying to smash the machine while Sigmund is undefeated")
             SMASH -> {
-                anim(SMASH_ANIM)
+                anim(DttdSeqs.smash)
                 delay(2)
                 setState(EXIT)
                 runQuestSection(zanik(player), dialogue, "Smashing the machine", speakers = showdownSpeakers)
                 // The cache's machine room has no tunnel of its own (the real cellar's, 3245,9661,
                 // is in the next map square): Sigmund's tunnel takes you both to it. Authored.
-                telejump(TUNNEL_MILL_SIDE.translate(0, 2))
+                telejump(collision.nearestWalkable(TUNNEL_MILL_SIDE.translate(0, 2), 2))
                 lastSeen.remove(player)
-                zanik(player)?.teleport(collision, TUNNEL_MILL_SIDE.translate(0, 3))
+                zanik(player)?.teleport(collision, collision.nearestWalkable(TUNNEL_MILL_SIDE.translate(0, 3), 2))
             }
             else -> mes("The machine is smashed beyond repair.") // Authored (not Wiki).
         }
@@ -1211,7 +1242,7 @@ constructor(
         followers.stop(player, ZANIK_KEY)
         roomVisited -= player
         confronted -= player
-        telejump(MINE_ARRIVAL)
+        telejump(collision.nearestWalkable(MINE_ARRIVAL, 2))
         lastSeen.remove(player)
         // Wiki trivia: "If you complete the quest with no light source, a lit torch will be given to you."
         // inline-rewards: allow the no-light-source torch (Wiki trivia), not a quest reward
@@ -1243,8 +1274,6 @@ constructor(
         const val EXIT = 12
         const val MILL_GUARDS = 3
         const val SIGMUND_KEY = "dttd_sigmund"
-        /** Authored: the human "punch" swing for smashing (the Wiki gives no animation). */
-        const val SMASH_ANIM = 422
         /** Lit light sources by internal-name hint (lit torch, candles, lanterns, bullseye...). */
         val LIGHT_HINTS = listOf("_lit", "lit_", "lantern_lit", "sapphire_lantern_lit", "bullseye_lantern_lit")
         /** Dwarf map (Wiki 3224,3286); the trapdoor (QH 3230,3286); the cellar ladder (2024,5087). */
@@ -1274,8 +1303,10 @@ constructor(
                 CoordGrid(2570, 5189, 0),
                 CoordGrid(2566, 5192, 0),
                 CoordGrid(2568, 5195, 0),
-                CoordGrid(2577, 5202, 0),
-                CoordGrid(2571, 5203, 0),
+                // Authored from QH's steps (no Wiki map): guard 4 just north-east of 2576,5195,
+                // guard 5 by the meeting-room doors facing east.
+                CoordGrid(2578, 5196, 0),
+                CoordGrid(2569, 5202, 0),
             )
         /** The central corridor's ends (authored from the map's walls). */
         val PATROL = listOf(CoordGrid(2568, 5195, 0), CoordGrid(2575, 5195, 0))
@@ -1448,6 +1479,11 @@ internal object DttdVarbits : VarBitReferences() {
     /** "Have you seen enough of Lumbridge yet?": the five things Zanik asks to see. */
     val required: List<org.rsmod.game.type.varbit.VarBitType>
         get() = listOf(tour_duke, tour_citizens, tour_priest, tour_goblins, tour_shop)
+}
+
+internal object DttdSeqs : SeqReferences() {
+    /** Authored: the human punch for smashing the drill (the Wiki gives no animation). */
+    val smash = find("human_unarmedpunch")
 }
 
 internal object DttdTimers : TimerReferences() {
