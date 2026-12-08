@@ -4,11 +4,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.tarnslair.TarnsLair
 import org.rsmod.content.quests.tarnslair.TarnsLair.Companion.TARNS_LAIR
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 
 /**
@@ -53,13 +55,15 @@ class TarnsLairPlaythroughTest {
                 locOp("lotr_ruins_door_30", "Enter", near = DOOR_30, radius = 1, expectDialogue = true)
                 expectState(TarnsLair.ENTERED)
                 killSpawned("lotr_tran_razorlor_mutant", near = TarnsLair.TARN_AT)
-                // The runner's mid-quest relog ends the fight (a logout puts you back at his door);
-                // back in, the slain mutant's ghost is waiting.
+                // The runner's mid-quest relog ends the fight (a logout puts you back at his door) and
+                // redoes the door: back in, the slain mutant's ghost is waiting (tarn_mutant_slain).
+                // It chases the player across his room, so look room-wide.
                 standAt(TarnsLair.OUTSIDE_TARN, teleport = true)
                 locOp("lotr_ruins_door_30", "Enter", near = DOOR_30, radius = 1)
                 killSpawned(
                     "lotr_tran_razorlor_ghost",
                     near = TarnsLair.TARN_AT,
+                    radius = ROOM_RADIUS,
                     mes = "Killing Tarn Razorlor has greatly improved your Slayer knowledge.",
                 )
                 expectState(TarnsLair.KILLED)
@@ -108,7 +112,14 @@ class TarnsLairPlaythroughTest {
                 idle(2)
                 var slot = -1
                 server("slot before the spike") { player -> slot = player.slotId }
+                // Control (CI 48161766506: no relog, empty queue, hp unchanged): does a plain queued
+                // hit land here at all? Then the spike's own queue right after it fires.
+                var control = ""
+                server("control hit") { player -> player.queueHit(delay = 1, type = HitType.Typeless, damage = 5) }
+                idle(2)
+                server("control hp") { player -> control = "control hp ${player.hitpoints} (was $before)"; before = player.hitpoints }
                 standAt(UNSEARCHED, teleport = true)
+                server("spike queue") { player -> control += "; queue on arrival ${player.queueList}" }
                 // Per tick: hp@slot (a changed slot = a relog dropped the queued hit). CI 48154263756
                 // saw the trap message but no damage.
                 val seen = mutableListOf<String>()
@@ -119,13 +130,15 @@ class TarnsLairPlaythroughTest {
                 expectMessage("You step on a floor spike trap!")
                 server("an armed spike hits 7-8") { player ->
                     assertTrue(player.hitpoints in before - 8..before - 7) {
-                        "hp ${player.hitpoints}, was $before; slot before $slot, per tick $seen; queues=${player.queueList}"
+                        "hp ${player.hitpoints}, was $before; slot before $slot, per tick $seen; queues=${player.queueList}; $control"
                     }
                 }
             }
         )
 
     private companion object {
+        /** Tarn's room is 21x16 (TarnsLair ROOM_X/ROOM_Z) around TARN_AT. */
+        const val ROOM_RADIUS = 12
         val ENTRANCE = CoordGrid(3424, 9661, 0)
         val DOOR_19A = CoordGrid(3195, 4571, 0)
         val DOOR_30 = CoordGrid(3185, 4602, 0)
