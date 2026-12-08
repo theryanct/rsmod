@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.toolkit
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.death.BossRewards
+import org.rsmod.api.player.events.BossArenaEntries
 import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
@@ -79,6 +80,8 @@ constructor(
             if (cost != null) logger.warn { "boss spec ${spec.key}: [arena] requires.per_entry_cost = $cost ignored (no per-entry costs)" }
         }
         BossArenas.install(arenas, ::enter)
+        // Entries owned by other modules (the God Wars generals' doors).
+        BossArenaEntries.handler = { player, key -> BossArenas.enter(player, key) }
         for (spec in arenas) {
             bindEntry(spec)
             bindExit(spec)

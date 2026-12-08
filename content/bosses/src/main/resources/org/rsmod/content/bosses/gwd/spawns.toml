@@ -1,0 +1,19 @@
+# General Graardor's chamber (God Wars Dungeon, Bandos stronghold, level 2). Coordinates from the
+# Wiki's LocLine pins (General Graardor, Sergeant Strongstack/Steelwill/Grimspike). The boss
+# module owns these spawns (world boss, specs/general_graardor.toml).
+
+[[spawn]]
+npc = 'godwars_bandos_avatar'
+coords = '2_44_83_56_46'
+
+[[spawn]]
+npc = 'godwars_sergeant_goblin1'
+coords = '2_44_83_50_46'
+
+[[spawn]]
+npc = 'godwars_sergeant_goblin2'
+coords = '2_44_83_56_40'
+
+[[spawn]]
+npc = 'godwars_sergeant_goblin3'
+coords = '2_44_83_52_50'

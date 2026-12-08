@@ -1,12 +1,18 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): General Graardor. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Melee + area ranged; three bodyguards.
+# General Graardor. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "General Graardor" + "/Strategies": two thirds of his attacks are a crush melee (max 60);
+# one third, and only when he is in melee range of his target, is a ranged slam that hits every
+# player in the chamber for 15-35 (equal chance). Protect from Melee blocks the melee, Protect
+# from Missiles the slam. The slam is his hook `graardor` (gwd/Graardor.kt), which also runs his
+# three bodyguards (world spawns, gwd/spawns.toml): they attack the last player to hit him, and are
+# healed and put back with him when the chamber resets. His stats reset when nobody is inside.
+# Entry: the generals' doors are content/quests GodWarsDungeon (70 Strength + a hammer, no
+# killcount: Ryan's no-per-entry-cost rule); it reports the entry here (BossArenaEntries).
 key = "general_graardor"
 index = 18
 display = "General Graardor"
 kc_key = "general graardor"
 wiki_page = "General_Graardor"
-hooks = []
+hooks = ["graardor"]
 
 [npc]
 main = "godwars_bandos_avatar"
@@ -45,11 +51,36 @@ style = "melee_crush"
 max_hit = 60
 range = 1
 speed = 6
+anim = "godwars_bandos_attack"
+weight = 2
 
-# Wiki infobox max hit (multi-style text): person until built.
+# The slam: every player in the chamber, 15-35 each (Wiki). Run by the graardor hook.
 [[attacks]]
-name = "ranged"
+name = "slam"
 style = "ranged"
 max_hit = 35
-range = 10
-speed = 0
+range = 1
+speed = 6
+anim = "godwars_bandos_ranged"
+weight = 1
+
+[arena]
+# His chamber behind the Bandos door (2863,5354; GWD map, level 2). Wiki spawns: Graardor
+# 2872,5358, Strongstack 2866,5358, Steelwill 2872,5352, Grimspike 2868,5362. The box is the room
+# interior (the altar at 2869,5370 included).
+area = [[2864, 5351], [2876, 5371], 2]
+spawn = [2872, 5358, 2]
+spawn_mode = "world"
+safe_logout = [2862, 5354, 2]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "2215"
+
+[tips]
+lines = [
+  "Protect from Melee blocks his melee; his slam is ranged and hits everyone in the room.",
+  "He only slams while he is next to his target, and the slam hits the whole room.",
+  "His bodyguards go for whoever hit Graardor last.",
+]

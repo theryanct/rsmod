@@ -391,6 +391,19 @@ public object Bosses {
                         "Below a third of his health he raises three demon spawns.",
                     ),
             ),
+            BossDef(
+                index = 18,
+                display = "General Graardor",
+                kcName = "general graardor",
+                npcs = listOf("godwars_bandos_avatar"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Protect from Melee blocks his melee; his slam is ranged and hits everyone in the room.",
+                        "He only slams while he is next to his target.",
+                        "His bodyguards go for whoever hit Graardor last.",
+                    ),
+            ),
         )
 }
 

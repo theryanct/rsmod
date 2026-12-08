@@ -9983,6 +9983,9 @@ examine = 'A very brave merchant.'
 [[config]]
 npc = 'godwars_saradomin_avatar'
 examine = "Commander of Saradomin's forces."
+attack_anim = 6967
+defend_anim = 6969
+death_anim = 6968
 
 [[config]]
 npc = 'godwars_saradomin_unicorn'
@@ -10035,18 +10038,30 @@ examine = 'A valiant knight.'
 [[config]]
 npc = 'godwars_bandos_avatar'
 examine = 'A huge war chief.'
+attack_anim = 7018
+defend_anim = 7019
+death_anim = 7020
 
 [[config]]
 npc = 'godwars_sergeant_goblin1'
 examine = 'A battle-honed goblin.'
+attack_anim = 6154
+defend_anim = 6155
+death_anim = 6156
 
 [[config]]
 npc = 'godwars_sergeant_goblin2'
 examine = 'A battle-honed goblin.'
+attack_anim = 7071
+defend_anim = 6155
+death_anim = 6156
 
 [[config]]
 npc = 'godwars_sergeant_goblin3'
 examine = 'A battle-honed goblin.'
+attack_anim = 7073
+defend_anim = 6155
+death_anim = 6156
 
 [[config]]
 npc = 'dwarf_city_director_purple_pewter_cutscene'
@@ -14481,6 +14496,9 @@ death_anim = 2638
 [[config]]
 npc = 'godwars_zamorak_avatar'
 examine = 'A servant of the god Zamorak.'
+attack_anim = 6948
+defend_anim = 6947
+death_anim = 6949
 
 [[config]]
 npc = 'godwars_ancient_greater_demon'
@@ -14645,6 +14663,9 @@ slayer_req = 83
 [[config]]
 npc = 'godwars_armadyl_avatar'
 examine = 'Graceful avatar of Armadyl.'
+attack_anim = 6980
+defend_anim = 6978
+death_anim = 6979
 
 [[config]]
 npc = 'godwars_armadyl_bodyguard_skree'
