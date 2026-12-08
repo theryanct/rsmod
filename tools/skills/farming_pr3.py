@@ -200,6 +200,9 @@ for key, loc in PATCHES.items():
 EXTRA_PATCHES = [
     # My Arm's Big Adventure herb patch on the Troll Stronghold roof (same herb values as farming_herb_patch_1).
     ("herb_troll_stronghold", "Herb", "myarm_herbpatch", "farming_transmit_a", (2826, 3694, 0)),
+    # Harmony Island (skilling 12-08, Morytania Hard watermelon): allotment + herb patch (dump.loc multivars).
+    ("veg_harmony", "Allotment", "farming_veg_patch_9", "farming_transmit_a", (3794, 2833, 0)),
+    ("herb_harmony", "Herb", "farming_herb_patch_5", "farming_transmit_b", (3789, 2837, 0)),
 ]
 for key, kind, loc, letter, (x, z, level) in EXTRA_PATCHES:
     lines.append(["patch", key, kind, loc, letter, x, z, level])

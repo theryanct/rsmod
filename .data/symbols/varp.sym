@@ -3412,6 +3412,10 @@
 65690	wilderness_ditch_warned
 65677	farming_herb_troll_stronghold_state
 65678	farming_herb_troll_stronghold_time
+65450	farming_veg_harmony_state
+65451	farming_veg_harmony_time
+65452	farming_herb_harmony_state
+65453	farming_herb_harmony_time
 65679	pets_active_form
 65680	falconry_invested
 65681	pets_kitten
