@@ -120,6 +120,9 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 locOp("osf_trapdoor_closed", "Open", near = HAM_TRAPDOOR)
                 idle(3)
                 hop(HAM_INSIDE, NEAR_JOHANHUS)
+                // Zanik walks after the hops (a follower within 10 tiles walks, not teleports); Johanhus
+                // only takes the quest line with her within 8 (zanikInHideout).
+                idle(6)
                 talk("favour_johanhus_ulsbrecht", at = JOHANHUS, options = listOf("Are you planning to do anything about the cave goblins?"))
                 expectVarbit("dttd_tour_ham_johanhus", 1)
                 standAt(BY_DEACON, teleport = true, expectDialogue = true)
