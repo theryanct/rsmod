@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses
 
+import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -9,6 +10,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.barrows.BarrowsScript
 import org.rsmod.content.interfaces.collection.CollectionLogScript
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 
 /**
@@ -17,23 +19,25 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BarrowsChestLogTest {
+    class Deps @Inject constructor(val varBits: VarBitTypeList)
+
     @Test
     fun GameTestState.`every collection log item the chest gives is logged`() =
-        runGameTest(BarrowsScript::class, CollectionLogScript::class) {
+        runInjectedGameTest(Deps::class, null, BarrowsScript::class, CollectionLogScript::class) { deps ->
             val chestType = findLocTypes { it.internalName == "barrows_stone_chest_open" }.first()
             allocZoneCollision(CHEST)
             allocZoneCollision(STAND)
             val chest = placeMapLoc(CHEST, chestType)
-            val pieces = objTypes.values.filter { PIECE.matches(it.internalName) }.map { it.id }.toSet()
+            val pieces = objTypes.values.filter { PIECE.matches(it.internalName ?: "") }.map { it.id }.toSet()
             val log = player.collectionLog.obtained
             log.clear()
             var piecesSeen = 0
             for (run in 1..RUNS) {
                 for (i in player.inv.indices) player.inv[i] = null
                 player.teleport(STAND)
-                for (name in BROTHERS) varbit("barrows_killed_$name", 1)
-                varbit("barrows_killed_monster", MAX_POTENTIAL)
-                varbit("barrows_chest_open", 1)
+                for (name in BROTHERS) varbit(deps, "barrows_killed_$name", 1)
+                varbit(deps, "barrows_killed_monster", MAX_POTENTIAL)
+                varbit(deps, "barrows_chest_open", 1)
                 player.opLoc1(chest)
                 advance(ticks = 3)
                 val got = player.inv.objs.filterNotNull().map { it.id }.filter { it in pieces }
@@ -44,8 +48,8 @@ class BarrowsChestLogTest {
             assertTrue(piecesSeen > 0) { "no Barrows piece in $RUNS full-potential chests" }
         }
 
-    private fun GameTestScope.varbit(name: String, value: Int) {
-        val type = cacheTypes.varbits.types.values.first { it.internalName == name }
+    private fun GameTestScope.varbit(deps: Deps, name: String, value: Int) {
+        val type = deps.varBits.values.first { it.internalName == name }
         VarPlayerIntMapSetter.set(player, type, value)
     }
 
