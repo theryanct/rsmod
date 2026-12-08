@@ -16,9 +16,11 @@ import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
 
 /**
- * Voidwaker, Disrupt (Wiki): a guaranteed Magic hit of 50-150% of the wielder's melee max hit
- * (before target damage reductions), 2 Magic xp per damage. Energy (50%) comes from the weapon's
- * cache param, as for every special.
+ * Voidwaker, Disrupt. Wiki (Voidwaker, "Special attack"): "consumes 50% of the player's special
+ * attack energy. The special attack deals guaranteed Magic damage between 50-150% of the wielder's
+ * maximum melee hit. The special attack will provide 2 Magic experience per damage dealt." The
+ * max hit is taken before target damage reductions (PvNMeleeMaxHit.computeModifiedDamage notes).
+ * Energy comes from the cache's sa_energy_requirements, as for every special.
  */
 class VoidwakerSpecialAttack : SpecialAttackMap {
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
