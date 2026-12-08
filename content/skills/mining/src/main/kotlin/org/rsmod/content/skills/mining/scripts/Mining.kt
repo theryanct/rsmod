@@ -102,6 +102,13 @@ constructor(
             return
         }
 
+        // Wiki "Volcanic sulphur (rock)": a breathing filter (gas mask, face mask, slayer helmet)
+        // must be worn to start mining the Lovakengj sulphur.
+        if (type.internalName.orEmpty().startsWith("sulphur_rock") && !wearsBreathingFilter()) {
+            mes("You'll choke on the fumes if you try to mine without protection.")
+            return
+        }
+
         val ore = MiningOreOverrides.ore(player, rock.coords)?.let { objTypes[it] } ?: objTypes[type.rockOre]
         if (invFullForGathering(objTypes, listOf(ore))) {
             mes("Your inventory is too full to hold any more ${ore.oreName()}.")
@@ -130,6 +137,13 @@ constructor(
         }
 
         opLoc1(rock)
+    }
+
+    private fun ProtectedAccess.wearsBreathingFilter(): Boolean {
+        val hat = player.worn[Wearpos.Hat.slot] ?: return false
+        if (hat.id == mining_objs.gas_mask.id || hat.id == mining_objs.face_mask.id) return true
+        val type = objTypes[hat]
+        return type.param(params.slayer_helm) != 0 || type.param(params.slayer_helm_imbued) != 0
     }
 
     /** Wiki "Unidentified minerals": Mining Guild ore rocks give one at a per-ore rate (no xp). */
@@ -234,6 +248,10 @@ constructor(
         // Quest Helper's 1275,3817).
         if (ore.isType(mining_objs.iron_ore) && c.level == 0 && c.x in 1260..1290 && c.z in 3805..3830) {
             diaries.complete(player, DiaryTask.KourendIron)
+        }
+        // Kourend & Kebos Medium: "Mine some Volcanic Sulphur." (Lovakengj's sulphur rocks only).
+        if (ore.isType(mining_objs.volcanic_sulphur)) {
+            diaries.complete(player, DiaryTask.KourendSulphur)
         }
         // Wilderness Easy: "Mine some Iron ore in the Wilderness." (surface x 2944-3391 z 3520-3967,
         // or its dungeons z 9920-10367; Quest Helper's rocks are at 3104,3570).
