@@ -84,7 +84,8 @@ class KeldagrimCartsTest {
     private fun GameTestScope.cartAt(tile: CoordGrid): BoundLocInfo {
         advance(ticks = 1)
         val cart = loc("keldagrim_train_cart")
-        val placed = findLoc(tile, cart) ?: return placeMapLoc(tile, cart)
+        // findLoc matches anywhere in the zone: CI 48132389880 opened track 1 (GE) for track 0.
+        val placed = findLocs(tile).firstOrNull { it.id == cart.id && it.coords == tile } ?: return placeMapLoc(tile, cart)
         return BoundLocInfo(placed, cart)
     }
 
