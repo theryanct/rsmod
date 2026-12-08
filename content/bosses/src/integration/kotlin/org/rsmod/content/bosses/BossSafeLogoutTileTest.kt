@@ -40,4 +40,50 @@ class BossSafeLogoutTileTest {
             }
             assertTrue(bad.isEmpty()) { "safe_logout tiles a player can't stand on: $bad" }
         }
+
+    /**
+     * Ryan 12-07: he left Scorpia by the crevice to 3242,3948, logged out there, and came back at the
+     * Chaos Elemental's old safe_logout: its arena box covered the crevice. Every outside tile
+     * (safe_logout, exit landing, the entrance tiles you click) must be outside every arena.
+     */
+    @Test
+    fun `no arena covers an entrance's outside tiles`() {
+        val specs = BossSpecLoader.loadAll()
+        val outside = ArrayList<Pair<String, CoordGrid>>()
+        for (spec in specs) {
+            spec.arena.safeLogout?.let { outside += "${spec.key} safe_logout" to CoordGrid(it.x, it.z, it.level) }
+            coord(spec.arena.exit["land"])?.let { outside += "${spec.key} exit" to it }
+        }
+        for (tile in SCORPIA_CREVICES) outside += "scorpia crevice" to tile
+        val bad = ArrayList<String>()
+        for ((what, tile) in outside) {
+            for (spec in specs) {
+                val sw = spec.arena.southWest ?: continue
+                val ne = spec.arena.northEast ?: continue
+                if (tile.level == sw.level && tile.x in sw.x..ne.x && tile.z in sw.z..ne.z) {
+                    bad += "$what $tile is inside ${spec.key}'s arena"
+                }
+            }
+        }
+        assertTrue(bad.isEmpty()) { "outside tiles claimed by an arena: $bad" }
+    }
+
+    private fun coord(value: Any?): CoordGrid? {
+        val list = value as? List<*> ?: return null
+        val n = list.map { (it as? Number)?.toInt() ?: return null }
+        return CoordGrid(n[0], n[1], n.getOrElse(2) { 0 })
+    }
+
+    private companion object {
+        /** The surface Cavern/Crevice tiles (loc_transports.tsv, locs 26762/26763). */
+        val SCORPIA_CREVICES =
+            listOf(
+                CoordGrid(3233, 3950, 0),
+                CoordGrid(3232, 3950, 0),
+                CoordGrid(3242, 3948, 0),
+                CoordGrid(3243, 3948, 0),
+                CoordGrid(3232, 3938, 0),
+                CoordGrid(3233, 3938, 0),
+            )
+    }
 }

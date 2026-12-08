@@ -90,7 +90,9 @@ message = "The Chaos Elemental's madness strips away your equipment!"   # Author
 [arena]
 # Open Wilderness west of the Rogues' Castle (Wiki LocLine pin 3261,3927; level 50). No entry or
 # exit: it is a world spawn that wanders its patch.
-area = [[3236, 3900], [3290, 3950], 0]
+# North edge 3944: Scorpia's surface crevices (3242,3948 / 3243,3948 / 3233,3950) sit just north,
+# and a box over them made a relog there count as "in the Chaos Elemental's area" (Ryan 12-07).
+area = [[3236, 3900], [3290, 3944], 0]
 spawn = [3261, 3927, 0]
 spawn_mode = "world"
 # No safe_logout: an open-field boss keeps the logout tile (Ryan's rule).
