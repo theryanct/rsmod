@@ -39,6 +39,7 @@ import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -176,7 +177,11 @@ constructor(
         OpInterceptors.register(JunaTalk())
         // Stage 9-13: the water mill.
         onLocOpLabel(locTypes, DttdLocs.empty_crate, "Search") { searchEmptyCrate() }
-        for (crate in DttdLocs.parts_crates) onLocOpLabel(locTypes, crate, "Search") { searchPartsCrate() }
+        for (crate in DttdLocs.parts_crates) {
+            onLocOpLabel(locTypes, crate, "Search") { searchPartsCrate() }
+            // Crates stacked against the storeroom wall (2004,5081) fail the walk reach: search from beside.
+            onLocApLabel(locTypes, crate, "Search") { searchPartsCrate() }
+        }
         onLocOpLabel(locTypes, DttdLocs.mill_trapdoor_closed, "Open") {
             mes("The trapdoor won't budge.") // Authored (not Wiki): it opens once the parts arrive (7).
         }

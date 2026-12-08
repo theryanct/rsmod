@@ -94,7 +94,11 @@ class FollowersBlockTest {
     fun GameTestState.`followers keep following through a chat, other npcs still face the player`() {
         resetQuestTalk()
         runInjectedGameTest(Deps::class, null, TempSpawnsScript::class) { deps ->
-            val start = player.coords
+            // Off the region edge (the default spawn is 0_50_50_0_0): the pet starts a tile west.
+            val start = player.coords.translate(16, 16)
+            allocZoneCollision(start)
+            player.teleport(start)
+            advance()
             allocZoneCollision(start)
             allocZoneCollision(start.translate(4, 0))
             val dog = npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }
@@ -114,8 +118,9 @@ class FollowersBlockTest {
                 assertEquals(NpcMode.PlayerFollow, npc.mode, "${npc.id} still follows after the chat")
             }
             player.teleport(start.translate(4, 0))
-            advance(ticks = 4)
+            advance(ticks = 8)
             for (npc in listOf(quest, pet)) {
+                assertEquals(NpcMode.PlayerFollow, npc.mode, "${npc.id} still following after the move")
                 assertTrue(npc.coords.chebyshevDistance(player.coords) <= 2) { "${npc.id} caught up: ${npc.coords} vs ${player.coords}" }
             }
             player.withProtectedAccess { startDialogue(man) { chatNpc(neutral, "Hello.") } }

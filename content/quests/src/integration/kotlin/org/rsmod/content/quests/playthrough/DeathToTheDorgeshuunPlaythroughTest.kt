@@ -231,8 +231,10 @@ class DeathToTheDorgeshuunPlaythroughTest {
         val MAN = CoordGrid(3235, 3219, 0)
         val CHURCH = CoordGrid(3242, 3208, 0)
         val AERECK = CoordGrid(3244, 3206, 0)
-        val GOBLIN_EDGE = CoordGrid(3242, 3228, 0)
-        val GOBLINS = CoordGrid(3244, 3233, 0)
+        /** 12 tiles (one walk-sized step) south of the goblin spawn: out of GOBLIN_RANGE even after it wanders. */
+        val GOBLIN_EDGE = CoordGrid(3241, 3232, 0)
+        /** The goblin_unarmed_melee_1 spawn (Lumbridge npcs.toml 0_50_50_41_44; the old spot was 11 tiles off). */
+        val GOBLINS = CoordGrid(3241, 3244, 0)
         val SHOP_DOOR = CoordGrid(3213, 3246, 0)
         val SHOPKEEPER = CoordGrid(3209, 3247, 0)
         val HAM_TOP = CoordGrid(3166, 3251, 0)
