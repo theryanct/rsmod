@@ -8,6 +8,7 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseThievingLvl
@@ -507,6 +508,7 @@ constructor(
         if (invAdd(inv, PpObjs.pharaohs_sceptre, 1).failure) {
             objRepo.add(PpObjs.pharaohs_sceptre, OUTSIDE, GROUND_TICKS, player)
         }
+        publish(CollectionLogObtained(player, PpObjs.pharaohs_sceptre.id))
     }
 
     private fun ProtectedAccess.spawnHostile(run: Run, type: NpcType) {
