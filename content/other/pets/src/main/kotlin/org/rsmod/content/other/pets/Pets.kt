@@ -118,9 +118,9 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
-        PetHooks.followerLookup = { followers[it.uid.packed] }
-        PetHooks.catKindLookup = { p -> followers[p.uid.packed]?.let { formsByNpc[it.id] }?.let { PetForms.catKind(it) } }
-        PetHooks.formLookup = { p -> followers[p.uid.packed]?.let { formsByNpc[it.id] } }
+        PetHooks.followerLookup = { followers[it.petKey] }
+        PetHooks.catKindLookup = { p -> followers[p.petKey]?.let { formsByNpc[it.id] }?.let { PetForms.catKind(it) } }
+        PetHooks.formLookup = { p -> followers[p.petKey]?.let { formsByNpc[it.id] } }
         PetHooks.growLookup = { p, cycles -> growKitten(p, cycles) }
         for (form in PetForms.forms) {
             val item = PetFormObjs.byName.getValue(form.item)
@@ -460,7 +460,7 @@ constructor(
     /** Neglected: gone for good (the item does not come back). */
     /** Rat Pits: [cycles] growth cycles for a following kitten (it grows up on its next tick). */
     private fun growKitten(player: Player, cycles: Int) {
-        val form = followers[player.uid.packed]?.let { formsByNpc[it.id] } ?: return
+        val form = followers[player.petKey]?.let { formsByNpc[it.id] } ?: return
         if (PetForms.catKind(form) != PetForms.CatKind.Kitten) return
         val state = player.vars[KittenVarps.state]
         val growth = minOf(KittenCare.growth(state) + cycles, KittenCare.GROWN)
