@@ -132,8 +132,8 @@ class FollowersBlockTest {
             advance(ticks = 4)
             checkFollowing("after the chats and a teleport")
             val man = spawnNpc(OPEN.translate(0, 2), npcTypes.values.first { it.internalName == "man" })
+            // chatNpc sets the face mode as the line opens; the mode processor may reset it a tick later.
             player.withProtectedAccess { startDialogue(man) { chatNpc(neutral, "Hello.") } }
-            advance()
             assertEquals(NpcMode.PlayerFaceClose, man.mode, "an ordinary npc faces the player for its line")
             assertSame(player, man.facingTarget(players), "and turns to the player")
             player.ifClose()

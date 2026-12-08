@@ -88,9 +88,14 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 idle(8)
                 talk("father_aereck", at = AERECK, options = listOf("Bye."))
                 expectVarbit("dttd_tour_priest", 1)
+                expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48029141357): after Aereck
                 // The forest goblin Zanik reacts to (the runner only stages npcs a step talks to).
                 worldNpc("goblin_unarmed_melee_1", GOBLINS)
-                hop(CHURCH, GOBLIN_EDGE)
+                expectVarbit("dttd_zanik_in_cellar", 0) // bisect: after staging the goblin
+                for (z in listOf(3214, 3220, 3226, 3232)) {
+                    standAt(CoordGrid(3241, z, 0), teleport = true)
+                    expectVarbit("dttd_zanik_in_cellar", 0) // bisect: each hop toward the forest
+                }
                 // Diagnostics for the goblin scene (CI 48025555736): each gate of the tour tick.
                 expectVarbit("dttd_zanik_in_cellar", 0)
                 expectVarbit("dttd_tour_edge_warned", 0)
