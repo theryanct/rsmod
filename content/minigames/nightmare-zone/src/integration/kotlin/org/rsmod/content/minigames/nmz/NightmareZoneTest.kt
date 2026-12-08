@@ -15,6 +15,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.game.type.varp.VarpTypeList
@@ -61,7 +62,7 @@ class NightmareZoneTest {
     @Test
     fun GameTestState.`the chest imbues a salve amulet for 800k points`() =
         runGameTest(NmzRewards::class) {
-            val chest = placeLoc("nzone_lobby_chest", CHEST)
+            val chest = placeLoc("nzone_lobby_chest", CHEST, LocAngle.East)
             player.teleport(CHEST.translateZ(-1))
             player.setVarp(varp("nzone_rewardpoints"), 800_000)
             player.inv[0] = InvObj(obj("crystalshard_necklace"), 1)
@@ -79,7 +80,7 @@ class NightmareZoneTest {
     @Test
     fun GameTestState.`resources cost their Wiki price`() =
         runGameTest(NmzRewards::class) {
-            val chest = placeLoc("nzone_lobby_chest", CHEST)
+            val chest = placeLoc("nzone_lobby_chest", CHEST, LocAngle.East)
             player.teleport(CHEST.translateZ(-1))
             player.setVarp(varp("nzone_rewardpoints"), 1_000)
             player.opLoc1(chest)
@@ -116,11 +117,12 @@ class NightmareZoneTest {
         return checkNotNull(boss)
     }
 
-    private fun GameTestScope.placeLoc(name: String, at: CoordGrid) =
+    // The map's chest is rot 2 (East) at 2609,3119; its approach side follows the angle.
+    private fun GameTestScope.placeLoc(name: String, at: CoordGrid, angle: LocAngle = LocAngle.West) =
         run {
             allocZoneCollision(at)
             allocZoneCollision(at.translateZ(-1))
-            placeMapLoc(at, findLocTypes { it.internalName == name }.first())
+            placeMapLoc(at, findLocTypes { it.internalName == name }.first(), angle = angle)
         }
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
