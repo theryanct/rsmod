@@ -117,7 +117,11 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 idle(2)
 
                 // 4: the H.A.M. hideout: the deacon, Johanhus, the rubble, the trapdoor.
-                hop(SHOP_DOOR, HAM_TOP)
+                // The mark chat leaves the player beside Zanik (CI 48113056305: 3236,3230, she never
+                // reached the shop); a hop from the shop door was one long jump, and the tour's teleport
+                // check sent her home (step 84). Start the hops where the chat ends.
+                standAt(BY_ZANIK, teleport = true)
+                hop(BY_ZANIK, HAM_TOP)
                 idle(4)
                 expectNpc("dttd_zanik_follower", near = HAM_TOP, radius = 8) // bisect (CI 48083871437 step 91)
                 locOp("osf_trapdoor_closed", "Open", near = HAM_TRAPDOOR)
@@ -263,6 +267,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
         val GOBLINS = CoordGrid(3241, 3244, 0)
         val SHOP_DOOR = CoordGrid(3213, 3246, 0)
         val SHOPKEEPER = CoordGrid(3209, 3247, 0)
+        /** Where talking to Zanik after the shop leaves the player (CI 48113056305). */
+        val BY_ZANIK = CoordGrid(3236, 3230, 0)
         val HAM_TOP = CoordGrid(3166, 3251, 0)
         val HAM_TRAPDOOR = CoordGrid(3166, 3252, 0)
         val HAM_INSIDE = CoordGrid(3149, 9652, 0)
