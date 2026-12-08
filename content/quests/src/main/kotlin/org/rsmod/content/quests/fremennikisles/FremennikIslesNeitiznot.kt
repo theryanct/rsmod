@@ -706,12 +706,24 @@ constructor(
      */
     private suspend fun ProtectedAccess.deliverLogs(npc: Npc, fromThakkrad: Boolean) {
         val logs = invTotal(inv, FrisNeitObjs.split_log) >= SPLIT_LOGS
+        // The section's four top-level conditions form one group (first true wins), so the
+        // speaker's greeting is said here and the group goes on to the items check.
+        startDialogue(npc) {
+            if (fromThakkrad) {
+                chatNpc(quiz, "Hello again, do you have the eight split logs that I asked you to make?")
+            } else {
+                chatNpc(
+                    quiz,
+                    "Hello again; do you have the eight split logs that Thakkrad asked you to make?",
+                )
+            }
+        }
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        "If speaking to Mawnis:" to { !fromThakkrad },
-                        "If speaking to Thakkrad:" to { fromThakkrad },
+                        "If speaking to Mawnis:" to { false },
+                        "If speaking to Thakkrad:" to { false },
                         "Without the items in your inventory:" to { !logs },
                         "With the items in your inventory:" to { logs },
                     ) + spaceConditions(),
