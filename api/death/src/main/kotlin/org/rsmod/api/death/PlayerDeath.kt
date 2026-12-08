@@ -44,6 +44,21 @@ constructor(
 
     private val respawns = java.util.concurrent.CopyOnWriteArrayList<Respawn>()
 
+    /**
+     * A death that doesn't happen (e.g. Karamja Elite's daily Fight Cave resurrection): asked when
+     * the death starts; true spares [player], who is restored to full health and stats instead.
+     */
+    public fun interface Reprieve {
+        public fun spare(player: Player): Boolean
+    }
+
+    private val reprieves = java.util.concurrent.CopyOnWriteArrayList<Reprieve>()
+
+    /** Registers a [Reprieve] (content startup); the first that spares the player wins. */
+    public fun registerReprieve(reprieve: Reprieve) {
+        reprieves += reprieve
+    }
+
     /** Registers a [Respawn] (content startup); the first non-null answer wins. */
     public fun registerRespawn(respawn: Respawn) {
         respawns += respawn
@@ -54,6 +69,12 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.deathSequence() {
+        if (reprieves.any { it.spare(player) }) {
+            combatClearQueue()
+            clearQueue(queues.death)
+            statRestoreAll(statTypes.values)
+            return
+        }
         val respawn =
             respawns.firstNotNullOfOrNull { it.respawn(player) } ?: CoordGrid(0, 50, 50, 21, 18)
         val randomRespawn = mapFindSquareLineOfWalk(respawn, minRadius = 0, maxRadius = 2)
