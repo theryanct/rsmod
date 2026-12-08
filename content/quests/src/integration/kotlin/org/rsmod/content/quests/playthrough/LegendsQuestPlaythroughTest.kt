@@ -366,6 +366,7 @@ class LegendsQuestPlaythroughTest {
                     radius = 2,
                     expectDialogue = true,
                     options = listOf("What is this place?", "Can I go on the quest?"),
+                    from = OUTSIDE_GATE,
                 )
                 expectNear(OUTSIDE_GATE, 1)
                 expectState(0)

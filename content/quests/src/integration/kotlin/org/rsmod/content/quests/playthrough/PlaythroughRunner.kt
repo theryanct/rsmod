@@ -279,6 +279,12 @@ class PlaythroughRunner(
     /** World-spawned npcs by (base type id, spawn tile): two children of one base share it. */
     private val worldSpawned = HashMap<Pair<Int, CoordGrid>, Npc>()
 
+    /**
+     * Real map locs (coords, shape) copied into the test world. One that is gone again was removed
+     * by a script (an opened door), so [copyRealWalls] must not put it back.
+     */
+    private val copiedMapLocs = HashSet<Pair<CoordGrid, Int>>()
+
     private var stepIndex = 0
     private var currentStep: PlaythroughStep? = null
 
@@ -901,7 +907,9 @@ class PlaythroughRunner(
             step is PlaythroughStep.UseOnLoc ||
             step is PlaythroughStep.NpcOpFrom ||
             // A held op that summoned the npc (Wanted!'s crystal ball Scan): a player operates it again.
-            step is PlaythroughStep.HeldOp
+            step is PlaythroughStep.HeldOp ||
+            // Taking a ground item that summoned the npc (Legends' Viyeldi by his hat): take it again.
+            step is PlaythroughStep.PickUp
 
     /**
      * A logout in the middle of a sequence: the player is dropped even when busy (a disconnect
@@ -2886,8 +2894,11 @@ class PlaythroughRunner(
             .flatMap { registry.findAll(ZoneKey.from(it)) }
             .filter { it.coords.level == at.level && it.shapeId in WALL_SHAPES }
             .filter { it.coords.x in minX..maxX && it.coords.z in minZ..maxZ }
-            .filter { placed.add(it.coords to it.shapeId) }
-            .forEach { scope.placeMapLoc(it.coords, locType(it.id), it.shape, it.angle) }
+            .filter { (it.coords to it.shapeId) !in copiedMapLocs && placed.add(it.coords to it.shapeId) }
+            .forEach {
+                copiedMapLocs += it.coords to it.shapeId
+                scope.placeMapLoc(it.coords, locType(it.id), it.shape, it.angle)
+            }
     }
 
     private fun spawnFor(name: String, at: CoordGrid?, scripted: Boolean, lenient: Boolean): Npc {
@@ -3042,6 +3053,7 @@ class PlaythroughRunner(
             }
         if (real != null) {
             val type = locType(real.id)
+            copiedMapLocs += real.coords to real.shapeId
             return scope.placeMapLoc(real.coords, type, real.shape, real.angle)
         }
         // Name the nearest real one (any level, 96 tiles) so a wrong `near` is a one-line fix
@@ -3107,6 +3119,7 @@ class PlaythroughRunner(
             val inMap = zones.asSequence().flatMap { registry.findAll(ZoneKey.from(it)) }
             for (loc in within(near, radius, id, inMap)) {
                 if (!taken.add(loc.coords)) continue
+                copiedMapLocs += loc.coords to loc.shapeId
                 found += scope.placeMapLoc(loc.coords, locType(loc.id), loc.shape, loc.angle)
             }
         }
