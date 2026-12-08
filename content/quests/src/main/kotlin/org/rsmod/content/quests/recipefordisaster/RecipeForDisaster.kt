@@ -87,7 +87,7 @@ constructor(
             register(npcTypes, RfdNpcs.cook, RFD_INTRO, wants = { player.isQuestComplete(COOKS_ASSISTANT) }) {
                 talkCook(it)
             }
-            register(npcTypes, RfdNpcs.aris, RFD_INTRO, wants = { true }) { talkAris(it) }
+            register(npcTypes, RfdNpcs.aris_base, RFD_INTRO, wants = { true }) { talkAris(it) }
         }
         // Using an ingredient on the Cook is the same as talking to him about them.
         for (obj in RfdObjs.ingredients) onOpNpcU(RfdNpcs.cook, obj) { talkCook(it.npc) }
@@ -351,6 +351,8 @@ internal fun ProtectedAccess.setVarbit(type: VarBitType, value: Int) =
 internal object RfdNpcs : NpcReferences() {
     val cook = find("cook")
     val aris = find("hundred_aris")
+    /** `hundred_aris`'s face from the council on (`hundred_main_quest_var` 3+); the base has no ops. */
+    val aris_base = find("hundred_aris_base")
     val duke = find("duke_of_lumbridge")
     val osman = find("100_osman")
     val council_dwarf = find("100_dwarf_mountain")

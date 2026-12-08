@@ -259,7 +259,8 @@ constructor(
                             }
                         ),
                 )
-            state == PAID -> ingredients(npc, "Talking to Rohak again")
+            // The second Wiki heading of that name: the ingredients.
+            state == PAID -> ingredients(npc, "Talking to Rohak again (2)")
             state == CAKE_MADE -> ingredients(npc, "Talking to Rohak after he has made the rock cake")
             else -> section(npc, "Talking to Rohak again")
         }

@@ -42,6 +42,8 @@ class RfdPiratePetePlaythroughTest {
                             "Where do I get Ground Kelp?",
                             "Where do I get Ground Giant Crab Meat?",
                             "Where do I get Breadcrumbs?",
+                            // Six options: the menu pages them, "Thanks!" is on the second page.
+                            "More...",
                             "Thanks!",
                         ),
                 )
