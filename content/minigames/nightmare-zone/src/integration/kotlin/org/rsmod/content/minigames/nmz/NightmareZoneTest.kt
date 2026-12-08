@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -16,6 +17,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -69,11 +71,7 @@ class NightmareZoneTest {
             advance()
             player.setVarp(varp("nzone_rewardpoints"), 800_000)
             player.inv[0] = InvObj(obj("crystalshard_necklace"), 1)
-            player.opLoc1(chest)
-            advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 15) {
-                "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}, interaction " +
-                    "${player.interaction}, messages ${client.mapOf<MessageGame, String> { it.message }}"
-            }
+            openChest(chest)
             advance()
             player.ifButton(component("nzone_rewards:upgrades"), comsub = 0)
             advance()
@@ -89,11 +87,7 @@ class NightmareZoneTest {
             player.teleport(CHEST.translateZ(-1))
             advance()
             player.setVarp(varp("nzone_rewardpoints"), 1_000)
-            player.opLoc1(chest)
-            advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 15) {
-                "the chest opened no modal: at ${player.coords}, modals ${player.ui.modals}, interaction " +
-                    "${player.interaction}, messages ${client.mapOf<MessageGame, String> { it.message }}"
-            }
+            openChest(chest)
             advance()
             // Flax (enum 709 index 0, noted), Buy-10 at 75 points each.
             player.ifButton(component("nzone_rewards:resources"), comsub = 0, op = org.rsmod.game.type.interf.IfButtonOp.Op3)
@@ -125,6 +119,22 @@ class NightmareZoneTest {
     }
 
     // The map's chest is rot 2 (East) at 2609,3119; its approach side follows the angle.
+    /** Search the chest from where the player stands; a failure says why (bound op, messages, coords). */
+    private fun GameTestScope.openChest(chest: BoundLocInfo) {
+        val bound = eventBus.contains(LocEvents.Op1::class.java, chest.id.toLong())
+        player.opLoc1(chest)
+        val messages = mutableListOf<String>()
+        repeat(15) {
+            if (player.ui.modals.isNotEmpty()) return
+            advance()
+            messages += client.mapOf<MessageGame, String> { it.message }
+        }
+        error(
+            "the chest opened no modal: op1 bound=$bound, at ${player.coords}, chest ${chest.coords} " +
+                "angle ${chest.angleId}, interaction ${player.interaction}, messages $messages"
+        )
+    }
+
     private fun GameTestScope.placeLoc(name: String, at: CoordGrid, angle: LocAngle = LocAngle.West) =
         run {
             allocZoneCollision(at)
