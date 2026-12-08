@@ -259,7 +259,7 @@ constructor(
         // ArdougneElite's yanille zone, 2540-2619 x 3075-3109).
         if (product.id == AnvilObjs.xbows_crossbow_limbs_runite.id && here.level == 0 && here.x in 2540..2619 &&
             here.z in 3075..3109) {
-            diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = 1, parts = 5)
+            diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = 1, parts = 4)
         }
         // Desert Hard: "Create a Mithril Platebody in Nardah." (authored town bounds, 3395-3450 x
         // 2880-2935; its anvil is in the westernmost building).

@@ -90,8 +90,8 @@ class ArdougneDiaryEliteTest {
         give("xbows_crossbow_unstrung_runite")
         give("xbows_crossbow_string")
         standAt(YANILLE, teleport = true)
-        server("string, limbs, stock and unstrung done (parts 0-3)") { p ->
-            repeat(4) { AchievementDiaries().progressPart(p, DiaryTask.ArdyRuneCrossbow, part = it, parts = 5) }
+        server("string, limbs and stock done (parts 0-2)") { p ->
+            repeat(3) { AchievementDiaries().progressPart(p, DiaryTask.ArdyRuneCrossbow, part = it, parts = 4) }
         }
         useOnHeld("xbows_crossbow_string", "xbows_crossbow_unstrung_runite")
         idle(4)
