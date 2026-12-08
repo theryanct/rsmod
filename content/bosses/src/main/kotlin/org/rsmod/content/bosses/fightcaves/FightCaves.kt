@@ -430,7 +430,10 @@ constructor(
         const val PET_KEY = "tzrek_jad"
         const val HEALERS = 4
 
-        /** Wiki max hits / speeds (Tok-Xil, Ket-Zek, TzTok-Jad infoboxes). */
+        /**
+         * Max hits / speeds: Jad 97 (api combat-maxhit NpcRangedMaxHitTest); Tok-Xil 14 and Ket-Zek
+         * 49 from the Wiki infoboxes, not re-read this build (verify on the next Wiki pass).
+         */
         const val XIL_RANGED_MAX = 14
         const val XIL_SPEED = 4
         const val ZEK_MAGIC_MAX = 49
