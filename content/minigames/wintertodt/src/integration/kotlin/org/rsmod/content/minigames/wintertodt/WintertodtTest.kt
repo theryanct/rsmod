@@ -49,10 +49,13 @@ class WintertodtTest {
             advance(ticks = 105) // The 60-second wait (100 ticks) before the round.
             player.clearInv()
             player.inv[0] = InvObj(obj("tinderbox"))
-            player.teleport(SW_BRAZIER.translate(-1, 1))
+            // A few tiles off, so the route picks a side it may use: hugging the loc's west edge
+            // answered "I can't reach that!" (CI 48117086804; 3x3 locs, the cart has forceapproach).
+            player.teleport(SW_BRAZIER.translate(-3, 1))
+            advance(ticks = 1)
             val xp = player.statMap.getFineXP(stats.firemaking)
             player.opLoc1(brazier)
-            waitFor("brazier lit", 10) { player.statMap.getFineXP(stats.firemaking) > xp }
+            waitFor("brazier lit", 20) { player.statMap.getFineXP(stats.firemaking) > xp }
             assertEquals(3600, player.statMap.getFineXP(stats.firemaking) - xp) // 6 x 60 = 360 xp.
             assertTrue(locExists(SW_BRAZIER, locType("wint_brazier_lit"))) { "brazier not lit" }
         }
@@ -80,11 +83,12 @@ class WintertodtTest {
         runGameTest(WintertodtScript::class) {
             allocArea()
             val cart = placeOnce(CART, locType("wint_reward_pile"))
-            player.teleport(CART.translateX(-1))
+            player.teleport(CART.translate(1, -3)) // Off the cart, as the brazier test.
+            advance(ticks = 1)
             player.clearInv()
             player.setVarBit(WintVarBits.reward_pool, 3)
             player.opLoc3(cart) // Big-search: up to 5.
-            waitFor("cart searched", 10) { player.vars[WintVarBits.reward_pool] == 0 }
+            waitFor("cart searched", 20) { player.vars[WintVarBits.reward_pool] == 0 }
             assertTrue(player.inv.count { it != null } > 0) { "no rewards" }
         }
 
