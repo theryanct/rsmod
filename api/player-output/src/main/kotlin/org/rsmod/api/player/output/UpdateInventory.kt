@@ -18,6 +18,20 @@ public object UpdateInventory {
         player.client.write(message)
     }
 
+    /**
+     * Sends [inv] as an "other" inventory (the client's `invother_*` commands read it, like a trade
+     * partner's offer): the inv id with [OTHER_FLAG] set.
+     */
+    public fun updateInvOtherFull(player: Player, inv: Inventory) {
+        val highestSlot = inv.lastOccupiedSlot()
+        val provider = RspObjProvider(inv.objs)
+        val id = inv.type.id or OTHER_FLAG
+        player.client.write(UpdateInvFull(-(1234 + id), id, highestSlot, provider))
+    }
+
+    /** The client keeps "other" invs (invother_*) under the inv id + 32768. */
+    public const val OTHER_FLAG: Int = 32768
+
     /** @see [UpdateInvPartial] */
     public fun updateInvPartial(player: Player, inv: Inventory) {
         val changedSlots = inv.modifiedSlots.asSequence().iterator()

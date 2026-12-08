@@ -34,6 +34,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.shops.ShopBoughtEvent
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -136,6 +137,9 @@ constructor(
             bossPets[npc.id]?.let { rollBoss(hero, it, bossRates[npc.id] ?: it.rate) }
         }
         onPlayerQueueWithArgs<String>(PetQueues.award) { award(it.args) }
+        // A pet bought from a free reward shop (minigames not playable here: BA, Soul Wars, the
+        // Fight Cave...) counts as owned; the collection log records the purchase itself.
+        onEvent<ShopBoughtEvent> { obj.internalName?.let(PetData.byItem::get)?.let { markObtained(player, it) } }
         onPlayerLogin { restoreFollower(player) }
         onPlayerLogout { removeFollower(player) }
     }
@@ -799,6 +803,8 @@ internal object PetData {
             .map { p ->
                 if (p[0] == "skill") {
                     Pet(p[1], p[2], p[3], false, p[4], p[5].toInt(), p[6].toDouble(), 0, emptyList())
+                } else if (p[0] == "reward") {
+                    Pet(p[1], p[2], p[3], false, null, 0, 0.0, 0, emptyList())
                 } else {
                     val entries = p[5].split(',')
                     val rates = entries.filter { ':' in it }.associate { it.substringBefore(':') to it.substringAfter(':').toInt() }
@@ -813,7 +819,7 @@ internal object PetData {
     val byItem: Map<String, Pet> by lazy { pets.associateBy { it.item } }
 
     /** Skilling pet by stat internal name (e.g. "fishing"). */
-    val skillPets: Map<String, Pet> by lazy { pets.filter { !it.boss }.associateBy { it.stat!! } }
+    val skillPets: Map<String, Pet> by lazy { pets.filter { it.stat != null }.associateBy { it.stat!! } }
 }
 
 /**

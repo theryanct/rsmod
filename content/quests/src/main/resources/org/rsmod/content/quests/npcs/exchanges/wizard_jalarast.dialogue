@@ -1,0 +1,88 @@
+# Generated from the OSRS Wiki page "Transcript:Wizard Jalarast" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Wizard Jalarast	Hello there, can I help you?
+1	select	Select an Option
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	line	Wizard Jalarast	I've been studying the practice of making split-bark armour.
+2	select	Select an Option
+2	option	Split-bark armour, what's that?
+3	line	Player	Split-bark armour, what's that?
+3	line	Wizard Jalarast	Split-bark armour is special armour for mages. It's much more resistant to physical attacks than normal robes.
+3	line	Wizard Jalarast	It's actually very easy for me to make, but I've been having trouble getting hold of the pieces.
+3	select	Select an Option
+3	option	Well good luck with that.
+4	line	Player	Well good luck with that.
+4	action	end
+3	option	Can you make me some?
+4	line	Player	Can you make me some?
+4	cond	If the player is on a non-members world:
+5	line	Wizard Jalarast	I'm sorry, but I can't do that right now.
+5	action	members
+4	line	Wizard Jalarast	I need bark from a hollow tree, and some fine cloth. Unfortunately both these items can only be found in Morytania, especially the cloth which is found in the tombs of shades.
+4	line	Wizard Jalarast	Of course I'd happily sell you some at a discounted price if you bring me those items.
+4	select	Select an Option
+4	option	Okay, guess I'll go looking then!
+5	line	Player	Okay, guess I'll go looking then!
+5	action	end
+4	option	Okay, how much do I need?
+5	line	Player	Okay, how much do I need?
+5	line	Wizard Jalarast	I need 1 piece of each for either gloves or boots, 2 pieces of each for a hat, 3 pieces of each for leggings, and 4 pieces of each for a top.
+5	line	Wizard Jalarast	I'll charge you 1,000 coins for either gloves or boots, 6,000 coins for a hat, 32,000 coins for leggings, and 37,000 for a top.
+5	line	Player	Okay, guess I'll go looking then!
+5	action	end
+2	option	Can you make me some?
+3	action	above
+1	option	What's that you're wearing?
+2	line	Player	What's that you're wearing?
+2	line	Wizard Jalarast	This is split-bark armour, it's special armour for mages. It's much more resistant to physical attacks than normal robes.
+2	line	Wizard Jalarast	It's actually very easy for me to make, but I've been having trouble getting hold of the pieces.
+2	select	Select an Option
+2	option	Well good luck with that.
+3	action	above
+2	option	Can you make me some?
+3	action	above
+1	option	Can you make me some armour please?
+2	line	Player	Can you make me some armour please?
+2	line	Wizard Jalarast	Certainly, what would you like me to make?
+2	option	If the player is on a non-members world:
+3	line	Wizard Jalarast	I'm sorry, but I can't do that right now.
+3	action	members
+2	action	Continues with shop dialogue.
+1	option	No thanks.
+2	line	Player	No thanks.
+2	action	end
+0	section	Shop dialogue
+1	cond	If the player is on a non-members world:
+2	line	Wizard Jalarast	I'm sorry, but I can't do that right now.
+2	action	members
+1	option	Buy Helm
+2	cond	If the player has the supplies:
+3	line	Wizard Jalarast	There you go, enjoy your new armour!
+2	cond	If the player does not have the supplies:
+3	line	Wizard Jalarast	You need 2 pieces of bark, 2 pieces of fine cloth and 6,000 coins for a splitbark helm.
+2	action	end
+1	option	Buy Body
+2	cond	If the player has the supplies:
+3	line	Wizard Jalarast	There you go, enjoy your new armour!
+2	cond	If the player does not have the supplies:
+3	line	Wizard Jalarast	You need 4 pieces of bark, 4 pieces of fine cloth and 37,000 coins for a splitbark body.
+2	action	end
+1	option	Buy Legs
+2	cond	If the player has the supplies:
+3	line	Wizard Jalarast	There you go, enjoy your new armour!
+2	cond	If the player does not have the supplies:
+3	line	Wizard Jalarast	You need 3 pieces of bark, 3 pieces of fine cloth and 32,000 coins for splitbark legs.
+2	action	end
+1	option	Buy Gauntlets
+2	cond	If the player has the supplies:
+3	line	Wizard Jalarast	There you go, enjoy your new armour!
+2	cond	If the player does not have the supplies:
+3	line	Wizard Jalarast	You need 1 piece of bark, 1 piece of fine cloth and 1,000 coins for splitbark gauntlets.
+2	action	end
+1	option	Buy Boots
+2	cond	If the player has the supplies:
+3	line	Wizard Jalarast	There you go, enjoy your new armour!
+2	cond	If the player does not have the supplies:
+3	line	Wizard Jalarast	You need 1 piece of bark, 1 piece of fine cloth and 1,000 coins for splitbark boots.
+2	action	end

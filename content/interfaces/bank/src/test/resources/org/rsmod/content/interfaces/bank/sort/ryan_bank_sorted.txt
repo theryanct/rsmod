@@ -1,0 +1,311 @@
+Adamant platebody
+Adamant kiteshield
+Rune full helm
+Rune kiteshield
+Rune platelegs
+Rune plateskirt
+Splitbark body
+Splitbark legs
+Dragon med helm
+Dragon platelegs
+Dragon plateskirt
+Void mage helm
+Void melee helm
+Void ranger helm
+Void seal(8)
+Elite void top
+Void knight top
+Elite void robe
+Void knight robe
+Void knight gloves
+Angler hat
+Angler top
+Angler waders
+Angler boots
+Prospector helmet
+Prospector jacket
+Prospector legs
+Prospector boots
+Hard hat
+Builder's shirt
+Builder's trousers
+Builder's boots
+Khazard helmet
+Khazard armour
+Monk's robe top
+Monk's robe
+Priest gown
+Priest gown
+Plague jacket
+Plague trousers
+Construct. hood
+Construct. cape(t)
+Prayer hood
+Prayer cape(t)
+Cattleprod
+Excalibur
+Pharaoh's sceptre (uncharged)
+Silverlight
+Wolfbane
+Silver sickle (b)
+Rune battleaxe
+Rune longsword
+Rune spear
+Rune 2h sword
+Dragon 2h sword
+Dragon dagger
+Dragon scimitar
+Shortbow
+Battlestaff
+Mystic air staff
+Mystic earth staff
+Mystic fire staff
+Mystic water staff
+Void knight mace
+Dragon hunter wand
+Kodai wand
+Chef's hat
+Earmuffs
+Earth tiara
+Facemask
+Gas mask
+Mind tiara
+Nose peg
+Reinforced goggles
+Water tiara
+Tiara
+Ardougne cloak 1
+Imbued Saradomin cape
+Amulet of accuracy
+Amulet of power
+Cowbell amulet
+Ghostspeak amulet
+Gnome amulet
+Goblin mail
+Medical gown
+Varrock armour 1
+Anti-dragon shield
+Falador shield 1
+Kharedst's memoirs
+Mooleta
+Mage's book
+Ancient wyvern shield
+Arcane spirit shield
+Dragonfire shield
+Dragonfire ward
+Elidinis' ward
+Blue skirt
+Karamja gloves 1
+Tormented bracelet
+Confliction gauntlets
+Cow slippers
+Explorer's ring 1
+Lobster pot
+Fishing bait
+Feather
+Hammer
+Tinderbox
+Needle
+Thread
+Saw
+Ammo mould
+Spade
+Bucket
+Pot
+Jug
+Bucket of water
+Jug of water
+Bowl
+Unlit torch
+Chain
+Insect repellent
+Box trap
+Bird snare
+Rabbit snare
+Insect net
+Noose wand
+Teasing stick
+Bullseye lantern (unf)
+Lit black candle
+Small pouch
+Gem bag
+Coal bag
+Falador teleport
+Teleport to house
+Wilderness crabs teleport
+Games necklace(2)
+Amulet of glory(6)
+Amulet of glory(4)
+Amulet of glory(1)
+Amulet of glory
+Ring of wealth (5)
+Burning amulet(2)
+Enchanted gem
+Spiny helmet
+Air talisman
+Body talisman
+Fire talisman
+Nature talisman
+Air rune
+Mind rune
+Water rune
+Earth rune
+Fire rune
+Body rune
+Cosmic rune
+Chaos rune
+Astral rune
+Smoke rune
+Nature rune
+Law rune
+Death rune
+Blood rune
+Soul rune
+Blighted ancient ice sack
+Iron arrow
+Steel arrow
+Rune arrow
+Runite bolts
+Rune dart
+Anti-venom+(2)
+Blighted super restore(4)
+Energy potion(3)
+Prayer potion(4)
+Super combat potion(1)
+Weapon poison(++)
+Beer
+Anchovy pizza
+Apple pie
+Banana
+Bread
+Chocolate cake
+Cooked meat
+Meat pie
+Stew
+Shrimps
+Herring
+Trout
+Salmon
+Swordfish
+Monkfish
+Blighted karambwan
+Shark
+Blighted anglerfish
+Grimy snake weed
+Grimy marrentill
+Grimy tarromin
+Grimy harralander
+Grimy ranarr weed
+Grimy avantoe
+Grimy kwuarm
+Grimy snapdragon
+Grimy cadantine
+Grimy lantadyme
+Grimy dwarf weed
+Grimy torstol
+Unicorn horn
+Limpwurt root
+Garlic
+Clay
+Copper ore
+Tin ore
+Blurite ore
+Iron ore
+Silver ore
+Coal
+Gold ore
+Mithril ore
+Adamantite ore
+Runite ore
+Pure essence
+Logs
+Oak logs
+Willow logs
+Yew logs
+Raw t-bone steak
+Raw shrimps
+Raw sardine
+Raw anchovies
+Raw trout
+Raw salmon
+Raw tuna
+Cowhide
+Black dragonhide
+Uncut sapphire
+Uncut emerald
+Uncut ruby
+Uncut diamond
+Seaweed
+Long bone
+Dragon bones
+Vile ashes
+Bronze bar
+Blurite bar
+Iron bar
+Silver bar
+Steel bar
+Gold bar
+Mithril bar
+Adamantite bar
+Runite bar
+Plank
+Oak plank
+Teak plank
+Mahogany plank
+Limestone brick
+Marble block
+Gold leaf
+Magic stone
+Bolt of cloth
+Soft clay
+Molten glass
+Dragon arrowtips
+Dragon javelin tips
+Dragon dart tip
+Runite limbs
+Steel nails
+Mithril nails
+Shield left half
+Cabbage seed
+Onion seed
+Potato seed
+Snape grass seed
+Strawberry seed
+Sweetcorn seed
+Tomato seed
+Watermelon seed
+Ranarr seed
+Snapdragon seed
+Mithril seeds
+Acorn
+Giant key
+Goblin kitchen key
+Key
+Loop half of key
+Maze key
+Mossy key
+Tooth half of key
+Iron key
+Crystal key
+Malediction shard 3
+Odium shard 1
+Odium shard 3
+Pet cat
+Pet chaos elemental
+Clue scroll (beginner)
+Scroll box (beginner)
+Ancient signet
+Book
+Bottomless milk bucket (empty)
+Druid pouch
+Kbd heads
+Monkey corpse
+Pigeon cage
+Pigeon cage
+Pot of vinegar
+Rat bone in vinegar
+Coins
+Mark of Grace
+Golden nugget
+Immaculate mole skin
+Pot of flour
