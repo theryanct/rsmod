@@ -113,6 +113,14 @@ constructor(
     override fun ScriptContext.startup() {
         PetHooks.followerLookup = { followers[it.uid.packed] }
         PetHooks.catKindLookup = { p -> followers[p.uid.packed]?.let { formsByNpc[it.id] }?.let { PetForms.catKind(it) } }
+        PetHooks.formLookup = { p -> followers[p.uid.packed]?.let { formsByNpc[it.id] } }
+        PetHooks.loseLookup = { p ->
+            removeFollower(p)
+            setActive(p, null)
+            p.clearSoftTimer(KittenTimers.care)
+            VarPlayerIntMapSetter.set(p, KittenVarps.state, 0)
+        }
+        PetHooks.growLookup = { p, cycles -> growKitten(p, cycles) }
         for (form in PetForms.forms) {
             val item = PetFormObjs.byName.getValue(form.item)
             bindHeldOp(item, PetForms.letOutOp(objTypes[item].iop)) { letOut(form, item) }
@@ -449,6 +457,17 @@ constructor(
     }
 
     /** Neglected: gone for good (the item does not come back). */
+    /** Rat Pits: [cycles] growth cycles for a following kitten (it grows up on its next tick). */
+    private fun growKitten(player: Player, cycles: Int) {
+        val form = followers[player.uid.packed]?.let { formsByNpc[it.id] } ?: return
+        if (PetForms.catKind(form) != PetForms.CatKind.Kitten) return
+        val state = player.vars[KittenVarps.state]
+        val growth = minOf(KittenCare.growth(state) + cycles, KittenCare.GROWN)
+        val packed =
+            KittenCare.pack(growth, KittenCare.hunger(state), KittenCare.attention(state), KittenCare.credit(state))
+        VarPlayerIntMapSetter.set(player, KittenVarps.state, packed)
+    }
+
     private fun runAway(player: Player) {
         removeFollower(player)
         setActive(player, null)
@@ -985,6 +1004,19 @@ object PetHooks {
     val verminFinders: MutableMap<String, (ProtectedAccess, Npc) -> Vermin?> = LinkedHashMap()
 
     fun follower(player: Player): Npc? = followerLookup(player)
+
+    internal var formLookup: (Player) -> PetForms.Form? = { null }
+    internal var loseLookup: (Player) -> Unit = {}
+    internal var growLookup: (Player, Int) -> Unit = { _, _ -> }
+
+    /** The following pet's form (pet_forms.tsv), or null. */
+    fun followerForm(player: Player): PetForms.Form? = formLookup(player)
+
+    /** The following pet is gone for good (a cat killed in the Rat Pits). */
+    fun loseFollower(player: Player): Unit = loseLookup(player)
+
+    /** Adds kitten growth cycles (150 ticks each) to a following kitten; other pets ignore it. */
+    fun growKitten(player: Player, cycles: Int): Unit = growLookup(player, cycles)
 
     /** The kind of cat following [player], or null when no cat (or no pet) follows. */
     fun catKind(player: Player): PetForms.CatKind? = catKindLookup(player)

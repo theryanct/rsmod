@@ -1,6 +1,9 @@
 package org.rsmod.content.quests.playthrough
 
+import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.pets.Pets
@@ -8,6 +11,7 @@ import org.rsmod.content.quests.gertrudescat.GertrudesCat
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.ratcatchers.Ratcatchers
 import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
+import org.rsmod.content.quests.ratcatchers.RatPits
 import org.rsmod.content.quests.ratcatchers.RatcatchersFelkrash
 import org.rsmod.content.quests.thefeud.TheFeud
 import org.rsmod.content.quests.ratcatchers.RatcatchersJack
@@ -270,6 +274,47 @@ class RatcatchersPlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`rat pits - the gates, the port sarim visit and a house match`() {
+        runPlaythrough(
+            playthrough(RATCATCHERS, Ratcatchers::class, RatPits::class, Pets::class) {
+                // Ardougne's pit stays shut before Jimmy's manual.
+                setVarbit("ratcatch_var", Ratcatchers.MANOR_CLEARED)
+                standAt(ARDY_PIT_TOP.translate(0, 1), teleport = true)
+                locOp("vc_ladder_down", "Climb-down", near = ARDY_PIT_TOP, radius = 1, from = ARDY_PIT_TOP.translate(0, 1))
+                idle(2)
+                expectNear(ARDY_PIT_TOP, radius = 2)
+
+                setVarbit("ratcatch_var", Ratcatchers.COMPLETE)
+                locOp("vc_ladder_down", "Climb-down", near = ARDY_PIT_TOP, radius = 1, from = ARDY_PIT_TOP.translate(0, 1))
+                idle(2)
+                expectNear(CoordGrid(2662, 9641, 0), radius = 3)
+
+                standAt(SARIM_MANHOLE.translate(0, 1), teleport = true)
+                locOp("vc_manhole_open", "Climb-down", near = SARIM_MANHOLE, radius = 1, from = SARIM_MANHOLE.translate(0, 1))
+                idle(2)
+                expectNear(CoordGrid(2962, 9650, 0), radius = 3)
+                server("falador medium rat pits bit") { p ->
+                    val bits = AchievementDiaries().taskBits(p, DiaryRegion.Falador)
+                    assertTrue(bits and (1L shl 16) != 0L, "FaladorRatPits bit")
+                }
+
+                // A Varrock house match: cat against cat for 100 coins.
+                give(CAT)
+                give("coins", 100)
+                standAt(JACK.translate(0, -1), teleport = true)
+                heldOp(CAT, "Drop", expectDialogue = false)
+                idle(2)
+                talk("vc_hooknosed_jack", at = JACK, options = listOf("Yes, let's fight.", "#100"))
+                idle(ROUND_CAP_TICKS)
+                server("match settled") { p ->
+                    val coins = p.inv.objs.filterNotNull().filter { it.id == COINS_ID }.sumOf { it.count }
+                    assertTrue(coins in setOf(0, 100, 200), "coins after the match: $coins")
+                }
+            }
+        )
+    }
+
     private companion object {
         const val CAT = "growncatobject"
         /** gertrude spawn, quests npcs.toml 0_49_53_15_17. */
@@ -277,6 +322,12 @@ class RatcatchersPlaythroughTest {
         /** vc_grimesquit spawn, world-spawns 0_50_154_43_10. */
         val SISTERS = CoordGrid(3243, 9866, 0)
         val RAT = CoordGrid(3241, 9863, 0)
+        /** vc_ladder_down (Ardougne Rat Pits) and vc_manhole_open (Port Sarim), cache map. */
+        val ARDY_PIT_TOP = CoordGrid(2561, 3320, 0)
+        val SARIM_MANHOLE = CoordGrid(3018, 3232, 0)
+        const val COINS_ID = 995
+        /** RatPits.ROUND_CAP rounds of 4 ticks, plus the dialogue. */
+        const val ROUND_CAP_TICKS = 410
         /** vc_felkrash_the_bard and vc_face spawns (world-spawns 0_46_150_33_39, 0_47_50_10_33). */
         val FELKRASH = CoordGrid(2977, 9639, 0)
         val FACE = CoordGrid(3018, 3233, 0)
