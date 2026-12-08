@@ -2217,6 +2217,9 @@ class PlaythroughRunner(
         launch { wornUnequip(slot) }
         tick()
         if (player.inv.count(type) == 0) fail("${step.obj} did not come off; ${invSummary()}")
+        if (step.expectDialogue || step.options.isNotEmpty()) {
+            drive(step.options, step.expectDialogue) { "unequip ${step.obj}" }
+        }
     }
 
     /* Dialogue driver */

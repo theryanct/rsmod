@@ -450,7 +450,8 @@ constructor(
             }
             state == RITUAL -> section(npc, "Talking to Matthew")
             state < SECOND_RITUAL -> {
-                val left = MOVED_VARS.count { varbit(it) < MOVED }
+                val golemLeft = if (varbit(SotsVarBits.convinced_golem) < GOLEM_JOINED) 1 else 0
+                val left = MOVED_VARS.count { varbit(it) < MOVED } + golemLeft
                 if (left > 0) {
                     section(
                         npc,

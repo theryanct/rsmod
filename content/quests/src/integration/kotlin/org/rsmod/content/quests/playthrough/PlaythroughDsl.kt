@@ -481,7 +481,12 @@ sealed class PlaythroughStep {
     }
 
     /** Takes worn [obj] off into the inventory. */
-    class Unequip(val obj: String) : PlaythroughStep() {
+    /** [options]/[expectDialogue]: a script that opens a dialogue on unequip (Darklight's reward). */
+    class Unequip(
+        val obj: String,
+        val options: List<String> = emptyList(),
+        val expectDialogue: Boolean = false,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "unequip $obj"
     }
@@ -989,8 +994,8 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.IfButton(component, sub, op, obj, settle)
     }
 
-    fun unequip(obj: String) {
-        steps += PlaythroughStep.Unequip(obj)
+    fun unequip(obj: String, options: List<String> = emptyList(), expectDialogue: Boolean = false) {
+        steps += PlaythroughStep.Unequip(obj, options, expectDialogue)
     }
 
     /** See [PlaythroughStep.CastOnHeld]. */
