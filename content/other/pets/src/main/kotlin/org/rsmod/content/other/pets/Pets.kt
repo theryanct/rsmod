@@ -118,6 +118,10 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        PetHooks.followerLookup = { followers[it.petKey] }
+        PetHooks.catKindLookup = { p -> followers[p.petKey]?.let { formsByNpc[it.id] }?.let { PetForms.catKind(it) } }
+        PetHooks.formLookup = { p -> followers[p.petKey]?.let { formsByNpc[it.id] } }
+        PetHooks.growLookup = { p, cycles -> growKitten(p, cycles) }
         for (form in PetForms.forms) {
             val item = PetFormObjs.byName.getValue(form.item)
             bindHeldOp(item, PetForms.letOutOp(objTypes[item].iop)) { letOut(form, item) }
@@ -454,6 +458,17 @@ constructor(
     }
 
     /** Neglected: gone for good (the item does not come back). */
+    /** Rat Pits: [cycles] growth cycles for a following kitten (it grows up on its next tick). */
+    private fun growKitten(player: Player, cycles: Int) {
+        val form = followers[player.petKey]?.let { formsByNpc[it.id] } ?: return
+        if (PetForms.catKind(form) != PetForms.CatKind.Kitten) return
+        val state = player.vars[KittenVarps.state]
+        val growth = minOf(KittenCare.growth(state) + cycles, KittenCare.GROWN)
+        val packed =
+            KittenCare.pack(growth, KittenCare.hunger(state), KittenCare.attention(state), KittenCare.credit(state))
+        VarPlayerIntMapSetter.set(player, KittenVarps.state, packed)
+    }
+
     private fun runAway(player: Player) {
         removeFollower(player)
         setActive(player, null)
@@ -686,8 +701,21 @@ constructor(
     }
 
     /** Chase (Wiki: kittens catch rats 10% of the time, cats 50%). */
-    private fun ProtectedAccess.chaseVermin(npc: Npc) {
+    private suspend fun ProtectedAccess.chaseVermin(npc: Npc) {
         if (!ownsCat(npc)) return
+        for (finder in PetHooks.verminFinders.values) {
+            val vermin = finder(this, npc) ?: continue
+            say("Go on puss...kill that rat!")
+            npc.say("Meeeeeoooowww!")
+            vermin.rat.say("Eek!")
+            if (!rollPercent(vermin.percent(isKitten(npc)))) {
+                mes("The rat manages to get away!")
+                return
+            }
+            say("Hey well done puss, you got it!")
+            vermin.caught(this)
+            return
+        }
         val rat =
             npcRepo.findAll(ZoneKey.from(npc.coords), 1)
                 .filter { it !== npc && it.isSlotAssigned && it.hitpoints > 0 }
@@ -707,7 +735,11 @@ constructor(
         }
         say("Hey well done puss, you got it!")
         rat.queueDeath()
+        for (listener in PetHooks.ratCaught.values) listener(this, rat)
     }
+
+    /** [percent] in 100 (the injected [random]). */
+    private fun rollPercent(percent: Int): Boolean = random.of(100) < percent
 
     /** One in [odds] (the injected [random]; ProtectedAccess shadows `random`). */
     private fun catches(odds: Int): Boolean = random.of(odds) == 0
@@ -942,4 +974,47 @@ public object PetRolls {
         repeat(rolls.coerceAtLeast(1)) { if (roll()) return true }
         return false
     }
+}
+
+/**
+ * What other modules (quests: Ratcatchers) may read about a player's pet: the follower npc, its cat
+ * kind, and a rat its cat caught (Chase Vermin).
+ */
+object PetHooks {
+    internal var followerLookup: (Player) -> Npc? = { null }
+    internal var catKindLookup: (Player) -> PetForms.CatKind? = { null }
+
+    /**
+     * Called as the owner with the rat after the owner's cat catches it, keyed by the listening
+     * script so a restarted game (integration tests share the JVM) replaces, not stacks, it.
+     */
+    val ratCaught: MutableMap<String, suspend (ProtectedAccess, Npc) -> Unit> = LinkedHashMap()
+
+    /**
+     * A quest's own vermin near the cat (Ratcatchers' party rats, which are per-player multinpcs
+     * the plain "Rat" search can't see), with its catch chance in percent (kitten or not) and what
+     * a catch does (instead of the rat dying). Keyed like [ratCaught].
+     */
+    class Vermin(
+        val rat: Npc,
+        val percent: (kitten: Boolean) -> Int,
+        val caught: suspend (ProtectedAccess) -> Unit,
+    )
+
+    /** Given the owner and the cat: a [Vermin] in reach, or null. */
+    val verminFinders: MutableMap<String, (ProtectedAccess, Npc) -> Vermin?> = LinkedHashMap()
+
+    fun follower(player: Player): Npc? = followerLookup(player)
+
+    internal var formLookup: (Player) -> PetForms.Form? = { null }
+    internal var growLookup: (Player, Int) -> Unit = { _, _ -> }
+
+    /** The following pet's form (pet_forms.tsv), or null. */
+    fun followerForm(player: Player): PetForms.Form? = formLookup(player)
+
+    /** Adds kitten growth cycles (150 ticks each) to a following kitten; other pets ignore it. */
+    fun growKitten(player: Player, cycles: Int): Unit = growLookup(player, cycles)
+
+    /** The kind of cat following [player], or null when no cat (or no pet) follows. */
+    fun catKind(player: Player): PetForms.CatKind? = catKindLookup(player)
 }

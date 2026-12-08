@@ -71,6 +71,14 @@ constructor(
             default(npcTypes, GcNpcs.gertrude_post) { gertrudePost(it) }
         }
         onNpcOpLabel(npcTypes, GcNpcs.gertrude_post, "Kitten") { buyKitten(it, fromMenu = false) }
+        // Ratcatchers' Gertrude menus end on "Do you have any more kittens?": her kitten sale.
+        GertrudeKittens.sell = { npc ->
+            startDialogue(npc) {
+                chatPlayer(quiz, "Do you have any more kittens?")
+                chatNpc(happy, "Indeed I have. They are 100 coins each, do you want one?")
+            }
+            buyKitten(npc, fromMenu = true)
+        }
         for (son in GcNpcs.sons) {
             onNpcOpLabel(npcTypes, son, "Talk-to") { talkSons(it) }
         }
@@ -388,4 +396,9 @@ internal object GcObjs : ObjReferences() {
 
 internal object GcVarps : VarpReferences() {
     val fluffs = find("fluffs")
+}
+
+/** Gertrude's kitten sale, for other quests' Gertrude menus (set by [GertrudesCat]). */
+internal object GertrudeKittens {
+    var sell: suspend ProtectedAccess.(Npc) -> Unit = {}
 }
