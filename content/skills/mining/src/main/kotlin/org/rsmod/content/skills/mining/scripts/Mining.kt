@@ -238,6 +238,15 @@ constructor(
         if (ore.isType(mining_objs.mithril_ore) && wild) {
             diaries.complete(player, DiaryTask.WildernessMithril)
         }
+        // Wilderness Elite rune scimitar "from scratch" (Smithing's runeScimitarStep): its first
+        // step, runite mined in the Resource Area (3174-3196 x 3923-3945).
+        val task = DiaryTask.WildernessRuneScimitar
+        if (ore.isType(mining_objs.runite_ore) && c.level == 0 && c.x in 3174..3196 && c.z in 3923..3945 &&
+            !diaries.isDone(player, task) && diaries.progressOf(player, task) and 1 == 0
+        ) {
+            diaries.progressPart(player, task, part = 0, parts = 3)
+            mes("Achievement Diary Stage Task - Current stage: 1.")
+        }
         // Desert Easy: "Mine 5 clay in the north-eastern desert." (the Wiki links the Uzer mine;
         // Quest Helper's rocks at 3420,3163; authored bounds around them).
         if (ore.isType(mining_objs.clay) && c.x in 3405..3440 && c.z in 3150..3180) {

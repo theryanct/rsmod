@@ -144,6 +144,7 @@ constructor(
      * (Quest Helper's apeAtoll zone, 2687-2817 x 2686-2814) after teak was cut there (Woodcutting).
      */
     private fun ProtectedAccess.apeTeakDiary(log: ObjType) {
+        resourceAreaMagicDiary(log)
         val task =
             when (log) {
                 firemaking_objs.teak_logs -> DiaryTask.WesternApeTeak
@@ -153,6 +154,15 @@ constructor(
             }
         val c = player.coords
         if (c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
+        if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
+    }
+
+    /** Wilderness Elite magic logs, step 2: burnt in the Resource Area after one was cut there. */
+    private fun ProtectedAccess.resourceAreaMagicDiary(log: ObjType) {
+        if (log != firemaking_objs.magic_logs) return
+        val c = player.coords
+        if (c.level != 0 || c.x !in 3174..3196 || c.z !in 3923..3945) return
+        val task = DiaryTask.WildernessMagicLogs
         if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
     }
 

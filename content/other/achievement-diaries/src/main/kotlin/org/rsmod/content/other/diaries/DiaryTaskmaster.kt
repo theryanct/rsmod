@@ -60,6 +60,13 @@ internal class TierClaim(
     val previousIncomplete: String,
     /** The npc's pages after "Yes please!". */
     val claimed: List<String>,
+    /**
+     * The npc's reply to [claimAsk] when every lower tier is done; null is the standard "I can see
+     * that, well done! You'll be wanting your reward then!" followed by the player's "Yes please!".
+     * The Elite transcripts ("... You've completed all of the tasks in the <area>! Here's your
+     * reward!") have no "Yes please!".
+     */
+    val granted: String? = null,
 )
 
 /**
@@ -119,8 +126,12 @@ internal class DiaryTaskmaster(
                 mainMenu()
                 return@startDialogue
             }
-            chatNpc(happy, "I can see that, well done! You'll be wanting your reward then!")
-            chatPlayer(happy, "Yes please!")
+            if (claim.granted != null) {
+                chatNpc(happy, claim.granted)
+            } else {
+                chatNpc(happy, "I can see that, well done! You'll be wanting your reward then!")
+                chatPlayer(happy, "Yes please!")
+            }
             if (access.inv.freeSpace() < 2) {
                 text.claimSpaceLine?.let { chatNpc(neutral, it) }
                 return@startDialogue

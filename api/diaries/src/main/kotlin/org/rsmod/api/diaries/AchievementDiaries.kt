@@ -209,6 +209,11 @@ public class AchievementDiaries @Inject constructor() {
                 DiaryTask.VarrockChurchYew to 11,
                 // Lumbridge Hard (diary_counts3): the amulet of power crafted (0), strung (1), enchanted (2) in Lumbridge (part mask).
                 DiaryTask.LumbAmuletOfPower to 16,
+                // 17-20 are claimed by world's Varrock Elite / Morytania Hard branches (rsmod-QUEUE.md).
+                DiaryTask.WildernessThreeBosses to 21,
+                DiaryTask.WildernessDarkCrab to 22,
+                DiaryTask.WildernessRuneScimitar to 23,
+                DiaryTask.WildernessMagicLogs to 24,
             )
 
         /** Slots claimed on branches not merged here yet (world, Varrock Hard): never assign them. */

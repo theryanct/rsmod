@@ -201,6 +201,7 @@ constructor(
                 if (product.id == HardwoodObjs.mahogany_logs.id) diaries.complete(player, DiaryTask.KaramjaMahogany)
             }
             apeMahoganyStep(product.id)
+            resourceAreaMagicStep(product.id)
             seersYewStep(product.id)
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
@@ -279,6 +280,19 @@ constructor(
      * island (Quest Helper WesternHard's apeAtoll zone, 2687-2817 x 2686-2814; its mahoganytree at
      * 2718,2710); burning mahogany there (Firemaking) completes it.
      */
+    /**
+     * Wilderness Elite: "Cut and burn some magic logs in the Resource Area." Step 1, magic logs
+     * cut in the Resource Area (3174-3196 x 3923-3945); Firemaking does step 2.
+     */
+    private fun ProtectedAccess.resourceAreaMagicStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.magic_logs.id || c.level != 0 || c.x !in 3174..3196 || c.z !in 3923..3945) return
+        val task = DiaryTask.WildernessMagicLogs
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
     private fun ProtectedAccess.apeMahoganyStep(logs: Int) {
         val c = player.coords
         if (logs != objs.mahogany_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
