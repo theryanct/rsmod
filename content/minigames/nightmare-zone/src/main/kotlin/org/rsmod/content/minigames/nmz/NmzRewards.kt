@@ -15,6 +15,7 @@ import org.rsmod.game.type.enums.EnumTypeList
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.inv.InvTypeList
+import org.rsmod.game.type.inv.UnpackedInvType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.util.UncheckedType
 import org.rsmod.plugin.scripts.PluginScript
@@ -73,8 +74,10 @@ constructor(
     }
 
     private fun ProtectedAccess.transmitPrices(player: Player) {
-        val exact = player.invMap.getOrPut(invTypes[NmzInvs.prices])
-        val thousands = player.invMap.getOrPut(invTypes[NmzInvs.prices_k])
+        // Both are Shared-scope cache invs (the cs2 reads 464 / 108): a transmitted shared inv must
+        // not already sit in invMap, so a reopen stops the old copy first (CI 48073617611).
+        val exact = freshShared(player, invTypes[NmzInvs.prices])
+        val thousands = freshShared(player, invTypes[NmzInvs.prices_k])
         fill(exact, resources)
         // The client prices slayer helm variants as the plain helm (param 385) and the recoil
         // ring of suffering at a fixed 725: they get no slot (23 entries, the inv's 23 slots).
@@ -82,6 +85,11 @@ constructor(
         fill(thousands, shown.mapNotNull { obj -> upgradeK(obj)?.let { obj to it } })
         invTransmit(exact)
         invTransmit(thousands)
+    }
+
+    private fun ProtectedAccess.freshShared(player: Player, type: UnpackedInvType): Inventory {
+        player.invMap[type]?.let { invStopTransmit(it) }
+        return Inventory.create(type)
     }
 
     @OptIn(UncheckedType::class)
