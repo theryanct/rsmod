@@ -39,6 +39,11 @@ public class AchievementDiaries @Inject constructor() {
             VarPlayerIntMapSetter.set(player, varp, value)
         }
         if (player.vars[region.started] == 0) VarPlayerIntMapSetter.set(player, region.started, 1)
+        // Wiki (Kandarin Elite sharks): "Completing or updating any other task in-between these
+        // steps will reset the progress for this task."
+        if (task != DiaryTask.KandarinFiveSharks && player.vars[DiaryTempVarps.kandarin_sharks] != 0) {
+            VarPlayerIntMapSetter.set(player, DiaryTempVarps.kandarin_sharks, 0)
+        }
         // OSRS game messages (the chat lines RuneLite's diary tracking reads).
         player.mes(
             "Well done! You have completed ${task.tier.article} ${task.tier.label} task in the " +
@@ -51,6 +56,33 @@ public class AchievementDiaries @Inject constructor() {
                     "${region.areaName} area. ${region.claimHint}"
             )
         }
+    }
+
+    /**
+     * Kandarin Elite "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets": a shark
+     * caught in Catherby. Progress is the temp varp kandarin_elite_sharks (not saved; Wiki: any
+     * other task completed in between resets it): caught in bits 0-2, cooked in bits 3-5.
+     */
+    public fun kandarinSharkCaught(player: Player) {
+        if (isDone(player, DiaryTask.KandarinFiveSharks)) return
+        val value = player.vars[DiaryTempVarps.kandarin_sharks]
+        val caught = value and 7
+        if (caught >= SHARKS) return
+        VarPlayerIntMapSetter.set(player, DiaryTempVarps.kandarin_sharks, (value and 7.inv()) or (caught + 1))
+    }
+
+    /** A shark cooked at the Catherby range with the cooking gauntlets worn, after five caught. */
+    public fun kandarinSharkCooked(player: Player) {
+        if (isDone(player, DiaryTask.KandarinFiveSharks)) return
+        val value = player.vars[DiaryTempVarps.kandarin_sharks]
+        if (value and 7 < SHARKS) return
+        val cooked = (value shr 3 and 7) + 1
+        if (cooked >= SHARKS) {
+            VarPlayerIntMapSetter.set(player, DiaryTempVarps.kandarin_sharks, 0)
+            complete(player, DiaryTask.KandarinFiveSharks)
+            return
+        }
+        VarPlayerIntMapSetter.set(player, DiaryTempVarps.kandarin_sharks, (value and 7) or (cooked shl 3))
     }
 
     /**
@@ -168,6 +200,9 @@ public class AchievementDiaries @Inject constructor() {
     }
 
     public companion object {
+        /** Kandarin Elite: sharks caught, then cooked. */
+        private const val SHARKS = 5
+
         private const val BITS = 32
         private const val COUNTER_BITS = 4
         private const val COUNTER_MASK = (1 shl COUNTER_BITS) - 1
@@ -623,6 +658,14 @@ public enum class DiaryTask(
     KandarinGraniteBody(DiaryRegion.Kandarin, DiaryTier.Hard, 34, "Purchase and equip a granite body from Barbarian Assault."),
     KandarinFancyStone(DiaryRegion.Kandarin, DiaryTier.Hard, 35, "Have the Seers' estate agent decorate your house with Fancy Stone."),
     KandarinAdamantSpear(DiaryRegion.Kandarin, DiaryTier.Hard, 36, "Smith an Adamant spear at Otto's Grotto."),
+    // Kandarin Elite (Wiki order; real bits KANDARIN_ACHIEVEMENT_DIARY2 5-11 = 37-43, Quest Helper KandarinElite).
+    KandarinBlackboard(DiaryRegion.Kandarin, DiaryTier.Elite, 37, "Read the Blackboard at Barbarian Assault after reaching level 5 in every role."),
+    KandarinDwarfWeed(DiaryRegion.Kandarin, DiaryTier.Elite, 38, "Pick some Dwarf weed from the herb patch at Catherby."),
+    KandarinFiveSharks(DiaryRegion.Kandarin, DiaryTier.Elite, 39, "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets."),
+    KandarinStaminaMix(DiaryRegion.Kandarin, DiaryTier.Elite, 40, "Mix a Stamina Mix on top of the Seers' Village bank."),
+    KandarinRuneHasta(DiaryRegion.Kandarin, DiaryTier.Elite, 41, "Smith a Rune Hasta at Otto's Grotto."),
+    KandarinPyreShip(DiaryRegion.Kandarin, DiaryTier.Elite, 42, "Construct a Pyre ship from Magic Logs."),
+    KandarinCatherbyTeleport(DiaryRegion.Kandarin, DiaryTier.Elite, 43, "Teleport to Catherby."),
     // Fremennik Easy (Wiki order; real bits 1-10 per Quest Helper FremennikEasy).
     FremennikTwitch(DiaryRegion.Fremennik, DiaryTier.Easy, 1, "Catch a Cerulean twitch."),
     FremennikBoots(DiaryRegion.Fremennik, DiaryTier.Easy, 2, "Change your boots at Yrsa's Shoe Store."),

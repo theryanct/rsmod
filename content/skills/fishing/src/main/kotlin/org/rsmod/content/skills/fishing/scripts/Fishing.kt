@@ -274,6 +274,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_mackerel && c.x in 2830..2866 && c.z in 3416..3440) {
                 diaries.complete(player, DiaryTask.KandarinMackerel)
             }
+            // Kandarin Elite: "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets."
+            // Step 1, five caught (Quest Helper KandarinElite's catherby zone, 2801-2864 x 3416-3457).
+            if (catch.fish == fishing_objs.raw_shark && c.level == 0 && c.x in 2801..2864 && c.z in 3416..3457) {
+                diaries.kandarinSharkCaught(player)
+            }
             // Ardougne Medium: "Catch any fish on the Fishing Platform." (authored bounds: the
             // platform, 2760-2800 x 3268-3300, surface).
             if (c.level == 0 && c.x in 2760..2800 && c.z in 3268..3300) {

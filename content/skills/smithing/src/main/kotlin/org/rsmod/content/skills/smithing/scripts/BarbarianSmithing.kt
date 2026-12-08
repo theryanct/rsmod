@@ -147,6 +147,10 @@ constructor(
         if (product.id == BarbarianSmithObjs.adamant_spear.id && c.level == 0 && c.x in 2495..2510 && c.z in 3478..3495) {
             diaries.complete(player, DiaryTask.KandarinAdamantSpear)
         }
+        // Kandarin Elite: "Smith a Rune Hasta at Otto's Grotto." (the same grotto bounds).
+        if (product.id == BarbarianSmithObjs.rune_hasta.id && c.level == 0 && c.x in 2495..2510 && c.z in 3478..3495) {
+            diaries.complete(player, DiaryTask.KandarinRuneHasta)
+        }
         val lesson =
             if (product.id == metal.spear().id) BarbarianSmithVarBits.smith_spear
             else BarbarianSmithVarBits.smith_hasta
