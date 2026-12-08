@@ -31,12 +31,17 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
+import org.rsmod.content.quests.tearsofguthix.TearsMinigame
+import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix.Companion.TEARS_OF_GUTHIX
+import org.rsmod.content.quests.tearsofguthix.TogLocs
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
@@ -45,6 +50,7 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -81,6 +87,8 @@ constructor(
     private val shops: Shops,
     private val spawns: TempSpawns,
     private val collision: CollisionFlagMap,
+    private val objTypes: ObjTypeList,
+    private val tears: TearsMinigame,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dttd") }
     private val mistagTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "mistag") }
@@ -88,6 +96,7 @@ constructor(
     private val johanhusTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "johanhus") }
     private val sigmundTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "sigmund") }
     private val hamGuardTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "ham_guard") }
+    private val jimmyTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "jimmy_the_chisel") }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
@@ -108,10 +117,16 @@ constructor(
         OpInterceptors.register(TourTalk())
         with(QuestTalk) {
             for (guard in DttdNpcs.ham_guards) {
-                register(npcTypes, guard, DTTD, wants = { zanikInHideout(player) }) { hamGuard(it) }
+                register(npcTypes, guard, DTTD, wants = { zanikInHideout(player) || state == ZANIK_KILLED }) { hamGuard(it) }
                 default(npcTypes, guard) { hamGuardStandard(it) }
             }
-            register(npcTypes, DttdNpcs.johanhus, DTTD, wants = { zanikInHideout(player) }) { hamJohanhus(it) }
+            register(npcTypes, DttdNpcs.johanhus, DTTD, wants = { zanikInHideout(player) || state == ZANIK_KILLED }) {
+                hamJohanhus(it)
+            }
+            register(npcTypes, DttdNpcs.jimmy, DTTD, wants = { state == ZANIK_KILLED }) {
+                runQuestSection(it, dialogue, "Talking to Jimmy the Chisel")
+            }
+            default(npcTypes, DttdNpcs.jimmy) { runQuestSection(it, jimmyTalk, "Standard dialogue") }
             register(npcTypes, DttdNpcs.sigmund_ham, DTTD, wants = { zanikInHideout(player) }) { hamSigmund(it) }
             default(npcTypes, DttdNpcs.zanik_follower_ham) { zanikTour(it) }
             // Their own Wiki transcripts when Zanik isn't with you (no other quest's default).
@@ -129,8 +144,26 @@ constructor(
         onLocOpLabel(locTypes, DttdLocs.trapdoor_closed, "Open") {
             mes("The trapdoor is locked.") // Authored (not Wiki).
         }
+        // Stage 6-8: the cell, Zanik's body, Juna and the tears.
+        onLocOpLabel(locTypes, DttdLocs.prison_door, "Pick-lock") { pickCell() }
+        onLocOpLabel(locTypes, DttdLocs.prison_door, "Open") {
+            mes("The door is locked.") // Authored (not Wiki).
+        }
+        onLocOpLabel(locTypes, DttdLocs.zanik_body, "Inspect") { inspectZanik() }
+        for (label in listOf("Drop", "Destroy")) {
+            if (objTypes[DttdObjs.dead_zanik].iop.any { it.equals(label, ignoreCase = true) }) {
+                onHeldOpLabel(objTypes, DttdObjs.dead_zanik, label) { runQuestSection(null, dialogue, "Attempting to drop Zanik's body") }
+            }
+        }
+        OpInterceptors.register(JunaTalk())
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
-        onPlayerLogin { if (wantsZanik(player)) player.timer(DttdTimers.tour, 1) }
+        onPlayerLogin {
+            if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
+            // Wiki: "If you for some reason die with Zanik, she will spawn again at the H.A.M hideout."
+            if (state == ZANIK_KILLED && player.vars[DttdVarbits.zanik_corpse] == 0 && invTotal(inv, DttdObjs.dead_zanik) == 0) {
+                VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_corpse, 1)
+            }
+        }
         onPlayerTimer(DttdTimers.tour) { tourTick() }
         // Using a robe piece on Zanik runs the same conversation as Talk-to (the hand-in).
         onOpNpcU(DttdNpcs.zanik_marked) { zanikCellar(it.npc) }
@@ -258,6 +291,17 @@ constructor(
                     resumeTour()
                 }
             }
+            state == ZANIK_STORY || state == MILL -> {
+                var go = false
+                val hooks = SimpleQuestHooks(options = mapOf("Let's go!" to { go = true }))
+                // The transcript's second "Talking to Zanik" headings (after her revival).
+                val section = if (state == ZANIK_STORY) "Talking to Zanik (2)" else "Talking to Zanik after dismissing her (2)"
+                runQuestSection(npc, dialogue, section, hooks)
+                if (go) {
+                    if (state == ZANIK_STORY) setState(MILL)
+                    resumeTour()
+                }
+            }
             else -> {
                 var resume = false
                 val hooks = SimpleQuestHooks(options = mapOf("Yes." to { resume = true }))
@@ -278,7 +322,8 @@ constructor(
 
     /** Zanik should be following [player] (the tour and the walk to the H.A.M. lair). */
     private fun wantsZanik(player: Player): Boolean =
-        player.questState(DTTD) in TOUR..STOREROOM && player.vars[DttdVarbits.zanik_in_cellar] == 0
+        (player.questState(DTTD) in TOUR..STOREROOM || player.questState(DTTD) == MILL) &&
+            player.vars[DttdVarbits.zanik_in_cellar] == 0
 
     private fun zanik(player: Player): Npc? = followers.active(player, ZANIK_KEY)
 
@@ -376,6 +421,7 @@ constructor(
             hideoutTick(here)
             return
         }
+        if (player.questState(DTTD) >= ZANIK_STORY) return
         if (player.questState(DTTD) == STOREROOM) {
             if (inStoreroom(here)) storeroomTick(here) else hideoutTick(here)
             return
@@ -412,7 +458,9 @@ constructor(
     /** A jump no walk or run makes in a tick, except the castle cellar ladder (same x, z +-6400). */
     private fun teleported(from: CoordGrid, to: CoordGrid): Boolean {
         if (from.chebyshevDistance(to) <= MAX_STEP) return false
-        val ladder = kotlin.math.abs(from.x - to.x) <= MAX_STEP && kotlin.math.abs(kotlin.math.abs(from.z - to.z) - 6400) <= MAX_STEP
+        // Ladders and trapdoors move a level's worth of z (6400) and a little x: the H.A.M.
+        // hideout's trapdoor lands 17 tiles west of it (3166,3251 -> 3149,9652).
+        val ladder = kotlin.math.abs(from.x - to.x) <= LADDER_DX && kotlin.math.abs(kotlin.math.abs(from.z - to.z) - 6400) <= MAX_STEP
         return !ladder
     }
 
@@ -429,6 +477,13 @@ constructor(
         }
         if (player.questState(DTTD) == STOREROOM) {
             zanikStoreroom(npc)
+            return
+        }
+        if (player.questState(DTTD) == MILL) {
+            var leave = false
+            val hooks = SimpleQuestHooks(options = mapOf("I need to do something else for a bit." to { leave = true }))
+            runQuestSection(npc, dialogue, "Talking to Zanik (2)", hooks)
+            if (leave) sendZanikToCellar()
             return
         }
         if (player.questState(DTTD) != TOUR) {
@@ -533,6 +588,12 @@ constructor(
         player.flag(DttdVarbits.ham_deacon) && player.flag(DttdVarbits.ham_johanhus)
 
     private suspend fun ProtectedAccess.hamGuard(npc: Npc) {
+        if (state == ZANIK_KILLED) {
+            val robed = wearsHam(player)
+            val hooks = SimpleQuestHooks(conditions = mapOf("If the player is in a HAM outfit:" to { robed }))
+            runQuestSection(npc, dialogue, "Talking to a HAM guard or member", hooks)
+            return
+        }
         player.setFlag(DttdVarbits.ham_civilians)
         runQuestSection(npc, dialogue, "Talking to HAM guard near the door", speakers = zanikHamSpeaker)
     }
@@ -552,6 +613,11 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.hamJohanhus(npc: Npc) {
+        if (state == ZANIK_KILLED) {
+            // The transcript's second "Talking to Johanhus Ulsbrecht" heading (after the cell).
+            runQuestSection(npc, dialogue, "Talking to Johanhus Ulsbrecht (2)")
+            return
+        }
         val hooks =
             SimpleQuestHooks(
                 options =
@@ -626,6 +692,7 @@ constructor(
     private suspend fun ProtectedAccess.enterStoreroom() {
         if (player.questState(DTTD) < STOREROOM) return
         telejump(STOREROOM_LANDING)
+        lastSeen.remove(player)
         if (player.questState(DTTD) != STOREROOM) return
         spawnGuards()
         zanik(player)?.let { it.teleport(collision, STOREROOM_LANDING) }
@@ -635,6 +702,7 @@ constructor(
     private fun ProtectedAccess.leaveStoreroom() {
         despawnGuards()
         telejump(TRAPDOOR.translate(0, 1))
+        lastSeen.remove(player)
         zanik(player)?.let { it.teleport(collision, TRAPDOOR.translate(0, 1)) }
         waiting.remove(player)
     }
@@ -799,9 +867,11 @@ constructor(
         waiting.remove(player)
         lastGuard3.remove(player)
         telejump(JAIL)
+        lastSeen.remove(player)
         zanik(player)?.let { it.teleport(collision, JAIL_OUTSIDE); it.mode = NpcMode.PlayerFollow }
         runQuestSection(zanik(player), dialogue, "Getting caught by the guards", speakers = zanikHamSpeaker)
         telejump(JAIL_OUTSIDE)
+        lastSeen.remove(player)
     }
 
     /** The meeting-room doors: listening once every guard is down (Quest Helper 2571,5204). */
@@ -824,14 +894,115 @@ constructor(
      * Caught listening: jailed, and Zanik (killed by Sigmund, Wiki) lies outside the hideout. The
      * next stage (6) picks up in the cell with Jimmy the Chisel.
      */
-    private fun ProtectedAccess.overheard() {
+    private suspend fun ProtectedAccess.overheard() {
         despawnGuards()
         followers.stop(player, ZANIK_KEY)
         waiting.remove(player)
         VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_corpse, 1)
         player.setQuestState(DTTD, ZANIK_KILLED)
         telejump(JAIL)
+        lastSeen.remove(player)
+        delay(2)
+        runQuestSection(null, dialogue, "A rude awakening")
     }
+
+    // ------------------------------------------------------------------ Zanik's body, Juna (6-8)
+
+    /** Wiki: "Pick the lock to escape." Either side of the cell door (prison door 3183,9611). */
+    private fun ProtectedAccess.pickCell() {
+        val inside = player.coords.x >= CELL_DOOR.x
+        mes("You pick the lock on the door.") // Authored (not Wiki).
+        telejump(if (inside) CELL_DOOR.translate(-1, 0) else CELL_DOOR)
+    }
+
+    private suspend fun ProtectedAccess.inspectZanik() {
+        if (state != ZANIK_KILLED || player.vars[DttdVarbits.zanik_corpse] == 0) return
+        val full = inv.isFull()
+        val hooks = SimpleQuestHooks(conditions = mapOf("If the player doesn't have free space" to { full }))
+        runQuestSection(null, dialogue, "Inspecting Zanik", hooks)
+        if (full || inv.isFull()) return
+        invAdd(inv, DttdObjs.dead_zanik, 1)
+        VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_corpse, 0)
+    }
+
+    private fun carriesZanik(player: Player): Boolean = player.inv.objs.any { it?.id == DttdObjs.dead_zanik.id }
+
+    private fun isJuna(loc: org.rsmod.game.loc.BoundLocInfo): Boolean =
+        loc.id == TogLocs.juna_1op.id || loc.id == TogLocs.juna_2ops.id
+
+    /** Juna's Talk-to while Zanik's body (6) or the tears (7) are with her. */
+    private inner class JunaTalk : OpInterceptors.LocOp {
+        override fun claims(player: Player, loc: org.rsmod.game.loc.BoundLocInfo, op: InteractionOp): Boolean {
+            if (op != InteractionOp.Op1 || !isJuna(loc)) return false
+            val state = player.questState(DTTD)
+            return (state == ZANIK_KILLED && carriesZanik(player)) || state == JUNA_TEARS
+        }
+
+        override suspend fun ProtectedAccess.run(loc: org.rsmod.game.loc.BoundLocInfo, op: InteractionOp) {
+            if (tears.isQuestRun(player)) {
+                var leave = false
+                val hooks = SimpleQuestHooks(options = mapOf("I want to get out now!" to { leave = true }))
+                runQuestSection(null, dialogue, "Trying to exit Tears of Guthix before collecting all the tears", hooks, speakers = junaSpeaker)
+                if (leave) tears.leaveEarly(this)
+                return
+            }
+            var ready = false
+            val handsFree = !tears.handsBusy(player)
+            val togDone = player.isQuestComplete(TEARS_OF_GUTHIX)
+            val hooks =
+                SimpleQuestHooks(
+                    conditions =
+                        mapOf(
+                            "If the Tears of Guthix quest hasn't been completed:" to { !togDone },
+                            "If the Tears of Guthix quest has been completed:" to { togDone },
+                            "If the player is wielding something in their hands:" to { !handsFree },
+                            "If the player's hands are free:" to { handsFree },
+                        ),
+                    options = mapOf("Yes." to { ready = true }),
+                    actions =
+                        mapOf(
+                            "You lay Zanik's corpse in front of Juna." to {
+                                if (invTotal(inv, DttdObjs.dead_zanik) > 0) {
+                                    invDel(inv, DttdObjs.dead_zanik, 1)
+                                    setState(JUNA_TEARS)
+                                }
+                            }
+                        ),
+                )
+            if (state == ZANIK_KILLED) {
+                runQuestSection(null, dialogue, "Talking to Juna about Zanik's fate", hooks, speakers = junaSpeaker)
+            } else {
+                runQuestSection(null, dialogue, "Talking to Juna before collecting the tears", hooks, speakers = junaSpeaker)
+                // The section ends on "Are you ready?" and a bare "above": her Yes/No menu.
+                val yes = choice2("Yes.", true, "No.", false)
+                runQuestBranch(null, dialogue, "Talking to Juna about Zanik's fate", if (yes) "Yes." else "No.", hooks, junaSpeaker)
+            }
+            if (ready && handsFree && state == JUNA_TEARS) tears.startQuestRun(this, TEARS_GOAL) { reviveZanik() }
+        }
+    }
+
+    private suspend fun ProtectedAccess.reviveZanik() {
+        if (state != JUNA_TEARS) return
+        runQuestSection(null, dialogue, "Upon collecting twenty tears", speakers = revivalSpeakers)
+        setState(ZANIK_STORY)
+        // Quest Helper (stage 8): "Talk to Zanik under the Lumbridge Castle."
+        VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_in_cellar, 1)
+    }
+
+    private val junaSpeaker: Map<String, NpcType>
+        get() = mapOf("Juna" to DttdNpcs.juna)
+
+    private val revivalSpeakers: Map<String, NpcType>
+        get() =
+            mapOf(
+                "Juna" to DttdNpcs.juna,
+                "Zanik" to DttdNpcs.zanik_follower,
+                "Sigmund" to DttdNpcs.sigmund_ham,
+                "Johanhus Ulsbrecht" to DttdNpcs.johanhus,
+                "HAM member" to DttdNpcs.ham_member,
+                "H.A.M. Deacon" to DttdNpcs.deacon,
+                "All" to DttdNpcs.deacon,
+            )
 
     companion object {
         const val STARTED = 1
@@ -840,6 +1011,12 @@ constructor(
         const val TOLD_MARK = 4
         const val STOREROOM = 5
         const val ZANIK_KILLED = 6
+        const val JUNA_TEARS = 7
+        const val ZANIK_STORY = 8
+        const val MILL = 9
+        const val TEARS_GOAL = 20
+        /** Jimmy the Chisel's cell door (favour_prisondoor, a west-edge wall at 3183,9611). */
+        val CELL_DOOR = CoordGrid(3183, 9611, 0)
         const val AGILITY_LEVEL = 23
         const val GUARD_LIFETIME = Int.MAX_VALUE - 1
 
@@ -878,6 +1055,7 @@ constructor(
         const val NEAR = 8
         const val GOBLIN_RANGE = 6
         const val MAX_STEP = 12
+        const val LADDER_DX = 24
         const val UNDERGROUND_Z = 6400
 
         /** Zanik's random chatter: (flag, before it, after it), from Transcript "Talking to Zanik". */
@@ -938,6 +1116,9 @@ internal object DttdNpcs : NpcReferences() {
     val ham_guards = listOf(find("favour_guard_male_no_beard"), find("favour_guard_male_bearded"), find("favour_guard_long_beard"))
     val johanhus = find("favour_johanhus_ulsbrecht")
     val sigmund_ham = find("lost_tribe_sigmund_ham_there")
+    val jimmy = find("favour_jimmy")
+    val deacon = find("favour_deacon")
+    val ham_member = find("favour_male_ham_civilian")
     val stealth_guards =
         listOf(
             find("dttd_ham_guard_1"),
@@ -953,6 +1134,9 @@ internal object DttdLocs : LocReferences() {
     val trapdoor_open = find("dttd_ham_trapdoor_open")
     val storeroom_ladder = find("dttd_ladder_up_out_of_ham_storerooms")
     val crack = find("dttd_cave_walls_cracked")
+    val prison_door = find("favour_prisondoor")
+    /** `dttd_zanik_corpse` (3161,3245) shows this on `dttd_zanik_corpse` = 1. */
+    val zanik_body = find("dttd_zanik_dead_body")
 }
 
 internal object DttdObjs : ObjReferences() {
@@ -960,6 +1144,7 @@ internal object DttdObjs : ObjReferences() {
     val silver_ore = find("silver_ore")
     val coins = find("coins")
     val bone_dagger = find("dttd_bone_dagger")
+    val dead_zanik = find("dttd_dead_zanik")
     val ham_set: List<ObjType> =
         listOf(
             find("ham_shirt"),
