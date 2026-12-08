@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.output.mes
@@ -39,7 +40,9 @@ import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.GEAR
 import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.PERFORMED_AGAIN
 import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.PERFORM_AGAIN
 import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.REPORTED_AGAIN
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.SHIELD
 import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.SPY_AGAIN
+import org.rsmod.content.quests.fremennikisles.FremennikIslesTax.Companion.TROLLS
 import org.rsmod.content.quests.fremenniktrials.fremennikName
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
@@ -48,6 +51,7 @@ import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.zone.ZoneKey
@@ -579,6 +583,10 @@ constructor(
     private fun ProtectedAccess.ropes(): Int = invTotal(inv, FrisNeitObjs.rope)
 
     private suspend fun ProtectedAccess.talkMawnisTasks(npc: Npc) {
+        if (state >= GEAR && hasYakHide()) {
+            cure(npc)
+            return
+        }
         when (state) {
             MAWNIS_OFFER -> introduce(npc)
             in ROPE_ASKED until LOGS_ASKED -> deliverRope(npc)
@@ -603,6 +611,8 @@ constructor(
             in BRIDGES_DONE until DECREE ->
                 runQuestSection(npc, dialogue, "Talking to Mawnis Burowgar (3)", plainHooks(), hall)
             DECREE -> deliverDecree(npc)
+            GEAR -> armourTalk(npc)
+            SHIELD -> shieldTalk(npc)
             in DECREE_GIVEN until COMPLETE ->
                 runQuestSection(npc, dialogue, "Talking to Mawnis again (2)", plainHooks(), hall)
             else -> runQuestSection(npc, dialogue, "Talking to Mawnis again", plainHooks(), hall)
@@ -610,6 +620,101 @@ constructor(
     }
 
     private fun ProtectedAccess.plainHooks() = SimpleQuestHooks(rewrites = { rewrite(it) })
+
+    /* The champion's gear (280-300) */
+
+    private fun ProtectedAccess.hasYakHide(): Boolean = invTotal(inv, FrisNeitObjs.yak_hide) > 0
+
+    private fun ProtectedAccess.carries(obj: ObjType): Boolean =
+        invTotal(inv, obj) + invTotal(worn, obj) > 0
+
+    /**
+     * "Talking with Thakkrad or Maris with yak-hide": 5 coins a hide (Wiki "Cured yak-hide"), all
+     * or one. From 280 on, and after the quest.
+     */
+    private suspend fun ProtectedAccess.cure(npc: Npc) {
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player doesn't have enough money for all hides:" to
+                            {
+                                invTotal(inv, objs.coins) <
+                                    CURE_PRICE * invTotal(inv, FrisNeitObjs.yak_hide)
+                            }
+                    ),
+                options =
+                    mapOf(
+                        "Cure all my hides." to
+                            suspend { cureHides(invTotal(inv, FrisNeitObjs.yak_hide)) },
+                        "Cure one hide." to suspend { cureHides(1) },
+                    ),
+                rewrites = { rewrite(it) },
+            )
+        runQuestSection(npc, dialogue, "Talking with Thakkrad or Maris with yak-hide", hooks, hall)
+    }
+
+    private fun ProtectedAccess.cureHides(count: Int) {
+        val n =
+            minOf(
+                count,
+                invTotal(inv, FrisNeitObjs.yak_hide),
+                invTotal(inv, objs.coins) / CURE_PRICE,
+            )
+        if (n <= 0) return
+        if (invDel(inv, objs.coins, n * CURE_PRICE).failure) return
+        if (invDel(inv, FrisNeitObjs.yak_hide, n).failure) {
+            invAdd(inv, objs.coins, n * CURE_PRICE)
+            return
+        }
+        invAdd(inv, FrisNeitObjs.yak_hide_cured, n)
+    }
+
+    /**
+     * 280: one piece of yak-hide armour -> a reminder; both (carried or worn) -> the shield (290).
+     */
+    private suspend fun ProtectedAccess.armourTalk(npc: Npc) {
+        val body = carries(FrisNeitObjs.yak_body)
+        val legs = carries(FrisNeitObjs.yak_legs)
+        when {
+            body && legs -> {
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Mawnis after making a full set of yak-hide",
+                    plainHooks(),
+                    hall,
+                )
+                if (state == GEAR) setState(SHIELD)
+            }
+            body || legs ->
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Mawnis after having made one piece of yak-hide armour",
+                    plainHooks(),
+                    hall,
+                )
+            else ->
+                runQuestSection(npc, dialogue, "Talking to Mawnis again (2)", plainHooks(), hall)
+        }
+    }
+
+    /** 290: with the Neitiznot shield (carried or worn), the oaths -> 300. */
+    private suspend fun ProtectedAccess.shieldTalk(npc: Npc) {
+        if (!carries(FrisNeitObjs.shield)) {
+            runQuestSection(
+                npc,
+                dialogue,
+                "Talking to Mawnis before making the shield",
+                plainHooks(),
+                hall,
+            )
+            return
+        }
+        runQuestSection(npc, dialogue, "Talking to Mawnis (4)", plainHooks(), hall)
+        if (state == SHIELD) setState(TROLLS)
+    }
 
     /**
      * 270: "Talking to Mawnis Burowgar" with the King's decree (carried): handed over (275), then
@@ -710,7 +815,10 @@ constructor(
         // speaker's greeting is said here and the group goes on to the items check.
         startDialogue(npc) {
             if (fromThakkrad) {
-                chatNpc(quiz, "Hello again, do you have the eight split logs that I asked you to make?")
+                chatNpc(
+                    quiz,
+                    "Hello again, do you have the eight split logs that I asked you to make?",
+                )
             } else {
                 chatNpc(
                     quiz,
@@ -766,8 +874,14 @@ constructor(
             deliverLogs(npc, fromThakkrad = true)
             return
         }
+        if (thakkrad && state >= GEAR && hasYakHide()) {
+            cure(npc)
+            return
+        }
         val section =
             when {
+                state >= TROLLS && state < COMPLETE ->
+                    if (thakkrad) "Talking to Thakkrad (5)" else "Talking to Fridleif (4)"
                 state >= DECREE_GIVEN ->
                     if (thakkrad) "Talking to Thakkrad (4)" else "Talking to Fridleif (3)"
                 state >= SPY_AGAIN ->
@@ -832,6 +946,9 @@ constructor(
 
         /** Wiki: "Slug rewards you with 2,500 coins." */
         const val REPORT_REWARD = 2500
+
+        /** Wiki "Cured yak-hide": Thakkrad cures a hide for 5 coins. */
+        const val CURE_PRICE = 5
 
         /* The performance's pace (authored: the Wiki gives none). */
         const val ROUNDS = 10
@@ -956,6 +1073,11 @@ internal object FrisNeitObjs : ObjReferences() {
     val rope = find("rope")
     val cert_rope = find("cert_rope")
     val split_log = find("arctic_pine_split")
+    val yak_hide = find("yak_hide")
+    val yak_hide_cured = find("yak_hide_cured")
+    val yak_body = find("yak_hide_armour_body")
+    val yak_legs = find("yak_hide_armour_greaves")
+    val shield = find("fremmenik_round_shield")
 }
 
 internal object FrisJesterInterfaces : InterfaceReferences() {

@@ -325,6 +325,39 @@ class FremennikIslesPlaythroughTest {
     }
 
     @Test
+    fun GameTestState.`yak-hide cured, the armour shown, the shield made and the oaths sworn`() =
+        isles {
+            forceState(Stage.GEAR)
+            give("yak_hide", 3)
+            give("coins", 15)
+            talk(
+                "fris_r_engineer",
+                at = THAKKRAD,
+                options = listOf("Cure my yak-hide, please.", "Cure all my hides."),
+            )
+            expectCarrying("yak_hide_cured", 3)
+            expectNotCarrying("yak_hide")
+            expectNotCarrying("coins")
+            give("yak_hide_armour_body")
+            talk("fris_r_burgher", at = MAWNIS)
+            expectState(Stage.GEAR)
+            give("yak_hide_armour_greaves")
+            talk("fris_r_burgher", at = MAWNIS)
+            expectState(Stage.SHIELD)
+            setLevel("woodcutting", 56)
+            give("hammer")
+            give("arctic_pine_log", 2)
+            give("rope")
+            give("nails_bronze")
+            useOnLoc("rope", "iznot_shield_stump", near = STUMP, expectDialogue = true)
+            idle(5)
+            expectCarrying("fremmenik_round_shield")
+            expectNotCarrying("arctic_pine_log")
+            talk("fris_r_burgher", at = MAWNIS)
+            expectState(Stage.TROLLS)
+        }
+
+    @Test
     fun GameTestState.`a lost decree is written out again`() = isles {
         forceState(Stage.DECREE)
         talk("fris_r_king", at = KING)
@@ -380,4 +413,6 @@ private object Stage {
     const val REPORTED_AGAIN = 260
     const val DECREE = 270
     const val GEAR = 280
+    const val SHIELD = 290
+    const val TROLLS = 300
 }

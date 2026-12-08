@@ -8,6 +8,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.stat.woodcuttingLvl
+import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.tools.hasToolOf
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
@@ -17,6 +18,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
@@ -75,7 +77,9 @@ constructor(
         }
         for (end in FrisBridgeLocs.runite) onOpLoc1(end) { crossRunite(it.loc) }
         onOpLoc1(FrisBridgeLocs.stump) { split() }
-        onOpLocU(FrisBridgeLocs.stump, FrisBridgeObjs.arctic_log) { split() }
+        onOpLocU(FrisBridgeLocs.stump, FrisBridgeObjs.rope) { makeShield() }
+        onOpLocU(FrisBridgeLocs.stump, FrisBridgeObjs.nails) { makeShield() }
+        onOpLocU(FrisBridgeLocs.stump, FrisBridgeObjs.arctic_log) { logsOnStump() }
     }
 
     /* Crossing */
@@ -179,6 +183,62 @@ constructor(
 
     /* The woodcutting stump */
 
+    /**
+     * Logs on the stump: the Neitiznot shield once Mawnis has asked for it (290+) and the materials
+     * are carried, otherwise splitting; both possible -> a choice.
+     */
+    private suspend fun ProtectedAccess.logsOnStump() {
+        if (!hasShieldMaterials()) {
+            split()
+            return
+        }
+        var pick = 0
+        startDialogue { pick = choice2("Make a Neitiznot shield.", 1, "Split the logs.", 2) }
+        when (pick) {
+            1 -> makeShield()
+            2 -> split()
+        }
+    }
+
+    private fun ProtectedAccess.hasShieldMaterials(): Boolean =
+        player.questState(FREMENNIK_ISLES) >= SHIELD_STAGE &&
+            invTotal(inv, FrisBridgeObjs.arctic_log) >= SHIELD_LOGS &&
+            invTotal(inv, FrisBridgeObjs.rope) > 0 &&
+            invTotal(inv, FrisBridgeObjs.nails) > 0
+
+    /**
+     * Wiki "Neitiznot shield": two arctic pine logs, rope, a bronze nail and a hammer at the
+     * woodcutting stump; 56 Woodcutting (boostable), 34 Crafting xp, 3 ticks.
+     */
+    private suspend fun ProtectedAccess.makeShield() {
+        if (player.questState(FREMENNIK_ISLES) < SHIELD_STAGE) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (player.woodcuttingLvl < SPLIT_LEVEL) {
+            mes("You need a Woodcutting level of 56 to make a Neitiznot shield.") // Authored.
+            return
+        }
+        if (!player.hasTool(FrisBridgeObjs.hammer)) {
+            mes("You need a hammer to make a Neitiznot shield.") // Authored (not Wiki).
+            return
+        }
+        if (!hasShieldMaterials()) {
+            // Authored (not Wiki): Thakkrad's list.
+            mes("You need two arctic pine logs, a rope and some bronze nails to make a shield.")
+            return
+        }
+        anim(FrisBridgeSeqs.hammer)
+        delay(SHIELD_TICKS)
+        if (!hasShieldMaterials()) return
+        invDel(inv, FrisBridgeObjs.arctic_log, SHIELD_LOGS)
+        invDel(inv, FrisBridgeObjs.rope, 1)
+        invDel(inv, FrisBridgeObjs.nails, 1)
+        invAdd(inv, FrisBridgeObjs.shield, 1)
+        statAdvance(stats.crafting, SHIELD_XP * xpMods.get(player, stats.crafting))
+        mesbox("You make a Neitiznot shield.")
+    }
+
     private suspend fun ProtectedAccess.split() {
         if (invTotal(inv, FrisBridgeObjs.arctic_log) == 0) {
             mes("You need some arctic pine logs to split.") // Authored (not Wiki).
@@ -205,6 +265,11 @@ constructor(
     companion object {
         /* Quest Helper stage values. */
         const val REPAIRING = 140
+        /** Mawnis has asked for the Neitiznot shield (FremennikIslesTax.SHIELD). */
+        const val SHIELD_STAGE = 290
+        const val SHIELD_LOGS = 2
+        const val SHIELD_TICKS = 3
+        const val SHIELD_XP = 34.0
         const val BRIDGES_REPAIRED = 150
 
         /** Wiki: "Each bridge only needs one repair, and level 20 Construction." */
@@ -248,9 +313,16 @@ internal object FrisBridgeObjs : ObjReferences() {
     val rope = find("rope")
     val arctic_log = find("arctic_pine_log")
     val split_log = find("arctic_pine_split")
+    val nails = find("nails_bronze")
+    val hammer = find("hammer")
+    val shield = find("fremmenik_round_shield")
 }
 
 internal object FrisBridgeVarBits : VarBitReferences() {
     val b3 = find("fris_m_b3")
     val b4 = find("fris_m_b4")
+}
+
+internal object FrisBridgeSeqs : SeqReferences() {
+    val hammer = find("human_smithing")
 }

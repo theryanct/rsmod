@@ -577,6 +577,10 @@ internal class FremennikIslesTax(
         const val DECREE_GIVEN = 275
         /** Mawnis has the decree: the champion's gear (yak-hide armour, shield) is next. */
         const val GEAR = 280
+        /** The yak-hide armour shown to Mawnis: the Neitiznot shield is next. */
+        const val SHIELD = 290
+        /** Sworn in as Champion of Neitiznot: the troll caves are next. */
+        const val TROLLS = 300
 
         const val BEARD_TAX = 1000
         /** Wiki: "The tax bag now contains 29,000 coins." */
