@@ -6063,6 +6063,11 @@ coords = '0_41_41_44_34'
 npc = '100_jubbly_multi_boat_feldip'
 coords = '0_41_46_30_20'
 
+# Rantz by the large tree (Recipe for Disaster: Skrach; Quest Helper 2649,2964)
+[[spawn]]
+npc = '100_rantz_multi_npc'
+coords = '0_41_46_25_20'
+
 # Bugs
 [[spawn]]
 npc = 'bugs'

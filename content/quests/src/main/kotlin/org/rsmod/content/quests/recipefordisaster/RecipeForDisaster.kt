@@ -315,7 +315,7 @@ class RfdStatues @Inject constructor(private val npcTypes: NpcTypeList) {
                 Triple({ RfdLocs.statue_pirate }, "pirate/rfd_pirate_pete", "Inspecting Pirate Pete"),
                 Triple({ RfdLocs.statue_guide }, "guide/rfd_lumbridge_guide", "Inspecting the Lumbridge Guide"),
                 Triple({ RfdLocs.statue_dave }, "dave/rfd_evil_dave", "Inspecting Evil Dave"),
-                Triple({ RfdLocs.statue_skrach }, "rfd_skrach", "Inspecting Skrach Uglogwee"),
+                Triple({ RfdLocs.statue_skrach }, "ogre/rfd_skrach", "Inspecting Skrach Uglogwee"),
                 Triple({ RfdLocs.statue_amik }, "rfd_sir_amik", "Inspecting Sir Amik Varze"),
                 Triple({ RfdLocs.statue_awowogei }, "rfd_awowogei", "Inspecting King Awowogei"),
             )
