@@ -185,6 +185,8 @@ constructor(
         if (course.key == "alkharid") diaries.complete(player, DiaryTask.LumbAlKharidRooftop)
         // Morytania Medium: "Complete a lap of the Canifis agility course."
         if (course.key == "canifis") diaries.complete(player, DiaryTask.MorytaniaCanifisAgility)
+        // Desert Hard: "Complete a lap of the Pollnivneach agility course."
+        if (course.key == "pollnivneach") diaries.complete(player, DiaryTask.DesertPollnivneachRooftop)
         // Kourend & Kebos Easy: "Do a lap of either tier of the Shayzien Agility Course." (basic
         // tier built; the advanced tier isn't).
         if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)

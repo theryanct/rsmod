@@ -14,6 +14,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -35,7 +36,7 @@ constructor(
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val jarr by lazy {
-        DiaryTaskmaster(diaries, JARR, DesertObjs.amulet_1, DesertObjs.easy_lamp, higherTiers = listOf(mediumClaim))
+        DiaryTaskmaster(diaries, JARR, DesertObjs.amulet_1, DesertObjs.easy_lamp, higherTiers = listOf(mediumClaim, hardClaim))
     }
 
     /** Transcript:Jarr, "Medium tasks completed". */
@@ -53,6 +54,25 @@ constructor(
         )
     }
 
+    /** Transcript:Jarr, "Hard tasks completed". */
+    private val hardClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Hard,
+            reward = DesertObjs.amulet_3,
+            lamp = DesertObjs.hard_lamp,
+            claimAsk = "I've completed all of the hard tasks in my Desert achievement diary!",
+            // Authored (not Wiki): the transcript has {{tmissing}} here (as for Medium).
+            previousIncomplete =
+                "You need to complete all of the easy and medium tasks too before I can reward you for the more difficult sets.",
+            claimed =
+                listOf(
+                    "I've upgraded your Desert amulet for you. You can now charge a Pharaoh's sceptre with 50 charges, you can adjust your Camulet to teleport you above the temple and the Nardah herbalist will create unfinished",
+                    "potions for you.",
+                    "All rides on a magic carpet are now free and you'll receive extra Agility experience from the Pollnivneach rooftop course.",
+                ),
+        )
+    }
+
     override fun ScriptContext.startup() {
         with(QuestTalk) { default(npcTypes, DesertNpcs.jarr) { with(jarr) { talk(it) } } }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
@@ -64,6 +84,14 @@ constructor(
         if (DesertNpcs.vultures.any { it.id == npc.id }) diaries.complete(hero, DiaryTask.DesertVulture)
         // Desert Medium: "Slay a desert lizard." (the three large lizard forms, Wiki "Desert lizard").
         if (DesertNpcs.desert_lizards.any { it.id == npc.id }) diaries.complete(hero, DiaryTask.DesertLizard)
+        // Desert Hard: "Kill the Kalphite Queen." Only the airborne form's death is a kill (the crawling
+        // form transmogs instead of dying), so either type id here is the finished fight.
+        if (npc.id in DesertNpcs.kalphite_queen) diaries.complete(hero, DiaryTask.DesertKalphiteQueen)
+        // Desert Hard: "Slay a Dust Devil in the desert cave with a Slayer helmet equipped." (Quest
+        // Helper's smoke zone; any Slayer helmet or recolour, imbued or not).
+        if (npc.id == DesertNpcs.dust_devil.id && inSmokeDungeon(npc.coords) && wearsSlayerHelm(hero)) {
+            diaries.complete(hero, DiaryTask.DesertDustDevil)
+        }
     }
 
     private fun taken(player: Player, obj: Int, at: CoordGrid) {
@@ -75,6 +103,13 @@ constructor(
 
     private companion object {
         fun inHive(c: CoordGrid): Boolean = c.level == 2 && c.x in 3454..3520 && c.z in 9473..9531
+
+        fun inSmokeDungeon(c: CoordGrid): Boolean = c.level == 0 && c.x in 3166..3332 && c.z in 9344..9408
+
+        fun wearsSlayerHelm(player: Player): Boolean {
+            val hat = player.worn[Wearpos.Hat.slot] ?: return false
+            return hat.id in DesertObjs.slayer_helms
+        }
 
         val JARR =
             TaskmasterText(
@@ -143,6 +178,10 @@ constructor(
 internal object DesertNpcs : NpcReferences() {
     val jarr = find("jarr_desert_diary")
     val vultures = listOf(find("rag_vulture"), find("rag_vulture_flying"))
+    private val kq_crawling = find("kalphite_queen")
+    private val kq_airborne = find("kalphite_flyingqueen")
+    val kalphite_queen: Set<Int> by lazy { setOf(kq_crawling.id, kq_airborne.id) }
+    val dust_devil = find("slayer_dustdevil")
     val desert_lizards =
         listOf(find("slayer_lizard_large1_green"), find("slayer_lizard_large2_sandy"), find("slayer_lizard_large3_sandy"))
 }
@@ -152,5 +191,11 @@ internal object DesertObjs : ObjReferences() {
     val easy_lamp = find("diary_easy_lamp")
     val amulet_2 = find("desert_amulet_medium")
     val medium_lamp = find("diary_med_lamp")
+    val amulet_3 = find("desert_amulet_hard")
+    val hard_lamp = find("diary_hard_lamp")
     val potato_cactus = find("cactus_potato")
+    private val helm_variants =
+        listOf("", "_black", "_green", "_red", "_purple", "_turquoise", "_hydra", "_twisted", "_jad", "_verzik", "_zuk", "_araxyte", "_hooded")
+    private val helms = helm_variants.flatMap { listOf(find("slayer_helm$it"), find("slayer_helm_i$it")) }
+    val slayer_helms: Set<Int> by lazy { helms.map { it.id }.toSet() }
 }
