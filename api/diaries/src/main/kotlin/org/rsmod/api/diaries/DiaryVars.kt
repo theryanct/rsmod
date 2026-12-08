@@ -52,6 +52,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val ardougne_hard_count = find("ardougne_hard_count")
     val ardougne_hard_complete = find("ardougne_diary_hard_complete")
     val ardougne_hard_reward = find("ardougne_hard_reward")
+    val ardougne_elite_count = find("ardougne_elite_count")
+    val ardougne_elite_complete = find("ardougne_diary_elite_complete")
+    val ardougne_elite_reward = find("ardougne_elite_reward")
     val lumbridge_started = find("started_lumbridge_diary")
     val lumbridge_easy_count = find("lumbridge_easy_count")
     val lumbridge_easy_complete = find("lumbridge_diary_easy_complete")
@@ -303,6 +306,12 @@ internal object DiaryVars {
                             DiaryVarBits.ardougne_hard_count,
                             DiaryVarBits.ardougne_hard_complete,
                             DiaryVarBits.ardougne_hard_reward,
+                        ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.ardougne_elite_count,
+                            DiaryVarBits.ardougne_elite_complete,
+                            DiaryVarBits.ardougne_elite_reward,
                         ),
                 ),
             DiaryRegion.Varrock to
