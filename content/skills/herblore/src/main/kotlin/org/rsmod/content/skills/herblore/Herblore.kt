@@ -235,6 +235,12 @@ constructor(
             statAdvance(stats.herblore, recipe.xp * xpMods.get(player, stats.herblore))
         }
         spam("You put the ingredients in the vial and make ${name.lowercase()}.")
+        // Desert Medium: "Create a combat potion in the desert." (Quest Helper DesertMedium's desert
+        // zone, 3127-3519 x 2749-3115).
+        val desertAt = player.coords
+        if (recipe.product == "3dosecombat" && desertAt.level == 0 && desertAt.x in 3127..3519 && desertAt.z in 2749..3115) {
+            diaries.complete(player, DiaryTask.DesertCombatPotion)
+        }
         // Kourend & Kebos Easy: "Create a Strength potion in the Lovakengj Pub." (The Deeper Lode,
         // Quest Helper's zone 1562-1569 x 3752-3765).
         val at = player.coords
