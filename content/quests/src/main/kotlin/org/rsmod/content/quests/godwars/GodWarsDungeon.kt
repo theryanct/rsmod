@@ -362,7 +362,8 @@ constructor(
         /* Landing tiles: beside each loc on the walkable side (cache map; the Wiki gives no tiles). */
         public val BOULDER: CoordGrid = CoordGrid(2898, 3716, 0)
         public val BOULDER_SOUTH: CoordGrid = CoordGrid(2898, 3715, 0)
-        public val BOULDER_NORTH: CoordGrid = CoordGrid(2898, 3717, 0)
+        /* North of the boulder's 3-tile footprint (z 3716-3718); 3717 was inside it (strict walk test). */
+        public val BOULDER_NORTH: CoordGrid = CoordGrid(2898, 3719, 0)
         public val CRACK_SOUTH: CoordGrid = CoordGrid(2900, 3713, 0)
         public val CRACK_SOUTH_LAND: CoordGrid = CoordGrid(2899, 3713, 0)
         public val CRACK_NORTH_LAND: CoordGrid = CoordGrid(2904, 3720, 0)

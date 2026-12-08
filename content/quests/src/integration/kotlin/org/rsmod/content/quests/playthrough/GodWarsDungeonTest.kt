@@ -93,10 +93,10 @@ class GodWarsDungeonTest {
                 wear("xbows_grapple_tip_bolt_mithril_rope")
                 // Bandos: the gong door (70 Strength + hammer), then Graardor's door, no kill count.
                 standAt(BANDOS_OUTSIDE, teleport = true)
-                locOp("godwars_icecave_bandos_door", "Open", near = BANDOS_DOOR, radius = 1)
+                locOp("godwars_icecave_bandos_door", "Open", near = BANDOS_DOOR, radius = 1, from = BANDOS_OUTSIDE)
                 expectNear(BANDOS_INSIDE, radius = 0)
                 standAt(BANDOS_CHAMBER_OUT, teleport = true)
-                locOp("godwars_dungeon_door_bandos", "Open", near = BANDOS_CHAMBER_DOOR, radius = 1)
+                locOp("godwars_dungeon_door_bandos", "Open", near = BANDOS_CHAMBER_DOOR, radius = 1, from = BANDOS_CHAMBER_OUT)
                 expectNear(BANDOS_CHAMBER_IN, radius = 0)
                 locOp("godwars_dungeon_bandos_altar01", "Teleport", near = BANDOS_ALTAR, radius = 2)
                 expectNear(BANDOS_CHAMBER_OUT, radius = 0)
@@ -106,18 +106,18 @@ class GodWarsDungeonTest {
                 expectNear(EYRIE_INSIDE, radius = 0)
                 // Saradomin: tie both ropes, climb down both rocks.
                 standAt(ROCK1_TOP, teleport = true)
-                locOp("godwars_rock_rope_multi1", "Tie-rope", near = ROCK1, radius = 1)
+                locOp("godwars_rock_rope_multi1", "Tie-rope", near = ROCK1, radius = 1, from = ROCK1_TOP)
                 expectVarbit("godwars_saradomin_rope1", 1)
-                locOp("godwars_rock_rope_multi1", "Climb-down", near = ROCK1, radius = 1)
+                locOp("godwars_rock_rope_multi1", "Climb-down", near = ROCK1, radius = 1, from = ROCK1_TOP)
                 expectNear(ROCK1_BOTTOM, radius = 0)
                 standAt(ROCK2_TOP, teleport = true)
-                locOp("godwars_rock_rope_multi2", "Tie-rope", near = ROCK2, radius = 1)
-                locOp("godwars_rock_rope_multi2", "Climb-down", near = ROCK2, radius = 1)
+                locOp("godwars_rock_rope_multi2", "Tie-rope", near = ROCK2, radius = 1, from = ROCK2_TOP)
+                locOp("godwars_rock_rope_multi2", "Climb-down", near = ROCK2, radius = 1, from = ROCK2_TOP)
                 expectNear(ROCK2_BOTTOM, radius = 0)
                 expectNotCarrying("rope")
                 // Zamorak: the ice bridge drains prayer.
                 standAt(MAIN_BANK, teleport = true)
-                locOp("godwars_bridge_clickzone", "Climb-off", near = BRIDGE_SOUTH, radius = 1)
+                locOp("godwars_bridge_clickzone", "Climb-off", near = BRIDGE_SOUTH, radius = 1, from = MAIN_BANK)
                 expectNear(ZAMORAK_BANK, radius = 0)
                 expectMessage("Dripping, you climb out of the water.")
             }
@@ -131,7 +131,7 @@ class GodWarsDungeonTest {
                 setLevel("strength", 69)
                 give("hammer")
                 standAt(BANDOS_OUTSIDE, teleport = true)
-                locOp("godwars_icecave_bandos_door", "Open", near = BANDOS_DOOR, radius = 1)
+                locOp("godwars_icecave_bandos_door", "Open", near = BANDOS_DOOR, radius = 1, from = BANDOS_OUTSIDE)
                 expectNear(BANDOS_OUTSIDE, radius = 0)
             }
         )
@@ -148,11 +148,13 @@ class GodWarsDungeonTest {
                 give("bandos_chestplate")
                 wear("bandos_chestplate")
                 server("bandos item: bandos followers leave the player alone, zamorak's don't") { player ->
-                    check(NpcHuntRules.vetoed(npcId("godwars_spiritual_bandos_warrior"), player))
-                    check(NpcHuntRules.vetoed(npcId("godwars_ancient_ork1"), player))
-                    check(!NpcHuntRules.vetoed(npcId("godwars_spiritual_zamorak_warrior"), player))
+                    val warrior = npcId("godwars_spiritual_bandos_warrior")
+                    val why = "worn=${GodWarsTolerance.wornCount(player, "bandos")} god(warrior $warrior)=${GodWarsTolerance.godOf(warrior)}"
+                    check(GodWarsTolerance.wornCount(player, "bandos") == 1) { "chestplate not counted: $why" }
+                    check(NpcHuntRules.vetoed(warrior, player)) { "bandos spiritual warrior still hunts: $why" }
+                    check(NpcHuntRules.vetoed(npcId("godwars_ancient_ork1"), player)) { "ork still hunts: $why" }
+                    check(!NpcHuntRules.vetoed(npcId("godwars_spiritual_zamorak_warrior"), player)) { "zamorak's vetoed too: $why" }
                     check(!NpcHuntRules.vetoed(npcId("godwars_bandos_avatar"), player)) { "the general stays aggressive" }
-                    check(GodWarsTolerance.wornCount(player, "bandos") == 1)
                 }
             }
         )

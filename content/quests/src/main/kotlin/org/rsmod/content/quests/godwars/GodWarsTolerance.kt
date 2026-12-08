@@ -22,12 +22,14 @@ public object GodWarsTolerance {
     @Volatile private var items: Map<String, Set<Int>> = emptyMap()
     /** Npc type id -> god. */
     @Volatile private var followers: Map<Int, String> = emptyMap()
-    @Volatile private var registered = false
 
     private val veto = NpcHuntRules.HuntVeto { typeId, player ->
         val god = followers[typeId]
         god != null && wornCount(player, god) > 0
     }
+
+    /** The god whose followers include npc type [typeId], or null (tests). */
+    public fun godOf(typeId: Int): String? = followers[typeId]
 
     /** How many of [player]'s worn items belong to [god] (the altars' prayer bonus). */
     public fun wornCount(player: Player, god: String): Int {
@@ -37,9 +39,8 @@ public object GodWarsTolerance {
         return count
     }
 
-    /** Loads the tables and registers the hunt veto (once). */
+    /** Loads the tables and (re)registers the hunt veto: every boot (tests boot many times). */
     public fun register(npcTypes: NpcTypeList, objTypes: ObjTypeList) {
-        if (registered) return
         val objByName = objTypes.values.associateBy { it.internalName }
         val itemMap = HashMap<String, MutableSet<Int>>()
         val input = GodWarsTolerance::class.java.getResourceAsStream("god_items.tsv")
@@ -61,8 +62,8 @@ public object GodWarsTolerance {
         }
         items = itemMap
         followers = followerMap
+        NpcHuntRules.removeVeto(veto)
         NpcHuntRules.addVeto(veto)
-        registered = true
         logger.info { "GodWarsTolerance: ${followerMap.size} followers, ${itemMap.values.sumOf { it.size }} god items." }
     }
 
