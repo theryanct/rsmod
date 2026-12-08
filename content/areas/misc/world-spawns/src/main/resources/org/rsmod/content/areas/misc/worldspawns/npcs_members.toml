@@ -37789,7 +37789,7 @@ npc = 'cave_littlebug'
 coords = '0_49_149_24_53'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_25_11'
 
 [[spawn]]
@@ -37797,7 +37797,7 @@ npc = 'swamp_cave_slime'
 coords = '0_49_149_26_21'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_26_38'
 
 [[spawn]]
@@ -37805,7 +37805,7 @@ npc = 'cave_littlebug'
 coords = '0_49_149_27_11'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_28_20'
 
 [[spawn]]
@@ -37949,11 +37949,11 @@ npc = 'cave_littlebug'
 coords = '0_49_149_58_34'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_62_18'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_62_36'
 
 [[spawn]]
@@ -39085,11 +39085,11 @@ npc = 'cave_littlebug'
 coords = '0_50_149_11_53'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_50_149_15_24'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_50_149_16_52'
 
 [[spawn]]

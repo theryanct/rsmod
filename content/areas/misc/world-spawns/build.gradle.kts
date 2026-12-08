@@ -5,6 +5,9 @@ plugins {
 
 dependencies {
     implementation(projects.api.pluginCommons)
+    // WallBeasts: the npc's attack (AiPlayerInteractions) and the npc registry lookup.
+    implementation(projects.api.npc)
+    implementation(projects.api.registry)
     integrationImplementation(projects.api.pluginCommons)
     // WikiAggressionTest: the real NvP combat script and the player hit queue.
     integrationImplementation(projects.api.combat.combatScripts)
@@ -15,4 +18,6 @@ dependencies {
     integrationImplementation(projects.api.registry)
     integrationImplementation(libs.fastutil)
     integrationImplementation(projects.api.spells)
+    // WallBeastsTest: reads the MessageGame packets each tick.
+    integrationImplementation(libs.rsprot.api)
 }
