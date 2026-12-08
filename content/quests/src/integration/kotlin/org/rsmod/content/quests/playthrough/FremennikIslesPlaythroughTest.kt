@@ -388,8 +388,9 @@ class FremennikIslesPlaythroughTest {
 
     private fun PlaythroughBuilder.secondAct(fresh: Boolean = true) {
         markCoins()
-        // Still in the outfit from the first act in a full run.
-        if (fresh) jester(fresh = true)
+        // Slug wants the jester back: on with the outfit (a full run kept it in the pack after
+        // the bridges).
+        jester(fresh)
         talk("fris_spymaster", at = SLUG)
         expectState(Stage.PERFORM_AGAIN)
         talk("fris_r_burgher", at = MAWNIS)
