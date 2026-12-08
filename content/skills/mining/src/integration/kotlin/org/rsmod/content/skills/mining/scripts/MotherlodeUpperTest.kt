@@ -81,10 +81,7 @@ class MotherlodeUpperTest {
     @Test
     fun GameTestState.`the upper hopper takes pay-dirt once unlocked`() =
         runGameTest(Motherlode::class) {
-            val left = upperDeposit(cacheTypes, FLAG_UPPER or FLAG_HOPPER)
-            // On failure this lists every game message (the early-return reason) and the position.
-            if (left != 0) assertMessageSent("You add the pay-dirt to the hopper. (at ${player.coords})")
-            assertEquals(0, left)
+            assertEquals(0, upperDeposit(cacheTypes, FLAG_UPPER or FLAG_HOPPER))
         }
 
     /** One pay-dirt used on the upper hopper with [flags]: the pay-dirt left in the inventory. */

@@ -20,6 +20,8 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
+import org.rsmod.api.script.onApLoc1
+import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
@@ -109,6 +111,12 @@ constructor(
         }
         bindLoc1(MotherlodeLocs.hopper) { deposit(it) }
         onOpLocU(MotherlodeLocs.hopper, MotherlodeObjs.paydirt) { deposit(it.loc) }
+        // The upper hopper is walled in on three sides (motherlode_wall) with an open rail to the west
+        // (blockrange=no): no tile reaches it by walking, so it is used across the rail.
+        onApLoc1(MotherlodeLocs.hopper) { if (isWithinApRange(it.loc, HOPPER_REACH)) deposit(it.loc) }
+        onApLocU(MotherlodeLocs.hopper, MotherlodeObjs.paydirt) {
+            if (isWithinApRange(it.loc, HOPPER_REACH)) deposit(it.loc)
+        }
         bindLoc1(MotherlodeLocs.ladder_bottom) { climbUp() }
         bindLoc1(MotherlodeLocs.ladder_top) { climbDown() }
         bindLoc1(MotherlodeLocs.strut_broken) { repairStrut(it) }
@@ -739,6 +747,8 @@ constructor(
         const val BIGGER_SACK_PRICE = 200
         const val UPPER_PRICE = 100
         const val HOPPER_PRICE = 50
+        /** Tiles across the upper hopper's rail. */
+        const val HOPPER_REACH = 1
         const val LADDER_TICKS = 2
         const val ALL_OWNED =
             "Well, now, I think ye've got everything already. Ye can already go climb the ladder to the " +
