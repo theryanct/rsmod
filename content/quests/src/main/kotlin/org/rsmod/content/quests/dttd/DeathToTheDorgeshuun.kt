@@ -801,8 +801,9 @@ constructor(
         }
         when (i) {
             0 -> {
-                // Wiki: walk past him, then talk: he turns his back on Zanik.
-                if (player.coords.z > npc.coords.z) {
+                // Wiki: walk past him, then talk: he turns his back on Zanik. Quest Helper's
+                // "behind the guard" tile is 2569,5189, west of his post.
+                if (player.coords.x < npc.coords.x) {
                     runQuestSection(npc, dialogue, "Walking past the first guard", speakers = zanikHamSpeaker)
                     killGuard(0)
                 } else {
@@ -830,6 +831,7 @@ constructor(
 
     /** The patrolling guard (3) is walking away from you: his distance grew since last tick. */
     private fun ProtectedAccess.patrolWalkingAway(): Boolean {
+        if (DttdTesting.patrolAway) return true
         val g = guard(player, 2) ?: return true
         val before = lastGuard3[player] ?: return false
         return g.coords.chebyshevDistance(player.coords) > before
@@ -844,7 +846,13 @@ constructor(
         dressZanik(true)
         guard(player, 2)?.let { g ->
             // The patrol walks the central corridor end to end.
-            if (g.coords == PATROL[0]) g.walk(PATROL[1]) else if (g.coords == PATROL[1] || g.routeDestination.isEmpty()) g.walk(PATROL[0])
+            if (DttdTesting.patrolAway) {
+                if (g.coords != PATROL[1]) g.walk(PATROL[1])
+            } else if (g.coords == PATROL[0]) {
+                g.walk(PATROL[1])
+            } else if (g.coords == PATROL[1] || g.routeDestination.isEmpty()) {
+                g.walk(PATROL[0])
+            }
         }
         val g1 = guard(player, 0)
         if (g1 != null && !spotted.contains(player) && g1.coords.chebyshevDistance(here) <= 3) {
@@ -866,7 +874,8 @@ constructor(
         val g4 = guard(player, 3)
         if (g4 != null && player.deadCount() >= 3) {
             val zanik = zanik(player)
-            if (g4.coords.chebyshevDistance(here) <= 5) g4.walk(here)
+            // He holds his post until Zanik waits in ambush, then chases you (Quest Helper).
+            if (waiting[player] == true && g4.coords.chebyshevDistance(here) <= 5) g4.walk(here)
             // QH: Zanik waits by 2576,5195; you run east then south and the guard chases you past her.
             if (zanik != null && waiting[player] == true && g4.coords.chebyshevDistance(zanik.coords) <= 1) {
                 killGuard(3)
@@ -1018,10 +1027,11 @@ constructor(
 
     private suspend fun ProtectedAccess.reviveZanik() {
         if (state != JUNA_TEARS) return
-        runQuestSection(null, dialogue, "Upon collecting twenty tears", speakers = revivalSpeakers)
+        // Progress first: closing the scene early can't undo the revival.
         setState(ZANIK_STORY)
         // Quest Helper (stage 8): "Talk to Zanik under the Lumbridge Castle."
         VarPlayerIntMapSetter.set(player, DttdVarbits.zanik_in_cellar, 1)
+        runQuestSection(null, dialogue, "Upon collecting twenty tears", speakers = revivalSpeakers)
     }
 
     private val junaSpeaker: Map<String, NpcType>
@@ -1479,6 +1489,14 @@ internal object DttdVarbits : VarBitReferences() {
     /** "Have you seen enough of Lumbridge yet?": the five things Zanik asks to see. */
     val required: List<org.rsmod.game.type.varbit.VarBitType>
         get() = listOf(tour_duke, tour_citizens, tour_priest, tour_goblins, tour_shop)
+}
+
+/**
+ * Test-only: the storeroom's patrolling guard stays at the corridor's far (east) end, always
+ * "walking away" (the "Now!" timing can't be steered in a playthrough). False outside tests.
+ */
+public object DttdTesting {
+    @Volatile public var patrolAway: Boolean = false
 }
 
 internal object DttdSeqs : SeqReferences() {

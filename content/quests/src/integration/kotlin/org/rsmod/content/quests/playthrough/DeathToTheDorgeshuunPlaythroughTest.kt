@@ -1,0 +1,277 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun
+import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun.Companion.DTTD
+import org.rsmod.content.quests.dttd.DttdTesting
+import org.rsmod.content.quests.framework.blocks.FollowersScript
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
+import org.rsmod.content.quests.onesmallfavour.OsfWorld
+import org.rsmod.content.quests.tearsofguthix.TearsMinigameTesting
+import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix
+import org.rsmod.map.CoordGrid
+
+/**
+ * Death to the Dorgeshuun, start to finish, one block per Quest Helper stage (`dttd_main` 0-13):
+ * Mistag's favour, Zanik and the robes, the tour of Lumbridge, the H.A.M. hideout, the storeroom,
+ * the cell and Zanik's body, Juna and the tears, the water mill and Sigmund.
+ *
+ * Zanik follows for most of it and any jump the quest reads as a teleport sends her home, so her
+ * legs are covered in short hops ([hop]) rather than one teleport. Two rolls a playthrough can't
+ * steer are fixed by test-only switches: the tears' streams ([TearsMinigameTesting.allBlue]) and
+ * the storeroom patrol's direction ([DttdTesting.patrolAway]).
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class DeathToTheDorgeshuunPlaythroughTest {
+    @Test
+    fun GameTestState.`death to the dorgeshuun start to finish`() =
+        runPlaythrough(
+            playthrough(
+                DTTD,
+                DeathToTheDorgeshuun::class,
+                TearsOfGuthix::class,
+                OsfWorld::class,
+                TempSpawnsScript::class,
+                FollowersScript::class,
+            ) {
+                server("test switches on") {
+                    TearsMinigameTesting.allBlue = true
+                    DttdTesting.patrolAway = true
+                }
+                completeOtherQuest(LOST_TRIBE)
+                setLevel("agility", 23)
+                setLevel("thieving", 23)
+                setLevel("hitpoints", 99)
+
+                // 0 -> 1: Mistag's favour.
+                talk("lost_tribe_mistag", at = MISTAG, options = listOf("What is this favour?", "Yes."))
+                expectState(DeathToTheDorgeshuun.STARTED)
+
+                // 1 -> 2 -> 3: Zanik in the cellar, then two sets of robes.
+                standAt(CELLAR, teleport = true)
+                talk("dttd_zanik_cellar", at = ZANIK, options = listOf("Yes, I'm", "OK"))
+                expectState(DeathToTheDorgeshuun.MET_ZANIK)
+                for (piece in HAM_SET) give(piece, 2)
+                talk("dttd_zanik_cellar", at = ZANIK)
+                expectState(DeathToTheDorgeshuun.TOUR)
+                for (piece in HAM_SET) wear(piece)
+                idle(2)
+
+                // 3: the tour (Zanik follows: short hops only; a ladder's level jump is allowed).
+                standAt(KEEP_FLOOR, teleport = true)
+                standAt(DUKE_ROOM, teleport = true)
+                idle(2)
+                talk("duke_of_lumbridge", at = DUKE)
+                expectVarbit("dttd_tour_duke", 1)
+                standAt(KEEP_FLOOR, teleport = true)
+                hop(KEEP_FLOOR, KEEP_DOOR)
+                // Out of the keep: "Walking outside the castle".
+                standAt(OUTSIDE, teleport = true, expectDialogue = true)
+                hop(OUTSIDE, MAN_SPOT)
+                idle(2)
+                talk("man2", at = MAN)
+                expectVarbit("dttd_tour_citizens", 1)
+                hop(MAN_SPOT, CHURCH)
+                idle(2)
+                talk("father_aereck", at = AERECK)
+                expectVarbit("dttd_tour_priest", 1)
+                hop(CHURCH, GOBLIN_EDGE)
+                standAt(GOBLINS, teleport = true, expectDialogue = true)
+                expectVarbit("dttd_tour_goblins", 1)
+                hop(GOBLINS, SHOP_DOOR)
+                idle(2)
+                talk("generalshopkeeper1", at = SHOPKEEPER, options = listOf("Yes please. What are you selling?"))
+                expectVarbit("dttd_tour_shop", 1)
+                idle(1)
+                talk("dttd_zanik_follower", options = listOf("Yes please!", "Follow me!"))
+                expectState(DeathToTheDorgeshuun.TOLD_MARK)
+
+                // 4: the H.A.M. hideout: the deacon, Johanhus, the rubble, the trapdoor.
+                hop(SHOP_DOOR, HAM_TOP)
+                locOp("osf_trapdoor_closed", "Open", near = HAM_TRAPDOOR)
+                idle(3)
+                hop(HAM_INSIDE, NEAR_JOHANHUS)
+                talk("favour_johanhus_ulsbrecht", at = JOHANHUS, options = listOf("Are you planning to do anything about the cave goblins?"))
+                expectVarbit("dttd_tour_ham_johanhus", 1)
+                standAt(BY_DEACON, teleport = true, expectDialogue = true)
+                expectVarbit("dttd_tour_ham_deacon", 1)
+                standAt(BY_RUBBLE, teleport = true, expectDialogue = true)
+                expectVarbit("dttd_ham_trapdoor_state", 1)
+                locOp("dttd_ham_trapdoor_closed", "Pick-lock", near = HAM_STORE_TRAPDOOR, expectDialogue = true)
+                expectState(DeathToTheDorgeshuun.STOREROOM)
+
+                // 5: the storeroom.
+                // The first guard spots you on the way in (his warning, three tiles off the ladder).
+                locOp("dttd_ham_trapdoor_open", "Climb-down", near = HAM_STORE_TRAPDOOR, expectDialogue = true)
+                standAt(BEHIND_GUARD_1, teleport = true)
+                talk("dttd_ham_guard_1", at = GUARD_1)
+                expectVarbit("dttd_guard_1_dead", 1)
+                locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_SOUTH, radius = 1)
+                expectNear(CRACK_SOUTH, 0)
+                standAt(CRACK_NORTH, teleport = true)
+                locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_NORTH, radius = 1)
+                expectNear(CRACK_NORTH.translate(0, 1), 0)
+                hop(CRACK_NORTH.translate(0, 1), BY_GUARD_2)
+                talk("dttd_ham_guard_2", at = GUARD_2, options = listOf("Now!"))
+                expectVarbit("dttd_guard_2_dead", 1)
+                expectVarbit("dttd_guard_3_dead", 1)
+                // The east guard: Zanik waits by him, you run and he chases you past her.
+                hop(BY_GUARD_2, NEAR_GUARD_4)
+                idle(2)
+                talk("dttd_zanik_follower_ham", options = listOf("Wait here."))
+                standAt(LURE_4_A, teleport = true)
+                standAt(LURE_4_B, teleport = true, expectDialogue = true)
+                expectVarbit("dttd_guard_4_dead", 1)
+                talk("dttd_zanik_follower_ham", options = listOf("Okay."))
+                // The final guard: Zanik waits in the north-east, you come at him from the west.
+                hop(LURE_4_B, NE_SPOT)
+                idle(2)
+                talk("dttd_zanik_follower_ham", options = listOf("Wait here."))
+                hop(NE_SPOT, CORRIDOR_EAST)
+                hop(CORRIDOR_EAST, CORRIDOR_WEST)
+                standAt(WEST_APPROACH, teleport = true, expectDialogue = true)
+                expectVarbit("dttd_guard_5_dead", 1)
+                locOp("poordoor_double_inner", "Open", near = MEETING_DOOR, expectDialogue = true)
+                expectState(DeathToTheDorgeshuun.ZANIK_KILLED)
+
+                // 6: out of the cell, Zanik's body to Juna.
+                talk("favour_jimmy", at = JIMMY)
+                locOp("favour_prisondoor", "Pick-lock", near = CELL_DOOR)
+                standAt(HAM_LADDER_FOOT, teleport = true)
+                locOp("osf_ham_ladder", "Climb-up", near = HAM_LADDER)
+                locOp("dttd_zanik_dead_body", "Inspect", near = CORPSE, expectDialogue = true)
+                expectCarrying("dttd_dead_zanik")
+                standAt(JUNA_LEDGE, teleport = true)
+                locOp("tog_juna_1op", "Talk-to", near = JUNA, radius = 6, expectDialogue = true, options = listOf("Yes."))
+                expectNotCarrying("dttd_dead_zanik")
+                expectState(DeathToTheDorgeshuun.JUNA_TEARS)
+
+                // 7 -> 8: twenty tears (every stream blue: see the class doc).
+                locOpFor(
+                    "tog_weepingwall",
+                    "Collect-from",
+                    near = WEEPING_WALL,
+                    radius = 12,
+                    ticks = 120,
+                    untilDesc = "Zanik revived (8)",
+                    until = { it.questState(DTTD) >= DeathToTheDorgeshuun.ZANIK_STORY },
+                )
+
+                // 8 -> 9: Zanik in the cellar, off to the mill.
+                standAt(CELLAR, teleport = true)
+                talk("dttd_zanik_cellar", at = ZANIK, options = listOf("Let's go!"))
+                expectState(DeathToTheDorgeshuun.MILL)
+                standAt(KEEP_FLOOR, teleport = true)
+                hop(KEEP_FLOOR, KEEP_DOOR)
+                hop(KEEP_DOOR, MILL_CRATES)
+                idle(2)
+
+                // 9 -> 10: into a crate, down the trapdoor.
+                locOp(
+                    "dttd_machine_crate_open_with_lid",
+                    "Search",
+                    near = EMPTY_CRATE,
+                    radius = 2,
+                    expectDialogue = true,
+                    options = listOf("I don't know, what are you thinking?", "Good idea."),
+                )
+                expectCarrying("dttd_zanik_crate")
+                locOp("dttd_mill_trapdoor_open", "Go-down", near = MILL_TRAPDOOR, expectDialogue = true)
+                expectState(DeathToTheDorgeshuun.SIGMUND)
+
+                // 10 -> 11 -> 12 -> 13: Sigmund, the drill, the tunnel.
+                killSpawned("dttd_sigmund_melee", near = SIGMUND)
+                idle(3)
+                expectState(DeathToTheDorgeshuun.SMASH)
+                locOp("dttd_drilling_machine", "Smash", near = DRILL, expectDialogue = true)
+                expectState(DeathToTheDorgeshuun.EXIT)
+                locOp("dttd_cave_entrance_millside_blocked", "Unblock", near = TUNNEL, expectDialogue = true)
+                expectComplete()
+                // Wiki rewards: 2,000 Thieving and 2,000 Ranged xp.
+                server("2,000 ranged xp") { assertEquals(20_000, it.statMap.getFineXP(stats.ranged)) }
+                server("test switches off") {
+                    TearsMinigameTesting.allBlue = false
+                    DttdTesting.patrolAway = false
+                }
+            }
+        )
+
+    private companion object {
+        /** Steps of at most [HOP] tiles: under the quest's teleport check (12 a tick). */
+        const val HOP = 8
+
+        val HAM_SET = listOf("ham_shirt", "ham_robe", "ham_hood", "ham_cloak", "ham_badge", "ham_gloves", "ham_boots")
+
+        val MISTAG = CoordGrid(3320, 9615, 0)
+        val CELLAR = CoordGrid(3210, 9620, 0)
+        val ZANIK = CoordGrid(3212, 9620, 0)
+        val KEEP_FLOOR = CoordGrid(3210, 3220, 0)
+        val DUKE_ROOM = CoordGrid(3210, 3221, 1)
+        val DUKE = CoordGrid(3210, 3224, 1)
+        val KEEP_DOOR = CoordGrid(3215, 3219, 0)
+        val OUTSIDE = CoordGrid(3220, 3219, 0)
+        val MAN_SPOT = CoordGrid(3233, 3219, 0)
+        val MAN = CoordGrid(3235, 3219, 0)
+        val CHURCH = CoordGrid(3242, 3208, 0)
+        val AERECK = CoordGrid(3244, 3206, 0)
+        val GOBLIN_EDGE = CoordGrid(3242, 3228, 0)
+        val GOBLINS = CoordGrid(3244, 3233, 0)
+        val SHOP_DOOR = CoordGrid(3213, 3246, 0)
+        val SHOPKEEPER = CoordGrid(3209, 3247, 0)
+        val HAM_TOP = CoordGrid(3166, 3251, 0)
+        val HAM_TRAPDOOR = CoordGrid(3166, 3252, 0)
+        val HAM_INSIDE = CoordGrid(3149, 9652, 0)
+        val NEAR_JOHANHUS = CoordGrid(3170, 9620, 0)
+        val JOHANHUS = CoordGrid(3172, 9620, 0)
+        val BY_DEACON = CoordGrid(3166, 9626, 0)
+        val BY_RUBBLE = CoordGrid(3166, 9624, 0)
+        val HAM_STORE_TRAPDOOR = CoordGrid(3166, 9622, 0)
+        val BEHIND_GUARD_1 = CoordGrid(2569, 5189, 0)
+        val GUARD_1 = CoordGrid(2570, 5189, 0)
+        val CRACK_SOUTH = CoordGrid(2569, 5190, 0)
+        val CRACK_NORTH = CoordGrid(2569, 5194, 0)
+        val BY_GUARD_2 = CoordGrid(2566, 5193, 0)
+        val GUARD_2 = CoordGrid(2566, 5192, 0)
+        val NEAR_GUARD_4 = CoordGrid(2576, 5195, 0)
+        val LURE_4_A = CoordGrid(2577, 5193, 0)
+        val LURE_4_B = CoordGrid(2577, 5191, 0)
+        val NE_SPOT = CoordGrid(2577, 5200, 0)
+        val CORRIDOR_EAST = CoordGrid(2577, 5195, 0)
+        val CORRIDOR_WEST = CoordGrid(2566, 5195, 0)
+        val WEST_APPROACH = CoordGrid(2566, 5199, 0)
+        val MEETING_DOOR = CoordGrid(2571, 5204, 0)
+        val JIMMY = CoordGrid(3184, 9610, 0)
+        val CELL_DOOR = CoordGrid(3183, 9611, 0)
+        val HAM_LADDER_FOOT = CoordGrid(3150, 9652, 0)
+        val HAM_LADDER = CoordGrid(3149, 9653, 0)
+        val CORPSE = CoordGrid(3161, 3245, 0)
+        val JUNA_LEDGE = CoordGrid(3248, 9516, 2)
+        val JUNA = CoordGrid(3252, 9516, 2)
+        val WEEPING_WALL = CoordGrid(3257, 9517, 2)
+        val MILL_CRATES = CoordGrid(3228, 3281, 0)
+        val EMPTY_CRATE = CoordGrid(3228, 3280, 0)
+        val MILL_TRAPDOOR = CoordGrid(3230, 3286, 0)
+        val SIGMUND = CoordGrid(2001, 5088, 0)
+        val DRILL = CoordGrid(1997, 5087, 0)
+        val TUNNEL = CoordGrid(3245, 9661, 0)
+    }
+}
+
+/** Short teleports from [from] to [to] (each under the quest's teleport check), ending on [to]. */
+private fun PlaythroughBuilder.hop(from: CoordGrid, to: CoordGrid) {
+    val steps = maxOf(kotlin.math.abs(to.x - from.x), kotlin.math.abs(to.z - from.z)) / 8 + 1
+    for (i in 1..steps) {
+        val x = from.x + (to.x - from.x) * i / steps
+        val z = from.z + (to.z - from.z) * i / steps
+        standAt(CoordGrid(x, z, to.level), teleport = true)
+    }
+}

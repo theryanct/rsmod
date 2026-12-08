@@ -295,6 +295,10 @@ constructor(
         nextMove = clock + STREAM_TICKS
         val order = walls.indices.shuffled()
         streams = IntArray(walls.size)
+        if (TearsMinigameTesting.allBlue) {
+            streams.fill(BLUE)
+            return
+        }
         for ((n, index) in order.withIndex()) {
             streams[index] =
                 when {
@@ -411,4 +415,12 @@ constructor(
             )
         }
     }
+}
+
+/**
+ * Test-only: every wall runs blue (the streams' shuffle isn't the game random, so a playthrough
+ * can't pin it). False outside tests.
+ */
+public object TearsMinigameTesting {
+    @Volatile public var allBlue: Boolean = false
 }
