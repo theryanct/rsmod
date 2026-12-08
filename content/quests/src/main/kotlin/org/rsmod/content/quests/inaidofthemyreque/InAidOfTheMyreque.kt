@@ -10,6 +10,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -337,6 +338,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                     ),
                 listRow = "quest_inaidofthemyreque",
                 scrollObj = { TombObjs.rod_final },
+                // The collapsed wall over the inn's trapdoor stays cleared (Pyramid Plunder's multiloc keys on it).
+                completionVars = listOf(CompletionVar({ InnVarBits.collapsed_wall }, 1)),
             )
     }
 }
