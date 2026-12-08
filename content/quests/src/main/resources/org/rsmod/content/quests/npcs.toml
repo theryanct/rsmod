@@ -3246,3 +3246,21 @@ coords = '0_35_50_55_20'
 [[spawn]]
 npc = 'regicide_tyras_lazy_guard'
 coords = '0_34_49_7_49'
+
+# In Aid of the Myreque: the blood tithe in Burgh de Rott's general store (multinpc bases, shown by
+# blood_tithe_visible; Quest Helper 3515,3241). Wiskit's base becomes Veliaf after the fight.
+[[spawn]]
+npc = 'burgh_gadderanks_multinpc'
+coords = '0_54_50_60_42'
+
+[[spawn]]
+npc = 'burgh_juve1_multinpc'
+coords = '0_54_50_58_42'
+
+[[spawn]]
+npc = 'burgh_juve2_multinpc'
+coords = '0_54_50_60_40'
+
+[[spawn]]
+npc = 'burgh_villager_tithe_multinpc'
+coords = '0_54_50_58_40'

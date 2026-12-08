@@ -6,6 +6,7 @@ import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeInn
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeStore
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTithe
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTown
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.map.CoordGrid
@@ -195,6 +196,47 @@ class InAidOfTheMyrequePlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 5 the blood tithe and gadderanks`() {
+        runPlaythrough(
+            playthrough(
+                IN_AID_OF_THE_MYREQUE,
+                InAidOfTheMyreque::class,
+                InAidOfTheMyrequeStore::class,
+                InAidOfTheMyrequeTown::class,
+                InAidOfTheMyrequeTithe::class,
+            ) {
+                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                setVarbit("myreque_2_quest", InAidOfTheMyreque.GADDERANKS_ARRIVED)
+                setVarbit("blood_tithe_visible", 1)
+
+                standAt(AUREL.translate(0, -1), teleport = true)
+                talk("burgh_gadderanks", at = GADDERANKS)
+                expectVarbit("gadderanks_blood_tithe_chat", 1)
+                talk("burgh_vampire_juve1_blood_tithe", at = JUVE_1)
+                talk("burgh_villager_blood_tithe", at = WISKIT)
+                expectState(InAidOfTheMyreque.FIGHT_STARTED)
+
+                killSpawned("burgh_vampire_juve_1_attackable", near = AUREL)
+                expectState(InAidOfTheMyreque.VELIAF_HELPED)
+                killSpawned("burgh_vampire_juve_2_attackable", near = AUREL)
+                killSpawned("burgh_gadderanks_attackable", near = AUREL)
+                expectState(InAidOfTheMyreque.GADDERANKS_DEFEATED)
+                expectVarbit("juvinate_deaths", 3)
+
+                talk("burgh_gadderanks_wounded", at = AUREL)
+                expectState(InAidOfTheMyreque.VELIAF_RETURNING)
+                expectCarrying("gadderanks_warhammer")
+                talk("burgh_rescue_veliaf_hurtz_talk", at = WISKIT)
+                expectVarbit("blood_tithe_visible", 3)
+
+                standAt(VELIAF.translate(1, 0), teleport = true)
+                talk("route_veliaf_hurtz", at = VELIAF)
+                expectState(InAidOfTheMyreque.HIDEOUT_TALKED)
+            }
+        )
+    }
+
     private companion object {
         /** Veliaf in the old hideout (route_veliaf_hurtz_parent's spawn). */
         val VELIAF = coords("0_54_153_49_44")
@@ -221,5 +263,9 @@ class InAidOfTheMyrequePlaythroughTest {
         val BANK_WALL = CoordGrid(3491, 3211, 0)
         val CORNELIUS = coords("0_54_50_38_11")
         val FURNACE = CoordGrid(3527, 3209, 0)
+        /** The blood tithe's juvinate and Wiskit in the store (quests npcs.toml). */
+        val JUVE_1 = CoordGrid(3514, 3242, 0)
+        val WISKIT = CoordGrid(3514, 3240, 0)
+        val GADDERANKS = CoordGrid(3516, 3242, 0)
     }
 }

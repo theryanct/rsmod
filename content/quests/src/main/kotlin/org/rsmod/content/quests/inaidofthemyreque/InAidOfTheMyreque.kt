@@ -127,6 +127,24 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
             if (accepted && state == NOT_STARTED) advance(STARTED)
             return
         }
+        if (state == VELIAF_RETURNING && vars[TitheVarBits.visible] >= 3) {
+            talk(npc, "At the Myreque Hideout")
+            advance(HIDEOUT_TALKED)
+            return
+        }
+        if (state >= HIDEOUT_TALKED) {
+            val hooks =
+                SimpleQuestHooks(
+                    conditions =
+                        mapOf(
+                            "If speaking to again:" to { true },
+                            "If the player has not spoken to Polmafi and Radigad:" to { true },
+                            "If the player has spoken to Polmafi and Radigad:" to { false },
+                        )
+                )
+            talk(npc, "Veliaf (2)", hooks)
+            return
+        }
         runNodes(npc, condBranch("Veliaf Hurtz", "If speaking again:"), SimpleQuestHooks())
     }
 
@@ -267,6 +285,11 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
         const val CHIMNEY_FIXED = 210
         const val FURNACE_LIT = 220
         const val GADDERANKS_ARRIVED = 230
+        const val FIGHT_STARTED = 240
+        const val VELIAF_HELPED = 250
+        const val GADDERANKS_DEFEATED = 260
+        const val VELIAF_RETURNING = 280
+        const val HIDEOUT_TALKED = 290
         const val COMPLETE = 430
 
         /** The stage until which the old hideout's members talk about this quest. */

@@ -144,6 +144,7 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
                 "Gabriela" to npcTypes[TownNpcs.gabriela],
             )
         runQuestSection(null, dialogue, "At Castle Drakan", speakers = cutscene)
+        vars[TitheVarBits.visible] = 1
         advance(GADDERANKS_ARRIVED)
     }
 
