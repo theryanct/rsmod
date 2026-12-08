@@ -14,9 +14,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Desert Diary, Elite tier (skilling 2026-12-08; Wiki "Desert Diary", Quest Helper DesertElite).
  * The task flags live in varp desert_achievement_diary2 bits 2, 4-8. Hooks elsewhere: the wild pie
  * (Cooking), dragon darts at the Bedabin Camp (Fletching), the Grand Gold Chest (Pyramid Plunder),
- * the Sophanem altar (AltarPraying). Here: "Cast Ice Barrage against a foe in the Desert." Not
- * built yet: "Speak to the KQ head in your POH." (needs the taxidermist and the mounted head's
- * dialogue). Jarr claims the tier (DesertEasyScript): Desert amulet 4 and the elite lamp.
+ * the Sophanem altar (AltarPraying). Here: "Cast Ice Barrage against a foe in the Desert." The
+ * KQ head's Talk-to is Construction's Taxidermist script. Jarr claims the tier (DesertEasyScript): Desert amulet 4 and the elite lamp.
  */
 class DesertEliteScript @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {

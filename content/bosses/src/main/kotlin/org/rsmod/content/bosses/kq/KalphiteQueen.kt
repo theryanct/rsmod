@@ -88,6 +88,13 @@ constructor(
             death.deathWithDrops(this)
             // One consumables roll per drop-table roll (the boss drop multiplier, default 1x).
             hero?.let { h -> repeat(h.bossDropMultiplier.coerceAtLeast(1)) { dropConsumable(h, at) } }
+            // Wiki "Kq head (tattered)": guaranteed on the 256th kill (the kill count is counted on
+            // NpcKilledEvent, published by the death above).
+            hero?.let { h ->
+                if (h.collectionLog.kills[KC_NAME] == TATTERED_KC) {
+                    objRepo.add(KqObjs.tattered_head, at, constants.lootdrop_duration, h, 1)
+                }
+            }
             resetForm(npc)
         }
         BossArenas.onReset(KEY) { airborne.toList().forEach { resetForm(it) } }
@@ -177,6 +184,9 @@ constructor(
 
     private companion object {
         const val KEY = "kalphite_queen"
+        /** The collection log's kill count key (BossToolkit kcName). */
+        const val KC_NAME = "kalphite queen"
+        const val TATTERED_KC = 256
         const val QUEEN = "kalphite_queen"
         const val MAX_HIT = 31
         const val ATTACK_SPEED = 4
@@ -214,6 +224,7 @@ internal object KqLocs : LocReferences() {
 
 internal object KqObjs : ObjReferences() {
     val rope = find("rope")
+    val tattered_head = find("poh_pitydrop_kalphitequeen")
     val consumables =
         listOf(
             find("monkfish") to 3,

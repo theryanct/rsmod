@@ -1,0 +1,165 @@
+# Generated from the OSRS Wiki page "Transcript:Ava" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Ava	Hello again. Are you after another device, or some information, or would you like to see my goods for sale?
+1	option	Devices, please.
+2	line	Player	Devices, please.
+2	cond	If the player has Dizana's quiver or Blessed Dizana's quiver and either one of Ava's devices or a Ranging cape in their inventory:
+3	option	Ava's devices.
+4	action	(Ava's Devices interface opens.)
+3	option	Dizana's Quiver.
+4	action	below
+2	cond	If the player does not have Dizana's quiver in their inventory:
+3	action	(Ava's Devices interface opens.)
+1	option	I'd like information, please.
+2	line	Player	I'd like information, please.
+2	line	Ava	Just a few bits of information before you run away to persecute rock crabs or cows.
+2	line	Ava	Firstly, your new device won't work if you are wearing certain metallic chest armours.
+2	line	Ava	The magnetic attraction required for operation would cause feedback, so the device does not allow such incompatible item equip page.
+2	line	Ava	Secondly, although the device is calibrated to attract only arrow heads, there is a chance that other magnetically active items will be attracted.
+2	line	Ava	The arrow recovery function of the devices is slightly different and relies upon a harmonic bond between your arrows and the chicken's magnet. You'll thus only recover arrows which you have fired rather than those
+2	line	Ava	fired by nearby folks.
+2	line	Ava	You'll also need to move about if you want to collect arrows since the gathering of long-lost arrowheads can't work otherwise.
+2	line	Ava	Finally, the device will only work when worn. It automatically deactivates in other circumstances.
+2	line	Ava	I was worried about what would happen if you were to place it in a bank in its active state, so I've made sure it only works when it's on your back.
+2	action	end
+1	option	Can I have more locator orbs, please?
+2	line	Player	Can I have more locator orbs, please?
+2	action	(Locator orb request interface opens.)
+2	action	
+2	box	Ava gives you [another orb/[amount] orbs].
+2	action	end
+1	option	More options...
+2	select	Select an option
+2	option	I'd like to see your stuff for sale, please.
+3	line	Player	I'd like to see your stuff for sale, please.
+3	line	Ava	Here's my shop.
+3	action	
+2	option	Do you know anything about saving cannonballs?
+3	cond	If the player doesn't own a ballistic attractor schematic:
+4	line	Player	Do you know anything about saving cannonballs?
+4	line	Ava	What an oddly specific question.
+4	line	Ava	As it happens the principle is much the same as the backpack we made.
+4	line	Player	Can you explain how to make something like that for my boat?
+4	line	Ava	Well, if we increase the flux via some bigonometry we should be able to create a dipolar ordnance grabber, or D.O.G., to fetch your balls.
+4	line	Player	...?
+4	line	Ava	Upscaling the power of your backpack device might give us the pulling power we need to create a ballistic attractor to reclaim your ammo.
+4	line	Player	...?
+4	line	Ava	I'll draw you a picture of a big magnet and you can stick it to your boat.
+4	line	Player	...!
+4	box	Ava quickly scribbles some complicated looking schematics onto some paper for you, and then thrusts them into your hands.
+4	line	Ava	There, that should do what you need.
+4	action	end
+3	cond	If the player already owns a ballistic attractor schematic or has read it:
+4	line	Player	Do you know anything about saving cannonballs?
+4	line	Ava	Yes, and now you also know it!
+4	action	end
+2	option	I'll just head off, I think.
+3	line	Player	I'll just head off, I think.
+3	line	Ava	Thanks for the help with my bed; see you again.
+3	action	end
+2	option	Previous options...
+3	action	initial
+0	section	Using Dizana's quiver or blessed Dizana's quiver on Ava
+0	section	If the quiver has not been upgraded before
+1	line	Player	Mind taking a look at this quiver for me?
+1	cond	If the player does not have one of Ava's devices or a Ranging cape in their inventory:
+2	line	Ava	Hmm...
+2	line	Ava	That truly is a remarkable piece of equipment.
+2	line	Ava	Bring me one of my devices. I might be able to link the two!
+2	line	Player	Wow! Really? I better go and grab one.
+2	line	Ava	If you've got the materials, I can make one now for you?
+2	action	
+1	cond	If the player has one of Ava's devices or a Ranging cape in their inventory:
+2	line	Ava	Let me see...
+2	line	Ava	Extraordinary...
+2	line	Ava	That quiver has some of the finest leatherwork I've ever seen!
+2	line	Player	I was wondering if you could maybe make it... better?
+2	line	Ava	Better? Let me see... I might be able to do something.
+2	line	Ava	I'll see if I can link it to the device you have with you.
+2	box	Ava takes the quiver and fiddles around with it for a bit...
+2	line	Ava	...
+2	line	Ava	Ouch!
+2	line	Ava	That's some tough material...
+2	line	Ava	Move that here...
+2	line	Ava	There we go! That's some of my finest work, if I do say so myself.
+2	line	Player	Great! Thanks for the help!
+2	cond	If the player has Ava's attractor:
+3	box	Your quiver now shares the ammo saving effect of your Ava's attractor.
+3	action	end
+2	cond	If the player has Ava's accumulator:
+3	box	Your quiver now shares the ammo saving effect of your Ava's accumulator.
+3	action	end
+2	cond	If the player has Ava's assembler:
+3	box	Your quiver now shares the ammo saving effect of your Ava's assembler.
+3	action	end
+2	cond	If the player has a Masori assembler:
+3	box	Your quiver now shares the ammo saving effect of your Masori assembler.
+3	action	end
+2	cond	If the player has a Ranging cape:
+3	box	Your quiver now shares the ammo saving effect of your Ranging cape.
+3	action	end
+2	cond	If the player has a Ranging cape(t):
+3	box	Your quiver now shares the ammo saving effect of your Ranging cape(t).
+3	action	end
+2	cond	If the player has a Max cape:
+3	box	Your quiver now shares the ammo saving effect of your Max cape.
+3	action	end
+0	section	If the quiver has been upgraded before, but not with Ava's assembler
+1	cond	If the player does not have one of Ava's upgraded devices in their inventory:
+2	line	Player	Mind taking a look at this quiver for me?
+2	line	Ava	Let me see...
+2	line	Ava	Hmm...
+2	line	Ava	Looks like that quiver could be modified further. Come back to me with another device to modify it.
+2	line	Player	Fair enough.
+2	action	end
+1	cond	If the player has one of Ava's upgraded devices:
+2	line	Ava	Mind taking another look at that quiver I showed you before?
+2	line	Ava	Hmm, interesting... It seems to lack the power you have in your other device there.
+2	line	Player	That's right. I was wondering if you could help with that?
+2	line	Ava	I'll give it a good go!
+2	box	Ava takes the quiver and fiddles around with it for a bit...
+2	line	Ava	...
+2	line	Ava	Ouch!
+2	line	Ava	That's some tough material...
+2	line	Ava	Move that here...
+2	line	Ava	There we go! That's some of my finest work, if I do say so myself.
+2	line	Player	Great! Thanks for the help!
+2	cond	If the player has Ava's accumulator:
+3	box	Your quiver now shares the ammo saving effect of your Ava's accumulator.
+3	action	end
+2	cond	If the player has Ava's assembler:
+3	box	Your quiver now shares the ammo saving effect of your Ava's assembler.
+3	action	end
+2	cond	If the player has a Masori assembler:
+3	box	Your quiver now shares the ammo saving effect of your Masori assembler.
+3	action	end
+2	cond	If the player has a Ranging cape:
+3	box	Your quiver now shares the ammo saving effect of your Ranging cape.
+3	action	end
+2	cond	If the player has a Ranging cape(t):
+3	box	Your quiver now shares the ammo saving effect of your Ranging cape(t).
+3	action	end
+2	cond	If the player has a Max cape:
+3	box	Your quiver now shares the ammo saving effect of your Max cape.
+3	action	end
+0	section	If the quiver has already been upgraded with Ava's assembler
+1	line	Ava	Hmm...
+1	line	Ava	It seems like that quiver is as good as it's going to get!
+1	line	Player	Fair enough.
+1	action	end
+0	section	Using a raw chicken on Ava
+1	line	Ava	What are you doing? Yuck, dead things.
+1	action	end
+0	section	Using any other item on Ava
+1	line	Ava	I'm not sure what you are trying to do; are you sure you aren't slightly deranged?
+1	action	end
+0	section	If the player is in a free-to-play world
+1	line	Ava	Hello and welcome to my humble abode. It's sadly rather more humble than I'd like, to be honest.
+1	line	Player	Well maybe I could help with that?
+1	line	Ava	Tempting, but I don't think you are skilled enough unfortunately.
+1	box	Prompt to sign up for membership appears.
+1	action	end
+0	section	Using an item on Ava
+1	line	Ava	I'm sorry, I'm busy.
+1	box	Prompt to sign up for membership appears.
+1	action	end

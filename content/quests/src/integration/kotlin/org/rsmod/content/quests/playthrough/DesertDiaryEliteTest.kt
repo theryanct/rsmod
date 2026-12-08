@@ -16,6 +16,7 @@ import org.rsmod.content.other.diaries.DesertEliteScript
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.skills.construction.Taxidermist
 import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.fletching.Fletching
 import org.rsmod.content.skills.prayer.scripts.AltarPraying
@@ -24,8 +25,8 @@ import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * Desert Elite (QH DesertElite, varp2 bits 2, 4-8 = 34, 36-40). Not driven: the Grand Gold Chest
- * (a Pyramid Plunder run to room 8; the hook sits on the chest's success branch) and the KQ head
- * (not built: the taxidermist slice).
+ * (a Pyramid Plunder run to room 8). The KQ head: stuffed by the Canifis taxidermist, then the
+ * mounted head's Talk-to (placed directly: the Skill Hall build is Construction's own test).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DesertDiaryEliteTest {
@@ -81,6 +82,25 @@ class DesertDiaryEliteTest {
     }
 
     @Test
+    fun GameTestState.`the taxidermist stuffs a kq head for 50,000 coins`() = task(Taxidermist::class) {
+        give("poh_trophydrop_kalphitequeen")
+        give("coins", 50_000)
+        useOnNpc("poh_trophydrop_kalphitequeen", "poh_taxidermist", options = listOf("Yes please"), at = TAXIDERMIST)
+        idle(2)
+        expectCarrying("poh_trophydrop_kalphitequeen_stuffed")
+        expectNotCarrying("coins")
+        expectNotCarrying("poh_trophydrop_kalphitequeen")
+    }
+
+    @Test
+    fun GameTestState.`38 talking to the mounted kq head`() = task(Taxidermist::class) {
+        placeLoc("poh_trophy_kalphitequeen_gilded", KQ_HEAD)
+        standAt(KQ_HEAD.translate(0, -1), teleport = true)
+        locOp("poh_trophy_kalphitequeen_gilded", "Talk-to", near = KQ_HEAD, radius = 1, options = listOf("You don't scare me!"))
+        expectBits(1L shl 38)
+    }
+
+    @Test
     fun GameTestState.`40 85 prayer restored at the sophanem altar`() = task(AltarPraying::class) {
         setLevel("prayer", 99)
         server("drain prayer by 90") { it.statSub(stats.prayer, constant = 90, percent = 0) }
@@ -107,6 +127,10 @@ class DesertDiaryEliteTest {
         val VULTURES = CoordGrid(3334, 2865, 0)
         /** Inside Quest Helper DesertElite's bed zone (Bedabin Camp). */
         val BEDABIN = CoordGrid(3171, 3035, 0)
+        /** poh_taxidermist spawn (construction taxidermist_npcs.toml, Wiki map 3479,3484). */
+        val TAXIDERMIST = CoordGrid(3479, 3484, 0)
+        /** An open tile in Lumbridge for the placed trophy display. */
+        val KQ_HEAD = CoordGrid(3222, 3218, 0)
         /** contact_high_priest_temple_altar (cache map). */
         val SOPHANEM_ALTAR = CoordGrid(3280, 2774, 0)
     }
