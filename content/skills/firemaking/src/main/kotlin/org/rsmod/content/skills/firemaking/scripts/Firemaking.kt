@@ -120,6 +120,17 @@ constructor(
     }
 
     /**
+     * Desert Hard: "Burn some yew logs on the Nardah Mayor's balcony." (Quest Helper's mayor zone:
+     * 3436-3452 x 2907-2924, level 1).
+     */
+    private fun ProtectedAccess.nardahYewDiary(log: ObjType) {
+        if (log != firemaking_objs.yew_logs) return
+        val c = player.coords
+        if (c.level != 1 || c.x !in 3436..3452 || c.z !in 2907..2924) return
+        diaries.complete(player, DiaryTask.DesertNardahYew)
+    }
+
+    /**
      * Fremennik Easy: "Chop and burn some oak logs in the Fremennik Province." (burning one there;
      * authored bounds: the province west of the Fremennik Isles, 2560-2815 x 3584-3903).
      */
@@ -191,6 +202,7 @@ constructor(
         varrockChurchYewDiary(job.log.obj)
         fremennikOakDiary(job.log.obj)
         taverleyWillowDiary(job.log.obj)
+        nardahYewDiary(job.log.obj)
         apeTeakDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
@@ -301,6 +313,7 @@ constructor(
         lumbridgeOakDiary(log.obj)
         varrockChurchYewDiary(log.obj)
         fremennikOakDiary(log.obj)
+        nardahYewDiary(log.obj)
         taverleyWillowDiary(log.obj)
         apeTeakDiary(log.obj)
         resetAnim()

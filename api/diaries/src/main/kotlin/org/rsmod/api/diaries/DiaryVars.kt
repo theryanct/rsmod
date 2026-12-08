@@ -151,6 +151,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val desert_med_count = find("desert_med_count")
     val desert_medium_complete = find("desert_diary_medium_complete")
     val desert_medium_reward = find("desert_medium_reward")
+    val desert_hard_count = find("desert_hard_count")
+    val desert_hard_complete = find("desert_diary_hard_complete")
+    val desert_hard_reward = find("desert_hard_reward")
     val fremennik_med_count = find("fremennik_med_count")
     val fremennik_medium_complete = find("fremennik_diary_medium_complete")
     val fremennik_medium_reward = find("fremennik_medium_reward")
@@ -561,6 +564,12 @@ internal object DiaryVars {
                             DiaryVarBits.desert_med_count,
                             DiaryVarBits.desert_medium_complete,
                             DiaryVarBits.desert_medium_reward,
+                        ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.desert_hard_count,
+                            DiaryVarBits.desert_hard_complete,
+                            DiaryVarBits.desert_hard_reward,
                         ),
                 ),
         )

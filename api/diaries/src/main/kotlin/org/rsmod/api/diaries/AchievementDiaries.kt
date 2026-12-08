@@ -683,6 +683,18 @@ public enum class DiaryTask(
     DesertPollnivneachTablet(DiaryRegion.Desert, DiaryTier.Medium, 22, "Teleport to Pollnivneach with a redirected teleport to house tablet."),
     DesertUzerTeak(DiaryRegion.Desert, DiaryTier.Medium, 23, "Chop some Teak Logs near Uzer."),
 
+    // Desert Hard (Wiki order and text; real bits 24-33 per Quest Helper DesertHard).
+    DesertMenaphiteThug(DiaryRegion.Desert, DiaryTier.Hard, 24, "Knock out and pickpocket a Menaphite Thug."),
+    DesertGranite(DiaryRegion.Desert, DiaryTier.Hard, 25, "Mine some Granite."),
+    DesertHumidify(DiaryRegion.Desert, DiaryTier.Hard, 26, "Refill your waterskins in the Desert using Lunar magic."),
+    DesertKalphiteQueen(DiaryRegion.Desert, DiaryTier.Hard, 27, "Kill the Kalphite Queen."),
+    DesertPollnivneachRooftop(DiaryRegion.Desert, DiaryTier.Hard, 28, "Complete a lap of the Pollnivneach agility course."),
+    DesertDustDevil(DiaryRegion.Desert, DiaryTier.Hard, 29, "Slay a Dust Devil in the desert cave with a Slayer helmet equipped."),
+    DesertAncientMagicks(DiaryRegion.Desert, DiaryTier.Hard, 30, "Activate Ancient Magicks at the altar in the Jaldraocht Pyramid."),
+    DesertLocustRider(DiaryRegion.Desert, DiaryTier.Hard, 31, "Defeat a Locust Rider with Keris."),
+    DesertNardahYew(DiaryRegion.Desert, DiaryTier.Hard, 32, "Burn some yew logs on the Nardah Mayor's balcony."),
+    DesertNardahPlatebody(DiaryRegion.Desert, DiaryTier.Hard, 33, "Create a Mithril Platebody in Nardah."),
+
     // Fremennik Medium (Wiki order; real bits 11-20, no 16, per Quest Helper FremennikMedium).
     FremennikBrineRat(DiaryRegion.Fremennik, DiaryTier.Medium, 11, "Slay a Brine rat."),
     FremennikSnowyEagle(DiaryRegion.Fremennik, DiaryTier.Medium, 12, "Travel to the Snowy Hunter Area via Eagle."),
