@@ -105,7 +105,8 @@ class HouseTeleportTest {
             val list = placeMapLoc(START.translate(1, 0), type)
             player.opLoc1(list)
             val sent = mutableListOf<Int>()
-            repeat(4) {
+            // The list is approached from its east side: the walk round it takes ~4 ticks.
+            repeat(10) {
                 advance(ticks = 1)
                 sent += client.filterIsInstance<RunClientScript>().map { it.id }
             }
