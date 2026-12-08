@@ -227,7 +227,10 @@ constructor(
      * One-time (varp `clog_sync_cleanup` stage 2): Ryan's 12-07 22:23 Barrows chest, looted before
      * the chest published to the log. Proven from his save's WAL: the 22:18:35 save had no Barrows
      * piece anywhere, the 22:23:41 save had exactly these in the bank, with no GE trade and no
-     * ground pickup of them in between (only the chest at 22:23:15). Other accounts get nothing.
+     * ground pickup of them in between (only the chest at 22:23:15). Also his 22:11 LMS buys of
+     * Deadman's chest/legs/cape: the shop then sold `deadman_*` (13317-13319, in his bank), not the
+     * `br_deadman_*` objs the LMS page counts (manager 12-07: grant, don't make him re-buy). Other
+     * accounts get nothing.
      */
     internal fun Player.grantBarrowsChest(): List<Int> {
         if (vars[CollectionLogVarps.sync_cleanup] >= 2) return emptyList()
@@ -237,7 +240,7 @@ constructor(
                 if (collectionLog.obtained.containsKey(obj)) continue
                 record(obj, count)
                 granted += obj
-                GameplayLog.clog(this) { "grant obj=$obj '${objTypes[obj]?.name}' count $count (Barrows chest 12-07 22:23, pre-fix)" }
+                GameplayLog.clog(this) { "grant obj=$obj '${objTypes[obj]?.name}' count $count (12-07 Barrows chest 22:23 / LMS buy 22:11, pre-fix)" }
             }
         }
         VarPlayerIntMapSetter.set(this, CollectionLogVarps.sync_cleanup, 2)
@@ -404,9 +407,12 @@ constructor(
          */
         val SYNC_TRADEABLES = listOf(21018, 21021, 21024, 25985, 26945, 30070, 6889)
 
-        /** Ryan's pre-fix Barrows chest (see [grantBarrowsChest]): Ahrim's staff, Dharok's helm, 2 Karil's crossbows. */
+        /**
+         * Ryan's pre-fix rewards (see [grantBarrowsChest]): Ahrim's staff, Dharok's helm, 2 Karil's
+         * crossbows; br_deadman_body/legs/cape.
+         */
         const val BARROWS_GRANT_ACCOUNT = "god"
-        val BARROWS_GRANT = listOf(4710 to 1, 4716 to 1, 4734 to 2)
+        val BARROWS_GRANT = listOf(4710 to 1, 4716 to 1, 4734 to 2, 24189 to 1, 24190 to 1, 24191 to 1)
 
         /** Client script `collection_draw` (tab, layer, background, text, scrollbar, tab, page). */
         private const val COLLECTION_DRAW = 7797

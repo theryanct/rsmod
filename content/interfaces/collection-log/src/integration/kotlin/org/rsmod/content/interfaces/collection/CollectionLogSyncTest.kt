@@ -126,16 +126,16 @@ class CollectionLogSyncTest {
             advance()
             assertTrue(log.isEmpty()) { "granted to another account: $log" }
             assertTrue(player.vars[flag] == 2) { "stage ${player.vars[flag]}" }
-            // Ryan: the chest's four pieces (Ahrim's staff, Dharok's helm, 2 Karil's crossbows).
+            // Ryan: the chest's pieces (Ahrim's staff, Dharok's helm, 2 Karil's crossbows) + LMS Deadman's set.
             player.username = "god"
             VarPlayerIntMapSetter.set(player, flag, 1)
             eventBus.publish(SessionStateEvent.Login(player))
             advance()
-            assertTrue(log == mapOf(4710 to 1, 4716 to 1, 4734 to 2)) { "grant: $log" }
+            assertTrue(log == mapOf(4710 to 1, 4716 to 1, 4734 to 2, 24189 to 1, 24190 to 1, 24191 to 1)) { "grant: $log" }
             // Once only.
             eventBus.publish(SessionStateEvent.Login(player))
             advance()
-            assertTrue(log == mapOf(4710 to 1, 4716 to 1, 4734 to 2)) { "granted twice: $log" }
+            assertTrue(log == mapOf(4710 to 1, 4716 to 1, 4734 to 2, 24189 to 1, 24190 to 1, 24191 to 1)) { "granted twice: $log" }
         }
 
     @Test
