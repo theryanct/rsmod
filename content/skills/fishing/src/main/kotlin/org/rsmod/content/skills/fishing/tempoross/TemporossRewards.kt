@@ -2,6 +2,7 @@ package org.rsmod.content.skills.fishing.tempoross
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseFishingLvl
@@ -140,6 +141,7 @@ constructor(
         setPermits(left - 1)
         val (obj, count, noted) = roll()
         invAdd(inv, obj, count, cert = noted)
+        publish(CollectionLogObtained(player, objTypes[obj].id, count))
         statAdvance(stats.fishing, REWARD_XP * xpMods.get(player, stats.fishing))
         spam("You find ${if (count > 1) "$count x " else ""}${objTypes[obj].name.lowercase()} in the pool.")
         return true
