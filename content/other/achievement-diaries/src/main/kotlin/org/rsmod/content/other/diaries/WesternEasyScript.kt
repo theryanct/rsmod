@@ -86,6 +86,9 @@ constructor(
         // Chompy Bird Hunting page.
         publish(org.rsmod.api.player.events.CollectionLogObtained(player, WesternObjs.chompy_hat_1.id))
         diaries.complete(player, DiaryTask.WesternChompyHat)
+        // Same stand-in for Western Medium (manager for Ryan 2026-12-08): "Claim a Chompy bird hat
+        // from Rantz after registering at least 125 kills."
+        diaries.complete(player, DiaryTask.WesternChompyHat125)
         // Same stand-in for Western Hard (manager for Ryan 2026-12-07): "Claim a Chompy bird hat from
         // Rantz after registering at least 300 kills." ticks on a claim too (no kill counts yet).
         diaries.complete(player, DiaryTask.WesternChompyHat300)
