@@ -5,6 +5,7 @@ import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLocU
@@ -56,7 +57,7 @@ class RegicideStill @Inject constructor() : PluginScript() {
             return
         }
         write(player, Still())
-        player.vars[StillVarps.total] = 0
+        VarPlayerIntMapSetter.set(player, StillVarps.total, 0)
         ifOpenMainModal(StillInterfaces.still)
         player.softTimer(StillTimers.tick, 1)
     }
@@ -101,22 +102,22 @@ class RegicideStill @Inject constructor() : PluginScript() {
         // Distilling: tar flowing, pressure and heat in (or by) their green zones.
         val total = player.vars[StillVarps.total]
         if (total < FULL && s.tar > 0 && s.pressure in PRESSURE_OK && s.heat in HEAT_OK && clock % FILL_TICKS == 0) {
-            player.vars[StillVarps.total] = total + 1
+            VarPlayerIntMapSetter.set(player, StillVarps.total, total + 1)
             if (total + 1 == FULL) player.mes("The still has drawn off enough naphtha; close it to collect.") // Authored (not Wiki).
         }
     }
 
     private fun overheat(player: Player) {
         player.mes("The still overheats! You'll have to start again.") // Authored (not Wiki).
-        player.vars[StillVarps.total] = 0
+        VarPlayerIntMapSetter.set(player, StillVarps.total, 0)
         write(player, Still())
     }
 
     private fun close(player: Player) {
         player.clearSoftTimer(StillTimers.tick)
         val done = player.vars[StillVarps.total] >= FULL
-        player.vars[StillVarps.total] = 0
-        player.vars[StillVarps.settings] = 0
+        VarPlayerIntMapSetter.set(player, StillVarps.total, 0)
+        VarPlayerIntMapSetter.set(player, StillVarps.settings, 0)
         if (!done) return
         if (player.invDel(player.inv, RegicideObjs.barrel_tar).success) {
             player.invAdd(player.inv, RegicideObjs.barrel_naphtha)
@@ -134,11 +135,12 @@ class RegicideStill @Inject constructor() : PluginScript() {
     }
 
     private fun write(player: Player, s: Still) {
-        player.vars[StillVarps.settings] =
+        val bits =
             (1 shl s.pressure.coerceIn(0, 12)) or
                 (1 shl (13 + s.heat.coerceIn(0, 12))) or
                 (1 shl (26 + s.valve)) or
                 (1 shl (29 + s.tar))
+        VarPlayerIntMapSetter.set(player, StillVarps.settings, bits)
     }
 
     private companion object {

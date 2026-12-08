@@ -43,7 +43,7 @@ constructor(
             // Only types with a first op (the log's middle pieces have none; they still join the family).
             for (loc in kind.locs()) {
                 if (locTypes[loc].op.getOrNull(0) == null) continue
-                onOpLoc1(loc) { cross(it, family, kind) }
+                onOpLoc1(loc) { cross(it.loc, family, kind) }
             }
         }
     }

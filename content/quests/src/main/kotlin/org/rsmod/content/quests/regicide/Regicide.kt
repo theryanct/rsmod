@@ -6,6 +6,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
@@ -328,7 +329,7 @@ constructor(
     private suspend fun ProtectedAccess.talkChemist(npc: Npc) {
         val hooks = SimpleQuestHooks(visibility = mapOf("Lamps." to { false }, "Impling jars." to { false }))
         runQuestSection(npc, dialogue, "Speaking with the Chemist", hooks, speakers = speakers)
-        player.vars[RegicideVarBits.chemist_chat] = 1
+        VarPlayerIntMapSetter.set(player, RegicideVarBits.chemist_chat, 1)
     }
 
 
@@ -348,7 +349,7 @@ constructor(
 
     private fun ProtectedAccess.feedGuard() {
         invDel(inv, RegicideObjs.cooked_rabbit)
-        player.vars[RegicideVarBits.given_rabbit] = 1
+        VarPlayerIntMapSetter.set(player, RegicideVarBits.given_rabbit, 1)
     }
 
     private suspend fun ProtectedAccess.fireCatapult() {
@@ -370,7 +371,7 @@ constructor(
         mes("You light the fuse and launch the barrel bomb into Tyras' camp.") // Authored (not Wiki).
         player.setQuestState(REGICIDE, FIRED)
         // He's back from his rabbit (the varbit hides him while he eats: npc multinpc config).
-        player.vars[RegicideVarBits.given_rabbit] = 0
+        VarPlayerIntMapSetter.set(player, RegicideVarBits.given_rabbit, 0)
     }
 
     companion object {
