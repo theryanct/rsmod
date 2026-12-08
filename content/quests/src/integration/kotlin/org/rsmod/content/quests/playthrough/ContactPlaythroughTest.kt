@@ -1,0 +1,131 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.contact.Contact
+import org.rsmod.content.quests.contact.Contact.Companion.CONTACT
+import org.rsmod.content.quests.contact.ContactDungeon
+import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
+import org.rsmod.content.quests.princeali.PrinceAliRescue
+import org.rsmod.content.quests.princeali.PrinceAliRescue.Companion.PRINCE_ALI_RESCUE
+import org.rsmod.map.CoordGrid
+
+/**
+ * Contact!, one block per OSRS Wiki Quick guide step: the High Priest (cut scene 1, "from below"),
+ * Jex, the temple ladder and the cellar trapdoor, the chasm ladder (QH 2116,4365,2: the maze walk
+ * itself is skipped with `from`), Kaleef's body and parchment, Maisa (Draynor Village, Leela),
+ * Osman in Al Kharid and outside Sophanem, the Giant Scarab, Osman in the chasm, the keris and the
+ * High Priest's rewards (7,000 Thieving xp, the combat lamp).
+ *
+ * Stages (Contact.Companion): 10 started, 20 cut scene, 30 to Jex, 40 investigating, 50 parchment,
+ * 60 Maisa agreed, 70 Osman persuaded, 80 Osman inside, 90 the fight, 110 scarab dead, 120 report.
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class ContactPlaythroughTest {
+    @Test
+    fun GameTestState.`contact playthrough`() =
+        runPlaythrough(
+            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class) {
+                completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
+                completeOtherQuest(PRINCE_ALI_RESCUE)
+                sturdy()
+                // Quick guide: the High Priest; cut scene 1; "Is there any way into Menaphos from below?".
+                talk("ics_little_hipriest_town", at = HIGH_PRIEST, options = listOf("Yes.", FROM_BELOW))
+                expectState(Contact.TO_JEX)
+                // Quick guide: Jex, "I'd better get down there.".
+                talk("contact_jex_nospots", at = JEX, options = listOf("I'd better get down there."))
+                expectState(Contact.INVESTIGATE)
+                expectVarbit("contact_people_vis", 1)
+                // Quick guide: the ladder in the building, then the trapdoor.
+                locOp("contact_temple_trapdoor_open", "Climb-down", near = TEMPLE_TRAPDOOR)
+                expectNear(CELLAR, radius = 4)
+                locOp("contact_ladder_barricaded", "Climb-down", near = CELLAR, expectDialogue = true)
+                expectNear(DUNGEON, radius = 4)
+                expectVarbit("contact_been_downstairs", 1)
+                // The right ladder down to Kaleef's chasm (the maze walk skipped).
+                locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1))
+                expectNear(CHASM, radius = 4)
+                // Quick guide: search Kaleef's body, read the parchment.
+                locOp("contact_dead_body_kaleef_vis", "Search", near = KALEEF, radius = 4)
+                expectCarrying("contact_kaleef_scroll")
+                heldOp("contact_kaleef_scroll", "Read", expectDialogue = true)
+                expectState(Contact.PARCHMENT_READ)
+                // Quick guide: Maisa, "Draynor Village", "Leela".
+                talk("contact_maisa_multi", at = MAISA, options = listOf("Draynor Village.", "Leela."))
+                expectState(Contact.MAISA_AGREED)
+                // Quick guide: Osman in front of the Al Kharid palace.
+                talk("osman", at = OSMAN, options = listOf(SOPHANEM, WEDGE))
+                expectState(Contact.OSMAN_PERSUADED)
+                // Quick guide: Osman outside the gates; cut scene 2.
+                talk("contact_osman_desert_multi", at = OSMAN_DESERT)
+                expectState(Contact.OSMAN_INSIDE)
+                // Quick guide: back down to the chasm; cut scene 3 and the Giant Scarab.
+                locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
+                expectState(Contact.FIGHT)
+                killSpawned("contact_scarab_boss", near = BOSS, radius = 12)
+                expectState(Contact.SCARAB_DEAD)
+                // Quick guide: talk to Osman; pick up the keris.
+                talk("contact_osman_cave_instance", at = OSMAN_CAVE)
+                expectState(Contact.REPORT)
+                pickUp("contact_keris", near = BOSS, radius = 12)
+                expectCarrying("contact_keris")
+                // Quick guide: the High Priest.
+                talk("ics_little_hipriest_town", at = HIGH_PRIEST)
+                expectComplete()
+                expectCarrying("contact_lantern")
+            }
+        )
+
+    /** Leaving the chasm mid-fight puts the quest back at 80 (the Giant Scarab waits below). */
+    @Test
+    fun GameTestState.`leaving the chasm mid-fight resets the fight`() =
+        runPlaythrough(
+            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class) {
+                completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
+                completeOtherQuest(PRINCE_ALI_RESCUE)
+                sturdy()
+                forceState(Contact.OSMAN_INSIDE)
+                locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
+                expectState(Contact.FIGHT)
+                locOp("contact_boss_ug_ladder", "Climb-up", near = CHASM_LANDING, radius = 4)
+                expectState(Contact.OSMAN_INSIDE)
+            }
+        )
+
+    /** The dungeon's light and the fight: keep the test player lit and alive. */
+    private fun PlaythroughBuilder.sturdy() {
+        give("torch_lit")
+        setLevel("hitpoints", 99)
+        setLevel("attack", 99)
+        setLevel("strength", 99)
+        setLevel("defence", 99)
+    }
+
+    private companion object {
+        const val FROM_BELOW = "Is there any way into Menaphos from below?"
+        const val SOPHANEM = "I want to talk to you about Sophanem."
+        const val WEDGE = "It could drive a wedge between the Menaphite cities."
+
+        /** Spawns: the High Priest 0_51_43_17_18, Jex 0_51_43_48_47, Maisa 0_35_67_13_32. */
+        val HIGH_PRIEST = CoordGrid(3281, 2770, 0)
+        val JEX = CoordGrid(3312, 2799, 0)
+        val MAISA = CoordGrid(2253, 4320, 0)
+        /** Prince Ali Rescue's Osman (0_51_49_22_44) and Contact!'s outside Sophanem. */
+        val OSMAN = CoordGrid(3286, 3180, 0)
+        val OSMAN_DESERT = CoordGrid(3285, 2812, 0)
+        /** Map: the temple ladder (3315,2797) and ContactDungeon's landings. */
+        val TEMPLE_TRAPDOOR = CoordGrid(3315, 2797, 0)
+        val CELLAR = ContactDungeon.CELLAR_LANDING
+        val DUNGEON = ContactDungeon.DUNGEON_LANDING
+        val CHASM_LADDER = CoordGrid(2116, 4365, 2)
+        val CHASM = ContactDungeon.CHASM_LANDING
+        val CHASM_LANDING = CoordGrid(2297, 4297, 0)
+        val KALEEF = CoordGrid(2284, 4315, 0)
+        val BOSS = CoordGrid(2287, 4307, 0)
+        val OSMAN_CAVE = CoordGrid(2290, 4300, 0)
+    }
+}
