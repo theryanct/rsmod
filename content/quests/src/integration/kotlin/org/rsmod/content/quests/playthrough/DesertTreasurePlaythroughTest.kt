@@ -253,6 +253,8 @@ class DesertTreasurePlaythroughTest {
         expectVarbit("fd_icewarrior_trollskilled", 5)
         kill("icediamond_icewarrior", at = KAMIL)
         expectVarbit("fd_icewarrior_subquest", DesertTreasureIce.KAMIL_DEAD)
+        // Kamil's death leaves the player in combat for a few ticks.
+        idle(5)
         give("death_spikedboots")
         wear("death_spikedboots")
         // Travel: Kamil's valley north to the foot of the ice ledge.
