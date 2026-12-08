@@ -193,6 +193,7 @@ constructor(
             return
         }
         var pick = 0
+        // Authored (not Wiki): logs on the stump when both the shield and splitting are open.
         startDialogue { pick = choice2("Make a Neitiznot shield.", 1, "Split the logs.", 2) }
         when (pick) {
             1 -> makeShield()

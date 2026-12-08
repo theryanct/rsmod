@@ -761,7 +761,8 @@ constructor(
         while (state in HANDED until COMPLETE && state < BOTH_CHOSEN) {
             var skill: org.rsmod.game.type.stat.StatType? = null
             startDialogue(npc) {
-                skill =
+                // The Wiki gives the choice, not the menu's text.
+                skill = // Authored (not Wiki)
                     choice4(
                         "Attack",
                         stats.attack,
