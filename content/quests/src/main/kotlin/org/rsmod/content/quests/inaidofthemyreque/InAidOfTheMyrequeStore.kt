@@ -6,6 +6,7 @@ import org.rsmod.api.player.tools.hasAnyTool
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -19,6 +20,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.AUREL_ASKED
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.COMPLETE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.CELLAR_CLEARED
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.CRATE_GIVEN
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
@@ -63,10 +65,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            register(npcTypes, StoreNpcs.aurel, IN_AID_OF_THE_MYREQUE, wants = { state in CELLAR_CLEARED until STOCKED }) {
+            register(npcTypes, StoreNpcs.aurel, IN_AID_OF_THE_MYREQUE, wants = { state in CELLAR_CLEARED until COMPLETE }) {
                 talkAurel(it)
             }
+            default(npcTypes, StoreNpcs.aurel) { InAidOfTheMyreque.citizenTalk(this, it, "Aurel") }
         }
+        onOpNpcU(StoreNpcs.aurel, StoreObjs.crate) { talkAurel(it.npc) }
         onLocOpLabel(locTypes, StoreLocs.ladder_up, "Climb-up") { telejump(ROOF_LANDING) }
         onLocOpLabel(locTypes, StoreLocs.ladder_down, "Climb-down") { telejump(LADDER_FOOT) }
         onLocOpLabel(locTypes, StoreLocs.roof_broken, "Inspect") { fixRoof() }

@@ -57,6 +57,8 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     private val speakers: Map<String, NpcType> by lazy { mapOf("Florin" to npcTypes[IaNpcs.florin]) }
 
     override fun ScriptContext.startup() {
+        // Aurel (InAidOfTheMyrequeStore) talks as a citizen outside his store's part.
+        citizenTalk = { npc, name -> talkCitizen(npc, name) }
         with(QuestTalk) {
             register(npcTypes, IaNpcs.veliaf, IN_AID_OF_THE_MYREQUE, wants = { player.isQuestComplete(IN_SEARCH_OF_THE_MYREQUE) && state < COMPLETE }) {
                 talkVeliaf(it)
@@ -227,6 +229,9 @@ constructor(private val npcTypes: NpcTypeList, private val locTypes: LocTypeList
     }
 
     companion object {
+        /** A citizen's conversation for [InAidOfTheMyrequeStore] (Aurel), set at startup. */
+        internal var citizenTalk: suspend ProtectedAccess.(Npc, String) -> Unit = { _, _ -> }
+
         const val NOT_STARTED = 0
         const val STARTED = 20
         const val AT_GATE = 30
@@ -298,7 +303,6 @@ internal object IaNpcs : NpcReferences() {
             find("burgh_vilager_6") to "Valeria",
             find("burgh_vilager_7") to "Emilia",
             find("burgh_vilager_leader") to "Elisabeta",
-            find("burgh_general_store_owner") to "Aurel",
             find("burgh_farmer") to "Teodor",
             find("burgh_bed_man_wife") to "Gabriela",
             find("burgh_vilager_sit1") to "Calin",
