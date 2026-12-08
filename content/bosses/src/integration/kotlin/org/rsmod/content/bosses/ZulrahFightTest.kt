@@ -11,6 +11,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
@@ -36,6 +37,8 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -88,7 +91,12 @@ class ZulrahFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
             val boss = setUp(rotation = 0)
             boss.hitpoints = 1
-            // She dives between phases (ops hidden): the player clicks her again once she is up.
+            // A real ranged kill (melee can't reach her across the water, as in OSRS): a magic
+            // shortbow and rune arrows; the player clicks her again whenever she resurfaces.
+            player.worn[Wearpos.RightHand.slot] = InvObj(objs.magic_shortbow)
+            player.worn[Wearpos.Quiver.slot] = InvObj(objs.rune_arrow, 1000)
+            player.setBaseLevel(stats.ranged, 99)
+            player.setCurrentLevel(stats.ranged, 99)
             repeat(KILL_TICKS) {
                 if (scales(deps) > 0) return@repeat
                 boss.hitpoints = minOf(boss.hitpoints, 1)
