@@ -41,7 +41,6 @@ constructor(private val locTypes: LocTypeList, private val diaries: AchievementD
     override fun ScriptContext.startup() {
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         for (door in KourendMediumLocs.guild_doors) onLocOpLabel(locTypes, door, "Open") { guildDoor() }
-        logger.info { "diary task KourendSulphur blocked: Lovakengj's volcanic sulphur rocks (and the face-mask fumes) aren't built" }
         logger.info { "diary task KourendSpellbook blocked: Tyss's Dark Altar spellbook swap isn't built" }
         logger.info { "diary task KourendCrane blocked: Piscarilius crane repair isn't built" }
         logger.info { "diary task KourendIntelligence blocked: Shayzien intelligence and Captain Ginea aren't built" }
