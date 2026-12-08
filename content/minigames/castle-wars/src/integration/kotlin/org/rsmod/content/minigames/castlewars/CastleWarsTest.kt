@@ -185,6 +185,30 @@ class CastleWarsTest {
             assertEquals(1, BarrageRecorder.seen.size)
         }
 
+    @Test
+    fun GameTestState.`bandages come from the table and stay in the game`() =
+        runGameTest(CastleWarsScript::class) {
+            startSaradominGame()
+            val table = CoordGrid(2423, 3078, 1)
+            allocZoneCollision(table)
+            player.placeAt(table.translate(0, -1))
+            advance(ticks = 1)
+            player.opLoc2(placeMapLoc(table, locType("castlewars_table_bandages_saradomin")))
+            advance(ticks = 3)
+            val bandages = firstObjType { it.internalName == "castlewars_bandages" }
+            assertEquals(5, player.inv.count(bandages))
+
+            player.setBaseLevel(stats.hitpoints, 50)
+            player.setCurrentLevel(stats.hitpoints, 20)
+            player.opHeld1(player.inv.indexOfFirst { it?.id == bandages.id })
+            advance(ticks = 2)
+            assertEquals(25, player.hitpoints)
+            assertEquals(4, player.inv.count(bandages))
+
+            val back = relog()
+            assertEquals(0, back.inv.count(bandages)) { "game supplies left the game" }
+        }
+
     class BarrageRecorder : PluginScript() {
         override fun ScriptContext.startup() {
             onEvent<CastleWarsBarrageEvent> { seen += this }

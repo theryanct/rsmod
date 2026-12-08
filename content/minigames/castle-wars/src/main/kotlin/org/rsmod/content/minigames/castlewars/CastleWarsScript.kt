@@ -3,6 +3,7 @@ package org.rsmod.content.minigames.castlewars
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.objs
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.features.minigamePoints
@@ -10,7 +11,10 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -104,6 +108,7 @@ constructor(
         /** The player carries the enemy banner. */
         var carrying = false
         val opponents = ArrayList<Npc>()
+        val barricades = ArrayList<Npc>()
     }
 
     private val games = WeakHashMap<Player, Game>()
@@ -119,6 +124,18 @@ constructor(
         onOpLoc1(CwLocs.saradomin_standard) { standard(Team.Saradomin) }
         onOpLoc1(CwLocs.zamorak_standard) { standard(Team.Zamorak) }
         onEvent<SpellHitEvent> { barrageHit(caster, target, spell.id) }
+        supplyTable(CwLocs.table_bandages_saradomin) { CwObjs.bandages }
+        supplyTable(CwLocs.table_bandages_zamorak) { CwObjs.bandages }
+        supplyTable(CwLocs.table_barricades) { CwObjs.barricade }
+        supplyTable(CwLocs.table_rocks) { CwObjs.rock }
+        supplyTable(CwLocs.table_rope) { CwObjs.rope }
+        supplyTable(CwLocs.table_potion) { CwObjs.explosive_potion }
+        supplyTable(CwLocs.table_pickaxes) { CwObjs.pickaxe }
+        supplyTable(CwLocs.table_buckets) { CwObjs.bucket }
+        onOpHeld1(CwObjs.bandages) { bandage(it.slot) }
+        onOpHeld1(CwObjs.barricade) { setUpBarricade(it.slot) }
+        onOpNpc3(CwNpcs.barricade_saradomin) { burn(it.npc) }
+        onOpNpc3(CwNpcs.barricade_zamorak) { burn(it.npc) }
         onPlayerSoftTimer(CwTimers.tick) { player.gameTick() }
         onPlayerLogout { player.logoutGame() }
         onPlayerLogin { player.loginCleanup() }
@@ -217,6 +234,89 @@ constructor(
         mes("You take the ${owner.godName} standard! Take it back to your own.")
     }
 
+    /** A supply table (Wiki "Tools"): Take-from gives 1, Take-5 five, only during a game. */
+    private fun ScriptContext.supplyTable(
+        table: org.rsmod.game.type.loc.LocType,
+        obj: () -> org.rsmod.game.type.obj.ObjType,
+    ) {
+        onOpLoc1(table) { takeSupplies(obj(), 1) }
+        onOpLoc2(table) { takeSupplies(obj(), 5) }
+    }
+
+    private fun ProtectedAccess.takeSupplies(obj: org.rsmod.game.type.obj.ObjType, count: Int) {
+        val game = games[player]
+        if (game == null || !game.playing) {
+            mes("You can only take supplies during a game.")
+            return
+        }
+        val free = player.inv.count { it == null }
+        val stack = objTypes[obj].stackable
+        val give = if (stack) count else minOf(count, free)
+        if (give == 0 || invAdd(inv, obj, give).failure) {
+            mes("You don't have enough inventory space.")
+            return
+        }
+    }
+
+    /** Wiki "Bandages": heal 10% of max Hitpoints (Castle Wars'). */
+    private fun ProtectedAccess.bandage(slot: Int) {
+        val obj = inv[slot] ?: return
+        if (obj.id != CwObjs.bandages.id) return
+        inv[slot] = if (obj.count > 1) InvObj(obj.id, obj.count - 1) else null
+        statHeal(stats.hitpoints, 0, 10)
+        mes("You use the bandages.")
+    }
+
+    /**
+     * Wiki "Barricades": set one up on your tile (inside the arena, 10 per team), then step off it.
+     * Anyone can Attack (50 Hitpoints) or Burn one (a tinderbox).
+     */
+    private fun ProtectedAccess.setUpBarricade(slot: Int) {
+        val game = games[player]
+        if (game == null || !game.playing || !player.coords.inArena()) {
+            mes("You can only set up barricades in the arena during a game.")
+            return
+        }
+        game.barricades.removeAll { !it.isSlotAssigned }
+        if (game.barricades.size >= MAX_BARRICADES) {
+            mes("Your team already has $MAX_BARRICADES barricades set up.")
+            return
+        }
+        val obj = inv[slot] ?: return
+        if (obj.id != CwObjs.barricade.id) return
+        inv[slot] = if (obj.count > 1) InvObj(obj.id, obj.count - 1) else null
+        val type =
+            if (game.team == Team.Saradomin) CwNpcs.barricade_saradomin
+            else CwNpcs.barricade_zamorak
+        val here = player.coords
+        val npc = Npc(npcTypes[type], here)
+        npcRepo.add(npc, GAME_TICKS + MINUTE)
+        game.barricades += npc
+        val step = listOf(here.translate(-1, 0), here.translate(1, 0), here.translate(0, -1))
+        telejump(step.firstOrNull { walkableTile(it) } ?: here.translate(0, 1))
+    }
+
+    private fun walkableTile(c: CoordGrid): Boolean =
+        !collision.isZoneAllocated(c.x, c.z, c.level) ||
+            (collision[c.x, c.z, c.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
+
+    private fun ProtectedAccess.burn(barricade: Npc) {
+        if (inv.count { it?.id == CwObjs.tinderbox.id } == 0) {
+            mes("You need a tinderbox to set the barricade alight.")
+            return
+        }
+        val burning =
+            if (barricade.id == CwNpcs.barricade_saradomin.id) {
+                CwNpcs.barricade_burning_saradomin
+            } else {
+                CwNpcs.barricade_burning_zamorak
+            }
+        val at = barricade.coords
+        npcRepo.del(barricade, Int.MAX_VALUE)
+        npcRepo.add(Npc(npcTypes[burning], at), BURN_TICKS)
+        mes("You set the barricade alight.")
+    }
+
     /** Castle Wars' Ardougne Elite barrage: an Ice Barrage landing on an opponent in a game. */
     private fun barrageHit(caster: Player, target: PathingEntity, spell: Int) {
         if (spell != objs.spell_ice_barrage.id) return
@@ -304,8 +404,12 @@ constructor(
     /** Game over for [player]: the opponents go and the banner leaves the player's hands. */
     private fun endOpponents(player: Player, game: Game) {
         if (game.carrying) dropBanner(player, game)
-        for (npc in game.opponents) if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+        for (npc in game.opponents + game.barricades) {
+            if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
+        }
         game.opponents.clear()
+        game.barricades.clear()
+        takeSupplies(player)
     }
 
     /** The carried enemy banner goes back to its standard. */
@@ -317,9 +421,23 @@ constructor(
         for (slot in player.inv.indices) if (player.inv[slot]?.id == banner) player.inv[slot] = null
     }
 
+    /** Game items stay in the game (Wiki: they're removed on leaving). */
+    private fun takeSupplies(player: Player) {
+        val ids =
+            setOf(
+                CwObjs.bandages.id,
+                CwObjs.barricade.id,
+                CwObjs.rock.id,
+                CwObjs.rope.id,
+                CwObjs.explosive_potion.id,
+            )
+        for (slot in player.inv.indices) if (player.inv[slot]?.id in ids) player.inv[slot] = null
+    }
+
     /** Login: no game survives one. Inside the arena or the waiting rooms, back to the lobby. */
     private fun Player.loginCleanup() {
         takeCloaks(this)
+        takeSupplies(this)
         if (coords.inCastleWars()) {
             PathingEntityCommon.teleport(this, collision, walkable(LOBBY))
             mes("The game ended while you were away.")
@@ -331,6 +449,10 @@ constructor(
         const val WAIT_TICKS = 2 * MINUTE
         const val GAME_TICKS = 20 * MINUTE
         const val MIN_PLAYED_TICKS = 15 * MINUTE
+        /** Wiki: a team's limit (Castle Wars worlds; all of them here). */
+        const val MAX_BARRICADES = 10
+        /** Not on the Wiki: how long a burning barricade stays before it's gone. */
+        const val BURN_TICKS = 8
 
         /** The lobby, by the portals. */
         val LOBBY = CoordGrid(2440, 3089, 0)
@@ -371,6 +493,8 @@ constructor(
                 score == 0 -> 1
                 else -> 2
             }
+
+        fun CoordGrid.inArena(): Boolean = x in 2368..2431 && z in 3072..3135
 
         fun CoordGrid.inCastleWars(): Boolean =
             (x in 2368..2431 && z in 3072..3135) || (x in 2360..2432 && z in 9470..9540)

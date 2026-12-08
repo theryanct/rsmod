@@ -15,6 +15,14 @@ internal object CwLocs : LocReferences() {
     val zamorak_quit = find("castlewars_zamorak_quit")
     val saradomin_standard = find("castlewars_saradomin_banner+stand")
     val zamorak_standard = find("castlewars_zamorak_banner+stand")
+    val table_bandages_saradomin = find("castlewars_table_bandages_saradomin")
+    val table_bandages_zamorak = find("castlewars_table_bandages_zamorak")
+    val table_barricades = find("castlewars_table_barricades")
+    val table_rocks = find("castlewars_table_rocks")
+    val table_rope = find("castlewars_table_rope")
+    val table_potion = find("castlewars_table_potion")
+    val table_pickaxes = find("castlewars_table_pickaxes")
+    val table_buckets = find("castlewars_table_buckets")
 }
 
 internal object CwObjs : ObjReferences() {
@@ -23,6 +31,14 @@ internal object CwObjs : ObjReferences() {
     val ticket = find("castlewars_ticket")
     val banner_saradomin = find("castlewars_saradomin_banner")
     val banner_zamorak = find("castlewars_zamorak_banner")
+    val bandages = find("castlewars_bandages")
+    val barricade = find("castlewars_barricade")
+    val rock = find("castlewars_catapult_rock")
+    val rope = find("castlewars_climbing_rope")
+    val explosive_potion = find("castlewars_explosives_potion")
+    val pickaxe = find("bronze_pickaxe")
+    val bucket = find("bucket_empty")
+    val tinderbox = find("tinderbox")
 }
 
 internal object CwTimers : TimerReferences() {
@@ -34,4 +50,8 @@ internal object CwNpcs : NpcReferences() {
     /** Battle mages (Mage Arena): the solo game's opponents. */
     val saradomin_mage = find("saradomin_mage")
     val zamorak_mage = find("zamorak_mage")
+    val barricade_saradomin = find("castlewars_barricade_saradomin")
+    val barricade_zamorak = find("castlewars_barricade_zamorak")
+    val barricade_burning_saradomin = find("castlewars_barricade_burning_saradomin")
+    val barricade_burning_zamorak = find("castlewars_barricade_burning_zamorak")
 }
