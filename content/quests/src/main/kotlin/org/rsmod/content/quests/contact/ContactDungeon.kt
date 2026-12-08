@@ -33,6 +33,7 @@ import org.rsmod.content.quests.contact.Contact.Companion.SCARAB_DEAD
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -344,8 +345,7 @@ constructor(
         for ((slot, obj) in player.inv.objs.withIndex()) {
             if (obj == null) continue
             val unlit = ContactObjs.doused.entries.firstOrNull { obj.isType(it.key) }?.value ?: continue
-            @OptIn(org.rsmod.game.type.util.UncheckedType::class)
-            player.inv[slot] = org.rsmod.game.inv.InvObj(unlit.id, obj.count)
+            player.inv[slot] = InvObj(unlit, obj.count)
             changed = true
         }
         if (changed) player.mes("Your light goes out!") // Authored (not Wiki).

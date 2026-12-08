@@ -9,6 +9,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -520,6 +521,11 @@ constructor(
                 rewards = listOf("7,000 Thieving XP", "A combat lamp (2 x 7,000 combat XP)", "The Keris dagger"),
                 scrollObj = { ContactObjs.keris },
                 listRow = "quest_contact",
+                completionVars =
+                    listOf(
+                        // Jex's go-ahead: the temple trapdoor stays open (Desert Hard's locust riders).
+                        CompletionVar({ ContactVarBits.people_vis }, 1),
+                    ),
             )
     }
 }
