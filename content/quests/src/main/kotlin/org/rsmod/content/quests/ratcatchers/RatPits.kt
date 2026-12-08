@@ -106,16 +106,16 @@ constructor(
 
     private suspend fun ProtectedAccess.offerMatch(pit: Pit, npc: Npc) {
         if (player.questState(RATCATCHERS) < pit.opens) {
-            startDialogue(npc) { chatNpc(neutral, "Not now, I'm busy.") }
+            startDialogue(npc) { chatNpc(neutral, "Not now, I'm busy.") } // Authored (not Wiki).
             return
         }
         val form = PetHooks.followerForm(player)
         if (form == null || !form.item.startsWith(pit.kind.prefix)) {
-            startDialogue(npc) { chatNpc(neutral, "Bring a ${pit.kind.label} if you want a bout in the ${pit.name} pits.") }
+            startDialogue(npc) { chatNpc(neutral, "Bring a ${pit.kind.label} if you want a bout in the ${pit.name} pits.") } // Authored (not Wiki).
             return
         }
-        startDialogue(npc) { chatNpc(happy, "What a bout! Your ${pit.kind.label} cleaned out the pit.") }
-        mes("Your cat wins the match!")
+        startDialogue(npc) { chatNpc(happy, "What a bout! Your ${pit.kind.label} cleaned out the pit.") } // Authored (not Wiki).
+        mes("Your cat wins the match!") // Authored (not Wiki).
         if (pit.growth) PetHooks.growKitten(player, WIN_GROWTH)
     }
 
