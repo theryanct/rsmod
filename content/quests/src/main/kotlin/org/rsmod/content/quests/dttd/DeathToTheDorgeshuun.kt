@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.BaseInvs
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
@@ -14,6 +15,7 @@ import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.shops.Shops
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
@@ -27,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -35,6 +38,7 @@ import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -66,6 +70,7 @@ class DeathToTheDorgeshuun
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
+    private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
     private val followers: Followers,
     private val npcRepo: NpcRepository,
@@ -92,6 +97,16 @@ constructor(
         // Men, women and the general store already have their own Talk-to scripts: claim it only
         // while Zanik is with you on the tour (as clue steps do).
         OpInterceptors.register(TourTalk())
+        with(QuestTalk) {
+            for (guard in DttdNpcs.ham_guards) register(npcTypes, guard, DTTD, wants = { zanikInHideout(player) }) { hamGuard(it) }
+            register(npcTypes, DttdNpcs.johanhus, DTTD, wants = { zanikInHideout(player) }) { hamJohanhus(it) }
+            register(npcTypes, DttdNpcs.sigmund_ham, DTTD, wants = { zanikInHideout(player) }) { hamSigmund(it) }
+            default(npcTypes, DttdNpcs.zanik_follower_ham) { zanikTour(it) }
+        }
+        onLocOpLabel(locTypes, DttdLocs.trapdoor_closed, "Pick-lock") { pickTrapdoor() }
+        onLocOpLabel(locTypes, DttdLocs.trapdoor_closed, "Open") {
+            mes("The trapdoor is locked.") // Authored (not Wiki).
+        }
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
         onPlayerLogin { if (wantsZanik(player)) player.timer(DttdTimers.tour, 1) }
         onPlayerTimer(DttdTimers.tour) { tourTick() }
@@ -224,7 +239,9 @@ constructor(
             else -> {
                 var resume = false
                 val hooks = SimpleQuestHooks(options = mapOf("Yes." to { resume = true }))
-                runQuestSection(npc, dialogue, "Talking to Zanik after dismissing her", hooks)
+                val section =
+                    if (state == TOLD_MARK) "Talking to Zanik in the Lumbridge cellar" else "Talking to Zanik after dismissing her"
+                runQuestSection(npc, dialogue, section, hooks)
                 if (resume) resumeTour()
             }
         }
@@ -333,6 +350,10 @@ constructor(
             mes("Zanik has gone back to the Lumbridge Castle cellar.") // Authored (not Wiki).
             return
         }
+        if (player.questState(DTTD) == TOLD_MARK) {
+            hideoutTick(here)
+            return
+        }
         if (player.questState(DTTD) != TOUR || here.z >= UNDERGROUND_Z) return
         if (!inLumbridge(here)) {
             if (!player.flag(DttdVarbits.edge_warned)) {
@@ -376,10 +397,11 @@ constructor(
     private fun inCastleKeep(c: CoordGrid): Boolean = c.x in 3200..3216 && c.z in 3201..3237
 
     private suspend fun ProtectedAccess.zanikTour(npc: Npc) {
-        if (player.questState(DTTD) != TOUR) {
-            runQuestSection(npc, dialogue, "Talking to Zanik without the HAM disguise")
+        if (player.questState(DTTD) == TOLD_MARK) {
+            zanikHam(npc)
             return
         }
+        if (player.questState(DTTD) != TOUR) return
         val underground = player.coords.z >= UNDERGROUND_Z
         val label =
             if (underground) {
@@ -433,11 +455,116 @@ constructor(
         if (player.questState(DTTD) == TOUR && tourDone(player)) player.setQuestState(DTTD, TOLD_MARK)
     }
 
+    // ------------------------------------------------------------------ The H.A.M. hideout (4)
+
+    private fun inHideout(c: CoordGrid): Boolean = c.level == 0 && c.x in 3137..3199 && c.z in 9600..9663
+
+    private fun wearsHam(player: Player): Boolean = DttdObjs.ham_set.all { it in player.worn }
+
+    /** In the hideout at stage 4 with Zanik next to you. */
+    private fun zanikInHideout(player: Player): Boolean {
+        if (player.questState(DTTD) != TOLD_MARK || !inHideout(player.coords)) return false
+        val zanik = zanik(player) ?: return false
+        return zanik.coords.level == player.coords.level && zanik.coords.chebyshevDistance(player.coords) <= NEAR
+    }
+
+    /** Wiki: Zanik wears her own H.A.M. robes in the hideout. */
+    private fun ProtectedAccess.dressZanik(inside: Boolean) {
+        val want = if (inside) DttdNpcs.zanik_follower_ham else DttdNpcs.zanik_follower
+        val now = zanik(player) ?: return
+        if (now.type.isType(want)) return
+        val at = now.coords
+        followers.stop(player, ZANIK_KEY)
+        followers.start(player, ZANIK_KEY, want, at)
+    }
+
+    private suspend fun ProtectedAccess.hideoutTick(here: CoordGrid) {
+        val inside = inHideout(here)
+        dressZanik(inside)
+        if (!inside) return
+        if (!player.flag(DttdVarbits.ham_deacon) && here.chebyshevDistance(DEACON) <= DEACON_RANGE) {
+            player.setFlag(DttdVarbits.ham_deacon)
+            runQuestSection(zanik(player), dialogue, "Walking near the HAM Deacon")
+            return
+        }
+        val found = player.vars[DttdVarbits.trapdoor_state] != 0
+        if (!found && trapdoorClues() && here.chebyshevDistance(TRAPDOOR) <= RUBBLE_RANGE) {
+            VarPlayerIntMapSetter.set(player, DttdVarbits.trapdoor_state, 1)
+            runQuestSection(zanik(player), dialogue, "Walking near the rubble")
+        }
+    }
+
+    /** Quest Helper's stage-4 steps: the speaker (deacon) and Johanhus, then the rubble. */
+    private fun ProtectedAccess.trapdoorClues(): Boolean =
+        player.flag(DttdVarbits.ham_deacon) && player.flag(DttdVarbits.ham_johanhus)
+
+    private suspend fun ProtectedAccess.hamGuard(npc: Npc) {
+        player.setFlag(DttdVarbits.ham_civilians)
+        runQuestSection(npc, dialogue, "Talking to HAM guard near the door", speakers = zanikHamSpeaker)
+    }
+
+    private suspend fun ProtectedAccess.hamJohanhus(npc: Npc) {
+        val hooks =
+            SimpleQuestHooks(
+                options =
+                    mapOf("Are you planning to do anything about the cave goblins?" to { player.setFlag(DttdVarbits.ham_johanhus) })
+            )
+        runQuestSection(npc, dialogue, "Talking to Johanhus Ulsbrecht", hooks, speakers = zanikHamSpeaker)
+    }
+
+    private suspend fun ProtectedAccess.hamSigmund(npc: Npc) {
+        runQuestSection(npc, dialogue, "Talking to Sigmund", speakers = zanikHamSpeaker)
+    }
+
+    private val zanikHamSpeaker: Map<String, NpcType>
+        get() = mapOf("Zanik" to DttdNpcs.zanik_follower_ham)
+
+    private suspend fun ProtectedAccess.zanikHam(npc: Npc) {
+        val here = player.coords
+        val section =
+            when {
+                !inHideout(here) && !wearsHam(player) -> "Talking to Zanik without the HAM disguise"
+                !inHideout(here) -> "Talking to Zanik while in disguise"
+                player.vars[DttdVarbits.trapdoor_state] != 0 -> "Talking to Zanik after finding the trapdoor"
+                player.flag(DttdVarbits.ham_johanhus) -> "After talking to HAMs"
+                player.flag(DttdVarbits.ham_civilians) || player.flag(DttdVarbits.ham_deacon) ->
+                    "Talking to Zanik after talking to some of the HAMs"
+                else -> "Talking to Zanik without talking to all the HAMs"
+            }
+        var dismiss = false
+        val hooks = SimpleQuestHooks(options = mapOf("I need to do something else for a bit." to { dismiss = true }))
+        runQuestSection(npc, dialogue, section, hooks)
+        if (dismiss) sendZanikToCellar()
+    }
+
+    private suspend fun ProtectedAccess.pickTrapdoor() {
+        if (player.questState(DTTD) < TOLD_MARK) return
+        if (player.thievingLvl < THIEVING_LEVEL) {
+            runQuestSection(zanik(player), dialogue, "Trying to pick the lock without 23 Thieving", speakers = zanikHamSpeaker)
+            return
+        }
+        mes("You attempt to pick the lock on the trapdoor.") // Authored (not Wiki).
+        delay(PICK_TICKS)
+        // Authored: the Wiki only says it "may take some time"; with 23 Thieving it always opens.
+        VarPlayerIntMapSetter.set(player, DttdVarbits.trapdoor_state, 2)
+        if (player.questState(DTTD) == TOLD_MARK) player.setQuestState(DTTD, STOREROOM)
+        mes("You pick the lock on the trapdoor.") // Authored (not Wiki).
+    }
+
     companion object {
         const val STARTED = 1
         const val MET_ZANIK = 2
         const val TOUR = 3
         const val TOLD_MARK = 4
+        const val STOREROOM = 5
+        const val THIEVING_LEVEL = 23
+        const val PICK_TICKS = 3
+
+        /** Wiki maps: the H.A.M. Deacon on the stage; the hidden trapdoor (Quest Helper 3166,9622). */
+        val DEACON = CoordGrid(3166, 9628, 0)
+        val TRAPDOOR = CoordGrid(3166, 9622, 0)
+        const val DEACON_RANGE = 4
+        const val RUBBLE_RANGE = 2
         const val COMPLETE = 13
 
         const val ZANIK_KEY = "dttd_zanik"
@@ -502,6 +629,15 @@ internal object DttdNpcs : NpcReferences() {
     val shop_assistant = find("generalassistant1")
     /** Juna is a loc; her chathead in Zanik's story uses the cache's npc stand-in. */
     val juna = find("tog_juna_dummy")
+    val zanik_follower_ham = find("dttd_zanik_follower_ham")
+    val ham_guards = listOf(find("favour_guard_male_no_beard"), find("favour_guard_male_bearded"), find("favour_guard_long_beard"))
+    val johanhus = find("favour_johanhus_ulsbrecht")
+    val sigmund_ham = find("lost_tribe_sigmund_ham_there")
+}
+
+internal object DttdLocs : LocReferences() {
+    val trapdoor_closed = find("dttd_ham_trapdoor_closed")
+    val trapdoor_open = find("dttd_ham_trapdoor_open")
 }
 
 internal object DttdObjs : ObjReferences() {
@@ -531,6 +667,10 @@ internal object DttdVarbits : VarBitReferences() {
     val tour_sun = find("dttd_tour_sun")
     val tour_shop = find("dttd_tour_shop")
     val edge_warned = find("dttd_tour_edge_warned")
+    val ham_civilians = find("dttd_tour_ham_civilians")
+    val ham_deacon = find("dttd_tour_ham_deacon")
+    val ham_johanhus = find("dttd_tour_ham_johanhus")
+    val trapdoor_state = find("dttd_ham_trapdoor_state")
 
     /** "Have you seen enough of Lumbridge yet?": the five things Zanik asks to see. */
     val required: List<org.rsmod.game.type.varbit.VarBitType>
