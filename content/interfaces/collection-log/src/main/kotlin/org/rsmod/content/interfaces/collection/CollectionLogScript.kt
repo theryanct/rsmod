@@ -7,11 +7,15 @@ import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.NpcDropsEvent
 import org.rsmod.api.death.BossRewards
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.output.VarpSync
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
+import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.resyncVar
@@ -19,6 +23,10 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfOpen
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.shops.ShopBoughtEvent
+import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
@@ -48,8 +56,18 @@ private val logger = InlineLogger()
  * - Counts: the totals varps (`collection_count*`, also shown on the Summary tab) and each
  *   category's "completed" varbit are recomputed from the log; they are not saved separately.
  *
- * Not recorded yet: clue caskets (no clues), minigame rewards, quest rewards (no current quest
- * reward is a logged obj), search and the overview interface.
+ * - Shops: every shop purchase ([ShopBoughtEvent], free reward shops included) records the obj
+ *   (Ryan 2026-12-07: Murphy's angler outfit never reached the log).
+ * - Login sync (Ryan): any logged obj the player owns (inventory, worn, bank and every other saved
+ *   inv such as the POH costume room) but hasn't logged is added, the count raised to what they
+ *   own (never added on top, so relogs change nothing), with the normal unlock notification for
+ *   each, a few ticks after login so the client is ready.
+ * - Unlock notification: All Settings varbit option_collection_new_item, bit 0 chat and bit 1
+ *   popup. 0 (the default) sends the chat line (manager/Ryan 2026-12-07: keep today's message; the
+ *   client-side toggle doesn't reach the server yet); the popup also comes with the ::features
+ *   "Collection log popup" toggle. Popups queue, one every [POPUP_GAP] ticks.
+ *
+ * Not recorded yet: search and the overview interface.
  */
 class CollectionLogScript
 @Inject
@@ -59,7 +77,17 @@ constructor(
     private val objTypes: ObjTypeList,
     private val invTypes: InvTypeList,
     private val varBitTypes: VarBitTypeList,
+    private val events: EventBus,
+    private val clock: MapClock,
 ) : PluginScript() {
+    /** Login-sync unlocks and queued popups, by player uid (transient: a relog re-syncs). */
+    private class Pending(val player: Player, var due: Int) {
+        val chat = ArrayDeque<String>()
+        val popups = ArrayDeque<String>()
+    }
+
+    private val pending = HashMap<Int, Pending>()
+
     // Lazy, not built in startup(): other scripts may inject their own (never started) instance.
     private val index by lazy { CollectionLogIndex.load(enumTypes, structTypes) }
 
@@ -81,7 +109,13 @@ constructor(
                 "${index.allItems.size} items."
         }
 
-        onPlayerLogin { player.syncCounts() }
+        onPlayerLogin {
+            player.syncOwned()
+            player.syncCounts()
+        }
+        onPlayerLogout { pending.remove(player.uid.packed) }
+        onEvent<GameLifecycle.LateCycle> { flushPending() }
+        onEvent<ShopBoughtEvent> { player.record(objTypes.uncert(obj).id, count) }
         onIfOpen(interfaces.collection) { player.openLog() }
 
         for ((slot, button) in CollectionLogComponents.tabs.withIndex()) {
@@ -120,9 +154,81 @@ constructor(
         obtained[id] = previous + count
         if (previous == 0) {
             val name = objTypes[id]?.name ?: return
-            mes("New item added to your collection log: <col=ef1020>$name</col>")
+            notifyUnlock(name, now = true)
             syncCounts()
         }
+    }
+
+    /**
+     * Ryan's login sync: logs every logged obj the player owns but hasn't logged (count raised to
+     * the amount owned, never added to), each with the normal unlock notification once the client
+     * is ready.
+     */
+    internal fun Player.syncOwned(): List<String> {
+        val owned = HashMap<Int, Int>()
+        fun scan(objs: Iterable<InvObj?>) {
+            for (obj in objs) {
+                obj ?: continue
+                val type = objTypes[obj.id] ?: continue
+                val id = index.countedId[objTypes.uncert(type).id] ?: continue
+                owned[id] = (owned[id] ?: 0) + obj.count
+            }
+        }
+        scan(inv)
+        scan(worn)
+        for (saved in invMap.values) scan(saved)
+        val obtained = collectionLog.obtained
+        val added = ArrayList<String>()
+        for ((id, count) in owned) {
+            val previous = obtained[id] ?: 0
+            if (count <= previous) continue
+            obtained[id] = count
+            if (previous == 0) added += objTypes[id]?.name ?: continue
+        }
+        for (name in added) notifyUnlock(name, now = false)
+        return added
+    }
+
+    /** One unlock: the chat line and/or the popup, per option_collection_new_item. */
+    private fun Player.notifyUnlock(name: String, now: Boolean) {
+        val option = vars[CollectionLogVarBits.option_new_item]
+        val chat = option == 0 || option and CHAT_BIT != 0
+        val popup = option and POPUP_BIT != 0 || isFeatureOn(Feature.CollectionLogPopup)
+        val line = "New item added to your collection log: <col=ef1020>$name</col>"
+        if (!chat && !popup) return
+        val queue = pending.getOrPut(uid.packed) { Pending(this, clock.cycle + LOGIN_DELAY) }
+        if (chat) {
+            if (now && queue.chat.isEmpty()) mes(line) else queue.chat += line
+        }
+        if (popup) queue.popups += name
+        if (now && queue.chat.isEmpty() && queue.popups.size == 1 && queue.due > clock.cycle) {
+            queue.due = clock.cycle
+        }
+    }
+
+    /** Sends due login-sync lines, and one queued popup per [POPUP_GAP] ticks. */
+    private fun flushPending() {
+        if (pending.isEmpty()) return
+        val now = clock.cycle
+        val done = ArrayList<Int>()
+        for ((uid, queue) in pending) {
+            if (now < queue.due) continue
+            val player = queue.player
+            while (queue.chat.isNotEmpty()) player.mes(queue.chat.removeFirst())
+            val name = queue.popups.removeFirstOrNull()
+            if (name != null) {
+                player.popup(name)
+                queue.due = now + POPUP_GAP
+            }
+            if (queue.chat.isEmpty() && queue.popups.isEmpty()) done += uid
+        }
+        for (uid in done) pending.remove(uid)
+    }
+
+    /** OSRS's toast: notification_display in the toplevel's notification slot, then its init. */
+    private fun Player.popup(name: String) {
+        ifOpenOverlay(CollectionLogInterfaces.notification, CollectionLogTargets.notifications, events)
+        runClientScript(NOTIFICATION_INIT, "Collection log", "New item:<br><br><col=ffffff>$name</col>", -1)
     }
 
     private fun Player.openLog() {
@@ -241,5 +347,17 @@ constructor(
         private const val COLLECTION_DRAW = 7797
 
         private const val TAB = '\u0009'
+
+        /** cs2 notification_display_init: title, text, colour (-1 = the default orange). */
+        private const val NOTIFICATION_INIT = 3343
+
+        private const val CHAT_BIT = 1
+        private const val POPUP_BIT = 2
+
+        /** Ticks after login before the sync's lines go out (the client must be ready). */
+        private const val LOGIN_DELAY = 3
+
+        /** Ticks between queued popups (each toast shows for a few seconds). */
+        private const val POPUP_GAP = 6
     }
 }
