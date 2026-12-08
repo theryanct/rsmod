@@ -9,6 +9,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.contact.Contact
 import org.rsmod.content.quests.contact.Contact.Companion.CONTACT
 import org.rsmod.content.quests.contact.ContactDungeon
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.content.quests.princeali.PrinceAliRescue
@@ -99,6 +100,11 @@ class ContactPlaythroughTest {
                 // Into the maze beside the chasm ladder (`from` only picks the side; it does not teleport).
                 standAt(CHASM_LADDER.translateZ(1), teleport = true)
                 locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
+                // Diagnostics: did the climb land, and what is the state right after it?
+                expectNear(CHASM, radius = 4)
+                server("state after the descent") { player ->
+                    println("contact fight test: at ${player.coords}, state ${player.questState(CONTACT)}")
+                }
                 expectState(Contact.FIGHT)
                 locOp("contact_boss_ug_ladder", "Climb-up", near = CHASM_LANDING, radius = 4)
                 expectState(Contact.OSMAN_INSIDE)
