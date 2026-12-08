@@ -251,12 +251,13 @@ class DesertTreasurePlaythroughTest {
         locOp("icegate_left", "Go-through", near = ICE_GATE, expectDialogue = true)
         for (troll in ICE_TROLLS) kill(troll, at = TROLL_FIELD)
         expectVarbit("fd_icewarrior_trollskilled", 5)
+        // A troll kill opens "A chunk of ice falls away from the cave entrance." (a messagebox; the
+        // later kills find it open): click it away, or Kamil's line can't open.
+        pauseButton("messagebox:continue", -1)
+        idle(1)
         kill("icediamond_icewarrior", at = KAMIL)
         expectVarbit("fd_icewarrior_subquest", DesertTreasureIce.KAMIL_DEAD)
-        // Kamil's death opens the player's line ("Well, that must have been the 'bad man'..."):
-        // click through it, or the next step finds the player busy.
-        idle(3)
-        pauseButton("chat_right:continue", -1)
+        // Kamil's death opens the player's line ("Well, that must have been the 'bad man'...").
         idle(2)
         pauseButton("chat_right:continue", -1)
         idle(2)
