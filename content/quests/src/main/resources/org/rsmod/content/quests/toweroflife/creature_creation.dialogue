@@ -1,0 +1,133 @@
+# Generated from the OSRS Wiki page "Transcript:Symbol of life" by tools/quests/transcript_to_dialogue.py
+0	section	Inspecting the altar
+0	section	Newtroost altar
+1	cond	If the player has placed a feather on the altar:
+2	box	There is a feather placed on the altar.
+2	action	continue
+1	cond	If the player has placed an eye of newt on the altar:
+2	box	There is an eye of newt placed on the altar.
+2	action	continue
+1	cond	If the player has placed both a feather and an eye of newt on the altar:
+2	box	You have all the materials necessary to activate this altar!
+2	action	continue
+1	box	You see some text scrolled above the altar on a symbol: Feather of chicken and eye of newt...
+1	action	end
+0	section	Unicow altar
+1	cond	If the player has placed a unicorn horn on the altar:
+2	box	There is a unicorn horn placed on the altar.
+2	action	continue
+1	cond	If the player has placed a cowhide on the altar:
+2	box	There is a cow hide placed on the altar.
+2	action	continue
+1	cond	If the player has placed both a unicorn horn and a cowhide on the altar:
+2	box	You have all the materials necessary to activate this altar!
+2	action	continue
+1	box	You see some text scrolled above the altar on a symbol: Horn of unicorn and hide of cow...
+1	action	end
+0	section	Spidine altar
+1	cond	If the player has placed red spiders' eggs on the altar:
+2	box	There is some red spider eggs placed on the altar.
+2	action	continue
+1	cond	If the player has placed a raw sardine on the altar:
+2	box	There is a raw sardine placed on the altar.
+2	action	continue
+1	cond	If the player has placed both red spiders' eggs and a raw sardine on the altar:
+2	box	You have all the materials necessary to activate this altar!
+2	action	continue
+1	box	You see some text scrolled above the altar on a symbol: Red spider's eggs and a sardine raw...
+1	action	end
+0	section	Swordchick altar
+1	cond	If the player has placed a raw swordfish on the altar:
+2	box	There is a raw swordfish placed on the altar.
+2	action	continue
+1	cond	If the player has placed a raw chicken on the altar:
+2	box	There is a raw chicken placed on the altar.
+2	action	continue
+1	cond	If the player has placed both a raw swordfish and a raw chicken on the altar:
+2	box	You have all the materials necessary to activate this altar!
+2	action	continue
+1	box	You see some text scrolled above the altar on a symbol: Swordfish raw and chicken uncooked...
+1	action	end
+0	section	Jubster altar
+1	cond	If the player has placed a raw jubbly on the altar:
+2	box	There is some raw jubbly meat placed on the altar.
+2	action	continue
+1	cond	If the player has placed a raw lobster on the altar:
+2	box	There is a raw lobster placed on the altar.
+2	action	continue
+1	cond	If the player has placed both a raw jubbly and a raw lobster on the altar:
+2	box	You have all the materials necessary to activate this altar!
+2	action	continue
+1	box	You see some text scrolled above the altar on a symbol: Raw meat of jubbly bird and a lobster raw...
+1	action	end
+0	section	Frogeel altar
+1	cond	If the player has placed giant frog legs on the altar:
+2	box	There is giant frogs legs placed on the altar.
+2	action	continue
+1	cond	If the player has placed a raw cave eel on the altar:
+2	box	There is a raw cave eel placed on the altar.
+2	action	continue
+1	cond	If the player has placed both giant frog legs and a raw cave eel on the altar:
+2	box	You have all the materials necessary to activate this altar!
+2	action	continue
+1	box	You see some text scrolled above the altar on a symbol: Legs of giant frog and a cave eel uncooked...
+1	action	end
+0	section	Activating the altar
+0	section	All altars
+1	cond	If the player does not have the required materials:
+2	line	Homunculus	You no haveee the two materials need.
+2	action	end
+1	cond	If the player has the required materials:
+2	line	Homunculus	You haveee materials need. Here goes!
+2	action	end
+0	section	Newtroost altar
+1	cond	If the player only has a feather:
+2	box	You need an eye of newt to do that.
+2	action	end
+1	cond	If the player only has an eye of newt:
+2	box	You need a feather to do that.
+2	action	end
+0	section	Unicow altar
+1	cond	If the player only has a unicorn horn:
+2	box	You need a cow hide to do that.
+2	action	end
+1	cond	If the player only has a cowhide:
+2	box	You need a unicorn horn to do that.
+2	action	end
+0	section	Spidine altar
+1	cond	If the player only has red spiders' eggs:
+2	box	You need a raw sardine to do that.
+2	action	end
+1	cond	If the player only has a raw sardine:
+2	box	You need some red spider eggs to do that.
+2	action	end
+0	section	Swordchick altar
+1	cond	If the player only has a raw swordfish:
+2	box	You need a raw chicken to do that.
+2	action	end
+1	cond	If the player only has a raw chicken:
+2	box	You need a raw swordfish to do that.
+2	action	end
+0	section	Jubster altar
+1	cond	If the player only has a raw jubbly:
+2	box	You need a raw lobster to do that.
+2	action	end
+1	cond	If the player only has a raw lobster:
+2	box	You need some raw jubbly meat to do that.
+2	action	end
+0	section	Frogeel altar
+1	cond	If the player only has giant frog legs:
+2	box	You need a raw cave eel to do that.
+2	action	end
+1	cond	If the player only has a raw cave eel:
+2	box	You need giant frogs legs to do that.
+2	action	end
+0	section	Using a compatible item on the altar
+1	cond	Upon adding the first necessary item:
+2	box	You place [a/an/some] [item name] on the altar.
+2	action	end
+1	cond	Upon adding the second necessary item:
+2	box	You place [a/an/some] [item name] on the altar. You have all the materials necessary to activate this altar!
+2	action	end
+0	section	Using an incompatible item on the altar
+1	box	That's not the right item to add.
