@@ -1,0 +1,60 @@
+# Generated from the OSRS Wiki page "Transcript:Cart conductor (White Wolf Mountain)" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	select	Select an Option
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Cart conductor	Whooooo? Meeeee? Oh, I make sure *hic* the cart traffic proceedsh *hic* in an orderly fishion. Fashion. Yes.
+2	action	initial
+1	option	Where can you take me?
+2	line	Player	Where can you take me?
+2	line	Cart conductor	North, north, north *hic* north to Keldagrim!
+2	action	initial
+1	option	I'd like to buy a ticket.
+2	line	Player	I'd like to buy a ticket.
+2	line	Cart conductor	One ticket to ehm... *hic* Keldagrim. That's 2... 3.... *hic* 100 glittering gold coins!
+2	select	Select an Option
+2	option	Buy.
+3	cond	If the player does not have enough money:
+4	line	Player	I'm sorry, I've run out of money.
+4	action	initial
+3	cond	If the player has no inventory space:
+4	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+4	action	initial
+3	line	Cart conductor	Thanksh a lot human! Remember to come back for more shtout whenever you want! *hic*
+3	action	end
+2	option	Don't buy.
+3	line	Player	No thanks, I changed my mind.
+3	action	initial
+2	option	[Charm] Only pay half.
+3	cond	If the player does not have enough money:
+4	line	Player	I'm sorry, I've run out of money.
+4	action	initial
+3	cond	If the player has no inventory space:
+4	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+4	action	initial
+3	line	Cart conductor	Waith a shecond... that'sh only 50 coinsh!
+3	line	Player	No it's not, you're seeing double from all that drinking, remember? So it's actually 100 coins.
+3	line	Cart conductor	Errr... yesh, I shuppose you're right.
+3	action	end
+1	option	I have to go.
+2	line	Player	I have to go.
+2	line	Cart conductor	Just remember, wherever you go... ehm... *hic* oh, forget it.
+2	action	end
+0	section	Tickets
+1	select	Select an Option
+1	option	Keldagrim (100 coins)
+2	cond	If the player does not have enough money:
+3	line	Player	I'm sorry, I've run out of money.
+3	action	end
+2	cond	If the player has no inventory space:
+3	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+3	action	end
+2	action	end
+1	option	Cancel
+2	action	end
+0	section	Tickets (Ring of Charos(a) equipped)
+1	select	Select an Option
+1	option	Keldagrim (50 coins)
+2	action	(Same as Keldagrim (100 coins).)
+1	option	Cancel
+2	action	end

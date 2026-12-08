@@ -3246,3 +3246,58 @@ coords = '0_35_50_55_20'
 [[spawn]]
 npc = 'regicide_tyras_lazy_guard'
 coords = '0_34_49_7_49'
+
+# The Eyes of Glouphrie: spy 1, next to Brimstail (Quest Helper 2408,9819 is inside a loc: the nearest free tile 2407,9820;
+# SpawnBlockedSweepTest; multinpc on eyeglo_killed_eye_1).
+[[spawn]]
+npc = 'eyeglo_fluffie_1'
+coords = '0_37_153_39_28'
+
+# The Eyes of Glouphrie: spy 2, by King Narnode 2465,3494 (Quest Helper; multinpc on eyeglo_killed_eye_2).
+[[spawn]]
+npc = 'eyeglo_fluffie_2'
+coords = '0_38_54_33_38'
+
+# The Eyes of Glouphrie: spy 3, top of the Grand Tree 2466,3496,3 (Quest Helper; multinpc on eyeglo_killed_eye_3).
+[[spawn]]
+npc = 'eyeglo_fluffie_3'
+coords = '3_38_54_34_40'
+
+# The Eyes of Glouphrie: spy 4, north-west Stronghold 2422,3526 (Quest Helper; multinpc on eyeglo_killed_eye_4).
+[[spawn]]
+npc = 'eyeglo_fluffie_4'
+coords = '0_37_55_54_6'
+
+# The Eyes of Glouphrie: spy 5, by the Stronghold entrance 2461,3388 (Quest Helper; multinpc on eyeglo_killed_eye_5).
+[[spawn]]
+npc = 'eyeglo_fluffie_5'
+coords = '0_38_52_29_60'
+
+# The Eyes of Glouphrie: spy 6, by the Spirit Tree 2462,3443 (Quest Helper; multinpc on eyeglo_killed_eye_6).
+[[spawn]]
+npc = 'eyeglo_fluffie_6'
+coords = '0_38_53_30_51'
+
+# In Aid of the Myreque: the blood tithe in Burgh de Rott's general store (multinpc bases, shown by
+# blood_tithe_visible; Quest Helper 3515,3241). Wiskit's base becomes Veliaf after the fight.
+[[spawn]]
+npc = 'burgh_gadderanks_multinpc'
+coords = '0_54_50_60_42'
+
+[[spawn]]
+npc = 'burgh_juve1_multinpc'
+coords = '0_54_50_58_42'
+
+[[spawn]]
+npc = 'burgh_juve2_multinpc'
+coords = '0_54_50_60_40'
+
+[[spawn]]
+npc = 'burgh_villager_tithe_multinpc'
+coords = '0_54_50_58_40'
+
+# In Aid of the Myreque: Veliaf in the new hideout under Burgh de Rott's inn (Quest Helper
+# 3494,9628; authored: there from the start, OSRS moves him there with the quest).
+[[spawn]]
+npc = 'myq5_veliaf_child'
+coords = '0_54_150_38_28'

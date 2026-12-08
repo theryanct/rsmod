@@ -126,3 +126,4 @@ fremennikisles	MEANING-MISMATCH	200->210	the full tax bag used on Thorkel (fris_
 fremennikisles	MEANING-MISMATCH	210->230	the second full tax bag on Thorkel: Wiki transcript section "Talking to King Sorvott or Thorkel" (the beard round); QH lists only the King
 contact	COORD-MISMATCH	CHASM_LANDING	the foot of the chasm ladder (cache map contact_boss_ug_ladder 2297,4297,0); linked to talkToOsmanChasm only by a ref in descendChasm
 toweroflife	COORD-MISMATCH	CENTRE	Creature Creation basement middle (Wiki map pin): only the direction a spawned creature steps toward (CreatureCreation.kt), not a QH target; the homunculus step is elsewhere
+inaidofthemyreque	MEANING-MISMATCH	20->30	the locked gate shows the box and Florin's shouted line from inside (transcript "Attempting to open the gate"): it is the Florin step QH 20 names; talking to him (burgh_vilager_8) does the same

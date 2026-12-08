@@ -1,0 +1,493 @@
+# Generated from the OSRS Wiki page "Transcript:Cart conductor" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Cart conductor	Yes [sir/m'am]? Can I help you at all?
+1	select	Select an Option
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Cart conductor	You're in the main waiting area of Keldagrim Carts- station.
+2	line	Player	Cart-station? What goes on here then?
+2	line	Cart conductor	Keldagrim is the hub of all the traffic of the dwarven realm. Almost every dwarven outpost has railtracks leading to Keldagrim, connecting them all for easy travel and transportation of goods.
+2	line	Player	Amazing! And what powers the carts? Magic?
+2	line	Cart conductor	Oh, no no, we dwarves don't use magic. No, all of this is powered by steam engines, developed during the past few centuries after the Consortium came to power.
+2	line	Player	Thanks for the info.
+2	action	initial
+1	option	Where can you take me?
+2	line	Player	Where can you take me?
+2	line	Cart conductor	Let's see, we could let you travel to Ice Mountain, or to the Grand Exchange.
+2	cond	If the player has finished Fishing Contest:
+3	line	Cart conductor	I could also let you go to White Wolf Mountain, since you've befriended our brothers there.
+2	action	initial
+1	option	I'd like to buy a ticket.
+2	line	Player	I'd like to buy a ticket.
+2	line	Cart conductor	And where would you like to go?
+2	select	Select an Option
+2	option	To the Grand Exchange.
+3	line	Player	I'd like to buy a ticket to the Grand Exchange.
+3	line	Cart conductor	Oh, that service is free. Just hop on a cart on Track 3, and away you go.
+3	action	end
+2	option	To Ice Mountain.
+3	line	Player	I'd like to buy a ticket to Ice Mountain.
+3	line	Cart conductor	That'll be 150 gold coins please.
+3	select	Select an Option
+3	option	Buy.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	Thanks, carts to Ice Mountain depart from track 1.
+4	action	end
+3	option	Don't buy.
+4	line	Player	No thanks, I changed my mind.
+4	action	initial
+3	option	[Charm] Only pay half.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	You're alright, I suppose... I can let you go for 75 coins. And remember, carts to Ice Mountain depart from track 1.
+4	action	end
+2	option	To White Wolf Mountain.
+3	line	Player	I'd like to buy a ticket to White Wolf Mountain.
+3	line	Cart conductor	That'll be 100 gold coins please.
+3	select	Select an Option
+3	option	Buy.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	Thanks. Go to track 4 for carts heading to White Wolf Mountain.
+4	action	end
+3	option	Don't buy.
+4	line	Player	No thanks, I changed my mind.
+4	action	initial
+3	option	[Charm] Only pay half.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	You're a decent human, I suppose... I can let you go for 50 coins. Go to track 4 for the carts heading to White Wolf Mountain.
+4	action	end
+2	option	Nowhere.
+3	action	end
+1	option	I have to go.
+2	line	Player	I have to go.
+2	line	Cart conductor	Just remember, wherever you go, you go there faster through Keldagrim Carts.
+2	action	end
+0	section	Tickets
+1	select	Select an Option
+1	option	Grand Exchange (free)
+2	line	Cart conductor	That service is free. Just hop on a cart on Track 3, and away you go.
+2	action	end
+1	option	Ice Mountain (150 coins)
+2	cond	If the player does not have enough coins:
+3	line	Player	I'm sorry, I've run out of money.
+3	action	end
+2	cond	If the player does not have any inventory space:
+3	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+3	action	end
+2	action	end
+1	option	White Wolf Mountain (100 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	Cancel
+2	action	end
+0	section	Tickets (Ring of Charos(a) equipped)
+1	select	Select an Option
+1	option	Grand Exchange (free)
+2	action	above
+1	option	Ice Mountain (75 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	White Wolf Mountain (50 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	Cancel
+2	action	end
+0	section	Standard dialogue
+1	line	Cart conductor	Anything I can help you with?
+1	select	Select an Option
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Cart conductor	This is the Keldagrim Carts-station, human.
+2	line	Player	Cart-station? What goes on here then?
+2	line	Cart conductor	Keldagrim is the hub of all the traffic of the dwarven realm. Almost every dwarven outpost has railtracks leading to Keldagrim, connecting them all for easy travel and transportation of goods.
+2	line	Player	Amazing! And what powers the carts? Magic?
+2	line	Cart conductor	Oh, no no, we dwarves don't use magic. No, all of this is powered by steam engines, developed during the past few centuries after the Consortium came to power.
+2	line	Player	Thanks for the info.
+2	action	initial
+1	option	Where can you take me?
+2	line	Cart conductor	Let's see, we could let you travel to Ice Mountain, or to the Grand Exchange.
+2	cond	If the player has finished Fishing Contest:
+3	line	Cart conductor	I could also let you go to White Wolf Mountain, since you've befriended our brothers there.
+2	action	initial
+1	option	I'd like to buy a ticket.
+2	line	Player	I'd like to buy a ticket.
+2	line	Cart conductor	And where would you like to go?
+2	select	Select an Option
+2	option	To the Grand Exchange.
+3	line	Player	I'd like to buy a ticket to the Grand Exchange.
+3	line	Cart conductor	Oh, that service is free. Just hop on a cart on Track 3, and away you go.
+3	action	end
+2	option	To Ice Mountain.
+3	line	Player	I'd like to buy a ticket to Ice Mountain.
+3	line	Cart conductor	That'll be 150 gold coins please.
+3	select	Select an Option
+3	option	Buy.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	Thanks, carts to Ice Mountain depart from track 1.
+4	action	end
+3	option	Don't buy.
+4	line	Player	No thanks, I changed my mind.
+4	action	initial
+3	option	[Charm] Only pay half.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	You're alright, I suppose... I can let you go for 75 coins. And remember, carts to Ice Mountain depart from track 1.
+4	action	end
+2	option	To White Wolf Mountain.
+3	line	Player	I'd like to buy a ticket to White Wolf Mountain.
+3	line	Cart conductor	That'll be 100 gold coins please.
+3	select	Select an Option
+3	option	Buy.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	Thanks. Go to track 4 for carts heading to White Wolf Mountain.
+4	action	end
+3	option	Don't buy.
+4	line	Player	No thanks, I changed my mind.
+4	action	initial
+3	option	[Charm] Only pay half.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	You're a decent human, I suppose... I can let you go for 50 coins. Go to track 4 for the carts heading to White Wolf Mountain.
+4	action	end
+2	option	Nowhere.
+3	action	end
+1	option	I have to go.
+2	line	Player	I have to go.
+2	line	Cart conductor	Just remember, wherever you go, you go there faster through Keldagrim Carts.
+2	action	end
+0	section	Tickets
+1	select	Select an Option
+1	option	Grand Exchange (free)
+2	line	Cart conductor	That service is free. Just hop on a cart on Track 3, and away you go.
+2	action	end
+1	option	Ice Mountain (150 coins)
+2	cond	If the player does not have enough coins:
+3	line	Player	I'm sorry, I've run out of money.
+3	action	end
+2	cond	If the player does not have any inventory space:
+3	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+3	action	end
+2	action	end
+1	option	White Wolf Mountain (100 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	Cancel
+2	action	end
+0	section	Tickets (Ring of Charos(a) equipped)
+1	select	Select an Option
+1	option	Grand Exchange (free)
+2	action	above
+1	option	Ice Mountain (75 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	White Wolf Mountain (50 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	Cancel
+2	action	end
+0	section	Standard dialogue
+1	line	Cart conductor	Out of the way human!
+1	line	Player	Why, what's happening?
+1	line	Cart conductor	There's important traffic coming through here and I don't want any stray humans distracting me.
+1	action	end
+0	section	Standard dialogue
+1	line	Cart conductor	Tickets, tickets, get your tickets here!
+1	select	Select an Option
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Cart conductor	This is the Keldagrim Carts-station, human.
+2	line	Player	Cart-station? What goes on here then?
+2	line	Cart conductor	Keldagrim is the hub of all the traffic of the dwarven realm. Almost every dwarven outpost has railtracks leading to Keldagrim, connecting them all for easy travel and transportation of goods.
+2	line	Player	Amazing! And what powers the carts? Magic?
+2	line	Cart conductor	Oh, no no, we dwarves don't use magic. No, all of this is powered by steam engines, developed during the past few centuries after the Consortium came to power.
+2	line	Player	Thanks for the info.
+2	action	initial
+1	option	Where can you take me?
+2	line	Cart conductor	Let's see, we could let you travel to Ice Mountain, or to the Grand Exchange.
+2	cond	If the player has finished Fishing Contest:
+3	line	Cart conductor	I could also let you go to White Wolf Mountain, since you've befriended our brothers there.
+2	action	initial
+1	option	I'd like to buy a ticket.
+2	line	Player	I'd like to buy a ticket.
+2	line	Cart conductor	And where would you like to go?
+2	select	Select an Option
+2	option	To the Grand Exchange.
+3	line	Player	I'd like to buy a ticket to the Grand Exchange.
+3	line	Cart conductor	Oh, that service is free. Just hop on a cart on Track 3, and away you go.
+3	action	end
+2	option	To Ice Mountain.
+3	line	Player	I'd like to buy a ticket to Ice Mountain.
+3	line	Cart conductor	That'll be 150 gold coins please.
+3	select	Select an Option
+3	option	Buy.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	Thanks, carts to Ice Mountain depart from track 1.
+4	action	end
+3	option	Don't buy.
+4	line	Player	No thanks, I changed my mind.
+4	action	initial
+3	option	[Charm] Only pay half.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	You're alright, I suppose... I can let you go for 75 coins. And remember, carts to Ice Mountain depart from track 1.
+4	action	end
+2	option	To White Wolf Mountain.
+3	line	Player	I'd like to buy a ticket to White Wolf Mountain.
+3	line	Cart conductor	That'll be 100 gold coins please.
+3	select	Select an Option
+3	option	Buy.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	Thanks. Go to track 4 for carts heading to White Wolf Mountain.
+4	action	end
+3	option	Don't buy.
+4	line	Player	No thanks, I changed my mind.
+4	action	initial
+3	option	[Charm] Only pay half.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	You're a decent human, I suppose... I can let you go for 50 coins. Go to track 4 for the carts heading to White Wolf Mountain.
+4	action	end
+2	option	Nowhere.
+3	action	end
+1	option	I have to go.
+2	line	Player	I have to go.
+2	line	Cart conductor	Just remember, wherever you go, you go there faster through Keldagrim Carts.
+2	action	end
+0	section	Tickets
+1	select	Select an Option
+1	option	Grand Exchange (free)
+2	line	Cart conductor	That service is free. Just hop on a cart on Track 3, and away you go.
+2	action	end
+1	option	Ice Mountain (150 coins)
+2	cond	If the player does not have enough coins:
+3	line	Player	I'm sorry, I've run out of money.
+3	action	end
+2	cond	If the player does not have any inventory space:
+3	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+3	action	end
+2	action	end
+1	option	White Wolf Mountain (100 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	Cancel
+2	action	end
+0	section	Tickets (Ring of Charos(a) equipped)
+1	select	Select an Option
+1	option	Grand Exchange (free)
+2	action	above
+1	option	Ice Mountain (75 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	White Wolf Mountain (50 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	Cancel
+2	action	end
+0	section	Standard dialogue
+1	line	Cart conductor	Wot you want?
+1	select	Select an Option
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Cart conductor	Can't you see I'm 'aving a lil' break?
+2	line	Player	Now that you mention it, yes.
+2	action	end
+1	option	Where can you take me?
+2	line	Player	Where can you take me?
+2	line	Cart conductor	Can't you see I'm 'aving a lil' break?
+2	line	Player	Now that you mention it, yes.
+2	action	end
+1	option	I'd like to buy a ticket.
+2	line	Player	I'd like to buy a ticket.
+2	line	Cart conductor	Can't you see I'm 'aving a lil' break?
+2	line	Player	Now that you mention it, yes.
+2	action	end
+1	option	I have to go.
+2	line	Player	I have to go.
+2	line	Cart conductor	Then why did ya waste my time?
+2	action	end
+0	section	Standard dialogue
+1	select	Select an Option
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Cart conductor	This is the Keldagrim Carts-station, human.
+2	line	Player	Cart-station? What goes on here then?
+2	line	Cart conductor	Keldagrim is the hub of all the traffic of the dwarven realm. Almost every dwarven outpost has railtracks leading to Keldagrim, connecting them all for easy travel and transportation of goods.
+2	line	Player	Amazing! And what powers the carts? Magic?
+2	line	Cart conductor	Oh, no no, we dwarves don't use magic. No, all of this is powered by steam engines, developed during the past few centuries after the Consortium came to power.
+2	line	Player	Thanks for the info.
+2	action	initial
+1	option	Where can you take me?
+2	line	Player	Where can you take me?
+2	line	Cart conductor	Let's see, we could let you travel to Ice Mountain, or to the Grand Exchange.
+2	cond	If the player has finished Fishing Contest:
+3	line	Cart conductor	I could also let you go to White Wolf Mountain, since you've befriended our brothers there.
+2	action	initial
+1	option	I'd like to buy a ticket.
+2	line	Player	I'd like to buy a ticket.
+2	line	Cart conductor	And where would you like to go?
+2	select	Select an Option
+2	option	To the Grand Exchange.
+3	line	Player	I'd like to buy a ticket to the Grand Exchange.
+3	line	Cart conductor	Oh, that service is free. Just hop on a cart on Track 3, and away you go.
+3	action	end
+2	option	To Ice Mountain.
+3	line	Player	I'd like to buy a ticket to Ice Mountain.
+3	line	Cart conductor	That'll be 150 gold coins please.
+3	select	Select an Option
+3	option	Buy.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	Thanks, carts to Ice Mountain depart from track 1.
+4	action	end
+3	option	Don't buy.
+4	line	Player	No thanks, I changed my mind.
+4	action	initial
+3	option	[Charm] Only pay half.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	You're alright, I suppose... I can let you go for 75 coins. And remember, carts to Ice Mountain depart from track 1.
+4	action	end
+2	option	To White Wolf Mountain.
+3	line	Player	I'd like to buy a ticket to White Wolf Mountain.
+3	line	Cart conductor	That'll be 100 gold coins please.
+3	select	Select an Option
+3	option	Buy.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	Thanks. Go to track 4 for carts heading to White Wolf Mountain.
+4	action	end
+3	option	Don't buy.
+4	line	Player	No thanks, I changed my mind.
+4	action	initial
+3	option	[Charm] Only pay half.
+4	cond	If the player does not have enough coins:
+5	line	Player	I'm sorry, I've run out of money.
+5	action	initial
+4	cond	If the player does not have any inventory space:
+5	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+5	action	initial
+4	line	Cart conductor	You're a decent human, I suppose... I can let you go for 50 coins. Go to track 4 for the carts heading to White Wolf Mountain.
+4	action	end
+2	option	Nowhere.
+3	action	end
+1	option	I have to go.
+2	line	Player	I have to go.
+2	line	Cart conductor	Just remember, wherever you go, you go there faster through Keldagrim Carts.
+2	action	end
+0	section	Tickets
+1	select	Select an Option
+1	option	Grand Exchange (free)
+2	line	Cart conductor	That service is free. Just hop on a cart on Track 3, and away you go.
+2	action	end
+1	option	Ice Mountain (150 coins)
+2	cond	If the player does not have enough coins:
+3	line	Player	I'm sorry, I've run out of money.
+3	action	end
+2	cond	If the player does not have any inventory space:
+3	line	Cart conductor	I'm sorry, [sir/madam], but I don't believe you can hold the ticket.
+3	action	end
+2	action	end
+1	option	White Wolf Mountain (100 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	Cancel
+2	action	end
+0	section	Tickets (Ring of Charos(a) equipped)
+1	select	Select an Option
+1	option	Grand Exchange (free)
+2	action	above
+1	option	Ice Mountain (75 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	White Wolf Mountain (50 coins)
+2	action	(Same as dialogue for Ice Mountain (150 coins).)
+1	option	Cancel
+2	action	end
+0	section	Inspecting the trapdoor at the Grand Exchange
+1	line	Cart conductor	Ahoy up there! Would you like to ride our minecart to Keldagrim? It's free.
+1	select	Select an Option
+1	option	Yes please.
+2	line	Player	Yes please.
+2	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	action	end
+0	section	Inspecting the trapdoor at the Grand Exchange with a follower
+1	line	Cart conductor	Ahoy up there! You'd better pick up your follower before you come down here and ride the minecart.
+1	action	end
+0	section	Riding a train cart at the front of the queue with a ticket and follower
+1	line	Cart conductor	Watch out, [sir/madam]! Don't want anything to run over your follower!
+1	action	end
+0	section	Overhead dialogue
+0	section	Keldagrim ticket vendor
+1	option	Dialogue 1
+2	line	Cart conductor	Tickets! Tickets!
+1	option	Dialogue 2
+2	line	Cart conductor	Buy your tickets here!
+1	option	Dialogue 3
+2	line	Cart conductor	Selling tickets!
+0	section	Keldagrim announcer
+1	option	Dialogue 1
+2	line	Cart conductor	Ice Mountain carts departing from Track 1!
+1	option	Dialogue 2
+2	line	Cart conductor	Grand Exchange carts departing from Track 3!
+1	option	Dialogue 3
+2	line	Cart conductor	White Wolf Mountain carts departing from Track 4!
+1	option	Dialogue 4
+2	line	Cart conductor	Mind the cart!
