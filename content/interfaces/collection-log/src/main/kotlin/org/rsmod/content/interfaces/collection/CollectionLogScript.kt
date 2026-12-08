@@ -11,6 +11,7 @@ import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.events.CollectionLogObtained
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.output.VarpSync
 import org.rsmod.api.player.output.mes
@@ -58,10 +59,14 @@ private val logger = InlineLogger()
  *
  * - Shops: every shop purchase ([ShopBoughtEvent], free reward shops included) records the obj
  *   (Ryan 2026-12-07: Murphy's angler outfit never reached the log).
- * - Login sync (Ryan): any logged obj the player owns (inventory, worn, bank and every other saved
- *   inv such as the POH costume room) but hasn't logged is added, the count raised to what they
- *   own (never added on top, so relogs change nothing), with the normal unlock notification for
- *   each, a few ticks after login so the client is ready.
+ * - Login sync (Ryan): any UNTRADEABLE logged obj the player owns (inventory, worn, bank and every
+ *   other saved inv such as the POH costume room) but hasn't logged is added, the count raised to
+ *   what they own (never added on top, so relogs change nothing), with the normal unlock
+ *   notification for each, a few ticks after login so the client is ready. Grand Exchange
+ *   tradeables are never granted: owning one doesn't prove it was the player's own drop (Ryan
+ *   2026-12-07: b166 logged GE-bought wards). Each grant is a `CLOG` line in gameplay.log.
+ * - One-time cleanup ([SYNC_TRADEABLES], varp `clog_sync_cleanup`): removes the tradeables b166's
+ *   sync added to Ryan's log, before the first sync of this build.
  * - Unlock notification: All Settings varbit option_collection_new_item, bit 0 chat and bit 1
  *   popup. 0 (the default) sends the chat line (manager/Ryan 2026-12-07: keep today's message; the
  *   client-side toggle doesn't reach the server yet); the popup also comes with the ::features
@@ -110,6 +115,7 @@ constructor(
         }
 
         onPlayerLogin {
+            player.cleanupSyncedTradeables()
             player.syncOwned()
             player.syncCounts()
         }
@@ -170,7 +176,10 @@ constructor(
             for (obj in objs) {
                 obj ?: continue
                 val type = objTypes[obj.id] ?: continue
-                val id = index.countedId[objTypes.uncert(type).id] ?: continue
+                val uncert = objTypes.uncert(type)
+                // Grand Exchange tradeables can't be proven to be the player's own drops.
+                if (uncert.stockmarket) continue
+                val id = index.countedId[uncert.id] ?: continue
                 owned[id] = (owned[id] ?: 0) + obj.count
             }
         }
@@ -185,10 +194,29 @@ constructor(
             val previous = obtained[id] ?: 0
             if (count <= previous) continue
             obtained[id] = count
+            GameplayLog.clog(this) { "sync grant obj=$id '${objTypes[id]?.name}' count $previous -> $count" }
             if (previous == 0) added += objTypes[id]?.name ?: continue
         }
         for (name in added) notifyUnlock(name, now = false)
         return added
+    }
+
+    /**
+     * One-time: removes the tradeables b166's login sync wrongly logged for Ryan (the sync re-run
+     * on his 20:35 save, before b166; list approved by the manager). Real drops of these were never
+     * logged before b166's sync either, so the whole entry goes.
+     */
+    internal fun Player.cleanupSyncedTradeables(): List<Int> {
+        if (vars[CollectionLogVarps.sync_cleanup] != 0) return emptyList()
+        val removed = ArrayList<Int>()
+        for (obj in SYNC_TRADEABLES) {
+            val count = collectionLog.obtained.remove(obj) ?: continue
+            removed += obj
+            GameplayLog.clog(this) { "cleanup remove obj=$obj '${objTypes[obj]?.name}' count $count (b166 sync, tradeable)" }
+        }
+        VarPlayerIntMapSetter.set(this, CollectionLogVarps.sync_cleanup, 1)
+        if (removed.isNotEmpty()) syncCounts()
+        return removed
     }
 
     /** One unlock: the chat line and/or the popup, per option_collection_new_item. */
@@ -344,7 +372,13 @@ constructor(
         return lines
     }
 
-    private companion object {
+    internal companion object {
+        /**
+         * The tradeables b166's login sync added to Ryan's log (re-run on his 20:35 save): ancestral
+         * hat/top/bottom, Elidinis' ward, Pharaoh's sceptre, Dragon hunter wand, Mage's book.
+         */
+        val SYNC_TRADEABLES = listOf(21018, 21021, 21024, 25985, 26945, 30070, 6889)
+
         /** Client script `collection_draw` (tab, layer, background, text, scrollbar, tab, page). */
         private const val COLLECTION_DRAW = 7797
 
