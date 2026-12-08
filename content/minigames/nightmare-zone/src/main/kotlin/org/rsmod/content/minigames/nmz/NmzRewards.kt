@@ -16,6 +16,7 @@ import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.inv.InvTypeList
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.util.UncheckedType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -83,6 +84,7 @@ constructor(
         invTransmit(thousands)
     }
 
+    @OptIn(UncheckedType::class)
     private fun fill(inv: Inventory, prices: List<Pair<Int, Int>>) {
         for (slot in inv.indices) inv[slot] = null
         for ((slot, price) in prices.withIndex()) {
@@ -176,6 +178,7 @@ constructor(
 
     /* Upgrades */
 
+    @OptIn(UncheckedType::class)
     private fun ProtectedAccess.imbue(event: IfModalButton) {
         val slot = event.comsub / 2
         val held = inv[slot] ?: return
