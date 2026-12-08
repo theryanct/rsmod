@@ -111,6 +111,8 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        PetHooks.followerLookup = { followers[it.uid.packed] }
+        PetHooks.catKindLookup = { p -> followers[p.uid.packed]?.let { formsByNpc[it.id] }?.let { PetForms.catKind(it) } }
         for (form in PetForms.forms) {
             val item = PetFormObjs.byName.getValue(form.item)
             bindHeldOp(item, PetForms.letOutOp(objTypes[item].iop)) { letOut(form, item) }
@@ -679,7 +681,7 @@ constructor(
     }
 
     /** Chase (Wiki: kittens catch rats 10% of the time, cats 50%). */
-    private fun ProtectedAccess.chaseVermin(npc: Npc) {
+    private suspend fun ProtectedAccess.chaseVermin(npc: Npc) {
         if (!ownsCat(npc)) return
         val rat =
             npcRepo.findAll(ZoneKey.from(npc.coords), 1)
@@ -700,6 +702,7 @@ constructor(
         }
         say("Hey well done puss, you got it!")
         rat.queueDeath()
+        for (listener in PetHooks.ratCaught) listener(this, rat)
     }
 
     /** One in [odds] (the injected [random]; ProtectedAccess shadows `random`). */
@@ -935,4 +938,21 @@ public object PetRolls {
         repeat(rolls.coerceAtLeast(1)) { if (roll()) return true }
         return false
     }
+}
+
+/**
+ * What other modules (quests: Ratcatchers) may read about a player's pet: the follower npc, its cat
+ * kind, and a rat its cat caught (Chase Vermin).
+ */
+object PetHooks {
+    internal var followerLookup: (Player) -> Npc? = { null }
+    internal var catKindLookup: (Player) -> PetForms.CatKind? = { null }
+
+    /** Called as the owner with the rat after the owner's cat catches it. */
+    val ratCaught: MutableList<suspend (ProtectedAccess, Npc) -> Unit> = ArrayList()
+
+    fun follower(player: Player): Npc? = followerLookup(player)
+
+    /** The kind of cat following [player], or null when no cat (or no pet) follows. */
+    fun catKind(player: Player): PetForms.CatKind? = catKindLookup(player)
 }
