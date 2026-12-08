@@ -297,6 +297,9 @@ constructor(
         }
         // Varrock Hard: "Squeeze through the obstacle pipe in Edgeville dungeon." (either way)
         if ("varrock_dungeon_pipe_sc" in shortcut.locs) diaries.complete(player, DiaryTask.VarrockObstaclePipe)
+        // Falador Elite: "Jump over the strange floor in Taverley dungeon." (the jump never fails
+        // here, so no damage is ever taken).
+        if ("taverly_dungeon_floor_spikes_sc" in shortcut.locs) diaries.complete(player, DiaryTask.FaladorStrangeFloor)
         // Kandarin Easy: "Cross the Coal truck log shortcut." (2598-2603,3477, either way)
         if ("mine_log_balance1" in shortcut.locs) {
             diaries.complete(player, DiaryTask.KandarinLogShortcut)

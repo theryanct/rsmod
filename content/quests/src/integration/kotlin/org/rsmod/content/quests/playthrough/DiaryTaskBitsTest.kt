@@ -178,6 +178,13 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FaladorProselyteAltar, "notPraySarimAltarProsy", 34, "Proselyte"),
             Row(DiaryTask.FaladorWarriorsGuild, "notEnterWarriorsGuild", 35, "Warriors' Guild"),
             Row(DiaryTask.FaladorDwarvenHelmet, "notDwarvenHelmetDwarvenMines", 36, "dwarven helmet"),
+            // QH FaladorElite (FALADOR_ACHIEVEMENT_DIARY2 5-10 = 37-42).
+            Row(DiaryTask.FaladorAirRunes, "notCraftedAirRunes", 37, "252 Air Runes"),
+            Row(DiaryTask.FaladorWhite2h, "notPurchasedWhite2hSword", 38, "White 2h Sword"),
+            Row(DiaryTask.FaladorMagicRoots, "notGotMagicRoots", 39, "magic roots"),
+            Row(DiaryTask.FaladorCapeEmote, "notPerformedSkillCapeEmote", 40, "cape emote"),
+            Row(DiaryTask.FaladorStrangeFloor, "notJumpedOverStrangeFloor", 41, "strange floor"),
+            Row(DiaryTask.FaladorSaraBrew, "notMadeSaraBrew", 42, "Saradomin brew"),
             // QH KandarinMedium (KANDARIN_ACHIEVEMENT_DIARY).
             Row(DiaryTask.KandarinBarbarianAgility, "notBarbAgi", 12, "Barbarian agility"),
             Row(DiaryTask.KandarinSuperAntipoison, "notSuperAnti", 13, "Super Antipoison"),

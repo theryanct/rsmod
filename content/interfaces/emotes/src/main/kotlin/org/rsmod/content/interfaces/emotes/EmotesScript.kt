@@ -407,6 +407,7 @@ private constructor(
 
         if (ocIsType(player.back, objs.music_cape, objs.music_cape_t)) {
             masteryCapeEmote(seqs.emote_air_guitar, spotanims.air_guitar_spotanim)
+            faladorCastleTop()
             return
         }
 
@@ -414,6 +415,7 @@ private constructor(
             val seq = seqs.skillcapes_player_quest_cape
             val spot = spotanims.skillcapes_quest_cape_spotanim
             masteryCapeEmote(seq, spot)
+            faladorCastleTop()
             return
         }
 
@@ -441,6 +443,17 @@ private constructor(
 
         val (anim, spotanim) = skillCapeEmotes[stat]
         masteryCapeEmote(anim, spotanim)
+        faladorCastleTop()
+    }
+
+    /**
+     * Falador Elite: "Perform a skillcape or quest cape emote at the top of Falador Castle." (Quest
+     * Helper FaladorElite's faladorCastle3 zone, 2954-2997 x 3328-3353 on the top floor). The
+     * achievement diary cape and max cape don't count (Wiki).
+     */
+    private fun ProtectedAccess.faladorCastleTop() {
+        val c = player.coords
+        if (c.level == 3 && c.x in 2954..2997 && c.z in 3328..3353) diaries.complete(player, DiaryTask.FaladorCapeEmote)
     }
 
     private suspend fun ProtectedAccess.masteryCapeEmote(seq: SeqType, spotanim: SpotanimType) {
