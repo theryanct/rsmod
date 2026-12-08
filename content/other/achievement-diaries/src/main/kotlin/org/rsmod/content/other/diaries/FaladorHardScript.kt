@@ -7,6 +7,7 @@ import org.rsmod.api.player.events.interact.HeldEquipEvents
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.type.obj.isType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext

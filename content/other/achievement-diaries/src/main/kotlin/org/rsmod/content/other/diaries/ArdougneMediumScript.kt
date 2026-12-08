@@ -18,6 +18,7 @@ import org.rsmod.content.quests.handinthesand.HandInTheSand.Companion.HAND_IN_TH
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -146,6 +147,7 @@ constructor(
             return
         }
         val hasStaff = invTotal(inv, objs.ibans_staff) > 0
+        val canPay = invTotal(inv, objs.coins) >= UPGRADE_COST
         var upgrade = false
         startDialogue(npc) {
             chatNpc(
@@ -168,7 +170,7 @@ constructor(
                     "times at monsters or 1250 times at people like you. That'll cost you 200,000 coins.",
             )
             upgrade =
-                if (invTotal(inv, objs.coins) >= UPGRADE_COST) {
+                if (canPay) {
                     choice2(
                         "Here's 200,000 coins. Please upgrade the staff.",
                         true,

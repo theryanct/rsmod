@@ -201,20 +201,18 @@ constructor(
         val altar = altarAt(loc) ?: return
         val first = placed(player, altar.first)
         val second = placed(player, altar.second)
-        startDialogue {
-            if (first && second) {
-                doubleobjbox(altar.first.obj, altar.second.obj, "You have all the materials necessary to activate this altar!")
-            } else if (first) {
-                objbox(altar.first.obj, altar.first.placed)
-            } else if (second) {
-                objbox(altar.second.obj, altar.second.placed)
-            }
-            doubleobjbox(
-                altar.first.obj,
-                altar.second.obj,
-                "You see some text scrolled above the altar on a symbol: ${altar.symbol}",
-            )
+        if (first && second) {
+            doubleobjbox(altar.first.obj, altar.second.obj, "You have all the materials necessary to activate this altar!")
+        } else if (first) {
+            objbox(altar.first.obj, altar.first.placed)
+        } else if (second) {
+            objbox(altar.second.obj, altar.second.placed)
         }
+        doubleobjbox(
+            altar.first.obj,
+            altar.second.obj,
+            "You see some text scrolled above the altar on a symbol: ${altar.symbol}",
+        )
     }
 
     private suspend fun ProtectedAccess.activate(loc: BoundLocInfo) {
@@ -229,8 +227,9 @@ constructor(
         val homunculus = npcTypes[CcNpcs.homunculus]
         if (!haveFirst || !haveSecond) {
             val missing = if (!haveFirst) altar.first else altar.second
+            val noneCarried = !haveFirst && invTotal(inv, altar.second.obj) == 0 && !placed(player, altar.second)
             startDialogue {
-                if (!haveFirst && invTotal(inv, altar.second.obj) == 0) {
+                if (noneCarried) {
                     chatNpcSpecific("Homunculus", homunculus, neutral, "You no haveee the two materials need.")
                 } else {
                     objbox(missing.obj, "You need ${missing.need} to do that.")
