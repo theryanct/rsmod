@@ -8,6 +8,8 @@ import org.rsmod.game.type.obj.ObjType
 
 internal object ContactNpcs : NpcReferences() {
     val high_priest_vis = find("ics_little_hipriest_vis")
+    /** The spawned base (multinpc on ics_little_var); Icthlarin's Little Helper forwards it too. */
+    val high_priest_town = find("ics_little_hipriest_town")
     val jex = find("contact_jex_nospots")
     val maisa_base = find("contact_maisa_multi")
     val maisa = find("contact_maisa")

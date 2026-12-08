@@ -106,6 +106,7 @@ constructor(
             ) {
                 talkHighPriest(it)
             }
+            forwardBase(npcTypes, ContactNpcs.high_priest_town, ContactNpcs.high_priest_vis)
             default(npcTypes, ContactNpcs.jex, CONTACT, wants = { state in TO_JEX until COMPLETE }) {
                 talkJex(it)
             }

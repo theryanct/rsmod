@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.contact.Contact
 import org.rsmod.content.quests.contact.Contact.Companion.CONTACT
 import org.rsmod.content.quests.contact.ContactDungeon
+import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.content.quests.princeali.PrinceAliRescue
 import org.rsmod.content.quests.princeali.PrinceAliRescue.Companion.PRINCE_ALI_RESCUE
@@ -29,7 +30,7 @@ class ContactPlaythroughTest {
     @Test
     fun GameTestState.`contact playthrough`() =
         runPlaythrough(
-            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class) {
+            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class, IcthlarinsLittleHelper::class) {
                 completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
                 completeOtherQuest(PRINCE_ALI_RESCUE)
                 sturdy()
@@ -84,7 +85,7 @@ class ContactPlaythroughTest {
     @Test
     fun GameTestState.`leaving the chasm mid-fight resets the fight`() =
         runPlaythrough(
-            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class) {
+            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class, IcthlarinsLittleHelper::class) {
                 completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
                 completeOtherQuest(PRINCE_ALI_RESCUE)
                 sturdy()
