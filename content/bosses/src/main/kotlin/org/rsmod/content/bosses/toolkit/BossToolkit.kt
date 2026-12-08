@@ -391,6 +391,19 @@ public object Bosses {
                         "Below a third of his health he raises three demon spawns.",
                     ),
             ),
+            BossDef(
+                index = 16,
+                display = "Zulrah",
+                kcName = "zulrah",
+                npcs = listOf("snakeboss_boss_ranged", "snakeboss_boss_melee", "snakeboss_boss_magic"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Green Zulrah attacks with Ranged, blue mostly with Magic: the auto-prayer follows her form.",
+                        "Red Zulrah stares at your tile, then whips her tail there: step away.",
+                        "Her four rotations are fixed (Wiki); venom clouds and snakelings come at set points.",
+                    ),
+            ),
         )
 }
 
@@ -430,6 +443,7 @@ constructor(
             }
         }
         onEvent<NpcDropsEvent> { bossOf(npc)?.takeIf { it.kcMessage }?.let { killCount(hero, it) } }
+        BossAutoPrayer.switcher = { player, type -> autoPrayer(player, type) }
         NpcDropRolls.register { npc, hero -> if (bossOf(npc) != null) hero.bossDropMultiplier else 1 }
         NpcDropReach.register { npc -> bossOf(npc) != null }
         PlayerHitModifiers.register { target ->
@@ -463,9 +477,11 @@ constructor(
         for (line in boss.tip) player.mes(line)
     }
 
-    private fun autoPrayer(player: Player, boss: BossDef) {
+    private fun autoPrayer(player: Player, boss: BossDef) = autoPrayer(player, boss.protect)
+
+    private fun autoPrayer(player: Player, protect: HitType) {
         if (!player.bossAutoPrayer || player.prayerLvl <= 0) return
-        val varbit = protectVarbit(boss.protect) ?: return
+        val varbit = protectVarbit(protect) ?: return
         if (player.vars[varbit] != 0) return
         val prayer = prayers.prayerList.firstOrNull { it.enabled.isType(varbit) } ?: return
         if (!prayer.hasAllRequirements(player)) return
@@ -486,6 +502,18 @@ constructor(
         player.mes("Your ${boss.display} kill count is: <col=ef1020>$count</col>.")
     }
 
+}
+
+/**
+ * Lets a boss hook move the auto protection prayer when the boss changes style mid-fight (Zulrah's
+ * forms and her "Jad" phase). Does nothing with the player's auto-prayer off.
+ */
+public object BossAutoPrayer {
+    internal var switcher: ((Player, HitType) -> Unit)? = null
+
+    public fun protect(player: Player, type: HitType) {
+        switcher?.invoke(player, type)
+    }
 }
 
 internal object BossVarps : VarpReferences() {

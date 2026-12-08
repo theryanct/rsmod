@@ -1,0 +1,74 @@
+# Generated from the OSRS Wiki page "Transcript:Priestess Zul-Gwenwynig" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Priestess Zul-Gwenwynig	You left the shrine. Did Zulrah reject your sacrifice?
+1	option	I killed Zulrah.
+2	line	Player	I killed Zulrah.
+2	line	Priestess Zul-Gwenwynig	Is that what you think? Board the boat again, and I am sure you will find Zulrah has overcome whatever pitiful attacks you used against him.
+2	action	end
+1	option	Remind me how this ritual works.
+2	line	Player	Remind me how this ritual works.
+2	line	Priestess Zul-Gwenwynig	Once I have brought you to the shrine, I will leave you there as an offering to Zulrah. You cannot use the boat to return.
+2	line	Priestess Zul-Gwenwynig	You can use your magical powers to flee from Zulrah's grasp, though that would defeat the point of the sacrifice, and you'll have to try again.
+2	line	Priestess Zul-Gwenwynig	When Zulrah inevitably kills you, I may be able to retrieve your dropped possessions. If so, I will hold them here.
+2	line	Priestess Zul-Gwenwynig	Now board the boat and prepare to be sacrificed.
+2	action	end
+1	option	I'm off.
+2	line	Player	I'm off.
+2	action	end
+0	section	Talking to her before offering yourself as a sacrifice
+1	line	Priestess Zul-Gwenwynig	Leave me, human, I have a sacrifice to prepare. If you wish for information, go and see the High Priestess.
+1	action	end
+0	section	Attempting to board the boat before offering yourself as a sacrifice
+1	line	Priestess Zul-Gwenwynig	The sacrificial boat is not for you! Begone, and do not meddle in our sacred rites.
+1	option	But I really want to ride the boat!
+2	line	Player	But I really want to ride the boat!
+2	line	Priestess Zul-Gwenwynig	You display complete ignorance of our sacred rites. Perhaps the High Priestess will consent to enlighten you.
+2	action	end
+1	option	I'm off.
+2	line	Player	I'm off.
+2	action	end
+0	section	Talking to her after offering yourself as a sacrifice
+1	line	Player	The High Priestess said I could offer myself as a sacrifice to Zulrah.
+1	line	Priestess Zul-Gwenwynig	It is rare for a traveller to make such an offer! Very well, I shall explain the ritual to you...
+1	line	Priestess Zul-Gwenwynig	Once I have brought you to the shrine, I will leave you there as an offering to Zulrah. You cannot use the boat to return.
+1	line	Priestess Zul-Gwenwynig	You can use your magical powers to flee from Zulrah's grasp, though that would defeat the point of the sacrifice, and you'll have to try again.
+1	line	Priestess Zul-Gwenwynig	When Zulrah inevitably kills you, I may be able to retrieve your dropped possessions. If so, I will hold them here.
+1	line	Priestess Zul-Gwenwynig	Are you ready to face Zulrah?
+1	option	Yes, let's go.
+2	line	Player	Yes, let's go.
+2	line	Priestess Zul-Gwenwynig	I shall now transport you to Zulrah's shrine and offer your life on behalf of our tribe.
+2	action	end
+1	option	No, I've changed my mind.
+2	line	Player	No, I've changed my mind.
+2	action	end
+0	section	Talking to her before after offering yourself as a sacrifice, but before killing Zulrah
+1	line	Priestess Zul-Gwenwynig	You left the shrine. Did Zulrah reject your sacrifice?
+1	option	I've been there, but I left.
+2	line	Player	I've been there, but I left.
+2	line	Priestess Zul-Gwenwynig	Well, board the boat and let me take you there again quickly, before Zulrah becomes impatient!
+2	select	Return to Zulrah's shrine?
+2	option	Yes.
+3	action	end
+2	option	No.
+3	action	end
+1	option	Remind me how this ritual works.
+2	line	Priestess Zul-Gwenwynig	Once I have brought you to the shrine, I will leave you there as an offering to Zulrah. You cannot use the boat to return.
+2	action	above
+1	option	I'm off.
+2	action	above
+0	section	Death retrieval dialogue
+1	cond	If the player does not have anything to claim:
+2	line	Priestess Zul-Gwenwynig	I'm afraid I don't have anything for you to collect. If I had any of your items, but you died before collecting them from me, I'd lose them.
+2	action	end
+1	cond	If the player has items to claim:
+2	line	Priestess Zul-Gwenwynig	You left some stuff at Zulrah's shrine when you left earlier. I've returned it to you now.
+2	action	end
+1	cond	If the player has items to claim, but not enough inventory space:
+2	line	Priestess Zul-Gwenwynig	You left some stuff at Zulrah's shrine when you left earlier. Clear some more inventory space and I'll give you the rest.
+2	action	end
+1	cond	If the player has items to claim, but no inventory space at all:
+2	line	Priestess Zul-Gwenwynig	You left some stuff at Zulrah's shrine when you left earlier. Clear some inventory space and I'll give it back.
+2	action	end
+1	cond	If the player has items to claim and attempts to board the boat again:
+2	line	Priestess Zul-Gwenwynig	You left some stuff at Zulrah's shrine when you left earlier. You'd better deal with it before returning.
+2	action	end

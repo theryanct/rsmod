@@ -9119,22 +9119,37 @@ examine = "He's set up a telescope pointing deep into the swamp."
 [[config]]
 npc = 'snakeboss_boss_ranged'
 examine = 'The green hooded serpent of the poison waste.'
+attack_anim = 5068
+defend_anim = 5808
+death_anim = 5804
 
 [[config]]
 npc = 'snakeboss_boss_melee'
 examine = 'The crimson hooded serpent of the poison waste.'
+attack_anim = 5068
+defend_anim = 5808
+death_anim = 5804
 
 [[config]]
 npc = 'snakeboss_boss_magic'
 examine = 'The turquoise hooded serpent of the poison waste.'
+attack_anim = 5068
+defend_anim = 5808
+death_anim = 5804
 
 [[config]]
 npc = 'snakeboss_minion_melee'
 examine = 'Spawn of Zulrah.'
+attack_anim = 1741
+defend_anim = 1742
+death_anim = 2408
 
 [[config]]
 npc = 'snakeboss_minion_magic'
 examine = 'Spawn of Zulrah.'
+attack_anim = 1741
+defend_anim = 1742
+death_anim = 2408
 
 [[config]]
 npc = 'snakeboss_minion_dying'

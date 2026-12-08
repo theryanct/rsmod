@@ -1,12 +1,14 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): Zulrah. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Three forms (serpentine/magma/tanzanite) in fixed rotations; venom clouds, snakelings.
+# Zulrah (Zulrah's shrine, Poison Waste). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Hook zulrah (content/bosses/zulrah): the four Wiki rotations (Zulrah/Strategies), her three forms
+# (serpentine ranged, magma tail whip, tanzanite magic/ranged), venom, venom clouds, snakelings.
+# Static shrine (no instance, Ryan): spawned on entry, reset when empty. The sacrificial boat needs
+# Regicide (to Port Tyras) and Zul-Harcinqa's one-time consent, checked by content/quests zulandra.
 key = "zulrah"
 index = 16
 display = "Zulrah"
 kc_key = "zulrah"
 wiki_page = "Zulrah"
-hooks = []
+hooks = ["zulrah"]
 
 [npc]
 main = "snakeboss_boss_ranged"
@@ -39,25 +41,61 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
+# The hook picks every attack from the rotation; these are her Wiki max hits.
 [[attacks]]
 name = "primary"
 style = "ranged"
 max_hit = 41
-range = 10
+range = 24
 speed = 3
 
-# Wiki infobox max hit (multi-style text): person until built.
 [[attacks]]
 name = "magic"
 style = "magic"
 max_hit = 41
-range = 10
-speed = 0
+range = 24
+speed = 3
 
-# Wiki infobox max hit (multi-style text): person until built.
+# Strategies: the tail whip deals 20-30 and stuns.
 [[attacks]]
 name = "melee_stare"
 style = "typeless"
-max_hit = 41
-range = 10
-speed = 0
+max_hit = 30
+range = 24
+speed = 3
+
+[estimates]
+# Not on the Wiki ("varying damage per tick"; "several seconds"): estimates.
+cloud_ticks = 30
+cloud_damage_max = 5
+clouds_per_barrage = 2
+stare_ticks = 5
+stun_ticks = 5
+dive_ticks = 4
+# "uses magic much more frequently" (Strategies): her Magic share in the tanzanite form.
+tanzanite_magic_percent = 75
+
+[arena]
+# The shrine island and the swamp around it (plane 0); she surfaces at four spots around it.
+area = [[2250, 3055], [2285, 3085], 0]
+spawn = [2266, 3072, 0]
+spawn_mode = "on_entry"
+# Wiki Tile markers/Zulrah: the player starts at 2268,3069. Boarding is gated by the Zul-Andra
+# script (BossEntryOverrides "zulrah": Regicide, the priestesses' dialogue).
+entry = { kind = "loc_op", target = ["snakeboss_boat_1op", "snakeboss_boat_2ops"], op = "Board", land = [2268, 3069, 0] }
+# The Zul-Andra teleport scroll left on the shrine after a kill (Wiki), its Read op.
+exit = { kind = "loc_op", target = "snakeboss_exit", op = "Read", land = [2205, 3056, 0], message = "You read the scroll and are teleported back to Zul-Andra." }
+# (the exit message is Authored, not Wiki)
+safe_logout = [2205, 3056, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "2042"
+
+[tips]
+lines = [
+  "Green Zulrah attacks with Ranged, blue mostly with Magic: the auto-prayer follows her form.",
+  "Red Zulrah stares at your tile, then whips her tail there: step away.",
+  "Her four rotations are fixed (Wiki); venom clouds and snakelings come at set points.",
+]

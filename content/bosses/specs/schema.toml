@@ -116,3 +116,9 @@ spiderling_max_hit_bonus = { type = "int", source = "estimate", probe = '(?is)sp
 web_ticks = { type = "int", source = "estimate", probe = '(?is)web.{0,120}?(?:lasts?|disappears?|for) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 web_hit_every = { type = "int", source = "estimate", probe = '(?is)web.{0,200}?every (\d+) ticks' }
 ankou_one_in = { type = "int", source = "estimate", probe = '(?is)dark ankou.{0,200}?(1/\d+|\d+ ticks|every \d+)' }
+cloud_ticks = { type = "int", source = "estimate", probe = '(?is)venom(?:ous)? clouds?.{0,200}?(?:last|disappear|linger)s?.{0,60}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+cloud_damage_max = { type = "int", source = "estimate", probe = '(?is)venom(?:ous)? clouds?.{0,200}?(?:up to|between \d+ and) (\d+) damage' }
+clouds_per_barrage = { type = "int", source = "estimate", probe = '(?is)barrage.{0,120}?(\d+|two|three) clouds' }
+stare_ticks = { type = "int", source = "estimate", probe = '(?is)stare.{0,120}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+dive_ticks = { type = "int", source = "estimate", probe = '(?is)dives?.{0,160}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+tanzanite_magic_percent = { type = "int", source = "estimate", probe = '(?is)tanzanite.{0,200}?magic.{0,80}?(\d+%|1/\d+)' }

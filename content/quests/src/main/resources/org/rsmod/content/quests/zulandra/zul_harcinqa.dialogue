@@ -1,0 +1,90 @@
+# Generated from the OSRS Wiki page "Transcript:High Priestess Zul-Harcinqa" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	High Priestess Zul-Harcinqa	You offered yourself to Zulrah as a sacrifice, yet here you stand before me. Did Zulrah reject you?
+1	option	I kinda left the shrine.
+2	line	Player	I kinda left the shrine.
+2	line	High Priestess Zul-Harcinqa	Perhaps you should try offering yourself again, before the mighty Zulrah grows impatient.
+2	action	other
+1	option	I killed Zulrah.
+2	line	Player	I killed Zulrah.
+2	line	High Priestess Zul-Harcinqa	Very funny, human, but I find that hard to believe. Go and offer yourself as a sacrifice again, before the mighty Zulrah grows impatient.
+2	action	other
+1	option	Have you any advice for surviving against Zulrah?
+2	line	Player	Have you any advice for surviving against Zulrah?
+2	line	High Priestess Zul-Harcinqa	I think you have misunderstood the nature of the sacrifice, human. Never mind, the mighty Zulrah will make the matter clear to you.
+2	action	end
+1	option	Tell me about Zulrah.
+2	line	Player	Tell me about Zulrah.
+2	line	High Priestess Zul-Harcinqa	Zulrah is the all-powerful snake god of the southern wastes. He rises from the swamp to show his divine majesty and to accept our homage.
+2	line	High Priestess Zul-Harcinqa	Long ago, our forebears came to this place, not realising that they were trespassing in Zulrah's domain. He arose from the swamp in wrath, and many were slain.
+2	line	High Priestess Zul-Harcinqa	But Zulrah, in his mercy, allowed some of those transgressors to live, sparing them the punishment they deserved, and allowing them the chance to repent.
+2	line	High Priestess Zul-Harcinqa	Then my mother, oldest and wisest of the tribe, dared to intercede with the mighty Zulrah on behalf of her people, and thus a sacred contract was declared.
+2	line	High Priestess Zul-Harcinqa	Zulrah granted us the right to dwell in his lands, and to eat of their bounty. None shall ever drive us out, for Zulrah protects us.
+2	line	High Priestess Zul-Harcinqa	All he asks in return is a periodic sacrifice at his sacred shrine. As long as the sacrifices continue, Zulrah will let us live peacefully in his lands.
+2	line	High Priestess Zul-Harcinqa	Willing volunteers are never hard to find, for their sacrifice buys peace for the tribe, and I grant their families extra rations of food.
+2	option	Have you any advice for surviving against Zulrah?
+3	action	above
+2	option	Who are you all?
+3	action	below
+2	option	I'm off.
+3	action	below
+1	option	Who are you all?
+2	line	Player	Who are you all?
+2	line	High Priestess Zul-Harcinqa	The southern wastes are a perilous place where travellers often become lost. Elves from the woodland villages, gnomes from the eastern caves, and many others.
+2	line	High Priestess Zul-Harcinqa	Some find their way here, like my forebears did. They eat of the sacred swamp eels that Zulrah sends, and become one with the tribe.
+2	line	High Priestess Zul-Harcinqa	Their original families and tribes shun them as unclean creatures once they have tasted of the sacred swamp eels, so they remain here to worship Zulrah.
+2	option	Have you any advice for surviving against Zulrah?
+3	action	above
+2	option	Tell me about Zulrah.
+3	action	above
+2	option	I'm off.
+3	action	below
+1	option	I'm off.
+2	line	Player	I'm off.
+2	action	end
+0	section	Talking to her before offering yourself as a sacrifice
+0	section	Current dialogue
+1	line	High Priestess Zul-Harcinqa	Do you wish me to tell you more of Zulrah, human?
+1	option	How do people get chosen as a sacrifice to Zulrah?
+2	action	below
+1	option	Tell me about Zulrah.
+2	action	above
+1	option	Who are you all?
+2	action	above
+1	option	I'm off.
+2	action	above
+0	section	Former dialogue
+1	line	High Priestess Zul-Harcinqa	Why do you bother the High Priestess of Zulrah, human?
+1	option	Tell me about Zulrah.
+2	option	How do people get chosen as a sacrifice to Zulrah?
+3	line	Player	How do people get chosen as a sacrifice to Zulrah?
+3	line	High Priestess Zul-Harcinqa	Volunteers offer themselves gladly, knowing that their sacrifice is for the good of the tribe. Also, I grant their families extra rations of food.
+3	line	High Priestess Zul-Harcinqa	The next sacrifice is a brave gnome who has just come of age. He waits by the boat now.
+3	option	I won't let you sacrifice him - take me instead!
+4	line	Player	I won't let you sacrifice him - take me instead!
+4	line	High Priestess Zul-Harcinqa	You would offer yourself as a sacrifice in his place? Your dedication to Zulrah must be truly profound to make such an offer...
+4	line	High Priestess Zul-Harcinqa	... and I accept. You shall be our next sacrifice. Board the boat when you are ready, and give glory to Zulrah through your death.
+4	option	Have you any advice for surviving against Zulrah?
+5	action	above
+4	option	I'm off.
+5	action	above
+3	option	Tell me about Zulrah.
+4	action	above
+3	option	Who are you all?
+4	action	above
+3	option	I'm off.
+4	action	above
+2	option	Who are you all?
+3	action	above
+2	option	I'm off.
+3	action	above
+1	option	Who are you all?
+2	action	above
+1	option	I'm off.
+2	action	above
+0	section	Talking to her after offering yourself as a sacrifice but before having encountered Zulrah
+1	line	High Priestess Zul-Harcinqa	I see you have not yet offered yourself as a sacrifice to Zulrah, human. Climb into the boat, and the priestess will deliver you to the shrine.
+2	action	above
+2	action	above
+2	action	above
+2	action	above

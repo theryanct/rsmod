@@ -29,3 +29,8 @@ hybrid	tzhaar_fightcave_swarm_3b	10
 hybrid	tzhaar_fightcave_swarm_5a	10
 hybrid	tzhaar_fightcave_swarm_5b	10
 hybrid	tzhaar_fightcave_swarm_boss	10
+# Zulrah (all three forms): she attacks from the swamp anywhere on her shrine (Wiki); her hook
+# (content/bosses zulrah) picks every attack.
+hybrid	snakeboss_boss_ranged	24
+hybrid	snakeboss_boss_melee	24
+hybrid	snakeboss_boss_magic	24

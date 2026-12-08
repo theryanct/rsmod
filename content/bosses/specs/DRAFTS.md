@@ -17,7 +17,7 @@ Current effect vocabulary: burrow, teleport, charge, aoe_tiles, heal, summon, st
 | Kalphite Queen | Second form when the first dies: a `transform` phase (the same arena, full HP, new stats/variant). Chain magic that bounces between players (`chain`). Kalphite guardian/worker spawns reuse `summon`. |
 | Sarachnis | An HP-threshold trigger at 66% and 33% for `summon` (spawn waves). Her web ranged attack is plain ranged. |
 | Dagannoth Kings (Rex/Prime/Supreme) | A **multi-boss arena**: three mains with their own respawns in one lair. Per-boss style immunity: Rex takes only magic, Prime only ranged, Supreme only melee (`style_immunity`). Waterbirth entry is world content (a transport). |
-| Zulrah | A form rotation hook: fixed rotations, dive/resurface by position, then `transform` between the three forms. Venom (`venom`, new player status). Toxic clouds reuse `aoe_tiles`; snakelings reuse `summon`. |
+| Zulrah | Built (hook `zulrah`, content/bosses/zulrah): no longer a draft. |
 | Vorkath | A quest unlock: `requires.quest` = Dragon Slayer II complete. Wake-on-poke (the sleeping npc transforms into the awake one). Acid phase: `aoe_tiles` plus a rapid-fire walk-path barrage. The zombified spawn reuses `freeze` and `summon`, but needs a spell-only kill rule (Crumble Undead). Dragonfire bomb on the target tile (`aoe_tiles` on the target). Venom, and a prayer-disabling magic attack (`prayer_disable`). |
 | General Graardor | Room-wide area ranged (`aoe_room`). Three bodyguards with their own respawns (a `bodyguards` arena option). No GWD kill-count door: a 40-KC door is a per-entry cost, which Ryan rules out. |
 | Commander Zilyana | `aoe_room` magic and bodyguards. She moves fast but always reaches the target, so movement needs nothing new. |

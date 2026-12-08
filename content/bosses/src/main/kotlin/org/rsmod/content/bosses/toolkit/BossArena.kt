@@ -82,6 +82,7 @@ constructor(
         for (spec in arenas) {
             bindEntry(spec)
             bindExit(spec)
+            BossEntryOverrides.setEntry(spec.key) { enterVia(spec, claimOverride = false) }
         }
         // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
         BossRewards.register { npc -> BossArenas.isBoss(npc) }
@@ -187,9 +188,9 @@ constructor(
             else -> emptyList()
         }
 
-    private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
+    private suspend fun ProtectedAccess.enterVia(spec: BossSpec, claimOverride: Boolean = true) {
         // A quest that still needs the entry (Ides of Milk's pen gate before Brutus is beaten).
-        if (BossEntryOverrides.claim(spec.key, this)) return
+        if (claimOverride && BossEntryOverrides.claim(spec.key, this)) return
         if (!meetsRequirements(player, spec)) {
             mes("You aren't ready to face ${spec.display} yet.")
             return
