@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.constructionLvl
@@ -54,6 +56,7 @@ constructor(
     private val collision: CollisionFlagMap,
     private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val pairs: Map<Int, LocType> by lazy {
         buildMap {
@@ -237,6 +240,8 @@ constructor(
         invDel(inv, FrisBridgeObjs.nails, 1)
         invAdd(inv, FrisBridgeObjs.shield, 1)
         statAdvance(stats.crafting, SHIELD_XP * xpMods.get(player, stats.crafting))
+        // Fremennik Hard: "Craft a Neitiznot shield on Neitiznot." (the stump is on Neitiznot).
+        diaries.complete(player, DiaryTask.FremennikNeitiznotShield)
         mesbox("You make a Neitiznot shield.")
     }
 

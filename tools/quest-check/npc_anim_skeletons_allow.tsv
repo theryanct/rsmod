@@ -128,3 +128,4 @@ vetion	death_anim	npc_vetion_death_01 has 0 frames in this cache (checker: skel 
 vetion_single	death_anim	npc_vetion_death_01 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
 vetion_2	death_anim	npc_vetion_death_02 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
 vetion_2_single	death_anim	npc_vetion_death_02 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
+callisto	death_anim	npc_callisto_death01 (rig 2109) has no frames in the rev cache; callisto_death is the old rig (2105). Human default until one exists (Wilderness Elite test, 2026-12-08)

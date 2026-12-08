@@ -1,11 +1,15 @@
 package org.rsmod.api.diaries
 
+import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.builders.varbit.VarBitBuilder
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.game.type.varp.VarpType
 
 internal object DiaryVarps : VarpReferences() {
+    /** Karamja Elite's task flags (bits 1-5, Quest Helper KaramjaElite). */
+    val karamja_tasks_4 = find("atjun_tasks_4")
     /** Ardougne's task varps (the cache spells them "ardounge"). */
     val ardougne1 = find("ardounge_achievement_diary")
     val ardougne2 = find("ardounge_achievement_diary2")
@@ -52,6 +56,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val ardougne_hard_count = find("ardougne_hard_count")
     val ardougne_hard_complete = find("ardougne_diary_hard_complete")
     val ardougne_hard_reward = find("ardougne_hard_reward")
+    val ardougne_elite_count = find("ardougne_elite_count")
+    val ardougne_elite_complete = find("ardougne_diary_elite_complete")
+    val ardougne_elite_reward = find("ardougne_elite_reward")
     val lumbridge_started = find("started_lumbridge_diary")
     val lumbridge_easy_count = find("lumbridge_easy_count")
     val lumbridge_easy_complete = find("lumbridge_diary_easy_complete")
@@ -112,6 +119,15 @@ internal object DiaryVarBits : VarBitReferences() {
     val karamja_hard_count = find("karamja_hard_count")
     val karamja_hard_complete = find("atjun_hard_done")
     val karamja_hard_reward = find("atjun_hard_reward")
+    val karamja_elite_count = find("karamja_elite_count")
+    val karamja_elite_complete = find("karamja_diary_elite_complete")
+    val karamja_elite_reward = find("karamja_elite_reward")
+    /** Karamja Elite tasks: custom varbits over varp atjun_tasks_4 bits 1-5 ([DiaryVarBitBuilds]). */
+    val atjun_elite_nature = find("atjun_elite_nature")
+    val atjun_elite_cape = find("atjun_elite_cape")
+    val atjun_elite_palm = find("atjun_elite_palm")
+    val atjun_elite_antivenom = find("atjun_elite_antivenom")
+    val atjun_elite_calquat = find("atjun_elite_calquat")
     val kandarin_started = find("started_kandarin_diary")
     val kandarin_easy_count = find("kandarin_easy_count")
     val kandarin_easy_complete = find("kandarin_diary_easy_complete")
@@ -122,6 +138,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val kandarin_hard_count = find("kandarin_hard_count")
     val kandarin_hard_complete = find("kandarin_diary_hard_complete")
     val kandarin_hard_reward = find("kandarin_hard_reward")
+    val kandarin_elite_count = find("kandarin_elite_count")
+    val kandarin_elite_complete = find("kandarin_diary_elite_complete")
+    val kandarin_elite_reward = find("kandarin_elite_reward")
     val fremennik_started = find("started_fremennik_diary")
     val fremennik_easy_count = find("fremennik_easy_count")
     val fremennik_easy_complete = find("fremennik_diary_easy_complete")
@@ -137,6 +156,12 @@ internal object DiaryVarBits : VarBitReferences() {
     val wilderness_med_count = find("wilderness_med_count")
     val wilderness_medium_complete = find("wilderness_diary_medium_complete")
     val wilderness_medium_reward = find("wilderness_medium_reward")
+    val wilderness_hard_count = find("wilderness_hard_count")
+    val wilderness_hard_complete = find("wilderness_diary_hard_complete")
+    val wilderness_hard_reward = find("wilderness_hard_reward")
+    val wilderness_elite_count = find("wilderness_elite_count")
+    val wilderness_elite_complete = find("wilderness_diary_elite_complete")
+    val wilderness_elite_reward = find("wilderness_elite_reward")
     val morytania_started = find("started_morytania_diary")
     val morytania_easy_count = find("morytania_easy_count")
     val morytania_easy_complete = find("morytania_diary_easy_complete")
@@ -160,6 +185,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val desert_hard_count = find("desert_hard_count")
     val desert_hard_complete = find("desert_diary_hard_complete")
     val desert_hard_reward = find("desert_hard_reward")
+    val desert_elite_count = find("desert_elite_count")
+    val desert_elite_complete = find("desert_diary_elite_complete")
+    val desert_elite_reward = find("desert_elite_reward")
     val fremennik_med_count = find("fremennik_med_count")
     val fremennik_medium_complete = find("fremennik_diary_medium_complete")
     val fremennik_medium_reward = find("fremennik_medium_reward")
@@ -169,6 +197,9 @@ internal object DiaryVarBits : VarBitReferences() {
     val fremennik_hard_count = find("fremennik_hard_count")
     val fremennik_hard_complete = find("fremennik_diary_hard_complete")
     val fremennik_hard_reward = find("fremennik_hard_reward")
+    val fremennik_elite_count = find("fremennik_elite_count")
+    val fremennik_elite_complete = find("fremennik_diary_elite_complete")
+    val fremennik_elite_reward = find("fremennik_elite_reward")
     val kourend_hard_count = find("kourend_hard_count")
     val kourend_hard_complete = find("kourend_diary_hard_complete")
     val kourend_hard_reward = find("kourend_hard_reward")
@@ -273,6 +304,11 @@ internal object DiaryVars {
             DiaryTask.KaramjaPalmLeaves to DiaryVarBits.atjun_hard_palm,
             DiaryTask.KaramjaDuradel to DiaryVarBits.atjun_hard_duradel,
             DiaryTask.KaramjaMetalDragon to DiaryVarBits.atjun_hard_dragon,
+            DiaryTask.KaramjaNatureRunes56 to DiaryVarBits.atjun_elite_nature,
+            DiaryTask.KaramjaFireCapeMorUlRek to DiaryVarBits.atjun_elite_cape,
+            DiaryTask.KaramjaPalmHealth to DiaryVarBits.atjun_elite_palm,
+            DiaryTask.KaramjaAntivenom to DiaryVarBits.atjun_elite_antivenom,
+            DiaryTask.KaramjaCalquatHealth to DiaryVarBits.atjun_elite_calquat,
         )
 
     val started: Map<DiaryRegion, VarBitType> =
@@ -312,6 +348,12 @@ internal object DiaryVars {
                             DiaryVarBits.ardougne_hard_count,
                             DiaryVarBits.ardougne_hard_complete,
                             DiaryVarBits.ardougne_hard_reward,
+                        ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.ardougne_elite_count,
+                            DiaryVarBits.ardougne_elite_complete,
+                            DiaryVarBits.ardougne_elite_reward,
                         ),
                 ),
             DiaryRegion.Varrock to
@@ -436,6 +478,12 @@ internal object DiaryVars {
                             DiaryVarBits.karamja_hard_complete,
                             DiaryVarBits.karamja_hard_reward,
                         ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.karamja_elite_count,
+                            DiaryVarBits.karamja_elite_complete,
+                            DiaryVarBits.karamja_elite_reward,
+                        ),
                 ),
             DiaryRegion.Kandarin to
                 mapOf(
@@ -457,6 +505,12 @@ internal object DiaryVars {
                             DiaryVarBits.kandarin_hard_complete,
                             DiaryVarBits.kandarin_hard_reward,
                         ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.kandarin_elite_count,
+                            DiaryVarBits.kandarin_elite_complete,
+                            DiaryVarBits.kandarin_elite_reward,
+                        ),
                 ),
             DiaryRegion.Fremennik to
                 mapOf(
@@ -477,6 +531,12 @@ internal object DiaryVars {
                             DiaryVarBits.fremennik_hard_count,
                             DiaryVarBits.fremennik_hard_complete,
                             DiaryVarBits.fremennik_hard_reward,
+                        ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.fremennik_elite_count,
+                            DiaryVarBits.fremennik_elite_complete,
+                            DiaryVarBits.fremennik_elite_reward,
                         ),
                 ),
             DiaryRegion.Kourend to
@@ -540,7 +600,19 @@ internal object DiaryVars {
                             DiaryVarBits.wilderness_med_count,
                             DiaryVarBits.wilderness_medium_complete,
                             DiaryVarBits.wilderness_medium_reward,
-                        )
+                        ),
+                    DiaryTier.Hard to
+                        DiaryTierVars(
+                            DiaryVarBits.wilderness_hard_count,
+                            DiaryVarBits.wilderness_hard_complete,
+                            DiaryVarBits.wilderness_hard_reward,
+                        ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.wilderness_elite_count,
+                            DiaryVarBits.wilderness_elite_complete,
+                            DiaryVarBits.wilderness_elite_reward,
+                        ),
                 ),
             DiaryRegion.Morytania to
                 mapOf(
@@ -589,6 +661,39 @@ internal object DiaryVars {
                             DiaryVarBits.desert_hard_complete,
                             DiaryVarBits.desert_hard_reward,
                         ),
+                    DiaryTier.Elite to
+                        DiaryTierVars(
+                            DiaryVarBits.desert_elite_count,
+                            DiaryVarBits.desert_elite_complete,
+                            DiaryVarBits.desert_elite_reward,
+                        ),
                 ),
         )
+}
+
+/** Custom temp varp 65498 (skilling overflow): Kandarin Elite's shark progress (not saved). */
+internal object DiaryTempVarpBuilds : VarpBuilder() {
+    init {
+        build("kandarin_elite_sharks") { temporary = true }
+    }
+}
+
+internal object DiaryTempVarps : VarpReferences() {
+    val kandarin_sharks = find("kandarin_elite_sharks")
+}
+/**
+ * Custom varbits (skilling range 65695-65699) over the cache varp atjun_tasks_4, where OSRS keeps
+ * the Karamja Elite task flags at bits 1-5 (Quest Helper KaramjaElite): the tasks keep Karamja's
+ * one-varbit-per-task model and the save holds the real bits.
+ */
+internal object DiaryVarBitBuilds : VarBitBuilder() {
+    init {
+        for ((i, name) in listOf("nature", "cape", "palm", "antivenom", "calquat").withIndex()) {
+            build("atjun_elite_$name") {
+                baseVar = DiaryVarps.karamja_tasks_4
+                startBit = i + 1
+                endBit = i + 1
+            }
+        }
+    }
 }

@@ -6664,6 +6664,11 @@ coords = '0_42_52_38_21'
 npc = 'radimus_erkle_hut'
 coords = '0_42_52_38_40'
 
+# Radimus Erkle in the guild's main hall (QH talkToRadimusInGuild 2729,3382; shown from quest state 50)
+[[spawn]]
+npc = 'radimus_erkle_guild'
+coords = '0_42_52_41_54'
+
 # Ignatius Vulcan
 [[spawn]]
 npc = 'skillcapes_firemaster'
@@ -7594,11 +7599,6 @@ coords = '0_44_159_55_23'
 npc = 'jungleforester_m'
 coords = '0_44_45_34_60'
 
-# Gujuo
-[[spawn]]
-npc = 'gujuo'
-coords = '0_44_45_48_32'
-
 # Vigroy
 [[spawn]]
 npc = 'shilocartdriver'
@@ -7839,10 +7839,6 @@ coords = '0_44_57_38_42'
 npc = 'fourdiamonds_troll_child'
 coords = '0_44_58_20_29'
 
-# Troll father
-[[spawn]]
-npc = 'troll_block_1'
-coords = '0_44_58_20_29'
 
 # Mountain goat
 [[spawn]]
@@ -9255,10 +9251,6 @@ coords = '0_50_39_58_1'
 npc = 'magic_carpet_seller6'
 coords = '0_50_43_43_61'
 
-# Azzanadra
-[[spawn]]
-npc = 'azzanadra'
-coords = '0_50_45_32_10'
 
 # Eblis
 [[spawn]]
@@ -10577,7 +10569,7 @@ coords = '0_54_54_38_14'
 # Malak
 [[spawn]]
 npc = 'fourdiamonds_vampire_lord'
-coords = '0_54_54_39_20'
+coords = '0_54_54_40_23'
 
 # Stranger (In Search of the Myreque)
 [[spawn]]
@@ -13185,6 +13177,140 @@ coords = '0_50_37_11_58'
 npc = '0_50_37_freshfish'
 coords = '0_50_37_13_54'
 
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_44_24'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_47_28'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_48_21'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_51_16'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_54_12'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_56_28'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_59_16'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_59_21'
+
+# Ungadulu (Legends' Quest: inside the flaming octagram, QH 2792,9328)
+[[spawn]]
+npc = 'ungadulu_good'
+coords = '0_43_145_40_48'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_40_26'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_49_27'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_56_29'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_60_24'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_33_33'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_37_40'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_44_51'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_46_59'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_16_34'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_25_41'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_26_59'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_27_49'
+
+# Lesser demon (Wiki LocLine, Viyeldi caves source)
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_37_73_44_5'
+
+# Lesser demon (Wiki LocLine, Viyeldi caves source)
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_37_73_45_9'
+
+# Lesser demon (Wiki LocLine, Viyeldi caves source)
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_37_73_48_12'
+
+# Boulder (Viyeldi caves source; Legends' Quest, Wiki map)
+[[spawn]]
+npc = 'boulder_legends'
+coords = '0_37_73_5_20'
+
+# Boulder (Viyeldi caves source; Legends' Quest, Wiki map)
+[[spawn]]
+npc = 'boulder_legends'
+coords = '0_37_73_18_17'
+
+# Boulder (Viyeldi caves source; Legends' Quest, Wiki map)
+[[spawn]]
+npc = 'boulder_legends'
+coords = '0_37_73_24_6'
 # Lizardman shaman - Lizardman Temple beneath Molch (Wiki "Lizardman shaman" LocLine; Kourend Hard task).
 [[spawn]]
 npc = 'molch_lizardshaman_1'

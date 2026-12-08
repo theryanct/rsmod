@@ -206,6 +206,7 @@ constructor(
                 if (product.id == HardwoodObjs.mahogany_logs.id) diaries.complete(player, DiaryTask.KaramjaMahogany)
             }
             apeMahoganyStep(product.id)
+            resourceAreaMagicStep(product.id)
             mosMahoganyStep(product.id)
             seersYewStep(product.id)
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
@@ -281,10 +282,18 @@ constructor(
     }
 
     /**
-     * Western Hard: "Chop and burn some Mahogany logs on Ape Atoll." Step 1, mahogany cut on the
-     * island (Quest Helper WesternHard's apeAtoll zone, 2687-2817 x 2686-2814; its mahoganytree at
-     * 2718,2710); burning mahogany there (Firemaking) completes it.
+     * Wilderness Elite: "Cut and burn some magic logs in the Resource Area." Step 1, magic logs
+     * cut in the Resource Area (3174-3196 x 3923-3945); Firemaking does step 2.
      */
+    private fun ProtectedAccess.resourceAreaMagicStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.magic_logs.id || c.level != 0 || c.x !in 3174..3196 || c.z !in 3923..3945) return
+        val task = DiaryTask.WildernessMagicLogs
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
     /**
      * Morytania Hard: "Chop and burn some mahogany logs on Mos Le'Harmless." Step 1, mahogany cut on
      * the island (Quest Helper MorytaniaHard's mos zone, 3642-3855 x 2924-3077, levels 0-1); burning
@@ -299,6 +308,11 @@ constructor(
         mes("Achievement Diary Stage Task - Current stage: 1.")
     }
 
+    /**
+     * Western Hard: "Chop and burn some Mahogany logs on Ape Atoll." Step 1, mahogany cut on the
+     * island (Quest Helper WesternHard's apeAtoll zone, 2687-2817 x 2686-2814; its mahoganytree at
+     * 2718,2710); burning mahogany there (Firemaking) completes it.
+     */
     private fun ProtectedAccess.apeMahoganyStep(logs: Int) {
         val c = player.coords
         if (logs != objs.mahogany_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return

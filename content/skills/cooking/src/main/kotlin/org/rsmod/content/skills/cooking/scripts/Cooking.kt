@@ -335,6 +335,22 @@ constructor(
             if (job.cooked == cooking_objs.bass && c.x in 2790..2866 && c.z in 3416..3460 && diaries.progressOf(player, bass) and 1 != 0) {
                 diaries.progressPart(player, bass, part = 1, parts = 2)
             }
+            // Kandarin Elite sharks, step 2: five cooked at the range between Catherby bank and the
+            // archery shop (2817,3444, Quest Helper; the Wiki: not the one north of it) with the
+            // cooking gauntlets worn.
+            val gloves = player.hands
+            val gauntlets = gloves != null && gloves.id == objTypes[cooking_objs.gauntlets_of_cooking].id
+            if (job.cooked == cooking_objs.shark && gauntlets && c.level == 0 && c.chebyshevDistance(CATHERBY_SHARK_RANGE) <= 2) {
+                diaries.kandarinSharkCooked(player)
+            }
+            // Wilderness Elite: "Fish and Cook a Dark Crab in the Resource Area." Step 2: cooked
+            // there (a fire: the yard has no range) after one was caught there (Fishing).
+            val crab = DiaryTask.WildernessDarkCrab
+            if (job.cooked == cooking_objs.dark_crab && c.level == 0 && c.x in 3174..3196 && c.z in 3923..3945 &&
+                diaries.progressOf(player, crab) and 1 != 0
+            ) {
+                diaries.progressPart(player, crab, part = 1, parts = 2)
+            }
             // Karamja Medium: "Cook a spider on a stick." (Wiki: a spider on a shaft counts too,
             // anywhere).
             if (job.cooked == cooking_objs.spider_on_stick || job.cooked == cooking_objs.spider_on_shaft) {
@@ -345,6 +361,17 @@ constructor(
             // 2316,3668): raw monkfish are only fished in the colony.
             if (job.cooked == cooking_objs.monkfish && c.level == 0 && c.x in 2306..2364 && c.z in 3661..3707) {
                 diaries.complete(player, DiaryTask.WesternPiscatorisMonkfish)
+            }
+            // Desert Elite: "Bake a wild pie at the Nardah Clay Oven." (Quest Helper DesertElite's
+            // elid_clay_oven at 3434,2886; the cook stands beside it.)
+            if (objTypes[job.cooked].internalName == "wild_pie" && c.level == 0 && c.x in 3431..3437 && c.z in 2883..2889) {
+                diaries.complete(player, DiaryTask.DesertWildPie)
+            }
+            // Ardougne Elite: "Catch a Manta ray in the Fishing Trawler and cook it in Port Khazard."
+            // Simplified to the cooking (no Fishing Trawler here), in authored Port Khazard bounds
+            // (2620-2690 x 3140-3200).
+            if (job.cooked == cooking_objs.mantaray && c.level == 0 && c.x in 2620..2690 && c.z in 3140..3200) {
+                diaries.complete(player, DiaryTask.ArdyTrawlerManta)
             }
             // Karamja Hard: "Cook a karambwan thoroughly." (the cooked karambwan, not Tai Bwo
             // Wannai Trio's poison karambwan; anywhere)
@@ -577,6 +604,8 @@ constructor(
 
     private companion object {
         const val COOK_TICKS = 4
+        /** Quest Helper KandarinElite: the Catherby range for the shark task. */
+        val CATHERBY_SHARK_RANGE = CoordGrid(2817, 3444, 0)
         const val COMBINE_TICKS = 2
         /** 12 seconds. */
         const val FERMENT_TICKS = 20

@@ -274,6 +274,11 @@ constructor(
             if (catch.fish == fishing_objs.raw_mackerel && c.x in 2830..2866 && c.z in 3416..3440) {
                 diaries.complete(player, DiaryTask.KandarinMackerel)
             }
+            // Kandarin Elite: "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets."
+            // Step 1, five caught (Quest Helper KandarinElite's catherby zone, 2801-2864 x 3416-3457).
+            if (catch.fish == fishing_objs.raw_shark && c.level == 0 && c.x in 2801..2864 && c.z in 3416..3457) {
+                diaries.kandarinSharkCaught(player)
+            }
             // Ardougne Medium: "Catch any fish on the Fishing Platform." (authored bounds: the
             // platform, 2760-2800 x 3268-3300, surface).
             if (c.level == 0 && c.x in 2760..2800 && c.z in 3268..3300) {
@@ -305,6 +310,16 @@ constructor(
             }
             // Karamja Medium: "Catch a karambwan."
             if (catch.fish == fishing_objs.raw_karambwan) diaries.complete(player, DiaryTask.KaramjaKarambwan)
+            // Wilderness Hard: "Fish some Raw Lava Eel in the Wilderness." (the Lava Maze spot;
+            // surface x 2944-3391 z 3520-3967).
+            if (catch.fish == fishing_objs.raw_lava_eel && c.x in 2944..3391 && c.z in 3520..3967) {
+                diaries.complete(player, DiaryTask.WildernessLavaEel)
+            }
+            // Wilderness Elite: "Fish and Cook a Dark Crab in the Resource Area." Step 1: caught in
+            // the Resource Area (3174-3196 x 3923-3945; Cooking does step 2).
+            if (catch.fish == fishing_objs.raw_dark_crab && c.level == 0 && c.x in 3174..3196 && c.z in 3923..3945) {
+                diaries.progressPart(player, DiaryTask.WildernessDarkCrab, part = 0, parts = 2)
+            }
             advanceLesson(method)
             return
         }

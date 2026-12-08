@@ -3708,6 +3708,7 @@
 65817	boss_tips_seen_2
 65593	fris_ore_task
 65594	fris_tax_bag
+65830	legends_progress
 65818	family_crest
 65819	diary_counts3
 65820	diary_counts4
@@ -3726,3 +3727,5 @@
 65496	farming_calquat_tai_bwo_wannai_state
 65495	farming_calquat_tai_bwo_wannai_time
 65499	fightcave_state
+65498	kandarin_elite_sharks
+65497	fremennik_elite_dks

@@ -1,16 +1,328 @@
 # Generated from the OSRS Wiki page "Transcript:Regicide/Journal" by tools/quests/journals_from_wiki.py; set a step's stage to pin it.
-step	1	-	Pre-quest
-step	2	-	Upon receiving the King's message
-step	3	-	After speaking to King Lathas, officially starting the quest
-step	4	-	Upon talking to Idris
-step	5	-	Upon talking to Lord Iorwerth
-step	6	-	After talking to Elf Tracker
-step	7	-	After talking to the Elf Tracker with a Crystal pendant
-step	8	-	After investigating the tracks
-step	9	-	After talking to the Elf Tracker about the tracks
-step	10	-	After encountering the Tyras Guard
-step	11	-	UNSURE: After entering Tyras Camp
-step	12	-	After informing Lord Iorwerth about the camp
-step	13	-	After using the bomb on the catapault
-step	14	-	After telling Lord Iorwerth and getting Iorwerth's message
-step	15	-	After Arianwyn shows you the contents of Iorwerth's message
+before	<col=000080>I can start this quest by talking to </col><col=800000>King Lathas</col><col=000080> in</col>
+before	<col=800000>Ardougne Castle</col><col=000080>.</col>
+before	
+before	<col=000080>This quest has the following requirements:</col>
+before	<col=800000>Underground Pass</col>
+before	<col=800000>Level 56 Agility</col>
+before	<col=800000>Level 10 Crafting</col>
+before	
+before	<col=000080>The following are also recommended:</col>
+before	<col=800000>Combat Level 60</col>
+step	1	1	Upon receiving the King's message
+line	<col=000080>I can start this quest by talking to </col><col=800000>King Lathas</col><col=000080> in</col>
+line	<col=800000>Ardougne Castle</col><col=000080>.</col>
+line	
+line	<col=000080>This quest has the following requirements:</col>
+line	<col=800000>Underground Pass</col>
+line	<col=800000>Level 56 Agility</col>
+line	<col=800000>Level 10 Crafting</col>
+line	
+line	<col=000080>The following are also recommended:</col>
+line	<col=800000>Combat Level 60</col>
+step	2	2	After speaking to King Lathas, officially starting the quest
+line	<col=000080>I spoke to </col><col=800000>King Lathas</col><col=000080> in </col><col=800000>Ardougne Castle</col><col=000080>. He informed me</col>
+line	<col=000080>that the time has come to deal with his brother, </col><col=800000>King Tyras</col><col=000080>,</col>
+line	<col=000080>who is currently building up his strength in the west. </col><col=800000>King</col>
+line	<col=800000>Lathas</col><col=000080> told me to travel through the recently repaired </col><col=800000>Well</col>
+line	<col=800000>of Voyage</col><col=000080> within the </col><col=800000>Underground Pass</col><col=000080>. Some</col>
+line	<col=000080>representatives of </col><col=800000>Lord Iorwerth</col><col=000080>, an elven leader who has</col>
+line	<col=000080>allied with </col><col=800000>King Lathas</col><col=000080>, will meet me on the other side.</col>
+step	3	3	Upon talking to Idris
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<col=000080>I travelled through the </col><col=800000>Well of Voyage</col><col=000080> and into the</col>
+line	<col=000080>western lands of </col><col=800000>Tirannwn</col><col=000080>. Upon my arrival, I was met by</col>
+line	<col=000080>some representatives of </col><col=800000>Lord Iorwerth</col><col=000080>, an elven leader</col>
+line	<col=000080>who has allied with </col><col=800000>King Lathas</col><col=000080>. They told me to meet </col><col=800000>Lord</col>
+line	<col=800000>Iorwerth</col><col=000080> at his camp in the north west corner of the</col>
+line	<col=800000>Isafdar</col><col=000080> forest.</col>
+step	4	4	Upon talking to Lord Iorwerth
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<col=000080>I met with </col><col=800000>Lord Iorwerth</col><col=000080> at his camp. He told me to meet one</col>
+line	<col=000080>of his </col><col=800000>Trackers</col><col=000080> at </col><col=800000>King Tyras's</col><col=000080> old camp. I can find the</col>
+line	<col=000080>camp in the southern part of the </col><col=800000>Isafdar</col><col=000080> forest, just</col>
+line	<col=000080>north of the </col><col=800000>Poison Waste</col><col=000080>.</col>
+step	5	5	After talking to Elf Tracker
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<col=000080>I met with </col><col=800000>Lord Iorwerth's Tracker</col><col=000080> at </col><col=800000>King Tyras's</col><col=000080> old camp.</col>
+line	<col=000080>However, he refused to talk to me without proof of my</col>
+line	<col=000080>allegiance. I will need to find a way to show him I am</col>
+line	<col=000080>trustworthy.</col>
+step	6	6	After talking to the Elf Tracker with a Crystal pendant
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<col=000080>I met with </col><col=800000>Lord Iorwerth's Tracker</col><col=000080> at </col><col=800000>King Tyras's</col><col=000080> old camp.</col>
+line	<col=000080>He told me to search the western side of the camp for</col>
+line	<col=000080>traces of where </col><col=800000>King Tyras</col><col=000080> and his forces might have</col>
+line	<col=000080>gone.</col>
+step	7	7	After investigating the tracks
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<str>I met with Lord Iorwerth's Tracker at King Tyras's old camp.</str>
+line	<str>He told me to search the camp for traces of where King</str>
+line	<str>Tyras and his forces might have gone.</str>
+line	<col=000080>While searching </col><col=800000>King Tyras's</col><col=000080> old camp, I found some</col>
+line	<col=000080>footprints leading into the forest. I can't see a way to</col>
+line	<col=000080>follow them though. Maybe the </col><col=800000>Tracker</col><col=000080> can help with this.</col>
+step	8	8	After talking to the Elf Tracker about the tracks
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<str>I met with Lord Iorwerth's Tracker at King Tyras's old camp.</str>
+line	<str>He told me to search the camp for traces of where King</str>
+line	<str>Tyras and his forces might have gone.</str>
+line	<col=000080>While searching </col><col=800000>King Tyras's</col><col=000080> old camp, I found some</col>
+line	<col=000080>footprints leading into the forest. I should follow them and</col>
+line	<col=000080>see where they lead.</col>
+step	9	9	After encountering the Tyras Guard
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<str>I met with Lord Iorwerth's Tracker at King Tyras's old camp.</str>
+line	<str>He told me to search the camp for traces of where King</str>
+line	<str>Tyras and his forces might have gone.</str>
+line	<col=000080>While searching </col><col=800000>King Tyras's</col><col=000080> old camp, I found some</col>
+line	<col=000080>footprints leading into the forest. I was attacked by one</col>
+line	<col=000080>of </col><col=800000>King Tyras's</col><col=000080> guards while following them. His new camp</col>
+line	<col=000080>must be nearby.</col>
+step	10	10	UNSURE: After entering Tyras Camp
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<str>I met with Lord Iorwerth's Tracker at King Tyras's old camp.</str>
+line	<str>He told me to search the camp for traces of where King</str>
+line	<str>Tyras and his forces might have gone.</str>
+line	<col=000080>While searching </col><col=800000>King Tyras's</col><col=000080> old camp, I found some</col>
+line	<col=000080>footprints leading into the forest. I followed them and</col>
+line	<col=000080>found </col><col=800000>King Tyras's</col><col=000080> new camp. I should return to </col><col=800000>Lord</col>
+line	<col=800000>Iorwerth</col><col=000080> and let him know.</col>
+step	11	11	After informing Lord Iorwerth about the camp
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<str>I met with Lord Iorwerth's Tracker at King Tyras's old camp.</str>
+line	<str>He told me to search the camp for traces of where King</str>
+line	<str>Tyras and his forces might have gone.</str>
+line	<str>While searching King Tyras's old camp, I found some</str>
+line	<str>footprints leading into the forest. I followed them and</str>
+line	<str>found King Tyras's new camp. I returned to Lord Iorwerth</str>
+line	<str>and let him know.</str>
+line	<col=000080>I was given a book by </col><col=800000>Lord Iorwerth</col><col=000080> which details how to</col>
+line	<col=000080>make a </col><col=800000>Bomb</col><col=000080> to use against </col><col=800000>King Tyras</col><col=000080>.</col>
+line	
+line	<col=000080>I need some </col><col=800000>Quicklime</col><col=000080> for the </col><col=800000>Bomb</col><col=000080>. Perhaps </col><col=800000>Lord Iorwerth</col>
+line	<col=000080>knows how I can get some.</col>
+line	<col=000080>crushing before it can be used.</col>
+line	
+line	<col=000080>I need some </col><col=800000>Sulphur</col><col=000080> for the </col><col=800000>Bomb</col><col=000080>. Perhaps </col><col=800000>Lord Iorwerth</col>
+line	<col=000080>knows where I can find some.</col>
+line	<col=000080>I have some </col><col=800000>Sulphur</col><col=000080> for the </col><col=800000>Bomb</col><col=000080>. However, it will need</col>
+line	<col=000080>crushing before it can be used.</col>
+line	
+line	<col=000080>I need some </col><col=800000>Naphtha</col><col=000080> for the </col><col=800000>Bomb</col><col=000080>. Perhaps </col><col=800000>Lord Iorwerth</col>
+line	<col=000080>knows how I can get some.</col>
+line	
+line	<col=000080>I need a </col><col=800000>Barrel</col><col=000080> for the </col><col=800000>Bomb</col><col=000080>. Perhaps </col><col=800000>Lord Iorwerth</col><col=000080> knows</col>
+line	<col=000080>where I can find one.</col>
+line	
+line	<col=000080>I need a </col><col=800000>Fuse</col><col=000080> for the </col><col=800000>Bomb</col><col=000080>. Perhaps </col><col=800000>Lord Iorwerth</col><col=000080> knows</col>
+line	<col=000080>how to make one.</col>
+step	12	12	After using the bomb on the catapault
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<str>I met with Lord Iorwerth's Tracker at King Tyras's old camp.</str>
+line	<str>He told me to search the camp for traces of where King</str>
+line	<str>Tyras and his forces might have gone.</str>
+line	<str>While searching King Tyras's old camp, I found some</str>
+line	<str>footprints leading into the forest. I followed them and</str>
+line	<str>found King Tyras's new camp. I returned to Lord Iorwerth</str>
+line	<str>and let him know.</str>
+line	<str>Using information from a book that Lord Iorwerth gave me,</str>
+line	<str>I managed to create a Bomb to use against King Tyras.</str>
+line	<col=000080>I used a </col><col=800000>Catapult</col><col=000080> near </col><col=800000>King Tyras's</col><col=000080> camp to fire the </col><col=800000>Bomb</col>
+line	<col=000080>into his tent, dealing with him once and for all. I should</col>
+line	<col=000080>return to </col><col=800000>Lord Iorwerth</col><col=000080> and let him know.</col>
+step	13	13	After telling Lord Iorwerth and getting Iorwerth's message
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<str>I met with Lord Iorwerth's Tracker at King Tyras's old camp.</str>
+line	<str>He told me to search the camp for traces of where King</str>
+line	<str>Tyras and his forces might have gone.</str>
+line	<str>While searching King Tyras's old camp, I found some</str>
+line	<str>footprints leading into the forest. I followed them and</str>
+line	<str>found King Tyras's new camp. I returned to Lord Iorwerth</str>
+line	<str>and let him know.</str>
+line	<str>Using information from a book that Lord Iorwerth gave me,</str>
+line	<str>I managed to create a Bomb to use against King Tyras.</str>
+line	<str>I used a Catapult near King Tyras's camp to fire the Bomb</str>
+line	<str>into his tent, dealing with him once and for all.</str>
+line	<col=000080>With my work done, I can now return to </col><col=800000>King Lathas</col><col=000080>. </col><col=800000>Lord</col>
+line	<col=800000>Iorwerth</col><col=000080> gave me a letter to deliver to him, verifying that</col>
+line	<col=800000>King Tyras</col><col=000080> is dead.</col>
+step	14	14	After Arianwyn shows you the contents of Iorwerth's message
+line	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+line	<str>that the time had come journey into the west and deal with</str>
+line	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+line	<str>to travel through the recently repaired Well of Voyage</str>
+line	<str>within the Underground Pass.</str>
+line	<str>I travelled through the Well of Voyage and into the</str>
+line	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+line	<str>some representatives of Lord Iorwerth, an elven leader</str>
+line	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+line	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+line	<str>support in my endeavour and told me to meet with one of</str>
+line	<str>his Trackers.</str>
+line	<str>I met with Lord Iorwerth's Tracker at King Tyras's old camp.</str>
+line	<str>He told me to search the camp for traces of where King</str>
+line	<str>Tyras and his forces might have gone.</str>
+line	<str>While searching King Tyras's old camp, I found some</str>
+line	<str>footprints leading into the forest. I followed them and</str>
+line	<str>found King Tyras's new camp. I returned to Lord Iorwerth</str>
+line	<str>and let him know.</str>
+line	<str>Using information from a book that Lord Iorwerth gave me,</str>
+line	<str>I managed to create a Bomb to use against King Tyras.</str>
+line	<str>I used a Catapult near King Tyras's camp to fire the Bomb</str>
+line	<str>into his tent, dealing with him once and for all.</str>
+line	<str>With my work done, Lord Iorwerth gave me a letter to</str>
+line	<str>deliver to King Lathas, verifying King Tyras's death.</str>
+line	<col=000080>On my way back to </col><col=800000>King Lathas</col><col=000080>, I was met by a member of</col>
+line	<col=000080>the </col><col=800000>Elven Resistance</col><col=000080> named </col><col=800000>Arianwyn</col><col=000080>. He broke the seal</col>
+line	<col=000080>on the letter I was carrying and used it to show me the</col>
+line	<col=000080>truth. While I was led to believe that </col><col=800000>King Tyras</col><col=000080> is evil, it is</col>
+line	<col=000080>in fact </col><col=800000>King Lathas</col><col=000080> and </col><col=800000>Lord Iorwerth</col><col=000080> who serve the </col><col=800000>Dark</col>
+line	<col=800000>Lord</col><col=000080>. To avoid suspicion, I should deliver the letter to </col><col=800000>King</col>
+line	<col=800000>Lathas</col><col=000080> as if nothing unusual has happened.</col>
+done	<str>I spoke to King Lathas in Ardougne Castle. He informed me</str>
+done	<str>that the time had come journey into the west and deal with</str>
+done	<str>his brother, King Tyras. To get there, King Lathas told me</str>
+done	<str>to travel through the recently repaired Well of Voyage</str>
+done	<str>within the Underground Pass.</str>
+done	<str>I travelled through the Well of Voyage and into the</str>
+done	<str>western lands of Tirannwn. Upon my arrival, I was met by</str>
+done	<str>some representatives of Lord Iorwerth, an elven leader</str>
+done	<str>allied with King Lathas. They directed me to Lord Iorwerth.</str>
+done	<str>I met with Lord Iorwerth at his camp. He offered me his</str>
+done	<str>support in my endeavour and told me to meet with one of</str>
+done	<str>his Trackers.</str>
+done	<str>I met with Lord Iorwerth's Tracker at King Tyras's old camp.</str>
+done	<str>He told me to search the camp for traces of where King</str>
+done	<str>Tyras and his forces might have gone.</str>
+done	<str>While searching King Tyras's old camp, I found some</str>
+done	<str>footprints leading into the forest. I followed them and</str>
+done	<str>found King Tyras's new camp. I returned to Lord Iorwerth</str>
+done	<str>and let him know.</str>
+done	<str>Using information from a book that Lord Iorwerth gave me,</str>
+done	<str>I managed to create a Bomb to use against King Tyras.</str>
+done	<str>I used a Catapult near King Tyras's camp to fire the Bomb</str>
+done	<str>into his tent, dealing with him once and for all.</str>
+done	<str>With my work done, Lord Iorwerth gave me a letter to</str>
+done	<str>deliver to King Lathas, verifying King Tyras's death.</str>
+done	<str>On my way back to King Lathas, I was met by a member of</str>
+done	<str>the Elven Resistance named Arianwyn. He broke the seal</str>
+done	<str>on the letter I was carrying and used it to show me the</str>
+done	<str>truth. While I was led to believe that King Tyras is evil, it is</str>
+done	<str>in fact King Lathas and Lord Iorwerth who serve the Dark</str>
+done	<str>Lord. To avoid suspicion, I delivered the letter to King</str>
+done	<str>Lathas as if nothing unusual had happened. He thanked</str>
+done	<str>me for killing his brother and rewarded me.</str>
+done	
+done	<col=ff0000>QUEST COMPLETE!</col>

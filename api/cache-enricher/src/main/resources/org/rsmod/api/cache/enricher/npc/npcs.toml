@@ -3520,10 +3520,16 @@ examine = 'An ice troll.'
 [[config]]
 npc = 'trollrescue_icetroll_melee1'
 examine = 'Brrrrr...he must be cold!'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'trollrescue_icetroll_melee2'
 examine = 'Brrrrr...he must be cold!'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'trollrescue_icetroll_melee3'
@@ -3535,6 +3541,9 @@ defend_anim = 285
 [[config]]
 npc = 'trollrescue_icetroll_melee4'
 examine = 'Brrrrr...he must be cold!'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'trollrescue_icetroll_melee5'
@@ -3553,6 +3562,9 @@ defend_anim = 285
 [[config]]
 npc = 'trollrescue_icetroll_melee7'
 examine = 'Brrrrr...he must be cold!'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'fd_trollblock1'
@@ -3572,6 +3584,9 @@ defend_anim = 285
 [[config]]
 npc = 'fd_troll_mum'
 examine = 'An ice troll.'
+death_anim = 287
+attack_anim = 284
+defend_anim = 285
 
 [[config]]
 npc = 'ice_wolf_1'
@@ -16322,26 +16337,44 @@ examine = 'He likes to weightlift a little too much.'
 [[config]]
 npc = 'tol_frogeel'
 examine = 'Is it a frog, or is it an eel?'
+attack_anim = 5842
+defend_anim = 5843
+death_anim = 5841
 
 [[config]]
 npc = 'tol_unicow'
 examine = 'Half unicorn, half cow.'
+attack_anim = 5849
+defend_anim = 5850
+death_anim = 5851
 
 [[config]]
 npc = 'tol_spidine'
 examine = "It's a spider. No, a giant sardine..."
+attack_anim = 143
+defend_anim = 144
+death_anim = 146
 
 [[config]]
 npc = 'tol_swordchick'
 examine = 'Definitely not a chicken or a swordfish.'
+attack_anim = 5387
+defend_anim = 5388
+death_anim = 5389
 
 [[config]]
 npc = 'tol_jubster'
 examine = 'A jubbly bird with claws.'
+attack_anim = 6800
+defend_anim = 6802
+death_anim = 6801
 
 [[config]]
 npc = 'tol_newtroost'
 examine = 'Since when did newts have beaks?'
+attack_anim = 2299
+defend_anim = 2298
+death_anim = 2301
 
 [[config]]
 npc = 'brother_kojo'
@@ -17934,6 +17967,9 @@ examine = "An eccentric shopkeeper, related to the Grand Vizier of the Legends' 
 [[config]]
 npc = 'nezikchened'
 examine = 'An ancient, powerful demon of the underworld.'
+attack_anim = 64
+defend_anim = 65
+death_anim = 67
 
 [[config]]
 npc = 'viyeldi'
@@ -17942,14 +17978,23 @@ examine = 'The spirit of a long-dead wizard.'
 [[config]]
 npc = 'san_tojalon'
 examine = 'The spirit of a long-dead warrior.'
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'irvig_senay'
 examine = 'The spirit of a long-dead warrior.'
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'ranalph_devere'
 examine = 'The spirit of a long-dead warrior.'
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'boulder_legends'
@@ -27954,10 +27999,15 @@ examine = 'A boney ghost.'
 [[config]]
 npc = 'callisto'
 examine = "I wouldn't want to eat his Porridge."
+attack_anim = 10012
+defend_anim = 10011
 
 [[config]]
 npc = 'venenatis'
 examine = "That'll get your arachnophobia going..."
+attack_anim = 9991
+defend_anim = 9986
+death_anim = 9992
 
 [[config]]
 npc = 'vetion'

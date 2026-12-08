@@ -55,6 +55,15 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.ArdyYanillePoh, "notYanPOH", 35, "Yanille"),
             Row(DiaryTask.ArdyDragonSqShield, "notDragSquare", 36, "Dragon sq shield"),
             Row(DiaryTask.ArdyDeathRunes, "notDeathRune", 37, "Death rune"),
+            // QH ArdougneElite (ARDOUNGE_ACHIEVEMENT_DIARY2 6-13 = 38-45).
+            Row(DiaryTask.ArdyTrawlerManta, "notTrawlerRay", 38, "Manta ray"),
+            Row(DiaryTask.ArdyYanilleLock, "notYanAgi", 39, "Yanille Agility Dungeon"),
+            Row(DiaryTask.ArdyRuneCrossbow, "notRuneCrossbow", 40, "rune crossbow"),
+            Row(DiaryTask.ArdyPickpocketHero, "notPickHero", 41, "Hero"),
+            Row(DiaryTask.ArdySalveImbue, "notImbueSalve", 42, "Salve amulet"),
+            Row(DiaryTask.ArdyTorstol, "notPickTorstol", 43, "Torstol"),
+            Row(DiaryTask.ArdyRooftop, "notArdyRooftops", 44, "rooftop"),
+            Row(DiaryTask.ArdyIceBarrage, "notIceBarrage", 45, "Ice Barrage"),
             // QH LumbridgeEasy (LUMB_DRAY_ACHIEVEMENT_DIARY).
             Row(DiaryTask.LumbDraynorAgility, "notDrayAgi", 1, "Draynor Village agility"),
             Row(DiaryTask.LumbCaveBug, "notKillCaveBug", 2, "Cave bug"),
@@ -219,6 +228,14 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KandarinGraniteBody, "notBuyGranite", 34, "granite body"),
             Row(DiaryTask.KandarinFancyStone, "notFancyStone", 35, "Fancy Stone"),
             Row(DiaryTask.KandarinAdamantSpear, "notAddySpear", 36, "Adamant spear"),
+            // QH KandarinElite (KANDARIN_ACHIEVEMENT_DIARY2 bits 5-11 = 37-43).
+            Row(DiaryTask.KandarinBlackboard, "notbarb5", 37, "Blackboard"),
+            Row(DiaryTask.KandarinDwarfWeed, "notPickDwarf", 38, "Dwarf weed"),
+            Row(DiaryTask.KandarinFiveSharks, "not5Shark", 39, "Sharks"),
+            Row(DiaryTask.KandarinStaminaMix, "notStamMix", 40, "Stamina Mix"),
+            Row(DiaryTask.KandarinRuneHasta, "notRuneHasta", 41, "Rune Hasta"),
+            Row(DiaryTask.KandarinPyreShip, "notPyre", 42, "Pyre ship"),
+            Row(DiaryTask.KandarinCatherbyTeleport, "notTPCath", 43, "Catherby"),
             // QH FremennikMedium (FREMENNIK_ACHIEVEMENT_DIARY; bit 16 unused).
             Row(DiaryTask.FremennikBrineRat, "notSlayBrineRat", 11, "Brine rat"),
             Row(DiaryTask.FremennikSnowyEagle, "notSnowyHunter", 12, "Snowy Hunter"),
@@ -253,6 +270,13 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.FremennikMiscSupport, "notMiscSupport", 28, "support"),
             Row(DiaryTask.FremennikWaterbirthTeleport, "notTPWaterbirth", 29, "Waterbirth"),
             Row(DiaryTask.FremennikFreeBlastFurnace, "notFreeBlast", 30, "Blast Furnace"),
+            // QH FremennikElite (FREMENNIK_ACHIEVEMENT_DIARY bit 31, then DIARY2 bits 0-4 = 32-36).
+            Row(DiaryTask.FremennikDagannothKings, "notDagKings", 31, "Dagannoth Kings"),
+            Row(DiaryTask.FremennikAstralRunes, "notAstralRunes", 32, "astral runes"),
+            Row(DiaryTask.FremennikDragonstoneAmulet, "notDragonAmulet", 33, "dragonstone amulet"),
+            Row(DiaryTask.FremennikRellekkaRooftop, "notRellRooftop", 34, "Rellekka agility course"),
+            Row(DiaryTask.FremennikGodWarsGenerals, "notGodwarsGenerals", 35, "generals"),
+            Row(DiaryTask.FremennikSpiritualMage, "notSpiritualMage", 36, "Spiritual mage"),
             // QH KourendHard (KOUREND_ACHIEVEMENT_DIARY bits 26-31, _DIARY2 bits 0-3 = 32-35).
             Row(DiaryTask.KourendWoodcuttingGuild, "notWoodcuttingGuild", 26, "Woodcutting Guild"),
             Row(DiaryTask.KourendForsakenAddy, "notSmeltAddyBar", 27, "Forsaken Tower"),
@@ -306,6 +330,12 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.KaramjaPalmLeaves, "notCollectedLeaves", 36, "palm leaves"),
             Row(DiaryTask.KaramjaDuradel, "notAssignedTask", 37, "Shilo Village"),
             Row(DiaryTask.KaramjaMetalDragon, "notKilledDragon", 38, "metal dragon"),
+            // QH KaramjaElite (ATJUN_TASKS_4 bits 1-5 through our atjun_elite_* varbits; bit = our order).
+            Row(DiaryTask.KaramjaNatureRunes56, "notCraftedRunes", 39, "Nature runes"),
+            Row(DiaryTask.KaramjaFireCapeMorUlRek, "notEquippedCape", 40, "Fire Cape"),
+            Row(DiaryTask.KaramjaPalmHealth, "notCheckedPalm", 41, "palm tree"),
+            Row(DiaryTask.KaramjaAntivenom, "notMadePotion", 42, "antivenom"),
+            Row(DiaryTask.KaramjaCalquatHealth, "notCheckedCalquat", 43, "Calquat"),
             // QH KandarinEasy (KANDARIN_ACHIEVEMENT_DIARY).
             Row(DiaryTask.KandarinMackerel, "notCatchMackerel", 1, "Mackerel"),
             Row(DiaryTask.KandarinCandle, "notBuyCandle", 2, "candle"),
@@ -407,6 +437,25 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.WildernessEmblemTrader, "notEmblemTrader", 22, "Emblem Trader"),
             Row(DiaryTask.WildernessGoldHelmet, "notGoldHelm", 23, "Golden helmet"),
             Row(DiaryTask.WildernessMuddyChest, "notMuddyChest", 24, "Muddy Chest"),
+            // QH WildernessHard (WILDERNESS_ACHIEVEMENT_DIARY 25-31, WILDERNESS_ACHIEVEMENT_DIARY2 0-2).
+            Row(DiaryTask.WildernessGodSpell, "notGodSpells", 25, "God spells"),
+            Row(DiaryTask.WildernessAirOrb, "notAirOrb", 26, "Air Orb"),
+            Row(DiaryTask.WildernessBlackSalamander, "notBlackSally", 27, "Black Salamander"),
+            Row(DiaryTask.WildernessAddyScimitar, "notAddyScim", 28, "Adamant scimitar"),
+            Row(DiaryTask.WildernessLavaDragon, "notLavaDrag", 29, "Lava Dragon"),
+            Row(DiaryTask.WildernessChaosElemental, "notChaosEle", 30, "Chaos Elemental"),
+            Row(DiaryTask.WildernessThreeBosses, "notThreeBosses", 31, "Scorpia"),
+            Row(DiaryTask.WildernessTrollShortcut, "notTrollWildy", 32, "Trollheim"),
+            Row(DiaryTask.WildernessSpiritualWarrior, "notSprirtualWarrior", 33, "Spiritual warrior"),
+            Row(DiaryTask.WildernessLavaEel, "notRawLavaEel", 34, "Lava Eel"),
+            // QH WildernessElite (WILDERNESS_ACHIEVEMENT_DIARY2 3-11).
+            Row(DiaryTask.WildernessWildyBosses, "notThreeBosses", 35, "Callisto"),
+            Row(DiaryTask.WildernessGhorrock, "notTPGhorrock", 37, "Ghorrock"),
+            Row(DiaryTask.WildernessDarkCrab, "notDarkCrab", 39, "Dark Crab"),
+            Row(DiaryTask.WildernessRuneScimitar, "notRuneScim", 40, "rune scimitar"),
+            Row(DiaryTask.WildernessRoguesChest, "notRoguesChest", 41, "Rogues' chest"),
+            Row(DiaryTask.WildernessSpiritualMage, "notSpiritMage", 42, "spiritual mage"),
+            Row(DiaryTask.WildernessMagicLogs, "notMagicLogs", 43, "magic logs"),
             // QH MorytaniaEasy (MORYTANIA_ACHIEVEMENT_DIARY).
             Row(DiaryTask.MorytaniaSnelm, "notCraftSnelm", 1, "Snelm"),
             Row(DiaryTask.MorytaniaThinSnail, "notCookSnail", 2, "thin Snail"),
@@ -485,6 +534,13 @@ class DiaryTaskBitsTest {
             Row(DiaryTask.DesertLocustRider, "notKillLocustRider", 31, "Locust Rider"),
             Row(DiaryTask.DesertNardahYew, "notBurnYew", 32, "yew logs"),
             Row(DiaryTask.DesertNardahPlatebody, "notMithPlatebody", 33, "Mithril Platebody"),
+            // QH DesertElite (DESERT_ACHIEVEMENT_DIARY2 2, 4-8 = 34, 36-40).
+            Row(DiaryTask.DesertWildPie, "notWildPie", 34, "wild pie"),
+            Row(DiaryTask.DesertIceBarrage, "notIceBarrage", 36, "Ice Barrage"),
+            Row(DiaryTask.DesertDragonDarts, "notDragonDarts", 37, "Dragon darts"),
+            Row(DiaryTask.DesertKqHead, "notTalkKQHead", 38, "KQ head"),
+            Row(DiaryTask.DesertGrandGoldChest, "notGrandGoldChest", 39, "Grand Gold Chest"),
+            Row(DiaryTask.DesertSophanemPrayer, "notRestorePrayer", 40, "Sophanem"),
         )
 
     @Test

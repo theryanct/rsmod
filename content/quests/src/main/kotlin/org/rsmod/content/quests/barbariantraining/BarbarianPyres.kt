@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.barbariantraining
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
@@ -67,6 +69,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val gameRandom: GameRandom,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Pyre sites in use (one boat at a time per site). */
     private val busy = HashSet<CoordGrid>()
@@ -189,6 +192,8 @@ constructor(
         anim(lighter)
         statAdvance(stats.firemaking, log.fmXp * xpMods.get(player, stats.firemaking))
         if (chewed) laidToRest(log) else angered()
+        // Kandarin Elite: "Construct a Pyre ship from Magic Logs." (Wiki: chewed bones, not mangled).
+        if (chewed && log.obj.id == PyreLogs.magic.id) diaries.complete(player, DiaryTask.KandarinPyreShip)
         delay(1)
         stage(site, PyreLocs.on_fire, REST_TICKS - 1)
         delay(FIRE_TICKS)
@@ -252,6 +257,7 @@ constructor(
 
 /** Wiki "Funeral pyre (Barbarian)" pyre ship table (Crafting and Firemaking share the level). */
 internal object PyreLogs : ObjReferences() {
+    val magic = find("magic_logs")
     class Log(val obj: ObjType, val level: Int, val craftXp: Double, val fmXp: Double, val bonusBones: Int)
 
     /** Lowest to highest. */
@@ -267,7 +273,7 @@ internal object PyreLogs : ObjReferences() {
             Log(find("mahogany_logs"), 60, 39.3, 157.5, 4),
             Log(find("yew_logs"), 70, 50.6, 202.5, 4),
             Log(find("camphor_logs"), 76, 61.2, 245.0, 4),
-            Log(find("magic_logs"), 85, 75.9, 303.8, 5),
+            Log(magic, 85, 75.9, 303.8, 5),
             Log(find("ironwood_logs"), 90, 80.0, 320.0, 5),
             Log(find("redwood_logs"), 95, 87.0, 350.0, 5),
             Log(find("rosewood_logs"), 97, 105.0, 420.0, 5),

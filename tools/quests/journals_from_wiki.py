@@ -110,6 +110,7 @@ def parse(text, variants=False):
     sections = []
     title, body, skip = None, [], False
     main_title = None
+    in_poem = False
     for raw in text.splitlines():
         line = raw.rstrip()
         h = re.match(r"^(=+)\s*(.*?)\s*=+$", line)
@@ -131,6 +132,16 @@ def parse(text, variants=False):
             continue
         if title is None or skip:
             continue
+        # <poem> transcripts (Regicide): one plain line per journal line instead of "*" bullets;
+        # ":If ..." notes and <!-- --> comments are not journal text.
+        if line.strip() in ("<poem>", "</poem>"):
+            in_poem = line.strip() == "<poem>"
+            continue
+        if in_poem:
+            s = line.strip()
+            if s.startswith(":") or s.startswith("<!--"):
+                continue
+            line = "* " + s if s else ""
         body.append(line)
     if title is not None:
         sections.append((title, body))
@@ -140,7 +151,7 @@ def parse(text, variants=False):
         low = title.split(" / ")[0].lower()
         if "missing" in low:
             continue
-        kind = "before" if ("before" in low and "start" in low) else (
+        kind = "before" if (("before" in low and "start" in low) or low == "pre-quest") else (
             "done" if "complet" in low and "after" in low else "step")
         lines, in_reqs = [], False
         for raw in body:

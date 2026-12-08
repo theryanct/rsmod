@@ -114,6 +114,8 @@ constructor(
         if ("pickchest3" in chest.locs && at.x in 2630..2650 && at.z in 3415..3435) {
             diaries.complete(player, DiaryTask.KandarinHemensterChest)
         }
+        // Wilderness Elite: "Steal from the Rogues' chest."
+        if ("wilderness_rogue_chest" in chest.locs) diaries.complete(player, DiaryTask.WildernessRoguesChest)
     }
 
 

@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -112,7 +113,12 @@ constructor(
         anim(HerbloreSeqs.mix)
         statAdvance(stats.herblore, ANTI_VENOM_XP_PER_DOSE * doses * xpMods.get(player, stats.herblore))
         mes("You mix the scales into the antidote and make an anti-venom potion.")
+        // Karamja Elite: "Create an antivenom potion whilst standing in the horse shoe mine."
+        if (inHorseshoeMine(player.coords)) diaries.complete(player, DiaryTask.KaramjaAntivenom)
     }
+
+    /** Quest Helper KaramjaElite's horse-shoe-mine zone (2731,3222 - 2736,3227). */
+    private fun inHorseshoeMine(c: CoordGrid): Boolean = c.level == 0 && c.x in 2731..2736 && c.z in 3222..3227
 
     private fun ProtectedAccess.antiVenomPlus(herb: ObjType) {
         if (player.herbloreLvl < ANTI_VENOM_PLUS_LEVEL) {

@@ -14,6 +14,7 @@ import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.inv.HeldOpScript
@@ -279,6 +280,23 @@ class PlaythroughRunner(
     /** World-spawned npcs by (base type id, spawn tile): two children of one base share it. */
     private val worldSpawned = HashMap<Pair<Int, CoordGrid>, Npc>()
 
+    /**
+     * Real map locs (coords, shape) copied into the test world. One that is gone again was removed
+     * by a script (an opened door), so [copyRealWalls] must not put it back.
+     */
+    private val copiedMapLocs = HashSet<Pair<CoordGrid, Int>>()
+
+    /**
+     * The last step a player could do again ([redoable]): what restarts a chain when the step
+     * just done can't be (Legends' heroes: killing San Tojalon raises Irvig, a relog clears him,
+     * and the player uses the totem again).
+     */
+    /** Recent [redoable] steps, newest last (a mid-relog redo falls back to them). */
+    private val recentRedoables = ArrayDeque<PlaythroughStep>()
+
+    /** The last plain door an "Open" left shut (evidence for a later "can't reach"). */
+    private var shutDoor: String? = null
+
     private var stepIndex = 0
     private var currentStep: PlaythroughStep? = null
 
@@ -443,6 +461,10 @@ class PlaythroughRunner(
             }
             // Not after a dialogue walk / probe: they visit every branch, not a player's sequence.
             if (midRelogs(step)) autoMidRelog(step)
+            if (redoable(step)) {
+                recentRedoables.addLast(step)
+                if (recentRedoables.size > RECENT_REDOABLES) recentRedoables.removeFirst()
+            }
         }
         PlaythroughMode.finalItems = items()
         recordStrict()
@@ -871,14 +893,18 @@ class PlaythroughRunner(
             log("step $stepIndex mid-relog", "the login re-created ${recreated.joinToString { describe(it) }}: no redo")
             return
         }
-        if (!redoable(step)) {
+        // The newest step a player could do again: one whose item was used up (a spell cast,
+        // a dagger handed over) can't be, so an older one restarts the sequence instead
+        // (Legends: the cast Holy Force -> push the boulder again).
+        val redo = (listOf(step).filter(::redoable) + recentRedoables.reversed()).firstOrNull(::canRedo)
+        if (redo == null) {
             fail("MID-RELOG ($why): the quest despawned ${gone.size} of its npcs on the relog and '${step.desc}' can't be redone to restart the sequence")
         }
-        log("step $stepIndex mid-relog", "the quest cleared ${gone.size} npc(s) on the relog: doing '${step.desc}' again")
+        log("step $stepIndex mid-relog", "the quest cleared ${gone.size} npc(s) on the relog: doing '${redo.desc}' again")
         val stateBefore = state()
         lenientRedo = true
         try {
-            execute(step)
+            execute(redo)
         } catch (e: PlaythroughFailure) {
             fail("MID-RELOG ($why): redoing the step after the relog failed: ${e.message?.substringAfter(": ")}")
         } catch (e: RedoUnavailable) {
@@ -888,9 +914,21 @@ class PlaythroughRunner(
         }
         val back = questTempNpcs().filter { it !in midRelogged }
         if (back.isEmpty()) {
-            fail("MID-RELOG ($why): '${step.desc}' again (state $stateBefore -> ${state()}) didn't restart the sequence (no quest npc came back)")
+            fail("MID-RELOG ($why): '${redo.desc}' again (state $stateBefore -> ${state()}) didn't restart the sequence (no quest npc came back)")
         }
         midRelogged += back
+    }
+
+    /** A [redoable] step whose held item (if it uses one) the player still carries. */
+    private fun canRedo(step: PlaythroughStep): Boolean {
+        val obj =
+            when (step) {
+                is PlaythroughStep.HeldOp -> step.obj
+                is PlaythroughStep.UseOnNpc -> step.obj
+                is PlaythroughStep.UseOnLoc -> step.obj
+                else -> return true
+            }
+        return player.inv.objs.any { it != null && scope.objTypes.types[it.id]?.internalName == obj }
     }
 
     /** Steps a player can simply do again after a relog to restart a sequence. */
@@ -901,7 +939,9 @@ class PlaythroughRunner(
             step is PlaythroughStep.UseOnLoc ||
             step is PlaythroughStep.NpcOpFrom ||
             // A held op that summoned the npc (Wanted!'s crystal ball Scan): a player operates it again.
-            step is PlaythroughStep.HeldOp
+            step is PlaythroughStep.HeldOp ||
+            // Taking a ground item that summoned the npc (Legends' Viyeldi by his hat): take it again.
+            step is PlaythroughStep.PickUp
 
     /**
      * A logout in the middle of a sequence: the player is dropped even when busy (a disconnect
@@ -1216,6 +1256,7 @@ class PlaythroughRunner(
             is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
             is PlaythroughStep.ClearPins -> scope.random.clearQueued()
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
+            is PlaythroughStep.CastOnLoc -> castOnLoc(step)
             is PlaythroughStep.Server -> {
                 closeIdleModal()
                 try {
@@ -1612,6 +1653,22 @@ class PlaythroughRunner(
         }
     }
 
+    /** A spellbook spell cast on a loc, as the client's spell-on-loc targeting sends it (OpLocT). */
+    private fun castOnLoc(step: PlaythroughStep.CastOnLoc) {
+        val loc = locFor(step.loc, step.near, step.radius)
+        val type = scope.locTypes[loc]
+        closeIdleModal()
+        if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
+            with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
+            scope.advance()
+        }
+        val spell = deps.componentTypes[org.rsmod.game.ui.Component(PlaythroughNames.component(step.spell))]
+        approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
+        beginAction()
+        deps.locTInteractions.interact(player, loc, type, null, spell, -1)
+        drive(step.options, step.expectDialogue) { "cast ${step.spell} on ${step.loc} at ${loc.coords}" }
+    }
+
     /** A spellbook spell cast on [npc], as the client's spell-on-npc targeting sends it. */
     private fun castOnNpc(npc: Npc, spell: String): String {
         val type = deps.componentTypes[org.rsmod.game.ui.Component(PlaythroughNames.component(spell))]
@@ -1693,6 +1750,16 @@ class PlaythroughRunner(
         }
         drive(step.options, step.expectDialogue, closeAt = step.closeAt) {
             "loc ${type.internalName ?: type.id} at ${loc.coords}: op trigger bound=$bound"
+        }
+        // A plain door still shut after its op (the click never reached it): kept for the next
+        // "can't reach" failure, which is where it shows.
+        if (type.contentGroup == content.closed_single_door.id) {
+            val zone = CoordGrid(loc.coords.x and 7.inv(), loc.coords.z and 7.inv(), loc.coords.level)
+            val stillShut = scope.findLocs(zone).any { it.coords == loc.coords && it.id == loc.id && it.shapeId == loc.shapeId }
+            if (stillShut) {
+                shutDoor = "step $stepIndex '${step.op}' left ${type.internalName} at ${loc.coords} shut (${reachDump()}; player ${player.coords}, last tick: ${scope.client.filterIsInstance<MessageGame>().map { it.message }})"
+                log("step $stepIndex", shutDoor!!)
+            }
         }
     }
 
@@ -2133,7 +2200,7 @@ class PlaythroughRunner(
         }
         val interfaceType = deps.interfaceTypes[org.rsmod.game.ui.Component(packed)]
         if (!player.ui.containsModal(interfaceType) && !player.ui.containsOverlay(interfaceType)) {
-            fail("${step.component}'s interface is not open")
+            fail("${step.component}'s interface is not open; recent messages: ${recentMessages.toList()}")
         }
         lastActionState = state()
         scope.client.clearOutgoing()
@@ -2359,8 +2426,9 @@ class PlaythroughRunner(
             return
         }
         if (expectDialogue && !sawDialogue) {
+            val reach = if (seen.any { "can't reach" in it }) "; ${reachDump()}${shutDoor?.let { "; earlier: $it" } ?: ""}" else ""
             fail(
-                "dialogue never opened; ${diagnosis()}; messages: ${seen.takeLast(LINES_SHOWN)}"
+                "dialogue never opened; ${diagnosis()}; messages: ${seen.takeLast(LINES_SHOWN)}$reach"
             )
         }
         if (hardCloseAfter != null && !closed) {
@@ -2877,8 +2945,14 @@ class PlaythroughRunner(
             .flatMap { registry.findAll(ZoneKey.from(it)) }
             .filter { it.coords.level == at.level && it.shapeId in WALL_SHAPES }
             .filter { it.coords.x in minX..maxX && it.coords.z in minZ..maxZ }
-            .filter { placed.add(it.coords to it.shapeId) }
-            .forEach { scope.placeMapLoc(it.coords, locType(it.id), it.shape, it.angle) }
+            // A zone the strict walker loaded already has its real walls; one missing now was
+            // removed by a script (an opened door) and must stay gone.
+            .filter { walker?.isLoaded(it.coords) != true }
+            .filter { (it.coords to it.shapeId) !in copiedMapLocs && placed.add(it.coords to it.shapeId) }
+            .forEach {
+                copiedMapLocs += it.coords to it.shapeId
+                scope.placeMapLoc(it.coords, locType(it.id), it.shape, it.angle)
+            }
     }
 
     private fun spawnFor(name: String, at: CoordGrid?, scripted: Boolean, lenient: Boolean): Npc {
@@ -3033,6 +3107,7 @@ class PlaythroughRunner(
             }
         if (real != null) {
             val type = locType(real.id)
+            copiedMapLocs += real.coords to real.shapeId
             return scope.placeMapLoc(real.coords, type, real.shape, real.angle)
         }
         // Name the nearest real one (any level, 96 tiles) so a wrong `near` is a one-line fix
@@ -3098,6 +3173,7 @@ class PlaythroughRunner(
             val inMap = zones.asSequence().flatMap { registry.findAll(ZoneKey.from(it)) }
             for (loc in within(near, radius, id, inMap)) {
                 if (!taken.add(loc.coords)) continue
+                copiedMapLocs += loc.coords to loc.shapeId
                 found += scope.placeMapLoc(loc.coords, locType(loc.id), loc.shape, loc.angle)
             }
         }
@@ -3344,6 +3420,29 @@ class PlaythroughRunner(
     private fun walkable(flags: CollisionFlagMap, coords: CoordGrid): Boolean =
         (flags[coords.x, coords.z, coords.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
 
+    /**
+     * "I can't reach that!" evidence: where the player and the npcs nearby stand, the collision
+     * flags around the player, and every loc within 2 tiles (name, shape, angle).
+     */
+    private fun reachDump(): String {
+        val at = player.coords
+        val npcs = deps.npcList.filter { it.coords.chebyshevDistance(at) <= 3 }
+            .joinToString { "${it.type.internalName}@${it.coords.x},${it.coords.z}" }
+        val flags = buildList {
+            for (dz in 1 downTo -1) for (dx in -2..1) {
+                val c = at.translate(dx, dz)
+                val f = if (deps.collision.isZoneAllocated(c.x, c.z, c.level)) deps.collision[c.x, c.z, c.level].toString(16) else "-"
+                add("${c.x},${c.z}=$f")
+            }
+        }
+        val locs = (setOf(at) + (-2..2).flatMap { dx -> (-2..2).map { dz -> at.translate(dx, dz) } })
+            .map { CoordGrid(it.x and 7.inv(), it.z and 7.inv(), it.level) }.toSet()
+            .flatMap { scope.findLocs(it) }
+            .filter { it.coords.chebyshevDistance(at) <= 2 }
+            .joinToString { "${scope.locTypes[it].internalName}@${it.coords.x},${it.coords.z} s${it.shapeId} a${it.angleId}" }
+        return "REACH player@${at.x},${at.z} npcs[$npcs] flags[${flags.joinToString(" ")}] locs[$locs]"
+    }
+
     private fun isWalkable(coords: CoordGrid): Boolean {
         val collision = deps.collision
         if (!collision.isZoneAllocated(coords.x, coords.z, coords.level)) return false
@@ -3417,7 +3516,10 @@ class PlaythroughRunner(
 
     private fun launch(block: suspend ProtectedAccess.() -> Unit) {
         if (!deps.protectedAccess.launch(player, block = block)) {
-            fail("the player is busy (protected access unavailable)")
+            fail(
+                "the player is busy (protected access unavailable): delayed=${player.isDelayed} " +
+                    "modals=${player.ui.modals.values} suspended=${player.activeCoroutine?.isSuspended}"
+            )
         }
     }
 
@@ -3464,6 +3566,7 @@ class PlaythroughRunner(
         val midRelogBaseline: Set<String> by lazy { baseline(MID_RELOG_BASELINE) }
         /** How close a quest temp npc must be to count as the player's (fight, tail, cutscene). */
         const val MID_RELOG_RADIUS = 32
+        const val RECENT_REDOABLES = 8
 
         /** Quest Helper split vars: tools/quest-check/qh_helper_vars.tsv (written by qh_semantic.py --regen). */
         const val QH_HELPER_VARS = "tools/quest-check/qh_helper_vars.tsv"

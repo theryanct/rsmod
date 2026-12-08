@@ -70,7 +70,7 @@ constructor(
             LESSER_FANATIC,
             WildernessObjs.wilderness_sword_1,
             WildernessObjs.easy_lamp,
-            higherTiers = listOf(MEDIUM_CLAIM),
+            higherTiers = listOf(MEDIUM_CLAIM, HARD_CLAIM, ELITE_CLAIM),
         )
     }
     /** transient: only gates the ruins' entry message; the restore itself reads coords each tick. */
@@ -104,6 +104,22 @@ constructor(
         if (npc.id == WildernessNpcs.ankou.id) diaries.complete(hero, DiaryTask.WildernessAnkou)
         if (npc.id == WildernessNpcs.gwd_bloodveld.id && npc.coords.z >= DUNGEON_Z) {
             diaries.complete(hero, DiaryTask.WildernessBloodveld)
+        }
+        // Hard: "Kill a Lava Dragon.", "Kill the Chaos Elemental.", "Kill the Crazy Arc., Chaos
+        // Fanatic & Scorpia." (one part each), "Kill a Spiritual warrior in the Wilderness Godwars
+        // Dungeon."; Elite: "Slay a spiritual mage inside the wilderness Godwars Dungeon." (its
+        // cave, z 9920+: the main God Wars Dungeon is outside these bounds).
+        if (npc.id == WildernessNpcs.lava_dragon.id) diaries.complete(hero, DiaryTask.WildernessLavaDragon)
+        if (npc.id == WildernessNpcs.chaos_elemental.id) diaries.complete(hero, DiaryTask.WildernessChaosElemental)
+        val boss = WildernessNpcs.three_bosses.indexOf(npc.id)
+        if (boss >= 0) diaries.progressPart(hero, DiaryTask.WildernessThreeBosses, part = boss, parts = 3)
+        // Elite: "Kill Callisto, Venenatis & Vet'ion." (one part each; Vet'ion's real death is his
+        // enraged vetion_2 form; the singles-plus Artio, Spindel and Calvar'ion do not count).
+        val wildyBoss = WildernessNpcs.wildy_bosses.indexOf(npc.id)
+        if (wildyBoss >= 0) diaries.progressPart(hero, DiaryTask.WildernessWildyBosses, part = wildyBoss, parts = 3)
+        if (npc.coords.z >= DUNGEON_Z) {
+            if (npc.id == WildernessNpcs.spiritual_warrior.id) diaries.complete(hero, DiaryTask.WildernessSpiritualWarrior)
+            if (npc.id == WildernessNpcs.spiritual_mage.id) diaries.complete(hero, DiaryTask.WildernessSpiritualMage)
         }
     }
 
@@ -289,6 +305,53 @@ constructor(
                     ),
             )
         }
+        /** Transcript:Lesser Fanatic, "Hard tasks completed". */
+        val HARD_CLAIM by lazy {
+            TierClaim(
+                tier = DiaryTier.Hard,
+                reward = WildernessObjs.wilderness_sword_3,
+                lamp = WildernessObjs.hard_lamp,
+                claimAsk = "I've completed all of the hard tasks in my Wilderness Achievement Diary!",
+                previousIncomplete =
+                    "You need to complete all of the easy and medium tasks too before I can reward you for the " +
+                        "more difficult sets.",
+                claimed =
+                    listOf(
+                        "I've upgraded your Wilderness Sword for you. It can now teleport you to the Fountain of " +
+                            "Rune once per day.",
+                        "You'll also get 50% more lava shards when grinding scales and even cheaper access to the " +
+                            "Resource Area.",
+                        "You can now own 5 ecumenical keys, and Lundail will give you 120 free runes each day.",
+                        "You can also telegrab Wine of Zamorak from spanws in the Wilderness in banknote for, and " +
+                            "control which Obelisk you want to travel to.",
+                        "You'll also receive further increased rewards from the chests in Rogues' Castle. Finally, " +
+                            "I'll be willing to buy ecumenical keys off you for 61,500 coins each.",
+                        "Finally, you can now access the lairs of Artio, Spindel and Calvar'ion, three fearsome " +
+                            "Wilderness bosses, without requiring a Slayer assignment.",
+                    ),
+            )
+        }
+        /** Transcript:Lesser Fanatic, "Elite tasks completed". */
+        val ELITE_CLAIM by lazy {
+            TierClaim(
+                tier = DiaryTier.Elite,
+                reward = WildernessObjs.wilderness_sword_4,
+                lamp = WildernessObjs.elite_lamp,
+                claimAsk = "I've completed all of the elite tasks in my Wilderness achievement diary!",
+                previousIncomplete =
+                    "You need to complete all of the easy, medium and hard tasks too before I can reward you for " +
+                        "the elite task set.",
+                granted = "I can see that, well done! You've completed all of the tasks in the Wilderness! Here's your reward!",
+                claimed =
+                    listOf(
+                        "I've upgraded your Wilderness Sword for you. Access to the Resource Area is now free and " +
+                            "the sword will now give you unlimited teleports to the Fountain of Rune. All dragon bone " +
+                            "drops in the Wilderness are now",
+                        "noted and Lundail will give you 200 free runes per day and the rate at which you catch " +
+                            "Dark Crabs has been increased.",
+                    ),
+            )
+        }
         /** Wiki "Demonic Ruins": the 24x32 restoration area (3272-3303 x 3872-3895). */
         val RUINS_X = 3272..3303
         val RUINS_Z = 3872..3895
@@ -382,6 +445,17 @@ internal object WildernessNpcs : NpcReferences() {
     private val greens =
         listOf(find("green_dragon"), find("green_dragon2"), find("green_dragon3"), find("green_dragon4"), find("green_dragon5"))
     val green_dragons: Set<Int> by lazy { greens.map { it.id }.toSet() }
+    /** The Lava Dragon Isle's type (the only one spawned). */
+    val lava_dragon = find("lava_dragon")
+    val chaos_elemental = find("chaoselemental")
+    /** Wilderness Hard 7's parts, in task order: Crazy archaeologist, Chaos Fanatic, Scorpia. */
+    private val bosses = listOf(find("crazy_archaeologist"), find("chaos_fanatic"), find("scorpia"))
+    val three_bosses: List<Int> by lazy { bosses.map { it.id } }
+    private val wildyBossTypes = listOf(find("callisto"), find("venenatis"), find("vetion_2"))
+    val wildy_bosses: List<Int> by lazy { wildyBossTypes.map { it.id } }
+    /** The Wilderness GWD spawns only Zamorak's spirituals. */
+    val spiritual_warrior = find("godwars_spiritual_zamorak_warrior")
+    val spiritual_mage = find("godwars_spiritual_zamorak_mage")
 }
 
 internal object WildernessInvs : InvReferences() {
@@ -393,6 +467,10 @@ internal object WildernessObjs : ObjReferences() {
     val easy_lamp = find("diary_easy_lamp")
     val wilderness_sword_2 = find("wilderness_sword_medium")
     val medium_lamp = find("diary_med_lamp")
+    val wilderness_sword_3 = find("wilderness_sword_hard")
+    val hard_lamp = find("diary_hard_lamp")
+    val wilderness_sword_4 = find("wilderness_sword_elite")
+    val elite_lamp = find("diary_elite_lamp")
     val red_spiders_eggs = find("red_spiders_eggs")
     /** Wiki "Lundail": one of the seven catalytic runes he sells. */
     val free_runes =

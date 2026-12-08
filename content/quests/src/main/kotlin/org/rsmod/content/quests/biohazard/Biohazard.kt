@@ -139,7 +139,7 @@ constructor(
             default(npcTypes, BioNpcs.sick_mourner) {
                 runQuestSection(it, dialogue, "Talking to sickest Mourner again while holding the key")
             }
-            register(npcTypes, BioNpcs.chemist, BIOHAZARD, wants = { state >= SAMPLES }) { talkChemist(it) }
+            register(npcTypes, BioNpcs.chemist, BIOHAZARD, wants = { state in SAMPLES until COMPLETE }) { talkChemist(it) }
             // Wiki: Asyff hands over an old priest gown (top and bottom) for free during the quest.
             register(npcTypes, BioNpcs.asyff, BIOHAZARD, wants = { state in SAMPLES until COMPLETE && !hasPriestGown() }) {
                 talkAsyff(it)

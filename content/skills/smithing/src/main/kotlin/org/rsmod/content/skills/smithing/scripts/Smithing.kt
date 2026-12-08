@@ -255,6 +255,12 @@ constructor(
         if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in ARDOUGNE_X && here.z in ARDOUGNE_Z) {
             diaries.complete(player, DiaryTask.ArdyMithrilPlatebody)
         }
+        // Ardougne Elite rune crossbow, part 1: the runite limbs smithed in Yanille (Quest Helper
+        // ArdougneElite's yanille zone, 2540-2619 x 3075-3109).
+        if (product.id == AnvilObjs.xbows_crossbow_limbs_runite.id && here.level == 0 && here.x in 2540..2619 &&
+            here.z in 3075..3109) {
+            diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = 1, parts = 4)
+        }
         // Desert Hard: "Create a Mithril Platebody in Nardah." (authored town bounds, 3395-3450 x
         // 2880-2935; its anvil is in the westernmost building).
         if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in 3395..3450 && here.z in 2880..2935) {
@@ -275,6 +281,12 @@ constructor(
         // Falador Easy: "Smith some Blurite Limbs on Doric's anvil." (his house north of Falador).
         if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
             diaries.complete(player, DiaryTask.FaladorBluriteLimbs)
+        }
+        // Wilderness Hard: "Smith an Adamant scimitar in the Resource Area."; Elite: "Smith a rune
+        // scimitar from scratch in the Resource Area." (its last step: mined and smelted there).
+        if (inResourceArea(here)) {
+            if (product.id == AnvilObjs.adamant_scimitar.id) diaries.complete(player, DiaryTask.WildernessAddyScimitar)
+            if (product.id == AnvilObjs.rune_scimitar.id) runeScimitarStep(diaries, part = 2)
         }
 
         val remaining = job.remaining - 1

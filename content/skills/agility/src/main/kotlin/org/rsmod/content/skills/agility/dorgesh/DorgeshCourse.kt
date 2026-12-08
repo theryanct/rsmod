@@ -3,6 +3,8 @@ package org.rsmod.content.skills.agility.dorgesh
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.rangedLvl
@@ -59,6 +61,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
     private val random: GameRandom,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(DorgeshNpcs.turgall) { talk(it.npc) }
@@ -338,6 +341,8 @@ constructor(
         statAdvance(stats.ranged, PYLON_XP * xpMods.get(player, stats.ranged))
         statAdvance(stats.strength, PYLON_XP * xpMods.get(player, stats.strength))
         DorgeshState.crossed(player, Leg.Grapple, carrying != null)
+        // Lumbridge & Draynor Elite: "Grapple across a pylon on the Dorgesh-Kaan Agility Course."
+        diaries.complete(player, DiaryTask.LumbGrapplePylon)
         DorgeshHooks.pylonGrappled.forEach { it(player) }
     }
 

@@ -139,6 +139,8 @@ constructor(
             if (bar == Bar.Adamantite && c.level == 0 && c.x in 1377..1388 && c.z in 3817..3829) {
                 diaries.complete(player, DiaryTask.KourendForsakenAddy)
             }
+            // Wilderness Elite rune scimitar "from scratch": the bar smelted in the Resource Area.
+            if (bar == Bar.Runite && inResourceArea(c)) runeScimitarStep(diaries, part = 1)
         }
 
         val remaining = job.remaining - 1

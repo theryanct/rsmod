@@ -177,7 +177,10 @@ constructor(
 
     private suspend fun ProtectedAccess.searchHerb(loc: BoundLocInfo, index: Int) {
         val herb = HERBS[index]
-        if (wanted != index || carries(herb.grimy()) || carries(herb.clean())) {
+        // After the quest the jungle herbs stay searchable (Legends' Quest's bravery potion needs
+        // snake weed and ardrigal again).
+        val afterQuest = state >= COMPLETE
+        if ((wanted != index && !afterQuest) || carries(herb.grimy()) || carries(herb.clean())) {
             mes("You search but find nothing of interest.")
             return
         }
@@ -188,7 +191,7 @@ constructor(
         runQuestSection(null, dialogue, herb.search)
         invAdd(inv, herb.grimy())
         // QH sync: Quest Helper's even values are 'clean and return the herb' (it's been found).
-        if (state % 2 == 1) setState(state + 1)
+        if (!afterQuest && state % 2 == 1) setState(state + 1)
         locRepo.change(loc, herb.empty(), REGROW_TICKS)
     }
 

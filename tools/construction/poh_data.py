@@ -170,6 +170,10 @@ CONSTRUCTION_XP = {"Spirit tree & fairy ring": 885}
 # Wiki xp the infoboxes don't give (the "Head trophy space" / "Fishing trophy space" / "Armour
 # space" tables); the gilded-only heads after KBD use its 223 (the table is cut off there).
 # Names shared by two rooms' furniture (Treasure space's chest vs the games room prize chest).
+# Materials with an accepted alternative ("a|b", either one): Wiki "Kalphite Queen head
+# (mounted)": made from a stuffed kq head or a stuffed tattered kq head.
+MATERIAL_ALTERNATIVES = {"poh_trophydrop_kalphitequeen_stuffed": "poh_trophydrop_kalphitequeen_stuffed|poh_pitydrop_kalphitequeen_stuffed"}
+
 XP_ROOM_OVERRIDES = {("treasure", "Mahogany chest"): 1000, ("games", "Mahogany chest"): 860}
 
 # DBROW furniture whose guessed loc name differs from the cache's (Guard space table).
@@ -564,7 +568,7 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
                 if obj == "any_nails":
                     nails = int(count)
                 elif obj in obj_names:
-                    materials.append(f"{obj}:{count}")
+                    materials.append(f"{MATERIAL_ALTERNATIVES.get(obj, obj)}:{count}")
                 else:
                     warnings.append(f"{fname}: unknown material {obj}")
             icon = od["model_obj"][0].strip(chr(34))
