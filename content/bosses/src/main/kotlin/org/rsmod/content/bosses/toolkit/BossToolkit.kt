@@ -391,6 +391,19 @@ public object Bosses {
                         "Below a third of his health he raises three demon spawns.",
                     ),
             ),
+            BossDef(
+                index = 35,
+                display = "Kraken",
+                kcName = "kraken",
+                npcs = listOf("slayer_kraken_boss_whirlpool", "slayer_kraken_boss"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Disturb the four small whirlpools first; the big one only answers once all four tentacles are up. A fishing explosive raises them all.",
+                        "Its magic goes through Protect from Magic. Use Magic: ranged does a seventh of its damage and melee can't reach.",
+                        "The tentacles keep attacking after the Kraken dies.",
+                    ),
+            ),
         )
 }
 

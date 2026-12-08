@@ -1,0 +1,72 @@
+# Kraken. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Kraken" + "/Strategies": a Slayer boss (87 Slayer, kept; no task needed: Ryan's per-visit
+# rule) in its room off Kraken Cove. Four small whirlpools rise as Enormous Tentacles when
+# disturbed; the big whirlpool only answers once all four are up (or to a fishing explosive),
+# then the Kraken emerges. Typeless magic (through Protect from Magic), max 28 every 4 ticks; ranged
+# hits it for 1/7 damage; melee can't reach. The room, crevices and forms are kraken/Kraken.kt.
+key = "kraken"
+index = 35
+display = "Whirlpool"
+kc_key = "whirlpool"
+wiki_page = "Kraken"
+hooks = []
+
+[npc]
+main = "slayer_kraken_boss_whirlpool"
+variants = ["slayer_kraken_boss"]
+size = 5
+respawn_ticks = 10
+aggressive = false
+
+[stats.normal]
+hitpoints = 255
+attack = 1
+strength = 1
+defence = 1
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 130
+def_light = 300
+def_standard = 300
+def_heavy = 300
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Typeless magic, through Protect from Magic (Wiki). Run by kraken/Kraken.kt.
+[[attacks]]
+name = "primary"
+style = "magic"
+max_hit = 28
+range = 10
+speed = 4
+
+[arena]
+# The boss room behind the crevice (2280,10017; Kraken Cove), the bridge and the pools.
+# Wiki pin: the Kraken 2278,10034. The tentacles' four small whirlpools are authored (no Wiki pins):
+# the four side pools, 2275/2284 x 10034/10037.
+area = [[2270, 10022], [2290, 10045], 0]
+spawn = [2278, 10034, 0]
+spawn_mode = "world"
+safe_logout = [2280, 10016, 0]
+reset = ["on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "496"
+
+[tips]
+lines = [
+  "Disturb the four small whirlpools first; the big one only answers once all four tentacles are up. A fishing explosive raises them all.",
+  "Its magic goes through Protect from Magic. Use Magic: ranged does a seventh of its damage and melee can't reach.",
+  "The tentacles keep attacking after the Kraken dies.",
+]

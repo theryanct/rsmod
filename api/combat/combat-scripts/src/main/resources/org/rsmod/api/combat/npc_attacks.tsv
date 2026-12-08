@@ -316,6 +316,8 @@ attack	slayer_infernal_mage_5	magic	8	4
 attack	slayer_kraken	magic	13	6
 attack	slayer_kraken_boss	magic	28	4
 attack	slayer_kraken_boss_whirlpool	magic	28	4
+attack	slayer_kraken_boss_tentacle	magic	2	4
+attack	slayer_kraken_boss_tentacle_whirlpool	magic	2	4
 attack	slayer_kraken_sub	magic	13	6
 attack	slice_ham_archer	ranged	4	10
 attack	slice_ham_mage	magic	4	10

@@ -13,6 +13,7 @@ dependencies {
     implementation(projects.content.interfaces.prayerTab)
     // Hybrid attackers (Obor) pick their style through api/combat NpcAttackChoosers.
     implementation(projects.api.combat.combatScripts)
+    implementation(projects.api.combat.combatFormulas)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.combat.combatScripts)

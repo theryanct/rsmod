@@ -115,6 +115,7 @@ public object BossSpecFiles {
             "vetion",
             "calvarion",
             "skotizo",
+            "kraken",
         )
 }
 

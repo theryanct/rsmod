@@ -1,0 +1,22 @@
+# The Kraken's room (Kraken Cove). The big whirlpool at the Wiki pin; the four small whirlpools are
+# authored (the side pools; the Wiki has no pins for them).
+
+[[spawn]]
+npc = 'slayer_kraken_boss_whirlpool'
+coords = '0_35_156_38_50'
+
+[[spawn]]
+npc = 'slayer_kraken_boss_tentacle_whirlpool'
+coords = '0_35_156_35_50'
+
+[[spawn]]
+npc = 'slayer_kraken_boss_tentacle_whirlpool'
+coords = '0_35_156_44_50'
+
+[[spawn]]
+npc = 'slayer_kraken_boss_tentacle_whirlpool'
+coords = '0_35_156_35_53'
+
+[[spawn]]
+npc = 'slayer_kraken_boss_tentacle_whirlpool'
+coords = '0_35_156_44_53'

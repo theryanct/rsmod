@@ -10316,3 +10316,43 @@ table	3600	# Frogeel
 always	526	1	1	0	# bones
 main	10859	1	1	0	1	10	# tol_tea (tea flask)
 main	10877	1	1	0	3	20	# tol_plain_sack
+# Kraken: Wiki table (wiki_drops_to_tsv.py, world 12-08); the Enormous Tentacle drops nothing.
+table	496	# Kraken
+main	1403	1	1	0	75	3208	# mystic_water_staff
+main	1347	1	1	0	25	1604	# rune_warhammer
+main	1303	1	1	0	25	1604	# rune_longsword
+main	4091	1	1	0	25	3208	# mystic_robe_top
+main	4093	1	1	0	25	3208	# mystic_robe_bottom
+main	11905	1	1	0	25	12832	# tots
+main	555	400	400	0	125	1604	# waterrune
+main	4695	100	100	0	25	802	# mistrune
+main	562	200	200	0	125	1604	# chaosrune
+main	560	150	150	0	125	1604	# deathrune
+main	565	60	60	0	125	1604	# bloodrune
+main	566	50	50	0	175	3208	# soulrune
+main	5321	24	24	0	75	3208	# watermelon_seed
+main	5304	2	2	0	25	3208	# torstol_seed
+main	5316	1	1	0	25	3208	# magic_tree_seed
+main	401	125	125	1	75	3208	# seaweed
+main	1391	10	10	1	25	802	# battlestaff
+main	567	50	50	1	25	1604	# stafforb
+main	1601	8	8	1	25	3208	# diamond
+main	8778	60	60	1	75	3208	# plank_oak
+main	2363	2	2	0	25	3208	# runite_bar
+main	383	50	50	1	25	1604	# raw_shark
+main	7944	100	100	1	25	1604	# raw_monkfish
+main	3051	6	6	1	25	1604	# unidentified_snapdragon
+main	995	10000	19999	0	375	3208	# coins
+main	385	5	5	0	175	3208	# shark
+main	7114	1	1	0	25	802	# pirate_boots
+main	10925	2	2	0	25	802	# sanfew_salve_4_dose
+main	403	5	5	0	75	3208	# edible_seaweed
+main	311	1	1	0	25	3208	# harpoon
+main	1925	1	1	0	25	3208	# bucket_empty
+main	989	1	1	0	25	3208	# crystal_key
+main	686	1	1	0	175	12832	# digsitesword
+main	5952	2	2	1	25	1604	# antidote++4
+main	1645	1	1	0	25	3208	# dragonstone_ring
+main	12004	1	1	0	1	401	# kraken_tentacle
+sharedref	gem	25	1604
+tertiary	12007	1	1	0	1	1000	# jar_of_dirt

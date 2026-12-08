@@ -2483,6 +2483,9 @@ slayer_req = 87
 npc = 'slayer_kraken_boss'
 examine = "We'll fight, until world's end."
 slayer_req = 87
+attack_anim = 3991
+defend_anim = 3990
+death_anim = 13244
 
 [[config]]
 npc = 'poh_venenatis_pet'
@@ -24222,6 +24225,9 @@ slayer_req = 87
 npc = 'slayer_kraken_boss_tentacle'
 examine = "We'll fight, until world's end."
 slayer_req = 87
+attack_anim = 3618
+defend_anim = 3619
+death_anim = 3620
 
 [[config]]
 npc = 'poh_vetion_pet'
