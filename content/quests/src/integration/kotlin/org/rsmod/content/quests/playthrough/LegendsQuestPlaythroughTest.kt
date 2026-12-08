@@ -173,8 +173,11 @@ class LegendsQuestPlaythroughTest {
                 locOp("lglockpickgatebottoml", "Search", near = LOCKPICK_GATE, radius = 2, expectDialogue = true)
                 expectNear(PAST_LOCKPICK_GATE, 2)
                 for ((boulder, at) in BOULDERS) {
-                    pinRandom(1)
+                    // The swing rolls after a 3-tick delay, so other random users can take a single
+                    // pin first (boulder 3 failed twice in CI): queue several, then drop the rest.
+                    pinRandom(1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
                     locOp(boulder, "Smash-to-bits", near = at, radius = 2, expectDialogue = true)
+                    clearPins()
                 }
                 expectNear(PAST_BOULDERS, 2)
                 pinRandom(1)
