@@ -1,0 +1,24 @@
+# Temple Trekking companions in Burgh de Rott (OSRS Wiki map pins 3480-3482, 3236-3237; one tile each).
+[[spawn]]
+npc = 'templetrek_child_hard'
+coords = '0_54_50_24_37'
+
+[[spawn]]
+npc = 'templetrek_oldman_hard'
+coords = '0_54_50_23_37'
+
+[[spawn]]
+npc = 'templetrek_woman_med'
+coords = '0_54_50_26_36'
+
+[[spawn]]
+npc = 'templetrek_man_med'
+coords = '0_54_50_24_36'
+
+[[spawn]]
+npc = 'templetrek_retired_man_easy'
+coords = '0_54_50_26_37'
+
+[[spawn]]
+npc = 'templetrek_retired_soldier_easy'
+coords = '0_54_50_25_37'
