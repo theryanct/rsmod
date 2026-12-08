@@ -148,8 +148,10 @@ class ContactPlaythroughTest {
                 locOp("contact_spiketrap_floor", "Evade", near = SPIKES.translate(1, 1), radius = 1, from = SPIKES.translate(2, 1))
                 expectNear(SPIKES.translate(-1, 1), radius = 0)
                 // The scarab on the wall: down to level 0, the torch out.
-                // Straight onto the scarab's tile (the tile beside it is part of the trap).
-                standAt(SCARAB, teleport = true)
+                // Onto the scarab's tile unchecked: the pit drops the player at once, so a checked
+                // teleport would see level 0 and fail.
+                standAt(SCARAB.translateX(-1), teleport = true)
+                server("step onto the wall scarab") { player -> player.coords = SCARAB }
                 idle(3)
                 expectLevel(0)
                 expectCarrying("torch_unlit")
