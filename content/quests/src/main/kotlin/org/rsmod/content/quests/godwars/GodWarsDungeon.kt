@@ -7,7 +7,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.hitpointsLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statHeal
@@ -209,7 +209,8 @@ constructor(
     private fun hasHammer(player: Player): Boolean {
         if (GodWarsObjs.hammer in player.inv || GodWarsObjs.imcando_hammer in player.inv) return true
         val weapon = player.worn[Wearpos.RightHand.slot]?.let { objTypes[it] } ?: return false
-        if (weapon.isType(GodWarsObjs.elder_maul) || weapon.isType(GodWarsObjs.imcando_hammer)) return true
+        val held = player.worn[Wearpos.RightHand.slot]
+        if (held.isType(GodWarsObjs.elder_maul) || held.isType(GodWarsObjs.imcando_hammer)) return true
         return weapon.name.contains("warhammer", ignoreCase = true)
     }
 
@@ -279,7 +280,7 @@ constructor(
 
     private suspend fun ProtectedAccess.iceBridge(loc: BoundLocInfo) {
         val entering = loc.coords.z < ICE_BRIDGE_MID_Z
-        if (player.hitpointsLvl < 70) {
+        if (player.hitpoints < 70) {
             // Authored (not Wiki).
             mes("You need a Hitpoints level of 70 to swim across.")
             return
