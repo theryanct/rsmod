@@ -78,7 +78,10 @@ class WintertodtTest {
             advance(ticks = 105) // The round starts; the cold hits outside the safe area.
             player.teleport(SW_BRAZIER.translate(3, 1))
             VarPlayerIntMapSetter.set(player, WintVarBits.warmth, 10) // 1%: the next cold hit takes it to 0.
-            waitFor("frozen to death", 150) { player.coords.z < PRISON_SOUTH - 50 || player.coords.x !in 1600..1660 }
+            // 0 warmth: the player leaves the prison and warmth resets to full before the death is
+            // queued (PlayerDeath isn't loaded here, so the respawn itself isn't run; it drops
+            // nothing either way).
+            waitFor("frozen to death", 150) { player.vars[WintVarBits.warmth] == 1000 }
             advance(ticks = 8)
             assertEquals(obj("tinderbox").id, player.inv[0]?.id) { "inv=${player.inv.filterNotNull()}" }
             assertEquals(500, player.inv.count(obj("coins"))) { "inv=${player.inv.filterNotNull()}" }
