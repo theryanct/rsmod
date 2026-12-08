@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.inv.InvReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.inv.InvStackType
@@ -59,6 +60,20 @@ constructor(private val shops: Shops, private val npcTypes: NpcTypeList) : Plugi
             val op = ops.indexOfFirst { it.equals(shop.op, ignoreCase = true) } + 1
             if (op <= 0) {
                 logger.warn { "Team rewards: ${shop.npc} has no '${shop.op}' op (${ops}); skipped." }
+                continue
+            }
+            // A Talk-to vendor goes through QuestTalk (as generic-shops does), so a quest can claim the
+            // conversation (Recipe for Disaster: Murphy); with no quest wanting it the npc's own
+            // conversation (Murphy's Wiki dialogue) or the shop runs.
+            if (op == 1 && ops.getOrNull(0).equals("Talk-to", ignoreCase = true)) {
+                with(QuestTalk) {
+                    if (shop.npc == "murphy") {
+                        default(npcTypes, npc) { talkMurphy(it) { open(shop) } }
+                    } else {
+                        default(npcTypes, npc) { open(shop) }
+                    }
+                }
+                bound++
                 continue
             }
             if (isNpcOpBound(npc, op)) {
