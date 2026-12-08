@@ -66,7 +66,10 @@ private val logger = InlineLogger()
  *   tradeables are never granted: owning one doesn't prove it was the player's own drop (Ryan
  *   2026-12-07: b166 logged GE-bought wards). Each grant is a `CLOG` line in gameplay.log.
  * - One-time cleanup ([SYNC_TRADEABLES], varp `clog_sync_cleanup`): removes the tradeables b166's
- *   sync added to Ryan's log, before the first sync of this build.
+ *   sync added to Ryan's log, before the first sync of this build. Stage 2 of the same varp: the
+ *   one-time grant of Ryan's pre-fix Barrows chest ([BARROWS_GRANT]).
+ * - Rewards outside the npc drop pipeline (chests, reward npcs, custom drops) publish
+ *   [CollectionLogObtained], e.g. via ProtectedAccess.invAddOrDropLogged.
  * - Unlock notification: All Settings varbit option_collection_new_item, bit 0 chat and bit 1
  *   popup. 0 (the default) sends the chat line (manager/Ryan 2026-12-07: keep today's message; the
  *   client-side toggle doesn't reach the server yet); the popup also comes with the ::features
@@ -116,6 +119,7 @@ constructor(
 
         onPlayerLogin {
             player.cleanupSyncedTradeables()
+            player.grantBarrowsChest()
             player.syncOwned()
             player.syncCounts()
         }
@@ -217,6 +221,27 @@ constructor(
         VarPlayerIntMapSetter.set(this, CollectionLogVarps.sync_cleanup, 1)
         if (removed.isNotEmpty()) syncCounts()
         return removed
+    }
+
+    /**
+     * One-time (varp `clog_sync_cleanup` stage 2): Ryan's 12-07 22:23 Barrows chest, looted before
+     * the chest published to the log. Proven from his save's WAL: the 22:18:35 save had no Barrows
+     * piece anywhere, the 22:23:41 save had exactly these in the bank, with no GE trade and no
+     * ground pickup of them in between (only the chest at 22:23:15). Other accounts get nothing.
+     */
+    internal fun Player.grantBarrowsChest(): List<Int> {
+        if (vars[CollectionLogVarps.sync_cleanup] >= 2) return emptyList()
+        val granted = ArrayList<Int>()
+        if (username.equals(BARROWS_GRANT_ACCOUNT, ignoreCase = true)) {
+            for ((obj, count) in BARROWS_GRANT) {
+                if (collectionLog.obtained.containsKey(obj)) continue
+                record(obj, count)
+                granted += obj
+                GameplayLog.clog(this) { "grant obj=$obj '${objTypes[obj]?.name}' count $count (Barrows chest 12-07 22:23, pre-fix)" }
+            }
+        }
+        VarPlayerIntMapSetter.set(this, CollectionLogVarps.sync_cleanup, 2)
+        return granted
     }
 
     /** One unlock: the chat line and/or the popup, per option_collection_new_item. */
@@ -378,6 +403,10 @@ constructor(
          * hat/top/bottom, Elidinis' ward, Pharaoh's sceptre, Dragon hunter wand, Mage's book.
          */
         val SYNC_TRADEABLES = listOf(21018, 21021, 21024, 25985, 26945, 30070, 6889)
+
+        /** Ryan's pre-fix Barrows chest (see [grantBarrowsChest]): Ahrim's staff, Dharok's helm, 2 Karil's crossbows. */
+        const val BARROWS_GRANT_ACCOUNT = "god"
+        val BARROWS_GRANT = listOf(4710 to 1, 4716 to 1, 4734 to 2)
 
         /** Client script `collection_draw` (tab, layer, background, text, scrollbar, tab, page). */
         private const val COLLECTION_DRAW = 7797
