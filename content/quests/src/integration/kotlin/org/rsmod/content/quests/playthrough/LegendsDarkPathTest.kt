@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.map.CoordGrid
@@ -22,7 +23,7 @@ class LegendsDarkPathTest {
     @Test
     fun GameTestState.`legends quest - the dark path`() =
         runPlaythrough(
-            playthrough(LEGENDS_QUEST, LegendsQuest::class) {
+            playthrough(LEGENDS_QUEST, LegendsQuest::class, TempSpawnsScript::class) {
                 setVarp("legendsquest", LegendsQuest.BARGAINED)
                 give("deathdagger")
                 standAt(BLUE_HAT, teleport = true)
