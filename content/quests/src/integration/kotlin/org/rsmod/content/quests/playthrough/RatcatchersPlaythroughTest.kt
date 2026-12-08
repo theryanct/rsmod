@@ -279,8 +279,9 @@ class RatcatchersPlaythroughTest {
                 // are if1 buttontype 0: the client sends nothing for them).
                 for ((page, note) in listOf("d", "g", "e", "fsharp", "d", "b", "csharp", "a").withIndex()) {
                     if (page == 4) ifButton("ratcatcher_flute:rc_flute_up_octave")
+                    // No toggle back: it re-fingers the raised D an octave down (CI 48111481986: 63, not
+                    // 127). Turning the page sets the octave from the next page's note.
                     ifButton("ratcatcher_flute:rc_flute_$note")
-                    if (page == 4) ifButton("ratcatcher_flute:rc_flute_up_octave")
                     if (page < 7) ifButton("ratcatcher_flute:rc_flute_next_note") // next_layer is its graphic (if1 type 0)
                 }
                 expectVarbit("vc_note5", 127)
