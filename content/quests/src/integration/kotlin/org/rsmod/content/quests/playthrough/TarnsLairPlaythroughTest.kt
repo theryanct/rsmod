@@ -4,6 +4,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
@@ -60,6 +63,9 @@ class TarnsLairPlaythroughTest {
                 // It chases the player across his room, so look room-wide.
                 standAt(TarnsLair.OUTSIDE_TARN, teleport = true)
                 locOp("lotr_ruins_door_30", "Enter", near = DOOR_30, radius = 1)
+                // CI 48168703750: no ghost within 12. Where is the player, and is the ghost anywhere?
+                expectNear(TarnsLair.TARN_AT, radius = ROOM_RADIUS)
+                expectNpc("lotr_tran_razorlor_ghost", near = TarnsLair.TARN_AT, radius = 40)
                 killSpawned(
                     "lotr_tran_razorlor_ghost",
                     near = TarnsLair.TARN_AT,
@@ -115,9 +121,13 @@ class TarnsLairPlaythroughTest {
                 // Control (CI 48161766506: no relog, empty queue, hp unchanged): does a plain queued
                 // hit land here at all? Then the spike's own queue right after it fires.
                 var control = ""
-                server("control hit") { player -> player.queueHit(delay = 1, type = HitType.Typeless, damage = 5) }
+                server("control hit") { player ->
+                    control = "infiniteHealth=${player.isFeatureOn(Feature.InfiniteHealth)}; "
+                    player.setFeature(Feature.InfiniteHealth, false)
+                    player.queueHit(delay = 1, type = HitType.Typeless, damage = 5)
+                }
                 idle(2)
-                server("control hp") { player -> control = "control hp ${player.hitpoints} (was $before)"; before = player.hitpoints }
+                server("control hp") { player -> control += "control hp ${player.hitpoints} (was $before)"; before = player.hitpoints }
                 standAt(UNSEARCHED, teleport = true)
                 server("spike queue") { player -> control += "; queue on arrival ${player.queueList}" }
                 // Per tick: hp@slot (a changed slot = a relog dropped the queued hit). CI 48154263756
