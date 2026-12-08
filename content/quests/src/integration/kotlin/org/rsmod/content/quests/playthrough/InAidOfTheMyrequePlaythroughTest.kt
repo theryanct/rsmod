@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
@@ -359,10 +360,10 @@ class InAidOfTheMyrequePlaythroughTest {
                 server("enchant diagnostics") { p ->
                     val rod = p.inv.any { it != null && PlaythroughNames.obj("burgh_rod_command2") == it.id }
                     check(rod) {
-                        "rod not enchanted: magic=${p.statMap.getCurrentLevel(org.rsmod.api.config.refs.stats.magic)} " +
+                        "rod not enchanted: magic=${p.magicLvl} " +
                             "spellbookOpen=${p.ui.containsOverlay(org.rsmod.api.config.refs.interfaces.magic_spellbook)} " +
                             "invOpen=${p.ui.containsOverlay(org.rsmod.api.config.refs.interfaces.inventory)} " +
-                            "modals=${p.ui.modals} busy=${p.isAccessProtected} " +
+                            "modals=${p.ui.modals} " +
                             "inv=${p.inv.filterNotNull().map { it.id }}"
                     }
                 }
