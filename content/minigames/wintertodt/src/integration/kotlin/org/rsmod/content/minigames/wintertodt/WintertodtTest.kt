@@ -1,6 +1,7 @@
 package org.rsmod.content.minigames.wintertodt
 
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -11,6 +12,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.game.type.stat.StatType
 import org.rsmod.map.CoordGrid
 
 /** The solo Wintertodt (Wiki): entry gate, rounds, braziers, kindling and the reward cart. */
@@ -20,21 +22,23 @@ class WintertodtTest {
     @Test
     fun GameTestState.`the doors of dinh need 50 firemaking`() =
         runGameTest(WintertodtScript::class) {
-            player.stats[stats.firemaking] = 49
+            allocArea()
+            level(stats.firemaking, 49)
             val door = door()
             player.teleport(OUTSIDE)
             player.opLoc1(door)
-            advance(ticks = 8)
+            val text = "You need a Firemaking level of 50 to enter the Wintertodt's prison."
+            assertTrue(advanceSeeing(text, ticks = 8)) { "no rejection; at ${player.coords}" }
             assertTrue(player.coords.z < PRISON_SOUTH) { "entered at ${player.coords}" }
         }
 
     @Test
     fun GameTestState.`a round starts a minute after entering and lighting a brazier pays 6 x firemaking`() =
         runGameTest(WintertodtScript::class) {
-            player.stats[stats.firemaking] = 60
+            allocArea()
+            level(stats.firemaking, 60)
             // Cold hits are (16 - W - 2B) x 100 / FM = 26 at FM 60 with no warm items.
-            player.setBaseLevel(stats.hitpoints, 99)
-            player.setCurrentLevel(stats.hitpoints, 99)
+            level(stats.hitpoints, 99)
             val door = door()
             player.teleport(OUTSIDE)
             player.opLoc1(door)
@@ -55,7 +59,8 @@ class WintertodtTest {
     @Test
     fun GameTestState.`a knife turns a bruma root into kindling`() =
         runInjectedGameTest(Deps::class, null, WintertodtScript::class) { deps ->
-            player.stats[stats.fletching] = 50
+            allocArea()
+            level(stats.fletching, 50)
             player.teleport(SW_BRAZIER.translate(-1, 5)) // Outside the safe area.
             player.clearInv()
             val knife = obj("knife")
@@ -72,6 +77,7 @@ class WintertodtTest {
     @Test
     fun GameTestState.`the reward cart pays out stored rewards`() =
         runGameTest(WintertodtScript::class) {
+            allocArea()
             val cart = placeOnce(CART, locType("wint_reward_pile"))
             player.teleport(CART.translateX(-1))
             player.clearInv()
@@ -80,6 +86,27 @@ class WintertodtTest {
             advanceUntil({ player.vars[WintVarBits.reward_pool] == 0 }, timeoutTicks = 10)
             assertTrue(player.inv.count { it != null } > 0) { "no rewards" }
         }
+
+    /** Loads collision for the zones the tests walk in (door, outside, SW brazier, cart). */
+    private fun GameTestScope.allocArea() {
+        for (c in listOf(DOOR, OUTSIDE, SW_BRAZIER, CART)) {
+            for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(c.translate(dx, dz))
+        }
+    }
+
+    private fun GameTestScope.level(stat: StatType, level: Int) {
+        player.setBaseLevel(stat, level)
+        player.setCurrentLevel(stat, level)
+    }
+
+    /** Advances up to [ticks], true once a game message containing [text] is seen (they live one tick). */
+    private fun GameTestScope.advanceSeeing(text: String, ticks: Int): Boolean {
+        repeat(ticks) {
+            advance()
+            if (client.filterIsInstance<MessageGame>().any { text in it.message }) return true
+        }
+        return false
+    }
 
     private fun GameTestScope.obj(name: String) = firstObjType { it.internalName == name }
 
