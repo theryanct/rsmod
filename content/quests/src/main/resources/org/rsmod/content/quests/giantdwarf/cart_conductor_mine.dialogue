@@ -1,0 +1,81 @@
+# Generated from the OSRS Wiki page "Transcript:Cart conductor (Dwarven Mine)" by tools/quests/transcript_to_dialogue.py
+0	section	Members dialogue
+1	select	Select an Option
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Cart conductor	I'm an employee of Keldagrim Carts. I make sure the carts in this area run on time and that people pay their fares.
+2	action	initial
+1	option	Where can you take me?
+2	line	Player	Where can you take me?
+2	cond	Before starting The Giant Dwarf:
+3	line	Cart conductor	I don't think I'm allowed to take you into the city of Keldagrim, human. Perhaps when you find another way into the city and talk to someone of importance there you will be allowed to.
+3	action	initial
+2	cond	After starting The Giant Dwarf:
+3	line	Cart conductor	This track leads right up to Keldagrim. Only stop.
+3	action	initial
+1	option	I'd like to buy a ticket.
+2	line	Player	I'd like to buy a ticket.
+2	line	Cart conductor	One ticket to Keldagrim, that's 150 coins then.
+2	select	Select an Option
+2	option	Buy.
+3	cond	If the player does not have enough money:
+4	line	Player	I'm sorry, I've run out of money.
+4	action	initial
+3	cond	If the player has no inventory space:
+4	line	Cart conductor	I'm sorry, sir, but I don't believe you can hold the ticket.
+4	action	initial
+3	line	Cart conductor	Thanks for your custom!
+3	action	end
+2	option	Don't buy.
+3	line	Player	No thanks, I changed my mind.
+3	action	initial
+2	option	[Charm] Only pay half.
+3	cond	If the player does not have enough money:
+4	line	Player	I'm sorry, I've run out of money.
+4	action	initial
+3	cond	If the player does not have inventory space:
+4	line	Cart conductor	I'm sorry, sir, but I don't believe you can hold the ticket.
+4	action	initial
+3	line	Cart conductor	This is only 75 coins, I can't let you have a ticket for that.
+3	line	Player	Oh, don't worry. I'll pay you another 75 coins for the next ticket I buy, alright?
+3	line	Cart conductor	Well... I suppose so.
+3	action	end
+1	option	I have to go.
+2	line	Player	I have to go.
+2	line	Cart conductor	Just remember, wherever you go, you go there faster through Keldagrim Carts.
+2	action	end
+0	section	Tickets option
+1	select	Select an Option
+1	option	Keldagrim (150 coins)
+2	cond	If the player does not have enough money:
+3	line	Player	I'm sorry, I've run out of money.
+3	action	end
+2	cond	If the player has no inventory space:
+3	line	Cart conductor	I'm sorry, sir, but I don't believe you can hold the ticket.
+3	action	end
+2	action	end
+1	option	Cancel
+2	action	end
+0	section	Tickets option (Ring of Charos(a) equipped)
+1	select	Select an Option
+1	option	Keldagrim (75 coins)
+2	action	(Same as 150 coins option above.)
+1	option	Cancel
+2	action	end
+0	section	Free-to-play dialogue
+1	select	Select an Option
+1	option	Who are you?
+2	action	above
+1	option	Where can you take me?
+2	line	Player	Where can you take me?
+2	line	Cart conductor	I can't take you anywhere at the moment.
+2	action	initial
+1	option	I'd like to buy a ticket.
+2	line	Player	I'd like to buy a ticket.
+2	line	Cart conductor	I can't sell any more tickets right now, I'm afraid.
+2	action	members
+1	option	I have to go.
+2	action	above
+0	section	Tickets option
+1	line	Cart conductor	I can't sell any more tickets right now, I'm afraid.
+1	action	members
