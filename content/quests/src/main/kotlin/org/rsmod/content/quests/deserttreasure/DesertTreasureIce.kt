@@ -70,13 +70,14 @@ constructor(
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            for (child in listOf(DtIceNpcs.child_crying, DtIceNpcs.child_okay)) {
-                register(npcTypes, child, DESERT_TREASURE, wants = { wantsIce() }) { talkChild(it) }
-            }
+            // The spawned base forwards to one child's conversations (crying or okay alike).
+            register(npcTypes, DtIceNpcs.child_crying, DESERT_TREASURE, wants = { wantsIce() }) { talkChild(it) }
             forwardBase(npcTypes, DtIceNpcs.child_base, DtIceNpcs.child_crying)
             // Off the quest: the crying child before it, the thankful one after the diamond.
-            default(npcTypes, DtIceNpcs.child_crying) { play(it, "Talking to the troll child") }
-            default(npcTypes, DtIceNpcs.child_okay) { play(it, "Talking to the troll child after receiving the ice diamond") }
+            default(npcTypes, DtIceNpcs.child_crying) {
+                if (ice >= DIAMOND) play(it, "Talking to the troll child after receiving the ice diamond")
+                else play(it, "Talking to the troll child")
+            }
             default(npcTypes, DtIceNpcs.dad) { play(it, "Talking to the troll father at the ice gate") }
             default(npcTypes, DtIceNpcs.mum) { play(it, "Talking to the troll mother at the ice gate") }
             register(npcTypes, DtIceNpcs.dad, DESERT_TREASURE, wants = { state in FIND_DIAMONDS until COMPLETE }) {
@@ -89,8 +90,12 @@ constructor(
             forwardBase(npcTypes, DtIceNpcs.block_mum_base, DtIceNpcs.block_mum)
             forwardBase(npcTypes, DtIceNpcs.frozen_dad_base, DtIceNpcs.dad)
             forwardBase(npcTypes, DtIceNpcs.frozen_mum_base, DtIceNpcs.mum)
-            for (block in listOf(DtIceNpcs.block_dad, DtIceNpcs.block_mum)) {
-                default(npcTypes, block) { startDialogue { mesbox(FROZEN) } }
+            // The ledge's blocks forward here too: once freed, the parent's own lines.
+            default(npcTypes, DtIceNpcs.block_dad) {
+                if (player.vars[DtIceVarBits.dad_free] == 1) talkParent(it, father = true) else startDialogue { mesbox(FROZEN) }
+            }
+            default(npcTypes, DtIceNpcs.block_mum) {
+                if (player.vars[DtIceVarBits.mum_free] == 1) talkParent(it, father = false) else startDialogue { mesbox(FROZEN) }
             }
         }
         // Op events key on the spawned base npc (the multinpc), not the shown child.
