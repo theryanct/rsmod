@@ -132,7 +132,11 @@ class GodWarsDungeonTest {
                 give("hammer")
                 standAt(BANDOS_OUTSIDE, teleport = true)
                 locOp("godwars_icecave_bandos_door", "Open", near = BANDOS_DOOR, radius = 1, from = BANDOS_OUTSIDE)
-                expectNear(BANDOS_OUTSIDE, radius = 0)
+                // Refused: still outside; the door's own tile is outside its wall (CI 48157777568).
+                expectNear(BANDOS_OUTSIDE, radius = 1)
+                server("not through the door") { player ->
+                    check(player.coords.x > BANDOS_INSIDE.x) { "went through at 69 Strength: ${player.coords}" }
+                }
             }
         )
 
@@ -145,6 +149,7 @@ class GodWarsDungeonTest {
                 server("no bandos item: hunted") { player ->
                     check(!NpcHuntRules.vetoed(npcId("godwars_spiritual_bandos_warrior"), player))
                 }
+                setLevel("defence", 65) // Wiki: the chestplate needs 65 Defence (worn=0 without, CI 48157777568)
                 give("bandos_chestplate")
                 wear("bandos_chestplate")
                 server("bandos item: bandos followers leave the player alone, zamorak's don't") { player ->

@@ -14,6 +14,7 @@ import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -91,6 +92,9 @@ constructor(
 
         onLocOpLabel(locTypes, GodWarsLocs.bandos_door, "Open") { bandosDoor() }
         onLocOpLabel(locTypes, GodWarsLocs.grapple_pillar, "Grapple") { grapple() }
+        // The pillar stands across the gap: the grapple fires from the ledge, out of op reach (the
+        // op alone never fired; GodWarsDungeonTest step 23, CI 48157777568).
+        onApLoc1(GodWarsLocs.grapple_pillar) { if (isWithinApRange(it.loc, GRAPPLE_REACH)) grapple() }
         onLocOpLabel(locTypes, GodWarsLocs.crate, "Search") { crate() }
         onLocOpLabel(locTypes, GodWarsLocs.rock_tie1, "Tie-rope") { tieRock(GodWarsVarBits.saradomin_rope1) }
         onLocOpLabel(locTypes, GodWarsLocs.rock_tie2, "Tie-rope") { tieRock(GodWarsVarBits.saradomin_rope2) }
@@ -376,6 +380,8 @@ constructor(
         public val BANDOS_OUTSIDE: CoordGrid = CoordGrid(2852, 5333, 2)
         public val BANDOS_INSIDE: CoordGrid = CoordGrid(2850, 5333, 2)
         public val PILLAR: CoordGrid = CoordGrid(2871, 5270, 2)
+        /** From the north ledge (EYRIE_OUTSIDE, 9 tiles off) to the pillar. */
+        public const val GRAPPLE_REACH: Int = 10
         public val EYRIE_OUTSIDE: CoordGrid = CoordGrid(2871, 5279, 2)
         public val EYRIE_INSIDE: CoordGrid = CoordGrid(2872, 5269, 2)
         public val ROCK1_TOP: CoordGrid = CoordGrid(2912, 5300, 2)
