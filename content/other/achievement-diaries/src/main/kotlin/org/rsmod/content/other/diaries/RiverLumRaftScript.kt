@@ -12,6 +12,7 @@ import org.rsmod.api.player.stat.strengthLvl
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.loc.LocTypeList
@@ -40,6 +41,9 @@ constructor(
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
+        // Fired from the bank across the water, as at Karamja's strong tree (the raft can't be
+        // walked to).
+        onApLoc1(RaftLocs.grapple_corner) { if (isWithinApRange(it.loc, GRAPPLE_RANGE)) cross() }
         onLocOpLabel(locTypes, RaftLocs.grapple_corner, "Grapple") { cross() }
         for (corner in RaftLocs.jump_corners) onLocOpLabel(locTypes, corner, "Jump-to") { cross() }
     }
@@ -69,6 +73,7 @@ constructor(
         const val STRENGTH = 19
         const val RANGED = 37
         const val BAREHANDED = 48
+        const val GRAPPLE_RANGE = 8
         const val RAFT_X = 3252
         val WEST_BANK = CoordGrid(3248, 3179, 0)
         val EAST_BANK = CoordGrid(3256, 3179, 0)

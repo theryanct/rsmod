@@ -38,9 +38,9 @@ class DiaryGapsFremLumTest {
     }
 
     private fun PlaythroughBuilder.grappleKit() {
-        give("xbows_crossbow_mithril")
+        give("crossbow")
         give("xbows_grapple_tip_bolt_mithril_rope")
-        wear("xbows_crossbow_mithril")
+        wear("crossbow")
         wear("xbows_grapple_tip_bolt_mithril_rope")
     }
 
@@ -102,9 +102,11 @@ class DiaryGapsFremLumTest {
         setLevel("ranged", 50)
         give("steel_arrow", 75)
         give("coins", 999)
-        talk("anma_assistant", at = AVA, options = listOf("Devices, please."))
-        // Ava's devices menu: 0 attractor, 1 accumulator.
-        pauseButton("menu:lj_layer1", 1)
+        talk(
+            "anma_assistant",
+            at = AVA,
+            options = listOf("Devices, please.", "Ava's accumulator (75 steel arrows and 999 coins or an attractor)"),
+        )
         idle(2)
         expectCarrying("anma_50_reward")
         expectNotCarrying("steel_arrow")
@@ -139,7 +141,8 @@ class DiaryGapsFremLumTest {
         /** Ava, generic-shops npcs.toml 0_48_52_22_29 (Draynor Manor). */
         val AVA = CoordGrid(3094, 3357, 0)
         /** DorgeshCourse.PYLONS[0]: Turgall's side to the first landing; the pylon between. */
-        val PYLON_FROM = CoordGrid(2721, 5242, 3)
+        /** Within the 8-tile grapple range of the pylon (the landing tile itself is 11 away). */
+        val PYLON_FROM = CoordGrid(2718, 5242, 3)
         val PYLON_TO = CoordGrid(2709, 5238, 3)
         val PYLON = CoordGrid(2710, 5241, 3)
     }
