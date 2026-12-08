@@ -155,9 +155,10 @@ constructor(
         climb(CHASM_LANDING)
         when (state) {
             OSMAN_INSIDE -> {
-                play(null, "Cut scene 3 - Osman and Maisa speak below Sophanem")
+                // State first: closing the cut scene must not leave the fight unstarted.
                 player.setQuestState(CONTACT, FIGHT)
                 startFight()
+                play(null, "Cut scene 3 - Osman and Maisa speak below Sophanem")
             }
             FIGHT -> startFight()
         }

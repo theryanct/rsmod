@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.contact.Contact
@@ -38,8 +39,8 @@ class ContactPlaythroughTest {
                 // Quick guide: the High Priest; cut scene 1; "Is there any way into Menaphos from below?".
                 talk("ics_little_hipriest_town", at = HIGH_PRIEST, options = listOf("Yes.", FROM_BELOW))
                 expectState(Contact.TO_JEX)
-                // Quick guide: Jex, "I'd better get down there.".
-                talk("contact_jex_nospots", at = JEX, options = listOf("I'd better get down there."))
+                // Quick guide: Jex (his directions end on "I'd better get down there.", a line, not an option).
+                talk("contact_jex_nospots", at = JEX)
                 expectState(Contact.INVESTIGATE)
                 expectVarbit("contact_people_vis", 1)
                 // Quick guide: the ladder in the building, then the trapdoor.
@@ -106,7 +107,16 @@ class ContactPlaythroughTest {
     @Test
     fun GameTestState.`labyrinth traps hurt, evade and drop`() =
         runPlaythrough(
-            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class, IcthlarinsLittleHelper::class) {
+            // PlayerHitScript: the runner only loads npc hits; without it the trap's queued hit is
+            // consumed with no damage.
+            playthrough(
+                CONTACT,
+                Contact::class,
+                ContactDungeon::class,
+                PrinceAliRescue::class,
+                IcthlarinsLittleHelper::class,
+                PlayerHitScript::class,
+            ) {
                 completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
                 completeOtherQuest(PRINCE_ALI_RESCUE)
                 sturdy()
