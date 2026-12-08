@@ -8,6 +8,8 @@ import org.rsmod.content.quests.gertrudescat.GertrudesCat
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.ratcatchers.Ratcatchers
 import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
+import org.rsmod.content.quests.ratcatchers.RatcatchersFelkrash
+import org.rsmod.content.quests.thefeud.TheFeud
 import org.rsmod.content.quests.ratcatchers.RatcatchersJack
 import org.rsmod.content.quests.ratcatchers.RatcatchersJoe
 import org.rsmod.content.quests.ratcatchers.RatcatchersMansion
@@ -208,6 +210,66 @@ class RatcatchersPlaythroughTest {
         )
     }
 
+    @Test
+    fun GameTestState.`part 5 felkrash, ali's flute and the pied piper of port sarim`() {
+        runPlaythrough(
+            playthrough(RATCATCHERS, Ratcatchers::class, RatcatchersFelkrash::class, TheFeud::class) {
+                setVarbit("ratcatch_var", RatcatchersFelkrash.SENT_TO_FACE)
+                standAt(FELKRASH.translate(1, 0), teleport = true)
+                talk("vc_felkrash_the_bard", at = FELKRASH)
+                expectState(RatcatchersFelkrash.PORT_TASK_SET)
+
+                standAt(FACE.translate(0, -1), teleport = true)
+                talk(
+                    "vc_face",
+                    at = FACE,
+                    options = listOf("I just don't think Felkrash was that impressive."),
+                )
+                expectState(RatcatchersFelkrash.STORY_HEARD)
+
+                give("coins", 101)
+                useOnLoc(
+                    "coins",
+                    "feud_money_bowl",
+                    near = MONEY_POT,
+                    radius = 2,
+                    options =
+                        listOf(
+                            "I want to talk to you about animal charming.",
+                            "What if I offered you some money?",
+                            "Forget about it. I don't care that much.",
+                            "Walk away slowly",
+                            "Stop",
+                        ),
+                    expectDialogue = true,
+                )
+                expectState(RatcatchersFelkrash.CHARM_LEARNT)
+                expectCarrying("snake_flute")
+                expectCarrying("ratcatchers_music")
+
+                standAt(RatcatchersFelkrash.DOCKS, teleport = true)
+                heldOp("snake_flute", "Play", expectDialogue = false)
+                // D, G, E, F#, (octave) D, B, C#, A: hole buttons 1, 4, 2, 3, 1, 6, 7, 5.
+                for ((page, hole) in listOf(1, 4, 2, 3, 1, 6, 7, 5).withIndex()) {
+                    if (page == 4) ifButton("ratcatcher_flute:rc_flute_up_octave")
+                    ifButton("ratcatcher_flute:ratcatcher_mini_flute$hole")
+                    if (page == 4) ifButton("ratcatcher_flute:rc_flute_up_octave")
+                    if (page < 7) ifButton("ratcatcher_flute:rc_flute_next_layer")
+                }
+                expectVarbit("vc_note5", 127)
+                ifButton("ratcatcher_flute:rc_flute_play")
+                idle(4)
+                expectState(RatcatchersFelkrash.RATS_CHARMED)
+
+                give("overgrowncatobject")
+                standAt(FELKRASH.translate(1, 0), teleport = true)
+                talk("vc_felkrash_the_bard", at = FELKRASH)
+                expectState(Ratcatchers.COMPLETE)
+                expectCarrying("wileycatobject")
+            }
+        )
+    }
+
     private companion object {
         const val CAT = "growncatobject"
         /** gertrude spawn, quests npcs.toml 0_49_53_15_17. */
@@ -215,6 +277,11 @@ class RatcatchersPlaythroughTest {
         /** vc_grimesquit spawn, world-spawns 0_50_154_43_10. */
         val SISTERS = CoordGrid(3243, 9866, 0)
         val RAT = CoordGrid(3241, 9863, 0)
+        /** vc_felkrash_the_bard and vc_face spawns (world-spawns 0_46_150_33_39, 0_47_50_10_33). */
+        val FELKRASH = CoordGrid(2977, 9639, 0)
+        val FACE = CoordGrid(3018, 3233, 0)
+        /** feud_money_bowl (QH 3355,2953). */
+        val MONEY_POT = CoordGrid(3355, 2953, 0)
         /** vc_smokin_joe spawn, world-spawns (Wiki 2930,10213); his rat hole (cache map). */
         val JOE = CoordGrid(2930, 10213, 0)
         val JOE_HOLE = CoordGrid(2933, 10212, 0)
