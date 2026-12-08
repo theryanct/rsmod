@@ -15,6 +15,7 @@ import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.FollowersScript
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.game.entity.npc.NpcMode
+import org.rsmod.map.CoordGrid
 
 /**
  * QUEST BLOCK 1 (Followers): one follower per player and key, following, registered with the
@@ -86,48 +87,61 @@ class FollowersBlockTest {
     }
     /**
      * Regression (DttD's Zanik, runs 47999669445 / 48010769282): a chat line from a follower used to
-     * switch it to a face mode, so it stood still once the chat closed. A quest follower and a bare
-     * PlayerFollow npc (as pets and thralls are) keep following through a chat; an ordinary npc
-     * still turns to face the player for its line.
+     * switch it to a face mode, so it stood still once the chat closed. A quest follower and a pet
+     * (a bare PlayerFollow npc, as Pets spawns them) keep their mode AND face target through a chat
+     * and still catch up afterwards (the same teleport catch-up PetFollowersTest proves, with a
+     * no-chat control first); an ordinary npc still turns to face the player for its line.
      */
     @Test
     fun GameTestState.`followers keep following through a chat, other npcs still face the player`() {
         resetQuestTalk()
         runInjectedGameTest(Deps::class, null, TempSpawnsScript::class) { deps ->
-            // Off the region edge (the default spawn is 0_50_50_0_0); everyone stays inside one
-            // allocated zone (x/z 16-23), as unallocated tiles block the walk (CI 48019956152).
-            val start = player.coords.translate(16, 16)
-            allocZoneCollision(start)
-            player.teleport(start)
+            // PetFollowersTest's open test square, with room for the far teleports.
+            for (dx in -24..48 step 8) for (dz in -16..16 step 8) allocZoneCollision(OPEN.translate(dx, dz))
+            player.teleport(OPEN)
             advance()
-            // The quest follower spawns on a neighbour tile, possibly in the zone west or south.
-            for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(start.translate(dx, dz))
             val dog = npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }
             val quest = deps.followers.start(player, "dog", dog)
             val pet =
-                spawnNpc(start.translate(1, 1), npcTypes.values.first { it.internalName == "dogq_stray_dog_follower" }) {
+                spawnNpc(OPEN.translate(1, 1), dog) {
                     mode = NpcMode.PlayerFollow
                     facePlayer(player)
                 }
-            val man = spawnNpc(start.translate(0, 2), npcTypes.values.first { it.internalName == "man" })
-            for (npc in listOf(quest, pet)) {
+            val followers = listOf("quest" to quest, "pet" to pet)
+            fun checkFollowing(label: String) {
+                for ((name, npc) in followers) {
+                    assertEquals(NpcMode.PlayerFollow, npc.mode, "$name: mode $label")
+                    assertSame(player, npc.facingTarget(players), "$name: face target $label")
+                    assertTrue(npc.coords.level == player.coords.level && npc.coords.chebyshevDistance(player.coords) <= 2) {
+                        "$name: not caught up $label: ${npc.coords} vs ${player.coords}"
+                    }
+                }
+            }
+            // Control, before any chat: a far teleport and both catch up.
+            player.teleport(OPEN.translate(30, 0))
+            advance(ticks = 4)
+            checkFollowing("after the control teleport")
+            for ((name, npc) in followers) {
                 player.withProtectedAccess { startDialogue(npc) { chatNpc(neutral, "Woof.") } }
                 advance()
-                assertEquals(NpcMode.PlayerFollow, npc.mode, "${npc.id} still follows during the chat")
+                assertEquals(NpcMode.PlayerFollow, npc.mode, "$name: still follows during the chat")
                 player.ifClose()
                 advance()
-                assertEquals(NpcMode.PlayerFollow, npc.mode, "${npc.id} still follows after the chat")
             }
-            player.teleport(start.translate(4, 0))
-            advance(ticks = 8)
-            for (npc in listOf(quest, pet)) {
-                assertEquals(NpcMode.PlayerFollow, npc.mode, "${npc.id} still following after the move")
-                assertTrue(npc.coords.chebyshevDistance(player.coords) <= 2) { "${npc.id} caught up: ${npc.coords} vs ${player.coords}" }
-            }
+            player.teleport(OPEN)
+            advance(ticks = 4)
+            checkFollowing("after the chats and a teleport")
+            val man = spawnNpc(OPEN.translate(0, 2), npcTypes.values.first { it.internalName == "man" })
             player.withProtectedAccess { startDialogue(man) { chatNpc(neutral, "Hello.") } }
             advance()
             assertEquals(NpcMode.PlayerFaceClose, man.mode, "an ordinary npc faces the player for its line")
+            assertSame(player, man.facingTarget(players), "and turns to the player")
             player.ifClose()
         }
+    }
+
+    private companion object {
+        /** PetFollowersTest's FOLLOW_START: an empty square with no map collision. */
+        val OPEN = CoordGrid(0, 100, 100, 32, 32)
     }
 }

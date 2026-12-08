@@ -91,6 +91,11 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // The forest goblin Zanik reacts to (the runner only stages npcs a step talks to).
                 worldNpc("goblin_unarmed_melee_1", GOBLINS)
                 hop(CHURCH, GOBLIN_EDGE)
+                // Diagnostics for the goblin scene (CI 48025555736): each gate of the tour tick.
+                expectVarbit("dttd_zanik_in_cellar", 0)
+                expectVarbit("dttd_tour_edge_warned", 0)
+                expectNpc("dttd_zanik_follower", near = GOBLIN_EDGE, radius = 8)
+                expectNpc("goblin_unarmed_melee_1", near = GOBLINS, radius = 6)
                 standAt(GOBLINS, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_tour_goblins", 1)
                 hop(GOBLINS, SHOP_DOOR)
