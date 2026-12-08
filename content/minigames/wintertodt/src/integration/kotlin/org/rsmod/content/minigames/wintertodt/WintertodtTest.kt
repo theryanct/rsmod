@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.interact.HeldUInteractions
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
@@ -51,7 +52,7 @@ class WintertodtTest {
             player.teleport(SW_BRAZIER.translate(-1, 1))
             val xp = player.statMap.getFineXP(stats.firemaking)
             player.opLoc1(brazier)
-            advanceUntil({ player.statMap.getFineXP(stats.firemaking) > xp }, timeoutTicks = 10)
+            waitFor("brazier lit", 10) { player.statMap.getFineXP(stats.firemaking) > xp }
             assertEquals(3600, player.statMap.getFineXP(stats.firemaking) - xp) // 6 x 60 = 360 xp.
             assertTrue(locExists(SW_BRAZIER, locType("wint_brazier_lit"))) { "brazier not lit" }
         }
@@ -83,7 +84,7 @@ class WintertodtTest {
             player.clearInv()
             player.setVarBit(WintVarBits.reward_pool, 3)
             player.opLoc3(cart) // Big-search: up to 5.
-            advanceUntil({ player.vars[WintVarBits.reward_pool] == 0 }, timeoutTicks = 10)
+            waitFor("cart searched", 10) { player.vars[WintVarBits.reward_pool] == 0 }
             assertTrue(player.inv.count { it != null } > 0) { "no rewards" }
         }
 
@@ -100,6 +101,24 @@ class WintertodtTest {
     }
 
     /** Advances up to [ticks], true once a game message containing [text] is seen (they live one tick). */
+    /**
+     * Advances until [done], else fails with what happened (CI 48108251351: both the brazier and
+     * the cart op timed out with no trace): game messages seen, coords, hp, warmth, inventory.
+     */
+    private fun GameTestScope.waitFor(what: String, ticks: Int, done: () -> Boolean) {
+        val seen = mutableListOf<String>()
+        repeat(ticks) {
+            advance()
+            seen += client.filterIsInstance<MessageGame>().map { it.message }
+            if (done()) return
+        }
+        error(
+            "$what: not after $ticks ticks; messages=$seen at=${player.coords} " +
+                "hp=${player.hitpoints} warmth=${player.vars[WintVarBits.warmth]} " +
+                "pool=${player.vars[WintVarBits.reward_pool]} inv=${player.inv.filterNotNull().map { it.id }}"
+        )
+    }
+
     private fun GameTestScope.advanceSeeing(text: String, ticks: Int): Boolean {
         repeat(ticks) {
             advance()
