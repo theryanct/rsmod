@@ -65,10 +65,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            register(npcTypes, TombNpcs.veliaf, IN_AID_OF_THE_MYREQUE, wants = { state in AT_TEMPLE until COMPLETE }) { talkVeliaf(it) }
+            register(npcTypes, TombNpcs.veliaf, IN_AID_OF_THE_MYREQUE, wants = { state in AT_TEMPLE until COMPLETE }) { talkHideoutVeliaf(it) }
             default(npcTypes, TombNpcs.veliaf) { mes("Veliaf is busy planning.") } // Authored (not Wiki).
         }
-        onOpNpcU(TombNpcs.veliaf, TombObjs.rod_final) { talkVeliaf(it.npc) }
+        onOpNpcU(TombNpcs.veliaf, TombObjs.rod_final) { talkHideoutVeliaf(it.npc) }
         for (hammer in StoreObjs.hammers) onOpLocU(TombLocs.boards, hammer) { removeBoards() }
         onLocOpLabel(locTypes, TombLocs.entrance, "Enter") { enterTomb() }
         onLocOpLabel(locTypes, TombLocs.exit, "Enter") { telejump(OUTSIDE_TOMB) }
@@ -173,7 +173,7 @@ constructor(
 
     /* Veliaf in the new hideout */
 
-    private suspend fun ProtectedAccess.talkVeliaf(npc: Npc) {
+    private suspend fun ProtectedAccess.talkHideoutVeliaf(npc: Npc) {
         when {
             state >= ROD_BLESSED && TombObjs.rod_final in inv -> finish(npc)
             state >= ROD_MADE -> {
