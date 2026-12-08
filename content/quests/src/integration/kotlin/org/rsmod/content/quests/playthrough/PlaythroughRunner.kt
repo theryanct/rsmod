@@ -2140,7 +2140,7 @@ class PlaythroughRunner(
                 deps.npcList
                     .filter { it.coords.level == player.coords.level && it.coords.chebyshevDistance(player.coords) <= 16 }
                     .joinToString { "${it.type.internalName}@${it.coords}" }
-            fail("no live ${step.npc} within ${step.radius} of ${step.near}; player ${player.coords}, npcs within 16: [$around]")
+            fail("no live ${step.npc} within ${step.radius} of ${step.near}; player ${player.coords}, npcs within 16: [$around]; recent messages: ${recentMessages.toList()}")
         }
         if (!step.present && found != null) fail("${describe(found)} is still near ${step.near}")
     }

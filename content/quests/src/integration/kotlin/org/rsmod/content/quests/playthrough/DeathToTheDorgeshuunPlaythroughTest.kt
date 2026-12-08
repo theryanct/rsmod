@@ -121,6 +121,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // reached the shop); a hop from the shop door was one long jump, and the tour's teleport
                 // check sent her home (step 84). Start the hops where the chat ends.
                 standAt(BY_ZANIK, teleport = true)
+                expectNpc("dttd_zanik_follower", near = BY_ZANIK, radius = 6) // bisect: before the hops
                 hop(BY_ZANIK, HAM_TOP)
                 idle(4)
                 expectNpc("dttd_zanik_follower", near = HAM_TOP, radius = 8) // bisect (CI 48083871437 step 91)
