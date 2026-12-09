@@ -111,6 +111,11 @@ constructor(
                 talkIstoria(it, "During Tale of the Righteous")
             }
             default(npcTypes, TotrNpcs.istoria_vis) { talkIstoria(it, "Standard dialogue") }
+            // The multinpc's 3-op form (akd 30-32) talks the same way.
+            register(npcTypes, TotrNpcs.istoria_3op, TALE_OF_THE_RIGHTEOUS, wants = { inQuest() }) {
+                talkIstoria(it, "During Tale of the Righteous")
+            }
+            default(npcTypes, TotrNpcs.istoria_3op) { talkIstoria(it, "Standard dialogue") }
             register(npcTypes, TotrNpcs.pagida, TALE_OF_THE_RIGHTEOUS, wants = { inQuest() }) { talkPagida(it) }
             default(npcTypes, TotrNpcs.pagida) { section(it, pagidaPage, "Standard dialogue") }
         }

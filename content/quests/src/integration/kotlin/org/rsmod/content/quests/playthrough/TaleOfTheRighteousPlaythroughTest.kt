@@ -117,6 +117,11 @@ class TaleOfTheRighteousPlaythroughTest {
                 expectCarrying("coins", 8000)
                 expectCarrying("veos_memoirs_shay_page")
 
+                // Istoria's 3-op form (multinpc akd 30-32) talks like the 2-op one.
+                setVarbit("akd", 30)
+                talk("raidquest_library_historian", at = ISTORIA)
+                expectHeard("Welcome to the Grand Library Historical Archive.")
+
                 // The reward page: in the memoirs, its Shayzien teleport.
                 give("veos_kharedsts_memoirs")
                 useOnHeld("veos_memoirs_shay_page", "veos_kharedsts_memoirs")
