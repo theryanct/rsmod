@@ -26,6 +26,12 @@ required = ["deathrune", "ics_little_amulet_of_catspeak", "twocats_amuletofcatsp
 [[talk]]
 npcs = ["twocats_unferth_bald", "twocats_unferth_shorthair", "twocats_unferth_mediumhair", "twocats_unferth_spikeyhair", "twocats_unferth_longhair"]
 
+# Grading only: the quest is Kotlin (TailOfTwoCats.kt); its start is Unferth's "Starting out".
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Starting out"
+
 [[talk]]
 npcs = ["death_woman_indoors1"]
 
