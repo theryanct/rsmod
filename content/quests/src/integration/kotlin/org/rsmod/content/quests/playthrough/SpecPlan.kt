@@ -19,10 +19,19 @@ internal object SpecPlan {
                 get() = "talk:$npc/${section ?: "-"}" + (option?.let { "/option:$it" } ?: "")
         }
 
-        data class Interact(val loc: String?, val npc: String?, val obj: String?, val op: String?, val use: List<String>) :
+        data class Interact(
+            val loc: String?,
+            val npc: String?,
+            val obj: String?,
+            val op: String?,
+            val use: List<String>,
+            /** The menu option that carries the action (interact [options]); null = none. */
+            val option: String? = null,
+            val section: String? = null,
+        ) :
             Trigger() {
             override val desc: String
-                get() = "interact:" + (loc ?: npc ?: obj ?: "?") + ":" + (op ?: use.firstOrNull()?.let { "use $it" } ?: "?")
+                get() = "interact:" + (loc ?: npc ?: obj ?: "?") + ":" + (op ?: use.firstOrNull()?.let { "use $it" } ?: "?") + (option?.let { "/option:$it" } ?: "")
         }
 
         /** A transition the quest's Kotlin makes with no spec action (`kotlin:<name>`): needs a driver. */
@@ -65,7 +74,11 @@ internal object SpecPlan {
             }
         }
 
-    fun edges(spec: QuestSpec): List<Edge> {
+    /**
+     * [offers] (section, option) -> whether that transcript section can offer the option (null =
+     * no transcript: every option pairs with every rule that has a section).
+     */
+    fun edges(spec: QuestSpec, offers: ((String, String) -> Boolean)? = null): List<Edge> {
         val out = ArrayList<Edge>()
         fun targets(acts: List<String>): List<Pair<Int, String?>> =
             acts.flatMap { a ->
@@ -93,6 +106,7 @@ internal object SpecPlan {
                 // the option and the runner fails "never offered" if this rule's section doesn't.
                 if (rule.section != null) {
                     for ((label, acts) in options) {
+                        if (offers != null && !offers(rule.section!!, label)) continue
                         for ((to, hook) in targets(acts)) out += Edge(null, to, trig(rule, label), rule.whenAll, hook)
                     }
                 }
@@ -103,7 +117,7 @@ internal object SpecPlan {
             addRules(talk.rules, talk.options) { r, opt -> Trigger.Talk(npc, r.section, opt) }
         }
         for (i in spec.interacts) {
-            addRules(i.rules, i.options) { _, _ -> Trigger.Interact(i.loc, i.npc, i.obj, i.op, i.use) }
+            addRules(i.rules, i.options) { r, opt -> Trigger.Interact(i.loc, i.npc, i.obj, i.op, i.use, opt, r.section) }
         }
         for ((name, values) in spec.hookStates) {
             if (!name.startsWith("kotlin:")) continue
