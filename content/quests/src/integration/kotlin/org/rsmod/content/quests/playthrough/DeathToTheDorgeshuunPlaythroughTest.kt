@@ -188,8 +188,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectVarbit("dttd_guard_2_dead", 1)
                 expectNear(NEAR_GUARD_4, 1)
                 // DIAG: talk with no pick (can't fail on the menu), then fail with what tourTick/zanikTour saw.
-                talk("dttd_zanik_follower_ham")
-                server("dttd zanik diag") { error("DTTDDIAG at=${it.coords} uid=${it.uid} log: [${DttdTesting.diag}]") }
+                // DIAG: the hooks mes their DTTDDIAG lines (TELEPORT with Zanik's tile, zanikTour); TRACE prints them.
+                talk("dttd_zanik_follower_ham", options = listOf("Wait here."))
                 standAt(LURE_4_A, teleport = true)
                 standAt(LURE_4_B, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_guard_4_dead", 1)

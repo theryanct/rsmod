@@ -507,7 +507,7 @@ constructor(
         // many ticks old: allow the ground a runner covers in that time (CI 48209147878: the
         // goblin-watch chat held the timer while the player crossed to the shop, 38 tiles).
         if (before != null && teleported(before.first, here, mapClock - before.second)) {
-            DttdTesting.diag += "TELEPORT(before=${before.first}@${before.second} here=$here t=$mapClock state=${player.questState(DTTD)} uid=${player.uid}) " // DIAG: remove
+            mes("DTTDDIAG TELEPORT before=${before.first}@${before.second} here=$here t=$mapClock zanik=${zanik(player)?.coords}") // DIAG: remove
             // Wiki walkthrough: "any teleports will make her return to the basement below the cook".
             sendZanikToCellar()
             mes("Zanik has gone back to the Lumbridge Castle cellar.") // Authored (not Wiki).
@@ -568,7 +568,7 @@ constructor(
     private fun inCastleKeep(c: CoordGrid): Boolean = c.x in 3200..3216 && c.z in 3201..3237
 
     private suspend fun ProtectedAccess.zanikTour(npc: Npc) {
-        DttdTesting.diag += "zanikTour(t=$mapClock at=${player.coords} npc=${npc.coords} state=${player.questState(DTTD)} inStore=${inStoreroom(player.coords)}) " // DIAG: remove
+        mes("DTTDDIAG zanikTour t=$mapClock at=${player.coords} npc=${npc.coords} state=${player.questState(DTTD)} inStore=${inStoreroom(player.coords)}") // DIAG: remove
         if (player.questState(DTTD) == TOLD_MARK || (player.questState(DTTD) == STOREROOM && !inStoreroom(player.coords))) {
             zanikHam(npc)
             return
