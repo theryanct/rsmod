@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
 import org.rsmod.content.skills.smithing.scripts.Cannonballs
 import org.rsmod.content.skills.smithing.scripts.Smithing
@@ -13,8 +14,8 @@ import org.rsmod.map.CoordGrid
 
 /**
  * Quest unlock gates in Smithing (Ryan 12-08: every quest unlock is locked until the quest is done;
- * unlock_probes.py listed both as never refused in a test). Before the quest: refused with the
- * authored line and nothing is made. With the quest done: the product is made.
+ * unlock_probes.py listed these as never refused in a test). Before the quest: refused with the
+ * authored line (the Wiki gives none) and nothing is made. With the quest done: the product is made.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class SmithingQuestGateTest {
@@ -48,12 +49,36 @@ class SmithingQuestGateTest {
                 setLevel("smithing", 13)
                 give("hammer")
                 give("blurite_bar")
+                completeOtherQuest(DORICS_QUEST) // his anvils (gated separately below)
                 standAt(DORIC_STAND, teleport = true)
                 useOnLoc("blurite_bar", "dorics_anvil", near = DORIC_STAND, radius = 6, expectDialogue = true)
                 expectHeard("You need to complete The Knight's Sword to work blurite.")
                 expectCarrying("blurite_bar")
 
                 completeOtherQuest(KNIGHTS_SWORD)
+                useOnLoc("blurite_bar", "dorics_anvil", near = DORIC_STAND, radius = 6)
+                idle(6)
+                expectCarrying("xbows_crossbow_limbs_blurite")
+            }
+        )
+
+    /** Wiki "Doric's Quest" rewards: "The ability to use Doric's anvils" (refusal line authored). */
+    @Test
+    fun GameTestState.`doric's anvils need doric's quest`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, Smithing::class) {
+                questGates(true)
+                setLevel("smithing", 13)
+                give("hammer")
+                give("blurite_bar")
+                completeOtherQuest(KNIGHTS_SWORD)
+                standAt(DORIC_STAND, teleport = true)
+                useOnLoc("blurite_bar", "dorics_anvil", near = DORIC_STAND, radius = 6)
+                expectMessage("You need to complete Doric's Quest to use Doric's anvils.")
+                idle(4)
+                expectCarrying("blurite_bar")
+
+                completeOtherQuest(DORICS_QUEST)
                 useOnLoc("blurite_bar", "dorics_anvil", near = DORIC_STAND, radius = 6)
                 idle(6)
                 expectCarrying("xbows_crossbow_limbs_blurite")

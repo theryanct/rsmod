@@ -13,7 +13,8 @@ import org.rsmod.content.skills.herblore.HerbloreMixes
 /**
  * Quest unlock gate on Sanfew serum (Zogre Flesh Eaters; Ryan 12-08: every quest unlock is locked
  * until the quest is done; unlock_probes.py listed it as never refused in a test). Druidic Ritual is
- * done in setup (Herblore itself needs it). Before Zogre: refused and nothing is mixed. After: mixed.
+ * done in setup (Herblore itself needs it). Before Zogre: refused (authored line, the Wiki gives
+ * none) and nothing is mixed. After: mixed.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class HerbloreZogreGateTest {
