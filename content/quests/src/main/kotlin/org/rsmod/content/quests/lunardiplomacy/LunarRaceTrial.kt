@@ -79,7 +79,7 @@ constructor(
             get() = expertAt.z >= FINISH_Z
     }
 
-    // Transient: a race only lives while you are on the island (a relog wakes you, and the next
+    // transient: a race only lives while you are on the island (a relog wakes you, and the next
     // dream entry resets the trial).
     private val races = WeakHashMap<Player, Race>()
 
