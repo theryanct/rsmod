@@ -81,6 +81,31 @@ class QuestSpecsTest {
         assertTrue("moon_is_full" in error.message.orEmpty()) { error.message.orEmpty() }
     }
 
+    /** [quest.hook_states] is grader/lint metadata (progression check): the loader must accept it. */
+    @Test
+    fun `quest hook_states loads`() {
+        val spec =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [quest.hook_states]
+            fight = [1, "complete"]
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            section = "Talking to Wizard Mizgog"
+            """.trimIndent()
+        assertEquals(2, QuestSpecs.parseText("x", spec).complete)
+    }
+
     @Test
     fun `v4 reads requirements combat and item-on-item interacts`() {
         val spec = QuestSpecs.parseText("x", v4Spec("""obj = "spade"
