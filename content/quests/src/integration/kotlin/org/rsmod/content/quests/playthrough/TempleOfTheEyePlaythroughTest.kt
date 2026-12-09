@@ -73,7 +73,7 @@ class TempleOfTheEyePlaythroughTest {
             }
         )
 
-    /** Requirement (B2-25): 10 Runecraft + Enter the Abyss, no Rune Mysteries: only "No." offered. */
+    /** Requirement (B2-25): 10 Runecraft + Enter the Abyss, no Rune Mysteries: "Yes." is hidden, so the lone "No." runs (the real refusal). */
     @Test
     fun GameTestState.`temple of the eye needs rune mysteries`() =
         runPlaythrough(
@@ -81,7 +81,7 @@ class TempleOfTheEyePlaythroughTest {
                 strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 setLevel("runecrafting", 10)
                 completeOtherQuest(ENTER_THE_ABYSS)
-                talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = listOf(WIZARD_IN_AL_KHARID, "No."))
+                talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = listOf(WIZARD_IN_AL_KHARID))
                 expectState(0)
                 expectNotCarrying("tote_amulet")
             }
