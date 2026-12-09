@@ -141,6 +141,13 @@ class CabinFeverSpecPlaythroughTest {
             expectNotCarrying("fever_cannon_prod")
             expectNotCarrying("fever_fuse")
             expectNear(CoordGrid(3677, 2949, 1), radius = 2, walkable = true)
+
+            // Wiki reward: "10,000 coins (only if you speak to Bill Teach after the quest)": Bill
+            // in
+            // The Other Inn, Mos Le'Harmless.
+            standAt(OTHER_INN, teleport = true)
+            talk("fever_harmless_teach", at = HARMLESS_BILL)
+            expectCarrying("coins", 10000)
         }
 
     private fun PlaythroughBuilder.ladderDown(top: CoordGrid) =
@@ -196,6 +203,8 @@ class CabinFeverSpecPlaythroughTest {
     }
 
     private companion object {
+        val OTHER_INN = CoordGrid(3667, 2980, 0)
+        val HARMLESS_BILL = CoordGrid(3668, 2981, 0)
         var diagBefore = ""
         val GANGPLANK = CoordGrid(3710, 3496, 0)
         val PORT_BILL = CoordGrid(3714, 3496, 1)
