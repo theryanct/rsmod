@@ -366,7 +366,12 @@ constructor(
 
         /** Off the island's platform, a step towards the island's middle. */
         val island: CoordGrid
-            get() = toward(islandPlatform, CENTRE, away = true)
+            get() =
+                when (this) {
+                    // Away from the centre is inside his 2x2 Dream tree (1769,5112): land west.
+                    Trees -> CoordGrid(1767, 5112, 2) // Authored (not Wiki).
+                    else -> toward(islandPlatform, CENTRE, away = true)
+                }
 
         fun done(access: ProtectedAccess): Boolean =
             when (this) {
