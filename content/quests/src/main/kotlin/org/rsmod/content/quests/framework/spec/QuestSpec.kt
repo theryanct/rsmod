@@ -68,7 +68,7 @@ public data class QuestSpec(
      */
     public data class ItemSource(val kind: String, val target: String?, val op: String?, val at: List<Int>?) {
         public companion object {
-            private val RE = Regex("""^(shop|drop|spawn|locker|supply):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$""")
+            private val RE = Regex("""^(shop|drop|spawn|locker|supply|make):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$""")
 
             public fun parse(obj: String, text: String): ItemSource {
                 val m = RE.find(text.trim()) ?: throw QuestSpecException("item_sources.$obj: bad source '$text'")
@@ -87,6 +87,9 @@ public data class QuestSpec(
                     // A Wiki {{Quest details}} "items required" item the player brings in (rule 2):
                     // granted when missing and logged as setup, not a gap. Never for in-quest items.
                     "supply" -> need(rawTarget.isEmpty() && at == null && op.isEmpty(), "is plain supply: (Quest details item)")
+                    // v5 extension 4: made in the backpack, <used> on <target> (the spec's [[interact]]
+                    // obj/use rule gives it); SpecPlayer sources both, then plays the use.
+                    "make" -> need(Regex("""^\w+>\w+$""").matches(rawTarget) && at == null && op.isEmpty(), "needs make:<used>><target> (two obj names)")
                 }
                 return ItemSource(kind, rawTarget.ifEmpty { null }, op.ifEmpty { if (kind == "locker") "Search" else null }, at)
             }
