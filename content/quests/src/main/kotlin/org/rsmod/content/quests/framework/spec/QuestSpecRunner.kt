@@ -130,6 +130,7 @@ constructor(
         spec.requirements.quests.forEach { questDef(it) }
         spec.requirements.skills.forEach { stat(it.stat) }
         spec.spawns.forEach { npc(it.npc) }
+        spec.rewards.choice.forEach { obj(it.obj) }
         for (hand in spec.handIns) {
             for (item in hand.items) {
                 obj(item.obj)
