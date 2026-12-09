@@ -10,6 +10,7 @@ import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.poison.applyPoison
 import org.rsmod.api.player.poison.isPoisoned
 import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.type.loc.UnpackedLocType
@@ -63,6 +64,24 @@ class PohPoolTest {
             assertTrue(player.vars[varbits.spellbook] == 0) { "book ${player.vars[varbits.spellbook]}" }
         }
 
+    /** Unlock gate (Ryan 12-08): the ancient altar refuses until Desert Treasure is complete. */
+    @Test
+    fun GameTestState.`ancient altar needs desert treasure`() =
+        runGameTest(PohFurniture::class) {
+            allocZoneCollision(TILE)
+            player.teleport(TILE)
+            advance(ticks = 1)
+            val dt = cacheTypes.varbits.types.values.first { it.internalName == "deserttreasure" }
+            val altar = placeMapLoc(TILE.translate(1, 0), loc("poh_altar_ancient"))
+            player.opLoc1(altar)
+            advance(ticks = 4)
+            assertTrue(player.vars[varbits.spellbook] == 0) { "refused: book ${player.vars[varbits.spellbook]}" }
+            VarPlayerIntMapSetter.set(player, dt, 15)
+            player.opLoc1(altar)
+            advance(ticks = 4)
+            assertTrue(player.vars[varbits.spellbook] == ANCIENTS) { "allowed: book ${player.vars[varbits.spellbook]}" }
+        }
+
     private fun GameTestScope.drain() {
         allocZoneCollision(TILE)
         player.teleport(TILE)
@@ -89,6 +108,7 @@ class PohPoolTest {
     private companion object {
         const val SPECIAL_FULL = 1000
         const val ARCEUUS = 3
+        const val ANCIENTS = 1
         val TILE = CoordGrid(0, 50, 50, 10, 10)
     }
 }
