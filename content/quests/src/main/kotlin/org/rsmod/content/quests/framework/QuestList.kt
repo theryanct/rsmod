@@ -41,6 +41,7 @@ import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.ENAKHRAS
 import org.rsmod.content.quests.enchantedkey.EnchantedKey.Companion.ENCHANTED_KEY
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
+import org.rsmod.content.quests.eyesofglouphrie.EyesOfGlouphrie.Companion.EYES_OF_GLOUPHRIE
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
@@ -193,6 +194,7 @@ public object BuiltQuests {
             ENCHANTED_KEY,
             ENTER_THE_ABYSS,
             ERNEST,
+            EYES_OF_GLOUPHRIE,
             FAIRYTALE_I,
             FAIRYTALE_II,
             FAMILY_CREST,
