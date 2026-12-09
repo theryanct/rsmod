@@ -1,13 +1,9 @@
-@file:OptIn(InternalApi::class)
-
 package org.rsmod.content.other.xplamps
 
 import jakarta.inject.Inject
-import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
@@ -91,24 +87,19 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
         if (invTotal(inv, lamp.obj) == 0) return
         val level = statBase(stat)
         if (level < lamp.minLevel) {
-            mes(
-                "You need at least level ${lamp.minLevel} ${skill.label} to use this lamp."
-            ) // Authored (not Wiki).
+            mes("You need at least level ${lamp.minLevel} ${skill.label} to use this lamp.") // Authored (not Wiki).
             return
         }
         val xp = lamp.xp(level)
         invDel(inv, lamp.obj)
-        // Exactly the lamp's xp: statAdvance(rate = 1.0) still takes per-skill defaults (Prayer
-        // 10x),
-        // which granted 10,000 for a "You gain 1,000" Demon Slayer lamp. Lamps also roll no pet.
-        PlayerSkillXP.internalAddXP(player, stat, xp, rate = 1.0)
+        statAdvance(stat, xp, rate = 1.0, globalRate = 1.0)
         val amount = if (xp % 1.0 == 0.0) "%,d".format(xp.toInt()) else "%,.1f".format(xp)
         mes("You gain $amount ${skill.label} experience.")
     }
 
     /**
-     * A lamp / book: its obj, the minimum base level, the allowed skills (bits of enum 81, the mask
-     * the client reads from `if2`) and xp for the chosen skill at base [level].
+     * A lamp / book: its obj, the minimum base level, the allowed skills (bits of enum 81, the
+     * mask the client reads from `if2`) and xp for the chosen skill at base [level].
      */
     private class Lamp(
         val obj: ObjType,
@@ -152,11 +143,9 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 Lamp(LampObjs.diary_hard_lamp, minLevel = 50) { 15_000.0 },
                 // Karamja Easy's own lamp (Wiki "Karamja Diary"): 1,000 XP in any skill.
                 Lamp(LampObjs.atjun_easy_lamp) { 1_000.0 },
-                // Karamja Medium's own lamp (Wiki "Karamja Diary"): 5,000 XP in a skill of level
-                // 30+.
+                // Karamja Medium's own lamp (Wiki "Karamja Diary"): 5,000 XP in a skill of level 30+.
                 Lamp(LampObjs.atjun_med_lamp, minLevel = 30) { 5_000.0 },
-                // Karamja Hard's own lamp (Wiki "Karamja Diary"): 10,000 XP in a skill of level
-                // 40+.
+                // Karamja Hard's own lamp (Wiki "Karamja Diary"): 10,000 XP in a skill of level 40+.
                 Lamp(LampObjs.atjun_hard_lamp, minLevel = 40) { 10_000.0 },
                 // Antique lamp (elite): every diary's elite reward, 50,000 XP, skill 70+ (Wiki).
                 Lamp(LampObjs.diary_elite_lamp, minLevel = 70) { 50_000.0 },
@@ -254,10 +243,7 @@ internal object LampObjs : ObjReferences() {
 }
 
 internal object LampVarps : VarpReferences() {
-    /**
-     * Generic interface varps: `xpreward` reads the minimum level from if1, the skill mask from
-     * if2.
-     */
+    /** Generic interface varps: `xpreward` reads the minimum level from if1, the skill mask from if2. */
     val if1 = find("if1")
     val if2 = find("if2")
 }
