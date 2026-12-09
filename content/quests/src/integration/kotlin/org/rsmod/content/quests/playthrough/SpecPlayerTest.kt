@@ -19,13 +19,34 @@ import org.rsmod.map.CoordGrid
 /** SpecPlayer M1: plays a spec through the real runner and reports gaps (checker's format). */
 @Execution(ExecutionMode.SAME_THREAD)
 class SpecPlayerTest {
+    /**
+     * The first full spec play (manager 12-09): the four beads come from killing imps (the spec's
+     * [item_sources], the real drop table, no placed stand-in), so there is no gap left. M5 item 4:
+     * the journal shown matches the spec's pins at every checked point (state 1 with the beads =
+     * step 2, then the complete page).
+     */
     @Test
-    fun GameTestState.`imp catcher plays to complete with the beads as its only gap (granted until M2)`() {
+    fun GameTestState.`imp catcher plays to complete with no gaps and the journal its pins say`() {
         val report = playSpec("imp_catcher", IMP_CATCHER, ImpCatcher::class)
-        val kinds = report.rows.filter { it.isGap }.map { it.kind }.toSet()
-        assertEquals(setOf("grant"), kinds, "${report.summary}\n${SpecPlayer.tsv(report).joinToString("\n")}")
+        val tsv = "${report.summary}\n${SpecPlayer.tsv(report).joinToString("\n")}"
+        assertEquals(emptySet<String>(), report.rows.filter { it.isGap }.map { it.kind }.toSet(), tsv)
         assertTrue(" reached=2 " in report.summary && " walked=2 " in report.summary, report.summary)
-        assertTrue(" verdict=GAPS" in report.summary, report.summary)
+        assertTrue(" verdict=FULL" in report.summary, report.summary)
+        val journal = report.rows.filter { it.kind == "journal" }
+        assertTrue(journal.isNotEmpty(), tsv)
+        assertTrue(journal.none { it.trigger == "mismatch" }, tsv)
+        assertTrue(journal.any { it.trigger == "ok" && "step 2" in it.detail }, tsv)
+    }
+
+    /** M5 item 4: the journal file parse (stage pins, current text) and SPECJOURNAL lines -> rows. */
+    @Test
+    fun `journal file steps and journal rows parse`() {
+        val book = checkNotNull(SpecJournalCheck.JournalFile.load("quest_impcatcher"))
+        assertEquals(listOf(1, 1), book.steps.map { it.stage })
+        assertTrue("return them to Wizard Mizgog" in book.steps[1].current, book.steps[1].current)
+        val rows = SpecPlayer.journalRows(listOf("SPECJOURNAL\t1->2\tok\tstate 1: step 2", "PLAYTHROUGH other"))
+        assertEquals(listOf(SpecPlayer.Row("journal", "1->2", "ok", "state 1: step 2")), rows)
+        assertFalse(rows.single().isGap)
     }
 
     /** M5 prep: a talk-wide option pairs only with rules whose transcript section offers it. */

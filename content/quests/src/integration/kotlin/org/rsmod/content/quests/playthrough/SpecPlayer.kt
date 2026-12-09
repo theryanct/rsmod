@@ -92,9 +92,12 @@ internal object SpecPlayer {
             val first = builder.steps.size + 1
             // The item a use-interact uses is needed too (sourced, else a logged grant).
             val used = (edge.trigger as? SpecPlan.Trigger.Interact)?.use.orEmpty().take(1)
-            for (obj in (SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns) + used).distinct()) {
+            val needs = (SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns) + used).distinct()
+            for (obj in needs) {
                 addSource(builder, spec, obj, label, edge.trigger.desc, rows)
             }
+            // M5 item 4: carrying the items can change the journal within a stage (Imp Catcher step 2).
+            if (needs.isNotEmpty()) journalCheck(builder, spec, "$label (items)")
             val driverKey = HookDrivers.keyOf(edge)
             val driver = driverKey?.let { HookDrivers.find(spec.key, it) }
             if (driverKey != null && driver == null && edge.hook != null) {
@@ -138,6 +141,7 @@ internal object SpecPlayer {
                 rows += Row("info", label, edge.trigger.desc, "HookDriver $driverKey")
             }
             builder.expectState(edge.to)
+            journalCheck(builder, spec, label)
             edgeSteps += first..builder.steps.size
         }
         if (path.isNotEmpty() && cutAt == null) builder.snapshot("end", rewardStats(spec), rewardObjs(spec))
@@ -153,6 +157,18 @@ internal object SpecPlayer {
         val shift = start.size
         return Built(spec, path, start + steps, edgeSteps.map { (it.first + shift)..(it.last + shift) }, rows, cutAt)
     }
+
+    /** M5 item 4 (report-only): the journal shown vs the spec's pins; never fails the step. */
+    private fun journalCheck(builder: PlaythroughBuilder, spec: QuestSpec, label: String) {
+        builder.server("journal check: $label", keepModal = true) { p -> PlaythroughMode.lines += SpecJournalCheck.line(p, spec, label) }
+    }
+
+    /** `SPECJOURNAL` lines the run logged -> TSV `journal` rows (not a gap kind). */
+    fun journalRows(lines: List<String>): List<Row> =
+        lines.filter { it.startsWith(SpecJournalCheck.PREFIX + "\t") }.map { l ->
+            val (_, label, verdict, detail) = (l.split('\t') + listOf("", "", "", "")).take(4)
+            Row("journal", label, verdict, detail)
+        }
 
     /** M4 (b): each `[specplayer] pins` var set before the run; every pin is a TSV `pin` row. */
     private fun stagePins(builder: PlaythroughBuilder, spec: QuestSpec, rows: MutableList<Row>) {
@@ -308,6 +324,7 @@ internal object SpecPlayer {
             // Every grant is a TSV row (manager 12-09): a declared supply is setup info, any other a grant gap.
             rows += Row(if ("SUPPLY:" in detail) "setup" else "grant", edge, trig, "granted $detail")
         }
+        rows += journalRows(lines)
         val failed = failure?.let { failedSteps(it) }.orEmpty()
         var reached = 0
         var walked = 0

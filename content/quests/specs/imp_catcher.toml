@@ -35,6 +35,12 @@ white_bead = "drop:imp@3073,3250,0"
 when = ["state=1", "carries_all:beads"]
 step = 2
 
+# Without all four beads it is step 1 ("I need to collect some items by killing Imps"): both steps
+# are pinned to stage 1, so with no rule the journal showed step 2 at state 1 (SpecPlayer journal check 12-09).
+[[journal]]
+when = ["state=1"]
+step = 1
+
 [[talk]]
 npcs = ["wizard_mizgog_quest", "wizard_mizgog_post"]
 # Using a bead on him runs the same conversation (OSRS takes it either way).
