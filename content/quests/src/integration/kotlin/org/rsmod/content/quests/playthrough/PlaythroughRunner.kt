@@ -856,6 +856,34 @@ class PlaythroughRunner(
     }
 
     /** Strict mode: [coords]'s zones hold the real map before anything is spawned / placed there. */
+    /** Copies the real locs (strict: + collision, via the walker) of the zones around step.at. */
+    private fun preloadZone(step: PlaythroughStep.PreloadZone) {
+        val w = walker
+        if (w != null) {
+            w.loadAround(step.at, step.radius)
+            log("step $stepIndex", "${step.desc}: loaded (strict walker)")
+            return
+        }
+        val locs = mapLocs ?: fail("[SETUP] preloadZone needs the booted server's real map (loc registry)")
+        var placed = 0
+        val r = step.radius
+        val lvl = step.at.level
+        for (zx in ((step.at.x - r) shr 3)..((step.at.x + r) shr 3)) {
+            for (zz in ((step.at.z - r) shr 3)..((step.at.z + r) shr 3)) {
+                val base = CoordGrid(zx shl 3, zz shl 3, lvl)
+                val key = ZoneKey.fromAbsolute(base.x, base.z, lvl)
+                val present = scope.findLocs(base).map { it.coords to it.layer }.toHashSet()
+                for (loc in locs.findAll(key)) {
+                    if (!present.add(loc.coords to loc.layer)) continue
+                    val type = scope.locTypes.types[loc.id] ?: continue
+                    scope.placeMapLoc(loc.coords, type, loc.shape, loc.angle)
+                    placed++
+                }
+            }
+        }
+        log("step $stepIndex", "${step.desc}: placed $placed locs")
+    }
+
     private fun prepareZone(coords: CoordGrid) {
         walker?.loadAround(coords, STRICT_ZONE_RADIUS)
         scope.allocZoneCollision(coords)
@@ -1246,6 +1274,9 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
             is PlaythroughStep.TimedRun,
+            is PlaythroughStep.WorldNpc,
+            is PlaythroughStep.PreloadZone,
+            is PlaythroughStep.Snapshot,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
         }
@@ -1275,6 +1306,26 @@ class PlaythroughRunner(
     private fun execute(step: PlaythroughStep) {
         when (step) {
             is PlaythroughStep.Give -> give(step)
+            is PlaythroughStep.GrantIfMissing -> {
+                val type = objType(step.obj)
+                val held = player.inv.count(type) + player.worn.count(type)
+                if (held < step.count) {
+                    give(PlaythroughStep.Give(step.obj, step.count - held))
+                    log("step $stepIndex SPECGRANT", "${step.obj} x${step.count - held}: ${step.why}")
+                }
+            }
+            is PlaythroughStep.Snapshot -> {
+                val values = LinkedHashMap<String, Double>()
+                for (stat in step.stats) {
+                    val type = deps.statTypes.types[PlaythroughNames.stat(stat)] ?: fail("no stat type '$stat'")
+                    values["xp:$stat"] = player.statMap.getXP(type).toDouble()
+                }
+                for (obj in step.objs) {
+                    val type = objType(obj)
+                    values["obj:$obj"] = (player.inv.count(type) + player.worn.count(type)).toDouble()
+                }
+                PlaythroughMode.snapshots[step.label] = values
+            }
             is PlaythroughStep.PickUp -> pickUp(step)
             is PlaythroughStep.NpcOp -> npcOp(step)
             is PlaythroughStep.Interrupt -> interrupt(step)
@@ -1302,6 +1353,7 @@ class PlaythroughRunner(
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
+            is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
             is PlaythroughStep.Idle -> {
                 // Keep the game messages an idle step sees (a background action's own, e.g. a
                 // chop loop) for later failure messages: they only live one tick.
@@ -1317,6 +1369,7 @@ class PlaythroughRunner(
                 timedRun = if (step.on) step.reason else null
                 log("step $stepIndex", step.desc)
             }
+            is PlaythroughStep.PreloadZone -> preloadZone(step)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
             is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
             is PlaythroughStep.ClearPins -> scope.random.clearQueued()
@@ -1495,7 +1548,7 @@ class PlaythroughRunner(
         val type = deps.varBitTypes.types[id] ?: fail("no varbit type '${step.varbit}'")
         val actual = player.vars[type]
         if (actual != step.value) {
-            fail("expected varbit ${step.varbit} = ${step.value}, found $actual")
+            fail("expected varbit ${step.varbit} = ${step.value}, found $actual; at ${player.coords}; recent messages: ${recentMessages.toList()}")
         }
     }
 
@@ -2222,7 +2275,14 @@ class PlaythroughRunner(
 
     private fun expectNpc(step: PlaythroughStep.ExpectNpc) {
         val found = spawnedNear(step.npc, step.near, step.radius)
-        if (step.present && found == null) fail("no live ${step.npc} within ${step.radius} of ${step.near}")
+        if (step.present && found == null) {
+            // What IS around (a follower that went missing after a relog, CI 48104549006 step 77).
+            val around =
+                deps.npcList
+                    .filter { it.coords.level == player.coords.level && it.coords.chebyshevDistance(player.coords) <= 16 }
+                    .joinToString { "${it.type.internalName}@${it.coords}" }
+            fail("no live ${step.npc} within ${step.radius} of ${step.near}; player ${player.coords}, npcs within 16: [$around]; recent messages: ${recentMessages.toList()}")
+        }
         if (!step.present && found != null) fail("${describe(found)} is still near ${step.near}")
     }
 
@@ -3002,6 +3062,13 @@ class PlaythroughRunner(
      * [scripted]: the quest spawns it; staged at [at] / next to the player, unchecked. [lenient]
      * (dialogue walks): staged with a WARN instead of failing.
      */
+    /** Spawns [step]'s world npc without moving the player (npcFor approaches it: a jump scripts see). */
+    private fun stageWorldNpc(step: PlaythroughStep.WorldNpc) {
+        if (spawned[step.npc]?.takeIf { deps.npcList[it.slotId] === it } == null) {
+            spawned[step.npc] = spawnFor(step.npc, step.at, scripted = false, lenient = false)
+        }
+    }
+
     private fun npcFor(
         name: String,
         at: CoordGrid?,

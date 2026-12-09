@@ -1,0 +1,21 @@
+# Generated from the OSRS Wiki page "Transcript:Johanhus_Ulsbrecht" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Johanhus Ulsbrecht	Welcome [brother/sister/friend]... to our organisation... Ours is a fight for humanity in all its shapes and forms... and to rid mankind of the monsters that exist in our world.
+1	option	What kind of organisation is this?
+2	line	Player	What kind of organisation is this?
+2	line	Johanhus Ulsbrecht	We're a proactive organisation working towards the cessation of monsters in normal civilised human society. There seems to be no backbone in this land so we're stepping up to the challenge.
+2	line	Player	Hmm, how do you propose to do that? I mean, I see people everyday killing goblins around here!
+2	line	Johanhus Ulsbrecht	We're mobilising people and we're starting our own society...cleaning out the caves once inhabited by these foul creatures and defending them so that they can never again shelter sub human species.
+2	line	Player	That sounds kind of strange, but hey it's your choice.
+2	action	other
+1	option	Who are you and what do you do here?
+2	line	Player	Who are you and what do you do here?
+2	line	Johanhus Ulsbrecht	My name is Johanhus and I lead these glorious people on a courageous mission called, 'Humans against Monsters', we mean to make this land free of monsters so we can all live in peace.
+2	action	other
+1	option	Ok, thanks.
+2	line	Player	Okay, thanks.
+2	action	end
+0	section	Using the book of 'H.A.M' on him during Zogre Flesh Eaters
+1	line	Player	Hey, I've found this, do you know anything about it?
+1	line	Johanhus Ulsbrecht	Yes, in fact I do. I wrote many essays for this book, it was a great seller, many people are stirred by the words and feelings in such a tome.
+1	action	end

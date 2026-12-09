@@ -115,6 +115,17 @@ refusal section when they fail (`refuse = "<section>"` on `[requirements]`).
 Named obj sets, used by the `*_all` / `*_any` predicates and `take_all`:
 `beads = ["red_bead", "yellow_bead", "black_bead", "white_bead"]`.
 
+## `[item_sources]` (v5 extension, 2026-12-09; SpecPlayer only)
+
+Where a player gets a quest item, for the self-playing runner (the game never reads it):
+`red_bead = "drop:imp@3100,3250,0"` (kill it there, pick the drop up), `bucket = "spawn:3225,3290,0"`
+(a ground spawn), `egg = "locker:chickencoop/Take@3230,3298,0"` (a loc op; `/<op>` defaults to
+Search), `pot = "shop:generalshopkeeper1"` (not walkable yet: granted), `rope = "supply:"` (a Wiki
+{{Quest details}} "items required" item the player brings in: granted when missing, logged as a
+`setup` row; anything obtained DURING the quest needs a real shop/drop/spawn/locker source). An item a guard needs
+(`carries*`, `handing:`, `can_hand_in:`) with no source and no `[[drops]]` row is granted when
+missing and reported as a `grant` gap (the grader warns `item_source`).
+
 ## `[[journal]]`
 
 The journal text comes from `framework/journals/<list_row>.journal` (already generated). These rows
@@ -230,3 +241,5 @@ so give the real one).
   `can_hand_in`, `handing`; actions `add_var`, `hand_in`; `[rewards] choice` (documentation). `[[hand_ins]]` (per-item marks, `per_talk`, last /
   another / then) and `[[external]]` (documentation). Deferred: loc swaps (use `hook:`),
   take-all-of-obj, per-section options, `followers.lost_section`.
+- 5 (2026-12-09, extension, devops): additive. `[item_sources]` (obj -> shop/drop/spawn/locker),
+  read by SpecPlayer only; loader + speclint (`item_source`) + grader warn (`item_source`) + loader test.

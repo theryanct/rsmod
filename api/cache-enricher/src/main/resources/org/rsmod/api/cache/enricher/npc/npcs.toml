@@ -20212,14 +20212,23 @@ examine = 'What could be worse than an angry, undead fremennik?'
 [[config]]
 npc = 'dttd_zanik_marked'
 examine = 'She has a mark on her head.'
+attack_anim = 6001
+death_anim = 6003
+defend_anim = 6002
 
 [[config]]
 npc = 'dttd_zanik_follower'
 examine = 'An eager cave goblin on her first trip to the surface.'
+attack_anim = 6001
+death_anim = 6003
+defend_anim = 6002
 
 [[config]]
 npc = 'dttd_zanik_follower_ham'
 examine = "Hopefully she'll pass as a short, hunched HAM member."
+attack_anim = 6001
+death_anim = 6003
+defend_anim = 6002
 
 [[config]]
 npc = 'dttd_zanik_follower_jumping_into_crate'
@@ -20228,6 +20237,9 @@ examine = 'An eager cave goblin on her first trip to the surface.'
 [[config]]
 npc = 'dttd_zanik_follower_showdown'
 examine = 'A goblin fighting for her city.'
+attack_anim = 6001
+death_anim = 6003
+defend_anim = 6002
 
 [[config]]
 npc = 'dttd_delivery_dwarf_there'

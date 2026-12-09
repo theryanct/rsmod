@@ -131,6 +131,14 @@ class Landmines(Tmp):
     def rules(self, r):
         return {f["rule"] for f in r["findings"]}
 
+    def test_item_sources(self):
+        base = open(IMP, encoding="utf-8").read()
+        good = base + '\n[item_sources]\nred_bead = "drop:imp@3100,3250,0"\nwhite_bead = "spawn:3225,3290,0"\n'
+        self.assertNotIn("item_source", self.rules(self.lint(good)))
+        for bad in ('"drop:imp"', '"chest:x"', '"locker:sack"', '"spawn:imp"'):
+            r = self.lint(base + f'\n[item_sources]\nred_bead = {bad}\n')
+            self.assertIn("item_source", self.rules(r), bad)
+
     def test_built_quests(self):
         self.assertIn("built_quests", self.rules(self.lint(built_quests=set())))
         self.assertNotIn("built_quests", self.rules(self.lint()))
