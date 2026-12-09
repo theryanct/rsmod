@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.anothersliceofham
 
 import jakarta.inject.Inject
+import org.rsmod.annotations.InternalApi
 import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.hit.queueHit
@@ -62,6 +63,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * does nothing) until the ancient mace's special hits him; untying Zanik mid-fight gets you hit.
  * Tiles the Wiki doesn't give are authored and marked.
  */
+// launchLenient: the kill callbacks run outside any script, so they start one for the owner.
+@OptIn(InternalApi::class)
 @Singleton
 class AshHooks
 @Inject
