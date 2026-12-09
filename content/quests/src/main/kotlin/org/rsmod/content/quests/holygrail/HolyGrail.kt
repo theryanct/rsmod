@@ -125,6 +125,8 @@ constructor(
                     runQuestSection(it, dialogue, title)
                 }
             }
+            // The Fisher Realm's unhappy peasant (Wiki transcript "Peasant").
+            default(npcTypes, HgNpcs.peasant) { runQuestSection(it, dialogue, "Peasant") }
             register(npcTypes, HgNpcs.fisherman, HOLY_GRAIL, wants = { state >= PRIEST }) {
                 runQuestSection(it, dialogue, "Talking to the Fisherman")
             }
@@ -470,6 +472,7 @@ internal object HgNpcs : NpcReferences() {
     val priest = find("high_priest_of_entrana")
     val galahad = find("brother_galahad")
     val fisherman = find("grail_fisherman")
+    val peasant = find("unhappy_peasant")
     val fisher_king = find("fisher_king")
     val maiden = find("grail_maiden")
     val titan = find("black_knight_titan")

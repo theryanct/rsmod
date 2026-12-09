@@ -72,6 +72,9 @@ class HolyGrailPlaythroughTest {
                 kill("black_knight_titan", at = CoordGrid(2778, 4722, 0), scripted = true)
                 // OSRS writes no state for the Titan (the kill lasts this visit only).
                 expectState(HolyGrail.PRIEST)
+                // The realm's unhappy peasant (Wiki transcript "Peasant").
+                talk("unhappy_peasant", at = coords("0_43_73_13_50"))
+                expectHeard("Woe is me! Our crops are all failing")
                 // 6: the Fisher King, inside the castle; both talks (Grail, health): 4 -> 8.
                 talk(
                     "fisher_king",

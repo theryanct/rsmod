@@ -47,6 +47,12 @@ class CreatureOfFenkenstrainPlaythroughTest {
                 // Dr Fenkenstrain: Yes., Braindead, Grave-digging.
                 talk("fenk_fenkenstrain_model", at = FENK, options = listOf("Yes.", "Braindead", "Grave-digging"))
                 expectState(CreatureOfFenkenstrain.HIRED)
+                // Wiki transcript: a zombie head won't do ("It's still moving!").
+                give("zombie_head")
+                useOnNpc("zombie_head", "fenk_fenkenstrain_model")
+                expectHeard("I can't use that head!")
+                expectCarrying("zombie_head")
+                expectState(CreatureOfFenkenstrain.HIRED)
                 relog()
 
                 // Upstairs: the two bookcases, then the star amulet.
