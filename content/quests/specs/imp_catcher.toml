@@ -2,6 +2,8 @@
 # Wiki: Wizard Mizgog wants his red, yellow, black and white beads back; all four are handed in
 # together (the transcript has no partial hand-in).
 
+schema_version = 1
+
 [quest]
 key = "imp_catcher"
 name = "Imp Catcher"

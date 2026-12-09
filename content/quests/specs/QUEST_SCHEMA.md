@@ -1,5 +1,9 @@
 # Quest spec format
 
+**schema_version = 1.** Every spec starts with `schema_version = 1`; the loader rejects other
+versions. Stream A (world) owns this file: changes are versioned here (see Changelog) and
+announced to the manager.
+
 One TOML file per quest in `content/quests/specs/<key>.toml`. `QuestSpecEngine` (content/quests
 `framework/spec`) runs every spec over the existing framework: `QuestDef`, `QuestTalk`,
 `QuestDialogue` sections, `JournalStages`, `QuestRewards` and the `blocks/*` (HandIns, TempSpawns,
@@ -132,3 +136,7 @@ so give the real one).
 - No instances: Wiki instances become static areas, as with bosses.
 - One spec per quest. A quest that needs new systems (a minigame, a transport) builds them as
   their own module and calls them through `hook:` names; the spec stays declarative.
+
+## Changelog
+
+- 1 (2026-12-08): first version.
