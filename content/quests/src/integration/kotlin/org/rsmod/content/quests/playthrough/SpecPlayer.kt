@@ -26,6 +26,8 @@ import org.rsmod.plugin.scripts.PluginScript
 internal object SpecPlayer {
     /** How deep a make: chain may source its inputs (lit lantern <- unlit <- lens + lantern). */
     private const val MAKE_DEPTH = 4
+    /** Menus [exitPath] walks at most (Lunar's suit menu is 3 deep). */
+    private const val EXIT_MENUS = 6
 
     /** Coins granted (as a SUPPLY setup row) before a walked shop buy. */
     const val SHOP_COINS: Int = 10_000
@@ -75,6 +77,28 @@ internal object SpecPlayer {
         return find(nodes, emptyList())
     }
 
+    /**
+     * The menu labels that walk [section] to its end when the spec names no option (its `then` runs
+     * after the talk: Lunar's suit menu Next, Next, Exit). Per menu: an option that ends the chat
+     * (`action end`), else the first that doesn't loop back (`previous*`, `above`) and isn't Prev.
+     */
+    fun exitPath(dialogue: QuestDialogue?, section: String?): List<String> {
+        var nodes = section?.let { dialogue?.peek(it) } ?: return emptyList()
+        val path = ArrayList<String>()
+        fun direct(o: QuestDialogue.Node.Option) = o.children.filterIsInstance<QuestDialogue.Node.Action>().map { it.tag }
+        while (path.size < EXIT_MENUS) {
+            val opts = nodes.filterIsInstance<QuestDialogue.Node.Option>()
+            if (opts.isEmpty()) break
+            val pick =
+                opts.firstOrNull { "end" in direct(it) }
+                    ?: opts.firstOrNull { o -> direct(o).none { it.startsWith("previous") || it == "above" } && !o.label.trim().lowercase().let { it == "prev" || it == "previous" || it == "back" } }
+                    ?: break
+            path += pick.label
+            nodes = pick.children
+        }
+        return path
+    }
+
     fun build(spec: QuestSpec, registered: Boolean, dialogue: QuestDialogue? = null): Built {
         SpecHookDrivers.ensure()
         val locAt = runCatching { org.rsmod.content.quests.playthrough.spec.SpecPlaythrough.test(spec.key).locAt }.getOrDefault(emptyMap())
@@ -101,7 +125,7 @@ internal object SpecPlayer {
             val used = (edge.trigger as? SpecPlan.Trigger.Interact)?.use.orEmpty().take(1)
             val needs = (SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns) + used).distinct()
             for (obj in needs) {
-                addSource(builder, spec, obj, label, edge.trigger.desc, rows, made = made)
+                addSource(builder, spec, obj, label, edge.trigger.desc, rows, made = made, locAt = locAt)
             }
             // M5 item 4: carrying the items can change the journal within a stage (Imp Catcher step 2).
             if (needs.isNotEmpty()) journalCheck(builder, spec, "$label (items)")
@@ -118,7 +142,7 @@ internal object SpecPlayer {
                                 ?: listOf(o).also {
                                     rows += Row("info", label, t.desc, "option '$o' not found under section '${t.section}' in the transcript; picking it directly")
                                 }
-                        }.orEmpty()
+                        } ?: exitPath(dialogue, t.section).also { if (it.isNotEmpty()) rows += Row("info", label, t.desc, "walks the menus out: $it") }
                     // A hook option that completes the quest (Roving Elves' bow/shield pick): close right
                     // after it; the menus after it lead on to the next quest (Mourning's End Part I).
                     val closeAt = if (edge.hook != null && edge.to == spec.complete && t.option != null) CloseAt.AfterPages(0) else null
@@ -254,7 +278,7 @@ internal object SpecPlayer {
      * location), walked for real; else a runtime grant-if-missing (a `grant` gap only when the
      * player really lacks it then: an item an earlier dialogue gave counts as carried).
      */
-    private fun addSource(builder: PlaythroughBuilder, spec: QuestSpec, obj: String, label: String, trig: String, rows: MutableList<Row>, depth: Int = 0, made: MutableSet<String> = HashSet()) {
+    private fun addSource(builder: PlaythroughBuilder, spec: QuestSpec, obj: String, label: String, trig: String, rows: MutableList<Row>, depth: Int = 0, made: MutableSet<String> = HashSet(), locAt: Map<String, CoordGrid> = emptyMap()) {
         val src = spec.itemSources[obj]
         when {
             src?.kind == "spawn" -> {
@@ -272,14 +296,28 @@ internal object SpecPlayer {
                 rows += Row("info", label, trig, "source locker:${src.target}/${src.op} at ${src.at}")
             }
             src?.kind == "supply" -> builder.grantIfMissing(obj, why = "SUPPLY: Quest details item the player brings")
-            // v5 ext 4: made in the backpack, <used> on <target> (both sourced first; 4 deep at most).
+            // v5 ext 4: made in the backpack, <used> on <target> (both sourced first; 4 deep at most); ext 5: on a loc.
             // Made once a run: the lit lantern is kept for the next symbol (its inputs are gone by then).
             src?.kind == "make" && obj in made -> rows += Row("info", label, trig, "source make:$obj already made this run")
             src?.kind == "make" && depth < MAKE_DEPTH -> {
                 made += obj
                 val (used, target) = src.target!!.split('>')
-                addSource(builder, spec, used, label, trig, rows, depth + 1, made)
-                addSource(builder, spec, target, label, trig, rows, depth + 1, made)
+                // v5 ext 5: <used> may be a loc ([[interact]] loc=<used> use=[<target>]): <target>
+                // is used on it at its [test].loc_at tile (a sink, an altar).
+                val onLoc = spec.interacts.any { it.loc == used && target in it.use }
+                if (onLoc) {
+                    addSource(builder, spec, target, label, trig, rows, depth + 1, made, locAt)
+                    val at = locAt[used]
+                    if (at == null) {
+                        builder.grantIfMissing(obj, why = "make:$used>$target: loc $used has no [test].loc_at tile")
+                    } else {
+                        builder.useOnLoc(target, used, near = at)
+                        rows += Row("info", label, trig, "source make:$target on loc $used at $at")
+                    }
+                    return
+                }
+                addSource(builder, spec, used, label, trig, rows, depth + 1, made, locAt)
+                addSource(builder, spec, target, label, trig, rows, depth + 1, made, locAt)
                 builder.useOnHeld(used, target)
                 rows += Row("info", label, trig, "source make:$used on $target")
             }

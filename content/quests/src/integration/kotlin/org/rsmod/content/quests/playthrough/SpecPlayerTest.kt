@@ -62,6 +62,15 @@ class SpecPlayerTest {
         assertTrue(path.isEmpty() || path.first().second.to != 30, "path no longer jumps 0->30: $path")
     }
 
+    /** 12-09: a talk whose spec names no option walks the transcript's menus to the end (Lunar's suit menu). */
+    @Test
+    fun `exit path walks the suit menu out`() {
+        val spec = QuestSpecs.load("lunar_diplomacy")
+        val d = org.rsmod.content.quests.framework.QuestDialogue.load(org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy::class.java, spec.dialogue)
+        assertEquals(listOf("Next", "Next", "Exit"), SpecPlayer.exitPath(d, "Talking to the Oneiromancer while holding the Lunar staff"))
+        assertEquals(emptyList<String>(), SpecPlayer.exitPath(d, "no such section"))
+    }
+
     /** M5 prep: a loc interact with no tile finds the nearest real loc around the player. */
     @Test
     fun GameTestState.`a loc near the player is located`() {
