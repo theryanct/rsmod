@@ -530,6 +530,16 @@ sealed class PlaythroughStep {
             get() = if (on) "timed run start ($reason): no auto-relog" else "timed run end ($reason)"
     }
 
+    /**
+     * Loads the real map locs (and collision) of every zone within [radius] tiles of [at] into
+     * the test world before the next step, so a step can op a loc in a zone the player hasn't
+     * walked into yet (instead of priming it with a dummy op). See [PlaythroughBuilder.preloadZone].
+     */
+    class PreloadZone(val at: CoordGrid, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "preload zone locs around $at (radius $radius)"
+    }
+
     class RelogHere(val restart: Boolean) : PlaythroughStep() {
         override val desc: String
             get() = if (restart) "relog here (server restart)" else "relog here"
@@ -1048,6 +1058,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.TimedRun(true, reason)
         block()
         steps += PlaythroughStep.TimedRun(false, reason)
+    }
+
+    /** Loads the real locs of the zones around [at] (test-only; replaces dummy-op priming). */
+    fun preloadZone(at: CoordGrid, radius: Int = 8) {
+        steps += PlaythroughStep.PreloadZone(at, radius)
     }
 
     /** [op] on the closest quest-spawned [npc], standing at its tile + ([dx], [dz]) first. */
