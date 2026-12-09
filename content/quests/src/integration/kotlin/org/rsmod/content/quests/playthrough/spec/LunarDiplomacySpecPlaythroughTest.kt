@@ -23,6 +23,7 @@ import org.rsmod.content.quests.playthrough.LunarDreamTestScript
 import org.rsmod.content.quests.playthrough.PlaythroughBuilder
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
+import org.rsmod.content.skills.runecraft.Runecraft
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
 
@@ -51,6 +52,7 @@ class LunarDiplomacySpecPlaythroughTest {
             LunarDiplomacy::class,
             SpadeDig::class,
             LunarDreamTestScript::class,
+            Runecraft::class, // the astral altar (refused before the quest, crafts after)
         ) { spec ->
             // Wiki: logging out in the dream wakes you by the brazier.
             expectLoginRelocation(
