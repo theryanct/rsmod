@@ -11321,6 +11321,11 @@ coords = '0_57_54_29_39'
 npc = 'fever_harmless_teach'
 coords = '0_57_46_20_37'
 
+# Bill Teach (the Adventurous at Mos Le'Harmless' east pier: Wiki; the lift back, CabinFeverHooks)
+[[spawn]]
+npc = 'fever_harmless_port_ship_teach'
+coords = '1_57_46_28_6'
+
 # Ghost sailor
 [[spawn]]
 npc = 'ahoy_ghost_sailor'

@@ -536,3 +536,31 @@
 1	line	Bill Teach	Sure ye can. Here.
 1	action	(The player is awarded 10,000 coins.)
 1	action	end
+# Transcript:Bill Teach (Wiki), after Cabin Fever: the lift and the inn line.
+0	section	Talking to Bill Teach on the Adventurous after the quest
+1	line	Bill Teach	I suppose ye'll be wantin' a lift while yer here, right [lad/lass/kid]?
+1	select	Select an Option
+1	option	Cap'n, I lost that book you gave me.
+2	line	Player	Cap'n, I lost that book you gave me.
+2	line	Bill Teach	Ye'll notice I'm not fallin' to the floor in shock right now. Look, if I gives ye another copy will ye keep a better eye on it?
+2	line	Player	Aye Cap'n!
+2	line	Bill Teach	Then here, have this other copy I dug up.
+2	action	(The player receives a Book o' Piracy.)
+2	action	end
+1	option	Yes Cap'n, I'd like a lift.
+2	line	Player	Yes Cap'n, I'd like a lift. If you aren't busy.
+2	cond	If the player is at Port Phasmatys:
+3	line	Bill Teach	No, I should be gettin' back anyway. Come on [lad/lass/kid], let's be off.
+3	action	(The player is transported to Mos Le'Harmless.)
+3	action	end
+2	cond	If the player is at Mos Le'Harmless:
+3	line	Bill Teach	Nothin' I won't put on hold. Come on [lad/lass/kid], let's be off.
+3	action	(The player is transported to Port Phasmatys.)
+3	action	end
+1	option	No thanks, Cap'n.
+2	line	Player	No thanks, Cap'n.
+2	line	Bill Teach	Well, come see me if ye ever do.
+2	action	end
+0	section	Talking to Bill Teach in The Green Ghost after the quest
+1	line	Bill Teach	If yer after a lift go to the ship and I'll take ye where ye want to go.
+1	action	end

@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.cabinfever
 
+// HOOK-owned npcs: fever_harmless_port_ship_teach (Talk-to + Travel: the lift after the quest)
 // HOOK-owned locs (one op handler per id; the spec binds none of these):
 //   fever_gangplank, fever_gangplank_exit            boarding / leaving the Adventurous in Port
 // Phasmatys
@@ -39,14 +40,18 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.npc.NpcType
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
@@ -85,6 +90,7 @@ constructor(
     private val spawns: TempSpawns,
     private val objRepo: ObjRepository,
     private val launcher: ProtectedAccessLauncher,
+    private val npcTypes: NpcTypeList,
 ) {
     private val dialogue: QuestDialogue by lazy {
         QuestDialogue.load(CabinFeverHooks::class.java, DIALOGUE)
@@ -109,6 +115,10 @@ constructor(
     fun ScriptContext.bindScenes(quest: QuestDef) {
         this@CabinFeverHooks.quest = quest
         onPlayerLogin { login(player) }
+        // After the quest: Bill's lift between Port Phasmatys and Mos Le'Harmless (Transcript:Bill
+        // Teach; the port ship's multinpc shows this form from 140, the Mos ship spawns it).
+        onNpcOpLabel(npcTypes, FeverNpcs.harmless_port_ship_teach, "Talk-to") { talkLift(it) }
+        onNpcOpLabel(npcTypes, FeverNpcs.harmless_port_ship_teach, "Travel") { travel() }
 
         onOpLoc1(FeverLocs.gangplank) { board() }
         onOpLoc1(FeverLocs.gangplank_exit) {
@@ -671,6 +681,54 @@ constructor(
         telejump(HARMLESS_DECK)
     }
 
+    // --- After the quest: the lift ------------------------------------------------------------
+
+    private fun ProtectedAccess.atPort(): Boolean = player.coords.z >= PORT_MIN_Z
+
+    private suspend fun ProtectedAccess.talkLift(npc: Npc) {
+        var go = false
+        runQuestSection(
+            npc,
+            dialogue,
+            "Talking to Bill Teach on the Adventurous after the quest",
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player is at Port Phasmatys:" to { atPort() },
+                        "If the player is at Mos Le'Harmless:" to { !atPort() },
+                    ),
+                actions =
+                    mapOf(
+                        "(The player receives a Book o' Piracy.)" to
+                            {
+                                invAdd(inv, FeverObjs.piracy_book)
+                            },
+                        "(The player is transported to Mos Le'Harmless.)" to { go = true },
+                        "(The player is transported to Port Phasmatys.)" to { go = true },
+                    ),
+                visibility = mapOf("Cap'n, I lost that book you gave me." to { !ownsBook() }),
+            ),
+        )
+        if (go) travel()
+    }
+
+    private fun ProtectedAccess.ownsBook(): Boolean =
+        invTotal(inv, FeverObjs.piracy_book) > 0 ||
+            invTotal(worn, FeverObjs.piracy_book) > 0 ||
+            invTotal(bank, FeverObjs.piracy_book) > 0
+
+    /** Wiki: Port Phasmatys <-> Mos Le'Harmless on the Adventurous; Travel skips the talk. */
+    private fun ProtectedAccess.travel() {
+        if (!player.isQuestComplete(quest)) return
+        if (atPort()) {
+            spawns.despawn(player, PORT_BILL_KEY)
+            telejump(HARMLESS_DECK)
+        } else {
+            telejump(PORT_DECK)
+            spawnPortBill()
+        }
+    }
+
     private fun onBattleShips(c: CoordGrid): Boolean = c.x in 1810..1830 && c.z in 4820..4842
 
     private fun pirateKey(i: Int): String = "fever_pirate_$i"
@@ -739,6 +797,8 @@ constructor(
         private val ENEMY_MAST_TOP = CoordGrid(1823, 4834, 2) // Quest Helper net 1823,4834.
         private val ENEMY_ROPE_SPOT = CoordGrid(1822, 4827, 1) // Quest Helper.
         private val TINDERBOX_SPOT = CoordGrid(1814, 4825, 0) // Quest Helper.
+        /** Port Phasmatys is north of z 3200; Mos Le'Harmless is south of it. */
+        private const val PORT_MIN_Z = 3200
         private val HARMLESS_DECK =
             CoordGrid(3677, 2949, 1) // Authored: Bill's ship at Mos Le'Harmless (ladder 3678,2948).
 
@@ -759,6 +819,7 @@ constructor(
 
 internal object FeverNpcs : NpcReferences() {
     val port_ship_teach = find("fever_port_ship_teach")
+    val harmless_port_ship_teach = find("fever_harmless_port_ship_teach")
     val quest_ship_teach = find("fever_quest_ship_teach")
     val cutscene_mama = find("fever_cutscene_mama_la_fiette")
     val pirates =
@@ -795,6 +856,7 @@ internal object FeverLocs : LocReferences() {
 internal object FeverObjs : ObjReferences() {
     val rope = find("rope")
     val spare_rope = find("fever_rope")
+    val piracy_book = find("fever_piracy_book")
     val ropes = listOf(rope, spare_rope)
     val tinderbox = find("tinderbox")
     val tinderbox_spawn = find("fever_tinderbox")

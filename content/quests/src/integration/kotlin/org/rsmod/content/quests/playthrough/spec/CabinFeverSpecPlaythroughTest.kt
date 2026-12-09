@@ -178,7 +178,7 @@ class CabinFeverSpecPlaythroughTest {
             // Wiki: the ship keeps its supplies; you arrive at Mos Le'Harmless (a walkable tile).
             expectNotCarrying("fever_cannon_prod")
             expectNotCarrying("fever_fuse")
-            expectNear(CoordGrid(3677, 2949, 1), radius = 2, walkable = true)
+            expectNear(HARMLESS_DECK, radius = 2, walkable = true)
 
             // Wiki reward: "10,000 coins (only if you speak to Bill Teach after the quest)": Bill
             // in
@@ -186,6 +186,18 @@ class CabinFeverSpecPlaythroughTest {
             standAt(OTHER_INN, teleport = true)
             talk("fever_harmless_teach", at = HARMLESS_BILL)
             expectCarrying("coins", 10000)
+
+            // Wiki unlock: Bill's lift. Travel from his ship at Mos Le'Harmless to Port Phasmatys,
+            // then talk to him there for a lift back: you land on the island.
+            standAt(HARMLESS_DECK, teleport = true)
+            npcOp("fever_harmless_port_ship_teach", "Travel", at = MOS_BILL)
+            expectNear(PORT_DECK, radius = 2, walkable = true)
+            talk(
+                "fever_port_ship_teach",
+                at = PORT_BILL,
+                options = listOf("Yes Cap'n, I'd like a lift."),
+            )
+            expectNear(HARMLESS_DECK, radius = 2, walkable = true)
         }
 
     private fun PlaythroughBuilder.ladderDown(top: CoordGrid) =
@@ -249,6 +261,9 @@ class CabinFeverSpecPlaythroughTest {
     }
 
     private companion object {
+        val HARMLESS_DECK = CoordGrid(3677, 2949, 1)
+        val PORT_DECK = CoordGrid(3713, 3496, 1)
+        val MOS_BILL = CoordGrid(3676, 2950, 1)
         val REWARD_STATS = listOf(stats.crafting, stats.smithing, stats.agility)
         val GUN_LOCKER = CoordGrid(1816, 4833, 0) // Quest Helper take1Fuse
         val TINDERBOX_SPOT = CoordGrid(1814, 4825, 0)

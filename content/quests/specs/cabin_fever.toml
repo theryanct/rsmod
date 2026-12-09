@@ -62,6 +62,10 @@ section = "Speaking to Bill Teach on the ship"
 when = ["state=20"]
 section = "Talking to Bill Teach again before setting sail"
 
+[[talk.rules]]
+when = ["complete"]
+section = "Talking to Bill Teach in The Green Ghost after the quest"  # Transcript:Bill Teach
+
 [talk.conditions]
 # The start rule checks [requirements] before the section, so "If the player does not have all
 # quest requirements:" stays unmapped (false).
@@ -189,7 +193,7 @@ section = "Choosing the Return-Home option"
 
 # Bill Teach after the quest (Mos Le'Harmless): the 10,000 coins share of the loot, once.
 [[talk]]
-npcs = ["fever_harmless_teach", "fever_harmless_port_ship_teach"]
+npcs = ["fever_harmless_teach"]  # the ship form (lift) is CabinFeverHooks
 
 [[talk.rules]]
 when = ["complete", "not_flag:fever_gold"]
