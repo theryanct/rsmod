@@ -15850,18 +15850,30 @@ examine = "A pirate-banker. You don't see one of those everyday!"
 [[config]]
 npc = 'dream_inadequacy'
 examine = 'Are you good enough to fight?'
+attack_anim = 6318
+defend_anim = 6324
+death_anim = 6322
 
 [[config]]
 npc = 'dream_everlasting'
 examine = 'Can you endure long enough?'
+attack_anim = 6345
+defend_anim = 6346
+death_anim = 6347
 
 [[config]]
 npc = 'dream_untouchable'
 examine = 'Can you bring yourself to hurt another?'
+attack_anim = 6329
+defend_anim = 6330
+death_anim = 6331
 
 [[config]]
 npc = 'dream_illusive'
 examine = "What if you don't know how to win?"
+attack_anim = 6342
+defend_anim = 6340
+death_anim = 6349
 
 [[config]]
 npc = 'dream_razorbeast'

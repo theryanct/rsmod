@@ -3600,6 +3600,12 @@ class PlaythroughRunner(
             lines += "modals: ${player.ui.modals.values}"
             lines += "inventory: " + PlaythroughTrace.invDelta(traceInv, invCounts())
             traceKill?.let { lines += "kill: $it" }
+            // Collect-all (skilling 12-09): an action failure ends the run before the final
+            // collected throw, so the expect misses gathered so far ride along here.
+            if (collected.isNotEmpty()) {
+                lines += "earlier expect failures (collect-all, ${collected.size}):"
+                collected.forEach { lines += "  - " + it.lineSequence().first() }
+            }
             lines.joinToString("") { "\n  TRACE $it" }
         }.getOrElse { "\n  TRACE unavailable: $it" }
 

@@ -107,6 +107,7 @@ class XericsTalismanScript @Inject constructor(private val diaries: AchievementD
     }
 
     private suspend fun ProtectedAccess.teleport(dest: JewelleryDest, worn: Boolean) {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         if (dest === HONOUR) {
             mes("You haven't unlocked this teleport yet.") // Authored (not Wiki).
             return

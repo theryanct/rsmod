@@ -1,0 +1,990 @@
+# Generated from the OSRS Wiki page "Transcript:Dream Mentor" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+1	box	This guy seems a little down on his luck. Do you want to help him?
+1	select	Start the Dream Mentor quest?
+1	option	Yes.
+2	box	Torn clothes, covered in bruises and cuts... This man must have been down here a long time.
+2	box	He seems to have a pulse.
+2	box	And he's definitely breathing, although very weakly.
+2	box	Let's have a closer inspection of this man.
+2	box	The following screen will show you the man's stats. You can find out more information by clicking on the stat names. His stats will need improving to the bar markers to progress.
+2	action	end
+1	option	No.
+2	box	As you turn away, you feel a pang of guilt. Shouldn't you help this poor fellow?
+2	action	end
+0	section	After closing the interface
+1	box	You can access this interface any time by selecting the 'Inspect' option on the man.
+1	action	end
+0	section	Talking to the fallen man
+1	box	No good. He still seems to be critically wounded. You had better improve his stats.
+1	action	end
+0	section	Recovery
+0	section	Health
+0	section	Using inedible items on him
+1	box	You can only use edible food on him.
+0	section	Using edible items on him
+1	box	You manage to feed him. He seems to like it.
+1	action	end
+0	section	Feeding him something he recently ate
+1	box	The man rejects the food. It seems he would rather some variety.
+1	action	end
+0	section	Waking up
+1	line	Player	Hello?
+1	line	Fallen Man	Uuummmpf...
+1	line	Player	Can you hear me?
+1	line	Fallen Man	Owww... paaaain.
+1	line	Player	Don't move, don't move!
+1	line	Player	You'll be okay. You'll be fine.
+1	line	Fallen Man	Help me.
+1	line	Player	I will, just stay still.
+1	action	end
+0	section	Spirit
+0	section	Checkpoint reached
+1	line	Player	Can you hear me?
+1	line	Fallen Man	Just about.
+1	action	Continues below with a random conversation
+0	section	Possible conversations
+1	action	Various possible conversations can happen depending on his spirit level. Name changes from Fallen Man to Cyrisus after learning his name.
+1	select	Select an Option
+1	option	Just don't worry.
+2	line	Player	Just don't worry.
+2	line	Fallen Man	You think things will turn out okay?
+2	line	Player	Well...
+2	select	Select an Option
+2	option	Of course.
+3	line	Player	Of course.
+3	line	Fallen Man	Oh thanks, I feel a bit better now.
+2	option	Well, probably not, to be honest.
+3	line	Player	Well, probably not, to be honest.
+3	line	Fallen Man	I thought so. I'm doomed!
+3	action	end
+1	option	I'm going to have to go soon.
+2	line	Player	I'm going to have to go soon.
+2	line	Fallen Man	Oh no, please don't leave me alone!
+2	line	Player	Sorry, I have work to do.
+2	line	Fallen Man	I don't think I will survive much longer.
+2	action	end
+1	option	It's quite dark down here.
+2	line	Player	It's quite dark down here.
+2	line	Fallen Man	I hadn't noticed. Who knows what danger lurks in the shadows. I'm so scared.
+2	action	end
+1	option	I wonder what monster carved this cave out?
+2	line	Player	I wonder what monster carved this cave out?
+2	line	Fallen Man	Monster? What monster?
+2	line	Player	Oh, erm, never mind.
+1	select	Select an Option
+1	option	Did you hear that noise?
+2	line	Player	Did you hear that noise?
+2	line	Fallen Man	What!
+2	line	Player	I thought I heard something...
+2	line	Fallen Man	Oh no, they're coming to get us!
+2	line	Player	No, it's okay. I must have been imagining things.
+2	action	end
+1	option	You're looking better now.
+2	line	Player	You're looking better now.
+2	line	Fallen Man	You're lying. I look dreadful.
+2	line	Player	No, honest.
+2	line	Fallen Man	Really? In what way?
+2	select	Select an Option
+2	option	You don't look dead any more, for a start.
+3	line	Player	You don't look dead any more, for a start.
+3	line	Fallen Man	Well it's a start, I suppose. Doesn't sound too promising.
+3	action	end
+2	option	Well, you look and sound more lively.
+3	line	Player	Well, you look and sound more lively.
+3	line	Fallen Man	That's promising. Perhaps I will make it out of here.
+3	action	end
+1	option	How long have you been down here?
+2	line	Player	How long have you been down here?
+2	line	Fallen Man	I don't know, probably days. I just can't remember.
+2	line	Player	That's quite terrible.
+2	line	Fallen Man	I know.
+2	action	end
+1	option	This place gives me the creeps!
+2	line	Player	This place gives me the creeps!
+2	line	Fallen Man	Me too. I'm so scared. Please don't leave me.
+2	line	Player	I'm afraid I shall have to soon.
+2	line	Fallen Man	Oh no.
+2	action	end
+1	select	Select an Option
+1	option	Feeling positive?
+2	line	Player	Feeling positive?
+2	line	Fallen Man	Not really.
+2	line	Player	Oh.
+2	action	end
+1	option	Are you looking forward to getting out?
+2	line	Player	Are you looking forward to getting out?
+2	line	Fallen Man	Definitely. A good wash, fresh clothes, a nice meal.
+2	select	Select an Option
+2	option	Just take it a step at a time.
+3	line	Player	Just take it a step at a time.
+3	line	Fallen Man	Sorry, I was getting a bit over-excited there, I think.
+3	action	end
+2	option	That's the spirit!
+3	line	Player	That's the spirit!
+4	line	Fallen Man	Thank you, your help really is appreciated.
+3	action	end
+1	option	Why do you look so sad?
+2	line	Player	Why do you look so sad?
+2	line	Fallen Man	Wouldn't you if you were about to die?
+2	line	Player	I imagine so.
+2	action	end
+1	option	Cheer up, it may never happen!
+2	line	Player	Cheer up, it may never happen!
+2	line	Fallen Man	True, I may never get out of here.
+2	line	Player	Always so negative. It's not good for you!
+2	action	end
+1	select	Select an Option
+1	option	Those are some deep cuts on your legs.
+2	line	Player	Those are some deep cuts on your legs.
+2	line	Fallen Man	Cuts? I hadn't noticed. Where?
+2	line	Player	There, just above your shin.
+2	line	Fallen Man	Oh no, oh no, oh no.
+2	line	Player	Stop panicking!
+2	line	Fallen Man	Easy for you to say!
+2	action	end
+1	option	I think I feel a bit ill.
+2	line	Player	I think I feel a bit ill.
+2	line	Fallen Man	Ill? You can't feel ill, I'm depending on you!
+2	line	Player	I can't help being ill.
+2	line	Fallen Man	Oh dear.
+2	action	end
+1	option	You seem like a nice guy.
+2	line	Player	You seem like a nice guy.
+2	line	Fallen Man	Ah, thanks. That's a really nice thing to say.
+2	select	Select an Option
+2	option	I thought I had better say it before it's too late.
+3	line	Player	I thought I had better say it before it's too late.
+3	line	Fallen Man	Oh, I see. I understand.
+3	action	end
+2	option	Just being honest.
+3	line	Player	Just being honest.
+3	line	Fallen Man	Thank you. Right back at ya!
+3	action	end
+1	option	I can't believe how many suqahs are on this island.
+2	line	Player	I can't believe how many suqahs are on this island.
+2	line	Fallen Man	You're right. I really should never have come to this island.
+2	line	Player	Perhaps you're right.
+2	action	end
+1	select	Select an Option
+1	option	Don't you think you should give up being an adventurer?
+2	line	Player	Don't you think you should give up being an adventurer?
+2	line	Fallen Man	What makes you say that?
+2	line	Player	Well, erm... you know.
+2	line	Fallen Man	No, what?
+2	line	Player	You don't seem to be doing too well at the moment.
+2	line	Fallen Man	Thanks for the support, friend.
+2	action	end
+1	option	When we get out of here I'll buy you a drink!
+2	line	Player	When we get out of here I'll buy you a drink!
+2	line	Fallen Man	Really?
+2	line	Player	Naturally.
+2	line	Fallen Man	That's nice, what kind?
+2	option	Whatever and wherever you want - my treat.
+3	line	Player	Whatever and wherever you want - my treat.
+3	line	Fallen Man	That's really appreciated. Thank you.
+3	action	end
+2	option	Something cheap. Although it's my pleasure, helping you is costing me.
+3	line	Player	Something cheap. Although it's my pleasure, helping you is costing me.
+3	line	Fallen Man	Okay. Fair enough.
+3	action	end
+1	option	Hope you don't mind me saying, but you smell a bit.
+2	line	Player	Hope you don't mind me saying, but you smell a bit.
+2	line	Fallen Man	I'm sorry.
+2	line	Player	It's okay.
+2	line	Fallen Man	No it's not, this is so embarrassing.
+2	action	end
+1	option	It'll be a while before we get out.
+2	line	Player	It'll be a while before we get out.
+2	line	Fallen Man	Oh no. I don't think I can stand much more.
+2	line	Player	Well you have to. You just have to.
+2	line	Fallen Man	Air. I wish I could breathe fresh air.
+2	action	end
+1	select	Select an Option
+1	option	I'm very impressed you managed to get into this cave.
+2	line	Player	I'm very impressed you managed to get into this cave.
+2	line	Fallen Man	I must admit it was hard to crawl this far.
+2	select	Select an Option
+2	option	Did you not want to give up?
+3	line	Player	Did you not want to give up?
+3	line	Fallen Man	I suppose at times I did.
+3	line	Player	I thought so.
+3	action	end
+2	option	I would have given up personally.
+3	line	Player	I would have given up personally.
+3	line	Fallen Man	Really? I was determined to survive.
+3	line	Player	That's good!
+3	action	end
+1	option	Congratulations on not dying!
+2	line	Player	Congratulations on not dying!
+2	line	Fallen Man	Oh. Erm. Thanks.
+2	action	end
+1	option	Good job you didn't find more suqah down here.
+2	line	Player	Good job you didn't find more suqah down here.
+2	line	Fallen Man	I suppose so. But now that I think about it, I don't know why there are none down here.
+2	action	end
+1	option	I wonder why nothing lives down here.
+2	line	Player	I wonder why nothing lives down here.
+2	line	Fallen Man	I haven't really thought about it.
+2	line	Player	It's probably not very easy to survive down here.
+2	line	Fallen Man	Good point.
+2	action	end
+1	select	Select an Option
+1	option	I trust you usually look smarter.
+2	line	Player	I trust you usually look smarter.
+2	line	Fallen Man	Yes, I am a bit scruffy at the moment.
+2	line	Player	Just a bit.
+2	line	Fallen Man	Sorry.
+2	line	Player	Not to worry.
+2	action	end
+1	option	It's a bit damp in here.
+2	line	Player	It's a bit damp in here.
+2	line	Fallen Man	Is it? I suppose so. Why do you say that?
+2	line	Player	Just concerned that it will make your condition worse.
+2	line	Fallen Man	It wouldn't surprise me. I don't seem to be having much luck recently.
+2	action	end
+1	option	Spider!
+2	line	Player	Spider!
+2	line	Fallen Man	Arrghh! Where?
+2	line	Player	Just kidding.
+2	line	Fallen Man	Oh, you scared me to death.
+2	action	end
+1	option	You'll survive this easily.
+2	line	Player	You'll survive this easily.
+2	line	Fallen Man	I'm not so sure.
+2	line	Player	Come on. Think positive!
+2	line	Fallen Man	What's the point?
+2	select	Select an Option
+2	option	Think of all the places you can visit when you get out!
+3	line	Player	Think of all the places you can visit when you get out!
+3	line	Fallen Man	That's true.
+3	line	Player	Such possibilities and adventures!
+3	line	Fallen Man	Yes. I can't wait!
+3	action	end
+2	option	Because otherwise you'll fail.
+3	line	Player	Because otherwise you'll fail.
+3	line	Fallen Man	Failure...
+3	line	Player	Yes. So you must think positive.
+3	line	Fallen Man	I'll try, maybe when I feel a bit stronger.
+3	action	end
+1	select	Select an Option
+1	option	I had better be going now.
+2	line	Player	I had better be going now.
+2	line	Fallen Man	Oh no please don't go.
+2	line	Player	Why?
+2	line	Fallen Man	Please.
+2	line	Player	But why?
+2	line	Fallen Man	I... I... need you to help me.
+2	action	end
+1	option	What are you going to do when you get out of here?
+2	line	Player	What are you going to do when you get out of here?
+2	line	Fallen Man	Well I don't know. What should I do?
+2	select	Select an Option
+2	option	That's up to you. You could travel with me!
+3	line	Player	That's up to you. You could travel with me!
+3	line	Fallen Man	You'd do that for me? That sounds marvellous! I will look forward to it.
+3	action	end
+2	option	If I were you I'd stay indoors.
+3	line	Player	If I were you I'd stay indoors.
+3	line	Fallen Man	You have a good point there.
+3	action	end
+1	option	Any chance you could pay me for this?
+2	line	Player	Any chance you could pay me for this?
+2	line	Fallen Man	Perhaps. Oh, but I don't think I have any money left on me.
+2	line	Player	Shame.
+2	action	end
+1	option	It's very cold down here.
+2	line	Player	It's very cold down here.
+2	line	Fallen Man	Yes. Could you perhaps give me a blanket?
+2	line	Player	No, sorry. I don't have any on me.
+2	line	Fallen Man	I'll probably be okay. Thanks, though.
+2	action	end
+1	select	Select an Option
+1	option	It's a good thing you have me to look after you.
+2	line	Player	It's a good thing you have me to look after you.
+2	line	Fallen Man	That is true.
+2	select	Select an Option
+2	option	I rule!
+3	line	Player	I rule!
+3	line	Fallen Man	You ought to be careful with that attitude.
+3	line	Player	No, I don't have to worry about anything because I'm the best!
+3	line	Fallen Man	We'll see.
+3	action	end
+2	option	Not that I'm bragging or anything.
+3	line	Player	Not that I'm bragging or anything.
+3	line	Fallen Man	That's okay. I think you deserve it a bit for saving my life.
+3	action	end
+1	option	What would you do if I wasn't here?
+2	line	Player	What would you do if I wasn't here?
+2	line	Fallen Man	Probably be dead I suppose.
+2	action	end
+1	option	Quite the coincidence that I found you!
+2	line	Player	Quite the coincidence that I found you!
+2	line	Fallen Man	Yes, I think I've been very lucky.
+2	line	Player	That you have.
+2	action	end
+1	option	So you don't know how long you've been down here?
+2	line	Player	So you don't know how long you've been down here?
+2	line	Fallen Man	No. Could have been days. I don't remember much after stumbling down the ladder: just crawling.
+2	line	Player	That's quite scary.
+2	line	Fallen Man	I know.
+2	action	end
+1	select	Select an Option
+1	option	Not long now and you'll be back on your feet!
+2	line	Player	Not long now and you'll be back on your feet!
+2	line	Fallen Man	Oh, my friend, you really think so?
+2	line	Player	That kind of depends.
+2	line	Fallen Man	On what?
+2	select	Select an Option
+2	option	On whether we have to amputate your legs or not.
+3	line	Player	On whether we have to amputate your legs or not.
+3	line	Fallen Man	Amputate! You can't be serious?
+3	line	Player	Ooops, erm, no I'm sure it won't come to that.
+3	line	Fallen Man	Oh no. Why can't I die peacefully?
+3	action	end
+2	option	On whether you mind me helping you further.
+3	line	Player	On whether you mind me helping you further.
+3	line	Fallen Man	I'm so glad to have your help. I would never turn it down!
+3	line	Player	I am glad.
+3	action	end
+1	option	Do you think there is anyone else down here?
+2	line	Player	Do you think there is anyone else down here?
+2	line	Fallen Man	Depends on what the person is like.
+2	line	Player	Hmm, hopefully someone nice.
+2	line	Fallen Man	Oh I do hope so!
+2	action	end
+1	option	You've got quite the collection of bruises there!
+2	line	Player	You've got quite the collection of bruises there!
+2	line	Fallen Man	I know. It hurts to move.
+2	line	Player	They will mend in time.
+2	line	Fallen Man	Time is something I don't have much of.
+2	action	end
+1	option	Since when did you only have one leg?
+2	line	Player	Since when did you only have one leg?
+2	line	Fallen Man	One leg! What the?
+2	line	Player	Hahaha.
+2	line	Player	Just kidding.
+2	line	Fallen Man	So mean.
+2	action	end
+1	select	Select an Option
+1	option	You look like I feel.
+2	line	Player	You look like I feel.
+2	line	Fallen Man	And how do you feel?
+2	line	Player	Pretty tired and dirty to be honest.
+2	line	Fallen Man	Okay, I understand.
+2	action	end
+1	option	I'm tired, I think I'll take a nap.
+2	line	Player	I'm tired, I think I'll take a nap.
+2	line	Fallen Man	Now?
+2	line	Player	Why not?
+2	line	Fallen Man	Oh, no reason. Just thought you would help me out.
+2	action	end
+1	option	Do you think this cave is stable?
+2	line	Player	Do you think this cave is stable?
+2	line	Fallen Man	I'm not too sure. What do you think?
+2	line	Player	I don't know, hence why I asked you.
+2	line	Fallen Man	Oh. I hope it's safe.
+2	action	end
+1	option	You're sounding much better.
+2	line	Player	You're sounding much better.
+2	line	Fallen Man	My voice, you mean?
+2	line	Player	Yes, much more positive. Which is great.
+2	line	Fallen Man	Thanks.
+2	select	Select an Option
+2	option	But you probably want to sort out the bad breath.
+3	line	Player	But you probably want to sort out the bad breath.
+3	line	Fallen Man	Oh, sorry.
+3	line	Player	I'll let you off. But just this once.
+3	action	end
+2	option	If you need anything, just let me know.
+3	line	Player	If you need anything, just let me know.
+3	line	Fallen Man	Will do.
+3	action	end
+1	select	Select an Option
+1	option	You have a big appetite.
+2	line	Player	You have a big appetite.
+2	line	Fallen Man	I am hungry. Sorry for eating all your food.
+2	line	Player	I'll let you off I suppose.
+2	action	end
+1	option	Let's sing a song!
+2	line	Player	Let's sing a song!
+2	line	Fallen Man	Is it really the time to?
+2	line	Player	Half a pound of tuppenny rice, half a pound of treacle.
+2	line	Fallen Man	But...
+2	line	Player	That's the way the money goes. Pop goes the weasel!
+2	line	Fallen Man	Please go away...
+2	action	end
+1	option	It's quite cosy in here.
+2	line	Player	It's quite cosy in here.
+2	line	Fallen Man	That's a strange thing to say.
+2	select	Select an Option
+2	option	The perfect environment for getting back on your feet!
+3	line	Player	The perfect environment for getting back on your feet!
+3	line	Fallen Man	Not sure I agree, but thanks for thinking of me.
+3	line	Player	All part of the service.
+3	action	end
+2	option	You don't like it?
+3	line	Player	You don't like it?
+3	line	Fallen Man	No, not really.
+3	line	Player	There's no pleasing you, is there?
+3	action	end
+1	option	How about a joke?
+2	line	Player	How about a joke!
+2	line	Fallen Man	Please, I don't...
+2	line	Player	How does the queen bee get around her hive?
+2	line	Fallen Man	Okay, go on.
+2	line	Player	She's throne.
+2	line	Fallen Man	That was bad.
+2	action	end
+1	select	Select an Option
+1	option	This would probably make a nice home.
+2	line	Player	This would probably make a nice home.
+2	line	Fallen Man	You think?
+2	line	Player	Yes, do you?
+2	line	Fallen Man	Not really, I think I'll stick to living ABOVE ground.
+2	action	end
+1	option	We could do with something for you to sit on.
+2	line	Player	We could do with something for you to sit on.
+2	line	Fallen Man	Why?
+2	line	Player	Well, I just thought it would be a bit more civil.
+2	line	Fallen Man	You're a bit weird.
+2	action	end
+1	option	Can you smell gas?
+2	line	Player	Can you smell gas?
+2	line	Fallen Man	Gas? Why would you smell gas?
+2	line	Player	I just thought I could, you know... mines often have poisonous gases.
+2	line	Fallen Man	Please, let's talk about something else.
+2	action	end
+1	option	You're very safe in this little cave.
+2	line	Player	You're very safe in this little cave.
+2	line	Fallen Man	I suppose I am.
+2	select	Select an Option
+2	option	Just one entrance.
+3	line	Player	Just one entrance.
+3	line	Fallen Man	Yes. Things could still get in here though.
+3	line	Player	Nothing bigger than you or I.
+3	line	Fallen Man	That doesn't particularly fill me with confidence.
+2	option	The suqah will never fit through that tunnel.
+2	line	Player	The suqah will never fit through that tunnel.
+2	line	Fallen Man	Very true. I think I picked a good spot.
+1	select	Select an Option
+1	option	Let me tell you about myself.
+2	line	Player	Let me tell you about myself!
+2	line	Fallen Man	Oh, okay.
+2	line	Player	I started off my life as a simple adventurer, battling goblins, picking up coins on the floor...
+2	line	Player	I remember the day when I was excited to find a thousand coins.
+2	line	Player	Now it is nothing!
+2	line	Fallen Man	Sorry to stop you, but are you going to help me?
+2	line	Player	Not a fan of stories, then? Fair enough.
+2	action	end
+1	option	What do you want to talk about?
+2	line	Player	What do you want to talk about?
+2	line	Fallen Man	I don't know, I don't think I feel like talking.
+2	line	Player	Your loss.
+2	action	end
+1	option	Is it ok if I talk to you?
+2	line	Player	Is it okay if I talk to you?
+2	line	Fallen Man	No, I think I'd rather be left alone.
+2	action	end
+1	option	Tell me a bit about yourself.
+2	line	Player	Tell me a bit about yourself.
+2	line	Fallen Man	Me?
+2	line	Player	Yes, you.
+2	line	Fallen Man	Well, I grew up in Ardougne. Erm, I quite enjoy Fishing.
+2	select	Select an Option
+2	option	Fishing?
+3	line	Player	Fishing?
+3	line	Fallen Man	What?
+3	line	Player	Sounds a bit boring to me.
+3	line	Fallen Man	Don't knock it till you've tried it.
+3	action	end
+2	option	Fishing!
+3	line	Player	Fishing!
+3	line	Fallen Man	What?
+3	line	Player	I like fishing too!
+3	line	Fallen Man	Perhaps we can fish together one day?
+3	line	Player	I'd love to!
+0	section	Reaching the first spirit checkpoint
+1	line	Player	Can you hear me?
+1	line	Fallen Man	Just about.
+1	action	Continues above with a conversation
+0	section	Reaching food and spirit threshold
+1	line	Cyrisus	Thank you.
+1	line	Player	I'm so pleased you're getting better! You must stay still though. You're not fit to walk yet.
+1	line	Cyrisus	Where am I? Who are you?
+1	line	Player	My name's {player}. You're on Lunar Isle, in a cave.
+1	line	Cyrisus	I'm Cyrisus. Oh yes, I remember, I was on the island and...
+1	line	Cyrisus	Suqahs! There were suqah monsters!
+1	line	Player	What?
+1	line	Cyrisus	They attacked! I ran and ran. I crawled down here.
+1	line	Player	It's okay, it's okay. You're safe now.
+1	line	Cyrisus	I am?
+1	line	Player	Yes.
+1	line	Cyrisus	I was so afraid.
+1	line	Cyrisus	Oh my head hurts. And my legs. I'm so tired.
+1	line	Cyrisus	Please, just leave me, I'm a waste of effort, my body is in ruin.
+1	line	Player	No, just trust me, I'll see that you get out of here. Don't give up.
+1	action	end
+0	section	Checkpoint reached
+1	line	Player	Hi there. How are you feeling?
+1	line	Cyrisus	Still painful.
+1	action	Continues above with a random conversation
+0	section	Using edible items on him after learning his name
+1	box	Cyrisus takes the food. He seems to enjoy it.
+1	action	end
+0	section	Feeding him something he recently ate after learning his name
+1	box	Cyrisus rejects the food. It seems he would rather some variety.
+1	action	end
+0	section	Using food on him after reaching food threshold
+1	box	You don't need to improve Cyrisus's health any more.
+0	section	Reaching both thresholds again
+1	line	Player	There we are.
+1	line	Cyrisus	Thank you {player}. I would surely be dead without you.
+1	line	Player	Don't worry. So what were you doing on this island?
+1	line	Cyrisus	Exploring. I greatly enjoy travelling the world and taking in all the experiences available.
+1	line	Player	I can relate to that, and Lunar Isle is definitely worth a visit. Where else have you been?
+1	line	Cyrisus	Well, I've travelled from the frozen wastes in the Wilderness to the pyramids of the Kharidian Desert. I've lived with the monkeys of Ape Atoll and dined with the TzHaar under the volcano of Karamja.
+1	line	Player	Impressive. You must have a great many stories and mastered loads of skills.
+1	line	Cyrisus	You could say that.
+1	line	Cyrisus	I could smith you full rune, farm spirit trees and still have time to cook you a summer pie for tea.
+1	line	Player	Wow. No need to say more.
+1	line	Player	But why have you had such difficulty with the suqah? Surely you're a skilled warrior?
+1	line	Cyrisus	Err, well...
+1	line	Player	You must have mastered all forms of combat?
+1	line	Cyrisus	No. Not really.
+1	line	Player	Why?
+1	line	Cyrisus	I... erm...
+1	line	Cyrisus	Please, let's leave that line of conversation.
+1	line	Player	Oh, okay. If you wish. So, what now?
+1	line	Cyrisus	I still don't feel fit enough to go outside. I could also do with some armour.
+1	line	Player	I suppose I could loan you some armour?
+1	line	Cyrisus	Oh, there's really no need to worry.
+1	line	Player	Oh?
+1	line	Cyrisus	Trust, me, there's no need. Please, just go to the bank on this island, I have a friend working there. Just tell him I sent you.
+1	line	Player	And what does he look like? What's his name?
+1	line	Cyrisus	Trust me: when you see him, you'll know.
+1	line	Player	Okaaay.
+1	line	Cyrisus	Oh, and if you want, you can contact me with the Astral Contact spell in the Lunar Spellbook. It might save you running back and forth.
+1	action	end
+0	section	Gearing up
+0	section	Talking to Cyrisus again
+1	select	What do you want to talk about?
+1	option	Talk about the Armament
+2	line	Player	So you're in need of some armour?
+2	line	Cyrisus	It would be good, yes. You should be able to talk to my friend in the bank on this island.
+2	action	end
+1	option	Try and raise his Spirit
+2	action	Continues above with a random conversation
+0	section	Astral Contacting Cyrisus
+1	line	Player	Hi there!
+1	line	Cyrisus	Hi! Managed to get my armour yet?
+1	line	Player	I think I had best visit the bank and see what I can get.
+1	line	Cyrisus	Well, I would appreciate it if you could hurry.
+1	line	Player	Why?
+1	line	Cyrisus	I'm getting a bit cold.
+1	action	end
+0	section	Talking to 'Birds-Eye' Jack
+1	select	What would you like to talk about?
+1	option	Using the bank
+1	option	Cyrisus in the mine
+2	line	Player	Hi there, this may sound a bit random, but do you know Cyrisus?
+2	line	'Bird's-Eye' Jack	That I do. But I must say you seem quite familiar too.
+2	line	Player	I do?
+2	line	'Bird's-Eye' Jack	...
+2	line	'Bird's-Eye' Jack	Why! You're that insolent fool who insulted my navigational skills!
+2	line	Player	What!
+2	line	'Bird's-Eye' Jack	Accusing me of navigating in circles!
+2	line	Player	Wait a minute! Now I recognise you; you're the navigator on the ship that first took me to Lunar Isle! The first time I visited this place your navigation was useless!
+2	line	'Bird's-Eye' Jack	How dare you! It was a jinx.
+2	line	Player	Ahh.
+2	line	Player	Of course.
+2	line	Player	Well, if it wasn't for me you would never have reached this place.
+2	line	'Bird's-Eye' Jack	Oh, behold the great adventurer {player}. How the world would crumble without her.
+2	line	Player	Oh, the wit.
+2	line	'Bird's-Eye' Jack	Better than yours.
+2	line	Player	Er, no it isn't.
+2	line	'Bird's-Eye' Jack	Er. Yes it is.
+2	line	Player	Er. No, it...
+2	line	Player	Stop. Let's not do that again. So, why are you working here now?
+2	line	'Bird's-Eye' Jack	Why, you have a problem with it?
+2	line	Player	Oh no. It's just that the job of banker doesn't seem quite as... 'exotic' as 'pirate'. Seems like a step-down to me.
+2	line	'Bird's-Eye' Jack	How dare you! I'll have you know that the job of a banker is far more exciting than that of a pirate!
+2	line	Player	Er, yeah, whatever you say mate.
+2	line	'Bird's-Eye' Jack	It is! And it's an honest living.
+2	line	'Bird's-Eye' Jack	I was tired of looting and hunting for treasure. It was time to turn my life around.
+2	line	Player	What a heart touching story.
+2	line	'Bird's-Eye' Jack	Don't patronise me.
+2	line	Player	Anyway, as I was saying, do you know Cyrisus?
+2	line	'Bird's-Eye' Jack	Yes.
+2	line	Player	Well, he's down in the caves at the north of this island, and I need your help.
+2	line	'Bird's-Eye' Jack	Listening.
+2	line	Player	I need to get some items out of his bank account. Is that possible?
+2	line	'Bird's-Eye' Jack	I suppose. Knock yourself out.
+2	line	'Bird's-Eye' Jack	I suppose you had better take this chest to carry his stuff. Don't want you losing any of it.
+2	action	end
+2	cond	If the player's inventory is full:
+3	line	'Bird's-Eye' Jack	Ah, I would if you had any space.
+3	action	end
+0	section	Withdrawing unequippable items
+1	box	Cyrisus isn't going to want to wear that!
+0	section	Getting a new chest after losing it
+1	select	What would you like to talk about?
+1	option	Using the bank
+1	option	Cyrisus in the mine
+2	line	Player	Hello again. Could I access Cyrisus's bank account again.
+2	line	'Bird's-Eye' Jack	Okay. You best help him quickly or else I'll be after you!
+2	line	'Bird's-Eye' Jack	Ah, you can't unless you have the chest.
+2	line	Player	Well, I'm afraid I have lost it.
+2	line	'Bird's-Eye' Jack	Well, I don't suppose it would be a problem to give you another. Here you go.
+2	line	Player	Thanks!
+2	action	end
+0	section	Looking in the chest while it's empty
+1	box	Looking inside the chest, it contains absolutely nothing. I should visit 'Bird's-Eye' Jack at the bank to get it filled.
+1	action	end
+0	section	Reopening his bank with the chest in your inventory
+1	select	What would you like to talk about?
+1	option	Using the bank
+1	option	Cyrisus in the mine
+2	line	Player	Hello again. Could I access Cyrisus's bank account again.
+2	line	'Bird's-Eye' Jack	Okay. You best help him quickly or else I'll be after you!
+2	cond	If the chest is in the player's bank:
+3	line	'Bird's-Eye' Jack	Ah, you can't unless you have the chest.
+3	line	Player	Yes, I think I left it in my bank account.
+3	action	end
+2	action	end
+0	section	Showing him gear through Astral Contact
+1	action	Dialogue varies depending on what items you put in the chest and what items he wants
+1	line	Player	Hi there!
+1	line	Cyrisus	Hi! Managed to get my armour yet?
+1	line	Player	I have got a chest and filled it with some items.
+1	line	Cyrisus	Superb! What have you got?
+1	line	Player	There is...
+1	line	Player	Robin hood hat
+1	line	Cyrisus	It doesn't particularly impress me...
+1	line	Player	Karil's leathertop
+1	line	Cyrisus	No comment.
+1	line	Player	Black d'hide chaps
+1	line	Cyrisus	Not too sure about that.
+1	line	Player	Ranger boots
+1	line	Cyrisus	That's spot-on.
+1	line	Player	Magic shortbow
+1	line	Cyrisus	Hmmm, I'd rather something else.
+1	line	Player	I'm glad you know what you want.
+1	action	end
+0	section	Showing him the correct gear through NPC Contract
+1	line	Player	Hi there!
+1	line	Cyrisus	Hi! Managed to get my armour yet?
+1	line	Player	I have got a chest and filled it with some items.
+1	line	Cyrisus	Superb! What have you got?
+1	line	Player	There is...
+1	line	Player	Dragon med helm
+1	line	Cyrisus	Perfect!
+1	line	Player	Ahrim's robetop
+1	line	Cyrisus	Oh, good choice!
+1	line	Player	Ahrim's robeskirt
+1	line	Cyrisus	Very good.
+1	line	Player	Ranger boots
+1	line	Cyrisus	That's spot-on.
+1	line	Player	Abyssal whip
+1	line	Cyrisus	Superb!
+1	line	Player	I'm glad you know what you want.
+1	action	end
+0	section	Bringing him gear in person
+1	action	Dialogue varies depending on what items you put in the chest and what items he wants
+1	select	What do you want to talk about?
+1	option	Talk about the Armament
+2	line	Player	Hi, I've been to see 'Bird's-Eye' Jack, and I've got a chest.
+2	line	Player	I've also filled it with some armour; what do you think?
+2	line	Cyrisus	Okay, I'll try it on. No peeking!
+2	line	Player	Oh, I won't. I'll close my eyes.
+2	line	Cyrisus	Still changing.
+2	line	Cyrisus	Hmmm....
+2	line	Cyrisus	I've put the clothes back in the chest, they're not too bad.
+2	line	Cyrisus	But not too good either. I need a different combination.
+2	line	Player	Well, I'm confused, any tips?
+2	cond	If he doesn't like any of the items:
+3	line	Cyrisus	I can't stand the item of headgear you've chosen - get rid of that straight away!
+3	line	Cyrisus	What's with the body armour? Totally not my style!
+3	line	Cyrisus	I'd much rather have something else protecting my legs.
+3	line	Cyrisus	The footwear has to go. I can't rely on them to help me.
+3	line	Cyrisus	I'm not all that good at using the type of weapon you offered. Please bring something else.
+2	cond	If the items are all correct:
+3	line	Cyrisus	Hmmm....
+3	line	Cyrisus	Perfect! I couldn't ask for a better set-up!
+3	line	Player	Excellent!
+3	action	end
+1	option	Try and raise his Spirit
+2	action	above
+0	section	Checkpoint reached
+1	line	Player	Looking good in your kit!
+1	line	Cyrisus	Thanks.
+1	action	Continues above with a random conversation
+0	section	Fully restored
+1	line	Cyrisus	Perfect! I feel healthy, I'm positively charged and I'm dressed like a war machine!
+1	line	Player	Excellent!
+1	line	Player	You certainly look the part!
+1	line	Cyrisus	Why thanks, I feel it too!
+1	line	Player	Now, Cyrisus. Please tell me.
+1	line	Player	Why did you have such difficulty against the suqahs?
+1	line	Cyrisus	Ah, well. Best I tell you. The thing is... the thing that I should say... the problem I have, for which you should know...
+1	line	Player	Just tell me.
+1	line	Cyrisus	Okay.
+1	line	Cyrisus	I'm afraid of combat.
+1	line	Player	What?
+1	line	Cyrisus	I've tried so hard over the years, but I simply cannot gather the courage to fight monsters.
+1	line	Cyrisus	I've learnt the techniques, I've got the equipment. I just get so afraid. My legs turn to jelly, I'm dripping with sweat. All I can do is run.
+1	line	Player	Now that surprises me.
+1	line	Cyrisus	I know it seems bad, but honestly, I've tried. It was part of the reason I came to Lunar Isle to see the Moon Clan. I trust you've gone through the ceremony to visit the Dreamland?
+1	line	Player	I have indeed. A very strange day I must say, but very valuable! Especially gaining the Lunar spells.
+1	line	Cyrisus	Yes, so I came to the Moon Clan again to see if they could help me visit my dreams again and conquer my fear of combat. But then I came across the suqah.
+1	line	Cyrisus	Say, would you come with me to the Oneiromancer? Perhaps you can give me some support or guidance?
+1	line	Player	Well, I suppose. Can't see why not.
+1	line	Cyrisus	Excellent! Please, you go on ahead, I'll make my way there myself. I'm not walking out of this cave past those suqahs again!
+1	action	end
+0	section	Talking to Cyrisus again
+1	line	Player	Ready?
+1	line	Cyrisus	Of course! You just go speak with the Oneiromancer and I'll be right with you, faster than you'd think.
+1	line	Player	Okay.
+1	action	end
+0	section	Talking to 'Birds-Eye' Jack
+1	select	What would you like to talk about?
+1	option	Using the bank
+1	option	Cyrisus in the mine
+2	line	Player	Hi.
+2	line	'Bird's-Eye' Jack	How's Cyrisus? Where is he?
+2	line	Player	He's fine now. Back to full health.
+2	line	'Bird's-Eye' Jack	Good, I'm pleased.
+2	line	Player	No problem.
+2	line	'Bird's-Eye' Jack	Don't think that this means I like you now!
+2	line	Player	Look at my face.
+2	line	'Bird's-Eye' Jack	Yes? What about it.
+2	line	Player	Does it look like I care?
+2	line	'Bird's-Eye' Jack	Not really.
+2	line	Player	Well, there you go.
+2	action	end
+0	section	Dream Mentoring
+1	line	Oneiromancer	Hello there. What do you want to talk about?
+1	select	Select an Option
+1	option	The state of the island.
+1	option	Cyrisus.
+2	line	Player	Hello again.
+2	line	Oneiromancer	Oh hello {player}! It has been a while.
+2	line	Oneiromancer	What brings you here again? Creating more astral runes?
+2	line	Player	Not at the moment. I've come on behalf of a friend. You will probably have met him - his name is Cyrisus.
+2	line	Oneiromancer	Oh yes, I know him. A bright man. What is it about him, my dear?
+2	line	Player	Well, I...
+2	line	Oneiromancer	Oh my.
+2	line	Cyrisus	Hello!
+2	line	Oneiromancer	Cyrisus. It's been a while. Your kind friend here was just talking about you.
+2	line	Cyrisus	Good. We were hoping you could help us.
+2	line	Oneiromancer	Yes? I can try.
+2	line	Cyrisus	I need to get over my fear of combat. Surely I can sort that out in the Dreamland?
+2	line	Oneiromancer	Of course. With the Potion of Shared Dreaming. It'll send you both into the Dreamland, and sort out your biggest issue.
+2	line	Player	Sounds simple.
+2	line	Oneiromancer	In most ways, yes. However, it will be dangerous.
+2	line	Player	Why?
+2	line	Oneiromancer	To get you into the dream together, the potion works by binding your subconsciousnesses together. The brazier has its own intelligence in interpreting your subconscious so it will understand your intentions when
+2	line	Oneiromancer	placing you in the dream.
+2	line	Cyrisus	Okay, I shall just take your word for that bit, but I still can't see the dangerous part...
+2	line	Oneiromancer	With your minds melded as one, you need each other to survive. If one of you dies, you both die for real. Unlike before, you will die just as if you were killed by a monster in the wild.
+2	line	Cyrisus	I'm not so sure about this anymore.
+2	line	Player	Don't worry Cyrisus, we can do this. Oneiromancer, how do we make the potion?
+2	line	Oneiromancer	Simple. I shall give you a vial, within which you should place water followed by one ground astral rune and goutweed. Then just use it on the brazier. Oh! You'll have to light it first, of course.
+2	line	Player	Very well.
+2	line	Oneiromancer	Good luck!
+2	line	Cyrisus	Wait. Do we need to wear the clothes we had to wear to go to the dreamland before.
+2	line	Oneiromancer	Oh no, no need. They were simply ceremonial clothes, you can wear whatever you want.
+2	line	Player	Thanks.
+2	line	Cyrisus	See you at the brazier!
+2	action	end
+1	option	Nothing.
+0	section	Talking to Cyrisus next to the Oneiromancer first
+1	line	Player	Hi Cyrisus.
+1	line	Cyrisus	Hi {player}. I must admit to being a bit nervous. Could you talk to the Oneiromancer? I want to get this out of the way quickly.
+1	line	Player	Will do.
+1	action	end
+0	section	Talking to the Oneiromancer again
+1	line	Oneiromancer	Hello there. What do you want to talk about?
+1	select	Select an Option
+1	option	The state of the island.
+1	option	Cyrisus.
+2	line	Player	Hello.
+2	line	Oneiromancer	How's it going?
+2	line	Player	I'm still making the potion. Can you tell me what ingredients it takes again?
+2	line	Oneiromancer	Water, an astral rune and goutweed.
+2	line	Player	Thanks.
+2	action	end
+1	option	Nothing.
+0	section	Getting a new dream vial if lost
+1	line	Oneiromancer	Hello there. What do you want to talk about?
+1	select	Select an Option
+1	option	The state of the island.
+1	option	Cyrisus.
+2	line	Player	Hello.
+2	line	Oneiromancer	How's it going?
+2	line	Player	Any chance you have a vial you can give me?
+2	line	Oneiromancer	And the magic word is?
+2	line	Player	Erm. Lunar?
+2	line	Oneiromancer	Oh dear, of course not!
+2	line	Player	Oh, sorry. PLEASE!
+2	line	Oneiromancer	Now that wasn't difficult, was it?
+2	cond	If the player has no inventory space:
+3	line	Player	Apparently so. I don't have any free space to take a vial. I'll be back in a second.
+3	action	end
+2	action	end
+1	option	Nothing.
+0	section	Talking to Cyrisus next to the brazier
+1	cond	With the potion in the inventory:
+2	line	Player	Okay, I have the Potion of Shared Dreaming; now what?
+2	line	Cyrisus	Best you light the brazier with a tinderbox first, then give me the potion.
+2	box	Warning: You can proceed into the dream, but if you die you will lose your items and have to find your way back to the island. The lectern in the dream has a right-click option to leave should you want a fast exit!
+2	select	Proceed into the dream?
+2	option	Yes, let's go!
+3	line	Player	Yes, let's go!
+2	option	Not yet.
+3	line	Player	Not yet.
+3	line	Cyrisus	Let me know when you're ready.
+3	action	end
+1	cond	Without the potion in the inventory:
+2	line	Player	Okay, so we need to make the Potion of Shared Dreaming.
+2	line	Cyrisus	Yes. Water, goutweed and one astral rune all in that...
+2	line	Cyrisus	Wait, where did you put the vial?
+2	line	Player	Oops.
+2	line	Cyrisus	Ask the Oneiromancer nicely, I'm sure she will have another.
+2	action	end
+1	cond	With an empty dream vial in the inventory:
+2	line	Player	Okay, so we need to make the Potion of Shared Dreaming.
+2	line	Cyrisus	Yes. Water, goutweed and one astral rune all in that tiny vial.
+2	action	end
+0	section	Talking to the Oneiromancer after making the potion
+1	line	Oneiromancer	Hello there. What do you want to talk about?
+1	select	Select an Option
+1	option	The state of the island.
+1	option	Cyrisus.
+2	line	Player	Hello.
+2	line	Oneiromancer	How's it going?
+2	line	Player	Very well so far, we have the Potion of Shared Dreaming.
+2	line	Player	We just need to visit Cyrisus's dreams and come to a solution.
+2	line	Oneiromancer	I like your spirit!
+2	action	end
+1	option	Nothing.
+0	section	Cyrisus' Courage
+1	line	Player	Arrghhh!!!
+1	line	Player	What on Gielinor is that?
+1	line	Player	...
+1	line	Player	Cyrisus?
+1	line	Player	Cyrisus...
+1	line	Cyrisus	That lectern is rather pretty.
+1	line	Player	Cyrisus.
+1	line	Cyrisus	Yes?
+1	line	Player	Turn.
+1	line	Player	Around.
+1	line	Cyrisus	Huh?
+1	line	Cyrisus	Arghh!
+1	line	Cyrisus	What's that?
+1	line	Player	Don't ask me, it's your dream!
+1	line	Player	You must really be afraid of combat!
+1	line	Cyrisus	Why?
+1	line	Player	What do you mean 'why'? This huge creature must symbolise your fears!
+1	line	Cyrisus	I'm guessing we're going to be fighting my fears.
+1	line	Player	Cyrisus. Let's do this!
+1	line	Cyrisus	I'm still scared. Show me how you fight, and I should gain courage.
+1	action	end
+0	section	Leaving the dream
+1	select	You'll have to fight from the beginning.
+1	option	Leave
+1	option	Stay
+0	section	Talking to the Oneiromancer after entering the dream
+1	line	Oneiromancer	Hello there. What do you want to talk about?
+1	select	Select an Option
+1	option	The state of the island.
+1	option	Cyrisus.
+2	line	Player	Hello.
+2	line	Oneiromancer	How's it going?
+2	line	Player	Not bad. We've been into the dream, but we are yet to conquer it.
+2	line	Oneiromancer	Very good.
+2	line	Player	We're probably going to need more of that potion.
+2	line	Oneiromancer	Perhaps Cyrisus can help you out there, he's a resourceful chap.
+2	action	end
+1	option	Nothing.
+0	section	Re-entering the dream after leaving
+1	line	Player	We need to go into the dream again.
+1	line	Cyrisus	Do we have to?
+1	line	Player	Yes.
+1	line	Cyrisus	It looks like there is a little potion left in the bottle.
+1	box	Warning: You can proceed into the dream, but if you die you will lose your items and have to find your way back to the island. The lectern in the dream has a right-click option to leave should you want a fast exit!
+1	select	Proceed into the dream?
+1	option	Yes, let's go!
+2	action	above
+1	option	Not yet.
+2	action	above
+0	section	Trying to re-enter with the brazier unlit
+1	line	Player	We need to go into the dream again.
+1	line	Cyrisus	That may be the case, but you need to light the brazier with a tinderbox first.
+1	action	end
+0	section	Overhead dialogue
+1	line	The Inadequacy	Graaaaarrr!
+0	section	Cyrisus
+1	line	Cyrisus	Fight to give me courage.
+0	section	Healing the player
+1	line	Cyrisus	Hope you're okay, {player}
+0	section	Teleporting
+1	line	Cyrisus	You shall never get me!
+0	section	Casting Vengeance
+1	line	Cyrisus	Have vengeance!
+0	section	Randomly when courage isn't full
+1	option	Dialogue 1
+2	line	Cyrisus	Oh, I can't attack. I'm too afraid!
+1	option	Dialogue 2
+2	line	Cyrisus	I'm building up my courage. I'll attack soon.
+1	option	Dialogue 3
+2	line	Cyrisus	Fight to give me courage.
+1	option	Dialogue 4
+2	line	Cyrisus	I don't know if I can do this.
+0	section	When attacking
+1	line	Cyrisus	Take this!
+0	section	Defeating the Illusive
+1	line	Player	Now, now, now! Cyrisus! Get it!
+1	line	Cyrisus	Okay! Take this!
+1	line	Player	You did it!
+1	line	Cyrisus	I did! Yes! Thanks!
+1	line	Player	I knew you'd do it.
+1	line	Cyrisus	What now?
+1	line	Player	Back to reality, I suppose, and on to the Oneiromancer!
+1	line	Cyrisus	See you there!
+1	line	Player	Okay!
+1	action	end
+0	section	Finishing up
+0	section	Talking to Cyrisus after conquering his fears
+1	line	Player	You did it!
+1	line	Cyrisus	No, WE did it. Thank you {player}. It really is appreciated.
+1	line	Player	Ah, no worries, it was fun.
+1	line	Cyrisus	Well I'm not sure I enjoyed almost getting killed, but yes, it was good.
+1	action	end
+0	section	Talking to the Oneiromancer
+1	line	Oneiromancer	Hello there. What do you want to talk about?
+1	select	Select an Option
+1	option	The state of the island.
+1	option	Cyrisus.
+2	line	Player	We did it!
+2	line	Oneiromancer	You did?
+2	line	Cyrisus	Yes, I've conquered my fear of combat.
+2	line	Player	We beat those monsters well and good, didn't we?
+2	line	Cyrisus	We sure did! I was very afraid to start off with, but once I saw how you dealt with combat I felt sure I could do it too.
+2	line	Oneiromancer	Oh, I'm pleased. Congratulations.
+2	line	Cyrisus	Thank you {player}. I really couldn't have done it without your help. Please, let me pass some of my knowledge onto you.
+2	cond	If the player's inventory is full:
+3	line	Cyrisus	Ah, sorry but could you do me a favour and clear some inventory space first?
+3	line	Player	Oh, okay.
+3	action	end
+2	line	Player	Okay, in what way?
+2	line	Cyrisus	On my last visit to this island I spent a good while with the Moon Clan. It seems it isn't all that impossible to instantly transfer knowledge to one another.
+2	line	Player	Huh?
+2	line	Cyrisus	I shall just use lunar magic to pass some information onto you.
+2	line	Cyrisus	Just keep your mind blank, relax and hold still.
+2	line	Player	Ooooh. That was a weird sensation.
+2	line	Player	I must admit, I do feel enlightened already. Thank you!
+2	line	Cyrisus	My pleasure. And I best be off, I think I am going to put my courage to the test! I have a new goal to reach - the ultimate warrior!
+2	line	Player	Be careful!
+2	line	Cyrisus	I will. I'll see you around, I'm sure!
+1	option	Nothing.
