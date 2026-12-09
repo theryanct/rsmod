@@ -7,7 +7,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.game.entity.Player
 
 /**
- * Herblore needs Druidic Ritual when the QuestGates toggle is on (default off): cleaning, potions
+ * Herblore needs Druidic Ritual when the QuestGates toggle is on (default on): cleaning, potions
  * and the mixes alike (devops 12-09: the mixes skipped it, e.g. extended antifire and sanfew).
  */
 public object HerbloreQuestGate {

@@ -149,7 +149,7 @@ constructor(
 
     /* Cleaning */
 
-    /** Herblore needs Druidic Ritual when the QuestGates toggle is on (default off). */
+    /** Herblore needs Druidic Ritual when the QuestGates toggle is on (default on). */
     private fun ProtectedAccess.passesQuestGate(): Boolean = with(HerbloreQuestGate) { passesQuestGate() }
 
     private fun ProtectedAccess.clean(herb: HerbloreData.Herb) {
