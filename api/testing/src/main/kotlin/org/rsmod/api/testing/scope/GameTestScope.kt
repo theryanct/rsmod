@@ -469,6 +469,8 @@ constructor(
     /**
      * Uses the held obj in [invSlot] on [loc] (the inventory "Use" then a click on the loc), through
      * the same [LocTInteractions] path the client's OpLocT takes: walk-to then the onOpLocU script.
+     * The test must load `org.rsmod.api.inv.LocUOpScript` (the inv bridge to onOpLocU scripts),
+     * or the op falls through to "Nothing interesting happens."
      */
     public fun Player.useOnLoc(loc: BoundLocInfo, invSlot: Int) {
         val held = checkNotNull(inv[invSlot]) { "no obj in inv slot $invSlot to use on $loc" }

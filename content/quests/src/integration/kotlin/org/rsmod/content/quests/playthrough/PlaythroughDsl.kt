@@ -168,7 +168,14 @@ sealed class PlaythroughStep {
      * (map obj spawns aren't loaded) one is placed at [near] (logged as a warning).
      */
     /** [from]: the tile to take it from (an obj on a table: one orthogonal side without a wall). */
-    class PickUp(val obj: String, val near: CoordGrid, val radius: Int, val from: CoordGrid? = null) : PlaythroughStep() {
+    /** [placeIfMissing] false: no [obj] on the floor fails the step (SpecPlayer drop sources: no stand-in item). */
+    class PickUp(
+        val obj: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val from: CoordGrid? = null,
+        val placeIfMissing: Boolean = true,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "take $obj near $near"
     }
@@ -417,6 +424,16 @@ sealed class PlaythroughStep {
     ) : PlaythroughStep() {
         override val desc: String
             get() = "walk every dialogue branch of ${npc ?: "every quest npc"}"
+    }
+
+    /**
+     * Kills [npc] near [at] again and again, as a player farming a drop does, until [obj] lies on
+     * the floor within [radius] of [at], then picks it up; fails after [maxKills] kills. The drop
+     * is rolled by the real drop tables (no forced roll, no placed item).
+     */
+    class KillForDrop(val npc: String, val at: CoordGrid, val obj: String, val maxKills: Int, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "kill $npc until it drops $obj"
     }
 
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
@@ -808,8 +825,13 @@ class PlaythroughBuilder {
             )
     }
 
-    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10, from: CoordGrid? = null) {
-        steps += PlaythroughStep.PickUp(obj, near, radius, from)
+    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10, from: CoordGrid? = null, placeIfMissing: Boolean = true) {
+        steps += PlaythroughStep.PickUp(obj, near, radius, from, placeIfMissing)
+    }
+
+    /** See [PlaythroughStep.KillForDrop]. */
+    fun killForDrop(npc: String, obj: String, at: CoordGrid, maxKills: Int = 200, radius: Int = 16) {
+        steps += PlaythroughStep.KillForDrop(npc, at, obj, maxKills, radius)
     }
 
     fun locOp(

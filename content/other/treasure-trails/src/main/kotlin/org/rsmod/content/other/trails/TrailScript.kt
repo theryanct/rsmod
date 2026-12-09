@@ -21,6 +21,7 @@ import org.rsmod.api.player.output.UpdateInventory
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -386,12 +387,20 @@ constructor(
     private fun resolveDrop(hero: Player, key: String): UnpackedObjType? {
         val tier = ClueTier.byKey(key) ?: return null
         if (hero.hasClue(tier)) {
-            return if (hero.isFeatureOn(Feature.UnlimitedClues)) objTypes[boxOf(tier)] else null
+            return if (hero.scrollBoxesAllowed()) objTypes[boxOf(tier)] else null
         }
         return newClue(hero, tier)
     }
 
     private fun boxOf(tier: ClueTier): ObjType = BOXES_BY_TIER.getValue(tier)
+
+    /**
+     * Scroll boxes need both Ryan's UnlimitedClues toggle and, under QuestGates, X Marks the Spot
+     * complete (Wiki reward: "The ability to receive scroll boxes"; Ryan 12-08 quest unlocks gated).
+     */
+    private fun Player.scrollBoxesAllowed(): Boolean =
+        isFeatureOn(Feature.UnlimitedClues) &&
+            (!isFeatureOn(Feature.QuestGates) || vars[TrailQuestVarBits.x_marks] >= X_MARKS_COMPLETE)
 
     /** A fresh clue obj of [tier], resetting its trail length (and step, for single objs). */
     private fun newClue(hero: Player, tier: ClueTier): UnpackedObjType? {
@@ -1061,7 +1070,7 @@ constructor(
     /** A casket's clue reward: a scroll box instead when the player already has that tier. */
     private fun ProtectedAccess.chainedClue(type: UnpackedObjType): UnpackedObjType {
         val tier = tierOf(type.id) ?: return type
-        if (!player.hasClue(tier) || !player.isFeatureOn(Feature.UnlimitedClues)) return type
+        if (!player.hasClue(tier) || !player.scrollBoxesAllowed()) return type
         return objTypes[boxOf(tier)]
     }
 
@@ -1069,6 +1078,8 @@ constructor(
     private fun interfaceRef(id: Int): InterfaceType? = interfaceTypes[id]
 
     private companion object {
+        /** XMarksTheSpot's complete state (`cluequest` varbit). */
+        const val X_MARKS_COMPLETE = 8
         private val BOXES_BY_TIER
             get() =
                 mapOf(
@@ -1154,4 +1165,8 @@ internal object MapInterfaces {
         val coord = (target as? ClueTarget.Coord)?.coord ?: return null
         return spots.firstOrNull { (_, spot) -> spot.chebyshevDistance(coord) <= 2 }?.first
     }
+}
+
+internal object TrailQuestVarBits : VarBitReferences() {
+    val x_marks = find("cluequest")
 }
