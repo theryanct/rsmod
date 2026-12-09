@@ -75,18 +75,24 @@ internal object SpecPlayer {
     fun build(spec: QuestSpec, registered: Boolean, dialogue: QuestDialogue? = null): Built {
         val rows = ArrayList<Row>()
         if (!registered) rows += Row("unregistered", "-", "-", "QuestDef '${spec.defName ?: spec.name}' is not in BuiltQuests.all")
-        val path = SpecPlan.shortestPath(spec)
+        // An option pairs only with rules whose transcript section offers it (talk-wide
+        // [talk.options] would otherwise plan "Arrr! Yar!" from Lokar's state-0 talk).
+        val offers: ((String, String) -> Boolean)? =
+            dialogue?.let { d -> { section, option -> d.peek(section) == null || optionPath(d, section, option) != null } }
+        val path = SpecPlan.shortestPath(spec, SpecPlan.edges(spec, offers))
         val builder = PlaythroughBuilder()
         val edgeSteps = ArrayList<IntRange>()
         var cutAt: Int? = null
         if (path.isEmpty()) {
-            rows += Row("unreachable", "0->${spec.complete}", "-", "complete unreachable; reached ${SpecPlan.reachable(spec).sorted()}")
+            rows += Row("unreachable", "0->${spec.complete}", "-", "complete unreachable; reached ${SpecPlan.reachable(spec, SpecPlan.edges(spec, offers)).sorted()}")
         }
         for ((i, pe) in path.withIndex()) {
             val (from, edge) = pe
             val label = edge.label(from)
             val first = builder.steps.size + 1
-            for (obj in SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns).distinct()) {
+            // The item a use-interact uses is needed too (sourced, else a logged grant).
+            val used = (edge.trigger as? SpecPlan.Trigger.Interact)?.use.orEmpty().take(1)
+            for (obj in (SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns) + used).distinct()) {
                 addSource(builder, spec, obj, label, edge.trigger.desc, rows)
             }
             val driverKey = HookDrivers.keyOf(edge)
@@ -106,11 +112,19 @@ internal object SpecPlayer {
                     builder.talk(t.npc, options = opts)
                 }
                 is SpecPlan.Trigger.Interact ->
-                    if (t.npc != null && t.op != null) {
-                        builder.npcOp(t.npc, t.op)
-                    } else {
-                        rows += Row("stuck", label, t.desc, "loc/obj/use interacts need a location (M2: SpecPlayer locates them)")
-                        cutAt = i
+                    when {
+                        t.npc != null && t.op != null ->
+                            builder.npcOp(t.npc, t.op, options = t.option?.let { o -> t.section?.let { optionPath(dialogue, it, o) } ?: listOf(o) }.orEmpty())
+                        // A loc with no tile: the nearest real one around the player (the edge before left them there).
+                        t.loc != null && (t.op != null || t.use.isNotEmpty()) -> {
+                            val opts = t.option?.let { o -> t.section?.let { optionPath(dialogue, it, o) } ?: listOf(o) }.orEmpty()
+                            if (t.op != null) builder.locNearPlayer(t.loc, op = t.op, options = opts) else builder.locNearPlayer(t.loc, use = t.use.first(), options = opts)
+                            rows += Row("info", label, t.desc, "located near the player (no tile in the spec)")
+                        }
+                        else -> {
+                            rows += Row("stuck", label, t.desc, "this interact kind (held-obj / npc use) is not driven yet")
+                            cutAt = i
+                        }
                     }
                 is SpecPlan.Trigger.Kotlin ->
                     if (driver == null) {
@@ -302,8 +316,12 @@ internal object SpecPlayer {
             val label = edge.label(from)
             val bad = range.filter { it in failed }
             if (bad.isEmpty()) {
-                walked++
-                if (chainOk) reached = edge.to
+                // walked / reached = the clean prefix: an edge after a failure ran on a state the
+                // run never reached for real (collect-all keeps going), so it doesn't count.
+                if (chainOk) {
+                    walked++
+                    reached = edge.to
+                }
                 continue
             }
             chainOk = false

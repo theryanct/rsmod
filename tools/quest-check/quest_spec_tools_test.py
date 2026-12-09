@@ -638,5 +638,76 @@ class HookNpcHandlers(unittest.TestCase):
         self.assertEqual({"dream_being"}, G.hook_npc_handlers(clash))
 
 
+
+class SpecPlayerReport(unittest.TestCase):
+    """tools/ci/specplayer_report.py (nightly, report-only) + quest_verdict.py rows."""
+
+    def test_parse_and_tsv(self):
+        sys.path.insert(0, os.path.join(REPO, "tools", "ci"))
+        import specplayer_report as R
+        lines = [
+            "SPECPLAYER imp_catcher sha=x spec=y runner=x path=0->1->2 edges=2 walked=2 reached=2 failures=0 gaps=1 unwalked=- rewards=ok unlocks=- verdict=GAPS",
+            "GAP\timp_catcher\tgrant\t1->2",
+            "FLOOR\tREGRESSION\tlunar_diplomacy walked 3 < floor 12 (regression)",
+        ]
+        quests, gaps, hints, floor = R.parse(lines)
+        self.assertEqual({"edges": 2, "walked": 2, "reached": "2", "verdict": "GAPS"}, quests["imp_catcher"])
+        self.assertEqual(1, gaps["imp_catcher"]["grant"])
+        self.assertTrue(floor[0].startswith("REGRESSION"))
+        self.assertIn("< floor 12", floor[0])
+        d = tempfile.mkdtemp()
+        try:
+            x = os.path.join(d, "TEST-org.x.SpecPlayAllTest.xml")
+            with open(x, "w", encoding="utf-8") as fh:
+                fh.write("<testsuite name=\"SpecPlayAllTest\"><system-out>" + "".join("SPECPLAYER-ALL " + l.replace("<", "&lt;").replace("\t", "&#9;") + "\n" for l in lines) + "</system-out></testsuite>")
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                self.assertEqual(0, R.main([d]))
+                rows = open(os.path.join(d, ".data", "integ", "specplayer.tsv"), encoding="utf-8").read().splitlines()
+            finally:
+                os.chdir(cwd)
+            self.assertEqual("imp_catcher\t2\t2\t2\tGAPS\tgrant 1", rows[1])
+            import quest_verdict as V
+            self.assertEqual("2", V.specplayer_rows(os.path.join(d, ".data", "integ", "specplayer.tsv"))["imp_catcher"]["walked"])
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+class UnlockProbes(unittest.TestCase):
+    """unlock_probes.py: locked side = a test hears the refusal line, open side = names gate + quest."""
+
+    def test_two_sides(self):
+        import unlock_probes as U
+        d = tempfile.mkdtemp()
+        try:
+            def put(rel, text):
+                path = os.path.join(d, *rel.split("/"))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            put("content/quests/src/main/kotlin/q/gq/GoodQuest.kt", 'val GOOD_QUEST: QuestDef = QuestDef("Good Quest", 10)\n')
+            put("content/skills/x/src/main/kotlin/x/Gates.kt",
+                'object TrekGate {\n    fun ok() {\n        if (!p.isQuestComplete(GOOD_QUEST)) {\n            mes("You need to complete Good Quest to trek here.")\n        }\n    }\n}\n'
+                'object GliderGate {\n    fun fly() {\n        mes("You need to complete Good Quest to fly the gliders.")\n    }\n}\n')
+            put("content/skills/x/src/integration/kotlin/x/TrekGateTest.kt",
+                'class T { fun t() { TrekGate.ok(); assert("You need to complete Good Quest to trek here."); completeOtherQuest(GOOD_QUEST) } }\n')
+            out = os.path.join(d, "out.tsv")
+            argv = sys.argv
+            sys.argv = ["unlock_probes.py", "--repo", d, "--out", out]
+            try:
+                self.assertEqual(0, U.main())
+            finally:
+                sys.argv = argv
+            rows = [r.split("\t") for r in open(out, encoding="utf-8").read().splitlines()[1:]]
+            by = {(r[0], r[1]): r for r in rows}
+            check = by[("GOOD_QUEST", "complete_check")]
+            self.assertEqual(["yes", "yes", "yes"], check[3:6])
+            # both need_messages live in one file: TrekGate's is heard (locked), the glider line isn't
+            needs = sorted((int(r[2].rsplit(":", 1)[1]), r[3]) for r in rows if r[1] == "need_message")
+            self.assertEqual([(4, "yes"), (10, "no")], needs)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

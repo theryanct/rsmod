@@ -1,0 +1,85 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.cooksassistant.CooksAssistant
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.travel.gliders.GnomeGliders
+import org.rsmod.map.CoordGrid
+
+/**
+ * Quest unlock gates on the gnome gliders (Ryan 12-08: every quest unlock is locked until the quest
+ * is done; unlock_probes.py listed both as never refused in a test). Table-driven: each row is one
+ * gated flight from Al Kharid. Before the quest: refused with the authored line and the player
+ * stays put. With the quest done: the flight lands.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class GliderQuestGateTest {
+    private class Row(
+        val name: String,
+        /** Varps set before the locked try (other gates already open). */
+        val open: Map<String, Int>,
+        val questVarp: String,
+        val complete: Int,
+        /** Map button pressed; null = the map itself is the gate (refused at the pilot). */
+        val button: String?,
+        val refusal: String,
+        val arrival: CoordGrid,
+    )
+
+    private val rows =
+        listOf(
+            Row(
+                "Grand Tree: the pilot won't open the map",
+                open = emptyMap(),
+                questVarp = "grandtree",
+                complete = GRAND_TREE_DONE,
+                button = null,
+                refusal = "You need to complete The Grand Tree quest to fly the gnome gliders.",
+                arrival = GANDIUS,
+            ),
+            Row(
+                "One Small Favour: no flight to the Feldip Hills",
+                open = mapOf("grandtree" to GRAND_TREE_DONE),
+                questVarp = "onesmallfavour",
+                complete = FAVOUR_DONE,
+                button = "glidermap:ogrearea_button",
+                refusal = "You need to complete One Small Favour to fly there.",
+                arrival = FELDIP,
+            ),
+        )
+
+    @Test
+    fun GameTestState.`gated gliders refuse before the quest and fly after`() {
+        for (row in rows) {
+            runPlaythrough(
+                playthrough(COOKS_ASSISTANT, CooksAssistant::class, GnomeGliders::class) {
+                    for ((varp, value) in row.open) setVarp(varp, value)
+                    setVarp(row.questVarp, row.complete - 1)
+                    npcOp("pilot_al_kharid", "Glider", at = AL_KHARID_PILOT, expectDialogue = false)
+                    row.button?.let { ifButton(it) }
+                    expectMessage(row.refusal)
+                    idle(10)
+                    expectNear(AL_KHARID_PILOT, 6)
+
+                    setVarp(row.questVarp, row.complete)
+                    npcOp("pilot_al_kharid", "Glider", at = AL_KHARID_PILOT, expectDialogue = false)
+                    ifButton(row.button ?: "glidermap:karamja_button")
+                    idle(10)
+                    expectNear(row.arrival, 6)
+                }
+            )
+        }
+    }
+
+    private companion object {
+        /** GnomeGliders.GRAND_TREE_DONE / FAVOUR_DONE (private there). */
+        const val GRAND_TREE_DONE = 160
+        const val FAVOUR_DONE = 285
+        val AL_KHARID_PILOT = CoordGrid(3280, 3212, 0)
+        val GANDIUS = CoordGrid(2970, 2972, 0)
+        val FELDIP = CoordGrid(2544, 2970, 0)
+    }
+}
