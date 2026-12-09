@@ -11,7 +11,6 @@ import org.rsmod.content.quests.princeali.PrinceAliRescue.Companion.PRINCE_ALI_R
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
-import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.obj.UnpackedObjType
 
 /**
@@ -42,7 +41,7 @@ class QuestRewardCatchUpTest {
             assertEquals(smithing + 500, player.statMap.getXP(stats.smithing))
             assertEquals(1, player.inv.count(obj("randj_lamp")))
             assertEquals(2, player.inv.count(obj("demon_slayer_lamp")))
-            assertEquals(0, bank().count(obj("randj_lamp")))
+            assertEquals(0, bankCount(obj("randj_lamp")))
         }
 
     @Test
@@ -54,7 +53,7 @@ class QuestRewardCatchUpTest {
 
             login()
             assertEquals(0, player.inv.count(obj("randj_lamp")))
-            assertEquals(0, bank().count(obj("randj_lamp")))
+            assertEquals(0, bankCount(obj("randj_lamp")))
             assertEquals(smithing, player.statMap.getXP(stats.smithing))
         }
 
@@ -68,7 +67,7 @@ class QuestRewardCatchUpTest {
 
             login()
             assertEquals(0, player.inv.count(obj("demon_slayer_lamp")))
-            assertEquals(2, bank().count(obj("demon_slayer_lamp")))
+            assertEquals(2, bankCount(obj("demon_slayer_lamp")))
             assertEquals(player.inv.size, player.inv.count(filler))
         }
 
@@ -77,7 +76,9 @@ class QuestRewardCatchUpTest {
         advance(ticks = 1)
     }
 
-    private fun GameTestScope.bank(): Inventory = player.invMap.getOrPut(cacheTypes.invs[invs.bank])
+    /** The bank inventory (absent until something is put in it). */
+    private fun GameTestScope.bankCount(obj: UnpackedObjType): Int =
+        player.invMap.values.firstOrNull { it.type.id == invs.bank.id }?.count(obj) ?: 0
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType {
         it.internalName == name
