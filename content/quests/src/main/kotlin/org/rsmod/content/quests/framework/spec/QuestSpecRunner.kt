@@ -17,6 +17,7 @@ import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -251,10 +252,10 @@ constructor(
         } else if (section != null) {
             runQuestSection(npc, bound.dialogue, section, hooks)
         }
-        for (a in rule.then) if (!act(bound, npc, a)) return
+        for (a in rule.then) if (!act(bound, npc, a, hooks)) return
         for (after in rule.after) {
             if (!after.ifAll.all { test(bound, player, it) }) continue
-            for (a in after.actions) if (!act(bound, npc, a)) return
+            for (a in after.actions) if (!act(bound, npc, a, hooks)) return
             return
         }
     }
@@ -347,7 +348,13 @@ constructor(
     }
 
     /** A spec action; false stops the rule (a `take` that finds the item gone). */
-    private suspend fun ProtectedAccess.act(bound: Bound, npc: Npc?, expr: String): Boolean {
+    /** [hooks]: the rule's conversation (its conditions/options also apply to sections run here). */
+    private suspend fun ProtectedAccess.act(
+        bound: Bound,
+        npc: Npc?,
+        expr: String,
+        hooks: QuestDialogueHooks = SimpleQuestHooks(),
+    ): Boolean {
         val arg = expr.substringAfter(':', "")
         when (expr.substringBefore(':')) {
             "set_state" -> player.setQuestState(bound.quest, arg.toInt())
@@ -367,7 +374,7 @@ constructor(
                 val parts = arg.split(':')
                 invAddOrDrop(objRepo, obj(parts[0]), parts.getOrNull(1)?.toInt() ?: 1)
             }
-            "section" -> runQuestSection(npc, bound.dialogue, arg)
+            "section" -> runQuestSection(npc, bound.dialogue, arg, hooks)
             // Rewards come from the QuestRewards hook bound above.
             "complete" -> completeQuest(bound.quest)
             "mes" -> mes(arg)
@@ -388,16 +395,16 @@ constructor(
                     // transient: which item the section is about (handing:<obj>), cleared after it.
                     handing[player] = item.obj
                     try {
-                        item.section?.let { runQuestSection(npc, bound.dialogue, it) }
+                        item.section?.let { runQuestSection(npc, bound.dialogue, it, hooks) }
                     } finally {
                         handing.remove(player)
                     }
                 }
                 if (hand.items.all { marked(player, it) }) {
-                    hand.last?.let { runQuestSection(npc, bound.dialogue, it) }
-                    for (a in hand.then) if (!act(bound, npc, a)) break
+                    hand.last?.let { runQuestSection(npc, bound.dialogue, it, hooks) }
+                    for (a in hand.then) if (!act(bound, npc, a, hooks)) break
                 } else {
-                    hand.another?.let { runQuestSection(npc, bound.dialogue, it) }
+                    hand.another?.let { runQuestSection(npc, bound.dialogue, it, hooks) }
                 }
             }
             "spawn" -> {
