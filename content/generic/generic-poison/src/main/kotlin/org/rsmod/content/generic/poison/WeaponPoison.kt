@@ -88,7 +88,10 @@ constructor(
             severity.remove(npc)
             return
         }
-        val immune = npc.visType.paramOrNull(params.poison_immunity) == 1
+        val immune =
+            npc.visType.paramOrNull(params.poison_immunity) == 1 ||
+                PoisonImmunity.isImmune(npc.visType.internalName) ||
+                PoisonImmunity.isImmune(npc.type.internalName)
         if (!canPoison(hit.isFromPlayer, hit.damage, immune)) return
         val melee = hit.type == HitType.Melee
         val ranged = hit.type == HitType.Ranged
@@ -170,6 +173,26 @@ constructor(
         const val RANGED_CHANCE = 8
         const val POISON_TICKS = 30
     }
+}
+
+/**
+ * `poison_immune_npcs.tsv`: the npc forms the Wiki lists as immune to poison (Infobox Monster
+ * `poisonresistance` = 100, per version), keyed by internal name. A table rather than the npc types'
+ * `poison_immunity` param, so 1,135 types aren't edited. Its venom column is stored, not yet used.
+ */
+object PoisonImmunity {
+    private val immune: Set<String> by lazy {
+        val text = WeaponPoison::class.java.getResourceAsStream("poison_immune_npcs.tsv")!!.bufferedReader().readText()
+        text.lineSequence()
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { it.split('\t')[1] }
+            .toHashSet()
+    }
+
+    fun isImmune(internalName: String?): Boolean = internalName != null && internalName in immune
+
+    val size: Int
+        get() = immune.size
 }
 
 /** `weapon_poison.tsv` rows. */
