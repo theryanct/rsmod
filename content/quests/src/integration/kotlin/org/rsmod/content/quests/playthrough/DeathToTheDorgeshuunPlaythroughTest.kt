@@ -155,7 +155,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectVarbit("dttd_tour_ham_deacon", 1)
                 standAt(BY_RUBBLE, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_ham_trapdoor_state", 1)
-                locOp("dttd_ham_trapdoor_closed", "Pick-lock", near = HAM_STORE_TRAPDOOR, expectDialogue = true)
+                locOp("dttd_ham_trapdoor_closed", "Pick-lock", near = HAM_STORE_TRAPDOOR) // two messages, no dialogue (focused 48224379062)
                 expectState(DeathToTheDorgeshuun.STOREROOM)
 
                 // 5: the storeroom.
