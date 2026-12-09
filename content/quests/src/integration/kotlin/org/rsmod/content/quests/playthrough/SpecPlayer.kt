@@ -119,7 +119,10 @@ internal object SpecPlayer {
                                     rows += Row("info", label, t.desc, "option '$o' not found under section '${t.section}' in the transcript; picking it directly")
                                 }
                         }.orEmpty()
-                    builder.talk(t.npc, options = opts)
+                    // A hook option that completes the quest (Roving Elves' bow/shield pick): close right
+                    // after it; the menus after it lead on to the next quest (Mourning's End Part I).
+                    val closeAt = if (edge.hook != null && edge.to == spec.complete && t.option != null) CloseAt.AfterPages(0) else null
+                    builder.talk(t.npc, options = opts, closeAt = closeAt)
                 }
                 is SpecPlan.Trigger.Interact ->
                     when {

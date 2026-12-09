@@ -16,6 +16,7 @@ internal object SpecHookDrivers {
             if (registered) return
             rovingElves()
             cabinFever()
+            lunarDiplomacy()
             registered = true
         }
     }
@@ -156,6 +157,21 @@ internal object SpecHookDrivers {
     private val F_CANNON = CoordGrid(1817, 4833, 1)
     private val F_POWDER = CoordGrid(1817, 4832, 1)
     private val F_HOLES = listOf(CoordGrid(1817, 4834, 0), CoordGrid(1817, 4832, 0), CoordGrid(1817, 4830, 0))
+
+    /**
+     * Lunar Diplomacy: Bentley's talk fires lunar_arrive_isle (the pier, 125); walking into the town is
+     * 130 (LunarIsleHooks' town check, every 2 ticks). LunarDiplomacySpecPlaythroughTest's steps.
+     */
+    private fun lunarDiplomacy() {
+        HookDrivers.register("lunar_diplomacy", "lunar_arrive_isle") { _ ->
+            expectState(125)
+            standAt(LUNAR_TOWN) // Quest Helper "Enter the town on Lunar Isle"
+            idle(4)
+            expectState(130)
+        }
+    }
+
+    private val LUNAR_TOWN = CoordGrid(2100, 3914, 0)
 
     /** Beside the Chalice of Eternity (Quest Helper 2604,9911; RovingElvesHooks.CAVERN). */
     private val CHALICE_CAVERN = CoordGrid(2604, 9911, 0)
