@@ -28,9 +28,13 @@ def main():
     ap.add_argument("quests", nargs="*")
     ap.add_argument("--repo", default=os.path.join(HOME, "code", "rsmod-skilling-specgen"))
     ap.add_argument("--no-check", action="store_true")
+    ap.add_argument("--out", help="output dir (default golden-skilling-old; never checker's quest-audit/golden)")
     a = ap.parse_args()
     sys.path.insert(0, HERE)
     from quest_spec_gen import snake
+    global GOLDEN
+    if a.out:
+        GOLDEN = a.out
     os.makedirs(GOLDEN, exist_ok=True)
     bad = 0
     for q in a.quests or QUESTS:

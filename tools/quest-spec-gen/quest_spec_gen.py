@@ -91,7 +91,7 @@ class Cache:
             if not os.path.isdir(d):
                 continue
             for f in os.listdir(d):
-                m = re.match(r"(.*)\.(md|wiki)$", f)
+                m = re.match(r"(.*)\.(md|wiki|json)$", f)
                 p = os.path.join(d, f)
                 if not m or not os.path.isfile(p) or os.path.getsize(p) == 0:
                     continue
@@ -100,11 +100,20 @@ class Cache:
                     self.idx[k] = p
 
     def path(self, title):
-        return self.idx.get(norm(title.replace("Transcript:", "Transcript_").replace("/", "_")))
+        t = title.replace("Transcript:", "Transcript_").replace("/", "_")
+        return self.idx.get(norm(t)) or (self.idx.get(norm(t.replace("&", " "))) if "&" in t else None)
 
     def read(self, title):
         p = self.path(title)
-        return open(p, encoding="utf-8").read() if p else None
+        if not p:
+            return None
+        if p.endswith(".json"):
+            try:
+                w = json.load(open(p, encoding="utf-8"))["parse"]["wikitext"]
+                return w["*"] if isinstance(w, dict) else w
+            except (ValueError, KeyError, TypeError):
+                return None
+        return open(p, encoding="utf-8").read()
 
     def fetch(self, title):
         url = API + "?" + urllib.parse.urlencode(
@@ -222,6 +231,7 @@ class Symbols:
     def __init__(self, repo):
         self.npc = read_dump(os.path.join(DUMPS, "dump.npc"))
         self.obj = read_dump(os.path.join(DUMPS, "dump.obj"))
+        self.loc = read_dump(os.path.join(DUMPS, "dump.loc")) if os.path.exists(os.path.join(DUMPS, "dump.loc")) else {}
         self.base = {}
         for s, r in self.npc.items():
             for c in r["multinpc"]:
@@ -233,7 +243,7 @@ class Symbols:
             if not os.path.exists(pth):
                 return None
             return {ln.rstrip("\n").split("\t")[1] for ln in open(pth, encoding="utf-8") if "\t" in ln}
-        self.known = {"npc": symset("npc"), "obj": symset("obj")}
+        self.known = {"npc": symset("npc"), "obj": symset("obj"), "loc": symset("loc")}
         self.npc_by_name, self.obj_by_name = defaultdict(list), defaultdict(list)
         for s, r in self.npc.items():
             if r["name"] and r["name"] != "null" and (self.known["npc"] is None or s in self.known["npc"]):
@@ -273,6 +283,12 @@ class Symbols:
         """A multinpc family: the base and every child."""
         b = self.base.get(sym, sym)
         return [b] + [c for c in self.npc[b]["multinpc"] if c != "null"] if b in self.npc else [sym]
+
+
+def near_qh(syms, base, tiles):
+    """Squared distance from the family's nearest toml spawn to the nearest Quest Helper tile (same level)."""
+    pts = [p for c in syms.family(base or "") for p in (syms.spawns.get(c) or [])]
+    return min(((p[0] - t[0]) ** 2 + (p[1] - t[1]) ** 2 for p in pts for t in tiles if p[2] == t[2]), default=float("inf"))
 
 
 def tsv(path):
@@ -368,6 +384,10 @@ def section_npc(sec):
 def guess_condition(text, sets):
     t = text.lower()
     s = next(iter(sets), None)
+    # "If the player doesn't have the requirements": start = true checks [requirements]; never an item
+    # predicate (carries_none:required blocked every fresh player: ASH, Lunar).
+    if re.search(r"requirement|level|quest points|skills?\b", t):
+        return None
     if s:
         if re.search(r"(does not|doesn't|do not|don't) have (all|every)", t):
             return f"!carries_all:{s}"
@@ -456,10 +476,19 @@ def analyse(name, args, repo, flags):
 
     # Items: Quest details "items" + Quest Helper item lists.
     item_syms, unresolved = [], []
-    for l in links(details.get("items", "")):
+    for l in links(re.sub(r"\([^()]*\)", "", details.get("items", ""))):  # "(not [[half a redberry pie]])"
         s = syms.obj_sym(l)
         if s:
             item_syms.append(s)
+            continue
+        # "Any [[pickaxe]]" (Knight's Sword): no obj is named "Pickaxe"; take the first tier ("Bronze pickaxe").
+        tiers = [x for x in syms.obj if (syms.known["obj"] is None or x in syms.known["obj"])
+                 and re.fullmatch(r"(bronze|iron|steel|black|mithril|adamant|rune|dragon) " + re.escape(l.lower().rstrip("s")),
+                                  (syms.obj[x].get("name") or "").lower())]
+        if tiers:
+            pick_t = next((x for x in tiers if syms.obj[x]["name"].lower().startswith("bronze")), sorted(tiers, key=len)[0])
+            item_syms.append(pick_t)
+            flags.append(f"items: Wiki [[{l}]] (any tier) -> {pick_t}; a person decides whether the spec needs carries_any over all tiers")
         elif not re.search(r"coins?|GP|experience", l, re.I):
             unresolved.append(l)
     for r in tables.qh_steps.get(d["qh"], []):
@@ -505,6 +534,20 @@ def analyse(name, args, repo, flags):
             for s in r[4].split(","):
                 qh_npcs.setdefault(s, (r[1], r[5] if len(r) > 5 else ""))
 
+    # One entry per name whatever its case ("fallen man" link vs "Fallen Man" speaker: Dream Mentor);
+    # the capitalised spelling wins.
+    canon = OrderedDict()
+    for n in list(speakers) + guide_npcs:
+        k = norm(n)
+        if k not in canon or (canon[k] == canon[k].lower() and n != n.lower()):
+            canon[k] = n
+    merged = OrderedDict()
+    for n, ts in speakers.items():
+        for t in ts:
+            if t not in merged.setdefault(canon[norm(n)], []):
+                merged[canon[norm(n)]].append(t)
+    speakers = merged
+    guide_npcs = list(OrderedDict.fromkeys(canon[norm(g)] for g in guide_npcs))
     npcs = OrderedDict()
     for n in list(speakers) + [g for g in guide_npcs if g not in speakers]:
         cands = syms.npc_by_name[norm(n)]
@@ -513,7 +556,10 @@ def analyse(name, args, repo, flags):
             fams.setdefault(syms.base.get(c, c), []).append(c)
         # Family first (all candidates, Talk-to or not: Lunar's "Me" is a fight npc, and a DT2 "Me" has
         # Talk-to): Quest Helper's family, then the quest's own sym prefix (lunar_*), then a toml spawn.
-        pick = next((b for b, cs in fams.items() if any(c in qh_npcs for c in syms.family(b))), None)
+        qh_fams = [b for b, cs in fams.items() if any(c in qh_npcs for c in syms.family(b))]
+        # Several Quest Helper families (king_roald_cutscene + king_roald): the one with Talk-to.
+        pick = next((b for b in qh_fams if any(any(o.lower() == "talk-to" for o in syms.npc[c]["ops"])
+                                                   for c in syms.family(b) if c in syms.npc)), qh_fams[0] if qh_fams else None)
         if pick is None and len(fams) > 1:
             prefixes = {s_.split("_")[0] for s_ in qh_npcs} | {key.split("_")[0]}
             own = [b for b in fams if any(c.split("_")[0] in prefixes for c in syms.family(b))]
@@ -526,6 +572,12 @@ def analyse(name, args, repo, flags):
         if pick is None:
             spawned = [b for b in fams if any(syms.spawns.get(c) for c in syms.family(b))]
             pick = spawned[0] if spawned else next(iter(fams), None)
+            # Several spawned variants (Dark wizard: Varrock vs Zeah dock): the one nearest the quest's
+            # Quest Helper tiles, not the first in sym order.
+            qtiles = [tuple(map(int, m.groups())) for _, t in qh_npcs.values()
+                      for m in [re.match(r"(\d+),(\d+),(\d+)", t or "")] if m]
+            if len(spawned) > 1 and qtiles:
+                pick = min(spawned, key=lambda b: near_qh(syms, b, qtiles))
             if len(spawned) > 1:
                 flags.append(f"npc {n}: several spawned families {spawned}; took {pick}")
         talk = [c for c in fams.get(pick, []) if any(o.lower() == "talk-to" for o in syms.npc[c]["ops"])] or fams.get(pick, [])
@@ -534,8 +586,13 @@ def analyse(name, args, repo, flags):
             if syms.spawns.get(c):
                 spawn_sym, at = c, syms.spawns[c]
                 break
-        own_page = cache.path("Transcript:" + n) is not None
-        speaks = n in speakers and any(n in s["speakers"] for s in secs)
+        # A spawn nowhere near the quest (Zeah dock wizard for Demon Slayer) is the wrong npc: no npc_at.
+        qt = [tuple(map(int, m.groups())) for _, t in qh_npcs.values() for m in [re.match(r"(\d+),(\d+),(\d+)", t or "")] if m]
+        if at and qt and not any(c in qh_npcs for c in syms.family(pick or "")) and near_qh(syms, pick, qt) > 150 ** 2:
+            flags.append(f"npc {n}: nearest spawn of {pick} is >150 tiles from every Quest Helper tile; no npc_at (world: spawn or TempSpawns)")
+            spawn_sym, at = None, None
+        own_page =cache.path("Transcript:" + n) is not None
+        speaks = n in speakers and any(norm(n) in {norm(x) for x in s["speakers"]} for s in secs)
         entry = {"name": n, "syms": talk, "base": pick, "spawned_as": spawn_sym, "spawns": at or [],
                  "sections": speakers.get(n, []), "speaks_in_quest_transcript": speaks,
                  "own_transcript": own_page, "in_quick_guide": n in guide_npcs}
@@ -594,10 +651,12 @@ def analyse(name, args, repo, flags):
         if re.search(r"quest points?", txt, re.I):
             continue
         line_item = None
-        for l in links(line):
+        # Parenthetical notes are not rewards: "(... from Sir Prysin for a fee of 500 [[coins]].)" (Demon Slayer).
+        item_part = re.sub(r"\([^()]*\)", "", line)
+        for l in links(item_part):
             s = syms.obj_sym(l)
             if s and s not in [i["obj"] for i in ritems]:
-                m = re.search(r"(\d+)\s*(?:x\s*)?\[\[" + re.escape(l), line)
+                m = re.search(r"(\d+)\s*(?:x\s*)?\[\[" + re.escape(l), item_part)
                 ritems.append({"obj": s, "count": int(m.group(1)) if m else 1})
                 line_item = line_item or (f"{m.group(1)} x {l}" if m and int(m.group(1)) > 1 else l)
         if line_item and len(txt) > 60:
@@ -657,9 +716,17 @@ def analyse(name, args, repo, flags):
                 start_npc, start_section = pick, s_["title"]
                 break
     if start_npc is None:
-        for l in links(details.get("start", "")):
-            if l in npcs and npcs[l]["syms"]:
-                start_npc = l
+        # Quest Helper's state-0 npc before the Quest details link: "[[Cyrisus|fallen man]]" links the
+        # npc's later name (Dream Mentor starts at the unconscious fallen man).
+        zero = [s_ for s_, (st_, _) in qh_npcs.items() if st_ == "0"]
+        start_npc = next((n for n, e in npcs.items() if set(e["syms"]) & set(zero)), None)
+    if start_npc is None:
+        start_txt = details.get("start", "")
+        shown = [m.group(2) or m.group(1) for m in re.finditer(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", start_txt)]
+        for l in shown + links(start_txt):
+            hit = next((n for n in npcs if norm(n) == norm(l) and npcs[n]["syms"]), None)
+            if hit:
+                start_npc = hit
                 break
     if start_npc is None:
         zero = [s_ for s_, (st_, _) in qh_npcs.items() if st_ in ("0", "-")]
@@ -799,6 +866,7 @@ def analyse(name, args, repo, flags):
             else:
                 flags.append(f"bound: talk {g['npc']} {g['syms']} already referenced by {sorted(set(hits))[:3]}; block dropped (check for a second Talk-to handler)")
                 d["talk"].remove(g)
+    targets_from_qh(d, syms, tables, repo, flags, golden=getattr(args, "golden", False))
     d["sources"] = {k: (os.path.relpath(Cache().path(t), WIKI) if Cache().path(t) else None) for k, t in titles.items()} if False else None
     return d
 
@@ -909,6 +977,79 @@ def arr(xs):
     return "[" + ", ".join(q(x) if isinstance(x, str) else str(x) for x in xs) + "]"
 
 
+TRANSPORT = re.compile(r"stair|staircase|ladder(?!.*manhole)|trapdoor_?up", re.I)
+
+
+def kotlin_refs(repo, sym, own_pkg):
+    """Kotlin files outside the quest's package that find("sym") (a second op handler = boot crash)."""
+    import subprocess
+    try:
+        out = subprocess.run(["git", "grep", "-l", "-F", f'find("{sym}"', "--", "*.kt"], cwd=repo,
+                             capture_output=True, text=True, timeout=60).stdout.split()
+    except Exception:
+        out = []
+    return [h for h in out if own_pkg not in h.replace("/", ".")]
+
+
+def targets_from_qh(d, syms, tables, repo, flags, golden=False):
+    """G4 (checker 12-08): a spec names the target of every loc / kill / use step (the grader's
+    missing_step gate). From Quest Helper's ObjectStep / NpcStep rows: [[interact]] (op or use) per
+    quest loc, [[spawns]] per kill target. Rules carry the Quest Helper state only: world adds the
+    then/hook. A target another script already binds, or a generic transport, is flagged and
+    commented out (two op handlers = boot crash) except in --golden, where specs are fixtures."""
+    own = d.get("pkg") or d["key"].replace("_", "")
+    inter, spawns, seen = [], [], set()
+    for r in tables.qh_steps.get(d.get("qh"), []):
+        if len(r) < 7:
+            continue
+        st, typ, tgt, at, text = r[1], r[3], r[4], r[5], r[6]
+        objs = [x for x in (r[7].split(",") if len(r) > 7 and r[7] else []) if x in syms.obj]
+        when = [f"state={st}"] if st.isdigit() else ["started"]
+        m = re.match(r"(\d+),(\d+),(\d+)", at or "")
+        tile = [int(m.group(1)), int(m.group(2)), int(m.group(3))] if m else None
+        if typ == "ObjectStep":
+            locs = [x for x in tgt.split(",") if x and (syms.known["loc"] is None or x in syms.known["loc"])]
+            if not locs or (TRANSPORT.search(locs[0]) and not re.search(r"manhole", locs[0])):
+                continue
+            loc = locs[0]
+            ops = [o for o in syms.loc.get(loc, {}).get("ops", []) if o and o != "null"]
+            if re.match(r"\s*use\b", text, re.I) and objs:
+                how = ("use", objs[0])
+            else:
+                verb = (re.findall(r"[a-z]+", text.lower()) or [""])[0]
+                words = set(re.findall(r"[a-z]+", text.lower()))
+                op = next((o for o in ops if o.lower().split("-")[0] == verb), None) or \
+                    next((o for o in ops if set(re.findall(r"[a-z]+", o.lower())) & words), None) or (ops[0] if ops else None)
+                if not op:
+                    continue
+                how = ("op", op)
+            k = (loc, how)
+            if k in seen:
+                continue
+            seen.add(k)
+            refs = kotlin_refs(repo, loc, own)
+            inter.append({"loc": loc, "how": how, "when": when, "qh": r[2], "text": text, "refs": refs,
+                          "live": golden or not refs})
+            if refs:
+                flags.append(f"interact {loc} {how[1]}: already referenced by {refs[:3]} "
+                             f"({'golden: kept' if golden else 'commented out; world decides (second handler = boot crash)'})")
+        elif typ == "NpcStep" and re.match(r"\s*(kill|defeat|fight|slay)\b", text, re.I) and tgt:
+            npc = next((x for x in tgt.split(",") if x in syms.npc and (syms.known["npc"] is None or x in syms.known["npc"])), None)
+            if not npc or not tile or npc in [x["npc"] for x in spawns]:
+                continue
+            near = [p for c in syms.family(npc) for p in syms.spawns.get(c, [])
+                    if p[2] == tile[2] and abs(p[0] - tile[0]) <= 20 and abs(p[1] - tile[1]) <= 20]
+            spawns.append({"key": npc, "npc": npc, "at": tile, "when": when, "qh": r[2], "text": text,
+                           "live": golden or not near})
+            if near:
+                flags.append(f"spawns {npc}: a toml spawn already stands within 20 tiles of {tile}; "
+                             f"{'golden: kept' if golden else 'commented out (world: kill step uses the world spawn)'}")
+    d["interacts"], d["kill_spawns"] = inter, spawns
+    if inter or spawns:
+        flags.append(f"targets: {len(inter)} [[interact]] + {len(spawns)} [[spawns]] from Quest Helper steps; rules carry the "
+                     f"state only (world adds then/hook)")
+
+
 def emit_toml(d, flags):
     """The spec draft. Fail-closed (QUEST_SCHEMA "Built so far"): anything outside the built vocabulary
     is written as a "# NOT BUILT" comment and flagged for world, never emitted live."""
@@ -1007,6 +1148,16 @@ def emit_toml(d, flags):
     for (start, silent, npc), end in reversed(list(zip(spans, ends))):
         if silent:
             o[start:end] = [f"# FLAGGED (no Wiki transcript for {npc}; world): {ln}" if ln else ln for ln in o[start:end]]
+    for it in d.get("interacts", []):
+        blk = ["", "[[interact]]", f"loc = {q(it['loc'])}",
+               (f"use = {arr([it['how'][1]])}" if it["how"][0] == "use" else f"op = {q(it['how'][1])}") +
+               f"  {GUESS} (Quest Helper {it['qh']}: {it['text'][:70]})",
+               "", "[[interact.rules]]", f"when = {arr(it['when'])}  {GUESS} (world adds then/hook)"]
+        o += blk if it["live"] else [f"# NOT LIVE (bound by {it['refs'][:2]}): {ln}" if ln else ln for ln in blk]
+    for sp in d.get("kill_spawns", []):
+        blk = ["", "[[spawns]]", f"key = {q(sp['key'])}", f"npc = {q(sp['npc'])}", f"at = {arr(sp['at'])}",
+               f"# when = {arr(sp['when'])} (spawns.when not built: a person/world gates the spawn) {GUESS} (Quest Helper {sp['qh']}: {sp['text'][:60]})"]
+        o += blk if sp["live"] else [f"# NOT LIVE (world spawn nearby): {ln}" if ln else ln for ln in blk]
     rw = d["rewards"]
     o += ["", "[rewards]", f"lines = {arr(rw['lines'])}"]
     o.append("xp = [" + ", ".join(f"{{ stat = {q(x['stat'])}, amount = {x['amount']} }}" for x in rw["xp"]) + "]")
@@ -1044,7 +1195,7 @@ def built_action(a):
     return a.split(":", 1)[0] in BUILT_ACTIONS
 
 
-def find_hooks_class(repo, pkg):
+def find_hooks_class(repo, pkg, skip=None):
     """The quest package's hooks class: `class X @Inject constructor(...)` declaring `fun hooks(): QuestSpecHooks`."""
     kdir = os.path.join(repo, "content", "quests", "src", "main", "kotlin", "org", "rsmod", "content", "quests", *pkg.split("."))
     if not os.path.isdir(kdir):
@@ -1052,9 +1203,13 @@ def find_hooks_class(repo, pkg):
     for f in sorted(os.listdir(kdir)):
         if f.endswith(".kt"):
             txt = open(os.path.join(kdir, f), encoding="utf-8", errors="replace").read()
-            m = re.search(r"class\s+(\w+)\s*@Inject\s+constructor\([^)]*\)\s*\{[\s\S]*?fun\s+hooks\(\)\s*:\s*QuestSpecHooks", txt)
-            if m:
-                return m.group(1)
+            txt = re.sub(r"/\*[\s\S]*?\*/|//[^\n]*", "", txt)  # KDoc examples name hooks()/bindScenes too
+            # `class X\n@Inject\nconstructor(...)` (ktfmt splits it) declaring `fun hooks(...): QuestSpecHooks`.
+            m = re.search(r"class\s+(\w+)\s*@Inject\s+constructor\b", txt)
+            h = re.search(r"fun\s+hooks\(([^)]*)\)\s*:\s*QuestSpecHooks", txt)
+            if m and h and m.group(1) != skip:
+                return {"name": m.group(1), "takes_quest": bool(h.group(1).strip()),
+                        "scenes": bool(re.search(r"fun\s+ScriptContext\.bindScenes\(", txt))}
     return None
 
 
@@ -1065,11 +1220,14 @@ def emit_anchor(d, pkg):
     var = d.get("var") or "TODO"
     kind = d.get("var_kind", "varp")
     scroll = d.get("scroll_obj") or "TODO"
-    hcls = d.get("hooks_class") or (f"{p}Hooks" if d.get("hooks") else None)
+    hinfo = d.get("hooks_class") or ({"name": f"{p}Hooks", "takes_quest": False, "scenes": False} if d.get("hooks") else None)
+    hcls = hinfo["name"] if hinfo else None
     hvar = (re.sub(r"Hooks$", "", hcls)[:1].lower() + re.sub(r"Hooks$", "", hcls)[1:]) if hcls else ""
     hvar = hvar if hvar and hvar not in ("spec",) else "hooks"
     hooks_param = f", private val {hvar}: {hcls}" if hcls else ""
-    hooks_arg = f", {hvar}.hooks()" if hcls else ""
+    hooks_arg = (f", {hvar}.hooks({const})" if hinfo["takes_quest"] else f", {hvar}.hooks()") if hcls else ""
+    # World's scene hooks (locs, timers, in-scene talk) bind before the spec (AshHooks.bindScenes).
+    scenes = f"        with({hvar}) {{ bindScenes({const}) }}\n" if hinfo and hinfo["scenes"] else ""
     hooks_doc = ("\n *\n * Hooks (QuestSpecHooks, registered by world; this anchor does not define them): " + ", ".join(d["hooks"]) + ".") if d.get("hooks") else ""
     ref_cls, ref_imp, ref_obj, field = (("VarBitReferences", "org.rsmod.api.type.refs.varbit.VarBitReferences", f"{p}VarBits", "varbit")
                                         if kind == "varbit" else
@@ -1092,7 +1250,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class {p} @Inject constructor(private val spec: QuestSpecRunner{hooks_param}) : PluginScript() {{
     override fun ScriptContext.startup() {{
-        with(spec) {{ bind({const}, SPEC, {p}::class.java{hooks_arg}) }}
+{scenes}        with(spec) {{ bind({const}, SPEC, {p}::class.java{hooks_arg}) }}
     }}
 
     companion object {{
@@ -1261,7 +1419,7 @@ def main():
     raw = []
     d = analyse(args.quest, args, repo, raw)
     d["hooks"] = [h.strip() for h in (args.hooks or "").split(",") if h.strip()]
-    d["hooks_class"] = find_hooks_class(repo, args.pkg or d.get("pkg") or d["key"].replace("_", ""))
+    d["hooks_class"] = find_hooks_class(repo, args.pkg or d.get("pkg") or d["key"].replace("_", ""), pascal(d["key"]))
     if d["hooks"] and not d["hooks_class"]:
         raw.append(f"hooks: no class with `fun hooks(): QuestSpecHooks` in package {args.pkg or d.get('pkg') or d['key'].replace('_', '')}; "
                    f"anchor assumes {pascal(d['key'])}Hooks (world writes it)")

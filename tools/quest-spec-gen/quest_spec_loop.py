@@ -444,6 +444,8 @@ def finish(st, result, note, overrides=None, snapshot=False):
 
 
 def main():
+    # Redirected stdout on Windows is cp1252; lessons rows carry arrows etc.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("start")
