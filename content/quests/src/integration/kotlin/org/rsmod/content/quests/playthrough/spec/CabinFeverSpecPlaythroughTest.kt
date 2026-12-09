@@ -219,7 +219,7 @@ class CabinFeverSpecPlaythroughTest {
     private fun PlaythroughBuilder.swingToEnemy() {
         locOp("fever_climbing_net", "Climb", near = OUR_NET, radius = 1)
         pinRandom(99)
-        useOnLoc("rope", "fever_sail1_hoistedl_climb", near = OUR_SAIL)
+        useOnLoc("rope", "fever_sail1_hoistedl_climb", near = OUR_SAIL, radius = 1)
         expectNear(CoordGrid(ENEMY_NET.x, ENEMY_NET.z, 2))
         locOp(
             "fever_climb_down_location",
@@ -231,8 +231,10 @@ class CabinFeverSpecPlaythroughTest {
     private fun PlaythroughBuilder.swingHome() {
         locOp("fever_climbing_net", "Climb", near = ENEMY_NET, radius = 1) // not ours, 7 tiles off
         pinRandom(99)
+        // radius = 1: both ships' sails are fever_sail1_hoistedl_climb (ours 1816,4830, theirs 1821,4835); the
+        // wider pick ran back to ours and swung you across again (diag 48245386735: swing from 1817,4830).
         server("CFDIAG before swing home") { FeverTesting.log("pre-swing-home ${FeverTesting.state(it)} held=[${FeverTesting.held(it)}]") } // DIAG: remove
-        useOnLoc("rope", "fever_sail1_hoistedl_climb", near = ENEMY_SAIL)
+        useOnLoc("rope", "fever_sail1_hoistedl_climb", near = ENEMY_SAIL, radius = 1)
         // DIAG (step 39 repeat, Batch boot only): fail with the swing log if we are not home.
         server("CFDIAG after swing home") {
             if (it.coords.chebyshevDistance(CoordGrid(OUR_NET.x, OUR_NET.z, 2)) > 3 || it.coords.level != 2)

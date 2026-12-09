@@ -14,6 +14,7 @@ import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -25,6 +26,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
@@ -45,7 +47,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * (map square 36_72), Romeo walks to Juliet's tomb, Phillipa steps in. If the scene is aborted
  * (e.g. a click during the dialogue) the quest stays at 60 and talking to Romeo replays it.
  * The wild cadava bushes south-east of Varrock are generic-locs' WildBerryBushes.
- * Not done: drinking the potion at the Apothecary's, the post-quest antique lamp.
+ * Not done: drinking the potion at the Apothecary's. The antique lamp (3 Nov 2026) comes from
+ * [QuestRewardUpdates].
  */
 class RomeoAndJuliet
 @Inject
@@ -54,6 +57,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val cutscenes: CutsceneRunner,
+    private val rewardUpdates: QuestRewardUpdates,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(RomeoAndJuliet::class.java, "romeo_and_juliet")
@@ -69,6 +73,9 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        QuestRewards.register(ROMEO_AND_JULIET) {
+            with(rewardUpdates) { grantUpdate(ROMEO_AND_JULIET) } // 3 Nov 2026 reward update (shared with the login catch-up)
+        }
         JournalStages.register(ROMEO_AND_JULIET) { journalStep(it) }
         onNpcOpLabel(npcTypes, RjNpcs.romeo, "Talk-to") { talkRomeo(it) }
         onOpNpcU(RjNpcs.romeo, RjObjs.message) { talkRomeo(it.npc) }
@@ -384,7 +391,7 @@ constructor(
                 varp = { RjVarps.rjquest },
                 complete = COMPLETE,
                 questPoints = 5,
-                rewards = emptyList(),
+                rewards = listOf("An antique lamp (500 XP in a skill of your choice)"),
                 scrollObj = { RjObjs.potion },
                 completionVars =
                     listOf(

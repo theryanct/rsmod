@@ -19,15 +19,16 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
-import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -57,6 +58,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
+    private val rewardUpdates: QuestRewardUpdates,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(BlackKnightsFortress::class.java, "black_knights_fortress")
@@ -78,6 +80,7 @@ constructor(
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(BLACK_KNIGHTS_FORTRESS) {
             invAddOrDrop(objRepo, BkfObjs.coins, REWARD_COINS)
+            with(rewardUpdates) { grantUpdate(BLACK_KNIGHTS_FORTRESS) } // 3 Nov 2026 reward update (shared with the login catch-up)
         }
         // Sir Amik's Talk-to is shared (Recruitment Drive and Wanted! register with QuestTalk); this
         // is his default, and the quest's entry until it is done (every stage before is his).
@@ -323,7 +326,7 @@ constructor(
                 varp = { BkfVarps.spy },
                 complete = 4,
                 questPoints = 3,
-                rewards = listOf("2,500 coins"),
+                rewards = listOf("2,500 coins", "2 antique lamps (1,000 XP each in a combat skill or Prayer)"),
                 scrollObj = { BkfObjs.cabbage },
             )
     }
