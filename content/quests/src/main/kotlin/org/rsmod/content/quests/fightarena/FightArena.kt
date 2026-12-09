@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.fightarena
 
 import jakarta.inject.Inject
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
@@ -8,11 +9,13 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -25,6 +28,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -67,6 +71,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val spawns: TempSpawns,
+    private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(FightArena::class.java, "fight_arena") }
 
@@ -79,11 +84,12 @@ constructor(
         )
     }
 
-    /** Each player's current arena opponent, by player uid. */
+    /** Each player's current arena opponent, by account (it outlives a relog's new uid). */
     // transient: the current arena opponent (temp npc); progress is the Perm quest state, each kill
     // (hero) sends the next, and the arena step spawns one for the (new) uid.
-    private val opponents = HashMap<Int, Npc>()
+    private val opponents = HashMap<Long, Npc>()
 
+    @OptIn(InternalApi::class)
     override fun ScriptContext.startup() {
         JournalStages.register(FIGHT_ARENA) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
@@ -125,6 +131,13 @@ constructor(
             runQuestSection(null, dialogue, "Opening a prison gate")
         }
         onLocOpLabel(locTypes, FaLocs.arena_door, "Open") { arenaDoor(it) }
+        // A logout mid-fight loses the (temp) opponent, and the inside door won't let you out:
+        // logging back in on the arena floor brings the current opponent back.
+        onPlayerLogin {
+            if (inArena(player.coords) && player.questState(FIGHT_ARENA) in ARENA_FIGHTS) {
+                launcher.launchLenient(player) { enterArena(teleport = false) }
+            }
+        }
         onEvent<NpcKilledEvent> { killed(this) }
     }
 
@@ -264,7 +277,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.arenaDoor(door: BoundLocInfo) {
-        val inside = player.coords.x < door.coords.x
+        // The door is diagonal: its arena-side tiles include 2606,3153 (north of it), not only west.
+        val inside = inArena(player.coords)
         if (state == OGRE_DOWN) {
             // Khazard blocks the way until you've talked to him (he's back after a relog), from
             // either side of the door: outside, you're back on the arena floor.
@@ -277,6 +291,8 @@ constructor(
         if (inside) {
             if (state in SAMMY_FREE until KHAZARD_DOWN) {
                 runQuestSection(null, dialogue, "Trying to exit the arena through the door")
+                // The opponent may have timed out (a long fight, AFK): Khazard sends one in again.
+                if (state in ARENA_FIGHTS) enterArena(teleport = false)
                 return
             }
             passThroughWall(door)
@@ -290,8 +306,9 @@ constructor(
         runQuestSection(null, dialogue, "Opening door to the arena")
     }
 
-    private suspend fun ProtectedAccess.enterArena() {
-        telejump(ARENA)
+    /** [teleport] false: already on the arena floor (a relog keeps your tile). */
+    private suspend fun ProtectedAccess.enterArena(teleport: Boolean = true) {
+        if (teleport) telejump(ARENA)
         val type =
             when (state) {
                 SAMMY_FREE -> FaNpcs.ogre
@@ -300,11 +317,15 @@ constructor(
                 BOUNCER_DOWN -> FaNpcs.khazard
                 else -> return
             }
-        val current = opponents[player.uid.packed]
-        if (current != null && current.isSlotAssigned) return
+        val current = opponents[player.ownerKey]
+        if (current != null && current.isSlotAssigned) {
+            // Still there (a relog): it goes back after you.
+            current.opPlayer2(player, aiInteractions)
+            return
+        }
         val npc = Npc(npcTypes[type], ARENA_OPPONENT)
         npcRepo.add(npc, OPPONENT_TICKS)
-        opponents[player.uid.packed] = npc
+        opponents[player.ownerKey] = npc
         npc.opPlayer2(player, aiInteractions)
     }
 
@@ -343,7 +364,7 @@ constructor(
                 FaNpcs.khazard.id -> if (state == BOUNCER_DOWN) KHAZARD_DOWN else return
                 else -> return
             }
-        opponents.remove(player.uid.packed)
+        opponents.remove(player.ownerKey)
         player.setQuestState(FIGHT_ARENA, next)
         when (next) {
             OGRE_DOWN -> spawnKhazard(player)
@@ -353,7 +374,7 @@ constructor(
                 val type = if (next == SCORPION_DOWN) FaNpcs.bouncer else FaNpcs.khazard
                 val npc = Npc(npcTypes[type], ARENA_OPPONENT)
                 npcRepo.add(npc, OPPONENT_TICKS)
-                opponents[player.uid.packed] = npc
+                opponents[player.ownerKey] = npc
                 npc.opPlayer2(player, aiInteractions)
             }
             KHAZARD_DOWN -> player.mes("General Khazard is defeated! Return to Lady Servil.")
@@ -383,6 +404,12 @@ constructor(
         private val ARENA = CoordGrid(2602, 3155, 0)
         private val ARENA_OPPONENT = CoordGrid(2597, 3156, 0)
         private val CELL = CoordGrid(2600, 3144, 0)
+        /** States with an opponent on the arena floor (JAILED: the scorpion, after Hengrad). */
+        private val ARENA_FIGHTS = setOf(SAMMY_FREE, JAILED, SCORPION_DOWN, BOUNCER_DOWN)
+
+        /** The arena floor inside its walls (the door, fightarena_door2, is at 2606,3152). */
+        fun inArena(coords: CoordGrid): Boolean =
+            coords.level == 0 && coords.x in 2583..2607 && coords.z in 3153..3170
         /** Quest Helper's talkToKhazard tile. */
         private val KHAZARD_AT = CoordGrid(2605, 3153, 0)
         private const val KHAZARD_KEY = "fightarena_khazard"

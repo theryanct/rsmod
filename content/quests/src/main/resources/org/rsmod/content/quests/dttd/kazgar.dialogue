@@ -1,0 +1,28 @@
+# Generated from the OSRS Wiki page "Transcript:Kazgar" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Kazgar	Hello, surface-dweller.
+1	select	Select an option
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Kazgar	Mistag posted me here when surface-dwellers started visiting the mine. If you have business in the Dorgeshuun mines I will guide you through the tunnels.
+2	select	Select an option
+2	option	Can you show me the way to the mines?
+3	line	Player	Can you show me the way to the mines?
+3	line	Kazgar	All right. Follow me.
+3	box	Kazgar shows you the way through the tunnels.
+3	action	end
+2	option	Can you show me the way to the water mill cellar?
+3	line	Player	Can you show me the way to the water mill cellar?
+3	line	Kazgar	Of course!
+3	box	Kazgar shows you the way through the tunnels.
+3	action	end
+2	option	Maybe some other time.
+3	line	Player	Maybe some other time.
+3	action	end
+1	option	Can you show me the way to the mines?
+2	action	above
+1	option	Can you show me the way to the water mill cellar?
+2	action	above
+1	option	Good bye, cave-dweller.
+2	line	Player	Good bye, cave-dweller.
+2	action	end

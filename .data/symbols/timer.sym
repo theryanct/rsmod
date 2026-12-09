@@ -54,6 +54,7 @@
 65511	prayer_regen_tick
 65594	fris_jester
 65592	misc_weeds_regrow
+65734	dttd_tour
 65630	castlewars_tick
 65631	contact_dungeon
 65640	ratcatch_mansion_tick
@@ -63,6 +64,11 @@
 65740	nzone_tick
 65761	intel_gathering_meeting
 65650	wint_tick
+65790	fossilquest_sail_tick
+65791	fossilquest_sail_end
 65793	skotizo_tick
 65794	wild_bear_traps_tick
 65795	wild_spider_web_timer
+65651	lotr_traps
+65660	lunar_town_entry
+65541	npc_poison_tick

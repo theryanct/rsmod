@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.content.travel.ships.sailTo
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -61,11 +62,15 @@ constructor(
     private val npcRepo: NpcRepository,
     private val collision: CollisionFlagMap,
     private val diaries: AchievementDiaries,
+    private val rewardUpdates: QuestRewardUpdates,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(LostCity::class.java, "lost_city") }
 
     override fun ScriptContext.startup() {
         JournalStages.register(LOST_CITY) { journalStep(it) }
+        QuestRewards.register(LOST_CITY) {
+            with(rewardUpdates) { grantUpdate(LOST_CITY) } // 3 Nov 2026 reward update
+        }
         // ::questcomplete only: the dramen staff is crafted mid-quest; fairy rings need it.
         QuestRewards.keepItems(LOST_CITY, QuestRewards.KeptItem(LcObjs.dramen_staff))
         for ((index, adventurer) in LcNpcs.adventurers.withIndex()) {
@@ -323,7 +328,12 @@ constructor(
                 varp = { LcVarps.zanaris },
                 complete = COMPLETE,
                 questPoints = 3,
-                rewards = listOf("Access to Zanaris", "Dragon dagger and longsword"),
+                rewards =
+                    listOf(
+                        "Access to Zanaris",
+                        "Dragon dagger and longsword",
+                        "1,500 Woodcutting and 1,500 Crafting experience",
+                    ),
                 scrollObj = { LcObjs.dramen_staff },
             )
     }

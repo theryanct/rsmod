@@ -91,6 +91,8 @@ constructor(
             "Ribs" to PanNpcs.ribs,
             "Junior Jim" to PanNpcs.jim,
             "Old Grog" to PanNpcs.grog,
+            "Chartin' Charles McAtless" to PanNpcs.charting_tutor[0],
+            "Crew Registrar" to PanNpcs.crew_manager[0],
         )
     }
 
@@ -121,6 +123,14 @@ constructor(
             }
             for (master in listOf(PanNpcs.master_sarim, PanNpcs.master_pandemonium)) {
                 default(npcTypes, master) { masterDefault(it) }
+            }
+            // Port Sarim's Sailing tutors (Transcript:Pandemonium, until Sailing content owns them):
+            // both multinpc forms, so whichever the varbits show has a Talk-to (findings B2-7).
+            for (npc in PanNpcs.charting_tutor) {
+                default(npcTypes, npc) { runQuestSection(it, dialogue, "Talking to Chartin' Charles McAtless", speakers = speakers) }
+            }
+            for (npc in PanNpcs.crew_manager) {
+                default(npcTypes, npc) { runQuestSection(it, dialogue, "Talking to the Crew Registrar", speakers = speakers) }
             }
         }
         onOpNpcU(PanNpcs.jim, PanObjs.cup) { talkJim(it.npc) }
@@ -809,6 +819,8 @@ constructor(
 internal object PanNpcs : NpcReferences() {
     /* Talk-to children of the sailing_intro multinpcs (the spawned parents have no ops). */
     val will = find("sailing_intro_will_vis")
+    val charting_tutor = listOf(find("sailing_charting_tutor_1op"), find("sailing_charting_tutor_2op"))
+    val crew_manager = listOf(find("sailing_crew_manager_1op"), find("sailing_crew_manager_2op"))
     val anne = find("sailing_intro_anne_vis")
     val steve = find("steve_beanie_1op")
     val steve_trade = find("steve_beanie_2ops")

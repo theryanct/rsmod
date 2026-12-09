@@ -93,6 +93,10 @@ constructor(
             register(npcTypes, DpNpcs.harold, DEATH_PLATEAU, wants = { state in EOHRIC until COMPLETE }) {
                 talkHarold(it)
             }
+            // The archer locked in the equipment room (Wiki transcript), once its door is open.
+            register(npcTypes, DpNpcs.trapped_archer, DEATH_PLATEAU, wants = { state >= EQUIPMENT }) {
+                runQuestSection(it, dialogue, "Talking to Archer upstairs in the equipment room")
+            }
             register(npcTypes, DpNpcs.saba, DEATH_PLATEAU, wants = { state >= EQUIPMENT }) {
                 runQuestSection(it, dialogue, "Talking to Saba")
                 if (state == EQUIPMENT) setFlag(SABA_TALKED) // QH 70: sub-progress (was our 40 -> 50).
@@ -520,6 +524,7 @@ internal object DpNpcs : NpcReferences() {
     val denulth = find("death_ig_commander")
     val eohric = find("death_headservant")
     val harold = find("death_guard_equiproom")
+    val trapped_archer = find("death_archer_trapped")
     val saba = find("death_hermit")
     val tenzing = find("death_sherpa")
     val dunstan = find("death_smithy")

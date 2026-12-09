@@ -87,6 +87,8 @@ class RegicidePlaythroughTest {
                 talk("kinglathas", at = LATHAS)
                 expectComplete()
                 expectNotCarrying("regicide_iorwerth_message")
+                // Wiki {{Quest rewards}}: 15,000 coins (B2-15).
+                expectCarrying("coins", 15_000)
             }
         )
 

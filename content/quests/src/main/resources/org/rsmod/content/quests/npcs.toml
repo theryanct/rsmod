@@ -3176,6 +3176,12 @@ coords = '0_45_51_51_21'
 npc = 'master_crafter_3'
 coords = '0_45_51_52_23'
 
+# Death to the Dorgeshuun: Zanik in the Lumbridge castle cellar (multinpc on dttd_zanik_in_cellar;
+# Quest Helper 3212,9620).
+[[spawn]]
+npc = 'dttd_zanik_cellar'
+coords = '0_50_150_12_20'
+
 # Desert Treasure I: Asgarnia Smith on the Bedabin road (QH 3177,3043; multinpc on dt2).
 [[spawn]]
 npc = 'fourdiamonds_indiana'
@@ -3247,6 +3253,36 @@ coords = '0_35_50_55_20'
 npc = 'regicide_tyras_lazy_guard'
 coords = '0_34_49_7_49'
 
+# Bone Voyage: the barge guard on the Digsite canal quay (Embark / Quick-Travel).
+[[spawn]]
+npc = 'fossilquest_barge_guard_port'
+coords = '0_52_53_34_54'
+
+# Bone Voyage: the barge guard on deck (Disembark).
+[[spawn]]
+npc = 'fossilquest_barge_guard_barge'
+coords = '1_52_53_34_60'
+
+# Bone Voyage: the lead navigator on the barge.
+[[spawn]]
+npc = 'fossilquest_lead_navigator'
+coords = '1_52_53_37_61'
+
+# Bone Voyage: the junior navigator on the barge.
+[[spawn]]
+npc = 'fossilquest_jr_navigator'
+coords = '1_52_53_32_61'
+
+# Bone Voyage: John, barge crew.
+[[spawn]]
+npc = 'fossilquest_john'
+coords = '1_52_53_30_60'
+
+# Bone Voyage: David, barge crew.
+[[spawn]]
+npc = 'fossilquest_david'
+coords = '1_52_53_29_62'
+
 # The Eyes of Glouphrie: spy 1, next to Brimstail (Quest Helper 2408,9819 is inside a loc: the nearest free tile 2407,9820;
 # SpawnBlockedSweepTest; multinpc on eyeglo_killed_eye_1).
 [[spawn]]
@@ -3301,3 +3337,23 @@ coords = '0_54_50_58_40'
 [[spawn]]
 npc = 'myq5_veliaf_child'
 coords = '0_54_150_38_28'
+
+# Roving Elves: Eluned beside each of Islwyn's two camps (Isafdar; Wiki: she travels with him).
+[[spawn]]
+npc = 'roving_female_woodelf'
+coords = '0_34_49_31_22'
+
+[[spawn]]
+npc = 'roving_female_woodelf'
+coords = '0_35_49_52_11'
+
+# Roving Elves: a Moss Guardian in Glarial's tomb (Quest Helper 2515,9844; it holds the seed).
+[[spawn]]
+npc = 'roving_mossgiant'
+coords = '0_39_153_37_51'
+
+# Dream Mentor: 'Bird's-Eye' Jack, the Lunar Isle bank's pirate-banker (Quest Helper 2099,3921). The
+# cache multinpc shows him from dream_prog 16 (nobody before).
+[[spawn]]
+npc = 'dream_birds_eye_jack_multi'
+coords = '0_32_61_51_17'

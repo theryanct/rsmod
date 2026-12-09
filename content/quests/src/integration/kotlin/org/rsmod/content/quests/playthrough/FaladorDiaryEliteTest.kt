@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.content.skills.runecraft.Runecraft
@@ -80,6 +81,7 @@ class FaladorDiaryEliteTest {
 
     @Test
     fun GameTestState.`42 a saradomin brew in falador east bank`() = task(Herblore::class) {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual
         setLevel("herblore", 81)
         give("toadflaxvial")
         give("crushed_bird_nest")
@@ -92,6 +94,7 @@ class FaladorDiaryEliteTest {
 
     @Test
     fun GameTestState.`a saradomin brew outside the bank sets nothing`() = task(Herblore::class) {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual
         setLevel("herblore", 81)
         give("toadflaxvial")
         give("crushed_bird_nest")

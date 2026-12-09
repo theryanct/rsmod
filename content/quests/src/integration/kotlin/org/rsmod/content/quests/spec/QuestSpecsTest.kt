@@ -1,0 +1,298 @@
+package org.rsmod.content.quests.spec
+
+import java.io.File
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.rsmod.content.quests.framework.spec.QuestSpec
+import org.rsmod.content.quests.framework.spec.QuestSpecException
+import org.rsmod.content.quests.framework.spec.QuestSpecs
+
+/**
+ * Every quest spec (the .toml files in content/quests/specs) loads (schema version, built vocabulary, named
+ * sets), and every transcript section, `cond` and option it names is in its `.dialogue` file.
+ */
+class QuestSpecsTest {
+    @Test
+    fun `every spec loads and names only real transcript lines`() {
+        val specs = specsDir().listFiles { f -> f.name.endsWith(".toml") }.orEmpty().sortedBy { it.name }
+        assertTrue(specs.isNotEmpty()) { "no specs in ${specsDir().absolutePath}" }
+        val problems = ArrayList<String>()
+        for (file in specs) {
+            val key = file.name.removeSuffix(".toml")
+            val spec =
+                try {
+                    QuestSpecs.load(key)
+                } catch (e: QuestSpecException) {
+                    problems += e.message.orEmpty()
+                    continue
+                }
+            val dialogue = dialogueFile(spec.dialogue)
+            if (dialogue == null) {
+                problems += "$key: no ${spec.dialogue}.dialogue under src/main/resources"
+                continue
+            }
+            val lines = dialogue.readLines().map { it.split('\t') }
+            // As QuestDialogue.parse names them: repeated headings become "Title (2)", "Title (3)", ...
+            val sections = HashSet<String>()
+            for (title in lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }) {
+                var name = title
+                var copy = 2
+                while (name in sections) name = "$title (${copy++})"
+                sections += name
+            }
+            val conds = lines.filter { it.getOrNull(1) == "cond" }.mapNotNull { it.getOrNull(2) }.toSet()
+            val options = lines.filter { it.getOrNull(1) == "option" }.mapNotNull { it.getOrNull(2) }.toSet()
+            val ruleLists = spec.talks.map { it.rules } + spec.interacts.map { it.rules }
+            for (rules in ruleLists) {
+                for (rule in rules) {
+                    val named = listOfNotNull(rule.section) +
+                        (rule.then + rule.after.flatMap { it.actions })
+                            .filter { it.startsWith("section:") }
+                            .map { it.removePrefix("section:") }
+                    for (s in named) if (s !in sections) problems += "$key: no section '$s' in ${dialogue.name}"
+                }
+            }
+            spec.requirements.refuse?.let {
+                if (it !in sections) problems += "$key: no refuse section '$it' in ${dialogue.name}"
+            }
+            for (talk in spec.talks) {
+                for (c in talk.conditions.keys) if (c !in conds) problems += "$key: no cond '$c' in ${dialogue.name}"
+                for (o in talk.options.keys) if (o !in options) problems += "$key: no option '$o' in ${dialogue.name}"
+            }
+        }
+        assertTrue(problems.isEmpty()) { problems.joinToString("\n") }
+    }
+
+    @Test
+    fun `vocabulary the runner doesn't build fails the load`() {
+        val spec =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            when = ["moon_is_full"]
+            section = "Talking to Wizard Mizgog"
+            """.trimIndent()
+        val error = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec) }
+        assertTrue("moon_is_full" in error.message.orEmpty()) { error.message.orEmpty() }
+    }
+
+    /** [quest.hook_states] is grader/lint metadata (progression check): the loader must accept it. */
+    @Test
+    fun `quest hook_states loads`() {
+        val spec =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [quest.hook_states]
+            fight = [1, "complete"]
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            section = "Talking to Wizard Mizgog"
+            """.trimIndent()
+        val parsed = QuestSpecs.parseText("x", spec)
+        assertEquals(2, parsed.complete)
+        // SpecPlayer M1: the loader keeps the table (it was accepted but dropped).
+        assertEquals(mapOf("fight" to listOf("1", "complete")), parsed.hookStates)
+    }
+
+    @Test
+    fun `quest def_name loads`() {
+        // RFD subquests (checker 12-09): Wiki page and QuestDef name differ.
+        val spec =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "Recipe for Disaster/Freeing Pirate Pete"
+            def_name = "Freeing Pirate Pete"
+            wiki_page = "Recipe for Disaster/Freeing Pirate Pete"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            section = "Talking to Wizard Mizgog"
+            """.trimIndent()
+        assertEquals("Freeing Pirate Pete", QuestSpecs.parseText("x", spec).defName)
+    }
+
+    private fun sourcesSpec(sources: String) =
+        """
+        schema_version = 1
+        [quest]
+        key = "x"
+        name = "X"
+        wiki_page = "X"
+        varp = "imp"
+        complete = 2
+        quest_points = 1
+        scroll_obj = "amulet_of_accuracy"
+        dialogue = "imp_catcher"
+        [item_sources]
+        $sources
+        [[talk]]
+        npcs = ["wizard_mizgog_quest"]
+        [[talk.rules]]
+        section = "Talking to Wizard Mizgog"
+        """.trimIndent()
+
+    @Test
+    fun `item_sources load and bad ones are refused`() {
+        val s =
+            QuestSpecs.parseText(
+                "x",
+                sourcesSpec(
+                    """
+                    red_bead = "drop:imp@3100,3250,0"
+                    bucket = "spawn:3225,3290,0"
+                    pot = "shop:generalshopkeeper1"
+                    egg = "locker:chickencoop/Take@3230,3298,0"
+                    flour = "locker:sack@3166,3305,0"
+                    rope = "supply:"
+                    lit = "make:tinderbox>unlit"
+                    """.trimIndent()
+                ),
+            )
+        val src = s.itemSources
+        assertEquals(QuestSpec.ItemSource("drop", "imp", null, listOf(3100, 3250, 0)), src["red_bead"])
+        assertEquals(QuestSpec.ItemSource("spawn", null, null, listOf(3225, 3290, 0)), src["bucket"])
+        assertEquals(QuestSpec.ItemSource("shop", "generalshopkeeper1", null, null), src["pot"])
+        assertEquals(QuestSpec.ItemSource("locker", "chickencoop", "Take", listOf(3230, 3298, 0)), src["egg"])
+        assertEquals("Search", src.getValue("flour").op)
+        assertEquals(QuestSpec.ItemSource("supply", null, null, null), src["rope"])
+        assertEquals(QuestSpec.ItemSource("make", "tinderbox>unlit", null, null), src["lit"]) // v5 ext 4
+        for (bad in listOf("drop:imp", "spawn:imp", "shop:x/Buy@1,2,0", "chest:x", "locker:sack", "supply:rope", "make:tinderbox", "make:a>b@1,2,0")) {
+            assertThrows<QuestSpecException>(bad) { QuestSpecs.parseText("x", sourcesSpec("a = \"$bad\"")) }
+        }
+    }
+
+    @Test
+    fun `v4 reads requirements combat and item-on-item interacts`() {
+        val spec = QuestSpecs.parseText("x", v4Spec("""obj = "spade"
+            use = ["bucket_empty"]"""))
+        assertEquals(85, spec.requirements.combat)
+        assertEquals("spade", spec.interacts.single().obj)
+        val withOp = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", v4Spec("""obj = "spade"
+            op = "Dig"""")) }
+        assertTrue("obj takes use" in withOp.message.orEmpty()) { withOp.message.orEmpty() }
+        val twoTargets = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", v4Spec("""obj = "spade"
+            loc = "fountain"
+            use = ["bucket_empty"]""")) }
+        assertTrue("exactly one of loc / npc / obj" in twoTargets.message.orEmpty()) { twoTargets.message.orEmpty() }
+    }
+
+    @Test
+    fun `v5 reads hand_ins, external and the new predicates and actions`() {
+        val spec =
+            QuestSpecs.parseText(
+                "x",
+                v5Spec(
+                    whenAll = """["not_started", "owns:spade", "wears:amulet_of_accuracy", "inv_space:2", "at:3200,3200,3210,3210,0", "can_hand_in:beads", "!handed:beads:red_bead"]""",
+                    then = """["hand_in:beads", "add_var:imp+1"]""",
+                ),
+            )
+        val hand = spec.handIns.single()
+        assertEquals(listOf("red_bead", "black_bead"), hand.items.map { it.obj })
+        assertEquals("imp:1", hand.items[1].mark)
+        assertEquals(1, hand.perTalk)
+        assertEquals("Thanks for all of them", hand.last)
+        assertEquals("fountain", spec.external.single().loc)
+        assertEquals(intArrayOf(3200, 3200, 3210, 3210, 0).toList(), QuestSpecs.parseArea("3210,3210,3200,3200,0")!!.toList())
+        fun bad(whenAll: String, then: String = "[]"): String =
+            assertThrows<QuestSpecException> { QuestSpecs.parseText("x", v5Spec(whenAll, then)) }.message.orEmpty()
+        bad("""["handed:nope"]""").let { assertTrue("names no [[hand_ins]] key" in it) { it } }
+        bad("""["handed:beads:white_bead"]""").let { assertTrue("names no item" in it) { it } }
+        bad("""["at:1,2,3"]""").let { assertTrue("at:x1,z1,x2,z2" in it) { it } }
+        bad("""["inv_space:40"]""").let { assertTrue("inv_space:<1..28>" in it) { it } }
+        bad("""["not_started"]""", """["add_var:imp=1"]""").let { assertTrue("add_var:<var>+<n>" in it) { it } }
+        bad("""["not_started"]""", """["hand_in:nope"]""").let { assertTrue("names no [[hand_ins]] key" in it) { it } }
+    }
+
+    private fun v5Spec(whenAll: String, then: String): String =
+        """
+        schema_version = 5
+        [quest]
+        key = "x"
+        name = "X"
+        wiki_page = "X"
+        varp = "imp"
+        complete = 2
+        quest_points = 1
+        scroll_obj = "amulet_of_accuracy"
+        dialogue = "imp_catcher"
+        [[talk]]
+        npcs = ["wizard_mizgog_quest"]
+        [[talk.rules]]
+        when = $whenAll
+        then = $then
+        section = "Talking to Mizgog"
+        [[hand_ins]]
+        key = "beads"
+        per_talk = 1
+        last = "Thanks for all of them"
+        another = "Bring me the rest"
+        then = ["set_state:2"]
+        items = [{ obj = "red_bead", mark = "imp:0" }, { obj = "black_bead", mark = "imp:1", section = "A black bead" }]
+        [[external]]
+        loc = "fountain"
+        owner = "XHooks"
+        op = "Search"
+        """.trimIndent()
+
+    private fun v4Spec(interact: String): String =
+        """
+        schema_version = 4
+        [quest]
+        key = "x"
+        name = "X"
+        wiki_page = "X"
+        varp = "imp"
+        complete = 2
+        quest_points = 1
+        scroll_obj = "amulet_of_accuracy"
+        dialogue = "imp_catcher"
+        [requirements]
+        combat = 85
+        [[interact]]
+        $interact
+        [[interact.rules]]
+        when = ["not_started"]
+        start = true
+        then = ["mes:Authored test line."]
+        """.trimIndent()
+
+    private fun specsDir(): File =
+        listOf(File("specs"), File("content/quests/specs")).firstOrNull { it.isDirectory } ?: File("specs")
+
+    private fun dialogueFile(name: String): File? {
+        val root =
+            listOf(File("src/main/resources"), File("content/quests/src/main/resources")).firstOrNull { it.isDirectory }
+                ?: return null
+        return root.walkTopDown().firstOrNull { it.isFile && it.name == "$name.dialogue" }
+    }
+}

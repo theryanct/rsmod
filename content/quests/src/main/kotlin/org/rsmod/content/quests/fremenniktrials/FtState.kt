@@ -150,6 +150,13 @@ internal object FtNpcs : NpcReferences() {
     val borrokar = find("viking_man3")
     val lanzig = find("viking_man4")
     val lensa = find("viking_woman2")
+    val bjorn = find("viking_reveller")
+    val eldgrim = find("viking_reveller_2")
+    val inga = find("viking_woman_indoors")
+    val jennella = find("viking_woman3")
+    val sassilik = find("viking_woman4")
+    val freygerd = find("viking_woman")
+    val reeso = find("handsand_reeso")
 
     val draugen = find("viking_draugen")
     val koschei = listOf(find("viking_enemy1"), find("viking_enemy2"), find("viking_enemy3"), find("viking_enemy4"))

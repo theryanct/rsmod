@@ -1,0 +1,13 @@
+# SpecPlayer play-all baseline (SpecPlayAllTest). key<TAB>walked<TAB>N = walked-edge floor (never goes
+# down); key<TAB>kind<TAB>edge = known gaps at that floor. Refreshed 2026-12-09 from focused run 48419089691 (6049ee116).
+cabin_fever	walked	13
+dream_mentor	walked	2
+dream_mentor	no_driver	4->10  # PENDING devops (HookDriver for kotlin:feed; 18->complete needs the dream fights)
+imp_catcher	walked	2
+lunar_diplomacy	walked	17
+lunar_diplomacy	no_driver	160->180  # PENDING devops (HookDriver for lunar_enter_dream: the six trials + Me)
+lunar_diplomacy	grant	140->145  # PENDING devops (spec: the waking sleep vial is made in-quest: make: chain)
+lunar_diplomacy	grant	145->155  # PENDING devops (spec: the Lunar staff comes from the Oneiromancer/altars: source)
+lunar_diplomacy	stuck	120->125  # PENDING devops (arrive_isle driver: the trip already reaches 130; fixed in the next run)
+lunar_diplomacy	stuck	145->155  # PENDING devops (the Oneiromancer's suit menu: [The helm, The cape, The amulet, Next] needs the piece option)
+roving_elves	walked	5

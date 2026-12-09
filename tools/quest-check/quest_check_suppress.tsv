@@ -21,3 +21,4 @@ speaker	Mysterious Voice 2	Priest in Peril: as above
 7-placeholder	garden_of_death.dialogue:[the word]	as above
 7-placeholder	creature_of_fenkenstrain.dialogue:[direction]	the Gardener Ghost doesn't follow the player (documented simplification in CreatureOfFenkenstrain), so that section never runs
 7-placeholder	tai_bwo_wannai_trio.dialogue:[other player name]	Lubufu's "Unknown condition" branch (other players he met) is unhooked; never shown on a solo server
+4-end-state	setQuestState(PLAGUE_CITY, SCROLL_READ)	Plague City: SCROLL_READ (30) is OSRS's post-completion scroll stage (client telenexus_passed_reqs: elenaquest>=30 = Ardougne Teleport learned); set only on already-complete saves by the login migration, no reward skipped

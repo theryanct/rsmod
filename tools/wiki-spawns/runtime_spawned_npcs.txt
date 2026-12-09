@@ -27,6 +27,13 @@ zadimus_ghost
 brut_ascending_spirit
 lotg_zanik  # Land of the Goblins cutscene; the Wiki LocLine put her in Falador park (Ryan, b142)
 lotg_zanik_follower  # follows the player during Land of the Goblins only
+dttd_zanik_marked  # multinpc child of the spawned dttd_zanik_cellar (varbit dttd_zanik_in_cellar)
+dttd_zanik_follower  # Followers.start in Death to the Dorgeshuun (the tour)
+dttd_zanik_follower_ham  # Followers.start in Death to the Dorgeshuun (the H.A.M. hideout)
+lost_tribe_sigmund_ham_there  # multinpc child of the spawned lost_tribe_sigmund_ham (varbit lost_tribe_quest)
+dttd_delivery_dwarf_there  # multinpc child of the spawned dttd_delivery_dwarf (dttd_main 7-9)
+dttd_zanik_follower_showdown  # Followers.start in Death to the Dorgeshuun (the water mill cellar)
+dttd_maze_guide_there  # Dartog: multinpc child of the spawned dttd_maze_guide (dttd_main 13)
 gujuo  # summoned by the bullroarer in Legends' Quest
 nezikchened  # rises from Ungadulu when the binding book is used (Legends' Quest)
 echned_zekin  # rises from the source when a boulder is pushed (Legends' Quest)

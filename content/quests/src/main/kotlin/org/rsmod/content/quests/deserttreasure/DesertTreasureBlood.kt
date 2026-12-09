@@ -63,6 +63,7 @@ constructor(
             "Ruantun" to DtBloodNpcs.ruantun,
             "High Priest" to DtBloodNpcs.priest,
             "Dessous" to DtBloodNpcs.dessous,
+            "Roavar" to DtBloodNpcs.roavar,
         )
     }
 
@@ -205,6 +206,22 @@ constructor(
                 play(npc, "Talking to Malak after agreeing to kill Dessous", hooks)
             }
             else -> {
+                // B2-17: the Wiki's arrival scene (Malak collecting Roavar's tithe), once per character,
+                // on the cache's own fdvw_cutscene bit. Authored: before the first meeting, as the
+                // trigger (walking in) isn't tracked. Set before playing, so a closed scene isn't replayed.
+                if (player.vars[DtBloodVarBits.cutscene] == 0) {
+                    VarPlayerIntMapSetter.set(player, DtBloodVarBits.cutscene, 1)
+                    val bmr =
+                        SimpleQuestHooks(
+                            conditions =
+                                mapOf(
+                                    // Authored: The Blood Moon Rises isn't built, so never complete.
+                                    "If the player has not completed The Blood Moon Rises:" to { true },
+                                    "If the player has completed The Blood Moon Rises quest:" to { false },
+                                )
+                        )
+                    play(npc, "Entering the Hair of the Dog tavern", bmr)
+                }
                 var agreed = false
                 var asked = false
                 val hooks =
@@ -325,6 +342,8 @@ constructor(
 internal object DtBloodNpcs : NpcReferences() {
     /** Malak in the Hair of the Dog (cache `fourdiamonds_vampire_lord`). */
     val malak = find("fourdiamonds_vampire_lord")
+    /** Roavar, the Hair of the Dog's barman. */
+    val roavar = find("werewolfinnkeeper")
     /** Ruantun in the Draynor sewers (cache `malak`). */
     val ruantun = find("malak")
     val priest = find("high_priest_of_entrana")
@@ -357,5 +376,7 @@ internal object DtBloodObjs : ObjReferences() {
 
 internal object DtBloodVarBits : VarBitReferences() {
     val blood = find("fdvw_subquest")
+    /** Malak's arrival scene in the Hair of the Dog seen (cache bit, persisted). */
+    val cutscene = find("fdvw_cutscene")
     val column_blood = find("fd_column_blood")
 }

@@ -41,6 +41,9 @@ class SpiritsOfTheElidPlaythroughTest {
                 )
                 expectState(SpiritsOfTheElid.STARTED)
                 relog()
+                // Asking around the town (Wiki transcript): Garai hasn't noticed any curse.
+                talk("elid_villager3", at = coords("0_53_45_42_21"))
+                expectHeard("Absolutely none.")
                 // 2: Ghaslor the Elder: the ballad.
                 talk(
                     "elid_ghaslor",

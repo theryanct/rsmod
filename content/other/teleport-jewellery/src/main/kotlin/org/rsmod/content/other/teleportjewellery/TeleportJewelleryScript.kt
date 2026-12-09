@@ -111,7 +111,8 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
             return
         }
         val choices = ArrayList<Pair<String, Any?>>()
-        family.dests.mapTo(choices) { it.label to it }
+        // Destinations still locked (JewelleryGates: a quest unlock) aren't offered.
+        family.dests.filter { JewelleryGates.blocked(player, family.name, it.label) == null }.mapTo(choices) { it.label to it }
         if (family.name == SLAYER) choices += SLAYER_MASTERS_LABEL to SLAYER_MASTERS
         // Esc closes the menu anyway: only add a way out when it doesn't push a page break.
         if (choices.size < MENU_PAGE) choices += "Nothing." to null
@@ -166,8 +167,13 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
     }
 
     private suspend fun ProtectedAccess.teleport(item: JewelleryItem, dest: JewelleryDest, worn: Boolean) {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         if (item.charges == 0) {
             mes("The ${item.name.lowercase()} has no charges left.") // Authored (not Wiki).
+            return
+        }
+        JewelleryGates.blocked(player, item.family, dest.label)?.let {
+            mes(it)
             return
         }
         val level = wildernessLevel(player.coords)

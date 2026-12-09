@@ -146,6 +146,8 @@ constructor(
 public object WaterObjs : ObjReferences() {
     val vial_empty = find("vial_empty")
     val vial_water = find("vial_water")
+    val dream_vial_empty = find("dream_vial_empty")
+    val dream_vial_water = find("dream_vial_water")
     val bucket_empty = find("bucket_empty")
     val bucket_water = find("bucket_water")
     val jug_empty = find("jug_empty")
@@ -179,6 +181,8 @@ public object WaterObjs : ObjReferences() {
     val fills: List<WaterSources.Fill> =
         listOf(
             WaterSources.Fill(WaterSources.Kind.Vial, vial_empty, vial_water, "vial"),
+            // Dream Mentor's dream vial (Wiki: "Fill this with water").
+            WaterSources.Fill(WaterSources.Kind.Vial, dream_vial_empty, dream_vial_water, "vial"),
             WaterSources.Fill(WaterSources.Kind.Bucket, bucket_empty, bucket_water, "bucket"),
             WaterSources.Fill(WaterSources.Kind.Jug, jug_empty, jug_water, "jug"),
             WaterSources.Fill(WaterSources.Kind.Bowl, bowl_empty, bowl_water, "bowl"),

@@ -15,12 +15,21 @@ import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 
 private var Npc.lastCombat: Int by intVarn(varns.lastcombat)
 private var Npc.aggressivePlayer by typePlayerUidVarn(varns.aggressive_player)
 private var Npc.attackingPlayer by typePlayerUidVarn(varns.attacking_player)
+
+/**
+ * The uid of the last player to attack this npc (set on every player hit via
+ * [queueCombatRetaliate]); null or [PlayerUid.NULL] if no player has. Backstab / Snipe: a guaranteed hit when the
+ * attacker isn't the last one.
+ */
+public val Npc.lastAttackingPlayerUid: PlayerUid?
+    get() = aggressivePlayer
 
 public fun Npc.canRetaliate(): Boolean {
     if (actionDelay + constants.combat_activecombat_delay < currentMapClock) {

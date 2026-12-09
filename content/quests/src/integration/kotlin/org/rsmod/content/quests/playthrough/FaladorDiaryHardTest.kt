@@ -16,6 +16,7 @@ import org.rsmod.content.other.diaries.FaladorEasyScript
 import org.rsmod.content.other.diaries.WarriorsGuildDoor
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.content.skills.prayer.scripts.AltarPraying
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -91,9 +92,10 @@ class FaladorDiaryHardTest {
     @Test
     fun GameTestState.`34 recharging prayer at the port sarim church in full proselyte`() =
         task(AltarPraying::class) {
-            // Proselyte armour's wear requirements (cache params): 30 Defence, 20 Prayer.
+            // Proselyte armour's wear requirements: 30 Defence, 20 Prayer (cache params), The Slug Menace (Wiki).
             setLevel("defence", 30)
             setLevel("prayer", 52)
+            completeOtherQuest(SLUG_MENACE)
             for (piece in listOf("basic_tk_rank2_helm", "basic_tk_rank2_body", "basic_tk_rank2_plateskirt")) {
                 give(piece)
                 wear(piece)

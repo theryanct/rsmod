@@ -75,3 +75,5 @@ Zogre Flesh Eaters	zogre_ogre_shaman	zogre_artifacts	PENDING skilling
 Zogre Flesh Eaters	zogre_ogre_shaman	zogre_tomb_artefact_key	PENDING skilling
 Shilo Village	captain_shanks	karamja_rum	not a hand-in: Lady of the Waves loses carried rum to a sailor at dice on arrival (Wiki)
 Throne of Miscellania	misc_advisor_ghrim_2ops	misc_awful_anthem	_2ops is Ghrim only at quest state 100 (Managing Miscellania); the anthem hand-in is bound on _1op (states 50-60)
+Death to the Dorgeshuun	dttd_zanik_follower	dttd_dead_zanik	the body is laid before Juna (a loc, JunaTalk), never handed to Zanik; static scan reaches it through the class
+Death to the Dorgeshuun	dttd_zanik_follower_ham	dttd_dead_zanik	same: Juna (a loc) takes the body, not Zanik
