@@ -111,6 +111,21 @@ sealed class PlaythroughStep {
     }
 
     /** Puts [count] of [obj] straight into the inventory (gathering is not under test). */
+    /**
+     * SpecPlayer: gives [obj] up to [count] only when the player carries fewer (inv + worn), and
+     * logs a `SPECGRANT` line (the report's `grant` gap) naming [why]. Carrying enough = nothing.
+     */
+    class GrantIfMissing(val obj: String, val count: Int, val why: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "grant if missing $count x $obj ($why)"
+    }
+
+    /** SpecPlayer: records [stats] xp and [objs] inv+worn counts into [PlaythroughMode.snapshots][label]. */
+    class Snapshot(val label: String, val stats: List<String>, val objs: List<String>) : PlaythroughStep() {
+        override val desc: String
+            get() = "snapshot $label"
+    }
+
     class Give(val obj: String, val count: Int) : PlaythroughStep() {
         override val desc: String
             get() = "give $count x $obj"
@@ -1046,6 +1061,14 @@ class PlaythroughBuilder {
      * A mid-sequence logout ([PlaythroughStep.RelogHere]): new slot, busy or not; [restart] also
      * despawns the quest's temp npcs. The steps after it must resume as a player would.
      */
+    fun grantIfMissing(obj: String, count: Int = 1, why: String) {
+        steps += PlaythroughStep.GrantIfMissing(obj, count, why)
+    }
+
+    fun snapshot(label: String, stats: List<String>, objs: List<String>) {
+        steps += PlaythroughStep.Snapshot(label, stats, objs)
+    }
+
     fun relogHere(restart: Boolean = true) {
         steps += PlaythroughStep.RelogHere(restart)
     }
