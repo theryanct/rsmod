@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.plaguecity
 
+import org.rsmod.api.config.refs.invs
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -116,6 +117,7 @@ constructor(
             if (player.questState(PLAGUE_CITY) >= COMPLETE && player.vars[PcVarBits.elena_home] == 0) {
                 VarPlayerIntMapSetter.set(player, PcVarBits.elena_home, 1)
             }
+            migrateScrollRead(player)
         }
         onLocOpLabel(locTypes, PcLocs.grill, "Open") { openGrill() }
         onOpLocU(PcLocs.grill, PcObjs.rope) { ropeOnGrill() }
@@ -670,6 +672,20 @@ constructor(
         if (carries(PcObjs.key)) invDel(inv, PcObjs.key)
         setVar(PcVarBits.elena_home, 1)
         setState(FREED)
+    }
+
+    /**
+     * Saves from before reading the scroll learned Ardougne Teleport: the scroll was used up at 29.
+     * Complete with no scroll held or banked means it was read, so learn the spell now (30).
+     */
+    public fun migrateScrollRead(player: Player) {
+        if (player.questState(PLAGUE_CITY) != COMPLETE) return
+        val id = PcObjs.scroll.id
+        val held =
+            listOfNotNull(player.inv, player.worn, player.invMap[invs.bank]).any { inv ->
+                inv.objs.any { it?.id == id }
+            }
+        if (!held) player.setQuestState(PLAGUE_CITY, SCROLL_READ)
     }
 
     private suspend fun ProtectedAccess.readScroll() {
