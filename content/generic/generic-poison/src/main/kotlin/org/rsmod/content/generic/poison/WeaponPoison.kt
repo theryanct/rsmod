@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.npc.isOutOfCombat
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
@@ -48,10 +49,8 @@ constructor(
     /** Poisoned obj id -> (tier 1-3, ranged). */
     private val poisoned = HashMap<Int, Pair<Int, Boolean>>()
 
-    /** Poisoned npcs: severity (player-poison encoding) and the poisoner's uid. */
-    private val severity = java.util.WeakHashMap<Npc, NpcPoison>()
-
-    private class NpcPoison(var severity: Int, val sourceUid: Int)
+    private val severity
+        get() = Companion.severity
 
     override fun ScriptContext.startup() {
         val byName = objTypes.values.associateBy { it.internalName }
@@ -84,8 +83,8 @@ constructor(
     }
 
     private fun onHit(npc: Npc, hit: org.rsmod.game.hit.Hit) {
-        if (!hit.isFromPlayer || hit.damage <= 0) return
-        if (npc.visType.paramOrNull(params.poison_immunity) == 1) return
+        val immune = npc.visType.paramOrNull(params.poison_immunity) == 1
+        if (!canPoison(hit.isFromPlayer, hit.damage, immune)) return
         val melee = hit.type == HitType.Melee
         val ranged = hit.type == HitType.Ranged
         if (!melee && !ranged) return
@@ -95,16 +94,10 @@ constructor(
             else hit.secondaryType(objTypes)?.takeIf { it.id in poisoned } ?: hit.righthandType(objTypes)
         val (tier, isAmmo) = poisoned[obj?.id ?: return] ?: return
         if (melee && isAmmo) return
-        if (random.of(if (melee) MELEE_CHANCE else RANGED_CHANCE) != 0) return
-        // Wiki: melee 4 / 5 / 6, ranged 2 / 3 / 4.
-        val damage = if (melee) 3 + tier else 1 + tier
-        // Player-poison encoding: hit (s + 4) / 5 then s - 1. Melee s = 5d (4 -> 5 x 4 .. 5 x 1 =
-        // 50); ranged s = 5 (d - 1) + 1 = melee - 14 (2 -> 2 + 5 x 1 = 7; 3 -> 3 + 5 x 2 + 5 x 1 = 18).
-        val start = if (melee) 5 * damage else 5 * (damage - 1) + 1
+        if (!forceRoll && random.of(if (melee) MELEE_CHANCE else RANGED_CHANCE) != 0) return
+        val start = startSeverity(tier, melee)
         val current = severity[npc]
-        // Wiki Notes: a successful roll at the same tier resets the duration; a weaker one keeps
-        // the stronger poison (authored: the Wiki is silent on downgrades).
-        if (current != null && current.severity > start) return
+        if (!replaces(current?.severity, start)) return
         val source = hit.resolvePlayerSource(playerList)?.uid?.packed ?: 0
         severity[npc] = NpcPoison(start, source)
         if (current == null) npc.timer(WeaponPoisonTimers.npc_poison, POISON_TICKS)
@@ -112,6 +105,11 @@ constructor(
 
     private fun tick(npc: Npc) {
         val poison = severity[npc] ?: return
+        // Wiki Notes: a poisoned npc that goes out of combat is cured at once.
+        if (npc.isOutOfCombat()) {
+            severity.remove(npc)
+            return
+        }
         val damage = (poison.severity + 4) / 5
         npc.queueHit(
             delay = 1,
@@ -128,7 +126,39 @@ constructor(
         npc.timer(WeaponPoisonTimers.npc_poison, POISON_TICKS)
     }
 
-    private companion object {
+    /** Poisoned npcs: severity (player-poison encoding) and the poisoner's uid. */
+    class NpcPoison(var severity: Int, val sourceUid: Int)
+
+    companion object {
+        internal val severity = java.util.WeakHashMap<Npc, NpcPoison>()
+
+        /** Test seam: skip the 1 in 4 / 1 in 8 roll (reset it after use). */
+        @Volatile var forceRoll: Boolean = false
+
+        /** [npc]'s current poison severity, or null when it isn't poisoned. */
+        fun severityOf(npc: Npc): Int? = severity[npc]?.severity
+
+        /**
+         * Starting severity (player-poison encoding: hit (s + 4) / 5, then s - 1). Wiki: melee starts
+         * at 4 / 5 / 6, each value five times (s = 5d: totals 50 / 75 / 105); ranged at 2 / 3 / 4 is
+         * 14 lower (its first value once, then five of each: totals 7 / 18 / 34).
+         */
+        fun startSeverity(tier: Int, melee: Boolean): Int =
+            if (melee) 5 * (3 + tier) else 5 * tier + 1
+
+        /**
+         * Wiki Notes: a successful roll at the same tier resets the duration; a weaker one keeps the
+         * stronger poison (authored: the Wiki is silent on downgrades).
+         */
+        fun replaces(current: Int?, start: Int): Boolean = current == null || current <= start
+
+        /** Mod Ash (Wiki "Poison"): a player's hit must deal damage; immune npcs never roll. */
+        fun canPoison(fromPlayer: Boolean, damage: Int, immune: Boolean): Boolean =
+            fromPlayer && damage > 0 && !immune
+
+        /** The poison hits [severity] deals until it wears off. */
+        fun hits(severity: Int): List<Int> = (severity downTo 1).map { (it + 4) / 5 }
+
         const val KP_TIER = 3
         const val AMMO_PER_VIAL = 5
         const val MELEE_CHANCE = 4

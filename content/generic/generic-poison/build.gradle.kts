@@ -8,4 +8,8 @@ dependencies {
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.npc)
+    integrationImplementation(projects.api.combat.combatScripts)
+    integrationImplementation(projects.api.deathPlugin)
+    integrationImplementation(projects.api.spells)
+    integrationImplementation(libs.guice)
 }
