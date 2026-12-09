@@ -116,7 +116,7 @@ class CabinFeverSpecPlaythroughTest {
                 ladderDown(ENEMY_LADDER)
                 locOp("fever_multi_chest", "Plunder", near = ENEMY_HOLD, radius = 12)
                 locOp("fever_multi_crate", "Loot", near = ENEMY_HOLD, radius = 12)
-                locOp("fever_multi_barrel", "Loot", near = ENEMY_HOLD, radius = 12)
+                locOp("fever_multi_barrel", "Ransack", near = ENEMY_HOLD, radius = 12) // the shown child (fever_barrel_full) says Ransack
                 expectCarrying("fever_plunder", 6)
                 ladderUp(ENEMY_LADDER)
                 swingHome()
