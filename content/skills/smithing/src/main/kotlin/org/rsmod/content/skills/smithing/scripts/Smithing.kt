@@ -81,8 +81,10 @@ constructor(
             if (slot == -1) {
                 continue
             }
-            onOpLocSlot(type, slot + 1) { openAnvil(null) }
-            onOpLocU(type) { openAnvil(it.objType) }
+            // Wiki "Doric's Quest" rewards: "The ability to use Doric's anvils".
+            val doric = type.internalName == DORICS_ANVIL
+            onOpLocSlot(type, slot + 1) { if (!doric || mayUseDoricsAnvil()) openAnvil(null) }
+            onOpLocU(type) { if (!doric || mayUseDoricsAnvil()) openAnvil(it.objType) }
             bound++
         }
         logger.info { "Smithing: bound $bound anvil locs." }
@@ -305,6 +307,15 @@ constructor(
     /** Doric's house (Doric stands at 2952,3452; his anvil is beside him). */
     private fun ProtectedAccess.atDoricsAnvil(): Boolean =
         player.coords.level == 0 && player.coords.x in 2946..2955 && player.coords.z in 3448..3456
+
+    /** With the QuestGates toggle on, Doric's anvils wait for Doric's Quest (`doricquest` 100). */
+    private fun ProtectedAccess.mayUseDoricsAnvil(): Boolean {
+        if (!player.isFeatureOn(Feature.QuestGates) || vars[SmithingQuestVarps.dorics_quest] >= DORICS_QUEST_COMPLETE) {
+            return true
+        }
+        mes("You need to complete Doric's Quest to use Doric's anvils.") // Authored (Wiki gives no line).
+        return false
+    }
 
     private fun ProtectedAccess.knowsDartTips(): Boolean =
         !player.isFeatureOn(Feature.QuestGates) || vars[SmithingQuestVarps.tourist_trap] >= TOURIST_TRAP_COMPLETE
@@ -613,10 +624,14 @@ internal object SmithingQuestVarps : VarpReferences() {
     val tourist_trap = find("desertrescue")
     /** Client quest varp: The Knight's Sword (end state 7). */
     val knights_sword = find("squire")
+    /** Client quest varp: Doric's Quest (end state 100). */
+    val dorics_quest = find("doricquest")
 }
 
 /** The Tourist Trap's end state (cache db `quest_touristtrap`). */
 private const val TOURIST_TRAP_COMPLETE = 30
 private const val KNIGHTS_SWORD_COMPLETE = 7
+private const val DORICS_QUEST_COMPLETE = 100
+private const val DORICS_ANVIL = "dorics_anvil"
 /** OSRS Wiki "Blurite bolts (unf)": 10 per bar. */
 private const val BLURITE_BOLTS = 10
