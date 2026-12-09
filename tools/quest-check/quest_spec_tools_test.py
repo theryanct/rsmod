@@ -133,12 +133,34 @@ class Landmines(Tmp):
         self.assertTrue(any("stage pin" in m for m in msgs), msgs)
 
     def test_op_handler_dup(self):
-        r = self.lint(bindings={("talk", "wizard_mizgog_quest"): ["imp_catcher", "other_quest"]})
-        self.assertIn("op_handler_dup", self.rules(r))
+        r = self.lint(bindings={("interact", "x", "open"): ["other_quest"]})
+        self.assertNotIn("op_handler_dup", self.rules(r))  # v3: two specs may share a Talk-to npc
 
-    def test_cross_quest_npc(self):
-        text = open(IMP, encoding="utf-8").read().replace('"wizard_mizgog_quest", "wizard_mizgog_post"', '"cook"')
+    def test_cross_quest_npc_raw_handler(self):
+        # A Talk-to bound with a raw onOpNpc1 elsewhere (not QuestTalk) blocks the spec's talk.
+        raw = None
+        out = SL.subprocess.run(["git", "-C", REPO, "grep", "-h", "-o", "-E", r'val \w+ = find\("[a-z0-9_]+"',
+                                 "--", "content/areas/**/*.kt"], capture_output=True, text=True).stdout
+        for line in out.splitlines()[:400]:
+            npc = line.split('"')[1]
+            if SL.npc_handlers(REPO, npc, None)["raw"]:
+                raw = npc
+                break
+        if raw is None:
+            self.skipTest("no raw onOpNpc1 npc found in content/areas")
+        text = open(IMP, encoding="utf-8").read().replace('"wizard_mizgog_quest", "wizard_mizgog_post"', f'"{raw}"')
         self.assertIn("cross_quest_npc", self.rules(self.lint(text)))
+
+    def test_shared_through_questtalk_is_fine(self):
+        # Cook's Assistant binds the Cook through QuestTalk (The Lost Tribe shares him): no error.
+        text = open(IMP, encoding="utf-8").read().replace('"wizard_mizgog_quest", "wizard_mizgog_post"', '"cook"')
+        errs = {f["rule"] for f in self.lint(text)["findings"] if f["severity"] == "error"}
+        self.assertNotIn("cross_quest_npc", errs)
+
+    def test_second_default(self):
+        text = open(IMP, encoding="utf-8").read().replace('use_items = "beads"', 'use_items = "beads"\ndefault = true')
+        r = self.lint(text, bindings={("talk", "wizard_mizgog_quest"): ["imp_catcher", "x"], ("default", "wizard_mizgog_quest"): ["x"]})
+        self.assertIn("op_handler_dup", self.rules(r))
 
     def test_sym_dup(self):
         self.assertIn("sym_dup", self.rules(self.lint(sym_dups={"obj": ["red_bead"]})))

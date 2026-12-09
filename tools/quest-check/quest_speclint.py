@@ -384,6 +384,8 @@ def spec_bindings(repo):
         for t in data.get("talk", []) or []:
             for n in strs(t.get("npcs")):
                 out.setdefault(("talk", n), []).append(k)
+                if t.get("default") is True:
+                    out.setdefault(("default", n), []).append(k)
         for it in data.get("interact", []) or []:
             tgt = it.get("loc") or it.get("npc")
             how = it.get("op") or ("use:" + ",".join(strs(it.get("use"))))
@@ -454,6 +456,47 @@ def npc_spawns(repo):
                 lv, mx, mz, lx, lz = map(int, c)
                 out.setdefault(row["npc"], []).append((mx * 64 + lx, mz * 64 + lz, lv))
     return out
+
+
+def npc_handlers(repo, npc, exclude_pkg):
+    """How Kotlin outside [exclude_pkg] binds Talk-to on [npc]: {"raw": [files], "default": [files],
+    "shared": [files]}. Per package that declares the npc (`val x = find("npc"...)`, typed or not),
+    its handlers are matched by the declared property name: onOpNpc1(...x) = a raw Talk-to handler
+    (bypasses QuestTalk: the spec's block never runs, or the boot fails on two handlers);
+    QuestTalk.default(...x...) = the npc's standard dialogue; QuestTalk.register / want = shared."""
+    out = {"raw": [], "default": [], "shared": []}
+    try:
+        hits = subprocess.run(["git", "-C", repo, "grep", "-l", "-F", f'find("{npc}"', "--", "content/**/*.kt"],
+                              capture_output=True, text=True).stdout.split()
+    except OSError:
+        return out
+    ex = os.path.relpath(exclude_pkg, repo).replace("\\", "/") + "/" if exclude_pkg else None
+    seen_pkgs = set()
+    for f in hits:
+        if (ex and f.startswith(ex)) or "/integration/" in f or "/test/" in f:
+            continue
+        src_f = open(os.path.join(repo, f), encoding="utf-8", errors="replace").read()
+        props = set(re.findall(r"\bval\s+(\w+)\s*(?::\s*\w+)?\s*=\s*find\(\s*\"" + re.escape(npc) + r"\"", src_f))
+        if not props:
+            continue
+        # The package root: the module's kotlin dir subtree that holds the refs file's package.
+        pkg = os.path.dirname(os.path.dirname(f)) if os.path.basename(os.path.dirname(f)) in ("configs", "refs") else os.path.dirname(f)
+        if pkg in seen_pkgs:
+            continue
+        seen_pkgs.add(pkg)
+        files = glob.glob(os.path.join(repo, pkg, "**", "*.kt"), recursive=True)
+        for kt in files:
+            src = open(kt, encoding="utf-8", errors="replace").read()
+            rel = os.path.relpath(kt, repo).replace("\\", "/")
+            for prop in props:
+                pr = r"[\w.]*\b" + re.escape(prop) + r"\b"
+                if re.search(r"onOpNpc1\(\s*" + pr, src):
+                    out["raw"].append(rel)
+                if re.search(r"\bdefault\(\s*(?:[^()]|\([^()]*\))*?\b" + re.escape(prop) + r"\b", src, re.S):
+                    out["default"].append(rel)
+                if re.search(r"\b(register|want|wants)\(\s*(?:[^()]|\([^()]*\))*?\b" + re.escape(prop) + r"\b", src, re.S):
+                    out["shared"].append(rel)
+    return {k: sorted(set(v)) for k, v in out.items()}
 
 
 def lint_spec(path, repo, wiki, ctx):
@@ -842,11 +885,16 @@ def lint_spec(path, repo, wiki, ctx):
     # One op handler per id across specs (boot crash), and cross-quest npcs (Hazelmere/Grand Tree,
     # Ur-tag): a talk npc another spec or another package's Kotlin already handles.
     binds = ctx.get("bindings") or {}
+    v3 = vmax >= 3
     for t, npcs, _a in talk_npcs:
+        talk = (data.get("talk", []) or [])[t]
         for n in npcs:
             others = [k for k in binds.get(("talk", n), []) if k != key]
-            if others:
+            if others and not v3:
                 L.err("op_handler_dup", f"talk[{t}].npcs", f"'{n}' Talk-to is also bound by spec(s) {others}")
+            dflt = [k for k in binds.get(("default", n), []) if k != key]
+            if talk.get("default") is True and dflt:
+                L.err("op_handler_dup", f"talk[{t}].default", f"'{n}' already has default = true in spec(s) {dflt} (one QuestTalk.default per npc)")
     for i, it in enumerate(data.get("interact", []) or []):
         tgt = it.get("loc") or it.get("npc")
         how = it.get("op") or ("use:" + ",".join(strs(it.get("use"))))
@@ -854,10 +902,19 @@ def lint_spec(path, repo, wiki, ctx):
         if others:
             L.err("op_handler_dup", f"interact[{i}]", f"'{tgt}' {how} is also bound by spec(s) {others}")
     if ctx.get("kotlin_refs", True):
-        names = sorted({m for _t, npcs, _a in talk_npcs for n in npcs for m in family_of(n, repo)})
-        for n, files in kotlin_npc_refs(repo, names, pkg).items():
-            L.warn("cross_quest_npc", "[[talk]].npcs",
-                   f"'{n}' is also referenced by {files[:3]}{' …' if len(files) > 3 else ''}: shared npc, check the talk menu (schema sharing rule pending)")
+        # Cross-quest npcs (Hazelmere/Grand Tree, Ur-tag). v3 shares Talk-to through QuestTalk, so
+        # another quest's register/want is fine; a raw onOpNpc1 handler (bypasses QuestTalk) or a
+        # second QuestTalk.default (when the spec says default = true) is not.
+        for t, npcs, _a in talk_npcs:
+            talk = (data.get("talk", []) or [])[t]
+            for n in npcs:
+                for m in sorted(family_of(n, repo)):
+                    h = npc_handlers(repo, m, pkg)
+                    if h["raw"]:
+                        msg = f"'{m}' has a raw onOpNpc1 handler in {h['raw'][:3]}: move it to QuestTalk.register/default so the spec's talk can run"
+                        (L.err if v3 else L.warn)("cross_quest_npc", f"talk[{t}].npcs", msg)
+                    if talk.get("default") is True and h["default"]:
+                        L.err("cross_quest_npc", f"talk[{t}].default", f"'{m}' already has a QuestTalk.default in {h['default'][:3]} (one per npc; boot fails)")
     # Duplicate .sym names the spec uses (keep-both resolves).
     dups = ctx.get("sym_dups") or {}
     for kind, names in dups.items():
