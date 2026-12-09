@@ -184,10 +184,14 @@ class AnotherSliceOfHamPlaythroughTest {
                 locOp("slice_ladder_laddertop_swamp", "Climb-down", near = SWAMP_LADDER)
                 expectHeard("Oh no! Goblins!")
                 expectNear(AnotherSliceOfHam.BASE_ARRIVAL, radius = 3, walkable = true)
+                expectMessage("DIAG-PROBE-1")
+                idle(2)
+                expectMessage("DIAG-PROBE-2")
 
                 // Out past the crates before the guards go by: caught and thrown out.
                 standAt(PAST_CRATES)
                 idle(3)
+                expectMessage("DIAG-PROBE-3")
                 expectHeard("You are caught and thrown out of the tunnel.")
                 expectNear(AnotherSliceOfHam.SWAMP_LADDER_FOOT, radius = 3, walkable = true)
 
