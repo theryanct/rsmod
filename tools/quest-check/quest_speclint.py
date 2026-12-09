@@ -20,11 +20,15 @@ binds late and so escapes symcheck/testsyms:
   - no silent talk: every [[talk]] npc speaks in the quest's Transcript page, or a
     Transcript_<npc> page exists (wiki-cache; skipped with a warning when the cache is absent, as
     in CI).
-Rules are stable ids (skilling's loop keys on them): schema_version, built_table,
-built_requirements, required_key, key_filename, progress_var, built_predicate, built_action,
-built_mood, item_set, rule_shape, sym_missing, sym_kind, dialogue_file, dialogue_section,
-dialogue_cond, dialogue_option, qh_key, qh_complete, state_range, journal_file, journal_step,
-no_silent_talk, wiki_page, test_start, rewards.
+The accepted schema_version range (MIN_SCHEMA_VERSION..SCHEMA_VERSION) and BUILT_KEYS are read
+from QuestSpec.kt too; [quest].hooks names must be registered (hooks.action/predicate("name"))
+by Kotlin in the anchor's package (QuestSpecHooks, checked at bind otherwise).
+Rules are stable ids (skilling's loop keys on them): toml, schema_version, built_table,
+built_key, required_key, key_filename, progress_var, built_predicate, built_action, built_mood,
+item_set, expr_shape, rule_shape, follower_key, spawn_key, duplicate_key, diary_task,
+hook_declared, hook_unregistered, hook_unused, requirements_start, sym_missing, sym_kind,
+dialogue_file, dialogue_section, dialogue_cond, dialogue_option, qh_key, qh_complete,
+state_range, journal_file, journal_step, no_silent_talk, wiki_page, test_start, rewards.
 """
 import argparse
 import glob
@@ -98,6 +102,36 @@ def read_built(repo):
     return built
 
 
+def read_versions(repo):
+    """(MIN_SCHEMA_VERSION, SCHEMA_VERSION) from QuestSpec.kt (v1 loaders have no MIN: min = max)."""
+    p = os.path.join(repo, SPEC_KT)
+    src = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
+    mx = re.search(r"\bSCHEMA_VERSION:\s*Int\s*=\s*(\d+)", src)
+    mn = re.search(r"\bMIN_SCHEMA_VERSION:\s*Int\s*=\s*(\d+)", src)
+    hi = int(mx.group(1)) if mx else 1
+    return (int(mn.group(1)) if mn else hi), hi
+
+
+def read_keys(repo):
+    """BUILT_KEYS (table -> keys the loader reads) from QuestSpec.kt; empty on a v1 loader."""
+    p = os.path.join(repo, SPEC_KT)
+    src = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
+    m = re.search(r"BUILT_KEYS\s*=\s*mapOf\((.*?)\n\s*\)", src, re.S)
+    out = {}
+    for t, body in re.findall(r'"(\w+)"\s+to\s+setOf\(([^)]*)\)', m.group(1) if m else ""):
+        out[t] = set(re.findall(r'"([^"]+)"', body))
+    return out
+
+
+def read_diary(repo):
+    """DiaryTask entry names (api/diaries AchievementDiaries.kt); empty when not found."""
+    p = os.path.join(repo, "api/diaries/src/main/kotlin/org/rsmod/api/diaries/AchievementDiaries.kt")
+    if not os.path.isfile(p):
+        return set()
+    src = open(p, encoding="utf-8").read()
+    return set(re.findall(r"^\s+([A-Z][A-Za-z0-9_]*)\(DiaryRegion\.", src, re.M))
+
+
 def read_syms(repo):
     syms = {}
     for kind in SYM_KINDS:
@@ -150,17 +184,46 @@ def dialogue_index(repo, name):
     return os.path.relpath(path, repo).replace("\\", "/"), sections, conds, options, speakers
 
 
-def transcript_speakers(wiki, page):
-    """Lower-case speaker names in Transcript_<page>.md, or None when the page isn't cached."""
-    for cand in (f"Transcript_{page}.md", f"Transcript_{page.replace(' ', '_')}.md", f"Transcript {page.replace('_', ' ')}.md"):
-        p = os.path.join(wiki, cand)
-        if os.path.isfile(p):
-            text = open(p, encoding="utf-8", errors="replace").read()
-            names = {m.strip().lower() for m in re.findall(r"'''([^':]+):'''", text)}
-            for lst in re.findall(r"\{\{Transcript list\|([^}]*)\}\}", text):
-                names |= {n.strip().lower() for n in lst.split("|") if n.strip()}
-            return names
+_WIKI_INDEX = {}
+
+
+def wiki_key(name):
+    '''Cache lookup key: url-unquoted, case-folded, spaces/underscores and apostrophes unified.'''
+    from urllib.parse import unquote
+    n = unquote(name).replace(" ", "_").replace("\u2019", "'").replace("'", "_").lower()
+    return re.sub(r"_+", "_", n)
+
+
+def wiki_find(wiki, name, exts=(".wiki", ".md")):
+    '''Path of page [name] in wiki-cache (first of [exts] found), or None. The cache mixes
+    .md/.wiki, spaces/underscores, %28-style escapes and apostrophes (quest_spec_gen.Cache).'''
+    if wiki not in _WIKI_INDEX:
+        idx = {}
+        # Root first, then transcripts/ and journals/ (Lunar Diplomacy's page is journals/"Lunar Diplomacy.wiki").
+        for sub in ("", "transcripts", "journals"):
+            d = os.path.join(wiki, sub) if wiki else ""
+            for f in (sorted(os.listdir(d)) if d and os.path.isdir(d) else []):
+                stem, ext = os.path.splitext(f)
+                if ext in (".wiki", ".md"):
+                    idx.setdefault((wiki_key(stem), ext), os.path.join(d, f))
+        _WIKI_INDEX[wiki] = idx
+    for ext in exts:
+        hit = _WIKI_INDEX[wiki].get((wiki_key(name), ext))
+        if hit:
+            return hit
     return None
+
+
+def transcript_speakers(wiki, page):
+    '''Lower-case speaker names in Transcript_<page> (.md or .wiki), or None when it isn't cached.'''
+    p = wiki_find(wiki, "Transcript_" + page, (".md", ".wiki"))
+    if not p:
+        return None
+    text = open(p, encoding="utf-8", errors="replace").read()
+    names = {m.strip().lower() for m in re.findall(r"'''([^':]+):'''", text)}
+    for lst in re.findall(r"\{\{Transcript list\|([^}]*)\}\}", text):
+        names |= {n.strip().lower() for n in lst.split("|") if n.strip()}
+    return names
 
 
 def npc_display_names(npc, families):
@@ -221,28 +284,33 @@ def lint_spec(path, repo, wiki, ctx):
         L.err("toml", "file", f"cannot parse: {e}")
         return L.result()
     built, syms, fam = ctx["built"], ctx["syms"], ctx["families"]
+    vmin, vmax = ctx["versions"]
 
     def sym(kind, name, where):
-        if not name:
+        kinds = kind if isinstance(kind, tuple) else (kind,)
+        if not name or any(name in syms.get(k, ()) for k in kinds):
             return
-        if name in syms.get(kind, ()):
-            return
-        other = [k for k in SYM_KINDS if k != kind and name in syms.get(k, ())]
+        other = [k for k in SYM_KINDS if k not in kinds and name in syms.get(k, ())]
+        want = "/".join(kinds)
         if other:
-            L.err("sym_kind", where, f"'{name}' is {'an' if other[0][0] in 'aeiou' else 'a'} {other[0]}, not {'an' if kind[0] in 'aeiou' else 'a'} {kind} (.data/symbols/{kind}.sym)")
+            L.err("sym_kind", where, f"'{name}' is {'an' if other[0][0] in 'aeiou' else 'a'} {other[0]}, not {want} (.data/symbols)")
         else:
-            L.err("sym_missing", where, f"'{name}' is not in .data/symbols/{kind}.sym")
+            L.err("sym_missing", where, f"'{name}' is not in .data/symbols/{want}.sym")
 
-    # Loader rules (QuestSpec.parse).
+    # Loader rules (QuestSpecs.parse).
     v = data.get("schema_version")
-    if v != 1:
-        L.err("schema_version", "schema_version", f"schema_version is {v!r}; the loader reads 1 (QUEST_SCHEMA.md)")
+    if not isinstance(v, int) or not (vmin <= v <= vmax):
+        L.err("schema_version", "schema_version", f"schema_version is {v!r}; the loader reads {vmin}..{vmax} (QUEST_SCHEMA.md)")
     for table in data:
         if table not in built["BUILT_TABLES"]:
             L.err("built_table", f"[{table}]", f"[{table}] is not built yet (QUEST_SCHEMA.md 'Built so far')")
-    req = data.get("requirements", {}) or {}
-    if strs(req.get("quests")) or req.get("skills"):
-        L.err("built_requirements", "[requirements]", "[requirements] quests/skills are not built yet")
+    for table, keys in ctx["keys"].items():
+        rows = data.get(table)
+        rows = rows if isinstance(rows, list) else ([rows] if rows is not None else [])
+        for row in rows:
+            for k in (row if isinstance(row, dict) else {}):
+                if k not in keys:
+                    L.err("built_key", f"[{table}].{k}", f"[{table}] key '{k}' is not built yet")
     q = data.get("quest", {}) or {}
     for k, t in (("key", str), ("name", str), ("wiki_page", str), ("complete", int), ("quest_points", int), ("scroll_obj", str), ("dialogue", str)):
         if not isinstance(q.get(k), t):
@@ -252,7 +320,11 @@ def lint_spec(path, repo, wiki, ctx):
     if ("varp" in q) == ("varbit" in q):
         L.err("progress_var", "[quest]", "needs exactly one of varp / varbit")
     items = {k: strs(v) for k, v in (data.get("items", {}) or {}).items()}
-    sections_used, set_states = [], []
+    hooks = set(strs(q.get("hooks")))
+    spawn_keys = [s.get("key") for s in data.get("spawns", []) or [] if isinstance(s, dict)]
+    follower_keys = [s.get("key") for s in data.get("followers", []) or [] if isinstance(s, dict)]
+    sections_used, set_states, hooks_used = [], [], set()
+    OPS = r"(>=|<=|=|<|>)-?\d+"
 
     def predicate(p, where):
         name, bare = pred_name(p)
@@ -262,8 +334,22 @@ def lint_spec(path, repo, wiki, ctx):
         arg = bare.split(":", 1)[1] if ":" in bare else ""
         if name in ("carries_all", "carries_any", "carries_none") and arg not in items:
             L.err("item_set", where, f"'{p}' names no [items] set")
-        if name == "carries" and arg:
+        elif name == "carries" and arg:
             sym("obj", arg.split(":")[0], where)
+        elif name in ("flag", "not_flag"):
+            sym("varbit", arg, where)
+        elif name in ("skill", "base", "var"):
+            m = re.fullmatch(r"([a-z0-9_]+)" + OPS, arg)
+            if not m:
+                L.err("expr_shape", where, f"'{p}' needs <name><op><n>")
+            else:
+                sym("stat" if name != "var" else ("varp", "varbit"), m.group(1), where)
+        elif name == "follower" and arg not in follower_keys:
+            L.err("follower_key", where, f"'{p}' names no [[followers]] key")
+        elif name == "hook":
+            hooks_used.add(arg)
+            if arg not in hooks:
+                L.err("hook_declared", where, f"'{p}' is not in [quest] hooks")
 
     def action(a, where):
         name = a.split(":", 1)[0]
@@ -273,35 +359,48 @@ def lint_spec(path, repo, wiki, ctx):
             return
         if name == "take_all" and arg not in items:
             L.err("item_set", where, f"'{a}' names no [items] set")
-        if name in ("take", "give") and arg:
+        elif name in ("take", "give") and arg:
             sym("obj", arg.split(":")[0], where)
-        if name == "section":
+        elif name == "section":
             sections_used.append((arg, where))
-        if name == "set_state":
+        elif name == "set_state":
             try:
                 set_states.append((int(arg), where))
             except ValueError:
-                L.err("built_action", where, f"'{a}': set_state needs an int")
+                L.err("expr_shape", where, f"'{a}': set_state needs an int")
+        elif name in ("set_flag", "clear_flag"):
+            sym("varbit", arg, where)
+        elif name == "set_var":
+            m = re.fullmatch(r"([a-z0-9_]+)=-?\d+", arg)
+            if not m:
+                L.err("expr_shape", where, f"'{a}' needs set_var:<var>=<n>")
+            else:
+                sym(("varp", "varbit"), m.group(1), where)
+        elif name in ("spawn", "despawn") and arg not in spawn_keys:
+            L.err("spawn_key", where, f"'{a}' names no [[spawns]] key")
+        elif name in ("follow", "unfollow") and arg not in follower_keys:
+            L.err("follower_key", where, f"'{a}' names no [[followers]] key")
+        elif name == "tele" and not re.fullmatch(r"\s*\d+\s*,\s*\d+\s*,\s*\d+\s*", arg):
+            L.err("expr_shape", where, f"'{a}' needs tele:x,z,level")
+        elif name == "xp":
+            parts = arg.split(":")
+            if len(parts) != 2 or not re.fullmatch(r"\d+(\.\d+)?", parts[1]):
+                L.err("expr_shape", where, f"'{a}' needs xp:<stat>:<amount>")
+            else:
+                sym("stat", parts[0], where)
+        elif name == "diary" and ctx["diary"] and arg not in ctx["diary"]:
+            L.err("diary_task", where, f"'{a}' names no DiaryTask (api/diaries AchievementDiaries.kt)")
+        elif name == "hook":
+            hooks_used.add(arg)
+            if arg not in hooks:
+                L.err("hook_declared", where, f"'{a}' is not in [quest] hooks")
 
-    for i, j in enumerate(data.get("journal", []) or []):
-        for p in strs(j.get("when")):
-            predicate(p, f"journal[{i}].when")
-        if not isinstance(j.get("step"), int):
-            L.err("required_key", f"journal[{i}].step", "missing int 'step'")
-    talk_npcs = []
-    for t, talk in enumerate(data.get("talk", []) or []):
-        npcs = strs(talk.get("npcs"))
-        if not npcs:
-            L.err("rule_shape", f"talk[{t}]", "no npcs")
-        for n in npcs:
-            sym("npc", n, f"talk[{t}].npcs")
-        use = talk.get("use_items")
-        for u in strs(use):
-            if u not in items:
-                sym("obj", u, f"talk[{t}].use_items")
-        all_authored = True
-        for r, rule in enumerate(talk.get("rules", []) or []):
-            where = f"talk[{t}].rules[{r}]"
+    any_start = []
+
+    def rules(rs, where0, section_optional):
+        all_authored = bool(rs)
+        for r, rule in enumerate(rs or []):
+            where = f"{where0}.rules[{r}]"
             for p in strs(rule.get("when")):
                 predicate(p, where + ".when")
             for a in strs(rule.get("then")):
@@ -312,19 +411,101 @@ def lint_spec(path, repo, wiki, ctx):
                 for a in strs(aft.get("do")):
                     action(a, f"{where}.after[{a_i}].do")
             has_section, auth = "section" in rule, rule.get("authored")
-            if has_section == (auth is not None):
-                L.err("rule_shape", where, "needs exactly one of section / authored")
+            if has_section and auth is not None:
+                L.err("rule_shape", where, "section and authored both set")
+            if not section_optional and not has_section and auth is None:
+                L.err("rule_shape", where, "needs section or authored")
             if has_section:
                 all_authored = False
                 sections_used.append((rule["section"], where + ".section"))
             if isinstance(auth, dict) and auth.get("mood") not in built["BUILT_MOODS"]:
                 L.err("built_mood", where + ".authored", f"mood '{auth.get('mood')}' is not built yet")
-        for text, p in (talk.get("conditions", {}) or {}).items():
-            predicate(str(p), f"talk[{t}].conditions")
-        for label, acts in (talk.get("options", {}) or {}).items():
+            if rule.get("start"):
+                any_start.append(where)
+        return all_authored
+
+    def cond_opts(t, where):
+        for _text, p in (t.get("conditions", {}) or {}).items():
+            predicate(str(p), f"{where}.conditions")
+        for _label, acts in (t.get("options", {}) or {}).items():
             for a in strs(acts):
-                action(a, f"talk[{t}].options")
-        talk_npcs.append((t, npcs, all_authored, talk))
+                action(a, f"{where}.options")
+        for _label, p in (t.get("visible", {}) or {}).items():
+            predicate(str(p), f"{where}.visible")
+
+    for i, j in enumerate(data.get("journal", []) or []):
+        for p in strs(j.get("when")):
+            predicate(p, f"journal[{i}].when")
+        if not isinstance(j.get("step"), int):
+            L.err("required_key", f"journal[{i}].step", "missing int 'step'")
+    talk_npcs, dialogue_users = [], []
+    for t, talk in enumerate(data.get("talk", []) or []):
+        npcs = strs(talk.get("npcs"))
+        if not npcs:
+            L.err("rule_shape", f"talk[{t}]", "no npcs")
+        for n in npcs:
+            sym("npc", n, f"talk[{t}].npcs")
+        for u in strs(talk.get("use_items")):
+            if u not in items:
+                sym("obj", u, f"talk[{t}].use_items")
+        all_authored = rules(talk.get("rules"), f"talk[{t}]", False)
+        cond_opts(talk, f"talk[{t}]")
+        talk_npcs.append((t, npcs, all_authored))
+        dialogue_users.append((f"talk[{t}]", talk))
+    for i, it in enumerate(data.get("interact", []) or []):
+        where = f"interact[{i}]"
+        if ("loc" in it) == ("npc" in it):
+            L.err("rule_shape", where, "needs exactly one of loc / npc")
+        if ("op" in it) == bool(strs(it.get("use"))):
+            L.err("rule_shape", where, "needs exactly one of op / use")
+        if "npc" in it and str(it.get("op", "")).lower() == "talk-to":
+            L.err("rule_shape", where, "Talk-to belongs in [[talk]]")
+        if "loc" in it:
+            sym("loc", it["loc"], where + ".loc")
+        if "npc" in it:
+            sym("npc", it["npc"], where + ".npc")
+        for u in strs(it.get("use")):
+            if u not in items:
+                sym("obj", u, where + ".use")
+        rules(it.get("rules"), where, True)
+        if "npc" not in it and any("authored" in r for r in it.get("rules", []) or []):
+            L.err("rule_shape", where, "authored lines need an npc")
+        cond_opts(it, where)
+        dialogue_users.append((where, it))
+    for i, s in enumerate(data.get("spawns", []) or []):
+        sym("npc", s.get("npc"), f"spawns[{i}].npc")
+        at = s.get("at")
+        if not (isinstance(at, list) and len(at) == 3 and all(isinstance(n, int) for n in at)):
+            L.err("expr_shape", f"spawns[{i}].at", "at needs [x, z, level]")
+    for i, fl in enumerate(data.get("followers", []) or []):
+        sym("npc", fl.get("npc"), f"followers[{i}].npc")
+        for p in strs(fl.get("when")):
+            predicate(p, f"followers[{i}].when")
+    for i, d in enumerate(data.get("drops", []) or []):
+        sym("npc", d.get("npc"), f"drops[{i}].npc")
+        sym("obj", d.get("obj"), f"drops[{i}].obj")
+        for p in strs(d.get("when")):
+            predicate(p, f"drops[{i}].when")
+    for label, ks in (("spawns", spawn_keys), ("followers", follower_keys)):
+        dups = sorted({k for k in ks if ks.count(k) > 1 and k})
+        if dups:
+            L.err("duplicate_key", f"[[{label}]]", f"duplicate keys {dups}")
+
+    # Requirements (built in v2: checked only on start = true rules).
+    req = data.get("requirements", {}) or {}
+    req_set = bool(strs(req.get("quests")) or req.get("skills") or req.get("qp"))
+    for i, s in enumerate(req.get("skills", []) or []):
+        if isinstance(s, dict):
+            sym("stat", s.get("stat"), f"[requirements].skills[{i}]")
+            if not isinstance(s.get("level"), int):
+                L.err("required_key", f"[requirements].skills[{i}]", "missing int 'level'")
+    if req.get("refuse") and not any_start:
+        L.err("requirements_start", "[requirements].refuse", "refuse is set but no rule has start = true")
+    if req_set and not any_start:
+        L.err("requirements_start", "[requirements]", "set but no rule has start = true (they would never be checked)")
+    for w in any_start:
+        if not req_set:
+            L.err("requirements_start", w, "start = true but [requirements] is empty")
 
     # Cache names.
     if "varp" in q:
@@ -358,13 +539,26 @@ def lint_spec(path, repo, wiki, ctx):
         for title, where in sections_used:
             if title.strip() not in sections:
                 L.err("dialogue_section", where, f"section '{title}' is not in {dpath}")
-        for t, _npcs, _a, talk in talk_npcs:
-            for text in (talk.get("conditions", {}) or {}):
+        for where, t in dialogue_users:
+            for text in (t.get("conditions", {}) or {}):
                 if text.strip() not in conds:
-                    L.err("dialogue_cond", f"talk[{t}].conditions", f"cond '{text}' is not in {dpath}")
-            for label in (talk.get("options", {}) or {}):
-                if label.strip() not in options:
-                    L.err("dialogue_option", f"talk[{t}].options", f"option '{label}' is not in {dpath}")
+                    L.err("dialogue_cond", f"{where}.conditions", f"cond '{text}' is not in {dpath}")
+            for tbl in ("options", "visible"):
+                for label in (t.get(tbl, {}) or {}):
+                    if label.strip() not in options:
+                        L.err("dialogue_option", f"{where}.{tbl}", f"option '{label}' is not in {dpath}")
+        # Hooks: every [quest].hooks name is registered by Kotlin in the anchor's package.
+        if hooks:
+            pkg = os.path.join(repo, "content/quests/src/main/kotlin/org/rsmod/content/quests",
+                               os.path.relpath(os.path.dirname(os.path.join(repo, dpath)), os.path.join(repo, RES)))
+            src = "".join(open(p, encoding="utf-8", errors="replace").read()
+                          for p in glob.glob(os.path.join(pkg, "**", "*.kt"), recursive=True))
+            for h in sorted(hooks):
+                if not re.search(r"\.(action|predicate)\(\s*\"" + re.escape(h) + r"\"", src):
+                    L.err("hook_unregistered", "[quest].hooks",
+                          f"hook '{h}' is not registered (hooks.action/predicate(\"{h}\")) in {os.path.relpath(pkg, repo)}")
+    for h in sorted(hooks - hooks_used):
+        L.warn("hook_unused", "[quest].hooks", f"hook '{h}' is declared but no hook: expression uses it")
 
     # Quest Helper + state values.
     complete = q.get("complete") if isinstance(q.get("complete"), int) else None
@@ -381,10 +575,11 @@ def lint_spec(path, repo, wiki, ctx):
     for val, where in set_states:
         if complete is not None and not (0 <= val < complete):
             L.err("state_range", where, f"set_state:{val} is outside 0..{complete - 1} (use 'complete' to finish)")
-    has_complete = any(a == "complete" for t in data.get("talk", []) or [] for r in t.get("rules", []) or []
-                       for a in strs(r.get("then")) + [x for aft in r.get("after", []) or [] for x in strs(aft.get("do"))]) or \
-        any("complete" in strs(acts) for t in data.get("talk", []) or [] for acts in (t.get("options", {}) or {}).values())
-    if not has_complete and not q.get("hooks"):
+    blocks = (data.get("talk", []) or []) + (data.get("interact", []) or [])
+    acts = [a for t in blocks for r in t.get("rules", []) or []
+            for a in strs(r.get("then")) + [x for aft in r.get("after", []) or [] for x in strs(aft.get("do"))]]
+    acts += [a for t in blocks for v in (t.get("options", {}) or {}).values() for a in strs(v)]
+    if "complete" not in acts and not hooks:
         L.warn("state_range", "[[talk]]", "no rule runs 'complete'; the quest can't finish from the spec alone")
 
     # Journal.
@@ -392,7 +587,7 @@ def lint_spec(path, repo, wiki, ctx):
         row = q.get("list_row") or list_row(q["name"])
         jp = os.path.join(repo, JOURNALS, row + ".journal")
         if not os.path.isfile(jp):
-            L.err("journal_file", "[quest].name", f"no journal {JOURNALS}/{row}.journal (set [quest].list_row if the dbrow differs)")
+            L.err("journal_file", "[quest].name", f"no journal {JOURNALS}/{row}.journal")
         else:
             steps = {int(m) for m in re.findall(r"^step\s*(\d+)", open(jp, encoding="utf-8", errors="replace").read(), re.M)}
             for i, j in enumerate(data.get("journal", []) or []):
@@ -405,18 +600,17 @@ def lint_spec(path, repo, wiki, ctx):
         L.warn("wiki_page", "[quest].wiki_page", "wiki-cache not found; transcript checks skipped")
     else:
         page = q.get("wiki_page") or ""
-        if page and not any(os.path.isfile(os.path.join(wiki, page + ext)) for ext in (".wiki", ".md")):
+        if page and not wiki_find(wiki, page):
             L.warn("wiki_page", "[quest].wiki_page", f"'{page}' is not in wiki-cache")
         speakers = transcript_speakers(wiki, page) if page else None
         if di:
             speakers = (speakers or set()) | di[4]
-        for t, npcs, all_authored, _talk in talk_npcs:
+        for t, npcs, all_authored in talk_npcs:
             for n in npcs:
                 cands = npc_display_names(n, fam)
                 if speakers and cands & speakers:
                     continue
-                own = [c for c in cands if transcript_speakers(wiki, c.title().replace(" ", "_")) is not None]
-                if own:
+                if any(transcript_speakers(wiki, c.title().replace(" ", "_")) is not None for c in cands):
                     continue
                 msg = f"npc '{n}' (as {sorted(cands)[0]!r}) speaks in neither Transcript:{page} nor its own Transcript page"
                 if all_authored:
@@ -437,7 +631,8 @@ def main():
         ap.error("give a spec path or --all")
     repo = a.repo or repo_root(a.spec or os.getcwd())
     wiki = a.wiki if a.wiki and os.path.isdir(a.wiki) else None
-    ctx = {"built": read_built(repo), "syms": read_syms(repo), "families": read_families(repo), "qh": qh_data(repo)}
+    ctx = {"built": read_built(repo), "syms": read_syms(repo), "families": read_families(repo), "qh": qh_data(repo),
+           "versions": read_versions(repo), "keys": read_keys(repo), "diary": read_diary(repo)}
     specs = sorted(glob.glob(os.path.join(repo, SPEC_DIR, "*.toml"))) if a.all else [a.spec]
     ok = True
     for s in specs:

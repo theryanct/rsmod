@@ -43,7 +43,17 @@ WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "req
 def norm(s):
     s = re.sub(r"\[\[([^|\]]*\|)?([^\]]*)\]\]", r"\2", s)
     s = re.sub(r"[^a-z0-9 ]", "", s.lower().replace("_", " ").replace("-", " "))
-    return re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"\s+", " ", s).strip()
+    return re.sub(r"^(the|a|an) ", "", s)
+
+
+def same_thing(a, b):
+    """Equal, one contains the other, or every word of one is in the other ("ancient mace" vs
+    ancient_goblin_mace)."""
+    if not a or not b:
+        return False
+    ta, tb = set(a.split()), set(b.split())
+    return a == b or a in b or b in a or ta <= tb or tb <= ta
 
 
 def links(text):
@@ -60,12 +70,9 @@ def template_field(text, template, field):
     return f.group(1).strip() if f else None
 
 
-def read(wiki, name):
-    for n in (name, name.replace(" ", "_")):
-        p = os.path.join(wiki, n)
-        if os.path.isfile(p):
-            return open(p, encoding="utf-8", errors="replace").read()
-    return None
+def read(wiki, name, exts=(".wiki", ".md")):
+    p = SL.wiki_find(wiki, name, exts)
+    return open(p, encoding="utf-8", errors="replace").read() if p else None
 
 
 def quick_guide_steps(text):
@@ -105,13 +112,13 @@ def grade(path, repo, wiki, notes):
                 "findings": [{"severity": "error", "rule": "toml", "where": "file", "msg": str(e)}], "rubric": {}}
     q = data.get("quest", {}) or {}
     page = q.get("wiki_page") or ""
-    main = read(wiki, page + ".wiki") if page else None
+    main = read(wiki, page, (".wiki",)) if page else None
     if main is None:
         return {"tool": "grade", "quest": key, "pass": False, "score": 0,
                 "findings": [{"severity": "error", "rule": "wiki_page", "where": "[quest].wiki_page",
                               "msg": f"'{page}' is not in {wiki}; nothing to grade against"}], "rubric": {}}
-    qg = read(wiki, page + "_Quick_guide.wiki") or main
-    tr = read(wiki, f"Transcript_{page}.md") or ""
+    qg = read(wiki, page + "_Quick_guide", (".wiki",)) or main
+    tr = read(wiki, f"Transcript_{page}", (".md", ".wiki")) or ""
     families = SL.read_families(repo)
 
     # What the spec says, normalised.
@@ -157,7 +164,7 @@ def grade(path, repo, wiki, notes):
         npc_hits = names & talk_names
         opts = [norm(o) for o in re.findall(r"\{\{Chat option\|([^}]*)\}\}", s) for o in o.split("|")]
         opts = [re.sub(r"^\d+ ", "", o) for o in opts if o]
-        item_hits = names & objs_disp
+        item_hits = {n for n in names if any(same_thing(n, o) for o in objs_disp)}
         ok = False
         if npc_hits:
             missing = [o for o in opts if o not in options]
@@ -213,7 +220,7 @@ def grade(path, repo, wiki, notes):
         if not lk:
             continue
         parts += 1
-        if not any(l in reward_objs or any(l in r or r in l for r in reward_objs) for l in lk):
+        if not any(same_thing(l, r) for l in lk for r in reward_objs):
             bad += 1
             f("error", "wrong_reward", "[rewards].items", f"Wiki reward '{norm(b)[:80]}' has no matching [rewards].items obj")
     lines = [norm(l) for l in SL.strs(rw.get("lines"))]
@@ -226,7 +233,7 @@ def grade(path, repo, wiki, notes):
     # Items needed.
     need = links(template_field(main, "Quest details", "items") or "")
     need = [n for n in need if n and n not in ("none",)]
-    hit = [n for n in need if n in objs_disp or any(n in o or o in n for o in objs_disp)]
+    hit = [n for n in need if any(same_thing(n, o) for o in objs_disp)]
     for n in need:
         if n not in hit:
             f("warn", "missing_item", "[items]", f"Quest details item '{n}' is not named in the spec")
