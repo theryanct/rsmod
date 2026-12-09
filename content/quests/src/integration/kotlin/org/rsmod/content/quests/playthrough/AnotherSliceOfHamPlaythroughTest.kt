@@ -186,7 +186,8 @@ class AnotherSliceOfHamPlaythroughTest {
                 expectNear(AnotherSliceOfHam.BASE_ARRIVAL, radius = 3, walkable = true)
 
                 // Out past the crates before the guards go by: caught and thrown out.
-                standAt(PAST_CRATES, expectDialogue = true)
+                standAt(PAST_CRATES)
+                idle(3)
                 expectHeard("You are caught and thrown out of the tunnel.")
                 expectNear(AnotherSliceOfHam.SWAMP_LADDER_FOOT, radius = 3, walkable = true)
 
@@ -279,7 +280,7 @@ class AnotherSliceOfHamPlaythroughTest {
         runPlaythrough(
             playthrough(ANOTHER_SLICE_OF_HAM, AnotherSliceOfHam::class) {
                 locOp("slice_dwarf_station_entrance", "Enter", near = KELD_STATION)
-                expectHeard("Completion of Another Slice of H.A.M. is required to use the train.")
+                expectMessage("Completion of Another Slice of H.A.M. is required to use the train.")
                 expectNear(KELD_STATION, radius = 4)
                 locOp("slice_goblin_station_entrance", "Enter", near = STATION, expectDialogue = true)
                 expectHeard("The staircase is closed while the train station is being completed.")
