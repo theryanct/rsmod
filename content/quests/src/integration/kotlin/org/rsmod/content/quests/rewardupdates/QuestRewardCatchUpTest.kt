@@ -79,5 +79,7 @@ class QuestRewardCatchUpTest {
 
     private fun GameTestScope.bank(): Inventory = player.invMap.getOrPut(cacheTypes.invs[invs.bank])
 
-    private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
+    private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType {
+        it.internalName == name
+    }
 }

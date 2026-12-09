@@ -44,9 +44,9 @@ private val logger = InlineLogger()
  * neither has room nothing is granted and the bit stays clear, so the next login retries.
  *
  * Not here on purpose: Pirate's Treasure (800 Cooking), Clock Tower (1,000 Firemaking) and Below
- * Ice Mountain (1,200 Mining) granted their XP since they were built (d5cdfa639), and Daddy's Home's
- * quest point is recomputed from completed quests. Demon Slayer's lamps come from Aris after the
- * quest in OSRS; here they come with the completion grant.
+ * Ice Mountain (1,200 Mining) granted their XP since they were built (d5cdfa639), and Daddy's
+ * Home's quest point is recomputed from completed quests. Demon Slayer's lamps come from Aris after
+ * the quest in OSRS; here they come with the completion grant.
  */
 @Singleton
 public class QuestRewardUpdates @Inject constructor(private val xpMods: XpModifiers) {
@@ -56,7 +56,11 @@ public class QuestRewardUpdates @Inject constructor(private val xpMods: XpModifi
 
     public data class Item(val obj: ObjType, val count: Int = 1) : Reward
 
-    public class Update(public val quest: QuestDef, public val bit: Int, public val rewards: List<Reward>)
+    public class Update(
+        public val quest: QuestDef,
+        public val bit: Int,
+        public val rewards: List<Reward>,
+    )
 
     /**
      * Grants [quest]'s update unless the player already has it. Returns `false` only when its items
@@ -69,7 +73,11 @@ public class QuestRewardUpdates @Inject constructor(private val xpMods: XpModifi
         for (reward in update.rewards) {
             if (reward is Xp) statAdvance(reward.stat, reward.xp * xpMods.get(player, reward.stat))
         }
-        VarPlayerIntMapSetter.set(player, UpdateVarps.catchup, vars[UpdateVarps.catchup] or (1 shl update.bit))
+        VarPlayerIntMapSetter.set(
+            player,
+            UpdateVarps.catchup,
+            vars[UpdateVarps.catchup] or (1 shl update.bit),
+        )
         if (announce) mes("You receive the updated reward for ${quest.name}.")
         return true
     }
@@ -79,7 +87,9 @@ public class QuestRewardUpdates @Inject constructor(private val xpMods: XpModifi
         val added = ArrayList<Pair<Inventory, Item>>()
         for (item in items) {
             val into =
-                listOf(inv, bank).firstOrNull { target -> invAdd(target, item.obj, item.count).success }
+                listOf(inv, bank).firstOrNull { target ->
+                    invAdd(target, item.obj, item.count).success
+                }
             if (into == null) {
                 for ((target, done) in added) invDel(target, done.obj, done.count)
                 return false
@@ -93,7 +103,11 @@ public class QuestRewardUpdates @Inject constructor(private val xpMods: XpModifi
         /** Bits are saved: never reuse or renumber one. */
         public val UPDATES: List<Update> by lazy {
             listOf(
-                Update(PRINCE_ALI_RESCUE, 0, listOf(Xp(stats.smithing, 500.0), Xp(stats.crafting, 500.0))),
+                Update(
+                    PRINCE_ALI_RESCUE,
+                    0,
+                    listOf(Xp(stats.smithing, 500.0), Xp(stats.crafting, 500.0)),
+                ),
                 Update(RUNE_MYSTERIES, 1, listOf(Xp(stats.runecrafting, 500.0))),
                 Update(ROMEO_AND_JULIET, 2, listOf(Item(UpdateObjs.randj_lamp))),
                 Update(SHIELD_OF_ARRAV, 3, listOf(Item(UpdateObjs.soa_lamp))),
@@ -105,7 +119,8 @@ public class QuestRewardUpdates @Inject constructor(private val xpMods: XpModifi
             )
         }
 
-        public fun updateFor(quest: QuestDef): Update? = UPDATES.firstOrNull { it.quest.name == quest.name }
+        public fun updateFor(quest: QuestDef): Update? =
+            UPDATES.firstOrNull { it.quest.name == quest.name }
 
         public fun Player.hasUpdate(update: Update): Boolean =
             vars[UpdateVarps.catchup] and (1 shl update.bit) != 0
@@ -118,15 +133,20 @@ public class QuestRewardUpdates @Inject constructor(private val xpMods: XpModifi
  */
 public class QuestRewardCatchUpScript
 @Inject
-constructor(private val protectedAccess: ProtectedAccessLauncher, private val updates: QuestRewardUpdates) :
-    PluginScript() {
+constructor(
+    private val protectedAccess: ProtectedAccessLauncher,
+    private val updates: QuestRewardUpdates,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         onPlayerLogin { catchUp(player) }
     }
 
     private fun catchUp(player: Player) {
         val pending =
-            QuestRewardUpdates.UPDATES.filter { player.isQuestComplete(it.quest) && !with(QuestRewardUpdates) { player.hasUpdate(it) } }
+            QuestRewardUpdates.UPDATES.filter {
+                player.isQuestComplete(it.quest) &&
+                    !with(QuestRewardUpdates) { player.hasUpdate(it) }
+            }
         if (pending.isEmpty()) return
         val launched =
             protectedAccess.launch(player) {
@@ -134,11 +154,14 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val up
                     val granted = with(updates) { grantUpdate(update.quest, announce = true) }
                     if (!granted) {
                         // Authored (not OSRS): retried at the next login.
-                        mes("Your inventory and bank are full: the updated reward for ${update.quest.name} waits for your next login.")
+                        mes(
+                            "Your inventory and bank are full: the updated reward for ${update.quest.name} waits for your next login."
+                        )
                     }
                 }
             }
-        if (!launched) logger.info { "Quest reward catch-up deferred for ${player.username} (busy)." }
+        if (!launched)
+            logger.info { "Quest reward catch-up deferred for ${player.username} (busy)." }
     }
 }
 
