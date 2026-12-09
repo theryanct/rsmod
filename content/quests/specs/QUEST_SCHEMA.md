@@ -183,6 +183,8 @@ checks the name exists. Exactly one of loc / npc.
 `lines = [...]` (scroll text, Wiki order), `xp = [{ stat = "magic", amount = 875 }]` (the xp
 modifiers apply, as `QuestRewards` does), `items = [{ obj = "amulet_of_accuracy", count = 1 }]`,
 `keep = [{ obj, count, always }]` (QuestRewards.keepItems), `unlocks = ["..."]` (documentation).
+v5: `choice = [{ obj, count }]` documents an in-dialogue pick (Roving Elves' bow or shield): the
+`hook:` that grants one owns it; the reward hook never grants these.
 
 ## `[test]`
 
@@ -214,6 +216,6 @@ so give the real one).
   requirements; Dream Mentor 85). `[[interact]] obj = "<held obj>"` + `use`: item on held item,
   either order (Dig Site); exactly one of loc / npc / obj per interact.
 - 5 (2026-12-09): additive. Predicates `owns`, `wears`, `inv_space[:n]`, `at:` box, `handed`,
-  `can_hand_in`, `handing`; actions `add_var`, `hand_in`. `[[hand_ins]]` (per-item marks, `per_talk`, last /
+  `can_hand_in`, `handing`; actions `add_var`, `hand_in`; `[rewards] choice` (documentation). `[[hand_ins]]` (per-item marks, `per_talk`, last /
   another / then) and `[[external]]` (documentation). Deferred: loc swaps (use `hook:`),
   take-all-of-obj, per-section options, `followers.lost_section`.
