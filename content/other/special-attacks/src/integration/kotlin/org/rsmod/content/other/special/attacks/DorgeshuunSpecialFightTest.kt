@@ -26,6 +26,7 @@ import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.generic.poison.WeaponPoison
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
@@ -80,7 +81,28 @@ class DorgeshuunSpecialFightTest {
         }
     }
 
-    private fun GameTestScope.setUp(state: GameTestState, dttdDone: Boolean): Npc {
+    @Test
+    fun GameTestState.`a backstab with the poisoned dagger poisons through its hit`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, WeaponPoison::class) { _ ->
+            WeaponPoison.forceRoll = true
+            try {
+                val npc = setUp(state, dttdDone = true, dagger = "dttd_bone_dagger_p")
+                val hpBefore = npc.hitpoints
+                repeat(8) { random.next = PINNED_DAMAGE }
+                player.opNpc2(npc)
+                advanceUntil({ npc.hitpoints < hpBefore }, timeoutTicks = 10) { "Backstab never hit" }
+                random.clearQueued()
+                // The first hit is the spec (energy spent); it poisons like any damaging (p) hit: 4.
+                assertEquals(250, energy(state), "the hit was Backstab")
+                assertEquals(WeaponPoison.startSeverity(1, melee = true), WeaponPoison.severityOf(npc), "poisoned by Backstab")
+            } finally {
+                WeaponPoison.forceRoll = false
+            }
+        }
+    }
+
+    private fun GameTestScope.setUp(state: GameTestState, dttdDone: Boolean, dagger: String = "dttd_bone_dagger"): Npc {
         for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         player.setFeature(Feature.QuestGates, true)
@@ -90,7 +112,7 @@ class DorgeshuunSpecialFightTest {
             player.setBaseLevel(stat, 99)
             player.setCurrentLevel(stat, 99)
         }
-        player.worn[Wearpos.RightHand.slot] = InvObj(state.cacheTypes.objs.values.first { it.internalName == "dttd_bone_dagger" })
+        player.worn[Wearpos.RightHand.slot] = InvObj(state.cacheTypes.objs.values.first { it.internalName == dagger })
         varp(state, "sa_energy", 1000)
         varp(state, "sa_attack", 1)
         VarPlayerIntMapSetter.set(

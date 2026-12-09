@@ -18,6 +18,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -78,6 +79,11 @@ constructor(
             mes("You can't make that tablet yet.") // Authored (not Wiki).
             return
         }
+        // Ryan 12-08 (quest unlocks gated): West Ardougne Teleport is Biohazard's reward (end state 16).
+        if (tablet === ArceuusTablets.WEST_ARDOUGNE && vars[ArceuusLecternVarps.biohazard] < BIOHAZARD_COMPLETE) {
+            mes("You need to complete Biohazard to make that tablet.") // Authored (not Wiki).
+            return
+        }
         if (player.magicLvl < spell.levelReq) {
             mes("You need a Magic level of ${spell.levelReq} to make that tablet.")
             return
@@ -100,6 +106,8 @@ constructor(
     private companion object {
         /** Wiki "Ape atoll teleport (tablet)": 4 ticks a tablet after the first. */
         const val MAKE_TICKS = 4
+        /** Biohazard.COMPLETE (`biohazard` varp). */
+        const val BIOHAZARD_COMPLETE = 16
     }
 }
 
@@ -122,6 +130,10 @@ object ArceuusTablets {
     val APE_ATOLL = ArceuusTablet("Ape atoll teleport", o.ape_atoll, c.ape_atoll)
     val ALL =
         listOf(LIBRARY, DRAYNOR, BATTLEFRONT, MIND_ALTAR, SALVE, FENK, WEST_ARDOUGNE, HARMONY, CEMETERY, BARROWS, APE_ATOLL)
+}
+
+internal object ArceuusLecternVarps : VarpReferences() {
+    val biohazard = find("biohazard")
 }
 
 internal object ArceuusLecternObjs : ObjReferences() {
