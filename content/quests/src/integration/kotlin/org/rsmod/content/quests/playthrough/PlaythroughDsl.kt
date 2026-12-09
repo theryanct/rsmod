@@ -594,7 +594,11 @@ sealed class PlaythroughStep {
     }
 
     /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
-    class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
+    class Server(
+        override val desc: String,
+        val keepModal: Boolean = false,
+        val action: (org.rsmod.game.entity.Player) -> Unit,
+    ) : PlaythroughStep()
 
     /**
      * A spellbook [spell] (`interface:component`) cast on the ground [obj] nearest [near], from
@@ -1136,9 +1140,13 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.NpcOpFrom(npc, "Cast", dx, dz, emptyList(), expectDialogue, spell)
     }
 
-    /** Runs [action] on the test player (server state the steps can't reach, e.g. a clock). */
-    fun server(desc: String, action: (org.rsmod.game.entity.Player) -> Unit) {
-        steps += PlaythroughStep.Server(desc, action)
+    /**
+     * Runs [action] on the test player (server state the steps can't reach, e.g. a clock). An open
+     * idle modal is closed first (like Esc), unless [keepModal]: then a minigame interface the
+     * previous step opened (Bone Voyage's barge controls) stays open for [action] to inspect.
+     */
+    fun server(desc: String, keepModal: Boolean = false, action: (org.rsmod.game.entity.Player) -> Unit) {
+        steps += PlaythroughStep.Server(desc, keepModal, action)
     }
 
     /** Casts [spell] on the ground [obj] nearest [near], standing at [from]. */
