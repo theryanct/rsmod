@@ -5,6 +5,7 @@ import kotlin.math.atan2
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onIfModalButton
+import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
@@ -21,9 +22,11 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.other.pets.PetHooks
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -66,6 +69,10 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(TailOfTwoCats::class.java, "totc") }
 
     override fun ScriptContext.startup() {
+        // Wiki Rewards: the present (2 lamps + the mouse toy) is under Unferth's bed; the hat came
+        // from the Apothecary; Kudos are Historian Minas's display (VarrockMuseumScript).
+        QuestRewards.register(TOTC) { invAdd(inv, TotcObjs.present, 1, strict = false) }
+        onOpHeld1(TotcObjs.present) { openPresent() }
         with(QuestTalk) {
             register(npcTypes, TotcNpcs.unferth, TOTC, wants = { state < COMPLETE }) { unferth(it) }
             register(npcTypes, TotcNpcs.hild, TOTC, wants = { state in STARTED..HILD_TOLD }) { hild(it) }
@@ -75,6 +82,9 @@ constructor(
                 register(npcTypes, reldo, TOTC, wants = { state == GERTRUDE_ASKED || state == RELDO_READ }) { reldo(it) }
             }
             register(npcTypes, TotcNpcs.sphinx, TOTC, wants = { state == LINEAGE_TOLD || state == CHORES }) { sphinx(it) }
+            register(npcTypes, TotcNpcs.apothecary, TOTC, wants = { state == MEDICAL || state == CURE_KNOWN }) {
+                apothecary(it)
+            }
         }
         onHeldOpLabel(objTypes, TotcObjs.amulet_e, "Open") { openLocator() }
         onIfModalButton(TotcComponents.l_whisker) { turnNose(-1) }
@@ -101,6 +111,11 @@ constructor(
     private fun ProtectedAccess.speakers(): Map<String, NpcType> {
         val map = mutableMapOf("Unferth" to npcTypes[TotcNpcs.unferth], "Hild" to npcTypes[TotcNpcs.hild])
         map["Bob"] = npcTypes[TotcNpcs.bob_vis]
+        map["Neite"] = npcTypes[TotcNpcs.neite]
+        map["Robert the Strong"] = npcTypes[TotcNpcs.robert]
+        map["Dragonkin"] = npcTypes[TotcNpcs.dragonkin]
+        map["King Black Dragon"] = npcTypes[TotcNpcs.kbd]
+        map["R4ng3rNo0b889"] = npcTypes[TotcNpcs.adventurer]
         catSpeaker(player)?.let { map["Cat"] = it }
         return map
     }
@@ -143,6 +158,17 @@ constructor(
             }
             STARTED, HILD_TOLD -> runQuestSection(npc, dialogue, "Talking to Unferth again", SimpleQuestHooks(), speakers())
             CHORES -> runQuestSection(npc, dialogue, "Unferth's chores", catspeakHooks(npc = npc), speakers())
+            CHORES_DONE -> {
+                setState(MEDICAL)
+                runQuestSection(npc, dialogue, "Medical emergency?", SimpleQuestHooks(), speakers())
+            }
+            MEDICAL -> runQuestSection(npc, dialogue, "Talking to Unferth again (2)", SimpleQuestHooks(), speakers())
+            CURE_KNOWN -> cure(npc)
+            CURED -> runQuestSection(npc, dialogue, "Talking to Unferth after \"curing\" him", catspeakHooks(npc = npc), speakers())
+            BOB_HOME -> {
+                runQuestSection(npc, dialogue, "Returning to Unferth (2)", SimpleQuestHooks(), speakers())
+                completeQuest(TOTC)
+            }
             else -> Unit
         }
     }
@@ -194,6 +220,13 @@ constructor(
                 runQuestSection(npc, dialogue, "Returning to Bob", SimpleQuestHooks(), speakers())
             }
             LINEAGE_TOLD -> runQuestSection(npc, dialogue, "Talking to Bob again (2)", SimpleQuestHooks(), speakers())
+            CURED -> {
+                // Wiki: the holiday cutscene, then "teleported in front of Unferth's house".
+                runQuestSection(npc, dialogue, "Back to Bob", SimpleQuestHooks(), speakers())
+                setState(BOB_HOME)
+                spawns.despawn(player, BOB_KEY)
+                telejump(UNFERTH_DOOR)
+            }
             else -> Unit
         }
     }
@@ -279,6 +312,86 @@ constructor(
         VarPlayerIntMapSetter.set(player, TotcVarBits.feed_human, TABLE_EMPTY)
         VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_garden, 0)
         setState(CHORES)
+    }
+
+    /* The Apothecary and the 'cure' (45 -> 60) */
+
+    private fun ProtectedAccess.hasHat(): Boolean =
+        TotcObjs.hats.any { hat -> hat in inv || player.worn.objs.any { it.isType(hat) } }
+
+    private fun ProtectedAccess.title(): String =
+        if (player.worn.objs.any { it.isType(TotcObjs.nurses_hat) } || TotcObjs.nurses_hat in inv) "Nurse" else "Doctor"
+
+    private suspend fun ProtectedAccess.apothecary(npc: Npc) {
+        val again = state == CURE_KNOWN
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        // The transcript lists the lost-hat branch after the visit's end: split as conds.
+                        "If you still have the Doctor/Nurse hat:" to { hasHat() },
+                        "If you lost the Doctor/Nurse hat:" to { !hasHat() },
+                        "If choosing the Doctor's hat:" to { true },
+                        "If choosing the Nurse hat:" to { false },
+                    ),
+                options =
+                    mapOf(
+                        "Can you make potions for me?" to { with(QuestTalk) { talkDefault(npc, npc.type) } },
+                        "Talk about something else." to { with(QuestTalk) { talkDefault(npc, npc.type) } },
+                    ),
+                // The transcript's two "If choosing" branches are the player's pick: ask it here.
+                boxes =
+                    mapOf(
+                        "The Apothecary has given you a Doctor's Hat." to {
+                            val nurse = choice2("Doctor's hat.", false, "Nurse hat.", true)
+                            val hat = if (nurse) TotcObjs.nurses_hat else TotcObjs.doctors_hat
+                            invAdd(inv, hat, 1, strict = false)
+                            if (state == MEDICAL) setState(CURE_KNOWN)
+                            if (nurse) mesbox("The Apothecary has given you a Nurse's Hat.")
+                            nurse
+                        }
+                    ),
+                rewrites = { it.replace("[Doctor/Nurse]", title()) },
+            )
+        val section = if (again) "Talking to the Apothecary again" else "Talking to the Apothecary"
+        runQuestSection(npc, dialogue, section, hooks, speakers() + ("Apothecary" to npc.type))
+    }
+
+    /** Wiki: the hat, white robes (top and bottom), nothing in the weapon or shield slot, a vial of water. */
+    private fun ProtectedAccess.disguised(): Boolean {
+        val worn = player.worn.objs
+        fun wears(types: List<ObjType>) = types.any { type -> worn.any { it.isType(type) } }
+        return wears(TotcObjs.hats) &&
+            wears(TotcObjs.white_tops) &&
+            wears(TotcObjs.white_bottoms) &&
+            worn[WEAPON_SLOT] == null &&
+            worn[SHIELD_SLOT] == null
+    }
+
+    private suspend fun ProtectedAccess.cure(npc: Npc) {
+        val ready = disguised() && TotcObjs.vial_water in inv
+        val hooks =
+            SimpleQuestHooks(
+                conditions = mapOf("If not wearing the right equipment:" to { !ready }, "If wearing the right equipment:" to { ready }),
+                boxes =
+                    mapOf(
+                        "You give Unferth the 'potion'." to {
+                            invDel(inv, TotcObjs.vial_water, 1)
+                            setState(CURED)
+                            false
+                        }
+                    ),
+                rewrites = { it.replace("[Doctor/Nurse]", title()) },
+            )
+        runQuestSection(npc, dialogue, "Returning to Unferth", hooks, speakers())
+    }
+
+    /** The present (Wiki Present): two antique lamps (XpLampScript: 2,500 xp, level 30+) and the mouse toy. */
+    private suspend fun ProtectedAccess.openPresent() {
+        if (inv.freeSpace() < 2) return mes("You need at least two free inventory spaces to open the present.")
+        invDel(inv, TotcObjs.present, 1)
+        invAdd(inv, TotcObjs.reward_lamp, 2)
+        invAdd(inv, TotcObjs.mouse_toy, 1)
     }
 
     /* The chores (40 -> 45): Wiki "Doing the chores"; the varbit values are Quest Helper's. */
@@ -449,6 +562,14 @@ constructor(
         const val LINEAGE_TOLD = 35
         const val CHORES = 40
         const val CHORES_DONE = 45
+        const val MEDICAL = 50
+        const val CURE_KNOWN = 55
+        const val CURED = 60
+        const val BOB_HOME = 65
+        private const val WEAPON_SLOT = 3
+        private const val SHIELD_SLOT = 5
+        /** Wiki: "teleported in front of Unferth's house" (his door, south side). */
+        val UNFERTH_DOOR = CoordGrid(2919, 3554, 0)
         const val BALD = 8
         const val TABLE_EMPTY = 1
         const val TABLE_MILK = 2
@@ -492,7 +613,7 @@ constructor(
             when (state) {
                 AMULET_ENCHANTED -> 0
                 30 -> 1
-                60 -> 2
+                CURED -> 2
                 else -> null
             }
 
@@ -544,6 +665,12 @@ internal object TotcNpcs : NpcReferences() {
     val gertrude = find("gertrude_post")
     val reldos = listOf(find("reldo_normal"), find("reldo"))
     val sphinx = find("ics_little_sphinx")
+    val apothecary = find("apothecary")
+    val neite = find("twocats_niete_cutscene")
+    val robert = find("twocats_robert_cutscene")
+    val dragonkin = find("twocats_dragonkin_cutscene")
+    val kbd = find("twocats_kbd_cutscene")
+    val adventurer = find("twocats_adventurer_cutscene")
 }
 
 internal object TotcObjs : ObjReferences() {
@@ -563,6 +690,16 @@ internal object TotcObjs : ObjReferences() {
     val dibber = find("dibber")
     val potato_seed = find("potato_seed")
     val weeds = find("weeds")
+    val doctors_hat = find("twocats_doctors_hat")
+    val nurses_hat = find("twocats_nurses_hat")
+    val hats = listOf(doctors_hat, nurses_hat)
+    /** Wiki Needed: desert shirt, druid's robe top or medical gown; desert robe or druid's robe. */
+    val white_tops = listOf(find("desert_shirt"), find("druidrobetop"), find("doctor_gown"))
+    val white_bottoms = listOf(find("desert_robe"), find("druidrobebottom"))
+    val vial_water = find("vial_water")
+    val present = find("twocats_present")
+    val reward_lamp = find("twocats_rewardlamp")
+    val mouse_toy = find("twocats_mouse_toy")
 }
 
 internal object TotcVarBits : VarBitReferences() {

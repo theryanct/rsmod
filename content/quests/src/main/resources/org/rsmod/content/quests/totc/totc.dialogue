@@ -526,10 +526,11 @@
 2	action	end
 1	option	Talk about something else.
 0	section	Talking to the Apothecary again
-1	line	Player	Hello Apothecary.
-1	line	Apothecary	Have you been to 'cure' Unferth by dressing up in white robes, wearing the hat and giving him a vial of water?
-1	line	Player	That's what I was going to do! Thanks, I'll see you later.
-1	action	end
+1	cond	If you still have the Doctor/Nurse hat:
+2	line	Player	Hello Apothecary.
+2	line	Apothecary	Have you been to 'cure' Unferth by dressing up in white robes, wearing the hat and giving him a vial of water?
+2	line	Player	That's what I was going to do! Thanks, I'll see you later.
+2	action	end
 1	cond	If you lost the Doctor/Nurse hat:
 2	line	Apothecary	I am the Apothecary. I brew potions. Do you need anything specific?
 2	select	Select an option
