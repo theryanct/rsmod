@@ -51,6 +51,12 @@ class GodWarsDungeonTest {
                     forceState(TROLL_STRONGHOLD.complete)
                     completeOtherQuest(DEATH_PLATEAU)
                     setLevel("strength", 60)
+                    // Troll Stronghold's own requirement for the climbing rocks (Wiki: Agility 15, with
+                    // climbing boots). The walk used to skip them via Trollheim Teleport, which now
+                    // needs Eadgar's Ruse (unlock gates; diag/skilling-gates-gwd).
+                    setLevel("agility", 15)
+                    give("death_climbingboots")
+                    wear("death_climbingboots")
                     give("rope")
                     standAt(BURTHORPE, teleport = true)
                     locOp("godwars_entrance_boulder_moverock01", "Move", near = BOULDER, radius = 1)

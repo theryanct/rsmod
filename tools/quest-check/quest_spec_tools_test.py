@@ -673,5 +673,41 @@ class SpecPlayerReport(unittest.TestCase):
         finally:
             shutil.rmtree(d, ignore_errors=True)
 
+
+class UnlockProbes(unittest.TestCase):
+    """unlock_probes.py: locked side = a test hears the refusal line, open side = names gate + quest."""
+
+    def test_two_sides(self):
+        import unlock_probes as U
+        d = tempfile.mkdtemp()
+        try:
+            def put(rel, text):
+                path = os.path.join(d, *rel.split("/"))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            put("content/quests/src/main/kotlin/q/gq/GoodQuest.kt", 'val GOOD_QUEST: QuestDef = QuestDef("Good Quest", 10)\n')
+            put("content/skills/x/src/main/kotlin/x/Gates.kt",
+                'object TrekGate {\n    fun ok() {\n        if (!p.isQuestComplete(GOOD_QUEST)) {\n            mes("You need to complete Good Quest to trek here.")\n        }\n    }\n}\n'
+                'object GliderGate {\n    fun fly() {\n        mes("You need to complete Good Quest to fly the gliders.")\n    }\n}\n')
+            put("content/skills/x/src/integration/kotlin/x/TrekGateTest.kt",
+                'class T { fun t() { TrekGate.ok(); assert("You need to complete Good Quest to trek here."); completeOtherQuest(GOOD_QUEST) } }\n')
+            out = os.path.join(d, "out.tsv")
+            argv = sys.argv
+            sys.argv = ["unlock_probes.py", "--repo", d, "--out", out]
+            try:
+                self.assertEqual(0, U.main())
+            finally:
+                sys.argv = argv
+            rows = [r.split("\t") for r in open(out, encoding="utf-8").read().splitlines()[1:]]
+            by = {(r[0], r[1]): r for r in rows}
+            check = by[("GOOD_QUEST", "complete_check")]
+            self.assertEqual(["yes", "yes", "yes"], check[3:6])
+            # both need_messages live in one file: TrekGate's is heard (locked), the glider line isn't
+            needs = sorted((int(r[2].rsplit(":", 1)[1]), r[3]) for r in rows if r[1] == "need_message")
+            self.assertEqual([(4, "yes"), (10, "no")], needs)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -12,6 +12,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.fletching.Fletching
 import org.rsmod.content.skills.herblore.HerbloreMixes
@@ -54,6 +55,7 @@ class VarrockDiaryEliteTest {
         )
 
     private fun PlaythroughBuilder.superCombatKit() {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual (QuestGates default on)
         setLevel("herblore", 90)
         give("torstol")
         give("4dose2attack")
