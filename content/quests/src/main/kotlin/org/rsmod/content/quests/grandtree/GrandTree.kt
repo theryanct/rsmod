@@ -121,7 +121,8 @@ constructor(
                     onOpNpcU(king, handIn) { questTalk(it.npc, king) }
                 }
             }
-            register(npcTypes, GtNpcs.hazelmere, GRAND_TREE, wants = { state >= STARTED }) {
+            // No post-quest Hazelmere chat in the Grand Tree transcript: his standard one (HazelmereTalk) runs then.
+            register(npcTypes, GtNpcs.hazelmere, GRAND_TREE, wants = { state in STARTED until COMPLETE }) {
                 talkHazelmere(it)
             }
             onOpNpcU(GtNpcs.hazelmere, GtObjs.bark) { questTalk(it.npc, GtNpcs.hazelmere) }
