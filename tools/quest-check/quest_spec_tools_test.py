@@ -489,5 +489,55 @@ class ProseSteps(unittest.TestCase):
             self.assertTrue(G.is_action_step(st), st)
 
 
+class OwnerHandlers(unittest.TestCase):
+    def test_label_and_use_handlers_are_owned(self):
+        # world 12-08: WaterfallQuest binds via onLocOpLabel(locTypes, WfLocs.x, "Open") / onOpLocU(WfLocs.y, obj).
+        src = """
+internal object WfLocs : LocReferences() { val raft = find("log_raft"); val rock = find("waterfall_rock") }
+class W { fun s() { onLocOpLabel(locTypes, WfLocs.raft, "Board") { }; onOpLocU(WfLocs.rock, WfObjs.rope) { } } }
+"""
+        self.assertEqual({"log_raft", "waterfall_rock"}, SL.hook_owned_ids(src))
+
+
+class C11Apostrophe(Tmp):
+    def test_apostrophe_dropped_page(self):
+        # checker C11: cache had Transcript_Olafs_Quest.wiki for "Olaf's Quest".
+        self.touch("Transcript_Olafs_Quest.wiki")
+        self.assertIsNotNone(SL.wiki_find(os.path.join(self.dir, "wiki"), "Transcript_Olaf's_Quest", (".wiki",)))
+
+
+class ConverterSeam(unittest.TestCase):
+    """quest_spec_gen.py (rsmod-build-scripts) converts transcripts only through
+    transcript_diff.load_converter(repo). R1 moved the converter's loop into to_rows() and the old
+    text-slice loader raised IndentationError, so every spec generation crashed on b204 (checker
+    2026-12-08). Any converter refactor must keep this seam working."""
+
+    def test_load_converter_matches_to_rows(self):
+        import importlib.util
+        import re
+
+        sp = importlib.util.spec_from_file_location("transcript_diff", os.path.join(HERE, "transcript_diff.py"))
+        td = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(td)
+        clean, convert = td.load_converter(REPO)
+        text = (
+            "==Starting out==\n"
+            "===Talking to Spectator after getting the armour=== <!--armour need not be equipped-->\n"
+            "* '''Spectator:''' Hello there.\n"
+            "* {{tselect|Select an option}}\n"
+            "** Yes.\n"
+            "*** '''Spectator:''' Good.\n"
+        )
+        rows = convert(text)
+        self.assertEqual(rows[1], ("0", "section", "Talking to Spectator after getting the armour"))
+        self.assertIn(("1", "line", "Spectator", "Hello there."), rows)
+        conv = open(os.path.join(REPO, "tools", "quests", "transcript_to_dialogue.py"), encoding="utf-8").read()
+        if "def to_rows(" in conv:
+            ns = {"__name__": "transcript_to_dialogue_test", "re": re}
+            exec(compile(conv, "transcript_to_dialogue.py", "exec"), ns)
+            self.assertEqual(rows, ns["to_rows"](text))
+        self.assertTrue(callable(clean))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
