@@ -84,22 +84,22 @@ when = ["state=30"]
 section = "Talking to Bill Teach on the Adventurous after running away"
 
 [[talk.rules]]
-when = ["state in 40..60"]  # Generated guess: check.
+when = ["state>=40", "state<=60"]  # Generated guess: check.
 section = "Returning to battle after dealing with the cannon"
 then = ["hook:fever_to_battle"]
 
 [[talk.rules]]
-when = ["state in 70..80"]  # Generated guess: check.
+when = ["state>=70", "state<=80"]  # Generated guess: check.
 section = "Returning to plunder from the port"
 then = ["hook:fever_to_battle"]
 
 [[talk.rules]]
-when = ["state in 90..100"]  # Generated guess: check.
+when = ["state>=90", "state<=100"]  # Generated guess: check.
 section = "Returning to fix the cannon from the port"
 then = ["hook:fever_to_battle"]
 
 [[talk.rules]]
-when = ["state in 110..120"]  # Generated guess: check.
+when = ["state>=110", "state<=120"]  # Generated guess: check.
 section = "Returning to fire the cannon from the port"
 then = ["hook:fever_to_battle"]
 
@@ -178,7 +178,7 @@ npc = "fever_quest_ship_teach"
 op = "Return-Home"
 
 [[interact.rules]]
-when = ["state in 30..130"]
+when = ["state>=30", "state<=130"]
 section = "Choosing the Return-Home option"
 
 [interact.options]
@@ -207,11 +207,11 @@ then = ["give:fever_repair_plank:6", "give:fever_tack:30", "give:swamppaste:3"]
 after = [{ if = ["!carries:hammer"], do = ["give:hammer"] }]
 
 [[interact.rules]]
-when = ["state in 30..40", "!carries:rope:2"]
+when = ["state>=30", "state<=40", "!carries:rope:2"]
 then = ["give:rope:4"]
 
 [[interact.rules]]
-when = ["state in 50..130", "!carries:rope:2"]
+when = ["state>=50", "state<=130", "!carries:rope:2"]
 then = ["give:rope:2"]
 
 [[interact]]
@@ -224,11 +224,11 @@ then = ["give:fever_repair_plank:6", "give:fever_tack:30", "give:swamppaste:3"]
 after = [{ if = ["!carries:hammer"], do = ["give:hammer"] }]
 
 [[interact.rules]]
-when = ["state in 30..40", "!carries:rope:2"]
+when = ["state>=30", "state<=40", "!carries:rope:2"]
 then = ["give:rope:4"]
 
 [[interact.rules]]
-when = ["state in 50..130", "!carries:rope:2"]
+when = ["state>=50", "state<=130", "!carries:rope:2"]
 then = ["give:rope:2"]
 
 # The gun locker (Gun Locker). Wiki: 1 fuse at the cannon stage; a cannon barrel at 90; a ramrod,
@@ -250,7 +250,7 @@ section = "Taking a new barrel from the gun locker"
 then = ["give:fever_cannon"]
 
 [[interact.rules]]
-when = ["state in 110..130", "var:fever_cannon>=1", "var:fever_cannon<=2", "!carries:fever_cannon"]
+when = ["state>=110", "state<=130", "var:fever_cannon>=1", "var:fever_cannon<=2", "!carries:fever_cannon"]
 section = "Taking a new barrel from the gun locker"
 then = ["give:fever_cannon"]
 
@@ -278,7 +278,7 @@ section = "Taking a new barrel from the gun locker"
 then = ["give:fever_cannon"]
 
 [[interact.rules]]
-when = ["state in 110..130", "var:fever_cannon>=1", "var:fever_cannon<=2", "!carries:fever_cannon"]
+when = ["state>=110", "state<=130", "var:fever_cannon>=1", "var:fever_cannon<=2", "!carries:fever_cannon"]
 section = "Taking a new barrel from the gun locker"
 then = ["give:fever_cannon"]
 
@@ -298,56 +298,56 @@ after = [{ if = ["!carries:fever_cannon_prod"], do = ["give:fever_cannon_prod"] 
 npcs = ["fever_pirate_enemy_01"]
 
 [[talk.rules]]
-when = ["state in 30..130"]
+when = ["state>=30", "state<=130"]
 section = "Pirate 1"
 
 [[talk]]
 npcs = ["fever_pirate_enemy_02"]
 
 [[talk.rules]]
-when = ["state in 30..130"]
+when = ["state>=30", "state<=130"]
 section = "Pirate 2"
 
 [[talk]]
 npcs = ["fever_pirate_enemy_03"]
 
 [[talk.rules]]
-when = ["state in 30..130"]
+when = ["state>=30", "state<=130"]
 section = "Pirate 3"
 
 [[talk]]
 npcs = ["fever_pirate_enemy_04"]
 
 [[talk.rules]]
-when = ["state in 30..130"]
+when = ["state>=30", "state<=130"]
 section = "Pirate 4"
 
 [[talk]]
 npcs = ["fever_pirate_enemy_05"]
 
 [[talk.rules]]
-when = ["state in 30..130"]
+when = ["state>=30", "state<=130"]
 section = "Pirate 5"
 
 [[talk]]
 npcs = ["fever_pirate_enemy_06"]
 
 [[talk.rules]]
-when = ["state in 30..130"]
+when = ["state>=30", "state<=130"]
 section = "Pirate 6"
 
 [[talk]]
 npcs = ["fever_pirate_enemy_07"]
 
 [[talk.rules]]
-when = ["state in 30..130"]
+when = ["state>=30", "state<=130"]
 section = "Pirate 7"
 
 [[talk]]
 npcs = ["fever_pirate_enemy_08"]
 
 [[talk.rules]]
-when = ["state in 30..130"]
+when = ["state>=30", "state<=130"]
 section = "Pirate 8"
 
 [rewards]
