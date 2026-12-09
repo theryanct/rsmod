@@ -15,6 +15,7 @@ import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTIO
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
+import org.rsmod.content.generic.locs.water.WaterSources
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.map.CoordGrid
 
@@ -23,7 +24,9 @@ import org.rsmod.map.CoordGrid
  * Cyrisus in the Lunar Isle mine is fed (20 pieces, never a type from his last two) and talked
  * round (the transcript's conversations in order, the positive answer each time) through Quest
  * Helper's stages 4 -> 10 -> 12 -> 14 -> 16; 'Bird's-Eye' Jack's chest carries his armour (melee:
- * max stats make him a melee fighter); fully restored he is 18.
+ * max stats make him a melee fighter); fully restored he is 18. Out of the cave (20), the
+ * Oneiromancer's dream vial (22), the Potion of Shared Dreaming (24), the brazier, the dream: his four
+ * fears killed in turn (26), and the Oneiromancer's ending.
  *
  * TODO(LD-req): Lunar Diplomacy is a Wiki requirement, left out of the spec until LD is on main
  * (an unbuilt quest fails the boot); complete it here as a prereq when it goes back in.
@@ -35,9 +38,12 @@ class DreamMentorPlaythroughTest {
     @Test
     fun GameTestState.`dream mentor playthrough`() =
         runPlaythrough(
-            playthrough(DREAM_MENTOR, DreamMentor::class) {
+            playthrough(DREAM_MENTOR, DreamMentor::class, WaterSources::class) {
                 requirements()
                 restoreCyrisus()
+                makePotion()
+                theDream()
+                finish()
             }
         )
 
@@ -93,6 +99,59 @@ class DreamMentorPlaythroughTest {
         expectState(DreamMentorHooks.RESTORED)
     }
 
+    /** Quick guide: crawl out, the Oneiromancer's vial, the potion (water, goutweed, ground astral rune). */
+    private fun PlaythroughBuilder.makePotion() {
+        locOp("dream_cave_wall_entrance", "Crawl-through", near = CAVE_EXIT, radius = 2)
+        expectState(DreamMentorHooks.LEFT_CAVE)
+        standAt(BY_ONEIROMANCER, teleport = true)
+        talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Cyrisus."))
+        expectState(DreamMentorHooks.MAKING)
+        expectCarrying("dream_vial_empty")
+        // Any water source fills it (WaterSources): the sink in the Moonclan houses.
+        standAt(BY_SINK, teleport = true)
+        useOnLoc("dream_vial_empty", "lunar_moonclan_sink_small", near = SINK, radius = 2)
+        idle(3)
+        expectCarrying("dream_vial_water")
+        give("eadgar_goutweed_herb")
+        useOnHeld("eadgar_goutweed_herb", "dream_vial_water")
+        expectCarrying("dream_vial_weed")
+        give("astralrune")
+        give("hammer")
+        useOnHeld("hammer", "astralrune")
+        expectCarrying("dream_astral_shards")
+        give("pestle_and_mortar")
+        useOnHeld("pestle_and_mortar", "dream_astral_shards")
+        expectCarrying("dream_groundastral")
+        useOnHeld("dream_groundastral", "dream_vial_weed")
+        expectCarrying("dream_vial_full")
+        expectState(DreamMentorHooks.POTION)
+    }
+
+    /** Light the brazier, give Cyrisus the potion, and fight his fears (Quest Helper's order). */
+    private fun PlaythroughBuilder.theDream() {
+        give("tinderbox")
+        standAt(BY_BRAZIER_TILE, teleport = true)
+        useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
+        expectVarbit("lunar_brazier_lit", 1)
+        talk("dream_cyrisus_outsidebraziermulti", at = DreamMentorHooks.BY_BRAZIER, scripted = true, options = listOf("Yes, let's go!"))
+        expectNear(DreamMentorHooks.ARENA_ENTRY, 2)
+        expectVarbit("dream_cutscene_seen", 1)
+        expectNotCarrying("dream_vial_full")
+        for (fear in FEARS) killSpawned(fear, near = DreamMentorHooks.FEAR_POST, radius = 16)
+        // "Defeating the Illusive", then back to Lunar Isle by the brazier.
+        standAt(DreamMentorHooks.ARENA_ENTRY, expectDialogue = true)
+        expectState(DreamMentorHooks.CONQUERED)
+        expectNear(DreamMentorHooks.BY_BRAZIER, 2)
+    }
+
+    /** The Oneiromancer: "Cyrisus." ends it. */
+    private fun PlaythroughBuilder.finish() {
+        standAt(BY_ONEIROMANCER, teleport = true)
+        talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Cyrisus."))
+        expectComplete()
+        expectCarrying("dream_lantern")
+    }
+
     /** The transcript's conversations run in order (dream_spirit_ques); each pair is the opener and his positive answer. */
     private var conversation = 0
 
@@ -117,6 +176,14 @@ class DreamMentorPlaythroughTest {
         val JACK = CoordGrid(2099, 3921, 0) // Quest Helper; the cache npc spawn
         val BY_JACK = CoordGrid(2099, 3919, 0)
         val FOODS = listOf("cabbage", "potato", "onion")
+        val CAVE_EXIT = CoordGrid(2341, 10355, 2) // the crack's cave side
+        val ONEIROMANCER = CoordGrid(2151, 3868, 0) // Quest Helper
+        val BY_ONEIROMANCER = CoordGrid(2150, 3866, 0)
+        val SINK = CoordGrid(2076, 3899, 0)
+        val BY_SINK = CoordGrid(2076, 3898, 0)
+        val BRAZIER = CoordGrid(2072, 3911, 0)
+        val BY_BRAZIER_TILE = CoordGrid(2072, 3909, 0)
+        val FEARS = listOf("dream_inadequacy", "dream_everlasting", "dream_untouchable", "dream_illusive")
 
         /** Bank slots of the melee set: abyssal whip, dragon med helm, Ahrim's robetop, Ahrim's robeskirt, ranger boots. */
         val MELEE_SLOTS = listOf(19, 15, 2, 27, 30)
