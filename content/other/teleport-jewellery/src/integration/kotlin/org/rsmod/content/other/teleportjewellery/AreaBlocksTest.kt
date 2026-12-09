@@ -9,6 +9,7 @@ import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 
 /**
@@ -24,7 +25,7 @@ class AreaBlocksTest {
             AreaBlocks.register(AreaBlocks.Block("test-elsewhere", teleport = true, prayer = true) { it.coords.x in BLOCK_X })
             player.teleport(OUTSIDE)
             assertFalse(AreaBlocks.prayerBlocked(player)) { "prayer blocked outside the block at ${player.coords}" }
-            capeTeleport()
+            capeTeleport(cape)
             assertTrue(player.coords.chebyshevDistance(MythicalCapeScript.MYTHS_GUILD) <= 3) {
                 "the cape didn't teleport outside the block: at ${player.coords}"
             }
@@ -36,12 +37,14 @@ class AreaBlocksTest {
             AreaBlocks.register(AreaBlocks.Block("test-elsewhere", teleport = true, prayer = true) { it.coords.x in BLOCK_X })
             player.teleport(INSIDE)
             assertTrue(AreaBlocks.prayerBlocked(player)) { "prayer not blocked inside the block" }
-            capeTeleport()
+            capeTeleport(cape)
             assertTrue(player.coords.chebyshevDistance(INSIDE) <= 1) { "teleported out of a blocked area: at ${player.coords}" }
         }
 
-    private fun GameTestScope.capeTeleport() {
-        val cape = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
+    private val GameTestState.cape: UnpackedObjType
+        get() = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
+
+    private fun GameTestScope.capeTeleport(cape: UnpackedObjType) {
         val op = cape.iop.indexOfFirst { it.equals("Teleport", ignoreCase = true) } + 1
         assertTrue(op > 0) { "mythical cape has no Teleport op: ${cape.iop.toList()}" }
         player.inv[0] = InvObj(cape.id)
