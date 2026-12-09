@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.other.teleportjewellery.JewelleryGates
 import org.rsmod.content.quests.ascentofarceuus.BelowHooks
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -35,6 +36,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.takeAll
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -97,6 +99,7 @@ constructor(
             else "You need to complete Bone Voyage to teleport to Fossil Island." // Authored (not Wiki).
         }
         QuestRewards.register(BONE_VOYAGE) { invAddOrDrop(objRepo, BvObjs.note_book) }
+        JournalStages.register(BONE_VOYAGE) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, BvNpcs.curator, BONE_VOYAGE, wants = { wantsCurator() }) { talkCurator(it) }
             default(npcTypes, BvNpcs.foreman, BONE_VOYAGE, wants = { state in FOREMAN until COMPLETE }) {
@@ -357,6 +360,36 @@ constructor(
     private fun ProtectedAccess.travelToIsland() {
         if (!player.isQuestComplete(BONE_VOYAGE)) return
         telejump(ISLAND_LANDING)
+    }
+
+    /**
+     * The journal's quick-guide step (1-based) for each stage: the charm and potion errands of stage
+     * 25 by their own varbits, in the guide's order (odd old man, apothecary twice, potion, charm).
+     */
+    private fun journalStep(player: Player): Int? {
+        val charm = player.vars[BvVarbits.lucky_charm]
+        val potion = player.vars[BvVarbits.potion]
+        return when (player.questState(BONE_VOYAGE)) {
+            in 1 until FOREMAN -> 1
+            in FOREMAN until SAWMILL -> 2
+            SAWMILL -> 3
+            in PROPOSAL until AGREEMENT -> 4
+            in AGREEMENT until REINFORCED -> 5
+            REINFORCED -> 6
+            BARGE -> 7
+            JACK -> 9
+            NAVIGATORS -> 10
+            ITEMS ->
+                when {
+                    charm < CHARM_GOT -> 12
+                    potion < POTION_ASKED -> 13
+                    potion < POTION_MADE -> 14
+                    potion < POTION_GIVEN -> 15
+                    else -> 16
+                }
+            in READY until COMPLETE -> 17
+            else -> null
+        }
     }
 
     /* The Rusty Anchor */
