@@ -817,7 +817,11 @@ constructor(
                 2 -> 1 to 0
                 else -> 0 to -1
             }
-        val dest = if (player.coords == crack.coords) crack.coords.translate(dx, dz) else crack.coords
+        // Out on whichever side you aren't: the edge splits the crack's tile from the one beyond it.
+        // CI 48230824303: the approach left the player a tile short (2569,5193), not on the crack.
+        val beyond = crack.coords.translate(dx, dz)
+        val onBeyondSide = player.coords.chebyshevDistance(beyond) < player.coords.chebyshevDistance(crack.coords)
+        val dest = if (onBeyondSide) crack.coords else beyond
         telejump(dest)
     }
 
