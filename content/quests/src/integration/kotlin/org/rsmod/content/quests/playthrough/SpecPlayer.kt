@@ -73,6 +73,7 @@ internal object SpecPlayer {
     }
 
     fun build(spec: QuestSpec, registered: Boolean, dialogue: QuestDialogue? = null): Built {
+        SpecHookDrivers.ensure()
         val rows = ArrayList<Row>()
         if (!registered) rows += Row("unregistered", "-", "-", "QuestDef '${spec.defName ?: spec.name}' is not in BuiltQuests.all")
         // An option pairs only with rules whose transcript section offers it (talk-wide
