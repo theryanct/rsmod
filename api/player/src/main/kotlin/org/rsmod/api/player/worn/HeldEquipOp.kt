@@ -7,6 +7,8 @@ import org.rsmod.api.invtx.select
 import org.rsmod.api.invtx.swap
 import org.rsmod.api.invtx.transfer
 import org.rsmod.api.player.events.interact.HeldEquipEvents
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.utils.format.addArticle
@@ -109,6 +111,13 @@ constructor(private val objTypes: ObjTypeList, private val eventBus: EventBus) {
     private fun equip(player: Player, type: UnpackedObjType): HeldEquipResult {
         if (type.isGoblinMail()) {
             return HeldEquipResult.Fail.Unwearable(GOBLIN_MAIL_MESSAGE)
+        }
+
+        if (player.isFeatureOn(Feature.QuestGates)) {
+            val unmet = EquipRequirements.unmet(player, type)
+            if (unmet.isNotEmpty()) {
+                return HeldEquipResult.Fail.QuestRequirements(unmet.map { it.message }.distinct())
+            }
         }
 
         val statRequirements =

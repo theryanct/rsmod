@@ -46,11 +46,14 @@ public enum class Feature(
     NotedGathering("notedgather", "Noted gathering", defaultOn = true, slot = 6, declaredCategory = FeatureCategory.Skilling),
     NotedDrops("noteddrops", "Noted combat drops", defaultOn = true, slot = 7, declaredCategory = FeatureCategory.Loot),
     BankAnywhere("bankanywhere", "Bank anywhere", defaultOn = true, slot = 8, declaredCategory = FeatureCategory.Movement),
-    /** Content locked behind quests (e.g. Runecraft behind Rune Mysteries); off = no gating. */
+    /**
+     * Content locked behind quests (e.g. Runecraft behind Rune Mysteries); off = no gating. On by
+     * default (Ryan 2026-12-09): new characters (stored bits 0) get gates; a stored on/off is kept.
+     */
     QuestGates(
         "questgates",
         "Quest requirements gate content",
-        defaultOn = false,
+        defaultOn = true,
         slot = 9,
         declaredCategory = FeatureCategory.Quests,
     ),

@@ -23,6 +23,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
 import org.rsmod.content.quests.magearena.WildernessAccess
+import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.content.skills.prayer.scripts.AltarPraying
@@ -114,6 +115,7 @@ class WildernessDiaryEasyTest {
 
     @Test
     fun GameTestState.`4 entering the chaos altar through its ruins`() = task(Runecraft::class) {
+        completeOtherQuest(RUNE_MYSTERIES) // the runecrafting altars need Rune Mysteries
         give("chaos_talisman")
         standAt(CHAOS_RUINS_STAND, teleport = true)
         useOnLoc("chaos_talisman", "chaostemple_ruined", near = CHAOS_RUINS, radius = 4)

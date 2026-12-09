@@ -38,6 +38,12 @@ public data class QuestSpec(
     /** The QuestDef's name when it differs from the Wiki page (RFD subquests: page "Recipe for
      *  Disaster/Freeing Pirate Pete", def "Freeing Pirate Pete"). Null = [name]. */
     val defName: String? = null,
+    /**
+     * `[quest.hook_states]`: the progress values each `hook:` action can set ("complete" allowed),
+     * and `kotlin:<name>` transitions the quest's Kotlin makes with no spec action ("A->B", or "N"
+     * from any state). Read by the grader's progression walk and SpecPlayer's planner.
+     */
+    val hookStates: Map<String, List<String>> = emptyMap(),
 ) {
     public data class Requirements(
         val quests: List<String>,
@@ -111,7 +117,8 @@ public data class QuestSpec(
 
     public data class Authored(val mood: String, val text: String)
 
-    public data class Rewards(val lines: List<String>, val xp: List<Xp>, val items: List<Item>)
+    /** [choice]: v5, documentation of an in-dialogue pick (a `hook:` grants one); never granted here. */
+    public data class Rewards(val lines: List<String>, val xp: List<Xp>, val items: List<Item>, val choice: List<Item> = emptyList())
 
     public data class Xp(val stat: String, val amount: Double)
 
@@ -119,7 +126,7 @@ public data class QuestSpec(
 
     /**
      * v5: items handed in one at a time, each remembered by its [HandInItem.mark] (a varbit/varp
-     * name, or `<var>:<bit>` for one bit of it). `hand_in:<key>` takes every carried, unmarked item,
+     * name, `<var>:<bit>` for one bit of it, or `<var>=<n>` for a value). `hand_in:<key>` takes every carried, unmarked item,
      * marks it and runs its section; then [last] (all handed: [then] runs too) or [another].
      */
     public data class HandIn(
@@ -157,7 +164,7 @@ public object QuestSpecs {
         setOf(
             "state", "started", "complete", "not_started", "carries", "carries_all", "carries_any",
             "carries_none", "flag", "not_flag", "var", "quest", "quest_started", "skill", "base",
-            "follower", "hook", "owns", "wears", "inv_space", "at", "handed", "can_hand_in",
+            "follower", "hook", "owns", "wears", "inv_space", "at", "handed", "can_hand_in", "handing",
         )
     public val BUILT_ACTIONS: Set<String> =
         setOf(
@@ -182,7 +189,7 @@ public object QuestSpecs {
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
-            "rewards" to setOf("lines", "xp", "items"),
+            "rewards" to setOf("lines", "xp", "items", "choice"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
         )
@@ -303,10 +310,12 @@ public object QuestSpecs {
                         lines = rewards.strings("lines"),
                         xp = rewards.tables("xp").map { QuestSpec.Xp(it.str("stat"), it.num("amount")) },
                         items = rewards.tables("items").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
+                        choice = rewards.tables("choice").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
                     ),
                 handIns = handIns,
                 external = external,
                 defName = quest["def_name"] as? String,
+                hookStates = quest.table("hook_states").mapValues { (_, v) -> v.asStrings() },
             )
         if (spec.key != key) errors += "[quest] key '${spec.key}' does not match the file name"
         if ((spec.varp == null) == (spec.varbit == null)) errors += "[quest] needs exactly one of varp / varbit"
@@ -359,7 +368,7 @@ public object QuestSpecs {
         val errors = ArrayList<String>()
         fun predicate(p: String, where: String) {
             val bare = p.removePrefix("!")
-            val name = bare.substringBefore(':').substringBefore('=').substringBefore('<').substringBefore('>').trim()
+            val name = bare.substringBefore(':').substringBefore('=').substringBefore('<').substringBefore('>').substringBefore(' ').trim()
             if (name !in BUILT_PREDICATES) errors += "$where: predicate '$p' is not built yet"
             val arg = bare.substringAfter(':', "")
             if (name in setOf("carries_all", "carries_any", "carries_none") && arg !in spec.items) {
@@ -370,6 +379,7 @@ public object QuestSpecs {
             if (name in setOf("skill", "base", "var") && !Regex("[a-z0-9_]+(>=|<=|=|<|>)-?\\d+").matches(arg)) {
                 errors += "$where: '$p' needs <name><op><n>"
             }
+            if (name == "handing" && spec.handIns.none { h -> h.items.any { it.obj == arg } }) errors += "$where: '$p' names no [[hand_ins]] item"
             if (name in setOf("owns", "wears") && !Regex("[a-z0-9_]+").matches(arg)) errors += "$where: '$p' needs $name:<obj>"
             if (name == "inv_space" && arg.isNotEmpty() && arg.toIntOrNull()?.takeIf { it in 1..28 } == null) {
                 errors += "$where: '$p' needs inv_space or inv_space:<1..28>"
@@ -411,7 +421,10 @@ public object QuestSpecs {
                     after.actions.forEach { action(it, "$where.after") }
                 }
                 if (rule.section != null && rule.authored != null) errors += "$where: section and authored both set"
-                if (!sectionOptional && rule.section == null && rule.authored == null) errors += "$where: needs section or authored"
+                val handsIn = rule.then.any { it.startsWith("hand_in:") }
+                if (!sectionOptional && rule.section == null && rule.authored == null && !handsIn) {
+                    errors += "$where: needs section, authored or a hand_in action"
+                }
                 rule.authored?.let { if (it.mood !in BUILT_MOODS) errors += "$where: mood '${it.mood}' is not built yet" }
                 if (rule.start && spec.requirements.isEmpty) errors += "$where: start = true but [requirements] is empty"
             }
@@ -442,7 +455,7 @@ public object QuestSpecs {
             h.then.forEach { action(it, where) }
             if (h.then.any { it == "hand_in:${h.key}" }) errors += "$where: then runs its own hand_in"
             for (item in h.items) {
-                if (!Regex("[a-z0-9_]+(:\\d{1,2})?").matches(item.mark)) errors += "$where: mark '${item.mark}' needs <var> or <var>:<bit>"
+                if (!Regex("[a-z0-9_]+(:\\d{1,2}|=\\d+)?").matches(item.mark)) errors += "$where: mark '${item.mark}' needs <var>, <var>:<bit> or <var>=<n>"
             }
             val dupObjs = h.items.groupBy { it.obj }.filter { it.value.size > 1 }.keys
             if (dupObjs.isNotEmpty()) errors += "$where: duplicate items $dupObjs"
