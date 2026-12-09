@@ -22,6 +22,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.specials.SpecialAttackMap
+import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -110,6 +111,7 @@ class DorgeshuunSpecialFightTest {
         override fun configure() {
             bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
             bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
             Multibinder.newSetBinder(binder(), SpecialAttackMap::class.java)
                 .addBinding()
                 .to(DorgeshuunSpecialAttacks::class.java)
