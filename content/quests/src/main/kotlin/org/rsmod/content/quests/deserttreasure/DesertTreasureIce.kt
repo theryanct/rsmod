@@ -80,6 +80,8 @@ constructor(
             }
             default(npcTypes, DtIceNpcs.dad) { play(it, "Talking to the troll father at the ice gate") }
             default(npcTypes, DtIceNpcs.mum) { play(it, "Talking to the troll mother at the ice gate") }
+            // B2-17: "Talking to the ice troll past the gate" is not bound: its npc (cache
+            // i_troll_guard, Talk-to) has no Wiki spawn source (bound_npc_spawns). Backlog.
             register(npcTypes, DtIceNpcs.dad, DESERT_TREASURE, wants = { state in FIND_DIAMONDS until COMPLETE }) {
                 talkParent(it, father = true)
             }
