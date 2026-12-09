@@ -42,29 +42,33 @@ class DorgeshuunSpecialFightTest {
     class Deps @Inject constructor()
 
     @Test
-    fun GameTestState.`backstab hits an unsuspecting target and costs 75 percent`() =
+    fun GameTestState.`backstab hits an unsuspecting target and costs 75 percent`() {
+        val state = this
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
-            val npc = setUp(dttdDone = true)
+            val npc = setUp(state, dttdDone = true)
             val hpBefore = npc.hitpoints
             player.opNpc2(npc)
             advanceUntil({ npc.hitpoints < hpBefore }, timeoutTicks = 10) {
-                "Backstab never hit (hp ${npc.hitpoints}/$hpBefore, energy ${energy()})"
+                "Backstab never hit (hp ${npc.hitpoints}/$hpBefore, energy ${energy(state)})"
             }
-            assertEquals(250, energy(), "100% -> 25%")
+            assertEquals(250, energy(state), "100% -> 25%")
             assertTrue(npc.defenceLvl < DEFENCE, "Defence drained by the damage (${npc.defenceLvl})")
         }
+    }
 
     @Test
-    fun GameTestState.`a locked backstab spends no energy and says why`() =
+    fun GameTestState.`a locked backstab spends no energy and says why`() {
+        val state = this
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
-            val npc = setUp(dttdDone = false)
+            val npc = setUp(state, dttdDone = false)
             player.opNpc2(npc)
             advance(ticks = 3)
-            assertEquals(1000, energy(), "no energy spent")
+            assertEquals(1000, energy(state), "no energy spent")
             assertMessageSent(DorgeshuunSpecialAttacks.LOCKED_MESSAGE)
         }
+    }
 
-    private fun GameTestScope.setUp(dttdDone: Boolean): Npc {
+    private fun GameTestScope.setUp(state: GameTestState, dttdDone: Boolean): Npc {
         for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         player.setFeature(Feature.QuestGates, true)
@@ -74,16 +78,16 @@ class DorgeshuunSpecialFightTest {
             player.setBaseLevel(stat, 99)
             player.setCurrentLevel(stat, 99)
         }
-        player.worn[Wearpos.RightHand.slot] = InvObj(cacheTypes.objs.values.first { it.internalName == "dttd_bone_dagger" })
-        varp("sa_energy", 1000)
-        varp("sa_attack", 1)
+        player.worn[Wearpos.RightHand.slot] = InvObj(state.cacheTypes.objs.values.first { it.internalName == "dttd_bone_dagger" })
+        varp(state, "sa_energy", 1000)
+        varp(state, "sa_attack", 1)
         VarPlayerIntMapSetter.set(
             player,
-            cacheTypes.varbits.types.values.first { it.internalName == "dttd_main" },
+            state.cacheTypes.varbits.types.values.first { it.internalName == "dttd_main" },
             if (dttdDone) DorgeshuunSpecialAttacks.DTTD_COMPLETE else 0,
         )
         advance(ticks = 10)
-        val type = cacheTypes.npcs.values.first { it.internalName == "man" }
+        val type = state.cacheTypes.npcs.values.first { it.internalName == "man" }
         val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
         npc.infoProtocol = ObservedNpcInfo
         npc.baseDefenceLvl = DEFENCE
@@ -92,11 +96,11 @@ class DorgeshuunSpecialFightTest {
         return npc
     }
 
-    private fun GameTestScope.varp(name: String, value: Int) =
-        VarPlayerIntMapSetter.set(player, cacheTypes.varps.values.first { it.internalName == name }, value)
+    private fun GameTestScope.varp(state: GameTestState, name: String, value: Int) =
+        VarPlayerIntMapSetter.set(player, state.cacheTypes.varps.values.first { it.internalName == name }, value)
 
-    private fun GameTestScope.energy(): Int =
-        player.vars[cacheTypes.varps.values.first { it.internalName == "sa_energy" }]
+    private fun GameTestScope.energy(state: GameTestState): Int =
+        player.vars[state.cacheTypes.varps.values.first { it.internalName == "sa_energy" }]
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
