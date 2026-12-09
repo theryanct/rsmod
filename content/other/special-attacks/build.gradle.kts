@@ -15,4 +15,5 @@ dependencies {
     integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(libs.guice)
     integrationImplementation(projects.api.spells)
+    integrationImplementation(libs.rsprot.api)
 }

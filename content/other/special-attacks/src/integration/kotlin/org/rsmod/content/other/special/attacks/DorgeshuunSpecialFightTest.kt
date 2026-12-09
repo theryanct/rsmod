@@ -5,6 +5,7 @@ import com.google.inject.Scopes
 import com.google.inject.multibindings.Multibinder
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -63,9 +64,13 @@ class DorgeshuunSpecialFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val npc = setUp(state, dttdDone = false)
             player.opNpc2(npc)
-            advance(ticks = 3)
+            // Captured messages only last a tick (advance clears them): watch each tick.
+            val locked = DorgeshuunSpecialAttacks.LOCKED_MESSAGE
+            advanceUntil({ locked in client.mapOf<MessageGame, String> { it.message } }, timeoutTicks = 5) {
+                "no locked message (energy ${energy(state)})"
+            }
+            advance(ticks = 2)
             assertEquals(1000, energy(state), "no energy spent")
-            assertMessageSent(DorgeshuunSpecialAttacks.LOCKED_MESSAGE)
         }
     }
 
