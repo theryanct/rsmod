@@ -63,6 +63,7 @@ private constructor(
     }
 
     private suspend fun ProtectedAccess.enablePrayer(prayer: Prayer) {
+        if (org.rsmod.api.player.area.AreaBlocks.prayerBlocked(player)) return player.resyncVar(prayer.enabled)
         if (player.prayerLvl == 0) {
             // Note: This is probably implicitly called by some other function, but as of now, we do
             // not know what that is.

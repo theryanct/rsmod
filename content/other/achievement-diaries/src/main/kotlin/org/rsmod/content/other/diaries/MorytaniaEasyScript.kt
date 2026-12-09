@@ -99,6 +99,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.ectoTeleport() {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         diaryDailyReset()
         if (wildernessLevel(player.coords) > MAX_WILDERNESS) {
             mes("You can't use this teleport after level $MAX_WILDERNESS Wilderness.")

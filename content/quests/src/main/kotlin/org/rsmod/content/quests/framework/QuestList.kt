@@ -31,6 +31,7 @@ import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_T
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
@@ -186,6 +187,7 @@ public object BuiltQuests {
             DIG_SITE,
             DORICS_QUEST,
             DRAGON_SLAYER,
+            DREAM_MENTOR,
             DRUIDIC_RITUAL,
             DWARF_CANNON,
             EADGARS_RUSE,

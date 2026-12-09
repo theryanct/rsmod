@@ -89,6 +89,7 @@ constructor(private val npcList: NpcList, private val worldClock: MapClock) : Pl
     }
 
     private suspend fun ProtectedAccess.teleport(slot: Int) {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         val charges = charges(slot)
         if (charges <= 0) return
         if (TeleportJewelleryScript.wildernessLevel(player.coords) > MAX_WILDERNESS) {
