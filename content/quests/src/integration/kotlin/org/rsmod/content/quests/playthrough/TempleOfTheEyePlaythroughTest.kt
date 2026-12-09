@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
+import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
@@ -51,6 +52,7 @@ class TempleOfTheEyePlaythroughTest {
                 strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 setLevel("runecrafting", 9)
                 completeOtherQuest(ENTER_THE_ABYSS)
+                completeOtherQuest(RUNE_MYSTERIES)
                 talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = listOf(WIZARD_IN_AL_KHARID))
                 expectState(0)
                 expectNotCarrying("tote_amulet")
@@ -64,6 +66,21 @@ class TempleOfTheEyePlaythroughTest {
             playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
                 strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 setLevel("runecrafting", 10)
+                completeOtherQuest(RUNE_MYSTERIES)
+                talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = listOf(WIZARD_IN_AL_KHARID))
+                expectState(0)
+                expectNotCarrying("tote_amulet")
+            }
+        )
+
+    /** Requirement (B2-25): 10 Runecraft + Enter the Abyss but no Rune Mysteries: turned away. */
+    @Test
+    fun GameTestState.`temple of the eye needs rune mysteries`() =
+        runPlaythrough(
+            playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
+                strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
+                setLevel("runecrafting", 10)
+                completeOtherQuest(ENTER_THE_ABYSS)
                 talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = listOf(WIZARD_IN_AL_KHARID))
                 expectState(0)
                 expectNotCarrying("tote_amulet")
@@ -131,6 +148,7 @@ class TempleOfTheEyePlaythroughTest {
     private fun PlaythroughBuilder.requirements() {
         setLevel("runecrafting", 10)
         completeOtherQuest(ENTER_THE_ABYSS)
+        completeOtherQuest(RUNE_MYSTERIES)
     }
 
     /** Quick guide (An Eye for a Favour) 1-3: Persten's amulet, the Mage, the Tea Seller. */
