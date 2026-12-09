@@ -74,7 +74,8 @@ class XpLampPlaythroughTest {
                 server("$lamp gives $gained $stat xp") { player ->
                     // Lamps keep the per-skill multiplier (Ryan 12-09: Prayer 10x applies to lamps
                     // too).
-                    val expected = (gained * player.skillXpRate(statOf(stat), 1.0)).toInt()
+                    val expected =
+                        (gained * player.skillXpRate(statOf(stat)) * player.globalXpRate).toInt()
                     val now = player.statMap.getXP(statOf(stat))
                     check(now - before == expected) {
                         "$lamp: $stat xp ${now - before}, expected $expected ($gained x rate)"
