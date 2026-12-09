@@ -149,7 +149,9 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectNpc("dttd_zanik_follower_ham", near = NEAR_JOHANHUS, radius = 8)
                 talk("favour_johanhus_ulsbrecht", at = JOHANHUS, options = listOf("Are you planning to do anything about the cave goblins?", "That's good."))
                 expectVarbit("dttd_tour_ham_johanhus", 1)
-                standAt(BY_DEACON, teleport = true, expectDialogue = true)
+                // The walk in passes the deacon (the hop's sixth leg lands 2 tiles from him), so Zanik's
+                // "Walking near the HAM Deacon" has already played (focused 48223329800 step 175).
+                standAt(BY_DEACON, teleport = true)
                 expectVarbit("dttd_tour_ham_deacon", 1)
                 standAt(BY_RUBBLE, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_ham_trapdoor_state", 1)
