@@ -856,6 +856,34 @@ class PlaythroughRunner(
     }
 
     /** Strict mode: [coords]'s zones hold the real map before anything is spawned / placed there. */
+    /** Copies the real locs (strict: + collision, via the walker) of the zones around step.at. */
+    private fun preloadZone(step: PlaythroughStep.PreloadZone) {
+        val w = walker
+        if (w != null) {
+            w.loadAround(step.at, step.radius)
+            log("step $stepIndex", "${step.desc}: loaded (strict walker)")
+            return
+        }
+        val locs = mapLocs ?: fail("[SETUP] preloadZone needs the booted server's real map (loc registry)")
+        var placed = 0
+        val r = step.radius
+        val lvl = step.at.level
+        for (zx in ((step.at.x - r) shr 3)..((step.at.x + r) shr 3)) {
+            for (zz in ((step.at.z - r) shr 3)..((step.at.z + r) shr 3)) {
+                val base = CoordGrid(zx shl 3, zz shl 3, lvl)
+                val key = ZoneKey.fromAbsolute(base.x, base.z, lvl)
+                val present = scope.findLocs(base).map { it.coords to it.layer }.toHashSet()
+                for (loc in locs.findAll(key)) {
+                    if (!present.add(loc.coords to loc.layer)) continue
+                    val type = scope.locTypes.types[loc.id] ?: continue
+                    scope.placeMapLoc(loc.coords, type, loc.shape, loc.angle)
+                    placed++
+                }
+            }
+        }
+        log("step $stepIndex", "${step.desc}: placed $placed locs")
+    }
+
     private fun prepareZone(coords: CoordGrid) {
         walker?.loadAround(coords, STRICT_ZONE_RADIUS)
         scope.allocZoneCollision(coords)
@@ -1246,6 +1274,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
             is PlaythroughStep.TimedRun,
+            is PlaythroughStep.PreloadZone,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
         }
@@ -1317,6 +1346,7 @@ class PlaythroughRunner(
                 timedRun = if (step.on) step.reason else null
                 log("step $stepIndex", step.desc)
             }
+            is PlaythroughStep.PreloadZone -> preloadZone(step)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
             is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
             is PlaythroughStep.ClearPins -> scope.random.clearQueued()
