@@ -32,6 +32,7 @@ class QuestEquipRequirementsTest {
         QuestEquipRequirements.install()
         withPlayerInit {
             setMaxLevels(this)
+            setFeature(Feature.QuestGates, true) // explicit: the test doesn't depend on the default
             val op = HeldEquipOp(cacheTypes.objs, EventBus())
             for ((name, quest) in QuestEquipRequirements.questFor) {
                 val type = cacheTypes.objs.values.first { it.internalName == name }
@@ -56,6 +57,7 @@ class QuestEquipRequirementsTest {
         QuestEquipRequirements.install()
         withPlayerInit {
             setMaxLevels(this)
+            setFeature(Feature.QuestGates, true) // explicit: the test doesn't depend on the default
             val op = HeldEquipOp(cacheTypes.objs, EventBus())
             val type = cacheTypes.objs.values.first { it.internalName == "crystal_bow" }
             setQuestState(QuestEquipRequirements.questFor.getValue("crystal_bow"), QuestEquipRequirements.questFor.getValue("crystal_bow").complete)
