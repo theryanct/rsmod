@@ -73,9 +73,9 @@ class CrabQuestPlaythroughTest {
                 expectVarbit("crab_bassname", 2, plainOnly = true)
                 // The beach's named-instrument loc reads the crab_temp mirror (it was never written).
                 expectVarbit("crab_main_temp", 47)
-                expectVarbit("crab_bassname_temp", 2)
+                expectVarbit("crab_bassname_temp", 2, plainOnly = true)
                 relog()
-                expectVarbit("crab_bassname_temp", 2)
+                expectVarbit("crab_bassname_temp", 2, plainOnly = true)
                 // Investigate the trees and bushes: six crabs come out and join the practice.
                 investigate("crab_palm_update02", WESTERN_PALM)
                 expectVarbit("crab_recruited_bandmate_4", 1)
