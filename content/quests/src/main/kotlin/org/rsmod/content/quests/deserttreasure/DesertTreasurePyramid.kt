@@ -244,7 +244,8 @@ constructor(
         const val INSIDE = 13
 
         private const val MAGIC_LEVEL = 50
-        private const val REWARD_XP = 20_000.0
+        /** Wiki: 20,006.9 (Mod Ash, 18 May 2023: "20,006.9, in fact!"). */
+        private const val REWARD_XP = 20_006.9
         private const val STAFF_PRICE = 80_000
 
         /** The top ladder's data row lands here (desert_laddertop 3233,2897 -> 2913,4954,3). */

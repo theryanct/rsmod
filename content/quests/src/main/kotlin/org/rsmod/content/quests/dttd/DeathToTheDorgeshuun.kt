@@ -5,7 +5,6 @@ import java.util.WeakHashMap
 import kotlin.random.Random
 import org.rsmod.api.config.refs.BaseInvs
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -20,6 +19,7 @@ import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.shops.Shops
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -27,11 +27,11 @@ import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
-import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.Followers
@@ -47,6 +47,7 @@ import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
+import org.rsmod.content.quests.losttribe.LtVarBits
 import org.rsmod.content.quests.tearsofguthix.TearsMinigame
 import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix.Companion.TEARS_OF_GUTHIX
 import org.rsmod.content.quests.tearsofguthix.TogLocs
@@ -203,6 +204,7 @@ constructor(
         onModifyNpcHit(DttdNpcs.sigmund) { if (hit.isFromPlayer) sigmundPrays(npc, hit.type.name) }
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
         onPlayerLogin {
+            syncLostTribeAfter(player)
             if (inStoreroom(player.coords)) hamGuards.spawn(player)
             // A logout despawns the guards (temp spawns), and a login inside the storeroom doesn't come
             // through the trapdoor: put back the ones not yet killed (diag c65524376: after a relog guard
@@ -1440,6 +1442,18 @@ constructor(
         // inline-rewards: allow the no-light-source torch (Wiki trivia), not a quest reward
         if (dark) invAddOrDrop(objRepo, DttdObjs.lit_torch, 1)
         completeQuest(DTTD)
+        syncLostTribeAfter(player)
+    }
+
+    /**
+     * Mistag's and Kazgar's Watermill op (`lost_tribe_mistag_3ops` / `lost_tribe_guide_3ops`) show
+     * at `lost_tribe_quest` 12, one past Lost Tribe's end (11): the cache's post-DttD stage, so
+     * the water wheel tunnel reward is clickable. Also at login, for saves that finished first.
+     */
+    private fun syncLostTribeAfter(player: Player) {
+        if (player.questState(DTTD) >= COMPLETE && player.vars[LtVarBits.quest] == LT_COMPLETE) {
+            VarPlayerIntMapSetter.set(player, LtVarBits.quest, LT_AFTER_DTTD)
+        }
     }
 
     private fun ProtectedAccess.hasLight(): Boolean =
@@ -1526,6 +1540,8 @@ constructor(
         const val DEACON_RANGE = 4
         const val RUBBLE_RANGE = 2
         const val COMPLETE = 13
+        private const val LT_COMPLETE = 11
+        private const val LT_AFTER_DTTD = 12
 
         const val ZANIK_KEY = "dttd_zanik"
 

@@ -139,6 +139,15 @@ class Landmines(Tmp):
             r = self.lint(base + f'\n[item_sources]\nred_bead = {bad}\n')
             self.assertIn("item_source", self.rules(r), bad)
 
+    def test_specplayer_pins(self):
+        base = open(IMP, encoding="utf-8").read()
+        ok = base + '\n[specplayer.pins]\ndoricquest = { value = 1, reason = "x" }\n'
+        r = self.lint(ok)
+        self.assertNotIn("pin", self.rules(r))
+        self.assertNotIn("built_table", self.rules(r))
+        self.assertIn("pin", self.rules(self.lint(base + '\n[specplayer.pins]\ndoricquest = { value = 1, reason = "" }\n')))
+        self.assertIn("pin", self.rules(self.lint(base + '\n[specplayer.pins]\nimp = { value = 1, reason = "own state" }\n')))
+
     def test_built_quests(self):
         self.assertIn("built_quests", self.rules(self.lint(built_quests=set())))
         self.assertNotIn("built_quests", self.rules(self.lint()))
@@ -628,6 +637,41 @@ class HookNpcHandlers(unittest.TestCase):
                  'onNpcOpLabel(npcTypes, DreamNpcs.npc, "Talk-to") { }\n')
         self.assertEqual({"dream_being"}, G.hook_npc_handlers(clash))
 
+
+
+class SpecPlayerReport(unittest.TestCase):
+    """tools/ci/specplayer_report.py (nightly, report-only) + quest_verdict.py rows."""
+
+    def test_parse_and_tsv(self):
+        sys.path.insert(0, os.path.join(REPO, "tools", "ci"))
+        import specplayer_report as R
+        lines = [
+            "SPECPLAYER imp_catcher sha=x spec=y runner=x path=0->1->2 edges=2 walked=2 reached=2 failures=0 gaps=1 unwalked=- rewards=ok unlocks=- verdict=GAPS",
+            "GAP\timp_catcher\tgrant\t1->2",
+            "FLOOR\tREGRESSION\tlunar_diplomacy walked 3 < floor 12 (regression)",
+        ]
+        quests, gaps, hints, floor = R.parse(lines)
+        self.assertEqual({"edges": 2, "walked": 2, "reached": "2", "verdict": "GAPS"}, quests["imp_catcher"])
+        self.assertEqual(1, gaps["imp_catcher"]["grant"])
+        self.assertTrue(floor[0].startswith("REGRESSION"))
+        self.assertIn("< floor 12", floor[0])
+        d = tempfile.mkdtemp()
+        try:
+            x = os.path.join(d, "TEST-org.x.SpecPlayAllTest.xml")
+            with open(x, "w", encoding="utf-8") as fh:
+                fh.write("<testsuite name=\"SpecPlayAllTest\"><system-out>" + "".join("SPECPLAYER-ALL " + l.replace("<", "&lt;").replace("\t", "&#9;") + "\n" for l in lines) + "</system-out></testsuite>")
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                self.assertEqual(0, R.main([d]))
+                rows = open(os.path.join(d, ".data", "integ", "specplayer.tsv"), encoding="utf-8").read().splitlines()
+            finally:
+                os.chdir(cwd)
+            self.assertEqual("imp_catcher\t2\t2\t2\tGAPS\tgrant 1", rows[1])
+            import quest_verdict as V
+            self.assertEqual("2", V.specplayer_rows(os.path.join(d, ".data", "integ", "specplayer.tsv"))["imp_catcher"]["walked"])
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

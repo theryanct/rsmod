@@ -120,11 +120,21 @@ Named obj sets, used by the `*_all` / `*_any` predicates and `take_all`:
 Where a player gets a quest item, for the self-playing runner (the game never reads it):
 `red_bead = "drop:imp@3100,3250,0"` (kill it there, pick the drop up), `bucket = "spawn:3225,3290,0"`
 (a ground spawn), `egg = "locker:chickencoop/Take@3230,3298,0"` (a loc op; `/<op>` defaults to
-Search), `pot = "shop:generalshopkeeper1"` (not walkable yet: granted), `rope = "supply:"` (a Wiki
+Search), `pot = "shop:generalshopkeeper1@3212,3247,0"` (walk there, Trade, Buy-1 clicks; coins are
+granted as a `setup` supply row; without `@tile` the item is granted = gap), `rope = "supply:"` (a Wiki
 {{Quest details}} "items required" item the player brings in: granted when missing, logged as a
 `setup` row; anything obtained DURING the quest needs a real shop/drop/spawn/locker source). An item a guard needs
 (`carries*`, `handing:`, `can_hand_in:`) with no source and no `[[drops]]` row is granted when
 missing and reported as a `grant` gap (the grader warns `item_source`).
+
+## `[specplayer]` (v5 extension 3, 2026-12-09; SpecPlayer only)
+
+`[specplayer.pins]` `<varp|varbit> = { value = N, reason = ".." }`: a var SpecPlayer sets before
+the run that the quest's Kotlin also writes, declared instead of reported as `stand_in`. Every pin
+is a TSV `pin` row (var, value, reason); a blank reason or a pin on the quest's own state varp/varbit
+fails the load and speclint (`pin`). New or changed pins get checker rule-9 review. SpecPlayer also
+stages `[requirements]` (prereq quests completed, skill levels set) as `setup` rows; never the
+quest's own state.
 
 ## `[[journal]]`
 
@@ -243,3 +253,8 @@ so give the real one).
   take-all-of-obj, per-section options, `followers.lost_section`.
 - 5 (2026-12-09, extension, devops): additive. `[item_sources]` (obj -> shop/drop/spawn/locker),
   read by SpecPlayer only; loader + speclint (`item_source`) + grader warn (`item_source`) + loader test.
+- 5 (2026-12-09, extension 2, devops): additive. `shop:<npc>@x,z,level` (the shopkeeper's tile) is
+  walkable; SpecPlayer HookDrivers (test-side, per quest + hook name) play `hook:` / `kotlin:` edges.
+- 5 (2026-12-09, extension 3, devops): additive. `[specplayer.pins]` (loader + BUILT_KEYS + speclint
+  `pin` + loader/speclint tests; the grader ignores it: test-only). SpecPlayer stages requirements,
+  reports `stand_in` / `pin`; SpecPlayAllTest plays every spec against a shrink-only baseline.

@@ -856,6 +856,39 @@ class PlaythroughRunner(
     }
 
     /** Strict mode: [coords]'s zones hold the real map before anything is spawned / placed there. */
+    /** Finds the nearest real [step].loc around the player, then runs the normal loc op / use step on it. */
+    private fun locNearPlayer(step: PlaythroughStep.LocNearPlayer) {
+        val here = player.coords
+        val found =
+            allLocsFor(step.loc, here, step.radius).firstOrNull()
+                ?: fail("${step.loc} is not within ${step.radius} tiles of the player at $here: give the spec interact a tile")
+        log("step $stepIndex SPECLOCATE", "${step.loc} at ${found.coords}")
+        val b = PlaythroughBuilder()
+        val dialogue = step.options.isNotEmpty()
+        if (step.use != null) {
+            b.useOnLoc(step.use, step.loc, near = found.coords, radius = 1, options = step.options, expectDialogue = dialogue)
+        } else {
+            b.locOp(step.loc, step.op!!, near = found.coords, radius = 1, options = step.options, expectDialogue = dialogue)
+        }
+        for (s in b.steps) execute(s)
+    }
+
+    /** Buy-1 clicks on the open shop's [step].obj slot; closes the shop after. */
+    private fun buyFromShop(step: PlaythroughStep.BuyFromShop) {
+        val type = objType(step.obj)
+        val before = player.inv.count(type)
+        repeat(step.count) {
+            val shop = player.openedShop ?: fail("buy ${step.obj}: no shop is open (did Trade open one?)")
+            val slot = shop.inv.indexOfFirst { it?.id == type.id }
+            if (slot == -1) fail("buy ${step.obj}: not in the shop's stock")
+            ifButton(PlaythroughStep.IfButton("shopmain:items", sub = slot + 1, op = 2, obj = step.obj))
+        }
+        val got = player.inv.count(type) - before
+        if (got < step.count) fail("buy ${step.obj}: bought $got of ${step.count} (coins/stock/inv space?)")
+        log("step $stepIndex SPECBUY", "${step.obj} x$got")
+        if (player.ui.modals.isNotEmpty()) with(scope) { player.ifClose() }
+    }
+
     /** Copies the real locs (strict: + collision, via the walker) of the zones around step.at. */
     private fun preloadZone(step: PlaythroughStep.PreloadZone) {
         val w = walker
@@ -1365,6 +1398,8 @@ class PlaythroughRunner(
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
+            is PlaythroughStep.BuyFromShop -> buyFromShop(step)
+            is PlaythroughStep.LocNearPlayer -> locNearPlayer(step)
             is PlaythroughStep.TimedRun -> {
                 timedRun = if (step.on) step.reason else null
                 log("step $stepIndex", step.desc)
@@ -1376,7 +1411,7 @@ class PlaythroughRunner(
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.CastOnLoc -> castOnLoc(step)
             is PlaythroughStep.Server -> {
-                closeIdleModal()
+                if (!step.keepModal) closeIdleModal()
                 try {
                     step.action(player)
                 } catch (e: IllegalStateException) {
@@ -2774,7 +2809,10 @@ class PlaythroughRunner(
             override fun runSetup(step: PlaythroughStep) = execute(step)
 
             override fun talkOnce(npc: String): org.rsmod.content.quests.framework.QuestTalk.Dispatch? {
-                val target = npcFor(npc, null)
+                // Lenient like walkPaths: a counter / barrier npc (npc_barriers.tsv) reads as walled
+                // in by the strict reach check; the probe only needs the talk to dispatch.
+                lenientReach = true
+                val target = try { npcFor(npc, null, lenient = true) } finally { lenientReach = false }
                 val shown = deps.npcInteractions.multiNpc(target.visType, player.vars) ?: target.visType
                 if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) return null
                 org.rsmod.content.quests.framework.QuestTalk.clearLastDispatch()
@@ -3076,7 +3114,13 @@ class PlaythroughRunner(
         from: CoordGrid? = null,
         lenient: Boolean = false,
     ): Npc {
-        val existing = spawned[name]?.takeIf { deps.npcList[it.slotId] === it }
+        // Reuse the npc this run already spawned only near the step's tile: one npc id can stand
+        // in two places (Bone Voyage's sawmill operator: Varrock, then the Woodcutting Guild).
+        val existing =
+            spawned[name]?.takeIf {
+                deps.npcList[it.slotId] === it &&
+                    (at == null || (it.coords.level == at.level && it.coords.chebyshevDistance(at) <= NPC_SPAWN_RADIUS))
+            }
         val npc = existing ?: spawnFor(name, at, scripted, lenient).also { spawned[name] = it }
         if (from != null) {
             copyRealWalls(npc.coords, npc.size, from)

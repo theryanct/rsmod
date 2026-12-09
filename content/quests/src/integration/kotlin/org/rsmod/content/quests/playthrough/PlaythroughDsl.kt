@@ -535,6 +535,21 @@ sealed class PlaythroughStep {
      * must then resume the way a player would (talk to the quest npc again, re-enter, ...).
      */
     /**
+     * SpecPlayer: [op] on (or [use] an item on) the nearest real [loc] within [radius] tiles of
+     * the player, for spec interacts with no tile (the previous edge left the player nearby).
+     */
+    class LocNearPlayer(val loc: String, val op: String?, val use: String?, val radius: Int, val options: List<String> = emptyList()) : PlaythroughStep() {
+        override val desc: String
+            get() = (if (use != null) "use $use on" else "$op") + " the nearest $loc (within $radius)"
+    }
+
+    /** Buys [count] x [obj] (Buy-1 clicks) from the shop the last Trade opened. */
+    class BuyFromShop(val obj: String, val count: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "buy $count x $obj from the open shop"
+    }
+
+    /**
      * Start ([on]) / end of a timed run (Tears of Guthix, a minigame round) where OSRS ends the
      * run on logout: the runner's auto-relog and auto-mid-relog are paused in between (logged
      * with [reason]). Declared relogs ([RelogHere], [Relog]) still run. See
@@ -579,7 +594,11 @@ sealed class PlaythroughStep {
     }
 
     /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
-    class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
+    class Server(
+        override val desc: String,
+        val keepModal: Boolean = false,
+        val action: (org.rsmod.game.entity.Player) -> Unit,
+    ) : PlaythroughStep()
 
     /**
      * A spellbook [spell] (`interface:component`) cast on the ground [obj] nearest [near], from
@@ -1073,6 +1092,18 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.RelogHere(restart)
     }
 
+    /** [op] on / [use] on the nearest real [loc] around the player (see [PlaythroughStep.LocNearPlayer]). */
+    fun locNearPlayer(loc: String, op: String? = null, use: String? = null, radius: Int = 32, options: List<String> = emptyList()) {
+        require((op == null) != (use == null)) { "locNearPlayer needs exactly one of op / use" }
+        steps += PlaythroughStep.LocNearPlayer(loc, op, use, radius, options)
+    }
+
+    /** Trade with [npc] at [at] and buy [count] x [obj] (a real shop, real coins). */
+    fun buyFrom(npc: String, obj: String, count: Int = 1, at: CoordGrid? = null) {
+        npcOp(npc, "Trade", at = at, expectDialogue = false)
+        steps += PlaythroughStep.BuyFromShop(obj, count)
+    }
+
     /**
      * The steps in [block] are a timed run that a logout ends in OSRS (Tears of Guthix's cave, a
      * minigame round): no auto-relog / auto-mid-relog inside it. [reason] is logged.
@@ -1109,9 +1140,13 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.NpcOpFrom(npc, "Cast", dx, dz, emptyList(), expectDialogue, spell)
     }
 
-    /** Runs [action] on the test player (server state the steps can't reach, e.g. a clock). */
-    fun server(desc: String, action: (org.rsmod.game.entity.Player) -> Unit) {
-        steps += PlaythroughStep.Server(desc, action)
+    /**
+     * Runs [action] on the test player (server state the steps can't reach, e.g. a clock). An open
+     * idle modal is closed first (like Esc), unless [keepModal]: then a minigame interface the
+     * previous step opened (Bone Voyage's barge controls) stays open for [action] to inspect.
+     */
+    fun server(desc: String, keepModal: Boolean = false, action: (org.rsmod.game.entity.Player) -> Unit) {
+        steps += PlaythroughStep.Server(desc, keepModal, action)
     }
 
     /** Casts [spell] on the ground [obj] nearest [near], standing at [from]. */
