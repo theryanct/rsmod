@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.demonslayer.DemonSlayer
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.golem.TheGolem
@@ -51,6 +52,35 @@ class ShadowOfTheStormPlaythroughTest {
                 expectState(OUTSIDE)
                 rally()
                 finalFight()
+            }
+        )
+
+    /**
+     * Wiki "Darklight": "If lost, Darklight can be reclaimed from Sir Prysin for a cost of 1,000
+     * coins" (Transcript:Sir Prysin); the option needs no Silverlight-line sword owned.
+     */
+    @Test
+    fun GameTestState.`sir prysin sells a lost darklight back for 1000 coins`() =
+        runPlaythrough(
+            playthrough(SHADOW_OF_THE_STORM, ShadowOfTheStorm::class, DemonSlayer::class) {
+                completeOtherQuest(DEMON_SLAYER)
+                completeOtherQuest(THE_GOLEM)
+                // The quest itself is the precondition here (the main playthrough plays it).
+                setVarbit("agrith_quest", COMPLETE)
+                expectNotCarrying("darklight")
+                give("coins", 1_000)
+                talk(
+                    "sir_prysin",
+                    at = PRYSIN,
+                    options =
+                        listOf(
+                            "Yes, although I'm afraid I've lost Silverlight.",
+                            "Is there any chance of me borrowing it again?",
+                            "Ok, I'll pay.",
+                        ),
+                )
+                expectCarrying("darklight")
+                expectNotCarrying("coins")
             }
         )
 
@@ -186,6 +216,7 @@ class ShadowOfTheStormPlaythroughTest {
         const val SECOND_RITUAL = 110
         const val FIGHT = 120
         const val KILLED = 124
+        const val COMPLETE = 125
 
         /** Quest Helper's words by varbit value 0..4 (the tome's order here). */
         val TOME_ORDER = listOf("Caldar", "Nahudu", "Agrith-Naar", "Camerinthum", "Tarren")
@@ -210,6 +241,8 @@ class ShadowOfTheStormPlaythroughTest {
         val NAAR = coords("2_42_76_32_44")
         /** Denath's throne-room cast tile (ShadowOfTheStorm CAST_DENATH). */
         val DENATH = CoordGrid(2720, 4912, 2)
+        /** DemonSlayerPlaythroughTest's Sir Prysin (Varrock Palace). */
+        val PRYSIN = CoordGrid(3203, 3472, 0)
         /** Wiki "Agrith Naar": 95 hitpoints. */
         const val NAAR_HP = 95
         // The throne-room cast's own spawns (ShadowOfTheStorm CAST_*): an unscripted talk stages

@@ -8,6 +8,7 @@ public enum class CombatMeleeAttributes {
     SalveAmuletE,
     BlackMask,
     Arclight,
+    Darklight,
     BurningClaws,
     Obsidian,
     TzHaarWeapon,
