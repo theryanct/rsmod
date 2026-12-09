@@ -13,6 +13,7 @@ import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RI
 import org.rsmod.content.quests.framework.DialogueVariants
 import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.framework.questPoints
+import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
@@ -409,6 +410,7 @@ class LunarDiplomacySpecPlaythroughTest {
                 it.setSkillXpOverride(stats.runecrafting, 1.0)
                 magicBefore = it.statMap.getFineXP(stats.magic)
                 rcBefore = it.statMap.getFineXP(stats.runecrafting)
+                it.syncQuestPoints() // the setup's prereqs count too; completion recomputes
                 qpBefore = it.questPoints
             }
             talk(ONEIROMANCER, at = spec.npcAt(ONEIROMANCER))
