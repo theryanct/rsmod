@@ -157,6 +157,15 @@ class XpLampScript @Inject constructor(private val objTypes: ObjTypeList) : Plug
                 // Antique lamp (Varrock Museum) from the cleaning area's storage crate (2/195):
                 // 500 XP in a skill of level 10+ (Wiki Antique lamp (Varrock Museum)).
                 Lamp(LampObjs.vm_reward_digsite, minLevel = 10) { 500.0 },
+                // Quest rewards added 3 Nov 2026 (Wiki "Quest Month Kick Off, TFA Tweaks & More"):
+                // Romeo & Juliet, Shield of Arrav, Ernest the Chicken: 500 XP in any skill.
+                Lamp(LampObjs.randj_lamp) { 500.0 },
+                Lamp(LampObjs.soa_lamp) { 500.0 },
+                Lamp(LampObjs.ernest_chicken_lamp) { 500.0 },
+                // Demon Slayer, Black Knights' Fortress (two each): 1,000 XP in any combat skill,
+                // including Prayer.
+                Lamp(LampObjs.demon_slayer_lamp, mask = COMBAT_PRAYER) { 1_000.0 },
+                Lamp(LampObjs.bkf_lamp, mask = COMBAT_PRAYER) { 1_000.0 },
             )
     }
 }
@@ -226,6 +235,11 @@ internal object LampObjs : ObjReferences() {
     val vm_reward_merlin = find("vm_reward_merlin")
     val vm_reward_history = find("vm_reward_history")
     val vm_reward_digsite = find("vm_reward_digsite")
+    val randj_lamp = find("randj_lamp")
+    val soa_lamp = find("soa_lamp")
+    val ernest_chicken_lamp = find("ernest_chicken_lamp")
+    val demon_slayer_lamp = find("demon_slayer_lamp")
+    val bkf_lamp = find("bkf_lamp")
 }
 
 internal object LampVarps : VarpReferences() {
