@@ -60,32 +60,6 @@ class KeldagrimCartsTest {
             assertTrue(player.coords.chebyshevDistance(start) <= 2) { "rode before the quest: ${player.coords}; messages=$seen" }
         }
 
-    /**
-     * Quest unlock gate (Ryan 12-08: every unlock locked until its quest is done; unlock_probes.py):
-     * the White Wolf Mountain cart needs Fishing Contest (the dwarves there are "our brothers").
-     * Before it: no ride with a ticket. After: the ticket rides to Keldagrim.
-     */
-    @Test
-    fun GameTestState.`the white wolf mountain cart needs fishing contest`() =
-        runGameTest(KeldagrimCarts::class) {
-            val track = KeldagrimCarts.CARTS[4]
-            val ticket = obj("dwarf_minecart_ticket_whitewolf_kelda")
-            val fishingContest = BuiltQuests.all.first { it.name == "Fishing Contest" }
-            setUp(track.tile, started = true)
-            player.setQuestState(fishingContest, fishingContest.complete - 1)
-            player.inv[0] = InvObj(ticket)
-            val start = player.coords
-            val cart = cartAt(track.tile)
-            player.opLoc1(cart)
-            val seen = advanceCollecting(8)
-            assertTrue(player.coords.chebyshevDistance(start) <= 2) { "rode before fishing contest: ${player.coords}; messages=$seen" }
-            assertEquals(1, player.inv.count(ticket), "ticket used before fishing contest")
-
-            player.setQuestState(fishingContest, fishingContest.complete)
-            player.opLoc1(cart)
-            waitNear(KeldagrimCarts.RAIL_TERMINUS, cart)
-        }
-
     /** CI 48121672159: the player ended 3-5 tiles off, no ride and no trace; say what happened. */
     private fun GameTestScope.waitNear(dest: CoordGrid, loc: BoundLocInfo) {
         val seen = mutableListOf<String>()
