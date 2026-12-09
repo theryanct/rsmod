@@ -24,6 +24,7 @@ skills = []  # Wiki Quest details
 [items]
 food = ["shark", "cabbage", "potato", "onion"]  # the Quest Helper foods; the Wiki allows any edible food
 dream_vials = ["dream_vial_empty", "dream_vial_water", "dream_vial_weed", "dream_vial_full"]
+dream_vial_parts = ["dream_vial_empty", "dream_vial_water", "dream_vial_weed"]
 required = ["dream_vial_empty", "dream_vial_weed", "dream_vial_water", "dream_groundastral", "dream_chest", "astralrune", "dream_astral_shards", "eadgar_goutweed_herb", "tinderbox", "lunar_seal_of_passage", "hammer", "gauntlet_pestle", "pestle_and_mortar", "cabbage", "potato", "onion", "imcando_hammer", "tots_charged", "shark", "set_supercombat_potion"]  # Generated guess: check. (Quest details items + Quest Helper)
 
 [[talk]]
@@ -90,7 +91,7 @@ section = "Talking to Cyrisus next to the brazier"
 "With the potion in the inventory:" = "carries:dream_vial_full"
 "Without the potion in the inventory:" = "carries_none:dream_vials"
 # The transcript's empty-vial branch also covers a part-made potion ("Water, goutweed and one astral rune all in that tiny vial").
-"With an empty dream vial in the inventory:" = ["!carries:dream_vial_full", "carries_any:dream_vials"]
+"With an empty dream vial in the inventory:" = "carries_any:dream_vial_parts"
 
 [talk.options]
 "Yes." = ["set_state:2"]
