@@ -189,6 +189,7 @@
 1	option	Err, okay.
 2	line	Player	Err, okay.
 2	action	end
+0	section	Dialogue 2
 1	line	Goblin	Green armour best.
 1	line	Goblin	Red armour best!
 1	action	end

@@ -242,7 +242,8 @@ class CacheNames(unittest.TestCase):
     def test_reward_link_names(self):
         # R&J: [[Antique lamp (Romeo & Juliet)|antique lamp]] offers "antique lamp" (akd_lamp's cache name).
         self.assertIn("antique lamp", G.link_names("*[[Antique lamp (Romeo & Juliet)|antique lamp]]"))
-        self.assertTrue(any(G.same_thing(n, "antique lamp") for n in G.obj_names("akd_lamp")))
+        if SL.cache_names("obj"):  # osrs-dumps are local only (CI has no wiki-cache)
+            self.assertTrue(any(G.same_thing(n, "antique lamp") for n in G.obj_names("akd_lamp")))
         # Its {{Quest rewards}} packs fields on one line ("|qp=5|rewards=").
         page = "{{Quest rewards|name=R & J|image=[[File:x.png|centre|500px]]|qp=5|rewards=\n*An [[Antique lamp (Romeo & Juliet)|antique lamp]].\n}}"
         self.assertEqual("5", G.template_field(page, "Quest rewards", "qp"))
@@ -394,8 +395,8 @@ class RewardObj(unittest.TestCase):
     def test_disambiguated_reward_picks_the_linked_obj(self):
         # checker 12-08: R&J's [[Antique lamp (Romeo & Juliet)]] is randj_lamp, not A Kingdom
         # Divided's akd_lamp (same cache name "Antique lamp").
-        if not G.obj_syms(REPO):
-            self.skipTest("no .data/symbols/obj.sym")
+        if not G.obj_syms(REPO) or not SL.cache_names("obj"):
+            self.skipTest("needs .data/symbols/obj.sym and the local osrs-dumps (cache names)")
         qr = "*An [[Antique lamp (Romeo & Juliet)|antique lamp]] giving 500 XP"
         self.assertTrue(G.reward_obj_matches("randj_lamp", qr, None, REPO))
         self.assertFalse(G.reward_obj_matches("akd_lamp", qr, None, REPO))
