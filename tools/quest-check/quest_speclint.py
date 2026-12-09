@@ -987,9 +987,9 @@ def lint_spec(path, repo, wiki, ctx):
     for obj, src in (data.get("item_sources", {}) or {}).items():
         w = f"item_sources.{obj}"
         sym("obj", obj, w)
-        m = re.match(r"^(shop|drop|spawn|locker|supply):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$", str(src).strip())
+        m = re.match(r"^(shop|drop|spawn|locker|supply|make):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$", str(src).strip())
         if not m:
-            L.err("item_source", w, f"bad source '{src}' (shop:<npc> | drop:<npc>@x,z,l | spawn:x,z,l | locker:<loc>[/<op>]@x,z,l)")
+            L.err("item_source", w, f"bad source '{src}' (shop:<npc> | drop:<npc>@x,z,l | spawn:x,z,l | locker:<loc>[/<op>]@x,z,l | make:<used>><target>)")
             continue
         kind, target, op, at = m.group(1), m.group(2), m.group(3), m.group(4)
         if kind == "shop" and (not target or op):
@@ -1002,6 +1002,20 @@ def lint_spec(path, repo, wiki, ctx):
             L.err("item_source", w, f"'{src}' is plain supply: (a Wiki Quest details item)")
         elif kind == "locker" and (not target or not at):
             L.err("item_source", w, f"'{src}' needs locker:<loc>[/<op>]@x,z,level")
+        elif kind == "make":
+            mk = re.match(r"^(\w+)>(\w+)$", target)
+            if not mk or at or op:
+                L.err("item_source", w, f"'{src}' needs make:<used>><target> (two obj names)")
+            else:
+                used, tgt = mk.group(1), mk.group(2)
+                sym("obj", used, w)
+                sym("obj", tgt, w)
+                # v5 ext 4: the spec must say what the use does: an [[interact]] obj=<used> use=[<target>]
+                # (either way round) whose rule gives <obj>.
+                ok = any(isinstance(i, dict) and {i.get("obj")} | set(strs(i.get("use", []))) >= {used, tgt}
+                         and f"give:{obj}" in json.dumps(i.get("rules", [])) for i in data.get("interact", []) or [])
+                if not ok:
+                    L.err("item_source", w, f"'{src}': no [[interact]] obj/use of {used} and {tgt} gives {obj}")
         if kind in ("shop", "drop") and target:
             sym("npc", target, w)
         elif kind == "locker" and target:
@@ -1073,6 +1087,11 @@ def lint_spec(path, repo, wiki, ctx):
         L.warn("test_start", "[test].start", "no [test].start = [x,z,level]; the generated playthrough needs one")
     for n in (test.get("npc_at", {}) or {}):
         sym("npc", n, "[test].npc_at")
+    # v5 ext 4: [test].loc_at = { <loc> = [x, z, level] } (SpecPlayer walks to it for that loc's interact).
+    for n, at in (test.get("loc_at", {}) or {}).items():
+        sym("loc", n, "[test].loc_at")
+        if not (isinstance(at, list) and len(at) == 3 and all(isinstance(v, int) for v in at)):
+            L.err("expr_shape", f"[test].loc_at.{n}", "needs [x, z, level]")
 
     # worldNpc snaps to the real spawn (DttD goblin reds): [test].npc_at must be a real npcs.toml
     # spawn tile of the npc (or a multinpc relative), not a made-up one 12 tiles off.
