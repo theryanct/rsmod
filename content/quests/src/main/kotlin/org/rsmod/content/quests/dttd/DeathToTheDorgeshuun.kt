@@ -804,6 +804,7 @@ constructor(
 
     /** Wiki: 23 Agility to squeeze through the cracks; you come out the other side. */
     private suspend fun ProtectedAccess.squeeze(crack: org.rsmod.game.loc.BoundLocInfo) {
+        mes("DIAG squeeze p=${player.coords} crack=${crack.coords} angle=${crack.entity.angle} shape=${crack.entity.shape} id=${crack.id}")
         if (player.agilityLvl < AGILITY_LEVEL) {
             runQuestSection(zanik(player), dialogue, "Trying to squeeze through a crack without 23 Agility", speakers = zanikHamSpeaker)
             return
@@ -822,7 +823,9 @@ constructor(
         val beyond = crack.coords.translate(dx, dz)
         val onBeyondSide = player.coords.chebyshevDistance(beyond) < player.coords.chebyshevDistance(crack.coords)
         val dest = if (onBeyondSide) crack.coords else beyond
+        mes("DIAG squeeze beyond=$beyond onBeyond=$onBeyondSide dest=$dest")
         telejump(dest)
+        mes("DIAG squeeze after=${player.coords}")
     }
 
     /** Zanik told to wait (Wiki: the last guard needs her waiting in the other passage). */
