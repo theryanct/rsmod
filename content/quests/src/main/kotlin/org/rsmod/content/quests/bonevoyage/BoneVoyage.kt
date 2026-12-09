@@ -95,6 +95,9 @@ constructor(
             default(npcTypes, BvNpcs.foreman, BONE_VOYAGE, wants = { state in FOREMAN until COMPLETE }) {
                 talkForeman(it)
             }
+            // Both operators are talked to across their counters (as in Daddy's Home).
+            overBarrier(npcTypes, BvNpcs.sawmill)
+            overBarrier(npcTypes, BvNpcs.guild_sawmill)
             register(npcTypes, BvNpcs.sawmill, BONE_VOYAGE, wants = { state in SAWMILL..AGREEMENT }) {
                 talkSawmill(it)
             }
