@@ -405,5 +405,89 @@ class RewardObj(unittest.TestCase):
         self.assertIn("akd", G.initials("A Kingdom Divided"))
 
 
+class WorldAsh(unittest.TestCase):
+    def test_scp_expanded_in_norm(self):
+        self.assertEqual("3000 mining experience", G.norm("{{SCP|Mining|3,000|link=yes}} experience"))
+
+
+class RequirementsBuilt(unittest.TestCase):
+    def test_required_quest_must_be_built(self):
+        # ASH 12-08: Death to the Dorgeshuun listed, not in BuiltQuests -> boot "no built quest".
+        names = SL.built_quest_names(REPO)
+        if names is None:
+            self.skipTest("BuiltQuests not found")
+        self.assertIn("Imp Catcher", names)  # spec-driven QuestDef (name = spec.name)
+        self.assertIn("imp_catcher", names)
+        d = tempfile.mkdtemp(prefix="speclint-")
+        try:
+            text = open(IMP, encoding="utf-8").read().replace("quests = []", 'quests = ["Not A Built Quest"]', 1)
+            sp = os.path.join(d, "imp_catcher.toml")
+            with open(sp, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            r = SL.lint_spec(sp, REPO, None, dict(SL.make_ctx(REPO)))
+            rules = {f["rule"] for f in r["findings"] if f["severity"] == "error"}
+            self.assertIn("requirements_built", rules)
+            ok = text.replace('"Not A Built Quest"', '"Imp Catcher"')
+            with open(sp, "w", encoding="utf-8") as fh:
+                fh.write(ok)
+            r = SL.lint_spec(sp, REPO, None, dict(SL.make_ctx(REPO)))
+            self.assertNotIn("requirements_built", {f["rule"] for f in r["findings"]})
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+class Interceptor(unittest.TestCase):
+    def test_generic_shop_interceptor_covers_talk(self):
+        # DttD 12-08: "Talk to a shopkeeper" runs through TourTalk (OpInterceptors.NpcOp, isShop).
+        src = """
+    private inner class TourTalk : OpInterceptors.NpcOp {
+        override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
+            op == InteractionOp.Op1 && (isCitizen(npc) || isShop(npc)) && zanikNear(player)
+        override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) { if (isShop(npc)) tourShop(npc) }
+    }"""
+        self.assertTrue(G.interceptor_covers({"shopkeeper"}, src))
+        self.assertFalse(G.interceptor_covers({"bartender"}, src))
+        self.assertFalse(G.interceptor_covers({"shopkeeper"}, "fun isShop(npc: Npc) = true"))  # no interceptor
+
+
+class CwdIndependence(unittest.TestCase):
+    def test_hook_source_found_from_any_cwd(self):
+        # skilling 12-08: grading from ~/code/rsmod-build-scripts lost every hook-run section.
+        di = SL.dialogue_index(REPO, "imp_catcher")
+        if not di:
+            self.skipTest("no imp_catcher.dialogue")
+        old = os.getcwd()
+        try:
+            os.chdir(tempfile.gettempdir())
+            dp = os.path.relpath(di[0], REPO) if os.path.isabs(di[0]) else di[0]
+            self.assertGreater(len(SL.pkg_source(SL.anchor_pkg(REPO, dp))), 0)
+        finally:
+            os.chdir(old)
+
+
+class C10Rows(unittest.TestCase):
+    def test_journal_row_resolution(self):
+        # checker C10: roman numerals and QuestDef listRow (miniquests).
+        self.assertIn("quest_elementalworkshop1", SL.list_row_candidates("Elemental Workshop I"))
+        self.assertEqual("quest_elementalworkshop1", SL.resolve_row(REPO, IMP, {"name": "Elemental Workshop I"}))
+        self.assertEqual("miniquest_magearena1", SL.resolve_row(REPO, IMP, {"name": "Mage Arena I"}))
+        self.assertEqual("quest_impcatcher", SL.resolve_row(REPO, IMP, {"name": "Imp Catcher"}))
+        self.assertEqual("x_row", SL.resolve_row(REPO, IMP, {"name": "Imp Catcher", "list_row": "x_row"}))
+
+
+class ProseSteps(unittest.TestCase):
+    def test_tips_and_cutscenes_are_not_steps(self):
+        # checker 12-08, Tarn's Lair: 10 missing_steps from tips/cutscene prose.
+        for st in ("Entrance is the same cave as the [[Haunted Mine]] quest, west of [[Burgh de Rott]].",
+                   "This is the last place to restock or heal prior to moving on to Tarn Razorlor.",
+                   "He can attack with both melee and magic.",
+                   "Cut scene of Tarn transforming into a green mutant."):
+            self.assertFalse(G.is_action_step(st), st)
+        for st in ("As soon as the cut scene ends, turn on protect from melee and attack Tarn.",
+                   "Tarn's diary is in this next room on a table, read through it to complete the miniquest.",
+                   "Talk to [[Joe]].", "Climb down the manhole.", "Then use the key on the gate."):
+            self.assertTrue(G.is_action_step(st), st)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
