@@ -242,6 +242,56 @@ class CacheNames(unittest.TestCase):
         self.assertEqual([], G.chat_options("Ensure that you have 2 empty inventory slots."))
         self.assertEqual([], G.links("Ensure that you have 2 empty inventory slots."))
 
+    def test_quick_guide_all_checklists_and_travel(self):
+        # Only the first {{Checklist}} was read (Legends' 7 blocks -> 2 steps; Cabin Fever lost 25 for one step).
+        qg = "{{Checklist|*Talk to [[A]]. {{Chat option|1Yes.}}\n**sub}}\n==Part 2==\n{{Checklist|*Talk to [[B]].\n*Kill [[C]].}}"
+        self.assertEqual(3, len(G.quick_guide_steps(qg)))
+        self.assertTrue(G.TRAVEL.match("Travel to [[Port Phasmatys]] (take a [[charter ship]] if you don't have [[Ectophial]])"))
+        self.assertFalse(G.TRAVEL.match("Talk to [[Bill Teach]] in the inn."))
+
+    def test_unlock_rewards_and_talk_steps(self):
+        # Roving Elves: "Isafdar painting for the Quest hall" is a POH build, not an item.
+        self.assertTrue(G.UNLOCK.search("The ability to build an [[Isafdar painting]] for the [[Quest hall]]"))
+        self.assertTrue(G.UNLOCK.search("[[Isafdar painting]] for the Quest hall in a player-owned house"))
+        self.assertFalse(G.UNLOCK.search("The [[amulet of accuracy]]"))
+        self.assertTrue(G.TALK_STEP.match("Talk to [[Wizard Mizgog]]."))
+        self.assertFalse(G.TALK_STEP.match("Climb down the [[manhole]]."))
+        for travel in ("Travel to [[Lunar Isle]].", "Head to [[Tirannwn]] through the [[Arandar]] pass.",
+                       "Teleport or travel to [[Varrock]]."):
+            self.assertTrue(G.TRAVEL.match(travel), travel)
+
+    def test_step_text_ordinals_and_pronouns(self):
+        # Tree Gnome Village: "the third tracker gnome" = tracker3 (cache "Tracker gnome 3").
+        self.assertIn(" tracker gnome 3 ", G.step_text("Talk to the third tracker gnome in the south west."))
+        self.assertTrue(G.PRONOUN.search("Then talk to him a third time."))
+        self.assertFalse(G.PRONOUN.search("Talk to Joe."))
+
+    def test_requirements_combat_not_a_quest(self):
+        # Dream Mentor: "Combat level 85" was read as a quest and every quest as not carried.
+        real = os.path.join(os.path.expanduser("~/code/wiki-cache"), "Imp_Catcher.wiki")
+        if not os.path.isfile(real):
+            self.skipTest("wiki-cache not present")
+        d = tempfile.mkdtemp(prefix="speclint-")
+        try:
+            page = open(real, encoding="utf-8").read()
+            fake = page.replace("|items =", "|requirements = *{{SCP|Combat|85}} [[Combat level]]\n*Completion of [[Imp Catcher]]\n|items =", 1)
+            for name, body in (("Fake_Quest.wiki", fake), ("Imp_Catcher.wiki", page)):
+                with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
+                    fh.write(body)
+            text = open(IMP, encoding="utf-8").read().replace('wiki_page = "Imp_Catcher"', 'wiki_page = "Fake_Quest"')
+            text = text.replace("quests = []", 'quests = ["imp_catcher"]')
+            sp = os.path.join(d, "imp_catcher.toml")
+            with open(sp, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            SL._WIKI_INDEX.clear()
+            r = G.grade(sp, REPO, d, [])
+            rules = {f["rule"] for f in r["findings"]}
+            self.assertNotIn("missing_requirement", rules, r["findings"])
+            self.assertIn("requirement_unsupported", rules)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+            SL._WIKI_INDEX.clear()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

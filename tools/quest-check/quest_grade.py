@@ -36,8 +36,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import quest_speclint as SL  # noqa: E402
 
 PASS_SCORE = 90
+# Talk steps: the only Quick guide steps the spec vocabulary must cover (missing_step = gate error).
+TALK_STEP = re.compile(r"^\s*(talk|speak|ask|tell|return to|go back to|report)\b", re.I)
+# Reward bullets that are unlocks, not inventory items (POH builds, permissions, access).
+UNLOCK = re.compile(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b|\buse of\b|\bpermission\b|\bable to\b|\bquest hall\b|\bcan be built\b|\bbuild\b|\bplayer.owned house\b|\bpoh\b|\bdisplay", re.I)
+TRAVEL = re.compile(r"^\s*(travel|teleport|go|head|run|walk|return|sail|fly|make your way)\b[^.]*?\bto\b", re.I)
 GATE_RULES = {"missing_step", "wrong_reward"}
-RULE_CAT = {"missing_step": "quick_guide", "chat_option": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
+RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
             "wrong_reward": "rewards", "reward_lines": "rewards", "missing_item": "items",
             "missing_requirement": "requirements", "journal_step": "journal", "journal_file": "journal"}
 WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "requirements": 10, "journal": 10}
@@ -79,12 +84,33 @@ def read(wiki, name, exts=(".wiki", ".md")):
 
 
 def quick_guide_steps(text):
-    """Top-level checklist bullets of the Walkthrough, with their sub-bullets folded in."""
-    m = re.search(r"\{\{Checklist\|(.*?)\}\}\s*$", text, re.S | re.M) or re.search(r"==Walkthrough==(.*?)(\n==[^=]|\Z)", text, re.S)
-    if not m:
-        return []
+    """Top-level checklist bullets of EVERY {{Checklist}} block (brace-matched: steps carry nested
+    {{Chat option}} etc.; Legends' Quest has 7 blocks), sub-bullets folded in. No checklist: the
+    Walkthrough section's bullets."""
+    bodies, i = [], 0
+    while True:
+        i = text.find("{{Checklist|", i)
+        if i < 0:
+            break
+        depth, j = 0, i
+        while j < len(text):
+            if text.startswith("{{", j):
+                depth += 1
+                j += 2
+            elif text.startswith("}}", j):
+                depth -= 1
+                j += 2
+                if depth == 0:
+                    break
+            else:
+                j += 1
+        bodies.append(text[i + len("{{Checklist|"):j - 2])
+        i = j
+    if not bodies:
+        m = re.search(r"==Walkthrough==(.*?)(\n==[^=]|\Z)", text, re.S)
+        bodies = [m.group(1)] if m else []
     steps = []
-    for line in m.group(1).splitlines():
+    for line in "\n".join(bodies).splitlines():
         line = line.strip()
         if re.match(r"^\*[^*]", line):
             steps.append(line[1:].strip())
@@ -96,6 +122,22 @@ def quick_guide_steps(text):
 def same_skill(a, b):
     """Wiki skill vs stat.sym name: Runecraft = runecrafting, Hitpoints = hitpoints, ..."""
     return a == b or a.startswith(b) or b.startswith(a)
+
+
+ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6}
+PRONOUN = __import__("re").compile(r"\b(talk|speak) to (him|her|them)\b", __import__("re").I)
+
+
+def step_text(step):
+    """Normalised step text padded with spaces, plus "<name> N" for each ordinal ("the third
+    tracker gnome" also reads as "tracker gnome 3", Tree Gnome Village's tracker3)."""
+    t = norm(step)
+    extra = []
+    for m in re.finditer(r"\b(first|second|third|fourth|fifth|sixth) ((?:[a-z]+ ){0,2}[a-z]+)", t):
+        words = m.group(2).split()
+        for k in range(1, len(words) + 1):
+            extra.append(" ".join(words[:k]) + f" {ORDINALS[m.group(1)]}")
+    return " " + t + " " + " ".join(extra) + " "
 
 
 def chat_options(step):
@@ -193,18 +235,44 @@ def grade(path, repo, wiki, notes):
             if str(e).startswith("section:"):
                 sections_used.add(norm(str(e)[8:]))
 
-    # Quick guide.
+    # Quick guide. Talk steps must be covered by a [[talk]] (missing_step: gate error). Loc, kill,
+    # use and item steps are covered when the spec names the target ([[interact]], spawns, drops,
+    # items) and otherwise only cost points (uncovered_step warn): hooks and the playthrough own
+    # them. Travel/prep steps aren't graded.
+    targets = set()
+    for it in data.get("interact", []) or []:
+        if it.get("loc"):
+            targets.add(obj_display(it["loc"]))
+            if SL.cache_names("loc").get(it["loc"]):
+                targets.add(norm(SL.cache_names("loc")[it["loc"]]))
+        if it.get("npc"):
+            targets |= {norm(x) for x in SL.npc_display_names(it["npc"], families)}
+    for tbl in ("spawns", "drops", "followers"):
+        for row in data.get(tbl, []) or []:
+            if row.get("npc"):
+                targets |= {norm(x) for x in SL.npc_display_names(row["npc"], families)}
     steps = quick_guide_steps(qg)
     covered = 0
     counted = 0
+    prev_npcs = set()
     for i, s in enumerate(steps):
         names = set(links(s))
         opts = chat_options(s)
-        if not names and not opts:
-            continue  # preparation advice ("Ensure that you have 2 empty inventory slots"): nothing to cover
-        counted += 1
-        npc_hits = names & talk_names
+        text = step_text(s)
+        npc_hits = (names & talk_names) | {n for n in talk_names if len(n) >= 3 and f" {n} " in text}
+        if not npc_hits and PRONOUN.search(s):
+            npc_hits = set(prev_npcs)  # "Talk to him again" / "talk to him a third time": the previous step's npc
+        prev_npcs = npc_hits or prev_npcs
         item_hits = {n for n in names if any(same_thing(n, o) for o in objs_disp)}
+        tgt_hits = {n for n in targets if len(n) > 3 and f" {n} " in text} | (names & targets)
+        if not names and not opts and not npc_hits:
+            continue  # preparation advice ("Ensure that you have 2 empty inventory slots"): nothing to cover
+        if not npc_hits and not opts and not item_hits and not tgt_hits and TRAVEL.match(s):
+            # Travel/prep ("Travel to [[Port Phasmatys]] (take a [[charter ship]]...)"): places and
+            # transports only, nothing a spec covers (Cabin Fever, Roving Elves, Dream Mentor).
+            f("warn", "travel_step", f"quick_guide[{i}]", f"travel step not graded: {norm(s)[:100]}")
+            continue
+        counted += 1
         if npc_hits:
             missing = [o for o in opts if o not in options]
             if missing:
@@ -212,10 +280,16 @@ def grade(path, repo, wiki, notes):
                 # Quest" vs "Talk about Demon Slayer."): the npc is talked to, so not a missing step.
                 f("warn", "chat_option", f"quick_guide[{i}]", f"chat option(s) {missing} not in [talk.options] or the dialogue")
             covered += 1
-        elif item_hits:
+        elif item_hits or tgt_hits:
             covered += 1
+        elif opts and all(o in options for o in opts):
+            covered += 1  # the conversation exists (npc described, not named: "Talk to the fallen man")
+        elif (TALK_STEP.match(s) or opts) and names - {"quest"}:
+            f("error", "missing_step", f"quick_guide[{i}]", f"talk step with no [[talk]] for its npc: {norm(s)[:140]}")
+        elif TALK_STEP.match(s) or opts:
+            f("warn", "unresolved_step", f"quick_guide[{i}]", f"talk step names no npc the grader can resolve: {norm(s)[:120]}")
         else:
-            f("error", "missing_step", f"quick_guide[{i}]", f"no talk/item in the spec covers: {norm(s)[:140]}")
+            f("warn", "uncovered_step", f"quick_guide[{i}]", f"no talk/interact/item in the spec names this step's target: {norm(s)[:120]}")
     rubric["quick_guide"] = (covered / counted) if counted else 1.0
     if not steps:
         f("warn", "quick_guide", "wiki", "no Quick guide checklist found; step check skipped")
@@ -254,7 +328,7 @@ def grade(path, repo, wiki, notes):
     reward_objs = {n for i in rw.get("items", []) or [] for n in obj_names(i.get("obj", ""))}
     bullets = [b.strip() for b in re.findall(r"^\*(.*)$", qr, re.M)]
     for b in bullets:
-        if "SCP" in b or re.search(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b|\buse of\b|\bpermission\b|\bable to\b", b, re.I):
+        if "SCP" in b or UNLOCK.search(b):
             continue
         # Only bullets that name an item: permissions/unlocks/minigame access are not [rewards].items.
         lk = [l for l in links(b) if l not in ("experience",) and known_obj(l)]
@@ -280,20 +354,32 @@ def grade(path, repo, wiki, notes):
             f("warn", "missing_item", "[items]", f"Quest details item '{n}' is not named in the spec")
     rubric["items"] = len(hit) / len(need) if need else 1.0
 
-    # Requirements.
+    # Requirements: quests (links to quest pages), skills ({{SCP}}), QP. Combat level and other
+    # non-quest links aren't quests (Dream Mentor's "Combat level 85"); v3 can't carry combat, so
+    # it is a warn that costs nothing.
     reqtext = template_field(main, "Quest details", "requirements") or ""
-    wiki_quests = [l for l in links(reqtext) if l not in talk_names]
-    wiki_skills = re.findall(r"\{\{SCP\|([A-Za-z]+)\|(\d+)", reqtext)
     req = data.get("requirements", {}) or {}
-    if wiki_skills or (wiki_quests and re.search(r"complet", reqtext, re.I)):
-        have_s = {norm(s.get("stat", "")) for s in req.get("skills", []) or [] if isinstance(s, dict)}
-        miss = [f"{s} {lv}" for s, lv in wiki_skills if norm(s) not in have_s]
-        rubric["requirements"] = 0.0 if miss or not SL.strs(req.get("quests")) and wiki_quests else 1.0
-        if rubric["requirements"] < 1:
-            f("warn", "missing_requirement", "[requirements]",
-              f"Wiki requires skills {miss or '-'} / quests {wiki_quests[:6] or '-'}; the spec doesn't carry them")
-    else:
-        rubric["requirements"] = 1.0
+    req_wo_scp = re.sub(r"\{\{SCP\|[^}]*\}\}", " ", reqtext)
+    wiki_quests = []
+    for l in links(req_wo_scp):
+        if l in talk_names or re.search(r"combat|quest point|skill|level", l):
+            continue
+        pg = read(wiki, l, (".wiki",))
+        if pg and "{{Infobox Quest" in pg and l not in wiki_quests:
+            wiki_quests.append(l)
+    wiki_skills = [(sk, lv) for sk, lv in re.findall(r"\{\{SCP\|([A-Za-z]+)\|(\d+)", reqtext) if sk.lower() != "combat"]
+    have_q = {norm(x) for x in SL.strs(req.get("quests"))}
+    have_q |= {norm(x.replace("_", " ")) for x in SL.strs(req.get("quests"))}
+    have_s = {norm(x.get("stat", "")) for x in req.get("skills", []) or [] if isinstance(x, dict)}
+    miss_q = [x for x in wiki_quests if not any(same_thing(x, h) for h in have_q)]
+    miss_s = [f"{sk} {lv}" for sk, lv in wiki_skills if not any(same_skill(h, norm(sk)) for h in have_s)]
+    total = len(wiki_quests) + len(wiki_skills)
+    rubric["requirements"] = 1 - (len(miss_q) + len(miss_s)) / total if total else 1.0
+    if miss_q or miss_s:
+        f("warn", "missing_requirement", "[requirements]", f"spec lacks Wiki requirements: skills {miss_s or '-'} / quests {miss_q[:8] or '-'}")
+    m = re.search(r"combat level\D{0,20}(\d+)|\{\{Combat level\|(\d+)|\{\{SCP\|Combat\|(\d+)", reqtext, re.I)
+    if m:
+        f("warn", "requirement_unsupported", "[requirements]", f"combat level {m.group(1) or m.group(2) or m.group(3)} (v3 [requirements] has no combat key)")
 
     # Journal.
     row = q.get("list_row") or SL.list_row(q.get("name", ""))
