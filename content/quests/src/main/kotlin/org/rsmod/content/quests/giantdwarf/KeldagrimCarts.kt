@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.game.entity.Player
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.travel.ships.nearestWalkable
@@ -104,7 +105,7 @@ constructor(
                     2 -> {
                         chatPlayer(quiz, "Where can you take me?")
                         chatNpc(neutral, "Let's see, we could let you travel to Ice Mountain, or to the Grand Exchange.")
-                        if (player.isQuestComplete(FISHING_CONTEST)) {
+                        if (wolfRoute(player)) {
                             chatNpc(
                                 neutral,
                                 "I could also let you go to White Wolf Mountain, since you've befriended our brothers there.",
@@ -128,7 +129,7 @@ constructor(
     /** "I'd like to buy a ticket." Returns true when the conversation ends. */
     private suspend fun Dialogue.buyTicketTalk(): Boolean {
         chatNpc(neutral, "And where would you like to go?")
-        val wolf = player.isQuestComplete(FISHING_CONTEST)
+        val wolf = wolfRoute(player)
         val pick =
             if (wolf) {
                 choice4("To the Grand Exchange.", 1, "To Ice Mountain.", 2, "To White Wolf Mountain.", 3, "Nowhere.", 4)
@@ -204,7 +205,7 @@ constructor(
     /** The Tickets op at Keldagrim. */
     private suspend fun Dialogue.cityTickets() {
         val charm = CartObjs.charos_a in player.worn
-        val wolf = player.isQuestComplete(FISHING_CONTEST)
+        val wolf = wolfRoute(player)
         val ice = "Ice Mountain (${if (charm) ICE_FARE / 2 else ICE_FARE} coins)"
         val white = "White Wolf Mountain (${if (charm) WOLF_FARE / 2 else WOLF_FARE} coins)"
         val pick =
@@ -454,8 +455,15 @@ constructor(
         val MINE = Outer(ICE_FARE, { CartObjs.ice_kelda }) { it.player.gdState >= GdStages.STARTED }
         val WOLF =
             Outer(WOLF_FARE, { CartObjs.wolf_kelda }) {
-                it.player.gdState >= GdStages.STARTED && it.player.isQuestComplete(FISHING_CONTEST)
+                wolfRoute(it.player)
             }
+
+        /**
+         * Wiki "Keldagrim minecart system": the White Wolf Mountain route (Track 3) needs Fishing
+         * Contest and The Giant Dwarf complete (checker 12-09).
+         */
+        internal fun wolfRoute(player: Player): Boolean =
+            player.isQuestComplete(FISHING_CONTEST) && player.isQuestComplete(GIANT_DWARF)
     }
 }
 

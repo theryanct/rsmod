@@ -7,4 +7,13 @@ dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.api.specials)
     integrationImplementation(projects.api.pluginCommons)
+    integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.specials)
+    integrationImplementation(projects.api.combat.combatCommons)
+    integrationImplementation(projects.api.combat.combatScripts)
+    integrationImplementation(projects.api.hitPlugin)
+    integrationImplementation(projects.api.deathPlugin)
+    integrationImplementation(libs.guice)
+    integrationImplementation(projects.api.spells)
+    integrationImplementation(libs.rsprot.api)
 }
