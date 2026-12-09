@@ -1,6 +1,8 @@
 package org.rsmod.content.skills.construction
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -67,10 +69,10 @@ class PohAltarQuestGateTest {
                 val altar = placeMapLoc(TILE.translate(1, 0), type)
 
                 player.setVarBit(quest, row.complete - 1)
-                op(opIndex, altar)
+                val heard = op(opIndex, altar)
                 // Book first: if it switched, the site is not gated in practice (a real bug, not a test gap).
                 assertEquals(STANDARD, player.vars[varbits.spellbook], "${row.name}: book switched before the quest (op $opIndex)")
-                assertMessageSent(row.refusal)
+                assertTrue(row.refusal in heard) { "${row.name}: refusal not heard; messages $heard" }
 
                 player.setVarBit(quest, row.complete)
                 op(opIndex, altar)
@@ -79,7 +81,8 @@ class PohAltarQuestGateTest {
         }
     }
 
-    private fun GameTestScope.op(index: Int, altar: org.rsmod.game.loc.BoundLocInfo) {
+    /** Runs the op and returns every game message of the next ticks (the capture keeps one tick only). */
+    private fun GameTestScope.op(index: Int, altar: org.rsmod.game.loc.BoundLocInfo): List<String> {
         when (index) {
             1 -> player.opLoc1(altar)
             2 -> player.opLoc2(altar)
@@ -87,7 +90,12 @@ class PohAltarQuestGateTest {
             4 -> player.opLoc4(altar)
             else -> player.opLoc5(altar)
         }
-        advance(ticks = 4)
+        val heard = mutableListOf<String>()
+        repeat(OP_TICKS) {
+            advance(ticks = 1)
+            heard += client.mapOf(MessageGame::message)
+        }
+        return heard
     }
 
     private fun GameTestState.loc(name: String): UnpackedLocType =
@@ -96,6 +104,7 @@ class PohAltarQuestGateTest {
     private fun GameTestState.varbit(name: String) = cacheTypes.varbits.types.values.first { it.internalName == name }
 
     private companion object {
+        const val OP_TICKS = 4
         const val STANDARD = 0
         const val LUNARS = 2
         /** PohFurniture's LUNAR_DIPLOMACY_COMPLETE (cache end state of lunar_quest_main). */
