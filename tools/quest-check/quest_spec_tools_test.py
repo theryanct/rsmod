@@ -390,5 +390,19 @@ class H : PluginScript() { override fun ScriptContext.startup() { onOpLoc1(L.doo
         self.assertEqual([("interact", "door", "open")], SL.interact_keys({"loc": "door", "op": "Open"}))
 
 
+class RewardObj(unittest.TestCase):
+    def test_disambiguated_reward_picks_the_linked_obj(self):
+        # checker 12-08: R&J's [[Antique lamp (Romeo & Juliet)]] is randj_lamp, not A Kingdom
+        # Divided's akd_lamp (same cache name "Antique lamp").
+        if not G.obj_syms(REPO):
+            self.skipTest("no .data/symbols/obj.sym")
+        qr = "*An [[Antique lamp (Romeo & Juliet)|antique lamp]] giving 500 XP"
+        self.assertTrue(G.reward_obj_matches("randj_lamp", qr, None, REPO))
+        self.assertFalse(G.reward_obj_matches("akd_lamp", qr, None, REPO))
+        self.assertTrue(G.reward_obj_matches("amulet_of_accuracy", "*An [[amulet of accuracy]]", None, REPO))
+        self.assertIn("randj", G.initials("Romeo & Juliet"))
+        self.assertIn("akd", G.initials("A Kingdom Divided"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

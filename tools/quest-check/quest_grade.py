@@ -73,6 +73,69 @@ def links(text):
     return [norm(m.split("|")[0]) for m in re.findall(r"\[\[([^\]]+)\]\]", text)]
 
 
+def obj_syms(repo):
+    """{obj sym: id} from .data/symbols/obj.sym (None-safe: {} when absent)."""
+    if repo not in obj_syms.cache:
+        out = {}
+        pth = os.path.join(repo, ".data", "symbols", "obj.sym")
+        if os.path.isfile(pth):
+            for line in open(pth, encoding="utf-8", errors="replace"):
+                parts = line.rstrip("\n").split("\t")
+                if len(parts) >= 2 and parts[0].isdigit():
+                    out[parts[1]] = int(parts[0])
+        obj_syms.cache[repo] = out
+    return obj_syms.cache[repo]
+
+
+obj_syms.cache = {}
+
+
+def initials(title):
+    """Sym prefixes a quest title abbreviates to: Romeo & Juliet -> rj, raj, randj; A Kingdom
+    Divided -> akd, kd."""
+    words = [w for w in re.split(r"[^a-z0-9&]+", title.lower()) if w]
+    out = set()
+    for drop_articles in (False, True):
+        ws = [w for w in words if not (drop_articles and w in ("a", "an", "the", "of"))]
+        out.add("".join("and" if w in ("&", "and") else w[0] for w in ws))
+        out.add("".join(w[0] for w in ws if w not in ("&", "and")))
+        out.add("".join("a" if w in ("&", "and") else w[0] for w in ws))
+    return {x for x in out if len(x) >= 2}
+
+
+def reward_obj_matches(o, wiki_text, wiki, repo):
+    """True when spec reward obj [o] is the obj a Wiki reward link names. A disambiguated link
+    ([[Antique lamp (Romeo & Juliet)|..]]) names ONE obj: its item page's |id when cached, else the
+    obj whose sym prefix abbreviates the disambiguator (randj_lamp, not A Kingdom Divided's
+    akd_lamp, though both are "Antique lamp")."""
+    syms = obj_syms(repo)
+    names = obj_names(o)
+    for m in re.findall(r"\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", wiki_text):
+        target = m.strip()
+        dm = re.match(r"(.*?)\s*\(([^)]+)\)\s*$", target)
+        base = norm(dm.group(1)) if dm else norm(target)
+        if not any(same_thing(n, base) or same_thing(n, norm(target)) for n in names):
+            continue
+        if not dm:
+            return True
+        page = read(wiki, target.replace(" ", "_"), (".wiki", ".json")) if wiki else None
+        ids = {int(x) for x in re.findall(r"^\|\s*id\d*\s*=\s*(\d+)", page or "", re.M)}
+        if ids and o in syms:
+            if syms[o] in ids:
+                return True
+            continue
+        pref = initials(dm.group(2))
+        if any(o.startswith(p + "_") for p in pref):
+            return True
+        # Another obj with the same name carries the disambiguator's prefix: [o] is the wrong one.
+        rivals = [x for x in syms if x != o and any(x.startswith(p + "_") for p in pref)
+                  and any(same_thing(n, base) for n in obj_names(x))]
+        if rivals:
+            continue
+        return True  # nothing better to compare: accept the name match
+    return False
+
+
 def link_names(text):
     """Every name a [[link]] offers: target, target without its "(disambiguator)", piped text.
     [[Antique lamp (Romeo & Juliet)|antique lamp]] -> antique lamp (romeo and juliet), antique lamp."""
@@ -416,7 +479,7 @@ def grade(path, repo, wiki, notes):
     wiki_reward_links = set(links(qr)) | link_names(qr)
     for it in rw.get("items", []) or []:
         o = it.get("obj", "")
-        if o and not any(same_thing(n, l) for n in obj_names(o) for l in wiki_reward_links):
+        if o and not reward_obj_matches(o, qr, wiki, repo):
             parts += 1
             bad += 1
             f("error", "wrong_reward", "[rewards].items", f"'{o}' x{it.get('count', 1)} is not a Wiki reward")
