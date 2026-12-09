@@ -63,6 +63,7 @@ constructor(
             "Ruantun" to DtBloodNpcs.ruantun,
             "High Priest" to DtBloodNpcs.priest,
             "Dessous" to DtBloodNpcs.dessous,
+            "Roavar" to DtBloodNpcs.roavar,
         )
     }
 
@@ -171,6 +172,8 @@ constructor(
 
     /* Malak */
 
+    private val enteredTavern = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
+
     private suspend fun ProtectedAccess.talkMalak(npc: Npc) {
         when {
             blood == DIAMOND -> {
@@ -205,6 +208,20 @@ constructor(
                 play(npc, "Talking to Malak after agreeing to kill Dessous", hooks)
             }
             else -> {
+                // B2-17: the Wiki's arrival scene (Malak collecting Roavar's tithe) before the first
+                // meeting; authored: once per server session, as the trigger (walking in) isn't tracked.
+                if (enteredTavern.add(player.uid.packed)) {
+                    val bmr =
+                        SimpleQuestHooks(
+                            conditions =
+                                mapOf(
+                                    // Authored: The Blood Moon Rises isn't built, so never complete.
+                                    "If the player has not completed The Blood Moon Rises:" to { true },
+                                    "If the player has completed The Blood Moon Rises quest:" to { false },
+                                )
+                        )
+                    play(npc, "Entering the Hair of the Dog tavern", bmr)
+                }
                 var agreed = false
                 var asked = false
                 val hooks =
@@ -325,6 +342,8 @@ constructor(
 internal object DtBloodNpcs : NpcReferences() {
     /** Malak in the Hair of the Dog (cache `fourdiamonds_vampire_lord`). */
     val malak = find("fourdiamonds_vampire_lord")
+    /** Roavar, the Hair of the Dog's barman. */
+    val roavar = find("werewolfinnkeeper")
     /** Ruantun in the Draynor sewers (cache `malak`). */
     val ruantun = find("malak")
     val priest = find("high_priest_of_entrana")
