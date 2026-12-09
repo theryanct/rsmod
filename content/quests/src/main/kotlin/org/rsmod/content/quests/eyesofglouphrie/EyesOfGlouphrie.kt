@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.eyesofglouphrie
 
 import jakarta.inject.Inject
+import kotlin.random.Random
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
@@ -50,23 +51,24 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * The Eyes of Glouphrie (OSRS Wiki quick guide + transcript; Quest Helper's eyeglo_quest values).
  *
- * States (varbit eyeglo_quest, cache end 60): 0; 1 look around (eyeglo_bowl_seen + eyeglo_machine_seen
- * -> 2); 2 tell Brimstail; 5 see Hazelmere (10 his mind-speech story started); 15 back to Brimstail
- * (the violet pentagon); 20 the sabotage (machine multilocs on eyeglo_machine_broken 1); 21 Brimstail
- * told; 22 the damage inspected; 25 repaired (eyeglo_machine_broken 0, locked); 27 (DISCS_GIVEN) Brimstail's discs
- * (the four eyeglo_coin_value targets are rolled); 30 front panel unlocked (eyeglo_machine_broken 2);
- * 35 Brimstail on the control panel; 36 the machine is running and the spies show (eyeglo_killed_eye_N
- * 1); 40 Brimstail sends you to the King; 45 the King knows; 50 all six spies dead (eyeglo_killed_eye_N
- * 2); 60 King Narnode's crystal saw seed.
+ * States (varbit eyeglo_quest, cache end 60): 0; 1 look around (eyeglo_bowl_seen +
+ * eyeglo_machine_seen -> 2); 2 tell Brimstail; 5 see Hazelmere (10 his mind-speech story started);
+ * 15 back to Brimstail (the violet pentagon); 20 the sabotage (machine multilocs on
+ * eyeglo_machine_broken 1); 21 Brimstail told; 22 the damage inspected; 25 repaired
+ * (eyeglo_machine_broken 0, locked); 27 (DISCS_GIVEN) Brimstail's discs (the four eyeglo_coin_value
+ * targets are rolled); 30 front panel unlocked (eyeglo_machine_broken 2); 35 Brimstail on the
+ * control panel; 36 the machine is running and the spies show (eyeglo_killed_eye_N 1); 40 Brimstail
+ * sends you to the King; 45 the King knows; 50 all six spies dead (eyeglo_killed_eye_N 2); 60 King
+ * Narnode's crystal saw seed.
  *
  * The machine and the exchanger use dialogue menus instead of their interfaces (manager-approved
  * "option B"; BACKLOG P3 has the real interfaces). The Wiki's rules are exact: a disc is worth its
- * colour (red 1 .. violet 7) times its sides (circle 1, triangle 3, square 4, pentagon 5); the yellow
- * circle never exists; Brimstail never hands out circles or red discs (bar his first two, per the
- * transcript); the exchanger takes at most 35 points at a time and gives the same total back; the
- * front panel takes one disc equal to the first number; the control panel takes 1, 2 and 3 discs
- * equal to the other three. Each use runs as one conversation: the discs leave the inventory only when
- * it succeeds, so nothing sits in the machine across a logout.
+ * colour (red 1 .. violet 7) times its sides (circle 1, triangle 3, square 4, pentagon 5); the
+ * yellow circle never exists; Brimstail never hands out circles or red discs (bar his first two,
+ * per the transcript); the exchanger takes at most 35 points at a time and gives the same total
+ * back; the front panel takes one disc equal to the first number; the control panel takes 1, 2 and
+ * 3 discs equal to the other three. Each use runs as one conversation: the discs leave the
+ * inventory only when it succeeds, so nothing sits in the machine across a logout.
  */
 class EyesOfGlouphrie
 @Inject
@@ -78,8 +80,12 @@ constructor(
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
-    private val dialogue by lazy { QuestDialogue.load(EyesOfGlouphrie::class.java, "eyes_of_glouphrie") }
-    private val brimstailDialogue by lazy { QuestDialogue.load(EyesOfGlouphrie::class.java, "brimstail") }
+    private val dialogue by lazy {
+        QuestDialogue.load(EyesOfGlouphrie::class.java, "eyes_of_glouphrie")
+    }
+    private val brimstailDialogue by lazy {
+        QuestDialogue.load(EyesOfGlouphrie::class.java, "brimstail")
+    }
 
     private val speakers by lazy {
         mapOf(
@@ -108,15 +114,30 @@ constructor(
         }
         with(QuestTalk) {
             for (brimstail in EogNpcs.brimstails) {
-                default(npcTypes, brimstail, EYES_OF_GLOUPHRIE, wants = { !player.isQuestComplete(EYES_OF_GLOUPHRIE) }) {
+                default(
+                    npcTypes,
+                    brimstail,
+                    EYES_OF_GLOUPHRIE,
+                    wants = { !player.isQuestComplete(EYES_OF_GLOUPHRIE) },
+                ) {
                     talkBrimstail(it)
                 }
             }
-            register(npcTypes, EogNpcs.hazelmere, EYES_OF_GLOUPHRIE, wants = { state in HAZELMERE..TOLD }) {
+            register(
+                npcTypes,
+                EogNpcs.hazelmere,
+                EYES_OF_GLOUPHRIE,
+                wants = { state in HAZELMERE..TOLD },
+            ) {
                 talkHazelmere(it)
             }
             for (king in EogNpcs.kings) {
-                register(npcTypes, king, EYES_OF_GLOUPHRIE, wants = { state in BRIMSTAIL_WARNED..ALL_KILLED }) {
+                register(
+                    npcTypes,
+                    king,
+                    EYES_OF_GLOUPHRIE,
+                    wants = { state in BRIMSTAIL_WARNED..ALL_KILLED },
+                ) {
                     talkNarnode(it)
                 }
             }
@@ -153,32 +174,96 @@ constructor(
         val hooks = brimstailHooks { teleport = true }
         when (state) {
             0 -> runQuestSection(npc, dialogue, "Getting started", hooks, speakers)
-            STARTED -> runQuestSection(npc, dialogue, "Talking to Brimstail again before looking at the room", hooks, speakers)
+            STARTED ->
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Brimstail again before looking at the room",
+                    hooks,
+                    speakers,
+                )
             LOOKED -> runQuestSection(npc, dialogue, "After looking at the room", hooks, speakers)
             in HAZELMERE until TOLD ->
-                runQuestSection(npc, dialogue, "Talking to Brimstail again before going to Hazelmere", hooks, speakers)
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Brimstail again before going to Hazelmere",
+                    hooks,
+                    speakers,
+                )
             TOLD -> runQuestSection(npc, dialogue, "Returning to Brimstail", hooks, speakers)
-            SABOTAGED -> runQuestSection(npc, dialogue, "Speaking to Brimstail after the sabotage", hooks, speakers)
+            SABOTAGED ->
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Speaking to Brimstail after the sabotage",
+                    hooks,
+                    speakers,
+                )
             SABOTAGE_TOLD ->
-                runQuestSection(npc, dialogue, "Talking to Brimstail again without inspecting the machine", hooks, speakers)
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Brimstail again without inspecting the machine",
+                    hooks,
+                    speakers,
+                )
             in INSPECTED until REPAIRED ->
-                runQuestSection(npc, dialogue, "Talking to Brimstail again after inspecting the machine", hooks, speakers)
-            REPAIRED -> runQuestSection(npc, dialogue, "After repairing the machine", hooks, speakers)
-            DISCS_GIVEN, PANEL_TOLD ->
-                runQuestSection(npc, dialogue, "Talking to Brimstail again before unlocking the machine", hooks, speakers)
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Brimstail again after inspecting the machine",
+                    hooks,
+                    speakers,
+                )
+            REPAIRED ->
+                runQuestSection(npc, dialogue, "After repairing the machine", hooks, speakers)
+            DISCS_GIVEN,
+            PANEL_TOLD ->
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Brimstail again before unlocking the machine",
+                    hooks,
+                    speakers,
+                )
             UNLOCKED ->
-                runQuestSection(npc, dialogue, "Talking to Brimstail after unlocking the machine's front panel", hooks, speakers)
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Brimstail after unlocking the machine's front panel",
+                    hooks,
+                    speakers,
+                )
             OPERATIONAL ->
-                runQuestSection(npc, dialogue, "Talking to Brimstail after activating the machine", hooks, speakers)
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Brimstail after activating the machine",
+                    hooks,
+                    speakers,
+                )
             BRIMSTAIL_WARNED,
             KING_TOLD ->
                 if (vars[EogVarbits.killed_eye[0]] == SPY_DEAD) {
-                    runQuestSection(npc, dialogue, "Talking to Brimstail after killing his evil creature", hooks, speakers)
+                    runQuestSection(
+                        npc,
+                        dialogue,
+                        "Talking to Brimstail after killing his evil creature",
+                        hooks,
+                        speakers,
+                    )
                 } else {
                     runQuestSection(npc, dialogue, "Talking to Brimstail again", hooks, speakers)
                 }
             ALL_KILLED ->
-                runQuestSection(npc, dialogue, "Talking to Brimstail after killing all evil creatures", hooks, speakers)
+                runQuestSection(
+                    npc,
+                    dialogue,
+                    "Talking to Brimstail after killing all evil creatures",
+                    hooks,
+                    speakers,
+                )
             else -> runQuestSection(npc, brimstailDialogue, "Standard dialogue", hooks, speakers)
         }
         if (teleport && brimstailEssenceTeleport(npc)) {
@@ -191,18 +276,38 @@ constructor(
         SimpleQuestHooks(
             conditions =
                 mapOf(
-                    "If the player has progressed far enough into Monkey Madness I:" to { karamSeen() },
-                    "If the player hasn't progressed far enough into Monkey Madness I:" to { !karamSeen() },
+                    "If the player has progressed far enough into Monkey Madness I:" to
+                        {
+                            karamSeen()
+                        },
+                    "If the player hasn't progressed far enough into Monkey Madness I:" to
+                        {
+                            !karamSeen()
+                        },
                     "If the player doesn't have a bucket of sap:" to { !carries(EogObjs.sap) },
                     "If the player has a bucket of sap:" to { carries(EogObjs.sap) },
-                    // Wiki: "Talk to Brimstail twice more to receive more discs ... If you can no longer get
-                    // discs from Brimstail, drop the discs and talk to him again". Authored (not Wiki): he
+                    // Wiki: "Talk to Brimstail twice more to receive more discs ... If you can no
+                    // longer get
+                    // discs from Brimstail, drop the discs and talk to him again". Authored (not
+                    // Wiki): he
                     // tops you up while you carry fewer than 8 discs (2 + 3 + 3).
-                    "If the player has not received the three extra discs from Brimstail:" to { carriedDiscs() < DISC_TOP_UP },
-                    "If the player does not have a crystal saw or crystal seed:" to { !ownsSawOrSeed() },
+                    "If the player has not received the three extra discs from Brimstail:" to
+                        {
+                            carriedDiscs() < DISC_TOP_UP
+                        },
+                    "If the player does not have a crystal saw or crystal seed:" to
+                        {
+                            !ownsSawOrSeed()
+                        },
                     "If the player has a crystal saw or crystal seed:" to { ownsSawOrSeed() },
-                    "If the player has a crystal seed or uses it on Brimstail:" to { carries(EogObjs.saw_seed) },
-                    "If the player has a crystal saw or uses it on Brimstail:" to { carries(EogObjs.crystal_saw) },
+                    "If the player has a crystal seed or uses it on Brimstail:" to
+                        {
+                            carries(EogObjs.saw_seed)
+                        },
+                    "If the player has a crystal saw or uses it on Brimstail:" to
+                        {
+                            carries(EogObjs.crystal_saw)
+                        },
                 ),
             options =
                 mapOf(
@@ -210,31 +315,47 @@ constructor(
                     "Yes." to { startQuest() },
                     "Of course!" to { startQuest() },
                     "Of course, I'd love to!" to { if (state == LOOKED) setState(HAZELMERE) },
-                    "I've visited Hazelmere, he told me all sorts of interesting things." to { sabotage() },
-                    "The machine is broken, I suspect sabotage...!" to { if (state == SABOTAGED) setState(SABOTAGE_TOLD) },
-                    "I think Oaknock's machine is now unlocked, what do I do now?" to { if (state == UNLOCKED) setState(PANEL_TOLD) },
-                    "Phew! I've got that machine working now. What do I need to do now?" to {
-                        if (state == OPERATIONAL) setState(BRIMSTAIL_WARNED)
-                    },
+                    "I've visited Hazelmere, he told me all sorts of interesting things." to
+                        {
+                            sabotage()
+                        },
+                    "The machine is broken, I suspect sabotage...!" to
+                        {
+                            if (state == SABOTAGED) setState(SABOTAGE_TOLD)
+                        },
+                    "I think Oaknock's machine is now unlocked, what do I do now?" to
+                        {
+                            if (state == UNLOCKED) setState(PANEL_TOLD)
+                        },
+                    "Phew! I've got that machine working now. What do I need to do now?" to
+                        {
+                            if (state == OPERATIONAL) setState(BRIMSTAIL_WARNED)
+                        },
                 ),
             boxes =
                 mapOf(
                     // Brimstail transcript: the post-quest seed when you own neither seed nor saw.
-                    "Brimstail shows you a small crystal seed." to {
-                        invAddOrDrop(objRepo, EogObjs.saw_seed)
-                        false
-                    },
+                    "Brimstail shows you a small crystal seed." to
+                        {
+                            invAddOrDrop(objRepo, EogObjs.saw_seed)
+                            false
+                        }
                 ),
             actions =
                 mapOf(
-                    // "After repairing the machine": {{tact|receives=Red square and Yellow triangle}};
-                    // "before unlocking": {{tact|receives=three random discs}}. Both are blank tags.
-                    "" to { brimstailDiscs() },
+                    // "After repairing the machine": {{tact|receives=Red square and Yellow
+                    // triangle}};
+                    // "before unlocking": {{tact|receives=three random discs}}. Both are blank
+                    // tags.
+                    "" to { brimstailDiscs() }
                 ),
             visibility =
                 mapOf(
                     // Brimstail transcript: "Before The Eyes of Glouphrie" / "After" options.
-                    "What's that cute creature wandering around?" to { !player.isQuestComplete(EYES_OF_GLOUPHRIE) },
+                    "What's that cute creature wandering around?" to
+                        {
+                            !player.isQuestComplete(EYES_OF_GLOUPHRIE)
+                        },
                     "Hello, just wanted a chat." to { player.isQuestComplete(EYES_OF_GLOUPHRIE) },
                 ),
         )
@@ -249,7 +370,10 @@ constructor(
             mes("You need to complete The Grand Tree to start this quest.") // Authored (not Wiki).
             return
         }
-        if (player.isFeatureOn(Feature.QuestGates) && statBase(stats.construction) < REQUIRED_CONSTRUCTION) {
+        if (
+            player.isFeatureOn(Feature.QuestGates) &&
+                statBase(stats.construction) < REQUIRED_CONSTRUCTION
+        ) {
             mes("You need a Construction level of 5 to start this quest.") // Authored (not Wiki).
             return
         }
@@ -277,28 +401,32 @@ constructor(
     }
 
     /**
-     * The machine's four numbers (eyeglo_coin_value_1..4): the front panel's is one disc's value; the
-     * control panel's are the sums of 1, 2 and 3 random discs (any disc, so every number is reachable
-     * through the exchanger). The varbits are 6 bits: the 3-disc sum is rerolled above 63.
+     * The machine's four numbers (eyeglo_coin_value_1..4): the front panel's is one disc's value;
+     * the control panel's are the sums of 1, 2 and 3 random discs (any disc, so every number is
+     * reachable through the exchanger). The varbits are 6 bits: the 2- and 3-disc sums are rerolled
+     * above 63 (the 2-disc sum could reach 65 and overflow eyeglo_coin_value_3, a flaky red 12-08).
      */
     private fun ProtectedAccess.rollTargets() {
-        fun sum(n: Int): Int = (1..n).sumOf { OBTAINABLE.random().value }
-        VarPlayerIntMapSetter.set(player, EogVarbits.coin_value[0], sum(1))
-        VarPlayerIntMapSetter.set(player, EogVarbits.coin_value[1], sum(1))
-        VarPlayerIntMapSetter.set(player, EogVarbits.coin_value[2], sum(2))
-        var three = sum(3)
-        while (three > MAX_TARGET) three = sum(3)
-        VarPlayerIntMapSetter.set(player, EogVarbits.coin_value[3], three)
+        val targets = rollTargetValues(Random.Default)
+        for ((i, value) in targets.withIndex()) {
+            VarPlayerIntMapSetter.set(player, EogVarbits.coin_value[i], value)
+        }
     }
 
     /* Hazelmere */
 
     private suspend fun ProtectedAccess.talkHazelmere(npc: Npc) {
         if (state >= TOLD) {
-            runQuestSection(npc, dialogue, "Talking to Hazelmere again before going back to Brimstail", speakers = speakers)
+            runQuestSection(
+                npc,
+                dialogue,
+                "Talking to Hazelmere again before going back to Brimstail",
+                speakers = speakers,
+            )
             return
         }
-        val mindSpeech = statBase(stats.magic) >= REQUIRED_MAGIC || !player.isFeatureOn(Feature.QuestGates)
+        val mindSpeech =
+            statBase(stats.magic) >= REQUIRED_MAGIC || !player.isFeatureOn(Feature.QuestGates)
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -308,16 +436,18 @@ constructor(
                     ),
                 actions =
                     mapOf(
-                        "A map appears showing armies (flags) advancing towards each other" to {
-                            if (state < HAZELMERE_STORY) setState(HAZELMERE_STORY)
-                        },
+                        "A map appears showing armies (flags) advancing towards each other" to
+                            {
+                                if (state < HAZELMERE_STORY) setState(HAZELMERE_STORY)
+                            },
                         // {{tact|receives=Violet pentagon}} (a blank tag in the transcript).
-                        "" to {
-                            if (state < TOLD) {
-                                invAddOrDrop(objRepo, EogObjs.violet_pentagon)
-                                setState(TOLD)
-                            }
-                        },
+                        "" to
+                            {
+                                if (state < TOLD) {
+                                    invAddOrDrop(objRepo, EogObjs.violet_pentagon)
+                                    setState(TOLD)
+                                }
+                            },
                     ),
             )
         runQuestSection(npc, dialogue, "Speaking with Hazelmere", hooks, speakers)
@@ -331,17 +461,20 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Narnode", speakers = speakers)
                 setState(KING_TOLD)
             }
-            KING_TOLD -> runQuestSection(npc, dialogue, "Talking to Narnode again", speakers = speakers)
+            KING_TOLD ->
+                runQuestSection(npc, dialogue, "Talking to Narnode again", speakers = speakers)
             else -> {
                 val hooks =
                     SimpleQuestHooks(
                         boxes =
                             mapOf(
-                                // The seed is a quest reward (QuestRewards above); this box only shows it.
-                                "Congratulations, you've completed a quest: The Eyes of Glouphrie" to {
-                                    completeQuest(EYES_OF_GLOUPHRIE)
-                                    true
-                                },
+                                // The seed is a quest reward (QuestRewards above); this box only
+                                // shows it.
+                                "Congratulations, you've completed a quest: The Eyes of Glouphrie" to
+                                    {
+                                        completeQuest(EYES_OF_GLOUPHRIE)
+                                        true
+                                    }
                             )
                     )
                 runQuestSection(npc, dialogue, "Talking to Narnode again (2)", hooks, speakers)
@@ -362,7 +495,9 @@ constructor(
         if (vars[EogVarbits.bowl_seen] == 1 && vars[EogVarbits.machine_seen] == 1) setState(LOOKED)
     }
 
-    /** The crystal saw seed on the singing bowl (Wiki "Crystal saw": 28 charges, recharged free). */
+    /**
+     * The crystal saw seed on the singing bowl (Wiki "Crystal saw": 28 charges, recharged free).
+     */
     private suspend fun ProtectedAccess.singCrystal() {
         when {
             carries(EogObjs.saw_seed) -> {
@@ -395,11 +530,23 @@ constructor(
                     SimpleQuestHooks(
                         conditions =
                             mapOf(
-                                "If the player doesn't have glue:" to { !carries(EogObjs.magic_glue) },
-                                "If the player doesn't have oak logs:" to { !carries(EogObjs.oak_logs) },
-                                "If the player doesn't have maple logs:" to { !carries(EogObjs.maple_logs) },
+                                "If the player doesn't have glue:" to
+                                    {
+                                        !carries(EogObjs.magic_glue)
+                                    },
+                                "If the player doesn't have oak logs:" to
+                                    {
+                                        !carries(EogObjs.oak_logs)
+                                    },
+                                "If the player doesn't have maple logs:" to
+                                    {
+                                        !carries(EogObjs.maple_logs)
+                                    },
                                 "If the player doesn't have a saw:" to { !hasSaw() },
-                                "If the player doesn't have a hammer:" to { !player.hasTool(EogObjs.hammer) },
+                                "If the player doesn't have a hammer:" to
+                                    {
+                                        !player.hasTool(EogObjs.hammer)
+                                    },
                             )
                     )
                 runQuestSection(null, dialogue, "Inspecting the broken machine again", hooks)
@@ -415,7 +562,8 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.hasSaw(): Boolean = player.hasAnyTool(listOf(EogObjs.saw, EogObjs.crystal_saw))
+    private fun ProtectedAccess.hasSaw(): Boolean =
+        player.hasAnyTool(listOf(EogObjs.saw, EogObjs.crystal_saw))
 
     private fun ProtectedAccess.canRepair(): Boolean =
         carries(EogObjs.magic_glue) &&
@@ -445,16 +593,28 @@ constructor(
                 lookedAround()
             }
             // Authored (not Wiki): the Wiki only says the first look finds it locked.
-            mes("The machine is locked. There is a slot in the front that looks like it takes a disc.")
+            mes(
+                "The machine is locked. There is a slot in the front that looks like it takes a disc."
+            )
             return
         }
         val target = vars[EogVarbits.coin_value[0]]
-        val disc = used ?: pickDisc("Front panel: insert one disc worth $target", emptyList()) ?: return
-        if (!carries(disc.obj)) return runQuestSection(null, dialogue, "Attempting to insert a disc in the machine without one in hand")
+        val disc =
+            used ?: pickDisc("Front panel: insert one disc worth $target", emptyList()) ?: return
+        if (!carries(disc.obj))
+            return runQuestSection(
+                null,
+                dialogue,
+                "Attempting to insert a disc in the machine without one in hand",
+            )
         VarPlayerIntMapSetter.set(player, EogVarbits.unlock_val, disc.value)
         if (disc.value != target) {
             mes(lamp("The front panel", disc.value, target))
-            runQuestSection(null, dialogue, "Attempting to unlock the machine without the correct disc")
+            runQuestSection(
+                null,
+                dialogue,
+                "Attempting to unlock the machine without the correct disc",
+            )
             return
         }
         VarPlayerIntMapSetter.set(player, EogVarbits.machine_broken, MACHINE_FIXED)
@@ -483,7 +643,8 @@ constructor(
                         pickDisc("Slot $slot, disc $n of $slot: total $sum of $target", picked)
                     }
                 if (disc == null) {
-                    if (picked.isNotEmpty()) runQuestSection(null, dialogue, "Cancelling machine activation")
+                    if (picked.isNotEmpty())
+                        runQuestSection(null, dialogue, "Cancelling machine activation")
                     return
                 }
                 val fromUse = slot == 1 && n == 1 && used != null
@@ -493,10 +654,18 @@ constructor(
             sums[slot - 1] = sum
             mes(lamp("Slot $slot", sum, target))
         }
-        for (slot in 1..3) VarPlayerIntMapSetter.set(player, EogVarbits.operate_val[slot - 1], sums[slot - 1])
+        for (slot in 1..3) VarPlayerIntMapSetter.set(
+            player,
+            EogVarbits.operate_val[slot - 1],
+            sums[slot - 1],
+        )
         val solved = (1..3).all { sums[it - 1] == vars[EogVarbits.coin_value[it]] }
         if (!solved || !takeDiscs(picked)) {
-            runQuestSection(null, dialogue, "Attempting to activate the machine without the correct discs")
+            runQuestSection(
+                null,
+                dialogue,
+                "Attempting to activate the machine without the correct discs",
+            )
             return
         }
         setState(OPERATIONAL)
@@ -512,20 +681,30 @@ constructor(
             val total = inserted.sumOf { it.value }
             val choices = available(inserted).filter { total + it.value <= EXCHANGE_MAX }
             val names = choices.map { name(it) } + listOf("Exchange", "Cancel")
-            val title = if (inserted.isEmpty()) "Insert discs (up to $EXCHANGE_MAX points)" else "Inserted: $total points"
+            val title =
+                if (inserted.isEmpty()) "Insert discs (up to $EXCHANGE_MAX points)"
+                else "Inserted: $total points"
             val pick = menu(title, hotkeys = true, choices = names)
             when {
                 pick in choices.indices -> inserted += choices[pick]
                 pick == choices.size -> {
                     if (inserted.isEmpty()) {
-                        runQuestSection(null, dialogue, "Attempting to exchange without enough discs in the exchanger")
+                        runQuestSection(
+                            null,
+                            dialogue,
+                            "Attempting to exchange without enough discs in the exchanger",
+                        )
                         return
                     }
                     break
                 }
                 else -> {
                     if (inserted.isEmpty()) {
-                        runQuestSection(null, dialogue, "Attempting to cancel an exchange without a disc in the exchanger")
+                        runQuestSection(
+                            null,
+                            dialogue,
+                            "Attempting to cancel an exchange without a disc in the exchanger",
+                        )
                     } else {
                         runQuestSection(null, dialogue, "Cancelling an exchange")
                     }
@@ -561,7 +740,11 @@ constructor(
     private suspend fun ProtectedAccess.pickDisc(title: String, reserved: List<Disc>): Disc? {
         val choices = available(reserved)
         if (choices.isEmpty()) {
-            runQuestSection(null, dialogue, "Attempting to insert a disc in the machine without one in hand")
+            runQuestSection(
+                null,
+                dialogue,
+                "Attempting to insert a disc in the machine without one in hand",
+            )
             return null
         }
         val pick = menu(title, hotkeys = true, choices = choices.map { name(it) } + "Cancel")
@@ -575,14 +758,17 @@ constructor(
     private fun ProtectedAccess.carriedDiscs(): Int = DISCS.sumOf { invTotal(inv, it.obj) }
 
     private fun ProtectedAccess.takeDiscs(discs: List<Disc>): Boolean {
-        if (discs.groupBy { it }.any { (disc, list) -> invTotal(inv, disc.obj) < list.size }) return false
+        if (discs.groupBy { it }.any { (disc, list) -> invTotal(inv, disc.obj) < list.size })
+            return false
         for (disc in discs) invDel(inv, disc.obj)
         return true
     }
 
     private fun ProtectedAccess.ownsSawOrSeed(): Boolean =
         player.invMap.values.any { saved ->
-            saved.any { it != null && (it.id == EogObjs.saw_seed.id || it.id == EogObjs.crystal_saw.id) }
+            saved.any {
+                it != null && (it.id == EogObjs.saw_seed.id || it.id == EogObjs.crystal_saw.id)
+            }
         }
 
     private fun name(disc: Disc): String = objTypes[disc.obj].name
@@ -611,11 +797,14 @@ constructor(
             player.setQuestState(EYES_OF_GLOUPHRIE, ALL_KILLED)
             player.mes("You've killed all the creatures now, you'd better tell the King...")
         } else {
-            player.mes("I've killed $killed spying creatures so far, maybe there are more to find...")
+            player.mes(
+                "I've killed $killed spying creatures so far, maybe there are more to find..."
+            )
         }
     }
 
-    private fun ProtectedAccess.setState(value: Int) = player.setQuestState(EYES_OF_GLOUPHRIE, value)
+    private fun ProtectedAccess.setState(value: Int) =
+        player.setQuestState(EYES_OF_GLOUPHRIE, value)
 
     public companion object {
         public const val STARTED: Int = 1
@@ -648,25 +837,45 @@ constructor(
         private const val DISC_TOP_UP = 8
         public const val EXCHANGE_MAX: Int = 35
         private const val MAX_TARGET = 63
+
+        /** The four targets (1, 1, 2 and 3 random discs), each rerolled until it fits 6 bits. */
+        public fun rollTargetValues(rng: Random): IntArray {
+            fun sum(n: Int): Int {
+                var total: Int
+                do total = (1..n).sumOf { OBTAINABLE.random(rng).value } while (total > MAX_TARGET)
+                return total
+            }
+            return intArrayOf(sum(1), sum(1), sum(2), sum(3))
+        }
+
         private const val SAW_CHARGES = 28
         private const val TELEPORT = "Can you teleport me to the Rune Essence Mine?"
 
-        /** Every disc (Wiki colour x sides), the yellow circle included (it is never handed out). */
+        /**
+         * Every disc (Wiki colour x sides), the yellow circle included (it is never handed out).
+         */
         public val DISCS: List<Disc> by lazy {
             COLOURS.flatMapIndexed { c, colour ->
                 SHAPES.map { (shape, sides) -> Disc(EogObjs.disc(colour, shape), (c + 1) * sides) }
             }
         }
 
-        /** Discs the exchanger can give: all but the yellow circle (Wiki: "can never be obtained"). */
-        public val OBTAINABLE: List<Disc> by lazy { DISCS.filter { it.obj.id != EogObjs.disc("yellow", "circle").id } }
+        /**
+         * Discs the exchanger can give: all but the yellow circle (Wiki: "can never be obtained").
+         */
+        public val OBTAINABLE: List<Disc> by lazy {
+            DISCS.filter { it.obj.id != EogObjs.disc("yellow", "circle").id }
+        }
 
         /** Brimstail's random discs: no circles and no red ones (Wiki). */
         private val BRIMSTAIL_DISCS: List<Disc> by lazy {
             DISCS.filter { it.obj.id !in EogObjs.circles && it.obj.id !in EogObjs.reds }
         }
 
-        /** [left] points in the largest obtainable discs (a red circle is worth 1, so it always fits). */
+        /**
+         * [left] points in the largest obtainable discs (a red circle is worth 1, so it always
+         * fits).
+         */
         public fun change(left: Int): List<Disc> {
             val out = mutableListOf<Disc>()
             var rest = left
@@ -710,9 +919,11 @@ public class Disc(public val obj: ObjType, public val value: Int)
 
 public object EogNpcs : NpcReferences() {
     public val brimstail: NpcType = find("gnome_brimstail_1op")
-    public val brimstails: List<NpcType> = listOf(find("gnome_brimstail_1op"), find("gnome_brimstail_2op"))
+    public val brimstails: List<NpcType> =
+        listOf(find("gnome_brimstail_1op"), find("gnome_brimstail_2op"))
     public val hazelmere: NpcType = find("grandtree_hazelmere")
-    public val kings: List<NpcType> = listOf(find("grandtree_narnode_1op"), find("grandtree_narnode_2ops"))
+    public val kings: List<NpcType> =
+        listOf(find("grandtree_narnode_1op"), find("grandtree_narnode_2ops"))
     public val glouphrie: NpcType = find("gnome_glouphrie")
     public val oaknock: NpcType = find("gnome_oaknock")
     public val healthorg: NpcType = find("eyeglo_king_healthorg")
@@ -755,13 +966,19 @@ public object EogObjs : ObjReferences() {
 
     private val discs: Map<String, ObjType> =
         listOf("red", "orange", "yellow", "green", "blue", "indigo", "violet")
-            .flatMap { c -> listOf("circle", "triangle", "square", "pentagon").map { s -> "${c}_$s" } }
+            .flatMap { c ->
+                listOf("circle", "triangle", "square", "pentagon").map { s -> "${c}_$s" }
+            }
             .associateWith { find("eyeglo_$it") }
 
     public fun disc(colour: String, shape: String): ObjType = discs.getValue("${colour}_$shape")
 
-    public val circles: Set<Int> by lazy { discs.filterKeys { it.endsWith("_circle") }.values.map { it.id }.toSet() }
-    public val reds: Set<Int> by lazy { discs.filterKeys { it.startsWith("red_") }.values.map { it.id }.toSet() }
+    public val circles: Set<Int> by lazy {
+        discs.filterKeys { it.endsWith("_circle") }.values.map { it.id }.toSet()
+    }
+    public val reds: Set<Int> by lazy {
+        discs.filterKeys { it.startsWith("red_") }.values.map { it.id }.toSet()
+    }
 }
 
 public object EogVarbits : VarBitReferences() {
