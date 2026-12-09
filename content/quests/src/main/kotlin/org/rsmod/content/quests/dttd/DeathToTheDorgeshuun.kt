@@ -1158,18 +1158,15 @@ constructor(
                             "If the player's hands are free:" to { handsFree },
                         ),
                     options = mapOf("Yes." to { ready = true }),
-                    actions =
-                        mapOf(
-                            "You lay Zanik's corpse in front of Juna." to {
-                                if (invTotal(inv, DttdObjs.dead_zanik) > 0) {
-                                    invDel(inv, DttdObjs.dead_zanik, 1)
-                                    setState(JUNA_TEARS)
-                                }
-                            }
-                        ),
                 )
             if (state == ZANIK_KILLED) {
                 runQuestSection(null, dialogue, "Talking to Juna about Zanik's fate", hooks, speakers = junaSpeaker)
+                // The section always shows "You lay Zanik's corpse in front of Juna." (a box, so no
+                // action hook fires on it: CI 48326110336 kept the body at state 6).
+                if (invTotal(inv, DttdObjs.dead_zanik) > 0) {
+                    invDel(inv, DttdObjs.dead_zanik, 1)
+                    setState(JUNA_TEARS)
+                }
             } else {
                 runQuestSection(null, dialogue, "Talking to Juna before collecting the tears", hooks, speakers = junaSpeaker)
                 // The section ends on "Are you ready?" and a bare "above": her Yes/No menu.
