@@ -1,14 +1,11 @@
 package org.rsmod.content.quests.playthrough
 
-import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.map.CoordGrid
-import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Lunar Diplomacy's logging race (LunarTreesTrial): the Ethereal Perceptive hands an axeless player
@@ -17,16 +14,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class LunarTreesPlaythroughTest {
-    class DreamScript @Inject constructor(private val hooks: LunarHooks) : PluginScript() {
-        override fun ScriptContext.startup() {
-            with(hooks) { bindScenes(LD) }
-        }
-    }
 
     @Test
     fun GameTestState.`chop and deposit twenty logs before the Ethereal Perceptive`() =
         runPlaythrough(
-            playthrough(LD, DreamScript::class) {
+            playthrough(LD, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -65,7 +57,7 @@ class LunarTreesPlaythroughTest {
         )
 
     private companion object {
-        val LD = miniquest("Lunar Diplomacy", "lunar_quest_main", 190)
+        val LD = LunarDreamTestScript.LD
         val WAKE = CoordGrid(2073, 3911, 0)
         val PERCEPTIVE = CoordGrid(1765, 5112, 2)
         val STAND = CoordGrid(1764, 5111, 2)

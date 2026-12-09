@@ -1,14 +1,11 @@
 package org.rsmod.content.quests.playthrough
 
-import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.map.CoordGrid
-import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Lunar Diplomacy's Numbers trial (LunarNumbersTrial, bound through [LunarHooks]): the spring
@@ -18,16 +15,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class LunarNumbersPlaythroughTest {
-    class NumbersScript @Inject constructor(private val hooks: LunarHooks) : PluginScript() {
-        override fun ScriptContext.startup() {
-            with(hooks) { bindScenes(LD) }
-        }
-    }
 
     @Test
     fun GameTestState.`six number sequences finish the Numerator's trial`() =
         runPlaythrough(
-            playthrough(LD, NumbersScript::class) {
+            playthrough(LD, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -101,7 +93,7 @@ class LunarNumbersPlaythroughTest {
     }
 
     private companion object {
-        val LD = miniquest("Lunar Diplomacy", "lunar_quest_main", 190)
+        val LD = LunarDreamTestScript.LD
         val WAKE = CoordGrid(2073, 3911, 0)
         const val NUMERATOR = "lunar_moon_dream_numbers_game_man"
         val NUMERATOR_AT = CoordGrid(1786, 5066, 2)

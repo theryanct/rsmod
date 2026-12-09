@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -8,11 +7,8 @@ import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.player.events.PlayEmote
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
-import org.rsmod.events.EventBus
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
-import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Lunar Diplomacy's Mimic trial (LunarMimicTrial through [LunarHooks]): talk the Ethereal Mimic
@@ -22,21 +18,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class LunarMimicPlaythroughTest {
-    class MimicScript @Inject constructor(private val hooks: LunarHooks, eventBus: EventBus) :
-        PluginScript() {
-        init {
-            bus = eventBus
-        }
-
-        override fun ScriptContext.startup() {
-            with(hooks) { bindScenes(LD) }
-        }
-    }
 
     @Test
     fun GameTestState.`copy the mimic's five emotes and go back to the centre`() =
         runPlaythrough(
-            playthrough(LD, MimicScript::class) {
+            playthrough(LD, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -96,13 +82,12 @@ class LunarMimicPlaythroughTest {
     }
 
     private fun PlaythroughBuilder.emote(name: String, seq: SeqType) {
-        server("emote $name") { player -> bus.publish(PlayEmote(player, seq)) }
+        server("emote $name") { player -> LunarDreamTestScript.bus.publish(PlayEmote(player, seq)) }
     }
 
     private companion object {
-        lateinit var bus: EventBus
 
-        val LD = miniquest("Lunar Diplomacy", "lunar_quest_main", 190)
+        val LD = LunarDreamTestScript.LD
         const val MIMIC = "lunar_moon_dream_music_game_man"
         val WAKE = CoordGrid(2073, 3911, 0)
         val HOME = CoordGrid(1770, 5070, 2)
