@@ -201,6 +201,8 @@ constructor(
         commitOnClose({ if (go) toArchive() }) { section(npc, archeioPage, "Standard dialogue", hooks) }
     }
 
+    // istoria.dialogue: the transcript marks "Goodbye." {{tact|above}}, but in-game it ends the chat
+    // (the loop back to her menu was a bug): those options are `action end`.
     private suspend fun ProtectedAccess.talkIstoria(npc: Npc, title: String) {
         var leave = false
         val hooks = SimpleQuestHooks(options = mapOf("Yes please." to { leave = true }))

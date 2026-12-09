@@ -7,7 +7,7 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
@@ -165,8 +165,8 @@ constructor(
             runQuestSection(npc, dialogue, "Before starting the quest", speakers = speakers)
             return
         }
-        // Wiki requirement: 20 Crafting (not at the start) to repair the golem with soft clay.
-        if (player.statBase(stats.crafting) < CRAFTING_NEEDED) {
+        // Wiki requirement: 20 Crafting (boostable, not at the start) to repair it with soft clay.
+        if (player.craftingLvl < CRAFTING_NEEDED) {
             mes("You need a Crafting level of $CRAFTING_NEEDED to repair the golem.") // Authored (not Wiki).
             return
         }
