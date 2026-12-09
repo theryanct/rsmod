@@ -49,12 +49,17 @@ class DorgeshuunSpecialFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val npc = setUp(state, dttdDone = true)
             val hpBefore = npc.hitpoints
+            // Pin the damage roll (a guaranteed hit can still roll 0): no accuracy roll is made
+            // for an unsuspecting target, so the spec's first roll is the damage.
+            repeat(8) { random.next = PINNED_DAMAGE }
             player.opNpc2(npc)
             advanceUntil({ npc.hitpoints < hpBefore }, timeoutTicks = 10) {
                 "Backstab never hit (hp ${npc.hitpoints}/$hpBefore, energy ${energy(state)})"
             }
+            random.clearQueued()
+            assertEquals(hpBefore - PINNED_DAMAGE, npc.hitpoints, "the pinned damage")
             assertEquals(250, energy(state), "100% -> 25%")
-            assertTrue(npc.defenceLvl < DEFENCE, "Defence drained by the damage (${npc.defenceLvl})")
+            assertEquals(DEFENCE - PINNED_DAMAGE, npc.defenceLvl, "Defence drained by the damage")
         }
     }
 
@@ -128,6 +133,7 @@ class DorgeshuunSpecialFightTest {
     private companion object {
         val SPOT = CoordGrid(6400, 6400)
         const val DEFENCE = 500
+        const val PINNED_DAMAGE = 5
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> = Class.forName(name).kotlin as KClass<out PluginScript>
