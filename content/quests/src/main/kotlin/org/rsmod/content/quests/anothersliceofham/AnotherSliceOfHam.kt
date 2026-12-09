@@ -5,6 +5,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -24,7 +25,6 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.isQuestComplete
-import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -36,7 +36,6 @@ import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
-import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -64,7 +63,6 @@ class AnotherSliceOfHam
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
@@ -117,8 +115,9 @@ constructor(
         for (artefact in ARTEFACTS) {
             onOpLocU(artefact.hotspot, AsohObjs.trowel) { dig(artefact) }
             onOpLocU(AsohLocs.specimen_table, artefact.dirty) { clean(artefact) }
-            onHeldOpLabel(objTypes, artefact.dirty, "Drop") { drop(artefact, artefact.dirty) }
-            onHeldOpLabel(objTypes, artefact.clean, "Drop") { drop(artefact, artefact.clean) }
+            // The artefacts' iop list is empty in the cache (Drop is the client's default op 5).
+            onOpHeld5(artefact.dirty) { drop(artefact, artefact.dirty) }
+            onOpHeld5(artefact.clean) { drop(artefact, artefact.clean) }
         }
     }
 
