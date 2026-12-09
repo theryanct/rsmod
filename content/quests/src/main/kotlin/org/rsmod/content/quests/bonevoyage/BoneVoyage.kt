@@ -367,7 +367,9 @@ constructor(
         runQuestSection(npc, dialogue, "Talking to Longbow Ben", hooks, speakers)
         if (!cursed) return
         val jack = npc.coords.let { c -> npcList.firstOrNull { it.type.id == BvNpcs.jack.id && it.coords.chebyshevDistance(c) <= 6 } }
-        runQuestBranch(jack ?: npc, dialogue, "Talking to Jack Seagull", CURSED, jackHooks(), speakers)
+        // The branch starts past the option itself, so its hook doesn't run: the stage moves here.
+        if (state == JACK) setState(NAVIGATORS)
+        runQuestBranch(jack ?: npc, dialogue, "Talking to Jack Seagull", CURSED, speakers = speakers)
     }
 
     private fun ProtectedAccess.jackHooks(): SimpleQuestHooks =
