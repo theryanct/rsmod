@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import java.io.File
 import java.security.MessageDigest
 import kotlin.reflect.KClass
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
@@ -151,6 +152,12 @@ internal object SpecPlayer {
         val start = PlaythroughBuilder().apply {
             stageRequirements(this, spec, rows)
             stagePins(this, spec, rows)
+            // Ryan's NotedDrops (default on) drops a note of the bead, which no carries guard counts
+            // (CI 48401648481: cert_black_bead): a drop source needs the item itself.
+            if (spec.itemSources.values.any { it.kind == "drop" }) {
+                server("noted drops off") { it.setFeature(org.rsmod.api.player.features.Feature.NotedDrops, false) }
+                rows += Row("setup", "-", "feature", "NotedDrops off: a drop source must drop the item, not its note")
+            }
             snapshot("start", rewardStats(spec), rewardObjs(spec))
         }.steps
         standIns(spec, steps, rows)
