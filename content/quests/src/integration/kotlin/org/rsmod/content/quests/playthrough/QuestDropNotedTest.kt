@@ -36,9 +36,10 @@ class QuestDropNotedTest {
     @Test
     fun `quest drop table loads its exempt rows only`() {
         val names = QuestDropItems.names
-        for (n in BEADS + listOf("cadavaberries", "potlid")) assertTrue(n in names, "$n not exempt: $names")
+        for (n in BEADS + listOf("grim_turnip", "potlid")) assertTrue(n in names, "$n not exempt: $names")
         assertFalse("arctic_pine_log" in names)
         assertFalse("death_talisman" in names)
+        assertFalse("cadavaberries" in names)
     }
 
     private companion object {
