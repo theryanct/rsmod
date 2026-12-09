@@ -34,6 +34,11 @@ class Playthrough(
     val strictStart: CoordGrid? = null,
     /** Strict mode: quest-only areas a walk may teleport into / out of ([PlaythroughBuilder.strictTeleportArea]). */
     val strictTeleports: List<StrictTeleportArea> = emptyList(),
+    /**
+     * Opt-in real combat ([PlaythroughBuilder.combat]): PvN/NvP combat, retaliation, weapon styles and
+     * the special-attack modules ([CombatScripts]), so a playthrough fights and uses real specs.
+     */
+    val combat: Boolean = false,
 )
 
 /**
@@ -63,7 +68,7 @@ fun playthrough(
     val builder = PlaythroughBuilder().apply(block)
     return Playthrough(
         quest, scripts.toList(), builder.steps.toList(), builder.loginRelocations.toList(), builder.strictStart,
-        builder.strictTeleports.toList(),
+        builder.strictTeleports.toList(), builder.combat,
     )
 }
 
@@ -749,6 +754,9 @@ class PlaythroughBuilder {
 
     /** Strict mode: the start tile (see [Playthrough.strictStart]). */
     var strictStart: CoordGrid? = null
+
+    /** Real combat for this playthrough (see [Playthrough.combat]); `combat = true` in the block. */
+    var combat: Boolean = false
 
     internal val strictTeleports = mutableListOf<StrictTeleportArea>()
 

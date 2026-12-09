@@ -205,6 +205,10 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
                 script.qualifiedName.orEmpty().startsWith("org.rsmod.content.skills.magic.") ||
                     script.java.constructors.any { c -> c.parameterTypes.any { it.name == "org.rsmod.api.spells.MagicSpellRegistry" } }
             }
+        if (playthrough.combat) {
+            play(CombatScripts.scripts, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES))
+            return
+        }
         play(emptyList(), if (magic) StrictScripts.childModule(all = false) else null)
         return
     }
