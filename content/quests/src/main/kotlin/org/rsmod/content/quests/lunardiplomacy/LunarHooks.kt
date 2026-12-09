@@ -401,7 +401,7 @@ constructor(
 
         val CENTRE = CoordGrid(1760, 5088, 2)
         val DREAM_ARRIVAL = CoordGrid(1761, 5085, 2) // Authored: beside the Being.
-        val LUNAR_WAKE = CoordGrid(2073, 3911, 0) // Authored: beside the Moonclan brazier.
+        val LUNAR_WAKE = CoordGrid(2074, 3911, 0) // Authored: beside the Moonclan brazier.
     }
 }
 

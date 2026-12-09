@@ -81,7 +81,7 @@ class LunarDreamPlaythroughTest {
     private companion object {
         val LD = miniquest("Lunar Diplomacy", "lunar_quest_main", 190)
         val BRAZIER = CoordGrid(2072, 3911, 0)
-        val WAKE = CoordGrid(2073, 3911, 0)
+        val WAKE = CoordGrid(2074, 3911, 0)
         val BEING = CoordGrid(1761, 5088, 2)
         val PLINTH = CoordGrid(1759, 5087, 2)
         val GEAR =
