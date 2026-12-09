@@ -7,11 +7,11 @@ package org.rsmod.content.quests.playthrough
  * trigger (a talk/interact that fires the hook) runs first; a `kotlin:` edge has no trigger,
  * so its driver plays all of it. No driver = gap `no_driver`.
  */
-fun interface HookDriver {
+internal fun interface HookDriver {
     fun PlaythroughBuilder.drive(edge: SpecPlan.Edge)
 }
 
-object HookDrivers {
+internal object HookDrivers {
     private val drivers = HashMap<Pair<String, String>, HookDriver>()
 
     /** [hook] is the hook name (`hook:<name>`) or the `kotlin:<name>` transition's name. */
