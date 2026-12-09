@@ -163,7 +163,7 @@ class FairytaleIIPlaythroughTest {
     @Test
     fun GameTestState.`fairytale ii certificate on a zanaris cow and sheep`() =
         runPlaythrough(
-            playthrough(FAIRYTALE_II, FairytaleII::class) {
+            playthrough(FAIRYTALE_II, *SCRIPTS) {
                 forceState(30)
                 give("fairytale2_nuffs_certificate")
                 useOnNpc("fairytale2_nuffs_certificate", "fairy_cow")
