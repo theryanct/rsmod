@@ -332,5 +332,6 @@ private fun PlaythroughBuilder.hop(from: CoordGrid, to: CoordGrid) {
         // A follower walks: give her a moment each leg so she keeps up (CI 48125243199: Zanik was
         // left behind at 3236,3231 and the next long jump sent her back to the cellar).
         idle(2)
+        expectNotHeard("Zanik has gone back to the Lumbridge Castle cellar.") // bisect (CI 48215379087): which leg
     }
 }

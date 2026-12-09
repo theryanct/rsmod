@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.dttd
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import kotlin.random.Random
@@ -489,6 +490,8 @@ constructor(
     // transient: only compares consecutive samples; a relog starts a fresh comparison.
     private val lastSeen = WeakHashMap<Player, Pair<CoordGrid, Int>>()
 
+    private val logger = InlineLogger()
+
     private suspend fun ProtectedAccess.tourTick() {
         if (!wantsZanik(player) || zanik(player) == null) {
             lastSeen.remove(player)
@@ -501,6 +504,7 @@ constructor(
         // many ticks old: allow the ground a runner covers in that time (CI 48209147878: the
         // goblin-watch chat held the timer while the player crossed to the shop, 38 tiles).
         if (before != null && teleported(before.first, here, mapClock - before.second)) {
+            logger.info { "DttD tour: teleport seen ${before.first} -> $here in ${mapClock - before.second} ticks; Zanik home" }
             // Wiki walkthrough: "any teleports will make her return to the basement below the cook".
             sendZanikToCellar()
             mes("Zanik has gone back to the Lumbridge Castle cellar.") // Authored (not Wiki).
