@@ -1,0 +1,58 @@
+# Generated from the OSRS Wiki page "Transcript:Mistag" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Mistag	Hello, friend?
+1	select	Select an Option
+1	option	Can I sell you some ore?
+2	line	Player	Can I sell you some ore?
+2	cond	If the player has no unnoted iron or silver ore in their inventory:
+3	line	Mistag	Certainly. I will buy any iron or silver ore you mine. Speak to me again when you have some.
+3	action	end
+2	cond	If the player has unnoted iron or silver ore in their inventory:
+3	line	Mistag	I will give you [X] gold pieces for the ore you are carrying.
+3	select	Select an option
+3	option	Okay
+4	line	Player	Okay.
+4	action	end
+3	option	No
+4	line	Player	No.
+4	action	end
+1	option	Why do the Dorgeshuun live underground?
+2	line	Player	Why do the Dorgeshuun live underground?
+2	line	Mistag	Our ancient legends say that goblins were created by an evil god in order to fight in a huge war. This god sent the Dorgeshuun tribe to fight a battle where all would die.
+2	line	Mistag	But our ancestors escaped by hiding in a deep hole in the ground where our god could not find us. Eventually an earthquake sealed the hole and they were forever safe.
+2	select	Select an option
+2	option	The war is over now, so you can return to the surface.
+3	line	Player	The war is over now, so you can return to the surface.
+3	line	Mistag	Even if the gods are no longer at war, I find it hard to believe that a tribe of peaceful goblins would be safe above. I have heard of humans coming down into the caves to slaughter our people!
+3	line	Mistag	But even if we could return, we would not want to. We are adapted to living underground, and we have built a home for ourselves that we do not want to leave.
+3	action	end
+2	option	What was the name of your god?
+3	line	Player	What was the name of your god?
+3	line	Mistag	Our ancestors did not speak his name, thinking that to do so would attract his attention. His name has been unspoken for so long that it is now entirely forgotten.
+3	line	Mistag	That is for the best. We have survived perfectly well without gods, and we do not want a return to the old ways.
+3	action	end
+1	option	What happened to your arm?
+2	line	Player	What happened to your arm?
+2	line	Mistag	I lost it in a mining accident a few years ago.
+2	line	Mistag	This area is very unstable. That's why we put markers on the wall showing the safest path.
+2	action	end
+1	option	Can you show me the way out of the mines?
+2	line	Player	Can you show me the way out of the mines?
+2	line	Mistag	Certainly. Come back soon!
+2	box	Mistag shows you the way through the tunnels.
+2	action	end
+1	option	Can you show me the way to the water mill cellar?
+2	line	Player	Can you show me the way to the water mill cellar?
+2	line	Mistag	Certainly. Come back soon!
+2	box	Mistag shows you the way through the tunnels.
+2	action	end
+0	section	Using the brooch on him
+1	line	Player	Is this your brooch?
+1	line	Mistag	Yes! I thought I'd lost it. Thank you.
+1	line	Mistag	Have one of these helmets. It will be useful if you want to work in the mine.
+1	action	
+1	action	end
+0	section	Using a brooch on him again
+1	line	Player	Is this your brooch?
+1	line	Mistag	You returned my brooch earlier.
+1	action	end

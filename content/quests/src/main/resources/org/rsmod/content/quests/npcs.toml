@@ -3176,6 +3176,12 @@ coords = '0_45_51_51_21'
 npc = 'master_crafter_3'
 coords = '0_45_51_52_23'
 
+# Death to the Dorgeshuun: Zanik in the Lumbridge castle cellar (multinpc on dttd_zanik_in_cellar;
+# Quest Helper 3212,9620).
+[[spawn]]
+npc = 'dttd_zanik_cellar'
+coords = '0_50_150_12_20'
+
 # Desert Treasure I: Asgarnia Smith on the Bedabin road (QH 3177,3043; multinpc on dt2).
 [[spawn]]
 npc = 'fourdiamonds_indiana'

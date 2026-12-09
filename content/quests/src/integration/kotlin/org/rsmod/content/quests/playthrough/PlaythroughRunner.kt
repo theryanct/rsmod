@@ -1246,6 +1246,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
             is PlaythroughStep.TimedRun,
+            is PlaythroughStep.WorldNpc,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
         }
@@ -1302,6 +1303,7 @@ class PlaythroughRunner(
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
+            is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
             is PlaythroughStep.Idle -> {
                 // Keep the game messages an idle step sees (a background action's own, e.g. a
                 // chop loop) for later failure messages: they only live one tick.
@@ -1495,7 +1497,7 @@ class PlaythroughRunner(
         val type = deps.varBitTypes.types[id] ?: fail("no varbit type '${step.varbit}'")
         val actual = player.vars[type]
         if (actual != step.value) {
-            fail("expected varbit ${step.varbit} = ${step.value}, found $actual")
+            fail("expected varbit ${step.varbit} = ${step.value}, found $actual; at ${player.coords}; recent messages: ${recentMessages.toList()}")
         }
     }
 
@@ -2222,7 +2224,14 @@ class PlaythroughRunner(
 
     private fun expectNpc(step: PlaythroughStep.ExpectNpc) {
         val found = spawnedNear(step.npc, step.near, step.radius)
-        if (step.present && found == null) fail("no live ${step.npc} within ${step.radius} of ${step.near}")
+        if (step.present && found == null) {
+            // What IS around (a follower that went missing after a relog, CI 48104549006 step 77).
+            val around =
+                deps.npcList
+                    .filter { it.coords.level == player.coords.level && it.coords.chebyshevDistance(player.coords) <= 16 }
+                    .joinToString { "${it.type.internalName}@${it.coords}" }
+            fail("no live ${step.npc} within ${step.radius} of ${step.near}; player ${player.coords}, npcs within 16: [$around]; recent messages: ${recentMessages.toList()}")
+        }
         if (!step.present && found != null) fail("${describe(found)} is still near ${step.near}")
     }
 
@@ -3002,6 +3011,13 @@ class PlaythroughRunner(
      * [scripted]: the quest spawns it; staged at [at] / next to the player, unchecked. [lenient]
      * (dialogue walks): staged with a WARN instead of failing.
      */
+    /** Spawns [step]'s world npc without moving the player (npcFor approaches it: a jump scripts see). */
+    private fun stageWorldNpc(step: PlaythroughStep.WorldNpc) {
+        if (spawned[step.npc]?.takeIf { deps.npcList[it.slotId] === it } == null) {
+            spawned[step.npc] = spawnFor(step.npc, step.at, scripted = false, lenient = false)
+        }
+    }
+
     private fun npcFor(
         name: String,
         at: CoordGrid?,

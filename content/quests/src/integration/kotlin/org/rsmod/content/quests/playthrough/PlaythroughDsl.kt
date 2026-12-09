@@ -435,6 +435,12 @@ sealed class PlaythroughStep {
     }
 
     /** Asserts whether a live [npc] stands within [radius] of [near]. */
+    /** Stages [npc]'s real world spawn nearest [at] (only talked-to npcs are staged otherwise). */
+    class WorldNpc(val npc: String, val at: CoordGrid) : PlaythroughStep() {
+        override val desc: String
+            get() = "stage world $npc near $at"
+    }
+
     class ExpectNpc(val npc: String, val near: CoordGrid, val radius: Int, val present: Boolean) :
         PlaythroughStep() {
         override val desc: String
@@ -984,6 +990,11 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
     ) {
         steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes, options)
+    }
+
+    /** Stages [npc]'s real world spawn nearest [at], for scripts that look for npcs nearby. */
+    fun worldNpc(npc: String, at: CoordGrid) {
+        steps += PlaythroughStep.WorldNpc(npc, at)
     }
 
     fun expectNpc(npc: String, near: CoordGrid, radius: Int = 8, present: Boolean = true) {
