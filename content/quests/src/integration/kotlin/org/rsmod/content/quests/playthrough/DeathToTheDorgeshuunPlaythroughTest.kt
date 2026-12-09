@@ -321,7 +321,10 @@ class DeathToTheDorgeshuunPlaythroughTest {
 
 /** Short teleports from [from] to [to] (each under the quest's teleport check), ending on [to]. */
 private fun PlaythroughBuilder.hop(from: CoordGrid, to: CoordGrid) {
-    val steps = maxOf(kotlin.math.abs(to.x - from.x), kotlin.math.abs(to.z - from.z)) / 8 + 1
+    // Legs of 4 tiles, 2 ticks each: run speed (2 tiles a tick). The tour's teleport check samples on
+    // a timer that a dialogue holds, and then allows only what a runner covers in the gap; 8-tile legs
+    // outran that after the shop story (CI 48212371636 step 109: 46 tiles too fast, Zanik sent home).
+    val steps = (maxOf(kotlin.math.abs(to.x - from.x), kotlin.math.abs(to.z - from.z)) + 3) / 4
     for (i in 1..steps) {
         val x = from.x + (to.x - from.x) * i / steps
         val z = from.z + (to.z - from.z) * i / steps
