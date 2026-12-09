@@ -139,6 +139,15 @@ class Landmines(Tmp):
             r = self.lint(base + f'\n[item_sources]\nred_bead = {bad}\n')
             self.assertIn("item_source", self.rules(r), bad)
 
+    def test_specplayer_pins(self):
+        base = open(IMP, encoding="utf-8").read()
+        ok = base + '\n[specplayer.pins]\ndoricquest = { value = 1, reason = "x" }\n'
+        r = self.lint(ok)
+        self.assertNotIn("pin", self.rules(r))
+        self.assertNotIn("built_table", self.rules(r))
+        self.assertIn("pin", self.rules(self.lint(base + '\n[specplayer.pins]\ndoricquest = { value = 1, reason = "" }\n')))
+        self.assertIn("pin", self.rules(self.lint(base + '\n[specplayer.pins]\nimp = { value = 1, reason = "own state" }\n')))
+
     def test_built_quests(self):
         self.assertIn("built_quests", self.rules(self.lint(built_quests=set())))
         self.assertNotIn("built_quests", self.rules(self.lint()))
