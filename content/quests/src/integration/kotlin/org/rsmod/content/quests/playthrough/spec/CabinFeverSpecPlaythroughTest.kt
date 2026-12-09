@@ -192,7 +192,7 @@ class CabinFeverSpecPlaythroughTest {
             // Wiki unlock: Bill's lift. Travel from his ship at Mos Le'Harmless to Port Phasmatys,
             // then talk to him there for a lift back: you land on the island.
             standAt(HARMLESS_DECK, teleport = true)
-            npcOp("fever_harmless_port_ship_teach", "Travel", at = MOS_BILL)
+            npcOp("fever_harmless_port_ship_teach", "Travel", at = MOS_BILL, expectDialogue = false)
             expectNear(PORT_DECK, radius = 2, walkable = true)
             talk(
                 "fever_port_ship_teach",
@@ -212,7 +212,7 @@ class CabinFeverSpecPlaythroughTest {
     private fun PlaythroughBuilder.swingToEnemy() {
         locOp("fever_climbing_net", "Climb", near = OUR_NET, radius = 1)
         pinRandom(99)
-        useOnLoc("rope", "fever_sail1_hoistedl_climb", near = OUR_SAIL)
+        useOnLoc("rope", "fever_sail1_hoistedl_climb", near = OUR_SAIL, radius = 1)
         expectNear(CoordGrid(ENEMY_NET.x, ENEMY_NET.z, 2))
         locOp(
             "fever_climb_down_location",
@@ -224,7 +224,9 @@ class CabinFeverSpecPlaythroughTest {
     private fun PlaythroughBuilder.swingHome() {
         locOp("fever_climbing_net", "Climb", near = ENEMY_NET, radius = 1) // not ours, 7 tiles off
         pinRandom(99)
-        useOnLoc("rope", "fever_sail1_hoistedl_climb", near = ENEMY_SAIL)
+        // radius = 1: both ships' sails are fever_sail1_hoistedl_climb (ours 1816,4830, theirs 1821,4835); the
+        // wider pick ran back to ours and swung you across again (diag 48245386735: swing from 1817,4830).
+        useOnLoc("rope", "fever_sail1_hoistedl_climb", near = ENEMY_SAIL, radius = 1)
         expectNear(CoordGrid(OUR_NET.x, OUR_NET.z, 2))
         locOp("fever_climb_down_location", "Climb-down", near = CoordGrid(OUR_NET.x, OUR_NET.z, 2))
     }

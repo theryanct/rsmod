@@ -278,7 +278,7 @@ constructor(
     }
 
     // transient: when this player's hold was first emptied since the last refill (a relog
-    // forgets it, and the trip back from port refills anyway).
+    // restarts it in login(); the trip back from port refills anyway).
     private val emptiedAt = java.util.WeakHashMap<Player, Int>()
 
     private fun ProtectedAccess.refillPlunder() {
@@ -294,6 +294,10 @@ constructor(
      */
     private fun login(player: Player) {
         val state = player.questState(quest)
+        // The refill timer is transient but the looted flags are saved: a relog restarts the minute
+        // (without this a relog left the hold empty for good: the playthrough's automatic mid-relog).
+        val looted = listOf(FeverVarBits.chest, FeverVarBits.crate, FeverVarBits.barrel).any { player.vars[it] != 0 }
+        if (looted) emptiedAt[player] = player.currentMapClock
         if (state !in SABOTAGE until COMPLETE || !onBattleShips(player.coords)) return
         launcher.launchLenient(player) { spawnBattle(refill = false) }
     }
