@@ -17,7 +17,7 @@ import json, os, re, sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spawn_region_check import locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
+from spawn_region_check import INSTANCE_MAP_ALLOW, locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
 
 # `--members` generates the members-world spawns instead of the F2P ones (separate output file).
 MEMBERS_MODE = len(sys.argv) > 1 and sys.argv[1] == "--members"
@@ -187,7 +187,7 @@ for title, text in sorted(pages.items()):
         if is_f2p == MEMBERS_MODE:
             stats["other_world_type"] += 1; continue
         map_id = ints(kv.get("mapid"))
-        if map_id and map_id[0] >= 10000:
+        if map_id and map_id[0] >= 10000 and map_id[0] not in INSTANCE_MAP_ALLOW:
             stats["instance_map"] += 1; log.append((title, location, "instance mapID", kv.get("mapid"))); continue
         points = re.findall(r"x:\s*(\d+)(?:\.\d+)?\s*,\s*y:\s*(\d+)(?:\.\d+)?([^|]*)", clean)
         if not points: continue
@@ -223,6 +223,11 @@ for title, text in sorted(pages.items()):
                 # ...and the middle floor (Burntmeat's kitchen) 64 east / 32 north of plane 1.
                 elif map_id and map_id[0] == 22 and 2880 <= x < 2940 and 10080 <= z <= 10180:
                     x, z, pl = x - 64, z - 32, 1
+                # The Wiki's Kalphite Lair map (mapID 42): the Queen's chamber sits 288 west / 72 south
+                # of the real plane-0 tiles, the hive above 288 west of plane 2 (her pin 3186,9424 vs
+                # her map spawn 3474,9496; Quest Helper's hive cacti 3463,9482,2).
+                elif map_id and map_id[0] == 42 and 3150 <= x <= 3240 and 9400 <= z <= 9540:
+                    x, z, pl = (x + 288, z + 72, 0) if z < 9450 else (x + 288, z, 2)
                 mx, mz = x >> 6, z >> 6
                 if (mx, mz) in owned_squares:
                     stats["owned_square"] += 1; continue

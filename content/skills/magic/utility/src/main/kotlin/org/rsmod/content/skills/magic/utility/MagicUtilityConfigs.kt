@@ -39,6 +39,14 @@ internal object MagicUtilitySpells : ObjReferences() {
     val camelot_teleport = find("45_camelot_teleport")
     val ardougne_teleport = find("51_ardougne_teleport")
     val watchtower_teleport = find("58_watchtower_teleport")
+    val paddewwa_teleport = find("54_paddewwa_teleport")
+    val ghorrock_teleport = find("96_ghorrock_teleport")
+    val trollheim_teleport = find("61_trollheim_teleport")
+    val ape_atoll_teleport = find("64_ape_atoll_teleport")
+    val waterbirth_teleport = find("72_tele_waterbirth")
+    val waterbirth_group = find("73_tele_waterbirth_group")
+    val catherby_teleport = find("87_tele_catherby")
+    val catherby_group = find("88_tele_catherby_group")
     val low_alchemy = find("21_low_alchemy")
     val high_alchemy = find("55_high_alchemy")
     val superheat = find("43_superheat_item")
@@ -56,7 +64,9 @@ internal object MagicUtilitySpells : ObjReferences() {
 
 internal object MagicUtilityObjs : ObjReferences() {
     val coins = find("coins")
+    val wine_of_zamorak = find("wine_of_zamorak")
     val bones = find("bones")
+    val amulet_of_power = find("amulet_of_power")
     val banana = find("banana")
     val peach = find("peach") // Authored
     val coal = find("coal")

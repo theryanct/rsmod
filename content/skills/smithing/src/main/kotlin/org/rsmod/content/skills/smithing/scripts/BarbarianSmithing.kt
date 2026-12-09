@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.player.tools.hasTool
@@ -40,6 +42,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -138,6 +141,16 @@ constructor(
         invAdd(inv, product)
         statAdvance(stats.smithing, metal.xp * xpMods.get(player, stats.smithing))
         spam("You make ${name.withArticle()}.") // Authored (not Wiki)
+        // Kandarin Hard: "Smith an Adamant spear at Otto's Grotto." (Otto's anvil at 2502,3485,
+        // Quest Helper KandarinHard; authored bounds around the grotto).
+        val c = player.coords
+        if (product.id == BarbarianSmithObjs.adamant_spear.id && c.level == 0 && c.x in 2495..2510 && c.z in 3478..3495) {
+            diaries.complete(player, DiaryTask.KandarinAdamantSpear)
+        }
+        // Kandarin Elite: "Smith a Rune Hasta at Otto's Grotto." (the same grotto bounds).
+        if (product.id == BarbarianSmithObjs.rune_hasta.id && c.level == 0 && c.x in 2495..2510 && c.z in 3478..3495) {
+            diaries.complete(player, DiaryTask.KandarinRuneHasta)
+        }
         val lesson =
             if (product.id == metal.spear().id) BarbarianSmithVarBits.smith_spear
             else BarbarianSmithVarBits.smith_hasta

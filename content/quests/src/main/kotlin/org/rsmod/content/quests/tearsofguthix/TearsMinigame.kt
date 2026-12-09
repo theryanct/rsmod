@@ -1,11 +1,14 @@
 package org.rsmod.content.quests.tearsofguthix
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import java.time.LocalDate
 import java.time.ZoneOffset
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -51,6 +54,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * to hold (the collect animation still plays); Construction counts as unlocked; a logout in the
  * cave drinks the tears then and sends you back out at the next login.
  */
+@Singleton
 class TearsMinigame
 @Inject
 constructor(
@@ -59,10 +63,17 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val eventBus: EventBus,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) {
     private class Wall(val coords: CoordGrid, val stand: CoordGrid, val tears: LocInfo?, val left: Boolean)
 
-    private class Run(val exit: CoordGrid, var remaining: Int) {
+    private class Run(
+        val exit: CoordGrid,
+        var remaining: Int,
+        /** A quest's own collection (Death to the Dorgeshuun): no xp, no weekly lockout. */
+        val goal: Int = 0,
+        val onGoal: (suspend ProtectedAccess.() -> Unit)? = null,
+    ) {
         var tears = 0
         var wall = -1
         var stand: CoordGrid? = null
@@ -96,6 +107,35 @@ constructor(
     }
 
     fun isCollecting(player: Player): Boolean = player.uid.packed in runs
+
+    /** Collecting for a quest ([startQuestRun]) rather than the weekly game. */
+    fun isQuestRun(player: Player): Boolean = (runs[player.uid.packed]?.goal ?: 0) > 0
+
+    /**
+     * Into the cave for a quest's [goal] blue tears (Wiki, Death to the Dorgeshuun: "This provides
+     * no experience and does NOT count for your weekly Tears of Guthix game."). [onGoal] runs once
+     * the goal is reached, back by Juna.
+     */
+    fun startQuestRun(access: ProtectedAccess, goal: Int, onGoal: suspend ProtectedAccess.() -> Unit) {
+        val player = access.player
+        val walls = walls()
+        if (walls.isEmpty()) {
+            player.mes("The tears are not flowing right now.") // Authored: no walls found on the map.
+            return
+        }
+        val key = player.uid.packed
+        if (key in runs) return
+        // Authored: the Wiki gives the quest run no time limit; the countdown just shows the cap.
+        runs[key] = Run(player.coords, COUNTDOWN_MAX, goal, onGoal)
+        VarPlayerIntMapSetter.set(player, TogVarps.in_cave, 1)
+        VarPlayerIntMapSetter.set(player, TogVarBits.collecting, 1)
+        VarPlayerIntMapSetter.set(player, TogVarBits.tears, 0)
+        VarPlayerIntMapSetter.set(player, TogVarBits.countdown, COUNTDOWN_MAX)
+        access.ifOpenOverlay(TogInterfaces.sidepanel, components.toplevel_target_overlay_hud)
+        player.softTimer(TogTimers.collect, 1)
+        val entry = walls.minBy { it.stand.chebyshevDistance(player.coords) }
+        access.telejump(entry.stand)
+    }
 
     fun handsBusy(player: Player): Boolean =
         player.worn[Wearpos.RightHand.slot] != null || player.worn[Wearpos.LeftHand.slot] != null
@@ -139,7 +179,7 @@ constructor(
         access.anim(TogSeqs.drink)
         access.delay(2)
         access.telejump(run.exit)
-        player.togDrink(run.tears)
+        if (run.goal == 0) player.togDrink(run.tears) else VarPlayerIntMapSetter.set(player, TogVarBits.tears, 0)
     }
 
     private fun ProtectedAccess.togCollect(loc: BoundLocInfo) {
@@ -167,6 +207,10 @@ constructor(
                 GREEN -> run.tears = (run.tears - 1).coerceAtLeast(0)
             }
             VarPlayerIntMapSetter.set(this, TogVarBits.tears, run.tears.coerceAtMost(TEARS_MAX))
+            if (run.goal > 0 && run.tears >= run.goal) {
+                togReachGoal(run)
+                return
+            }
         } else {
             run.wall = -1
             run.stand = null
@@ -180,7 +224,7 @@ constructor(
     private fun Player.togFinish(run: Run) {
         togEndRun()
         VarPlayerIntMapSetter.set(this, TogVarps.in_cave, 0)
-        val tears = run.tears
+        val tears = if (run.goal == 0) run.tears else 0
         launcher.launchLenient(this) {
             anim(TogSeqs.drink)
             delay(2)
@@ -189,10 +233,22 @@ constructor(
         }
     }
 
+    @OptIn(InternalApi::class)
+    private fun Player.togReachGoal(run: Run) {
+        togEndRun()
+        VarPlayerIntMapSetter.set(this, TogVarps.in_cave, 0)
+        VarPlayerIntMapSetter.set(this, TogVarBits.tears, 0)
+        val onGoal = run.onGoal
+        launcher.launchLenient(this) {
+            telejump(run.exit)
+            onGoal?.invoke(this)
+        }
+    }
+
     private fun Player.togLogout() {
         val run = runs[uid.packed] ?: return
         togEndRun()
-        togDrink(run.tears)
+        if (run.goal == 0) togDrink(run.tears)
     }
 
     private fun Player.togEndRun() {
@@ -214,6 +270,8 @@ constructor(
     private fun Player.togDrink(tears: Int) {
         VarPlayerIntMapSetter.set(this, TogVarBits.tears, 0)
         if (tears <= 0) return
+        // Lumbridge & Draynor Hard: "Collect at least 100 Tears of Guthix in one visit."
+        if (tears >= LUMBRIDGE_HARD_TEARS) diaries.complete(this, DiaryTask.LumbTearsOfGuthix)
         val eligible =
             SKILL_ORDER.filter { (stat, _) ->
                 when (stat) {
@@ -237,6 +295,10 @@ constructor(
         nextMove = clock + STREAM_TICKS
         val order = walls.indices.shuffled()
         streams = IntArray(walls.size)
+        if (TearsMinigameTesting.allBlue) {
+            streams.fill(BLUE)
+            return
+        }
         for ((n, index) in order.withIndex()) {
             streams[index] =
                 when {
@@ -309,6 +371,7 @@ constructor(
         const val MAX_XP_PER_TEAR = 60.0
         /** `tog_tears_collected` is 9 bits, `tog_countdown` 10. */
         const val TEARS_MAX = 511
+        const val LUMBRIDGE_HARD_TEARS = 100
         const val COUNTDOWN_MAX = 1023
 
         /* The minigame's map area (Wiki map 3257,9517 level 2). */
@@ -352,4 +415,12 @@ constructor(
             )
         }
     }
+}
+
+/**
+ * Test-only: every wall runs blue (the streams' shuffle isn't the game random, so a playthrough
+ * can't pin it). False outside tests.
+ */
+public object TearsMinigameTesting {
+    @Volatile public var allBlue: Boolean = false
 }

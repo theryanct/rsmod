@@ -1,0 +1,62 @@
+# Torag the Corrupted (Barrows brother). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Crypts, tunnels and the chest are the "barrows" hook (content/bosses barrows/Barrows.kt); KC is
+# Barrows chests, not brother kills.
+key = "barrows_torag"
+index = 7
+display = "Torag the Corrupted"
+kc_key = "torag the corrupted"
+wiki_page = "Torag_the_Corrupted"
+hooks = ["barrows"]
+
+[npc]
+main = "barrows_torag"
+variants = []
+size = 1
+respawn_ticks = 0
+aggressive = true
+
+[stats.normal]
+hitpoints = 100
+attack = 100
+strength = 100
+defence = 100
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 72
+magic_bonus = -33
+ranged_bonus = -11
+def_stab = 221
+def_slash = 235
+def_crush = 222
+def_magic = 0
+def_light = 221
+def_standard = 221
+def_heavy = 221
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "basic"
+style = "melee_crush"
+max_hit = 23
+range = 1
+speed = 5
+impact_delay = 0
+
+[[specials]]
+name = "corruption"
+effect = "energy_drain"
+trigger = { on_attack_percent = 25 }   # Wiki: 25% per hit, -20% of current run energy; prayer does not stop it
+
+[specials.params]
+percent = 20
+
+[tips]
+lines = [
+  "Protect from Melee blocks his hammers, not his run-energy drain.",
+  "He is weak to Magic.",
+]

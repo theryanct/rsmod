@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -56,6 +57,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
+    private val rewardUpdates: QuestRewardUpdates,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(PrinceAliRescue::class.java, "prince_ali_rescue")
@@ -66,9 +68,9 @@ constructor(
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(PRINCE_ALI_RESCUE) {
             invAddOrDrop(objRepo, PrinceObjs.coins, REWARD_COINS)
+            with(rewardUpdates) { grantUpdate(PRINCE_ALI_RESCUE) } // 3 Nov 2026 reward update (shared with the login catch-up)
         }
         onNpcOpLabel(npcTypes, PrinceNpcs.hassan, "Talk-to") { talkHassan(it) }
-        onNpcOpLabel(npcTypes, PrinceNpcs.osman, "Talk-to") { talkOsman(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         for (handIn in listOf(PrinceObjs.bronze_bar, PrinceObjs.key_print)) {
             onOpNpcU(PrinceNpcs.osman, handIn) { talkOsman(it.npc) }
@@ -76,6 +78,8 @@ constructor(
         onNpcOpLabel(npcTypes, PrinceNpcs.leela, "Talk-to") { talkLeela(it) }
         // Tagged: while Dragon Slayer wants Ned (the boat), his wig stays offered for the rescue.
         with(QuestTalk) {
+            // Shared with Contact! (which registers its own Osman conversation).
+            default(npcTypes, PrinceNpcs.osman) { talkOsman(it) }
             default(npcTypes, PrinceNpcs.ned, PRINCE_ALI_RESCUE, wants = { state in STARTED until ESCAPED }) {
                 talkNed(it)
             }
@@ -534,7 +538,7 @@ constructor(
                 varp = { PrinceVarps.princequest },
                 complete = COMPLETE,
                 questPoints = 3,
-                rewards = listOf("700 coins"),
+                rewards = listOf("700 coins", "500 Smithing XP", "500 Crafting XP"),
                 scrollObj = { PrinceObjs.key },
             )
     }

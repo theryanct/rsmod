@@ -20,6 +20,17 @@ obstacle	gnome	5	climbing_tree	1	6.5	climb	human_reachforladder	2	2487,3420,0	-
 obstacle	gnome	6	obstical_net3	1	10	climb	human_reachforladder	2	*,3427,0	-
 obstacle	gnome	7	obstical_pipe3_1,obstical_pipe3_2	1	7.5	walk	human_crawling	7	*,3437,0	*,3430,0
 
+# Wilderness Agility Course (Wiki: 49 Agility for the obstacles; lap 571.4 xp = 12.5 + 20 x3 + 498.9 rocks bonus,
+# modelled as rocks 0 xp + 498.9 lap bonus; no marks of grace). Locs from the rev-237 map: pipe 3004,3938, ropeswing
+# 3005,3952, stepping stones 2997..3001,3960, log 2995..3001,3945, climbing rocks 2993..2995,3936. Landing tiles follow
+# the loc geometry (confirm in game). Not built: the 52 Agility entry gate check, failures, the dispenser.
+course	wilderness	Wilderness Agility Course	498.9	0	-
+obstacle	wilderness	1	obstical_pipe2	49	12.5	walk	human_crawling	7	3004,3950,0	3004,3937,0
+obstacle	wilderness	2	obstical_ropeswing2	49	20	walk	human_ropeswing_long	3	3005,3958,0	3005,3953,0
+obstacle	wilderness	3	steppingstone1	49	20	walk	human_steppingstonejump	6	2996,3960,0	3002,3960,0
+obstacle	wilderness	4	wilderness_log_balance1	49	20	walk	human_walk_logbalance	8	2994,3945,0	3002,3945,0
+obstacle	wilderness	5	wildclimbingrock	49	0	climb	human_reachforladder	2	*,3933,0	-
+
 course	draynor	Draynor Village Rooftop Course	0	4	3101,3279,3
 obstacle	draynor	1	rooftops_draynor_wallclimb	1	5	climb	human_reachforladder	2	3102,3279,3	-
 obstacle	draynor	2	rooftops_draynor_tightrope_1	1	8	walk	human_walk_logbalance	9	3090,3277,3	3099,3277,3
@@ -52,14 +63,14 @@ obstacle	varrock	7	rooftops_varrock_leapdown	30	4.5	walk	agility_shortcut_wall_j
 obstacle	varrock	8	rooftops_varrock_stepuproof	30	3.5	walk	agility_shortcut_wall_jump	2	3236,3410,3	-
 obstacle	varrock	9	rooftops_varrock_finish	30	143.7	climb	agility_shortcut_wall_jumpdown	2	3236,3417,0	-
 
-course	canifis	Canifis Rooftop Course	0	2	3500,3504,3
-obstacle	canifis	1	rooftops_canifis_start_tree	40	10	climb	human_reachforladder	2	3506,3492,3	-
-obstacle	canifis	2	rooftops_canifis_jump	40	8	walk	agility_shortcut_wall_jump	3	3502,3504,3	-
-obstacle	canifis	3	rooftops_canifis_jump_2	40	8	walk	agility_shortcut_wall_jump	3	3492,3504,3	-
+course	canifis	Canifis Rooftop Course	0	2	3500,3504,2
+obstacle	canifis	1	rooftops_canifis_start_tree	40	10	climb	human_reachforladder	2	3506,3492,2	-
+obstacle	canifis	2	rooftops_canifis_jump	40	8	walk	agility_shortcut_wall_jump	3	3502,3504,2	-
+obstacle	canifis	3	rooftops_canifis_jump_2	40	8	walk	agility_shortcut_wall_jump	3	3492,3504,2	-
 obstacle	canifis	4	rooftops_canifis_jump_5	40	10	walk	agility_shortcut_wall_jump	3	3479,3499,3	-
-obstacle	canifis	5	rooftops_canifis_jump_3	40	8	walk	agility_shortcut_wall_jump	3	3478,3486,3	-
+obstacle	canifis	5	rooftops_canifis_jump_3	40	8	walk	agility_shortcut_wall_jump	3	3478,3486,2	-
 obstacle	canifis	6	rooftops_canifis_polevault	40	10	walk	agility_shortcut_wall_jump2	5	3489,3476,3	-
-obstacle	canifis	7	rooftops_canifis_jump_4	40	11	walk	agility_shortcut_wall_jump	3	3510,3476,3	-
+obstacle	canifis	7	rooftops_canifis_jump_4	40	11	walk	agility_shortcut_wall_jump	3	3510,3476,2	-
 obstacle	canifis	8	rooftops_canifis_leapdown	40	175	climb	agility_shortcut_wall_jumpdown	2	3510,3485,0	-
 
 course	seers	Seers' Village Rooftop Course	0	4	2713,3493,2
@@ -129,8 +140,40 @@ obstacle	barbarian	4	balancing_ledge1	35	22	walk	human_walk_sidestepl	5	2532,354
 obstacle	barbarian	5	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2537,3553,0	2535,3553,0
 obstacle	barbarian	6	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2540,3553,0	2538,3553,0
 obstacle	barbarian	7	castlecrumbly1	35	13.7	walk	human_walk_crumbledwall	2	2543,3553,0	2541,3553,0
+
+# Ape Atoll Agility Course (Wiki "Ape Atoll Agility Course": level 48, 40/40/40/60/100/0 xp + a 300 lap bonus = 580;
+# no marks of grace). Locs from the cache map (maplocs.py, the 100_ilm_* placements); landings follow the Wiki's
+# course line (2755,2742 > 2753,2742 > 2752,2741 > 2747,2741 > 2742,2741 ... 2756,2731 ... 2770,2747) and need
+# in-game confirmation. A ninja (small/medium) or Kruk greegree must be worn (Agility.kt). A lap is Western Hard.
+course	apeatoll	Ape Atoll Agility Course	300	0	-
+obstacle	apeatoll	1	100_ilm_stepping_stone	48	40	walk	human_steppingstonejump	2	2753,2742,0	2755,2742,0
+obstacle	apeatoll	2	100_ilm_climbable_tree	48	40	climb	human_reachforladder	2	2752,2741,2	-
+obstacle	apeatoll	3	100_ilm_monkeybars_start	48	40	climb	human_monkeybars_walk	6	2747,2741,0	-
+obstacle	apeatoll	4	100_ilm_cliff_climb_1	48	60	climb	human_reachforladder	3	2742,2741,0	-
+obstacle	apeatoll	5	100_ilm_rope_swing	48	100	climb	human_ropeswing_long	4	2756,2731,0	-
+obstacle	apeatoll	6	100_ilm_agility_tree_base	48	0	climb	human_reachforladder	4	2770,2747,0	-
+
+# Shayzien Agility Course, basic tier (Wiki "Shayzien Agility Course": level 1, 153.5 xp a lap, the Gap's 106
+# includes the lap). Locs and planes from the cache map (maplocs.py, square 24_56; the Wiki obstacle pages' pins
+# agree). Landing tiles follow the cache decking (plane 3 top of the ladder, plane 2 platforms) and need in-game
+# confirmation. Marks of grace: the Wiki rate isn't cached here, so none yet (authored). The advanced tier shares
+# steps 1-3 and needs a crossbow + mith grapple: not built. A lap is Kourend & Kebos Easy task 10.
+course	shayzien	Shayzien Agility Course	0	0	-
+obstacle	shayzien	1	shayzien_agility_both_start_ladder	1	5.5	climb	human_reachforladder	2	1554,3632,3	-
+obstacle	shayzien	2	shayzien_agility_both_rope_climb	1	8	climb	human_monkeybars_walk	8	1537,3633,2	-
+obstacle	shayzien	3	shayzien_agility_both_rope_walk	1	9	walk	human_walk_logbalance	9	1528,3633,2	1537,3633,2
+obstacle	shayzien	4	shayzien_agility_low_bar_climb	1	7	climb	human_monkeybars_walk	5	1524,3644,3	-
+obstacle	shayzien	5	shayzien_agility_low_rope_walk_1	1	9	climb	human_walk_logbalance	14	1540,3644,2	-
+obstacle	shayzien	6	shayzien_agility_low_rope_walk_2	1	9	walk	human_walk_logbalance	12	1552,3644,2	1540,3644,2
+obstacle	shayzien	7	shayzien_agility_low_end_jump	1	106	climb	agility_shortcut_wall_jumpdown	2	1554,3639,0	-
 # Barbarian Outpost entrance pipe (2004Scape: 35 Agility from the north, 10 xp; squeezes 3 tiles, 2552,3561 <-> 3558).
 shortcut	agility_obstical_pipe_barbarian	35	10	human_doublepipesqueeze	3	2552,3561,0	2552,3558,0
+# Edgeville Dungeon obstacle pipe to the Varrock Sewers (Wiki: 51 Agility, 10 xp, 7 ticks either way; the 2-wide pipe locs cover 3150-3151 and 3153-3154,9906, so the far ends are 3149 and 3155).
+# Not built: the 1-6 damage when stuck.
+shortcut	varrock_dungeon_pipe_sc	51	10	human_doublepipesqueeze	7	3149,9906,0	3155,9906,0
+# Taverley Dungeon strange floor (Wiki: 80 Agility, 12.5 xp; the 1x1 holes at 2879,9813 between walls north and south,
+# so the jump is east-west, 2878 <-> 2880). Not built: the failure chance (Wiki 0-220/256 at 80) and its damage.
+shortcut	taverly_dungeon_floor_spikes_sc	80	12.5	human_jump_hurdle	3	2878,9813,0	2880,9813,0
 
 shortcut	fai_falador_castle_crumble_mid	5	0.5	human_jump_hurdle	2	2934,3355,0	2936,3355,0
 # Low-level shortcuts (wiki "Shortcuts" levels/xp; sides from the cache loc positions/orientation).
@@ -191,6 +234,10 @@ shortcut	tavelryshortcut	66	25	human_reachforladder	3	2943,3439,0	2946,3439,0
 # Diary-named shortcuts are normal shortcuts at their Wiki level (diaries are never a gate).
 # Troll Stronghold rocks (Wiki: 73, My Arm's Big Adventure): rocks at 2839 and 2843,3693.
 shortcut	diary_troll_climbingrocks	73	0	human_reachforladder	5	2838,3693,0	2844,3693,0	varbit:myarm>=320:My Arm's Big Adventure
+# Tree Gnome Stronghold rocks (Wiki "Rocks (Tree Gnome Stronghold)": 37, 0 xp, The Grand Tree; ids 16534/16535).
+# Cache map: rock_top 2487,3515 inside the Stronghold's north-east corner, rock_bottom 2489,3520 north of it (the
+# rockfalloff locs between); climbs land on the other rock's tile (confirm). The Grand Tree done = varp 160 (GnomeGliders).
+shortcut	gnome_stronghold_sc_rock_top,gnome_stronghold_sc_rock_bottom	37	0	human_reachforladder	4	2487,3515,0	2489,3520,0	varp:grandtree>=160:The Grand Tree
 # Goblin Village tight-gap (Wiki 14): locs at 2927,3522 / 2928,3521, squeezed diagonally (confirm).
 shortcut	burthorpe_diary_shortcut	14	0	railing_squeeze	3	2926,3523,0	2931,3518,0
 # Miscellania stepping stone (Wiki 55) at 2573,3861; the navigator locs mark 2573,3860 and 2574,3861 (confirm).
@@ -210,3 +257,42 @@ shortcut	ds2_corsair_shortcut_bottom,ds2_corsair_shortcut_top	30	2	human_reachfo
 shortcut	hosidiusquest_stone	18	0	human_steppingstonejump	3	1708,9800,0	1702,9800,0
 shortcut	hosidiusquest_rock	18	0	human_reachforladder	2	1689,9801,0	1687,9801,0
 shortcut	hosidiusquest_rock_snake	18	0	human_reachforladder	2	1686,9755,0	1688,9755,0
+# Dwarven Mine narrow crevice (Wiki "Shortcuts": 42 Agility, 0 xp; cracks at 3029,9806 / 3034,9806 join the mine's two arms).
+shortcut	dwarf_mines_sc_wall_crack	42	0	human_doublepipesqueeze	4	3028,9806,0	3035,9806,0
+# Zanaris jutting walls (Wiki "Jutting wall (Zanaris)": Squeeze-past, medium 46 at 2400,4403 / advanced 66 at
+# 2409,4401, 9.9 xp, Lost City). Lumbridge & Draynor Hard. Sides from the cache map's open path tiles (confirm in-game).
+shortcut	fairy_sc_juttingwall	46	9.9	railing_squeeze	3	2400,4402,0	2400,4404,0	varp:zanaris>=6:Lost City
+shortcut	fairy_sc_juttingwall	66	9.9	railing_squeeze	3	2409,4400,0	2409,4402,0	varp:zanaris>=6:Lost City
+# Ornate railings to the Salve bridge (Wiki "Shortcuts": 65 Agility, 0 xp; Morytania Hard). Wall locs: fence_1 on
+# 3424,3476's west edge, fence_2 on 3425,3484's south edge (rev-237 map); sides across each wall (confirm in game).
+# fence_1's own tile is solid bank (CI 48003631521): b is the first open tile of the walled path to the bridge.
+shortcut	morytania_railing_sc_fence_1	65	0	railing_squeeze	3	3423,3476,0	3427,3477,0
+shortcut	morytania_railing_sc_fence_2	65	0	railing_squeeze	3	3425,3483,0	3425,3484,0
+# Slayer Tower spikey chains (Wiki "Spikey chain (Slayer Tower)": medium 61 at 3422,3550 floor 0-1, advanced 71 at
+# 3447,3576 floor 1-2, 3 xp; falls not built). One loc pair; the side on the player's floor picks the row. Landing
+# tiles beside the chain (confirm in game). Morytania Hard: the advanced climb up.
+shortcut	slayertower_sc_chainbottom,slayertower_sc_chaintop	61	3	human_reachforladder	2	3422,3549,0	3422,3549,1
+shortcut	slayertower_sc_chainbottom,slayertower_sc_chaintop	71	3	human_reachforladder	2	3447,3575,1	3447,3575,2
+# Dorgesh-Kaan Agility Course, Agility route (Wiki "Dorgesh-Kaan Agility Course": 70 Agility, Death to the Dorgeshuun;
+# cable walk 25, cable swing 22, monkey bars 25, jutting wall 7.5, tunnel 7.5). Two-way: the parts loop runs it out and
+# back. Ends from the rev-237 map locs + the Wiki route map (confirm in game). Turgall, the parts, the pylons and the
+# delivery bonus are dorgesh/DorgeshCourse.kt. Not built: falls (and broken parts), teleports breaking parts, light source.
+shortcut	dorgesh_cablebalance_start	70	25	human_walk_logbalance	9	2721,5241,3	2721,5230,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_rope_swing	70	22	human_ropeswing_long	4	2728,5228,3	2737,5228,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2740,5225,3	2740,5214,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_rope_swing	70	22	human_ropeswing_long	4	2737,5215,3	2727,5215,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_cave_juttingwall	70	7.5	railing_squeeze	3	2721,5215,3	2721,5213,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_pipe_agility2	70	7.5	human_doublepipesqueeze	4	2721,5209,3	2721,5205,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_cablebalance_start	70	25	human_walk_logbalance	9	2720,5205,3	2720,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2718,5194,3	2707,5194,3	varbit:dttd_main>=13:Death to the Dorgeshuun
+# Rocks (Wilderness, Trollheim): Wiki 64 Agility, 0 xp, Troll Stronghold partial (Dad beaten, troll_quest 20+);
+# three steps 2949,3680 -> 2947,3678 into level 21 Wilderness, one way (Agility.ONE_WAY_LOCS). Sides from the cache map.
+shortcut	trollheim_wildy_climb_rocks	64	0	human_reachforladder	6	2950,3681,0	2946,3678,0	varp:troll_quest>=20:Troll Stronghold
+# Rocks (Tirannwn), the Arandar pass: Wiki 59 / 68 / 85 Agility (easy 2345,3301 / medium 2337,3289 / advanced
+# 2337,3254), 0 xp, Regicide done (regicide_quest 15, after Quest Helper's last step 14). All three share the
+# objects, so the row nearest the player applies. Sides from the cache map's open tiles beside top/bottom.
+shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	59	0	human_reachforladder	4	2346,3300,0	2344,3294,0	varp:regicide_quest>=15:Regicide
+shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	68	0	human_reachforladder	4	2338,3281,0	2338,3286,0	varp:regicide_quest>=15:Regicide
+shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	85	0	human_reachforladder	4	2332,3252,0	2338,3253,0	varp:regicide_quest>=15:Regicide
+# Dense essence mine boulder (Wiki "Boulder (dense essence mine)": 49 Agility, one-way back to the mine; sides: shortest-path's transport).
+shortcut	archeuus_runestone_shortcut_boulder	49	0	human_jump_hurdle	4	1776,3884,0	1776,3880,0

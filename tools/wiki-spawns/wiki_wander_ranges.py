@@ -32,6 +32,19 @@ MAX_RADIUS = 20
 DEFAULT_WANDER = 5
 # Wiki map radius disagrees with what OSRS/Ryan see; the hand value lives in StationaryNpcs.
 HAND_TITLES = {"Sawmill operator"}
+# Wiki radii our map can't hold (the npc wanders off a floor or onto water); value replaces the Wiki's.
+MAP_FIXES = {
+    # The Monastery's 1st floor is a 4-wide ring round an open courtyard: r=8 walked him into the
+    # air (Ryan 2026-12-06: floating, Talk-to unreachable). 1 keeps him on the ring.
+    "brother_jered": 1,
+    # Port Sarim pier: r=12 walked him onto the water-side deck tiles (fix/world-customs-wander).
+    "customs_officer": 2,
+    # Pier sweep (12-06): Talk-to npcs on a dock whose Wiki square (r 6-13) reaches off it; the
+    # spawn's 7x7 is mostly water (tools: water overlays 441/443/5 around the spawn).
+    "captain_shanks": 2,
+    "piscarilius_dockmaster": 2,
+    "zeah_dock_captain_janaway": 2,
+}
 # A pin on an animal's page marks where it spawns, not that it stands still (Badger, Morytania
 # spiders, Dog, enclosure sheep all roam in OSRS); monster pages likewise. Those pins are ambiguous.
 ROAMING_RACE = re.compile(
@@ -228,7 +241,7 @@ def main():
         if None in flat or len(flat) != 1:
             why = "shape without a radius" if None in flat else "spawns disagree " + str(sorted(flat))
             log.append((name, "ambiguous: " + why, where)); stats["ambiguous"] += 1; continue
-        value = flat.pop()
+        value = MAP_FIXES.get(name, flat.pop())
         if name in hand:
             log.append((name, f"hand-set wanderRange kept (Wiki {value})", where)); stats["hand"] += 1; continue
         current = npc[i][2] if npc[i][2] is not None else DEFAULT_WANDER

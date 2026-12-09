@@ -36,7 +36,7 @@ class AgilityLandingTilesTest {
             if (reason != null) {
                 allowed += "$row (allowlisted: $reason)"
             } else {
-                bad += row
+                bad += "$row; nearest walkable ${nearestWalkable(collision, coords)}"
             }
         }
         println("AGILITY LANDING TILES: checked $checked, skipped $skipped (* unresolved), ${bad.size} bad, ${allowed.size} allowlisted")
@@ -46,6 +46,23 @@ class AgilityLandingTilesTest {
         assertTrue(bad.isEmpty()) {
             "Agility landing / take-off tiles that are not walkable (${bad.size}):\n" + bad.joinToString("\n")
         }
+    }
+
+    /** The closest walkable tile within 4 (Chebyshev rings), so a bad tile can be fixed from the log. */
+    private fun nearestWalkable(
+        collision: org.rsmod.routefinder.collision.CollisionFlagMap,
+        tile: org.rsmod.map.CoordGrid,
+    ): String {
+        for (r in 1..4) {
+            for (dx in -r..r) {
+                for (dz in -r..r) {
+                    if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) != r) continue
+                    val c = tile.translate(dx, dz)
+                    if (AgilityCourseData.blockedFlags(collision, c) == null) return "${c.x},${c.z},${c.level}"
+                }
+            }
+        }
+        return "none within 4"
     }
 
     private companion object {

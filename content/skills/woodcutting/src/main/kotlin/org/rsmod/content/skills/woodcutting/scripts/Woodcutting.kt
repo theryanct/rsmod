@@ -7,13 +7,16 @@ import org.rsmod.api.config.locXpParam
 import org.rsmod.api.config.objParam
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.controllers
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
 import org.rsmod.api.config.refs.varcons
 import org.rsmod.api.controller.vars.intVarCon
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invFullForGathering
@@ -36,6 +39,7 @@ import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.content.skills.woodcutting.configs.HardwoodObjs
 import org.rsmod.content.skills.woodcutting.configs.TreeLocs
 import org.rsmod.content.skills.woodcutting.configs.WoodcuttingParams
 import org.rsmod.events.UnboundEvent
@@ -157,7 +161,7 @@ constructor(
 
         if (cutLogs) {
             val product = objTypes[type.treeLogs]
-            val xp = type.treeXp * xpMods.get(player, stats.woodcutting)
+            val xp = type.treeXp * xpMods.get(player, stats.woodcutting) * seersMapleBonus(tree, product.id)
             spam("You get some ${product.name.lowercase()}.")
             statAdvance(stats.woodcutting, xp)
             invAddGathered(product)
@@ -168,6 +172,48 @@ constructor(
             if (tree.id == TreeLocs.fai_varrock_dead_tree.id && c.x in 3285..3325 && c.z in 3485..3525) {
                 diaries.complete(player, DiaryTask.VarrockDyingTree)
             }
+            // Varrock Hard: "Chop some yew logs in Varrock and burn them at the top of the Varrock
+            // church." Part 0: yew logs chopped in Varrock (authored bounds: the city, the palace
+            // yews included); Firemaking sets part 1 on the church roof.
+            if (product.internalName == "yew_logs" && c.x in VARROCK_X && c.z in VARROCK_Z && c.level == 0) {
+                diaries.progressPart(player, DiaryTask.VarrockChurchYew, 0, parts = 2)
+            }
+            // Lumbridge & Draynor Elite: "Chop some magic logs at the Mage Training Arena." (its two
+            // magic trees, 3356,3311 and 3368,3311; authored bounds 3340-3385 x 3290-3330)
+            if (product.internalName == "magic_logs" && c.level == 0 && c.x in 3340..3385 && c.z in 3290..3330) {
+                diaries.complete(player, DiaryTask.LumbMagicLogsMta)
+            }
+            // Lumbridge & Draynor Medium: "Chop some willow logs in Draynor Village." (authored
+            // bounds: the village and its willows south of the bank, 3075-3110 x 3220-3290).
+            if (product.internalName == "willow_logs" && c.x in 3075..3110 && c.z in 3220..3290) {
+                diaries.complete(player, DiaryTask.LumbDraynorWillow)
+            }
+            // Desert Medium: "Chop some Teak Logs near Uzer." (authored bounds around the ruins
+            // and their teak trees, 3460-3525 x 3060-3115).
+            if (product.internalName == "teak_logs" && c.x in 3460..3525 && c.z in 3060..3115) {
+                diaries.complete(player, DiaryTask.DesertUzerTeak)
+            }
+            apeTeakStep(product.id)
+            // Morytania Medium: "Obtain some Bark from a Hollow tree." (any hollow tree: bark only
+            // comes from them.)
+            if (product.internalName == "hollow_bark") diaries.complete(player, DiaryTask.MorytaniaHollowBark)
+            // Kourend & Kebos Medium: "Chop some Mahogany logs north of the Farming Guild." (the
+            // cache's two mahoganytree placements there, 1235,3772 and 1239,3769; authored margin).
+            if (product.internalName == "mahogany_logs" && c.x in 1225..1250 && c.z in 3760..3782) {
+                diaries.complete(player, DiaryTask.KourendMahogany)
+            }
+            // Kourend & Kebos Elite: "Chop some Redwood logs." (the Woodcutting Guild's redwoods)
+            if (product.internalName == "redwood_logs") diaries.complete(player, DiaryTask.KourendRedwood)
+            // Karamja Medium: "Cut a log from a teak tree." / "... a mahogany tree." (the Hardwood
+            // Grove or the Kharazi Jungle; authored bounds: Karamja, 2740-2970 x 2880-3230).
+            if (c.x in 2740..2970 && c.z in 2880..3230) {
+                if (product.id == HardwoodObjs.teak_logs.id) diaries.complete(player, DiaryTask.KaramjaTeak)
+                if (product.id == HardwoodObjs.mahogany_logs.id) diaries.complete(player, DiaryTask.KaramjaMahogany)
+            }
+            apeMahoganyStep(product.id)
+            resourceAreaMagicStep(product.id)
+            mosMahoganyStep(product.id)
+            seersYewStep(product.id)
             if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
                 objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
                 mes("A bird's nest falls out of the tree.")
@@ -218,6 +264,88 @@ constructor(
 
         // Keep the controller alive.
         resetDuration()
+    }
+
+    /**
+     * Wiki "Kandarin Diary" medium reward: "10% increased experience from cutting maple trees in
+     * Seers' Village" (once claimed). Authored bounds: the village's maples, 2720-2749 x 3465-3501.
+     */
+    /**
+     * Western Medium: "Chop and burn some teak logs on Ape Atoll." Step 1, teak logs cut on the
+     * island (Quest Helper WesternMedium's apeAtoll zone, 2687-2817 x 2686-2814; the cache map's
+     * teak trees at 2773-2776 x 2698-2700); burning teak there (Firemaking) completes it. OSRS's
+     * stage message is the chat line Quest Helper reads. Simplified: other tasks in between don't
+     * reset the progress (Wiki note).
+     */
+    private fun ProtectedAccess.apeTeakStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.teak_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
+        val task = DiaryTask.WesternApeTeak
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    /**
+     * Wilderness Elite: "Cut and burn some magic logs in the Resource Area." Step 1, magic logs
+     * cut in the Resource Area (3174-3196 x 3923-3945); Firemaking does step 2.
+     */
+    private fun ProtectedAccess.resourceAreaMagicStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.magic_logs.id || c.level != 0 || c.x !in 3174..3196 || c.z !in 3923..3945) return
+        val task = DiaryTask.WildernessMagicLogs
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    /**
+     * Morytania Hard: "Chop and burn some mahogany logs on Mos Le'Harmless." Step 1, mahogany cut on
+     * the island (Quest Helper MorytaniaHard's mos zone, 3642-3855 x 2924-3077, levels 0-1); burning
+     * mahogany there (Firemaking) completes it.
+     */
+    private fun ProtectedAccess.mosMahoganyStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.mahogany_logs.id || c.level !in 0..1 || c.x !in 3642..3855 || c.z !in 2924..3077) return
+        val task = DiaryTask.MorytaniaMahogany
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    /**
+     * Western Hard: "Chop and burn some Mahogany logs on Ape Atoll." Step 1, mahogany cut on the
+     * island (Quest Helper WesternHard's apeAtoll zone, 2687-2817 x 2686-2814; its mahoganytree at
+     * 2718,2710); burning mahogany there (Firemaking) completes it.
+     */
+    private fun ProtectedAccess.apeMahoganyStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.mahogany_logs.id || c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
+        val task = DiaryTask.WesternApeMahogany
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 2)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    /**
+     * Kandarin Hard: "Create a Yew Longbow from scratch around Seers' Village." Step 1 of 3, yew
+     * logs cut in Seers' Village (Quest Helper KandarinHard's seers zone, 2682-2742 x 3455-3510);
+     * Fletching cuts (step 2) and strings (step 3) the bow there.
+     */
+    private fun ProtectedAccess.seersYewStep(logs: Int) {
+        val c = player.coords
+        if (logs != objs.yew_logs.id || c.level != 0 || c.x !in 2682..2742 || c.z !in 3455..3510) return
+        val task = DiaryTask.KandarinYewLongbow
+        if (diaries.isDone(player, task) || diaries.progressOf(player, task) and 1 != 0) return
+        diaries.progressPart(player, task, part = 0, parts = 3)
+        mes("Achievement Diary Stage Task - Current stage: 1.")
+    }
+
+    private fun ProtectedAccess.seersMapleBonus(tree: BoundLocInfo, logs: Int): Double {
+        if (logs != objs.maple_logs.id) return 1.0
+        val c = tree.coords
+        if (c.level != 0 || c.x !in 2715..2755 || c.z !in 3460..3506) return 1.0
+        return if (diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Medium)) 1.1 else 1.0
     }
 
     private fun treeSwingDespawnTick(tree: BoundLocInfo, type: UnpackedLocType) {
@@ -355,3 +483,7 @@ internal object WoodcuttingQueues : QueueReferences() {
 
 private const val RESUME_RETRIES = 10
 private const val NEST_DURATION = 200
+
+/** Varrock (Varrock Hard church-yew task: where the yew must be chopped; authored bounds). */
+private val VARROCK_X = 3175..3290
+private val VARROCK_Z = 3380..3510

@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.protect.interruptWeakQueues
 import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.events.EventBus
@@ -27,6 +28,8 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
                 "modals=${ui.modals.values} coroutineSuspended=${activeCoroutine?.isSuspended}"
         }
         ifClose(eventBus)
+        // Stops an auto-repeat loop after its current action, so the next click logs out.
+        interruptWeakQueues()
         val launched = protectedAccess.launch(this) {
             if (isBusy2 && mapClock > preventLogoutUntil) {
                 playerWalk(coords)

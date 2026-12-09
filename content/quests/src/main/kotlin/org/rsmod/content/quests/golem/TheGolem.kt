@@ -2,15 +2,19 @@ package org.rsmod.content.quests.golem
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.craftingLvl
+import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpHeldU
-import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -65,6 +69,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val xpMods: XpModifiers,
     private val random: GameRandom,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TheGolem::class.java, "the_golem") }
 
@@ -158,6 +163,11 @@ constructor(
     private suspend fun ProtectedAccess.useClay(npc: Npc) {
         if (state != STARTED) {
             runQuestSection(npc, dialogue, "Before starting the quest", speakers = speakers)
+            return
+        }
+        // Wiki requirement: 20 Crafting (boostable, not at the start) to repair it with soft clay.
+        if (player.craftingLvl < CRAFTING_NEEDED) {
+            mes("You need a Crafting level of $CRAFTING_NEEDED to repair the golem.") // Authored (not Wiki).
             return
         }
         invDel(inv, GolemObjs.soft_clay, 1)
@@ -331,6 +341,11 @@ constructor(
             runQuestSection(null, dialogue, "Taking the phoenix feather", SimpleQuestHooks(defaultCondition = { it.contains("already") }), speakers = mapOf("Desert Phoenix" to GolemNpcs.phoenix))
             return
         }
+        // Wiki "Desert Phoenix": "Doing so requires level 25 in Thieving; boosts can be used."
+        if (player.thievingLvl < FEATHER_THIEVING) {
+            mes("You need a Thieving level of 25 to steal a feather from the Desert Phoenix.") // Authored (not Wiki).
+            return
+        }
         val success = statRandom(stats.thieving, THIEVING_LOW, THIEVING_HIGH, 0)
         runQuestSection(
             null,
@@ -339,7 +354,11 @@ constructor(
             SimpleQuestHooks(conditions = mapOf("If the player succeeds:" to { success }, "If the player fails:" to { !success })),
             speakers = mapOf("Desert Phoenix" to GolemNpcs.phoenix),
         )
-        if (success) invAdd(inv, GolemObjs.feather, 1)
+        if (success) {
+            invAdd(inv, GolemObjs.feather, 1)
+            // Desert Medium: "Steal a feather from the Desert Phoenix."
+            diaries.complete(player, DiaryTask.DesertPhoenixFeather)
+        }
     }
 
     private suspend fun ProtectedAccess.pickMushroom() {
@@ -407,6 +426,7 @@ constructor(
     }
 
     companion object {
+        const val CRAFTING_NEEDED = 20
         private const val STARTED = 1
         private const val REPAIRED = 2
         // Real OSRS values (Quest Helper TheGolem 0..7, 10); Elissa/notes/Curator are golem_b side
@@ -423,6 +443,7 @@ constructor(
         private const val REWARD_XP = 1000.0
         private const val PICKPOCKET_XP = 0.0
         private const val THIEVING_LOW = 150
+        private const val FEATHER_THIEVING = 25
         private const val THIEVING_HIGH = 240
 
         // Statue varbits (cache multilocs): a-c 0 = facing right, 1 = facing left; d 0 = missing,

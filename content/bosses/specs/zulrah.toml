@@ -1,0 +1,63 @@
+# DRAFT (not in BossSpecFiles.all, not loaded): Zulrah. Format: SCHEMA.md.
+# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
+# Three forms (serpentine/magma/tanzanite) in fixed rotations; venom clouds, snakelings.
+key = "zulrah"
+index = 16
+display = "Zulrah"
+kc_key = "zulrah"
+wiki_page = "Zulrah"
+hooks = []
+
+[npc]
+main = "snakeboss_boss_ranged"
+variants = ["snakeboss_boss_melee", "snakeboss_boss_magic"]
+size = 5
+respawn_ticks = 0
+aggressive = true
+
+[stats.normal]
+hitpoints = 500
+attack = 1
+strength = 1
+defence = 300
+magic = 300
+ranged = 300
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 50
+ranged_bonus = 50
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = -45
+def_light = 50
+def_standard = 50
+def_heavy = 50
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "primary"
+style = "ranged"
+max_hit = 41
+range = 10
+speed = 3
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 41
+range = 10
+speed = 0
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "melee_stare"
+style = "typeless"
+max_hit = 41
+range = 10
+speed = 0

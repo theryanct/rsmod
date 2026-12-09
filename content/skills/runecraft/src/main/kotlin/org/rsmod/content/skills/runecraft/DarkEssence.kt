@@ -3,6 +3,8 @@ package org.rsmod.content.skills.runecraft
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.miningLvl
@@ -36,7 +38,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class DarkEssence
 @Inject
-constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) : PluginScript() {
+constructor(
+    private val objTypes: ObjTypeList,
+    private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(DarkEssenceLocs.runestone) { chip(it.loc) }
         onOpLoc1(DarkEssenceLocs.dark_altar) { venerate() }
@@ -131,6 +137,8 @@ constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) 
         spotanim(RunecraftSpotanims.bind, height = 92)
         statAdvance(stats.runecrafting, fragments * xp * xpMods.get(player, stats.runecrafting))
         mes("You bind the altar's power into $name runes.")
+        // Kourend & Kebos Elite: "Craft one or more Blood runes from Dark essence."
+        if (rune == DarkEssenceObjs.blood_rune) diaries.complete(player, DiaryTask.KourendBloodRune)
     }
 
     private companion object {

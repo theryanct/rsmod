@@ -1,6 +1,9 @@
 package org.rsmod.content.quests.naturespirit
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
@@ -61,6 +64,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val random: GameRandom,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onArea(MmAreas.decay) { enterSwamp() }
@@ -129,6 +133,9 @@ constructor(
             mes("Your druid pouch reveals a ghast!")
             return
         }
+        // Morytania Easy (Wiki "Ghast"): once the tier is complete, a ghast has a 50% chance of
+        // ignoring the player rather than attacking.
+        if (diaries.tierComplete(player, DiaryRegion.Morytania, DiaryTier.Easy) && random.randomBoolean()) return
         val foods = inv.indices.filter { slot -> inv[slot]?.let { isFood(it) } == true }
         if (foods.isEmpty()) {
             // Authored line (not Wiki): the Wiki gives no message for this hit.

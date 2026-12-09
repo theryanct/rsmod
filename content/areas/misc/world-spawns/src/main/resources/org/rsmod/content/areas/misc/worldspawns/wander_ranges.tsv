@@ -163,7 +163,7 @@ brimhavencartdriver	2	Hajedy
 broken_down_golem	0	Broken golem
 brother_cedric	3	Brother Cedric
 brother_galahad	4	Galahad
-brother_jered	8	Brother Jered
+brother_jered	1	Brother Jered
 brother_kojo	3	Brother Kojo
 brut_ascending_spirit	2	Peaceful barbarian spirit
 brut_otto	3	Otto Godblessed
@@ -223,7 +223,7 @@ canoeing_tarquin	0	Tarquin
 capt_siad	1	Captain Siad
 captain_harlan	4	Captain Harlan
 captain_rovin	4	Captain Rovin
-captain_shanks	7	Captain Shanks
+captain_shanks	2	Captain Shanks
 carnivus_belamorta	4	Carnivus Belamorta
 carol_sinclair	2	Carol
 caroline	3	Caroline
@@ -293,7 +293,7 @@ crimsonette_van_marr	6	Crimsonette van Marr
 cromperty_pre_diary	0	Wizard Cromperty
 curator	3	Curator Haig Halen
 current_affairs_councillor	0	Councillor Catherine
-customs_officer	12	Customs officer
+customs_officer	2	Customs officer (Ryan 2026-12-06: Wiki r=12 let him roam the pier; he stands on his dock)
 daddyshome_daddy	2	Old Man Yarlo
 dagannoth_weak_door_south	0	Door-support
 dallas_jones_musa	3	Dallas Jones
@@ -1363,7 +1363,7 @@ pilot_white_wolf	2	Captain Bleemadge
 pipistrelle_draynar	4	Pipistrelle Draynar
 piscarilius_banker_1	3	Banker (Port Piscarilius)
 piscarilius_captain_khaled_multi	4	Captain Khaled
-piscarilius_dockmaster	6	Dockmaster
+piscarilius_dockmaster	2	Dockmaster
 piscarilius_dockworker_repair	0	Dock worker
 piscarilius_fish_trader	0	Frankie
 piscarilius_fisherman	4	Fisherman (Port Piscarilius)
@@ -2203,6 +2203,7 @@ wild_chaos_uncerter	4	Elder Chaos druid (NPC)
 wilderness_capeseller_2	18	Ian
 wilderness_capeseller_8	12	Edmond (merchant)
 wilderness_capeseller_9	7	Simon
+wilderness_gwd_boulder	0	Boulder
 wilderness_resource_certer	10	Piles
 wilderness_resource_guardian	2	Mandrith
 wildwars_redeemer	4	Recruiter (Wilderness Wars)
@@ -2244,7 +2245,7 @@ xmas20_goblin_green	0	Goblin (Scrubfoot's cave)
 zaff	3	Zaff
 zalcano_instructor	4	Rhiannon
 zandar_horfyre	4	Zandar Horfyre
-zeah_dock_captain_janaway	13	Captain Janaway
+zeah_dock_captain_janaway	2	Captain Janaway
 zeah_dock_dark_wizard	4	Dark wizard (Great Kourend)
 zeah_dock_passenger_01	15	Mark
 zeah_dock_passenger_02	13	Cheryl

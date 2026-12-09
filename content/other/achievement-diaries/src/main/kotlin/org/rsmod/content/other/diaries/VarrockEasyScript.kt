@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc4
@@ -36,7 +37,69 @@ class VarrockEasyScript
 @Inject
 constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) :
     PluginScript() {
-    private val toby by lazy { DiaryTaskmaster(diaries, TOBY, VarrockObjs.varrock_armour_1, VarrockObjs.easy_lamp) }
+    private val toby by lazy {
+        DiaryTaskmaster(
+            diaries,
+            TOBY,
+            VarrockObjs.varrock_armour_1,
+            VarrockObjs.easy_lamp,
+            higherTiers = listOf(mediumClaim, hardClaim, eliteClaim),
+        )
+    }
+
+    /**
+     * Transcript:Toby, "Medium tasks completed". The {{tmissing}} reply follows the
+     * transcript's elite-tier line ("You need to complete all of the easy ... tasks too").
+     */
+    private val mediumClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Medium,
+            reward = VarrockObjs.varrock_armour_2,
+            lamp = VarrockObjs.medium_lamp,
+            claimAsk = "I've completed all of the medium tasks in my Varrock achievement diary!",
+            previousIncomplete =
+                "You need to complete all of the easy tasks too before I can reward you for the medium task set.",
+            claimed =
+                listOf(
+                        "I've upgraded your Varrock armour for you. You now have a 10% chance of mining two ores at once up to mithril and a 10% chance of smelting 2 bars at once up to mithril, when using the Edgeville furnace. Zaff will",
+                        "stock 30 Battlestaves per day.",
+                ),
+        )
+    }
+
+    /** Transcript:Toby, "Hard tasks completed" ({{tmissing}} as the medium claim). */
+    private val hardClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Hard,
+            reward = VarrockObjs.varrock_armour_3,
+            lamp = VarrockObjs.hard_lamp,
+            claimAsk = "I've completed all of the hard tasks in my Varrock achievement diary!",
+            previousIncomplete =
+                "You need to complete all of the easy and medium tasks too before I can reward you for the hard task set.",
+            claimed =
+                listOf(
+                    "I've upgraded your Varrock armour for you. You now have a 10% chance of mining two ores at once up to adamant and a 10% chance of smelting 2 bars at once up to adamant, when using the Edgeville furnace. Zaff",
+                    "will stock 60 Battlestaves per day and you can now access the bank at the Cooking guild.",
+                ),
+        )
+    }
+
+    /** Transcript:Toby, "Elite tasks completed". */
+    private val eliteClaim by lazy {
+        TierClaim(
+            tier = DiaryTier.Elite,
+            reward = VarrockObjs.varrock_armour_4,
+            lamp = VarrockObjs.elite_lamp,
+            claimAsk = "I've completed all of the elite tasks in my Varrock achievement diary!",
+            previousIncomplete =
+                "You need to complete all of the easy, medium and hard tasks too before I can reward you for the elite task set.",
+            claimed =
+                listOf(
+                    "I've upgraded your Varrock armour for you. You now have a 10% chance of mining two ores at once up to runite and a 10% chance of smelting 2 bars at once up to runite, when using the Edgeville furnace. Zaff will",
+                    "stock 120 Battlestaves per day and the plate functions as a Prospector top.",
+                ),
+        )
+    }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
@@ -228,6 +291,12 @@ internal object VarrockObjs : ObjReferences() {
     val coins = find("coins")
     val newspaper = find("qip_soa_newspaper2")
     val varrock_armour_1 = find("varrock_armour_easy")
+    val varrock_armour_2 = find("varrock_armour_medium")
+    val varrock_armour_3 = find("varrock_armour_hard")
+    val hard_lamp = find("diary_hard_lamp")
+    val varrock_armour_4 = find("varrock_armour_elite")
+    val elite_lamp = find("diary_elite_lamp")
+    val medium_lamp = find("diary_med_lamp")
     val easy_lamp = find("diary_easy_lamp")
     val meats = listOf(find("raw_beef"), find("cooked_meat"))
     /** Wiki: Shaikahan bones and marinated j' bones are refused. */

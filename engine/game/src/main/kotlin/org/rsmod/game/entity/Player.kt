@@ -81,6 +81,14 @@ public class Player(
     public val softTimerMap: PlayerTimerMap = PlayerTimerMap()
     public val queueList: PlayerQueueList = PlayerQueueList()
     public val weakQueueList: PlayerQueueList = PlayerQueueList()
+
+    /**
+     * Bumped whenever the player clicks to stop or change what they're doing (a walk click, even
+     * while delayed, or the logout button). A script that queues a weak follow-up (an auto-repeat
+     * loop) after such a click drops it: the click must stop the loop even when it lands while
+     * the current action is mid-delay and would otherwise re-queue itself.
+     */
+    public var inputInterrupts: Int = 0
     public val engineQueueList: EngineQueueList = EngineQueueList()
 
     /**
@@ -262,6 +270,13 @@ public class Player(
     public var preventLogoutCounter: Int = 0
 
     public var actionDelay: Int = -1
+
+    /** Freeze/bind: no regular movement while `currentMapClock < frozenUntil` (api/player freeze). */
+    public var frozenUntil: Int = -1
+    public var freezeImmuneUntil: Int = -1
+    public var freezeSource: PathingEntity? = null
+    public var freezeRange: Int = 0
+    public var freezeMessageClock: Int = -1
     public var skillAnimDelay: Int = -1
     public var refaceDelay: Int = -1
 

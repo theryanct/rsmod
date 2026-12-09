@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.clientofkourend
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
@@ -24,7 +26,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * spawned bases (`veos_sarim`, `veos`), so the ops are bound there by the variant's labels. A short
  * fade, then the player lands beside the other Veos (Land's End: its dock).
  */
-class VeosBoat @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+class VeosBoat
+@Inject
+constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         bindTravel(BoatNpcs.veos_sarim, BoatNpcs.veos_visible_travel)
         bindTravel(BoatNpcs.veos_pisc, BoatNpcs.veos_vis)
@@ -35,7 +39,7 @@ class VeosBoat @Inject constructor(private val npcTypes: NpcTypeList) : PluginSc
         for ((index, label) in ops.withIndex()) {
             val dest = VeosTravel.destination(label) ?: continue
             QuestAudit.record(QuestAudit.Kind.Npc, base, "op${index + 1} $label (VeosBoat)")
-            val action: suspend ProtectedAccess.() -> Unit = { with(VeosTravel) { sail(dest) } }
+            val action: suspend ProtectedAccess.() -> Unit = { with(VeosTravel) { sail(dest, diaries) } }
             when (index + 1) {
                 1 -> onOpNpc1(base) { action() }
                 2 -> onOpNpc2(base) { action() }
@@ -52,6 +56,7 @@ internal object VeosTravel {
     class Destination(val label: String, val landing: CoordGrid)
 
     private const val SAIL_TICKS = 4
+    private const val LANDS_END = "Land's End"
 
     /**
      * Landings: beside each dock's Veos spawn (Port Sarim 3054,3253; Port Piscarilius
@@ -61,14 +66,14 @@ internal object VeosTravel {
         listOf(
             Destination("Port Piscarilius", CoordGrid(1824, 3691, 0)),
             Destination("Port Sarim", CoordGrid(3054, 3252, 0)),
-            Destination("Land's End", CoordGrid(1495, 3403, 0)),
+            Destination(LANDS_END, CoordGrid(1495, 3403, 0)),
         )
 
     fun destination(label: String?): Destination? =
         DESTINATIONS.firstOrNull { it.label.equals(label, ignoreCase = true) }
 
     /** "Can you take me somewhere?": the two places this dock's Veos sails to. */
-    suspend fun ProtectedAccess.askAndSail() {
+    suspend fun ProtectedAccess.askAndSail(diaries: AchievementDiaries) {
         if (!player.isQuestComplete(X_MARKS_THE_SPOT)) return
         val inKourend = player.coords.x < KOUREND_EAST_EDGE
         val first = if (inKourend) "Port Sarim" else "Port Piscarilius"
@@ -77,10 +82,10 @@ internal object VeosTravel {
             // authored: Veos boat destinations, not in the quest transcript
             picked = choice3(first, first, "Land's End", "Land's End", "Nowhere, thanks.", null)
         }
-        destination(picked)?.let { sail(it) }
+        destination(picked)?.let { sail(it, diaries) }
     }
 
-    suspend fun ProtectedAccess.sail(dest: Destination) {
+    suspend fun ProtectedAccess.sail(dest: Destination, diaries: AchievementDiaries) {
         if (!player.isQuestComplete(X_MARKS_THE_SPOT)) {
             mes("You need to complete X Marks the Spot before Veos will take you anywhere.")
             return
@@ -93,6 +98,9 @@ internal object VeosTravel {
         fadeOverlay(startColour = 0, startTransparency = 0, endColour = 0, endTransparency = 255, clientDuration = 50)
         closeFadeOverlay()
         mes("The ship arrives at ${dest.label}.")
+        // Kourend & Kebos Easy: "Take a boat to Land's End." (Veos from Port Sarim or Piscarilius;
+        // Cabin Boy Herbert's boat isn't built).
+        if (dest.label == LANDS_END) diaries.complete(player, DiaryTask.KourendLandsEnd)
     }
 
     /** Everything west of this is Zeah. */

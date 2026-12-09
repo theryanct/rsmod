@@ -7,6 +7,7 @@ import net.rsprot.protocol.game.outgoing.interfaces.IfOpenTop
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetAnim
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetEventsV2
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetHide
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetModelV2
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetNpcHead
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetNpcHeadActive
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetObject
@@ -67,6 +68,11 @@ public fun Player.ifSetObj(target: ComponentType, obj: ObjType, zoomOrCount: Int
 
 public fun Player.ifSetObj(target: ComponentType, obj: InvObj, zoomOrCount: Int) {
     client.write(IfSetObject(target.packed, obj.id, zoomOrCount))
+}
+
+/** Shows cache model [model] on [target] (IF_SETMODEL). */
+public fun Player.ifSetModel(target: ComponentType, model: Int) {
+    client.write(IfSetModelV2(target.interfaceId, target.component, model))
 }
 
 public fun Player.ifSetAnim(target: ComponentType, seq: SeqType?) {

@@ -49,6 +49,13 @@ object AgilitySeqs : SeqReferences() {
 
 object AgilityObjs : ObjReferences() {
     val mark_of_grace = find("grace")
+    /** Wiki "Ape Atoll Agility Course": the small/medium ninja monkey and Kruk greegrees. */
+    val ninja_greegrees =
+        listOf(
+            find("mm_monkey_greegree_for_small_ninja_monkey"),
+            find("mm_monkey_greegree_for_medium_ninja_monkey"),
+            find("mm2_kruk_greegree"),
+        )
 }
 
 /** Crossing anims that must hold for the whole crossing (see [AgilityBas]). */

@@ -38,6 +38,9 @@ class FremennikTrialsPlaythroughTest {
                 navigatorTrial()
                 seerTrial()
                 warriorTrial()
+                // A townsperson asked about the council (Wiki "The Non-Council Members"): Inga.
+                talk("viking_woman_indoors", at = coords("0_41_57_52_28"))
+                expectHeard("I'm a council member.")
                 // Finishing up: seven votes, Brundt names you.
                 talk("viking_brundt")
                 expectComplete()

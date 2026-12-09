@@ -1,0 +1,96 @@
+# Brutus (post-quest Ides of Milk boss). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+key = "brutus"
+index = 1
+display = "Brutus"
+kc_key = "brutus"
+wiki_page = "Brutus"
+hooks = []
+
+[npc]
+main = "cowboss"
+variants = []
+size = 3
+respawn_ticks = 36
+aggressive = true
+
+[stats.normal]
+hitpoints = 58
+attack = 12
+strength = 25
+defence = 10
+magic = 8
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = -7
+def_slash = -7
+def_crush = -7
+def_magic = -3
+def_light = -7
+def_standard = -7
+def_heavy = -7
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 3
+range = 1
+speed = 5
+anim = "cow_boss_attack"
+impact_delay = 0
+
+# After four to five basic attacks one special; the first is random, then they alternate (Wiki).
+[[specials]]
+name = "charge"
+effect = "charge"
+trigger = { after_attacks = [4, 5], cycle = "alternate" }
+telegraph_text = "*growls*"
+telegraph_anim = "cow_boss_heavy_breath"
+telegraph_ticks = 3
+
+[specials.params]
+anim = "cow_boss_charge"
+tiles = 4
+damage = [15, 19]
+
+[[specials]]
+name = "slam"
+effect = "aoe_tiles"
+trigger = { after_attacks = [4, 5], cycle = "alternate" }
+telegraph_text = "*snorts*"
+telegraph_anim = "cow_boss_heavy_breath"
+telegraph_ticks = 4
+
+[specials.params]
+anim = "cow_boss_stomp"
+repeats = [3, 3]
+damage = [15, 19]
+
+[arena]
+# The Lumbridge cow field (static; OSRS uses an instanced copy of it). Ordinary cows stay: only
+# players are hit by his specials and npcs never block his charge.
+area = [[3241, 3254], [3268, 3301], 0]
+spawn = [3263, 3297, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = ["fencegate_r_cowboss_start", "fencegate_l_cowboss_start"], op = "Release", confirm = "Release Brutus?" }
+# No safe_logout: the cow field is open map; the logout tile is kept (Ryan's rule).
+reset = ["on_leave", "on_death", "on_logout"]
+requires = { quest = "cowquest >= 22" }
+cannon = false
+
+[drops]
+table = "15626"
+
+[tips]
+lines = [
+  "Brutus only melees: Protect from Melee blocks his basic attack, not his specials.",
+  "*growls*: step out of his charge line. *snorts*: step back one tile.",
+  "He alternates his two specials every four to five attacks.",
+]

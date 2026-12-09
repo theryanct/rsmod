@@ -348,6 +348,10 @@ constructor(
         delay(1)
         invAdd(inv, PirateObjs.banana)
         locRepo.change(tree, next, BANANA_RESPAWN_TICKS)
+        // Karamja Easy: "Pick 5 bananas from the plantation located east of the volcano." (the
+        // varbit counts to 5; authored bounds: the plantation, 2905-2930 x 3155-3175).
+        val c = tree.coords
+        if (c.x in 2900..2935 && c.z in 3150..3180) diaries.complete(player, DiaryTask.KaramjaBananas)
         mes(
             if (next == PirateLocs.banana_tree_empty) {
                 "You pick the last banana from the tree."

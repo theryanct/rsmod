@@ -1,5 +1,5 @@
 # Npcs that breathe dragonfire (api/combat/combat-scripts Dragonfire.kt). OSRS Wiki "Dragonfire".
-# npc<TAB>family  -  family = chromatic | metallic | elvarg (max hits per protection in Dragonfire.kt).
+# npc<TAB>family  -  family = chromatic | metallic | elvarg | kbd (max hits per protection in Dragonfire.kt).
 green_dragon	chromatic
 green_dragon2	chromatic
 green_dragon3	chromatic
@@ -43,3 +43,4 @@ elvarg	elvarg
 nzone_elvarg_normal	elvarg
 nzone_elvarg_hard	elvarg
 elvarg_alive	elvarg
+king_dragon	kbd

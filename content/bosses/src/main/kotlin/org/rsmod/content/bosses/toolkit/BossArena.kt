@@ -1,0 +1,404 @@
+package org.rsmod.content.bosses.toolkit
+
+import com.github.michaelbull.logging.InlineLogger
+import jakarta.inject.Inject
+import org.rsmod.api.death.BossRewards
+import org.rsmod.api.player.events.BossEntryOverrides
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.script.onOpLoc3
+import org.rsmod.api.script.onOpLoc4
+import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.type.refs.timer.TimerReferences
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.spec.SpecCoord
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.stat.StatTypeList
+import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+
+/**
+ * Boss arenas (Ryan: no instances; the boss's real static map squares). A spec's `[arena]` gives the
+ * box, the boss spawn, the safe logout spot and its reset rules:
+ * - `on_enter` / `on_enter_if_empty`: [BossArenas.enter] (called by the entry: dig, loc op, teleport)
+ *   resets the boss (always / only when nobody else is inside).
+ * - `on_leave` / `on_death`: a player soft timer notices the player is no longer inside (walked
+ *   out, climbed out, died and respawned elsewhere); the boss resets once the arena is empty.
+ * - `on_logout`: the boss resets once the arena is empty; a spec with `safe_logout` (bosses behind
+ *   an entrance, Ryan's rule) also saves the player there, outside the entrance,
+ *   so a relog never finds a half-dead boss or stale special/phase state.
+ *
+ * A reset heals the boss to full, clears its target, puts it back on its spawn and runs the boss's
+ * [BossArenas.onReset] hooks (special/phase state).
+ */
+public class BossArenaScript
+@Inject
+constructor(
+    private val npcList: NpcList,
+    private val players: PlayerList,
+    private val collision: CollisionFlagMap,
+    private val locTypes: LocTypeList,
+    private val npcTypes: NpcTypeList,
+    private val varBitTypes: VarBitTypeList,
+    private val statTypes: StatTypeList,
+    private val npcRepo: NpcRepository,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
+    private val logger = InlineLogger()
+
+    /** `spawn_mode = on_entry` bosses currently out, by spec key (one at a time). */
+    private val spawned = HashMap<String, Npc>()
+
+    override fun ScriptContext.startup() {
+        val arenas = BossSpecLoader.loadAll().filter { it.arena.southWest != null }
+        // Ryan: no PER-ENTRY costs (keys, KC doors, anything consumed or re-earned each visit).
+        // One-time unlocks (quest/skill) stay. `per_entry_cost` must stay empty: warned and ignored.
+        for (spec in arenas) {
+            val cost = spec.arena.requires["per_entry_cost"]
+            if (cost != null) logger.warn { "boss spec ${spec.key}: [arena] requires.per_entry_cost = $cost ignored (no per-entry costs)" }
+        }
+        BossArenas.install(arenas, ::enter)
+        for (spec in arenas) {
+            bindEntry(spec)
+            bindExit(spec)
+        }
+        // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
+        BossRewards.register { npc -> BossArenas.isBoss(npc) }
+        onPlayerSoftTimer(ArenaTimers.inside) { tick(player) }
+        // The safe-logout move is for a fight in progress: an on-entry arena with no boss out is just
+        // the area (Brutus's covers the whole cow field, Gillie included; a relog there moved the
+        // player out, IdesOfMilkPlaythroughTest run 47731081437).
+        onPlayerLogin {
+            arenaAt(player.coords)?.let { spec ->
+                if (movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
+                player.softTimer(ArenaTimers.inside, CHECK_TICKS)
+            }
+        }
+        onPlayerLogout {
+            val spec = arenaAt(player.coords) ?: return@onPlayerLogout
+            val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
+            if ("on_logout" in spec.arena.reset && movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
+            for (s in empty) reset(s)
+        }
+    }
+
+    /*
+     * Entry: `kind = "loc_op"` binds the op(s) labelled `op` (one label or several) on each `target`
+     * loc. With `exit.kind = "via_entry"` the same loc works both ways (Sarachnis's thick web): used
+     * from inside the arena, it leaves to `exit.land`.
+     */
+
+    private fun ScriptContext.bindEntry(spec: BossSpec) {
+        val entry = spec.arena.entry
+        if (entry["kind"] != "loc_op") return
+        val labels = targets(entry["op"]).ifEmpty { return }
+        val twoWay = spec.arena.exit["kind"] == "via_entry"
+        val byName = locTypes.values.associateBy { it.internalName }
+        for (name in targets(entry["target"])) for (label in labels) {
+            val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
+            val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+            if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
+            if (isLocOpBound(loc, op)) continue
+            val use: suspend ProtectedAccess.() -> Unit = {
+                if (twoWay && spec.contains(player.coords)) leaveVia(spec) else enterVia(spec)
+            }
+            when (op) {
+                1 -> onOpLoc1(loc) { use() }
+                2 -> onOpLoc2(loc) { use() }
+                3 -> onOpLoc3(loc) { use() }
+                4 -> onOpLoc4(loc) { use() }
+                5 -> onOpLoc5(loc) { use() }
+            }
+        }
+    }
+
+    /** Leave through the exit: optional message, land outside, then the boss's exit hooks. */
+    private fun ProtectedAccess.leaveVia(spec: BossSpec) {
+        val exit = spec.arena.exit
+        val land = (exit["land"] as? List<*>)?.map { (it as Number).toInt() } ?: return
+        (exit["message"] as? String)?.let { mes(it) }
+        telejumpNear(CoordGrid(land[0], land[1], land.getOrElse(2) { 0 }), radius = 1)
+        BossArenas.exitHooks[spec.key]?.forEach { it(player) }
+    }
+
+    /* Exit: `kind = "loc_op"` -> optional message, land outside, then the boss's exit hooks. */
+
+    /** Exit loc ops bound by [bindExit] -> the specs sharing them. */
+    private val sharedExits = HashMap<Pair<Int, Int>, MutableList<BossSpec>>()
+
+    private fun ScriptContext.bindExit(spec: BossSpec) {
+        val exit = spec.arena.exit
+        if (exit["kind"] != "loc_op") return
+        // `op` is one label or several (Obor's gate: "Open" and "Quick-exit").
+        val labels = targets(exit["op"]).ifEmpty { return }
+        if (exit["land"] !is List<*>) return
+        val byName = locTypes.values.associateBy { it.internalName }
+        for (name in targets(exit["target"])) for (label in labels) {
+            val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
+            val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+            if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
+            // One exit loc in several arenas (Callisto's and Artio's caves): one binding, which
+            // leaves by the arena the player stands in.
+            val shared = sharedExits[loc.id to op]
+            if (shared != null) {
+                shared += spec
+                continue
+            }
+            if (isLocOpBound(loc, op)) error("boss spec ${spec.key}: loc '$name' op '$label' bound twice")
+            val specs = mutableListOf(spec).also { sharedExits[loc.id to op] = it }
+            val leave: ProtectedAccess.() -> Unit = {
+                leaveVia(specs.firstOrNull { it.contains(player.coords) } ?: specs.first())
+            }
+            when (op) {
+                1 -> onOpLoc1(loc) { leave() }
+                2 -> onOpLoc2(loc) { leave() }
+                3 -> onOpLoc3(loc) { leave() }
+                4 -> onOpLoc4(loc) { leave() }
+                5 -> onOpLoc5(loc) { leave() }
+            }
+        }
+    }
+
+    private fun targets(t: Any?): List<String> =
+        when (t) {
+            is String -> listOf(t)
+            is List<*> -> t.map { it.toString() }
+            else -> emptyList()
+        }
+
+    private suspend fun ProtectedAccess.enterVia(spec: BossSpec) {
+        // A quest that still needs the entry (Ides of Milk's pen gate before Brutus is beaten).
+        if (BossEntryOverrides.claim(spec.key, this)) return
+        if (!meetsRequirements(player, spec)) {
+            mes("You aren't ready to face ${spec.display} yet.")
+            return
+        }
+        if (spec.arena.spawnMode == "on_entry" && spawned[spec.key]?.let { isAlive(it) } == true) {
+            mes("${spec.display} is already out.")
+            return
+        }
+        val confirm = spec.arena.entry["confirm"] as? String
+        if (confirm != null && !choice2("Yes.", true, "No.", false, title = confirm)) return
+        (spec.arena.entry["message"] as? String)?.let { mes(it) }
+        (spec.arena.entry["land"] as? List<*>)?.let { l ->
+            val c = l.map { (it as Number).toInt() }
+            telejumpNear(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }), radius = 1)
+        }
+        // Wilderness Easy: "Enter the King Black Dragon's lair." (the Lava Maze Dungeon lever).
+        if (spec.key == KBD_KEY) diaries.complete(player, DiaryTask.WildernessKbdLair)
+        enter(player, spec)
+    }
+
+    /** `requires.quest = "<varbit> >= <value>"`. */
+    private fun meetsRequirements(player: Player, spec: BossSpec): Boolean {
+        val quest = spec.arena.requires["quest"] as? String
+        if (quest != null) {
+            val m = REQ.matchEntire(quest.trim()) ?: error("boss spec ${spec.key}: bad requires.quest '$quest'")
+            val varbit = varBitTypes.values.firstOrNull { it.internalName == m.groupValues[1] }
+                ?: error("boss spec ${spec.key}: no varbit '${m.groupValues[1]}'")
+            if (player.vars[varbit] < m.groupValues[2].toInt()) return false
+        }
+        val skill = spec.arena.requires["skill"] as? String
+        if (skill != null) {
+            val m = REQ.matchEntire(skill.trim()) ?: error("boss spec ${spec.key}: bad requires.skill '$skill'")
+            val stat = statTypes.values.firstOrNull { it.internalName == m.groupValues[1] }
+                ?: error("boss spec ${spec.key}: no stat '${m.groupValues[1]}'")
+            if (player.statBase(stat) < m.groupValues[2].toInt()) return false
+        }
+        // `requires.diary = "<region>_<tier>"` (e.g. "wilderness_medium"): that tier complete. Only
+        // enforced with `diary_live = true`, set once the diary tier is built (manager 2026-12-07:
+        // a gate on an unbuilt diary would lock the boss away).
+        val diary = spec.arena.requires["diary"] as? String
+        if (diary != null && spec.arena.requires["diary_live"] == true) {
+            val (region, tier) = diaryTier(spec.key, diary)
+            if (!diaries.tierComplete(player, region, tier)) return false
+        }
+        return true
+    }
+
+    private fun diaryTier(key: String, diary: String): Pair<DiaryRegion, DiaryTier> {
+        val region = DiaryRegion.entries.firstOrNull { diary.startsWith(it.name.lowercase() + "_") }
+            ?: error("boss spec $key: bad requires.diary '$diary'")
+        val tierName = diary.removePrefix(region.name.lowercase() + "_")
+        val tier = DiaryTier.entries.firstOrNull { it.name.equals(tierName, ignoreCase = true) }
+            ?: error("boss spec $key: bad requires.diary '$diary'")
+        return region to tier
+    }
+
+    /** A fight can be on: always for a static arena, only with its boss out for an on-entry one. */
+    private fun fightOn(spec: BossSpec): Boolean =
+        spec.arena.spawnMode != "on_entry" || spawned[spec.key]?.let { isAlive(it) } == true
+
+    /**
+     * Ryan's rule (2026-12-07, not OSRS): logging out inside a boss reached through an entrance
+     * (cave, tomb, lair, dungeon) puts you outside it, on the tile you click to enter, whether or not
+     * a fight is on. Those specs set `safe_logout` to that outer tile; open-field bosses (Chaos
+     * Elemental, Chaos Fanatic, Crazy Archaeologist, Brutus's cow field) set none and keep the
+     * logout tile. (Scorpia's old in-lair tile sat in the cave wall and stuck him.)
+     */
+    private fun movesOnLogout(spec: BossSpec): Boolean = spec.arena.safeLogout != null
+
+    private fun isAlive(npc: Npc): Boolean = npc.hitpoints > 0 || npc.respawns
+
+    private fun enter(player: Player, spec: BossSpec) {
+        if (spec.arena.spawnMode == "on_entry" && spawned[spec.key]?.let { isAlive(it) } != true) {
+            spawnBoss(spec)
+            player.softTimer(ArenaTimers.inside, CHECK_TICKS)
+            return
+        }
+        // Several specs may share one arena (the Dagannoth Kings): entering resets each by its rules.
+        for (s in sharing(spec)) {
+            val rules = s.arena.reset
+            if ("on_enter" in rules || ("on_enter_if_empty" in rules && isEmpty(s, except = player))) {
+                reset(s)
+            }
+        }
+        player.softTimer(ArenaTimers.inside, CHECK_TICKS)
+    }
+
+    /** Specs with the same arena area as [spec] (itself included). */
+    private fun sharing(spec: BossSpec): List<BossSpec> =
+        BossArenas.specs.filter { it.arena.southWest == spec.arena.southWest && it.arena.northEast == spec.arena.northEast }
+
+    private fun tick(player: Player) {
+        if (arenaAt(player.coords) != null) return
+        player.clearSoftTimer(ArenaTimers.inside)
+        for (spec in BossArenas.specs) {
+            val rules = spec.arena.reset
+            if (("on_leave" in rules || "on_death" in rules) && isEmpty(spec, except = player)) {
+                reset(spec)
+            }
+        }
+    }
+
+    private fun arenaAt(coords: CoordGrid): BossSpec? = BossArenas.specs.firstOrNull { it.contains(coords) }
+
+    private fun isEmpty(spec: BossSpec, except: Player): Boolean =
+        players.none { it !== except && spec.contains(it.coords) }
+
+    private fun spawnBoss(spec: BossSpec) {
+        val spawn = checkNotNull(spec.arena.spawn) { "boss spec ${spec.key}: on_entry needs arena.spawn" }
+        val type = npcTypes.values.first { it.internalName == spec.npc.main }
+        val npc = Npc(type, spawn.grid())
+        // Respawns while someone is inside; reset (arena empty) deletes it for good.
+        npcRepo.add(npc, Int.MAX_VALUE)
+        spawned[spec.key] = npc
+        BossArenas.owned += npc
+    }
+
+    /**
+     * `world` bosses: heals every live form inside the arena and puts it back on its spawn.
+     * `on_entry` bosses: despawns the one that is out.
+     */
+    internal fun reset(spec: BossSpec) {
+        if (spec.arena.spawnMode == "on_entry") {
+            spawned.remove(spec.key)?.let { npc ->
+                BossArenas.owned -= npc
+                runCatching { npcRepo.del(npc, Int.MAX_VALUE) }
+            }
+            BossArenas.resetHooks[spec.key]?.forEach { it() }
+            return
+        }
+        val names = setOf(spec.npc.main) + spec.npc.variants
+        for (npc in bossNpcs(spec, names)) {
+            npc.hitpoints = npc.baseHitpointsLvl
+            npc.resetMode()
+            spec.arena.spawn?.let { npc.telejump(collision, it.grid()) }
+        }
+        BossArenas.resetHooks[spec.key]?.forEach { it() }
+    }
+
+    private fun bossNpcs(spec: BossSpec, names: Set<String>): List<Npc> =
+        npcList.filter { it.type.internalName in names && it.hitpoints > 0 && spec.contains(it.coords) }
+
+    private companion object {
+        const val KBD_KEY = "king_black_dragon"
+        const val CHECK_TICKS = 4
+        /** `"<varbit or stat> >= <value>"`. */
+        val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
+    }
+}
+
+/** The arenas of every loaded boss spec, and the hooks boss scripts use. */
+public object BossArenas {
+    internal var specs: List<BossSpec> = emptyList()
+    private var enterAction: ((Player, BossSpec) -> Unit)? = null
+    internal val resetHooks = HashMap<String, MutableList<() -> Unit>>()
+
+    /** `spawn_mode = on_entry` npcs the arena spawned (identity). */
+    internal val owned: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
+
+    internal fun install(specs: List<BossSpec>, enter: (Player, BossSpec) -> Unit) {
+        this.specs = specs
+        this.enterAction = enter
+        resetHooks.clear()
+        owned.clear()
+    }
+
+    /**
+     * Whether [npc] gets the boss engine (specials, tips, auto-prayer, KC, drops, pet): always for a
+     * `world` boss, only the arena's own spawn for an `on_entry` boss; true for any other npc.
+     */
+    public fun isBoss(npc: Npc): Boolean {
+        val name = npc.type.internalName ?: return true
+        val spec = specs.firstOrNull { it.npc.main == name || name in it.npc.variants } ?: return true
+        return spec.arena.spawnMode != "on_entry" || npc in owned
+    }
+
+    /** Marks [npc] as an arena spawn (the arena's own spawns; tests spawning a boss directly). */
+    public fun adopt(npc: Npc) {
+        owned += npc
+    }
+
+    /** The player has entered boss [key]'s arena (call after moving them in). */
+    public fun enter(player: Player, key: String) {
+        val spec = specs.firstOrNull { it.key == key } ?: return // BossArenaScript not loaded (tests)
+        enterAction?.invoke(player, spec)
+    }
+
+    /** Runs [hook] on every reset of boss [key] (clear special/phase state). */
+    /** Run after a player leaves [key]'s arena through its exit (never cleared: register any time). */
+    internal val exitHooks = java.util.concurrent.ConcurrentHashMap<String, MutableList<(Player) -> Unit>>()
+
+    public fun onExit(key: String, hook: (Player) -> Unit) {
+        exitHooks.getOrPut(key) { java.util.concurrent.CopyOnWriteArrayList() } += hook
+    }
+
+    public fun onReset(key: String, hook: () -> Unit) {
+        resetHooks.getOrPut(key) { ArrayList() } += hook
+    }
+}
+
+internal fun BossSpec.contains(coords: CoordGrid): Boolean {
+    val sw = arena.southWest ?: return false
+    val ne = arena.northEast ?: return false
+    return coords.level == sw.level && coords.x in sw.x..ne.x && coords.z in sw.z..ne.z
+}
+
+internal fun SpecCoord.grid(): CoordGrid = CoordGrid(x, z, level)
+
+internal object ArenaTimers : TimerReferences() {
+    /** Custom timer (65731, world range): is the player still inside a boss arena? */
+    val inside = find("boss_arena")
+}

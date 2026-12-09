@@ -30034,11 +30034,11 @@ coords = '0_42_59_14_14'
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_14_53'
+coords = '0_42_59_12_56' # snapped from 0_42_59_14_53: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_15_46'
+coords = '0_42_59_12_43' # snapped from 0_42_59_15_46: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
@@ -30054,7 +30054,7 @@ coords = '0_42_59_20_20'
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_20_46'
+coords = '0_42_59_13_42' # snapped from 0_42_59_20_46: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'huntingbeast_sabreteeth'
@@ -30074,7 +30074,7 @@ coords = '0_42_59_27_3'
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_27_32'
+coords = '0_42_59_21_30' # snapped from 0_42_59_27_32: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'huntingbeast_sabreteeth'
@@ -30082,19 +30082,19 @@ coords = '0_42_59_29_0'
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_29_28'
+coords = '0_42_59_29_22' # snapped from 0_42_59_29_28: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_31_40'
+coords = '0_42_59_21_30' # snapped from 0_42_59_31_40: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_32_29'
+coords = '0_42_59_37_24' # snapped from 0_42_59_32_29: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_32_58'
+coords = '0_42_59_27_62' # snapped from 0_42_59_32_58: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_glacialis'
@@ -30102,11 +30102,11 @@ coords = '0_42_59_33_2'
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_34_57'
+coords = '0_42_60_34_0' # snapped from 0_42_59_34_57: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_35_60'
+coords = '0_42_60_35_0' # snapped from 0_42_59_35_60: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'hunting_snow_tiger'
@@ -30122,7 +30122,7 @@ coords = '0_42_59_46_4'
 
 [[spawn]]
 npc = 'butterfly_glacialis'
-coords = '0_42_59_46_47'
+coords = '0_42_59_48_60' # snapped from 0_42_59_46_47: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 [[spawn]]
 npc = 'butterfly_snowy'
@@ -36421,7 +36421,7 @@ npc = 'godwars_spiritual_zamorak_mage'
 coords = '0_47_158_12_47'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '0_47_158_14_10'
 
 [[spawn]]
@@ -36429,7 +36429,7 @@ npc = 'godwars_spiritual_zamorak_warrior'
 coords = '0_47_158_14_13'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_armadyl_ranger'
 coords = '0_47_158_14_35'
 
 [[spawn]]
@@ -36441,15 +36441,15 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '0_47_158_16_8'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '0_47_158_17_12'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '0_47_158_18_30'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '0_47_158_18_44'
 
 [[spawn]]
@@ -36457,23 +36457,23 @@ npc = 'godwars_spiritual_zamorak_mage'
 coords = '0_47_158_19_12'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '0_47_158_19_6'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '0_47_158_20_9'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '0_47_158_21_15'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_armadyl_ranger'
 coords = '0_47_158_23_36'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '0_47_158_24_40'
 
 [[spawn]]
@@ -36489,7 +36489,7 @@ npc = 'godwars_spiritual_zamorak_warrior'
 coords = '0_47_158_29_32'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '0_47_158_29_39'
 
 [[spawn]]
@@ -36497,7 +36497,7 @@ npc = 'godwars_spiritual_zamorak_warrior'
 coords = '0_47_158_31_26'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '0_47_158_32_24'
 
 [[spawn]]
@@ -36505,7 +36505,7 @@ npc = 'godwars_spiritual_zamorak_mage'
 coords = '0_47_158_32_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '0_47_158_34_22'
 
 [[spawn]]
@@ -36529,11 +36529,11 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '0_47_158_39_26'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '0_47_158_40_11'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '0_47_158_43_13'
 
 [[spawn]]
@@ -36541,11 +36541,11 @@ npc = 'godwars_spiritual_zamorak_warrior'
 coords = '0_47_158_45_10'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '0_47_158_46_12'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '0_47_158_48_16'
 
 [[spawn]]
@@ -36553,7 +36553,7 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '0_47_158_50_17'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '0_47_158_50_19'
 
 [[spawn]]
@@ -37646,67 +37646,67 @@ coords = '0_49_146_53_39'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_147_48_10'
+coords = '0_54_148_16_18'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_147_51_24'
+coords = '0_54_148_19_32'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_147_60_30'
+coords = '0_54_148_28_38'
 
 [[spawn]]
 npc = 'kalphite_soldier'
-coords = '0_49_148_39_9'
+coords = '2_54_148_7_9'
 
 [[spawn]]
 npc = 'kalphite_soldier_strongholdcave'
-coords = '0_49_148_41_14'
+coords = '2_54_148_9_14'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_49_148_41_30'
+coords = '2_54_148_9_30'
 
 [[spawn]]
 npc = 'kalphite_soldier'
-coords = '0_49_148_42_4'
+coords = '2_54_148_10_4'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_148_43_13'
+coords = '2_54_148_11_13'
 
 [[spawn]]
 npc = 'kalphite_soldier_strongholdcave'
-coords = '0_49_148_43_17'
+coords = '2_54_148_11_17'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_148_43_31'
+coords = '2_54_148_11_31'
 
 [[spawn]]
 npc = 'kalphite_soldier'
-coords = '0_49_148_45_9'
+coords = '2_54_148_13_9'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_49_148_48_44'
+coords = '2_54_148_16_44'
 
 [[spawn]]
 npc = 'kalphite_soldier_strongholdcave'
-coords = '0_49_148_53_29'
+coords = '2_54_148_21_29'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
-coords = '0_49_148_55_6'
+coords = '2_54_148_23_6'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_49_148_58_54'
+coords = '2_54_148_26_54'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_49_148_62_28'
+coords = '2_54_148_30_28'
 
 [[spawn]]
 npc = 'cave_littlebug'
@@ -37789,7 +37789,7 @@ npc = 'cave_littlebug'
 coords = '0_49_149_24_53'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_25_11'
 
 [[spawn]]
@@ -37797,7 +37797,7 @@ npc = 'swamp_cave_slime'
 coords = '0_49_149_26_21'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_26_38'
 
 [[spawn]]
@@ -37805,7 +37805,7 @@ npc = 'cave_littlebug'
 coords = '0_49_149_27_11'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_28_20'
 
 [[spawn]]
@@ -37949,11 +37949,11 @@ npc = 'cave_littlebug'
 coords = '0_49_149_58_34'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_62_18'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_49_149_62_36'
 
 [[spawn]]
@@ -39002,75 +39002,75 @@ coords = '0_50_146_9_17'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_50_147_3_18'
+coords = '0_54_148_35_26'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_50_147_5_12'
+coords = '0_54_148_37_20'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_50_147_7_28'
+coords = '0_54_148_39_36'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_50_147_7_9'
+coords = '0_54_148_39_17'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_50_147_8_22'
+coords = '0_54_148_40_30'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_50_148_0_18'
+coords = '2_54_148_32_18'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
-coords = '0_50_148_11_39'
+coords = '2_54_148_43_39'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_50_148_12_48'
+coords = '2_54_148_44_48'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_50_148_15_55'
+coords = '2_54_148_47_55'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_50_148_17_21'
+coords = '2_54_148_49_21'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
-coords = '0_50_148_17_48'
+coords = '2_54_148_49_48'
 
 [[spawn]]
 npc = 'kalphite_larva'
-coords = '0_50_148_17_52'
+coords = '2_54_148_49_52'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_50_148_20_53'
+coords = '2_54_148_52_53'
 
 [[spawn]]
 npc = 'kalphite_lord_strongholdcave'
-coords = '0_50_148_23_27'
+coords = '2_54_148_55_27'
 
 [[spawn]]
 npc = 'kalphite_worker_strongholdcave'
-coords = '0_50_148_5_38'
+coords = '2_54_148_37_38'
 
 [[spawn]]
 npc = 'kalphite_soldier'
-coords = '0_50_148_6_19'
+coords = '2_54_148_38_19'
 
 [[spawn]]
 npc = 'kalphite_worker'
-coords = '0_50_148_7_29'
+coords = '2_54_148_39_29'
 
 [[spawn]]
 npc = 'kalphite_worker_chamber'
-coords = '0_50_148_9_4'
+coords = '2_54_148_41_4'
 
 [[spawn]]
 npc = 'swamp_cave_slime'
@@ -39085,11 +39085,11 @@ npc = 'cave_littlebug'
 coords = '0_50_149_11_53'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_50_149_15_24'
 
 [[spawn]]
-npc = 'swamp_wallbeast_combat'
+npc = 'swamp_wallbeast'
 coords = '0_50_149_16_52'
 
 [[spawn]]
@@ -53177,19 +53177,19 @@ npc = 'warguild_cyclops5'
 coords = '2_44_55_56_32'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '2_44_82_14_36'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '2_44_82_21_17'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '2_44_82_21_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '2_44_82_25_33'
 
 [[spawn]]
@@ -53197,11 +53197,11 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '2_44_82_27_18'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_armadyl_ranger'
 coords = '2_44_82_29_12'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_armadyl_ranger'
 coords = '2_44_82_32_26'
 
 [[spawn]]
@@ -53209,159 +53209,159 @@ npc = 'godwars_spiritual_zamorak_ranger'
 coords = '2_44_82_32_34'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '2_44_82_38_25'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_armadyl_warrior'
 coords = '2_44_82_42_15'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_armadyl_mage'
 coords = '2_44_82_51_18'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_11_19'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_11_22'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_13_16'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_14_3'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_16_28'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_18_38'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_19_26'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_20_8'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_21_30'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_21_32'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_22_13'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_22_17'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_23_48'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_23_7'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_26_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_27_18'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_27_29'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_27_52'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_27_8'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_28_16'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_29_35'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_29_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_30_20'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_30_46'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_31_28'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_32_30'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_34_39'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_35_34'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_35_47'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_36_45'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_bandos_warrior'
 coords = '2_44_83_38_39'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_39_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_40_35'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_43_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_bandos_mage'
 coords = '2_44_83_44_41'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_bandos_ranger'
 coords = '2_44_83_44_44'
 
 [[spawn]]
@@ -53381,187 +53381,187 @@ npc = 'fai_dark_wizard_young_1'
 coords = '2_45_52_30_8'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_0_42'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_0_59'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_10_35'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_11_39'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_11_61'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_16_44'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_16_49'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_16_55'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_17_39'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_17_63'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_18_59'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_18_63'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_1_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_1_36'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_1_44'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_20_36'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_23_44'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_24_51'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_25_54'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_27_42'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_2_46'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_30_19'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_30_48'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_30_51'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_33_19'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_35_19'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_36_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_38_38'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_39_41'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_39_48'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_3_37'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_3_49'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_3_55'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_3_62'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_40_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_41_29'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_41_37'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_41_42'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_44_38'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_5_57'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_6_40'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_6_63'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_mage'
+npc = 'godwars_spiritual_saradomin_mage'
 coords = '2_45_82_7_63'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_warrior'
+npc = 'godwars_spiritual_saradomin_warrior'
 coords = '2_45_82_8_33'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_8_47'
 
 [[spawn]]
-npc = 'godwars_spiritual_zamorak_ranger'
+npc = 'godwars_spiritual_saradomin_ranger'
 coords = '2_45_82_8_52'
 
 [[spawn]]
@@ -54280,3 +54280,353 @@ coords = '0_52_46_6_12'
 [[spawn]]
 npc = 'feud_bandit_boss'
 coords = '0_52_46_27_56'
+
+# Elemental Workshop (Wiki mapID 10053) and Smoke Dungeon (10141): INSTANCE_MAP_ALLOW (spawn_region_check.py).
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_11_12'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_11_55'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_12_19'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_13_45'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_13_49'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_23_21'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_25_48'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_26_19'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_27_50'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_28_22'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_29_18'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_30_46'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_30_48'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_31_22'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_32_19'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_34_47'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_35_21'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_42_154_36_23'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_38_48'
+
+[[spawn]]
+npc = 'elemental_water'
+coords = '0_42_154_41_48'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_45_31'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_45_38'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_46_35'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_47_37'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_48_35'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_50_33'
+
+[[spawn]]
+npc = 'elemental_air'
+coords = '0_42_154_50_38'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_5_23'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_5_48'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_6_16'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_7_11'
+
+[[spawn]]
+npc = 'elemental_earth'
+coords = '0_42_154_8_52'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_12_35'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_12_6'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_30_11'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_30_29'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_31_14'
+
+[[spawn]]
+npc = 'firegiant_big'
+coords = '0_50_146_44_12'
+
+[[spawn]]
+npc = 'firegiant_big2'
+coords = '0_50_146_44_25'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_50_146_48_30'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_50_146_49_11'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_50_58'
+
+[[spawn]]
+npc = 'firegiant_big3'
+coords = '0_50_146_52_15'
+
+[[spawn]]
+npc = 'firegiant'
+coords = '0_50_146_52_26'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_50_146_53_19'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_57_5'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_59_46'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_5_4'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_50_146_63_54'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_6_17'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_6_52'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_9_32'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_50_146_9_50'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_10_53'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_11_45'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_51_146_13_8'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_15_33'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_16_24'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_17_6'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_19_57'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_51_146_21_37'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_21_57'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_23_15'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_24_16'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_24_49'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_25_18'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_2_55'
+
+[[spawn]]
+npc = 'firegiant_strongholdcave_4'
+coords = '0_51_146_30_31'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_34_35'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_38_54'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_38_56'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_51_146_38_6'
+
+[[spawn]]
+npc = 'firegiant_strongholdcave_3'
+coords = '0_51_146_42_56'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_42_59'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_52_8'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_54_59'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_55_8'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_56_57'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_57_10'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_58_54'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_6_12'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_6_20'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_2'
+coords = '0_51_146_6_36'
+
+[[spawn]]
+npc = 'elemental_fire'
+coords = '0_51_146_6_39'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_3'
+coords = '0_51_146_7_14'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_4'
+coords = '0_51_146_7_43'
+
+[[spawn]]
+npc = 'slayer_pyrefiend_1'
+coords = '0_51_146_9_22'

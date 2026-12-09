@@ -9,6 +9,8 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
@@ -79,8 +81,17 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private val logger = InlineLogger()
+
+    /**
+     * Blackjacking (OSRS Wiki "Blackjack", "Blackjacking"): a knocked-out npc and the player who did
+     * it, the map clock until which it stays out, and the guaranteed pickpockets left (two).
+     */
+    private val knockedOut = java.util.WeakHashMap<Npc, Knockout>()
+
+    private class Knockout(val playerUid: Int, val until: Int, var picks: Int)
 
     /** Stall coords -> map clock cycle at which it can be stolen from again (no empty variant). */
     private val stallCooldowns = HashMap<CoordGrid, Int>()
@@ -127,6 +138,17 @@ constructor(
                     }
                 }
                 stalls++
+            }
+        }
+        for (pickpocket in ThievingData.pickpockets) {
+            for (name in pickpocket.npcs) {
+                val type = npcTypes[ThievingNpcs.byName.getValue(name)]
+                val slot = type.op.indexOfFirst { it?.normalizedOp() == "knock out" } + 1
+                if (slot == 0) continue
+                when (slot) {
+                    4 -> if (!isNpcOpBound(type, 4)) onOpNpc4(type) { knockOut(it.npc, pickpocket, type.name) }
+                    5 -> if (!isNpcOpBound(type, 5)) onOpNpc5(type) { knockOut(it.npc, pickpocket, type.name) }
+                }
             }
         }
         onPlayerQueueWithArgs<PickpocketTarget>(ThievingQueues.pickpocket_repeat) {
@@ -195,17 +217,46 @@ constructor(
             mes("You need to empty your coin pouches before you can continue pickpocketing.")
             return
         }
-        mes("You attempt to pick the $name's pocket.")
-        anim(ThievingSeqs.pickpocket)
-        delay(2)
-        if (pickpocketSucceeds(pickpocket.low, pickpocket.high)) {
+        val knocked = knockedOut[npc]?.takeIf { it.playerUid == player.uid.packed && it.until >= mapClock && it.picks > 0 }
+        if (knocked != null) {
+            // Wiki "Blackjack": the guaranteed picks show the bury-bones animation.
+            knocked.picks--
+            anim(BlackjackSeqs.bury)
+        } else {
+            mes("You attempt to pick the $name's pocket.")
+            anim(ThievingSeqs.pickpocket)
+            delay(2)
+        }
+        if (knocked != null || pickpocketSucceeds(pickpocket.low, pickpocket.high)) {
             mes("You pick the $name's pocket.")
             giveLoot(pickpocket.loot, pouch)
             statAdvance(stats.thieving, pickpocket.xp * xpMods.get(player, stats.thieving))
+            // Desert Hard: "Knock out and pickpocket a Menaphite Thug." (a pick while it's out)
+            if (knocked != null && name == "menaphite thug") {
+                diaries.complete(player, DiaryTask.DesertMenaphiteThug)
+            }
             // Lumbridge & Draynor Easy: "Pickpocket a man or woman in Lumbridge."
             if ((name == "man" || name == "woman") && inLumbridge()) {
                 diaries.complete(player, DiaryTask.LumbPickpocket)
             }
+            // Falador Medium: "Pickpocket a Falador guard." (authored bounds: the city, 2935-3070 x
+            // 3305-3400).
+            if (name == "guard" && npc.coords.x in 2935..3070 && npc.coords.z in 3305..3400) {
+                diaries.complete(player, DiaryTask.FaladorPickpocketGuard)
+            }
+            // Ardougne Medium: "Pickpocket the master farmer north of Ardougne." (authored bounds
+            // around the farm patch's master farmer, 2636,3364).
+            if (name == "master farmer" && npc.coords.x in 2625..2650 && npc.coords.z in 3352..3378) {
+                diaries.complete(player, DiaryTask.ArdyMasterFarmer)
+            }
+            // Lumbridge & Draynor Medium: "Pickpocket Martin the Master Gardener."
+            if (name == "martin the master gardener") diaries.complete(player, DiaryTask.LumbPickpocketMartin)
+            // Western Hard: "Pickpocket a Gnome." (anywhere; the Gnome and Gnome woman rows)
+            if (name == "gnome" || name == "gnome woman") diaries.complete(player, DiaryTask.WesternGnomePickpocket)
+            // Ardougne Elite: "Pickpocket a Hero." (anywhere)
+            if (name == "hero") diaries.complete(player, DiaryTask.ArdyPickpocketHero)
+            // Western Provinces Elite: "Pickpocket an Elf." (the Elf rows; elves have their own names)
+            if (pickpocket.title.startsWith("Elf")) diaries.complete(player, DiaryTask.WesternElfPickpocket)
             if (player.isFeatureOn(Feature.AutoRepeatThieving)) {
                 weakQueue(ThievingQueues.pickpocket_repeat, 1, PickpocketTarget(npc, op))
             }
@@ -217,6 +268,37 @@ constructor(
         spotanim(spotanims.stunned, height = 100)
         mes("You have been stunned!")
         delay(pickpocket.stunTicks)
+    }
+
+    /**
+     * Knock-Out (Wiki "Blackjack"): a blackjack wielded and the npc's pickpocket level; not while
+     * in combat (not built: the Wiki's "You can't knock-out the bandit during combat."; the player's own
+     * op already counts as combat here). The knock-out chance is the
+     * Wiki's chart (low 80, high 240 for the bandits and thugs); a knocked-out npc gives the next two
+     * pickpockets for free within a few ticks; a failed blow makes the npc attack. Authored: the
+     * knock-out / glancing-blow messages and the 12-tick window. Not built: Lure and other npcs seeing
+     * the attack (Wiki: "Perhaps I shouldn't do this here, I think another bandit will see me.").
+     */
+    private suspend fun ProtectedAccess.knockOut(npc: Npc, pickpocket: Pickpocket, typeName: String) {
+        val name = typeName.ifBlank { npc.name }.lowercase()
+        val weapon = player.worn[org.rsmod.game.type.obj.Wearpos.RightHand.slot]?.let { objTypes[it] }
+        if (weapon == null || !weapon.name.contains("blackjack", ignoreCase = true)) {
+            mes("You need to wield a blackjack to knock out the $name.") // Authored (not Wiki).
+            return
+        }
+        if (player.thievingLvl < pickpocket.level) {
+            mes("You need a Thieving level of ${pickpocket.level} to knock out the $name.") // Authored.
+            return
+        }
+        anim(BlackjackSeqs.strike)
+        delay(1)
+        if (with(ThievingHooks) { succeeds(thievingRate(KNOCKOUT_LOW, KNOCKOUT_HIGH)) }) {
+            knockedOut[npc] = Knockout(player.uid.packed, mapClock + KNOCKOUT_TICKS, KNOCKOUT_PICKS)
+            mes("You smack the $name over the head and render them unconscious.") // Authored (not Wiki).
+            return
+        }
+        mes("Your blow only glances off the $name's head.") // Authored (not Wiki).
+        npc.opPlayer2(player, aiInteractions)
     }
 
     /**
@@ -278,6 +360,19 @@ constructor(
         // Fremennik Easy: "Steal from the Keldagrim crafting or baker's stall."
         if (loc.id == ThievingDiaryLocs.keldagrim_bakery.id || loc.id == ThievingDiaryLocs.keldagrim_crafting.id) {
             diaries.complete(player, DiaryTask.FremennikStall)
+        }
+        // Fremennik Hard: "Steal from the Keldagrim Gem Stall."
+        if (loc.id == ThievingDiaryLocs.keldagrim_gems.id) {
+            diaries.complete(player, DiaryTask.FremennikGemStall)
+        }
+        // Kourend & Kebos Easy: "Steal from a Hosidius Food Stall." (Wiki: the Fruit Stall).
+        if (ThievingDiaryLocs.hosidius_fruit.any { it.id == loc.id }) {
+            diaries.complete(player, DiaryTask.KourendFruitStall)
+        }
+        // Fremennik Medium: "Steal from the Rellekka Fish stalls." (Rellekka's market, 2630-2680 x
+        // 3660-3700)
+        if (stall.title == "Fish stall" && loc.coords.x in 2630..2680 && loc.coords.z in 3660..3700) {
+            diaries.complete(player, DiaryTask.FremennikFishStall)
         }
         mes("You steal from the ${stall.title.lowercase()}.")
         if (empty != null) {
@@ -428,13 +523,28 @@ private val ARDOUGNE_Z = 3200..3327
 internal object ThievingDiaryLocs : LocReferences() {
     val keldagrim_bakery = find("dwarf_market_bakery")
     val keldagrim_crafting = find("dwarf_market_crafting")
+    val keldagrim_gems = find("dwarf_market_gems")
     /** East Ardougne market's bakery stall (the diary's "Ardougne market stalls"). */
     val ardougne_bakery = find("cakethiefstall")
 
     /** Varrock's tea stall (the Varrock Easy "Steal from the Tea stall"). */
     val varrock_tea = find("tea_stall")
+
+    /** Hosidius's fruit stalls (thieving.tsv "Fruit Stall": hos_fruit_stall_02, hos_fruit_stall). */
+    val hosidius_fruit = listOf(find("hos_fruit_stall_02"), find("hos_fruit_stall"))
 }
 
 internal object ThievingDiaryObjs : ObjReferences() {
     val cake = find("cake")
+}
+
+/** Wiki "Blackjack" knock-out chart (every bandit and thug: low 80, high 240). */
+private const val KNOCKOUT_LOW = 80
+private const val KNOCKOUT_HIGH = 240
+private const val KNOCKOUT_TICKS = 12
+private const val KNOCKOUT_PICKS = 2
+
+internal object BlackjackSeqs : org.rsmod.api.type.refs.seq.SeqReferences() {
+    val bury = find("human_pickupfloor")
+    val strike = find("human_blunt_pound")
 }

@@ -13,6 +13,15 @@ internal object VarpBuilds : VarpBuilder() {
         // Achievement Diaries: "do X 5 times" counters for varp-bit tasks (4 bits each, saved).
         // Skilling 65697.
         build("diary_counts")
+        // Slots 8-15 (world 65816).
+        build("diary_counts2")
+        // Slots 16-23 and 24-31 (world 65819, 65820).
+        build("diary_counts3")
+        build("diary_counts4")
+        // Sir Renitee's family crest (1-16 = his list; 0 = not yet changed, the name-picked one) (world 65818).
+        build("family_crest")
+        // Xeric's talisman charges (skilling 65589): lizardman fangs added, one per teleport.
+        build("xeric_talisman_charges")
 
         build("pk_prey1") { temporary = true }
         build("pk_prey2") { temporary = true }
@@ -41,6 +50,7 @@ internal object VarpBuilds : VarpBuilder() {
         // One-off save migrations already applied (see content/other/migrations). Perm.
         build("migration_flags")
         build("feature_flags")
+        build("feature_flags_2")
         build("feature_skillxp_attack")
         build("feature_skillxp_defence")
         build("feature_skillxp_strength")
@@ -68,5 +78,15 @@ internal object VarpBuilds : VarpBuilder() {
         build("feature_slayer_points")
         build("feature_minigame_points")
         build("feature_thieving_success")
+        // Bosses: difficulty, auto-prayer, drop multiplier (world 65813); tips seen (65814).
+        build("feature_boss")
+        build("boss_tips_seen")
+        build("boss_tips_seen_2") // 65817 (world range, given to skilling): boss tips bits 32-63.
+        // Barrows run state (world 65815): tunnel brother, brothers spawned this run.
+        build("barrows_run")
+        // Chatbox public/private/trade filters (world 65831): org.rsmod.api.player.social.ChatFilters.
+        build("chat_filters")
+        // Valuable drop notification threshold (world 65832): Feature.LootDropNotifications.
+        build("loot_notify_value")
     }
 }

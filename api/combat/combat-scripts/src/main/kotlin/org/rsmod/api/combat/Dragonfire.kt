@@ -9,14 +9,18 @@ import org.rsmod.api.combat.npc.attackingPlayer
 import org.rsmod.api.combat.npc.lastAttack
 import org.rsmod.api.combat.player.aggressiveNpc
 import org.rsmod.api.combat.player.lastCombat
+import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.poison.applyPoison
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -58,6 +62,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val eventBus: EventBus,
     private val npcInteractions: NpcInteractions,
+    private val worldRepo: WorldRepository,
 ) {
     private val table: Map<Int, Family> by lazy {
         DragonfireNpcs.byName.entries.associate { (name, type) ->
@@ -79,6 +84,10 @@ constructor(
 
     fun breathe(access: StandardNpcAccess, target: Player) {
         val family = family(access.npc, target) ?: return
+        if (family.kbd) {
+            kbdBreathe(access, target)
+            return
+        }
         with(access) {
             if (actionDelay > mapClock) return
             actionDelay = mapClock + npc.attackRate()
@@ -113,6 +122,67 @@ constructor(
         }
     }
 
+    /**
+     * The King Black Dragon (OSRS Wiki "Dragonfire/King Black Dragon"): one of four breaths. Fiery
+     * breath follows antifires; the toxic, icy and shocking breaths ignore them and have a side
+     * effect (toxic: poison 8; shocking: -2 to the combat stats; icy: a 10-tick freeze, api/player
+     * PlayerFreeze, sourced to the dragon). Max hits by protection come from the Wiki table.
+     */
+    private fun kbdBreathe(access: StandardNpcAccess, target: Player) {
+        with(access) {
+            if (actionDelay > mapClock) return
+            actionDelay = mapClock + npc.attackRate()
+            val breath = KbdBreath.entries[random.of(0, KbdBreath.entries.size - 1)]
+            anim(DragonfireSeqs.breath)
+            // OSRS: the four breaths are projectiles from the King Black Dragon to the player.
+            val (serverDelay, clientDelay) =
+                worldRepo.projAnim(npc, target, breath.spot(), projanims.magic_spell).durations
+            val wyvern = invTotalWorn(target, DragonfireObjs.wyvern_shield.id) > 0
+            val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
+            val magicPrayer = target.vars[varbits.protect_from_magic] == 1
+            val antifire = antifire(target)
+            val max =
+                breath.maxHit(
+                    shield,
+                    wyvern,
+                    magicPrayer,
+                    regularAntifire = antifire == Antifire.Regular,
+                    superAntifire = antifire == Antifire.Super,
+                )
+            val damage = random.of(0..max)
+            if (!shield && !wyvern && !magicPrayer && antifire == Antifire.None) {
+                target.mes(breath.unprotected)
+            }
+            if (damage > 0) {
+                when (breath) {
+                    KbdBreath.Toxic -> if (target.applyPoison(KBD_POISON)) target.mes("You have been poisoned!")
+                    KbdBreath.Shock ->
+                        for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.magic)) {
+                            target.statSub(stat, constant = KBD_SHOCK_DRAIN, percent = 0)
+                        }
+                    KbdBreath.Ice -> target.freeze(KBD_ICE_FREEZE_TICKS, source = npc)
+                    KbdBreath.Fire -> Unit
+                }
+            }
+            npc.lastAttack = mapClock
+            npc.attackingPlayer = target.uid
+            target.lastCombat = mapClock
+            target.aggressiveNpc = npc.uid
+            target.queueCombatRetaliate(npc)
+            target.queueHit(npc, serverDelay, HitType.Typeless, damage)
+            target.combatPlayDefendAnim(objTypes, clientDelay)
+            eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, damage))
+        }
+    }
+
+    private fun KbdBreath.spot() =
+        when (this) {
+            KbdBreath.Fire -> DragonfireSpots.kbd_fire
+            KbdBreath.Toxic -> DragonfireSpots.kbd_toxic
+            KbdBreath.Ice -> DragonfireSpots.kbd_ice
+            KbdBreath.Shock -> DragonfireSpots.kbd_shock
+        }
+
     /** Antifire potion protection: the cache varbits herblore's antifires count down. */
     private fun antifire(target: Player): Antifire =
         when {
@@ -137,6 +207,8 @@ constructor(
         val shieldAndPrayer: Int,
         val chance: Int,
         val drainsPrayer: Boolean = false,
+        /** The King Black Dragon's four breaths ([kbdBreathe]) instead of these max hits. */
+        val kbd: Boolean = false,
     ) {
         fun maxHit(shield: Boolean, prayer: Boolean, antifire: Antifire): Int {
             val usePrayer = prayer && magicPrayer != null
@@ -159,6 +231,51 @@ constructor(
         const val BREATH_HEIGHT = 92
         const val PRAYER_DRAIN_PERCENT = 10
         const val ANTIFIRE_PERCENT = 70
+        const val KBD_POISON = 8
+        /** Wiki: "ice dragonfire freezes the player for 10 ticks (6.0 seconds)". */
+        const val KBD_ICE_FREEZE_TICKS = 10
+        const val KBD_SHOCK_DRAIN = 2
+    }
+}
+
+/** The King Black Dragon's four breaths (OSRS Wiki "Dragonfire/King Black Dragon"). */
+public enum class KbdBreath(public val unprotected: String) {
+    Fire("You're horribly burnt by the dragon's fiery breath!"),
+    Toxic("You're badly scalded by the dragon's toxic breath!"),
+    Ice("You're chilled to the bone by the dragon's icy breath!"),
+    Shock("You're zapped by the dragon's shocking breath!");
+
+    /**
+     * Max damage by protection, from the Wiki table. [shield] = anti-dragon shield / dragonfire
+     * shield / ward; [wyvern] = ancient wyvern shield. Antifires do nothing against the special
+     * (toxic, icy, shocking) breaths.
+     */
+    public fun maxHit(
+        shield: Boolean,
+        wyvern: Boolean,
+        prayer: Boolean,
+        regularAntifire: Boolean,
+        superAntifire: Boolean,
+    ): Int {
+        if (this != Fire) {
+            return when {
+                shield -> 10
+                wyvern -> 12
+                prayer -> 15
+                else -> 50
+            }
+        }
+        return when {
+            superAntifire -> 0
+            shield && regularAntifire -> 0
+            wyvern && regularAntifire -> 3
+            shield -> 15
+            wyvern -> 18
+            prayer && regularAntifire -> 5
+            prayer -> 20
+            regularAntifire -> 50
+            else -> 65
+        }
     }
 }
 
@@ -179,6 +296,16 @@ internal object DragonfireData {
             magicPrayer = null,
             shieldAndPrayer = 5,
             chance = 4,
+        )
+    /** Max hits live in [KbdBreath]; chance 1 in 3 at melee range (estimate). */
+    private val KBD =
+        Dragonfire.Family(
+            unprotected = 65,
+            shield = 15,
+            magicPrayer = 20,
+            shieldAndPrayer = 15,
+            chance = 3,
+            kbd = true,
         )
     private val ELVARG =
         Dragonfire.Family(
@@ -205,6 +332,7 @@ internal object DragonfireData {
                             "chromatic" -> CHROMATIC
                             "metallic" -> METALLIC
                             "elvarg" -> ELVARG
+                            "kbd" -> KBD
                             else -> error("dragonfire.tsv: unknown family '$family' for $npc")
                         }
                 }
@@ -225,6 +353,7 @@ internal object DragonfireObjs : ObjReferences() {
             find("dragonfire_ward"),
             find("dragonfire_ward_uncharged"),
         )
+    val wyvern_shield = find("wyvern_shield")
 }
 
 internal object DragonfireVarBits : VarBitReferences() {
@@ -233,9 +362,15 @@ internal object DragonfireVarBits : VarBitReferences() {
 }
 
 internal object DragonfireSeqs : SeqReferences() {
-    val breath = find("dragon_firebreath_attack")
+    // dragon_firebreath_attack (86) is on skeleton 1090; every dragonfire npc (KBD, chromatic,
+    // metallic, Elvarg) is the 1080 dragon rig, so it tore the model (Ryan, KBD breaths 2026-12-06).
+    val breath = find("dragon_firebreath_all_attack")
 }
 
 internal object DragonfireSpots : SpotanimReferences() {
     val breath = find("firebreath_attack")
+    val kbd_fire = find("dragon_ranged_fire_attack")
+    val kbd_toxic = find("dragon_ranged_toxic_attack")
+    val kbd_ice = find("dragon_ranged_ice_attack")
+    val kbd_shock = find("dragon_ranged_lightning_attack")
 }

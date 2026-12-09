@@ -4862,11 +4862,6 @@ item	dragon_bitter	2	Dragon bitter
 item	greenmans_ale	10	Greenman's ale
 item	beer	2	Beer
 
-vendor	foresters_bartender	1	Forester's Arms
-item	beer	2	Beer
-item	meat_pie	16	Meat pie
-item	stew	20	Stew
-
 vendor	jollyboar_bartender	1	Jolly Boar Inn
 item	beer	2	Beer
 

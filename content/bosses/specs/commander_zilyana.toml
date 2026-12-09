@@ -1,0 +1,55 @@
+# DRAFT (not in BossSpecFiles.all, not loaded): Commander Zilyana. Format: SCHEMA.md.
+# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
+# Melee + area magic; very fast; three bodyguards.
+key = "commander_zilyana"
+index = 19
+display = "Commander Zilyana"
+kc_key = "commander zilyana"
+wiki_page = "Commander_Zilyana"
+hooks = []
+
+[npc]
+main = "godwars_saradomin_avatar"
+variants = []
+size = 2
+respawn_ticks = 150
+aggressive = true
+
+[stats.normal]
+hitpoints = 255
+attack = 280
+strength = 196
+defence = 300
+magic = 300
+ranged = 250
+attack_bonus = 195
+strength_bonus = 20
+magic_bonus = 200
+ranged_bonus = 0
+def_stab = 100
+def_slash = 100
+def_crush = 100
+def_magic = 100
+def_light = 100
+def_standard = 100
+def_heavy = 75
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "primary"
+style = "melee_crush"
+max_hit = 27
+range = 1
+speed = 2
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 20
+range = 10
+speed = 0

@@ -318,6 +318,7 @@
 1	line	Player	Can I buy you a drink?
 1	action	above
 0	section	Completing the ball combination
+1	box	The equipment room door has unlocked.
 0	section	Talking to Archer upstairs in the equipment room
 1	line	Player	Hi!
 1	line	Archer	Thank goodness you opened that door! I've been trapped here since last night!

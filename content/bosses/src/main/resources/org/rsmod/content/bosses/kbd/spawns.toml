@@ -1,0 +1,6 @@
+# King Black Dragon in the classic lair (2274,4698, plane 0): the cache predates the 2026 lair
+# move, so the Wiki LocLine (3109,10265) has no map here. The boss module owns this spawn.
+
+[[spawn]]
+npc = 'king_dragon'
+coords = '0_35_73_34_26'

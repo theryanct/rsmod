@@ -1,8 +1,8 @@
 package org.rsmod.content.interfaces.bank.sort
 
 /**
- * Orders bank / inventory contents by [BankSortRules]. Pure: callers map their objs to [Entry]s
- * and write the result back.
+ * Orders bank / inventory contents by [BankSortRules]. Pure: callers map their objs to [Entry]s and
+ * write the result back.
  */
 class BankSorter(private val rules: BankSortRules) {
     /**
@@ -14,8 +14,8 @@ class BankSorter(private val rules: BankSortRules) {
 
     /**
      * @param tabs non-empty categories in bank tab order (tab 1 first), each with its entries.
-     *   Empty categories are skipped, so the client's tab numbers shift down: bank tabs can't
-     *   have gaps.
+     *   Empty categories are skipped, so the client's tab numbers shift down: bank tabs can't have
+     *   gaps.
      * @param main the main tab's entries (coins + everything unclaimed, fillers last).
      */
     data class BankLayout<T>(val tabs: List<Pair<SortTab, List<T>>>, val main: List<T>) {
@@ -73,20 +73,32 @@ class BankSorter(private val rules: BankSortRules) {
             .thenBy { it.item.lowerName }
 
     /**
-     * Combat gear: grouped by set (tier word like "rune" / "black d'hide", else the GE item set),
-     * sets lowest tier first, pieces in [SLOT_ORDER]. Gear with no set follows, by slot.
+     * Combat gear (Ryan's order):
+     * 1. Armour sets: pieces sharing a set (a tier word the name starts with, an outfit `set` line,
+     *    else the GE item set) when 2+ armour pieces of it are banked. Sets with a tier first,
+     *    lowest tier first; then outfits in `set` file order. Pieces in [SLOT_ORDER].
+     * 2. Every weapon-slot item: melee, ranged, magic, each by tier.
+     * 3. The rest of the armour, in [SLOT_ORDER].
      */
     private fun <T> orderGear(items: List<Classified<T>>): List<Classified<T>> {
-        val setKey = items.associateWith { setKey(it.item) }
-        val setTier = mutableMapOf<String, Int>()
-        for ((entry, key) in setKey) {
-            key ?: continue
-            val tier =
-                rules.tier(entry.item, prefixOnly = true)?.takeIf { it.key == key }?.level
-                    ?: entry.item.level
-            setTier.merge(key, tier) { a, b -> maxOf(a, b) }
+        val (weapons, armour) = items.partition { it.item.wearpos == WEARPOS_WEAPON }
+        val setKey = armour.associateWith { setKey(it.item) }
+        val sizes = setKey.values.filterNotNull().groupingBy { it }.eachCount()
+        val (sets, loose) = armour.partition { (sizes[setKey[it]] ?: 0) >= 2 }
+        val setRank = mutableMapOf<String, Pair<Int, Int>>()
+        for (entry in sets) {
+            val key = setKey.getValue(entry)!!
+            val tiered = rules.tier(entry.item, prefixOnly = true)?.takeIf { it.key == key }
+            val rank =
+                when {
+                    tiered != null -> 0 to tiered.level
+                    rules.explicitSet(entry.item) == key -> 2 to rules.setOrder(key)
+                    else -> 1 to entry.item.level
+                }
+            setRank.merge(key, rank) { a, b ->
+                if (a.first != b.first) minOf(a, b, PAIR) else a.first to maxOf(a.second, b.second)
+            }
         }
-        val (sets, loose) = items.partition { setKey[it] != null }
         val pieceOrder =
             compareBy<Classified<T>> { slotRank(it.item.wearpos) }
                 .thenBy { it.item.level }
@@ -94,20 +106,69 @@ class BankSorter(private val rules: BankSortRules) {
                 .thenByDescending { dose(it.item.lowerName) }
                 .thenBy { it.item.lowerName }
         val setOrder =
-            compareBy<Classified<T>> { setTier.getValue(setKey.getValue(it)!!) }
+            compareBy<Classified<T>, Pair<Int, Int>>(PAIR) {
+                    setRank.getValue(setKey.getValue(it)!!)
+                }
                 .thenBy { setKey.getValue(it) }
                 .then(pieceOrder)
-        return sets.sortedWith(setOrder) + loose.sortedWith(pieceOrder)
+        val weaponOrder =
+            compareBy<Classified<T>> { weaponStyle(it.item) }
+                .thenBy { rules.tier(it.item)?.level ?: it.item.level }
+                .thenBy { it.item.level }
+                .thenBy { it.item.lowerName }
+        return sets.sortedWith(setOrder) +
+            weapons.sortedWith(weaponOrder) +
+            loose.sortedWith(pieceOrder)
     }
 
     private fun setKey(item: SortItem): String? =
-        rules.tier(item, prefixOnly = true)?.key ?: item.setName?.lowercase()?.let(::stripSetSuffix)
+        rules.explicitSet(item)
+            ?: rules.tier(item, prefixOnly = true)?.key
+            ?: item.setName?.lowercase()?.let(::stripSetSuffix)
+
+    /** 0 melee, 1 ranged, 2 magic: the cache weapon category, else words in the name. */
+    private fun weaponStyle(item: SortItem): Int =
+        when {
+            item.category in MAGIC_CATEGORIES -> 2
+            item.category in RANGED_CATEGORIES -> 1
+            item.words.any { it in MAGIC_WORDS } -> 2
+            item.words.any { it in RANGED_WORDS } -> 1
+            else -> 0
+        }
 
     private fun wearLevel(item: SortItem): Int = if (item.wearpos != -1) item.level else 0
 
     companion object {
-        /** head body legs hands feet shield weapon back neck ring ammo (cache wearpos ids). */
-        val SLOT_ORDER: List<Int> = listOf(0, 4, 7, 9, 10, 5, 3, 1, 2, 12, 13)
+        /**
+         * The equipment screen, top to bottom: head cape neck ammo weapon body shield legs hands
+         * feet ring (cache wearpos ids).
+         */
+        val SLOT_ORDER: List<Int> = listOf(0, 1, 2, 13, 3, 4, 5, 7, 9, 10, 12)
+
+        private const val WEARPOS_WEAPON = 3
+
+        private val PAIR = compareBy<Pair<Int, Int>>({ it.first }, { it.second })
+
+        /** Cache weapon categories: staves / wands (1); bows (64), thrown (24), chinchompas. */
+        private val MAGIC_CATEGORIES = setOf(1)
+        private val RANGED_CATEGORIES = setOf(24, 64, 572)
+
+        /** Names for weapons with no category in the cache (crossbows, tridents...). */
+        private val MAGIC_WORDS = setOf("staff", "wand", "trident", "battlestaff")
+        private val RANGED_WORDS =
+            setOf(
+                "bow",
+                "shortbow",
+                "longbow",
+                "crossbow",
+                "ballista",
+                "blowpipe",
+                "dart",
+                "knife",
+                "javelin",
+                "thrownaxe",
+                "chinchompa",
+            )
 
         private val DOSE = Regex("""^(.*?)\s*\((\d+)\)$""")
         private val SET_SUFFIX = Regex("""\s*(armour|robes?|equipment)?\s*set(\s*\(.*\))?$""")

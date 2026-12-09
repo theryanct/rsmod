@@ -1,0 +1,84 @@
+# Sarachnis, the spider boss in the Forthos Dungeon burial tomb. Format: SCHEMA.md. [wiki]/[cache]
+# keys are importer-owned. Her hook (content/bosses sarachnis/Sarachnis.kt, through api/combat
+# NpcAttackChoosers) does the rest of the Wiki "Sarachnis/Strategies" mechanics: melee when adjacent,
+# ranged otherwise, healing strikes (5 melee / 10 ranged), the sticky web every four attacks (6-tick
+# bind, aranea boots negate it, then she moves), spawns at 66% and 33%. Not instanced (Ryan).
+key = "sarachnis"
+index = 12
+display = "Sarachnis"
+kc_key = "sarachnis"
+wiki_page = "Sarachnis"
+hooks = ["sarachnis_attacks"]
+
+[npc]
+main = "sarachnis"
+variants = []
+size = 5
+respawn_ticks = 17
+aggressive = true
+
+[stats.normal]
+hitpoints = 400
+attack = 200
+strength = 240
+defence = 150
+magic = 150
+ranged = 300
+attack_bonus = 30
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 15
+def_stab = 60
+def_slash = 40
+def_crush = 10
+def_magic = 150
+def_light = 300
+def_standard = 300
+def_heavy = 300
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "melee"
+# Wiki: "Melee" with no subtype (stab: estimate; the importer leaves an untyped melee alone).
+style = "melee_stab"
+max_hit = 31
+range = 1
+speed = 4
+anim = "hosdun_spider_boss_attack_melee"
+impact_delay = 0
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 31
+range = 10
+speed = 4
+anim = "hosdun_spider_boss_attack_ranged"
+projectile = "sarachnis_rangeproj"
+impact_delay = 2
+
+[arena]
+# The burial tomb (the static map; OSRS's paid private instance is not used). The thick web in
+# the north wall works both ways: Enter-crypt / Quick-enter from outside, the same ops leave.
+area = [[1833, 9893], [1850, 9911], 0]
+spawn = [1839, 9899, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "hosdun_sarachnis_entrance", op = ["Enter-crypt", "Quick-enter"], land = [1841, 9910, 0], message = "You push through the thick web into the tomb." }
+exit = { kind = "via_entry", land = [1841, 9913, 0] }
+safe_logout = [1841, 9913, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "8713"
+
+[tips]
+lines = [
+  "Sarachnis melees when you are next to her and shoots from range otherwise; her hits heal her.",
+  "Every fourth attack is a sticky web: you are bound for 6 ticks unless you wear aranea boots.",
+  "At 66% and 33% health she summons a melee spawn (west) and a magic spawn (east).",
+]

@@ -1,0 +1,95 @@
+# Skotizo, the archaic demon under the Catacombs of Kourend. Format: SCHEMA.md. [wiki]/[cache] keys
+# are importer-owned. Hook `skotizo` (content/bosses skotizo/Skotizo.kt; Wiki "Skotizo",
+# "Skotizo/Strategies", "Awakened Altar"):
+# - four awakened altars (N/E/S/W walls), each on its own 50-129 tick timer from the start of the
+#   fight; an active altar cuts the damage he takes by 25% (15% with a charged Arclight or
+#   Emberlight; up to 100% / 60%); a disabled altar has a 1-minute cooldown; a charged Arclight
+#   or Emberlight disables one in a single hit;
+# - three reanimated demon spawns once two thirds of his health is gone, and a dark ankou now and
+#   then while an altar is active;
+# - his ancient shards (a guaranteed roll of 1-5) come from the hook; the drop tool skips them.
+# Per Ryan (no per-entry costs): the catacombs altar teleports in without a dark totem.
+key = "skotizo"
+index = 34
+display = "Skotizo"
+kc_key = "skotizo"
+wiki_page = "Skotizo"
+hooks = ["skotizo"]
+
+[npc]
+main = "cata_boss"
+variants = []
+size = 5
+respawn_ticks = 0
+aggressive = true
+
+[stats.normal]
+hitpoints = 450
+attack = 240
+strength = 250
+defence = 200
+magic = 280
+ranged = 1
+attack_bonus = 160
+strength_bonus = 31
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 80
+def_slash = 80
+def_crush = 80
+def_magic = 80
+def_light = 130
+def_standard = 130
+def_heavy = 130
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# The importer owns the first [[attacks]] entry (Wiki infobox "attack style = Stab, Magic").
+# "attack speed = Random" on the Wiki: 5 is authored (not Wiki). He prefers melee in reach.
+[[attacks]]
+name = "melee"
+style = "melee_stab"
+max_hit = 38
+range = 1
+speed = 5
+weight = 3
+anim = "demon_update_attack"
+impact_delay = 0
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 38
+range = 10
+speed = 5
+anim = "demon_update_fireball_cast"
+impact_delay = 2
+
+[estimates]
+# Ticks between dark ankou summons while an altar is active: the Wiki only says "may randomly".
+ankou_one_in = 50
+
+[arena]
+# The lair's normal map squares (OSRS instances it). Per Ryan: no dark totem; the altar's
+# Teleport op takes you in. The entry message is Authored (not Wiki).
+area = [[2254, 5647], [2290, 5680], 0]
+spawn = [2271, 5661, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "cata_altar", op = "Teleport", land = [2272, 5652, 0], message = "You feel a dark presence as you are pulled into Skotizo's lair." }
+exit = { kind = "loc_op", target = "cata_boss_exit_portal", op = "Use", land = [1664, 10051, 0] }
+safe_logout = [1664, 10051, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "7286"
+
+[tips]
+lines = [
+  "Skotizo melees in reach and casts magic from range: Protect from Magic away from him, Protect from Melee next to him.",
+  "Awakened altars on the four walls shield him (25% each); a charged Arclight disables one in a hit.",
+  "Below a third of his health he raises three demon spawns; a dark ankou may join while an altar is active.",
+]

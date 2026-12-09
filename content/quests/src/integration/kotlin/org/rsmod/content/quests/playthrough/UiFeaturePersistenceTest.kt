@@ -29,6 +29,7 @@ class UiFeaturePersistenceTest {
         val UI_VARPS =
             listOf(
                 "feature_flags",
+                "feature_flags_2",
                 "feature_skillxp_attack",
                 "feature_skillxp_defence",
                 "feature_skillxp_strength",

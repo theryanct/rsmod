@@ -14,6 +14,8 @@ import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -37,6 +39,7 @@ constructor(
     private val statTypes: StatTypeList,
     private val locInteractions: LocInteractions,
     private val diaries: AchievementDiaries,
+    private val objTypes: ObjTypeList,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -79,10 +82,23 @@ constructor(
             if (d.level == 0 && d.x in 1984..2047 && d.z in 5184..5247) {
                 diaries.complete(player, DiaryTask.VarrockStronghold)
             }
+            // Falador Hard: "Enter the mining guild while wearing a Prospector helmet." (the guild's
+            // 60-Mining door and ladders, loc_transports.tsv; the gold helmet counts too).
+            if (row.skills.any { (lvl, skill) -> lvl == MINING_GUILD_LEVEL && skill.equals("mining", ignoreCase = true) }) {
+                val hat = player.worn[Wearpos.Hat.slot]?.id
+                if (hat != null && objTypes[hat]?.internalName?.startsWith("motherlode_reward_hat") == true) {
+                    diaries.complete(player, DiaryTask.FaladorMiningGuildProspector)
+                }
+            }
             // Karamja Easy: "Use the rope swing to travel to the small island north-west of
             // Karamja, where the moss giants are." (the swing at 2709,3209 lands at 2704,3209)
             if (label.equals("Swing-on", ignoreCase = true) && d.level == 0 && d.x in 2700..2706 && d.z in 3200..3212) {
                 diaries.complete(player, DiaryTask.KaramjaRopeSwing)
+            }
+            // Karamja Medium: "Climb the stairs within Brimhaven Dungeon." (the dungeon's two
+            // staircases: karam_dungeon_cavestairs* rows, either way).
+            if (type.internalName?.startsWith("karam_dungeon_cavestairs") == true) {
+                diaries.complete(player, DiaryTask.KaramjaStairs)
             }
         }
     }
@@ -141,25 +157,36 @@ internal object LocTransports {
 
     private fun load(): Map<String, List<LocTransport>> {
         val out = HashMap<String, MutableList<LocTransport>>()
-        val stream = LocTransports::class.java.getResourceAsStream("loc_transports.tsv") ?: return emptyMap()
-        stream.bufferedReader().useLines { lines ->
-            for (line in lines) {
-                if (line.isBlank() || line.startsWith("#")) continue
-                val p = line.split('\t')
-                if (p.size < 9) continue
-                val id = p[0].toIntOrNull() ?: continue
-                val n = p.subList(2, 8).map { it.toIntOrNull() }
-                if (n.any { it == null }) continue
-                val origin = CoordGrid(n[0]!!, n[1]!!, n[2]!!)
-                val dest = CoordGrid(n[3]!!, n[4]!!, n[5]!!)
-                val skills =
-                    p[8].split(';').filter { it.isNotBlank() }.mapNotNull { req ->
-                        val parts = req.trim().split(' ')
-                        parts.getOrNull(0)?.toIntOrNull()?.let { it to parts.drop(1).joinToString(" ") }
-                    }
-                out.getOrPut(key(id, p[1])) { ArrayList() } += LocTransport(origin, dest, skills)
+        // The generated file, then the hand-kept one (routes Shortest Path does not record).
+        for (file in FILES) {
+            val stream = LocTransports::class.java.getResourceAsStream(file) ?: continue
+            stream.bufferedReader().useLines { lines ->
+                for (line in lines) {
+                    if (line.isBlank() || line.startsWith("#")) continue
+                    val p = line.split('\t')
+                    if (p.size < 9) continue
+                    val id = p[0].toIntOrNull() ?: continue
+                    val n = p.subList(2, 8).map { it.toIntOrNull() }
+                    if (n.any { it == null }) continue
+                    val origin = CoordGrid(n[0]!!, n[1]!!, n[2]!!)
+                    val dest = CoordGrid(n[3]!!, n[4]!!, n[5]!!)
+                    val skills =
+                        p[8].split(';').filter { it.isNotBlank() }.mapNotNull { req ->
+                            val parts = req.trim().split(' ')
+                            parts.getOrNull(0)?.toIntOrNull()?.let { it to parts.drop(1).joinToString(" ") }
+                        }
+                    out.getOrPut(key(id, p[1])) { ArrayList() } += LocTransport(origin, dest, skills)
+                }
             }
         }
         return out
     }
+
+    /** Resources read by [load]: the generated rows, then the hand-kept ones. */
+    val FILES: List<String> = listOf("loc_transports.tsv", "loc_transports_hand.tsv")
 }
+
+/** The Mining Guild's entry level (its door and ladders in loc_transports.tsv). */
+private const val MINING_GUILD_LEVEL = 60
+
+/** The Magic Guild doors' inside column (loc_transports.tsv 1732/1733: 2584 -> 2585). */

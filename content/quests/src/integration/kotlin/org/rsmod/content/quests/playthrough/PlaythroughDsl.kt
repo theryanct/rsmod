@@ -111,6 +111,21 @@ sealed class PlaythroughStep {
     }
 
     /** Puts [count] of [obj] straight into the inventory (gathering is not under test). */
+    /**
+     * SpecPlayer: gives [obj] up to [count] only when the player carries fewer (inv + worn), and
+     * logs a `SPECGRANT` line (the report's `grant` gap) naming [why]. Carrying enough = nothing.
+     */
+    class GrantIfMissing(val obj: String, val count: Int, val why: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "grant if missing $count x $obj ($why)"
+    }
+
+    /** SpecPlayer: records [stats] xp and [objs] inv+worn counts into [PlaythroughMode.snapshots][label]. */
+    class Snapshot(val label: String, val stats: List<String>, val objs: List<String>) : PlaythroughStep() {
+        override val desc: String
+            get() = "snapshot $label"
+    }
+
     class Give(val obj: String, val count: Int) : PlaythroughStep() {
         override val desc: String
             get() = "give $count x $obj"
@@ -173,6 +188,8 @@ sealed class PlaythroughStep {
         /** Stand on exactly this tile instead (a wall used from its own tile: Olaf's gate). */
         val from: CoordGrid? = null,
         val closeAt: CloseAt? = null,
+        /** false: don't wait for the player to settle (the op suspends on an interface). */
+        val settle: Boolean = true,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $loc${closeAt.suffix()}"
@@ -417,7 +434,8 @@ sealed class PlaythroughStep {
      * Kills the live [npc] the quest itself spawned within [radius] of [near] (a personal clone,
      * not a fresh test spawn) with one big hit. With [credit] false nobody is credited, so it dies
      * without an `NpcKilledEvent` (as an unkilled despawn would end it). [mes], when set, must be
-     * sent as a game message by the time it's gone.
+     * sent as a game message by the time it's gone. Any dialogue the death opens (DM's "Defeating
+     * the Illusive") is then driven to idle, answering menus with [options], as [NpcKilled] does.
      */
     class KillSpawned(
         val npc: String,
@@ -425,12 +443,19 @@ sealed class PlaythroughStep {
         val radius: Int,
         val credit: Boolean,
         val mes: String?,
+        val options: List<String> = emptyList(),
     ) : PlaythroughStep() {
         override val desc: String
             get() = "kill the spawned $npc" + if (credit) "" else " (no credit)"
     }
 
     /** Asserts whether a live [npc] stands within [radius] of [near]. */
+    /** Stages [npc]'s real world spawn nearest [at] (only talked-to npcs are staged otherwise). */
+    class WorldNpc(val npc: String, val at: CoordGrid) : PlaythroughStep() {
+        override val desc: String
+            get() = "stage world $npc near $at"
+    }
+
     class ExpectNpc(val npc: String, val near: CoordGrid, val radius: Int, val present: Boolean) :
         PlaythroughStep() {
         override val desc: String
@@ -457,9 +482,25 @@ sealed class PlaythroughStep {
      * [sub] is a dynamic child's slot (-1: the component itself), [op] the op slot (1-10).
      */
     /** [obj]: the clicked slot's obj, as the client sends it (shop slots check it). */
-    class IfButton(val component: String, val sub: Int = -1, val op: Int = 1, val obj: String? = null) : PlaythroughStep() {
+    class IfButton(
+        val component: String,
+        val sub: Int = -1,
+        val op: Int = 1,
+        val obj: String? = null,
+        /** false: a click that opens a `menu()` (Minigame Teleport); the next step picks with pauseButton. */
+        val settle: Boolean = true,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = if (sub < 0 && op == 1) "click $component" else "click $component[$sub] op$op"
+    }
+
+    /**
+     * Casts [spell] (a spellbook component sym, `magic_spellbook:low_alchemy`) on the held [obj]:
+     * the client's spell-on-item (alchemy, superheat, enchant).
+     */
+    class CastOnHeld(val spell: String, val obj: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "cast $spell on $obj"
     }
 
     /** Takes worn [obj] off into the inventory. */
@@ -493,6 +534,42 @@ sealed class PlaythroughStep {
      * quest's temp npcs around the player (fight opponents, followers) are despawned. Later steps
      * must then resume the way a player would (talk to the quest npc again, re-enter, ...).
      */
+    /**
+     * SpecPlayer: [op] on (or [use] an item on) the nearest real [loc] within [radius] tiles of
+     * the player, for spec interacts with no tile (the previous edge left the player nearby).
+     */
+    class LocNearPlayer(val loc: String, val op: String?, val use: String?, val radius: Int, val options: List<String> = emptyList()) : PlaythroughStep() {
+        override val desc: String
+            get() = (if (use != null) "use $use on" else "$op") + " the nearest $loc (within $radius)"
+    }
+
+    /** Buys [count] x [obj] (Buy-1 clicks) from the shop the last Trade opened. */
+    class BuyFromShop(val obj: String, val count: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "buy $count x $obj from the open shop"
+    }
+
+    /**
+     * Start ([on]) / end of a timed run (Tears of Guthix, a minigame round) where OSRS ends the
+     * run on logout: the runner's auto-relog and auto-mid-relog are paused in between (logged
+     * with [reason]). Declared relogs ([RelogHere], [Relog]) still run. See
+     * [PlaythroughBuilder.timedRun].
+     */
+    class TimedRun(val on: Boolean, val reason: String) : PlaythroughStep() {
+        override val desc: String
+            get() = if (on) "timed run start ($reason): no auto-relog" else "timed run end ($reason)"
+    }
+
+    /**
+     * Loads the real map locs (and collision) of every zone within [radius] tiles of [at] into
+     * the test world before the next step, so a step can op a loc in a zone the player hasn't
+     * walked into yet (instead of priming it with a dummy op). See [PlaythroughBuilder.preloadZone].
+     */
+    class PreloadZone(val at: CoordGrid, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "preload zone locs around $at (radius $radius)"
+    }
+
     class RelogHere(val restart: Boolean) : PlaythroughStep() {
         override val desc: String
             get() = if (restart) "relog here (server restart)" else "relog here"
@@ -517,7 +594,11 @@ sealed class PlaythroughStep {
     }
 
     /** Server-side setup the steps can't drive (e.g. the farming clock); [desc] names it. */
-    class Server(override val desc: String, val action: (org.rsmod.game.entity.Player) -> Unit) : PlaythroughStep()
+    class Server(
+        override val desc: String,
+        val keepModal: Boolean = false,
+        val action: (org.rsmod.game.entity.Player) -> Unit,
+    ) : PlaythroughStep()
 
     /**
      * A spellbook [spell] (`interface:component`) cast on the ground [obj] nearest [near], from
@@ -532,6 +613,19 @@ sealed class PlaythroughStep {
     ) : PlaythroughStep() {
         override val desc: String
             get() = "cast $spell on $obj"
+    }
+
+    /** A spellbook [spell] (`interface:component`) cast on the [loc] nearest [near] (OpLocT). */
+    class CastOnLoc(
+        val spell: String,
+        val loc: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val options: List<String>,
+        val expectDialogue: Boolean,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "cast $spell on $loc"
     }
 
     /** Queues [values] on the test RNG (`random.then`), for a roll made mid-run. */
@@ -615,6 +709,12 @@ sealed class PlaythroughStep {
     class ExpectHeard(val text: String, val heard: Boolean) : PlaythroughStep() {
         override val desc: String
             get() = if (heard) "expect heard \"$text\"" else "expect not heard \"$text\""
+    }
+
+    /** Asserts a game message (chatbox, not a dialogue page) of the last few steps contained [text]. */
+    class ExpectMessage(val text: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect message \"$text\""
     }
 }
 
@@ -722,6 +822,7 @@ class PlaythroughBuilder {
         side: Side? = null,
         from: CoordGrid? = null,
         closeAt: CloseAt? = null,
+        settle: Boolean = true,
     ) {
         steps +=
             PlaythroughStep.LocOp(
@@ -734,6 +835,7 @@ class PlaythroughBuilder {
                 side = side,
                 from = from,
                 closeAt = closeAt,
+                settle = settle,
             )
     }
 
@@ -929,8 +1031,14 @@ class PlaythroughBuilder {
         radius: Int = 8,
         credit: Boolean = true,
         mes: String? = null,
+        options: List<String> = emptyList(),
     ) {
-        steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes)
+        steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes, options)
+    }
+
+    /** Stages [npc]'s real world spawn nearest [at], for scripts that look for npcs nearby. */
+    fun worldNpc(npc: String, at: CoordGrid) {
+        steps += PlaythroughStep.WorldNpc(npc, at)
     }
 
     fun expectNpc(npc: String, near: CoordGrid, radius: Int = 8, present: Boolean = true) {
@@ -946,12 +1054,17 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.NpcKilled(npc, at, scripted)
     }
 
-    fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null) {
-        steps += PlaythroughStep.IfButton(component, sub, op, obj)
+    fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null, settle: Boolean = true) {
+        steps += PlaythroughStep.IfButton(component, sub, op, obj, settle)
     }
 
     fun unequip(obj: String) {
         steps += PlaythroughStep.Unequip(obj)
+    }
+
+    /** See [PlaythroughStep.CastOnHeld]. */
+    fun castOnHeld(spell: String, obj: String) {
+        steps += PlaythroughStep.CastOnHeld(spell, obj)
     }
 
     fun pauseButton(component: String, sub: Int) {
@@ -967,8 +1080,43 @@ class PlaythroughBuilder {
      * A mid-sequence logout ([PlaythroughStep.RelogHere]): new slot, busy or not; [restart] also
      * despawns the quest's temp npcs. The steps after it must resume as a player would.
      */
+    fun grantIfMissing(obj: String, count: Int = 1, why: String) {
+        steps += PlaythroughStep.GrantIfMissing(obj, count, why)
+    }
+
+    fun snapshot(label: String, stats: List<String>, objs: List<String>) {
+        steps += PlaythroughStep.Snapshot(label, stats, objs)
+    }
+
     fun relogHere(restart: Boolean = true) {
         steps += PlaythroughStep.RelogHere(restart)
+    }
+
+    /** [op] on / [use] on the nearest real [loc] around the player (see [PlaythroughStep.LocNearPlayer]). */
+    fun locNearPlayer(loc: String, op: String? = null, use: String? = null, radius: Int = 32, options: List<String> = emptyList()) {
+        require((op == null) != (use == null)) { "locNearPlayer needs exactly one of op / use" }
+        steps += PlaythroughStep.LocNearPlayer(loc, op, use, radius, options)
+    }
+
+    /** Trade with [npc] at [at] and buy [count] x [obj] (a real shop, real coins). */
+    fun buyFrom(npc: String, obj: String, count: Int = 1, at: CoordGrid? = null) {
+        npcOp(npc, "Trade", at = at, expectDialogue = false)
+        steps += PlaythroughStep.BuyFromShop(obj, count)
+    }
+
+    /**
+     * The steps in [block] are a timed run that a logout ends in OSRS (Tears of Guthix's cave, a
+     * minigame round): no auto-relog / auto-mid-relog inside it. [reason] is logged.
+     */
+    fun timedRun(reason: String, block: PlaythroughBuilder.() -> Unit) {
+        steps += PlaythroughStep.TimedRun(true, reason)
+        block()
+        steps += PlaythroughStep.TimedRun(false, reason)
+    }
+
+    /** Loads the real locs of the zones around [at] (test-only; replaces dummy-op priming). */
+    fun preloadZone(at: CoordGrid, radius: Int = 8) {
+        steps += PlaythroughStep.PreloadZone(at, radius)
     }
 
     /** [op] on the closest quest-spawned [npc], standing at its tile + ([dx], [dz]) first. */
@@ -992,9 +1140,13 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.NpcOpFrom(npc, "Cast", dx, dz, emptyList(), expectDialogue, spell)
     }
 
-    /** Runs [action] on the test player (server state the steps can't reach, e.g. a clock). */
-    fun server(desc: String, action: (org.rsmod.game.entity.Player) -> Unit) {
-        steps += PlaythroughStep.Server(desc, action)
+    /**
+     * Runs [action] on the test player (server state the steps can't reach, e.g. a clock). An open
+     * idle modal is closed first (like Esc), unless [keepModal]: then a minigame interface the
+     * previous step opened (Bone Voyage's barge controls) stays open for [action] to inspect.
+     */
+    fun server(desc: String, keepModal: Boolean = false, action: (org.rsmod.game.entity.Player) -> Unit) {
+        steps += PlaythroughStep.Server(desc, keepModal, action)
     }
 
     /** Casts [spell] on the ground [obj] nearest [near], standing at [from]. */
@@ -1003,6 +1155,17 @@ class PlaythroughBuilder {
     }
 
     /** Drops pinned rolls a segment didn't use (so they don't steer later, unrelated rolls). */
+    fun castOnLoc(
+        spell: String,
+        loc: String,
+        near: CoordGrid,
+        radius: Int = DEFAULT_LOC_RADIUS,
+        options: List<String> = emptyList(),
+        expectDialogue: Boolean = false,
+    ) {
+        steps += PlaythroughStep.CastOnLoc(spell, loc, near, radius, options, expectDialogue)
+    }
+
     fun clearPins() {
         steps += PlaythroughStep.ClearPins
     }
@@ -1044,6 +1207,11 @@ class PlaythroughBuilder {
      */
     fun expectHeard(text: String) {
         steps += PlaythroughStep.ExpectHeard(text, heard = true)
+    }
+
+    /** Asserts a recent game message (a `mes`, not a dialogue page) contained [text]. */
+    fun expectMessage(text: String) {
+        steps += PlaythroughStep.ExpectMessage(text)
     }
 
     /** Asserts the previous dialogue step never showed [text] (the other branch). */

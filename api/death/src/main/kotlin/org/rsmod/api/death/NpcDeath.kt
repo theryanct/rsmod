@@ -16,9 +16,11 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.vars.typeNpcUidVarp
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.route.RouteFactory
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.type.obj.ObjType
@@ -38,9 +40,16 @@ constructor(
     private val eventBus: EventBus,
     private val objTypes: ObjTypeList,
     private val clueDrops: ClueDrops,
+    private val routeFactory: RouteFactory,
 ) {
+    /**
+     * A death with no drops that still credits the kill: [NpcKilledEvent] for its hero, as
+     * [deathWithDrops] does (Ryan b144: Falador Easy's duck kill never ticked, ducks die here).
+     */
     public suspend fun deathNoDrops(access: StandardNpcAccess) {
         access.death(npcRepo, seqTypes, players)
+        val hero = access.findHero(players) ?: return
+        eventBus.publish(NpcKilledEvent(access.npc, hero))
     }
 
     public suspend fun deathWithDrops(
@@ -51,12 +60,13 @@ constructor(
         access.npc.spawnDeathDrops(dropCoords)
     }
 
-    private fun Npc.spawnDeathDrops(dropCoords: CoordGrid) {
+    private fun Npc.spawnDeathDrops(deathCoords: CoordGrid) {
         val hero = findHero(players) ?: return
+        val dropCoords = if (NpcDropReach.required(this) && !reachable(hero, deathCoords)) hero.coords else deathCoords
         eventBus.publish(NpcKilledEvent(this, hero))
         val duration = hero.lootDropDuration ?: constants.lootdrop_duration
         // Npcs without a wiki drop table keep the old default: a single bones drop.
-        val tableDrops = dropTables.roll(id)
+        val tableDrops = rollTable(this, hero)
         // Clue scrolls roll on their own table (one per tier at a time) and are never noted.
         val clues = clueDrops.roll(id, hero)
         val drops = if (tableDrops == null) null else tableDrops + clues
@@ -74,6 +84,25 @@ constructor(
         for ((type, count) in tableDrops.orEmpty()) {
             objRepo.add(dropType(type, noted), dropCoords, duration, hero, count)
         }
+    }
+
+    /** Whether [hero] can walk onto [coords] (same level, a full route with no fallback). */
+    private fun reachable(hero: Player, coords: CoordGrid): Boolean {
+        if (hero.coords.level != coords.level) return false
+        if (hero.coords == coords) return true
+        val route = routeFactory.create(hero.avatar, coords)
+        return route.success && !route.alternative
+    }
+
+    /** The drop table rolled [NpcDropRolls] times (1 unless e.g. a boss drop multiplier is set). */
+    private fun rollTable(npc: Npc, hero: Player): List<Pair<UnpackedObjType, Int>>? {
+        if (!BossRewards.eligible(npc)) return null
+        val first = dropTables.roll(npc.id) ?: return null
+        val rolls = NpcDropRolls.rollsFor(npc, hero)
+        if (rolls <= 1) return first
+        val all = ArrayList(first)
+        repeat(rolls - 1) { dropTables.roll(npc.id)?.let(all::addAll) }
+        return all
     }
 
     /**

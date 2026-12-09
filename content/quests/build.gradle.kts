@@ -7,6 +7,8 @@ dependencies {
     implementation(libs.fastutil)
     implementation(libs.rsprot.api)
     implementation(projects.api.pluginCommons)
+    // Quest specs (content/quests/specs/*.toml, QUEST_SCHEMA.md) are parsed with Jackson TOML.
+    implementation(projects.api.parsers.toml)
     implementation(projects.api.registry)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
@@ -15,9 +17,12 @@ dependencies {
     implementation(projects.content.generic.genericFood)
     implementation(projects.content.generic.genericPoison)
     implementation(projects.content.skills.cooking)
+    implementation(projects.content.other.pets)
+    implementation(projects.content.skills.fletching)
     implementation(projects.content.skills.crafting)
     implementation(projects.content.skills.farming)
     implementation(projects.content.skills.fishing)
+    implementation(projects.content.skills.hunter)
     implementation(projects.content.skills.magic.utility)
     implementation(projects.content.skills.mining)
     implementation(projects.content.skills.runecraft)
@@ -36,6 +41,7 @@ dependencies {
     // Lumbridge & Draynor diary: Hans + Mikasi (LumbridgeDiaryEasyTest).
     integrationImplementation(projects.content.areas.city.lumbridge)
     integrationImplementation(projects.content.generic.genericLocs)
+    integrationImplementation(projects.content.areas.misc.brimhavenDungeon)
     // Varrock diary: the Lumber Yard's dying tree (VarrockDiaryEasyTest).
     integrationImplementation(projects.content.skills.woodcutting)
     // Falador Easy blurite limbs at Doric's anvil (FaladorDiaryEasyTest).
@@ -43,14 +49,26 @@ dependencies {
     // The Sawmill operator across his hut counter: Buy-plank (construction) and Trade (shops).
     integrationImplementation(projects.content.generic.genericShops)
     integrationImplementation(projects.content.skills.construction)
+    integrationImplementation(projects.content.other.levelup)
     integrationImplementation(projects.content.areas.misc.worldSpawns)
+    // Quest list "Show on map" opens the world map (QuestShowOnMapTest).
+    integrationImplementation(projects.content.interfaces.gameframe)
+    // Falador Easy duck kill through the Ducks death queue (FaladorDiaryEasyTest).
+    integrationImplementation(projects.content.generic.genericNpcs)
+    // Ides of Milk: the pen gate is the Brutus boss arena's entry (IdesOfMilkPlaythroughTest).
+    integrationImplementation(projects.content.bosses)
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)
     // The Depths of Despair: the Crabclaw Caves obstacles are agility.tsv shortcut rows.
     integrationImplementation(projects.content.skills.agility)
+    // FaladorDiaryHardTest: the Rogues' Den lobby wall safe.
+    integrationImplementation(projects.content.minigames.roguesDen)
+    integrationImplementation(projects.content.minigames.teamRewards)
     // Fairytale II: the magic essence is made through the real herblore scripts.
     integrationImplementation(projects.content.skills.herblore)
+    // Remote Slayer: the gem, the masters and the rewards through the real scripts.
+    integrationImplementation(projects.content.skills.slayer)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.objPlugin)
@@ -64,6 +82,8 @@ dependencies {
     integrationImplementation(libs.logback.classic)
     // Strict mode's planner uses the charter ships (TransportGraph).
     integrationImplementation(projects.content.travel.charter)
+    integrationImplementation(projects.content.travel.desert)
+    integrationImplementation(projects.content.travel.gliders)
     // Strict mode loads every live PluginScript (StrictScripts: the server's ClassGraph scan;
     // server:shared already puts every content/api plugin module on this classpath).
     integrationImplementation(libs.classgraph)
@@ -81,4 +101,45 @@ tasks.withType<Test>().configureEach {
 tasks.named<Test>("integration") {
     outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
     outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
+}
+
+// The bug-hunting bot (tools/bot/bot.sh, BotServerTest): a self-contained classpath + the JUnit
+// console launcher under build/bot, uploaded by bot-dist.yml so the laptop never runs gradle for it.
+// Code only: never .data (the bot reads its own copy of the cache).
+val botLauncher by configurations.creating
+dependencies { botLauncher("org.junit.platform:junit-platform-console-standalone:1.13.2") }
+tasks.register("botDist") {
+    dependsOn("integrationClasses")
+    val classpath = sourceSets["integration"].runtimeClasspath
+    val launcher = files(botLauncher)
+    val out = layout.buildDirectory.dir("bot")
+    doLast {
+        val dir = out.get().asFile
+        dir.deleteRecursively()
+        val lib = dir.resolve("lib").apply { mkdirs() }
+        val entries = ArrayList<String>()
+        classpath.files.forEachIndexed { i, f ->
+            when {
+                f.isFile -> {
+                    val name = "${i}_${f.name}"
+                    f.copyTo(lib.resolve(name), overwrite = true)
+                    entries += "lib/$name"
+                }
+                f.isDirectory -> {
+                    f.copyRecursively(dir.resolve("dirs/$i"), overwrite = true)
+                    entries += "dirs/$i"
+                }
+            }
+        }
+        launcher.singleFile.copyTo(dir.resolve("junit-console.jar"), overwrite = true)
+        dir.resolve("classpath.txt").writeText(entries.joinToString("\n") + "\n")
+    }
+}
+
+// The quest specs live beside the module (content/quests/specs) and ship as resources.
+tasks.named<ProcessResources>("processResources") {
+    from("specs") {
+        include("*.toml")
+        into("org/rsmod/content/quests/specs")
+    }
 }

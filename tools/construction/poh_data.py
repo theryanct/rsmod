@@ -27,7 +27,7 @@ loc_syms = {int(l.split("\t")[0]): l.rstrip("\n").split("\t")[1] for l in open(l
 loc_names = set(loc_syms.values())
 obj_names = {l.rstrip("\n").split("\t")[1] for l in open(obj_sym_path, encoding="utf-8") if "\t" in l}
 
-BASE_ZONE = (232, 712)  # poh_room source_offset (0,0): the Rimmington template block
+BASE_ZONE = (232, 880)  # poh_room source_offset (0,0): the Rimmington template block (rev 243 map; it was z 712)
 
 # room key -> (cache room dbrow, scan key, hotspot loc prefix)
 ROOMS = {
@@ -98,8 +98,7 @@ SPOT_NAMES = {
     "menagerie": {
         "poh_menagerie_pethouse_hotspot": 0,
         "poh_menagerie_scratchingpost_hotspot": 3,
-        "poh_menagerie_combatring_mat_hotspot": 4,
-        "poh_menagerie_combatring_hotspot": 4,
+        "poh_menagerie_combatring_": 4,
         "poh_menagerie_petlist_hotspot": 5,
         "poh_menagerie_petfeeder_hotspot": 6,
     },
@@ -125,8 +124,7 @@ SPOT_NAMES = {
     "menagerie_out": {
         "poh_menagerie_pethouse_hotspot": 0,
         "poh_menagerie_scratchingpost_hotspot": 3,
-        "poh_menagerie_combatring_mat_hotspot": 4,
-        "poh_menagerie_combatring_hotspot": 4,
+        "poh_menagerie_combatring_": 4,
         "poh_menagerie_petlist_hotspot": 5,
         "poh_menagerie_petfeeder_hotspot": 6,
         "poh_menagerie_habitat_": 2,
@@ -165,9 +163,26 @@ DBROW_LOCS = {
     "poh_trophy_castlewars_3": "poh_armour_castlewars_gold_6",
 }
 
+# Wiki infobox xp that is a two-skill total: "Spirit tree & fairy ring" gives 1,770 = 885 Farming +
+# 885 Construction (Construction.kt adds the Farming half itself).
+CONSTRUCTION_XP = {"Spirit tree & fairy ring": 885}
+
 # Wiki xp the infoboxes don't give (the "Head trophy space" / "Fishing trophy space" / "Armour
 # space" tables); the gilded-only heads after KBD use its 223 (the table is cut off there).
+# Names shared by two rooms' furniture (Treasure space's chest vs the games room prize chest).
+# Materials with an accepted alternative ("a|b", either one): Wiki "Kalphite Queen head
+# (mounted)": made from a stuffed kq head or a stuffed tattered kq head.
+MATERIAL_ALTERNATIVES = {"poh_trophydrop_kalphitequeen_stuffed": "poh_trophydrop_kalphitequeen_stuffed|poh_pitydrop_kalphitequeen_stuffed"}
+
+XP_ROOM_OVERRIDES = {("treasure", "Mahogany chest"): 1000, ("games", "Mahogany chest"): 860}
+
+# DBROW furniture whose guessed loc name differs from the cache's (Guard space table).
+LOC_RENAMES = {"poh_guard_dog": "poh_guarddog", "poh_dragon": "poh_babyreddragon"}
+
 XP_OVERRIDES = {
+    # Monster space / Treasure space tables (the guards' and chests' pages have no infobox xp).
+    "Demon": 707, "Kalphite Soldier": 866, "Tok-xil": 2236, "Dagannoth": 2738, "Steel dragon": 3162,
+    "Rune dragon": 5000, "Guard dog": 273, "Baby red dragon": 387, "Hellhound": 2236, "Wooden crate": 143, "Oak chest": 340, "Teak chest": 530,
     "Crawling hand": 31, "Cockatrice head": 44, "Basilisk head": 63, "Kurask head": 77, "Abyssal head": 109,
     "KBD heads": 223, "KQ head": 223, "Vorkath's Head": 223, "Alchemical Hydra head": 223,
     "Teak display": 180, "Mahogany display": 280, "Gilded display": 600, "Oak display": 120,
@@ -221,6 +236,57 @@ for _role, _mat, _beam, _ped in (("floor_n", "side", "poh_balancebeam_middle", _
 
 RUG = lambda tier, suffix: f"poh_rug{suffix.strip('_')}{tier}" if tier <= 3 and suffix else None
 FAMILIES = {
+    # Round 3 (Ryan's P1 2026-12-07): the last groups with no options.
+    "dungeon_door_hotspot": lambda t, s: f"poh_dungeon_{s}door_{['oak', 'steel', 'marble'][t - 1]}" if s in ("l", "r") and t <= 3 else None,
+    "dungeon_cage_hotspot": lambda t, s: (lambda m: m and (f"poh_cage_dungeon_{m}_door" if s == "_door" else f"poh_cage_dungeon_{m}"))(
+        {1: "oak", 2: "oak+steel", 3: "steel", 4: "steel+spikes", 5: "bones"}.get(t)),
+    "cat_basket_hotspot": lambda t, s: f"poh_pet_{t}" if t <= 3 else None,
+    "prize_chest_hotspot": lambda t, s: {1: "poh_prize_chest_oak_closed", 2: "poh_prize_chest_teak_closed",
+                                         3: "poh_prize_chest_mag_closed"}.get(t),
+    "questlist_hotspot": lambda t, s: "poh_quest_list" if t == 1 else None,
+    # Formal garden centrepiece: tiers in cache order (the dungeon entrance dummy and the
+    # Annihilation portal unlock aren't offered).
+    "formal_garden_centerpiece_hotspot": lambda t, s: {1: "poh_exit_portal", 2: "poh_posh_garden_centrepiece2",
+        3: "poh_crude_garden_centrepiece5", 4: "poh_posh_garden_centrepiece3", 5: "poh_posh_garden_centrepiece4",
+        6: "poh_posh_garden_centrepiece5", 8: "poh_greenman_statue_rot0"}.get(t),
+    # Round 2 (Ryan's P1 2026-12-07): throne, treasure and menagerie groups with no options.
+    # Crests show the Saradomin heraldry, as the decorations do (no crest choice yet).
+    "all_wall_crest_hotspot": lambda t, s: {
+        1: "poh_decor_oak_saradomin", 2: "poh_decor_teak_saradomin", 3: "poh_decor_mahogany_saradomin",
+        4: "poh_round_shield_saradomin", 5: "poh_square_shield_saradomin", 6: "poh_kite_shield_saradomin",
+        8: "poh_greenman_wall_decoration"}.get(t),
+    "fancy_wall_crest_hotspot": lambda t, s: {
+        1: "poh_round_shield_saradomin", 2: "poh_square_shield_saradomin", 3: "poh_kite_shield_saradomin"}.get(t),
+    "throneroom_chairs_hotspot": lambda t, s: f"poh_throneroom_bench_{t}" if t <= 3 else None,
+    "trapdoor_hotspot": lambda t, s: {1: "poh_trapdoor_oak_7", 2: "poh_trapdoor_teak_7", 3: "poh_trapdoor_mag_7"}.get(t),
+    "treasure_hotspot": lambda t, s: {1: "poh_treasure_woodencrate", 2: "poh_treasure_oak_chest",
+                                      3: "poh_treasure_teak_chest", 4: "poh_treasure_mag_chest",
+                                      5: "poh_treasure_magic_chest"}.get(t),
+    "habitat_hotspot": lambda t, s: f"poh_menagerie_habitat_{s}_{t}" if s and t <= 5 else None,
+    "pet_combatring_hotspot": lambda t, s: {"hotspot": f"poh_menagerie_combatring_{t}",
+                                            "mat_hotspot": "poh_menagerie_combatring_mat"}.get(s) if t <= 3 else None,
+    # Superior garden (Ryan's P0 2026-12-07: these groups had no options, Build did nothing).
+    # Themes: the template's role suffix -> the theme's loc part (Volcanic has numbered paths, its
+    # fourth is the path corner).
+    "theme_hotspot": lambda t, s: {
+        1: {"_edge": "poh_theme_zen_edge", "_feature": "poh_theme_zen_hero",
+            "_innercorner": "poh_theme_zen_inner_corner", "_outercorner": "poh_theme_zen_outer_corner",
+            "_path_1": "poh_theme_zen_path", "_path_2": "poh_theme_zen_path", "_path_3": "poh_theme_zen_path",
+            "_pathcorner": "poh_theme_zen_path_corner"},
+        2: {"_edge": "poh_theme_zanaris_edge", "_feature": "poh_theme_zanaris_hero",
+            "_innercorner": "poh_theme_zanaris_inner_corner", "_outercorner": "poh_theme_zanaris_outer_corner",
+            "_path_1": "poh_theme_zanaris_path", "_path_2": "poh_theme_zanaris_path",
+            "_path_3": "poh_theme_zanaris_path", "_pathcorner": "poh_theme_zanaris_path_corner"},
+        3: {"_edge": "poh_theme_tzhaar_edge", "_feature": "poh_theme_tzhaar_hero",
+            "_innercorner": "poh_theme_tzhaar_inner_corner", "_outercorner": "poh_theme_tzhaar_outer_corner",
+            "_path_1": "poh_theme_tzhaar_path_1", "_path_2": "poh_theme_tzhaar_path_2",
+            "_path_3": "poh_theme_tzhaar_path_3", "_pathcorner": "poh_theme_tzhaar_path_4"},
+    }.get(t, {}).get(s),
+    "fencing_2_hotspot": lambda t, s: {1: f"poh_redwood_fence{s}", 2: "poh_fencing7", 3: f"poh_obsidian_fence{s}"}.get(t),
+    "garden_bench_hotspot": lambda t, s: {1: "teak", 2: "gnome", 3: "marble", 4: "obsidian"}.get(t) and
+        f"poh_garden_bench_{ {1: 'teak', 2: 'gnome', 3: 'marble', 4: 'obsidian'}[t] }{s}",
+    # The unclipped bush (its Clip op picks a boss shape; not built yet).
+    "topiary_hotspot": lambda t, s: "poh_topiary_null" if t == 1 else None,
     "armchair_hotspot": n("poh_chair{n}"),
     "bookcase_hotspot": n("poh_bookcase{n}"),
     "rug_hotspot": RUG,
@@ -284,8 +350,6 @@ FAMILIES = {
     "armour_trophy_hotspot": DBROW,
     "castlewars_trophy_hotspot": DBROW,
     "runecrafting_trophy_hotspot": DBROW,
-    # The menagerie's pet arena is a multi-tile layout (not yet): no options, bits reserved.
-    "pet_combatring_hotspot": lambda t, s: None,
     # Combat room ring (tile role -> built loc per option; tiers: boxing, fencing, combat ring,
     # ranging pedestals, balance beam). A shared reference server's table, matched by materials
     # (its pedestal / beam columns are swapped against the cache's option order).
@@ -294,8 +358,7 @@ FAMILIES = {
                                          "poh_weapons_rack_gloves+woodenstuff+pugels"][t - 1] if not s and t <= 3 else None,
     "combat_dummy_hotspot": lambda t, s: ["poh_combat_dummy", "poh_combat_dummy_undeadslayer",
                                           "poh_combat_dummy_upgraded_1_undead"][t - 1] if not s and t <= 3 else None,
-    # Formal garden. Centrepieces not mapped yet (bits reserved); hedges by tile role.
-    "formal_garden_centerpiece_hotspot": lambda t, s: None,
+    # Formal garden (centrepieces: round 3 above); hedges by tile role.
     "fencing_1_hotspot": lambda t, s: f"poh_fencing{t}" if not s and t <= 7 else None,
     "hedge_hotspot": lambda t, s: f"poh_hedge{ {'cor': 'corner', 'end': 'end', 'mid': 'middle'}[s]}{t}" if s in ("cor", "end", "mid") and t <= 7 else None,
     "flower_1_hotspot": lambda t, s: f"poh_flowera{t}_big" if not s and t <= 3 else None,
@@ -364,6 +427,12 @@ def furniture_name(dbrow):
 
 # Wiki page names that differ from the cache's furniture names.
 WIKI_TITLES = {
+    "Round shield": "Round shield (Construction)",
+    "Square shield": "Square shield (Construction)",
+    "Kite shield": "Kite shield (Construction)",
+    "Greenman carving": "Greenman carving (Construction)",
+    "Greenman statue": "Greenman statue (Construction)",
+    "Quest list": "Quest list (Construction)",
     "Asgarnian Ale": "Asgarnian ale barrel",
     "Greenman's Ale": "Greenman's ale barrel",
     "Dragon bitter": "Dragon bitter barrel",
@@ -392,6 +461,8 @@ WIKI_TITLES = {
     "Silverlight": "Silverlight (mounted)",
     "Excalibur": "Excalibur (mounted)",
     "Darklight": "Darklight (mounted)",
+    "Oak Telescope": "Oak telescope",
+    "Teak Telescope": "Teak telescope",
 }
 
 # Per-room page names: the costume room's magic wardrobes share names with the bedroom wardrobes.
@@ -466,10 +537,12 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
             xp, ids = wiki.get(wiki_title(fname, room).lower(), (None, []))
             if xp is None:
                 xp = XP_OVERRIDES.get(fname)
+            xp = XP_ROOM_OVERRIDES.get((room, fname), CONSTRUCTION_XP.get(fname, xp))
             wiki_locs = sorted({loc_syms[i] for i in ids if i in loc_syms and not loc_syms[i].endswith("_lit")})
             locs = []
             for suffix in sorted(suffixes[group]):
                 built = (resolve_dbrow(option) if not suffix else None) if rule == DBROW else rule(tier, suffix)
+                built = LOC_RENAMES.get(built, built)
                 # Single-tile furniture: the Wiki's built loc wins over the family guess
                 # (crests pick the Saradomin variant to match the altars).
                 if built is not None and not suffix and wiki_locs and built not in wiki_locs:
@@ -495,7 +568,7 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
                 if obj == "any_nails":
                     nails = int(count)
                 elif obj in obj_names:
-                    materials.append(f"{obj}:{count}")
+                    materials.append(f"{MATERIAL_ALTERNATIVES.get(obj, obj)}:{count}")
                 else:
                     warnings.append(f"{fname}: unknown material {obj}")
             icon = od["model_obj"][0].strip(chr(34))

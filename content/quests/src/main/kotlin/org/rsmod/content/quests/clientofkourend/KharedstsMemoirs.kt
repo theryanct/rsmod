@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.clientofkourend
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.WornObjEvents
 import org.rsmod.api.player.output.mes
@@ -37,16 +39,25 @@ import org.rsmod.plugin.scripts.ScriptContext
  * the Old Memorial, Read (the book interface) and the secret page. Authored (not Wiki): the
  * messages.
  */
-class KharedstsMemoirs @Inject constructor(private val objTypes: ObjTypeList) : PluginScript() {
-    private class Page(val obj: () -> ObjType, val bit: () -> VarBitType, val title: String, val dest: CoordGrid)
+class KharedstsMemoirs
+@Inject
+constructor(private val objTypes: ObjTypeList, private val diaries: AchievementDiaries) : PluginScript() {
+    /** [diary]: the city's Kourend Medium "teleported here with the memoirs" varbit (Quest Helper). */
+    private class Page(
+        val obj: () -> ObjType,
+        val bit: () -> VarBitType,
+        val title: String,
+        val dest: CoordGrid,
+        val diary: () -> VarBitType,
+    )
 
     private val pages =
         listOf(
-            Page({ MemoirObjs.hos_page }, { MemoirVarBits.hosidius }, "Lunch by the Lancalliums", CoordGrid(1713, 3612, 0)),
-            Page({ MemoirObjs.pisc_page }, { MemoirVarBits.piscarilius }, "The Fisher's Flute", CoordGrid(1804, 3748, 0)),
-            Page({ MemoirObjs.shay_page }, { MemoirVarBits.shayzien }, "History and Hearsay", CoordGrid(1478, 3576, 0)),
-            Page({ MemoirObjs.lova_page }, { MemoirVarBits.lovakengj }, "Jewellery of Jubilation", CoordGrid(1545, 3761, 0)),
-            Page({ MemoirObjs.arc_page }, { MemoirVarBits.arceuus }, "A Dark Disposition", CoordGrid(1681, 3747, 0)),
+            Page({ MemoirObjs.hos_page }, { MemoirVarBits.hosidius }, "Lunch by the Lancalliums", CoordGrid(1713, 3612, 0), { MemoirVarBits.diary_hos }),
+            Page({ MemoirObjs.pisc_page }, { MemoirVarBits.piscarilius }, "The Fisher's Flute", CoordGrid(1804, 3748, 0), { MemoirVarBits.diary_pisc }),
+            Page({ MemoirObjs.shay_page }, { MemoirVarBits.shayzien }, "History and Hearsay", CoordGrid(1478, 3576, 0), { MemoirVarBits.diary_shay }),
+            Page({ MemoirObjs.lova_page }, { MemoirVarBits.lovakengj }, "Jewellery of Jubilation", CoordGrid(1545, 3761, 0), { MemoirVarBits.diary_lova }),
+            Page({ MemoirObjs.arc_page }, { MemoirVarBits.arceuus }, "A Dark Disposition", CoordGrid(1681, 3747, 0), { MemoirVarBits.diary_arc }),
         )
 
     override fun ScriptContext.startup() {
@@ -140,6 +151,9 @@ class KharedstsMemoirs @Inject constructor(private val objTypes: ObjTypeList) : 
         telejumpNear(page.dest)
         resetAnim()
         spotanim(null)
+        // Kourend & Kebos Medium: "Use Kharedst's memoirs to teleport to all five cities".
+        vars[page.diary()] = 1
+        if (pages.all { vars[it.diary()] != 0 }) diaries.complete(player, DiaryTask.KourendMemoirs)
     }
 
     private companion object {
@@ -175,6 +189,11 @@ internal object MemoirVarBits : VarBitReferences() {
     val shayzien = find("shayzien_page")
     val lovakengj = find("lovakengj_page")
     val arceuus = find("arceuus_page")
+    val diary_hos = find("kourend_diary_hos_teleport")
+    val diary_pisc = find("kourend_diary_pisc_teleport")
+    val diary_shay = find("kourend_diary_shay_teleport")
+    val diary_lova = find("kourend_diary_lova_teleport")
+    val diary_arc = find("kourend_diary_arc_teleport")
 }
 
 internal object MemoirSeqs : SeqReferences() {

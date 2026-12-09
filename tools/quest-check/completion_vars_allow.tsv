@@ -11,3 +11,6 @@ fenkenstrain	fenk_unlocked_shed	ui	PENDING: check whether the post-quest castle 
 fenkenstrain	fenk_unlocked_tower	ui	PENDING: check whether the post-quest castle needs it unlocked (the tower is used post-quest); declare it or note why not
 slugmenace	slug2_npc_track1	ui	PENDING: Sea Slug reads it; check its post-quest value and declare it (completion today checks isQuestComplete in places)
 zogre	thzfe_blocking_barricade	skilling	PENDING: the agility shortcut (GenericObstacles) depends on the barricade; declare its post-quest value
+myarmsbigadventure	myarm_barnabyswap	ui	post-quest value is the default 0: MABA sets it only for the Ardougne docks scene (stage 150) and clears it when Barnaby sails (150 -> 160); BarnabyShips binds the base Barnaby shown at 0
+myarmsbigadventure	chat_murc	ui	not a quest completion value: TaiBwoWannaiVillagers sets every unset chat_* villager varbit to 2 on login (0 has no multinpc form, so Murcaily was invisible); MABA never writes it
+eyesofglouphrie	eyeglo_unlock_val	world	not a fixed post-quest value: the front panel shows the last disc value tried (the per-player random eyeglo_coin_value_1 once unlocked); nothing after the quest reads it

@@ -13,7 +13,7 @@ boss	kalphite_princess	kqpet_walking	kq_pet_walking	3000	kalphite_flyingqueen,ka
 boss	pet_dagannoth_prime	primepet	prime_pet	5000	dagcave_magic_boss
 boss	pet_dagannoth_rex	rexpet	rex_pet	5000	dagcave_melee_boss
 boss	pet_dagannoth_supreme	supremepet	supreme_pet	5000	dagcave_ranged_boss
-boss	pet_chaos_elemental	chaoselepet	chaos_elemental_pet	300	chaoselemental
+boss	pet_chaos_elemental	chaoselepet	chaos_elemental_pet	300	chaoselemental,chaos_fanatic:1000
 boss	pet_kraken	krakenpet	kraken_pet	3000	slayer_kraken_boss
 boss	hellpuppy	hell_pet	hellpet	3000	cerberus_attacking,cerberus_resetting,cerberus_sitting
 boss	pet_smoke_devil	smokepet	smoke_pet	3000	smoke_devil_boss
@@ -22,7 +22,7 @@ boss	vorki	vorkathpet	vorkath_pet	3000	vorkath,vorkath_quest,vorkath_sleeping,vo
 boss	sraracha	sarachnispet	sarachnispet	3000	sarachnis
 boss	callisto_cub	callisto_pet	callistopet	1500	callisto
 boss	venenatis_spiderling	venenatis_pet	venenatispet	1500	venenatis
-boss	vetion_jr	vetion_pet	vetionpet	1500	vetion,vetion_2
+boss	vetion_jr	vetion_pet	vetionpet	1500	vetion,vetion_2,vetion_single:2800,vetion_2_single:2800
 boss	scorpias_offspring	scorpia_pet	scorpiapet	2016	scorpia
 boss	pet_general_graardor	bandospet	bandos_pet	5000	godwars_bandos_avatar
 boss	pet_zilyana	saradominpet	saradomin_pet	5000	godwars_saradomin_avatar
@@ -31,3 +31,14 @@ boss	pet_kril_tsutsaroth	zamorakpet	zamorak_pet	5000	godwars_zamorak_avatar
 boss	abyssal_orphan	abyssalsire_pet	abyssalsire_pet	2560	abyssalsire_sire_apocalypse,abyssalsire_sire_panicking,abyssalsire_sire_puppet,abyssalsire_sire_stasis_awake,abyssalsire_sire_stasis_sleeping,abyssalsire_sire_stasis_stunned,abyssalsire_sire_wandering
 boss	pet_dark_core	corepet	core_pet	5000	corp_beast
 boss	ikkle_hydra	hydrapet	hydra_pet	3000	hydraboss,hydraboss_2,hydraboss_3,hydraboss_4,hydraboss_finaldeath,hydraboss_p1_transition,hydraboss_p2_transition,hydraboss_p3_transition
+boss	moo	cowbosspet	cowboss_pet	1000	cowboss
+reward	pet_penance_queen	penancepet	penance_pet
+reward	lil_creator	soulwarspet_blue	soulwars_pet_blue
+reward	tzrek_jad	jad_pet	jadpet
+reward	jal_nib_rek	infernopet	inferno_pet
+reward	phoenix	phoenixpet	phoenix_pet
+reward	youngllef	gauntletpet	gauntlet_pet
+reward	smol_heredit	solhereditpet	solheredit_pet
+reward	tiny_tempor	temporosspet	tempoross_pet
+reward	abyssal_protector	abyssalpet	abyssal_pet
+boss	skotos	skotizopet	skotizo_pet	65	cata_boss

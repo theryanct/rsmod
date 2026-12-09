@@ -15,6 +15,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.content.skills.magic.utility.DreamMentorSpellGate.dreamMentorLocked
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.obj.ObjType
@@ -39,6 +40,7 @@ constructor(
     private val runes: MagicRuneManager,
     private val xpMods: XpModifiers,
     private val protectedAccess: ProtectedAccessLauncher,
+    private val diaries: org.rsmod.api.diaries.AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         bind(LunarComponents.humidify) { humidify() }
@@ -70,6 +72,7 @@ constructor(
         inv.indices.filter { inv[it]?.id in from }.take(max)
 
     private suspend fun ProtectedAccess.humidify() {
+        if (dreamMentorLocked()) return
         val slots = slotsOf(LunarObjs.empties.keys.map { it.id })
         if (slots.isEmpty()) {
             mes("You have nothing in your inventory that this spell can humidify.")
@@ -77,10 +80,34 @@ constructor(
         }
         if (!cast(LunarObjs.spell_humidify)) return
         anim(LunarSeqs.cast)
+        val skins = slots.count { inv[it]?.id in LunarObjs.waterskins }
         for (slot in slots) {
             val empty = LunarObjs.empties.keys.first { it.id == inv[slot]?.id }
             inv[slot] = InvObj(LunarObjs.empties.getValue(empty))
         }
+        // Desert Hard: "Refill your waterskins in the Desert using Lunar magic." (outside a
+        // settlement, Wiki note).
+        if (skins > 0 && inOpenDesert(player.coords)) {
+            diaries.complete(player, org.rsmod.api.diaries.DiaryTask.DesertHumidify)
+        }
+    }
+
+    /**
+     * The Kharidian Desert south of the Shantay Pass, minus its settlements (authored bounds:
+     * Pollnivneach, Nardah, the Bedabin Camp, Uzer, Sophanem and Menaphos).
+     */
+    private fun inOpenDesert(c: org.rsmod.map.CoordGrid): Boolean {
+        if (c.level != 0 || c.x !in 3136..3519 || c.z !in 2688..3115) return false
+        val towns =
+            listOf(
+                3329..3378 to 2940..3005,
+                3395..3450 to 2880..2935,
+                3160..3190 to 3020..3050,
+                3460..3505 to 3070..3110,
+                3270..3325 to 2745..2810,
+                3190..3260 to 2688..2760,
+            )
+        return towns.none { (xs, zs) -> c.x in xs && c.z in zs }
     }
 
     private suspend fun ProtectedAccess.spinFlax() {
@@ -190,6 +217,11 @@ internal object LunarSeqs : SeqReferences() {
 }
 
 internal object LunarObjs : ObjReferences() {
+    private val skin0 = find("water_skin0")
+    private val skin1 = find("water_skin1")
+    private val skin2 = find("water_skin2")
+    private val skin3 = find("water_skin3")
+    private val skin4 = find("water_skin4")
     val spell_humidify = find("68_humidify")
     val spell_spin_flax = find("76_spin_flax")
     val spell_superglass = find("77_superglass")
@@ -199,28 +231,38 @@ internal object LunarObjs : ObjReferences() {
     val spell_bake_pie = find("65_bake_pie")
     val spell_cure_me = find("71_cure_me")
 
-    val empties =
-        mapOf(
+    private val emptiesPairs =
+        listOf(
             find("vial_empty") to find("vial_water"),
             find("bucket_empty") to find("bucket_water"),
             find("jug_empty") to find("jug_water"),
             find("bowl_empty") to find("bowl_water"),
         )
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val empties by lazy { (emptiesPairs + waterskinFills()).toMap() }
+    val waterskins: Set<Int> by lazy { waterskinFills().map { it.first.id }.toSet() }
+
+    /** Wiki "Humidify": waterskins that aren't full are filled. Pairs, not a map: hashed keys. */
+    private fun waterskinFills() = listOf(skin0, skin1, skin2, skin3).map { it to skin4 }
     val flax = find("flax")
     val bow_string = find("bow_string")
     val bucket_sand = find("bucket_sand")
     val glass_ash = listOf(find("seaweed"), find("soda_ash"), find("giant_seaweed"))
     val molten_glass = find("molten_glass")
-    val hides =
-        mapOf(
+    private val hidesPairs =
+        listOf(
             find("cow_hide") to find("leather"),
             find("dragonhide_green") to find("dragon_leather"),
             find("dragonhide_blue") to find("dragon_leather_blue"),
             find("dragonhide_red") to find("dragon_leather_red"),
             find("dragonhide_black") to find("dragon_leather_black"),
         )
-    val amulets =
-        mapOf(
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val hides by lazy { hidesPairs.toMap() }
+    private val amuletsPairs =
+        listOf(
             find("unstrung_gold_amulet") to find("strung_gold_amulet"),
             find("unstrung_sapphire_amulet") to find("strung_sapphire_amulet"),
             find("unstrung_emerald_amulet") to find("strung_emerald_amulet"),
@@ -229,7 +271,10 @@ internal object LunarObjs : ObjReferences() {
             find("unstrung_dragonstone_amulet") to find("strung_dragonstone_amulet"),
             find("unstrung_onyx_amulet") to find("strung_onyx_amulet"),
         )
-    val pies =
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val amulets by lazy { amuletsPairs.toMap() }
+    private val piePairs =
         listOf(
                 "apple",
                 "meat",
@@ -244,5 +289,8 @@ internal object LunarObjs : ObjReferences() {
                 "mushroom",
                 "dragonfruit",
             )
-            .associate { find("uncooked_${it}_pie") to find("${it}_pie") }
+            .map { find("uncooked_${it}_pie") to find("${it}_pie") }
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val pies by lazy { piePairs.toMap() }
 }

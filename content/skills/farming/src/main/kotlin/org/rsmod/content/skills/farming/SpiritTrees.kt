@@ -2,6 +2,8 @@ package org.rsmod.content.skills.farming
 
 import jakarta.inject.Inject
 import kotlin.math.abs
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -26,7 +28,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * quest varbit; with the QuestGates toggle on, Tree Gnome Village must be complete (the client's
  * `treequest` >= 9, its Travel threshold). Prifddinas is left out (no Song of the Elves here).
  */
-class SpiritTrees @Inject constructor(private val collision: CollisionFlagMap) : PluginScript() {
+class SpiritTrees
+@Inject
+constructor(private val collision: CollisionFlagMap, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         for (tree in SpiritTreeLocs.all) {
             if (!isLocOpBound(tree, 1)) onOpLoc1(tree) { travelFrom(it.loc) }
@@ -48,10 +52,15 @@ class SpiritTrees @Inject constructor(private val collision: CollisionFlagMap) :
         val options =
             (SpiritTreeData.network + grownFarmTrees(player))
                 .filter { it.coords.chebyshevDistance(here) > NEAR || it.coords.level != here.level }
-        val picked = menu("Where would you like to go?", hotkeys = true, choices = options.map { it.name } + "Cancel")
+        // The real title (Wiki; RuneLite spirit-tree-map keys on it).
+        val picked = menu("Spirit Tree Locations", hotkeys = true, choices = options.map { it.name } + "Cancel")
         val dest = options.getOrNull(picked) ?: return
         mes("You place your hands on the dry tough bark of the spirit tree, and feel a surge of energy run through your veins.")
         telejump(arrival(dest.coords))
+        // Varrock Medium: "Use the spirit tree north of Varrock." (travelling from the Grand Exchange tree).
+        if (here.chebyshevDistance(GRAND_EXCHANGE_TREE) <= NEAR) diaries.complete(player, DiaryTask.VarrockSpiritTree)
+        // Western Medium: "Travel to the Gnome Stronghold by Spirit Tree."
+        if (dest.name == SpiritTreeData.GNOME_STRONGHOLD) diaries.complete(player, DiaryTask.WesternSpiritTree)
     }
 
     /** The player's farmed spirit trees that are grown and health-checked. */
@@ -79,6 +88,7 @@ class SpiritTrees @Inject constructor(private val collision: CollisionFlagMap) :
     private companion object {
         const val TREE_GNOME_VILLAGE_DONE = 9
         const val NEAR = 6
+        val GRAND_EXCHANGE_TREE = CoordGrid(3184, 3509, 0)
         const val ARRIVAL_RADIUS = 4
         const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
     }
@@ -87,11 +97,13 @@ class SpiritTrees @Inject constructor(private val collision: CollisionFlagMap) :
 internal object SpiritTreeData {
     class Destination(val name: String, val coords: CoordGrid)
 
+    const val GNOME_STRONGHOLD = "Gnome Stronghold"
+
     /** Static trees (tiles from the cache map scan). */
     val network: List<Destination> =
         listOf(
             Destination("Tree Gnome Village", CoordGrid(2543, 3168, 0)),
-            Destination("Gnome Stronghold", CoordGrid(2460, 3445, 0)),
+            Destination(GNOME_STRONGHOLD, CoordGrid(2460, 3445, 0)),
             Destination("Battlefield of Khazard", CoordGrid(2555, 3260, 0)),
             Destination("Grand Exchange", CoordGrid(3184, 3509, 0)),
             Destination("Feldip Hills", CoordGrid(2486, 2850, 0)),

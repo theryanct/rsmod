@@ -1,0 +1,80 @@
+# King Black Dragon. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Dragonfire (four breaths, Wiki "Dragonfire/King Black Dragon") lives in api/combat Dragonfire.kt
+# (dragonfire.tsv family "kbd"): combat picks breath vs melee, so it is not a spec special.
+key = "king_black_dragon"
+index = 2
+display = "King Black Dragon"
+kc_key = "king black dragon"
+wiki_page = "King_Black_Dragon"
+hooks = ["dragonfire"]
+
+[npc]
+main = "king_dragon"
+variants = []
+size = 5
+respawn_ticks = 16
+aggressive = true
+
+[stats.normal]
+hitpoints = 240
+attack = 240
+strength = 240
+defence = 240
+magic = 240
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 40
+def_slash = 90
+def_crush = 90
+def_magic = 80
+def_light = 70
+def_standard = 70
+def_heavy = 40
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "melee"
+style = "melee_stab"
+max_hit = 25
+range = 1
+speed = 4
+anim = "dragon_attack"
+impact_delay = 0
+
+[[attacks]]
+name = "breath"
+style = "dragonfire"
+max_hit = 65
+range = 1
+speed = 4
+anim = "dragon_firebreath_all_attack"   # [cache] 1080 rig (86 is skeleton 1090)
+impact_delay = 1
+
+[arena]
+# The classic lair (the cache predates the 2026 lair move). Lever in the Wilderness dungeon
+# (3067,10253) pulls you in; the lever by the landing (2271,4680) takes you back.
+area = [[2254, 4672], [2290, 4719], 0]
+spawn = [2274, 4698, 0]
+spawn_mode = "world"
+entry = { kind = "loc_op", target = "dragonkinginlever", op = "Pull", land = [2271, 4680, 0], message = "You pull the lever and teleport into the dragon's lair." }
+exit = { kind = "loc_op", target = "dragonkingoutlever", op = "Pull", land = [3067, 10254, 0], message = "You pull the lever and teleport out of the dragon's lair." }
+safe_logout = [3067, 10254, 0]   # Ryan's rule: outside the lair, by the entry lever in the Wilderness dungeon (where the lair lever lands).
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = true
+
+[drops]
+table = "239"
+
+[tips]
+lines = [
+  "Protect from Melee stops his bite; his breath is dragonfire, not magic.",
+  "Anti-dragon shield + antifire blocks his fiery breath; his toxic, icy and shocking breaths still hit up to 10.",
+  "Shocking breath lowers your combat stats by 2; toxic breath can poison you.",
+]

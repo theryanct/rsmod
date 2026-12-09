@@ -1,6 +1,8 @@
 package org.rsmod.content.travel.fairyrings
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -30,7 +32,6 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Fairy rings. Codes and destinations are Jagex's own: the 243 cache's `fairyring` dbtable (64
  * rows: code, destination coord, and the dial state index = dial1 * 16 + dial2 * 4 + dial3).
- *
  * - Configure opens the dial interface (fairyrings, 398). The client turns the dials itself (cs2
  *   397: clockwise +1, anticlockwise +3, mod 4, on varbits fairyring_1..3); the server mirrors it.
  *   Confirm travels to the dialled code. Letters per dial value: ADCB / ILKJ / PSRQ.
@@ -46,12 +47,14 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class FairyRingScript
 @Inject
-constructor(private val dbRows: DbRowTypeList) : PluginScript() {
+constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementDiaries) :
+    PluginScript() {
     private class Destination(val code: String, val coords: CoordGrid?)
 
     /** Dial state index (0..63) -> destination, from the `fairyring` dbtable. */
     private val destinations: Map<Int, Destination> by lazy {
-        // The table's id from its ref: the test boot's NameMapping has no dbtables, so a name lookup
+        // The table's id from its ref: the test boot's NameMapping has no dbtables, so a name
+        // lookup
         // left every code without a destination there.
         val table = FairyRingDbTables.fairyring.id
         val out = HashMap<Int, Destination>()
@@ -76,7 +79,8 @@ constructor(private val dbRows: DbRowTypeList) : PluginScript() {
             if (!isLocOpBound(ring, 3)) onOpLoc3(ring) { lastDestination() }
             if (!isLocOpBound(ring, 4)) onOpLoc4(ring) { configure() }
         }
-        // POH spirit tree & fairy ring (Construction P2a): op 1 is the tree (farming's SpiritTrees);
+        // POH spirit tree & fairy ring (Construction P2a): op 1 is the tree (farming's
+        // SpiritTrees);
         // Ring-Zanaris, Ring-configure, Ring-last-destination are ops 2-4.
         val both = FairyRingLocs.poh_spirit_ring
         if (!isLocOpBound(both, 2)) onOpLoc2(both) { travelTo(ZANARIS_STATE) }
@@ -120,7 +124,9 @@ constructor(private val dbRows: DbRowTypeList) : PluginScript() {
         if (!canUse()) {
             return
         }
-        ifOpenMainModal(FairyRingInterfaces.dials)
+        // The dials with the travel log beside them (fairyrings_log, which RuneLite's fairy ring
+        // plugin searches), as in OSRS.
+        ifOpenMainSidePair(FairyRingInterfaces.dials, FairyRingInterfaces.log)
     }
 
     /** Mirrors the client's own dial turn (cs2 397) so the server knows the code. */
@@ -129,7 +135,8 @@ constructor(private val dbRows: DbRowTypeList) : PluginScript() {
     }
 
     private fun ProtectedAccess.dialledState(): Int =
-        vars[FairyRingVarbits.dial1] * 16 + vars[FairyRingVarbits.dial2] * 4 +
+        vars[FairyRingVarbits.dial1] * 16 +
+            vars[FairyRingVarbits.dial2] * 4 +
             vars[FairyRingVarbits.dial3]
 
     private suspend fun ProtectedAccess.lastDestination() {
@@ -150,17 +157,36 @@ constructor(private val dbRows: DbRowTypeList) : PluginScript() {
         val coords = with(FairyRingHooks) { dialled(code, dest?.coords) } ?: dest?.coords
         if (coords == null) {
             mes(
-                if (code == HOUSE_CODE) "Fairy ring $code leads to your house, which isn't supported yet."
+                if (code == HOUSE_CODE)
+                    "Fairy ring $code leads to your house, which isn't supported yet."
                 else "Fairy ring $code doesn't lead anywhere."
             )
             return
         }
         VarPlayerIntMapSetter.set(player, FairyRingVarps.last_dest, state + 1)
+        // The travel log lists the codes travelled to (fairyrings_log_<code>).
+        FairyRingLogVarbits.byCode[code]?.let { VarPlayerIntMapSetter.set(player, it, 1) }
         anim(FairyRingSeqs.vanish)
         spotanim(FairyRingSpots.flower_ring)
         delay(VANISH_TICKS)
         telejump(coords)
         anim(FairyRingSeqs.appear)
+        // Ardougne Medium: "Enter the Unicorn pen in Ardougne zoo using Fairy rings." (BIS) and
+        // "Visit the Island East of the Necromancer's Tower." (AIR, unless a hook redirected it).
+        if (code == "BIS") diaries.complete(player, DiaryTask.ArdyUnicornPen)
+        if (code == "AIR" && coords == dest?.coords)
+            diaries.complete(player, DiaryTask.ArdyNecromancerIsland)
+        // Lumbridge & Draynor Medium: "Travel to the Wizards' Tower by Fairy ring." (DIS)
+        if (code == "DIS") diaries.complete(player, DiaryTask.LumbWizardsFairyRing)
+        // Kandarin Medium: "Travel to McGrubor's Wood by Fairy Ring." (code ALS)
+        if (code == MCGRUBORS_CODE && coords == dest?.coords)
+            diaries.complete(player, DiaryTask.KandarinFairyRing)
+        // Fremennik Medium: "Travel to Miscellania by Fairy ring." (code CIP)
+        if (code == MISCELLANIA_CODE && coords == dest?.coords)
+            diaries.complete(player, DiaryTask.FremennikMiscellania)
+        // Kourend & Kebos Medium: "Travel to the Fairy Ring south of Mount Karuulm." (code CIR)
+        if (code == KARUULM_CODE && coords == dest?.coords)
+            diaries.complete(player, DiaryTask.KourendFairyRing)
     }
 
     private fun codeOf(state: Int): String =
@@ -170,6 +196,10 @@ constructor(private val dbRows: DbRowTypeList) : PluginScript() {
     private fun CoordGrid.isRealDestination(): Boolean = x > 100 && z > 100
 
     private companion object {
+        /** McGrubor's Wood (Kandarin Medium's fairy ring task). */
+        private const val MCGRUBORS_CODE = "ALS"
+        private const val MISCELLANIA_CODE = "CIP"
+        private const val KARUULM_CODE = "CIR"
         private const val STATE = 1
         private const val DEST = 2
         private const val CODE = 3
@@ -201,6 +231,70 @@ internal object FairyRingDbTables : DbTableReferences() {
 
 internal object FairyRingInterfaces : InterfaceReferences() {
     val dials = find("fairyrings")
+    val log = find("fairyrings_log")
+}
+
+/** The travel log's per-code varbits (every `fairyrings_log_<code>` in the rev 243 cache). */
+internal object FairyRingLogVarbits : VarBitReferences() {
+    private val CODES =
+        listOf(
+            "AIQ",
+            "AIR",
+            "AIS",
+            "AJP",
+            "AJQ",
+            "AJR",
+            "AJS",
+            "AKP",
+            "AKQ",
+            "AKR",
+            "AKS",
+            "ALP",
+            "ALQ",
+            "ALR",
+            "ALS",
+            "BIP",
+            "BIQ",
+            "BIS",
+            "BJP",
+            "BJR",
+            "BJS",
+            "BKP",
+            "BKQ",
+            "BKR",
+            "BKS",
+            "BLP",
+            "BLQ",
+            "BLR",
+            "BLS",
+            "CIP",
+            "CIQ",
+            "CIR",
+            "CIS",
+            "CJQ",
+            "CJR",
+            "CKP",
+            "CKQ",
+            "CKR",
+            "CKS",
+            "CLP",
+            "CLR",
+            "CLS",
+            "DIP",
+            "DIQ",
+            "DIR",
+            "DIS",
+            "DJP",
+            "DJR",
+            "DKP",
+            "DKR",
+            "DKS",
+            "DLP",
+            "DLQ",
+            "DLR",
+            "DLS",
+        )
+    val byCode = CODES.associateWith { find("fairyrings_log_${it.lowercase()}") }
 }
 
 internal object FairyRingComponents : ComponentReferences() {

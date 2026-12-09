@@ -1,0 +1,63 @@
+# Ahrim the Blighted (Barrows brother). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Crypts, tunnels and the chest are the "barrows" hook (content/bosses barrows/Barrows.kt); KC is
+# Barrows chests, not brother kills.
+key = "barrows_ahrim"
+index = 3
+display = "Ahrim the Blighted"
+kc_key = "ahrim the blighted"
+wiki_page = "Ahrim_the_Blighted"
+hooks = ["barrows"]
+
+[npc]
+main = "barrows_ahrim"
+variants = []
+size = 1
+respawn_ticks = 0
+aggressive = true
+
+[stats.normal]
+hitpoints = 100
+attack = 1
+strength = 1
+defence = 100
+magic = 100
+ranged = 1
+attack_bonus = 0
+strength_bonus = 68
+magic_bonus = 73
+ranged_bonus = -19
+def_stab = 103
+def_slash = 85
+def_crush = 117
+def_magic = 73
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "basic"
+style = "magic"
+max_hit = 20
+range = 10
+speed = 6
+impact_delay = 0
+
+[[specials]]
+name = "blighted_aura"
+effect = "stat_drain"
+trigger = { on_attack_percent = 20, needs_damage = true }   # Wiki: 20% per successful hit, -5 Strength
+
+[specials.params]
+stat = "strength"
+amount = 5
+
+[tips]
+lines = [
+  "Protect from Magic stops his spells, not the Strength drain his set effect can still apply.",
+  "He is weak to Ranged and Melee.",
+]

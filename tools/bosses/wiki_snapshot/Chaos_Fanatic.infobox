@@ -1,0 +1,45 @@
+{{Infobox Monster
+|name = Chaos Fanatic
+|image = [[File:Chaos Fanatic.png|180px]]
+|release = [[13 March]] [[2014]]
+|update = Rejuvenating the Wilderness: More risk, more reward
+|members = Yes
+|combat = 202
+|size = 1
+|examine = Someone should get out of the lab once in a while...
+|xpbonus = 12.5
+|max hit = 21 (Magic attack)<br>
+31 (Special attack)
+|aggressive = Yes
+|poisonous = No
+|attack style = [[Ranged magic]]
+|attack speed = 2
+|respawn = 15
+|slayxp = 253
+|cat = Bosses
+|assignedby = krystilia,konar,nieve,duradel
+|hitpoints = 225
+|att = 1
+|str = 1
+|def = 220
+|mage = 200
+|range = 1
+|attbns = 0
+|strbns = 0
+|amagic = 0
+|mbns = 0
+|arange = 75
+|rngbns = -20
+|dstab = 260
+|dslash = 260
+|dcrush = 250
+|dmagic = 280
+|dlight = 80
+|dstandard = 50
+|dheavy = 80
+|poisonresistance = 0
+|venomresistance = 0
+|immunecannon = No
+|immunethrall = No
+|id = 6619
+}}

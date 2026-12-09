@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.idesofmilk.IdesOfMilk
 import org.rsmod.content.quests.idesofmilk.IdesOfMilk.Companion.IDES_OF_MILK
@@ -20,7 +21,7 @@ class IdesOfMilkPlaythroughTest {
     @Test
     fun GameTestState.`ides of milk playthrough`() =
         runPlaythrough(
-            playthrough(IDES_OF_MILK, IdesOfMilk::class) {
+            playthrough(IDES_OF_MILK, IdesOfMilk::class, BossArenaScript::class) {
                 toBookGiven()
                 // Quick guide 6: drink it in front of Cassius; a second sample for the Duke.
                 heldOp("cowquest_milk_sample_1", "Drink")
@@ -34,9 +35,12 @@ class IdesOfMilkPlaythroughTest {
                 expectState(IdesOfMilk.GILLIE_ASKED)
                 heldOp("cowquest_milk_sample_2", "Drink")
                 expectState(IdesOfMilk.BULL_TALK)
-                // Quick guide 9: release and defeat Brutus (released from Gillie's chat here).
-                talk("gillie_the_milkmaid", options = listOf("Yes."))
+                // Quick guide 9: Gillie tells you about the bull (her offer declined here), then the
+                // pen gate's Release frees him (Ryan b143: the gate did nothing).
+                talk("gillie_the_milkmaid", options = listOf("No."))
                 expectState(IdesOfMilk.BULL_TASK)
+                locOp("fencegate_l_cowboss_start", "Release", near = PEN_GATE, options = listOf("Yes."), expectDialogue = true)
+                expectHeard("The bull enters. The cows scatter.")
                 npcKilled("cowboss", at = BULL, scripted = true)
                 expectState(IdesOfMilk.BULL_KILLED)
                 // Quick guide 10: Gillie about the bull.
@@ -47,7 +51,7 @@ class IdesOfMilkPlaythroughTest {
                 expectComplete()
                 // After the quest: Gillie's cowbell amulet and lamp.
                 talk("gillie_the_milkmaid")
-                expectCarrying("cowbell_amulet")
+                expectCarrying("cowbell_amulet_empty")
                 expectCarrying("cowboss_reward_lamp")
                 expectVarbit("cowquest_reward", 1)
             }
@@ -120,5 +124,7 @@ class IdesOfMilkPlaythroughTest {
         val SHELF = CoordGrid(3227, 3287, 0)
         /** Where the quest releases Brutus. */
         val BULL = CoordGrid(3263, 3297, 0)
+        /** The pen gate (fencegate_l_cowboss_start, 0_50_51_62_30). */
+        val PEN_GATE = CoordGrid(3262, 3294, 0)
     }
 }

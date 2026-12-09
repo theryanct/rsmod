@@ -43,7 +43,7 @@
 3	action	end
 1	option	Goodbye.
 2	line	Player	Goodbye.
-2	action	above
+2	action	end
 0	section	During Tale of the Righteous
 1	line	Istoria	Welcome to the Grand Library Historical Archive.
 1	option	What is this place?
@@ -66,7 +66,7 @@
 1	option	How do I get out of here?
 2	action	above
 1	option	Goodbye.
-2	action	above
+2	action	end
 0	section	During Dragon Slayer II
 1	line	Istoria	Welcome to the Grand Library Historical Archive.
 1	option	What is this place?
@@ -81,4 +81,4 @@
 1	option	How do I get out of here?
 2	action	above
 1	option	Goodbye.
-2	action	above
+2	action	end

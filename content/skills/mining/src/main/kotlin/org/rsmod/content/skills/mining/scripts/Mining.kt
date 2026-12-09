@@ -4,9 +4,11 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.locParam
 import org.rsmod.api.config.locXpParam
 import org.rsmod.api.config.objParam
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.CompanionPerks
@@ -16,9 +18,11 @@ import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.isInCombat
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.tools.bestTool
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
@@ -27,7 +31,9 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.content.skills.mining.MiningGuild
 import org.rsmod.content.skills.mining.configs.mining_content
 import org.rsmod.content.skills.mining.configs.mining_locs
 import org.rsmod.content.skills.mining.configs.mining_objs
@@ -41,10 +47,8 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
-import org.rsmod.game.type.obj.Wearpos
-import org.rsmod.content.skills.mining.MiningGuild
-import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.obj.isType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
@@ -98,6 +102,13 @@ constructor(
             return
         }
 
+        // Wiki "Volcanic sulphur (rock)": a breathing filter (gas mask, face mask, slayer helmet)
+        // must be worn to start mining the Lovakengj sulphur.
+        if (type.internalName.orEmpty().startsWith("sulphur_rock") && !wearsBreathingFilter()) {
+            mes("You'll choke on the fumes if you try to mine without protection.")
+            return
+        }
+
         val ore = MiningOreOverrides.ore(player, rock.coords)?.let { objTypes[it] } ?: objTypes[type.rockOre]
         if (invFullForGathering(objTypes, listOf(ore))) {
             mes("Your inventory is too full to hold any more ${ore.oreName()}.")
@@ -113,21 +124,26 @@ constructor(
 
         if (actionDelay < mapClock) {
             // Starting (or restarting) a mining session: the first roll happens after one interval.
-            actionDelay = mapClock + rollTicks(pickaxeType)
+            actionDelay = mapClock + pickaxeRollTicks(pickaxeType)
             spam("You swing your pick at the rock.")
         } else if (actionDelay == mapClock) {
             val (low, high) = type.rockSuccessRates
             // Wiki "Amulet of glory": a charged glory worn raises the gem roll from 1/256 to 1/86.
-            val gemChance = if (wearsChargedGlory()) GLORY_GEM_TABLE_CHANCE else GEM_TABLE_CHANCE
-            if (random.of(gemChance) == 0) {
-                rollGemTable()
-            } else if (statRandom(stats.mining, low, high, invisibleLvls)) {
+            // A pre-roll hit gives a gem (or nothing) instead of an ore this attempt.
+            if (!gemPreRoll(objTypes, objRepo) && statRandom(stats.mining, low, high, invisibleLvls)) {
                 if (mineOre(rock, type, ore)) return
             }
-            actionDelay = mapClock + rollTicks(pickaxeType)
+            actionDelay = mapClock + pickaxeRollTicks(pickaxeType)
         }
 
         opLoc1(rock)
+    }
+
+    private fun ProtectedAccess.wearsBreathingFilter(): Boolean {
+        val hat = player.worn[Wearpos.Hat.slot] ?: return false
+        if (hat.id == mining_objs.gas_mask.id || hat.id == mining_objs.face_mask.id) return true
+        val type = objTypes[hat]
+        return type.param(params.slayer_helm) != 0 || type.param(params.slayer_helm_imbued) != 0
     }
 
     /** Wiki "Unidentified minerals": Mining Guild ore rocks give one at a per-ore rate (no xp). */
@@ -140,9 +156,19 @@ constructor(
         mes("You find an unidentified mineral.")
     }
 
-    private fun ProtectedAccess.wearsChargedGlory(): Boolean {
-        val neck = player.worn[Wearpos.Front.slot] ?: return false
-        return MiningGlories.charged.any { objTypes[it].id == neck.id }
+    /**
+     * Wiki "Coal bag": an open coal bag in the inventory catches mined coal while it has room (27,
+     * or 36 with a Smithing cape worn). Smithing's CoalBag owns the bag's ops; the count is the cache
+     * varbit `coal_bag_storage_count`.
+     */
+    private fun ProtectedAccess.bagCoal(ore: UnpackedObjType): Boolean {
+        if (!ore.isType(mining_objs.coal) || objs.coal_bag_open !in player.inv) return false
+        val capes = listOf(objs.smithing_skillcape, objs.smithing_skillcape_t)
+        val capacity = if (capes.any { it in player.worn }) 36 else 27
+        val stored = player.vars[varbits.coal_bag_storage_count]
+        if (stored >= capacity) return false
+        VarPlayerIntMapSetter.set(player, varbits.coal_bag_storage_count, stored + 1)
+        return true
     }
 
     private fun ProtectedAccess.mineOre(
@@ -153,22 +179,103 @@ constructor(
         val xp = type.rockXp * xpMods.get(player, stats.mining)
         spam("You manage to mine some ${ore.oreName()}.")
         statAdvance(stats.mining, xp)
-        invAddGathered(ore)
+        if (!bagCoal(ore)) invAddGathered(ore)
         // Lumbridge & Draynor Easy: "Mine some Iron ore at the Al Kharid mine." (authored bounds:
         // the Al Kharid mine, map squares 51_51 + 51_50 east side).
         val c = player.coords
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3315 && c.z in 3260..3325) {
             diaries.complete(player, DiaryTask.LumbIron)
         }
+        // Morytania Hard: "Mine some Mithril ore in the Abandoned Mine." (Quest Helper MorytaniaHard
+        // hauntedMine1 / hauntedMine2 zones).
+        val abandonedMine = c.level == 0 &&
+            ((c.x in 3400..3439 && c.z in 9614..9662) || (c.x in 2767..2817 && c.z in 4405..4556))
+        if (ore.isType(mining_objs.mithril_ore) && abandonedMine) {
+            diaries.complete(player, DiaryTask.MorytaniaAbandonedMithril)
+        }
+        // Kandarin Medium: "Mine some coal near the coal trucks." (the coal rocks at 2574-2590 x
+        // 3474-3485 by the trucks at 2574-2615 x 3487-3498, and their approach tiles)
+        if (ore.isType(mining_objs.coal) && c.level == 0 && c.x in 2570..2594 && c.z in 3470..3489) {
+            diaries.complete(player, DiaryTask.KandarinCoal)
+        }
+        // Fremennik Medium: "Mine some coal in Rellekka." (the Rellekka mine's coal rocks, cache map
+        // 2680-2686 x 3701-3708, and their approach tiles)
+        if (ore.isType(mining_objs.coal) && c.level == 0 && c.x in 2670..2695 && c.z in 3695..3715) {
+            diaries.complete(player, DiaryTask.FremennikCoal)
+        }
+        // Fremennik Medium: "Mine some gold at the Arzinian mine." (inside Dondakan's rock: the cache
+        // map's gold rocks at 2305-2427 x 4929-4988)
+        if (ore.isType(mining_objs.gold_ore) && c.level == 0 && c.x in 2300..2430 && c.z in 4925..4990) {
+            diaries.complete(player, DiaryTask.FremennikArzinianGold)
+        }
+        // Fremennik Hard: "Mine 5 Adamantite ores on Jatizso." (the mine under Jatizso, Quest
+        // Helper FremennikHard's mineArea 2373-2429 x 10179-10234; counted to 5)
+        if (ore.isType(mining_objs.adamantite_ore) && c.level == 0 && c.x in 2373..2429 && c.z in 10179..10234) {
+            diaries.progress(player, DiaryTask.FremennikJatizsoAddy, need = 5)
+        }
+        // Western Hard: "Mine some Adamantite ore in Tirannwn." (authored bounds: Tirannwn's
+        // surface, 2140-2370 x 3040-3330; Quest Helper's rock at 2277,3160)
+        if (ore.isType(mining_objs.adamantite_ore) && c.level == 0 && c.x in 2140..2370 && c.z in 3040..3330) {
+            diaries.complete(player, DiaryTask.WesternTirannwnAddy)
+        }
+        // Western Medium: "Mine some Gold ore underneath the Grand Tree." (Quest Helper WesternMedium's
+        // strongholdBasement zone, 2431-2499 x 9855-9919; the cache map's gold rocks at 2487-2491 x
+        // 9907-9910)
+        if (ore.isType(mining_objs.gold_ore) && c.level == 0 && c.x in 2431..2499 && c.z in 9855..9919) {
+            diaries.complete(player, DiaryTask.WesternGrandTreeGold)
+        }
         // Varrock Easy: "Mine some Iron in the south-east mining patch near Varrock." (authored
         // bounds: the iron rocks at 3285-3288,3368-3370 and their approach tiles).
         if (ore.isType(mining_objs.iron_ore) && c.x in 3280..3295 && c.z in 3358..3375) {
             diaries.complete(player, DiaryTask.VarrockIron)
         }
+        // Western Provinces Easy: "Mine some Iron Ore near Piscatoris." (Wiki: the Piscatoris mine;
+        // its three iron rocks at 2337-2339 x 3639-3640, and their approach tiles).
+        if (ore.isType(mining_objs.iron_ore) && c.x in 2330..2346 && c.z in 3632..3647) {
+            diaries.complete(player, DiaryTask.WesternIron)
+        }
         // Karamja Easy: "Mine some gold from the rocks on the north-west peninsula of Karamja."
         // (the map's four gold rocks at 2731-2734 x 3223-3227, and their approach tiles).
         if (ore.isType(mining_objs.gold_ore) && c.x in 2726..2740 && c.z in 3218..3232) {
             diaries.complete(player, DiaryTask.KaramjaGold)
+        }
+        // Falador Medium: "Mine some Gold ore at the Crafting Guild." (authored bounds: the guild,
+        // 2926-2943 x 3275-3291, ground floor).
+        if (ore.isType(mining_objs.gold_ore) && c.level == 0 && c.x in 2926..2943 && c.z in 3275..3291) {
+            diaries.complete(player, DiaryTask.FaladorCraftingGuildGold)
+        }
+        // Kourend & Kebos Easy: "Mine some Iron at the Mount Karuulm mine." (authored bounds around
+        // Quest Helper's 1275,3817).
+        if (ore.isType(mining_objs.iron_ore) && c.level == 0 && c.x in 1260..1290 && c.z in 3805..3830) {
+            diaries.complete(player, DiaryTask.KourendIron)
+        }
+        // Kourend & Kebos Medium: "Mine some Volcanic Sulphur." (Lovakengj's sulphur rocks only).
+        if (ore.isType(mining_objs.volcanic_sulphur)) {
+            diaries.complete(player, DiaryTask.KourendSulphur)
+        }
+        // Wilderness Easy: "Mine some Iron ore in the Wilderness." (surface x 2944-3391 z 3520-3967,
+        // or its dungeons z 9920-10367; Quest Helper's rocks are at 3104,3570).
+        val wild = c.x in 2944..3391 && (c.z in 3520..3967 || c.z in 9920..10367)
+        if (ore.isType(mining_objs.iron_ore) && wild) {
+            diaries.complete(player, DiaryTask.WildernessIron)
+        }
+        // Wilderness Medium: "Mine some Mithril ore in the wilderness." (same bounds).
+        if (ore.isType(mining_objs.mithril_ore) && wild) {
+            diaries.complete(player, DiaryTask.WildernessMithril)
+        }
+        // Wilderness Elite rune scimitar "from scratch" (Smithing's runeScimitarStep): its first
+        // step, runite mined in the Resource Area (3174-3196 x 3923-3945).
+        val task = DiaryTask.WildernessRuneScimitar
+        if (ore.isType(mining_objs.runite_ore) && c.level == 0 && c.x in 3174..3196 && c.z in 3923..3945 &&
+            !diaries.isDone(player, task) && diaries.progressOf(player, task) and 1 == 0
+        ) {
+            diaries.progressPart(player, task, part = 0, parts = 3)
+            mes("Achievement Diary Stage Task - Current stage: 1.")
+        }
+        // Desert Easy: "Mine 5 clay in the north-eastern desert." (the Wiki links the Uzer mine;
+        // Quest Helper's rocks at 3420,3163; authored bounds around them).
+        if (ore.isType(mining_objs.clay) && c.x in 3405..3440 && c.z in 3150..3180) {
+            diaries.progress(player, DiaryTask.DesertClay, need = 5)
         }
         rollVarrockArmour(ore, xp)
         rollCompanionOre(ore)
@@ -208,41 +315,7 @@ constructor(
         if (invAddGatheredOrDrop(objTypes, objRepo, ore)) spam("Doric helps you mine an extra ${ore.oreName()}.")
     }
 
-    /**
-     * Mining gem table (out of 128): nothing 70, sapphire 32, emerald 16, ruby 8, diamond 2. A
-     * charged amulet of glory adds an extra 3/256 roll in OSRS; not implemented yet.
-     */
-    private fun ProtectedAccess.rollGemTable() {
-        val roll = random.of(1, 128)
-        val gem =
-            when {
-                roll <= 70 -> return
-                roll <= 102 -> mining_objs.uncut_sapphire
-                roll <= 118 -> mining_objs.uncut_emerald
-                roll <= 126 -> mining_objs.uncut_ruby
-                else -> mining_objs.uncut_diamond
-            }
-        val gemType = objTypes[gem]
-        invAddGatheredOrDrop(objTypes, objRepo, gemType)
-        val gemName = gemType.name.removePrefix("Uncut ").replaceFirstChar(Char::uppercaseChar)
-        mes("You just found ${gemName.withArticle()}!")
-    }
-
-    private fun ProtectedAccess.rollTicks(pickaxe: UnpackedObjType): Int {
-        val ticks = pickaxe.pickaxeTicks
-        // Dragon pickaxe: 3 ticks by default with a 1/6 chance of 2 (OSRS Wiki).
-        if (pickaxe.isType(mining_objs.dragon_pickaxe) && random.of(1, 6) == 1) {
-            return ticks - 1
-        }
-        return ticks
-    }
-
     private fun UnpackedObjType.oreName(): String = name.lowercase().removeSuffix(" ore")
-
-    private fun String.withArticle(): String {
-        val article = if (first().lowercaseChar() in "aeiou") "an" else "a"
-        return "$article $this"
-    }
 
     /**
      * Auto-resume gathering (feature toggle, default on): after the rock depletes, wait in place
@@ -305,6 +378,61 @@ constructor(
 
         val UnpackedLocType.rockSuccessRates: Pair<Int, Int>
             get() = (rockSuccessRatesPacked shr 16) to (rockSuccessRatesPacked and 0xFFFF)
+
+        /**
+         * The mining pre-roll (Wiki Template:MiningPreGemDropTable): 1/256 per attempt (1/86 with a
+         * charged amulet of glory) goes to the gem table instead of the resource. True = it did
+         * (a gem or nothing was given; no xp, no resource).
+         */
+        internal fun ProtectedAccess.gemPreRoll(objTypes: ObjTypeList, objRepo: ObjRepository): Boolean {
+            val gemChance = if (wearsChargedGlory(objTypes)) GLORY_GEM_TABLE_CHANCE else GEM_TABLE_CHANCE
+            if (random.of(gemChance) != 0) return false
+            rollGemTable(objTypes, objRepo)
+            return true
+        }
+
+        private fun ProtectedAccess.wearsChargedGlory(objTypes: ObjTypeList): Boolean {
+            val neck = player.worn[Wearpos.Front.slot] ?: return false
+            return MiningGlories.charged.any { objTypes[it].id == neck.id }
+        }
+
+        /**
+         * Mining gem table (out of 128): nothing 70, sapphire 32, emerald 16, ruby 8, diamond 2.
+         */
+        private fun ProtectedAccess.rollGemTable(objTypes: ObjTypeList, objRepo: ObjRepository) {
+            val roll = random.of(1, 128)
+            val gem =
+                when {
+                    roll <= 70 -> return
+                    roll <= 102 -> mining_objs.uncut_sapphire
+                    roll <= 118 -> mining_objs.uncut_emerald
+                    roll <= 126 -> mining_objs.uncut_ruby
+                    else -> mining_objs.uncut_diamond
+                }
+            val gemType = objTypes[gem]
+            // Wiki "Gem bag": an open bag takes the gem first.
+            if (GemBags.catch(player, gem)) {
+                mes("You put it straight into your open gem bag.")
+            } else {
+                invAddGatheredOrDrop(objTypes, objRepo, gemType)
+            }
+            val gemName = gemType.name.removePrefix("Uncut ").replaceFirstChar(Char::uppercaseChar)
+            mes("You just found ${gemName.withArticle()}!")
+        }
+
+        /** Ticks until the next roll: the pickaxe's interval (dragon: 1/6 chance of one less, Wiki). */
+        internal fun ProtectedAccess.pickaxeRollTicks(pickaxe: UnpackedObjType): Int {
+            val ticks = pickaxe.pickaxeTicks
+            if (pickaxe.isType(mining_objs.dragon_pickaxe) && random.of(1, 6) == 1) {
+                return ticks - 1
+            }
+            return ticks
+        }
+
+        private fun String.withArticle(): String {
+            val article = if (first().lowercaseChar() in "aeiou") "an" else "a"
+            return "$article $this"
+        }
 
         /** Best usable pickaxe: worn, carried or on the tool belt (highest Mining requirement). */
         fun findPickaxe(player: Player, objTypes: ObjTypeList): InvObj? =

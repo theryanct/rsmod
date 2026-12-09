@@ -52,6 +52,7 @@ internal object TogObjs : ObjReferences() {
     val bullseye_nolens = find("bullseye_lantern_nolens")
     val bullseye_empty = find("bullseye_lantern_empty")
     val bullseye_unlit = find("bullseye_lantern_unlit")
+    val bullseye_lit = find("bullseye_lantern_lit")
     val sapphire_empty = find("tog_sapphire_lantern_empty")
     val sapphire_unlit = find("tog_sapphire_lantern_unlit")
     val sapphire_lit = find("tog_sapphire_lantern_lit")

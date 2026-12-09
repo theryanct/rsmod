@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import kotlin.math.max
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
@@ -33,7 +35,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Multi-bite foods leave their next bite in the same slot (pie -> half pie -> pie dish, pizza
  *   -> 1/2 pizza, cake -> 2/3 cake -> slice), drinks leave their jug/glass/cup/bowl.
  */
-class Eating @Inject constructor(private val objTypes: ObjTypeList) : PluginScript() {
+class Eating
+@Inject
+constructor(private val objTypes: ObjTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     private val logger = InlineLogger()
 
     /** Map clock of each player's next allowed normal / combo bite, by player uid. */
@@ -94,7 +98,13 @@ class Eating @Inject constructor(private val objTypes: ObjTypeList) : PluginScri
             statHeal(stats.hitpoints, food.heal, 0)
         }
         val name = type.name.lowercase()
-        mes(if (food.drink) "You drink the $name." else "You eat the $name.")
+        if (food.obj == OOMLIE_WRAP) {
+            // Wiki "Cooked oomlie wrap"; Karamja Hard: "Eat an oomlie wrap."
+            mes("You eat the oomlie meat; it tastes very gamy.")
+            diaries.complete(player, DiaryTask.KaramjaOomlie)
+        } else {
+            mes(if (food.drink) "You drink the $name." else "You eat the $name.")
+        }
         if (player.hitpoints > max(before, 0) && !food.drink) {
             mes("It heals some health.")
         }
@@ -102,6 +112,7 @@ class Eating @Inject constructor(private val objTypes: ObjTypeList) : PluginScri
     }
 
     private companion object {
+        const val OOMLIE_WRAP = "cooked_oomlie"
         const val EAT_DELAY = 3
         const val EAT_ATTACK_DELAY = 3
         const val COMBO_ATTACK_DELAY = 2
@@ -130,6 +141,9 @@ public object EatingHooks {
     public fun register(owner: String, listener: suspend ProtectedAccess.(ObjType) -> Unit) {
         listeners[owner] = listener
     }
+
+    /** Hitpoints the food or drink named [objName] (a `food.tsv` obj) heals per bite; 0 if none. */
+    public fun heal(objName: String): Int = FoodData.foods.firstOrNull { it.obj == objName }?.heal ?: 0
 
     internal suspend fun run(access: ProtectedAccess, obj: ObjType) {
         for (listener in listeners.values.toList()) listener(access, obj)

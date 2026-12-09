@@ -247,6 +247,7 @@
 1	box	You climb down through the manhole.
 1	action	end
 0	section	Opening manhole cover
+1	box	You pull back the manhole cover.
 0	section	Closing manhole cover
 0	section	Opening doors to leave West Ardougne
 0	section	Talking to Men and Women in West Ardougne
@@ -280,6 +281,7 @@
 2	line	Player	I'm looking for a lady called Elena.
 2	line	Woman	I've not heard of her. Old Jethick knows a lot of people, maybe he'll know where you can find her.
 2	action	end
+0	section	Woman (variant 3)
 1	line	Player	Good day.
 1	line	Woman	We don't have good days here anymore. Curse King Tyras.
 1	select	Select an Option

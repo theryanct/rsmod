@@ -1,0 +1,63 @@
+# DRAFT (not in BossSpecFiles.all, not loaded): K'ril Tsutsaroth. Format: SCHEMA.md.
+# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
+# Melee + area magic; prayer-piercing smash; poison; three bodyguards.
+key = "kril_tsutsaroth"
+index = 21
+display = "K'ril Tsutsaroth"
+kc_key = "k'ril tsutsaroth"
+wiki_page = "K'ril_Tsutsaroth"
+hooks = []
+
+[npc]
+main = "godwars_zamorak_avatar"
+variants = []
+size = 5
+respawn_ticks = 150
+aggressive = true
+
+[stats.normal]
+hitpoints = 255
+attack = 340
+strength = 300
+defence = 270
+magic = 200
+ranged = 1
+attack_bonus = 160
+strength_bonus = 31
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 70
+def_slash = 80
+def_crush = 80
+def_magic = 80
+def_light = 80
+def_standard = 80
+def_heavy = 80
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "primary"
+style = "melee_slash"
+max_hit = 46
+range = 1
+speed = 6
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 30
+range = 10
+speed = 0
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "smash"
+style = "typeless"
+max_hit = 49
+range = 10
+speed = 0

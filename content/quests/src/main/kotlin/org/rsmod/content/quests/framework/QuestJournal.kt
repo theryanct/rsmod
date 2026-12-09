@@ -3,6 +3,7 @@ package org.rsmod.content.quests.framework
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.interfaces
+import org.rsmod.api.player.events.WorldMapFlagRequest
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -60,6 +61,13 @@ constructor(
         onIfOpen(interfaces.questlist) { player.enableQuestOps() }
         for (list in JournalComponents.lists) {
             onIfOverlayButton(list) {
+                // "Show on map" (cs2 questlist_draw's op 3): the world map, flagged at the quest's start.
+                if (op == IfButtonOp.Op3) {
+                    val start = startCoord(comsub)
+                    GameplayLog.input(player) { "questlist show on map id=$comsub start=$start" }
+                    if (start != null) eventBus.publish(WorldMapFlagRequest(player, start))
+                    return@onIfOverlayButton
+                }
                 if (op == IfButtonOp.Op1 || op == IfButtonOp.Op2) {
                     val id = comsub
                     // Another quest clicked while our journal / overview is open switches to it
@@ -81,6 +89,13 @@ constructor(
         for (list in JournalComponents.lists) {
             ifSetEvents(list, 0..MAX_QUEST_ID, IfEvent.Op1, IfEvent.Op2, IfEvent.Op3, IfEvent.Op4, IfEvent.Op5, IfEvent.Op6)
         }
+    }
+
+    /** The quest's start coord (cache dbrow column `quest:startcoord`), packed; null if none. */
+    private fun startCoord(questId: Int): Int? {
+        val name = QuestIds.byId[questId]?.row ?: return null
+        val row = rowIds[name]?.let { dbRows[it] } ?: return null
+        return (row.data[START_COORD_COLUMN]?.firstOrNull() as? Int)?.takeIf { it >= 0 }
     }
 
     /** The quest:id of the dbrow in `latest_quest_journal` (the quest whose page is open). */
@@ -145,6 +160,8 @@ constructor(
 
     internal companion object {
         const val MAX_QUEST_ID = 300
+        /** Cache dbcol `quest:startcoord` (dbtable quest, column 13). */
+        const val START_COORD_COLUMN = 13
         /** Visible characters per journal line (the qj components' width in the p12 font). */
         const val LINE_WIDTH = 56
 

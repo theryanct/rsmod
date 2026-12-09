@@ -3,15 +3,15 @@ package org.rsmod.content.quests.betweenarock
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAddOrDrop
-import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
@@ -20,6 +20,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestLocU
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -31,7 +32,6 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.skills.crafting.FurnaceHooks
 import org.rsmod.content.skills.mining.scripts.MiningOreOverrides
-import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
@@ -74,6 +74,7 @@ constructor(
     private val random: GameRandom,
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(BetweenARock::class.java, "between_a_rock") }
 
@@ -652,9 +653,8 @@ constructor(
             if (!type.name.contains("anvil", ignoreCase = true)) continue
             if (type.name.equals("Barbarian anvil", ignoreCase = true)) continue
             if (type.op.none { it.equals("Smith", ignoreCase = true) }) continue
-            val key = EventBus.composeLongKey(type.id, RockObjs.gold_bar.id)
-            if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
-            onOpLocU(type, RockObjs.gold_bar) { smithHelmet() }
+            // Shared with Legends' Quest's gold bowl (QuestLocU skips keys Smithing etc. claimed).
+            with(QuestLocU) { register(type, RockObjs.gold_bar, wants = { state in SCHEMATICS until COMPLETE }) { smithHelmet() } }
         }
     }
 
@@ -673,11 +673,19 @@ constructor(
                 invAdd(inv, RockObjs.helmet)
                 statAdvance(stats.smithing, HELMET_XP * xpMods.get(player, stats.smithing))
                 mes("You hammer the gold bars into a solid gold helmet.") // Authored (not Wiki).
+                // Wilderness Medium: "Smith a Golden helmet in the Resource Area."
+                val c = player.coords
+                if (c.level == 0 && c.x in RESOURCE_AREA_X && c.z in RESOURCE_AREA_Z) {
+                    diaries.complete(player, DiaryTask.WildernessGoldHelmet)
+                }
             }
         }
     }
 
     companion object {
+        /** The Wilderness Resource Area's walls (Wiki map, ~3174-3196 x 3923-3945). */
+        val RESOURCE_AREA_X = 3174..3196
+        val RESOURCE_AREA_Z = 3923..3945
         const val STARTED = 10
         const val ROLAD = 20
         const val PAGES = 30

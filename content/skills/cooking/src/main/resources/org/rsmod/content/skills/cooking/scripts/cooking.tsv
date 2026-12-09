@@ -95,4 +95,16 @@ multi	uncooked_cake	40	0.0	cake_tin	egg	-	pot_flour	pot_empty	bucket_milk	bucket
 ferment	jug_unfermented_wine	jug_wine	jug_bad_wine	35	200.0	48	352
 heat	spit_skewered_chompy	cooked_chompy	ruined_chompy	30	100.0	1	200	255	-	-	-	-	-	-	spit_iron
 heat	swan_raw_monkfish	swan_monkfish	burnt_monkfish	62	10.0	1	100	240	-	-	-	-	112	252	-
+heat	snail_corpse1	snail_corpse_cooked1	burnt_snail	12	70.0	1	93	444	103	464	-	-	105	456	-
+heat	snail_corpse2	snail_corpse_cooked2	burnt_snail	17	80.0	1	85	428	95	448	-	-	97	440	-
+heat	snail_corpse3	snail_corpse_cooked3	burnt_snail	22	95.0	1	73	402	83	422	-	-	85	414	-
 combine	spit_iron	raw_chompy	spit_skewered_chompy	1	0.0	-	-
+heat	tbw_spider_on_stick_raw	tbw_spider_on_stick_cooked	tbw_spider_on_stick_burnt	16	80.0	1	91	438	-	-	-	-	-	-	-
+heat	tbw_spider_on_shaft_raw	tbw_spider_on_shaft_cooked	tbw_spider_on_shaft_burnt	16	80.0	1	91	438	-	-	-	-	-	-	-
+combine	tbw_skewer_stick	village_spider_carcass	tbw_spider_on_stick_raw	1	0.0	-	-
+combine	arrow_shaft	village_spider_carcass	tbw_spider_on_shaft_raw	1	0.0	-	-
+# Hand-added (skilling 2026-12-07; not in the Wiki recipe bucket the generator reads - keep on regenerate):
+# Wiki "Wrapped oomlie": raw oomlie + palm leaf, 50 Cooking, 10 xp. Wiki "Cooked oomlie wrap": 50 Cooking,
+# 30 xp, a wrapped oomlie never burns (no burnt product). A raw oomlie on heat always burns (Cooking.kt).
+combine	raw_oomlie	palm_leaf	wrapped_oomlie	50	10.0	-	-
+heat	wrapped_oomlie	cooked_oomlie	-	50	30.0	1	255	255	-	-	-	-	-	-	-

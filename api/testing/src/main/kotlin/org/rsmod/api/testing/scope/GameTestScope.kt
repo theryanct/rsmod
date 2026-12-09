@@ -165,6 +165,7 @@ import org.rsmod.game.type.proj.ProjAnimTypeList
 import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.game.type.stat.StatTypeList
+import org.rsmod.game.type.struct.StructTypeList
 import org.rsmod.game.type.synth.SynthTypeList
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -321,14 +322,18 @@ constructor(
      * [newSlot]: log back in on another free slot, as a live relog or a server restart usually
      * does, so `player.uid` changes and per-player script state keyed by the old uid (or the old
      * [Player] object) is no longer found. Same slot (the default) keeps the uid.
+     *
+     * [beforeLogin] runs after the save and unregister, before the load: a server restart's
+     * "the world boots empty, then the player logs in" (despawn quest temp npcs there).
      */
-    public fun relog(player: Player = this.player, newSlot: Boolean = false): Player {
+    public fun relog(player: Player = this.player, newSlot: Boolean = false, beforeLogin: () -> Unit = {}): Player {
         val slot = player.slotId
         val uuid = player.uuid
         // PlayerLogoutProcessor: the logout handlers run first, then the account save is queued.
         eventBus.publish(SessionStateEvent.Logout(player))
         characterDatabase.save(player)
         unregisterPlayer(player)
+        beforeLogin()
         val loaded = characterDatabase.load()
         // InvMapInitScript does this on onPlayerInit for a real login: put the default invs the
         // save didn't have and cache `inv` / `worn` (registerPlayer skips it: invMap isn't empty).
@@ -342,6 +347,22 @@ constructor(
             }
         registerPlayer(loaded.coords, loaded, into, CaptureClient(), uuid)
         if (mainPlayer === player) mainPlayer = loaded
+        return loaded
+    }
+
+    /**
+     * Replaces the main [player] with [loginName] loaded from [copy] (a copied game.db, see
+     * [TestCharacterDatabase.loadMirror]), registered as a login does (the tail of [relog]).
+     */
+    public fun mirrorLogin(copy: java.nio.file.Path, loginName: String): Player {
+        val old = this.player
+        val slot = old.slotId
+        val uuid = old.uuid
+        unregisterPlayer(old)
+        val loaded = characterDatabase.loadMirror(copy, loginName)
+        invMapInit.init(loaded)
+        registerPlayer(loaded.coords, loaded, slot, CaptureClient(), uuid)
+        mainPlayer = loaded
         return loaded
     }
 
@@ -995,6 +1016,7 @@ constructor(
             bind(ParamTypeList::class.java).toInstance(cacheTypes.params)
             bind(SeqTypeList::class.java).toInstance(cacheTypes.seqs)
             bind(StatTypeList::class.java).toInstance(cacheTypes.stats)
+            bind(StructTypeList::class.java).toInstance(cacheTypes.structs)
             bind(SynthTypeList::class.java).toInstance(cacheTypes.synths)
             bind(VarBitTypeList::class.java).toInstance(cacheTypes.varbits)
             bind(VarpTypeList::class.java).toInstance(cacheTypes.varps)

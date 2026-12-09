@@ -3,10 +3,14 @@ package org.rsmod.content.skills.smithing.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.player.ui.SkillMultiProduct
 import org.rsmod.api.player.ui.SkillMultiVerb
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -16,7 +20,9 @@ import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.skills.smithing.configs.SmithingQueues
 import org.rsmod.content.skills.smithing.configs.SmithingSeqs
 import org.rsmod.content.skills.smithing.configs.smithing_objs
@@ -36,6 +42,11 @@ private val logger = InlineLogger()
  * or clicking something else stops it.
  *
  * Bar and quantity are picked in the OSRS skillmulti chatbox ([ProtectedAccess.skillMulti]).
+ *
+ * - Coal in a carried coal bag is used after the inventory's coal ([CoalBag], Wiki "Coal bag").
+ * - Goldsmith gauntlets worn: a gold bar gives 56.2 xp at any furnace (Wiki "Goldsmith gauntlets").
+ * - Ring of forging worn: iron never fails; each iron bar uses one of its 140 charges, and at 0 it
+ *   crumbles (Wiki "Ring of forging"; server varp `ring_of_forging_used` counts used charges).
  */
 class Smelting
 @Inject
@@ -43,6 +54,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         // Bind every loc named "Furnace" by the slot of its "Smelt" op (op2 on standard furnaces;
@@ -111,17 +123,24 @@ constructor(
 
         anim(SmithingSeqs.furnace)
         mes(bar.smeltMessage)
-        for ((ore, count) in bar.ores()) {
-            invDel(inv, ore, count)
-        }
+        takeOres(bar)
 
-        if (bar.failChance > 0 && random.of(1, 100) <= bar.failChance) {
+        val forging = bar == Bar.Iron && useForgingCharge()
+        if (!forging && bar.failChance > 0 && random.of(1, 100) <= bar.failChance) {
             mes("The ore is too impure and you fail to refine it.")
         } else {
             invAdd(inv, bar.bar())
-            statAdvance(stats.smithing, bar.xp * xpMods.get(player, stats.smithing))
+            statAdvance(stats.smithing, barXp(bar) * xpMods.get(player, stats.smithing))
             spam("You retrieve a bar of ${bar.metal}.")
             rollVarrockArmour(bar)
+            // Kourend & Kebos Hard: "Smelt an Adamantite bar in The Forsaken Tower." (Quest
+            // Helper KourendHard's forsakenTower zone, 1377-1388 x 3817-3829; its furnace 1384,3828)
+            val c = player.coords
+            if (bar == Bar.Adamantite && c.level == 0 && c.x in 1377..1388 && c.z in 3817..3829) {
+                diaries.complete(player, DiaryTask.KourendForsakenAddy)
+            }
+            // Wilderness Elite rune scimitar "from scratch": the bar smelted in the Resource Area.
+            if (bar == Bar.Runite && inResourceArea(c)) runeScimitarStep(diaries, part = 1)
         }
 
         val remaining = job.remaining - 1
@@ -143,18 +162,58 @@ constructor(
         val c = player.coords
         if (c.level != 0 || c.x !in 3105..3112 || c.z !in 3495..3503) return
         if (random.of(VARROCK_ARMOUR_CHANCE) != 0 || !hasOres(bar)) return
-        for ((ore, count) in bar.ores()) {
-            invDel(inv, ore, count)
-        }
+        takeOres(bar)
+        // Wiki "Ring of forging": a doubled iron bar uses a second charge.
+        if (bar == Bar.Iron) useForgingCharge()
         invAdd(inv, bar.bar())
-        statAdvance(stats.smithing, bar.xp * xpMods.get(player, stats.smithing))
+        statAdvance(stats.smithing, barXp(bar) * xpMods.get(player, stats.smithing))
+    }
+
+    /** The bar's ores; coal comes from the inventory first, then a carried coal bag. */
+    private fun ProtectedAccess.takeOres(bar: Bar) {
+        for ((ore, count) in bar.ores()) {
+            if (ore != smithing_objs.coal) {
+                invDel(inv, ore, count)
+                continue
+            }
+            val fromInv = minOf(count, invTotal(inv, ore))
+            if (fromInv > 0) invDel(inv, ore, fromInv)
+            val fromBag = count - fromInv
+            if (fromBag > 0) CoalBags.set(player, CoalBags.stored(player) - fromBag)
+        }
+    }
+
+    /** Coal available to smelt: the inventory's plus a carried coal bag's. */
+    private fun ProtectedAccess.available(ore: ObjType): Int {
+        val held = invTotal(inv, ore)
+        if (ore != smithing_objs.coal || !CoalBags.carried(player)) return held
+        return held + CoalBags.stored(player)
+    }
+
+    private fun ProtectedAccess.barXp(bar: Bar): Double {
+        val gauntlets = SmeltingGear.goldsmith_gauntlets in player.worn
+        return if (bar == Bar.Gold && gauntlets) GOLDSMITH_GOLD_XP else bar.xp
+    }
+
+    /** Uses a charge of a worn ring of forging; false when none is worn. */
+    private fun ProtectedAccess.useForgingCharge(): Boolean {
+        if (SmeltingGear.ring_of_forging !in player.worn) return false
+        val used = player.vars[SmeltingVarps.forging_used] + 1
+        if (used >= FORGING_CHARGES) {
+            invDel(worn, SmeltingGear.ring_of_forging, 1)
+            VarPlayerIntMapSetter.set(player, SmeltingVarps.forging_used, 0)
+            mes("<col=7f007f>Your Ring of Forging has melted.</col>") // Authored (Wiki: a coloured melt message).
+        } else {
+            VarPlayerIntMapSetter.set(player, SmeltingVarps.forging_used, used)
+        }
+        return true
     }
 
     private fun ProtectedAccess.hasOres(bar: Bar): Boolean =
-        bar.ores().all { (ore, count) -> invTotal(inv, ore) >= count }
+        bar.ores().all { (ore, count) -> available(ore) >= count }
 
     private fun ProtectedAccess.maxCount(bar: Bar): Int =
-        bar.ores().minOf { (ore, count) -> invTotal(inv, ore) / count }
+        bar.ores().minOf { (ore, count) -> available(ore) / count }
 
     private data class SmeltJob(val bar: Bar, val remaining: Int)
 
@@ -266,6 +325,10 @@ constructor(
         /** The highest bar level each Varrock armour doubles: steel, mithril, adamant, runite. */
         private val VARROCK_ARMOUR_MAX_LEVEL = listOf(30, 50, 70, 85)
         private const val SMELT_TICKS = 5
+        /** Wiki "Goldsmith gauntlets": a gold bar's xp while worn. */
+        private const val GOLDSMITH_GOLD_XP = 56.2
+        /** Wiki "Ring of forging": charges of a new ring. */
+        private const val FORGING_CHARGES = 140
         private const val MAX_SMELT = 28
 
         /** Cache `category_215`: furnaces and forges. */
@@ -285,6 +348,22 @@ internal fun ScriptContext.onOpLocSlot(
         3 -> if (!isLocOpBound(type, 3)) onOpLoc3(type) { action() }
         4 -> if (!isLocOpBound(type, 4)) onOpLoc4(type) { action() }
         5 -> if (!isLocOpBound(type, 5)) onOpLoc5(type) { action() }
+    }
+}
+
+internal object SmeltingGear : ObjReferences() {
+    val goldsmith_gauntlets = find("gauntlets_of_goldsmithing")
+    val ring_of_forging = find("ring_of_forging")
+}
+
+public object SmeltingVarps : VarpReferences() {
+    /** Server varp (65046): charges used of the worn ring of forging (0 = a new ring). */
+    public val forging_used: org.rsmod.game.type.varp.VarpType = find("ring_of_forging_used")
+}
+
+internal object SmeltingVarpBuilds : VarpBuilder() {
+    init {
+        build("ring_of_forging_used")
     }
 }
 

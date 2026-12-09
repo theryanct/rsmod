@@ -1,0 +1,23 @@
+# Generated from the OSRS Wiki page "Transcript:Keepa Kettilon" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	During The Fremennik Isles
+1	line	Keepa Kettilon	Oh, hello stranger. If you're new to town you should speak with our ruler, King Gjuki Sorvott IV. He'll want to meet you - he always wants to have a chat with any strangers in town. They could be spies you know.
+1	line	Player	Spies?
+1	line	Keepa Kettilon	Yes, spies from Neitiznot. They're everywhere. Apparently. That's what the King says anyway.
+1	line	Player	So what do you do here?
+1	line	Keepa Kettilon	Me? I'm a cook. Fish dishes a speciality. I hate fish. But fish is about all we have. Except for yak. But we're not allowed to eat yak.
+1	line	Player	Why not, is yak meat bad for you?
+1	line	Keepa Kettilon	Certainly not! Yak meat is both sweet and delicately flavoured. Yak is juicier than buffalo and elk - but never gamey. It goes wonderfully well with a glass of red wine, and it's healthy too!
+1	line	Player	So why aren't you allowed to eat it?
+1	line	Keepa Kettilon	King's orders. They breed and eat yaks on Neitiznot, so WE'RE not allowed to. It's unjust I tell you! I had a dream last night about a juicy fillet of yak, served on a bed of deep-fried seaweed and topped with a garnish
+1	line	Keepa Kettilon	of crumbly yak's cheese.
+1	line	Player	That's a little sad. So do you have any cooked food I could buy?
+1	line	Keepa Kettilon	No. It would only be fish anyway. Why would you want to eat fish?
+1	line	Player	Well, I wouldn't mind a few shark and swordfish steaks as back-up you know.
+1	line	Keepa Kettilon	If you insist. Sorry the stock is so low, but I just can't be bothered to cook any more.
+1	action	
+0	section	After completing The Fremennik Isles
+1	line	Keepa Kettilon	Go away and let me wallow in self loathing.
+1	line	Player	Do you want any help with that? I can loath you as well.
+1	line	Keepa Kettilon	*sigh*
+1	action	end

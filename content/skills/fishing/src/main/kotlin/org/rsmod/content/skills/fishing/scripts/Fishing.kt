@@ -21,6 +21,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.content.skills.fishing.FishingHooks
 import org.rsmod.content.skills.fishing.configs.BarbarianVarBits
 import org.rsmod.content.skills.fishing.configs.fishing_objs
@@ -241,11 +242,27 @@ constructor(
             }
             val count = if (catch.perLevels > 0) player.fishingLvl / catch.perLevels + 1 else 1
             invAddGathered(objTypes[catch.fish], count)
+            // Rada's blessing (Wiki): worn, a 2/4/6/8% chance (by tier) of a second fish, no xp or bait.
+            val blessing = worn[Wearpos.Quiver.slot]?.let { held -> RadasBlessings.tiers.indexOfFirst { it.id == held.id } } ?: -1
+            if (blessing >= 0 && random.of(BLESSING_ROLL) < (blessing + 1) * BLESSING_STEP) {
+                invAddGathered(objTypes[catch.fish], count)
+                mes("Rada's blessing enabled you to catch an extra fish.")
+            }
             // Lumbridge & Draynor Easy: "Catch some Anchovies in Al Kharid." (authored bounds:
             // the Al Kharid shore net spots, map square 51_49).
             val c = player.coords
             if (catch.fish == fishing_objs.raw_anchovies && c.x in 3264..3327 && c.z in 3136..3199) {
                 diaries.complete(player, DiaryTask.LumbAnchovies)
+            }
+            // Morytania Elite: "Catch a shark in Burgh de Rott with your bare hands." (the
+            // 0_54_49_memberfish spots, map square 54_49).
+            if (method == FishingMethod.BarehandShark && catch.fish == fishing_objs.raw_shark && c.x in 3456..3519 && c.z in 3136..3199) {
+                diaries.complete(player, DiaryTask.MorytaniaBareHandShark)
+            }
+            // Lumbridge & Draynor Medium: "Catch some Salmon in Lumbridge." (authored bounds: the
+            // River Lum rod spots east of the castle, 3225-3250 x 3230-3260).
+            if (catch.fish == fishing_objs.raw_salmon && c.x in 3225..3250 && c.z in 3230..3260) {
+                diaries.complete(player, DiaryTask.LumbSalmon)
             }
             // Varrock Easy: "Catch some trout in the River Lum at Barbarian Village." (authored
             // bounds: the two rod spots at 3104,3424 and 3110,3434 and their bank tiles).
@@ -257,10 +274,60 @@ constructor(
             if (catch.fish == fishing_objs.raw_mackerel && c.x in 2830..2866 && c.z in 3416..3440) {
                 diaries.complete(player, DiaryTask.KandarinMackerel)
             }
+            // Kandarin Elite: "Fish and Cook 5 Sharks in Catherby using the Cooking gauntlets."
+            // Step 1, five caught (Quest Helper KandarinElite's catherby zone, 2801-2864 x 3416-3457).
+            if (catch.fish == fishing_objs.raw_shark && c.level == 0 && c.x in 2801..2864 && c.z in 3416..3457) {
+                diaries.kandarinSharkCaught(player)
+            }
+            // Ardougne Medium: "Catch any fish on the Fishing Platform." (authored bounds: the
+            // platform, 2760-2800 x 3268-3300, surface).
+            if (c.level == 0 && c.x in 2760..2800 && c.z in 3268..3300) {
+                diaries.complete(player, DiaryTask.ArdyFishingPlatform)
+            }
+            // Kandarin Medium: "Catch and cook a Bass in Catherby." Step 1, the catch (the same
+            // Catherby shore bounds); the cooking (Cooking) completes it.
+            if (catch.fish == fishing_objs.raw_bass && c.x in 2830..2866 && c.z in 3416..3440) {
+                diaries.progressPart(player, DiaryTask.KandarinBass, part = 0, parts = 2)
+            }
+            // Western Medium: "Fish some Bass on Ape Atoll." (Quest Helper WesternMedium's apeAtoll
+            // zone, 2687-2817 x 2686-2814; its big net spots 0_42_42 and 0_43_42_memberfish)
+            if (catch.fish == fishing_objs.raw_bass && c.level == 0 && c.x in 2687..2817 && c.z in 2686..2814) {
+                diaries.complete(player, DiaryTask.WesternApeBass)
+            }
+            // Kandarin Hard: "Catch a Leaping Sturgeon." (anywhere, Wiki task text).
+            if (catch.fish == fishing_objs.leaping_sturgeon) {
+                diaries.complete(player, DiaryTask.KandarinSturgeon)
+            }
             // Karamja Easy: "Use the Fishing spots north of the banana plantation." (any catch;
             // authored bounds: Musa Point's spots, 2921-2926 x 3174-3181).
             if (c.x in 2915..2932 && c.z in 3168..3188) {
                 diaries.complete(player, DiaryTask.KaramjaFishing)
+            }
+            // Kourend & Kebos Easy: "Fish a Trout from the River Molch." (authored bounds around
+            // the rod spot at 1271,3707, south-east of the Farming Guild).
+            if (catch.fish == fishing_objs.raw_trout && c.x in 1255..1285 && c.z in 3695..3720) {
+                diaries.complete(player, DiaryTask.KourendTrout)
+            }
+            // Kourend & Kebos Elite: "Catch an Anglerfish and cook it whilst in Great Kourend." Step 1:
+            // the catch (Piscarilius has the only spots; Cooking does step 2).
+            if (catch.fish == fishing_objs.raw_anglerfish) {
+                val angler = DiaryTask.KourendAnglerfish
+                if (!diaries.isDone(player, angler) && diaries.progressOf(player, angler) and 1 == 0) {
+                    diaries.progressPart(player, angler, part = 0, parts = 2)
+                    mes("Achievement Diary Stage Task - Current stage: 1.")
+                }
+            }
+            // Karamja Medium: "Catch a karambwan."
+            if (catch.fish == fishing_objs.raw_karambwan) diaries.complete(player, DiaryTask.KaramjaKarambwan)
+            // Wilderness Hard: "Fish some Raw Lava Eel in the Wilderness." (the Lava Maze spot;
+            // surface x 2944-3391 z 3520-3967).
+            if (catch.fish == fishing_objs.raw_lava_eel && c.x in 2944..3391 && c.z in 3520..3967) {
+                diaries.complete(player, DiaryTask.WildernessLavaEel)
+            }
+            // Wilderness Elite: "Fish and Cook a Dark Crab in the Resource Area." Step 1: caught in
+            // the Resource Area (3174-3196 x 3923-3945; Cooking does step 2).
+            if (catch.fish == fishing_objs.raw_dark_crab && c.level == 0 && c.x in 3174..3196 && c.z in 3923..3945) {
+                diaries.progressPart(player, DiaryTask.WildernessDarkCrab, part = 0, parts = 2)
             }
             advanceLesson(method)
             return
@@ -637,6 +704,9 @@ constructor(
                     "snakeboss_fishingspot" to mapOf("bait" to SacredEel),
                     "piscariliusfish" to mapOf("bait" to Anglerfish),
                     "_crabs" to mapOf("cage" to DarkCrab),
+                    // Jatizso: Net/Harpoon in the cache, a big net + shark spot on the Wiki
+                    // ("Fishing spot (big net, harpoon)" lists id 5821).
+                    "0_37_59_tuna" to mapOf("net" to BigNet, "big net" to BigNet, "harpoon" to SharkHarpoon),
                 )
             }
 
@@ -694,3 +764,16 @@ constructor(
                 )
     }
 }
+
+/** Rada's blessings 1-4 (Kourend & Kebos Diary rewards), in tier order. */
+internal object RadasBlessings : ObjReferences() {
+    val tiers =
+        listOf(
+            find("zeah_blessing_easy"), find("zeah_blessing_medium"),
+            find("zeah_blessing_hard"), find("zeah_blessing_elite"),
+        )
+}
+
+/** Rada's blessing: [BLESSING_STEP] per tier out of [BLESSING_ROLL]. */
+private const val BLESSING_ROLL = 100
+private const val BLESSING_STEP = 2

@@ -2,12 +2,14 @@ package org.rsmod.content.other.pets
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.mesanims
+import org.rsmod.api.death.BossRewards
 import org.rsmod.api.death.NpcKilledEvent
-import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.events.StatAdvanced
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.player.features.FollowerRegistry
+import org.rsmod.api.player.features.bossDropMultiplier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -32,6 +34,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.shops.ShopBoughtEvent
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -50,6 +53,13 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * The player's follower key: [Player.userId] (kept across a relog onto another slot), or, where it
+ * was never set (engine test scopes publish login without one), a negative slot-uid stand-in.
+ */
+val Player.petKey: Long
+    get() = runCatching { userId }.getOrElse { -1L - uid.packed }
 
 /**
  * Pets (OSRS Wiki "Pet"; rolled pets in `pets.tsv` from tools/pets/pets.py):
@@ -90,10 +100,10 @@ constructor(
     private val eventBus: EventBus,
     private val registry: FollowerRegistry,
 ) : PluginScript() {
-    /** Active follower per player uid. */
-    private val followers = HashMap<Int, Npc>()
-    /** Kitten care timer fires since the kitten came out, per player uid (growth sub-cycle). */
-    private val kittenFires = HashMap<Int, Int>()
+    /** Active follower per player [Player.userId] (survives a relog onto another slot; uid does not). */
+    private val followers = HashMap<Long, Npc>()
+    /** Kitten care timer fires since the kitten came out, per player [petKey] (growth sub-cycle). */
+    private val kittenFires = HashMap<Long, Int>()
 
     private val formsByItem by lazy { PetForms.forms.associateBy { PetFormObjs.byName.getValue(it.item).id } }
     private val formsByNpc by lazy { PetForms.forms.associateBy { PetFormNpcs.byName.getValue(it.npc).id } }
@@ -102,7 +112,16 @@ constructor(
         PetData.pets.filter { it.boss }.flatMap { pet -> pet.bosses.map { PetNpcs.byName.getValue(it).id to pet } }.toMap()
     }
 
+    /** Per-boss rate overrides (`npc:rate` in pets.tsv): Chaos Fanatic's chaos elemental pet is 1/1000. */
+    private val bossRates by lazy {
+        PetData.pets.filter { it.boss }.flatMap { pet -> pet.bossRates.map { (n, r) -> PetNpcs.byName.getValue(n).id to r } }.toMap()
+    }
+
     override fun ScriptContext.startup() {
+        PetHooks.followerLookup = { followers[it.petKey] }
+        PetHooks.catKindLookup = { p -> followers[p.petKey]?.let { formsByNpc[it.id] }?.let { PetForms.catKind(it) } }
+        PetHooks.formLookup = { p -> followers[p.petKey]?.let { formsByNpc[it.id] } }
+        PetHooks.growLookup = { p, cycles -> growKitten(p, cycles) }
         for (form in PetForms.forms) {
             val item = PetFormObjs.byName.getValue(form.item)
             bindHeldOp(item, PetForms.letOutOp(objTypes[item].iop)) { letOut(form, item) }
@@ -124,8 +143,14 @@ constructor(
         }
         onPlayerSoftTimer(KittenTimers.care) { kittenTick(player) }
         onEvent<StatAdvanced> { rollSkillPet(player, stat, xp) }
-        onEvent<NpcKilledEvent> { bossPets[npc.id]?.let { roll(hero, it, it.rate.toDouble()) } }
+        onEvent<NpcKilledEvent> {
+            if (!BossRewards.eligible(npc)) return@onEvent
+            bossPets[npc.id]?.let { rollBoss(hero, it, bossRates[npc.id] ?: it.rate) }
+        }
         onPlayerQueueWithArgs<String>(PetQueues.award) { award(it.args) }
+        // A pet bought from a free reward shop (minigames not playable here: BA, Soul Wars, the
+        // Fight Cave...) counts as owned; the collection log records the purchase itself.
+        onEvent<ShopBoughtEvent> { obj.internalName?.let(PetData.byItem::get)?.let { markObtained(player, it) } }
         onPlayerLogin { restoreFollower(player) }
         onPlayerLogout { removeFollower(player) }
     }
@@ -176,6 +201,17 @@ constructor(
         roll(player, pet, odds)
     }
 
+    /**
+     * Ryan 2026-12-06: a boss pet honours the boss drop multiplier (::features): one roll per
+     * multiple, stopping at the first hit, so at most one pet per kill.
+     */
+    private fun rollBoss(player: Player, pet: PetData.Pet, rate: Int) {
+        val odds = rate.coerceAtLeast(1)
+        if (PetRolls.anyHit(player.bossDropMultiplier) { odds <= 1 || random.of(odds) == 0 }) {
+            player.queue(PetQueues.award, 1, pet.key)
+        }
+    }
+
     private fun roll(player: Player, pet: PetData.Pet, odds: Double) {
         val chance = if (odds <= 1.0) 0 else random.of(odds.toInt().coerceAtLeast(1))
         if (chance != 0) return
@@ -198,7 +234,7 @@ constructor(
             mes("You have a funny feeling like you would have been followed...")
             return
         }
-        if (followers[player.uid.packed] == null) {
+        if (followers[player.petKey] == null) {
             spawnFollower(player, form, player.coords)
             setActive(player, form)
             mes("You have a funny feeling like you're being followed.")
@@ -212,7 +248,7 @@ constructor(
 
     /** Any form of [form]'s family out, carried, banked or worn. */
     private fun ProtectedAccess.owns(form: PetForms.Form): Boolean {
-        val out = followers[player.uid.packed]?.let { formsByNpc[it.id] }
+        val out = followers[player.petKey]?.let { formsByNpc[it.id] }
         if (out != null && out.family == form.family) return true
         for (other in PetForms.byFamily.getValue(form.family)) {
             val item = PetFormObjs.byName.getValue(other.item)
@@ -231,7 +267,7 @@ constructor(
     /* Followers */
 
     private fun ProtectedAccess.letOut(form: PetForms.Form, item: ObjType) {
-        if (followers[player.uid.packed] != null) {
+        if (followers[player.petKey] != null) {
             mes("You already have a follower.")
             return
         }
@@ -242,7 +278,7 @@ constructor(
     }
 
     private fun ProtectedAccess.pickUp(npc: Npc) {
-        val owned = followers[player.uid.packed]
+        val owned = followers[player.petKey]
         if (owned !== npc) {
             mes("This is not your pet.")
             return
@@ -261,7 +297,7 @@ constructor(
 
     /** Swaps the follower for the next metamorph form of its family, wrapping round. */
     private fun ProtectedAccess.metamorph(npc: Npc) {
-        if (followers[player.uid.packed] !== npc) {
+        if (followers[player.petKey] !== npc) {
             mes("This is not your pet.")
             return
         }
@@ -283,13 +319,13 @@ constructor(
         npc.resetMovement()
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
-        followers[player.uid.packed] = npc
+        followers[player.petKey] = npc
         registry.register(player, npc) { respawnFollower(it, form) }
     }
 
     private fun removeFollower(player: Player) {
-        kittenFires.remove(player.uid.packed)
-        val npc = followers.remove(player.uid.packed) ?: return
+        kittenFires.remove(player.petKey)
+        val npc = followers.remove(player.petKey) ?: return
         registry.unregister(player, npc)
         if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
     }
@@ -299,16 +335,16 @@ constructor(
      * (kitten care keeps going). Null when the player has since put it away or changed it.
      */
     private fun respawnFollower(player: Player, form: PetForms.Form): Npc? {
-        val old = followers[player.uid.packed] ?: return null
+        val old = followers[player.petKey] ?: return null
         if (old.isSlotAssigned || old.id != PetFormNpcs.byName.getValue(form.npc).id) return null
-        followers.remove(player.uid.packed)
+        followers.remove(player.petKey)
         spawnFollower(player, form, player.coords)
-        return followers[player.uid.packed]
+        return followers[player.petKey]
     }
 
     /** The saved form ([PetVarps.activeForm]), else a save from before forms ([PetVarps.active]). */
     private fun restoreFollower(player: Player) {
-        if (followers[player.uid.packed] != null) return
+        if (followers[player.petKey] != null) return
         val saved = PetForms.forms.getOrNull(player.vars[PetVarps.activeForm] - 1)
         val legacy =
             PetData.pets.getOrNull(player.vars[PetVarps.active] - 1)?.let {
@@ -335,20 +371,20 @@ constructor(
         if (PetForms.catKind(form) != PetForms.CatKind.Kitten) return
         val state = player.vars[KittenVarps.state]
         if (KittenCare.growth(state) >= KittenCare.GROWN) VarPlayerIntMapSetter.set(player, KittenVarps.state, 0)
-        kittenFires[player.uid.packed] = 0
+        kittenFires[player.petKey] = 0
         player.softTimer(KittenTimers.care, KittenCare.TICK)
     }
 
     private fun kittenTick(player: Player) {
-        val npc = followers[player.uid.packed]
+        val npc = followers[player.petKey]
         val form = npc?.let { formsByNpc[it.id] }
         if (npc == null || form == null || PetForms.catKind(form) != PetForms.CatKind.Kitten) {
             player.clearSoftTimer(KittenTimers.care)
             return
         }
         val state = player.vars[KittenVarps.state]
-        val fires = (kittenFires[player.uid.packed] ?: 0) + 1
-        kittenFires[player.uid.packed] = fires
+        val fires = (kittenFires[player.petKey] ?: 0) + 1
+        kittenFires[player.petKey] = fires
         var growth = KittenCare.growth(state)
         if (fires % KittenCare.GROWTH_FIRES == 0) growth++
         val hunger = KittenCare.hunger(state) + 1
@@ -417,11 +453,22 @@ constructor(
         removeFollower(player)
         spawnFollower(player, cat, at)
         setActive(player, cat)
-        followers[player.uid.packed]?.say("Meeeooow!")
+        followers[player.petKey]?.say("Meeeooow!")
         player.queue(PetQueues.award, 1, KITTEN_EVENT + GROWN)
     }
 
     /** Neglected: gone for good (the item does not come back). */
+    /** Rat Pits: [cycles] growth cycles for a following kitten (it grows up on its next tick). */
+    private fun growKitten(player: Player, cycles: Int) {
+        val form = followers[player.petKey]?.let { formsByNpc[it.id] } ?: return
+        if (PetForms.catKind(form) != PetForms.CatKind.Kitten) return
+        val state = player.vars[KittenVarps.state]
+        val growth = minOf(KittenCare.growth(state) + cycles, KittenCare.GROWN)
+        val packed =
+            KittenCare.pack(growth, KittenCare.hunger(state), KittenCare.attention(state), KittenCare.credit(state))
+        VarPlayerIntMapSetter.set(player, KittenVarps.state, packed)
+    }
+
     private fun runAway(player: Player) {
         removeFollower(player)
         setActive(player, null)
@@ -432,7 +479,7 @@ constructor(
     }
 
     private fun ProtectedAccess.ownsCat(npc: Npc): Boolean {
-        if (followers[player.uid.packed] === npc) return true
+        if (followers[player.petKey] === npc) return true
         mes("This is not your pet.")
         return false
     }
@@ -643,7 +690,7 @@ constructor(
                     "killed by a chicken before too long, hisss!",
             )
         }
-        if (followers[player.uid.packed] !== npc) return
+        if (followers[player.petKey] !== npc) return
         say("Shoo cat!")
         npc.say("Meeeooow!")
         removeFollower(player)
@@ -654,8 +701,21 @@ constructor(
     }
 
     /** Chase (Wiki: kittens catch rats 10% of the time, cats 50%). */
-    private fun ProtectedAccess.chaseVermin(npc: Npc) {
+    private suspend fun ProtectedAccess.chaseVermin(npc: Npc) {
         if (!ownsCat(npc)) return
+        for (finder in PetHooks.verminFinders.values) {
+            val vermin = finder(this, npc) ?: continue
+            say("Go on puss...kill that rat!")
+            npc.say("Meeeeeoooowww!")
+            vermin.rat.say("Eek!")
+            if (!rollPercent(vermin.percent(isKitten(npc)))) {
+                mes("The rat manages to get away!")
+                return
+            }
+            say("Hey well done puss, you got it!")
+            vermin.caught(this)
+            return
+        }
         val rat =
             npcRepo.findAll(ZoneKey.from(npc.coords), 1)
                 .filter { it !== npc && it.isSlotAssigned && it.hitpoints > 0 }
@@ -675,7 +735,11 @@ constructor(
         }
         say("Hey well done puss, you got it!")
         rat.queueDeath()
+        for (listener in PetHooks.ratCaught.values) listener(this, rat)
     }
+
+    /** [percent] in 100 (the injected [random]). */
+    private fun rollPercent(percent: Int): Boolean = random.of(100) < percent
 
     /** One in [odds] (the injected [random]; ProtectedAccess shadows `random`). */
     private fun catches(odds: Int): Boolean = random.of(odds) == 0
@@ -764,6 +828,8 @@ internal object PetData {
         val actionXp: Double,
         val rate: Int,
         val bosses: List<String>,
+        /** Bosses rolling this pet at their own rate (`npc:rate` entries), else [rate]. */
+        val bossRates: Map<String, Int> = emptyMap(),
     )
 
     /** pets.tsv order is the saved index (active pet, obtained bits): append only. */
@@ -776,8 +842,12 @@ internal object PetData {
             .map { p ->
                 if (p[0] == "skill") {
                     Pet(p[1], p[2], p[3], false, p[4], p[5].toInt(), p[6].toDouble(), 0, emptyList())
+                } else if (p[0] == "reward") {
+                    Pet(p[1], p[2], p[3], false, null, 0, 0.0, 0, emptyList())
                 } else {
-                    Pet(p[1], p[2], p[3], true, null, 0, 0.0, p[4].toInt(), p[5].split(','))
+                    val entries = p[5].split(',')
+                    val rates = entries.filter { ':' in it }.associate { it.substringBefore(':') to it.substringAfter(':').toInt() }
+                    Pet(p[1], p[2], p[3], true, null, 0, 0.0, p[4].toInt(), entries.map { it.substringBefore(':') }, rates)
                 }
             }
     }
@@ -788,7 +858,7 @@ internal object PetData {
     val byItem: Map<String, Pet> by lazy { pets.associateBy { it.item } }
 
     /** Skilling pet by stat internal name (e.g. "fishing"). */
-    val skillPets: Map<String, Pet> by lazy { pets.filter { !it.boss }.associateBy { it.stat!! } }
+    val skillPets: Map<String, Pet> by lazy { pets.filter { it.stat != null }.associateBy { it.stat!! } }
 }
 
 /**
@@ -895,4 +965,56 @@ object PetsObtained {
         PetData.pets.withIndex()
             .filter { (index, _) -> (player.vars[PetVarps.obtained[index / 31]] ushr (index % 31)) and 1 == 1 }
             .mapNotNull { PetNpcs.byName[it.value.npc] }
+}
+
+/** Boss pet rolls under the boss drop multiplier. */
+public object PetRolls {
+    /** Runs [roll] up to [rolls] times (at least once); true at the first hit, which ends the rolls. */
+    public fun anyHit(rolls: Int, roll: () -> Boolean): Boolean {
+        repeat(rolls.coerceAtLeast(1)) { if (roll()) return true }
+        return false
+    }
+}
+
+/**
+ * What other modules (quests: Ratcatchers) may read about a player's pet: the follower npc, its cat
+ * kind, and a rat its cat caught (Chase Vermin).
+ */
+object PetHooks {
+    internal var followerLookup: (Player) -> Npc? = { null }
+    internal var catKindLookup: (Player) -> PetForms.CatKind? = { null }
+
+    /**
+     * Called as the owner with the rat after the owner's cat catches it, keyed by the listening
+     * script so a restarted game (integration tests share the JVM) replaces, not stacks, it.
+     */
+    val ratCaught: MutableMap<String, suspend (ProtectedAccess, Npc) -> Unit> = LinkedHashMap()
+
+    /**
+     * A quest's own vermin near the cat (Ratcatchers' party rats, which are per-player multinpcs
+     * the plain "Rat" search can't see), with its catch chance in percent (kitten or not) and what
+     * a catch does (instead of the rat dying). Keyed like [ratCaught].
+     */
+    class Vermin(
+        val rat: Npc,
+        val percent: (kitten: Boolean) -> Int,
+        val caught: suspend (ProtectedAccess) -> Unit,
+    )
+
+    /** Given the owner and the cat: a [Vermin] in reach, or null. */
+    val verminFinders: MutableMap<String, (ProtectedAccess, Npc) -> Vermin?> = LinkedHashMap()
+
+    fun follower(player: Player): Npc? = followerLookup(player)
+
+    internal var formLookup: (Player) -> PetForms.Form? = { null }
+    internal var growLookup: (Player, Int) -> Unit = { _, _ -> }
+
+    /** The following pet's form (pet_forms.tsv), or null. */
+    fun followerForm(player: Player): PetForms.Form? = formLookup(player)
+
+    /** Adds kitten growth cycles (150 ticks each) to a following kitten; other pets ignore it. */
+    fun growKitten(player: Player, cycles: Int): Unit = growLookup(player, cycles)
+
+    /** The kind of cat following [player], or null when no cat (or no pet) follows. */
+    fun catKind(player: Player): PetForms.CatKind? = catKindLookup(player)
 }

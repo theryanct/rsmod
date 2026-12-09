@@ -1,0 +1,63 @@
+# Verac the Defiled (Barrows brother). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Crypts, tunnels and the chest are the "barrows" hook (content/bosses barrows/Barrows.kt); KC is
+# Barrows chests, not brother kills.
+key = "barrows_verac"
+index = 8
+display = "Verac the Defiled"
+kc_key = "verac the defiled"
+wiki_page = "Verac_the_Defiled"
+hooks = ["barrows"]
+
+[npc]
+main = "barrows_verac"
+variants = []
+size = 1
+respawn_ticks = 0
+aggressive = true
+
+[stats.normal]
+hitpoints = 100
+attack = 100
+strength = 100
+defence = 100
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 72
+magic_bonus = -42
+ranged_bonus = -14
+def_stab = 227
+def_slash = 230
+def_crush = 221
+def_magic = 0
+def_light = 225
+def_standard = 225
+def_heavy = 225
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "basic"
+style = "melee_stab"
+max_hit = 23
+range = 1
+speed = 5
+impact_delay = 0
+
+[[specials]]
+name = "defiler"
+effect = "pierce"
+trigger = { on_attack_percent = 25 }   # Wiki: 25% per attack ignores defence and protection prayers
+
+[specials.params]
+max_hit = 23
+max_hit_protected = 15
+
+[tips]
+lines = [
+  "His set effect hits through Protect from Melee (up to 15): keep it on anyway.",
+  "He is weak to Magic.",
+]

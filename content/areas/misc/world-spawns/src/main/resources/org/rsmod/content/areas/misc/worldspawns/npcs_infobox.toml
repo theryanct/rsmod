@@ -1313,7 +1313,7 @@ coords = '1_47_52_38_55'
 # Brother Jered
 [[spawn]]
 npc = 'brother_jered'
-coords = '1_47_54_44_35'
+coords = '1_47_54_49_35'
 
 # Wizard Jalarast
 [[spawn]]
@@ -1379,3 +1379,21 @@ coords = '2_50_54_10_35'
 [[spawn]]
 npc = 'fai_varrock_guard_training'
 coords = '2_50_54_13_35'
+
+# Fishing spots missing vs the Wiki LocLine pins (fishing spot sweep, 2026-12-06):
+# one spawn per Wiki pin, real cache npc ids. Not from the infobox generator: keep on regeneration.
+
+# Fishing spot (small net, bait) - Musa Point, Wiki pin 2924,3181.
+[[spawn]]
+npc = '0_45_49_saltfish'
+coords = '0_45_49_44_45'
+
+# Fishing spot (small net, bait) - Musa Point, Wiki pin 2926,3180.
+[[spawn]]
+npc = '0_45_49_saltfish'
+coords = '0_45_49_46_44'
+
+# Fishing spot (small net, bait) - Musa Point, Wiki pin 2923,3179.
+[[spawn]]
+npc = '0_45_49_saltfish'
+coords = '0_45_49_43_43'

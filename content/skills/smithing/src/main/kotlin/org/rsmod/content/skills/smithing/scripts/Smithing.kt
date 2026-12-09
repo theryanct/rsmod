@@ -100,9 +100,40 @@ constructor(
         onPlayerQueueWithArgs<SmithJob>(SmithingQueues.smithing) { smith(it.args) }
     }
 
+    /**
+     * Dragon sq shield (Wiki Creation): the left and right shield halves on an anvil, a hammer
+     * carried, 60 Smithing, 75 xp. Ardougne Hard: "Smith a Dragon sq shield in West Ardougne."
+     * (authored bounds: the walled city and the Mourner HQ, 2440-2557 x 3260-3340).
+     */
+    private suspend fun ProtectedAccess.dragonSqShield() {
+        if (player.smithingLvl < DRAGON_SQ_LEVEL) {
+            mesbox("You need a Smithing level of $DRAGON_SQ_LEVEL to join the shield halves.")
+            return
+        }
+        if (invTotal(inv, AnvilObjs.shield_left_half) == 0 || invTotal(inv, AnvilObjs.shield_right_half) == 0) {
+            mes("You need both halves of the shield to do that.") // Authored (not Wiki).
+            return
+        }
+        anim(SmithingSeqs.smithing)
+        delay(SMITH_TICKS)
+        invDel(inv, AnvilObjs.shield_left_half, 1)
+        invDel(inv, AnvilObjs.shield_right_half, 1)
+        invAdd(inv, AnvilObjs.dragon_sq_shield, 1)
+        statAdvance(stats.smithing, DRAGON_SQ_XP * xpMods.get(player, stats.smithing))
+        mes("You join the two halves of the shield together.")
+        val c = player.coords
+        if (c.level == 0 && c.x in WEST_ARDOUGNE_X && c.z in ARDOUGNE_Z) {
+            diaries.complete(player, DiaryTask.ArdyDragonSqShield)
+        }
+    }
+
     private suspend fun ProtectedAccess.openAnvil(usedObj: ObjType?) {
         if (!player.hasTool(smithing_objs.hammer)) {
             mesbox("You need a hammer to work the metal with.")
+            return
+        }
+        if (usedObj != null && (usedObj.id == AnvilObjs.shield_left_half.id || usedObj.id == AnvilObjs.shield_right_half.id)) {
+            dragonSqShield()
             return
         }
         val metal =
@@ -218,9 +249,44 @@ constructor(
             if (count > 1) "some ${productType.name.lowercase()}"
             else productType.name.lowercase().withArticle()
         spam("You hammer the ${metal.metal} and make $made.")
+        // Ardougne Hard: "Smith a Mithril platebody near Ardougne." (authored bounds: East and West
+        // Ardougne, 2440-2700 x 3260-3340).
+        val here = player.coords
+        if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in ARDOUGNE_X && here.z in ARDOUGNE_Z) {
+            diaries.complete(player, DiaryTask.ArdyMithrilPlatebody)
+        }
+        // Ardougne Elite rune crossbow, part 1: the runite limbs smithed in Yanille (Quest Helper
+        // ArdougneElite's yanille zone, 2540-2619 x 3075-3109).
+        if (product.id == AnvilObjs.xbows_crossbow_limbs_runite.id && here.level == 0 && here.x in 2540..2619 &&
+            here.z in 3075..3109) {
+            diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = 1, parts = 4)
+        }
+        // Desert Hard: "Create a Mithril Platebody in Nardah." (authored town bounds, 3395-3450 x
+        // 2880-2935; its anvil is in the westernmost building).
+        if (product.id == AnvilObjs.mithril_platebody.id && here.level == 0 && here.x in 3395..3450 && here.z in 2880..2935) {
+            diaries.complete(player, DiaryTask.DesertNardahPlatebody)
+        }
+        // Varrock Elite: "Smith and fletch ten rune darts within Varrock." Part 0: rune dart tips
+        // smithed at Varrock's west anvils (Quest Helper VarrockElite's anvil zone, 3185-3190 x
+        // 3420-3427); Fletching's darts in Varrock are part 1.
+        if (productType.internalName == "rune_dart_tip" && here.level == 0 && here.x in 3185..3190 && here.z in 3420..3427) {
+            diaries.progressPart(player, DiaryTask.VarrockRuneDarts, part = 0, parts = 2)
+        }
+        // Lumbridge & Draynor Elite: "Smith an Adamant platebody down Draynor sewer." (Quest Helper
+        // LumbridgeElite's draySewer zone, 3077-3132 x 9641-9699; the anvil at 3112,9689)
+        if (product.id == AnvilObjs.adamant_platebody.id && here.level == 0 && here.x in 3077..3132 &&
+            here.z in 9641..9699) {
+            diaries.complete(player, DiaryTask.LumbAdamantPlatebody)
+        }
         // Falador Easy: "Smith some Blurite Limbs on Doric's anvil." (his house north of Falador).
         if (product.id == AnvilObjs.xbows_crossbow_limbs_blurite.id && atDoricsAnvil()) {
             diaries.complete(player, DiaryTask.FaladorBluriteLimbs)
+        }
+        // Wilderness Hard: "Smith an Adamant scimitar in the Resource Area."; Elite: "Smith a rune
+        // scimitar from scratch in the Resource Area." (its last step: mined and smelted there).
+        if (inResourceArea(here)) {
+            if (product.id == AnvilObjs.adamant_scimitar.id) diaries.complete(player, DiaryTask.WildernessAddyScimitar)
+            if (product.id == AnvilObjs.rune_scimitar.id) runeScimitarStep(diaries, part = 2)
         }
 
         val remaining = job.remaining - 1
@@ -533,6 +599,11 @@ constructor(
 
     private companion object {
         private const val SMITH_TICKS = 5
+        private const val DRAGON_SQ_LEVEL = 60
+        private const val DRAGON_SQ_XP = 75.0
+        private val ARDOUGNE_X = 2440..2700
+        private val WEST_ARDOUGNE_X = 2440..2557
+        private val ARDOUGNE_Z = 3260..3340
         private const val MAKE_ALL = 28
     }
 }

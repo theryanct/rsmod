@@ -34,6 +34,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
@@ -76,6 +77,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locRepo: LocRepository,
     private val objRepo: ObjRepository,
+    private val rewardUpdates: QuestRewardUpdates,
 ) : PluginScript() {
     private val dialogue by lazy { ShieldOfArravDialogue.dialogue }
 
@@ -83,6 +85,7 @@ constructor(
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(SHIELD_OF_ARRAV) {
             invAddOrDrop(objRepo, ArravObjs.coins, REWARD_COINS)
+            with(rewardUpdates) { grantUpdate(SHIELD_OF_ARRAV) } // 3 Nov 2026 reward update (shared with the login catch-up)
         }
         // The quest var is only 0/1/2: the journal follows the gang varps (one Wiki snapshot per
         // gang); spread evenly over 1..2 it always showed the last snapshot, which was empty.
@@ -691,7 +694,7 @@ constructor(
                 varbit = { ArravVarBits.shieldofarrav },
                 complete = 2,
                 questPoints = 1,
-                rewards = listOf("600 coins"),
+                rewards = listOf("600 coins", "An antique lamp (500 XP in a skill of your choice)"),
                 scrollObj = { ArravObjs.certificate },
             )
 

@@ -91,6 +91,8 @@ recipe	needle	needle	snakeskin_vambraces	1	47	35.0	3	human_leather_crafting	-	vi
 recipe	needle	needle	snakeskin_bandana	1	48	45.0	3	human_leather_crafting	-	village_snake_skin	5
 recipe	needle	needle	snakeskin_chaps	1	51	50.0	3	human_leather_crafting	-	village_snake_skin	12
 recipe	needle	needle	snakeskin_body	1	53	55.0	3	human_leather_crafting	-	village_snake_skin	15
+recipe	needle	needle	yak_hide_armour_greaves	1	43	32.0	3	human_leather_crafting	-	yak_hide_cured	1
+recipe	needle	needle	yak_hide_armour_body	1	46	32.0	3	human_leather_crafting	-	yak_hide_cured	2
 recipe	needle	needle	dragon_vambraces	1	57	62.0	3	human_leather_crafting	-	dragon_leather	1
 recipe	needle	needle	dragonhide_chaps	1	60	124.0	3	human_leather_crafting	-	dragon_leather	2
 recipe	needle	needle	dragonhide_body	1	63	186.0	3	human_leather_crafting	-	dragon_leather	3
@@ -148,3 +150,12 @@ recipe	wheel	-	piedish_unfired	1	7	15.0	3	human_potterywheel	-	softclay	1
 recipe	wheel	-	bowl_unfired	1	8	18.0	3	human_potterywheel	-	softclay	1
 recipe	wheel	-	plantpot_unfired	1	19	20.0	3	human_potterywheel	-	softclay	1
 recipe	wheel	-	potlid_unfired	1	25	20.0	3	human_potterywheel	-	softclay	1
+recipe	chisel	chisel	snelm_round_swamp	1	15	32.5	2	-	-	shellround_swamp	1
+recipe	chisel	chisel	snelm_round_red+black	1	15	32.5	2	-	-	shellround_red+black	1
+recipe	chisel	chisel	snelm_round_yellow	1	15	32.5	2	-	-	shellround_yellow	1
+recipe	chisel	chisel	snelm_round_blue	1	15	32.5	2	-	-	shellround_blue	1
+recipe	chisel	chisel	snelm_round_orange	1	15	32.5	2	-	-	shellround_orange	1
+recipe	chisel	chisel	snelm_point_swamp	1	15	32.5	2	-	-	shellpoint_swamp	1
+recipe	chisel	chisel	snelm_point_red+black	1	15	32.5	2	-	-	shellpoint_red+black	1
+recipe	chisel	chisel	snelm_point_yellow	1	15	32.5	2	-	-	shellpoint_yellow	1
+recipe	chisel	chisel	snelm_point_blue	1	15	32.5	2	-	-	shellpoint_blue	1

@@ -83,6 +83,25 @@ OVERRIDES = {
     "Wanderer": ("ics_little_multi_wanderer", None),
     # Wiki tile is on a fish barrel (blocks the tile); Quest Helper talkToBarnaby 2683,3275.
     "Captain Barnaby": (None, "0_41_51_59_11"),
+    # The Dwarven Mine map (mapID 6) draws the Motherlode Mine (square 58_88) over square 48_151:
+    # pin 3116,9698 is 3756,5666 in-game (by the bank chest, 3761,5666). Percy is its only npc pin.
+    "Prospector Percy": (None, "0_58_88_44_34"),
+    # The Wiki pin (3052,3491,1) is over the Edgeville Monastery's open courtyard: in our map the
+    # 1st floor is a 4-wide ring with no tiles in the middle, so he floated and Talk-to couldn't
+    # reach him. Nearest ring tile on the same row (the east side, by the 31-Prayer ladder).
+    "Brother Jered": (None, "1_47_54_49_35"),
+}
+# Extra spawns for pages whose further {{Map}} pins are distinct npc ids (the generator places a
+# page's first pin only): title -> [(npc sym, coords)], members spawns.
+EXTRA_PINS = {
+    "Captain Barnaby": [
+        # Wiki pin id=3650 (2680,3274; a fish barrel's tile): beside myarm_barnaby (2683,3275), its
+        # pair (the cache shows this form while myarm_barnabyswap is 0, the quest form at 1); no
+        # stacking on the quest npc's tile (NpcSpawnStackSweepTest).
+        ("captain_barnaby", "0_41_51_58_11"),
+        ("captain_barnaby_karamja", "0_43_50_16_27"),  # Wiki pin id=8764 x=2768 y=3227: Brimhaven dock.
+        ("captain_barnaby_rimmington", "0_45_50_36_25"),  # Wiki pin id=8763 x=2916 y=3225: Rimmington dock.
+    ],
 }
 
 
@@ -405,6 +424,7 @@ def main():
         (m, OVERRIDES.get(t, (None, None))[0] or n, OVERRIDES.get(t, (None, None))[1] or c, t)
         for m, n, c, t in spawns
     ]
+    spawns += [(True, n, c, t) for t, pins in EXTRA_PINS.items() for n, c in pins]
     for path, mem in ((out_f2p, False), (out_mem, True)):
         with open(path, "w", encoding="utf-8", newline="\n") as fo:
             fo.write("# Generated from OSRS Wiki infobox maps (pages without LocLine) by "

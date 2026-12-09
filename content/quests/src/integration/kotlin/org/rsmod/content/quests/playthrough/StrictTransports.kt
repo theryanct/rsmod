@@ -118,7 +118,7 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
 
     private fun locEdges(): List<TransportEdge> {
         val out = ArrayList<TransportEdge>()
-        for (p in resourceRows(LOC_TRANSPORTS)) {
+        for (p in LOC_TRANSPORTS.flatMap { resourceRows(it) }) {
             if (p.size < 9) continue
             val id = p[0].toIntOrNull() ?: continue
             val op = p[1]
@@ -230,7 +230,12 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
                 Spell("trollheim", CoordGrid(2890, 3678, 0), mapOf("lawrune" to 2, "firerune" to 2), 61),
             )
 
-        const val LOC_TRANSPORTS = "org/rsmod/content/generic/locs/transports/loc_transports.tsv"
+        /** The generated rows and the hand-kept ones (TransportFallback reads both). */
+        val LOC_TRANSPORTS =
+            listOf(
+                "org/rsmod/content/generic/locs/transports/loc_transports.tsv",
+                "org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv",
+            )
         const val CHARTER = "org/rsmod/content/travel/charter/charter.tsv"
         const val CHARTER_CREW = "sailing_transport_trader_stan_crew_"
         const val PORT_RADIUS = 32

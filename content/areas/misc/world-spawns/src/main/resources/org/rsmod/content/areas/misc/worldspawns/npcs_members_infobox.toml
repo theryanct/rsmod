@@ -3652,6 +3652,11 @@ coords = '0_32_61_37_11'
 npc = 'lunar_pirate_cabin_boy'
 coords = '0_32_61_39_20'
 
+# Cabin boy (the Lady Zay galleon's top deck: Quest Helper talkToCabinBoy 2225,3789,3)
+[[spawn]]
+npc = 'lunar_pirate_cabin_boy'
+coords = '3_34_59_49_13'
+
 # Sirsal Banker
 [[spawn]]
 npc = 'lunar_moonclan_monk_man'
@@ -4560,7 +4565,7 @@ coords = '0_37_59_39_28'
 # Thorkel Silkbeard
 [[spawn]]
 npc = 'fris_r_chancellor'
-coords = '0_37_59_40_28'
+coords = '0_37_59_41_28'
 
 # King Gjuki Sorvott IV
 [[spawn]]
@@ -4570,7 +4575,7 @@ coords = '0_37_59_40_28'
 # HRH Hrafn
 [[spawn]]
 npc = 'fris_r_kingscat'
-coords = '0_37_59_40_28'
+coords = '0_37_59_38_29'
 
 # Guard (Jatizso)
 [[spawn]]
@@ -4585,12 +4590,12 @@ coords = '0_37_59_40_38'
 # Grundt
 [[spawn]]
 npc = 'fris_red_axe_trader'
-coords = '0_37_59_40_38'
+coords = '0_37_59_42_38'
 
 # Vanligga Gastfrihet
 [[spawn]]
 npc = 'frisd_izso_landlady'
-coords = '0_37_59_40_38'
+coords = '0_37_59_37_37'
 
 # Fishing spot (cage, harpoon)
 [[spawn]]
@@ -6081,7 +6086,7 @@ coords = '0_41_46_6_37'
 # Murphy
 [[spawn]]
 npc = 'murphy'
-coords = '0_41_49_44_27'
+coords = '0_41_49_43_27' # snapped from 0_41_49_44_27: Wiki pin 2668,3163 is water in-game (Shortest Path collision); 2667,3163 is the pier
 
 # Tindel Marchant
 [[spawn]]
@@ -6158,6 +6163,11 @@ coords = '0_41_51_33_38'
 [[spawn]]
 npc = 'pmod_town_crier_east_ardoyne'
 coords = '0_41_51_40_46'
+
+# Captain Barnaby
+[[spawn]]
+npc = 'captain_barnaby'
+coords = '0_41_51_58_11'
 
 # Wizard Cromperty
 [[spawn]]
@@ -6509,6 +6519,16 @@ coords = '0_41_57_9_45'
 npc = 'seabird1'
 coords = '0_41_57_9_59'
 
+# Captain Barnaby
+[[spawn]]
+npc = 'captain_barnaby_karamja'
+coords = '0_43_50_16_27'
+
+# Captain Barnaby
+[[spawn]]
+npc = 'captain_barnaby_rimmington'
+coords = '0_45_50_36_25'
+
 # Noodle
 [[spawn]]
 npc = 'peng_noodle_multi'
@@ -6649,6 +6669,11 @@ coords = '0_42_52_38_21'
 npc = 'radimus_erkle_hut'
 coords = '0_42_52_38_40'
 
+# Radimus Erkle in the guild's main hall (QH talkToRadimusInGuild 2729,3382; shown from quest state 50)
+[[spawn]]
+npc = 'radimus_erkle_guild'
+coords = '0_42_52_41_54'
+
 # Ignatius Vulcan
 [[spawn]]
 npc = 'skillcapes_firemaster'
@@ -6757,7 +6782,7 @@ coords = '0_42_58_9_43'
 # Hunting expert (Rellekka Hunter area)
 [[spawn]]
 npc = 'hunting_polar_information'
-coords = '0_42_59_22_53'
+coords = '0_42_59_15_58' # snapped from 0_42_59_22_53: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
 
 # Fishing spot (frog spawn, eels)
 [[spawn]]
@@ -7054,10 +7079,11 @@ coords = '0_43_43_9_19'
 npc = 'tbwt_tinsay_multinpc_island'
 coords = '0_43_46_16_31'
 
-# Captain Shanks
+# Captain Shanks (on the Lady of the Waves' deck, plane 1 up the ladder at 2763,2952; GregHib/void
+# karamja.npc-spawns 2763,2961,1; the Wiki infobox's plane-0 pin is the ship's map square)
 [[spawn]]
 npc = 'captain_shanks'
-coords = '0_43_46_9_12'
+coords = '1_43_46_11_17'
 
 # Tinsay
 [[spawn]]
@@ -7578,11 +7604,6 @@ coords = '0_44_159_55_23'
 npc = 'jungleforester_m'
 coords = '0_44_45_34_60'
 
-# Gujuo
-[[spawn]]
-npc = 'gujuo'
-coords = '0_44_45_48_32'
-
 # Vigroy
 [[spawn]]
 npc = 'shilocartdriver'
@@ -7823,10 +7844,6 @@ coords = '0_44_57_38_42'
 npc = 'fourdiamonds_troll_child'
 coords = '0_44_58_20_29'
 
-# Troll father
-[[spawn]]
-npc = 'troll_block_1'
-coords = '0_44_58_20_29'
 
 # Mountain goat
 [[spawn]]
@@ -8631,7 +8648,7 @@ coords = '0_47_50_10_33'
 # The Face
 [[spawn]]
 npc = 'vc_face'
-coords = '0_47_50_10_33'
+coords = '0_47_50_11_33'
 
 # Squire (Void Knights)
 [[spawn]]
@@ -8727,7 +8744,7 @@ coords = '0_48_151_41_27'
 # Prospector Percy
 [[spawn]]
 npc = 'motherlode_percy'
-coords = '0_48_151_44_34'
+coords = '0_58_88_44_34' # Wiki mapID 6 draws the MLM (square 58_88) over 48_151: pin 3116,9698 -> 3756,5666, by the bank chest
 
 # Hell-Rat
 [[spawn]]
@@ -9239,10 +9256,6 @@ coords = '0_50_39_58_1'
 npc = 'magic_carpet_seller6'
 coords = '0_50_43_43_61'
 
-# Azzanadra
-[[spawn]]
-npc = 'azzanadra'
-coords = '0_50_45_32_10'
 
 # Eblis
 [[spawn]]
@@ -9449,12 +9462,14 @@ coords = '0_50_95_38_46'
 # Amrod
 [[spawn]]
 npc = 'prif_citizen_amrod'
-coords = '0_50_95_38_46'
+# Wiki: wanders r=4 around 3238,6126 (Eira's pin, the bar counter); the customer side
+coords = '0_50_95_38_45'
 
 # Miriel
 [[spawn]]
 npc = 'prif_citizen_miriel'
-coords = '0_50_95_38_46'
+# Wiki: wanders r=4 around 3238,6126 (the bar counter); the customer side, 1 west
+coords = '0_50_95_37_45'
 
 # Curufin
 [[spawn]]
@@ -10494,7 +10509,7 @@ coords = '0_54_50_60_10'
 # Gabriela
 [[spawn]]
 npc = 'burgh_bed_man_wife'
-coords = '0_54_50_60_10'
+coords = '0_54_50_61_10'
 
 # Dampe
 [[spawn]]
@@ -10559,7 +10574,7 @@ coords = '0_54_54_38_14'
 # Malak
 [[spawn]]
 npc = 'fourdiamonds_vampire_lord'
-coords = '0_54_54_39_20'
+coords = '0_54_54_40_23'
 
 # Stranger (In Search of the Myreque)
 [[spawn]]
@@ -11301,10 +11316,20 @@ coords = '0_57_54_27_13'
 npc = 'makinghistory_melina_multi'
 coords = '0_57_54_27_25'
 
-# Bill Teach
+# Bill Teach (the inn: Quest Helper talkToBill FEVER_TEACH 3678,3494; the ship's multinpc is spawned by CabinFeverHooks)
 [[spawn]]
-npc = 'fever_port_ship_teach'
+npc = 'fever_teach'
 coords = '0_57_54_29_39'
+
+# Bill Teach (Mos Le'Harmless, The Other Inn: Wiki 'Bill returns to the inn during Cabin Fever'; map 3662-3674 x 2976-2985)
+[[spawn]]
+npc = 'fever_harmless_teach'
+coords = '0_57_46_20_37'
+
+# Bill Teach (the Adventurous at Mos Le'Harmless' east pier: Wiki; the lift back, CabinFeverHooks)
+[[spawn]]
+npc = 'fever_harmless_port_ship_teach'
+coords = '1_57_46_28_6'
 
 # Ghost sailor
 [[spawn]]
@@ -11559,7 +11584,8 @@ coords = '0_58_59_25_45'
 # Dog (Museum Camp)
 [[spawn]]
 npc = 'fossil_dog_tray'
-coords = '0_58_59_27_29'
+# off the Fossil Collector's pin (Wiki r=3 around 3739,3805)
+coords = '0_58_59_28_30'
 
 # Fossil Collector
 [[spawn]]
@@ -13032,3 +13058,501 @@ coords = '3_42_81_19_55'
 [[spawn]]
 npc = 'agility_pyramid_penny_waterfall_npc_north'
 coords = '3_52_44_38_29'
+
+# Fishing spots missing vs the Wiki LocLine pins (fishing spot sweep, 2026-12-06):
+# one spawn per Wiki pin, real cache npc ids. Not from the infobox generator: keep on regeneration.
+
+# Fishing spot (small net, bait) - West of Land's End, Wiki pin 1485,3431.
+[[spawn]]
+npc = '0_23_53_saltfish'
+coords = '0_23_53_13_39'
+
+# Fishing spot (small net, bait) - West of Land's End, Wiki pin 1485,3432.
+[[spawn]]
+npc = '0_23_53_saltfish'
+coords = '0_23_53_13_40'
+
+# Fishing spot (small net, bait) - West of Land's End, Wiki pin 1494,3443.
+[[spawn]]
+npc = '0_23_53_saltfish'
+coords = '0_23_53_22_51'
+
+# Fishing spot (cage, harpoon) - Catherby, Wiki pin 2844,3429.
+[[spawn]]
+npc = '0_44_53_rarefish'
+coords = '0_44_53_28_37'
+
+# Fishing spot (cage, harpoon) - Catherby, Wiki pin 2853,3423.
+[[spawn]]
+npc = '0_44_53_rarefish'
+coords = '0_44_53_37_31'
+
+# Fishing spot (cage, harpoon) - Wyrmscraig, Wiki pin 2573,2219.
+[[spawn]]
+npc = '0_40_34_rarefish'
+coords = '0_40_34_13_43'
+
+# Fishing spot (cage, harpoon) - Wyrmscraig, Wiki pin 2577,2219.
+[[spawn]]
+npc = '0_40_34_rarefish'
+coords = '0_40_34_17_43'
+
+# Fishing spot (big net, harpoon) - Jatizso, Wiki pin 2403,3778.
+[[spawn]]
+npc = '0_37_59_tuna'
+coords = '0_37_59_35_2'
+
+# Fishing spot (big net, harpoon) - Jatizso, Wiki pin 2409,3780.
+[[spawn]]
+npc = '0_37_59_tuna'
+coords = '0_37_59_41_4'
+
+# Fishing spot (big net, harpoon) - Jatizso, Wiki pin 2419,3783.
+[[spawn]]
+npc = '0_37_59_tuna'
+coords = '0_37_59_51_7'
+
+# Fishing spot (big net, harpoon) - Jatizso, Wiki pin 2422,3789.
+[[spawn]]
+npc = '0_37_59_tuna'
+coords = '0_37_59_54_13'
+
+# Rod Fishing spot (lure, bait) - Custodia Pass, Wiki pin 1293,3382.
+[[spawn]]
+npc = '0_20_52_freshfish'
+coords = '0_20_52_13_54'
+
+# Rod Fishing spot (lure, bait) - Custodia Pass, Wiki pin 1288,3382.
+[[spawn]]
+npc = '0_20_52_freshfish'
+coords = '0_20_52_8_54'
+
+# Rod Fishing spot (lure, bait) - Tlati Rainforest, Wiki pin 1263,3131.
+[[spawn]]
+npc = '0_19_48_freshfish'
+coords = '0_19_48_47_59'
+
+# Rod Fishing spot (lure, bait) - Tlati Rainforest, Wiki pin 1266,3132.
+[[spawn]]
+npc = '0_19_48_freshfish'
+coords = '0_19_48_50_60'
+
+# Rod Fishing spot (lure, bait) - Nemus Retreat, Wiki pin 1394,3313.
+[[spawn]]
+npc = '0_21_51_freshfish'
+coords = '0_21_51_50_49'
+
+# Rod Fishing spot (lure, bait) - Nemus Retreat, Wiki pin 1394,3310.
+[[spawn]]
+npc = '0_21_51_freshfish'
+coords = '0_21_51_50_46'
+
+# Rod Fishing spot (lure, bait) - Nemus Retreat, Wiki pin 1397,3305.
+[[spawn]]
+npc = '0_21_51_freshfish'
+coords = '0_21_51_53_41'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3191,2432.
+[[spawn]]
+npc = '0_49_38_freshfish'
+coords = '0_49_38_55_0'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3191,2435.
+[[spawn]]
+npc = '0_49_38_freshfish'
+coords = '0_49_38_55_3'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3195,2436.
+[[spawn]]
+npc = '0_49_38_freshfish'
+coords = '0_49_38_59_4'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3198,2438.
+[[spawn]]
+npc = '0_49_38_freshfish'
+coords = '0_49_38_62_6'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3203,2434. Wiki pin in square 50_38 (no 0_50_38 type): nearest Great Conch type. Authored (not Wiki).
+[[spawn]]
+npc = '0_50_37_freshfish'
+coords = '0_50_38_3_2'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3206,2431.
+[[spawn]]
+npc = '0_50_37_freshfish'
+coords = '0_50_37_6_63'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3211,2426.
+[[spawn]]
+npc = '0_50_37_freshfish'
+coords = '0_50_37_11_58'
+
+# Rod Fishing spot (lure, bait) - The Great Conch, Wiki pin 3213,2422.
+[[spawn]]
+npc = '0_50_37_freshfish'
+coords = '0_50_37_13_54'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_44_24'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_47_28'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_48_21'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_51_16'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_54_12'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_56_28'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_59_16'
+
+# Death wing (Wiki LocLine id 509, Viyeldi caves; Karamja Hard)
+[[spawn]]
+npc = 'deathwing'
+coords = '0_43_145_59_21'
+
+# Ungadulu (Legends' Quest: inside the flaming octagram, QH 2792,9328)
+[[spawn]]
+npc = 'ungadulu_good'
+coords = '0_43_145_40_48'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_40_26'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_49_27'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_56_29'
+
+# Ranalph Devere (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'ranalph_devere'
+coords = '0_37_73_60_24'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_33_33'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_37_40'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_44_51'
+
+# Irvig Senay (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'irvig_senay'
+coords = '0_37_73_46_59'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_16_34'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_25_41'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_26_59'
+
+# San Tojalon (Viyeldi caves; Legends' Quest)
+[[spawn]]
+npc = 'san_tojalon'
+coords = '0_37_73_27_49'
+
+# Lesser demon (Wiki LocLine, Viyeldi caves source)
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_37_73_44_5'
+
+# Lesser demon (Wiki LocLine, Viyeldi caves source)
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_37_73_45_9'
+
+# Lesser demon (Wiki LocLine, Viyeldi caves source)
+[[spawn]]
+npc = 'lesser_demon'
+coords = '0_37_73_48_12'
+
+# Boulder (Viyeldi caves source; Legends' Quest, Wiki map)
+[[spawn]]
+npc = 'boulder_legends'
+coords = '0_37_73_5_20'
+
+# Boulder (Viyeldi caves source; Legends' Quest, Wiki map)
+[[spawn]]
+npc = 'boulder_legends'
+coords = '0_37_73_18_17'
+
+# Boulder (Viyeldi caves source; Legends' Quest, Wiki map)
+[[spawn]]
+npc = 'boulder_legends'
+coords = '0_37_73_24_6'
+# Lizardman shaman - Lizardman Temple beneath Molch (Wiki "Lizardman shaman" LocLine; Kourend Hard task).
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_10_50'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_14_46'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_32_46'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_32_50'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_47_46'
+
+[[spawn]]
+npc = 'molch_lizardshaman_1'
+coords = '0_20_157_51_50'
+
+# H.A.M. Hideout (Wiki: H.A.M. Guard LocLine, H.A.M. Member male/female maps, H.A.M. Deacon map).
+# The Wiki doesn't say which guard model stands where: the three ids take turns.
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_11_20'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_14_50'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_16_47'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_19_29'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_21_42'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_22_29'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_23_13'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_23_21'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_25_16'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_25_38'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_28_26'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_30_26'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_33_38'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_35_29'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_36_22'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_37_48'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_39_40'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_41_17'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_42_44'
+
+[[spawn]]
+npc = 'favour_guard_male_bearded'
+coords = '0_49_150_43_14'
+
+[[spawn]]
+npc = 'favour_guard_long_beard'
+coords = '0_49_150_27_28'
+
+[[spawn]]
+npc = 'favour_guard_male_no_beard'
+coords = '0_49_150_31_28'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_8_19'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_14_21'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_16_27'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_21_12'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_22_11'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_24_18'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_25_14'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_26_36'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_28_30'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_30_32'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_31_34'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_33_32'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_33_34'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_36_46'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_37_55'
+
+[[spawn]]
+npc = 'favour_male_ham_civilian'
+coords = '0_49_150_46_30'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_13_24'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_25_32'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_28_34'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_30_30'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_30_36'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_36_51'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_38_43'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_39_46'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_41_30'
+
+[[spawn]]
+npc = 'favour_female_ham_civilian'
+coords = '0_49_150_45_33'
+
+[[spawn]]
+npc = 'favour_deacon'
+coords = '0_49_150_30_28'
+# Jimmy the Chisel in the H.A.M. Hideout's cell (Wiki map 3184,9610).
+[[spawn]]
+npc = 'favour_jimmy'
+coords = '0_49_150_48_10'
+# Brew'ma in the Wintertodt prison (Wiki map 1635,3986).
+[[spawn]]
+npc = 'wint_brewma'
+coords = '0_25_62_35_18'

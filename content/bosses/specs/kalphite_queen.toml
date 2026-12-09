@@ -1,0 +1,87 @@
+# The Kalphite Queen (Kalphite Lair). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Hook kalphite_queen (content/bosses/kq): two forms (crawling, then airborne), melee/ranged/magic.
+# Not instanced (Ryan); the lair ropes are tied once (no per-entry cost).
+key = "kalphite_queen"
+index = 11
+display = "Kalphite Queen"
+kc_key = "kalphite queen"
+wiki_page = "Kalphite_Queen"
+hooks = ["kalphite_queen"]
+
+[npc]
+main = "kalphite_queen"
+variants = ["kalphite_flyingqueen"]
+size = 5
+respawn_ticks = 50
+aggressive = true
+
+[stats.normal]
+hitpoints = 255
+attack = 300
+strength = 300
+defence = 300
+magic = 150
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 50
+def_slash = 50
+def_crush = 10
+def_magic = 100
+def_light = 100
+def_standard = 100
+def_heavy = 100
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "primary"
+style = "melee_stab"
+max_hit = 31
+range = 1
+speed = 4
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 31
+range = 10
+speed = 4
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 31
+range = 10
+speed = 4
+
+[estimates]
+# Wiki: "She may also use a decently accurate melee attack"; no split given. In melee reach she
+# melees this often, else ranged or magic (50/50, as out of reach).
+in_reach_melee_percent = 50
+
+[arena]
+# The Queen's chamber (plane 0). Spawn from OpenRune's map npc spawns (source = person).
+area = [[3460, 9478], [3515, 9522], 0]
+spawn = [3474, 9496, 0]
+spawn_mode = "world"
+# The chamber rope (varbit kalphite_chamber_entrance = 1 once tied: the "normal" child).
+entry = { kind = "loc_op", target = "kalphite_chamber_entrance_withrope_normal", op = "Climb-down", land = [3508, 9493, 0], message = "You climb down the rope." }
+exit = { kind = "loc_op", target = "kalphite_chamber_exit", op = "Climb-up", land = [3508, 9497, 2] }
+safe_logout = [3226, 3108, 0]   # Ryan's rule: outside the dungeon, at the Kalphite Lair rope (where its Climb-up lands).
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = true
+
+[drops]
+table = "963"
+
+[tips]
+lines = [
+  "Her crawling form resists Magic and Ranged; the airborne form resists melee.",
+  "Her ranged spines drain Prayer; Protect from Magic is the usual choice.",
+]

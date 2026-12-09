@@ -8,6 +8,7 @@ import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
 
@@ -260,6 +261,34 @@ internal object PyramidSeqs : SeqReferences() {
 internal object PyramidObjs : ObjReferences() {
     val top = find("agility_pyramid_gold_pyramid")
     val coins = find("coins")
+
+    /** Pyramid Plunder artefacts and Simon's prices (Wiki "Simon Templeton"). */
+    private val artefactsPairs =
+        listOf(
+            find("ntk_ivory_comb") to 50,
+            find("ntk_scarab_pottery") to 75,
+            find("ntk_statuette_pottery") to 100,
+            find("ntk_seal_stone") to 150,
+            find("ntk_scarab_stone") to 175,
+            find("ntk_statuette_stone") to 200,
+            find("ntk_seal_gold") to 750,
+            find("ntk_scarab_gold") to 1_000,
+            find("ntk_statuette_gold") to 1_250,
+        )
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val artefacts: Map<ObjType, Int> by lazy { artefactsPairs.toMap() }
+
+    /** Their banknotes (sold through dialogue once Desert Easy is done). */
+    private val notePairs =
+        listOf(
+            "ntk_ivory_comb", "ntk_scarab_pottery", "ntk_statuette_pottery", "ntk_seal_stone",
+            "ntk_scarab_stone", "ntk_statuette_stone", "ntk_seal_gold", "ntk_scarab_gold",
+            "ntk_statuette_gold",
+        ).map { find(it) to find("cert_$it") }
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val notes: Map<ObjType, ObjType> by lazy { notePairs.toMap() }
 }
 
 internal object PyramidNpcs : NpcReferences() {

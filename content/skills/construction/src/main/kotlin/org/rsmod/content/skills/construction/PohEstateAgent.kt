@@ -2,12 +2,16 @@ package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.skillcapes.skillcapeOption
+import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -30,7 +34,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Varlamore styles aren't offered; Hosidius needs no Kourend visit; Prifddinas always gets "Where?
  * Never heard of it." until Song of the Elves exists here.
  */
-class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+class PohEstateAgent
+@Inject
+constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             for (agent in EstateAgentNpcs.agents) default(npcTypes, agent) { talk(it) }
@@ -41,11 +47,14 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
         var pick = 0
         startDialogue(npc) {
             chatNpc(neutral, "Hello. Welcome to the Gielinor Housing Agency! What can I do for you?")
+            // Wiki "Cape of Accomplishment": every estate agent sells the Construction cape (the
+            // option and talk are Alwyn's, Transcript:Alwyn).
             pick =
-                choice4(
+                choice5(
                     "Can you move my house please?", 1,
                     "Can you redecorate my house please?", 2,
                     "Tell me about houses!", 3,
+                    skillcapeOption(player, stats.construction) ?: "Tell me about skillcapes.", 4,
                     "Nothing, thanks.", 0, // Authored (not Wiki): a way out of the menu.
                 )
         }
@@ -53,6 +62,7 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
             1 -> move(npc)
             2 -> redecorate(npc)
             3 -> aboutHouses(npc)
+            4 -> skillcapeTalk(npc, stats.construction)
         }
     }
 
@@ -102,7 +112,18 @@ class PohEstateAgent @Inject constructor(private val npcTypes: NpcTypeList) : Pl
                 else -> {
                     invDel(inv, EstateAgentObjs.coins, style.cost)
                     PohHouse.setStyle(player, style)
+                    // Varrock Hard: "Have the Varrock estate agent decorate your house with Fancy
+                    // Stone." (the Varrock agent stands at 3240,3476).
+                    if (style.label == "Fancy stone" && npc.coords.chebyshevDistance(VARROCK_AGENT) <= AGENT_RANGE) {
+                        diaries.complete(player, DiaryTask.VarrockFancyStone)
+                    }
                     chatNpc(neutral, "Your house has been redecorated.") // Authored (not Wiki).
+                    // Kandarin Hard: "Have the Seers' estate agent decorate your house with Fancy
+                    // Stone." (the Seers' agent at 2735,3500, Quest Helper KandarinHard).
+                    val c = npc.coords
+                    if (style.label == "Fancy stone" && c.level == 0 && c.x in 2725..2745 && c.z in 3490..3510) {
+                        diaries.complete(player, DiaryTask.KandarinFancyStone)
+                    }
                 }
             }
         }
@@ -129,7 +150,21 @@ object PohHouse {
      * A house style: Wiki level and cost, and where its room templates are: [dx] zones east of the
      * basic-wood templates, on [plane]; [door] names its door hotspots.
      */
-    class Style(val label: String, val level: Int, val cost: Int, val dx: Int, val plane: Int, val door: String)
+    /**
+     * [window]: the loc that replaces the template's poh_dynamic_window (a placeholder the client
+     * draws as a ghost window). Each is the style's own wall loc with a window, from the cache's
+     * POH style sets (the style wall's id + 1, e.g. village_wall 13098 -> village_wall_window
+     * 13099); tropical has no such neighbour and takes timberwall_with_window_2.
+     */
+    class Style(
+        val label: String,
+        val level: Int,
+        val cost: Int,
+        val dx: Int,
+        val plane: Int,
+        val door: String,
+        val window: String,
+    )
 
     val LOCATIONS =
         listOf(
@@ -146,12 +181,12 @@ object PohHouse {
     /** The cache's room-template copies (parlour walls per plane: region 29 planes 0-3, 30 0-3). */
     val STYLES =
         listOf(
-            Style("Basic wood", 1, 5_000, dx = 0, plane = 0, door = "rimmington"),
-            Style("Basic stone", 10, 5_000, dx = 0, plane = 1, door = "lumbridge"),
-            Style("Whitewashed stone", 20, 7_500, dx = 0, plane = 2, door = "pollnivneach"),
-            Style("Fremennik-style wood", 30, 10_000, dx = 0, plane = 3, door = "rellekka"),
-            Style("Tropical wood", 40, 15_000, dx = 8, plane = 0, door = "brimhaven"),
-            Style("Fancy stone", 50, 25_000, dx = 8, plane = 1, door = "yanille"),
+            Style("Basic wood", 1, 5_000, dx = 0, plane = 0, door = "rimmington", window = "village_wall_window"),
+            Style("Basic stone", 10, 5_000, dx = 0, plane = 1, door = "lumbridge", window = "brickwall_window"),
+            Style("Whitewashed stone", 20, 7_500, dx = 0, plane = 2, door = "pollnivneach", window = "desert_wall_window"),
+            Style("Fremennik-style wood", 30, 10_000, dx = 0, plane = 3, door = "rellekka", window = "viking_longhall_wall_window_inner"),
+            Style("Tropical wood", 40, 15_000, dx = 8, plane = 0, door = "brimhaven", window = "timberwall_with_window_2"),
+            Style("Fancy stone", 50, 25_000, dx = 8, plane = 1, door = "yanille", window = "yanille_poh_wall_window"),
         )
 
     private const val LOCATION_BITS = 4
@@ -185,6 +220,8 @@ internal object EstateAgentObjs : org.rsmod.api.type.refs.obj.ObjReferences() {
 
 internal object EstateAgentLocs : LocReferences() {
     val rimmington = find("poh_rimmington_portal")
+    val dynamic_window = find("poh_dynamic_window")
+    val windows = PohHouse.STYLES.associate { it.window to find(it.window) }
     val taverley = find("poh_taverly_portal")
     val pollnivneach = find("poh_pollnivneach_portal")
     val kourend = find("poh_kourend_portal")
@@ -207,3 +244,7 @@ object EstateAgentNpcSpawns : MapNpcSpawnBuilder() {
         resourceFile<PohEstateAgent>("estate_agent_npcs.toml")
     }
 }
+
+/** The Varrock estate agent's spawn (estate_agent_npcs.toml) and how far he may wander. */
+private val VARROCK_AGENT = CoordGrid(3240, 3476, 0)
+private const val AGENT_RANGE = 10

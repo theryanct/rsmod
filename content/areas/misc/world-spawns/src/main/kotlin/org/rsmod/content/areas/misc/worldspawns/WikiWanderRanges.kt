@@ -36,7 +36,7 @@ class WikiWanderRanges @Inject constructor(private val npcTypes: NpcTypeList) : 
         // seq (unset or its stand seq) would glide, so it stands still too.
         var held = 0
         for (type in npcTypes.values) {
-            if (isBanker(type) || !hasWalkSeq(type)) {
+            if (isBanker(type) || !hasWalkSeq(type) || type.internalName in STATIC_MONSTERS) {
                 NpcWanderRules.setWanderRange(type.id, 0)
                 held++
             }
@@ -51,6 +51,18 @@ class WikiWanderRanges @Inject constructor(private val npcTypes: NpcTypeList) : 
         public const val RESOURCE: String = "wander_ranges.tsv"
 
         private val BANKER_NAMES = listOf("banker", "bank tutor", "bank teller", "deposit")
+
+        /**
+         * Monsters that never leave their tile in OSRS but have no Wiki wander row (default range
+         * applied; swept with the b141 wall beast find, which are StationaryNpcs no-move edits): the
+         * Dagannoth egg, the Kraken Cove whirlpools and the disguised Runite rocks golem.
+         */
+        public val STATIC_MONSTERS: Set<String> =
+            setOf(
+                "dungeon_dagganoth_egg1",
+                "slayer_kraken_sub",
+                "wilderness_golem_rune_rock",
+            )
 
         /** Bankers, bank tutors and tellers, deposit-box attendants: never move (Ryan). */
         public fun isBanker(type: UnpackedNpcType): Boolean {

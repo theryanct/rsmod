@@ -133,10 +133,15 @@ constructor(
 
     public companion object {
         /**
-         * Level-0 tiles (packed x shl 14 or z) whose locs stay on level 0 although the tile's own
-         * LINK_BELOW flag would shift them to -1: 3354,2831 Agility Pyramid ground steps.
+         * The level a tile (or loc) at [level] really sits on. As in the client's scene loader, only
+         * the LEVEL-1 tile's LINK_BELOW ("bridge") flag matters: it moves the whole x/z column down
+         * one level (a bridge deck onto the ground, the ground under it to -1, i.e. gone). A tile's
+         * own flag on any other level does nothing (Barrows tunnels: every level-0 tile has it).
          */
-        private val KEEP_ON_LEVEL_0: Set<Int> = setOf((3354 shl 14) or 2831)
+        public fun resolveLevel(mapDef: MapTileSimpleDefinition, x: Int, z: Int, level: Int): Int {
+            val bridge = (mapDef[x, z, 1].toInt() and MapTileSimpleDefinition.LINK_BELOW) != 0
+            return if (bridge) level - 1 else level
+        }
 
         public fun putMaps(
             collision: CollisionFlagMap,
@@ -161,14 +166,12 @@ constructor(
                             mask = mask or CollisionFlag.ROOF
                         }
 
+                        val resolvedLevel = resolveLevel(mapDef, x, z, level)
+                        if (resolvedLevel < 0) {
+                            continue
+                        }
                         val absX = baseX + x
                         val absZ = baseZ + z
-                        val resolvedLevel =
-                            if ((flags and MapTileSimpleDefinition.LINK_BELOW) != 0) {
-                                level - 1
-                            } else {
-                                level
-                            }
                         collision[absX, absZ, resolvedLevel] = mask
                     }
                 }
@@ -186,42 +189,13 @@ constructor(
             with(mapBuilder) {
                 for (packedLoc in locDef.spawns.longIterator()) {
                     val loc = MapLocDefinition(packedLoc)
-                    val local = MapSquareGrid(loc.localX, loc.localZ, loc.level)
-                    val tileFlags = mapDef[local.x, local.z, local.level].toInt()
-                    val tileAboveFlags =
-                        if (local.level >= CoordGrid.LEVEL_COUNT - 1) {
-                            tileFlags
-                        } else {
-                            mapDef[local.x, local.z, local.level + 1].toInt()
-                        }
-                    val resolvedTileFlags =
-                        if ((tileAboveFlags and MapTileSimpleDefinition.LINK_BELOW) != 0) {
-                            tileAboveFlags
-                        } else {
-                            tileFlags
-                        }
-                    // Take into account that any tile that has this bit flag will cause locs below
-                    // it to "visually" go one level down.
-                    val visualLevel =
-                        if ((resolvedTileFlags and MapTileSimpleDefinition.LINK_BELOW) != 0) {
-                            loc.level - 1
-                        } else {
-                            loc.level
-                        }
+                    // Under a bridge (level-1 LINK_BELOW) the column moves down a level; a level-0
+                    // loc there is dropped (e.g. Cold War's duplicate boat).
+                    val visualLevel = resolveLevel(mapDef, loc.localX, loc.localZ, loc.level)
                     if (visualLevel < 0) {
-                        // Per-tile exception (a global rule put duplicates on level 0, e.g. Cold
-                        // War's boat): the Agility Pyramid ground steps sit on a level-0 tile that
-                        // carries its own LINK_BELOW flag, and the client still shows them.
-                        val absX = (square.x shl 6) + loc.localX
-                        val absZ = (square.z shl 6) + loc.localZ
-                        if (!KEEP_ON_LEVEL_0.contains((absX shl 14) or absZ)) {
-                            continue
-                        }
+                        continue
                     }
-                    val coords =
-                        square
-                            .toCoords(0.coerceAtLeast(visualLevel))
-                            .translate(loc.localX, loc.localZ)
+                    val coords = square.toCoords(visualLevel).translate(loc.localX, loc.localZ)
                     val zoneGridX = coords.x and ZoneGrid.X_BIT_MASK
                     val zoneGridZ = coords.z and ZoneGrid.Z_BIT_MASK
                     val zone = computeIfAbsent(ZoneKey.from(coords)) { ZoneBuilder() }

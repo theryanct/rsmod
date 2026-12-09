@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
@@ -29,8 +30,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class AltarOffering
 @Inject
-constructor(private val locTypes: LocTypeList, private val worldRepo: WorldRepository) :
-    PluginScript() {
+constructor(
+    private val locTypes: LocTypeList,
+    private val worldRepo: WorldRepository,
+    private val random: GameRandom,
+) : PluginScript() {
     private val logger = InlineLogger()
 
     override fun ScriptContext.startup() {
@@ -66,25 +70,38 @@ constructor(private val locTypes: LocTypeList, private val worldRepo: WorldRepos
 
     /** One offering; queues the next while that bone is still carried. */
     private fun ProtectedAccess.offer(job: OfferJob) {
-        val removed = invDel(inv, job.bone, count = 1)
-        if (removed.failure) {
+        if (job.bone !in inv) return
+        // Wiki "Pay-to-play Prayer training": the Wilderness Chaos Temple altar has "an additional
+        // 50% chance for each offering to not be consumed".
+        val spared = job.altar.isWildernessChaosAltar() && random.of(2) == 0
+        if (!spared && invDel(inv, job.bone, count = 1).failure) {
             return
         }
         faceSquare(job.altar.coords)
         anim(prayer_seqs.human_bone_sacrifice)
         spotanimMap(worldRepo, prayer_spotanims.poh_bone_sacrifice, job.altar.coords)
         statAdvance(stats.prayer, job.baseXp * BoneXp.ALTAR_OFFER_MULTIPLIER)
-        mes("The gods are pleased with your offering.")
+        if (spared) {
+            mes("The Dark Lord spares your sacrifice but still rewards you for your efforts.") // Authored (not Wiki).
+        } else {
+            mes("The gods are pleased with your offering.")
+        }
         if (job.bone in inv) {
             weakQueue(AltarQueues.offer, OFFER_TICKS, job)
         }
     }
+
+    private fun BoundLocInfo.isWildernessChaosAltar(): Boolean =
+        coords.level == 0 && coords.x in WILD_CHAOS_X && coords.z in WILD_CHAOS_Z
 
     private class OfferJob(val altar: BoundLocInfo, val bone: UnpackedObjType, val baseXp: Double)
 
     private companion object {
         /** Gilded altar offering cadence. */
         const val OFFER_TICKS = 3
+        /** The Wilderness Chaos Temple's altar (`chaosaltar`, 2947,3820). */
+        val WILD_CHAOS_X = 2945..2950
+        val WILD_CHAOS_Z = 3818..3823
     }
 }
 

@@ -12,6 +12,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.objExamine
 import org.rsmod.api.player.stat.Skillcapes
 import org.rsmod.api.shops.ShopBuyGates
+import org.rsmod.api.shops.ShopPrices
 import org.rsmod.api.shops.cost.StandardGpCostCalculations
 import org.rsmod.api.shops.restock.ShopRestockProcess
 import org.rsmod.api.utils.format.formatAmount
@@ -26,7 +27,11 @@ import org.rsmod.objtx.TransactionResult
 
 private typealias CostCalculation = StandardGpCostCalculations
 
-public class StandardGpShopOperations
+/**
+ * Shop operations paid in coins. [ObjCurrencyShopOperations] reuses them for any other obj currency
+ * (stardust, tokkul, ...) by overriding [currencyObj] and the currency wording.
+ */
+public open class StandardGpShopOperations
 @Inject
 constructor(
     private val objTypes: ObjTypeList,
@@ -35,7 +40,14 @@ constructor(
     private val buyGates: ShopBuyGates,
     private val events: org.rsmod.events.EventBus,
 ) : StandardShopOperations {
-    private val currencyObj: UnpackedObjType by lazy { objTypes[objs.coins] }
+    protected open val currencyObj: UnpackedObjType by lazy { objTypes[objs.coins] }
+
+    /** "1 coin" / "2,000 coins": an amount of the currency, as the shop messages print it. */
+    protected open fun currencyAmount(value: Int): String =
+        if (value == 1) "1 coin" else "${value.formatAmount} coins"
+
+    protected open val notEnoughCurrency: String
+        get() = NOT_ENOUGH_COINS
 
     override fun examineShopValue(player: Player, shop: Shop, slot: Int) {
         val obj = shop.inv[slot] ?: return
@@ -50,16 +62,12 @@ constructor(
             CostCalculation.calculateShopSellSingleValue(
                 initialStock = shopInitialObjCount,
                 currentStock = obj.count,
-                baseCost = objType.cost,
+                baseCost = ShopPrices.baseCost(shop, objType),
                 sellPercentage = shop.sellPercentage,
                 changePercentage = shop.changePercentage,
             )
 
-        if (value == 1) {
-            player.mes("${objType.name}: currently costs 1 coin.")
-        } else {
-            player.mes("${objType.name}: currently costs ${value.formatAmount} coins.")
-        }
+        player.mes("${objType.name}: currently costs ${currencyAmount(value)}.")
     }
 
     /**
@@ -76,7 +84,6 @@ constructor(
         val shopInv = shop.inv
         val obj = shopInv[slot] ?: return
         val objType = objTypes[obj]
-
 
         val initialPurchaseRequest = min(shopInv.count(obj, objType), request)
         if (initialPurchaseRequest == 0) {
@@ -101,7 +108,7 @@ constructor(
             CostCalculation.calculateShopSellBulkParameters(
                 initialStock = shopInitialObjCount,
                 currentStock = obj.count,
-                baseCost = objType.cost,
+                baseCost = ShopPrices.baseCost(shop, objType),
                 requestedCount = max(1, cappedRequest),
                 availableCurrency = availableCurrencyCount,
                 sellPercentage = shop.sellPercentage,
@@ -136,12 +143,12 @@ constructor(
 
         val message =
             when {
-                currencyDel == TransactionResult.ObjNotFound -> NOT_ENOUGH_COINS
-                currencyDel == TransactionResult.NotEnoughObjCount -> NOT_ENOUGH_COINS
+                currencyDel == TransactionResult.ObjNotFound -> notEnoughCurrency
+                currencyDel == TransactionResult.NotEnoughObjCount -> notEnoughCurrency
                 stockObjAdd == TransactionResult.NotEnoughSpace -> NOT_ENOUGH_INV_SPACE
                 success && finalPurchaseCount < initialPurchaseRequest -> {
                     if (availableCurrencyCount <= finalPurchaseCost) {
-                        NOT_ENOUGH_COINS
+                        notEnoughCurrency
                     } else {
                         NOT_ENOUGH_INV_SPACE
                     }
@@ -149,7 +156,9 @@ constructor(
                 else -> null
             }
         if (success && finalPurchaseCount > 0) {
-            events.publish(org.rsmod.api.shops.ShopBoughtEvent(player, shopInv, objType, finalPurchaseCount))
+            events.publish(
+                org.rsmod.api.shops.ShopBoughtEvent(player, shopInv, objType, finalPurchaseCount)
+            )
         }
         message?.let(player::mes)
 
@@ -163,8 +172,8 @@ constructor(
     }
 
     /**
-     * A free shop (sell percentage 0; e.g. team-minigame rewards, which this server hands out at
-     * no cost): take up to [request] with no coins, limited only by inventory space.
+     * A free shop (sell percentage 0; e.g. team-minigame rewards, which this server hands out at no
+     * cost): take up to [request] with no coins, limited only by inventory space.
      */
     private fun freeBuy(player: Player, sideInv: Inventory, shop: Shop, slot: Int, request: Int) {
         val shopInv = shop.inv
@@ -197,6 +206,9 @@ constructor(
             }
         if (transaction.success) {
             restockProcess += shopInv
+            // Free reward shops count as purchases too (collection log, diary tasks): Ryan's
+            // angler outfit from Murphy never reached the log.
+            events.publish(org.rsmod.api.shops.ShopBoughtEvent(player, shopInv, objType, count))
         } else {
             player.mes(NOT_ENOUGH_INV_SPACE)
         }
@@ -249,16 +261,12 @@ constructor(
             CostCalculation.calculateShopBuySingleValue(
                 initialStock = shopInitialObjCount,
                 currentStock = shopCurrentObjCount,
-                baseCost = objType.cost,
+                baseCost = ShopPrices.baseCost(shop, objType),
                 buyPercentage = shop.buyPercentage,
                 changePercentage = shop.changePercentage,
             )
 
-        if (value == 1) {
-            player.mes("${objType.name}: shop will buy for 1 coin.")
-        } else {
-            player.mes("${objType.name}: shop will buy for ${value.formatAmount} coins.")
-        }
+        player.mes("${objType.name}: shop will buy for ${currencyAmount(value)}.")
     }
 
     override fun invSell(player: Player, sideInv: Inventory, shop: Shop, slot: Int, request: Int) {
@@ -302,7 +310,7 @@ constructor(
             CostCalculation.calculateShopBuyBulkParameters(
                 initialStock = shopInitialObjCount,
                 currentStock = shopCurrentObjCount,
-                baseCost = uncertType.cost,
+                baseCost = ShopPrices.baseCost(shop, uncertType),
                 requestedCount = max(1, cappedRequest),
                 currencyCap = Int.MAX_VALUE - currencyCount,
                 buyPercentage = shop.buyPercentage,

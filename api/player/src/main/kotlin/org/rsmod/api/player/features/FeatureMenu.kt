@@ -86,13 +86,24 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
     private suspend fun ProtectedAccess.categoryMenu(category: FeatureCategory) {
         while (true) {
             val toggles = Feature.entries.filter { it.category == category }
+            val extra =
+                if (category == FeatureCategory.Loot) {
+                    listOf("Valuable drop threshold: ${"%,d".format(player.lootNotifyThreshold)} coins...")
+                } else {
+                    emptyList()
+                }
             val lines =
-                toggles.map { "${it.displayName}: ${onOff(player.isFeatureOn(it))}" } + listOf("Back")
+                toggles.map { "${it.displayName}: ${onOff(player.isFeatureOn(it))}" } + extra + listOf("Back")
             val index = menu(title = category.displayName, hotkeys = false, choices = lines)
-            if (index >= toggles.size) {
+            if (index < toggles.size) {
+                toggle(player, toggles[index])
+            } else if (index < toggles.size + extra.size) {
+                val value = countDialog("Valuable drop threshold in coins (0 = default, 1):")
+                player.setLootNotifyThreshold(value.takeIf { it > 0 })
+                player.mes("Valuable drop threshold: ${"%,d".format(player.lootNotifyThreshold)} coins.")
+            } else {
                 return
             }
-            toggle(player, toggles[index])
         }
     }
 
@@ -104,6 +115,8 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
                     "Slayer point multiplier: ${player.slayerPointMultiplier}x...",
                     "Minigame point multiplier: ${player.minigamePointMultiplier}x...",
                     "Thieving success: ${player.thievingSuccessLabel}...",
+                    "Bosses: ${player.bossDifficulty.label}, auto-prayer " +
+                        "${if (player.bossAutoPrayer) "on" else "off"}, drops ${player.bossDropMultiplier}x...",
                     "Back",
                 )
             when (menu(title = "Rates", hotkeys = false, choices = lines)) {
@@ -111,6 +124,7 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
                 1 -> slayerPointsMenu()
                 2 -> minigamePointsMenu()
                 3 -> thievingSuccessMenu()
+                4 -> bossMenu()
                 else -> return
             }
         }
@@ -184,6 +198,57 @@ public class FeatureMenu @Inject constructor(private val statTypes: StatTypeList
             }
             index == presets.size + 1 -> setSlayerPoints(player, null)
             else -> return
+        }
+    }
+
+    /** Bosses: difficulty (Normal = exact Wiki), auto protection prayer, drop multiplier. */
+    private suspend fun ProtectedAccess.bossMenu() {
+        while (true) {
+            val lines =
+                listOf(
+                    "Difficulty: ${player.bossDifficulty.label}...",
+                    "Auto protection prayer: ${if (player.bossAutoPrayer) "on" else "off"}",
+                    "Drop multiplier: ${player.bossDropMultiplier}x...",
+                    "Back",
+                )
+            when (menu(title = "Bosses", hotkeys = false, choices = lines)) {
+                0 -> {
+                    val all = BossDifficulty.entries
+                    val choices =
+                        all.map { "${it.label} (bosses hit for ${it.damagePercent}%)" } + "Back"
+                    val index = menu(title = "Boss difficulty", hotkeys = false, choices = choices)
+                    if (index in all.indices) {
+                        player.setBossDifficulty(all[index])
+                        player.mes("Boss difficulty is now ${player.bossDifficulty.label}.")
+                    }
+                }
+                1 -> {
+                    player.setBossAutoPrayer(!player.bossAutoPrayer)
+                    val state = if (player.bossAutoPrayer) "on" else "off"
+                    player.mes("Auto protection prayer against bosses is now $state.")
+                }
+                2 -> {
+                    val presets = SLAYER_POINT_PRESETS.map { "${it}x" }
+                    val choices = presets + listOf("Custom (whole number)...", "Reset to default (1x)", "Back")
+                    val index =
+                        menu(title = "Boss drops: ${player.bossDropMultiplier}x", hotkeys = false, choices = choices)
+                    val value =
+                        when {
+                            index < presets.size -> SLAYER_POINT_PRESETS[index]
+                            index == presets.size ->
+                                countDialog("Boss drop multiplier (whole number, 0 = default):").takeIf { it > 0 }
+                            index == presets.size + 1 -> null
+                            else -> continue
+                        }
+                    if (value != null && value > MAX_BOSS_DROP_MULTIPLIER) {
+                        player.mes("The boss drop multiplier must be from 1 to $MAX_BOSS_DROP_MULTIPLIER.")
+                    } else {
+                        player.setBossDropMultiplier(value)
+                        player.mes("Boss drop multiplier is now ${player.bossDropMultiplier}x.")
+                    }
+                }
+                else -> return
+            }
         }
     }
 

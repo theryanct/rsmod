@@ -3,7 +3,6 @@
 # (real loc/coords) or the quest (spawn it) and remove the line. New stand-ins fail the step.
 Between a Rock...	furnace  # real: varrock_diary_furnace 3110,3499 (skilling)
 Between a Rock...	anvil  # real: dwarf_keldagrim_anvil 2869,10202 (skilling)
-Cold War	peng_boat_ice  # real one at 2654,3985 level 0, test looks on level 1 (skilling)
 Crab Quest	crab_palm_update01  # not in the cache map near the test coords (skilling)
 Crab Quest	crab_palm_update02  # (skilling)
 Crab Quest	crab_palm_update03  # (skilling)

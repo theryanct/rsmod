@@ -1,0 +1,112 @@
+# Generated from the OSRS Wiki page "Transcript:Safta Doc" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	select	Select an Option
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	line	Safta Doc	I's been making da machetes for Gabooty's shop Bwana!
+2	line	Safta Doc	If you want me to make you a machete we can do a deal if you like.
+2	select	Select an Option
+2	option	Yes, I'd like to get a machete.
+3	line	Player	Yes, I'd like to get a machete.
+3	line	Safta Doc	Ok Bwana, here's the deal. There are three gem bladed machete types, in order of quality and hacking proficiency, they're ordered from low to high as follows.
+3	select	Select an Option
+3	option	Opal machete.
+4	box	Opal bladed machete - Safta doc needs the following to make this machete : 3 opals - cut or uncut, 1 gout tuber plant and 300 trading sticks.
+4	select	Select an Option
+4	option	Order the Opal machete.
+5	line	Safta Doc	Ok Bwana, if you want to order the opal machete, I need 3 opals, either cut or uncut, 1 gout plant tuber and 300 trading sticks please.
+5	cond	If the player has the required materials:
+5	cond	If the player does not have the required materials:
+6	line	Player	I don't have enough trading sticks, sorry.
+6	line	Safta Doc	Ok Bwana, come back when you have them.
+6	action	end
+4	option	Go back to machete descriptions
+5	action	previous
+3	option	Jade machete.
+4	box	Jade bladed machete - Safta doc needs the following to make this machete : 3 Jades - cut or uncut, 1 gout tuber plant and 600 trading sticks.
+4	select	Select an Option
+4	option	Order the Jade machete.
+5	line	Safta Doc	Ok Bwana, if you want to order the Jade machete, I need 3 jades, either cut or uncut, 1 gout plant tuber and 600 trading sticks please.
+5	cond	If the player has the required materials:
+5	cond	If the player does not have the required materials:
+6	line	Player	I don't have enough trading sticks, sorry.
+6	line	Safta Doc	Ok Bwana, come back when you have them.
+6	action	end
+3	option	Red Topaz machete.
+4	box	Red Topaz bladed machete - Safta doc needs the following to make this machete : 3 Red Topaz - cut or uncut, 1 gout tuber plant and 1200 trading sticks.
+4	select	Select an Option
+4	option	Order the Red Topaz machete.
+5	line	Safta Doc	Ok Bwana, if you want to order the Red Topaz machete, I need 3 Red Topaz, either cut or uncut, 1 gout plant tuber and 1200 trading sticks please.
+5	cond	If the player has the required materials:
+5	line	Safta Doc	There you go Bwana, a nice new Red Topaz machete for you.
+6	action	end
+5	cond	If the player does not have the required materials:
+6	line	Player	I don't have enough trading sticks, sorry.
+6	line	Safta Doc	Ok Bwana, come back when you have them.
+6	action	end
+3	option	Talk to Safta-doc
+4	line	Safta Doc	So Bwana, do you like the look of the machetes?
+4	select	Select an Option
+4	option	Why do you need gems?
+5	line	Player	Why do you need gems?
+5	line	Safta Doc	They're tougher than just metal on its own, plus it's the only such resource naturally available in this region.
+5	action	previous
+4	option	Why do you need a gout plant tuber?
+5	line	Player	Why do you need a gout plant tuber?
+5	line	Safta Doc	It's one of the harder to find resources which I mix with other ingredients in order to bind the ground down gem dust to the surface of the metal bladed machete.
+5	line	Safta Doc	You can sometimes, if you're lucky, find the plant if you hack away at the jungle around here. You'll need to find a way to dig up the tubers though, they're the important part of the plant.
+5	action	previous
+4	option	Why is it so expensive?
+5	line	Player	Why is it so expensive?
+5	line	Safta Doc	Expensive bwana, it's quite reasonably priced if you ask me. I can make it cheaper than Gabooty charges for it, that's for sure. And after all, I have to earn a living around here as well you know, I have children to feed!
+5	action	previous
+4	option	Let me see the machetes again.
+5	action	previous
+4	option	Ok, thanks.
+5	line	Player	Ok, thanks.
+5	action	end
+2	option	No thanks, but I'd like to ask another question.
+3	action	initial
+2	option	No thanks, I have to go.
+3	line	Player	No thanks, I have to go.
+3	action	end
+1	option	Is there anything interesting to do here?
+2	line	Player	Is there anything interesting to do around here?
+2	option	Dialogue 1
+3	line	Safta Doc	Not that I'm aware of, just sit back and enjoy the sunshine bwana!
+3	action	end
+2	option	Dialogue 2
+3	line	Safta Doc	Bwana, if anyone else asks me that question today, I'll explode! Go and ask someone else!
+3	action	end
+2	option	Dialogue 3
+3	line	Safta Doc	It's just village life as normal around here Bwana, always something interesting to find to occupy your time if you look hard enough.
+3	action	end
+2	option	Dialogue 4
+3	line	Safta Doc	Sorry Bwana, I'm already busy, why not go and talk to Murcaily! He's around the village somewhere.
+3	action	end
+2	option	Dialogue 5
+3	line	Safta Doc	Well, I think that there's some work to be done...perhaps Murcaily can help you. He usually tends to the hardwood grove to the east of Trufitus's hut.
+3	action	end
+1	option	I've been doing some work around the village.
+2	line	Player	I've been doing some work around the village.
+2	cond	If the player is due to receive trading sticks:
+2	cond	If the player has already received trading sticks:
+3	line	Safta Doc	I've already given you some trading sticks and I don't have any more on me at the moment. Why not go and talk to some of the other villagers and get some contributions?
+3	action	end
+1	option	Ok, thanks.
+2	line	Player	Ok, thanks.
+2	action	end
+0	section	If the player is wearing a tribal mask
+1	option	Dialogue 1
+2	line	Safta Doc	Ahhhhhhhh - Get away from me you beast!
+2	line	Player	What's the problem....oh, I'm wearing this big scary mask! I'd better take it off before I start talking to the natives.
+2	action	end
+1	option	Dialogue 2
+2	line	Safta Doc	Waahhhhh! - It's da evil broodoo beast come ta eat my very soul!
+2	action	above
+1	option	Dialogue 3
+2	line	Safta Doc	Ahhhhhhhh - It's a monster!
+2	action	above
+1	option	Dialogue 4
+2	line	Safta Doc	Ahhhhhhhh!!
+2	action	above

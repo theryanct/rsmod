@@ -1,0 +1,95 @@
+# Generated from the cache obj dump by tools/skills/decant_to_tsv.py - do not edit.
+# family <name> <container> <dose1> <dose2> <dose3> <dose4> (- = no such dose)
+family	Agility mix	vial_empty	brutal_1dose1agility	brutal_2dose1agility	-	-
+family	Agility potion	vial_empty	1dose1agility	2dose1agility	3dose1agility	4dose1agility
+family	Ancient brew	vial_empty	1doseancientbrew	2doseancientbrew	3doseancientbrew	4doseancientbrew
+family	Ancient mix	vial_empty	brutal_1doseancientbrew	brutal_2doseancientbrew	-	-
+family	Anti-poison supermix	vial_empty	brutal_1dose2antipoison	brutal_2dose2antipoison	-	-
+family	Anti-venom	vial_empty	antivenom1	antivenom2	antivenom3	antivenom4
+family	Anti-venom+	vial_empty	antivenom+1	antivenom+2	antivenom+3	antivenom+4
+family	Antidote+	vial_empty	antidote+1	antidote+2	antidote+3	antidote+4
+family	Antidote+ mix	vial_empty	brutal_antidote+1	brutal_antidote+2	-	-
+family	Antidote++	vial_empty	antidote++1	antidote++2	antidote++3	antidote++4
+family	Antifire mix	vial_empty	brutal_1dose1antidragon	brutal_2dose1antidragon	-	-
+family	Antifire potion	vial_empty	1dose1antidragon	2dose1antidragon	3dose1antidragon	4dose1antidragon
+family	Antipoison	vial_empty	1doseantipoison	2doseantipoison	3doseantipoison	4doseantipoison
+family	Antipoison mix	vial_empty	brutal_1doseantipoison	brutal_2doseantipoison	-	-
+family	Armadyl brew	vial_empty	1dosearmadylbrew	2dosearmadylbrew	3dosearmadylbrew	4dosearmadylbrew
+family	Attack mix	vial_empty	brutal_1dose1attack	brutal_2dose1attack	-	-
+family	Attack potion	vial_empty	1dose1attack	2dose1attack	3dose1attack	4dose1attack
+family	Bastion potion	vial_empty	1dosebastion	2dosebastion	3dosebastion	4dosebastion
+family	Battlemage potion	vial_empty	1dosebattlemage	2dosebattlemage	3dosebattlemage	4dosebattlemage
+family	Black warlock mix	vial_empty	hunter_mix_warlock_1dose	hunter_mix_warlock_2dose	-	-
+family	Blighted overload	vial_empty	deadman1doseoverload	deadman2doseoverload	deadman3doseoverload	deadman4doseoverload
+family	Combat mix	vial_empty	brutal_1dosecombat	brutal_2dosecombat	-	-
+family	Combat potion	vial_empty	1dosecombat	2dosecombat	3dosecombat	4dosecombat
+family	Defence mix	vial_empty	brutal_1dose1defense	brutal_2dose1defense	-	-
+family	Defence potion	vial_empty	1dose1defense	2dose1defense	3dose1defense	4dose1defense
+family	Divine bastion potion	vial_empty	1dosedivinebastion	2dosedivinebastion	3dosedivinebastion	4dosedivinebastion
+family	Divine battlemage potion	vial_empty	1dosedivinebattlemage	2dosedivinebattlemage	3dosedivinebattlemage	4dosedivinebattlemage
+family	Divine magic potion	vial_empty	1dosedivinemagic	2dosedivinemagic	3dosedivinemagic	4dosedivinemagic
+family	Divine ranging potion	vial_empty	1dosedivinerange	2dosedivinerange	3dosedivinerange	4dosedivinerange
+family	Divine super attack potion	vial_empty	1dosedivineattack	2dosedivineattack	3dosedivineattack	4dosedivineattack
+family	Divine super combat potion	vial_empty	1dosedivinecombat	2dosedivinecombat	3dosedivinecombat	4dosedivinecombat
+family	Divine super defence potion	vial_empty	1dosedivinedefence	2dosedivinedefence	3dosedivinedefence	4dosedivinedefence
+family	Divine super strength potion	vial_empty	1dosedivinestrength	2dosedivinestrength	3dosedivinestrength	4dosedivinestrength
+family	Energy mix	vial_empty	brutal_1dose1energy	brutal_2dose1energy	-	-
+family	Energy potion	vial_empty	1dose1energy	2dose1energy	3dose1energy	4dose1energy
+family	Extended anti-venom+	vial_empty	extended_antivenom+1	extended_antivenom+2	extended_antivenom+3	extended_antivenom+4
+family	Extended antifire	vial_empty	1dose2antidragon	2dose2antidragon	3dose2antidragon	4dose2antidragon
+family	Extended antifire mix	vial_empty	brutal_1dose2antidragon	brutal_2dose2antidragon	-	-
+family	Extended stamina potion	vial_empty	1dose2stamina	2dose2stamina	3dose2stamina	4dose2stamina
+family	Extended super antifire	vial_empty	1dose4antidragon	2dose4antidragon	3dose4antidragon	4dose4antidragon
+family	Extended super antifire mix	vial_empty	brutal_1dose4antidragon	brutal_2dose4antidragon	-	-
+family	Extreme energy potion	vial_empty	1dose3energy	2dose3energy	3dose3energy	4dose3energy
+family	Fishing mix	vial_empty	brutal_1dosefisherspotion	brutal_2dosefisherspotion	-	-
+family	Fishing potion	vial_empty	1dosefisherspotion	2dosefisherspotion	3dosefisherspotion	4dosefisherspotion
+family	Forgotten brew	vial_empty	1doseforgottenbrew	2doseforgottenbrew	3doseforgottenbrew	4doseforgottenbrew
+family	Goading potion	vial_empty	1dosegoading	2dosegoading	3dosegoading	4dosegoading
+family	Guthix rest	cup_empty	cup_guthix_rest_1	cup_guthix_rest_2	cup_guthix_rest_3	cup_guthix_rest_4
+family	Hunter potion	vial_empty	1dosehunting	2dosehunting	3dosehunting	4dosehunting
+family	Hunting mix	vial_empty	brutal_1dose1hunting	brutal_2dose1hunting	-	-
+family	Magic essence mix	vial_empty	brutal_1dosemagicess	brutal_2dosemagicess	-	-
+family	Magic mix	vial_empty	brutal_1dose1magic	brutal_2dose1magic	-	-
+family	Magic potion	vial_empty	1dose1magic	2dose1magic	3dose1magic	4dose1magic
+family	Menaphite remedy	vial_empty	1dosestatrenewal	2dosestatrenewal	3dosestatrenewal	4dosestatrenewal
+family	Moonlight moth mix	vial_empty	hunter_mix_moonmoth_1dose	hunter_mix_moonmoth_2dose	-	-
+family	Olive oil	vial_empty	oliveoil1	oliveoil2	oliveoil3	oliveoil4
+family	Prayer mix	vial_empty	brutal_1doseprayerrestore	brutal_2doseprayerrestore	-	-
+family	Prayer potion	vial_empty	1doseprayerrestore	2doseprayerrestore	3doseprayerrestore	4doseprayerrestore
+family	Prayer regeneration potion	vial_empty	1dose1prayer_regeneration	2dose1prayer_regeneration	3dose1prayer_regeneration	4dose1prayer_regeneration
+family	Ranging mix	vial_empty	brutal_1doserangerspotion	brutal_2doserangerspotion	-	-
+family	Ranging potion	vial_empty	1doserangerspotion	2doserangerspotion	3doserangerspotion	4doserangerspotion
+family	Relicym's balm	vial_empty	relicyms_balm1	relicyms_balm2	relicyms_balm3	relicyms_balm4
+family	Relicym's mix	vial_empty	brutal_relicyms_balm1	brutal_relicyms_balm2	-	-
+family	Restore mix	vial_empty	brutal_1dosestatrestore	brutal_2dosestatrestore	-	-
+family	Restore potion	vial_empty	1dosestatrestore	2dosestatrestore	3dosestatrestore	4dosestatrestore
+family	Ruby harvest mix	vial_empty	hunter_mix_ruby_1dose	hunter_mix_ruby_2dose	-	-
+family	Sacred oil	vial_empty	sacred_oil1	sacred_oil2	sacred_oil3	sacred_oil4
+family	Sanfew serum	vial_empty	sanfew_salve_1_dose	sanfew_salve_2_dose	sanfew_salve_3_dose	sanfew_salve_4_dose
+family	Sapphire glacialis mix	vial_empty	hunter_mix_glacialis_1dose	hunter_mix_glacialis_2dose	-	-
+family	Saradomin brew	vial_empty	1dosepotionofsaradomin	2dosepotionofsaradomin	3dosepotionofsaradomin	4dosepotionofsaradomin
+family	Snowy knight mix	vial_empty	hunter_mix_snowy_1dose	hunter_mix_snowy_2dose	-	-
+family	Stamina mix	vial_empty	brutal_1dosestamina	brutal_2dosestamina	-	-
+family	Stamina potion	vial_empty	1dosestamina	2dosestamina	3dosestamina	4dosestamina
+family	Strength mix	vial_empty	brutal_1dose1strength	brutal_2dose1strength	-	-
+family	Strength potion	vial_empty	1dose1strength	2dose1strength	3dose1strength	strength4
+family	Sunlight moth mix	vial_empty	hunter_mix_sunmoth_1dose	hunter_mix_sunmoth_2dose	-	-
+family	Super antifire mix	vial_empty	brutal_1dose3antidragon	brutal_2dose3antidragon	-	-
+family	Super antifire potion	vial_empty	1dose3antidragon	2dose3antidragon	3dose3antidragon	4dose3antidragon
+family	Super attack	vial_empty	1dose2attack	2dose2attack	3dose2attack	4dose2attack
+family	Super combat potion	vial_empty	1dose2combat	2dose2combat	3dose2combat	4dose2combat
+family	Super def. mix	vial_empty	brutal_1dose2defense	brutal_2dose2defense	-	-
+family	Super defence	vial_empty	1dose2defense	2dose2defense	3dose2defense	4dose2defense
+family	Super energy	vial_empty	1dose2energy	2dose2energy	3dose2energy	4dose2energy
+family	Super energy mix	vial_empty	brutal_1dose2energy	brutal_2dose2energy	-	-
+family	Super fishing potion	vial_empty	1dose2fisherspotion	2dose2fisherspotion	3dose2fisherspotion	4dose2fisherspotion
+family	Super hunter potion	vial_empty	1dose2hunting	2dose2hunting	3dose2hunting	4dose2hunting
+family	Super restore	vial_empty	1dose2restore	2dose2restore	3dose2restore	4dose2restore
+family	Super restore mix	vial_empty	brutal_1dose2restore	brutal_2dose2restore	-	-
+family	Super str. mix	vial_empty	brutal_1dose2strength	brutal_2dose2strength	-	-
+family	Super strength	vial_empty	1dose2strength	2dose2strength	3dose2strength	4dose2strength
+family	Superantipoison	vial_empty	1dose2antipoison	2dose2antipoison	3dose2antipoison	4dose2antipoison
+family	Superattack mix	vial_empty	brutal_1dose2attack	brutal_2dose2attack	-	-
+family	Zamorak brew	vial_empty	1dosepotionofzamorak	2dosepotionofzamorak	3dosepotionofzamorak	4dosepotionofzamorak
+family	Zamorak mix	vial_empty	brutal_1dosepotionofzamorak	brutal_2dosepotionofzamorak	-	-

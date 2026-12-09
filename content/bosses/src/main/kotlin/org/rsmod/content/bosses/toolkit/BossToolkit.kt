@@ -1,0 +1,497 @@
+package org.rsmod.content.bosses.toolkit
+
+import jakarta.inject.Inject
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.NpcDropReach
+import org.rsmod.api.death.NpcDropRolls
+import org.rsmod.api.death.NpcDropsEvent
+import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.player.features.bossAutoPrayer
+import org.rsmod.api.player.features.bossDifficulty
+import org.rsmod.api.player.features.bossDropMultiplier
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcHit
+import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.interfaces.prayer.tab.PrayerRepository
+import org.rsmod.content.interfaces.prayer.tab.configs.PrayerTabQueues
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * One boss. [npcs] are internal names (every form the boss takes); [kcName] is its key in the
+ * collection log's kill counts (the npc name, lower case); [protect] is the protection prayer the
+ * auto-prayer turns on against it; [tip] is shown once, the first time the player fights it.
+ * [index] is the boss's tips bit (`boss_tips_seen`, then `boss_tips_seen_2` from 32): append only.
+ */
+public class BossDef(
+    public val index: Int,
+    public val display: String,
+    public val kcName: String,
+    public val npcs: List<String>,
+    public val protect: HitType,
+    public val tip: List<String>,
+    /** False for kills that are not the boss's KC (Barrows brothers: the KC is chests). */
+    public val kcMessage: Boolean = true,
+)
+
+/**
+ * Per-boss hit hooks. The toolkit owns each boss npc's single onNpcHit registration (the event bus
+ * fails boot on a second one at the same tier); a boss script adds its mechanics here, keyed by
+ * npc internal name. Re-registering replaces (scripts start once per boot, tests reboot).
+ */
+public object BossHitHooks {
+    private val hooks = HashMap<String, LinkedHashMap<String, NpcHitEvents.Impact.() -> Unit>>()
+
+    /** Adds [owner]'s hook on boss npc [npc]; re-registering the same owner replaces it. */
+    public fun register(npc: String, owner: String, hook: NpcHitEvents.Impact.() -> Unit) {
+        hooks.getOrPut(npc) { LinkedHashMap() }[owner] = hook
+    }
+
+    public operator fun get(npc: String): Collection<NpcHitEvents.Impact.() -> Unit> =
+        hooks[npc]?.values.orEmpty()
+}
+
+/** Every built boss. Append only ([BossDef.index] is saved). */
+public object Bosses {
+    public val all: List<BossDef> =
+        listOf(
+            BossDef(
+                index = 0,
+                display = "Giant Mole",
+                kcName = "giant mole",
+                npcs = listOf("mole_giant"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "The Giant Mole only fights in melee: Protect from Melee blocks all of it.",
+                        "Below half health she may burrow away; follow her through the lair.",
+                        "Keep a light source lit: her dirt can put out candles and torches.",
+                    ),
+            ),
+            BossDef(
+                index = 1,
+                display = "Brutus",
+                kcName = "brutus",
+                npcs = listOf("cowboss"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Brutus only melees: Protect from Melee blocks his basic attack, not his specials.",
+                        "*growls*: step out of his charge line. *snorts*: step back one tile.",
+                        "He alternates his two specials every four to five attacks.",
+                    ),
+            ),
+            BossDef(
+                index = 2,
+                display = "King Black Dragon",
+                kcName = "king black dragon",
+                npcs = listOf("king_dragon"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Protect from Melee stops his bite; his breath is dragonfire, not magic.",
+                        "Anti-dragon shield + antifire blocks his fiery breath; his toxic, icy and shocking breaths still hit up to 10.",
+                        "Shocking breath lowers your combat stats by 2; toxic breath can poison you.",
+                    ),
+            ),
+            BossDef(
+                index = 3,
+                display = "Ahrim the Blighted",
+                kcName = "ahrim the blighted",
+                npcs = listOf("barrows_ahrim"),
+                protect = HitType.Magic,
+                tip = listOf("Protect from Magic stops his spells, not the Strength drain his set effect can still apply."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 4,
+                display = "Dharok the Wretched",
+                kcName = "dharok the wretched",
+                npcs = listOf("barrows_dharok"),
+                protect = HitType.Melee,
+                tip = listOf("Keep Protect from Melee on: at low health he hits up to 57."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 5,
+                display = "Guthan the Infested",
+                kcName = "guthan the infested",
+                npcs = listOf("barrows_guthan"),
+                protect = HitType.Melee,
+                tip = listOf("Protect from Melee also stops his healing."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 6,
+                display = "Karil the Tainted",
+                kcName = "karil the tainted",
+                npcs = listOf("barrows_karil"),
+                protect = HitType.Ranged,
+                tip = listOf("Protect from Missiles blocks his bolts, not the Agility drain."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 7,
+                display = "Torag the Corrupted",
+                kcName = "torag the corrupted",
+                npcs = listOf("barrows_torag"),
+                protect = HitType.Melee,
+                tip = listOf("Protect from Melee blocks his hammers, not his run-energy drain."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 8,
+                display = "Verac the Defiled",
+                kcName = "verac the defiled",
+                npcs = listOf("barrows_verac"),
+                protect = HitType.Melee,
+                tip = listOf("His set effect hits through Protect from Melee (up to 15): keep it on anyway."),
+                kcMessage = false,
+            ),
+            BossDef(
+                index = 9,
+                display = "Obor",
+                kcName = "obor",
+                npcs = listOf("hillgiant_boss"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Obor melees when you stand next to him and throws from range; Protect from Missiles halves his throws.",
+                        "His melee can knock you back a tile.",
+                        "He is weak to magic: snare him and keep your distance.",
+                    ),
+            ),
+            BossDef(
+                index = 10,
+                display = "Bryophyta",
+                kcName = "bryophyta",
+                npcs = listOf("gb_mossgiant"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Bryophyta never moves: out of her reach she only casts magic, which Protect from Magic blocks.",
+                        "Below three quarters health she can summon three growthlings: she takes no damage until they die.",
+                        "Growthlings only die to an axe or secateurs; the log pile in her lair gives a bronze axe.",
+                    ),
+            ),
+            BossDef(
+                index = 11,
+                display = "Kalphite Queen",
+                kcName = "kalphite queen",
+                npcs = listOf("kalphite_queen", "kalphite_flyingqueen"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "The Kalphite Queen fights in two forms: when the first dies, she rises again at full health.",
+                        "The crawling form resists magic and ranged; the airborne form resists melee.",
+                        "Her ranged spines drain a prayer point each hit; Protect from Magic is the usual choice.",
+                        "Use a rope on each tunnel entrance once and it stays tied.",
+                    ),
+            ),
+            BossDef(
+                index = 12,
+                display = "Sarachnis",
+                kcName = "sarachnis",
+                npcs = listOf("sarachnis"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Sarachnis melees when you are next to her and shoots from range otherwise; her hits heal her.",
+                        "Every fourth attack is a sticky web: you are bound for 6 ticks unless you wear aranea boots.",
+                        "At 66% and 33% health she summons a melee spawn (west) and a magic spawn (east).",
+                    ),
+            ),
+            BossDef(
+                index = 13,
+                display = "Dagannoth Rex",
+                kcName = "dagannoth rex",
+                npcs = listOf("dagcave_melee_boss"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Rex fights with melee only: Protect from Melee blocks him.",
+                        "He has very high defence against everything but magic.",
+                    ),
+            ),
+            BossDef(
+                index = 14,
+                display = "Dagannoth Prime",
+                kcName = "dagannoth prime",
+                npcs = listOf("dagcave_magic_boss"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Prime fights with magic only: Protect from Magic blocks him.",
+                        "He has very high defence against everything but ranged.",
+                    ),
+            ),
+            BossDef(
+                index = 15,
+                display = "Dagannoth Supreme",
+                kcName = "dagannoth supreme",
+                npcs = listOf("dagcave_ranged_boss"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Supreme fights with ranged only: Protect from Missiles blocks him.",
+                        "He has very high defence against everything but melee.",
+                    ),
+            ),
+            // 16-29: the draft specs (16-21) and world's Wilderness bosses (22-29), by agreement.
+            BossDef(
+                index = 22,
+                display = "Chaos Elemental",
+                kcName = "chaos elemental",
+                npcs = listOf("chaoselemental"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Its Discord attack hits with Magic, Ranged or Melee at random: no one protection prayer stops it.",
+                        "Madness unequips your gear into empty inventory slots; a full inventory blocks it.",
+                        "Confusion teleports you a few tiles away from it.",
+                    ),
+            ),
+            BossDef(
+                index = 23,
+                display = "Chaos Fanatic",
+                kcName = "chaos fanatic",
+                npcs = listOf("chaos_fanatic"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Protect from Magic stops his red spell; ranged is his weakness.",
+                        "His green disarm spell unequips your weapon unless your inventory is full.",
+                        "Step off your tile when he throws three green orbs: they explode where they land.",
+                    ),
+            ),
+            BossDef(
+                index = 24,
+                display = "Crazy archaeologist",
+                kcName = "crazy archaeologist",
+                npcs = listOf("crazy_archaeologist"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Protect from Missiles stops his thrown books; stay out of melee range or he punches too.",
+                        "When he shouts \"Rain of knowledge!\", step off your tile: three books blast where they land.",
+                    ),
+            ),
+            BossDef(
+                index = 25,
+                display = "Scorpia",
+                kcName = "scorpia",
+                npcs = listOf("scorpia"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "She only uses melee, and her sting poisons hard: bring antipoison.",
+                        "Below half health two guardians heal her from within 3 tiles: kill them, or lure her away.",
+                    ),
+            ),
+            BossDef(
+                index = 26,
+                display = "Vet'ion",
+                kcName = "vet'ion",
+                npcs = listOf("vetion", "vetion_2"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Every attack he makes is area damage: watch for glowing tiles and step off them.",
+                        "Next to him he bashes with his shield; at half health his hellhounds make him immune until they die.",
+                        "Beaten once, he rises enraged at full health and attacks faster.",
+                    ),
+            ),
+            BossDef(
+                index = 27,
+                display = "Calvar'ion",
+                kcName = "calvar'ion",
+                npcs = listOf("vetion_single", "vetion_2_single"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Every attack he makes is area damage: watch for glowing tiles and step off them.",
+                        "Next to him he bashes with his shield; at half health his hellhounds make him immune until they die.",
+                        "Beaten once, he rises enraged at full health and attacks faster.",
+                    ),
+            ),
+            BossDef(
+                index = 30,
+                display = "Callisto",
+                kcName = "callisto",
+                npcs = listOf("callisto"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Callisto's melee hits through Protect from Melee for about half: keep your distance and range him.",
+                        "Pray Protect from Magic against his slow white orb, or it knocks you back and stuns you.",
+                        "At 66% and 33% health he roars and scatters bear traps: don't step on them.",
+                    ),
+            ),
+            BossDef(
+                index = 31,
+                display = "Artio",
+                kcName = "artio",
+                npcs = listOf("callisto_singles"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Artio is a smaller Callisto: Protect from Melee only halves her swipe, so fight from range.",
+                        "Pray Protect from Magic against the slow white orb, or it knocks you back and stuns you.",
+                        "At 66% and 33% health she roars and scatters bear traps: don't step on them.",
+                    ),
+            ),
+            // 32+: the tips bit lives in boss_tips_seen_2 (index / 32 picks the varp).
+            BossDef(
+                index = 32,
+                display = "Venenatis",
+                kcName = "venenatis",
+                npcs = listOf("venenatis"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Venenatis fires 8 ranged then 8 magic attacks: switch protection prayers and fight from range.",
+                        "Kill her spiderlings at once: while they live her attacks pierce your prayer.",
+                        "Step out of the sticky web: it drains your prayer and run energy.",
+                    ),
+            ),
+            BossDef(
+                index = 33,
+                display = "Spindel",
+                kcName = "spindel",
+                npcs = listOf("venenatis_singles"),
+                protect = HitType.Ranged,
+                tip =
+                    listOf(
+                        "Spindel is a smaller Venenatis: 8 ranged then 8 magic attacks, so switch protection prayers.",
+                        "Kill her spiderlings at once: while they live her attacks pierce your prayer.",
+                        "Step out of the sticky web: it drains your prayer and run energy.",
+                    ),
+            ),
+            BossDef(
+                index = 34,
+                display = "Skotizo",
+                kcName = "skotizo",
+                npcs = listOf("cata_boss"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Skotizo melees in reach and casts magic from range: Protect from Magic away from him.",
+                        "Awakened altars on the four walls shield him (25% each); a charged Arclight disables one in a hit.",
+                        "Below a third of his health he raises three demon spawns.",
+                    ),
+            ),
+        )
+}
+
+/**
+ * The boss toolkit (Ryan): difficulty (Normal = exact Wiki stats; Story/Hard scale the damage
+ * bosses deal), auto protection prayer (default ON; drains prayer points as usual), a first-time
+ * tip, the kill-count message, and the boss drop multiplier (default 1x: extra rolls of the boss's
+ * Wiki drop table). Pets are rolled by content/other/pets (with its own dupe handling).
+ *
+ * The auto-prayer turns on when the player's hits land on the boss (the bosses built so far never
+ * attack first), through the prayer tab's own toggle queue, so requirements, drain and the overhead
+ * icon are the normal ones.
+ */
+public class BossToolkitScript
+@Inject
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val npcList: NpcList,
+    private val players: PlayerList,
+    private val prayers: PrayerRepository,
+) : PluginScript() {
+    private val byNpc = HashMap<Int, BossDef>()
+
+    override fun ScriptContext.startup() {
+        val types = npcTypes.values.associateBy { it.internalName }
+        for (boss in Bosses.all) {
+            for (name in boss.npcs) {
+                val type = checkNotNull(types[name]) { "Boss ${boss.display}: no npc '$name'" }
+                byNpc[type.id] = boss
+                onNpcHit(type) {
+                    if (!BossArenas.isBoss(npc)) return@onNpcHit
+                    if (hit.isFromPlayer) {
+                        hit.resolvePlayerSource(players)?.let { fighting(it, boss) }
+                    }
+                    for (hook in BossHitHooks[name]) hook()
+                }
+            }
+        }
+        onEvent<NpcDropsEvent> { bossOf(npc)?.takeIf { it.kcMessage }?.let { killCount(hero, it) } }
+        NpcDropRolls.register { npc, hero -> if (bossOf(npc) != null) hero.bossDropMultiplier else 1 }
+        NpcDropReach.register { npc -> bossOf(npc) != null }
+        PlayerHitModifiers.register { target ->
+            if (!isFromNpc) return@register
+            val slot = sourceSlot ?: return@register
+            val source = npcList[slot] ?: return@register
+            if (bossOf(source) == null) return@register
+            val percent = target.bossDifficulty.damagePercent
+            if (percent != 100) {
+                damage = damage * percent / 100
+            }
+        }
+    }
+
+    private fun bossOf(npc: Npc): BossDef? =
+        (byNpc[npc.id] ?: byNpc[npc.visType.id])?.takeIf { BossArenas.isBoss(npc) }
+
+    private fun fighting(player: Player, boss: BossDef) {
+        firstTimeTip(player, boss)
+        autoPrayer(player, boss)
+    }
+
+    private fun firstTimeTip(player: Player, boss: BossDef) {
+        // 32 bits per varp: index / 32 picks the varp, index % 32 the bit (an Int shl wraps at 32).
+        val varp = BossVarps.tips_seen.getOrNull(boss.index / 32) ?: return
+        val seen = player.vars[varp]
+        val bit = 1 shl (boss.index % 32)
+        if (seen and bit != 0) return
+        VarPlayerIntMapSetter.set(player, varp, seen or bit)
+        player.mes("<col=ef1020>${boss.display} tip:</col>")
+        for (line in boss.tip) player.mes(line)
+    }
+
+    private fun autoPrayer(player: Player, boss: BossDef) {
+        if (!player.bossAutoPrayer || player.prayerLvl <= 0) return
+        val varbit = protectVarbit(boss.protect) ?: return
+        if (player.vars[varbit] != 0) return
+        val prayer = prayers.prayerList.firstOrNull { it.enabled.isType(varbit) } ?: return
+        if (!prayer.hasAllRequirements(player)) return
+        player.strongQueue(PrayerTabQueues.toggle, 1, args = prayer)
+    }
+
+    private fun protectVarbit(type: HitType): VarBitType? =
+        when (type) {
+            HitType.Melee -> varbits.protect_from_melee
+            HitType.Ranged -> varbits.protect_from_missiles
+            HitType.Magic -> varbits.protect_from_magic
+            HitType.Typeless -> null
+        }
+
+    private fun killCount(player: Player, boss: BossDef) {
+        // The collection log counts the kill on NpcKilledEvent, published before the drops.
+        val count = player.collectionLog.kills[boss.kcName] ?: return
+        player.mes("Your ${boss.display} kill count is: <col=ef1020>$count</col>.")
+    }
+
+}
+
+internal object BossVarps : VarpReferences() {
+    /**
+     * Custom varps, one bit per [BossDef.index] whose tip was shown: boss_tips_seen (65814) holds
+     * 0-31, boss_tips_seen_2 (65817, given by world) 32-63.
+     */
+    val tips_seen = listOf(find("boss_tips_seen"), find("boss_tips_seen_2"))
+}

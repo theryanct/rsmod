@@ -102,6 +102,48 @@ constructor(
         return createPlayer(metadata)
     }
 
+    /**
+     * Loads [loginName] from [copy], a COPY of a server's game.db (bot `login mirror`), through the
+     * same repository + pipelines as [load]. The copy's character row is moved to this test realm
+     * first (the repository selects by realm), so the copy is written to: never pass a live save.
+     * Callers must check the path (BotSession refuses anything outside its own directory).
+     */
+    public fun loadMirror(copy: Path, loginName: String): Player {
+        val path = copy.toAbsolutePath().toString().replace('\\', '/')
+        val config = DatabaseConfig("jdbc:sqlite:", path, null, null)
+        FlywayMigration(config).migrate()
+        val mirror = SqliteDatabase()
+        mirror.connect(SqliteConnection(config))
+        try {
+            val metadata =
+                runBlocking {
+                    mirror.withTransaction { connection ->
+                        connection.insertRealmRow()
+                        val move =
+                            connection.prepareStatement(
+                                "UPDATE characters SET realm_id = ? WHERE account_id = " +
+                                    "(SELECT id FROM accounts WHERE lower(login_username) = ?)"
+                            )
+                        move.use {
+                            it.setInt(1, realm.config.id)
+                            it.setString(2, loginName.lowercase())
+                            it.executeUpdate()
+                        }
+                        val list =
+                            repository.selectAndCreateMetadataList(connection, loginName)
+                                ?: error("No character row for login '$loginName' in $copy.")
+                        for (pipeline in pipelines) {
+                            pipeline.append(connection, list)
+                        }
+                        list
+                    }
+                }
+            return createPlayer(metadata)
+        } finally {
+            runCatching { mirror.close() }
+        }
+    }
+
     private fun createPlayer(metadata: CharacterMetadataList): Player {
         val player = Player()
         for (transform in metadata) {

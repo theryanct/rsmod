@@ -1,0 +1,312 @@
+# Ryan's bank (2026-12-07, 311 slots, save order), cache fields only: name wearpos stackable iops tradeable level internal category
+Silver sickle (b)	3	0	Wield,Cast Bloom	0	0	silver_sickle_blessed	21
+Mystic air staff	3	0	Wield	1	0	mystic_air_staff	1
+Mystic earth staff	3	0	Wield	1	0	mystic_earth_staff	1
+Mystic fire staff	3	0	Wield	1	0	mystic_fire_staff	1
+Mystic water staff	3	0	Wield	1	0	mystic_water_staff	1
+Adamant platebody	4	0	Wear	1	0	adamant_platebody	7
+Adamant kiteshield	5	0	Wear	1	0	adamant_kiteshield	18
+Rune full helm	0	0	Wear	1	40	rune_full_helm	2
+Rune platelegs	7	0	Wear	1	40	rune_platelegs	8
+Rune plateskirt	7	0	Wear	1	40	rune_plateskirt	8
+Rune kiteshield	5	0	Wear	1	40	rune_kiteshield	18
+Rune battleaxe	3	0	Wield	1	0	rune_battleaxe	35
+Rune longsword	3	0	Wield	1	0	rune_longsword	21
+Rune spear	3	0	Wield	1	0	rune_spear	36
+Rune 2h sword	3	0	Wield	1	40	rune_2h_sword	61
+Splitbark body	4	0	Wear	1	0	splitbark_body	7
+Splitbark legs	7	0	Wear	1	0	splitbark_legs	8
+Dragon med helm	0	0	Wear	1	60	dragon_med_helm	2
+Dragon platelegs	7	0	Wear	1	60	dragon_platelegs	8
+Dragon plateskirt	7	0	Wear	1	60	dragon_plateskirt	8
+Dragon 2h sword	3	0	Wield	1	60	dragon_2h_sword	61
+Dragon dagger	3	0	Wield	1	60	dragon_dagger	25
+Dragon scimitar	3	0	Wield	1	60	dragon_scimitar	21
+Dragon hunter wand	3	0	Wield	1	65	dragonhunter_wand	1
+Angler hat	0	0	Wear	0	0	trawler_reward_hat	-1
+Chef's hat	0	0	Wear	1	0	chefs_hat	-1
+Earmuffs	0	0	Wear	1	0	slayer_earmuffs	-1
+Earth tiara	0	0	Wear	1	0	tiara_earth	1611
+Facemask	0	0	Wear	1	0	slayer_facemask	-1
+Gas mask	0	0	Wear	0	0	gasmask	-1
+Hard hat	0	0	Wear,Destroy	0	0	tol_player_construction_hardhat	-1
+Khazard helmet	0	0	Wear	0	0	khazard_helmet	2
+Mind tiara	0	0	Wear	1	0	tiara_mind	1611
+Nose peg	0	0	Wear	1	0	slayer_nosepeg	-1
+Prospector helmet	0	0	Wear	0	0	motherlode_reward_hat	2
+Reinforced goggles	0	0	Wear,Destroy	0	0	slayer_reinforced_goggles	-1
+Water tiara	0	0	Wear	1	0	tiara_water	1611
+Tiara	0	0	Wear	1	23	tiara	-1
+Void mage helm	0	0	Wear	0	42	game_pest_mage_helm	2
+Void melee helm	0	0	Wear	0	42	game_pest_melee_helm	2
+Void ranger helm	0	0	Wear	0	42	game_pest_archer_helm	2
+Construct. hood	0	0	Wear	0	0	skillcape_construction_hood	-1
+Prayer hood	0	0	Wear	0	0	skillcape_prayer_hood	-1
+Angler top	4	0	Wear	0	0	trawler_reward_top	-1
+Builder's shirt	4	0	Wear,Destroy	0	0	tol_player_construction_shirt	-1
+Goblin mail	4	0	Wear	1	0	goblin_armour	528
+Khazard armour	4	0	Wear	0	0	khazard_platemail	7
+Medical gown	4	0	Wear	0	0	doctor_gown	-1
+Monk's robe top	4	0	Wear	1	0	monkrobetop	-1
+Plague jacket	4	0	Wear	0	0	plague_jacket	-1
+Priest gown	4	0	Wear	1	0	priest_gown	-1
+Prospector jacket	4	0	Wear	0	0	motherlode_reward_top	-1
+Varrock armour 1	4	0	Wear	0	0	varrock_armour_easy	7
+Elite void top	4	0	Wear	0	42	elite_void_knight_top	7
+Void knight top	4	0	Wear	0	42	pest_void_knight_top	7
+Angler waders	7	0	Wear	0	0	trawler_reward_legs	-1
+Blue skirt	7	0	Wear	1	0	blue_skirt	-1
+Builder's trousers	7	0	Wear,Destroy	0	0	tol_player_construction_trousers	-1
+Monk's robe	7	0	Wear	1	0	monkrobebottom	-1
+Plague trousers	7	0	Wear	0	0	plague_trousers	-1
+Priest gown	7	0	Wear	1	0	priest_robe	-1
+Prospector legs	7	0	Wear	0	0	motherlode_reward_legs	-1
+Elite void robe	7	0	Wear	0	42	elite_void_knight_robes	8
+Void knight robe	7	0	Wear	0	42	pest_void_knight_robes	8
+Karamja gloves 1	9	0	Wear	0	0	atjun_gloves_easy	16
+Void knight gloves	9	0	Wear	0	42	pest_void_knight_gloves	0
+Tormented bracelet	9	0	Wear	1	75	zenyte_bracelet_enchanted	-1
+Confliction gauntlets	9	0	Wear,Inspect	1	90	confliction_gauntlets	10
+Angler boots	10	0	Wear	0	0	trawler_reward_boots	-1
+Builder's boots	10	0	Wear,Destroy	0	0	tol_player_construction_boots	-1
+Cow slippers	10	0	Wear,Swap	1	0	cow_slippers	2406
+Prospector boots	10	0	Wear	0	0	motherlode_reward_boots	-1
+Anti-dragon shield	5	0	Wear	1	0	antidragonbreathshield	18
+Falador shield 1	5	0	Wear,Recharge-prayer,Check	0	0	falador_shield_easy	18
+Kharedst's memoirs	5	0	Reminisce,Wield,Read,Check,Destroy	0	0	veos_kharedsts_memoirs	-1
+Mooleta	5	0	Wield	0	0	mooleta	494
+Mage's book	5	0	Wield	1	60	magictraining_bookofmagic	10
+Ancient wyvern shield	5	0	Wield,Inspect	1	75	wyvern_shield_uncharged	18
+Arcane spirit shield	5	0	Wield	1	75	arcane	18
+Dragonfire shield	5	0	Wield,Inspect	1	75	dragonfire_shield_uncharged	18
+Dragonfire ward	5	0	Wield,Inspect	1	75	dragonfire_ward_uncharged	18
+Elidinis' ward	5	0	Wield	1	80	elidinis_ward	18
+Battlestaff	3	0	Wield	1	0	battlestaff	1
+Cattleprod	3	0	Equip	0	0	cattleprod	25
+Excalibur	3	0	Wield	0	0	excalibur	21
+Insect net	3	0	Wield,Check totals	1	0	hunting_butterfly_net	36
+Noose wand	3	0	Wield	1	0	noose_wand	36
+Pharaoh's sceptre (uncharged)	3	0	Wield,Check	1	0	pharaohs_sceptre	92
+Silverlight	3	0	Wield	0	0	silverlight	21
+Teasing stick	3	0		1	0	hunting_teasing_stick	66
+Wolfbane	3	0	Wield	0	0	dagger_wolfbane	25
+Shortbow	3	0	Wield	1	1	shortbow	64
+Void knight mace	3	0	Wield	0	42	pest_void_knight_mace	1
+Kodai wand	3	0	Wield	1	80	kodai_wand	1
+Ardougne cloak 1	1	0	Wear,Monastery Teleport	0	0	ardy_cape_easy	27
+Imbued Saradomin cape	1	0	Wear	0	75	ma2_saradomin_cape	-1
+Construct. cape(t)	1	0	Wear,Teleport,Tele to POH	0	0	skillcape_construction_trimmed	27
+Prayer cape(t)	1	0	Wear	0	0	skillcape_prayer_trimmed	27
+Amulet of accuracy	2	0	Wear	1	0	amulet_of_accuracy	-1
+Amulet of power	2	0	Wear	1	0	amulet_of_power	-1
+Cowbell amulet	2	0	Teleport,Wear,Ring,Check,Uncharge	0	0	cowbell_amulet	-1
+Ghostspeak amulet	2	0	Wear	0	0	amulet_of_ghostspeak	-1
+Gnome amulet	2	0	Wear	0	0	gnome_amulet	-1
+Void seal(8)	2	0	Wear,Rub	0	0	pest_seal_8	713
+Explorer's ring 1	12	0	Wear,Check,Energy,Alchemy	0	0	lumbridge_ring_easy	706
+Lobster pot	-1	0		1	0	lobster_pot	-1
+Fishing bait	-1	1		1	0	fishing_bait	-1
+Feather	-1	1		1	0	feather	532
+Hammer	-1	0		1	0	hammer	-1
+Tinderbox	-1	0		1	0	tinderbox	-1
+Needle	-1	1		1	0	needle	-1
+Thread	-1	1		1	0	thread	-1
+Saw	3	0		1	0	poh_saw	-1
+Ammo mould	-1	0		0	0	ammo_mould	-1
+Spade	-1	0	Dig	1	0	spade	-1
+Bucket	-1	0		1	0	bucket_empty	-1
+Pot	-1	0		1	0	pot_empty	-1
+Jug	-1	0		1	0	jug_empty	-1
+Bullseye lantern (unf)	-1	0		1	0	bullseye_lantern_nolens	-1
+Lit black candle	-1	0	Extinguish	0	0	lit_black_candle	-1
+Small pouch	-1	0	Fill,Check,Empty	0	0	rcu_pouch_small	-1
+Gem bag	-1	0	Fill,Open,Check,Empty,Destroy	0	0	gem_bag	1409
+Coal bag	-1	0	Fill,Open,Check,Empty,Destroy	0	0	coal_bag	1408
+Falador teleport	-1	1	Break	1	0	poh_tablet_faladorteleport	482
+Teleport to house	-1	1	Break,Inside,Outside,Group	1	0	poh_tablet_teleporttohouse	482
+Wilderness crabs teleport	-1	1	Break,Configure	1	0	tablet_wildycrabs	482
+Games necklace(2)	2	0	Wear,Rub	0	0	necklace_of_minigames_2	558
+Amulet of glory(6)	2	0	Wear,Rub	1	0	amulet_of_glory_6	557
+Amulet of glory(4)	2	0	Wear,Rub	1	0	amulet_of_glory_4	557
+Amulet of glory(1)	2	0	Wear,Rub	0	0	amulet_of_glory_1	557
+Amulet of glory	2	0	Wear,Rub	1	0	amulet_of_glory	-1
+Ring of wealth (5)	12	0	Wear,Features,Rub	1	0	ring_of_wealth_5	656
+Burning amulet(2)	2	0	Wear,Rub	0	0	burning_amulet_2	1041
+Enchanted gem	-1	0	Activate,Check,Partner,Log	0	0	slayer_gem	1048
+Spiny helmet	0	0	Wear	1	0	wallbeast_spike_helmet	2
+Air talisman	-1	0	Locate	1	0	air_talisman	-1
+Body talisman	-1	0	Locate	1	0	body_talisman	-1
+Fire talisman	-1	0	Locate	1	0	fire_talisman	-1
+Nature talisman	-1	0	Locate	1	0	nature_talisman	-1
+Air rune	-1	1		1	0	airrune	149
+Mind rune	-1	1		1	0	mindrune	149
+Water rune	-1	1		1	0	waterrune	149
+Earth rune	-1	1		1	0	earthrune	149
+Fire rune	-1	1		1	0	firerune	149
+Body rune	-1	1		1	0	bodyrune	149
+Cosmic rune	-1	1		1	0	cosmicrune	149
+Chaos rune	-1	1		1	0	chaosrune	149
+Astral rune	-1	1		1	0	astralrune	149
+Smoke rune	-1	1		1	0	smokerune	149
+Nature rune	-1	1		1	0	naturerune	149
+Law rune	-1	1		1	0	lawrune	149
+Death rune	-1	1		1	0	deathrune	149
+Blood rune	-1	1		1	0	bloodrune	149
+Soul rune	-1	1		1	0	soulrune	149
+Iron arrow	13	1	Wield	1	1	iron_arrow	62
+Steel arrow	13	1	Wield	1	5	steel_arrow	62
+Rune arrow	13	1	Wield	1	40	rune_arrow	62
+Runite bolts	13	1	Wield	1	61	xbows_crossbow_bolts_runite	63
+Rune dart	3	1	Wield	1	40	rune_dart	24
+Anti-venom+(2)	-1	0	Drink,Empty	1	0	antivenom+2	69
+Beer	3	0	Drink	1	0	beer	-1
+Blighted super restore(4)	-1	0	Drink,Empty	1	0	blighted_4dose2restore	69
+Energy potion(3)	-1	0	Drink,Empty	1	26	3dose1energy	69
+Prayer potion(4)	-1	0	Drink,Empty	1	0	4doseprayerrestore	69
+Super combat potion(1)	-1	0	Drink,Empty	1	0	1dose2combat	69
+Anchovy pizza	-1	0	Eat	1	0	anchovie_pizza	132
+Apple pie	-1	0	Eat	1	0	apple_pie	129
+Banana	3	0	Eat	1	0	banana	86
+Bread	-1	0	Eat	1	0	bread	59
+Chocolate cake	-1	0	Eat	1	0	chocolate_cake	130
+Cooked meat	-1	0	Eat	1	0	cooked_meat	5
+Meat pie	-1	0	Eat	1	0	meat_pie	129
+Stew	-1	0	Eat	1	0	stew	59
+Shrimps	-1	0	Eat	1	0	shrimp	58
+Herring	-1	0	Eat	1	0	herring	58
+Trout	-1	0	Eat	1	0	trout	58
+Salmon	-1	0	Eat	1	0	salmon	58
+Swordfish	-1	0	Eat	1	0	swordfish	58
+Monkfish	-1	0	Eat	1	0	monkfish	58
+Blighted karambwan	-1	0	Eat	1	0	blighted_karambwan	58
+Shark	-1	0	Eat	1	0	shark	58
+Blighted anglerfish	-1	0	Eat	1	0	blighted_anglerfish	58
+Grimy snake weed	-1	0	Clean	0	0	unidentified_snake_weed	90
+Grimy marrentill	-1	0	Clean	1	0	unidentified_marentill	773
+Grimy tarromin	-1	0	Clean	1	0	unidentified_tarromin	773
+Grimy harralander	-1	0	Clean	1	0	unidentified_harralander	773
+Grimy ranarr weed	-1	0	Clean	1	0	unidentified_ranarr	773
+Grimy avantoe	-1	0	Clean	1	0	unidentified_avantoe	773
+Grimy kwuarm	-1	0	Clean	1	0	unidentified_kwuarm	773
+Grimy snapdragon	-1	0	Clean	1	0	unidentified_snapdragon	773
+Grimy cadantine	-1	0	Clean	1	0	unidentified_cadantine	773
+Grimy lantadyme	-1	0	Clean	1	0	unidentified_lantadyme	773
+Grimy dwarf weed	-1	0	Clean	1	0	unidentified_dwarf_weed	773
+Grimy torstol	-1	0	Clean	1	0	unidentified_torstol	773
+Unicorn horn	-1	0		1	0	unicorn_horn	-1
+Limpwurt root	-1	0		1	0	limpwurt_root	-1
+Garlic	-1	0		1	0	garlic	-1
+Adamantite ore	-1	0		1	0	adamantite_ore	91
+Blurite ore	-1	0		0	0	blurite_ore	91
+Copper ore	-1	0		1	0	copper_ore	91
+Tin ore	-1	0		1	0	tin_ore	91
+Iron ore	-1	0		1	0	iron_ore	91
+Silver ore	-1	0		1	0	silver_ore	91
+Gold ore	-1	0		1	0	gold_ore	91
+Mithril ore	-1	0		1	0	mithril_ore	91
+Runite ore	-1	0		1	0	runite_ore	91
+Coal	-1	0		1	0	coal	91
+Clay	-1	0		1	0	clay	91
+Pure essence	-1	0		1	0	blankrune_high	91
+Logs	-1	0		1	1	logs	22
+Oak logs	-1	0		1	15	oak_logs	22
+Willow logs	-1	0		1	30	willow_logs	22
+Yew logs	-1	0		1	60	yew_logs	22
+Raw t-bone steak	-1	0		1	0	raw_tbone_steak	-1
+Raw shrimps	-1	0		1	0	raw_shrimp	57
+Raw sardine	-1	0		1	0	raw_sardine	57
+Raw anchovies	-1	0		1	0	raw_anchovies	57
+Raw trout	-1	0		1	0	raw_trout	57
+Raw salmon	-1	0		1	0	raw_salmon	57
+Raw tuna	-1	0		1	0	raw_tuna	57
+Cowhide	-1	0		1	0	cow_hide	-1
+Black dragonhide	-1	0		1	0	dragonhide_black	-1
+Uncut sapphire	-1	0		1	0	uncut_sapphire	-1
+Uncut emerald	-1	0		1	0	uncut_emerald	-1
+Uncut ruby	-1	0		1	0	uncut_ruby	-1
+Uncut diamond	-1	0		1	0	uncut_diamond	-1
+Seaweed	-1	0		1	0	seaweed	-1
+Long bone	-1	0	Bury	0	0	dorgesh_construction_bone	6
+Dragon bones	-1	0	Bury	1	0	dragon_bones	6
+Vile ashes	-1	0	Scatter	1	0	vile_ashes	1557
+Adamantite bar	-1	0		1	70	adamantite_bar	151
+Blurite bar	-1	0		0	13	blurite_bar	151
+Bronze bar	-1	0		1	1	bronze_bar	151
+Iron bar	-1	0		1	15	iron_bar	151
+Silver bar	-1	0		1	20	silver_bar	151
+Steel bar	-1	0		1	30	steel_bar	151
+Gold bar	-1	0		1	40	gold_bar	151
+Mithril bar	-1	0		1	50	mithril_bar	151
+Runite bar	-1	0		1	85	runite_bar	151
+Oak plank	-1	0		1	0	plank_oak	475
+Teak plank	-1	0		1	0	plank_teak	475
+Mahogany plank	-1	0		1	0	plank_mahogany	475
+Plank	-1	0		1	0	woodplank	475
+Soft clay	-1	0		1	0	softclay	-1
+Molten glass	-1	0		1	0	molten_glass	-1
+Dragon arrowtips	-1	1		1	0	dragon_arrowheads	968
+Dragon javelin tips	-1	1		1	0	dragon_javelin_head	-1
+Dragon dart tip	-1	1		1	0	dragon_dart_tip	969
+Runite limbs	5	0		1	0	xbows_crossbow_limbs_runite	-1
+Steel nails	-1	1		1	0	nails	74
+Mithril nails	-1	1		1	0	nails_mithril	74
+Cabbage seed	-1	1		1	7	cabbage_seed	140
+Onion seed	-1	1		1	5	onion_seed	140
+Potato seed	-1	1		1	0	potato_seed	140
+Snape grass seed	-1	1		1	61	snape_grass_seed	140
+Strawberry seed	-1	1		1	31	strawberry_seed	140
+Sweetcorn seed	-1	1		1	20	sweetcorn_seed	140
+Tomato seed	-1	1		1	12	tomato_seed	140
+Watermelon seed	-1	1		1	47	watermelon_seed	140
+Ranarr seed	-1	1		1	32	ranarr_seed	20
+Snapdragon seed	-1	1		1	62	snapdragon_seed	20
+Mithril seeds	-1	1	Plant	1	0	mithril_seed	2004
+Ancient signet	-1	0		0	0	poh_ancient_signet	-1
+Book	-1	0	Read	0	0	the_shield_of_arrav	-1
+Bottomless milk bucket (empty)	-1	0	Fill,Check	0	0	bottomless_milk_bucket	2405
+Clue scroll (beginner)	-1	0	Read,Check steps	0	0	trail_clue_beginner	1314
+Druid pouch	-1	1	Fill	0	0	druid_pouch	2597
+Giant key	-1	1		0	0	hillgiant_boss_key	-1
+Goblin kitchen key	-1	0	Destroy	0	0	keep_key	-1
+Golden nugget	-1	1		0	0	motherlode_nugget	-1
+Immaculate mole skin	-1	0		0	0	immaculate_mole_skin	-1
+Kbd heads	-1	0	Separate	0	0	poh_trophydrop_kbd	481
+Key	-1	0		0	0	mournerkeytw	-1
+Mark of Grace	-1	1		0	0	grace	2419
+Maze key	-1	0		0	0	melzarkey	-1
+Monkey corpse	-1	0		0	0	tbwt_monkey_corpse	-1
+Mossy key	-1	1		0	0	mossy_key	-1
+Pet cat	-1	0		0	0	growncatobject_brown	30
+Pet chaos elemental	-1	0	Drop	0	0	chaoselepet	-1
+Pigeon cage	-1	0	Open	0	0	pigeons	-1
+Pigeon cage	-1	0		0	0	pigeoncage	-1
+Pot of vinegar	-1	0	Empty	0	0	rag_pot_vinegar	-1
+Rat bone in vinegar	-1	0		0	0	rag_pot_rat_bone	101
+Scroll box (beginner)	-1	1	Open	0	0	league_clue_box_beginner	2175
+Iron key	-1	0	Destroy	0	0	pipkey_iron	-1
+Coins	-1	1		0	0	coins	-1
+Acorn	-1	1		1	15	acorn	1311
+Bird snare	-1	1	Lay	1	0	hunting_ojibway_bird_snare	-1
+Blighted ancient ice sack	-1	1		1	0	blighted_sack_icebarrage	149
+Bolt of cloth	-1	0		1	0	cloth	-1
+Bowl	-1	0		1	0	bowl_empty	-1
+Box trap	-1	1	Lay	1	0	hunting_box_trap	-1
+Bucket of water	-1	0	Empty	1	0	bucket_water	-1
+Chain	-1	0		1	0	chain	-1
+Insect repellent	-1	0		1	0	insect_repellent	-1
+Jug of water	-1	0	Empty	1	0	jug_water	-1
+Limestone brick	-1	0		1	0	limestonebrick	-1
+Loop half of key	-1	0		1	0	keyhalf2	-1
+Malediction shard 3	-1	0		1	0	malediction_shard3	18
+Marble block	-1	0		1	0	marble_block	-1
+Odium shard 1	-1	0		1	0	odium_shard1	18
+Odium shard 3	-1	0		1	0	odium_shard3	18
+Pot of flour	-1	0	Empty	1	0	pot_flour	-1
+Rabbit snare	-1	1	Lay	1	0	hunting_snare	-1
+Shield left half	-1	0		1	0	dragonshield_a	-1
+Tooth half of key	-1	0		1	0	keyhalf1	-1
+Unlit torch	-1	0		1	0	torch_unlit	-1
+Weapon poison(++)	-1	0	Empty	1	82	weapon_poison++	69
+Gold leaf	-1	0		1	0	gold_leaf	-1
+Crystal key	-1	0		1	0	crystal_key	-1
+Magic stone	-1	0		1	0	poh_magic_crystal	-1

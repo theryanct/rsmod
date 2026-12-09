@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Fill a boss spec's [wiki]/[cache] keys from the OSRS Wiki infobox + cache symbols.
+
+    wiki_boss_spec.py <wiki-cache dir> <symbols dir> <spec.toml> [--version N] [--check] [--offline|--snapshot]
+    (CI: wiki_boss_spec.py - .data/symbols content/bosses/specs/*.toml --check --offline)
+
+Key ownership and allowed values come from specs/schema.toml (next to the spec): only keys with
+source = wiki|cache are rewritten; an unknown section, key or enum value fails (exit 1).
+--check writes nothing and fails if the spec differs from the importer's output (drift check).
+
+Reads <wiki-cache>/<wiki_page>.wiki (fetch with ?action=raw first; nothing is downloaded here),
+picks Infobox Monster version N (default: the first, or the one whose id matches [npc].main),
+and rewrites only importer-owned keys: display, kc_key, [npc] size/respawn_ticks/aggressive,
+all of [stats.normal], and max_hit/speed/style of the first [[attacks]] entry. Every other line
+(person keys, comments, specials, arena) is kept byte for byte. Unknown npc/seq names are reported.
+"""
+import os
+import re
+import sys
+import tomllib
+
+STAT_KEYS = {
+    "hitpoints": "hitpoints", "att": "attack", "str": "strength", "def": "defence", "mage": "magic",
+    "range": "ranged", "attbns": "attack_bonus", "strbns": "strength_bonus", "amagic": "magic_bonus",
+    "arange": "ranged_bonus", "dstab": "def_stab", "dslash": "def_slash", "dcrush": "def_crush",
+    "dmagic": "def_magic", "dlight": "def_light", "dstandard": "def_standard", "dheavy": "def_heavy",
+}
+STYLE = {"crush": "melee_crush", "slash": "melee_slash", "stab": "melee_stab", "magic": "magic",
+         "ranged": "ranged", "dragonfire": "dragonfire", "typeless": "typeless"}
+
+
+def infobox(text):
+    m = re.search(r"\{\{Infobox Monster(.*?)\n\}\}", text, re.S)
+    if not m: sys.exit("no Infobox Monster")
+    out = {}
+    for line in m.group(1).split("\n"):
+        mm = re.match(r"\|\s*([\w ]+?)\s*=\s*(.*)$", line)
+        if mm: out[mm.group(1).strip()] = mm.group(2).strip()
+    return out
+
+
+def first_style(text):
+    """The first listed attack style ("[[Melee]], [[Ranged]]" -> None: melee has no subtype;
+    "[[Ranged]], [[Ranged magic]]" -> ranged): the earliest STYLE word in the first entry."""
+    first = re.split(r"[,;]|<br */?>", text)[0].replace("[", "").replace("]", "").lower()
+    # "[[Ranged magic]]" (Chaos Fanatic) is magic cast from range, not ranged.
+    first = first.replace("ranged magic", "magic")
+    hits = [(m.start(), v) for k, v in STYLE.items() for m in [re.search(r"\b" + k + r"\b", first)] if m]
+    return min(hits)[1] if hits else None
+
+
+def style_category(style):
+    return "melee" if style and style.startswith("melee") else style
+
+
+CATEGORY_WORDS = (("melee", "melee"), ("crush", "melee"), ("slash", "melee"), ("stab", "melee"),
+                  ("dragonfire", "dragonfire"), ("ranged", "ranged"), ("magic", "magic"))
+
+
+def labelled_max_hits(text):
+    """ "30 ([[Magic]]), 32 ([[Melee]]), 120 (Dragonfire Bomb/Special)" -> {magic: 30, melee: 32}.
+    Labels naming a special ("Special", "Bomb/Special", "special attack") are skipped; the first
+    value per category wins."""
+    out = {}
+    for val, label in re.findall(r"(\d+)\s*\(([^)]*)\)", text):
+        label = label.replace("[", "").replace("]", "").strip().lower()
+        if "special" in label or "/" in label: continue
+        cat = next((c for k, c in CATEGORY_WORDS if re.search(r"\b" + k + r"\b", label)), None)
+        if cat and cat not in out: out[cat] = int(val)
+    return out
+
+
+def pick(box, key, n):
+    return box.get(f"{key}{n}") or box.get(key) or ""
+
+
+def num(v):
+    m = re.search(r"-?\d+", v.replace(",", ""))
+    return int(m.group(0)) if m else None
+
+
+def syms(path):
+    out = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) >= 2: out.add(parts[1])
+    return out
+
+
+def validate(spec_text, schema):
+    """Unknown sections/keys/enum values -> list of errors."""
+    data = tomllib.loads(spec_text)
+    errs = []
+
+    def check(section, table, where):
+        defs = schema.get(section)
+        if defs is None: errs.append(f"unknown section [{where}]"); return
+        for k, v in table.items():
+            if isinstance(v, dict) and f"{section}.{k}" in schema and section != "top":
+                continue
+            d = defs.get(k)
+            if d is None: errs.append(f"unknown key {where}.{k}"); continue
+            vals = d.get("values")
+            if d["type"] == "enum" and v not in vals: errs.append(f"{where}.{k}: '{v}' not in {vals}")
+            if d["type"] == "enum_list":
+                errs.extend([f"{where}.{k}: '{x}' not in {vals}" for x in v if x not in vals])
+            if d["type"] == "table" and "keys" in d:
+                errs.extend([f"{where}.{k}: unknown key '{x}'" for x in v if x not in d["keys"]])
+
+    top = {k: v for k, v in data.items() if not isinstance(v, (dict, list)) or k in ("hooks",)}
+    check("top", top, "top")
+    for k, v in data.items():
+        if k in top: continue
+        if isinstance(v, list):
+            for i, t in enumerate(v): check(f"{k}[]", t, f"{k}[{i}]")
+        elif k == "stats":
+            for sub, t in v.items(): check(f"stats.{sub}", t, f"stats.{sub}")
+        else:
+            check(k, v, k)
+    return errs
+
+
+def owned(schema):
+    """(spec section, key) pairs the importer may rewrite."""
+    out = set()
+    for sec, defs in schema.items():
+        name = "" if sec == "top" else sec.removesuffix("[]")
+        for k, d in defs.items():
+            if d.get("source") in ("wiki", "cache"): out.add((name, k))
+    return out
+
+
+def main():
+    argv = sys.argv[1:]
+    skip = {argv.index("--version") + 1} if "--version" in argv else set()
+    args = [a for i, a in enumerate(argv) if not a.startswith("--") and i not in skip]
+    if len(args) != 3: sys.exit(__doc__)
+    wiki_dir, sym_dir, spec_path = args
+    version = None
+    if "--version" in sys.argv: version = sys.argv[sys.argv.index("--version") + 1]
+    spec = open(spec_path, encoding="utf-8").read()
+    schema = tomllib.load(open(os.path.join(os.path.dirname(spec_path), "schema.toml"), "rb"))
+    errs = validate(spec, schema)
+    if errs: sys.exit("schema errors:\n  " + "\n  ".join(errs))
+    own = owned(schema)
+    page = re.search(r'^wiki_page\s*=\s*"([^"]+)"', spec, re.M).group(1)
+    # --offline: read the committed infobox snapshot (CI gate, deterministic). Otherwise read the
+    # local wiki-cache page; --snapshot also refreshes the committed snapshot from it.
+    snap_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiki_snapshot")
+    snap = os.path.join(snap_dir, page + ".infobox")
+    if "--offline" in sys.argv:
+        text = open(snap, encoding="utf-8").read()
+    else:
+        text = open(os.path.join(wiki_dir, page + ".wiki"), encoding="utf-8").read()
+        if "--snapshot" in sys.argv:
+            m = re.search(r"\{\{Infobox Monster.*?\n\}\}", text, re.S)
+            os.makedirs(snap_dir, exist_ok=True)
+            open(snap, "w", encoding="utf-8", newline="\n").write(m.group(0) + "\n")
+    box = infobox(text)
+    n = version or ""
+    if version is None and any(re.fullmatch(r"id\d+", k) for k in box):
+        n = "1"  # versioned infobox: first version unless --version
+    name = pick(box, "name", n) or page.replace("_", " ")
+    style = first_style(pick(box, "attack style", n))
+    max_hit_text = pick(box, "max hit", n)
+    labelled = labelled_max_hits(max_hit_text)
+    # An unlabelled max hit with several attack styles ("Slash, Magic": Vet'ion's 44 is his
+    # lightning, his Slash shield bash is 35) can't be pinned to the first [[attacks]] entry.
+    several_styles = len([x for x in re.split(r"[,;]|<br */?>", pick(box, "attack style", n)) if x.strip()]) > 1
+
+    values = {
+        ("", "display"): f'"{name}"',
+        ("", "kc_key"): f'"{name.lower()}"',
+        ("npc", "size"): num(pick(box, "size", n)),
+        ("npc", "respawn_ticks"): num(pick(box, "respawn", n)),
+        ("npc", "aggressive"): "true" if pick(box, "aggressive", n).lower().startswith("yes") else "false",
+        ("attacks", "max_hit"): None if labelled or several_styles else num(max_hit_text),
+        ("attacks", "speed"): num(pick(box, "attack speed", n)),
+        ("attacks", "style"): f'"{style}"' if style else None,
+    }
+    for wk, sk in STAT_KEYS.items():
+        values[("stats.normal", sk)] = num(pick(box, wk, n))
+
+    out, section, first_attack_done, changed = [], "", False, []
+    cur_style = None
+    for line in spec.split("\n"):
+        h = re.match(r"^\s*\[\[?([\w.]+)\]\]?", line)
+        if h:
+            if section == "attacks": first_attack_done = True
+            section = h.group(1)
+            cur_style = None
+        kv = re.match(r"^(\s*)(\w+)(\s*=\s*)([^#]*?)(\s*(#.*)?)$", line)
+        if kv and not h:
+            key = (section, kv.group(2))
+            value = values.get(key)
+            # Multi-style infoboxes ("30 (Magic), 32 (Melee)"): every attack's max_hit comes from
+            # the value labelled with its style's category.
+            if key == ("attacks", "max_hit") and labelled:
+                value = labelled.get(style_category(cur_style))
+            elif section == "attacks" and first_attack_done:
+                key = None
+            if key in own and value is not None:
+                new = str(value)
+                if kv.group(4).strip() != new:
+                    changed.append(f"{section or 'top'}.{kv.group(2)}: {kv.group(4).strip()} -> {new}")
+                line = f"{kv.group(1)}{kv.group(2)}{kv.group(3)}{new}{kv.group(5)}"
+            if section == "attacks" and kv.group(2) == "style":
+                cur_style = line.split("=", 1)[1].split("#")[0].strip().strip('"')
+        out.append(line)
+    # Estimates ([estimates], source = estimate): live runs report any whose probe now matches.
+    if "--offline" not in sys.argv:
+        page_text = open(os.path.join(wiki_dir, page + ".wiki"), encoding="utf-8").read()
+        for k, d in schema.get("estimates", {}).items():
+            if re.search(r"^\s*" + k + r"\s*=", spec, re.M) and d.get("probe") and re.search(d["probe"], page_text):
+                print(f"{os.path.basename(spec_path)}: estimates.{k}: the Wiki may now give this number (probe matched)")
+    if "--check" in sys.argv:
+        if changed:
+            sys.exit(f"{os.path.basename(spec_path)}: drift from the Wiki:\n  " + "\n  ".join(changed))
+    else:
+        open(spec_path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+
+    # Cache check: every quoted npc/seq name in the spec must exist.
+    npcs, seqs = syms(os.path.join(sym_dir, "npc.sym")), syms(os.path.join(sym_dir, "seq.sym"))
+    missing = []
+    for m in re.finditer(r'^\s*(main|anim|out_anim|in_anim|telegraph_anim)\s*=\s*"([^"]+)"', spec, re.M):
+        pool = npcs if m.group(1) == "main" else seqs
+        if m.group(2) not in pool: missing.append(f"{m.group(1)}={m.group(2)}")
+    print(f"{os.path.basename(spec_path)}: {len(changed)} changed" + "".join(f"\n  {c}" for c in changed))
+    if missing:
+        print("missing from cache symbols: " + ", ".join(missing)); sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -30,7 +30,19 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
 
 jobs:
+  # At most 2 batch-boot runs per worker (1 running + 1 pending) across all of its branches: a
+  # restack of 7 branches no longer takes 7 runners. A newer pending run replaces the older
+  # pending one (that run ends "cancelled": the newest push, usually the stack head, wins).
+  # integ/* and main get a group of their own per run, so they are never capped or cancelled.
   boot:
+    concurrency:
+      group: >-
+        boot-lane-${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/integ/')) && github.run_id
+        || contains(github.ref, '/world-') && 'world'
+        || contains(github.ref, '/skilling-') && 'skilling'
+        || contains(github.ref, '/ui-') && 'ui'
+        || github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -56,8 +68,14 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3 (v4.0.0 used the retired cache API: every save failed)
+        env:
+          # b208 build cache: every job shares core-ci "build"'s Gradle home (deps + build cache from
+          # main's full build), so a branch recompiles only changed modules. Only core-ci on main writes.
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
         with:
           validate-wrappers: true
+          cache-read-only: true
 
       # 43594 lies in Linux's ephemeral port range; an outbound socket (Gradle, downloads) could own
       # it and the boot test's bind then failed ("Address already in use", 3 flakes on 11-29).
@@ -76,6 +94,18 @@ jobs:
         run: |
           if [ -f tools/quest-check/quest_check.py ]; then python3 tools/quest-check/quest_check.py; else echo "quest check not present yet"; fi
 
+      # BOSS SPECS (static, seconds): every spec matches schema.toml (unknown keys/enums fail) and its
+      # [wiki] keys match the committed Wiki infobox snapshot (drift fails). Live-Wiki drift is
+      # report-only in the nightly. Skipped until present.
+      - name: Boss spec check (static)
+        run: |
+          if [ -f tools/bosses/wiki_boss_spec.py ]; then
+            for f in content/bosses/specs/*.toml; do
+              [ "$(basename "$f")" = schema.toml ] && continue
+              python3 tools/bosses/wiki_boss_spec.py - .data/symbols "$f" --check --offline
+            done
+          else echo "boss spec check not present yet"; fi
+
       # Quest transcript diff (world): fails on NEW dialogue errors and on fixed rows still listed
       # in the baseline (shrink-only). Skipped until present.
       - name: Quest transcript diff
@@ -90,6 +120,13 @@ jobs:
           if [ -f tools/quest-check/transport_ap_shadow.py ]; then
             python3 -I tools/quest-check/transport_ap_shadow.py
           else echo "transport ap shadow check not present yet"; fi
+
+      # Every QuestDef on main is in BuiltQuests.all (The Eyes of Glouphrie was left out in b198) (world).
+      - name: Built quests list check
+        run: |
+          if [ -f tools/quest-check/built_quests.py ]; then
+            python3 -I tools/quest-check/built_quests.py
+          else echo "built quests check not present yet"; fi
 
       # Quest hand-ins taken by Talk-to need a Use-item-on-npc binding too, or an allowlist row (world).
       - name: Hand-in use-on check
@@ -114,11 +151,32 @@ jobs:
             python3 -I tools/quest-check/silent_progress_npcs.py
           else echo "silent quest npc check not present yet"; fi
 
+      # Quest specs (content/quests/specs/*.toml, stream C): the fail-closed loader's rules plus the
+      # late-bound names, dialogue sections, QH/journal and landmine checks, pre-boot (seconds, no
+      # gradle; wiki checks skip without wiki-cache). The checkers' regression fixtures run too.
+      # Spec playthroughs (playthrough/spec/*Test) run in the Integration shards.
+      - name: Quest spec lint
+        run: |
+          if [ -f tools/quest-check/quest_speclint.py ] && ls content/quests/specs/*.toml >/dev/null 2>&1; then
+            python3 -I tools/quest-check/quest_speclint.py --all --repo .
+            python3 -I tools/quest-check/quest_spec_tools_test.py
+          else echo "quest spec lint not present yet"; fi
+
       # Runtime-only quest npcs (temp-spawned by quest code or listed in
       # tools/wiki-spawns/runtime_spawned_npcs.txt) must not also be world spawns (Ryan 2026-11-30:
       # Merlin's Crystal's beggar and Morgan Le Faye stood there before the quest summoned them).
       - name: Runtime quest npc spawn check
         run: python3 -I tools/quest-check/runtime_npc_spawns.py
+
+      # Every npc a script binds a click to (onOpNpcN, QuestTalk, team reward shops) must have a
+      # spawn. Ryan 2026-12-07: Lanthus had a Trade shop but stood nowhere. Baseline = old misses.
+      - name: Bound npc spawn check
+        run: python3 -I tools/quest-check/bound_npc_spawns.py
+
+      # Loc handlers / playthrough steps must target an op the client can click (the cache loc's
+      # ops, multiloc children included). World 2026-12-06: Merlin's star op was unclickable.
+      - name: Loc clickable check
+        run: python3 -I tools/quest-check/loc_clickable_check.py .data/cache/vanilla
 
       # Real OSRS quest values (Ryan 2026-11-29): a quest's setState values must be Quest Helper's
       # (tools/quest-check/qh_state_values.tsv). Fails on a quest using own numbers that isn't in
@@ -151,6 +209,11 @@ jobs:
         run: |
           ls -d .data/cache/vanilla
           python3 -I tools/quest-check/npc_anim_skeletons.py
+
+      # POH room templates must point at map squares the cache has (a missing square = black
+      # house, 2026-12-06: rev 243 moved the template block). Cache only, ~1s.
+      - name: POH template check
+        run: python3 -I tools/construction/poh_template_check.py
 
       # Constant varbit writes must fit the cache width (The Golem wrote 4 into a 2-bit varbit).
       # The runtime half: VarBitOverflowException fails any integration test that overflows.
@@ -226,9 +289,16 @@ jobs:
           if-no-files-found: error
 
   # A worker branch that changes core code (engine, api/player, build logic, ...): the full suite.
+  # ONE branch full suite at a time across all worker branches (6 shards each; 4 stacked branches at
+  # once starved integ/batch140 for 45 min on 2026-12-06). A newer branch's pending full suite
+  # replaces an older pending one (that run ends "cancelled": push or re-run the stack head).
+  # integ/* and main never take this lane (integ dispatches nightly-ci itself).
   full:
     needs: boot
-    if: needs.boot.outputs.mode == 'full'
+    if: needs.boot.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')
+    concurrency:
+      group: branch-full-lane
+      cancel-in-progress: false
     permissions:
       contents: read
     uses: ./.github/workflows/nightly-ci.yml

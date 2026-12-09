@@ -1,9 +1,15 @@
 package org.rsmod.content.quests.spiritsoftheelid
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.poison.curePoison
+import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
@@ -68,6 +74,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(SpiritsOfTheElid::class.java, "spirits_of_the_elid")
@@ -85,6 +92,12 @@ constructor(
                 talkShiratti(it)
             }
             register(npcTypes, ElidNpcs.genie, SPIRITS_OF_THE_ELID, wants = { true }) { talkGenie(it) }
+            // Asking around Nardah about the curse (Wiki transcript "Asking around the town").
+            for ((npc, section) in ElidNpcs.townsfolk) {
+                register(npcTypes, npc, SPIRITS_OF_THE_ELID, wants = { stage >= STARTED && !complete }) {
+                    runQuestSection(it, dialogue, section)
+                }
+            }
             for (spirit in ElidNpcs.spirits) {
                 register(npcTypes, spirit, SPIRITS_OF_THE_ELID, wants = { true }) { talkSpirits(it) }
             }
@@ -121,6 +134,7 @@ constructor(
         onLocOpLabel(locTypes, ElidLocs.genie_door, "Open") { passThroughWall(it) }
         onOpHeldU(ElidObjs.knife, ElidObjs.shoes) { cutShoes() }
         onOpLocU(ElidLocs.plinth, ElidObjs.statuette) { placeStatuette() }
+        onLocOpLabel(locTypes, ElidLocs.statuette_placed, "Pray-at") { prayAtStatuette() }
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(ElidNpcs.genie, ElidObjs.sole)
@@ -322,6 +336,25 @@ constructor(
         if (told && stage >= STARTED) advance(SPIRITS)
     }
 
+    /**
+     * Wiki "Elidinis Statuette": after the quest, praying restores Hitpoints, special attack, run
+     * energy and Prayer, cures poison and venom, and boosts Hitpoints by 7. The Desert Medium task
+     * needs less than full Prayer points (Wiki diary note). Bleed isn't modelled. The message is
+     * authored (not Wiki).
+     */
+    private fun ProtectedAccess.prayAtStatuette() {
+        val prayerLow = stat(stats.prayer) < statBase(stats.prayer)
+        if (prayerLow) statRestore(stats.prayer)
+        if (stat(stats.hitpoints) < statBase(stats.hitpoints)) statRestore(stats.hitpoints)
+        statBoost(stats.hitpoints, STATUETTE_HP_BOOST, 0)
+        VarPlayerIntMapSetter.set(player, varps.sa_energy, SPECIAL_MAX)
+        player.runEnergy = constants.run_max_energy
+        player.curePoison()
+        player.cureVenom()
+        mes("You pray at the statuette and feel refreshed.") // Authored (not Wiki).
+        if (prayerLow) diaries.complete(player, DiaryTask.DesertElidinis)
+    }
+
     private val speakers: Map<String, NpcType> by lazy {
         mapOf(
             "Nirrie" to npcTypes[ElidNpcs.spirits[0]],
@@ -342,6 +375,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkGenie(npc: Npc) {
+        // Desert Medium: "Visit the Genie."
+        diaries.complete(player, DiaryTask.DesertGenie)
         val sole = carries(ElidObjs.sole)
         when {
             stage < CREVICE ->
@@ -422,6 +457,8 @@ constructor(
         const val CREVICE = 40
         const val DEAL = 50
         const val STATUETTE = 55
+        private const val STATUETTE_HP_BOOST = 7
+        private const val SPECIAL_MAX = 1000
         const val COMPLETE = 60
 
         private const val SPIRITS_AGAIN =
@@ -473,6 +510,14 @@ constructor(
 
 internal object ElidNpcs : NpcReferences() {
     val mayor = find("elid_mayor")
+    /** The Nardah townsfolk asked about the curse, and their transcript sections. */
+    val townsfolk =
+        listOf(
+            find("ali_the_carter") to "Ali the Carter",
+            find("elid_villager3") to "Garai",
+            find("elid_villager2") to "Nkuku",
+            find("elid_villager1") to "Usi",
+        )
     val ghaslor = find("elid_ghaslor")
     val shiratti = find("elid_shiratti")
     val genie = find("elid_genie")
@@ -505,6 +550,8 @@ internal object ElidLocs : LocReferences() {
     val genie_door = find("elid_genie_door")
     /** Child of elid_statuette_multiloc before the quest's end. */
     val plinth = find("elid_statuette_base")
+    /** Child of elid_statuette_multiloc once the statuette is back (Pray-at). */
+    val statuette_placed = find("elid_statuette_placed")
 }
 
 internal object ElidObjs : ObjReferences() {

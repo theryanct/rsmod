@@ -127,6 +127,7 @@ public object PathingEntityCommon {
         }
 
         entity.pendingSequence = EntitySeq(seq.id, delay, priority)
+        AnimHooks.listener?.let { runCatching { it.seq(entity, seq) } }
         return true
     }
 
@@ -144,5 +145,6 @@ public object PathingEntityCommon {
     public fun spotanim(entity: PathingEntity, spot: Int, delay: Int, height: Int, slot: Int) {
         val spotanim = EntitySpotanim(spot, delay, height, slot)
         entity.pendingSpotanims.add(spotanim.packed)
+        AnimHooks.listener?.let { runCatching { it.spotanim(entity, spot) } }
     }
 }

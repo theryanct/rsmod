@@ -2,6 +2,8 @@ package org.rsmod.content.travel.charter
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpNpc1
@@ -28,7 +30,11 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  */
 class Charter
 @Inject
-constructor(private val npcTypes: NpcTypeList, private val collision: CollisionFlagMap) : PluginScript() {
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
     private val logger = InlineLogger()
 
     private val destinations = CharterData.destinations.associateBy { it.key }
@@ -76,7 +82,10 @@ constructor(private val npcTypes: NpcTypeList, private val collision: CollisionF
         val route = pickRoute(routes) ?: return
         val dest = destinations.getValue(route.to)
         val arrival = collision.nearestWalkable(CoordGrid(dest.x, dest.z, 0))
-        sailTo(arrival, route.coins, "You pay ${route.coins} coins and board the ship to ${dest.name}.", collision)
+        val sailed =
+            sailTo(arrival, route.coins, "You pay ${route.coins} coins and board the ship to ${dest.name}.", collision)
+        // Karamja Medium: "Charter a ship from the shipyard in the far east of Karamja." (any destination)
+        if (sailed && origin.key == "karamja_shipyard") diaries.complete(player, DiaryTask.KaramjaShipyardCharter)
     }
 
     /** OSRS shows a map; here the destinations page through choice dialogs (4 per page + More). */

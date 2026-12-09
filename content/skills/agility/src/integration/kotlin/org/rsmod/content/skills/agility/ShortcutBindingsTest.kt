@@ -233,7 +233,7 @@ class ShortcutBindingsTest {
             linkedMapOf(
                 // Not a Wiki shortcut: agility courses, minigames, boss / raid / instance mechanics.
                 "prif_agility_" to "Prifddinas Agility Course (course, not built)",
-                "shayzien_agility_" to "Shayzien Agility Course (course, not built)",
+                "shayzien_agility_up_" to "Shayzien Agility Course advanced tier (not built; the basic tier is agility.tsv course shayzien)",
                 "varlamore_wyrm_agility_" to "Colossal Wyrm Agility Course (course, not built)",
                 "peng_agility_" to "Penguin agility course (Cold War, not built)",
                 "toa_" to "Tombs of Amascut (raid)",
@@ -246,6 +246,7 @@ class ShortcutBindingsTest {
                 "anglers_retreat_shortcut" to "Sailing island outcrop (not in the Wiki shortcut list)",
                 "laguna_aurorae_shortcut" to "Sailing island outcrop (not in the Wiki shortcut list)",
                 "morytania_climbingrocks_sc" to "not in the Wiki shortcut list",
+                "area_sanguine_outer_crumble" to "Sanguinesti ruins jump 3604,3163 (restored by the LINK_BELOW map fix): not in the Wiki Shortcuts list, no Shortest Path row",
                 "tlati_tree_area_shortcut" to "not in the Wiki shortcut list",
                 "troll_mountain_shortcut" to "Death Plateau quest rocks (not in the Wiki shortcut list)",
                 // Quest or area not built.
@@ -263,7 +264,6 @@ class ShortcutBindingsTest {
                 "bush_shortcut" to "Vampyrium (The Blood Moon Rises, not built)",
                 "stalker_den_" to "Stalker Den (Shadows of Custodia, not built)",
                 "tapoyauik_" to "post-quest chain (The Heart of Darkness, not built)",
-                "elves_overpass_sc_rocks" to "Arandar rocks (Regicide, not built)",
                 "prif_slayer_dungeon_shortcut" to "Iorwerth Dungeon (Song of the Elves, not built)",
                 "viyeldi_" to "Viyeldi caves (Legends' Quest, not built)",
                 "mos_les_" to "Mos Le'Harmless (Cabin Fever, not built)",
@@ -283,7 +283,6 @@ class ShortcutBindingsTest {
                 "wild_cave_agility_jump" to "Revenant Caves pillars: per-pillar landing tiles",
                 "grimstone_shortcut" to "Grimstone ledges: landing tiles",
                 "fairy_sc_juttingwall" to "Zanaris jutting walls (46 / 66): landing tiles",
-                "archeuus_runestone_shortcut_boulder" to "dense essence boulder: single loc",
                 "archeuus_runestone_shortcut_grey_shortcut_north" to "dense essence north: single loc",
             )
 
@@ -300,9 +299,8 @@ class ShortcutBindingsTest {
         val WIDE_ALLOWLIST =
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
-                "gnome_stronghold_sc_rock_" to "Wiki agility shortcut, not built yet",
                 "taverley_dragon_jump" to "Wiki agility shortcut, not built yet",
-                "trollheim_wildy_climb_rocks" to "Wiki agility shortcut, not built yet",
+                "elves_overpass_sc_rocks_falloff" to "scenery beside the Arandar rocks (top/bottom are bound)",
                 "yanille_wallclimb" to "Wiki agility shortcut, not built yet",
                 "falador_wallclimb" to "Wiki agility shortcut, not built yet",
                 "tlati_north_river_log_balance" to "Wiki agility shortcut, not built yet",
@@ -328,9 +326,8 @@ class ShortcutBindingsTest {
                 "balancing_ledge3" to "Wiki agility shortcut, not built yet",
                 "climbing_tree2" to "Wiki agility shortcut, not built yet",
                 "kharid_poshwall_topless" to "Wiki agility shortcut, not built yet",
-                "dorgesh_cave_juttingwall" to "Wiki agility shortcut, not built yet",
-                "dorgesh_caves_" to "Wiki agility shortcut, not built yet",
-                "dorgesh_cablebalance_start" to "Wiki agility shortcut, not built yet",
+                "dorgesh_caves_ladder_down" to "Dorgesh-Kaan course fall return (falls not built yet)",
+                "dorgesh_caves_wall_step_rocks_top" to "Dorgesh-Kaan course fall return (falls not built yet)",
                 "wyrmscraig_cathedral_pew_broken_climb" to "Wiki agility shortcut, not built yet",
                 // Agility course or minigame obstacle (course not built / minigame-owned)
                 "werewolf_" to "Agility course or minigame obstacle",

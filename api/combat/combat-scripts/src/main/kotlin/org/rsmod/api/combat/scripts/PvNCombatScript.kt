@@ -15,6 +15,7 @@ import org.rsmod.api.combat.player.resolveCombatAttack
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.categories
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
@@ -25,6 +26,7 @@ import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.spells.autocast.AutocastWeapons
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -43,6 +45,9 @@ constructor(
         onDefaultApNpc2 { attemptCombatAp(it.npc) }
         onDefaultOpNpc2 { attemptCombatOp(it.npc) }
         for (spell in spells.combatSpells()) {
+            // Monster Examine is typed a combat spell but doesn't attack: the magic utility
+            // module's MonsterExamineScript owns it (one handler per component).
+            if (spell.obj.isType(objs.spell_monster_examine)) continue
             onApNpcT(spell.component) { attemptCombatSpell(it.npc, spell) }
         }
     }

@@ -3,6 +3,8 @@ package org.rsmod.content.skills.thieving
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -48,6 +50,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Chest tile -> map clock when it can be looted again (shared, as in OSRS). */
     private val cooldowns = HashMap<CoordGrid, Int>()
@@ -101,7 +104,20 @@ constructor(
         giveLoot(chest.loot)
         statAdvance(stats.thieving, chest.xp * xpMods.get(player, stats.thieving))
         mes("You steal from the chest.")
+        // Ardougne Hard: "Steal from a chest in Ardougne Castle." (trapchest5, the castle's first floor).
+        if (ARDOUGNE_CASTLE_CHEST in chest.locs) diaries.complete(player, DiaryTask.ArdyCastleChest)
+        // Lumbridge & Draynor Elite: "Steal from a Dorgesh-Kaan rich chest."
+        if ("dorgesh_rich_chest_closed" in chest.locs) diaries.complete(player, DiaryTask.LumbRichChest)
+        // Kandarin Medium: "Steal from the chest in Hemenster." (Wiki "Chest (steel arrowtips)":
+        // the pickchest3 at 2639,3424)
+        val at = loc.coords
+        if ("pickchest3" in chest.locs && at.x in 2630..2650 && at.z in 3415..3435) {
+            diaries.complete(player, DiaryTask.KandarinHemensterChest)
+        }
+        // Wilderness Elite: "Steal from the Rogues' chest."
+        if ("wilderness_rogue_chest" in chest.locs) diaries.complete(player, DiaryTask.WildernessRoguesChest)
     }
+
 
     private fun ProtectedAccess.springTrap() {
         mes("You have activated a trap on the chest.")
@@ -143,6 +159,7 @@ constructor(
 
     private companion object {
         const val PPM = 1_000_000
+        const val ARDOUGNE_CASTLE_CHEST = "trapchest5"
     }
 }
 

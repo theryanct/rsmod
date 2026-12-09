@@ -25,15 +25,16 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Inject [TempSpawns] into the quest script (one per injector, so test worlds never share state;
  * a static instance broke under "every integration test loads every script").
  *
- * - one live spawn per (player uid, key); [spawn] is idempotent (returns the live one);
+ * - one live spawn per (player userId, key); [spawn] is idempotent (returns the live one);
  * - `onKilled` runs for the OWNER, once, when the npc dies through `deathWithDrops`
- *   (NpcKilledEvent). A type that dies via `deathNoDrops` or a custom death queue never reports
- *   a kill: handle that death yourself;
+ *   or `deathNoDrops` (NpcKilledEvent). A type with its own death queue that calls neither never
+ *   reports a kill: handle that death yourself;
  * - `onGone` runs once if it despawned unkilled, noticed on the next [active]/[spawn] call. The
  *   NpcRepository guard defers deleting a hurt, interacting temp npc, so it can come later than
  *   the lifetime (never mid-fight);
  * - [despawn] is idempotent; the owner's logout despawns everything they own. Entries are keyed
- *   by uid, so a relog (new uid) starts clean and can spawn again.
+ *   by userId (not the session uid: a relog onto a new slot is the same player), and the
+ *   logout clears them first, so the next login starts clean and can spawn again.
  */
 @Singleton
 public class TempSpawns
@@ -45,7 +46,7 @@ constructor(
 ) {
     private class Entry(
         val npc: Npc,
-        val owner: Int,
+        val owner: Long,
         val key: String,
         val onKilled: (Player) -> Unit,
         val onGone: (Player) -> Unit,
@@ -53,7 +54,7 @@ constructor(
 
     // transient: these are temp npcs that the owner's logout despawns anyway; quests keep their
     // real progress in Perm varps and re-spawn on the next talk (Kolodion resumes the duel).
-    private val live = ConcurrentHashMap<Pair<Int, String>, Entry>()
+    private val live = ConcurrentHashMap<Pair<Long, String>, Entry>()
 
     /** A personal npc for [player] under [key]; returns the live one if it already exists. */
     public fun spawn(
@@ -66,12 +67,12 @@ constructor(
         onKilled: (Player) -> Unit = {},
         onGone: (Player) -> Unit = {},
     ): Npc {
-        val id = player.uid.packed to key
+        val id = player.ownerKey to key
         live[id]?.let { if (it.npc.isSlotAssigned) return it.npc }
         checkGone(player, key)
         val npc = Npc(npcTypes[type], at)
         npcRepo.add(npc, lifetime)
-        live[id] = Entry(npc, player.uid.packed, key, onKilled, onGone)
+        live[id] = Entry(npc, player.ownerKey, key, onKilled, onGone)
         if (attack) npc.opPlayer2(player, aiInteractions)
         return npc
     }
@@ -79,17 +80,17 @@ constructor(
     /** [player]'s live spawn under [key], or null (runs a pending onGone first). */
     public fun active(player: Player, key: String): Npc? {
         checkGone(player, key)
-        return live[player.uid.packed to key]?.npc
+        return live[player.ownerKey to key]?.npc
     }
 
     /** Removes [player]'s spawn under [key], if any (idempotent; no onGone). */
     public fun despawn(player: Player, key: String) {
-        val entry = live.remove(player.uid.packed to key) ?: return
+        val entry = live.remove(player.ownerKey to key) ?: return
         if (entry.npc.isSlotAssigned) npcRepo.del(entry.npc, Int.MAX_VALUE)
     }
 
     internal fun despawnAll(player: Player) {
-        for (id in live.keys.filter { it.first == player.uid.packed }) {
+        for (id in live.keys.filter { it.first == player.ownerKey }) {
             live.remove(id)?.let { if (it.npc.isSlotAssigned) npcRepo.del(it.npc, Int.MAX_VALUE) }
         }
     }
@@ -98,14 +99,14 @@ constructor(
         val entry = live.values.firstOrNull { it.npc === event.npc } ?: return
         live.remove(entry.owner to entry.key)
         // Credit the owner only: someone else killing a personal spawn gets nothing.
-        if (event.hero.uid.packed == entry.owner) entry.onKilled(event.hero)
+        if (event.hero.ownerKey == entry.owner) entry.onKilled(event.hero)
     }
 
     /** It despawned unkilled: drop it and tell the owner, once. */
     private fun checkGone(player: Player, key: String) {
-        val entry = live[player.uid.packed to key] ?: return
+        val entry = live[player.ownerKey to key] ?: return
         if (entry.npc.isSlotAssigned) return
-        live.remove(player.uid.packed to key)
+        live.remove(player.ownerKey to key)
         entry.onGone(player)
     }
 }
@@ -117,3 +118,7 @@ public class TempSpawnsScript @Inject constructor(private val spawns: TempSpawns
         onPlayerLogout { spawns.despawnAll(player) }
     }
 }
+
+/** The account, not the session uid: a relog onto a new slot keeps it (Pets' petKey, 4ad6b2015). */
+internal val Player.ownerKey: Long
+    get() = runCatching { userId }.getOrElse { -1L - uid.packed }

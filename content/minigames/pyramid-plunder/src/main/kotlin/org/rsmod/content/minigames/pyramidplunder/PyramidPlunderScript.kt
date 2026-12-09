@@ -4,8 +4,11 @@ import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseThievingLvl
@@ -80,6 +83,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private class Room(
         val entry: CoordGrid,
@@ -408,6 +412,9 @@ constructor(
         }
         loot(rollLoot(CHEST_LOOT[r]))
         rollSceptre(run)
+        // Desert Elite: "Steal from the Grand Gold Chest in the final room of Pyramid Plunder." (Wiki
+        // tier table: "Open the Grand Gold Chest"; the loot comes with or without the scarabs.)
+        if (run.room >= rooms.size) diaries.complete(player, DiaryTask.DesertGrandGoldChest)
     }
 
     /* Sarcophagus */
@@ -421,6 +428,8 @@ constructor(
             if (statRandom(stats.strength, 80 - (r + 1), 270 - (r + 1), 0)) {
                 setVarbit(PpVarbits.sarcophagus_state, 1)
                 xp(stats.strength, SARCOPHAGUS_XP[r].toDouble())
+                // Desert Easy: "Open the Sarcophagus in the first room of Pyramid Plunder."
+                if (run.room == 1) diaries.complete(player, DiaryTask.DesertSarcophagus)
                 if (random.of(9) < run.room) {
                     mes("A mummy rises from the sarcophagus!")
                     spawnHostile(run, PpNpcs.mummies[random.of(PpNpcs.mummies.size)])
@@ -502,6 +511,7 @@ constructor(
         if (invAdd(inv, PpObjs.pharaohs_sceptre, 1).failure) {
             objRepo.add(PpObjs.pharaohs_sceptre, OUTSIDE, GROUND_TICKS, player)
         }
+        publish(CollectionLogObtained(player, PpObjs.pharaohs_sceptre.id))
     }
 
     private fun ProtectedAccess.spawnHostile(run: Run, type: NpcType) {

@@ -19,6 +19,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -45,11 +46,16 @@ constructor(
     private val dialogue by lazy { QuestDialogue.load(MageArena::class.java, "mage_arena_1") }
 
     override fun ScriptContext.startup() {
-        onLocOpLabel(locTypes, WaLocs.edgeville_lever, "Pull") { pullLever(KEEP) }
+        onLocOpLabel(locTypes, WaLocs.edgeville_lever, "Pull") {
+            pullLever(KEEP)
+            // Wilderness Easy: "Enter the Wilderness from the Ardougne or Edgeville lever."
+            diaries.complete(player, DiaryTask.WildernessLever)
+        }
         onLocOpLabel(locTypes, WaLocs.ardougne_lever, "Pull") {
             pullLever(KEEP)
             // Ardougne Easy: "Use the Ardougne lever to teleport to the Wilderness."
             diaries.complete(player, DiaryTask.ArdyLever)
+            diaries.complete(player, DiaryTask.WildernessLever)
         }
         onLocOpLabel(locTypes, WaLocs.keep_lever, "Pull") { pullKeepLever() }
         for (lever in WaLocs.keep_diary_levers) {
@@ -94,7 +100,10 @@ constructor(
             mes("Only a sharp blade can cut through this sticky web.")
             return
         }
-        if (!random.randomBoolean(SLASH_CHANCE)) {
+        // Wilderness sword (Wiki: "Always slashes webs successfully"), wielded.
+        val wielded = worn[Wearpos.RightHand.slot]
+        val sword = wielded != null && WaObjs.wilderness_swords.any { it.id == wielded.id }
+        if (!sword && !random.randomBoolean(SLASH_CHANCE)) {
             mes("You fail to cut through it.")
             return
         }
@@ -139,4 +148,10 @@ internal object WaLocs : LocReferences() {
 
 internal object WaObjs : ObjReferences() {
     val knife = find("knife")
+    /** Wilderness swords 1-4 (the Wilderness Diary rewards). */
+    val wilderness_swords =
+        listOf(
+            find("wilderness_sword_easy"), find("wilderness_sword_medium"),
+            find("wilderness_sword_hard"), find("wilderness_sword_elite"),
+        )
 }

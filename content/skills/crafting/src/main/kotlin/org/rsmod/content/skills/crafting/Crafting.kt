@@ -5,7 +5,9 @@ import jakarta.inject.Inject
 import java.util.WeakHashMap
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.tools.hasTool
@@ -118,8 +120,9 @@ constructor(
             name.equals("Loom", true) -> Station.Loom
             name.equals("Potter's wheel", true) -> Station.Wheel
             name.equals("Pottery oven", true) -> Station.Oven
-            name.contains("furnace", true) -> {
-                val exact = name.equals("Furnace", true)
+            // Neitiznot's furnace is the "Clay forge" (iznot_clay_forge, "For smelting metal.").
+            name.contains("furnace", true) || name.equals("Clay forge", true) -> {
+                val exact = name.equals("Furnace", true) || name.equals("Clay forge", true)
                 val smelt =
                     type.op.any { it.equals("Smelt", true) || (exact && it.equals("Use", true)) }
                 if (smelt) Station.Furnace else null
@@ -265,13 +268,63 @@ constructor(
         // Varrock Easy: "Spin a bowl on the pottery wheel and fire it in the oven in Barbarian
         // Village." (the firing completes it; the oven is at 3084,3407).
         val c = player.coords
+        // Ardougne Elite rune crossbow, part 0: the crossbow string spun on the Witchaven wheel
+        // (Quest Helper ArdougneElite's witchaven zone, 2728-2736 x 3273-3280).
+        if (recipe.station == Station.Spin && recipe.product == "xbows_crossbow_string" && c.level == 0 &&
+            c.x in 2728..2736 && c.z in 3273..3280) {
+            diaries.progressPart(player, DiaryTask.ArdyRuneCrossbow, part = 0, parts = 4)
+        }
+        // Fremennik Easy: "Craft a tiara from scratch in Rellekka." Simplified: crafted at Rellekka's
+        // furnace (2616,3666); the silver's mining and smelting aren't tracked.
+        if (recipe.station == Station.Furnace && recipe.product == "tiara" && c.x in 2600..2640 && c.z in 3650..3690) {
+            diaries.complete(player, DiaryTask.FremennikTiara)
+        }
+        // Morytania Elite: "Craft a Black dragonhide body in Canifis bank." (Quest Helper canifisBank
+        // 3509-3514, 3476-3483).
+        if (recipe.product == "black_dragonhide_body" && c.level == 0 && c.x in 3509..3514 && c.z in 3476..3483) {
+            diaries.complete(player, DiaryTask.MorytaniaBlackDhideBody)
+        }
+        // Fremennik Elite: "Create a dragonstone amulet in the Neitiznot furnace." (Quest Helper
+        // FremennikElite's neitiznot zone, 2306-2367 x 3779-3825; the clay forge there is its furnace)
+        if (recipe.station == Station.Furnace && recipe.product == "unstrung_dragonstone_amulet" &&
+            c.level == 0 && c.x in 2306..2367 && c.z in 3779..3825) {
+            diaries.complete(player, DiaryTask.FremennikDragonstoneAmulet)
+        }
         if (recipe.station == Station.Oven && recipe.product == "bowl_empty" && c.x in 3077..3090 && c.z in 3402..3414) {
             diaries.complete(player, DiaryTask.VarrockBowl)
+        }
+        // Falador Medium: "Craft a fruit basket on the Falador Farm loom." (authored bounds: the
+        // farm's barn, loom at 3039,3287).
+        if (recipe.product == "basket_empty" && c.x in 3030..3060 && c.z in 3278..3300) {
+            diaries.complete(player, DiaryTask.FaladorFruitBasket)
+        }
+        // Lumbridge & Draynor Hard: "Craft, string and enchant an Amulet of Power in Lumbridge." Parts
+        // 0 (the diamond amulet at the furnace) and 1 (strung, after part 0); Magic's Lvl-4 Enchant
+        // is part 2. Quest Helper's Lumbridge zone (3216-3234 x 3247-3261, the furnace inside).
+        if (c.level == 0 && c.x in 3216..3234 && c.z in 3247..3261) {
+            if (recipe.station == Station.Furnace && recipe.product == "unstrung_diamond_amulet") {
+                diaries.progressPart(player, DiaryTask.LumbAmuletOfPower, 0, parts = 3)
+            } else if (recipe.product == "strung_diamond_amulet" &&
+                diaries.progressOf(player, DiaryTask.LumbAmuletOfPower) and 1 != 0) {
+                diaries.progressPart(player, DiaryTask.LumbAmuletOfPower, 1, parts = 3)
+            }
+        }
+        // Lumbridge & Draynor Medium: "Craft a coif in the Lumbridge cow pen." (Quest Helper's
+        // cow pen zone, 3253-3265 x 3255-3298).
+        if (recipe.product == "coif" && c.x in 3253..3265 && c.z in 3255..3298) {
+            diaries.complete(player, DiaryTask.LumbCoif)
+        }
+        // Morytania Easy: "Craft any Snelm from scratch in Morytania." Simplified: chiselled inside
+        // Morytania (authored bounds: east of the Salve, surface and its dungeons); the shell's snail
+        // kill isn't tracked.
+        val inMorytania = c.x in 3392..3903 && (c.z in 3136..3583 || c.z in 9536..9983)
+        if (recipe.product.startsWith("snelm_") && inMorytania) {
+            diaries.complete(player, DiaryTask.MorytaniaSnelm)
         }
 
         val remaining = job.remaining - 1
         if (remaining > 0 && maxActions(recipe) > 0) {
-            weakQueue(CraftingQueues.crafting, recipe.ticks, CraftJob(recipe, remaining))
+            weakQueue(CraftingQueues.crafting, ticksFor(recipe), CraftJob(recipe, remaining))
         }
     }
 
@@ -324,6 +377,17 @@ constructor(
             return lower
         }
         return if (lower.first() in "aeiou") "an $lower" else "a $lower"
+    }
+
+    /**
+     * Wiki "Kandarin Diary" medium reward: "The spinning wheel in Seers' Village spins 33% faster"
+     * (3 ticks -> 2, once claimed). The Seers' wheel is kr_spinningwheel, 2710,3471 upstairs.
+     */
+    private fun ProtectedAccess.ticksFor(recipe: Recipe): Int {
+        val c = player.coords
+        val seersWheel = recipe.station == Station.Spin && c.level == 1 && c.x in 2705..2715 && c.z in 3466..3476
+        if (!seersWheel || !diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Medium)) return recipe.ticks
+        return maxOf(1, recipe.ticks * 2 / 3)
     }
 
     private data class CraftJob(val recipe: Recipe, val remaining: Int)

@@ -27,6 +27,7 @@ internal object TotrNpcs : NpcReferences() {
     val pagida = find("raidquest_library_traphunter")
     val istoria = find("raidquest_library_historian")
     val istoria_vis = find("raidquest_library_historian_2op")
+    val istoria_3op = find("raidquest_library_historian_3op")
 
     /* The Tower of Magic prison puzzle and the cave. */
     val device = find("shayzienquest_puzzle_piece")

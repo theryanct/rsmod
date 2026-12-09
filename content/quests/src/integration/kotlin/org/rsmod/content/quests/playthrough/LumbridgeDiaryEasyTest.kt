@@ -73,6 +73,15 @@ class LumbridgeDiaryEasyTest {
         expectOnlyBit(3)
     }
 
+    /** Ryan's find: the mine's portal returns to the teleporter (Sedridor), not Aubury's shop. */
+    @Test
+    fun GameTestState.`the essence mine portal returns to sedridor`() = task(EssenceMine::class, Runecraft::class) {
+        completeOtherQuest(RUNE_MYSTERIES)
+        npcOp("head_wizard", "Teleport", at = SEDRIDOR, expectDialogue = false)
+        locOp("blankrunestone_exit_portal", "Use", near = CoordGrid(2932, 4854, 0))
+        expectNear(SEDRIDOR, radius = 2)
+    }
+
     @Test
     fun GameTestState.`4 crafting water runes`() = task(Runecraft::class) {
         setLevel("runecrafting", 5)

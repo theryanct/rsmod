@@ -4,7 +4,9 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -13,6 +15,7 @@ import org.rsmod.api.player.ui.SkillMultiProduct
 import org.rsmod.api.player.ui.SkillMultiVerb
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -37,6 +40,7 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -44,7 +48,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 // Covers heat recipes (incl. karambwan; cake hands its tin back), two-item combinations (incl.
 // stews, unfermented wine), 3+ ingredient recipes on a base item (cake) and wine fermentation.
 // Poison karambwan: Tai Bwo Wannai Trio swaps the karambwan product via CookingOverrides.
-// Not yet: Hosidius +10% (diary), gnome cooking, brewing, fermenting in the bank.
+// Gnome cooking: gnome_cooking.tsv (Prepare op = bindPrepare).
+// Not yet: Hosidius +10% (diary), brewing, fermenting in the bank.
 // Make-X repeats run on a weak queue (like Smelting) so a walk or any click stops them; a delay()
 // loop dropped those clicks until the whole batch was done.
 class Cooking
@@ -63,6 +68,7 @@ constructor(
         bindHeatSources()
         bindCombinations()
         bindMulti()
+        bindPrepare()
         onPlayerTimer(CookingTimers.wine_ferment) { ferment() }
         onPlayerQueueWithArgs<CookJob>(CookingQueues.repeat) {
             when (val job = it.args) {
@@ -79,6 +85,24 @@ constructor(
             if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
             onOpLocU(type, cooked) { burnDeliberately(heat, cooked, burnt, noun) }
         }
+        val oomlieKey = EventBus.composeLongKey(type.id, cooking_objs.raw_oomlie.id)
+        if (!eventBus.isClaimed(LocUEvents.Op::class.java, oomlieKey)) {
+            onOpLocU(type, cooking_objs.raw_oomlie) { burnRawOomlie(heat) }
+        }
+    }
+
+    /**
+     * Wiki "Cooked oomlie wrap": "Cooking a raw oomlie on a fire will always burn it. Attempting to
+     * do so gives the message ..." (it must be wrapped in a palm leaf first). No xp.
+     */
+    private suspend fun ProtectedAccess.burnRawOomlie(heat: HeatSource) {
+        anim(if (heat == HeatSource.Range) cooking_seqs.human_cooking else cooking_seqs.human_firecooking)
+        delay(2)
+        if (invReplace(inv, cooking_objs.raw_oomlie, 1, cooking_objs.burnt_oomlie).failure) return
+        mes(
+            "The meat is far too delicate to cook like this. Perhaps you should wrap something " +
+                "around it to protect it from the heat."
+        )
     }
 
     /** Wiki: always burns, no xp. One item per use. */
@@ -96,8 +120,7 @@ constructor(
 
     private fun ScriptContext.bindHeatSources() {
         val lumbridgeRange = locTypes[cooking_locs.lumbridge_range].id
-        val hosidiusRanges =
-            setOf(locTypes[cooking_locs.hosidius_range].id, locTypes[cooking_locs.hosidius_range_02].id)
+        val hosidiusRanges = setOf(locTypes[cooking_locs.hosidius_oven].id)
         var ranges = 0
         var fires = 0
         var cookOps = 0
@@ -209,14 +232,25 @@ constructor(
             else -> null
         }
 
+    private fun inHosidiusKitchen(c: CoordGrid): Boolean = c.level == 0 && c.x in 1674..1684 && c.z in 3614..3624
+
     private suspend fun ProtectedAccess.cookAll(
         loc: BoundLocInfo,
         locType: UnpackedLocType,
         heat: HeatSource,
         recipe: CookingData.Heat,
-        bonus: RangeBonus,
+        typeBonus: RangeBonus,
         quantity: Int? = null,
     ) {
+        // The Hosidius Kitchen's two clay ovens (Wiki map 1679,3618); the same type elsewhere is
+        // an ordinary range.
+        val bonus = if (typeBonus == RangeBonus.Hosidius && !inHosidiusKitchen(loc.coords)) RangeBonus.None else typeBonus
+        // Wiki "Hosidius Kitchen": its ranges "require completion of the easy Kourend & Kebos
+        // Diary in order to use" (Rada's blessing 1 tier reward).
+        if (bonus == RangeBonus.Hosidius && !diaries.tierComplete(player, DiaryRegion.Kourend, DiaryTier.Easy)) {
+            mes("Complete the Kourend & Kebos Easy diary to use these ranges.") // Authored (not Wiki).
+            return
+        }
         val raw = obj(recipe.raw)
         // A quest may swap the product (Tai Bwo Wannai Trio: poison karambwan; CookingOverrides).
         val swap = CookingOverrides.product(player, raw)
@@ -283,6 +317,77 @@ constructor(
             val lumbridgeRange = job.heat == HeatSource.Range && job.bonus == RangeBonus.Lumbridge
             if (lumbridgeRange && job.cooked == cooking_objs.bread) {
                 diaries.complete(player, DiaryTask.LumbBread)
+            }
+            // Morytania Easy: "Cook a thin Snail on the Port Phasmatys range." (Quest Helper's
+            // ahoy_range at 3676,3468; authored margin).
+            val at = player.coords
+            val phasmatysRange = job.heat == HeatSource.Range && at.level == 0 && at.x in 3670..3682 && at.z in 3462..3474
+            if (phasmatysRange && objTypes[job.cooked].internalName == "snail_corpse_cooked1") {
+                diaries.complete(player, DiaryTask.MorytaniaThinSnail)
+            }
+            // Kandarin Medium: "Catch and cook a Bass in Catherby." Step 2: a bass cooked in
+            // Catherby (authored bounds: the village and its shore, 2790-2866 x 3416-3460; the
+            // ranges at 2817,3444 and 2818,3455) after one was caught there (Fishing).
+            val c = player.coords
+            // Varrock Elite: "Bake a summer pie in the Cooking Guild." (Quest Helper VarrockElite's
+            // cGuild zone, 3138-3148 x 3444-3453, any floor).
+            if (objTypes[job.cooked].internalName == "summer_pie" && c.x in 3138..3148 && c.z in 3444..3453) {
+                diaries.complete(player, DiaryTask.VarrockSummerPie)
+            }
+            val bass = DiaryTask.KandarinBass
+            if (job.cooked == cooking_objs.bass && c.x in 2790..2866 && c.z in 3416..3460 && diaries.progressOf(player, bass) and 1 != 0) {
+                diaries.progressPart(player, bass, part = 1, parts = 2)
+            }
+            // Kandarin Elite sharks, step 2: five cooked at the range between Catherby bank and the
+            // archery shop (2817,3444, Quest Helper; the Wiki: not the one north of it) with the
+            // cooking gauntlets worn.
+            val gloves = player.hands
+            val gauntlets = gloves != null && gloves.id == objTypes[cooking_objs.gauntlets_of_cooking].id
+            if (job.cooked == cooking_objs.shark && gauntlets && c.level == 0 && c.chebyshevDistance(CATHERBY_SHARK_RANGE) <= 2) {
+                diaries.kandarinSharkCooked(player)
+            }
+            // Wilderness Elite: "Fish and Cook a Dark Crab in the Resource Area." Step 2: cooked
+            // there (a fire: the yard has no range) after one was caught there (Fishing).
+            val crab = DiaryTask.WildernessDarkCrab
+            if (job.cooked == cooking_objs.dark_crab && c.level == 0 && c.x in 3174..3196 && c.z in 3923..3945 &&
+                diaries.progressOf(player, crab) and 1 != 0
+            ) {
+                diaries.progressPart(player, crab, part = 1, parts = 2)
+            }
+            // Kourend & Kebos Elite anglerfish, step 2: cooked in Great Kourend (authored bounds: the
+            // five houses' city and its surroundings, 1400-1890 x 3450-3900) after one was caught.
+            val angler = DiaryTask.KourendAnglerfish
+            if (job.cooked == cooking_objs.anglerfish && c.x in 1400..1890 && c.z in 3450..3900 &&
+                diaries.progressOf(player, angler) and 1 != 0
+            ) {
+                diaries.progressPart(player, angler, part = 1, parts = 2)
+            }
+            // Karamja Medium: "Cook a spider on a stick." (Wiki: a spider on a shaft counts too,
+            // anywhere).
+            if (job.cooked == cooking_objs.spider_on_stick || job.cooked == cooking_objs.spider_on_shaft) {
+                diaries.complete(player, DiaryTask.KaramjaSpider)
+            }
+            // Western Hard: "Catch and cook a Monkfish in Piscatoris." Simplified to the cooking,
+            // in Quest Helper WesternHard's pisc zone (2306-2364 x 3661-3707; the swan_stove at
+            // 2316,3668): raw monkfish are only fished in the colony.
+            if (job.cooked == cooking_objs.monkfish && c.level == 0 && c.x in 2306..2364 && c.z in 3661..3707) {
+                diaries.complete(player, DiaryTask.WesternPiscatorisMonkfish)
+            }
+            // Desert Elite: "Bake a wild pie at the Nardah Clay Oven." (Quest Helper DesertElite's
+            // elid_clay_oven at 3434,2886; the cook stands beside it.)
+            if (objTypes[job.cooked].internalName == "wild_pie" && c.level == 0 && c.x in 3431..3437 && c.z in 2883..2889) {
+                diaries.complete(player, DiaryTask.DesertWildPie)
+            }
+            // Ardougne Elite: "Catch a Manta ray in the Fishing Trawler and cook it in Port Khazard."
+            // Simplified to the cooking (no Fishing Trawler here), in authored Port Khazard bounds
+            // (2620-2690 x 3140-3200).
+            if (job.cooked == cooking_objs.mantaray && c.level == 0 && c.x in 2620..2690 && c.z in 3140..3200) {
+                diaries.complete(player, DiaryTask.ArdyTrawlerManta)
+            }
+            // Karamja Hard: "Cook a karambwan thoroughly." (the cooked karambwan, not Tai Bwo
+            // Wannai Trio's poison karambwan; anywhere)
+            if (job.cooked == cooking_objs.karambwan_cooked) {
+                diaries.complete(player, DiaryTask.KaramjaCookKarambwan)
             }
         } else {
             invAdd(inv, job.burnt!!)
@@ -385,7 +490,7 @@ constructor(
     private fun ScriptContext.bindMulti() {
         var pairs = 0
         for (recipe in CookingData.multi) {
-            for (ingredient in recipe.ingredients) {
+            for (ingredient in recipe.ingredients.distinct()) {
                 onOpHeldU(obj(recipe.base), obj(ingredient)) { makeMulti(recipe) }
                 pairs++
             }
@@ -395,12 +500,14 @@ constructor(
 
     private suspend fun ProtectedAccess.makeMulti(recipe: CookingData.Multi) {
         val inputs = (listOf(recipe.base) + recipe.ingredients).map(::obj)
-        val missing = inputs.filter { it !in inv }
+        // Counted: a recipe can need the same ingredient twice (2 pots of cream on a chocolate bomb).
+        val needs = inputs.groupingBy { it }.eachCount()
+        val missing = needs.filter { (obj, n) -> invTotal(inv, obj) < n }.keys
         if (missing.isNotEmpty()) {
             mes("You also need ${missing.joinToString(" and ") { objTypes[it].name.lowercase() }}.")
             return
         }
-        val sets = inputs.minOf { invTotal(inv, it) }
+        val sets = needs.minOf { (obj, n) -> invTotal(inv, obj) / n }
         val quantity =
             if (sets > 1) {
                 val product = objTypes[obj(recipe.product)]
@@ -431,7 +538,7 @@ constructor(
             mes("You need a Cooking level of ${recipe.level} to make that.")
             return false
         }
-        if (inputs.any { it !in inv }) {
+        if (inputs.groupingBy { it }.eachCount().any { (obj, n) -> invTotal(inv, obj) < n }) {
             return false
         }
         // N in, (1 + leftovers) out: never needs more space than it frees.
@@ -445,7 +552,54 @@ constructor(
             statAdvance(stats.cooking, recipe.xp * xpMods.get(player, stats.cooking))
         }
         spam("You make ${objTypes[product].name.lowercase()}.")
+        // Western Medium: "Make a Chocolate Bomb at the Grand Tree." (Quest Helper WesternMedium's
+        // strongholdFirst zone: the Grand Tree's first floor, 2436-2496 x 3475-3515, level 1.)
+        val c = player.coords
+        if (recipe.product == "chocolate_bomb" && c.level == 1 && c.x in 2436..2496 && c.z in 3475..3515) {
+            diaries.complete(player, DiaryTask.WesternChocolateBomb)
+        }
         return true
+    }
+
+    /**
+     * Gnome cooking's "Prepare" op on a half baked bowl, batta or crunchy (Wiki "Half baked bowl":
+     * "selecting prepare and choosing a gnomebowl type"): the cache's preparing interface has no
+     * clientscript here, so the types are offered as a skillmulti, Make-X included.
+     */
+    private fun ScriptContext.bindPrepare() {
+        for ((base, recipes) in CookingData.prepare.groupBy { it.base }) {
+            val bound = onOpHeldLabel(objTypes, obj(base), "Prepare") { prepare(recipes) }
+            if (!bound) logger.warn { "Gnome cooking: no free Prepare op on $base" }
+        }
+    }
+
+    /** Level and every ingredient (counted) held: what the skillmulti lights up. */
+    private fun ProtectedAccess.canPrepare(recipe: CookingData.Multi): Boolean =
+        player.cookingLvl >= recipe.level &&
+            (listOf(recipe.base) + recipe.ingredients).groupingBy { it }.eachCount().all { (name, n) -> invTotal(inv, obj(name)) >= n }
+
+    private suspend fun ProtectedAccess.prepare(recipes: List<CookingData.Multi>) {
+        val products = recipes.map { objTypes[obj(it.product)] }
+        val choice =
+            skillMulti(
+                verb = SkillMultiVerb.MAKE,
+                title = "What would you like to make?",
+                products = recipes.zip(products) { r, t -> SkillMultiProduct(t, t.name, available = canPrepare(r)) },
+                maxQuantity = invTotal(inv, obj(recipes.first().base)),
+            )
+        val recipe = recipes.getOrNull(choice.index) ?: return
+        if (player.cookingLvl < recipe.level) {
+            mes("You need a Cooking level of ${recipe.level} to make that.")
+            return
+        }
+        val inputs = (listOf(recipe.base) + recipe.ingredients).map(::obj)
+        val missing = inputs.groupingBy { it }.eachCount().filter { (obj, n) -> invTotal(inv, obj) < n }
+        if (missing.isNotEmpty()) {
+            // Authored (not Wiki).
+            mes("You don't have the ingredients: ${missing.entries.joinToString { (obj, n) -> "$n ${objTypes[obj].name.lowercase()}" }}.")
+            return
+        }
+        multiNext(CookJob.Multi(recipe, inputs, choice.quantity))
     }
 
     /**
@@ -510,6 +664,8 @@ constructor(
 
     private companion object {
         const val COOK_TICKS = 4
+        /** Quest Helper KandarinElite: the Catherby range for the shark task. */
+        val CATHERBY_SHARK_RANGE = CoordGrid(2817, 3444, 0)
         const val COMBINE_TICKS = 2
         /** 12 seconds. */
         const val FERMENT_TICKS = 20

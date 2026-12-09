@@ -99,11 +99,35 @@ constructor(
         }
     }
 
+    /**
+     * Varrock Hard: "Chop some yew logs in Varrock and burn them at the top of the Varrock church."
+     * Woodcutting sets part 0 (chopped in Varrock); burning yew logs on the church roof (Quest Helper
+     * zone 3249-3262 x 3469-3489, level 3) after that completes it.
+     */
+    private fun ProtectedAccess.varrockChurchYewDiary(log: ObjType) {
+        if (log != firemaking_objs.yew_logs) return
+        val c = player.coords
+        if (c.level != 3 || c.x !in 3249..3262 || c.z !in 3469..3489) return
+        if (diaries.progressOf(player, DiaryTask.VarrockChurchYew) and 1 == 0) return
+        diaries.progressPart(player, DiaryTask.VarrockChurchYew, 1, parts = 2)
+    }
+
     /** Lumbridge & Draynor Easy: "Chop and burn some oak logs in Lumbridge." (authored bounds) */
     private fun ProtectedAccess.lumbridgeOakDiary(log: ObjType) {
         if (log != firemaking_objs.oak_logs) return
         if (player.coords.x !in 3136..3263 || player.coords.z !in 3190..3299) return
         diaries.complete(player, DiaryTask.LumbOak)
+    }
+
+    /**
+     * Desert Hard: "Burn some yew logs on the Nardah Mayor's balcony." (Quest Helper's mayor zone:
+     * 3436-3452 x 2907-2924, level 1).
+     */
+    private fun ProtectedAccess.nardahYewDiary(log: ObjType) {
+        if (log != firemaking_objs.yew_logs) return
+        val c = player.coords
+        if (c.level != 1 || c.x !in 3436..3452 || c.z !in 2907..2924) return
+        diaries.complete(player, DiaryTask.DesertNardahYew)
     }
 
     /**
@@ -114,6 +138,52 @@ constructor(
         if (log != firemaking_objs.oak_logs) return
         if (player.coords.x !in 2560..2815 || player.coords.z !in 3584..3903) return
         diaries.complete(player, DiaryTask.FremennikOak)
+    }
+
+    /**
+     * Falador Medium: "Chop and burn some Willow logs in Taverley." (burning one there; authored
+     * bounds around the village and its willows, 2875-2945 x 3400-3465).
+     */
+    private fun ProtectedAccess.taverleyWillowDiary(log: ObjType) {
+        if (log != firemaking_objs.willow_logs) return
+        if (player.coords.x !in 2875..2945 || player.coords.z !in 3400..3465) return
+        diaries.complete(player, DiaryTask.FaladorTaverleyWillow)
+    }
+
+    /**
+     * Western Medium: "Chop and burn some teak logs on Ape Atoll." Step 2: teak burnt on the island
+     * (Quest Helper's apeAtoll zone, 2687-2817 x 2686-2814) after teak was cut there (Woodcutting).
+     */
+    /** Morytania Hard: mahogany burnt on Mos Le'Harmless after step 1 (Woodcutting) completes it. */
+    private fun ProtectedAccess.mosMahoganyDiary(log: ObjType) {
+        if (log != firemaking_objs.mahogany_logs) return
+        val c = player.coords
+        if (c.level !in 0..1 || c.x !in 3642..3855 || c.z !in 2924..3077) return
+        val task = DiaryTask.MorytaniaMahogany
+        if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
+    }
+
+    private fun ProtectedAccess.apeTeakDiary(log: ObjType) {
+        resourceAreaMagicDiary(log)
+        val task =
+            when (log) {
+                firemaking_objs.teak_logs -> DiaryTask.WesternApeTeak
+                // Western Hard: "Chop and burn some Mahogany logs on Ape Atoll." (same two steps)
+                firemaking_objs.mahogany_logs -> DiaryTask.WesternApeMahogany
+                else -> return
+            }
+        val c = player.coords
+        if (c.level != 0 || c.x !in 2687..2817 || c.z !in 2686..2814) return
+        if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
+    }
+
+    /** Wilderness Elite magic logs, step 2: burnt in the Resource Area after one was cut there. */
+    private fun ProtectedAccess.resourceAreaMagicDiary(log: ObjType) {
+        if (log != firemaking_objs.magic_logs) return
+        val c = player.coords
+        if (c.level != 0 || c.x !in 3174..3196 || c.z !in 3923..3945) return
+        val task = DiaryTask.WildernessMagicLogs
+        if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
     }
 
     private fun ProtectedAccess.feed(
@@ -148,7 +218,12 @@ constructor(
         statAdvance(stats.firemaking, job.log.xp * xpMods.get(player, stats.firemaking))
         spam("You add the logs to the fire.") // Authored (QoL feature).
         lumbridgeOakDiary(job.log.obj)
+        varrockChurchYewDiary(job.log.obj)
         fremennikOakDiary(job.log.obj)
+        taverleyWillowDiary(job.log.obj)
+        nardahYewDiary(job.log.obj)
+        apeTeakDiary(job.log.obj)
+        mosMahoganyDiary(job.log.obj)
         weakQueue(FiremakingQueues.repeat, FEED_TICKS, job)
     }
 
@@ -256,10 +331,27 @@ constructor(
         statAdvance(stats.firemaking, xp)
         mes("The fire catches and the logs begin to burn.")
         lumbridgeOakDiary(log.obj)
+        varrockChurchYewDiary(log.obj)
         fremennikOakDiary(log.obj)
+        nardahYewDiary(log.obj)
+        taverleyWillowDiary(log.obj)
+        apeTeakDiary(log.obj)
+        mosMahoganyDiary(log.obj)
         resetAnim()
         stepAwayFromFire(tile)
         if (job.bowLesson) finishBowLesson(log)
+        if (job.bowLesson) seersMapleBowDiary(log.obj)
+    }
+
+    /**
+     * Kandarin Hard: "Burn some Maple logs with a bow in Seers' Village." (lit with a bow; Quest
+     * Helper KandarinHard's seers zone, 2682-2742 x 3455-3510).
+     */
+    private fun ProtectedAccess.seersMapleBowDiary(log: ObjType) {
+        if (log != firemaking_objs.maple_logs) return
+        val c = player.coords
+        if (c.level != 0 || c.x !in 2682..2742 || c.z !in 3455..3510) return
+        diaries.complete(player, DiaryTask.KandarinMapleBow)
     }
 
     /** OSRS order: west, then east, south, north. */

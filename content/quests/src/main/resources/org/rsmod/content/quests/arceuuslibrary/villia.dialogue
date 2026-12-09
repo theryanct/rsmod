@@ -1,0 +1,33 @@
+# Generated from the OSRS Wiki page "Transcript:Villia" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Villia	Traveller, will you assist me? I seek a certain book, but the Librarian seems unwilling to find it for me. The Arceuus people will be grateful for any help you provide to the customers here.
+1	select	Select an option
+1	option	Sure, what book do you want?
+2	line	Player	Sure, what book do you want?
+2	line	Villia	You are very kind. Please find: '[book name]'
+2	line	Player	I'll see what I can do.
+2	action	end
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Villia	Just a historian. Will you find the book that I seek?
+2	action	other
+1	option	No, sorry.
+2	line	Player	No, sorry.
+2	action	end
+0	section	While finding a book for them
+1	line	Villia	Do you have the book I require, traveller? '[book name]'
+1	line	Player	Not yet, sorry.
+1	line	Villia	I am sure the people of Arceuus will be very grateful for any help you provide to the customers here. They will most certainly be aware of the Librarian's deficiencies.
+1	action	end
+0	section	While finding a book for someone else
+1	line	Villia	I believe you are currently assisting another customer of this Library. I shall not trouble you with my needs at this time.
+1	action	end
+0	section	Using the wrong book on them
+1	line	Villia	Thank you, traveller, but I did not ask for that.
+1	action	end
+0	section	Turning in the book
+1	line	Villia	Thank you very much. In return, please accept a token of my thanks.
+1	action	end
+0	section	Talking to them after giving them the book
+1	line	Villia	Thank you for finding my book. It is most interesting.
+1	action	end

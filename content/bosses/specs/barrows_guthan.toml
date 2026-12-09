@@ -1,0 +1,59 @@
+# Guthan the Infested (Barrows brother). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Crypts, tunnels and the chest are the "barrows" hook (content/bosses barrows/Barrows.kt); KC is
+# Barrows chests, not brother kills.
+key = "barrows_guthan"
+index = 5
+display = "Guthan the Infested"
+kc_key = "guthan the infested"
+wiki_page = "Guthan_the_Infested"
+hooks = ["barrows"]
+
+[npc]
+main = "barrows_guthan"
+variants = []
+size = 1
+respawn_ticks = 0
+aggressive = true
+
+[stats.normal]
+hitpoints = 100
+attack = 100
+strength = 100
+defence = 100
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 75
+magic_bonus = -50
+ranged_bonus = -19
+def_stab = 259
+def_slash = 257
+def_crush = 241
+def_magic = -11
+def_light = 250
+def_standard = 250
+def_heavy = 250
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "basic"
+style = "melee_crush"
+max_hit = 24
+range = 1
+speed = 5
+impact_delay = 0
+
+[[specials]]
+name = "infestation"
+effect = "heal_by_damage"
+trigger = { on_attack_percent = 25, needs_damage = true }   # Wiki: 25% per successful hit, heals the damage dealt
+
+[tips]
+lines = [
+  "Protect from Melee also stops his healing.",
+  "He is weak to Magic.",
+]

@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.constants
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -13,6 +15,7 @@ import org.rsmod.api.player.poison.curePoison
 import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.herbloreLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.ui.SkillMultiProduct
 import org.rsmod.api.player.ui.SkillMultiVerb
@@ -54,6 +57,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -87,8 +91,20 @@ constructor(
                 }
             }
         }
+        // Wiki "Guthix balance": garlic into a restore potion (unf), then silver dust, dose for dose
+        // (22 Herblore, 25 xp each step). Needs part of In Aid of the Myreque.
+        for (dose in 1..4) {
+            val restore = "${dose}dosestatrestore"
+            val unf = "burgh_unfinished_guthix_balance_$dose"
+            val unfRecipe = Recipe(unf, restore, GARLIC, GUTHIX_LEVEL, GUTHIX_XP, 2)
+            onOpHeldU(obj(restore), obj(GARLIC)) { if (knowsGuthixBalance()) selectMake(unfRecipe) }
+            val balance = Recipe("burgh_guthix_balance_$dose", unf, SILVER_DUST, GUTHIX_LEVEL, GUTHIX_XP, 2)
+            onOpHeldU(obj(unf), obj(SILVER_DUST)) { if (knowsGuthixBalance()) selectMake(balance) }
+        }
         onPlayerQueueWithArgs<MakeJob>(HerbloreQueues.make) { make(it.args) }
         onPlayerSoftTimer(AntifireTimers.tick) { Antifire.tick(player) }
+        onPlayerSoftTimer(PotionTimers.divine) { Divine.tick(player) }
+        onPlayerSoftTimer(PotionTimers.prayer_regen) { PrayerRegen.tick(player) }
         val pestle = obj(HerbloreData.PESTLE)
         for (grind in HerbloreData.grinds) {
             onOpHeldU(pestle, obj(grind.source)) { grind(grind) }
@@ -174,6 +190,16 @@ constructor(
         return false
     }
 
+    /**
+     * In Aid of the Myreque (`myreque_2_quest`) teaches the potion part-way through. The exact stage
+     * isn't on the Wiki; authored: from returning to the Hollows after Gadderanks (QH 280).
+     */
+    private fun ProtectedAccess.knowsGuthixBalance(): Boolean {
+        if (vars[HerbloreVarBits.myreque_2_quest] >= GUTHIX_STAGE) return true
+        mes("You need to have made progress in In Aid of the Myreque to make this potion.") // Authored (not Wiki).
+        return false
+    }
+
     private data class Recipe(
         val product: String,
         val first: String,
@@ -218,13 +244,66 @@ constructor(
         invDel(inv, obj(recipe.first))
         invDel(inv, obj(recipe.second))
         invAdd(inv, obj(recipe.product))
+        superAntipoisonStep(recipe.product)
+        // Falador Elite: "Mix a Saradomin brew in Falador east bank." (Quest Helper FaladorElite's
+        // eastBank zone, 3009-3018 x 3355-3358).
+        val brewAt = player.coords
+        if (recipe.product == "3dosepotionofsaradomin" && brewAt.level == 0 && brewAt.x in 3009..3018 && brewAt.z in 3355..3358) {
+            diaries.complete(player, DiaryTask.FaladorSaraBrew)
+        }
         if (recipe.xp > 0) {
             statAdvance(stats.herblore, recipe.xp * xpMods.get(player, stats.herblore))
         }
         spam("You put the ingredients in the vial and make ${name.lowercase()}.")
+        // Desert Medium: "Create a combat potion in the desert." (Quest Helper DesertMedium's desert
+        // zone, 3127-3519 x 2749-3115).
+        val desertAt = player.coords
+        if (recipe.product == "3dosecombat" && desertAt.level == 0 && desertAt.x in 3127..3519 && desertAt.z in 2749..3115) {
+            diaries.complete(player, DiaryTask.DesertCombatPotion)
+        }
+        // Morytania Medium: "Mix a Guthix Balance potion while in Morytania." (the Snelm task's
+        // Morytania bounds, Crafting.kt: east of the Salve, surface and dungeons).
+        val moryAt = player.coords
+        if (recipe.product.startsWith("burgh_guthix_balance_") && moryAt.x in 3392..3903 && (moryAt.z in 3136..3583 || moryAt.z in 9536..9983)) {
+            diaries.complete(player, DiaryTask.MorytaniaGuthixBalance)
+        }
+        // Kourend & Kebos Easy: "Create a Strength potion in the Lovakengj Pub." (The Deeper Lode,
+        // Quest Helper's zone 1562-1569 x 3752-3765).
+        val at = player.coords
+        if (recipe.product == STRENGTH_POTION && at.level == 0 && at.x in DEEPER_LODE_X && at.z in DEEPER_LODE_Z) {
+            diaries.complete(player, DiaryTask.KourendStrengthPotion)
+        }
+        // Fremennik Hard: "Mix a super defence potion in the Fremennik Province." (authored bounds:
+        // the mainland province 2560-2815 x 3584-3903, as Fremennik Easy's oak; the Fremennik Isles
+        // 2300-2440 x 3770-3900; Miscellania and Etceteria 2492-2629 x 3814-3922)
+        if (recipe.product == SUPER_DEFENCE && at.level == 0 && inFremennikProvince(at.x, at.z)) {
+            diaries.complete(player, DiaryTask.FremennikSuperDefence)
+        }
+        // Kandarin Elite: "Mix a Stamina Mix on top of the Seers' Village bank." (Quest Helper
+        // KandarinElite's bankRoof zone, 2721-2730 x 3490-3495, level 3).
+        if (recipe.product == STAMINA_MIX && at.level == 3 && at.x in 2721..2730 && at.z in 3490..3495) {
+            diaries.complete(player, DiaryTask.KandarinStaminaMix)
+        }
         val remaining = job.remaining - 1
         if (remaining > 0 && maxMakes(recipe) > 0) {
             weakQueue(HerbloreQueues.make, recipe.ticks, MakeJob(recipe, remaining))
+        }
+    }
+
+    /**
+     * Kandarin Medium: "Create a Super Antipoison potion from scratch in the Seers/Catherby Area."
+     * (Quest Helper's seersCath zone, 2687-2839 x 3430-3510): the unfinished irit potion made there
+     * is step 1, the superantipoison mixed there after it completes the task. Simplified: other
+     * tasks in between don't reset the progress (Wiki note).
+     */
+    private fun ProtectedAccess.superAntipoisonStep(product: String) {
+        val here = player.coords
+        if (here.x !in 2687..2839 || here.z !in 3430..3510) return
+        val task = DiaryTask.KandarinSuperAntipoison
+        when (product) {
+            UNF_IRIT -> diaries.progressPart(player, task, part = 0, parts = 2)
+            SUPER_ANTIPOISON ->
+                if (diaries.progressOf(player, task) and 1 != 0) diaries.progressPart(player, task, part = 1, parts = 2)
         }
     }
 
@@ -247,6 +326,11 @@ constructor(
     ) {
         val uid = player.uid.packed
         if (mapClock < (nextDrink[uid] ?: 0)) {
+            return
+        }
+        if (drink.effect is Effect.Divine && player.hitpoints <= Divine.HITPOINTS_COST) {
+            // Wiki divine potion pages.
+            mes("You need more than 10 hitpoints to survive the power of a divine potion.")
             return
         }
         nextDrink[uid] = mapClock + DRINK_DELAY
@@ -283,6 +367,17 @@ constructor(
             }
             is Effect.Multi -> effect.effects.forEach { applyEffect(it) }
             is Effect.Antifire -> Antifire.drink(player, effect.superPotion, effect.minutes)
+            is Effect.Divine -> {
+                for (boost in effect.boosts) {
+                    for (name in boost.stats) {
+                        val type = stat(name)
+                        statBoost(type, boost.constant, boost.percent)
+                        Divine.hold(player, type, boost.constant, boost.percent, effect.ticks)
+                    }
+                }
+                statSub(stats.hitpoints, Divine.HITPOINTS_COST, 0)
+            }
+            is Effect.PrayerRegen -> PrayerRegen.drink(player, effect.restores, effect.interval)
             Effect.Stamina -> Stamina.drink(player)
         }
     }
@@ -299,6 +394,19 @@ constructor(
             "agility" -> stats.agility
             "fishing" -> stats.fishing
             "hunter" -> stats.hunter
+            "cooking" -> stats.cooking
+            "woodcutting" -> stats.woodcutting
+            "fletching" -> stats.fletching
+            "firemaking" -> stats.firemaking
+            "crafting" -> stats.crafting
+            "smithing" -> stats.smithing
+            "mining" -> stats.mining
+            "herblore" -> stats.herblore
+            "thieving" -> stats.thieving
+            "slayer" -> stats.slayer
+            "farming" -> stats.farming
+            "runecrafting" -> stats.runecrafting
+            "construction" -> stats.construction
             else -> error("Unknown potion stat: $name")
         }
 
@@ -327,8 +435,25 @@ constructor(
     }
 
     private companion object {
+        const val STRENGTH_POTION = "3dose1strength"
+        const val GARLIC = "garlic"
+        const val SILVER_DUST = "silver_dust"
+        const val GUTHIX_LEVEL = 22
+        const val GUTHIX_XP = 25.0
+        const val GUTHIX_STAGE = 280
+        const val SUPER_DEFENCE = "3dose2defense"
+        const val STAMINA_MIX = "brutal_2dosestamina"
+
+        fun inFremennikProvince(x: Int, z: Int): Boolean =
+            (x in 2560..2815 && z in 3584..3903) ||
+                (x in 2300..2440 && z in 3770..3900) ||
+                (x in 2492..2629 && z in 3814..3922)
+        val DEEPER_LODE_X = 1562..1569
+        val DEEPER_LODE_Z = 3752..3765
         const val DRUIDIC_RITUAL_COMPLETE = 4
         const val MIX_LESSON_TAUGHT = 1
+        const val UNF_IRIT = "iritvial"
+        const val SUPER_ANTIPOISON = "3dose2antipoison"
         const val MIX_LESSON_DONE = 2
         const val DRINK_DELAY = 3
     }

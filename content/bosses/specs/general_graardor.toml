@@ -1,0 +1,55 @@
+# DRAFT (not in BossSpecFiles.all, not loaded): General Graardor. Format: SCHEMA.md.
+# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
+# Melee + area ranged; three bodyguards.
+key = "general_graardor"
+index = 18
+display = "General Graardor"
+kc_key = "general graardor"
+wiki_page = "General_Graardor"
+hooks = []
+
+[npc]
+main = "godwars_bandos_avatar"
+variants = []
+size = 4
+respawn_ticks = 150
+aggressive = true
+
+[stats.normal]
+hitpoints = 255
+attack = 280
+strength = 350
+defence = 250
+magic = 80
+ranged = 350
+attack_bonus = 120
+strength_bonus = 43
+magic_bonus = 0
+ranged_bonus = 100
+def_stab = 90
+def_slash = 90
+def_crush = 90
+def_magic = 298
+def_light = 90
+def_standard = 90
+def_heavy = 90
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+[[attacks]]
+name = "primary"
+style = "melee_crush"
+max_hit = 60
+range = 1
+speed = 6
+
+# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 35
+range = 10
+speed = 0

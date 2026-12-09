@@ -1,0 +1,62 @@
+# Kandarin Medium (KandarinMediumSpawns): the Waterfall Dungeon's fire giants, Wiki "Fire giant"
+# LocLine (Waterfall Dungeon, level 86) points; the level-86 variant per point is authored.
+
+# Wiki x=2562 y=9886.
+[[spawn]]
+npc = 'firegiant'
+coords = '0_40_154_2_30'
+
+# Wiki x=2565 y=9887.
+[[spawn]]
+npc = 'firegiant2'
+coords = '0_40_154_5_31'
+
+# Wiki x=2568 y=9889.
+[[spawn]]
+npc = 'firegiant3'
+coords = '0_40_154_8_33'
+
+# Wiki x=2569 y=9886.
+[[spawn]]
+npc = 'firegiant'
+coords = '0_40_154_9_30'
+
+# Wiki x=2573 y=9895.
+[[spawn]]
+npc = 'firegiant2'
+coords = '0_40_154_13_39'
+
+# Wiki x=2575 y=9891.
+[[spawn]]
+npc = 'firegiant3'
+coords = '0_40_154_15_35'
+
+# Wiki x=2577 y=9890.
+[[spawn]]
+npc = 'firegiant'
+coords = '0_40_154_17_34'
+
+# Wiki x=2577 y=9897.
+[[spawn]]
+npc = 'firegiant2'
+coords = '0_40_154_17_41'
+
+# Wiki x=2578 y=9895.
+[[spawn]]
+npc = 'firegiant3'
+coords = '0_40_154_18_39'
+
+# Wiki x=2580 y=9890.
+[[spawn]]
+npc = 'firegiant'
+coords = '0_40_154_20_34'
+
+# Wiki x=2581 y=9895.
+[[spawn]]
+npc = 'firegiant2'
+coords = '0_40_154_21_39'
+
+# Captain Cain (Barbarian Assault lobby; Ryan-style stand-in 2026-12-06), Wiki infobox map x=2534 y=3570.
+[[spawn]]
+npc = 'barbassault_barbarian_captain'
+coords = '0_39_55_38_50'

@@ -2,6 +2,7 @@ package org.rsmod.content.quests.clientofkourend
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -68,6 +69,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(ClientOfKourend::class.java, "client_of_kourend")
@@ -219,7 +221,7 @@ constructor(
                     )
             )
         runQuestSection(npc, dialogue, "Starting off", hooks)
-        if (travel) with(VeosTravel) { askAndSail() }
+        if (travel) with(VeosTravel) { askAndSail(diaries) }
     }
 
     private fun ProtectedAccess.lostScrollHooks(): SimpleQuestHooks {

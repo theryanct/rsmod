@@ -2,6 +2,8 @@ package org.rsmod.content.skills.prayer.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLoc1
@@ -36,11 +38,14 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Server varp `ecto_tokens_owed` (65784) holds the uncollected tokens. Port Phasmatys's barrier,
  * trapdoor and stairs are in the quests module (content/quests/.../phasmatys/PortPhasmatys.kt).
  */
-class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : PluginScript() {
+class Ectofuntus
+@Inject
+constructor(private val objTypes: ObjTypeList, private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
         for ((bone, _) in EctoObjs.meals) {
             onOpLocU(EctoLocs.loader, bone) { grindAll() }
         }
+        onOpLocU(EctoLocs.loader, EctoObjs.silver_bar) { grindSilver() }
         onOpLoc1(EctoLocs.grinder_handle) { grindAll() }
         onOpLoc1(EctoLocs.grinder) { grindAll() }
         onOpLoc1(EctoLocs.bin) { grindAll() }
@@ -53,6 +58,7 @@ class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : Plugin
             when (val job = it.args) {
                 is EctoJob.Wind -> wind(job)
                 is EctoJob.Fill -> fillPot(job)
+                is EctoJob.Silver -> silverGround()
                 is EctoJob.Slime -> fillSlime(job.filled)
                 is EctoJob.Worship -> worship(job.worshipped)
             }
@@ -97,6 +103,25 @@ class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : Plugin
         loadHopper()
     }
 
+    /**
+     * Wiki "Silver dust": a silver bar ground in the bone grinder (4 ticks manually, no pot).
+     * Simplified: loading and winding are one step per bar, repeated for every bar carried. The
+     * messages are authored (not Wiki).
+     */
+    private fun ProtectedAccess.grindSilver() {
+        if (invTotal(inv, EctoObjs.silver_bar) == 0) return
+        mes("You put a silver bar in the hopper and wind the handle.")
+        weakQueue(EctoQueues.repeat, SILVER_TICKS, EctoJob.Silver)
+    }
+
+    private fun ProtectedAccess.silverGround() {
+        if (invTotal(inv, EctoObjs.silver_bar) == 0) return
+        invDel(inv, EctoObjs.silver_bar)
+        invAdd(inv, EctoObjs.silver_dust)
+        mes("The silver bar is ground into dust.")
+        grindSilver()
+    }
+
     /** One bucket per tick. */
     private fun ProtectedAccess.fillSlime(filled: Int = 0) {
         if (invTotal(inv, EctoObjs.bucket) == 0) return
@@ -122,6 +147,8 @@ class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : Plugin
         invAdd(inv, EctoObjs.pot)
         invAdd(inv, EctoObjs.bucket)
         statAdvance(stats.prayer, xp * WORSHIP_MULTIPLIER)
+        // Morytania Easy: "Offer some bonemeal at the Ectofuntus."
+        diaries.complete(player, DiaryTask.MorytaniaEctofuntus)
         val owed = player.vars[EctoVarps.tokens_owed] + TOKENS_PER_WORSHIP
         VarPlayerIntMapSetter.set(player, EctoVarps.tokens_owed, owed)
         if (worshipped == 0) {
@@ -160,6 +187,8 @@ class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : Plugin
 
         class Slime(val filled: Int) : EctoJob()
 
+        data object Silver : EctoJob()
+
         class Worship(val worshipped: Int) : EctoJob()
     }
 
@@ -167,6 +196,7 @@ class Ectofuntus @Inject constructor(private val objTypes: ObjTypeList) : Plugin
         const val WORSHIP_MULTIPLIER = 4.0
         const val TOKENS_PER_WORSHIP = 5
         const val GRIND_TICKS = 2
+        const val SILVER_TICKS = 4
         const val WORSHIP_TICKS = 3
     }
 }
@@ -196,6 +226,8 @@ internal object EctoNpcs : NpcReferences() {
 
 internal object EctoObjs : ObjReferences() {
     val pot = find("pot_empty")
+    val silver_bar = find("silver_bar")
+    val silver_dust = find("silver_dust")
     val bucket = find("bucket_empty")
     val slime = find("bucket_ectoplasm")
     val ecto_token = find("ectotoken")

@@ -11,6 +11,7 @@ import org.rsmod.api.shops.config.ShopComponents
 import org.rsmod.api.shops.config.ShopInterfaces
 import org.rsmod.api.shops.operation.ShopOperationMap
 import org.rsmod.api.shops.operation.ShopOperations
+import org.rsmod.api.shops.operation.ObjCurrencyShops
 import org.rsmod.api.shops.operation.StandardGpShopOperations
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -26,6 +27,7 @@ public class ShopScript
 constructor(
     private val operationMap: ShopOperationMap,
     private val standardGpOperations: StandardGpShopOperations,
+    private val objCurrencies: ObjCurrencyShops,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -73,6 +75,11 @@ constructor(
         val operations = operationMap[currency]
         if (operations != null) {
             return operations
+        }
+        // An obj currency (currency.sym name = obj name): built on first use, then kept.
+        objCurrencies.forCurrency(currency)?.let {
+            operationMap[currency] = it
+            return it
         }
         logger.error { "Currency `${currency}` does not have valid operations. (shop=$this)" }
         return null

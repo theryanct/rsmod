@@ -5,22 +5,29 @@ import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.isFeatureOn
+import org.rsmod.api.player.features.minigamePoints
+import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.smithingLvl
+import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
+import org.rsmod.api.script.onApLoc1
+import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
-import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
@@ -33,6 +40,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeTicks
 import org.rsmod.game.MapClock
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.obj.ObjType
@@ -59,8 +67,13 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   hammer repairs at 12% (level 1) to 27% (level 99 Smithing) per tick for 1.5x Smithing level xp.
  * - Sack "Search": ores into free inventory slots (best first), nuggets always.
  * - Rockfalls: mine them away (10 xp); they come back later.
- * - Prospector Percy "Trade": the nugget shop (prospector kit, coal bag, gem bag, bigger sack).
- * Not included: the upper level ladder/unlock, gems from veins, shortcuts, the Falador diary.
+ * - Prospector Percy: "Trade" is the generated Prospector Percy's Nugget Shop (generic-shops
+ *   currency_shops.tsv: the shop interface paid in golden nuggets, Wiki stock and prices); "Talk-to"
+ *   is his transcript, whose "anything else I can unlock" sells the upgrades below.
+ * - The upper level: Percy sells the restricted mine (100 nuggets, 57 Mining unboosted) and its
+ *   hopper (50); the ladder north of the bank chest climbs between the levels (multiloc on
+ *   motherlode_in_restricted_area). Upper veins (motherlode.tsv column 6) need 57 Mining.
+ * Not included: gems from veins, shortcuts, the Falador diary.
  */
 class Motherlode
 @Inject
@@ -87,22 +100,41 @@ constructor(
     private val veinsByCoords by lazy { MotherlodeData.veins.associateBy { it.coords } }
 
     override fun ScriptContext.startup() {
-        onPlayerLogin { setUpMine() }
+        onPlayerLogin {
+            setUpMine()
+            // The ladder's varbit sits on a temp varp: restore which ladder climbs from the saved flag.
+            val upstairs = (player.vars[MotherlodeVarps.flags] and FLAG_UPSTAIRS) != 0
+            VarPlayerIntMapSetter.set(player, MotherlodeVarBits.restricted, if (upstairs) 1 else 0)
+        }
         for (active in MotherlodeLocs.active.values.distinct()) {
             bindLoc1(active) { mineVein(it) }
         }
-        bindLoc1(MotherlodeLocs.hopper) { deposit() }
-        onOpLocU(MotherlodeLocs.hopper, MotherlodeObjs.paydirt) { deposit() }
+        bindLoc1(MotherlodeLocs.hopper) { deposit(it) }
+        onOpLocU(MotherlodeLocs.hopper, MotherlodeObjs.paydirt) { deposit(it.loc) }
+        // The upper hopper is walled in on three sides (motherlode_wall) with an open rail to the west
+        // (blockrange=no): no tile reaches it by walking, so it is used across the rail.
+        onApLoc1(MotherlodeLocs.hopper) { if (isWithinApRange(it.loc, HOPPER_REACH)) deposit(it.loc) }
+        onApLocU(MotherlodeLocs.hopper, MotherlodeObjs.paydirt) {
+            if (isWithinApRange(it.loc, HOPPER_REACH)) deposit(it.loc)
+        }
+        bindLoc1(MotherlodeLocs.ladder_bottom) { climbUp() }
+        bindLoc1(MotherlodeLocs.ladder_top) { climbDown() }
         bindLoc1(MotherlodeLocs.strut_broken) { repairStrut(it) }
+        // Using a hammer on the strut repairs it too (Ryan's find: OpLocT was unhandled).
+        onOpLocU(MotherlodeLocs.strut_broken, MotherlodeObjs.hammer) { repairStrut(it.loc) }
+        onOpLocU(MotherlodeLocs.strut_broken, MotherlodeObjs.imcando_hammer) { repairStrut(it.loc) }
         bindLoc1(MotherlodeLocs.sack) { searchSack() }
         bindLoc1(MotherlodeLocs.rockfall_1) { clearRockfall(it) }
         bindLoc1(MotherlodeLocs.rockfall_2) { clearRockfall(it) }
-        bindLoc1(MotherlodeLocs.entrance) { telejump(arrival(INSIDE)) }
+        bindLoc1(MotherlodeLocs.entrance) {
+            setUpstairs(false)
+            telejump(arrival(INSIDE))
+        }
         bindLoc1(MotherlodeLocs.exit) { telejump(arrival(OUTSIDE)) }
         bindLoc1(MotherlodeLocs.entrance_guild) { enterFromGuild() }
         bindLoc1(MotherlodeLocs.exit_guild) { telejump(arrival(GUILD_OUTSIDE)) }
-        if (!isNpcOpBound(MotherlodeNpcs.percy, 3)) onOpNpc3(MotherlodeNpcs.percy) { shop() }
-        if (!isNpcOpBound(MotherlodeNpcs.percy, 1)) onOpNpc1(MotherlodeNpcs.percy) { shop() }
+        // Trade (op 3) is the generated Prospector Percy's Nugget Shop (generic-shops currency_shops.tsv).
+        if (!isNpcOpBound(MotherlodeNpcs.percy, 1)) onOpNpc1(MotherlodeNpcs.percy) { talk(it.npc) }
         onPlayerQueueWithArgs<Int>(MiningQueues.strut_repair) { strutRoll(it.args) }
     }
 
@@ -169,7 +201,7 @@ constructor(
     private fun ProtectedAccess.mineVein(loc: BoundLocInfo) {
         processRespawns()
         val vein = veinsByCoords[loc.coords] ?: return
-        val upper = vein.coords.level > 0
+        val upper = vein.upper
         val required = if (upper) UPPER_LEVEL else MINE_LEVEL
         if (player.miningLvl < required) {
             mes("You need a Mining level of $required to mine here.")
@@ -185,7 +217,7 @@ constructor(
             return
         }
         val carried = invTotal(inv, MotherlodeObjs.paydirt)
-        if (sackTotal() + pending() + carried >= capacity()) {
+        if (oreTotal() + pending() + carried >= capacity()) {
             mes("You already have enough pay-dirt to fill the sack.")
             return
         }
@@ -228,15 +260,27 @@ constructor(
 
     private fun ProtectedAccess.sackTotal(): Int = MotherlodeVarps.sack.sumOf { vars[it] }
 
+    /**
+     * What fills the sack: ores only. Nuggets are a stack, and at a boosted minigame multiplier one
+     * hit is 100 of them, which counted as 100 pay-dirt filled the 81-space sack (Ryan 12-07).
+     */
+    private fun ProtectedAccess.oreTotal(): Int =
+        sackTotal() - vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]]
+
     private fun ProtectedAccess.pending(): Int = vars[MotherlodeVarps.pending]
 
-    private fun ProtectedAccess.deposit() {
+    private fun ProtectedAccess.deposit(hopper: BoundLocInfo) {
+        if (hopper.coords == UPPER_HOPPER && !hasFlag(FLAG_HOPPER)) {
+            // Authored (not Wiki): Percy sells the restricted hopper.
+            mes("You need to buy access to this hopper from Prospector Percy first.")
+            return
+        }
         val carried = invTotal(inv, MotherlodeObjs.paydirt)
         if (carried == 0) {
             mes("You don't have any pay-dirt to put in the hopper.")
             return
         }
-        val space = capacity() - sackTotal() - pending()
+        val space = capacity() - oreTotal() - pending()
         val count = minOf(carried, space)
         if (count <= 0) {
             mes("The sack is full; search it before adding more pay-dirt.")
@@ -264,15 +308,22 @@ constructor(
         vars[MotherlodeVarps.pending] = 0
         var xp = 0.0
         val counts = IntArray(MotherlodeData.ores.size)
+        var hits = 0
         repeat(count) {
             val ore = rollOre()
-            counts[ore]++
+            // Golden nuggets are MLM's reward currency: x the minigame point multiplier (Ryan
+            // 12-06; 1x = the Wiki's one per roll). Ores and xp are unchanged.
+            if (ore == MotherlodeData.NUGGET) hits++
+            counts[ore] += if (ore == MotherlodeData.NUGGET) player.minigamePoints(1) else 1
             xp += MotherlodeData.ores[ore].bonusXp
+        }
+        GameplayLog.reward(player) {
+            "mlm=flush paydirt=$count nugget_hits=$hits nuggets=${counts[MotherlodeData.NUGGET]}"
         }
         for ((i, varp) in MotherlodeVarps.sack.withIndex()) vars[varp] = vars[varp] + counts[i]
         if (xp > 0) statAdvance(stats.mining, xp * xpMods.get(player, stats.mining))
         syncSack()
-        if (sackTotal() >= capacity()) mes("Some ore is ready to be collected from the sack. It's getting full.")
+        if (oreTotal() >= capacity()) mes("Some ore is ready to be collected from the sack. It's getting full.")
     }
 
     /** Wiki cascade: try nugget, runite, adamantite, mithril, gold in turn; coal otherwise. */
@@ -286,7 +337,7 @@ constructor(
     }
 
     private fun ProtectedAccess.syncSack() {
-        vars[MotherlodeVarBits.sack_transmit] = minOf(sackTotal(), 255)
+        vars[MotherlodeVarBits.sack_transmit] = minOf(oreTotal(), 255)
     }
 
     private fun ProtectedAccess.searchSack() {
@@ -299,9 +350,9 @@ constructor(
         val nuggets = vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]]
         if (nuggets > 0) {
             // Nuggets stay in the sack when there is no room for them (no silent loss).
-            if (invAdd(inv, MotherlodeObjs.nugget, nuggets).success) {
-                vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]] = 0
-            }
+            val added = invAdd(inv, MotherlodeObjs.nugget, nuggets).success
+            if (added) vars[MotherlodeVarps.sack[MotherlodeData.NUGGET]] = 0
+            GameplayLog.reward(player) { "mlm=search nuggets=$nuggets added=$added" }
         }
         var taken = 0
         for (index in MotherlodeData.collectOrder) {
@@ -382,6 +433,7 @@ constructor(
             mes("You need a Mining level of $GUILD_LEVEL to use this entrance.")
             return
         }
+        setUpstairs(false)
         telejump(arrival(GUILD_INSIDE))
     }
 
@@ -399,30 +451,281 @@ constructor(
         return pin
     }
 
-    /* Nugget shop */
+    /* Prospector Percy (Transcript:Prospector Percy, standard dialogue) */
 
-    private suspend fun ProtectedAccess.shop() {
-        val bigger = (vars[MotherlodeVarps.flags] and FLAG_BIGGER_SACK) != 0
-        val stock = MotherlodeData.shop.filter { !(it.obj == null && bigger) }
-        val labels = stock.map { "${it.name}: ${it.nuggets} nuggets" }
-        val picked = menu("Prospector Percy's Nugget Shop", hotkeys = false, choices = labels + "Nothing")
-        val item = stock.getOrNull(picked) ?: return
-        if (invTotal(inv, MotherlodeObjs.nugget) < item.nuggets) {
-            mes("You need ${item.nuggets} golden nuggets for that.")
+    private suspend fun ProtectedAccess.talk(npc: Npc) {
+        val access = this
+        var trade = false
+        startDialogue(npc) {
+            chatNpc(
+                angry,
+                "Git back ter work, ye young varmint! There's treasure in them walls, and it's not gonna mine " +
+                    "itself while ye stand here yappin'.",
+            )
+            while (true) {
+                val pick =
+                    choice5(
+                        "How do I mine here?", 1,
+                        "Would you like to trade?", 2,
+                        "Tell me about yourself.", 3,
+                        "Is there anything else I can unlock here?", 4,
+                        "I'll leave you alone.", 5,
+                    )
+                when (pick) {
+                    1 -> {
+                        chatPlayer(quiz, "How do I mine here?")
+                        chatNpc(
+                            neutral,
+                            "Git ahold of yer pickaxe, find a vein of ore, and set to work. If ye got a bit of " +
+                                "skill, ye'll have a pocket o' pay- dirt in no time.",
+                        )
+                        chatNpc(
+                            neutral,
+                            "I've built me a contraption to wash the pay-dirt. Just drop yer pay-dirt in the " +
+                                "hopper, an' wait fer it at the other end.",
+                        )
+                        chatNpc(
+                            neutral,
+                            "I won't charge ye fer usin' my contraption, but ye'd better fix it yerself when it " +
+                                "breaks. A good whack with a hammer usually settles it.",
+                        )
+                        chatNpc(
+                            angry,
+                            "Now will ye be gettin' to work now, or are ye gonna keep yappin' like a doggone " +
+                                "galoot?",
+                        )
+                    }
+                    2 -> {
+                        chatPlayer(quiz, "Would you like to trade?")
+                        chatNpc(
+                            neutral,
+                            "If ye've found yerself some golden nuggets in this 'ere mine, I'll do you a swap, yeah.",
+                        )
+                        trade = true
+                        return@startDialogue
+                    }
+                    3 -> {
+                        chatPlayer(quiz, "Tell me about yourself.")
+                        chatNpc(
+                            happy,
+                            "Why, I'm Percy. Prospector Percy, the roughest, toughest, gruffest miner in the land. " +
+                                "I've been pannin' fer gold since I were a young-un, and here's where I've struck " +
+                                "it lucky.",
+                        )
+                        val language =
+                            choice2(
+                                "Excuse me, but what language are you speaking?", true,
+                                "You discovered this mine?", false,
+                            )
+                        if (language) {
+                            chatPlayer(confused, "Excuse me, but what language are you speaking?")
+                            chatNpc(
+                                angry,
+                                "Don't ye give me any of yer lip, ye dern varmint! Young'uns these days got no " +
+                                    "respect.",
+                            )
+                            chatPlayer(neutral, "Do go on.")
+                        } else {
+                            chatPlayer(quiz, "You discovered this mine?")
+                        }
+                        chatNpc(
+                            neutral,
+                            "This here's the richest seam of ore I've found in all my days. After I built a " +
+                                "contraption for washing the pay- dirt, the dwarves let me run things down here.",
+                        )
+                        chatNpc(
+                            angry,
+                            "Now, have ye any more idjit questions, or are ye ready to do some real work?",
+                        )
+                    }
+                    4 -> if (unlocks(access)) return@startDialogue
+                    else -> {
+                        chatPlayer(neutral, "I'll leave you alone.")
+                        chatNpc(angry, "Dern straight ye will.")
+                        return@startDialogue
+                    }
+                }
+            }
+        }
+        if (trade) ShopDirectory.open(this, NUGGET_SHOP)
+    }
+
+    /**
+     * "Is there anything else I can unlock here?" (Transcript:Prospector Percy): the one-time
+     * upgrades, the restricted mine (100 nuggets, 57 Mining unboosted), the bigger sack (200) and the
+     * restricted hopper (50). True when the conversation ends.
+     */
+    private suspend fun Dialogue.unlocks(access: ProtectedAccess): Boolean {
+        chatPlayer(quiz, "Is there anything else I can unlock here?")
+        while (true) {
+            val upper = access.hasFlag(FLAG_UPPER)
+            val sack = access.hasFlag(FLAG_BIGGER_SACK)
+            val hopper = access.hasFlag(FLAG_HOPPER)
+            if (upper && sack && hopper) {
+                chatNpc(neutral, ALL_OWNED)
+                return false
+            }
+            chatNpc(neutral, "Let me have a think...")
+            if (!upper) {
+                chatNpc(
+                    neutral,
+                    "If ye've got level 57 Mining, ye could pay to use my restricted mine, up the ladder. 100 " +
+                        "nuggets gives unlimited access.",
+                )
+            }
+            if (!sack) {
+                chatNpc(
+                    neutral,
+                    "How would ye like it if the sack were bigger? I'll let ye have more ore in there if ye pays " +
+                        "me 200 nuggets.",
+                )
+            }
+            if (!hopper) {
+                chatNpc(
+                    neutral,
+                    if (upper) {
+                        "I can give ye access to a special hopper in the restricted mine for 50 nuggets, it " +
+                            "connects to the hopper down here."
+                    } else {
+                        "I can give ye access to a special hopper in the restricted mine for 50 nuggets, but you'll " +
+                            "need access to the restricted mine first."
+                    },
+                )
+            }
+            val options = buildList {
+                if (!upper) add("Restricted mine access: $UPPER_PRICE nuggets" to FLAG_UPPER)
+                if (!sack) add("Bigger sack: $BIGGER_SACK_PRICE nuggets" to FLAG_BIGGER_SACK)
+                if (!hopper) add("Restricted hopper: $HOPPER_PRICE nuggets" to FLAG_HOPPER)
+                add("Cancel" to 0)
+            }
+            val bought =
+                when (val flag = choose(options)) {
+                    FLAG_UPPER -> buyUpper(access)
+                    FLAG_BIGGER_SACK -> buySack(access)
+                    FLAG_HOPPER -> buyHopper(access)
+                    else -> return false.also { check(flag == 0) }
+                }
+            if (!bought) {
+                chatPlayer(quiz, "Is there anything else I can unlock here?")
+                continue
+            }
+            if (access.hasFlag(FLAG_UPPER) && access.hasFlag(FLAG_BIGGER_SACK) && access.hasFlag(FLAG_HOPPER)) {
+                chatNpc(neutral, ALL_OWNED)
+                return true
+            }
+            chatPlayer(quiz, "Is there anything else I can unlock here?")
+        }
+    }
+
+    private suspend fun Dialogue.choose(options: List<Pair<String, Int>>): Int =
+        when (options.size) {
+            2 -> choice2(options[0].first, options[0].second, options[1].first, options[1].second)
+            3 ->
+                choice3(
+                    options[0].first, options[0].second,
+                    options[1].first, options[1].second,
+                    options[2].first, options[2].second,
+                )
+            else ->
+                choice4(
+                    options[0].first, options[0].second,
+                    options[1].first, options[1].second,
+                    options[2].first, options[2].second,
+                    options[3].first, options[3].second,
+                )
+        }
+
+    private fun ProtectedAccess.hasFlag(flag: Int): Boolean = (vars[MotherlodeVarps.flags] and flag) != 0
+
+    private fun ProtectedAccess.setFlag(flag: Int) {
+        vars[MotherlodeVarps.flags] = vars[MotherlodeVarps.flags] or flag
+    }
+
+    /** "That'll be N nuggets..." when short: false. */
+    private suspend fun Dialogue.pay(access: ProtectedAccess, price: Int): Boolean {
+        if (access.invTotal(access.inv, MotherlodeObjs.nugget) < price) {
+            chatNpc(
+                neutral,
+                "That'll be $price nuggets. If ye ain't got enough, ye'd better do some more mining - that's how " +
+                    "ye gets stuff round here!",
+            )
+            return false
+        }
+        access.invDel(access.inv, MotherlodeObjs.nugget, price)
+        objbox(MotherlodeObjs.nugget, "You pay Percy $price nuggets.")
+        return true
+    }
+
+    private suspend fun Dialogue.buyUpper(access: ProtectedAccess): Boolean {
+        chatPlayer(neutral, "I'd like to buy access to the restricted mine, please.")
+        if (access.player.statBase(stats.mining) < UPPER_LEVEL) {
+            chatNpc(
+                angry,
+                "Ye'll need level 57 Mining first. An' don't think ye can fool me with yer potions and fancy " +
+                    "stat-boosts. Get yer level up for real.",
+            )
+            return false
+        }
+        if (!pay(access, UPPER_PRICE)) return false
+        access.setFlag(FLAG_UPPER)
+        chatNpc(
+            happy,
+            "Right, ye can go up there whenever ye likes. Just behave yerself, or my Ma will tan yer hide.",
+        )
+        return true
+    }
+
+    private suspend fun Dialogue.buySack(access: ProtectedAccess): Boolean {
+        chatPlayer(neutral, "I'd like to get the bigger sack, please.")
+        if (!pay(access, BIGGER_SACK_PRICE)) return false
+        access.setFlag(FLAG_BIGGER_SACK)
+        access.vars[MotherlodeVarBits.biggersack] = 1
+        // Authored (not Wiki): the Wiki's purchase lines are missing; this follows the other unlocks'.
+        chatNpc(happy, "There ye go. That sack'll hold a whole lot more ore now.")
+        return true
+    }
+
+    private suspend fun Dialogue.buyHopper(access: ProtectedAccess): Boolean {
+        if (!pay(access, HOPPER_PRICE)) return false
+        access.setFlag(FLAG_HOPPER)
+        chatNpc(happy, "Ye can now use that fancy new hopper in the restricted mine.")
+        return true
+    }
+
+    /* The upper level (Wiki "Ladder (Motherlode Mine)", "Hopper (Motherlode Mine)") */
+
+    /**
+     * The ladder north of the bank chest: a multiloc on motherlode_in_restricted_area (0 = the
+     * bottom ladder climbs, 1 = the top one). Up needs the restricted mine unlocked and 57 Mining.
+     */
+    private suspend fun ProtectedAccess.climbUp() {
+        if (!hasFlag(FLAG_UPPER)) {
+            // Authored (not Wiki): Percy sells the access.
+            mes("You need to buy access to the restricted mine from Prospector Percy first.")
             return
         }
-        if (item.obj != null && inv.isFull()) {
-            mes("You don't have enough inventory space.")
+        if (player.statBase(stats.mining) < UPPER_LEVEL) {
+            mes("You need a Mining level of $UPPER_LEVEL to climb up there.") // Authored.
             return
         }
-        invDel(inv, MotherlodeObjs.nugget, item.nuggets)
-        if (item.obj == null) {
-            vars[MotherlodeVarps.flags] = vars[MotherlodeVarps.flags] or FLAG_BIGGER_SACK
-            vars[MotherlodeVarBits.biggersack] = 1
-            mes("Prospector Percy upgrades your sack.")
-        } else {
-            invAdd(inv, MotherlodeObjs.shop.getValue(item.obj))
-        }
+        anim(MotherlodeSeqs.climb_up)
+        delay(LADDER_TICKS)
+        setUpstairs(true)
+        telejump(arrival(LADDER_TOP_LANDING))
+    }
+
+    private suspend fun ProtectedAccess.climbDown() {
+        anim(MotherlodeSeqs.climb_down)
+        delay(LADDER_TICKS)
+        setUpstairs(false)
+        telejump(arrival(LADDER_BOTTOM_LANDING))
+    }
+
+    /** Which ladder climbs (the multiloc varbit) plus a saved copy, as that varbit isn't saved. */
+    private fun ProtectedAccess.setUpstairs(upstairs: Boolean) {
+        vars[MotherlodeVarBits.restricted] = if (upstairs) 1 else 0
+        val flags = vars[MotherlodeVarps.flags]
+        vars[MotherlodeVarps.flags] = if (upstairs) flags or FLAG_UPSTAIRS else flags and FLAG_UPSTAIRS.inv()
     }
 
     private companion object {
@@ -437,6 +740,26 @@ constructor(
         const val SACK = 108
         const val BIGGER_SACK = 189
         const val FLAG_BIGGER_SACK = 1
+        const val FLAG_UPPER = 2
+        const val FLAG_HOPPER = 4
+        /** On the upper level (the ladder varbit's saved copy). */
+        const val FLAG_UPSTAIRS = 8
+        const val BIGGER_SACK_PRICE = 200
+        const val UPPER_PRICE = 100
+        const val HOPPER_PRICE = 50
+        /** Tiles across the upper hopper's rail. */
+        const val HOPPER_REACH = 1
+        const val LADDER_TICKS = 2
+        const val ALL_OWNED =
+            "Well, now, I think ye've got everything already. Ye can already go climb the ladder to the " +
+                "restricted mine, ye've got the bigger sack capacity too and ye have access to that restricted " +
+                "hopper."
+        /** Wiki map pins: lower ladder 3755,5673, upper 3755,5674; the upper hopper 3755,5677. */
+        val LADDER_TOP_LANDING = CoordGrid(3755, 5675, 0)
+        val LADDER_BOTTOM_LANDING = CoordGrid(3755, 5672, 0)
+        val UPPER_HOPPER = CoordGrid(3755, 5677, 0)
+        /** The Wiki store title (generic-shops currency_shops.tsv, paid in golden nuggets). */
+        const val NUGGET_SHOP = "Prospector Percy's Nugget Shop"
         /** Not on the Wiki: veins come back ~45 s after depleting. */
         const val VEIN_RESPAWN = 75
         /** Not on the Wiki: rockfalls come back after ~2 minutes. */
@@ -455,12 +778,11 @@ constructor(
 }
 
 internal object MotherlodeData {
-    class Vein(val depleted: String, val coords: CoordGrid)
+    /** [upper]: on the upper level (stored on plane 1 over bridged tiles, so level 0 in game). */
+    class Vein(val depleted: String, val coords: CoordGrid, val upper: Boolean)
 
     /** [low]/[high] = the Wiki success chart (out of 256); null for the coal fallback. */
     class Ore(val obj: String, val level: Int, val bonusXp: Double, val low: Int?, val high: Int?)
-
-    class ShopItem(val name: String, val nuggets: Int, val obj: String?)
 
     /** Sack slots (and roll order): nugget, runite, adamantite, mithril, gold, coal. */
     val ores: List<Ore> =
@@ -479,17 +801,6 @@ internal object MotherlodeData {
     /** Best ore first when collecting (nuggets are handled separately). */
     val collectOrder: List<Int> = listOf(1, 2, 3, 4, 5)
 
-    val shop: List<ShopItem> =
-        listOf(
-            ShopItem("Prospector helmet", 40, "motherlode_reward_hat"),
-            ShopItem("Prospector jacket", 60, "motherlode_reward_top"),
-            ShopItem("Prospector legs", 50, "motherlode_reward_legs"),
-            ShopItem("Prospector boots", 30, "motherlode_reward_boots"),
-            ShopItem("Coal bag", 100, "coal_bag"),
-            ShopItem("Gem bag", 100, "gem_bag"),
-            ShopItem("Bigger sack (holds 189)", 200, null),
-        )
-
     private val lines: List<List<String>> by lazy {
         val input =
             MotherlodeData::class.java.getResourceAsStream("/org/rsmod/content/skills/mining/motherlode.tsv")
@@ -501,7 +812,7 @@ internal object MotherlodeData {
 
     private fun List<String>.coords(): CoordGrid = CoordGrid(this[2].toInt(), this[3].toInt(), this[4].toInt())
 
-    val veins: List<Vein> by lazy { lines.filter { it[0] == "vein" }.map { Vein(it[1], it.coords()) } }
+    val veins: List<Vein> by lazy { lines.filter { it[0] == "vein" }.map { Vein(it[1], it.coords(), it.getOrNull(5) == "1") } }
 
     val struts: List<CoordGrid> by lazy { lines.filter { it[0] == "strut" }.map { it.coords() } }
 
@@ -527,6 +838,8 @@ internal object MotherlodeLocs : LocReferences() {
     val exit = find("motherlode_exit")
     val entrance_guild = find("motherlode_entrance_guild")
     val exit_guild = find("motherlode_exit_guild")
+    val ladder_bottom = find("motherlode_ladder_bottom_active")
+    val ladder_top = find("motherlode_ladder_top_active")
 }
 
 internal object MotherlodeObjs : ObjReferences() {
@@ -535,7 +848,6 @@ internal object MotherlodeObjs : ObjReferences() {
     val hammer = find("hammer")
     val imcando_hammer = find("imcando_hammer")
     val ores: Map<String, ObjType> = MotherlodeData.ores.map { it.obj }.associateWith { find(it) }
-    val shop: Map<String, ObjType> = MotherlodeData.shop.mapNotNull { it.obj }.associateWith { find(it) }
 }
 
 internal object MotherlodeNpcs : NpcReferences() {
@@ -545,11 +857,15 @@ internal object MotherlodeNpcs : NpcReferences() {
 internal object MotherlodeSeqs : SeqReferences() {
     val deposit = find("human_pickupfloor")
     val hammer = find("human_hammer_hit")
+    val climb_up = find("human_reachforladder")
+    val climb_down = find("human_reachforladdertop")
 }
 
 internal object MotherlodeVarBits : VarBitReferences() {
     val sack_transmit = find("motherlode_sack_transmit")
     val biggersack = find("motherlode_biggersack")
+    /** 1 on the upper level: the top ladder is the one that climbs. */
+    val restricted = find("motherlode_in_restricted_area")
 }
 
 /** Saved per character (skilling symbol range 65666-65673). */

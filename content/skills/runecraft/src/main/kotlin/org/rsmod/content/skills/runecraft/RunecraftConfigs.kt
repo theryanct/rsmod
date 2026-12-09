@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.runecraft
 
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -60,9 +61,25 @@ internal object RunecraftVarBits : VarBitReferences() {
         RunecraftData.altars.map { it.varbit }.filter { it.isNotEmpty() }.associateWith { find(it) }
 }
 
+/** Quest progress varbits the altars read (the quests module isn't a dependency). */
+internal object RunecraftQuestVarBits : VarBitReferences() {
+    /** Lunar Diplomacy (cache end state 190): the astral altar. */
+    val lunar = find("lunar_quest_main")
+}
+
 internal object RunecraftVarps : VarpReferences() {
     val runemysteries = find("runemysteries")
 
     /** Lost City (cache end state 6): the cosmic altar is in Zanaris. */
     val zanaris = find("zanaris")
+
+    /** The essence-mine teleporter the portals return to: [EssenceSpot] ordinal + 1, 0 = none. */
+    val essence_teleporter = find("rc_essence_teleporter")
+}
+
+/** Saved per character (skilling symbol range 65500-65699). */
+object RunecraftVarpBuilds : VarpBuilder() {
+    init {
+        build("rc_essence_teleporter")
+    }
 }

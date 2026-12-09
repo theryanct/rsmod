@@ -20,6 +20,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -34,16 +35,16 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Hire at the Servants' Guild in East Ardougne (the five servants and the Chief servant are
  *   spawned there): the servant's Construction level, a second bedroom with a bed, nobody hired yet
  *   and the fee in the inventory. The Chief servant explains and dismisses.
- * - In the house the servant waits by the player on entry; the dining room bell-pull ("Ring")
- *   calls them. Talk-to: fetch building materials from the bank (the Wiki's list, up to the
- *   servant's capacity) or, for the cook / butler / demon butler, take the inventory's logs to the
- *   sawmill (the sawmill's fees, paid now). The servant is gone for their trip time (Rick 100 ticks
- *   .. demon butler 12) and the goods come back into the inventory (or the bank, if it's full or
- *   the player has left the house).
+ * - In the house the servant waits by the player on entry; the dining room bell-pull ("Ring") calls
+ *   them. Talk-to: fetch building materials from the bank (the Wiki's list, up to the servant's
+ *   capacity) or, for the cook / butler / demon butler, take the inventory's logs to the sawmill
+ *   (the sawmill's fees, paid now). The servant is gone for their trip time (Rick 100 ticks ..
+ *   demon butler 12) and the goods come back into the inventory (or the bank, if it's full or the
+ *   player has left the house).
  * - Every 8 paid trips the servant asks for their fee again; the bedroom's servant's money bag
- *   ("Use": add or take coins) pays it first.
- * Authored: the in-house greetings of Rick, the Maid and the Cook (the Wiki has no in-house
- * transcript for them); tea / dinner / drinks / greeting guests aren't offered.
+ *   ("Use": add or take coins) pays it first. Authored: the in-house greetings of Rick, the Maid
+ *   and the Cook (the Wiki has no in-house transcript for them); tea / dinner / drinks / greeting
+ *   guests aren't offered.
  */
 class PohServants
 @Inject
@@ -68,19 +69,26 @@ constructor(
         onPlayerQueueWithArgs<Int>(PohServantQueues.trip) { tripBack() }
         PohHouseApi.onEnter += { player, arrive -> spawnInHouse(player, arrive) }
         PohHouseApi.onLeave += { player -> removeFromHouse(player) }
+        // House Options "Call Servant": the same as ringing a bell-pull (Wiki "Settings").
+        PohHouseApi.callServant = { access -> access.ring() }
     }
 
     /* Saved state: poh_servant = servant (bits 0-2, index + 1), paid trips (3-6), trip out (7),
      * last task (8-15: material index + 1, 255 = sawmill). */
 
-    private fun hired(player: Player): Servant? = Servant.entries.getOrNull((player.vars[PohServantVarps.state] and 7) - 1)
+    private fun hired(player: Player): Servant? =
+        Servant.entries.getOrNull((player.vars[PohServantVarps.state] and 7) - 1)
 
     private fun trips(player: Player): Int = (player.vars[PohServantVarps.state] ushr 3) and 15
 
-    private fun away(player: Player): Boolean = (player.vars[PohServantVarps.state] ushr 7) and 1 == 1
+    private fun away(player: Player): Boolean =
+        (player.vars[PohServantVarps.state] ushr 7) and 1 == 1
 
     private fun setState(player: Player, servant: Servant?, trips: Int, away: Boolean) {
-        val value = (servant?.let { it.ordinal + 1 } ?: 0) or (trips.coerceIn(0, 15) shl 3) or ((if (away) 1 else 0) shl 7)
+        val value =
+            (servant?.let { it.ordinal + 1 } ?: 0) or
+                (trips.coerceIn(0, 15) shl 3) or
+                ((if (away) 1 else 0) shl 7)
         VarPlayerIntMapSetter.set(player, PohServantVarps.state, value)
     }
 
@@ -92,7 +100,16 @@ constructor(
             return
         }
         chatNpc(npc, mesanims.happy, servant.offer)
-        when (choice3("What can you do?", 1, "Tell me about your previous jobs", 2, "You're hired!", 3)) {
+        when (
+            choice3(
+                "What can you do?",
+                1,
+                "Tell me about your previous jobs",
+                2,
+                "You're hired!",
+                3,
+            )
+        ) {
             1 -> {
                 chatPlayer(mesanims.neutral, "What can you do?")
                 for (line in servant.can) chatNpc(npc, mesanims.neutral, line)
@@ -108,7 +125,11 @@ constructor(
     private suspend fun ProtectedAccess.hire(servant: Servant, npc: Npc) {
         when {
             player.constructionLvl < servant.level -> {
-                chatNpc(npc, mesanims.neutral, servant.tooLow.replace("[level]", player.constructionLvl.toString()))
+                chatNpc(
+                    npc,
+                    mesanims.neutral,
+                    servant.tooLow.replace("[level]", player.constructionLvl.toString()),
+                )
                 return
             }
             hired(player) != null -> {
@@ -120,7 +141,10 @@ constructor(
                 return
             }
             invTotal(inv, PohServantObjs.coins) < servant.fee -> {
-                chatPlayer(mesanims.neutral, "You're hired... well, I don't have the money on me, but can I owe you? I'm good for it, honest.")
+                chatPlayer(
+                    mesanims.neutral,
+                    "You're hired... well, I don't have the money on me, but can I owe you? I'm good for it, honest.",
+                )
                 chatNpc(npc, mesanims.neutral, servant.noMoney)
                 return
             }
@@ -136,16 +160,26 @@ constructor(
         val has = hired(player) != null
         val picked =
             choice3(
-                if (has) "I'd like to dismiss my servant, please." else "Tell me about servants.", 1,
-                "Can I hire a servant?", 2,
-                "Thank you.", 3,
+                if (has) "I'd like to dismiss my servant, please." else "Tell me about servants.",
+                1,
+                "Can I hire a servant?",
+                2,
+                "Thank you.",
+                3,
             )
         when (picked) {
             1 ->
                 if (has) {
                     chatPlayer(mesanims.neutral, "I'd like to dismiss my servant, please.")
                     chatNpc(npc, mesanims.sad, "Oh dear, are you sure?")
-                    if (choice2("Yes, I want to dismiss my servant.", true, "No, I'll keep my servant for now.", false)) {
+                    if (
+                        choice2(
+                            "Yes, I want to dismiss my servant.",
+                            true,
+                            "No, I'll keep my servant for now.",
+                            false,
+                        )
+                    ) {
                         chatPlayer(mesanims.neutral, "Yes, I want to dismiss my servant.")
                         fire(player)
                         chatNpc(npc, mesanims.neutral, "Very well, you no longer have a servant.")
@@ -159,7 +193,8 @@ constructor(
             2 -> {
                 chatPlayer(mesanims.neutral, "Can I hire a servant?")
                 when {
-                    PohHouseApi.bedroomsWithBeds(player) < 2 -> chatNpc(npc, mesanims.neutral, CHIEF_NO_ROOM)
+                    PohHouseApi.bedroomsWithBeds(player) < 2 ->
+                        chatNpc(npc, mesanims.neutral, CHIEF_NO_ROOM)
                     has ->
                         chatNpc(
                             npc,
@@ -217,7 +252,8 @@ constructor(
         if (trips(player) >= TRIPS_PER_FEE && !payWages(servant, npc)) return
         val bank = "Go to the bank..."
         val sawmill = "Go to the sawmill..."
-        val options = listOfNotNull(bank, if (servant.sawmill) sawmill else null, "You're fired!", "Nothing.")
+        val options =
+            listOfNotNull(bank, if (servant.sawmill) sawmill else null, "You're fired!", "Nothing.")
         when (options.getOrNull(menu("Select an Option", hotkeys = true, choices = options))) {
             bank -> fetch(servant, npc)
             sawmill -> sawmill(servant, npc)
@@ -238,8 +274,20 @@ constructor(
             mes("Your servant takes their fee from the money bag.") // Authored.
             return true
         }
-        chatNpc(npc, mesanims.neutral, "If you do not pay me I will have to give you my notice. My fee is ${"%,d".format(servant.fee)} coins.")
-        val picked = choice3("Okay, here's ${"%,d".format(servant.fee)} coins.", 1, "I'll pay you later.", 2, "You're fired!", 3)
+        chatNpc(
+            npc,
+            mesanims.neutral,
+            "If you do not pay me I will have to give you my notice. My fee is ${"%,d".format(servant.fee)} coins.",
+        )
+        val picked =
+            choice3(
+                "Okay, here's ${"%,d".format(servant.fee)} coins.",
+                1,
+                "I'll pay you later.",
+                2,
+                "You're fired!",
+                3,
+            )
         when (picked) {
             1 -> {
                 if (invTotal(inv, PohServantObjs.coins) < servant.fee) {
@@ -262,13 +310,16 @@ constructor(
 
     private suspend fun ProtectedAccess.fetch(servant: Servant, npc: Npc) {
         val names = PohServantObjs.materials.map { objTypes[it].name }
-        val picked = menu("Bring something from the bank", hotkeys = true, choices = names + "Cancel")
+        val picked =
+            menu("Bring something from the bank", hotkeys = true, choices = names + "Cancel")
         val material = PohServantObjs.materials.getOrNull(picked) ?: return
         val wanted = countDialog("Enter amount:").coerceAtMost(servant.capacity)
         if (wanted <= 0) return
         val have = invTotal(bank, material)
         if (have <= 0) {
-            mes("You don't have any ${objTypes[material].name.lowercase()} in your bank.") // Authored.
+            mes(
+                "You don't have any ${objTypes[material].name.lowercase()} in your bank."
+            ) // Authored.
             return
         }
         val count = minOf(wanted, have)
@@ -277,10 +328,16 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.sawmill(servant: Servant, npc: Npc) {
-        val (log, plank) = PohServantObjs.sawmill.entries.firstOrNull { invTotal(inv, it.key) > 0 }?.toPair() ?: run {
-            chatNpc(npc, mesanims.neutral, "Certainly. If you would care to give me the logs?")
-            return
-        }
+        val (log, plank) =
+            PohServantObjs.sawmill.entries.firstOrNull { invTotal(inv, it.key) > 0 }?.toPair()
+                ?: run {
+                    chatNpc(
+                        npc,
+                        mesanims.neutral,
+                        "Certainly. If you would care to give me the logs?",
+                    )
+                    return
+                }
         val fee = PohServantObjs.fees.getValue(plank)
         val affordable = invTotal(inv, PohServantObjs.coins) / fee
         val count = minOf(invTotal(inv, log), servant.capacity, affordable)
@@ -311,7 +368,8 @@ constructor(
         setState(player, servant, trips = trips(player), away = false)
         val inHouseNow = PohHouseApi.inHouse(player)
         val room = inv.freeSpace()
-        val toInv = if (inHouseNow) minOf(count, if (objTypes[obj].isStackable) count else room) else 0
+        val toInv =
+            if (inHouseNow) minOf(count, if (objTypes[obj].isStackable) count else room) else 0
         if (toInv > 0) invAdd(inv, obj, count = toInv)
         if (count - toInv > 0) invAdd(bank, obj, count = count - toInv, strict = false)
         if (inHouseNow) {
@@ -360,19 +418,37 @@ constructor(
         val fired: String,
     ) {
         Rick(
-            { PohServantNpcs.rick }, 20, 500, 6, 100, false,
+            { PohServantNpcs.rick },
+            20,
+            500,
+            6,
+            100,
+            false,
             "'Allo mate! Got a job going? Only 500 coins!",
-            listOf("I'm a great cook, me! I used to work with a rat-catcher, I used to cook for him. There's a dozen different ways you can cook rat!"),
-            listOf("Well, city warder Bravek once threw a chair at me and yelled at me to get him a hangover cure. So I made it and I think it worked, 'cause then he threw another chair at me and that one hit!"),
+            listOf(
+                "I'm a great cook, me! I used to work with a rat-catcher, I used to cook for him. There's a dozen different ways you can cook rat!"
+            ),
+            listOf(
+                "Well, city warder Bravek once threw a chair at me and yelled at me to get him a hangover cure. So I made it and I think it worked, 'cause then he threw another chair at me and that one hit!"
+            ),
             "Sorry mate, but I'm not allowed to work for anyone without level 20 Construction. It's a safety 'azard!",
             "Nice try, mate, but I don't start work without cash up front.",
             "Cheers, mate! Look forward to working with you!",
-            "Yes, mate?", "You rang, mate?", "Fair enough, mate.",
+            "Yes, mate?",
+            "You rang, mate?",
+            "Fair enough, mate.",
         ),
         Maid(
-            { PohServantNpcs.maid }, 25, 1000, 10, 50, false,
+            { PohServantNpcs.maid },
+            25,
+            1000,
+            10,
+            50,
+            false,
             "Oh! Please hire me! I'm very good, well, I'm not bad, and my fee's only 1000 coins.",
-            listOf("Well, I can, um. I can cook meals and make tea and everything, and I can even take things to and from the bank for you. I won't make any mistakes this time and everything will be fine!"),
+            listOf(
+                "Well, I can, um. I can cook meals and make tea and everything, and I can even take things to and from the bank for you. I won't make any mistakes this time and everything will be fine!"
+            ),
             listOf(
                 "Oh! Oh! I, well, I, er. It wasn't really my fault, I mean, it was, but not really. I mean, how was I to know that that plate was so valuable?",
                 "It won't happen again, I promise.",
@@ -380,12 +456,21 @@ constructor(
             "Oh! Oh dear! I'm terribly sorry, but I'm not allowed to work for anyone unless they have level 25 Construction. If a house is poorly made I might damage it by mistake!",
             "Oh... I'm terribly sorry, but I'd really prefer to be paid before I start work.",
             "Oh! Oh, thank you, thank you!",
-            "Yes?", "You rang?", "Oh! Oh dear...",
+            "Yes?",
+            "You rang?",
+            "Oh! Oh dear...",
         ),
         Cook(
-            { PohServantNpcs.cook }, 30, 3000, 16, 28, true,
+            { PohServantNpcs.cook },
+            30,
+            3000,
+            16,
+            28,
+            true,
             "You're not aristocracy but I suppose you'd do. Do you want a good cook for 3000 coins?",
-            listOf("I am the finest cook in all Gielinor! I can also make good time going to the bank or the sawmill."),
+            listOf(
+                "I am the finest cook in all Gielinor! I can also make good time going to the bank or the sawmill."
+            ),
             listOf(
                 "I used to be the cook for the old Duke of Lumbridge. Visiting dignitaries praised me for my fine banquets!",
                 "But then someone found a rule that said that only one family could hold that post.",
@@ -394,12 +479,21 @@ constructor(
             "Hmph! I don't work for just anyone, you know! I refuse to work for someone who's below level 30 Construction!",
             "Are you having a laugh? No cash up front, no cook.",
             "Alright. I can start work immediately.",
-            "What?", "You rang?", "Hmph!",
+            "What?",
+            "You rang?",
+            "Hmph!",
         ),
         Butler(
-            { PohServantNpcs.butler }, 40, 5000, 20, 20, true,
+            { PohServantNpcs.butler },
+            40,
+            5000,
+            20,
+            20,
+            true,
             "Good day. Would you care to hire a good butler for 5000 coins?",
-            listOf("I can fulfill all your domestic service needs with efficiency and impeccable manners. I hate to boast, but I can say with confidence that no mortal can make trips to the bank faster than me."),
+            listOf(
+                "I can fulfill all your domestic service needs with efficiency and impeccable manners. I hate to boast, but I can say with confidence that no mortal can make trips to the bank faster than me."
+            ),
             listOf(
                 "From a humble beginning as a dish-washer I have worked my way up through the ranks of domestic service in the households of nobles from Varrock and Ardougne.",
                 "I have usually worked in the large households of the aristocracy, but now that a number of private persons are building their own houses I decided to offer them my services.",
@@ -407,10 +501,17 @@ constructor(
             "I must respectfully decline. I offer a very exclusive service and will only work for people with over level 40 Construction.",
             "I regret that I cannot agree to begin my duties until I have been paid.",
             "Thank you. I can start work immediately.",
-            "Yes?", "You rang?", "Very well.",
+            "Yes?",
+            "You rang?",
+            "Very well.",
         ),
         DemonButler(
-            { PohServantNpcs.demon }, 50, 10000, 26, 12, true,
+            { PohServantNpcs.demon },
+            50,
+            10000,
+            26,
+            12,
+            true,
             "Greetings! I am Alathazdrar, butler to the Demon Lords, and I offer thee my services for a mere 10000 coins!",
             listOf(
                 "I have learned my trade under the leash of some of the harshest masters of the Demon Dimensions. I can cook to satisfy the most infernal stomachs, and fly on wings of flame to deposit thine items in the bank or bring",
@@ -423,7 +524,9 @@ constructor(
             "You, a mere mortal with level [level] Construction, wish to employ ME, butler to Great Ones of the Outer Darkness? Ha ha ha! I refuse to work for anyone below level 50 Construction.",
             "I regret, Master, that I must insist on payment up front.",
             "I shall devote my every art to thy service, my Master.",
-            "Yes, Master?", "Thou rang, Master?", "As thou wishest, Master.",
+            "Yes, Master?",
+            "Thou rang, Master?",
+            "As thou wishest, Master.",
         ),
     }
 
@@ -448,11 +551,16 @@ constructor(
 internal object PohHouseApi {
     var bedroomsWithBeds: (Player) -> Int = { 0 }
     var inHouse: (Player) -> Boolean = { false }
+    var inBuildMode: (Player) -> Boolean = { false }
     /** The middle tile of each menagerie with a pet house built, in the player's live house. */
     var menageries: (Player) -> List<CoordGrid> = { emptyList() }
+    /** Every loc on a furniture hotspot tile in the player's live house. */
+    var furnitureLocs: (Player) -> List<LocInfo> = { emptyList() }
     /** Called with the player and their arrival tile after entering their house. */
     val onEnter = ArrayList<(Player, CoordGrid) -> Unit>()
     val onLeave = ArrayList<(Player) -> Unit>()
+    /** House Options "Call Servant" (bound by [PohServants]). */
+    var callServant: suspend (ProtectedAccess) -> Unit = {}
 }
 
 internal object PohServantNpcs : NpcReferences() {
@@ -488,17 +596,28 @@ internal object PohServantObjs : ObjReferences() {
             find("poh_magic_crystal"),
         )
 
-    val sawmill =
-        linkedMapOf(
+    private val sawmillPairs =
+        listOf(
             find("logs") to find("woodplank"),
             find("oak_logs") to find("plank_oak"),
             find("teak_logs") to find("plank_teak"),
             find("mahogany_logs") to find("plank_mahogany"),
         )
 
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val sawmill by lazy { sawmillPairs.toMap() }
+
     /** The sawmill's fee per plank (Sawmill.kt, Wiki). */
-    val fees: Map<ObjType, Int> =
-        mapOf(find("woodplank") to 100, find("plank_oak") to 250, find("plank_teak") to 500, find("plank_mahogany") to 1500)
+    private val feesPairs =
+        listOf(
+            find("woodplank") to 100,
+            find("plank_oak") to 250,
+            find("plank_teak") to 500,
+            find("plank_mahogany") to 1500,
+        )
+
+    /** Built after type resolution (hashed type keys are unresolved at init). */
+    val fees: Map<ObjType, Int> by lazy { feesPairs.toMap() }
 }
 
 internal object PohServantVarpBuilds : VarpBuilder() {

@@ -1,0 +1,2077 @@
+# Generated from the OSRS Wiki page "Transcript:The Fremennik Isles" by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+0	section	Learning about Jatizso
+0	section	Talking to Maria Gunnars
+1	cond	Before starting the quest:
+2	line	Maria Gunnars	Hello, are you [Fremennik name]?
+2	line	Player	I am, but who are you?
+2	line	Maria Gunnars	I am Maria Gunnars, Mord's wife.
+2	line	Maira Gunnars	You should speak with my husband. He has been looking for you.
+2	action	end
+1	cond	After starting the quest:
+2	line	Maria Gunnars	I am Maria Gunnars.
+2	line	Maria Gunnars	You should speak with my husband.
+2	line	Mord	Hello, [Fremennik name].
+2	action	end
+0	section	Talking to Mord Gunnars in Rellekka
+1	cond	Before starting the quest:
+2	line	Mord Gunnars	Hello, are you [Fremennik name]? by any chance?
+2	line	Player	Well my name is {player}, but I am known as [Fremennik name] by the Fremennik. May I ask who you are?
+2	line	Mord Gunnars	Of course, I am Mord Gunnars, a humble ferryman.
+2	line	Mord Gunnars	I come from an island north of here called Jatizso, while my wife Maria is from Neitiznot.
+2	line	Maria	Hello.
+2	line	Mord Gunnars	The King of Jatizso has requested that I take you to him, as he has an important task for you.
+2	select	Start The Fremennik Isles quest?
+2	option	Yes.
+3	action	(Show options below)
+2	option	No.
+3	action	end
+1	cond	After starting the quest:
+2	line	Player	Hello Mord.
+1	select	Select an Option
+1	option	Tell me more about Jatizso's history.
+2	line	Player	Tell me more about Jatizso.
+2	line	Mord Gunnars	Well now, the history of the isles is a bloody tale. When told in its intended form it takes 9 days and 9 nights. However, I will give you the abridged version.
+2	line	Player	Phew!
+2	line	Mord Gunnars	Four generations ago there was a mighty king who ruled wisely and was loved by all.
+2	line	Mord Gunnars	He had many sons, most of whom proved themselves in the usual Fremennik ways of fighting, sailing, drinking and so on.
+2	line	Mord Gunnars	His youngest two sons, however, were a problem. Ever since they were old enough to hit one another they had bickered and fought.
+2	line	Maria Gunnars	Their names were Jatizso and Neitiznot.
+2	line	Mord Gunnars	Hey! Who's telling this story?
+2	line	Mord Gunnars	Ahem. At the time it was customary for the Kings' sons to claim a prize from his treasury when they came of age.
+2	line	Mord Gunnars	Each brother rallied support and strode out to confront the other on the field of battle to claim the same prize.
+2	line	Mord Gunnars	The brothers met on the field, limbs were bruised, bones were crushed and heads clashed.
+2	line	Maria Gunnars	They probably didn't notice the head-clashing bit. Too thick skulled!
+2	line	Mord Gunnars	Can I finish the story without interruptions?
+2	line	Maria Gunnars	Carry on dear.
+2	line	Mord Gunnars	Anyway, long into the night they fought, until they stood alone, facing each other.
+2	line	Mord Gunnars	On the second day the old king, whose patience was exhausted, strode out onto the field and demanded to know who had claimed his prize.
+2	line	Mord Gunnars	Jatizso looked at his father and told him yes, it was his, to which the other called out 'No! It's not'.
+2	line	Mord Gunnars	And so, the argument continued through to the third day, with the sounds of 'Jah! 'tis so!', 'Ne! It's not!' echoing over the field, becoming more hoarse as the darkness enveloped the brothers.
+2	line	Maria Gunnars	Bah! What they needed was a good clip round the ear.
+2	line	Mord Gunnars	At the end of the third day, when the brothers lay unable to move, let alone stand, the King stood between them in shame.
+2	line	Mord Gunnars	As punishment for their squabbling he banished his sons from his realm, ordering that neither should return until they had conquered lands of their own.
+2	line	Mord Gunnars	Jatizso set sail with a band of loyal followers, sailing into the east, while Neitiznot went west.
+2	line	Mord Gunnars	Jatizso ventured far into uncharted oceans, his crew dwindling as the trials of sailing and sea monsters took them.
+2	line	Mord Gunnars	Jatizso's ship limped through the frozen wastes, in need of repairs, fighting off pirates who thought them easy pickings.
+2	line	Mord Gunnars	At last a promising land was sighted, a land rich in minerals, deep fjords and sweeping mountains.
+2	line	Mord Gunnars	Jatizso claimed the land and named it after himself.
+2	line	Mord Gunnars	A mighty citadel was constructed to protect his land; then Jatizso set forth to explore his new kingdom.
+2	line	Mord Gunnars	Crossing a few fjords, Jatizso spied an island which remained green and fertile, even at such latitude.
+2	line	Mord Gunnars	With a mighty cheer Jatizso and his men marched on the island. Upon reaching the island, however, they discovered a wooden stockade.
+2	line	Mord Gunnars	Determined to be master of all the land, Jatizso stood in front of the gates. He looked up and demanded that those within the stockade surrendered.
+2	line	Mord Gunnars	Jatizso was horrified when his brother appeared on the battlements and cried 'This is my land! Go find yer own'. To which his brother replied 'No it's not!', throwing some rocks for good measure.
+2	line	Mord Gunnars	And so the blood feud continued.
+2	line	Mord Gunnars	The fighting between the towns has continued for generations with little sign of improvement.
+2	line	Mord Gunnars	Quite recently a massive troll army seized one of the islands to the north, while our townships' militias were busy fighting one another.
+2	line	Mord Gunnars	They marched down and razed Neitiznot to the ground while Neitiznot's troops laid siege to Jatizso.
+2	line	Maria Gunnars	The smoke damage was atrocious, I had to replace my entire wardrobe.
+2	line	Mord Gunnars	Yes, dear.
+2	line	Mord Gunnars	Anyway, a hasty sort of peace has been agreed until the trolls are dealt with.
+2	line	Mord Gunnars	But you can still see the bitter rivalry as guards hurl insults between the towns.
+2	action	previous
+1	option	Tell me more about the King of Jatizso.
+2	line	Player	Tell me more about the King of Jatizso.
+2	line	Mord Gunnars	Ha! Our benevolent King Gjuki Sorvott IV.
+2	line	Mord Gunnars	He is short-tempered, arrogant and cares little about anything except outdoing Neitiznot's Burgher.
+2	line	Maria	He's not at all like Burgher Burowgar.
+2	line	Mord Gunnars	I'm surprised King Sorvott wishes to talk to you. Don't expect much in the way of gratitude.
+2	action	previous
+1	option	Can you ferry me to Jatizso?
+2	line	Player	Can you ferry me to Jatizso?
+2	line	Mord Gunnars	Of course.
+2	box	Leaving Rellekka for Jatizso.
+1	option	I'm too busy to help your King.
+2	line	Player	I'm too busy to help your King.
+2	line	Mord Gunnars	I guess I won't be getting paid for finding you, then.
+2	line	Player	I may be back later.
+2	line	Mord Gunnars	Bye
+2	action	end
+0	section	Talking to Mord Gunnars in Jatizso
+1	line	Mord Gunnars	Hi, [Fremennik name], you should speak with King Sorvott in the main chambers.
+1	line	Mord Gunnars	The chambers have the town's banner erected outside.
+1	line	Player	Thank you for bringing me here Mord.
+1	line	Mord Gunnars	Is there anything I can do for you?
+1	select	Select an option
+1	option	Tell me more about Jatizso.
+2	line	Player	Tell me more about Jatizso.
+2	line	Mord Gunnars	Jatizso is a small Fremennik town, which is far less closed to the world than other Fremennik tribes.
+2	line	Mord Gunnars	We maintain trade links with many powers in the world and have moved beyond some traditions to take advantage of modern advances.
+2	line	Mord Gunnars	We do, however, continue to 'enlighten' our neighbours in Neitiznot. Unfortunately, some of the Islands are infested with trolls.
+2	line	Mord Gunnars	We should really be trying to deal with the trolls, but the King tends to get a bit preoccupied with his cousin, the Burgher of Neitiznot.
+2	option	I'm too busy to help your King.
+3	line	Player	I'm too busy to help your King.
+3	line	Mord Gunnars	I guess I won't be getting paid for finding you, then.
+3	line	Player	I may be back later.
+3	line	Mord Gunnars	Bye!
+3	action	end
+1	option	Tell me more about the King of Jatizso.
+2	line	Player	Tell me more about the King of Jatizso.
+2	line	Mord Gunnars	Ha! Our benevolent King Gjuki Sorvott IV. He doesn't have much of an opinion about anyone, apart from his cousin Mawnis who rules the other Island. He hates him with a passion that can occasionally be quite scary.
+2	line	Mord Gunnars	You might be able to talk to him if you help out around Jatizso. Don't expect much in the way of gratitude though.
+2	action	previous
+1	option	Can you ferry me to Rellekka?
+2	line	Player	Can you ferry me to Rellekka?
+2	line	Mord Gunnars	Sure.
+2	box	Leaving Jatizso for Rellekka.
+1	option	No, I'm fine right now.
+2	line	Player	No, I'm fine right now.
+2	action	end
+0	section	First meetings in Jatizso
+0	section	Talking to Keepa Kettilon
+1	line	Keepa Kettilon	Oh, hello stranger. If you're new to town you should speak with our ruler, King Gjuki Sorvott IV. He'll want to meet you - he always wants to have a chat with any strangers in town. They could be spies you know.
+1	line	Player	Spies?
+1	line	Keepa Kettilon	Yes, spies from Neitiznot. They're everywhere. Apparently. That's what the King says anyway.
+1	line	Player	So what do you do here?
+1	line	Keepa Kettilon	Me? I'm a cook. Fish dishes a speciality. I hate fish. But fish is about all we have. Except for yak. But we're not allowed to eat yak.
+1	line	Player	Why not, is yak meat bad for you?
+1	line	Keepa Kettilon	Certainly not! Yak meat is both sweet and delicately flavoured. Yak is juicier than buffalo and elk - but never gamey. It goes wonderfully well with a glass of red wine, and it's healthy too!
+1	line	Player	So why aren't you allowed to eat it?
+1	line	Keepa Kettilon	King's orders. They breed and eat yaks on Neitiznot, so WE'RE not allowed to. It's unjust I tell you! I had a dream last night about a juicy fillet of yak, served on a bed of deep-fried seaweed and topped with a garnish
+1	line	Keepa Kettilon	of crumbly yak's cheese.
+1	line	Player	That's a little sad. So do you have any cooked food I could buy?
+1	line	Keepa Kettilon	No. It would only be fish anyway. Why would you want to eat fish?
+1	line	Player	Well, I wouldn't mind a few shark and swordfish steaks as back-up you know.
+1	line	Keepa Kettilon	If you insist. Sorry the stock is so low, but I just can't be bothered to cook any more.
+1	action	
+0	section	Talking to Vanligga Gastfrihet
+1	line	Player	Hello. What's happening in town at the moment?
+1	line	Vanligga Gastfrihet	These dwarves have arrived from Keldagrim - the Chancellor has asked me to look after them, but they are eating all of our food and drinking all of our booze.
+1	line	Player	What are the dwarves doing here?
+1	line	Vanligga Gastfrihet	They are organising some sort of trade agreement. I don't know what they are trading.
+1	line	Player	Thanks.
+1	action	end
+0	section	Talking to Brendt or Grundt
+1	line	Brendt	Hmm, interesting place this. It feels a little like Kelda, except without the good bits.
+1	line	Grundt	Bored, bored, bored. These Fremenniks are taking ages.
+1	line	Player	Hey, they're doing their best. You arrived early.
+1	line	Grundt	Hey, we arrived precisely when we told your representatives. Lack of planning on your part does not constitute an emergency on my part.
+1	line	Vanligga Gastfrihet	Please, someone get these guys their ore quickly. They are eating all the good food on the island, and complaining about it!
+1	line	Player	I'd better get a move on!
+1	action	end
+0	section	Talking to the throne room guard
+1	line	Guard	Welcome, [Fremennik name].
+1	action	end
+0	section	Talking to Thorkel
+1	line	Thorkel Silkbeard	Please introduce yourself to our ruler, His Royal Greatness King Gjuki Sorvott IV.
+1	action	end
+0	section	Talking to King Sorvott IV
+1	line	King Sorvott IV	Guard, who is this outlander?
+1	line	Hrafn	Meeow? (An outlander, how unusual. Welcome.)
+1	line	Guard	This is [Fremennik name], your majesty.
+1	line	King Sorvott IV	Is this true? You are the outlander who has been given a Fremennik name?
+1	line	Hrafn	Miouw...meow. (You have a human Fremennik name, how unusual.)
+1	line	Player	Indeed I am.
+1	line	King Sorvott IV	Excellent.
+1	line	Player	How may I assist your Highness?
+1	line	Hrafn	Meouw! (Well, outlander, one requires a fish immediately.)
+1	line	King Sorvott IV	Behave Hrafn!
+1	line	Hrafn	Meeeiouw! Mewwww! (Behave yourself human! One shall behave as one likes.)
+1	line	King Sorvott IV	I have a task that requires your unique-
+1	line	Hrafn	MEEEEOOOUW!!!! (Will you stop interrupting one? For the last time one requires tuna immediately.)
+1	line	King Sorvott IV	Not now, Hrafn.
+1	line	King Sorvott IV	Now where was I?
+1	line	Player	You mentioned a task requiring my unique-
+1	line	King Sorvott IV	Ah, yes.
+1	line	King Sorvott IV	Your unique position among Fremennik-
+1	line	Hrafn	MEEEIOOOOUW! MIOOOOOEW! YOOWLLL! (For goodness' sake! One might acquire the mistaken impression that the human rules this place. I command you to feed me.)
+1	line	King Sorvott IV	Hrafn! Oh, alright, alright, I give in.
+1	line	Hrafn	Purrr. (And about time too, insolent human-pet.)
+1	line	King Sorvott IV	Look, could you fetch my cat some fish?
+1	line	King Sorvott IV	Then we can finish our conversation in peace.
+1	line	Player	Yes, that's probably a good idea.
+1	line	King Sorvott IV	Thank you.
+1	line	King Sorvott IV	Hrafn will only eat raw tuna.
+1	line	Player	Will any raw tuna do?
+1	line	King Sorvott IV	Yes, fussy though Hrafn is, he doesn't care where the tuna comes from.
+1	line	King Sorvott IV	If you don't already have any, you can catch some down by the docks, or you can buy some from my fishmonger, Flosi Dalksson.
+1	action	end
+0	section	Tuna delivery
+0	section	Talking to the throne room guard
+1	line	Guard	Halt, in the name of King Gjuki Sorvott IV.
+1	line	Guard	Oh, its you again.
+1	action	end
+0	section	Talking to Thorkel
+1	line	Thorkel Silkbeard	Hello, [Fremennik name]. That cat really is a pain isn't he? Always interrupting the King.
+1	line	Player	Oh, I've met worse. Still, I'd better get him his fish, otherwise he'll never keep quiet.
+1	line	Thorkel Silkbeard	Oh, go and talk to Flosi Dalksson in his shop. He'll have some tuna if you don't have any. You could also fish it from one of the spots round here, if you prefer.
+1	line	Player	Thanks!
+1	action	end
+0	section	Giving tuna to Hrafn directly
+0	section	When given cooked tuna
+1	line	Player	Here you go, enjoy your fish.
+1	line	Hrafn	What is the meaning of this serf? One specifically asked for RAW tuna, not fish defiled by human fire!
+1	action	end
+0	section	When given noted raw or cooked tuna
+1	line	Player	Here you go. Enjoy your fish.
+1	line	Hrafn	What is the meaning of this serf? How is one supposed to eat a piece of paper?
+1	action	end
+0	section	When given raw tuna
+1	line	Player	Here you go. enjoy your fish!
+1	line	Hrafn	Purrrrrrrrrr (One is satisfied with the freshness of the tuna. The humans have acted satisfactorily in this matter.)
+1	action	end
+0	section	Talking to King Sorvott IV
+1	line	King Sorvott IV	Hello again, [Fremennik name].
+1	line	King Sorvott IV	Do you have a piece of raw tuna for Hrafn?
+1	cond	If the player doesn't have the raw tuna:
+2	line	Player	Not yet, your Highness.
+2	line	Hrafn	Miouw! (Then get a move on human!!)
+2	line	King Sorvott IV	Well, what are you waiting for?
+2	action	end
+1	line	Player	Yes, I have your pet's fish.
+1	line	Hrafn	Meow. (Hmmm, one will lower oneself to eat the fish, despite the human's insult.)
+1	line	King Sorvott IV	Excellent.
+1	box	You feed Hrafn the tuna.
+1	line	Hrafn	Purrr. (One is satisfied with the freshness of the tuna. The humans have acted satisfactorily in this matter.)
+1	line	King Sorvott IV	Now, what was I saying?
+1	line	King Sorvott IV	Ah, yes, so the Burgher of Neitiznot Island is an enemy of free-thinking Jatizso citizens. My informants tell me an increased number of trade ships have been seen docking at their ports. They must be preparing for something. Chancellor, fill in the details.
+1	line	Thorkel Silkbeard	Sire, Sire! The Kelda merchants have arrived, they are three days early. We're not ready!
+1	line	King Sorvott IV	What? We cannot afford to offend the Red Axe traders. Where are they now?
+1	line	Thorkel Silkbeard	They are in the hall, eating and drinking us out of food and beer. It's costing us a fortune.
+1	line	King Sorvott IV	Another good reason to get them their ore and get them out of town. Get all our miners on the job now!
+1	line	Thorkel Silkbeard	I already have. They'll never get enough ore in time, the bunch of lazy no-good layabouts.
+1	line	King Sorvott IV	Bah! Those miners haven't learned their lesson.
+1	line	King Sorvott IV	It may be time for some extra incentives.
+1	line	Player	Wait a minute! I'm fairly handy with a pick axe. Maybe I can help; what do you need?
+1	line	Thorkel Silkbeard	We need [six/seven/eight] pieces of [tin/coal/mithril] for Keldagrim's merchants.
+1	line	Thorkel Silkbeard	The entrance to our mines are to the north-east of the western gatehouse, outside the walls.
+1	line	Player	If I just happen to have the ore you need in the bank, do I need to go down to your mines?
+1	line	Thorkel Silkbeard	If you bring us the ore, we won't ask where it came from. Don't worry we're discreet.
+1	line	Player	Hmmm, interesting. I'll get the ore then.
+1	action	end
+0	section	Ore delivery
+0	section	Talking to Flosi Dalksson
+1	line	Player	Can you tell me where to find the nearest mines?
+1	line	Flosi Dalksson	Err, there are some mines just outside the western gatehouse. I don't know what the rocks contain there though, you'll have to have a look.
+1	line	Flosi Dalksson	Is there anything I can help you with?
+1	select	Select an option
+1	option	Can I have a look at your stock please?
+2	line	Player	Can I have a look at your stock please?
+2	action	
+1	option	No, nothing just now thanks.
+2	line	Player	No, nothing just now thanks.
+2	action	end
+0	section	Talking to Thorkel
+1	line	Thorkel Silkbeard	Do you have the ore?
+1	cond	If the player doesn't have the ore:
+2	line	Player	Can you remind me of what those Dwarven traders need?
+2	line	Thorkel Silkbeard	Of course. Please bring [six/seven/eight] pieces of [tin/coal/mithril] ore.
+2	line	Player	And the mines are...
+2	line	Thorkel Silkbeard	The entrance to the mines is outside the western gatehouse, on the north side of the town.
+2	line	Player	Thanks.
+2	action	end
+1	cond	If the player has the ore noted:
+2	line	Player	I have bank notes to the value of the ore here.
+2	action	continue
+1	cond	If the player has the ore unnoted:
+2	line	Player	I have the ore here.
+2	action	continue
+1	line	Thorkel Silkbeard	Excellent. This [man/woman] has gathered the [six/seven/eight] pieces of [tin/coal/mithril] ore needed by Keldagrim's merchants, sire.
+1	line	King Sorvott IV	Good, good. Please reward this [man/woman] for [his/her] efforts.
+1	action	continue
+0	section	Talking to King Sorvott IV
+1	line	King Sorvott IV	Hello again, [Fremennik name].
+1	line	King Sorvott IV	Do you have all the ore my Chancellor requested?
+1	cond	If the player doesn't have the ore:
+2	line	Player	Not yet.
+2	line	King Sorvott IV	Please hurry back with [six/seven/eight] [tin/coal/mithril], Keldagrim's traders are drinking my cellars dry.
+2	action	end
+1	line	Player	I have the ore here, sir.
+1	line	King Sorvott IV	This [man/woman] has gathered the remaining ore needed by Keldagrim's merchants.
+1	line	Thorkel Silkbeard	Excellent news, your majesty.
+1	line	King Sorvott IV	Please reward this [man/woman] for [his/her] efforts.
+1	line	Thorkel Silkbeard	Of course, your majesty.
+1	box	Thorkel Silkbeard takes [six/seven/eight] lumps of [tin/coal/mithril].
+1	box	Thorkel Silkbeard hands you [amount] coins.
+1	line	Thorkel Silkbeard	Thank you [Fremennik name]. If only our miners were as efficient as you.
+1	line	King Sorvott IV	Right. Now let us get down to business, young [Fremennik name]. Let us hope we have no more interruptions.
+1	line	Player	Certainly, your Majesty.
+1	line	King Sorvott IV	Neitiznot's Burgher, Mawnis Burowgar, is a simpleton and a fool.
+1	line	King Sorvott IV	I have bested him before and will do so again!
+1	line	King Sorvott IV	He is surely plotting a new plan to defeat me.
+1	line	King Sorvott IV	He's up to something, he's always up to something.
+1	line	King Sorvott IV	I will not be kept in the dark about his plans any longer. I must know what underhand tricks he'll use to undermine me. He's out to get me! Get me I say!
+1	line	Player	Ahem, I see, sir. How may I help in this matter?
+1	line	King Sorvott IV	Well, I have heard that some call you 'bard' in Rellekka. Your lyre-playing reputation has carried this far.
+1	line	Player	You want me to play the lyre? Well actually, I've been working on a few tunes in my spare time. I have this new song about-
+1	line	King Sorvott IV	Silence! I do not wish to hear your wailing. All bards are charlatans and fools.
+1	line	King Sorvott IV	However, a fool is exactly what I need right now.
+1	line	Player	Oh.
+1	line	Player	It's a great tune, very catching, you'll love-
+1	line	King Sorvott IV	Bah! Bards are all the same, they never shut up! If I need to be entertained I'll hire a mime; maybe I'll get some rest then. Now if you'll listen, I'll explain what I need you to do.
+1	line	King Sorvott IV	In the past I have sent my Spymaster to 'entertain' the Burgher, and to see what he can find out.
+1	line	King Sorvott IV	You see, the Burgher of Neitiznot and his aides like a drink when they are being entertained, and their tongues are loose when they drink.
+1	line	King Sorvott IV	However, yesterday my spy had an accident and could no longer help me in this task. However he is still stationed on Neitiznot.
+1	line	Player	So this is a covert operation into Neitiznot? You need me to infiltrate the Burgher's hall, undercover, and uncover his evil plans?
+1	line	King Sorvott IV	Exactly, [Fremennik name]. So are you interested?
+1	line	Player	Sounds like a task for an elite adventurer like myself. Mission accepted.
+1	line	King Sorvott IV	Excellent, [Fremennik name], you and I will get on very well.
+1	line	Player	So what is the easiest way to get to Neitiznot?
+1	line	King Sorvott IV	I suggest you catch Mord's ferry back to Rellekka and then catch a ferry from there.
+1	line	Player	Are you sure that's the best way?
+1	line	King Sorvott IV	You may find a way across the islands, but the bridges are almost certainly broken, and there are trolls which are a bit of a nuisance. The ferry is probably both quicker and safer.
+1	line	Player	I'll be off then
+1	line	King Sorvott IV	Oh, there is one more thing. In order to gain an audience with the Burgher, you will need my Spymaster's, err, costume.
+1	line	Player	Costume?
+1	line	King Sorvott IV	The costume is in my chest. Don't forget to pick up all the pieces.
+1	line	King Sorvott IV	Then travel to Neitiznot and talk to my Spymaster. He is still over there. He will fill you in with the details, and you may report to him.
+1	line	King Sorvott IV	Oh, the Spymaster is a secretive kind of guy. He will require a password. The password is 'free stuff please'.
+1	line	Player	What sort of password is that?
+1	line	King Sorvott IV	Don't ask me, it was his idea.
+1	line	Player	Fine. What's his name?
+1	line	King Sorvott IV	His name is Slug Hemligssen, but don't expect him to answer to it.
+1	line	Player	So how will I recognise him?
+1	line	King Sorvott IV	Don't worry, you'll find him.
+1	action	end
+0	section	Talking to Brendt after delivering the ore
+1	line	Player	Why are you still here?
+1	line	Brendt	Well it seemed rude not to finish the food they gave us.
+1	line	Vanligga Gastfrihet	Feel free to leave it. Please leave.
+1	line	Grundt	I'll just finish the roast off.
+1	action	end
+0	section	Talking to Grundt after delivering the ore
+1	line	Grundt	Ah, yes. Now that's what I call a meal.
+1	line	Vanligga Gastfrihet	That's funny, I called it fourteen meals yesterday.
+1	action	end
+0	section	Jestering around
+0	section	Searching the jester costume chest
+0	section	Before departing from Jatizso
+0	section	Talking to King Sorvott
+1	line	King Sorvott IV	Have you finished the covert operation I asked you to complete?
+1	line	Player	No, not yet.
+1	line	King Sorvott IV	Well, what are you waiting for? Hop to it!
+1	line	Player	Yes sir!
+1	action	end
+0	section	Talking to Thorkel
+1	line	Thorkel Silkbeard	Have you completed your undercover mission to Neitiznot yet?
+1	line	Player	No, not yet.
+1	line	Thorkel Silkbeard	Then make sure you have your costume and go. There is no time to play around!
+1	action	end
+0	section	Talking to Skuli, Raum, or Hring
+1	cond	Without the full jester outfit equipped:
+2	line	Skuli Myrka/Raum Urda-Stein/Hring Hring	You will look lovely in that outfit.
+1	cond	With the full jester outfit equipped:
+2	line	Skuli Myrka/Raum Urda-Stein/Hring Hring	You look lovely in that outfit.
+1	line	Skuli Myrka/Raum Urda-Stein/Hring Hring	Is there anything else I can help you with?
+1	select	Select an Option
+1	option	Can I have a look at your stock, please?
+2	action	Trade interface opens
+1	option	No, nothing just now thanks.
+2	line	Player	No, nothing just now thanks.
+2	action	end
+0	section	Talking to Mord Gunnars
+1	cond	With the full jester outfit equipped:
+2	line	Mord Gunnars	What do you think you're wearing, [Fremennik name]?
+2	line	Player	It's a Spymaster costume. Apparently.
+2	line	Mord Gunnars	Is that so? I've half a mind not to let you on the boat wearing that outfit. All those bells will scare the fish and maybe even attract pirates.
+2	line	Player	This outfit wasn't my idea.
+2	line	Mord Gunnars	Designed to subtly blend into the background, no doubt?
+2	line	Player	Clearly.
+1	line	Mord Gunnars	Is there anything I can do for you?
+1	action	above
+0	section	Learning about Neitiznot
+0	section	Talking to Maria Gunnars at Relleka
+1	line	Maria Gunnars	Hello, [Fremennik name]?
+1	line	Player	Hello.
+1	line	Maria Gunnars	I am Maria Gunnars. What can I do for you?
+1	select	Select an Option
+1	option	Tell me about Neitiznot's geography.
+2	line	Player	Tell me about Neitiznot's geography.
+2	line	Maria Gunnars	Sure.
+2	line	Mord	Well, as I have mentioned, I am from an island called Jatizso, while my wife is from another island called Neitiznot. Neitiznot is a far less sophisticated and successful island which will not see reason with Jatizso.
+2	line	Maria Gunnars	Ne it iz not!
+2	line	Mord	Ja it iz so!
+2	line	Maria Gunnars	Ahem, anyway, the islands are in a small volcanic archipelago north of here.
+2	line	Maria Gunnars	Along with the main isles there are numerous small islands and a frozen northern island that was recently overrun by trolls.
+2	line	Mord	Jatizso is rich in minerals, and trades extensively, while Neitiznot has stolen all the decent arable land.
+2	line	Maria Gunnars	Only because Jatizso hogs all the wealth.
+2	line	Mord	Well, that wealth is needed to buy the food from Neitiznot at extortionate rates!
+2	line	Maria Gunnars	Only because Jatizso hogs all the wealth!
+2	line	Mord	Ok Maria, stop that!
+2	line	Maria Gunnars	Ok dear!
+2	line	Mord	Thank you!
+2	line	Maria Gunnars	Where was I? Yup, that covers the layout of the islands.
+2	action	previous
+1	option	Tell me about the islands' history.
+2	action	(Same as Mord Gunnars' "Tell me more about Jatizso's history" option)
+1	option	Tell me about Burger Mawnis Burowgar.
+2	line	Player	Tell me about Burger Mawnis Burowgar.
+2	line	Maria Gunnars	Well Burgher Mawnis Burowgar is a gentle soul at heart. His kinsfolk are happy and content with their lot.
+2	line	Mord	'Soft' is the word we use in Jatizso.
+2	line	Maria Gunnars	Well a soft Burgher is better than a stupid King.
+2	line	Maria Gunnars	Anyway, there was a time when Burgher Burowgar was similar to King Sorvott.
+2	line	Maria Gunnars	Argumentative, short tempered; I am sure you know what I mean.
+2	line	Maria Gunnars	The change happened when the trolls came and razed Neitiznot to the ground.
+2	line	Mord	You mean while Neitiznot's militias were assaulting Jatizso.
+2	line	Maria Gunnars	Yes, well our tribes have been at war for nearly four generations now.
+2	line	Maria Gunnars	Anyway, the Burgher lost his wife and youngest son in the trolls' raid and has been a changed man since.
+2	line	Mord	May their journey to our ancestors' halls be swift.
+2	line	Maria Gunnars	Personally, I am much happier with the considerate Burgher we have now.
+2	action	previous
+1	option	Can you ferry me to Neitiznot?
+2	line	Player	Can you ferry me to Neitiznot?
+2	line	Maria Gunnars	Let's set sail then.
+2	box	Leaving Rellekka for Neitiznot.
+1	option	I just stopped to say 'hello'.
+2	line	Player	I just stopped to say hello.
+2	line	Maria Gunnars	Thanks, and good luck with the Burgher's tasks.
+2	line	Player	I may be back later.
+2	line	Maria Gunnars	Bye
+2	action	end
+0	section	Talking to Maria Gunnars on Neitiznot
+1	line	Maria Gunnars	Hi, [Fremennik name], you should speak with Burgher Mawnis Burowgar in the main chambers. Do you have any questions?
+1	select	What do you want to know about?
+1	option	Tell me about your husband.
+2	line	Player	Tell me about your husband.
+2	line	Maria Gunnars	My husband is a typical Fremennik, being both headstrong and brave.
+2	line	Maria Gunnars	We fell in love when we were young, but as there was a war between our isles, we were ordered to stop seeing each other by our parents.
+2	line	Maria Gunnars	This didn't stop Mord climbing the wailing tower, on his side of the channel between our isles, to sing to me every night.
+2	line	Maria Gunnars	After Mord's voice broke, his singing voice was lost, but I still listened to his terrible sonnets each and every night.
+2	line	Maria Gunnars	Until one night there was no singing! Then, far below me, I heard a gentle voice calling my name.
+2	line	Maria Gunnars	Mord had stolen his father's boat to come and fetch me from my prison
+2	line	Maria Gunnars	and from that day forth we have lived in Rellekka.
+2	action	previous
+1	option	Tell me about Jatizso.
+2	line	Player	Tell me about Jatizso.
+2	line	Maria Gunnars	My husband does not speak of the inhabitants of the isle of Jatizso much.
+2	line	Maria Gunnars	He has little positive to say about his parents, so he chooses not to speak of them in my presence. The only thing I've noticed is that everyone on that island seems very sad...
+2	select	Who do you want to know about?
+2	option	Tell me about King Sorvott IV.
+3	line	Player	Tell me about King Sorvott IV.
+3	line	Maria Gunnars	King Sorvott IV follows in the footsteps of a line of kings who have reigned since Jatizso himself passed away. It is rumoured that the King has no heir and is seeking a bride to bear him children. Given his
+3	line	Maria Gunnars	personality I'm not surprised he hasn't found a bride yet!
+3	action	previous
+2	option	What were you saying before?
+3	action	initial
+1	option	Tell me about Neitiznot.
+2	line	Player	Tell me about Neitiznot.
+2	line	Maria Gunnars	To be honest with you, I do not keep up to date with all the goings on here now that I have a home in Rellekka.
+2	line	Maria Gunnars	However, Neitiznot seems a happy place! The Burgher seems a wiser rule than King Sorvott, although I believe he is worried about the trolls at the moment. They seem to be a big threat.
+2	action	previous
+1	option	Can you ferry me to Rellekka?
+2	line	Player	Can you ferry me to Rellekka?
+2	line	Maria Gunnars	Sure.
+2	box	Leaving Neitiznot for Rellekka.
+1	option	I have nothing to ask you right now.
+2	line	Player	I have nothing to ask you right now.
+2	line	Maria Gunnars	Fare thee well.
+2	action	end
+0	section	First meetings in Neitiznot
+0	section	Talking to an honour guard
+1	line	Player	Good day!
+1	line	Honour guard	Can't talk now, I'm on duty.
+1	action	end
+0	section	Talking to Kjedelig or Trogen
+1	line	Player	Hello.
+1	line	Kjedelig Uppsen/Trogen Konungarde	Hello, outlander. Don't disturb the Burgher, he has many important duties to take care of.
+1	line	Player	Oh, I'll come back later.
+1	action	end
+0	section	Talking to Mawnis
+1	line	Mawnis Burowgar	Guards! Please escort this outlander to the docks. She is not welcome in my court.
+1	line	Player	I am known as [Fremennik name] by those in Rellekka.
+1	line	Mawnis Burowgar	Do you have me confused with the King of Jatizso? Guards!
+1	line	Player	I shall return to Rellekka. You have no need to call your guards.
+1	action	end
+0	section	Talking to Thakkrad
+1	cond	With the full jester outfit equipped:
+2	line	Thakkrad Sigmundson	Oh, jester! Do not disturb the Burgher, he is busy with matters of import.
+2	action	end
+1	cond	Without the full jester outfit equipped:
+2	line	Thakkrad Sigmundson	What are you doing in Neitiznot, outlander?
+2	line	Player	I am no outlander, but maybe you can help me.
+2	line	Player	I am looking for King Sorvott IV?
+2	line	Thakkrad Sigmundson	Then you should get back on a ship and sail to Jatizso then, fool. You will need to ask Maria to ferry you back to Rellekka first.
+2	line	Player	Thanks, Thakkrad.
+2	action	end
+0	section	Talking to Fridleif
+1	cond	With the full jester outfit equipped:
+2	line	Fridleif Shieldson	Please jester, we don't have time for entertainment right now.
+2	action	end
+1	cond	Without the full jester outfit equipped:
+2	line	Fridleif Shieldson	Guards, what is this outlander doing in the Burgher's chambers?
+2	line	Honourguard	Halt outlander!
+2	line	Player	I am no outlander, but maybe you can help me.
+2	line	Player	I am looking for King Sorvott IV?
+2	line	Fridleif Shieldson	Well you are on the wrong island. You should return to Rellekka and ask Mord to take you to Jatizso.
+2	line	Player	Thanks. I'll be on my way.
+2	action	end
+0	section	Your mission, should you choose to accept it
+0	section	Meeting Slug
+1	select	What do you want to say?
+1	option	Hello.
+2	line	Player	Hello.
+2	line	Slug Hemligssen	Hello.
+2	line	Player	...
+2	line	Slug Hemligssen	...
+2	line	Player	Not very talkative are you?
+2	line	Slug Hemligssen	Nope.
+2	line	Player	...
+2	line	Slug Hemligssen	...
+2	line	Player	I'll be off then.
+2	line	Slug Hemligssen	Yup.
+2	action	end
+1	option	The blue fish leap northwards at dawn.
+2	line	Player	The blue fish leap northwards at dawn..
+2	line	Slug Hemligssen	Oranges are not the only fruit.
+2	line	Player	The cabbages bloom in the spring.
+2	line	Slug Hemligssen	My cows produce milk in the evening.
+2	line	Player	I bought an aardvark from Ardougne market.
+2	line	Slug Hemligssen	Yellow balloons are heavier in boxes.
+2	line	Player	...err...sprockets wangle burps in the forked flan.
+2	line	Slug Hemligssen	You have no idea what you are talking about do you?
+2	line	Player	No, not really.
+2	action	end
+1	option	It rains frogs during the Winter in Neitiznot.
+2	line	Player	It rains frogs during the Winter in Neitiznot.
+2	line	Slug Hemligssen	Oranges are not the only fruit.
+2	action	(Continues above)
+1	option	Free stuff please.
+2	line	Player	Free stuff please.
+2	line	Slug Hemligssen	Ah, Operative Budgie. Welcome to the island.
+2	line	Player	Budgie? That's not my name, you can call me-
+2	line	Slug Hemligssen	Shh!
+2	line	Slug Hemligssen	No names! Names are unnecessary. Loose lives cost tongues.
+2	line	Player	Shouldn't that be...never mind. So Mr Hemli-
+2	line	Slug Hemligssen	Shhhhhhhhhhhhhhhhhhhhhhhhhhhhhh!
+2	line	Player	Sorry, no names. I forgot.
+2	line	Slug Hemligssen	Call me Operative Nighthawk.
+2	line	Player	How come you get the cool name, and I get called Budgie? Can't I be called Operative Panther? Yeah I like that, panthers are cool. Rarrrr!
+2	line	Slug Hemligssen	This is not a democracy, Operative! Panther already exists and he's working on a mission in Al Kharid. It's my way or the highway.
+2	line	Player	Fine, whatever, I don't care anyway.
+2	line	Slug Hemligssen	To business. Here are the details of your operation. You will infiltrate Burgher Burowgar's hall, deep undercover as a travelling entertainer. Burgher Burowgar and his men are known to relax in the
+2	line	Slug Hemligssen	presence of a jester - and a few barrels of beer. To get the information required from the court of Burgher Burowgar you must entertain him.
+2	line	Slug Hemligssen	While you are obeying the Burgher's instructions you should listen in on the conversations of his council and make note of what they discuss.
+2	line	Slug Hemligssen	When you return I shall ask you a few questions about what you have learned.
+2	line	Player	Very well.
+2	line	Slug Hemligssen	You must wear all four pieces of the jester costume without anything in your hands, as the Burgher's guards will search you thoroughly.
+2	line	Slug Hemligssen	Are you ready to begin?
+2	select	Select an Option
+2	option	I am ready.
+3	cond	If not wearing the full jester outfit or holding something:
+4	line	Player	I am ready.
+4	line	Slug Hemligssen	Not dressed like that you're not! You'd better get the rest of your kit, or empty your hands if you have anything in them.
+4	action	end
+3	cond	If wearing the full jester outfit and not holding anything:
+2	option	I just need to visit the bank.
+3	line	Player	I just need to visit the bank.
+3	line	Slug Hemligssen	Hurry back; we must know what Neitiznot's ruler is planning.
+3	line	Player	I shall return soon.
+3	action	end
+1	option	Colourless green ideas sleep furiously.
+2	line	Player	Colourless green ideas sleep furiously.
+2	line	Slug Hemligssen	Oranges are not the only fruit.
+2	action	(Continues above)
+0	section	After discussing the mission
+0	section	Talking to Slug again
+1	line	Slug Hemligssen	Have you infiltrated the Burgher's leisure quarters?
+1	line	Player	Not yet. I'll do that now.
+1	action	end
+0	section	Talking to Maria Gunnars at Relleka
+1	line	Maria Gunnars	I am Maria Gunnars.
+1	line	Maria Gunnars	You should speak with my husband.
+1	line	Mord	Hello, [Fremennik name].
+1	action	end
+0	section	Talking to Kjedelig or Trogen
+1	line	Player	Err, hello. I'm an unemployed jester looking for work.
+1	line	Kjedelig Uppsen/Trogen Konungarde	Ah! A fool. Excellent. The Burgher enjoys a watching a fool. Are you a fool? Ha Ha!
+1	line	Player	That was very clever what you did there - using the double meaning for humour. I've never heard that before. Genius.
+1	line	Kjedelig Uppsen/Trogen Konungarde	So, are you a fool? HA HA HA!
+1	line	Player	Yes, I am a fool. Are you happy now?
+1	line	Kjedelig Uppsen/Trogen Konungarde	HA HA HA!
+1	line	Player	*sigh* Simple things entertain simple minds.
+1	line	Kjedelig Uppsen/Trogen Konungarde	Pardon?
+1	line	Player	Nothing. Are you going to let me perform for the Burgher?
+1	line	Kjedelig Uppsen/Trogen Konungarde	Mmm? Oh yes of course. You'd better introduce yourself.
+1	action	end
+0	section	Performing for the Burgher
+0	section	Talking to Mawnis
+1	line	Player	Errr, hello. I'm an unemployed jester looking for work.
+1	line	Mawnis Burowgar	Ah! A fool. Excellent. The last entertainer I had was not up to standard.
+1	line	Player	Well, I'm as entertaining as a juggler with a bag of ferrets down his trousers.
+1	line	Mawnis Burowgar	HA HA HA! Now that's funny.
+1	line	Player	I like an easy, I mean appreciative, audience.
+1	line	Player	Shall I start?
+1	line	Mawnis Burowgar	Mm? Oh yes of course...bag of ferrets eh? Haha!
+1	cond	If the player is holding something:
+2	box	You will need to empty your hands of items before performing your tricks.
+2	action	end
+1	cond	If the player's hands are free:
+2	cond	First performance:
+3	line	Mawnis Burowgar	Well, new Jester! This had better be good.
+3	line	Player	I hope I can amuse and delight as much as your last jester.
+3	line	Mawnis Burowgar	If you can amuse or delight me at all, you'll be doing much better than the last one.
+3	line	Guard	Actually his juggling was quite funny. Shame about the accident though.
+3	line	Mawnis Burowgar	Bah, if he'd been a decent juggler, he could have juggled the battleaxe, flaming torches, and greased pigs we threw at him.
+3	line	Player	I see, a tough crowd then. I'd better get this right!
+2	cond	Subsequent performances:
+3	line	Mawnis Burowgar	Aha! An encore?
+3	line	Mawnis Burowgar	Every good performance deserves a reprise.
+2	line	Player	Let me entertain you!
+2	action	end
+0	section	Mawnis' instructions
+1	line	Mawnis Burowgar	Talk, fool
+1	line	Mawnis Burowgar	Dance, fool
+1	line	Mawnis Burowgar	Juggle, fool
+1	line	Mawnis Burowgar	Skip, fool
+1	line	Mawnis Burowgar	Pie in your face
+1	line	Mawnis Burowgar	Jig, you fool
+0	section	Honour guard overhead during the performance
+1	line	Honour guard	Och...
+1	line	Honour guard	The jester's not bad.
+1	line	Honour guard	What was in that bottle you found?
+1	line	Honour guard	The bottle had a paper hat in it.
+1	line	Honour guard	Go on, drop it!
+1	line	Honour guard	I wonder what's for dinner?
+1	line	Honour guard	Fancy a pint at the Yellow Hind later?
+1	line	Honour guard	I have seen better jesters.
+1	line	Honour guard	Coming over for a game of cards later?
+1	line	Honour guard	Is your helmet chafing?
+0	section	Friedleif and Thakkrad's plans
+1	line	Fridleif Shieldson	When do we assault the caves?
+1	line	Thakkrad Sigmundson	I can be ready in two days.
+1	line	Fridleif Shieldson	Good, my recruits are nearly ready
+1	line	Thakkrad Sigmundson	How many militia have you trained?
+1	line	Fridleif Shieldson	Seventeen, so far
+1	line	Thakkrad Sigmundson	More shields will be completed by noon.
+1	line	Fridleif Shieldson	And the armour?
+1	line	Thakkrad Sigmundson	I will finish their armour tomorrow
+1	line	Fridleif Shieldson	And the two bridges we need repaired?
+1	line	Thakkrad Sigmundson	I will fix them as soon as I can.
+0	section	Failing or doing nothing
+1	line	Mawnis Burowgar	Useless fool! Return when you routine is more polished!
+0	section	After a successful performance
+1	line	Mawnis Burowgar	Well, thank you, that was much better than the last jester.
+1	line	Player	Thanks.
+1	action	end
+0	section	Talking to Kjedelig or Trogen after the performance
+1	line	Player	The fool is back.
+1	line	Kjedelig Uppsen/Trogen Konungarde	Ha, more fool you! Ha Ha Ha!
+1	line	Player	Your wit has no end. Or beginning or middle. I'd better talk to the Burgher and see if he wants to be entertained.
+1	action	end
+0	section	Burgher buddy
+0	section	Reporting to Slug
+1	line	Slug Hemligssen	Have you obtained the information we require?
+1	select	Select an Option
+1	option	Yes I have.
+2	line	Player	Yes I have.
+2	line	Slug Hemligssen	Now I will ask you some questions, but be warned I have other sources of information that will corroborate your answers.
+2	line	Player	I am ready to answer your questions, Operative Nighthawk.
+2	line	Slug Hemligssen	How soon does Thakkrad think Neitiznot's troops can be ready?
+2	select	Select an Option
+2	option	They are ready now.
+2	option	They will be ready tomorrow.
+2	option	They will be ready in two days.
+3	line	Player	They will be ready in two days.
+3	line	Slug Hemligssen	How many militia have been trained?
+3	select	Select an Option
+3	option	Sixteen militia have been trained.
+3	option	Seventeen militia have been trained.
+4	line	Player	Seventeen militia have been trained.
+4	line	Slug Hemligssen	How many bridges does Thakkrad need repairing?
+4	select	Select an Option
+4	option	There are two bridges to repair.
+5	line	Player	There are two bridges to repair.
+5	cond	If all the correct options were picked:
+6	line	Slug Hemligssen	Hmmm. I believe you're telling me the truth.
+6	line	Player	I would not lie to you.
+6	line	Slug Hemligssen	Well done! I shall inform the King of your good work. I have been authorised to give you this...
+6	box	Slug Hemligssen hands you 2500 coins.
+6	line	Slug Hemligssen	Thanks to you, we know a little more about Neitiznot's plans.
+6	line	Slug Hemligssen	While you were deep undercover, I received instructions from 'Big Daddy'.
+6	line	Player	'Big Daddy'? Do you mean the K-
+6	line	Slug Hemligssen	Shhhh! Yes, I mean the head operative back at home-base. He has given me permission to follow up any leads based on your intelligence.
+6	line	Slug Hemligssen	It would be useful to know exactly when the Neitiznot engineers intend to repair the bridges. I'd do it myself but my injury stops me.
+6	line	Slug Hemligssen	Curse this arm and my reckless bravery in the pursuit of intelligence!
+6	line	Player	I heard you had an accident whilst juggling?
+6	line	Slug Hemligssen	*ahem* Misinformation my [boy/girl]. Misinformation and misdirection.
+6	line	Player	Is that so?
+6	line	Slug Hemligssen	Anyway, enough chit-chat.
+6	line	Slug Hemligssen	You should gain the trust of the Burgher.
+6	line	Slug Hemligssen	You must not mention our arrangement.
+6	line	Slug Hemligssen	Indeed, if you are offered tasks by Neitiznot's folk or Burgher, you should go along with them to avoid arousing suspicion.
+6	line	Slug Hemligssen	Once you know that the bridges have been repaired then return to me.
+6	action	end
+5	cond	If any of the incorrect options were picked:
+6	line	Slug Hemligssen	Do not think you can lie to me. Come back when you are more inclined to give me the information I require.
+6	action	end
+4	option	There are three bridges to repair.
+4	option	There are four bridges to repair.
+3	option	Eighteen militia have been trained.
+1	option	I need to make a fool of myself again.
+2	line	Player	I need to make a fool of myself again.
+2	line	Slug Hemligssen	You'd better go back to the Burgher and get entertaining.
+2	line	Player	I shall, Mr Nighthawk.
+2	action	end
+0	section	After relaying the information
+0	section	Talking to Slug again
+1	line	Player	What am I supposed to be doing again?
+1	line	Slug Hemligssen	Operative 'Big Daddy' requests that you gain the trust of Mawnis Burowgar, and determine whether they intend to repair the bridges that link their island to home-base. Mission understood?
+1	line	Player	Yes, I think so.
+1	line	Slug Hemligssen	Get a move on then.
+1	line	Slug Hemligssen	Oh, and stay away from me unless you need to contact me. It will begin to look suspicious.
+1	line	Player	Right. Yes. You blend right in otherwise.
+1	action	end
+0	section	Talking to Kjedelig or Trogen
+1	cond	With the full jester outfit equipped:
+2	line	Kjedelig Uppsen/Trogen Konungarde	The Burgher does not require entertainment at the moment, jester.
+1	cond	Without the full jester outfit equipped:
+2	line	Kjedelig Uppsen/Trogen Konungarde	Ho, outlander! Please introduce yourself to the Burgher.
+1	action	end
+0	section	Fridleif Shieldson
+1	cond	With the full jester outfit equipped:
+2	line	Fridleif Shieldson	Please jester, we don't have time for entertainment right now.
+1	cond	Without the full jester outfit equipped:
+2	line	Fridleif Shieldson/Thakkrad Sigmundson	Ah! Are you the outlander called [Fremmenik name]?
+2	line	Player	Yes I am. What can I do for you?
+2	line	Fridleif Shieldson/Thakkrad Sigmundson	The Burgher would like to talk to you urgently. Please talk to him right away.
+1	action	end
+0	section	Talking to Maria Gunnars in Relleka
+1	line	Maria Gunnars	Welcome back [Fremennik name], how was your time on Jatizso?
+1	line	Player	Very rewarding, thank you Maria.
+1	line	Maria Gunnars	I have been asked to ferry you to Neitiznot, as Burgher Mawnis Burowgar would like to make you an offer.
+1	line	Maria Gunnars	Do you have any questions?
+1	select	What do you want to know about?
+1	option	Tell me about your husband.
+2	action	above
+1	option	Tell me about Jatizso.
+2	action	above
+1	option	Tell me about Neitiznot.
+2	action	above
+1	option	Can you ferry me to Neitiznot?
+2	action	above
+1	option	I just stopped to say 'hello'.
+2	line	Player	I just stopped to say hello.
+2	line	Maria Gunnars	Thanks, and good luck with the Burgher's tasks.
+2	line	Player	I may be back later.
+2	line	Maria Gunnars	Bye
+2	action	end
+0	section	Talking to Maria Gunnars in Neitiznot
+1	line	Maria Gunnars	Welcome to Neitiznot, [Fremennik name]; Mawnis Burowgar lives in the largest hut in the township.
+1	line	Maria Gunnars	He is expecting you, so you should not keep him waiting for too long.
+1	line	Player	Thank you for ferrying me here Maria. See you soon.
+1	line	Maria Gunnars	If you have any questions I would be happy to answer them.
+1	action	above
+0	section	Talking to Skuli, Raum, or Hring
+1	line	Skuli Myrka/Raum Urda-Stein/Hring Hring	Good luck in Neitiznot.
+1	line	Skuli Myrka/Raum Urda-Stein/Hring Hring	Is there anything else I can help you with?
+1	action	above
+0	section	Speaking to the throne room guard
+1	line	Guard	Welcome, [Fremennik name].
+1	action	end
+0	section	Talking to Mawnis Burowgar
+1	cond	With the full jester outfit equipped:
+2	cond	After giving Slug the info but before being tasked with gaining the trust of Mawnis:
+3	line	Mawnis Burowgar	Go away! I'm busy right now with important matters of state.
+3	action	end
+2	cond	After giving Slug the info and tasked with gaining the trust of Mawnis:
+3	line	Mawnis Burowgar	Ah, jester. I am not currently in need of jest.
+3	box	The Burgher gives you a hard stare.
+3	line	Mawnis Burowgar	Right now I need a Champion, not a jester.
+3	line	Player	Ah yes.
+3	line	Player	The Burgher is both wise and perceptive.
+3	line	Mawnis Burowgar	Ha! Fortunately for you he also has a sense of humour.
+3	action	end
+1	line	Mawnis Burowgar	Hmmmm. Guard! Who is this outlander who has been brought before me?
+1	line	Fridleif	Sire, this is the one who has been honoured with a Fremennik name. A rare honour indeed, for an outlander.
+1	line	Mawnis Burowgar	You jest! [He/She] doesn't look that impressive to me.
+1	line	Player	Ahem. I am indeed known as [Fremennik name] by those in Rellekka.
+1	line	Player	If I am the one you seek, then how may I assist you?
+1	line	Mawnis Burowgar	Well, I have sought an audience with you for several days now.
+1	line	Mawnis Burowgar	I have need for a courageous and valiant individual.
+1	line	Mawnis Burowgar	One who will not flee at the sight of jest a few trolls.
+1	line	Player	Ha! It is trolls that fear me! I am Fremennik!
+1	line	Mawnis Burowgar	Ha! Well said! However, this is no jesting matter. Although a Fremennik name goes a great way towards gaining my trust, I must ask that you prove your loyalty to me and my kinsfolk.
+1	line	Fridleif	Sire, surely that isn't necessary! Anyone who has done the Fremennik Trials can be trusted.
+1	line	Mawnis Burowgar	Trust me Fridleif, I think in this case it is necessary. Anyway, there are many tasks that need to be done. Some of them are menial, and [Fremennik name] needs to show me that [he/she] can handle these as well as the ones that
+1	line	Mawnis Burowgar	simply require bravery. We on Neitiznot are warriors, but we are not just warriors.
+1	line	Fridleif	I apologise for speaking out of turn. The Burgher is wise as always.
+1	line	Player	I would be honoured to assist you and your tribe, Burgher Burowgar. Indeed I expected no less. This sort of thing seems to happen to me a lot.
+1	line	Mawnis Burowgar	Good.
+1	line	Mawnis Burowgar	Thakkrad, which tasks remain?
+1	line	Thakkrad Sigmundson	There are a few building projects that could do with a strong extra hand.
+1	line	Mawnis Burowgar	Well then, [Fremennik name], are you willing to assist my engineer?
+1	line	Player	Of course, Mawnis Burowgar.
+1	line	Thakkrad Sigmundson	The bridges to the troll islands need repairing if we are to send a party over. First of all, we will need eight lengths of rope; maybe [Fremennik name] could assist me with this.
+1	cond	If the player doesn't have 8 ropes in the inventory or bank:
+2	line	Thakkrad Sigmundson	It's quite simple really. Gather some yak hair and take it to the spinning wheel in the south-east of the village.
+2	line	Thakkrad Sigmundson	There you will be able to spin the yak hair you have gathered into strong lengths of rope.
+2	line	Player	Is any rope fine for this?
+2	line	Mawnis Burowgar	Of course not. Neitiznot rope is the best. Real men use yak rope. You need to make the rope yourself.
+2	line	Player	Hmmm, the rope I've seen round here looks exactly the same as the rope I'm used to. It's exactly the same isn't it?
+2	line	Mawnis Burowgar	Well yes, of course it is. We supply rope to all of the rope traders in Gielinor. Its an excellent business.
+2	line	Mawnis Burowgar	Anyway, once you have obtained the rope we shall speak more about the quest I have for you. So get a move on!
+2	action	end
+1	cond	If the player has at least 8 ropes in their bank:
+2	line	Player	Right! I'll just go to the bank and get some rope.
+2	line	Mawnis Burowgar	Bank? Why do you need to go to a bank? Neitiznot is the home of quality rope. The hairs of the local yak have the perfect combination of strength and hardiness required from modern rope. Yak rope is stronger and
+2	line	Mawnis Burowgar	better than any other rope.
+2	line	Player	I thought rope was made from wool. Not yak hair.
+2	line	Mawnis Burowgar	Wool? Wool? What a load of old rope. Wool would make awful rope - its far too soft and it would soak up the water too easily.
+2	line	Player	So how come Ned from Draynor makes rope out of wool?
+2	line	Mawnis Burowgar	Ned? I don't know anything about Ned. I do know we make regular trades with someone in that area. We send them rope, and we get wool in return.
+2	line	Player	So Ned doesn't make the rope? What a fraud! He had me fooled for so long.
+2	line	Player	Anyway, so that means that all rope is made by Neitiznot from yak hair.
+2	line	Mawnis Burowgar	Indeed.
+2	line	Player	So if I happen to have some rope in the bank then that would also be made from high quality Neitiznot yak hair.
+2	line	Mawnis Burowgar	Well, yes.
+2	line	Player	So I could just give you the rope I already have, rather than make more rope?
+2	line	Mawnis Burowgar	I suppose so. You should really try to make some rope yourself though. Fighting the dual challenges of the yak's hooves and its smell is part of becoming a man over here.
+2	line	Player	I've had enough of strange 'coming of age' rituals for the time being. I'm going to go to the bank and get the rope you need.
+2	line	Mawnis Burowgar	Suit yourself.
+2	action	end
+1	cond	If the player has at least 8 noted ropes in their inventory:
+2	line	Player	As it happens, I'm carrying a note for enough rope on me right now.
+2	line	Mawnis Burowgar	A note? How do you fix a bridge with a note? Go bring me some real rope.
+2	action	end
+1	cond	If the player has at least 8 ropes in their inventory:
+2	line	Player	As it happens, I'm carrying enough rope on me right now.
+2	line	Mawnis Burowgar	That's a coincidence.
+2	line	Player	It is.
+2	line	Mawnis Burowgar	Do you normally carry all that rope around with you?
+2	line	Player	Err, no. I had a feeling I'd need it.
+2	line	Mawnis Burowgar	Are you some kind of seer?
+2	line	Player	Not exactly.
+2	line	Mawnis Burowgar	Hey! You're not some sort of witch are you? Maybe I have trusted you too much.
+2	line	Player	No, no, no! Its just a coincidence. Err, I spend my time trading rope. Yes that's right. I'm a rope trader and I just happen to have my wares on me.
+2	line	Mawnis Burowgar	You have come to the home of all rope to sell us...rope. What a load of old rope (ahem).
+2	line	Player	You asked for it! Do you want this rope or not?
+2	line	Mawnis Burowgar	Alright then. Let's have a look at his rope then.
+2	box	You show the Burgher the rope.
+2	cond	Without free inventory space:
+3	line	Thakkrad Sigmundson	You don't have space for the Burgher's reward.
+3	action	end
+2	cond	With free inventory space:
+3	box	Thakkrad Sigmundson hands you 1000 coins.
+3	action	continue
+0	section	Rope gathering
+0	section	Talking to Kjedelig or Trogen
+1	line	Kjedelig Uppsen/Trogen Konungarde	Hello, [sir/ma'am]! If you need help with your tasks then you are welcome to talk to the Burgher or his advisors.
+1	action	end
+0	section	Talking to Mawnis Burowgar
+1	line	Mawnis Burowgar	Hello again. Do you have the eight pieces of rope that Thakkrad asked you for?th
+1	line	Player	No, I still don't have them.
+1	line	Mawnis Burowgar	You can collect pieces of hair from the yaks that roam our isle, then spin it into rope.
+1	line	Player	Thank you, I shall return soon.
+1	line	Mawnis Burowgar	There is a spinning wheel in the south-east of the village.
+1	action	end
+0	section	Talking to Fridleif or Thakkrad
+1	line	Fridleif Shieldson/Thakkrad Sigmundson	Have you collected all the rope we need yet?
+1	line	Player	No, I still don't have them.
+1	line	Mawnis Burowgar	You can collect pieces of hair from the yaks that roam our isle, then spin it into rope.
+1	line	Player	Thank you, I shall return soon.
+1	line	Mawnis Burowgar	There is a spinning wheel in the south-east of the village.
+1	action	end
+0	section	Talking to Slug
+1	line	Player	Hello, Operative Nigh-
+1	line	Slug Hemligssen	Shhh, and stay away from me unless you need to contact me. It will begin to look suspicious.
+1	line	Player	Right. Yes. You blend right in otherwise.
+1	action	end
+0	section	Rope delivery
+1	line	Mawnis Burowgar	Hello again. Do you have the eight pieces of rope that Thakkrad asked you for?
+1	line	Player	I have them right here!
+1	line	Thakkrad Sigmundson	Ah, excellent quality rope. Good work, [Fremennik name].
+1	line	Mawnis Burowgar	Thakkrad! Please reward [Fremennik name] for [his/her] efforts.
+1	cond	Without free inventory space:
+2	line	Thakkrad Sigmundson	You don't have space for the Burgher's reward.
+2	action	end
+1	cond	With free inventory space:
+2	box	Thakkrad Sigmundson hands you 1000 coins.
+2	line	Thakkrad Sigmundson	Good work, we will need that rope later. Put it somewhere safe for the time being would you?
+2	line	Player	I'll do that shortly.
+2	line	Player	So, I've done your menial task; what is this secret quest? That's what really interests me.
+2	line	Mawnis Burowgar	My, you are both impertinent and impatient. I have two more tasks for you before I am willing to tell you the full details.
+2	line	Player	Very well, what must I do next?
+2	line	Mawnis Burowgar	Thakkrad?
+2	line	Thakkrad Sigmundson	I require eight arctic pine logs, which have been split in two. Arctic pines grow around the village and there is a 'Woodcutting stump' in the centre of the village you can split the logs on.
+2	line	Player	I see. That shouldn't be a problem.
+2	line	Thakkrad Sigmundson	Once you have eight pieces of rope and eight split logs I will explain how you can use them to repair the bridges that the trolls attacked a few days ago.
+2	line	Mawnis Burowgar	Well then, [Fremennik name], are you willing to assist my engineer?
+2	line	Player	I would be happy to help your kinsfolk, Mawnis Burowgar.
+2	line	Mawnis Burowgar	Ah, a bit more respect. That's better.
+2	line	Mawnis Burowgar	I shall speak with you again once you have prepared these split logs.
+2	action	end
+0	section	Trying to repair or cross the bridges early
+1	box	The bridge is broken. I should speak to Thakkrad about repairing these.
+0	section	Bridge building
+0	section	Split log delivery
+1	cond	If speaking to Mawnis:
+2	line	Mawnis Burowgar	Hello again; do you have the eight split logs that Thakkrad asked you to make?
+1	cond	If speaking to Thakkrad:
+2	line	Thakkrad Sigmundson	Hello again, do you have the eight split logs that I asked you to make?
+1	cond	Without the items in your inventory:
+2	line	Player	No, I still don't have them.
+2	line	Mawnis Burowgar	You must fell eight arctic pine then split the logs in two with an axe.
+2	line	Player	Thank you sir, I shall return soon.
+2	action	end
+1	cond	With the items in your inventory:
+2	line	Player	I have them right here.
+2	line	Thakkrad Sigmundson	My, that was fast.
+2	line	Mawnis Burowgar	[Fremennik name] has returned with the split logs you asked for. Please reward [him/her] for [his/her] efforts.
+2	cond	Without free inventory space:
+3	line	Thakkrad Sigmundson	You don't have space for the Burgher's reward.
+2	cond	With free inventory space:
+3	box	Thakkrad Sigmundson hands you 1500 coins.
+3	line	Thakkrad Sigmundson	Good work. Now that you have both the rope and split logs I shall explain how you go about repairing our bridges.
+3	line	Mawnis Burowgar	Once this is complete I shall explain the quest I have for you.
+3	line	Player	Very well, what must I do next?
+3	line	Mawnis Burowgar	Thakkrad, could you explain what needs doing next?
+3	line	Thakkrad Sigmundson	I would like you to repair the two bridges leading to the northern isle.
+3	line	Thakkrad Sigmundson	To repair each bridge you will need four pieces of rope, four split logs and a knife.
+3	line	Player	Very well, I shall get on with that now.
+3	line	Fridleif Shieldson	You may find a bridge to a small isle, rich in resources. You will not be able to repair it, as I still have to replace the main supports. Leave that bridge - we don't need it to make our raid.
+3	line	Mawnis Burowgar	I shall speak with you again once you have repaired the bridges.
+3	action	end
+0	section	Repairing the bridges
+0	section	Talking to Fridleif Shieldson
+1	line	Fridleif Shieldson	You should speak to Burgher Mawnis Burowgar about repairing our bridges.
+1	action	end
+0	section	Talking to Thakkrad
+1	line	Thakkrad Sigmundson	Do you need any help with the bridge repairs?
+1	select	Select an Option
+1	option	How do I repair these bridges again?
+2	line	Player	How do I repair these bridges again?
+2	line	Thakkrad Sigmundson	You will the need the split arctic pine logs and the coils of rope you collected earlier. You will need one for of each per bridge. You will also require a knife.
+2	action	end
+1	option	Where do I find these bridges?
+2	line	Player	Where do I find these bridges?
+2	line	Thakkrad Sigmundson	If you leave the west gate you will find a couple of bridges that lead to a thin strip of island north of this one. Both bridges that need to be repaired lead northwards from this island; one to the west and
+2	line	Thakkrad Sigmundson	another near the centre. There is another bridge to the East, but you don't need to worry about that one.
+1	option	No, thanks.
+2	line	Player	No, thanks.
+2	action	end
+0	section	Talking to Mawnis
+1	line	Mawnis Burowgar	Ho there! have you repaired both bridges for my engineer?
+1	line	Player	Not yet.
+1	line	Mawnis Burowgar	Do you need any help?
+1	select	Select an Option
+1	option	How do I repair these bridges again?
+2	line	Player	How do I repair these bridges again?
+2	line	Mawnis Burowgar	Thakkrad? Can you fill in the details?
+2	action	above
+1	option	Where do I find these bridges?
+2	line	Player	Where do I find these bridges?
+2	line	Mawnis Burowgar	Thakkrad? Can you fill in the details?
+2	action	above
+1	option	No, thanks.
+2	action	above
+0	section	Trying to fix a bridge without the requirements
+1	box	You need a Construction level of 20 to repair the bridge.
+1	box	You will need a knife to repair the bridge.
+1	box	You need four split logs to repair the bridge.
+1	box	You need four lengths of rope to repair the bridge.
+0	section	Trying to repair a fixed bridge
+1	box	I have already repaired this bridge; I can cross it.
+0	section	Trying to cross bridge to runite rock
+1	box	Thakkrad will repair this bridge after you have completed all of Burgher Mawnis Burowgar's tasks.
+0	section	Talking to Mawnis after repairing both bridges
+1	line	Mawnis Burowgar	Ho there! have you repaired both bridges for my engineer?
+1	line	Player	I have carried out your orders, Sir.
+1	line	Mawnis Burowgar	Excellent. We are one step closer to putting my plan into action.
+1	line	Mawnis Burowgar	Now that the bridges are repaired I feel I can tell you of our plans.
+1	line	Mawnis Burowgar	First, I shall have my engineer reward you for you efforts.
+1	line	Mawnis Burowgar	[Fremennik name] has repaired both bridges. Please reward [him/her] for [his/her] efforts, Thakkrad.
+1	line	Player	That is most generous of you, Sir.
+1	line	Thakkrad Sigmundson	We are a generous folk, over here on Neitiznot.
+1	cond	Without free inventory space:
+2	line	Thakkrad Sigmundson	You don't have space for the Burgher's reward.
+2	action	end
+1	cond	With free inventory space:
+2	box	Thakkrad Sigmundson hands you 1500 coins.
+2	line	Thakkrad Sigmundson	Good work! Now that you have repaired our bridges I can make the final preparations for our assault on the troll caves.
+2	line	Player	Troll caves!
+2	line	Mawnis Burowgar	Long ago, the ancestors of this isle fought heroically against the troll menace upon these isles.
+2	line	Mawnis Burowgar	But, for the last few generations, we have been preoccupied with fighting our neighbours on Jatizso.
+2	line	Mawnis Burowgar	In our complacency, the trolls have grown in number and strength and have become increasingly brazen in their raids, attacking our kinsfolk, stealing and destroying our belongings. Now the time has come for
+2	line	Mawnis Burowgar	us to drive the trolls from this isle. We must defeat their leader, the foul Troll King.
+2	line	Mawnis Burowgar	Although I am confident we will be victorious, I am a cautious man.
+2	line	Mawnis Burowgar	We have suffered for many generations and the blood of our ancestors grows weak.
+2	line	Mawnis Burowgar	But now, in this time of prosperity, Fridleif has recruited the bravest Fremennik warriors from far and wide to win back our honour.
+2	line	Mawnis Burowgar	Now that you have proven your loyalty, I offer you the honour of leading my forces into battle.
+2	line	Mawnis Burowgar	What say you, [Fremennik name]?
+2	line	Player	I am honoured, Burowgar.
+2	line	Player	I gratefully accept your offer to lead the charge against your foes.
+2	line	Mawnis Burowgar	Excellent! Once Fridleif's militia arrive and are fully equipped we shall head north into the troll caves.
+2	line	Thakkrad Sigmundson	Glory to the Fremenniks.
+2	line	Honourguard	Death to the trolls.
+2	line	Mawnis Burowgar	I have one last concern. I suspect that King Sorvott may have some idea that we intend to make this raid.
+2	line	Player	I'm afraid that may be true sire.
+2	line	Mawnis Burowgar	If he and his men were willing to aid us in this task then that would not be a problem, however I suspect that Sorvott will see our actions and misinterpret them. He may well attempt to prevent us. I need to know the
+2	line	Mawnis Burowgar	extent of his knowledge so that I may plan. [Fremennik name], I suspect that you may be able to help us here. I find underhand methods distasteful, however I ask you to go to Jatizso and find the King's plans by whatever means
+2	line	Mawnis Burowgar	you are familiar with.
+2	line	Player	I can do this sire.
+2	line	Mawnis Burowgar	Do you need anything from me to help you?
+2	line	Player	Err, no. I believe I already have all the...contacts I need.
+2	line	Mawnis Burowgar	Excellent. Then make your way with haste.
+2	action	end
+0	section	After learning about Mawnis' plans
+0	section	Talking to Mawnis again
+1	line	Mawnis Burowgar	My militia are still gathering in Rellekka. Have you found out anything about Jatizso's plans yet?
+1	line	Player	Not yet sir, but I shall return soon.
+1	action	end
+0	section	Talking to Thakkrad
+1	line	Thakkrad Sigmundson	Have you found out about Jatizso's plans yet, [Fremennik name]?
+1	line	Player	Thanks Thakkrad, i'm on my way there now.
+1	action	end
+0	section	Talking to Fridleif
+1	line	Fridleif Shieldson	Our militia are still preparing themselves for our raid against the trolls.
+1	line	Fridleif Shieldson	Have you found out about Jatizso's plans yet?
+1	line	Player	Not yet, but I am on my way there now.
+1	action	end
+0	section	Trying to enter the western or middle troll caves
+1	box	Entering these caves without the support of the Burgher's guards would be suicide.
+0	section	Trying to enter the eastern troll caves
+1	box	Entering these caves without support from the Neitiznot militia would be suicide. I should speak with Mawnis Burowgar in Neitiznot.
+0	section	Talking to Maria Gunnars in Neitiznot
+1	line	Maria Gunnars	Hello again, [Fremennik name], I hear you are to be appointed as the Burgher's Champion?
+1	line	Player	He said something about leading his forces into battle, but I didn't hear the Burgher use the word 'champion'.
+1	line	Maria Gunnars	Well you see, Mawnis Burowgar is a superstitious man. He lost a Champion, several years back. It was really embarrassing...
+1	line	Maria Gunnars	The Champion strapped so much armour to himself that he fell straight through the jetty on arrival here and didn't even meet the Burgher.
+1	line	Maria Gunnars	So you see, Mawnis won't use the term 'Champion' often, as he believes it brings bad luck.
+1	line	Maria Gunnars	If you have any questions I would be happy to answer them.
+1	action	above
+0	section	Talking to Maria Gunnars in Relleka
+1	line	Maria Gunnars	Welcome back [Fremennik name]. How was your time on Neitiznot?
+1	line	Player	Very rewarding, thank you Maria.
+1	line	Maria Gunnars	You should speak with my husband. King Sorvott has been asking for you.
+1	action	end
+0	section	Return to Jatizso
+0	section	Becoming a tax collector
+0	section	Talking to Thorkel
+1	line	Thorkel Silkbeard	I hope your mission was successful. Talk with the King, I'm sure he has some things he wishes to discuss with you.
+1	action	end
+0	section	Talking to King Sorvott
+1	line	King Sorvott IV	Have you gathered the information about when Neitiznot's bridges will be repaired?
+1	line	Player	I have, sir. They have been repaired.
+1	line	King Sorvott IV	Outrageous, how are they working so rapidly?
+1	line	Player	The Fremennik are a very resourceful folk, your majesty.
+1	line	Thorkel Silkbeard	That may be, but we are very different from the vermin on Neitiznot.
+1	line	King Sorvott IV	We must amass our troops immediately. We must be ready for Neitiznot's army to attack us.
+1	line	Player	Your majesty.
+1	line	King Sorvott IV	Chancellor, how are the city's coffers? We will need to pay for weapons and food for our soldiers.
+1	line	Thorkel Silkbeard	Would you like the financial report now, sir?
+1	line	Thorkel Silkbeard	Once we have paid for all the supplies you...err...I have ordered, your Royal Highness, then the coffers will be at their lowest ebb for some time. However, if we tighten our belts and delay your plans for extra
+1	line	Thorkel Silkbeard	defences, then-
+1	line	King Sorvott IV	What! That is not acceptable! How am I supposed to run this city when I am surrounded by incompetence!
+1	line	King Sorvott IV	Now, more than ever, we need to protect ourselves from the threat from Neitiznot. This is a time of national crisis. Every citizen of Jatizso must bear the burden of protecting our homes. If it means that as
+1	line	King Sorvott IV	citizens we must sacrifice some luxuries for the good of Jatizso, then it must be so. We must raise more taxes.
+1	line	Thorkel Silkbeard	But we have already collected Island Taxes this month! We'll never persuade anyone to pay it. Everyone is surviving on coppers as it is.
+1	line	King Sorvott IV	Yes, well, whatever. Needs must. Think up a new tax.
+1	line	Thorkel Silkbeard	A new tax!
+1	line	Player	I'm not sure that's such-
+1	line	King Sorvott IV	Be quiet serf.
+1	line	Player	Hey you-
+1	box	The King ignores your protests.
+1	line	King Sorvott IV	Yes, I was having a discussion with King Vargas the other day. He was saying some places have taxes for all kinds of things; fur taxes, blueberry taxes, tea taxes, playing card taxes. All we need to do is pick something
+1	line	King Sorvott IV	that lots of people have. How about a Window Tax? We have windows on the island.
+1	line	Thorkel Silkbeard	A Window Tax?
+1	line	King Sorvott IV	Yes, yes. That's an excellent idea. I now institute a new Window Tax. Every building with windows. Other countries have Window Taxes, we need them as well.
+1	line	Player	Err, what? I'm not sure I agree with-
+1	line	Thorkel Silkbeard	How am I going to sell this one?
+1	line	King Sorvott IV	Well, you had better find a way, and fast! Oh, [Fremennik name] you seem like someone who gets things done. I now appoint you official tax collector of Jatizso!
+1	line	Player	Why would I want to be a tax collector for a-
+1	line	King Sorvott IV	Did you say something?
+1	line	Thorkel Silkbeard	Shhh! Please whisper, [Fremennik name]! For both our sakes just agree, otherwise he'll get into one of his moods, and who knows what he'll pronounce.
+1	line	King Sorvott IV	[Fremennik name]! I command you to refill the royal coffers! Thorkel will work out the details.
+1	cond	Without free inventory space:
+2	line	Thorkel Silkbeard	You don't have space for the King's tax bag.
+2	action	end
+1	cond	With free inventory space:
+2	box	You hear Thorkel muttering to himself under his breath.
+2	line	Thorkel Silkbeard	How is this island supposed to develop if we keep spending all our money on his paranoid schemes?
+2	line	Player	Thorkel, can you tell me about this taxation?
+2	line	Thorkel Silkbeard	You need to speak with some of the citizens of Jatizso and collect their taxes.
+2	line	Thorkel Silkbeard	Count the number of windows on each building and tax the people who work inside. 1000 per window.
+2	line	Thorkel Silkbeard	The only people who earn any real money on the island are shopkeepers. Soldiers clearly do not need to be taxed, as paying soldiers' wages is part of the reason for the tax in the first place.
+2	line	Thorkel Silkbeard	Once you have finished collecting the taxes, come and speak to me again.
+2	box	Thorkel Silkbeard hands you an empty money bag, which bears the symbol of King Sorvott IV.
+2	line	Thorkel Silkbeard	Thank you for helping our fine city [Fremennik name].
+2	action	end
+0	section	After becoming a tax collector
+0	section	Talking to King Sorvott again
+1	line	King Sorvott IV	Have you collected the Window Taxes yet?
+1	line	Player	Not yet, though I've just noticed that this building has more windows in it than any other building.
+1	line	King Sorvott IV	And your point is?
+1	line	Player	Oh, nothing. I'll get back to collecting taxes.
+1	line	King Sorvott IV	Good [lad/lass].
+1	line	King Sorvott IV	Hurry, I need to see my treasury overflowing!
+1	line	King Sorvott IV	Go and speak with Thorkel if you need to know who to tax.
+1	action	end
+0	section	Talking to Thorkel
+1	line	Player	Can you tell me who I should tax?
+1	line	Thorkel Silkbeard	Well, for the Window Tax, only those who use a building.
+1	line	Thorkel Silkbeard	Go to each of the buildings in town:
+1	line	Thorkel Silkbeard	The armourer's hut and the weaponsmith's hut, the eating hall, and the fish shop; all these buildings need to be taxed. The royal hall doesn't need to be taxed, nor the bank or any empty buildings.
+1	line	Thorkel Silkbeard	Count the number of windows the building has and then ask one of the people who works there to pay the tax.
+1	line	Thorkel Silkbeard	The tax is currently 1000gp per window.
+1	line	Thorkel Silkbeard	As you do so your tax bag will fill up slowly. When you've taxed everyone you can, come back here and talk to me or the King.
+1	action	end
+0	section	Talking to Mord Gunnars on Jatizso
+1	line	Mord Gunnars	Oh, hello. Tax collector, huh? You're not going to tax me are you?
+1	line	Player	Not right now. You haven't lived here for a while anyway, and the King seems most keen to tax shopkeepers, so I reckon you are tax exempt!
+1	line	Mord Gunnars	Phew! In that case, can I do anything for you?
+1	select	Select an Option
+1	option	Can you ferry me to Rellekka?
+2	action	above
+1	option	No, I'm fine right now.
+2	line	Player	No, I'm fine right now.
+2	action	end
+0	section	Talking to Mawnis Burowgar
+1	line	Mawnis Burowgar	My militia are still gathering in Rellekka. Have you found out anything about Jatizso's plans yet?
+1	line	Player	Not yet. I have a small task I must complete in order to ingratiate myself with King Sorvott.
+1	line	Mawnis Burowgar	Really?
+1	line	Player	I jest not.
+1	line	Mawnis Burowgar	Well then, you'd better get on with it.
+1	action	end
+0	section	Tax bag interactions
+0	section	Using the tax bag on Thorkel before it's full
+1	line	Thorkel Silkbeard	Don't give me the tax bag until you have collected tax from everyone!
+1	line	Player	Ah, sorry. I'll be right back
+1	action	end
+0	section	Reclaiming tax bag if lost
+1	cond	Without free inventory space:
+2	box	Please come back after you have cleared some space in your inventory for your replacement tax bag.
+1	cond	With free inventory space:
+2	line	King Sorvott IV	Something odd has happenend to your tax bag. Let's try and sort it out.
+2	action	end
+0	section	Talking to King Sorvott with the tax bag in the bank
+1	line	King Sorvott IV	Where's your tax bag?
+1	line	Player	I've left it in the bank.
+1	line	King Sorvott IV	Hey! Carry that tax bag around with you while collecting tax, otherwise where will you put the money?
+1	line	Player	Ah, yes.
+1	action	end
+0	section	Checking empty tax bag
+1	box	The bag contains 0 gold pieces.
+0	section	Something odd
+1	box	Something odd has happened to your taxbag.
+1	box	Please clear some space in your inventory for your replacement tax bag.
+1	box	Then try collecting tax again.
+0	section	Tax time: Windows
+0	section	Eric
+1	line	Player	Hello, I'm the tax collector. Got any windows I can tax?
+1	line	Eric	I dream of windows.
+1	action	end
+0	section	Magnus Gram
+1	select	Select an Option
+1	option	I'd like to access my bank account, please.
+1	option	I'd like to check my PIN settings.
+1	option	I'd like to collect items, please.
+1	option	More options...
+2	select	Select an Option
+2	option	I'd like to buy more bank slots.
+2	option	I need to talk to you about tax.
+3	line	Player	I need to talk to you about tax.
+3	line	Magnus Gram	Hmm, a fascinating subject, I'm sure.
+3	line	Player	I think you owe the state some tax.
+3	line	Magnus Gram	Is that so?
+3	line	Player	So hand it over!
+3	line	Magnus Gram	I will do, I will do. Oh, I have a question. Do you use a bank?
+3	line	Player	Of course!
+3	line	Magnus Gram	Often?
+3	line	Player	Yes, every day.
+3	line	Magnus Gram	Wouldn't it be awkward if banks started charging for their services?
+3	line	Player	Err...
+3	line	Magnus Gram	And what would happen if those charges were backdated to all previous bank visits?
+3	line	Magnus Gram	How much would that be I wonder? Say, if we charged 10gp per transaction. Let me work it out and you can take it away from the tax. 10, 20, 30...
+3	line	Player	Okay, I get the picture. I'm happy to announce you are exempt from taxation this year.
+3	line	Magnus Gram	Really? That's fortunate - I won't need to implement bank charges then.
+3	line	Player	Ho hum, I suppose bankers know how to save money...
+3	action	end
+2	option	Don't mind me.
+2	option	Previous options...
+0	section	Flosi Dalksson
+1	line	Player	I have been appointed by the King to collect taxes.
+1	line	Flosi Dalksson	That's nice for you.
+1	line	Player	I'm afraid the King has instituted a new tax on windows. It is 1000gp per window. Fortunately you only need to pay once per building.
+1	line	Flosi Dalksson	Oh, another one of the King's paranoid schemes. He's like a parasite sucking the life out of the town. Alright, how much does he want?
+1	cond	Inputting too low an amount:
+2	line	Flosi Dalksson	What? Can't you count? I'm not paying my tax to someone who can't count.
+2	action	end
+1	cond	Inputting too high an amount:
+2	line	Flosi Dalksson	That's not right. I'm not paying you that much!
+2	action	end
+1	cond	Inputting the right amount:
+2	line	Flosi Dalksson	*sigh* It seems a lot of money for some windows.
+2	line	Player	This tax does seem a little harsh on you.
+2	select	What do you want to say?
+2	option	But rules are rules. Pay up!
+3	line	Player	But rules are rules. Pay up!
+3	box	Flosi Dalksson puts 5000gp into the tax bag.
+3	action	end
+2	option	I'll think about it a bit.
+3	line	Player	I'll think about it a bit.
+3	line	Player	I'll be back later.
+3	action	end
+0	section	Keepa Kettilon
+1	line	Player	I have been appointed by the King to collect taxes.
+1	line	Keepa Kettilon	More taxes? How depressing.
+1	line	Player	I'm afraid the King has instituted a new Window Tax to pay for the defence of the realm. It is 1000gp per window. The tax is per building so only one of you have to pay.
+1	line	Keepa Kettilon	Why should I pay Window Tax when I don't want any windows. I'd be more than happy staring at the blank walls. How much money are we supposed to pay?
+1	cond	Inputting too low an amount:
+2	line	Keepa Kettilon	What? Can't you count? I'm not paying my tax to someone who can't count.
+2	action	end
+1	cond	Inputting too high an amount:
+2	line	Keepa Kettilon	That's not right. I'm not paying you that much!
+2	action	end
+1	cond	Inputting the right amount:
+2	line	Keepa Kettilon	*sigh* It seems a lot of money for some windows.
+2	line	Player	This tax does seem a little harsh on you.
+2	select	What do you want to say?
+2	option	But rules are rules. Pay up!
+3	line	Player	But rules are rules. Pay up!
+3	box	Keepa Kettilon puts 5000gp into the tax bag.
+3	action	end
+2	option	I'll think about it a bit.
+3	line	Player	I'll think about it a bit.
+3	line	Player	I'll be back later.
+3	action	end
+0	section	Vanligga Gastfrihet
+1	line	Player	It's tax time I'm afraid.
+1	line	Vanligga Gastfrihet	But we only paid our Island Tax last week!
+1	line	Player	I'm afraid the King has instituted a new Window Tax. 1000gp per window.
+1	line	Vanligga Gastfrihet	What?
+1	line	Vanligga Gastfrihet	*sigh* How much do you want?
+1	cond	Inputting too low an amount:
+2	line	Vanligga Gastfrihet	What? Can't you count? I'm not paying my tax to someone who can't count.
+2	action	end
+1	cond	Inputting too high an amount:
+2	line	Vanligga Gastfrihet	That's not right. I'm not paying you that much!
+2	action	end
+1	cond	Inputting the right amount:
+2	line	Vanligga Gastfrihet	*sigh* It seems a lot of money for some windows.
+2	line	Player	This tax does seem a little harsh on you.
+2	select	What do you want to say?
+2	option	But rules are rules. Pay up!
+3	line	Player	But rules are rules. Pay up!
+3	box	Vanligga Gastfrihet puts 5000gp into the tax bag.
+3	action	end
+2	option	I suppose I could pay the tax for you.
+3	cond	Without 5000 coins in your inventory:
+4	box	You'll have to bring some money if you want to pay the tax.
+4	action	end
+3	cond	With at least 5000 coins in your inventory:
+4	line	Player	I suppose I could pay the tax for you.
+4	line	Vanligga Gastfrihet	Thank you, thank you! I owe you one.
+4	action	end
+2	option	I'll think about it a bit.
+3	line	Player	I'll think about it a bit.
+3	line	Player	I'll be back later.
+3	action	end
+0	section	Skuli Myrka
+1	line	Player	It's tax time I'm afraid.
+1	line	Skuli Myrka	But we only paid our Island Tax last week!
+1	line	Player	I'm afraid the King has instituted a new Window Tax. 1000gp per window.
+1	line	Skuli Myrka	What?
+1	line	Skuli Myrka	*sigh* How much do you want?
+1	cond	Inputting too low an amount:
+2	line	Skuli Myrka	What? Can't you count? I'm not paying my tax to someone who can't count.
+2	action	end
+1	cond	Inputting too high an amount:
+2	line	Skuli Myrka	That's not right. I'm not paying you that much!
+2	action	end
+1	cond	Inputting the right amount:
+2	line	Skuli Myrka	*sigh* It seems a lot of money for some windows.
+2	line	Player	This tax does seem a little harsh on you.
+2	select	What do you want to say?
+2	option	But rules are rules. Pay up!
+3	line	Player	But rules are rules. Pay up!
+3	box	Skuli Myrka puts 6000gp into the tax bag.
+3	action	end
+2	option	I'll think about it a bit.
+3	line	Player	I'll think about it a bit.
+3	line	Player	I'll be back later.
+3	action	end
+0	section	Raum Urda-Stein
+1	line	Player	I have been appointed by the King to collect taxes.
+1	line	Raum Urda-Stein	I thought that was all done for the month.
+1	line	Player	I'm afraid the King has instituted a new Window Tax to pay for the defence of the realm. It is 1000gp per window. The tax is paid on a building-by-building basis. Only one of you needs to pay...
+1	line	Raum Urda-Stein	You expect me to pay a tax for THESE windows. They're not windows, they are holes in the wall! Bah! How much do you want?
+1	cond	Inputting too low an amount:
+2	line	Raum Urda-Stein	What? Can't you count? I'm not paying my tax to someone who can't count.
+2	action	end
+1	cond	Inputting too high an amount:
+2	line	Raum Urda-Stein	That's not right. I'm not paying you that much!
+2	action	end
+1	cond	Inputting the right amount:
+2	line	Raum Urda-Stein	*sigh* It seems a lot of money for some windows.
+2	line	Player	This tax does seem a little harsh on you.
+2	select	What do you want to say?
+2	option	But rules are rules. Pay up!
+3	line	Player	But rules are rules. Pay up!
+3	box	Raum Urda-Stein puts 8000gp into the tax bag.
+3	action	end
+2	option	I'll think about it a bit.
+3	line	Player	I'll think about it a bit.
+3	line	Player	I'll be back later.
+3	action	end
+0	section	Talking to a taxed merchant again
+1	line	[Merchant]	You do not need to collect taxes from me this time. Begone with you!
+1	action	end
+0	section	Returning with the window taxes
+0	section	Talking to King Sorvott
+1	line	Player	I've collected the Window Taxes as instructed.
+1	line	King Sorvott IV	Excellent. Chancellor, we must have enough money to pay for the new equipment.
+1	box	Chancellor Silkbeard checks the bag.
+1	line	Thorkel Silkbeard	Err, not quite.
+1	line	King Sorvott IV	Bah! Again, brave Jatizso citizens, sacrifices must be made.
+1	line	Thorkel Silkbeard	Yes sire.
+1	line	King Sorvott IV	Hmmm. Any ideas anyone?
+1	line	Thorkel Silkbeard	How about beer?
+1	line	King Sorvott IV	Beer? No that's a silly thing to tax. No, that really would cause a riot. Hmmm, beer, beers, beards. Beards!
+1	line	King Sorvott IV	Beards. Only the King and his advisors should be allowed un-taxed beards.
+1	line	King Sorvott IV	I now proclaim there will be a new tax on beards.
+1	line	Player	So NOW you want me to collect money from everyone that has a beard. I'm not sure whether to laugh or cry.
+1	line	Player	What about moustaches?
+1	line	King Sorvott IV	Oh yes, tax those too.
+1	line	Player	Grrr. Of course you do, sire.
+1	action	end
+0	section	Talking to King Sorvott again
+1	line	King Sorvott IV	Hurry, I need to see my treasury overflowing! You have a Beard Tax to collect.
+1	line	King Sorvott IV	Go and speak with Thorkel if you need to know who to tax.
+1	action	end
+0	section	Talking to Thorkel
+1	line	Player	Can you tell me who I should tax?
+1	line	Thorkel Silkbeard	Well for the Beard Tax, talk to anyone who works in the town; shopkeepers and the like. Don't ask anyone else, as they won't have the money to be taxed! Also don't bother with the bank manager - he has plenty of
+1	line	Thorkel Silkbeard	money, but seems most adept at keeping it.
+1	line	Thorkel Silkbeard	So, talk to each of the following and assess whether they are taxable or not.
+1	line	Thorkel Silkbeard	Raum Urda-Stein trades armour and Hring Hring trades ores. Skuli Myrka trades in weapons, Vanligga Gastfrihet looks after the food hall, Flosi Dalksson sells raw fish and Keepa Kettilon supposedly cooks - though
+1	line	Thorkel Silkbeard	I haven't seen him actually cook anything for months.
+1	line	Thorkel Silkbeard	Once you've talked to everyone, come back here and we will check the tax bag again. Hopefully it will be enough to satisfy the King this time.
+1	action	end
+0	section	Tax time: Beards
+0	section	Eric
+1	line	Player	Hello, I'm the tax collector. I'm taxing beards and I can't help noticing you have a beard.
+1	line	Eric	What? I'm a beggar. Do I look as if I have any money? Look, take everything I own why don't you?
+1	cond	With free inventory space:
+1	box	The beggar throws a cabbage at you with disdain.
+2	action	
+2	line	Player	Err, thanks. Maybe I don't need to tax you.
+2	line	Eric	No, take it!
+2	line	Eric	I don't care any more.
+2	action	end
+1	cond	Without free inventory space:
+2	line	Eric	You ask me for tax but your bag is so full of stuff you can't even hold the pittance that is the whole of my belongings! Go away and leave me to beg in peace.
+2	action	end
+0	section	Raum Urda-Stein
+1	line	Player	I return once more...
+1	line	Raum Urda-Stein	I would say I'm happy to see you, but that would be a lie.
+1	line	Player	Well, I can't say I blame you, since I need to tax you again.
+1	line	Raum Urda-Stein	Gah! What weak excuse for sucking his populace dry has the King come up with this time?
+1	line	Player	This time the King has decided to tax facial hair!
+1	line	Player	According to my books, you owe 1000gp!
+1	line	Raum Urda-Stein	By all that is holy, this is a travesty!
+1	line	Player	You may have a point there.
+1	select	What do you want to say?
+1	option	But rules are rules. Pay up!
+2	line	Player	But rules are rules. Pay up! You owe the state 1000.
+2	box	Raum Urda-Stein puts 1000gp into the tax bag.
+2	action	end
+1	option	I'll think about it a bit.
+2	line	Player	I'll think about it a bit.
+2	line	Player	I'll be back later.
+2	action	end
+0	section	Flosi Dalksson
+1	line	Player	I'm back for more tax.
+1	line	Flosi Dalksson	I should have guessed.
+1	line	Player	This time the King has decided to tax facial hair!
+1	line	Flosi Dalksson	Please no. I have a wife and seven kids to support.
+1	select	What do you want to say?
+1	option	But rules are rules. Pay up!
+2	line	Player	But rules are rules. Pay up! You owe the state 1000.
+2	box	Flosi Dalksson puts 1000gp into the tax bag.
+2	action	end
+1	option	I'll think about it a bit.
+2	line	Player	I'll think about it a bit.
+2	line	Player	I'll be back later.
+2	action	end
+0	section	Hring Hring
+1	line	Player	I'm back for more tax.
+1	line	Hring Hring	No more! Haven't we all suffered enough?
+1	line	Player	I sympathise; it's been a very taxing day for me as well.
+1	line	Hring Hring	Groan! Your lame attempts at humour do not save me money. Come on, break it to me gently, what is it this time?
+1	line	Player	This time the King has decided to tax facial hair!
+1	line	Player	According to my books, you owe 1000gp!
+1	line	Hring Hring	But I don't have a beard!
+1	line	Player	Yes you do!
+1	line	Hring Hring	No, this hair is just an extension of my head hair, which is currently not being taxed.
+1	line	Player	Yeah right, no more excuses!
+1	line	Hring Hring	Awww come on, be a gent.
+1	select	What do you want to say?
+1	option	But rules are rules. Pay up!
+2	line	Player	But rules are rules. Pay up! You owe the state 1000.
+2	box	Hring Hring puts 1000gp into the tax bag.
+2	action	end
+1	option	I'll think about it a bit.
+2	line	Player	I'll think about it a bit.
+2	line	Player	I'll be back later.
+2	action	end
+0	section	Skuli Myrka
+1	line	Player	I'm back for more tax.
+1	line	Skuli Myrka	No more! This is an outrage!
+1	line	Player	It is a bit, isn't it. Still, he's your King not mine!
+1	line	Skuli Myrka	Oh, thanks a lot 'friend'. What is it this time?
+1	line	Player	Don't ask me why, but this time it's beards!
+1	line	Player	According to my books, you owe 1000gp!
+1	line	Skuli Myrka	WHAT? This is the last straw. My father wore a beard, my father's father wore a beard; many generations of Fremennik have worn beards with pride, without having to worry whether his pride and joy
+1	line	Skuli Myrka	would cost him money. A beard is the core of a Fremennik's identity, it is the gateway to his soul, it is...
+1	line	Player	Alright, I get the idea.
+1	select	What do you want to say?
+1	option	But rules are rules. Pay up!
+2	line	Player	But rules are rules. Pay up! You owe the state 1000.
+2	box	Skuli Myrka puts 1000gp into the tax bag.
+2	action	end
+1	option	I'll think about it a bit.
+2	line	Player	I'll think about it a bit.
+2	line	Player	I'll be back later.
+2	action	end
+0	section	Keepa Kettilon
+1	line	Player	I'm back for more tax.
+1	line	Keepa Kettilon	I cannot take any more of this! What ridiculous thing is worthy of taxation this time?
+1	line	Player	Errm, it's beards this time!
+1	line	Player	According to my books, you owe 1000gp!
+1	line	Keepa Kettilon	But I don't have a beard, I have a finely waxed moustache. I'm definitely not beardy at all.
+1	line	Player	I'm afraid all facial hair counts for tax purposes.
+1	line	Keepa Kettilon	Surely, facial hair should be taxed on percentage of the face covered. In which case I should owe no more than 20% of the tax that wild-bearded Fremennik men pay.
+1	line	Player	Sorry, facial hair is facial hair and is liable for taxation. No arguments.
+1	line	Keepa Kettilon	That's not fair!
+1	select	What do you want to say?
+1	option	But rules are rules. Pay up!
+2	line	Player	But rules are rules. Pay up! You owe the state 1000.
+2	line	Keepa Kettilon	My faith in humanity has been sapped again. Thanks for that. Here take the money and get out of my sight.
+2	box	Keepa Kettilon puts 1000gp into the tax bag.
+2	action	end
+1	option	I'll think about it a bit.
+2	line	Player	I'll think about it a bit.
+2	line	Player	I'll be back later.
+2	action	end
+0	section	Talking to a taxed merchant again
+1	line	[Merchant]	You do not need to collect taxes from me this time. Begone with you!
+1	action	end
+0	section	Returning with beard taxes
+0	section	Talking to King Sorvott or Thorkel
+1	line	Player	I have taken money from those with significant facial hair.
+1	line	King Sorvott IV	Good, good. Chancellor, how do our finances look now?
+1	line	Thorkel Silkbeard	Errr.
+1	box	Chancellor Silkbeard checks the bag a second time.
+1	line	Thorkel Silkbeard	Thank the gods, we finally have enough.
+1	line	King Sorvott IV	Ah, much better. I always find the sound of gold coins being poured into the treasury relaxing.
+1	line	Player	Yes, I don't think your citizens would have coped with another round of tax.
+1	line	King Sorvott IV	I have another task for you. Your espionage mission was so successful that I need you to do the same thing again. Except this time I want you to find out more about the bridge repairs they have been doing.
+1	line	Player	Bridge repairing?
+1	line	King Sorvott IV	Indeed! I have heard rumours that they have been getting some help from somewhere.
+1	line	Player	Really? I wonder who?
+1	line	King Sorvott IV	You'd better find out and quickly. Get on it!
+1	line	King Sorvott IV	Go to Neitiznot with all haste! The Spymaster will have the details, as last time.
+1	action	end
+0	section	Talking to King Sorvott again
+1	line	King Sorvott IV	I have another task for you. Your espionage mission was so successful that I need you to do the same thing again. Except this time I want you to find out more about the bridge repairs they have been doing.
+1	line	Player	Bridge repairing?
+1	line	King Sorvott IV	Indeed! I have heard rumours that they have been getting some help from somewhere.
+1	line	Player	Really? I wonder who?
+1	line	King Sorvott IV	You'd better find out and quickly. Get on it!
+1	line	King Sorvott IV	Go to Neitiznot with all haste! The Spymaster will have the details, as last time.
+1	action	end
+0	section	Talking to Thorkel
+1	line	Thorkel Silkbeard	I'm afraid i'm not allowed to talk to you any more. It would be more than my life is worth!
+1	line	Player	Fair enough. I'd better go ...
+1	action	end
+0	section	Talking to Vanligga
+1	cond	If the player collected tax from Vanligga:
+2	line	Vanligga Gastfrihet	Hello tax collector.
+2	line	Player	I had a job to do. That's the way it goes sometimes.
+2	line	Player	But I do feel a little guilty about the tax actually.
+2	select	Select an Option
+2	option	Do you know what? I'll give you a refund.
+3	cond	Without 5000 coins in your inventory:
+4	line	Player	Or at least I would do if I had the 5000 gp on me...
+4	action	end
+3	cond	With at least 5000 coins in your inventory:
+4	line	Vanligga Gastfrihet	Thanks! I didn't expect that. Maybe you do have a heart.
+4	line	Vanligga Gastfrihet	Can you keep a secret?
+4	action	continue
+2	option	Well I'm off then.
+3	line	Vanligga Gastfrihet	Well I'm off then.
+3	line	Player	Fine.
+3	line	Vanligga Gastfrihet	Whatever.
+3	action	end
+1	cond	If the player paid the tax for Vanligga:
+2	line	Player	Hello, Vanligga!
+2	line	Vanligga Gastfrihet	Oh, hello [Fremennik name]. Always good to see a friend.
+2	line	Vanligga Gastfrihet	Hmmm, I suppose I can trust you, since you have done me a favour in the past. Can you keep a secret?
+2	action	continue
+1	line	Player	Of course.
+1	line	Vanligga Gastfrihet	Well as you probably already know all yak meat and yak products are banned on this island - orders of the King ...
+1	line	Player	That King has some very strange attitudes.
+1	line	Vanligga Gastfrihet	Well, I have a contact on the other island. Are you interested in obtaining some produce?
+1	select	Select an Option
+1	option	Yes, please.
+2	action	
+1	option	No, thanks.
+2	line	Player	No, thanks.
+2	line	Vanligga Gastfrihet	Well, any time you need black market yak produce, you know where to come.
+2	action	end
+0	section	Talking to Keepa
+1	line	Keepa Kettilon	You should speak with the ruler of this isle, King Gjuki Sorvott IV.
+1	action	end
+0	section	Talking to Skuli/Flosi/Raum/Hring
+2	line	Skuli Myrka/Flosi Dalksson/Raum Urda-Stein/Hring Hring	You should speak with the ruler of this isle, King Gjuki Sorvott IV.
+2	line	Skuli Myrka/Flosi Dalksson/Raum Urda-Stein/Hring Hring	Is there anything else I can help you with?
+2	action	above
+0	section	Jestering again
+0	section	Meeting with Slug again
+1	cond	If not wearing the outfit and with something in hands:
+2	line	Slug Hemligssen	I am sure you know what I require of you by now.
+2	line	Slug Hemligssen	You must entertain the ruler of Neitiznot while listening to the conversations of his council.
+2	line	Slug Hemligssen	When you return I shall ask you a few questions about what you have learned.
+2	line	Player	That should not be a problem.
+2	line	Slug Hemligssen	You must wear all four pieces of the jester costume and nothing in your hands, as the Burgher's guards will search you thoroughly.
+2	line	Slug Hemligssen	Don't forget to put your costume on, then visit the Burgher and get jestering.
+2	box	You are not wearing the jester's hat.
+2	box	You are not wearing the jester's shirt.
+2	box	You are not wearing the jester's leggings.
+2	box	You are not wearing the jester's boots.
+2	box	You still have items in your hands.
+2	action	end
+1	cond	With the jester outfit equipped and nothing in hands:
+2	line	Slug Hemligssen	I am sure you know what I require of you by now.
+2	line	Slug Hemligssen	You must entertain the ruler of Neitiznot while listening to the conversations of his council.
+2	line	Slug Hemligssen	You must wear all four pieces of the jester costume and nothing in your hands, as the Burgher's guards will search you thoroughly.
+2	line	Player	Well, I've got the ridiculous costume on again.
+2	line	Slug Hemligssen	Excellent. Time to visit the Burgher and get jestering.
+2	action	end
+0	section	After discussing the new mission
+0	section	Talking to Trogen or Kjedelig
+1	line	Trogen Konungarde/Kjedelig Uppsen	Ah, hello jester. Hey! I've just noticed, you look a little similar to our new champion!
+1	line	Player	You have a jester and a fool as a Champion?
+1	line	Trogen Konungarde/Kjedelig Uppsen	No, of course not, that would be silly. You just...look similar.
+1	line	Player	We must both be outlanders. We all look the same you know.
+1	line	Trogen Konungarde/Kjedelig Uppsen	Yes, you're right of course. Anyway, I think the Burgher is in the mood for some more entertainment, so carry on through.
+1	action	end
+0	section	Talking to Fridleif Shieldson
+1	line	Fridleif Shieldson	Hello jester. Have a chat with the Burgher, I think he's in the mood for jest.
+1	action	end
+0	section	Talking to Thakkrad Sigmundson
+1	line	Thakkrad Sigmundson	I think the Burgher could do with a laugh right now. Why don't you ask him?
+1	action	end
+0	section	Talking to King Sorvott
+1	line	King Sorvott IV	Have you finished your spying task yet?
+1	line	Player	Not yet. I'll finish it off now.
+1	action	end
+0	section	Performing for the Burgher again
+0	section	Talking to Mawnis Burowgar
+1	cond	First performance:
+2	line	Mawnis Burowgar	Ah, good timing. I was just thinking I needed a bit of light entertainment.
+2	line	Mawnis Burowgar	Ah, back again. I hope you've got a new act.
+2	line	Player	Err, of course sire. I assure you this act will be somewhat different.
+2	line	Mawnis Burowgar	Get on with it then.
+1	cond	Subsequent performances:
+2	line	Mawnis Burowgar	Ah, good timing. I was just thinking I needed a bit of light entertainment.
+2	line	Mawnis Burowgar	When you said you had a new act you were lying weren't you?
+2	line	Player	I can recite the epic tale of Beowulf if you prefer. It'll only take four or five hours.
+2	line	Mawnis Burowgar	No, no, no, your old act is fine. I've had more than enough Beowulf. My tutor made me study that tale again and again.
+2	line	Mawnis Burowgar	**Yawwwn**.
+2	line	Mawnis Burowgar	Get on with it! The more slapstick, the better.
+2	line	Player	I'm happy to humiliate myself for your entertainment, sire.
+0	section	Mawnis' instructions
+1	action	above
+0	section	Honour guard overhead during the performance
+1	action	above
+0	section	Friedleif and Thakkrad's plans
+1	line	Fridleif Shieldson	So what do you think of the Burgher's Champion?
+1	line	Thakkrad Sigmundson	[He/She] seems honourable and courageous to me.
+1	line	Fridleif Shieldson	What about their collaboration with King Sorvott?
+1	line	Thakkrad Sigmundson	Well I trust Mord Gunnars, and he works for the King.
+1	line	Fridleif Shieldson	And the Champion did help repair your bridges.
+1	line	Thakkrad Sigmundson	Yes, well. So are your militia ready?
+1	line	Fridleif Shieldson	I have them anchored near Etceteria.
+1	line	Thakkrad Sigmundson	Then I shall sail the potions to them tonight.
+1	line	Fridleif Shieldson	Then we are ready to launch our raid at dawn?
+1	line	Thakkrad Sigmundson	Absolutely. Long live Burgher Burowgar
+0	section	After a successful performance
+1	action	above
+0	section	Reporting in
+0	section	Talking to Slug
+1	line	Slug Hemligssen	Are you ready to make your report, [Fremennik name]?
+1	select	Select an Option
+1	option	Yes, I am.
+2	line	Player	Yes, I am.
+2	line	Slug Hemligssen	Now I will ask you some questions, but be warned I have other sources of information that can corroborate your answers.
+2	line	Player	I am ready to answer your questions.
+2	line	Slug Hemligssen	Where are Neitiznot's militia?
+2	select	Select an Option
+2	option	They are in a secluded bay, near Miscellania.
+2	option	They are in a secluded bay, near Etceteria.
+3	line	Player	They are in a secluded bay, near Etceteria.
+3	line	Slug Hemligssen	What will Thakkrad deliver to Neitiznot's militia tonight?
+3	select	Select an Option
+3	option	They will be given some potions.
+4	line	Player	They will be given some potions.
+4	line	Slug Hemligssen	Who has been helping Burgher Mawnis Burowgar?
+4	select	Select an Option
+4	option	Chieftain Brundt of Rellekka has been helping Neitiznot.
+4	option	Advisor Ghrim of Miscellania has been helping Neitiznot.
+4	option	I have been helping Neitiznot.
+5	cond	If any of the incorrect options were picked:
+6	line	Slug Hemligssen	Do not think you can lie to me. Come back when you are more inclined to give me the information I require.
+6	action	end
+5	cond	If all of the correct options were picked:
+6	line	Player	I have been helping Neitiznot.
+6	line	Slug Hemligssen	Hmmm, that is very interesting. I believe you're telling me the truth.
+6	line	Player	I would not lie to you.
+6	line	Slug Hemligssen	Clearly not. Well, here is your fee.
+6	cond	With a full inventory:
+7	line	Slug Hemligssen	You don't have space for the King's reward.
+7	action	end
+6	cond	With free inventory space:
+7	box	The Spymaster hands you 2500 coins.
+7	line	Slug Hemligssen	Right, [Fremennik name], you had better go and talk to the King. I expect he'll want to discuss your intelligence.
+7	action	end
+3	option	They will be given some fine ale and meat.
+3	option	They will be given some party hats and balloons.
+2	option	They are in a secluded bay, near Rellekka.
+1	option	No, I need to make a fool of myself again.
+1	line	Player	No, I need to make a fool of myself again.
+1	line	Slug Hemligssen	Please pay more attention to what the Burgher's advisors say this time. Are you ready?
+1	cond	If wearing the jester outfit with nothing equipped in hands:
+2	line	Player	I am ready.
+2	line	Slug Hemligssen	Indeed, you look very dapper in your costume.
+2	line	Player	Hmmm. I'm beginning to think that this spy malarkey is not as cool as I thought.
+2	line	Slug Hemligssen	You're ready to entertain the Burgher. Good luck with you mission, Operative Budgie. Stay alert.
+2	line	Slug Hemligssen	When you are done, come back and talk to me to give your report. I will make sure the King is informed.
+2	action	end
+1	cond	If not wearing the jester outfit or with something equipped in hands:
+2	line	Player	I am ready.
+2	line	Player	I am ready.
+2	line	Slug Hemligssen	Not dressed like that you're not! You'd better get the rest of your kit, or empty your hands if you have anything in them.
+2	action	end
+0	section	Talking to Slug again
+1	line	Slug Hemligssen	Shhh. Go away. I'm not allowed to talk to you.
+1	line	Player	Fine, whatever ...
+1	action	end
+0	section	Returning to King Sorvott
+1	line	King Sorvott IV	I have just one final task before you leave [Fremennik name].
+1	line	King Sorvott IV	Guards, secure the doors!
+1	line	King Sorvott IV	So you admit that it was you who repaired Neitiznot's bridges?
+1	line	Player	I was following your orders, Sir.
+1	line	Player	I was given strict instructions to go along with Mawnis Burowgar's orders while investigating their island.
+1	line	Player	As I told your fool of a Spymaster, Neitiznot's militia are not going to attack you.
+1	line	King Sorvott IV	Then why does Burgher Mawnis Burowgar amass an army?
+1	line	Player	It is no army Neitiznot has trained, but a raiding party, sire.
+1	line	Player	Mawnis Burowgar's goal is to see the leader of the trolls beheaded.
+1	line	King Sorvott IV	Do you take me for a fool [Fremennik name]? It's all lies!
+1	line	King Sorvott IV	You must have been brainwashed by my cousin! He is EVIL and wants to destroy me! Jah! Tiz so! Jah! Tiz so!
+1	line	Player	...
+1	line	Player	Right! That's it! I've had enough!
+1	line	Player	No more lying! No more biting my tongue! Do I take you for a fool? Yes I do!
+1	line	Player	You are so paranoid about Neitiznot that you are running this island into the ground!
+1	line	Player	Neitiznot is not going to attack Jatizso. I'll say it again to try and force it into your thick skull! Neitiznot is not going to attack Jatizso. They don't care about Jatizso. They care about the trolls and Troll King who
+1	line	Player	are the real threats to the islands. You are so obsessed with your cousin, however, that you stick your head
+1	line	Player	in the sand whenever it comes to the trolls. But I'm not sure it matters, since I think there is a good chance that you will destroy this village long before the trolls get here!
+1	line	Player	You do not have to dress in a jester's costume to act the fool, your royal crown is more than enough!
+1	line	King Sorvott IV	...
+1	line	King Sorvott IV	No-one has ever talked to me like that before.
+1	line	Player	Maybe if they had, you wouldn't be in this mess.
+1	line	King Sorvott IV	I should have you beheaded.
+1	line	Player	I'd like to see you try.
+1	line	King Sorvott IV	So it seems that my cousin's plan is to demonstrate his superiority by killing the Troll King. I cannot let that happen! I will not let him steal the glory.
+1	line	Player	You haven't listened to a single word I've been saying, have you?
+1	line	King Sorvott IV	We amass our forces now! There is no time to lose.
+1	line	King Sorvott IV	At dawn my men will march upon my ancestor's nemesis, the Troll King.
+1	line	Player	Do you even know where to find the Troll King? Your warriors are underfed and tired; your weapons inadequate. You don't stand a chance. Join with your brethren and you may share the glory and perhaps find
+1	line	Player	a way to make peace between your lands. I'm sure the Burgher would be glad of your aid.
+1	line	King Sorvott IV	Bah! Don't be ridiculous! He would just stab me in the back and claim the glory himself. My brave warriors will find the Troll King and slay him first. How could they not, they are Jatizso warriors, not Neitiznot scum.
+1	line	King Sorvott IV	You will deliver my decree to Burgher Mawnis Burowgar.
+1	line	King Sorvott IV	You shall inform him that my troops attack the western troll caves at dawn and that his interference shall be considered an act of WAR! Long live Jatizso! Long live ME!
+1	line	Player	Fine. I give up. I will do this final task for you. After that you're on your own - may the gods be with your troops - they're going to need it.
+1	line	King Sorvott IV	Fine. Take the decree and go.
+1	cond	With a full inventory:
+2	box	You don't have space for the King's decree
+2	action	end
+1	cond	With open inventory space:
+2	box	King Sorvott hands you a document.
+2	action	end
+0	section	Talking to King Sorvott again
+1	line	King Sorvott IV	Have you delivered the decree yet?
+1	cond	If the player has the decree:
+2	line	Player	Not yet.
+2	line	King Sorvott IV	Well, get a move-on.
+1	cond	If the decree was lost:
+2	line	Player	Not yet, I've lost the decree.
+2	line	King Sorvott IV	You've lost it! Bah! It's a good thing I'm used to working with incompetents!
+2	cond	With a full inventory:
+3	line	Player	I'm afraid I don't have the space to carry it.
+3	line	King Sorvott IV	More incompetence! Well, come back when you have.
+3	action	end
+2	cond	With open inventory space:
+3	box	King Sorvott hands you a sealed document.
+3	line	King Sorvott IV	Well? Get moving!
+3	action	end
+0	section	Gear of a champion
+0	section	Learning about the gear
+0	section	Talking to Trogen or Kjedelig
+1	line	Trogen Konungarde/Kjedelig Uppsen	Ah [Fremennik name], the Burgher is keen to see you. Walk on through.
+1	action	end
+0	section	Talking to Thakkrad
+1	line	Thakkrad Sigmundson	You should speak to Fridleif or the Burgher about crafting yourself the traditional armour of a Fremennik warrior.
+1	line	Player	Thanks, Thakkrad.
+1	action	end
+0	section	Talking to Mawnis Burowgar
+1	line	Mawnis Burowgar	My militia are en route from Rellekka. Have you found out anything about Jatizso's plans yet?
+1	cond	If the royal decree was lost:
+2	line	Player	I was instructed to give you this, err, now where did I put the King's decree?
+2	box	You should return to King Sorvott to get another copy of his note.
+2	line	Player	I'll be back shortly.
+2	action	end
+1	cond	If the player has the royal decree:
+2	line	Player	I have, sir.
+2	line	Player	I was instructed to give you this decree by King Sorvott.
+2	box	You hand King Sorvott's document to Mawnis Burowgar.
+2	line	Player	King Sorvott has spies that have learnt of the troops you have trained.
+2	line	Player	Until recently, they believed that you planned to assault their town.
+2	line	Mawnis Burowgar	The paranoid fool.
+2	line	Mawnis Burowgar	It would bring great shame upon my family to break the truce that was signed between King Sorvott III and my father.
+2	line	Player	Now that Jatizso's spies have learnt of your plans to attack the troll caves, King Sorvott is raising his guards to assault them himself.
+2	line	Player	I believe he plans to depart before you can be ready.
+2	line	Mawnis Burowgar	Well, if he thinks the folk of Neitiznot can be intimidated by his threats, he best be ready to accept defeat.
+2	line	Fridleif Shieldson	Blasted spies, how can King Sorvott call himself a Fremennik when he resorts to such dishonourable tactics?
+2	line	Mawnis Burowgar	We have no time to lose. Fridleif, please guide [Fremennik name] through the traditions laid down by our ancestors.
+2	line	Mawnis Burowgar	Once you have completed these rites I shall appoint you as head of my raiding party.
+2	line	Fridleif Shieldson	Indeed, it is written in the sagas of Neitiznot that the Champion of the isle must equip himself with the tools of a Fremennik warrior.
+2	line	Thakkrad Sigmundson	I offer to act as guide to [Fremennik name] during the traditional rites.
+2	line	Player	Very well. What do these rites entail?
+2	line	Thakkrad Sigmundson	Firstly, you must equip yourself with the traditional armour of Neitiznot.
+2	line	Thakkrad Sigmundson	You will need to cull several yaks in order to craft yourself a suit of yak-hide armour.
+2	line	Thakkrad Sigmundson	Once you have a few pieces of yak-hide, return to me and I shall cure them for you.
+2	line	Thakkrad Sigmundson	Then I will give you instruction on how this hide may be crafted into a thick jerkin, ideal for protecting yourself from the granite clubs that the trolls of these isles prefer to wield.
+2	line	Player	Thank you, Fridleif. I shall return with the yak-hides soon.
+2	action	end
+0	section	Talking to Mawnis again
+1	line	Player	I have still to complete the traditional armour of a Fremennik warrior.
+1	line	Mawnis Burowgar	Thakkrad? Explain to [Fremennik name] what she needs to do again.
+1	line	Thakkrad Sigmundson	Of course, sire.
+1	line	Thakkrad Sigmundson	You will need to cull several yaks in order to craft yourself a suit of yak-hide armour. There is a fenced-in field to the west of the village where yaks roam freely. Once you have a few pieces of yak-hide, return to me
+1	line	Player	Thanks, Thakkrad.
+1	action	end
+0	section	Talking to Fridleif
+1	line	Fridleif Shieldson	To make the traditional armour of a Neitiznot warrior you will need some yak-hide to make the armour.
+1	line	Fridleif Shieldson	Once you have the yak-hide, Thakkrad can cure it for you.
+1	line	Fridleif Shieldson	To make the shield you will need some arctic pine, rope and bronze nails. Then you will need to find the 'Woodcutting stumps' to make make the shield on.
+1	line	Player	Thanks for the advice, Fridlief. Where are these 'Woodcutting stumps'?
+1	line	Fridleif Shieldson	You will find the Woodcutting stumps near the town's 'geyser'.
+1	action	end
+0	section	Talking to King Sorvott
+1	line	King Sorvott IV	Oh, it's you. Why are you talking to me? Surely you should be hanging out with your Neitiznot friends now.
+1	line	Player	Alright I will - if that's the way you're going to be about it.
+1	line	King Sorvott IV	Goodbye.
+1	line	Player	Goodbye.
+1	action	end
+0	section	Making yak-hide armor
+0	section	Talking with Thakkrad or Maris with yak-hide
+1	line	Thakkrad Sigmundson/Mawnis Burowgar	You are carrying yak-hide, are you not?
+1	line	Player	How did you know that?
+1	line	Thakkrad Sigmundson/Mawnis Burowgar	The aroma, outlander! It's very distinctive. So, do you wish to get your hide cured?
+1	select	Select an option
+1	option	Cure my yak-hide, please.
+2	line	Player	Cure my yak-hide, please.
+2	line	Thakkrad Sigmundson	I will cure yak-hide for a fee of 5 gp per hide.
+2	cond	If the player doesn't have enough money for all hides:
+3	line	Thakkrad Sigmundson	You don't have enough gold to pay me!
+3	action	end
+2	select	How many hides do you want cured?
+2	option	Cure all my hides.
+3	line	Thakkrad Sigmundson	There you go.
+3	action	end
+2	option	Cure one hide.
+3	line	Thakkrad Sigmundson	There you go.
+3	action	end
+2	option	Cure no hide.
+3	line	Thakkrad Sigmundson	Bye.
+3	action	end
+2	option	Can you cure any other type of leather?
+3	line	Player	Can you cure any other type of leather?
+3	line	Thakkrad Sigmundson	Other types of leather? Why would you need any other type of leather?
+3	line	Player	I'll take that as a no then.
+3	action	end
+1	option	No thanks, I'll be off then.
+2	line	Player	No, thanks. I'll be off then.
+2	action	end
+0	section	Crafting the armor
+1	cond	Without at least 43 Crafting:
+2	box	You need a Crafting level of 43 to make armour from yak hide.
+1	cond	Without 43-45 Crafting:
+2	box	You need a Crafting level of 46 to make yak-hide body armour.
+1	cond	Using uncured yak-hide on needle:
+2	box	You must cure this hide before you may fashion it into armour.
+1	cond	Using needle on uncured yak-hide:
+2	box	You need to cure this hide first.
+1	cond	Using needle on cured yak-hide without thread:
+2	box	You need some thread to make armour from yak hide.
+1	cond	Trying to make a yak-hide body with only 1 piece of cured yak-hide:
+2	box	You need 2 pieces of cured yak hide to make yak-hide body armour.
+1	cond	Making a yak-hide body:
+2	box	You make yak-hide body armour.
+1	cond	Making yak-hide legs:
+2	box	You make yak-hide leg armour.
+0	section	Talking to Mawnis after having made one piece of yak-hide armour
+1	line	Mawnis Burowgar	I see you have made some of the armour. Do you need assistance with the other part?
+1	select	Select an Option
+1	option	Yes please, I've forgotten how to make the armour.
+2	line	Player	Yes please, I've forgotten how to make the armour.
+2	line	Mawnis Burowgar	Thakkrad, can you explain?
+2	line	Thakkrad Sigmundson	You will need to cull several yaks in order to craft yourself a suit of yak-hide armour. There is a fenced-in field to the west of the village where yaks roam freely. Once you have a few pieces of yak-hide, return to me
+2	line	Thakkrad Sigmundson	and I shall cure them for you. Once cured, a normal needle and thread will be needed to craft the yak leather in the same way as any other leather.
+2	line	Player	Thanks, Thakkrad.
+2	action	end
+1	option	No, thanks. I'll be off then.
+2	line	Player	No, thanks. I'll be off then.
+2	action	end
+0	section	Talking to Mawnis after making a full set of yak-hide
+1	line	Mawnis Burowgar	Have you completed your suit of yak armour?
+1	line	Player	Thakkrad has helped me to complete the traditional armour of a Fremennik warrior.
+1	line	Mawnis Burowgar	Excellent news. Now you have just one more item to craft and I can appoint you as leader of my warband; then you may lead our raid against the trolls.
+1	line	Mawnis Burowgar	The final piece of traditional arms is a large Fremennik round shield.
+1	line	Mawnis Burowgar	With this you will be able to deflect the large rocks that some of the trolls like to throw at you.
+1	line	Player	How may this be crafted?
+1	line	Thakkrad Sigmundson	You will need two arctic pine logs, a length of rope, some bronze nails and a hammer.
+1	line	Thakkrad Sigmundson	When you have all of these you should find the tree stump outside of my hut. You will be able to hammer together the shield.
+1	line	Player	Thank you. I shall return with a shield soon.
+1	action	end
+0	section	Making the Neitiznot shield
+0	section	Talking to Mawnis before making the shield
+1	line	Mawnis Burowgar	Have you completed the final piece of your Fremennik garb?
+1	line	Player	I have still to complete the traditional shield of a Fremennik warrior.
+1	action	end
+0	section	Crafting the shield
+1	box	You make a Neitiznot shield.
+0	section	Swearing your oaths
+0	section	Talking to Mawnis
+1	line	Mawnis Burowgar	Have you completed the final piece of your Fremennik garb?
+1	line	Player	Fridleif has helped me to complete the traditional shield of the Fremennik warrior.
+1	line	Mawnis Burowgar	Excellent work, [Fremennik name].
+1	line	Mawnis Burowgar	There is little more for me to say. You have proven your worth to my kinsmen and I, but I must continue with the traditions so...
+1	line	Mawnis Burowgar	Do you, [Fremennik name], solemnly swear to uphold the virtues of courage and honour?
+1	line	Thakkrad Sigmundson	Thakkrad whispers in your ear. Just repeat what I say.
+1	line	Thakkrad Sigmundson	'I, [Fremennik name], swear to uphold the virtues of courage and honour.'
+1	line	Player	I [Fremennik name] swear to uphold the virtues of courage and honour.
+1	line	Mawnis Burowgar	Then it is done.
+1	line	Mawnis Burowgar	I hearby appoint [Fremennik name] as Champion of Neitiznot.
+1	line	Fridleif Shieldson	Praise be; may the blood of our ancestors flow strongly in our new Champion.
+1	line	Thakkrad Sigmundson	Welcome to the clan of Neitiznot; you shall be welcome in this township forever more.
+1	line	Mawnis Burowgar	You have made our township very proud today. We hope you continue to match up to our hopes in the quest which we have for you.
+1	line	Mawnis Burowgar	As my kinsmen have mentioned, there is a foul beast dwelling in the caves on the northernmost isle.
+1	line	Mawnis Burowgar	We ask that you lead our militia against this brute and return with the beast's head as proof of your heroism.
+1	line	Fridleif Shieldson	My guards have secured a foothold within the easternmost caves.
+1	line	Fridleif Shieldson	We have not seen Jatizso's militia yet, but some of my scouts have reported hearing distant fighting in the tunnels.
+1	line	Player	I shall make my way over to them now, so that we may defeat this foul Troll King.
+1	line	Fridleif Shieldson	You should head to the eastern end of the northern isle. You don't want to run in to Jatizso's troops now.
+1	action	end
+0	section	Talking to Thakkrad
+1	line	Thakkrad Sigmundson	Fridleif's scouts have reported that the militia have entered the caves to the east of the northern isle. They are waiting for you to lead them in battle.
+1	line	Player	Thanks Thakkrad, i'm on my way there now.
+1	action	end
+0	section	Talking to Fridleif
+1	line	Fridleif Shieldson	Our militia have entered the caves to the east of the northern isle.
+1	line	Fridleif Shieldson	You should hurry to meet them before they are discovered by the trolls. Make sure you go to the right cave entrance, otherwise you won't find them!
+1	line	Player	Right, the eastern caves on the northern isle. Thanks Fridleif, I'm on my way there now.
+1	action	end
+0	section	Facing the trolls
+0	section	Attempting to enter the western or central caves
+1	box	Just inside the cave mouth lays the body of one of Jatizso's guards.
+1	box	Maybe I should enter the caves to the east, so I can find Neitiznot's militia.
+0	section	Entering the eastern cave
+1	line	Player	Hmm. Left, right, then left again... I'm lost. Best I head toward the sound of the fighting.
+1	line	Bork Sigmundson	Hold your ground men!
+1	line	Honour guard	The Champion had better arrive soon. We can't wait much longer!
+1	line	Bork Sigmundson	[He/She] will be here soon. The Burgher trusts [Him/Her]. That's good enough for me.
+1	line	Bork Sigmundson	Sir, Champion [Fremennik name] has arrived! I knew [He/She] wouldn't let us down!
+1	line	Player	It was a hard journey here. I trust you all made it here intact?
+1	line	Bork Sigmundson	A little bruised but nothing a true Fremennik can't handle!
+1	line	Player	Well said!
+1	line	Honour guard	Our supplies are starting to run a little low; we should make our charge soon.
+1	line	Honour guard	Once you have helped to slay 10 trolls then you should be able to assault the Troll King.
+1	line	Honour guard	We will hold back the troll forces while you cross the bridge to the south of the cave.
+1	line	Player	I will find the Troll King there, correct?
+1	line	Bork Sigmundson	Yes [sir/madam]! I have some supplies with me if you need them, but I only have a small amount left. We took a heavy toll getting here.
+1	line	Player	The fact you've saved any at all proves your bravery.
+1	line	Bork Sigmundson	Thank you [sir/madam]. We have food, Strength potions and Prayer potions to see us through this battle.
+1	line	Bork Sigmundson	A fine tale we will tell once you have claimed the beast's head.
+1	line	Bork Sigmundson	Men, follow [Fremennik name]'s orders.
+1	line	Player	Ready, men?
+1	line	Honour guard	Aye Champion!.
+1	line	Bork Sigmundson	Aye [sir/madam]!
+1	line	Player	Warriors, advance!
+1	line	Bork Sigmundson	Charge!
+1	action	end
+0	section	Talking to Bork
+1	line	Player	Bork! The battle rages on and we are strong, but I need supplies!
+1	line	Bork Sigmundson	What do you need, brave [Fremennik name], [sir/madam]?
+1	select	Select an Option
+1	option	Give me food, Bork!
+2	line	Player	Give me food, Bork!
+2	line	Player	Give me food, Bork!
+2	line	Bork Sigmundson	Here, take this tuna quickly, [sir/madam]!
+2	box	Bork Sigmundson hands you some Tuna.
+2	action	end
+1	option	I need Strength potions!
+2	line	Player	I need Strength potions.
+2	line	Player	I need Strength potions.
+2	line	Bork Sigmundson	Strength be with you, [Fremennik name]!
+2	box	Bork Sigmundson hands you some Strength potions.
+2	action	end
+1	option	I need Prayer potions!
+2	line	Player	I need Prayer potions.
+2	line	Player	I need Prayer potions.
+2	line	Bork Sigmundson	May the gods be with you [Fremennik name]!
+2	box	Bork Sigmundson hands you some Prayer potions.
+2	action	end
+1	option	I don't need anything.
+2	line	Player	I don't need anything.
+2	action	end
+0	section	Talking to Bork after claiming all supplies
+1	line	Bork Sigmundson	I've run out of supplies, [Fremennik name]! Only our bravery remains.
+1	action	end
+0	section	Talking to King Sorvott after the start of the battle
+1	line	King Sorvott IV	My guards will beat you to your goal yet.
+1	line	King Sorvott IV	The weakness of wood and leather will be bested by my steel and mithril; mark my words.
+1	line	Player	I sense defeat in your voice already, mighty King.
+1	line	Player	You and I both know that Burgher Burowgar's forces are better prepared and trained than your men.
+1	line	King Sorvott IV	Guards, prepare my gallows at once.
+1	line	Thorkel Silkbeard	I would be leaving now if I were you, [Fremennik name].
+1	line	Player	I think you're right Thorkel, goodbye.
+1	action	end
+0	section	Trying to cross the bridge before killing 10 trolls
+1	box	You have X more trolls to kill before you can kill the Troll King.
+1	box	You have one more troll to kill before you can kill the Troll King.
+0	section	After defeating 10 trolls
+1	box	You have defeated enough trolls to attack the King.
+0	section	Facing the Ice Troll King
+1	line	Player	What was that!
+1	line	Ice Troll King	Gruurg!
+1	action	end
+0	section	Returning victorious
+0	section	Talking to King Sorvott
+1	line	King Sorvott IV	What are you doing in my court? Guards!
+1	line	Player	I have come to inform you that you may recall your guards; the Troll King was slain by my hand.
+1	line	King Sorvott IV	Preposterous. Lies, I tell you, lies!
+1	line	Thorkel Silkbeard	Yes, your majesty, of course your majesty.
+1	line	King Sorvott IV	Guards.
+1	line	Player	Guards! Where are your Guards?
+1	line	Player	Oh. Are they still recovering from their defeat against the trolls?
+1	line	King Sorvott IV	Outlander, leave me in peace before I am forced to bear arms against you myself.
+1	line	Player	Very well, your Highness, I leave you to contemplate this...
+1	line	Player	Should you have approached me honestly and truthfully, rather than with lies and secrecy,
+1	line	Player	then it could have been you holding the head of the Troll King aloft today.
+1	line	King Sorvott IV	Be gone with you. I have heard enough of your insults for one day.
+1	line	Thorkel Silkbeard	Thanks, [Fremennik name], you are the first person to stand up to the King's bullying in many a year. Maybe he has learnt something today?
+1	line	Player	We can but hope Thorkel.
+1	line	Thorkel Silkbeard	Fare thee well brave warrior, fare thee well.
+1	line	Hrafn	Purrrrz! (One wishes the tuna-bearing outlander well. One would prefer for [him/her] to stay.)
+1	line	King Sorvott IV	Useless, disloyal cat.
+1	action	end
+0	section	Talking to Mord Gunnars
+1	line	Mord Gunnars	Hail the conquering hero!
+1	line	Player	Heh. Thanks - I was pretty heroic even if I say so myself.
+1	line	Mord Gunnars	Is there anything I can do for you?
+1	action	above
+0	section	Talking to Thakkrad or Fridleif
+1	line	Thakkrad Sigmundson/Fridleif Shieldson	Congratulations on defeating the Troll King. I hope you have collected the fine rewards that the Burgher Mawnis Burowgar has for you.
+1	action	end
+0	section	Returning to Mawnis victorious
+1	line	Player	I have returned victorious, Mawnis Burowgar.
+1	cond	Without the ice troll king head:
+2	line	Fridleif Shieldson	Do you bring proof of your victory?
+2	line	Player	Nope.
+2	line	Fridleif Shieldson	You should bring proof to present to the Burgher.
+2	action	end
+1	cond	With the ice troll king head:
+2	line	Player	I have returned victorious, Mawnis Burowgar.
+2	line	Fridleif Shieldson	Hail, Champion of Neitiznot.
+2	line	Player	I offer the beast's head as proof that I have completed your task, sir.
+2	line	Mawnis Burowgar	I thank you for bringing me this trophy, [Fremennik name], you have done much to bring honour to this isle.
+2	box	You hold aloft the Troll King's head.
+2	line	Player	My thanks for the honour you have bestowed upon me, Mawnis Burowgar.
+2	box	You hand the Troll King's head to Mawnis Burowgar.
+2	line	Mawnis Burowgar	As a mark of my gratitude for slaying my nemesis, the foul Troll King, I offer you my helm.
+2	box	The Burgher hands you his crown.
+2	line	Player	I thank you for presenting me with such a finely crafted helm, sir.
+2	line	Mawnis Burowgar	It makes me proud to know that the helm of my ancestors will be worn in battle.
+2	line	Mawnis Burowgar	I thank you on behalf of all my Kinsmen, [Fremennik name].
+2	line	Fridleif Shieldson	Praise be to our brave Champion.
+2	line	Thakkrad Sigmundson	Hail, Champion [Fremennik name].
+2	line	Mawnis Burowgar	Thakkrad, I believe you have finished repairing the remaining bridge.
+2	line	Thakkrad Sigmundson	That I have sir, we should be able to mine 'runite' once again; now that I have repaired the north-eastern bridge.
+2	line	Mawnis Burowgar	Ah, so that is how we compete with the mineral wealth of Jatizso.
+2	line	Mawnis Burowgar	Indeed, the wealth of these isles may not be spread evenly, but we certainly make the most of what we have.
+2	line	Player	I look forward to any other tasks you may have for me in the future, Burgher Burowar.
+2	line	Mawnis Burowgar	My next task is to make peace with the King of Jatizso.
+2	line	Player	I do not think I can help you with that sire. I don't think King Sorvott is speaking with me anymore.
+2	line	Mawnis Burowgar	Ah, I see you too have angered King Sorvott IV.
+2	line	Mawnis Burowgar	Not to worry, I have my ways of pacifying the King.
+2	line	Mawnis Burowgar	Fare thee well, my Champion.
+2	line	Fridleif Shieldson	Fare thee well.
+2	line	Player	Fair thee well, kinsmen of Neitiznot.
+0	section	Post-quest
+0	section	Talking to Mawnis Burowgar
+1	line	Mawnis Burowgar	I am proud that the helm of my ancestors will be worn in battle. I thank you on behalf of all my kinsmen, [Fremennik name].
+1	select	Select an Option
+1	option	I thank you again for presenting me with such a helm.
+2	line	Player	I thank you again for presenting me with such a helm.
+2	action	end
+1	option	Have you got any more of those helms?
+2	line	Player	Have you got any more of those helms?
+2	cond	If the player does not have any helms of Neitiznot in their inventory or bank:
+3	line	Mawnis Burowgar	What, the priceless heirloom that I gave to you as a sign of my trust and gratitude?
+3	line	Player	Err yes, that one. I may have mislaid it.
+3	line	Mawnis Burowgar	It's a good job I have alert and loyal men who notice when such a precious item is left laying around, and who pick it up.
+3	line	Mawnis Burowgar	I'm afraid I'm going to have to charge you a 50,000 coin handling cost.
+3	action	continue
+2	cond	If the player does have a helm of Neitiznot in their inventory or bank:
+3	line	Mawnis Burowgar	Well, yes, I do. But I'm going to have to charge you 50,000 coins - these are precious, you know!
+3	action	continue
+2	cond	If the player doesn't have 50,000 coins in their inventory:
+3	line	Player	I don't have that much money on me.
+3	line	Mawnis Burowgar	Well, come back when you do.
+3	action	end
+2	select	Select an Option
+2	option	Very well, I accept.
+3	line	Player	Very well, I accept.
+3	action	Reclaim interface opens
+3	cond	If buying 1 helm:
+4	box	The Burgher hands you his helm.
+4	action	end
+3	cond	If buying more than 1 helm:
+4	box	The Burgher hands you [number] helms.
+4	action	end
+2	option	I don't think I can afford that, sorry.
+3	line	Player	I don't think I can afford that, sorry.
+3	line	Mawnis Burowgar	Well, come back when you can.
+3	action	end
+0	section	Talking to King Sorvott
+1	line	King Sorvott IV	What are you doing in my court? Guards!
+1	line	Player	I have come to inform you that you may recall your guards; the Troll King was slain by my hand.
+1	line	King Sorvott IV	Preposterous. Lies, I tell you, lies!
+1	line	Thorkel Silkbeard	Yes, your majesty, of course your majesty.
+1	line	King Sorvott IV	Guards.
+1	line	Player	Guards! Where are your Guards?
+1	line	Player	Oh. Are they still recovering from their defeat against the trolls?
+1	line	King Sorvott IV	Outlander, leave me in peace before I am forced to bear arms against you myself.
+1	line	Player	Very well, your Highness, I leave you to contemplate this...
+1	line	Player	Should you have approached me honestly and truthfully, rather than with lies and secrecy,
+1	line	Player	then it could have been you holding the head of the Troll King aloft today.
+1	line	King Sorvott IV	Be gone with you. I have heard enough of your insults for one day.
+1	line	Thorkel Silkbeard	Thanks, [Fremennik name], you are the first person to stand up to the King's bullying in many a year. Maybe he has learnt something today?
+1	action	end
+0	section	Talking to Trogen or Kjedelig
+1	line	Trogen Konungarde/Kjedelig Uppsen	Ho, [Fremennik name]! The brave warrior returns!
+1	line	Player	It was a hard-fought battle, but we Fremennik prevailed!
+1	line	Trogen Konungarde/Kjedelig Uppsen	I expect we'll be hearing songs about the 'Slayer of the Troll King' for many years to come.
+1	line	Player	It would be an honour to be remembered in such a way! Thanks.
+1	action	end
+0	section	Talking to Thakkrad
+1	line	Thakkrad Sigmundson	Thank you for leading the Burgher's militia against the Troll King.
+1	line	Thakkrad Sigmundson	Now that the trolls are leaderless I have repaired the bridge to the central isle for you as best I can.
+1	line	Player	Thanks Thakkrad. Does that mean I have access to the runite ores on that island?
+1	line	Thakkrad Sigmundson	Yes, you should be able to mine runite there if you wish.
+1	action	end
+0	section	Talking to Fridleif
+1	line	Fridleif Shieldson	Congratulations, Champion [Fremennik name]. Thank you for defeating the Troll King.
+1	action	end

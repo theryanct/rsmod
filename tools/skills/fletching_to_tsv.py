@@ -138,6 +138,14 @@ MANUAL += [
     ("combine", "amethyst_arrow", 15, 82, 202.5, 2, "-", [("headless_arrow", 15), ("amethyst_arrowheads", 15)]),
     ("combine", "slayer_broad_bolt_amethyst", 10, 76, 106, 2, "-", [("slayer_broad_bolt", 10), ("xbows_bolt_tips_amethyst", 10)]),
     ("combine", "amethyst_dart", 10, 90, 210, 1, "-", [("amethyst_dart_tip", 10), ("feather", 10)]),
+    # Javelins (Wiki "<Metal> javelin" Recipe templates; the bucket pairs aren't arrow-style sets).
+    ("combine", "bronze_javelin", 15, 3, 15, 1, "-", [("javelin_shaft", 15), ("bronze_javelin_head", 15)]),
+    ("combine", "iron_javelin", 15, 17, 30, 2, "-", [("javelin_shaft", 15), ("iron_javelin_head", 15)]),
+    ("combine", "steel_javelin", 15, 32, 75, 1, "-", [("javelin_shaft", 15), ("steel_javelin_head", 15)]),
+    ("combine", "mithril_javelin", 15, 47, 120, 1, "-", [("javelin_shaft", 15), ("mithril_javelin_head", 15)]),
+    ("combine", "adamant_javelin", 15, 62, 150, 1, "-", [("javelin_shaft", 15), ("adamant_javelin_head", 15)]),
+    ("combine", "rune_javelin", 15, 77, 187.5, 1, "-", [("javelin_shaft", 15), ("rune_javelin_head", 15)]),
+    ("combine", "dragon_javelin", 15, 92, 225, 1, "-", [("javelin_shaft", 15), ("dragon_javelin_head", 15)]),
     ("combine", "amethyst_javelin", 15, 84, 202.5, 1, "-", [("javelin_shaft", 15), ("amethyst_javelin_head", 15)]),
 ]
 # Ogre arrows + brutal arrows (Wiki Recipe templates; Big Chompy Bird Hunting).

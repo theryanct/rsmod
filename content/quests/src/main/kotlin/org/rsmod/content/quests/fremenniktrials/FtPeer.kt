@@ -6,7 +6,6 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.bankCapacity
-import org.rsmod.content.interfaces.bank.configs.BankConstants
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -237,8 +236,8 @@ internal class FtPeer(private val ft: FtContext) {
 
     private fun ProtectedAccess.depositInventory(): Boolean {
         if (inv.isEmpty()) return true
-        // A bank that was never opened has no capacity yet (the bank sets its default on open).
-        if (player.bankCapacity == 0) player.bankCapacity = BankConstants.default_capacity
+        // A bank that was never opened has no capacity yet (the bank sets it on login): no limit.
+        if (player.bankCapacity < bank.size) player.bankCapacity = bank.size
         val before = bank.lastOccupiedSlot()
         val transaction =
             invMoveInv(

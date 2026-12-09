@@ -1,7 +1,5 @@
 # Quests with neither a Wiki journal transcript nor a quick guide (the server shows a summary).
 miniquest_curseoftheemptylord	Curse of the Empty Lord
-miniquest_enchantedkey	The Enchanted Key
-miniquest_lairoftarnrazorlor	Lair of Tarn Razorlor
 miniquest_hopespearswill	Hopespear's Will
 miniquest_intothetombs	Into the Tombs
 miniquest_hisfaithfulservants	His Faithful Servants

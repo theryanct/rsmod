@@ -1,0 +1,7 @@
+# Giant Mole (OSRS Wiki LocLine: Mole Hole, 1759,5189, plane 0). The Wiki spawn generator excludes
+# bosses (EXCLUDE_TITLES); the boss module owns its spawn. Also pass this file to
+# tools/drop-tables/wiki_drops_to_tsv.py so a regeneration keeps the Mole's table.
+
+[[spawn]]
+npc = 'mole_giant'
+coords = '0_27_81_31_5'

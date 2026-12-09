@@ -24,7 +24,9 @@ import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.spot.SpotanimType
 
@@ -43,6 +45,25 @@ constructor(
 
     fun attack(access: StandardNpcAccess, target: Player, attack: NpcRangedMagicData.Attack) {
         access.attackRangedMagic(target, attack)
+    }
+
+    /** A chooser's scripted attack: the same gates and combat bookkeeping as a normal one. */
+    fun special(access: StandardNpcAccess, target: Player, special: NpcAttackChoice.Special) {
+        with(access) {
+            if (!canAttack(target)) {
+                resetMode()
+                return
+            }
+            if (actionDelay > mapClock) return
+            if (!npc.isInCombat()) {
+                resetMode()
+                return
+            }
+            actionDelay = mapClock + special.speed
+            setAttackVars(target)
+            target.queueCombatRetaliate(npc)
+            special.action(npc, target)
+        }
     }
 
     /**
@@ -71,12 +92,18 @@ constructor(
 
         val magic = attack.style == NpcRangedMagicData.Style.Magic
         val fallbackAnim = if (magic) seqs.human_caststrike else seqs.human_bow
-        anim(npc.visType.paramOrNull(params.attack_anim) ?: fallbackAnim)
+        anim(attack.anim ?: npc.visType.paramOrNull(params.attack_anim) ?: fallbackAnim)
         npc.visType.paramOrNull(params.attack_sound)?.let(target::soundSynth)
 
-        val (travel, impact) = projectileFor(attack)
-        val proj = worldRepo.projAnim(npc, target, travel, projectileType(magic))
-        val (serverDelay, clientDelay) = proj.durations
+        val (travel, defaultImpact) = projectileFor(attack)
+        val impact = attack.impact ?: defaultImpact
+        val (serverDelay, clientDelay) =
+            if (attack.projectile) {
+                worldRepo.projAnim(npc, target, travel, projectileType(magic)).durations
+            } else {
+                // No projectile (e.g. Obor's stomp: rocks fall on the player): a fixed delay.
+                ProjAnim.Duration(NO_PROJECTILE_DELAY, NO_PROJECTILE_DELAY * CLIENT_CYCLES_PER_TICK)
+            }
 
         val successfulHit =
             if (magic) {
@@ -85,7 +112,13 @@ constructor(
                 accuracy.rollRangedAccuracy(npc, target, random)
             }
         val damage = if (successfulHit) random.of(0..attack.maxHit) else 0
-        if (successfulHit && impact != null) {
+        CombatHooks.notify {
+            val style = if (magic) "magic" else "ranged"
+            this.accuracy(npc, target, style, successfulHit)
+            this.maxHit(npc, target, style, attack.maxHit)
+        }
+        // A projectile-less attack shows its impact (e.g. falling rocks) hit or miss.
+        if ((successfulHit || !attack.projectile) && impact != null) {
             target.spotanim(impact, delay = clientDelay, height = 124)
         }
 
@@ -97,6 +130,11 @@ constructor(
         eventBus.publish(NpcAttackHitEvent(npc, target, type, damage))
     }
 
+    private companion object {
+        const val NO_PROJECTILE_DELAY = 2
+        const val CLIENT_CYCLES_PER_TICK = 30
+    }
+
     private fun projectileType(magic: Boolean) =
         if (magic) projanims.magic_spell else projanims.arrow
 
@@ -104,6 +142,8 @@ constructor(
     private fun projectileFor(
         attack: NpcRangedMagicData.Attack
     ): Pair<SpotanimType, SpotanimType?> {
+        attack.travel?.let { return it to null }
+        NpcProjectileSpots.byNpc[attack.npc]?.let { return it }
         if (attack.style == NpcRangedMagicData.Style.Ranged) {
             return NpcProjectileSpots.arrow to null
         }
@@ -139,6 +179,11 @@ constructor(
         attackSound?.let(target::soundSynth)
 
         val successfulHit = accuracy.rollMeleeAccuracy(npc, target, attack.type, random)
+        CombatHooks.notify {
+            this.accuracy(npc, target, "melee", successfulHit)
+            // Pure (no rolls): safe to compute for the log even when the attack missed.
+            this.maxHit(npc, target, "melee", maxHits.getMeleeMaxHit(npc, target, attack.type))
+        }
 
         val damage =
             if (successfulHit) {
@@ -182,4 +227,17 @@ internal object NpcProjectileSpots : SpotanimReferences() {
             .plus(listOf("windbolt", "waterbolt", "earthbolt", "firebolt"))
             .plus("fireblast")
             .map { find("${it}_travel") to find("${it}_impact") }
+
+    /** npc_projectiles.tsv: per-npc travel/impact gfx (Dagannoth Prime's Water Wave, ...). */
+    val byNpc: Map<String, Pair<SpotanimType, SpotanimType?>> =
+        checkNotNull(NpcProjectileSpots::class.java.getResourceAsStream("npc_projectiles.tsv")) {
+            "npc_projectiles.tsv not found"
+        }
+            .bufferedReader()
+            .use { it.readLines() }
+            .filter { it.startsWith("projectile\t") }
+            .associate { line ->
+                val p = line.split('\t')
+                p[1] to (find(p[2]) to p[3].takeIf { it != "-" }?.let { find(it) })
+            }
 }

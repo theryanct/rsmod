@@ -1,0 +1,17 @@
+# SpecPlayer play-all baseline (SpecPlayAllTest). key<TAB>walked<TAB>N = walked-edge floor (never goes
+# down); key<TAB>kind<TAB>edge = known gaps at that floor. Refreshed 2026-12-09 from run 48364608427.
+cabin_fever	walked	1
+cabin_fever	no_driver	10->140  # PENDING world (P0: HookDriver for fever_set_sail)
+cabin_fever	mismatch	10->140  # PENDING world (spec: fever_set_sail lands on 30, hook_states says 40..)
+dream_mentor	walked	0
+dream_mentor	stuck	0->2  # PENDING world (spec: combat 85 is a hook predicate; set [requirements] combat = 85)
+dream_mentor	no_driver	4->10  # PENDING world (P0: HookDriver for kotlin:feed)
+imp_catcher	walked	2
+imp_catcher	grant	1->2  # PENDING world (spec: bead [item_sources])
+lunar_diplomacy	walked	12
+lunar_diplomacy	grant	110->112  # PENDING world (spec: lit bullseye lantern has no source; it's crafted in-quest)
+lunar_diplomacy	stuck	110->112  # PENDING world (spec: the symbol interact's after needs option 'Rub away!' named in [interact.options])
+lunar_diplomacy	no_driver	120->125  # PENDING world (P0: HookDriver for lunar_arrive_isle)
+lunar_diplomacy	no_driver	160->180  # PENDING world (P0: HookDriver for lunar_enter_dream)
+roving_elves	walked	0
+roving_elves	unreachable	0->6  # PENDING world (spec: 4->5/6 hooks have no [quest.hook_states])

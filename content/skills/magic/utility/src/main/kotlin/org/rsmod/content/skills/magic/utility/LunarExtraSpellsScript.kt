@@ -2,15 +2,15 @@ package org.rsmod.content.skills.magic.utility
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.combat.manager.SpellCastHooks
-import org.rsmod.api.combat.commons.magic.Spellbook
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
-import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -27,6 +27,7 @@ import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.skills.magic.utility.DreamMentorSpellGate.dreamMentorLocked
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
@@ -94,6 +95,7 @@ constructor(
     }
 
     private fun ProtectedAccess.hunterKit() {
+        if (dreamMentorLocked()) return
         if (inv.isFull()) {
             mes("You don't have enough inventory space to cast this spell.") // Authored.
             return
@@ -114,6 +116,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.dream() {
+        if (dreamMentorLocked()) return
         if (stat(stats.hitpoints) >= statBase(stats.hitpoints)) {
             mes("You have no need to cast this spell since your hitpoints are already full.")
             return
@@ -128,6 +131,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.spellbookSwap() {
+        if (dreamMentorLocked()) return
         val chosen: Spellbook =
             choice4<Spellbook?>(
                 "Standard",

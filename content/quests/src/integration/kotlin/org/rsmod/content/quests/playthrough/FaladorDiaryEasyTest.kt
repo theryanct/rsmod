@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.rsmod.api.diaries.DiaryTask
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -13,6 +14,7 @@ import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.locs.water.WaterSources
+import org.rsmod.content.generic.npcs.ducks.Ducks
 import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.FaladorEasyScript
@@ -21,6 +23,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.skills.agility.Agility
+import org.rsmod.content.skills.mining.scripts.Motherlode
 import org.rsmod.content.skills.runecraft.Runecraft
 import org.rsmod.content.skills.smithing.scripts.Smithing
 import org.rsmod.map.CoordGrid
@@ -30,9 +33,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * P2b Achievement Diaries: Falador Easy (Ryan 2026-11-30), on the Quest Helper spine. Each task
  * runs through its REAL hook (the npc op / loc op / held use / kill event), then the region's task
  * varps must hold exactly that task's QH bit (FaladorEasy: bits 0-10) and nothing else. The
- * Motherlode strut (8) is hooked in Motherlode.strutRoll but not driven here: struts only break
- * at random on a hopper deposit (1 in 30) and the fixed/broken state is private. Not built yet (no
- * test): blurite limbs (10), so only the claim test (all bits set) completes the tier.
+ * Motherlode strut (8) is driven by a deposit with the 1-in-30 break roll pinned.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class FaladorDiaryEasyTest {
@@ -65,6 +66,31 @@ class FaladorDiaryEasyTest {
         )
         expectHeard("According to my records, your crest is")
         expectOnlyBit(0)
+    }
+
+    @Test
+    fun GameTestState.`sir renitee changes your crest to saradomin for 5000 coins`() = task {
+        // Transcript:Sir Renitee: "I don't like that crest" -> 5,000 coins; divine symbols need 70 Prayer.
+        setLevel("construction", 16)
+        setLevel("prayer", 70)
+        give("coins", 5_000)
+        talk(
+            "poh_herald_of_falador",
+            at = RENITEE,
+            options =
+                listOf(
+                    "I don't know, what can you do for me?",
+                    "Can you see if I have a family crest?",
+                    "I don't like that crest. Can I have a different one?",
+                    "Saradomin",
+                ),
+        )
+        expectHeard("May he smile on your house")
+        server("crest saved, Falador Hard ticked") { p ->
+            // family_crest (varp 65818; POH crest shields read it): Saradomin is the 13th crest.
+            assertEquals(13, p.vars.backing.get(65818))
+            assertTrue(AchievementDiaries().isDone(p, DiaryTask.FaladorSaradominCrest)) { "no Saradomin crest task" }
+        }
     }
 
     @Test
@@ -163,6 +189,37 @@ class FaladorDiaryEasyTest {
         expectOnlyBit(1)
     }
 
+    /**
+     * Ryan's find: Hammer on the broken strut did nothing (the data had it on cache plane 1; it is
+     * on level 0 in game). A deposit breaks strut 1 (3742,5669; rolls pinned), Hammer fixes it.
+     */
+    @Test
+    fun GameTestState.`8 repairing a broken motherlode strut`() = task(Motherlode::class) {
+        give("paydirt", 5)
+        give("hammer")
+        standAt(MLM_INSIDE, teleport = true)
+        pinRandom(1, 1) // the 1-in-30 break, then the second fixed strut (3742,5669)
+        locOp("motherlode_hopper", "Deposit", near = MLM_HOPPER, radius = 2)
+        pinRandom(1) // the repair roll
+        locOp("motherlode_wheel_strut_broken", "Hammer", near = MLM_STRUT, radius = 2)
+        idle(3)
+        expectOnlyBit(8)
+    }
+
+    /** Using a hammer on the strut repairs it too. */
+    @Test
+    fun GameTestState.`8 using a hammer on a broken strut`() = task(Motherlode::class) {
+        give("paydirt", 5)
+        give("hammer")
+        standAt(MLM_INSIDE, teleport = true)
+        pinRandom(1, 1)
+        locOp("motherlode_hopper", "Deposit", near = MLM_HOPPER, radius = 2)
+        pinRandom(1)
+        useOnLoc("hammer", "motherlode_wheel_strut_broken", near = MLM_STRUT, radius = 2)
+        idle(3)
+        expectOnlyBit(8)
+    }
+
     @Test
     fun GameTestState.`2 browsing sarah's farm shop`() = task(GenericShopsScript::class) {
         npcOp("farming_shopkeeper_1", "Trade", at = SARAH, expectDialogue = false)
@@ -181,8 +238,10 @@ class FaladorDiaryEasyTest {
     }
 
     @Test
-    fun GameTestState.`5 killing a duck in falador park`() = task {
-        npcKilled("duck", at = PARK_POND)
+    fun GameTestState.`5 killing a duck in falador park`() = task(Ducks::class) {
+        // A real fight's death (hit -> the Ducks death queue), on the world-spawned park duck: the
+        // kill event the diary counts comes from that path (Ryan b144: it never ticked live).
+        kill("duck", at = PARK_POND)
         expectOnlyBit(5)
     }
 
@@ -203,6 +262,15 @@ class FaladorDiaryEasyTest {
         idle(10)
         server("on Entrana") { check(it.coords.x in 2800..2870 && it.coords.z in 3320..3400) { "at ${it.coords}" } }
         expectOnlyBit(7)
+    }
+
+    /** Ryan (b142): the park's on-land drake/duck (other npc types) did not tick the task. */
+    @Test
+    fun GameTestState.`5 killing the park's on-land drake counts too`() = task {
+        // The on-land drake has no Attack op in the cache (a player can't fight it), so this only
+        // checks the diary's type list: a kill credited to it (another source) still counts.
+        npcKilled("duck_update_on_land_drake", at = PARK_DRAKE)
+        expectOnlyBit(5)
     }
 
     @Test
@@ -238,6 +306,10 @@ class FaladorDiaryEasyTest {
         val SIR_REBRAL = CoordGrid(2978, 3347, 0)
         /** The crumbling wall (2935,3355); agility.tsv sides 2934,3355 / 2936,3355. */
         val WALL = CoordGrid(2935, 3355, 0)
+        val MLM_INSIDE = CoordGrid(3728, 5691, 0)
+        /** Cache map tiles: the lower hopper and the strut Ryan hit (level 0 in game). */
+        val MLM_HOPPER = CoordGrid(3748, 5672, 0)
+        val MLM_STRUT = CoordGrid(3742, 5669, 0)
         val WALL_WEST = CoordGrid(2934, 3355, 0)
         val SARAH = CoordGrid(3036, 3294, 0)
         /** fai_falador_waterpump (2947,3382) and the grass tile north of it. */
@@ -245,6 +317,8 @@ class FaladorDiaryEasyTest {
         val PUMP_STAND = CoordGrid(2947, 3383, 0)
         /** Falador Park's pond ducks (world-spawns npcs.toml 2989-2992 x 3383-3384). */
         val PARK_POND = CoordGrid(2992, 3383, 0)
+        /** The on-land drake by the park's north pond (npcs.toml 0_46_52_49_58). */
+        val PARK_DRAKE = CoordGrid(2993, 3386, 0)
         val LUMBRIDGE_DUCK = CoordGrid(3241, 3230, 0)
         /** The mind altar (2785,4840) and the temple's arrival tile (RunecraftData). */
         val MIND_ALTAR = CoordGrid(2785, 4840, 0)

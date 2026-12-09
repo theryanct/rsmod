@@ -1,0 +1,31 @@
+# Hybrid npc attackers (see NpcAttackChoosers): hybrid<TAB>npc<TAB>attack range (tiles).
+# Obor: his ranged attack reaches "any distance" in his lair (Wiki); 10 covers the arena.
+hybrid	hillgiant_boss	10
+# Bryophyta never moves (Wiki Strategy): her magic reaches across her lair.
+hybrid	gb_mossgiant	16
+# Sarachnis: melee when adjacent, ranged otherwise (Wiki).
+hybrid	sarachnis	10
+# Kalphite Queen: melee when adjacent, ranged/magic across her chamber (Wiki); both forms.
+hybrid	kalphite_queen	10
+hybrid	kalphite_flyingqueen	10
+# Callisto / Artio: melee when adjacent, ranged when he cannot reach the player (Wiki); the den.
+hybrid	callisto	10
+hybrid	callisto_singles	10
+hybrid	venenatis	10
+hybrid	venenatis_singles	10
+# Spec-attack Wilderness bosses (BossSpecEngine spec_attacks): their spec attack range.
+hybrid	chaoselemental	8
+hybrid	chaos_fanatic	8
+hybrid	crazy_archaeologist	8
+# Vet'ion (both forms): lightning reaches across his lair.
+hybrid	vetion	10
+hybrid	vetion_2	10
+# Calvar'ion (both forms): lightning reaches across his tomb.
+hybrid	vetion_single	10
+hybrid	vetion_2_single	10
+# TzHaar Fight Cave (Wiki): Tok-Xil and Ket-Zek melee when adjacent, ranged / magic otherwise; TzTok-Jad all three.
+hybrid	tzhaar_fightcave_swarm_3a	10
+hybrid	tzhaar_fightcave_swarm_3b	10
+hybrid	tzhaar_fightcave_swarm_5a	10
+hybrid	tzhaar_fightcave_swarm_5b	10
+hybrid	tzhaar_fightcave_swarm_boss	10

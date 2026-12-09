@@ -39,7 +39,17 @@ constructor(
         val mapLoc = mapLocs[zoneKey]?.get(locZoneKey.packed)
         val exactMapLocExists = loc.entity.packed == mapLoc
 
+        val maskingSpawned = spawnZone.containsKey(locZoneKey.packed)
         removeSpawnedLoc(spawnZone, locZoneKey, loc.coords)
+
+        // A loc added over a different map loc on its layer masks it: drop the map loc's collision
+        // (deleteSpawnedLoc puts it back on unmask). Only on first mask; a masking spawned loc had
+        // already removed it. Without this, locRepo.change (map web -> slashed web) kept the solid
+        // web's collision (Ryan, Wilderness web 3158,3951, 2026-12-06); doors del+add so worked.
+        val maskedMapLoc = mapLocs[zoneKey]?.getOrDefault(locZoneKey.packed, null)
+        if (!maskingSpawned && maskedMapLoc != null && !exactMapLocExists) {
+            removeLocCollision(LocInfo(loc.layer, loc.coords, LocEntity(maskedMapLoc)))
+        }
 
         if (!exactMapLocExists) {
             spawnZone[locZoneKey.packed] = loc.entity.packed

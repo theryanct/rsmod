@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -58,6 +59,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
+    private val rewardUpdates: QuestRewardUpdates,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(SheepHerder::class.java, "sheep_herder") }
 
@@ -66,6 +68,7 @@ constructor(
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(SHEEP_HERDER) {
             invAddOrDrop(objRepo, objs.coins, REWARD_COINS)
+            with(rewardUpdates) { grantUpdate(SHEEP_HERDER) } // 3 Nov 2026 reward update (shared with the login catch-up)
         }
         with(QuestTalk) {
             register(npcTypes, ShNpcs.halgrive, SHEEP_HERDER, wants = { state < COMPLETE }) { talkHalgrive(it) }
@@ -275,7 +278,7 @@ constructor(
                 varp = { ShVarps.quest },
                 complete = COMPLETE,
                 questPoints = 4,
-                rewards = listOf("3,100 coins"),
+                rewards = listOf("3,100 coins", "1,000 Hunter XP"),
                 scrollObj = { ShObjs.prod },
                 listRow = "quest_sheepherder",
             )

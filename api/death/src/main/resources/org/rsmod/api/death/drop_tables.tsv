@@ -1537,6 +1537,51 @@ table	3902,3903	# Bunny
 always	526	1	1	0	# bones
 always	3226	1	1	0	# raw_rabbit
 
+table	11993,11994	# Calvar'ion
+# Hand-added 2026-12-07 (world, Calvar'ion boss) from the Wiki table (main 128/128); uniques and the supply roll as independent rolls; clue in clue_drops.tsv; pet in pets.tsv.
+always	532	1	1	0	# big_bones
+tertiary	7158	1	1	0	1	358	# dragon_2h_sword
+tertiary	11920	1	1	0	1	358	# dragon_pickaxe
+tertiary	27673	1	1	0	1	618	# wbr_vetion_skull
+tertiary	12601	1	1	0	1	716	# rotg
+tertiary	27684	1	1	0	1	912	# wbr_voidwaker_blade
+main	11936	8	8	0	5	128	# dark_crab
+main	3024	3	3	0	5	128	# 4dose2restore
+main	4675	1	1	0	3	128	# staff_of_zaros
+main	1319	1	1	0	3	128	# rune_2h_sword
+main	1275	1	1	0	12	128	# rune_pickaxe
+main	562	220	220	0	7	128	# chaosrune
+main	560	120	120	0	7	128	# deathrune
+main	565	180	180	0	7	128	# bloodrune
+main	2	180	180	0	4	128	# mcannonball
+main	1619	17	17	1	4	128	# uncut_ruby
+main	1617	7	7	1	3	128	# uncut_diamond
+main	1631	1	1	0	2	128	# uncut_dragonstone
+main	444	200	200	1	6	128	# gold_ore
+main	225	19	19	1	5	128	# limpwurt_root
+main	1513	60	60	1	5	128	# magic_logs
+main	8778	220	220	1	5	128	# plank_oak
+main	536	60	60	1	3	128	# dragon_bones
+main	2970	120	120	1	2	128	# mortmyremushroom
+main	245	35	35	1	5	128	# wine_of_zamorak
+main	207	60	60	1	1	128	# unidentified_ranarr
+main	995	12000	12000	0	21	128	# coins
+main	5315	1	1	0	1	128	# yew_seed
+main	5316	1	1	0	1	128	# magic_tree_seed
+main	5289	1	1	0	1	128	# palm_tree_seed
+main	6034	60	60	1	4	128	# bucket_supercompost
+main	10925	6	6	1	5	128	# sanfew_salve_4_dose
+main	11940	280	280	0	1	128	# wilderness_fishing_bait
+tertiary	24592	5	6	0	1	18	# blighted_anglerfish
+tertiary	24595	5	6	0	1	18	# blighted_karambwan
+tertiary	24601	3	4	0	1	18	# blighted_3dose2restore
+tertiary	24598	3	4	0	1	18	# blighted_4dose2restore
+tertiary	171	2	3	0	1	18	# 2doserangerspotion
+tertiary	12699	2	3	0	1	18	# 2dose2combat
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	6806	1	1	0	1	5000	# champions_challenge_skeleton
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
 table	1383	# Camp dweller
 always	526	1	1	0	# bones
 
@@ -1736,6 +1781,80 @@ main	313	1	1	0	5	128	# fishing_bait
 main	436	1	1	0	1	64	# copper_ore
 main	1440	1	1	0	1	64	# earth_talisman
 main	1965	1	1	0	1	128	# cabbage
+
+table	2054	# Chaos Elemental
+# Hand-added 2026-12-07 (world, Chaos Elemental boss): the Wiki rolls one minor drop with every major; the format has one main table, so each minor is a 1/5 tertiary (about one per kill).
+tertiary	24592	2	2	0	1	5	# blighted_anglerfish
+tertiary	24595	3	3	0	1	5	# blighted_karambwan
+tertiary	24598	1	1	0	1	5	# blighted_4dose2restore
+tertiary	536	1	1	0	1	5	# dragon_bones
+tertiary	12701	1	1	0	1	5	# 1dose2combat
+tertiary	11920	1	1	0	1	256	# dragon_pickaxe
+main	811	100	100	0	5	128	# rune_dart
+main	1079	1	1	0	4	128	# rune_platelegs
+main	1093	1	1	0	4	128	# rune_plateskirt
+main	1319	1	1	0	3	128	# rune_2h_sword
+main	1373	1	1	0	3	128	# rune_battleaxe
+main	1163	1	1	0	3	128	# rune_full_helm
+main	1201	1	1	0	3	128	# rune_kiteshield
+main	1405	1	1	0	3	128	# mystic_air_staff
+main	1403	1	1	0	3	128	# mystic_water_staff
+main	1407	1	1	0	3	128	# mystic_earth_staff
+main	1401	1	1	0	3	128	# mystic_fire_staff
+main	1215	1	1	0	2	128	# dragon_dagger
+main	7158	1	1	0	2	128	# dragon_2h_sword
+main	4087	1	1	0	2	128	# dragon_platelegs
+main	4585	1	1	0	2	128	# dragon_plateskirt
+main	562	300	500	0	8	128	# chaosrune
+main	565	100	250	0	8	128	# bloodrune
+main	892	150	150	0	5	128	# rune_arrow
+main	207	5	8	1	4	128	# unidentified_ranarr
+main	3051	5	8	1	4	128	# unidentified_snapdragon
+main	211	5	8	1	3	128	# unidentified_avantoe
+main	213	5	8	1	3	128	# unidentified_kwuarm
+main	453	75	150	1	5	128	# coal
+main	8782	8	16	1	5	128	# plank_mahogany
+main	2363	3	5	1	4	128	# runite_bar
+main	2361	8	12	1	4	128	# adamantite_bar
+main	995	20005	29995	0	7	128	# coins
+main	24607	20	40	0	5	128	# blighted_sack_icebarrage
+main	24595	15	25	1	4	128	# blighted_karambwan
+main	24592	10	15	1	4	128	# blighted_anglerfish
+main	24251	2	2	0	2	128	# tablet_wildycrabs
+sharedref	rdt	1	16
+tertiary	5940	1	1	0	10	128	# weapon_poison++
+tertiary	11941	1	1	0	1	3	# looting_bag
+
+table	6619	# Chaos Fanatic
+# Hand-added 2026-12-07 (world, Chaos Fanatic boss) from the Wiki table. The Wiki's slots sum to 133/128 (the Zamorak monk top and bottom are one 4/128 drop listed twice): the pair is one slot split 2+2, and the remaining 129 slots are scaled to 1 as the generator does for over-full tables.
+always	526	1	1	0	# bones
+tertiary	11928	1	1	0	1	256	# odium_shard1
+tertiary	11931	1	1	0	1	256	# malediction_shard1
+main	1391	5	5	1	5	129	# battlestaff
+main	3387	1	1	0	5	129	# splitbark_body
+main	3389	1	1	0	5	129	# splitbark_legs
+main	1035	1	1	0	2	129	# zamrobetop
+main	1033	1	1	0	2	129	# zamrobebottom
+main	4675	1	1	0	1	129	# staff_of_zaros
+main	554	250	250	0	4	129	# firerune
+main	4697	30	30	0	4	129	# smokerune
+main	562	175	175	0	4	129	# chaosrune
+main	565	50	50	0	4	129	# bloodrune
+main	7946	3	3	0	8	129	# monkfish
+main	385	1	1	0	8	129	# shark
+main	2434	1	1	0	8	129	# 4doseprayerrestore
+main	2297	8	8	1	4	129	# anchovie_pizza
+main	995	499	3998	0	18	129	# coins
+main	2485	4	4	1	8	129	# unidentified_lantadyme
+main	2570	1	1	0	7	129	# ring_of_life
+main	1452	1	1	0	6	129	# chaos_talisman
+main	245	10	10	1	6	129	# wine_of_zamorak
+main	1621	6	6	1	5	129	# uncut_emerald
+main	1623	4	4	1	5	129	# uncut_sapphire
+main	993	1	1	0	4	129	# sinister_key
+main	7936	250	250	1	2	129	# blankrune_high
+sharedref	rdt	4	129
+tertiary	11941	1	1	0	1	3	# looting_bag
 
 table	10689	# Chaos Golem
 main	434	3	4	0	3	26	# clay
@@ -1950,6 +2069,36 @@ main	995	8	8	0	3	16	# coins
 main	3008	1	1	0	13	128	# 4dose1energy
 sharedref	gem	1	64
 
+table	6618	# Crazy archaeologist
+# Hand-added 2026-12-07 (world, Crazy archaeologist boss) from the Wiki table; pre-roll shards as independent 1/256 rolls.
+always	526	1	1	0	# bones
+tertiary	11929	1	1	0	1	256	# odium_shard2
+tertiary	11932	1	1	0	1	256	# malediction_shard2
+main	1731	1	1	0	7	128	# amulet_of_power
+main	9185	2	2	0	5	128	# xbows_crossbow_runite
+main	2501	1	1	0	4	128	# red_dragonhide_body
+main	868	10	10	0	4	128	# rune_knife
+main	4698	30	30	0	4	128	# mudrune
+main	2	150	150	0	4	128	# mcannonball
+main	11212	75	75	0	1	128	# dragon_arrow
+main	385	1	1	0	8	128	# shark
+main	6705	3	3	0	8	128	# potato_cheese
+main	2434	1	1	0	8	128	# 4doseprayerrestore
+main	2297	8	8	1	4	128	# anchovie_pizza
+main	995	499	3998	0	18	128	# coins
+main	217	4	4	1	8	128	# unidentified_dwarf_weed
+main	239	10	10	1	6	128	# white_berries
+main	442	40	40	1	6	128	# silver_ore
+main	1621	6	6	1	5	128	# uncut_emerald
+main	1623	4	4	1	5	128	# uncut_sapphire
+main	1749	10	10	1	5	128	# dragonhide_red
+main	686	1	1	0	4	128	# digsitesword
+main	991	1	1	0	4	128	# muddy_key
+main	9194	12	12	0	4	128	# xbows_bolt_tips_onyx
+main	10976	1	1	0	2	128	# dorgesh_construction_bone
+sharedref	rdt	4	128
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	11990	1	1	0	1	128	# fedora
 table	4184,11581	# Crocodile / On water
 always	526	1	1	0	# bones
 
@@ -6678,6 +6827,41 @@ sharedref	rdt	1	128
 table	7546	# Scavenger runt
 always	526	1	1	0	# bones
 
+table	6615	# Scorpia
+# Hand-added 2026-12-07 (world, Scorpia boss) from the Wiki table (main sums to 128/128); pre-roll shards as independent 1/256 rolls; the pet rolls in pets.tsv.
+tertiary	11930	1	1	0	1	256	# odium_shard3
+tertiary	11933	1	1	0	1	256	# malediction_shard3
+main	1391	5	8	1	6	128	# battlestaff
+main	1319	1	1	0	5	128	# rune_2h_sword
+main	1275	1	1	0	5	128	# rune_pickaxe
+main	1201	1	1	0	5	128	# rune_kiteshield
+main	1113	1	1	0	4	128	# rune_chainbody
+main	1079	1	1	0	4	128	# rune_platelegs
+main	1333	1	1	0	4	128	# rune_scimitar
+main	1347	1	1	0	4	128	# rune_warhammer
+main	1407	1	1	0	4	128	# mystic_earth_staff
+main	4091	1	1	0	1	128	# mystic_robe_top
+main	4093	1	1	0	1	128	# mystic_robe_bottom
+main	4587	1	1	0	1	128	# dragon_scimitar
+main	7158	1	1	0	1	128	# dragon_2h_sword
+main	560	100	150	0	8	128	# deathrune
+main	565	100	150	0	8	128	# bloodrune
+main	562	150	200	0	8	128	# chaosrune
+main	213	10	15	1	5	128	# unidentified_kwuarm
+main	217	10	15	1	5	128	# unidentified_dwarf_weed
+main	219	10	15	1	5	128	# unidentified_torstol
+main	3051	4	7	1	5	128	# unidentified_snapdragon
+main	1619	15	20	1	6	128	# uncut_ruby
+main	1617	10	15	1	4	128	# uncut_diamond
+main	451	3	3	1	4	128	# runite_ore
+main	19582	30	50	0	4	128	# dragon_javelin_head
+main	9194	6	10	0	2	128	# xbows_bolt_tips_onyx
+main	995	25002	34962	0	7	128	# coins
+main	24592	15	25	1	5	128	# blighted_anglerfish
+main	24598	5	5	1	5	128	# blighted_4dose2restore
+main	24251	2	2	0	2	128	# tablet_wildycrabs
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	13459	1	1	0	1	18	# arceuus_corpse_scorpion_initial
 table	6616	# Scorpia's offspring (monster)
 tertiary	13459	1	1	0	1	25	# arceuus_corpse_scorpion_initial
 
@@ -7235,6 +7419,33 @@ always	4812	1	1	0	# zogre_bones
 always	4850	1	1	0	# zogre_coffinkey
 tertiary	6806	1	1	0	1	5000	# champions_challenge_skeleton
 tertiary	6807	1	1	0	1	5000	# champions_challenge_zombie
+
+table	7286	# Skotizo
+always	25778	1	1	0	# infernal_ashes
+main	1631	10	10	1	9	1000	# uncut_dragonstone
+main	6571	1	1	0	1	1000	# uncut_onyx
+main	1127	3	3	1	7	100	# rune_platebody
+main	1079	3	3	1	7	100	# rune_platelegs
+main	1093	3	3	1	7	100	# rune_plateskirt
+main	560	500	500	0	7	100	# deathrune
+main	566	450	450	0	7	100	# soulrune
+main	565	450	450	0	7	100	# bloodrune
+main	449	75	75	1	7	100	# adamantite_ore
+main	3051	20	20	1	7	100	# unidentified_snapdragon
+main	219	20	20	1	7	100	# unidentified_torstol
+main	13439	60	60	1	7	100	# raw_anglerfish
+main	2363	20	20	1	7	100	# runite_bar
+main	8782	150	150	1	7	100	# plank_mahogany
+main	1391	25	25	1	7	100	# battlestaff
+main	9194	40	40	0	7	100	# xbows_bolt_tips_onyx
+main	2366	1	1	0	1	100	# dragonshield_a
+tertiary	13501	1	1	0	1	10	# arceuus_corpse_demon_initial
+tertiary	21275	1	1	0	1	25	# cata_boss_claw
+tertiary	19679	1	1	0	3	128	# cata_totem1
+tertiary	19681	1	1	0	3	128	# cata_totem2
+tertiary	19683	1	1	0	3	128	# cata_totem3
+tertiary	19685	1	1	0	1	128	# cata_totem
+tertiary	19701	1	1	0	1	200	# jar_of_darkness
 
 table	773	# Skraeling (Etceteria)
 always	526	1	1	0	# bones
@@ -8555,6 +8766,58 @@ main	958	1	1	0	25	128	# grey_wolf_fur
 main	1582	1	1	0	1	512	# blamish_oil
 sharedref	gem	1	512
 
+table	6611,6612	# Vet'ion
+# Hand-added 2026-12-07 (world, Vet'ion boss) from the Wiki table (main 126/126); uniques and the secondary supply roll as independent rolls; clue in clue_drops.tsv; pet in pets.tsv.
+always	532	1	1	0	# big_bones
+always	526	1	1	0	# bones
+tertiary	27673	1	1	0	1	196	# wbr_vetion_skull
+tertiary	7158	1	1	0	1	256	# dragon_2h_sword
+tertiary	11920	1	1	0	1	256	# dragon_pickaxe
+tertiary	27684	1	1	0	1	360	# wbr_voidwaker_blade
+tertiary	12601	1	1	0	1	512	# rotg
+main	1401	4	4	1	2	126	# mystic_fire_staff
+main	1403	4	4	1	2	126	# mystic_water_staff
+main	4091	4	4	1	2	126	# mystic_robe_top
+main	4093	4	4	1	2	126	# mystic_robe_bottom
+main	1163	4	4	1	2	126	# rune_full_helm
+main	1275	5	5	1	8	126	# rune_pickaxe
+main	811	150	150	0	3	126	# rune_dart
+main	868	150	150	0	3	126	# rune_knife
+main	562	900	900	0	7	126	# chaosrune
+main	560	700	700	0	7	126	# deathrune
+main	565	500	500	0	7	126	# bloodrune
+main	2	550	550	0	4	126	# mcannonball
+main	1619	50	50	1	4	126	# uncut_ruby
+main	1617	25	25	1	3	126	# uncut_diamond
+main	1631	5	5	1	2	126	# uncut_dragonstone
+main	444	675	675	1	6	126	# gold_ore
+main	225	60	60	1	5	126	# limpwurt_root
+main	245	100	100	1	5	126	# wine_of_zamorak
+main	1513	225	225	1	5	126	# magic_logs
+main	8778	400	400	1	5	126	# plank_oak
+main	536	150	150	1	3	126	# dragon_bones
+main	2970	450	450	1	2	126	# mortmyremushroom
+main	207	100	100	1	1	126	# unidentified_ranarr
+main	217	45	45	1	1	126	# unidentified_dwarf_weed
+main	3051	45	45	1	1	126	# unidentified_snapdragon
+main	3049	45	45	1	1	126	# unidentified_toadflax
+main	995	50000	50000	0	10	126	# coins
+main	6034	225	225	1	4	126	# bucket_supercompost
+main	3024	10	10	1	5	126	# 4dose2restore
+main	24592	100	100	1	1	126	# blighted_anglerfish
+main	10925	20	20	1	5	126	# sanfew_salve_4_dose
+main	11936	50	50	1	5	126	# dark_crab
+main	24251	4	4	0	3	126	# tablet_wildycrabs
+tertiary	24592	5	6	0	1	18	# blighted_anglerfish
+tertiary	24595	5	6	0	1	18	# blighted_karambwan
+tertiary	24601	3	4	0	1	18	# blighted_3dose2restore
+tertiary	24598	3	4	0	1	18	# blighted_4dose2restore
+tertiary	171	2	3	0	1	18	# 2doserangerspotion
+tertiary	12699	2	3	0	1	18	# 2dose2combat
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	6806	1	1	0	1	5000	# champions_challenge_skeleton
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
 table	1267	# Vulture
 always	526	1	1	0	# bones
 
@@ -9493,3 +9756,563 @@ main	6034	1	3	1	3	73	# bucket_supercompost
 main	2970	1	1	0	2	73	# mortmyremushroom
 main	434	1	1	0	7	146	# clay
 main	7432	1	1	0	2	73	# slayer_fungicide
+
+# Bosses (world, feat/world-boss-mole): Giant Mole + King Black Dragon, same tool on their pages.
+table	5779	# Giant Mole
+always	532	1	1	0	# big_bones
+always	7416	1	1	0	# mole_claw
+always	7418	1	3	0	# mole_skin
+main	1301	1	1	0	10	131	# adamant_longsword
+main	1121	1	1	0	9	131	# mithril_platebody
+main	1725	1	1	0	7	131	# amulet_of_strength
+main	1355	1	1	0	2	131	# mithril_axe
+main	1369	1	1	0	1	131	# mithril_battleaxe
+main	1147	1	1	0	1	131	# rune_med_helm
+main	556	105	105	0	20	131	# airrune
+main	565	15	15	0	19	131	# bloodrune
+main	554	105	105	0	11	131	# firerune
+main	884	690	690	0	10	131	# iron_arrow
+main	563	15	15	0	5	131	# lawrune
+main	560	50	50	0	3	131	# deathrune
+main	1515	100	100	1	10	131	# yew_logs
+main	385	4	4	0	4	131	# shark
+main	2359	1	1	0	3	131	# mithril_bar
+main	5295	1	1	0	3	131	# ranarr_seed
+main	440	100	100	1	2	131	# iron_ore
+main	413	1	1	0	1	131	# bigoysterpearls
+sharedref	rdt	4	131
+tertiary	33382	1	1	0	1	50	# immaculate_mole_skin
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	239	# King Black Dragon
+always	536	1	1	0	# dragon_bones
+always	1747	2	2	0	# dragonhide_black
+main	11920	1	1	0	1	1000	# dragon_pickaxe
+main	1303	1	1	0	5	64	# rune_longsword
+main	1123	1	1	0	9	128	# adamant_platebody
+main	1199	1	1	0	3	128	# adamant_kiteshield
+main	1149	1	1	0	1	128	# dragon_med_helm
+main	554	300	300	0	5	128	# firerune
+main	556	300	300	0	5	64	# airrune
+main	884	690	690	0	5	64	# iron_arrow
+main	9144	10	20	0	5	64	# xbows_crossbow_bolts_runite
+main	563	30	30	0	5	128	# lawrune
+main	565	30	30	0	5	128	# bloodrune
+main	1515	150	150	1	5	64	# yew_logs
+main	2361	3	3	0	5	128	# adamantite_bar
+main	2363	1	1	0	3	128	# runite_bar
+main	444	100	100	1	1	64	# gold_ore
+main	1731	1	1	0	7	128	# amulet_of_power
+main	11237	5	14	0	5	128	# dragon_arrowheads
+main	11232	5	14	0	5	128	# dragon_dart_tip
+main	19582	15	15	0	5	128	# dragon_javelin_head
+main	9431	1	1	0	1	32	# xbows_crossbow_limbs_runite
+main	385	4	4	0	1	32	# shark
+sharedref	rdt	1	16
+tertiary	7980	1	1	0	1	128	# poh_trophydrop_kbd
+tertiary	11286	1	1	0	1	5000	# dragonfire_visage
+
+table	15626	# Brutus
+always	33115	1	1	0	# bull_bones
+always	33106	1	1	0	# raw_tbone_steak
+main	1153	1	1	0	2	81	# iron_full_helm
+main	1115	1	1	0	2	81	# iron_platebody
+main	1067	1	1	0	1	81	# iron_platelegs
+main	1081	1	1	0	1	81	# iron_plateskirt
+main	884	14	14	0	10	81	# iron_arrow
+main	556	29	29	0	10	81	# airrune
+main	558	18	18	0	8	81	# mindrune
+main	562	12	12	0	2	81	# chaosrune
+main	5318	3	3	0	10	81	# potato_seed
+main	5312	2	2	0	5	81	# acorn
+main	33106	3	3	1	10	81	# raw_tbone_steak
+main	1739	1	1	0	10	81	# cow_hide
+main	1521	2	2	0	5	81	# oak_logs
+main	1511	2	2	0	5	81	# logs
+tertiary	33101	1	1	0	1	30	# mooleta
+tertiary	33091	1	1	0	2	75	# bottomless_milk_bucket
+tertiary	33093	1	1	0	1	150	# cow_slippers
+
+table	7416	# Obor / Members
+always	30898	1	1	0	# giant_bones
+main	20754	1	1	0	1	16	# hillgiant_boss_key
+main	1153	1	1	0	1	27	# iron_full_helm
+main	1203	1	1	0	4	135	# iron_dagger
+main	1191	1	1	0	1	45	# iron_kiteshield
+main	1295	1	1	0	2	135	# steel_longsword
+main	884	3	3	0	2	45	# iron_arrow
+main	554	15	15	0	1	45	# firerune
+main	555	7	7	0	1	45	# waterrune
+main	563	2	2	0	1	45	# lawrune
+main	886	10	10	0	2	135	# steel_arrow
+main	558	3	3	0	2	135	# mindrune
+main	564	2	2	0	2	135	# cosmicrune
+main	561	6	6	0	2	135	# naturerune
+main	562	2	2	0	1	135	# chaosrune
+main	560	2	2	0	1	135	# deathrune
+sharedref	herb	7	135
+sharedref	generalseed	2	15
+main	995	38	38	0	14	135	# coins
+main	995	52	52	0	2	27	# coins
+main	995	15	15	0	8	135	# coins
+main	995	8	8	0	2	45	# coins
+main	995	88	88	0	2	135	# coins
+main	225	1	1	0	11	135	# limpwurt_root
+main	1917	1	1	0	2	45	# beer
+main	1446	1	1	0	2	135	# body_talisman
+sharedref	gem	1	45
+tertiary	13474	1	1	0	1	25	# arceuus_corpse_giant_initial
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	6800	1	1	0	1	5000	# champions_challenge_giant
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+tertiary	20756	1	1	0	1	118	# hillgiant_boss_club
+table	8195	# Bryophyta / Members
+always	30898	1	1	0	# giant_bones
+main	1179	1	1	0	5	128	# black_sq_shield
+main	1389	1	1	0	1	64	# magic_staff
+main	1141	1	1	0	1	64	# steel_med_helm
+main	1285	1	1	0	1	64	# mithril_sword
+main	1243	1	1	0	1	64	# mithril_spear
+main	1193	1	1	0	1	128	# steel_kiteshield
+main	563	3	3	0	1	32	# lawrune
+main	556	18	18	0	3	128	# airrune
+main	557	27	27	0	3	128	# earthrune
+main	562	7	7	0	3	128	# chaosrune
+main	561	6	6	0	3	128	# naturerune
+main	564	3	3	0	1	64	# cosmicrune
+main	884	15	15	0	1	64	# iron_arrow
+main	886	30	30	0	1	128	# steel_arrow
+main	560	3	3	0	1	128	# deathrune
+main	565	1	1	0	1	128	# bloodrune
+sharedref	herb	5	128
+sharedref	uncommonseed	35	128
+main	995	37	37	0	19	128	# coins
+main	995	2	2	0	1	16	# coins
+main	995	119	119	0	5	64	# coins
+main	995	300	300	0	1	64	# coins
+main	2353	1	1	0	3	64	# steel_bar
+main	453	1	1	0	1	128	# coal
+main	1969	1	1	0	1	128	# spinach_roll
+sharedref	gem	1	32
+tertiary	13474	1	1	0	1	24	# arceuus_corpse_giant_initial
+tertiary	22374	1	1	0	1	16	# mossy_key
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	6800	1	1	0	1	5000	# champions_challenge_giant
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+tertiary	22372	1	1	0	1	118	# gb_moss_essence
+table	8713	# Sarachnis
+main	1391	8	10	1	1	50	# battlestaff
+main	1127	1	1	0	1	50	# rune_platebody
+main	1147	1	1	0	1	50	# rune_med_helm
+main	1319	1	1	0	1	50	# rune_2h_sword
+main	565	80	100	0	1	20	# bloodrune
+main	562	175	200	0	1	20	# chaosrune
+main	564	125	150	0	1	20	# cosmicrune
+main	560	80	100	0	1	20	# deathrune
+main	566	80	100	0	1	20	# soulrune
+main	888	450	600	0	1	50	# mithril_arrow
+main	9142	175	225	0	1	50	# xbows_crossbow_bolts_mithril
+sharedref	rareseed	1	50
+main	5314	2	2	0	1	100	# maple_seed
+main	5288	2	2	0	1	100	# papaya_tree_seed
+main	5315	1	1	0	1	100	# yew_seed
+main	213	10	15	1	3	160	# unidentified_kwuarm
+main	217	10	15	1	3	200	# unidentified_dwarf_weed
+main	215	10	15	1	3	200	# unidentified_cadantine
+main	211	5	10	1	1	80	# unidentified_avantoe
+main	2485	10	15	1	9	800	# unidentified_lantadyme
+main	3051	5	10	1	1	100	# unidentified_snapdragon
+main	207	5	10	1	1	100	# unidentified_ranarr
+main	219	5	10	1	3	400	# unidentified_torstol
+main	447	60	90	1	3	50	# mithril_ore
+main	1749	15	25	1	1	20	# dragonhide_red
+main	1623	20	30	1	1	25	# uncut_sapphire
+main	449	30	40	1	3	100	# adamantite_ore
+main	1621	20	30	1	3	100	# uncut_emerald
+main	9194	8	10	0	1	50	# xbows_bolt_tips_onyx
+main	1619	20	30	1	1	50	# uncut_ruby
+main	451	4	6	1	1	100	# runite_ore
+main	1617	20	30	1	1	100	# uncut_diamond
+main	995	17000	25000	0	3	50	# coins
+main	536	10	15	1	1	20	# dragon_bones
+main	7056	5	8	0	1	20	# potato_egg+tomato
+main	5940	4	6	1	1	50	# weapon_poison++
+main	989	1	1	0	1	100	# crystal_key
+main	6291	10	10	1	1	100	# village_spider_carcass
+sharedref	gem	1	100
+tertiary	1149	1	1	0	1	192	# dragon_med_helm
+tertiary	23528	1	1	0	1	384	# sarachnis_cudgel
+tertiary	23510	1	1	0	1	5	# hosdun_moon_page
+tertiary	23512	1	1	0	1	5	# hosdun_sun_page
+tertiary	23514	1	1	0	1	5	# hosdun_temple_page
+tertiary	23517	1	1	0	1	20	# hosdun_egg_sac_full
+tertiary	23499	1	1	0	1	15	# hosdun_grubby_key
+tertiary	33133	1	1	0	1	50	# slayer_spider_silk
+tertiary	23525	1	1	0	1	2000	# jar_of_eyes
+
+table	2266	# Dagannoth Prime
+always	6729	1	1	0	# dagannoth_king_bones
+always	6155	1	1	0	# dagganoth_hide
+main	1399	1	1	0	5	64	# earth_battlestaff
+main	1395	1	1	0	5	128	# water_battlestaff
+main	1397	1	1	0	1	32	# air_battlestaff
+main	1391	1	10	1	1	128	# battlestaff
+main	3757	1	1	0	1	128	# viking_sword
+main	3758	1	1	0	1	128	# viking_shield
+main	3748	1	1	0	1	128	# viking_helmet
+main	6562	1	1	0	1	128	# mud_battlestaff
+main	6739	1	1	0	1	128	# dragon_axe
+main	3755	1	1	0	1	128	# viking_helmet_magic
+main	6139	1	1	0	1	128	# dagganoth_mage_body
+main	6141	1	1	0	1	128	# dagganoth_mage_legs
+main	6731	1	1	0	1	128	# seer_ring
+main	556	100	200	0	3	64	# airrune
+main	557	50	100	0	5	128	# earthrune
+main	565	25	75	0	1	64	# bloodrune
+main	563	10	75	0	1	64	# lawrune
+main	561	25	75	0	1	64	# naturerune
+main	4698	25	75	0	1	64	# mudrune
+main	560	25	85	0	1	64	# deathrune
+sharedref	rareseed	7	128
+main	1440	25	75	1	5	64	# earth_talisman
+main	1438	25	75	1	7	128	# air_talisman
+main	1444	1	76	1	7	128	# water_talisman
+main	385	5	5	0	5	64	# shark
+main	995	500	1109	0	3	128	# coins
+main	413	1	1	0	5	128	# bigoysterpearls
+main	7936	150	150	1	5	128	# blankrune_high
+main	207	1	1	0	5	128	# unidentified_ranarr
+sharedref	rdt	1	16
+tertiary	13492	1	1	0	1	20	# arceuus_corpse_dagannoth_initial
+
+table	2267	# Dagannoth Rex
+always	6729	1	1	0	# dagannoth_king_bones
+always	6155	1	1	0	# dagganoth_hide
+main	1193	1	1	0	17	128	# steel_kiteshield
+main	1343	1	1	0	11	128	# mithril_warhammer
+main	1357	1	1	0	7	128	# adamant_axe
+main	1119	1	1	0	1	32	# steel_platebody
+main	1273	1	1	0	3	128	# mithril_pickaxe
+main	1123	1	1	0	1	64	# adamant_platebody
+main	3757	1	1	0	1	64	# viking_sword
+main	6739	1	1	0	1	128	# dragon_axe
+main	1359	1	1	0	1	128	# rune_axe
+main	3758	1	1	0	1	128	# viking_shield
+main	3748	1	1	0	1	128	# viking_helmet
+main	1315	1	1	0	1	128	# mithril_2h_sword
+main	2570	1	1	0	1	128	# ring_of_life
+main	6129	1	1	0	1	128	# dagganoth_melee_body
+main	6130	1	1	0	1	128	# dagganoth_melee_legs
+main	6737	1	1	0	1	128	# berzerker_ring
+main	6735	1	1	0	1	128	# warrior_ring
+main	2456	1	1	0	1	128	# 2dose1antidragon
+main	141	1	1	0	1	128	# 2doseprayerrestore
+main	129	1	1	0	1	128	# 2dosestatrestore
+main	147	1	1	0	1	128	# 2dose2attack
+main	159	1	1	0	1	128	# 2dose2strength
+main	165	1	1	0	1	128	# 2dose2defense
+main	191	1	1	0	1	128	# 2dosepotionofzamorak
+main	447	25	25	1	5	64	# mithril_ore
+main	2361	1	1	0	3	128	# adamantite_bar
+main	453	100	100	1	1	64	# coal
+main	440	150	150	1	1	128	# iron_ore
+main	2353	15	30	1	1	128	# steel_bar
+main	995	100	1209	0	5	64	# coins
+main	207	1	1	0	7	128	# unidentified_ranarr
+main	365	5	5	0	7	128	# bass
+main	373	5	5	0	1	32	# swordfish
+main	385	5	5	0	1	128	# shark
+sharedref	rdt	1	16
+tertiary	13492	1	1	0	1	20	# arceuus_corpse_dagannoth_initial
+
+table	2265	# Dagannoth Supreme
+always	6729	1	1	0	# dagannoth_king_bones
+always	6155	1	1	0	# dagganoth_hide
+main	866	25	50	0	5	64	# mithril_knife
+main	2489	1	1	0	7	128	# red_dragon_vambraces
+main	805	5	10	0	5	128	# rune_thrownaxe
+main	810	10	25	0	5	128	# adamant_dart
+main	863	200	500	0	5	128	# iron_knife
+main	865	50	150	0	5	128	# steel_knife
+main	3757	1	1	0	1	128	# viking_sword
+main	3758	1	1	0	1	128	# viking_shield
+main	3748	1	1	0	1	128	# viking_helmet
+main	6724	1	1	0	1	128	# daganoth_cave_magic_shortbow
+main	6739	1	1	0	1	128	# dragon_axe
+main	3749	1	1	0	1	128	# viking_helmet_range
+main	6133	1	1	0	1	128	# dagganoth_ranged_body
+main	6135	1	1	0	1	128	# dagganoth_ranged_legs
+main	6733	1	1	0	1	128	# ranger_ring
+main	886	50	250	0	5	128	# steel_arrow
+main	9144	2	12	0	5	128	# xbows_crossbow_bolts_runite
+main	884	200	700	0	1	32	# iron_arrow
+sharedref	rareseed	7	128
+main	995	500	1110	0	5	64	# coins
+main	413	1	1	0	3	64	# bigoysterpearls
+main	45	10	30	0	5	128	# opal_bolttips
+main	385	5	5	0	5	128	# shark
+main	1515	50	150	1	5	128	# yew_logs
+main	207	1	1	0	5	128	# unidentified_ranarr
+main	1517	15	65	1	3	128	# maple_logs
+main	9431	1	1	0	1	64	# xbows_crossbow_limbs_runite
+main	314	250	500	0	1	128	# feather
+sharedref	rdt	1	16
+tertiary	13492	1	1	0	1	20	# arceuus_corpse_dagannoth_initial
+
+table	963	# Kalphite Queen
+main	1391	10	10	1	5	126	# battlestaff
+main	1113	1	1	0	2	63	# rune_chainbody
+main	2501	1	1	0	2	63	# red_dragonhide_body
+main	5667	25	25	0	2	63	# rune_knife_p++
+main	3053	1	1	0	1	63	# lava_battlestaff
+main	560	150	150	0	1	21	# deathrune
+main	565	100	100	0	1	21	# bloodrune
+main	888	500	500	0	5	126	# mithril_arrow
+main	892	250	250	0	1	42	# rune_arrow
+main	3049	25	25	1	1	63	# unidentified_toadflax
+main	207	25	25	1	1	63	# unidentified_ranarr
+main	3051	25	25	1	1	63	# unidentified_snapdragon
+main	219	25	25	1	1	63	# unidentified_torstol
+main	5304	2	2	0	2	63	# torstol_seed
+main	5321	25	25	0	1	42	# watermelon_seed
+main	5288	2	2	0	1	42	# papaya_tree_seed
+main	5289	2	2	0	1	42	# palm_tree_seed
+main	5316	2	2	0	1	42	# magic_tree_seed
+main	2363	3	3	1	5	126	# runite_bar
+main	1783	100	100	1	2	63	# bucket_sand
+main	444	250	250	1	2	63	# gold_ore
+main	1513	60	60	1	2	63	# magic_logs
+main	1621	25	25	1	1	42	# uncut_emerald
+main	1619	25	25	1	1	42	# uncut_ruby
+main	1617	25	25	1	1	42	# uncut_diamond
+main	245	60	60	1	5	63	# wine_of_zamorak
+main	3138	100	100	1	4	63	# cactus_potato
+main	995	15000	20000	0	5	126	# coins
+main	1987	100	100	1	5	126	# grapes
+main	5940	5	5	1	5	126	# weapon_poison++
+main	6016	10	10	1	1	42	# cactus_spine
+sharedref	rdt	1	126
+tertiary	13489	1	1	0	1	20	# arceuus_corpse_kalphite_initial
+tertiary	7981	1	1	0	1	128	# poh_trophydrop_kalphitequeen
+tertiary	3140	1	1	0	1	128	# dragon_chainbody
+tertiary	7158	1	1	0	1	256	# dragon_2h_sword
+tertiary	11920	1	1	0	1	400	# dragon_pickaxe
+tertiary	12885	1	1	0	1	2000	# jar_of_sand
+
+# Bosses (skilling, feat/skilling-boss-callisto-artio): Callisto + Artio, same tool on their pages.
+table	11992	# Artio
+always	532	1	1	0	# big_bones
+main	7158	1	1	0	15656	5659203	# dragon_2h_sword
+main	11920	1	1	0	15656	5659203	# dragon_pickaxe
+main	27667	1	1	0	27208	16977609	# wbr_callisto_claws
+main	12603	1	1	0	7828	5659203	# heavy_ring
+main	27681	1	1	0	18437	16977609	# wbr_voidwaker_hilt
+main	11936	9	9	0	1751515	45273624	# dark_crab
+main	3024	3	3	0	1751515	45273624	# 4dose2restore
+main	1319	1	1	0	350303	15091208	# rune_2h_sword
+main	1275	1	1	0	350303	3772802	# rune_pickaxe
+main	562	300	300	0	2452121	45273624	# chaosrune
+main	560	220	220	0	2452121	45273624	# deathrune
+main	565	140	140	0	2452121	45273624	# bloodrune
+main	566	150	150	0	1751515	45273624	# soulrune
+main	2	190	190	0	350303	11318406	# mcannonball
+main	1619	17	17	1	350303	11318406	# uncut_ruby
+main	1617	7	7	1	350303	15091208	# uncut_diamond
+main	1631	1	1	0	350303	22636812	# uncut_dragonstone
+main	225	20	20	1	1751515	45273624	# limpwurt_root
+main	1513	60	60	1	1751515	45273624	# magic_logs
+main	6332	200	200	1	350303	7545604	# mahogany_logs
+main	536	25	25	1	350303	15091208	# dragon_bones
+main	3049	40	40	1	350303	45273624	# unidentified_toadflax
+main	5974	30	30	1	350303	22636812	# coconut
+main	1749	55	55	1	350303	15091208	# dragonhide_red
+main	995	12000	12000	0	2452121	15091208	# coins
+main	11940	300	300	0	350303	45273624	# wilderness_fishing_bait
+main	6034	60	60	1	350303	11318406	# bucket_supercompost
+main	5315	1	1	0	350303	45273624	# yew_seed
+main	5316	1	1	0	350303	45273624	# magic_tree_seed
+main	5295	3	3	0	1751515	45273624	# ranarr_seed
+main	5300	1	1	0	1751515	45273624	# snapdragon_seed
+main	5289	1	1	0	350303	45273624	# palm_tree_seed
+tertiary	24592	5	6	0	1	18	# blighted_anglerfish
+tertiary	24595	5	6	0	1	18	# blighted_karambwan
+tertiary	24601	3	4	0	1	18	# blighted_3dose2restore
+tertiary	24598	3	4	0	1	18	# blighted_4dose2restore
+tertiary	171	2	3	0	1	18	# 2doserangerspotion
+tertiary	12699	2	3	0	1	18	# 2dose2combat
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	6609	# Callisto
+always	532	1	1	0	# big_bones
+always	526	1	1	0	# bones
+main	27667	1	1	0	5760	1148881	# wbr_callisto_claws
+main	7158	1	1	0	4410	1148881	# dragon_2h_sword
+main	11920	1	1	0	4410	1148881	# dragon_pickaxe
+main	27681	1	1	0	3136	1148881	# wbr_voidwaker_hilt
+main	12603	1	1	0	2205	1148881	# heavy_ring
+main	1407	4	4	1	17920	1148881	# mystic_earth_staff
+main	4091	4	4	1	17920	1148881	# mystic_robe_top
+main	4093	4	4	1	17920	1148881	# mystic_robe_bottom
+main	1275	5	5	1	71680	1148881	# rune_pickaxe
+main	1319	3	3	1	26880	1148881	# rune_2h_sword
+main	1201	4	4	1	17920	1148881	# rune_kiteshield
+main	1127	4	4	1	17920	1148881	# rune_platebody
+main	565	500	500	0	62720	1148881	# bloodrune
+main	560	700	700	0	62720	1148881	# deathrune
+main	562	900	900	0	62720	1148881	# chaosrune
+main	566	450	450	0	44800	1148881	# soulrune
+main	2	600	600	0	35840	1148881	# mcannonball
+main	1619	50	50	1	35840	1148881	# uncut_ruby
+main	1617	25	25	1	26880	1148881	# uncut_diamond
+main	1631	5	5	1	17920	1148881	# uncut_dragonstone
+main	225	100	100	1	44800	1148881	# limpwurt_root
+main	1513	225	225	1	44800	1148881	# magic_logs
+main	6332	600	600	1	53760	1148881	# mahogany_logs
+main	1749	170	170	1	26880	1148881	# dragonhide_red
+main	5974	135	135	1	17920	1148881	# coconut
+main	3049	100	100	1	8960	1148881	# unidentified_toadflax
+main	217	45	45	1	8960	1148881	# unidentified_dwarf_weed
+main	207	45	45	1	8960	1148881	# unidentified_ranarr
+main	3051	45	45	1	8960	1148881	# unidentified_snapdragon
+main	5295	11	11	0	44800	1148881	# ranarr_seed
+main	5300	5	5	0	44800	1148881	# snapdragon_seed
+main	995	50000	50000	0	89600	1148881	# coins
+main	11936	50	50	1	44800	1148881	# dark_crab
+main	3024	10	10	1	44800	1148881	# 4dose2restore
+main	6034	225	225	1	35840	1148881	# bucket_supercompost
+main	536	75	75	1	26880	1148881	# dragon_bones
+main	24592	100	100	1	8960	1148881	# blighted_anglerfish
+main	24251	4	4	0	26880	1148881	# tablet_wildycrabs
+tertiary	24592	5	6	0	1	18	# blighted_anglerfish
+tertiary	24595	5	6	0	1	18	# blighted_karambwan
+tertiary	24601	3	4	0	1	18	# blighted_3dose2restore
+tertiary	24598	3	4	0	1	18	# blighted_4dose2restore
+tertiary	171	2	3	0	1	18	# 2doserangerspotion
+tertiary	12699	2	3	0	1	18	# 2dose2combat
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	11998	# Spindel
+always	532	1	1	0	# big_bones
+main	7158	1	1	0	15656	5659203	# dragon_2h_sword
+main	11920	1	1	0	15656	5659203	# dragon_pickaxe
+main	27670	1	1	0	27208	16977609	# wbr_venenatis_fang
+main	12605	1	1	0	7828	5659203	# sharp_ring
+main	27687	1	1	0	18437	16977609	# wbr_voidwaker_gem
+main	11936	8	8	0	1751515	45273624	# dark_crab
+main	3024	3	3	0	1751515	45273624	# 4dose2restore
+main	868	30	30	0	1751515	45273624	# rune_knife
+main	1275	1	1	0	350303	3772802	# rune_pickaxe
+main	1319	1	1	0	350303	15091208	# rune_2h_sword
+main	562	180	180	0	2452121	45273624	# chaosrune
+main	565	150	150	0	2452121	45273624	# bloodrune
+main	560	220	220	0	2452121	45273624	# deathrune
+main	2	200	200	0	350303	11318406	# mcannonball
+main	9243	60	60	0	1751515	45273624	# xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted
+main	1617	7	7	1	350303	5659203	# uncut_diamond
+main	444	180	180	1	350303	7545604	# gold_ore
+main	1513	60	60	1	1751515	45273624	# magic_logs
+main	225	18	18	1	1751515	45273624	# limpwurt_root
+main	9194	35	35	0	1751515	45273624	# xbows_bolt_tips_onyx
+main	223	250	250	1	350303	15091208	# red_spiders_eggs
+main	1631	1	1	0	350303	22636812	# uncut_dragonstone
+main	1619	14	14	1	350303	45273624	# uncut_ruby
+main	3051	40	40	1	350303	45273624	# unidentified_snapdragon
+main	237	60	60	1	350303	45273624	# unicorn_horn
+main	995	14000	14000	0	2452121	15091208	# coins
+main	6034	60	60	1	350303	11318406	# bucket_supercompost
+main	5952	6	6	1	350303	15091208	# antidote++4
+main	11940	200	200	0	350303	45273624	# wilderness_fishing_bait
+main	5316	1	1	0	350303	45273624	# magic_tree_seed
+main	5289	1	1	0	350303	45273624	# palm_tree_seed
+tertiary	24592	5	6	0	5	54	# blighted_anglerfish
+tertiary	24595	5	6	0	5	54	# blighted_karambwan
+tertiary	24601	3	4	0	5	54	# blighted_3dose2restore
+tertiary	24598	3	4	0	5	54	# blighted_4dose2restore
+tertiary	171	2	3	0	5	54	# 2doserangerspotion
+tertiary	12699	2	3	0	5	54	# 2dose2combat
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	464	1	1	0	1	5	# macro_triffidfruit
+
+table	6610	# Venenatis
+always	532	1	1	0	# big_bones
+always	526	1	1	0	# bones
+main	27670	1	1	0	5760	1148881	# wbr_venenatis_fang
+main	7158	1	1	0	4410	1148881	# dragon_2h_sword
+main	11920	1	1	0	4410	1148881	# dragon_pickaxe
+main	27687	1	1	0	3136	1148881	# wbr_voidwaker_gem
+main	12605	1	1	0	2205	1148881	# sharp_ring
+main	1405	4	4	1	17920	1148881	# mystic_air_staff
+main	1275	5	5	1	71680	1148881	# rune_pickaxe
+main	811	150	150	0	26880	1148881	# rune_dart
+main	868	150	150	0	44800	1148881	# rune_knife
+main	1079	4	4	1	17920	1148881	# rune_platelegs
+main	1185	4	4	1	17920	1148881	# rune_sq_shield
+main	1215	6	6	1	17920	1148881	# dragon_dagger
+main	562	500	500	0	62720	1148881	# chaosrune
+main	560	700	700	0	62720	1148881	# deathrune
+main	565	900	900	0	62720	1148881	# bloodrune
+main	9243	300	300	0	44800	1148881	# xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted
+main	2	600	600	0	35840	1148881	# mcannonball
+main	1619	50	50	1	8960	1148881	# uncut_ruby
+main	1617	25	25	1	71680	1148881	# uncut_diamond
+main	444	675	675	1	53760	1148881	# gold_ore
+main	9194	150	150	0	44800	1148881	# xbows_bolt_tips_onyx
+main	1513	225	225	1	44800	1148881	# magic_logs
+main	225	100	100	1	44800	1148881	# limpwurt_root
+main	223	500	500	1	26880	1148881	# red_spiders_eggs
+main	237	225	225	1	8960	1148881	# unicorn_horn
+main	1631	5	5	1	17920	1148881	# uncut_dragonstone
+main	207	45	45	1	8960	1148881	# unidentified_ranarr
+main	3051	100	100	1	8960	1148881	# unidentified_snapdragon
+main	3049	45	45	1	8960	1148881	# unidentified_toadflax
+main	1391	12	12	1	17920	1148881	# battlestaff
+main	995	50000	50000	0	89600	1148881	# coins
+main	6034	225	225	1	35840	1148881	# bucket_supercompost
+main	5952	20	20	1	26880	1148881	# antidote++4
+main	3024	10	10	1	44800	1148881	# 4dose2restore
+main	11936	50	50	1	44800	1148881	# dark_crab
+main	24592	100	100	1	8960	1148881	# blighted_anglerfish
+main	24251	4	4	0	26880	1148881	# tablet_wildycrabs
+tertiary	24592	5	6	0	1	18	# blighted_anglerfish
+tertiary	24595	5	6	0	1	18	# blighted_karambwan
+tertiary	24601	3	4	0	1	18	# blighted_3dose2restore
+tertiary	24598	3	4	0	1	18	# blighted_4dose2restore
+tertiary	171	2	3	0	1	18	# 2doserangerspotion
+tertiary	12699	2	3	0	1	18	# 2dose2combat
+tertiary	11941	1	1	0	1	3	# looting_bag
+tertiary	464	1	1	0	1	5	# macro_triffidfruit
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+# Hand-added 2026-12-08 (skilling, Creature Creation) from the Wiki pages. The always-dropped ingredient is rolled by CreatureCreation (noted by Ardougne diary tier), not here.
+table	3605	# Newtroost
+always	526	1	1	0	# bones
+main	10859	1	1	0	1	10	# tol_tea (tea flask)
+main	10882	1	1	0	3	20	# tol_rune_sack
+table	3601	# Unicow
+always	526	1	1	0	# bones
+main	10859	1	1	0	1	10	# tol_tea (tea flask)
+main	10878	1	1	0	3	20	# tol_green_sack
+table	3602	# Spidine
+always	526	1	1	0	# bones
+main	10859	1	1	0	1	10	# tol_tea (tea flask)
+main	10879	1	1	0	3	20	# tol_red_sack
+table	3603	# Swordchick
+always	526	1	1	0	# bones
+main	10859	1	1	0	1	10	# tol_tea (tea flask)
+main	10880	1	1	0	3	20	# tol_black_sack
+table	3604	# Jubster
+always	526	1	1	0	# bones
+main	10859	1	1	0	1	10	# tol_tea (tea flask)
+main	10881	1	1	0	3	20	# tol_gold_sack
+table	3600	# Frogeel
+always	526	1	1	0	# bones
+main	10859	1	1	0	1	10	# tol_tea (tea flask)
+main	10877	1	1	0	3	20	# tol_plain_sack

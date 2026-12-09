@@ -9,7 +9,10 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.map.CoordGrid
@@ -21,7 +24,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * the destinations of the jewellery it was built from. Basic: ring of dueling + games necklace;
  * fancy adds the combat bracelet + skills necklace; ornate adds the amulet of glory + ring of wealth.
  * The built loc is a multiloc (poh_jewellerybox_multi: the last destination's quick op); every
- * variant's "Teleport Menu" opens the menu (pick the jewellery, then where), and a variant's other
+ * variant's "Teleport Menu" opens the real jewellery box interface, and a variant's other
  * op that names a destination goes straight there. Destinations, anim and the move are the teleport
  * jewellery ones (jewellery.tsv); the house is never in the Wilderness, so there's no level check.
  *
@@ -40,7 +43,7 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
                 for ((index, label) in type.op.withIndex()) {
                     label ?: continue
                     if (label.equals(MENU, ignoreCase = true)) {
-                        bind(type, index + 1) { menu(families) }
+                        bind(type, index + 1) { boxInterface(tier) }
                         continue
                     }
                     val dest = families.flatMap { it.dests }.firstOrNull { it.matches(label) } ?: continue
@@ -49,7 +52,7 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
             }
         }
         val digsite = JewelleryData.families["digsite_pendant"]?.dests.orEmpty()
-        bindMount(JewelleryBoxLocs.xeric, JewelleryBoxLocs.xericVariants, XERIC)
+        bindMount(JewelleryBoxLocs.xeric, JewelleryBoxLocs.xericVariants, XERIC, XERIC_MENU_TITLE)
         bindMount(JewelleryBoxLocs.digsite, JewelleryBoxLocs.digsiteVariants, digsite)
         // Quest hall's mounted amulet of glory (Wiki "Amulet of Glory (mounted)"): ops 1-4 are
         // Edgeville, Karamja, Draynor Village, Al Kharid; unlimited.
@@ -64,13 +67,18 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
     }
 
     /** [variants] are in [dests] order; each one's op 1 is that destination. */
-    private fun ScriptContext.bindMount(mount: LocType, variants: List<LocType>, dests: List<JewelleryDest>) {
+    private fun ScriptContext.bindMount(
+        mount: LocType,
+        variants: List<LocType>,
+        dests: List<JewelleryDest>,
+        menuTitle: String? = null,
+    ) {
         if (dests.isEmpty()) return
         for (type in listOf(mount) + variants) {
             val ops = locTypes[type.id]?.op ?: continue
             for ((index, label) in ops.withIndex()) {
                 if (label.equals("Teleport menu", ignoreCase = true) || label.equals("Configuration", ignoreCase = true)) {
-                    bind(type, index + 1) { mountMenu(dests) }
+                    bind(type, index + 1) { mountMenu(dests, menuTitle) }
                 }
             }
         }
@@ -80,7 +88,16 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
         }
     }
 
-    private suspend fun ProtectedAccess.mountMenu(dests: List<JewelleryDest>) {
+    /**
+     * [menuTitle]: the real menu interface (the mounted Xeric's talisman's "Xeric's Talisman
+     * teleports" list, which RuneLite's teleport map plugins read); otherwise the chat options.
+     */
+    private suspend fun ProtectedAccess.mountMenu(dests: List<JewelleryDest>, menuTitle: String?) {
+        if (menuTitle != null) {
+            val picked = menu(menuTitle, hotkeys = true, choices = dests.map { it.label })
+            go(dests.getOrNull(picked) ?: return)
+            return
+        }
         val dest = pick(dests.map { it.label to it }, "Where would you like to teleport to?") as? JewelleryDest ?: return
         go(dest)
     }
@@ -96,11 +113,24 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
         }
     }
 
-    private suspend fun ProtectedAccess.menu(families: List<JewelleryFamily>) {
-        val family =
-            pick(families.map { FAMILY_NAMES.getValue(it.name) to it }, "Which jewellery?") as? JewelleryFamily
-                ?: return
-        val dest = pick(family.dests.map { it.label to it }, "Where would you like to teleport to?") as? JewelleryDest ?: return
+    /**
+     * Teleport Menu: the real jewellery box interface (poh_jewellery_box, Ryan 2026-12-06 so
+     * RuneLite's teleport-menu plugins see it). It has no onLoad: the server runs clientscript
+     * poh_jewellery_box_init(tier, title, unlocks), which draws all six boxes and adds a button per
+     * destination for the boxes the tier has. A click (poh_jewellery_box_op -> _activate) resumes
+     * on `poh_jewellery_box:universe`, sub = the destination's index over all 27 (dueling 0-3,
+     * games 4-8, combat 9-12, skills 13-18, wealth 19-22, glory 23-26: [BOX_FAMILIES] order with
+     * jewellery.tsv's destination order, as the script lists them).
+     */
+    private suspend fun ProtectedAccess.boxInterface(tier: Int) {
+        val dests = BOX_FAMILIES.take(TIERS_BOXES[tier]).flatMap { JewelleryData.families[it]?.dests.orEmpty() }
+        ifOpenMainModal(JewelleryBoxInterfaces.box)
+        runClientScript(BOX_INIT_SCRIPT, tier + 1, BOX_TITLE, BOX_ALL_UNLOCKED)
+        ifSetEvents(JewelleryBoxComponents.universe, dests.indices, IfEvent.PauseButton)
+        val input = pauseButton()
+        if (!input.isComponentType(JewelleryBoxComponents.universe)) return
+        val dest = dests.getOrNull(input.subcomponent) ?: return
+        ifClose()
         go(dest)
     }
 
@@ -145,8 +175,21 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
         mes("You teleport to ${dest.label}.") // Authored (not Wiki).
     }
 
-    private companion object {
+    internal companion object {
         const val MENU = "Teleport Menu"
+        /** cs2 poh_jewellery_box_init (1685). */
+        const val BOX_INIT_SCRIPT = 1685
+        const val BOX_TITLE = "Jewellery Box"
+        /**
+         * poh_jewellery_box_init's unlock bits (ToG, Kourend, Miscellania, Dondakan, Colosseum):
+         * all set: the destinations aren't gated here (the jewellery's own aren't either).
+         */
+        const val BOX_ALL_UNLOCKED = 0x1F
+        /** The boxes the tiers show (basic 2, fancy 4, ornate 6), in [BOX_FAMILIES] order. */
+        val TIERS_BOXES = listOf(2, 4, 6)
+        /** poh_jewellery_box_init's box order. */
+        val BOX_FAMILIES =
+            listOf("ring_of_dueling", "games_necklace", "combat_bracelet", "skills_necklace", "ring_of_wealth", "amulet_of_glory")
         const val MORE = "More..."
         const val PAGE = 5
         const val TELEPORT_DELAY = 3
@@ -170,17 +213,16 @@ class JewelleryBoxScript @Inject constructor(private val locTypes: LocTypeList) 
                 JewelleryDest("Xeric's Honour", CoordGrid(1254, 3560, 0), MAX_WILDERNESS),
             )
         const val MAX_WILDERNESS = 30
-
-        val FAMILY_NAMES =
-            mapOf(
-                "ring_of_dueling" to "Ring of dueling",
-                "games_necklace" to "Games necklace",
-                "combat_bracelet" to "Combat bracelet",
-                "skills_necklace" to "Skills necklace",
-                "amulet_of_glory" to "Amulet of glory",
-                "ring_of_wealth" to "Ring of wealth",
-            )
+        const val XERIC_MENU_TITLE = "Xeric's Talisman teleports"
     }
+}
+
+internal object JewelleryBoxInterfaces : InterfaceReferences() {
+    val box = find("poh_jewellery_box")
+}
+
+internal object JewelleryBoxComponents : ComponentReferences() {
+    val universe = find("poh_jewellery_box:universe")
 }
 
 internal object JewelleryBoxLocs : LocReferences() {

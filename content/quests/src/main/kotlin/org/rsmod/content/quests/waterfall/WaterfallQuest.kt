@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
@@ -101,7 +102,8 @@ constructor(
         // Hudon's island tile has no walkable neighbour in our collision; he is in sight from 2
         // tiles of the raft's landing side (npc_barriers.tsv, NpcReachSweepTest).
         onNpcOpLabel(npcTypes, WfNpcs.gerald, "Talk-to") { talkGerald(it) }
-        onNpcOpLabel(npcTypes, WfNpcs.hadley, "Talk-to") { talkHadley(it) }
+        // Shared (QuestTalk): Desert Treasure I asks Hadley about the Diamond of Shadow.
+        with(QuestTalk) { default(npcTypes, WfNpcs.hadley) { talkHadley(it) } }
         onNpcOpLabel(npcTypes, WfNpcs.golrie, "Talk-to") { talkGolrie(it) }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(WfNpcs.golrie, WfObjs.golrie_key) { talkGolrie(it.npc) }
@@ -345,7 +347,9 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.ledgeDoor() {
-        val wearing = invTotal(worn, WfObjs.amulet) > 0
+        // Wiki (Waterfall Dungeon): the amulet may be worn or carried, and "it is not needed after
+        // the quest" (Roving Elves, the fire giants).
+        val wearing = state >= COMPLETE || invTotal(worn, WfObjs.amulet) > 0 || carries(WfObjs.amulet)
         val hooks =
             SimpleQuestHooks(
                 conditions =

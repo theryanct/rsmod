@@ -3,6 +3,8 @@ package org.rsmod.content.quests.insearchofthemyreque
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
@@ -30,6 +32,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.membersWanted
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -66,6 +69,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(InSearchOfTheMyreque::class.java, "in_search_of_the_myreque")
@@ -91,9 +95,18 @@ constructor(
             register(npcTypes, MyqNpcs.vanstrom, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkVanstrom(it) }
             register(npcTypes, MyqNpcs.cyreg, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkCyreg(it) }
             register(npcTypes, MyqNpcs.curpile, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkCurpile(it) }
-            register(npcTypes, MyqNpcs.veliaf, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkVeliaf(it) }
+            // Veliaf's own talk; In Aid of the Myreque takes him over once this quest is done, and
+            // after both his vendor talk (generic shops' default) runs.
+            register(npcTypes, MyqNpcs.veliaf, IN_SEARCH_OF_THE_MYREQUE, wants = { stage < COMPLETE }) {
+                talkVeliaf(it)
+            }
             for ((npc, name) in MyqNpcs.members) {
-                register(npcTypes, npc, IN_SEARCH_OF_THE_MYREQUE, wants = { true }) { talkMember(it, name) }
+                // Offered only while the quest runs (the hideout sections); before and after, the
+                // same talk is their plain conversation (the post-hellhound lines), untagged.
+                register(npcTypes, npc, IN_SEARCH_OF_THE_MYREQUE, wants = { stage in STARTED until COMPLETE && (!membersWanted(player) || name !in IA_MEMBERS) }) {
+                    talkMember(it, name)
+                }
+                default(npcTypes, npc) { talkMember(it, name) }
             }
             register(npcTypes, MyqNpcs.stranger, IN_SEARCH_OF_THE_MYREQUE, wants = { stage >= ESCAPED }) {
                 talkStranger(it)
@@ -231,6 +244,8 @@ constructor(
         mes(if (toHollows) "The boatman rows you through the swamp to the Hollows." else "The boatman rows you back to Mort'ton.")
         telejump(if (toHollows) HOLLOWS else MORTTON)
         if (toHollows && stage == BOAT_FIXED) advance(IN_HOLLOWS) // QH 20 -> 25
+        // Morytania Medium: "Board the Swampy boat at the Hollows."
+        if (!toHollows) diaries.complete(player, DiaryTask.MorytaniaSwampBoaty)
     }
 
     /* Curpile's questions */
@@ -501,6 +516,9 @@ constructor(
 
         /** Members with a third, post-hellhound section in the transcript. */
         private val AFTER_HELLHOUND = setOf("Radigad Ponfit", "Polmafi Ferdygris", "Ivan Strom")
+
+        /** The members In Aid of the Myreque has lines for (Sani and Harold keep theirs). */
+        private val IA_MEMBERS = setOf("Radigad Ponfit", "Polmafi Ferdygris", "Ivan Strom")
 
         /** Authored arrival tiles (Ryan-test). */
         private val MORTTON = CoordGrid(3522, 3286, 0)

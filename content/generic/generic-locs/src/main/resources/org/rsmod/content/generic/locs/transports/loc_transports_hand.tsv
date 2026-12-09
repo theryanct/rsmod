@@ -1,0 +1,64 @@
+# Hand-kept loc transports (same columns as loc_transports.tsv, which is generated and must not be
+# edited). Rows here are routes the Shortest Path plugin does not record. Source per block.
+# loc_id	option	ox	oz	olevel	dx	dz	dlevel	skills	duration	target
+#
+# Waterbirth Island + Waterbirth Island Dungeon: tiles/destinations from GregHib/void
+# waterbirth_island.teles.toml joined to the OSRS map locs (loc + op asserted per tile). Void lands
+# seven down-ladders on the up-ladder's own tile; those land one tile past it, as the other pairs do.
+# The Kings' ladder is the Dagannoth Kings boss arena's (content/bosses). The 85 Agility rocks
+# (OSRS Wiki "Rocks (Waterbirth Island)") and the ice cave behind them need 85 Agility.
+8929	Enter	2519	3738	0	2442	10147	0		1	dagannoth_caveentrance_rock
+8966	Climb	2440	10146	0	2523	3740	0		1	dagannoth_rocky_steps
+8930	Enter	2542	3740	0	2545	10143	0	85 agility	1	dagannoth_caveentrance_ice
+10177	Climb-up	2546	10143	0	2544	3741	0		1	dagannoth_ladder_base_ext2
+10177	Climb-down	2546	10143	0	1798	4407	3		1	dagannoth_ladder_base_ext2
+10193	Climb-up	1798	4406	3	2545	10143	0		1	dagexp_entrance_ladder
+10196	Climb-up	1809	4405	2	1807	4405	3		1	dagexp_ladder2
+10195	Climb-down	1808	4405	3	1810	4405	2		1	dagexp_ladder1
+10198	Climb-up	1823	4404	2	1825	4404	3		1	dagexp_ladder4
+10197	Climb-down	1824	4404	3	1822	4404	2		1	dagexp_ladder3
+10200	Climb-up	1834	4388	2	1834	4390	3		1	dagexp_ladder6
+10199	Climb-down	1834	4389	3	1834	4387	2		1	dagexp_ladder5
+10202	Climb-up	1810	4394	1	1812	4394	2		1	dagexp_ladder8
+10201	Climb-down	1811	4394	2	1809	4394	1		1	dagexp_ladder7
+10203	Climb-up	1799	4388	1	1799	4386	2		1	dagexp_ladder9
+10204	Climb-down	1799	4387	2	1799	4389	1		1	dagexp_ladder10
+10206	Climb-up	1798	4382	1	1796	4382	2		1	dagexp_ladder12
+10205	Climb-down	1797	4382	2	1797	4382	1		1	dagexp_ladder11
+10207	Climb-up	1802	4369	1	1800	4369	2		1	dagexp_ladder13
+10208	Climb-down	1801	4369	2	1803	4369	1		1	dagexp_ladder14
+10210	Climb-up	1827	4362	1	1825	4362	2		1	dagexp_ladder16
+10209	Climb-down	1826	4362	2	1828	4362	1		1	dagexp_ladder15
+10211	Climb-up	1863	4371	1	1863	4373	2		1	dagexp_ladder17
+10212	Climb-down	1863	4372	2	1863	4370	1		1	dagexp_ladder18
+10214	Climb-up	1864	4389	1	1864	4387	2		1	dagexp_ladder20
+10213	Climb-down	1864	4388	2	1864	4390	1		1	dagexp_ladder19
+10216	Climb-up	1890	4408	0	1890	4406	1		1	dagexp_ladder22
+10215	Climb-down	1890	4407	1	1890	4409	0		1	dagexp_ladder21
+10217	Climb-up	1957	4371	0	1957	4373	1		1	dagexp_ladder23
+10218	Climb-down	1957	4372	1	1957	4370	0		1	dagexp_ladder24
+10219	Climb-up	1824	4381	2	1824	4379	3		1	dagexp_ladder25
+10220	Climb-down	1824	4380	3	1824	4382	2		1	dagexp_ladder26
+10222	Climb-up	1838	4375	2	1838	4377	3		1	dagexp_ladder28
+10221	Climb-down	1838	4376	3	1838	4374	2		1	dagexp_ladder27
+10224	Climb-up	1850	4385	1	1850	4387	2		1	dagexp_ladder30
+10223	Climb-down	1850	4386	2	1850	4384	1		1	dagexp_ladder29
+10226	Climb-up	1932	4378	1	1932	4380	2		1	dagexp_ladder32
+10225	Climb-down	1932	4379	2	1932	4377	1		1	dagexp_ladder31
+10228	Climb-up	1961	4391	2	1961	4393	3		1	dagexp_ladder34
+10227	Climb-down	1961	4392	3	1961	4392	2		1	dagexp_ladder33
+53252	Climb	2547	3748	0	2547	3744	0	85 agility	1	dagannoth_waterbirth_rock_climb_agility_shortcut_bottom
+53254	Climb	2547	3745	0	2547	3749	0	85 agility	1	dagannoth_waterbirth_rock_climb_agility_shortcut_top
+#
+# Soul Wars portals (Wiki "Soul Wars Portal", "Portal (Isle of Souls)"): Edgeville's portal (3082,3473 in
+# our map; Wiki pin 3083,3474) to Nomad's camp in the lobby, and the lobby portal (2205,2857; pin
+# 2205,2858) back to Edgeville. Its "Enter" asks where in OSRS; here it takes Edgeville. The Ferox
+# Enclave ends are left out for now. Both portals are 3x3: Edgeville's landing is just north of it.
+40474	Enter	3082	3473	0	2207	2858	0		1	soul_wars_edgeville_portal
+40476	Enter	2205	2857	0	3082	3476	0		1	soul_wars_leave_soulwars_portal
+40476	Edgeville	2205	2857	0	3082	3476	0		1	soul_wars_leave_soulwars_portal
+# Well of Voyage cave <-> Isafdar (Wiki "Underground Pass (dungeon)": climb down the well in Iban's rebuilt temple, "Head
+# west and exit the cave"). Cache: regicide_voyage_temple_exit 4007 "Leave" at 2312,9623, regicide_voyage_temple_entrance
+# 4006 "Enter" at 2313,3215. Landing tiles authored from the cache map's open tiles beside each.
+4007	Leave	2312	9623	0	2312	3213	0		2	Cave exit
+4006	Enter	2313	3215	0	2315	9624	0		2	Cave entrance

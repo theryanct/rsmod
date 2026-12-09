@@ -39,3 +39,5 @@ patch	spirit_port_sarim	SpiritTree	farming_spirit_tree_patch_1	farming_transmit_
 patch	spirit_etceteria	SpiritTree	farming_spirit_tree_patch_2	farming_transmit_b	2612	3857	0
 patch	spirit_brimhaven	SpiritTree	farming_spirit_tree_patch_3	farming_transmit_b	2801	3202	0
 patch	herb_troll_stronghold	Herb	myarm_herbpatch	farming_transmit_a	2826	3694	0
+patch	veg_harmony	Allotment	farming_veg_patch_9	farming_transmit_a	3794	2833	0
+patch	herb_harmony	Herb	farming_herb_patch_5	farming_transmit_b	3789	2837	0

@@ -53,6 +53,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
     private val logger = InlineLogger()
 
     override fun ScriptContext.startup() {
+        SlayerRemote.openRewards = { it.open() }
         var bound = 0
         for (master in SlayerData.masters) {
             val npc = SlayerNpcs.byName.getValue(master.npc)
@@ -78,6 +79,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         }
     }
 
+    /** Also used by the Remote Slayer gem ([SlayerRemote]). */
     private fun ProtectedAccess.open() {
         player.syncSlayerPointsDisplay()
         ifOpenMainModal(SlayerRewardInterfaces.slayer_rewards)

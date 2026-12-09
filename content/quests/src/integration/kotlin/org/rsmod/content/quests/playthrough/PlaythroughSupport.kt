@@ -49,6 +49,7 @@ constructor(
     val resumeString: org.rsmod.api.net.rsprot.handlers.ResumePStringDialogHandler,
     val if3Button: If3ButtonHandler,
     val opObjT: org.rsmod.api.net.rsprot.handlers.OpObjTHandler,
+    val ifButtonT: org.rsmod.api.net.rsprot.handlers.IfButtonTHandler,
     val if1Button: If1ButtonHandler,
     val ifSubOp: IfSubOpHandler,
     val componentTypes: org.rsmod.game.type.comp.ComponentTypeList,

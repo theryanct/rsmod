@@ -5,7 +5,9 @@ import java.util.WeakHashMap
 import kotlin.math.abs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
@@ -24,9 +26,13 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.agility.AgilityData.Obstacle
 import org.rsmod.content.skills.agility.AgilityData.Shortcut
 import org.rsmod.content.skills.agility.AgilityData.Target
+import org.rsmod.content.skills.agility.dorgesh.DorgeshState
+import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegAllowed
+import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegCrossed
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -139,6 +145,12 @@ constructor(
             mes("You need an Agility level of ${obstacle.level} to attempt this.")
             return
         }
+        // Wiki "Ape Atoll Agility Course": only a ninja monkey (small/medium) or Kruk greegree can
+        // use it; otherwise "Only the stealthiest and most agile monkey can use this!".
+        if (obstacle.course == APE_ATOLL && AgilityObjs.ninja_greegrees.none { player.worn[Wearpos.RightHand.slot]?.id == it.id }) {
+            mes("Only the stealthiest and most agile monkey can use this!")
+            return
+        }
         val start = obstacle.start
         if (start != null && !isNear(start)) {
             mes("You can't do that from here.")
@@ -162,21 +174,49 @@ constructor(
             return
         }
         val course = courses[obstacle.course] ?: return
+        // Kandarin Medium: "Complete a lap of the Barbarian agility course."
+        if (course.key == "barbarian") diaries.complete(player, DiaryTask.KandarinBarbarianAgility)
+        // Kandarin Hard: "Complete a lap of the Seers' Village agility course."
+        if (course.key == "seers") diaries.complete(player, DiaryTask.KandarinSeersRooftop)
+        // Fremennik Elite: "Complete a lap of the Rellekka agility course."
+        if (course.key == "rellekka") diaries.complete(player, DiaryTask.FremennikRellekkaRooftop)
         if (course.lapBonusXp > 0) {
             statAdvance(stats.agility, course.lapBonusXp * xpMods.get(player, stats.agility))
         }
         mes("You complete a lap of the ${course.title}.")
         // Lumbridge & Draynor Easy: "Complete a lap of the Draynor Village agility course."
         if (course.key == "draynor") diaries.complete(player, DiaryTask.LumbDraynorAgility)
+        // Lumbridge & Draynor Medium: "Complete a lap of the Al Kharid agility course."
+        if (course.key == "alkharid") diaries.complete(player, DiaryTask.LumbAlKharidRooftop)
+        // Morytania Medium: "Complete a lap of the Canifis agility course."
+        if (course.key == "canifis") diaries.complete(player, DiaryTask.MorytaniaCanifisAgility)
+        // Desert Hard: "Complete a lap of the Pollnivneach agility course."
+        if (course.key == "pollnivneach") diaries.complete(player, DiaryTask.DesertPollnivneachRooftop)
+        // Kourend & Kebos Easy: "Do a lap of either tier of the Shayzien Agility Course." (basic
+        // tier built; the advanced tier isn't).
+        if (course.key == "shayzien") diaries.complete(player, DiaryTask.KourendShayzienAgility)
+        // Western Provinces Hard: "Complete a lap of the Ape Atoll agility course."
+        if (course.key == APE_ATOLL) diaries.complete(player, DiaryTask.WesternApeAgility)
+        // Western Provinces Easy: "Complete a lap of the Gnome agility course."
+        if (course.key == "gnome") diaries.complete(player, DiaryTask.WesternGnomeAgility)
+        // Wilderness Medium: "Complete a lap of the Wilderness Agility Course."
+        if (course.key == "wilderness") diaries.complete(player, DiaryTask.WildernessAgility)
+        // Varrock Medium: "Complete a lap of the Varrock Agility course."
+        if (course.key == "varrock") diaries.complete(player, DiaryTask.VarrockAgility)
+        // Falador Hard: "Complete a lap of the Falador rooftop agility course."
+        if (course.key == "falador") diaries.complete(player, DiaryTask.FaladorRooftop)
+        if (course.key == "ardougne") diaries.complete(player, DiaryTask.ArdyRooftop)
         if (course.markChance <= 0) {
             return
         }
+        val bonus = if (course.key == "seers") seersMarkBonus() else 0
         if (player.isFeatureOn(Feature.MarksOfGracePerLap)) {
-            awardLapMarks()
+            awardLapMarks(bonus)
             return
         }
         val markSpawn = course.markSpawn
-        if (markSpawn != null && random.of(course.markChance) == 0) {
+        // A [bonus]% more marks: the 1/markChance lap roll scaled by 1 + bonus/100.
+        if (markSpawn != null && random.of(course.markChance * 100) < 100 + bonus) {
             objRepo.add(AgilityObjs.mark_of_grace, resolve(markSpawn), MARK_DURATION, player)
             mes("A Mark of Grace appears on the course.")
         }
@@ -187,8 +227,9 @@ constructor(
      * per lap, into the inventory; with no room, on the floor at the player's feet (Ryan
      * 2026-11-29: drop at feet, not the bank). No mark spawns on the course. // authored
      */
-    private fun ProtectedAccess.awardLapMarks() {
-        val marks = player.minigamePoints(1)
+    private fun ProtectedAccess.awardLapMarks(bonus: Int) {
+        // Authored: the Seers' diary bonus (Kandarin headgear) is a [bonus]% chance of one more.
+        val marks = player.minigamePoints(1) + (if (bonus > 0 && random.of(100) < bonus) 1 else 0)
         val mark = AgilityObjs.mark_of_grace
         if (!invAdd(inv, mark, marks).success) {
             objRepo.add(mark, player.coords, MARK_DURATION, player, count = marks)
@@ -196,6 +237,21 @@ constructor(
         }
         val word = if (marks == 1) "Mark" else "Marks"
         mes("You receive $marks $word of Grace for the lap.")
+    }
+
+    /**
+     * Wiki "Kandarin Diary" rewards: 5% more marks of grace on the Seers' Village Rooftop Course
+     * (easy), 10% (medium), 15% (hard): active once the tier's reward is claimed (Wiki "Kandarin
+     * headgear 2": "always active upon claiming rewards").
+     */
+    private fun ProtectedAccess.seersMarkBonus(): Int {
+        val claimed = { tier: DiaryTier -> diaries.claimed(player, DiaryRegion.Kandarin, tier) }
+        return when {
+            claimed(DiaryTier.Hard) -> 15
+            claimed(DiaryTier.Medium) -> 10
+            claimed(DiaryTier.Easy) -> 5
+            else -> 0
+        }
     }
 
     private suspend fun ProtectedAccess.shortcut(rows: List<Shortcut>) {
@@ -217,10 +273,18 @@ constructor(
             mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
             return
         }
+        val dorgesh = shortcut.locs.any { it in DorgeshState.COURSE_LOCS }
+        // Dorgesh-Kaan Agility Course: delicate parts only go by the grapple route.
+        if (dorgesh && !agilityLegAllowed()) return
         val a = resolve(shortcut.sideA)
         val b = resolve(shortcut.sideB)
         val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
+        if (end == a && shortcut.locs.any { it in ONE_WAY_LOCS }) {
+            mes("You can't climb back up the rocks from here.") // Authored (not Wiki).
+            return
+        }
         move(shortcut.anim, shortcut.ticks, end, climb = false)
+        if (dorgesh) agilityLegCrossed()
         if (shortcut.xp > 0) {
             statAdvance(stats.agility, shortcut.xp * xpMods.get(player, stats.agility))
         }
@@ -228,13 +292,45 @@ constructor(
         if ("lumbridge_sc_fencejump" in shortcut.locs && a.x in 3235..3245 && a.z in 3330..3340) {
             diaries.complete(player, DiaryTask.VarrockFence)
         }
+        // Lumbridge & Draynor Hard: "Squeeze past the jutting wall on your way to the cosmic altar."
+        if ("fairy_sc_juttingwall" in shortcut.locs) diaries.complete(player, DiaryTask.LumbJuttingWall)
+        // Morytania Hard: "Use the shortcut to get to the bridge over the Salve." (either railing)
+        if (shortcut.locs.any { it.startsWith("morytania_railing_sc_fence") }) {
+            diaries.complete(player, DiaryTask.MorytaniaSalveBridge)
+        }
+        // Morytania Hard: "Climb up the advanced spike chain within Slayer Tower." (up to floor 2)
+        if ("slayertower_sc_chainbottom" in shortcut.locs && end.level == 2) {
+            diaries.complete(player, DiaryTask.MorytaniaAdvancedSpikes)
+        }
+        // Varrock Hard: "Squeeze through the obstacle pipe in Edgeville dungeon." (either way)
+        if ("varrock_dungeon_pipe_sc" in shortcut.locs) diaries.complete(player, DiaryTask.VarrockObstaclePipe)
+        // Falador Elite: "Jump over the strange floor in Taverley dungeon." (the jump never fails
+        // here, so no damage is ever taken).
+        if ("taverly_dungeon_floor_spikes_sc" in shortcut.locs) diaries.complete(player, DiaryTask.FaladorStrangeFloor)
         // Kandarin Easy: "Cross the Coal truck log shortcut." (2598-2603,3477, either way)
         if ("mine_log_balance1" in shortcut.locs) {
             diaries.complete(player, DiaryTask.KandarinLogShortcut)
         }
+        // Western Medium: "Take the agility shortcut from the Grand Tree to Otto's Grotto." (the
+        // Stronghold rocks, climbed out to the bottom rock's side, 2489,3520)
+        if ("gnome_stronghold_sc_rock_top" in shortcut.locs && end.z >= GNOME_ROCKS_BOTTOM_Z) {
+            diaries.complete(player, DiaryTask.WesternGnomeShortcut)
+        }
         // Falador Easy: "Climb over the western Falador wall." (the crumbling wall, 2935,3355)
         if ("fai_falador_castle_crumble_mid" in shortcut.locs && a.x in 2930..2940 && a.z in 3350..3360) {
             diaries.complete(player, DiaryTask.FaladorWall)
+        }
+        // Wilderness Hard: "Take the agility shortcut from Trollheim into the Wilderness."
+        if ("trollheim_wildy_climb_rocks" in shortcut.locs) diaries.complete(player, DiaryTask.WildernessTrollShortcut)
+        // Western Elite: "Use the Elven overpass advanced cliffside shortcut." (the 85 row, either way)
+        if ("elves_overpass_sc_rocks_top" in shortcut.locs && shortcut.level == ELVEN_ADVANCED_LEVEL) {
+            diaries.complete(player, DiaryTask.WesternAdvancedShortcut)
+        }
+        // Kourend & Kebos Medium: "Use the boulder leap shortcut in the Arceuus essence mine."
+        if ("archeuus_runestone_shortcut_boulder" in shortcut.locs) diaries.complete(player, DiaryTask.KourendBoulderLeap)
+        // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
+        if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
+            diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
         }
     }
 
@@ -281,16 +377,22 @@ constructor(
     private fun ProtectedAccess.resolve(target: Target): CoordGrid =
         CoordGrid(target.x ?: player.coords.x, target.z ?: player.coords.z, target.level)
 
-    private fun distance(a: CoordGrid, b: CoordGrid): Int = abs(a.x - b.x) + abs(a.z - b.z)
+    // A side on another floor (the Slayer Tower chains) is never the near side.
+    private fun distance(a: CoordGrid, b: CoordGrid): Int =
+        abs(a.x - b.x) + abs(a.z - b.z) + if (a.level != b.level) OTHER_FLOOR else 0
 
     private companion object {
         /** Marks of grace stay on the course for about ten minutes. */
         const val MARK_DURATION = 1000
+        const val APE_ATOLL = "apeatoll"
         /**
          * A shortcut row is used only when the player is this close to one of its sides (a loc copy
          * in another map square has no row and must not move the player across the map).
          */
         const val MAX_REACH = 12
+        const val OTHER_FLOOR = 1000
+        /** North of the Stronghold rocks' rockfalloff: the bottom rock (2489,3520) side. */
+        const val GNOME_ROCKS_BOTTOM_Z = 3518
 
         const val STEPPING_STONE_ANIM = "human_steppingstonejump"
 
@@ -304,6 +406,8 @@ constructor(
          */
         val AP_REACH =
             mapOf(
+                // Salve railing: used back from the path at 3427,3477, across the bank (CI 48003631521).
+                "morytania_railing_sc_fence_1" to 4,
                 "rooftops_kharid_bamboo_tree_top" to 2,
                 "rooftops_varrock_wallswing" to 3,
                 "rooftops_pollnivneach_marketstall" to 3,
@@ -315,11 +419,25 @@ constructor(
                 // Goblin Village tight gap: used from the south-east bank across the rocks
                 // (shortcut sweep, CI 46294085365).
                 "burthorpe_diary_shortcut" to 3,
+                // Dorgesh-Kaan cable swings: both ropes hang at the gap's west edge (x 2728/2729) and
+                // are swung from the east bank too (Wiki: the route is run back and forth; CI 47998981424).
+                "dorgesh_caves_rope_swing" to 9,
+                // Trollheim rocks into the Wilderness: ground rocks on a slope, climbed from the top tile
+                // 2950,3681 beside them (shortcut sweep, CI 48048847920).
+                "trollheim_wildy_climb_rocks" to 2,
             )
         /**
          * Tiles from a stepping stone the jump starts from: shortcut sides are the bank tiles, up to
          * 3 tiles off (Lumbridge Swamp stone 3151,3363: banks 3149 and 3154).
          */
         const val STONE_REACH = 3
+
+        /**
+         * Shortcuts used from side a to side b only. Wiki "Rocks (Wilderness, Trollheim)": the final
+         * step "is one-way and can not be used to leave the Wilderness".
+         */
+        val ONE_WAY_LOCS = setOf("trollheim_wildy_climb_rocks", "archeuus_runestone_shortcut_boulder")
+        /** Wiki "Rocks (Tirannwn)": the advanced shortcut's Agility level. */
+        const val ELVEN_ADVANCED_LEVEL = 85
     }
 }

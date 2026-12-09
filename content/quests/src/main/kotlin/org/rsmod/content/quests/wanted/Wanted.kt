@@ -96,8 +96,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   rune or 20 pure essence are taken up front once you have them.
  * - Commorb dossiers have no Wiki text (the Wiki shows images): an Authored box says so.
  * - Sir Tiffy's "Ask about buying armour" / "Can I switch respawns" options do nothing, Amik's
- *   Asgarnian ale errand only plays the Wiki lines, the White Knight armoury (Sir Vyvin) and the
- *   knight-rank kill counts aren't built.
+ *   Asgarnian ale errand only plays the Wiki lines. The kill score and Sir Vyvin's armoury are
+ *   [WhiteKnightArmoury].
  * - A lost Commorb is replaced free by Tiffy; a lost hat by Savant.
  */
 class Wanted
@@ -375,6 +375,8 @@ constructor(
         if (!has || !carries(WantedObjs.hat) || player.isQuestComplete(WANTED)) return
         invDel(inv, WantedObjs.hat, 1)
         statAdvance(stats.slayer, REWARD_SLAYER_XP * xpMods.get(player, stats.slayer))
+        // Mod Ash: the White Knight kill score gets +100 at the end of the quest.
+        WhiteKnightArmoury.add(player, WhiteKnightArmoury.QUEST_BONUS)
         completeQuest(WANTED)
     }
 

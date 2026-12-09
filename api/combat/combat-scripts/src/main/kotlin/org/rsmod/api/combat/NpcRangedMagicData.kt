@@ -3,6 +3,8 @@ package org.rsmod.api.combat
 import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.game.type.npc.NpcType
+import org.rsmod.game.type.seq.SeqType
+import org.rsmod.game.type.spot.SpotanimType
 
 /**
  * Ranged and magic npc attackers (`npc_attacks.tsv`, generated from the OSRS Wiki infobox_monster
@@ -15,7 +17,17 @@ internal object NpcRangedMagicData {
         Magic,
     }
 
-    class Attack(val npc: String, val style: Style, val maxHit: Int, val speed: Int)
+    class Attack(
+        val npc: String,
+        val style: Style,
+        val maxHit: Int,
+        val speed: Int,
+        /** Overrides from a [NpcAttackChoice]: attack anim, impact spotanim, no projectile. */
+        val anim: SeqType? = null,
+        val impact: SpotanimType? = null,
+        val projectile: Boolean = true,
+        val travel: SpotanimType? = null,
+    )
 
     val attacks: List<Attack> by lazy {
         val input =
@@ -59,4 +71,17 @@ internal object NpcRangedMagicEditor : NpcEditor() {
             }
         }
     }
+}
+
+/**
+ * Read-only view of the ranged/magic npc attacks (`npc_attacks.tsv`) for other modules, e.g. the
+ * Lunar spell Monster Examine (max hit, attack speed, main style).
+ */
+public object NpcAttackStats {
+    public class RangedMagic(public val magic: Boolean, public val maxHit: Int, public val speed: Int)
+
+    private val byName by lazy { NpcRangedMagicData.attacks.associateBy { it.npc } }
+
+    public fun rangedMagic(npc: String): RangedMagic? =
+        byName[npc]?.let { RangedMagic(it.style == NpcRangedMagicData.Style.Magic, it.maxHit, it.speed) }
 }

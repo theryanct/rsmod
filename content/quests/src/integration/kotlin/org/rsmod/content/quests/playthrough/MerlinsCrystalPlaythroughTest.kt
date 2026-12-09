@@ -135,15 +135,11 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
     give("tinderbox")
     useOnHeld("tinderbox", "unlit_black_candle")
     expectCarrying("lit_black_candle")
+    // The Wiki quick guide drops the bat bones while standing on the star (Ryan, b141: Drop did
+    // nothing); using them on the star works too (MerlinsCrystal binds both).
     give("bat_bones")
-    useOnLoc(
-        "bat_bones",
-        "merlin_star",
-        near = CoordGrid(2780, 3515, 0),
-        options = listOf("Snarthon Candtrick Termanto"),
-        radius = 1,
-        expectDialogue = true,
-    )
+    standAt(CoordGrid(2780, 3515, 0))
+    heldOp("bat_bones", "Drop", options = listOf("Snarthon Candtrick Termanto"), expectDialogue = true)
     state(MerlinsCrystal.BOUND)
     expectNotCarrying("bat_bones")
     // 10: smash the crystal with Excalibur, then back to King Arthur.

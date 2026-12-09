@@ -1,0 +1,14 @@
+# Generated from the OSRS Wiki page "Transcript:Fisherman Frodi" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Fisherman Frodi	Good day, Your Royal Highness.
+1	line	Player	Good day. What are you doing?
+1	line	Fisherman Frodi	You know very well what I'm doing, Your Royal Highness.
+1	line	Player	Just teasing!
+1	action	end
+0	section	Right-click Check-Approval
+1	line	Player	Can you tell me how the kingdom approves of me?
+1	line	Fisherman Frodi	[amount]% of people approve of you.
+1	action	end
+0	section	If the storerooms are full
+1	line	Fisherman Frodi	The storerooms are full, your Highness. You should talk to Advisor Ghrim to collect what we've gathered for you.
+1	action	end

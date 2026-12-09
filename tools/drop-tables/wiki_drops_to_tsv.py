@@ -8,7 +8,7 @@ Args: drops_pages.json item_ids.json obj.sym npc.sym out.tsv log.tsv spawns.toml
 Only npcs that appear in the given spawn files get a table. Per wiki page, drops are grouped by
 the DropsTableHead `dropversion` (e.g. "Drop table 1"); each infobox version's `dropversion` picks
 its table (default: the page's first table). Section headings decide how a line rolls:
-  "100%"/rarity Always -> always; "Tertiary" -> independent roll; anything else -> main table
+  "100%"/rarity Always -> always; "Tertiary", "Pre-roll", "Secondary" or "Minor drops" -> independent roll; anything else -> main table
 (one roll, the remainder is nothing). {{GemDropTable|r}}, {{RareDropTable|r}} and DropsLines named
 after the shared tables become main-table slots that roll the shared table.
 
@@ -21,6 +21,7 @@ Output (tab separated, '#' starts a comment):
   sharedref <gem|rdt|megarare> <num> <den>
 """
 import json, re, sys
+import os
 from collections import Counter, defaultdict
 from fractions import Fraction
 
@@ -63,6 +64,14 @@ def read_sym(path):
 
 obj_sym, npc_sym = read_sym(sys.argv[3]), read_sym(sys.argv[4])
 npc_ids = {v: k for k, v in npc_sym.items()}
+# Pets are rolled by content/other/pets (pets.tsv, with its own odds and dupe handling): a drop-table
+# pet would double the chance.
+PETS_TSV = "content/other/pets/src/main/resources/org/rsmod/content/other/pets/pets.tsv"
+PET_OBJS = set()
+if os.path.exists(PETS_TSV):
+    for line in open(PETS_TSV, encoding="utf-8"):
+        cols = line.rstrip("\n").split("\t")
+        if len(cols) > 2 and not line.startswith("#"): PET_OBJS.add(cols[2])
 out_path, log_path = sys.argv[5], sys.argv[6]
 spawned = set()
 for path in sys.argv[7:]:
@@ -87,6 +96,11 @@ DROP_TABLE_PAGE_SECTIONS = {
     "uncommonseed": "Uncommon seed drop table", "allotmentseed": "Allotment seed drop table",
     "treeherbseed": "Tree-herb seed drop table",
 }
+# Sections that are an extra roll without saying so in the heading (the page text does).
+EXTRA_ROLL_SECTIONS = {("Artio", "supplies"), ("Spindel", "supplies")}
+# Sections this format can't express, rolled by the boss's own hook instead: Skotizo's ancient
+# shards are their own guaranteed roll of 1-5 (content/bosses skotizo/Skotizo.kt).
+HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards")}
 log, stats = [], Counter()
 
 
@@ -167,8 +181,25 @@ def parse_lines(text):
             dv = fields(strip_nested(body)).get("dropversion", ""); continue
         if kind == "DropsTableBottom":
             dv = ""; continue
-        out.append((dv, section, kind, body))
+        line_dv = dv
+        if not line_dv and kind in SUBTABLE_TEMPLATES:
+            # Outside a DropsTableHead (Obor: {{HerbDropTableInfo|7/135}} above the Members table,
+            # {{GemDropTable|3/135|dropversion=Members}}): its own dropversion, else the next
+            # table head's in the same section.
+            line_dv = fields(strip_nested(body)).get("dropversion", "") or next_head_dv(events, body, section)
+        out.append((line_dv, section, kind, body))
     return out
+
+
+def next_head_dv(events, body, section):
+    """The dropversion of the first DropsTableHead after [body] before the next heading."""
+    seen = False
+    for _, kind, b in events:
+        if b is body: seen = True; continue
+        if not seen: continue
+        if kind == "heading": return ""
+        if kind == "DropsTableHead": return fields(strip_nested(b)).get("dropversion", "")
+    return ""
 
 
 def build_table(lines, page):
@@ -197,18 +228,30 @@ def build_table(lines, page):
         f = fields(strip_nested(body))
         name = f.get("name", "")
         if not name or name.lower() in SKIP_ITEMS: continue
+        if (page, section.lower()) in HOOK_ROLLED_SECTIONS:
+            log.append((page, name, "rolled by the boss hook", section)); continue
         r = rarity(f.get("rarity"))
         if r is None:
             stats["bad_rarity"] += 1; log.append((page, name, "unparsed rarity", f.get("rarity", ""))); continue
         if name.lower() in SHARED:
             if isinstance(r, Fraction): main.append(("sharedref", SHARED[name.lower()], r))
             continue
-        tert = "tertiary" in section.lower()
+        # "Pre-roll" items (Brutus, Vorkath, ...) roll on their own before the main table: kept as
+        # independent rolls (a pre-roll hit does not skip the main roll here).
+        # A "Secondary Supply roll" (Callisto; Artio's "Supplies": "a 1/3 chance to receive a supply
+        # drop in addition to the regular drops") is its own roll, not part of the main table:
+        # kept as independent rolls too (six lines at 1/18 each, so about one in three kills).
+        # "Minor drops" (Chaos Elemental): one rolls alongside every major drop; with one main table
+        # per npc here, each is its own independent roll instead (about one per kill at 1/5 each).
+        tert = (any(w in section.lower() for w in ("tertiary", "pre-roll", "secondary", "minor drops"))
+                or (page, section.lower()) in EXTRA_ROLL_SECTIONS)
         if tert and r == "always":
             stats["conditional"] += 1; log.append((page, name, "skipped conditional tertiary (Always)", section)); continue
         oid = obj_id(name)
         if oid is None:
             stats["no_obj"] += 1; log.append((page, name, "no obj id in this cache", "")); continue
+        if obj_sym.get(oid) in PET_OBJS:
+            stats["pet"] += 1; log.append((page, name, "pet: rolled by the pets module (pets.tsv)", "")); continue
         lo, hi, noted = quantity(f.get("quantity"))
         entry = (oid, lo, hi, noted)
         if r == "always": always.append(entry)
@@ -231,6 +274,15 @@ def infobox_versions(text):
 
 
 def fmt_entry(e): return f"{e[0]}\t{e[1]}\t{e[2]}\t{int(e[3])}"
+
+
+# Ryan (12-06): chest uniques moved to the boss's own drop (no chests, no keys). Wiki page ->
+# extra tertiary rows (obj id, min, max, noted, rate): the chest's 1/118 rolled independently of
+# the boss table, so it doesn't reshape the main table.
+EXTRA_TERTIARY = {
+    "Obor": [((20756, 1, 1, False), Fraction(1, 118))],  # hillgiant_boss_club, Chest (Obor's lair)
+    "Bryophyta": [((22372, 1, 1, False), Fraction(1, 118))],  # gb_moss_essence, Chest (Bryophyta's lair)
+}
 
 
 def write_table(w, always, main, tertiary, title):
@@ -277,7 +329,12 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
         order = list(by_dv)
         assign = defaultdict(set)
         for ids, dv in versions:
-            key = dv if dv in by_dv else ("" if "" in by_dv else order[0])
+            # An infobox may list several (Obor/Bryophyta: "Members,Free-to-play"): this is a
+            # members world, so Members first, then the listed order.
+            parts = [p.strip() for p in dv.split(",") if p.strip()]
+            parts.sort(key=lambda p: p.lower() != "members")
+            listed = next((p for p in parts if p in by_dv), None)
+            key = dv if dv in by_dv else (listed if listed is not None else ("" if "" in by_dv else order[0]))
             assign[key] |= set(ids) & spawned
         for dv, npcs in assign.items():
             for dup in sorted(npcs & assigned):
@@ -286,6 +343,7 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
             if not npcs: continue
             wildy_before = stats["wilderness_only"]
             a, m, t = build_table(by_dv[dv], title)
+            t = t + EXTRA_TERTIARY.get(title, [])
             only_wildy = stats["wilderness_only"] > wildy_before and not (a or m or t)
             if not only_wildy and not (a or m) and (unexpanded or not t):
                 # The main table lives in a template we could not expand: emit no table so the npc

@@ -1,10 +1,17 @@
 package org.rsmod.content.skills.farming
 
+import org.rsmod.api.combat.manager.MagicRuneManager
+import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
+import org.rsmod.api.spells.MagicSpellRegistry
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import kotlin.math.abs
 import kotlin.math.max
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.features.invAddGathered
@@ -12,19 +19,21 @@ import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.farmingLvl
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
+import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onOpLocT
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
@@ -88,6 +97,9 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val diaries: AchievementDiaries,
+    private val spells: MagicSpellRegistry,
+    private val runes: MagicRuneManager,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -158,6 +170,7 @@ constructor(
             }
         }
         bindKeldaPatch()
+        bindScarecrowBuild()
         onPlayerLogin { refresh(player) }
         onPlayerSoftTimer(FarmingTimers.refresh) { refresh(player) }
         installHooks()
@@ -183,10 +196,12 @@ constructor(
     }
 
     private fun ScriptContext.bindItems(patch: Patch, base: LocType) {
+        if (patch.kind == Kind.Flower) onOpLocU(base, ScarecrowObjs.scarecrow) { placeScarecrow(patch) }
         onOpLocU(base, FarmingObjs.rake) { rake(it.loc, patch, opIndex(it.type, "rake")) }
         onOpLocU(base, FarmingObjs.spade) { clear(patch) }
         onOpLocU(base, FarmingObjs.compost) { compost(patch, supercompost = false) }
         onOpLocU(base, FarmingObjs.supercompost) { compost(patch, supercompost = true) }
+        onOpLocT(base, FertileSoilComps.spell) { fertileSoil(patch) }
         onOpLocU(base, SeedlingObjs.empty_pot) { fillPot(patch) }
         if (patch.kind.wateredOffset > 0) {
             for (can in FarmingObjs.watering_cans.drop(1)) {
@@ -260,6 +275,7 @@ constructor(
             "harvest",
             "pick" -> harvest(loc, patch, op)
             "check-health" -> checkHealth(patch)
+            "chop",
             "chop down",
             "chop-down" -> chop(loc, patch, op)
             "clear" -> clear(patch)
@@ -270,7 +286,8 @@ constructor(
     }
 
     /* Patch state: [state varp] bits 0-1 weeds (3 = clear), 2-7 crop (index + 1), 8-9 compost,
-     * 10 watered (trees: health checked), 11-14 harvest lives, 15 tree stump; [time varp] minute
+     * 10 watered (trees: health checked), 11-14 harvest lives, 15 tree stump, 16 protected, 17 a
+     * scarecrow stands in the (flower) patch; [time varp] minute
      * the crop was planted (trees, once checked: minute the tree was cut down). */
 
     private class State(
@@ -281,6 +298,7 @@ constructor(
         var lives: Int,
         var stump: Boolean = false,
         var protected: Boolean = false,
+        var scarecrow: Boolean = false,
     ) {
         fun pack(): Int =
             (weeds and 3) or
@@ -289,7 +307,8 @@ constructor(
                 ((if (watered) 1 else 0) shl 10) or
                 ((lives and 15) shl 11) or
                 ((if (stump) 1 else 0) shl 15) or
-                ((if (protected) 1 else 0) shl 16)
+                ((if (protected) 1 else 0) shl 16) or
+                ((if (scarecrow) 1 else 0) shl 17)
     }
 
     private fun unpack(value: Int): State =
@@ -301,6 +320,7 @@ constructor(
             lives = (value shr 11) and 15,
             stump = (value shr 15) and 1 == 1,
             protected = (value shr 16) and 1 == 1,
+            scarecrow = (value shr 17) and 1 == 1,
         )
 
     private fun Player.state(patch: Patch): State =
@@ -329,6 +349,8 @@ constructor(
 
     /** Fruit/berries now on a health-checked fruit kind: stored count + regrowth since [planted]. */
     private fun Player.fruits(patch: Patch, state: State, crop: Crop): Int {
+        // Wiki "Celastrus tree": "Regrow: No".
+        if (crop.kind == Kind.Celastrus) return state.lives.coerceIn(0, crop.maxFruit)
         val regrown = max(0, nowMinutes() - planted(patch)) / max(1, crop.regrowMinutes)
         return (state.lives + regrown).coerceAtMost(crop.maxFruit)
     }
@@ -339,6 +361,7 @@ constructor(
 
     private fun Player.displayValue(patch: Patch): Int {
         val state = state(patch)
+        if (state.scarecrow) return SCARECROW_VALUE
         val crop = state.crop ?: return state.weeds
         if (crop.kind in FarmingData.woodKinds && state.watered) {
             return if (isStump(patch, state)) crop.stumpValue else crop.checkedValue
@@ -350,6 +373,7 @@ constructor(
             }
             if (state.stump) return crop.stumpValue
             val fruit = fruits(patch, state, crop)
+            if (crop.kind == Kind.Celastrus) return FarmingData.CELASTRUS_EMPTY - fruit
             return if (fruit == 0) crop.grownValue else crop.fruitValue + fruit - 1
         }
         val stage = stage(patch, crop)
@@ -585,6 +609,35 @@ constructor(
         )
     }
 
+    /**
+     * Wiki "Fertile Soil" (Lunar, 83 Magic, 87 Magic xp + 18 Farming xp; 3 astral, 2 nature, 15
+     * earth): treats the targeted patch with supercompost. Ultracompost (ash covered tome) isn't
+     * built. Morytania Elite: "Fertilize the Morytania herb patch using Lunar Magic."
+     */
+    private fun ProtectedAccess.fertileSoil(patch: Patch) {
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop != null && player.isGrown(patch, crop)) {
+            mes("Composting it isn't going to make it any bigger.")
+            return
+        }
+        if (state.compost > 0) {
+            mes("This ${patch.kind.noun} has already been treated with compost.")
+            return
+        }
+        val spell = spells.getObjSpell(FertileSoilObjs.spell) ?: return
+        if (runes.attemptCast(player, spell) is CastResult.Failure) return
+        anim(FertileSoilSeqs.cast)
+        spotanim(FertileSoilSpots.spot)
+        state.compost = 2
+        if (crop != null) state.lives += state.compost
+        player.save(patch, state)
+        mes("You treat the ${patch.kind.noun} with supercompost.")
+        statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
+        statAdvance(stats.farming, FERTILE_SOIL_FARMING_XP * xpMods.get(player, stats.farming))
+        if (patch.key == MORYTANIA_HERB) diaries.complete(player, DiaryTask.MorytaniaFertilizeHerb)
+    }
+
     private fun ProtectedAccess.plant(
         patch: Patch,
         crop: Crop,
@@ -592,7 +645,7 @@ constructor(
         auguste: Boolean = false,
     ) {
         val state = player.state(patch)
-        if (state.crop != null) {
+        if (state.crop != null || state.scarecrow) {
             mes("You can only plant ${crop.key} seeds in an empty ${patch.kind.noun}.")
             return
         }
@@ -643,6 +696,8 @@ constructor(
         player.save(patch, state, planted = nowMinutes())
         statAdvance(stats.farming, crop.plantXp * xpMods.get(player, stats.farming))
         FarmingHooks.firePlanted(player, patch.key, crop.key)
+        // Kandarin Easy: "Plant jute seeds in the farming patch north of McGrubor's Wood."
+        if (patch.key == "hops_mcgrubor" && crop.key == "jute") diaries.complete(player, DiaryTask.KandarinJute)
         if (auguste) {
             // Wiki (Transcript:Enlightened Journey, "Planting the sapling").
             VarPlayerIntMapSetter.set(player, FarmingQuestVarBits.zep_sapling_check, 1)
@@ -692,7 +747,7 @@ constructor(
     /** Wiki "Plant pot": an empty pot used on a weeded, empty patch with a gardening trowel. */
     private fun ProtectedAccess.fillPot(patch: Patch) {
         val state = player.state(patch)
-        if (state.crop != null || state.weeds < 3) {
+        if (state.crop != null || state.scarecrow || state.weeds < 3) {
             mes("This ${patch.kind.noun} needs to be weeded and empty to fill a plant pot.")
             return
         }
@@ -755,11 +810,28 @@ constructor(
             mes("You don't have enough room in your inventory.")
             return
         }
+        // Ardougne Medium: "Harvest some strawberries from the Ardougne farming patch."
+        if (crop.key == "strawberry" && patch.key.startsWith("ardougne_veg")) {
+            diaries.complete(player, DiaryTask.ArdyStrawberries)
+        }
+        // Ardougne Elite: "Pick some Torstol from the patch north of Ardougne."
+        if (crop.key == "torstol" && patch.key == "ardougne_herb") diaries.complete(player, DiaryTask.ArdyTorstol)
+        // Morytania Hard: "Harvest some Watermelon from the Allotment patch on Harmony Island."
+        if (crop.key == "watermelon" && patch.key == "veg_harmony") {
+            diaries.complete(player, DiaryTask.MorytaniaWatermelon)
+        }
+        // Lumbridge & Draynor Hard: "Pick some Belladonna from the farming patch at Draynor Manor."
+        if (crop.key == "belladonna" && patch.key == "belladonna_draynor") {
+            diaries.complete(player, DiaryTask.LumbBelladonna)
+        }
         if (crop.fixedYield > 0) {
             anim(FarmingSeqs.pick)
             invAddGatheredOrDrop(objTypes, objRepo, produce, crop.fixedYield)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
             mes("You harvest the ${patch.kind.noun}.")
+            // Kandarin Medium: "Pick some Limpwurt root from the farming patch in Catherby." (Wiki:
+            // the flower patch next to Dantaera)
+            if (patch.key == "catherby_flower" && crop.key == "limpwurt") diaries.complete(player, DiaryTask.KandarinLimpwurt)
             empty(patch)
             return
         }
@@ -773,10 +845,19 @@ constructor(
         } else if (actionDelay == mapClock) {
             invAddGathered(produce)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
+            // Morytania Hard: "Harvest some Bittercap Mushrooms from the patch in Canifis."
+            if (patch.key == "mushroom_canifis" && crop.key == "bittercap") {
+                diaries.complete(player, DiaryTask.MorytaniaBittercap)
+            }
+            // Kandarin Elite: "Pick some Dwarf weed from the herb patch at Catherby."
+            if (patch.key == "catherby_herb" && crop.key == "dwarf_weed") diaries.complete(player, DiaryTask.KandarinDwarfWeed)
             // Wiki "Magic secateurs": +10% chance to save a life on herbs, allotments and hops
             // (worn or in the inventory).
             val secateurs = patch.kind in SECATEURS_KINDS && hasMagicSecateurs()
-            val save = crop.saveChance(player.farmingLvl) * (if (secateurs) 1.1 else 1.0)
+            // Wiki "Kandarin Diary" medium reward: "5% increased chance to save a harvest life at
+            // the herb patch in Catherby" (once the medium reward is claimed).
+            val catherby = patch.key == "catherby_herb" && diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Medium)
+            val save = crop.saveChance(player.farmingLvl) * (if (secateurs) 1.1 else 1.0) * (if (catherby) 1.05 else 1.0)
             if (random.of(10_000) >= (save * 100).toInt()) {
                 state.lives--
             }
@@ -803,6 +884,11 @@ constructor(
             mes("There's nothing left to pick.")
             return
         }
+        // Wiki "Celastrus tree": the grown tree "can then be chopped with an axe" for its bark.
+        if (crop.kind == Kind.Celastrus && Woodcutting.findAxe(player, objTypes) == null) {
+            mes("You need an axe to harvest the bark from this tree.") // Authored (not Wiki).
+            return
+        }
         val produce = FarmingObjs.byName.getValue(crop.produce)
         if (invFullForGathering(objTypes, listOf(produce))) {
             mes("You don't have enough room in your inventory.")
@@ -814,6 +900,10 @@ constructor(
         } else if (actionDelay == mapClock) {
             invAddGathered(produce)
             statAdvance(stats.farming, crop.harvestXp * xpMods.get(player, stats.farming))
+            // Ardougne Hard: "Pick some Poison Ivy berries from the patch south of Ardougne."
+            if (crop.key == "poison_ivy" && patch.key == "bush_ardougne") {
+                diaries.complete(player, DiaryTask.ArdyPoisonIvy)
+            }
             state.lives = fruit - 1
             player.save(patch, state, planted = nowMinutes())
             if (fruit - 1 == 0) {
@@ -863,9 +953,87 @@ constructor(
         invDel(inv, fee, crop.paymentCount)
         state.protected = true
         player.save(patch, state)
+        // Western Provinces Elite: "Have Prissy Scilla protect your Magic tree." (the Gnome Stronghold patch)
+        if (patch.key == "tree_gnome" && crop.key == "magic") diaries.complete(player, DiaryTask.WesternPrissyScilla)
         startDialogue(npc) {
             chatNpc(happy, "That'll do nicely. Leave it with me - I'll make sure it grows for you.")
         }
+    }
+
+    /* Scarecrow (Wiki "Scarecrow") */
+
+    /**
+     * An empty sack on a haystack or hay bale makes a hay sack; a bronze spear goes into it, then a
+     * watermelon on top (Farming 23, 25 xp). Messages are authored (the Wiki gives none), except
+     * the wrong-spear line (Wiki trivia).
+     */
+    private fun ScriptContext.bindScarecrowBuild() {
+        for (hay in ScarecrowLocs.hay) onOpLocU(hay, ScarecrowObjs.sack) { fillHaySack() }
+        onOpHeldU(ScarecrowObjs.hay_sack, ScarecrowObjs.bronze_spear) { addSpear() }
+        for (spear in ScarecrowObjs.other_spears) {
+            onOpHeldU(ScarecrowObjs.hay_sack, spear) {
+                mes("Waste this spear on a scarecrow? I think not - maybe I should find a bronze spear instead.")
+            }
+        }
+        onOpHeldU(ScarecrowObjs.torso_spear, ScarecrowObjs.watermelon) { addWatermelon() }
+    }
+
+    private fun ProtectedAccess.fillHaySack() {
+        if (invDel(inv, ScarecrowObjs.sack).failure) return
+        invAdd(inv, ScarecrowObjs.hay_sack)
+        mes("You fill the sack with hay.") // Authored (not Wiki).
+    }
+
+    private fun ProtectedAccess.addSpear() {
+        if (invDel(inv, ScarecrowObjs.bronze_spear).failure) return
+        invDel(inv, ScarecrowObjs.hay_sack)
+        invAdd(inv, ScarecrowObjs.torso_spear)
+        mes("You push the spear through the hay sack.") // Authored (not Wiki).
+    }
+
+    private fun ProtectedAccess.addWatermelon() {
+        if (player.farmingLvl < SCARECROW_LEVEL) {
+            mes("You need a Farming level of $SCARECROW_LEVEL to make a scarecrow.") // Authored (not Wiki).
+            return
+        }
+        if (invDel(inv, ScarecrowObjs.watermelon).failure) return
+        invDel(inv, ScarecrowObjs.torso_spear)
+        invAdd(inv, ScarecrowObjs.scarecrow)
+        statAdvance(stats.farming, SCARECROW_XP * xpMods.get(player, stats.farming))
+        mes("You stick the watermelon on top of the spear, finishing your scarecrow.") // Authored (not Wiki).
+    }
+
+    /** Wiki "Scarecrow": used on a flower patch; it protects nearby sweetcorn (no disease here). */
+    private fun ProtectedAccess.placeScarecrow(patch: Patch) {
+        val state = player.state(patch)
+        if (state.crop != null || state.scarecrow || state.weeds < 3) {
+            mes("This ${patch.kind.noun} needs to be weeded and empty first.") // Authored (not Wiki).
+            return
+        }
+        if (invDel(inv, ScarecrowObjs.scarecrow).failure) return
+        state.scarecrow = true
+        player.save(patch, state, planted = 0)
+        mes("You place the scarecrow in the ${patch.kind.noun}.") // Authored (not Wiki).
+        // Morytania Easy: "Place a Scarecrow in the Morytania flower patch."
+        if (patch.key == "morytania_flower") diaries.complete(player, DiaryTask.MorytaniaScarecrow)
+        // Falador Medium: "Place a Scarecrow in the Falador farm flower patch."
+        if (patch.key == "falador_flower") diaries.complete(player, DiaryTask.FaladorScarecrow)
+    }
+
+    /** Wiki "Scarecrow": a spade on the flower patch returns it to the inventory. */
+    private fun ProtectedAccess.digUpScarecrow(patch: Patch) {
+        if (!player.hasTool(FarmingObjs.spade)) {
+            mes("You need a spade to clear this ${patch.kind.noun}.")
+            return
+        }
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space to take the scarecrow.") // Authored (not Wiki).
+            return
+        }
+        anim(FarmingSeqs.dig)
+        empty(patch)
+        invAdd(inv, ScarecrowObjs.scarecrow)
+        mes("You dig up the scarecrow.") // Authored (not Wiki).
     }
 
     private fun ProtectedAccess.empty(patch: Patch) {
@@ -875,7 +1043,12 @@ constructor(
 
     private fun ProtectedAccess.clear(patch: Patch) {
         val state = player.state(patch)
-        if (state.crop == null) {
+        if (state.scarecrow) {
+            digUpScarecrow(patch)
+            return
+        }
+        val crop = state.crop
+        if (crop == null) {
             mes("There's nothing to dig up in this ${patch.kind.noun}.")
             return
         }
@@ -884,7 +1057,25 @@ constructor(
             return
         }
         anim(FarmingSeqs.dig)
+        val roots = if (crop.kind == Kind.Tree && player.isStump(patch, state)) FarmingObjs.roots[crop.key] else null
         empty(patch)
+        if (roots != null) {
+            // Wiki "Tree roots (Farming)": 1 root at the tree's level, one more every 8 Farming
+            // levels above it, at most 4 (a boosted level counts).
+            val count = minOf(MAX_ROOTS, 1 + (player.farmingLvl - crop.level).coerceAtLeast(0) / ROOT_LEVEL_STEP)
+            invAddGatheredOrDrop(objTypes, objRepo, roots, count)
+            mes("You dig up the tree stump and find ${if (count == 1) "a root" else "$count roots"}.") // Authored.
+            // Falador Elite: "Find at least 3 magic roots at once when digging up your magic tree in
+            // Falador." (the Falador Park tree patch)
+            if (crop.key == "magic" && patch.key == "tree_falador" && count >= 3) {
+                diaries.complete(player, DiaryTask.FaladorMagicRoots)
+            }
+            // Varrock Hard: "Collect at least 2 yew roots from the tree patch in Varrock Palace."
+            if (crop.key == "yew" && patch.key == "tree_varrock" && count >= 2) {
+                diaries.complete(player, DiaryTask.VarrockYewRoots)
+            }
+            return
+        }
         mes("You dig up the ${patch.kind.noun}.")
     }
 
@@ -897,6 +1088,10 @@ constructor(
                 2 -> "supercompost"
                 else -> "no compost"
             }
+        if (state.scarecrow) {
+            mes("A scarecrow stands in this ${patch.kind.noun}.") // Authored (not Wiki).
+            return
+        }
         if (crop == null) {
             val weeds = if (state.weeds >= 3) "is empty" else "needs weeding"
             mes("This ${patch.kind.noun} $weeds and has been treated with $compost.")
@@ -933,6 +1128,22 @@ constructor(
         }
         statAdvance(stats.farming, crop.checkXp * xpMods.get(player, stats.farming))
         mes("You examine the tree for signs of disease and find that it is in perfect health.")
+        // Ardougne Hard: "Check the health of a Palm tree near tree gnome village."
+        if (crop.key == "palm" && patch.key == "fruit_tree_gnome_village") {
+            diaries.complete(player, DiaryTask.ArdyPalmTree)
+        }
+        // Karamja Elite: "Check the health of a palm tree in Brimhaven."
+        if (crop.key == "palm" && patch.key == "fruit_brimhaven") {
+            diaries.complete(player, DiaryTask.KaramjaPalmHealth)
+        }
+        // Karamja Elite: "Check the health of your Calquat tree patch." (Tai Bwo Wannai, the only one).
+        if (crop.key == "calquat") diaries.complete(player, DiaryTask.KaramjaCalquatHealth)
+        // Karamja Medium: "Grow a healthy fruit tree in the patch near Brimhaven."
+        if (patch.key == "fruit_brimhaven" && crop.kind in FarmingData.fruitKinds) {
+            diaries.complete(player, DiaryTask.KaramjaFruitTree)
+        }
+        // Western Hard: "Check the health of your Palm tree in Lletya."
+        if (patch.key == "fruit_lletya" && crop.key == "palm") diaries.complete(player, DiaryTask.WesternLletyaPalm)
     }
 
     /**
@@ -977,6 +1188,19 @@ constructor(
     private fun ProtectedAccess.chop(loc: BoundLocInfo, patch: Patch, op: Int) {
         val state = player.state(patch)
         val crop = state.crop ?: return
+        if (crop.kind == Kind.Celastrus && state.watered && !state.stump) {
+            // Wiki: the fully harvested tree has "Chop", leaving a stump to "Clear".
+            if (player.fruits(patch, state, crop) > 0) return
+            if (Woodcutting.findAxe(player, objTypes) == null) {
+                mes("You need an axe to chop down this tree.")
+                return
+            }
+            anim(FarmingSeqs.dig)
+            state.stump = true
+            player.save(patch, state)
+            mes("You chop down the tree; dig up the stump with a spade.")
+            return
+        }
         if (crop.kind == Kind.FruitTree && state.watered && !state.stump) {
             if (Woodcutting.findAxe(player, objTypes) == null) {
                 mes("You need an axe to chop down this tree.")
@@ -1332,6 +1556,18 @@ constructor(
     }
 
     private companion object {
+        /** Wiki "Fertile Soil": 18 Farming xp per cast. */
+        const val FERTILE_SOIL_FARMING_XP = 18.0
+        /** FarmingData's Morytania herb patch (Port Phasmatys, "morytania" area). */
+        const val MORYTANIA_HERB = "morytania_herb"
+        /** Wiki "Tree roots (Farming)": at most 4 roots, one more per 8 levels above the tree's. */
+        const val MAX_ROOTS = 4
+        const val ROOT_LEVEL_STEP = 8
+        /** The flower patches' multiloc child for a scarecrow (farming_scarecrow; 33-35 are it with weeds). */
+        const val SCARECROW_VALUE = 36
+        /** Wiki "Scarecrow": Farming 23, 25 xp. */
+        const val SCARECROW_LEVEL = 23
+        const val SCARECROW_XP = 25.0
         /** Barbarian Training lesson states (cache varbits, content/quests barbariantraining). */
         const val BARBARIAN_TAUGHT = 1
         const val BARBARIAN_DONE = 2
@@ -1347,6 +1583,8 @@ constructor(
                 "inspect",
                 "guide",
                 "check-health",
+                // The fully harvested celastrus tree (Wiki: "Chop").
+                "chop",
                 "chop down",
                 "chop-down",
                 "close",
@@ -1368,11 +1606,13 @@ constructor(
                 Kind.Hardwood,
                 Kind.Belladonna,
                 Kind.Mushroom,
-                Kind.SpiritTree -> 8
+                Kind.SpiritTree,
+                Kind.Celastrus -> 8
             }
 
         /** Kinds with a health check once grown. */
-        val TREE_LIKE = setOf(Kind.Tree, Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Hardwood, Kind.SpiritTree)
+        val TREE_LIKE =
+            setOf(Kind.Tree, Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus)
         const val CHOP_TICKS = 4
         const val STUMP_CHANCE = 8
         const val BRANCH_MINUTES = 5

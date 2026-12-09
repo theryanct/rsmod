@@ -6,12 +6,18 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.obj.plugin.ObjTakenEvent
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -32,24 +38,196 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class NorthWestEasyScript
 @Inject
-constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementDiaries) :
-    PluginScript() {
-    private val wedge by lazy { DiaryTaskmaster(diaries, WEDGE, NorthWestObjs.kandarin_headgear_1, NorthWestObjs.easy_lamp) }
-    private val thorodin by lazy { DiaryTaskmaster(diaries, THORODIN, NorthWestObjs.fremennik_sea_boots_1, NorthWestObjs.easy_lamp) }
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val locTypes: LocTypeList,
+    private val diaries: AchievementDiaries,
+) : PluginScript() {
+    private val wedge by lazy {
+        // Kandarin Medium's and Hard's claims: KandarinMediumScript, KandarinHardScript.
+        val medium =
+            listOf(
+                KandarinMediumScript.KANDARIN_MEDIUM_CLAIM,
+                KandarinHardScript.KANDARIN_HARD_CLAIM,
+                KandarinEliteScript.KANDARIN_ELITE_CLAIM,
+            )
+        DiaryTaskmaster(diaries, WEDGE, NorthWestObjs.kandarin_headgear_1, NorthWestObjs.easy_lamp, medium)
+    }
+    private val thorodin by lazy {
+        // Fremennik Medium's claim: FremennikMediumScript.
+        val medium =
+            listOf(
+                FremennikMediumScript.FREMENNIK_MEDIUM_CLAIM,
+                FremennikHardScript.FREMENNIK_HARD_CLAIM,
+                FremennikEliteScript.FREMENNIK_ELITE_CLAIM,
+            )
+        DiaryTaskmaster(diaries, THORODIN, NorthWestObjs.fremennik_sea_boots_1, NorthWestObjs.easy_lamp, medium)
+    }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             default(npcTypes, NorthWestNpcs.wedge) { with(wedge) { talk(it) } }
             default(npcTypes, NorthWestNpcs.thorodin) { with(thorodin) { talk(it) } }
+            default(npcTypes, NorthWestNpcs.galahad) { galahad(it) }
+            default(npcTypes, NorthWestNpcs.sherlock) { sherlock(it) }
+            default(npcTypes, NorthWestNpcs.foresters_bartender) { forestersBar(it) }
         }
+        onLocOpLabel(locTypes, NorthWestLocs.seers_organ, "Play") { playOrgan() }
+        onLocOpLabel(locTypes, NorthWestLocs.fight_pit_entrance, "Pass") { passFightPitDoor(it.coords) }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
         onEvent<ObjTakenEvent> { taken(player, obj, at) }
+    }
+
+    /** Transcript:Galahad (standard dialogue): the tea is Kandarin Easy "Have Galahad make you a cup of tea." */
+    private suspend fun ProtectedAccess.galahad(npc: Npc) {
+        startDialogue(npc) {
+            chatNpc(
+                happy,
+                "Welcome to my home. It's rare for me to have guests! Would you like a cup of tea? I'll just put the kettle on.",
+            )
+            mesbox("Brother Galahad hangs a kettle over the fire.")
+            val relation =
+                choice2("Are you any relation to Sir Galahad?", true, "Do you get lonely here on your own?", false)
+            if (relation) {
+                chatPlayer(quiz, "Are you any relation to Sir Galahad?")
+                chatNpc(neutral, "I AM Sir Galahad.")
+                chatNpc(
+                    neutral,
+                    "Although I've retired as a Knight, and now live as a solitary monk. Also, I prefer to be " +
+                        "known as brother rather than sir now. Half a moment, your cup of tea is ready.",
+                )
+            } else {
+                chatPlayer(quiz, "Do you get lonely out here on your own?")
+                chatNpc(
+                    neutral,
+                    "Sometimes I do, yes. Still not many people to share my solidarity with, as most of the " +
+                        "religious men around here are worshippers of Saradomin. Half a moment, your cup of tea is ready.",
+                )
+            }
+            if (access.inv.isFull()) {
+                mesbox("You don't have enough inventory space.") // Authored (not Wiki).
+                return@startDialogue
+            }
+            access.invAdd(access.inv, NorthWestObjs.cup_of_tea)
+            objbox(NorthWestObjs.cup_of_tea, "Sir Galahad gives you a cup of tea.")
+            diaries.complete(player, DiaryTask.KandarinTea)
+        }
+    }
+
+    /**
+     * Wiki "Church organ": Play plays one of two songs. Kandarin Easy: "Play the church organ in the
+     * Seers' Village church." Simplified (Authored, not Wiki): the song is a message, no music.
+     */
+    private suspend fun ProtectedAccess.playOrgan() {
+        anim(NorthWestSeqs.organ)
+        delay(4)
+        mes("You play a tune on the organ.") // Authored (not Wiki).
+        diaries.complete(player, DiaryTask.KandarinOrgan)
+    }
+
+    /**
+     * Transcript:Bartender (Forester's Arms), standard dialogue: beer 2, meat pie 16, stew 20.
+     * Kandarin Easy: "Buy a stew from the Seers' Village pub."
+     */
+    private suspend fun ProtectedAccess.forestersBar(npc: Npc) {
+        startDialogue(npc) {
+            chatNpc(happy, "Good morning, what would you like?")
+            when (choice3("What do you have?", 0, "Beer please.", 1, "I don't really want anything thanks.", 2)) {
+                0 -> {
+                    chatPlayer(quiz, "What do you have?")
+                    chatNpc(
+                        happy,
+                        "Well we have beer, or if you want some food, we have our home made stew and meat pies.",
+                    )
+                    when (
+                        choice4(
+                            "Beer please.", 1, "I'll try the meat pie.", 3,
+                            "Could I have some stew please?", 4, "I don't really want anything thanks.", 2,
+                        )
+                    ) {
+                        1 -> beer()
+                        3 -> {
+                            chatPlayer(quiz, "I'll try the meat pie.")
+                            chatNpc(neutral, "Ok, that'll be 16 coins.")
+                            buy(NorthWestObjs.meat_pie, 16, "You buy a nice hot meat pie.")
+                        }
+                        4 -> {
+                            chatPlayer(quiz, "Could I have some stew please?")
+                            chatNpc(neutral, "A bowl of stew, that'll be 20 coins please.")
+                            if (buy(NorthWestObjs.stew, 20, "You buy a bowl of home made stew.")) {
+                                diaries.complete(player, DiaryTask.KandarinStew)
+                            }
+                        }
+                        else -> chatPlayer(neutral, "I don't really want anything thanks.")
+                    }
+                }
+                1 -> beer()
+                else -> chatPlayer(neutral, "I don't really want anything thanks.")
+            }
+        }
+    }
+
+    private suspend fun org.rsmod.api.player.dialogue.Dialogue.beer() {
+        chatPlayer(quiz, "Beer please.")
+        chatNpc(neutral, "One beer coming up. Ok, that'll be two coins.")
+        buy(NorthWestObjs.beer, 2, "You buy a pint of beer.")
+    }
+
+    private suspend fun org.rsmod.api.player.dialogue.Dialogue.buy(
+        obj: org.rsmod.game.type.obj.ObjType,
+        price: Int,
+        message: String,
+    ): Boolean {
+        if (access.invTotal(access.inv, NorthWestObjs.coins) < price) {
+            chatPlayer(sad, "Oh dear. I don't seem to have enough money.")
+            return false
+        }
+        if (access.inv.isFull() && access.invTotal(access.inv, NorthWestObjs.coins) > price) {
+            mesbox("You don't have enough inventory space.") // Authored (not Wiki).
+            return false
+        }
+        access.invDel(access.inv, NorthWestObjs.coins, price)
+        access.invAdd(access.inv, obj)
+        access.mes(message)
+        return true
+    }
+
+    /**
+     * The TzHaar Fight Pit's waiting-room door (2399,5176; the room lies south, up to the inner
+     * door at 5168). Karamja Easy: "Attempt the TzHaar Fight Pits or Fight Cave." Simplified (the
+     * minigame isn't built; Fight Pits is multiplayer): entering the waiting room counts as the
+     * attempt, as the diary's solo rule allows.
+     */
+    private suspend fun ProtectedAccess.passFightPitDoor(door: CoordGrid) {
+        val entering = player.coords.z > door.z
+        telejump(CoordGrid(door.x, if (entering) door.z - 1 else door.z + 1, door.level))
+        if (entering) diaries.complete(player, DiaryTask.KaramjaTzhaar)
+    }
+
+    /** Transcript:Sherlock (standard dialogue): Kandarin Easy "Speak to Sherlock". */
+    private suspend fun ProtectedAccess.sherlock(npc: Npc) {
+        startDialogue(npc) {
+            chatPlayer(quiz, "Hey, who're you?")
+            chatNpc(neutral, "I'm Sherlock, master of clues and challenges.")
+            diaries.complete(player, DiaryTask.KandarinSherlock)
+            chatPlayer(quiz, "Clues and challenges?")
+            chatNpc(neutral, "If you find a scroll that requires my attention, bring it to me and I shall handle it.")
+            chatPlayer(happy, "I will! but...")
+            chatPlayer(quiz, "You're not wearing a shirt?")
+            chatNpc(neutral, "Yeah, no shirt Sherlock.....")
+        }
     }
 
     private fun killed(npc: Npc, hero: Player) {
         val c = npc.coords
         if (npc.id == NorthWestNpcs.jogre.id && c.x in 2820..2860 && c.z in 9480..9540) {
             diaries.complete(hero, DiaryTask.KaramjaJogre)
+        }
+        // Kandarin Easy: "Defeat one of each elemental in the workshop." (fire, earth, air, water;
+        // the Elemental Workshop's own spawns, 2700-2750 x 9860-9910)
+        val elemental = NorthWestNpcs.elementals.indexOfFirst { it.id == npc.id }
+        if (elemental >= 0 && c.x in 2690..2750 && c.z in 9860..9915) {
+            diaries.progressPart(hero, DiaryTask.KandarinElementals, elemental)
         }
         if (NorthWestNpcs.rock_crabs.any { it.id == npc.id }) {
             diaries.progress(hero, DiaryTask.FremennikRockCrabs, need = 5)
@@ -209,6 +387,12 @@ internal object NorthWestNpcs : NpcReferences() {
     val wedge = find("seers_diary_wedge")
     val thorodin = find("viking_frem_diary")
     val jogre = find("jogre")
+    val galahad = find("brother_galahad")
+    /** The Elemental Workshop's: fire, earth, air, water (progressPart bits 0-3). */
+    val elementals =
+        listOf(find("elemental_fire"), find("elemental_earth"), find("elemental_air"), find("elemental_water"))
+    val sherlock = find("sherlock")
+    val foresters_bartender = find("foresters_bartender")
     /** Rellekka's Rock crabs (cache ids 100 and 102, OSRS "Rock crab"). */
     val rock_crabs = listOf(find("horror_rockcrab"), find("horror_rockcrab_small"))
 }
@@ -218,5 +402,19 @@ internal object NorthWestObjs : ObjReferences() {
     val fremennik_sea_boots_1 = find("fremennik_boots_easy")
     val easy_lamp = find("diary_easy_lamp")
     val seaweed = find("seaweed")
+    val cup_of_tea = find("cup_of_tea")
+    val coins = find("coins")
+    val beer = find("beer")
+    val meat_pie = find("meat_pie")
+    val stew = find("stew")
     val snape_grass = find("snape_grass")
+}
+
+internal object NorthWestLocs : LocReferences() {
+    val seers_organ = find("kr_churchorgan")
+    val fight_pit_entrance = find("tzhaar_fightpit_door_entrance")
+}
+
+internal object NorthWestSeqs : SeqReferences() {
+    val organ = find("human_use_chapel_organ")
 }

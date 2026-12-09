@@ -20,6 +20,16 @@ baw_wasp_swarm	death_anim	cache has no death_anim seq for this rig (swarm_walk (
 baw_wasp_swarm_furious	death_anim	cache has no death_anim seq for this rig (swarm_walk (skel 344)); human default kept
 carnillean_dog_vis	attack_anim	cache has no attack_anim seq for this rig (sittingdog_ready (skel 289)); human default kept
 carnillean_dog_vis	death_anim	cache has no death_anim seq for this rig (sittingdog_ready (skel 289)); human default kept
+castlewars_barricade_burning_saradomin	attack_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_saradomin	death_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_saradomin	defend_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_zamorak	attack_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_zamorak	death_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+castlewars_barricade_burning_zamorak	defend_anim	burning barricade (a fire, not a fighter: never attacks, is never hit, despawns after 8 ticks); cache has no seq for the role
+contact_locust_bow_b	death_anim	no death seq on the locust rider skeleton (1278) in this cache; human default kept (Contact! summons)
+contact_locust_lance	death_anim	no death seq on the locust rider skeleton (1278) in this cache; human default kept (Desert Hard locust riders)
+contact_locust_bow_b	death_anim	no death seq on the locust rider skeleton (1278) in this cache; human default kept (Contact! summons)
+contact_locust_lance_b	death_anim	no death seq on the locust rider skeleton (1278) in this cache; human default kept (Contact! summons)
 crab_flotsam_1	attack_anim	cache has no attack_anim seq for this rig (templetrek_boat_ripples (skel 147)); human default kept
 crab_flotsam_1	death_anim	cache has no death_anim seq for this rig (templetrek_boat_ripples (skel 147)); human default kept
 crab_flotsam_2	attack_anim	cache has no attack_anim seq for this rig (templetrek_boat_ripples (skel 147)); human default kept
@@ -113,3 +123,13 @@ venator_3	death_anim	no usable death seq for this rig (own one has a 0/negative 
 venator_4	death_anim	no usable death seq for this rig (own one has a 0/negative server tick duration: keyframe-only or a >32767 hold delay); human default kept so it still dies
 venator_5	death_anim	no usable death seq for this rig (own one has a 0/negative server tick duration: keyframe-only or a >32767 hold delay); human default kept so it still dies
 vmq3_ruins_frost_nagua	death_anim	no usable death seq for this rig (own one has a 0/negative server tick duration: keyframe-only or a >32767 hold delay); human default kept so it still dies
+elemental_air	death_anim	cache has no death_anim seq for this rig (elemental_air_ready (skel 485)); elemental_air_death (1041) runs 669 ticks; human default kept
+vetion	death_anim	npc_vetion_death_01 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
+vetion_single	death_anim	npc_vetion_death_01 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
+vetion_2	death_anim	npc_vetion_death_02 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
+vetion_2_single	death_anim	npc_vetion_death_02 has 0 frames in this cache (checker: skel 2104, 0 ticks); human default kept
+callisto	death_anim	npc_callisto_death01 (rig 2109) has no frames in the rev cache; callisto_death is the old rig (2105). Human default until one exists (Wilderness Elite test, 2026-12-08)
+cata_boss_altar_open_n	attack_anim	Skotizo's awakened altar never attacks (Wiki: max hit 0, Does not attack)
+cata_boss_altar_open_e	attack_anim	Skotizo's awakened altar never attacks (Wiki: max hit 0, Does not attack)
+cata_boss_altar_open_s	attack_anim	Skotizo's awakened altar never attacks (Wiki: max hit 0, Does not attack)
+cata_boss_altar_open_w	attack_anim	Skotizo's awakened altar never attacks (Wiki: max hit 0, Does not attack)

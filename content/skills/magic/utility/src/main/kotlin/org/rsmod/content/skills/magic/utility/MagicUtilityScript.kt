@@ -11,6 +11,8 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.NpcTDefaultEvents
 import org.rsmod.api.player.events.interact.OpObjTEvent
@@ -74,6 +76,7 @@ constructor(
     private val protectedAccess: ProtectedAccessLauncher,
     private val objRepo: ObjRepository,
     private val worldRepo: WorldRepository,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         teleport(MagicUtilityComponents.varrock_teleport, MagicUtilitySpells.varrock_teleport, CoordGrid(3213, 3424))
@@ -192,6 +195,12 @@ constructor(
         if (take.success) {
             take.commitAll()
             afterTaken(obj)
+            // Falador Medium: "Telegrab some Wine of Zamorak at the Chaos Temple by the
+            // Wilderness." (authored bounds: the Asgarnian temple, 2925-2940 x 3510-3522).
+            val c = obj.coords
+            if (obj.type == MagicUtilityObjs.wine_of_zamorak.id && c.x in 2925..2940 && c.z in 3510..3522) {
+                diaries.complete(player, DiaryTask.FaladorTelegrabWine)
+            }
         } else {
             objRepo.add(objTypes[obj], obj.coords, OBJ_DURATION, player, obj.count)
         }
@@ -289,6 +298,7 @@ constructor(
         dest: CoordGrid,
         book: Spellbook? = Spellbook.Standard,
     ) {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         val spell = cast(spellObj) ?: return
         when (book) {
             Spellbook.Ancients -> {
@@ -316,6 +326,34 @@ constructor(
         resetAnim()
         spotanim(null)
         magicXp(spell)
+        // Varrock Medium: "Cast the teleport to Varrock spell."
+        if (spellObj.id == MagicUtilitySpells.varrock_teleport.id) diaries.complete(player, DiaryTask.VarrockTeleportSpell)
+        // Falador Medium: "Teleport to Falador."
+        if (spellObj.id == MagicUtilitySpells.falador_teleport.id) diaries.complete(player, DiaryTask.FaladorTeleport)
+        // Ardougne Medium: "Cast the Ardougne Teleport spell."
+        if (spellObj.id == MagicUtilitySpells.ardougne_teleport.id) diaries.complete(player, DiaryTask.ArdyTeleport)
+        // Ardougne Hard: "Teleport to the Watchtower."
+        if (spellObj.id == MagicUtilitySpells.watchtower_teleport.id) diaries.complete(player, DiaryTask.ArdyWatchtowerTeleport)
+        // Lumbridge & Draynor Medium: "Cast the Teleport to Lumbridge spell."
+        if (spellObj.id == MagicUtilitySpells.lumbridge_teleport.id) diaries.complete(player, DiaryTask.LumbTeleport)
+        // Varrock Hard: "Teleport to Paddewwa."
+        if (spellObj.id == MagicUtilitySpells.paddewwa_teleport.id) diaries.complete(player, DiaryTask.VarrockPaddewwa)
+        // Kandarin Medium: "Teleport to Camelot." (the spell, Quest Helper's tpCam step)
+        if (spellObj.id == MagicUtilitySpells.camelot_teleport.id) diaries.complete(player, DiaryTask.KandarinCamelotTeleport)
+        // Fremennik Hard: "Teleport to Trollheim." / "Teleport to Waterbirth Island." (the spells;
+        // Quest Helper's tpTroll / tpWaterbirth steps; the group Waterbirth spell lands there too)
+        if (spellObj.id == MagicUtilitySpells.trollheim_teleport.id) diaries.complete(player, DiaryTask.FremennikTrollheimTeleport)
+        // Kandarin Elite: "Teleport to Catherby." (the Lunar spell; Wiki: Tele Group Catherby too)
+        if (spellObj.id == MagicUtilitySpells.catherby_teleport.id || spellObj.id == MagicUtilitySpells.catherby_group.id) {
+            diaries.complete(player, DiaryTask.KandarinCatherbyTeleport)
+        }
+        // Western Hard: "Teleport to Ape Atoll." (the spell, Quest Helper's tpApe step)
+        if (spellObj.id == MagicUtilitySpells.ape_atoll_teleport.id) diaries.complete(player, DiaryTask.WesternApeTeleport)
+        // Wilderness Elite: "Teleport to Ghorrock." (the Ancient Magicks spell)
+        if (spellObj.id == MagicUtilitySpells.ghorrock_teleport.id) diaries.complete(player, DiaryTask.WildernessGhorrock)
+        if (spellObj.id == MagicUtilitySpells.waterbirth_teleport.id || spellObj.id == MagicUtilitySpells.waterbirth_group.id) {
+            diaries.complete(player, DiaryTask.FremennikWaterbirthTeleport)
+        }
     }
 
     private suspend fun ProtectedAccess.alchemy(slot: Int, high: Boolean) {
@@ -355,6 +393,12 @@ constructor(
             invAdd(inv, pay?.coins ?: MagicUtilityObjs.coins, coins * casts) // Authored (pay)
         }
         repeat(casts) { magicXp(spell) }
+        // Wilderness Easy: "Cast Low Alchemy at the Fountain of Rune." (Quest Helper's zone
+        // 3366-3380 x 3890-3902 around the fountain).
+        val at = player.coords
+        if (!high && at.level == 0 && at.x in FOUNTAIN_X && at.z in FOUNTAIN_Z) {
+            diaries.complete(player, DiaryTask.WildernessLowAlch)
+        }
         // Authored: a hooked item (the Alchemists' Playground) gives Low the High cooldown (Wiki).
         delay(if (high || pay != null) 5 else 3)
     }
@@ -465,6 +509,12 @@ constructor(
             return
         }
         val spell = cast(if (peaches) MagicUtilitySpells.bones_peaches else MagicUtilitySpells.bones_bananas) ?: return
+        // Lumbridge & Draynor Hard: "Cast Bones to Peaches in Al Kharid palace." (QH LumbridgeHard
+        // palace zone 3282-3303 x 3159-3166).
+        val here = player.coords
+        if (peaches && here.level == 0 && here.x in 3282..3303 && here.z in 3159..3166) {
+            diaries.complete(player, DiaryTask.LumbBonesToPeaches)
+        }
         anim(MagicUtilitySeqs.bones_bananas)
         spotanim(MagicUtilitySpots.bones_bananas, height = 92)
         for ((type, count) in held) {
@@ -509,6 +559,18 @@ constructor(
         magicXp(spell)
         hooked?.onCast?.invoke(this) // Authored
         delay(2)
+    }
+
+    /**
+     * Lumbridge & Draynor Hard: "Craft, string and enchant an Amulet of Power in Lumbridge." The
+     * last of three parts (Crafting marks the furnace and the string); Quest Helper's Lumbridge zone.
+     */
+    private fun ProtectedAccess.amuletOfPowerDiary(into: ObjType) {
+        if (into.id != MagicUtilityObjs.amulet_of_power.id) return
+        val c = player.coords
+        if (c.level != 0 || c.x !in LUMBRIDGE_X || c.z !in LUMBRIDGE_Z) return
+        if (diaries.progressOf(player, DiaryTask.LumbAmuletOfPower) and 0b11 != 0b11) return
+        diaries.progressPart(player, DiaryTask.LumbAmuletOfPower, 2, parts = 3)
     }
 
     /** Enchant 3-7: ruby, diamond, dragonstone, onyx, zenyte jewellery (Wiki products). */
@@ -561,6 +623,7 @@ constructor(
         invDel(inv, objTypes[target], 1, slot = slot)
         invAdd(inv, into, 1, slot = slot)
         magicXp(spell)
+        amuletOfPowerDiary(into)
         hooked?.onCast?.invoke(this) // Authored
         delay(2)
     }
@@ -598,6 +661,12 @@ constructor(
     }
 
     private companion object {
+        /** Quest Helper LumbridgeHard "lumby" zone (the castle grounds and the furnace). */
+        val LUMBRIDGE_X = 3216..3234
+        val LUMBRIDGE_Z = 3247..3261
+        /** Quest Helper WildernessEasy's Fountain of Rune zone. */
+        val FOUNTAIN_X = 3366..3380
+        val FOUNTAIN_Z = 3890..3902
         const val TELEGRAB_RANGE = 10
         const val OBJ_DURATION = 200
 
