@@ -68,8 +68,14 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3 (v4.0.0 used the retired cache API: every save failed)
+        env:
+          # b208 build cache: every job shares core-ci "build"'s Gradle home (deps + build cache from
+          # main's full build), so a branch recompiles only changed modules. Only core-ci on main writes.
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
         with:
           validate-wrappers: true
+          cache-read-only: true
 
       # 43594 lies in Linux's ephemeral port range; an outbound socket (Gradle, downloads) could own
       # it and the boot test's bind then failed ("Address already in use", 3 flakes on 11-29).

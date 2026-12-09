@@ -39,6 +39,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.game.area.polygon.VertexCoord
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -78,6 +79,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val cutscenes: CutsceneRunner,
+    private val rewardUpdates: QuestRewardUpdates,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DemonSlayer::class.java, "demon_slayer") }
 
@@ -97,6 +99,9 @@ constructor(
     private val demons = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        QuestRewards.register(DEMON_SLAYER) {
+            with(rewardUpdates) { grantUpdate(DEMON_SLAYER) } // 3 Nov 2026 reward update (shared with the login catch-up)
+        }
         JournalStages.register(DEMON_SLAYER) { journalStep(it) }
         // ::questcomplete only: Silverlight comes from Sir Prysin mid-quest.
         QuestRewards.keepItems(DEMON_SLAYER, QuestRewards.KeptItem(DsObjs.silverlight))
@@ -513,7 +518,7 @@ constructor(
                 varbit = { DsVarBits.main },
                 complete = COMPLETE,
                 questPoints = 3,
-                rewards = listOf("Silverlight"),
+                rewards = listOf("Silverlight", "2 antique lamps (1,000 XP each in a combat skill or Prayer)"),
                 scrollObj = { DsObjs.silverlight },
             )
     }

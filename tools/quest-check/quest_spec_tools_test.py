@@ -64,6 +64,24 @@ class RequirementsV2(Tmp):
         r = SL.lint_spec(self.spec(text), REPO, None, ctx())
         self.assertIn("built_key", {f["rule"] for f in r["findings"]})
 
+    def test_def_name_rfd_subquest(self):
+        # checker 12-09: RFD subquest page "Recipe for Disaster/Freeing Pirate Pete", QuestDef
+        # "Freeing Pirate Pete": def_name is a built key, drives the journal row, and a subquest
+        # requirement link matches the def name.
+        text = open(IMP, encoding="utf-8").read().replace(
+            'qh = "impcatcher"', 'qh = "impcatcher"\ndef_name = "Freeing Pirate Pete"')
+        r = SL.lint_spec(self.spec(text), REPO, None, ctx())
+        self.assertNotIn("built_key", {f["rule"] for f in r["findings"]}, r)
+        q = {"name": "Recipe for Disaster/Freeing Pirate Pete", "def_name": "Freeing Pirate Pete"}
+        self.assertEqual("Freeing Pirate Pete", SL.def_name(q))
+        self.assertEqual("quest_freeingpiratepete", SL.resolve_row(self.dir, self.spec(text), q))
+        have = {G.norm("Another Cook's Quest")}
+        self.assertTrue(G.req_quest_met("Recipe for Disaster/Another Cook's Quest", have))
+        self.assertFalse(G.req_quest_met("Recipe for Disaster/Freeing King Awowogei", have))
+        bad = text.replace('def_name = "Freeing Pirate Pete"', 'def_name = ""')
+        r = SL.lint_spec(self.spec(bad), REPO, None, ctx())
+        self.assertIn("[quest].def_name", {f["where"] for f in r["findings"] if f["severity"] == "error"})
+
     def test_schema_range(self):
         lo, hi = SL.read_versions(REPO)
         text = open(IMP, encoding="utf-8").read().replace("schema_version = 1", f"schema_version = {hi + 1}")
@@ -573,6 +591,34 @@ class Progression(unittest.TestCase):
         # a guard that can never hold blocks the edge
         ok["talk"][0]["rules"][2]["when"] = ["state=9"]
         self.assertNotIn(5, G.progression(ok)[0])
+
+
+class HookNpcHandlers(unittest.TestCase):
+    def test_only_real_npc_handlers_count(self):
+        # skilling/manager 12-09 (LD dream npcs): a registered npc op handler covers its talk step;
+        # a "HOOK-owned" comment, a loc handler or an unregistered field doesn't.
+        src = (
+            '// HOOK-owned npcs: lunar_commented_only\n'
+            'val being = find("lunar_ethereal_being")\n'
+            'val rock = find("lunar_rock")\n'
+            'onNpcOpLabel(npcTypes, being, "Talk-to") { }\n'
+            'onOpNpc1(find("lunar_fluke")) { }\n'
+            'onOpLoc1(rock) { }\n'
+        )
+        self.assertEqual({"lunar_ethereal_being", "lunar_fluke"}, G.hook_npc_handlers(src))
+
+    def test_checker_probes(self):
+        # checker review 12-09: commented-out calls, non-talk ops and field-name collisions.
+        commented = '// onOpNpc1(find("commented_npc")) { }\n/* onOpNpc1(find("block_npc")) { } */\n'
+        self.assertEqual(set(), G.hook_npc_handlers(commented))
+        ops = ('onOpNpc3(find("attack_npc")) { }\n'
+               'onNpcOpLabel(npcTypes, find("thief_npc"), "Pickpocket") { }\n'
+               'onNpcOpLabel(npcTypes, find("talk_npc"), "Talk-to") { }\n')
+        self.assertEqual({"talk_npc"}, G.hook_npc_handlers(ops))
+        clash = ('object DreamNpcs {\n    val npc = find("dream_being")\n}\n'
+                 'object OtherNpcs {\n    val npc = find("other_guard")\n}\n'
+                 'onNpcOpLabel(npcTypes, DreamNpcs.npc, "Talk-to") { }\n')
+        self.assertEqual({"dream_being"}, G.hook_npc_handlers(clash))
 
 
 if __name__ == "__main__":

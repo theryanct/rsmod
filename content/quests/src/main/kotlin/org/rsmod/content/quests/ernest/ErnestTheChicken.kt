@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -54,6 +55,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
+    private val rewardUpdates: QuestRewardUpdates,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(ErnestTheChicken::class.java, "ernest_the_chicken")
@@ -78,6 +80,7 @@ constructor(
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(ERNEST) {
             invAddOrDrop(objRepo, ErnestObjs.coins, 300)
+            with(rewardUpdates) { grantUpdate(ERNEST) } // 3 Nov 2026 reward update (shared with the login catch-up)
         }
         onNpcOpLabel(npcTypes, ErnestNpcs.veronica, "Talk-to") { talkVeronica(it) }
         onNpcOpLabel(npcTypes, ErnestNpcs.oddenstein, "Talk-to") { talkProfessor(it) }
@@ -340,7 +343,7 @@ constructor(
                 varp = { ErnestVarps.haunted },
                 complete = 3,
                 questPoints = 4,
-                rewards = listOf("300 coins"),
+                rewards = listOf("300 coins", "An antique lamp (500 XP in a skill of your choice)"),
                 scrollObj = { ErnestObjs.oil_can },
             )
     }

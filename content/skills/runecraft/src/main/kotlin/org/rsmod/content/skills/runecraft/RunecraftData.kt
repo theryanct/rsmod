@@ -88,7 +88,7 @@ object RunecraftData {
                 "wrath", 95, 8.0, NO_MULTIPLE, 52.5, CoordGrid(2334, 4833), CoordGrid(2445, 2824), true, true,
                 ruinsEnter = "wrathtemple_ruined_1op",
             ),
-            // Astral: a walk-up altar on Lunar Isle (Lunar Diplomacy skipped), no ruins/talisman.
+            // Astral: a walk-up altar on Lunar Isle, no ruins/talisman; locked until Lunar Diplomacy (craftRunes).
             Altar(
                 key = "astral", ruins = null, ruinsEnter = null, altar = "astral_altar", portal = null,
                 talisman = null, tiara = null, rune = "astralrune", varbit = "", level = 40, xp = 8.7,
