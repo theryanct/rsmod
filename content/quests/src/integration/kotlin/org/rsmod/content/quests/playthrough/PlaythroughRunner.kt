@@ -306,6 +306,17 @@ class PlaythroughRunner(
     private var shutDoor: String? = null
 
     private var stepIndex = 0
+
+    /**
+     * Collect-all (PLAYTHROUGH_COLLECT_ALL=1; default in focused-integ.yml): a failed expect step
+     * (state, items, varbits, ...) is logged and the run carries on, ending with every failing step.
+     * Action, movement and teleport steps still stop the run: later steps would start from the wrong
+     * place. One CI round then shows all the expect reds instead of one per round (DttD 12-09).
+     */
+    private val collectAll: Boolean = System.getenv("PLAYTHROUGH_COLLECT_ALL") == "1"
+    private val collected = mutableListOf<String>()
+
+    private fun isExpectStep(step: PlaythroughStep): Boolean = step::class.simpleName.orEmpty().startsWith("Expect")
     private var currentStep: PlaythroughStep? = null
 
     /** Strict mode ([PlaythroughMode.strict]): walk everywhere, fail on gameplay problems. */
@@ -452,6 +463,13 @@ class PlaythroughRunner(
                 PlaythroughMode.interrupt && interruptible(step) ->
                     interruptStep(step, expectsAfter(index))
                 PlaythroughMode.swallowFailures && step.isAction() -> tolerant(step)
+                collectAll && isExpectStep(step) ->
+                    try {
+                        execute(step)
+                    } catch (e: PlaythroughFailure) {
+                        collected += e.message.orEmpty()
+                        log("step $stepIndex COLLECTED", e.message.orEmpty())
+                    }
                 else -> execute(step)
             }
             if (strict) strictChecks(step, index)
@@ -477,6 +495,12 @@ class PlaythroughRunner(
         PlaythroughMode.finalItems = items()
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
+        if (collected.isNotEmpty()) {
+            throw PlaythroughFailure(
+                "PLAYTHROUGH ${quest.name}: ${collected.size} failing expect step(s) (collect-all):\n" +
+                    collected.joinToString("\n") { "  - $it" }
+            )
+        }
     }
 
     /* Quest Helper sync trace (tools/quest-check/qh_semantic.py reads it from the JUnit XML) */
