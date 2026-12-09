@@ -921,6 +921,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.storeroomTick(here: CoordGrid) {
+        if (here.x >= 2572) mes("DTTDDIAG tick t=$mapClock you=$here dead=${player.deadCount()} g4=${guard(player, 3)?.coords}") // DIAG: remove
         dressZanik(true)
         guard(player, 2)?.let { g ->
             // The patrol walks the central corridor end to end.
@@ -956,6 +957,7 @@ constructor(
             // you. Zanik will shoot him as he passes the central corridor again." He chases once he sees
             // you (authored: 5 tiles), whether Zanik follows you (the Wiki's way) or waits in ambush (QH's,
             // by 2576,5195).
+            if (g4.coords.chebyshevDistance(here) <= 7) mes("DTTDDIAG g4 t=$mapClock g4=${g4.coords} you=$here zanik=${zanik?.coords} post=${STEALTH_POSTS[3]}") // DIAG: remove
             if (g4.coords.chebyshevDistance(here) <= 5) g4.walk(here)
             // Authored range: she takes the shot once he has left his post (lured) and is within 3 tiles of
             // her (CI 48269897490: a 1-tile ambush missed by 2, as a player easily could).
