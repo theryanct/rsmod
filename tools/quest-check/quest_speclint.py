@@ -230,7 +230,12 @@ def dialogue_index(repo, name):
             continue
         kind = parts[1]
         if kind == "section":
-            sections.add(parts[2].strip())
+            title = parts[2].strip()
+            n, t = 2, title
+            while t in sections:  # QuestDialogue.parse: repeated headings become "Title (2)", "Title (3)", ...
+                t = f"{title} ({n})"
+                n += 1
+            sections.add(t)
         elif kind == "cond":
             conds.add(parts[2].strip())
         elif kind == "option":

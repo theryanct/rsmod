@@ -73,6 +73,19 @@ def links(text):
     return [norm(m.split("|")[0]) for m in re.findall(r"\[\[([^\]]+)\]\]", text)]
 
 
+def link_names(text):
+    """Every name a [[link]] offers: target, target without its "(disambiguator)", piped text.
+    [[Antique lamp (Romeo & Juliet)|antique lamp]] -> antique lamp (romeo and juliet), antique lamp."""
+    out = set()
+    for m in re.findall(r"\[\[([^\]]+)\]\]", text):
+        parts = m.split("|")
+        out.add(norm(parts[0]))
+        out.add(norm(re.sub(r"\s*\([^)]*\)\s*$", "", parts[0])))
+        if len(parts) > 1:
+            out.add(norm(parts[-1]))
+    return out - {""}
+
+
 def template_field(text, template, field):
     """|field = value (up to the next |field or }}) inside {{template ...}}."""
     m = re.search(r"\{\{" + template + r"\b(.*?)\n\}\}", text, re.S | re.I)
@@ -80,6 +93,22 @@ def template_field(text, template, field):
         return None
     body = m.group(1)
     f = re.search(r"^\|\s*" + field + r"\s*=(.*?)(?=^\|\s*\w+\s*=|\Z)", body, re.S | re.M)
+    if not f:
+        # Fields packed on one line: {{Quest rewards|name=Romeo & Juliet|image=..|qp=5|rewards=
+        # (top-level "|" only: skip [[a|b]] and {{x|y}} pipes).
+        depth, start, fields = 0, 0, []
+        for i, ch in enumerate(body + "|"):
+            if body[i:i + 2] in ("[[", "{{"):
+                depth += 1
+            elif body[i:i + 2] in ("]]", "}}"):
+                depth -= 1
+            elif ch == "|" and depth <= 0:
+                fields.append(body[start:i])
+                start = i + 1
+        for part in fields:
+            fm = re.match(r"\s*" + field + r"\s*=(.*)$", part, re.S)
+            if fm:
+                return fm.group(1).strip()
     return f.group(1).strip() if f else None
 
 
@@ -156,8 +185,19 @@ def chat_options(step):
 def transcript_sections(text):
     """Leaf headings (any level, ==..====) of a Transcript page: the dialogue sections a spec runs.
     Imp Catcher nests them under == parts (===); Cook's Assistant has only == sections."""
-    heads = [(len(m.group(1)), m.group(2).strip()) for m in re.finditer(r"^(={2,5})\s*([^=].*?)\s*\1\s*$", text, re.M)]
-    return [h for i, (lv, h) in enumerate(heads) if not (i + 1 < len(heads) and heads[i + 1][0] > lv)]
+    ms = list(re.finditer(r"^(={2,5})\s*([^=].*?)\s*\1\s*$", text, re.M))
+    heads = [(len(m.group(1)), m.group(2).strip()) for m in ms]
+    out, seen = [], {}
+    for i, (lv, h) in enumerate(heads):
+        if i + 1 < len(heads) and heads[i + 1][0] > lv:
+            continue  # a parent heading
+        body = text[ms[i].end():ms[i + 1].start() if i + 1 < len(ms) else len(text)]
+        if not re.search(r"\w", re.sub(r"<!--.*?-->", "", body, flags=re.S)):
+            continue  # empty header (Dream Mentor "Health"): nothing to run
+        h = re.sub(r"\s*<!--.*?-->\s*", "", h).strip()
+        seen[h] = seen.get(h, 0) + 1
+        out.append(h if seen[h] == 1 else f"{h} ({seen[h]})")  # QuestDialogue.parse naming
+    return out
 
 
 def obj_display(o):
@@ -233,6 +273,24 @@ def grade(path, repo, wiki, notes):
     rw = data.get("rewards", {}) or {}
     objs_disp = {n for o in objs for n in obj_names(o)}
     sections_used = set()
+    # [[interact]] rules run sections too (section = / then section:).
+    for it in data.get("interact", []) or []:
+        for r in it.get("rules", []) or []:
+            if r.get("section"):
+                sections_used.add(norm(r["section"]))
+            for a in SL.strs(r.get("then")) + [x for af in r.get("after", []) or [] for x in SL.strs(af.get("do"))]:
+                if a.startswith("section:"):
+                    sections_used.add(norm(a[8:]))
+    # Hooks: a section title quoted in the anchor package's Kotlin is run by its hook code.
+    hook_src = ""
+    try:
+        dn = (data.get("quest", {}) or {}).get("dialogue")
+        di = SL.dialogue_index(repo, dn) if dn else None
+        if di:
+            hook_src = SL.pkg_source(SL.anchor_pkg(repo, os.path.relpath(di[0], repo)))
+    except Exception:
+        hook_src = ""
+    hook_strings = {norm(x) for x in re.findall(r'"((?:[^"\\]|\\.)*)"', hook_src)}
     for t in talks:
         for r in t.get("rules", []) or []:
             if r.get("section"):
@@ -314,7 +372,7 @@ def grade(path, repo, wiki, notes):
     # Transcript sections.
     secs = transcript_sections(tr)
     if secs:
-        missing = [s for s in secs if norm(s) not in sections_used]
+        missing = [s for s in secs if norm(s) not in sections_used and norm(s) not in hook_strings]
         rubric["transcript"] = 1 - len(missing) / len(secs)
         for s in missing:
             f("warn", "missing_section", "[[talk]]", f"Transcript section '{s}' is never run")
@@ -355,7 +413,7 @@ def grade(path, repo, wiki, notes):
         if not any(same_thing(l, r) for l in lk for r in reward_objs):
             bad += 1
             f("error", "wrong_reward", "[rewards].items", f"Wiki reward '{norm(b)[:80]}' has no matching [rewards].items obj")
-    wiki_reward_links = set(links(qr))
+    wiki_reward_links = set(links(qr)) | link_names(qr)
     for it in rw.get("items", []) or []:
         o = it.get("obj", "")
         if o and not any(same_thing(n, l) for n in obj_names(o) for l in wiki_reward_links):

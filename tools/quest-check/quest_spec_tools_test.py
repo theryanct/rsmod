@@ -231,7 +231,22 @@ class CacheNames(unittest.TestCase):
         # Cook's Assistant has only == sections; Imp Catcher nests === under == parts.
         self.assertEqual(["Starting off", "Talking to the Cook again"],
                          G.transcript_sections("==Starting off==\n* x\n==Talking to the Cook again==\n* y\n"))
-        self.assertEqual(["A", "B", "C"], G.transcript_sections("==Part 1==\n===A===\n===B===\n==Part 2==\n===C===\n"))
+        self.assertEqual(["A", "B", "C"], G.transcript_sections("==Part 1==\n===A===\nx\n===B===\nx\n==Part 2==\n===C===\nx\n"))
+
+    def test_transcript_copies_and_empty_headers(self):
+        # Repeated headings: QuestDialogue.parse names copies "Title (2)"; an empty header (Dream
+        # Mentor "Health") runs nothing.
+        text = "==P1==\n===Romeo===\nx\n==P2==\n===Romeo===\ny\n===Health===\n===Juliet===\nz\n"
+        self.assertEqual(["Romeo", "Romeo (2)", "Juliet"], G.transcript_sections(text))
+
+    def test_reward_link_names(self):
+        # R&J: [[Antique lamp (Romeo & Juliet)|antique lamp]] offers "antique lamp" (akd_lamp's cache name).
+        self.assertIn("antique lamp", G.link_names("*[[Antique lamp (Romeo & Juliet)|antique lamp]]"))
+        self.assertTrue(any(G.same_thing(n, "antique lamp") for n in G.obj_names("akd_lamp")))
+        # Its {{Quest rewards}} packs fields on one line ("|qp=5|rewards=").
+        page = "{{Quest rewards|name=R & J|image=[[File:x.png|centre|500px]]|qp=5|rewards=\n*An [[Antique lamp (Romeo & Juliet)|antique lamp]].\n}}"
+        self.assertEqual("5", G.template_field(page, "Quest rewards", "qp"))
+        self.assertIn("antique lamp", G.template_field(page, "Quest rewards", "rewards"))
 
     def test_hooks_apply_block_and_consts(self):
         # ASH: QuestSpecHooks().apply { action(HAM_BUSH) { } } with const val HAM_BUSH = "ham_bush".
