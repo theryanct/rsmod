@@ -1,9 +1,12 @@
 package org.rsmod.content.quests.playthrough
 
+import kotlin.reflect.KClass
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
@@ -15,7 +18,9 @@ import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * Dragon Slayer II, chapter 1 (Wiki walkthrough "Starting off"): Alec Kincade refuses without the
@@ -39,15 +44,14 @@ class DragonSlayerIIPlaythroughTest {
     @Test
     fun GameTestState.`dragon slayer ii chapter 1`() =
         runPlaythrough(
-            playthrough(DRAGON_SLAYER_II, DragonSlayerII::class, TempSpawnsScript::class) {
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 // Without the requirements: Alec turns you away.
                 standAt(ALEC.translate(0, -1), teleport = true)
                 talk("alec_kincade", at = ALEC, options = listOf("How can I gain access to the Guild?"))
                 expectHeard("You do not meet all of the requirements to start the Dragon Slayer II quest.")
                 expectState(0)
 
-                // The requirements (Wiki): quests, skills, 200 QP, A Tail of Two Cats (its cache
-                // state until it's built here) and Otto's pyre lesson.
+                // The requirements (Wiki): quests, skills, 200 QP and Otto's pyre lesson.
                 requirements()
 
                 talk("alec_kincade", at = ALEC, options = listOf("How can I gain access to the Guild?", "Yes."))
@@ -114,7 +118,7 @@ class DragonSlayerIIPlaythroughTest {
                 it.angles[1] = 1
             }
         runPlaythrough(
-            playthrough(DRAGON_SLAYER_II, DragonSlayerII::class, TempSpawnsScript::class) {
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 requirements()
                 setVarbit("ds2", DragonSlayerII.FOSSIL)
 
@@ -183,17 +187,19 @@ class DragonSlayerIIPlaythroughTest {
 
     /** The Wiki's requirements: quests, skills, 200 QP, A Tail of Two Cats and Otto's pyre lesson. */
     private fun PlaythroughBuilder.requirements() {
-        for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND)) {
+        for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC)) {
             completeOtherQuest(quest)
         }
-        // A Tail of Two Cats: its cache state until it's built here.
-        setVarbit("twocats_quest", 70)
+        // TODO(final): Otto's pyre lesson through Barbarian Training's own steps, not set.
         setVarbit("brut_craft_ship", 1)
         for ((stat, level) in SKILLS) setLevel(stat, level)
         setQuestPoints(DragonSlayerII.REQUIRED_QP)
     }
 
     private companion object {
+        /** The Spawn's kill needs the npc hit/death scripts (NpcKilledEvent, TempSpawns' onKilled). */
+        val SCRIPTS = arrayOf<KClass<out PluginScript>>(DragonSlayerII::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class)
+
         val ALEC = CoordGrid(2457, 2868, 0)
         val DALLAS_MUSA = CoordGrid(2920, 3145, 0)
         val DALLAS_LAIR = CoordGrid(2856, 9645, 0)

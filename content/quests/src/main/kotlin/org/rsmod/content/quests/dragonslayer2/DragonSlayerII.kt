@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -147,9 +148,6 @@ constructor(
         player.questPoints >= REQUIRED_QP &&
             REQUIRED_SKILLS.all { (stat, level) -> statBase(stat) >= level } &&
             REQUIRED_QUESTS.all { player.isQuestComplete(it) } &&
-            // TODO(TOTC): isQuestComplete(TOTC) once skilling's A Tail of Two Cats merges; 70 is its
-            // cache end state (dbrow quest_tailoftwocats).
-            player.vars[Ds2VarBits.twocats] >= TOTC_COMPLETE &&
             // Wiki: "Started the Barbarian Training pyre-ship portion" (Otto's pyre lesson).
             player.vars[Ds2VarBits.barbarian_pyre] >= 1
 
@@ -482,7 +480,6 @@ constructor(
         public const val COMPLETE: Int = 215
 
         public const val REQUIRED_QP: Int = 200
-        private const val TOTC_COMPLETE = 70
         private const val MINE_TICKS = 3
         private const val SPAWN_KEY = "ds2_spawn"
         private const val LOOK_AROUND_LINE =
@@ -503,7 +500,7 @@ constructor(
         }
 
         private val REQUIRED_QUESTS: List<QuestDef> by lazy {
-            listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND)
+            listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC)
         }
 
         /** Walkthrough + Quest Helper: where each of the 24 map pieces is found. */
@@ -587,7 +584,6 @@ private val PIECE_CODES =
 
 internal object Ds2VarBits : VarBitReferences() {
     val quest = find("ds2")
-    val twocats = find("twocats_quest")
     val barbarian_pyre = find("brut_craft_ship")
     private val given = PIECE_CODES.associateWith { find("fossil_map_piece_$it") }
     /** The puzzle's piece / angle varbits, by free slot (Ds2FossilMap.FREE order). */
