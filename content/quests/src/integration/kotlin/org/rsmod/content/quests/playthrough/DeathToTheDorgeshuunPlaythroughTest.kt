@@ -169,13 +169,13 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectNpc("dttd_zanik_follower_ham", near = BEHIND_GUARD_1, radius = 6)
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_SOUTH, radius = 1)
                 expectNear(CRACK_SOUTH, 0)
-                expectNpc("dttd_zanik_follower_ham", near = CRACK_SOUTH, radius = 6)
+                expectNpc("dttd_zanik_follower_ham", near = CRACK_SOUTH, radius = 1) // she squeezes through with you
                 standAt(CRACK_NORTH, teleport = true)
                 // from = the crack's own tile: without it the approach picked the far side (5195) and the squeeze
                 // sent you back south (diag 48240404637: squeeze from=2569,5195 -> 5194). Wall locs are two-sided.
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_NORTH, radius = 1, from = CRACK_NORTH)
                 expectNear(CRACK_NORTH.translate(0, 1), 0)
-                expectNpc("dttd_zanik_follower_ham", near = CRACK_NORTH.translate(0, 1), radius = 2) // she came through with you
+                expectNpc("dttd_zanik_follower_ham", near = CRACK_NORTH.translate(0, 1), radius = 1) // she squeezes through with you (diag 8fbb8f5fd: left at 2566,5193)
                 hop(CRACK_NORTH.translate(0, 1), BY_GUARD_2)
                 talk("dttd_ham_guard_2", at = GUARD_2, options = listOf("Now!"))
                 expectVarbit("dttd_guard_2_dead", 1)

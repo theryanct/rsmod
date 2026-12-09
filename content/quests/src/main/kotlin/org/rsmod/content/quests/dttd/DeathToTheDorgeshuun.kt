@@ -823,6 +823,10 @@ constructor(
         val onBeyondSide = player.coords.chebyshevDistance(beyond) < player.coords.chebyshevDistance(crack.coords)
         val dest = if (onBeyondSide) crack.coords else beyond
         telejump(dest)
+        // Zanik squeezes through with you: a follower paths and can't cross the wall, so she was left
+        // on the far side and the tour's next check sent her home (diag 8fbb8f5fd: Zanik 2566,5193
+        // after the north crack, you 2569,5195).
+        zanik(player)?.teleport(collision, collision.nearestWalkable(dest, 1))
     }
 
     /** Zanik told to wait (Wiki: the last guard needs her waiting in the other passage). */
