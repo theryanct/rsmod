@@ -179,6 +179,12 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // The east guard: Zanik waits by him, you run and he chases you past her.
                 hop(BY_GUARD_2, NEAR_GUARD_4)
                 idle(2)
+                // Step 202 (CI 48241443779): Zanik offered her disguise menu, so the state or the place was off.
+                // Collect-all records which: still in the storeroom state, guards 2/3 still down (a catch resets
+                // them), and still by the east corridor.
+                expectState(DeathToTheDorgeshuun.STOREROOM)
+                expectVarbit("dttd_guard_2_dead", 1)
+                expectNear(NEAR_GUARD_4, 1)
                 talk("dttd_zanik_follower_ham", options = listOf("Wait here."))
                 standAt(LURE_4_A, teleport = true)
                 standAt(LURE_4_B, teleport = true, expectDialogue = true)
