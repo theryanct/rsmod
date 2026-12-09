@@ -7,6 +7,7 @@ package org.rsmod.content.quests.lunardiplomacy
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -39,6 +40,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Authored (not on the Wiki): the arena landing tile, Me's lifetime, the taunt timing (once, when
  * the fight starts; the Wiki only says the chats happen), the return tile after the fight.
  */
+@OptIn(InternalApi::class)
 @Singleton
 class LunarMeFight
 @Inject
