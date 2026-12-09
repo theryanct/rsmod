@@ -575,5 +575,26 @@ class Progression(unittest.TestCase):
         self.assertNotIn(5, G.progression(ok)[0])
 
 
+class HookNpcHandlers(unittest.TestCase):
+    def test_only_real_npc_handlers_count(self):
+        # skilling/manager 12-09 (LD dream npcs): a registered npc op handler covers its talk step;
+        # a "HOOK-owned" comment, a loc handler or an unregistered field doesn't.
+        src = (
+            '// HOOK-owned npcs: lunar_commented_only
+'
+            'val being = find("lunar_ethereal_being")
+'
+            'val rock = find("lunar_rock")
+'
+            'onNpcOpLabel(npcTypes, being, "Talk-to") { }
+'
+            'onOpNpc1(find("lunar_fluke")) { }
+'
+            'onOpLoc1(rock) { }
+'
+        )
+        self.assertEqual({"lunar_ethereal_being", "lunar_fluke"}, G.hook_npc_handlers(src))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
