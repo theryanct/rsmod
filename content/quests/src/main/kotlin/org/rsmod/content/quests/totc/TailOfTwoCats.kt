@@ -165,11 +165,7 @@ constructor(
             }
             STARTED, HILD_TOLD -> runQuestSection(npc, dialogue, "Talking to Unferth again", SimpleQuestHooks(), speakers())
             AMULET_ENCHANTED, BOB_FOUND, GERTRUDE_ASKED, RELDO_READ, RELDO_DONE, LINEAGE_TOLD ->
-                startDialogue(npc) {
-                    // Authored lines (not Wiki): the transcript has nothing for Unferth while Bob's away.
-                    chatNpc(sad, "Have you found Bob yet? I do miss him.")
-                    chatPlayer(neutral, "Not yet, but I'm on his trail.")
-                }
+                runQuestSection(npc, dialogue, "Talking to Unferth", SimpleQuestHooks(), speakers())
             CHORES -> runQuestSection(npc, dialogue, "Unferth's chores", catspeakHooks(npc = npc), speakers())
             CHORES_DONE -> {
                 setState(MEDICAL)
