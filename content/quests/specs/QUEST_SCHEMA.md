@@ -1,6 +1,6 @@
 # Quest spec format
 
-**schema_version = 4.** Every spec starts with `schema_version = 4` (v1-v3 specs still load:
+**schema_version = 5.** Every spec starts with `schema_version = 5` (v1-v4 specs still load:
 each version only adds). The loader rejects other versions. Stream A (world) owns this file: changes are versioned here (see Changelog) and
 announced to the manager.
 
@@ -192,6 +192,15 @@ For the generated playthrough: `start = [x,z,level]`, `scripts = [...]` extra pl
 runner loads besides the quest's (PlayerHitScript, NpcHitScript, TempSpawnsScript come by default),
 and `npc_at = { <npc> = [x,z,level] }` real toml spawns (the runner snaps to spawns within 12 tiles,
 so give the real one).
+
+## Changing the format
+
+- Each change bumps or extends a version here, with a Changelog line, and is announced to the manager.
+- **Tools ship with the format (Ryan, 2026-12-08).** A format change ships with speclint and grader
+  support for it (`tools/quest-check`): either in the same branch, or in a paired devops branch
+  merged into the same bundle. No schema feature reaches main, or any quest spec, before the tools
+  understand it. CI lints with the branch's own `tools/quest-check`, so a spec using a new field
+  needs that tools branch merged in before it is pushed.
 
 ## Rules
 
