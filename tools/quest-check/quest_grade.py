@@ -54,6 +54,10 @@ WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "req
 
 
 def norm(s):
+    # {{SCP|Mining|3,000|link=yes}} -> "3000 mining" (reward bullets); other templates drop.
+    s = re.sub(r"\{\{SCP\|([A-Za-z ]+)\|([\d,]+)[^}]*\}\}", lambda m: m.group(2).replace(",", "") + " " + m.group(1), s)
+    s = re.sub(r"\{\{SCP\|([A-Za-z ]+)[^}]*\}\}", r"\1", s)
+    s = re.sub(r"\{\{[^{}]*\}\}", " ", s)
     s = re.sub(r"\[\[([^|\]]*\|)?([^\]]*)\]\]", r"\2", s)
     s = re.sub(r"[^a-z0-9 ]", "", s.lower().replace("_", " ").replace("-", " "))
     s = re.sub(r"\s+", " ", s).strip()
@@ -335,6 +339,11 @@ def grade(path, repo, wiki, notes):
             objs.add(m.group(2))
     rw = data.get("rewards", {}) or {}
     objs_disp = {n for o in objs for n in obj_names(o)}
+    # Category items ("a light source", "equipment"): an [items] set whose KEY names the category
+    # (light_source = ["lantern", "candle", ...]) covers it; speclint checks the members are objs.
+    for k, v in (data.get("items", {}) or {}).items():
+        if isinstance(v, list) and v:
+            objs_disp.add(norm(k))
     sections_used = set()
     # [[interact]] rules run sections too (section = / then section:).
     for it in data.get("interact", []) or []:

@@ -404,5 +404,10 @@ class RewardObj(unittest.TestCase):
         self.assertIn("akd", G.initials("A Kingdom Divided"))
 
 
+class WorldAsh(unittest.TestCase):
+    def test_scp_expanded_in_norm(self):
+        self.assertEqual("3000 mining experience", G.norm("{{SCP|Mining|3,000|link=yes}} experience"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
