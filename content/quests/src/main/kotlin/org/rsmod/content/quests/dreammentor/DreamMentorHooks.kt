@@ -36,6 +36,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questTalk
@@ -46,10 +47,12 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.npc.NpcType
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.varbit.VarBitType
@@ -73,8 +76,14 @@ import org.rsmod.plugin.scripts.ScriptContext
 @Singleton
 class DreamMentorHooks
 @Inject
-constructor(private val spawns: TempSpawns, private val objTypes: ObjTypeList, private val launcher: ProtectedAccessLauncher) {
+constructor(
+    private val spawns: TempSpawns,
+    private val objTypes: ObjTypeList,
+    private val npcTypes: NpcTypeList,
+    private val launcher: ProtectedAccessLauncher,
+) {
     private val dialogue: QuestDialogue by lazy { QuestDialogue.load(DreamMentorHooks::class.java, DIALOGUE) }
+    private val lunarDialogue: QuestDialogue by lazy { QuestDialogue.load(LunarDiplomacy::class.java, LunarDiplomacy.SPEC) }
 
     private lateinit var quest: QuestDef
 
@@ -114,6 +123,11 @@ constructor(private val spawns: TempSpawns, private val objTypes: ObjTypeList, p
             if (inCave(player.coords) || player.questState(quest) in RESTORED..POTION) showCyrisus(player)
         }
         onOpLoc2(DreamLocs.plinth) { leaveDreamPrompt() }
+        // The Oneiromancer (shared with Lunar Diplomacy) when neither quest wants her: the Wiki's
+        // "Talking to the Oneiromancer after the quest" (Lunar Diplomacy's), her everyday chat.
+        with(QuestTalk) {
+            default(npcTypes, DreamNpcs.oneiromancer) { runQuestSection(it, lunarDialogue, "Talking to the Oneiromancer after the quest") }
+        }
         // Jack stands behind the Lunar Isle bank booths: talked to across them, like any banker.
         onApNpc1(DreamNpcs.jack_multi) { if (isWithinApRange(it.npc, 2)) questTalk(it.npc, DreamNpcs.jack) }
         with(SharedLocUse) {
@@ -832,6 +846,7 @@ internal object DreamNpcs : NpcReferences() {
     val outside = find("dream_cyrisus_outsidemulti")
     val outside_brazier = find("dream_cyrisus_outsidebraziermulti")
     val jack = find("dream_birds_eye_jack")
+    val oneiromancer = find("lunar_oneiromancer")
     val jack_multi = find("dream_birds_eye_jack_multi")
     val battle_melee = find("dream_cyrisus_battle_melee")
     val battle_caster = find("dream_cyrisus_battle_caster")
