@@ -30,6 +30,10 @@ internal object CombatScripts {
     /** The combat bindings and both special-attack modules (the registry and its content). */
     val MODULES =
         listOf(
+            // AttackStyles/AttackTypes as single instances: WeaponAttackTypesScript fills them at
+            // startup and PvN reads them (without it each got its own: "lateinit property
+            // weaponTypes has not been initialized", CI 48426464387).
+            "org.rsmod.api.combat.weapon.WeaponModule",
             "org.rsmod.api.combat.CombatModule",
             "org.rsmod.api.specials.SpecialAttackModule",
             "org.rsmod.content.other.special.attacks.SpecialAttackModule",

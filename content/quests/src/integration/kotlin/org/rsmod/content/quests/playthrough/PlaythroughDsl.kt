@@ -485,6 +485,21 @@ sealed class PlaythroughStep {
     }
 
     /** Advances [ticks] game ticks with the player left alone. */
+    /**
+     * A real fight (needs `combat = true`): Attack on [npc], then ticks until [until] holds, the
+     * player clicking Attack again whenever the interaction drops (as a player would).
+     */
+    class Fight(
+        val npc: String,
+        val at: CoordGrid?,
+        val untilDesc: String,
+        val maxTicks: Int,
+        val until: (org.rsmod.game.entity.Player) -> Boolean,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "fight $npc until $untilDesc"
+    }
+
     class Idle(val ticks: Int) : PlaythroughStep() {
         override val desc: String
             get() = "idle $ticks ticks"
@@ -1077,6 +1092,11 @@ class PlaythroughBuilder {
 
     fun idle(ticks: Int) {
         steps += PlaythroughStep.Idle(ticks)
+    }
+
+    /** Fights [npc] for real (`combat = true`) until [until] holds, within [maxTicks]. */
+    fun fightUntil(npc: String, untilDesc: String, at: CoordGrid? = null, maxTicks: Int = 500, until: (org.rsmod.game.entity.Player) -> Boolean) {
+        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until)
     }
 
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */

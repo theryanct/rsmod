@@ -1394,6 +1394,7 @@ class PlaythroughRunner(
             is PlaythroughStep.KillSpawned -> killSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
             is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
+            is PlaythroughStep.Fight -> fight(step)
             is PlaythroughStep.Idle -> {
                 // Keep the game messages an idle step sees (a background action's own, e.g. a
                 // chop loop) for later failure messages: they only live one tick.
@@ -1733,6 +1734,26 @@ class PlaythroughRunner(
     private fun varpName(id: Int): String = deps.varpTypes[id]?.internalName ?: "$id"
 
     /* Actions */
+
+    private fun fight(step: PlaythroughStep.Fight) {
+        if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
+        var npc = npcFor(step.npc, step.at, scripted = false)
+        clickNpc(npc, "Attack")
+        var clicks = 1
+        for (t in 1..step.maxTicks) {
+            tick()
+            if (step.until(player)) {
+                log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
+                return
+            }
+            if (player.interaction == null && !player.isDelayed) {
+                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = npcFor(step.npc, step.at, scripted = false)
+                clickNpc(npc, "Attack")
+                clicks++
+            }
+        }
+        fail("'${step.untilDesc}' never held within ${step.maxTicks} ticks of fighting ${step.npc} ($clicks clicks); recent messages: ${recentMessages.toList()}")
+    }
 
     private fun npcOp(step: PlaythroughStep.NpcOp) {
         val resume = step.resumeNpc
