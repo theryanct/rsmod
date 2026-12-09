@@ -440,6 +440,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkMatthew(npc: Npc) {
+        player.mes("DIAG sots matthew state=$state me=${player.coords} m=${npc.coords} d=${spawns.active(player, "denath")?.coords}")
         when {
             state >= FIGHT -> section(npc, "Matthew (2)") // (Agrith-Naar kills him at 120.)
             state < ASKED_MATTHEW ->
@@ -882,11 +883,12 @@ constructor(
                 onKilled = { if (attack) naarKilled(it) },
             )
             val live = spawns.active(player, key)
-            player.mes("DIAG sots spawn $key live=${live != null} slot=${live?.isSlotAssigned} at=${live?.coords}")
+            if (key == "denath") player.mes("DIAG sots spawn denath live=${live != null} slot=${live?.isSlotAssigned} at=${live?.coords}")
         }
     }
 
     private fun despawnCast(player: Player) {
+        player.mes("DIAG sots despawnCast at=${player.coords}")
         for (key in CAST_KEYS) spawns.despawn(player, key)
     }
 
