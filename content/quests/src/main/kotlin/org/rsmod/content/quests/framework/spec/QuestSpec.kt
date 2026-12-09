@@ -38,6 +38,12 @@ public data class QuestSpec(
     /** The QuestDef's name when it differs from the Wiki page (RFD subquests: page "Recipe for
      *  Disaster/Freeing Pirate Pete", def "Freeing Pirate Pete"). Null = [name]. */
     val defName: String? = null,
+    /**
+     * `[quest.hook_states]`: the progress values each `hook:` action can set ("complete" allowed),
+     * and `kotlin:<name>` transitions the quest's Kotlin makes with no spec action ("A->B", or "N"
+     * from any state). Read by the grader's progression walk and SpecPlayer's planner.
+     */
+    val hookStates: Map<String, List<String>> = emptyMap(),
 ) {
     public data class Requirements(
         val quests: List<String>,
@@ -307,6 +313,7 @@ public object QuestSpecs {
                 handIns = handIns,
                 external = external,
                 defName = quest["def_name"] as? String,
+                hookStates = quest.table("hook_states").mapValues { (_, v) -> v.asStrings() },
             )
         if (spec.key != key) errors += "[quest] key '${spec.key}' does not match the file name"
         if ((spec.varp == null) == (spec.varbit == null)) errors += "[quest] needs exactly one of varp / varbit"
