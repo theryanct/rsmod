@@ -172,8 +172,6 @@ constructor(
 
     /* Malak */
 
-    private val enteredTavern = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
-
     private suspend fun ProtectedAccess.talkMalak(npc: Npc) {
         when {
             blood == DIAMOND -> {
@@ -208,9 +206,11 @@ constructor(
                 play(npc, "Talking to Malak after agreeing to kill Dessous", hooks)
             }
             else -> {
-                // B2-17: the Wiki's arrival scene (Malak collecting Roavar's tithe) before the first
-                // meeting; authored: once per server session, as the trigger (walking in) isn't tracked.
-                if (enteredTavern.add(player.uid.packed)) {
+                // B2-17: the Wiki's arrival scene (Malak collecting Roavar's tithe), once per character,
+                // on the cache's own fdvw_cutscene bit. Authored: before the first meeting, as the
+                // trigger (walking in) isn't tracked. Set before playing, so a closed scene isn't replayed.
+                if (player.vars[DtBloodVarBits.cutscene] == 0) {
+                    VarPlayerIntMapSetter.set(player, DtBloodVarBits.cutscene, 1)
                     val bmr =
                         SimpleQuestHooks(
                             conditions =
@@ -376,5 +376,7 @@ internal object DtBloodObjs : ObjReferences() {
 
 internal object DtBloodVarBits : VarBitReferences() {
     val blood = find("fdvw_subquest")
+    /** Malak's arrival scene in the Hair of the Dog seen (cache bit, persisted). */
+    val cutscene = find("fdvw_cutscene")
     val column_blood = find("fd_column_blood")
 }

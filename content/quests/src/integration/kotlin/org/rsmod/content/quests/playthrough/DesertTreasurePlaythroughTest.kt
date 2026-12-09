@@ -242,6 +242,7 @@ class DesertTreasurePlaythroughTest {
         )
         // B2-17: the arrival scene (Malak collecting Roavar's tithe) plays before the first meeting.
         expectHeard("Come here, I would like to know what you are doing here.")
+        expectVarbit("fdvw_cutscene", 1)
         expectVarbit("fdvw_subquest", DesertTreasureBlood.ASKED)
         give("silver_bar")
         talk("malak", at = RUANTUN)
