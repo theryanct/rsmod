@@ -175,3 +175,7 @@ choice = [{ obj = "crystal_bow", count = 1 }, { obj = "crystal_shield", count = 
 [test]
 start = [2207, 3159, 0]
 npc_at = { roving_islwyn_1op = [2206, 3158, 0], roving_female_woodelf_1op = [2207, 3158, 0], roving_ilfeen_1op = [2260, 3213, 0], roving_mossgiant = [2533, 9843, 0] }
+
+# Where SpecPlayer gets the seed: the Moss Guardian in Glarial's tomb (quests npcs.toml spawn 0_39_153_37_51).
+[item_sources]
+roving_old_consecration_seed = "drop:roving_mossgiant@2533,9843,0"

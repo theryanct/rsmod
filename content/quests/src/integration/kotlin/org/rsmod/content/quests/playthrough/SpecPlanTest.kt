@@ -40,6 +40,15 @@ class SpecPlanTest {
     }
 
     @Test
+    fun `the five jinx symbols are five different locs`() {
+        val spec = QuestSpecs.load("lunar_diplomacy")
+        val edges = SpecPlan.edges(spec)
+        val path = SpecPlan.distinctVarEdges(SpecPlan.shortestPath(spec, edges), edges, spec.complete)
+        val symbols = path.filter { (from, _) -> from in 110..118 }.map { (_, e) -> (e.trigger as SpecPlan.Trigger.Interact).loc }
+        assertEquals(5, symbols.distinct().size, "symbol locs: $symbols")
+    }
+
+    @Test
     fun `guards port the grader's guard_ok`() {
         assertTrue(SpecPlan.guardOk("state=1", 1, 5))
         assertTrue(!SpecPlan.guardOk("state=1", 2, 5))

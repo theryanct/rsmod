@@ -79,7 +79,8 @@ internal object SpecPlayer {
         // [talk.options] would otherwise plan "Arrr! Yar!" from Lokar's state-0 talk).
         val offers: ((String, String) -> Boolean)? =
             dialogue?.let { d -> { section, option -> d.peek(section) == null || optionPath(d, section, option) != null } }
-        val path = SpecPlan.shortestPath(spec, SpecPlan.edges(spec, offers))
+        val planEdges = SpecPlan.edges(spec, offers)
+        val path = SpecPlan.distinctVarEdges(SpecPlan.shortestPath(spec, planEdges), planEdges, spec.complete)
         val builder = PlaythroughBuilder()
         val edgeSteps = ArrayList<IntRange>()
         var cutAt: Int? = null

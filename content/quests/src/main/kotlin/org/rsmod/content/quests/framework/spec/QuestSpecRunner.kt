@@ -6,6 +6,7 @@ import org.rsmod.api.death.QuestDropItems
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -274,7 +275,9 @@ constructor(
             val level = if (s.boostable) player.stat(stat) else player.statBase(stat)
             if (level < s.level) return false
         }
-        if (player.combatLevel < req.combat) return false
+        // From the stats, as the quests' own hooks check (Dream Mentor): the appearance's cached level
+        // only moves when CombatLevelScript runs (SpecPlayer 12-09: staged 99s, still refused).
+        if (PlayerSkillXP.calculateCombatLevel(player) < req.combat) return false
         return player.questPoints >= req.qp
     }
 
