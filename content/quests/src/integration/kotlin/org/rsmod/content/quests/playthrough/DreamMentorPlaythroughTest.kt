@@ -16,6 +16,7 @@ import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.generic.locs.water.WaterSources
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.map.CoordGrid
 
@@ -38,7 +39,7 @@ class DreamMentorPlaythroughTest {
     @Test
     fun GameTestState.`dream mentor playthrough`() =
         runPlaythrough(
-            playthrough(DREAM_MENTOR, DreamMentor::class, WaterSources::class) {
+            playthrough(DREAM_MENTOR, DreamMentor::class, WaterSources::class, TempSpawnsScript::class) {
                 requirements()
                 restoreCyrisus()
                 makePotion()
