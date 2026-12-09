@@ -856,7 +856,6 @@ class PlaythroughRunner(
     }
 
     /** Strict mode: [coords]'s zones hold the real map before anything is spawned / placed there. */
-<<<<<<< HEAD
     /** Buy-1 clicks on the open shop's [step].obj slot; closes the shop after. */
     private fun buyFromShop(step: PlaythroughStep.BuyFromShop) {
         val type = objType(step.obj)
@@ -871,7 +870,8 @@ class PlaythroughRunner(
         if (got < step.count) fail("buy ${step.obj}: bought $got of ${step.count} (coins/stock/inv space?)")
         log("step $stepIndex SPECBUY", "${step.obj} x$got")
         if (player.ui.modals.isNotEmpty()) with(scope) { player.ifClose() }
-=======
+    }
+
     /** Copies the real locs (strict: + collision, via the walker) of the zones around step.at. */
     private fun preloadZone(step: PlaythroughStep.PreloadZone) {
         val w = walker
@@ -898,7 +898,6 @@ class PlaythroughRunner(
             }
         }
         log("step $stepIndex", "${step.desc}: placed $placed locs")
->>>>>>> origin/main
     }
 
     private fun prepareZone(coords: CoordGrid) {
@@ -1290,12 +1289,9 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectHeard,
             is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
-<<<<<<< HEAD
-=======
             is PlaythroughStep.TimedRun,
             is PlaythroughStep.WorldNpc,
             is PlaythroughStep.PreloadZone,
->>>>>>> origin/main
             is PlaythroughStep.Snapshot,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
@@ -1385,15 +1381,12 @@ class PlaythroughRunner(
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
-<<<<<<< HEAD
             is PlaythroughStep.BuyFromShop -> buyFromShop(step)
-=======
             is PlaythroughStep.TimedRun -> {
                 timedRun = if (step.on) step.reason else null
                 log("step $stepIndex", step.desc)
             }
             is PlaythroughStep.PreloadZone -> preloadZone(step)
->>>>>>> origin/main
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
             is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
             is PlaythroughStep.ClearPins -> scope.random.clearQueued()

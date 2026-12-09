@@ -534,12 +534,12 @@ sealed class PlaythroughStep {
      * quest's temp npcs around the player (fight opponents, followers) are despawned. Later steps
      * must then resume the way a player would (talk to the quest npc again, re-enter, ...).
      */
-<<<<<<< HEAD
     /** Buys [count] x [obj] (Buy-1 clicks) from the shop the last Trade opened. */
     class BuyFromShop(val obj: String, val count: Int) : PlaythroughStep() {
         override val desc: String
             get() = "buy $count x $obj from the open shop"
-=======
+    }
+
     /**
      * Start ([on]) / end of a timed run (Tears of Guthix, a minigame round) where OSRS ends the
      * run on logout: the runner's auto-relog and auto-mid-relog are paused in between (logged
@@ -559,7 +559,6 @@ sealed class PlaythroughStep {
     class PreloadZone(val at: CoordGrid, val radius: Int) : PlaythroughStep() {
         override val desc: String
             get() = "preload zone locs around $at (radius $radius)"
->>>>>>> origin/main
     }
 
     class RelogHere(val restart: Boolean) : PlaythroughStep() {
@@ -1080,12 +1079,12 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.RelogHere(restart)
     }
 
-<<<<<<< HEAD
     /** Trade with [npc] at [at] and buy [count] x [obj] (a real shop, real coins). */
     fun buyFrom(npc: String, obj: String, count: Int = 1, at: CoordGrid? = null) {
         npcOp(npc, "Trade", at = at, expectDialogue = false)
         steps += PlaythroughStep.BuyFromShop(obj, count)
-=======
+    }
+
     /**
      * The steps in [block] are a timed run that a logout ends in OSRS (Tears of Guthix's cave, a
      * minigame round): no auto-relog / auto-mid-relog inside it. [reason] is logged.
@@ -1099,7 +1098,6 @@ class PlaythroughBuilder {
     /** Loads the real locs of the zones around [at] (test-only; replaces dummy-op priming). */
     fun preloadZone(at: CoordGrid, radius: Int = 8) {
         steps += PlaythroughStep.PreloadZone(at, radius)
->>>>>>> origin/main
     }
 
     /** [op] on the closest quest-spawned [npc], standing at its tile + ([dx], [dz]) first. */

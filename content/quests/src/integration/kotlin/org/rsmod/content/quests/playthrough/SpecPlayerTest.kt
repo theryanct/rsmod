@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-<<<<<<< HEAD
 import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.shops.GenericShopsScript
@@ -14,12 +13,6 @@ import org.rsmod.content.quests.framework.spec.QuestSpecs
 import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 import org.rsmod.map.CoordGrid
-=======
-import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.quests.framework.spec.QuestSpecs
-import org.rsmod.content.quests.impcatcher.ImpCatcher
-import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
->>>>>>> origin/main
 
 /** SpecPlayer M1: plays a spec through the real runner and reports gaps (checker's format). */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -33,7 +26,6 @@ class SpecPlayerTest {
         assertTrue(" verdict=GAPS" in report.summary, report.summary)
     }
 
-<<<<<<< HEAD
     /** M3: a registered HookDriver plays a kotlin: edge for real (Imp Catcher's hand-in as the "scene"). */
     @Test
     fun GameTestState.`a kotlin edge with a HookDriver is walked`() {
@@ -92,8 +84,6 @@ class SpecPlayerTest {
         assertTrue(PlaythroughMode.lines.any { "SPECBUY" in it && "bucket_empty x2" in it }, PlaythroughMode.lines.joinToString("\n"))
     }
 
-=======
->>>>>>> origin/main
     /** Proof test (design 8): a hook edge with no HookDriver must report no_driver and not pass. */
     @Test
     fun `a hook with no driver is a no_driver gap`() {
