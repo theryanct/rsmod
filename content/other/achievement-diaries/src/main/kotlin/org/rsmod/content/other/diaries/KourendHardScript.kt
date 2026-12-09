@@ -14,6 +14,7 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.content.quests.bonevoyage.WoodcuttingGuildGate
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.game.entity.Npc
@@ -67,9 +68,11 @@ constructor(
     }
 
     /** The guild's east gates: step through, west (in) or east (out). */
-    private fun ProtectedAccess.guildGate() {
+    private suspend fun ProtectedAccess.guildGate() {
         val entering = player.coords.x >= GATE_X
         if (entering && player.woodcuttingLvl < GUILD_LEVEL) {
+            // Bone Voyage: Berry comes to the gate and signs the sawmill proposal.
+            if (WoodcuttingGuildGate.onRefused?.invoke(this) == true) return
             mes("You need a Woodcutting level of 60 to enter the Woodcutting Guild.") // Authored (not Wiki).
             return
         }

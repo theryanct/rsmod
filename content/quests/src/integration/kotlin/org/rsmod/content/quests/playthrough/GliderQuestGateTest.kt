@@ -41,7 +41,7 @@ class GliderQuestGateTest {
                 arrival = GANDIUS,
             ),
             Row(
-                "One Small Favour: no flight to the Feldip Hills",
+                "One Small Favour (Bleemadge step): no flight to the Feldip Hills",
                 open = mapOf("grandtree" to GRAND_TREE_DONE),
                 questVarp = "onesmallfavour",
                 complete = FAVOUR_DONE,
@@ -74,10 +74,26 @@ class GliderQuestGateTest {
         }
     }
 
+    /** Ape Atoll (Ookookolly Undri) opens with Monkey Madness II, which isn't built: always locked. */
+    @Test
+    fun GameTestState.`the ape atoll glider stays locked`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, GnomeGliders::class) {
+                setVarp("grandtree", GRAND_TREE_DONE)
+                setVarp("onesmallfavour", FAVOUR_DONE)
+                npcOp("pilot_al_kharid", "Glider", at = AL_KHARID_PILOT, expectDialogue = false)
+                ifButton("glidermap:apeatoll_button")
+                expectMessage("This glider needs Monkey Madness II, which isn't available yet.")
+                idle(10)
+                expectNear(AL_KHARID_PILOT, 6)
+            }
+        )
+
     private companion object {
-        /** GnomeGliders.GRAND_TREE_DONE / FAVOUR_DONE (private there). */
+        /** GnomeGliders.GRAND_TREE_DONE / FAVOUR_DONE (private there; Feldip opens partway through
+         *  One Small Favour, at Bleemadge's step, Wiki "Gnome glider"). */
         const val GRAND_TREE_DONE = 160
-        const val FAVOUR_DONE = 285
+        const val FAVOUR_DONE = 170
         val AL_KHARID_PILOT = CoordGrid(3280, 3212, 0)
         val GANDIUS = CoordGrid(2970, 2972, 0)
         val FELDIP = CoordGrid(2544, 2970, 0)
