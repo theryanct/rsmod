@@ -13,7 +13,7 @@ import org.rsmod.game.type.obj.ObjType
  * from the quest varp as [DreamMentorSpellGate] does. Kourend Castle Teleport (Client of Kourend)
  * isn't here: no spell obj for it in the cache symbols yet.
  */
-internal object TeleportQuestGate {
+public object TeleportQuestGate {
     internal class Gate(val quest: String, val progress: (Player) -> Int, val complete: Int)
 
     // The values the spellbook itself checks (cache proc telenexus_passed_reqs): Eadgar's Ruse
@@ -33,10 +33,10 @@ internal object TeleportQuestGate {
     }
 
     /** "Saved Awowogei" (cache proc telenexus_passed_reqs). TODO(RFD): nothing sets it yet. */
-    internal const val RFD_AWOWOGEI_COMPLETE: Int = 50
+    public const val RFD_AWOWOGEI_COMPLETE: Int = 50
 
     /** True (and says why) when [spellObj] needs a quest the player hasn't completed. */
-    fun ProtectedAccess.teleportQuestLocked(spellObj: ObjType): Boolean {
+    public fun ProtectedAccess.teleportQuestLocked(spellObj: ObjType): Boolean {
         val gate = gates[spellObj.id] ?: return false
         if (gate.progress(player) >= gate.complete) return false
         mes("You need to complete ${gate.quest} to cast this spell.") // Authored (not Wiki).
@@ -44,8 +44,8 @@ internal object TeleportQuestGate {
     }
 }
 
-internal object TeleportQuestVarBits : VarBitReferences() {
-    val rfd_awowogei = find("hundred_ilm_quest")
+public object TeleportQuestVarBits : VarBitReferences() {
+    public val rfd_awowogei = find("hundred_ilm_quest")
 }
 
 public object TeleportQuestVarps : VarpReferences() {

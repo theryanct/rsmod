@@ -129,7 +129,7 @@ constructor(
     }
 
     /** Temple Trekking opens with In Aid of the Myreque (Ryan 12-08: quest unlocks gated). */
-    internal fun trekUnlocked(player: Player): Boolean =
+    public fun trekUnlocked(player: Player): Boolean =
         player.vars[TtVarBits.myreque_2] >= IN_AID_OF_THE_MYREQUE_COMPLETE
 
     private suspend fun ProtectedAccess.escort(npc: Npc, follower: Follower) =

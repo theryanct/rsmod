@@ -89,18 +89,18 @@ class TeletabScript @Inject constructor(private val objTypes: ObjTypeList) : Plu
     }
 }
 
-internal object TeletabQuestGate {
+public object TeletabQuestGate {
     // The quests' QuestDef `complete` (PlagueCity 29, Watchtower 13, MonkeyMadnessI 9).
-    const val PLAGUE_CITY_COMPLETE = 29
-    const val WATCHTOWER_COMPLETE = 13
-    const val MM1_COMPLETE = 9
+    public const val PLAGUE_CITY_COMPLETE = 29
+    public const val WATCHTOWER_COMPLETE = 13
+    public const val MM1_COMPLETE = 9
 
     /**
      * Wiki (each tablet's page): the Ardougne, Watchtower and Ape Atoll tablets need Plague City,
      * Watchtower and Monkey Madness I (Ryan 12-08: quest unlocks gated). Refused before the tablet
      * is used up. Trollheim's tablet has no use gate (its creation is gated in PohRedirect).
      */
-    fun ProtectedAccess.tabletQuestLocked(tablet: ObjType): Boolean {
+    public fun ProtectedAccess.tabletQuestLocked(tablet: ObjType): Boolean {
         val (quest, done) =
             when (tablet.id) {
                 TeletabObjs.ardougne.id -> "Plague City" to (player.vars[TeletabQuestVarps.plague_city] >= PLAGUE_CITY_COMPLETE)
@@ -126,10 +126,10 @@ internal object TeletabObjs : ObjReferences() {
     val ape_atoll = find("teletab_ape")
 }
 
-internal object TeletabQuestVarps : VarpReferences() {
-    val plague_city = find("elenaquest")
-    val watchtower = find("itwatchtower")
-    val monkey_madness = find("mm_main")
+public object TeletabQuestVarps : VarpReferences() {
+    public val plague_city = find("elenaquest")
+    public val watchtower = find("itwatchtower")
+    public val monkey_madness = find("mm_main")
 }
 
 internal object TeletabSeqs : SeqReferences() {
