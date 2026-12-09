@@ -212,6 +212,10 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 locOp("osf_ham_ladder", "Climb-up", near = HAM_LADDER)
                 locOp("dttd_zanik_dead_body", "Inspect", near = CORPSE, expectDialogue = true)
                 expectCarrying("dttd_dead_zanik")
+                // The test world only gets real map locs once the runner targets them, and Juna's quest run
+                // scans the cave for its weeping walls ("The tears are not flowing right now.": CI
+                // 48328389596). Touch one first (Collect-from outside a run does nothing). Runner usage.
+                locOp("tog_weepingwall", "Collect-from", near = WEEPING_WALL, radius = 12, expectDialogue = false)
                 standAt(JUNA_LEDGE, teleport = true)
                 locOp("tog_juna_1op", "Talk-to", near = JUNA, radius = 6, expectDialogue = true, options = listOf("Yes."))
                 expectNotCarrying("dttd_dead_zanik")
