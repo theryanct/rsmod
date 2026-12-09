@@ -90,6 +90,7 @@ constructor(
     private fun ProtectedAccess.setState(value: Int) = player.setQuestState(DRAGON_SLAYER_II, value)
 
     /** The map puzzle each player has open (temp varps: kept here, rewritten on every open). */
+    // transient: a relog or restart only reshuffles the puzzle (its varps are temp in the cache too).
     private val layouts = WeakHashMap<Player, Ds2FossilMap.Layout>()
 
     override fun ScriptContext.startup() {
