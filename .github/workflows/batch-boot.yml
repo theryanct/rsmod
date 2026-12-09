@@ -115,6 +115,13 @@ jobs:
             python3 -I tools/quest-check/transport_ap_shadow.py
           else echo "transport ap shadow check not present yet"; fi
 
+      # Every QuestDef on main is in BuiltQuests.all (The Eyes of Glouphrie was left out in b198) (world).
+      - name: Built quests list check
+        run: |
+          if [ -f tools/quest-check/built_quests.py ]; then
+            python3 -I tools/quest-check/built_quests.py
+          else echo "built quests check not present yet"; fi
+
       # Quest hand-ins taken by Talk-to need a Use-item-on-npc binding too, or an allowlist row (world).
       - name: Hand-in use-on check
         run: |
