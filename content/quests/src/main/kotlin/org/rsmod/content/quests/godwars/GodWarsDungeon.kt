@@ -27,6 +27,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
+import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcHuntRules
@@ -116,6 +117,12 @@ constructor(
     /* The way in */
 
     private suspend fun ProtectedAccess.boulder() {
+        // Troll Stronghold unlocks the boulder path (Ryan 12-08: quest unlocks stay locked). The
+        // little crack (60 Agility) is the Wiki's other way in and is not gated here.
+        if (!player.isQuestComplete(TROLL_STRONGHOLD)) {
+            mes("You need to complete Troll Stronghold to move this boulder.") // Authored (not Wiki).
+            return
+        }
         if (player.statBase(stats.strength) < 60) {
             // Authored (not Wiki): the Wiki gives the level, not the message.
             mes("You need a Strength level of 60 to move this boulder.")

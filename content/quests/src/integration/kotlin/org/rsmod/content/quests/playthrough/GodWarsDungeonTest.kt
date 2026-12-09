@@ -11,6 +11,7 @@ import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.BANDOS_INSIDE
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.BANDOS_OUTSIDE
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.BOULDER
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.BOULDER_NORTH
+import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.BOULDER_SOUTH
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.EYRIE_INSIDE
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.EYRIE_OUTSIDE
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.HOLE
@@ -65,6 +66,22 @@ class GodWarsDungeonTest {
             PlaythroughMode.reset()
         }
     }
+
+    /** Unlock gate (Ryan 12-08): the boulder path opens with Troll Stronghold, not before. */
+    @Test
+    fun GameTestState.`the boulder stays put until troll stronghold is complete`() =
+        runPlaythrough(
+            playthrough(TROLL_STRONGHOLD, TrollStronghold::class, GodWarsDungeon::class) {
+                setLevel("strength", 60)
+                standAt(BOULDER_SOUTH, teleport = true)
+                locOp("godwars_entrance_boulder_moverock01", "Move", near = BOULDER, radius = 1)
+                expectMessage("You need to complete Troll Stronghold to move this boulder.")
+                expectNear(BOULDER_SOUTH, radius = 1)
+                forceState(TROLL_STRONGHOLD.complete)
+                locOp("godwars_entrance_boulder_moverock01", "Move", near = BOULDER, radius = 1)
+                expectNear(BOULDER_NORTH, radius = 1)
+            }
+        )
 
     @Test
     fun GameTestState.`the hole needs sir gerry first`() =
