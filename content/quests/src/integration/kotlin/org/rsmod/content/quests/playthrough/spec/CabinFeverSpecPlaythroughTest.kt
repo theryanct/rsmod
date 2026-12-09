@@ -19,6 +19,7 @@ import org.rsmod.content.quests.playthrough.PlaythroughBuilder
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.rumdeal.RumDeal.Companion.RUM_DEAL
 import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
+import org.rsmod.content.quests.cabinfever.FeverTesting
 import org.rsmod.map.CoordGrid
 
 /**
@@ -105,6 +106,7 @@ class CabinFeverSpecPlaythroughTest {
             // Two trips: the enemy's chest/crate/barrel refill on each trip back (CabinFeverHooks;
             // the Wiki's world hop), 6 plunder a trip, 10 to store.
             ladderDown(OUR_LADDER)
+            server("CFDIAG reset") { FeverTesting.reset() } // DIAG: remove
             repeat(2) { trip ->
                 locOp(
                     "fever_repair_locker",
@@ -119,6 +121,11 @@ class CabinFeverSpecPlaythroughTest {
                 locOp("fever_multi_chest", "Plunder", near = ENEMY_HOLD, radius = 12)
                 locOp("fever_multi_crate", "Loot", near = ENEMY_HOLD, radius = 12)
                 locOp("fever_multi_barrel", "Ransack", near = ENEMY_HOLD, radius = 12) // the shown child (fever_barrel_full) says Ransack
+                // DIAG (step 101 repeat): fail with what loot/refill/store saw if the trip came back short.
+                server("CFDIAG plunder trip $trip") {
+                    if (FeverTesting.plunderHeld(it) < 6)
+                        error("CFDIAG trip $trip short: held=[${FeverTesting.held(it)}] ${FeverTesting.state(it)} log: ${FeverTesting.dump()}")
+                }
                 expectCarrying("fever_plunder", 6)
                 ladderUp(ENEMY_LADDER)
                 swingHome()
@@ -224,7 +231,13 @@ class CabinFeverSpecPlaythroughTest {
     private fun PlaythroughBuilder.swingHome() {
         locOp("fever_climbing_net", "Climb", near = ENEMY_NET, radius = 1) // not ours, 7 tiles off
         pinRandom(99)
+        server("CFDIAG before swing home") { FeverTesting.log("pre-swing-home ${FeverTesting.state(it)} held=[${FeverTesting.held(it)}]") } // DIAG: remove
         useOnLoc("rope", "fever_sail1_hoistedl_climb", near = ENEMY_SAIL)
+        // DIAG (step 39 repeat, Batch boot only): fail with the swing log if we are not home.
+        server("CFDIAG after swing home") {
+            if (it.coords.chebyshevDistance(CoordGrid(OUR_NET.x, OUR_NET.z, 2)) > 3 || it.coords.level != 2)
+                error("CFDIAG swing home missed ${FeverTesting.state(it)} log: ${FeverTesting.dump()}")
+        }
         expectNear(CoordGrid(OUR_NET.x, OUR_NET.z, 2))
         locOp("fever_climb_down_location", "Climb-down", near = CoordGrid(OUR_NET.x, OUR_NET.z, 2))
     }

@@ -282,6 +282,7 @@ constructor(
     private val emptiedAt = java.util.WeakHashMap<Player, Int>()
 
     private fun ProtectedAccess.refillPlunder() {
+        FeverTesting.log("refill t=$mapClock") // DIAG: remove
         vars[FeverVarBits.chest] = 0
         vars[FeverVarBits.crate] = 0
         vars[FeverVarBits.barrel] = 0
@@ -301,6 +302,7 @@ constructor(
     // --- Nets and the rope swing ---------------------------------------------------------------
 
     private suspend fun ProtectedAccess.swing(rope: ObjType) {
+        FeverTesting.log("swing(rope=${rope.internalName} ${FeverTesting.state(player)})") // DIAG: remove
         val here = player.coords
         if (here.level != 2) return
         val toEnemy = here.x < SHIP_SPLIT_X
@@ -309,6 +311,7 @@ constructor(
         // 42 Agility, none from 72.
         val agility = statBase(stats.agility)
         val fell = random.of(0, 99) < (72 - agility).coerceIn(0, 30) / 3
+        FeverTesting.log("swing toEnemy=$toEnemy fell=$fell") // DIAG: remove
         if (fell) player.runEnergy = 0
         // The crossing lands before the boxes: closing a box must not leave you on the mast.
         if (toEnemy) {
@@ -318,6 +321,7 @@ constructor(
         } else {
             telejump(OUR_MAST_TOP)
         }
+        FeverTesting.log("swing landed at=${player.coords}") // DIAG: remove
         runQuestSection(null, dialogue, "Using a rope swing")
         if (fell) runQuestSection(null, dialogue, "Falling on a rope swing")
     }
@@ -422,6 +426,7 @@ constructor(
         // Wiki (Bill): "ye wait for the pirates to stash some more in the hold ... Just give it a
         // minute and head back!" The hold refills a minute after it was first emptied.
         val since = emptiedAt[player]
+        FeverTesting.log("loot(${varbit.internalName}=${vars[varbit]} since=$since t=$mapClock)") // DIAG: remove
         if (since != null && mapClock - since >= REFILL_TICKS) {
             emptiedAt.remove(player)
             refillPlunder()
@@ -446,6 +451,7 @@ constructor(
             return
         }
         val moved = minOf(held, PLUNDER_NEEDED - stored)
+        FeverTesting.log("store(held=$held stored=$stored moved=$moved)") // DIAG: remove
         if (moved <= 0) {
             runQuestSection(
                 null,
@@ -924,4 +930,29 @@ internal object FeverVarBits : VarBitReferences() {
     val chest = find("fever_chest")
     val crate = find("fever_crate")
     val barrel = find("fever_barrel")
+}
+
+/** DIAG (CF steps 39/101, repeats): what the swing and the plunder hooks saw. Remove with the diag steps. */
+public object FeverTesting {
+    private val lines = StringBuffer()
+
+    public fun reset() {
+        lines.setLength(0)
+    }
+
+    public fun log(line: String) {
+        lines.append(line).append(" | ")
+    }
+
+    public fun dump(): String = lines.toString()
+
+    public fun plunderHeld(player: Player): Int =
+        player.inv.filterNotNull().filter { it.id == FeverObjs.plunder.id }.sumOf { it.count }
+
+    public fun held(player: Player): String = player.inv.filterNotNull().joinToString { "${it.id}x${it.count}" }
+
+    public fun state(player: Player): String =
+        "t=${player.currentMapClock} at=${player.coords} delayed=${player.isDelayed} busy=${player.isBusy} " +
+            "protected=${player.isAccessProtected} queue=${!player.queueList.isEmpty} " +
+            "weak=${!player.weakQueueList.isEmpty} coroutine=${player.activeCoroutine != null}"
 }
