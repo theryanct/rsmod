@@ -135,6 +135,12 @@ jobs:
         continue-on-error: true
         run: python3 -I tools/ci/script_errors.py ci-xml
 
+      # SpecPlayer play-all (REPORT-ONLY, manager 12-09): per spec'd quest edges walked / gaps and the
+      # walked-floor check (FLOOR lines from SpecPlayAllTest). Not part of FINAL until Ryan decides.
+      - name: SpecPlayer play-all (report)
+        continue-on-error: true
+        run: python3 -I tools/ci/specplayer_report.py ci-xml
+
       # Gate (2026-12-06): a step that clicks an npc a player cannot see (placeholder model or a
       # hidden multinpc) fails unless baselined in tools/quest-check/step_invisible_baseline.tsv.
       - name: Step visibility (gate, new only)

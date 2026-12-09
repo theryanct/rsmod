@@ -18,7 +18,9 @@ import org.rsmod.content.quests.framework.spec.QuestSpecs
  * - `key<TAB>kind<TAB>edge`: its known gaps. At the floor, a gap not listed fails (a new gap at
  *   the same progress); past the floor, new gaps are expected downstream (pass; the log says
  *   to raise the floor and refresh the rows). FINAL = walked == edges and no rows.
- * Report: build/specplayer/ALL.txt (also SPECPLAYER-ALL lines).
+ * REPORT-ONLY: the floor check prints FLOOR OK / FLOOR REGRESSION lines and fails only with
+ * SPECPLAYER_STRICT=1 (not a FINAL requirement until Ryan decides). Report: build/specplayer/ALL.txt
+ * (also SPECPLAYER-ALL lines, read by tools/ci/specplayer_report.py in nightly).
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -61,10 +63,13 @@ class SpecPlayAllTest {
             val stale = known.filter { it.startsWith("$key\t") } - gaps
             if (walked >= floor && stale.isNotEmpty()) hints += "$key: no longer seen (remove): $stale"
         }
-        val text = (lines + hints.map { "HINT\t$it" }).joinToString("\n")
+        val floor = if (problems.isEmpty()) listOf("FLOOR\tOK") else problems.map { "FLOOR\tREGRESSION\t$it" }
+        val text = (lines + hints.map { "HINT\t$it" } + floor).joinToString("\n")
         runCatching { File("build/specplayer").mkdirs(); File("build/specplayer/ALL.txt").writeText(text) }
         text.lines().forEach { println("SPECPLAYER-ALL $it") }
-        check(problems.isEmpty()) { "SpecPlayer ($BASELINE): $problems" }
+        // REPORT-ONLY (manager 12-09): not part of FINAL / the ship gate yet. Nightly's
+        // tools/ci/specplayer_report.py reads the FLOOR lines; SPECPLAYER_STRICT=1 makes it fail here.
+        if (System.getenv("SPECPLAYER_STRICT") == "1") check(problems.isEmpty()) { "SpecPlayer ($BASELINE): $problems" }
     }
 
     private companion object {
