@@ -28,6 +28,32 @@ class SpecPlayerTest {
         assertTrue(" verdict=GAPS" in report.summary, report.summary)
     }
 
+    /** M5 prep: a talk-wide option pairs only with rules whose transcript section offers it. */
+    @Test
+    fun `options pair only with sections that offer them`() {
+        val spec = QuestSpecs.load("lunar_diplomacy")
+        val d = org.rsmod.content.quests.framework.QuestDialogue.load(org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy::class.java, spec.dialogue)
+        val offers: (String, String) -> Boolean = { sec, opt -> d.peek(sec) == null || SpecPlayer.optionPath(d, sec, opt) != null }
+        val arrr = SpecPlan.edges(spec, offers).filter { (it.trigger as? SpecPlan.Trigger.Talk)?.option == "Arrr! Yar! Let's be on our way, yar!" }
+        assertTrue(arrr.isNotEmpty(), "some rule still offers Arrr")
+        assertTrue(arrr.none { "state=0" in it.guards }, "Arrr must not pair with Lokar's state-0 talk: ${arrr.map { it.guards }}")
+        val path = SpecPlan.shortestPath(spec, SpecPlan.edges(spec, offers))
+        assertTrue(path.isEmpty() || path.first().second.to != 30, "path no longer jumps 0->30: $path")
+    }
+
+    /** M5 prep: a loc interact with no tile finds the nearest real loc around the player. */
+    @Test
+    fun GameTestState.`a loc near the player is located`() {
+        PlaythroughMode.lines.clear()
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class, org.rsmod.content.generic.locs.doors.DoorScript::class) {
+                standAt(CoordGrid(2727, 3368, 0), teleport = true)
+                locNearPlayer("poshdoor", op = "Open", radius = 8)
+            }
+        )
+        assertTrue(PlaythroughMode.lines.any { "SPECLOCATE" in it && "poshdoor at" in it }, PlaythroughMode.lines.joinToString("\n"))
+    }
+
     /** M4 (a): [requirements] prereq quests + skills are staged as setup rows, before the start snapshot. */
     @Test
     fun `requirements are staged as setup`() {
