@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.isInPvnCombat
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
@@ -20,6 +21,7 @@ class PlaythroughCombatTest {
     @Test
     fun GameTestState.`combat true attacks an npc for real`() {
         var before = 0
+        val trail = ArrayList<String>()
         fun melee(p: org.rsmod.game.entity.Player) =
             p.statMap.getFineXP(stats.attack) + p.statMap.getFineXP(stats.strength) + p.statMap.getFineXP(stats.defence)
         runPlaythrough(
@@ -28,8 +30,12 @@ class PlaythroughCombatTest {
                 for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 70)
                 server("melee xp before") { p -> before = melee(p) }
                 npcOp("imp", "Attack", at = IMP_SPAWN, expectDialogue = false)
-                idle(30)
-                server("melee xp from real hits") { p -> assertTrue(melee(p) > before, "no melee xp after attacking: ${melee(p)} vs $before") }
+                // DIAG (CI 48421278880: no xp): what the player is doing each few ticks.
+                repeat(10) { i ->
+                    server("combat state $i") { p -> trail += "t${i * 3}: at=${p.coords} interaction=${p.interaction} pvn=${p.isInPvnCombat()} xp=${melee(p) - before}" }
+                    idle(3)
+                }
+                server("melee xp from real hits") { p -> assertTrue(melee(p) > before, "no melee xp after attacking: ${melee(p)} vs $before\n" + trail.joinToString("\n")) }
             }
         )
     }
