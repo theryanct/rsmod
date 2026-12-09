@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
@@ -96,6 +97,8 @@ class TailOfTwoCatsPlaythroughTest {
         )
 
     private fun PlaythroughBuilder.start() {
+        // Icthlarin's Little Helper needs Gertrude's Cat (and shows Gertrude's post-quest form).
+        completeOtherQuest(GERTRUDES_CAT)
         completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
         give(CAT)
         give(AMULET)
