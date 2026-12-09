@@ -24,6 +24,9 @@ import org.rsmod.plugin.scripts.PluginScript
  * rewards / unlocks / stand_in / item sources arrive in M2-M4 ("-" until then).
  */
 internal object SpecPlayer {
+    /** Coins granted (as a SUPPLY setup row) before a walked shop buy. */
+    const val SHOP_COINS: Int = 10_000
+
     val GAP_KINDS = setOf("grant", "no_driver", "stuck", "mismatch", "unreachable", "reward", "unregistered", "stand_in")
     const val TRACE_CAP = 2048
 
@@ -86,7 +89,9 @@ internal object SpecPlayer {
             for (obj in SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns).distinct()) {
                 addSource(builder, spec, obj, label, edge.trigger.desc, rows)
             }
-            if (edge.hook != null) {
+            val driverKey = HookDrivers.keyOf(edge)
+            val driver = driverKey?.let { HookDrivers.find(spec.key, it) }
+            if (driverKey != null && driver == null && edge.hook != null) {
                 rows += Row("no_driver", label, edge.trigger.desc, "hook:${edge.hook} sets the state; no HookDriver registered")
             }
             when (val t = edge.trigger) {
@@ -107,12 +112,17 @@ internal object SpecPlayer {
                         rows += Row("stuck", label, t.desc, "loc/obj/use interacts need a location (M2: SpecPlayer locates them)")
                         cutAt = i
                     }
-                is SpecPlan.Trigger.Kotlin -> {
-                    rows += Row("no_driver", label, t.desc, "a Kotlin transition with no spec action; no HookDriver registered")
-                    cutAt = i
-                }
+                is SpecPlan.Trigger.Kotlin ->
+                    if (driver == null) {
+                        rows += Row("no_driver", label, t.desc, "a Kotlin transition with no spec action; no HookDriver registered")
+                        cutAt = i
+                    }
             }
             if (cutAt != null) break
+            if (driver != null) {
+                with(driver) { builder.drive(edge) }
+                rows += Row("info", label, edge.trigger.desc, "HookDriver $driverKey")
+            }
             builder.expectState(edge.to)
             edgeSteps += first..builder.steps.size
         }
@@ -152,7 +162,13 @@ internal object SpecPlayer {
                 rows += Row("info", label, trig, "source locker:${src.target}/${src.op} at ${src.at}")
             }
             src?.kind == "supply" -> builder.grantIfMissing(obj, why = "SUPPLY: Quest details item the player brings")
-            src?.kind == "shop" -> builder.grantIfMissing(obj, why = "shop:${src.target}: shop buying is not walkable yet")
+            src?.kind == "shop" && src.at != null -> {
+                // Coins are what the player brings (setup), the item is bought for real (M3).
+                builder.grantIfMissing("coins", count = SHOP_COINS, why = "SUPPLY: coins for shop:${src.target}")
+                builder.buyFrom(src.target!!, obj, at = coords(src.at!!))
+                rows += Row("info", label, trig, "source shop:${src.target} at ${src.at}")
+            }
+            src?.kind == "shop" -> builder.grantIfMissing(obj, why = "shop:${src.target} has no tile: add @x,z,level so SpecPlayer can walk and buy")
             spec.drops.any { it.obj == obj } ->
                 builder.grantIfMissing(obj, why = "[[drops]] ${spec.drops.first { it.obj == obj }.npc} has no location: add an [item_sources] drop:<npc>@x,z,level")
             else -> builder.grantIfMissing(obj, why = "no [item_sources] entry")
@@ -286,8 +302,11 @@ internal object SpecPlayer {
  * Plays [key]'s spec through the real runner (collect-all) and returns its report; never throws on
  * gaps (the caller asserts). [quest] / [scripts]: the QuestDef and the anchor script binding the spec.
  */
-internal fun GameTestState.playSpec(key: String, quest: QuestDef, vararg scripts: KClass<out PluginScript>): SpecPlayer.Report {
-    val spec = QuestSpecs.load(key)
+internal fun GameTestState.playSpec(key: String, quest: QuestDef, vararg scripts: KClass<out PluginScript>): SpecPlayer.Report =
+    playSpec(QuestSpecs.load(key), quest, *scripts)
+
+/** [playSpec] for a spec already loaded (proof tests build one with QuestSpecs.parseText). */
+internal fun GameTestState.playSpec(spec: QuestSpec, quest: QuestDef, vararg scripts: KClass<out PluginScript>): SpecPlayer.Report {
     val registered = BuiltQuests.all.any { it === quest || it.name == quest.name }
     val dialogue = spec.dialogue.takeIf { it.isNotEmpty() }?.let { name -> scripts.firstNotNullOfOrNull { runCatching { QuestDialogue.load(it.java, name) }.getOrNull() } }
     val built = SpecPlayer.build(spec, registered, dialogue)
@@ -298,7 +317,14 @@ internal fun GameTestState.playSpec(key: String, quest: QuestDef, vararg scripts
         PlaythroughMode.lines.clear()
         PlaythroughMode.snapshots.clear()
         try {
-            runPlaythrough(Playthrough(quest, scripts.toList(), built.steps))
+            // A walked shop source needs the shop scripts (Trade opens, Buy clicks buy).
+            val shops =
+                if (spec.itemSources.values.any { it.kind == "shop" && it.at != null }) {
+                    listOf(org.rsmod.content.generic.shops.GenericShopsScript::class, org.rsmod.api.shops.ShopScript::class)
+                } else {
+                    emptyList()
+                }
+            runPlaythrough(Playthrough(quest, (scripts.toList() + shops).distinct(), built.steps))
         } catch (t: Throwable) {
             failure = generateSequence(t) { it.cause }.joinToString("\n") { it.message.orEmpty() }
         } finally {

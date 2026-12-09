@@ -856,6 +856,22 @@ class PlaythroughRunner(
     }
 
     /** Strict mode: [coords]'s zones hold the real map before anything is spawned / placed there. */
+    /** Buy-1 clicks on the open shop's [step].obj slot; closes the shop after. */
+    private fun buyFromShop(step: PlaythroughStep.BuyFromShop) {
+        val type = objType(step.obj)
+        val before = player.inv.count(type)
+        repeat(step.count) {
+            val shop = player.openedShop ?: fail("buy ${step.obj}: no shop is open (did Trade open one?)")
+            val slot = shop.inv.indexOfFirst { it?.id == type.id }
+            if (slot == -1) fail("buy ${step.obj}: not in the shop's stock")
+            ifButton(PlaythroughStep.IfButton("shopmain:items", sub = slot + 1, op = 2, obj = step.obj))
+        }
+        val got = player.inv.count(type) - before
+        if (got < step.count) fail("buy ${step.obj}: bought $got of ${step.count} (coins/stock/inv space?)")
+        log("step $stepIndex SPECBUY", "${step.obj} x$got")
+        if (player.ui.modals.isNotEmpty()) with(scope) { player.ifClose() }
+    }
+
     /** Copies the real locs (strict: + collision, via the walker) of the zones around step.at. */
     private fun preloadZone(step: PlaythroughStep.PreloadZone) {
         val w = walker
@@ -1365,6 +1381,7 @@ class PlaythroughRunner(
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
+            is PlaythroughStep.BuyFromShop -> buyFromShop(step)
             is PlaythroughStep.TimedRun -> {
                 timedRun = if (step.on) step.reason else null
                 log("step $stepIndex", step.desc)

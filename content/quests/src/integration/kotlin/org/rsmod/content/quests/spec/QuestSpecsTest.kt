@@ -184,7 +184,7 @@ class QuestSpecsTest {
         assertEquals(QuestSpec.ItemSource("locker", "chickencoop", "Take", listOf(3230, 3298, 0)), src["egg"])
         assertEquals("Search", src.getValue("flour").op)
         assertEquals(QuestSpec.ItemSource("supply", null, null, null), src["rope"])
-        for (bad in listOf("drop:imp", "spawn:imp", "shop:x@1,2,0", "chest:x", "locker:sack", "supply:rope")) {
+        for (bad in listOf("drop:imp", "spawn:imp", "shop:x/Buy@1,2,0", "chest:x", "locker:sack", "supply:rope")) {
             assertThrows<QuestSpecException>(bad) { QuestSpecs.parseText("x", sourcesSpec("a = \"$bad\"")) }
         }
     }

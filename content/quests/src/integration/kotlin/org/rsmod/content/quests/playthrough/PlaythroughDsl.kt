@@ -534,6 +534,12 @@ sealed class PlaythroughStep {
      * quest's temp npcs around the player (fight opponents, followers) are despawned. Later steps
      * must then resume the way a player would (talk to the quest npc again, re-enter, ...).
      */
+    /** Buys [count] x [obj] (Buy-1 clicks) from the shop the last Trade opened. */
+    class BuyFromShop(val obj: String, val count: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "buy $count x $obj from the open shop"
+    }
+
     /**
      * Start ([on]) / end of a timed run (Tears of Guthix, a minigame round) where OSRS ends the
      * run on logout: the runner's auto-relog and auto-mid-relog are paused in between (logged
@@ -1071,6 +1077,12 @@ class PlaythroughBuilder {
 
     fun relogHere(restart: Boolean = true) {
         steps += PlaythroughStep.RelogHere(restart)
+    }
+
+    /** Trade with [npc] at [at] and buy [count] x [obj] (a real shop, real coins). */
+    fun buyFrom(npc: String, obj: String, count: Int = 1, at: CoordGrid? = null) {
+        npcOp(npc, "Trade", at = at, expectDialogue = false)
+        steps += PlaythroughStep.BuyFromShop(obj, count)
     }
 
     /**
