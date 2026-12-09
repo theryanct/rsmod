@@ -674,20 +674,6 @@ constructor(
         setState(FREED)
     }
 
-    /**
-     * Saves from before reading the scroll learned Ardougne Teleport: the scroll was used up at 29.
-     * Complete with no scroll held or banked means it was read, so learn the spell now (30).
-     */
-    public fun migrateScrollRead(player: Player) {
-        if (player.questState(PLAGUE_CITY) != COMPLETE) return
-        val id = PcObjs.scroll.id
-        val held =
-            listOfNotNull(player.inv, player.worn, player.invMap[invs.bank]).any { inv ->
-                inv.objs.any { it?.id == id }
-            }
-        if (!held) player.setQuestState(PLAGUE_CITY, SCROLL_READ)
-    }
-
     private suspend fun ProtectedAccess.readScroll() {
         invDel(inv, PcObjs.scroll)
         runQuestSection(null, dialogue, "Using the teleport scroll")
@@ -697,6 +683,20 @@ constructor(
     }
 
     companion object {
+        /**
+         * Saves from before reading the scroll learned Ardougne Teleport: the scroll was used up at 29.
+         * Complete with no scroll held or banked means it was read, so learn the spell now (30).
+         */
+        public fun migrateScrollRead(player: Player) {
+            if (player.questState(PLAGUE_CITY) != COMPLETE) return
+            val id = PcObjs.scroll.id
+            val held =
+                listOfNotNull(player.inv, player.worn, player.invMap[invs.bank]).any { inv ->
+                    inv.objs.any { it?.id == id }
+                }
+            if (!held) player.setQuestState(PLAGUE_CITY, SCROLL_READ)
+        }
+
         const val STARTED = 1
         /** Ardougne Teleport learned (the scroll read; cache proc telenexus_passed_reqs). */
         const val SCROLL_READ = 30

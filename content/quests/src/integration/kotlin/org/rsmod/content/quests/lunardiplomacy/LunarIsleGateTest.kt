@@ -22,7 +22,7 @@ class LunarIsleGateTest {
             playthrough(LD, LunarDiplomacy::class) {
                 forceState(IN_TOWN)
                 standAt(TOWN, teleport = true)
-                npcOp("dream_birds_eye_jack", "Talk-to", expectDialogue = false)
+                npcOp("lunar_oneiromancer", "Talk-to", expectDialogue = false) // open floor (Jack is behind his counter)
                 expectMessage("Without your Seal of Passage, the Moon Clan won't speak to you.")
                 expectNear(RELLEKKA, radius = 2)
             }
