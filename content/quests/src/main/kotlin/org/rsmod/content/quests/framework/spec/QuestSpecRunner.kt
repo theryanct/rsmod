@@ -17,6 +17,7 @@ import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -129,10 +130,11 @@ constructor(
         spec.requirements.quests.forEach { questDef(it) }
         spec.requirements.skills.forEach { stat(it.stat) }
         spec.spawns.forEach { npc(it.npc) }
+        spec.rewards.choice.forEach { obj(it.obj) }
         for (hand in spec.handIns) {
             for (item in hand.items) {
                 obj(item.obj)
-                val v = item.mark.substringBefore(':')
+                val v = markVar(item.mark)
                 if (varbitTypes.values.none { it.internalName == v } && varpTypes.values.none { it.internalName == v }) {
                     throw QuestSpecException("$key: [[hand_ins]] '${hand.key}' mark: no varbit or varp '$v'")
                 }
@@ -251,10 +253,10 @@ constructor(
         } else if (section != null) {
             runQuestSection(npc, bound.dialogue, section, hooks)
         }
-        for (a in rule.then) if (!act(bound, npc, a)) return
+        for (a in rule.then) if (!act(bound, npc, a, hooks)) return
         for (after in rule.after) {
             if (!after.ifAll.all { test(bound, player, it) }) continue
-            for (a in after.actions) if (!act(bound, npc, a)) return
+            for (a in after.actions) if (!act(bound, npc, a, hooks)) return
             return
         }
     }
@@ -319,6 +321,7 @@ constructor(
                 val only = arg.substringAfter(':', "")
                 hand.items.filter { only.isEmpty() || it.obj == only }.all { marked(player, it) }
             }
+            expr.startsWith("handing:") -> handing[player] == arg
             expr.startsWith("can_hand_in:") -> bound.handIn(arg).items.any { !marked(player, it) && has(player, obj(it.obj), 1) }
             expr.startsWith("hook:") ->
                 bound.hooks.predicates[arg]?.invoke(player)
@@ -346,7 +349,13 @@ constructor(
     }
 
     /** A spec action; false stops the rule (a `take` that finds the item gone). */
-    private suspend fun ProtectedAccess.act(bound: Bound, npc: Npc?, expr: String): Boolean {
+    /** [hooks]: the rule's conversation (its conditions/options also apply to sections run here). */
+    private suspend fun ProtectedAccess.act(
+        bound: Bound,
+        npc: Npc?,
+        expr: String,
+        hooks: QuestDialogueHooks = SimpleQuestHooks(),
+    ): Boolean {
         val arg = expr.substringAfter(':', "")
         when (expr.substringBefore(':')) {
             "set_state" -> player.setQuestState(bound.quest, arg.toInt())
@@ -366,7 +375,7 @@ constructor(
                 val parts = arg.split(':')
                 invAddOrDrop(objRepo, obj(parts[0]), parts.getOrNull(1)?.toInt() ?: 1)
             }
-            "section" -> runQuestSection(npc, bound.dialogue, arg)
+            "section" -> runQuestSection(npc, bound.dialogue, arg, hooks)
             // Rewards come from the QuestRewards hook bound above.
             "complete" -> completeQuest(bound.quest)
             "mes" -> mes(arg)
@@ -384,13 +393,19 @@ constructor(
                 for (item in if (hand.perTalk > 0) ready.take(hand.perTalk) else ready) {
                     invDel(inv, obj(item.obj))
                     mark(player, item)
-                    item.section?.let { runQuestSection(npc, bound.dialogue, it) }
+                    // transient: which item the section is about (handing:<obj>), cleared after it.
+                    handing[player] = item.obj
+                    try {
+                        item.section?.let { runQuestSection(npc, bound.dialogue, it, hooks) }
+                    } finally {
+                        handing.remove(player)
+                    }
                 }
                 if (hand.items.all { marked(player, it) }) {
-                    hand.last?.let { runQuestSection(npc, bound.dialogue, it) }
-                    for (a in hand.then) if (!act(bound, npc, a)) break
+                    hand.last?.let { runQuestSection(npc, bound.dialogue, it, hooks) }
+                    for (a in hand.then) if (!act(bound, npc, a, hooks)) break
                 } else {
-                    hand.another?.let { runQuestSection(npc, bound.dialogue, it) }
+                    hand.another?.let { runQuestSection(npc, bound.dialogue, it, hooks) }
                 }
             }
             "spawn" -> {
@@ -437,17 +452,34 @@ constructor(
     private fun Bound.handIn(key: String): QuestSpec.HandIn =
         spec.handIns.firstOrNull { it.key == key } ?: throw QuestSpecException("${spec.key}: no [[hand_ins]] '$key'")
 
-    /** A hand-in mark: the whole var (non-zero) or `<var>:<bit>`. */
+    /** The hand-in item each player's running item section is about (`handing:<obj>`). */
+    private val handing = java.util.concurrent.ConcurrentHashMap<Player, String>()
+
+    private fun markVar(mark: String): String = mark.substringBefore(':').substringBefore('=')
+
+    /** A hand-in mark: `<var>` (non-zero), `<var>:<bit>` (that bit) or `<var>=<n>` (at least n). */
     private fun marked(player: Player, item: QuestSpec.HandInItem): Boolean {
+        val value = readVar(player, markVar(item.mark))
         val bit = item.mark.substringAfter(':', "").toIntOrNull()
-        val value = readVar(player, item.mark.substringBefore(':'))
-        return if (bit == null) value != 0 else (value shr bit) and 1 == 1
+        val atLeast = item.mark.substringAfter('=', "").toIntOrNull()
+        return when {
+            bit != null -> (value shr bit) and 1 == 1
+            atLeast != null -> value >= atLeast
+            else -> value != 0
+        }
     }
 
     private fun mark(player: Player, item: QuestSpec.HandInItem) {
-        val name = item.mark.substringBefore(':')
+        val name = markVar(item.mark)
         val bit = item.mark.substringAfter(':', "").toIntOrNull()
-        writeVar(player, name, if (bit == null) 1 else readVar(player, name) or (1 shl bit))
+        val atLeast = item.mark.substringAfter('=', "").toIntOrNull()
+        val value =
+            when {
+                bit != null -> readVar(player, name) or (1 shl bit)
+                atLeast != null -> atLeast
+                else -> 1
+            }
+        writeVar(player, name, value)
     }
 
     private fun Bound.set(name: String): List<UnpackedObjType> =

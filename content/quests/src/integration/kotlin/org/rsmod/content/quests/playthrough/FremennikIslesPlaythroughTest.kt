@@ -355,6 +355,13 @@ class FremennikIslesPlaythroughTest {
         talk("fris_r_king", at = KING)
         expectCarrying("frisd_taxbag_empty")
         expectState(Stage.WINDOWS)
+        // Magnus Gram, the banker (Wiki): exempt, or his bank would start charging.
+        talk(
+            "frisd_banker",
+            at = coords("0_37_59_49_24"),
+            options = listOf("More options...", "I need to talk to you about tax."),
+        )
+        expectHeard("Ho hum, I suppose bankers know how to save money...")
         // Window Tax: one payer per building, the amount typed in.
         val pay = "But rules are rules. Pay up!"
         talk("frisd_armourmerchant", at = ARMOUR_HUT, options = listOf("#8000", pay))

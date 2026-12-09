@@ -5,6 +5,9 @@ import jakarta.inject.Singleton
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -52,7 +55,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 @Singleton
 class LunarIsleHooks
 @Inject
-constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList) {
+constructor(
+    private val locTypes: LocTypeList,
+    private val objTypes: ObjTypeList,
+    private val diaries: AchievementDiaries,
+) {
     private lateinit var quest: QuestDef
     private val dialogue: QuestDialogue by lazy {
         QuestDialogue.load(LunarIsleHooks::class.java, "lunar_diplomacy")
@@ -134,6 +141,9 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
             if (label in JACK_BANK_OPS && npc.type.id in IsleNpcs.jack && player.isQuestComplete(DREAM_MENTOR)) {
                 return false
             }
+            // Fremennik Diary Elite reward (Wiki): "The Seal of Passage is no longer needed to
+            // interact with anyone on Lunar Isle".
+            if (diaries.tierComplete(player, DiaryRegion.Fremennik, DiaryTier.Elite)) return false
             return player.inv.none { it?.id == IsleObjs.seal.id } &&
                 player.worn.none { it?.id == IsleObjs.seal.id }
         }

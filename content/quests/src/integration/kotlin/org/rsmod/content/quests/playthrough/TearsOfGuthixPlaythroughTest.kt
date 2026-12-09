@@ -21,8 +21,8 @@ class TearsOfGuthixPlaythroughTest {
     fun GameTestState.`tears of guthix playthrough`() =
         runPlaythrough(
             playthrough(TEARS_OF_GUTHIX, TearsOfGuthix::class) {
-                // Requirements: 49 Firemaking, 20 Crafting, 20 Mining (the quest point gate is
-                // off).
+                // Requirements: 43 quest points, 49 Firemaking, 20 Crafting, 20 Mining.
+                setQuestPoints(43)
                 setLevel("firemaking", 49)
                 setLevel("crafting", 20)
                 setLevel("mining", 20)
@@ -70,6 +70,7 @@ class TearsOfGuthixPlaythroughTest {
     fun GameTestState.`tears of guthix declined start`() =
         runPlaythrough(
             playthrough(TEARS_OF_GUTHIX, TearsOfGuthix::class) {
+                setQuestPoints(43) // the start requirement: Juna only asks with 43 quest points
                 locOp(
                     "tog_juna_1op",
                     "Talk-to",

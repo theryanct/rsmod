@@ -38,7 +38,61 @@ public data class QuestSpec(
     /** The QuestDef's name when it differs from the Wiki page (RFD subquests: page "Recipe for
      *  Disaster/Freeing Pirate Pete", def "Freeing Pirate Pete"). Null = [name]. */
     val defName: String? = null,
+    /**
+     * `[quest.hook_states]`: the progress values each `hook:` action can set ("complete" allowed),
+     * and `kotlin:<name>` transitions the quest's Kotlin makes with no spec action ("A->B", or "N"
+     * from any state). Read by the grader's progression walk and SpecPlayer's planner.
+     */
+    val hookStates: Map<String, List<String>> = emptyMap(),
+    /**
+     * v5 (extension 12-09) `[item_sources]`: where a player gets a quest item (obj -> [ItemSource]). SpecPlayer walks
+     * it for real; an item a step needs with no source (and no `[[drops]]` row) is granted and
+     * reported as a gap. The game never reads it.
+     */
+    val itemSources: Map<String, ItemSource> = emptyMap(),
+    /**
+     * v5 (extension 3, 12-09) `[specplayer] pins = { <var> = { value = N, reason = ".." } }`: a var
+     * SpecPlayer sets before the run that the quest's Kotlin also writes (a declared pin, not a
+     * stand_in gap). Every pin is a TSV `pin` row; new pins get checker rule-9 review. The quest's
+     * own state varp/varbit is never pinnable. SpecPlayer only; the game never reads it.
+     */
+    val pins: Map<String, Pin> = emptyMap(),
 ) {
+    public data class Pin(val value: Int, val reason: String)
+
+    /**
+     * `shop:<npc>`, `drop:<npc>@x,z,level` (kill it there, pick the drop up),
+     * `spawn:x,z,level` (a ground spawn), `locker:<loc>@x,z,level` or `locker:<loc>/<op>@x,z,level`
+     * (op defaults to "Search"), `supply:` (a Wiki Quest details "items required" item the player
+     * brings: granted and logged as setup; anything obtained during the quest needs a real source).
+     */
+    public data class ItemSource(val kind: String, val target: String?, val op: String?, val at: List<Int>?) {
+        public companion object {
+            private val RE = Regex("""^(shop|drop|spawn|locker|supply):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$""")
+
+            public fun parse(obj: String, text: String): ItemSource {
+                val m = RE.find(text.trim()) ?: throw QuestSpecException("item_sources.$obj: bad source '$text'")
+                val (kind, rawTarget, op, x, z, l) = m.destructured
+                val at = if (x.isEmpty()) null else listOf(x.toInt(), z.toInt(), l.toInt())
+                fun need(ok: Boolean, what: String) { if (!ok) throw QuestSpecException("item_sources.$obj: '$text' $what") }
+                when (kind) {
+                    "shop" -> need(rawTarget.isNotEmpty() && op.isEmpty(), "needs shop:<npc>[@x,z,level] (the shopkeeper's tile: SpecPlayer walks there and buys)")
+                    "drop" -> need(rawTarget.isNotEmpty() && at != null && op.isEmpty(), "needs drop:<npc>@x,z,level")
+                    "spawn" -> {
+                        val c = Regex("""^(-?\d+),(-?\d+),(\d+)$""").find(rawTarget)
+                        need(c != null && op.isEmpty(), "needs spawn:x,z,level")
+                        return ItemSource(kind, null, null, c!!.groupValues.drop(1).map(String::toInt))
+                    }
+                    "locker" -> need(rawTarget.isNotEmpty() && at != null, "needs locker:<loc>[/<op>]@x,z,level")
+                    // A Wiki {{Quest details}} "items required" item the player brings in (rule 2):
+                    // granted when missing and logged as setup, not a gap. Never for in-quest items.
+                    "supply" -> need(rawTarget.isEmpty() && at == null && op.isEmpty(), "is plain supply: (Quest details item)")
+                }
+                return ItemSource(kind, rawTarget.ifEmpty { null }, op.ifEmpty { if (kind == "locker") "Search" else null }, at)
+            }
+        }
+    }
+
     public data class Requirements(
         val quests: List<String>,
         val skills: List<Skill>,
@@ -111,7 +165,8 @@ public data class QuestSpec(
 
     public data class Authored(val mood: String, val text: String)
 
-    public data class Rewards(val lines: List<String>, val xp: List<Xp>, val items: List<Item>)
+    /** [choice]: v5, documentation of an in-dialogue pick (a `hook:` grants one); never granted here. */
+    public data class Rewards(val lines: List<String>, val xp: List<Xp>, val items: List<Item>, val choice: List<Item> = emptyList())
 
     public data class Xp(val stat: String, val amount: Double)
 
@@ -119,7 +174,7 @@ public data class QuestSpec(
 
     /**
      * v5: items handed in one at a time, each remembered by its [HandInItem.mark] (a varbit/varp
-     * name, or `<var>:<bit>` for one bit of it). `hand_in:<key>` takes every carried, unmarked item,
+     * name, `<var>:<bit>` for one bit of it, or `<var>=<n>` for a value). `hand_in:<key>` takes every carried, unmarked item,
      * marks it and runs its section; then [last] (all handed: [then] runs too) or [another].
      */
     public data class HandIn(
@@ -157,7 +212,7 @@ public object QuestSpecs {
         setOf(
             "state", "started", "complete", "not_started", "carries", "carries_all", "carries_any",
             "carries_none", "flag", "not_flag", "var", "quest", "quest_started", "skill", "base",
-            "follower", "hook", "owns", "wears", "inv_space", "at", "handed", "can_hand_in",
+            "follower", "hook", "owns", "wears", "inv_space", "at", "handed", "can_hand_in", "handing",
         )
     public val BUILT_ACTIONS: Set<String> =
         setOf(
@@ -171,7 +226,7 @@ public object QuestSpecs {
     private val BUILT_TABLES =
         setOf(
             "schema_version", "quest", "requirements", "items", "journal", "talk", "interact",
-            "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external",
+            "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external", "item_sources", "specplayer",
         )
 
     /** Keys per table the loader reads; any other key there is not built yet. */
@@ -182,9 +237,10 @@ public object QuestSpecs {
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
-            "rewards" to setOf("lines", "xp", "items"),
+            "rewards" to setOf("lines", "xp", "items", "choice"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
+            "specplayer" to setOf("pins"),
         )
 
     @Synchronized
@@ -303,11 +359,25 @@ public object QuestSpecs {
                         lines = rewards.strings("lines"),
                         xp = rewards.tables("xp").map { QuestSpec.Xp(it.str("stat"), it.num("amount")) },
                         items = rewards.tables("items").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
+                        choice = rewards.tables("choice").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
                     ),
                 handIns = handIns,
                 external = external,
                 defName = quest["def_name"] as? String,
+                hookStates = quest.table("hook_states").mapValues { (_, v) -> v.asStrings() },
+                itemSources = data.table("item_sources").mapValues { (obj, v) -> QuestSpec.ItemSource.parse(obj, v.toString()) },
+                pins =
+                    data.table("specplayer").table("pins").mapValues { (v, p) ->
+                        @Suppress("UNCHECKED_CAST")
+                        val m = p as? Map<String, Any?> ?: emptyMap()
+                        QuestSpec.Pin((m["value"] as? Number)?.toInt() ?: -1, (m["reason"] as? String).orEmpty())
+                    },
             )
+        for ((v, pin) in spec.pins) {
+            if (pin.reason.isBlank()) errors += "[specplayer] pin '$v' needs a reason"
+            if (pin.value < 0) errors += "[specplayer] pin '$v' needs value = <n>"
+            if (v == spec.varp || v == spec.varbit) errors += "[specplayer] pin '$v' is the quest's own state: never pinnable"
+        }
         if (spec.key != key) errors += "[quest] key '${spec.key}' does not match the file name"
         if ((spec.varp == null) == (spec.varbit == null)) errors += "[quest] needs exactly one of varp / varbit"
         errors += validateExpressions(spec)
@@ -359,7 +429,7 @@ public object QuestSpecs {
         val errors = ArrayList<String>()
         fun predicate(p: String, where: String) {
             val bare = p.removePrefix("!")
-            val name = bare.substringBefore(':').substringBefore('=').substringBefore('<').substringBefore('>').trim()
+            val name = bare.substringBefore(':').substringBefore('=').substringBefore('<').substringBefore('>').substringBefore(' ').trim()
             if (name !in BUILT_PREDICATES) errors += "$where: predicate '$p' is not built yet"
             val arg = bare.substringAfter(':', "")
             if (name in setOf("carries_all", "carries_any", "carries_none") && arg !in spec.items) {
@@ -370,6 +440,7 @@ public object QuestSpecs {
             if (name in setOf("skill", "base", "var") && !Regex("[a-z0-9_]+(>=|<=|=|<|>)-?\\d+").matches(arg)) {
                 errors += "$where: '$p' needs <name><op><n>"
             }
+            if (name == "handing" && spec.handIns.none { h -> h.items.any { it.obj == arg } }) errors += "$where: '$p' names no [[hand_ins]] item"
             if (name in setOf("owns", "wears") && !Regex("[a-z0-9_]+").matches(arg)) errors += "$where: '$p' needs $name:<obj>"
             if (name == "inv_space" && arg.isNotEmpty() && arg.toIntOrNull()?.takeIf { it in 1..28 } == null) {
                 errors += "$where: '$p' needs inv_space or inv_space:<1..28>"
@@ -411,7 +482,10 @@ public object QuestSpecs {
                     after.actions.forEach { action(it, "$where.after") }
                 }
                 if (rule.section != null && rule.authored != null) errors += "$where: section and authored both set"
-                if (!sectionOptional && rule.section == null && rule.authored == null) errors += "$where: needs section or authored"
+                val handsIn = rule.then.any { it.startsWith("hand_in:") }
+                if (!sectionOptional && rule.section == null && rule.authored == null && !handsIn) {
+                    errors += "$where: needs section, authored or a hand_in action"
+                }
                 rule.authored?.let { if (it.mood !in BUILT_MOODS) errors += "$where: mood '${it.mood}' is not built yet" }
                 if (rule.start && spec.requirements.isEmpty) errors += "$where: start = true but [requirements] is empty"
             }
@@ -442,7 +516,7 @@ public object QuestSpecs {
             h.then.forEach { action(it, where) }
             if (h.then.any { it == "hand_in:${h.key}" }) errors += "$where: then runs its own hand_in"
             for (item in h.items) {
-                if (!Regex("[a-z0-9_]+(:\\d{1,2})?").matches(item.mark)) errors += "$where: mark '${item.mark}' needs <var> or <var>:<bit>"
+                if (!Regex("[a-z0-9_]+(:\\d{1,2}|=\\d+)?").matches(item.mark)) errors += "$where: mark '${item.mark}' needs <var>, <var>:<bit> or <var>=<n>"
             }
             val dupObjs = h.items.groupBy { it.obj }.filter { it.value.size > 1 }.keys
             if (dupObjs.isNotEmpty()) errors += "$where: duplicate items $dupObjs"

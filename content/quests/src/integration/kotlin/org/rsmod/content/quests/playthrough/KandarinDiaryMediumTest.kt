@@ -16,6 +16,7 @@ import org.rsmod.content.other.diaries.KandarinMediumScript
 import org.rsmod.content.other.diaries.NorthWestEasyScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
@@ -82,6 +83,7 @@ class KandarinDiaryMediumTest {
 
     @Test
     fun GameTestState.`13 a superantipoison from scratch in seers' village`() = task(Herblore::class) {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual
         setLevel("herblore", 48)
         give("vial_water")
         give("irit_leaf")
@@ -101,6 +103,7 @@ class KandarinDiaryMediumTest {
     @Test
     fun GameTestState.`a superantipoison from an unfinished potion made elsewhere sets nothing`() =
         task(Herblore::class) {
+            completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual
             setLevel("herblore", 48)
             give("vial_water")
             give("irit_leaf")

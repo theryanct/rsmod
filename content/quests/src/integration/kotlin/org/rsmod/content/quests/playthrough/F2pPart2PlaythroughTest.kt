@@ -351,6 +351,7 @@ class F2pPart2PlaythroughTest {
                 NpcHitScript::class,
                 NpcDeathScript::class,
             ) {
+                setQuestPoints(16) // the start requirement (Wiki: 16 quest points)
                 // Starting off: Willow on the path south of Ice Mountain.
                 talk("bim_willow", at = coords("0_46_53_58_44"), options = listOf("Yes."))
                 expectState(BelowIceMountain.STARTED)
@@ -692,6 +693,8 @@ class F2pPart2PlaythroughTest {
 
         /** Dragon Slayer I, Beginning 1-3 (state 0 to 3, maze key). */
         fun PlaythroughBuilder.dragonSlayerBeginning() {
+            // The start requirement (Wiki: 32 quest points to enter the Champions' Guild).
+            setQuestPoints(32)
             // Beginning 1: the Guildmaster in the Champions' Guild.
             talk("guildmaster", at = GUILDMASTER, options = listOf("Can I have a quest?", "Yes."))
             expectState(DragonSlayer.TO_OZIACH)

@@ -118,6 +118,15 @@ constructor(
                 }
             }
             register(npcTypes, CrestNpcs.boot, FAMILY_CREST, wants = { true }) { talkBoot(it) }
+            // Al Kharid's other traders: asked about Avan, "Can't say as I've seen him..." (Wiki
+            // transcript); otherwise their greeting (their shops are on Trade).
+            for (asker in AvanAsker.entries) {
+                val npc = asker.npc()
+                register(npcTypes, npc, FAMILY_CREST, wants = { seeksAvan() }) {
+                    runQuestSection(it, dialogue, asker.section)
+                }
+                default(npcTypes, npc) { target -> startDialogue(target) { chatNpc(neutral, asker.greeting) } }
+            }
             for (brother in Brother.entries) {
                 register(npcTypes, brother.npc, FAMILY_CREST, wants = { true }) {
                     imbue(it, brother, talk = true)
@@ -772,6 +781,20 @@ private class CrestHooks(
 
 // Every cache ref Family Crest uses (re-check after cache updates).
 
+/** The Al Kharid npcs the Wiki has answer "I'm in search of a man named Avan Fitzharmon." */
+internal enum class AvanAsker(val npc: () -> NpcType, val section: String, val greeting: String) {
+    Silk({ CrestNpcs.silk_trader }, "Talking to Silk trader", "Do you want to buy any fine silks?"),
+    Zeke({ CrestNpcs.zeke }, "Talking to Zeke", "A thousand greetings, sir."),
+    Karim({ CrestNpcs.karim }, "Talking to Karim", "Would you like to buy a nice kebab? Only one gold."),
+    ShopKeeper({ CrestNpcs.shop_keeper }, "Talking to the Shop keeper", "Can I help you at all?"),
+    Louie({ CrestNpcs.louie_legs }, "Talking to Louie Legs", "Hey, wanna buy some armour?"),
+    Ranael(
+        { CrestNpcs.ranael },
+        "Talking to Ranael",
+        "Do you want to buy any armoured skirts? Designed especially for ladies who like to fight.",
+    ),
+}
+
 internal object CrestNpcs : NpcReferences() {
     val dimintheis = find("dimintheis")
     /** Children of the `caleb_fitzharmon` multinpc (crestquest 0-10, 11-12). */
@@ -786,6 +809,12 @@ internal object CrestNpcs : NpcReferences() {
     val johnathon_after = find("johnathon_fitzharmon_2ops")
     /** Al Kharid; generic-shops binds his Trade op. */
     val gem_trader = find("gem_trader")
+    val silk_trader = find("silk_trader")
+    val zeke = find("zeke")
+    val karim = find("kebab_seller")
+    val shop_keeper = find("generalshopkeeper3")
+    val louie_legs = find("louie_legs")
+    val ranael = find("ranael")
     val boot = find("boot_the_dwarf")
     val chronozon = find("chronozon")
 }

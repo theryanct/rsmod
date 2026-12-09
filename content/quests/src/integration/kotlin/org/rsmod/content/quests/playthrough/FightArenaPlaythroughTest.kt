@@ -31,6 +31,31 @@ class FightArenaPlaythroughTest {
             }
         )
 
+    /**
+     * The opponent gone while you're online on the arena floor (his 1,000-tick spawn timed out: a
+     * long fight, AFK): the same state as SCORPION_DOWN with no bouncer. Trying the inside door
+     * sends him in again instead of leaving you stuck.
+     */
+    @Test
+    fun GameTestState.`fight arena door sends the opponent in again after he times out`() =
+        runPlaythrough(
+            playthrough(FIGHT_ARENA, FightArena::class) {
+                forceState(FightArena.SCORPION_DOWN)
+                standAt(INSIDE_DOOR, teleport = true)
+                expectNpc("arena_bouncer", near = OPPONENT, radius = 16, present = false)
+                locOp(
+                    "fightarena_door2",
+                    "Open",
+                    near = ARENA_DOOR,
+                    from = INSIDE_DOOR,
+                    options = listOf("No."), // "Are you sure you want to leave?"
+                    expectDialogue = true,
+                )
+                expectNpc("arena_bouncer", near = OPPONENT, radius = 16)
+                expectState(FightArena.SCORPION_DOWN)
+            }
+        )
+
     @Test
     fun GameTestState.`fight arena playthrough`() =
         runPlaythrough(
@@ -92,6 +117,12 @@ class FightArenaPlaythroughTest {
                 expectState(FightArena.JAILED)
                 kill("arena_scorpion", at = OPPONENT)
                 expectState(FightArena.SCORPION_DOWN)
+                // A logout mid-fight: back on the arena floor the bouncer is still there to fight,
+                // and across a server restart (the temp bouncer gone before the login) he's sent in again.
+                relog()
+                expectNpc("arena_bouncer", near = OPPONENT, radius = 16)
+                relogHere()
+                expectNpc("arena_bouncer", near = OPPONENT, radius = 16)
                 kill("arena_bouncer", at = OPPONENT)
                 expectState(FightArena.BOUNCER_DOWN)
                 kill("general_khazard", at = OPPONENT, scripted = true)
@@ -117,5 +148,6 @@ class FightArenaPlaythroughTest {
         val ARENA_DOOR = CoordGrid(2606, 3152, 0)
         /** Where the quest spawns each arena opponent. */
         val OPPONENT = CoordGrid(2597, 3156, 0)
+        val INSIDE_DOOR = CoordGrid(2605, 3153, 0)
     }
 }

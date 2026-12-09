@@ -16,6 +16,7 @@ import org.rsmod.content.other.diaries.FremennikMediumScript
 import org.rsmod.content.other.diaries.NorthWestEasyScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.content.skills.magic.utility.MagicUtilityScript
 import org.rsmod.content.skills.mining.scripts.Mining
@@ -97,6 +98,7 @@ class FremennikDiaryHardTest {
 
     @Test
     fun GameTestState.`24 a super defence mixed in rellekka`() = task(Herblore::class) {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual
         setLevel("herblore", 66)
         give("cadantinevial")
         give("white_berries")
@@ -109,6 +111,7 @@ class FremennikDiaryHardTest {
 
     @Test
     fun GameTestState.`a super defence mixed outside the province sets nothing`() = task(Herblore::class) {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual
         setLevel("herblore", 66)
         give("cadantinevial")
         give("white_berries")

@@ -29,6 +29,12 @@ object PlaythroughMode {
     /** A failing action step is logged and skipped (Expect* steps still fail). */
     var swallowFailures: Boolean = false
 
+    /** Collect-all regardless of PLAYTHROUGH_COLLECT_ALL (SpecPlayer always collects). */
+    var forceCollectAll: Boolean = false
+
+    /** [PlaythroughStep.Snapshot] results: label -> ("xp:<stat>" | "obj:<obj>") -> value. */
+    val snapshots: HashMap<String, Map<String, Double>> = HashMap()
+
     /** When set, [runPlaythrough] / [PlaythroughRunner.run] only record the playthrough. */
     var capture: MutableList<Playthrough>? = null
 

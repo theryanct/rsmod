@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.rsmod.content.quests.framework.spec.QuestSpec
 import org.rsmod.content.quests.framework.spec.QuestSpecException
 import org.rsmod.content.quests.framework.spec.QuestSpecs
 
@@ -110,7 +111,10 @@ class QuestSpecsTest {
             [[talk.rules]]
             section = "Talking to Wizard Mizgog"
             """.trimIndent()
-        assertEquals(2, QuestSpecs.parseText("x", spec).complete)
+        val parsed = QuestSpecs.parseText("x", spec)
+        assertEquals(2, parsed.complete)
+        // SpecPlayer M1: the loader keeps the table (it was accepted but dropped).
+        assertEquals(mapOf("fight" to listOf("1", "complete")), parsed.hookStates)
     }
 
     @Test
@@ -135,6 +139,54 @@ class QuestSpecsTest {
             section = "Talking to Wizard Mizgog"
             """.trimIndent()
         assertEquals("Freeing Pirate Pete", QuestSpecs.parseText("x", spec).defName)
+    }
+
+    private fun sourcesSpec(sources: String) =
+        """
+        schema_version = 1
+        [quest]
+        key = "x"
+        name = "X"
+        wiki_page = "X"
+        varp = "imp"
+        complete = 2
+        quest_points = 1
+        scroll_obj = "amulet_of_accuracy"
+        dialogue = "imp_catcher"
+        [item_sources]
+        $sources
+        [[talk]]
+        npcs = ["wizard_mizgog_quest"]
+        [[talk.rules]]
+        section = "Talking to Wizard Mizgog"
+        """.trimIndent()
+
+    @Test
+    fun `item_sources load and bad ones are refused`() {
+        val s =
+            QuestSpecs.parseText(
+                "x",
+                sourcesSpec(
+                    """
+                    red_bead = "drop:imp@3100,3250,0"
+                    bucket = "spawn:3225,3290,0"
+                    pot = "shop:generalshopkeeper1"
+                    egg = "locker:chickencoop/Take@3230,3298,0"
+                    flour = "locker:sack@3166,3305,0"
+                    rope = "supply:"
+                    """.trimIndent()
+                ),
+            )
+        val src = s.itemSources
+        assertEquals(QuestSpec.ItemSource("drop", "imp", null, listOf(3100, 3250, 0)), src["red_bead"])
+        assertEquals(QuestSpec.ItemSource("spawn", null, null, listOf(3225, 3290, 0)), src["bucket"])
+        assertEquals(QuestSpec.ItemSource("shop", "generalshopkeeper1", null, null), src["pot"])
+        assertEquals(QuestSpec.ItemSource("locker", "chickencoop", "Take", listOf(3230, 3298, 0)), src["egg"])
+        assertEquals("Search", src.getValue("flour").op)
+        assertEquals(QuestSpec.ItemSource("supply", null, null, null), src["rope"])
+        for (bad in listOf("drop:imp", "spawn:imp", "shop:x/Buy@1,2,0", "chest:x", "locker:sack", "supply:rope")) {
+            assertThrows<QuestSpecException>(bad) { QuestSpecs.parseText("x", sourcesSpec("a = \"$bad\"")) }
+        }
     }
 
     @Test

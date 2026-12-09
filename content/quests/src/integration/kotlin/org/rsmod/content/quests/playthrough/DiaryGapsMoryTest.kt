@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.skills.farming.Farming
@@ -82,6 +83,7 @@ class DiaryGapsMoryTest {
 
     @Test
     fun GameTestState.`22 a guthix balance in canifis`() = task(Herblore::class) {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual
         setLevel("herblore", 22)
         setVarbit("myreque_2_quest", 280)
         give("3dosestatrestore")
@@ -99,6 +101,8 @@ class DiaryGapsMoryTest {
 
     @Test
     fun GameTestState.`guthix balance needs in aid of the myreque`() = task(Herblore::class) {
+        // Druidic Ritual done, so it's the Myreque requirement (not Herblore's) that blocks.
+        completeOtherQuest(DRUIDIC_RITUAL)
         setLevel("herblore", 22)
         give("3dosestatrestore")
         give("garlic")

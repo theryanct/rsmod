@@ -7,13 +7,14 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpHeldU
-import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -162,6 +163,11 @@ constructor(
     private suspend fun ProtectedAccess.useClay(npc: Npc) {
         if (state != STARTED) {
             runQuestSection(npc, dialogue, "Before starting the quest", speakers = speakers)
+            return
+        }
+        // Wiki requirement: 20 Crafting (boostable, not at the start) to repair it with soft clay.
+        if (player.craftingLvl < CRAFTING_NEEDED) {
+            mes("You need a Crafting level of $CRAFTING_NEEDED to repair the golem.") // Authored (not Wiki).
             return
         }
         invDel(inv, GolemObjs.soft_clay, 1)
@@ -420,6 +426,7 @@ constructor(
     }
 
     companion object {
+        const val CRAFTING_NEEDED = 20
         private const val STARTED = 1
         private const val REPAIRED = 2
         // Real OSRS values (Quest Helper TheGolem 0..7, 10); Elissa/notes/Curator are golem_b side

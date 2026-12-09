@@ -1,6 +1,6 @@
 # Quest spec format
 
-**schema_version = 4.** Every spec starts with `schema_version = 4` (v1-v3 specs still load:
+**schema_version = 5.** Every spec starts with `schema_version = 5` (v1-v4 specs still load:
 each version only adds). The loader rejects other versions. Stream A (world) owns this file: changes are versioned here (see Changelog) and
 announced to the manager.
 
@@ -57,6 +57,7 @@ Conditions (`when`, `if`, `[talk.conditions]` values) are strings; a list means 
 | `at:<x1>,<z1>,<x2>,<z2>[,<level>]` | the player stands in that box, corners inclusive (v5; pub vs ship) |
 | `handed:<hand_ins key>[:<obj>]` | every item (or that one) of the hand-in list is marked (v5) |
 | `can_hand_in:<hand_ins key>` | the player carries an item of the list that isn't marked yet (v5) |
+| `handing:<obj>` | inside a hand-in item's section: that item is the one being handed (v5; one shared section) |
 | `flag:<varbit>` / `not_flag:<varbit>` | varbit is non-zero / zero |
 | `var:<varp\|varbit><op><n>` | e.g. `var:dttd_tour_citizens=1` |
 | `quest:<key>` / `quest_started:<key>` | another spec'd or built quest is complete / started |
@@ -114,6 +115,27 @@ refusal section when they fail (`refuse = "<section>"` on `[requirements]`).
 Named obj sets, used by the `*_all` / `*_any` predicates and `take_all`:
 `beads = ["red_bead", "yellow_bead", "black_bead", "white_bead"]`.
 
+## `[item_sources]` (v5 extension, 2026-12-09; SpecPlayer only)
+
+Where a player gets a quest item, for the self-playing runner (the game never reads it):
+`red_bead = "drop:imp@3100,3250,0"` (kill it there, pick the drop up), `bucket = "spawn:3225,3290,0"`
+(a ground spawn), `egg = "locker:chickencoop/Take@3230,3298,0"` (a loc op; `/<op>` defaults to
+Search), `pot = "shop:generalshopkeeper1@3212,3247,0"` (walk there, Trade, Buy-1 clicks; coins are
+granted as a `setup` supply row; without `@tile` the item is granted = gap), `rope = "supply:"` (a Wiki
+{{Quest details}} "items required" item the player brings in: granted when missing, logged as a
+`setup` row; anything obtained DURING the quest needs a real shop/drop/spawn/locker source). An item a guard needs
+(`carries*`, `handing:`, `can_hand_in:`) with no source and no `[[drops]]` row is granted when
+missing and reported as a `grant` gap (the grader warns `item_source`).
+
+## `[specplayer]` (v5 extension 3, 2026-12-09; SpecPlayer only)
+
+`[specplayer.pins]` `<varp|varbit> = { value = N, reason = ".." }`: a var SpecPlayer sets before
+the run that the quest's Kotlin also writes, declared instead of reported as `stand_in`. Every pin
+is a TSV `pin` row (var, value, reason); a blank reason or a pin on the quest's own state varp/varbit
+fails the load and speclint (`pin`). New or changed pins get checker rule-9 review. SpecPlayer also
+stages `[requirements]` (prereq quests completed, skill levels set) as `setup` rows; never the
+quest's own state.
+
 ## `[[journal]]`
 
 The journal text comes from `framework/journals/<list_row>.journal` (already generated). These rows
@@ -166,7 +188,8 @@ are not built yet. A combination another plugin already binds fails the boot (fa
 - `passages`: `{ loc, when = [...], refuse = "<section or message>", to = [x,z,level] }` (LockedPassages).
 - `drops`: `{ npc, obj, when = [...], once = true }` (QuestDrops).
 - `hand_ins` (v5): `{ key, items = [{ obj, mark, section? }], per_talk = 0, last?, another?, then = [...] }`.
-  `mark` is a varbit/varp (non-zero = handed) or `<var>:<bit>` (one bit of it). The `hand_in:<key>`
+  `mark` is a varbit/varp (non-zero = handed), `<var>:<bit>` (one bit of it) or `<var>=<n>` (handed
+  at n or more; marking writes n: dig-spot varbits that count 0 buried, 1 dug, 2 handed). The `hand_in:<key>`
   action takes each carried, unmarked item (at most `per_talk`, 0 = all), marks it and runs its
   `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
   `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
@@ -183,6 +206,8 @@ checks the name exists. Exactly one of loc / npc.
 `lines = [...]` (scroll text, Wiki order), `xp = [{ stat = "magic", amount = 875 }]` (the xp
 modifiers apply, as `QuestRewards` does), `items = [{ obj = "amulet_of_accuracy", count = 1 }]`,
 `keep = [{ obj, count, always }]` (QuestRewards.keepItems), `unlocks = ["..."]` (documentation).
+v5: `choice = [{ obj, count }]` documents an in-dialogue pick (Roving Elves' bow or shield): the
+`hook:` that grants one owns it; the reward hook never grants these.
 
 ## `[test]`
 
@@ -190,6 +215,15 @@ For the generated playthrough: `start = [x,z,level]`, `scripts = [...]` extra pl
 runner loads besides the quest's (PlayerHitScript, NpcHitScript, TempSpawnsScript come by default),
 and `npc_at = { <npc> = [x,z,level] }` real toml spawns (the runner snaps to spawns within 12 tiles,
 so give the real one).
+
+## Changing the format
+
+- Each change bumps or extends a version here, with a Changelog line, and is announced to the manager.
+- **Tools ship with the format (Ryan, 2026-12-08).** A format change ships with speclint and grader
+  support for it (`tools/quest-check`): either in the same branch, or in a paired devops branch
+  merged into the same bundle. No schema feature reaches main, or any quest spec, before the tools
+  understand it. CI lints with the branch's own `tools/quest-check`, so a spec using a new field
+  needs that tools branch merged in before it is pushed.
 
 ## Rules
 
@@ -214,6 +248,13 @@ so give the real one).
   requirements; Dream Mentor 85). `[[interact]] obj = "<held obj>"` + `use`: item on held item,
   either order (Dig Site); exactly one of loc / npc / obj per interact.
 - 5 (2026-12-09): additive. Predicates `owns`, `wears`, `inv_space[:n]`, `at:` box, `handed`,
-  `can_hand_in`; actions `add_var`, `hand_in`. `[[hand_ins]]` (per-item marks, `per_talk`, last /
+  `can_hand_in`, `handing`; actions `add_var`, `hand_in`; `[rewards] choice` (documentation). `[[hand_ins]]` (per-item marks, `per_talk`, last /
   another / then) and `[[external]]` (documentation). Deferred: loc swaps (use `hook:`),
   take-all-of-obj, per-section options, `followers.lost_section`.
+- 5 (2026-12-09, extension, devops): additive. `[item_sources]` (obj -> shop/drop/spawn/locker),
+  read by SpecPlayer only; loader + speclint (`item_source`) + grader warn (`item_source`) + loader test.
+- 5 (2026-12-09, extension 2, devops): additive. `shop:<npc>@x,z,level` (the shopkeeper's tile) is
+  walkable; SpecPlayer HookDrivers (test-side, per quest + hook name) play `hook:` / `kotlin:` edges.
+- 5 (2026-12-09, extension 3, devops): additive. `[specplayer.pins]` (loader + BUILT_KEYS + speclint
+  `pin` + loader/speclint tests; the grader ignores it: test-only). SpecPlayer stages requirements,
+  reports `stand_in` / `pin`; SpecPlayAllTest plays every spec against a shrink-only baseline.

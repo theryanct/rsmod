@@ -12,6 +12,7 @@ import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.content.skills.herblore.HerbloreMixes
 
@@ -22,9 +23,13 @@ import org.rsmod.content.skills.herblore.HerbloreMixes
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class HerbloreNewPotionsTest {
+    /** Every test here uses the Herblore skill: Druidic Ritual first (OSRS: Herblore needs it). */
     private fun GameTestState.run(block: PlaythroughBuilder.() -> Unit) =
         runPlaythrough(
-            playthrough(COOKS_ASSISTANT, CooksAssistant::class, Herblore::class, HerbloreMixes::class, block = block)
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, Herblore::class, HerbloreMixes::class) {
+                completeOtherQuest(DRUIDIC_RITUAL)
+                block()
+            }
         )
 
     /** Runs [steps] and checks they gave [xp] Herblore xp (fine xp, one tenth of a point). */
