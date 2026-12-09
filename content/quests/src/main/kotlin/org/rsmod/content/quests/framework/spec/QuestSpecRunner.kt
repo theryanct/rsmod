@@ -2,6 +2,7 @@ package org.rsmod.content.quests.framework.spec
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.invs
+import org.rsmod.api.death.QuestDropItems
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -143,6 +144,10 @@ constructor(
         for (e in spec.external) {
             e.npc?.let { npc(it) }
             e.loc?.let { name -> locTypes.values.firstOrNull { it.internalName == name } ?: throw QuestSpecException("$key: [[external]] no loc '$name'") }
+        }
+        // A quest item a monster drops is never noted (NotedDrops would drop a note no guard counts).
+        for (o in spec.itemSources.filterValues { it.kind == "drop" }.keys + spec.drops.map { it.obj }) {
+            QuestDropItems.register(obj(o).id)
         }
         if (spec.journal.isNotEmpty()) {
             JournalStages.register(quest) { player ->
