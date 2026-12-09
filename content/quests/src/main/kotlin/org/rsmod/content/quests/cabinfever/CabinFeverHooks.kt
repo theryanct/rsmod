@@ -24,6 +24,8 @@ import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApLoc1
+import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLocU
@@ -141,6 +143,16 @@ constructor(
             onOpLoc1(hole) { repairHole(varbit) }
             onOpLocU(hole, FeverObjs.repair_plank) { repairHole(varbit) }
             onOpLocU(hole, FeverObjs.swamp_paste) { repairHole(varbit) }
+            // Hull holes sit in the ship's side (hole 2's tile is fenced by the hull): patch them
+            // from
+            // approach range like the rest (loc reach sweep).
+            onApLoc1(hole) { if (isWithinApRange(it.loc, HOLE_REACH)) repairHole(varbit) }
+            onApLocU(hole, FeverObjs.repair_plank) {
+                if (isWithinApRange(it.loc, HOLE_REACH)) repairHole(varbit)
+            }
+            onApLocU(hole, FeverObjs.swamp_paste) {
+                if (isWithinApRange(it.loc, HOLE_REACH)) repairHole(varbit)
+            }
         }
 
         onOpLoc1(FeverLocs.chest) { loot(FeverVarBits.chest, 3, "Plundering the chest") }
@@ -644,6 +656,7 @@ constructor(
     private fun pirateKey(i: Int): String = "fever_pirate_$i"
 
     companion object {
+        private const val HOLE_REACH = 2
         const val SET_SAIL = "fever_set_sail"
         const val TO_PORT = "fever_to_port"
         const val TO_BATTLE = "fever_to_battle"
