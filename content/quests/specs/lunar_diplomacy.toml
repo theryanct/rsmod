@@ -20,6 +20,7 @@ quests = ["The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village"
 skills = [{ stat = "herblore", level = 5, boostable = false }, { stat = "crafting", level = 61, boostable = false }, { stat = "defence", level = 40, boostable = false }, { stat = "firemaking", level = 49, boostable = false }, { stat = "magic", level = 65, boostable = false }, { stat = "mining", level = 60, boostable = false }, { stat = "woodcutting", level = 55, boostable = false }]  # Wiki Quest details
 
 [items]
+tools = ["bronze_axe", "bronze_pickaxe"]  # Wiki Quest details: an axe and a pickaxe (any tier)
 required = ["lunar_tiara", "lunar_moonclan_liminal_staff", "dramen_staff_water", "dramen_staff_fire", "dramen_staff_air", "quest_lunar_magic_bar", "quest_lunar_magic_ore", "lunar_amulet", "lunar_boots", "lunar_cape", "lunar_gloves", "lunar_helmet", "lunar_legs", "lunar_ring", "lunar_torso", "lunar_seal_of_passage", "tinderbox", "coins", "earth_talisman", "bullseye_lantern_lens_lunar_quest", "bullseye_lantern_lit_lunar_quest", "bullseye_lantern_unlit_lunar_quest", "bullseye_lantern_lit", "bullseye_lantern_nolens", "bullseye_lantern_empty", "bullseye_lantern_unlit", "lunar_moonclan_liminal_vial_full", "guam_leaf", "lunar_moonclan_liminal_guam", "marentill", "suqka_tooth", "suqka_hide_untanned", "lunar_groundtooth", "gauntlet_pestle", "pestle_and_mortar", "lunar_moonclan_liminal_vial_water", "water_talisman", "dramen_staff", "air_talisman", "fire_talisman", "spade", "lunar_moonclan_kindling", "lunar_moonclan_kindling_soaked", "lunar_moonclan_liminal_guammarr", "lunar_moonclan_liminal_marr", "elemental_talisman", "swamp_tar", "hammer", "needle", "thread", "imcando_hammer", "costumeneedle", "lunar_moonclan_liminal_vial_empty"]  # Generated guess: check. (Quest details items + Quest Helper)
 
 [[talk]]
@@ -27,57 +28,59 @@ npcs = ["lunar_fremennik_pirate_by_pirateship", "lunar_fremennik_pirate_1op"]
 
 [[talk.rules]]
 start = true
-when = ["state=0"]  # Generated guess: check.
+when = ["state=0"]
 section = "Talking to Lokar Searunner"
 
 [[talk.rules]]
-when = ["state=10"]  # Generated guess: check.
-section = "Without a seal of passage"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=10"]
 section = "Talking to Lokar Searunner before getting the seal of passage"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "After losing the seal of passage"
+when = ["state=20", "!carries:lunar_seal_of_passage"]
+section = "After losing the seal of passage (2)"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Holding the seal of passage"
+when = ["state=20"]
+section = "Holding the seal of passage (2)"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state>=30", "at:2190,3770,2240,3830"]
 section = "Talking to Lokar Searunner at Pirates' Cove"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state>=30", "carries:lunar_seal_of_passage"]
 section = "With a seal of passage"
+
+[[talk.rules]]
+when = ["state>=30"]
+section = "Without a seal of passage"
 
 [talk.conditions]
 # TODO no predicate: "If the player has no inventory space:" = ?
-"If the player doesn't have the seal of passage:" = "carries_none:required"  # Generated guess: check.
+"If the player doesn't have the seal of passage:" = "!carries:lunar_seal_of_passage"
 
 [talk.options]
 "Yes." = ["set_state:10"]
+# Wiki chat option "Why not, I've always wondered what the state of my innards are!" is the player's line under the transcript's "Yes." option
+# (not an option row, so speclint rejects it as a key); "Yes." above carries the action.
 
 [[talk]]
 npcs = ["viking_brundt_child"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=10"]
 section = "Before getting the seal of passage"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 20..189", "!carries:lunar_seal_of_passage"]
 section = "After losing the seal of passage"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 20..189", "carries:lunar_seal_of_passage"]
 section = "Holding the seal of passage"
 
 [[talk.rules]]
-when = ["complete"]  # Generated guess: check.
+when = ["complete"]
 section = "Talking to Brundt the Chieftain after the quest"
 
 [talk.conditions]
@@ -88,232 +91,756 @@ section = "Talking to Brundt the Chieftain after the quest"
 npcs = ["lunar_pirate_cabin_boy_base_config"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=30"]
 section = "Cabin boy"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 40..45"]
+section = "Cabin boy (2)"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "Cabin boy (3)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "Cabin boy (4)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "Cabin boy (5)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "Cabin boy (6)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "Cabin boy (7)"
+
+[[talk.rules]]
+when = ["state=100"]
 section = "Talking to the Cabin boy after suspecting him"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 110..118"]
+section = "Cabin boy (8)"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Cabin boy (9)"
+
+[[talk.rules]]
+when = ["state>=125", "at:2040,3840,2190,3970"]
 section = "Talking to the Cabin boy on Lunar Isle"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "Cabin boy (10)"
 
 [[talk]]
 npcs = ["lunar_pirate_lookout"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=30"]
 section = "'Eagle-eye' Shultz"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 40..45"]
+section = "'Eagle-eye' Shultz (2)"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "'Eagle-eye' Shultz (3)"
+
+[[talk.rules]]
+when = ["state=60"]
 section = "Talking to 'Eagle-eye' Shultz after learning about the jinx"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=70"]
+section = "'Eagle-eye' Shultz (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "'Eagle-eye' Shultz (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "'Eagle-eye' Shultz (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
 section = "'Eagle-eye' Shultz or 'Beefy' Burns"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Other crewmembers (2)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "'Eagle-eye' Shultz (7)"
 
 [[talk]]
 npcs = ["lunar_pirate_first_mate"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=30"]
 section = "First mate 'Davey-boy'"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 40..45"]
+section = "First mate 'Davey-boy' (2)"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "First mate 'Davey-boy' (3)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "First mate 'Davey-boy' (4)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "First mate 'Davey-boy' (5)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "First mate 'Davey-boy' (6)"
+
+[[talk.rules]]
+when = ["state=90"]
 section = "Talking to First mate 'Davey-boy' after suspecting him"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
 section = "First mate 'Davey-boy' or 'Picarron' Pete"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Other crewmembers (2)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "First mate 'Davey-boy' (7)"
 
 [[talk]]
 npcs = ["lunar_pirate_navigator"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=30"]
 section = "'Birds-Eye' Jack"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=40"]
 section = "Talking to 'Birds-Eye' Jack at the Captain's suggestion"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=45"]
 section = "Talking to 'Birds-Eye' Jack again"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=50"]
 section = "Talking to 'Birds-Eye' Jack after suggesting it's the navigator's fault"
 
 [[talk.rules]]
-when = []
+when = ["state=60"]
+section = "'Birds-Eye' Jack (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "'Birds-Eye' Jack (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "'Birds-Eye' Jack (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "'Birds-Eye' Jack (6)"
+
+[[talk.rules]]
+when = ["state=100"]
 section = "'Bird's-Eye' Jack"
+
+[[talk.rules]]
+when = ["state in 110..118"]
+section = "'Bird's-Eye' Jack (2)"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "'Bird's-Eye' Jack (3)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "'Bird's-Eye' Jack (4)"
 
 [[talk]]
 npcs = ["lunar_pirate_cook"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=30"]
 section = "'Beefy' Burns"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 40..45"]
+section = "'Beefy' Burns (2)"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "'Beefy' Burns (3)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "'Beefy' Burns (4)"
+
+[[talk.rules]]
+when = ["state=70"]
 section = "Talking to 'Beefy' Burns while in search of the jinx"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=80"]
+section = "'Beefy' Burns (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "'Beefy' Burns (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "'Beefy' Burns (7)"
+
+[[talk.rules]]
+when = ["state in 110..118"]
 section = "'Eagle-eye' Shultz or 'Beefy' Burns"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Other crewmembers (2)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "'Beefy' Burns (8)"
 
 [[talk]]
 npcs = ["lunar_pirate_captain_1op", "lunar_pirate_captain_2ops"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=30"]
 section = "Talking to Captain Bentley before setting sail"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=40"]
 section = "Talking to Captain Bentley after sailing in a circle"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=45"]
 section = "Talking to Captain Bentley after speaking with 'Birds-Eye' Jack"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=50"]
 section = "Captain Bentley"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=60"]
+section = "Captain Bentley (2)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "Captain Bentley (3)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "Captain Bentley (4)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "Captain Bentley (5)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Captain Bentley (6)"
+
+[[talk.rules]]
+when = ["state in 110..118"]
+section = "Captain Bentley (7)"
+
+[[talk.rules]]
+when = ["state=120"]
 section = "Talking to Captain Bentley after removing the jinx"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state>=125", "at:2040,3840,2190,3970"]
 section = "Talking to Captain Bentley on Lunar Isle"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state>=125"]
 section = "Talking to Captain Bentley on Pirates' Cove after visiting Lunar Isle"
 
 [talk.conditions]
-"If the player does not have the seal of passage:" = "carries_none:required"  # Generated guess: check.
-# TODO no predicate: "If the player has the seal of passage:" = ?
+"If the player does not have the seal of passage:" = "!carries:lunar_seal_of_passage"
+"If the player has the seal of passage:" = "carries:lunar_seal_of_passage"
 
 [[talk]]
 npcs = ["lunar_captains_parrot"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=30"]
 section = "Talking to Captain Bentley before setting sail"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=40"]
 section = "Talking to Captain Bentley after sailing in a circle"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=45"]
 section = "Talking to Captain Bentley after speaking with 'Birds-Eye' Jack"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=50"]
 section = "Captain Bentley"
 
 [talk.conditions]
-"If the player does not have the seal of passage:" = "carries_none:required"  # Generated guess: check.
-# TODO no predicate: "If the player has the seal of passage:" = ?
+"If the player does not have the seal of passage:" = "!carries:lunar_seal_of_passage"
+"If the player has the seal of passage:" = "carries:lunar_seal_of_passage"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_9"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 40..45"]
 section = "'Lecherous' Lee"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=50"]
+section = "'Lecherous' Lee (2)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "'Lecherous' Lee (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "'Lecherous' Lee (4)"
+
+[[talk.rules]]
+when = ["state=80"]
 section = "Talking to 'Lecherous' Lee about the feast"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=90"]
+section = "'Lecherous' Lee (5)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
 section = "'Lecherous' Lee or 'Sticky' Sanders"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "'Lecherous' Lee (6)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "'Lecherous' Lee (7)"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_10"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 40..45"]
 section = "'Sticky' Sanders"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to 'Sticky' Sanders again"
+when = ["state=50"]
+section = "'Sticky' Sanders (2)"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=60"]
+section = "'Sticky' Sanders (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "'Sticky' Sanders (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "'Sticky' Sanders (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "'Sticky' Sanders (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
 section = "'Lecherous' Lee or 'Sticky' Sanders"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "'Sticky' Sanders (7)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "'Sticky' Sanders (8)"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_5"]
 
 [[talk.rules]]
-when = []
+when = ["state in 40..45"]
 section = "Jack Sails"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "Jack Sails (2)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "Jack Sails (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "Jack Sails (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "Jack Sails (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "Jack Sails (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
+section = "Jack Sails (7)"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Jack Sails (8)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "Jack Sails (9)"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_4"]
 
 [[talk.rules]]
-when = []
+when = ["state in 40..45"]
 section = "Murky Pat"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "Murky Pat (2)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "Murky Pat (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "Murky Pat (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "Murky Pat (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "Murky Pat (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
+section = "Murky Pat (7)"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Murky Pat (8)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "Murky Pat (9)"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_8"]
 
 [[talk.rules]]
-when = []
+when = ["state in 40..45"]
 section = "Jenny Blade"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "Jenny Blade (2)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "Jenny Blade (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "Jenny Blade (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "Jenny Blade (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "Jenny Blade (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
+section = "Jenny Blade (7)"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Jenny Blade (8)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "Jenny Blade (9)"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_3"]
 
 [[talk.rules]]
-when = []
+when = ["state in 40..45"]
 section = "Tommy 2-times"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "Tommy 2-times (2)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "Tommy 2-times (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "Tommy 2-times (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "Tommy 2-times (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "Tommy 2-times (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
+section = "Tommy 2-times (7)"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Tommy 2-times (8)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "Tommy 2-times (9)"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_2"]
 
 [[talk.rules]]
-when = []
+when = ["state in 40..45"]
 section = "Bedread the bold"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "Bedread the bold (2)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "Bedread the bold (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "Bedread the bold (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "Bedread the bold (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "Bedread the bold (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Bedread the bold (7)"
+
+[[talk.rules]]
+when = ["state in 110..118"]
+section = "Bedread the bold (8)"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Bedread the bold (9)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "Bedread the bold (10)"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_1"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state in 40..45"]
 section = "'Picarron' Pete"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=50"]
+section = "'Picarron' Pete (2)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "'Picarron' Pete (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "'Picarron' Pete (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "'Picarron' Pete (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "'Picarron' Pete (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
 section = "First mate 'Davey-boy' or 'Picarron' Pete"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "Other crewmembers (2)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "'Picarron' Pete (7)"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_7"]
 
 [[talk.rules]]
-when = []
+when = ["state in 40..45"]
 section = "'Beedy-eye' Jones"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "'Beedy-eye' Jones (2)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "'Beedy-eye' Jones (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "'Beedy-eye' Jones (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "'Beedy-eye' Jones (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "'Beedy-eye' Jones (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
+section = "'Beedy-eye' Jones (7)"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "'Beedy-eye' Jones (8)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "'Beedy-eye' Jones (9)"
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_6"]
 
 [[talk.rules]]
-when = []
+when = ["state in 40..45"]
 section = "'Betty' B.Boppin"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "'Betty' B.Boppin (2)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "'Betty' B.Boppin (3)"
+
+[[talk.rules]]
+when = ["state=70"]
+section = "'Betty' B.Boppin (4)"
+
+[[talk.rules]]
+when = ["state=80"]
+section = "'Betty' B.Boppin (5)"
+
+[[talk.rules]]
+when = ["state=90"]
+section = "'Betty' B.Boppin (6)"
+
+[[talk.rules]]
+when = ["state=100"]
+section = "Other crewmembers"
+
+[[talk.rules]]
+when = ["state in 110..118"]
+section = "'Betty' B.Boppin (7)"
+
+[[talk.rules]]
+when = ["state=120"]
+section = "'Betty' B.Boppin (8)"
+
+[[talk.rules]]
+when = ["state>=125"]
+section = "'Betty' B.Boppin (9)"
 
 [[talk]]
 npcs = ["lunar_moonclan_baba_yaga"]
