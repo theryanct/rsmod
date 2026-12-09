@@ -57,8 +57,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * rope (`pipe`), Elena back home, and Jethick's picture flag.
  *
  * Entering West Ardougne needs the gas mask worn (the pipe); the manhole is the way back out.
- * Not done: the West Ardougne citizens' chatter, the Ardougne Teleport spell unlock (the scroll is
- * read and used up).
+ * Not done: the West Ardougne citizens' chatter. Reading the scroll learns Ardougne Teleport (30).
  */
 class PlagueCity
 @Inject
@@ -676,10 +675,15 @@ constructor(
     private suspend fun ProtectedAccess.readScroll() {
         invDel(inv, PcObjs.scroll)
         runQuestSection(null, dialogue, "Using the teleport scroll")
+        // Reading the scroll learns Ardougne Teleport: the spellbook unlocks it at 30 (cache proc
+        // telenexus_passed_reqs: elenaquest >= 30 "Learned Ardougne Teleport spell").
+        if (state >= COMPLETE && state < SCROLL_READ) setState(SCROLL_READ)
     }
 
     companion object {
         const val STARTED = 1
+        /** Ardougne Teleport learned (the scroll read; cache proc telenexus_passed_reqs). */
+        const val SCROLL_READ = 30
         const val MASK = 2
         const val PLAN = 3
         const val SOFT = 7

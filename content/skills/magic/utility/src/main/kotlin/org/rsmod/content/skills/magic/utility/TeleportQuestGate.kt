@@ -2,9 +2,10 @@ package org.rsmod.content.skills.magic.utility
 
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
-import org.rsmod.game.type.varp.VarpType
 
 /**
  * Teleport spells a quest unlocks (Wiki quest rewards; Ryan 12-08: quest unlocks stay locked, no
@@ -13,26 +14,38 @@ import org.rsmod.game.type.varp.VarpType
  * isn't here: no spell obj for it in the cache symbols yet.
  */
 internal object TeleportQuestGate {
-    internal class Gate(val quest: String, val varp: () -> VarpType, val complete: Int)
+    internal class Gate(val quest: String, val progress: (Player) -> Int, val complete: Int)
 
-    // Complete states: the quests' QuestDef `complete` (EadgarsRuse 110, PlagueCity 29,
-    // Watchtower 13, MonkeyMadnessI 9).
+    // The values the spellbook itself checks (cache proc telenexus_passed_reqs): Eadgar's Ruse
+    // complete 110; Ardougne and Watchtower once their scrolls are read (30, 14), one past each
+    // quest's complete state, as OSRS teaches those spells by the scroll.
     private val gates: Map<Int, Gate> by lazy {
         mapOf(
-            MagicUtilitySpells.trollheim_teleport.id to Gate("Eadgar's Ruse", { TeleportQuestVarps.eadgars_ruse }, 110),
-            MagicUtilitySpells.ardougne_teleport.id to Gate("Plague City", { TeleportQuestVarps.plague_city }, 29),
-            MagicUtilitySpells.watchtower_teleport.id to Gate("Watchtower", { TeleportQuestVarps.watchtower }, 13),
-            MagicUtilitySpells.ape_atoll_teleport.id to Gate("Monkey Madness I", { TeleportQuestVarps.monkey_madness }, 9),
+            MagicUtilitySpells.trollheim_teleport.id to Gate("Eadgar's Ruse", { it.vars[TeleportQuestVarps.eadgars_ruse] }, 110),
+            MagicUtilitySpells.ardougne_teleport.id to Gate("Plague City", { it.vars[TeleportQuestVarps.plague_city] }, 30),
+            MagicUtilitySpells.watchtower_teleport.id to Gate("Watchtower", { it.vars[TeleportQuestVarps.watchtower] }, 14),
+            // Wiki: the standard-book Ape Atoll Teleport is Recipe for Disaster's (Freeing King
+            // Awowogei), not Monkey Madness I's. RFD isn't built: locked until it is.
+            // TODO(RFD): unlocks once the RFD Awowogei subquest is built and sets hundred_ilm_quest.
+            MagicUtilitySpells.ape_atoll_teleport.id to
+                Gate("Recipe for Disaster (Freeing King Awowogei)", { it.vars[TeleportQuestVarBits.rfd_awowogei] }, RFD_AWOWOGEI_COMPLETE),
         )
     }
+
+    /** "Saved Awowogei" (cache proc telenexus_passed_reqs). TODO(RFD): nothing sets it yet. */
+    internal const val RFD_AWOWOGEI_COMPLETE: Int = 50
 
     /** True (and says why) when [spellObj] needs a quest the player hasn't completed. */
     fun ProtectedAccess.teleportQuestLocked(spellObj: ObjType): Boolean {
         val gate = gates[spellObj.id] ?: return false
-        if (player.vars[gate.varp()] >= gate.complete) return false
+        if (gate.progress(player) >= gate.complete) return false
         mes("You need to complete ${gate.quest} to cast this spell.") // Authored (not Wiki).
         return true
     }
+}
+
+internal object TeleportQuestVarBits : VarBitReferences() {
+    val rfd_awowogei = find("hundred_ilm_quest")
 }
 
 public object TeleportQuestVarps : VarpReferences() {

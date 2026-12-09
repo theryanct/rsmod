@@ -20,9 +20,8 @@ class TeleportQuestGateTest {
             val cases: List<Triple<ObjType, VarpType, Int>> =
                 listOf(
                     Triple(MagicUtilitySpells.trollheim_teleport, TeleportQuestVarps.eadgars_ruse, 110),
-                    Triple(MagicUtilitySpells.ardougne_teleport, TeleportQuestVarps.plague_city, 29),
-                    Triple(MagicUtilitySpells.watchtower_teleport, TeleportQuestVarps.watchtower, 13),
-                    Triple(MagicUtilitySpells.ape_atoll_teleport, TeleportQuestVarps.monkey_madness, 9),
+                    Triple(MagicUtilitySpells.ardougne_teleport, TeleportQuestVarps.plague_city, 30),
+                    Triple(MagicUtilitySpells.watchtower_teleport, TeleportQuestVarps.watchtower, 14),
                 )
             for ((spell, varp, complete) in cases) {
                 player.withProtectedAccess { assertTrue(teleportQuestLocked(spell)) { "$spell open before its quest" } }
@@ -31,6 +30,11 @@ class TeleportQuestGateTest {
                 VarPlayerIntMapSetter.set(player, varp, complete)
                 player.withProtectedAccess { assertFalse(teleportQuestLocked(spell)) { "$spell still locked after" } }
             }
+            // Ape Atoll (standard book) is Recipe for Disaster's: locked even after Monkey Madness I.
+            VarPlayerIntMapSetter.set(player, TeleportQuestVarps.monkey_madness, 9)
+            player.withProtectedAccess { assertTrue(teleportQuestLocked(MagicUtilitySpells.ape_atoll_teleport)) { "Ape Atoll open without RFD" } }
+            VarPlayerIntMapSetter.set(player, TeleportQuestVarBits.rfd_awowogei, TeleportQuestGate.RFD_AWOWOGEI_COMPLETE)
+            player.withProtectedAccess { assertFalse(teleportQuestLocked(MagicUtilitySpells.ape_atoll_teleport)) { "Ape Atoll locked after RFD" } }
             player.withProtectedAccess {
                 assertFalse(teleportQuestLocked(MagicUtilitySpells.varrock_teleport)) { "Varrock Teleport gated" }
             }
