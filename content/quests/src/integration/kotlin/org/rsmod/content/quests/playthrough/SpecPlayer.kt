@@ -6,6 +6,7 @@ import kotlin.reflect.KClass
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.spec.QuestSpec
 import org.rsmod.content.quests.framework.spec.QuestSpecs
 import org.rsmod.plugin.scripts.PluginScript
@@ -49,7 +50,25 @@ internal object SpecPlayer {
     }
 
     /** Static half (no game): plan, grants, drivers, registration. */
-    fun build(spec: QuestSpec, registered: Boolean): Built {
+    /**
+     * The menu labels to pick, in order, to reach [option] inside [section] of the Wiki transcript
+     * (a spec names only the option that carries the action; the menus above it come from the
+     * dialogue). Null when the transcript has no such option under that section.
+     */
+    fun optionPath(dialogue: QuestDialogue?, section: String?, option: String): List<String>? {
+        val nodes = section?.let { dialogue?.peek(it) } ?: return null
+        fun find(ns: List<QuestDialogue.Node>, trail: List<String>): List<String>? {
+            for (n in ns) {
+                val next = if (n is QuestDialogue.Node.Option) trail + n.label else trail
+                if (n is QuestDialogue.Node.Option && n.label == option) return next
+                find(n.children, next)?.let { return it }
+            }
+            return null
+        }
+        return find(nodes, emptyList())
+    }
+
+    fun build(spec: QuestSpec, registered: Boolean, dialogue: QuestDialogue? = null): Built {
         val rows = ArrayList<Row>()
         if (!registered) rows += Row("unregistered", "-", "-", "QuestDef '${spec.defName ?: spec.name}' is not in BuiltQuests.all")
         val path = SpecPlan.shortestPath(spec)
@@ -71,7 +90,16 @@ internal object SpecPlayer {
                 rows += Row("no_driver", label, edge.trigger.desc, "hook:${edge.hook} sets the state; no HookDriver registered")
             }
             when (val t = edge.trigger) {
-                is SpecPlan.Trigger.Talk -> builder.talk(t.npc, options = listOfNotNull(t.option))
+                is SpecPlan.Trigger.Talk -> {
+                    val opts =
+                        t.option?.let { o ->
+                            optionPath(dialogue, t.section, o)
+                                ?: listOf(o).also {
+                                    rows += Row("info", label, t.desc, "option '$o' not found under section '${t.section}' in the transcript; picking it directly")
+                                }
+                        }.orEmpty()
+                    builder.talk(t.npc, options = opts)
+                }
                 is SpecPlan.Trigger.Interact ->
                     if (t.npc != null && t.op != null) {
                         builder.npcOp(t.npc, t.op)
@@ -179,7 +207,8 @@ internal object SpecPlayer {
 internal fun GameTestState.playSpec(key: String, quest: QuestDef, vararg scripts: KClass<out PluginScript>): SpecPlayer.Report {
     val spec = QuestSpecs.load(key)
     val registered = BuiltQuests.all.any { it === quest || it.name == quest.name }
-    val built = SpecPlayer.build(spec, registered)
+    val dialogue = spec.dialogue.takeIf { it.isNotEmpty() }?.let { name -> scripts.firstNotNullOfOrNull { runCatching { QuestDialogue.load(it.java, name) }.getOrNull() } }
+    val built = SpecPlayer.build(spec, registered, dialogue)
     var failure: String? = null
     if (built.steps.isNotEmpty()) {
         val previous = PlaythroughMode.forceCollectAll
