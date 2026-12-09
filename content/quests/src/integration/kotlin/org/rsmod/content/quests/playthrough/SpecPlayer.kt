@@ -230,8 +230,9 @@ internal object SpecPlayer {
                 rows += Row("info", label, trig, "source spawn:$obj at ${src.at}")
             }
             src?.kind == "drop" -> {
-                builder.kill(src.target!!, at = coords(src.at!!))
-                builder.pickUp(obj, near = coords(src.at!!))
+                // Killed until the real drop table gives it (a 5/128 bead takes ~26 kills); never a
+                // placed stand-in (the runner's pickUp would otherwise place one: a hidden grant).
+                builder.killForDrop(src.target!!, obj, at = coords(src.at!!))
                 rows += Row("info", label, trig, "source drop:${src.target} at ${src.at}")
             }
             src?.kind == "locker" -> {

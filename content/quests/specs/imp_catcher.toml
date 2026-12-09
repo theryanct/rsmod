@@ -22,6 +22,14 @@ skills = []
 [items]
 beads = ["red_bead", "yellow_bead", "black_bead", "white_bead"]
 
+# Where SpecPlayer gets each bead (Wiki "Imp Catcher": kill imps for them; imp drop table, each 5/128).
+# The imp spawn south of Draynor Manor (world-spawns npcs.toml, 3073,3250,0), nearest the tower.
+[item_sources]
+red_bead = "drop:imp@3073,3250,0"
+yellow_bead = "drop:imp@3073,3250,0"
+black_bead = "drop:imp@3073,3250,0"
+white_bead = "drop:imp@3073,3250,0"
+
 # Journal step 2 once all four beads are carried (the value stays 1 until they are handed in).
 [[journal]]
 when = ["state=1", "carries_all:beads"]

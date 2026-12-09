@@ -553,6 +553,7 @@ class PlaythroughRunner(
                 is PlaythroughStep.HeldSubOp -> step.obj
                 is PlaythroughStep.PickUp -> step.obj
                 is PlaythroughStep.Kill -> step.npc
+                is PlaythroughStep.KillForDrop -> "${step.npc}>${step.obj}"
                 is PlaythroughStep.KillSpawned -> step.npc
                 is PlaythroughStep.NpcKilled -> step.npc
                 else -> ""
@@ -637,6 +638,7 @@ class PlaythroughRunner(
                     is PlaythroughStep.UseOnNpc -> npcSpawnTile(step.npc, step.at, step.scripted)
                     is PlaythroughStep.Interrupt -> npcSpawnTile(step.npc, step.at, step.scripted)
                     is PlaythroughStep.Kill -> npcSpawnTile(step.npc, step.at, step.scripted)
+                    is PlaythroughStep.KillForDrop -> npcSpawnTile(step.npc, step.at, false)
                     is PlaythroughStep.NpcKilled -> npcSpawnTile(step.npc, step.at, step.scripted)
                     is PlaythroughStep.LocOp -> step.from ?: step.near
                     is PlaythroughStep.UseOnLoc -> step.from ?: step.near
@@ -1383,6 +1385,7 @@ class PlaythroughRunner(
             is PlaythroughStep.HeldOp -> heldOp(step)
             is PlaythroughStep.HeldSubOp -> heldSubOp(step)
             is PlaythroughStep.Kill -> kill(step)
+            is PlaythroughStep.KillForDrop -> killForDrop(step)
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
@@ -2226,6 +2229,28 @@ class PlaythroughRunner(
         drive(step.options, step.expectDialogue, closeAt = step.closeAt) { "held op $op on ${step.obj}" }
     }
 
+    private fun killForDrop(step: PlaythroughStep.KillForDrop) {
+        val type = objType(step.obj)
+        for (kills in 1..step.maxKills) {
+            kill(PlaythroughStep.Kill(step.npc, step.at))
+            // The drop lands on the death tick or the next one.
+            repeat(DROP_SETTLE_TICKS) {
+                if (floorObj(type.id, step.at, step.radius)) {
+                    log("step $stepIndex", "${step.obj} dropped after $kills ${step.npc} kill(s)")
+                    pickUp(PlaythroughStep.PickUp(step.obj, step.at, step.radius, placeIfMissing = false))
+                    return
+                }
+                tick()
+            }
+        }
+        fail("no ${step.obj} from ${step.maxKills} ${step.npc} kills near ${step.at}")
+    }
+
+    private fun floorObj(id: Int, near: CoordGrid, radius: Int): Boolean =
+        zonesAround(near, radius).flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }.any {
+            it.type == id && it.coords.level == near.level && it.coords.chebyshevDistance(near) <= radius
+        }
+
     private fun kill(step: PlaythroughStep.Kill) {
         val npc = npcFor(step.npc, step.at, scripted = step.scripted)
         if (!step.harnessOnly) requireAttackOp(npc)
@@ -2720,6 +2745,7 @@ class PlaythroughRunner(
                 .flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }
                 .filter { it.type == type.id }
                 .minByOrNull { it.coords.chebyshevDistance(step.near) }
+        if (found == null && !step.placeIfMissing) fail("no ${step.obj} on the floor within ${step.radius} of ${step.near}")
         val obj =
             found
                 ?: run {
@@ -3874,6 +3900,7 @@ class PlaythroughRunner(
         /** The empty npc model OSRS uses for invisible stand-ins (tools/quest-check/npc_placeholder_models.py). */
         val PLACEHOLDER_MODELS = setOf(25362)
         const val KILL_TICKS = 50
+        const val DROP_SETTLE_TICKS = 2
         const val PAUSE_TICKS = 3
         const val TEST_OBSERVER = 1L
         const val PICKUP_DURATION = 500
