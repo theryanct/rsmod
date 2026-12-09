@@ -1393,7 +1393,7 @@ class PlaythroughRunner(
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.CastOnLoc -> castOnLoc(step)
             is PlaythroughStep.Server -> {
-                closeIdleModal()
+                if (!step.keepModal) closeIdleModal()
                 try {
                     step.action(player)
                 } catch (e: IllegalStateException) {
