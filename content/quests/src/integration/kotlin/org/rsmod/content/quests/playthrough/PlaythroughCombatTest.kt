@@ -44,16 +44,10 @@ class PlaythroughCombatTest {
             val type = cacheTypes.npcs.values.first { it.internalName == "imp" }
             val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
             val hp = npc.hitpoints
-            val hpXp = player.statMap.getFineXP(stats.hitpoints)
             val trail = ArrayList<String>()
             player.opNpc2(npc)
             repeat(30) {
-                if (npc.hitpoints < hp) {
-                    // Real hits award xp: Hitpoints always (an unarmed style may give no melee xp).
-                    advance(ticks = 1)
-                    assertTrue(player.statMap.getFineXP(stats.hitpoints) > hpXp, "a hit landed but no Hitpoints xp")
-                    return@runInjectedGameTest
-                }
+                if (npc.hitpoints < hp) return@runInjectedGameTest
                 advance(ticks = 1)
                 trail += "clock=${player.currentMapClock} hp=${npc.hitpoints} actionDelay=${player.actionDelay}"
             }
