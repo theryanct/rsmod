@@ -53,7 +53,7 @@ DEFAULT_BUILT = {
     "BUILT_PREDICATES": {"state", "started", "complete", "not_started", "carries", "carries_all", "carries_any", "carries_none"},
     "BUILT_ACTIONS": {"set_state", "take", "take_all", "give", "section", "complete", "mes"},
     "BUILT_MOODS": {"neutral", "happy", "sad", "angry", "confused", "shocked", "laugh"},
-    "BUILT_TABLES": {"schema_version", "quest", "requirements", "items", "journal", "talk", "rewards", "test"},
+    "BUILT_TABLES": {"schema_version", "quest", "requirements", "items", "journal", "talk", "rewards", "test", "item_sources", "specplayer"},
 }
 NPC_SUFFIXES = re.compile(r"(_(quest|post|pre|multinpc|multi|child|base|vis|visible|cutscene|follower|\d+))+$")
 
@@ -968,6 +968,20 @@ def lint_spec(path, repo, wiki, ctx):
                 sections_used.append((h[k], f"{w}.{k}"))
         for a in strs(h.get("then")):
             action(a, f"{w}.then")
+    # v5 (extension 3, 12-09) [specplayer] pins: reason required, value an int, never the quest's own state.
+    pins = (data.get("specplayer") or {}).get("pins") or {}
+    own = {q.get("varp"), q.get("varbit")} - {None}
+    for var, pin in pins.items():
+        w = f"[specplayer].pins.{var}"
+        if not isinstance(pin, dict) or not str(pin.get("reason") or "").strip():
+            L.err("pin", w, f"pin '{var}' needs a non-empty reason")
+        if not isinstance(pin, dict) or not isinstance(pin.get("value"), int):
+            L.err("pin", w, f"pin '{var}' needs value = <n>")
+        if var in own:
+            L.err("pin", w, f"pin '{var}' is the quest's own state: never pinnable")
+        else:
+            sym(("varbit", "varp"), var, w)
+
     # v5 (extension 12-09) [item_sources]: obj -> "shop:<npc>" | "drop:<npc>@x,z,l" | "spawn:x,z,l" | "locker:<loc>[/<op>]@x,z,l"
     # (SpecPlayer walks it; same grammar as QuestSpec.ItemSource.parse).
     for obj, src in (data.get("item_sources", {}) or {}).items():

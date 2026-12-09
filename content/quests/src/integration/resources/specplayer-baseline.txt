@@ -1,0 +1,1 @@
+# SpecPlayer known gaps (key<TAB>kind<TAB>edge), shrink-only. Seeded from the first play-all run.

@@ -50,7 +50,16 @@ public data class QuestSpec(
      * reported as a gap. The game never reads it.
      */
     val itemSources: Map<String, ItemSource> = emptyMap(),
+    /**
+     * v5 (extension 3, 12-09) `[specplayer] pins = { <var> = { value = N, reason = ".." } }`: a var
+     * SpecPlayer sets before the run that the quest's Kotlin also writes (a declared pin, not a
+     * stand_in gap). Every pin is a TSV `pin` row; new pins get checker rule-9 review. The quest's
+     * own state varp/varbit is never pinnable. SpecPlayer only; the game never reads it.
+     */
+    val pins: Map<String, Pin> = emptyMap(),
 ) {
+    public data class Pin(val value: Int, val reason: String)
+
     /**
      * `shop:<npc>`, `drop:<npc>@x,z,level` (kill it there, pick the drop up),
      * `spawn:x,z,level` (a ground spawn), `locker:<loc>@x,z,level` or `locker:<loc>/<op>@x,z,level`
@@ -217,7 +226,7 @@ public object QuestSpecs {
     private val BUILT_TABLES =
         setOf(
             "schema_version", "quest", "requirements", "items", "journal", "talk", "interact",
-            "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external", "item_sources",
+            "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external", "item_sources", "specplayer",
         )
 
     /** Keys per table the loader reads; any other key there is not built yet. */
@@ -231,6 +240,7 @@ public object QuestSpecs {
             "rewards" to setOf("lines", "xp", "items", "choice"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
+            "specplayer" to setOf("pins"),
         )
 
     @Synchronized
@@ -356,7 +366,18 @@ public object QuestSpecs {
                 defName = quest["def_name"] as? String,
                 hookStates = quest.table("hook_states").mapValues { (_, v) -> v.asStrings() },
                 itemSources = data.table("item_sources").mapValues { (obj, v) -> QuestSpec.ItemSource.parse(obj, v.toString()) },
+                pins =
+                    data.table("specplayer").table("pins").mapValues { (v, p) ->
+                        @Suppress("UNCHECKED_CAST")
+                        val m = p as? Map<String, Any?> ?: emptyMap()
+                        QuestSpec.Pin((m["value"] as? Number)?.toInt() ?: -1, (m["reason"] as? String).orEmpty())
+                    },
             )
+        for ((v, pin) in spec.pins) {
+            if (pin.reason.isBlank()) errors += "[specplayer] pin '$v' needs a reason"
+            if (pin.value < 0) errors += "[specplayer] pin '$v' needs value = <n>"
+            if (v == spec.varp || v == spec.varbit) errors += "[specplayer] pin '$v' is the quest's own state: never pinnable"
+        }
         if (spec.key != key) errors += "[quest] key '${spec.key}' does not match the file name"
         if ((spec.varp == null) == (spec.varbit == null)) errors += "[quest] needs exactly one of varp / varbit"
         errors += validateExpressions(spec)
