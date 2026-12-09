@@ -8,7 +8,9 @@ import org.rsmod.content.other.multicannon.Multicannon
 import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 import org.rsmod.content.skills.herblore.Herblore
+import org.rsmod.content.skills.runecraft.EssenceMine
 import org.rsmod.content.skills.runecraft.Runecraft
+import org.rsmod.content.minigames.troublebrewing.TroubleBrewingScript
 import org.rsmod.map.CoordGrid
 
 /**
@@ -67,7 +69,32 @@ class QuestUnlockRefusalTest {
             }
         )
 
+    /** TroubleBrewingScript.playGame(): Honest Jimmy's Join-Team needs Cabin Fever. */
+    @Test
+    fun GameTestState.`trouble brewing refuses before cabin fever`() =
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class, TroubleBrewingScript::class) {
+                npcOp("honest_jimmy", "Join-Team", at = HONEST_JIMMY, expectDialogue = false)
+                expectMessage("You need to complete Cabin Fever to play Trouble Brewing.")
+            }
+        )
+
+    /** EssenceMine.teleportToEssenceMine(): Aubury's Teleport needs Rune Mysteries; the player stays. */
+    @Test
+    fun GameTestState.`aubury's essence teleport refuses before rune mysteries`() =
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class, EssenceMine::class) {
+                npcOp("aubury", "Teleport", at = AUBURY, expectDialogue = false)
+                expectMessage("You need to complete Rune Mysteries to do that.")
+                server("not teleported") { p -> check(p.coords.chebyshevDistance(AUBURY) < 16) { "teleported to ${p.coords} before Rune Mysteries" } }
+            }
+        )
+
     private companion object {
+        /** world-spawns npcs_members_resolved.toml (Wiki map pin 3812,3021). */
+        val HONEST_JIMMY = CoordGrid(3812, 3021, 0)
+        /** Aubury's rune shop, Varrock (Wiki). */
+        val AUBURY = CoordGrid(3253, 3401, 0)
         /** The air altar ruins south of Falador (Wiki: Air Altar). */
         val AIR_RUINS = CoordGrid(2985, 3292, 0)
         /** The cosmic altar ruins in Zanaris (Wiki: Cosmic Altar). */
