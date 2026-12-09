@@ -3361,6 +3361,9 @@ death_sound = 471
 [[config]]
 npc = 'goblin_green_soldier_2'
 examine = 'An ugly goblin... bleurgh!'
+attack_anim = 6184
+defend_anim = 6183
+death_anim = 6182
 
 [[config]]
 npc = 'goblin_green_soldier_3'

@@ -81,6 +81,7 @@ constructor(
     private val spawns: TempSpawns,
 ) : PluginScript() {
     /** Snipers killed in the H.A.M. ambush, per player (owner key), until the stage moves on. */
+    // transient: logout despawns the snipers; the next login at stage 6 respawns both (a relog redoes the fight).
     private val snipersKilled = ConcurrentHashMap<Long, MutableSet<String>>()
 
     private val dialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "ham") }
