@@ -1171,6 +1171,9 @@ constructor(
                 runQuestSection(null, dialogue, "Talking to Juna before collecting the tears", hooks, speakers = junaSpeaker)
                 // The section ends on "Are you ready?" and a bare "above": her Yes/No menu.
                 val yes = choice2("Yes.", true, "No.", false)
+                // choice2 answers her menu itself, so the "Yes." option hook never runs: without this a
+                // second talk never started the run (diag/skilling-dttd-tears: run=false at the wall).
+                ready = yes
                 runQuestBranch(null, dialogue, "Talking to Juna about Zanik's fate", if (yes) "Yes." else "No.", hooks, junaSpeaker)
             }
             if (ready && handsFree && state == JUNA_TEARS) tears.startQuestRun(this, TEARS_GOAL) { reviveZanik() }
