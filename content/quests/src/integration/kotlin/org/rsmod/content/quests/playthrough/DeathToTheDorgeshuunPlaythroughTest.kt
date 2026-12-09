@@ -301,7 +301,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
     /**
      * Wiki rewards gate: Dorgesh-Kaan's door and the water wheel tunnel (Mistag's Watermill) stay
      * shut until the quest is done, then open. Before, Mistag shows his 2-op form (no Watermill:
-     * `lost_tribe_quest` 11); the quest's end moves Lost Tribe to 12 (here via the login sync).
+     * `lost_tribe_quest` 11); the quest's end moves Lost Tribe to 12 (the main playthrough checks that; set here).
      */
     @Test
     fun GameTestState.`dorgesh-kaan door and the water wheel tunnel open only with the quest`() =
@@ -315,8 +315,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectVarbit("lost_tribe_quest", 11)
                 // After: the door lets you into the city and Mistag shows the way to the tunnel.
                 forceState(DeathToTheDorgeshuun.COMPLETE)
-                relog()
-                expectVarbit("lost_tribe_quest", 12)
+                setVarbit("lost_tribe_quest", 12)
                 npcOp("lost_tribe_mistag", "Watermill", at = MISTAG, expectDialogue = false)
                 expectNear(DeathToTheDorgeshuun.WATERMILL_TUNNEL, 2)
                 standAt(CITY_DOOR.translate(0, 1), teleport = true)
