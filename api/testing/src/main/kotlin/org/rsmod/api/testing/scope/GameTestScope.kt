@@ -21,6 +21,7 @@ import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Assertions
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.account.character.CharacterModule
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.db.Database
 import org.rsmod.api.db.DatabaseConnection
@@ -43,6 +44,7 @@ import org.rsmod.api.npc.hit.processor.StandardNpcHitProcessor
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.player.hit.processor.DamageOnlyPlayerHitProcessor
 import org.rsmod.api.player.hit.processor.InstantPlayerHitProcessor
 import org.rsmod.api.player.interact.LocInteractions
@@ -218,6 +220,7 @@ constructor(
     private val npcHitModifier: NpcHitModifier,
     private val regionRegistry: RegionRegistry,
     private val regionRepo: RegionRepository,
+    private val locTInteractions: LocTInteractions,
     /** The real save/load pipelines over a temp-file SQLite db; see [relog]. */
     public val characterDatabase: TestCharacterDatabase,
 ) {
@@ -461,6 +464,15 @@ constructor(
     public fun Player.opLoc5(loc: BoundLocInfo, controlKey: Boolean = false) {
         val message = OpLoc(loc.id, loc.x, loc.z, controlKey, op = 5, subop = 0)
         captureClient.queue(opLocHandler, message)
+    }
+
+    /**
+     * Uses the held obj in [invSlot] on [loc] (the inventory "Use" then a click on the loc), through
+     * the same [LocTInteractions] path the client's OpLocT takes: walk-to then the onOpLocU script.
+     */
+    public fun Player.useOnLoc(loc: BoundLocInfo, invSlot: Int) {
+        val held = checkNotNull(inv[invSlot]) { "no obj in inv slot $invSlot to use on $loc" }
+        locTInteractions.interact(this, loc, locTypes[loc], objTypes[held], components.inv_items, invSlot)
     }
 
     public fun Player.opObj3(obj: Obj, controlKey: Boolean = false) {
