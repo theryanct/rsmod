@@ -188,21 +188,24 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 hop(BY_GUARD_2, NEAR_GUARD_4)
                 idle(2)
                 expectNpc("dttd_zanik_follower_ham", near = NEAR_GUARD_4, radius = 8)
+                // The follower herself (npcOpFrom: the closest live one). A plain talk has no world spawn to use, so
+                // the runner staged a copy at its Lumbridge staging tile and jumped you there; the tour check then
+                // sent the real Zanik home (diag 474dc4a51). Runner usage, not a game bug.
                 // Step 202 (CI 48241443779): Zanik offered her disguise menu, so the state or the place was off.
                 // Collect-all records which: still in the storeroom state, guards 2/3 still down (a catch resets
                 // them), and still by the east corridor.
                 expectState(DeathToTheDorgeshuun.STOREROOM)
                 expectVarbit("dttd_guard_2_dead", 1)
                 expectNear(NEAR_GUARD_4, 1)
-                talk("dttd_zanik_follower_ham", options = listOf("Wait here."))
+                npcOpFrom("dttd_zanik_follower_ham", "Talk-to", dx = 1, dz = 0, options = listOf("Wait here."), expectDialogue = true)
                 standAt(LURE_4_A, teleport = true)
                 standAt(LURE_4_B, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_guard_4_dead", 1)
-                talk("dttd_zanik_follower_ham", options = listOf("Okay."))
+                npcOpFrom("dttd_zanik_follower_ham", "Talk-to", dx = 1, dz = 0, options = listOf("Okay."), expectDialogue = true)
                 // The final guard: Zanik waits in the north-east, you come at him from the west.
                 hop(LURE_4_B, NE_SPOT)
                 idle(2)
-                talk("dttd_zanik_follower_ham", options = listOf("Wait here."))
+                npcOpFrom("dttd_zanik_follower_ham", "Talk-to", dx = 1, dz = 0, options = listOf("Wait here."), expectDialogue = true)
                 hop(NE_SPOT, CORRIDOR_EAST)
                 hop(CORRIDOR_EAST, CORRIDOR_WEST)
                 standAt(WEST_APPROACH, teleport = true, expectDialogue = true)
