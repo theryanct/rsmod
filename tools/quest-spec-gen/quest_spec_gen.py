@@ -717,6 +717,16 @@ def analyse(name, args, repo, flags):
                         flags.append(f"talk {n}: condition with no predicate: \"{r[2]}\" (section {t})")
                 elif r[1] == "option" and last_select and re.search(r"start (the )?.*quest\?", last_select, re.I) and r[2].lower().startswith("yes"):
                     opts[r[2]] = [f"set_state:{started}"]
+        # No "Start the quest?" select (Cabin Fever: "will ye stand by yer word?"): the start section's
+        # last "Yes..." option is the commitment that starts the quest.
+        if n == start_npc and not opts:
+            st_rule = next((r for r in rules if r["when"] == ["state=0"]), None)
+            if st_rule:
+                s = next(x for x in secs if x["title"] == st_rule["section"])
+                yes = [r[2] for r in s["rows"] if r[1] == "option" and r[2].lower().startswith("yes")]
+                if yes:
+                    opts[yes[-1]] = [f"set_state:{started}"]
+                    flags.append(f"talk {n}: no 'Start the quest?' select; start option guessed = \"{yes[-1]}\"")
         groups.append({"npc": n, "syms": e["syms"], "rules": rules, "conditions": conds, "options": opts,
                        "use_items": set_name if set_name and any(any("carries" in w for w in r["when"]) for r in rules) else None})
         if not rules:
@@ -830,7 +840,10 @@ def pin_journal(d, repo, flags, minimum=0.25):
         score = []
         for _, new in steps:
             jt = _jtokens(" ".join(new))
-            score.append([len(jt & qtok[v]) / len(jt) if jt else 0.0 for v in values])
+            # Coverage of the journal step + precision against the Quest Helper value (equal weight:
+            # a later value's text often contains the earlier one's, Cabin Fever 30 ⊃ 10).
+            score.append([(len(jt & qtok[v]) / len(jt) + len(jt & qtok[v]) / max(1, len(qtok[v]))) if jt else 0.0
+                          for v in values])
         n, m = len(steps), len(values)
         best = [[0.0] * m for _ in range(n)]
         back = [[0] * m for _ in range(n)]
@@ -848,9 +861,18 @@ def pin_journal(d, repo, flags, minimum=0.25):
             chosen[i] = j
             j = back[i][j]
         weak = []
+        # Existing pins that leave the start stage uncovered (Cabin Fever: first 15 steps all 30, start = 10)
+        # are re-pinned from the match too; a person reviews (world owns the repo journal).
+        started = next((v for v in d.get("qh_values", []) if v > 0), values[0])
+        pins = [lines[r].split("\t")[2] for r, _ in steps]
+        nums = [int(p) for p in pins if p.isdigit()]
+        repin = bool(nums) and started not in nums and started < min(nums)
+        if repin:
+            flags.append(f"journal: repo pins leave start stage {started} with no step (lowest pin {min(nums)}); "
+                         f"re-pinned all steps from Quest Helper text (world reviews the repo journal)")
         for i, (rowi, _) in enumerate(steps):
             parts = lines[rowi].split("\t")
-            if parts[2] in ("-", ""):
+            if parts[2] in ("-", "") or repin:
                 parts[2] = str(values[chosen[i]])
                 lines[rowi] = "\t".join(parts)
                 if score[i][chosen[i]] < minimum:
