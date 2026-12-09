@@ -125,6 +125,13 @@ constructor(
                     FtNpcs.borrokar to "Borrokar",
                     FtNpcs.lanzig to "Lanzig",
                     FtNpcs.lensa to "Lensa",
+                    FtNpcs.bjorn to "Bjorn",
+                    FtNpcs.eldgrim to "Eldgrim",
+                    FtNpcs.inga to "Inga",
+                    FtNpcs.jennella to "Jennella",
+                    FtNpcs.sassilik to "Sassilik",
+                    FtNpcs.freygerd to "Freygerd",
+                    FtNpcs.reeso to "Reeso",
                 )) {
                 register(npcTypes, npc, FREMENNIK_TRIALS, wants = { player.ftStarted }) {
                     runQuestSection(it, ft.dialogue, section)
