@@ -72,6 +72,7 @@ constructor(
     }
 
     private fun ProtectedAccess.doseMix(mix: HerbloreData.DoseMix, index: Int) {
+        if (!with(HerbloreQuestGate) { passesQuestGate() }) return
         val zogreDone = player.vars[HerbloreVarBits.zogre] >= ZOGRE_COMPLETE
         if (mix.zogre && player.isFeatureOn(Feature.QuestGates) && !zogreDone) {
             mes("You need to complete Zogre Flesh Eaters to make this.") // Authored (not Wiki).
@@ -98,6 +99,7 @@ constructor(
     }
 
     private fun ProtectedAccess.antiVenom(doses: Int, antidote: ObjType, product: ObjType) {
+        if (!with(HerbloreQuestGate) { passesQuestGate() }) return
         if (player.herbloreLvl < ANTI_VENOM_LEVEL) {
             mes("You need a Herblore level of $ANTI_VENOM_LEVEL to make an anti-venom potion.")
             return
@@ -121,6 +123,7 @@ constructor(
     private fun inHorseshoeMine(c: CoordGrid): Boolean = c.level == 0 && c.x in 2731..2736 && c.z in 3222..3227
 
     private fun ProtectedAccess.antiVenomPlus(herb: ObjType) {
+        if (!with(HerbloreQuestGate) { passesQuestGate() }) return
         if (player.herbloreLvl < ANTI_VENOM_PLUS_LEVEL) {
             mes("You need a Herblore level of $ANTI_VENOM_PLUS_LEVEL to make an anti-venom+ potion.")
             return
@@ -134,6 +137,7 @@ constructor(
     }
 
     private fun ProtectedAccess.extendedAntiVenom(doses: Int, plus: ObjType, product: ObjType) {
+        if (!with(HerbloreQuestGate) { passesQuestGate() }) return
         if (player.herbloreLvl < ANTI_VENOM_PLUS_LEVEL) {
             mes("You need a Herblore level of $ANTI_VENOM_PLUS_LEVEL to make an extended anti-venom+.")
             return
@@ -151,6 +155,7 @@ constructor(
     }
 
     private fun ProtectedAccess.superCombat(herb: ObjType) {
+        if (!with(HerbloreQuestGate) { passesQuestGate() }) return
         if (player.herbloreLvl < SUPER_COMBAT_LEVEL) {
             mes("You need a Herblore level of $SUPER_COMBAT_LEVEL to make a super combat potion.")
             return
@@ -173,6 +178,7 @@ constructor(
     }
 
     private fun ProtectedAccess.stamina(doses: Int, energy: ObjType, product: ObjType) {
+        if (!with(HerbloreQuestGate) { passesQuestGate() }) return
         if (player.herbloreLvl < STAMINA_LEVEL) {
             mes("You need a Herblore level of $STAMINA_LEVEL to make a stamina potion.")
             return
