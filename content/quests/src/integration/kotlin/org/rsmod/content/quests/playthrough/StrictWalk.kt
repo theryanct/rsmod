@@ -184,6 +184,10 @@ internal class StrictWalker(
      * stood on, or the nearest walkable tile within [NEAR] of the target when none reaches it (a
      * counter: the step's click then decides, as the engine's interaction route does live).
      */
+    private val diag = ArrayList<String>()
+    private val diagGated = HashSet<String>()
+    private fun diagDump(): String = "\n" + diag.takeLast(30).joinToString("\n")
+
     fun walkTo(goal: StrictGoal, transports: Boolean = true) {
         loadAround(goal.target, CORRIDOR)
         val start = player.coords
@@ -201,6 +205,8 @@ internal class StrictWalker(
                 fail("[WALK_BUDGET] walk to ${goal.desc} from $start over $WALK_TICK_BUDGET ticks (at $here)")
             }
             val route = plan(here, goal, transports)
+            diag += "DIAG plan from $here to ${goal.desc} transports=$transports: " +
+                (route?.let { r -> "tiles=${r.tiles.size} approx=${r.approx} end=${r.tiles.lastOrNull()} edges=" + r.edges.values.joinToString(";") { it.desc } } ?: "null")
             if (route != null) {
                 loadCorridor(route.tiles)
                 when (follow(route)) {
@@ -212,25 +218,25 @@ internal class StrictWalker(
                         }
                         if (++replans > MAX_REPLANS) {
                             if (declaredTeleport(start, goal)) return
-                            fail("[NO_ROUTE] no route from $start to ${goal.desc}: walk stuck at ${player.coords}")
+                            fail("[NO_ROUTE] no route from $start to ${goal.desc}: walk stuck at ${player.coords}" + diagDump())
                         }
                     }
                     Outcome.Stuck ->
                         if (++replans > MAX_REPLANS) {
                             if (declaredTeleport(start, goal)) return
-                            fail("[NO_ROUTE] no route from $start to ${goal.desc}: walk stuck at ${player.coords}")
+                            fail("[NO_ROUTE] no route from $start to ${goal.desc}: walk stuck at ${player.coords}" + diagDump())
                         }
                     Outcome.Moved ->
                         if (++hops > MAX_GRAPH_HOPS) {
                             if (declaredTeleport(start, goal)) return
-                            fail("[NO_ROUTE] no route from $start to ${goal.desc}: over $MAX_GRAPH_HOPS transports (at ${player.coords})")
+                            fail("[NO_ROUTE] no route from $start to ${goal.desc}: over $MAX_GRAPH_HOPS transports (at ${player.coords})" + diagDump())
                         }
                 }
                 continue
             }
             if (!transports || transportTries++ >= MAX_TRANSPORTS || !transportHop(goal, tried)) {
                 if (transports && declaredTeleport(start, goal)) return
-                fail("[NO_ROUTE] no route from $start to ${goal.desc} (at ${player.coords}, ${transportsUsed} transport(s) used)")
+                fail("[NO_ROUTE] no route from $start to ${goal.desc} (at ${player.coords}, ${transportsUsed} transport(s) used)" + diagDump())
             }
         }
     }
@@ -397,7 +403,10 @@ internal class StrictWalker(
         if (edge is TeleportEdge && edge.quest != null) {
             val (name, value) = edge.quest
             val varp = deps.varpTypes[PlaythroughNames.varp(name)] ?: return false
-            if (player.vars[varp] < value) return false
+            if (player.vars[varp] < value) {
+                if (diagGated.add(edge.desc)) diag += "DIAG gated teleport skipped: ${edge.desc} ($name < $value)"
+                return false
+            }
         }
         if (edge is TransportEdge.Loc) {
             for ((level, skill) in edge.skills) {
@@ -666,6 +675,7 @@ internal class StrictWalker(
                 candidates += Transport(loc, index + 1, label, dir, score)
             }
         }
+        diag += "DIAG transportHop at $here reach=${reach.size} candidates=" + candidates.sortedBy { it.score }.take(6).joinToString(";") { "${scope.locTypes.types[it.loc.id]?.internalName}@${it.loc.coords} '${it.label}' s=${it.score}" }
         val best = candidates.minByOrNull { it.score } ?: return false
         tried += locKey(best.loc)
         val type = scope.locTypes.types[best.loc.id]!!
