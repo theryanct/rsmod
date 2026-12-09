@@ -158,6 +158,8 @@ constructor(
             onOpNpcU(IlhNpcs.embalmer, handIn) { talkEmbalmer(it.npc) }
         }
         bindTalk(IlhNpcs.carpenter) { talkCarpenter(it) }
+        // Siamun, Sophanem's linen trader (Wiki transcript "Talking to Siamun").
+        bindTalk(IlhNpcs.siamun) { talk(it, "Talking to Siamun") }
         onOpNpcU(IlhNpcs.carpenter, IlhObjs.willow_logs) { talkCarpenter(it.npc) }
         bindTalk(IlhNpcs.raetul) { talkRaetul(it) }
 
@@ -936,6 +938,7 @@ constructor(
 
 internal object IlhNpcs : NpcReferences() {
     val wanderer = find("ics_little_multi_wanderer")
+    val siamun = find("ics_little_linen2_nospots")
     val wanderer_vis = find("ics_little_redheadlady")
     val high_priest_town = find("ics_little_hipriest_town")
     val high_priest_vis = find("ics_little_hipriest_vis")
