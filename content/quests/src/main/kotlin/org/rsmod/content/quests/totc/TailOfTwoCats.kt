@@ -5,11 +5,18 @@ import kotlin.math.atan2
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onIfModalButton
+import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.other.pets.PetHooks
 import org.rsmod.content.quests.framework.QuestDef
@@ -28,6 +35,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -71,7 +79,11 @@ constructor(
         onHeldOpLabel(objTypes, TotcObjs.amulet_e, "Open") { openLocator() }
         onIfModalButton(TotcComponents.l_whisker) { turnNose(-1) }
         onIfModalButton(TotcComponents.r_whisker) { turnNose(1) }
-        onPlayerLogin { if (bobSearch(player.questState(TOTC)) != null) spawnBob(player) }
+        onPlayerLogin {
+            if (bobSearch(player.questState(TOTC)) != null) spawnBob(player)
+            if (player.vars[TotcVarBits.tidy_garden] in PLANTED until GROWN) player.timer(TotcTimers.potatoes, growTicks(player))
+        }
+        chores()
     }
 
     private val ProtectedAccess.state: Int
@@ -130,6 +142,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Starting out", hooks, speakers())
             }
             STARTED, HILD_TOLD -> runQuestSection(npc, dialogue, "Talking to Unferth again", SimpleQuestHooks(), speakers())
+            CHORES -> runQuestSection(npc, dialogue, "Unferth's chores", catspeakHooks(npc = npc), speakers())
             else -> Unit
         }
     }
@@ -259,8 +272,136 @@ constructor(
     private fun ProtectedAccess.giveChores() {
         if (state != LINEAGE_TOLD) return
         if (TotcObjs.chores !in inv) invAdd(inv, TotcObjs.chores, 1)
+        // The house as Bob leaves it: long hair, an unmade bed, a cold fire, empty dishes, weeds.
         VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_human, HAIR_LONG)
+        VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_house, 0)
+        VarPlayerIntMapSetter.set(player, TotcVarBits.warm_human, 0)
+        VarPlayerIntMapSetter.set(player, TotcVarBits.feed_human, TABLE_EMPTY)
+        VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_garden, 0)
         setState(CHORES)
+    }
+
+    /* The chores (40 -> 45): Wiki "Doing the chores"; the varbit values are Quest Helper's. */
+
+    private fun ScriptContext.chores() {
+        onOpLoc1(TotcLocs.bed_unmade) {
+            if (state != CHORES) {
+                runQuestSection(null, dialogue, "Tidying the house", SimpleQuestHooks(defaultCondition = { true }), speakers())
+                return@onOpLoc1
+            }
+            anim(TotcSeqs.make_bed)
+            delay(2)
+            VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_house, 1)
+            choreDone()
+        }
+        for (log in TotcObjs.logs) {
+            onOpLocU(TotcLocs.fireplace_out, log) {
+                if (state != CHORES) return@onOpLocU mes("Nothing interesting happens.")
+                invDel(inv, log, 1)
+                VarPlayerIntMapSetter.set(player, TotcVarBits.warm_human, 1)
+            }
+        }
+        onOpLocU(TotcLocs.fireplace_wood, TotcObjs.tinderbox) {
+            anim(TotcSeqs.light_fire)
+            delay(3)
+            VarPlayerIntMapSetter.set(player, TotcVarBits.warm_human, 2)
+            choreDone()
+        }
+        // Cake and milk, in either order: 1 empty -> 2 milk / 3 cake -> 4 both.
+        onOpLocU(TotcLocs.table_empty, TotcObjs.chocolate_cake) { serve(cake = true) }
+        onOpLocU(TotcLocs.table_milk, TotcObjs.chocolate_cake) { serve(cake = true) }
+        onOpLocU(TotcLocs.table_empty, TotcObjs.bucket_milk) { serve(cake = false) }
+        onOpLocU(TotcLocs.table_cake, TotcObjs.bucket_milk) { serve(cake = false) }
+        for ((loc, text) in TABLE_TEXT) onOpLoc1(loc()) { mesbox(text) }
+        onOpLoc1(TotcLocs.bookcase) { searchBookcase() }
+        onOpNpcU(TotcNpcs.unferth, TotcObjs.shears) { shear(it.npc) }
+        for (weeds in TotcLocs.weeds) onOpLocU(weeds, TotcObjs.rake) { rake() }
+        onOpLocU(TotcLocs.patch_weeded, TotcObjs.potato_seed) { plant() }
+        onPlayerTimer(TotcTimers.potatoes) { grow() }
+    }
+
+    private fun ProtectedAccess.serve(cake: Boolean) {
+        if (state != CHORES) return mes("Nothing interesting happens.")
+        val table = player.vars[TotcVarBits.feed_human]
+        if (cake) {
+            invDel(inv, TotcObjs.chocolate_cake, 1)
+            VarPlayerIntMapSetter.set(player, TotcVarBits.feed_human, if (table == TABLE_MILK) TABLE_BOTH else TABLE_CAKE)
+        } else {
+            invDel(inv, TotcObjs.bucket_milk, 1)
+            invAdd(inv, TotcObjs.bucket_empty, 1)
+            VarPlayerIntMapSetter.set(player, TotcVarBits.feed_human, if (table == TABLE_CAKE) TABLE_BOTH else TABLE_MILK)
+        }
+        choreDone()
+    }
+
+    private suspend fun ProtectedAccess.searchBookcase() {
+        when {
+            TotcObjs.recipe in inv -> mesbox("You find nothing of interest.")
+            inv.freeSpace() == 0 -> mesbox("You have found a recipe but do not have the space in your inventory for it.")
+            else -> {
+                invAdd(inv, TotcObjs.recipe, 1)
+                mesbox("You have found a recipe.")
+            }
+        }
+    }
+
+    /** Wiki: "You will continue this animation until he becomes bald": 4 long -> 8 bald. */
+    private suspend fun ProtectedAccess.shear(npc: Npc) {
+        if (state != CHORES || player.vars[TotcVarBits.tidy_human] !in HAIR_LONG until BALD) {
+            return mes("Nothing interesting happens.")
+        }
+        faceEntitySquare(npc)
+        while (player.vars[TotcVarBits.tidy_human] < BALD) {
+            anim(TotcSeqs.shear)
+            delay(SHEAR_TICKS)
+            VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_human, player.vars[TotcVarBits.tidy_human] + 1)
+        }
+        choreDone()
+    }
+
+    /** One rake per weed stage (0 -> 3), a weeds each, as on a farming patch. */
+    private suspend fun ProtectedAccess.rake() {
+        if (state != CHORES) return mes("Nothing interesting happens.")
+        while (player.vars[TotcVarBits.tidy_garden] < WEEDED) {
+            anim(TotcSeqs.rake)
+            delay(RAKE_TICKS)
+            VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_garden, player.vars[TotcVarBits.tidy_garden] + 1)
+            invAdd(inv, TotcObjs.weeds, 1, strict = false)
+        }
+    }
+
+    private suspend fun ProtectedAccess.plant() {
+        if (state != CHORES) return mes("Nothing interesting happens.")
+        if (TotcObjs.dibber !in inv) return mes("You need a seed dibber to plant seeds.")
+        if (invTotal(inv, TotcObjs.potato_seed) < POTATO_SEEDS) return mes("You need 4 potato seeds to plant this patch.")
+        anim(TotcSeqs.dibber)
+        delay(3)
+        invDel(inv, TotcObjs.potato_seed, POTATO_SEEDS)
+        VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_garden, PLANTED)
+        player.timer(TotcTimers.potatoes, growTicks(player))
+    }
+
+    private suspend fun ProtectedAccess.grow() {
+        val stage = player.vars[TotcVarBits.tidy_garden]
+        if (stage !in PLANTED until GROWN) return player.clearTimer(TotcTimers.potatoes)
+        VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_garden, stage + 1)
+        if (stage + 1 < GROWN) return
+        player.clearTimer(TotcTimers.potatoes)
+        // Wiki: "Your cat will notify you once it is done, assuming you completed the other chores".
+        if (otherChoresDone()) runQuestSection(null, dialogue, "Tending the garden", SimpleQuestHooks(defaultCondition = { true }), speakers())
+        choreDone()
+    }
+
+    private fun ProtectedAccess.otherChoresDone(): Boolean =
+        player.vars[TotcVarBits.tidy_house] == 1 &&
+            player.vars[TotcVarBits.warm_human] == 2 &&
+            player.vars[TotcVarBits.feed_human] == TABLE_BOTH &&
+            player.vars[TotcVarBits.tidy_human] == BALD
+
+    private suspend fun ProtectedAccess.choreDone() {
+        if (state != CHORES || !otherChoresDone() || player.vars[TotcVarBits.tidy_garden] != GROWN) return
+        setState(CHORES_DONE)
+        runQuestSection(null, dialogue, "After finishing the chores", SimpleQuestHooks(), speakers())
     }
 
     private fun spawnBob(player: Player) {
@@ -307,6 +448,31 @@ constructor(
         const val RELDO_DONE = 30
         const val LINEAGE_TOLD = 35
         const val CHORES = 40
+        const val CHORES_DONE = 45
+        const val BALD = 8
+        const val TABLE_EMPTY = 1
+        const val TABLE_MILK = 2
+        const val TABLE_CAKE = 3
+        const val TABLE_BOTH = 4
+        const val WEEDED = 3
+        const val PLANTED = 4
+        const val GROWN = 8
+        private const val POTATO_SEEDS = 4
+        private const val SHEAR_TICKS = 3
+        private const val RAKE_TICKS = 4
+
+        /** Wiki: 15-35 minutes for 4 stages; drawn per stage from the account id (no saved state). */
+        fun growTicks(player: Player): Int = 375 + Math.floorMod(player.userId.toInt() * 31, 501)
+
+        private val TABLE_TEXT: List<Pair<() -> org.rsmod.game.type.loc.LocType, String>> =
+            listOf(
+                { TotcLocs.table_bare } to "The table is bare.",
+                { TotcLocs.table_empty } to "The table has an empty cake stand and empty milk glass on it.",
+                { TotcLocs.table_cake } to "The table has a chocolate cake and empty milk glass on it.",
+                { TotcLocs.table_cake_milk } to "The table has a chocolate cake and full milk glass on it.",
+                // Not on the Wiki (the transcript lists the other four); same pattern.
+                { TotcLocs.table_milk } to "The table has an empty cake stand and full milk glass on it.",
+            )
         /** `twocats_chores_tidyhuman` 4: the long-haired Unferth (shears take him to 8, bald). */
         const val HAIR_LONG = 4
         val UNFERTH_HOUSE = CoordGrid(2919, 3557, 0)
@@ -385,12 +551,28 @@ internal object TotcObjs : ObjReferences() {
     val amulet_e = find("twocats_amuletofcatspeak")
     val death_rune = find("deathrune")
     val chores = find("twocats_chores")
+    val recipe = find("twocats_recipe")
+    val logs: List<ObjType> =
+        listOf(find("logs"), find("oak_logs"), find("willow_logs"), find("maple_logs"), find("yew_logs"), find("magic_logs"))
+    val tinderbox = find("tinderbox")
+    val chocolate_cake = find("chocolate_cake")
+    val bucket_milk = find("bucket_milk")
+    val bucket_empty = find("bucket_empty")
+    val shears = find("shears")
+    val rake = find("rake")
+    val dibber = find("dibber")
+    val potato_seed = find("potato_seed")
+    val weeds = find("weeds")
 }
 
 internal object TotcVarBits : VarBitReferences() {
     val main = find("twocats_quest")
     val locator = find("twocats_locator_direction")
     val tidy_human = find("twocats_chores_tidyhuman")
+    val tidy_house = find("twocats_chores_tidyhouse")
+    val warm_human = find("twocats_chores_warmhuman")
+    val feed_human = find("twocats_chores_feedhuman")
+    val tidy_garden = find("twocats_chores_tidygarden")
 }
 
 internal object TotcInterfaces : InterfaceReferences() {
@@ -403,4 +585,32 @@ internal object TotcComponents : ComponentReferences() {
     val l_eye = find("bob_locator_amulet:bob_locator_l_eye")
     val r_eye = find("bob_locator_amulet:bob_locator_r_eye")
     val mouth = find("bob_locator_amulet:bob_locator_mouth")
+}
+
+/** The chore locs by their visible variant (loc ops key on it). */
+internal object TotcLocs : LocReferences() {
+    val bed_unmade = find("twocats_bed_unmade")
+    val fireplace_out = find("twocats_fireplace_gone_out")
+    val fireplace_wood = find("twocats_fireplace_got_wood")
+    val table_bare = find("twocats_table_bare")
+    val table_empty = find("twocats_table_empty")
+    val table_milk = find("twocats_table_milk")
+    val table_cake = find("twocats_table_cake")
+    val table_cake_milk = find("twocats_table_cake_milk")
+    val weeds = listOf(find("twocats_patch_weed3"), find("twocats_patch_weed2"), find("twocats_patch_weed1"))
+    val patch_weeded = find("twocats_patch_weeded")
+    val bookcase = find("twocats_bookcase")
+}
+
+internal object TotcSeqs : SeqReferences() {
+    val shear = find("human_shearing_unferth")
+    val rake = find("human_farming")
+    val dibber = find("human_farming")
+    val make_bed = find("human_pickupfloor")
+    val light_fire = find("human_createfire")
+}
+
+internal object TotcTimers : TimerReferences() {
+    /** Custom timer (65670): Unferth's potatoes grow one stage per fire. */
+    val potatoes = find("twocats_potatoes")
 }
