@@ -68,10 +68,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * everything per player lives in the quest's own varbits, so a relog keeps it.
  *
  * Wiki numbers kept: two ropes a round trip (the swing uses one), two planks, ten tacks and a swamp
- * paste a hole, plunder 3 / 2 / 1 from the chest / crate / barrel (refilled at login or on each
- * trip back), ten to store; the cannon order powder, ramrod, ammunition, fuse, fire, ramrod to
- * clean, and it blows up (5 damage, broken barrel) when powder goes into a dirty cannon or
- * ammunition onto untamped powder. Chances the Wiki doesn't give are authored and marked.
+ * paste a hole, plunder 3 / 2 / 1 from the chest / crate / barrel (refilled on each trip back; the
+ * Wiki's relog refill isn't kept, so a login changes no saved var), ten to store; the cannon order
+ * powder, ramrod, ammunition, fuse, fire, ramrod to clean, and it blows up (5 damage, broken
+ * barrel) when powder goes into a dirty cannon or ammunition onto untamped powder. Chances the Wiki
+ * doesn't give are authored and marked.
  */
 // launchLenient: the login guard runs outside any script.
 @OptIn(InternalApi::class)
@@ -107,7 +108,10 @@ constructor(
         onPlayerLogin { login(player) }
 
         onOpLoc1(FeverLocs.gangplank) { board() }
-        onOpLoc1(FeverLocs.gangplank_exit) { telejump(PORT_DOCK) }
+        onOpLoc1(FeverLocs.gangplank_exit) {
+            spawns.despawn(player, PORT_BILL_KEY)
+            telejump(PORT_DOCK)
+        }
 
         // world 12-08: same tile, one level up / down, on either ship.
         onOpLoc1(FeverLocs.climbing_net) {
@@ -207,7 +211,7 @@ constructor(
     }
 
     /** Bill on deck, the enemy crew, the plunder refilled and the tinderbox by the stern. */
-    private fun ProtectedAccess.spawnBattle() {
+    private fun ProtectedAccess.spawnBattle(refill: Boolean = true) {
         spawns.spawn(player, BATTLE_BILL_KEY, FeverNpcs.quest_ship_teach, BATTLE_BILL, LIFETIME)
         if (state() < COMPLETE) {
             for ((i, at) in PIRATE_POSTS.withIndex()) spawns.spawn(
@@ -218,9 +222,12 @@ constructor(
                 LIFETIME,
             )
         }
-        refillPlunder()
-        // Wiki: a tinderbox in the southern corner of the Adventurous' bottom deck.
-        objRepo.add(FeverObjs.tinderbox_spawn, TINDERBOX_SPOT, LIFETIME, receiver = player)
+        if (refill) refillPlunder()
+        // Wiki: a tinderbox in the southern corner of the Adventurous' bottom deck; one at a time
+        // (world review: re-adding on every trip stacked them).
+        val lying = objRepo.findAll(TINDERBOX_SPOT).any { it.type == FeverObjs.tinderbox_spawn.id }
+        if (refill && !lying)
+            objRepo.add(FeverObjs.tinderbox_spawn, TINDERBOX_SPOT, LIFETIME, receiver = player)
     }
 
     private fun despawnBattle(player: Player) {
@@ -234,11 +241,15 @@ constructor(
         vars[FeverVarBits.barrel] = 0
     }
 
-    /** Relog guard: a login on either battle ship mid-quest puts Bill and the crew back. */
+    /**
+     * Relog guard: a login on either battle ship mid-quest puts Bill and the crew back. It changes
+     * no saved var (the plunder refills on the trips instead), so a relog keeps every Perm var as
+     * saved.
+     */
     private fun login(player: Player) {
         val state = player.questState(quest)
         if (state !in SABOTAGE until COMPLETE || !onBattleShips(player.coords)) return
-        launcher.launchLenient(player) { spawnBattle() }
+        launcher.launchLenient(player) { spawnBattle(refill = false) }
     }
 
     // --- Nets and the rope swing ---------------------------------------------------------------
@@ -550,7 +561,7 @@ constructor(
             PIRATE_POSTS.indices
                 .mapNotNull { spawns.active(player, pirateKey(it)) }
                 .firstOrNull { it.coords.level == 1 }
-        val hit = target != null && random.randomBoolean()
+        val hit = target != null && random.of(0, 1) == 1
         runQuestSection(
             null,
             dialogue,
@@ -581,7 +592,7 @@ constructor(
         }
         // Authored: 1 in 2 shots hole the hull (the Wiki: "you will likely have to fire it more
         // than three times").
-        val hit = random.randomBoolean()
+        val hit = random.of(0, 1) == 1
         val holes = vars[FeverVarBits.holes_in_hull]
         if (!hit) {
             runQuestSection(
@@ -617,6 +628,13 @@ constructor(
         runQuestSection(null, dialogue, "After the third and final hit", speakers = speakers)
         despawnBattle(player)
         runQuestSection(null, dialogue, "End of quest cutscene", speakers = speakers)
+        // Wiki: the ship's own supplies stay behind (plunder included); your hammer, tinderbox,
+        // rope
+        // and swamp paste are yours to keep.
+        for (obj in FeverObjs.ship_items) {
+            val held = invTotal(inv, obj)
+            if (held > 0) invDel(inv, obj, held)
+        }
         completeQuest(quest)
         telejump(HARMLESS_DECK)
     }
@@ -759,6 +777,22 @@ internal object FeverObjs : ObjReferences() {
     val ramrod = find("fever_cannon_prod")
     val canister = find("fever_cannister")
     val cannon_ball = find("fever_cannon_ball")
+
+    /** Taken back at the end (Wiki): everything the ship handed out. */
+    val ship_items =
+        listOf(
+            spare_rope,
+            tinderbox_spawn,
+            fuse,
+            repair_plank,
+            tacks,
+            plunder,
+            barrel,
+            gunpowder,
+            ramrod,
+            canister,
+            cannon_ball,
+        )
 }
 
 internal object FeverVarBits : VarBitReferences() {
