@@ -191,7 +191,20 @@ def stage_dialogue(st):
     work = os.path.join(WORK, st["key"])
     js = os.path.join(work, "gen.json")
     pkg = json.load(open(js, encoding="utf-8")).get("pkg") if os.path.exists(js) else None
+    jdir = os.path.join(st.get("repo", DEFAULT_REPO), "content", "quests", "src", "main", "resources", "org", "rsmod",
+                        "content", "quests", "framework", "journals")
     for fn in os.listdir(work):
+        if fn.endswith(".journal"):
+            # The generator's pinned journal replaces the worktree copy (uncommitted; `git checkout` restores).
+            dst = os.path.join(jdir, fn)
+            new = open(os.path.join(work, fn), encoding="utf-8").read()
+            old = open(dst, encoding="utf-8").read() if os.path.exists(dst) else None
+            if old != new:
+                with open(dst, "w", encoding="utf-8", newline="\n") as b:
+                    b.write(new)
+                st.setdefault("staged", []).append(dst)
+                print(f"staged {fn} -> {jdir} (uncommitted)")
+            continue
         if not fn.endswith(".dialogue"):
             continue
         res = os.path.join(st.get("repo", DEFAULT_REPO), "content", "quests", "src", "main", "resources", "org", "rsmod", "content", "quests")

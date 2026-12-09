@@ -17,6 +17,7 @@ Usage: python -I quest_spec_gen.py "<Wiki quest name>" [--key snake] [--repo DIR
            [--fetch-missing] [--json FILE] [--stdout]
 Default --repo: the cwd if it is an rsmod checkout, else ~/code/rsmod. Default --out: <repo>/build/quest-spec-gen/<key>.
 Stdlib only.
+Never writes cache types (.data/symbols, cache configs): a name with no symbol is a flag for world.
 """
 import argparse
 import importlib.util
@@ -468,7 +469,7 @@ def analyse(name, args, repo, flags):
     item_syms.sort(key=first_mention)
     d["items"] = item_syms
     for u in unresolved:
-        flags.append(f"items: Wiki item [[{u}]] has no cache obj")
+        flags.append(f"items: Wiki item [[{u}]] has no cache obj (never add/edit a cache type; world decides)")
 
     # NPCs: transcript speakers + section titles + Transcript list + Quick guide checklist links.
     tlist = template(trans, "Transcript list") or {}
@@ -527,7 +528,7 @@ def analyse(name, args, repo, flags):
                 entry["qh_at"] = [int(v) for v in c.groups()]
         npcs[n] = entry
         if not talk:
-            flags.append(f"npc {n}: no cache npc with that name")
+            flags.append(f"npc {n}: no cache npc with that name (never add/edit a cache type; world decides)")
         entry["talks"] = any(any(o.lower() == "talk-to" for o in syms.npc[c]["ops"]) for c in talk)
         if not entry["talks"]:
             entry["syms"] = []
@@ -725,6 +726,8 @@ def analyse(name, args, repo, flags):
     d["dialogue"] = key
     d["_rows"] = rows
     d["_section_titles"] = [x["title"] for x in secs]
+    d["_start_text"], d["_start_npc"] = details.get("start", ""), start_npc
+    d["_difficulty"], d["_length"] = details.get("difficulty", ""), details.get("length", "")
     d["_qh_steps"] = tables.qh_steps.get(d["qh"], [])
     # An existing quest package (a .dialogue from Transcript:<Quest>) names the package + dialogue.
     qroot = os.path.join(repo, "content", "quests", "src", "main", "resources", "org", "rsmod", "content", "quests")
@@ -755,6 +758,89 @@ def analyse(name, args, repo, flags):
                 d["talk"].remove(g)
     d["sources"] = {k: (os.path.relpath(Cache().path(t), WIKI) if Cache().path(t) else None) for k, t in titles.items()} if False else None
     return d
+
+
+# ---------------------------------------------------------------- journal (landmine: a line per stage)
+
+JSTOP = {"with", "from", "that", "this", "into", "then", "them", "they", "your", "have", "will", "there", "their",
+         "make", "sure", "need", "back", "once", "when", "where", "which", "some", "more", "also", "about", "after",
+         "before", "quest", "talk", "again", "other", "just", "here", "near", "north", "south", "east", "west",
+         "inside", "outside", "using", "used", "should", "until", "over", "each", "very", "down", "room", "floor"}
+JOURNALS = os.path.join("content", "quests", "src", "main", "resources", "org", "rsmod", "content", "quests", "framework", "journals")
+
+
+def _jtokens(t):
+    t = re.sub(r"<[^>]+>", " ", t)
+    return {w.rstrip("s") for w in re.findall(r"[a-z]{4,}", t.lower()) if w not in JSTOP}
+
+
+def pin_journal(d, repo, flags, minimum=0.25):
+    """The quest's framework .journal with every step pinned to a Quest Helper value in 1..complete-1
+    (journal_pins.py's non-decreasing best match) and the 'before' text filled from Quest details when
+    the file has none. Returns (file name, text) or None. Never touches the repo copy."""
+    row = d.get("list_row") or ("quest_" + re.sub(r"[^a-z]", "", d["name"].lower()))
+    path = os.path.join(repo, JOURNALS, row + ".journal")
+    if not os.path.exists(path):
+        flags.append(f"journal: no {row}.journal in the repo (run tools/quests/journals_from_wiki.py; world)")
+        return None
+    lines = open(path, encoding="utf-8").read().split("\n")
+    complete = d.get("complete")
+    by = defaultdict(list)
+    for r in d.get("_qh_steps", []):
+        if r[1].isdigit() and len(r) > 6:
+            by[int(r[1])].append(r[6])
+    values = sorted(v for v in by if v > 0 and (complete is None or v < complete))
+    steps = []
+    for i, ln in enumerate(lines):
+        if ln.startswith("step\t"):
+            steps.append([i, []])
+        elif ln.startswith("line\t") and steps:
+            text = ln.split("\t", 1)[1]
+            if text.strip() and "<str>" not in text:
+                steps[-1][1].append(text)
+    if steps and values:
+        qtok = {v: _jtokens(" ".join(by[v])) for v in values}
+        score = []
+        for _, new in steps:
+            jt = _jtokens(" ".join(new))
+            score.append([len(jt & qtok[v]) / len(jt) if jt else 0.0 for v in values])
+        n, m = len(steps), len(values)
+        best = [[0.0] * m for _ in range(n)]
+        back = [[0] * m for _ in range(n)]
+        best[0] = list(score[0])
+        for i in range(1, n):
+            run, arg = best[i - 1][0], 0
+            for j in range(m):
+                if best[i - 1][j] > run:
+                    run, arg = best[i - 1][j], j
+                best[i][j] = run + score[i][j]
+                back[i][j] = arg
+        j = max(range(m), key=lambda x: best[n - 1][x])
+        chosen = [0] * n
+        for i in range(n - 1, -1, -1):
+            chosen[i] = j
+            j = back[i][j]
+        weak = []
+        for i, (rowi, _) in enumerate(steps):
+            parts = lines[rowi].split("\t")
+            if parts[2] in ("-", ""):
+                parts[2] = str(values[chosen[i]])
+                lines[rowi] = "\t".join(parts)
+                if score[i][chosen[i]] < minimum:
+                    weak.append(i + 1)
+        if weak:
+            flags.append(f"journal: steps {weak} pinned on a weak Quest Helper match (<{minimum:.0%}); a person checks them")
+    elif steps:
+        flags.append("journal: no Quest Helper values to pin steps to (person)")
+    if not any(ln.startswith("before\t") for ln in lines):
+        start = plain(d.get("_start_text", "")) or f"I can start this quest by talking to {d.get('_start_npc') or '?'}."
+        before = [f"before\t<col=000080>{start}</col>", "before\t"]
+        for label, val in (("Difficulty:", d.get("_difficulty")), ("Length:", d.get("_length"))):
+            if val:
+                before += [f"before\t<col=000080>{label}</col>", f"before\t<col=800000>{plain(val)}</col>"]
+        lines[1:1] = before
+        flags.append("journal: 'before' text was missing; filled from Quest details (check wording)")
+    return row + ".journal", "\n".join(lines)
 
 
 # ---------------------------------------------------------------- emitters
@@ -1027,6 +1113,11 @@ def emit_test(d, pkg):
                 continue
             seen.add(k)
             o.append(f"            //   {r[1]}: {k[1][:110]}")
+            c = re.match(r"(\d+),(\d+),(\d+)", r[5]) if len(r) > 5 and r[5] else None
+            if r[3] == "ObjectStep" and r[4] and c:
+                loc = r[4].split(",")[0]
+                o.append(f"            //     locOp({kt(loc)}, from = spec.side(CoordGrid({c.group(1)}, {c.group(2)}, {c.group(3)}), 0, -1))"
+                         "  // from= always (two-way locs); pick the approach side")
     for sset in d["sets"].values():
         o.append(f"            for (obj in listOf({', '.join(kt(x) for x in sset)})) give(obj)")
     finishes = [s for s in steps if s[0] == "finish"]
@@ -1104,6 +1195,10 @@ def main():
                  **({} if args.golden and d.get("pkg") else {f"{d['dialogue']}.dialogue": emit_dialogue(d)}),
                  f"{pascal(d['key'])}SpecPlaythroughTest.kt": emit_test(d, pkg),
                  f"{d['key']}.flags.txt": "\n".join(flags) + "\n"}
+        pj = pin_journal(d, repo, flags)
+        if pj:
+            files[pj[0]] = pj[1]
+            files[f"{d['key']}.flags.txt"] = "\n".join(OrderedDict.fromkeys(flags)) + "\n"
         for n, c in files.items():
             with open(os.path.join(out, n), "w", encoding="utf-8", newline="\n") as f:
                 f.write(c)
