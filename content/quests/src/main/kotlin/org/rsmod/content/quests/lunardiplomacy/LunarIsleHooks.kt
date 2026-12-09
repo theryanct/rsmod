@@ -3,12 +3,16 @@ package org.rsmod.content.quests.lunardiplomacy
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.tools.hasToolOf
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.content.ContentReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -16,7 +20,11 @@ import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
@@ -43,7 +51,10 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
 
     fun hooks(quest: QuestDef): QuestSpecHooks {
         this.quest = quest
-        return QuestSpecHooks().apply { action(MINE_ORE) { mineOre() } }
+        return QuestSpecHooks().apply {
+            action(MINE_ORE) { mineOre() }
+            action(ARRIVE_ISLE) { arriveIsle() }
+        }
     }
 
     fun ScriptContext.bindScenes(quest: QuestDef) {
@@ -65,6 +76,59 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
         }
         onOpHeldU(IsleObjs.needle, IsleObjs.leather) { sewPiece() }
         QuestDigSpots.register { digRing() }
+        onPlayerLogin {
+            if (player.questState(quest) == ARRIVED) player.softTimer(IsleTimers.town, TOWN_CHECK)
+        }
+        onPlayerSoftTimer(IsleTimers.town) { townCheck(player) }
+        OpInterceptors.register(SealCheck())
+    }
+
+    /** Bentley's "Here we are! Lunar Isle!": the pier, then entering the town is 125 -> 130. */
+    private fun ProtectedAccess.arriveIsle() {
+        player.setQuestState(quest, ARRIVED)
+        telejump(PIER)
+        player.softTimer(IsleTimers.town, TOWN_CHECK)
+    }
+
+    /**
+     * Quest Helper 125 "Enter the town on Lunar Isle" (2100,3914): walking in from the pier is
+     * 130. The town's bounds are authored (west of the pier's foot, the walled village).
+     */
+    private fun townCheck(player: Player) {
+        if (player.questState(quest) != ARRIVED) {
+            player.clearSoftTimer(IsleTimers.town)
+            return
+        }
+        val c = player.coords
+        if (c.level == 0 && c.x in TOWN_X && c.z in TOWN_Z) {
+            player.setQuestState(quest, IN_TOWN)
+            player.clearSoftTimer(IsleTimers.town)
+        }
+    }
+
+    /**
+     * Wiki: "You must keep your Seal of Passage ... on you at all times while on the Lunar Isle. If
+     * you do not, you will be teleported off of the isle if you try to talk to any NPC, including
+     * when banking." (Quest Helper's lunarIsle zone; even after the quest.)
+     */
+    private inner class SealCheck : OpInterceptors.NpcOp {
+        override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean {
+            val c = player.coords
+            if (c.level != 0 || c.x !in ISLE_X || c.z !in ISLE_Z) return false
+            if (player.questState(quest) < SEAL_GIVEN) return false
+            // Talking, banking, trading: never an attack on the Suqah.
+            val label = npc.visType.op.getOrNull(op.slot - 1) ?: return false
+            if (label !in SEAL_OPS) return false
+            return player.inv.none { it?.id == IsleObjs.seal.id } &&
+                player.worn.none { it?.id == IsleObjs.seal.id }
+        }
+
+        override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
+            mes(
+                "Without your Seal of Passage, the Moon Clan won't speak to you."
+            ) // Authored (not Wiki).
+            telejump(RELLEKKA)
+        }
     }
 
     private fun ProtectedAccess.atCrafting(): Boolean = player.questState(quest) == SUIT_STAGE
@@ -173,6 +237,20 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
 
     companion object {
         const val MINE_ORE = "lunar_mine_lunar_ore"
+        const val ARRIVE_ISLE = "lunar_arrive_isle"
+        private const val SEAL_GIVEN = 20
+        private val SEAL_OPS = setOf("Talk-to", "Bank", "Collect", "Trade")
+        private const val ARRIVED = 125
+        private const val IN_TOWN = 130
+        private const val TOWN_CHECK = 2
+        /** Authored tile: the Lunar Isle pier top by the stairs down (QH boatLunar1). */
+        private val PIER = CoordGrid(2130, 3895, 2)
+        /** Authored tile: Rellekka west dock, Lokar's pier. */
+        private val RELLEKKA = CoordGrid(2620, 3693, 0)
+        private val ISLE_X = 2048..2174
+        private val ISLE_Z = 3841..3968
+        private val TOWN_X = 2060..2112
+        private val TOWN_Z = 3860..3945
         /** Gathering the Lunar equipment (Quest Helper: 155 until the hand-in). */
         private const val SUIT_STAGE = 155
         private const val MINING_LEVEL = 60
@@ -199,6 +277,12 @@ internal object IsleObjs : ObjReferences() {
     val thread = find("thread")
     val hammer = find("hammer")
     val imcando_hammer = find("imcando_hammer")
+    val seal = find("lunar_seal_of_passage")
+}
+
+internal object IsleTimers : TimerReferences() {
+    /** Custom timer (65660): Lunar Isle town-entry check at 125. */
+    val town = find("lunar_town_entry")
 }
 
 internal object IsleVarBits : VarBitReferences() {

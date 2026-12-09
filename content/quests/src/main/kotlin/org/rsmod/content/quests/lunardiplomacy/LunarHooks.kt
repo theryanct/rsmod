@@ -1,10 +1,12 @@
 package org.rsmod.content.quests.lunardiplomacy
 
-// HOOK-owned npcs: lunar_moon_dream_man lunar_moon_dream_trees_game_man lunar_moon_dream_numbers_game_man lunar_moon_dream_music_game_man lunar_moon_dream_dice_game_man
+// HOOK-owned npcs: lunar_moon_dream_man lunar_moon_dream_trees_game_man
+// lunar_moon_dream_numbers_game_man lunar_moon_dream_music_game_man lunar_moon_dream_dice_game_man
 // HOOK-owned (Lunar Diplomacy dream world, LunarHooks; the spec must not bind these):
 //   lunar_moonclan_brazier_multi + tinderbox   lit through SharedLocUse (Dream Mentor claims it
 // too)
-//   lunar_moonclan_brazier_multi + soaked kindling   into the dream (160 -> 165)
+//   (soaked kindling on the brazier is the spec's [[interact]] -> hook lunar_enter_dream, 160 ->
+// 165)
 //   lunar_dream_dream_plinth "Read"            "My life": back to Lunar Isle
 //   quest_lunar_spring_*_multi "Step-on"       the spring platforms between the centre and the
 // islands
@@ -17,7 +19,6 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.script.onOpLoc1
-import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -31,6 +32,7 @@ import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
@@ -96,6 +98,11 @@ constructor(
     // generic "after completing some trials" talk (a login in the dream wakes you anyway).
     private val lastFinished = WeakHashMap<Player, Trial>()
 
+    /** The spec's hooks this class runs (the dream entry; [LunarIsleHooks] adds the ore). */
+    fun registerHooks(hooks: QuestSpecHooks) {
+        hooks.action(ENTER_DREAM_HOOK) { addKindling() }
+    }
+
     fun ScriptContext.bindScenes(quest: QuestDef) {
         this@LunarHooks.quest = quest
         onPlayerLogin { login(player) }
@@ -112,7 +119,6 @@ constructor(
                 }
             }
         }
-        onOpLocU(DreamLocs.brazier, DreamObjs.kindling_soaked) { addKindling() }
         onOpLoc1(DreamLocs.plinth) { readMyLife() }
         for (trial in Trial.entries) {
             onOpLoc1(trial.spring) { stepOn(trial, it.loc.coords) }
@@ -425,6 +431,7 @@ constructor(
         const val DIALOGUE = "lunar_diplomacy"
 
         // Quest Helper's lunar_quest_main stages.
+        const val ENTER_DREAM_HOOK = "lunar_enter_dream"
         const val ENTER_DREAM = 160
         const val MET_BEING = 165
         const val TRIALS = 170

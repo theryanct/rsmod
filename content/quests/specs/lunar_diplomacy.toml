@@ -14,7 +14,8 @@ quest_points = 2
 scroll_obj = "lunar_seal_of_passage"
 dialogue = "lunar_diplomacy"
 qh = "lunardiplomacy"
-hooks = ["lunar_mine_lunar_ore"]  # Stage 155 helm ore: Mining on the Lunar Isle mine stalagmites (no Mining rock row yet).
+hooks = ["lunar_mine_lunar_ore", "lunar_enter_dream", "lunar_arrive_isle"]  # Stage 155 helm ore (Lunar Isle mine stalagmites); the dream entry (LunarHooks)
+hook_states = { lunar_mine_lunar_ore = [], lunar_enter_dream = [165, 170, 175, 180], lunar_arrive_isle = [125, 130] }  # the dream world's Kotlin moves 165 -> 180
 # Kotlin-only (no spec call site; not hooks the spec runs): the Lunar Isle town-entry cutscene (125 -> 130, an
 # area trigger; until it exists the Oneiromancer also accepts 125), digging the lunar ring at 2078,3863
 # (QuestDigSpots), and the skill content for the suit: smelting lunar ore, smithing the helm, crafting the
@@ -423,7 +424,7 @@ section = "Captain Bentley (7)"
 [[talk.rules]]
 when = ["state=120"]
 section = "Talking to Captain Bentley after removing the jinx"
-then = ["set_state:125", "tele:2130,3895,2"]  # "Here we are! Lunar Isle!" Authored tile: the Lunar Isle pier top by the stairs down (quest_lunar_galleon_pier_stairs_top 2127,3893,2; QH boatLunar1)
+then = ["hook:lunar_arrive_isle"]  # "Here we are! Lunar Isle!" Authored tile: the Lunar Isle pier top by the stairs down (quest_lunar_galleon_pier_stairs_top 2127,3893,2; QH boatLunar1)
 
 [[talk.rules]]
 when = ["state>=125", "at:2040,3840,2190,3970"]
@@ -995,7 +996,7 @@ when = ["state=10", "carries_any:required"]  # Generated guess: check.
 section = "Talking to the Oneironmancer after losing some items"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=160"]
 section = "Talking to the Oneiromancer after getting the kindling"
 
 [[talk.rules]]
@@ -1003,19 +1004,20 @@ when = ["started"]  # Generated guess: check.
 section = "Oneiromancer random replacement lines"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=165"]
 section = "Talking to the Oneiromancer after entering the Dream World"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=170"]
 section = "Talking to the Oneiromancer after talking to the Ethereal Being"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=180"]
 section = "Talking to the Oneiromancer after defeating Me"
+then = ["complete"]
 
 [[talk.rules]]
-when = ["complete"]  # Generated guess: check.
+when = ["state=175"]
 section = "Talking to the Oneiromancer after completing the 6 challenges"
 
 [[talk.rules]]
@@ -1160,6 +1162,14 @@ section = "Talking to the Ethereal Guide"
 
 # Stage 145 (world 12-08: onOpLocU is per (loc, obj), so the spec binds item-on-altar). Wiki order air, fire, water, earth.
 # lunar_moonclan_sink (fill vial) is [[external]] (generic sink; not bound): [[external]] is not built yet.
+
+[[interact]]
+loc = "lunar_moonclan_brazier_multi"
+use = ["lunar_moonclan_kindling_soaked"]
+
+[[interact.rules]]
+when = ["state>=160"]
+then = ["hook:lunar_enter_dream"]  # LunarHooks: the lit brazier + full Lunar gear -> the dream (165); the dream world's Kotlin carries 165 -> 180
 
 [[interact]]
 loc = "air_altar"

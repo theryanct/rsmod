@@ -27,7 +27,12 @@ constructor(
         with(dream) { bindScenes(LUNAR_DIPLOMACY) }
         with(isle) { bindScenes(LUNAR_DIPLOMACY) }
         with(spec) {
-            bind(LUNAR_DIPLOMACY, SPEC, LunarDiplomacy::class.java, isle.hooks(LUNAR_DIPLOMACY))
+            bind(
+                LUNAR_DIPLOMACY,
+                SPEC,
+                LunarDiplomacy::class.java,
+                isle.hooks(LUNAR_DIPLOMACY).also { dream.registerHooks(it) },
+            )
         }
     }
 
