@@ -23,7 +23,7 @@ class CabinFeverSpecPlaythroughTest {
         runSpecPlaythrough("cabin_fever", CABIN_FEVER, CabinFever::class) { spec ->
             // Setting sail.
             talk(
-                "fever_port_ship_teach",
+                "fever_teach",
                 at = spec.npcAt("fever_teach"),
                 options =
                     listOf("Yes, I've always wanted to be a pirate!", "Yes, I am a man of my word."),

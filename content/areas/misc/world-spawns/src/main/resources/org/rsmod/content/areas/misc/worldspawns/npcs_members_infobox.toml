@@ -11311,9 +11311,9 @@ coords = '0_57_54_27_13'
 npc = 'makinghistory_melina_multi'
 coords = '0_57_54_27_25'
 
-# Bill Teach
+# Bill Teach (the inn: Quest Helper talkToBill FEVER_TEACH 3678,3494; the ship's multinpc is spawned by CabinFeverHooks)
 [[spawn]]
-npc = 'fever_port_ship_teach'
+npc = 'fever_teach'
 coords = '0_57_54_29_39'
 
 # Ghost sailor
