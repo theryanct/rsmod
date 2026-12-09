@@ -1,13 +1,17 @@
 package org.rsmod.content.quests.playthrough.spec
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.cabinfever.CabinFever
 import org.rsmod.content.quests.cabinfever.CabinFever.Companion.CABIN_FEVER
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
+import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.piratestreasure.PiratesTreasure.Companion.PIRATES_TREASURE
 import org.rsmod.content.quests.playthrough.PlaythroughBuilder
@@ -63,13 +67,14 @@ class CabinFeverSpecPlaythroughTest {
             ladderDown(OUR_LADDER)
             locOp("fever_repair_locker", "Open", near = REPAIR_LOCKER)
             expectCarrying("rope", 4)
-            give("fever_fuse")
-            give("tinderbox")
+            gunLocker() // a fuse (30)
+            expectCarrying("fever_fuse")
+            pickUp("fever_tinderbox", near = TINDERBOX_SPOT) // by the stern (Quest Helper)
             ladderUp(OUR_LADDER)
             swingToEnemy()
             useOnLoc("fever_fuse", "fever_multi_gunpowder_barrel", near = ENEMY_POWDER)
             pinRandom(1)
-            useOnLoc("tinderbox", "fever_multi_fuse_2", near = ENEMY_FUSE)
+            useOnLoc("fever_tinderbox", "fever_multi_fuse_2", near = ENEMY_FUSE)
             expectState(40)
             swingHome()
             talk("fever_quest_ship_teach", at = BATTLE_BILL)
@@ -77,10 +82,11 @@ class CabinFeverSpecPlaythroughTest {
 
             // The leaks (50 -> 60).
             ladderDown(OUR_LADDER)
-            give("fever_repair_plank", 6)
-            give("fever_tack", 30)
-            give("swamppaste", 3)
-            give("hammer")
+            locOp("fever_repair_locker", "Open", near = REPAIR_LOCKER)
+            expectCarrying("fever_repair_plank", 6)
+            expectCarrying("fever_tack", 30)
+            expectCarrying("swamppaste", 3)
+            expectCarrying("hammer")
             for (hole in HOLES) {
                 useOnLoc(
                     "fever_repair_plank",
@@ -95,38 +101,59 @@ class CabinFeverSpecPlaythroughTest {
             expectState(70)
 
             // Plunder (70 -> 80).
-            give("rope", 2)
-            swingToEnemy()
-            ladderDown(ENEMY_LADDER)
-            locOp("fever_multi_chest", "Plunder", near = ENEMY_HOLD, radius = 12)
-            locOp("fever_multi_crate", "Loot", near = ENEMY_HOLD, radius = 12)
-            locOp("fever_multi_barrel", "Loot", near = ENEMY_HOLD, radius = 12)
-            expectCarrying("fever_plunder", 6)
-            give("fever_plunder", 4) // the Wiki's world hop refill
-            ladderUp(ENEMY_LADDER)
-            swingHome()
+            // Two trips: the enemy's chest/crate/barrel refill on each trip back (CabinFeverHooks;
+            // the Wiki's world hop), 6 plunder a trip, 10 to store.
             ladderDown(OUR_LADDER)
-            useOnLoc("fever_plunder", "fever_plunder_deposit", near = DEPOSIT)
+            repeat(2) { trip ->
+                locOp(
+                    "fever_repair_locker",
+                    "Open",
+                    near = REPAIR_LOCKER,
+                ) // 2 ropes a crossing pair
+                ladderUp(OUR_LADDER)
+                swingToEnemy()
+                ladderDown(ENEMY_LADDER)
+                locOp("fever_multi_chest", "Plunder", near = ENEMY_HOLD, radius = 12)
+                locOp("fever_multi_crate", "Loot", near = ENEMY_HOLD, radius = 12)
+                locOp("fever_multi_barrel", "Loot", near = ENEMY_HOLD, radius = 12)
+                expectCarrying("fever_plunder", 6)
+                ladderUp(ENEMY_LADDER)
+                swingHome()
+                ladderDown(OUR_LADDER)
+                useOnLoc("fever_plunder", "fever_plunder_deposit", near = DEPOSIT)
+                if (trip == 0) expectState(70)
+            }
             expectState(80)
             ladderUp(OUR_LADDER)
             talk("fever_quest_ship_teach", at = BATTLE_BILL)
             expectState(90)
 
             // The cannon barrel (90 -> 100).
-            give("fever_cannon")
+            ladderDown(OUR_LADDER)
+            gunLocker()
+            expectCarrying("fever_cannon")
+            ladderUp(OUR_LADDER)
             useOnLoc("fever_cannon", "fever_multi_cannon", near = CANNON)
             expectState(100)
             talk("fever_quest_ship_teach", at = BATTLE_BILL)
             expectState(110)
 
             // A canister at the crew (110 -> 120).
-            give("fever_cannon_prod")
             fireOnce("fever_cannister")
             expectState(120)
             talk("fever_quest_ship_teach", at = BATTLE_BILL)
             expectState(130)
 
             // Three holes in the enemy hull (130 -> complete).
+            val xpBefore = IntArray(3)
+            var qpBefore = 0
+            server("reward baseline at 1x") {
+                for ((i, stat) in REWARD_STATS.withIndex()) {
+                    it.setSkillXpOverride(stat, 1.0)
+                    xpBefore[i] = it.statMap.getFineXP(stat)
+                }
+                qpBefore = it.questPoints
+            }
             repeat(3) { shot ->
                 useOnLoc(
                     "fever_cannon_prod",
@@ -137,6 +164,15 @@ class CabinFeverSpecPlaythroughTest {
                 if (shot < 2) expectState(130)
             }
             expectComplete()
+            // Wiki {{Quest rewards}}: 2 QP, 7,000 Crafting/Smithing/Agility XP (fine xp is tenths),
+            // the Book o' Piracy.
+            expectCarrying("fever_piracy_book")
+            server("2 qp, 7,000 xp x3") {
+                assertEquals(2, it.questPoints - qpBefore)
+                for ((i, stat) in REWARD_STATS.withIndex()) {
+                    assertEquals(70000, it.statMap.getFineXP(stat) - xpBefore[i])
+                }
+            }
             // Wiki: the ship keeps its supplies; you arrive at Mos Le'Harmless (a walkable tile).
             expectNotCarrying("fever_cannon_prod")
             expectNotCarrying("fever_fuse")
@@ -158,7 +194,7 @@ class CabinFeverSpecPlaythroughTest {
 
     /** The Adventurous' deck, up the net, a rope on the sail, down the enemy's net. */
     private fun PlaythroughBuilder.swingToEnemy() {
-        locOp("fever_climbing_net", "Climb", near = OUR_NET)
+        locOp("fever_climbing_net", "Climb", near = OUR_NET, radius = 1)
         pinRandom(99)
         useOnLoc("rope", "fever_sail1_hoistedl_climb", near = OUR_SAIL)
         expectNear(CoordGrid(ENEMY_NET.x, ENEMY_NET.z, 2))
@@ -170,7 +206,7 @@ class CabinFeverSpecPlaythroughTest {
     }
 
     private fun PlaythroughBuilder.swingHome() {
-        locOp("fever_climbing_net", "Climb", near = ENEMY_NET)
+        locOp("fever_climbing_net", "Climb", near = ENEMY_NET, radius = 1) // not ours, 7 tiles off
         pinRandom(99)
         server("diag before swing home") { diag("before", it) }
         useOnLoc("rope", "fever_sail1_hoistedl_climb", near = ENEMY_SAIL)
@@ -189,20 +225,31 @@ class CabinFeverSpecPlaythroughTest {
         if (tag == "after" && p.coords.x >= 1820) error("$diagBefore | $line")
     }
 
+    private fun PlaythroughBuilder.gunLocker() =
+        locOp("fever_weapons_locker", "Open", near = GUN_LOCKER)
+
     /** Powder, ramrod, [ammo], fuse, fire (a pinned hit), from a clean cannon. */
     private fun PlaythroughBuilder.fireOnce(ammo: String) {
+        // The gun locker: a fuse and one round per search (the ramrod once).
+        ladderDown(OUR_LADDER)
+        gunLocker()
+        expectCarrying(ammo)
+        expectCarrying("fever_fuse")
+        expectCarrying("fever_cannon_prod")
+        ladderUp(OUR_LADDER)
         locOp("fever_your_gunpowder_barrel", "Take-powder", near = POWDER)
-        give(ammo)
-        give("fever_fuse")
         useOnLoc("fever_gunpowder", "fever_multi_cannon", near = CANNON)
         useOnLoc("fever_cannon_prod", "fever_multi_cannon", near = CANNON)
         useOnLoc(ammo, "fever_multi_cannon", near = CANNON)
         useOnLoc("fever_fuse", "fever_multi_cannon", near = CANNON)
         pinRandom(1)
-        useOnLoc("tinderbox", "fever_multi_cannon", near = CANNON)
+        useOnLoc("fever_tinderbox", "fever_multi_cannon", near = CANNON)
     }
 
     private companion object {
+        val REWARD_STATS = listOf(stats.crafting, stats.smithing, stats.agility)
+        val GUN_LOCKER = CoordGrid(1816, 4833, 0) // Quest Helper take1Fuse
+        val TINDERBOX_SPOT = CoordGrid(1814, 4825, 0)
         val OTHER_INN = CoordGrid(3667, 2980, 0)
         val HARMLESS_BILL = CoordGrid(3668, 2981, 0)
         var diagBefore = ""
