@@ -31,8 +31,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - effect: a damaging player hit with a poisoned weapon (melee: 1 in 4) or poisoned ammo (ranged:
  *   1 in 8) poisons the npc at 4 / 5 / 6 (melee) or 2 / 3 / 4 (ranged) damage, unless the npc type
  *   is poison-immune (cache param `poison_immunity`). The npc takes a poison hit every 30 ticks
- *   (18 s); damage N repeats five times before dropping to N - 1 (melee 4 totals 50), and ranged
- *   poison hits its first value once, then 1s (the Wiki's totals), like player poison's severity.
+ *   (18 s), damage floor((severity + 4) / 5), severity - 1 per hit (player poison's rule). Melee
+ *   starts at 5 x damage (each value five times: 4 totals 50), ranged 14 lower (its first value
+ *   once, then each lower one five times: 2 / 3 / 4 total 7 / 18 / 34).
  * Authored: the apply messages. Not built: cleaning poison off with a cleaning cloth, the
  * keris's own effects.
  */
@@ -62,6 +63,10 @@ constructor(
             for ((index, vial) in WeaponPoisonObjs.vials.withIndex()) {
                 onOpHeldU(vial, base) { apply(vial, base, tiers[index]!!, row.ammo) }
             }
+        }
+        // Karambwan paste (kp) spears / hastae: poison like (p++) melee, 6 (Wiki "Karambwan paste").
+        for (type in objTypes.values) {
+            if (type.internalName.endsWith("_kp")) poisoned[type.id] = KP_TIER to false
         }
         onEvent<NpcHitEvents.AnyImpact> { onHit(npc, hit) }
         onNpcTimer(WeaponPoisonTimers.npc_poison) { tick(npc) }
@@ -93,12 +98,13 @@ constructor(
         if (random.of(if (melee) MELEE_CHANCE else RANGED_CHANCE) != 0) return
         // Wiki: melee 4 / 5 / 6, ranged 2 / 3 / 4.
         val damage = if (melee) 3 + tier else 1 + tier
-        // Player-poison encoding: hit (s + 4) / 5 then s - 1. Melee repeats each value 5 times
-        // (s = 5d: 4 -> 5 x 4, 5 x 3, 5 x 2, 5 x 1 = 50); ranged hits its first value once, then 1s
-        // (s = 5 (d - 1) + 1: 2 -> 2 + 5 x 1 = 7).
+        // Player-poison encoding: hit (s + 4) / 5 then s - 1. Melee s = 5d (4 -> 5 x 4 .. 5 x 1 =
+        // 50); ranged s = 5 (d - 1) + 1 = melee - 14 (2 -> 2 + 5 x 1 = 7; 3 -> 3 + 5 x 2 + 5 x 1 = 18).
         val start = if (melee) 5 * damage else 5 * (damage - 1) + 1
         val current = severity[npc]
-        if (current != null && current.severity >= start) return
+        // Wiki Notes: a successful roll at the same tier resets the duration; a weaker one keeps
+        // the stronger poison (authored: the Wiki is silent on downgrades).
+        if (current != null && current.severity > start) return
         val source = hit.resolvePlayerSource(playerList)?.uid?.packed ?: 0
         severity[npc] = NpcPoison(start, source)
         if (current == null) npc.timer(WeaponPoisonTimers.npc_poison, POISON_TICKS)
@@ -123,6 +129,7 @@ constructor(
     }
 
     private companion object {
+        const val KP_TIER = 3
         const val AMMO_PER_VIAL = 5
         const val MELEE_CHANCE = 4
         const val RANGED_CHANCE = 8
