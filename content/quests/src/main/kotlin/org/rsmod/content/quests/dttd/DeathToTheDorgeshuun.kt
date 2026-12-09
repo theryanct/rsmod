@@ -485,9 +485,9 @@ constructor(
     private fun isShop(npc: Npc): Boolean =
         npc.type.isType(DttdNpcs.shop_keeper) || npc.type.isType(DttdNpcs.shop_assistant)
 
-    /** Where the player stood last tick, for the teleport check. */
-    // transient: only compares consecutive ticks; a relog starts a fresh comparison.
-    private val lastSeen = WeakHashMap<Player, CoordGrid>()
+    /** Where the player stood when the tour last ticked, and on which tick, for the teleport check. */
+    // transient: only compares consecutive samples; a relog starts a fresh comparison.
+    private val lastSeen = WeakHashMap<Player, Pair<CoordGrid, Int>>()
 
     private suspend fun ProtectedAccess.tourTick() {
         if (!wantsZanik(player) || zanik(player) == null) {
@@ -496,8 +496,11 @@ constructor(
         }
         timer(DttdTimers.tour, 1)
         val here = player.coords
-        val before = lastSeen.put(player, here)
-        if (before != null && teleported(before, here)) {
+        val before = lastSeen.put(player, here to mapClock)
+        // Timers don't fire while the player is busy (a dialogue, a shortcut), so a sample can be
+        // many ticks old: allow the ground a runner covers in that time (CI 48209147878: the
+        // goblin-watch chat held the timer while the player crossed to the shop, 38 tiles).
+        if (before != null && teleported(before.first, here, mapClock - before.second)) {
             // Wiki walkthrough: "any teleports will make her return to the basement below the cook".
             sendZanikToCellar()
             mes("Zanik has gone back to the Lumbridge Castle cellar.") // Authored (not Wiki).
@@ -542,7 +545,8 @@ constructor(
     }
 
     /** A jump no walk or run makes in a tick, except the castle cellar ladder (same x, z +-6400). */
-    private fun teleported(from: CoordGrid, to: CoordGrid): Boolean {
+    private fun teleported(from: CoordGrid, to: CoordGrid, ticks: Int): Boolean {
+        if (from.level == to.level && from.chebyshevDistance(to) <= MAX_STEP + RUN_TILES * (ticks - 1).coerceAtLeast(0)) return false
         if (from.chebyshevDistance(to) <= MAX_STEP) return false
         // Ladders and trapdoors move a level's worth of z (6400) and a little x: the H.A.M.
         // hideout's trapdoor lands 17 tiles west of it (3166,3251 -> 3149,9652).
@@ -1449,6 +1453,8 @@ constructor(
         const val NEAR = 8
         const val GOBLIN_RANGE = 6
         const val MAX_STEP = 12
+        /** Tiles a running player covers a tick (the busy-gap allowance in the teleport check). */
+        const val RUN_TILES = 2
         const val LADDER_DX = 24
         const val UNDERGROUND_Z = 6400
 
