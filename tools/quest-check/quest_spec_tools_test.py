@@ -293,5 +293,68 @@ class CacheNames(unittest.TestCase):
             SL._WIKI_INDEX.clear()
 
 
+class GoldenC(Tmp):
+    """checker's golden-set bugs C1-C9 (quest-audit/golden/README)."""
+
+    def test_c1_all_spawn_files(self):
+        files = SL.subprocess.run(["git", "-C", REPO, "ls-files", "*npcs*.toml"], capture_output=True, text=True).stdout
+        self.assertIn("npcs_infobox.toml", files)
+        sp = SL.npc_spawns(REPO)
+        self.assertIn("port_task_master_port_sarim", sp)
+
+    def test_c2_journal_beside_spec(self):
+        side = os.path.join(self.dir, "quest_impcatcher.journal")
+        with open(side, "w", encoding="utf-8") as fh:
+            fh.write("x")
+        self.assertEqual(side, SL.journal_path(REPO, os.path.join(self.dir, "imp_catcher.toml"), "quest_impcatcher"))
+        self.assertTrue(SL.journal_path(REPO, IMP, "quest_impcatcher").endswith("quest_impcatcher.journal"))
+
+    def test_c3_ampersand_titles(self):
+        self.touch("Transcript_Romeo_Juliet.md")
+        self.assertIsNotNone(SL.wiki_find(os.path.join(self.dir, "wiki"), "Transcript_Romeo_&_Juliet", (".md",)))
+
+    def test_c4_json_pages(self):
+        import json as _json
+        self.touch("Shield_of_Arrav.json", _json.dumps({"parse": {"wikitext": {"*": "{{Infobox Quest}}"}}}))
+        self.assertEqual("{{Infobox Quest}}", G.read(os.path.join(self.dir, "wiki"), "Shield of Arrav"))
+
+    def test_c7_alternative_chat_option(self):
+        step = "Talk to [[Aris]]. {{Chat option|1The Demon Slayer Quest}}, or {{Chat option|3Talk about Recipe for Disaster}} if you've started [[Recipe for Disaster]]."
+        self.assertEqual(["demon slayer quest"], G.chat_options(step))
+
+    def test_policy_uncovered_step(self):
+        # Manager 12-08: a loc/kill/use step the spec doesn't name is an error unless a hook covers it.
+        base = open(IMP, encoding="utf-8").read()
+        wiki = os.path.expanduser("~/code/wiki-cache")
+        if not os.path.isdir(wiki):
+            self.skipTest("wiki-cache not present")
+        qg = "{{Checklist|*Talk to [[Wizard Mizgog]]. {{Chat option|1Give me a quest please.|1Yes.}}\n*Climb down the [[manhole]].}}"
+        d = os.path.join(self.dir, "wiki")
+        os.makedirs(d, exist_ok=True)
+        for name in ("Imp_Catcher.wiki", "Transcript_Imp_Catcher.md"):
+            with open(os.path.join(wiki, name), encoding="utf-8") as src, open(os.path.join(d, name), "w", encoding="utf-8") as dst:
+                dst.write(src.read())
+        with open(os.path.join(d, "Imp_Catcher_Quick_guide.wiki"), "w", encoding="utf-8") as fh:
+            fh.write(qg)
+        SL._WIKI_INDEX.clear()
+        r = G.grade(self.spec(base), REPO, d, [])
+        self.assertIn("missing_step", {x["rule"] for x in r["findings"] if x["severity"] == "error"})
+        hooked = base.replace('"section:Quest complete", ', '"section:Quest complete", "hook:manhole", ', 1)
+        self.assertIn("hook:manhole", hooked)
+        SL._WIKI_INDEX.clear()
+        r = G.grade(self.spec(hooked), REPO, d, [])
+        rules = {x["rule"]: x["severity"] for x in r["findings"]}
+        self.assertNotIn("missing_step", [x["rule"] for x in r["findings"] if x["severity"] == "error"])
+        self.assertEqual("warn", rules.get("uncovered_step"))
+
+    def test_prep_steps(self):
+        for st in ("Prepare for a fight: ranged, mage or a halberd are recommended.",
+                   "Note: during any cutscene dialogue between opponents you may click away.",
+                   "You can ignore the guards.", "Take 25 un-noted bones from your bank."):
+            self.assertTrue(G.PREP.match(st), st)
+        for st in ("Use the keys on Sammy's prison door.", "Climb down the manhole.", "Talk to Joe."):
+            self.assertFalse(G.PREP.match(st), st)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

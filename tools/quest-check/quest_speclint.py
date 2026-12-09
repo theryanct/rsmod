@@ -246,11 +246,23 @@ _WIKI_INDEX = {}
 def wiki_key(name):
     '''Cache lookup key: url-unquoted, case-folded, spaces/underscores and apostrophes unified.'''
     from urllib.parse import unquote
-    n = unquote(name).replace(" ", "_").replace("\u2019", "'").replace("'", "_").lower()
+    n = unquote(name).replace(" ", "_").replace("\u2019", "'").replace("'", "_").replace("&", "_").lower()
     return re.sub(r"_+", "_", n)
 
 
-def wiki_find(wiki, name, exts=(".wiki", ".md")):
+def wiki_text(path):
+    """Text of a cached page: .wiki/.md as is, .json (API parse) -> its wikitext."""
+    raw = open(path, encoding="utf-8", errors="replace").read()
+    if path.endswith(".json"):
+        try:
+            j = json.loads(raw)
+            return j.get("parse", {}).get("wikitext", {}).get("*", "") or ""
+        except ValueError:
+            return ""
+    return raw
+
+
+def wiki_find(wiki, name, exts=(".wiki", ".md", ".json")):
     '''Path of page [name] in wiki-cache (first of [exts] found), or None. The cache mixes
     .md/.wiki, spaces/underscores, %28-style escapes and apostrophes (quest_spec_gen.Cache).'''
     if wiki not in _WIKI_INDEX:
@@ -260,7 +272,7 @@ def wiki_find(wiki, name, exts=(".wiki", ".md")):
             d = os.path.join(wiki, sub) if wiki else ""
             for f in (sorted(os.listdir(d)) if d and os.path.isdir(d) else []):
                 stem, ext = os.path.splitext(f)
-                if ext in (".wiki", ".md"):
+                if ext in (".wiki", ".md", ".json"):
                     idx.setdefault((wiki_key(stem), ext), os.path.join(d, f))
         _WIKI_INDEX[wiki] = idx
     for ext in exts:
@@ -272,10 +284,10 @@ def wiki_find(wiki, name, exts=(".wiki", ".md")):
 
 def transcript_speakers(wiki, page):
     '''Lower-case speaker names in Transcript_<page> (.md or .wiki), or None when it isn't cached.'''
-    p = wiki_find(wiki, "Transcript_" + page, (".md", ".wiki"))
+    p = wiki_find(wiki, "Transcript_" + page, (".md", ".wiki", ".json"))
     if not p:
         return None
-    text = open(p, encoding="utf-8", errors="replace").read()
+    text = wiki_text(p)
     names = {m.strip().lower() for m in re.findall(r"'''([^':]+):'''", text)}
     for lst in re.findall(r"\{\{Transcript list\|([^}]*)\}\}", text):
         names |= {n.strip().lower() for n in lst.split("|") if n.strip()}
@@ -439,7 +451,7 @@ SPAWN_TOLERANCE = 2
 def npc_spawns(repo):
     """{npc: [(x, z, level)]} from every [[spawn]] row of the content npcs.toml files (git ls-files)."""
     try:
-        files = subprocess.run(["git", "-C", repo, "ls-files", "*npcs.toml"], capture_output=True, text=True).stdout.split()
+        files = subprocess.run(["git", "-C", repo, "ls-files", "*npcs*.toml"], capture_output=True, text=True).stdout.split()
     except OSError:
         files = []
     out = {}
@@ -514,6 +526,13 @@ def registered_hooks(src):
     for arg in re.findall(r"(?:^|[^\w])(?:action|predicate)\(\s*\"([^\"]+)\"", src, re.M):
         names.add(arg)
     return names
+
+
+def journal_path(repo, spec_path, row):
+    """The quest's .journal: beside the spec first (the generator writes the pinned one there),
+    else the repo's framework/journals copy."""
+    side = os.path.join(os.path.dirname(os.path.abspath(spec_path)), row + ".journal")
+    return side if os.path.isfile(side) else os.path.join(repo, JOURNALS, row + ".journal")
 
 
 def lint_spec(path, repo, wiki, ctx):
@@ -857,7 +876,7 @@ def lint_spec(path, repo, wiki, ctx):
     # Journal.
     if isinstance(q.get("name"), str):
         row = q.get("list_row") or list_row(q["name"])
-        jp = os.path.join(repo, JOURNALS, row + ".journal")
+        jp = journal_path(repo, path, row)
         if not os.path.isfile(jp):
             L.err("journal_file", "[quest].name", f"no journal {JOURNALS}/{row}.journal")
         else:
@@ -880,7 +899,7 @@ def lint_spec(path, repo, wiki, ctx):
     # 1..complete-1 and never going down, and every state the spec sets has a step at or below it.
     if isinstance(q.get("name"), str) and complete is not None:
         row = q.get("list_row") or list_row(q["name"])
-        jp = os.path.join(repo, JOURNALS, row + ".journal")
+        jp = journal_path(repo, path, row)
         if os.path.isfile(jp):
             kinds, pins = set(), []
             for line in open(jp, encoding="utf-8", errors="replace"):
