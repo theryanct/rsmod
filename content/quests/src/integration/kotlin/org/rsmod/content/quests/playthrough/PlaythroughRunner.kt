@@ -2774,7 +2774,10 @@ class PlaythroughRunner(
             override fun runSetup(step: PlaythroughStep) = execute(step)
 
             override fun talkOnce(npc: String): org.rsmod.content.quests.framework.QuestTalk.Dispatch? {
-                val target = npcFor(npc, null)
+                // Lenient like walkPaths: a counter / barrier npc (npc_barriers.tsv) reads as walled
+                // in by the strict reach check; the probe only needs the talk to dispatch.
+                lenientReach = true
+                val target = try { npcFor(npc, null, lenient = true) } finally { lenientReach = false }
                 val shown = deps.npcInteractions.multiNpc(target.visType, player.vars) ?: target.visType
                 if (opSlot(shown.op.toList(), "Talk-to") !in 1..5) return null
                 org.rsmod.content.quests.framework.QuestTalk.clearLastDispatch()
@@ -3076,7 +3079,13 @@ class PlaythroughRunner(
         from: CoordGrid? = null,
         lenient: Boolean = false,
     ): Npc {
-        val existing = spawned[name]?.takeIf { deps.npcList[it.slotId] === it }
+        // Reuse the npc this run already spawned only near the step's tile: one npc id can stand
+        // in two places (Bone Voyage's sawmill operator: Varrock, then the Woodcutting Guild).
+        val existing =
+            spawned[name]?.takeIf {
+                deps.npcList[it.slotId] === it &&
+                    (at == null || (it.coords.level == at.level && it.coords.chebyshevDistance(at) <= NPC_SPAWN_RADIUS))
+            }
         val npc = existing ?: spawnFor(name, at, scripted, lenient).also { spawned[name] = it }
         if (from != null) {
             copyRealWalls(npc.coords, npc.size, from)
