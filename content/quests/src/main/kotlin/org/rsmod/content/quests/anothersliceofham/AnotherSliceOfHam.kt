@@ -9,6 +9,7 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
@@ -710,6 +711,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkSergeant(npc: Npc) {
         val c = player.coords
+        mes("DIAG talkSergeant npc=${npc.type.internalName}@${npc.coords} at=$c inBase=${inBase(c)}")
         when {
             inBase(c) -> talkBaseSergeant(npc)
             c.z >= UNDERGROUND_Z ->
@@ -749,6 +751,7 @@ constructor(
 
     /** The sergeants beside you and the guard at the end of the corridor; the sneak starts over. */
     private fun enterBase(player: Player) {
+        player.mes("DIAG enterBase at=${player.coords}")
         sneak[player.ownerKey] = Sneak()
         spawns.spawn(player, MOSSFISTS_KEY, AsohNpcs.mossfists, MOSSFISTS_AT, BASE_LIFETIME)
         spawns.spawn(player, SLIMETOES_KEY, AsohNpcs.slimetoes, SLIMETOES_AT, BASE_LIFETIME)
@@ -808,6 +811,7 @@ constructor(
 
     /** Each tick in the base: the open corridor past the crates and the end guard (authored areas). */
     private suspend fun ProtectedAccess.baseTick() {
+        mes("DIAG baseTick state=$state at=${player.coords} inBase=${inBase(player.coords)} sneak=${sneak[player.ownerKey]?.let { "p=${it.passed} e=${it.engaged} f=${it.following}" }}")
         if (state != BASE || !inBase(player.coords)) return
         timer(AsohTimers.base, 1)
         val sneak = sneak[player.ownerKey] ?: return
