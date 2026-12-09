@@ -47,7 +47,7 @@ TALK_STEP = re.compile(r"^\s*(talk|speak|ask|tell|return to|go back to|report)\b
 UNLOCK = re.compile(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b|\buse of\b|\bpermission\b|\bable to\b|\bquest hall\b|\bcan be built\b|\bbuild\b|\bplayer.owned house\b|\bpoh\b|\bdisplay", re.I)
 TRAVEL = re.compile(r"^\s*(travel|teleport|go|head|run|walk|return|sail|fly|make your way)\b[^.]*?\bto\b", re.I)
 GATE_RULES = {"missing_step", "wrong_reward"}
-RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
+RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
             "wrong_reward": "rewards", "reward_lines": "rewards", "missing_item": "items",
             "missing_requirement": "requirements", "journal_step": "journal", "journal_file": "journal"}
 WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "requirements": 10, "journal": 10}
@@ -137,6 +137,24 @@ def reward_obj_matches(o, wiki_text, wiki, repo):
         if rivals:
             continue
         return True  # nothing better to compare: accept the name match
+    return False
+
+
+def interceptor_covers(npc_names, src):
+    """A talk step on a generic npc ("talk to a shopkeeper") is run by the quest's own Kotlin when it
+    registers an npc op interceptor (OpInterceptors.NpcOp, claims(..)) whose code names that kind of
+    npc (DttD: isShop(npc) -> tourShop). Matches a 4+ letter stem of the name ("shop" in shopkeeper)
+    against identifiers in the interceptor source."""
+    if not src or not re.search(r"OpInterceptors\.NpcOp|fun\s+claims\(", src):
+        return False
+    idents = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", src)}
+    camel = {p.lower() for w in re.findall(r"[A-Za-z]+", src) for p in re.findall(r"[A-Z]?[a-z]{3,}", w)}
+    for n in npc_names:
+        for word in n.split():
+            for k in range(len(word), 3, -1):
+                stem = word[:k]
+                if stem in camel or stem in idents:
+                    return True
     return False
 
 
@@ -427,6 +445,10 @@ def grade(path, repo, wiki, notes):
             covered += 1
         elif opts and all(o in options for o in opts):
             covered += 1  # the conversation exists (npc described, not named: "Talk to the fallen man")
+        elif (TALK_STEP.match(s) or opts) and names - {"quest"} and interceptor_covers(names - {"quest"}, hook_src):
+            covered += 1
+            f("warn", "interceptor_step", f"quick_guide[{i}]",
+              f"assumed covered by a generic npc interceptor in the quest's Kotlin: {norm(s)[:110]}")
         elif (TALK_STEP.match(s) or opts) and names - {"quest"}:
             f("error", "missing_step", f"quick_guide[{i}]", f"talk step with no [[talk]] for its npc: {norm(s)[:140]}")
         elif TALK_STEP.match(s) or opts:

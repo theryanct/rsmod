@@ -436,5 +436,19 @@ class RequirementsBuilt(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
 
+class Interceptor(unittest.TestCase):
+    def test_generic_shop_interceptor_covers_talk(self):
+        # DttD 12-08: "Talk to a shopkeeper" runs through TourTalk (OpInterceptors.NpcOp, isShop).
+        src = """
+    private inner class TourTalk : OpInterceptors.NpcOp {
+        override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
+            op == InteractionOp.Op1 && (isCitizen(npc) || isShop(npc)) && zanikNear(player)
+        override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) { if (isShop(npc)) tourShop(npc) }
+    }"""
+        self.assertTrue(G.interceptor_covers({"shopkeeper"}, src))
+        self.assertFalse(G.interceptor_covers({"bartender"}, src))
+        self.assertFalse(G.interceptor_covers({"shopkeeper"}, "fun isShop(npc: Npc) = true"))  # no interceptor
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
