@@ -1,5 +1,7 @@
 package org.rsmod.game.entity.npc
 
+import org.rsmod.game.entity.Player
+
 /**
  * Per-type hunt mode / hunt range overrides set at runtime (the OSRS Wiki aggression import in
  * world-spawns). The OpenRS2 cache is the client cache, which has no server-only hunt opcodes, so
@@ -44,6 +46,34 @@ public object NpcHuntRules {
         if (typeId < 0 || typeId >= current.size) return default
         val range = current[typeId]
         return if (range == NONE) default else range
+    }
+
+    /**
+     * Hunt vetoes: content that makes an npc type ignore some players (God Wars Dungeon followers
+     * leave alone a player wearing an item of their god). Checked per player by the hunt; `true` =
+     * this npc type does not pick that player.
+     */
+    public fun interface HuntVeto {
+        public fun skip(npcTypeId: Int, player: Player): Boolean
+    }
+
+    @Volatile private var vetoes: List<HuntVeto> = emptyList()
+
+    @Synchronized
+    public fun addVeto(veto: HuntVeto) {
+        vetoes = vetoes + veto
+    }
+
+    @Synchronized
+    public fun removeVeto(veto: HuntVeto) {
+        vetoes = vetoes - veto
+    }
+
+    /** `true` if any registered veto says npc type [typeId] leaves [player] alone. */
+    public fun vetoed(typeId: Int, player: Player): Boolean {
+        val current = vetoes
+        for (i in current.indices) if (current[i].skip(typeId, player)) return true
+        return false
     }
 
     private fun IntArray.with(index: Int, value: Int): IntArray {

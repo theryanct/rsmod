@@ -1050,7 +1050,9 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.coinInPot() {
+    private suspend fun ProtectedAccess.coinInPot() {
+        // Ratcatchers' animal-charming lesson takes over the pot while it's due.
+        for (hook in coinInPotHooks.values) if (hook(this)) return
         invDel(inv, FeudObjs.coins)
         mes("You put a coin in the snake charmer's money pot.") // Authored (not Wiki).
         if (!has(FeudObjs.snake_charm)) invAddOrDrop(objRepo, FeudObjs.snake_charm)
@@ -1286,6 +1288,12 @@ constructor(
     }
 
     companion object {
+        /**
+         * Other quests' turns at the snake charmer's money pot (keyed by quest): a hook that
+         * returns true has handled the coin and the pot's charm-and-basket trade is skipped.
+         */
+        public val coinInPotHooks: MutableMap<String, suspend (ProtectedAccess) -> Boolean> = linkedMapOf()
+
         const val STARTED = 1
         private const val BEER1 = 2
         private const val BEER2 = 3

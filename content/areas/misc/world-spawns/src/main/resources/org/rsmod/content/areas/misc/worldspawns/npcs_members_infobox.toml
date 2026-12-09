@@ -8643,7 +8643,7 @@ coords = '0_47_50_10_33'
 # The Face
 [[spawn]]
 npc = 'vc_face'
-coords = '0_47_50_10_33'
+coords = '0_47_50_11_33'
 
 # Squire (Void Knights)
 [[spawn]]
@@ -10504,7 +10504,7 @@ coords = '0_54_50_60_10'
 # Gabriela
 [[spawn]]
 npc = 'burgh_bed_man_wife'
-coords = '0_54_50_60_10'
+coords = '0_54_50_61_10'
 
 # Dampe
 [[spawn]]
@@ -13537,3 +13537,7 @@ coords = '0_49_150_30_28'
 [[spawn]]
 npc = 'favour_jimmy'
 coords = '0_49_150_48_10'
+# Brew'ma in the Wintertodt prison (Wiki map 1635,3986).
+[[spawn]]
+npc = 'wint_brewma'
+coords = '0_25_62_35_18'

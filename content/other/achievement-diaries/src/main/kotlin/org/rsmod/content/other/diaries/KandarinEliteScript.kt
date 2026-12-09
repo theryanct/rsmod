@@ -8,6 +8,7 @@ import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.plugin.scripts.PluginScript
@@ -21,10 +22,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * mix on the Seers' bank roof), BarbarianSmithing (rune hasta), BarbarianPyres (magic pyre ship),
  * MagicUtilityScript (Catherby Teleport).
  *
- * - "Read the Blackboard at Barbarian Assault after reaching level 5 in every role." STAND-IN
- *   (manager 2026-12-08, option b): Barbarian Assault isn't built, so its role levels
- *   (barbassult_rolelevel_*) can't be earned; reading the blackboard ticks the task. BACKLOG: the
- *   solo Barbarian Assault build switches this to the faithful role-level check.
+ * - "Read the Blackboard at Barbarian Assault after reaching level 5 in every role.": reading the
+ *   blackboard with every barbassult_rolelevel_* at 5. Role levels are free from Commander Connad
+ *   (Talk-to, BaRoleLevels in team-rewards; Ryan 2026-12-08).
  */
 class KandarinEliteScript
 @Inject
@@ -39,13 +39,14 @@ constructor(private val diaries: AchievementDiaries, private val locTypes: LocTy
 
     private fun ProtectedAccess.readBlackboard() {
         mes("The blackboard shows a plan of attack for each of the four roles.") // Authored (not Wiki).
-        if (!diaries.isDone(player, DiaryTask.KandarinBlackboard)) {
-            logger.info { "Kandarin Elite blackboard stand-in (Barbarian Assault role levels not built)" }
+        if (KandarinEliteVarBits.roleLevels.all { vars[it] >= ROLE_LEVEL }) {
+            diaries.complete(player, DiaryTask.KandarinBlackboard)
         }
-        diaries.complete(player, DiaryTask.KandarinBlackboard)
     }
 
     companion object {
+        const val ROLE_LEVEL = 5
+
         internal val KANDARIN_ELITE_CLAIM by lazy {
             TierClaim(
                 tier = DiaryTier.Elite,
@@ -73,6 +74,16 @@ constructor(private val diaries: AchievementDiaries, private val locTypes: LocTy
 
 internal object KandarinEliteLocs : LocReferences() {
     val blackboard = find("barbassault_blackboard")
+}
+
+internal object KandarinEliteVarBits : VarBitReferences() {
+    val roleLevels =
+        listOf(
+            find("barbassult_rolelevel_att"),
+            find("barbassult_rolelevel_def"),
+            find("barbassult_rolelevel_col"),
+            find("barbassult_rolelevel_heal"),
+        )
 }
 
 internal object KandarinEliteObjs : ObjReferences() {

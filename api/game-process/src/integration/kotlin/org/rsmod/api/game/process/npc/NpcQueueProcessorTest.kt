@@ -1,14 +1,21 @@
 package org.rsmod.api.game.process.npc
 
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.factory.npcTypeFactory
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 class NpcQueueProcessorTest {
     @Test
@@ -61,6 +68,40 @@ class NpcQueueProcessorTest {
             assertTrue(npc.isDelayed)
             assertEquals(NpcMode.None, npc.mode)
         }
+
+    /**
+     * A handler that re-queues its own queue with a 1-tick delay (a boss fight's tick) while another
+     * entry is pending ran again and again inside one tick and hung the game thread (Zulrah beside
+     * her queued hits, CI 48169149068; Skotizo's tick has the same shape). It must run once a tick.
+     */
+    @Test
+    fun GameTestState.`a self-requeued queue runs once a tick beside a pending queue`() =
+        runInjectedGameTest(RequeueState::class, RequeueModule, RequeueScript::class) { state ->
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            val spinsBefore = NpcQueueSpin.count
+            npc.queue(queues.generic_queue2, 100)
+            npc.queue(queues.generic_queue1, 1)
+            repeat(5) { advance(ticks = 1) }
+            check(state.runs == 5) { "runs over 5 ticks: ${state.runs}" }
+            check(NpcQueueSpin.count == spinsBefore) { "the pass cap was hit" }
+        }
+
+    private class RequeueScript @Inject constructor(private val state: RequeueState) : PluginScript() {
+        override fun ScriptContext.startup() {
+            onNpcQueue(queues.generic_queue1) {
+                state.runs++
+                npc.queue(queues.generic_queue1, 1)
+            }
+        }
+    }
+
+    private object RequeueModule : AbstractModule() {
+        override fun configure() {
+            bind(RequeueState::class.java).`in`(Scopes.SINGLETON)
+        }
+    }
+
+    private class RequeueState(var runs: Int = 0)
 
     private companion object {
         private val man =

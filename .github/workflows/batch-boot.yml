@@ -115,6 +115,13 @@ jobs:
             python3 -I tools/quest-check/transport_ap_shadow.py
           else echo "transport ap shadow check not present yet"; fi
 
+      # Every QuestDef on main is in BuiltQuests.all (The Eyes of Glouphrie was left out in b198) (world).
+      - name: Built quests list check
+        run: |
+          if [ -f tools/quest-check/built_quests.py ]; then
+            python3 -I tools/quest-check/built_quests.py
+          else echo "built quests check not present yet"; fi
+
       # Quest hand-ins taken by Talk-to need a Use-item-on-npc binding too, or an allowlist row (world).
       - name: Hand-in use-on check
         run: |
@@ -137,6 +144,17 @@ jobs:
           if [ -f tools/quest-check/silent_progress_npcs.py ]; then
             python3 -I tools/quest-check/silent_progress_npcs.py
           else echo "silent quest npc check not present yet"; fi
+
+      # Quest specs (content/quests/specs/*.toml, stream C): the fail-closed loader's rules plus the
+      # late-bound names, dialogue sections, QH/journal and landmine checks, pre-boot (seconds, no
+      # gradle; wiki checks skip without wiki-cache). The checkers' regression fixtures run too.
+      # Spec playthroughs (playthrough/spec/*Test) run in the Integration shards.
+      - name: Quest spec lint
+        run: |
+          if [ -f tools/quest-check/quest_speclint.py ] && ls content/quests/specs/*.toml >/dev/null 2>&1; then
+            python3 -I tools/quest-check/quest_speclint.py --all --repo .
+            python3 -I tools/quest-check/quest_spec_tools_test.py
+          else echo "quest spec lint not present yet"; fi
 
       # Runtime-only quest npcs (temp-spawned by quest code or listed in
       # tools/wiki-spawns/runtime_spawned_npcs.txt) must not also be world spawns (Ryan 2026-11-30:

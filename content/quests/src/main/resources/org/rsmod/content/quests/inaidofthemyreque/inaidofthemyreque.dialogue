@@ -1,0 +1,1018 @@
+# Generated from the OSRS Wiki page "Transcript:In Aid of the Myreque" by tools/quests/transcript_to_dialogue.py
+0	section	The Myreque's job offer
+0	section	Veliaf Hurtz
+1	line	Veliaf Hurtz	You're back. Any luck in Canifis?
+1	line	Player	I went back to the place where I first met Vanstrom. He was gone though.
+1	line	Veliaf Hurtz	I feared as much. Worry not though. The day will come when we get our revenge on him and the rest of his kind.
+1	line	Veliaf Hurtz	Anyway, now that you're back, there was something I was hoping you'd help us with.
+1	select	Start the In Aid of the Myreque quest?
+1	option	Yes.
+2	line	Player	What do you need?
+2	line	Veliaf Hurtz	Now that our base of operations is no longer safe, we're going to need to relocate before the vyrewatch descend on us.
+2	line	Player	Seems like a wise move. What part do I play?
+2	line	Veliaf Hurtz	To the south of Mort'ton there's an old town known as Burgh de Rott. The place was abandoned but I hear some escapees from Meiyerditch have made their home there.
+2	line	Player	And you want me to scout the place out?
+2	line	Veliaf Hurtz	Exactly. Head down to Burgh de Rott and see if you can find a suitable place for our new hideout. While you're there, do what you can to forge a good relationship with the townspeople.
+2	line	Player	I'll get it done.
+2	line	Veliaf Hurtz	Be sure to take a weapon of silver with you. You'll find it of great use if vampyres attack. Good luck to you.
+2	action	end
+1	option	No.
+2	line	Player	Sorry. I'm not interested.
+2	line	Veliaf Hurtz	Very well. You know where we are if you change your mind.
+2	action	end
+1	cond	If speaking again:
+2	line	Veliaf Hurtz	Well met, {player}.
+2	line	Player	What do I need to do again?
+2	line	Veliaf Hurtz	Head to Burgh de Rott and see if the town has a suitable location for our new hideout. While you're there, do what you can to forge a good relationship with the townspeople.
+2	line	Veliaf Hurtz	You'll find the town just south of Mort'ton. Good luck.
+2	action	end
+0	section	Radigad Ponfit
+1	line	Player	Hello again.
+1	line	Radigad Ponfit	Hello. I hear you're doing some important work for Veliaf. You'd best get to it.
+1	action	end
+0	section	Polmafi Ferdygris
+1	line	Player	Hey, how's it going?
+1	line	Polmafi Ferdygris	Not so good. It's great to see you're helping us out though.
+1	action	end
+0	section	Ivan Strom
+1	line	Ivan Strom	Is something new and exciting happening?
+1	line	Player	Maybe. Veliaf has asked me to do some work for him. Hopefully it will benefit you all.
+1	action	end
+0	section	Entering Burgh De Rott
+0	section	Attempting to open the gate
+1	box	The gate has been locked. Clearly the townspeople don't want visitors.
+1	line	Florin	Get out of it! You're not having our food or our blood!
+1	action	(Florin throws something at the player)
+0	section	Attempting to enter
+1	line	Florin	Get out of it! You ain't comming in here to get our blood or our food!
+1	line	Player	What on earth makes you think I want your food or your blood?
+1	line	Florin	Hey! Don't try to sweet talk me. I know you want something! But we got nothing! Nothing!
+1	line	Florin	What blood we've got, we're keeping for ourselves! You can tell that stinking Vanstrom to go suck a cow's udder!
+1	line	Florin	And as for food, why we've barely got enough to feed ourselves. So you ain't having none!
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Florin	This is our town! We live here. It's called Burgh de Rott, and you ain't coming in!
+2	line	Player	Where did you all come from?
+2	line	Florin	We escaped from the vampyres. They had us trapped in Meiyerditch to drink our blood! Yuck!
+2	line	Player	What's Meiyerditch?
+2	line	Florin	As if you don't know! It's that dark city to the east where humans are kept like animals to feed those greedy evil vampyres!
+2	line	Player	Sounds like an awful place! Let me in and I'll help you!
+2	line	Florin	Yeah, okay then eh! No way! You can't trick me like that!
+2	action	other
+1	option	Why would I want your blood?
+2	line	Player	Why would I want your blood?
+2	line	Florin	Your probably one of them stinking vampyres in disguise! You ain't coming in!
+2	line	Player	I don't want your blood!
+2	line	Florin	We don't care. You probably want our food then, so you ain't coming in!
+2	action	other
+1	option	Why would I want your food?
+2	line	Player	Why would I want your food?
+2	line	Florin	You probably want to eat it all and we ain't gonna let you!
+2	line	Player	But I don't want to eat your food. I'm plenty healthy enough!
+2	line	Florin	Well, that's as maybe, but yous probably wants to drink ours blood! And you aint having it and you aint coming in!
+2	action	other
+1	option	Ok, goodbye.
+2	line	Player	Okay, goodbye.
+2	action	end
+0	section	Depositing food
+0	section	Trying to put food on the table
+1	box	If you placed food here, it would just get ruined. You decide against it.
+0	section	Searching the chest
+1	box	The chest contains some empty packages. It looks like they were used to hold food.
+0	section	Using food on the chest
+1	box	You gingerly place the food into the chest.
+1	line	Florin	Blimey, did you see that? [He/She] put some food in the chest for us! [He/She]'s probably not after anything!
+1	action	end
+0	section	Speaking to Florin after using food on the chest
+1	line	Florin	Hey, what did you put in that chest? Is it something tasty, like a nice cooked snail? Or perhaps a well matured piece of cheese with some fresh bread? Ohhh, I bet it's dead tasty...
+1	action	below
+0	section	Speaking to citizens
+1	action	Dialogue is the same between citizens unless specified, names are changed
+1	line	Citizen	Hey there. How's it going?
+1	line	Player	Not so bad.
+1	option	How come you have no food?
+2	option	Dialogue 1
+3	line	Player	How come you have no food?
+3	line	Citizen	Well obviously we just don't seem to get out to the shops like we used to!
+3	action	other
+2	option	Dialogue 2
+3	line	Player	How come you have no food?
+3	line	Citizen	We can only stay in the village and there's precious little food in here, just rats to live on! Not very appetising.
+3	line	Citizen	There's also nowhere to store any food around here, the town is incredibly run down.
+3	action	other
+2	option	Dialogue 3
+3	line	Player	How come you have no food?
+3	line	Citizen	We dare not leave the town for fear that the vampyres might spot us and force us to pay a blood tithe.
+3	line	Citizen	We're all very weak and would most likely die if they took more blood from us.
+3	action	other
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Citizen	This is our town! We's live here. It's called Burgh de Rott. It aint much to look at, but it's our home.
+2	action	other
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	cond	If speaking to one of Florin, Luscion, Sergiu, Sorin, Ileana, Radu, Valeria, Grigore, Emilia:
+3	option	Dialogue 1
+4	line	Citizen	My name's [citizen name]. I do a bit of this, a bit of that. Just try to survive really, there's nothing much else we can do.
+4	action	other
+3	option	Dialogue 2
+4	line	Citizen	Oh, my name's [citizen name]. I just help out around here, you know, gathering food and so on.
+4	action	other
+3	option	Dialogue 3
+4	line	Citizen	Not that it makes much difference but my name's [citizen name]. Like all the other survivors here, I just try to make do and get through each day at a time.
+4	action	other
+2	cond	If speaking to one of Vasile, Razvan, Luminata:
+3	option	Dialogue 1
+4	line	Citizen	Oh hi. I'm [citizen name]. I hunt rats mostly. Speaking of which, this rat tastes awful, but it's the only food we have!
+4	action	other
+3	option	Dialogue 2
+4	line	Citizen	Huh? I'm [citizen name]. Ravaging after food is what I mostly do. Ocasionally I'll happen across a rat, and that's a good day, just like today!
+4	action	other
+3	option	Dialogue 3
+4	line	Citizen	Oh, hello. [Citizen name] is the name and I help to keep the village clear of rat infestations. Clearly I love my work, as I bring it home with me... On a stick!
+4	action	other
+2	cond	If speaking to one of Simona, Calin, Nicoleta, Mihail:
+3	line	Citizen	I'm [citizen name]. I'm just trying to stay warm.
+3	action	other
+2	cond	If speaking to Elisabeta:
+3	line	Elisabeta	I'm Elisabeta, the village leader.
+3	action	other
+2	cond	If speaking to Teodor:
+3	line	Teodor	I'm Teodor. I'm a farmer. Not that there's much to grow here.
+3	action	other
+2	cond	If speaking to Aurel:
+3	action	other
+3	line	Player	What do you do here?
+3	line	Aurel	I'm Aurel, the village store owner.
+3	line	Player	Can you open the shop for me please?
+3	line	Aurel	I'm sorry my friend, but I cannot open a store which has no stock.
+3	action	other
+2	cond	If speaking to Cornelius:
+3	line	Player	What do you do here?
+3	line	Cornelius	I'm Cornelius. I don't really do anything here.
+3	action	other
+2	cond	If speaking to Gabriela:
+3	line	Player	What do you do here?
+3	line	Gabriela	I'm Gabriela. I'm looking after my husband who isn't feeling too well!
+3	action	other
+1	option	Are there any 'out of the way' places here?
+2	line	Player	Are there any 'out of the way' places here?
+2	line	Citizen	How do you mean, 'out of the way'?
+2	line	Player	Somewhere where myself and a couple of friends could hold up for a while without attracting any vampyre attention?
+2	line	Citizen	Ah, right, I know what you mean. Hmm, let's think now...
+2	line	Citizen	Well, there's the inn. You could look there I suppose. The cellar would have been useful, but the trapdoor down to it is covered with rubble from a broken wall.
+2	line	Citizen	The cellar itself is probably filled with rubble as well. But you may be able to do something with it.
+2	line	Player	That could work. Thanks.
+2	line	Citizen	Listen, if you do decide to join us here, we'll expect you to contribute. You know, help to fix things up a bit.
+2	action	other
+1	option	Okay, thanks.
+2	line	Player	Okay, thanks.
+2	action	end
+0	section	Child Citizen
+1	action	Dialogue is the same between Ivan, Catalina, Victor, Helena, names are changed
+1	line	Child Citizen	Sorry. I shouldn't talk to strangers.
+1	action	end
+0	section	Marius
+1	box	The man is too ill to talk.
+1	action	end
+0	section	Temple Trek
+0	section	Ivan is forced to heal
+1	line	Ivan	Urgh, just had to eat some food, I only have [1-14] left.
+0	section	Vampyre retreats
+1	line	Vampyre Juvinate	Ha, ha , ha, time to disappear and re-juvinate!
+0	section	Reaching the temple
+1	line	Ivan Strom	Many thanks for bringing me safely to the temple, I'm going to
+1	line	Ivan Strom	rush on ahead as I'm eager to get out of these muddy clothes.
+0	section	Cleaning the inn
+0	section	Clearing the entrance to the basement
+1	box	You swing your pickaxe at the rubble...
+1	box	...and successfully break it down.
+0	section	Clearing the basement
+1	cond	Mining rubble:
+2	box	You manage to mine the rubble to pieces.
+1	cond	Upon clearing the first piece of rubble:
+2	box	You manage to mine the rubble to pieces. You should be able to move what's left out of the cellar now. Though you'll need something to carry it in.
+1	cond	Scooping out the rubble:
+2	cond	With a pot:
+3	box	You use a pot to scoop the rubble into a bucket.
+2	cond	With a spade:
+3	box	You use a spade to scoop the rubble into a bucket.
+1	cond	Upon clearing a piece of rubble and receiving items:
+2	box	Some rubbish falls out of the rubble as you pick it up. It's too big to fit in the bucket.
+1	cond	Upon clearing a piece of rubble and receiving a plaster fragment:
+2	cond	If inventory is full:
+3	box	You find a piece of plaster with some interesting inscriptions on it, but you don't have enough space to keep it. You throw it into the bucket with the rest of the rubble.
+2	cond	If inventory is not full:
+3	box	You find a piece of plaster with some interesting inscriptions on it.
+1	cond	Upon clearing a piece of rubble and receiving a dusty scroll:
+2	cond	If inventory is full:
+3	box	You find a scroll with some interesting writing on it, but you don't have enough space to keep it. You throw it into the bucket with the rest of the rubble.
+2	cond	If inventory is not full:
+3	box	You find a scroll with some interesting writing on it.
+1	cond	Upon clearing the last piece of rubble:
+2	box	You clear out the last of the rubble.
+2	box	As you clear away the last of the rubble, you notice a dusty looking wall plaque which you hadn't spotted before.
+0	section	Getting rid of the rubble
+1	cond	Trying to drop/empty when in the basement:
+2	box	You'll just fill the room up with rubble again if you [drop/empty] the bucket here.
+1	cond	Trying to drop/empty when in Burgh de Rott:
+2	box	The people of Burgh de Rott would not be happy if you dumped the rubble here.
+0	section	Speaking to citizens while clearing the inn
+1	line	Citizen	Hey there. So you're looking to clear out the cellar at the inn? How's it going?
+1	line	Player	Not so bad, but it's a lot of hard work to be honest.
+1	line	Citizen	Oh well, I'm sure you can manage.
+1	select	Select an Option
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	action	above
+1	option	Okay, thanks.
+2	line	Player	Okay, thanks.
+2	action	end
+0	section	Speaking to citizens after clearing the inn
+1	line	Player	Hey there, I'm finished with my project at the inn.
+1	line	Citizen	Oh, that's good to know.
+1	select	Select an Option
+1	option	What do you do here?
+2	action	above
+1	option	What do you think of your town?
+2	line	Player	What do you think of your town?
+2	line	Citizen	It's barely a town. I mean, not exactly a breeding ground for high society is it?
+2	line	Citizen	At least we can hide from the vampyres here though. Hopefully we can start to get things up and running soon. You know, some of the trappings of normal life.
+2	action	other
+1	option	I'd like to help fix up the town.
+2	line	Player	I'd like to help fix up the town.
+2	line	Citizen	Oh, that's very kind of you!
+2	line	Citizen	Perhaps you'd consider fixing up the general store. Go and have a chat with Aurel if you want more details.
+2	line	Player	Hmm, sounds interesting.
+2	action	other
+1	option	I'd best be off.
+2	line	Player	I'd best be off.
+2	action	end
+0	section	Fixing the general store
+0	section	Aurel
+1	cond	First time talking:
+2	line	Player	Hey there, I'm finished with my project at the inn.
+2	line	Aurel	Oh, that's good to know.
+1	cond	Talking again:
+2	line	Player	Hello!
+2	line	Aurel	Yeah, what can I do ya for?
+1	cond	After fixing the roof and wall, first time:
+2	line	Aurel	Hi there. You've done a good job on my store! It's starting to look great!
+2	line	Player	Yeah, but I've only fixed the roof and the walls.
+1	cond	After fixing the roof and wall, talking again:
+2	line	Player	Hello, I wonder if I could ask a few questions?
+2	line	Aurel	Sure, go ahead.
+1	cond	After fully helping the shop:
+2	line	Player	What do you do here?
+2	line	Aurel	I'm Aurel, the village store owner.
+2	line	Player	Can you open the shop for me please?
+1	select	Select an Option
+1	option	What do you do here?
+2	line	Player	What do you do here?
+2	line	Aurel	I'm Aurel the village store owner.
+2	line	Player	Can you open the shop for me please?
+2	cond	Before fully helping the shop:
+3	line	Aurel	I'm sorry my friend, but I cannot open a store which has no stock.
+3	action	other
+2	cond	After fully helping the shop:
+3	action	
+1	option	What do you think of your town?
+2	line	Player	What do you think of your town?
+2	cond	Before offering to fix the roof and wall:
+3	line	Aurel	It's barely a town. I mean, not exactly a breeding ground for high society is it?
+3	line	Aurel	At least we can hide from the vampyres here though. Hopefully we can start to get things up and running soon. You know, some of the trappings of normal life.
+2	cond	After offering to fix the roof and wall:
+3	line	Aurel	Well, it would look a lot nicer if someone managed to fix up the general store I think.
+2	cond	After fixing the roof and wall:
+3	line	Aurel	It's looking better since you fixed my store, that's for sure. It would be good to get some stock in as well though.
+3	line	Aurel	Just some basic commodities, nothing too fancy like.
+2	action	other
+1	option	How did everyone come to be here?
+2	line	Player	How did everyone come to be here?
+2	line	Aurel	We managed to escape from Meiyerditch where we were being farmed as food for the vampyres.
+2	line	Player	Meiyerditch?
+2	line	Aurel	That's right. It's part of the Sanguinesti region to the east of here.
+2	action	other
+1	option	I'd like to help fix up the town.
+2	line	Player	I'd like to help fix up the town.
+2	cond	First time:
+3	line	Aurel	Oh, that's very kind of you!
+3	line	Aurel	Perhaps you would consider helping to fix up my general store. It certainly could do with sorting out.
+3	line	Player	What needs fixing?
+3	line	Aurel	Please can you fix the roof, then the walls. Once that's done, come and have a chat with me regarding the stores stock.
+3	line	Player	I'll take a look.
+2	cond	After offering to fix the roof and wall:
+3	line	Aurel	Yes I know. You said you'd help fix up my general store!
+3	line	Player	Oh! Right, did I? Where was I?
+3	line	Aurel	Well, I'm not sure. Could you take a look at the roof and then look at the walls. Once you've done that come and have a chat with me.
+2	cond	After offering to bring stock:
+2	action	other
+1	option	What should I do now?
+2	line	Player	What should I do now?
+2	cond	Before fixing the roof and wall:
+3	line	Aurel	I thought you were fixing up my general store? First fix the roof, then the walls. After that, come and have a chat with me.
+3	action	other
+2	cond	After fixing the roof and wall, first time asking:
+3	line	Aurel	Well you could stock the store for us. We'd really start looking like a town then.
+3	line	Player	What stock do you need?
+3	line	Aurel	I need 3 tinderboxes, 10 snails of any type/raw mackerel and 10 bronze axes.
+3	box	Aurel gives you a crate.
+3	line	Aurel	There you go. You can put them in that.
+3	action	other
+2	cond	After fixing the roof and wall, asking again:
+3	line	Aurel	You need to collect 10 bronze axes, 10 [snails of any type/raw mackerel] and 3 tinderboxes.
+1	option	I'd best be off.
+2	line	Player	I'd best be off.
+2	action	end
+0	section	Fixing the roof
+1	box	The roof looks like it's seen better days. The planks are all rotten and the nails have gone rusty.
+1	select	Fix the roof?
+1	option	Yes.
+2	cond	If the player does not have the items to fix the hole:
+3	box	You do not have the required items to do that. You need a hammer, 3 basic planks and 12 nails of any kind.
+3	action	end
+2	cond	If the player does have the items to fix the hole:
+3	box	You use some wooden planks and nails to patch up the hole in the roof.
+3	action	end
+1	option	No.
+2	action	end
+0	section	Fixing the wall
+1	box	The wall has a large hole in it surrounded by rotten wood and rusty metal. It looks like it was once boarded up with nails and wooden planks.
+1	select	Fix the wall?
+1	option	Yes.
+2	cond	If the player does not have the items to fix the hole:
+3	box	You do not have the required items to do that. You need a hammer, 3 basic planks and 12 nails of any kind.
+3	action	end
+2	cond	If the player does have the items to fix the hole:
+3	box	You use some wooden planks and nails to fix up the wall.
+3	action	end
+1	option	No.
+2	action	end
+0	section	Interacting with the crate
+0	section	Searching the crate
+1	cond	If empty:
+2	box	The crate is empty.
+1	cond	If partially filled:
+2	box	More still needs adding to the crate. You need to collect [X] bronze axes, [X] mackerel, and [X] tinderboxes.
+1	cond	If filled:
+2	box	The crate is packed with stock. You should return it to the store.
+1	action	end
+0	section	Using a requested item on the crate
+1	cond	If the crate needs more of an item:
+2	select	Would you like to fill the crate with [food/tinderboxes/bronze axes]?
+2	option	Yes, I'll fill the crate.
+3	box	You add [X] [item] to the crate.
+3	cond	If more is needed:
+4	box	You need another [X] [item] to fill this crate.
+3	cond	If no more is needed:
+4	box	The crate is now full of [item].
+3	action	end
+2	option	No, I just want to add one.
+3	box	You add a [item] to the crate.
+3	cond	If no more is needed:
+3	action	end
+1	cond	If the crate is filled with enough of the item:
+2	box	You've already filled the crate with [item].
+2	action	end
+0	section	Handing in store stock
+1	box	You show the full crate to Aurel who takes it off your hands.
+1	line	Aurel	Wow, that's fantastic. Well done! You're doing a great job.
+1	box	Aurel quickly puts the stock out around the shop.
+1	line	Aurel	Hey, you've done such a great job for me. Would you consider helping us fix up the bank as well?
+1	line	Player	I can probably look into it.
+0	section	Speaking to citizens while fixing the general store
+1	cond	Before fixing the roof and wall:
+2	line	Player	Hello, I wonder if I could ask a few questions?
+2	line	Citizen	Sure, go ahead.
+1	cond	After fixing the roof and wall, before offering to bring stock:
+2	line	Citizen	Hi there. You've done a good job that general store.
+2	line	Player	Yeah, but I've only fixed the roof and the walls.
+1	select	Select an Option
+1	option	What do you do here?
+2	action	above
+1	option	What do you think of your town?
+2	line	Player	What do you think of your town?
+2	cond	Before fixing the roof and wall:
+3	line	Citizen	It's barely a town. I mean, not exactly a breeding ground for high society is it?
+3	line	Citizen	At least we can hide from the vampyres here though. Hopefully we can start to get things up and running soon. You know, some of the trappings of normal life.
+2	cond	After fixing the roof and wall:
+3	line	Citizen	It's coming together now. The store is looking nicer now that it's been fixed up a bit. It would be better with some stock in it though.
+2	action	other
+1	option	How did everyone come to be here?
+2	line	Player	How did everyone come to be here?
+2	line	Citizen	We managed to escape from Meiyerditch where we were being farmed as food for the vampyres.
+2	line	Player	Meiyerditch?
+2	line	Citizen	That's right. It's part of the Sanguinesti region to the east of here.
+2	action	other
+1	option	I'd like to help fix up the town.
+2	line	Player	I'd like to help fix up the town.
+2	line	Citizen	Oh, that's nice, but weren't you helping out Aurel?
+2	line	Player	Maybe I was?
+2	line	Citizen	I'd go and have a chat with him again if I were you.
+2	action	other
+1	option	What should I do now?
+2	line	Player	What should I do now?
+2	cond	After offering to fix the roof and wall:
+3	line	Citizen	I thought you were helping Aurel with something? Perhaps fixing up his store?
+3	line	Player	Oh, was I?
+3	line	Citizen	I'd go and have a chat with him if I were you.
+2	cond	After promising to bring stock:
+3	line	Citizen	I thought you were helping Aurel stock his store?
+2	action	other
+1	option	Okay, thanks.
+2	line	Player	Okay, thanks.
+2	action	end
+0	section	Fixing the bank
+0	section	Fixing the bank booth
+1	box	This bank booth is in an awful condition. There's a lot of broken glass and most of the wooden structure of the booth has been destroyed.
+1	select	Fix the booth?
+1	option	Yes.
+2	cond	If the player does not have the items to fix the hole:
+3	box	You do not have the required items to do that. You need a hammer, 1 swamp paste, 2 basic planks and 8 nails of any kind.
+3	action	end
+2	cond	If the player does have the items to fix the hole:
+3	box	You use some swamp paste to fix the bits of glass back together and then repair the structure of the booth with some wooden planks and nails.
+3	action	end
+1	option	No.
+2	action	end
+1	cond	Using the bank booth before there is a banker:
+2	box	While the booth looks functional, there still isn't anyone working behind the booth to serve you.
+0	section	Fixing the bank wall
+1	box	The wall has a large hole in it surrounded by rotten wood and rusty metal. It looks like it was once boarded up with nails and wooden planks.
+1	select	Fix the wall?
+1	option	Yes.
+2	cond	If the player does not have the items to fix the hole:
+3	box	You do not have the required items to do that. You need a hammer, 3 basic planks and 12 nails of any kind.
+3	action	end
+2	cond	If the player does have the items to fix the hole:
+3	box	You use some wooden planks and nails to fix up the wall.
+3	action	end
+1	option	No.
+2	action	end
+0	section	Speaking to citizens while fixing the bank
+1	action	Dialogue is the same between citizens unless specified, names are changed
+1	cond	After fixing the bank booth:
+2	line	Player	Hello.
+1	cond	After fixing the bank booth and wall:
+2	line	Citizen	Hey it's you! You're doing a great job with the town! It's really getting a lot better!
+2	line	Player	I'm happy to help!
+1	select	Select an Option
+1	option	What do you do here?
+2	action	above
+1	option	What do you think of your town?
+2	line	Player	What do you think of your town?
+2	line	Citizen	It's a lot better now that we have a general store, you're doing a great job! What a hero!
+2	action	other
+1	cond	After fixing the bank booth and wall:
+2	line	Citizen	Oh, I think it's going great. We're all so pleased with the work you're doing, but there's still lots left to do.
+2	action	other
+1	option	How did everyone come to be here?
+2	action	above
+1	option	What should I do now?
+2	line	Player	What should I do now?
+2	cond	Before fixing the bank booth:
+3	line	Citizen	It would be good if you could fix the bank up. I'd suggest starting with the bank booth first.
+3	action	other
+2	cond	Before fixing the bank wall:
+3	line	Citizen	You need to fix up the bank. If the booth is done then you should move onto the wall.
+3	action	other
+2	cond	After fixing the bank booth and wall:
+3	line	Citizen	Well, the bank is all fixed now, but it isn't going to serve people all on its own. You'll have to recruit someone!
+3	action	other
+1	option	Okay, thanks.
+2	action	above
+0	section	Recruiting Cornelius
+1	action	Cornelius' dialogue is the same as other citizens except for below
+1	option	What should I do now?
+2	line	Player	What should I do now?
+2	line	Cornelius	Well, the bank is all fixed now, but it isn't going to serve people all on its own. You'll have to recruit someone!
+2	line	Player	Do you fancy the job?
+2	line	Cornelius	Me? Why, I guess I could... Yes, in fact, I'm sure I could!
+2	line	Cornelius	I'd best go and get changed now...
+2	box	Cornelius gets changed into some more suitable attire and stands behind the bank booth.
+2	action	end
+0	section	Fixing the furnace
+0	section	Fixing the hole in the furnace
+1	box	There's a large hole in the chimney of the furnace which is probably why it doesn't work.
+1	select	Fix the chimney?
+1	option	Yes.
+2	cond	If the player does not have the items to fix the hole:
+3	box	You do not have the required items to do that. You need a hammer and 2 steel bars.
+3	action	end
+2	cond	If the player does have the items to fix the hole:
+3	box	You use some steel bars to fix the hole in the furnace chimney.
+3	action	end
+1	option	No.
+2	action	end
+0	section	Refuelling the furnace
+1	box	The furnace has been repaired now. However, it needs some fuel before it can be used.
+1	select	Refuel the furnace?
+1	option	Yes.
+2	cond	If the player does not have the items to fuel the furnace:
+3	box	You need some coal to refuel the furnace.
+3	action	end
+2	cond	If the player does have the items to fuel the furnace:
+3	box	You place some coal into the newly fixed furnace.
+3	action	end
+1	option	No.
+2	action	end
+0	section	Lighting the furnace
+1	box	The furnace has been repaired and refueled. It just needs lighting now.
+1	select	Light the furnace?
+1	option	Yes.
+2	cond	If the player does not have the items to light the furnace:
+3	box	You need a tinderbox to light the furnace.
+3	action	end
+2	cond	If the player does have the items to light the furnace:
+3	box	You light the furnace...
+3	action	Continues in next section.
+1	option	No.
+2	action	end
+0	section	Speaking to citizens while fixing the furnace
+1	line	Citizen	Hello there. Thank you so much for all of your work so far. We all really appreciate it.
+1	line	Player	Thanks.
+1	select	Select an Option
+1	option	What do you do here?
+2	action	above
+2	cond	If speaking to Cornelius:
+3	line	Cornelius	I'm Cornelius. I run the bank now.
+3	action	other
+1	option	What do you think of your town?
+2	line	Player	What do you think of your town?
+2	line	Citizen	Oh it's brilliant, but we could really do with somewhere to melt down the local ores. Maybe you could fix up the furnace?
+1	option	Why does everyone stay in this town?
+2	line	Player	Why does everyone stay in this town?
+2	line	Citizen	It's safer here than anywhere else in Morytania. I guess we could try and escape across the Salve but those horrible ghasts in Mort Myre would probably just eat us alive!
+1	option	What should I do now?
+2	line	Player	What should I do now?
+2	line	Citizen	You've already done quite a lot and we're all super grateful. That said, I overheard someone saying how great it would be if the old furnace were up and working again.
+1	option	Okay, thanks.
+2	line	Player	Okay, thanks.
+2	action	end
+0	section	At Castle Drakan
+1	line	Vanstrom Klause	Gadderanks.
+1	line	Gadderanks	My lord... We've finished our latest round of tithing. I'm afraid we haven't been able to collect the desired amount.
+1	line	Vanstrom Klause	I saw your wife today, Gadderanks. She's well.
+1	line	Vanstrom Klause	I hope she stays that way.
+1	line	Gadderanks	My lord Vanstrom, there are precious few human settlements left worth collecting tithes from.
+1	line	Gadderanks	Mort'ton is just a dead town, full of afflicted. Lord Malak was so ill when he drank of them last time.
+1	line	Gadderanks	Canifis is delivering more than expected but that still isn't sufficient.
+1	line	Gadderanks	Please, where should I get the remainder from?
+1	line	Vanstrom Klause	I couldn't care less for your problems Gadderanks. Just do the job you've been appointed to do.
+1	line	Vanstrom Klause	Wait... Do you smell that? Smoke. It's coming from Burgh de Rott.
+1	line	Gadderanks	But Burgh de Rott is abandoned.
+1	line	Vanstrom Klause	No. Burgh de Rott was abandoned. That is clearly no longer the case.
+1	line	Vanstrom Klause	It seems you have a fresh appointment, Gadderanks. I hope there will be no more delay.
+1	line	Gabriela	It's Gadderanks! He's found us!
+1	action	end
+0	section	Gadderanks arrives at Burgh de Rott
+0	section	Speaking to citizens after fixing the furnace
+1	cond	If speaking to Aurel:
+1	line	Aurel	Well done big shot! The smoke from the furnace attracted Gadderanks and his juvinates!
+1	cond	If speaking to any other citizen:
+2	line	Citizen	Well done big shot! The smoke from the furnace attracted Gadderanks and his juvinates. They've set up a blood tithing station in the general store!
+1	select	Select an Option
+1	option	Who's Gadderanks?
+2	line	Player	Who's Gadderanks?
+2	line	Citizen	He's some human lackie for the vampyres. His job is to collect blood tithes from all the villages around here. He goes around with his juvinate bodyguards because he's too weak to defend himself.
+2	action	other
+1	option	What's a juvinate?
+2	line	Player	What's a juvinate?
+2	line	Citizen	A form of vampyre. They're stronger than juveniles but not as bad as a full-blown vyre. Still, no one that I've seen has ever gotten the better of one.
+2	action	other
+1	option	What should I do now?
+2	line	Player	What should I do now?
+2	line	Citizen	If I were you, I'd get out of town. Now that Gadderanks is here, I doubt many people will stay around!
+2	line	Player	Maybe I can stop him.
+2	cond	If speaking to Aurel:
+3	line	Aurel	Ha! In your dreams. He's right here if you want to give it a go. It's your funeral though!
+2	cond	If speaking to any other citizen:
+3	line	Citizen	Ha! In your dreams. He's set up in the general store if you want to give it a go. It's your funeral though!
+2	action	other
+1	option	Oh, sorry.
+2	line	Player	Oh, sorry.
+2	action	end
+1	option	Okay, thanks.
+2	line	Player	Okay, thanks.
+2	action	end
+0	section	At the general store
+0	section	Gadderanks
+1	line	Player	What's going on here?
+1	cond	First time talking:
+2	line	Gadderanks	Oh happy days! It's so good we found all these specimens here! If it hadn't been for some good soul lighting that furnace, we'd have never come down here!
+2	line	Gadderanks	Now I should be able to make my blood tithe quota... especially after you pay your tithe. You look like an incredibly fit specimen!
+2	line	Gadderanks	I bet you could pay twice as much as the others before passing out!
+2	line	Player	I don't have any intentions of paying a blood tithe!
+2	line	Gadderanks	Ha! We'll see about that!
+1	cond	Talking again:
+2	line	Gadderanks	Do I need to explain it all again? Stand in line ready to pay your blood tithe!
+1	action	end
+0	section	Vampyre Juvinate
+1	line	Player	What's going on here?
+1	cond	First time talking:
+2	line	Vampyre Juvinate	We're getting some delicious blood tithes from these sacks of food. Yum!
+1	cond	Talking again:
+2	line	Vampyre Juvinate	You deaf? We're getting some delicious blood tithes from these sacks of food.
+1	action	end
+0	section	Wiskit
+1	line	Player	What's going on here?
+1	line	Wiskit	They're draining my blood, that's what they're doing!
+1	action	end
+0	section	After speaking to all three
+1	line	Gadderanks	I've had enough of you poking your nose in here! If you think you can stop us, go ahead!
+1	action	After defeating one Vampyre:
+2	line	Veliaf Hurtz	Fear not my friend! I will come to your aid!
+1	action	After defeating both Vampyres and Gadderanks:
+2	line	Gadderanks	*cough*
+2	line	Veliaf	Huh, it looks like Gadderanks is still alive. Perhaps he's ready to give us some information before he meets his maker.
+2	line	Player	You don't look too well, Gadderanks. Against my better judgement, I feel sorry for you.
+2	line	Gadderanks	You... You do?
+2	line	Player	Yes, I do. I understand that you wanted to feel strong, but you took the wrong side.
+2	line	Gadderanks	But... you don't understand. I just didn't want my family... I wanted to keep them safe.
+2	line	Player	You need to take a second and think of them then. Think of why you did this in the first place. All of that will count for nothing if you don't help us!
+2	line	Gadderanks	Then... will you do me a favour? Please, try to save them. Please! I beg you!
+2	line	Player	You have my word. If we find them, we'll take care of them.
+2	line	Gadderanks	Thank you. I have some information which may help you...
+2	line	Gadderanks	They fear some things. Silver dust and garlic to name a couple. Also outlawed are *cough* -ralander and *cough* -ders eggs. The potion which you make with them is also forbidden.
+2	line	Player	Take it easy Gadderanks. Let's see if we can sort you out.
+2	line	Gadderanks	It's too late for me *cough*. Though with what I've told you *cough*, perhaps you can find a way to *cough* bring light to Morytania.
+2	box	Gadderanks passes away.
+2	line	Aurel	Hey there! Gadderanks dropped this warhammer, I guess it belongs to you now!
+2	box	Aurel gives you Gadderanks' Warhammer.
+2	action	end
+0	section	Veliaf
+1	line	Player	Phew! Thanks for your help Veliaf. It sure was good of you to turn up.
+1	line	Veliaf	Don't mention it. Have you had any luck with finding us a new hideout?
+1	line	Player	I have. The cellar of the inn here should work perfectly.
+1	line	Veliaf	Excellent! Now, I must return to the Hollows. Please, meet me there so we can arrange getting everyone down here safely.
+1	line	Player	Sure.
+1	box	Veliaf heads back to the Hollows.
+0	section	At the Myreque Hideout
+1	line	Veliaf Hurtz	Well met, friend. Glad you made it back in one piece.
+1	line	Player	Likewise. So, what happens now?
+1	line	Veliaf Hurtz	Do you know of Drezel?
+1	line	Player	The priest at Paterdomus? Yes, I've helped him out before.
+1	line	Veliaf Hurtz	Ah, excellent. Well Drezel is an old friend and he's agreed to do us a favour. Ivan is too young and inexperienced to be out here with us. He also aspires to be a priest himself.
+1	line	Veliaf Hurtz	Drezel has agreed to take him in and train him. Once he is older and wiser, he can rejoin our fight as a spiritual advisor.
+1	line	Veliaf Hurtz	Myself, Polmafi and Radigad will soon be heading down to Burgh de Rott. While we do so, I'd appreciate it if you could escort Ivan to Paterdomus.
+1	line	Player	I'm sure I can manage that.
+1	line	Veliaf Hurtz	Thank you. There's something else I could use your help with as well.
+1	line	Veliaf Hurtz	I'm sure you've noticed by now that our weapons have limited use against the vampyres. Even weapons made of silver only go so far. If we're to have any hope of beating their kind, we'll need to address this problem.
+1	line	Veliaf Hurtz	If you've met Drezel, then I've no doubt that he's told you the tale of the Seven Priestly Warriors who blessed the Salve and saved Misthalin.
+1	line	Player	He has indeed.
+1	line	Veliaf Hurtz	Well I have heard rumour that one of these warriors, a man called Ivandis Seergaze, used a weapon of great power against the vampyres. I have also heard that he isn't actually buried at Paterdomus with the others.
+1	line	Player	I see. And you'd like me to look into this?
+1	line	Veliaf Hurtz	If you could, my friend, you would have my gratitude. Drezel will likely know more, though I find he isn't always forthcoming where rumours are involved.
+1	line	Player	I'll see what I can dig up.
+1	line	Veliaf Hurtz	Before you go, do you mind telling Polmafi and Radigad that it's time for us to depart.
+1	line	Player	Sure.
+1	action	continue
+0	section	Veliaf
+1	cond	If speaking to again:
+2	line	Player	Hello again.
+2	line	Veliaf Hurtz	Well met. Do you need something?
+1	select	Select an Option
+1	option	What do I need to do now?
+2	line	Player	What do I need to do now?
+2	cond	If the player has not spoken to Polmafi and Radigad:
+3	line	Veliaf Hurtz	First, let Polmafi and Radigad know that it's time for us to depart. After you've done that, please could you escort Ivan to Paterdomus.
+3	line	Veliaf Hurtz	Once you're there, Drezel might be able to help you with this Ivandis business.
+3	action	other
+2	cond	If the player has spoken to Polmafi and Radigad:
+3	line	Veliaf Hurtz	Please could you escort Ivan to Paterdomus. Once you're there, Drezel might be able to help you with this Ivandis business.
+3	action	other
+1	option	What do you make of what Gadderanks said?
+2	line	Player	What do you make of what Gadderanks said?
+2	line	Veliaf Hurtz	It could be a load of rubbish, but it may be worth looking into. I recognise at least two of the items he mentioned as ingredients for a potion.
+2	line	Veliaf Hurtz	The mention of garlic and silver is interesting though. We know vampyres are weak to both. The way he talked though suggests they could be used in a potion as well.
+2	line	Player	How would I test that?
+2	line	Veliaf Hurtz	A good question my friend, but I have no answer for you. Perhaps you could experiment?
+2	action	other
+1	option	Why does Ivan need to go to Paterdomus?
+2	line	Player	Why does Ivan need to go to Paterdomus?
+2	line	Veliaf Hurtz	He'll be safer there under the eye of Drezel. Drezel can help him further his spiritual skills so that when he is older and wiser, he can rejoin the fight.
+2	action	other
+1	option	Tell me more about Ivandis.
+2	line	Player	Tell me more about Ivandis.
+2	line	Veliaf Hurtz	Long ago, the Seven Priestly Warriors drove the vampyre forces out of Misthalin and blessed the Salve so that they'd never be able to return.
+2	line	Veliaf Hurtz	Now, the priests of Saradomin would have you believe that all seven are buried beneath Paterdomus. However, I have heard rumour that one of the warriors, Ivandis Seergaze, is actually buried elsewhere.
+2	line	Player	So where is he buried instead?
+2	line	Veliaf Hurtz	He supposedly led countless charges into Morytania and ultimately perished somewhere within these lands. If that is the case, his followers would likely have buried him near the place he died.
+2	line	Veliaf Hurtz	The reason this is important is because it is said that Ivandis wielded a weapon of great power against the vampyres. If he died in Morytania, this weapon may have been buried with him.
+2	action	other
+1	option	I'd best be off.
+2	line	Player	I'd best be off.
+2	action	end
+1	option	Okay, thanks.
+2	line	Player	Okay, thanks.
+2	action	end
+0	section	Polmafi
+1	cond	Speaking to Polmafi before Polmafi:
+2	line	Player	Hey. Veliaf says it's time to head down to the new hideout in Burgh de Rott. Could you let Radigad know as well? I'm taking Ivan to Paterdomus.
+2	line	Polmafi Ferdygris	Okay. Thanks for letting me know. I'll tell Radigad.
+2	action	end
+1	cond	After informing Radigad or Polmafi:
+2	line	Polmafi Ferdygris	Don't worry, I'm just getting my stuff together before leaving. Good luck with your trip to the temple.
+2	action	end
+0	section	Radigad
+1	cond	Speaking to Radigad before Polmafi:
+2	line	Player	Hey. Veliaf says it's time to head down to the new hideout in Burgh de Rott. Could you let Polmafi know as well? I'm taking Ivan to Paterdomus.
+2	line	Radigad Ponfit	Okay. Thanks for letting me know. I'll tell Polmafi.
+2	action	end
+1	cond	After informing Radigad or Polmafi:
+2	line	Radigad Ponfit	Don't worry, I'm just getting my stuff together before leaving. Good luck with your trip to the temple.
+2	action	end
+0	section	Ivan
+1	cond	If the player has not spoken to Polmafi and Radigad:
+2	line	Ivan Strom	Hey there. I hear you're going to be taking me to the temple.
+2	line	Player	That's right. I just need to speak with Polmafi and Radigad and then we'll head off.
+2	action	end
+1	cond	If the player has a pet following them or in their inventory
+2	line	Ivan Strom	Hmmm, it seems that you have a follower. I think it may get lost on this journey if it's left to wander on its own. Let's leave when your follower is safe.
+2	action	end
+1	cond	If the player has spoken to Polmafi and Radigad:
+2	action	continue
+0	section	Escorting Ivan to Paterdomus
+0	section	Giving Ivan supplies
+1	cond	If the player uses a Steel [med helm/chainbody/platelegs] on Ivan:
+2	cond	If Ivan doesn't have one yet:
+3	line	Ivan Strom	Thanks for the [helmet/chainbody/steel legs]! That's great! It's going to help a lot! I'm going to wear it under my normal clothes.
+2	cond	If Ivan already has one:
+3	line	Ivan Strom	Thanks for the offer of [a helmet/a chainbody/some platelegs], but you've already given me [one/some]!
+2	action	end
+1	cond	If the player uses any other armour on Ivan:
+2	line	Ivan Strom	Thanks for the kind offer of some armour, but I can only wear a steel medium helm, steel chainbody and steel platelegs.
+2	action	end
+1	cond	If the player uses a Silver sickle on Ivan:
+2	box	You offer the sickle to Ivan.
+2	line	Player	You might find this sickle helpful on our travels.
+2	line	Ivan Strom	Many thanks friend, I shall endeavour to wield it as bravely as Veliaf and yourself!
+2	action	end
+1	cond	If the player uses a piece of food on Ivan:
+2	box	Would you like to offer Ivan all of this food type in your inventory?
+2	select	Select an Option
+2	option	Yes, I'll offer all of this food item in my inventory to Ivan.
+2	option	Nope, I'll just given him one.
+2	box	You hand over some food to Ivan. His eyes light up when he sees it!
+2	cond	If Ivan can carry more food:
+3	line	Ivan Strom	Ohh delicious, some food! I'll keep that for the trip. I could carry another [number] bits of food.
+2	cond	If Ivan can't carry more food:
+3	line	Ivan Strom	Ohh delicious, some food! I'll keep that for the trip. I'm totally stocked up with food now, thanks!
+2	action	end
+1	cond	If the player uses a different type food on Ivan:
+2	line	Ivan Strom	Thanks for the kind offer of food, but my favourites are either cooked snails, salmon, slimy eel or stew!
+2	action	end
+0	section	Talking to Ivan
+1	line	Ivan Strom	Hey there. I hear you're going to be taking me to the temple.
+1	line	Player	That's right. We should get going soon.
+1	line	Ivan Strom	Very well. I'm ready, lead the way.
+1	cond	If taking the short route:
+2	box	You decide to take the route through Canifis.
+1	cond	If taking the long route:
+1	line	Vamp Juvinate	There's that tasty morsel Ivan! Time for some food...
+0	section	Talking to Ivan during an encounter
+1	option	Dialogue 1
+2	line	Ivan Strom	Let's get of this place... I'm scared!
+2	action	end
+1	option	Dialogue 2
+2	line	Ivan Strom	Did those vampyres say they wanted to 'eat' me?
+2	action	end
+0	section	When Ivan eats food
+1	box	Ivan : Urgh, just had too eat some food, I only have [number] left.
+0	section	Using food on Ivan during an encounter
+1	line	Ivan Strom	Food is the very last thing on my mind right now... let's get out of here!
+1	action	end
+0	section	If Ivan takes too much damage
+1	line	Ivan Strom	I'm getting badly beaten up here, I'm going to die here if I stay...see you back at the old base.
+1	action	end
+0	section	Escaping from the vampyres
+1	box	You manage to escape from the rest of the vampyre juvinates and continue on your journey.
+0	section	After finishing the encounter
+1	box	You manage to slay the rest of the vampyre juvinates and continue on your journey.
+1	line	Ivan Strom	Many thanks for bringing me safely to the temple. I'm going to rush on ahead as I'm eager to get out of these muddy clothes.
+1	line	Player	Not a problem. I need to chat to Drezel about some things. I'll see you later.
+1	action	end
+0	section	Talking to Ivan before he leaves after finishing the encounter
+1	line	Ivan Strom	Excuse me.
+1	action	end
+0	section	Asking Drezel about Ivandis
+1	line	Drezel	Greetings again adventurer. How go your travels in Morytania? Is it as evil as I have heard?
+1	line	Drezel	Well done for bringing Ivan to the temple, {player}. He will be much safer here.
+1	line	Player	Yes, it seems to be more dangerous in Morytania doesn't it?
+1	line	Drezel	Indeed it does my friend. But thanks to you and the Myreque, we have at least the hope of finding salvation in this dark and oppressive land.
+1	option	Veliaf told me about Ivandis.
+2	line	Player	Veliaf told me about Ivandis.
+2	line	Drezel	Hmmm, how can I say this diplomatically. Veliaf is a good leader, but perhaps he shouldn't be voicing ideas about religious history.
+2	line	Player	But you don't even know what he said about Ivandis.
+2	line	Drezel	I assume he's made suggestions that Ivandis isn't actually buried in this temple? If he has made such a claim, it's not something I'm prepared to talk about.
+2	option	So, you're sure that Ivandis is buried here then?
+3	line	Player	So, you're sure that Ivandis is buried here then?
+3	line	Drezel	If you don't mind me saying, that is a bit of a redundant question. All of the Seven Priestly Warriors are buried here, including Ivandis.
+3	line	Player	So where did this rumour that he's buried elsewhere come from then?
+3	line	Drezel	Rumours come from all kinds of places. They are rarely true. I am sorry to be so blunt, but I'm offended that you challenge me on this.
+3	action	previous
+2	option	What proof do you have that Ivandis is buried here?
+3	line	Player	What proof do you have that Ivandis is buried here?
+3	line	Drezel	Servants of Saradomin are not concerned with triffling matters such as proof. We have our faith, and our faith guides us.
+3	line	Player	So you don't actually know for sure that he is buried here?
+3	line	Drezel	Please, do not challenge me on matters of faith.
+3	action	previous
+2	option	What do you know about the history of this temple?
+3	line	Player	What do you know about the history of this temple?
+3	line	Drezel	I know that it is built on the site where the Seven Priestly Warriors defended Misthalin against the evil vampyres. I also know that their sanctified and holy remains rest peacefully beneath us.
+3	line	Player	Have you checked that then? Have you seen their remains with your own eyes?
+3	line	Drezel	Why would I need to? You'd have me dig up their blessed remains? For what?
+3	action	previous
+2	option	Is there somewhere that I might get more information on Ivandis?
+3	line	Player	Is there somewhere that I might get more information on Ivandis?
+3	line	Drezel	What little information there is, is probably already known to you.
+3	line	Player	So you have no further information on him that could possibly help me? Anything you know might be of use in freeing the poor people of Morytania.
+3	line	Drezel	I have told you all I know. That is as much as I, or anyone, can do.
+3	cond	If the player didn't exhaust other dialogue options:
+4	action	previous
+3	option	Will you let me check Ivandis' tomb?
+4	line	Player	Will you let me check Ivandis' tomb?
+4	line	Drezel	Absolutely not! What a disgrace that you should even ask! He rests pure and undisturbed beneath this hallowed earth!
+4	line	Player	We need to consider every possible thing which could help us!
+4	line	Drezel	I don't see how that can help you! And if you continue in this vein, it will certainly hinder you for you shall not have my support!
+3	option	Why are you so resistant to talking about history?
+4	line	Player	Why are you so resistant to talking about history?
+4	line	Drezel	I am not resistant at all, my friend. I would happily talk history with you for as long as you desire. You do not wish to speak of history though, just rumours.
+4	line	Player	I think you're holding something back! We really need all the help we can get!
+4	line	Drezel	I understand that my friend, but digging up the remains of saintly heroes will not aid us in any way!
+4	action	previous
+3	option	The lives of those pitiful few left in Morytania could rest on this!
+4	line	Player	The lives of those pitiful few left in Morytania could rest on this!
+4	line	Drezel	And you know I would do anything to help those people.
+4	line	Player	I know. So please, help me as much as you can.
+4	line	Drezel	Very well, but there is only so much I can do. Remember that I am still a priest of Saradomin.
+4	line	Drezel	I know not if it will help, but please take this key. It will allow you access to a secret library here in the mausoleum. In there you may find what you're looking for, but I pray you never reveal this to me.
+4	box	Drezel gives you a key.
+4	action	
+4	line	Player	Thank you, Drezel.
+4	action	end
+3	option	Very well then. Morytania is lost to ignorance.
+4	line	Player	Very well then. Morytania is lost to ignorance.
+4	line	Drezel	Not ignorance my friend. There are ways to save Morytania from the vampyres. This is not one of them.
+3	option	Okay, thanks.
+4	action	below
+2	option	Okay, thanks.
+3	action	below
+1	option	Okay, thanks.
+2	line	Player	Okay, thanks.
+2	action	end
+0	section	Talking to Drezel afterwards
+1	line	Player	Thanks very much for your help. I really appreciate it.
+1	line	Drezel	I just hope that all our sacrifices are worth it.
+1	action	end
+0	section	Searching the library
+1	box	You inspect the panel. It looks like there's some sort of keyhole in it.
+1	cond	If the trapdoor is not open:
+2	select	Insert the library key?
+2	option	Yes.
+3	box	You use the library key in the keyhole and you hear a click to the left of you.
+3	action	end
+2	option	No.
+3	action	end
+1	box	You find a book called Histories of the Hallowland.
+1	box	You find a book called Modern day Morytania.
+1	box	You find a book called The Sleeping Seven.
+0	section	Rod of Ivandis
+0	section	At the new Myreque hideout
+0	section	Polmafi Ferdygris
+1	line	Polmafi Ferdygris	Hey there. It's great of you to do all this work for Veliaf. I've heard him say some good things about you. Keep up the good work and I'm sure you'll be invited to become a full member of the Myreque!
+1	action	end
+0	section	Radigad Ponfit
+1	line	Radigad Ponfit	Thanks for doing such good work on the new hideout. Of course, we've tidied up a bit as you can see.
+1	action	end
+0	section	Veliaf
+0	section	Before finding the tomb
+1	line	Veliaf Hurtz	Thanks for getting Ivan to Paterdomus safely. Let me know if you have any luck finding information on Ivandis.
+1	select	Select an Option
+1	option	I've found a library under Paterdomus.
+2	line	Player	I've found a library under Paterdomus.
+2	line	Veliaf Hurtz	Well that can only be good news. I imagine it will contain all sorts of useful information. Do let me know if you find anything in there of note.
+2	action	other
+1	option	Do you know where Ivandis' tomb could be?
+2	line	Player	Do you know where Ivandis' tomb could be?
+2	line	Veliaf Hurtz	Well if I knew where it was, I'd be there now.
+2	line	Player	Well yeah, but maybe you have a rough idea.
+2	line	Veliaf Hurtz	I suspect he is buried somewhere in Morytania. He supposedly led countless charges into these lands and ultimately perished while doing so.
+2	line	Veliaf Hurtz	As for where in Morytania, I can't imagine he'd have made it too far from Paterdomus.
+2	action	other
+1	option	What do you know about Ivandis?
+2	line	Player	What do you know about Ivandis?
+2	line	Veliaf Hurtz	Ivandis Seergaze was one of the Seven Priestly Warriors. Along with the other six, he managed to hold back the vampyres when they attempted to invade Misthalin.
+2	line	Veliaf Hurtz	The seven of them were also responsible for blessing the Salve, preventing the vampyres from ever crossing.
+2	line	Veliaf Hurtz	It is said that Ivandis wielded a great weapon against the vampyres. One that could render them immobile for a short time.
+2	line	Veliaf Hurtz	There are also stories that credit him with the restoring of something called 'Guthix balance'.
+2	line	Player	Guthix? Interesting.
+2	line	Veliaf Hurtz	Indeed. As the god of balance, it is said that Guthix will always try to ensure that both Saradomin and Zamorak do not gain an upper hand against the other.
+2	line	Veliaf Hurtz	Now, why a Saradominist warrior-priest is connected to him, I couldn't say.
+2	action	other
+1	option	Okay, thanks.
+2	line	Player	Okay, thanks.
+2	action	end
+0	section	After finding the tomb
+1	line	Veliaf Hurtz	Well met. How's it going?
+1	select	Select an Option
+1	option	I think I've found Ivandis' tomb.
+2	line	Player	I think I've found Ivandis' tomb.
+2	line	Veliaf Hurtz	That's great news! Hopefully you can find something of use in there.
+2	line	Player	There's just a coffin from what I can tell. There's some sort of rod fused to the top of it though.
+2	line	Veliaf Hurtz	A rod you say? This sounds like it could be the weapon we seek.
+2	line	Player	I suspect it is. I don't think there's any way to remove it though.
+2	line	Veliaf Hurtz	I hope you are wrong about that. If we cannot break the mould of our historical defeats, we will never be able to stop Drakan.
+2	action	other
+1	option	What do you know about Ivandis?
+2	action	above
+1	option	Okay, thanks.
+2	action	above
+0	section	After making a mould
+1	line	Veliaf Hurtz	Well met. How's it going?
+1	line	Player	I think I've found Ivandis' tomb.
+1	line	Veliaf Hurtz	That's great news! Hopefully you can find something of use in there.
+1	line	Player	Well, there's a coffin with some sort of rod fused to the top of it.
+1	line	Player	I don't think the rod can be removed. However, I made a clay mould of it so I might be able to make a new one.
+1	line	Veliaf Hurtz	Excellent work. Let me know how it goes.
+1	select	Select an Option
+1	option	Do you know which metal I should use to make the rod?
+2	line	Player	Do you know which metal I should use to make the rod?
+2	line	Veliaf Hurtz	I do not, I'm afraid. You mentioned that the original rod is still in Ivandis' tomb though. I'm sure studying it will give you a clue as to how it was made.
+2	line	Veliaf Hurtz	If that doesn't work, you might be able to learn something at Paterdomus.
+2	action	other
+1	option	Do you know what the rod does?
+2	line	Player	Do you know what the rod does?
+2	line	Veliaf Hurtz	I believe this rod is the weapon that Ivandis used against the vampyres. The stories say that he used to render them immobile for a short time. You might be able to learn more at Paterdomus.
+2	action	other
+1	option	What do you know about Ivandis?
+2	action	above
+1	option	Okay, thanks.
+2	action	above
+0	section	After making a silvthrill rod
+1	cond	Talking to Veliaf:
+2	line	Veliaf Hurtz	Well met. How's it going?
+2	line	Player	I have brought you the Rod of Ivandis!
+2	cond	Before enchanting or blessing the rod:
+3	line	Veliaf Hurtz	Hmm, well it certainly looks very authentic. But there doesn't seem to be any enchantment on it, either mortal or devine. Perhaps there is a step of the process you have not completed yet?
+2	cond	After enchanting the rod:
+3	line	Veliaf Hurtz	Hmm, well it certainly looks very authentic, and I can see it's been enchanted. But there doesn't seem to be any divine blessing on the item. Perhaps there is a step of the process you have not completed yet?
+2	line	Player	Where would I find out about the process for completing the rod?
+2	line	Veliaf Hurtz	If the truth is anywhere, I bet it's at Paterdomus.
+2	action	end
+1	cond	Using the rod on Veliaf:
+2	line	Player	Here you go. I've managed to recreate the Rod of Ivandis.
+2	action	Continues with "Hmm, well it certainly looks very authentic"
+0	section	Making a new rod
+0	section	Ivandis' tomb
+0	section	Removing the boards
+1	box	There's some boards blocking the cave entrance.
+1	select	Remove the boards?
+1	option	Yes.
+2	box	You manage to break up the boards using a hammer.
+2	action	end
+1	option	No.
+0	section	Inspecting the coffin
+1	box	It's an ancient coffin with a strange rod fused to the top. The rod gives out a mixture of both mortal and divine energies and seems to be made out of a unique silver and mithril alloy.
+1	action	end
+0	section	Using soft clay on the coffin
+1	box	You use some clay to create a mould of the rod.
+1	action	end
+0	section	Empowering the rod
+0	section	Enchanting the rod
+1	box	As you cast the enchantment on the rod, it seems to vibrate and glow.
+1	action	end
+0	section	Blessing the rod
+1	cond	If the rod is enchanted:
+2	cond	Carrying a rope:
+3	box	You lower the rod into the Salve and withdraw it shortly after. It seems to glow in a rather strange way.
+3	action	end
+2	cond	Not carrying a rope:
+3	box	You'd lose the rod if you just dropped it down there.
+3	action	end
+1	cond	If the rod is not enchanted:
+2	box	You lower the rod into the Salve and withdraw it shortly after. It seems to be wet, but otherwise nothing has changed.
+2	action	end
+0	section	Inspecting the rod
+1	cond	Before enchanting it:
+2	box	This rod looks very similar to the rod you saw fused to the top of the coffin. However, this rod lacks both mortal and divine energies that the original gave off.
+2	action	end
+1	cond	Before blessing it:
+2	box	This rod looks very similar to the rod you saw fused to the top of the coffin. However, this rod lacks the divine energies that the original gave off.
+2	action	end
+0	section	Talking to Veliaf with the finalized rod
+1	line	Veliaf Hurtz	Well met. How's it going?
+1	line	Player	I have brought you the Rod of Ivandis!
+1	line	Veliaf Hurtz	Very impressive. Good work.
+1	cond	If wielding the rod:
+2	line	Veliaf Hurtz	Hmmm, I can't take it off your hands while you're still using it. If you want to offer it to me, you'll need to unequip it.
+2	action	end
+1	cond	If not wielding the rod:
+2	box	You give the Rod of Ivandis to Veliaf.
+2	line	Veliaf Hurtz	I... I don't believe it! You've really done it!
+2	line	Veliaf Hurtz	Well {player}, you have certainly excelled yourself in this task. I believe you may soon be true Myreque material.
+2	box	Congratulations, you've completed a quest:
+2	action	(Continues in Darkness of Hallowvale)
+1	line	Veliaf Hurtz	Well I'd say our mission to establish a new hideout has been a great success. All thanks to you, of course.
+1	line	Veliaf Hurtz	With the hideout sorted, we can now start focusing on the vampyres again. We're looking to re-establish contact with the Sanguinesti region.
+1	line	Veliaf Hurtz	I also want to look into a diplomatic mission into Misthalin. The support of the king would be very helpful in our fight against Drakan. -->

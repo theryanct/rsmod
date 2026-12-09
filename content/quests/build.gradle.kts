@@ -7,6 +7,8 @@ dependencies {
     implementation(libs.fastutil)
     implementation(libs.rsprot.api)
     implementation(projects.api.pluginCommons)
+    // Quest specs (content/quests/specs/*.toml, QUEST_SCHEMA.md) are parsed with Jackson TOML.
+    implementation(projects.api.parsers.toml)
     implementation(projects.api.registry)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
@@ -14,6 +16,7 @@ dependencies {
     implementation(projects.content.other.skillcapes)
     implementation(projects.content.generic.genericFood)
     implementation(projects.content.skills.cooking)
+    implementation(projects.content.other.pets)
     implementation(projects.content.skills.fletching)
     implementation(projects.content.skills.crafting)
     implementation(projects.content.skills.farming)
@@ -60,6 +63,7 @@ dependencies {
     integrationImplementation(projects.content.skills.agility)
     // FaladorDiaryHardTest: the Rogues' Den lobby wall safe.
     integrationImplementation(projects.content.minigames.roguesDen)
+    integrationImplementation(projects.content.minigames.teamRewards)
     // Fairytale II: the magic essence is made through the real herblore scripts.
     integrationImplementation(projects.content.skills.herblore)
     // Remote Slayer: the gem, the masters and the rewards through the real scripts.
@@ -128,5 +132,13 @@ tasks.register("botDist") {
         }
         launcher.singleFile.copyTo(dir.resolve("junit-console.jar"), overwrite = true)
         dir.resolve("classpath.txt").writeText(entries.joinToString("\n") + "\n")
+    }
+}
+
+// The quest specs live beside the module (content/quests/specs) and ship as resources.
+tasks.named<ProcessResources>("processResources") {
+    from("specs") {
+        include("*.toml")
+        into("org/rsmod/content/quests/specs")
     }
 }

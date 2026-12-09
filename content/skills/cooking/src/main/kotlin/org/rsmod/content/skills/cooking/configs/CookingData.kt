@@ -55,6 +55,8 @@ internal object CookingData {
     val heat: List<Heat> by lazy { rows("heat").map(::heat) }
     val combine: List<Combine> by lazy { rows("combine").map(::combine) }
     val multi: List<Multi> by lazy { rows("multi").map(::multi) }
+    /** Gnome cooking: a half baked item's "Prepare" op (multi's columns; picked from a skillmulti). */
+    val prepare: List<Multi> by lazy { rows("prepare").map(::multi) }
     val ferment: List<Ferment> by lazy { rows("ferment").map(::ferment) }
 
     private fun multi(p: List<String>): Multi {
@@ -110,11 +112,14 @@ internal object CookingData {
 
     private fun String.orNull(): String? = takeIf { it != "-" }
 
-    private val lines: List<List<String>> by lazy {
+    /** cooking.tsv (generated) + gnome_cooking.tsv (authored from the Wiki's gnome food pages). */
+    private val lines: List<List<String>> by lazy { listOf("cooking.tsv", "gnome_cooking.tsv").flatMap(::read) }
+
+    private fun read(file: String): List<List<String>> {
         val input =
-            CookingData::class.java.getResourceAsStream("/org/rsmod/content/skills/cooking/scripts/cooking.tsv")
-                ?: error("Cooking resource not found: cooking.tsv")
-        input.bufferedReader().use { it.readLines() }
+            CookingData::class.java.getResourceAsStream("/org/rsmod/content/skills/cooking/scripts/$file")
+                ?: error("Cooking resource not found: $file")
+        return input.bufferedReader().use { it.readLines() }
             .map { it.trimEnd() }
             .filter { it.isNotBlank() && !it.startsWith("#") }
             .map { it.split('\t') }
@@ -131,7 +136,7 @@ internal object CookingData {
                 h.burnt?.let(::add)
                 h.returns?.let(::add)
             }
-            for (m in multi) {
+            for (m in multi + prepare) {
                 add(m.product)
                 add(m.base)
                 addAll(m.ingredients)

@@ -104,6 +104,7 @@
 0	section	Climbing the staircase
 0	section	The first riddle
 0	section	Slashing the wrong painting
+1	box	Nope, nothing here...
 0	section	Slashing the painting
 1	box	You slash open the painting, revealing a hidden storage compartment.
 1	action	end

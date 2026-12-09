@@ -41,6 +41,7 @@ import org.rsmod.content.quests.enakhraslament.EnakhrasLament.Companion.ENAKHRAS
 import org.rsmod.content.quests.enchantedkey.EnchantedKey.Companion.ENCHANTED_KEY
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
+import org.rsmod.content.quests.eyesofglouphrie.EyesOfGlouphrie.Companion.EYES_OF_GLOUPHRIE
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
@@ -68,6 +69,7 @@ import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HO
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.content.quests.idesofmilk.IdesOfMilk.Companion.IDES_OF_MILK
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
@@ -99,6 +101,7 @@ import org.rsmod.content.quests.princeali.PrinceAliRescue.Companion.PRINCE_ALI_R
 import org.rsmod.content.quests.queenofthieves.QueenOfThieves.Companion.QUEEN_OF_THIEVES
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_BONE_MAN_I
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_BONE_MAN_II
+import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
@@ -119,6 +122,7 @@ import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_
 import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
 import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.TALE_OF_THE_RIGHTEOUS
+import org.rsmod.content.quests.tarnslair.TarnsLair.Companion.TARNS_LAIR
 import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix.Companion.TEARS_OF_GUTHIX
 import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.content.quests.templeoftheeye.TempleOfTheEye.Companion.TEMPLE_OF_THE_EYE
@@ -137,6 +141,7 @@ import org.rsmod.content.quests.wanted.Wanted.Companion.WANTED
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
+import org.rsmod.content.quests.grimtales.GrimTales.Companion.GRIM_TALES
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.content.quests.witchspotion.WitchsPotion.Companion.WITCHS_POTION
 import org.rsmod.content.quests.writingsonthewall.WritingsOnTheWall.Companion.WRITINGS_ON_THE_WALL
@@ -190,6 +195,7 @@ public object BuiltQuests {
             ENCHANTED_KEY,
             ENTER_THE_ABYSS,
             ERNEST,
+            EYES_OF_GLOUPHRIE,
             FAIRYTALE_I,
             FAIRYTALE_II,
             FAMILY_CREST,
@@ -208,6 +214,7 @@ public object BuiltQuests {
             GIANT_DWARF,
             GOBLIN_DIPLOMACY,
             GRAND_TREE,
+            GRIM_TALES,
             HAND_IN_THE_SAND,
             HAUNTED_MINE,
             HAZEEL_CULT,
@@ -217,9 +224,11 @@ public object BuiltQuests {
             ICTHLARINS_LITTLE_HELPER,
             IDES_OF_MILK,
             IMP_CATCHER,
+            IN_AID_OF_THE_MYREQUE,
             IN_SEARCH_OF_THE_MYREQUE,
             JUNGLE_POTION,
             KNIGHTS_SWORD,
+            TARNS_LAIR,
             LEARNING_THE_ROPES,
             LEGENDS_QUEST,
             LOST_CITY,
@@ -248,6 +257,7 @@ public object BuiltQuests {
             QUEEN_OF_THIEVES,
             RAG_AND_BONE_MAN_I,
             RAG_AND_BONE_MAN_II,
+            RATCATCHERS,
             RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
             ROMEO_AND_JULIET,
