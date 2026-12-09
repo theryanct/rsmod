@@ -797,7 +797,10 @@ def analyse(name, args, repo, flags):
                            2 if any("carries_any" in w for w in r["when"]) else 3 if r["when"][0].startswith("state=") else
                            5 if r["when"] == ["complete"] else 4)
         rules.sort(key=order)
-        if len(rules) == 1 and rules[0]["when"] == ["started"]:
+        # A lone rule may run unconditioned only on the quest's own npc: a world/shop npc (Mama
+        # La'Fiette, Cabin Fever) with when = [] would own its Talk-to forever.
+        if len(rules) == 1 and rules[0]["when"] == ["started"] and \
+                any(h in s_ for s_ in e["syms"] for h in getattr(syms, "quest_hints", ())):
             rules[0]["when"] = []
         if n == start_npc and not any(r["when"] == ["complete"] for r in rules):
             flags.append(f"talk {n}: no post-quest section in the transcript; add an authored line (schema: authored, post-quest only)")
