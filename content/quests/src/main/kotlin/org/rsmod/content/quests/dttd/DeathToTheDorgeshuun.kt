@@ -202,6 +202,10 @@ constructor(
         onModifyNpcHit(DttdNpcs.sigmund) { if (hit.isFromPlayer) sigmundPrays(npc, hit.type.name) }
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
         onPlayerLogin {
+            // A logout despawns the guards (temp spawns), and a login inside the storeroom doesn't come
+            // through the trapdoor: put back the ones not yet killed (diag c65524376: after a relog guard
+            // 4 was gone for good). At login, not per tick: a later respawn churned them at their posts.
+            if (player.questState(DTTD) == STOREROOM && inStoreroom(player.coords)) spawnGuards(player)
             if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
             // Wiki: "If you for some reason die with Zanik, she will spawn again at the H.A.M hideout."
             if (
@@ -773,10 +777,12 @@ constructor(
     private fun guard(player: Player, i: Int): Npc? = spawns.active(player, guardKey(i))
 
     /** The guards stand per player (the storeroom guards have no shared spawn). */
-    private fun ProtectedAccess.spawnGuards(missingOnly: Boolean = false) {
+    private fun ProtectedAccess.spawnGuards() = spawnGuards(player)
+
+    /** The guards not yet killed, at their posts ([TempSpawns.spawn] keeps any that are live). */
+    private fun spawnGuards(player: Player) {
         for (i in STEALTH_POSTS.indices) {
             if (player.guardDead(i)) continue
-            if (missingOnly && guard(player, i) != null) continue
             spawns.spawn(player, guardKey(i), DttdNpcs.stealth_guards[i], STEALTH_POSTS[i], GUARD_LIFETIME)
         }
     }
@@ -923,10 +929,6 @@ constructor(
 
     private suspend fun ProtectedAccess.storeroomTick(here: CoordGrid) {
         dressZanik(true)
-        // A logout despawns the guards (temp spawns) and a login inside the storeroom doesn't go back
-        // through the trapdoor: put any guard not yet killed back at his post (diag c65524376: after the
-        // playthrough's mid-relog guard 4 was gone, so he could never be lured).
-        spawnGuards(missingOnly = true)
         guard(player, 2)?.let { g ->
             // The patrol walks the central corridor end to end.
             if (DttdTesting.patrolAway) {
