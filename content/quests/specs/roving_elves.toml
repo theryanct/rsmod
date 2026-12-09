@@ -131,10 +131,6 @@ obj = "roving_old_consecration_seed"
 when = ["state=3", "!carries:roving_old_consecration_seed"]
 
 [[external]]
-npc = "roving_mossgiant"
-owner = "quests npcs.toml (world spawn in Glarial's tomb)"
-
-[[external]]
 loc = "glarials_tombstone_waterfall_quest"
 owner = "WaterfallQuest"
 op = "Read"
