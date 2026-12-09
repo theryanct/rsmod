@@ -166,6 +166,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
     }
 
     private suspend fun ProtectedAccess.teleport(item: JewelleryItem, dest: JewelleryDest, worn: Boolean) {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         if (item.charges == 0) {
             mes("The ${item.name.lowercase()} has no charges left.") // Authored (not Wiki).
             return

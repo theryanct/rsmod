@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.framework
 
 import org.rsmod.api.type.refs.dbrow.DbRowReferences
+import org.rsmod.content.quests.cabinfever.CabinFever.Companion.CABIN_FEVER
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
@@ -30,6 +31,7 @@ import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_T
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
@@ -76,6 +78,7 @@ import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWOR
 import org.rsmod.content.quests.learningtheropes.LearningTheRopes.Companion.LEARNING_THE_ROPES
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy.Companion.LUNAR_DIPLOMACY
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
 import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
@@ -167,6 +170,7 @@ public object BuiltQuests {
             BIG_CHOMPY,
             BIRDS_AND_WASPS,
             BLACK_KNIGHTS_FORTRESS,
+            CABIN_FEVER,
             CHILDREN_OF_THE_SUN,
             CLIENT_OF_KOUREND,
             CLOCK_TOWER,
@@ -184,6 +188,7 @@ public object BuiltQuests {
             DIG_SITE,
             DORICS_QUEST,
             DRAGON_SLAYER,
+            DREAM_MENTOR,
             DRUIDIC_RITUAL,
             DWARF_CANNON,
             EADGARS_RUSE,
@@ -200,6 +205,7 @@ public object BuiltQuests {
             FAIRYTALE_II,
             FAMILY_CREST,
             FIGHT_ARENA,
+            LUNAR_DIPLOMACY,
             THE_GOLEM,
             FISHING_CONTEST,
             FORGETTABLE_TALE,

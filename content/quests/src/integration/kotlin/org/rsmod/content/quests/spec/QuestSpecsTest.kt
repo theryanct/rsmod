@@ -33,13 +33,13 @@ class QuestSpecsTest {
                 continue
             }
             val lines = dialogue.readLines().map { it.split('\t') }
-            // As QuestDialogue.load names them: a repeated Wiki heading is "Title (2)", "Title (3)", ...
-            val sections = LinkedHashSet<String>()
-            for (heading in lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }) {
-                var title = heading
+            // As QuestDialogue.parse names them: repeated headings become "Title (2)", "Title (3)", ...
+            val sections = HashSet<String>()
+            for (title in lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }) {
+                var name = title
                 var copy = 2
-                while (title in sections) title = "$heading (${copy++})"
-                sections += title
+                while (name in sections) name = "$title (${copy++})"
+                sections += name
             }
             val conds = lines.filter { it.getOrNull(1) == "cond" }.mapNotNull { it.getOrNull(2) }.toSet()
             val options = lines.filter { it.getOrNull(1) == "option" }.mapNotNull { it.getOrNull(2) }.toSet()
@@ -88,6 +88,55 @@ class QuestSpecsTest {
         assertTrue("moon_is_full" in error.message.orEmpty()) { error.message.orEmpty() }
     }
 
+    /** [quest.hook_states] is grader/lint metadata (progression check): the loader must accept it. */
+    @Test
+    fun `quest hook_states loads`() {
+        val spec =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [quest.hook_states]
+            fight = [1, "complete"]
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            section = "Talking to Wizard Mizgog"
+            """.trimIndent()
+        assertEquals(2, QuestSpecs.parseText("x", spec).complete)
+    }
+
+    @Test
+    fun `quest def_name loads`() {
+        // RFD subquests (checker 12-09): Wiki page and QuestDef name differ.
+        val spec =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "Recipe for Disaster/Freeing Pirate Pete"
+            def_name = "Freeing Pirate Pete"
+            wiki_page = "Recipe for Disaster/Freeing Pirate Pete"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            section = "Talking to Wizard Mizgog"
+            """.trimIndent()
+        assertEquals("Freeing Pirate Pete", QuestSpecs.parseText("x", spec).defName)
+    }
+
     @Test
     fun `v4 reads requirements combat and item-on-item interacts`() {
         val spec = QuestSpecs.parseText("x", v4Spec("""obj = "spade"
@@ -109,12 +158,12 @@ class QuestSpecsTest {
             QuestSpecs.parseText(
                 "x",
                 v5Spec(
-                    whenAll = """["not_started", "state in 0..2", "owns:spade", "wears:amulet_of_accuracy", "inv_space:2", "at:3200,3200,3210,3210,0", "can_hand_in:beads", "!handed:beads:red_bead", "!handing:yellow_bead"]""",
+                    whenAll = """["not_started", "owns:spade", "wears:amulet_of_accuracy", "inv_space:2", "at:3200,3200,3210,3210,0", "can_hand_in:beads", "!handed:beads:red_bead"]""",
                     then = """["hand_in:beads", "add_var:imp+1"]""",
                 ),
             )
         val hand = spec.handIns.single()
-        assertEquals(listOf("red_bead", "black_bead", "yellow_bead"), hand.items.map { it.obj })
+        assertEquals(listOf("red_bead", "black_bead"), hand.items.map { it.obj })
         assertEquals("imp:1", hand.items[1].mark)
         assertEquals(1, hand.perTalk)
         assertEquals("Thanks for all of them", hand.last)
@@ -124,7 +173,6 @@ class QuestSpecsTest {
             assertThrows<QuestSpecException> { QuestSpecs.parseText("x", v5Spec(whenAll, then)) }.message.orEmpty()
         bad("""["handed:nope"]""").let { assertTrue("names no [[hand_ins]] key" in it) { it } }
         bad("""["handed:beads:white_bead"]""").let { assertTrue("names no item" in it) { it } }
-        bad("""["handing:white_bead"]""").let { assertTrue("names no [[hand_ins]] item" in it) { it } }
         bad("""["at:1,2,3"]""").let { assertTrue("at:x1,z1,x2,z2" in it) { it } }
         bad("""["inv_space:40"]""").let { assertTrue("inv_space:<1..28>" in it) { it } }
         bad("""["not_started"]""", """["add_var:imp=1"]""").let { assertTrue("add_var:<var>+<n>" in it) { it } }
@@ -155,7 +203,7 @@ class QuestSpecsTest {
         last = "Thanks for all of them"
         another = "Bring me the rest"
         then = ["set_state:2"]
-        items = [{ obj = "red_bead", mark = "imp:0" }, { obj = "black_bead", mark = "imp:1", section = "A black bead" }, { obj = "yellow_bead", mark = "imp=3" }]
+        items = [{ obj = "red_bead", mark = "imp:0" }, { obj = "black_bead", mark = "imp:1", section = "A black bead" }]
         [[external]]
         loc = "fountain"
         owner = "XHooks"

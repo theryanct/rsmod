@@ -47,7 +47,7 @@ TALK_STEP = re.compile(r"^\s*(talk|speak|ask|tell|return to|go back to|report)\b
 UNLOCK = re.compile(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b|\buse of\b|\bpermission\b|\bable to\b|\bquest hall\b|\bcan be built\b|\bbuild\b|\bplayer.owned house\b|\bpoh\b|\bdisplay", re.I)
 TRAVEL = re.compile(r"^\s*(travel|teleport|go|head|run|walk|return|sail|fly|make your way)\b[^.]*?\bto\b", re.I)
 GATE_RULES = {"missing_step", "wrong_reward"}
-RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "external_step": "quick_guide", "prose_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
+RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "progression": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "hook_npc_step": "quick_guide", "external_step": "quick_guide", "prose_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
             "wrong_reward": "rewards", "reward_lines": "rewards", "missing_item": "items",
             "missing_requirement": "requirements", "journal_step": "journal", "journal_file": "journal"}
 WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "requirements": 10, "journal": 10}
@@ -162,6 +162,73 @@ def is_action_step(step):
         if w and w[0] in IMPERATIVE:
             return True
     return False
+
+
+TALK_LABELS = {"Talk-to", "Talk"}
+
+
+def strip_kotlin_comments(src):
+    """Source without // and /* */ comments (string literals kept: a "//" inside quotes stays)."""
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if c == '"':
+            j = i + 1
+            while j < n and src[j] != '"':
+                j += 2 if src[j] == "\\" else 1
+            out.append(src[i:j + 1])
+            i = j + 1
+        elif src.startswith("//", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+        elif src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def hook_npc_handlers(src):
+    """Npc syms with a TALK handler registered in src (checker 12-09): onOpNpc1(x) or
+    onNpcOpLabel(npcTypes, x, "Talk-to"/"Talk"); other ops (attack, pickpocket) don't cover a talk
+    step, and commented-out code doesn't count. x is find("sym") or a `val x = find("sym")` field,
+    resolved as Object.x when the call is qualified (two objects may share a field name), else by
+    the bare name."""
+    src = strip_kotlin_comments(src)
+    find_val = r"\bval\s+(\w+)\s*(?::\s*[\w.<>?]+)?\s*=\s*find\(\s*\"([^\"]+)\""
+    qualified, bare = {}, {}
+    decls = list(re.finditer(r"\b(?:object|class)\s+(\w+)", src))
+    for k, d in enumerate(decls):
+        end = decls[k + 1].start() if k + 1 < len(decls) else len(src)
+        for name, sym in re.findall(find_val, src[d.end():end]):
+            qualified[f"{d.group(1)}.{name}"] = sym
+    for name, sym in re.findall(find_val, src):
+        bare.setdefault(name, sym)
+    out = set()
+    target = r"(?:find\(\s*\"([^\"]+)\"\s*\)|((?:\w+\.)?\w+))"
+    calls = [(m, None) for m in re.finditer(r"\bonOpNpc1\(\s*" + target, src)]
+    calls += [(m, m.group(3)) for m in re.finditer(
+        r"\bonNpcOpLabel\(\s*(?:\w+Types\s*,\s*)?" + target + r"\s*,\s*\"([^\"]+)\"", src)]
+    for m, label in calls:
+        if label is not None and label not in TALK_LABELS:
+            continue
+        if m.group(1):
+            out.add(m.group(1))
+            continue
+        ref = m.group(2)
+        sym = qualified.get(ref) if "." in ref else None
+        sym = sym or bare.get(ref.split(".")[-1])
+        if sym:
+            out.add(sym)
+    return out
+
+
+def req_quest_met(wiki_link, have_q):
+    """A Wiki quest requirement is in the spec's [requirements].quests (normalised names); a subquest
+    page link ("Recipe for Disaster/Another Cook's Quest") also matches its def name (12-09)."""
+    return any(same_thing(wiki_link, h) or same_thing(norm(wiki_link.split("/")[-1]), h) for h in have_q)
 
 
 def interceptor_covers(npc_names, src):
@@ -332,6 +399,121 @@ def known_obj(name):
     return name in known_obj.idx
 
 
+ACTION_RE = re.compile(r"^(set_state:|complete$|hook:)")
+SPEC_DRIVEN_RE = r"QuestSpecRunner|\bspec\.bind\(|\bbind\(\s*\w+\s*,\s*SPEC\b"
+GUARD_KEYS = ("when", "if")
+
+
+def transitions(data):
+    """Every action list in the spec with the guards that enclose it: [(guards, actions)].
+    A generic walk, so new tables (interact, hand_ins, spawns, drops, options) are covered without
+    listing them: a list of strings holding a set_state:/complete/hook: action is an action list,
+    and every when/if on the way down to it guards it."""
+    out = []
+
+    def walk(node, guards):
+        if isinstance(node, dict):
+            g = guards + [str(x) for k in GUARD_KEYS for x in SL.strs(node.get(k))]
+            for k, v in node.items():
+                if k in GUARD_KEYS:
+                    continue
+                walk(v, g)
+        elif isinstance(node, list):
+            if node and all(isinstance(x, str) for x in node):
+                acts = [x for x in node if ACTION_RE.match(x)]
+                if acts:
+                    out.append((guards, acts))
+            else:
+                for x in node:
+                    walk(x, guards)
+        elif isinstance(node, str) and ACTION_RE.match(node):
+            out.append((guards, [node]))
+
+    walk({k: v for k, v in data.items() if k not in ("quest", "requirements", "rewards")}, [])
+    return out
+
+
+def guard_ok(expr, state, complete):
+    """Can a state predicate hold at progress value `state`? Non-state predicates (items, flags,
+    vars, hooks) are assumed satisfiable: the check is about the state graph, not item logic."""
+    e = expr.strip()
+    if e.startswith("!"):
+        inner = e[1:].strip()
+        if re.match(r"^(state\b|started$|complete$|not_started$)", inner):
+            return not guard_ok(inner, state, complete)
+        return True
+
+    def num(x):
+        x = x.strip()
+        return complete if x == "complete" else int(x)
+
+    if e == "started":
+        return state > 0
+    if e == "complete":
+        return state >= complete
+    if e == "not_started":
+        return state == 0
+    m = re.match(r"^state\s+in\s+(\w+)\s*\.\.\s*(\w+)$", e)
+    if m:
+        return num(m.group(1)) <= state <= num(m.group(2))
+    m = re.match(r"^state\s*(<=|>=|!=|=|<|>)\s*(\w+)$", e)
+    if m:
+        op, n = m.group(1), num(m.group(2))
+        return {"<=": state <= n, ">=": state >= n, "!=": state != n, "=": state == n,
+                "<": state < n, ">": state > n}[op]
+    return True
+
+
+def progression(data):
+    """(reachable states, complete value, missing hook declarations). Starts at 0; an action list
+    fires from a state where all its guards can hold. set_state:N goes to N, complete to the
+    completion value, hook:<name> to the states declared in [quest.hook_states] (none if undeclared)."""
+    q = data.get("quest", {}) or {}
+    complete = q.get("complete")
+    if not isinstance(complete, int):
+        return None, None, []
+    hook_states = q.get("hook_states", {}) or {}
+    edges = transitions(data)
+    # Transitions Kotlin makes without any spec action (an onOpNpcU feed, a loc handler):
+    # hook_states."kotlin:<name>" = ["2->4", "4->10"] (edge from A to B) or [N] (from any state).
+    for name, vals in hook_states.items():
+        if not str(name).startswith("kotlin:"):
+            continue
+        for v in SL.strs(vals):
+            m = re.match(r"^\s*(\w+)\s*->\s*(\w+)\s*$", str(v))
+            if m:
+                a, b = (complete if x == "complete" else int(x) for x in m.groups())
+                edges.append(([f"state={a}"], [f"set_state:{b}"]))
+            elif str(v) == "complete" or str(v).isdigit():
+                edges.append(([], [f"set_state:{v}"]))
+    undeclared = set()
+    seen, todo = {0}, [0]
+    while todo:
+        st = todo.pop()
+        for guards, acts in edges:
+            if not all(guard_ok(g, st, complete) for g in guards):
+                continue
+            for a in acts:
+                targets = []
+                if a.startswith("set_state:"):
+                    v = a[10:].strip()
+                    targets = [complete if v == "complete" else int(v)] if v == "complete" or v.isdigit() else []
+                elif a == "complete":
+                    targets = [complete]
+                elif a.startswith("hook:"):
+                    name = a[5:]
+                    if name in hook_states:
+                        targets = [complete if str(x) == "complete" else int(x) for x in SL.strs(hook_states[name])
+                                   if str(x) == "complete" or str(x).isdigit()]
+                    else:
+                        undeclared.add(name)
+                for t in targets:
+                    if t not in seen:
+                        seen.add(t)
+                        todo.append(t)
+    return seen, complete, sorted(undeclared)
+
+
 def grade(path, repo, wiki, notes):
     key = os.path.splitext(os.path.basename(path))[0]
     findings, rubric = [], {}
@@ -422,6 +604,11 @@ def grade(path, repo, wiki, notes):
     except Exception:
         hook_src = ""
     hook_strings = {norm(x) for x in re.findall(r'"((?:[^"\\]|\\.)*)"', hook_src)}
+    # Npcs the quest's Kotlin really handles (an onOpNpc*/onNpcOpLabel registration, not just a
+    # "HOOK-owned" comment): talk steps for them are covered (skilling/manager 12-09, LD dream npcs).
+    hook_npc_names = set()
+    for sym in hook_npc_handlers(hook_src):
+        hook_npc_names |= {norm(x) for x in SL.npc_display_names(sym, families)}
     for t in talks:
         for r in t.get("rules", []) or []:
             if r.get("section"):
@@ -429,6 +616,21 @@ def grade(path, repo, wiki, notes):
         for e in exprs:
             if str(e).startswith("section:"):
                 sections_used.add(norm(str(e)[8:]))
+
+    # Progression (manager 12-09, Lunar Diplomacy graded 96 but only ever set state 10): the spec's
+    # transitions must reach [quest].complete from 0. Coverage alone can't see a dead end.
+    reach, comp, undeclared = progression(data)
+    if comp is not None and comp not in reach:
+        hint = f"; hooks with no [quest.hook_states] entry: {', '.join(undeclared)}" if undeclared else ""
+        msg = f"no path from state 0 to complete={comp}: reachable states {sorted(reach)}{hint}"
+        # Gate only when the spec drives the quest (its package binds through QuestSpecRunner, or there
+        # is no Kotlin anchor). A golden/draft spec over a hand-written Kotlin quest leaves progression
+        # to that Kotlin: warn, so the gap is visible without failing quests that complete in game.
+        spec_driven = not hook_src or re.search(SPEC_DRIVEN_RE, hook_src)
+        if spec_driven:
+            f("error", "missing_step", "progression", msg)
+        else:
+            f("warn", "progression", "progression", msg + " (Kotlin-driven quest: not gated)")
 
     # Quick guide. Talk steps must be covered by a [[talk]] (missing_step: gate error). Loc, kill,
     # use and item steps are covered when the spec names the target ([[interact]], spawns, drops,
@@ -502,6 +704,10 @@ def grade(path, repo, wiki, notes):
             covered += 1
             f("warn", "interceptor_step", f"quick_guide[{i}]",
               f"assumed covered by a generic npc interceptor in the quest's Kotlin: {norm(s)[:110]}")
+        elif (TALK_STEP.match(s) or opts) and names - {"quest"} and (names & hook_npc_names):
+            covered += 1
+            f("warn", "hook_npc_step", f"quick_guide[{i}]",
+              f"covered by an npc op handler in the quest's Kotlin (one handler per id): {norm(s)[:110]}")
         elif (TALK_STEP.match(s) or opts) and names - {"quest"}:
             f("error", "missing_step", f"quick_guide[{i}]", f"talk step with no [[talk]] for its npc: {norm(s)[:140]}")
         elif TALK_STEP.match(s) or opts:
@@ -610,7 +816,9 @@ def grade(path, repo, wiki, notes):
     have_q = {norm(x) for x in SL.strs(req.get("quests"))}
     have_q |= {norm(x.replace("_", " ")) for x in SL.strs(req.get("quests"))}
     have_s = {norm(x.get("stat", "")) for x in req.get("skills", []) or [] if isinstance(x, dict)}
-    miss_q = [x for x in wiki_quests if not any(same_thing(x, h) for h in have_q)]
+    # A subquest requirement links its page ("Recipe for Disaster/Another Cook's Quest"); the spec
+    # names the QuestDef ("Another Cook's Quest"): match on the page's last segment too (12-09).
+    miss_q = [x for x in wiki_quests if not req_quest_met(x, have_q)]
     miss_s = [f"{sk} {lv}" for sk, lv in wiki_skills if not any(same_skill(h, norm(sk)) for h in have_s)]
     total = len(wiki_quests) + len(wiki_skills)
     rubric["requirements"] = 1 - (len(miss_q) + len(miss_s)) / total if total else 1.0

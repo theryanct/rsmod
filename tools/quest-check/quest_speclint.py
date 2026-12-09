@@ -393,11 +393,17 @@ def questdef_list_row(repo, name):
     return None
 
 
+def def_name(q):
+    """The QuestDef's name: [quest].def_name when the def differs from the Wiki page (RFD subquests,
+    checker 12-09), else [quest].name."""
+    return q.get("def_name") or q.get("name", "")
+
+
 def resolve_row(repo, spec_path, q):
     """The quest's journal/list row (C10, checker 12-08)."""
     if q.get("list_row"):
         return q["list_row"]
-    name = q.get("name", "")
+    name = def_name(q)
     lr = questdef_list_row(repo, name) if name else None
     if lr:
         return lr
@@ -460,7 +466,8 @@ def built_quest_names(repo):
             sp = os.path.join(repo, SPEC_DIR, f"{key}.toml") if key else None
             if sp and os.path.isfile(sp):
                 try:
-                    names.add(tomllib.load(open(sp, "rb")).get("quest", {}).get("name", ""))
+                    qq = tomllib.load(open(sp, "rb")).get("quest", {})
+                    names.update(n for n in (qq.get("name", ""), qq.get("def_name", "")) if n)
                 except (OSError, tomllib.TOMLDecodeError):
                     pass
     names.discard("")
@@ -509,6 +516,16 @@ def interact_keys(it):
     tgt = it.get("loc") or it.get("npc")
     how = it.get("op") or ("use:" + ",".join(strs(it.get("use"))))
     return [("interact", tgt, str(how).lower())]
+
+
+def QG_transitions(data):
+    """The grader's transition walk (quest_grade.transitions), imported lazily to avoid a cycle."""
+    import sys
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:  # python -I leaves the script's directory off sys.path
+        sys.path.insert(0, here)
+    import quest_grade
+    return quest_grade.transitions(data)
 
 
 def owner_source(repo, owner):
@@ -720,6 +737,8 @@ def lint_spec(path, repo, wiki, ctx):
     for k, t in (("key", str), ("name", str), ("wiki_page", str), ("complete", int), ("quest_points", int), ("scroll_obj", str), ("dialogue", str)):
         if not isinstance(q.get(k), t):
             L.err("required_key", f"[quest].{k}", f"missing {t.__name__} '{k}'")
+    if "def_name" in q and not (isinstance(q["def_name"], str) and q["def_name"].strip()):
+        L.err("required_key", "[quest].def_name", "def_name must be a non-empty string (the QuestDef's name)")
     if q.get("key") and q.get("key") != key:
         L.err("key_filename", "[quest].key", f"key '{q.get('key')}' does not match the file name '{key}.toml'")
     if ("varp" in q) == ("varbit" in q):
@@ -903,6 +922,31 @@ def lint_spec(path, repo, wiki, ctx):
         sym("obj", d.get("obj"), f"drops[{i}].obj")
         for p in strs(d.get("when")):
             predicate(p, f"drops[{i}].when")
+    # [quest.hook_states]: the states each named hook can set (grader progression check).
+    hs = (data.get("quest", {}) or {}).get("hook_states", {}) or {}
+    if not isinstance(hs, dict):
+        L.err("rule_shape", "quest.hook_states", "must be a table: hook name = [states]")
+        hs = {}
+    used_hooks = set()
+    for _g, acts in QG_transitions(data):
+        used_hooks |= {a[5:] for a in acts if a.startswith("hook:")}
+    comp = (data.get("quest", {}) or {}).get("complete")
+    def progress_value(x):
+        return x == "complete" or (x.isdigit() and not (isinstance(comp, int) and int(x) > comp))
+
+    for name, vals in hs.items():
+        kotlin = str(name).startswith("kotlin:")
+        if not kotlin and name not in used_hooks:
+            L.err("hook_states", f"quest.hook_states.{name}", f"no hook:{name} action anywhere in the spec")
+        for v in strs(vals):
+            v = str(v).strip()
+            m = re.match(r"^(\w+)\s*->\s*(\w+)$", v)
+            if kotlin and m:
+                if not (progress_value(m.group(1)) and progress_value(m.group(2))):
+                    L.err("hook_states", f"quest.hook_states.{name}", f"'{v}' needs progress values 0..complete")
+                continue
+            if not progress_value(v):
+                L.err("hook_states", f"quest.hook_states.{name}", f"'{v}' is not a progress value 0..complete")
     for i, h in enumerate(data.get("hand_ins", []) or []):
         w = f"hand_ins[{i}]"
         if not h.get("key"):
@@ -1074,7 +1118,7 @@ def lint_spec(path, repo, wiki, ctx):
     if "complete" not in acts and not hooks:
         L.warn("state_range", "[[talk]]", "no rule runs 'complete'; the quest can't finish from the spec alone")
 
-    # Journal.
+    # Journal. Gated on name (always required); the row itself comes from def_name() when set.
     if isinstance(q.get("name"), str):
         row = resolve_row(repo, path, q)
         jp = journal_path(repo, path, row)
