@@ -105,8 +105,11 @@ constructor(private val spawns: TempSpawns, private val objTypes: ObjTypeList, p
         )
         onOpLoc1(DreamLocs.cave_wall_entrance) { crawl(it.loc.coords) }
         onPlayerLogin {
-            // Logging out in the dream ends it: back at the brazier, the fight from the beginning.
-            if (inArena(player.coords)) launcher.launchLenient(player) { wakeUp() }
+            // Back in the dream after a logout (Authored (not Wiki)): the fear you were fighting comes
+            // back (the lectern's Leave is what restarts from the beginning); out of the fight, you wake up.
+            if (inArena(player.coords)) {
+                launcher.launchLenient(player) { if (player.questState(quest) == POTION) startFight(resume = true) else wakeUp() }
+            }
             if (inCave(player.coords) || player.questState(quest) in RESTORED..POTION) showCyrisus(player)
         }
         onOpLoc2(DreamLocs.plinth) { leaveDreamPrompt() }
@@ -557,9 +560,10 @@ constructor(private val spawns: TempSpawns, private val objTypes: ObjTypeList, p
      * Untouchable and The Illusive, each spawned as the last dies (personal spawns, so the arena is
      * per player like the Wiki's instance). Cyrisus fights at your side in his chosen style.
      */
-    private fun ProtectedAccess.startFight(): Npc? {
+    private fun ProtectedAccess.startFight(resume: Boolean = false): Npc? {
+        val from = if (resume) currentFear[player.ownerKey] ?: 0 else 0
         endFight(player)
-        spawnFear(player, 0)
+        spawnFear(player, from)
         return spawns.spawn(player, ALLY_KEY, battleForm(), ALLY_POST, SPAWN_LIFETIME)
     }
 
@@ -570,7 +574,12 @@ constructor(private val spawns: TempSpawns, private val objTypes: ObjTypeList, p
             else -> DreamNpcs.battle_melee
         }
 
+    /** Which fear each player is on (transient: a server restart starts the fight over). */
+    // transient: the fight is in-memory; a server restart sends you back to the first fear.
+    private val currentFear = java.util.concurrent.ConcurrentHashMap<Long, Int>()
+
     private fun spawnFear(player: Player, i: Int) {
+        currentFear[player.ownerKey] = i
         val fear = spawns.spawn(player, FEAR_KEY, DreamNpcs.fears[i], FEAR_POST, SPAWN_LIFETIME, attack = true, onKilled = { p -> fearKilled(p, i) })
         if (i == 0) fear.say("Graaaaarrr!") // the transcript's overhead line for The Inadequacy
     }
