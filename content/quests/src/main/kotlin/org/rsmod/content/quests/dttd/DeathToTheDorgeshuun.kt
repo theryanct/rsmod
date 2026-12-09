@@ -961,8 +961,7 @@ constructor(
         // Authored sight ranges (the Wiki describes the puzzle, not the tiles), through open ground only:
         // the Wiki has you wait behind the crack for the patrol to walk away (diag 1279b89a1: he
         // "saw" you through the wall from his post).
-        val g3 = guard(player, 2)
-        if (here.z >= 5190) mes("DTTDDIAG patrol t=$mapClock you=$here g3=${g3?.coords} dest=${g3?.routeDestination} los=${g3?.let { lineOfSight(it.coords, here) }} grace=${loginGrace[player]} dead=${player.deadCount()}") // DIAG: remove
+        if (here.z >= 5190) mes("DTTDDIAG patrol t=$mapClock you=$here g3=${guard(player, 2)?.coords} dest=${guard(player, 2)?.routeDestination} grace=${loginGrace[player]} dead=${player.deadCount()}") // DIAG: remove
         val g3 = guard(player, 2)
         if (g3 != null) {
             val d = g3.coords.chebyshevDistance(here)
@@ -980,6 +979,7 @@ constructor(
             // you. Zanik will shoot him as he passes the central corridor again." He chases once he sees
             // you (authored: 5 tiles), whether Zanik follows you (the Wiki's way) or waits in ambush (QH's,
             // by 2576,5195).
+            mes("DTTDDIAG g4 t=$mapClock you=$here g4=${g4.coords} dest=${g4.routeDestination} d=${g4.coords.chebyshevDistance(here)} los=${lineOfSight(g4.coords, here)} zanik=${zanik?.coords}") // DIAG: remove
             if (sees(g4, here, 5)) g4.walk(here)
             // Authored range: she takes the shot once he has left his post (lured) and is within 3 tiles of
             // her (CI 48269897490: a 1-tile ambush missed by 2, as a player easily could).
