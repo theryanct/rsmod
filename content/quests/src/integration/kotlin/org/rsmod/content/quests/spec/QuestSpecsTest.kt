@@ -33,7 +33,14 @@ class QuestSpecsTest {
                 continue
             }
             val lines = dialogue.readLines().map { it.split('\t') }
-            val sections = lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }.toSet()
+            // As QuestDialogue.parse names them: repeated headings become "Title (2)", "Title (3)", ...
+            val sections = HashSet<String>()
+            for (title in lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }) {
+                var name = title
+                var copy = 2
+                while (name in sections) name = "$title (${copy++})"
+                sections += name
+            }
             val conds = lines.filter { it.getOrNull(1) == "cond" }.mapNotNull { it.getOrNull(2) }.toSet()
             val options = lines.filter { it.getOrNull(1) == "option" }.mapNotNull { it.getOrNull(2) }.toSet()
             val ruleLists = spec.talks.map { it.rules } + spec.interacts.map { it.rules }
