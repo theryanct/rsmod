@@ -112,6 +112,8 @@ class DorgeshuunSpecialFightTest {
             bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
             bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
             install(MagicSpellModule())
+            // Singleton spec registry + weapons (energy loads at SpecialAttackScript startup).
+            install(org.rsmod.api.specials.SpecialAttackModule())
             Multibinder.newSetBinder(binder(), SpecialAttackMap::class.java)
                 .addBinding()
                 .to(DorgeshuunSpecialAttacks::class.java)
