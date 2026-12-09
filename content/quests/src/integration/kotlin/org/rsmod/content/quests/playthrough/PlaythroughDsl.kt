@@ -550,21 +550,6 @@ sealed class PlaythroughStep {
     }
 
     /**
-     * SpecPlayer: [op] on (or [use] an item on) the nearest real [loc] within [radius] tiles of
-     * the player, for spec interacts with no tile (the previous edge left the player nearby).
-     */
-    class LocNearPlayer(val loc: String, val op: String?, val use: String?, val radius: Int, val options: List<String> = emptyList()) : PlaythroughStep() {
-        override val desc: String
-            get() = (if (use != null) "use $use on" else "$op") + " the nearest $loc (within $radius)"
-    }
-
-    /** Buys [count] x [obj] (Buy-1 clicks) from the shop the last Trade opened. */
-    class BuyFromShop(val obj: String, val count: Int) : PlaythroughStep() {
-        override val desc: String
-            get() = "buy $count x $obj from the open shop"
-    }
-
-    /**
      * Start ([on]) / end of a timed run (Tears of Guthix, a minigame round) where OSRS ends the
      * run on logout: the runner's auto-relog and auto-mid-relog are paused in between (logged
      * with [reason]). Declared relogs ([RelogHere], [Relog]) still run. See

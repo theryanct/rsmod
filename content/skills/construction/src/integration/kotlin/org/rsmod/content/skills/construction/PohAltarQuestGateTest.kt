@@ -23,8 +23,8 @@ class PohAltarQuestGateTest {
     private class Row(
         val name: String,
         val loc: String,
-        /** Loc op label to use ("Venerate" is op 1); matched case-insensitively. */
-        val op: String,
+        /** Loc op label (case-insensitive), or null for op 1 (PohFurniture binds single altars' Venerate there). */
+        val op: String?,
         val questVarbit: String,
         val complete: Int,
         val book: Int,
@@ -36,7 +36,7 @@ class PohAltarQuestGateTest {
             Row(
                 "lunar altar",
                 "poh_altar_lunar",
-                "Venerate",
+                null,
                 "lunar_quest_main",
                 LUNAR_DIPLOMACY_COMPLETE,
                 LUNARS,
@@ -61,15 +61,16 @@ class PohAltarQuestGateTest {
                 player.teleport(TILE)
                 advance(ticks = 1)
                 val type = loc(row.loc)
-                val opIndex = type.op.indexOfFirst { it?.equals(row.op, ignoreCase = true) == true } + 1
+                val opIndex = row.op?.let { label -> type.op.indexOfFirst { it?.equals(label, ignoreCase = true) == true } + 1 } ?: 1
                 check(opIndex in 1..5) { "${row.name}: ${row.loc} has no '${row.op}' op (ops ${type.op.toList()})" }
                 val quest = varbit(row.questVarbit)
                 val altar = placeMapLoc(TILE.translate(1, 0), type)
 
                 player.setVarBit(quest, row.complete - 1)
                 op(opIndex, altar)
+                // Book first: if it switched, the site is not gated in practice (a real bug, not a test gap).
+                assertEquals(STANDARD, player.vars[varbits.spellbook], "${row.name}: book switched before the quest (op $opIndex)")
                 assertMessageSent(row.refusal)
-                assertEquals(STANDARD, player.vars[varbits.spellbook], "${row.name}: book switched before the quest")
 
                 player.setVarBit(quest, row.complete)
                 op(opIndex, altar)
