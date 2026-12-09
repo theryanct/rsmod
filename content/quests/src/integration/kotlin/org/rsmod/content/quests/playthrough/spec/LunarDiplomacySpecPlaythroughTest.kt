@@ -1,14 +1,18 @@
 package org.rsmod.content.quests.playthrough.spec
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.seqs
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.PlayEmote
+import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.framework.DialogueVariants
 import org.rsmod.content.quests.framework.SpadeDig
+import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
@@ -296,8 +300,9 @@ class LunarDiplomacySpecPlaythroughTest {
             useOnLoc("quest_lunar_magic_bar", "viking_anvil", near = CoordGrid(2620, 3663, 0))
             expectCarrying("lunar_helmet")
 
-            // The hand-in: every piece at once (the menu first), then the 11 items back (160).
-            talk(ONEIROMANCER, at = spec.npcAt(ONEIROMANCER), options = SUIT_MENU)
+            // The hand-in: every piece at once (no menu once all are given), then the 11 items back
+            // (160).
+            talk(ONEIROMANCER, at = spec.npcAt(ONEIROMANCER))
             expectState(155)
             expectVarbit("lunar_pt2_oneiro_given_helm", 1)
             expectVarbit("lunar_pt2_oneiro_given_ring", 1)
@@ -396,9 +401,27 @@ class LunarDiplomacySpecPlaythroughTest {
             expectNear(WAKE, radius = 2, walkable = true)
 
             // 180: report to the Oneiromancer.
+            var magicBefore = 0
+            var rcBefore = 0
+            var qpBefore = 0
+            server("reward baseline at 1x") {
+                it.setSkillXpOverride(stats.magic, 1.0)
+                it.setSkillXpOverride(stats.runecrafting, 1.0)
+                magicBefore = it.statMap.getFineXP(stats.magic)
+                rcBefore = it.statMap.getFineXP(stats.runecrafting)
+                qpBefore = it.questPoints
+            }
             talk(ONEIROMANCER, at = spec.npcAt(ONEIROMANCER))
             expectComplete()
+            // Wiki {{Quest rewards}}: 2 QP, 5,000 Magic + 5,000 Runecraft XP (fine xp is tenths),
+            // the Seal of Passage and 50 Astral runes.
             expectCarrying("lunar_seal_of_passage")
+            expectCarrying("astralrune", 50)
+            server("2 qp, 5,000 magic + runecraft xp") {
+                assertEquals(2, it.questPoints - qpBefore)
+                assertEquals(50000, it.statMap.getFineXP(stats.magic) - magicBefore)
+                assertEquals(50000, it.statMap.getFineXP(stats.runecrafting) - rcBefore)
+            }
         }
 
     /** World's LunarMemoryTrialTest: path 1 pinned (the floor's random columns), then across. */
