@@ -1,0 +1,632 @@
+# Generated from the OSRS Wiki page "Transcript:A Tail of Two Cats" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+1	cond	Without the requirements to start the quest:
+2	line	Unferth	Hello.
+2	line	Player	What's wrong?
+2	line	Unferth	It's fine. Nothing for you to worry about.
+2	box	You do not meet all of the requirements to start the A Tail of Two Cats quest.
+2	action	end
+1	cond	If the player doesn't own a cat:
+1	cond	If the player owns a cat but doesn't have it with them:
+2	line	Unferth	Hello, do you have a cat?
+2	line	Player	I do but my cat is in a safe place.
+2	line	Unferth	Oh, hmm.
+2	action	end
+1	cond	If the player has their cat with them:
+2	line	Unferth	Hello, I see you have a cat.
+2	line	Cat	Meow.
+2	line	Player	Indeed I do! Do you have a cat?
+2	line	Unferth	I do! His name is Bob but I can't find him!
+2	line	Player	Oh dear...
+2	line	Unferth	I haven't seen him for a week! What am I to do?!
+2	cond	If the player isn't wearing an amulet of catspeak:
+3	line	Cat	Meow, meow.
+3	line	Player	Hmm... My cat is trying to say something but I'm not wearing the Amulet of Catspeak.
+3	action	end
+2	cond	If the player is wearing an amulet of catspeak:
+3	line	Cat	What a wet blanket, Bob can look after himself.
+3	line	Player	I know puss, but he is in distress.
+3	line	Unferth	Whaa...
+3	line	Player	Never mind.
+3	select	Start the A Tail of Two Cats quest?
+3	option	Yes.
+4	line	Player	Tell you what. I'll help you!
+4	line	Unferth	Would you? Oh that would be so great!
+4	line	Unferth	I don't want to leave the house in case Bob comes back.
+4	line	Unferth	He must be hungry by now!
+4	line	Cat	This guy gets on my nerves.
+4	line	Player	Shh!
+4	line	Unferth	Huh?
+4	line	Player	Er... Where did you see Bob last?
+4	line	Unferth	Well he usually comes back to me once a week. Usually a Wednesday a bit before lunchtime.
+4	line	Player	I wonder why it's on a Wednesday.
+4	line	Unferth	Hmph, well, this week he hasn't come back for his food and I'm worried.
+4	line	Player	So he could be anywhere?
+4	line	Unferth	I guess so.
+4	line	Unferth	I've just had an idea!
+4	line	Cat	Oh my, you win... a biscuit!
+4	line	Player	Puss!
+4	line	Unferth	Do you want to help or not?!
+4	line	Player	I said I would, didn't I?
+4	line	Unferth	Ok.
+4	line	Unferth	My friend Hild is cleverer than me...
+4	line	Cat	ANYONE would be 'cleverer'!
+4	line	Player	Hehe!
+4	line	Unferth	This isn't funny!
+4	line	Player	Sorry!
+4	line	Unferth	Where was I? Oh yes... my friend Hild might be able to locate where Bob is, she lives in the house just up the road.
+4	line	Player	Ok. I'll go speak to her!
+4	line	Unferth	Please hurry!
+4	action	end
+3	option	No.
+4	line	Player	Goodbye.
+4	action	end
+0	section	Talking to Unferth again
+1	line	Unferth	Have you spoken to Hild about locating Bob?
+1	line	Player	Not yet.
+1	line	Unferth	She lives in the village, just follow the path north a little.
+1	line	Player	Ok, I'll speak to her.
+1	action	end
+0	section	Talking to Hild
+1	line	Hild	Greetings Adventurer, why have you come to me in my abode?
+1	line	Player	Greetings Hild, I am trying to find Unferth's cat...
+1	line	Cat	Unferth's cat? Pfft! Unferth is Bob's human!
+1	line	Player	What are you talking about?
+1	line	Hild	Your cat speaks some truth, it is humans that misinterpret their relationship with cats.
+1	line	Player	You understand what my cat is saying?!
+1	line	Hild	Indeed.
+1	line	Player	Er...
+1	line	Cat	Bob didn't come home this week.
+1	line	Hild	Hmm. This is not like Bob, I wonder what could be the problem?
+1	line	Cat	I don't think there is a problem, Bob is probably chasing females again!
+1	line	Player	Hello? I'm still here!
+1	line	Hild	I am sorry {player}. I will help Unferth find Bob, he has been a friend of mine for many years.
+1	line	Player	Ah... good! He could be anywhere though!
+1	line	Hild	I see you have an Amulet of Catspeak. If you open the amulet up, you will see contained inside is a mechanism. If this is enchanted correctly it can be used to locate a cat, in our case Bob. If you bring me five death runes
+1	line	Hild	then I will be able to perform the enchantment for you.
+1	cond	Without 5 death runes:
+2	line	Player	I don't have the death runes.
+2	line	Hild	Come back to me when you have them.
+2	action	end
+1	cond	With 5 death runes:
+2	action	below
+0	section	Talking to Hild again before enchanting the amulet
+1	line	Hild	Greetings Adventurer, do you have the death runes so I can enchant your Amulet of Catspeak?
+1	cond	Without 5 death runes:
+2	line	Player	Not yet.
+2	line	Hild	Come back to me when you have them.
+2	action	end
+1	cond	With 5 death runes:
+2	line	Player	I have the death runes with me now.
+2	line	Hild	Good. Give me the amulet so that I may perform the enchantment.
+2	box	You pass Hild the amulet.
+2	box	Hild gives you the enchanted amulet.
+2	line	Hild	Using the enchanted amulet is easy; open up the amulet and you'll see a cat's face, use the whiskers to rotate the cats nose. You'll see the nose move and the new direction highlighted. When the nose points in the
+2	line	Hild	direction that Bob is in, the eyes will light up and the mouth will open. You'll need to head in that direction and then check the direction again. If you are very close to Bob then the eyes and mouth will animate no
+2	line	Hild	matter which way the nose is pointing. That's all there is to it, good luck!
+2	line	Player	Thanks!
+2	action	end
+0	section	Finding Bob
+1	line	Player	Bob! I've found you at last!
+1	line	Cat	Hi Bob!
+1	line	Bob	Hi there son.
+1	line	Player	Don't start that again!
+1	line	Cat	The humans have been looking for you, they get worried too easily.
+1	line	Bob	Ah. I should've realised Unferth would miss me.
+1	line	Cat	What's up?
+1	line	Bob	Sigh. I can't believe it but I've fallen for Neite!
+1	line	Player	Neite...now, I'm sure I've heard that name before...
+1	line	Bob	What a beauty she is! It's the way the shimmer from the hot sand makes her eyes sparkle, the way she flicks her tail as she leaps gracefully across the pyramids, the way she cleans herself after a good rat. As you humans
+1	line	Bob	would say, she's the cat's whiskers. Oh how I long to be curled up with her in front of a log fire and a big bowl of tuna. Menaphos would be a great place to start a family.
+1	line	Cat	Wow! He's got it bad! Real bad! I never thought I'd see the day!
+1	line	Bob	I know but there is something about her. The way she...well, it's everything! Oh, the hidden pain of love. Love lies not with the eyes but with the mind, and therefore is the winged Cupid painted blind.
+1	line	Player	I'm starting to feel sick...
+1	line	Bob	I haven't been home because I've wanted to be alone.
+1	line	Cat	Does Neite feel the same way about you?
+1	line	Bob	She said she has feelings for me but would never get involved with someone like me that has no family or status.
+1	line	Cat	Don't you know who your parents are?
+1	line	Bob	All I know is that Gertrude found me on her doorstep one day. She looked after me when I was a kitten.
+1	line	Player	The crazy cat lady?
+1	line	Cat	Don't you have any memory of your parents?
+1	line	Bob	Nothing! The furthest back I can remember is Gertrude looking after me.
+1	line	Cat	{player} let's go and talk to Gertrude! Perhaps she knows who Bob's parents are!
+1	line	Player	Do I look like a match maker?!
+1	line	Cat	Come on! We can help Bob!
+1	action	end
+0	section	Talking to Bob again
+1	line	Player	Hi Bob!
+1	line	Bob	Hmph...Oh Neite...My bounty is as boundless as the sea, my love as deep. The more I give to thee, the more I have, for both are infinite.
+1	line	Cat	OK OK... This is becoming dangerous. If we don't do something he will probably implode! We'll go to Gertrude and ask if she knows who your parents are!
+1	action	end
+0	section	Talking to Gertrude
+1	select	Select an option
+1	option	Ask about Bob's parents.
+2	line	Player	Hello again Gertrude!
+2	line	Gertrude	Welcome back adventurer! How is your cat?
+2	cond	If the player isn't wearing an amulet of catspeak:
+3	line	Cat	Meow.
+3	line	Player	Hmm... My cat is trying to say something but I'm not wearing the Amulet of Catspeak.
+2	cond	If the player is wearing an amulet of catspeak:
+3	line	Cat	I'm fine thanks.
+3	line	Player	He says he's fine.
+3	line	Gertrude	What can I do for you then? I hope it's not about death runes. I heard a terrible rumour you know.
+3	line	Player	Death runes? No idea.... No, it's not that. I, erm...
+3	line	Gertrude	Come on, spit it out.
+3	line	Player	This is going to sound silly...
+3	line	Gertrude	Why, are you going to talk in a stupid accent? Go on, try me.
+3	line	Player	Ok... Well... Do you know who Bob's parents are?
+3	line	Gertrude	Bob.... you mean the big tomcat who hangs around the Heroes' guild? No, I'm afraid I don't know a lot about him. People round here know I care for sick and abandoned animals, and one day I found a basket with
+3	line	Gertrude	a kitten inside it left on my doorstep. I brought him up as best I could and he soon learnt to take care of himself. He really was an amazing little thing. There was this one time when.....
+3	line	Cat	We don't have time for this, Bob could be in trouble! Tell her to get on with it.
+3	line	Gertrude	Crumbs! Your cat's quite noisy isn't it? Is everything OK?
+3	line	Player	No, it's erm... It needs to be taken to the vets, URGENTLY. For an emergency AMPUTATION!
+3	line	Cat	I do hope you're joking. These claws are real you know, none of your bronze nonsense.
+3	line	Player	See, it just can't stop howling. Allergic to cat hair apparently. Anyway, you were talking about Bob's parents.
+3	line	Gertrude	Oh was I... Oh yes, well, I'm afraid I don't know anything about them adventurer.
+3	line	Cat	Hang on, maybe this is something to do with the legend... yes, it just might. Have you ever heard of Robert the Strong?
+3	line	Player	Vaguely?
+3	line	Cat	Ask Gertrude if she knows anything.
+3	line	Player	Hmm... Gertrude, do you know anything of the legend, Robert the Strong?
+3	line	Gertrude	No, sorry. If it's a legend, it's Reldo you need to talk to. He's in Varrock palace library, knows all about that kind of thing.
+3	line	Cat	Good old Gertrude! Come on, lets go.
+3	line	Player	But...
+3	line	Cat	I'll explain later!
+3	action	end
+1	option	Talk about something else.
+0	section	Talking to Gertrude again
+1	select	Select an option
+1	option	Ask about Bob's parents.
+2	line	Player	Hello Gertrude!
+2	line	Gertrude	Greetings adventurer, have you spoken to Reldo in the palace library about Robert the Strong?
+2	line	Player	Not yet.
+2	cond	If the player is wearing an amulet of catspeak:
+3	line	Cat	Come on, lets go.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to Reldo
+1	line	Reldo	Hello there, {player}.
+1	select	Select an option
+1	option	I have a cat related question.
+2	line	Player	I have a cat related question.
+2	line	Reldo	Yes?
+2	line	Player	Well...
+2	cond	If the player isn't wearing an amulet of catspeak:
+3	line	Cat	Meow.
+3	line	Player	Hmm... My cat is trying to say something but I'm not wearing the Amulet of Catspeak.
+3	action	end
+2	cond	If the player is wearing an amulet of catspeak:
+3	line	Cat	Go on... ask him.
+3	line	Player	Okay, okay. I'm on it.
+3	line	Player	Do you know anything about Robert the Strong?
+3	line	Reldo	Ah, Robert the Strong. There's some details on him in one of my books on the history of Gielinor. Let's see now...
+3	line	Reldo	Fourth Age... Popular Lore... Ah here we are, Robert the Strong!
+3	line	Reldo	'Not much is known about the hero called Robert the Strong. Most folk tales describe him as being taller than the tallest human and far stronger than the strongest warrior.'
+3	line	Reldo	'He wields a six foot tall longbow and travels with his faithful panther, Odysseus. He is said to have had a personal crusade against the dragonkin...'
+3	line	Player	Dragonkin?
+3	line	Reldo	I'm coming to that.
+3	line	Reldo	'The stories tell of the dragonkin being an intelligent race of bird-like creatures that walked rather than using their wings. They are said to be immortal, but cannot reproduce.'
+3	line	Reldo	'Because of this, they became very afraid of death and shunned all other races.'
+3	line	Reldo	'Some even say the dragonkin made corrupted versions of themselves for protection, what we now know as dragons. However, this has never been proven.'
+3	line	Player	Hmm... Doesn't sound very believable.
+3	line	Reldo	There's no doubt that some elements of these tales have been overexaggerated for storytelling purposes, but you should be careful of outright dismissing them.
+3	line	Reldo	Robert the Strong is a name that often comes up in stories from the Fourth Age. There's no reason not to believe that these folk tales are based on events that actually happened.
+3	line	Player	Thank you Reldo, you've been most... helpful.
+3	line	Player	That was a nice tale for mothers to tell their children, but I don't see how this helps Bob?
+3	line	Cat	Don't you think it's odd that no one knows where Bob came from?
+3	line	Player	I guess, but he's just a cat... right?
+3	line	Cat	I'd hoped you would've understood by now that there's more to cats than humans believe!
+3	line	Player	Ok, ok! I get your point, after all I'm being dragged round Gielinor by... my cat!
+3	line	Cat	I wouldn't say dragged... let's call it a partnership!
+3	line	Player	Ok!
+3	line	Player	So are you saying that Robert the Strong is... is...
+3	line	Player	Bob?!
+3	line	Cat	Let's ask Bob!
+3	line	Player	Let's go!
+3	action	end
+1	option	Do you have anything to trade?
+1	option	I'd better get going.
+0	section	Talking to Reldo again
+1	line	Reldo	Hello there, {player}.
+1	select	Select an option
+1	option	So, about Robert the Strong...
+2	line	Player	So, about Robert the Strong...
+2	line	Reldo	Yes?
+2	cond	If the player isn't wearing an amulet of catspeak:
+3	line	Player	Never mind, I've found out enough now, I should go back to Bob.
+3	action	end
+2	cond	If the player is wearing an amulet of catspeak:
+3	line	Cat	We've found out enough now, we should go back to Bob.
+3	line	Player	Ok.
+3	action	end
+1	option	Do you have anything to trade?
+1	option	I'd better get going.
+0	section	Returning to Bob
+1	line	Player	Hi Bob!
+1	line	Bob	Did you find out who my parents are?
+1	line	Player	Not exactly...
+1	line	Cat	We think you are... or used to be... Robert the Strong!
+1	line	Bob	Robert the who?
+1	line	Player	I thought this was stupid.
+1	line	Cat	Robert the Strong was a great hero, you have no memory of him?
+1	line	Bob	No... I'm afraid not.
+1	line	Cat	Does a black panther called Odysseus ring any bells?
+1	line	Bob	No...
+1	line	Cat	What about the dragonkin? A vicious race of bird like creatures?
+1	line	Bob	Nothing...
+1	line	Player	Looks like theres nothing else we can do puss.
+1	line	Cat	I'm not done yet!
+1	line	Cat	Do you remember when you were hypnotised by the Devourer?
+1	line	Player	Well no... I was hypnotised!
+1	line	Cat	Hehe!
+1	line	Cat	The Sphinx understood how you were hypnotised, it might be able to access Bob's memories of Robert the Strong.
+1	line	Player	Sounds crazy... guess it might work!
+1	line	Cat	Bye for now Bob, we're going to speak to the Sphinx.
+1	line	Bob	Bye.
+1	action	end
+0	section	Talking to Bob again
+1	line	Player	Hi Bob!
+1	line	Bob	Have you been to the Sphinx yet?
+1	line	Cat	No we haven't. Come on {player}, let's go.
+1	action	end
+0	section	Talking to Unferth
+1	line	Unferth	Have you found Bob yet?
+1	line	Player	Don't worry, we're working on it.
+1	line	Unferth	Please hurry, I'm worried.
+1	action	end
+0	section	Talking to the Sphinx
+1	select	Select an option
+1	option	Ask the Sphinx for help for Bob.
+2	line	Player	Good day.
+2	line	Sphinx	What is it human?
+2	line	Player	Sphinx, we need your help!
+2	cond	If the player is wearing an amulet of catspeak:
+3	line	Cat	Yes, please help!
+3	line	Sphinx	Very well, I see you have a close relationship with your cat, I will help you if I can.
+3	line	Sphinx	What is the problem?
+3	line	Player	Thank you!
+3	line	Player	Bob is in love with Neite but we need to prove that he used to be Robert the Strong before she will have anything to do with him!
+3	line	Sphinx	Slow down human!
+3	line	Sphinx	Bob has fallen in love?
+3	line	Sphinx	This I did not foresee!
+3	line	Sphinx	Who is this Robert the Strong that you speak of?
+3	line	Player	He was a mighty hero!
+3	line	Sphinx	Human myths interest me not.
+3	line	Cat	Robert the Strong was no ordinary human though!
+3	line	Sphinx	It is true that there is something about Bob... there is the mark of power on him, I have ignored it for too long.
+3	line	Player	But Bob has no memory of this!
+3	line	Sphinx	Then it is the time for action!
+3	line	Sphinx	Come with me into the desert so we are not disturbed.
+3	select	Select an option
+3	option	View the cutscene (5 mins 20 secs).
+4	action	below
+3	option	Skip cutscene and view summary.
+2	cond	If the player isn't wearing an amulet of catspeak:
+3	line	Cat	Meow.
+3	line	Player	Hmm... My cat is trying to say something but I'm not wearing the Amulet of Catspeak.
+3	action	end
+1	option	Talk about something else.
+0	section	Cutscene
+1	line	Sphinx	Quiet please.... I shall summon Bob.
+1	line	Bob	What..? What happened?
+1	line	Bob	I was eating a particularly nice piece of tuna.
+1	line	Sphinx	Greetings Bob.
+1	line	Bob	Oh, hi there Sphinx.
+1	line	Bob	Hi there {player}, what's going on?
+1	line	Sphinx	I have brought you here to find out who you really are.
+1	line	Bob	So you buy this Robert the Strong stuff?
+1	line	Sphinx	I have long suspected that your appearance as an ordinary cat belies your true nature.
+1	line	Bob	Hey! I'm just this cat, you know?
+1	line	Sphinx	Look into my eyes.
+1	line	Bob	Sure... whatever.
+1	line	Sphinx	You are now under my influence.
+1	line	Sphinx	Let's start with something simple. What is your name?
+1	line	Bob	My name is Bob.
+1	line	Sphinx	Good. Are you or have you ever been called Robert the Strong?
+1	line	Bob	I... I don't know.
+1	line	Sphinx	Think back to your earliest memories.
+1	line	Bob	I see a big cat...
+1	line	Sphinx	Where are you now?
+1	line	Bob	I am in front of a dark tower... the cat is called Odysseus.
+1	line	Sphinx	What is your name?
+1	line	Bob	My name is Robert.
+1	line	Bob	I am walking towards the tower...
+1	line	Robert the Strong	Come, Odysseus!
+1	line	Dragonkin	Hesente!
+1	line	Dragonkin	Crasortius!
+1	line	Robert the Strong	Never!
+1	line	Sphinx	You are no longer under my influence.
+1	line	Cat	Wow Bob! You really are Robert the Strong!
+1	line	Bob	I am?
+1	line	Cat	Yes! When you were hypnotised you told us of when you defeated a dragonkin!
+1	line	Bob	I did?
+1	line	Cat	Yes! How can Neite refuse you now!
+1	line	Bob	Really?
+1	line	Cat	Sphinx, summon Neite please!
+1	line	Sphinx	There are more important matters than match making.
+1	line	Cat	That can wait! Bob has been love sick, we have to tell Neite!
+1	line	Sphinx	Very well! I shall summon Neite!
+1	line	Neite	Oh... furballs!
+1	line	Cat	Hi Neite!
+1	line	Neite	Hello, to what do I owe this pleasure?
+1	line	Cat	Bob is Robert the Strong!
+1	line	Neite	What are you talking about?
+1	line	Cat	The Sphinx hypnotised Bob. Bob told us about when he was Robert the Strong fighting dragonkin.
+1	line	Neite	So you're supposed to be Robert the Strong?
+1	line	Bob	So they tell me.
+1	line	Neite	Hmph.
+1	line	Sphinx	For too long I have ignored the fact that there is a mark of power on Bob. Under my influence Bob was able to recall memories that had remained hidden until now. It proves he is, or was, Robert the Strong.
+1	line	Neite	Wow.
+1	line	Neite	Come here you.
+1	line	Neite	(Neite whispers in Bob's ear.)
+1	line	Bob	Neite!
+1	line	Bob	Of course kitten.
+1	line	Bob	Hey {player}, could you do me a favour?
+1	line	Player	Of course.
+1	line	Bob	Myself and Neite are going away for a few days. Could you look after Unferth for me whilst I'm away?
+1	line	Player	Er... sure.
+1	line	Bob	I'll give you a list of what needs doing.
+1	line	Player	OK, no problem Bob.
+1	line	Sphinx	{player}, since you are to look after Unferth, shall I teleport you to his house?
+1	select	Select an option
+1	option	Yes, teleport me to Unferth's house.
+2	box	Bob has given you a list of chores to help look after Unferth.
+2	action	end
+1	option	No thanks, I'll stay in Sophanem.
+2	box	Bob has given you a list of chores to help look after Unferth.
+2	action	end
+0	section	Talking to the Sphinx again
+1	select	Select an option
+1	option	Ask the Sphinx for help for Bob.
+2	line	Player	Good day.
+2	line	Sphinx	Have you completed the chores that Bob asked you to?
+2	line	Player	Not yet.
+2	cond	If the player is wearing an amulet of catspeak:
+3	line	Cat	Come on!
+2	action	end
+1	option	Talk about something else.
+0	section	Unferth's chores
+1	line	Player	Hi Unferth, I'm doing some ch...
+1	line	Cat	Hiss!
+1	line	Player	What?!
+1	cond	If the player is wearing an amulet of catspeak:
+2	line	Cat	Don't tell him you're doing his chores!
+2	line	Cat	Part of the cat-human relationship is to let them believe they are in control.
+2	line	Player	Ah... OK.
+2	line	Player	Never mind.
+2	line	Unferth	Hmph.
+2	action	end
+1	cond	If the player isn't wearing an amulet of catspeak:
+2	line	Cat	Meow!
+2	line	Player	Hmm... My cat is trying to say something but I'm not wearing the Amulet of Catspeak.
+2	action	end
+0	section	Talking to your cat about chores
+1	select	Select an option
+1	option	Ask about the chores Bob set you to do.
+2	select	Select an option
+2	option	What do I have to do for 'Tidy House'?
+3	line	Player	What do I have to do for 'Tidy House'?
+3	cond	Before finishing the chore
+4	line	Cat	Look round the house for anything messy that needs to be put right.
+3	cond	After finishing the chore
+4	line	Cat	You've finished that chore.
+3	action	end
+2	option	What do I have to do for 'Warm Human'?
+3	line	Player	What do I have to do for 'Warm Human'?
+3	cond	Before finishing the chore
+4	line	Cat	Theres only one source of warmth in the house, I suggest you use it.
+3	cond	After finishing the chore
+4	line	Cat	You've finished that chore.
+3	action	end
+2	option	What do I have to do for 'Feed Human'?
+3	line	Player	What do I have to do for 'Feed Human'?
+3	cond	Before finishing the chore
+4	line	Cat	There's a table with empty dishes, I think they need refilling.
+4	line	Player	What does Unferth eat?
+4	line	Cat	I've no idea, perhaps you can find out.
+3	cond	After finishing the chore
+4	line	Cat	You've finished that chore.
+3	action	end
+2	option	What do I have to do for 'Tidy Human'?
+3	line	Player	What do I have to do for 'Tidy Human'?
+3	cond	Before finishing the chore
+4	line	Cat	Have you noticed that Unferth's hair has grown rather long?
+4	line	Player	Do you know where I can get some scissors?
+4	line	Cat	It's so long I should think you'd need shears to cut it!
+3	cond	After finishing the chore
+4	line	Cat	You've finished that chore.
+3	action	end
+2	option	What do I have to do for 'Tend Garden'?
+3	line	Player	What do I have to do for 'Tend Garden'?
+3	cond	Before weeding the garden
+4	line	Cat	Check the garden to see if anything needs tending.
+3	cond	After weeding the garden
+4	line	Cat	Check the garden to see if anything needs tending.
+4	line	Player	I've weeded the garden, now what?
+4	line	Cat	I'm sure there should be something growing in the garden.
+3	cond	After finishing the chore
+4	line	Cat	You've finished that chore.
+3	action	end
+1	option	Ask about something else.
+0	section	Tidying the house
+1	cond	Trying to make the bed before being assigned the chores:
+2	line	Player	I'm not touching someone else's bed!
+2	action	end
+0	section	Tending the garden
+1	cond	When the potatoes have finished growing:
+2	box	Perhaps I should have a look and see if Unferth's potatoes have grown...
+0	section	Feeding the human
+0	section	Bookshelf
+1	cond	Searching the bookshelf without having the recipe item:
+2	box	You have found a recipe.
+1	cond	Searching the bookshelf without having the recipe item or open inventory room:
+2	box	No spaceYou have found a recipe but do not have the space in your inventory for it.
+1	cond	Searching the bookshelf while already having the recipe item:
+2	box	Found nothingYou find nothing of interest.
+0	section	Table
+1	cond	Inspecting the table before being assigned the chores:
+2	box	InspectThe table is bare.
+1	cond	Inspecting the table after being assigned the chores:
+2	box	InspectThe table has an empty cake stand and empty milk glass on it.
+1	cond	Inspecting the table after placing a chocolate cake on it:
+2	box	InspectThe table has a chocolate cake and empty milk glass on it.
+1	cond	Inspecting the table after placing a chocolate cake and milk on it:
+2	box	InspectThe table has a chocolate cake and full milk glass on it.
+0	section	After finishing the chores
+1	line	Cat	Well done, that's all the chores finished!
+1	line	Cat	Let's talk to Unferth to see if there's anything else we can do.
+1	action	end
+0	section	Talking to your cat after finishing the chores
+1	select	Select an option
+1	option	Ask about the chores Bob set you to do.
+2	line	Player	So. Now what?
+2	line	Cat	You've done all the chores so you should see if Unferth needs anything else done.
+2	action	end
+1	option	Ask about something else.
+0	section	Medical emergency?
+1	line	Player	Hi Unferth, is there anything I can do for you?
+1	line	Unferth	Ugh...
+1	line	Cat	Now what?!
+1	line	Unferth	I don't feel so good...
+1	line	Player	Oh dear! What's up?
+1	line	Cat	Nothing, I bet!
+1	line	Player	Shh!
+1	line	Unferth	I think I need the Doctor...ugh...
+1	line	Player	What Doctor is that?
+1	line	Unferth	Just a Doctor... please hurry... I don't think I'll last long...
+1	line	Cat	Snarl!
+1	line	Player	We can't let Bob see him like this!
+1	line	Cat	I guess you're right, there is the Apothecary in Varrock.
+1	line	Player	Good idea!
+1	action	end
+0	section	Talking to Unferth again
+1	line	Unferth	I think I need the Doctor...ugh...
+1	line	Player	Don't worry, I'll get the Apothecary from Varrock!
+1	action	end
+0	section	Talking to the Apothecary
+1	line	Apothecary	I am the Apothecary. I brew potions. Do you need anything specific?
+1	select	Select an option
+1	option	Can you make potions for me?
+1	option	Talk about A Tail of Two Cats.
+2	line	Player	Hello Apothecary, Unferth has fallen ill. Could you go and see him please?
+2	line	Apothecary	That Unferth! Honestly, I have been to see him more times than my Mother's hair has fallen out!
+2	line	Cat	I never did like that guy!
+2	line	Player	I'm beginning to agree with you!
+2	line	Player	What can I do with Unferth?
+2	line	Cat	I have a few suggestions!
+2	line	Apothecary	It's quite simple. Unferth is what we call a hypochondriac; he isn't ill but he thinks he is. All you need to do is convince him you are a Doctor or a Nurse and give him a potion to make him 'better'.
+2	line	Player	How do I make Unferth believe I am a Doctor or Nurse?
+2	line	Apothecary	Easy, make sure you are dressed in white robes and take one of these hats to wear.
+2	cond	If choosing the Doctor's hat:
+3	box	The Apothecary has given you a Doctor's Hat.
+2	cond	If choosing the Nurse hat:
+3	box	The Apothecary has given you a Nurse's Hat.
+2	line	Apothecary	Then all you need to do is give him a vial of water and he'll take it thinking it's a cure potion.
+2	line	Player	Haha!
+2	line	Player	I always wanted to be a [Doctor/Nurse]!
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to the Apothecary again
+1	line	Player	Hello Apothecary.
+1	line	Apothecary	Have you been to 'cure' Unferth by dressing up in white robes, wearing the hat and giving him a vial of water?
+1	line	Player	That's what I was going to do! Thanks, I'll see you later.
+1	action	end
+1	cond	If you lost the Doctor/Nurse hat:
+2	line	Apothecary	I am the Apothecary. I brew potions. Do you need anything specific?
+2	select	Select an option
+2	option	Can you make potions for me?
+2	option	Talk about A Tail of Two Cats.
+3	line	Player	Hello Apothecary, I've lost that hat you gave me.
+3	line	Apothecary	No problem, I get plenty of these from Gielinor Hospital Supplies.
+3	cond	If choosing the Doctor's hat:
+4	box	The Apothecary has given you a Doctor's Hat.
+3	cond	If choosing the Nurse hat:
+4	box	The Apothecary has given you a Nurse's Hat.
+3	action	end
+2	option	Talk about something else.
+0	section	Returning to Unferth
+1	line	Player	Good day Unferth, I am [Doctor/Nurse] {player}.
+1	cond	If not wearing the right equipment:
+2	line	Unferth	No you're not! A [Doctor/Nurse] wouldn't be holding that!
+2	action	end
+1	cond	If wearing the right equipment:
+2	line	Unferth	I am so glad to see you [Doctor/Nurse]!
+2	line	Unferth	I am not a well man!
+2	line	Player	What seems to be the problem?
+2	line	Cat	Theres something wrong with his head!
+2	line	Unferth	My back hurts!
+2	line	Player	No problem...
+2	line	Unferth	I think my arm is broken!
+2	line	Player	We can...
+2	line	Unferth	Then there's my spleen!
+2	line	Player	Your what...?
+2	line	Unferth	My liver has packed in!
+2	line	Player	All you need to do is take this potion.
+2	box	You give Unferth the 'potion'.
+2	line	Unferth	Is that it?! I'm much more ill than that!
+2	line	Cat	We could offer to bonk him on the head with a big hammer.
+2	line	Player	Hehe!
+2	line	Unferth	[Doctor/Nurse] Please take this seriously! I demand treatment!
+2	line	Player	Of course sir! The potion I have given you is the latest technology. It cures all known illnesses, and a few unknown ones. It's what we call in the trade a 'miracle cure'.
+2	line	Unferth	Wow! What can I say... I feel special!
+2	line	Player	Do you feel better?
+2	line	Unferth	I'm not sure...
+2	line	Cat	Argh!
+2	line	Unferth	Wait! I feel something! Yes! I can feel the potion working... The pain has gone... I can walk on my leg... [Doctor/Nurse]! I'm cured!
+2	line	Player	That's... great! Phew!
+2	line	Cat	Indeed. Bob should be back by now; let's go find him.
+2	action	end
+0	section	Talking to Unferth after "curing" him
+1	line	Player	Hello Unferth.
+1	line	Unferth	I feel much better now.
+1	line	Player	That's good to hear.
+1	cond	If the player is wearing an amulet of catspeak:
+2	line	Cat	We should go and see Bob now Unferth is feeling better, he should be back by now.
+2	action	end
+1	cond	If the player isn't wearing an amulet of catspeak:
+2	line	Cat	Meow, meow.
+2	line	Player	Hmm... My cat is trying to say something but I'm not wearing the Amulet of Catspeak.
+2	action	end
+0	section	Back to Bob
+1	line	Player	Hi Bob! How's it hang... going?
+1	line	Bob	Wonderful! Neite and I have been all over Gielinor! We 'borrowed' a magic carpet...
+1	line	Bob	Where do we turn here?
+1	line	Neite	North... I think.
+1	line	Bob	You think?!
+1	line	Neite	Yes: north.
+1	line	Neite	Slow down!
+1	line	Bob	For what?
+1	line	Neite	That camel!
+1	line	Bob	What camel?!
+1	line	Neite	Are you sure this is a good idea?
+1	line	Bob	Yeh, the old King and I go way back.
+1	line	Bob	Hey old King! How's things?
+1	line	King Black Dragon	Same as always: adventurers trying to kill me.
+1	line	Bob	There, there, could be worse!
+1	line	King Black Dragon	I guess... one moment...
+1	line	R4ng3rNo0b889	Lolz die noob!
+1	line	King Black Dragon	See what I mean?
+1	line	Bob	Mate! You need a new line of work!
+1	line	Neite	I said left at the camel!
+1	line	Bob	What camel?!
+1	line	Neite	You're too close to the pyramid!
+1	line	Bob	Do you want to drive?!
+1	line	Neite	I think we're lost.
+1	line	Bob	No, I know where I'm going.
+1	line	Neite	Are we there yet?
+1	line	Bob	No.
+1	line	Neite	Are we there yet?
+1	line	Bob	No!
+1	line	Bob	I'm the King of Gielinor!
+1	line	Player	Phew!
+1	action	end
+0	section	Returning to Unferth
+1	line	Player	Hi Unferth!
+1	line	Unferth	Hello! Bob came home today! I'm so happy!
+1	line	Player	That's good news!
+1	line	Unferth	Fat lot of use you were! He came home on his own!
+1	line	Player	Er...
+1	line	Cat	This guy is unbelievable!
+1	line	Player	You're not wrong.
+1	line	Unferth	Of course I'm not wrong.
+1	line	Player	I'll be going now.
+1	line	Unferth	Before you go, I found the strangest thing. There was a package left under the bed, it's addressed to you.
