@@ -9,6 +9,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -17,6 +18,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -118,8 +120,13 @@ constructor(
 
     private suspend fun ProtectedAccess.talkTrufitus(npc: Npc) {
         if (state == 0) {
+            // Wiki requirement: Druidic Ritual (B2-13). Real dialogue only: his Starting off talk
+            // runs either way, but "Yes." starts the quest only once the requirement is met.
+            val eligible = player.isQuestComplete(DRUIDIC_RITUAL)
             val hooks =
-                SimpleQuestHooks(options = mapOf("Yes." to { if (state == 0) setState(STARTED) }))
+                SimpleQuestHooks(
+                    options = mapOf("Yes." to { if (state == 0 && eligible) setState(STARTED) })
+                )
             runQuestSection(npc, dialogue, "Starting off", hooks)
             return
         }

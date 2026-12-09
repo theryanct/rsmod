@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.junglepotion.JunglePotion
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.map.CoordGrid
@@ -17,9 +18,29 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class JunglePotionPlaythroughTest {
     @Test
+    fun GameTestState.`trufitus does not start it without druidic ritual`() =
+        runPlaythrough(
+            playthrough(JUNGLE_POTION, JunglePotion::class) {
+                talk(
+                    "trufitus",
+                    at = TRUFITUS,
+                    options =
+                        listOf(
+                            "It's a nice village, where is everyone?",
+                            "Me? How can I help?",
+                            "Yes.",
+                        ),
+                )
+                expectState(0)
+            }
+        )
+
+    @Test
     fun GameTestState.`jungle potion playthrough`() =
         runPlaythrough(
             playthrough(JUNGLE_POTION, JunglePotion::class) {
+                // Wiki requirement: Druidic Ritual (B2-13).
+                completeOtherQuest(DRUIDIC_RITUAL)
                 // Cleaning each grimy herb needs Herblore 3.
                 setLevel("herblore", 3)
                 // Getting started: Trufitus.
