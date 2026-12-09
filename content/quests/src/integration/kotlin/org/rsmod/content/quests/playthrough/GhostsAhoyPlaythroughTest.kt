@@ -1,9 +1,12 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy
@@ -232,9 +235,20 @@ class GhostsAhoyPlaythroughTest {
             options = listOf("Let any ghost who so wishes pass on into the next world."),
         )
         expectState(GhostsAhoy.COMMANDED)
+        var prayerBefore = 0
+        // Prayer defaults to 10x server-wide (skillXpDefaults); the reward runs through the normal
+        // rated path (Ryan 12-08), so check the stated amount at a 1x rate.
+        server("prayer xp before, 1x prayer") {
+            it.setSkillXpOverride(stats.prayer, 1.0)
+            prayerBefore = it.statMap.getFineXP(stats.prayer)
+        }
         talk("ahoy_velorina")
         expectComplete()
         expectCarrying("ectophial")
+        // Wiki {{Quest rewards}}: 2,400 Prayer XP (B2-22; fine xp is tenths, 1x rates).
+        server("2,400 prayer xp") {
+            assertEquals(24000, it.statMap.getFineXP(stats.prayer) - prayerBefore)
+        }
     }
 
     private fun PlaythroughBuilder.materialsTaken() {

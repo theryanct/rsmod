@@ -81,6 +81,7 @@ constructor(
     override fun ScriptContext.startup() {
         QuestRewards.register(REGICIDE) {
             statAdvance(stats.agility, REWARD_AGILITY_XP * xpMods.get(player, stats.agility))
+            invAddOrDrop(objRepo, RegicideObjs.coins, REWARD_COINS)
         }
         with(QuestTalk) {
             register(npcTypes, RegicideNpcs.lathas_vis, REGICIDE, wants = { lathasWants() }) { talkLathas(it) }
@@ -398,6 +399,7 @@ constructor(
         private const val AGILITY_LEVEL = 56
         /** Wiki "Regicide": 13,750 Agility XP. */
         private const val REWARD_AGILITY_XP = 13_750.0
+        private const val REWARD_COINS = 15_000
 
         val REGICIDE =
             QuestDef(
@@ -405,7 +407,7 @@ constructor(
                 varp = { RegicideVarps.quest },
                 complete = COMPLETE,
                 questPoints = 3,
-                rewards = listOf("13,750 Agility XP", "Access to Tirannwn"),
+                rewards = listOf("13,750 Agility XP", "15,000 Coins", "Access to Tirannwn"),
                 scrollObj = { RegicideObjs.message },
                 listRow = "quest_regicide",
             )
@@ -441,6 +443,7 @@ internal object RegicideNpcs : NpcReferences() {
 }
 
 internal object RegicideObjs : ObjReferences() {
+    val coins = find("coins")
     val pendant = find("regicide_crystal_pendant")
     val summons = find("regicide_quest_kings_summons")
     val book = find("regicide_alchemy")
