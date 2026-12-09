@@ -53,11 +53,12 @@ class DorgeshuunSpecialFightTest {
             // for an unsuspecting target, so the spec's first roll is the damage.
             repeat(8) { random.next = PINNED_DAMAGE }
             player.opNpc2(npc)
-            advanceUntil({ npc.hitpoints < hpBefore }, timeoutTicks = 10) {
-                "Backstab never hit (hp ${npc.hitpoints}/$hpBefore, energy ${energy(state)})"
+            val trace = ArrayList<String>()
+            advanceUntil({ trace += "hp=${npc.hitpoints} e=${energy(state)}"; npc.hitpoints < hpBefore }, timeoutTicks = 10) {
+                "Backstab never hit (hp ${npc.hitpoints}/$hpBefore, energy ${energy(state)}): $trace"
             }
             random.clearQueued()
-            assertEquals(hpBefore - PINNED_DAMAGE, npc.hitpoints, "the pinned damage")
+            assertEquals(hpBefore - PINNED_DAMAGE, npc.hitpoints, "the pinned damage; per tick: $trace")
             assertEquals(250, energy(state), "100% -> 25%")
             assertEquals(DEFENCE - PINNED_DAMAGE, npc.defenceLvl, "Defence drained by the damage")
         }
@@ -103,6 +104,8 @@ class DorgeshuunSpecialFightTest {
         npc.infoProtocol = ObservedNpcInfo
         npc.baseDefenceLvl = DEFENCE
         npc.defenceLvl = DEFENCE
+        // Base too: hitpoints above base decay back toward it (a man's base is 7).
+        npc.baseHitpointsLvl = 100
         npc.hitpoints = 100
         return npc
     }
