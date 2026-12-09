@@ -528,6 +528,12 @@ sealed class PlaythroughStep {
      * quest's temp npcs around the player (fight opponents, followers) are despawned. Later steps
      * must then resume the way a player would (talk to the quest npc again, re-enter, ...).
      */
+    /** Buys [count] x [obj] (Buy-1 clicks) from the shop the last Trade opened. */
+    class BuyFromShop(val obj: String, val count: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "buy $count x $obj from the open shop"
+    }
+
     class RelogHere(val restart: Boolean) : PlaythroughStep() {
         override val desc: String
             get() = if (restart) "relog here (server restart)" else "relog here"
@@ -1039,6 +1045,12 @@ class PlaythroughBuilder {
 
     fun relogHere(restart: Boolean = true) {
         steps += PlaythroughStep.RelogHere(restart)
+    }
+
+    /** Trade with [npc] at [at] and buy [count] x [obj] (a real shop, real coins). */
+    fun buyFrom(npc: String, obj: String, count: Int = 1, at: CoordGrid? = null) {
+        npcOp(npc, "Trade", at = at, expectDialogue = false)
+        steps += PlaythroughStep.BuyFromShop(obj, count)
     }
 
     /** [op] on the closest quest-spawned [npc], standing at its tile + ([dx], [dz]) first. */
