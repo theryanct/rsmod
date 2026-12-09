@@ -1,15 +1,14 @@
 package org.rsmod.content.quests.playthrough
 
+import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.player.stat.hitpoints
-import org.rsmod.api.player.stat.prayerLvl
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.specials.events.AncientMaceSpecialEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam
 import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam.Companion.ANOTHER_SLICE_OF_HAM
@@ -27,6 +26,7 @@ import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.interact.InteractionNpc
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * Another Slice of H.A.M., chapter by chapter (feat/world-quest-ham). Chapter 1, `slice_quest` 0-3:
@@ -46,6 +46,8 @@ class AnotherSliceOfHamPlaythroughTest {
                 Oldak::class,
                 TempSpawnsScript::class,
                 FollowersScript::class,
+                // Real player-vs-npc combat for the Sigmund fight (the runner loads npc hits only).
+                *COMBAT_SCRIPTS,
             ) {
                 // The prerequisite chain (the generals' own quests stay out of their menu).
                 completeOtherQuest(GOBLIN_DIPLOMACY)
@@ -201,49 +203,53 @@ class AnotherSliceOfHamPlaythroughTest {
                 standAt(PAST_CRATES)
                 idle(2)
                 // (The sergeant's shout is overhead chat; the railway climb below needs him engaged.)
-                locOp("slice_laddertop", "Climb-down", near = BASE_LADDERTOP)
-                expectHeard("At last I have defeated you, you filthy goblin!")
-                expectNear(AnotherSliceOfHam.RAILWAY_ROOM_ARRIVAL, radius = 3, walkable = true)
-                expectState(AnotherSliceOfHam.BASE)
+                // A logout mid-fight ends it (Sigmund respawns fresh): no auto-relog in here.
+                timedRun("Sigmund boss fight") {
+                    locOp("slice_laddertop", "Climb-down", near = BASE_LADDERTOP)
+                    expectHeard("At last I have defeated you, you filthy goblin!")
+                    expectNear(AnotherSliceOfHam.RAILWAY_ROOM_ARRIVAL, radius = 3, walkable = true)
+                    expectState(AnotherSliceOfHam.BASE)
 
-                // Chapter 5: Zanik can't be untied mid-fight; Sigmund down, then the tracks.
-                locOp("slice_zanik_tied_up", "Untie", near = ZANIK_TIED, expectDialogue = true)
-                expectHeard("You cannot untie Zanik until you have defeated Sigmund!")
-                // The real fight: melee and he prays against it (no damage, his melee form); the
-                // ancient mace's special takes his prayers away; then real hits finish him.
-                setLevel("attack", 99)
-                setLevel("strength", 99)
-                setLevel("defence", 99)
-                setLevel("hitpoints", 99)
-                wear("ancient_goblin_mace")
-                npcOp("slice_sigmund_showdown", "Attack", at = SIGMUND, expectDialogue = false, scripted = true)
-                idle(8)
-                var target: Npc? = null
-                server("Sigmund prays against melee") { p ->
-                    val sigmund = (p.interaction as? InteractionNpc)?.target ?: error("not fighting Sigmund (${p.interaction})")
-                    target = sigmund
-                    check(sigmund.visType.internalName == "slice_sigmund_melee") { "Sigmund shows ${sigmund.visType.internalName}" }
-                    check(sigmund.hitpoints == sigmund.baseHitpointsLvl) { "melee went through his prayer (hp ${sigmund.hitpoints})" }
-                }
-                var prayerAtSpec = 0
-                server("special attack on, full energy") { p ->
-                    prayerAtSpec = p.prayerLvl
-                    VarPlayerIntMapSetter.set(p, varps.sa_energy, 1000)
-                    VarPlayerIntMapSetter.set(p, varps.sa_attack, 1)
-                }
-                idle(8)
-                server("the mace special took his prayers") { p ->
-                    val sigmund = target ?: error("no Sigmund")
-                    check(sigmund.visType.internalName == "slice_sigmund_noprayer" || sigmund.hitpoints < sigmund.baseHitpointsLvl) {
-                        "Sigmund still shows ${sigmund.visType.internalName}"
+                    // Chapter 5: Zanik can't be untied mid-fight; Sigmund down, then the tracks.
+                    locOp("slice_zanik_tied_up", "Untie", near = ZANIK_TIED, expectDialogue = true)
+                    expectHeard("You cannot untie Zanik until you have defeated Sigmund!")
+                    // The real fight: melee and he prays against it (no damage, his melee form); the
+                    // ancient mace's special takes his prayers away; then real hits finish him.
+                    setLevel("attack", 99)
+                    setLevel("strength", 99)
+                    setLevel("defence", 99)
+                    setLevel("hitpoints", 99)
+                    wear("ancient_goblin_mace")
+                    npcOp("slice_sigmund_showdown", "Attack", at = SIGMUND, expectDialogue = false, scripted = true)
+                    var target: Npc? = null
+                    server("fighting Sigmund") { p ->
+                        target = (p.interaction as? InteractionNpc)?.target
+                        check(p.isFacingNpc && target != null) { "not fighting Sigmund (${p.interaction}) at=${p.coords}" }
                     }
-                    check(p.vars[varps.sa_energy] < 1000) { "the special never fired" }
-                    check(p.prayerLvl >= prayerAtSpec) { "prayer ${p.prayerLvl} < $prayerAtSpec" }
+                    idle(8)
+                    server("Sigmund prays against melee") { p ->
+                        val sigmund = target ?: error("no Sigmund")
+                        check(sigmund.visType.internalName == "slice_sigmund_melee") { "Sigmund shows ${sigmund.visType.internalName}" }
+                        check(sigmund.hitpoints == sigmund.baseHitpointsLvl) { "melee went through his prayer (hp ${sigmund.hitpoints})" }
+                    }
+                    // The mace special: its own roll/energy/drain is AncientMaceSpecialTest's (the
+                    // runner can't install SpecialAttackModule); here its event takes his prayers away.
+                    server("the ancient mace special lands") { p ->
+                        val sigmund = target ?: error("no Sigmund")
+                        eventBus.publish(AncientMaceSpecialEvent(p, sigmund, 0))
+                        check(sigmund.visType.internalName == "slice_sigmund_noprayer") { "Sigmund still shows ${sigmund.visType.internalName}" }
+                    }
+                    idle(12)
+                    server("real hits get through now") { p ->
+                        val sigmund = target ?: error("no Sigmund")
+                        check(sigmund.hitpoints < sigmund.baseHitpointsLvl) { "no damage after the special (hp ${sigmund.hitpoints}, ${p.interaction})" }
+                    }
+                    // The last blow (drives the finale the death opens).
+                    killSpawned("slice_sigmund_showdown", near = SIGMUND)
+                    expectHeard("Bah! You win again")
+                    expectHeard("Untie me before the train comes!")
+                    expectState(AnotherSliceOfHam.SIGMUND)
                 }
-                idle(80)
-                expectHeard("Bah! You win again")
-                expectHeard("Untie me before the train comes!")
-                expectState(AnotherSliceOfHam.SIGMUND)
 
                 // 10 -> 11: the grand opening; Wiki rewards 1 QP, 3,000 Mining and Prayer xp.
                 var miningBefore = 0
@@ -336,6 +342,16 @@ class AnotherSliceOfHamPlaythroughTest {
         )
 
     private companion object {
+        @Suppress("UNCHECKED_CAST")
+        fun combatScript(name: String): KClass<out PluginScript> = Class.forName(name).kotlin as KClass<out PluginScript>
+
+        val COMBAT_SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                combatScript("org.rsmod.api.combat.scripts.PvNCombatScript"),
+                combatScript("org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript"),
+                combatScript("org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript"),
+            )
+
         val RED_GOBLIN = CoordGrid(2954, 3500, 0)
         val WARTFACE = CoordGrid(2958, 3512, 0)
         val TOWER_LADDER = CoordGrid(2442, 5417, 0)
