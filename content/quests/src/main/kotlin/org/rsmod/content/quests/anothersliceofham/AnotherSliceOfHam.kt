@@ -904,12 +904,14 @@ constructor(
 
     private fun spawnSigmund(player: Player) {
         sigmundMet += player.ownerKey
+        player.mes("DIAG spawnSigmund at=${player.coords} active=${spawns.active(player, SIGMUND_KEY)?.let { "${it.type.internalName}@${it.coords} hp=${it.hitpoints}" }}")
         spawns.spawn(player, SIGMUND_KEY, AsohNpcs.sigmund_showdown, SIGMUND_AT, SIGMUND_LIFETIME, attack = true) { owner ->
             owner.weakQueue(AsohQueues.sigmund_dead, 1)
         }
     }
 
     private fun sigmundPrays(npc: Npc, hit: HitBuilder) {
+        println("DIAG sigmundPrays npc=${npc.visType.internalName}@${npc.coords} hp=${npc.hitpoints} type=${hit.type} fromPlayer=${hit.isFromPlayer} dmg=${hit.damage}")
         if (!hit.isFromPlayer) return
         val (form, line) =
             when (hit.type) {

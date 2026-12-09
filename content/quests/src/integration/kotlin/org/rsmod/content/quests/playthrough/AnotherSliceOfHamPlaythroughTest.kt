@@ -216,11 +216,14 @@ class AnotherSliceOfHamPlaythroughTest {
                 setLevel("defence", 99)
                 setLevel("hitpoints", 99)
                 wear("ancient_goblin_mace")
+                var diag = ""
+                server("DIAG before attack") { p -> diag += "before at=${p.coords} i=${p.interaction}; " }
                 npcOp("slice_sigmund_showdown", "Attack", at = SIGMUND, expectDialogue = false, scripted = true)
+                server("DIAG after attack") { p -> diag += "after at=${p.coords} i=${p.interaction}; " }
                 idle(8)
                 var target: Npc? = null
                 server("Sigmund prays against melee") { p ->
-                    val sigmund = (p.interaction as? InteractionNpc)?.target ?: error("not fighting Sigmund (${p.interaction})")
+                    val sigmund = (p.interaction as? InteractionNpc)?.target ?: error("not fighting Sigmund (${p.interaction}) at=${p.coords} hp=${p.hitpoints} $diag")
                     target = sigmund
                     check(sigmund.visType.internalName == "slice_sigmund_melee") { "Sigmund shows ${sigmund.visType.internalName}" }
                     check(sigmund.hitpoints == sigmund.baseHitpointsLvl) { "melee went through his prayer (hp ${sigmund.hitpoints})" }
