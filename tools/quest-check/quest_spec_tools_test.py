@@ -21,9 +21,7 @@ IMP = os.path.join(REPO, SL.SPEC_DIR, "imp_catcher.toml")
 
 
 def ctx():
-    return {"built": SL.read_built(REPO), "syms": SL.read_syms(REPO), "families": SL.read_families(REPO),
-            "qh": SL.qh_data(REPO), "versions": SL.read_versions(REPO), "keys": SL.read_keys(REPO),
-            "diary": SL.read_diary(REPO)}
+    return dict(SL.make_ctx(REPO))
 
 
 class Tmp(unittest.TestCase):
@@ -144,6 +142,12 @@ class Landmines(Tmp):
 
     def test_sym_dup(self):
         self.assertIn("sym_dup", self.rules(self.lint(sym_dups={"obj": ["red_bead"]})))
+
+    def test_npc_at_spawn(self):
+        text = open(IMP, encoding="utf-8").read().replace(
+            "npc_at = { wizard_mizgog_quest = [3103, 3163, 2] }", "npc_at = { wizard_mizgog_quest = [3115, 3163, 2] }")
+        self.assertIn("npc_at_spawn", self.rules(self.lint(text)))
+        self.assertNotIn("npc_at_spawn", self.rules(self.lint()))
 
 
 if __name__ == "__main__":

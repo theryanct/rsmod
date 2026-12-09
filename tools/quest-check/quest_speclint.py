@@ -372,6 +372,31 @@ def family_of(npc, repo):
     return fam
 
 
+SPAWN_TOLERANCE = 2
+
+
+def npc_spawns(repo):
+    """{npc: [(x, z, level)]} from every [[spawn]] row of the content npcs.toml files (git ls-files)."""
+    try:
+        files = subprocess.run(["git", "-C", repo, "ls-files", "*npcs.toml"], capture_output=True, text=True).stdout.split()
+    except OSError:
+        files = []
+    out = {}
+    for f in files:
+        if "cache-enricher" in f:
+            continue
+        try:
+            data = tomllib.load(open(os.path.join(repo, f), "rb"))
+        except (OSError, tomllib.TOMLDecodeError):
+            continue
+        for row in data.get("spawn", []) or []:
+            c = str(row.get("coords", "")).split("_")
+            if row.get("npc") and len(c) == 5 and all(x.lstrip("-").isdigit() for x in c):
+                lv, mx, mz, lx, lz = map(int, c)
+                out.setdefault(row["npc"], []).append((mx * 64 + lx, mz * 64 + lz, lv))
+    return out
+
+
 def lint_spec(path, repo, wiki, ctx):
     key = os.path.splitext(os.path.basename(path))[0]
     L = Lint(key)
@@ -420,6 +445,7 @@ def lint_spec(path, repo, wiki, ctx):
     items = {k: strs(v) for k, v in (data.get("items", {}) or {}).items()}
     hooks = set(strs(q.get("hooks")))
     spawn_keys = [s.get("key") for s in data.get("spawns", []) or [] if isinstance(s, dict)]
+    spawn_npcs = {s.get("npc") for s in data.get("spawns", []) or [] if isinstance(s, dict)}
     follower_keys = [s.get("key") for s in data.get("followers", []) or [] if isinstance(s, dict)]
     sections_used, set_states, hooks_used = [], [], set()
     OPS = r"(>=|<=|=|<|>)-?\d+"
@@ -627,6 +653,25 @@ def lint_spec(path, repo, wiki, ctx):
     for n in (test.get("npc_at", {}) or {}):
         sym("npc", n, "[test].npc_at")
 
+    # worldNpc snaps to the real spawn (DttD goblin reds): [test].npc_at must be a real npcs.toml
+    # spawn tile of the npc (or a multinpc relative), not a made-up one 12 tiles off.
+    spawns = ctx.get("spawns")
+    if spawns is not None:
+        for n, at in (test.get("npc_at", {}) or {}).items():
+            if not (isinstance(at, list) and len(at) == 3):
+                L.err("expr_shape", f"[test].npc_at.{n}", "needs [x, z, level]")
+                continue
+            tiles = [t for m in family_of(n, repo) for t in spawns.get(m, [])]
+            if not tiles:
+                if n not in spawn_npcs:
+                    L.warn("npc_at_spawn", f"[test].npc_at.{n}", f"'{n}' has no static spawn in any npcs.toml (spawned by the quest? use [[spawns]])")
+                continue
+            same = [t for t in tiles if t[2] == at[2]] or tiles
+            best = min(same, key=lambda t: max(abs(t[0] - at[0]), abs(t[1] - at[1])) + (0 if t[2] == at[2] else 99))
+            d = max(abs(best[0] - at[0]), abs(best[1] - at[1]))
+            if best[2] != at[2] or d > SPAWN_TOLERANCE:
+                L.err("npc_at_spawn", f"[test].npc_at.{n}", f"{at} is not a real spawn of '{n}'; nearest is {list(best)} ({d} tiles)")
+
     # Dialogue file.
     dname = q.get("dialogue")
     di = dialogue_index(repo, dname) if dname else None
@@ -775,6 +820,19 @@ def lint_spec(path, repo, wiki, ctx):
     return L.result()
 
 
+_CTX = {}
+
+
+def make_ctx(repo):
+    """Everything lint_spec reads from the repo, built once per repo."""
+    if repo not in _CTX:
+        _CTX[repo] = {"built": read_built(repo), "syms": read_syms(repo), "families": read_families(repo), "qh": qh_data(repo),
+                       "versions": read_versions(repo), "keys": read_keys(repo), "diary": read_diary(repo),
+                       "built_quests": built_quests(repo), "bindings": spec_bindings(repo),
+                       "sym_dups": sym_dups(os.path.join(repo, SYMS)), "spawns": npc_spawns(repo)}
+    return _CTX[repo]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("spec", nargs="?")
@@ -786,10 +844,7 @@ def main():
         ap.error("give a spec path or --all")
     repo = a.repo or repo_root(a.spec or os.getcwd())
     wiki = a.wiki if a.wiki and os.path.isdir(a.wiki) else None
-    ctx = {"built": read_built(repo), "syms": read_syms(repo), "families": read_families(repo), "qh": qh_data(repo),
-           "versions": read_versions(repo), "keys": read_keys(repo), "diary": read_diary(repo),
-           "built_quests": built_quests(repo), "bindings": spec_bindings(repo),
-           "sym_dups": sym_dups(os.path.join(repo, SYMS))}
+    ctx = make_ctx(repo)
     specs = sorted(glob.glob(os.path.join(repo, SPEC_DIR, "*.toml"))) if a.all else [a.spec]
     ok = True
     for s in specs:

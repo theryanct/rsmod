@@ -5,8 +5,10 @@ import com.fasterxml.jackson.dataformat.toml.TomlFactory
 import kotlin.reflect.KClass
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.playthrough.CloseAt
 import org.rsmod.content.quests.playthrough.Playthrough
 import org.rsmod.content.quests.playthrough.PlaythroughBuilder
+import org.rsmod.content.quests.playthrough.packageScripts
 import org.rsmod.content.quests.playthrough.playthrough
 import org.rsmod.content.quests.playthrough.runPlaythrough
 import org.rsmod.map.CoordGrid
@@ -38,6 +40,11 @@ import org.rsmod.plugin.scripts.PluginScript
  *   `killSpawned(...)` (credit on by default), never a bare queued hit (FC tests 12-08);
  * - two-way locs (gates, doors, boulders) name the side: `locOp(..., from = ...)` (Legends
  *   boulders, 12-07). [SpecTest.side] builds that tile.
+ * - every PluginScript in the anchor's package is loaded too (its hook scripts, QuestSpecHooks
+ *   registrations, helper scripts), so a `hook:` never runs against an unloaded script;
+ * - quest-npc ops and kills go through [questNpcOp] / [questKill]: scripted = true by default
+ *   (quests integration tests can't see main `internal` refs and look npcs up by name; npcOp
+ *   needs scripted = true for quest npcs, 12-08).
  */
 object SpecPlaythrough {
     /** Scripts every spec playthrough loads besides the anchor and `[test].scripts`. */
@@ -117,7 +124,8 @@ fun specPlaythrough(
 ): Playthrough {
     val spec = SpecPlaythrough.test(key)
     val scripts =
-        (listOf(anchor) + extra + SpecPlaythrough.DEFAULT_SCRIPTS + SpecPlaythrough.resolveScripts(spec.scripts))
+        (listOf(anchor) + extra + SpecPlaythrough.DEFAULT_SCRIPTS + SpecPlaythrough.resolveScripts(spec.scripts) +
+                packageScripts(anchor.java.packageName))
             .distinct()
             .toTypedArray()
     return playthrough(quest, *scripts) {
@@ -134,3 +142,18 @@ fun GameTestState.runSpecPlaythrough(
     vararg extra: KClass<out PluginScript>,
     steps: PlaythroughBuilder.(spec: SpecTest) -> Unit,
 ) = runPlaythrough(specPlaythrough(key, quest, anchor, *extra, steps = steps))
+
+/** [PlaythroughBuilder.npcOp] on a quest npc: scripted = true unless told otherwise. */
+fun PlaythroughBuilder.questNpcOp(
+    npc: String,
+    op: String,
+    options: List<String> = emptyList(),
+    at: CoordGrid? = null,
+    expectDialogue: Boolean = true,
+    closeAt: CloseAt? = null,
+    from: CoordGrid? = null,
+    scripted: Boolean = true,
+) = npcOp(npc, op, options = options, at = at, expectDialogue = expectDialogue, closeAt = closeAt, from = from, scripted = scripted)
+
+/** [PlaythroughBuilder.kill] of a quest npc: credited (hero points, so NpcKilledEvent fires) and scripted. */
+fun PlaythroughBuilder.questKill(npc: String, at: CoordGrid? = null, scripted: Boolean = true) = kill(npc, at = at, scripted = scripted)
