@@ -81,9 +81,9 @@ class ShadowOfTheStormPlaythroughTest {
 
     /** Quick guide "Ritual". */
     private fun PlaythroughBuilder.ritual() {
-        talk("agrith_jennifer", options = listOf("Do you have the demonic sigil mould?"))
+        talk("agrith_jennifer", at = JENNIFER, scripted = true, options = listOf("Do you have the demonic sigil mould?"))
         expectCarrying("agrith_sigil_mould")
-        talk("agrith_matthew", options = listOf("Do you know what happened to Josef?"))
+        talk("agrith_matthew", at = MATTHEW, scripted = true, options = listOf("Do you know what happened to Josef?"))
         expectState(ASKED_MATTHEW)
         // Any furnace: Edgeville's (as in Between a Rock...).
         give("silver_bar")
@@ -100,10 +100,10 @@ class ShadowOfTheStormPlaythroughTest {
         enterThroneRoom()
         // Denath's cast spawn, checked per step (step 53 chant once found none).
         expectNpc("agrith_denath", near = DENATH)
-        talk("agrith_matthew")
+        talk("agrith_matthew", at = MATTHEW, scripted = true)
         expectState(BOOK_SHOWN)
         expectNpc("agrith_denath", near = DENATH)
-        talk("agrith_matthew")
+        talk("agrith_matthew", at = MATTHEW, scripted = true)
         expectState(RITUAL)
         expectNpc("agrith_denath", near = DENATH)
         standAt(FIRST_CIRCLE)
@@ -143,7 +143,7 @@ class ShadowOfTheStormPlaythroughTest {
     /** Quick guide "The final fight". */
     private fun PlaythroughBuilder.finalFight() {
         enterThroneRoom()
-        talk("agrith_matthew", options = listOf("Yes."))
+        talk("agrith_matthew", at = MATTHEW, scripted = true, options = listOf("Yes."))
         expectState(SECOND_RITUAL)
         standAt(SECOND_CIRCLE)
         heldOp("agrith_sigil", "Chant", options = TOME_ORDER, expectDialogue = true)
@@ -199,6 +199,10 @@ class ShadowOfTheStormPlaythroughTest {
         val NAAR = coords("2_42_76_32_44")
         /** Denath's throne-room cast tile (ShadowOfTheStorm CAST_DENATH). */
         val DENATH = CoordGrid(2720, 4912, 2)
+        // The throne-room cast's own spawns (ShadowOfTheStorm CAST_*): an unscripted talk stages
+        // a fresh npc elsewhere and moves the player out of the room (Denath "gone", step 51).
+        val MATTHEW = CoordGrid(2727, 4897, 2)
+        val JENNIFER = CoordGrid(2723, 4901, 2)
         val FURNACE = CoordGrid(3110, 3499, 0)
         val FURNACE_SIDE = CoordGrid(3108, 3499, 0)
     }
