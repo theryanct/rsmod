@@ -38,10 +38,6 @@ class TailOfTwoCatsPlaythroughTest {
             playthrough(TOTC, TailOfTwoCats::class, XpLampScript::class, VarrockMuseumScript::class) {
                 var qpBefore = 0
                 var xpBefore = 0
-                server("quest points before") {
-                    it.syncQuestPoints()
-                    qpBefore = it.questPoints
-                }
                 toChores()
                 chores()
                 // Quick guide: Unferth feels ill; the Apothecary says he's a hypochondriac.
@@ -64,6 +60,11 @@ class TailOfTwoCatsPlaythroughTest {
                 talk("death_growncat_black", at = TailOfTwoCats.BOB_SPOTS[2], scripted = true)
                 expectState(TailOfTwoCats.BOB_HOME)
                 expectNear(TailOfTwoCats.UNFERTH_DOOR, radius = 2)
+                // After the setup's Gertrude's Cat and Icthlarin's Little Helper (3 QP).
+                server("quest points before") {
+                    it.syncQuestPoints()
+                    qpBefore = it.questPoints
+                }
                 talk("twocats_unferth", at = UNFERTH)
                 expectComplete()
                 server("rewards: 2 quest points") { check(it.questPoints - qpBefore == 2) { "qp +${it.questPoints - qpBefore}" } }
