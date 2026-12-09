@@ -550,7 +550,7 @@ def grade(path, repo, wiki, notes):
         if got is None or int(got) != want:
             bad += 1
             f("error", "wrong_reward", "[rewards].xp", f"Wiki {want} {skill} xp, spec {got}")
-    reward_objs = {n for i in rw.get("items", []) or [] for n in obj_names(i.get("obj", ""))}
+    reward_objs = {n for i in (rw.get("items", []) or []) + (rw.get("choice", []) or []) for n in obj_names(i.get("obj", ""))}
     bullets = [b.strip() for b in re.findall(r"^\*(.*)$", qr, re.M)]
     for b in bullets:
         if "SCP" in b or UNLOCK.search(b):

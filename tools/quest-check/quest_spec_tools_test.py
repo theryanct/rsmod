@@ -489,5 +489,15 @@ class ProseSteps(unittest.TestCase):
             self.assertTrue(G.is_action_step(st), st)
 
 
+class OwnerHandlers(unittest.TestCase):
+    def test_label_and_use_handlers_are_owned(self):
+        # world 12-08: WaterfallQuest binds via onLocOpLabel(locTypes, WfLocs.x, "Open") / onOpLocU(WfLocs.y, obj).
+        src = """
+internal object WfLocs : LocReferences() { val raft = find("log_raft"); val rock = find("waterfall_rock") }
+class W { fun s() { onLocOpLabel(locTypes, WfLocs.raft, "Board") { }; onOpLocU(WfLocs.rock, WfObjs.rope) { } } }
+"""
+        self.assertEqual({"log_raft", "waterfall_rock"}, SL.hook_owned_ids(src))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
