@@ -119,6 +119,22 @@ class PandemoniumPlaythroughTest {
             }
         )
 
+    /** B2-7: the Port Sarim Sailing tutors had no Talk-to; their Wiki lines now play (both ops). */
+    @Test
+    fun GameTestState.`port sarim sailing tutors talk`() =
+        runPlaythrough(
+            playthrough(PANDEMONIUM, Pandemonium::class) {
+                for (npc in listOf("sailing_charting_tutor_1op", "sailing_charting_tutor_2op")) {
+                    talk(npc, at = WILL.translate(2, 0), scripted = true)
+                    expectHeard("I'm afraid I only talk to proper sailors")
+                }
+                for (npc in listOf("sailing_crew_manager_1op", "sailing_crew_manager_2op")) {
+                    talk(npc, at = WILL.translate(2, 0), scripted = true)
+                    expectHeard("I'm the crew registrar.")
+                }
+            }
+        )
+
     private companion object {
         val WILL = coords("0_47_50_16_8")
         val RIBS = coords("0_47_46_43_30")

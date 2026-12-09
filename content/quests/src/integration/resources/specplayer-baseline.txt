@@ -1,0 +1,9 @@
+# SpecPlayer known gaps (key<TAB>kind<TAB>edge), shrink-only. Seeded from the first play-all run.
+cabin_fever	no_driver	0->140  # PENDING world (P0: HookDriver for fever_set_sail, owner's after FINAL)
+cabin_fever	stuck	0->140  # PENDING devops (optionPath: 'Let's go Cap'n!' sits under a sub-menu the transcript walk misses)
+dream_mentor	no_driver	4->10  # PENDING world (P0: HookDriver for kotlin:feed)
+dream_mentor	stuck	0->2  # PENDING world (spec: combat 85 is a hook predicate; set [requirements] combat = 85 so SpecPlayer stages it)
+imp_catcher	grant	1->2  # PENDING world (spec: beads need [item_sources] (imp drop / spawn tiles))
+lunar_diplomacy	stuck	0->30  # PENDING devops (optionPath: Lokar's 'Arrr! Yar!...' sits under a sub-menu)
+lunar_diplomacy	stuck	110->112  # PENDING devops (SpecPlayer: loc interacts with no tile; locate the loc from the map)
+roving_elves	unreachable	0->6  # PENDING world (spec: state 4->5/6 transitions live in Kotlin hooks with no [quest.hook_states])

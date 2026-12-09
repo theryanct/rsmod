@@ -127,6 +127,15 @@ granted as a `setup` supply row; without `@tile` the item is granted = gap), `ro
 (`carries*`, `handing:`, `can_hand_in:`) with no source and no `[[drops]]` row is granted when
 missing and reported as a `grant` gap (the grader warns `item_source`).
 
+## `[specplayer]` (v5 extension 3, 2026-12-09; SpecPlayer only)
+
+`[specplayer.pins]` `<varp|varbit> = { value = N, reason = ".." }`: a var SpecPlayer sets before
+the run that the quest's Kotlin also writes, declared instead of reported as `stand_in`. Every pin
+is a TSV `pin` row (var, value, reason); a blank reason or a pin on the quest's own state varp/varbit
+fails the load and speclint (`pin`). New or changed pins get checker rule-9 review. SpecPlayer also
+stages `[requirements]` (prereq quests completed, skill levels set) as `setup` rows; never the
+quest's own state.
+
 ## `[[journal]]`
 
 The journal text comes from `framework/journals/<list_row>.journal` (already generated). These rows
@@ -246,3 +255,6 @@ so give the real one).
   read by SpecPlayer only; loader + speclint (`item_source`) + grader warn (`item_source`) + loader test.
 - 5 (2026-12-09, extension 2, devops): additive. `shop:<npc>@x,z,level` (the shopkeeper's tile) is
   walkable; SpecPlayer HookDrivers (test-side, per quest + hook name) play `hook:` / `kotlin:` edges.
+- 5 (2026-12-09, extension 3, devops): additive. `[specplayer.pins]` (loader + BUILT_KEYS + speclint
+  `pin` + loader/speclint tests; the grader ignores it: test-only). SpecPlayer stages requirements,
+  reports `stand_in` / `pin`; SpecPlayAllTest plays every spec against a shrink-only baseline.

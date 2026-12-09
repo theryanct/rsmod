@@ -13,6 +13,8 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 
 internal object Ft2Npcs : NpcReferences() {
     val martin = find("martin_the_master_farmer")
+    val fairy_cow = find("fairy_cow")
+    val sheep = listOf("sheepsheered", "sheepsheered2", "sheepsheered3", "sheepunsheered", "sheepunsheered2").map { find(it) }
     /** The throne-room spawn: a multinpc (no ops) showing fairy_godfather / fairy_godfather2. */
     val godfather_multi = find("fairy_godfather_multi")
     val godfather = find("fairy_godfather")
