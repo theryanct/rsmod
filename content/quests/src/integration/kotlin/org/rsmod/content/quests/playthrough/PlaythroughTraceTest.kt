@@ -35,6 +35,7 @@ class PlaythroughTraceTest {
                 )
             }
         val text = generateSequence(failure) { it.cause }.joinToString("\n") { it.message.orEmpty() }
+        println("TRACE-PROOF " + text.replace(10.toChar(), 124.toChar()))
         assertTrue("TRACE op:" in text, "no TRACE op line:\n$text")
         assertTrue("quests.ernest" in text, "the claiming handler (quests.ernest...) is not named:\n$text")
         for (line in listOf("TRACE tile:", "TRACE quest:", "TRACE messages:", "TRACE options offered:", "TRACE inventory:")) {
