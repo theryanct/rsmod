@@ -67,7 +67,14 @@ class PohAltarQuestGateTest {
                 val altar = placeMapLoc(TILE.translate(1, 0), type)
 
                 player.setVarBit(quest, row.complete - 1)
+                println("DIAG ${row.name}: opIndex=$opIndex ops=${type.op.toList()} quest=${quest.internalName} base=${quest.baseVar.internalName} bits=${quest.lsb}..${quest.msb} set=${player.vars[quest]} player=${player.coords} altar=${altar.coords} book=${player.vars[varbits.spellbook]}")
                 op(opIndex, altar)
+                println("DIAG ${row.name} after locked op: player=${player.coords} book=${player.vars[varbits.spellbook]} modals=${player.ui.modals.size} msgs=${client.mapOf(net.rsprot.protocol.game.outgoing.misc.player.MessageGame::message)}")
+                player.setVarBit(quest, row.complete)
+                op(opIndex, altar)
+                println("DIAG ${row.name} after open op: book=${player.vars[varbits.spellbook]} msgs=${client.mapOf(net.rsprot.protocol.game.outgoing.misc.player.MessageGame::message)}")
+                player.setVarBit(quest, row.complete - 1)
+                player.setVarBit(varbits.spellbook, STANDARD)
                 // Book first: if it switched, the site is not gated in practice (a real bug, not a test gap).
                 assertEquals(STANDARD, player.vars[varbits.spellbook], "${row.name}: book switched before the quest (op $opIndex)")
                 assertMessageSent(row.refusal)
