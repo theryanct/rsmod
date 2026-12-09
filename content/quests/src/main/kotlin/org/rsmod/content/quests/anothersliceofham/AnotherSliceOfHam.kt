@@ -842,8 +842,9 @@ constructor(
 
     private suspend fun ProtectedAccess.caught(section: String) {
         if (state != BASE || !inBase(player.coords)) return
-        runQuestSection(null, dialogue, section, speakers = speakers)
+        // Out first, then the box: the throw-out never waits on the player closing it.
         leaveBase(SWAMP_LADDER_FOOT)
+        runQuestSection(null, dialogue, section, speakers = speakers)
     }
 
     /** A following sergeant runs at the end guard: their shouts, and the way to the ladder is open. */
