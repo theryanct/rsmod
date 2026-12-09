@@ -424,7 +424,9 @@ internal fun GameTestState.playSpec(spec: QuestSpec, quest: QuestDef, vararg scr
                 } else {
                     emptyList()
                 }
-            runPlaythrough(Playthrough(quest, (scripts.toList() + shops).distinct(), built.steps))
+            // Spec [[drops]] fire through QuestDropsScript (Roving Elves' seed: 200 kills, none without it).
+            val drops = if (spec.drops.isNotEmpty()) listOf(org.rsmod.content.quests.framework.blocks.QuestDropsScript::class) else emptyList()
+            runPlaythrough(Playthrough(quest, (scripts.toList() + shops + drops).distinct(), built.steps))
         } catch (t: Throwable) {
             failure = generateSequence(t) { it.cause }.joinToString("\n") { it.message.orEmpty() }
         } finally {
