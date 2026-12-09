@@ -116,7 +116,8 @@ constructor(
     private companion object {
         const val GRAND_TREE_DONE = 160
         /** One Small Favour's db end state (varp `onesmallfavour`). */
-        const val FAVOUR_DONE = 285
+        /** Wiki "Gnome glider": Feldip opens partway through One Small Favour (Bleemadge, 170). */
+        const val FAVOUR_DONE = 170
         const val HERE_RADIUS = 15
     }
 }

@@ -21,7 +21,9 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -126,10 +128,20 @@ constructor(
         }
     }
 
+    /** Temple Trekking opens with In Aid of the Myreque (Ryan 12-08: quest unlocks gated). */
+    public fun trekUnlocked(player: Player): Boolean =
+        player.vars[TtVarBits.myreque_2] >= IN_AID_OF_THE_MYREQUE_COMPLETE
+
     private suspend fun ProtectedAccess.escort(npc: Npc, follower: Follower) =
         startDialogue(npc) { trek(follower) }
 
     private suspend fun Dialogue.trek(follower: Follower) {
+        // Ryan 12-08 (quest unlocks gated): Temple Trekking opens with In Aid of the Myreque.
+        if (!trekUnlocked(player)) {
+            chatNpc(neutral, "I don't think it's safe for us to travel with you just yet.") // Authored (not Wiki).
+            access.mes("You need to complete In Aid of the Myreque to take part in Temple Trekking.") // Authored.
+            return
+        }
         chatNpc(neutral, "Ok, which route should we take?")
         // Authored option text: the route interface is a menu here (no walking).
         val token =
@@ -348,6 +360,12 @@ constructor(
                 }
     }
 }
+
+internal object TtVarBits : VarBitReferences() {
+    val myreque_2 = find("myreque_2_quest")
+}
+
+private const val IN_AID_OF_THE_MYREQUE_COMPLETE = 430 // InAidOfTheMyreque.COMPLETE
 
 internal object TtNpcs : NpcReferences() {
     val smiddi = find("templetrek_child_hard")

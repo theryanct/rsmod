@@ -205,6 +205,7 @@ class WesternDiaryHardTest {
     @Test
     fun GameTestState.`36 teleport to ape atoll`() = task(MagicUtilityScript::class) {
         setLevel("magic", 64)
+        setVarbit("hundred_ilm_quest", 50) // Ape Atoll Teleport needs RFD's Awowogei (unlock gates)
         give("lawrune", 2)
         give("firerune", 2)
         give("waterrune", 2)

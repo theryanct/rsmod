@@ -64,6 +64,8 @@
 65740	nzone_tick
 65761	intel_gathering_meeting
 65650	wint_tick
+65790	fossilquest_sail_tick
+65791	fossilquest_sail_end
 65793	skotizo_tick
 65794	wild_bear_traps_tick
 65795	wild_spider_web_timer
