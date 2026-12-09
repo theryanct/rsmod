@@ -362,7 +362,7 @@ when = ["state>=30", "state<=130"]
 section = "Pirate 8"
 
 [rewards]
-lines = ["7,000 Crafting XP", "7,000 Smithing XP", "7,000 Agility XP", "Coins", "Access to Mos Le'Harmless", "Access to kill cave horrors", "Book o' Piracy", "Charter ship prices are halved", "Ability to play the Trouble Brewing minigame"]
+lines = ["7,000 Crafting XP", "7,000 Smithing XP", "7,000 Agility XP", "10,000 Coins (only if you speak to Bill Teach after the quest)", "Access to Mos Le'Harmless", "Access to kill cave horrors", "Book o' Piracy", "Charter ship prices are halved", "Ability to play the Trouble Brewing minigame"]
 xp = [{ stat = "crafting", amount = 7000 }, { stat = "smithing", amount = 7000 }, { stat = "agility", amount = 7000 }]
 items = [{ obj = "fever_piracy_book", count = 1 }]
 # The 10,000 coins come from Bill after the quest (the fever_gold talk above), not the scroll.

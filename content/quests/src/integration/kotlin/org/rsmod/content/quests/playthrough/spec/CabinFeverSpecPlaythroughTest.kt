@@ -4,9 +4,16 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.cabinfever.CabinFever
 import org.rsmod.content.quests.cabinfever.CabinFever.Companion.CABIN_FEVER
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
+import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
+import org.rsmod.content.quests.piratestreasure.PiratesTreasure.Companion.PIRATES_TREASURE
 import org.rsmod.content.quests.playthrough.PlaythroughBuilder
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.rumdeal.RumDeal.Companion.RUM_DEAL
+import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
 import org.rsmod.map.CoordGrid
 
 /**
@@ -21,6 +28,23 @@ class CabinFeverSpecPlaythroughTest {
     @Test
     fun GameTestState.`cabin fever spec playthrough`() =
         runSpecPlaythrough("cabin_fever", CABIN_FEVER, CabinFever::class) { spec ->
+            // Requirements (Wiki Quest details): the start talk enforces them.
+            for (q in
+                listOf(
+                    PIRATES_TREASURE,
+                    RUM_DEAL,
+                    ZOGRE,
+                    BIG_CHOMPY,
+                    JUNGLE_POTION,
+                    DRUIDIC_RITUAL,
+                    PRIEST_IN_PERIL,
+                )) {
+                completeOtherQuest(q)
+            }
+            setLevel("agility", 42)
+            setLevel("crafting", 45)
+            setLevel("smithing", 50)
+            setLevel("ranged", 40)
             // Setting sail.
             talk(
                 "fever_teach",
