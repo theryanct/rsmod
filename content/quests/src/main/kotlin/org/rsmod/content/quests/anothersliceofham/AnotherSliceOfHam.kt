@@ -98,6 +98,8 @@ constructor(
         @Volatile var engaged = false
         /** Sergeants following you (2, 1 or 0): "Both of you follow me" / "One of you wait here" / ... */
         @Volatile var following = 2
+        /** Ticks into the fight with the end guard (the shouts take turns). */
+        @Volatile var fightTicks = 0
     }
 
     private val dialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "ham") }
@@ -744,7 +746,8 @@ constructor(
         timer(AsohTimers.base, 1)
         val sneak = sneak[player.ownerKey] ?: return
         val c = player.coords
-        if (sneak.engaged || c.x !in END_X || c.z !in END_Z) return
+        if (sneak.engaged) return shout(sneak)
+        if (c.x !in END_X || c.z !in END_Z) return
         when {
             !sneak.passed -> caught("If the guards spot the player")
             sneak.following == 0 -> caught("If the guard at the end spots the player")
@@ -762,11 +765,21 @@ constructor(
         sneak.engaged = true
         val guard = spawns.active(player, END_GUARD_KEY)
         val sergeant = spawns.active(player, MOSSFISTS_KEY) ?: spawns.active(player, SLIMETOES_KEY)
-        guard?.say("Goblin!")
-        if (guard != null && sergeant != null) {
-            sergeant.telejump(collision, guard.coords.translate(1, 0, 0))
-            sergeant.say("Quick! Me keep human busy!")
-        }
+        if (guard != null && sergeant != null) sergeant.telejump(collision, guard.coords.translate(1, 0, 0))
+        shout(sneak)
+    }
+
+    /**
+     * "The distraction": every guard line and sergeant line in turn, a pair every [SHOUT_TICKS]
+     * (transcript order; the timing is authored).
+     */
+    private fun ProtectedAccess.shout(sneak: Sneak) {
+        val tick = sneak.fightTicks++
+        if (tick % SHOUT_TICKS != 0) return
+        val turn = tick / SHOUT_TICKS
+        spawns.active(player, END_GUARD_KEY)?.say(GUARD_SHOUTS[turn % GUARD_SHOUTS.size])
+        val sergeant = spawns.active(player, MOSSFISTS_KEY) ?: spawns.active(player, SLIMETOES_KEY)
+        sergeant?.say(SERGEANT_SHOUTS[turn % SERGEANT_SHOUTS.size])
     }
 
     private suspend fun ProtectedAccess.climbToRailway() {
@@ -855,6 +868,10 @@ constructor(
         public const val MACE_PRICE: Int = 1000
         /** The Lumbridge Swamp Caves lie at z 9536+ (the surface below 4000). */
         private const val UNDERGROUND_Z = 9000
+        private const val SHOUT_TICKS = 3
+        /** "Guards engaging in combat with the sergeants" and "Sergeants when in combat with the guards". */
+        private val GUARD_SHOUTS = listOf("Goblin!", "Kill it!", "Goblins!", "Die goblin!")
+        private val SERGEANT_SHOUTS = listOf("Quick! Me keep human busy!", "Ha ha ha!", "Take that!")
         private const val MOSSFISTS_KEY = "asoh_mossfists"
         private const val SLIMETOES_KEY = "asoh_slimetoes"
         private const val END_GUARD_KEY = "asoh_end_guard"
