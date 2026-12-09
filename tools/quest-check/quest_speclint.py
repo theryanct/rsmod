@@ -511,6 +511,16 @@ def interact_keys(it):
     return [("interact", tgt, str(how).lower())]
 
 
+def QG_transitions(data):
+    """The grader's transition walk (quest_grade.transitions), imported lazily to avoid a cycle."""
+    import sys
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:  # python -I leaves the script's directory off sys.path
+        sys.path.insert(0, here)
+    import quest_grade
+    return quest_grade.transitions(data)
+
+
 def owner_source(repo, owner):
     """Source of the .kt file declaring `class|object <owner>` (git grep), or None."""
     out = subprocess.run(["git", "-C", repo, "grep", "-l", "-E", r"(class|object)\s+" + re.escape(owner) + r"\b", "--", "*.kt"],
@@ -903,6 +913,31 @@ def lint_spec(path, repo, wiki, ctx):
         sym("obj", d.get("obj"), f"drops[{i}].obj")
         for p in strs(d.get("when")):
             predicate(p, f"drops[{i}].when")
+    # [quest.hook_states]: the states each named hook can set (grader progression check).
+    hs = (data.get("quest", {}) or {}).get("hook_states", {}) or {}
+    if not isinstance(hs, dict):
+        L.err("rule_shape", "quest.hook_states", "must be a table: hook name = [states]")
+        hs = {}
+    used_hooks = set()
+    for _g, acts in QG_transitions(data):
+        used_hooks |= {a[5:] for a in acts if a.startswith("hook:")}
+    comp = (data.get("quest", {}) or {}).get("complete")
+    def progress_value(x):
+        return x == "complete" or (x.isdigit() and not (isinstance(comp, int) and int(x) > comp))
+
+    for name, vals in hs.items():
+        kotlin = str(name).startswith("kotlin:")
+        if not kotlin and name not in used_hooks:
+            L.err("hook_states", f"quest.hook_states.{name}", f"no hook:{name} action anywhere in the spec")
+        for v in strs(vals):
+            v = str(v).strip()
+            m = re.match(r"^(\w+)\s*->\s*(\w+)$", v)
+            if kotlin and m:
+                if not (progress_value(m.group(1)) and progress_value(m.group(2))):
+                    L.err("hook_states", f"quest.hook_states.{name}", f"'{v}' needs progress values 0..complete")
+                continue
+            if not progress_value(v):
+                L.err("hook_states", f"quest.hook_states.{name}", f"'{v}' is not a progress value 0..complete")
     for i, h in enumerate(data.get("hand_ins", []) or []):
         w = f"hand_ins[{i}]"
         if not h.get("key"):
