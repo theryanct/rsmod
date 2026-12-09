@@ -51,7 +51,7 @@ class EyesOfGlouphriePlaythroughTest {
                 talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("I've had a look in the other room now.", "Of course, I'd love to!"))
                 expectState(EyesOfGlouphrie.HAZELMERE)
 
-                talk("grandtree_hazelmere_multi", at = HAZELMERE, options = listOf("Speak about The Eyes of Glouphrie"))
+                talk("grandtree_hazelmere_multi", at = HAZELMERE)
                 expectState(EyesOfGlouphrie.TOLD)
                 expectCarrying("eyeglo_violet_pentagon")
 
@@ -151,7 +151,7 @@ class EyesOfGlouphriePlaythroughTest {
                 questGates(true)
                 setLevel("magic", 45)
                 forceState(EyesOfGlouphrie.HAZELMERE)
-                talk("grandtree_hazelmere_multi", at = HAZELMERE, options = listOf("Speak about The Eyes of Glouphrie"))
+                talk("grandtree_hazelmere_multi", at = HAZELMERE)
                 expectState(EyesOfGlouphrie.HAZELMERE)
                 expectNotCarrying("eyeglo_violet_pentagon")
             }
