@@ -31,7 +31,7 @@ dream_vial = [22, "complete"]
 [requirements]
 quests = ["Lunar Diplomacy", "The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village", "Jungle Potion", "Eadgar's Ruse", "Druidic Ritual", "Troll Stronghold", "Death Plateau"]  # Wiki Quest details
 skills = []  # Wiki Quest details
-# combat 85: hand-coded, predicate hook:dream_combat85 on the start rule.
+combat = 85  # Wiki Quest details: level 85 Combat (the start rule's hook:dream_combat85 checks the same)
 
 [items]
 food = ["shark", "cabbage", "potato", "onion"]  # the Quest Helper foods; the Wiki allows any edible food

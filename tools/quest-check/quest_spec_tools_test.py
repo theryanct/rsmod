@@ -141,6 +141,16 @@ class Landmines(Tmp):
             r = self.lint(base + f'\n[item_sources]\nred_bead = {bad}\n')
             self.assertIn("item_source", self.rules(r), bad)
 
+    def test_make_source_and_loc_at(self):
+        # v5 ext 4: make:<used>><target> needs an [[interact]] of the pair giving the obj; [test].loc_at tiles.
+        lunar = open(os.path.join(os.path.dirname(IMP), "lunar_diplomacy.toml"), encoding="utf-8").read()
+        self.assertNotIn("item_source", self.rules(self.lint(lunar)))
+        no_rule = lunar.replace('"make:tinderbox>bullseye_lantern_unlit_lunar_quest"', '"make:spade>bullseye_lantern_unlit_lunar_quest"')
+        self.assertIn("item_source", self.rules(self.lint(no_rule)))
+        self.assertIn("item_source", self.rules(self.lint(lunar.replace('"make:tinderbox>bullseye_lantern_unlit_lunar_quest"', '"make:tinderbox"'))))
+        bad_tile = lunar.replace("quest_lunar_cannon_symbol_multi = [2227, 3785, 3]", "quest_lunar_cannon_symbol_multi = [2227, 3785]")
+        self.assertIn("expr_shape", self.rules(self.lint(bad_tile)))
+
     def test_specplayer_pins(self):
         base = open(IMP, encoding="utf-8").read()
         ok = base + '\n[specplayer.pins]\ndoricquest = { value = 1, reason = "x" }\n'

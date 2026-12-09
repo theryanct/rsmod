@@ -24,6 +24,9 @@ import org.rsmod.plugin.scripts.PluginScript
  * rewards / unlocks / stand_in / item sources arrive in M2-M4 ("-" until then).
  */
 internal object SpecPlayer {
+    /** How deep a make: chain may source its inputs (lit lantern <- unlit <- lens + lantern). */
+    private const val MAKE_DEPTH = 4
+
     /** Coins granted (as a SUPPLY setup row) before a walked shop buy. */
     const val SHOP_COINS: Int = 10_000
 
@@ -73,15 +76,19 @@ internal object SpecPlayer {
     }
 
     fun build(spec: QuestSpec, registered: Boolean, dialogue: QuestDialogue? = null): Built {
+        SpecHookDrivers.ensure()
+        val locAt = runCatching { org.rsmod.content.quests.playthrough.spec.SpecPlaythrough.test(spec.key).locAt }.getOrDefault(emptyMap())
         val rows = ArrayList<Row>()
         if (!registered) rows += Row("unregistered", "-", "-", "QuestDef '${spec.defName ?: spec.name}' is not in BuiltQuests.all")
         // An option pairs only with rules whose transcript section offers it (talk-wide
         // [talk.options] would otherwise plan "Arrr! Yar!" from Lokar's state-0 talk).
         val offers: ((String, String) -> Boolean)? =
             dialogue?.let { d -> { section, option -> d.peek(section) == null || optionPath(d, section, option) != null } }
-        val path = SpecPlan.shortestPath(spec, SpecPlan.edges(spec, offers))
+        val planEdges = SpecPlan.edges(spec, offers)
+        val path = SpecPlan.distinctVarEdges(SpecPlan.shortestPath(spec, planEdges), planEdges, spec.complete)
         val builder = PlaythroughBuilder()
         val edgeSteps = ArrayList<IntRange>()
+        val made = HashSet<String>()
         var cutAt: Int? = null
         if (path.isEmpty()) {
             rows += Row("unreachable", "0->${spec.complete}", "-", "complete unreachable; reached ${SpecPlan.reachable(spec, SpecPlan.edges(spec, offers)).sorted()}")
@@ -94,7 +101,7 @@ internal object SpecPlayer {
             val used = (edge.trigger as? SpecPlan.Trigger.Interact)?.use.orEmpty().take(1)
             val needs = (SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns) + used).distinct()
             for (obj in needs) {
-                addSource(builder, spec, obj, label, edge.trigger.desc, rows)
+                addSource(builder, spec, obj, label, edge.trigger.desc, rows, made = made)
             }
             // M5 item 4: carrying the items can change the journal within a stage (Imp Catcher step 2).
             if (needs.isNotEmpty()) journalCheck(builder, spec, "$label (items)")
@@ -112,12 +119,21 @@ internal object SpecPlayer {
                                     rows += Row("info", label, t.desc, "option '$o' not found under section '${t.section}' in the transcript; picking it directly")
                                 }
                         }.orEmpty()
-                    builder.talk(t.npc, options = opts)
+                    // A hook option that completes the quest (Roving Elves' bow/shield pick): close right
+                    // after it; the menus after it lead on to the next quest (Mourning's End Part I).
+                    val closeAt = if (edge.hook != null && edge.to == spec.complete && t.option != null) CloseAt.AfterPages(0) else null
+                    builder.talk(t.npc, options = opts, closeAt = closeAt)
                 }
                 is SpecPlan.Trigger.Interact ->
                     when {
                         t.npc != null && t.op != null ->
                             builder.npcOp(t.npc, t.op, options = t.option?.let { o -> t.section?.let { optionPath(dialogue, it, o) } ?: listOf(o) }.orEmpty())
+                        // A loc with a [test].loc_at tile: walked to there (Lunar's wallchart is a deck away).
+                        t.loc != null && locAt[t.loc] != null && (t.op != null || t.use.isNotEmpty()) -> {
+                            val at = locAt.getValue(t.loc)
+                            val opts = t.option?.let { o -> t.section?.let { optionPath(dialogue, it, o) } ?: listOf(o) }.orEmpty()
+                            if (t.op != null) builder.locOp(t.loc, t.op, near = at, options = opts) else builder.useOnLoc(t.use.first(), t.loc, near = at, options = opts)
+                        }
                         // A loc with no tile: the nearest real one around the player (the edge before left them there).
                         t.loc != null && (t.op != null || t.use.isNotEmpty()) -> {
                             val opts = t.option?.let { o -> t.section?.let { optionPath(dialogue, it, o) } ?: listOf(o) }.orEmpty()
@@ -238,7 +254,7 @@ internal object SpecPlayer {
      * location), walked for real; else a runtime grant-if-missing (a `grant` gap only when the
      * player really lacks it then: an item an earlier dialogue gave counts as carried).
      */
-    private fun addSource(builder: PlaythroughBuilder, spec: QuestSpec, obj: String, label: String, trig: String, rows: MutableList<Row>) {
+    private fun addSource(builder: PlaythroughBuilder, spec: QuestSpec, obj: String, label: String, trig: String, rows: MutableList<Row>, depth: Int = 0, made: MutableSet<String> = HashSet()) {
         val src = spec.itemSources[obj]
         when {
             src?.kind == "spawn" -> {
@@ -256,6 +272,17 @@ internal object SpecPlayer {
                 rows += Row("info", label, trig, "source locker:${src.target}/${src.op} at ${src.at}")
             }
             src?.kind == "supply" -> builder.grantIfMissing(obj, why = "SUPPLY: Quest details item the player brings")
+            // v5 ext 4: made in the backpack, <used> on <target> (both sourced first; 4 deep at most).
+            // Made once a run: the lit lantern is kept for the next symbol (its inputs are gone by then).
+            src?.kind == "make" && obj in made -> rows += Row("info", label, trig, "source make:$obj already made this run")
+            src?.kind == "make" && depth < MAKE_DEPTH -> {
+                made += obj
+                val (used, target) = src.target!!.split('>')
+                addSource(builder, spec, used, label, trig, rows, depth + 1, made)
+                addSource(builder, spec, target, label, trig, rows, depth + 1, made)
+                builder.useOnHeld(used, target)
+                rows += Row("info", label, trig, "source make:$used on $target")
+            }
             src?.kind == "shop" && src.at != null -> {
                 // Coins are what the player brings (setup), the item is bought for real (M3).
                 builder.grantIfMissing("coins", count = SHOP_COINS, why = "SUPPLY: coins for shop:${src.target}")
@@ -423,7 +450,9 @@ internal fun GameTestState.playSpec(spec: QuestSpec, quest: QuestDef, vararg scr
                 } else {
                     emptyList()
                 }
-            runPlaythrough(Playthrough(quest, (scripts.toList() + shops).distinct(), built.steps))
+            // Spec [[drops]] fire through QuestDropsScript (Roving Elves' seed: 200 kills, none without it).
+            val drops = if (spec.drops.isNotEmpty()) listOf(org.rsmod.content.quests.framework.blocks.QuestDropsScript::class) else emptyList()
+            runPlaythrough(Playthrough(quest, (scripts.toList() + shops + drops).distinct(), built.steps))
         } catch (t: Throwable) {
             failure = generateSequence(t) { it.cause }.joinToString("\n") { it.message.orEmpty() }
         } finally {
