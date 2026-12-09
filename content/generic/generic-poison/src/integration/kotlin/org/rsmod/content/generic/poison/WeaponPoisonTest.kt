@@ -22,6 +22,7 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.events.NpcHitEvents
+import org.rsmod.api.npc.isInCombat
 import org.rsmod.api.npc.isOutOfCombat
 import org.rsmod.api.player.poison.POISON_HIT_INTERVAL
 import org.rsmod.api.spells.MagicSpellModule
@@ -185,8 +186,12 @@ class WeaponPoisonTest {
                 allocZoneCollision(FAR)
                 player.placeAt(FAR)
                 advanceUntil({ npc.isOutOfCombat() }, timeoutTicks = 60) { "the npc stayed in combat" }
+                // Npcs with no player nearby don't process timers: come back (not attacking) and the
+                // next poison tick finds it out of combat and cures it.
+                player.placeAt(SPOT.translate(6, 0))
+                val before = WeaponPoison.severityOf(npc)
                 advance(ticks = POISON_HIT_INTERVAL + 1)
-                assertNull(WeaponPoison.severityOf(npc), "out of combat: cured")
+                assertNull(WeaponPoison.severityOf(npc), "out of combat: cured (was $before, in combat ${npc.isInCombat()})")
             } finally {
                 WeaponPoison.forceRoll = false
             }
