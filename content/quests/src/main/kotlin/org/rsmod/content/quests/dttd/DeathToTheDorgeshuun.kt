@@ -950,6 +950,7 @@ constructor(
         }
         // Just logged in: the guards were put back at their posts around you; give the player a moment to
         // act before anyone can spot them (a relog must not jail you on the spot).
+        if (here.z >= 5190) mes("DTTDDIAG pre t=$mapClock you=$here g3=${guard(player, 2)?.coords} g3dest=${guard(player, 2)?.routeDestination}") // DIAG: remove
         if ((loginGrace[player] ?: 0) > mapClock) return
         val g1 = guard(player, 0)
         if (g1 != null && !spotted.contains(player) && sees(g1, here, 3)) {
@@ -960,6 +961,8 @@ constructor(
         // Authored sight ranges (the Wiki describes the puzzle, not the tiles), through open ground only:
         // the Wiki has you wait behind the crack for the patrol to walk away (diag 1279b89a1: he
         // "saw" you through the wall from his post).
+        val g3 = guard(player, 2)
+        if (here.z >= 5190) mes("DTTDDIAG patrol t=$mapClock you=$here g3=${g3?.coords} dest=${g3?.routeDestination} los=${g3?.let { lineOfSight(it.coords, here) }} grace=${loginGrace[player]} dead=${player.deadCount()}") // DIAG: remove
         val g3 = guard(player, 2)
         if (g3 != null) {
             val d = g3.coords.chebyshevDistance(here)
