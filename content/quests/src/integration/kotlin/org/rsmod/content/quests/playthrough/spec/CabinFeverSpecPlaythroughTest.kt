@@ -176,9 +176,10 @@ class CabinFeverSpecPlaythroughTest {
     /** Diagnostic: the player's tile and held ids/counts; fails with them if still on the enemy. */
     private fun diag(tag: String, p: org.rsmod.game.entity.Player) {
         val held = p.inv.indices.mapNotNull { i -> p.inv[i]?.let { "${it.id}x${it.count}" } }
-        val line = "CFDIAG $tag coords=${p.coords} held=$held"
+        val line = "CFDIAG $tag coords=${p.coords} held=$held energy=${p.runEnergy}"
         println(line)
-        if (tag == "after" && p.coords.x >= 1820) error(line)
+        if (tag == "before") diagBefore = line
+        if (tag == "after" && p.coords.x >= 1820) error("$diagBefore | $line")
     }
 
     /** Powder, ramrod, [ammo], fuse, fire (a pinned hit), from a clean cannon. */
@@ -195,6 +196,7 @@ class CabinFeverSpecPlaythroughTest {
     }
 
     private companion object {
+        var diagBefore = ""
         val GANGPLANK = CoordGrid(3710, 3496, 0)
         val PORT_BILL = CoordGrid(3714, 3496, 1)
         val BATTLE_DECK = CoordGrid(1816, 4834, 1)
