@@ -357,7 +357,7 @@ public object QuestSpecs {
         val errors = ArrayList<String>()
         fun predicate(p: String, where: String) {
             val bare = p.removePrefix("!")
-            val name = bare.substringBefore(':').substringBefore('=').substringBefore('<').substringBefore('>').trim()
+            val name = bare.substringBefore(':').substringBefore('=').substringBefore('<').substringBefore('>').substringBefore(' ').trim()
             if (name !in BUILT_PREDICATES) errors += "$where: predicate '$p' is not built yet"
             val arg = bare.substringAfter(':', "")
             if (name in setOf("carries_all", "carries_any", "carries_none") && arg !in spec.items) {
