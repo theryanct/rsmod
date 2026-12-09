@@ -47,7 +47,7 @@ class AreaBlocksTest {
     private fun GameTestScope.capeTeleport(cape: UnpackedObjType) {
         val op = cape.iop.indexOfFirst { it.equals("Teleport", ignoreCase = true) } + 1
         assertTrue(op > 0) { "mythical cape has no Teleport op: ${cape.iop.toList()}" }
-        player.inv[0] = InvObj(cape.id)
+        player.inv[0] = InvObj(cape)
         player.withProtectedAccess {
             when (op) {
                 1 -> opHeld1(0)

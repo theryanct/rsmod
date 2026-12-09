@@ -52,6 +52,8 @@ class DreamMentorPlaythroughTest {
         for (quest in listOf(LUNAR_DIPLOMACY, FREMENNIK_TRIALS, LOST_CITY, RUNE_MYSTERIES, SHILO_VILLAGE, JUNGLE_POTION, EADGARS_RUSE, DRUIDIC_RITUAL, TROLL_STRONGHOLD, DEATH_PLATEAU)) {
             completeOtherQuest(quest)
         }
+        // Lunar Diplomacy's reward: the Moon Clan only talks to a seal holder (LunarIsleHooks).
+        give("lunar_seal_of_passage")
         // Combat 85 (Wiki): 99 melee stats; melee outweighs ranged/magic, so he wants the melee set.
         for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
     }
