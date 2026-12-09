@@ -62,6 +62,11 @@ constructor(
             register(npcTypes, TotcNpcs.unferth, TOTC, wants = { state < COMPLETE }) { unferth(it) }
             register(npcTypes, TotcNpcs.hild, TOTC, wants = { state in STARTED..HILD_TOLD }) { hild(it) }
             default(npcTypes, TotcNpcs.bob) { bob(it) }
+            register(npcTypes, TotcNpcs.gertrude, TOTC, wants = { state == BOB_FOUND || state == GERTRUDE_ASKED }) { gertrude(it) }
+            for (reldo in TotcNpcs.reldos) {
+                register(npcTypes, reldo, TOTC, wants = { state == GERTRUDE_ASKED || state == RELDO_READ }) { reldo(it) }
+            }
+            register(npcTypes, TotcNpcs.sphinx, TOTC, wants = { state == LINEAGE_TOLD || state == CHORES }) { sphinx(it) }
         }
         onHeldOpLabel(objTypes, TotcObjs.amulet_e, "Open") { openLocator() }
         onIfModalButton(TotcComponents.l_whisker) { turnNose(-1) }
@@ -171,8 +176,91 @@ constructor(
                 runQuestSection(npc, dialogue, "Finding Bob", SimpleQuestHooks(), speakers())
             }
             BOB_FOUND -> runQuestSection(npc, dialogue, "Talking to Bob again", SimpleQuestHooks(), speakers())
+            RELDO_DONE -> {
+                setState(LINEAGE_TOLD)
+                runQuestSection(npc, dialogue, "Returning to Bob", SimpleQuestHooks(), speakers())
+            }
+            LINEAGE_TOLD -> runQuestSection(npc, dialogue, "Talking to Bob again (2)", SimpleQuestHooks(), speakers())
             else -> Unit
         }
+    }
+
+    /* Gertrude, Reldo, the Sphinx: their own talk stays behind "Talk about something else." */
+
+    private fun ProtectedAccess.catspeakHooks(
+        options: Map<String, suspend () -> Unit> = emptyMap(),
+        npc: Npc,
+    ): SimpleQuestHooks =
+        SimpleQuestHooks(
+            conditions =
+                mapOf(
+                    "If the player isn't wearing an amulet of catspeak:" to { !wearsCatspeak() },
+                    "If the player is wearing an amulet of catspeak:" to { wearsCatspeak() },
+                ),
+            options = options + mapOf("Talk about something else." to { with(QuestTalk) { talkDefault(npc, npc.type) } }),
+        )
+
+    private suspend fun ProtectedAccess.gertrude(npc: Npc) {
+        val first = state == BOB_FOUND
+        val section = if (first) "Talking to Gertrude" else "Talking to Gertrude again"
+        val hooks = catspeakHooks(mapOf("Ask about Bob's parents." to { if (wearsCatspeak() && state == BOB_FOUND) setState(GERTRUDE_ASKED) }), npc)
+        runQuestSection(npc, dialogue, section, hooks, speakers() + ("Gertrude" to npc.type))
+    }
+
+    private suspend fun ProtectedAccess.reldo(npc: Npc) {
+        val first = state == GERTRUDE_ASKED
+        val section = if (first) "Talking to Reldo" else "Talking to Reldo again"
+        val ask = if (first) "I have a cat related question." else "So, about Robert the Strong..."
+        val hooks =
+            catspeakHooks(
+                mapOf(
+                    ask to {
+                        if (wearsCatspeak()) {
+                            if (state == GERTRUDE_ASKED) setState(RELDO_READ) else if (state == RELDO_READ) setState(RELDO_DONE)
+                        }
+                    }
+                ),
+                npc,
+            )
+        runQuestSection(npc, dialogue, section, hooks, speakers() + ("Reldo" to npc.type))
+    }
+
+    private suspend fun ProtectedAccess.sphinx(npc: Npc) {
+        if (state == CHORES) {
+            runQuestSection(npc, dialogue, "Talking to the Sphinx again", catspeakHooks(npc = npc), speakers() + ("Sphinx" to npc.type))
+            return
+        }
+        var long = false
+        val hooks =
+            catspeakHooks(
+                mapOf(
+                    "View the cutscene (5 mins 20 secs)." to { long = true },
+                    "Skip cutscene and view summary." to { giveChores() },
+                ),
+                npc,
+            )
+        runQuestSection(npc, dialogue, "Talking to the Sphinx", hooks, speakers() + ("Sphinx" to npc.type))
+        if (!long) return
+        // The long version: its tale, then the offer of a teleport back to Burthorpe (only here).
+        var home = false
+        val tale =
+            SimpleQuestHooks(
+                options =
+                    mapOf(
+                        "Yes, teleport me to Unferth's house." to { home = true; giveChores() },
+                        "No thanks, I'll stay in Sophanem." to { giveChores() },
+                    )
+            )
+        runQuestSection(npc, dialogue, "Cutscene", tale, speakers() + ("Sphinx" to npc.type))
+        if (home && state == CHORES) telejump(UNFERTH_HOUSE)
+    }
+
+    /** "Bob has given you a list of chores to help look after Unferth." (40): Unferth's hair is long. */
+    private fun ProtectedAccess.giveChores() {
+        if (state != LINEAGE_TOLD) return
+        if (TotcObjs.chores !in inv) invAdd(inv, TotcObjs.chores, 1)
+        VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_human, HAIR_LONG)
+        setState(CHORES)
     }
 
     private fun spawnBob(player: Player) {
@@ -214,6 +302,14 @@ constructor(
         const val HILD_TOLD = 10
         const val AMULET_ENCHANTED = 15
         const val BOB_FOUND = 20
+        const val GERTRUDE_ASKED = 25
+        const val RELDO_READ = 28
+        const val RELDO_DONE = 30
+        const val LINEAGE_TOLD = 35
+        const val CHORES = 40
+        /** `twocats_chores_tidyhuman` 4: the long-haired Unferth (shears take him to 8, bald). */
+        const val HAIR_LONG = 4
+        val UNFERTH_HOUSE = CoordGrid(2919, 3557, 0)
         const val COMPLETE = 70
 
         private const val DEATH_RUNES = 5
@@ -279,17 +375,22 @@ internal object TotcNpcs : NpcReferences() {
     /** Bob's base type: shown (the `_vis` child) while `bob_invisible` is 0. */
     val bob = find("death_growncat_black")
     val bob_vis = find("death_growncat_black_vis")
+    val gertrude = find("gertrude_post")
+    val reldos = listOf(find("reldo_normal"), find("reldo"))
+    val sphinx = find("ics_little_sphinx")
 }
 
 internal object TotcObjs : ObjReferences() {
     val amulet = find("ics_little_amulet_of_catspeak")
     val amulet_e = find("twocats_amuletofcatspeak")
     val death_rune = find("deathrune")
+    val chores = find("twocats_chores")
 }
 
 internal object TotcVarBits : VarBitReferences() {
     val main = find("twocats_quest")
     val locator = find("twocats_locator_direction")
+    val tidy_human = find("twocats_chores_tidyhuman")
 }
 
 internal object TotcInterfaces : InterfaceReferences() {
