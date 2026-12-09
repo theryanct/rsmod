@@ -201,6 +201,8 @@ constructor(
         }
         onModifyNpcHit(DttdNpcs.sigmund) { if (hit.isFromPlayer) sigmundPrays(npc, hit.type.name) }
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
+        DttdTesting.zanikOf = { p -> zanik(p)?.coords } // DIAG: remove
+        DttdTesting.zanikInfo = { p -> zanik(p)?.let { "${it.coords} mode=${it.mode} slot=${it.slotId}" } ?: "none" } // DIAG: remove
         onPlayerLogin {
             if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
             // Wiki: "If you for some reason die with Zanik, she will spawn again at the H.A.M hideout."
@@ -826,7 +828,9 @@ constructor(
         // Zanik squeezes through with you: a follower paths and can't cross the wall, so she was left
         // on the far side and the tour's next check sent her home (diag 8fbb8f5fd: Zanik 2566,5193
         // after the north crack, you 2569,5195).
+        mes("DTTDDIAG squeeze zanik before=${zanik(player)?.coords} dest=$dest") // DIAG: remove
         zanik(player)?.teleport(collision, collision.nearestWalkable(dest, 1))
+        mes("DTTDDIAG squeeze zanik after=${zanik(player)?.coords}") // DIAG: remove
     }
 
     /** Zanik told to wait (Wiki: the last guard needs her waiting in the other passage). */
@@ -1644,6 +1648,9 @@ internal object DttdVarbits : VarBitReferences() {
  */
 public object DttdTesting {
     @Volatile public var patrolAway: Boolean = false
+    /** DIAG: Zanik's tile, and a description, for a player (set by the script). Remove with the brackets. */
+    @Volatile public var zanikOf: (org.rsmod.game.entity.Player) -> CoordGrid? = { null }
+    @Volatile public var zanikInfo: (org.rsmod.game.entity.Player) -> String = { "" }
 }
 
 internal object DttdSeqs : SeqReferences() {

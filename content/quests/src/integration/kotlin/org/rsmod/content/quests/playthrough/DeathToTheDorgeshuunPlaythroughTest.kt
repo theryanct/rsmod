@@ -143,13 +143,13 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 idle(3)
                 standAt(HAM_INSIDE, teleport = true)
                 idle(4)
-                expectNpc("dttd_zanik_follower_ham", near = HAM_INSIDE, radius = 8) // bisect: through the trapdoor
+                server("DTTDDIAG zanik bracket 1") { val z = DttdTesting.zanikOf(it); if (z == null || z.chebyshevDistance(HAM_INSIDE) > 8) error("DTTDDIAG bracket 1 (near HAM_INSIDE r8): zanik=${DttdTesting.zanikInfo(it)} player=${it.coords}") } // DIAG: remove
                 hop(HAM_INSIDE, NEAR_JOHANHUS)
                 // Zanik walks after the hops (a follower within 10 tiles walks, not teleports); Johanhus
                 // only takes the quest line with her within 8 (zanikInHideout).
                 idle(6)
                 expectNotHeard("Zanik has gone back to the Lumbridge Castle cellar.")
-                expectNpc("dttd_zanik_follower_ham", near = NEAR_JOHANHUS, radius = 8)
+                server("DTTDDIAG zanik bracket 2") { val z = DttdTesting.zanikOf(it); if (z == null || z.chebyshevDistance(NEAR_JOHANHUS) > 8) error("DTTDDIAG bracket 2 (near NEAR_JOHANHUS r8): zanik=${DttdTesting.zanikInfo(it)} player=${it.coords}") } // DIAG: remove
                 talk("favour_johanhus_ulsbrecht", at = JOHANHUS, options = listOf("Are you planning to do anything about the cave goblins?", "That's good."))
                 expectVarbit("dttd_tour_ham_johanhus", 1)
                 // The walk in passes the deacon (the hop's sixth leg lands 2 tiles from him), so Zanik's
@@ -164,30 +164,30 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // 5: the storeroom.
                 // The first guard spots you on the way in (his warning, three tiles off the ladder).
                 locOp("dttd_ham_trapdoor_open", "Climb-down", near = HAM_STORE_TRAPDOOR) // the guard speaks once you step off (next step)
-                expectNpc("dttd_zanik_follower_ham", near = STOREROOM_LANDING, radius = 4) // Zanik down with you (diag 48259365255: she was in Lumbridge by the 4th guard)
+                server("DTTDDIAG zanik bracket 3") { val z = DttdTesting.zanikOf(it); if (z == null || z.chebyshevDistance(STOREROOM_LANDING) > 4) error("DTTDDIAG bracket 3 (near STOREROOM_LANDING r4): zanik=${DttdTesting.zanikInfo(it)} player=${it.coords}") } // DIAG: remove
                 standAt(BEHIND_GUARD_1, teleport = true)
                 // From the west tile: the game wants you past him (x < his), and a plain approach paths to his south side (diag run 48229094069).
                 talk("dttd_ham_guard_1", at = GUARD_1, from = BEHIND_GUARD_1)
                 expectVarbit("dttd_guard_1_dead", 1)
-                expectNpc("dttd_zanik_follower_ham", near = BEHIND_GUARD_1, radius = 6)
+                server("DTTDDIAG zanik bracket 4") { val z = DttdTesting.zanikOf(it); if (z == null || z.chebyshevDistance(BEHIND_GUARD_1) > 6) error("DTTDDIAG bracket 4 (near BEHIND_GUARD_1 r6): zanik=${DttdTesting.zanikInfo(it)} player=${it.coords}") } // DIAG: remove
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_SOUTH, radius = 1)
                 expectNear(CRACK_SOUTH, 0)
-                expectNpc("dttd_zanik_follower_ham", near = CRACK_SOUTH, radius = 1) // she squeezes through with you
+                server("DTTDDIAG zanik bracket 5") { val z = DttdTesting.zanikOf(it); if (z == null || z.chebyshevDistance(CRACK_SOUTH) > 1) error("DTTDDIAG bracket 5 (near CRACK_SOUTH r1): zanik=${DttdTesting.zanikInfo(it)} player=${it.coords}") } // DIAG: remove
                 standAt(CRACK_NORTH, teleport = true)
                 // from = the crack's own tile: without it the approach picked the far side (5195) and the squeeze
                 // sent you back south (diag 48240404637: squeeze from=2569,5195 -> 5194). Wall locs are two-sided.
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_NORTH, radius = 1, from = CRACK_NORTH)
                 expectNear(CRACK_NORTH.translate(0, 1), 0)
-                expectNpc("dttd_zanik_follower_ham", near = CRACK_NORTH.translate(0, 1), radius = 1) // she squeezes through with you (diag 8fbb8f5fd: left at 2566,5193)
+                server("DTTDDIAG zanik bracket 6") { val z = DttdTesting.zanikOf(it); if (z == null || z.chebyshevDistance(CRACK_NORTH.translate(0, 1)) > 1) error("DTTDDIAG bracket 6 (near CRACK_NORTH.translate(0, 1) r1): zanik=${DttdTesting.zanikInfo(it)} player=${it.coords}") } // DIAG: remove
                 hop(CRACK_NORTH.translate(0, 1), BY_GUARD_2)
                 talk("dttd_ham_guard_2", at = GUARD_2, options = listOf("Now!"))
                 expectVarbit("dttd_guard_2_dead", 1)
                 expectVarbit("dttd_guard_3_dead", 1)
-                expectNpc("dttd_zanik_follower_ham", near = BY_GUARD_2, radius = 8)
+                server("DTTDDIAG zanik bracket 7") { val z = DttdTesting.zanikOf(it); if (z == null || z.chebyshevDistance(BY_GUARD_2) > 8) error("DTTDDIAG bracket 7 (near BY_GUARD_2 r8): zanik=${DttdTesting.zanikInfo(it)} player=${it.coords}") } // DIAG: remove
                 // The east guard: Zanik waits by him, you run and he chases you past her.
                 hop(BY_GUARD_2, NEAR_GUARD_4)
                 idle(2)
-                expectNpc("dttd_zanik_follower_ham", near = NEAR_GUARD_4, radius = 8)
+                server("DTTDDIAG zanik bracket 8") { val z = DttdTesting.zanikOf(it); if (z == null || z.chebyshevDistance(NEAR_GUARD_4) > 8) error("DTTDDIAG bracket 8 (near NEAR_GUARD_4 r8): zanik=${DttdTesting.zanikInfo(it)} player=${it.coords}") } // DIAG: remove
                 // Step 202 (CI 48241443779): Zanik offered her disguise menu, so the state or the place was off.
                 // Collect-all records which: still in the storeroom state, guards 2/3 still down (a catch resets
                 // them), and still by the east corridor.
