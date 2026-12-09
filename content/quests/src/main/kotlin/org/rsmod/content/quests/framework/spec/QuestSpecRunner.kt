@@ -16,8 +16,10 @@ import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.Followers
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.blocks.QuestDrops
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
@@ -148,13 +150,24 @@ constructor(
         for (talk in spec.talks) {
             val rules = Rules(talk.rules, talk.conditions, talk.options, talk.visible)
             val useObjs = talk.useItems.flatMap { bound.sets[it] ?: listOf(obj(it)) }
+            // Talk-to goes through QuestTalk, so a spec shares an npc with other quests (hand-written
+            // or spec'd) the way hand-written quests do: wanted while one of its rules applies.
+            val wants: ProtectedAccess.() -> Boolean = { rules.rules.any { r -> r.whenAll.all { test(bound, player, it) } } }
             for (name in talk.npcs) {
                 val npc = npc(name)
-                if (!onNpcOpLabel(npcTypes, npc, "Talk-to") { runRules(bound, rules, it) }) {
+                if (npcTypes[npc].op.none { it.equals("Talk-to", ignoreCase = true) }) {
                     throw QuestSpecException("$key: npc '$name' has no Talk-to op")
                 }
-                // Using a hand-in item on the npc runs the same conversation.
-                for (o in useObjs) onOpNpcU(npc, o) { runRules(bound, rules, it.npc) }
+                with(QuestTalk) {
+                    if (talk.default) {
+                        default(npcTypes, npc, quest, wants) { runRules(bound, rules, it) }
+                    } else {
+                        register(npcTypes, npc, quest, wants) { runRules(bound, rules, it) }
+                    }
+                }
+                // Using a hand-in item on the npc runs the same conversation (skipped, with a
+                // warning, where another quest already binds that item on the npc).
+                with(HandIns) { useOnTalk(npc, useObjs) { runRules(bound, rules, it) } }
             }
         }
         for (i in spec.interacts) {

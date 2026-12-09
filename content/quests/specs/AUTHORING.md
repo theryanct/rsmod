@@ -51,6 +51,12 @@ Every quest branch, before it is offered for a bundle:
 5. **Ship gate**: the playthrough is green **and** the grade is at least 90%. Record the rounds
    and the score in `~/code/rsmod-quest-metrics.csv`.
 
+## Lessons
+
+`~/code/rsmod-quest-lessons.md` collects what each quest's loop taught (skilling writes a row
+after each quest). Read it before starting a quest. Rows classed "schema gap" belong to stream A
+(world): each is closed by a schema bump, with the sha recorded in the row.
+
 ## Rules
 
 - **Transcript dialogue only.** A `section` must name a transcript section. An `authored` line is
@@ -60,6 +66,8 @@ Every quest branch, before it is offered for a bundle:
 - **Fail closed.** The loader rejects any table, predicate, action or mood not yet built. If the
   quest needs one, ask stream A (world) via the manager to build it; the schema changelog records
   it. Never work around it in the spec.
+- **Shared npcs**: an npc another quest already talks through is fine (v3, QuestTalk); one bound
+  with a raw `onOpNpc` Talk-to elsewhere is not (boot error: move that binding to QuestTalk).
 - **Names are internal names** (npc/obj/stat/var as in the .sym files). They resolve at boot, so
   a typo is a boot error: questlints validates them before push.
 - **Rule order matters.** `[[talk.rules]]` are tried top to bottom; the first whose `when` all
