@@ -44,6 +44,12 @@ def main():
             continue
         if a.no_check:
             continue
+        # The checkers read the repo's journal: stage the generator's pinned one (uncommitted, worktree).
+        jdir = os.path.join(a.repo, "content", "quests", "src", "main", "resources", "org", "rsmod", "content", "quests",
+                            "framework", "journals")
+        for fn in os.listdir(out):
+            if fn.endswith(".journal") and os.path.exists(os.path.join(jdir, fn)):
+                shutil.copyfile(os.path.join(out, fn), os.path.join(jdir, fn))
         for tool in ("speclint", "grade"):
             spec = os.path.join(out, key + ".toml")
             r = subprocess.run([sys.executable, "-I", os.path.join(HERE, f"quest_{tool}.py"), spec, "--repo", a.repo],
