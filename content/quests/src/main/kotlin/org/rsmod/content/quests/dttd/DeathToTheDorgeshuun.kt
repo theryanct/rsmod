@@ -773,9 +773,10 @@ constructor(
     private fun guard(player: Player, i: Int): Npc? = spawns.active(player, guardKey(i))
 
     /** The guards stand per player (the storeroom guards have no shared spawn). */
-    private fun ProtectedAccess.spawnGuards() {
+    private fun ProtectedAccess.spawnGuards(missingOnly: Boolean = false) {
         for (i in STEALTH_POSTS.indices) {
             if (player.guardDead(i)) continue
+            if (missingOnly && guard(player, i) != null) continue
             spawns.spawn(player, guardKey(i), DttdNpcs.stealth_guards[i], STEALTH_POSTS[i], GUARD_LIFETIME)
         }
     }
@@ -922,6 +923,10 @@ constructor(
 
     private suspend fun ProtectedAccess.storeroomTick(here: CoordGrid) {
         dressZanik(true)
+        // A logout despawns the guards (temp spawns) and a login inside the storeroom doesn't go back
+        // through the trapdoor: put any guard not yet killed back at his post (diag c65524376: after the
+        // playthrough's mid-relog guard 4 was gone, so he could never be lured).
+        spawnGuards(missingOnly = true)
         guard(player, 2)?.let { g ->
             // The patrol walks the central corridor end to end.
             if (DttdTesting.patrolAway) {
