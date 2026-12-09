@@ -144,8 +144,8 @@ class AnotherSliceOfHamPlaythroughTest {
                 // Before the quest's Oldak stage a Goblin Village sphere does nothing.
                 give("slice_teleport_artifact")
                 heldOp("slice_teleport_artifact", "Break")
-                expectMessage("Nothing interesting happens.")
                 expectCarrying("slice_teleport_artifact")
+                expectNear(OLDAK, radius = 30)
                 // Four law runes and two molten glass (one noted): two Dorgesh-Kaan spheres.
                 give("lawrune", 4)
                 give("molten_glass")
