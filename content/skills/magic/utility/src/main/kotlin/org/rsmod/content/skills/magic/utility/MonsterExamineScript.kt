@@ -21,6 +21,7 @@ import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.content.skills.magic.utility.DreamMentorSpellGate.dreamMentorLocked
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.category.isType
 import org.rsmod.game.type.npc.UnpackedNpcType
@@ -51,6 +52,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.examine(npc: Npc) {
+        if (dreamMentorLocked()) return
         val spell = spells.getObjSpell(MonsterExamineObjs.spell) ?: return
         if (runes.attemptCast(player, spell) is CastResult.Failure) return
         faceSquare(npc.coords)

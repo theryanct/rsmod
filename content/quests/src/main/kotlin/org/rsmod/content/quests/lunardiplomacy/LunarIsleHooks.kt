@@ -17,9 +17,11 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.content.ContentReferences
 import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
@@ -127,6 +129,11 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
             // Talking, banking, trading: never an attack on the Suqah.
             val label = npc.visType.op.getOrNull(op.slot - 1) ?: return false
             if (label !in SEAL_OPS) return false
+            // Dream Mentor's reward (Wiki): "'Birds-Eye' Jack will now allow you to use the bank
+            // without a Seal of Passage equipped or in your inventory." (his Bank and Collect ops).
+            if (label in JACK_BANK_OPS && npc.type.id in IsleNpcs.jack && player.isQuestComplete(DREAM_MENTOR)) {
+                return false
+            }
             return player.inv.none { it?.id == IsleObjs.seal.id } &&
                 player.worn.none { it?.id == IsleObjs.seal.id }
         }
@@ -248,6 +255,7 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
         const val ARRIVE_ISLE = "lunar_arrive_isle"
         private const val SEAL_GIVEN = 20
         private val SEAL_OPS = setOf("Talk-to", "Bank", "Collect", "Trade")
+        private val JACK_BANK_OPS = setOf("Bank", "Collect")
         private const val ARRIVED = 125
         private const val IN_TOWN = 130
         private const val TOWN_CHECK = 2
@@ -290,6 +298,12 @@ internal object IsleLocs : LocReferences() {
 
 internal object IsleContent : ContentReferences() {
     val pickaxe = find("mining_pickaxe")
+}
+
+internal object IsleNpcs : NpcReferences() {
+    /** 'Birds-Eye' Jack, the Lunar Isle banker (the world spawns the multinpc base). */
+    private val jack_types = listOf(find("dream_birds_eye_jack"), find("dream_birds_eye_jack_multi"))
+    val jack: Set<Int> by lazy { jack_types.map { it.id }.toSet() }
 }
 
 internal object IsleObjs : ObjReferences() {
