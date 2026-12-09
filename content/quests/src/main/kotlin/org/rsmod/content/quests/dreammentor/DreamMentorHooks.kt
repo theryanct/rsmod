@@ -58,6 +58,7 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns) {
     private lateinit var quest: QuestDef
 
     /** The last two foods each player fed him. Transient: Wiki "logging out after each piece" resets it. */
+    // transient: the Wiki says a relog clears it ("logging out after using each piece").
     private val recentFood = WeakHashMap<Player, ArrayDeque<Int>>()
 
     fun hooks(): QuestSpecHooks =
