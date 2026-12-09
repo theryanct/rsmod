@@ -519,6 +519,18 @@ sealed class PlaythroughStep {
      * [sub] is a dynamic child's slot (-1: the component itself), [op] the op slot (1-10).
      */
     /** [obj]: the clicked slot's obj, as the client sends it (shop slots check it). */
+    /** A drag on [component] from sub [fromSub] to [toSub] (IfButtonD: DS2's fossil map swaps). */
+    class IfButtonD(
+        val component: String,
+        val fromSub: Int,
+        val toSub: Int,
+        val fromObj: String? = null,
+        val toObj: String? = null,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "drag $component $fromSub -> $toSub"
+    }
+
     class IfButton(
         val component: String,
         val sub: Int = -1,
@@ -1102,6 +1114,11 @@ class PlaythroughBuilder {
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */
     fun npcKilled(npc: String, at: CoordGrid? = null, scripted: Boolean = false) {
         steps += PlaythroughStep.NpcKilled(npc, at, scripted)
+    }
+
+    /** Drags [fromSub] onto [toSub] of [component] through the real IfButtonDHandler, then settles. */
+    fun ifButtonD(component: String, fromSub: Int, toSub: Int, fromObj: String? = null, toObj: String? = null) {
+        steps += PlaythroughStep.IfButtonD(component, fromSub, toSub, fromObj, toObj)
     }
 
     fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null, settle: Boolean = true) {

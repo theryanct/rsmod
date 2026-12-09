@@ -1401,6 +1401,7 @@ class PlaythroughRunner(
                 tick(step.ticks)
             }
             is PlaythroughStep.IfButton -> ifButton(step)
+            is PlaythroughStep.IfButtonD -> ifButtonD(step)
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.CastOnHeld -> castOnHeld(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
@@ -2395,6 +2396,25 @@ class PlaythroughRunner(
      * type follows the component's cache format, as the real client does: an old-style (if1)
      * component sends If1Button (no slot, no op, no if3 events), an if3 one If3Button.
      */
+    private fun ifButtonD(step: PlaythroughStep.IfButtonD) {
+        val packed = PlaythroughNames.component(step.component)
+        if (player.ui.modals.isEmpty() && player.ui.overlays.isEmpty()) fail("no interface is open to drag on ${step.component}")
+        lastActionState = state()
+        scope.client.clearOutgoing()
+        val id = CombinedId(packed ushr 16, packed and 0xFFFF)
+        val message =
+            net.rsprot.protocol.game.incoming.buttons.IfButtonD(
+                id,
+                step.fromSub,
+                step.fromObj?.let { objType(it).id } ?: -1,
+                id,
+                step.toSub,
+                step.toObj?.let { objType(it).id } ?: -1,
+            )
+        scope.client.queue(deps.ifButtonD, message)
+        drive(emptyList(), expectDialogue = false) { "drag ${step.component} ${step.fromSub} -> ${step.toSub}" }
+    }
+
     private fun ifButton(step: PlaythroughStep.IfButton) {
         val packed = PlaythroughNames.component(step.component)
         val comp = deps.componentTypes[org.rsmod.game.ui.Component(packed)]
