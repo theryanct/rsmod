@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.skillXpRate
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.xplamps.XpLampScript
 import org.rsmod.content.quests.xmarksthespot.XMarksTheSpot
@@ -41,7 +42,7 @@ class XpLampPlaythroughTest {
     /** 3 Nov 2026 quest lamps (Wiki): 1,000 XP in any combat skill, including Prayer. */
     @Test
     fun GameTestState
-        .`the Demon Slayer and Black Knights' Fortress lamps give 1000 xp in prayer`() {
+        .`the Demon Slayer and Black Knights' Fortress lamps give 1000 xp in prayer, times its rate`() {
         for (lamp in listOf("demon_slayer_lamp", "bkf_lamp")) {
             rubAndPick(lamp, PRAYER_SUB, "prayer", gained = 1_000, consumed = true)
         }
@@ -71,9 +72,12 @@ class XpLampPlaythroughTest {
                 pauseButton("xpreward:universe", sub)
                 if (consumed) expectNotCarrying(lamp) else expectCarrying(lamp)
                 server("$lamp gives $gained $stat xp") { player ->
+                    // Lamps keep the per-skill multiplier (Ryan 12-09: Prayer 10x applies to lamps
+                    // too).
+                    val expected = (gained * player.skillXpRate(statOf(stat), 1.0)).toInt()
                     val now = player.statMap.getXP(statOf(stat))
-                    check(now - before == gained) {
-                        "$lamp: $stat xp ${now - before}, expected $gained"
+                    check(now - before == expected) {
+                        "$lamp: $stat xp ${now - before}, expected $expected ($gained x rate)"
                     }
                 }
             }
