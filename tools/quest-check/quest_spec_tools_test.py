@@ -539,5 +539,26 @@ class ConverterSeam(unittest.TestCase):
         self.assertTrue(callable(clean))
 
 
+class Progression(unittest.TestCase):
+    def test_complete_must_be_reachable(self):
+        # manager 12-09: Lunar Diplomacy graded 96 but only ever set state 10.
+        dead = {"quest": {"complete": 5}, "talk": [{"rules": [{"when": ["not_started"], "then": ["set_state:1"]}]}]}
+        reach, comp, _ = G.progression(dead)
+        self.assertNotIn(comp, reach)
+        ok = {"quest": {"complete": 5}, "talk": [{"rules": [
+            {"when": ["not_started"], "then": ["set_state:1"]},
+            {"when": ["state=1"], "then": ["hook:fight"]},
+            {"when": ["state in 3..4"], "then": ["complete"]}]}]}
+        reach, comp, undeclared = G.progression(ok)
+        self.assertNotIn(comp, reach)
+        self.assertEqual(["fight"], undeclared)
+        ok["quest"]["hook_states"] = {"fight": [3]}
+        reach, comp, _ = G.progression(ok)
+        self.assertIn(comp, reach)
+        # a guard that can never hold blocks the edge
+        ok["talk"][0]["rules"][2]["when"] = ["state=9"]
+        self.assertNotIn(5, G.progression(ok)[0])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -98,6 +98,7 @@ Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
 | `scroll_obj` | string | cache | the reward scroll's item |
 | `dialogue` | string | wiki | the `.dialogue` file name (no extension) in the anchor's resource package (generated from the `Transcript:` page) |
 | `qh` | string | qh | Quest Helper key (`impcatcher`) |
+| `hook_states` | table | person | `hook name = [states]`: the progress values a `hook:` action can set (`complete` allowed). The grader walks set_state/complete/hook transitions from 0 and fails (`missing_step`, progression) when `complete` is unreachable; an undeclared hook sets nothing. |
 | `list_row` | string | cache | only when the dbrow isn't `quest_<name letters>` |
 | `hooks` | list | person | Kotlin hook scripts this quest needs (by name) |
 
