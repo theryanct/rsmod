@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.isInPvnCombat
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.impcatcher.ImpCatcher
@@ -29,16 +30,40 @@ class PlaythroughCombatTest {
                 combat = true
                 for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 70)
                 server("melee xp before") { p -> before = melee(p) }
+                // DIAG 2 (strike 3): past the fresh-clock single-combat window first (Dorgeshuun/WikiAggression wait 10).
+                idle(12)
+                server("pre") { p -> trail += "pre: clock=${p.currentMapClock} lastcombat=${p.vars[varps.lastcombat]} actionDelay=${p.actionDelay} pvn=${p.isInPvnCombat()}" }
                 npcOp("imp", "Attack", at = IMP_SPAWN, expectDialogue = false)
-                // DIAG (CI 48421278880: no xp): what the player is doing each few ticks.
                 repeat(10) { i ->
-                    server("combat state $i") { p -> trail += "t${i * 3}: at=${p.coords} interaction=${p.interaction} pvn=${p.isInPvnCombat()} xp=${melee(p) - before}" }
+                    server("combat state $i") { p -> trail += "t${i * 3}: clock=${p.currentMapClock} lastcombat=${p.vars[varps.lastcombat]} actionDelay=${p.actionDelay} interaction=${p.interaction} pvn=${p.isInPvnCombat()} xp=${melee(p) - before}" }
                     idle(3)
                 }
-                server("melee xp from real hits") { p -> assertTrue(melee(p) > before, "no melee xp after attacking: ${melee(p)} vs $before\n" + trail.joinToString("\n")) }
+                // check(): the runner appends recent game messages to an IllegalStateException.
+                server("melee xp from real hits") { p -> check(melee(p) > before) { "no melee xp after attacking: ${melee(p)} vs $before\n" + trail.joinToString("\n") } }
             }
         )
     }
+
+    /** DIAG control: the same scripts + modules, no runner (Dorgeshuun's shape). */
+    @Test
+    fun GameTestState.`control - combat scripts outside the runner hit an imp`() =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *CombatScripts.scripts.toTypedArray()) { _ ->
+            for (st in listOf(stats.attack, stats.strength, stats.defence, stats.hitpoints)) {
+                player.setBaseLevel(st, 70)
+                player.setCurrentLevel(st, 70)
+            }
+            advance(ticks = 10)
+            val type = cacheTypes.npcs.values.first { it.internalName == "imp" }
+            val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
+            val hp = npc.hitpoints
+            val trail = ArrayList<String>()
+            player.opNpc2(npc)
+            repeat(30) {
+                advance(ticks = 1)
+                trail += "clock=${player.currentMapClock} hp=${npc.hitpoints} actionDelay=${player.actionDelay} interaction=${player.interaction}"
+            }
+            assertTrue(npc.hitpoints < hp || npc.hitpoints <= 0 || !npc.isSlotAssigned, "control: no hit in 30 ticks:\n" + trail.joinToString("\n"))
+        }
 
     @Test
     fun `combat scripts and modules all resolve`() {
