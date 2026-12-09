@@ -2163,6 +2163,9 @@ class PlaythroughRunner(
                 if (mes != null && seen.none { mes in it }) {
                     fail("${describe(npc)} died without the message \"$mes\"; messages: $seen")
                 }
+                // world 12-09 (DM step 108): a death that opens a dialogue leaves the player busy;
+                // drive it to idle, as npcKilled does.
+                drive(step.options, expectDialogue = false) { "after killing ${describe(npc)}" }
                 return
             }
         }
