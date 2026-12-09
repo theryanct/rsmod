@@ -7,6 +7,7 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.onesmallfavour.OsfItems
 import org.rsmod.content.quests.swansong.SwanArmy
 import org.rsmod.content.quests.swansong.SwanBoat
@@ -36,6 +37,7 @@ class SwanSongPlaythroughTest {
     fun GameTestState.`swan song playthrough`() =
         runPlaythrough(
             playthrough(SWAN, *SCRIPTS) {
+                startRequirements()
                 levels()
                 // Quick guide 1: Herman outside the colony.
                 talk(
@@ -212,6 +214,13 @@ class SwanSongPlaythroughTest {
                 heldOp("swan_book", "Read", expectDialogue = true)
             }
         )
+
+    /** Herman's start requirements (Wiki): One Small Favour, Garden of Tranquillity, 100 quest points. */
+    private fun PlaythroughBuilder.startRequirements() {
+        completeOtherQuest(ONE_SMALL_FAVOUR)
+        completeOtherQuest(BuiltQuests.all.single { it.name == "Garden of Tranquillity" })
+        setQuestPoints(100)
+    }
 
     private fun PlaythroughBuilder.levels() {
         setLevel("magic", 66)

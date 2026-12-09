@@ -14,10 +14,15 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.fairytale2.FairytaleII
+import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
+import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.skills.construction.ClockmakersBench
 import org.rsmod.content.skills.construction.Construction
 import org.rsmod.content.skills.construction.PohFurniture
@@ -478,6 +483,7 @@ class PohSuperiorGardenTest {
 
     @Test
     fun GameTestState.`spirit tree is built with farming 83 and travels`() = garden {
+        treeGnomeVillageDone()
         val farming = scope.player.statMap.getFineXP(stats.farming)
         buildRing(TIER_TREE, listOf("plantpot_spirit_tree_sapling" to 1))
         // Wiki "Spirit tree (Construction)": Farming xp as well.
@@ -495,6 +501,7 @@ class PohSuperiorGardenTest {
 
     @Test
     fun GameTestState.`fairy ring is built and its zanaris op travels`() = garden {
+        fairyRingPermission()
         buildRing(TIER_RING, listOf("bittercap_mushroom" to 10, "poh_fairy_enchantment" to 1))
         leaveAndEnter()
         wieldDramen()
@@ -507,6 +514,8 @@ class PohSuperiorGardenTest {
 
     @Test
     fun GameTestState.`spirit tree and fairy ring has both the tree and the ring`() = garden {
+        treeGnomeVillageDone()
+        fairyRingPermission()
         buildRing(
             TIER_COMBO,
             listOf(
@@ -730,6 +739,21 @@ class PohSuperiorGardenTest {
             p.setVarp(varps.sa_energy, 0)
         }
         p.runEnergy = 0
+    }
+
+    /** Tree Gnome Village complete: spirit trees only take you after it (OSRS Wiki). */
+    private fun House.treeGnomeVillageDone() {
+        scope.player.setQuestState(TREE_GNOME_VILLAGE, TREE_GNOME_VILLAGE.complete)
+    }
+
+    /**
+     * Fairytale II as far as the Fairy Godfather's permission (Wiki: the fairy rings need partial
+     * completion): its stage and `fairyring_permission`, as the quest's grant sets them.
+     */
+    private fun House.fairyRingPermission() {
+        scope.player.setQuestState(FAIRYTALE_II, FairytaleII.PERMISSION)
+        val permission = deps.varbits.getValue(PlaythroughNames.varbit("fairyring_permission"))
+        VarPlayerIntMapSetter.set(scope.player, permission, 1)
     }
 
     private fun House.wieldDramen() {

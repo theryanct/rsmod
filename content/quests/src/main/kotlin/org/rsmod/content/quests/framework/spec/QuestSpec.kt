@@ -67,7 +67,11 @@ public data class QuestSpec(
                 val at = if (x.isEmpty()) null else listOf(x.toInt(), z.toInt(), l.toInt())
                 fun need(ok: Boolean, what: String) { if (!ok) throw QuestSpecException("item_sources.$obj: '$text' $what") }
                 when (kind) {
+<<<<<<< HEAD
                     "shop" -> need(rawTarget.isNotEmpty() && op.isEmpty(), "needs shop:<npc>[@x,z,level] (the shopkeeper's tile: SpecPlayer walks there and buys)")
+=======
+                    "shop" -> need(rawTarget.isNotEmpty() && at == null && op.isEmpty(), "needs shop:<npc>")
+>>>>>>> origin/main
                     "drop" -> need(rawTarget.isNotEmpty() && at != null && op.isEmpty(), "needs drop:<npc>@x,z,level")
                     "spawn" -> {
                         val c = Regex("""^(-?\d+),(-?\d+),(\d+)$""").find(rawTarget)

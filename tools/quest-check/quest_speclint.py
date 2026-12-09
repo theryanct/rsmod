@@ -978,8 +978,13 @@ def lint_spec(path, repo, wiki, ctx):
             L.err("item_source", w, f"bad source '{src}' (shop:<npc> | drop:<npc>@x,z,l | spawn:x,z,l | locker:<loc>[/<op>]@x,z,l)")
             continue
         kind, target, op, at = m.group(1), m.group(2), m.group(3), m.group(4)
+<<<<<<< HEAD
         if kind == "shop" and (not target or op):
             L.err("item_source", w, f"'{src}' needs shop:<npc>[@x,z,level]")
+=======
+        if kind == "shop" and (not target or at or op):
+            L.err("item_source", w, f"'{src}' needs shop:<npc>")
+>>>>>>> origin/main
         elif kind == "drop" and (not target or not at or op):
             L.err("item_source", w, f"'{src}' needs drop:<npc>@x,z,level")
         elif kind == "spawn" and (not re.match(r"^-?\d+,-?\d+,\d+$", target) or op):

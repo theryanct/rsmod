@@ -1,0 +1,32 @@
+# Generated from the OSRS Wiki page "Transcript:H.A.M._Guard" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	cond	If the player is wearing full H.A.M. robes:
+2	line	H.A.M. Guard	Hello, [brother/sister/friend], you fit in much better now that you're correctly attired. Before you stuck out like a sore thumb! Keep your eyes peeled though; I've heard there are thieves amongst us!
+1	select	Select an Option
+1	option	What are all you people doing here?
+2	line	Player	What are all you people doing here?
+2	option	Dialogue 1
+3	line	H.A.M. Guard	Many of us disagree with the king about what freedoms the local monster population should have. We're taking a stand and mobilising our forces against the monstrous hordes.
+2	option	Dialogue 2
+3	line	H.A.M. Guard	I'm totally in awe of Johanhus, he really knows what's what. I know he keeps going on about monsters and it's clear there are too many of them, so hey, I agree with whatever Johanhus says.
+2	option	Dialogue 3
+3	line	H.A.M. Guard	We're against the monsters..like Johanhus says...we don't like them...you know.
+2	action	initial
+1	option	Who are you and what do you do here?
+2	line	Player	Who are you and what do you do here?
+2	line	H.A.M. Guard	I'm a strong believer in the non-monsters policy...we should really get rid of them...and if that means I have to live in a cave like a monster, so be it!
+2	action	initial
+1	option	What do you think you're going to achieve?
+2	line	Player	What do you think you're going to achieve?
+2	line	H.A.M. Guard	We want a world without monsters, to live in safety and without fear of being attacked by these ferocious beasts.
+2	line	Player	But there aren't that many ferocious beasts in the towns and cities.
+2	line	H.A.M. Guard	That's not enough, we want to get rid of them totally, we want to enjoy the surrounding lands and not worry about our children playing in caves and so on.
+2	action	initial
+1	option	Where did all you people come from?
+2	line	Player	Where did all you people come from?
+2	line	H.A.M. Guard	Most of us came from small towns that had been attacked by monsters. We all got fed up with it and so decided to join this movement. We're hoping to return to the towns and cities when we've cleaned up the areas
+2	line	H.A.M. Guard	that these monsters live in.
+2	action	end
+1	option	Ok, thanks.
+2	line	Player	Ok, thanks.
+2	action	end

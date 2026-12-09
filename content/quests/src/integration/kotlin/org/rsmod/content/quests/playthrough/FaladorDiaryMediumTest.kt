@@ -13,6 +13,7 @@ import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.FaladorEasyScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix
 import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.prayer.scripts.AltarPraying
@@ -107,9 +108,10 @@ class FaladorDiaryMediumTest {
 
     @Test
     fun GameTestState.`20 praying at the guthix altar in full initiate`() = task(AltarPraying::class) {
-        // Initiate armour's wear requirements (Wiki): 20 Defence, 10 Prayer.
+        // Initiate armour's wear requirements (Wiki): 20 Defence, 10 Prayer, Recruitment Drive.
         setLevel("defence", 20)
         setLevel("prayer", 10)
+        completeOtherQuest(RECRUITMENT_DRIVE)
         give("basic_tk_helm")
         give("basic_tk_body")
         give("basic_tk_legs")
@@ -123,6 +125,10 @@ class FaladorDiaryMediumTest {
 
     @Test
     fun GameTestState.`the guthix altar without initiate sets nothing`() = task(AltarPraying::class) {
+        // The helm really is worn (its wear requirements met); only the full set counts.
+        setLevel("defence", 20)
+        setLevel("prayer", 10)
+        completeOtherQuest(RECRUITMENT_DRIVE)
         give("basic_tk_helm")
         wear("basic_tk_helm")
         locOp("guthix_altar", "Pray-at", near = GUTHIX_ALTAR, radius = 2)
