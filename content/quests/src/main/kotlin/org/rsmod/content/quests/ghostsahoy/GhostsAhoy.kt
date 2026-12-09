@@ -1,11 +1,13 @@
 package org.rsmod.content.quests.ghostsahoy
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
@@ -55,6 +57,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
+    private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val speakers: Map<String, NpcType>
         get() = GaNpcs.speakers
@@ -63,6 +66,7 @@ constructor(
         JournalStages.register(GHOSTS_AHOY) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(GHOSTS_AHOY) {
+            statAdvance(stats.prayer, 2400.0 * xpMods.get(player, stats.prayer))
             invAddOrDrop(objRepo, GaObjs.ectophial)
         }
         onNpcOpLabel(npcTypes, GaNpcs.velorina, "Talk-to") { talkVelorina(it) }
@@ -443,7 +447,12 @@ constructor(
                 varbit = { GaVarBits.quest },
                 complete = COMPLETE,
                 questPoints = 2,
-                rewards = listOf("Ectophial", "Free passage through the Port Phasmatys barrier"),
+                rewards =
+                    listOf(
+                        "2,400 Prayer XP",
+                        "Ectophial",
+                        "Free passage through the Port Phasmatys barrier",
+                    ),
                 scrollObj = { GaObjs.ectophial },
                 completionVars =
                     listOf(
