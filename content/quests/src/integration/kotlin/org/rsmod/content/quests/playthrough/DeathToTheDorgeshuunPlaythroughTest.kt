@@ -161,24 +161,30 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // 5: the storeroom.
                 // The first guard spots you on the way in (his warning, three tiles off the ladder).
                 locOp("dttd_ham_trapdoor_open", "Climb-down", near = HAM_STORE_TRAPDOOR) // the guard speaks once you step off (next step)
+                expectNpc("dttd_zanik_follower_ham", near = STOREROOM_LANDING, radius = 4) // Zanik down with you (diag 48259365255: she was in Lumbridge by the 4th guard)
                 standAt(BEHIND_GUARD_1, teleport = true)
                 // From the west tile: the game wants you past him (x < his), and a plain approach paths to his south side (diag run 48229094069).
                 talk("dttd_ham_guard_1", at = GUARD_1, from = BEHIND_GUARD_1)
                 expectVarbit("dttd_guard_1_dead", 1)
+                expectNpc("dttd_zanik_follower_ham", near = BEHIND_GUARD_1, radius = 6)
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_SOUTH, radius = 1)
                 expectNear(CRACK_SOUTH, 0)
+                expectNpc("dttd_zanik_follower_ham", near = CRACK_SOUTH, radius = 6)
                 standAt(CRACK_NORTH, teleport = true)
                 // from = the crack's own tile: without it the approach picked the far side (5195) and the squeeze
                 // sent you back south (diag 48240404637: squeeze from=2569,5195 -> 5194). Wall locs are two-sided.
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_NORTH, radius = 1, from = CRACK_NORTH)
                 expectNear(CRACK_NORTH.translate(0, 1), 0)
+                expectNpc("dttd_zanik_follower_ham", near = CRACK_NORTH.translate(0, 1), radius = 2) // she came through with you
                 hop(CRACK_NORTH.translate(0, 1), BY_GUARD_2)
                 talk("dttd_ham_guard_2", at = GUARD_2, options = listOf("Now!"))
                 expectVarbit("dttd_guard_2_dead", 1)
                 expectVarbit("dttd_guard_3_dead", 1)
+                expectNpc("dttd_zanik_follower_ham", near = BY_GUARD_2, radius = 8)
                 // The east guard: Zanik waits by him, you run and he chases you past her.
                 hop(BY_GUARD_2, NEAR_GUARD_4)
                 idle(2)
+                expectNpc("dttd_zanik_follower_ham", near = NEAR_GUARD_4, radius = 8)
                 // Step 202 (CI 48241443779): Zanik offered her disguise menu, so the state or the place was off.
                 // Collect-all records which: still in the storeroom state, guards 2/3 still down (a catch resets
                 // them), and still by the east corridor.
@@ -302,6 +308,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
         val BY_DEACON = CoordGrid(3166, 9626, 0)
         val BY_RUBBLE = CoordGrid(3166, 9624, 0)
         val HAM_STORE_TRAPDOOR = CoordGrid(3166, 9622, 0)
+        val STOREROOM_LANDING = CoordGrid(2568, 5186, 0)
         val BEHIND_GUARD_1 = CoordGrid(2569, 5189, 0)
         val GUARD_1 = CoordGrid(2570, 5189, 0)
         val CRACK_SOUTH = CoordGrid(2569, 5190, 0)
