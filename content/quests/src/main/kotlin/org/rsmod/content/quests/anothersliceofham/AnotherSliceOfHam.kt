@@ -228,6 +228,13 @@ constructor(
         onLocOpLabel(locTypes, AsohLocs.base_laddertop, "Climb-down") { climbToRailway() }
         onLocOpLabel(locTypes, AsohLocs.railway_ladder, "Climb-up") { telejumpNear(BASE_LADDER_FOOT) }
         onPlayerTimer(AsohTimers.base) { baseTick() }
+        // Timer handlers can't hold a dialogue open: the tick queues these, the queue plays them.
+        onPlayerQueue(AsohQueues.caught) { caught("If the guards spot the player") }
+        onPlayerQueue(AsohQueues.caught_end) { caught("If the guard at the end spots the player") }
+        onPlayerQueue(AsohQueues.centre_arrow) {
+            telejumpNear(AMBUSH_ARRIVAL)
+            runQuestSection(null, dialogue, "Walking into the centre of the village")
+        }
 
         for (artefact in ARTEFACTS) {
             onOpLocU(artefact.hotspot, AsohObjs.trowel) { dig(artefact) }
@@ -630,10 +637,7 @@ constructor(
             // Wiki: come out from behind the crates (step away or attack) and they shoot again.
             if (c != hiddenAt[player.ownerKey] || player.interaction != null) unhide() else snipers().forEach { it.resetMode() }
         }
-        if (c.level == 0 && c.x in CENTRE_X && c.z in CENTRE_Z) {
-            telejumpNear(AMBUSH_ARRIVAL)
-            runQuestSection(null, dialogue, "Walking into the centre of the village")
-        }
+        if (c.level == 0 && c.x in CENTRE_X && c.z in CENTRE_Z) player.weakQueue(AsohQueues.centre_arrow, 1)
     }
 
     // transient: the tile you hid on; a relog respawns the snipers, who attack again (hide again).
@@ -815,13 +819,14 @@ constructor(
         if (sneak.engaged) return shout(sneak)
         if (c.x !in END_X || c.z !in END_Z) return
         when {
-            !sneak.passed -> caught("If the guards spot the player")
-            sneak.following == 0 -> caught("If the guard at the end spots the player")
+            !sneak.passed -> player.weakQueue(AsohQueues.caught, 1)
+            sneak.following == 0 -> player.weakQueue(AsohQueues.caught_end, 1)
             else -> engageEndGuard(sneak)
         }
     }
 
     private suspend fun ProtectedAccess.caught(section: String) {
+        if (state != BASE || !inBase(player.coords)) return
         runQuestSection(null, dialogue, section, speakers = speakers)
         leaveBase(SWAMP_LADDER_FOOT)
     }
@@ -1265,6 +1270,9 @@ internal object AsohVarbits : VarBitReferences() {
 internal object AsohQueues : QueueReferences() {
     val snipers_dead = find("asoh_snipers_dead")
     val sigmund_dead = find("asoh_sigmund_dead")
+    val caught = find("asoh_caught")
+    val caught_end = find("asoh_caught_end")
+    val centre_arrow = find("asoh_centre_arrow")
 }
 
 internal object AsohTimers : TimerReferences() {
