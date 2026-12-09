@@ -108,7 +108,13 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // tile was 11 tiles from any goblin spawn, so the check found none).
                 worldNpc("goblin_unarmed_melee_1", GOBLINS)
                 expectNpc("goblin_unarmed_melee_1", near = GOBLINS, radius = 6)
-                // Walked, over the bridge: a jump of more than 12 tiles sends Zanik back to the cellar.
+                // Over the Lumbridge bridge in hops of 12 tiles or less, Zanik following each one: a
+                // longer jump sends her back to the cellar (CI 48186908473: edge -> watch was 16).
+                for (hopTo in listOf(CoordGrid(3240, 3226, 0), CoordGrid(3249, 3226, 0), CoordGrid(3247, 3236, 0))) {
+                    standAt(hopTo, teleport = true)
+                    idle(4)
+                    expectVarbit("dttd_zanik_in_cellar", 0) // bisect: each hop over the bridge
+                }
                 standAt(GOBLIN_WATCH, expectDialogue = true)
                 expectVarbit("dttd_tour_goblins", 1)
                 hop(GOBLIN_WATCH, SHOP_DOOR)
