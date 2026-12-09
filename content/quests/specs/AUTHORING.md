@@ -4,7 +4,7 @@ The format is QUEST_SCHEMA.md (the contract). This page covers how to put one qu
 
 ## Steps
 
-1. **Spec.** Write `content/quests/specs/<key>.toml`, starting with `schema_version = 4` (the current version; QUEST_SCHEMA.md). The
+1. **Spec.** Write `content/quests/specs/<key>.toml`, starting with `schema_version = 5` (the current version; QUEST_SCHEMA.md). The
    generator (rsmod-build-scripts/quest_spec_gen.py) drafts it from the Wiki quest page, its
    `Transcript:` page and Quest Helper; check every line against those three.
 2. **Dialogue.** Put `<dialogue>.dialogue` (generated from the transcript) in the anchor's

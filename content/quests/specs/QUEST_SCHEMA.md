@@ -51,8 +51,12 @@ Conditions (`when`, `if`, `[talk.conditions]` values) are strings; a list means 
 | `started`, `complete`, `not_started` | shorthands for `state>0`, `state>=complete`, `state=0` |
 | `carries:<obj>[:n]` | inventory holds n (default 1) |
 | `carries_all:<set>` / `carries_any:<set>` / `carries_none:<set>` | over an `[items]` set |
-| `wears:<obj>` | worn |
-| `owns:<obj>` | inventory, worn or bank |
+| `wears:<obj>` | worn (v5) |
+| `owns:<obj>` | inventory, worn or bank (v5) |
+| `inv_space` / `inv_space:<n>` | at least 1 / n free inventory slots (v5) |
+| `at:<x1>,<z1>,<x2>,<z2>[,<level>]` | the player stands in that box, corners inclusive (v5; pub vs ship) |
+| `handed:<hand_ins key>[:<obj>]` | every item (or that one) of the hand-in list is marked (v5) |
+| `can_hand_in:<hand_ins key>` | the player carries an item of the list that isn't marked yet (v5) |
 | `flag:<varbit>` / `not_flag:<varbit>` | varbit is non-zero / zero |
 | `var:<varp\|varbit><op><n>` | e.g. `var:dttd_tour_citizens=1` |
 | `quest:<key>` / `quest_started:<key>` | another spec'd or built quest is complete / started |
@@ -67,6 +71,8 @@ Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
 |---|---|
 | `set_state:N` | progress value (journal/QH follow it) |
 | `set_flag:<varbit>` / `clear_flag:<varbit>` / `set_var:<var>=<n>` | vars |
+| `add_var:<var>+<n>` / `add_var:<var>-<n>` | add to a var (v5; counters) |
+| `hand_in:<hand_ins key>` | run a `[[hand_ins]]` list (v5); fails the rule when nothing is ready |
 | `take:<obj>[:n]` / `take_all:<set>` | remove from inventory (fails the rule if missing) |
 | `give:<obj>[:n]` | add, dropped at the feet when full |
 | `section:<title>` | run that `.dialogue` section with this rule's npc (titles are the transcript's) |
@@ -157,8 +163,18 @@ are not built yet. A combination another plugin already binds fails the boot (fa
 - `followers`: `{ key, npc, when = [...], max_jump = 12, lost_section = "..." }` (Followers).
 - `passages`: `{ loc, when = [...], refuse = "<section or message>", to = [x,z,level] }` (LockedPassages).
 - `drops`: `{ npc, obj, when = [...], once = true }` (QuestDrops).
-- `hand_ins`: `{ loc or npc, objs, progress = "<var>", total = n, then = [...] }` (HandIns.handInUpTo).
+- `hand_ins` (v5): `{ key, items = [{ obj, mark, section? }], per_talk = 0, last?, another?, then = [...] }`.
+  `mark` is a varbit/varp (non-zero = handed) or `<var>:<bit>` (one bit of it). The `hand_in:<key>`
+  action takes each carried, unmarked item (at most `per_talk`, 0 = all), marks it and runs its
+  `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
+  `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
 - `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
+
+## `[[external]]` (v5)
+
+`{ loc = "<loc>" | npc = "<npc>", owner = "<Kotlin class>", op = "<op>"? }`: a loc/npc the quest's
+code binds outside the spec (hooks, scripts). Documentation for linters and graders; the runner only
+checks the name exists. Exactly one of loc / npc.
 
 ## `[rewards]`
 
@@ -195,3 +211,7 @@ so give the real one).
 - 4 (2026-12-09): additive. `[requirements] combat = <n>` (combat level, checked with the other
   requirements; Dream Mentor 85). `[[interact]] obj = "<held obj>"` + `use`: item on held item,
   either order (Dig Site); exactly one of loc / npc / obj per interact.
+- 5 (2026-12-09): additive. Predicates `owns`, `wears`, `inv_space[:n]`, `at:` box, `handed`,
+  `can_hand_in`; actions `add_var`, `hand_in`. `[[hand_ins]]` (per-item marks, `per_talk`, last /
+  another / then) and `[[external]]` (documentation). Deferred: loc swaps (use `hook:`),
+  take-all-of-obj, per-section options, `followers.lost_section`.
