@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -77,6 +78,7 @@ constructor(
             register(npcTypes, TotcNpcs.unferth, TOTC, wants = { state < COMPLETE }) { unferth(it) }
             register(npcTypes, TotcNpcs.hild, TOTC, wants = { state in STARTED..HILD_TOLD }) { hild(it) }
             default(npcTypes, TotcNpcs.bob) { bob(it) }
+            default(npcTypes, TotcNpcs.hild) { hildStandard(it) }
             register(npcTypes, TotcNpcs.gertrude, TOTC, wants = { state == BOB_FOUND || state == GERTRUDE_ASKED }) { gertrude(it) }
             for (reldo in TotcNpcs.reldos) {
                 register(npcTypes, reldo, TOTC, wants = { state == GERTRUDE_ASKED || state == RELDO_READ }) { reldo(it) }
@@ -157,6 +159,12 @@ constructor(
                 runQuestSection(npc, dialogue, "Starting out", hooks, speakers())
             }
             STARTED, HILD_TOLD -> runQuestSection(npc, dialogue, "Talking to Unferth again", SimpleQuestHooks(), speakers())
+            in AMULET_ENCHANTED..LINEAGE_TOLD ->
+                startDialogue(npc) {
+                    // Authored lines (not Wiki): the transcript has nothing for Unferth while Bob's away.
+                    chatNpc(sad, "Have you found Bob yet? I do miss him.")
+                    chatPlayer(neutral, "Not yet, but I'm on his trail.")
+                }
             CHORES -> runQuestSection(npc, dialogue, "Unferth's chores", catspeakHooks(npc = npc), speakers())
             CHORES_DONE -> {
                 setState(MEDICAL)
@@ -191,19 +199,23 @@ constructor(
 
     private fun ProtectedAccess.enchant() {
         if (state != HILD_TOLD || !hasRunes()) return
-        // The amulet is worn (Unferth needed it): the enchanted one goes back on.
-        val worn = player.worn.objs.indexOfFirst { it.isType(TotcObjs.amulet) }
-        if (worn >= 0) {
-            invDel(player.worn, TotcObjs.amulet, 1, slot = worn)
-            invAdd(player.worn, TotcObjs.amulet_e, 1, slot = worn)
+        if (swapAmulet()) setState(AMULET_ENCHANTED)
+    }
+
+    /** The amulet for its (e), worn or carried (a worn one stays on), for 5 death runes. */
+    private fun ProtectedAccess.swapAmulet(): Boolean {
+        val slot = worn.objs.indexOfFirst { it.isType(TotcObjs.amulet) }
+        if (slot >= 0) {
+            invDel(worn, TotcObjs.amulet, 1, slot = slot)
+            invAdd(worn, TotcObjs.amulet_e, 1, slot = slot)
         } else if (TotcObjs.amulet in inv) {
             invDel(inv, TotcObjs.amulet, 1)
             invAdd(inv, TotcObjs.amulet_e, 1)
         } else {
-            return
+            return false
         }
         invDel(inv, TotcObjs.death_rune, DEATH_RUNES)
-        setState(AMULET_ENCHANTED)
+        return true
     }
 
     /* Bob */
@@ -227,7 +239,54 @@ constructor(
                 spawns.despawn(player, BOB_KEY)
                 telejump(UNFERTH_DOOR)
             }
+            // Between searches he says his "again" line (he lingers until his spawn times out).
+            in BOB_FOUND..RELDO_READ -> runQuestSection(npc, dialogue, "Talking to Bob again", SimpleQuestHooks(), speakers())
+            in CHORES..CURE_KNOWN -> runQuestSection(npc, dialogue, "Talking to Bob again (2)", SimpleQuestHooks(), speakers())
             else -> Unit
+        }
+    }
+
+    /* Hild's own talk (Wiki: Transcript:Hild): a random greeting; after the quest, a new amulet (e). */
+
+    private suspend fun ProtectedAccess.hildStandard(npc: Npc) {
+        val ownsE = TotcObjs.amulet_e in inv || worn.objs.any { it.isType(TotcObjs.amulet_e) } || TotcObjs.amulet_e in bank
+        if (player.isQuestComplete(TOTC) && !ownsE) return reenchant(npc)
+        val lines = if (player.isQuestComplete(DEATH_PLATEAU)) HILD_AFTER_DP else HILD_BEFORE_DP
+        val pick = lines[random.of(0, lines.size - 1)]
+        startDialogue(npc) {
+            chatPlayer(neutral, "Hi!")
+            chatNpc(neutral, pick)
+            if (pick == "Welcome to Burthorpe!") chatPlayer(neutral, "Thanks!")
+        }
+    }
+
+    private suspend fun ProtectedAccess.reenchant(npc: Npc) {
+        val runes = hasRunes()
+        val amulet = TotcObjs.amulet in inv || worn.objs.any { it.isType(TotcObjs.amulet) }
+        val self = this
+        startDialogue(npc) {
+            // Wiki: Transcript:Hild, "After completing A Tale of Two Cats and losing the Catspeak amulet (e)".
+            chatPlayer(neutral, "I've lost my enchanted Amulet of Catspeak.")
+            chatNpc(neutral, "This can be rectified, simply bring me another Amulet of Catspeak and five death runes and I will enchant it for you.")
+            when {
+                !runes -> {
+                    chatPlayer(neutral, "I don't have the five death runes on me.")
+                    chatNpc(neutral, "Come back to me when you have them.")
+                }
+                !amulet -> {
+                    chatPlayer(neutral, "I have the runes but don't have the amulet on me.")
+                    chatNpc(neutral, "Bring me the amulet and I will enchant it for you.")
+                }
+                else -> {
+                    chatPlayer(neutral, "I have the death runes with me now.")
+                    chatNpc(neutral, "Good. Give me the amulet so that I may perform the enchantment.")
+                    self.swapAmulet()
+                    chatNpc(neutral, HILD_HOWTO_1)
+                    chatNpc(neutral, HILD_HOWTO_2)
+                    chatNpc(neutral, HILD_HOWTO_3)
+                    chatPlayer(neutral, "Thanks!")
+                }
+            }
         }
     }
 
@@ -343,7 +402,7 @@ constructor(
                 boxes =
                     mapOf(
                         "The Apothecary has given you a Doctor's Hat." to {
-                            val nurse = choice2("Doctor's hat.", false, "Nurse hat.", true)
+                            val nurse = choice2("Doctor's hat.", false, "Nurse hat.", true) // Authored (not Wiki).
                             val hat = if (nurse) TotcObjs.nurses_hat else TotcObjs.doctors_hat
                             invAdd(inv, hat, 1, strict = false)
                             if (state == MEDICAL) setState(CURE_KNOWN)
@@ -425,9 +484,13 @@ constructor(
         onOpLocU(TotcLocs.table_milk, TotcObjs.chocolate_cake) { serve(cake = true) }
         onOpLocU(TotcLocs.table_empty, TotcObjs.bucket_milk) { serve(cake = false) }
         onOpLocU(TotcLocs.table_cake, TotcObjs.bucket_milk) { serve(cake = false) }
-        for ((loc, text) in TABLE_TEXT) onOpLoc1(loc()) { mesbox(text) }
+        for (table in TotcLocs.tables) onOpLoc1(table) { inspectTable() }
         onOpLoc1(TotcLocs.bookcase) { searchBookcase() }
         onOpNpcU(TotcNpcs.unferth, TotcObjs.shears) { shear(it.npc) }
+        // OSRS takes a hand-in by Use as well as Talk-to.
+        onOpNpcU(TotcNpcs.unferth, TotcObjs.vial_water) { with(QuestTalk) { talkAs(it.npc, it.npc.type) } }
+        onOpNpcU(TotcNpcs.hild, TotcObjs.death_rune) { with(QuestTalk) { talkAs(it.npc, it.npc.type) } }
+        onOpNpcU(TotcNpcs.hild, TotcObjs.amulet) { with(QuestTalk) { talkAs(it.npc, it.npc.type) } }
         for (weeds in TotcLocs.weeds) onOpLocU(weeds, TotcObjs.rake) { rake() }
         onOpLocU(TotcLocs.patch_weeded, TotcObjs.potato_seed) { plant() }
         onPlayerTimer(TotcTimers.potatoes) { grow() }
@@ -448,14 +511,34 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchBookcase() {
-        when {
-            TotcObjs.recipe in inv -> mesbox("You find nothing of interest.")
-            inv.freeSpace() == 0 -> mesbox("You have found a recipe but do not have the space in your inventory for it.")
-            else -> {
-                invAdd(inv, TotcObjs.recipe, 1)
-                mesbox("You have found a recipe.")
-            }
-        }
+        val has = TotcObjs.recipe in inv
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "Searching the bookshelf without having the recipe item:" to { !has && inv.freeSpace() > 0 },
+                        "Searching the bookshelf without having the recipe item or open inventory room:" to { !has },
+                        "Searching the bookshelf while already having the recipe item:" to { has },
+                    ),
+                boxes = mapOf("You have found a recipe." to { invAdd(inv, TotcObjs.recipe, 1); false }),
+            )
+        runQuestSection(null, dialogue, "Bookshelf", hooks, speakers())
+    }
+
+    /** The transcript's four Inspect texts (none for milk without cake: that shows the empty one). */
+    private suspend fun ProtectedAccess.inspectTable() {
+        val table = player.vars[TotcVarBits.feed_human]
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "Inspecting the table before being assigned the chores:" to { table == 0 },
+                        "Inspecting the table after being assigned the chores:" to { table == TABLE_EMPTY || table == TABLE_MILK },
+                        "Inspecting the table after placing a chocolate cake on it:" to { table == TABLE_CAKE },
+                        "Inspecting the table after placing a chocolate cake and milk on it:" to { table == TABLE_BOTH },
+                    )
+            )
+        runQuestSection(null, dialogue, "Table", hooks, speakers())
     }
 
     /** Wiki: "You will continue this animation until he becomes bald": 4 long -> 8 bald. */
@@ -585,21 +668,31 @@ constructor(
         /** Wiki: 15-35 minutes for 4 stages; drawn per stage from the account id (no saved state). */
         fun growTicks(player: Player): Int = 375 + Math.floorMod(player.userId.toInt() * 31, 501)
 
-        private val TABLE_TEXT: List<Pair<() -> org.rsmod.game.type.loc.LocType, String>> =
-            listOf(
-                { TotcLocs.table_bare } to "The table is bare.",
-                { TotcLocs.table_empty } to "The table has an empty cake stand and empty milk glass on it.",
-                { TotcLocs.table_cake } to "The table has a chocolate cake and empty milk glass on it.",
-                { TotcLocs.table_cake_milk } to "The table has a chocolate cake and full milk glass on it.",
-                // Not on the Wiki (the transcript lists the other four); same pattern.
-                { TotcLocs.table_milk } to "The table has an empty cake stand and full milk glass on it.",
-            )
         /** `twocats_chores_tidyhuman` 4: the long-haired Unferth (shears take him to 8, bald). */
         const val HAIR_LONG = 4
         val UNFERTH_HOUSE = CoordGrid(2919, 3557, 0)
         const val COMPLETE = 70
 
         private const val DEATH_RUNES = 5
+
+        // Wiki: Transcript:Hild, the standard dialogue (one at random).
+        private val HILD_BEFORE_DP =
+            listOf(
+                "Let me at 'em!", "Trolls? Schmolls!", "The trolls are coming!", "The trolls took my baby son!",
+                "Welcome to Burthorpe!", "Trolls!", "Hello stranger.", "Go away!", "Run!", "Hi!",
+                "The Imperial Guard can no longer protect us!", "The White Knights will soon have control!",
+            )
+        private val HILD_AFTER_DP =
+            listOf(
+                "I heard about what you did, thank you!", "The White Knights are still going to take over.",
+                "I hear the Imperial Guard are preparing an attack!", "Thank you so much!", "Surely we are safe now!",
+            )
+        // Wiki: Transcript:Hild (the same instructions as the quest's).
+        private const val HILD_HOWTO_1 =
+            "Using the enchanted amulet is easy; open up the amulet and you'll see a cat's face, use the whiskers to rotate the cats nose. You'll see the nose move and the new direction highlighted. When the nose points in the"
+        private const val HILD_HOWTO_2 =
+            "direction that Bob is in, the eyes will light up and the mouth will open. You'll need to head in that direction and then check the direction again. If you are very close to Bob then the eyes and mouth will animate no"
+        private const val HILD_HOWTO_3 = "matter which way the nose is pointing. That's all there is to it, good luck!"
         private const val DIRECTIONS = 8
         private const val CLOSE = 8
         private const val BOB_KEY = "totc_bob"
@@ -734,6 +827,7 @@ internal object TotcLocs : LocReferences() {
     val table_milk = find("twocats_table_milk")
     val table_cake = find("twocats_table_cake")
     val table_cake_milk = find("twocats_table_cake_milk")
+    val tables = listOf(table_bare, table_empty, table_milk, table_cake, table_cake_milk)
     val weeds = listOf(find("twocats_patch_weed3"), find("twocats_patch_weed2"), find("twocats_patch_weed1"))
     val patch_weeded = find("twocats_patch_weeded")
     val bookcase = find("twocats_bookcase")

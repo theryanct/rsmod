@@ -459,18 +459,18 @@
 1	cond	Searching the bookshelf without having the recipe item:
 2	box	You have found a recipe.
 1	cond	Searching the bookshelf without having the recipe item or open inventory room:
-2	box	No spaceYou have found a recipe but do not have the space in your inventory for it.
+2	box	You have found a recipe but do not have the space in your inventory for it.
 1	cond	Searching the bookshelf while already having the recipe item:
-2	box	Found nothingYou find nothing of interest.
+2	box	You find nothing of interest.
 0	section	Table
 1	cond	Inspecting the table before being assigned the chores:
-2	box	InspectThe table is bare.
+2	box	The table is bare.
 1	cond	Inspecting the table after being assigned the chores:
-2	box	InspectThe table has an empty cake stand and empty milk glass on it.
+2	box	The table has an empty cake stand and empty milk glass on it.
 1	cond	Inspecting the table after placing a chocolate cake on it:
-2	box	InspectThe table has a chocolate cake and empty milk glass on it.
+2	box	The table has a chocolate cake and empty milk glass on it.
 1	cond	Inspecting the table after placing a chocolate cake and milk on it:
-2	box	InspectThe table has a chocolate cake and full milk glass on it.
+2	box	The table has a chocolate cake and full milk glass on it.
 0	section	After finishing the chores
 1	line	Cat	Well done, that's all the chores finished!
 1	line	Cat	Let's talk to Unferth to see if there's anything else we can do.
