@@ -205,7 +205,10 @@ constructor(
             // A logout despawns the guards (temp spawns), and a login inside the storeroom doesn't come
             // through the trapdoor: put back the ones not yet killed (diag c65524376: after a relog guard
             // 4 was gone for good). At login, not per tick: a later respawn churned them at their posts.
-            if (player.questState(DTTD) == STOREROOM && inStoreroom(player.coords)) spawnGuards(player)
+            if (player.questState(DTTD) == STOREROOM && inStoreroom(player.coords)) {
+                spawnGuards(player)
+                loginGrace[player] = player.currentMapClock + LOGIN_GRACE_TICKS
+            }
             if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
             // Wiki: "If you for some reason die with Zanik, she will spawn again at the H.A.M hideout."
             if (
@@ -877,6 +880,12 @@ constructor(
 
     private val spotted = java.util.Collections.newSetFromMap(WeakHashMap<Player, Boolean>()) // transient: the first guard's warning.
 
+    private val loginGrace = WeakHashMap<Player, Int>() // transient: no spotting until this map clock.
+
+    /** [g] spots [here]: within [range] with a clear line of sight (walls block). */
+    private fun ProtectedAccess.sees(g: Npc, here: CoordGrid, range: Int): Boolean =
+        g.coords.level == here.level && g.coords.chebyshevDistance(here) <= range && lineOfSight(g.coords, here)
+
     private val lastGuard3 = WeakHashMap<Player, Int>() // transient: the patrol's last distance (the "Now!" timing).
 
     private suspend fun ProtectedAccess.talkStealthGuard(i: Int, npc: Npc) {
@@ -939,17 +948,22 @@ constructor(
                 g.walk(PATROL[0])
             }
         }
+        // Just logged in: the guards were put back at their posts around you; give the player a moment to
+        // act before anyone can spot them (a relog must not jail you on the spot).
+        if ((loginGrace[player] ?: 0) > mapClock) return
         val g1 = guard(player, 0)
-        if (g1 != null && !spotted.contains(player) && g1.coords.chebyshevDistance(here) <= 3) {
+        if (g1 != null && !spotted.contains(player) && sees(g1, here, 3)) {
             spotted += player
             runQuestSection(g1, dialogue, "Getting spotted by the first guard", speakers = zanikHamSpeaker)
             return
         }
-        // Authored sight ranges (the Wiki describes the puzzle, not the tiles).
+        // Authored sight ranges (the Wiki describes the puzzle, not the tiles), through open ground only:
+        // the Wiki has you wait behind the crack for the patrol to walk away (diag 1279b89a1: he
+        // "saw" you through the wall from his post).
         val g3 = guard(player, 2)
         if (g3 != null) {
             val d = g3.coords.chebyshevDistance(here)
-            if (d <= 2) {
+            if (sees(g3, here, 2)) {
                 runQuestSection(g3, dialogue, "Getting spotted by the patrolling guard")
                 caught()
                 return
@@ -963,7 +977,7 @@ constructor(
             // you. Zanik will shoot him as he passes the central corridor again." He chases once he sees
             // you (authored: 5 tiles), whether Zanik follows you (the Wiki's way) or waits in ambush (QH's,
             // by 2576,5195).
-            if (g4.coords.chebyshevDistance(here) <= 5) g4.walk(here)
+            if (sees(g4, here, 5)) g4.walk(here)
             // Authored range: she takes the shot once he has left his post (lured) and is within 3 tiles of
             // her (CI 48269897490: a 1-tile ambush missed by 2, as a player easily could).
             val lured = g4.coords.chebyshevDistance(STEALTH_POSTS[3]) >= 2
@@ -972,13 +986,13 @@ constructor(
                 runQuestSection(zanik, dialogue, "Luring the fourth guard towards you")
                 return
             }
-            if (g4.coords.chebyshevDistance(here) <= 1) {
+            if (sees(g4, here, 1)) {
                 caught()
                 return
             }
         }
         val g5 = guard(player, 4)
-        if (g5 != null && player.deadCount() >= 4 && g5.coords.chebyshevDistance(here) <= 4) {
+        if (g5 != null && player.deadCount() >= 4 && sees(g5, here, 4)) {
             val zanik = zanik(player)
             // QH: Zanik waits in the north-east (2577,5200) and you come at him from the west.
             val flanked = zanik != null && waiting[player] == true && zanik.coords.chebyshevDistance(g5.coords) <= 9 &&
@@ -1455,6 +1469,7 @@ constructor(
                 CoordGrid(2569, 5202, 0),
             )
         /** The central corridor's ends (authored from the map's walls). */
+        const val LOGIN_GRACE_TICKS = 3
         val PATROL = listOf(CoordGrid(2568, 5195, 0), CoordGrid(2575, 5195, 0))
         val MEETING_DOORS = setOf(CoordGrid(2571, 5204, 0), CoordGrid(2572, 5204, 0))
 
