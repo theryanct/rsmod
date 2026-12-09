@@ -33637,6 +33637,9 @@ examine = 'Formerly Robert the Strong, now a cat.'
 [[config]]
 npc = 'strange_spawn'
 examine = 'What in the world is that?'
+attack_anim = 7890
+defend_anim = 7889
+death_anim = 7891
 
 [[config]]
 npc = 'dream_robert_combat'
