@@ -110,6 +110,8 @@ constructor(
         @Volatile var following = 2
         /** Ticks into the fight with the end guard (the shouts take turns). */
         @Volatile var fightTicks = 0
+        /** A caught box is queued (once: re-queueing every tick would keep resetting it). */
+        @Volatile var caughtQueued = false
     }
 
     private val tegdakDialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "tegdak") }
@@ -232,6 +234,7 @@ constructor(
         onPlayerQueue(AsohQueues.caught) { caught("If the guards spot the player") }
         onPlayerQueue(AsohQueues.caught_end) { caught("If the guard at the end spots the player") }
         onPlayerQueue(AsohQueues.centre_arrow) {
+            arrowQueued.remove(player.ownerKey)
             telejumpNear(AMBUSH_ARRIVAL)
             runQuestSection(null, dialogue, "Walking into the centre of the village")
         }
@@ -637,11 +640,16 @@ constructor(
             // Wiki: come out from behind the crates (step away or attack) and they shoot again.
             if (c != hiddenAt[player.ownerKey] || player.interaction != null) unhide() else snipers().forEach { it.resetMode() }
         }
-        if (c.level == 0 && c.x in CENTRE_X && c.z in CENTRE_Z) player.weakQueue(AsohQueues.centre_arrow, 1)
+        if (c.level == 0 && c.x in CENTRE_X && c.z in CENTRE_Z && arrowQueued.add(player.ownerKey)) {
+            player.strongQueue(AsohQueues.centre_arrow, 1)
+        }
     }
 
     // transient: the tile you hid on; a relog respawns the snipers, who attack again (hide again).
     private val hiddenAt = ConcurrentHashMap<Long, CoordGrid>()
+
+    // transient: an arrow already queued for this player (cleared when it plays).
+    private val arrowQueued: MutableSet<Long> = ConcurrentHashMap.newKeySet()
 
     private fun ProtectedAccess.snipers(): List<Npc> =
         listOfNotNull(spawns.active(player, ARCHER_KEY), spawns.active(player, MAGE_KEY))
@@ -819,8 +827,15 @@ constructor(
         if (sneak.engaged) return shout(sneak)
         if (c.x !in END_X || c.z !in END_Z) return
         when {
-            !sneak.passed -> player.weakQueue(AsohQueues.caught, 1)
-            sneak.following == 0 -> player.weakQueue(AsohQueues.caught_end, 1)
+            sneak.caughtQueued -> return
+            !sneak.passed -> {
+                sneak.caughtQueued = true
+                player.strongQueue(AsohQueues.caught, 1)
+            }
+            sneak.following == 0 -> {
+                sneak.caughtQueued = true
+                player.strongQueue(AsohQueues.caught_end, 1)
+            }
             else -> engageEndGuard(sneak)
         }
     }
