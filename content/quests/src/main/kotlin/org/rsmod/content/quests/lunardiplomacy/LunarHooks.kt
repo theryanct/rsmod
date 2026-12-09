@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.lunardiplomacy
 
+// HOOK-owned npcs: lunar_moon_dream_man lunar_moon_dream_trees_game_man lunar_moon_dream_numbers_game_man lunar_moon_dream_music_game_man lunar_moon_dream_dice_game_man
 // HOOK-owned (Lunar Diplomacy dream world, LunarHooks; the spec must not bind these):
 //   lunar_moonclan_brazier_multi + tinderbox   lit through SharedLocUse (Dream Mentor claims it
 // too)
@@ -38,6 +39,8 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Lunar Diplomacy's dream world (OSRS Wiki quick guide "Dreamville", Quest Helper stages): light
@@ -61,6 +64,7 @@ class LunarHooks
 constructor(
     private val npcTypes: NpcTypeList,
     private val launcher: ProtectedAccessLauncher,
+    private val collision: CollisionFlagMap,
     numbers: LunarNumbersTrial,
     trees: LunarTreesTrial,
     dice: LunarDiceTrial,
@@ -221,13 +225,14 @@ constructor(
     internal fun ProtectedAccess.finishTrial(trial: Trial) {
         vars[DreamVarBits.spoken_centre] = 1
         lastFinished[player] = trial
-        telejump(trial.centre)
+        telejump(land(trial.centrePlatform, trial.centre))
     }
 
     private suspend fun ProtectedAccess.stepOn(trial: Trial, at: CoordGrid) {
         val fromCentre = at == trial.centrePlatform
         if (!fromCentre) {
-            if (with(parts.getValue(trial)) { leaving() }) telejump(trial.centre)
+            if (with(parts.getValue(trial)) { leaving() })
+                telejump(land(trial.centrePlatform, trial.centre))
             return
         }
         if (state() != TRIALS) {
@@ -264,7 +269,7 @@ constructor(
             mes("The platform doesn't spring.") // Authored placeholder until the trial is built.
             return
         }
-        telejump(trial.island)
+        telejump(land(trial.islandPlatform, trial.island))
     }
 
     // --- Waking ----------------------------------------------------------------------------------
@@ -292,6 +297,27 @@ constructor(
      * A trial left half-done starts again (the logging race; a half-answered number sequence; done
      * counts are kept).
      */
+    /**
+     * A free tile beside a spring platform: [preferred] if the real map lets you stand there, else
+     * the free tile within 2 of [platform] nearest to it (the dream's platforms sit among walls and
+     * trees, so a fixed step can land inside one).
+     */
+    private fun land(platform: CoordGrid, preferred: CoordGrid): CoordGrid {
+        if (free(preferred)) return preferred
+        var best: CoordGrid? = null
+        for (dx in -2..2) for (dz in -2..2) {
+            if (dx == 0 && dz == 0) continue
+            val c = CoordGrid(platform.x + dx, platform.z + dz, platform.level)
+            if (!free(c)) continue
+            if (best == null || c.chebyshevDistance(preferred) < best.chebyshevDistance(preferred))
+                best = c
+        }
+        return best ?: preferred
+    }
+
+    private fun free(c: CoordGrid): Boolean =
+        (collision[c.x, c.z, c.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
+
     internal fun ProtectedAccess.resetTrialsInProgress() {
         for (part in parts.values) with(part) { reset() }
     }

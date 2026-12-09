@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.map.CoordGrid
 
@@ -19,7 +20,7 @@ class LunarNumbersPlaythroughTest {
     @Test
     fun GameTestState.`six number sequences finish the Numerator's trial`() =
         runPlaythrough(
-            playthrough(LD, LunarDreamTestScript::class) {
+            playthrough(LD, LunarDiplomacy::class, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -78,7 +79,7 @@ class LunarNumbersPlaythroughTest {
                 press(5)
                 expectVarbit("lunar_num_prog", 6)
                 expectVarbit("lunar_spoken_centre", 1)
-                expectNear(CENTRE_SIDE, radius = 1, walkable = true)
+                expectNear(CENTRE_PLATFORM, radius = 2, walkable = true)
             }
         )
 
@@ -94,7 +95,7 @@ class LunarNumbersPlaythroughTest {
 
     private companion object {
         val LD = LunarDreamTestScript.LD
-        val WAKE = CoordGrid(2073, 3911, 0)
+        val WAKE = CoordGrid(2074, 3911, 0)
         const val NUMERATOR = "lunar_moon_dream_numbers_game_man"
         val NUMERATOR_AT = CoordGrid(1786, 5066, 2)
         val CENTRE_PLATFORM = CoordGrid(1768, 5080, 2)

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.map.CoordGrid
 
@@ -20,7 +21,12 @@ class LunarMePlaythroughTest {
     @Test
     fun GameTestState.`the being sends you to fight me, me's defeat moves the quest to 180`() =
         runPlaythrough(
-            playthrough(LD, LunarDreamTestScript::class, TempSpawnsScript::class) {
+            playthrough(
+                LD,
+                LunarDiplomacy::class,
+                LunarDreamTestScript::class,
+                TempSpawnsScript::class,
+            ) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -47,7 +53,7 @@ class LunarMePlaythroughTest {
 
     private companion object {
         val LD = LunarDreamTestScript.LD
-        val WAKE = CoordGrid(2073, 3911, 0)
+        val WAKE = CoordGrid(2074, 3911, 0)
         val ARRIVAL = CoordGrid(1761, 5085, 2)
         val BEING = CoordGrid(1761, 5088, 2)
         val ARENA = CoordGrid(1829, 5087, 2)

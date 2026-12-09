@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.map.CoordGrid
 
@@ -20,7 +21,7 @@ class LunarDreamPlaythroughTest {
     fun GameTestState
         .`brazier and kindling take you into the dream, the being starts the trials`() =
         runPlaythrough(
-            playthrough(LD, LunarDreamTestScript::class) {
+            playthrough(LD, LunarDiplomacy::class, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,

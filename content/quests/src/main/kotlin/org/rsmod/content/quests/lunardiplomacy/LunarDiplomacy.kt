@@ -11,12 +11,24 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Lunar Diplomacy (OSRS Wiki). Generated anchor (quest_spec_gen.py): the spec
- * content/quests/specs/lunar_diplomacy.toml holds the talk, journal and rewards; this script holds the
- * QuestDef, the literal var/scroll refs and the bind. `lunar_quest_main` varbit: complete at 190.
+ * content/quests/specs/lunar_diplomacy.toml holds the talk, journal and rewards; this script holds
+ * the QuestDef, the literal var/scroll refs and the bind. `lunar_quest_main` varbit: complete
+ * at 190. The dream world is [LunarHooks] (+ one part per trial); the stage-155 crafting is
+ * [LunarIsleHooks].
  */
-class LunarDiplomacy @Inject constructor(private val spec: QuestSpecRunner) : PluginScript() {
+class LunarDiplomacy
+@Inject
+constructor(
+    private val spec: QuestSpecRunner,
+    private val dream: LunarHooks,
+    private val isle: LunarIsleHooks,
+) : PluginScript() {
     override fun ScriptContext.startup() {
-        with(spec) { bind(LUNAR_DIPLOMACY, SPEC, LunarDiplomacy::class.java) }
+        with(dream) { bindScenes(LUNAR_DIPLOMACY) }
+        with(isle) { bindScenes(LUNAR_DIPLOMACY) }
+        with(spec) {
+            bind(LUNAR_DIPLOMACY, SPEC, LunarDiplomacy::class.java, isle.hooks(LUNAR_DIPLOMACY))
+        }
     }
 
     companion object {

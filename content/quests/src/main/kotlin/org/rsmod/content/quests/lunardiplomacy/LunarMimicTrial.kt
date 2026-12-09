@@ -99,8 +99,14 @@ constructor(
         vars[MimicVarBits.canmimic] = 1
         val first = random.of(1, SPOTS)
         vars[MimicVarBits.loc] = first
-        npc.telejump(collision, spot(first))
+        moveTo(npc, spot(first))
         perform(npc, first)
+    }
+
+    /** He stays where he teleports to: his home moves too, or his wander walks him back. */
+    private fun moveTo(npc: Npc, dest: CoordGrid) {
+        npc.spawnCoords = dest
+        npc.telejump(collision, dest)
     }
 
     private fun perform(npc: Npc, loc: Int) {
@@ -143,7 +149,7 @@ constructor(
             vars[MimicVarBits.loc] = 0
             // "Ok, back you go!": back to the centre even if the chat is closed part-way.
             commitOnClose({
-                npc.telejump(collision, MIMIC_HOME)
+                moveTo(npc, MIMIC_HOME)
                 with(dream) { finishTrial(trial) }
             }) {
                 runQuestSection(npc, dream.dialogue, "Using the correct emote", hooks, speakers)
@@ -156,7 +162,7 @@ constructor(
         val next = if (roll >= current) roll + 1 else roll
         vars[MimicVarBits.loc] = next
         // Wiki: "He teleports after each correct emote."
-        commitOnClose({ npc.telejump(collision, spot(next)) }) {
+        commitOnClose({ moveTo(npc, spot(next)) }) {
             runQuestSection(npc, dream.dialogue, "Using the correct emote", hooks, speakers)
         }
     }

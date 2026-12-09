@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.map.CoordGrid
 
@@ -18,7 +19,7 @@ class LunarTreesPlaythroughTest {
     @Test
     fun GameTestState.`chop and deposit twenty logs before the Ethereal Perceptive`() =
         runPlaythrough(
-            playthrough(LD, LunarDreamTestScript::class) {
+            playthrough(LD, LunarDiplomacy::class, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -58,7 +59,7 @@ class LunarTreesPlaythroughTest {
 
     private companion object {
         val LD = LunarDreamTestScript.LD
-        val WAKE = CoordGrid(2073, 3911, 0)
+        val WAKE = CoordGrid(2074, 3911, 0)
         val PERCEPTIVE = CoordGrid(1765, 5112, 2)
         val STAND = CoordGrid(1764, 5111, 2)
         val OWN_TREE = CoordGrid(1751, 5114, 2)

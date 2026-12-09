@@ -1,31 +1,28 @@
 package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
-import org.rsmod.content.quests.lunardiplomacy.LunarHooks
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.events.EventBus
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Binds Lunar Diplomacy's dream ([LunarHooks]) for the Lunar*PlaythroughTest classes. ONE class for
- * all of them: the test boot starts every integration PluginScript on a bus, so a script per test
- * class bound the hooks once each (SharedLocUse: "claims ... twice").
+ * Test-side companion for the Lunar*PlaythroughTest classes: the dream ([LunarDiplomacy]'s
+ * LunarHooks) is bound by the real anchor; this only keeps the bus, so a test can publish events
+ * the quests module can't raise itself (the emote tab's PlayEmote).
  */
-class LunarDreamTestScript @Inject constructor(private val hooks: LunarHooks, eventBus: EventBus) :
-    PluginScript() {
+class LunarDreamTestScript @Inject constructor(eventBus: EventBus) : PluginScript() {
     init {
         bus = eventBus
     }
 
-    override fun ScriptContext.startup() {
-        with(hooks) { bindScenes(LD) }
-    }
+    override fun ScriptContext.startup() {}
 
     companion object {
         /**
          * The bus the script started on (tests publish events the module can't raise, e.g. emotes).
          */
         lateinit var bus: EventBus
-        val LD = miniquest("Lunar Diplomacy", "lunar_quest_main", 190)
+        val LD = LunarDiplomacy.LUNAR_DIPLOMACY
     }
 }

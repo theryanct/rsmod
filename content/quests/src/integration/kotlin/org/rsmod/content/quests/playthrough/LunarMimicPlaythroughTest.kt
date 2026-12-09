@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.player.events.PlayEmote
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.map.CoordGrid
@@ -22,7 +23,7 @@ class LunarMimicPlaythroughTest {
     @Test
     fun GameTestState.`copy the mimic's five emotes and go back to the centre`() =
         runPlaythrough(
-            playthrough(LD, LunarDreamTestScript::class) {
+            playthrough(LD, LunarDiplomacy::class, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -68,7 +69,7 @@ class LunarMimicPlaythroughTest {
                 expectVarbit("lunar_emote_prog", 5)
                 expectVarbit("lunar_emote_canmimic", 0)
                 expectVarbit("lunar_spoken_centre", 1)
-                expectNear(CENTRE_SIDE, radius = 1, walkable = true)
+                expectNear(CENTRE_PLATFORM, radius = 2, walkable = true)
             }
         )
 
@@ -89,10 +90,11 @@ class LunarMimicPlaythroughTest {
 
         val LD = LunarDreamTestScript.LD
         const val MIMIC = "lunar_moon_dream_music_game_man"
-        val WAKE = CoordGrid(2073, 3911, 0)
+        val WAKE = CoordGrid(2074, 3911, 0)
         val HOME = CoordGrid(1770, 5070, 2)
         val ISLAND = CoordGrid(1774, 5069, 2) // beside the island's spring platform
         val CENTRE_SIDE = CoordGrid(1764, 5080, 2) // off the centre's Mimic platform
+        val CENTRE_PLATFORM = CoordGrid(1765, 5079, 2)
 
         /** Quest Helper's MimicChallenge points per lunar_emote_loc. */
         fun spot(loc: Int): CoordGrid =

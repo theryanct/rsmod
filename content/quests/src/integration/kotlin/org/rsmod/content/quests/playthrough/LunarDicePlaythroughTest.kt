@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.map.CoordGrid
 
@@ -23,7 +24,7 @@ class LunarDicePlaythroughTest {
     @Test
     fun GameTestState.`five numbers from the dice send you back to the centre`() =
         runPlaythrough(
-            playthrough(LD, LunarDreamTestScript::class) {
+            playthrough(LD, LunarDiplomacy::class, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -76,13 +77,13 @@ class LunarDicePlaythroughTest {
                 // 18: the centre-east 6 flips to 1 (23 - 5): the fifth answer ends the trial.
                 locOp(DIE + 6 + MULTI, "Roll", near = D6, radius = 1, expectDialogue = true)
                 expectVarbit("lunar_dice_prog", 5)
-                expectNear(CENTRE_SIDE, radius = 2, walkable = true)
+                expectNear(CENTRE_PLATFORM, radius = 2, walkable = true)
             }
         )
 
     private companion object {
         val LD = LunarDreamTestScript.LD
-        val WAKE = CoordGrid(2073, 3911, 0)
+        val WAKE = CoordGrid(2074, 3911, 0)
         val CENTRE_PLATFORM = CoordGrid(1751, 5080, 2)
         val CENTRE_SIDE = CoordGrid(1752, 5081, 2) // LunarHooks.Trial.Dice.centre
         val ISLAND_SIDE = CoordGrid(1734, 5068, 2) // LunarHooks.Trial.Dice.island
