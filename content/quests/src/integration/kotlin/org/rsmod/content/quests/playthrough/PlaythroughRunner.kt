@@ -3581,10 +3581,8 @@ class PlaythroughRunner(
             lines += "modals: ${player.ui.modals.values}"
             lines += "inventory: " + PlaythroughTrace.invDelta(traceInv, invCounts())
             traceKill?.let { lines += "kill: $it" }
-            lines.joinToString("") { "
-  TRACE $it" }
-        }.getOrElse { "
-  TRACE unavailable: $it" }
+            lines.joinToString("") { "\n  TRACE $it" }
+        }.getOrElse { "\n  TRACE unavailable: $it" }
 
     private fun invSummary(): String {
         val held =
