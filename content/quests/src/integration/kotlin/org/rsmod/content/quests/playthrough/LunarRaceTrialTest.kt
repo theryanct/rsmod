@@ -58,7 +58,13 @@ class LunarRaceTrialTest {
                     )
                     expectNear(south.translateZ(2), radius = 0)
                 }
-                standAt(FINISH, expectDialogue = true)
+                // Over the line first: "Winning the race" (I won! / Noooo! How could you beat
+                // me? / Very well. / I'm just making the most... / True. ... Now be gone!), then
+                // back to the centre. Clicked through page by page: the win moves the player, so
+                // standAt's arrival check can't own the dialogue.
+                standAt(FINISH)
+                idle(2)
+                for (side in WIN_PAGES) pauseButton("$side:continue", -1)
                 expectVarbit("lunar_skill_prog", 1)
                 expectVarbit("lunar_spoken_centre", 1)
                 expectVarbit("lunar_skill_intro", 0)
@@ -106,6 +112,9 @@ class LunarRaceTrialTest {
                 CoordGrid(1786, 5096, 2) to CoordGrid(1787, 5095, 2),
                 CoordGrid(1784, 5101, 2) to CoordGrid(1785, 5100, 2),
             )
+
+        /** The win's speakers in order: the player on the right, the Expert on the left. */
+        val WIN_PAGES = listOf("chat_right", "chat_left", "chat_left", "chat_right", "chat_left")
 
         const val COUNTDOWN_TICKS = 6
         const val LOSE_TICKS = 50
