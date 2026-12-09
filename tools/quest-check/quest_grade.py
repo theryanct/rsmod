@@ -164,6 +164,12 @@ def is_action_step(step):
     return False
 
 
+def req_quest_met(wiki_link, have_q):
+    """A Wiki quest requirement is in the spec's [requirements].quests (normalised names); a subquest
+    page link ("Recipe for Disaster/Another Cook's Quest") also matches its def name (12-09)."""
+    return any(same_thing(wiki_link, h) or same_thing(norm(wiki_link.split("/")[-1]), h) for h in have_q)
+
+
 def interceptor_covers(npc_names, src):
     """A talk step on a generic npc ("talk to a shopkeeper") is run by the quest's own Kotlin when it
     registers an npc op interceptor (OpInterceptors.NpcOp, claims(..)) whose code names that kind of
@@ -740,7 +746,9 @@ def grade(path, repo, wiki, notes):
     have_q = {norm(x) for x in SL.strs(req.get("quests"))}
     have_q |= {norm(x.replace("_", " ")) for x in SL.strs(req.get("quests"))}
     have_s = {norm(x.get("stat", "")) for x in req.get("skills", []) or [] if isinstance(x, dict)}
-    miss_q = [x for x in wiki_quests if not any(same_thing(x, h) for h in have_q)]
+    # A subquest requirement links its page ("Recipe for Disaster/Another Cook's Quest"); the spec
+    # names the QuestDef ("Another Cook's Quest"): match on the page's last segment too (12-09).
+    miss_q = [x for x in wiki_quests if not req_quest_met(x, have_q)]
     miss_s = [f"{sk} {lv}" for sk, lv in wiki_skills if not any(same_skill(h, norm(sk)) for h in have_s)]
     total = len(wiki_quests) + len(wiki_skills)
     rubric["requirements"] = 1 - (len(miss_q) + len(miss_s)) / total if total else 1.0

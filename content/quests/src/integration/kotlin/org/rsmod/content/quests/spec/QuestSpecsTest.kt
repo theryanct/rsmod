@@ -107,6 +107,30 @@ class QuestSpecsTest {
     }
 
     @Test
+    fun `quest def_name loads`() {
+        // RFD subquests (checker 12-09): Wiki page and QuestDef name differ.
+        val spec =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "Recipe for Disaster/Freeing Pirate Pete"
+            def_name = "Freeing Pirate Pete"
+            wiki_page = "Recipe for Disaster/Freeing Pirate Pete"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            section = "Talking to Wizard Mizgog"
+            """.trimIndent()
+        assertEquals("Freeing Pirate Pete", QuestSpecs.parseText("x", spec).defName)
+    }
+
+    @Test
     fun `v4 reads requirements combat and item-on-item interacts`() {
         val spec = QuestSpecs.parseText("x", v4Spec("""obj = "spade"
             use = ["bucket_empty"]"""))

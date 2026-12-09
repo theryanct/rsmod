@@ -64,6 +64,24 @@ class RequirementsV2(Tmp):
         r = SL.lint_spec(self.spec(text), REPO, None, ctx())
         self.assertIn("built_key", {f["rule"] for f in r["findings"]})
 
+    def test_def_name_rfd_subquest(self):
+        # checker 12-09: RFD subquest page "Recipe for Disaster/Freeing Pirate Pete", QuestDef
+        # "Freeing Pirate Pete": def_name is a built key, drives the journal row, and a subquest
+        # requirement link matches the def name.
+        text = open(IMP, encoding="utf-8").read().replace(
+            'qh = "impcatcher"', 'qh = "impcatcher"\ndef_name = "Freeing Pirate Pete"')
+        r = SL.lint_spec(self.spec(text), REPO, None, ctx())
+        self.assertNotIn("built_key", {f["rule"] for f in r["findings"]}, r)
+        q = {"name": "Recipe for Disaster/Freeing Pirate Pete", "def_name": "Freeing Pirate Pete"}
+        self.assertEqual("Freeing Pirate Pete", SL.def_name(q))
+        self.assertEqual("quest_freeingpiratepete", SL.resolve_row(self.dir, self.spec(text), q))
+        have = {G.norm("Another Cook's Quest")}
+        self.assertTrue(G.req_quest_met("Recipe for Disaster/Another Cook's Quest", have))
+        self.assertFalse(G.req_quest_met("Recipe for Disaster/Freeing King Awowogei", have))
+        bad = text.replace('def_name = "Freeing Pirate Pete"', 'def_name = ""')
+        r = SL.lint_spec(self.spec(bad), REPO, None, ctx())
+        self.assertIn("[quest].def_name", {f["where"] for f in r["findings"] if f["severity"] == "error"})
+
     def test_schema_range(self):
         lo, hi = SL.read_versions(REPO)
         text = open(IMP, encoding="utf-8").read().replace("schema_version = 1", f"schema_version = {hi + 1}")
