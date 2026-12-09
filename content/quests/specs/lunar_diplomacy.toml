@@ -1552,3 +1552,13 @@ items = [{ obj = "lunar_seal_of_passage", count = 1 }, { obj = "astralrune", cou
 [test]
 start = [2620, 3693, 0]
 npc_at = { lunar_fremennik_pirate_by_pirateship = [2621, 3694, 0], viking_brundt_child = [2659, 3670, 0], lunar_pirate_cabin_boy_base_config = [2087, 3924, 0], lunar_pirate_lookout = [2225, 3813, 2], lunar_pirate_first_mate = [2225, 3790, 2], lunar_pirate_navigator = [2224, 3796, 0], lunar_pirate_cook = [2224, 3789, 0], lunar_pirate_captain_1op = [2222, 3796, 2], lunar_pirate_generic_pirate_9 = [2225, 3790, 3], lunar_pirate_generic_pirate_10 = [2225, 3807, 0], lunar_pirate_generic_pirate_5 = [2222, 3809, 2], lunar_pirate_generic_pirate_4 = [2227, 3802, 2], lunar_pirate_generic_pirate_8 = [2227, 3797, 2], lunar_pirate_generic_pirate_3 = [2223, 3794, 1], lunar_pirate_generic_pirate_2 = [2225, 3798, 1], lunar_pirate_generic_pirate_1 = [2223, 3799, 1], lunar_pirate_generic_pirate_7 = [2224, 3803, 1], lunar_pirate_generic_pirate_6 = [2222, 3804, 0], lunar_moonclan_baba_yaga = [2088, 3931, 0], lunar_moonclan_monk2 = [2081, 3896, 0], lunar_oneiromancer = [2151, 3868, 0], lunar_moonclan_monk1 = [2073, 3921, 0], lunar_moonclan_monk4 = [2085, 3915, 0], lunar_moonclan_monk5 = [2105, 3908, 0], lunar_moon_dream_man = [1761, 5088, 2], lunar_moon_dream_trees_game_man = [1765, 5112, 2], lunar_moon_dream_power_game_man = [1787, 5079, 2], lunar_moon_dream_numbers_game_man = [1786, 5066, 2], lunar_moon_dream_music_game_man = [1770, 5070, 2], lunar_moon_dream_dice_game_man = [1737, 5068, 2], lunar_moon_dream_jumping_game_man = [1734, 5111, 2] }
+# The five jinx symbols on Captain Bentley's ship (v5 ext 4; LunarDiplomacySpecPlaythroughTest / Quest Helper tiles).
+loc_at = { quest_lunar_sack_pile_symbol_multi = [2226, 3790, 0], quest_lunar_support_symbol_multi = [2224, 3793, 0], quest_lunar_chest_symbol_multi = [2223, 3811, 0], quest_lunar_wallchart_symbol_multi = [2222, 3790, 2], quest_lunar_cannon_symbol_multi = [2227, 3785, 3] }
+
+# Where SpecPlayer gets the emerald lantern (Wiki): the Cabin boy's emerald lens (state 110) on a finished
+# bullseye lantern (Wiki Quest details), lit with the tinderbox (Quest details).
+[item_sources]
+bullseye_lantern_lit_lunar_quest = "make:tinderbox>bullseye_lantern_unlit_lunar_quest"
+bullseye_lantern_unlit_lunar_quest = "make:bullseye_lantern_lens_lunar_quest>bullseye_lantern_unlit"
+bullseye_lantern_unlit = "supply:"
+tinderbox = "supply:"
