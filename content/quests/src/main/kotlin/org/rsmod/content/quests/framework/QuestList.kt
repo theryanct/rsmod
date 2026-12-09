@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.framework
 
 import org.rsmod.api.type.refs.dbrow.DbRowReferences
+import org.rsmod.content.quests.cabinfever.CabinFever.Companion.CABIN_FEVER
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
@@ -166,6 +167,7 @@ public object BuiltQuests {
             BIG_CHOMPY,
             BIRDS_AND_WASPS,
             BLACK_KNIGHTS_FORTRESS,
+            CABIN_FEVER,
             CHILDREN_OF_THE_SUN,
             CLIENT_OF_KOUREND,
             CLOCK_TOWER,
