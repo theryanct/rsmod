@@ -1,34 +1,27 @@
 package org.rsmod.content.quests.playthrough
 
-import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.map.CoordGrid
-import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Lunar Diplomacy's race trial (LunarRaceTrial, bound through [LunarHooks] by a test script): a
- * hurdle before talking to the Ethereal Expert shows the Wiki's box; "Ok." starts the race; four
- * hurdles at a run and the far end first win it (`lunar_skill_prog` 1, back to the centre with the
- * lesson to tell). Standing still lets the Expert walk his lane to the end first: the race is lost
- * and you are back at the start line.
+ * Lunar Diplomacy's race trial (LunarRaceTrial, bound through [LunarHooks] by the dream's test
+ * script): a hurdle before talking to the Ethereal Expert shows the Wiki's box; "Ok." starts the
+ * race; four hurdles at a run and the far end first win it (`lunar_skill_prog` 1, back to the
+ * centre with the lesson to tell). Standing still lets the Expert walk his lane to the end first:
+ * the race is lost and you are back at the start line.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class LunarRaceTrialTest {
-    class RaceScript @Inject constructor(private val hooks: LunarHooks) : PluginScript() {
-        override fun ScriptContext.startup() {
-            with(hooks) { bindScenes(LD) }
-        }
-    }
-
+    // The dream's one test binding (a second PluginScript binding LunarHooks would bind it twice:
+    // the strict scope starts every PluginScript on the test classpath).
     @Test
     fun GameTestState.`jump the four hurdles and beat the Ethereal Expert to the end`() =
         runPlaythrough(
-            playthrough(LD, RaceScript::class) {
+            playthrough(LD, LunarDreamPlaythroughTest.DreamScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -67,7 +60,7 @@ class LunarRaceTrialTest {
     @Test
     fun GameTestState.`the Ethereal Expert wins if you stand still`() =
         runPlaythrough(
-            playthrough(LD, RaceScript::class) {
+            playthrough(LD, LunarDreamPlaythroughTest.DreamScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
