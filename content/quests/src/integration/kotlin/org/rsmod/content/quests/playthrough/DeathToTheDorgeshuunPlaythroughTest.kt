@@ -169,6 +169,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectNear(CRACK_SOUTH, 0)
                 standAt(CRACK_NORTH, teleport = true)
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_NORTH, radius = 1)
+                expectHeard("DIAG-NEVER") // DIAG: fail here to print recent messages (squeeze positions)
                 expectNear(CRACK_NORTH.translate(0, 1), 0)
                 hop(CRACK_NORTH.translate(0, 1), BY_GUARD_2)
                 talk("dttd_ham_guard_2", at = GUARD_2, options = listOf("Now!"))
