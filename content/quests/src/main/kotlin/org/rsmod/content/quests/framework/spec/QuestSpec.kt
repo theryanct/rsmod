@@ -35,6 +35,9 @@ public data class QuestSpec(
     val handIns: List<HandIn> = emptyList(),
     /** v5: locs/npcs the quest's code owns outside the spec (documentation; linted, not bound). */
     val external: List<External> = emptyList(),
+    /** The QuestDef's name when it differs from the Wiki page (RFD subquests: page "Recipe for
+     *  Disaster/Freeing Pirate Pete", def "Freeing Pirate Pete"). Null = [name]. */
+    val defName: String? = null,
 ) {
     public data class Requirements(
         val quests: List<String>,
@@ -174,7 +177,7 @@ public object QuestSpecs {
     /** Keys per table the loader reads; any other key there is not built yet. */
     private val BUILT_KEYS =
         mapOf(
-            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states"),
+            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks", "hook_states", "def_name"),
             "requirements" to setOf("quests", "skills", "qp", "refuse", "combat"),
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
@@ -303,6 +306,7 @@ public object QuestSpecs {
                     ),
                 handIns = handIns,
                 external = external,
+                defName = quest["def_name"] as? String,
             )
         if (spec.key != key) errors += "[quest] key '${spec.key}' does not match the file name"
         if ((spec.varp == null) == (spec.varbit == null)) errors += "[quest] needs exactly one of varp / varbit"

@@ -61,6 +61,12 @@ internal object RunecraftVarBits : VarBitReferences() {
         RunecraftData.altars.map { it.varbit }.filter { it.isNotEmpty() }.associateWith { find(it) }
 }
 
+/** Quest progress varbits the altars read (the quests module isn't a dependency). */
+internal object RunecraftQuestVarBits : VarBitReferences() {
+    /** Lunar Diplomacy (cache end state 190): the astral altar. */
+    val lunar = find("lunar_quest_main")
+}
+
 internal object RunecraftVarps : VarpReferences() {
     val runemysteries = find("runemysteries")
 

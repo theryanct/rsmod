@@ -99,6 +99,7 @@ Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
 | `dialogue` | string | wiki | the `.dialogue` file name (no extension) in the anchor's resource package (generated from the `Transcript:` page) |
 | `qh` | string | qh | Quest Helper key (`impcatcher`) |
 | `hook_states` | table | person | `hook name = [states]`: the progress values a `hook:` action can set (`complete` allowed); `"kotlin:<name>" = ["A->B", ...]` declares a transition Kotlin makes with no spec action (an `onOpNpcU` handler), or `[N]` from any state. The grader walks set_state/complete/hook transitions from 0 and fails (`missing_step`, progression) when `complete` is unreachable; an undeclared hook sets nothing. |
+| `def_name` | string | optional | The QuestDef's name when it differs from `name`/`wiki_page` (RFD subquests: page "Recipe for Disaster/Freeing Pirate Pete", def "Freeing Pirate Pete"). Used for the journal/list row and QuestDef lookups; subquest requirement links also match it. Absent = `name`. |
 | `list_row` | string | cache | only when the dbrow isn't `quest_<name letters>` |
 | `hooks` | list | person | Kotlin hook scripts this quest needs (by name) |
 
