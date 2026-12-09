@@ -218,9 +218,14 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // map; the runner has no zone-preload option). Collect-from outside a run does nothing.
                 locOp("tog_weepingwall", "Collect-from", near = WEEPING_WALL, radius = 12, expectDialogue = false)
                 standAt(JUNA_LEDGE, teleport = true)
-                locOp("tog_juna_1op", "Talk-to", near = JUNA, radius = 6, expectDialogue = true, options = listOf("Yes."))
+                // "No." first: the body changes hands (6 -> 7) and the runner's state-change relog happens
+                // outside the cave. Logging out mid-Tears ends the run (as in OSRS), so a relog inside
+                // the timed run is a harness artifact (CI on 1505bd59f); "Yes." on the second talk
+                // starts the run with no state change, so no relog fires there.
+                locOp("tog_juna_1op", "Talk-to", near = JUNA, radius = 6, expectDialogue = true, options = listOf("No."))
                 expectNotCarrying("dttd_dead_zanik")
                 expectState(DeathToTheDorgeshuun.JUNA_TEARS)
+                locOp("tog_juna_1op", "Talk-to", near = JUNA, radius = 6, expectDialogue = true, options = listOf("Yes."))
 
                 // 7 -> 8: twenty tears (every stream blue: see the class doc).
                 locOpFor(
