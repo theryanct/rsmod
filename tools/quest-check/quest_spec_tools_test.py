@@ -499,5 +499,12 @@ class W { fun s() { onLocOpLabel(locTypes, WfLocs.raft, "Board") { }; onOpLocU(W
         self.assertEqual({"log_raft", "waterfall_rock"}, SL.hook_owned_ids(src))
 
 
+class C11Apostrophe(Tmp):
+    def test_apostrophe_dropped_page(self):
+        # checker C11: cache had Transcript_Olafs_Quest.wiki for "Olaf's Quest".
+        self.touch("Transcript_Olafs_Quest.wiki")
+        self.assertIsNotNone(SL.wiki_find(os.path.join(self.dir, "wiki"), "Transcript_Olaf's_Quest", (".wiki",)))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

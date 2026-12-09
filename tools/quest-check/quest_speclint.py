@@ -280,10 +280,13 @@ def wiki_find(wiki, name, exts=(".wiki", ".md", ".json")):
                 if ext in (".wiki", ".md", ".json"):
                     idx.setdefault((wiki_key(stem), ext), os.path.join(d, f))
         _WIKI_INDEX[wiki] = idx
+    # C11: the cache has both "Olaf_s" and "Olafs" spellings: try the apostrophe-dropped form too.
+    keys = [wiki_key(name), wiki_key(name.replace("’", "").replace("'", ""))]
     for ext in exts:
-        hit = _WIKI_INDEX[wiki].get((wiki_key(name), ext))
-        if hit:
-            return hit
+        for k in keys:
+            hit = _WIKI_INDEX[wiki].get((k, ext))
+            if hit:
+                return hit
     return None
 
 
