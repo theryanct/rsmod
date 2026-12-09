@@ -9,7 +9,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.spec.QuestSpec
 import org.rsmod.content.quests.framework.spec.QuestSpecs
-import org.rsmod.game.map.CoordGrid
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
@@ -144,7 +144,7 @@ internal object SpecPlayer {
             }
             src?.kind == "drop" -> {
                 builder.kill(src.target!!, at = coords(src.at!!))
-                builder.pickUp(obj, near = coords(src.at))
+                builder.pickUp(obj, near = coords(src.at!!))
                 rows += Row("info", label, trig, "source drop:${src.target} at ${src.at}")
             }
             src?.kind == "locker" -> {
