@@ -3329,12 +3329,12 @@ npc = 'dream_birds_eye_jack_multi'
 coords = '0_32_61_51_17'
 
 # Another Slice of H.A.M.: Tegdak at the railway dig (Quest Helper 2512,5564; the infobox position
-# in the city is his post-quest form), and Zanik there while slice_zanik_at_dig is 1 (beside him;
-# the exact tile is authored).
+# in the city is his post-quest form), and Zanik there while slice_zanik_at_dig is 1 (on the tracks
+# just south of him, the tunnel's walkable column; the exact tile is authored).
 [[spawn]]
 npc = 'slice_goblin_archaeologist'
 coords = '0_39_86_16_60'
 
 [[spawn]]
 npc = 'slice_zanik_archaeology'
-coords = '0_39_86_18_61'
+coords = '0_39_86_16_58'

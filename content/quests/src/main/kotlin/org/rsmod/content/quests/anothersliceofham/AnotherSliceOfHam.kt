@@ -7,6 +7,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -18,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -64,6 +66,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
+    private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "ham") }
 
@@ -83,6 +86,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(ANOTHER_SLICE_OF_HAM) { journalStep(it) }
+        QuestRewards.register(ANOTHER_SLICE_OF_HAM) {
+            statAdvance(stats.mining, REWARD_XP * xpMods.get(player, stats.mining))
+            statAdvance(stats.prayer, REWARD_XP * xpMods.get(player, stats.prayer))
+            // The generals hand the mace over mid-quest (slice_received_mace): only if never given.
+            if (player.vars[AsohVarbits.received_mace] == 0) invAddOrDrop(objRepo, AsohObjs.ancient_mace)
+        }
         with(QuestTalk) {
             register(npcTypes, AsohNpcs.urtag, ANOTHER_SLICE_OF_HAM, wants = { state in 0 until SCRIBE }) {
                 talkUrtag(it)
@@ -158,7 +167,7 @@ constructor(
 
     private suspend fun ProtectedAccess.enterRailway() {
         if (state in TEGDAK..HAM_FIGHT) {
-            telejump(RAILWAY_ARRIVAL)
+            telejumpNear(RAILWAY_ARRIVAL)
         } else {
             // TODO(ASoH ch5): the finished station and the train after the quest.
             runQuestSection(null, dialogue, "Attempting to enter the rail station via Dorgesh-Kaan")
@@ -167,7 +176,7 @@ constructor(
 
     private fun ProtectedAccess.leaveRailway(coords: CoordGrid) {
         // Only the dig's doorway (the platform's own is chapter 5's station).
-        if (coords.x == RAILWAY_EXIT_X && coords.z == RAILWAY_EXIT_Z) telejump(CITY_ARRIVAL)
+        if (coords.x == RAILWAY_EXIT_X && coords.z == RAILWAY_EXIT_Z) telejumpNear(CITY_ARRIVAL)
     }
 
     /* The dig: Tegdak, the artefacts and the specimen table. */
@@ -374,6 +383,7 @@ constructor(
 
         public const val REQUIRED_ATTACK: Int = 15
         public const val REQUIRED_PRAYER: Int = 25
+        public const val REWARD_XP: Double = 3000.0
 
         private const val HAND_IN = "Talking to Tegdak with an artefact"
         private const val DELIVERED_NONE = "Talking to Tegdak without any artefacts and not delivering any before"
@@ -450,6 +460,7 @@ internal object AsohLocs : LocReferences() {
 internal object AsohObjs : ObjReferences() {
     val trowel = find("trowel")
     val specimen_brush = find("specimen_brush")
+    val ancient_mace = find("ancient_goblin_mace")
     val dirty_1 = find("slice_artifact_1_dirty")
     val dirty_2 = find("slice_artifact_2_dirty")
     val dirty_3 = find("slice_artifact_3_dirty")
@@ -473,4 +484,5 @@ internal object AsohVarbits : VarBitReferences() {
     val artifact_5 = find("slice_artifact_5")
     val artifact_6 = find("slice_artifact_6")
     val zanik_at_dig = find("slice_zanik_at_dig")
+    val received_mace = find("slice_received_mace")
 }

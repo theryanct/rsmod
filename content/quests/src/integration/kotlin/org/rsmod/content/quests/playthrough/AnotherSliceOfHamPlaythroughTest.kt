@@ -43,14 +43,14 @@ class AnotherSliceOfHamPlaythroughTest {
 
                 // Down to the dig.
                 locOp("slice_goblin_station_entrance", "Enter", near = STATION)
-                expectNear(AnotherSliceOfHam.RAILWAY_ARRIVAL, radius = 1, walkable = true)
+                expectNear(AnotherSliceOfHam.RAILWAY_ARRIVAL, radius = 3, walkable = true)
 
                 // 1 -> 2: Tegdak hands over the trowel and specimen brush.
                 talk("slice_goblin_archaeologist", at = TEGDAK)
                 expectState(AnotherSliceOfHam.ARTEFACTS_STAGE)
                 expectCarrying("trowel")
                 expectCarrying("specimen_brush")
-                talk("slice_zanik_archaeology", at = TEGDAK)
+                talk("slice_zanik_archaeology", at = ZANIK)
                 expectHeard("I'm having a look at the things that are being dug up here!")
 
                 // The six artefacts; a dropped one rolls back into the ground and is dug up again.
@@ -85,7 +85,7 @@ class AnotherSliceOfHamPlaythroughTest {
 
                 // Back up into the city.
                 locOp("slice_underground_wall_exit_goblin", "Enter", near = RAILWAY_EXIT)
-                expectNear(AnotherSliceOfHam.CITY_ARRIVAL, radius = 1, walkable = true)
+                expectNear(AnotherSliceOfHam.CITY_ARRIVAL, radius = 3, walkable = true)
             }
         )
 
@@ -117,6 +117,7 @@ class AnotherSliceOfHamPlaythroughTest {
         val STATION = CoordGrid(2695, 5277, 1)
         val RAILWAY_EXIT = CoordGrid(2521, 5607, 0)
         val TEGDAK = CoordGrid(2512, 5564, 0)
+        val ZANIK = CoordGrid(2512, 5562, 0)
         val TABLE = CoordGrid(2513, 5558, 0)
         val HOTSPOTS =
             listOf(
