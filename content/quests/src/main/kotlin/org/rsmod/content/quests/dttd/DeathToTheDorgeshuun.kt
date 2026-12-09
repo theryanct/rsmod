@@ -1124,8 +1124,10 @@ constructor(
 
     private fun carriesZanik(player: Player): Boolean = player.inv.objs.any { it?.id == DttdObjs.dead_zanik.id }
 
+    // The map holds the multiloc parent `tog_juna`; the interceptor sees its id, not the child's
+    // (diag 2bca29633: loc=3193, so Juna never took Zanik's body).
     private fun isJuna(loc: org.rsmod.game.loc.BoundLocInfo): Boolean =
-        loc.id == TogLocs.juna_1op.id || loc.id == TogLocs.juna_2ops.id
+        loc.id == DttdLocs.juna.id || loc.id == TogLocs.juna_1op.id || loc.id == TogLocs.juna_2ops.id
 
     /** Juna's Talk-to while Zanik's body (6) or the tears (7) are with her. */
     private inner class JunaTalk : OpInterceptors.LocOp {
@@ -1639,6 +1641,7 @@ internal object DttdLocs : LocReferences() {
     val prison_door = find("favour_prisondoor")
     /** `dttd_zanik_corpse` (3161,3245) shows this on `dttd_zanik_corpse` = 1. */
     val zanik_body = find("dttd_zanik_dead_body")
+    val juna = find("tog_juna") // Juna's multiloc parent (children tog_juna_1op/2ops)
     val empty_crate = find("dttd_machine_crate_open_with_lid")
     val parts_crates = listOf(find("dttd_machine_parts_crate_small_full"), find("dttd_machine_parts_crate_big_full"))
     val mill_trapdoor_closed = find("dttd_mill_trapdoor_closed")
