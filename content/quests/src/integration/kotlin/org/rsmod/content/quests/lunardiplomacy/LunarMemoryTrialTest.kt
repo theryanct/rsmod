@@ -4,8 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.quests.playthrough.LunarDreamPlaythroughTest
-import org.rsmod.content.quests.playthrough.miniquest
+import org.rsmod.content.quests.playthrough.LunarDreamTestScript
 import org.rsmod.content.quests.playthrough.playthrough
 import org.rsmod.content.quests.playthrough.runPlaythrough
 import org.rsmod.map.CoordGrid
@@ -14,16 +13,16 @@ import org.rsmod.map.CoordGrid
  * Lunar Diplomacy's memory trial ([LunarMemoryTrial], Wiki "Where am I?"): the north-western spring
  * onto the Ethereal Guide's island, the guide's talk, a false dream puff that drops you back to the
  * start, a diagonal jump refused, then the Wiki's path 1 across the chasm to the far edge:
- * `lunar_floor_prog` 1, back at the centre, and the memory lesson told to the Ethereal Being.
- * Reuses [LunarDreamPlaythroughTest.DreamScript]: the module's scripts all start, and a second
- * binding of the dream would claim the brazier twice.
+ * `lunar_floor_prog` 1, back at the centre, and the memory lesson told to the Ethereal Being. Runs
+ * through the real anchor (LunarDiplomacy) + LunarDreamTestScript. binding of the dream would claim
+ * the brazier twice.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class LunarMemoryTrialTest {
     @Test
     fun GameTestState.`the dream puffs cross on the remembered path`() =
         runPlaythrough(
-            playthrough(LD, LunarDreamPlaythroughTest.DreamScript::class) {
+            playthrough(LD, LunarDiplomacy::class, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -81,9 +80,9 @@ class LunarMemoryTrialTest {
         )
 
     private companion object {
-        val LD = miniquest("Lunar Diplomacy", "lunar_quest_main", 190)
+        val LD = LunarDreamTestScript.LD
         const val PUFF = "quest_lunar_dream_puff_platform_multi"
-        val WAKE = CoordGrid(2073, 3911, 0)
+        val WAKE = CoordGrid(2074, 3911, 0)
         val BEING = CoordGrid(1761, 5088, 2)
         val CENTRE_SPRING = CoordGrid(1751, 5095, 2)
         val CENTRE_SIDE = CoordGrid(1752, 5094, 2)

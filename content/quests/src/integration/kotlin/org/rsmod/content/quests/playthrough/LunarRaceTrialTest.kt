@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.map.CoordGrid
 
@@ -21,7 +22,7 @@ class LunarRaceTrialTest {
     @Test
     fun GameTestState.`jump the four hurdles and beat the Ethereal Expert to the end`() =
         runPlaythrough(
-            playthrough(LD, LunarDreamPlaythroughTest.DreamScript::class) {
+            playthrough(LD, LunarDiplomacy::class, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -75,7 +76,7 @@ class LunarRaceTrialTest {
     @Test
     fun GameTestState.`the Ethereal Expert wins if you stand still`() =
         runPlaythrough(
-            playthrough(LD, LunarDreamPlaythroughTest.DreamScript::class) {
+            playthrough(LD, LunarDiplomacy::class, LunarDreamTestScript::class) {
                 expectLoginRelocation(
                     1720..1845,
                     5050..5120,
@@ -96,8 +97,8 @@ class LunarRaceTrialTest {
         )
 
     private companion object {
-        val LD = miniquest("Lunar Diplomacy", "lunar_quest_main", 190)
-        val WAKE = CoordGrid(2073, 3911, 0)
+        val LD = LunarDreamTestScript.LD
+        val WAKE = CoordGrid(2074, 3911, 0)
         val ISLAND = CoordGrid(1786, 5080, 2)
         val EXPERT = CoordGrid(1787, 5079, 2)
         val START = CoordGrid(1785, 5080, 2)

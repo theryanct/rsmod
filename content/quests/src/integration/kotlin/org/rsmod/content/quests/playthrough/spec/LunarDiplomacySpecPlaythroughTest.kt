@@ -70,6 +70,7 @@ class LunarDiplomacySpecPlaythroughTest {
             setLevel("smithing", 99)
             setLevel("defence", 99) // the Lunar gear's wear levels
             setLevel("magic", 99)
+            setLevel("agility", 99) // the dream race: hurdles never fail at 99 (LunarRaceTrial)
 
             // Start: lunar_fremennik_pirate (Quick guide step 1).
             talk(
@@ -373,10 +374,14 @@ class LunarDiplomacySpecPlaythroughTest {
             expectVarbit("lunar_spoken_centre", 0)
             clearPins()
 
-            // GAP: Memory/Race trials pending (world)
-            setVarbit("lunar_floor_prog", 1)
-            // GAP: Memory/Race trials pending (world)
-            setVarbit("lunar_skill_prog", 1)
+            // LunarMemoryTrialTest's path (world): the dream puffs on the Wiki's path 1.
+            memoryTrial()
+            talk(BEING, at = BEING_AT, scripted = true)
+            expectVarbit("lunar_spoken_centre", 0)
+
+            // LunarRaceTrialTest's hurdles (world). The last lesson runs on into the final
+            // challenge (175).
+            raceTrial()
 
             // All six: the Being offers the final challenge (175); Me (LunarMePlaythroughTest).
             talk(BEING, at = BEING_AT, options = listOf("Of course. I'm ready."), scripted = true)
@@ -395,13 +400,70 @@ class LunarDiplomacySpecPlaythroughTest {
             expectNear(WAKE, radius = 2, walkable = true)
 
             // 180: report to the Oneiromancer.
-            // GAP: [[talk]] lunar_oneiromancer's `when = ["started"]` rule ("Oneiromancer random
-            // replacement lines") sits before the state=180 -> complete rule; rules are
-            // first-match, so this talk plays the replacement lines and never completes.
             talk(ONEIROMANCER, at = spec.npcAt(ONEIROMANCER))
             expectComplete()
             expectCarrying("lunar_seal_of_passage")
         }
+
+    /** World's LunarMemoryTrialTest: path 1 pinned (the floor's random columns), then across. */
+    private fun PlaythroughBuilder.memoryTrial() {
+        standAt(MEM_CENTRE_SIDE, teleport = true)
+        locOp("quest_lunar_spring_jump_multi", "Step-on", near = MEM_CENTRE_SPRING, radius = 1)
+        expectNear(MEM_ISLAND, radius = 2)
+        talk("lunar_moon_dream_jumping_game_man", at = MEM_GUIDE)
+        setVarbit("lunar_floor_col_a", 59)
+        setVarbit("lunar_floor_col_b", 42)
+        setVarbit("lunar_floor_col_c", 46)
+        setVarbit("lunar_floor_col_d", 224)
+        var at = puff(0, 0)
+        jumpPuff(at, from = MEM_RIM)
+        for ((col, row) in MEM_PATH_1) {
+            val next = puff(col, row)
+            jumpPuff(next, from = at)
+            at = next
+        }
+        locOp(
+            "quest_lunar_jumpgame_edge_dummy",
+            "Jump-to",
+            near = CoordGrid(1740, 5083, 2),
+            radius = 1,
+            from = at,
+            expectDialogue = true,
+        )
+        expectVarbit("lunar_floor_prog", 1)
+    }
+
+    private fun PlaythroughBuilder.jumpPuff(to: CoordGrid, from: CoordGrid) {
+        locOp(
+            "quest_lunar_dream_puff_platform_multi",
+            "Jump-to",
+            near = to,
+            radius = 1,
+            from = from,
+        )
+        expectNear(to, radius = 0)
+    }
+
+    private fun puff(col: Int, row: Int): CoordGrid = CoordGrid(1731 + 3 * col, 5106 - 3 * row, 2)
+
+    /** World's LunarRaceTrialTest: Agility 99 (the hurdles never fail), run on, four hurdles. */
+    private fun PlaythroughBuilder.raceTrial() {
+        setVarp("option_run", 1)
+        standAt(RACE_ISLAND, teleport = true)
+        talk("lunar_moon_dream_power_game_man", options = listOf("Ok."), at = RACE_EXPERT)
+        idle(6)
+        for ((hurdle, south) in RACE_HURDLES) {
+            locOp("lunar_dream_hurdles", "Jump-over", near = hurdle, radius = 1, from = south)
+            expectNear(south.translateZ(2), radius = 0)
+        }
+        standAt(RACE_FINISH)
+        idle(2)
+        for (side in listOf("chat_right", "chat_left", "chat_left", "chat_right", "chat_left")) {
+            pauseButton("$side:continue", -1)
+        }
+        expectVarbit("lunar_skill_prog", 1)
+        expectNear(CoordGrid(1769, 5088, 2), radius = 1)
+    }
 
     /** The lit emerald lantern on a jinx symbol: "Rub away!" (Quest Helper's symbol steps). */
     private fun PlaythroughBuilder.rubOut(loc: String, at: CoordGrid) {
@@ -573,6 +635,38 @@ class LunarDiplomacySpecPlaythroughTest {
     }
 
     private companion object {
+        val MEM_CENTRE_SPRING = CoordGrid(1751, 5095, 2)
+        val MEM_CENTRE_SIDE = CoordGrid(1752, 5094, 2)
+        val MEM_ISLAND = CoordGrid(1735, 5113, 2)
+        val MEM_GUIDE = CoordGrid(1734, 5111, 2)
+        val MEM_RIM = CoordGrid(1731, 5109, 2)
+        val MEM_PATH_1 =
+            listOf(
+                0 to 1,
+                1 to 1,
+                2 to 1,
+                2 to 2,
+                2 to 3,
+                1 to 3,
+                0 to 3,
+                0 to 4,
+                0 to 5,
+                1 to 5,
+                2 to 5,
+                3 to 5,
+                3 to 6,
+                3 to 7,
+            )
+        val RACE_ISLAND = CoordGrid(1786, 5080, 2)
+        val RACE_EXPERT = CoordGrid(1787, 5079, 2)
+        val RACE_FINISH = CoordGrid(1787, 5106, 2)
+        val RACE_HURDLES =
+            listOf(
+                CoordGrid(1786, 5085, 2) to CoordGrid(1787, 5084, 2),
+                CoordGrid(1784, 5091, 2) to CoordGrid(1785, 5090, 2),
+                CoordGrid(1786, 5096, 2) to CoordGrid(1787, 5095, 2),
+                CoordGrid(1784, 5101, 2) to CoordGrid(1785, 5100, 2),
+            )
         const val CAPTAIN = "lunar_pirate_captain_1op"
         const val NAVIGATOR = "lunar_pirate_navigator"
         const val CABIN_BOY = "lunar_pirate_cabin_boy_base_config"
