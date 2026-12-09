@@ -288,7 +288,7 @@ constructor(
         telejump(LUNAR_WAKE)
     }
 
-    /** A trial left half-done starts again (Wiki: the logging race, the number sequences). */
+    /** A trial left half-done starts again (the logging race; a half-answered number sequence; done counts are kept). */
     internal fun ProtectedAccess.resetTrialsInProgress() {
         for (part in parts.values) with(part) { reset() }
     }
