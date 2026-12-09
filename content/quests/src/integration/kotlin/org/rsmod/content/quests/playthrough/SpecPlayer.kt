@@ -113,10 +113,12 @@ internal object SpecPlayer {
                 }
                 is SpecPlan.Trigger.Interact ->
                     when {
-                        t.npc != null && t.op != null -> builder.npcOp(t.npc, t.op)
+                        t.npc != null && t.op != null ->
+                            builder.npcOp(t.npc, t.op, options = t.option?.let { o -> t.section?.let { optionPath(dialogue, it, o) } ?: listOf(o) }.orEmpty())
                         // A loc with no tile: the nearest real one around the player (the edge before left them there).
                         t.loc != null && (t.op != null || t.use.isNotEmpty()) -> {
-                            if (t.op != null) builder.locNearPlayer(t.loc, op = t.op) else builder.locNearPlayer(t.loc, use = t.use.first())
+                            val opts = t.option?.let { o -> t.section?.let { optionPath(dialogue, it, o) } ?: listOf(o) }.orEmpty()
+                            if (t.op != null) builder.locNearPlayer(t.loc, op = t.op, options = opts) else builder.locNearPlayer(t.loc, use = t.use.first(), options = opts)
                             rows += Row("info", label, t.desc, "located near the player (no tile in the spec)")
                         }
                         else -> {

@@ -538,7 +538,7 @@ sealed class PlaythroughStep {
      * SpecPlayer: [op] on (or [use] an item on) the nearest real [loc] within [radius] tiles of
      * the player, for spec interacts with no tile (the previous edge left the player nearby).
      */
-    class LocNearPlayer(val loc: String, val op: String?, val use: String?, val radius: Int) : PlaythroughStep() {
+    class LocNearPlayer(val loc: String, val op: String?, val use: String?, val radius: Int, val options: List<String> = emptyList()) : PlaythroughStep() {
         override val desc: String
             get() = (if (use != null) "use $use on" else "$op") + " the nearest $loc (within $radius)"
     }
@@ -1089,9 +1089,9 @@ class PlaythroughBuilder {
     }
 
     /** [op] on / [use] on the nearest real [loc] around the player (see [PlaythroughStep.LocNearPlayer]). */
-    fun locNearPlayer(loc: String, op: String? = null, use: String? = null, radius: Int = 32) {
+    fun locNearPlayer(loc: String, op: String? = null, use: String? = null, radius: Int = 32, options: List<String> = emptyList()) {
         require((op == null) != (use == null)) { "locNearPlayer needs exactly one of op / use" }
-        steps += PlaythroughStep.LocNearPlayer(loc, op, use, radius)
+        steps += PlaythroughStep.LocNearPlayer(loc, op, use, radius, options)
     }
 
     /** Trade with [npc] at [at] and buy [count] x [obj] (a real shop, real coins). */

@@ -864,7 +864,12 @@ class PlaythroughRunner(
                 ?: fail("${step.loc} is not within ${step.radius} tiles of the player at $here: give the spec interact a tile")
         log("step $stepIndex SPECLOCATE", "${step.loc} at ${found.coords}")
         val b = PlaythroughBuilder()
-        if (step.use != null) b.useOnLoc(step.use, step.loc, near = found.coords, radius = 1) else b.locOp(step.loc, step.op!!, near = found.coords, radius = 1)
+        val dialogue = step.options.isNotEmpty()
+        if (step.use != null) {
+            b.useOnLoc(step.use, step.loc, near = found.coords, radius = 1, options = step.options, expectDialogue = dialogue)
+        } else {
+            b.locOp(step.loc, step.op!!, near = found.coords, radius = 1, options = step.options, expectDialogue = dialogue)
+        }
         for (s in b.steps) execute(s)
     }
 
