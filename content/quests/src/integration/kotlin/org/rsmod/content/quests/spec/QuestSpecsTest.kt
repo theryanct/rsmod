@@ -33,7 +33,14 @@ class QuestSpecsTest {
                 continue
             }
             val lines = dialogue.readLines().map { it.split('\t') }
-            val sections = lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }.toSet()
+            // As QuestDialogue.parse names them: repeated headings become "Title (2)", "Title (3)", ...
+            val sections = HashSet<String>()
+            for (title in lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }) {
+                var name = title
+                var copy = 2
+                while (name in sections) name = "$title (${copy++})"
+                sections += name
+            }
             val conds = lines.filter { it.getOrNull(1) == "cond" }.mapNotNull { it.getOrNull(2) }.toSet()
             val options = lines.filter { it.getOrNull(1) == "option" }.mapNotNull { it.getOrNull(2) }.toSet()
             val ruleLists = spec.talks.map { it.rules } + spec.interacts.map { it.rules }
@@ -104,6 +111,30 @@ class QuestSpecsTest {
             section = "Talking to Wizard Mizgog"
             """.trimIndent()
         assertEquals(2, QuestSpecs.parseText("x", spec).complete)
+    }
+
+    @Test
+    fun `quest def_name loads`() {
+        // RFD subquests (checker 12-09): Wiki page and QuestDef name differ.
+        val spec =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "Recipe for Disaster/Freeing Pirate Pete"
+            def_name = "Freeing Pirate Pete"
+            wiki_page = "Recipe for Disaster/Freeing Pirate Pete"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            section = "Talking to Wizard Mizgog"
+            """.trimIndent()
+        assertEquals("Freeing Pirate Pete", QuestSpecs.parseText("x", spec).defName)
     }
 
     @Test

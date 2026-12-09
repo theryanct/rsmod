@@ -415,7 +415,7 @@ constructor(
         startDialogue {
             val chosen = pickLampStat() ?: return@startDialogue
             val access = access
-            access.statAdvance(chosen, LAMP_XP, rate = 1.0, globalRate = 1.0)
+            access.statAdvance(chosen, LAMP_XP) // rated like any xp (Ryan 12-09)
             mesbox(lampLine(chosen))
             if (access.player.vars[ContactVarBits.used_reward_lamp] == 0) {
                 VarPlayerIntMapSetter.set(access.player, ContactVarBits.used_reward_lamp, 1)

@@ -419,7 +419,8 @@ sealed class PlaythroughStep {
      * Kills the live [npc] the quest itself spawned within [radius] of [near] (a personal clone,
      * not a fresh test spawn) with one big hit. With [credit] false nobody is credited, so it dies
      * without an `NpcKilledEvent` (as an unkilled despawn would end it). [mes], when set, must be
-     * sent as a game message by the time it's gone.
+     * sent as a game message by the time it's gone. Any dialogue the death opens (DM's "Defeating
+     * the Illusive") is then driven to idle, answering menus with [options], as [NpcKilled] does.
      */
     class KillSpawned(
         val npc: String,
@@ -427,6 +428,7 @@ sealed class PlaythroughStep {
         val radius: Int,
         val credit: Boolean,
         val mes: String?,
+        val options: List<String> = emptyList(),
     ) : PlaythroughStep() {
         override val desc: String
             get() = "kill the spawned $npc" + if (credit) "" else " (no credit)"
@@ -974,8 +976,9 @@ class PlaythroughBuilder {
         radius: Int = 8,
         credit: Boolean = true,
         mes: String? = null,
+        options: List<String> = emptyList(),
     ) {
-        steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes)
+        steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes, options)
     }
 
     /** Stages [npc]'s real world spawn nearest [at], for scripts that look for npcs nearby. */
