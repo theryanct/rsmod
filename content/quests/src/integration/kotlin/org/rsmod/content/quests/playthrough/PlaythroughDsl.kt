@@ -513,6 +513,17 @@ sealed class PlaythroughStep {
      * quest's temp npcs around the player (fight opponents, followers) are despawned. Later steps
      * must then resume the way a player would (talk to the quest npc again, re-enter, ...).
      */
+    /**
+     * Start ([on]) / end of a timed run (Tears of Guthix, a minigame round) where OSRS ends the
+     * run on logout: the runner's auto-relog and auto-mid-relog are paused in between (logged
+     * with [reason]). Declared relogs ([RelogHere], [Relog]) still run. See
+     * [PlaythroughBuilder.timedRun].
+     */
+    class TimedRun(val on: Boolean, val reason: String) : PlaythroughStep() {
+        override val desc: String
+            get() = if (on) "timed run start ($reason): no auto-relog" else "timed run end ($reason)"
+    }
+
     class RelogHere(val restart: Boolean) : PlaythroughStep() {
         override val desc: String
             get() = if (restart) "relog here (server restart)" else "relog here"
@@ -1016,6 +1027,16 @@ class PlaythroughBuilder {
      */
     fun relogHere(restart: Boolean = true) {
         steps += PlaythroughStep.RelogHere(restart)
+    }
+
+    /**
+     * The steps in [block] are a timed run that a logout ends in OSRS (Tears of Guthix's cave, a
+     * minigame round): no auto-relog / auto-mid-relog inside it. [reason] is logged.
+     */
+    fun timedRun(reason: String, block: PlaythroughBuilder.() -> Unit) {
+        steps += PlaythroughStep.TimedRun(true, reason)
+        block()
+        steps += PlaythroughStep.TimedRun(false, reason)
     }
 
     /** [op] on the closest quest-spawned [npc], standing at its tile + ([dx], [dz]) first. */

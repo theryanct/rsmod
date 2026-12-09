@@ -873,8 +873,15 @@ class PlaythroughRunner(
         step !is PlaythroughStep.Relog && step !is PlaythroughStep.RelogHere &&
             step !is PlaythroughStep.WalkTalk && step !is PlaythroughStep.Probe && step.isAction()
 
+    /** Inside [PlaythroughStep.TimedRun] (its reason), no auto-relogs. */
+    private var timedRun: String? = null
+
     private fun autoRelog(state: Int, step: PlaythroughStep) {
         if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        timedRun?.let {
+            log("step $stepIndex auto-relog", "skipped at state $state (timed run: $it)")
+            return
+        }
         // A state change that starts a sequence (a fight's TempSpawn, a follower) is the mid-relog
         // check's: it relogs AND redoes the step when the logout cleared the npc, as a player would
         // (What Lies Below's "Bring it on!" at 115). A plain relog here would leave the run without it.
@@ -925,6 +932,7 @@ class PlaythroughRunner(
      */
     private fun autoMidRelog(step: PlaythroughStep) {
         if (!MID_RELOG || quest.name in midRelogBaseline) return
+        if (timedRun != null) return
         // The interruption / tolerant modes replay steps themselves: one disruption at a time.
         if (PlaythroughMode.interrupt || PlaythroughMode.swallowFailures) return
         val fresh = questTempNpcs().filter { it !in midRelogged }
@@ -1237,6 +1245,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectHeard,
             is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
+            is PlaythroughStep.TimedRun,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
         }
@@ -1304,6 +1313,10 @@ class PlaythroughRunner(
             is PlaythroughStep.PauseButton -> pauseButton(step)
             is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
+            is PlaythroughStep.TimedRun -> {
+                timedRun = if (step.on) step.reason else null
+                log("step $stepIndex", step.desc)
+            }
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
             is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
             is PlaythroughStep.ClearPins -> scope.random.clearQueued()
