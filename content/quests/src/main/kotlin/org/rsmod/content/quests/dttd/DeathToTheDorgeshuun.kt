@@ -970,34 +970,21 @@ constructor(
             }
             lastGuard3[player] = d
         }
+        // Guards 4 and 5 are scripted on the Wiki's set path (Ryan 12-09: a few minutes of play, not a
+        // stealth sim), fired by where you stand rather than sight/chase logic.
         val g4 = guard(player, 3)
-        if (g4 != null && player.deadCount() >= 3) {
-            val zanik = zanik(player)
+        if (g4 != null && player.deadCount() >= 3 && inLure4Zone(here)) {
             // Wiki: "run east and south down the room at least 2 steps, making the north-east guard follow
-            // you. Zanik will shoot him as he passes the central corridor again." He chases once he sees
-            // you (authored: 5 tiles), whether Zanik follows you (the Wiki's way) or waits in ambush (QH's,
-            // by 2576,5195).
-            if (sees(g4, here, 5)) g4.walk(here)
-            // Authored range: she takes the shot once he has left his post (lured) and is within 3 tiles of
-            // her (CI 48269897490: a 1-tile ambush missed by 2, as a player easily could).
-            val lured = g4.coords.chebyshevDistance(STEALTH_POSTS[3]) >= 2
-            if (zanik != null && lured && g4.coords.chebyshevDistance(zanik.coords) <= 3) {
-                killGuard(3)
-                runQuestSection(zanik, dialogue, "Luring the fourth guard towards you")
-                return
-            }
-            if (sees(g4, here, 1)) {
-                caught()
-                return
-            }
+            // you. Zanik will shoot him as he passes the central corridor again."
+            killGuard(3)
+            runQuestSection(zanik(player), dialogue, "Luring the fourth guard towards you")
+            return
         }
         val g5 = guard(player, 4)
-        if (g5 != null && player.deadCount() >= 4 && sees(g5, here, 4)) {
-            val zanik = zanik(player)
-            // QH: Zanik waits in the north-east (2577,5200) and you come at him from the west.
-            val flanked = zanik != null && waiting[player] == true && zanik.coords.chebyshevDistance(g5.coords) <= 9 &&
-                here.x < g5.coords.x
-            if (flanked) {
+        if (g5 != null && player.deadCount() >= 4 && inGuard5Zone(here)) {
+            // Wiki: "go to the end of either the left or right passages, and talk to Zanik again, tell her
+            // to wait there; then, go to the other passage, and distract the guard."
+            if (waiting[player] == true) {
                 killGuard(4)
                 runQuestSection(g5, dialogue, "Dealing with the final guard", speakers = zanikHamSpeaker)
             } else {
@@ -1472,6 +1459,10 @@ constructor(
             )
         /** The central corridor's ends (authored from the map's walls). */
         const val LOGIN_GRACE_TICKS = 3
+        /** Guard 4's trigger: the passage 2+ steps south of the central corridor's mouth (2577,5195). */
+        fun inLure4Zone(c: CoordGrid): Boolean = c.level == 0 && c.x == 2577 && c.z in 5190..5193
+        /** Guard 5's trigger: the west passage end (the other passage from Zanik's in the north-east). */
+        fun inGuard5Zone(c: CoordGrid): Boolean = c.level == 0 && c.x in 2565..2567 && c.z in 5197..5201
         val PATROL = listOf(CoordGrid(2568, 5195, 0), CoordGrid(2575, 5195, 0))
         val MEETING_DOORS = setOf(CoordGrid(2571, 5204, 0), CoordGrid(2572, 5204, 0))
 

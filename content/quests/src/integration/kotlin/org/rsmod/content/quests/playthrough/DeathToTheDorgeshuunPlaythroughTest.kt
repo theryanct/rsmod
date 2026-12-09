@@ -191,12 +191,10 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectState(DeathToTheDorgeshuun.STOREROOM)
                 expectVarbit("dttd_guard_2_dead", 1)
                 expectNpc("dttd_zanik_follower_ham", near = CORRIDOR_STOP, radius = 1) // next to you
-                standAt(LURE_4_A) // walked: Zanik follows
-                standAt(LURE_4_B, expectDialogue = true)
+                standAt(LURE_4_A, expectDialogue = true) // walked, 2 south of the corridor mouth: Zanik shoots him
                 expectVarbit("dttd_guard_4_dead", 1)
-                npcOpFrom("dttd_zanik_follower_ham", "Talk-to", dx = 1, dz = 0, options = listOf("Okay."), expectDialogue = true)
                 // The final guard: Zanik waits in the north-east, you come at him from the west.
-                hop(LURE_4_B, NE_SPOT)
+                hop(LURE_4_A, NE_SPOT)
                 idle(2)
                 npcOpFrom("dttd_zanik_follower_ham", "Talk-to", dx = 1, dz = 0, options = listOf("Wait here."), expectDialogue = true)
                 hop(NE_SPOT, CORRIDOR_EAST)
@@ -332,7 +330,6 @@ class DeathToTheDorgeshuunPlaythroughTest {
         val GUARD_2 = CoordGrid(2566, 5192, 0)
         val CORRIDOR_STOP = CoordGrid(2571, 5195, 0) // 7 from guard 4: just out of his sight
         val LURE_4_A = CoordGrid(2577, 5193, 0)
-        val LURE_4_B = CoordGrid(2577, 5191, 0)
         val NE_SPOT = CoordGrid(2577, 5200, 0)
         val CORRIDOR_EAST = CoordGrid(2577, 5195, 0)
         val CORRIDOR_WEST = CoordGrid(2566, 5195, 0)
