@@ -10,6 +10,7 @@ import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.content.skills.runecraft.EssenceMine
 import org.rsmod.content.skills.runecraft.Runecraft
+import org.rsmod.content.minigames.templetrekking.TempleTrekkingScript
 import org.rsmod.content.minigames.troublebrewing.TroubleBrewingScript
 import org.rsmod.map.CoordGrid
 
@@ -90,7 +91,19 @@ class QuestUnlockRefusalTest {
             }
         )
 
+    /** TempleTrekkingScript.trek(): a companion's Escort needs In Aid of the Myreque. */
+    @Test
+    fun GameTestState.`temple trekking escort refuses before in aid of the myreque`() =
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class, TempleTrekkingScript::class) {
+                npcOp("templetrek_oldman_hard", "Escort", at = ROLAYNE)
+                expectMessage("You need to complete In Aid of the Myreque to take part in Temple Trekking.")
+            }
+        )
+
     private companion object {
+        /** temple-trekking npcs.toml (0_54_50_23_37), Canifis. */
+        val ROLAYNE = CoordGrid(3479, 3237, 0)
         /** world-spawns npcs_members_resolved.toml (Wiki map pin 3812,3021). */
         val HONEST_JIMMY = CoordGrid(3812, 3021, 0)
         /** Aubury's rune shop, Varrock (Wiki). */

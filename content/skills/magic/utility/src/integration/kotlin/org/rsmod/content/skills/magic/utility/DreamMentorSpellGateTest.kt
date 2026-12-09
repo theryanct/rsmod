@@ -54,6 +54,7 @@ class DreamMentorSpellGateTest {
         player.inv[0] = InvObj(bucket)
         cast(humidify)
         assertEquals(1, player.inv.count(bucket)) { "Humidify filled a bucket before Dream Mentor" }
+        assertMessageSent("You need to complete Dream Mentor to cast this spell.")
         VarPlayerIntMapSetter.set(player, DreamMentorGateVarBits.dream_prog, DreamMentorSpellGate.COMPLETE)
         cast(humidify)
         assertEquals(0, player.inv.count(bucket)) { "Humidify still refused after Dream Mentor" }
