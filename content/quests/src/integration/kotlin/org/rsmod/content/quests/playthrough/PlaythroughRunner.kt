@@ -1234,6 +1234,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectHeard,
             is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
+            is PlaythroughStep.Snapshot,
             is PlaythroughStep.ExpectLevel -> false
             else -> true
         }
@@ -1263,6 +1264,26 @@ class PlaythroughRunner(
     private fun execute(step: PlaythroughStep) {
         when (step) {
             is PlaythroughStep.Give -> give(step)
+            is PlaythroughStep.GrantIfMissing -> {
+                val type = objType(step.obj)
+                val held = player.inv.count(type) + player.worn.count(type)
+                if (held < step.count) {
+                    give(PlaythroughStep.Give(step.obj, step.count - held))
+                    log("step $stepIndex SPECGRANT", "${step.obj} x${step.count - held}: ${step.why}")
+                }
+            }
+            is PlaythroughStep.Snapshot -> {
+                val values = LinkedHashMap<String, Double>()
+                for (stat in step.stats) {
+                    val type = deps.statTypes.types[PlaythroughNames.stat(stat)] ?: fail("no stat type '$stat'")
+                    values["xp:$stat"] = player.statMap.getXP(type).toDouble()
+                }
+                for (obj in step.objs) {
+                    val type = objType(obj)
+                    values["obj:$obj"] = (player.inv.count(type) + player.worn.count(type)).toDouble()
+                }
+                PlaythroughMode.snapshots[step.label] = values
+            }
             is PlaythroughStep.PickUp -> pickUp(step)
             is PlaythroughStep.NpcOp -> npcOp(step)
             is PlaythroughStep.Interrupt -> interrupt(step)

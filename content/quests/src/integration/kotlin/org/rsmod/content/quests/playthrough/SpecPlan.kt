@@ -50,11 +50,14 @@ internal object SpecPlan {
     }
 
     /** Item predicates in [guards] the player must satisfy (carries_all:<set> / carries:<obj> ...). */
-    fun itemNeeds(guards: List<String>, items: Map<String, List<String>>): List<String> =
+    fun itemNeeds(guards: List<String>, items: Map<String, List<String>>, handIns: List<QuestSpec.HandIn> = emptyList()): List<String> =
         guards.flatMap { g ->
             val e = g.trim()
             when {
                 e.startsWith("!") -> emptyList()
+                // v5: the item being handed (inside a hand-in section) / every item a hand-in list takes.
+                e.startsWith("handing:") -> listOf(e.substringAfter(':'))
+                e.startsWith("can_hand_in:") -> handIns.firstOrNull { it.key == e.substringAfter(':') }?.items?.map { it.obj }.orEmpty()
                 e.startsWith("carries_all:") -> items[e.substringAfter(':')] ?: listOf(e.substringAfter(':'))
                 e.startsWith("carries_any:") -> listOfNotNull((items[e.substringAfter(':')] ?: listOf(e.substringAfter(':'))).firstOrNull())
                 e.startsWith("carries:") -> listOf(e.substringAfter(':').substringBefore(' '))
@@ -70,6 +73,9 @@ internal object SpecPlan {
                     a.startsWith("set_state:") ->
                         listOfNotNull(stateValue(a.removePrefix("set_state:").trim(), spec.complete)?.let { it to null })
                     a == "complete" -> listOf(spec.complete to null)
+                    // v5: hand_in:<key> runs that list's then (when every item is marked).
+                    a.startsWith("hand_in:") ->
+                        spec.handIns.firstOrNull { it.key == a.removePrefix("hand_in:") }?.let { targets(it.then) }.orEmpty()
                     a.startsWith("hook:") -> {
                         val name = a.removePrefix("hook:")
                         spec.hookStates[name].orEmpty().mapNotNull { v -> stateValue(v, spec.complete)?.let { it to name } }

@@ -968,6 +968,28 @@ def lint_spec(path, repo, wiki, ctx):
                 sections_used.append((h[k], f"{w}.{k}"))
         for a in strs(h.get("then")):
             action(a, f"{w}.then")
+    # v5 (extension 12-09) [item_sources]: obj -> "shop:<npc>" | "drop:<npc>@x,z,l" | "spawn:x,z,l" | "locker:<loc>[/<op>]@x,z,l"
+    # (SpecPlayer walks it; same grammar as QuestSpec.ItemSource.parse).
+    for obj, src in (data.get("item_sources", {}) or {}).items():
+        w = f"item_sources.{obj}"
+        sym("obj", obj, w)
+        m = re.match(r"^(shop|drop|spawn|locker):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$", str(src).strip())
+        if not m:
+            L.err("item_source", w, f"bad source '{src}' (shop:<npc> | drop:<npc>@x,z,l | spawn:x,z,l | locker:<loc>[/<op>]@x,z,l)")
+            continue
+        kind, target, op, at = m.group(1), m.group(2), m.group(3), m.group(4)
+        if kind == "shop" and (not target or at or op):
+            L.err("item_source", w, f"'{src}' needs shop:<npc>")
+        elif kind == "drop" and (not target or not at or op):
+            L.err("item_source", w, f"'{src}' needs drop:<npc>@x,z,level")
+        elif kind == "spawn" and (not re.match(r"^-?\d+,-?\d+,\d+$", target) or op):
+            L.err("item_source", w, f"'{src}' needs spawn:x,z,level")
+        elif kind == "locker" and (not target or not at):
+            L.err("item_source", w, f"'{src}' needs locker:<loc>[/<op>]@x,z,level")
+        if kind in ("shop", "drop") and target:
+            sym("npc", target, w)
+        elif kind == "locker" and target:
+            sym("loc", target, w)
     for i, e in enumerate(data.get("external", []) or []):
         w = f"external[{i}]"
         if ("loc" in e) == ("npc" in e):
