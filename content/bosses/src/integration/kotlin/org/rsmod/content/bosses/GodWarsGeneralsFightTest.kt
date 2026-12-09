@@ -140,8 +140,15 @@ class GodWarsGeneralsFightTest {
             val boss = setUp(KREE, protectMelee = false)
             GodWarsFight.forceTargeted = false
             boss.opPlayer2(player, deps.ai)
-            advanceUntil({ NpcAttackChoosers.meleeReach(boss, player) }, timeoutTicks = HIT_TICKS) {
-                "he never flew in: ${state(boss)}"
+            // Diag (nightly 48187659271: he stayed on his spawn with apRange 1): per tick.
+            val trace = mutableListOf<String>()
+            advanceUntil({
+                trace += "${boss.mode}@${boss.coords.x},${boss.coords.z}/ap${boss.interaction?.apRange}/moved${boss.hasMovedThisCycle}"
+                NpcAttackChoosers.meleeReach(boss, player)
+            }, timeoutTicks = HIT_TICKS) {
+                "he never flew in: ${state(boss)}; move=${boss.type.moveRestrict} walk=${boss.type.blockWalk} " +
+                    "maxRange=${boss.type.maxRange} wander=${boss.type.wanderRange} chase=${boss.visType.giveChase} " +
+                    "visRange=${boss.visType.attackRange} route=${boss.routeRequest} trace=${trace.distinct()} first=${trace.take(5)}"
             }
             check(GodWarsFight.roomHits == 0) { "a tornado while nobody attacked him: ${state(boss)}" }
         }
