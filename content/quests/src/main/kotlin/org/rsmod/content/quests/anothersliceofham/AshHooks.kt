@@ -46,7 +46,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *     }
  * }
  * ```
- * The spec calls `hook:ham_bush` after the generals' first talk (stage 5) and `hook:swamp_sneak`
+ * The spec calls `hook:ham_bush` after the generals' first talk (stage 5, and again at stage 6 to
+ * re-enter after leaving the village) and `hook:swamp_sneak`
  * from the base ladder in the swamp caves (stage 9). Everything inside the Wiki's three instances
  * is here: they run on their static template regions (Quest Helper zones), per player.
  *
@@ -406,6 +407,10 @@ constructor(
         telejump(SHOWDOWN_START)
         if (state() != SIGMUND_STAGE) return
         runQuestSection(null, dialogue, "Climbing down to the railway", speakers = speakers)
+        spawnSigmund()
+    }
+
+    private fun ProtectedAccess.spawnSigmund() {
         val sigmund = spawns.spawn(player, SIGMUND_KEY, AshNpcs.sigmund_showdown, SIGMUND_POST, LIFETIME, attack = true, onKilled = { sigmundBeaten(it) })
         sigmundPrayer.remove(sigmund)
         maceStripped.remove(sigmund)
@@ -461,6 +466,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.untieZanik() {
+        if (state() == SIGMUND_STAGE && spawns.active(player, SIGMUND_KEY) == null) {
+            // A relog or restart dropped the fight: Sigmund is back where he stood.
+            spawnSigmund()
+        }
         val sigmund = spawns.active(player, SIGMUND_KEY)
         if (state() == SIGMUND_STAGE && sigmund != null) {
             runQuestSection(sigmund, dialogue, "Attempting to untie Zanik during the fight", speakers = speakers)
