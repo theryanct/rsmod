@@ -4397,6 +4397,9 @@ examine = 'A young assistant necromancer.'
 [[config]]
 npc = 'roving_mossgiant'
 examine = 'Bigger than your average moss giant.'
+attack_anim = 4658
+defend_anim = 4657
+death_anim = 4659
 
 [[config]]
 npc = 'roving_golrie'

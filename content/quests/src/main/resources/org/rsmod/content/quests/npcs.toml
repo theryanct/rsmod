@@ -3301,3 +3301,17 @@ coords = '0_54_50_58_40'
 [[spawn]]
 npc = 'myq5_veliaf_child'
 coords = '0_54_150_38_28'
+
+# Roving Elves: Eluned beside each of Islwyn's two camps (Isafdar; Wiki: she travels with him).
+[[spawn]]
+npc = 'roving_female_woodelf'
+coords = '0_34_49_31_22'
+
+[[spawn]]
+npc = 'roving_female_woodelf'
+coords = '0_35_49_52_11'
+
+# Roving Elves: a Moss Guardian in Glarial's tomb (Quest Helper 2515,9844; it holds the seed).
+[[spawn]]
+npc = 'roving_mossgiant'
+coords = '0_39_153_19_52'
