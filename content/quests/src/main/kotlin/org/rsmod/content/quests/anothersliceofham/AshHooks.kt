@@ -102,11 +102,11 @@ constructor(
 
     private enum class Phase { ENTERED, FIRST_PAIR, THIRD, LAST, DONE }
 
-    private val sneaks = HashMap<Player, Sneak>()
-    private val bushWarned = HashSet<Player>()
+    private val sneaks = HashMap<Player, Sneak>() // transient: a relog mid-sneak restarts it (the ladder sends you back to the swamp)
+    private val bushWarned = HashSet<Player>() // transient: only gates a one-time warning box per visit
     private val sigmundPrayer = HashMap<Npc, HitType>()
     private val maceStripped = HashSet<Npc>()
-    private val lastEnergy = HashMap<Player, Int>()
+    private val lastEnergy = HashMap<Player, Int>() // transient: re-read when the fight (re)starts
 
     fun hooks(quest: QuestDef): QuestSpecHooks {
         this.quest = quest
@@ -387,9 +387,15 @@ constructor(
 
     private suspend fun ProtectedAccess.climbToShowdown() {
         val sneak = sneaks[player]
-        if (state() == SIGMUND_STAGE && sneak != null && sneak.phase != Phase.DONE) {
+        if (state() == SIGMUND_STAGE && sneak?.phase != Phase.DONE) {
             val guard = spawns.active(player, GUARD_KEYS[3])
-            if (guard != null) caught("If the guard at the end spots the player", guard)
+            if (guard != null) {
+                caught("If the guard at the end spots the player", guard)
+            } else {
+                // No sneak in progress (a relog or restart dropped it): start again from the swamp.
+                despawnSneak(player)
+                telejump(SWAMP_LADDER)
+            }
             return
         }
         enterShowdown()
