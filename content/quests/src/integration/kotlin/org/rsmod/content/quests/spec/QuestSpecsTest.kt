@@ -175,6 +175,7 @@ class QuestSpecsTest {
                     flour = "locker:sack@3166,3305,0"
                     rope = "supply:"
                     lit = "make:tinderbox>unlit"
+                    water = "make:sink>vial"
                     """.trimIndent()
                 ),
             )
@@ -186,6 +187,7 @@ class QuestSpecsTest {
         assertEquals("Search", src.getValue("flour").op)
         assertEquals(QuestSpec.ItemSource("supply", null, null, null), src["rope"])
         assertEquals(QuestSpec.ItemSource("make", "tinderbox>unlit", null, null), src["lit"]) // v5 ext 4
+        assertEquals(QuestSpec.ItemSource("make", "sink>vial", null, null), src["water"]) // v5 ext 5: a loc first
         for (bad in listOf("drop:imp", "spawn:imp", "shop:x/Buy@1,2,0", "chest:x", "locker:sack", "supply:rope", "make:tinderbox", "make:a>b@1,2,0")) {
             assertThrows<QuestSpecException>(bad) { QuestSpecs.parseText("x", sourcesSpec("a = \"$bad\"")) }
         }
