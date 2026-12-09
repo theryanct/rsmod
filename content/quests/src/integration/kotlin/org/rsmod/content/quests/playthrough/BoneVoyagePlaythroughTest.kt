@@ -12,6 +12,7 @@ import org.rsmod.content.quests.bonevoyage.BoneVoyageSailingScript
 import org.rsmod.content.quests.bonevoyage.BoneVoyageTesting
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.framework.questPoints
+import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.map.CoordGrid
 
 /**
@@ -115,6 +116,7 @@ class BoneVoyagePlaythroughTest {
                 // notches right bring her back, one left centres the rudder, then on to Fossil Island.
                 server("calm wind; quest points before") {
                     BoneVoyageTesting.calmWind = true
+                    it.syncQuestPoints() // the setup's Dig Site counts too; completion recomputes
                     qpBefore = it.questPoints
                 }
                 timedRun(SAILING) {
