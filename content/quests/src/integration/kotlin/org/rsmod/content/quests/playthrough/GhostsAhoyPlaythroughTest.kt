@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy
@@ -235,7 +236,12 @@ class GhostsAhoyPlaythroughTest {
         )
         expectState(GhostsAhoy.COMMANDED)
         var prayerBefore = 0
-        server("prayer xp before") { prayerBefore = it.statMap.getFineXP(stats.prayer) }
+        // Prayer defaults to 10x server-wide (skillXpDefaults); the reward runs through the normal
+        // rated path (Ryan 12-08), so check the stated amount at a 1x rate.
+        server("prayer xp before, 1x prayer") {
+            it.setSkillXpOverride(stats.prayer, 1.0)
+            prayerBefore = it.statMap.getFineXP(stats.prayer)
+        }
         talk("ahoy_velorina")
         expectComplete()
         expectCarrying("ectophial")

@@ -81,7 +81,7 @@ class TempleOfTheEyePlaythroughTest {
                 strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
                 setLevel("runecrafting", 10)
                 completeOtherQuest(ENTER_THE_ABYSS)
-                talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = listOf(WIZARD_IN_AL_KHARID))
+                talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = START)
                 expectState(0)
                 expectNotCarrying("tote_amulet")
             }
