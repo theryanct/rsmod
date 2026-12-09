@@ -1,0 +1,38 @@
+package org.rsmod.content.skills.magic.utility
+
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.skills.magic.utility.TeleportQuestGate.teleportQuestLocked
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.varp.VarpType
+
+/** Quest-unlocked teleports (Wiki rewards; Ryan 12-08): refused until the quest is complete. */
+@Execution(ExecutionMode.SAME_THREAD)
+class TeleportQuestGateTest {
+    @Test
+    fun GameTestState.`quest teleports are refused before their quest and allowed after`() =
+        runGameTest {
+            val cases: List<Triple<ObjType, VarpType, Int>> =
+                listOf(
+                    Triple(MagicUtilitySpells.trollheim_teleport, TeleportQuestVarps.eadgars_ruse, 110),
+                    Triple(MagicUtilitySpells.ardougne_teleport, TeleportQuestVarps.plague_city, 29),
+                    Triple(MagicUtilitySpells.watchtower_teleport, TeleportQuestVarps.watchtower, 13),
+                    Triple(MagicUtilitySpells.ape_atoll_teleport, TeleportQuestVarps.monkey_madness, 9),
+                )
+            for ((spell, varp, complete) in cases) {
+                player.withProtectedAccess { assertTrue(teleportQuestLocked(spell)) { "$spell open before its quest" } }
+                VarPlayerIntMapSetter.set(player, varp, complete - 1)
+                player.withProtectedAccess { assertTrue(teleportQuestLocked(spell)) { "$spell open a step early" } }
+                VarPlayerIntMapSetter.set(player, varp, complete)
+                player.withProtectedAccess { assertFalse(teleportQuestLocked(spell)) { "$spell still locked after" } }
+            }
+            player.withProtectedAccess {
+                assertFalse(teleportQuestLocked(MagicUtilitySpells.varrock_teleport)) { "Varrock Teleport gated" }
+            }
+        }
+}

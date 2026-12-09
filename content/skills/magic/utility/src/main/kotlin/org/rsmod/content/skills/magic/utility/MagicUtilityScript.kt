@@ -1,5 +1,7 @@
 package org.rsmod.content.skills.magic.utility
 
+import org.rsmod.content.skills.magic.utility.TeleportQuestGate.teleportQuestLocked
+
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.magic.MagicSpell
@@ -299,6 +301,8 @@ constructor(
         book: Spellbook? = Spellbook.Standard,
     ) {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
+        // Quest-unlocked teleports (Trollheim, Ardougne, Watchtower, Ape Atoll): refused, no runes taken.
+        if (teleportQuestLocked(spellObj)) return
         val spell = cast(spellObj) ?: return
         when (book) {
             Spellbook.Ancients -> {
