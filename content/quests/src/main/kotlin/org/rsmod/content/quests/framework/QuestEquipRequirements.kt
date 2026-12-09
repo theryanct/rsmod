@@ -12,6 +12,7 @@ import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_M
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.content.quests.rovingelves.RovingElves.Companion.ROVING_ELVES
+import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -55,6 +56,8 @@ public object QuestEquipRequirements {
             Gate(FREMENNIK_TRIALS, "wield", listOf("viking_sword")),
             // Recruitment Drive: initiate sallet / hauberk / cuisse.
             Gate(RECRUITMENT_DRIVE, "wear", listOf("basic_tk_helm", "basic_tk_body", "basic_tk_legs")),
+            // The Slug Menace: proselyte sallet / hauberk / cuisse / tasset.
+            Gate(SLUG_MENACE, "wear", listOf("basic_tk_rank2_helm", "basic_tk_rank2_body", "basic_tk_rank2_legs", "basic_tk_rank2_plateskirt")),
             Gate(
                 ROVING_ELVES,
                 "wield",
