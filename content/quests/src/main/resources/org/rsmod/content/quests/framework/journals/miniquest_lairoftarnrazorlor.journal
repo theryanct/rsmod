@@ -1,0 +1,20 @@
+# Hand-written (B2-6): the Wiki has no journal transcript or Quick guide for this miniquest; text from its page.
+before	<col=000080>Enter the <col=800000>Lair of Tarn Razorlor</col>, west of <col=800000>Burgh de Rott</col>.</col>
+before	
+before	<col=000080>Difficulty:</col>
+before	<col=800000>Experienced</col>
+before	<col=000080>Length:</col>
+before	<col=800000>Medium</col>
+before	
+before	<col=000080>Requirements:</col>
+req	Level 40 Slayer
+step	1	1	Entered the lair
+line	<col=000080>I have entered the lair of <col=800000>Tarn Razorlor</col>. I should make my way</col>
+line	<col=000080>past its traps and find him.</col>
+step	2	2	Killed Tarn
+line	<str>I have entered the lair of Tarn Razorlor.</str>
+line	
+line	<col=000080>I have defeated <col=800000>Tarn</col>. I should read his <col=800000>diary</col>.</col>
+done	<str>I defeated Tarn Razorlor and read his diary.</str>
+done	
+done	<col=ff0000>QUEST COMPLETE!</col>
