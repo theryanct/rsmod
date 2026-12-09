@@ -199,6 +199,57 @@ class WeaponPoisonTest {
     }
 
     @Test
+    fun GameTestState.`the wiki's poison-immune forms are immune, other forms of the same npc are not`() = runBasicGameTest {
+        val names = cacheTypes.npcs.values.mapTo(HashSet()) { it.internalName }
+        for (name in listOf("godwars_bandos_avatar", "swamp_wallbeast", "swamp_wallbeast_combat", "abyssalsire_sire_puppet")) {
+            assertTrue(name in names, "$name is a cache npc")
+            assertTrue(PoisonImmunity.isImmune(name), "$name immune")
+        }
+        // Sigmund's DttD forms aren't immune (the Wiki lists only his other quests' forms).
+        assertTrue("dttd_sigmund_melee" in names)
+        assertFalse(PoisonImmunity.isImmune("dttd_sigmund_melee"), "dttd Sigmund poisonable")
+        assertFalse(PoisonImmunity.isImmune("man"))
+        assertEquals(1153, PoisonImmunity.size, "the table's rows")
+    }
+
+    @Test
+    fun GameTestState.`a poisoned dagger never poisons general graardor`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            WeaponPoison.forceRoll = true
+            try {
+                for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
+                player.placeAt(SPOT)
+                for (stat in listOf(stats.attack, stats.strength, stats.hitpoints, stats.defence)) {
+                    player.setBaseLevel(stat, 99)
+                    player.setCurrentLevel(stat, 99)
+                }
+                player.worn[Wearpos.RightHand.slot] =
+                    InvObj(state.cacheTypes.objs.values.first { it.internalName == "bronze_dagger_p++" })
+                // Graardor hits back hard: enough hitpoints to outlast a few of his hits.
+                player.setCurrentLevel(stats.hitpoints, 255)
+                advance(ticks = 10)
+                val type = state.cacheTypes.npcs.values.first { it.internalName == "godwars_bandos_avatar" }
+                val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
+                npc.infoProtocol = ObservedNpcInfo
+                npc.baseHitpointsLvl = 5000
+                npc.hitpoints = 5000
+                npc.defenceLvl = 1
+                npc.baseDefenceLvl = 1
+                val damaging = ArrayList<Int>()
+                eventBus.subscribeUnbound(NpcHitEvents.AnyImpact::class.java) {
+                    if (this.npc === npc && hit.type == HitType.Melee && hit.damage > 0) damaging += hit.damage
+                }
+                player.opNpc2(npc)
+                advanceUntil({ damaging.size >= 2 }, timeoutTicks = 60) { "never landed two damaging hits" }
+                assertNull(WeaponPoison.severityOf(npc), "Graardor poisoned despite the Wiki's immunity")
+            } finally {
+                WeaponPoison.forceRoll = false
+            }
+        }
+    }
+
+    @Test
     fun GameTestState.`an unpoisoned dagger never poisons`() {
         val state = this
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
