@@ -1,0 +1,469 @@
+package org.rsmod.content.quests.anothersliceofham
+
+import jakarta.inject.Inject
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
+import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun.Companion.DTTD
+import org.rsmod.content.quests.framework.JournalStages
+import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogue.Node
+import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.onHeldOpLabel
+import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.giantdwarf.GIANT_DWARF
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * Another Slice of H.A.M. (OSRS Wiki quick guide + transcript; Quest Helper's `slice_quest` stages).
+ *
+ * States (varbit slice_quest, cache end 11): 0; 1 Ur-tag (or Ambassador Alvijar) sent you to the
+ * dig, talk to Tegdak; 2 the six artefacts (slice_artifact_1..6: 0 buried, 1 dug up, 2 handed in;
+ * hotspot N's multiloc reads varbit N, which is obj slice_artifact_N_dirty / _clean); 3 Zanik and the
+ * mace to the goblin scribe; 4 Oldak; 5 the goblin generals; 6 the H.A.M. archer and mage on the
+ * tower; 7 the generals again; 8 the sergeants; 9 the H.A.M. base; 10 Sigmund; 11 complete.
+ *
+ * Needs (not boostable) Attack 15 and Prayer 25, Death to the Dorgeshuun, The Giant Dwarf and The
+ * Dig Site (Wiki). The dig is in the railway tunnel, through the doorway in Dorgesh-Kaan's south-west
+ * (middle level); the doorway is open only while the dig and the scribe stage need it (Wiki: "The
+ * staircase is closed while the train station is being completed" after the H.A.M. fight).
+ *
+ * Built in chapters (feat/world-quest-ham): this is chapter 1, states 0-3. Zanik following you (the
+ * sixth artefact's "Zanik starts following the player.") is chapter 2's, with the scribe.
+ */
+class AnotherSliceOfHam
+@Inject
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val locTypes: LocTypeList,
+    private val objTypes: ObjTypeList,
+    private val objRepo: ObjRepository,
+) : PluginScript() {
+    private val dialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "ham") }
+
+    private val speakers by lazy {
+        mapOf(
+            "Ur-tag" to AsohNpcs.urtag,
+            "Ambassador Alvijar" to AsohNpcs.alvijar,
+            "Tegdak" to AsohNpcs.tegdak,
+            "Zanik" to AsohNpcs.zanik_dig,
+        )
+    }
+
+    private val ProtectedAccess.state: Int
+        get() = player.questState(ANOTHER_SLICE_OF_HAM)
+
+    private fun ProtectedAccess.setState(value: Int) = player.setQuestState(ANOTHER_SLICE_OF_HAM, value)
+
+    override fun ScriptContext.startup() {
+        JournalStages.register(ANOTHER_SLICE_OF_HAM) { journalStep(it) }
+        with(QuestTalk) {
+            register(npcTypes, AsohNpcs.urtag, ANOTHER_SLICE_OF_HAM, wants = { state in 0 until SCRIBE }) {
+                talkUrtag(it)
+            }
+            register(npcTypes, AsohNpcs.alvijar, ANOTHER_SLICE_OF_HAM, wants = { state in 0 until SCRIBE }) {
+                talkAlvijar(it)
+            }
+            default(npcTypes, AsohNpcs.tegdak, ANOTHER_SLICE_OF_HAM, wants = { state in TEGDAK until COMPLETE }) {
+                talkTegdak(it)
+            }
+            register(npcTypes, AsohNpcs.zanik_dig, ANOTHER_SLICE_OF_HAM, wants = { state in TEGDAK until SCRIBE }) {
+                runQuestSection(it, dialogue, "Talking to Zanik", speakers = speakers)
+            }
+            for (builder in AsohNpcs.builders) {
+                default(npcTypes, builder) { runQuestSection(it, dialogue, "The builders", speakers = speakers) }
+            }
+        }
+        onOpNpcU(AsohNpcs.tegdak) { useOnTegdak(it.npc, it.objType.id) }
+
+        onLocOpLabel(locTypes, AsohLocs.station_entrance, "Enter") { enterRailway() }
+        onLocOpLabel(locTypes, AsohLocs.railway_exit, "Enter") { leaveRailway(it.coords) }
+
+        for (artefact in ARTEFACTS) {
+            onOpLocU(artefact.hotspot, AsohObjs.trowel) { dig(artefact) }
+            onOpLocU(AsohLocs.specimen_table, artefact.dirty) { clean(artefact) }
+            onHeldOpLabel(objTypes, artefact.dirty, "Drop") { drop(artefact, artefact.dirty) }
+            onHeldOpLabel(objTypes, artefact.clean, "Drop") { drop(artefact, artefact.clean) }
+        }
+    }
+
+    /* Starting off: Ur-tag and Ambassador Alvijar, arguing in Ur-tag's house. */
+
+    private fun ProtectedAccess.meetsRequirements(): Boolean =
+        statBase(stats.attack) >= REQUIRED_ATTACK &&
+            statBase(stats.prayer) >= REQUIRED_PRAYER &&
+            player.isQuestComplete(DTTD) &&
+            player.isQuestComplete(GIANT_DWARF) &&
+            player.isQuestComplete(DIG_SITE)
+
+    private fun ProtectedAccess.startHooks(): SimpleQuestHooks =
+        SimpleQuestHooks(
+            conditions =
+                mapOf("If the player doesn't have the requirements to start the quest:" to { !meetsRequirements() }),
+            options = mapOf("Yes." to { start() }),
+        )
+
+    private fun ProtectedAccess.start() {
+        if (state != 0 || !meetsRequirements()) return
+        setState(TEGDAK)
+        VarPlayerIntMapSetter.set(player, AsohVarbits.zanik_at_dig, 1)
+    }
+
+    private suspend fun ProtectedAccess.talkUrtag(npc: Npc) {
+        if (state == 0) {
+            runQuestSection(npc, dialogue, "Talking to Ur-tag", startHooks(), speakers)
+        } else {
+            runQuestSection(npc, dialogue, "Talking to Ur-tag after starting the quest", speakers = speakers)
+        }
+    }
+
+    private suspend fun ProtectedAccess.talkAlvijar(npc: Npc) {
+        when {
+            // His opening has no requirements check (Wiki: the same argument as Ur-tag's): without
+            // them it's Ur-tag's version, which turns you away.
+            state == 0 && !meetsRequirements() ->
+                runQuestSection(npc, dialogue, "Talking to Ur-tag", startHooks(), speakers)
+            state == 0 -> runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar", startHooks(), speakers)
+            else -> runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar after starting the quest", speakers = speakers)
+        }
+    }
+
+    /* The railway doorway (Dorgesh-Kaan's middle level, south-west) and back. */
+
+    private suspend fun ProtectedAccess.enterRailway() {
+        if (state in TEGDAK..HAM_FIGHT) {
+            telejump(RAILWAY_ARRIVAL)
+        } else {
+            // TODO(ASoH ch5): the finished station and the train after the quest.
+            runQuestSection(null, dialogue, "Attempting to enter the rail station via Dorgesh-Kaan")
+        }
+    }
+
+    private fun ProtectedAccess.leaveRailway(coords: CoordGrid) {
+        // Only the dig's doorway (the platform's own is chapter 5's station).
+        if (coords.x == RAILWAY_EXIT_X && coords.z == RAILWAY_EXIT_Z) telejump(CITY_ARRIVAL)
+    }
+
+    /* The dig: Tegdak, the artefacts and the specimen table. */
+
+    private fun ProtectedAccess.stage(artefact: Artefact): Int = player.vars[artefact.varbit]
+
+    private fun ProtectedAccess.setStage(artefact: Artefact, value: Int) =
+        VarPlayerIntMapSetter.set(player, artefact.varbit, value)
+
+    private fun ProtectedAccess.carriesForm(artefact: Artefact): Boolean =
+        carries(artefact.dirty) || carries(artefact.clean)
+
+    private suspend fun ProtectedAccess.dig(artefact: Artefact) {
+        // A dug artefact that left the inventory (banked) can be dug up again: the hole is its place.
+        val buried = stage(artefact) == BURIED || (stage(artefact) == DUG && !carriesForm(artefact))
+        if (state != ARTEFACTS_STAGE || !buried) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (inv.freeSpace() == 0) {
+            mes("You don't have enough inventory space.")
+            return
+        }
+        invAdd(inv, artefact.dirty)
+        setStage(artefact, DUG)
+        runQuestSection(null, dialogue, "Digging up an artefact")
+    }
+
+    private suspend fun ProtectedAccess.clean(artefact: Artefact) {
+        if (!carries(AsohObjs.specimen_brush)) {
+            runQuestSection(null, dialogue, "Attempting to clean an artefact without a brush")
+            return
+        }
+        invDel(inv, artefact.dirty, 1)
+        invAdd(inv, artefact.clean)
+        runQuestSection(null, dialogue, "Cleaning an artefact on the specimen table")
+    }
+
+    private suspend fun ProtectedAccess.drop(artefact: Artefact, obj: ObjType) {
+        invDel(inv, obj, 1)
+        if (stage(artefact) == DUG) setStage(artefact, BURIED)
+        runQuestSection(null, dialogue, "Dropping an artefact")
+    }
+
+    private suspend fun ProtectedAccess.talkTegdak(npc: Npc) {
+        when {
+            state == TEGDAK -> {
+                runQuestSection(npc, dialogue, "Talking to Tegdak", speakers = speakers)
+                if (state == TEGDAK) {
+                    invAddOrDrop(objRepo, AsohObjs.trowel)
+                    invAddOrDrop(objRepo, AsohObjs.specimen_brush)
+                    setState(ARTEFACTS_STAGE)
+                }
+            }
+            state == ARTEFACTS_STAGE && ARTEFACTS.any { carries(it.clean) } -> handIn(npc)
+            state == ARTEFACTS_STAGE && ARTEFACTS.any { carries(it.dirty) } -> uncleanArtefact(npc)
+            state == ARTEFACTS_STAGE -> noArtefacts(npc, delivered = ARTEFACTS.any { stage(it) == HANDED_IN })
+            else -> runQuestSection(npc, dialogue, "Talking to Tegdak after handing in all six artefacts", speakers = speakers)
+        }
+    }
+
+    private suspend fun ProtectedAccess.useOnTegdak(npc: Npc, obj: Int) {
+        when {
+            state == ARTEFACTS_STAGE && ARTEFACTS.any { it.clean.id == obj } -> handIn(npc)
+            state == ARTEFACTS_STAGE && ARTEFACTS.any { it.dirty.id == obj } -> uncleanArtefact(npc)
+            else -> runQuestSection(npc, dialogue, "Using an item that isn't an artefact on Tegdak", speakers = speakers)
+        }
+    }
+
+    /** "If there is (no) inventory space:" under a lost trowel / brush: the new one follows the line. */
+    private fun ProtectedAccess.replacementHooks(): SimpleQuestHooks =
+        SimpleQuestHooks(
+            conditions =
+                mapOf(
+                    "If the player doesn't have a trowel:" to { !carries(AsohObjs.trowel) },
+                    "If the player doesn't have a specimen brush:" to { !carries(AsohObjs.specimen_brush) },
+                    "If the player does not have a specimen brush:" to { !carries(AsohObjs.specimen_brush) },
+                    "If there is no inventory space:" to { inv.freeSpace() == 0 },
+                    "If the player does not have inventory space:" to { inv.freeSpace() == 0 },
+                    "If there is inventory space:" to { inv.freeSpace() > 0 },
+                    "If the player has inventory space:" to { inv.freeSpace() > 0 },
+                ),
+        )
+
+    private fun ProtectedAccess.replace(obj: ObjType) {
+        if (!carries(obj) && inv.freeSpace() > 0) invAdd(inv, obj)
+    }
+
+    private suspend fun ProtectedAccess.uncleanArtefact(npc: Npc) {
+        val hooks = replacementHooks()
+        runQuestSection(npc, dialogue, "Talking to Tegdak with an unclean artefact", hooks, speakers)
+        replace(AsohObjs.specimen_brush)
+    }
+
+    /**
+     * No artefact on you: his question, then the lost trowel and the lost brush each on their own
+     * (the transcript lists them as two separate checks; the "delivering at least one" version
+     * points back to the same ones with `above`).
+     */
+    private suspend fun ProtectedAccess.noArtefacts(npc: Npc, delivered: Boolean) {
+        val opening =
+            dialogue.section(if (delivered) DELIVERED_SOME else DELIVERED_NONE).takeWhile { it is Node.Line }
+        val checks = dialogue.section(DELIVERED_NONE).filterIsInstance<Node.Cond>()
+        val trowel = checks.first { it.text == "If the player doesn't have a trowel:" }
+        val brush = checks.first { it.text == "If the player doesn't have a specimen brush:" }
+        startDialogue(npc) {
+            QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, opening)
+            QuestDialogueRunner(replacementHooks(), speakers).run(this, listOf(trowel))
+            replace(AsohObjs.trowel)
+            QuestDialogueRunner(replacementHooks(), speakers).run(this, listOf(brush))
+            replace(AsohObjs.specimen_brush)
+        }
+    }
+
+    /**
+     * Handing in every cleaned artefact you carry in one conversation: per artefact its own lines,
+     * then (Wiki, written out under the armour shard and pointed to with `above` by the rest) the
+     * sixth artefact's ending, "I have another one." for the next, or the end.
+     */
+    private suspend fun ProtectedAccess.handIn(npc: Npc) {
+        val nodes = dialogue.section(HAND_IN)
+        val opening = nodes.takeWhile { it !is Node.Cond }
+        val perArtefact = nodes.filterIsInstance<Node.Cond>()
+        val shard = perArtefact.first()
+        fun after(text: String) = shard.children.filterIsInstance<Node.Cond>().first { it.text == text }.children
+        val sixth = after(SIXTH)
+        val another = after(ANOTHER).filterNot { it is Node.Action && it.tag == "above" }
+        startDialogue(npc) {
+            val runner = QuestDialogueRunner(SimpleQuestHooks(), speakers)
+            runner.run(this, opening)
+            while (true) {
+                val artefact = ARTEFACTS.firstOrNull { carries(it.clean) } ?: break
+                invDel(inv, artefact.clean, 1)
+                setStage(artefact, HANDED_IN)
+                val lines = perArtefact.first { it.text == artefact.condition }.children.filterNot { it is Node.Cond }
+                runner.run(this, lines)
+                when {
+                    ARTEFACTS.all { stage(it) == HANDED_IN } -> {
+                        setState(SCRIBE)
+                        runner.run(this, sixth)
+                        break
+                    }
+                    ARTEFACTS.any { carries(it.clean) } -> runner.run(this, another)
+                    else -> break
+                }
+            }
+        }
+    }
+
+    /**
+     * The journal's quick-guide step (1-based) for the dig's stages, by where you are and what you
+     * carry: to the railway (2), Tegdak (4), digging (5), cleaning (6), handing in (7), Zanik (8).
+     */
+    private fun journalStep(player: Player): Int? {
+        val carrying = { obj: ObjType -> obj in player.inv }
+        return when (player.questState(ANOTHER_SLICE_OF_HAM)) {
+            TEGDAK -> if (inRailway(player.coords)) 4 else 2
+            ARTEFACTS_STAGE ->
+                when {
+                    ARTEFACTS.any { carrying(it.clean) } -> 7
+                    ARTEFACTS.any { carrying(it.dirty) } -> 6
+                    else -> 5
+                }
+            SCRIBE -> 8
+            else -> null
+        }
+    }
+
+    private fun inRailway(coords: CoordGrid): Boolean =
+        coords.level == 0 && coords.x in RAILWAY_X && coords.z in RAILWAY_Z
+
+    public class Artefact(
+        public val varbit: VarBitType,
+        public val hotspot: LocType,
+        public val dirty: ObjType,
+        public val clean: ObjType,
+        /** Its "If the artefact is ..." line in Tegdak's hand-in. */
+        public val condition: String,
+    )
+
+    public companion object {
+        public const val TEGDAK: Int = 1
+        public const val ARTEFACTS_STAGE: Int = 2
+        public const val SCRIBE: Int = 3
+        public const val OLDAK: Int = 4
+        public const val GENERALS: Int = 5
+        public const val HAM_FIGHT: Int = 6
+        public const val GENERALS_AGAIN: Int = 7
+        public const val SERGEANTS: Int = 8
+        public const val BASE: Int = 9
+        public const val SIGMUND: Int = 10
+        public const val COMPLETE: Int = 11
+
+        public const val BURIED: Int = 0
+        public const val DUG: Int = 1
+        public const val HANDED_IN: Int = 2
+
+        public const val REQUIRED_ATTACK: Int = 15
+        public const val REQUIRED_PRAYER: Int = 25
+
+        private const val HAND_IN = "Talking to Tegdak with an artefact"
+        private const val DELIVERED_NONE = "Talking to Tegdak without any artefacts and not delivering any before"
+        private const val DELIVERED_SOME = "Talking to Tegdak without any artefacts and delivering at least one"
+        private const val SIXTH = "If that was the sixth artefact handed in:"
+        private const val ANOTHER = "If the player has another cleaned artefact:"
+
+        /** The dig's doorway out (slice_underground_wall_exit_goblin; the other is the platform's). */
+        private const val RAILWAY_EXIT_X = 2521
+        private const val RAILWAY_EXIT_Z = 5607
+        /** Quest Helper's railway area. */
+        private val RAILWAY_X = 2505..2523
+        private val RAILWAY_Z = 5527..5630
+        /** Inside the railway, south of its doorway (QH's railway area). */
+        public val RAILWAY_ARRIVAL: CoordGrid = CoordGrid(2521, 5606, 0)
+        /** Dorgesh-Kaan's middle level, east of the railway doorway (2695,5277). */
+        public val CITY_ARRIVAL: CoordGrid = CoordGrid(2696, 5277, 1)
+
+        public val ARTEFACTS: List<Artefact> by lazy {
+            listOf(
+                Artefact(AsohVarbits.artifact_1, AsohLocs.hotspot_1, AsohObjs.dirty_1, AsohObjs.clean_1, "If the artefact is an armour shard:"),
+                Artefact(AsohVarbits.artifact_2, AsohLocs.hotspot_2, AsohObjs.dirty_2, AsohObjs.clean_2, "If the artefact is a shield fragment:"),
+                Artefact(AsohVarbits.artifact_3, AsohLocs.hotspot_3, AsohObjs.dirty_3, AsohObjs.clean_3, "If the artefact is a helmet fragment:"),
+                Artefact(AsohVarbits.artifact_4, AsohLocs.hotspot_4, AsohObjs.dirty_4, AsohObjs.clean_4, "If the artefact is a sword fragment:"),
+                Artefact(AsohVarbits.artifact_5, AsohLocs.hotspot_5, AsohObjs.dirty_5, AsohObjs.clean_5, "If the artefact is an axe head:"),
+                Artefact(AsohVarbits.artifact_6, AsohLocs.hotspot_6, AsohObjs.dirty_6, AsohObjs.clean_6, "If the artefact is a mace:"),
+            )
+        }
+
+        public val ANOTHER_SLICE_OF_HAM: QuestDef =
+            QuestDef(
+                name = "Another Slice of H.A.M.",
+                varbit = { AsohVarbits.quest },
+                complete = COMPLETE,
+                questPoints = 1,
+                rewards =
+                    listOf(
+                        "3,000 Mining XP",
+                        "3,000 Prayer XP",
+                        "The ancient mace",
+                        "The ability to buy Goblin Village teleport spheres",
+                        "Free access to the Dorgesh-Kaan-Keldagrim train system",
+                    ),
+                scrollObj = { AsohObjs.clean_6 },
+                listRow = "quest_anothersliceofham",
+            )
+    }
+}
+
+internal object AsohNpcs : NpcReferences() {
+    val urtag = find("dorgesh_urtaq")
+    /** slice_dwarf_alvijar's child for slice_quest 0-10 (Talk-to). */
+    val alvijar = find("slice_dwarf_alvijar_there")
+    /** At the dig (slice_goblin_archaeologist_post_quest is his post-quest form in the city). */
+    val tegdak = find("slice_goblin_archaeologist")
+    /** slice_zanik_archaeology's child while slice_zanik_at_dig is 1. */
+    val zanik_dig = find("slice_zanik_multi_there")
+    val builders =
+        listOf(find("slice_dwarf_miner1"), find("slice_dwarf_miner2"), find("slice_dwarf_miner3"), find("slice_dwarf_miner4"))
+}
+
+internal object AsohLocs : LocReferences() {
+    val station_entrance = find("slice_goblin_station_entrance")
+    val railway_exit = find("slice_underground_wall_exit_goblin")
+    val specimen_table = find("slice_table_01")
+    val hotspot_1 = find("slice_artifact_hotspot_01")
+    val hotspot_2 = find("slice_artifact_hotspot_02")
+    val hotspot_3 = find("slice_artifact_hotspot_03")
+    val hotspot_4 = find("slice_artifact_hotspot_04")
+    val hotspot_5 = find("slice_artifact_hotspot_05")
+    val hotspot_6 = find("slice_artifact_hotspot_06")
+}
+
+internal object AsohObjs : ObjReferences() {
+    val trowel = find("trowel")
+    val specimen_brush = find("specimen_brush")
+    val dirty_1 = find("slice_artifact_1_dirty")
+    val dirty_2 = find("slice_artifact_2_dirty")
+    val dirty_3 = find("slice_artifact_3_dirty")
+    val dirty_4 = find("slice_artifact_4_dirty")
+    val dirty_5 = find("slice_artifact_5_dirty")
+    val dirty_6 = find("slice_artifact_6_dirty")
+    val clean_1 = find("slice_artifact_1_clean")
+    val clean_2 = find("slice_artifact_2_clean")
+    val clean_3 = find("slice_artifact_3_clean")
+    val clean_4 = find("slice_artifact_4_clean")
+    val clean_5 = find("slice_artifact_5_clean")
+    val clean_6 = find("slice_artifact_6_clean")
+}
+
+internal object AsohVarbits : VarBitReferences() {
+    val quest = find("slice_quest")
+    val artifact_1 = find("slice_artifact_1")
+    val artifact_2 = find("slice_artifact_2")
+    val artifact_3 = find("slice_artifact_3")
+    val artifact_4 = find("slice_artifact_4")
+    val artifact_5 = find("slice_artifact_5")
+    val artifact_6 = find("slice_artifact_6")
+    val zanik_at_dig = find("slice_zanik_at_dig")
+}

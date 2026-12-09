@@ -1,0 +1,602 @@
+# Generated from the OSRS Wiki page "Transcript:Another Slice of H.A.M." by tools/quests/transcript_to_dialogue.py
+0	section	Starting off
+0	section	Talking to Ur-tag
+1	line	Ambassador Alvijar	Headman Ur-tag, I cannot stress enough how important it is that this train link be completed on time. The mining companies have taken out considerable loans...
+1	line	Ur-tag	I understand your concerns, Ambassador, but you must realise that the discoveries must change the whole schedule. To remove them too hurriedly would be a crime against knowledge.
+1	select	Select an option
+1	option	What are you arguing about?
+2	line	Player	What are you talking about?
+2	line	Ur-tag	It's the new underground train link being built between our city and the dwarven city of Keldagrim.
+2	cond	If the player doesn't have the requirements to start the quest:
+3	line	Ambassador Alvijar	Shh! What if they're a human spy come to steal our engineering secrets?
+3	box	You do not meet all of the requirements to start the Another Slice of H.A.M. quest.
+3	action	end
+2	line	Ambassador Alvijar	It will be the pinnacle of dwarven engineering! A great leap forward from the old steam-powered minecarts! A monument to the power and ingenuity of the Consortium!
+2	line	Ambassador Alvijar	And it would be finished by now, except that they found some old goblin bones they want to dig up.
+2	line	Ur-tag	We've unearthed some very important artefacts that were buried during the Dorgeshuun Civil War. They could shed important light on our history.
+2	line	Ur-tag	{player}, do you have any experience with archaeology?
+2	line	Player	I passed my archaeology exam at the Digsite!
+2	line	Ur-tag	Excellent! We have not had a major archaeological project for generations, so if you could give us some help we would appreciate it.
+2	select	Start the Another Slice of H.A.M. quest?
+2	option	Yes.
+3	line	Player	I'd love to help!
+3	line	Ur-tag	Splendid! The path to the train tunnel is in the south-west of the city.
+3	line	Ambassador Alvijar	Perhaps now we can get this finished quickly and get on with laying the tracks.
+3	action	end
+2	option	No.
+3	line	Player	Do your own digging!
+3	line	Ur-tag	Oh well. We will continue at our own pace.
+3	action	end
+1	option	What can I do in the city?
+2	line	Player	What can I do in the city?
+2	line	Ur-tag	Why don't you visit the market? I hear there is quite a craze for surface foods at the moment, so you might be able to sell something there.
+2	line	Ur-tag	You might also want to visit the caves to the south of the city. There are many monsters to fight there, and Zanik apparently found ways to cross over their heads!
+2	action	end
+1	option	Why did you decide to open the city?
+2	line	Player	Why did you decide to open the city?
+2	line	Ur-tag	For trade, and for fostering goodwill between races! I am sure that it will benefit both our races.
+2	action	end
+0	section	Talking to Ambassador Alvijar
+1	line	Ambassador Alvijar	Headman Ur-tag, I cannot stress enough how important it is that this train link be completed on time. The mining companies have taken out considerable loans...
+1	line	Ur-tag	I understand your concerns, Ambassador, but you must realise that the discoveries must change the whole schedule. To remove them too hurriedly would be a crime against knowledge.
+1	line	Player	What are you talking about?
+1	line	Ur-tag	It's the new underground train link being built between our city and the dwarven city of Keldagrim.
+1	line	Ambassador Alvijar	It will be the pinnacle of dwarven engineering! A great leap forward from the old steam-powered minecarts! A monument to the power and ingenuity of the Consortium!
+1	line	Ambassador Alvijar	And it would be finished by now, except that they found some old goblin bones they want to dig up.
+1	line	Ur-tag	We've unearthed some very important artefacts that were buried during the Dorgeshuun Civil War. They could shed important light on our history.
+1	line	Ur-tag	{player}, do you have any experience with archaeology?
+1	line	Player	I passed my archaeology exam at the Digsite!
+1	line	Ur-tag	Excellent! We have not had a major archaeological project for generations, so if you could give us some help we would appreciate it.
+1	select	Start the Another Slice of H.A.M. quest?
+1	option	Yes.
+2	action	above
+1	option	No.
+2	action	above
+0	section	Talking to Ur-tag after starting the quest
+1	line	Ur-tag	How is the archaeological dig going?
+1	line	Player	It's not finished yet.
+1	line	Ambassador Alvijar	I wish you could work more quickly. The new train link is very important to the dwarven economy.
+1	select	Select an option
+1	option	What can I do in the city?
+2	action	above
+1	option	Why did you decide to open the city?
+2	action	above
+0	section	Talking to Ambassador Alvijar after starting the quest
+1	line	Ambassador Alvijar	I hope you're hurrying up with that archaeological dig. Every moment we wait wastes more of the Consortium's money!
+1	action	end
+0	section	The archaeological dig
+0	section	Talking to Zanik
+1	line	Zanik	Hi {player}!
+1	line	Player	Hi Zanik. What are you doing here?
+1	line	Zanik	I'm having a look at the things that are being dug up here!
+1	line	Zanik	It's really amazing to think that these things were used by my ancestors hundreds of years ago. Tegdak thinks that some of them may even have been brought down here from the surface by the early Dorgeshuun!
+1	action	end
+0	section	The builders
+1	option	Dialogue 1
+2	line	Builder	I hope those goblins hurry up with their digging. It's so frustrating having to stop work when the train link is nearly finished!
+2	action	end
+1	option	Dialogue 2
+2	line	Builder	Bah! These goblins don't appreciate how important this train link is! It'll be the greatest dwarven achievement of this generation, and it's being held up just so they can pick at old broken things in the ground.
+2	action	end
+1	option	Dialogue 3
+2	line	Builder	I hope the Consortium will understand it's not our fault the work will be finished late. This is the most important job of my career!
+2	action	end
+1	option	Dialogue 4
+2	line	Builder	I'm looking forward to riding on this train once it's finished. It'll be so much faster than the old steam-powered minecarts. It'll be the fastest machine in Gielinor!
+2	action	end
+1	option	Dialogue 5
+2	line	Builder	Will you tell those goblins to get on with their digging? We've got a job to finish here.
+2	action	end
+0	section	Talking to Tegdak
+1	line	Tegdak	Oh, hello surface-dweller. I'm afraid we're a bit busy cleaning specimens at the moment so I can't help you.
+1	line	Player	Ur-tag asked me to help out with the dig. I have an archaeology qualification!
+1	line	Tegdak	Oh! In that case we could use your help.
+1	line	Tegdak	There are some ancient goblin artefacts buried in the ground around here. We want to extract them, but we don't have much experience and could end up breaking them.
+1	line	Tegdak	Could you extract them, clean them, and then give them to me please?
+1	line	Player	Okay.
+1	line	Tegdak	Here, take this trowel and specimen brush.
+1	action	end
+0	section	Talking to Tegdak without any artefacts and not delivering any before
+1	line	Tegdak	How are you getting on with extracting the artefacts?
+1	line	Player	I haven't got any yet.
+1	cond	If the player doesn't have a trowel:
+2	line	Player	Also, I lost my trowel.
+2	cond	If there is no inventory space:
+3	line	Tegdak	Well, you'll have to free up some inventory space before I can give you a new one.
+3	action	continues
+2	cond	If there is inventory space:
+3	line	Tegdak	Never mind. Have another one.
+3	action	continues
+1	cond	If the player doesn't have a specimen brush:
+2	line	Player	And I lost my specimen brush.
+2	cond	If there is no inventory space:
+3	line	Tegdak	Well you'll have to free up some inventory space before I can give you a new one.
+3	action	continues
+2	cond	If there is inventory space:
+3	line	Tegdak	Never mind. Have another one.
+3	action	continues
+1	action	end
+0	section	Digging up an artefact
+1	box	You extract the artefact.
+0	section	Talking to Tegdak with an unclean artefact
+1	line	Tegdak	Thanks for extracting that artefact, but you'll need to clean it as well.
+1	cond	If the player does not have a specimen brush:
+2	cond	If the player does not have inventory space:
+3	line	Tegdak	I've got a sample brush here but you'll have to make space in your inventory for me to give it to you.
+3	action	continues
+2	cond	If the player has inventory space:
+3	line	Tegdak	Here, use this brush to clean the artefact.
+3	action	continues
+1	action	end
+0	section	Attempting to clean an artefact without a brush
+1	box	You will need a specimen brush in order to clean the artefact.
+0	section	Cleaning an artefact on the specimen table
+1	box	You clean the find with your brush.
+0	section	Dropping an artefact
+1	box	You drop the artefact and it rolls back to its original place in the ground.
+0	section	Using an item that isn't an artefact on Tegdak
+1	line	Tegdak	What? No, extract the artefacts please.
+1	action	end
+0	section	Talking to Tegdak with an artefact
+1	line	Tegdak	Thank you, {player}!
+1	line	Zanik	What is it?
+1	cond	If the artefact is an armour shard:
+2	line	Tegdak	It looks like a fragment of armour.
+2	line	Zanik	Look at the design! That's a lot like the design of the goblin armour I saw on the surface.
+2	line	Tegdak	That confirms that our ancestors retained a lot of customs from the surface even after they came down here. Our guards didn't start wearing lighter chainmail until after the Civil War.
+2	cond	If that was the sixth artefact handed in:
+3	line	Tegdak	That's all the artefacts we needed to extract. Thanks again, {player}!
+3	line	Tegdak	Now, the most interesting one is this ancient mace. It's the only intact weapon, and I'm pretty sure it dates back to the time when the Dorgeshuun were on the surface.
+3	line	Tegdak	It's covered in symbols, but I can't decipher them. Zanik, could you take it to the scribe? He might know what they mean. I'll finish up the dig here.
+3	line	Zanik	Sure thing! Come on, {player}, let's go talk to the scribe!
+3	action	Zanik starts following the player.
+3	action	end
+2	cond	If the player has another cleaned artefact:
+3	line	Player	I have another one.
+3	line	Zanik	What is it?
+3	action	above
+2	cond	If the player does not have another cleaned artefact:
+3	action	end
+1	cond	If the artefact is a shield fragment:
+2	line	Tegdak	It looks like a piece of a shield.
+2	line	Zanik	Look at that stress fracture. It looks like this shield broke pretty easily.
+2	line	Tegdak	I would guess that this shield was made during the Dorgeshuun Civil War and not handed down from the time on the surface.
+2	line	Tegdak	It seems that even by the time of the Civil War, our ancestors were beginning to lose their skills at making weapons.
+2	cond	If that was the sixth artefact handed in:
+3	action	above
+2	cond	If the player has another cleaned artefact:
+3	action	above
+2	cond	If the player does not have another cleaned artefact:
+3	action	end
+1	cond	If the artefact is a helmet fragment:
+2	line	Tegdak	It looks like a piece of a helmet.
+2	line	Zanik	A helmet? So those are eye-holes? They look too small.
+2	line	Tegdak	This was from the early days of Dorgesh-Kaan. It must have been before our ancestors' eyes reached their current size.
+2	cond	If that was the sixth artefact handed in:
+3	action	above
+2	cond	If the player has another cleaned artefact:
+3	action	above
+2	cond	If the player does not have another cleaned artefact:
+3	action	end
+1	cond	If the artefact is a sword fragment:
+2	line	Tegdak	I'm not sure. What do you think?
+2	line	Zanik	It looks a bit like a sword, doesn't it? I saw some people using them on the surface.
+2	line	Tegdak	The early Dorgeshuun must have used a much larger variety of weapons than we do now.
+2	cond	If that was the sixth artefact handed in:
+3	action	above
+2	cond	If the player has another cleaned artefact:
+3	action	above
+2	cond	If the player does not have another cleaned artefact:
+3	action	end
+1	cond	If the artefact is an axe head:
+2	line	Tegdak	I'm not sure. It's got some kind of blade... Is it a spear tip?
+2	line	Zanik	Oh, I know what it is! It's an axe head!
+2	line	Zanik	Axes are these things they use on the surface for cutting down trees. I think they can be used as weapons too.
+2	line	Tegdak	Our ancestors must have brought it down from the surface, then. There would be no need for them to make axes when they were down here, as there are no trees.
+2	line	Tegdak	It's amazing to think that we're handling objects that date back to the time of the war of the gods!
+2	cond	If that was the sixth artefact handed in:
+3	action	above
+2	cond	If the player has another cleaned artefact:
+3	action	above
+2	cond	If the player does not have another cleaned artefact:
+3	action	end
+1	cond	If the artefact is a mace:
+2	line	Tegdak	It's... Actually, what is it? It's a sort of stick with a lump on the end.
+2	line	Player	I think it's a mace.
+2	line	Tegdak	A mace?
+2	line	Player	A kind of weapon.
+2	cond	If that was the sixth artefact handed in:
+3	action	above
+2	cond	If the player has another cleaned artefact:
+3	action	above
+2	cond	If the player does not have another cleaned artefact:
+3	action	end
+0	section	Talking to Tegdak without any artefacts and delivering at least one
+1	line	Tegdak	How are you getting on with extracting the artefacts?
+1	line	Player	I haven't got any more yet.
+1	cond	If the player doesn't have a trowel:
+2	action	above
+1	cond	If the player doesn't have a specimen brush:
+2	action	above
+1	action	end
+0	section	Talking to Tegdak after handing in all six artefacts
+1	line	Tegdak	Thanks for your help. There's not much left for us to do here except pack everything up. Have you shown that mace to the scribe yet?
+1	line	Player	Not yet.
+1	action	end
+0	section	The goblin scribe
+0	section	Talking to Zanik
+1	line	Zanik	I've got a strange feeling about this mace, {player}. Maybe when we find out about it, it will shed some light onto my destiny. Come on, let's show it to the scribe.
+1	select	Select an option
+1	option	Okay
+2	line	Player	Okay.
+2	action	end
+1	option	I need to do something else for a bit
+2	line	Player	I need to do something else for a bit.
+2	line	Zanik	All right. I'll go back and help finish the dig.
+2	action	Zanik returns to the railway
+2	action	end
+0	section	Picking up Zanik from the railway
+1	line	Zanik	Shall we go and talk to the scribe about this ancient mace now?
+1	select	Select an Option
+1	option	Yes
+2	line	Player	Yes.
+2	line	Zanik	Let's go then!
+2	action	Zanik starts following the player.
+2	action	end
+1	option	No
+2	line	Player	No.
+2	line	Zanik	Oh well. Let me know when you're ready.
+2	action	end
+1	option	Where is the mace?
+2	line	Player	Where is the mace?
+2	line	Zanik	I've got it! I'll hold onto it until we've shown it to the scribe. Shall we go?
+2	select	Select an Option
+2	option	Yes
+3	action	above
+2	option	No
+3	action	above
+0	section	Talking to Ambassador Alvijar
+1	line	Ambassador Alvijar	Thank you for helping with the dig! Ur-tag tells me it will be finished soon, and then we will be able to resume work!
+1	action	end
+0	section	Talking to Ur-tag
+1	line	Ur-tag	Greetings, surface-dweller. Welcome to Dorgesh-Kaan.
+1	select	Select an option
+1	option	What can I do in the city?
+2	action	above
+1	option	Why did you decide to open the city?
+2	action	above
+0	section	Talking to Oldak with Zanik
+1	line	Oldak	Ah, Zanik. Would you like to see the results of my experiment with nature runes?
+1	line	Zanik	Not right now, Oldak. I'm helping {player}!
+1	action	end
+0	section	Talking to the goblin scribe with Zanik
+1	line	Goblin scribe	Ah, hello Zanik, hello {player}. How is the dig going?
+1	line	Zanik	{player} helped us to finish the dig! Look what [he/she] dug up!
+1	box	Zanik shows the mace to the scribe.
+1	line	Goblin scribe	Hmm... that is interesting. What do you think it is?
+1	line	Player	It's a mace.
+1	line	Zanik	{player} says that's a kind of weapon.
+1	line	Goblin scribe	I can see how. I certainly wouldn't want to be hit with it!
+1	line	Zanik	We think it's a magical weapon from the surface. Can you decipher the symbols on it?
+1	line	Goblin scribe	Hmm...
+1	line	Goblin scribe	No, I'm afraid not. Our written language has developed so much since then that it's totally indecipherable to me.
+1	line	Zanik	Oh well.
+1	line	Goblin scribe	Wait a moment. {player}, didn't you say you talked to some surface goblins when you were trying to find your way through our mines?
+1	line	Player	Yes, I talked to the generals in the Goblin Village.
+1	line	Goblin scribe	Perhaps you could talk to them again. They might know more about weapons than we do.
+1	line	Zanik	Good idea!
+1	line	Zanik	I'd rather not travel all that way over the surface, though. I wonder if Oldak could use magic to help us get there?
+1	action	end
+0	section	Talking to the goblin scribe again
+1	line	Goblin scribe	Hello, Zanik. Have you found out about that mace yet?
+1	line	Zanik	Not yet. Come on, {player}! We should go and ask the goblin generals about it!
+1	action	end
+0	section	Talking to Zanik
+1	line	Zanik	I can't believe we're going to the Goblin Village on the surface! I'm finally going to see how my distant relatives live!
+1	line	Zanik	Actually, I'm a little nervous about what I'll find there...
+1	select	Select an Option
+1	option	Okay
+2	line	Player	Okay.
+2	action	end
+1	option	I need to do something else for a bit
+2	action	above
+0	section	Picking up Zanik from the railway
+1	line	Zanik	Shall we go see Oldak now? I'm sure he'll have a way of getting us to the Goblin Village quickly!
+1	select	Select an Option
+1	option	Yes
+2	action	above
+1	option	No
+2	action	above
+0	section	Talking to Tegdak
+1	line	Tegdak	Thanks for your help. There's not much left for us to do here except pack everything up. Have you shown that mace to the scribe yet?
+1	line	Player	Yes! Now we're going to go to the Goblin Village to ask the surface goblins about it!
+1	line	Tegdak	Good idea! Maybe Oldak can help you get there.
+1	action	end
+0	section	Talking to Oldak
+1	line	Oldak	Ah, Zanik. Would you like to see the results of my experiment with nature runes?
+1	line	Zanik	Not right now, Oldak. We wanted to see if you could make Moving-Over-Distance Spheres to somewhere other than the city.
+1	line	Oldak	Oh, yes. My research along those lines has been coming along very well. I think I could make a Moving-Over-Distance Sphere to anywhere you like, given a little work.
+1	line	Player	We're trying to take this ancient goblin mace to the Goblin Village on the surface. Do you think you could help us to get there?
+1	line	Oldak	Hmm. The Goblin Village, you say? Yes, I think I could do that. Just a moment.
+1	box	Oldak carefully measures out some crushed runes and makes a glass sphere around them.
+1	line	Oldak	There you go. I've made you each one to get you to the Goblin Village and one to bring you back here.
+1	line	Zanik	Thanks Oldak! Okay, {player}, let's go!
+1	line	Zanik	Ow, my eyes...
+1	line	Zanik	So this is the Goblin Village! It's so different from Dorgesh-Kaan, isn't it, {player}?
+1	line	Zanik	{player}, where are you?
+1	line	Zanik	{player}?
+1	action	The player finally teleports to Goblin Village
+1	line	Player	Aaaah!
+1	line	Zanik	Sorry about that, {player}! Oldak's calculations aren't always exact!
+1	action	end
+0	section	Talking with Zanik in Goblin Village
+1	line	Zanik	So this is how goblins on the surface live! Come on, {player}, lets talk to them!
+1	select	Select an option
+1	option	Okay
+2	action	above
+1	option	I need to do something else for a bit
+2	action	above
+0	section	Leaving Goblin Village
+1	line	Zanik	Where are we going?
+1	line	Zanik	I'll meet you back in Dorgesh-Kaan, {player}.
+1	action	end
+0	section	Getting Zanik from the railway
+1	line	Zanik	Come on {player}, let's get back to the Goblin Village on the surface! Shall we go?
+1	select	Select an option
+1	option	Yes
+2	action	above
+1	option	No
+2	action	above
+0	section	Talking to Zanik in Dorgesh-Kaa
+1	line	Zanik	Let's go then!
+1	line	Zanik	What are we doing here, {player}? We should get to the Goblin Village!
+1	select	Select an option
+1	option	Okay
+2	action	above
+1	option	I need to do something else for a bit
+2	action	above
+0	section	Returning to Oldak again
+1	line	Oldak	Ah, Zanik. How did you get on at the Goblin Village?
+1	line	Zanik	We haven't finished there actually. Do you think you could teleport us there again?
+1	line	Oldak	Of course.
+0	section	Talking to goblins around the village
+1	line	Zanik	Hello?
+1	line	Goblin	Who you?
+1	line	Zanik	I'm Zanik of the Dorgeshuun!
+1	line	Goblin	Dorgeshuun?
+1	line	Zanik	Yes! We're another tribe of goblins who live underground. We've been cut off from the surface for generations but now we're back.
+1	line	Goblin	What you want?
+1	line	Zanik	Who is in charge here?
+1	line	Goblin	That General [Wartface/Bentnoze]. He live in big hut.
+1	line	Goblin (opposing armour colour)	No General [Bentnoze/Wartface] is leader!
+1	line	Zanik	Why are you fighting?
+1	line	Goblin	He say [Bentnoze/Wartface] is leader but real leader is [Wartface/Bentnoze]!
+1	line	Player	These goblins fight all the time, Zanik. Come on, Wartface and Bentnoze are both in the big hut.
+1	action	end
+0	section	The goblin generals
+1	line	General Wartface	Who you?
+1	line	Zanik	I'm Zanik of the Dorgeshuun!
+1	line	General Wartface	Lost tribe?
+1	line	Zanik	That's right! We've been cut off from the outside world for thousands of years but now we're back!
+1	line	General Bentnoze	So legend true!
+1	line	General Wartface	What you want?
+1	line	Player	Can you tell us anything about this mace?
+1	line	General Bentnoze	That holy mace of Big High War God.
+1	line	General Wartface	In time of great war, strongest goblin warriors carry maces like this.
+1	line	General Bentnoze	They use them to take favour of gods away from enemy. If another god protecting enemy, goblin warrior use this mace and favour of god is stolen away!
+1	line	Zanik	Oh. A holy mace of the War God.
+1	line	General Wartface	You not look very happy.
+1	line	General Bentnoze	You should praise Big High War God for giving you holy mace!
+1	line	Player	The Dorgeshuun don't have quite the same attitude to the gods as you on the surface do.
+1	line	General Wartface	All goblins worship Big High War God! Without him we nothing!
+1	line	General Bentnoze	You not real goblin! You filthy human!
+1	line	Zanik	I am a goblin!
+1	line	General Bentnoze	You not even look like goblin! You have big eyes and wrong colour skin!
+1	line	Grubfoot	She is goblin!
+1	line	General Bentnoze	Shut up Grubfoot!
+1	line	General Wartface	No let him speak.
+1	line	Grubfoot	She is goblin. And she more than that...
+1	line	Grubfoot	Last night I have dream. I see this new goblin come into village, holding up holy mace.
+1	line	Grubfoot	All goblins gather around her. Not just from village, from all over world. She is Chosen Commander!
+1	line	Player	Chosen Commander?
+1	line	General Wartface	That story from goblin holy book. We not had Commander of all goblins since time of great war.
+1	line	General Wartface	Holy book say someday Big High War God send Chosen Commander to lead us to victory over whole world.
+1	line	Grubfoot	That what I see in dream. It her destiny.
+1	line	Zanik	My destiny...
+1	line	General Bentnoze	That not true! She cannot be Chosen Commander! She not proper goblin! She not worship Big High War God!
+1	line	General Wartface	But what if she is? If we ignore her, Big High War God strike us down!
+1	line	General Bentnoze	All right. I not believe you Chosen Commander. But we let you talk to people in village.
+1	line	General Wartface	Grubfoot! Tell people in village to gather around! Dorgesh goblin will speak to us all!
+1	line	General Wartface	Goblins listen up! This Zanik, she from Dorgeshuun tribe!
+1	line	General Bentnoze	She say she Chosen Commander!
+1	line	Zanik	No, I-
+1	line	General Wartface	We not know what she have to say. But in case she Chosen Commander, we let her speak. Speak, Zanik!
+1	line	Zanik	Help, {player}! What should I say?
+1	line	Player	I don't know!
+1	line	Zanik	Goblins... goblins of the Goblin Village. I'm Zanik of the Dorgeshuun. You may know the legend of the Dorgeshuun, but let me tell you our own version.
+1	line	Zanik	Thousands of years ago, the Big High War God forced all goblins to fight in a terrible war.
+1	line	Goblins	Big High War God! Big High War God!
+1	line	Zanik	No! Listen! The god commanded the Dorgeshuun to fight a battle they could not win!
+1	line	Goblin	You weak! You hide instead of fight!
+1	line	Zanik	You don't need to think in those terms! We've lived for centuries without war, and without gods, and-
+1	action	A goblin gets hit with a magical fire attack, scorching them to death.
+1	line	Goblin	Aaaargh!
+1	action	Another goblin gets hit with a arrow and dies.
+1	line	Goblin	Unk!
+1	line	General Bentnoze	We under attack!
+1	line	General Wartface	Scatter!
+1	box	The goblins scatter into buildings.
+1	line	Zanik	The shots came from the top of that tower, {player}! Can you see anything?
+1	line	Player	There are two snipers up there.
+1	line	Zanik	I can't get anywhere without coming into their line of fire, but I think you could get around the side of the buildings to the ladder.
+1	line	Player	Okay.
+1	action	end
+0	section	Walking into the centre of the village
+1	box	An arrow thuds into the ground and forces you to jump back.
+0	section	Upon defeating the two H.A.M. members
+1	line	Player	Sigmund!
+1	line	Sigmund	You can never defeat me! I've been training my Combat by killing goblins around Lumbridge!
+1	line	Zanik	You... you murderer!
+1	line	Zanik	Quick, {player}! Shoot him while I have him distracted!
+1	line	Zanik	Aaaaah! My eyes!
+1	line	Sigmund	Don't even think about it, {player}! Make one move and I'll slit her throat!
+1	line	Sigmund	Your little goblin friend has a role in my plan! I'm taking her to the tunnel we've built from the Lumbridge Swamp Caves to the new dwarven train track.
+1	line	Sigmund	When the cave goblins find that the dwarven train has killed their hero, there will be war between them! Saradomin's chosen children can watch as two vile underground races wipe each another out!
+1	line	Sigmund	A-ha-ha-ha-ha-haaa!
+1	line	General Wartface	Are they gone?
+1	line	General Bentnoze	What happen?
+1	line	Player	Sigmund has kidnapped Zanik!
+1	line	General Wartface	He kidnap Chosen Commander? You must rescue her!
+1	line	General Bentnoze	Human will need help. You take our best warrior, Sergeant Mossfists.
+1	line	General Wartface	No! Sergeant Slimetoes best warrior! Take him!
+1	line	Player	We don't have time for this! Why don't I take both warriors?
+1	line	General Bentnoze	Okay.
+1	line	General Bentnoze	Grubfoot! Fetch Mossfists and Slimetoes and tell them to meet {player} in Lumbridge Swamp!
+1	line	General Bentnoze	You take ancient goblin mace. Maybe it be useful.
+1	line	General Wartface	You rescue Chosen Commander and she lead us all to glory!
+1	action	end
+0	section	Talking to the generals
+1	select	Select an option
+1	option	I've heard that one of your number has got hold of part of a map.
+1	option	How can I rescue Zanik?
+2	line	Player	How can I rescue Zanik?
+2	line	General Bentnoze	Pink robe man say they digging tunnel under Lumbridge Swamp Caves. You go there to rescue Chosen Commander.
+2	line	General Wartface	Sergeants wait for you at entrance to Lumbridge Swamp Caves.
+2	line	General Bentnoze	You take ancient goblin mace. Maybe it be useful.
+2	cond	If the player lost the ancient mace:
+3	line	Player	I lost the mace.
+3	line	General Wartface	We know! Some goblin find it, give it back here.
+3	line	General Bentnoze	Me tell you human not clever enough! He lose mace.
+3	line	General Wartface	You want mace, you give us 1,000 coins. Maybe you not lose it again if you have to pay!
+3	select	Select an Option
+3	option	Fair enough. Here you go.
+4	line	Player	Fair enough. Here you go.
+4	cond	If the player doesn't have 1,000 coins:
+5	line	General Bentnoze	You stupid human! You not have enough money!
+5	line	General Wartface	When come back, bring 1,000 coins.
+5	action	end
+4	cond	If the player has 1,000 coins:
+5	action	
+5	action	
+5	line	General Bentnoze	You take ancient goblin mace now and rescue Chosen Commander!
+5	line	General Wartface	Remember, mace has power to rob enemy of power of Prayer!
+5	line	General Bentnoze	Pink robe man say they digging tunnel under Lumbridge Swamp Caves. You go there to rescue Chosen Commander.
+5	line	General Wartface	Sergeants wait for you at entrance to Lumbridge Swamp Caves.
+5	action	end
+3	option	No way
+4	line	Player	No way!
+4	line	General Bentnoze	Well then, human no get mace.
+4	line	General Wartface	But me not think you able to kill Sigmund with no mace.
+4	line	General Bentnoze	So if you care about big-eyed friend, you find 1,000 coins!
+4	action	end
+2	action	end
+1	option	So how is life for the goblins?
+0	section	Talking to Ambassador Alvijar
+1	line	Ambassador Alvijar	Thank you for helping with the dig! I hear that the work on the tunnel is now complete and the first train will be making the journey very soon!
+1	line	Player	You've got to stop the train! Sigmund is planning something terrible down there!
+1	line	Ambassador Alvijar	What are you babbling about? Everyone was cleared out of the tunnel when we completed work. There's no reason to stop the train.
+1	action	end
+0	section	Attempting to enter the rail station via Dorgesh-Kaan
+1	box	The staircase is closed while the train station is being completed. You will have to find another way down there.
+0	section	Talking to the Sergeants in the Lumbridge Swamp
+1	line	Sergeant Slimetoes	You {player}?
+1	line	Player	Yes.
+1	line	Sergeant Mossfists	Generals say we help you rescue Chosen Commander.
+1	line	Sergeant Slimetoes	It too important for puny human to do on own. You just get killed.
+1	line	Sergeant Mossfists	So we come to look after you so you not die.
+1	line	Sergeant Slimetoes	Grubfoot say pink robe man take Chosen Commander down this hole into new tunnel.
+1	line	Sergeant Mossfists	We distract guards for you. If we see them, we attack them so you get past while we fighting!
+1	action	end
+0	section	Talking to the Sergeants in the Lumbridge Swamp Caves
+1	line	Sergeant Mossfists/Slimetoes	Look, there new hole with ladder just next to climby-out rope. We go down there.
+1	action	end
+0	section	Talking to the Sergeants on the surface again
+1	line	Sergeant Mossfists/Slimetoes	What we waiting for? We must go down into tunnel and rescue Chosen Commander!
+1	action	end
+0	section	The under-underground
+1	line	Guard	Oh no! Goblins!
+1	line	Sergeant Mossfists	Ha ha! Puny human scared of me!
+1	line	Sergeant Slimetoes	No he scared of me!
+1	line	Player	He's probably just gone to get reinforcements. He'll be back in a few moments with more guards.
+1	action	end
+0	section	Coordinating with the sergeants
+0	section	With both sergeants
+1	select	Select an option
+1	option	Both of you follow me
+2	line	Player	Both of you follow me.
+2	line	Sergeant Mossfists/Slimetoes	Okay.
+2	action	end
+1	option	One of you wait here
+2	line	Player	One of you wait here.
+2	line	Sergeant Mossfists/Slimetoes	Okay.
+2	action	end
+1	option	Both of you wait here
+2	line	Player	Both of you wait here.
+2	line	Sergeant Mossfists/Slimetoes	Okay.
+2	action	end
+0	section	With one sergeant
+1	select	Select an option
+1	option	Wait here
+2	line	Player	Wait here.
+2	line	Sergeant Mossfists/Slimetoes	Okay.
+1	option	Follow me
+2	line	Player	Follow me.
+2	line	Sergeant Mossfists/Slimetoes	Okay.
+0	section	The distraction
+0	section	Guards engaging in combat with the sergeants
+1	line	Guard	Goblin!
+1	line	Guard	Kill it!
+1	line	Guard	Goblins!
+1	line	Guard	Die goblin!
+0	section	Sergeants when in combat with the guards
+1	option	Dialogue 1
+2	line	Sergeant Mossfists/Slimetoes	Quick! Me keep human busy!
+1	option	Dialogue 2
+2	line	Sergeant Mossfists/Slimetoes	Ha ha ha!
+1	option	Dialogue 3
+2	line	Sergeant Mossfists/Slimetoes	Take that!
+0	section	If the guards spot the player
+1	line	Guard	You there!
+1	box	You are caught and thrown out of the tunnel.
+0	section	If the guard at the end spots the player
+1	line	Guard	Intruder!
+1	box	You are caught and thrown out of the tunnel.
+0	section	Talking to either of the sergeants while they are fighting the guards
+1	line	Sergeant Mossfists/Slimetoes	You go quick! I keep guard busy!
+1	action	end
+0	section	Climbing down to the railway
+1	line	Sigmund	At last I have defeated you, you filthy goblin!
+1	line	Sigmund	Any moment now the first dwarf train will come thundering down this tunnel and crush you! And then the goblins and the dwarves will go to war!
+1	line	Sigmund	Ha ha ha ha ha!
+1	line	Zanik	You monster!
+1	line	Sigmund	No, YOU'RE the monster! That's why you and all your filthy species must die!
+1	line	Sigmund	We meet again, {player}!
+1	line	Sigmund	This time your goblin friend cannot help you. You are on your own and have no way to overcome my prayers!
+1	line	Zanik	Help! Help!
+0	section	If Sigmund is attacked with melee
+1	line	Sigmund	Saradomin protect me from melee!
+0	section	If Sigmund is attacked with Ranged
+1	line	Sigmund	Saradomin protect me from missiles!
+0	section	If Sigmund is attacked with Magic
+1	line	Sigmund	Saradomin protect me from Magic!
+0	section	Attempting to untie Zanik during the fight
+1	line	Sigmund	Got you!
+1	box	You cannot untie Zanik until you have defeated Sigmund!
+0	section	Talking to Ambassador Alvijar
+1	line	Ambassador Alvijar	Thank you for helping with the dig! I hear that the work on the tunnel is now complete and the first train will be making the journey very soon!
+1	line	Player	You've got to stop the train! Sigmund has tied Zanik to the tracks!
+1	line	Ambassador Alvijar	What are you babbling about? Everyone was cleared out of the tunnel when we completed work. There's no reason to stop the train.
+1	action	end
+0	section	Attacking him with the ancient mace special
+1	line	Sigmund	What's happening? That weapon is overcoming Saradomin's protection! You've taken away the last of my prayer energy!
+1	action	end
+0	section	Defeating Sigmund
+1	line	Sigmund	Bah! You win again, {player}! But someday, somehow, I will have my revenge!
+1	line	Zanik	Quick, {player}! Untie me before the train comes!
+1	box	~ The grand opening of the Dorgesh-Kaan - Keldagrim train line ~
+1	line	Ur-tag	It gives me great pleasure to declare this new train link open!
+1	line	Ur-tag	{player}, Zanik has told me about your exploits. It seems that all the Dorgeshuun owe you our lives once again.
+1	line	Player	All in a day's work for an adventurer like me!
+1	line	Ur-tag	As a reward, I suggest you keep the ancient goblin mace that you helped to excavate.
+1	line	Ur-tag	Most of the Dorgeshuun would be happy if such a war-like artefact was kept outside the city, and I am sure you will keep it in safe hands.
+1	line	Player	Thank you, Ur-tag!

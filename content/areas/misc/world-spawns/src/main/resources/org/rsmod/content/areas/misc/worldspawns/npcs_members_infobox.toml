@@ -6956,7 +6956,7 @@ coords = '0_42_83_55_46'
 
 # Tegdak
 [[spawn]]
-npc = 'slice_goblin_archaeologist'
+npc = 'slice_goblin_archaeologist_post_quest'
 coords = '0_42_83_56_33'
 
 # Moths (Dorgesh-Kaan)
