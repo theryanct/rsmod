@@ -86,7 +86,7 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
     fun ScriptContext.bindScenes(quest: QuestDef) {
         this@DreamMentorHooks.quest = quest
         onOpLoc1(DreamLocs.cave_wall_entrance) { crawl(it.loc.coords) }
-        onPlayerLogin { if (inCave(player.coords) || player.questState(quest) in LEFT_CAVE..POTION) showCyrisus(player) }
+        onPlayerLogin { if (inCave(player.coords) || player.questState(quest) in RESTORED..POTION) showCyrisus(player) }
         with(SharedLocUse) {
             claim(DreamLocs.brazier, DreamObjs.tinderbox, "Dream Mentor", claims = { braziersTurn() }) { lightBrazier() }
         }
@@ -140,9 +140,10 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
 
     private fun showCyrisus(player: Player) {
         val state = player.questState(quest)
-        val outside = state in LEFT_CAVE..POTION
+        // Restored, he leaves the cave when the player does, by any route ("I'll make my way there myself").
+        val outside = state in LEFT_CAVE..POTION || (state == RESTORED && !inCave(player.coords))
         val want = if (outside) outsideForm(player, state) else formFor(player)
-        val at = if (state == LEFT_CAVE) BY_ONEIROMANCER else if (outside) BY_BRAZIER else CYRISUS_AT
+        val at = if (state <= LEFT_CAVE) BY_ONEIROMANCER else if (outside) BY_BRAZIER else CYRISUS_AT
         if (!outside && !inCave(player.coords)) return spawns.despawn(player, CYRISUS_KEY)
         val live = spawns.active(player, CYRISUS_KEY)
         if (live != null && want != null && live.type.isType(want) && live.coords.chebyshevDistance(at) <= 8) return
@@ -157,9 +158,9 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
      */
     private fun outsideForm(player: Player, state: Int): NpcType {
         val style = player.vars[DreamVarbits.combattype].coerceIn(STYLE_MELEE, STYLE_RANGED)
-        val multi = if (state == LEFT_CAVE) style else style + 3
-        VarPlayerIntMapSetter.set(player, DreamVarbits.cyris_multi, multi)
-        return if (state == LEFT_CAVE) DreamNpcs.outside else DreamNpcs.outside_brazier
+        val byOneiromancer = state <= LEFT_CAVE
+        VarPlayerIntMapSetter.set(player, DreamVarbits.cyris_multi, if (byOneiromancer) style else style + 3)
+        return if (byOneiromancer) DreamNpcs.outside else DreamNpcs.outside_brazier
     }
 
     private fun ProtectedAccess.stage(state: Int) {
@@ -471,12 +472,14 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
      */
     private fun ProtectedAccess.giveVial(npc: Npc?) {
         val state = player.questState(quest)
-        if (state != LEFT_CAVE && state != MAKING) return
+        if (state != RESTORED && state != LEFT_CAVE && state != MAKING) return
         if (state == MAKING && DreamObjs.vials.any { invTotal(inv, it) > 0 || invTotal(bank, it) > 0 }) return
         if (inv.freeSpace() == 0) return
         invAdd(inv, DreamObjs.vial_empty)
-        if (state == LEFT_CAVE) {
+        if (state != MAKING) {
             player.setQuestState(quest, MAKING)
+            // The brazier is shared with Lunar Diplomacy's dream: DM starts it unlit (lit by the player at step 22).
+            set(DreamVarbits.brazier_lit, 0)
             showCyrisus(player)
         }
     }

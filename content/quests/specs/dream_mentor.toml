@@ -79,8 +79,18 @@ when = ["state=20"]
 section = "Talking to Cyrisus next to the Oneiromancer first"
 
 [[talk.rules]]
+when = ["state=18", "!at:2338,10356,2354,10368,2"]
+section = "Talking to Cyrisus next to the Oneiromancer first"
+
+[[talk.rules]]
 when = ["state>=22", "state<=24"]
 section = "Talking to Cyrisus next to the brazier"
+
+[talk.conditions]
+"With the potion in the inventory:" = "carries:dream_vial_full"
+"Without the potion in the inventory:" = "carries_none:dream_vials"
+# The transcript's empty-vial branch also covers a part-made potion ("Water, goutweed and one astral rune all in that tiny vial").
+"With an empty dream vial in the inventory:" = ["!carries:dream_vial_full", "carries_any:dream_vials"]
 
 [talk.options]
 "Yes." = ["set_state:2"]
@@ -114,9 +124,6 @@ then = ["hook:dream_jack_after"]
 [talk.conditions]
 "If the player's inventory is full:" = "!inv_space"
 "If the chest is in the player's bank:" = "!carries:dream_chest"
-"With the potion in the inventory:" = "carries:dream_vial_full"
-"Without the potion in the inventory:" = "carries_none:dream_vials"
-"With an empty dream vial in the inventory:" = "carries:dream_vial_empty"
 
 [talk.options]
 "Using the bank" = ["hook:dream_jack_bank"]
@@ -126,8 +133,9 @@ then = ["hook:dream_jack_after"]
 [[talk]]
 npcs = ["lunar_oneiromancer"]
 
+# 18 or 20: restored, out of the cave by any route (the crawl or a teleport).
 [[talk.rules]]
-when = ["state=20"]
+when = ["state>=18", "state<=20"]
 section = "Dream Mentoring"
 
 [[talk.rules]]
