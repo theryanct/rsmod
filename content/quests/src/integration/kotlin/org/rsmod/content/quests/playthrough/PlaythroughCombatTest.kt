@@ -36,7 +36,7 @@ class PlaythroughCombatTest {
                         val imps = PlaythroughWorld.npcs().filter { it.type.internalName == "imp" && it.coords.chebyshevDistance(p.coords) <= 8 }
                         trail += "t${i * 3}: at=${p.coords} interaction=${p.interaction} pvn=${p.isInPvnCombat()} xp=${melee(p) - before} " +
                             "imps=" + imps.joinToString { n -> "${n.coords} hp=${n.hitpoints}/${n.type.hitpoints} ops=${n.visType.op.toList()} mode=${n.mode}" } +
-                            " righthand=${p.righthand} queues=${p.queueList.size}"
+                            " worn=${p.worn.mapNotNull { it?.id }} queues=${p.queueList.size}"
                     }
                     idle(3)
                 }
