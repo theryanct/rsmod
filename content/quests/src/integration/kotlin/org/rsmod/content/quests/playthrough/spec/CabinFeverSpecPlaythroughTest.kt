@@ -12,6 +12,7 @@ import org.rsmod.content.quests.cabinfever.CabinFever
 import org.rsmod.content.quests.cabinfever.CabinFever.Companion.CABIN_FEVER
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.framework.questPoints
+import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.piratestreasure.PiratesTreasure.Companion.PIRATES_TREASURE
 import org.rsmod.content.quests.playthrough.PlaythroughBuilder
@@ -152,6 +153,7 @@ class CabinFeverSpecPlaythroughTest {
                     it.setSkillXpOverride(stat, 1.0)
                     xpBefore[i] = it.statMap.getFineXP(stat)
                 }
+                it.syncQuestPoints() // the setup's prereqs count too; completion recomputes
                 qpBefore = it.questPoints
             }
             repeat(3) { shot ->
