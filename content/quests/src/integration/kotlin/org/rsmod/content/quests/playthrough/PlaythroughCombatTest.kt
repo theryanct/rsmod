@@ -32,7 +32,12 @@ class PlaythroughCombatTest {
                 npcOp("imp", "Attack", at = IMP_SPAWN, expectDialogue = false)
                 // DIAG (CI 48421278880: no xp): what the player is doing each few ticks.
                 repeat(10) { i ->
-                    server("combat state $i") { p -> trail += "t${i * 3}: at=${p.coords} interaction=${p.interaction} pvn=${p.isInPvnCombat()} xp=${melee(p) - before}" }
+                    server("combat state $i") { p ->
+                        val imps = PlaythroughWorld.npcs().filter { it.type.internalName == "imp" && it.coords.chebyshevDistance(p.coords) <= 8 }
+                        trail += "t${i * 3}: at=${p.coords} interaction=${p.interaction} pvn=${p.isInPvnCombat()} xp=${melee(p) - before} " +
+                            "imps=" + imps.joinToString { n -> "${n.coords} hp=${n.hitpoints}/${n.type.hitpoints} ops=${n.visType.op.toList()} mode=${n.mode}" } +
+                            " righthand=${p.righthand} queues=${p.queueList.size}"
+                    }
                     idle(3)
                 }
                 server("melee xp from real hits") { p -> assertTrue(melee(p) > before, "no melee xp after attacking: ${melee(p)} vs $before\n" + trail.joinToString("\n")) }

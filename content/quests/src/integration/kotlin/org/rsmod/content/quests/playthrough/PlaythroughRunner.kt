@@ -376,6 +376,7 @@ class PlaythroughRunner(
     private var midRelogs = 0
 
     fun run() {
+        PlaythroughWorld.npcs = { deps.npcList.filterNotNull() }
         try {
             runSteps()
         } finally {
@@ -3922,4 +3923,9 @@ class PlaythroughRunner(
         const val MAX_QUEST_POINTS = 1000
         const val MAX_STAT_LEVEL = 99
     }
+}
+
+/** The running playthrough's world, for a test's `server` step to look at (DIAG combat 12-09). */
+internal object PlaythroughWorld {
+    @Volatile var npcs: () -> List<Npc> = { emptyList() }
 }
