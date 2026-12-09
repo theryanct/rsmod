@@ -1,0 +1,917 @@
+#!/usr/bin/env python3
+"""quest_spec_gen.py: draft a quest spec (schema v1, content/quests/specs/QUEST_SCHEMA.md) from wiki-cache.
+
+Stream B of the quest spec template (owner: skilling). Reads ~/code/wiki-cache (the quest page's
+{{Quest details}} + {{Quest rewards}}, the Quick guide, Transcript:<Quest>, Transcript:<npc>) plus the
+rev243 cache dumps and the repo's quest-check tables, and writes:
+  specs/<key>.toml               the spec draft (every guess marked "# Generated guess")
+  <Pascal>SpecHooks.kt           a Kotlin hook skeleton (one stub per hook: name the spec uses)
+  <Pascal>SpecPlaythroughTest.kt a playthrough test calling the shared spec harness (stream C)
+  <key>.flags.txt                everything a person must look at (also printed)
+
+FLAGGED, never silent: an npc the Quick guide sends the player to that has no Wiki dialogue
+(it neither speaks in Transcript:<Quest> nor has a Transcript:<npc> page), an npc with no toml
+spawn or several, a Wiki item/npc with no cache symbol, a transcript condition with no predicate.
+
+Usage: python -I quest_spec_gen.py "<Wiki quest name>" [--key snake] [--repo DIR] [--out DIR]
+           [--fetch-missing] [--json FILE] [--stdout]
+Default --repo: the cwd if it is an rsmod checkout, else ~/code/rsmod. Default --out: <repo>/build/quest-spec-gen/<key>.
+Stdlib only.
+"""
+import argparse
+import importlib.util
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from collections import OrderedDict, defaultdict
+
+HOME = os.path.expanduser("~")
+WIKI = os.path.join(HOME, "code", "wiki-cache")
+DUMPS = os.path.join(WIKI, "osrs-dumps", "rev243")
+API = "https://oldschool.runescape.wiki/api.php"
+UA = {"User-Agent": "wiki-cache-bot/1.0"}
+GUESS = "# Generated guess: check."
+# Mirrors framework/spec/QuestSpec.kt BUILT_* (fail-closed loader): emit nothing outside these.
+BUILT_PREDICATES = {"state", "started", "complete", "not_started", "carries", "carries_all", "carries_any", "carries_none"}
+BUILT_ACTIONS = {"set_state", "take", "take_all", "give", "section", "complete", "mes"}
+HARNESS_TODO = "TODO(stream C): bind to devops' shared spec test harness once its API is published."
+
+STATS = ["attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic", "cooking",
+         "woodcutting", "fletching", "fishing", "firemaking", "crafting", "smithing", "mining",
+         "herblore", "agility", "thieving", "slayer", "farming", "runecraft", "hunter", "construction"]
+
+
+def norm(s):
+    s = urllib.parse.unquote(s)
+    return re.sub(r"[^a-z0-9]", "", s.lower().replace("&", "and"))
+
+
+# ---------------------------------------------------------------- wiki-cache resolver
+
+
+class Cache:
+    """Every page file under the cache root, journals/ and transcripts/, keyed by norm(title).
+    Spellings differ (spaces/underscores, %28 escapes, ' as _, .md/.wiki): the newest file wins."""
+
+    def __init__(self, root=WIKI):
+        self.root = root
+        self.idx = {}
+        for sub in ("", "journals", "transcripts"):
+            d = os.path.join(root, sub)
+            if not os.path.isdir(d):
+                continue
+            for f in os.listdir(d):
+                m = re.match(r"(.*)\.(md|wiki)$", f)
+                p = os.path.join(d, f)
+                if not m or not os.path.isfile(p) or os.path.getsize(p) == 0:
+                    continue
+                k = norm(m.group(1))
+                if k not in self.idx or os.path.getmtime(p) > os.path.getmtime(self.idx[k]):
+                    self.idx[k] = p
+
+    def path(self, title):
+        return self.idx.get(norm(title.replace("Transcript:", "Transcript_").replace("/", "_")))
+
+    def read(self, title):
+        p = self.path(title)
+        return open(p, encoding="utf-8").read() if p else None
+
+    def fetch(self, title):
+        url = API + "?" + urllib.parse.urlencode(
+            {"action": "parse", "page": title, "prop": "wikitext", "format": "json", "redirects": 1})
+        data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))
+        time.sleep(1)
+        if "parse" not in data:
+            return None
+        name = re.sub(r"[^\w%'.-]", "_", title.replace("Transcript:", "Transcript_").replace("/", "_").replace(" ", "_"))
+        p = os.path.join(self.root, name + ".wiki")
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            f.write(data["parse"]["wikitext"]["*"])
+        self.idx[norm(os.path.splitext(name)[0])] = p
+        return p
+
+
+# ---------------------------------------------------------------- wikitext helpers
+
+
+def template(text, name):
+    """The first {{name ...}} as an ordered dict of its |key = value params (brace-matched)."""
+    m = re.search(r"\{\{\s*" + re.escape(name) + r"\s*(?=[|}\n])", text, re.I)
+    if not m:
+        return None
+    i, depth, start = m.start(), 0, m.start()
+    while i < len(text):
+        if text.startswith("{{", i) or text.startswith("[[", i):
+            depth += 1
+            i += 2
+        elif text.startswith("}}", i) or text.startswith("]]", i):
+            depth -= 1
+            i += 2
+            if depth == 0:
+                break
+        else:
+            i += 1
+    body = text[start + 2 : i - 2]
+    parts, depth, cur = [], 0, ""
+    j = 0
+    while j < len(body):
+        two = body[j : j + 2]
+        if two in ("{{", "[["):
+            depth += 1
+            cur += two
+            j += 2
+            continue
+        if two in ("}}", "]]"):
+            depth -= 1
+            cur += two
+            j += 2
+            continue
+        if body[j] == "|" and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += body[j]
+        j += 1
+    parts.append(cur)
+    out = OrderedDict()
+    for n, p in enumerate(parts[1:], 1):
+        if "=" in p and re.match(r"\s*[\w ]+\s*=", p):
+            k, v = p.split("=", 1)
+            out[k.strip()] = v.strip()
+        else:
+            out[str(n)] = p.strip()
+    return out
+
+
+def links(text):
+    """[[Target|label]] targets (no File:/Category:), in order, deduped."""
+    seen, out = set(), []
+    for m in re.finditer(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]", text or ""):
+        t = m.group(1).strip()
+        if re.match(r"(File|Category|Image):", t, re.I) or t in seen:
+            continue
+        seen.add(t)
+        out.append(t)
+    return out
+
+
+def plain(s):
+    s = re.sub(r"\{\{SCP\|([^|}]+)\|([^|}]+)[^}]*\}\}", r"\2 \1", s)
+    s = re.sub(r"\{\{(?:plink|plinkp)\|([^|}]+)[^}]*\}\}", r"\1", s)
+    s = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", s)
+    s = re.sub(r"\{\{[^}]*\}\}", "", s)
+    s = re.sub(r"<[^>]+>|'''|''", "", s)
+    return re.sub(r"\s+", " ", s).strip(" *")
+
+
+# ---------------------------------------------------------------- cache dumps + repo tables
+
+
+def read_dump(path):
+    """[sym] records -> {sym: {"name": str|None, "ops": [..], "multinpc": [children]}}."""
+    recs, cur = {}, None
+    for line in open(path, encoding="utf-8", errors="replace"):
+        line = line.rstrip("\n")
+        m = re.match(r"^\[([^\]]+)\]$", line)
+        if m:
+            cur = recs.setdefault(m.group(1), {"name": None, "ops": [], "multinpc": []})
+            continue
+        if cur is None or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        if k == "name":
+            cur["name"] = v
+        elif re.match(r"op\d$", k):
+            cur["ops"].append(v)
+        elif k == "multinpc":
+            cur["multinpc"].append(v.split(",", 1)[1])
+    return recs
+
+
+class Symbols:
+    def __init__(self, repo):
+        self.npc = read_dump(os.path.join(DUMPS, "dump.npc"))
+        self.obj = read_dump(os.path.join(DUMPS, "dump.obj"))
+        self.base = {}
+        for s, r in self.npc.items():
+            for c in r["multinpc"]:
+                if c != "null":
+                    self.base.setdefault(c, s)
+        self.npc_by_name, self.obj_by_name = defaultdict(list), defaultdict(list)
+        for s, r in self.npc.items():
+            if r["name"] and r["name"] != "null":
+                self.npc_by_name[norm(r["name"])].append(s)
+        for s, r in self.obj.items():
+            if r["name"] and r["name"] != "null" and not s.startswith("cert_") and "_placeholder" not in s:
+                self.obj_by_name[norm(r["name"])].append(s)
+        self.spawns = defaultdict(list)
+        self.spawn_files = defaultdict(list)
+        content = os.path.join(repo, "content")
+        for dp, dns, fns in os.walk(content):
+            dns[:] = [d for d in dns if d not in ("build", ".gradle", "test", "integration")]
+            for f in fns:
+                if not f.endswith(".toml"):
+                    continue
+                p = os.path.join(dp, f)
+                txt = open(p, encoding="utf-8", errors="replace").read()
+                for blk in re.split(r"\[\[spawn\]\]", txt)[1:]:
+                    n = re.search(r"npc\s*=\s*'([^']+)'", blk)
+                    c = re.search(r"coords\s*=\s*'(\d+)_(\d+)_(\d+)_(\d+)_(\d+)'", blk)
+                    if n and c:
+                        lv, mx, mz, lx, lz = map(int, c.groups())
+                        self.spawns[n.group(1)].append([mx * 64 + lx, mz * 64 + lz, lv])
+                        self.spawn_files[n.group(1)].append(os.path.relpath(p, repo))
+
+    def obj_sym(self, name):
+        c = self.obj_by_name.get(norm(name), [])
+        return sorted(c, key=len)[0] if c else None
+
+    def family(self, sym):
+        """A multinpc family: the base and every child."""
+        b = self.base.get(sym, sym)
+        return [b] + [c for c in self.npc[b]["multinpc"] if c != "null"] if b in self.npc else [sym]
+
+
+def tsv(path):
+    out = []
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            if line.strip() and not line.startswith("#"):
+                out.append(line.rstrip("\n").split("\t"))
+    return out
+
+
+class QuestTables:
+    def __init__(self, repo):
+        q = os.path.join(repo, "tools", "quest-check")
+        self.end = {r[0]: r for r in tsv(os.path.join(q, "quest_end_states.tsv"))}
+        self.qh_values = {r[0]: [int(x) for x in r[1].split(",") if x.strip().lstrip("-").isdigit()]
+                          for r in tsv(os.path.join(q, "qh_state_values.tsv")) if len(r) > 1}
+        self.qh_steps = defaultdict(list)
+        for r in tsv(os.path.join(q, "qh_steps.tsv")):
+            if len(r) >= 4:
+                self.qh_steps[r[0]].append(r)
+
+    def quest_row(self, name):
+        k = norm(name)
+        for cand in (k, re.sub(r"^the", "", k), re.sub(r"^a", "", k)):
+            if "quest_" + cand in self.end:
+                return self.end["quest_" + cand]
+        for row, r in self.end.items():
+            if norm(row[6:]) == k:
+                return r
+        return None
+
+    def qh_key(self, name):
+        k = norm(name)
+        for cand in (k, re.sub(r"^the", "", k), re.sub(r"^a", "", k)):
+            if cand in self.qh_values:
+                return cand
+        return None
+
+
+def load_converter(repo):
+    spec = importlib.util.spec_from_file_location("transcript_diff", os.path.join(repo, "tools", "quest-check", "transcript_diff.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.load_converter(repo)[1]
+
+
+# ---------------------------------------------------------------- analysis
+
+
+def snake(name):
+    return re.sub(r"_+", "_", re.sub(r"[^a-z0-9]+", "_", name.lower().replace("'", ""))).strip("_")
+
+
+def pascal(key):
+    return "".join(p.capitalize() for p in key.split("_"))
+
+
+def sections(rows):
+    """Transcript rows -> [{"title", "level", "rows", "speakers", "continues"}] (both == and === heads)."""
+    out = []
+    for r in rows:
+        depth, kind = r[0], r[1]
+        if kind == "section":
+            out.append({"title": r[2], "rows": [], "speakers": [], "continues": []})
+            continue
+        if not out:
+            out.append({"title": "", "rows": [], "speakers": [], "continues": []})
+        s = out[-1]
+        s["rows"].append(r)
+        if kind == "line" and r[2] != "Player" and r[2] not in s["speakers"]:
+            s["speakers"].append(r[2])
+        if kind == "cond":
+            s.setdefault("conds", []).append((depth, r[2]))
+        if kind == "action":
+            m = re.search(r"[Cc]ontinues (?:in|at|to) (?:the )?(.+?) section", r[2])
+            if m:
+                under = [c for dd, c in s.get("conds", []) if dd < depth]
+                s["continues"].append(m.group(1).strip())
+                s.setdefault("continues_under", []).append((m.group(1).strip(), under[-1] if under else None))
+    return [s for s in out if s["rows"]]
+
+
+def section_npc(sec):
+    m = re.search(r"\b(?:to|with|for|gives?|giving[^\n]*? to)\s+(.+?)(?:\s+(?:with|after|before|again|while|about|when|if)\b.*)?$", sec["title"])
+    named = m.group(1).strip() if m else None
+    if named and named.startswith("the "):
+        named = named[4:]
+    return named, sec["speakers"]
+
+
+def guess_condition(text, sets):
+    t = text.lower()
+    s = next(iter(sets), None)
+    if s:
+        if re.search(r"(does not|doesn't|do not|don't) have (all|every)", t):
+            return f"!carries_all:{s}"
+        if re.search(r"\bha(s|ve) (all|every)\b", t) or "all four" in t and "not" not in t:
+            return f"carries_all:{s}"
+        if re.search(r"\bha(s|ve) (some|any|at least)", t):
+            return f"carries_any:{s}"
+        if re.search(r"(does not|doesn't) have (any|the)", t):
+            return f"carries_none:{s}"
+    if re.search(r"(completed|finished) the quest|after (completing|the quest)", t):
+        return "complete"
+    if re.search(r"(has not|hasn't|not) started", t):
+        return "not_started"
+    return None
+
+
+def analyse(name, args, repo, flags):
+    cache = Cache()
+    titles = {"page": name, "quick": name + "/Quick guide", "transcript": "Transcript:" + name,
+              "journal": "Transcript:" + name + "_Journal"}
+    texts = {}
+    for k, t in titles.items():
+        txt = cache.read(t) or cache.read(t.replace("/", " ")) or cache.read(t.replace("/", "_"))
+        if txt is None and args.fetch_missing and k != "journal":
+            p = cache.fetch(t)
+            txt = open(p, encoding="utf-8").read() if p else None
+        texts[k] = txt
+        if txt is None:
+            flags.append(f"source: {t} not in wiki-cache{'' if args.fetch_missing else ' (rerun with --fetch-missing)'}")
+    page, quick, trans = texts["page"] or "", texts["quick"] or "", texts["transcript"] or ""
+    m = re.search(r"\{\{Quest details page\|([^}|]+)", quick)
+    if m and not page and norm(m.group(1)) != norm(name):
+        page = cache.read(m.group(1)) or ""
+    details = template(page, "Quest details") or {}
+    rewards_t = template(page, "Quest rewards") or {}
+    infobox = template(page, "Infobox Quest") or {}
+
+    syms = Symbols(repo)
+    tables = QuestTables(repo)
+    convert = load_converter(repo)
+    rows = convert(trans) if trans else []
+    secs = sections(rows)
+
+    d = OrderedDict()
+    key = args.key or snake(name)
+    d["key"], d["name"], d["wiki_page"] = key, name, name.replace(" ", "_")
+    row = tables.quest_row(name)
+    if row:
+        kind, var = row[2].split(":", 1)
+        d["var_kind"], d["var"], d["complete"], d["list_row"] = kind, var, int(row[3]), row[0]
+    else:
+        flags.append("quest: no quest_end_states.tsv row (progress var + complete unknown)")
+    d["qh"] = tables.qh_key(name)
+    if not d["qh"]:
+        flags.append("qh: no Quest Helper key in qh_state_values.tsv")
+    qh_vals = tables.qh_values.get(d["qh"], [])
+    d["qh_values"] = qh_vals
+    started = next((v for v in qh_vals if v > 0), 1)
+
+    # Quest points: rewards template, else infobox.
+    qp = rewards_t.get("qp") or infobox.get("qp")
+    d["quest_points"] = int(re.sub(r"\D", "", qp)) if qp and re.sub(r"\D", "", qp) else None
+    if d["quest_points"] is None:
+        flags.append("rewards: quest points not found")
+
+    # Requirements.
+    req = details.get("requirements", "")
+    qnames = {norm(q["page_name"]): q["page_name"]
+              for q in json.load(open(os.path.join(WIKI, "quest_bucket.json"), encoding="utf-8"))["bucket"]}
+    d["req_quests"] = [qnames[norm(l)] for l in links(req) if norm(l) in qnames and norm(l) != norm(name)]
+    d["req_skills"] = []
+    for line in req.splitlines():
+        for m in re.finditer(r"\{\{SCP\|([A-Za-z]+)\|(\d+)([^}]*)\}\}", line):
+            stat = m.group(1).lower()
+            if stat in ("quest", "combat"):
+                continue
+            boost = not re.search(r"not boostable|boostable\s*=\s*no|\{\{Boostable\|no", line + m.group(3), re.I)
+            d["req_skills"].append({"stat": stat, "level": int(m.group(2)), "boostable": boost})
+        m = re.search(r"\{\{SCP\|Combat\|(\d+)", line)
+        if m:
+            d["req_combat"] = int(m.group(1))
+        m = re.search(r"(\d+)\s*\[*quest points?", line, re.I) or re.search(r"\{\{SCP\|Quest\|(\d+)", line)
+        if m:
+            d["req_qp"] = int(m.group(1))
+
+    # Items: Quest details "items" + Quest Helper item lists.
+    item_syms, unresolved = [], []
+    for l in links(details.get("items", "")):
+        s = syms.obj_sym(l)
+        if s:
+            item_syms.append(s)
+        elif not re.search(r"coins?|GP|experience", l, re.I):
+            unresolved.append(l)
+    for r in tables.qh_steps.get(d["qh"], []):
+        if len(r) > 7 and r[7]:
+            for s in r[7].split(","):
+                if s in syms.obj and s not in item_syms:
+                    item_syms.append(s)
+    # Wiki order: first mention in the transcript / Quick guide (full name, else its first word).
+    hay = (trans + "\n" + quick).lower()
+
+    def first_mention(s):
+        n = syms.obj[s]["name"].lower()
+        i = hay.find(n)
+        m = re.search(r"\b" + re.escape(n.split()[0]) + r"\b", hay)
+        return min(i if i >= 0 else len(hay), m.start() if m else len(hay))
+
+    item_syms.sort(key=first_mention)
+    d["items"] = item_syms
+    for u in unresolved:
+        flags.append(f"items: Wiki item [[{u}]] has no cache obj")
+
+    # NPCs: transcript speakers + section titles + Transcript list + Quick guide checklist links.
+    tlist = template(trans, "Transcript list") or {}
+    speakers = OrderedDict()
+    for s in secs:
+        named, sp = section_npc(s)
+        # "'Eagle-eye' Shultz or 'Beefy' Burns" / "X and Y": each name on its own.
+        parts = [p.strip() for p in re.split(r"\s+(?:or|and)\s+|,\s*", named or s["title"]) if p.strip()]
+        for n in sp + ([named] if named else []) + [p for p in parts if norm(p) in syms.npc_by_name]:
+            if n and norm(n) in syms.npc_by_name and s["title"] not in speakers.setdefault(n, []):
+                speakers[n].append(s["title"])
+    for v in tlist.values():
+        if norm(v) in syms.npc_by_name:
+            speakers.setdefault(v, [])
+    guide_npcs = []
+    for blk in re.findall(r"\{\{Checklist\|(.*?)\n\}\}", quick, re.S) or [quick]:
+        for l in links(blk):
+            if norm(l) in syms.npc_by_name and l not in guide_npcs and not syms.obj_sym(l):
+                guide_npcs.append(l)
+    qh_npcs = {}
+    for r in tables.qh_steps.get(d["qh"], []):
+        if r[3] == "NpcStep" and r[4]:
+            for s in r[4].split(","):
+                qh_npcs.setdefault(s, (r[1], r[5] if len(r) > 5 else ""))
+
+    npcs = OrderedDict()
+    for n in list(speakers) + [g for g in guide_npcs if g not in speakers]:
+        cands = syms.npc_by_name[norm(n)]
+        has_talk = [c for c in cands if any(o.lower() == "talk-to" for o in syms.npc[c]["ops"])]
+        fams = OrderedDict()
+        for c in has_talk or cands:
+            fams.setdefault(syms.base.get(c, c), []).append(c)
+        # Prefer the family Quest Helper points at, then one with a toml spawn.
+        pick = next((b for b, cs in fams.items() if any(c in qh_npcs for c in syms.family(b))), None)
+        if pick is None:
+            spawned = [b for b in fams if any(syms.spawns.get(c) for c in syms.family(b))]
+            pick = spawned[0] if spawned else next(iter(fams), None)
+            if len(spawned) > 1:
+                flags.append(f"npc {n}: several spawned families {spawned}; took {pick}")
+        talk = [c for c in fams.get(pick, []) if any(o.lower() == "talk-to" for o in syms.npc[c]["ops"])] or fams.get(pick, [])
+        spawn_sym, at = None, None
+        for c in [s for s in talk if s in qh_npcs] + syms.family(pick or ""):
+            if syms.spawns.get(c):
+                spawn_sym, at = c, syms.spawns[c]
+                break
+        own_page = cache.path("Transcript:" + n) is not None
+        speaks = n in speakers and any(n in s["speakers"] for s in secs)
+        entry = {"name": n, "syms": talk, "base": pick, "spawned_as": spawn_sym, "spawns": at or [],
+                 "sections": speakers.get(n, []), "speaks_in_quest_transcript": speaks,
+                 "own_transcript": own_page, "in_quick_guide": n in guide_npcs}
+        # Test key: the child Quest Helper names, else the first Talk-to child.
+        entry["test_sym"] = next((c for c in talk if c in qh_npcs), talk[0] if talk else None)
+        if entry["test_sym"] in qh_npcs and qh_npcs[entry["test_sym"]][1]:
+            c = re.match(r"(\d+),(\d+),(\d+)", qh_npcs[entry["test_sym"]][1])
+            if c:
+                entry["qh_at"] = [int(v) for v in c.groups()]
+        npcs[n] = entry
+        if not talk:
+            flags.append(f"npc {n}: no cache npc with that name")
+        entry["talks"] = any(any(o.lower() == "talk-to" for o in syms.npc[c]["ops"]) for c in talk)
+        if not entry["talks"]:
+            entry["syms"] = []
+            entry["other"] = talk
+            flags.append(f"npc {n}: no Talk-to op ({', '.join(talk[:3])}); fight/loc-side npc, not a [[talk]] block")
+        elif not speaks and not own_page:
+            flags.append(f"FLAG npc {n}: no Wiki transcript (not in Transcript:{name}, no Transcript:{n}); never a silent talk")
+        if not at:
+            flags.append(f"npc {n}: no toml spawn for {pick} or its multinpc children (TempSpawns or a spawn needed)")
+        elif len(at) > 1:
+            flags.append(f"npc {n}: {len(at)} toml spawns for {spawn_sym}; test uses the first {at[0]}")
+        if at and entry.get("qh_at") and (abs(at[0][0] - entry["qh_at"][0]) > 12 or abs(at[0][1] - entry["qh_at"][1]) > 12 or at[0][2] != entry["qh_at"][2]):
+            flags.append(f"npc {n}: toml spawn {at[0]} vs Quest Helper {entry['qh_at']} (>12 tiles or other level)")
+    d["npcs"] = list(npcs.values())
+
+    # Rewards.
+    rlines, rxp, ritems, runlocks = [], [], [], []
+    for line in rewards_t.get("rewards", "").splitlines():
+        if not line.strip().startswith("*"):
+            continue
+        for m in re.finditer(r"\{\{SCP\|([A-Za-z]+)\|([\d,]+)", line):
+            stat = m.group(1).lower()
+            if stat in STATS:
+                amt = int(m.group(2).replace(",", ""))
+                rxp.append({"stat": stat, "amount": amt})
+                rlines.append(f"{amt:,} {m.group(1).capitalize()} XP".replace(",", ","))
+        if re.search(r"\{\{SCP\|[A-Za-z]+\|[\d,]+", line) and re.search(r"experience", line, re.I) and not re.sub(r"\{\{[^}]*\}\}|\[\[[^\]]*\]\]|\W", "", line.replace("experience", "")):
+            continue
+        if re.search(r"\{\{SCP\|", line):
+            continue
+        txt = plain(line)
+        if re.search(r"quest points?", txt, re.I):
+            continue
+        for l in links(line):
+            s = syms.obj_sym(l)
+            if s and s not in [i["obj"] for i in ritems]:
+                m = re.search(r"(\d+)\s*(?:x\s*)?\[\[" + re.escape(l), line)
+                ritems.append({"obj": s, "count": int(m.group(1)) if m else 1})
+        if ritems and re.match(r"(the|an?) ", txt, re.I):
+            txt = re.sub(r"^(the|an?) ", "", txt, flags=re.I)
+        txt = txt[:1].upper() + txt[1:]
+        if len(txt) > 60 or re.match(r"(after|players? can|this|note)", txt, re.I):
+            runlocks.append(txt)
+        else:
+            rlines.append(txt)
+    d["rewards"] = {"lines": rlines, "xp": rxp, "items": ritems, "unlocks": runlocks}
+    d["scroll_obj"] = ritems[0]["obj"] if ritems else None
+    if not d["scroll_obj"]:
+        flags.append("rewards: scroll_obj unknown (no reward item); pick the reward scroll's model obj")
+
+    # Talk rules.
+    referenced = {c for s in secs for c in s["continues"]}
+    set_name = None
+    if item_syms:
+        lasts = {syms.obj[s]["name"].split()[-1].lower() for s in item_syms}
+        set_name = (lasts.pop() + "s") if len(lasts) == 1 else "required"
+        set_name = re.sub(r"[^a-z0-9_]", "_", set_name)
+    d["sets"] = {set_name: item_syms} if set_name else {}
+    groups = []
+    start_npc = None
+    sd = details.get("start", "")
+    for l in links(sd):
+        if l in npcs:
+            start_npc = l
+            break
+    for n, e in npcs.items():
+        if not e["syms"]:
+            continue
+        rules = []
+        for t in e["sections"]:
+            s = next(x for x in secs if x["title"] == t)
+            if t in referenced and not any(r for r in s["rows"] if r[1] == "option"):
+                continue
+            rule = OrderedDict(section=t)
+            low = t.lower()
+            if n == start_npc and not groups and not rules and not any(re.search(r"after|complet", t, re.I) for _ in [0]):
+                rule["when"] = ["state=0"]
+            elif re.search(r"after (the quest|completing|completion)|post-quest|post quest", low):
+                rule["when"] = ["complete"]
+            elif re.search(r"\b(giving|give|hand|return|finish)", low) and set_name:
+                rule["when"] = [f"state={started}", f"carries_all:{set_name}"]
+            elif re.search(r"\b(no|without) ", low) and set_name:
+                rule["when"] = [f"state={started}"]
+            elif re.search(r"\b(some|part|few)\b", low) and set_name:
+                rule["when"] = [f"state={started}", f"carries_any:{set_name}"]
+            else:
+                rule["when"] = ["started"]
+            rule["guess"] = True
+            for c, cond in s.get("continues_under", []):
+                done = ["complete"] if re.search(r"complete|finish|reward", c, re.I) else []
+                if cond is None:
+                    take = [f"take_all:{set_name}"] if set_name and done and any(f"carries_all:{set_name}" in w for w in rule["when"]) else []
+                    rule.setdefault("then", []).extend(take + [f"section:{c}"] + done)
+                else:
+                    pred = guess_condition(cond, d["sets"]) or "TODO"
+                    take = [f"take_all:{set_name}"] if set_name and done and pred == f"carries_all:{set_name}" else []
+                    st_now = f"state={started}" if rule["when"] == ["state=0"] else None
+                    rule.setdefault("after", []).append({"if": ([st_now] if st_now else []) + [pred], "do": take + [f"section:{c}"] + done})
+            rules.append(rule)
+        # Most specific first: carries_all, carries_any, bare state, started, complete last.
+        order = lambda r: (0 if r["when"] == ["state=0"] else 1 if any("carries_all" in w for w in r["when"]) else
+                           2 if any("carries_any" in w for w in r["when"]) else 3 if r["when"][0].startswith("state=") else
+                           5 if r["when"] == ["complete"] else 4)
+        rules.sort(key=order)
+        if len(rules) == 1 and rules[0]["when"] == ["started"]:
+            rules[0]["when"] = []
+        if n == start_npc and not any(r["when"] == ["complete"] for r in rules):
+            flags.append(f"talk {n}: no post-quest section in the transcript; add an authored line (schema: authored, post-quest only)")
+        conds, opts = OrderedDict(), OrderedDict()
+        for t in e["sections"]:
+            s = next(x for x in secs if x["title"] == t)
+            last_select = None
+            for r in s["rows"]:
+                if r[1] == "select":
+                    last_select = r[2]
+                elif r[1] == "cond":
+                    g = guess_condition(r[2], d["sets"])
+                    conds[r[2]] = g
+                    if g is None:
+                        flags.append(f"talk {n}: condition with no predicate: \"{r[2]}\" (section {t})")
+                elif r[1] == "option" and last_select and re.search(r"start (the )?.*quest\?", last_select, re.I) and r[2].lower().startswith("yes"):
+                    opts[r[2]] = [f"set_state:{started}"]
+        groups.append({"npc": n, "syms": e["syms"], "rules": rules, "conditions": conds, "options": opts,
+                       "use_items": set_name if set_name and any(any("carries" in w for w in r["when"]) for r in rules) else None})
+        if not rules:
+            flags.append(f"talk {n}: no transcript section names or quotes this npc; needs sections by hand")
+    d["talk"] = groups
+    d["unused_sections"] = [s["title"] for s in secs if not any(s["title"] in g_n["sections"] for g_n in d["npcs"]) and s["title"] not in referenced]
+    for t in d["unused_sections"]:
+        flags.append(f"transcript: section \"{t}\" not tied to an npc (object/cutscene/hook?)")
+
+    st = npcs.get(start_npc) if start_npc else next(iter(npcs.values()), None)
+    d["test_start"] = (st.get("spawns") or [None])[0] if st else None
+    if st and st.get("qh_at") and d["test_start"]:
+        d["test_start"] = st["qh_at"] if st["qh_at"][2] == d["test_start"][2] else d["test_start"]
+    m = re.search(r"\|startmap\s*=\s*(\d+),(\d+)(?:,(\d+))?", page)
+    d["startmap"] = [int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)] if m else None
+    d["dialogue"] = key
+    d["_rows"] = rows
+    # An existing quest package (a .dialogue from Transcript:<Quest>) names the package + dialogue.
+    qroot = os.path.join(repo, "content", "quests", "src", "main", "resources", "org", "rsmod", "content", "quests")
+    for dp, _, fns in os.walk(qroot):
+        for f in fns:
+            if f.endswith(".dialogue"):
+                with open(os.path.join(dp, f), encoding="utf-8") as fh:
+                    first = fh.readline()
+                if f'"Transcript:{name}"' in first:
+                    d["dialogue"], d["pkg"] = f[:-9], os.path.relpath(dp, qroot).replace(os.sep, ".")
+                    flags.append(f"existing: {os.path.relpath(os.path.join(dp, f), repo)} already exists; the anchor replaces that package's quest script (world)")
+    # A talk npc another script already binds would be a second op handler (boot crash): flag, drop the block.
+    import subprocess
+    for g in list(d["talk"]):
+        hits = []
+        for s_ in g["syms"]:
+            try:
+                out = subprocess.run(["git", "grep", "-l", "-F", f'find("{s_}"', "--", "*.kt"], cwd=repo,
+                                     capture_output=True, text=True, timeout=60).stdout.split()
+            except Exception:
+                out = []
+            hits += [h for h in out if d.get("pkg", key.replace("_", "")) not in h.replace("/", ".")]
+        if hits:
+            flags.append(f"bound: talk {g['npc']} {g['syms']} already referenced by {sorted(set(hits))[:3]}; block dropped (check for a second Talk-to handler)")
+            d["talk"].remove(g)
+    d["sources"] = {k: (os.path.relpath(Cache().path(t), WIKI) if Cache().path(t) else None) for k, t in titles.items()} if False else None
+    return d
+
+
+# ---------------------------------------------------------------- emitters
+
+
+def q(s):
+    return json.dumps(s, ensure_ascii=False)
+
+
+def arr(xs):
+    return "[" + ", ".join(q(x) if isinstance(x, str) else str(x) for x in xs) + "]"
+
+
+def emit_toml(d, flags):
+    """The spec draft. Fail-closed (QUEST_SCHEMA "Built so far"): anything outside the built vocabulary
+    is written as a "# NOT BUILT" comment and flagged for world, never emitted live."""
+    o = [f"# {d['name']}: DRAFT generated by rsmod-build-scripts/quest_spec_gen.py from the OSRS Wiki (wiki-cache).",
+         f"# Lines marked \"{GUESS}\" are the generator's reading of the transcript; a person confirms them.",
+         f"# Flags: see {d['key']}.flags.txt.", "", "schema_version = 1", "", "[quest]"]
+    o += [f"key = {q(d['key'])}", f"name = {q(d['name'])}", f"wiki_page = {q(d['wiki_page'])}"]
+    if d.get("var"):
+        o.append(f"{d['var_kind']} = {q(d['var'])}")
+        o.append(f"complete = {d['complete']}")
+    else:
+        o.append('varp = "TODO"  # no quest_end_states.tsv row')
+    if d["quest_points"] is not None:
+        o.append(f"quest_points = {d['quest_points']}")
+    o.append(f"scroll_obj = {q(d['scroll_obj'] or 'TODO')}" + ("" if d["scroll_obj"] else "  # TODO: reward scroll obj"))
+    o.append(f"dialogue = {q(d['dialogue'])}")
+    if d["qh"]:
+        o.append(f"qh = {q(d['qh'])}")
+    if d.get("list_row") and d["list_row"] != "quest_" + re.sub(r"[^a-z]", "", d["name"].lower()):
+        o.append(f"list_row = {q(d['list_row'])}")
+    o += ["", "[requirements]", "quests = []", "skills = []"]
+    sk = ", ".join(f"{{ stat = {q(s['stat'])}, level = {s['level']}, boostable = {str(s['boostable']).lower()} }}" for s in d["req_skills"])
+    if d["req_quests"]:
+        o.append(f"# NOT BUILT (world): quests = {arr(d['req_quests'])}")
+        flags.append(f"not built: [requirements] quests {d['req_quests']} (loader rejects non-empty; world)")
+    if sk:
+        o.append(f"# NOT BUILT (world): skills = [{sk}]")
+        flags.append("not built: [requirements] skills (loader rejects non-empty; world)")
+    for k in ("req_combat", "req_qp"):
+        if d.get(k):
+            o.append(f"# NOT BUILT (world): {k[4:]} = {d[k]}")
+            flags.append(f"not built: [requirements] {k[4:]} = {d[k]} (world)")
+    if d["sets"]:
+        o += ["", "[items]"]
+        for k, v in d["sets"].items():
+            o.append(f"{k} = {arr(v)}  {GUESS} (Quest details items + Quest Helper)")
+    for g in d["talk"]:
+        o += ["", "[[talk]]", f"npcs = {arr(g['syms'])}"]
+        if g["use_items"]:
+            o.append(f"use_items = {q(g['use_items'])}  {GUESS}")
+        for r in g["rules"]:
+            bad = [p for p in r["when"] if not built_pred(p, d["sets"])] + \
+                  [a for a in r.get("then", []) if not built_action(a)] + \
+                  [x for a in r.get("after", []) for x in a["if"] if not built_pred(x, d["sets"])] + \
+                  [x for a in r.get("after", []) for x in a["do"] if not built_action(x)]
+            block = ["[[talk.rules]]"] + ([f"when = {arr(r['when'])}" + (f"  {GUESS}" if r.get("guess") else "")] if r["when"] else []) + \
+                    [f"section = {q(r['section'])}"]
+            if r.get("then"):
+                block.append(f"then = {arr(r['then'])}")
+            if r.get("after"):
+                block.append("after = [" + ", ".join(f"{{ if = {arr(a['if'])}, do = {arr(a['do'])} }}" for a in r["after"]) + "]")
+            if bad:
+                flags.append(f"not built: talk {g['npc']} rule '{r['section']}' uses {bad} (commented out; world)")
+                block = [f"# NOT BUILT (world, {', '.join(bad)}): " + line for line in block]
+            o += [""] + block
+        if g["conditions"]:
+            o += ["", "[talk.conditions]"]
+            for k, v in g["conditions"].items():
+                if v is None:
+                    o.append(f"# TODO no predicate: {q(k)} = ?")
+                elif not built_pred(v, d["sets"]):
+                    o.append(f"# NOT BUILT (world): {q(k)} = {q(v)}")
+                    flags.append(f"not built: talk {g['npc']} condition {v} (world)")
+                else:
+                    o.append(f"{q(k)} = {q(v)}  {GUESS}")
+        if g["options"]:
+            o += ["", "[talk.options]"]
+            for k, v in g["options"].items():
+                o.append(f"{q(k)} = {arr(v)}")
+    rw = d["rewards"]
+    o += ["", "[rewards]", f"lines = {arr(rw['lines'])}"]
+    o.append("xp = [" + ", ".join(f"{{ stat = {q(x['stat'])}, amount = {x['amount']} }}" for x in rw["xp"]) + "]")
+    o.append("items = [" + ", ".join(f"{{ obj = {q(x['obj'])}, count = {x['count']} }}" for x in rw["items"]) + "]")
+    for u in rw["unlocks"]:
+        o.append(f"# NOT BUILT (unlocks): {q(u)}  {GUESS} (long Wiki reward line; move into lines if the scroll shows it)")
+    o += ["", "[test]"]
+    if d["test_start"]:
+        o.append(f"start = {arr(d['test_start'])}")
+    seen_at = OrderedDict()
+    for n in d["npcs"]:
+        if n["test_sym"] and n["spawns"] and n["syms"]:
+            seen_at.setdefault(n["test_sym"], n["qh_at"] if n.get("qh_at") else n["spawns"][0])
+    at = ", ".join(f"{k} = {arr(v)}" for k, v in seen_at.items())
+    o.append(f"npc_at = {{ {at} }}")
+    return "\n".join(o) + "\n"
+
+
+def _pred_name(p):
+    p = p.lstrip("!")
+    m = re.match(r"(state)\s*(?:=|<|>|<=|>=|\s+in\s)", p)
+    return "state" if m else p.split(":", 1)[0]
+
+
+def built_pred(p, sets):
+    n = _pred_name(p)
+    if n not in BUILT_PREDICATES:
+        return False
+    if n in ("carries_all", "carries_any", "carries_none"):
+        return p.lstrip("!").split(":", 1)[1] in sets
+    return True
+
+
+def built_action(a):
+    return a.split(":", 1)[0] in BUILT_ACTIONS
+
+
+def emit_anchor(d, pkg):
+    """The Kotlin anchor every spec'd quest keeps (world's rule): QuestDef + literal var/scroll refs + bind."""
+    p = pascal(d["key"])
+    const = re.sub(r"[^A-Z0-9]+", "_", d["key"].upper())
+    var = d.get("var") or "TODO"
+    kind = d.get("var_kind", "varp")
+    scroll = d.get("scroll_obj") or "TODO"
+    ref_cls, ref_imp, ref_obj, field = (("VarBitReferences", "org.rsmod.api.type.refs.varbit.VarBitReferences", f"{p}VarBits", "varbit")
+                                        if kind == "varbit" else
+                                        ("VarpReferences", "org.rsmod.api.type.refs.varp.VarpReferences", f"{p}Varps", "varp"))
+    return f"""package org.rsmod.content.quests.{pkg}
+
+import jakarta.inject.Inject
+import org.rsmod.api.type.refs.obj.ObjReferences
+import {ref_imp}
+import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.spec.QuestSpecRunner
+import org.rsmod.content.quests.framework.spec.QuestSpecs
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * {d['name']} (OSRS Wiki). Generated anchor (quest_spec_gen.py): the spec
+ * content/quests/specs/{d['key']}.toml holds the talk, journal and rewards; this script holds the
+ * QuestDef, the literal var/scroll refs and the bind. `{var}` {kind}: complete at {d.get('complete', '?')}.
+ */
+class {p} @Inject constructor(private val spec: QuestSpecRunner) : PluginScript() {{
+    override fun ScriptContext.startup() {{
+        with(spec) {{ bind({const}, SPEC, {p}::class.java) }}
+    }}
+
+    companion object {{
+        const val SPEC = "{d['key']}"
+
+        val {const}: QuestDef =
+            QuestSpecs.load(SPEC).let {{ spec ->
+                QuestDef(
+                    name = spec.name,
+                    {field} = {{ {ref_obj}.{var} }},
+                    complete = spec.complete,
+                    questPoints = spec.questPoints,
+                    rewards = spec.rewards.lines,
+                    scrollObj = {{ {p}Objs.{scroll} }},
+                )
+            }}
+    }}
+}}
+
+// The cache refs the QuestDef needs before the type lists exist (the spec's var and scroll obj).
+
+internal object {p}Objs : ObjReferences() {{
+    val {scroll} = find("{scroll}")
+}}
+
+internal object {ref_obj} : {ref_cls}() {{
+    val {var} = find("{var}")
+}}
+"""
+
+
+def emit_dialogue(d):
+    rows = d.get("_rows") or []
+    head = f"# Generated from the OSRS Wiki page \"Transcript:{d['name']}\" by tools/quests/transcript_to_dialogue.py\n"
+    return head + "".join("\t".join(r) + "\n" for r in rows)
+
+
+def emit_test(d, pkg):
+    p = pascal(d["key"])
+    at = "\n".join(f'//   {n["test_sym"]} at {n.get("qh_at") or n["spawns"][0]}  ({n["name"]}; spawn from {n["spawned_as"]})'
+                   for n in d["npcs"] if n["test_sym"] and n["spawns"] and n["syms"])
+    return f"""package org.rsmod.content.quests.{pkg}
+
+import org.junit.jupiter.api.Assertions.fail
+import org.junit.jupiter.api.Test
+
+// {d['name']}: playthrough generated by quest_spec_gen.py from specs/{d['key']}.toml.
+// {HARNESS_TODO}
+// Runner scripts (prefilled): PlayerHitScript, NpcHitScript, TempSpawnsScript + the quest's own.
+// Real toml spawns (the runner snaps to a spawn within 12 tiles, so these are the real tiles):
+{at}
+// Quest refs are looked up by name (integration tests cannot see `internal`); quest npcs use
+// npcOp(..., scripted = true); scripted kills call npc.heroPoints(player, dmg).
+class {p}SpecPlaythroughTest {{
+    @Test
+    fun `spec plays through to complete`() {{
+        // Fails until bound: a stub must never read as a green playthrough.
+        fail<Unit>("awaiting stream C harness: QuestSpecHarness.playthrough(\\"{d['key']}\\")")
+    }}
+}}
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("quest")
+    ap.add_argument("--key")
+    ap.add_argument("--repo")
+    ap.add_argument("--out")
+    ap.add_argument("--pkg", help="Kotlin package leaf (default: key without underscores)")
+    ap.add_argument("--fetch-missing", action="store_true")
+    ap.add_argument("--json")
+    ap.add_argument("--stdout", action="store_true")
+    args = ap.parse_args()
+    repo = args.repo or (os.getcwd() if os.path.isdir("tools/quest-check") else os.path.join(HOME, "code", "rsmod"))
+    raw = []
+    d = analyse(args.quest, args, repo, raw)
+    flags = list(OrderedDict.fromkeys(raw))
+    toml = emit_toml(d, flags)
+    flags = list(OrderedDict.fromkeys(flags))
+    if args.json:
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump(d, f, indent=1)
+    if args.stdout:
+        sys.stdout.write(toml)
+    else:
+        out = args.out or os.path.join(repo, "build", "quest-spec-gen", d["key"])
+        os.makedirs(out, exist_ok=True)
+        pkg = args.pkg or d.get("pkg") or d["key"].replace("_", "")
+        files = {f"{d['key']}.toml": toml, f"{pascal(d['key'])}.kt": emit_anchor(d, pkg),
+                 f"{d['dialogue']}.dialogue": emit_dialogue(d),
+                 f"{pascal(d['key'])}SpecPlaythroughTest.kt": emit_test(d, pkg),
+                 f"{d['key']}.flags.txt": "\n".join(flags) + "\n"}
+        for n, c in files.items():
+            with open(os.path.join(out, n), "w", encoding="utf-8", newline="\n") as f:
+                f.write(c)
+        print(f"quest_spec_gen: {d['name']} -> {out} ({len(flags)} flags)")
+    for f in flags:
+        print("  " + f, file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

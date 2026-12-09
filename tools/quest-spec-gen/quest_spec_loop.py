@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""quest_spec_loop.py: evaluator-optimizer driver for quest specs (stream B; Ryan approved 2026-12-08).
+
+INNER loop (local, no gradle, no push), at most 5 rounds per quest:
+  round 1   quest_spec_gen.py drafts the spec into the quest's work dir (never the repo)
+  each round: run the checkers, record the round in <work>/<key>/state.json, print failures
+  between rounds: the session revises <key>.toml ONLY (a subagent; never tests/lints/grader/dialogue)
+  pass      every checker exit 0 + "pass": true -> "INNER PASS"; then the OUTER loop (push once,
+            focused-integ.yml for that quest's playthrough, max 2 CI rounds) is run by the session.
+  cap       round 5 still failing -> hand off to world with failures.log
+
+Checkers (manager contract): each prints ONE JSON object on stdout, exit 0 = pass:
+  {"tool": "speclint|grade|playthrough", "quest": "...", "pass": bool, "score": 0-100|null,
+   "findings": [{"severity": "error|warn", "rule": "...", "where": "...", "msg": "..."}]}
+  python ~/code/rsmod-build-scripts/quest_speclint.py <spec.toml>   (devops)
+  python ~/code/rsmod-build-scripts/quest_grade.py <spec.toml>      (devops)
+Until devops lands one, the built-in stub below stands in for it (same contract, tool name
+suffixed "-stub", and the round is marked stub=true so the metrics show it).
+
+Metrics: one row per finished quest appended to ~/code/rsmod-quest-metrics.csv (header only when the
+file is new): quest, key, result, rounds, wall_s, per-round "errors/warns" per tool, final grade score.
+
+Usage:
+  quest_spec_loop.py start "<Wiki quest name>" [--fetch-missing]   draft + round 1
+  quest_spec_loop.py round <key>      re-check after a revision (next round)
+  quest_spec_loop.py status <key>
+  quest_spec_loop.py finish <key> --result inner-pass|handoff|outer-pass|outer-fail [--note ...]
+"""
+import argparse
+import csv
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import tomllib
+
+HOME = os.path.expanduser("~")
+SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+WORK = os.path.join(HOME, "code", "quest-spec-work")
+METRICS = os.path.join(HOME, "code", "rsmod-quest-metrics.csv")
+MAX_ROUNDS = 5
+DEFAULT_REPO = os.path.join(HOME, "code", "rsmod-skilling-specgen")
+CHECKERS = [("speclint", "quest_speclint.py"), ("grade", "quest_grade.py")]
+
+BUILT_TABLES = {"schema_version", "quest", "requirements", "items", "journal", "talk", "rewards", "test"}
+BUILT_PREDICATES = {"state", "started", "complete", "not_started", "carries", "carries_all", "carries_any", "carries_none"}
+BUILT_ACTIONS = {"set_state", "take", "take_all", "give", "section", "complete", "mes"}
+BUILT_MOODS = {"neutral", "happy", "sad", "angry", "confused", "shocked", "laugh"}
+
+
+# ---------------------------------------------------------------- stub checker (contract-shaped)
+
+
+def stub_check(tool, spec_path):
+    """Stand-in until devops' checker exists: the loader's fail-closed rules (QuestSpec.kt) and
+    QuestSpecsTest's transcript checks, plus draft hygiene. Grade = 100 - 10*errors - min(30, warns)."""
+    f = []
+    err = lambda rule, where, msg: f.append({"severity": "error", "rule": rule, "where": where, "msg": msg})
+    warn = lambda rule, where, msg: f.append({"severity": "warn", "rule": rule, "where": where, "msg": msg})
+    text = open(spec_path, encoding="utf-8").read()
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        err("toml", "file", str(e))
+        return {"tool": tool + "-stub", "quest": os.path.basename(spec_path)[:-5], "pass": False, "score": 0, "findings": f}
+    key = data.get("quest", {}).get("key", os.path.basename(spec_path)[:-5])
+    if data.get("schema_version") != 1:
+        err("schema_version", "top", "schema_version must be 1")
+    for t in data:
+        if t not in BUILT_TABLES:
+            err("not_built", f"[{t}]", "table not built yet")
+    qd = data.get("quest", {})
+    for k in ("key", "name", "complete", "dialogue"):
+        if k not in qd:
+            err("quest_key", f"quest.{k}", "missing")
+    if ("varp" in qd) == ("varbit" in qd):
+        err("quest_var", "quest", "exactly one of varp/varbit")
+    for k, v in qd.items():
+        if v == "TODO":
+            err("todo", f"quest.{k}", "TODO value")
+    req = data.get("requirements", {})
+    if req.get("quests") or req.get("skills"):
+        err("not_built", "requirements", "quests/skills not built yet")
+    sets = data.get("items", {})
+    dialogue = find_dialogue(spec_path, qd.get("dialogue", key))
+    sections, conds, options = set(), set(), set()
+    if dialogue:
+        for line in open(dialogue, encoding="utf-8"):
+            c = line.rstrip("\n").split("\t")
+            if len(c) > 2:
+                {"section": sections, "cond": conds, "option": options}.get(c[1], set()).add(c[2])
+    else:
+        err("dialogue", "quest.dialogue", f"no {qd.get('dialogue')}.dialogue next to the spec or in the repo")
+
+    def preds(where, ps):
+        for p in ([ps] if isinstance(ps, str) else ps or []):
+            b = p.lstrip("!")
+            name = "state" if re.match(r"state\s*(=|<|>|in\s)", b) else b.split(":", 1)[0]
+            if name not in BUILT_PREDICATES:
+                err("not_built", where, f"predicate '{p}'")
+            elif name in ("carries_all", "carries_any", "carries_none") and b.split(":", 1)[1] not in sets:
+                err("unknown_set", where, f"'{p}' names no [items] set")
+
+    def actions(where, acts):
+        for a in ([acts] if isinstance(acts, str) else acts or []):
+            if a.split(":", 1)[0] not in BUILT_ACTIONS:
+                err("not_built", where, f"action '{a}'")
+            if a.startswith("section:") and dialogue and a[8:] not in sections:
+                err("no_section", where, f"no section '{a[8:]}' in the .dialogue")
+
+    talks = data.get("talk", [])
+    if not talks:
+        warn("no_talk", "talk", "no [[talk]] block")
+    for i, t in enumerate(talks):
+        w = f"talk[{i}] {','.join(t.get('npcs', []))}"
+        if not t.get("npcs"):
+            err("talk_npcs", w, "no npcs")
+        rules = t.get("rules", [])
+        if not rules:
+            err("no_rules", w, "no rules")
+        for j, r in enumerate(rules):
+            rw = f"{w} rule[{j}]"
+            preds(rw, r.get("when"))
+            actions(rw, r.get("then"))
+            for a in r.get("after", []):
+                preds(rw + " after", a.get("if"))
+                actions(rw + " after", a.get("do"))
+            if "section" in r and dialogue and r["section"] not in sections:
+                err("no_section", rw, f"no section '{r['section']}' in the .dialogue")
+            if "section" not in r and "authored" not in r:
+                err("rule_body", rw, "neither section nor authored")
+            if "authored" in r:
+                if r["authored"].get("mood") not in BUILT_MOODS:
+                    err("not_built", rw, f"mood '{r['authored'].get('mood')}'")
+                if r.get("when") not in (["complete"], "complete"):
+                    err("authored_scope", rw, "authored lines are post-quest only")
+        for c, p in t.get("conditions", {}).items():
+            if dialogue and c not in conds:
+                err("no_cond", w, f"no cond '{c}' in the .dialogue")
+            preds(f"{w} cond", p)
+        for o, a in t.get("options", {}).items():
+            if dialogue and o not in options:
+                err("no_option", w, f"no option '{o}' in the .dialogue")
+            actions(f"{w} option", a)
+    # Draft hygiene: open TODOs and unmapped transcript conds the npc's sections contain.
+    for n, line in enumerate(text.splitlines(), 1):
+        if re.match(r"\s*# TODO no predicate", line):
+            warn("unmapped_cond", f"line {n}", line.strip()[2:])
+        if re.match(r"\s*# NOT BUILT", line):
+            warn("not_built_commented", f"line {n}", line.strip()[:120])
+    if tool == "grade":
+        # The generator's flags: an npc with no Wiki dialogue is an error (no silent talk); the rest warn.
+        fl = os.path.join(os.path.dirname(spec_path), key + ".flags.txt")
+        if os.path.exists(fl):
+            for line in open(fl, encoding="utf-8"):
+                line = line.strip()
+                if line.startswith("FLAG "):
+                    err("flag_no_transcript", "flags", line)
+                elif line and not line.startswith(("not built:", "existing:")):
+                    warn("flag", "flags", line[:160])
+        if not any(r.get("when") in (["state=0"], "state=0") for t in talks for r in t.get("rules", [])):
+            warn("no_start_rule", "talk", "no state=0 start rule")
+        if not any("complete" in (r.get("then") or []) or any("complete" in a.get("do", []) for a in r.get("after", []))
+                   for t in talks for r in t.get("rules", [])):
+            err("no_completion", "talk", "no rule ever runs 'complete'")
+        if not data.get("rewards", {}).get("lines"):
+            warn("no_reward_lines", "rewards", "no scroll lines")
+    errors = sum(1 for x in f if x["severity"] == "error")
+    warns = len(f) - errors
+    score = max(0, 100 - 10 * errors - min(30, warns)) if tool == "grade" else None
+    return {"tool": tool + "-stub", "quest": key, "pass": errors == 0, "score": score, "findings": f}
+
+
+def find_dialogue(spec_path, name):
+    here = os.path.join(os.path.dirname(spec_path), name + ".dialogue")
+    if os.path.exists(here):
+        return here
+    root = os.path.join(DEFAULT_REPO, "content", "quests", "src", "main", "resources")
+    for dp, _, fns in os.walk(root):
+        if name + ".dialogue" in fns:
+            return os.path.join(dp, name + ".dialogue")
+    return None
+
+
+def run_checker(tool, script, spec):
+    path = os.path.join(SCRIPTS, script)
+    if not os.path.exists(path):
+        return stub_check(tool, spec), True
+    p = subprocess.run([sys.executable, "-I", path, spec], capture_output=True, text=True, timeout=600)
+    try:
+        res = json.loads(p.stdout.strip().splitlines()[-1])
+    except (json.JSONDecodeError, IndexError):
+        res = {"tool": tool, "pass": False, "score": None,
+               "findings": [{"severity": "error", "rule": "contract", "where": script, "msg": (p.stdout + p.stderr)[-500:]}]}
+    if p.returncode != 0:
+        res["pass"] = False
+    return res, False
+
+
+# ---------------------------------------------------------------- state + metrics
+
+
+def state_path(key):
+    return os.path.join(WORK, key, "state.json")
+
+
+def load_state(key):
+    with open(state_path(key), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_state(st):
+    with open(state_path(st["key"]), "w", encoding="utf-8") as f:
+        json.dump(st, f, indent=1)
+
+
+def do_round(st):
+    spec = os.path.join(WORK, st["key"], st["key"] + ".toml")
+    n = len(st["rounds"]) + 1
+    rnd = {"n": n, "at": time.time(), "results": {}, "stub": False}
+    for tool, script in CHECKERS:
+        res, stub = run_checker(tool, script, spec)
+        rnd["results"][tool] = res
+        rnd["stub"] |= stub
+    rnd["pass"] = all(r["pass"] for r in rnd["results"].values())
+    st["rounds"].append(rnd)
+    st["wall_s"] = round(time.time() - st["started"], 1)
+    save_state(st)
+    with open(os.path.join(WORK, st["key"], "failures.log"), "a", encoding="utf-8") as log:
+        log.write(f"== round {n} ({'PASS' if rnd['pass'] else 'FAIL'}{', stub checkers' if rnd['stub'] else ''})\n")
+        for tool, r in rnd["results"].items():
+            for x in r["findings"]:
+                log.write(f"{tool}\t{x['severity']}\t{x['rule']}\t{x['where']}\t{x['msg']}\n")
+    report(st, rnd)
+    if rnd["pass"]:
+        print(f"INNER PASS {st['key']} in {n} round(s). Next: the outer loop (push once, focused-integ.yml), then finish.")
+        return 0
+    if n >= MAX_ROUNDS:
+        print(f"CAP {st['key']}: {MAX_ROUNDS} rounds still failing. Hand off to world with {os.path.join(WORK, st['key'], 'failures.log')}, then finish --result handoff.")
+        return 3
+    print(f"REVISE {st['key']}: edit only {spec} against the findings above, then: quest_spec_loop.py round {st['key']}")
+    return 2
+
+
+def report(st, rnd):
+    for tool, r in rnd["results"].items():
+        e = [x for x in r["findings"] if x["severity"] == "error"]
+        print(f"[{st['key']} r{rnd['n']}] {r.get('tool', tool)}: pass={r['pass']} score={r.get('score')} errors={len(e)} warns={len(r['findings']) - len(e)}")
+        for x in r["findings"]:
+            print(f"    {x['severity']:5} {x['rule']:20} {x['where']}: {x['msg']}")
+
+
+def counts(rnd, tool):
+    r = rnd["results"].get(tool, {"findings": []})
+    e = sum(1 for x in r["findings"] if x["severity"] == "error")
+    return f"{e}/{len(r['findings']) - e}"
+
+
+def finish(st, result, note):
+    new = not os.path.exists(METRICS)
+    rounds = st["rounds"]
+    row = {
+        "date": time.strftime("%Y-%m-%d %H:%M"),
+        "quest": st["quest"], "key": st["key"], "result": result, "rounds": len(rounds),
+        "wall_s": st.get("wall_s", 0),
+        "speclint_e/w_per_round": ";".join(counts(r, "speclint") for r in rounds),
+        "grade_e/w_per_round": ";".join(counts(r, "grade") for r in rounds),
+        "grade_score": rounds[-1]["results"].get("grade", {}).get("score") if rounds else None,
+        "stub_checkers": any(r["stub"] for r in rounds), "ci_rounds": st.get("ci_rounds", 0), "note": note or "",
+    }
+    with open(METRICS, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(row))
+        if new:
+            w.writeheader()
+        w.writerow(row)
+    st["finished"] = result
+    save_state(st)
+    print(f"metrics: {st['key']} {result} -> {METRICS}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("start")
+    s.add_argument("quest")
+    s.add_argument("--key")
+    s.add_argument("--fetch-missing", action="store_true")
+    s.add_argument("--repo", default=DEFAULT_REPO)
+    for c in ("round", "status"):
+        sub.add_parser(c).add_argument("key")
+    f = sub.add_parser("finish")
+    f.add_argument("key")
+    f.add_argument("--result", required=True, choices=["inner-pass", "handoff", "outer-pass", "outer-fail"])
+    f.add_argument("--ci-rounds", type=int)
+    f.add_argument("--note")
+    a = ap.parse_args()
+
+    if a.cmd == "start":
+        gen = [sys.executable, "-I", os.path.join(SCRIPTS, "quest_spec_gen.py"), a.quest, "--repo", a.repo]
+        if a.key:
+            gen += ["--key", a.key]
+        if a.fetch_missing:
+            gen.append("--fetch-missing")
+        t0 = time.time()
+        js = os.path.join(WORK, "_last.json")
+        os.makedirs(WORK, exist_ok=True)
+        p = subprocess.run(gen + ["--json", js, "--out", os.path.join(WORK, "_new")], capture_output=True, text=True)
+        if p.returncode != 0:
+            print(p.stdout + p.stderr)
+            return 1
+        key = json.load(open(js, encoding="utf-8"))["key"]
+        d = os.path.join(WORK, key)
+        if os.path.exists(state_path(key)):
+            print(f"{key}: state exists ({d}); use round/status, or remove the dir to restart")
+            return 1
+        os.makedirs(d, exist_ok=True)
+        for fn in os.listdir(os.path.join(WORK, "_new")):
+            src = os.path.join(WORK, "_new", fn)
+            if fn and os.path.isfile(src):
+                os.replace(src, os.path.join(d, fn))
+        st = {"quest": a.quest, "key": key, "started": t0, "rounds": [], "repo": a.repo}
+        save_state(st)
+        print(p.stdout.strip())
+        return do_round(st)
+    st = load_state(a.key)
+    if a.cmd == "round":
+        if st.get("finished"):
+            print(f"{a.key}: already finished ({st['finished']})")
+            return 1
+        if len(st["rounds"]) >= MAX_ROUNDS:
+            print(f"{a.key}: at the {MAX_ROUNDS}-round cap; finish --result handoff")
+            return 3
+        return do_round(st)
+    if a.cmd == "status":
+        for r in st["rounds"]:
+            print(f"r{r['n']} pass={r['pass']} speclint={counts(r, 'speclint')} grade={counts(r, 'grade')} "
+                  f"score={r['results'].get('grade', {}).get('score')} stub={r['stub']}")
+        return 0
+    if a.cmd == "finish":
+        if a.ci_rounds is not None:
+            st["ci_rounds"] = a.ci_rounds
+        finish(st, a.result, a.note)
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
