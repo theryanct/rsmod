@@ -93,7 +93,8 @@ public object QuestEquipRequirements {
                 it.statBase(stats.agility) >= 50
             }
         crystal.forEach { EquipRequirements.register(it, agility) }
-        // Mythical cape (Wiki: Dragon Slayer II's reward, bought from Ellen in the Myths' Guild).
+        // Mythical cape (Wiki: Dragon Slayer II's reward, bought from Jack at the Mythical Cape Store
+        // in the Myths' Guild for 10,000 coins).
         // TODO(DS2): Dragon Slayer II isn't built, so it stays locked; gate on its QuestDef then.
         val ds2 = EquipRequirements.Requirement(key = "quest:Dragon Slayer II", message = DS2_MESSAGE) { false }
         UNBUILT_DS2.forEach { EquipRequirements.register(it, ds2) }

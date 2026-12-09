@@ -152,7 +152,8 @@ constructor(
         onOpNpc1(IlhNpcs.high_priest_ceremony) { talkCeremonyPriest(it.npc) }
         onOpNpcU(IlhNpcs.high_priest_ceremony, IlhObjs.holy_symbol) { talkCeremonyPriest(it.npc) }
         bindTalk(IlhNpcs.priest) { talkPriest(it) }
-        bindTalk(IlhNpcs.sphinx) { talkSphinx(it) }
+        // Shared with A Tail of Two Cats (its Sphinx visit registers first): QuestTalk dispatches.
+        with(QuestTalk) { default(npcTypes, IlhNpcs.sphinx) { talkSphinx(it) } }
         bindTalk(IlhNpcs.embalmer) { talkEmbalmer(it) }
         for (handIn in listOf(IlhObjs.linen, IlhObjs.sap)) {
             onOpNpcU(IlhNpcs.embalmer, handIn) { talkEmbalmer(it.npc) }

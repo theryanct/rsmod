@@ -130,6 +130,7 @@ import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIR
 import org.rsmod.content.quests.swansong.SwanSong.Companion.SWAN_SONG
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
 import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.TALE_OF_THE_RIGHTEOUS
+import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.content.quests.tarnslair.TarnsLair.Companion.TARNS_LAIR
 import org.rsmod.content.quests.tearsofguthix.TearsOfGuthix.Companion.TEARS_OF_GUTHIX
 import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
@@ -287,6 +288,7 @@ public object BuiltQuests {
             SPIRITS_OF_THE_ELID,
             SWAN_SONG,
             TALE_OF_THE_RIGHTEOUS,
+            TOTC,
             TEARS_OF_GUTHIX,
             TEMPLE_OF_IKOV,
             TEMPLE_OF_THE_EYE,
