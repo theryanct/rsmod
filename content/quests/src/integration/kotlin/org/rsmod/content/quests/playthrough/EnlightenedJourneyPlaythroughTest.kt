@@ -70,7 +70,8 @@ class EnlightenedJourneyPlaythroughTest {
 
         /** Getting started (stages 0-70). */
         fun PlaythroughBuilder.gettingStarted() {
-            // Requirements: 36 Crafting, 30 Farming, 20 Firemaking.
+            // Requirements: 20 quest points, 36 Crafting, 30 Farming, 20 Firemaking.
+            setQuestPoints(20)
             setLevel("crafting", 36)
             setLevel("farming", 30)
             setLevel("firemaking", 20)
