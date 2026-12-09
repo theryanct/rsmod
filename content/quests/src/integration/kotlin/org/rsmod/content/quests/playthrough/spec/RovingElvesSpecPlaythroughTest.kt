@@ -96,7 +96,7 @@ class RovingElvesSpecPlaythroughTest {
         val TOMBSTONE = CoordGrid(2558, 3444, 0)
         val BY_TOMBSTONE = CoordGrid(2558, 3443, 0)
         val TOMB_LADDER = CoordGrid(2556, 9843, 0)
-        val MOSS_GUARDIAN = CoordGrid(2515, 9844, 0) // Quest Helper
+        val MOSS_GUARDIAN = CoordGrid(2533, 9843, 0) // Glarial's tomb floor (QH 2515,9844 is inside the wall)
         val BY_CHALICE = CoordGrid(2604, 9908, 0) // the chalice is 2603,9910
     }
 }

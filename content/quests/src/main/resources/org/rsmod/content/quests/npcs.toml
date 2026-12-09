@@ -3314,7 +3314,7 @@ coords = '0_35_49_52_11'
 # Roving Elves: a Moss Guardian in Glarial's tomb (Quest Helper 2515,9844; it holds the seed).
 [[spawn]]
 npc = 'roving_mossgiant'
-coords = '0_39_153_19_52'
+coords = '0_39_153_37_51'
 
 # Dream Mentor: 'Bird's-Eye' Jack, the Lunar Isle bank's pirate-banker (Quest Helper 2099,3921). The
 # cache multinpc shows him from dream_prog 16 (nobody before).
