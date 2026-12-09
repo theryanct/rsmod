@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.framework.spec
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -8,6 +9,7 @@ import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -127,6 +129,19 @@ constructor(
         spec.requirements.quests.forEach { questDef(it) }
         spec.requirements.skills.forEach { stat(it.stat) }
         spec.spawns.forEach { npc(it.npc) }
+        for (hand in spec.handIns) {
+            for (item in hand.items) {
+                obj(item.obj)
+                val v = item.mark.substringBefore(':')
+                if (varbitTypes.values.none { it.internalName == v } && varpTypes.values.none { it.internalName == v }) {
+                    throw QuestSpecException("$key: [[hand_ins]] '${hand.key}' mark: no varbit or varp '$v'")
+                }
+            }
+        }
+        for (e in spec.external) {
+            e.npc?.let { npc(it) }
+            e.loc?.let { name -> locTypes.values.firstOrNull { it.internalName == name } ?: throw QuestSpecException("$key: [[external]] no loc '$name'") }
+        }
         if (spec.journal.isNotEmpty()) {
             JournalStages.register(quest) { player ->
                 spec.journal.firstOrNull { rule -> rule.whenAll.all { test(bound, player, it) } }?.step
@@ -179,6 +194,16 @@ constructor(
                     throw QuestSpecException("$key: loc '${i.loc}' has no '${i.op}' op")
                 }
                 for (o in useObjs) onOpLocU(loc, o) { runRules(bound, rules, null) }
+            } else if (i.obj != null) {
+                // v4: an item used on a held item, in either order (the engine binds both).
+                val held = obj(i.obj)
+                for (o in useObjs) {
+                    try {
+                        onOpHeldU(held, o) { runRules(bound, rules, null) }
+                    } catch (e: IllegalStateException) {
+                        throw QuestSpecException("$key: '${i.obj}' + '${o.internalName}' is already bound elsewhere (${e.message})")
+                    }
+                }
             } else {
                 val npc = npc(checkNotNull(i.npc))
                 if (i.op != null && !onNpcOpLabel(npcTypes, npc, i.op) { runRules(bound, rules, it) }) {
@@ -242,6 +267,7 @@ constructor(
             val level = if (s.boostable) player.stat(stat) else player.statBase(stat)
             if (level < s.level) return false
         }
+        if (player.combatLevel < req.combat) return false
         return player.questPoints >= req.qp
     }
 
@@ -277,6 +303,23 @@ constructor(
                 compare(level, arg.removePrefix(name), bound.quest.complete)
             }
             expr.startsWith("follower:") -> followers.has(player, arg)
+            expr.startsWith("owns:") -> {
+                val o = obj(arg)
+                player.inv.count(o) + player.worn.count(o) + (player.invMap[invs.bank]?.count(o) ?: 0) > 0
+            }
+            expr.startsWith("wears:") -> player.worn.count(obj(arg)) > 0
+            expr == "inv_space" || expr.startsWith("inv_space:") -> player.inv.freeSpace() >= (arg.toIntOrNull() ?: 1)
+            expr.startsWith("at:") -> {
+                val a = QuestSpecs.parseArea(arg) ?: throw QuestSpecException("${bound.spec.key}: bad area '$expr'")
+                val c = player.coords
+                c.x in a[0]..a[2] && c.z in a[1]..a[3] && (a[4] < 0 || c.level == a[4])
+            }
+            expr.startsWith("handed:") -> {
+                val hand = bound.handIn(arg.substringBefore(':'))
+                val only = arg.substringAfter(':', "")
+                hand.items.filter { only.isEmpty() || it.obj == only }.all { marked(player, it) }
+            }
+            expr.startsWith("can_hand_in:") -> bound.handIn(arg).items.any { !marked(player, it) && has(player, obj(it.obj), 1) }
             expr.startsWith("hook:") ->
                 bound.hooks.predicates[arg]?.invoke(player)
                     ?: throw QuestSpecException("${bound.spec.key}: no predicate hook '$arg'")
@@ -330,6 +373,26 @@ constructor(
             "set_flag" -> writeVar(player, arg, 1)
             "clear_flag" -> writeVar(player, arg, 0)
             "set_var" -> writeVar(player, arg.substringBefore('='), arg.substringAfter('=').toInt())
+            "add_var" -> {
+                val name = arg.takeWhile { it != '+' && it != '-' }
+                writeVar(player, name, readVar(player, name) + arg.removePrefix(name).toInt())
+            }
+            "hand_in" -> {
+                val hand = bound.handIn(arg)
+                val ready = hand.items.filter { !marked(player, it) && carries(obj(it.obj)) }
+                if (ready.isEmpty()) return false
+                for (item in if (hand.perTalk > 0) ready.take(hand.perTalk) else ready) {
+                    invDel(inv, obj(item.obj))
+                    mark(player, item)
+                    item.section?.let { runQuestSection(npc, bound.dialogue, it) }
+                }
+                if (hand.items.all { marked(player, it) }) {
+                    hand.last?.let { runQuestSection(npc, bound.dialogue, it) }
+                    for (a in hand.then) if (!act(bound, npc, a)) break
+                } else {
+                    hand.another?.let { runQuestSection(npc, bound.dialogue, it) }
+                }
+            }
             "spawn" -> {
                 val s = bound.spec.spawns.first { it.key == arg }
                 val at = CoordGrid(s.at[0], s.at[1], s.at[2])
@@ -370,6 +433,22 @@ constructor(
     }
 
     private fun has(player: Player, obj: UnpackedObjType, count: Int): Boolean = player.inv.count(obj) >= count
+
+    private fun Bound.handIn(key: String): QuestSpec.HandIn =
+        spec.handIns.firstOrNull { it.key == key } ?: throw QuestSpecException("${spec.key}: no [[hand_ins]] '$key'")
+
+    /** A hand-in mark: the whole var (non-zero) or `<var>:<bit>`. */
+    private fun marked(player: Player, item: QuestSpec.HandInItem): Boolean {
+        val bit = item.mark.substringAfter(':', "").toIntOrNull()
+        val value = readVar(player, item.mark.substringBefore(':'))
+        return if (bit == null) value != 0 else (value shr bit) and 1 == 1
+    }
+
+    private fun mark(player: Player, item: QuestSpec.HandInItem) {
+        val name = item.mark.substringBefore(':')
+        val bit = item.mark.substringAfter(':', "").toIntOrNull()
+        writeVar(player, name, if (bit == null) 1 else readVar(player, name) or (1 shl bit))
+    }
 
     private fun Bound.set(name: String): List<UnpackedObjType> =
         sets[name] ?: throw QuestSpecException("${spec.key}: no [items] set '$name'")
