@@ -31,15 +31,21 @@ public data class QuestSpec(
     val followers: List<Follower>,
     val drops: List<Drop>,
     val rewards: Rewards,
+    /** v5: hand-in lists run by the `hand_in:<key>` action. */
+    val handIns: List<HandIn> = emptyList(),
+    /** v5: locs/npcs the quest's code owns outside the spec (documentation; linted, not bound). */
+    val external: List<External> = emptyList(),
 ) {
     public data class Requirements(
         val quests: List<String>,
         val skills: List<Skill>,
         val qp: Int,
         val refuse: String?,
+        /** v4: minimum combat level (0 = none). */
+        val combat: Int = 0,
     ) {
         val isEmpty: Boolean
-            get() = quests.isEmpty() && skills.isEmpty() && qp == 0
+            get() = quests.isEmpty() && skills.isEmpty() && qp == 0 && combat == 0
     }
 
     public data class Skill(val stat: String, val level: Int, val boostable: Boolean)
@@ -61,10 +67,14 @@ public data class QuestSpec(
         val default: Boolean,
     )
 
-    /** A loc or npc op (by label) or an item used on it, outside Talk-to (v2). */
+    /**
+     * A loc or npc op (by label) or an item used on it, outside Talk-to (v2); v4: [obj], an item
+     * used on a held item (both orders).
+     */
     public data class Interact(
         val loc: String?,
         val npc: String?,
+        val obj: String? = null,
         val op: String?,
         val use: List<String>,
         val rules: List<TalkRule>,
@@ -103,13 +113,33 @@ public data class QuestSpec(
     public data class Xp(val stat: String, val amount: Double)
 
     public data class Item(val obj: String, val count: Int)
+
+    /**
+     * v5: items handed in one at a time, each remembered by its [HandInItem.mark] (a varbit/varp
+     * name, or `<var>:<bit>` for one bit of it). `hand_in:<key>` takes every carried, unmarked item,
+     * marks it and runs its section; then [last] (all handed: [then] runs too) or [another].
+     */
+    public data class HandIn(
+        val key: String,
+        val items: List<HandInItem>,
+        val last: String?,
+        val another: String?,
+        val then: List<String>,
+        /** Items taken per `hand_in` (0 = every carried one; 1 = Tegdak's one at a time). */
+        val perTalk: Int,
+    )
+
+    public data class HandInItem(val obj: String, val mark: String, val section: String?)
+
+    /** v5: exactly one of [loc] / [npc]; [owner] names the code (hook, script) that binds it. */
+    public data class External(val loc: String?, val npc: String?, val owner: String, val op: String?)
 }
 
 public class QuestSpecException(message: String) : RuntimeException(message)
 
 public object QuestSpecs {
-    /** v2 and v3 are additive over v1, so all load. */
-    public const val SCHEMA_VERSION: Int = 3
+    /** v2..v5 are additive over v1, so all load. */
+    public const val SCHEMA_VERSION: Int = 5
     public const val MIN_SCHEMA_VERSION: Int = 1
     private const val DIR = "/org/rsmod/content/quests/specs"
 
@@ -124,13 +154,13 @@ public object QuestSpecs {
         setOf(
             "state", "started", "complete", "not_started", "carries", "carries_all", "carries_any",
             "carries_none", "flag", "not_flag", "var", "quest", "quest_started", "skill", "base",
-            "follower", "hook",
+            "follower", "hook", "owns", "wears", "inv_space", "at", "handed", "can_hand_in",
         )
     public val BUILT_ACTIONS: Set<String> =
         setOf(
             "set_state", "take", "take_all", "give", "section", "complete", "mes", "set_flag",
             "clear_flag", "set_var", "spawn", "despawn", "follow", "unfollow", "tele", "xp", "diary",
-            "hook",
+            "hook", "add_var", "hand_in",
         )
     public val BUILT_MOODS: Set<String> = setOf("neutral", "happy", "sad", "angry", "confused", "shocked", "laugh")
 
@@ -138,18 +168,20 @@ public object QuestSpecs {
     private val BUILT_TABLES =
         setOf(
             "schema_version", "quest", "requirements", "items", "journal", "talk", "interact",
-            "spawns", "followers", "drops", "rewards", "test",
+            "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external",
         )
 
     /** Keys per table the loader reads; any other key there is not built yet. */
     private val BUILT_KEYS =
         mapOf(
             "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks"),
-            "requirements" to setOf("quests", "skills", "qp", "refuse"),
+            "requirements" to setOf("quests", "skills", "qp", "refuse", "combat"),
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
             "rewards" to setOf("lines", "xp", "items"),
+            "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
+            "external" to setOf("loc", "npc", "owner", "op"),
         )
 
     @Synchronized
@@ -190,6 +222,7 @@ public object QuestSpecs {
                 skills = req.tables("skills").map { QuestSpec.Skill(it.str("stat"), it.int("level"), it["boostable"] as? Boolean ?: false) },
                 qp = (req["qp"] as? Number)?.toInt() ?: 0,
                 refuse = req["refuse"] as? String,
+                combat = (req["combat"] as? Number)?.toInt() ?: 0,
             )
         @Suppress("UNCHECKED_CAST")
         val items = data.table("items").mapValues { (_, v) -> (v as? List<Any?>).orEmpty().map { it.toString() } }
@@ -201,6 +234,7 @@ public object QuestSpecs {
                 QuestSpec.Interact(
                     loc = it["loc"] as? String,
                     npc = it["npc"] as? String,
+                    obj = it["obj"] as? String,
                     op = it["op"] as? String,
                     use = it.strings("use"),
                     rules = t.rules,
@@ -224,6 +258,21 @@ public object QuestSpecs {
                 QuestSpec.Drop(it.str("npc"), it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1, it.strings("when"))
             }
         val rewards = data.table("rewards")
+        val handIns =
+            data.tables("hand_ins").map { h ->
+                QuestSpec.HandIn(
+                    key = h.str("key"),
+                    items = h.tables("items").map { QuestSpec.HandInItem(it.str("obj"), it.str("mark"), it["section"] as? String) },
+                    last = h["last"] as? String,
+                    another = h["another"] as? String,
+                    then = h.strings("then"),
+                    perTalk = (h["per_talk"] as? Number)?.toInt() ?: 0,
+                )
+            }
+        val external =
+            data.tables("external").map {
+                QuestSpec.External(it["loc"] as? String, it["npc"] as? String, it.str("owner"), it["op"] as? String)
+            }
         val spec =
             QuestSpec(
                 key = quest.str("key"),
@@ -252,12 +301,21 @@ public object QuestSpecs {
                         xp = rewards.tables("xp").map { QuestSpec.Xp(it.str("stat"), it.num("amount")) },
                         items = rewards.tables("items").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
                     ),
+                handIns = handIns,
+                external = external,
             )
         if (spec.key != key) errors += "[quest] key '${spec.key}' does not match the file name"
         if ((spec.varp == null) == (spec.varbit == null)) errors += "[quest] needs exactly one of varp / varbit"
         errors += validateExpressions(spec)
         if (errors.isNotEmpty()) throw QuestSpecException("quest spec $key:\n  " + errors.joinToString("\n  "))
         return spec
+    }
+
+    /** `x1,z1,x2,z2[,level]` (corners inclusive, either order); null when malformed. */
+    public fun parseArea(arg: String): IntArray? {
+        val n = arg.split(',').map { it.trim().toIntOrNull() ?: return null }
+        if (n.size !in 4..5) return null
+        return intArrayOf(minOf(n[0], n[2]), minOf(n[1], n[3]), maxOf(n[0], n[2]), maxOf(n[1], n[3]), n.getOrElse(4) { -1 })
     }
 
     private fun talk(t: Map<String, Any?>): QuestSpec.Talk {
@@ -308,6 +366,19 @@ public object QuestSpecs {
             if (name in setOf("skill", "base", "var") && !Regex("[a-z0-9_]+(>=|<=|=|<|>)-?\\d+").matches(arg)) {
                 errors += "$where: '$p' needs <name><op><n>"
             }
+            if (name in setOf("owns", "wears") && !Regex("[a-z0-9_]+").matches(arg)) errors += "$where: '$p' needs $name:<obj>"
+            if (name == "inv_space" && arg.isNotEmpty() && arg.toIntOrNull()?.takeIf { it in 1..28 } == null) {
+                errors += "$where: '$p' needs inv_space or inv_space:<1..28>"
+            }
+            if (name == "at" && parseArea(arg) == null) errors += "$where: '$p' needs at:x1,z1,x2,z2[,level]"
+            if (name in setOf("handed", "can_hand_in")) {
+                val hand = spec.handIns.firstOrNull { it.key == arg.substringBefore(':') }
+                if (hand == null) {
+                    errors += "$where: '$p' names no [[hand_ins]] key"
+                } else if (name == "handed" && ':' in arg && hand.items.none { it.obj == arg.substringAfter(':') }) {
+                    errors += "$where: '$p' names no item of [[hand_ins]] '${hand.key}'"
+                }
+            }
         }
         fun action(a: String, where: String) {
             val name = a.substringBefore(':')
@@ -321,6 +392,8 @@ public object QuestSpecs {
                 errors += "$where: '$a' needs tele:x,z,level"
             }
             if (name == "set_var" && !Regex("[a-z0-9_]+=-?\\d+").matches(arg)) errors += "$where: '$a' needs set_var:<var>=<n>"
+            if (name == "add_var" && !Regex("[a-z0-9_]+[+-]\\d+").matches(arg)) errors += "$where: '$a' needs add_var:<var>+<n> or -<n>"
+            if (name == "hand_in" && spec.handIns.none { it.key == arg }) errors += "$where: '$a' names no [[hand_ins]] key"
             if (name == "xp" && arg.split(':').let { it.size != 2 || it[1].toDoubleOrNull() == null }) errors += "$where: '$a' needs xp:<stat>:<amount>"
             if (name == "diary" && DiaryTask.entries.none { it.name == arg }) errors += "$where: '$a' names no DiaryTask"
         }
@@ -349,13 +422,31 @@ public object QuestSpecs {
         }
         for ((i, it) in spec.interacts.withIndex()) {
             val where = "interact[$i]"
-            if ((it.loc == null) == (it.npc == null)) errors += "$where: needs exactly one of loc / npc"
+            if (listOfNotNull(it.loc, it.npc, it.obj).size != 1) errors += "$where: needs exactly one of loc / npc / obj"
+            if (it.obj != null && it.op != null) errors += "$where: obj takes use, not op (held-item ops are not built yet)"
             if ((it.op == null) == it.use.isEmpty()) errors += "$where: needs exactly one of op / use"
             if (it.npc != null && it.op.equals("Talk-to", ignoreCase = true)) errors += "$where: Talk-to belongs in [[talk]]"
             rules(it.rules, where, sectionOptional = true)
             it.rules.forEach { r -> if (r.authored != null && it.npc == null) errors += "$where: authored lines need an npc" }
             it.conditions.forEach { (text, p) -> predicate(p, "$where.conditions '$text'") }
             it.options.forEach { (label, actions) -> actions.forEach { a -> action(a, "$where.options '$label'") } }
+        }
+        for ((i, h) in spec.handIns.withIndex()) {
+            val where = "hand_ins[$i] '${h.key}'"
+            if (h.items.isEmpty()) errors += "$where: no items"
+            if (h.perTalk < 0) errors += "$where: per_talk must be >= 0"
+            h.then.forEach { action(it, where) }
+            if (h.then.any { it == "hand_in:${h.key}" }) errors += "$where: then runs its own hand_in"
+            for (item in h.items) {
+                if (!Regex("[a-z0-9_]+(:\\d{1,2})?").matches(item.mark)) errors += "$where: mark '${item.mark}' needs <var> or <var>:<bit>"
+            }
+            val dupObjs = h.items.groupBy { it.obj }.filter { it.value.size > 1 }.keys
+            if (dupObjs.isNotEmpty()) errors += "$where: duplicate items $dupObjs"
+        }
+        val dupHandIns = spec.handIns.groupBy { it.key }.filter { it.value.size > 1 }.keys
+        if (dupHandIns.isNotEmpty()) errors += "duplicate [[hand_ins]] keys $dupHandIns"
+        for ((i, e) in spec.external.withIndex()) {
+            if ((e.loc == null) == (e.npc == null)) errors += "external[$i]: needs exactly one of loc / npc"
         }
         for ((i, f) in spec.followers.withIndex()) f.whenAll.forEach { predicate(it, "followers[$i]") }
         for ((i, d) in spec.drops.withIndex()) d.whenAll.forEach { predicate(it, "drops[$i]") }

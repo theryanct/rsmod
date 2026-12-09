@@ -1,6 +1,6 @@
 # Quest spec format
 
-**schema_version = 3.** Every spec starts with `schema_version = 3` (v1/v2 specs still load:
+**schema_version = 4.** Every spec starts with `schema_version = 4` (v1-v3 specs still load:
 each version only adds). The loader rejects other versions. Stream A (world) owns this file: changes are versioned here (see Changelog) and
 announced to the manager.
 
@@ -26,7 +26,7 @@ skills, qp, refuse), `[items]`, `[[journal]]`, `[[talk]]` (rules incl. `start`,
 conditions/options/visible/use_items/authored, `default`), `[[interact]]`, `[[spawns]]` (key, npc, at,
 lifetime, attack), `[[followers]]` (key, npc, when), `[[drops]]` (npc, obj, count, when),
 `[rewards]` (lines, xp, items), `[test]` (read by the playthrough generator only). Predicates: all
-but `wears`, `owns`. Actions: all. **Not built yet:** `requirements.combat`, `rewards.keep` /
+but `wears`, `owns`. Actions: all. **Not built yet:** `rewards.keep` /
 `unlocks`, `[[passages]]`, `[[hand_ins]]`, `[[diary]]` (use the `diary:` action), `spawns.when` /
 `despawn_when`, `followers.max_jump` / `lost_section`, `drops.once`. The rest of this document is the agreed
 contract; each part is switched on as a quest needs it, with a changelog line here.
@@ -51,8 +51,12 @@ Conditions (`when`, `if`, `[talk.conditions]` values) are strings; a list means 
 | `started`, `complete`, `not_started` | shorthands for `state>0`, `state>=complete`, `state=0` |
 | `carries:<obj>[:n]` | inventory holds n (default 1) |
 | `carries_all:<set>` / `carries_any:<set>` / `carries_none:<set>` | over an `[items]` set |
-| `wears:<obj>` | worn |
-| `owns:<obj>` | inventory, worn or bank |
+| `wears:<obj>` | worn (v5) |
+| `owns:<obj>` | inventory, worn or bank (v5) |
+| `inv_space` / `inv_space:<n>` | at least 1 / n free inventory slots (v5) |
+| `at:<x1>,<z1>,<x2>,<z2>[,<level>]` | the player stands in that box, corners inclusive (v5; pub vs ship) |
+| `handed:<hand_ins key>[:<obj>]` | every item (or that one) of the hand-in list is marked (v5) |
+| `can_hand_in:<hand_ins key>` | the player carries an item of the list that isn't marked yet (v5) |
 | `flag:<varbit>` / `not_flag:<varbit>` | varbit is non-zero / zero |
 | `var:<varp\|varbit><op><n>` | e.g. `var:dttd_tour_citizens=1` |
 | `quest:<key>` / `quest_started:<key>` | another spec'd or built quest is complete / started |
@@ -67,6 +71,8 @@ Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
 |---|---|
 | `set_state:N` | progress value (journal/QH follow it) |
 | `set_flag:<varbit>` / `clear_flag:<varbit>` / `set_var:<var>=<n>` | vars |
+| `add_var:<var>+<n>` / `add_var:<var>-<n>` | add to a var (v5; counters) |
+| `hand_in:<hand_ins key>` | run a `[[hand_ins]]` list (v5); fails the rule when nothing is ready |
 | `take:<obj>[:n]` / `take_all:<set>` | remove from inventory (fails the rule if missing) |
 | `give:<obj>[:n]` | add, dropped at the feet when full |
 | `section:<title>` | run that `.dialogue` section with this rule's npc (titles are the transcript's) |
@@ -98,7 +104,7 @@ Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
 ## `[requirements]`
 
 `quests = ["<key or Wiki name>", ...]`, `skills = [{ stat = "attack", level = 15, boostable = false }]`,
-`combat = <n>`, `qp = <n>`. Checked before the start rule runs; the start rule shows the Wiki's
+`combat = <n>` (combat level, v4), `qp = <n>`. Checked before the start rule runs; the start rule shows the Wiki's
 refusal section when they fail (`refuse = "<section>"` on `[requirements]`).
 
 ## `[items]`
@@ -147,14 +153,28 @@ action rules: dig, search, untie) and `authored` needs an npc. E.g. the ASH dig 
 `{ loc = "...", use = ["trowel"] }` with rules `{ when = ["state=2", "!carries:artefact"],
 then = ["give:artefact", "mes:..."] }`.
 
+v4: `obj = "<held obj>"` with `use = [<objs or one [items] set>]` is an item used on a held item,
+in either order (Dig Site's held item-on-item step). `obj` takes `use` only; ops on held items
+are not built yet. A combination another plugin already binds fails the boot (fail closed).
+
 ## `[[spawns]]`, `[[followers]]`, `[[passages]]`, `[[drops]]`, `[[hand_ins]]`, `[[diary]]`
 
 - `spawns`: `{ key, npc, at = [x,z,level], when = [...], despawn_when = [...] }` (TempSpawns, per player).
 - `followers`: `{ key, npc, when = [...], max_jump = 12, lost_section = "..." }` (Followers).
 - `passages`: `{ loc, when = [...], refuse = "<section or message>", to = [x,z,level] }` (LockedPassages).
 - `drops`: `{ npc, obj, when = [...], once = true }` (QuestDrops).
-- `hand_ins`: `{ loc or npc, objs, progress = "<var>", total = n, then = [...] }` (HandIns.handInUpTo).
+- `hand_ins` (v5): `{ key, items = [{ obj, mark, section? }], per_talk = 0, last?, another?, then = [...] }`.
+  `mark` is a varbit/varp (non-zero = handed) or `<var>:<bit>` (one bit of it). The `hand_in:<key>`
+  action takes each carried, unmarked item (at most `per_talk`, 0 = all), marks it and runs its
+  `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
+  `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
 - `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
+
+## `[[external]]` (v5)
+
+`{ loc = "<loc>" | npc = "<npc>", owner = "<Kotlin class>", op = "<op>"? }`: a loc/npc the quest's
+code binds outside the spec (hooks, scripts). Documentation for linters and graders; the runner only
+checks the name exists. Exactly one of loc / npc.
 
 ## `[rewards]`
 
@@ -188,3 +208,10 @@ so give the real one).
 - 3 (2026-12-08): additive. Shared npcs: `[[talk]]` binds Talk-to through QuestTalk.register
   (wanted while a rule applies) and use_items through HandIns.useOnTalk, so specs share npcs with
   other quests (Ur-tag); `[[talk]] default = true` (QuestTalk.default); `[quest] list_row` built.
+- 4 (2026-12-09): additive. `[requirements] combat = <n>` (combat level, checked with the other
+  requirements; Dream Mentor 85). `[[interact]] obj = "<held obj>"` + `use`: item on held item,
+  either order (Dig Site); exactly one of loc / npc / obj per interact.
+- 5 (2026-12-09): additive. Predicates `owns`, `wears`, `inv_space[:n]`, `at:` box, `handed`,
+  `can_hand_in`; actions `add_var`, `hand_in`. `[[hand_ins]]` (per-item marks, `per_talk`, last /
+  another / then) and `[[external]]` (documentation). Deferred: loc swaps (use `hook:`),
+  take-all-of-obj, per-section options, `followers.lost_section`.

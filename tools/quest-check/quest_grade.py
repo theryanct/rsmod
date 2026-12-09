@@ -47,13 +47,17 @@ TALK_STEP = re.compile(r"^\s*(talk|speak|ask|tell|return to|go back to|report)\b
 UNLOCK = re.compile(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b|\buse of\b|\bpermission\b|\bable to\b|\bquest hall\b|\bcan be built\b|\bbuild\b|\bplayer.owned house\b|\bpoh\b|\bdisplay", re.I)
 TRAVEL = re.compile(r"^\s*(travel|teleport|go|head|run|walk|return|sail|fly|make your way)\b[^.]*?\bto\b", re.I)
 GATE_RULES = {"missing_step", "wrong_reward"}
-RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
+RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "external_step": "quick_guide", "prose_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
             "wrong_reward": "rewards", "reward_lines": "rewards", "missing_item": "items",
             "missing_requirement": "requirements", "journal_step": "journal", "journal_file": "journal"}
 WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "requirements": 10, "journal": 10}
 
 
 def norm(s):
+    # {{SCP|Mining|3,000|link=yes}} -> "3000 mining" (reward bullets); other templates drop.
+    s = re.sub(r"\{\{SCP\|([A-Za-z ]+)\|([\d,]+)[^}]*\}\}", lambda m: m.group(2).replace(",", "") + " " + m.group(1), s)
+    s = re.sub(r"\{\{SCP\|([A-Za-z ]+)[^}]*\}\}", r"\1", s)
+    s = re.sub(r"\{\{[^{}]*\}\}", " ", s)
     s = re.sub(r"\[\[([^|\]]*\|)?([^\]]*)\]\]", r"\2", s)
     s = re.sub(r"[^a-z0-9 ]", "", s.lower().replace("_", " ").replace("-", " "))
     s = re.sub(r"\s+", " ", s).strip()
@@ -133,6 +137,48 @@ def reward_obj_matches(o, wiki_text, wiki, repo):
         if rivals:
             continue
         return True  # nothing better to compare: accept the name match
+    return False
+
+
+IMPERATIVE = set("""talk speak ask tell use go head climb enter exit leave kill attack defeat fight slay
+pick take grab get search open close read give hand bring return walk run travel teleport cross push pull
+operate equip wear wield dig fill light cut chop mine fish cook craft make smith fletch pray bury burn
+squeeze jump swim board sail ride follow find collect obtain buy sell trade show put place drop insert
+pay unlock lock investigate inspect examine check repair fix build mix grind smash break kick ring knock
+offer agree accept continue proceed escape lure kneel cast feed""".split())
+
+
+def is_action_step(step):
+    """True when some clause of the Quick-guide step starts with an imperative verb ("Go inside",
+    "As soon as the cut scene ends, turn on protect from melee and attack Tarn"). Tips and cutscene
+    prose ("Entrance is the same cave...", "He can attack with...", Tarn's Lair) are not steps."""
+    raw = re.sub(r"\{\{[^{}]*\}\}", " ", step)
+    raw = re.sub(r"\[\[([^|\]]*\|)?([^\]]*)\]\]", r"\2", raw)
+    raw = re.sub(r"\bcut[\s-]+scene", "cutscene", raw, flags=re.I)  # not the verb "cut"
+    for clause in re.split(r"[.;:!?()]|,|\bthen\b|\band\b|\bor\b", raw, flags=re.I):
+        w = re.findall(r"[a-z]+", clause.lower())
+        while w and w[0] in ("then", "also", "now", "next", "finally", "first", "simply", "just", "please", "immediately"):
+            w = w[1:]
+        if w and w[0] in IMPERATIVE:
+            return True
+    return False
+
+
+def interceptor_covers(npc_names, src):
+    """A talk step on a generic npc ("talk to a shopkeeper") is run by the quest's own Kotlin when it
+    registers an npc op interceptor (OpInterceptors.NpcOp, claims(..)) whose code names that kind of
+    npc (DttD: isShop(npc) -> tourShop). Matches a 4+ letter stem of the name ("shop" in shopkeeper)
+    against identifiers in the interceptor source."""
+    if not src or not re.search(r"OpInterceptors\.NpcOp|fun\s+claims\(", src):
+        return False
+    idents = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", src)}
+    camel = {p.lower() for w in re.findall(r"[A-Za-z]+", src) for p in re.findall(r"[A-Z]?[a-z]{3,}", w)}
+    for n in npc_names:
+        for word in n.split():
+            for k in range(len(word), 3, -1):
+                stem = word[:k]
+                if stem in camel or stem in idents:
+                    return True
     return False
 
 
@@ -335,6 +381,11 @@ def grade(path, repo, wiki, notes):
             objs.add(m.group(2))
     rw = data.get("rewards", {}) or {}
     objs_disp = {n for o in objs for n in obj_names(o)}
+    # Category items ("a light source", "equipment"): an [items] set whose KEY names the category
+    # (light_source = ["lantern", "candle", ...]) covers it; speclint checks the members are objs.
+    for k, v in (data.get("items", {}) or {}).items():
+        if isinstance(v, list) and v:
+            objs_disp.add(norm(k))
     sections_used = set()
     # [[interact]] rules run sections too (section = / then section:).
     for it in data.get("interact", []) or []:
@@ -344,13 +395,30 @@ def grade(path, repo, wiki, notes):
             for a in SL.strs(r.get("then")) + [x for af in r.get("after", []) or [] for x in SL.strs(af.get("do"))]:
                 if a.startswith("section:"):
                     sections_used.add(norm(a[8:]))
+    # v5 [[hand_ins]]: items[].section, last, another and then section: actions.
+    for h in data.get("hand_ins", []) or []:
+        for it in h.get("items", []) or []:
+            if it.get("section"):
+                sections_used.add(norm(it["section"]))
+            if it.get("obj"):
+                objs.add(it["obj"])
+        for k in ("last", "another"):
+            if h.get(k):
+                sections_used.add(norm(h[k]))
+        for a in SL.strs(h.get("then")):
+            if a.startswith("section:"):
+                sections_used.add(norm(a[8:]))
+    objs_disp |= {n for o in objs for n in obj_names(o)}
     # Hooks: a section title quoted in the anchor package's Kotlin is run by its hook code.
     hook_src = ""
     try:
         dn = (data.get("quest", {}) or {}).get("dialogue")
         di = SL.dialogue_index(repo, dn) if dn else None
         if di:
-            hook_src = SL.pkg_source(SL.anchor_pkg(repo, os.path.relpath(di[0], repo)))
+            # dialogue_index returns a repo-relative path (absolute only on old copies): relpath against
+            # repo resolved it from the cwd (skilling 12-08: hook sections "never run" outside the repo).
+            dp = os.path.relpath(di[0], repo) if os.path.isabs(di[0]) else di[0]
+            hook_src = SL.pkg_source(SL.anchor_pkg(repo, dp))
     except Exception:
         hook_src = ""
     hook_strings = {norm(x) for x in re.findall(r'"((?:[^"\\]|\\.)*)"', hook_src)}
@@ -378,6 +446,15 @@ def grade(path, repo, wiki, notes):
         for row in data.get(tbl, []) or []:
             if row.get("npc"):
                 targets |= {norm(x) for x in SL.npc_display_names(row["npc"], families)}
+    # v5 [[external]]: another class binds the loc/npc (Roving Elves on Waterfall's locs).
+    externals = set()
+    for e in data.get("external", []) or []:
+        if e.get("loc"):
+            externals.add(obj_display(e["loc"]))
+            if SL.cache_names("loc").get(e["loc"]):
+                externals.add(norm(SL.cache_names("loc")[e["loc"]]))
+        if e.get("npc"):
+            externals |= {norm(x) for x in SL.npc_display_names(e["npc"], families)}
     hook_actions = {str(e)[5:] for e in exprs if str(e).startswith("hook:")}
     for it in data.get("interact", []) or []:
         for r in it.get("rules", []) or []:
@@ -398,6 +475,9 @@ def grade(path, repo, wiki, notes):
         tgt_hits = {n for n in targets if len(n) > 3 and f" {n} " in text} | (names & targets)
         if not names and not opts and not npc_hits:
             continue  # preparation advice ("Ensure that you have 2 empty inventory slots"): nothing to cover
+        if not npc_hits and not opts and not item_hits and not tgt_hits and not is_action_step(s):
+            f("warn", "prose_step", f"quick_guide[{i}]", f"tip/description, not an action step: {norm(s)[:100]}")
+            continue
         if not npc_hits and not opts and not item_hits and not tgt_hits and PREP.match(s):
             f("warn", "prep_step", f"quick_guide[{i}]", f"prep/advice step not graded: {norm(s)[:100]}")
             continue
@@ -418,10 +498,17 @@ def grade(path, repo, wiki, notes):
             covered += 1
         elif opts and all(o in options for o in opts):
             covered += 1  # the conversation exists (npc described, not named: "Talk to the fallen man")
+        elif (TALK_STEP.match(s) or opts) and names - {"quest"} and interceptor_covers(names - {"quest"}, hook_src):
+            covered += 1
+            f("warn", "interceptor_step", f"quick_guide[{i}]",
+              f"assumed covered by a generic npc interceptor in the quest's Kotlin: {norm(s)[:110]}")
         elif (TALK_STEP.match(s) or opts) and names - {"quest"}:
             f("error", "missing_step", f"quick_guide[{i}]", f"talk step with no [[talk]] for its npc: {norm(s)[:140]}")
         elif TALK_STEP.match(s) or opts:
             f("warn", "unresolved_step", f"quick_guide[{i}]", f"talk step names no npc the grader can resolve: {norm(s)[:120]}")
+        elif {n for n in externals if len(n) > 3 and f" {n} " in text} | (names & externals):
+            covered += 1
+            f("warn", "external_step", f"quick_guide[{i}]", f"covered by an [[external]] binding: {norm(s)[:110]}")
         elif hook_actions:
             f("warn", "uncovered_step", f"quick_guide[{i}]",
               f"assumed covered by hook(s) {sorted(hook_actions)[:4]}: {norm(s)[:110]}")
@@ -463,7 +550,7 @@ def grade(path, repo, wiki, notes):
         if got is None or int(got) != want:
             bad += 1
             f("error", "wrong_reward", "[rewards].xp", f"Wiki {want} {skill} xp, spec {got}")
-    reward_objs = {n for i in rw.get("items", []) or [] for n in obj_names(i.get("obj", ""))}
+    reward_objs = {n for i in (rw.get("items", []) or []) + (rw.get("choice", []) or []) for n in obj_names(i.get("obj", ""))}
     bullets = [b.strip() for b in re.findall(r"^\*(.*)$", qr, re.M)]
     for b in bullets:
         if "SCP" in b or UNLOCK.search(b):
@@ -477,7 +564,7 @@ def grade(path, repo, wiki, notes):
             bad += 1
             f("error", "wrong_reward", "[rewards].items", f"Wiki reward '{norm(b)[:80]}' has no matching [rewards].items obj")
     wiki_reward_links = set(links(qr)) | link_names(qr)
-    for it in rw.get("items", []) or []:
+    for it in (rw.get("items", []) or []) + (rw.get("choice", []) or []):
         o = it.get("obj", "")
         if o and not reward_obj_matches(o, qr, wiki, repo):
             parts += 1
@@ -534,7 +621,7 @@ def grade(path, repo, wiki, notes):
         f("warn", "requirement_unsupported", "[requirements]", f"combat level {m.group(1) or m.group(2) or m.group(3)} (v3 [requirements] has no combat key)")
 
     # Journal.
-    row = q.get("list_row") or SL.list_row(q.get("name", ""))
+    row = SL.resolve_row(repo, path, q)
     jp = SL.journal_path(repo, path, row)
     if os.path.isfile(jp):
         jt = open(jp, encoding="utf-8", errors="replace").read()
