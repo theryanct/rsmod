@@ -276,8 +276,17 @@ class Symbols:
         for n in sing:
             c = [x for x in self.obj_by_name.get(norm(n), []) if self.known["obj"] is None or x in self.known["obj"]]
             if c:
-                return sorted(c, key=len)[0]
+                # Same name, several objs (40 "Antique lamp"s): the quest's own (randj_lamp, soa_lamp).
+                own = [x for x in c if any(h and h in x for h in getattr(self, "quest_hints", ()))]
+                return sorted(own or c, key=len)[0]
         return None
+
+    def set_quest(self, key):
+        w = [x for x in key.split("_") if x not in ("the", "a", "an")]
+        ini = "".join(x[0] for x in w)
+        self.quest_hints = tuple(h for h in {key, "_".join(w), "".join(w), ini, ini.replace("a", "and") if "and" in w else None,
+                                             "".join("and" if x == "and" else x[0] for x in w),
+                                             w[0] if w and len(w[0]) >= 5 else None} if h and len(h) >= 3)
 
     def family(self, sym):
         """A multinpc family: the base and every child."""
@@ -435,6 +444,7 @@ def analyse(name, args, repo, flags):
     d = OrderedDict()
     key = args.key or snake(name)
     d["key"], d["name"], d["wiki_page"] = key, name, name.replace(" ", "_")
+    syms.set_quest(key)
     row = tables.quest_row(name)
     if row:
         kind, var = row[2].split(":", 1)
