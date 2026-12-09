@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.fightarena
 
 import jakarta.inject.Inject
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
@@ -88,6 +89,7 @@ constructor(
     // (hero) sends the next, and the arena step spawns one for the (new) uid.
     private val opponents = HashMap<Long, Npc>()
 
+    @OptIn(InternalApi::class)
     override fun ScriptContext.startup() {
         JournalStages.register(FIGHT_ARENA) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
