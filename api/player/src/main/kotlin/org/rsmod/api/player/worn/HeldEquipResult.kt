@@ -18,6 +18,9 @@ public sealed class HeldEquipResult {
         /** The obj has a Wear op but players can never wear it (e.g. goblin mail). */
         public class Unwearable(message: String) : Fail(listOf(message))
 
+        /** A quest (or a skill the cache doesn't list) from [EquipRequirements] isn't met. */
+        public class QuestRequirements(messages: List<String>) : Fail(messages)
+
         public class StatRequirements(messages: List<String>) : Fail(messages) {
             public constructor(
                 messages: Pair<String, String>
