@@ -126,7 +126,8 @@ granted as a `setup` supply row; without `@tile` the item is granted = gap), `ro
 `setup` row; anything obtained DURING the quest needs a real shop/drop/spawn/locker/make source),
 `lit_lantern = "make:tinderbox>unlit_lantern"` (v5 extension 4: made in the backpack, the first obj used on
 the second; both are sourced first, an `[[interact]]` obj/use rule of the pair must give it, and it is made
-once a run). An item a guard needs
+once a run; extension 5: `make:<loc>><obj>` uses the obj on a loc, e.g. a sink or an altar: an `[[interact]]`
+loc=<loc> use=[<obj>] must give it and `[test].loc_at` must place the loc). An item a guard needs
 (`carries*`, `handing:`, `can_hand_in:`) with no source and no `[[drops]]` row is granted when
 missing and reported as a `grant` gap (the grader warns `item_source`).
 
@@ -267,3 +268,7 @@ symbols are on different decks).
   speclint `item_source` incl. the giving `[[interact]]`; the grader counts it as a source) and `[test].loc_at`
   (harness + speclint `expr_shape`/sym; the grader ignores `[test]`). SpecPlayer makes items once a run and
   walks loc_at tiles. Tools tests cover both.
+- 5 (2026-12-09, extension 5, devops): additive. `make:<loc>><obj>`: the first name may be a loc with an
+  `[[interact]]` loc/use rule giving the item (speclint `item_source`: the rule and a `[test].loc_at` tile;
+  the grader counts it as a source like any make:). SpecPlayer uses the obj on the loc at its tile, and walks
+  a talk's menus out (`action end`, else the first option that doesn't loop back) when the spec names no option.
