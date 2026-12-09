@@ -87,6 +87,7 @@
 2	line	Player	Hello.
 2	line	Khazard Guard	Don't bother me while I'm on duty.
 2	action	end
+0	section	Talking to Spectator after getting the armour
 1	line	Player	Hello.
 1	line	Spectator	Hello there. I hear the Servil family are fighting soon. Should be very entertaining.
 1	action	end
