@@ -505,6 +505,15 @@ class C11Apostrophe(Tmp):
         self.touch("Transcript_Olafs_Quest.wiki")
         self.assertIsNotNone(SL.wiki_find(os.path.join(self.dir, "wiki"), "Transcript_Olaf's_Quest", (".wiki",)))
 
+    def test_punctuation_dropped_pages(self):
+        # checker C11b: Contact! -> Transcript_Contact.wiki; "Fairytale I - Growing Pains" -> ..._I_Growing_Pains.md.
+        self.touch("Transcript_Contact.wiki")
+        self.touch("Transcript_Fairytale_I_Growing_Pains.md")
+        w = os.path.join(self.dir, "wiki")
+        self.assertIsNotNone(SL.wiki_find(w, "Transcript_Contact!", (".wiki",)))
+        self.assertIsNotNone(SL.wiki_find(w, "Transcript_Fairytale_I_-_Growing_Pains", (".md",)))
+        self.assertIsNone(SL.wiki_find(w, "Transcript_Contacts", (".wiki",)))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
