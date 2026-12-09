@@ -91,6 +91,7 @@ constructor(
     }
 
     private fun ProtectedAccess.enableQuickPrayers() {
+        if (org.rsmod.api.player.area.AreaBlocks.prayerBlocked(player)) return player.resyncVar(varbits.quickprayer_active)
         val quickPrayerVars = vars[prayer_varbits.quickprayer_selected]
 
         if (quickPrayerVars == 0) {

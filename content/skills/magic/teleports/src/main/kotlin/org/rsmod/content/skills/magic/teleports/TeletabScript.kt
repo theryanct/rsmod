@@ -47,6 +47,7 @@ class TeletabScript @Inject constructor(private val objTypes: ObjTypeList) : Plu
     }
 
     private suspend fun ProtectedAccess.breakTablet(tablet: ObjType, dest: CoordGrid) {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         if (!useTablet(tablet)) return
         anim(TeletabSeqs.smash)
         delay(TELEPORT_DELAY)

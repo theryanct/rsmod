@@ -3307,3 +3307,9 @@ coords = '0_54_50_58_40'
 [[spawn]]
 npc = 'myq5_veliaf_child'
 coords = '0_54_150_38_28'
+
+# Dream Mentor: 'Bird's-Eye' Jack, the Lunar Isle bank's pirate-banker (Quest Helper 2099,3921). The
+# cache multinpc shows him from dream_prog 16 (nobody before).
+[[spawn]]
+npc = 'dream_birds_eye_jack_multi'
+coords = '0_32_61_51_17'
