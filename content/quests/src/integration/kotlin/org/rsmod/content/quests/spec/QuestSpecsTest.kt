@@ -33,7 +33,14 @@ class QuestSpecsTest {
                 continue
             }
             val lines = dialogue.readLines().map { it.split('\t') }
-            val sections = lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }.toSet()
+            // As QuestDialogue.load names them: a repeated Wiki heading is "Title (2)", "Title (3)", ...
+            val sections = LinkedHashSet<String>()
+            for (heading in lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }) {
+                var title = heading
+                var copy = 2
+                while (title in sections) title = "$heading (${copy++})"
+                sections += title
+            }
             val conds = lines.filter { it.getOrNull(1) == "cond" }.mapNotNull { it.getOrNull(2) }.toSet()
             val options = lines.filter { it.getOrNull(1) == "option" }.mapNotNull { it.getOrNull(2) }.toSet()
             val ruleLists = spec.talks.map { it.rules } + spec.interacts.map { it.rules }
