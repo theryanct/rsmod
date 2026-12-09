@@ -109,7 +109,7 @@ class QuestSpecsTest {
             QuestSpecs.parseText(
                 "x",
                 v5Spec(
-                    whenAll = """["not_started", "owns:spade", "wears:amulet_of_accuracy", "inv_space:2", "at:3200,3200,3210,3210,0", "can_hand_in:beads", "!handed:beads:red_bead", "!handing:yellow_bead"]""",
+                    whenAll = """["not_started", "state in 0..2", "owns:spade", "wears:amulet_of_accuracy", "inv_space:2", "at:3200,3200,3210,3210,0", "can_hand_in:beads", "!handed:beads:red_bead", "!handing:yellow_bead"]""",
                     then = """["hand_in:beads", "add_var:imp+1"]""",
                 ),
             )
