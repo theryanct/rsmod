@@ -20,6 +20,8 @@ class HerbloreQuestGateTest {
     fun GameTestState.`herblore mixes need druidic ritual when quest gates are on`() =
         runGameTest {
             val druid = cacheTypes.varps.values.first { it.internalName == "druidquest" }
+            // QuestGates defaults on (b214): the toggle is this test's subject, so start it off.
+            player.setFeature(Feature.QuestGates, false)
             assertTrue(HerbloreQuestGate.allowed(player)) { "gated with QuestGates off" }
             player.setFeature(Feature.QuestGates, true)
             assertFalse(HerbloreQuestGate.allowed(player)) { "open before Druidic Ritual" }
