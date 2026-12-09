@@ -555,6 +555,12 @@ class Progression(unittest.TestCase):
         ok["quest"]["hook_states"] = {"fight": [3]}
         reach, comp, _ = G.progression(ok)
         self.assertIn(comp, reach)
+        # Kotlin-only transitions (world DM: onOpNpcU feed 2->4->10)
+        k = {"quest": {"complete": 10, "hook_states": {"kotlin:feed": ["2->4", "4->complete"]}},
+             "talk": [{"rules": [{"when": ["not_started"], "then": ["set_state:2"]}]}]}
+        self.assertIn(10, G.progression(k)[0])
+        k["quest"]["hook_states"]["kotlin:feed"] = ["4->complete"]
+        self.assertNotIn(10, G.progression(k)[0])
         # a guard that can never hold blocks the edge
         ok["talk"][0]["rules"][2]["when"] = ["state=9"]
         self.assertNotIn(5, G.progression(ok)[0])

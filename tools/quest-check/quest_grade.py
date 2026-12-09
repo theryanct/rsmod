@@ -407,6 +407,18 @@ def progression(data):
         return None, None, []
     hook_states = q.get("hook_states", {}) or {}
     edges = transitions(data)
+    # Transitions Kotlin makes without any spec action (an onOpNpcU feed, a loc handler):
+    # hook_states."kotlin:<name>" = ["2->4", "4->10"] (edge from A to B) or [N] (from any state).
+    for name, vals in hook_states.items():
+        if not str(name).startswith("kotlin:"):
+            continue
+        for v in SL.strs(vals):
+            m = re.match(r"^\s*(\w+)\s*->\s*(\w+)\s*$", str(v))
+            if m:
+                a, b = (complete if x == "complete" else int(x) for x in m.groups())
+                edges.append(([f"state={a}"], [f"set_state:{b}"]))
+            elif str(v) == "complete" or str(v).isdigit():
+                edges.append(([], [f"set_state:{v}"]))
     undeclared = set()
     seen, todo = {0}, [0]
     while todo:

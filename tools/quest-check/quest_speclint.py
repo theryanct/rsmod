@@ -909,13 +909,21 @@ def lint_spec(path, repo, wiki, ctx):
     for _g, acts in QG_transitions(data):
         used_hooks |= {a[5:] for a in acts if a.startswith("hook:")}
     comp = (data.get("quest", {}) or {}).get("complete")
+    def progress_value(x):
+        return x == "complete" or (x.isdigit() and not (isinstance(comp, int) and int(x) > comp))
+
     for name, vals in hs.items():
-        if name not in used_hooks:
+        kotlin = str(name).startswith("kotlin:")
+        if not kotlin and name not in used_hooks:
             L.err("hook_states", f"quest.hook_states.{name}", f"no hook:{name} action anywhere in the spec")
         for v in strs(vals):
-            if str(v) == "complete":
+            v = str(v).strip()
+            m = re.match(r"^(\w+)\s*->\s*(\w+)$", v)
+            if kotlin and m:
+                if not (progress_value(m.group(1)) and progress_value(m.group(2))):
+                    L.err("hook_states", f"quest.hook_states.{name}", f"'{v}' needs progress values 0..complete")
                 continue
-            if not str(v).isdigit() or (isinstance(comp, int) and int(v) > comp):
+            if not progress_value(v):
                 L.err("hook_states", f"quest.hook_states.{name}", f"'{v}' is not a progress value 0..complete")
     for i, h in enumerate(data.get("hand_ins", []) or []):
         w = f"hand_ins[{i}]"
