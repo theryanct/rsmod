@@ -239,7 +239,7 @@ then = ["take:dream_vial_weed", "take:dream_groundastral", "give:dream_vial_full
 [rewards]
 lines = ["15,000 Hitpoints XP", "10,000 Magic XP", "Dreamy lamp", "Seal of Passage"]
 xp = [{ stat = "hitpoints", amount = 15000 }, { stat = "magic", amount = 10000 }]
-items = [{ obj = "dream_lantern", count = 1 }, { obj = "lunar_seal_of_passage", count = 1 }]
+items = [{ obj = "dream_lantern", count = 1 }]
 # NOT BUILT (unlocks): "7 new spells added to your Lunar spells book (Monster Examine, Humidify, Hunter Kit, Stat Spy, Dream, Plank Make, Spellbook Swap)"  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
 # NOT BUILT (unlocks): "A dreamy lamp, which awards 15,000 experience in a combat skill of a player's choosing, apart from Attack and Prayer."  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
 # NOT BUILT (unlocks): "'Birds-Eye' Jack will now allow you to use the bank without a Seal of Passage equipped or in your inventory."  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)

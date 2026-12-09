@@ -1,23 +1,28 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.locs.water.WaterSources
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.dreammentor.DreamMentorHooks
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.framework.questPoints
+import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy.Companion.LUNAR_DIPLOMACY
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
-import org.rsmod.content.generic.locs.water.WaterSources
-import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.map.CoordGrid
 
@@ -150,10 +155,27 @@ class DreamMentorPlaythroughTest {
 
     /** The Oneiromancer: "Cyrisus." ends it. */
     private fun PlaythroughBuilder.finish() {
+        // Baseline right before the reward talk (the dream's combat gave hitpoints xp already).
+        var qpBefore = 0
+        var hpBefore = 0
+        var magicBefore = 0
+        server("reward baseline at 1x") {
+            it.setSkillXpOverride(stats.hitpoints, 1.0)
+            it.setSkillXpOverride(stats.magic, 1.0)
+            hpBefore = it.statMap.getFineXP(stats.hitpoints)
+            magicBefore = it.statMap.getFineXP(stats.magic)
+            it.syncQuestPoints() // the setup's prereqs count too; completion recomputes
+            qpBefore = it.questPoints
+        }
         standAt(BY_ONEIROMANCER, teleport = true)
         talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Cyrisus."))
         expectComplete()
         expectCarrying("dream_lantern")
+        server("2 qp, 15,000 hitpoints + 10,000 magic xp (Wiki)") {
+            assertEquals(2, it.questPoints - qpBefore)
+            assertEquals(150000, it.statMap.getFineXP(stats.hitpoints) - hpBefore)
+            assertEquals(100000, it.statMap.getFineXP(stats.magic) - magicBefore)
+        }
     }
 
     /** The transcript's conversations run in order (dream_spirit_ques); each pair is the opener and his positive answer. */
