@@ -150,5 +150,56 @@ class Landmines(Tmp):
         self.assertNotIn("npc_at_spawn", self.rules(self.lint()))
 
 
+class CacheNames(unittest.TestCase):
+    """Golden-set checker bugs 12-08: display names come from the cache (dump name=), not the sym."""
+
+    @unittest.skipUnless(SL.cache_names("npc"), "rev243 dumps not present")
+    def test_npc_cache_name(self):
+        self.assertIn("sylas", SL.npc_display_names("grim_sylas", {}))
+
+    @unittest.skipUnless(SL.cache_names("obj"), "rev243 dumps not present")
+    def test_obj_cache_name_and_non_item_rewards(self):
+        self.assertIn("dwarven helmet", G.obj_names("grim_wear_helmet"))
+        self.assertFalse(G.known_obj(G.norm("permission to use the Cook-o-matic")))
+        self.assertTrue(G.known_obj("dwarven helmet"))
+
+    def test_md_quest_page(self):
+        d = tempfile.mkdtemp(prefix="speclint-")
+        try:
+            with open(os.path.join(d, "The Dig Site.md"), "w", encoding="utf-8") as fh:
+                fh.write("x")
+            SL._WIKI_INDEX.clear()
+            self.assertIsNotNone(G.read(d, "The_Dig_Site", (".wiki", ".md")))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+            SL._WIKI_INDEX.clear()
+
+    def test_client_shared_var(self):
+        text = open(IMP, encoding="utf-8").read().replace('varp = "imp"', 'varp = "option_run"')
+        d = tempfile.mkdtemp(prefix="speclint-")
+        try:
+            p = os.path.join(d, "imp_catcher.toml")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            c = dict(SL.make_ctx(REPO))
+            c["client_shared"] = {"option_run"}
+            r = SL.lint_spec(p, REPO, None, c)
+            self.assertIn("client_shared_var", {f["rule"] for f in r["findings"]})
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_chat_option_digit_prefix(self):
+        # Legends' Quest: {{Chat option|3Can I speak to someone in charge?|1Can I go on the quest?}}
+        step = "Talk to a [[Legends Guard]]. {{Chat option|3Can I speak to someone in charge?|1Can I go on the quest?}}"
+        self.assertEqual(["can i speak to someone in charge", "can i go on the quest"], G.chat_options(step))
+        self.assertEqual(["give me a quest please", "yes"], G.chat_options("{{Chat option|1 Give me a quest please.|1 Yes.}}"))
+
+    @unittest.skipUnless(SL.cache_names("npc"), "rev243 dumps not present")
+    def test_apostrophe_cache_name_matches_link(self):
+        # Legends' Quest: [[Legends' Guard]] vs legends_guild_guard1 (cache name "Legends' Guard").
+        names = {G.norm(x) for x in SL.npc_display_names("legends_guild_guard1", {})}
+        self.assertTrue(set(G.links("Talk to a [[Legends' Guard]] east of [[Ardougne]]")) & names)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

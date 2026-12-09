@@ -58,6 +58,62 @@ DEFAULT_BUILT = {
 NPC_SUFFIXES = re.compile(r"(_(quest|post|pre|multinpc|multi|child|base|vis|visible|cutscene|follower|\d+))+$")
 
 
+DUMPS = os.environ.get("QUEST_DUMPS", os.path.expanduser("~/code/wiki-cache/osrs-dumps/rev243"))
+CLIENT_SHARED = "tools/quest-check/client_shared_vars.txt"
+_NAMES = {}
+
+
+def cache_names(kind):
+    """{sym: lower-case cache display name} from <DUMPS>/dump.<kind> (npc/obj/loc); {} when absent (CI)."""
+    if kind not in _NAMES:
+        out, cur = {}, None
+        p = os.path.join(DUMPS, "dump." + kind)
+        if os.path.isfile(p):
+            with open(p, encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    if line.startswith("["):
+                        cur = line.strip()[1:-1]
+                    elif cur and line.startswith("name="):
+                        out[cur] = line[5:].strip().lower()
+        _NAMES[kind] = out
+    return _NAMES[kind]
+
+
+def client_shared_vars(repo):
+    """Varps the client writes (clientcode, option_*/settings_*) and the varbits packed into them:
+    a quest var there is wiped by Esc/keybinds/settings (#27). From client_shared_vars.txt
+    (regenerate: quest_speclint.py --regen-client-shared, needs the rev243 dumps)."""
+    p = os.path.join(repo, CLIENT_SHARED)
+    if not os.path.isfile(p):
+        return set()
+    return {l.split("\t")[1].strip() for l in open(p, encoding="utf-8") if l.strip() and not l.startswith("#") and "\t" in l}
+
+
+def regen_client_shared(repo):
+    varps, cur = set(), None
+    for line in open(os.path.join(DUMPS, "dump.varp"), encoding="utf-8", errors="replace"):
+        if line.startswith("["):
+            cur = line.strip()[1:-1]
+            if re.match(r"(option_|settings_)", cur):
+                varps.add(cur)
+        elif cur and line.startswith("clientcode="):
+            varps.add(cur)
+    bits, cur = [], None
+    for line in open(os.path.join(DUMPS, "dump.varbit"), encoding="utf-8", errors="replace"):
+        if line.startswith("["):
+            cur = line.strip()[1:-1]
+        elif cur and line.startswith("basevar=") and line.strip()[8:] in varps:
+            bits.append(cur)
+    with open(os.path.join(repo, CLIENT_SHARED), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("# Client-shared vars (quest_speclint client_shared_var): varps with clientcode or named\n"
+                 "# option_*/settings_*, and every varbit packed into them (rev243 dumps). kind<TAB>name\n")
+        for v in sorted(varps):
+            fh.write(f"varp\t{v}\n")
+        for b in sorted(bits):
+            fh.write(f"varbit\t{b}\n")
+    return len(varps), len(bits)
+
+
 class Lint:
     def __init__(self, key):
         self.key = key
@@ -227,8 +283,11 @@ def transcript_speakers(wiki, page):
 
 
 def npc_display_names(npc, families):
-    """Candidate display names for an internal npc name: cache name families, then the name itself."""
+    """Candidate display names for an internal npc name: its cache name (dump.npc name=, e.g.
+    grim_sylas = "sylas"), cache name families, then the name itself."""
     out = set(families.get(npc, set()))
+    if cache_names("npc").get(npc):
+        out.add(cache_names("npc")[npc])
     base = NPC_SUFFIXES.sub("", npc)
     out.add(base.replace("_", " ").lower())
     out.add(npc.replace("_", " ").lower())
@@ -672,6 +731,17 @@ def lint_spec(path, repo, wiki, ctx):
             if best[2] != at[2] or d > SPAWN_TOLERANCE:
                 L.err("npc_at_spawn", f"[test].npc_at.{n}", f"{at} is not a real spawn of '{n}'; nearest is {list(best)} ({d} tiles)")
 
+    # Client-shared vars (#27 Esc/keybinds wipe): the quest var and every flag/var the spec writes.
+    shared = ctx.get("client_shared") or set()
+    if shared:
+        targets = [(q.get("varp"), "[quest].varp"), (q.get("varbit"), "[quest].varbit")]
+        blob = json.dumps(data)
+        targets += [(m, "expr") for m in re.findall(r'"(?:set_flag|clear_flag):([a-z0-9_]+)"', blob)]
+        targets += [(m, "expr") for m in re.findall(r'"set_var:([a-z0-9_]+)=', blob)]
+        for name, where in targets:
+            if name and name in shared:
+                L.err("client_shared_var", where, f"'{name}' is (in) a client-shared varp ({CLIENT_SHARED}): the client's settings/keybind scripts overwrite it")
+
     # Dialogue file.
     dname = q.get("dialogue")
     di = dialogue_index(repo, dname) if dname else None
@@ -812,7 +882,8 @@ def lint_spec(path, repo, wiki, ctx):
                     continue
                 if any(transcript_speakers(wiki, c.title().replace(" ", "_")) is not None for c in cands):
                     continue
-                msg = f"npc '{n}' (as {sorted(cands)[0]!r}) speaks in neither Transcript:{page} nor its own Transcript page"
+                shown = cache_names("npc").get(n) or sorted(cands)[0]
+                msg = f"npc '{n}' (as {shown!r}) speaks in neither Transcript:{page} nor its own Transcript page"
                 if all_authored:
                     L.warn("no_silent_talk", f"talk[{t}].npcs", msg + " (all rules authored)")
                 else:
@@ -829,7 +900,8 @@ def make_ctx(repo):
         _CTX[repo] = {"built": read_built(repo), "syms": read_syms(repo), "families": read_families(repo), "qh": qh_data(repo),
                        "versions": read_versions(repo), "keys": read_keys(repo), "diary": read_diary(repo),
                        "built_quests": built_quests(repo), "bindings": spec_bindings(repo),
-                       "sym_dups": sym_dups(os.path.join(repo, SYMS)), "spawns": npc_spawns(repo)}
+                       "sym_dups": sym_dups(os.path.join(repo, SYMS)), "spawns": npc_spawns(repo),
+                       "client_shared": client_shared_vars(repo)}
     return _CTX[repo]
 
 
@@ -838,8 +910,12 @@ def main():
     ap.add_argument("spec", nargs="?")
     ap.add_argument("--all", action="store_true", help="lint every content/quests/specs/*.toml")
     ap.add_argument("--repo")
+    ap.add_argument("--regen-client-shared", action="store_true", help="rewrite client_shared_vars.txt from the dumps")
     ap.add_argument("--wiki", default=os.environ.get("WIKI_CACHE", os.path.expanduser("~/code/wiki-cache")))
     a = ap.parse_args()
+    if a.regen_client_shared:
+        print(regen_client_shared(a.repo or repo_root(os.getcwd())))
+        return
     if not a.spec and not a.all:
         ap.error("give a spec path or --all")
     repo = a.repo or repo_root(a.spec or os.getcwd())

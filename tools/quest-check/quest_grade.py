@@ -90,12 +90,38 @@ def quick_guide_steps(text):
     return [s for s in steps if "quest complete" not in s.lower()]
 
 
+def chat_options(step):
+    """Normalised {{Chat option|...}} labels of a Quick guide step. Each label carries its menu
+    position, with or without a space ("1 Yes." in Imp Catcher, "3Can I speak..." in Legends')."""
+    raw = [o for m in re.findall(r"\{\{Chat option\|([^}]*)\}\}", step) for o in m.split("|")]
+    return [n for n in (norm(re.sub(r"^\s*\d+\s*", "", o)) for o in raw) if n]
+
+
 def transcript_sections(text):
     return [h.strip() for h in re.findall(r"^===\s*([^=].*?)\s*===\s*$", text, re.M)]
 
 
 def obj_display(o):
     return norm(re.sub(r"_\d+$", "", o))
+
+
+def obj_names(o):
+    """Display names of obj sym [o]: its cache name (dump.obj, grim_wear_helmet = "dwarven helmet")
+    and the sym name itself."""
+    out = {obj_display(o)}
+    if SL.cache_names("obj").get(o):
+        out.add(norm(SL.cache_names("obj")[o]))
+    return out
+
+
+def known_obj(name):
+    """True when [name] is some obj's cache name (so a reward bullet naming it is an item)."""
+    names = SL.cache_names("obj")
+    if not names:
+        return True
+    if not hasattr(known_obj, "idx"):
+        known_obj.idx = {norm(v) for v in names.values()}
+    return name in known_obj.idx
 
 
 def grade(path, repo, wiki, notes):
@@ -112,7 +138,7 @@ def grade(path, repo, wiki, notes):
                 "findings": [{"severity": "error", "rule": "toml", "where": "file", "msg": str(e)}], "rubric": {}}
     q = data.get("quest", {}) or {}
     page = q.get("wiki_page") or ""
-    main = read(wiki, page, (".wiki",)) if page else None
+    main = read(wiki, page, (".wiki", ".md")) if page else None
     if main is None:
         return {"tool": "grade", "quest": key, "pass": False, "score": 0,
                 "findings": [{"severity": "error", "rule": "wiki_page", "where": "[quest].wiki_page",
@@ -127,7 +153,7 @@ def grade(path, repo, wiki, notes):
     talk_names = set()
     for t in talks:
         for n in SL.strs(t.get("npcs")):
-            talk_names |= SL.npc_display_names(n, families)
+            talk_names |= {norm(x) for x in SL.npc_display_names(n, families)}
     options = {norm(o) for t in talks for o in (t.get("options", {}) or {})}
     di = SL.dialogue_index(repo, q.get("dialogue") or "")
     if di:
@@ -146,7 +172,7 @@ def grade(path, repo, wiki, notes):
         if m:
             objs.add(m.group(2))
     rw = data.get("rewards", {}) or {}
-    objs_disp = {obj_display(o) for o in objs}
+    objs_disp = {n for o in objs for n in obj_names(o)}
     sections_used = set()
     for t in talks:
         for r in t.get("rules", []) or []:
@@ -162,8 +188,7 @@ def grade(path, repo, wiki, notes):
     for i, s in enumerate(steps):
         names = set(links(s))
         npc_hits = names & talk_names
-        opts = [norm(o) for o in re.findall(r"\{\{Chat option\|([^}]*)\}\}", s) for o in o.split("|")]
-        opts = [re.sub(r"^\d+ ", "", o) for o in opts if o]
+        opts = chat_options(s)
         item_hits = {n for n in names if any(same_thing(n, o) for o in objs_disp)}
         ok = False
         if npc_hits:
@@ -211,12 +236,13 @@ def grade(path, repo, wiki, notes):
         if got is None or int(got) != want:
             bad += 1
             f("error", "wrong_reward", "[rewards].xp", f"Wiki {want} {skill} xp, spec {got}")
-    reward_objs = {obj_display(i.get("obj", "")) for i in rw.get("items", []) or []}
+    reward_objs = {n for i in rw.get("items", []) or [] for n in obj_names(i.get("obj", ""))}
     bullets = [b.strip() for b in re.findall(r"^\*(.*)$", qr, re.M)]
     for b in bullets:
         if "SCP" in b or re.search(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b", b, re.I):
             continue
-        lk = [l for l in links(b) if l not in ("experience",)]
+        # Only bullets that name an item: permissions/unlocks/minigame access are not [rewards].items.
+        lk = [l for l in links(b) if l not in ("experience",) and known_obj(l)]
         if not lk:
             continue
         parts += 1
