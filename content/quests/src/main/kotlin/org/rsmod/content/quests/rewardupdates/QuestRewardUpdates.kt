@@ -17,6 +17,7 @@ import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.ernest.ErnestTheChicken.Companion.ERNEST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.princeali.PrinceAliRescue.Companion.PRINCE_ALI_RESCUE
 import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_JULIET
@@ -116,6 +117,13 @@ public class QuestRewardUpdates @Inject constructor(private val xpMods: XpModifi
                 Update(ERNEST, 6, listOf(Item(UpdateObjs.ernest_chicken_lamp))),
                 Update(MERLINS_CRYSTAL, 7, listOf(Xp(stats.firemaking, 1_000.0))),
                 Update(SHEEP_HERDER, 8, listOf(Xp(stats.hunter, 1_000.0))),
+                // Forward fix (Ryan hadn't started it on 3 Nov 2026; the bit just guards the
+                // grant).
+                Update(
+                    LOST_CITY,
+                    9,
+                    listOf(Xp(stats.woodcutting, 1_500.0), Xp(stats.crafting, 1_500.0)),
+                ),
             )
         }
 
