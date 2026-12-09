@@ -161,7 +161,9 @@ constructor(
         onLocOpLabel(locTypes, AsohLocs.tower_ladder_top, "Climb-down") { telejumpNear(TOWER_FOOT) }
         onPlayerQueue(AsohQueues.snipers_dead) { snipersDead() }
         onPlayerTimer(AsohTimers.ambush) { ambushTick() }
-        onPlayerLogin { if (state == HAM_FIGHT && inAmbush(player.coords)) startAmbush() }
+        onPlayerLogin {
+            if (player.questState(ANOTHER_SLICE_OF_HAM) == HAM_FIGHT && inAmbush(player.coords)) startAmbush(player)
+        }
 
         for (artefact in ARTEFACTS) {
             onOpLocU(artefact.hotspot, AsohObjs.trowel) { dig(artefact) }
@@ -477,7 +479,7 @@ constructor(
                 runQuestSection(npc, dialogue, "The goblin generals", speakers = withZanik())
                 if (state == GENERALS) setState(HAM_FIGHT)
                 telejumpNear(AMBUSH_ARRIVAL)
-                startAmbush()
+                startAmbush(player)
             }
             else -> rescueTalk(npc)
         }
@@ -499,13 +501,13 @@ constructor(
         coords.x in AMBUSH_X && coords.z in AMBUSH_Z && coords.level in 0..2
 
     /** The H.A.M. archer and mage on the tower (personal spawns, aggressive); a relog brings back the living. */
-    private fun ProtectedAccess.startAmbush() {
+    private fun startAmbush(player: Player) {
         val killed = snipersKilled.getOrPut(player.ownerKey) { ConcurrentHashMap.newKeySet() }
         for ((key, type, at) in listOf(Triple(ARCHER_KEY, AsohNpcs.ham_archer, ARCHER_AT), Triple(MAGE_KEY, AsohNpcs.ham_mage, MAGE_AT))) {
             if (key in killed) continue
             spawns.spawn(player, key, type, at, AMBUSH_LIFETIME, attack = true, onKilled = { owner -> sniperKilled(owner, key) })
         }
-        timer(AsohTimers.ambush, 1)
+        player.timer(AsohTimers.ambush, 1)
     }
 
     private fun sniperKilled(player: Player, key: String) {
