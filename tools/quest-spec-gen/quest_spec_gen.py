@@ -260,8 +260,14 @@ class Symbols:
                         self.spawn_files[n.group(1)].append(os.path.relpath(p, repo))
 
     def obj_sym(self, name):
-        c = [x for x in self.obj_by_name.get(norm(name), []) if self.known["obj"] is None or x in self.known["obj"]]
-        return sorted(c, key=len)[0] if c else None
+        # Wiki plural links ([[cabbages]], [[potatoes]]) name the singular obj.
+        sing = [name] + ([name[:-3], name[:-2], name[:-1]] if name.lower().endswith("es") else
+                         [name[:-1]] if name.lower().endswith("s") else [])
+        for n in sing:
+            c = [x for x in self.obj_by_name.get(norm(n), []) if self.known["obj"] is None or x in self.known["obj"]]
+            if c:
+                return sorted(c, key=len)[0]
+        return None
 
     def family(self, sym):
         """A multinpc family: the base and every child."""
