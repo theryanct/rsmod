@@ -145,7 +145,8 @@ class AnotherSliceOfHamPlaythroughTest {
                 give("slice_teleport_artifact")
                 heldOp("slice_teleport_artifact", "Break")
                 expectCarrying("slice_teleport_artifact")
-                expectNear(OLDAK, radius = 30)
+                // Still at the test start (Lumbridge), not in the Goblin Village.
+                expectNear(CoordGrid(3234, 3231, 0), radius = 10)
                 // Four law runes and two molten glass (one noted): two Dorgesh-Kaan spheres.
                 give("lawrune", 4)
                 give("molten_glass")
