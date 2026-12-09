@@ -22852,6 +22852,9 @@ examine = 'A worker on the train link.'
 [[config]]
 npc = 'slice_goblin_archaeologist'
 examine = "He's digging up cave goblin history!"
+attack_anim = 6001
+defend_anim = 6002
+death_anim = 6003
 
 [[config]]
 npc = 'slice_goblin_archaeologist_post_quest'
@@ -22860,6 +22863,9 @@ examine = "He's digging up cave goblin history!"
 [[config]]
 npc = 'slice_zanik_multi_there'
 examine = 'A cave goblin adventurer.'
+attack_anim = 6001
+defend_anim = 6002
+death_anim = 6003
 
 [[config]]
 npc = 'mcannonguard'

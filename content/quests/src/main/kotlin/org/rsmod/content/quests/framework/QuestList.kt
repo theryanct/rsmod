@@ -4,6 +4,7 @@ import org.rsmod.api.type.refs.dbrow.DbRowReferences
 import org.rsmod.content.quests.cabinfever.CabinFever.Companion.CABIN_FEVER
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
+import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam.Companion.ANOTHER_SLICE_OF_HAM
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
 import org.rsmod.content.quests.barbariantraining.BarbarianTraining.Companion.BARBARIAN_TRAINING
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
@@ -161,6 +162,7 @@ public object BuiltQuests {
         listOf(
             A_RUFF_SITUATION,
             ANIMAL_MAGNETISM,
+            ANOTHER_SLICE_OF_HAM,
             ASCENT_OF_ARCEUUS,
             BARBARIAN_TRAINING,
             BARCRAWL,

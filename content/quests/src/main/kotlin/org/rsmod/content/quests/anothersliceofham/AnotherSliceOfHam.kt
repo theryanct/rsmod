@@ -318,8 +318,8 @@ constructor(
     }
 
     /**
-     * The journal's quick-guide step (1-based) for the dig's stages, by where you are and what you
-     * carry: to the railway (2), Tegdak (4), digging (5), cleaning (6), handing in (7), Zanik (8).
+     * The journal's quick-guide step (1-based) for each stage; the dig's by where you are and what
+     * you carry: to the railway (2), Tegdak (4), digging (5), cleaning (6), handing in (7).
      */
     private fun journalStep(player: Player): Int? {
         val carrying = { obj: ObjType -> obj in player.inv }
@@ -332,6 +332,13 @@ constructor(
                     else -> 5
                 }
             SCRIBE -> 8
+            OLDAK -> 10
+            GENERALS -> 11
+            HAM_FIGHT -> 12
+            GENERALS_AGAIN -> 14
+            SERGEANTS -> 16
+            BASE -> 18
+            SIGMUND -> 27
             else -> null
         }
     }
@@ -406,7 +413,7 @@ constructor(
                     listOf(
                         "3,000 Mining XP",
                         "3,000 Prayer XP",
-                        "The ancient mace",
+                        "Ancient mace",
                         "The ability to buy Goblin Village teleport spheres",
                         "Free access to the Dorgesh-Kaan-Keldagrim train system",
                     ),
