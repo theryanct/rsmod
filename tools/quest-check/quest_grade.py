@@ -164,16 +164,64 @@ def is_action_step(step):
     return False
 
 
+TALK_LABELS = {"Talk-to", "Talk"}
+
+
+def strip_kotlin_comments(src):
+    """Source without // and /* */ comments (string literals kept: a "//" inside quotes stays)."""
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if c == '"':
+            j = i + 1
+            while j < n and src[j] != '"':
+                j += 2 if src[j] == "\\" else 1
+            out.append(src[i:j + 1])
+            i = j + 1
+        elif src.startswith("//", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+        elif src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
 def hook_npc_handlers(src):
-    """Npc syms with an op handler registered in src: onOpNpc*(x) / onNpcOpLabel(npcTypes, x, ..),
-    x being find("sym") or a `val x = find("sym")` field (Objects.x resolved by field name)."""
-    fields = dict(re.findall(r"\bval\s+(\w+)\s*(?::\s*[\w.<>?]+)?\s*=\s*find\(\s*\"([^\"]+)\"", src))
+    """Npc syms with a TALK handler registered in src (checker 12-09): onOpNpc1(x) or
+    onNpcOpLabel(npcTypes, x, "Talk-to"/"Talk"); other ops (attack, pickpocket) don't cover a talk
+    step, and commented-out code doesn't count. x is find("sym") or a `val x = find("sym")` field,
+    resolved as Object.x when the call is qualified (two objects may share a field name), else by
+    the bare name."""
+    src = strip_kotlin_comments(src)
+    find_val = r"\bval\s+(\w+)\s*(?::\s*[\w.<>?]+)?\s*=\s*find\(\s*\"([^\"]+)\""
+    qualified, bare = {}, {}
+    decls = list(re.finditer(r"\b(?:object|class)\s+(\w+)", src))
+    for k, d in enumerate(decls):
+        end = decls[k + 1].start() if k + 1 < len(decls) else len(src)
+        for name, sym in re.findall(find_val, src[d.end():end]):
+            qualified[f"{d.group(1)}.{name}"] = sym
+    for name, sym in re.findall(find_val, src):
+        bare.setdefault(name, sym)
     out = set()
-    for m in re.finditer(r"\bon(?:OpNpc\w*|NpcOpLabel)\(\s*(?:\w+Types\s*,\s*)?(?:find\(\s*\"([^\"]+)\"|(?:\w+\.)?(\w+))", src):
+    target = r"(?:find\(\s*\"([^\"]+)\"\s*\)|((?:\w+\.)?\w+))"
+    calls = [(m, None) for m in re.finditer(r"\bonOpNpc1\(\s*" + target, src)]
+    calls += [(m, m.group(3)) for m in re.finditer(
+        r"\bonNpcOpLabel\(\s*(?:\w+Types\s*,\s*)?" + target + r"\s*,\s*\"([^\"]+)\"", src)]
+    for m, label in calls:
+        if label is not None and label not in TALK_LABELS:
+            continue
         if m.group(1):
             out.add(m.group(1))
-        elif m.group(2) in fields:
-            out.add(fields[m.group(2)])
+            continue
+        ref = m.group(2)
+        sym = qualified.get(ref) if "." in ref else None
+        sym = sym or bare.get(ref.split(".")[-1])
+        if sym:
+            out.add(sym)
     return out
 
 
