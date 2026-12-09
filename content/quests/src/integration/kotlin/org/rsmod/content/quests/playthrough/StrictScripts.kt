@@ -98,12 +98,13 @@ internal object StrictScripts {
      * hand-picked set needs. Fresh module instances each time (one per test world).
      */
     @Suppress("UNCHECKED_CAST")
-    fun childModule(all: Boolean): AbstractModule {
+    fun childModule(all: Boolean, extra: List<String> = emptyList()): AbstractModule {
         val classes =
             if (all) {
                 modules
             } else {
-                ESSENTIAL_MODULES.mapNotNull { name -> runCatching { Class.forName(name) as Class<out PluginModule> }.getOrNull() }
+                ESSENTIAL_MODULES.mapNotNull { name -> runCatching { Class.forName(name) as Class<out PluginModule> }.getOrNull() } +
+                    extra.map { name -> Class.forName(name) as Class<out PluginModule> }
             }
         return object : AbstractModule() {
             override fun configure() {

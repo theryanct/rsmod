@@ -21,6 +21,7 @@ import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -119,6 +120,9 @@ constructor(
             if (!isLocOpBound(type, 1)) onOpLoc1(type) { investigate(it.loc) }
         }
         onEvent<EmoteSelected> { if (slot == SIT_DOWN_SLOT) sitDown(player) }
+        // The named instrument on the beach (crab_bass_multi_quest) reads crab_temp, the cache's
+        // mirror of crab_main + crab_bassname: kept in step on every write and on login.
+        onPlayerLogin { mirrorTemp(player) }
 
         // The instrument: any two of the three flotsam pieces.
         onOpHeldU(CrabObjs.plank, CrabObjs.bowstring) { combine() }
@@ -143,12 +147,19 @@ constructor(
 
     private fun ProtectedAccess.setState(value: Int) {
         player.setQuestState(CRAB_QUEST, value)
+        mirrorTemp(player)
+    }
+
+    private fun mirrorTemp(player: Player) {
+        VarPlayerIntMapSetter.set(player, CrabVarBits.quest_temp, player.vars[CrabVarBits.quest])
+        VarPlayerIntMapSetter.set(player, CrabVarBits.bassname_temp, player.vars[CrabVarBits.bassname])
     }
 
     private fun ProtectedAccess.flag(varbit: VarBitType): Boolean = player.vars[varbit] != 0
 
     private fun ProtectedAccess.setVar(varbit: VarBitType, value: Int) {
         VarPlayerIntMapSetter.set(player, varbit, value)
+        if (varbit == CrabVarBits.bassname) mirrorTemp(player)
     }
 
     private fun ProtectedAccess.recruited(): Int = CrabVarBits.recruited.count { flag(it) }
@@ -247,6 +258,7 @@ constructor(
         }
         when (state) {
             STARTED,
+            BLUSHING,
             SHELLS -> handInShells(npc)
             INSTRUMENT,
             INSTRUMENT_MADE -> handInInstrument(npc)
@@ -276,11 +288,15 @@ constructor(
                 access.setVar(CrabVarBits.seashells[index], 1)
                 runner.run(this, dialogue.section(SHELL_BOXES[index]))
                 val count = CrabVarBits.seashells.count { access.flag(it) }
+                // Wiki trivia: "When the first crab mentions 'her'" he blushes (crab_main 20 is the
+                // cache's crab_maincrab_blushing); the state moves on to 35 right after.
+                if (count == CrabVarBits.seashells.size) access.setState(BLUSHING)
                 runner.run(this, dialogue.section(CORRECT_SHELLS[count - 1]))
             }
         }
         if (state == STARTED) setState(SHELLS)
         if (CrabVarBits.seashells.all { flag(it) }) setState(INSTRUMENT)
+        else if (state == BLUSHING) setState(SHELLS)
     }
 
     private fun ProtectedAccess.handInHooks(total: Int, nothingNew: Boolean): SimpleQuestHooks =
@@ -394,6 +410,7 @@ constructor(
         setVar(CrabVarBits.total_complete, 1)
         despawnBand()
         completeQuest(CRAB_QUEST)
+        mirrorTemp(player)
     }
 
     /* The flotsam and the instrument */
@@ -701,6 +718,8 @@ constructor(
         // Quest Helper: 25 is collecting the shells, 35 making the instrument (shells handed in).
         /** The crab asked for the seven shells (QH 25, "collect the shells"). */
         const val SHELLS = 25
+        /** Only while the last shell's chat plays (a closed chat is settled on the next talk). */
+        const val BLUSHING = 20
         const val INSTRUMENT = 35
         /** The instrument combined, not yet shown to the crab (QH 40). */
         const val INSTRUMENT_MADE = 40
@@ -904,6 +923,8 @@ internal object CrabObjs : ObjReferences() {
 internal object CrabVarBits : VarBitReferences() {
     val quest = find("crab_main")
     val bassname = find("crab_bassname")
+    val quest_temp = find("crab_main_temp")
+    val bassname_temp = find("crab_bassname_temp")
     val seashells =
         listOf(
             find("crab_seashell_1"),
