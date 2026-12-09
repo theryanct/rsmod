@@ -163,6 +163,11 @@ sealed class PlaythroughStep {
          * check and spawn it at [at] (or next to the player) as before.
          */
         val scripted: Boolean = false,
+        /**
+         * Fallback labels, used only when a menu opens with no [options] left: the first one the
+         * menu offers is picked (SpecPlayer walks a section's menus out with these).
+         */
+        val walkOut: List<String> = emptyList(),
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $npc${closeAt.suffix()}"
@@ -835,11 +840,12 @@ class PlaythroughBuilder {
         resumeFromState: Int? = null,
         from: CoordGrid? = null,
         scripted: Boolean = false,
+        walkOut: List<String> = emptyList(),
     ) {
         steps +=
             PlaythroughStep.NpcOp(
                 npc, "Talk-to", at, options, true, closeAt, resume, resumeNpc, resumeFromState,
-                from = from, scripted = scripted,
+                from = from, scripted = scripted, walkOut = walkOut,
             )
     }
 

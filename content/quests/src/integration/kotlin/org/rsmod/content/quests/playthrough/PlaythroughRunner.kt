@@ -1780,7 +1780,7 @@ class PlaythroughRunner(
                 clickNpc(npc, "Talk-to")
             }
         val options = if (lenientRedo) step.options + step.resume else step.options
-        drive(options, step.expectDialogue, closeAt = step.closeAt) { diagnosis }
+        drive(options, step.expectDialogue, closeAt = step.closeAt, walkOut = step.walkOut) { diagnosis }
     }
 
     private fun npcOpFrom(step: PlaythroughStep.NpcOpFrom) {
@@ -2500,8 +2500,10 @@ class PlaythroughRunner(
         closeAt: CloseAt? = null,
         chooser: ((List<String>) -> Int)? = null,
         initialLabels: List<String>? = null,
+        walkOut: List<String> = emptyList(),
         diagnosis: () -> String,
     ) {
+        val fallback = ArrayDeque(walkOut)
         var pagesAfterOptions = 0
         var interrupted = false
         val pending = ArrayDeque(options)
@@ -2663,6 +2665,16 @@ class PlaythroughRunner(
                 with(scope) { player.ifClose() }
                 closed = true
                 continue
+            }
+            if (pending.isEmpty()) {
+                val out = fallback.firstOrNull { labelIndex(shown, it) >= 0 }
+                if (out != null) {
+                    while (fallback.isNotEmpty() && fallback.removeFirst() != out) Unit
+                    log("step $stepIndex menu", "walked out with \"$out\" from $shown")
+                    labels = null
+                    resume(dialogue.button, labelIndex(shown, out) + dialogue.firstSub)
+                    continue
+                }
             }
             val want =
                 pending.firstOrNull()

@@ -142,11 +142,13 @@ internal object SpecPlayer {
                                 ?: listOf(o).also {
                                     rows += Row("info", label, t.desc, "option '$o' not found under section '${t.section}' in the transcript; picking it directly")
                                 }
-                        } ?: exitPath(dialogue, t.section).also { if (it.isNotEmpty()) rows += Row("info", label, t.desc, "walks the menus out: $it") }
+                        }.orEmpty()
+                    // No option named: the section's menus walked out only if they open (Lunar's suit menu).
+                    val walkOut = if (t.option == null) exitPath(dialogue, t.section) else emptyList()
                     // A hook option that completes the quest (Roving Elves' bow/shield pick): close right
                     // after it; the menus after it lead on to the next quest (Mourning's End Part I).
                     val closeAt = if (edge.hook != null && edge.to == spec.complete && t.option != null) CloseAt.AfterPages(0) else null
-                    builder.talk(t.npc, options = opts, closeAt = closeAt)
+                    builder.talk(t.npc, options = opts, closeAt = closeAt, walkOut = walkOut)
                 }
                 is SpecPlan.Trigger.Interact ->
                     when {
