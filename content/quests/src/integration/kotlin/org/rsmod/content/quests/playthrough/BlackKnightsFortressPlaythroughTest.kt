@@ -28,6 +28,7 @@ class BlackKnightsFortressPlaythroughTest {
     fun GameTestState.`black knights fortress playthrough`() =
         runPlaythrough(
             playthrough(BLACK_KNIGHTS_FORTRESS, BlackKnightsFortress::class) {
+                setQuestPoints(12) // the start requirement (Wiki: 12 quest points)
                 // Quick guide 1: Sir Amik Varze.
                 talk(
                     "sir_amik_varze",
@@ -69,6 +70,7 @@ class BlackKnightsFortressPlaythroughTest {
     fun GameTestState.`black knights fortress door needs the disguise`() =
         runPlaythrough(
             playthrough(BLACK_KNIGHTS_FORTRESS, BlackKnightsFortress::class) {
+                setQuestPoints(12) // the start requirement (Wiki: 12 quest points)
                 talk(
                     "sir_amik_varze",
                     at = AMIK,
