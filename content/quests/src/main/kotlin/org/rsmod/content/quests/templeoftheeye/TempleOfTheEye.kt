@@ -22,12 +22,14 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss
+import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
@@ -213,7 +215,11 @@ constructor(
                 var start = false
                 val hooks = invHooks(options = mapOf("Yes." to { start = true }))
                 runQuestSection(npc, dialogue, "Talking to Wizard Persten", hooks)
-                val eligible = statBase(stats.runecrafting) >= 10 && EnterTheAbyss.isComplete(player)
+                // Wiki requirements: Runecrafting 10, Enter the Abyss, Rune Mysteries (B2-25).
+                val eligible =
+                    statBase(stats.runecrafting) >= 10 &&
+                        EnterTheAbyss.isComplete(player) &&
+                        player.isQuestComplete(RUNE_MYSTERIES)
                 if (start && eligible) {
                     setState(AMULET)
                     give(TeObjs.amulet)
