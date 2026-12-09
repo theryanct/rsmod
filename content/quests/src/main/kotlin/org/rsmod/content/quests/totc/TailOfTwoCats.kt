@@ -75,9 +75,10 @@ constructor(
         QuestRewards.register(TOTC) { invAdd(inv, TotcObjs.present, 1, strict = false) }
         onOpHeld1(TotcObjs.present) { openPresent() }
         with(QuestTalk) {
-            register(npcTypes, TotcNpcs.unferth, TOTC, wants = { state < COMPLETE }) { unferth(it) }
+            // Unferth and Bob are multinpcs: Talk-to is on the shown variants, not the base.
+            for (unferth in TotcNpcs.unferths) register(npcTypes, unferth, TOTC, wants = { state < COMPLETE }) { unferth(it) }
             register(npcTypes, TotcNpcs.hild, TOTC, wants = { state in STARTED..HILD_TOLD }) { hild(it) }
-            default(npcTypes, TotcNpcs.bob) { bob(it) }
+            default(npcTypes, TotcNpcs.bob_vis) { bob(it) }
             default(npcTypes, TotcNpcs.hild) { hildStandard(it) }
             register(npcTypes, TotcNpcs.gertrude, TOTC, wants = { state == BOB_FOUND || state == GERTRUDE_ASKED }) { gertrude(it) }
             for (reldo in TotcNpcs.reldos) {
@@ -115,7 +116,7 @@ constructor(
     private fun ProtectedAccess.hasCat(): Boolean = catSpeaker(player) != null
 
     private fun ProtectedAccess.speakers(): Map<String, NpcType> {
-        val map = mutableMapOf<String, NpcType>("Unferth" to npcTypes[TotcNpcs.unferth], "Hild" to npcTypes[TotcNpcs.hild])
+        val map = mutableMapOf<String, NpcType>("Unferth" to npcTypes[TotcNpcs.unferths[0]], "Hild" to npcTypes[TotcNpcs.hild])
         map["Bob"] = npcTypes[TotcNpcs.bob_vis]
         map["Neite"] = npcTypes[TotcNpcs.neite]
         map["Robert the Strong"] = npcTypes[TotcNpcs.robert]
@@ -492,7 +493,9 @@ constructor(
         onOpLoc1(TotcLocs.bookcase) { searchBookcase() }
         onOpNpcU(TotcNpcs.unferth, TotcObjs.shears) { shear(it.npc) }
         // OSRS takes a hand-in by Use as well as Talk-to.
-        onOpNpcU(TotcNpcs.unferth, TotcObjs.vial_water) { with(QuestTalk) { talkAs(it.npc, it.npc.type) } }
+        for (unferth in TotcNpcs.unferths) {
+            onOpNpcU(unferth, TotcObjs.vial_water) { with(QuestTalk) { talkAs(it.npc, npcTypes[unferth]) } }
+        }
         onOpNpcU(TotcNpcs.hild, TotcObjs.death_rune) { with(QuestTalk) { talkAs(it.npc, it.npc.type) } }
         onOpNpcU(TotcNpcs.hild, TotcObjs.amulet) { with(QuestTalk) { talkAs(it.npc, it.npc.type) } }
         for (weeds in TotcLocs.weeds) onOpLocU(weeds, TotcObjs.rake) { rake() }
@@ -739,9 +742,8 @@ constructor(
                 rewards =
                     listOf(
                         "2 Quest Points",
-                        "2 x 2,500 XP lamps (any skill of level 30 or more)",
                         "Doctor's or nurse hat",
-                        "Mouse toy",
+                        "Present",
                         "5 Kudos",
                     ),
                 scrollObj = { TotcObjs.amulet_e },
@@ -755,12 +757,19 @@ private fun CoordGrid.chebyshev(other: CoordGrid): Int =
 
 internal object TotcNpcs : NpcReferences() {
     val unferth = find("twocats_unferth")
+    /** twocats_unferth's shown forms by `twocats_chores_tidyhuman` (bald, short, medium, spikey, long). */
+    val unferths =
+        listOf(
+            find("twocats_unferth_bald"), find("twocats_unferth_shorthair"), find("twocats_unferth_mediumhair"),
+            find("twocats_unferth_spikeyhair"), find("twocats_unferth_longhair"),
+        )
     val hild = find("death_woman_indoors1")
     /** Bob's base type: shown (the `_vis` child) while `bob_invisible` is 0. */
     val bob = find("death_growncat_black")
     val bob_vis = find("death_growncat_black_vis")
     val gertrude = find("gertrude_post")
-    val reldos = listOf(find("reldo_normal"), find("reldo"))
+    /** `reldo` is the multinpc base (twocats_reldo): its shown forms carry Talk-to. */
+    val reldos = listOf(find("reldo_normal"), find("reldo_withbook"))
     val sphinx = find("ics_little_sphinx")
     val apothecary = find("apothecary")
     val neite = find("twocats_niete_cutscene")
