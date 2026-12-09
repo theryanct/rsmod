@@ -1,0 +1,82 @@
+# Dream Mentor (OSRS Wiki). Stage 1: Cyrisus in the Lunar Isle mine. The hooks (DreamMentorHooks)
+# own his feeding, spirit talks, status screen and the cave crawl; the spec starts the quest, picks
+# his form per stage ([[spawns]]) and routes Talk-to.
+
+schema_version = 5
+
+[quest]
+key = "dream_mentor"
+name = "Dream Mentor"
+wiki_page = "Dream_Mentor"
+varbit = "dream_prog"
+complete = 28
+quest_points = 2
+scroll_obj = "dream_lantern"
+dialogue = "dream_mentor"
+qh = "dreammentor"
+hooks = ["dream_inspect", "dream_spirit"]
+
+[requirements]
+quests = ["Lunar Diplomacy", "The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village", "Jungle Potion", "Eadgar's Ruse", "Druidic Ritual", "Troll Stronghold", "Death Plateau"]  # Wiki Quest details
+skills = []  # Wiki Quest details
+# NOT BUILT (world): combat = 85
+
+[items]
+food = ["shark", "cabbage", "potato", "onion"]  # the Quest Helper foods; the Wiki allows any edible food
+dream_vials = ["dream_vial_empty", "dream_vial_water", "dream_vial_weed", "dream_vial_full"]
+required = ["dream_vial_empty", "dream_vial_weed", "dream_vial_water", "dream_groundastral", "dream_chest", "astralrune", "dream_astral_shards", "eadgar_goutweed_herb", "tinderbox", "lunar_seal_of_passage", "hammer", "gauntlet_pestle", "pestle_and_mortar", "cabbage", "potato", "onion", "imcando_hammer", "tots_charged", "shark", "set_supercombat_potion"]  # Generated guess: check. (Quest details items + Quest Helper)
+
+[[talk]]
+npcs = ["dream_cyrisus_unconscious", "dream_cyrisus_barely_conscious", "dream_cyrisus_sitting", "dream_cyrisus"]
+
+[[talk.rules]]
+start = true
+when = ["not_started"]  # Quick guide: talk to the fallen man to start.
+section = "Starting off"
+then = ["hook:dream_inspect"]
+
+[[talk.rules]]
+when = ["state=2"]  # Quest Helper 2: talk to the fallen man, then feed him (4).
+section = "Talking to the fallen man"
+then = ["set_state:4"]
+
+[[talk.rules]]
+when = ["state=4"]
+section = "Talking to the fallen man"
+
+# Spirit (Wiki: talk to him, "choose the most positive things"): the stage's opener, then one of
+# the transcript's conversations and any stage change (hook:dream_spirit).
+[[talk.rules]]
+when = ["state=10"]
+section = "Checkpoint reached"
+then = ["hook:dream_spirit"]
+
+[[talk.rules]]
+when = ["state=12"]
+section = "Reaching the first spirit checkpoint"
+then = ["hook:dream_spirit"]
+
+[[talk.rules]]
+when = ["state>=14", "state<=16", "var:dream_spirit<100"]
+section = "Checkpoint reached (2)"
+then = ["hook:dream_spirit"]
+
+[[talk.rules]]
+when = ["state=16"]
+section = "Talking to Cyrisus again"
+
+[talk.options]
+"Yes." = ["set_state:2"]
+
+[rewards]
+lines = ["15,000 Hitpoints XP", "10,000 Magic XP", "Dreamy lamp", "Seal of Passage"]
+xp = [{ stat = "hitpoints", amount = 15000 }, { stat = "magic", amount = 10000 }]
+items = [{ obj = "dream_lantern", count = 1 }, { obj = "lunar_seal_of_passage", count = 1 }]
+# NOT BUILT (unlocks): "7 new spells added to your Lunar spells book (Monster Examine, Humidify, Hunter Kit, Stat Spy, Dream, Plank Make, Spellbook Swap)"  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
+# NOT BUILT (unlocks): "A dreamy lamp, which awards 15,000 experience in a combat skill of a player's choosing, apart from Attack and Prayer."  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
+# NOT BUILT (unlocks): "'Birds-Eye' Jack will now allow you to use the bank without a Seal of Passage equipped or in your inventory."  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
+# NOT BUILT (unlocks): "The Untouchable, The Everlasting, The Inadequacy accessible in the Nightmare Zone."  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
+
+[test]
+start = [2335, 10347, 2]
+npc_at = { dream_cyrisus_unconscious = [2346, 10360, 2] }
