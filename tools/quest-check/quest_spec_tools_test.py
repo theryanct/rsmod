@@ -371,5 +371,24 @@ class GoldenC(Tmp):
             self.assertFalse(G.PREP.match(st), st)
 
 
+class HookOwnedAndV4(unittest.TestCase):
+    def test_hook_owned_ids(self):
+        src = """
+// HOOK-owned locs: ham_bush,
+//   glouphrie_tree
+// (the spec must not bind these)
+internal object L : LocReferences() { val door = find("ham_door") }
+class H : PluginScript() { override fun ScriptContext.startup() { onOpLoc1(L.door) { }; onOpNpc1(find("ham_guard")) { } } }
+"""
+        self.assertEqual({"ham_bush", "glouphrie_tree", "ham_door", "ham_guard"}, SL.hook_owned_ids(src))
+        self.assertNotIn("ham_cupboard", SL.hook_owned_ids(src))
+
+    def test_v4_obj_interact_keys(self):
+        a = SL.interact_keys({"obj": "pestle", "use": ["herb"]})
+        b = SL.interact_keys({"obj": "herb", "use": ["pestle"]})
+        self.assertEqual(a, b)  # item on item, either order: one handler
+        self.assertEqual([("interact", "door", "open")], SL.interact_keys({"loc": "door", "op": "Open"}))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

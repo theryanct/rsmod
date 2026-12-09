@@ -404,10 +404,47 @@ def spec_bindings(repo):
                 if t.get("default") is True:
                     out.setdefault(("default", n), []).append(k)
         for it in data.get("interact", []) or []:
-            tgt = it.get("loc") or it.get("npc")
-            how = it.get("op") or ("use:" + ",".join(strs(it.get("use"))))
-            out.setdefault(("interact", tgt, str(how).lower()), []).append(k)
+            for ik in interact_keys(it):
+                out.setdefault(ik, []).append(k)
     return out
+
+
+def interact_keys(it):
+    """Binding keys of one [[interact]]: (interact, loc/npc, op|use:..), or for v4 item-on-item
+    (interact, obj-pair, sorted pair) per use obj (either order is the same handler)."""
+    if it.get("obj"):
+        return [("interact", "obj", tuple(sorted((it["obj"], u)))) for u in strs(it.get("use"))]
+    tgt = it.get("loc") or it.get("npc")
+    how = it.get("op") or ("use:" + ",".join(strs(it.get("use"))))
+    return [("interact", tgt, str(how).lower())]
+
+
+def hook_owned_ids(src):
+    """Ids a quest's hooks Kotlin owns: names in a "HOOK-owned locs:" / "HOOK-owned npcs:" comment
+    block, plus every loc/npc it registers with onOpLoc*/onOpNpc* (find("x") directly or through a
+    `val f = find("x")` field). A spec [[interact]]/[[talk]] on one of them is a second handler."""
+    owned = set()
+    lines = src.splitlines()
+    for i, line in enumerate(lines):
+        m = re.search(r"HOOK-owned (?:locs|npcs|ids)\s*:(.*)$", line)
+        if not m:
+            continue
+        # The header line, then continuation comment lines that hold only ids (", " separated).
+        chunk = [m.group(1)]
+        for nxt in lines[i + 1:]:
+            body = re.sub(r"^\s*(//|\*)\s?", "", nxt).strip()
+            if not re.fullmatch(r"[a-z][a-z0-9_]*(\s*,\s*[a-z][a-z0-9_]*)*\s*,?", body):
+                break
+            chunk.append(body)
+        for c in chunk:
+            owned |= set(re.findall(r"\b([a-z][a-z0-9_]*)\b", c.split("(")[0]))
+    fields = dict(re.findall(r"\bval\s+(\w+)\s*(?::\s*[\w.<>?]+)?\s*=\s*find\(\s*\"([^\"]+)\"", src))
+    for m in re.finditer(r"\bonOp(?:Loc|Npc)\d?\(\s*(?:find\(\s*\"([^\"]+)\"|(?:\w+\.)?(\w+))", src):
+        if m.group(1):
+            owned.add(m.group(1))
+        elif m.group(2) in fields:
+            owned.add(fields[m.group(2)])
+    return owned
 
 
 def kotlin_npc_refs(repo, names, exclude_pkg):
@@ -721,9 +758,12 @@ def lint_spec(path, repo, wiki, ctx):
         dialogue_users.append((f"talk[{t}]", talk))
     for i, it in enumerate(data.get("interact", []) or []):
         where = f"interact[{i}]"
-        if ("loc" in it) == ("npc" in it):
-            L.err("rule_shape", where, "needs exactly one of loc / npc")
-        if ("op" in it) == bool(strs(it.get("use"))):
+        if sum(k in it for k in ("loc", "npc", "obj")) != 1:
+            L.err("rule_shape", where, "needs exactly one of loc / npc / obj")
+        if "obj" in it:
+            if "op" in it or not strs(it.get("use")):
+                L.err("rule_shape", where, "obj takes use, not op")
+        elif ("op" in it) == bool(strs(it.get("use"))):
             L.err("rule_shape", where, "needs exactly one of op / use")
         if "npc" in it and str(it.get("op", "")).lower() == "talk-to":
             L.err("rule_shape", where, "Talk-to belongs in [[talk]]")
@@ -731,6 +771,8 @@ def lint_spec(path, repo, wiki, ctx):
             sym("loc", it["loc"], where + ".loc")
         if "npc" in it:
             sym("npc", it["npc"], where + ".npc")
+        if "obj" in it and it["obj"] not in items:
+            sym("obj", it["obj"], where + ".obj")
         for u in strs(it.get("use")):
             if u not in items:
                 sym("obj", u, where + ".use")
@@ -938,11 +980,22 @@ def lint_spec(path, repo, wiki, ctx):
             if talk.get("default") is True and dflt:
                 L.err("op_handler_dup", f"talk[{t}].default", f"'{n}' already has default = true in spec(s) {dflt} (one QuestTalk.default per npc)")
     for i, it in enumerate(data.get("interact", []) or []):
-        tgt = it.get("loc") or it.get("npc")
-        how = it.get("op") or ("use:" + ",".join(strs(it.get("use"))))
-        others = [k for k in binds.get(("interact", tgt, str(how).lower()), []) if k != key]
-        if others:
-            L.err("op_handler_dup", f"interact[{i}]", f"'{tgt}' {how} is also bound by spec(s) {others}")
+        for ik in interact_keys(it):
+            others = [k for k in binds.get(ik, []) if k != key]
+            if others:
+                L.err("op_handler_dup", f"interact[{i}]", f"'{ik[1] if ik[1] != 'obj' else ' + '.join(ik[2])}' {ik[2] if ik[1] != 'obj' else 'use'} is also bound by spec(s) {others}")
+    # Hook vs spec (12-08): ids the quest's hooks Kotlin owns ("HOOK-owned locs:" block or its own
+    # onOpLoc/onOpNpc) must not also be bound by the spec.
+    if pkg and os.path.isdir(pkg):
+        owned = hook_owned_ids(pkg_source(pkg))
+        for i, it in enumerate(data.get("interact", []) or []):
+            tgt = it.get("loc") or it.get("npc")
+            if tgt and tgt in owned:
+                L.err("op_handler_dup", f"interact[{i}]", f"'{tgt}' is hook-owned (the quest's Kotlin handles it): drop the [[interact]] or the hook")
+        for t, npcs, _a in talk_npcs:
+            for n in npcs:
+                if n in owned:
+                    L.err("op_handler_dup", f"talk[{t}].npcs", f"'{n}' is hook-owned (the quest's Kotlin registers its op): one handler per id")
     if ctx.get("kotlin_refs", True):
         # Cross-quest npcs (Hazelmere/Grand Tree, Ur-tag). v3 shares Talk-to through QuestTalk, so
         # another quest's register/want is fine; a raw onOpNpc1 handler (bypasses QuestTalk) or a
