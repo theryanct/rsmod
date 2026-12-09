@@ -138,6 +138,17 @@ jobs:
             python3 -I tools/quest-check/silent_progress_npcs.py
           else echo "silent quest npc check not present yet"; fi
 
+      # Quest specs (content/quests/specs/*.toml, stream C): the fail-closed loader's rules plus the
+      # late-bound names, dialogue sections, QH/journal and landmine checks, pre-boot (seconds, no
+      # gradle; wiki checks skip without wiki-cache). The checkers' regression fixtures run too.
+      # Spec playthroughs (playthrough/spec/*Test) run in the Integration shards.
+      - name: Quest spec lint
+        run: |
+          if [ -f tools/quest-check/quest_speclint.py ] && ls content/quests/specs/*.toml >/dev/null 2>&1; then
+            python3 -I tools/quest-check/quest_speclint.py --all --repo .
+            python3 -I tools/quest-check/quest_spec_tools_test.py
+          else echo "quest spec lint not present yet"; fi
+
       # Runtime-only quest npcs (temp-spawned by quest code or listed in
       # tools/wiki-spawns/runtime_spawned_npcs.txt) must not also be world spawns (Ryan 2026-11-30:
       # Merlin's Crystal's beggar and Morgan Le Faye stood there before the quest summoned them).
