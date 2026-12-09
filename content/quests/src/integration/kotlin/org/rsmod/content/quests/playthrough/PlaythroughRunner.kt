@@ -49,6 +49,7 @@ import org.rsmod.content.generic.locs.staircase.SpiralStaircaseScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
 import org.rsmod.api.player.input.ResumePCountDialogInput
+import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
@@ -148,6 +149,13 @@ internal fun strictLocScripts(all: Boolean = true): List<KClass<out PluginScript
 }
 /** The if1 button types the client sends as If1Button: 1 ok, 4 toggle, 5 select. */
 private val IF1_BUTTON_TYPES = setOf(1, 4, 5)
+
+/**
+ * Quests deliberately left out of BuiltQuests.all (T-PT1). [miniquest] defs (listRow
+ * "miniquest_none": Lost Lover, Spirit of Adventure) are exempt already; add a name here only for a
+ * real QuestDef that is unlisted on purpose.
+ */
+internal val UNLISTED_QUESTS: Set<String> = setOf("Spirit of Adventure")
 
 /** If3Button op for HeldOp1..5 (HeldOpScript.toHeldOp, inverted). */
 /** How far from `at` a scripted npcKilled looks for the quest's live spawn. */
@@ -1402,6 +1410,13 @@ class PlaythroughRunner(
     }
 
     private fun expectComplete() {
+        // T-PT1 (checker 12-09): a quest missing from BuiltQuests.all can't complete through the
+        // framework in game (no quest points, list, completion) even when the playthrough's state does
+        // (The Eyes of Glouphrie, b198). Deliberately unlisted quests are named in UNLISTED_QUESTS.
+        val unlisted = quest.listRow == "miniquest_none" || quest.name in UNLISTED_QUESTS
+        if (!unlisted && BuiltQuests.all.none { it === quest || it.name == quest.name }) {
+            fail("'${quest.name}' is not in BuiltQuests.all (framework/QuestList.kt): it can't complete in game")
+        }
         val actual = state()
         if (actual == quest.complete && player.isQuestComplete(quest)) return
         val previous = lastActionState
