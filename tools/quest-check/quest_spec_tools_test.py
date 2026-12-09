@@ -571,18 +571,12 @@ class HookNpcHandlers(unittest.TestCase):
         # skilling/manager 12-09 (LD dream npcs): a registered npc op handler covers its talk step;
         # a "HOOK-owned" comment, a loc handler or an unregistered field doesn't.
         src = (
-            '// HOOK-owned npcs: lunar_commented_only
-'
-            'val being = find("lunar_ethereal_being")
-'
-            'val rock = find("lunar_rock")
-'
-            'onNpcOpLabel(npcTypes, being, "Talk-to") { }
-'
-            'onOpNpc1(find("lunar_fluke")) { }
-'
-            'onOpLoc1(rock) { }
-'
+            '// HOOK-owned npcs: lunar_commented_only\n'
+            'val being = find("lunar_ethereal_being")\n'
+            'val rock = find("lunar_rock")\n'
+            'onNpcOpLabel(npcTypes, being, "Talk-to") { }\n'
+            'onOpNpc1(find("lunar_fluke")) { }\n'
+            'onOpLoc1(rock) { }\n'
         )
         self.assertEqual({"lunar_ethereal_being", "lunar_fluke"}, G.hook_npc_handlers(src))
 
