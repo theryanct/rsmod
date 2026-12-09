@@ -2,7 +2,7 @@
 # Lines marked "# Generated guess: check." are the generator's reading of the transcript; a person confirms them.
 # Flags: see lunar_diplomacy.flags.txt.
 
-schema_version = 3
+schema_version = 5
 
 [quest]
 key = "lunar_diplomacy"
@@ -14,6 +14,11 @@ quest_points = 2
 scroll_obj = "lunar_seal_of_passage"
 dialogue = "lunar_diplomacy"
 qh = "lunardiplomacy"
+hooks = ["lunar_mine_lunar_ore"]  # Stage 155 helm ore: Mining on the Lunar Isle mine stalagmites (no Mining rock row yet).
+# Kotlin-only (no spec call site; not hooks the spec runs): the Lunar Isle town-entry cutscene (125 -> 130, an
+# area trigger; until it exists the Oneiromancer also accepts 125), digging the lunar ring at 2078,3863
+# (QuestDigSpots), and the skill content for the suit: smelting lunar ore, smithing the helm, crafting the
+# torso/legs/gloves/boots from suqah leather. The Seal of Passage check on Lunar Isle is Kotlin too.
 
 [requirements]
 quests = ["The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village", "Jungle Potion", "Druidic Ritual"]  # Wiki Quest details
@@ -22,6 +27,9 @@ skills = [{ stat = "herblore", level = 5, boostable = false }, { stat = "craftin
 [items]
 tools = ["bronze_axe", "bronze_pickaxe"]  # Wiki Quest details: an axe and a pickaxe (any tier)
 required = ["lunar_tiara", "lunar_moonclan_liminal_staff", "dramen_staff_water", "dramen_staff_fire", "dramen_staff_air", "quest_lunar_magic_bar", "quest_lunar_magic_ore", "lunar_amulet", "lunar_boots", "lunar_cape", "lunar_gloves", "lunar_helmet", "lunar_legs", "lunar_ring", "lunar_torso", "lunar_seal_of_passage", "tinderbox", "coins", "earth_talisman", "bullseye_lantern_lens_lunar_quest", "bullseye_lantern_lit_lunar_quest", "bullseye_lantern_unlit_lunar_quest", "bullseye_lantern_lit", "bullseye_lantern_nolens", "bullseye_lantern_empty", "bullseye_lantern_unlit", "lunar_moonclan_liminal_vial_full", "guam_leaf", "lunar_moonclan_liminal_guam", "marentill", "suqka_tooth", "suqka_hide_untanned", "lunar_groundtooth", "gauntlet_pestle", "pestle_and_mortar", "lunar_moonclan_liminal_vial_water", "water_talisman", "dramen_staff", "air_talisman", "fire_talisman", "spade", "lunar_moonclan_kindling", "lunar_moonclan_kindling_soaked", "lunar_moonclan_liminal_guammarr", "lunar_moonclan_liminal_marr", "elemental_talisman", "swamp_tar", "hammer", "needle", "thread", "imcando_hammer", "costumeneedle", "lunar_moonclan_liminal_vial_empty"]  # Generated guess: check. (Quest details items + Quest Helper)
+
+emerald_lanterns = ["bullseye_lantern_unlit_lunar_quest", "bullseye_lantern_lit_lunar_quest", "bullseye_lantern_empty_lunar_quest"]  # Wiki: emerald lantern (any state)
+cabin_boy_kit = ["bullseye_lantern_lens_lunar_quest", "bullseye_lantern_nolens"]  # Wiki: the emerald lens and lantern (unf) the Cabin boy gives
 
 [[talk]]
 npcs = ["lunar_fremennik_pirate_by_pirateship", "lunar_fremennik_pirate_1op"]
@@ -42,6 +50,7 @@ section = "After losing the seal of passage (2)"
 [[talk.rules]]
 when = ["state=20"]
 section = "Holding the seal of passage (2)"
+after = [{ if = ["state=30"], do = ["tele:2213,3794,0"] }]  # Wiki: Lokar sails you to Pirates' Cove. Authored tile: the dock at the foot of the pier stairs (quest_lunar_galleon_pier_stairs_base_lower 2213,3795; QH baseOfStairs).
 
 [[talk.rules]]
 when = ["state>=30", "at:2190,3770,2240,3830"]
@@ -61,6 +70,9 @@ section = "Without a seal of passage"
 
 [talk.options]
 "Yes." = ["set_state:10"]
+"Arrr! Yar! Let's be on our way, yar!" = ["set_state:30"]  # the rule's `after` teleports once this is picked
+"Go now." = ["tele:2213,3794,0"]  # Lokar's ship run from Rellekka (authored tile as above)
+"Can you take me back to Rellekka?" = ["tele:2620,3693,0"]  # Authored tile: Rellekka west dock, Lokar's pier (viking_pier floor)
 # Wiki chat option "Why not, I've always wondered what the state of my innards are!" is the player's line under the transcript's "Yes." option
 # (not an option row, so speclint rejects it as a key); "Yes." above carries the action.
 
@@ -70,10 +82,12 @@ npcs = ["viking_brundt_child"]
 [[talk.rules]]
 when = ["state=10"]
 section = "Before getting the seal of passage"
+after = [{ if = ["inv_space"], do = ["give:lunar_seal_of_passage", "set_state:20"] }]  # Wiki: Brundt gives a Seal of Passage
 
 [[talk.rules]]
 when = ["state>=20", "state<=189", "!carries:lunar_seal_of_passage"]
 section = "After losing the seal of passage"
+after = [{ if = ["inv_space"], do = ["give:lunar_seal_of_passage"] }]  # "Then you had better take a replacement"
 
 [[talk.rules]]
 when = ["state>=20", "state<=189", "carries:lunar_seal_of_passage"]
@@ -84,8 +98,14 @@ when = ["complete"]
 section = "Talking to Brundt the Chieftain after the quest"
 
 [talk.conditions]
-# TODO no predicate: "If the player has no inventory space:" = ?
-# TODO no predicate: "If the player has no seal of passage:" = ?
+"If the player has no inventory space:" = "!inv_space"
+# TODO no predicate: "If the player has no seal of passage:" = ?  (post-quest only)
+
+[talk.visible]
+# The transcript's other two Brundt options have no lines here (his general chat): hidden, so the seal
+# hand-out in the rules' `after` only follows "Ask about a Seal of Passage.".
+"Ask for a quest." = "!started"
+"Ask about anything else." = "!started"
 
 [[talk]]
 npcs = ["lunar_pirate_cabin_boy_base_config"]
@@ -121,10 +141,21 @@ section = "Cabin boy (7)"
 [[talk.rules]]
 when = ["state=100"]
 section = "Talking to the Cabin boy after suspecting him"
+# "I have a lantern and lens here". Wiki: no lantern (unf) when one is already owned (bank).
+after = [
+  { if = ["owns:bullseye_lantern_nolens"], do = ["give:bullseye_lantern_lens_lunar_quest", "set_state:110"] },
+  { if = [], do = ["give:bullseye_lantern_lens_lunar_quest", "give:bullseye_lantern_nolens", "set_state:110"] },
+]
 
 [[talk.rules]]
 when = ["state>=110", "state<=118"]
 section = "Cabin boy (8)"
+# "By all means, here you go!": a replacement lens and/or lantern frame (the cond chain's branches).
+after = [
+  { if = ["!carries_any:emerald_lanterns", "!carries:bullseye_lantern_lens_lunar_quest", "!owns:bullseye_lantern_nolens", "inv_space:2"], do = ["give:bullseye_lantern_lens_lunar_quest", "give:bullseye_lantern_nolens"] },
+  { if = ["!carries_any:emerald_lanterns", "!carries:bullseye_lantern_lens_lunar_quest", "inv_space"], do = ["give:bullseye_lantern_lens_lunar_quest"] },
+  { if = ["!carries_any:emerald_lanterns", "!carries:bullseye_lantern_nolens", "!owns:bullseye_lantern_nolens", "inv_space"], do = ["give:bullseye_lantern_nolens"] },
+]
 
 [[talk.rules]]
 when = ["state=120"]
@@ -137,6 +168,16 @@ section = "Talking to the Cabin boy on Lunar Isle"
 [[talk.rules]]
 when = ["state>=125"]
 section = "Cabin boy (10)"
+
+[talk.conditions]
+"With an emerald lens and a bullseye lantern (frame) in the backpack:" = "carries_all:cabin_boy_kit"
+"With an emerald lantern in the backpack:" = "carries_any:emerald_lanterns"
+"Without an emerald lens in the backpack:" = "!carries:bullseye_lantern_lens_lunar_quest"
+"Without a bullseye lantern (frame) in the backpack:" = "!carries:bullseye_lantern_nolens"
+"With a bullseye lantern (frame) in the backpack:" = "carries:bullseye_lantern_nolens"
+"With emerald lens in the backpack:" = "carries:bullseye_lantern_lens_lunar_quest"
+"Without at least one free backpack space:" = "!inv_space"
+"With at least one free backpack space:" = "inv_space"
 
 [[talk]]
 npcs = ["lunar_pirate_lookout"]
@@ -156,6 +197,7 @@ section = "'Eagle-eye' Shultz (3)"
 [[talk.rules]]
 when = ["state=60"]
 section = "Talking to 'Eagle-eye' Shultz after learning about the jinx"
+then = ["set_state:70"]
 
 [[talk.rules]]
 when = ["state=70"]
@@ -215,6 +257,7 @@ section = "First mate 'Davey-boy' (6)"
 [[talk.rules]]
 when = ["state=90"]
 section = "Talking to First mate 'Davey-boy' after suspecting him"
+then = ["set_state:100"]
 
 [[talk.rules]]
 when = ["state=100"]
@@ -242,6 +285,7 @@ section = "'Birds-Eye' Jack"
 [[talk.rules]]
 when = ["state=40"]
 section = "Talking to 'Birds-Eye' Jack at the Captain's suggestion"
+then = ["set_state:45"]
 
 [[talk.rules]]
 when = ["state=45"]
@@ -250,6 +294,7 @@ section = "Talking to 'Birds-Eye' Jack again"
 [[talk.rules]]
 when = ["state=50"]
 section = "Talking to 'Birds-Eye' Jack after suggesting it's the navigator's fault"
+then = ["set_state:60"]
 
 [[talk.rules]]
 when = ["state=60"]
@@ -305,6 +350,7 @@ section = "'Beefy' Burns (4)"
 [[talk.rules]]
 when = ["state=70"]
 section = "Talking to 'Beefy' Burns while in search of the jinx"
+then = ["set_state:80"]
 
 [[talk.rules]]
 when = ["state=80"]
@@ -336,6 +382,7 @@ npcs = ["lunar_pirate_captain_1op", "lunar_pirate_captain_2ops"]
 [[talk.rules]]
 when = ["state=30"]
 section = "Talking to Captain Bentley before setting sail"
+after = [{ if = ["state=40", "!carries:lunar_seal_of_passage"], do = ["set_state:30"] }]  # "Can we sail..." without the seal: Bentley refuses, so undo the option's set_state
 
 [[talk.rules]]
 when = ["state=40"]
@@ -376,6 +423,7 @@ section = "Captain Bentley (7)"
 [[talk.rules]]
 when = ["state=120"]
 section = "Talking to Captain Bentley after removing the jinx"
+then = ["set_state:125", "tele:2130,3895,2"]  # "Here we are! Lunar Isle!" Authored tile: the Lunar Isle pier top by the stairs down (quest_lunar_galleon_pier_stairs_top 2127,3893,2; QH boatLunar1)
 
 [[talk.rules]]
 when = ["state>=125", "at:2040,3840,2190,3970"]
@@ -384,10 +432,16 @@ section = "Talking to Captain Bentley on Lunar Isle"
 [[talk.rules]]
 when = ["state>=125"]
 section = "Talking to Captain Bentley on Pirates' Cove after visiting Lunar Isle"
+then = ["tele:2130,3895,2"]  # "(Cutscene of boat travelling to Lunar Isle.)" (authored tile as above)
 
 [talk.conditions]
 "If the player does not have the seal of passage:" = "!carries:lunar_seal_of_passage"
 "If the player has the seal of passage:" = "carries:lunar_seal_of_passage"
+
+[talk.options]
+"Can we sail to Lunar Isle now?" = ["set_state:40"]  # the ship sails in a circle (no teleport); the rule's `after` undoes it without the seal
+"Perhaps it's the Navigator's fault?" = ["set_state:50"]
+"Can you take me back to Rellekka please?" = ["tele:2213,3794,0"]  # "(Fade to black and the player is taken to Pirates' Cove.)" (authored dock tile)
 
 [[talk]]
 npcs = ["lunar_captains_parrot"]
@@ -395,6 +449,7 @@ npcs = ["lunar_captains_parrot"]
 [[talk.rules]]
 when = ["state=30"]
 section = "Talking to Captain Bentley before setting sail"
+after = [{ if = ["state=40", "!carries:lunar_seal_of_passage"], do = ["set_state:30"] }]  # "Can we sail..." without the seal: Bentley refuses, so undo the option's set_state
 
 [[talk.rules]]
 when = ["state=40"]
@@ -411,6 +466,11 @@ section = "Captain Bentley"
 [talk.conditions]
 "If the player does not have the seal of passage:" = "!carries:lunar_seal_of_passage"
 "If the player has the seal of passage:" = "carries:lunar_seal_of_passage"
+
+[talk.options]
+# The parrot replays Bentley's conversation, so it carries the same stage changes.
+"Can we sail to Lunar Isle now?" = ["set_state:40"]
+"Perhaps it's the Navigator's fault?" = ["set_state:50"]
 
 [[talk]]
 npcs = ["lunar_pirate_generic_pirate_9"]
@@ -434,6 +494,7 @@ section = "'Lecherous' Lee (4)"
 [[talk.rules]]
 when = ["state=80"]
 section = "Talking to 'Lecherous' Lee about the feast"
+then = ["set_state:90"]
 
 [[talk.rules]]
 when = ["state=90"]
@@ -846,71 +907,92 @@ section = "'Betty' B.Boppin (9)"
 npcs = ["lunar_moonclan_baba_yaga"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Baba Yaga after after arriving to Lunar Isle"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=135"]
 section = "Talking to Baba Yaga"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=140"]
 section = "Talking to Baba Yaga again"
+
+[[talk.rules]]
+when = ["state>=125", "state<=189"]
+section = "Talking to Baba Yaga after after arriving to Lunar Isle"
+
+[talk.options]
+"The Oneiromancer told me you may be able to help..." = ["give:lunar_moonclan_liminal_vial_empty", "set_state:140"]  # "You'll also need a special vial, I have one here."
 
 [[talk]]
 npcs = ["lunar_moonclan_monk2"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Meteora"
+when = ["state=155", "carries:lunar_tiara"]
+section = "Talking to Meteora while holding the tiara"
+then = ["take:lunar_tiara", "give:lunar_amulet"]  # Wiki: exchange the tiara for the amulet
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Meteora about the amulet"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=155", "flag:lunar_monk_amulet_intro", "!owns:lunar_amulet", "not_flag:lunar_pt2_oneiro_given_amulet"]
 section = "Talking to Meteora before getting the tiara"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Meteora while holding the tiara"
+when = ["state=155", "!owns:lunar_amulet", "not_flag:lunar_pt2_oneiro_given_amulet"]
+section = "Talking to Meteora about the amulet"
+then = ["set_flag:lunar_monk_amulet_intro"]
+
+[[talk.rules]]
+when = ["state>=125", "state<=189"]
+section = "Talking to Meteora"
 
 [[talk]]
 npcs = ["lunar_oneiromancer"]
 use_items = "required"  # Generated guess: check.
 
 [[talk.rules]]
-when = ["state=10", "carries_any:required"]  # Generated guess: check.
+when = ["state>=125", "state<=130"]  # 125 too: the town-entry cutscene that moves 125 -> 130 is Kotlin (see [quest])
+section = "Talking to the Oneiromancer"
+then = ["set_state:135"]
+
+[[talk.rules]]
+when = ["state=135"]
+section = "Talking to the Oneiromancer again"
+
+[[talk.rules]]
+when = ["state=140", "carries:lunar_moonclan_liminal_vial_full"]
+section = "Talking to the Oneiromancer with a waking sleep vial"
+then = ["take:lunar_moonclan_liminal_vial_full", "set_state:145"]  # "I'll take that for safe keeping."
+
+[[talk.rules]]
+when = ["state=140"]
+section = "Talking to the Oneiromancer without a waking sleep vial"
+
+[[talk.rules]]
+when = ["state=145", "carries:lunar_moonclan_liminal_staff"]
+section = "Talking to the Oneiromancer while holding the Lunar staff"
+then = ["take:lunar_moonclan_liminal_staff", "set_state:155"]  # "Well done, pass it here." (Wiki: she keeps it until the suit is made)
+
+[[talk.rules]]
+when = ["state=145"]
+section = "Talking to the Oneiromancer again (2)"
+
+# 155: the suit. Every item handed in -> she gives the 11 items back (Wiki: 8 pieces, the staff, the kindling
+# and a waking sleep vial) once there are 11 free slots. The "given all" branch is decided while the section
+# runs, before `hand_in`, so the talk that hands in the last piece shows the menu and the next talk finishes.
+[[talk.rules]]
+when = ["state=155", "handed:lunar_suit"]
 section = "Talking to Oneiromancer after obtaining some Lunar clothing"
+after = [{ if = ["inv_space:11"], do = ["give:lunar_helmet", "give:lunar_torso", "give:lunar_legs", "give:lunar_gloves", "give:lunar_boots", "give:lunar_cape", "give:lunar_amulet", "give:lunar_ring", "give:lunar_moonclan_liminal_staff", "give:lunar_moonclan_kindling", "give:lunar_moonclan_liminal_vial_full", "set_state:160"] }]
+
+[[talk.rules]]
+when = ["state=155", "can_hand_in:lunar_suit"]
+section = "Talking to Oneiromancer after obtaining some Lunar clothing"
+then = ["hand_in:lunar_suit"]
+
+[[talk.rules]]
+when = ["state=155"]
+section = "Talking to the Oneiromancer again before getting the Lunar clothes"
 
 [[talk.rules]]
 when = ["state=10", "carries_any:required"]  # Generated guess: check.
 section = "Talking to the Oneironmancer after losing some items"
-
-[[talk.rules]]
-when = ["state=10"]  # Generated guess: check.
-section = "Talking to the Oneiromancer without a waking sleep vial"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to the Oneiromancer"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to the Oneiromancer again"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to the Oneiromancer with a waking sleep vial"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to the Oneiromancer while holding the Lunar staff"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to the Oneiromancer again before getting the Lunar clothes"
 
 [[talk.rules]]
 when = ["started"]  # Generated guess: check.
@@ -941,25 +1023,25 @@ when = ["complete"]  # Generated guess: check.
 section = "Talking to the Oneiromancer after the quest"
 
 [talk.conditions]
-# TODO no predicate: "If the player has a lunar helm in storage:" = ?
-# TODO no predicate: "If the player has a lunar helm in the inventory:" = ?
-# TODO no predicate: "If the player has a lunar torso in storage:" = ?
-# TODO no predicate: "If the player has a lunar torso in the inventory:" = ?
-# TODO no predicate: "If the player has lunar trousers in storage:" = ?
-# TODO no predicate: "If the player has lunar trousers in the inventory:" = ?
-# TODO no predicate: "If the player has lunar gloves in storage:" = ?
-# TODO no predicate: "If the player has lunar gloves in the inventory:" = ?
-# TODO no predicate: "If the player has lunar boots in storage:" = ?
-# TODO no predicate: "If the player has lunar boots in the inventory:" = ?
-# TODO no predicate: "If the player has a lunar cape in storage:" = ?
-# TODO no predicate: "If the player has a lunar cape in the inventory:" = ?
-# TODO no predicate: "If the player has a lunar amulet in storage:" = ?
-# TODO no predicate: "If the player has a lunar amulet in the inventory:" = ?
-# TODO no predicate: "If the player has a lunar ring in storage:" = ?
-# TODO no predicate: "If the player has a lunar ring in the inventory:" = ?
-# TODO no predicate: "If the player has not yet given all the items:" = ?
-# TODO no predicate: "If the player has given all the items:" = ?
-# TODO no predicate: "If the player doesn't have enough inventory space:" = ?
+# TODO (one predicate only: owns and !carries): "If the player has a lunar helm in storage:" = ?
+"If the player has a lunar helm in the inventory:" = "carries:lunar_helmet"
+# TODO (one predicate only: owns and !carries): "If the player has a lunar torso in storage:" = ?
+"If the player has a lunar torso in the inventory:" = "carries:lunar_torso"
+# TODO (one predicate only: owns and !carries): "If the player has lunar trousers in storage:" = ?
+"If the player has lunar trousers in the inventory:" = "carries:lunar_legs"
+# TODO (one predicate only: owns and !carries): "If the player has lunar gloves in storage:" = ?
+"If the player has lunar gloves in the inventory:" = "carries:lunar_gloves"
+# TODO (one predicate only: owns and !carries): "If the player has lunar boots in storage:" = ?
+"If the player has lunar boots in the inventory:" = "carries:lunar_boots"
+# TODO (one predicate only: owns and !carries): "If the player has a lunar cape in storage:" = ?
+"If the player has a lunar cape in the inventory:" = "carries:lunar_cape"
+# TODO (one predicate only: owns and !carries): "If the player has a lunar amulet in storage:" = ?
+"If the player has a lunar amulet in the inventory:" = "carries:lunar_amulet"
+# TODO (one predicate only: owns and !carries): "If the player has a lunar ring in storage:" = ?
+"If the player has a lunar ring in the inventory:" = "carries:lunar_ring"
+"If the player has not yet given all the items:" = "!handed:lunar_suit"
+"If the player has given all the items:" = "handed:lunar_suit"
+"If the player doesn't have enough inventory space:" = "!inv_space:11"  # "There are eleven items in total"
 # TODO no predicate: "If the player lost the lunar staff:" = ?
 # TODO no predicate: "If the player has no inventory space:" = ?
 # TODO no predicate: "If the player lost the lunar helm:" = ?
@@ -973,45 +1055,78 @@ section = "Talking to the Oneiromancer after the quest"
 # TODO no predicate: "If the player lost the kindling:" = ?
 # TODO no predicate: "If the player lost the potion:" = ?
 
+[talk.visible]
+"The helm" = "not_flag:lunar_pt2_oneiro_given_helm"
+"The helm (complete!)" = "flag:lunar_pt2_oneiro_given_helm"
+"The cape" = "not_flag:lunar_pt2_oneiro_given_cape"
+"The cape (complete!)" = "flag:lunar_pt2_oneiro_given_cape"
+"The amulet" = "not_flag:lunar_pt2_oneiro_given_amulet"
+"The amulet (complete!)" = "flag:lunar_pt2_oneiro_given_amulet"
+"The torso" = "not_flag:lunar_pt2_oneiro_given_torso"
+"The torso (complete!)" = "flag:lunar_pt2_oneiro_given_torso"
+"The gloves" = "not_flag:lunar_pt2_oneiro_given_gloves"
+"The gloves (complete!)" = "flag:lunar_pt2_oneiro_given_gloves"
+"The boots" = "not_flag:lunar_pt2_oneiro_given_boots"
+"The boots (complete!)" = "flag:lunar_pt2_oneiro_given_boots"
+"The trousers" = "not_flag:lunar_pt2_oneiro_given_trousers"
+"The trousers (complete!)" = "flag:lunar_pt2_oneiro_given_trousers"
+"The ring" = "not_flag:lunar_pt2_oneiro_given_ring"
+"The ring (complete!)" = "flag:lunar_pt2_oneiro_given_ring"
+
 [[talk]]
 npcs = ["lunar_moonclan_monk1"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Pauline Polaris to get the Lunar Cape"
+when = ["state=155", "flag:lunar_monk_cape_intro", "!owns:lunar_cape", "not_flag:lunar_pt2_oneiro_given_cape"]
+section = "Talking to Pauline Polaris after guessing her alias name correctly"
+then = ["clear_flag:lunar_monk_cape_intro"]  # the section ends on `above` (back to the guess), which ends the chat here: the next talk replays the guessing
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Pauline Polaris after guessing her alias name correctly"
+when = ["state=155", "!owns:lunar_cape", "not_flag:lunar_pt2_oneiro_given_cape"]
+section = "Talking to Pauline Polaris to get the Lunar Cape"
+
+[talk.options]
+"Pauline?" = ["set_flag:lunar_monk_cape_intro"]  # her alias guessed: the next talk is the "after guessing her alias" one
+"Jane Blud-Hagic-Maid" = ["give:lunar_cape"]  # "Do you want this cape or not?" (all three name variants pick this label)
 
 [[talk]]
 npcs = ["lunar_moonclan_monk4"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Selene to get the ring"
+when = ["state=155", "flag:lunar_monk_ring_intro"]
+section = "Talking to Selene after getting the clue for the ring"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Selene after getting the clue for the ring"
+when = ["state=155"]
+section = "Talking to Selene to get the ring"
+
+[talk.options]
+"I'm looking for a ring." = ["set_flag:lunar_monk_ring_intro"]  # the clue; the dig itself is Kotlin (see [quest])
 
 [[talk]]
 npcs = ["lunar_moonclan_monk5"]
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Rimae Sirsalis about the ceremonial clothes"
+when = ["state=155", "carries:suqka_hide_untanned:4", "carries:coins:400"]
+section = "Talking to Rimae Sirsalis while holding suqah hides"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=155", "flag:lunar_monk_tanclothes_intro"]
 section = "Talking to Rimae Sirsalis before getting suqah hides"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to Rimae Sirsalis while holding suqah hides"
+when = ["state=155"]
+section = "Talking to Rimae Sirsalis about the ceremonial clothes"
+then = ["set_flag:lunar_monk_tanclothes_intro"]
 
 [talk.conditions]
-# TODO no predicate: "If the player does not have enough coins:" = ?
+# "If the player does not have enough coins:" stays unmapped (false): the rule already requires 400 coins, and the
+# option's take runs before this cond, so mapping it to the coins would show it after a paid deal.
+
+[talk.options]
+# 100 gp per hide; the suit needs 4. Option actions ignore a failed take, but this label is only in the
+# "while holding suqah hides" section, whose rule already requires the 4 hides and 400 coins.
+"That seems like a fair deal." = ["take:coins:400", "take:suqka_hide_untanned:4", "give:suqka_hide:4"]
 
 [[talk]]
 npcs = ["lunar_moon_dream_man"]
@@ -1243,6 +1358,376 @@ use = ["dramen_staff_water"]
 [[interact.rules]]
 when = ["state=145"]
 then = ["take:dramen_staff_water", "give:lunar_moonclan_liminal_staff"]
+
+# Stages 110-118: the five jinx symbols (Wiki/QH). Lit emerald lantern on the scenery; each multiloc shows its
+# symbol from lunar_quest_symbolpresN (0 hidden, 1 shown, 2 rubbed out). Each symbol rubbed out moves the
+# progress value 2 (110 -> 112 ... 118 -> 120), in any order. The conds run before the rule's `after`.
+
+[[interact]]
+loc = "quest_lunar_cannon_symbol_multi"  # the eastern cannon, top deck
+use = ["bullseye_lantern_lit_lunar_quest"]
+
+[[interact.rules]]
+when = ["var:lunar_quest_symbolpres2=2"]
+section = "If the scenery does not have a symbol"
+
+[[interact.rules]]
+when = ["state>=110", "state<=118"]
+section = "If the scenery has a symbol"
+after = [{ if = ["var:lunar_quest_symbolpres2=2", "state=110"], do = ["set_state:112"] }, { if = ["var:lunar_quest_symbolpres2=2", "state=112"], do = ["set_state:114"] }, { if = ["var:lunar_quest_symbolpres2=2", "state=114"], do = ["set_state:116"] }, { if = ["var:lunar_quest_symbolpres2=2", "state=116"], do = ["set_state:118"] }, { if = ["var:lunar_quest_symbolpres2=2", "state=118"], do = ["set_state:120"] }]
+
+[interact.conditions]
+"First:" = "state=110"
+"Second:" = "state=112"
+"Third:" = "state=114"
+"Fourth:" = "state=116"
+"Fifth:" = "state=118"
+
+[interact.options]
+"Rub away!" = ["set_var:lunar_quest_symbolpres2=2"]
+"I'm no cleaner!" = ["set_var:lunar_quest_symbolpres2=1"]  # found, left on
+
+[[interact]]
+loc = "quest_lunar_wallchart_symbol_multi"  # the wallchart, First Mate's cabin
+use = ["bullseye_lantern_lit_lunar_quest"]
+
+[[interact.rules]]
+when = ["var:lunar_quest_symbolpres4=2"]
+section = "If the scenery does not have a symbol"
+
+[[interact.rules]]
+when = ["state>=110", "state<=118"]
+section = "If the scenery has a symbol"
+after = [{ if = ["var:lunar_quest_symbolpres4=2", "state=110"], do = ["set_state:112"] }, { if = ["var:lunar_quest_symbolpres4=2", "state=112"], do = ["set_state:114"] }, { if = ["var:lunar_quest_symbolpres4=2", "state=114"], do = ["set_state:116"] }, { if = ["var:lunar_quest_symbolpres4=2", "state=116"], do = ["set_state:118"] }, { if = ["var:lunar_quest_symbolpres4=2", "state=118"], do = ["set_state:120"] }]
+
+[interact.conditions]
+"First:" = "state=110"
+"Second:" = "state=112"
+"Third:" = "state=114"
+"Fourth:" = "state=116"
+"Fifth:" = "state=118"
+
+[interact.options]
+"Rub away!" = ["set_var:lunar_quest_symbolpres4=2"]
+"I'm no cleaner!" = ["set_var:lunar_quest_symbolpres4=1"]  # found, left on
+
+[[interact]]
+loc = "quest_lunar_chest_symbol_multi"  # the northern chest, lowest deck
+use = ["bullseye_lantern_lit_lunar_quest"]
+
+[[interact.rules]]
+when = ["var:lunar_quest_symbolpres5=2"]
+section = "If the scenery does not have a symbol"
+
+[[interact.rules]]
+when = ["state>=110", "state<=118"]
+section = "If the scenery has a symbol"
+after = [{ if = ["var:lunar_quest_symbolpres5=2", "state=110"], do = ["set_state:112"] }, { if = ["var:lunar_quest_symbolpres5=2", "state=112"], do = ["set_state:114"] }, { if = ["var:lunar_quest_symbolpres5=2", "state=114"], do = ["set_state:116"] }, { if = ["var:lunar_quest_symbolpres5=2", "state=116"], do = ["set_state:118"] }, { if = ["var:lunar_quest_symbolpres5=2", "state=118"], do = ["set_state:120"] }]
+
+[interact.conditions]
+"First:" = "state=110"
+"Second:" = "state=112"
+"Third:" = "state=114"
+"Fourth:" = "state=116"
+"Fifth:" = "state=118"
+
+[interact.options]
+"Rub away!" = ["set_var:lunar_quest_symbolpres5=2"]
+"I'm no cleaner!" = ["set_var:lunar_quest_symbolpres5=1"]  # found, left on
+
+[[interact]]
+loc = "quest_lunar_support_symbol_multi"  # the support pillar by the cook
+use = ["bullseye_lantern_lit_lunar_quest"]
+
+[[interact.rules]]
+when = ["var:lunar_quest_symbolpres1=2"]
+section = "If the scenery does not have a symbol"
+
+[[interact.rules]]
+when = ["state>=110", "state<=118"]
+section = "If the scenery has a symbol"
+after = [{ if = ["var:lunar_quest_symbolpres1=2", "state=110"], do = ["set_state:112"] }, { if = ["var:lunar_quest_symbolpres1=2", "state=112"], do = ["set_state:114"] }, { if = ["var:lunar_quest_symbolpres1=2", "state=114"], do = ["set_state:116"] }, { if = ["var:lunar_quest_symbolpres1=2", "state=116"], do = ["set_state:118"] }, { if = ["var:lunar_quest_symbolpres1=2", "state=118"], do = ["set_state:120"] }]
+
+[interact.conditions]
+"First:" = "state=110"
+"Second:" = "state=112"
+"Third:" = "state=114"
+"Fourth:" = "state=116"
+"Fifth:" = "state=118"
+
+[interact.options]
+"Rub away!" = ["set_var:lunar_quest_symbolpres1=2"]
+"I'm no cleaner!" = ["set_var:lunar_quest_symbolpres1=1"]  # found, left on
+
+[[interact]]
+loc = "quest_lunar_sack_pile_symbol_multi"  # the crates in the galley
+use = ["bullseye_lantern_lit_lunar_quest"]
+
+[[interact.rules]]
+when = ["var:lunar_quest_symbolpres3=2"]
+section = "If the scenery does not have a symbol"
+
+[[interact.rules]]
+when = ["state>=110", "state<=118"]
+section = "If the scenery has a symbol"
+after = [{ if = ["var:lunar_quest_symbolpres3=2", "state=110"], do = ["set_state:112"] }, { if = ["var:lunar_quest_symbolpres3=2", "state=112"], do = ["set_state:114"] }, { if = ["var:lunar_quest_symbolpres3=2", "state=114"], do = ["set_state:116"] }, { if = ["var:lunar_quest_symbolpres3=2", "state=116"], do = ["set_state:118"] }, { if = ["var:lunar_quest_symbolpres3=2", "state=118"], do = ["set_state:120"] }]
+
+[interact.conditions]
+"First:" = "state=110"
+"Second:" = "state=112"
+"Third:" = "state=114"
+"Fourth:" = "state=116"
+"Fifth:" = "state=118"
+
+[interact.options]
+"Rub away!" = ["set_var:lunar_quest_symbolpres3=2"]
+"I'm no cleaner!" = ["set_var:lunar_quest_symbolpres3=1"]  # found, left on
+
+# The emerald lantern (Wiki): the emerald lens on a working bullseye lantern, or on the Cabin boy's lantern (unf)
+# (that one still needs lamp oil from the Rimmington still: not wired, see the report); lit with a tinderbox.
+
+[[interact]]
+obj = "bullseye_lantern_lens_lunar_quest"
+use = ["bullseye_lantern_unlit"]
+
+[[interact.rules]]
+when = ["state>=110", "state<=118"]
+then = ["take:bullseye_lantern_lens_lunar_quest", "take:bullseye_lantern_unlit", "give:bullseye_lantern_unlit_lunar_quest"]
+
+[[interact]]
+obj = "bullseye_lantern_lens_lunar_quest"
+use = ["bullseye_lantern_nolens"]
+
+[[interact.rules]]
+when = ["state>=110", "state<=118"]
+then = ["take:bullseye_lantern_lens_lunar_quest", "take:bullseye_lantern_nolens", "give:bullseye_lantern_empty_lunar_quest"]
+
+[[interact]]
+obj = "tinderbox"
+use = ["bullseye_lantern_unlit_lunar_quest"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:bullseye_lantern_unlit_lunar_quest", "give:bullseye_lantern_lit_lunar_quest"]
+
+# Stage 140: the waking sleep potion (Wiki): fill Baba Yaga's vial at a water source, add guam and marrentill
+# (either order), grind the suqah tooth, add it.
+
+[[interact]]
+loc = "lunar_moonclan_sink"
+use = ["lunar_moonclan_liminal_vial_empty"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:lunar_moonclan_liminal_vial_empty", "give:lunar_moonclan_liminal_vial_water"]
+
+[[interact]]
+loc = "lunar_moonclan_sink_small"
+use = ["lunar_moonclan_liminal_vial_empty"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:lunar_moonclan_liminal_vial_empty", "give:lunar_moonclan_liminal_vial_water"]
+
+[[interact]]
+obj = "lunar_moonclan_liminal_vial_water"
+use = ["guam_leaf"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:lunar_moonclan_liminal_vial_water", "take:guam_leaf", "give:lunar_moonclan_liminal_guam"]
+
+[[interact]]
+obj = "lunar_moonclan_liminal_vial_water"
+use = ["marentill"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:lunar_moonclan_liminal_vial_water", "take:marentill", "give:lunar_moonclan_liminal_marr"]
+
+[[interact]]
+obj = "lunar_moonclan_liminal_guam"
+use = ["marentill"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:lunar_moonclan_liminal_guam", "take:marentill", "give:lunar_moonclan_liminal_guammarr"]
+
+[[interact]]
+obj = "lunar_moonclan_liminal_marr"
+use = ["guam_leaf"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:lunar_moonclan_liminal_marr", "take:guam_leaf", "give:lunar_moonclan_liminal_guammarr"]
+
+[[interact]]
+obj = "pestle_and_mortar"
+use = ["suqka_tooth"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:suqka_tooth", "give:lunar_groundtooth"]
+
+[[interact]]
+obj = "lunar_moonclan_liminal_guammarr"
+use = ["lunar_groundtooth"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:lunar_moonclan_liminal_guammarr", "take:lunar_groundtooth", "give:lunar_moonclan_liminal_vial_full"]
+
+# Stage 155: the helm's lunar ore (Wiki: mine a stalagmite in the Lunar Isle mine). Mining is skill code.
+
+[[interact]]
+loc = "lunar_mine_stalagmite_small"
+op = "Mine"
+
+[[interact.rules]]
+when = ["started"]
+then = ["hook:lunar_mine_lunar_ore"]  # pickaxe + 60 Mining, mining delay/anim, gives quest_lunar_magic_ore
+
+[[interact]]
+loc = "lunar_mine_stalagmite_twin"
+op = "Mine"
+
+[[interact.rules]]
+when = ["started"]
+then = ["hook:lunar_mine_lunar_ore"]  # pickaxe + 60 Mining, mining delay/anim, gives quest_lunar_magic_ore
+
+# Stage 160 (entry only): the waking sleep vial on the kindling (Wiki "Use the Waking sleep vial on the kindling").
+# Lighting the brazier and the dream world are Kotlin (another engineer).
+
+[[interact]]
+obj = "lunar_moonclan_kindling"
+use = ["lunar_moonclan_liminal_vial_full"]
+
+[[interact.rules]]
+when = ["state>=160"]
+then = ["take:lunar_moonclan_kindling", "take:lunar_moonclan_liminal_vial_full", "give:lunar_moonclan_kindling_soaked"]
+
+# Stage 155: the Oneiromancer keeps each suit piece (QH/varbits lunar_pt2_oneiro_given_*).
+[[hand_ins]]
+key = "lunar_suit"
+items = [
+  { obj = "lunar_helmet", mark = "lunar_pt2_oneiro_given_helm" },
+  { obj = "lunar_torso", mark = "lunar_pt2_oneiro_given_torso" },
+  { obj = "lunar_legs", mark = "lunar_pt2_oneiro_given_trousers" },
+  { obj = "lunar_gloves", mark = "lunar_pt2_oneiro_given_gloves" },
+  { obj = "lunar_boots", mark = "lunar_pt2_oneiro_given_boots" },
+  { obj = "lunar_cape", mark = "lunar_pt2_oneiro_given_cape" },
+  { obj = "lunar_amulet", mark = "lunar_pt2_oneiro_given_amulet" },
+  { obj = "lunar_ring", mark = "lunar_pt2_oneiro_given_ring" },
+]
+per_talk = 0
+
+# Suqah quest drops (no Suqah drop table exists yet). Wiki: the tooth (140) and Meteora's tiara (155, after
+# talking to her) come from Suqah; the suit needs 4 hides. Authored (not Wiki): every kill drops while needed.
+
+[[drops]]
+npc = "lunar_suqka"
+obj = "suqka_tooth"
+when = ["state=140", "!carries:suqka_tooth", "!carries:lunar_groundtooth", "!carries:lunar_moonclan_liminal_vial_full"]
+
+[[drops]]
+npc = "lunar_suqka"
+obj = "lunar_tiara"
+when = ["state=155", "flag:lunar_monk_amulet_intro", "!owns:lunar_tiara", "!owns:lunar_amulet", "not_flag:lunar_pt2_oneiro_given_amulet"]
+
+[[drops]]
+npc = "lunar_suqka"
+obj = "suqka_hide_untanned"
+when = ["state>=140", "state<=155", "!carries:suqka_hide_untanned:4", "!owns:suqka_hide"]
+
+[[drops]]
+npc = "lunar_suqka2"
+obj = "suqka_tooth"
+when = ["state=140", "!carries:suqka_tooth", "!carries:lunar_groundtooth", "!carries:lunar_moonclan_liminal_vial_full"]
+
+[[drops]]
+npc = "lunar_suqka2"
+obj = "lunar_tiara"
+when = ["state=155", "flag:lunar_monk_amulet_intro", "!owns:lunar_tiara", "!owns:lunar_amulet", "not_flag:lunar_pt2_oneiro_given_amulet"]
+
+[[drops]]
+npc = "lunar_suqka2"
+obj = "suqka_hide_untanned"
+when = ["state>=140", "state<=155", "!carries:suqka_hide_untanned:4", "!owns:suqka_hide"]
+
+[[drops]]
+npc = "lunar_suqka3"
+obj = "suqka_tooth"
+when = ["state=140", "!carries:suqka_tooth", "!carries:lunar_groundtooth", "!carries:lunar_moonclan_liminal_vial_full"]
+
+[[drops]]
+npc = "lunar_suqka3"
+obj = "lunar_tiara"
+when = ["state=155", "flag:lunar_monk_amulet_intro", "!owns:lunar_tiara", "!owns:lunar_amulet", "not_flag:lunar_pt2_oneiro_given_amulet"]
+
+[[drops]]
+npc = "lunar_suqka3"
+obj = "suqka_hide_untanned"
+when = ["state>=140", "state<=155", "!carries:suqka_hide_untanned:4", "!owns:suqka_hide"]
+
+[[drops]]
+npc = "lunar_suqka4"
+obj = "suqka_tooth"
+when = ["state=140", "!carries:suqka_tooth", "!carries:lunar_groundtooth", "!carries:lunar_moonclan_liminal_vial_full"]
+
+[[drops]]
+npc = "lunar_suqka4"
+obj = "lunar_tiara"
+when = ["state=155", "flag:lunar_monk_amulet_intro", "!owns:lunar_tiara", "!owns:lunar_amulet", "not_flag:lunar_pt2_oneiro_given_amulet"]
+
+[[drops]]
+npc = "lunar_suqka4"
+obj = "suqka_hide_untanned"
+when = ["state>=140", "state<=155", "!carries:suqka_hide_untanned:4", "!owns:suqka_hide"]
+
+[[drops]]
+npc = "lunar_suqka5"
+obj = "suqka_tooth"
+when = ["state=140", "!carries:suqka_tooth", "!carries:lunar_groundtooth", "!carries:lunar_moonclan_liminal_vial_full"]
+
+[[drops]]
+npc = "lunar_suqka5"
+obj = "lunar_tiara"
+when = ["state=155", "flag:lunar_monk_amulet_intro", "!owns:lunar_tiara", "!owns:lunar_amulet", "not_flag:lunar_pt2_oneiro_given_amulet"]
+
+[[drops]]
+npc = "lunar_suqka5"
+obj = "suqka_hide_untanned"
+when = ["state>=140", "state<=155", "!carries:suqka_hide_untanned:4", "!owns:suqka_hide"]
+
+[[drops]]
+npc = "lunar_suqka6"
+obj = "suqka_tooth"
+when = ["state=140", "!carries:suqka_tooth", "!carries:lunar_groundtooth", "!carries:lunar_moonclan_liminal_vial_full"]
+
+[[drops]]
+npc = "lunar_suqka6"
+obj = "lunar_tiara"
+when = ["state=155", "flag:lunar_monk_amulet_intro", "!owns:lunar_tiara", "!owns:lunar_amulet", "not_flag:lunar_pt2_oneiro_given_amulet"]
+
+[[drops]]
+npc = "lunar_suqka6"
+obj = "suqka_hide_untanned"
+when = ["state>=140", "state<=155", "!carries:suqka_hide_untanned:4", "!owns:suqka_hide"]
+
+[[drops]]
+npc = "lunar_suqka7"
+obj = "suqka_tooth"
+when = ["state=140", "!carries:suqka_tooth", "!carries:lunar_groundtooth", "!carries:lunar_moonclan_liminal_vial_full"]
+
+[[drops]]
+npc = "lunar_suqka7"
+obj = "lunar_tiara"
+when = ["state=155", "flag:lunar_monk_amulet_intro", "!owns:lunar_tiara", "!owns:lunar_amulet", "not_flag:lunar_pt2_oneiro_given_amulet"]
+
+[[drops]]
+npc = "lunar_suqka7"
+obj = "suqka_hide_untanned"
+when = ["state>=140", "state<=155", "!carries:suqka_hide_untanned:4", "!owns:suqka_hide"]
 
 [rewards]
 lines = ["5,000 Magic XP", "5,000 Runecraft XP", "Seal of Passage", "Access to Lunar Isle and Lunar equipment", "Access to the Lunar spellbook", "Access to the Astral Altar", "50 Astral runes"]
