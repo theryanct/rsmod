@@ -1715,6 +1715,31 @@ def load_endstates():
     return out
 
 
+SPECS = 'content/quests/specs'
+
+
+def spec_quest(src):
+    """[quest] table of the spec a spec-driven anchor loads (`QuestSpecs.load(SPEC)` with
+    `const val SPEC = "key"`, or a literal key): QuestDef(name = spec.name, complete = spec.complete)
+    has no literals for the parser. {} when there is none."""
+    m = re.search(r'QuestSpecs\.load\(\s*(?:"([^"]+)"|(\w+))\s*\)', src)
+    if not m:
+        return {}
+    key = m.group(1)
+    if not key:
+        cm = re.search(r'const val ' + m.group(2) + r'\s*=\s*"([^"]+)"', src)
+        key = cm.group(1) if cm else None
+    path = os.path.join(SPECS, f'{key}.toml') if key else None
+    if not path or not os.path.isfile(path):
+        return {}
+    try:
+        import tomllib
+        with open(path, 'rb') as fh:
+            return tomllib.load(fh).get('quest', {}) or {}
+    except Exception:
+        return {}
+
+
 def quest_defs(qdir):
     """Our QuestDef(..) calls in a quest dir -> [(name, 'varp:x'|'varbit:x'|None, complete|token|None, listRow)].
     `complete = CONST` resolves in the QuestDef's own file first, then anywhere in the dir."""
@@ -1750,12 +1775,16 @@ def quest_defs(qdir):
                 mm = re.match(r'\s*(\w+)\s*=\s*(.*)$', a, re.S)
                 if mm:
                     kv[mm.group(1)] = mm.group(2).strip()
+            spec = spec_quest(src) if kv.get('name', '').startswith('spec.') else {}
             name = re.match(r'"((?:[^"\\]|\\.)*)"', kv.get('name', ''))
-            if not name:
+            if not name and not spec.get('name'):
                 continue
-            name = name.group(1).replace('\\', '')
+            name = name.group(1).replace('\\', '') if name else spec['name']
             tok = kv.get('complete', '').split('.')[-1]
-            comp = int(tok) if tok.isdigit() else file_consts.get(tok, dir_consts.get(tok, tok or None))
+            if kv.get('complete', '').startswith('spec.') and isinstance(spec.get('complete'), int):
+                comp = spec['complete']
+            else:
+                comp = int(tok) if tok.isdigit() else file_consts.get(tok, dir_consts.get(tok, tok or None))
             var = None
             for kind in ('varp', 'varbit'):
                 vm = re.match(r'\{\s*(\w+)\.(\w+)\s*\}', kv.get(kind, ''))
