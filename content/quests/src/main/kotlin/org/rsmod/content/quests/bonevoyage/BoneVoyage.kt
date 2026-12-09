@@ -404,9 +404,6 @@ constructor(
         // "I'm ready, let's go.": the voyage opens once the conversation closes.
         if (go) {
             if (state == FAILED) setState(READY)
-            // A tick after the chat closes: the close otherwise shuts the new controls, which is
-            // an abort (diag 5f89b6ffd: started, ticked once, gone).
-            delay(1)
             sailing.start(this)
         }
     }

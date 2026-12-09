@@ -69,7 +69,7 @@ class BoneVoyageSailing @Inject constructor(private val random: GameRandom, priv
         val v = voyages[player] ?: return
         if (v.result != 0) return
         v.ticks++
-        val drift = random.of(-DRIFT, DRIFT) * SAIL_DRIFT[v.sail] / 100
+        val drift = if (BoneVoyageTesting.calmWind) 0 else random.of(-DRIFT, DRIFT) * SAIL_DRIFT[v.sail] / 100
         v.heading = (v.heading + drift + v.rudder * RUDDER_TURN).coerceIn(-HEADING_MAX, HEADING_MAX)
         if (kotlin.math.abs(v.heading) <= ON_COURSE) {
             v.progress = (v.progress + SAIL_SPEED[v.sail]).coerceAtMost(PROGRESS_DONE)
@@ -165,6 +165,11 @@ class BoneVoyageSailing @Inject constructor(private val random: GameRandom, priv
         const val CALL_EVERY: Int = 5
         // ---- end authored ----
     }
+}
+
+/** Test-only: no random wind, so a playthrough can steer with fixed button presses. */
+public object BoneVoyageTesting {
+    @Volatile public var calmWind: Boolean = false
 }
 
 /** The sailing interface's buttons and the voyage timers. */

@@ -8,8 +8,8 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
 import org.rsmod.content.quests.bonevoyage.BoneVoyage
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
-import org.rsmod.content.quests.bonevoyage.BoneVoyageSailing
 import org.rsmod.content.quests.bonevoyage.BoneVoyageSailingScript
+import org.rsmod.content.quests.bonevoyage.BoneVoyageTesting
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.map.CoordGrid
@@ -96,55 +96,43 @@ class BoneVoyagePlaythroughTest {
                 standAt(BoneVoyage.BARGE_DECK, teleport = true)
                 talk("fossilquest_jr_navigator", at = JUNIOR)
                 expectVarbit("fossilquest_lucky_charm", BoneVoyage.CHARM_GIVEN)
-                talk("fossilquest_lead_navigator", at = LEAD, options = listOf("I'm ready, let's go."))
-                expectState(BoneVoyage.READY)
-                expectVarbit("fossilquest_potion", BoneVoyage.POTION_GIVEN)
-
-                // The controls: the sails down a notch, then Abort (state 35, back on the deck).
-                server("the voyage is under way") { player ->
-                    check(BoneVoyageSailing.voyageOf(player) != null) { "no voyage after \"I'm ready, let's go.\"" }
+                // The voyage is a sailing minigame a logout ends (as in OSRS): no auto-relog inside.
+                timedRun(SAILING) {
+                    talk("fossilquest_lead_navigator", at = LEAD, options = listOf("I'm ready, let's go."))
+                    expectState(BoneVoyage.READY)
+                    expectVarbit("fossilquest_potion", BoneVoyage.POTION_GIVEN)
+                    // The controls (no server{} step while they're open: it closes them). The sails
+                    // down a notch, then Abort (state 35, back on the deck).
+                    ifButton("fossilquest_sailing:throttle_decrease")
+                    ifButton("fossilquest_sailing:abort_button")
+                    idle(2)
                 }
-                ifButton("fossilquest_sailing:throttle_decrease")
-                server("the sails came down") { player ->
-                    val v = checkNotNull(BoneVoyageSailing.voyageOf(player)) { "the voyage ended at the throttle" }
-                    check(v.sail == BoneVoyageSailing.SAIL_HIGH - 1) { "sail ${v.sail} after throttle_decrease" }
-                }
-                // The helm's real buttons: left a notch, then right back to centre.
-                ifButton("fossilquest_sailing:direction_left")
-                server("rudder one notch left") { player ->
-                    val v = checkNotNull(BoneVoyageSailing.voyageOf(player)) { "the voyage ended at the helm" }
-                    check(v.rudder == -1) { "rudder ${v.rudder} after direction_left" }
-                }
-                ifButton("fossilquest_sailing:direction_right")
-                server("rudder back to centre") { player ->
-                    val v = checkNotNull(BoneVoyageSailing.voyageOf(player)) { "the voyage ended at the helm" }
-                    check(v.rudder == 0) { "rudder ${v.rudder} after direction_right" }
-                }
-                ifButton("fossilquest_sailing:abort_button")
-                idle(2)
                 expectState(BoneVoyage.FAILED)
                 expectNear(BoneVoyage.BARGE_DECK, radius = 1)
 
-                // Again, steered by the junior navigator's calls: on course to Fossil Island. The wind is
-                // random, so each tick picks its notch from the heading he calls and presses it through
-                // the direction buttons' own handler (BoneVoyageSailing.steer, proven above).
-                talk("fossilquest_lead_navigator", at = LEAD, options = listOf("I'm ready, let's go."))
-                repeat(HELM_TICKS) {
-                    server("helm") { player ->
-                        val v = BoneVoyageSailing.voyageOf(player) ?: return@server
-                        val want =
-                            when {
-                                v.heading > HELM_DEADBAND -> -BoneVoyageSailing.RUDDER_MAX
-                                v.heading < -HELM_DEADBAND -> BoneVoyageSailing.RUDDER_MAX
-                                else -> 0
-                            }
-                        if (want != v.rudder) BoneVoyageSailing.steer(player, if (want < v.rudder) -1 else 1)
-                    }
+                // Again, in a calm (test switch: no random wind), steered with the helm's buttons by the
+                // junior navigator's calls: left a notch drifts the barge to port, he calls it, two
+                // notches right bring her back, one left centres the rudder, then on to Fossil Island.
+                server("calm wind; quest points before") {
+                    BoneVoyageTesting.calmWind = true
+                    qpBefore = it.questPoints
                 }
-                idle(2)
-                server("quest points before") { qpBefore = it.questPoints }
+                timedRun(SAILING) {
+                    talk("fossilquest_lead_navigator", at = LEAD, options = listOf("I'm ready, let's go."))
+                    ifButton("fossilquest_sailing:direction_left")
+                    idle(OFF_COURSE_TICKS)
+                    expectMessage("Junior Navigator: We're drifting to port, steer right!")
+                    ifButton("fossilquest_sailing:direction_right")
+                    ifButton("fossilquest_sailing:direction_right")
+                    idle(OFF_COURSE_TICKS)
+                    ifButton("fossilquest_sailing:direction_left")
+                    idle(HELM_TICKS)
+                }
                 expectComplete()
-                server("rewards: 1 quest point") { assertEquals(1, it.questPoints - qpBefore) }
+                server("rewards: 1 quest point; wind back") {
+                    BoneVoyageTesting.calmWind = false
+                    assertEquals(1, it.questPoints - qpBefore)
+                }
                 expectCarrying("fossil_note_book")
                 expectNear(BoneVoyage.ISLAND_LANDING, radius = 1)
 
@@ -178,7 +166,9 @@ class BoneVoyagePlaythroughTest {
         const val MUSEUM = "I'm here on behalf of the museum archaeological team."
         /** Ticks for the steered voyage (the sim needs ~50 on course at full sail). */
         const val HELM_TICKS = 160
-        const val HELM_DEADBAND = 4
+        const val SAILING = "Bone Voyage sailing minigame"
+        /** Ticks for one rudder notch to swing the heading past on-course (2 a tick, 15). */
+        const val OFF_COURSE_TICKS = 10
 
         val CURATOR = coords("0_50_53_56_56")
         /** World spawn (npcs_members_infobox). */
