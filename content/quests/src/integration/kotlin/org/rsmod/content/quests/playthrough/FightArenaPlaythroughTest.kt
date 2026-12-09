@@ -101,7 +101,14 @@ class FightArenaPlaythroughTest {
                 // login): trying the door from inside sends him in again.
                 relogHere()
                 expectNpc("arena_bouncer", near = OPPONENT, radius = 16, present = false)
-                locOp("fightarena_door2", "Open", near = ARENA_DOOR, from = INSIDE_DOOR, expectDialogue = true)
+                locOp(
+                    "fightarena_door2",
+                    "Open",
+                    near = ARENA_DOOR,
+                    from = INSIDE_DOOR,
+                    options = listOf("No."), // "Are you sure you want to leave?"
+                    expectDialogue = true,
+                )
                 expectNpc("arena_bouncer", near = OPPONENT, radius = 16)
                 kill("arena_bouncer", at = OPPONENT)
                 expectState(FightArena.BOUNCER_DOWN)
