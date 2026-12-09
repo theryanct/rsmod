@@ -290,6 +290,8 @@ constructor(
         if (inside) {
             if (state in SAMMY_FREE until KHAZARD_DOWN) {
                 runQuestSection(null, dialogue, "Trying to exit the arena through the door")
+                // The opponent may have timed out (a long fight, AFK): Khazard sends one in again.
+                if (state in ARENA_FIGHTS) enterArena(teleport = false)
                 return
             }
             passThroughWall(door)

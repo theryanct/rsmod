@@ -97,6 +97,12 @@ class FightArenaPlaythroughTest {
                 relogHere()
                 relog()
                 expectNpc("arena_bouncer", near = OPPONENT, radius = 16)
+                // Online, the bouncer gone (timed out: relogHere's restart despawns it after the
+                // login): trying the door from inside sends him in again.
+                relogHere()
+                expectNpc("arena_bouncer", near = OPPONENT, radius = 16, present = false)
+                locOp("fightarena_door2", "Open", near = ARENA_DOOR, from = INSIDE_DOOR, expectDialogue = true)
+                expectNpc("arena_bouncer", near = OPPONENT, radius = 16)
                 kill("arena_bouncer", at = OPPONENT)
                 expectState(FightArena.BOUNCER_DOWN)
                 kill("general_khazard", at = OPPONENT, scripted = true)
@@ -122,5 +128,6 @@ class FightArenaPlaythroughTest {
         val ARENA_DOOR = CoordGrid(2606, 3152, 0)
         /** Where the quest spawns each arena opponent. */
         val OPPONENT = CoordGrid(2597, 3156, 0)
+        val INSIDE_DOOR = CoordGrid(2605, 3153, 0)
     }
 }
