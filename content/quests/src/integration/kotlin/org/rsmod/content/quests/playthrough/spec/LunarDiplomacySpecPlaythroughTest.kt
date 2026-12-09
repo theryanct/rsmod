@@ -86,11 +86,8 @@ class LunarDiplomacySpecPlaythroughTest {
             expectState(10)
 
             // 10: Brundt's Seal of Passage (kept in the backpack all quest: SealCheck).
-            talk(
-                "viking_brundt_child",
-                at = spec.npcAt("viking_brundt_child"),
-                options = listOf("Ask about a Seal of Passage."),
-            )
+            // The menu's other two options are hidden once started: the one option auto-selects.
+            talk("viking_brundt_child", at = spec.npcAt("viking_brundt_child"))
             expectState(20)
             expectCarrying("lunar_seal_of_passage")
 
