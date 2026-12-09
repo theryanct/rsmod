@@ -50,6 +50,7 @@ class RovingElvesHooks {
 
     private fun ProtectedAccess.reward(obj: ObjType) {
         if (inv.freeSpace() == 0) return // the section's "you don't have enough room" box
+        // inline-rewards: allow the bow or shield is the player's pick in Islwyn's dialogue ([rewards] choice)
         invAdd(inv, obj)
         completeQuest(quest)
     }
