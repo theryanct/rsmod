@@ -26,7 +26,7 @@ by Kotlin in the anchor's package (QuestSpecHooks, checked at bind otherwise).
 Rules are stable ids (skilling's loop keys on them): toml, schema_version, built_table,
 built_key, required_key, key_filename, progress_var, built_predicate, built_action, built_mood,
 item_set, expr_shape, rule_shape, follower_key, spawn_key, duplicate_key, diary_task,
-hook_declared, hook_unregistered, hook_unused, requirements_start, sym_missing, sym_kind,
+hook_declared, hook_unregistered, hook_unused, requirements_start, requirements_built, sym_missing, sym_kind,
 dialogue_file, dialogue_section, dialogue_cond, dialogue_option, qh_key, qh_complete,
 state_range, journal_file, journal_step, no_silent_talk, wiki_page, test_start, rewards.
 """
@@ -373,6 +373,41 @@ def built_quests(repo):
     src = open(p, encoding="utf-8").read()
     m = re.search(r"object BuiltQuests\s*\{.*?listOf\((.*?)\)", src, re.S)
     return set(re.findall(r"\b([A-Z][A-Z0-9_]+)\b", m.group(1))) if m else None
+
+
+def slug(name):
+    """QuestSpecRunner.slug: lower-case, non-alnum runs -> "_", trimmed."""
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+
+
+def built_quest_names(repo):
+    """{exact QuestDef name, slug(name)} of the quests in BuiltQuests.all: what QuestSpecRunner.questDef
+    resolves [requirements].quests against ("no built quest 'x'" at boot otherwise). None when
+    BuiltQuests isn't found. Spec-driven QuestDefs (name = spec.name) take the spec's [quest].name."""
+    consts = built_quests(repo)
+    if consts is None:
+        return None
+    names = set()
+    for f in glob.glob(os.path.join(repo, QUESTS_KT, "**", "*.kt"), recursive=True):
+        src = open(f, encoding="utf-8", errors="replace").read()
+        for m in re.finditer(r"\bval\s+([A-Z][A-Z0-9_]+)\s*(?::\s*QuestDef)?\s*=", src):
+            if m.group(1) not in consts:
+                continue
+            body = src[m.end():m.end() + 1500]
+            nm = re.search(r"\bname\s*=\s*\"((?:[^\"\\]|\\.)*)\"", body)
+            if nm:
+                names.add(nm.group(1).replace("\\", ""))
+                continue
+            sk = re.search(r'QuestSpecs\.load\(\s*(?:"([^"]+)"|(\w+))', src)
+            key = sk and (sk.group(1) or (re.search(r'const val ' + sk.group(2) + r'\s*=\s*"([^"]+)"', src) or [None, None])[1])
+            sp = os.path.join(repo, SPEC_DIR, f"{key}.toml") if key else None
+            if sp and os.path.isfile(sp):
+                try:
+                    names.add(tomllib.load(open(sp, "rb")).get("quest", {}).get("name", ""))
+                except (OSError, tomllib.TOMLDecodeError):
+                    pass
+    names.discard("")
+    return names | {slug(n) for n in names}
 
 
 def sym_dups(syms_dir):
@@ -803,6 +838,14 @@ def lint_spec(path, repo, wiki, ctx):
     # Requirements (built in v2: checked only on start = true rules).
     req = data.get("requirements", {}) or {}
     req_set = bool(strs(req.get("quests")) or req.get("skills") or req.get("qp"))
+    # Landmine (12-08, ASH): a required quest must be in BuiltQuests, or the boot fails with
+    # "no built quest 'x'" (Death to the Dorgeshuun was listed but not built).
+    built_names = ctx.get("built_names") if "built_names" in ctx else built_quest_names(repo)
+    if built_names is not None:
+        for qn in strs(req.get("quests")):
+            if qn not in built_names and slug(qn) not in built_names:
+                L.err("requirements_built", "[requirements].quests",
+                      f"'{qn}' is not a built quest (BuiltQuests.all): boot fails with \"no built quest\"; build it first or drop the requirement")
     for i, s in enumerate(req.get("skills", []) or []):
         if isinstance(s, dict):
             sym("stat", s.get("stat"), f"[requirements].skills[{i}]")

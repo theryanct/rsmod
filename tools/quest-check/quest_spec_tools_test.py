@@ -410,5 +410,31 @@ class WorldAsh(unittest.TestCase):
         self.assertEqual("3000 mining experience", G.norm("{{SCP|Mining|3,000|link=yes}} experience"))
 
 
+class RequirementsBuilt(unittest.TestCase):
+    def test_required_quest_must_be_built(self):
+        # ASH 12-08: Death to the Dorgeshuun listed, not in BuiltQuests -> boot "no built quest".
+        names = SL.built_quest_names(REPO)
+        if names is None:
+            self.skipTest("BuiltQuests not found")
+        self.assertIn("Imp Catcher", names)  # spec-driven QuestDef (name = spec.name)
+        self.assertIn("imp_catcher", names)
+        d = tempfile.mkdtemp(prefix="speclint-")
+        try:
+            text = open(IMP, encoding="utf-8").read().replace("quests = []", 'quests = ["Not A Built Quest"]', 1)
+            sp = os.path.join(d, "imp_catcher.toml")
+            with open(sp, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            r = SL.lint_spec(sp, REPO, None, dict(SL.make_ctx(REPO)))
+            rules = {f["rule"] for f in r["findings"] if f["severity"] == "error"}
+            self.assertIn("requirements_built", rules)
+            ok = text.replace('"Not A Built Quest"', '"Imp Catcher"')
+            with open(sp, "w", encoding="utf-8") as fh:
+                fh.write(ok)
+            r = SL.lint_spec(sp, REPO, None, dict(SL.make_ctx(REPO)))
+            self.assertNotIn("requirements_built", {f["rule"] for f in r["findings"]})
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
