@@ -3,6 +3,7 @@ package org.rsmod.content.quests.dttd
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import kotlin.random.Random
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.config.refs.BaseInvs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -206,6 +207,7 @@ constructor(
             // through the trapdoor: put back the ones not yet killed (diag c65524376: after a relog guard
             // 4 was gone for good). At login, not per tick: a later respawn churned them at their posts.
             if (player.questState(DTTD) == STOREROOM && inStoreroom(player.coords)) spawnGuards(player)
+            if (player.questState(DTTD) == STOREROOM) player.mes("DTTDDIAG login at=${player.coords} t=${player.currentMapClock} g3=${spawns.active(player, guardKey(2))?.coords}") // DIAG: remove
             if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
             // Wiki: "If you for some reason die with Zanik, she will spawn again at the H.A.M hideout."
             if (
@@ -947,6 +949,7 @@ constructor(
         }
         // Authored sight ranges (the Wiki describes the puzzle, not the tiles).
         val g3 = guard(player, 2)
+        if (here.z >= 5190) mes("DTTDDIAG patrol t=$mapClock you=$here g3=${g3?.coords} dest=${g3?.routeDestination} last=${lastGuard3[player]} away=${DttdTesting.patrolAway} dead=${player.deadCount()}") // DIAG: remove
         if (g3 != null) {
             val d = g3.coords.chebyshevDistance(here)
             if (d <= 2) {
