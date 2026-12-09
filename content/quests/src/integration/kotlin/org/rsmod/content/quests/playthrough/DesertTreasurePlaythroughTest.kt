@@ -1,13 +1,16 @@
 package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.commons.magic.Spellbook
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.deserttreasure.DesertTreasure
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
@@ -56,9 +59,18 @@ class DesertTreasurePlaythroughTest {
                 // Quick guide: down the ladder on top of the pyramid.
                 locOp("desert_laddertop", "Climb-down", near = TOP_LADDER)
                 expectNear(FLOOR_ONE, radius = 3)
+                // Rule 10: the Magic reward from a 1x baseline (Wiki 20,006.9 = fine-xp 200069).
+                var magicBefore = 0
+                server("reward baseline at 1x") {
+                    it.setSkillXpOverride(stats.magic, 1.0)
+                    magicBefore = it.statMap.getFineXP(stats.magic)
+                }
                 // Quick guide: Azzanadra in the middle of the bottom floor (the floors skipped).
                 talk("azzanadra", at = AZZANADRA)
                 expectComplete()
+                server("Magic reward 20,006.9") {
+                    assertEquals(200069, it.statMap.getFineXP(stats.magic) - magicBefore)
+                }
                 server("the Ancient Magicks") { player ->
                     check(player.vars[varbits.spellbook] == Spellbook.Ancients.varValue) {
                         "not on the ancient book after Azzanadra (${player.vars[varbits.spellbook]})"
