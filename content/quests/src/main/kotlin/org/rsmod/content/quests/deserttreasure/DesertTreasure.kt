@@ -62,12 +62,15 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
             "Asgarnia Smith" to DtNpcs.asgarnia_vis,
             "Terry Balando" to DtNpcs.terry,
             "Bartender" to DtNpcs.bartender,
+            "Bandit" to DtNpcs.bandit,
             "Eblis" to DtNpcs.eblis,
         )
     }
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
+            // B2-17: the Bandit Camp's bandits (Wiki "Talking to a bandit").
+            default(npcTypes, DtNpcs.bandit) { play(it, "Talking to a bandit") }
             register(npcTypes, DtNpcs.asgarnia_vis, DESERT_TREASURE, wants = { state < MIRRORS_DONE }) {
                 talkAsgarnia(it)
             }

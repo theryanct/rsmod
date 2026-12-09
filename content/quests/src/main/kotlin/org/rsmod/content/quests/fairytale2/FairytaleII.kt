@@ -157,6 +157,10 @@ constructor(
         onOpNpcU(Ft2Npcs.gatekeeper, Ft2Objs.certificate) { showCertificate(it.npc, "Gatekeeper") }
         onOpNpcU(Ft2Npcs.coordinator, Ft2Objs.certificate) { showCertificate(it.npc, "Co-ordinator (2)") }
         onOpNpcU(Ft2Npcs.nuff, Ft2Objs.certificate) { showCertificate(it.npc, "Fairy Nuff") }
+        // B2-12: Zanaris's cows and sheep (Wiki: "Any Zanaris cow but the dairy cow"; the dairy cow
+        // is a loc, so every fairy_cow npc answers).
+        onOpNpcU(Ft2Npcs.fairy_cow, Ft2Objs.certificate) { showCertificate(it.npc, "Any Zanaris cow but the dairy cow") }
+        for (sheep in Ft2Npcs.sheep) onOpNpcU(sheep, Ft2Objs.certificate) { showCertificate(it.npc, "Sheep") }
 
         // The secateurs.
         onOpNpc3(Ft2Npcs.godfather_multi) { pickpocket(it.npc) }
