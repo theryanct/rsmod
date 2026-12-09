@@ -201,6 +201,7 @@ constructor(
         }
         onModifyNpcHit(DttdNpcs.sigmund) { if (hit.isFromPlayer) sigmundPrays(npc, hit.type.name) }
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
+        DttdTesting.zanikOf = { p -> zanik(p)?.coords } // DIAG: remove
         onPlayerLogin {
             if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
             // Wiki: "If you for some reason die with Zanik, she will spawn again at the H.A.M hideout."
@@ -1640,6 +1641,8 @@ internal object DttdVarbits : VarBitReferences() {
  */
 public object DttdTesting {
     @Volatile public var patrolAway: Boolean = false
+    /** DIAG: Zanik's tile for a player (set by the script). Remove with the brackets. */
+    @Volatile public var zanikOf: (org.rsmod.game.entity.Player) -> CoordGrid? = { null }
 }
 
 internal object DttdSeqs : SeqReferences() {
