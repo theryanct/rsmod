@@ -16,6 +16,7 @@ import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
@@ -37,6 +38,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.blocks.SharedLocUse
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.questState
@@ -108,6 +110,8 @@ constructor(private val spawns: TempSpawns, private val objTypes: ObjTypeList, p
             if (inCave(player.coords) || player.questState(quest) in RESTORED..POTION) showCyrisus(player)
         }
         onOpLoc2(DreamLocs.plinth) { leaveDreamPrompt() }
+        // Jack stands behind the Lunar Isle bank booths: talked to across them, like any banker.
+        onApNpc1(DreamNpcs.jack_multi) { if (isWithinApRange(it.npc, 2)) questTalk(it.npc, DreamNpcs.jack) }
         with(SharedLocUse) {
             claim(DreamLocs.brazier, DreamObjs.tinderbox, "Dream Mentor", claims = { braziersTurn() }) { lightBrazier() }
         }
@@ -817,6 +821,8 @@ internal object DreamNpcs : NpcReferences() {
 
     val outside = find("dream_cyrisus_outsidemulti")
     val outside_brazier = find("dream_cyrisus_outsidebraziermulti")
+    val jack = find("dream_birds_eye_jack")
+    val jack_multi = find("dream_birds_eye_jack_multi")
     val battle_melee = find("dream_cyrisus_battle_melee")
     val battle_caster = find("dream_cyrisus_battle_caster")
     val battle_ranger = find("dream_cyrisus_battle_ranger")

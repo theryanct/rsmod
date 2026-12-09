@@ -82,7 +82,7 @@ class DreamMentorPlaythroughTest {
 
         // 'Bird's-Eye' Jack in the Lunar Isle bank: the chest, and Cyrisus' bank (dream_armour).
         standAt(BY_JACK, teleport = true)
-        talk("dream_birds_eye_jack", at = JACK, options = listOf("Cyrisus in the mine"))
+        talk("dream_birds_eye_jack", at = JACK, from = BY_JACK, options = listOf("Cyrisus in the mine")) // across the booth (ap)
         expectCarrying("dream_chest")
         for (slot in MELEE_SLOTS) ifButton("dream_armour:bank_layer", sub = slot)
         // Back down and through the crack; he takes the chest ("Talk about the Armament").
