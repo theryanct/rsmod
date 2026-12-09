@@ -311,7 +311,7 @@ class AnotherSliceOfHamPlaythroughTest {
         val TOWER_WEST = CoordGrid(2440, 5417, 2)
         val SWAMP_SERGEANT = CoordGrid(3171, 3170, 0)
         val DARK_HOLE = CoordGrid(3169, 3172, 0)
-        val CAVE_SERGEANT = CoordGrid(3170, 9566, 0)
+        val CAVE_SERGEANT = CoordGrid(3170, 9571, 0)
         val SWAMP_LADDER = CoordGrid(3171, 9568, 0)
         val MARKED_CRATE = CoordGrid(2408, 5538, 0)
         /** Quest Helper's lure tile, in front of the end guard. */
