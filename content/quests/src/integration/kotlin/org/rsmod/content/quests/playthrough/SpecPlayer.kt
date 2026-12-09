@@ -90,7 +90,9 @@ internal object SpecPlayer {
             val (from, edge) = pe
             val label = edge.label(from)
             val first = builder.steps.size + 1
-            for (obj in SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns).distinct()) {
+            // The item a use-interact uses is needed too (sourced, else a logged grant).
+            val used = (edge.trigger as? SpecPlan.Trigger.Interact)?.use.orEmpty().take(1)
+            for (obj in (SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns) + used).distinct()) {
                 addSource(builder, spec, obj, label, edge.trigger.desc, rows)
             }
             val driverKey = HookDrivers.keyOf(edge)
