@@ -58,6 +58,7 @@ class FremennikDiaryHardTest {
     @Test
     fun GameTestState.`21 teleport to trollheim`() = task(MagicUtilityScript::class) {
         setLevel("magic", 61)
+        setVarp("eadgar_quest", 110) // Trollheim Teleport needs Eadgar's Ruse (unlock gates)
         give("lawrune", 2)
         give("firerune", 2)
         ifButton("magic_spellbook:trollheim_teleport")
