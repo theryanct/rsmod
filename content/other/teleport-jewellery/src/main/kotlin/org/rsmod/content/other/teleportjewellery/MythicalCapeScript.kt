@@ -60,6 +60,7 @@ constructor(private val objTypes: ObjTypeList, private val locTypes: LocTypeList
     }
 
     private suspend fun ProtectedAccess.teleport(fromItem: Boolean) {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         if (fromItem && TeleportJewelleryScript.wildernessLevel(player.coords) > MAX_WILDERNESS) {
             mes("You can't use this teleport after level $MAX_WILDERNESS Wilderness.")
             return

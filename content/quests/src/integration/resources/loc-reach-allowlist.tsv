@@ -59,3 +59,4 @@ regicide_pitfall_side	2208,3203,0	Regicide: an Isafdar pit's side leaf hemmed in
 regicide_pitfall_side	2210,3203,0	Regicide: an Isafdar pit's side leaf hemmed in by forest; the pit (nine leaves, IsafdarObstacles) is jumped from its reachable leaves
 regicide_pitfall_side	3232,5955,0	Regicide: an Isafdar pit's side leaf hemmed in by forest; the pit (nine leaves, IsafdarObstacles) is jumped from its reachable leaves
 regicide_pitfall_side	3234,5955,0	Regicide: an Isafdar pit's side leaf hemmed in by forest; the pit (nine leaves, IsafdarObstacles) is jumped from its reachable leaves
+fever_multi_hole_2	1816,4832,0	Cabin Fever hull hole 2 (2x1, in the hull side): patched via ap triggers (onApLoc1/onApLocU + isWithinApRange 2) in CabinFeverHooks

@@ -73,6 +73,16 @@ def load_converter(root):
     trick tools/quests/test_transcript_clean.py uses). convert(wikitext) -> rows."""
     path = os.path.join(root, "tools", "quests", "transcript_to_dialogue.py")
     src = open(path, encoding="utf-8").read()
+    if "def to_rows(" in src:
+        # Converter refactored into functions (R1, b204): its fetch/write only run under __main__.
+        ns = {"__name__": "transcript_to_dialogue"}
+        exec(compile(src, path, "exec"), ns)
+
+        def convert(text):
+            return ns["to_rows"](text)
+
+        convert.ns = ns
+        return ns["clean"], convert
     helpers = src[src.index("def _floor") : src.index("rows = []")]
     loop = src[src.index("rows = []") : src.index("with open(out_path")]
     ns = {"re": re}

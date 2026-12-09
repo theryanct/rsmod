@@ -102,6 +102,41 @@ class PostQuestPassagesTest {
             }
         )
 
+    /** Wiki (Waterfall Dungeon): "it is not needed after the quest": no amulet, still let in. */
+    @Test
+    fun GameTestState.`waterfall dungeon door without the amulet after the quest`() =
+        runPlaythrough(
+            playthrough(WATERFALL_QUEST, WaterfallQuest::class) {
+                forceState(WaterfallQuest.COMPLETE)
+                locOp("waterfall_ledge_door", "Open", near = WATERFALL_LEDGE, expectDialogue = true)
+                expectNear(WATERFALL_DUNGEON, radius = 3, walkable = true)
+            }
+        )
+
+    /** Mid-quest with no amulet (worn or carried): the current washes you out to the riverbank. */
+    @Test
+    fun GameTestState.`waterfall dungeon door without the amulet mid-quest washes you out`() =
+        runPlaythrough(
+            playthrough(WATERFALL_QUEST, WaterfallQuest::class) {
+                forceState(WaterfallQuest.TOMB)
+                locOp("waterfall_ledge_door", "Open", near = WATERFALL_LEDGE, expectDialogue = true)
+                expectNear(WATERFALL_RIVERBANK, radius = 2)
+                expectState(WaterfallQuest.TOMB)
+            }
+        )
+
+    /** Mid-quest, the amulet only carried (Wiki: worn or carried) lets you in. */
+    @Test
+    fun GameTestState.`waterfall dungeon door with the amulet carried mid-quest`() =
+        runPlaythrough(
+            playthrough(WATERFALL_QUEST, WaterfallQuest::class) {
+                forceState(WaterfallQuest.TOMB)
+                give("glarials_amulet_waterfall_quest")
+                locOp("waterfall_ledge_door", "Open", near = WATERFALL_LEDGE, expectDialogue = true)
+                expectNear(WATERFALL_DUNGEON, radius = 3, walkable = true)
+            }
+        )
+
     private companion object {
         val SHED_DOOR = CoordGrid(3202, 3169, 0)
         val ZANARIS = CoordGrid(2452, 4473, 0)
@@ -116,5 +151,6 @@ class PostQuestPassagesTest {
         val UPASS_START = CoordGrid(2495, 9714, 0)
         val WATERFALL_LEDGE = CoordGrid(2511, 3463, 0)
         val WATERFALL_DUNGEON = CoordGrid(2575, 9860, 0)
+        val WATERFALL_RIVERBANK = CoordGrid(2527, 3413, 0)
     }
 }

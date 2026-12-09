@@ -14,10 +14,16 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.fairytale2.FairytaleII
+import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
+import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
+import org.rsmod.content.skills.construction.ClockmakersBench
 import org.rsmod.content.skills.construction.Construction
 import org.rsmod.content.skills.construction.PohFurniture
 import org.rsmod.content.skills.construction.PohHouse
@@ -265,6 +271,40 @@ class PohSuperiorGardenTest {
         }
 
     /**
+     * Ryan's P0 (2026-12-07 16:47, "clockmaking bench reach refused"): in a rotated workshop the
+     * built clockmaker's bench answers Craft from a couple of tiles off (the route walks up to it)
+     * instead of "I can't reach that!".
+     */
+    @Test
+    fun GameTestState.`a rotated workshop's clockmaking bench is reachable`() =
+        garden(room = "workshop", turns = 1) {
+            val centre = superior(3 to 3)
+            val space =
+                findNear(centre, "poh_workshop_2", 6)
+                    ?: error("no clockmaking space in the rotated workshop ${messages()}")
+            give(TOOLS + listOf("plank_oak" to 4))
+            standAt(space.coords)
+            openFurnitureMenu { op(5, space) }
+            resumeFurniture(1)
+            idle(4)
+            val bench =
+                findIn(space.coords, "poh_clockmaking_1")
+                    ?: findNear(space.coords, "poh_clockmaking_1", 3)
+                    ?: error("rotated room: crafting table 1 not built ${messages()}")
+            standAt(centre)
+            op(1, bench)
+            val seen = mutableListOf<String>()
+            repeat(12) {
+                idle(1)
+                seen += scope.client.filterIsInstance<MessageGame>().map { it.message }
+            }
+            check(seen.none { "reach" in it }) { "bench at ${bench.coords} refused: $seen" }
+            check(seen.any { "useful on this table" in it }) {
+                "no Craft answer from the bench at ${bench.coords} (player ${scope.player.coords}): $seen"
+            }
+        }
+
+    /**
      * Ryan's P2 (2026-12-06: RuneLite's teleport-menu / nexus-map plugins need the real interface):
      * a crystalline nexus's Teleport opens telenexus_teleport with the added teleports in the cache
      * slots, and the client's resume_pausebutton on a row (rows1) or an alternative's row (rows2)
@@ -443,6 +483,7 @@ class PohSuperiorGardenTest {
 
     @Test
     fun GameTestState.`spirit tree is built with farming 83 and travels`() = garden {
+        treeGnomeVillageDone()
         val farming = scope.player.statMap.getFineXP(stats.farming)
         buildRing(TIER_TREE, listOf("plantpot_spirit_tree_sapling" to 1))
         // Wiki "Spirit tree (Construction)": Farming xp as well.
@@ -460,6 +501,7 @@ class PohSuperiorGardenTest {
 
     @Test
     fun GameTestState.`fairy ring is built and its zanaris op travels`() = garden {
+        fairyRingPermission()
         buildRing(TIER_RING, listOf("bittercap_mushroom" to 10, "poh_fairy_enchantment" to 1))
         leaveAndEnter()
         wieldDramen()
@@ -472,6 +514,8 @@ class PohSuperiorGardenTest {
 
     @Test
     fun GameTestState.`spirit tree and fairy ring has both the tree and the ring`() = garden {
+        treeGnomeVillageDone()
+        fairyRingPermission()
         buildRing(
             TIER_COMBO,
             listOf(
@@ -535,6 +579,7 @@ class PohSuperiorGardenTest {
             PohFurniture::class,
             SpiritTrees::class,
             FairyRingScript::class,
+            ClockmakersBench::class,
         ) { deps ->
             val house = House(this, deps, mapLocs, real)
             house.setUp(room, turns, cancel)
@@ -694,6 +739,21 @@ class PohSuperiorGardenTest {
             p.setVarp(varps.sa_energy, 0)
         }
         p.runEnergy = 0
+    }
+
+    /** Tree Gnome Village complete: spirit trees only take you after it (OSRS Wiki). */
+    private fun House.treeGnomeVillageDone() {
+        scope.player.setQuestState(TREE_GNOME_VILLAGE, TREE_GNOME_VILLAGE.complete)
+    }
+
+    /**
+     * Fairytale II as far as the Fairy Godfather's permission (Wiki: the fairy rings need partial
+     * completion): its stage and `fairyring_permission`, as the quest's grant sets them.
+     */
+    private fun House.fairyRingPermission() {
+        scope.player.setQuestState(FAIRYTALE_II, FairytaleII.PERMISSION)
+        val permission = deps.varbits.getValue(PlaythroughNames.varbit("fairyring_permission"))
+        VarPlayerIntMapSetter.set(scope.player, permission, 1)
     }
 
     private fun House.wieldDramen() {

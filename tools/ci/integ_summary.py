@@ -67,6 +67,16 @@ def integration_sources():
     return files
 
 
+def rerun_command(bad):
+    """The focused-integ command (and its rsmod-build-scripts wrapper) for the failing classes."""
+    branch = os.environ.get("GITHUB_HEAD_REF") or os.environ.get("GITHUB_REF_NAME") or "<branch>"
+    modules = sorted({":" + r[0] + ":integration" for r in bad})
+    classes = sorted({r[1] for r in bad if r[1] and not r[1].endswith(".xml")})
+    pats = ",".join(f"*{c}*" for c in classes)
+    return (f"focused.sh {branch} {','.join(classes)}\n"
+            f"  gh workflow run focused-integ.yml --ref {branch} -f module='{' '.join(modules)}' -f tests='{pats}'")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     rows = results()
@@ -112,6 +122,9 @@ def main():
         "FAILING:",
     ]
     lines += [f"  {r[0]} {r[1]} > {r[2]} [{r[3]}] {r[5]}" for r in bad] or ["  (none)"]
+    if bad:
+        lines += ["", "RERUN JUST THE FAILURES (focused-integ; full suite once more on the final sha):"]
+        lines += ["  " + rerun_command(bad)]
     lines += ["", "QUESTS WITHOUT A TEST:"]
     lines += ["  " + ", ".join(c[0] for c in cov if c[1] == "no") or "  (none)"]
     summary = "\n".join(lines) + "\n"

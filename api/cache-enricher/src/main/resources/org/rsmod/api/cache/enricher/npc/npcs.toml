@@ -4397,6 +4397,9 @@ examine = 'A young assistant necromancer.'
 [[config]]
 npc = 'roving_mossgiant'
 examine = 'Bigger than your average moss giant.'
+attack_anim = 4658
+defend_anim = 4657
+death_anim = 4659
 
 [[config]]
 npc = 'roving_golrie'
@@ -10168,16 +10171,25 @@ defend_anim = 165
 npc = 'godwars_spiritual_bandos_ranger'
 examine = 'The spirit of a ranger, serving Bandos beyond death.'
 slayer_req = 63
+attack_anim = 6972
+defend_anim = 4322
+death_anim = 7031
 
 [[config]]
 npc = 'godwars_spiritual_bandos_warrior'
 examine = 'A true servant of Bandos.'
 slayer_req = 68
+attack_anim = 4320
+defend_anim = 4322
+death_anim = 7031
 
 [[config]]
 npc = 'godwars_spiritual_bandos_mage'
 examine = "One of Bandos's chosen."
 slayer_req = 83
+attack_anim = 6982
+defend_anim = 4322
+death_anim = 7031
 
 [[config]]
 npc = 'godwars_goblin1'
@@ -14653,16 +14665,25 @@ examine = 'Graceful, bird-like creature.'
 npc = 'godwars_spiritual_armadyl_warrior'
 examine = 'A servant of Armadyl.'
 slayer_req = 68
+attack_anim = 6975
+defend_anim = 6958
+death_anim = 6959
 
 [[config]]
 npc = 'godwars_spiritual_armadyl_ranger'
 examine = "Armadyl's favourite servant."
 slayer_req = 63
+attack_anim = 6955
+defend_anim = 6958
+death_anim = 6959
 
 [[config]]
 npc = 'godwars_spiritual_armadyl_mage'
 examine = 'A mage who serves Armadyl above all else - even death.'
 slayer_req = 83
+attack_anim = 6955
+defend_anim = 6958
+death_anim = 6959
 
 [[config]]
 npc = 'godwars_armadyl_male_armor01_blue'
@@ -15832,18 +15853,30 @@ examine = "A pirate-banker. You don't see one of those everyday!"
 [[config]]
 npc = 'dream_inadequacy'
 examine = 'Are you good enough to fight?'
+attack_anim = 6318
+defend_anim = 6324
+death_anim = 6322
 
 [[config]]
 npc = 'dream_everlasting'
 examine = 'Can you endure long enough?'
+attack_anim = 6345
+defend_anim = 6346
+death_anim = 6347
 
 [[config]]
 npc = 'dream_untouchable'
 examine = 'Can you bring yourself to hurt another?'
+attack_anim = 6329
+defend_anim = 6330
+death_anim = 6331
 
 [[config]]
 npc = 'dream_illusive'
 examine = "What if you don't know how to win?"
+attack_anim = 6342
+defend_anim = 6340
+death_anim = 6349
 
 [[config]]
 npc = 'dream_razorbeast'
@@ -27586,6 +27619,9 @@ examine = 'A terrifying statue.'
 [[config]]
 npc = 'lotr_terror_dog_large'
 examine = 'A terrifying dog beast.'
+death_anim = 5627
+attack_anim = 5625
+defend_anim = 5626
 slayer_req = 40
 
 [[config]]
@@ -27608,6 +27644,9 @@ slayer_req = 40
 [[config]]
 npc = 'lotr_tran_razorlor_mutant'
 examine = 'I preferred him when he was human.'
+death_anim = 5619
+attack_anim = 5617
+defend_anim = 5618
 slayer_req = 40
 
 [[config]]

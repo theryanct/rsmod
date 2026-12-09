@@ -54,6 +54,7 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
     }
 
     private fun Player.selectHomeTeleport() {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(this)) return
         if (isInCombat()) {
             mes("You can't use this teleport while you are in combat.")
             return

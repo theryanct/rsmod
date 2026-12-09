@@ -65,3 +65,8 @@
 65650	wint_tick
 65790	fossilquest_sail_tick
 65791	fossilquest_sail_end
+65793	skotizo_tick
+65794	wild_bear_traps_tick
+65795	wild_spider_web_timer
+65651	lotr_traps
+65660	lunar_town_entry

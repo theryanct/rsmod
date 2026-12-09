@@ -1,0 +1,27 @@
+# Transcript:Hazelmere (OSRS Wiki), Standard dialogue. The Path of Glouphrie isn't built.
+0	section	Before The Eyes of Glouphrie
+1	box	The mage starts to speak but all you hear is:
+1	line	Hazelmere	Blah. Blah, blah, blah, blah...blah!
+1	action	end
+0	section	After The Eyes of Glouphrie
+1	box	The mage starts to speak but all you hear is:
+1	line	Hazelmere	Blah. Blah, blah, blah, blah...blah!
+1	box	You feel very strange - as if Hazelmere has started poking around in your head.
+1	line	Hazelmere	Well, I never expected to be impressed by a human, but you have done a good deed for the gnomes - even if most gnomes won't recognise it.  You humans are not as stupid as I first thought...
+1	line	Player	Well, that's probably as close to a compliment I'm ever likely to get from you, so thanks!
+2	cond	If the player has a crystal saw seed:
+3	line	Hazelmere	So you want to know what your crystal seed does?
+3	line	Player	How did you.. ? Oh I forgot about this mind meld thing.
+3	line	Hazelmere	The seed is a piece of elven magic, all elven magic comes from the manipulation of seeds of crystal. The elves give it divine properties. Elves sing to their crystals and they form into the desired shape.
+3	line	Player	So how do I turn it into something useful?
+3	line	Hazelmere	Either talk to an elf or find some other way to sing the crystal. If this came from Oaknock, he must have found a way...
+3	line	Player	Thanks, I'll have a look round Oaknock's old workshop. I can have a chat with Brimstail while I'm at it! Thanks!
+3	action	end
+2	cond	If the player has a crystal saw:
+3	line	Hazelmere	So you want to know what your crystal saw does?
+3	line	Player	How did you.. ? Oh I forgot about this mind meld thing.
+3	line	Hazelmere	Well, I do remember seeing Oaknock using the saw. He said it allowed him to build devices more complicated that even he was capable of constructing. The device he built must have been very complicated indeed.
+3	line	Player	I'd say! Anyway, the saw looks like it could be pretty useful. Thanks.
+3	box	The saw will add three levels to your effective construction level when you are building something that requires a saw.
+3	action	end
+1	action	end

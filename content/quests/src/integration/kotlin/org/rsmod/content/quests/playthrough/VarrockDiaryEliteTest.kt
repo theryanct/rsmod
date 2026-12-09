@@ -85,6 +85,7 @@ class VarrockDiaryEliteTest {
     fun GameTestState.`40 the twentieth mahogany plank made in the lumber yard`() = task(ExtraUtilitySpells::class) {
         setLevel("magic", 86)
         setVarbit("spellbook", LUNAR)
+        setVarbit("dream_prog", 28) // the spell is a Dream Mentor reward (unlock gate)
         give("astralrune", 10)
         give("naturerune", 10)
         give("earthrune", 100)

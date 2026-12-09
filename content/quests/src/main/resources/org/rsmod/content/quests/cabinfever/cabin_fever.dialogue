@@ -1,0 +1,566 @@
+# Generated from the OSRS Wiki page "Transcript:Cabin Fever" by tools/quests/transcript_to_dialogue.py
+0	section	Starting the Quest
+1	line	Bill Teach	Mumblelandlubbermumblemumble...
+1	line	Player	Hello!
+1	line	Bill Teach	What right have ye to be so happy, landlubber?
+1	line	Player	Well it is quite a nice day.
+1	line	Bill Teach	Aye, that it is.
+1	line	Bill Teach	Will ye forgive an old sailor his temper [lad/lass/kid]? I'm in dire straits indeed.
+1	line	Player	What's the problem? I may be able to help.
+1	line	Bill Teach	I dunno, [lad/lass/kid], I need a pirate to help me with my problem, but none will sail with me.
+1	line	Bill Teach	Well, ye look like ye might have the right stuff, tell me would ye like te be a pirate?
+1	option	Yes, I've always wanted to be a pirate!
+2	line	Player	Yes, I've always wanted to be a pirate!
+2	cond	If the player does not have all quest requirements:
+3	line	Bill Teach	It takes more grit than most have te be a pirate, and I don't think ye've got what it takes [lad/lass/kid].
+3	box	You do not meet all of the requirements to start the Cabin Fever quest.
+3	action	end
+2	line	Bill Teach	Well [lad/lass/kid], I don't think ye could pirate yer way out of a chest full of piracy.
+2	line	Player	Awww...
+2	line	Bill Teach	But since nobody else will risk the trip ye'll do!
+2	line	Bill Teach	Well [lad/lass/kid], I be Bill Teach, the Captain of the Adventurous, one of the finest ships ever to sail these waters.
+2	line	Bill Teach	I'm in port doin' some legitimate tradin' before headin' back to Mos Le'Harmless.
+2	line	Player	Mos Le'Harmless? Where is that?
+2	line	Bill Teach	It's a pirate stronghold off the southern coast of Morytania. Been in existence for years it has and I reckon it's the best place for pirates to relax!
+2	line	Bill Teach	Well, one of the best... A lot be liking the Pandemonium these days, and Brimhaven does have that fancy Agility Arena...
+2	line	Player	Will it be OK for me to go there if I am not a pirate?
+2	line	Bill Teach	Of course [lad/lass/kid], once we make landfall ye'll have worked as a sailor on a pirate vessel, which is one of the easiest ways to become a true pirate.
+2	cond	If the player has completed The Pandemonium:
+3	line	Player	Worked as a sailor? Do I really need to do that? I've already got some sailing experience.
+3	line	Bill Teach	Of course ye do, [lad/lass/kid]! Plenty be claiming they've got what it takes to be a pirate, but I can't be takin' ye word 'till I see it for myself.
+3	action	continues
+2	line	Bill Teach	This brings me back to the reason I'm stuck here of course, and the reason I need your help.
+2	line	Bill Teach	Last night I got into a war o' words with another Cap'n, and he has vowed to sink my ship and put all of my crew to the sword.
+2	line	Player	How horrible! How did your crew react?
+2	line	Bill Teach	By desertin'.
+2	line	Player	All of them?
+2	line	Bill Teach	Every last one!
+2	line	Bill Teach	The second I leave port I'll come under attack. I think I'll be able te make it if I have another person helpin' out, but I wouldn't stand a chance by me self.
+2	line	Bill Teach	Ye said ye would help me out [lad/lass/kid], will ye stand by yer word?
+2	option	Yes, I am a man of my word.
+3	line	Player	Yes, I am a [man/woman] of my word.
+3	line	Bill Teach	Arr! Ye struck me as a [man/woman] of integrity!
+3	line	Bill Teach	My ship is the Adventurous, and she's at the east dock.
+3	line	Player	You won't...err...I mean ye'll not regret it Cap'n!
+3	line	Bill Teach	I'm sure I won't.
+3	action	end
+2	option	No, if it's so dangerous your crew left, count me out.
+3	line	Player	No, if it's so dangerous your crew left, count me out.
+3	line	Bill Teach	Well, that doesn't surprise me much.
+3	line	Bill Teach	On yer way [lad/lass/kid], leave me be.
+3	action	end
+1	option	No thanks, it sounds quite dangerous.
+2	line	Player	No thanks, it sounds quite dangerous.
+2	line	Bill Teach	Aye, that it be. Come back when yer liver ain't so lily-like, [lad/lass/kid].
+2	action	end
+0	section	Trying to board the Adventurous before starting the quest
+1	line	Player	I don't think that whoever owns this ship will be happy with me wandering all over it.
+1	action	end
+0	section	Speaking to Bill Teach again at the pub
+1	line	Bill Teach	Let me finish my drink, landlubber!
+1	line	Bill Teach	If ye ain't up te scratch as a pirate I may not get another one.
+1	line	Player	Aye aye Cap'n!
+1	line	Bill Teach	Just remember, [he/she]'s all ye could get, Bill, and maybe ye'll get through it...
+1	action	end
+0	section	Speaking to Bill Teach on the ship
+1	line	Bill Teach	Ye came!
+1	line	Player	You seem rather surprised.
+1	line	Bill Teach	Well, I had the feelin' ye might have run off when ye realised how much of a task ye had ahead of ye.
+1	line	Player	Don't ye worry about me, Cap'n! I'm the scurviest, throat-cuttinest pirate to ever walk the mainplank! Arr!
+1	line	Bill Teach	Aye, I should have remembered ye was eager.
+1	line	Bill Teach	Ye all ready to go [lad/lass]?
+1	option	Let's go Cap'n!
+2	line	Player	Let's go Cap'n!
+2	action	end
+1	option	Can I just go grab something?
+2	line	Player	Can I just go grab something?
+2	line	Bill Teach	Aye [lad/lass], take yer time, I'm not goin' anywhere without ye.
+2	action	end
+0	section	Talking to Bill Teach again before setting sail
+1	line	Bill Teach	Ye all ready to go lad?
+1	select	Select an Option
+1	option	Let's go Cap'n!
+2	action	above
+1	option	Can I just go grab something?
+2	action	above
+0	section	Cutscene on the ship
+1	line	Player	Well, it looks like they've found us Cap'n.
+1	line	Bill Teach	Ye don't say [lad/lass].
+1	line	Bill Teach	Well, without anyone else te help ye'll have te do some hard work if we don't want to end up walkin' home on the sea bed.
+1	line	Player	What will you be doing?
+1	line	Bill Teach	Well if their first shot hadn't taken out the cannon I'd be firing that at them.
+1	line	Bill Teach	Arr! They seek te hole the ship! Go and take care of their cannon.
+1	line	Player	How?
+1	line	Bill Teach	If ye grab some fuse from the gun locker, and a rope from the repair locker, then ye can use the rope on the sails to swing over and deal with their cannon.
+1	line	Bill Teach	Just take the fuse, use it on the barrel of gunpowder next to the cannon, and then light it with something.
+1	line	Bill Teach	A lantern, a tinderbox, it doesn't matter.
+1	line	Bill Teach	End of problem.
+1	line	Player	How do I get back?
+1	line	Bill Teach	They have masts as well don't they?
+1	line	Bill Teach	Just do the same trick using some rope on their sails and swing over.
+1	line	Player	Arr! I'll hop to it Cap'n!
+1	line	Bill Teach	Stop doin' that!
+1	line	Bill Teach	Ye ain't a pirate yet by a long shot!
+1	line	Bill Teach	I'll be on deck if ye need me.
+1	line	Player	Now to take care of that cannon!
+1	action	end
+0	section	Teleporting out of the ship battle
+1	box	It will probably not take Bill long to notice you have left the battle.
+1	box	He will no doubt return to Phasmatys and wait for you to come back.
+0	section	Dealing with the cannon
+0	section	Trying to fill the ship hull before taking out the cannon
+1	box	Urgent as this looks, if I haven't taken out that cannon they will just hole the ship again.
+1	action	end
+0	section	Talking to Bill Teach on the deck
+1	line	Player	Just to clear everything up, what is it you want me to do?
+1	line	Bill Teach	Well, ye'll need to silence their cannon before it sinks us. Before ye do that though, ye'll need to swing over to their ship.
+1	select	Select an Option
+1	option	How do I make a rope swing?
+2	line	Player	How do I make a rope swing?
+2	line	Bill Teach	Yer not much of a pirate are ye lad?
+2	line	Bill Teach	Ye climb up the mast and use a rope on the sails up there.
+2	line	Bill Teach	Then ye climb down and ye swing on the rope.
+2	line	Bill Teach	If I have te explain how ye do THAT then I might as well just send out some biscuit weevles to do the job instead.
+2	line	Player	Aye aye Cap'n! One rope swing coming right up!
+2	line	Bill Teach	Egad...
+2	action	end
+1	option	How can I blow up their cannon?
+2	line	Player	How can I blow up their cannon?
+2	line	Bill Teach	Well, ye'll need some fuse from the cannon locker below decks.
+2	line	Bill Teach	Swing over to the enemy ship and put the fuse in the barrel of gunpowder they'll have next to the cannon to speed up their firin'.
+2	line	Bill Teach	Then, use something on the fuse te get it lit. A tinderbox, candle or any sort of flame will do.
+2	line	Bill Teach	After that ye just step back and let it burn by its self.
+2	line	Player	Arr! I'll blow that cannon sky high, sez I!
+2	line	Bill Teach	Give me strength...
+2	action	end
+0	section	Choosing the Return-Home option
+1	line	Player	Err, Cap'n, can we go back to port?
+1	line	Bill Teach	Go back?
+1	line	Bill Teach	Got a little scared now have we?
+1	line	Player	It's not that, I just need to grab something from the bank, that's all...
+1	line	Bill Teach	A likely story.
+1	line	Bill Teach	Are ye sure ye can't get by without it?
+1	select	Select an Option
+1	option	No, I need to go back now.
+2	line	Player	No, I need to go back now.
+2	line	Bill Teach	I thought as much.
+2	action	(The screen fades to black. The player returns to Port Phasmatys.)
+2	box	You return to port.
+2	action	end
+1	option	I'll try...
+2	line	Player	I'll try...
+2	line	Bill Teach	That's the spirit!
+2	action	end
+0	section	Talking to Bill Teach in the pub after running away
+1	line	Bill Teach	Well, as much as this is an interestin' break, why don't ye head back to the ship and we'll see if we can beat them this time?
+1	line	Bill Teach	Stop sayin' that!
+1	action	end
+0	section	Talking to Bill Teach on the Adventurous after running away
+1	line	Bill Teach	All right, lad let's try this again. This time, try not te run away!
+1	line	Bill Teach	Ye all ready to go lad?
+1	select	Select an Option
+1	option	Let's go Cap'n!
+2	action	above
+1	option	Can I just go grab something?
+2	action	above
+0	section	The enemy reappears
+1	line	Bill Teach	One look at the enemy and ye run away.
+1	line	Bill Teach	Get over there and take out their cannon before I throw ye there me self.
+1	action	end
+0	section	Talking to enemy pirates
+0	section	Pirate 1
+1	line	Pirate	Kill the squid-lovin' dog!
+1	action	end
+0	section	Pirate 2
+1	line	Pirate	I'll have ye guts fer garters!
+1	action	end
+0	section	Pirate 3
+1	line	Pirate	Kill the landlubber!
+1	action	end
+0	section	Pirate 4
+1	line	Pirate	Get off my ship!
+1	action	end
+0	section	Pirate 5
+1	line	Pirate	Te Davy-Jones locker with ye!
+1	action	end
+0	section	Pirate 6
+1	line	Pirate	Fancy a crumpet?
+1	line	Player	What?
+1	line	Pirate	Sorry, I mean...
+1	line	Pirate	Arr! Run him through sez I!
+1	action	end
+0	section	Pirate 7
+1	line	Pirate	I'm gonna kill ye!
+1	action	end
+0	section	Pirate 8
+1	line	Pirate	Prepare te die!
+1	action	end
+0	section	Trying to plunder the chest or ransack the barrel before dealing with the cannon
+1	box	I don't have time to search that.
+1	action	end
+0	section	Using a rope swing
+1	box	The rope falls off the mast! Clearly your knots are sub-sailor standard.
+1	action	end
+0	section	Falling on a rope swing
+1	box	You fall in the water with a splash!
+1	box	You have to swim across; which puts a considerable drain on your energy.
+1	action	end
+0	section	Using fuse on the barrel
+1	box	You attach the fuse to the barrel.
+1	action	end
+0	section	Attempting to light the barrel instead of the fuse
+1	box	You are a little too close. Try lighting the end of the fuse.
+1	action	end
+0	section	Failing to light the fuse
+1	box	The fuse refuses to light. Try again.
+1	action	end
+0	section	Attempting to light the fuse using a Bullseye lantern
+1	box	You cannot get the flame close enough to the fuse to use that to light it.
+1	action	end
+0	section	The fuse is lit!
+1	box	You light the fuse...
+1	box	...and destroy the barrel and the cannon.
+1	action	(The barrel blows up, taking out the cannon in the process.)
+1	action	end
+0	section	Sort out the leaks
+1	line	Player	Arr! I've blown their cannon to smithereens Cap'n!
+1	line	Bill Teach	Yer not a pirate yet [lad/lass], so stop talkin' like that!
+1	line	Bill Teach	Well, ye've sorted out their cannon, but we're takin' on water.
+1	line	Bill Teach	Go below deck and sort out the leaks.
+1	line	Player	Will smearing swamp paste on the holes do?
+1	line	Bill Teach	No [lad/lass], these holes were made by cannon fire.
+1	line	Bill Teach	Ye'll need to get some planks from the repair locker and tack them in place. Then ye smear swamp paste over the planks to seal the hole.
+1	line	Player	Arr! I'll have this ship ship-shape in no time! Arr!
+1	line	Bill Teach	Wait 'till we make landfall before ye start actin' like a pirate!
+1	action	end
+0	section	Talking to Bill Teach again before patching the leaks
+1	line	Player	Errr...I may well have been caught up in the whole 'pirate' thing, and I can't seem to remember what I need to do now...
+1	line	Bill Teach	Zounds...
+1	line	Bill Teach	Pay attention!
+1	line	Bill Teach	Ye'll need to get some planks from the repair locker and tack them in place. Then ye smear swamp paste over the planks to seal the hole.
+1	line	Player	Arr! I be rememberin' now Cap'n!
+1	line	Bill Teach	This is what I get when I ask random strangers for help...
+1	action	end
+0	section	Asking to return to port
+1	action	above
+0	section	Returning to battle after dealing with the cannon
+1	line	Bill Teach	Looks like they haven't been back to port to get that cannon fixed, which is lucky.
+1	line	Bill Teach	Get below and fix the holes in the hull pronto, or we'll sink before they have a chance te kill us!
+1	action	end
+0	section	Trying to patch a hole without planks
+1	box	You need 2 repair planks to repair this hole.
+1	action	end
+0	section	Trying to patch a hole without tacks
+1	box	You need 10 tacks to repair this hole.
+1	action	end
+0	section	Trying to repair a hole without a hammer
+1	box	You need a Hammer to repair this hole.
+1	action	end
+0	section	Planking up a hole
+1	box	You nail the Planks over the the hole!
+1	action	end
+0	section	Trying to waterproof a hole without swamp paste
+1	box	You need Swamp Paste to waterproof this hole.
+1	action	end
+0	section	Patching up a hole
+1	box	You smear the Swamp Paste over the hole!
+1	action	end
+0	section	After all the holes have been fixed
+1	line	Player	The holes be plugged Cap'n!
+1	line	Bill Teach	Nailed shut and waterproofed?
+1	line	Player	Aye!
+1	line	Bill Teach	Good work [lad/lass].
+1	line	Bill Teach	Why not pay them a visit and go plunder their hold?
+1	line	Player	Arr! I'll plunder their booty and no mistake!
+1	line	Bill Teach	Gadzooks...
+1	line	Bill Teach	Come back here and drop it in the chest in the hold.
+1	line	Player	Aye aye Cap'n! One plunderin' comin' right up!
+1	line	Bill Teach	I've been a pirate all me life and I've never heard anyone keep harpin' on like that!
+1	line	Bill Teach	Stop it!
+1	action	end
+0	section	Time to plunder
+0	section	Talking to Bill Teach before plundering
+1	line	Player	So...how many loads of plunder did you want me to get?
+1	line	Bill Teach	Ten! Can't ye count that high?
+1	line	Player	Of course I can!
+1	line	Player	What happens if I take all the plunder I find and there is less than ten loads?
+1	line	Bill Teach	Then ye wait for the pirates to stash some more in the hold. Since they are under attack they'll be dumpin' their gold and stuff in there every chance they get.
+1	line	Bill Teach	Just give it a minute and head back!
+1	line	Player	Arr! I'll keep plunderin' till the hold be full of booty!
+1	line	Bill Teach	Yer not making any friends here [lad/lass], just go and do it.
+1	action	end
+0	section	Asking to return to port
+1	action	above
+0	section	Returning to plunder from the port
+1	line	Bill Teach	When yer quite done runnin' away lad ye've got a load of plunder to be grabbin'!
+1	action	end
+0	section	Plundering the chest
+1	cond	If the player has recently plundered the chest:
+2	box	This chest has been recently plundered.
+2	action	end
+1	box	You find some plunder!
+1	action	(The player finds 3 loads of plunder.)
+1	action	end
+0	section	Looting the crate
+1	cond	If the player has recently looted the crate:
+2	box	This crate has been recently looted.
+2	action	end
+1	box	You find some plunder!
+1	action	(The player finds two loads of plunder.)
+1	action	end
+0	section	Ransacking the barrel
+1	cond	If the player has recently ransacked the barrel:
+2	box	This barrel has been recently ransacked.
+2	action	end
+1	box	You find some plunder!
+1	action	(The player finds one load of plunder.)
+1	action	end
+0	section	Storing the loot in the storage
+1	cond	If the player has no plunder to store
+2	box	You have plunder to deposit.
+2	action	end
+1	box	You deposit [X] loads of plunder in the chest.
+1	action	end
+0	section	Filling up the storage
+1	box	You deposit as much plunder as you can.
+1	action	end
+0	section	Counting the plunder in the storage
+1	cond	If the storage is filled with 10 plunder
+2	box	This chest is full of plunder.
+2	action	end
+1	box	This chest has [X] loads of plunder inside.
+1	action	end
+0	section	Attempting to plunder more after filling up the storage
+1	box	I seem to have taken all the plunder.
+1	action	end
+0	section	Fixing up the cannon
+1	line	Bill Teach	I warn ye, [lad/lass], if the first word out of yer mouth is 'Arr' I'll be wearing yer spleen as a novelty hat before ye reach the second 'r'!
+1	line	Player	Ahoy shipmate!
+1	line	Bill Teach	I should have seen that comin'
+1	line	Player	Cap'n! I've put ten loads of plunder in the chest, in the hold!
+1	cond	If the player has extra plunder on them:
+2	line	Player	I even had some left over!
+2	line	Bill Teach	Let me see that.
+2	line	Player	Can I have those back?
+2	line	Bill Teach	Have what back?
+2	line	Player	Nothing...
+1	line	Player	Are we all done now?
+1	line	Bill Teach	Not yet! Let's give em a blast with the cannon before we leave!
+1	line	Player	How, the cannon is broken.
+1	line	Bill Teach	Alright [lad/lass], try and stay with me on this one.
+1	line	Bill Teach	See, there is a secret technique for making things that be broken right again.
+1	line	Bill Teach	We call this magical process...repairin'.
+1	line	Player	I know what repairing is!
+1	line	Player	How do I repair the cannon?
+1	line	Bill Teach	Ye need to remove the old barrel, then replace it with a new one from the gun locker downstairs.
+1	line	Player	And then what?
+1	line	Bill Teach	I don't want to overload ye with too many details right now. Come tell me when the cannon is ready again.
+1	action	end
+0	section	Talking to Bill Teach before fixing the cannon
+1	line	Player	What was I doing again?
+1	line	Bill Teach	If ye know what is good for ye, yer off to fix the cannon!
+1	line	Player	How was I going to do that again?
+1	line	Bill Teach	By replacing the broken barrel with a new one! Hop to it [lad/lass], the salt air is clearly eatin' into yer brains!
+1	action	end
+0	section	Returning to fix the cannon from the port
+1	line	Bill Teach	Have ye sorted out the cannon yet?
+1	line	Player	Not yet.
+1	line	Bill Teach	Then hop to it lad!
+1	action	end
+0	section	Taking a new barrel from the gun locker
+1	box	You take a cannon barrel.
+1	action	end
+0	section	Attempting to take other items from the gun locker
+1	box	You don't need [a Ramrod/a cannon ball/a canister/any Fuse] right now.
+1	action	end
+0	section	Using a new barrel on the cannon
+1	box	You attach the new barrel to the cannon.
+1	action	end
+0	section	Talking to Bill Teach after replacing the barrel
+1	line	Player	Cap'n I...
+1	line	Bill Teach	Have ye fixed the cannon yet, yes or no.
+1	line	Player	Yes.
+1	line	Bill Teach	Ye did? Great!
+1	line	Bill Teach	Now ye can give those pirates a good shot across their bows.
+1	line	Bill Teach	Ye'll need to load the cannon, and if ye get it wrong the barrel will blow, and ye'll need to start again.
+1	line	Bill Teach	First, ye take some powder from the powder keg.
+1	line	Bill Teach	Then ye use a ramrod from the gun locker on the powder to tamp the charge.
+1	line	Bill Teach	Then ye use a canister round on the cannon.
+1	line	Bill Teach	Finally ye use some fuse on the cannon, and light it like ye did the fuse on the barrel earlier.
+1	line	Bill Teach	Then, ye'll need to use the ramrod on the cannon to clean it out for the next shot.
+1	line	Bill Teach	Ye got all that?
+1	line	Player	Yes, but if I forget I'll come and ask you.
+1	line	Bill Teach	And te think this was all I could get te help...
+1	action	end
+0	section	Talking to Bill Teach again before firing the cannon
+1	line	Bill Teach	I can guess from the lack of an explosion that ye haven't fired the cannon yet, correct?
+1	line	Player	Well, not as such no.
+1	line	Bill Teach	And I'll bet ye want a quick recap of how to do it, correct?
+1	line	Player	That would help to be honest.
+1	line	Bill Teach	Ye'll need to load the cannon, and if ye get it wrong the barrel will blow, and ye'll need to start again.
+1	line	Bill Teach	First, ye take some powder from the powder keg.
+1	line	Bill Teach	Then ye use a ramrod from the gun locker on the powder to tamp the charge.
+1	line	Bill Teach	Then ye use a canister round on the cannon.
+1	line	Bill Teach	Finally ye use some fuse on the cannon, and light it like ye did the fuse on the barrel earlier.
+1	line	Bill Teach	Then, ye'll need to use the ramrod on the cannon to clean it out for the next shot.
+1	line	Bill Teach	Ye got all that this time?
+1	line	Player	Aye Cap'n!
+1	line	Bill Teach	Yer still not a pirate, so cut that out!
+1	action	end
+0	section	Returning to fire the cannon from the port
+1	line	Bill Teach	We were on the home stretch lad why did we turn back?
+1	line	Bill Teach	Never mind, just go shoot the pirates and let's press on.
+1	action	end
+0	section	Using the cannon in the correct order
+1	box	You pour the powder into the cannon.
+1	box	You shove the Ramrod into the cannon barrel.
+1	box	You roll the canister round into the cannon.
+1	box	You ready the cannon for firing.
+1	action	end
+0	section	Taking powder from the barrel
+1	box	You take some gunpowder
+1	action	end
+0	section	Blowing up the cannon
+1	box	The cannon blows up!
+1	action	(The player takes 5 damage and the barrel is destroyed.)
+1	action	end
+0	section	Inspecting the cannon
+1	box	You inspect the cannon...
+2	cond	The cannon has not been cleaned out after firing:
+3	box	The cannon has been fired, but not cleaned with a Ramrod.
+2	cond	The cannon has powder in it:
+3	box	The cannon has had powder added.
+3	cond	The powder has not been packed down:
+4	box	... but the powder had not been tamped down with a Ramrod
+2	cond	The cannon has been loaded with a canister or cannonball:
+3	box	The cannon has been loaded with ammunition.
+2	cond	The cannon was loaded properly:
+3	box	Overall everything seems fine.
+2	cond	The cannon was loaded improperly:
+3	box	Something seems wrong, you should clean it out and start from the beginning.
+0	section	Attempting to load a steel cannonball into the cannon
+1	box	This cannonball is far too big.
+0	section	Cleaning the cannon
+1	box	You clean out the cannon.
+1	action	(The cannon is emptied.)
+1	action	end
+0	section	Firing the cannon
+1	box	You fire the cannon at the crew!
+1	cond	If the player hits the enemy:
+2	box	You hit them!
+2	action	(The enemy takes 52 damage and dies.)
+2	action	end
+1	cond	If the player misses the enemy:
+2	box	You missed!
+2	box	Try waiting for there to be pirates in front of the cannon next time you fire!
+2	action	end
+0	section	Firing the cannon without adding powder or ammunition
+1	box	There is no powder in this cannon, you will need to start again.
+1	action	(The cannon is emptied.)
+1	action	end
+0	section	Firing the cannon without adding ammunition
+1	box	Looks like you forgot to load it, you will need to start again.
+1	action	(The cannon is emptied.)
+1	action	end
+0	section	Sinking the enemy ship
+1	line	Player	Well, that seems to have showed them Cap'n!
+1	line	Bill Teach	Great! This ordeal will soon be over!
+1	line	Player	Aye Cap'n, we'll beat these pirates yet!
+1	line	Bill Teach	Pirates?
+1	line	Bill Teach	Yes, that ordeal too!
+1	line	Bill Teach	Now [lad/lass], we'll send them to the bottom of the sea.
+1	line	Player	How?
+1	line	Bill Teach	Well, ye'll shoot holes in their hull with the cannon.
+1	line	Bill Teach	Essentially ye do what ye just did, but use a cannonball from the gun locker in the hold instead of the canister rounds.
+1	line	Player	Arr! I'll sink them scurvy dogs!
+1	line	Bill Teach	Again with the 'Arr!'...
+1	line	Bill Teach	Give it three tries and see if they sink, that many holes should do it.
+1	action	end
+0	section	Talking to Bill Teach before sinking the enemy ship
+1	line	Player	Cap'n, I know I need to load and fire the cannon at the enemy ship...
+1	line	Bill Teach	Aye [lad/lass]?
+1	line	Player	and I know I do this by adding powder to the cannon, tamping the charge with a ramrod, adding a cannonball, adding some fuse and then lighting it...
+1	line	Bill Teach	Aye [lad/lass]?
+1	line	Player	And I also remembered your warning about cleaning the barrel after every shot to avoid the cannon exploding...
+1	line	Bill Teach	Aye [lad/lass]?
+1	line	Player	But I've forgotten how many times I'm supposed to shoot the enemy ship...
+1	line	Bill Teach	Three! Three times [lad/lass]! Three! One more than two, one less than four! Got it!
+1	line	Player	There is no need to shout...
+1	action	end
+0	section	Returning to sinking from the port
+1	line	Bill Teach	Were almost there! Just hole their hull and we'll be able to make it past. Get to it!
+1	action	end
+0	section	Fire at will!
+1	box	You shoot the cannon ball at the enemy ship!
+1	cond	If the player hits their shot:
+2	box	You put a hole in the hull!
+2	action	end
+1	cond	If the player misses their shot:
+2	box	You fail to damage the hull.
+2	action	end
+0	section	Shooting at the hull again
+1	box	You shoot the cannon ball at the enemy ship!
+1	box	You put another hole in the hull!
+1	action	end
+0	section	After the third and final hit
+1	action	(End-game cutscene begins.)
+0	section	End of quest cutscene
+1	line	Bill Teach	Ye've done it [lad/lass]! They're sunk now!
+1	line	Bill Teach	Let's head to the island!
+1	line	Mama	Bill? You look like you've been to Davey Jones' locker and back.
+1	line	Bill Teach	Oh, Miss La'Fiette, if only I were that lucky.
+1	line	Bill Teach	My crew deserted and I was stuck with an adventurer mannin' me ship.
+1	line	Bill Teach	[He/She] was as piratical as a bunch of Dwellberries...
+1	line	Player	I am still here you know...
+1	line	Bill Teach	Aye [lad/lass], I remember.
+1	line	Mama	I'll leave you two alone.
+1	line	Bill Teach	All right...
+1	line	Bill Teach	Ok {player}, yer now a pirate, but...
+1	line	Player	Arr!
+1	line	Bill Teach	BUT ye can't just go around talking like some pirate in a fancy play.
+1	line	Bill Teach	No self-respectin' pirate says 'Arr' that much!
+1	line	Bill Teach	Well, except for Fancy Dan, but that be another story.
+1	line	Bill Teach	Here, have this book. It'll learn ye how to be a pirate.
+1	line	Bill Teach	Or at least learn ye te talk proper like one.
+1	line	Player	So all I have to do is read this book and I'm a pirate?
+1	line	Bill Teach	Aye...that be all ye need te do.
+1	line	Bill Teach	Ye'll need that book if ye want te trade with some of the pirates round here.
+1	line	Bill Teach	Outsiders tend not te understand them if ye catch me drift.
+1	line	Bill Teach	Anyway, I'd have been shark bait without ye.
+1	line	Bill Teach	If ye get a moment come see me fer yer share of the loot.
+1	line	Bill Teach	I'm sure as soon as ye stop yellin' 'Arr!' ye'll make a great pirate.
+1	line	Bill Teach	Thanks {player}. If ye need a lift back, just come see me.
+1	action	end
+0	section	Claiming the loot from Bill Teach after the quest
+1	line	Player	Can I have that gold now?
+1	line	Bill Teach	Sure ye can. Here.
+1	action	(The player is awarded 10,000 coins.)
+1	action	end
+# Transcript:Bill Teach (Wiki), after Cabin Fever: the lift and the inn line.
+0	section	Talking to Bill Teach on the Adventurous after the quest
+1	line	Bill Teach	I suppose ye'll be wantin' a lift while yer here, right [lad/lass/kid]?
+1	select	Select an Option
+1	option	Cap'n, I lost that book you gave me.
+2	line	Player	Cap'n, I lost that book you gave me.
+2	line	Bill Teach	Ye'll notice I'm not fallin' to the floor in shock right now. Look, if I gives ye another copy will ye keep a better eye on it?
+2	line	Player	Aye Cap'n!
+2	line	Bill Teach	Then here, have this other copy I dug up.
+2	action	(The player receives a Book o' Piracy.)
+2	action	end
+1	option	Yes Cap'n, I'd like a lift.
+2	line	Player	Yes Cap'n, I'd like a lift. If you aren't busy.
+2	cond	If the player is at Port Phasmatys:
+3	line	Bill Teach	No, I should be gettin' back anyway. Come on [lad/lass/kid], let's be off.
+3	action	(The player is transported to Mos Le'Harmless.)
+3	action	end
+2	cond	If the player is at Mos Le'Harmless:
+3	line	Bill Teach	Nothin' I won't put on hold. Come on [lad/lass/kid], let's be off.
+3	action	(The player is transported to Port Phasmatys.)
+3	action	end
+1	option	No thanks, Cap'n.
+2	line	Player	No thanks, Cap'n.
+2	line	Bill Teach	Well, come see me if ye ever do.
+2	action	end
+0	section	Talking to Bill Teach in The Green Ghost after the quest
+1	line	Bill Teach	If yer after a lift go to the ship and I'll take ye where ye want to go.
+1	action	end

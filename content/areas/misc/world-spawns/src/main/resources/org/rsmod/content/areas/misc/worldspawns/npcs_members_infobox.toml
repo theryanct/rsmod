@@ -3652,6 +3652,11 @@ coords = '0_32_61_37_11'
 npc = 'lunar_pirate_cabin_boy'
 coords = '0_32_61_39_20'
 
+# Cabin boy (the Lady Zay galleon's top deck: Quest Helper talkToCabinBoy 2225,3789,3)
+[[spawn]]
+npc = 'lunar_pirate_cabin_boy'
+coords = '3_34_59_49_13'
+
 # Sirsal Banker
 [[spawn]]
 npc = 'lunar_moonclan_monk_man'
@@ -10504,7 +10509,7 @@ coords = '0_54_50_60_10'
 # Gabriela
 [[spawn]]
 npc = 'burgh_bed_man_wife'
-coords = '0_54_50_60_10'
+coords = '0_54_50_61_10'
 
 # Dampe
 [[spawn]]
@@ -11311,10 +11316,20 @@ coords = '0_57_54_27_13'
 npc = 'makinghistory_melina_multi'
 coords = '0_57_54_27_25'
 
-# Bill Teach
+# Bill Teach (the inn: Quest Helper talkToBill FEVER_TEACH 3678,3494; the ship's multinpc is spawned by CabinFeverHooks)
 [[spawn]]
-npc = 'fever_port_ship_teach'
+npc = 'fever_teach'
 coords = '0_57_54_29_39'
+
+# Bill Teach (Mos Le'Harmless, The Other Inn: Wiki 'Bill returns to the inn during Cabin Fever'; map 3662-3674 x 2976-2985)
+[[spawn]]
+npc = 'fever_harmless_teach'
+coords = '0_57_46_20_37'
+
+# Bill Teach (the Adventurous at Mos Le'Harmless' east pier: Wiki; the lift back, CabinFeverHooks)
+[[spawn]]
+npc = 'fever_harmless_port_ship_teach'
+coords = '1_57_46_28_6'
 
 # Ghost sailor
 [[spawn]]
