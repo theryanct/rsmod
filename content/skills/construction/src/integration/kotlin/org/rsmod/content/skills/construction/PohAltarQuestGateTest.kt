@@ -69,6 +69,8 @@ class PohAltarQuestGateTest {
                 player.setVarBit(quest, row.complete - 1)
                 println("DIAG ${row.name}: opIndex=$opIndex ops=${type.op.toList()} quest=${quest.internalName} base=${quest.baseVar.internalName} bits=${quest.lsb}..${quest.msb} set=${player.vars[quest]} player=${player.coords} altar=${altar.coords} book=${player.vars[varbits.spellbook]}")
                 op(opIndex, altar)
+                advance(ticks = 6)
+                println("DIAG ${row.name} packets: " + client.outgoingMessages.map { it::class.simpleName + (if (it is net.rsprot.protocol.game.outgoing.misc.player.MessageGame) "(" + it.message + ")" else "") })
                 println("DIAG ${row.name} after locked op: player=${player.coords} book=${player.vars[varbits.spellbook]} msgs=${client.mapOf(net.rsprot.protocol.game.outgoing.misc.player.MessageGame::message)}")
                 player.setVarBit(quest, row.complete)
                 op(opIndex, altar)
