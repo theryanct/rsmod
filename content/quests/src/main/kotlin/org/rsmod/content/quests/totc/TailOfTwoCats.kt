@@ -159,7 +159,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Starting out", hooks, speakers())
             }
             STARTED, HILD_TOLD -> runQuestSection(npc, dialogue, "Talking to Unferth again", SimpleQuestHooks(), speakers())
-            in AMULET_ENCHANTED..LINEAGE_TOLD ->
+            AMULET_ENCHANTED, BOB_FOUND, GERTRUDE_ASKED, RELDO_READ, RELDO_DONE, LINEAGE_TOLD ->
                 startDialogue(npc) {
                     // Authored lines (not Wiki): the transcript has nothing for Unferth while Bob's away.
                     chatNpc(sad, "Have you found Bob yet? I do miss him.")
@@ -240,8 +240,8 @@ constructor(
                 telejump(UNFERTH_DOOR)
             }
             // Between searches he says his "again" line (he lingers until his spawn times out).
-            in BOB_FOUND..RELDO_READ -> runQuestSection(npc, dialogue, "Talking to Bob again", SimpleQuestHooks(), speakers())
-            in CHORES..CURE_KNOWN -> runQuestSection(npc, dialogue, "Talking to Bob again (2)", SimpleQuestHooks(), speakers())
+            GERTRUDE_ASKED, RELDO_READ -> runQuestSection(npc, dialogue, "Talking to Bob again", SimpleQuestHooks(), speakers())
+            CHORES, CHORES_DONE, MEDICAL, CURE_KNOWN -> runQuestSection(npc, dialogue, "Talking to Bob again (2)", SimpleQuestHooks(), speakers())
             else -> Unit
         }
     }
@@ -254,9 +254,9 @@ constructor(
         val lines = if (player.isQuestComplete(DEATH_PLATEAU)) HILD_AFTER_DP else HILD_BEFORE_DP
         val pick = lines[random.of(0, lines.size - 1)]
         startDialogue(npc) {
-            chatPlayer(neutral, "Hi!")
+            chatPlayer(neutral, "Hi!") // Wiki: Transcript:Hild
             chatNpc(neutral, pick)
-            if (pick == "Welcome to Burthorpe!") chatPlayer(neutral, "Thanks!")
+            if (pick == "Welcome to Burthorpe!") chatPlayer(neutral, "Thanks!") // Wiki: Transcript:Hild
         }
     }
 
@@ -266,25 +266,25 @@ constructor(
         val self = this
         startDialogue(npc) {
             // Wiki: Transcript:Hild, "After completing A Tale of Two Cats and losing the Catspeak amulet (e)".
-            chatPlayer(neutral, "I've lost my enchanted Amulet of Catspeak.")
-            chatNpc(neutral, "This can be rectified, simply bring me another Amulet of Catspeak and five death runes and I will enchant it for you.")
+            chatPlayer(neutral, "I've lost my enchanted Amulet of Catspeak.") // Wiki: Transcript:Hild
+            chatNpc(neutral, "This can be rectified, simply bring me another Amulet of Catspeak and five death runes and I will enchant it for you.") // Wiki: Transcript:Hild
             when {
                 !runes -> {
-                    chatPlayer(neutral, "I don't have the five death runes on me.")
-                    chatNpc(neutral, "Come back to me when you have them.")
+                    chatPlayer(neutral, "I don't have the five death runes on me.") // Wiki: Transcript:Hild
+                    chatNpc(neutral, "Come back to me when you have them.") // Wiki: Transcript:Hild
                 }
                 !amulet -> {
-                    chatPlayer(neutral, "I have the runes but don't have the amulet on me.")
-                    chatNpc(neutral, "Bring me the amulet and I will enchant it for you.")
+                    chatPlayer(neutral, "I have the runes but don't have the amulet on me.") // Wiki: Transcript:Hild
+                    chatNpc(neutral, "Bring me the amulet and I will enchant it for you.") // Wiki: Transcript:Hild
                 }
                 else -> {
-                    chatPlayer(neutral, "I have the death runes with me now.")
-                    chatNpc(neutral, "Good. Give me the amulet so that I may perform the enchantment.")
+                    chatPlayer(neutral, "I have the death runes with me now.") // Wiki: Transcript:Hild
+                    chatNpc(neutral, "Good. Give me the amulet so that I may perform the enchantment.") // Wiki: Transcript:Hild
                     self.swapAmulet()
                     chatNpc(neutral, HILD_HOWTO_1)
                     chatNpc(neutral, HILD_HOWTO_2)
                     chatNpc(neutral, HILD_HOWTO_3)
-                    chatPlayer(neutral, "Thanks!")
+                    chatPlayer(neutral, "Thanks!") // Wiki: Transcript:Hild
                 }
             }
         }
