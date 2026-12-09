@@ -14,12 +14,12 @@ quest_points = 2
 scroll_obj = "dream_lantern"
 dialogue = "dream_mentor"
 qh = "dreammentor"
-hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after", "dream_vial", "dream_enter"]
+hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after", "dream_vial", "dream_enter", "dream_combat85"]
 
 [requirements]
 quests = ["Lunar Diplomacy", "The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village", "Jungle Potion", "Eadgar's Ruse", "Druidic Ritual", "Troll Stronghold", "Death Plateau"]  # Wiki Quest details
 skills = []  # Wiki Quest details
-# NOT BUILT (world): combat = 85
+# combat 85: hand-coded, predicate hook:dream_combat85 on the start rule.
 
 [items]
 food = ["shark", "cabbage", "potato", "onion"]  # the Quest Helper foods; the Wiki allows any edible food
@@ -32,9 +32,14 @@ npcs = ["dream_cyrisus_unconscious", "dream_cyrisus_barely_conscious", "dream_cy
 
 [[talk.rules]]
 start = true
-when = ["not_started"]  # Quick guide: talk to the fallen man to start.
+when = ["not_started", "hook:dream_combat85"]  # Quick guide: talk to the fallen man to start (Wiki: level 85 Combat).
 section = "Starting off"
 then = ["hook:dream_inspect"]
+
+[[talk.rules]]
+when = ["not_started"]
+authored = { mood = "neutral", text = "Ugh..." }  # Authored (not Wiki): below combat 85 he's too far gone to rouse.
+then = ["mes:You need a combat level of 85 to help this man."]  # Authored (not Wiki).
 
 [[talk.rules]]
 when = ["state=2"]  # Quest Helper 2: talk to the fallen man, then feed him (4).

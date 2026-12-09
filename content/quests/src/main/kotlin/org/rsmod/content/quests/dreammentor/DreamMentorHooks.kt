@@ -12,6 +12,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeld1
@@ -81,6 +82,8 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
             action(JACK_AFTER) { jackAfter() }
             action(VIAL) { npc -> giveVial(npc) }
             action(ENTER) { npc -> if (npc != null) enterDream(npc) }
+            // Wiki Quest details: "Level 85 Combat".
+            predicate(COMBAT_85) { PlayerSkillXP.calculateCombatLevel(it) >= 85 }
         }
 
     fun ScriptContext.bindScenes(quest: QuestDef) {
@@ -556,6 +559,7 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
         const val JACK_AFTER = "dream_jack_after"
         const val VIAL = "dream_vial"
         const val ENTER = "dream_enter"
+        const val COMBAT_85 = "dream_combat85"
         const val CYRISUS_KEY = "cyrisus"
         const val SPAWN_LIFETIME = 100_000 // ticks: he stays while the player is in the cave
         const val CONVERSATIONS = "Possible conversations"
