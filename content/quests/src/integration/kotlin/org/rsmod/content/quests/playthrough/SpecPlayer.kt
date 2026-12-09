@@ -86,9 +86,15 @@ internal object SpecPlayer {
         var nodes = section?.let { dialogue?.peek(it) } ?: return emptyList()
         val path = ArrayList<String>()
         fun direct(o: QuestDialogue.Node.Option) = o.children.filterIsInstance<QuestDialogue.Node.Action>().map { it.tag }
-        while (path.size < EXIT_MENUS) {
+        var depth = 0
+        while (path.size < EXIT_MENUS && depth++ < EXIT_MENUS * 2) {
             val opts = nodes.filterIsInstance<QuestDialogue.Node.Option>()
-            if (opts.isEmpty()) break
+            if (opts.isEmpty()) {
+                // A menu under a condition ("If the player has not yet given all the items:").
+                val cond = nodes.filterIsInstance<QuestDialogue.Node.Cond>().firstOrNull { c -> c.children.any { it is QuestDialogue.Node.Option } } ?: break
+                nodes = cond.children
+                continue
+            }
             val pick =
                 opts.firstOrNull { "end" in direct(it) }
                     ?: opts.firstOrNull { o -> direct(o).none { it.startsWith("previous") || it == "above" } && !o.label.trim().lowercase().let { it == "prev" || it == "previous" || it == "back" } }

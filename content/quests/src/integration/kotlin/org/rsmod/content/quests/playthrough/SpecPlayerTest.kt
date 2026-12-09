@@ -68,6 +68,8 @@ class SpecPlayerTest {
         val spec = QuestSpecs.load("lunar_diplomacy")
         val d = org.rsmod.content.quests.framework.QuestDialogue.load(org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy::class.java, spec.dialogue)
         assertEquals(listOf("Next", "Next", "Exit"), SpecPlayer.exitPath(d, "Talking to the Oneiromancer while holding the Lunar staff"))
+        // The hand-in talk's menu sits under a condition.
+        assertEquals(listOf("Next", "Next", "Exit"), SpecPlayer.exitPath(d, "Talking to Oneiromancer after obtaining some Lunar clothing"))
         assertEquals(emptyList<String>(), SpecPlayer.exitPath(d, "no such section"))
     }
 
