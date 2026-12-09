@@ -54,8 +54,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   catspeak worn; Hild (5 -> 10), who enchants the amulet for 5 death runes (-> 15).
  * - Finding Bob (15 -> 20, and again at 30 and 60). Scripted from the start (the simplify rule,
  *   agreed up front): the Wiki says he roams "up to 30,000 tiles"; here he waits at one of the
- *   Wiki's three common spots (Catherby archery shop, Draynor Manor's north fence, Varrock west
- *   anvil), chosen per player and per search from the account id, so no extra state is saved.
+ *   Wiki's three common spots, one per search: Catherby archery shop, then Draynor Manor's north
+ *   fence, then the Varrock west anvil (no extra state saved).
  *   The amulet (e)'s Open shows the cache's whisker compass: the whiskers turn the nose
  *   (`twocats_locator_direction`) and the eyes and mouth light when it points his way, or always
  *   once he's close (Hild's instructions).
@@ -103,7 +103,11 @@ constructor(
 
     private fun ProtectedAccess.setState(value: Int) {
         player.setQuestState(TOTC, value)
-        if (bobSearch(value) != null) spawnBob(player)
+        // A new search: he leaves the last spot (spawn() would return the live one there).
+        if (bobSearch(value) != null) {
+            spawns.despawn(player, BOB_KEY)
+            spawnBob(player)
+        }
     }
 
     /* The cat: following, or carried (Wiki: it jumps out for the dialogues). Hellcats work. */
@@ -607,7 +611,7 @@ constructor(
 
     private fun bobSpot(player: Player): CoordGrid? {
         val search = bobSearch(player.questState(TOTC)) ?: return null
-        return BOB_SPOTS[Math.floorMod(player.userId.toInt() + search, BOB_SPOTS.size)]
+        return BOB_SPOTS[search]
     }
 
     /* The whisker compass (bob_locator_amulet) */
