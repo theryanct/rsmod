@@ -65,7 +65,11 @@ internal object SpecPlan {
             }
         }
 
-    fun edges(spec: QuestSpec): List<Edge> {
+    /**
+     * [offers] (section, option) -> whether that transcript section can offer the option (null =
+     * no transcript: every option pairs with every rule that has a section).
+     */
+    fun edges(spec: QuestSpec, offers: ((String, String) -> Boolean)? = null): List<Edge> {
         val out = ArrayList<Edge>()
         fun targets(acts: List<String>): List<Pair<Int, String?>> =
             acts.flatMap { a ->
@@ -93,6 +97,7 @@ internal object SpecPlan {
                 // the option and the runner fails "never offered" if this rule's section doesn't.
                 if (rule.section != null) {
                     for ((label, acts) in options) {
+                        if (offers != null && !offers(rule.section!!, label)) continue
                         for ((to, hook) in targets(acts)) out += Edge(null, to, trig(rule, label), rule.whenAll, hook)
                     }
                 }

@@ -856,6 +856,18 @@ class PlaythroughRunner(
     }
 
     /** Strict mode: [coords]'s zones hold the real map before anything is spawned / placed there. */
+    /** Finds the nearest real [step].loc around the player, then runs the normal loc op / use step on it. */
+    private fun locNearPlayer(step: PlaythroughStep.LocNearPlayer) {
+        val here = player.coords
+        val found =
+            allLocsFor(step.loc, here, step.radius).firstOrNull()
+                ?: fail("${step.loc} is not within ${step.radius} tiles of the player at $here: give the spec interact a tile")
+        log("step $stepIndex SPECLOCATE", "${step.loc} at ${found.coords}")
+        val b = PlaythroughBuilder()
+        if (step.use != null) b.useOnLoc(step.use, step.loc, near = found.coords, radius = 1) else b.locOp(step.loc, step.op!!, near = found.coords, radius = 1)
+        for (s in b.steps) execute(s)
+    }
+
     /** Buy-1 clicks on the open shop's [step].obj slot; closes the shop after. */
     private fun buyFromShop(step: PlaythroughStep.BuyFromShop) {
         val type = objType(step.obj)
@@ -1382,6 +1394,7 @@ class PlaythroughRunner(
             is PlaythroughStep.Relog -> relog()
             is PlaythroughStep.RelogHere -> midRelog("declared", restart = step.restart)
             is PlaythroughStep.BuyFromShop -> buyFromShop(step)
+            is PlaythroughStep.LocNearPlayer -> locNearPlayer(step)
             is PlaythroughStep.TimedRun -> {
                 timedRun = if (step.on) step.reason else null
                 log("step $stepIndex", step.desc)
