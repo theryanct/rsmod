@@ -804,6 +804,7 @@ constructor(
 
     /** Wiki: 23 Agility to squeeze through the cracks; you come out the other side. */
     private suspend fun ProtectedAccess.squeeze(crack: org.rsmod.game.loc.BoundLocInfo) {
+        DttdTesting.diag += "squeeze(at=${crack.coords} id=${crack.id} angle=${crack.entity.angle} shape=${crack.entity.shape} from=${player.coords}) " // DIAG: remove
         if (player.agilityLvl < AGILITY_LEVEL) {
             runQuestSection(zanik(player), dialogue, "Trying to squeeze through a crack without 23 Agility", speakers = zanikHamSpeaker)
             return
@@ -822,7 +823,9 @@ constructor(
         val beyond = crack.coords.translate(dx, dz)
         val onBeyondSide = player.coords.chebyshevDistance(beyond) < player.coords.chebyshevDistance(crack.coords)
         val dest = if (onBeyondSide) crack.coords else beyond
+        DttdTesting.diag += "dest=$dest " // DIAG: remove
         telejump(dest)
+        DttdTesting.diag += "after=${player.coords} " // DIAG: remove
     }
 
     /** Zanik told to wait (Wiki: the last guard needs her waiting in the other passage). */
@@ -1640,6 +1643,8 @@ internal object DttdVarbits : VarBitReferences() {
  */
 public object DttdTesting {
     @Volatile public var patrolAway: Boolean = false
+    /** DIAG (step 189): what squeeze() saw. Remove with the diag steps. */
+    @Volatile public var diag: String = ""
 }
 
 internal object DttdSeqs : SeqReferences() {

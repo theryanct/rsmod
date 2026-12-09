@@ -165,10 +165,14 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // From the west tile: the game wants you past him (x < his), and a plain approach paths to his south side (diag run 48229094069).
                 talk("dttd_ham_guard_1", at = GUARD_1, from = BEHIND_GUARD_1)
                 expectVarbit("dttd_guard_1_dead", 1)
+                server("dttd crack diag reset") { DttdTesting.diag = "" } // DIAG: remove
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_SOUTH, radius = 1)
                 expectNear(CRACK_SOUTH, 0)
                 standAt(CRACK_NORTH, teleport = true)
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_NORTH, radius = 1)
+                // DIAG (step 189, past 2 strikes): world's expectHeard diag only prints dialogue pages, not mes, so it
+                // never showed whether squeeze() ran. Print what squeeze() recorded for both cracks, and where we are.
+                server("dttd crack diag") { error("DTTDDIAG at=${it.coords} squeeze calls: [${DttdTesting.diag}]") }
                 expectNear(CRACK_NORTH.translate(0, 1), 0)
                 hop(CRACK_NORTH.translate(0, 1), BY_GUARD_2)
                 talk("dttd_ham_guard_2", at = GUARD_2, options = listOf("Now!"))
