@@ -83,6 +83,11 @@ constructor(
     }
 
     private fun onHit(npc: Npc, hit: org.rsmod.game.hit.Hit) {
+        // Dead (by any hit, poison included): drop the entry in case the Npc object respawns.
+        if (npc.hitpoints <= 0) {
+            severity.remove(npc)
+            return
+        }
         val immune = npc.visType.paramOrNull(params.poison_immunity) == 1
         if (!canPoison(hit.isFromPlayer, hit.damage, immune)) return
         val melee = hit.type == HitType.Melee

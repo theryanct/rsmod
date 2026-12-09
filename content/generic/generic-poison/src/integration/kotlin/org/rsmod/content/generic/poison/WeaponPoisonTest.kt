@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -41,6 +42,53 @@ import org.rsmod.plugin.scripts.PluginScript
 @Execution(ExecutionMode.SAME_THREAD)
 class WeaponPoisonTest {
     class Deps @Inject constructor()
+
+    @AfterEach
+    fun resetSeam() {
+        WeaponPoison.forceRoll = false
+    }
+
+    @Test
+    fun GameTestState.`a p++ dart poisons at 4 in a real ranged fight`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            WeaponPoison.forceRoll = true
+            try {
+                for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
+                player.placeAt(SPOT)
+                for (stat in listOf(stats.ranged, stats.hitpoints, stats.defence)) {
+                    player.setBaseLevel(stat, 99)
+                    player.setCurrentLevel(stat, 99)
+                }
+                // Thrown: the darts are the right hand (no secondary ammo obj).
+                player.worn[Wearpos.RightHand.slot] =
+                    InvObj(state.cacheTypes.objs.values.first { it.internalName == "bronze_dart_p++" }, count = 500)
+                advance(ticks = 10)
+                val type = state.cacheTypes.npcs.values.first { it.internalName == "man" }
+                val npc = spawnNpc(player.coords.translate(-type.size - 2, 0), type)
+                npc.infoProtocol = ObservedNpcInfo
+                npc.baseHitpointsLvl = 500
+                npc.hitpoints = 500
+                val impacts = ArrayList<Pair<HitType, Int>>()
+                eventBus.subscribeUnbound(NpcHitEvents.AnyImpact::class.java) {
+                    if (this.npc === npc) impacts += hit.type to hit.damage
+                }
+                player.opNpc2(npc)
+                advanceUntil({ WeaponPoison.severityOf(npc) != null }, timeoutTicks = 40) {
+                    "never poisoned; impacts seen: $impacts"
+                }
+                assertTrue(impacts.any { it.first == HitType.Ranged && it.second > 0 }, "a damaging ranged impact: $impacts")
+                assertEquals(16, WeaponPoison.severityOf(npc), "p++ ranged = melee 30 - 14")
+                WeaponPoison.forceRoll = false
+                advanceUntil({ impacts.any { it.first == HitType.Typeless } }, timeoutTicks = POISON_HIT_INTERVAL + 2) {
+                    "no poison hit within a period; impacts: $impacts"
+                }
+                assertEquals(4, impacts.first { it.first == HitType.Typeless }.second, "p++ ranged starts at 4")
+            } finally {
+                WeaponPoison.forceRoll = false
+            }
+        }
+    }
 
     @Test
     fun `starting damage and totals match the wiki for every tier`() {
