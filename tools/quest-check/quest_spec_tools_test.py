@@ -222,6 +222,26 @@ class CacheNames(unittest.TestCase):
         names = {G.norm(x) for x in SL.npc_display_names("legends_guild_guard1", {})}
         self.assertTrue(set(G.links("Talk to a [[Legends' Guard]] east of [[Ardougne]]")) & names)
 
+    def test_skill_alias(self):
+        # Lunar Diplomacy: Wiki "Runecraft" xp vs stat.sym "runecrafting".
+        self.assertTrue(G.same_skill("runecrafting", G.norm("Runecraft")))
+        self.assertFalse(G.same_skill("magic", "mining"))
+
+    def test_transcript_leaf_sections(self):
+        # Cook's Assistant has only == sections; Imp Catcher nests === under == parts.
+        self.assertEqual(["Starting off", "Talking to the Cook again"],
+                         G.transcript_sections("==Starting off==\n* x\n==Talking to the Cook again==\n* y\n"))
+        self.assertEqual(["A", "B", "C"], G.transcript_sections("==Part 1==\n===A===\n===B===\n==Part 2==\n===C===\n"))
+
+    def test_hooks_apply_block_and_consts(self):
+        # ASH: QuestSpecHooks().apply { action(HAM_BUSH) { } } with const val HAM_BUSH = "ham_bush".
+        src = 'const val HAM_BUSH = "ham_bush"\nval h = QuestSpecHooks().apply {\n    action(HAM_BUSH) { }\n    predicate("sigmund") { true }\n}\nhooks.action("swamp") { }\n'
+        self.assertEqual({"ham_bush", "sigmund", "swamp"}, SL.registered_hooks(src))
+
+    def test_quick_guide_prep_and_option_drift(self):
+        self.assertEqual([], G.chat_options("Ensure that you have 2 empty inventory slots."))
+        self.assertEqual([], G.links("Ensure that you have 2 empty inventory slots."))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

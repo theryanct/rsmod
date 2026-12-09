@@ -499,6 +499,23 @@ def npc_handlers(repo, npc, exclude_pkg):
     return {k: sorted(set(v)) for k, v in out.items()}
 
 
+def registered_hooks(src):
+    """Hook names a package registers with QuestSpecHooks: `hooks.action("x")`, `action("x")`
+    inside `QuestSpecHooks().apply { }`, or `action(HAM_BUSH)` with `const val HAM_BUSH = "x"`."""
+    consts = dict(re.findall(r"\bconst\s+val\s+(\w+)\s*(?::\s*String)?\s*=\s*\"([^\"]+)\"", src))
+    names = set()
+    for arg in re.findall(r"(?:^|[^\w])(?:action|predicate)\(\s*([\"\w.]+)", src, re.M):
+        if arg.startswith('"'):
+            names.add(arg.strip('"'))
+        else:
+            c = arg.split(".")[-1]
+            if c in consts:
+                names.add(consts[c])
+    for arg in re.findall(r"(?:^|[^\w])(?:action|predicate)\(\s*\"([^\"]+)\"", src, re.M):
+        names.add(arg)
+    return names
+
+
 def lint_spec(path, repo, wiki, ctx):
     key = os.path.splitext(os.path.basename(path))[0]
     L = Lint(key)
@@ -807,8 +824,9 @@ def lint_spec(path, repo, wiki, ctx):
         if hooks:
             pkg = anchor_pkg(repo, dpath)
             src = pkg_source(pkg)
+            regs = registered_hooks(src)
             for h in sorted(hooks):
-                if not re.search(r"\.(action|predicate)\(\s*\"" + re.escape(h) + r"\"", src):
+                if h not in regs:
                     L.err("hook_unregistered", "[quest].hooks",
                           f"hook '{h}' is not registered (hooks.action/predicate(\"{h}\")) in {os.path.relpath(pkg, repo)}")
     for h in sorted(hooks - hooks_used):

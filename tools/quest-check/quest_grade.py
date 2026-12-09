@@ -37,6 +37,9 @@ import quest_speclint as SL  # noqa: E402
 
 PASS_SCORE = 90
 GATE_RULES = {"missing_step", "wrong_reward"}
+RULE_CAT = {"missing_step": "quick_guide", "chat_option": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
+            "wrong_reward": "rewards", "reward_lines": "rewards", "missing_item": "items",
+            "missing_requirement": "requirements", "journal_step": "journal", "journal_file": "journal"}
 WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "requirements": 10, "journal": 10}
 
 
@@ -90,6 +93,11 @@ def quick_guide_steps(text):
     return [s for s in steps if "quest complete" not in s.lower()]
 
 
+def same_skill(a, b):
+    """Wiki skill vs stat.sym name: Runecraft = runecrafting, Hitpoints = hitpoints, ..."""
+    return a == b or a.startswith(b) or b.startswith(a)
+
+
 def chat_options(step):
     """Normalised {{Chat option|...}} labels of a Quick guide step. Each label carries its menu
     position, with or without a space ("1 Yes." in Imp Catcher, "3Can I speak..." in Legends')."""
@@ -98,7 +106,10 @@ def chat_options(step):
 
 
 def transcript_sections(text):
-    return [h.strip() for h in re.findall(r"^===\s*([^=].*?)\s*===\s*$", text, re.M)]
+    """Leaf headings (any level, ==..====) of a Transcript page: the dialogue sections a spec runs.
+    Imp Catcher nests them under == parts (===); Cook's Assistant has only == sections."""
+    heads = [(len(m.group(1)), m.group(2).strip()) for m in re.finditer(r"^(={2,5})\s*([^=].*?)\s*\1\s*$", text, re.M)]
+    return [h for i, (lv, h) in enumerate(heads) if not (i + 1 < len(heads) and heads[i + 1][0] > lv)]
 
 
 def obj_display(o):
@@ -185,23 +196,27 @@ def grade(path, repo, wiki, notes):
     # Quick guide.
     steps = quick_guide_steps(qg)
     covered = 0
+    counted = 0
     for i, s in enumerate(steps):
         names = set(links(s))
-        npc_hits = names & talk_names
         opts = chat_options(s)
+        if not names and not opts:
+            continue  # preparation advice ("Ensure that you have 2 empty inventory slots"): nothing to cover
+        counted += 1
+        npc_hits = names & talk_names
         item_hits = {n for n in names if any(same_thing(n, o) for o in objs_disp)}
-        ok = False
         if npc_hits:
             missing = [o for o in opts if o not in options]
-            ok = not missing
             if missing:
-                f("error", "missing_step", f"quick_guide[{i}]", f"chat option(s) {missing} not in [talk.options] or the dialogue")
+                # The Quick guide's option wording drifts from the transcript's ("The Demon Slayer
+                # Quest" vs "Talk about Demon Slayer."): the npc is talked to, so not a missing step.
+                f("warn", "chat_option", f"quick_guide[{i}]", f"chat option(s) {missing} not in [talk.options] or the dialogue")
+            covered += 1
         elif item_hits:
-            ok = True
-        if not ok and not npc_hits:
+            covered += 1
+        else:
             f("error", "missing_step", f"quick_guide[{i}]", f"no talk/item in the spec covers: {norm(s)[:140]}")
-        covered += ok
-    rubric["quick_guide"] = (covered / len(steps)) if steps else 1.0
+    rubric["quick_guide"] = (covered / counted) if counted else 1.0
     if not steps:
         f("warn", "quick_guide", "wiki", "no Quick guide checklist found; step check skipped")
 
@@ -232,14 +247,14 @@ def grade(path, repo, wiki, notes):
     for skill, amt in re.findall(r"\{\{SCP\|([A-Za-z]+)\|([\d,]+)", qr):
         parts += 1
         want = int(amt.replace(",", ""))
-        got = spec_xp.get(norm(skill))
+        got = next((v for k, v in spec_xp.items() if same_skill(k, norm(skill))), None)
         if got is None or int(got) != want:
             bad += 1
             f("error", "wrong_reward", "[rewards].xp", f"Wiki {want} {skill} xp, spec {got}")
     reward_objs = {n for i in rw.get("items", []) or [] for n in obj_names(i.get("obj", ""))}
     bullets = [b.strip() for b in re.findall(r"^\*(.*)$", qr, re.M)]
     for b in bullets:
-        if "SCP" in b or re.search(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b", b, re.I):
+        if "SCP" in b or re.search(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b|\buse of\b|\bpermission\b|\bable to\b", b, re.I):
             continue
         # Only bullets that name an item: permissions/unlocks/minigame access are not [rewards].items.
         lk = [l for l in links(b) if l not in ("experience",) and known_obj(l)]
@@ -306,7 +321,11 @@ def grade(path, repo, wiki, notes):
     gate = [x for x in findings if x["severity"] == "error" and x["rule"] in GATE_RULES]
     ok = score >= PASS_SCORE and not gate
     return {"tool": "grade", "quest": key, "pass": ok, "score": score, "findings": findings,
-            "rubric": {k: round(WEIGHTS[k] * v, 1) for k, v in rubric.items()}}
+            "rubric": {k: round(WEIGHTS[k] * v, 1) for k, v in rubric.items()},
+            # Where the points went (pass needs >= 90): category -> points lost + the findings behind it.
+            "lost": {k: {"points": round(WEIGHTS[k] * (1 - rubric.get(k, 0)), 1),
+                         "findings": [x["msg"] for x in findings if RULE_CAT.get(x["rule"]) == k][:6]}
+                     for k in WEIGHTS if rubric.get(k, 0) < 1}}
 
 
 def record(csv_path, path, r):
