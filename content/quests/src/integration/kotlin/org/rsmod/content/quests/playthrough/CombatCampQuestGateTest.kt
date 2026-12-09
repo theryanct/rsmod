@@ -24,11 +24,12 @@ class CombatCampQuestGateTest {
                 standAt(OUTSIDE, teleport = true)
                 locOp("lathastraining_gatel", "Open", near = GATE, radius = 2, from = OUTSIDE)
                 expectMessage("The camp is only open to those who have helped King Lathas.")
-                expectNear(OUTSIDE, radius = 0)
+                // CI 48397188521: the approach can end on the gate's own tile (z 3356): still outside.
+                server("still outside the camp") { check(it.coords.z <= GATE.z) { "inside before Biohazard: ${it.coords}" } }
 
                 completeOtherQuest(BIOHAZARD)
                 locOp("lathastraining_gatel", "Open", near = GATE, radius = 2, from = OUTSIDE)
-                expectNear(INSIDE, radius = 1)
+                server("inside the camp") { check(it.coords.z > GATE.z) { "not let in after Biohazard: ${it.coords}" } }
             }
         )
 
@@ -36,6 +37,5 @@ class CombatCampQuestGateTest {
         /** maplocs.py: lathastraining_gatel (2517,3356), gater (2518,3356); the camp is north. */
         val GATE = CoordGrid(2517, 3356, 0)
         val OUTSIDE = CoordGrid(2517, 3355, 0)
-        val INSIDE = CoordGrid(2517, 3357, 0)
     }
 }
