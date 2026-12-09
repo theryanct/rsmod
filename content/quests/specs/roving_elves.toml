@@ -15,6 +15,9 @@ scroll_obj = "crystal_shield"
 dialogue = "roving_elves"
 qh = "rovingelves"
 hooks = ["roving_reward_bow", "roving_reward_shield"]
+# QH: 4 enchanted (plant it), 5 planted, 6 complete. The seed is planted by Kotlin (RovingElvesHooks.plant, the
+# enchanted seed's held op in the Chalice cavern: 4 -> 5); Islwyn's bow/shield pick completes the quest.
+hook_states = { roving_reward_bow = ["complete"], roving_reward_shield = ["complete"], "kotlin:plant_seed" = ["4->5"] }
 
 [requirements]
 quests = ["Regicide", "Underground Pass", "Biohazard", "Plague City", "Waterfall Quest"]  # Wiki Quest details

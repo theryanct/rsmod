@@ -100,7 +100,10 @@ internal object SpecPlan {
             for (rule in rules) {
                 for ((to, hook) in targets(rule.then)) out += Edge(null, to, trig(rule, null), rule.whenAll, hook)
                 for (after in rule.after) {
-                    for ((to, hook) in targets(after.actions)) out += Edge(null, to, trig(rule, null), rule.whenAll + after.ifAll, hook)
+                    // An after gated on var:X=N, where an option sets X=N (Lunar's "Rub away!" sets the
+                    // symbol var its after checks): the edge picks that option, else the menu has no pick.
+                    val opt = options.entries.firstOrNull { (_, acts) -> after.ifAll.any { p -> p.startsWith("var:") && "set_var:${p.removePrefix("var:")}" in acts } }?.key
+                    for ((to, hook) in targets(after.actions)) out += Edge(null, to, trig(rule, opt), rule.whenAll + after.ifAll, hook)
                 }
                 // An option's actions fire from any rule whose section can offer it; the driver picks
                 // the option and the runner fails "never offered" if this rule's section doesn't.

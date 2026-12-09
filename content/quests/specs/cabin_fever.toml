@@ -15,9 +15,11 @@ scroll_obj = "coins"
 dialogue = "cabin_fever"
 qh = "cabinfever"
 hooks = ["fever_set_sail", "fever_to_port", "fever_to_battle", "fever_locker_nothing"]  # QuestSpecHooks names registered by world (bodies are theirs)
-# Battle states the hooks' scenes set (CabinFeverHooks): sabotage, leaks, plunder, cannon, canister
-# done, then the final hit completes. Port only moves you.
-hook_states = { fever_set_sail = [40, 60, 80, 100, 120, "complete"], fever_to_battle = [40, 60, 80, 100, 120, "complete"], fever_to_port = [], fever_locker_nothing = [] }
+# fever_set_sail plays the cutscene and starts the battle at 30 (QH 30: sabotage the enemy cannon); the
+# trips (to port / back to battle) set nothing. The battle's own scenes set the "done" stages (CabinFeverHooks,
+# QH): 30->40 enemy powder barrel blown, 50->60 three holes patched, 70->80 ten plunder stored, 90->100 the
+# new barrel on the cannon, 110->120 a canister hit, 130->complete the third hole in the enemy hull.
+hook_states = { fever_set_sail = [30], fever_to_battle = [], fever_to_port = [], fever_locker_nothing = [], "kotlin:fever_sabotage" = ["30->40"], "kotlin:fever_leaks" = ["50->60"], "kotlin:fever_plunder" = ["70->80"], "kotlin:fever_cannon_fixed" = ["90->100"], "kotlin:fever_canister" = ["110->120"], "kotlin:fever_hull_hit" = ["130->complete"] }
 
 # Stages (Quest Helper, varp fever_quest): 0 start, 10 agreed (board the Adventurous), 20 talked on
 # the ship, 30 sabotage the enemy cannon, 40 talk to Bill, 50 patch the holes, 60 talk to Bill,

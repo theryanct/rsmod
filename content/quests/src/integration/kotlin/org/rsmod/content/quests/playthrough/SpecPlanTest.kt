@@ -31,6 +31,15 @@ class SpecPlanTest {
     }
 
     @Test
+    fun `an after gated on a var picks the option that sets it`() {
+        // Lunar Diplomacy's symbols: "Rub away!" sets lunar_quest_symbolpres2=2, the var the after checks
+        // (CI 48409402548: the menu opened with no option to pick).
+        val spec = QuestSpecs.load("lunar_diplomacy")
+        val edge = SpecPlan.shortestPath(spec).first { (from, e) -> from == 110 && e.to == 112 }.second
+        assertEquals("Rub away!", (edge.trigger as SpecPlan.Trigger.Interact).option, "edge: $edge")
+    }
+
+    @Test
     fun `guards port the grader's guard_ok`() {
         assertTrue(SpecPlan.guardOk("state=1", 1, 5))
         assertTrue(!SpecPlan.guardOk("state=1", 2, 5))
