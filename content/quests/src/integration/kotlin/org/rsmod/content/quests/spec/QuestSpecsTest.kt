@@ -8,7 +8,7 @@ import org.rsmod.content.quests.framework.spec.QuestSpecException
 import org.rsmod.content.quests.framework.spec.QuestSpecs
 
 /**
- * Every quest spec (content/quests/specs/*.toml) loads (schema version, built vocabulary, named
+ * Every quest spec (the .toml files in content/quests/specs) loads (schema version, built vocabulary, named
  * sets), and every transcript section, `cond` and option it names is in its `.dialogue` file.
  */
 class QuestSpecsTest {
@@ -35,14 +35,20 @@ class QuestSpecsTest {
             val sections = lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }.toSet()
             val conds = lines.filter { it.getOrNull(1) == "cond" }.mapNotNull { it.getOrNull(2) }.toSet()
             val options = lines.filter { it.getOrNull(1) == "option" }.mapNotNull { it.getOrNull(2) }.toSet()
-            for (talk in spec.talks) {
-                for (rule in talk.rules) {
+            val ruleLists = spec.talks.map { it.rules } + spec.interacts.map { it.rules }
+            for (rules in ruleLists) {
+                for (rule in rules) {
                     val named = listOfNotNull(rule.section) +
                         (rule.then + rule.after.flatMap { it.actions })
                             .filter { it.startsWith("section:") }
                             .map { it.removePrefix("section:") }
                     for (s in named) if (s !in sections) problems += "$key: no section '$s' in ${dialogue.name}"
                 }
+            }
+            spec.requirements.refuse?.let {
+                if (it !in sections) problems += "$key: no refuse section '$it' in ${dialogue.name}"
+            }
+            for (talk in spec.talks) {
                 for (c in talk.conditions.keys) if (c !in conds) problems += "$key: no cond '$c' in ${dialogue.name}"
                 for (o in talk.options.keys) if (o !in options) problems += "$key: no option '$o' in ${dialogue.name}"
             }

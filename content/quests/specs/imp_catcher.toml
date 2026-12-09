@@ -36,12 +36,12 @@ use_items = "beads"
 when = ["state=0"]
 section = "Talking to Wizard Mizgog"
 # Accepting with all four beads already carried finishes on the spot (transcript branch).
-after = [{ if = ["state=1", "carries_all:beads"], do = ["take_all:beads", "section:Quest complete", "complete"] }]
+after = [{ if = ["state=1", "carries_all:beads"], do = ["take_all:beads", "section:Quest complete", "mes:The wizard hands you an amulet.", "complete"] }]
 
 [[talk.rules]]
 when = ["state=1", "carries_all:beads"]
 section = "Giving the beads to Wizard Mizgog"
-then = ["take_all:beads", "section:Quest complete", "complete"]
+then = ["take_all:beads", "section:Quest complete", "mes:The wizard hands you an amulet.", "complete"]
 
 [[talk.rules]]
 when = ["state=1", "carries_any:beads"]
@@ -61,6 +61,14 @@ authored = { mood = "happy", text = "Thank you for finding my beads, friend!" } 
 
 [talk.options]
 "Yes." = ["set_state:1"]
+
+# Grayzag's one transcript line ("Speaking to Wizard Grayzag"); the Wiki gives it unconditioned.
+[[talk]]
+npcs = ["wizard_grayzag"]
+
+[[talk.rules]]
+when = []
+section = "Speaking to Wizard Grayzag"
 
 [rewards]
 lines = ["875 Magic XP", "Amulet of accuracy"]

@@ -1,7 +1,7 @@
 # Quest spec format
 
-**schema_version = 1.** Every spec starts with `schema_version = 1`; the loader rejects other
-versions. Stream A (world) owns this file: changes are versioned here (see Changelog) and
+**schema_version = 2.** Every spec starts with `schema_version = 2` (v1 specs still load: v2
+only adds). The loader rejects other versions. Stream A (world) owns this file: changes are versioned here (see Changelog) and
 announced to the manager.
 
 One TOML file per quest in `content/quests/specs/<key>.toml`. `QuestSpecEngine` (content/quests
@@ -15,16 +15,21 @@ work. A quest is never forked into its own engine, and a spec never contains Kot
 its companion declares the `QuestDef` (name/complete/QP/reward lines read from the spec, the
 progress var and scroll obj as literal `find(...)` refs in the anchor's refs objects), and its
 `startup()` calls `with(spec) { bind(QUEST_DEF, "<key>", Anchor::class.java) }` (QuestSpecRunner).
-Named hooks are registered by the anchor too. The anchor keeps QuestAudit attribution,
+Named hooks are registered by the anchor too: build a `QuestSpecHooks()` with
+`action("name") { npc -> ... }` / `predicate("name") { player -> ... }` and pass it to `bind`;
+every name in `[quest] hooks` must be registered (the boot fails otherwise). The anchor keeps QuestAudit attribution,
 BuiltQuests and the playthrough's script list unchanged.
 
-**Built so far (v1).** The loader rejects anything not yet built, so a spec never carries
-vocabulary that is silently ignored. Built: `[quest]`, `[items]`, `[[journal]]`, `[[talk]]`
-(rules/conditions/options/use_items/authored), `[rewards]` (lines, xp, items), `[test]` (read by
-the playthrough generator only); predicates `state*`, `started`, `complete`, `not_started`,
-`carries*`; actions `set_state`, `take`, `take_all`, `give`, `section`, `complete`, `mes`. The
-rest of this document is the agreed contract; each part is switched on as a quest needs it (ASH
-first), with a changelog line here.
+**Built so far (v2).** The loader rejects anything not yet built, so a spec never carries
+vocabulary that is silently ignored. Built: `[quest]` (incl. `hooks`), `[requirements]` (quests,
+skills, qp, refuse), `[items]`, `[[journal]]`, `[[talk]]` (rules incl. `start`,
+conditions/options/visible/use_items/authored), `[[interact]]`, `[[spawns]]` (key, npc, at,
+lifetime, attack), `[[followers]]` (key, npc, when), `[[drops]]` (npc, obj, count, when),
+`[rewards]` (lines, xp, items), `[test]` (read by the playthrough generator only). Predicates: all
+but `wears`, `owns`. Actions: all. **Not built yet:** `requirements.combat`, `rewards.keep` /
+`unlocks`, `[[passages]]`, `[[hand_ins]]`, `[[diary]]` (use the `diary:` action), `spawns.when` /
+`despawn_when`, `followers.max_jump` / `lost_section`, `drops.once`. The rest of this document is the agreed
+contract; each part is switched on as a quest needs it, with a changelog line here.
 
 Sources, marked on each key below:
 - `[wiki]`: from the OSRS Wiki (quest page, Quick guide, `Transcript:` page, Infobox Quest),
@@ -112,7 +117,9 @@ only say which step shows when it differs from the progress value (the JournalSt
 One block per npc group: `npcs = [...]` (cache; every multinpc child that carries Talk-to).
 - `use_items = [...]` or `use_items = "<set>"`: using any of these on the npc runs the same talk
   (HandIns.useOnTalk); the no-Talk-fallback rule makes the generator flag npcs with no transcript.
-- `[[talk.rules]]`: tried in order; the first whose `when` holds runs.
+- `[[talk.rules]]`: tried in order; the first whose `when` holds runs. `start = true` marks the
+  quest-start rule: `[requirements]` are checked first, and on failure the `refuse` section runs
+  instead (a game message when the transcript has none).
   - `when`: conditions. `section`: the transcript section to run. `then`: actions after it.
   - `after = [{ if = "...", do = [...] }]`: checked after `section` (e.g. the hand-in that follows
     "If the player already has all four beads").
@@ -121,6 +128,15 @@ One block per npc group: `npcs = [...]` (cache; every multinpc child that carrie
 - `[talk.conditions]`: transcript `cond` text → predicate (the dialogue's branch lines).
 - `[talk.options]`: transcript option label → actions (e.g. `"Yes." = ["set_state:1"]`).
 - `[talk.visible]`: option label → predicate (hide an option until it applies).
+
+## `[[interact]]` (v2)
+
+A loc or npc op other than Talk-to, or an item used on one: `loc = "<loc>"` or `npc = "<npc>"`,
+and `op = "<menu label>"` or `use = [<objs or one [items] set>]`. Then `[[interact.rules]]`,
+`[interact.conditions]`, `[interact.options]` as in `[[talk]]`; `section` is optional (pure
+action rules: dig, search, untie) and `authored` needs an npc. E.g. the ASH dig site:
+`{ loc = "...", use = ["trowel"] }` with rules `{ when = ["state=2", "!carries:artefact"],
+then = ["give:artefact", "mes:..."] }`.
 
 ## `[[spawns]]`, `[[followers]]`, `[[passages]]`, `[[drops]]`, `[[hand_ins]]`, `[[diary]]`
 
@@ -156,3 +172,7 @@ so give the real one).
 
 - 1 (2026-12-08): first version.
 - 1 (2026-12-08, clarification): Kotlin anchor rule; `dialogue` is a file next to the anchor; "Built so far" list.
+- 2 (2026-12-08): additive. `[[interact]]` (new); `start = true` on rules; `[requirements]`,
+  `[[spawns]]`, `[[followers]]`, `[[drops]]`, `[quest] hooks` built; predicates flag/var/quest/
+  skill/base/follower/hook and actions vars/spawn/follow/tele/xp/diary/hook built. Unknown keys
+  inside a built table now fail the load.
