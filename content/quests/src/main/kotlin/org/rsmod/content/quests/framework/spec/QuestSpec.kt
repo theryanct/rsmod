@@ -54,11 +54,12 @@ public data class QuestSpec(
     /**
      * `shop:<npc>`, `drop:<npc>@x,z,level` (kill it there, pick the drop up),
      * `spawn:x,z,level` (a ground spawn), `locker:<loc>@x,z,level` or `locker:<loc>/<op>@x,z,level`
-     * (op defaults to "Search").
+     * (op defaults to "Search"), `supply:` (a Wiki Quest details "items required" item the player
+     * brings: granted and logged as setup; anything obtained during the quest needs a real source).
      */
     public data class ItemSource(val kind: String, val target: String?, val op: String?, val at: List<Int>?) {
         public companion object {
-            private val RE = Regex("""^(shop|drop|spawn|locker):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$""")
+            private val RE = Regex("""^(shop|drop|spawn|locker|supply):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$""")
 
             public fun parse(obj: String, text: String): ItemSource {
                 val m = RE.find(text.trim()) ?: throw QuestSpecException("item_sources.$obj: bad source '$text'")
@@ -74,6 +75,9 @@ public data class QuestSpec(
                         return ItemSource(kind, null, null, c!!.groupValues.drop(1).map(String::toInt))
                     }
                     "locker" -> need(rawTarget.isNotEmpty() && at != null, "needs locker:<loc>[/<op>]@x,z,level")
+                    // A Wiki {{Quest details}} "items required" item the player brings in (rule 2):
+                    // granted when missing and logged as setup, not a gap. Never for in-quest items.
+                    "supply" -> need(rawTarget.isEmpty() && at == null && op.isEmpty(), "is plain supply: (Quest details item)")
                 }
                 return ItemSource(kind, rawTarget.ifEmpty { null }, op.ifEmpty { if (kind == "locker") "Search" else null }, at)
             }
@@ -351,7 +355,7 @@ public object QuestSpecs {
                 external = external,
                 defName = quest["def_name"] as? String,
                 hookStates = quest.table("hook_states").mapValues { (_, v) -> v.asStrings() },
-                itemSources = data.table("item_sources").mapValues { (obj, v) -> ItemSource.parse(obj, v.toString()) },
+                itemSources = data.table("item_sources").mapValues { (obj, v) -> QuestSpec.ItemSource.parse(obj, v.toString()) },
             )
         if (spec.key != key) errors += "[quest] key '${spec.key}' does not match the file name"
         if ((spec.varp == null) == (spec.varbit == null)) errors += "[quest] needs exactly one of varp / varbit"

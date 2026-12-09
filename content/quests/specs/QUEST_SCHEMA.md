@@ -120,7 +120,9 @@ Named obj sets, used by the `*_all` / `*_any` predicates and `take_all`:
 Where a player gets a quest item, for the self-playing runner (the game never reads it):
 `red_bead = "drop:imp@3100,3250,0"` (kill it there, pick the drop up), `bucket = "spawn:3225,3290,0"`
 (a ground spawn), `egg = "locker:chickencoop/Take@3230,3298,0"` (a loc op; `/<op>` defaults to
-Search), `pot = "shop:generalshopkeeper1"` (not walkable yet: granted). An item a guard needs
+Search), `pot = "shop:generalshopkeeper1"` (not walkable yet: granted), `rope = "supply:"` (a Wiki
+{{Quest details}} "items required" item the player brings in: granted when missing, logged as a
+`setup` row; anything obtained DURING the quest needs a real shop/drop/spawn/locker source). An item a guard needs
 (`carries*`, `handing:`, `can_hand_in:`) with no source and no `[[drops]]` row is granted when
 missing and reported as a `grant` gap (the grader warns `item_source`).
 

@@ -151,6 +151,7 @@ internal object SpecPlayer {
                 builder.locOp(src.target!!, src.op ?: "Search", near = coords(src.at!!))
                 rows += Row("info", label, trig, "source locker:${src.target}/${src.op} at ${src.at}")
             }
+            src?.kind == "supply" -> builder.grantIfMissing(obj, why = "SUPPLY: Quest details item the player brings")
             src?.kind == "shop" -> builder.grantIfMissing(obj, why = "shop:${src.target}: shop buying is not walkable yet")
             spec.drops.any { it.obj == obj } ->
                 builder.grantIfMissing(obj, why = "[[drops]] ${spec.drops.first { it.obj == obj }.npc} has no location: add an [item_sources] drop:<npc>@x,z,level")
@@ -210,7 +211,8 @@ internal object SpecPlayer {
         for ((n, detail) in grants(lines)) {
             val i = built.edgeSteps.indexOfFirst { n in it }
             val (edge, trig) = if (i >= 0) built.path[i].let { (f, e) -> e.label(f) to e.trigger.desc } else "-" to "-"
-            rows += Row("grant", edge, trig, "granted $detail")
+            // Every grant is a TSV row (manager 12-09): a declared supply is setup info, any other a grant gap.
+            rows += Row(if ("SUPPLY:" in detail) "setup" else "grant", edge, trig, "granted $detail")
         }
         val failed = failure?.let { failedSteps(it) }.orEmpty()
         var reached = 0

@@ -973,7 +973,7 @@ def lint_spec(path, repo, wiki, ctx):
     for obj, src in (data.get("item_sources", {}) or {}).items():
         w = f"item_sources.{obj}"
         sym("obj", obj, w)
-        m = re.match(r"^(shop|drop|spawn|locker):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$", str(src).strip())
+        m = re.match(r"^(shop|drop|spawn|locker|supply):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$", str(src).strip())
         if not m:
             L.err("item_source", w, f"bad source '{src}' (shop:<npc> | drop:<npc>@x,z,l | spawn:x,z,l | locker:<loc>[/<op>]@x,z,l)")
             continue
@@ -984,6 +984,8 @@ def lint_spec(path, repo, wiki, ctx):
             L.err("item_source", w, f"'{src}' needs drop:<npc>@x,z,level")
         elif kind == "spawn" and (not re.match(r"^-?\d+,-?\d+,\d+$", target) or op):
             L.err("item_source", w, f"'{src}' needs spawn:x,z,level")
+        elif kind == "supply" and (target or at or op):
+            L.err("item_source", w, f"'{src}' is plain supply: (a Wiki Quest details item)")
         elif kind == "locker" and (not target or not at):
             L.err("item_source", w, f"'{src}' needs locker:<loc>[/<op>]@x,z,level")
         if kind in ("shop", "drop") and target:
