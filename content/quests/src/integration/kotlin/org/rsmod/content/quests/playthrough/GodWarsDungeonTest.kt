@@ -12,6 +12,9 @@ import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.BANDOS_OUTSIDE
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.BOULDER
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.BOULDER_NORTH
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.BOULDER_SOUTH
+import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.CRACK_NORTH_LAND
+import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.CRACK_SOUTH
+import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.CRACK_SOUTH_LAND
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.EYRIE_INSIDE
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.EYRIE_OUTSIDE
 import org.rsmod.content.quests.godwars.GodWarsDungeon.Companion.HOLE
@@ -67,19 +70,36 @@ class GodWarsDungeonTest {
         }
     }
 
-    /** Unlock gate (Ryan 12-08): the boulder path opens with Troll Stronghold, not before. */
+    /** Unlock gate (Wiki; Ryan 12-08): the boulder and the crack both open once Dad is beaten. */
     @Test
-    fun GameTestState.`the boulder stays put until troll stronghold is complete`() =
+    fun GameTestState.`the boulder stays put until dad is beaten`() =
         runPlaythrough(
             playthrough(TROLL_STRONGHOLD, TrollStronghold::class, GodWarsDungeon::class) {
                 setLevel("strength", 60)
+                forceState(TrollStronghold.STARTED)
                 standAt(BOULDER_SOUTH, teleport = true)
                 locOp("godwars_entrance_boulder_moverock01", "Move", near = BOULDER, radius = 1)
-                expectMessage("You need to complete Troll Stronghold to move this boulder.")
+                expectMessage("You need to beat Dad in Troll Stronghold to get past here.")
                 expectNear(BOULDER_SOUTH, radius = 1)
-                forceState(TROLL_STRONGHOLD.complete)
+                forceState(TrollStronghold.DAD)
                 locOp("godwars_entrance_boulder_moverock01", "Move", near = BOULDER, radius = 1)
                 expectNear(BOULDER_NORTH, radius = 1)
+            }
+        )
+
+    @Test
+    fun GameTestState.`the crack is shut until dad is beaten`() =
+        runPlaythrough(
+            playthrough(TROLL_STRONGHOLD, TrollStronghold::class, GodWarsDungeon::class) {
+                setLevel("agility", 60)
+                forceState(TrollStronghold.STARTED)
+                standAt(CRACK_SOUTH_LAND, teleport = true)
+                locOp("godwars_little_hole", "Crawl-through", near = CRACK_SOUTH, radius = 1)
+                expectMessage("You need to beat Dad in Troll Stronghold to get past here.")
+                expectNear(CRACK_SOUTH_LAND, radius = 1)
+                forceState(TrollStronghold.DAD)
+                locOp("godwars_little_hole", "Crawl-through", near = CRACK_SOUTH, radius = 1)
+                expectNear(CRACK_NORTH_LAND, radius = 1)
             }
         )
 

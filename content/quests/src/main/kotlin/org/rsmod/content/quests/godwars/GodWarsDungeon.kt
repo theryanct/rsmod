@@ -25,8 +25,10 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
+import org.rsmod.content.quests.trollstronghold.TrollStronghold
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -117,12 +119,7 @@ constructor(
     /* The way in */
 
     private suspend fun ProtectedAccess.boulder() {
-        // Troll Stronghold unlocks the boulder path (Ryan 12-08: quest unlocks stay locked). The
-        // little crack (60 Agility) is the Wiki's other way in and is not gated here.
-        if (!player.isQuestComplete(TROLL_STRONGHOLD)) {
-            mes("You need to complete Troll Stronghold to move this boulder.") // Authored (not Wiki).
-            return
-        }
+        if (!entranceUnlocked()) return
         if (player.statBase(stats.strength) < 60) {
             // Authored (not Wiki): the Wiki gives the level, not the message.
             mes("You need a Strength level of 60 to move this boulder.")
@@ -132,7 +129,19 @@ constructor(
         telejump(if (player.coords.z <= BOULDER.z) BOULDER_NORTH else BOULDER_SOUTH)
     }
 
+    /**
+     * Wiki: the entrance (the boulder's Strength route and the crack's Agility route alike) needs
+     * Troll Stronghold partly done: Dad beaten (Ryan 12-08: quest unlocks stay locked).
+     * TODO(CAs): "or the Easy Combat Achievements" once Combat Achievements exist.
+     */
+    private fun ProtectedAccess.entranceUnlocked(): Boolean {
+        if (player.questState(TROLL_STRONGHOLD) >= TrollStronghold.DAD) return true
+        mes("You need to beat Dad in Troll Stronghold to get past here.") // Authored (not Wiki).
+        return false
+    }
+
     private suspend fun ProtectedAccess.crack(loc: BoundLocInfo) {
+        if (!entranceUnlocked()) return
         if (player.statBase(stats.agility) < 60) {
             // Authored (not Wiki).
             mes("You need an Agility level of 60 to squeeze through the crack.")
