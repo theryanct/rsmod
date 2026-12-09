@@ -80,7 +80,7 @@ class RovingElvesSpecPlaythroughTest {
             qpBefore = it.questPoints
         }
         standAt(BY_ELUNED, teleport = true)
-        talk("roving_islwyn_1op", at = ISLWYN, options = listOf("Shields are for wimps! Give me the bow!"))
+        talk("roving_islwyn_1op", at = ISLWYN, options = listOf("Shields are for wimps! Give me the bow!", "Okay, see you later."))
         expectComplete()
         expectCarrying("crystal_bow")
         server("1 qp, 10,000 strength xp (Wiki)") {
