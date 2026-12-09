@@ -949,7 +949,7 @@ constructor(
         }
         // Authored sight ranges (the Wiki describes the puzzle, not the tiles).
         val g3 = guard(player, 2)
-        if (here.z >= 5190) mes("DTTDDIAG patrol t=$mapClock you=$here g3=${g3?.coords} dest=${g3?.routeDestination} last=${lastGuard3[player]} away=${DttdTesting.patrolAway} dead=${player.deadCount()}") // DIAG: remove
+        if (here.z >= 5190) mes("DTTDDIAG patrol t=$mapClock you=$here g3=${g3?.coords} dest=${g3?.routeDestination} last=${lastGuard3[player]} away=${DttdTesting.patrolAway} dead=${player.deadCount()} restrict=${g3?.moveRestrict} strat=${g3?.collisionStrategy} speed=${g3?.moveSpeed} g4restrict=${guard(player, 3)?.moveRestrict}") // DIAG: remove
         if (g3 != null) {
             val d = g3.coords.chebyshevDistance(here)
             if (d <= 2) {
