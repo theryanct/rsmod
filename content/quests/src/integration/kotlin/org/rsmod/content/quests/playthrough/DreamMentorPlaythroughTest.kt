@@ -140,10 +140,9 @@ class DreamMentorPlaythroughTest {
         expectNear(DreamMentorHooks.ARENA_ENTRY, 2)
         expectVarbit("dream_cutscene_seen", 1)
         expectNotCarrying("dream_vial_full")
+        // The Illusive's death opens "Defeating the Illusive" (killSpawned drives it), then back to
+        // Lunar Isle by the brazier.
         for (fear in FEARS) killSpawned(fear, near = DreamMentorHooks.FEAR_POST, radius = 16)
-        // "Defeating the Illusive" opens on the kill (killSpawned doesn't drive it): click its 9
-        // pages through (Player right, Cyrisus left), then back to Lunar Isle by the brazier.
-        for (page in 0 until 9) pauseButton(if (page % 2 == 0) "chat_right:continue" else "chat_left:continue", -1)
         idle(2)
         expectState(DreamMentorHooks.CONQUERED)
         expectNear(DreamMentorHooks.BY_BRAZIER, 2)
