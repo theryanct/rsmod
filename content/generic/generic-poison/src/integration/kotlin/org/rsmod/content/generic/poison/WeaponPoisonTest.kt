@@ -31,10 +31,24 @@ class WeaponPoisonTest {
 
             // The 1-in-4 melee roll (other hit rolls may come first: queue several 0s).
             repeat(16) { random.next = 0 }
+            val diag = ArrayList<String>()
+            diag += "spawn hp=${npc.hitpoints} base=${npc.baseHitpointsLvl} anySubs=${eventBus.unbound[org.rsmod.api.npc.events.NpcHitEvents.AnyImpact::class.java]?.size}"
+            eventBus.subscribeKeyed(org.rsmod.api.npc.events.NpcHitEvents.Impact::class.java, type.id.toLong()) {
+                diag += "keyed Impact dmg=${hit.damage}"
+            }
             npc.queueHit(source = player, delay = 1, type = HitType.Melee, damage = 3, modifier = NpcHitModifier {})
-            advance(ticks = 2)
+            diag += "queued: ${npc.queueList.size}"
+            repeat(4) {
+                advance(ticks = 1)
+                diag += "tick hp=${npc.hitpoints} queue=${npc.queueList.size} seen=${seen.size}"
+            }
+            for (t in 0 until 40) {
+                advance(ticks = 1)
+                if (t % 5 == 0) diag += "t$t hp=${npc.hitpoints} timers=${npc.timerMap.isNotEmpty} seen=${seen.size}"
+            }
+            error("DIAG ${diag.joinToString(" | ")} | seen=$seen")
+            @Suppress("UNREACHABLE_CODE")
             val afterHit = npc.hitpoints
-            check(afterHit < 200) { "the dagger hit didn't land" }
 
             // Hits land 30 ticks apart; a 5-tick margin after each can't double-count.
             advance(ticks = POISON_HIT_INTERVAL + 5)
