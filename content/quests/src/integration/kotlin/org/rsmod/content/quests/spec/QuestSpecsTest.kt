@@ -102,12 +102,12 @@ class QuestSpecsTest {
             QuestSpecs.parseText(
                 "x",
                 v5Spec(
-                    whenAll = """["not_started", "owns:spade", "wears:amulet_of_accuracy", "inv_space:2", "at:3200,3200,3210,3210,0", "can_hand_in:beads", "!handed:beads:red_bead"]""",
+                    whenAll = """["not_started", "owns:spade", "wears:amulet_of_accuracy", "inv_space:2", "at:3200,3200,3210,3210,0", "can_hand_in:beads", "!handed:beads:red_bead", "!handing:yellow_bead"]""",
                     then = """["hand_in:beads", "add_var:imp+1"]""",
                 ),
             )
         val hand = spec.handIns.single()
-        assertEquals(listOf("red_bead", "black_bead"), hand.items.map { it.obj })
+        assertEquals(listOf("red_bead", "black_bead", "yellow_bead"), hand.items.map { it.obj })
         assertEquals("imp:1", hand.items[1].mark)
         assertEquals(1, hand.perTalk)
         assertEquals("Thanks for all of them", hand.last)
@@ -117,6 +117,7 @@ class QuestSpecsTest {
             assertThrows<QuestSpecException> { QuestSpecs.parseText("x", v5Spec(whenAll, then)) }.message.orEmpty()
         bad("""["handed:nope"]""").let { assertTrue("names no [[hand_ins]] key" in it) { it } }
         bad("""["handed:beads:white_bead"]""").let { assertTrue("names no item" in it) { it } }
+        bad("""["handing:white_bead"]""").let { assertTrue("names no [[hand_ins]] item" in it) { it } }
         bad("""["at:1,2,3"]""").let { assertTrue("at:x1,z1,x2,z2" in it) { it } }
         bad("""["inv_space:40"]""").let { assertTrue("inv_space:<1..28>" in it) { it } }
         bad("""["not_started"]""", """["add_var:imp=1"]""").let { assertTrue("add_var:<var>+<n>" in it) { it } }
@@ -147,7 +148,7 @@ class QuestSpecsTest {
         last = "Thanks for all of them"
         another = "Bring me the rest"
         then = ["set_state:2"]
-        items = [{ obj = "red_bead", mark = "imp:0" }, { obj = "black_bead", mark = "imp:1", section = "A black bead" }]
+        items = [{ obj = "red_bead", mark = "imp:0" }, { obj = "black_bead", mark = "imp:1", section = "A black bead" }, { obj = "yellow_bead", mark = "imp=3" }]
         [[external]]
         loc = "fountain"
         owner = "XHooks"

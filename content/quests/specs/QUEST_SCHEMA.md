@@ -57,6 +57,7 @@ Conditions (`when`, `if`, `[talk.conditions]` values) are strings; a list means 
 | `at:<x1>,<z1>,<x2>,<z2>[,<level>]` | the player stands in that box, corners inclusive (v5; pub vs ship) |
 | `handed:<hand_ins key>[:<obj>]` | every item (or that one) of the hand-in list is marked (v5) |
 | `can_hand_in:<hand_ins key>` | the player carries an item of the list that isn't marked yet (v5) |
+| `handing:<obj>` | inside a hand-in item's section: that item is the one being handed (v5; one shared section) |
 | `flag:<varbit>` / `not_flag:<varbit>` | varbit is non-zero / zero |
 | `var:<varp\|varbit><op><n>` | e.g. `var:dttd_tour_citizens=1` |
 | `quest:<key>` / `quest_started:<key>` | another spec'd or built quest is complete / started |
@@ -164,7 +165,8 @@ are not built yet. A combination another plugin already binds fails the boot (fa
 - `passages`: `{ loc, when = [...], refuse = "<section or message>", to = [x,z,level] }` (LockedPassages).
 - `drops`: `{ npc, obj, when = [...], once = true }` (QuestDrops).
 - `hand_ins` (v5): `{ key, items = [{ obj, mark, section? }], per_talk = 0, last?, another?, then = [...] }`.
-  `mark` is a varbit/varp (non-zero = handed) or `<var>:<bit>` (one bit of it). The `hand_in:<key>`
+  `mark` is a varbit/varp (non-zero = handed), `<var>:<bit>` (one bit of it) or `<var>=<n>` (handed
+  at n or more; marking writes n: dig-spot varbits that count 0 buried, 1 dug, 2 handed). The `hand_in:<key>`
   action takes each carried, unmarked item (at most `per_talk`, 0 = all), marks it and runs its
   `section`; then `last` + `then` when every item is marked, else `another`. Call it from a
   `[[talk]]` rule (`when = ["can_hand_in:<key>"]`); use_items on that talk covers item-on-npc.
@@ -212,6 +214,6 @@ so give the real one).
   requirements; Dream Mentor 85). `[[interact]] obj = "<held obj>"` + `use`: item on held item,
   either order (Dig Site); exactly one of loc / npc / obj per interact.
 - 5 (2026-12-09): additive. Predicates `owns`, `wears`, `inv_space[:n]`, `at:` box, `handed`,
-  `can_hand_in`; actions `add_var`, `hand_in`. `[[hand_ins]]` (per-item marks, `per_talk`, last /
+  `can_hand_in`, `handing`; actions `add_var`, `hand_in`. `[[hand_ins]]` (per-item marks, `per_talk`, last /
   another / then) and `[[external]]` (documentation). Deferred: loc swaps (use `hook:`),
   take-all-of-obj, per-section options, `followers.lost_section`.
