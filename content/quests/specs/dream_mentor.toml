@@ -29,8 +29,7 @@ dream_vial = [22, "complete"]
 "kotlin:fear_killed" = ["24->26"]
 
 [requirements]
-# "Lunar Diplomacy" (Wiki) goes back in when LD merges to main: an unbuilt quest fails the boot (DM ships first, Ryan 12-09).
-quests = ["The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village", "Jungle Potion", "Eadgar's Ruse", "Druidic Ritual", "Troll Stronghold", "Death Plateau"]  # Wiki Quest details
+quests = ["Lunar Diplomacy", "The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village", "Jungle Potion", "Eadgar's Ruse", "Druidic Ritual", "Troll Stronghold", "Death Plateau"]  # Wiki Quest details
 skills = []  # Wiki Quest details
 # combat 85: hand-coded, predicate hook:dream_combat85 on the start rule.
 

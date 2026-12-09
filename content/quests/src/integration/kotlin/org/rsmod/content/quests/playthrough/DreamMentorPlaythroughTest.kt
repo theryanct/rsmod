@@ -13,6 +13,7 @@ import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy.Companion.LUNAR_DIPLOMACY
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.generic.locs.water.WaterSources
@@ -29,8 +30,7 @@ import org.rsmod.map.CoordGrid
  * Oneiromancer's dream vial (22), the Potion of Shared Dreaming (24), the brazier, the dream: his four
  * fears killed in turn (26), and the Oneiromancer's ending.
  *
- * TODO(LD-req): Lunar Diplomacy is a Wiki requirement, left out of the spec until LD is on main
- * (an unbuilt quest fails the boot); complete it here as a prereq when it goes back in.
+ * Requirements (Wiki): Lunar Diplomacy and its own chain, completed as prereqs.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -49,7 +49,7 @@ class DreamMentorPlaythroughTest {
         )
 
     private fun PlaythroughBuilder.requirements() {
-        for (quest in listOf(FREMENNIK_TRIALS, LOST_CITY, RUNE_MYSTERIES, SHILO_VILLAGE, JUNGLE_POTION, EADGARS_RUSE, DRUIDIC_RITUAL, TROLL_STRONGHOLD, DEATH_PLATEAU)) {
+        for (quest in listOf(LUNAR_DIPLOMACY, FREMENNIK_TRIALS, LOST_CITY, RUNE_MYSTERIES, SHILO_VILLAGE, JUNGLE_POTION, EADGARS_RUSE, DRUIDIC_RITUAL, TROLL_STRONGHOLD, DEATH_PLATEAU)) {
             completeOtherQuest(quest)
         }
         // Combat 85 (Wiki): 99 melee stats; melee outweighs ranged/magic, so he wants the melee set.
