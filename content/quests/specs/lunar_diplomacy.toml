@@ -72,11 +72,11 @@ when = ["state=10"]
 section = "Before getting the seal of passage"
 
 [[talk.rules]]
-when = ["state in 20..189", "!carries:lunar_seal_of_passage"]
+when = ["state>=20", "state<=189", "!carries:lunar_seal_of_passage"]
 section = "After losing the seal of passage"
 
 [[talk.rules]]
-when = ["state in 20..189", "carries:lunar_seal_of_passage"]
+when = ["state>=20", "state<=189", "carries:lunar_seal_of_passage"]
 section = "Holding the seal of passage"
 
 [[talk.rules]]
@@ -95,7 +95,7 @@ when = ["state=30"]
 section = "Cabin boy"
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "Cabin boy (2)"
 
 [[talk.rules]]
@@ -123,7 +123,7 @@ when = ["state=100"]
 section = "Talking to the Cabin boy after suspecting him"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "Cabin boy (8)"
 
 [[talk.rules]]
@@ -146,7 +146,7 @@ when = ["state=30"]
 section = "'Eagle-eye' Shultz"
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "'Eagle-eye' Shultz (2)"
 
 [[talk.rules]]
@@ -174,7 +174,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "'Eagle-eye' Shultz or 'Beefy' Burns"
 
 [[talk.rules]]
@@ -193,7 +193,7 @@ when = ["state=30"]
 section = "First mate 'Davey-boy'"
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "First mate 'Davey-boy' (2)"
 
 [[talk.rules]]
@@ -221,7 +221,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "First mate 'Davey-boy' or 'Picarron' Pete"
 
 [[talk.rules]]
@@ -272,7 +272,7 @@ when = ["state=100"]
 section = "'Bird's-Eye' Jack"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "'Bird's-Eye' Jack (2)"
 
 [[talk.rules]]
@@ -291,7 +291,7 @@ when = ["state=30"]
 section = "'Beefy' Burns"
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "'Beefy' Burns (2)"
 
 [[talk.rules]]
@@ -319,7 +319,7 @@ when = ["state=100"]
 section = "'Beefy' Burns (7)"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "'Eagle-eye' Shultz or 'Beefy' Burns"
 
 [[talk.rules]]
@@ -370,7 +370,7 @@ when = ["state=100"]
 section = "Captain Bentley (6)"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "Captain Bentley (7)"
 
 [[talk.rules]]
@@ -416,7 +416,7 @@ section = "Captain Bentley"
 npcs = ["lunar_pirate_generic_pirate_9"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "'Lecherous' Lee"
 
 [[talk.rules]]
@@ -444,7 +444,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "'Lecherous' Lee or 'Sticky' Sanders"
 
 [[talk.rules]]
@@ -459,7 +459,7 @@ section = "'Lecherous' Lee (7)"
 npcs = ["lunar_pirate_generic_pirate_10"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "'Sticky' Sanders"
 
 [[talk.rules]]
@@ -487,7 +487,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "'Lecherous' Lee or 'Sticky' Sanders"
 
 [[talk.rules]]
@@ -502,7 +502,7 @@ section = "'Sticky' Sanders (8)"
 npcs = ["lunar_pirate_generic_pirate_5"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "Jack Sails"
 
 [[talk.rules]]
@@ -530,7 +530,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "Jack Sails (7)"
 
 [[talk.rules]]
@@ -545,7 +545,7 @@ section = "Jack Sails (9)"
 npcs = ["lunar_pirate_generic_pirate_4"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "Murky Pat"
 
 [[talk.rules]]
@@ -573,7 +573,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "Murky Pat (7)"
 
 [[talk.rules]]
@@ -588,7 +588,7 @@ section = "Murky Pat (9)"
 npcs = ["lunar_pirate_generic_pirate_8"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "Jenny Blade"
 
 [[talk.rules]]
@@ -616,7 +616,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "Jenny Blade (7)"
 
 [[talk.rules]]
@@ -631,7 +631,7 @@ section = "Jenny Blade (9)"
 npcs = ["lunar_pirate_generic_pirate_3"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "Tommy 2-times"
 
 [[talk.rules]]
@@ -659,7 +659,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "Tommy 2-times (7)"
 
 [[talk.rules]]
@@ -674,7 +674,7 @@ section = "Tommy 2-times (9)"
 npcs = ["lunar_pirate_generic_pirate_2"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "Bedread the bold"
 
 [[talk.rules]]
@@ -702,7 +702,7 @@ when = ["state=100"]
 section = "Bedread the bold (7)"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "Bedread the bold (8)"
 
 [[talk.rules]]
@@ -717,7 +717,7 @@ section = "Bedread the bold (10)"
 npcs = ["lunar_pirate_generic_pirate_1"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "'Picarron' Pete"
 
 [[talk.rules]]
@@ -745,7 +745,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "First mate 'Davey-boy' or 'Picarron' Pete"
 
 [[talk.rules]]
@@ -760,7 +760,7 @@ section = "'Picarron' Pete (7)"
 npcs = ["lunar_pirate_generic_pirate_7"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "'Beedy-eye' Jones"
 
 [[talk.rules]]
@@ -788,7 +788,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "'Beedy-eye' Jones (7)"
 
 [[talk.rules]]
@@ -803,7 +803,7 @@ section = "'Beedy-eye' Jones (9)"
 npcs = ["lunar_pirate_generic_pirate_6"]
 
 [[talk.rules]]
-when = ["state in 40..45"]
+when = ["state>=40", "state<=45"]
 section = "'Betty' B.Boppin"
 
 [[talk.rules]]
@@ -831,7 +831,7 @@ when = ["state=100"]
 section = "Other crewmembers"
 
 [[talk.rules]]
-when = ["state in 110..118"]
+when = ["state>=110", "state<=118"]
 section = "'Betty' B.Boppin (7)"
 
 [[talk.rules]]
