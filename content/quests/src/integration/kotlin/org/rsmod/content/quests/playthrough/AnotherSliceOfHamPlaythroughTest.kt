@@ -147,18 +147,20 @@ class AnotherSliceOfHamPlaythroughTest {
                 expectCarrying("slice_teleport_artifact")
                 // Still at the test start (Lumbridge), not in the Goblin Village.
                 expectNear(CoordGrid(3234, 3231, 0), radius = 10)
-                // Four law runes and two molten glass (one noted): two Dorgesh-Kaan spheres.
+                // Four law runes and two molten glass (one noted): enough for two, one asked for.
                 give("lawrune", 4)
                 give("molten_glass")
                 give("cert_molten_glass")
-                npcOp("dorgesh_oldak", "Buy-sphere", at = OLDAK, options = listOf("Dorgesh-Kaan."))
+                npcOp("dorgesh_oldak", "Buy-sphere", at = OLDAK, options = listOf("Dorgesh-Kaan.", "#1"))
                 expectHeard("I have 4 law runes and 2 pieces of molten glass here!")
-                expectCarrying("dorgesh_teleport_artifact", 2)
-                expectNotCarrying("lawrune")
-                expectNotCarrying("molten_glass")
-                expectNotCarrying("cert_molten_glass")
-                heldOp("dorgesh_teleport_artifact", "Break")
+                expectHeard("I can make you 2 moving-over-distance spheres with them!")
+                expectHeard("Oldak makes you 1 moving-over-distance spheres.")
                 expectCarrying("dorgesh_teleport_artifact", 1)
+                expectCarrying("lawrune", 2)
+                expectCarrying("cert_molten_glass", 1)
+                expectNotCarrying("molten_glass")
+                heldOp("dorgesh_teleport_artifact", "Break")
+                expectNotCarrying("dorgesh_teleport_artifact")
                 expectNear(CoordGrid(2715, 5356, 0), radius = 20)
             }
         )
