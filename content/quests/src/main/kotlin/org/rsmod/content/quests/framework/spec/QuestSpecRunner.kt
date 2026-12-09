@@ -1,0 +1,395 @@
+package org.rsmod.content.quests.framework.spec
+
+import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.quests.framework.BuiltQuests
+import org.rsmod.content.quests.framework.JournalStages
+import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
+import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.Followers
+import org.rsmod.content.quests.framework.blocks.HandIns
+import org.rsmod.content.quests.framework.blocks.QuestDrops
+import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.isQuestStarted
+import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.onNpcOpLabel
+import org.rsmod.content.quests.framework.questPoints
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.game.type.npc.UnpackedNpcType
+import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.stat.StatTypeList
+import org.rsmod.game.type.stat.UnpackedStatType
+import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.game.type.varp.VarpTypeList
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * The Kotlin side of a spec's `hook:<name>` entries, registered by the quest's anchor and passed
+ * to [QuestSpecRunner.bind]. Every hook a spec names must be registered (checked at bind).
+ */
+public class QuestSpecHooks {
+    internal val actions = HashMap<String, suspend ProtectedAccess.(Npc?) -> Unit>()
+    internal val predicates = HashMap<String, (Player) -> Boolean>()
+
+    /** `hook:<name>` as an action: a fight, cutscene or puzzle. [Npc] is the rule's npc, if any. */
+    public fun action(name: String, block: suspend ProtectedAccess.(Npc?) -> Unit) {
+        actions[name] = block
+    }
+
+    /** `hook:<name>` as a predicate. */
+    public fun predicate(name: String, block: (Player) -> Boolean) {
+        predicates[name] = block
+    }
+}
+
+/**
+ * Runs a quest spec (QUEST_SCHEMA.md) for the quest's own script, its Kotlin anchor:
+ * ```
+ * override fun ScriptContext.startup() { with(spec) { bind(IMP_CATCHER, "imp_catcher", ImpCatcher::class.java) } }
+ * ```
+ * Binding from the anchor keeps QuestAudit attribution, the playthrough's script list and
+ * BuiltQuests unchanged. Names resolve against the type lists at bind time (a bad name fails the
+ * boot); anything the loader doesn't build has already failed the load.
+ */
+public class QuestSpecRunner
+@Inject
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val objTypes: ObjTypeList,
+    private val locTypes: LocTypeList,
+    private val statTypes: StatTypeList,
+    private val varpTypes: VarpTypeList,
+    private val varbitTypes: VarBitTypeList,
+    private val xpMods: XpModifiers,
+    private val objRepo: ObjRepository,
+    private val followers: Followers,
+    private val tempSpawns: TempSpawns,
+    private val questDrops: QuestDrops,
+    private val diaries: AchievementDiaries,
+) {
+    /** One bound spec: the quest, its dialogue, its resolved obj sets and its hooks. */
+    private class Bound(
+        val quest: QuestDef,
+        val spec: QuestSpec,
+        val anchor: Class<*>,
+        val sets: Map<String, List<UnpackedObjType>>,
+        val hooks: QuestSpecHooks,
+    ) {
+        val dialogue: QuestDialogue by lazy { QuestDialogue.load(anchor, spec.dialogue) }
+    }
+
+    /** The conversation parts a rule list runs with ([QuestSpec.Talk] or [QuestSpec.Interact]). */
+    private class Rules(
+        val rules: List<QuestSpec.TalkRule>,
+        val conditions: Map<String, String>,
+        val options: Map<String, List<String>>,
+        val visible: Map<String, String>,
+    )
+
+    public fun ScriptContext.bind(
+        quest: QuestDef,
+        key: String,
+        anchor: Class<*>,
+        hooks: QuestSpecHooks = QuestSpecHooks(),
+    ) {
+        val spec = QuestSpecs.load(key)
+        for (name in spec.hooks) {
+            if (name !in hooks.actions && name !in hooks.predicates) {
+                throw QuestSpecException("$key: hook '$name' is in [quest] hooks but the anchor registers none")
+            }
+        }
+        val bound = Bound(quest, spec, anchor, spec.items.mapValues { (_, names) -> names.map(::obj) }, hooks)
+        // Resolve every name now: a typo fails the boot, not the first player to reach it.
+        spec.requirements.quests.forEach { questDef(it) }
+        spec.requirements.skills.forEach { stat(it.stat) }
+        spec.spawns.forEach { npc(it.npc) }
+        if (spec.journal.isNotEmpty()) {
+            JournalStages.register(quest) { player ->
+                spec.journal.firstOrNull { rule -> rule.whenAll.all { test(bound, player, it) } }?.step
+            }
+        }
+        // The real ending and ::questcomplete both grant through this.
+        QuestRewards.register(quest) {
+            for (item in spec.rewards.items) invAddOrDrop(objRepo, obj(item.obj), item.count)
+            for (xp in spec.rewards.xp) {
+                val stat = stat(xp.stat)
+                statAdvance(stat, xp.amount * xpMods.get(player, stat))
+            }
+        }
+        for (f in spec.followers) {
+            val type = npc(f.npc)
+            followers.persist(f.key, type) { player -> f.whenAll.all { test(bound, player, it) } }
+        }
+        for (d in spec.drops) {
+            questDrops.register(npc(d.npc), obj(d.obj), { player -> d.whenAll.all { test(bound, player, it) } }, d.count)
+        }
+        for (talk in spec.talks) {
+            val rules = Rules(talk.rules, talk.conditions, talk.options, talk.visible)
+            val useObjs = talk.useItems.flatMap { bound.sets[it] ?: listOf(obj(it)) }
+            // Talk-to goes through QuestTalk, so a spec shares an npc with other quests (hand-written
+            // or spec'd) the way hand-written quests do: wanted while one of its rules applies.
+            val wants: ProtectedAccess.() -> Boolean = { rules.rules.any { r -> r.whenAll.all { test(bound, player, it) } } }
+            for (name in talk.npcs) {
+                val npc = npc(name)
+                if (npcTypes[npc].op.none { it.equals("Talk-to", ignoreCase = true) }) {
+                    throw QuestSpecException("$key: npc '$name' has no Talk-to op")
+                }
+                with(QuestTalk) {
+                    if (talk.default) {
+                        default(npcTypes, npc, quest, wants) { runRules(bound, rules, it) }
+                    } else {
+                        register(npcTypes, npc, quest, wants) { runRules(bound, rules, it) }
+                    }
+                }
+                // Using a hand-in item on the npc runs the same conversation (skipped, with a
+                // warning, where another quest already binds that item on the npc).
+                with(HandIns) { useOnTalk(npc, useObjs) { runRules(bound, rules, it) } }
+            }
+        }
+        for (i in spec.interacts) {
+            val rules = Rules(i.rules, i.conditions, i.options, emptyMap())
+            val useObjs = i.use.flatMap { bound.sets[it] ?: listOf(obj(it)) }
+            if (i.loc != null) {
+                val loc = loc(i.loc)
+                if (i.op != null && !onLocOpLabel(locTypes, loc, i.op) { runRules(bound, rules, null) }) {
+                    throw QuestSpecException("$key: loc '${i.loc}' has no '${i.op}' op")
+                }
+                for (o in useObjs) onOpLocU(loc, o) { runRules(bound, rules, null) }
+            } else {
+                val npc = npc(checkNotNull(i.npc))
+                if (i.op != null && !onNpcOpLabel(npcTypes, npc, i.op) { runRules(bound, rules, it) }) {
+                    throw QuestSpecException("$key: npc '${i.npc}' has no '${i.op}' op")
+                }
+                for (o in useObjs) onOpNpcU(npc, o) { runRules(bound, rules, it.npc) }
+            }
+        }
+    }
+
+    private suspend fun ProtectedAccess.runRules(bound: Bound, rules: Rules, npc: Npc?) {
+        val rule = rules.rules.firstOrNull { r -> r.whenAll.all { test(bound, player, it) } } ?: return
+        if (rule.start && !meetsRequirements(bound, player)) {
+            val refuse = bound.spec.requirements.refuse
+            if (refuse != null) {
+                runQuestSection(npc, bound.dialogue, refuse)
+            } else {
+                // Authored (not Wiki): only when the transcript has no refusal section.
+                mes("You don't meet the requirements to start ${bound.spec.name}.")
+            }
+            return
+        }
+        val hooks =
+            SimpleQuestHooks(
+                conditions = rules.conditions.mapValues { (_, p) -> { test(bound, player, p) } },
+                options = rules.options.mapValues { (_, actions) -> suspend { for (a in actions) act(bound, npc, a) } },
+                visibility = rules.visible.mapValues { (_, p) -> { test(bound, player, p) } },
+            )
+        val authored = rule.authored
+        val section = rule.section
+        if (authored != null && npc != null) {
+            startDialogue(npc) {
+                val mood =
+                    when (authored.mood) {
+                        "happy" -> happy
+                        "sad" -> sad
+                        "angry" -> angry
+                        "confused" -> confused
+                        "shocked" -> shocked
+                        "laugh" -> laugh
+                        else -> neutral
+                    }
+                chatNpc(mood, authored.text)
+            }
+        } else if (section != null) {
+            runQuestSection(npc, bound.dialogue, section, hooks)
+        }
+        for (a in rule.then) if (!act(bound, npc, a)) return
+        for (after in rule.after) {
+            if (!after.ifAll.all { test(bound, player, it) }) continue
+            for (a in after.actions) if (!act(bound, npc, a)) return
+            return
+        }
+    }
+
+    private fun meetsRequirements(bound: Bound, player: Player): Boolean {
+        val req = bound.spec.requirements
+        if (req.quests.any { !player.isQuestComplete(questDef(it)) }) return false
+        for (s in req.skills) {
+            val stat = stat(s.stat)
+            val level = if (s.boostable) player.stat(stat) else player.statBase(stat)
+            if (level < s.level) return false
+        }
+        return player.questPoints >= req.qp
+    }
+
+    /** A spec predicate (QUEST_SCHEMA.md); a leading `!` negates it. */
+    private fun test(bound: Bound, player: Player, expr: String): Boolean {
+        if (expr.startsWith("!")) return !test(bound, player, expr.substring(1))
+        val state = player.questState(bound.quest)
+        val arg = expr.substringAfter(':', "")
+        return when {
+            expr == "started" -> state > 0
+            expr == "not_started" -> state == 0
+            expr == "complete" -> state >= bound.quest.complete
+            expr.startsWith("state") -> compare(state, expr.removePrefix("state"), bound.quest.complete)
+            expr.startsWith("carries_all:") -> bound.set(arg).all { has(player, it, 1) }
+            expr.startsWith("carries_any:") -> bound.set(arg).any { has(player, it, 1) }
+            expr.startsWith("carries_none:") -> bound.set(arg).none { has(player, it, 1) }
+            expr.startsWith("carries:") -> {
+                val parts = arg.split(':')
+                has(player, obj(parts[0]), parts.getOrNull(1)?.toInt() ?: 1)
+            }
+            expr.startsWith("flag:") -> readVar(player, arg) != 0
+            expr.startsWith("not_flag:") -> readVar(player, arg) == 0
+            expr.startsWith("var:") -> {
+                val name = arg.takeWhile { it.isLetterOrDigit() || it == '_' }
+                compare(readVar(player, name), arg.removePrefix(name), bound.quest.complete)
+            }
+            expr.startsWith("quest:") -> player.isQuestComplete(questDef(arg))
+            expr.startsWith("quest_started:") -> player.isQuestStarted(questDef(arg))
+            expr.startsWith("skill:") || expr.startsWith("base:") -> {
+                val name = arg.takeWhile { it.isLetterOrDigit() || it == '_' }
+                val stat = stat(name)
+                val level = if (expr.startsWith("base:")) player.statBase(stat) else player.stat(stat)
+                compare(level, arg.removePrefix(name), bound.quest.complete)
+            }
+            expr.startsWith("follower:") -> followers.has(player, arg)
+            expr.startsWith("hook:") ->
+                bound.hooks.predicates[arg]?.invoke(player)
+                    ?: throw QuestSpecException("${bound.spec.key}: no predicate hook '$arg'")
+            else -> throw QuestSpecException("${bound.spec.key}: predicate '$expr' is not built")
+        }
+    }
+
+    /** `=N`, `<N`, `>=N`, `<=N`, `>N`, ` in A..B` (N may be `complete`). */
+    private fun compare(value: Int, rest: String, complete: Int): Boolean {
+        val r = rest.trim()
+        fun n(s: String): Int = if (s.trim() == "complete") complete else s.trim().toInt()
+        return when {
+            r.startsWith("in ") -> {
+                val (a, b) = r.removePrefix("in ").split("..")
+                value in n(a)..n(b)
+            }
+            r.startsWith(">=") -> value >= n(r.substring(2))
+            r.startsWith("<=") -> value <= n(r.substring(2))
+            r.startsWith(">") -> value > n(r.substring(1))
+            r.startsWith("<") -> value < n(r.substring(1))
+            r.startsWith("=") -> value == n(r.substring(1))
+            else -> throw QuestSpecException("bad comparison '$rest'")
+        }
+    }
+
+    /** A spec action; false stops the rule (a `take` that finds the item gone). */
+    private suspend fun ProtectedAccess.act(bound: Bound, npc: Npc?, expr: String): Boolean {
+        val arg = expr.substringAfter(':', "")
+        when (expr.substringBefore(':')) {
+            "set_state" -> player.setQuestState(bound.quest, arg.toInt())
+            "take" -> {
+                val parts = arg.split(':')
+                val o = obj(parts[0])
+                val count = parts.getOrNull(1)?.toInt() ?: 1
+                if (!carries(o, count)) return false
+                invDel(inv, o, count)
+            }
+            "take_all" -> {
+                val set = bound.set(arg)
+                if (!set.all { carries(it) }) return false
+                for (o in set) invDel(inv, o)
+            }
+            "give" -> {
+                val parts = arg.split(':')
+                invAddOrDrop(objRepo, obj(parts[0]), parts.getOrNull(1)?.toInt() ?: 1)
+            }
+            "section" -> runQuestSection(npc, bound.dialogue, arg)
+            // Rewards come from the QuestRewards hook bound above.
+            "complete" -> completeQuest(bound.quest)
+            "mes" -> mes(arg)
+            "set_flag" -> writeVar(player, arg, 1)
+            "clear_flag" -> writeVar(player, arg, 0)
+            "set_var" -> writeVar(player, arg.substringBefore('='), arg.substringAfter('=').toInt())
+            "spawn" -> {
+                val s = bound.spec.spawns.first { it.key == arg }
+                val at = CoordGrid(s.at[0], s.at[1], s.at[2])
+                tempSpawns.spawn(player, s.key, npc(s.npc), at, s.lifetime, attack = s.attack)
+            }
+            "despawn" -> tempSpawns.despawn(player, arg)
+            "follow" -> followers.start(player, arg, npc(bound.spec.followers.first { it.key == arg }.npc))
+            "unfollow" -> followers.stop(player, arg)
+            "tele" -> {
+                val (x, z, level) = arg.split(',').map { it.trim().toInt() }
+                telejump(CoordGrid(x, z, level))
+            }
+            "xp" -> {
+                val stat = stat(arg.substringBefore(':'))
+                statAdvance(stat, arg.substringAfter(':').toDouble() * xpMods.get(player, stat))
+            }
+            "diary" -> diaries.complete(player, DiaryTask.valueOf(arg))
+            "hook" -> {
+                val hook = bound.hooks.actions[arg] ?: throw QuestSpecException("${bound.spec.key}: no action hook '$arg'")
+                hook(npc)
+            }
+            else -> throw QuestSpecException("${bound.spec.key}: action '$expr' is not built")
+        }
+        return true
+    }
+
+    /** A var by name: varbit first (most quest flags), then varp. */
+    private fun readVar(player: Player, name: String): Int {
+        varbitTypes.values.firstOrNull { it.internalName == name }?.let { return player.vars[it] }
+        varpTypes.values.firstOrNull { it.internalName == name }?.let { return player.vars[it] }
+        throw QuestSpecException("no varbit or varp '$name'")
+    }
+
+    private fun writeVar(player: Player, name: String, value: Int) {
+        varbitTypes.values.firstOrNull { it.internalName == name }?.let { return VarPlayerIntMapSetter.set(player, it, value) }
+        varpTypes.values.firstOrNull { it.internalName == name }?.let { return VarPlayerIntMapSetter.set(player, it, value) }
+        throw QuestSpecException("no varbit or varp '$name'")
+    }
+
+    private fun has(player: Player, obj: UnpackedObjType, count: Int): Boolean = player.inv.count(obj) >= count
+
+    private fun Bound.set(name: String): List<UnpackedObjType> =
+        sets[name] ?: throw QuestSpecException("${spec.key}: no [items] set '$name'")
+
+    /** A quest by spec key (`the_giant_dwarf`) or exact Wiki name. */
+    private fun questDef(name: String): QuestDef =
+        BuiltQuests.all.firstOrNull { it.name == name || slug(it.name) == name }
+            ?: throw QuestSpecException("no built quest '$name'")
+
+    private fun slug(name: String): String = name.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+
+    private fun npc(name: String): UnpackedNpcType =
+        npcTypes.values.firstOrNull { it.internalName == name } ?: throw QuestSpecException("no npc '$name'")
+
+    private fun obj(name: String): UnpackedObjType =
+        objTypes.values.firstOrNull { it.internalName == name } ?: throw QuestSpecException("no obj '$name'")
+
+    private fun loc(name: String): UnpackedLocType =
+        locTypes.values.firstOrNull { it.internalName == name } ?: throw QuestSpecException("no loc '$name'")
+
+    private fun stat(name: String): UnpackedStatType =
+        statTypes.values.firstOrNull { it.internalName == name } ?: throw QuestSpecException("no stat '$name'")
+}
