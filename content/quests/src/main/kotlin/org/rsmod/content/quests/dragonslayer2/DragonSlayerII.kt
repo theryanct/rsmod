@@ -157,8 +157,8 @@ constructor(
     private suspend fun ProtectedAccess.talkDallasMusa(npc: Npc) {
         if (state == STARTED) {
             // Either answer ends in "Meet me in Elvarg's Lair": that's where he goes.
-            val toLair = { setState(LAIR) }
-            val hooks = SimpleQuestHooks(options = mapOf("Remind me." to toLair, "Yes I know it well." to toLair))
+            val hooks =
+                SimpleQuestHooks(options = mapOf("Remind me." to { setState(LAIR) }, "Yes I know it well." to { setState(LAIR) }))
             runQuestSection(npc, dialogue, "Talking to Dallas Jones", hooks, speakers)
         } else {
             startDialogue(npc) { chatNpc(neutral, "Meet me in Elvarg's Lair beneath Crandor when you're ready to begin.") }
