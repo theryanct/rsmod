@@ -5,8 +5,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam
 import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam.Companion.ANOTHER_SLICE_OF_HAM
@@ -21,6 +24,8 @@ import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.interact.InteractionNpc
 import org.rsmod.map.CoordGrid
 
 /**
@@ -203,8 +208,38 @@ class AnotherSliceOfHamPlaythroughTest {
                 // Chapter 5: Zanik can't be untied mid-fight; Sigmund down, then the tracks.
                 locOp("slice_zanik_tied_up", "Untie", near = ZANIK_TIED, expectDialogue = true)
                 expectHeard("You cannot untie Zanik until you have defeated Sigmund!")
-                killSpawned("slice_sigmund_showdown", near = SIGMUND)
-                idle(3)
+                // The real fight: melee and he prays against it (no damage, his melee form); the
+                // ancient mace's special takes his prayers away; then real hits finish him.
+                setLevel("attack", 99)
+                setLevel("strength", 99)
+                setLevel("defence", 99)
+                setLevel("hitpoints", 99)
+                wear("ancient_goblin_mace")
+                npcOp("slice_sigmund_showdown", "Attack", at = SIGMUND, expectDialogue = false)
+                idle(8)
+                var target: Npc? = null
+                server("Sigmund prays against melee") { p ->
+                    val sigmund = (p.interaction as? InteractionNpc)?.target ?: error("not fighting Sigmund (${p.interaction})")
+                    target = sigmund
+                    check(sigmund.visType.internalName == "slice_sigmund_melee") { "Sigmund shows ${sigmund.visType.internalName}" }
+                    check(sigmund.hitpoints == sigmund.baseHitpointsLvl) { "melee went through his prayer (hp ${sigmund.hitpoints})" }
+                }
+                var prayerBefore = 0
+                server("special attack on, full energy") { p ->
+                    prayerBefore = p.prayerLvl
+                    VarPlayerIntMapSetter.set(p, varps.sa_energy, 1000)
+                    VarPlayerIntMapSetter.set(p, varps.sa_attack, 1)
+                }
+                idle(8)
+                server("the mace special took his prayers") { p ->
+                    val sigmund = target ?: error("no Sigmund")
+                    check(sigmund.visType.internalName == "slice_sigmund_noprayer" || sigmund.hitpoints < sigmund.baseHitpointsLvl) {
+                        "Sigmund still shows ${sigmund.visType.internalName}"
+                    }
+                    check(p.vars[varps.sa_energy] < 1000) { "the special never fired" }
+                    check(p.prayerLvl >= prayerBefore) { "prayer ${p.prayerLvl} < $prayerBefore" }
+                }
+                idle(80)
                 expectHeard("Bah! You win again")
                 expectHeard("Untie me before the train comes!")
                 expectState(AnotherSliceOfHam.SIGMUND)
