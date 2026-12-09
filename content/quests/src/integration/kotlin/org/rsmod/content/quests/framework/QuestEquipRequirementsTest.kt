@@ -53,6 +53,22 @@ class QuestEquipRequirementsTest {
     }
 
     @Test
+    fun GameTestState.`mythical cape stays locked until dragon slayer ii is built`() = runBasicGameTest {
+        QuestEquipRequirements.install()
+        withPlayerInit {
+            setMaxLevels(this)
+            setFeature(Feature.QuestGates, true)
+            val op = HeldEquipOp(cacheTypes.objs, EventBus())
+            val type = cacheTypes.objs.values.first { it.internalName == "mythical_cape" }
+            inv[4] = InvObj(type)
+            val refused = op.equip(this, invSlot = 4, inventory = inv)
+            assertInstanceOf<HeldEquipResult.Fail.QuestRequirements>(refused)
+            assertEquals(listOf(QuestEquipRequirements.DS2_MESSAGE), refused.messages)
+            assertEquals(InvObj(type), inv[4])
+        }
+    }
+
+    @Test
     fun GameTestState.`crystal bow needs 50 agility after roving elves`() = runBasicGameTest {
         QuestEquipRequirements.install()
         withPlayerInit {
