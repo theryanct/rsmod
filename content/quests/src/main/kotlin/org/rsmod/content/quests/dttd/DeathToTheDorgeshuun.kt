@@ -157,6 +157,9 @@ constructor(
         for (crack in listOf(DttdLocs.crack)) onLocOpLabel(locTypes, crack, "Squeeze-through") { squeeze(it) }
         for ((i, guard) in DttdNpcs.stealth_guards.withIndex()) {
             with(QuestTalk) { default(npcTypes, guard) { talkStealthGuard(i, it) } }
+            // Wiki: they stand at their posts (the side you talk from matters); only the third
+            // patrols and the fourth gives chase. CI 48226508669: guard 1 wandered off 2570,5189.
+            if (i != 2 && i != 3) org.rsmod.game.entity.npc.NpcWanderRules.setWanderRange(guard.id, 0)
         }
         OpInterceptors.register(ListenDoor())
         OpInterceptors.register(HamReturn())
