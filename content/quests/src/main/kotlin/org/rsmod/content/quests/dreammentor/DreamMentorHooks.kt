@@ -31,6 +31,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
+import org.rsmod.content.quests.framework.blocks.SharedLocUse
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -78,12 +79,17 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
             action(JACK_BANK) { jackChoice[player] = JackChoice.Bank }
             action(JACK_CYRISUS) { jackChoice[player] = JackChoice.Cyrisus }
             action(JACK_AFTER) { jackAfter() }
+            action(VIAL) { npc -> giveVial(npc) }
+            action(ENTER) { npc -> if (npc != null) enterDream(npc) }
         }
 
     fun ScriptContext.bindScenes(quest: QuestDef) {
         this@DreamMentorHooks.quest = quest
         onOpLoc1(DreamLocs.cave_wall_entrance) { crawl(it.loc.coords) }
-        onPlayerLogin { if (inCave(player.coords)) showCyrisus(player) }
+        onPlayerLogin { if (inCave(player.coords) || player.questState(quest) in LEFT_CAVE..POTION) showCyrisus(player) }
+        with(SharedLocUse) {
+            claim(DreamLocs.brazier, DreamObjs.tinderbox, "Dream Mentor", claims = { braziersTurn() }) { lightBrazier() }
+        }
         for (form in DreamNpcs.cave_forms) {
             onOpNpc3(form) { inspect() }
             onOpNpcU(form) { feed(it.npc, it.objType, it.invSlot) }
@@ -103,7 +109,9 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
     private fun ProtectedAccess.crawl(entrance: CoordGrid) {
         val toCave = entrance.chebyshevDistance(MINE_ENTRANCE) <= 1
         telejump(if (toCave) CAVE_SIDE else MINE_SIDE)
-        if (toCave) showCyrisus(player) else spawns.despawn(player, CYRISUS_KEY)
+        // Restored, he follows the player out ("I'll make my way there myself") to the Oneiromancer.
+        if (!toCave && player.questState(quest) == RESTORED) player.setQuestState(quest, LEFT_CAVE)
+        showCyrisus(player)
     }
 
     // Authored bounds (the Wiki gives none): the small cave east of the passage.
@@ -131,11 +139,27 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
     }
 
     private fun showCyrisus(player: Player) {
-        val want = formFor(player)
+        val state = player.questState(quest)
+        val outside = state in LEFT_CAVE..POTION
+        val want = if (outside) outsideForm(player, state) else formFor(player)
+        val at = if (state == LEFT_CAVE) BY_ONEIROMANCER else if (outside) BY_BRAZIER else CYRISUS_AT
+        if (!outside && !inCave(player.coords)) return spawns.despawn(player, CYRISUS_KEY)
         val live = spawns.active(player, CYRISUS_KEY)
-        if (live != null && want != null && live.type.isType(want)) return
+        if (live != null && want != null && live.type.isType(want) && live.coords.chebyshevDistance(at) <= 8) return
         spawns.despawn(player, CYRISUS_KEY)
-        if (want != null) spawns.spawn(player, CYRISUS_KEY, want, CYRISUS_AT, SPAWN_LIFETIME)
+        if (want != null) spawns.spawn(player, CYRISUS_KEY, want, at, SPAWN_LIFETIME)
+    }
+
+    /**
+     * Out of the cave, dressed (cache multinpcs on dream_cyris_multi): dream_cyrisus_outsidemulti
+     * 1-3 by the Oneiromancer, dream_cyrisus_outsidebraziermulti 4-6 by the brazier, in the order
+     * melee / caster / ranger.
+     */
+    private fun outsideForm(player: Player, state: Int): NpcType {
+        val style = player.vars[DreamVarbits.combattype].coerceIn(STYLE_MELEE, STYLE_RANGED)
+        val multi = if (state == LEFT_CAVE) style else style + 3
+        VarPlayerIntMapSetter.set(player, DreamVarbits.cyris_multi, multi)
+        return if (state == LEFT_CAVE) DreamNpcs.outside else DreamNpcs.outside_brazier
     }
 
     private fun ProtectedAccess.stage(state: Int) {
@@ -438,6 +462,43 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
         startDialogue { QuestDialogueRunner(object : QuestDialogueHooks {}, mapOf("Cyrisus" to DreamNpcs.cyrisus)).run(this, nodes) }
     }
 
+    // ------------------------------------------------------------------ the Oneiromancer and the potion
+
+    /**
+     * "Cyrisus." in her menu: at 20 the transcript's "I shall give you a vial" (stage 22, Cyrisus
+     * moves to the brazier); later, a replacement for a lost vial ("Now that wasn't difficult, was
+     * it?") unless the player has no space.
+     */
+    private fun ProtectedAccess.giveVial(npc: Npc?) {
+        val state = player.questState(quest)
+        if (state != LEFT_CAVE && state != MAKING) return
+        if (state == MAKING && DreamObjs.vials.any { invTotal(inv, it) > 0 || invTotal(bank, it) > 0 }) return
+        if (inv.freeSpace() == 0) return
+        invAdd(inv, DreamObjs.vial_empty)
+        if (state == LEFT_CAVE) {
+            player.setQuestState(quest, MAKING)
+            showCyrisus(player)
+        }
+    }
+
+    /** The ceremonial brazier is DM's to light from the potion stage until it's lit (Lunar Diplomacy claims it at LD 160). */
+    private fun ProtectedAccess.braziersTurn(): Boolean =
+        player.questState(quest) in MAKING..POTION && player.vars[DreamVarbits.brazier_lit] == 0
+
+    private fun ProtectedAccess.lightBrazier() {
+        set(DreamVarbits.brazier_lit, 1)
+        mes("You light the brazier.") // Authored (not Wiki).
+    }
+
+    /** "Yes, let's go!": the brazier must be lit (Cyrisus: "light the brazier with a tinderbox first"). */
+    private suspend fun ProtectedAccess.enterDream(npc: Npc) {
+        if (player.vars[DreamVarbits.brazier_lit] == 0) {
+            return runQuestSection(npc, dialogue, "Trying to re-enter with the brazier unlit")
+        }
+        if (invTotal(inv, DreamObjs.vial_full) == 0) return
+        mes("The dream is not ready yet.") // Authored (not Wiki): stage 4 (the dream fight) replaces this.
+    }
+
     // ------------------------------------------------------------------ stage changes
 
     /**
@@ -490,6 +551,8 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
         const val JACK_BANK = "dream_jack_bank"
         const val JACK_CYRISUS = "dream_jack_cyrisus"
         const val JACK_AFTER = "dream_jack_after"
+        const val VIAL = "dream_vial"
+        const val ENTER = "dream_enter"
         const val CYRISUS_KEY = "cyrisus"
         const val SPAWN_LIFETIME = 100_000 // ticks: he stays while the player is in the cave
         const val CONVERSATIONS = "Possible conversations"
@@ -513,6 +576,8 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
         const val ARMAMENT = 16
         const val RESTORED = 18
         const val LEFT_CAVE = 20 // Quest Helper 20: he waits by the Oneiromancer
+        const val MAKING = 22 // the dream vial given; journal: "Fill the vial with water, add a goutweed"
+        const val POTION = 24 // the potion made; journal: "Light the Ceremonial Brazier ... Talk to Cyrisus"
 
         // dream_combattype, in the order of the cache's dream_cyrisus_outsidemulti (1 melee, 2 caster, 3 ranger).
         const val STYLE_MELEE = 1
@@ -542,6 +607,10 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
 
         val MINE_ENTRANCE = CoordGrid(2335, 10346, 2)
         val MINE_SIDE = CoordGrid(2335, 10346, 2)
+        // Authored tiles: beside the Oneiromancer (world spawn 2151,3868) and the ceremonial brazier
+        // (cache map: lunar_moonclan_brazier_multi 2072,3911, 2x2).
+        val BY_ONEIROMANCER = CoordGrid(2152, 3866, 0)
+        val BY_BRAZIER = CoordGrid(2074, 3911, 0)
         val CAVE_SIDE = CoordGrid(2341, 10356, 2)
         val CYRISUS_AT = CoordGrid(2346, 10360, 2) // Quest Helper
 
@@ -610,6 +679,7 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
 
 internal object DreamLocs : LocReferences() {
     val cave_wall_entrance = find("dream_cave_wall_entrance")
+    val brazier = find("lunar_moonclan_brazier_multi")
 }
 
 internal object DreamNpcs : NpcReferences() {
@@ -620,6 +690,9 @@ internal object DreamNpcs : NpcReferences() {
     val melee = find("dream_cyrisus_melee")
     val caster = find("dream_cyrisus_caster")
     val ranger = find("dream_cyrisus_ranger")
+
+    val outside = find("dream_cyrisus_outsidemulti")
+    val outside_brazier = find("dream_cyrisus_outsidebraziermulti")
 
     val cave_forms = listOf(unconscious, barely_conscious, sitting, cyrisus, melee, caster, ranger)
 }
@@ -641,6 +714,10 @@ internal object DreamInvs : InvReferences() {
 
 internal object DreamObjs : ObjReferences() {
     val chest = find("dream_chest")
+    val tinderbox = find("tinderbox")
+    val vial_empty = find("dream_vial_empty")
+    val vial_full = find("dream_vial_full")
+    val vials = listOf(vial_empty, find("dream_vial_water"), find("dream_vial_weed"), vial_full)
     val logs = find("logs")
     val dragon_chainbody = find("dragon_chainbody")
     val ahrim_body = find("barrows_ahrim_body")
@@ -683,5 +760,7 @@ internal object DreamVarbits : VarBitReferences() {
     val armament = find("dream_armament")
     val combattype = find("dream_combattype")
     val banker_intro = find("dream_banker_intro")
+    val cyris_multi = find("dream_cyris_multi")
+    val brazier_lit = find("lunar_brazier_lit")
     val picks = listOf(find("dream_arma_item1"), find("dream_arma_item2"), find("dream_arma_item3"), find("dream_arma_item4"), find("dream_arma_item5"))
 }

@@ -14,7 +14,7 @@ quest_points = 2
 scroll_obj = "dream_lantern"
 dialogue = "dream_mentor"
 qh = "dreammentor"
-hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after"]
+hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after", "dream_vial", "dream_enter"]
 
 [requirements]
 quests = ["Lunar Diplomacy", "The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village", "Jungle Potion", "Eadgar's Ruse", "Druidic Ritual", "Troll Stronghold", "Death Plateau"]  # Wiki Quest details
@@ -27,7 +27,7 @@ dream_vials = ["dream_vial_empty", "dream_vial_water", "dream_vial_weed", "dream
 required = ["dream_vial_empty", "dream_vial_weed", "dream_vial_water", "dream_groundastral", "dream_chest", "astralrune", "dream_astral_shards", "eadgar_goutweed_herb", "tinderbox", "lunar_seal_of_passage", "hammer", "gauntlet_pestle", "pestle_and_mortar", "cabbage", "potato", "onion", "imcando_hammer", "tots_charged", "shark", "set_supercombat_potion"]  # Generated guess: check. (Quest details items + Quest Helper)
 
 [[talk]]
-npcs = ["dream_cyrisus_unconscious", "dream_cyrisus_barely_conscious", "dream_cyrisus_sitting", "dream_cyrisus"]
+npcs = ["dream_cyrisus_unconscious", "dream_cyrisus_barely_conscious", "dream_cyrisus_sitting", "dream_cyrisus", "dream_cyrisus_melee", "dream_cyrisus_caster", "dream_cyrisus_ranger"]
 
 [[talk.rules]]
 start = true
@@ -73,8 +73,18 @@ then = ["hook:dream_gear"]
 when = ["state=18"]
 section = "Talking to Cyrisus again (2)"
 
+# Out of the cave (hooks spawn him: by the Oneiromancer at 20, by the brazier from 22: "See you at the brazier!").
+[[talk.rules]]
+when = ["state=20"]
+section = "Talking to Cyrisus next to the Oneiromancer first"
+
+[[talk.rules]]
+when = ["state>=22", "state<=24"]
+section = "Talking to Cyrisus next to the brazier"
+
 [talk.options]
 "Yes." = ["set_state:2"]
+"Yes, let's go!" = ["hook:dream_enter"]
 
 # 'Bird's-Eye' Jack in the Lunar Isle bank (Quest Helper 2099,3921): his menu, then hook:dream_jack_after
 # hands over the chest and opens Cyrisus' bank (cache interface dream_armour), or opens the player's bank.
@@ -104,10 +114,78 @@ then = ["hook:dream_jack_after"]
 [talk.conditions]
 "If the player's inventory is full:" = "!inv_space"
 "If the chest is in the player's bank:" = "!carries:dream_chest"
+"With the potion in the inventory:" = "carries:dream_vial_full"
+"Without the potion in the inventory:" = "carries_none:dream_vials"
+"With an empty dream vial in the inventory:" = "carries:dream_vial_empty"
 
 [talk.options]
 "Using the bank" = ["hook:dream_jack_bank"]
 "Cyrisus in the mine" = ["hook:dream_jack_cyrisus"]
+
+# The Oneiromancer at the Astral Altar (Lunar Diplomacy shares her: QuestTalk's quest menu).
+[[talk]]
+npcs = ["lunar_oneiromancer"]
+
+[[talk.rules]]
+when = ["state=20"]
+section = "Dream Mentoring"
+
+[[talk.rules]]
+when = ["state=22", "!owns:dream_vial_empty", "!owns:dream_vial_water", "!owns:dream_vial_weed", "!owns:dream_vial_full"]
+section = "Getting a new dream vial if lost"
+
+[[talk.rules]]
+when = ["state=22"]
+section = "Talking to the Oneiromancer again"
+
+[[talk.rules]]
+when = ["state=24"]
+section = "Talking to the Oneiromancer after making the potion"
+
+[talk.conditions]
+"If the player has no inventory space:" = "!inv_space"
+
+# "Cyrisus." hands over the dream vial (first time, or a lost one) when there's room.
+[talk.options]
+"Cyrisus." = ["hook:dream_vial"]
+
+# The Potion of Shared Dreaming (Wiki: fill the vial, add goutweed; hammer an astral rune, grind the
+# shards; add the ground rune). The vial fills at any water source (WaterSources).
+[[interact]]
+obj = "dream_vial_water"
+use = ["eadgar_goutweed_herb"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:dream_vial_water", "take:eadgar_goutweed_herb", "give:dream_vial_weed", "mes:You add the goutweed to the vial."]  # Authored (not Wiki).
+
+[[interact]]
+obj = "astralrune"
+use = ["hammer"]
+
+[[interact.rules]]
+when = ["state>=22", "state<=24"]
+then = ["take:astralrune", "give:dream_astral_shards", "mes:You break the astral rune into shards."]  # Authored (not Wiki).
+
+[[interact]]
+obj = "dream_astral_shards"
+use = ["pestle_and_mortar"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:dream_astral_shards", "give:dream_groundastral", "mes:You grind the shards into a fine powder."]  # Authored (not Wiki).
+
+[[interact]]
+obj = "dream_vial_weed"
+use = ["dream_groundastral"]
+
+[[interact.rules]]
+when = ["state=22"]
+then = ["take:dream_vial_weed", "take:dream_groundastral", "give:dream_vial_full", "set_state:24", "mes:You add the ground astral rune: the Potion of Shared Dreaming is ready."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:dream_vial_weed", "take:dream_groundastral", "give:dream_vial_full", "mes:You add the ground astral rune: the Potion of Shared Dreaming is ready."]  # Authored (not Wiki).
 
 [rewards]
 lines = ["15,000 Hitpoints XP", "10,000 Magic XP", "Dreamy lamp", "Seal of Passage"]
