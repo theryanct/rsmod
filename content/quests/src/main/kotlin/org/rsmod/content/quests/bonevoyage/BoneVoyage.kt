@@ -1,8 +1,8 @@
 package org.rsmod.content.quests.bonevoyage
 
 import jakarta.inject.Inject
-import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.takeAll
@@ -72,6 +73,7 @@ constructor(
             "Junior Navigator" to BvNpcs.junior_quest,
             "Ahab" to BvNpcs.ahab,
             "Jack Seagull" to BvNpcs.jack,
+            "Longbow Ben" to BvNpcs.ben,
         )
     }
 
@@ -114,6 +116,12 @@ constructor(
             }
             register(npcTypes, BvNpcs.jack, BONE_VOYAGE, wants = { state == JACK }) {
                 runQuestSection(it, dialogue, "Talking to Jack Seagull", jackHooks(), speakers)
+            }
+            // Longbow Ben, beside Jack at the Rusty Anchor: his "Ever made any cursed voyages?"
+            // continues as Jack Seagull's (Wiki transcript); otherwise his "Arrr, matey!".
+            register(npcTypes, BvNpcs.ben, BONE_VOYAGE, wants = { state == JACK }) { talkBen(it) }
+            default(npcTypes, BvNpcs.ben) { npc ->
+                startDialogue(npc) { chatNpc(neutral, "Arrr, matey!") }
             }
             register(npcTypes, BvNpcs.apothecary, BONE_VOYAGE, wants = { wantsApothecary() }) { talkApothecary(it) }
             register(npcTypes, BvNpcs.odd_old_man, BONE_VOYAGE, wants = { wantsOddOldMan() }) { talkOddOldMan(it) }
@@ -338,8 +346,17 @@ constructor(
 
     /* The Rusty Anchor */
 
+    private suspend fun ProtectedAccess.talkBen(npc: Npc) {
+        var cursed = false
+        val hooks = SimpleQuestHooks(options = mapOf(CURSED to { cursed = true }))
+        runQuestSection(npc, dialogue, "Talking to Longbow Ben", hooks, speakers)
+        if (!cursed) return
+        val jack = npc.coords.let { c -> npcList.firstOrNull { it.type.id == BvNpcs.jack.id && it.coords.chebyshevDistance(c) <= 6 } }
+        runQuestBranch(jack ?: npc, dialogue, "Talking to Jack Seagull", CURSED, jackHooks(), speakers)
+    }
+
     private fun ProtectedAccess.jackHooks(): SimpleQuestHooks =
-        SimpleQuestHooks(options = mapOf("Ever made any cursed voyages?" to { if (state == JACK) setState(NAVIGATORS) }))
+        SimpleQuestHooks(options = mapOf(CURSED to { if (state == JACK) setState(NAVIGATORS) }))
 
     /* The navigators */
 
@@ -543,6 +560,7 @@ constructor(
         /** The guild's own entry level (KourendHardScript's gate). */
         private const val GUILD_WOODCUTTING = 60
         private const val BERRY_RANGE = 16
+        private const val CURSED = "Ever made any cursed voyages?"
 
         private const val MUSEUM = "I'm here on behalf of the museum archaeological team."
         /** "Yep, that would be me.": either branch after it (the story or not) sends you to Jack. */
@@ -597,6 +615,7 @@ public object BvNpcs : NpcReferences() {
     public val john: NpcType = find("fossilquest_john")
     public val david: NpcType = find("fossilquest_david")
     public val jack: NpcType = find("sarim_pub_drinker_1")
+    public val ben: NpcType = find("sarim_pub_drinker_2")
     public val ahab: NpcType = find("sarim_pub_sitting_patron")
     public val apothecary: NpcType = find("apothecary")
     public val odd_old_man: NpcType = find("rag_odd_old_man")

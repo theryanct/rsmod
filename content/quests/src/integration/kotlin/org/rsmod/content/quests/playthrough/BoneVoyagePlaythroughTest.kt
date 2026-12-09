@@ -66,8 +66,9 @@ class BoneVoyagePlaythroughTest {
                 npcOp("fossilquest_barge_guard_barge", "Disembark", at = BARGE_GUARD, expectDialogue = false)
                 expectNear(BoneVoyage.DIGSITE_QUAY, radius = 1)
 
-                standAt(JACK.translate(1, 0), teleport = true)
-                talk("sarim_pub_drinker_1", at = JACK, options = listOf("Ever made any cursed voyages?"))
+                // Asked of Longbow Ben, it carries on as Jack Seagull's answer (Wiki transcript).
+                talk("sarim_pub_drinker_2", at = BEN, options = listOf("Ever made any cursed voyages?"))
+                expectHeard("Aye! I've sailed many a treacherous journey in my time!")
                 expectState(BoneVoyage.NAVIGATORS)
                 standAt(BoneVoyage.BARGE_DECK, teleport = true)
                 talk("fossilquest_lead_navigator", at = LEAD)
@@ -156,6 +157,7 @@ class BoneVoyagePlaythroughTest {
         val JUNIOR = CoordGrid(3360, 3453, 1)
         /** World spawn: Jack Seagull in the Rusty Anchor. */
         val JACK = coords("0_47_50_41_56")
+        val BEN = coords("0_47_50_39_58")
         val APOTHECARY = coords("0_49_53_59_12")
         val OLD_MAN = coords("0_52_54_32_48")
         /** Cache map: fossil_rowboat_camp. */
