@@ -466,6 +466,16 @@ sealed class PlaythroughStep {
             get() = "kill the spawned $npc" + if (credit) "" else " (no credit)"
     }
 
+    /**
+     * Hits the quest's live [npc] near [near] once for [damage] (0 = no hit) with the worn weapon,
+     * then asserts it is alive with [expectHp] hitpoints (a final-blow rule, a heal).
+     */
+    class HitSpawned(val npc: String, val near: CoordGrid, val radius: Int, val damage: Int, val expectHp: Int) :
+        PlaythroughStep() {
+        override val desc: String
+            get() = "hit the spawned $npc for $damage, expect $expectHp hp"
+    }
+
     /** Asserts whether a live [npc] stands within [radius] of [near]. */
     /** Stages [npc]'s real world spawn nearest [at] (only talked-to npcs are staged otherwise). */
     class WorldNpc(val npc: String, val at: CoordGrid) : PlaythroughStep() {
@@ -1061,6 +1071,11 @@ class PlaythroughBuilder {
         options: List<String> = emptyList(),
     ) {
         steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes, options)
+    }
+
+    /** One [damage] hit on the quest's live [npc] (0 = none), then its hitpoints must be [expectHp]. */
+    fun hitSpawned(npc: String, near: CoordGrid, damage: Int, expectHp: Int, radius: Int = 8) {
+        steps += PlaythroughStep.HitSpawned(npc, near, radius, damage, expectHp)
     }
 
     /** Stages [npc]'s real world spawn nearest [at], for scripts that look for npcs nearby. */

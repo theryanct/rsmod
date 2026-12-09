@@ -555,6 +555,7 @@ class PlaythroughRunner(
                 is PlaythroughStep.Kill -> step.npc
                 is PlaythroughStep.KillForDrop -> "${step.npc}>${step.obj}"
                 is PlaythroughStep.KillSpawned -> step.npc
+                is PlaythroughStep.HitSpawned -> step.npc
                 is PlaythroughStep.NpcKilled -> step.npc
                 else -> ""
             }
@@ -1388,6 +1389,7 @@ class PlaythroughRunner(
             is PlaythroughStep.KillForDrop -> killForDrop(step)
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
+            is PlaythroughStep.HitSpawned -> hitSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
             is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
             is PlaythroughStep.Idle -> {
@@ -2312,6 +2314,23 @@ class PlaythroughRunner(
             .filter { it.type.id == id && it.coords.level == near.level }
             .filter { abs(it.coords.x - near.x) <= radius && abs(it.coords.z - near.z) <= radius }
             .minByOrNull { abs(it.coords.x - near.x) + abs(it.coords.z - near.z) }
+    }
+
+    private fun hitSpawned(step: PlaythroughStep.HitSpawned) {
+        val npc =
+            spawnedNear(step.npc, step.near, step.radius)
+                ?: fail("no live ${step.npc} within ${step.radius} of ${step.near} (the quest spawns it)")
+        closeIdleModal()
+        if (step.damage > 0) {
+            requireAttackOp(npc)
+            npc.heroPoints(player, step.damage)
+            with(scope) { npc.queueHit(player, 1, HitType.Typeless, step.damage) }
+            repeat(HIT_TICKS) { tick() }
+        }
+        if (deps.npcList[npc.slotId] !== npc) fail("${describe(npc)} died from a ${step.damage} hit")
+        if (npc.hitpoints != step.expectHp) {
+            fail("${describe(npc)} has ${npc.hitpoints} hp after a ${step.damage} hit, expected ${step.expectHp}")
+        }
     }
 
     private fun killSpawned(step: PlaythroughStep.KillSpawned) {
@@ -3911,6 +3930,8 @@ class PlaythroughRunner(
         /** The empty npc model OSRS uses for invisible stand-ins (tools/quest-check/npc_placeholder_models.py). */
         val PLACEHOLDER_MODELS = setOf(25362)
         const val KILL_TICKS = 50
+        /** Ticks for one queued hit to land (delay 1) and its modifiers to run. */
+        const val HIT_TICKS = 3
         const val DROP_SETTLE_TICKS = 2
         const val PAUSE_TICKS = 3
         const val TEST_OBSERVER = 1L

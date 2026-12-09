@@ -471,6 +471,8 @@ constructor(
                 section(spawns.active(player, "denath"), "Performing the ritual")
             }
             state == RITUAL -> section(npc, "Talking to Matthew")
+            // Just after the backwards ritual, before the walk out (Transcript, l.571).
+            state == AFTER_RITUAL -> section(npc, "Talking to Matthew (2)", actions = END_ON_OTHER)
             state < SECOND_RITUAL -> {
                 val golemLeft = if (varbit(SotsVarBits.convinced_golem) < GOLEM_JOINED) 1 else 0
                 val left = MOVED_VARS.count { varbit(it) < MOVED } + golemLeft
@@ -630,7 +632,8 @@ constructor(
         }
         invDel(inv, dye, 1)
         invReplace(inv, SotsObjs.silverlight, 1, SotsObjs.silverlight_dyed)
-        startDialogue { mesbox("You slice the mushroom with Silverlight, and it stains the blade black.") }
+        // Transcript "Dyeing Silverlight black": its first box is The Golem's pick (already shown).
+        section(null, "Dyeing Silverlight black", boxes = mapOf("You pick a mushroom." to { true }))
     }
 
     private fun ProtectedAccess.dyeClothing(from: ObjType, to: ObjType) {
@@ -980,7 +983,12 @@ constructor(
                 varbit = { SotsVarBits.quest },
                 complete = COMPLETE,
                 questPoints = 1,
-                rewards = listOf("10,000 experience in any combat skill other than Prayer", "Darklight"),
+                rewards =
+                    listOf(
+                        "10,000 experience in any combat skill other than Prayer",
+                        "Darklight",
+                        "Six cut gems (if not taken in The Golem)",
+                    ),
                 scrollObj = { SotsObjs.darklight },
                 listRow = "quest_shadowofthestorm",
             )

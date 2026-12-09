@@ -149,6 +149,17 @@ class ShadowOfTheStormPlaythroughTest {
         heldOp("agrith_sigil", "Chant", options = TOME_ORDER, expectDialogue = true)
         expectState(FIGHT)
         setLevel("hitpoints", 99)
+        // Wiki: "Kill Agrith Naar with any weapon, but the final blow must be with Silverlight."
+        give("bronze_sword")
+        wear("bronze_sword")
+        hitSpawned("agrith_naar", near = NAAR, damage = 200, expectHp = 1, radius = 10)
+        // "The demon will heal if you run away": out through the portal and back, he is whole.
+        locOp("golem_demon_portal", "Enter", near = THRONE_EXIT, radius = 4)
+        expectState(FIGHT)
+        enterThroneRoom()
+        hitSpawned("agrith_naar", near = NAAR, damage = 0, expectHp = NAAR_HP, radius = 10)
+        hitSpawned("agrith_naar", near = NAAR, damage = 200, expectHp = 1, radius = 10)
+        wear("agrith_silverlight_dyed")
         killSpawned("agrith_naar", near = NAAR, radius = 10)
         expectState(KILLED)
         unequip("darklight", options = listOf("* Attack *"), expectDialogue = true)
@@ -199,6 +210,8 @@ class ShadowOfTheStormPlaythroughTest {
         val NAAR = coords("2_42_76_32_44")
         /** Denath's throne-room cast tile (ShadowOfTheStorm CAST_DENATH). */
         val DENATH = CoordGrid(2720, 4912, 2)
+        /** Wiki "Agrith Naar": 95 hitpoints. */
+        const val NAAR_HP = 95
         // The throne-room cast's own spawns (ShadowOfTheStorm CAST_*): an unscripted talk stages
         // a fresh npc elsewhere and moves the player out of the room (Denath "gone", step 51).
         val MATTHEW = CoordGrid(2727, 4897, 2)
