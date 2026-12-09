@@ -495,6 +495,7 @@ constructor(
     private val lastSeen = WeakHashMap<Player, Pair<CoordGrid, Int>>()
 
     private suspend fun ProtectedAccess.tourTick() {
+        DttdTesting.diag += "tick(t=$mapClock at=${player.coords} wants=${wantsZanik(player)} zanik=${zanik(player)?.coords} last=${lastSeen[player]}) " // DIAG: remove
         if (!wantsZanik(player) || zanik(player) == null) {
             lastSeen.remove(player)
             return
@@ -567,6 +568,7 @@ constructor(
     private fun inCastleKeep(c: CoordGrid): Boolean = c.x in 3200..3216 && c.z in 3201..3237
 
     private suspend fun ProtectedAccess.zanikTour(npc: Npc) {
+        DttdTesting.diag += "zanikTour(t=$mapClock at=${player.coords} npc=${npc.coords} state=${player.questState(DTTD)} inStore=${inStoreroom(player.coords)}) " // DIAG: remove
         if (player.questState(DTTD) == TOLD_MARK || (player.questState(DTTD) == STOREROOM && !inStoreroom(player.coords))) {
             zanikHam(npc)
             return
