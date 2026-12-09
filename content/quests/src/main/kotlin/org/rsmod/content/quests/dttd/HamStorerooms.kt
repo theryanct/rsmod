@@ -43,8 +43,8 @@ constructor(
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, HamLocs.door, "Open") { mes("The door is locked.") } // Authored (not Wiki).
         onLocOpLabel(locTypes, HamLocs.door, "Pick-lock") { pickDoor(it) }
-        for ((chest, key) in HamLocs.chests.zip(HamObjs.keys)) {
-            onLocOpLabel(locTypes, chest, "Open") { openChest(key) }
+        for ((i, chest) in HamLocs.chests.withIndex()) {
+            onLocOpLabel(locTypes, chest, "Open") { openChest(HamObjs.keys[i], HamObjs.KEY_METALS[i]) }
         }
     }
 
@@ -74,7 +74,7 @@ constructor(
         telejump(throughDoor(door, player.coords))
     }
 
-    private fun ProtectedAccess.openChest(key: ObjType) {
+    private fun ProtectedAccess.openChest(key: ObjType, metal: String) {
         if (!player.isQuestComplete(DTTD)) {
             mes("The chest is locked.") // Authored (not Wiki): the rooms come with the quest's end.
             return
@@ -84,12 +84,12 @@ constructor(
             return
         }
         invDel(inv, key, 1)
+        mes("Your $metal key breaks in the lock.") // Wiki (Silver/Bronze/Iron/Steel key (H.A.M.)).
         val loot = HamChestLoot.pick(random.of(TOTAL_WEIGHT), coins = random.of(0, MAX_COINS))
         for ((obj, count) in loot) {
             if (obj == HamObjs.coins && count == 0) continue
             invAddOrDrop(objRepo, obj, count)
         }
-        mes("You unlock the chest with your key and find something inside.") // Authored (not Wiki).
     }
 
     /** Through a wall door (shape 0): its tile is one side, the tile past its edge the other. */
@@ -208,6 +208,7 @@ internal object HamNpcs : NpcReferences() {
 internal object HamObjs : ObjReferences() {
     /** Steel, bronze, silver, iron: the key for `dttd_ham_chest_N` is `dttd_key_N`. */
     val keys = listOf(find("dttd_key_1"), find("dttd_key_2"), find("dttd_key_3"), find("dttd_key_4"))
+    val KEY_METALS = listOf("steel", "bronze", "silver", "iron")
     val lockpick = find("lockpick")
     val coins = find("coins")
     val sapphire = find("sapphire")

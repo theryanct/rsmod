@@ -150,8 +150,8 @@ loot	adamant_cannonball	1	1	3	32	0
 loot	rune_cannonball	1	1	1	32	0
 
 # Guard (H.A.M. Storerooms), after Death to the Dorgeshuun (world 12-09): Wiki level 20, 22.2 xp, loot table
-# (easy clue not modelled, as for H.A.M. Member). No Wiki chart/stun: stand-in copied from H.A.M. Member.
-pickpocket	Guard (H.A.M. Storerooms)	dttd_ham_guard_1_postquest,dttd_ham_guard_2_postquest,dttd_ham_guard_3_postquest,dttd_ham_guard_4_postquest,dttd_ham_guard_5_postquest	20	22.2	0	254	7	1
+# (easy clue not modelled, as for H.A.M. Member). No Wiki chart/stun: stand-in copied from H.A.M. Member; damage up to 3 (Wiki).
+pickpocket	Guard (H.A.M. Storerooms)	dttd_ham_guard_1_postquest,dttd_ham_guard_2_postquest,dttd_ham_guard_3_postquest,dttd_ham_guard_4_postquest,dttd_ham_guard_5_postquest	20	22.2	0	254	7	3
 loot	dttd_key_2	1	1	1	10	0
 loot	dttd_key_4	1	1	1	10	0
 loot	dttd_key_3	1	1	1	10	0
