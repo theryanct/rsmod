@@ -8,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
@@ -48,6 +49,7 @@ class TeletabScript @Inject constructor(private val objTypes: ObjTypeList) : Plu
 
     private suspend fun ProtectedAccess.breakTablet(tablet: ObjType, dest: CoordGrid) {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
+        if (with(TeletabQuestGate) { tabletQuestLocked(tablet) }) return
         if (!useTablet(tablet)) return
         anim(TeletabSeqs.smash)
         delay(TELEPORT_DELAY)
@@ -87,6 +89,31 @@ class TeletabScript @Inject constructor(private val objTypes: ObjTypeList) : Plu
     }
 }
 
+public object TeletabQuestGate {
+    // The quests' QuestDef `complete` (PlagueCity 29, Watchtower 13, MonkeyMadnessI 9).
+    public const val PLAGUE_CITY_COMPLETE = 29
+    public const val WATCHTOWER_COMPLETE = 13
+    public const val MM1_COMPLETE = 9
+
+    /**
+     * Wiki (each tablet's page): the Ardougne, Watchtower and Ape Atoll tablets need Plague City,
+     * Watchtower and Monkey Madness I (Ryan 12-08: quest unlocks gated). Refused before the tablet
+     * is used up. Trollheim's tablet has no use gate (its creation is gated in PohRedirect).
+     */
+    public fun ProtectedAccess.tabletQuestLocked(tablet: ObjType): Boolean {
+        val (quest, done) =
+            when (tablet.id) {
+                TeletabObjs.ardougne.id -> "Plague City" to (player.vars[TeletabQuestVarps.plague_city] >= PLAGUE_CITY_COMPLETE)
+                TeletabObjs.watchtower.id -> "Watchtower" to (player.vars[TeletabQuestVarps.watchtower] >= WATCHTOWER_COMPLETE)
+                TeletabObjs.ape_atoll.id -> "Monkey Madness I" to (player.vars[TeletabQuestVarps.monkey_madness] >= MM1_COMPLETE)
+                else -> return false
+            }
+        if (done) return false
+        mes("You need to complete $quest to use this tablet.") // Authored (not Wiki).
+        return true
+    }
+}
+
 internal object TeletabObjs : ObjReferences() {
     val bones_to_bananas = find("poh_tablet_bonestobananas")
     val bones_to_peaches = find("poh_tablet_bonestopeaches")
@@ -94,6 +121,15 @@ internal object TeletabObjs : ObjReferences() {
     val big_bones = find("big_bones")
     val banana = find("banana")
     val peach = find("peach")
+    val ardougne = find("poh_tablet_ardougneteleport")
+    val watchtower = find("poh_tablet_watchtowerteleport")
+    val ape_atoll = find("teletab_ape")
+}
+
+public object TeletabQuestVarps : VarpReferences() {
+    public val plague_city = find("elenaquest")
+    public val watchtower = find("itwatchtower")
+    public val monkey_madness = find("mm_main")
 }
 
 internal object TeletabSeqs : SeqReferences() {
