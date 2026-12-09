@@ -47,7 +47,7 @@ TALK_STEP = re.compile(r"^\s*(talk|speak|ask|tell|return to|go back to|report)\b
 UNLOCK = re.compile(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b|\buse of\b|\bpermission\b|\bable to\b|\bquest hall\b|\bcan be built\b|\bbuild\b|\bplayer.owned house\b|\bpoh\b|\bdisplay", re.I)
 TRAVEL = re.compile(r"^\s*(travel|teleport|go|head|run|walk|return|sail|fly|make your way)\b[^.]*?\bto\b", re.I)
 GATE_RULES = {"missing_step", "wrong_reward"}
-RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "progression": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "external_step": "quick_guide", "prose_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
+RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "progression": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "hook_npc_step": "quick_guide", "external_step": "quick_guide", "prose_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
             "wrong_reward": "rewards", "reward_lines": "rewards", "missing_item": "items",
             "missing_requirement": "requirements", "journal_step": "journal", "journal_file": "journal"}
 WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "requirements": 10, "journal": 10}
@@ -162,6 +162,67 @@ def is_action_step(step):
         if w and w[0] in IMPERATIVE:
             return True
     return False
+
+
+TALK_LABELS = {"Talk-to", "Talk"}
+
+
+def strip_kotlin_comments(src):
+    """Source without // and /* */ comments (string literals kept: a "//" inside quotes stays)."""
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if c == '"':
+            j = i + 1
+            while j < n and src[j] != '"':
+                j += 2 if src[j] == "\\" else 1
+            out.append(src[i:j + 1])
+            i = j + 1
+        elif src.startswith("//", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+        elif src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def hook_npc_handlers(src):
+    """Npc syms with a TALK handler registered in src (checker 12-09): onOpNpc1(x) or
+    onNpcOpLabel(npcTypes, x, "Talk-to"/"Talk"); other ops (attack, pickpocket) don't cover a talk
+    step, and commented-out code doesn't count. x is find("sym") or a `val x = find("sym")` field,
+    resolved as Object.x when the call is qualified (two objects may share a field name), else by
+    the bare name."""
+    src = strip_kotlin_comments(src)
+    find_val = r"\bval\s+(\w+)\s*(?::\s*[\w.<>?]+)?\s*=\s*find\(\s*\"([^\"]+)\""
+    qualified, bare = {}, {}
+    decls = list(re.finditer(r"\b(?:object|class)\s+(\w+)", src))
+    for k, d in enumerate(decls):
+        end = decls[k + 1].start() if k + 1 < len(decls) else len(src)
+        for name, sym in re.findall(find_val, src[d.end():end]):
+            qualified[f"{d.group(1)}.{name}"] = sym
+    for name, sym in re.findall(find_val, src):
+        bare.setdefault(name, sym)
+    out = set()
+    target = r"(?:find\(\s*\"([^\"]+)\"\s*\)|((?:\w+\.)?\w+))"
+    calls = [(m, None) for m in re.finditer(r"\bonOpNpc1\(\s*" + target, src)]
+    calls += [(m, m.group(3)) for m in re.finditer(
+        r"\bonNpcOpLabel\(\s*(?:\w+Types\s*,\s*)?" + target + r"\s*,\s*\"([^\"]+)\"", src)]
+    for m, label in calls:
+        if label is not None and label not in TALK_LABELS:
+            continue
+        if m.group(1):
+            out.add(m.group(1))
+            continue
+        ref = m.group(2)
+        sym = qualified.get(ref) if "." in ref else None
+        sym = sym or bare.get(ref.split(".")[-1])
+        if sym:
+            out.add(sym)
+    return out
 
 
 def interceptor_covers(npc_names, src):
@@ -537,6 +598,11 @@ def grade(path, repo, wiki, notes):
     except Exception:
         hook_src = ""
     hook_strings = {norm(x) for x in re.findall(r'"((?:[^"\\]|\\.)*)"', hook_src)}
+    # Npcs the quest's Kotlin really handles (an onOpNpc*/onNpcOpLabel registration, not just a
+    # "HOOK-owned" comment): talk steps for them are covered (skilling/manager 12-09, LD dream npcs).
+    hook_npc_names = set()
+    for sym in hook_npc_handlers(hook_src):
+        hook_npc_names |= {norm(x) for x in SL.npc_display_names(sym, families)}
     for t in talks:
         for r in t.get("rules", []) or []:
             if r.get("section"):
@@ -632,6 +698,10 @@ def grade(path, repo, wiki, notes):
             covered += 1
             f("warn", "interceptor_step", f"quick_guide[{i}]",
               f"assumed covered by a generic npc interceptor in the quest's Kotlin: {norm(s)[:110]}")
+        elif (TALK_STEP.match(s) or opts) and names - {"quest"} and (names & hook_npc_names):
+            covered += 1
+            f("warn", "hook_npc_step", f"quick_guide[{i}]",
+              f"covered by an npc op handler in the quest's Kotlin (one handler per id): {norm(s)[:110]}")
         elif (TALK_STEP.match(s) or opts) and names - {"quest"}:
             f("error", "missing_step", f"quick_guide[{i}]", f"talk step with no [[talk]] for its npc: {norm(s)[:140]}")
         elif TALK_STEP.match(s) or opts:

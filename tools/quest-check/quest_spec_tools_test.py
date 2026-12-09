@@ -575,5 +575,33 @@ class Progression(unittest.TestCase):
         self.assertNotIn(5, G.progression(ok)[0])
 
 
+class HookNpcHandlers(unittest.TestCase):
+    def test_only_real_npc_handlers_count(self):
+        # skilling/manager 12-09 (LD dream npcs): a registered npc op handler covers its talk step;
+        # a "HOOK-owned" comment, a loc handler or an unregistered field doesn't.
+        src = (
+            '// HOOK-owned npcs: lunar_commented_only\n'
+            'val being = find("lunar_ethereal_being")\n'
+            'val rock = find("lunar_rock")\n'
+            'onNpcOpLabel(npcTypes, being, "Talk-to") { }\n'
+            'onOpNpc1(find("lunar_fluke")) { }\n'
+            'onOpLoc1(rock) { }\n'
+        )
+        self.assertEqual({"lunar_ethereal_being", "lunar_fluke"}, G.hook_npc_handlers(src))
+
+    def test_checker_probes(self):
+        # checker review 12-09: commented-out calls, non-talk ops and field-name collisions.
+        commented = '// onOpNpc1(find("commented_npc")) { }\n/* onOpNpc1(find("block_npc")) { } */\n'
+        self.assertEqual(set(), G.hook_npc_handlers(commented))
+        ops = ('onOpNpc3(find("attack_npc")) { }\n'
+               'onNpcOpLabel(npcTypes, find("thief_npc"), "Pickpocket") { }\n'
+               'onNpcOpLabel(npcTypes, find("talk_npc"), "Talk-to") { }\n')
+        self.assertEqual({"talk_npc"}, G.hook_npc_handlers(ops))
+        clash = ('object DreamNpcs {\n    val npc = find("dream_being")\n}\n'
+                 'object OtherNpcs {\n    val npc = find("other_guard")\n}\n'
+                 'onNpcOpLabel(npcTypes, DreamNpcs.npc, "Talk-to") { }\n')
+        self.assertEqual({"dream_being"}, G.hook_npc_handlers(clash))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
