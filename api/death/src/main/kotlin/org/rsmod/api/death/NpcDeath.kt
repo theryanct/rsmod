@@ -107,10 +107,10 @@ constructor(
 
     /**
      * "Noted combat drops" feature: drops with a noted form spawn noted; coins and other
-     * stackables (which have none) are unchanged.
+     * stackables (which have none) and quest items ([QuestDropItems]) are unchanged.
      */
     private fun dropType(type: ObjType, noted: Boolean): ObjType {
-        if (!noted) {
+        if (!noted || type.id in QuestDropItems) {
             return type
         }
         val unpacked = objTypes[type]
