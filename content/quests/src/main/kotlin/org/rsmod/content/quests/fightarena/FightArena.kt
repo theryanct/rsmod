@@ -135,7 +135,7 @@ constructor(
         // logging back in on the arena floor brings the current opponent back.
         onPlayerLogin {
             if (inArena(player.coords) && player.questState(FIGHT_ARENA) in ARENA_FIGHTS) {
-                launcher.launchLenient(player) { enterArena() }
+                launcher.launchLenient(player) { enterArena(teleport = false) }
             }
         }
         onEvent<NpcKilledEvent> { killed(this) }
@@ -303,8 +303,9 @@ constructor(
         runQuestSection(null, dialogue, "Opening door to the arena")
     }
 
-    private suspend fun ProtectedAccess.enterArena() {
-        telejump(ARENA)
+    /** [teleport] false: already on the arena floor (a relog keeps your tile). */
+    private suspend fun ProtectedAccess.enterArena(teleport: Boolean = true) {
+        if (teleport) telejump(ARENA)
         val type =
             when (state) {
                 SAMMY_FREE -> FaNpcs.ogre
