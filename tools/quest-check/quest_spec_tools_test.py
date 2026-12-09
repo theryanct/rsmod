@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""Regression fixtures for quest_speclint.py / quest_grade.py (stdlib unittest, about a second).
+
+    python tools/quest-check/quest_spec_tools_test.py      # from a worktree root
+
+Each test pins a checker bug the ASH / Lunar Diplomacy loops hit on 2026-12-08.
+"""
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import quest_grade as G  # noqa: E402
+import quest_speclint as SL  # noqa: E402
+
+REPO = SL.repo_root(HERE)
+IMP = os.path.join(REPO, SL.SPEC_DIR, "imp_catcher.toml")
+
+
+def ctx():
+    return dict(SL.make_ctx(REPO))
+
+
+class Tmp(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="speclint-")
+        SL._WIKI_INDEX.clear()
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+        SL._WIKI_INDEX.clear()
+
+    def spec(self, text, name="imp_catcher.toml"):
+        p = os.path.join(self.dir, name)
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return p
+
+    def touch(self, rel, text="x"):
+        p = os.path.join(self.dir, "wiki", rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return p
+
+
+class RequirementsV2(Tmp):
+    """Bug 1: v1's blanket 'requirements not built' rule fired on v2 specs."""
+
+    def test_v2_requirements_with_start_rule_pass(self):
+        text = open(IMP, encoding="utf-8").read()
+        text = text.replace("schema_version = 1", "schema_version = 2")
+        text = text.replace('skills = []', 'skills = [{ stat = "magic", level = 1 }]')
+        text = text.replace('when = ["state=0"]\nsection', 'when = ["state=0"]\nstart = true\nsection', 1)
+        r = SL.lint_spec(self.spec(text), REPO, None, ctx())
+        rules = {f["rule"] for f in r["findings"] if f["severity"] == "error"}
+        self.assertFalse(rules & {"built_requirements", "built_key", "requirements_start", "schema_version"}, r)
+
+    def test_unknown_key_in_built_table_fails(self):
+        text = open(IMP, encoding="utf-8").read().replace('qh = "impcatcher"', 'qh = "impcatcher"\nbogus = 1')
+        r = SL.lint_spec(self.spec(text), REPO, None, ctx())
+        self.assertIn("built_key", {f["rule"] for f in r["findings"]})
+
+    def test_schema_range(self):
+        lo, hi = SL.read_versions(REPO)
+        text = open(IMP, encoding="utf-8").read().replace("schema_version = 1", f"schema_version = {hi + 1}")
+        r = SL.lint_spec(self.spec(text), REPO, None, ctx())
+        self.assertIn("schema_version", {f["rule"] for f in r["findings"]})
+
+
+class WikiLookup(Tmp):
+    """Bug 2: page/transcript lookup only tried <root>/Transcript_<page>.md."""
+
+    def test_dotted_wiki_transcript(self):
+        self.touch("Transcript_Another_Slice_of_H.A.M..wiki", "* '''Sigmund:''' Hi.")
+        sp = SL.transcript_speakers(os.path.join(self.dir, "wiki"), "Another_Slice_of_H.A.M.")
+        self.assertEqual({"sigmund"}, sp)
+
+    def test_journals_subdir_spaces(self):
+        self.touch("journals/Lunar Diplomacy.wiki")
+        self.assertIsNotNone(SL.wiki_find(os.path.join(self.dir, "wiki"), "Lunar_Diplomacy", (".wiki",)))
+
+    def test_escapes_and_apostrophes(self):
+        self.touch("Transcript_Recipe_for_Disaster_%28Freeing_Pirate_Pete%29.md")
+        self.touch("Transcript_Recruitment_Drive.md")
+        w = os.path.join(self.dir, "wiki")
+        self.assertIsNotNone(SL.wiki_find(w, "Transcript_Recipe_for_Disaster_(Freeing_Pirate_Pete)", (".md",)))
+        self.touch("Icthlarin's_Little_Helper.wiki")
+        SL._WIKI_INDEX.clear()
+        self.assertIsNotNone(SL.wiki_find(w, "Icthlarin’s Little Helper", (".wiki",)))
+
+
+class RewardMatching(unittest.TestCase):
+    """Bug 3: 'the ancient mace' did not match [rewards].items ancient_goblin_mace."""
+
+    def test_article_and_word_subset(self):
+        self.assertEqual("ancient mace", G.norm("the [[ancient mace]]"))
+        self.assertTrue(G.same_thing(G.norm("The ancient mace"), G.obj_display("ancient_goblin_mace")))
+        self.assertFalse(G.same_thing("rune scimitar", "dragon scimitar"))
+
+
+class Landmines(Tmp):
+    """rsmod-quest-lessons.md "Known landmines": each automated check fires."""
+
+    def lint(self, text=None, **over):
+        c = ctx()
+        c.update(over)
+        return SL.lint_spec(self.spec(text or open(IMP, encoding="utf-8").read()), REPO, None, c)
+
+    def rules(self, r):
+        return {f["rule"] for f in r["findings"]}
+
+    def test_built_quests(self):
+        self.assertIn("built_quests", self.rules(self.lint(built_quests=set())))
+        self.assertNotIn("built_quests", self.rules(self.lint()))
+
+    def test_journal_coverage(self):
+        jdir = os.path.join(self.dir, "journals")
+        os.makedirs(jdir)
+        with open(os.path.join(jdir, "quest_impcatcher.journal"), "w", encoding="utf-8") as fh:
+            fh.write("before\tStart text\nstep\t1\t\tNo pin\n")
+        old = SL.JOURNALS
+        SL.JOURNALS = jdir
+        try:
+            r = self.lint()
+        finally:
+            SL.JOURNALS = old
+        msgs = [f["msg"] for f in r["findings"] if f["rule"] == "journal_coverage"]
+        self.assertTrue(any("'done'" in m for m in msgs), msgs)
+        self.assertTrue(any("stage pin" in m for m in msgs), msgs)
+
+    def test_op_handler_dup(self):
+        r = self.lint(bindings={("interact", "x", "open"): ["other_quest"]})
+        self.assertNotIn("op_handler_dup", self.rules(r))  # v3: two specs may share a Talk-to npc
+
+    def test_cross_quest_npc_raw_handler(self):
+        # A Talk-to bound with a raw onOpNpc1 elsewhere (not QuestTalk) blocks the spec's talk.
+        raw = None
+        out = SL.subprocess.run(["git", "-C", REPO, "grep", "-h", "-o", "-E", r'val \w+ = find\("[a-z0-9_]+"',
+                                 "--", "content/areas/**/*.kt"], capture_output=True, text=True).stdout
+        for line in out.splitlines()[:400]:
+            npc = line.split('"')[1]
+            if SL.npc_handlers(REPO, npc, None)["raw"]:
+                raw = npc
+                break
+        if raw is None:
+            self.skipTest("no raw onOpNpc1 npc found in content/areas")
+        text = open(IMP, encoding="utf-8").read().replace('"wizard_mizgog_quest", "wizard_mizgog_post"', f'"{raw}"')
+        self.assertIn("cross_quest_npc", self.rules(self.lint(text)))
+
+    def test_shared_through_questtalk_is_fine(self):
+        # Cook's Assistant binds the Cook through QuestTalk (The Lost Tribe shares him): no error.
+        text = open(IMP, encoding="utf-8").read().replace('"wizard_mizgog_quest", "wizard_mizgog_post"', '"cook"')
+        errs = {f["rule"] for f in self.lint(text)["findings"] if f["severity"] == "error"}
+        self.assertNotIn("cross_quest_npc", errs)
+
+    def test_second_default(self):
+        text = open(IMP, encoding="utf-8").read().replace('use_items = "beads"', 'use_items = "beads"\ndefault = true')
+        r = self.lint(text, bindings={("talk", "wizard_mizgog_quest"): ["imp_catcher", "x"], ("default", "wizard_mizgog_quest"): ["x"]})
+        self.assertIn("op_handler_dup", self.rules(r))
+
+    def test_sym_dup(self):
+        self.assertIn("sym_dup", self.rules(self.lint(sym_dups={"obj": ["red_bead"]})))
+
+    def test_npc_at_spawn(self):
+        text = open(IMP, encoding="utf-8").read().replace(
+            "npc_at = { wizard_mizgog_quest = [3103, 3163, 2] }", "npc_at = { wizard_mizgog_quest = [3115, 3163, 2] }")
+        self.assertIn("npc_at_spawn", self.rules(self.lint(text)))
+        self.assertNotIn("npc_at_spawn", self.rules(self.lint()))
+
+
+class CacheNames(unittest.TestCase):
+    """Golden-set checker bugs 12-08: display names come from the cache (dump name=), not the sym."""
+
+    @unittest.skipUnless(SL.cache_names("npc"), "rev243 dumps not present")
+    def test_npc_cache_name(self):
+        self.assertIn("sylas", SL.npc_display_names("grim_sylas", {}))
+
+    @unittest.skipUnless(SL.cache_names("obj"), "rev243 dumps not present")
+    def test_obj_cache_name_and_non_item_rewards(self):
+        self.assertIn("dwarven helmet", G.obj_names("grim_wear_helmet"))
+        self.assertFalse(G.known_obj(G.norm("permission to use the Cook-o-matic")))
+        self.assertTrue(G.known_obj("dwarven helmet"))
+
+    def test_md_quest_page(self):
+        d = tempfile.mkdtemp(prefix="speclint-")
+        try:
+            with open(os.path.join(d, "The Dig Site.md"), "w", encoding="utf-8") as fh:
+                fh.write("x")
+            SL._WIKI_INDEX.clear()
+            self.assertIsNotNone(G.read(d, "The_Dig_Site", (".wiki", ".md")))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+            SL._WIKI_INDEX.clear()
+
+    def test_client_shared_var(self):
+        text = open(IMP, encoding="utf-8").read().replace('varp = "imp"', 'varp = "option_run"')
+        d = tempfile.mkdtemp(prefix="speclint-")
+        try:
+            p = os.path.join(d, "imp_catcher.toml")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            c = dict(SL.make_ctx(REPO))
+            c["client_shared"] = {"option_run"}
+            r = SL.lint_spec(p, REPO, None, c)
+            self.assertIn("client_shared_var", {f["rule"] for f in r["findings"]})
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_chat_option_digit_prefix(self):
+        # Legends' Quest: {{Chat option|3Can I speak to someone in charge?|1Can I go on the quest?}}
+        step = "Talk to a [[Legends Guard]]. {{Chat option|3Can I speak to someone in charge?|1Can I go on the quest?}}"
+        self.assertEqual(["can i speak to someone in charge", "can i go on the quest"], G.chat_options(step))
+        self.assertEqual(["give me a quest please", "yes"], G.chat_options("{{Chat option|1 Give me a quest please.|1 Yes.}}"))
+
+    @unittest.skipUnless(SL.cache_names("npc"), "rev243 dumps not present")
+    def test_apostrophe_cache_name_matches_link(self):
+        # Legends' Quest: [[Legends' Guard]] vs legends_guild_guard1 (cache name "Legends' Guard").
+        names = {G.norm(x) for x in SL.npc_display_names("legends_guild_guard1", {})}
+        self.assertTrue(set(G.links("Talk to a [[Legends' Guard]] east of [[Ardougne]]")) & names)
+
+    def test_skill_alias(self):
+        # Lunar Diplomacy: Wiki "Runecraft" xp vs stat.sym "runecrafting".
+        self.assertTrue(G.same_skill("runecrafting", G.norm("Runecraft")))
+        self.assertFalse(G.same_skill("magic", "mining"))
+
+    def test_transcript_leaf_sections(self):
+        # Cook's Assistant has only == sections; Imp Catcher nests === under == parts.
+        self.assertEqual(["Starting off", "Talking to the Cook again"],
+                         G.transcript_sections("==Starting off==\n* x\n==Talking to the Cook again==\n* y\n"))
+        self.assertEqual(["A", "B", "C"], G.transcript_sections("==Part 1==\n===A===\nx\n===B===\nx\n==Part 2==\n===C===\nx\n"))
+
+    def test_transcript_copies_and_empty_headers(self):
+        # Repeated headings: QuestDialogue.parse names copies "Title (2)"; an empty header (Dream
+        # Mentor "Health") runs nothing.
+        text = "==P1==\n===Romeo===\nx\n==P2==\n===Romeo===\ny\n===Health===\n===Juliet===\nz\n"
+        self.assertEqual(["Romeo", "Romeo (2)", "Juliet"], G.transcript_sections(text))
+
+    def test_reward_link_names(self):
+        # R&J: [[Antique lamp (Romeo & Juliet)|antique lamp]] offers "antique lamp" (akd_lamp's cache name).
+        self.assertIn("antique lamp", G.link_names("*[[Antique lamp (Romeo & Juliet)|antique lamp]]"))
+        if SL.cache_names("obj"):  # osrs-dumps are local only (CI has no wiki-cache)
+            self.assertTrue(any(G.same_thing(n, "antique lamp") for n in G.obj_names("akd_lamp")))
+        # Its {{Quest rewards}} packs fields on one line ("|qp=5|rewards=").
+        page = "{{Quest rewards|name=R & J|image=[[File:x.png|centre|500px]]|qp=5|rewards=\n*An [[Antique lamp (Romeo & Juliet)|antique lamp]].\n}}"
+        self.assertEqual("5", G.template_field(page, "Quest rewards", "qp"))
+        self.assertIn("antique lamp", G.template_field(page, "Quest rewards", "rewards"))
+
+    def test_hooks_apply_block_and_consts(self):
+        # ASH: QuestSpecHooks().apply { action(HAM_BUSH) { } } with const val HAM_BUSH = "ham_bush".
+        src = 'const val HAM_BUSH = "ham_bush"\nval h = QuestSpecHooks().apply {\n    action(HAM_BUSH) { }\n    predicate("sigmund") { true }\n}\nhooks.action("swamp") { }\n'
+        self.assertEqual({"ham_bush", "sigmund", "swamp"}, SL.registered_hooks(src))
+
+    def test_quick_guide_prep_and_option_drift(self):
+        self.assertEqual([], G.chat_options("Ensure that you have 2 empty inventory slots."))
+        self.assertEqual([], G.links("Ensure that you have 2 empty inventory slots."))
+
+    def test_quick_guide_all_checklists_and_travel(self):
+        # Only the first {{Checklist}} was read (Legends' 7 blocks -> 2 steps; Cabin Fever lost 25 for one step).
+        qg = "{{Checklist|*Talk to [[A]]. {{Chat option|1Yes.}}\n**sub}}\n==Part 2==\n{{Checklist|*Talk to [[B]].\n*Kill [[C]].}}"
+        self.assertEqual(3, len(G.quick_guide_steps(qg)))
+        self.assertTrue(G.TRAVEL.match("Travel to [[Port Phasmatys]] (take a [[charter ship]] if you don't have [[Ectophial]])"))
+        self.assertFalse(G.TRAVEL.match("Talk to [[Bill Teach]] in the inn."))
+
+    def test_unlock_rewards_and_talk_steps(self):
+        # Roving Elves: "Isafdar painting for the Quest hall" is a POH build, not an item.
+        self.assertTrue(G.UNLOCK.search("The ability to build an [[Isafdar painting]] for the [[Quest hall]]"))
+        self.assertTrue(G.UNLOCK.search("[[Isafdar painting]] for the Quest hall in a player-owned house"))
+        self.assertFalse(G.UNLOCK.search("The [[amulet of accuracy]]"))
+        self.assertTrue(G.TALK_STEP.match("Talk to [[Wizard Mizgog]]."))
+        self.assertFalse(G.TALK_STEP.match("Climb down the [[manhole]]."))
+        for travel in ("Travel to [[Lunar Isle]].", "Head to [[Tirannwn]] through the [[Arandar]] pass.",
+                       "Teleport or travel to [[Varrock]]."):
+            self.assertTrue(G.TRAVEL.match(travel), travel)
+
+    def test_step_text_ordinals_and_pronouns(self):
+        # Tree Gnome Village: "the third tracker gnome" = tracker3 (cache "Tracker gnome 3").
+        self.assertIn(" tracker gnome 3 ", G.step_text("Talk to the third tracker gnome in the south west."))
+        self.assertTrue(G.PRONOUN.search("Then talk to him a third time."))
+        self.assertFalse(G.PRONOUN.search("Talk to Joe."))
+
+    def test_requirements_combat_not_a_quest(self):
+        # Dream Mentor: "Combat level 85" was read as a quest and every quest as not carried.
+        real = os.path.join(os.path.expanduser("~/code/wiki-cache"), "Imp_Catcher.wiki")
+        if not os.path.isfile(real):
+            self.skipTest("wiki-cache not present")
+        d = tempfile.mkdtemp(prefix="speclint-")
+        try:
+            page = open(real, encoding="utf-8").read()
+            fake = page.replace("|items =", "|requirements = *{{SCP|Combat|85}} [[Combat level]]\n*Completion of [[Imp Catcher]]\n|items =", 1)
+            for name, body in (("Fake_Quest.wiki", fake), ("Imp_Catcher.wiki", page)):
+                with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
+                    fh.write(body)
+            text = open(IMP, encoding="utf-8").read().replace('wiki_page = "Imp_Catcher"', 'wiki_page = "Fake_Quest"')
+            text = text.replace("quests = []", 'quests = ["imp_catcher"]')
+            sp = os.path.join(d, "imp_catcher.toml")
+            with open(sp, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            SL._WIKI_INDEX.clear()
+            r = G.grade(sp, REPO, d, [])
+            rules = {f["rule"] for f in r["findings"]}
+            self.assertNotIn("missing_requirement", rules, r["findings"])
+            self.assertIn("requirement_unsupported", rules)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+            SL._WIKI_INDEX.clear()
+
+
+class GoldenC(Tmp):
+    """checker's golden-set bugs C1-C9 (quest-audit/golden/README)."""
+
+    def test_c1_all_spawn_files(self):
+        files = SL.subprocess.run(["git", "-C", REPO, "ls-files", "*npcs*.toml"], capture_output=True, text=True).stdout
+        self.assertIn("npcs_infobox.toml", files)
+        sp = SL.npc_spawns(REPO)
+        self.assertIn("port_task_master_port_sarim", sp)
+
+    def test_c2_journal_beside_spec(self):
+        side = os.path.join(self.dir, "quest_impcatcher.journal")
+        with open(side, "w", encoding="utf-8") as fh:
+            fh.write("x")
+        self.assertEqual(side, SL.journal_path(REPO, os.path.join(self.dir, "imp_catcher.toml"), "quest_impcatcher"))
+        self.assertTrue(SL.journal_path(REPO, IMP, "quest_impcatcher").endswith("quest_impcatcher.journal"))
+
+    def test_c3_ampersand_titles(self):
+        self.touch("Transcript_Romeo_Juliet.md")
+        self.assertIsNotNone(SL.wiki_find(os.path.join(self.dir, "wiki"), "Transcript_Romeo_&_Juliet", (".md",)))
+
+    def test_c4_json_pages(self):
+        import json as _json
+        self.touch("Shield_of_Arrav.json", _json.dumps({"parse": {"wikitext": {"*": "{{Infobox Quest}}"}}}))
+        self.assertEqual("{{Infobox Quest}}", G.read(os.path.join(self.dir, "wiki"), "Shield of Arrav"))
+
+    def test_c7_alternative_chat_option(self):
+        step = "Talk to [[Aris]]. {{Chat option|1The Demon Slayer Quest}}, or {{Chat option|3Talk about Recipe for Disaster}} if you've started [[Recipe for Disaster]]."
+        self.assertEqual(["demon slayer quest"], G.chat_options(step))
+
+    def test_policy_uncovered_step(self):
+        # Manager 12-08: a loc/kill/use step the spec doesn't name is an error unless a hook covers it.
+        base = open(IMP, encoding="utf-8").read()
+        wiki = os.path.expanduser("~/code/wiki-cache")
+        if not os.path.isdir(wiki):
+            self.skipTest("wiki-cache not present")
+        qg = "{{Checklist|*Talk to [[Wizard Mizgog]]. {{Chat option|1Give me a quest please.|1Yes.}}\n*Climb down the [[manhole]].}}"
+        d = os.path.join(self.dir, "wiki")
+        os.makedirs(d, exist_ok=True)
+        for name in ("Imp_Catcher.wiki", "Transcript_Imp_Catcher.md"):
+            with open(os.path.join(wiki, name), encoding="utf-8") as src, open(os.path.join(d, name), "w", encoding="utf-8") as dst:
+                dst.write(src.read())
+        with open(os.path.join(d, "Imp_Catcher_Quick_guide.wiki"), "w", encoding="utf-8") as fh:
+            fh.write(qg)
+        SL._WIKI_INDEX.clear()
+        r = G.grade(self.spec(base), REPO, d, [])
+        self.assertIn("missing_step", {x["rule"] for x in r["findings"] if x["severity"] == "error"})
+        hooked = base.replace('"section:Quest complete", ', '"section:Quest complete", "hook:manhole", ', 1)
+        self.assertIn("hook:manhole", hooked)
+        SL._WIKI_INDEX.clear()
+        r = G.grade(self.spec(hooked), REPO, d, [])
+        rules = {x["rule"]: x["severity"] for x in r["findings"]}
+        self.assertNotIn("missing_step", [x["rule"] for x in r["findings"] if x["severity"] == "error"])
+        self.assertEqual("warn", rules.get("uncovered_step"))
+
+    def test_prep_steps(self):
+        for st in ("Prepare for a fight: ranged, mage or a halberd are recommended.",
+                   "Note: during any cutscene dialogue between opponents you may click away.",
+                   "You can ignore the guards.", "Take 25 un-noted bones from your bank."):
+            self.assertTrue(G.PREP.match(st), st)
+        for st in ("Use the keys on Sammy's prison door.", "Climb down the manhole.", "Talk to Joe."):
+            self.assertFalse(G.PREP.match(st), st)
+
+
+class HookOwnedAndV4(unittest.TestCase):
+    def test_hook_owned_ids(self):
+        src = """
+// HOOK-owned locs: ham_bush,
+//   glouphrie_tree
+// (the spec must not bind these)
+internal object L : LocReferences() { val door = find("ham_door") }
+class H : PluginScript() { override fun ScriptContext.startup() { onOpLoc1(L.door) { }; onOpNpc1(find("ham_guard")) { } } }
+"""
+        self.assertEqual({"ham_bush", "glouphrie_tree", "ham_door", "ham_guard"}, SL.hook_owned_ids(src))
+        self.assertNotIn("ham_cupboard", SL.hook_owned_ids(src))
+
+    def test_v4_obj_interact_keys(self):
+        a = SL.interact_keys({"obj": "pestle", "use": ["herb"]})
+        b = SL.interact_keys({"obj": "herb", "use": ["pestle"]})
+        self.assertEqual(a, b)  # item on item, either order: one handler
+        self.assertEqual([("interact", "door", "open")], SL.interact_keys({"loc": "door", "op": "Open"}))
+
+
+class RewardObj(unittest.TestCase):
+    def test_disambiguated_reward_picks_the_linked_obj(self):
+        # checker 12-08: R&J's [[Antique lamp (Romeo & Juliet)]] is randj_lamp, not A Kingdom
+        # Divided's akd_lamp (same cache name "Antique lamp").
+        if not G.obj_syms(REPO) or not SL.cache_names("obj"):
+            self.skipTest("needs .data/symbols/obj.sym and the local osrs-dumps (cache names)")
+        qr = "*An [[Antique lamp (Romeo & Juliet)|antique lamp]] giving 500 XP"
+        self.assertTrue(G.reward_obj_matches("randj_lamp", qr, None, REPO))
+        self.assertFalse(G.reward_obj_matches("akd_lamp", qr, None, REPO))
+        self.assertTrue(G.reward_obj_matches("amulet_of_accuracy", "*An [[amulet of accuracy]]", None, REPO))
+        self.assertIn("randj", G.initials("Romeo & Juliet"))
+        self.assertIn("akd", G.initials("A Kingdom Divided"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

@@ -22,11 +22,6 @@ import json, re, sys, urllib.parse, urllib.request
 
 API = "https://oldschool.runescape.wiki/api.php"
 UA = {"User-Agent": "local-dev-tool/1.0 (personal offline project)"}
-title, out_path = sys.argv[1], sys.argv[2]
-url = API + "?" + urllib.parse.urlencode(
-    {"action": "parse", "page": title, "prop": "wikitext", "format": "json", "redirects": 1})
-text = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))
-text = text["parse"]["wikitext"]["*"]
 
 
 def _floor(m):
@@ -111,43 +106,61 @@ def template_arg(body, name):
     return clean(args[-1] if args else "")
 
 
-rows = []
-for raw in text.splitlines():
-    # Headings can carry an editor comment after them ("==Title== <!--note-->").
-    line = re.sub(r"<!--.*?-->", "", raw).rstrip()
-    sec = re.match(r"^==+\s*(.*?)\s*==+$", line)
-    if sec:
-        rows.append(("0", "section", clean(sec.group(1))))
-        continue
-    m = re.match(r"^(\*+)\s*(.*)$", line)
-    if not m:
-        continue
-    depth, body = str(len(m.group(1))), re.sub(r"<!--.*?-->", "", m.group(2)).strip()
-    for kind, name in (("option", "topt"), ("select", "tselect"), ("cond", "tcond"),
-                       ("box", "tbox"), ("box", "mes"), ("action", "tact")):
-        arg = template_arg(body, name)
-        if arg is not None:
-            if kind == "option":
-                # Wiki random-variant headings ("Dialogue 1", "Dialogue4"): one canonical spelling,
-                # which the runner (QuestDialogue VARIANT_LABEL) plays at random instead of a menu.
-                arg = arg.replace("}}", "").strip()
-                arg = re.sub(r"^Dialogue\s*(\d+)$", lambda m: "Dialogue " + m.group(1), arg, flags=re.I)
-            rows.append((depth, kind, arg))
-            break
-    else:
-        body = re.sub(r"</?nowiki>", "", body)
-        sp = re.match(r"^'''(.+?):'''\s*(.*)$", body)
-        if sp:
-            rows.append((depth, "line", clean(sp.group(1)), clean(sp.group(2))))
-        elif not body.startswith("{{"):
-            # A plain bullet (no speaker, no template) is a message the game shows, e.g. Tarn's
-            # Slayer-40 aura: a box. Dropping it left that section empty and firstLine threw in game.
-            plain = clean(body)
-            if plain:
-                rows.append((depth, "box", plain))
+def to_rows(text):
+    """Wikitext of a Transcript page -> dialogue rows (no network; tested by test_transcript_clean.py)."""
+    rows = []
+    for raw in text.splitlines():
+        # Headings can carry an editor comment after them ("==Title== <!--note-->").
+        line = re.sub(r"<!--.*?-->", "", raw).rstrip()
+        sec = re.match(r"^==+\s*(.*?)\s*==+$", line)
+        if sec:
+            rows.append(("0", "section", clean(sec.group(1))))
+            continue
+        m = re.match(r"^(\*+)\s*(.*)$", line)
+        if not m:
+            continue
+        depth, body = str(len(m.group(1))), re.sub(r"<!--.*?-->", "", m.group(2)).strip()
+        for kind, name in (("option", "topt"), ("select", "tselect"), ("cond", "tcond"),
+                           ("box", "tbox"), ("box", "mes"), ("action", "tact")):
+            arg = template_arg(body, name)
+            if arg is not None:
+                if kind == "option":
+                    # Wiki random-variant headings ("Dialogue 1", "Dialogue4"): one canonical spelling,
+                    # which the runner (QuestDialogue VARIANT_LABEL) plays at random instead of a menu.
+                    arg = arg.replace("}}", "").strip()
+                    arg = re.sub(r"^Dialogue\s*(\d+)$", lambda m: "Dialogue " + m.group(1), arg, flags=re.I)
+                rows.append((depth, kind, arg))
+                break
+        else:
+            body = re.sub(r"</?nowiki>", "", body)
+            sp = re.match(r"^'''(.+?):'''\s*(.*)$", body)
+            if sp:
+                rows.append((depth, "line", clean(sp.group(1)), clean(sp.group(2))))
+            elif not body.startswith("{{"):
+                # A plain bullet (no speaker, no template) is a message the game shows, e.g. Tarn's
+                # Slayer-40 aura: a box. Dropping it left that section empty and firstLine threw in game.
+                plain = clean(body)
+                if plain:
+                    rows.append((depth, "box", plain))
+    return rows
 
-with open(out_path, "w", encoding="utf-8", newline="\n") as f:
-    f.write(f"# Generated from the OSRS Wiki page \"{title}\" by tools/quests/transcript_to_dialogue.py\n")
-    for row in rows:
-        f.write("\t".join(row) + "\n")
-print(title, len(rows))
+
+def fetch(title):
+    url = API + "?" + urllib.parse.urlencode(
+        {"action": "parse", "page": title, "prop": "wikitext", "format": "json", "redirects": 1})
+    data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))
+    return data["parse"]["wikitext"]["*"]
+
+
+def main():
+    title, out_path = sys.argv[1], sys.argv[2]
+    rows = to_rows(fetch(title))
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"# Generated from the OSRS Wiki page \"{title}\" by tools/quests/transcript_to_dialogue.py\n")
+        for row in rows:
+            f.write("\t".join(row) + "\n")
+    print(title, len(rows))
+
+
+if __name__ == "__main__":
+    main()
