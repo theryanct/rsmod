@@ -5,6 +5,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
@@ -40,6 +44,29 @@ class JackSealBankGateTest {
             assertEquals(false, sealClaims(InteractionOp.Op3), "Bank still refused after Dream Mentor")
             assertEquals(false, sealClaims(InteractionOp.Op4), "Collect still refused after Dream Mentor")
             assertEquals(true, sealClaims(InteractionOp.Op1), "Talk-to without a seal allowed (Wiki: only banking)")
+        }
+    }
+
+    /**
+     * Fremennik Diary Elite reward (Wiki): "The Seal of Passage is no longer needed to interact with
+     * anyone on Lunar Isle". Without a seal, the check claims Talk-to before the tier and not after.
+     */
+    @Test
+    fun GameTestState.`no seal needed on lunar isle after the fremennik elite diary`() {
+        resetQuestTalk()
+        runGameTest(LunarDiplomacy::class) {
+            player.teleport(BY_JACK)
+            player.setQuestState(LUNAR_DIPLOMACY, LUNAR_DIPLOMACY.complete)
+            val type = npcTypes.values.first { it.internalName == "dream_birds_eye_jack" }
+            val jack = spawnNpc(JACK, type)
+            fun sealClaims(op: InteractionOp): Boolean =
+                OpInterceptors.npc(player, jack, op)?.javaClass?.simpleName == "SealCheck"
+            assertEquals(true, sealClaims(InteractionOp.Op1), "Talk-to without a seal allowed before the Elite diary")
+            val diaries = AchievementDiaries()
+            for (task in DiaryTask.of(DiaryRegion.Fremennik, DiaryTier.Elite)) diaries.complete(player, task)
+            assertEquals(true, diaries.tierComplete(player, DiaryRegion.Fremennik, DiaryTier.Elite))
+            assertEquals(false, sealClaims(InteractionOp.Op1), "Talk-to still refused after the Elite diary")
+            assertEquals(false, sealClaims(InteractionOp.Op3), "Bank still refused after the Elite diary")
         }
     }
 
