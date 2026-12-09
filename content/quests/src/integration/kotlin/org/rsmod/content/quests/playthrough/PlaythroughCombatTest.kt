@@ -8,25 +8,22 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
-import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 
 /**
  * `combat = true` (manager 12-09): the playthrough world loads real PvN combat, weapon styles and
- * the special-attack modules ([CombatScripts]), so an Attack op swings for real (melee xp is the
- * proof: only PvNCombat's hits award it).
+ * the special-attack modules ([CombatScripts]), so an Attack op swings for real (the npc's hitpoints
+ * drop: only a real PvN hit does that here).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PlaythroughCombatTest {
     @Test
     fun GameTestState.`combat true fights an npc for real`() {
-        var before = 0
         runPlaythrough(
             playthrough(IMP_CATCHER, ImpCatcher::class) {
                 combat = true
                 for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 70)
-                server("melee xp before") { p -> before = melee(p) }
-                fightUntil("imp", "melee xp from a real hit", at = IMP_SPAWN, maxTicks = 100) { p -> melee(p) > before }
+                fightUntil("imp", "the imp took a real hit", at = IMP_SPAWN, maxTicks = 100) { _, npc -> npc.hitpoints < npc.type.hitpoints }
             }
         )
     }
@@ -46,15 +43,21 @@ class PlaythroughCombatTest {
             advance(ticks = 10)
             val type = cacheTypes.npcs.values.first { it.internalName == "imp" }
             val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
-            val xp = melee(player)
+            val hp = npc.hitpoints
+            val hpXp = player.statMap.getFineXP(stats.hitpoints)
             val trail = ArrayList<String>()
             player.opNpc2(npc)
             repeat(30) {
-                if (melee(player) > xp) return@runInjectedGameTest
+                if (npc.hitpoints < hp) {
+                    // Real hits award xp: Hitpoints always (an unarmed style may give no melee xp).
+                    advance(ticks = 1)
+                    assertTrue(player.statMap.getFineXP(stats.hitpoints) > hpXp, "a hit landed but no Hitpoints xp")
+                    return@runInjectedGameTest
+                }
                 advance(ticks = 1)
-                trail += "clock=${player.currentMapClock} hp=${npc.hitpoints} actionDelay=${player.actionDelay} interaction=${player.interaction}"
+                trail += "clock=${player.currentMapClock} hp=${npc.hitpoints} actionDelay=${player.actionDelay}"
             }
-            assertTrue(melee(player) > xp, "no melee xp in 30 ticks:\n" + trail.joinToString("\n"))
+            assertTrue(npc.hitpoints < hp, "no hit in 30 ticks:\n" + trail.joinToString("\n"))
         }
 
     @Test
@@ -66,8 +69,5 @@ class PlaythroughCombatTest {
     private companion object {
         /** The imp spawn south of Draynor Manor (world-spawns npcs.toml), as imp_catcher.toml's [item_sources]. */
         val IMP_SPAWN = CoordGrid(3073, 3250, 0)
-
-        fun melee(p: Player): Int =
-            p.statMap.getFineXP(stats.attack) + p.statMap.getFineXP(stats.strength) + p.statMap.getFineXP(stats.defence)
     }
 }

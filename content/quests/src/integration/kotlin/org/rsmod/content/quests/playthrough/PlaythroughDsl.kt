@@ -494,7 +494,7 @@ sealed class PlaythroughStep {
         val at: CoordGrid?,
         val untilDesc: String,
         val maxTicks: Int,
-        val until: (org.rsmod.game.entity.Player) -> Boolean,
+        val until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "fight $npc until $untilDesc"
@@ -1094,8 +1094,8 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Idle(ticks)
     }
 
-    /** Fights [npc] for real (`combat = true`) until [until] holds, within [maxTicks]. */
-    fun fightUntil(npc: String, untilDesc: String, at: CoordGrid? = null, maxTicks: Int = 500, until: (org.rsmod.game.entity.Player) -> Boolean) {
+    /** Fights [npc] for real (`combat = true`) until [until] (player, the npc fought) holds, within [maxTicks]. */
+    fun fightUntil(npc: String, untilDesc: String, at: CoordGrid? = null, maxTicks: Int = 500, until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean) {
         steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until)
     }
 

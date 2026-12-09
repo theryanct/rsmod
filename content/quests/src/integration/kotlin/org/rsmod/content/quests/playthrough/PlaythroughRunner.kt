@@ -1742,7 +1742,7 @@ class PlaythroughRunner(
         var clicks = 1
         for (t in 1..step.maxTicks) {
             tick()
-            if (step.until(player)) {
+            if (step.until(player, npc)) {
                 log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
                 return
             }
