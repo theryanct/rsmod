@@ -1463,9 +1463,11 @@ constructor(
                 CoordGrid(2570, 5189, 0),
                 CoordGrid(2566, 5192, 0),
                 CoordGrid(2568, 5195, 0),
-                // Authored from QH's steps (no Wiki map): guard 4 just north-east of 2576,5195,
-                // guard 5 by the meeting-room doors facing east.
-                CoordGrid(2578, 5196, 0),
+                // Authored from the Wiki/QH steps (no Wiki map): guard 4 is "the north-east guard" in the
+                // x=2577 passage north of the central corridor's mouth, so he follows you south past it;
+                // guard 5 by the meeting-room doors facing east. (2578,5196 was a wall niche: wall faces
+                // along x=2578 meant he could neither see nor walk into the passage; diag bc5d3bd23.)
+                CoordGrid(2577, 5198, 0),
                 CoordGrid(2569, 5202, 0),
             )
         /** The central corridor's ends (authored from the map's walls). */
