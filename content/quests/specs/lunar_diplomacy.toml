@@ -1000,10 +1000,6 @@ when = ["state=160"]
 section = "Talking to the Oneiromancer after getting the kindling"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Oneiromancer random replacement lines"
-
-[[talk.rules]]
 when = ["state=165"]
 section = "Talking to the Oneiromancer after entering the Dream World"
 
@@ -1023,6 +1019,10 @@ section = "Talking to the Oneiromancer after completing the 6 challenges"
 [[talk.rules]]
 when = ["complete"]  # Generated guess: check.
 section = "Talking to the Oneiromancer after the quest"
+
+[[talk.rules]]
+when = ["started", "!complete"]  # last: any stage without its own rule (first match wins)
+section = "Oneiromancer random replacement lines"
 
 [talk.conditions]
 # TODO (one predicate only: owns and !carries): "If the player has a lunar helm in storage:" = ?
