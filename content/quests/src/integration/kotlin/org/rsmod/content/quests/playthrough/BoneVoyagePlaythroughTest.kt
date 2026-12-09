@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -28,6 +29,12 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BoneVoyagePlaythroughTest {
+    /** The calm-wind switch is global: a red mid-voyage must not leave the next test becalmed. */
+    @AfterEach
+    fun resetWind() {
+        BoneVoyageTesting.calmWind = false
+    }
+
     @Test
     fun GameTestState.`bone voyage playthrough`() =
         runPlaythrough(
