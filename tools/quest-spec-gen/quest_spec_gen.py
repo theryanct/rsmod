@@ -194,6 +194,21 @@ def links(text):
     return out
 
 
+def section_mes(trans):
+    """{section title: [{{mes|...}} texts]}: game messages the .dialogue converter drops (G6, Imp
+    Catcher's "The wizard hands you an amulet.")."""
+    out, cur = {}, None
+    for ln in (trans or "").splitlines():
+        h = re.match(r"^=+\s*(.*?)\s*=+\s*(<!--.*)?$", ln)
+        if h:
+            cur = plain(h.group(1))
+            continue
+        for m in re.finditer(r"\{\{mes\|([^{}]+)\}\}", ln):
+            if cur:
+                out.setdefault(cur, []).append(plain(m.group(1)).strip())
+    return out
+
+
 def plain(s):
     s = re.sub(r"\{\{SCP\|([^|}]+)\|([^|}]+)[^}]*\}\}", r"\2 \1", s)
     s = re.sub(r"\{\{(?:plink|plinkp)\|([^|}]+)[^}]*\}\}", r"\1", s)
@@ -831,6 +846,24 @@ def analyse(name, args, repo, flags):
         m["use_items"] = m["use_items"] or g["use_items"]
     groups = list(merged.values())
     d["talk"] = groups
+    # G6: a {{mes}} in a section the rule runs becomes a mes: action right after it.
+    mes = section_mes(trans)
+
+    def with_mes(acts):
+        out = []
+        for a in acts:
+            out.append(a)
+            if a.startswith("section:"):
+                out += [f"mes:{m}" for m in mes.get(a[8:], []) if f"mes:{m}" not in acts]
+        return out
+    for g in groups:
+        for r in g["rules"]:
+            if r.get("then"):
+                r["then"] = with_mes(r["then"])
+            if r.get("section") in mes:
+                r["then"] = [f"mes:{m}" for m in mes[r["section"]]] + [a for a in r.get("then", []) if not a.startswith("mes:")]
+            for af in r.get("after", []):
+                af["do"] = with_mes(af["do"])
     d["unused_sections"] = [s["title"] for s in secs if not any(s["title"] in g_n["sections"] for g_n in d["npcs"]) and s["title"] not in referenced]
     for t in d["unused_sections"]:
         flags.append(f"transcript: section \"{t}\" not tied to an npc (object/cutscene/hook?)")
@@ -1060,6 +1093,34 @@ def targets_from_qh(d, syms, tables, repo, flags, golden=False):
                      f"state only (world adds then/hook)")
 
 
+def journal_overrides(d, journal):
+    """G6: two journal steps pinned to one value (Imp Catcher: 'find the beads', then 'bring them
+    back', both state 1) are told apart by what the player carries: the later step shows once a
+    talk rule's carries_all set at that state holds. [[journal]] { when, step }."""
+    pins = []
+    for ln in journal.split("\n"):
+        if ln.startswith("step\t"):
+            c = ln.split("\t")
+            if len(c) > 2 and c[1].isdigit() and c[2].isdigit():
+                pins.append((int(c[1]), int(c[2])))
+    out = []
+    for v in sorted({p for _, p in pins}):
+        steps = [n for n, p in pins if p == v]
+        if len(steps) < 2:
+            continue
+        sets = OrderedDict()
+        for g in d.get("talk", []):
+            for r in g["rules"]:
+                w = r.get("when", [])
+                if f"state={v}" in w:
+                    for x in w:
+                        if x.startswith("carries_all:"):
+                            sets[x] = True
+        if len(sets) == 1:
+            out.append({"when": [f"state={v}", next(iter(sets))], "step": steps[-1]})
+    return out
+
+
 def emit_toml(d, flags):
     """The spec draft. Fail-closed (QUEST_SCHEMA "Built so far"): anything outside the built vocabulary
     is written as a "# NOT BUILT" comment and flagged for world, never emitted live."""
@@ -1114,6 +1175,9 @@ def emit_toml(d, flags):
         o += ["", "[items]"]
         for k, v in d["sets"].items():
             o.append(f"{k} = {arr(v)}  {GUESS} (Quest details items + Quest Helper)")
+    for jo in d.get("journal_overrides", []):
+        o += ["", "# Journal step shown once the hand-in set is carried (the state is unchanged until the hand-in).",
+              "[[journal]]", f"when = {arr(jo['when'])}  {GUESS}", f"step = {jo['step']}"]
     spans = []
     for g in d["talk"]:
         ent = next((n for n in d["npcs"] if n["name"] == g["npc"]), {})
@@ -1435,6 +1499,8 @@ def main():
                    f"anchor assumes {pascal(d['key'])}Hooks (world writes it)")
     d["golden"] = args.golden
     flags = list(OrderedDict.fromkeys(raw))
+    pj = pin_journal(d, repo, flags)
+    d["journal_overrides"] = journal_overrides(d, pj[1] if pj else "")
     toml = emit_toml(d, flags)
     flags = list(OrderedDict.fromkeys(flags))
     if args.json:
@@ -1450,7 +1516,6 @@ def main():
                  **({} if args.golden and d.get("pkg") else {f"{d['dialogue']}.dialogue": emit_dialogue(d)}),
                  f"{pascal(d['key'])}SpecPlaythroughTest.kt": emit_test(d, pkg),
                  f"{d['key']}.flags.txt": "\n".join(flags) + "\n"}
-        pj = pin_journal(d, repo, flags)
         if pj:
             files[pj[0]] = pj[1]
             files[f"{d['key']}.flags.txt"] = "\n".join(OrderedDict.fromkeys(flags)) + "\n"
