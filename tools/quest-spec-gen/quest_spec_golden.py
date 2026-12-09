@@ -16,7 +16,9 @@ import sys
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
-GOLDEN = os.path.join(HOME, "code", "quest-spec-work", "golden")
+# NOT the gating golden set: that is checker's (~/code/quest-audit/golden/, its README is the source of
+# truth; manager 12-08). This is skilling's generator regression only, in its own dir.
+GOLDEN = os.path.join(HOME, "code", "quest-spec-work", "golden-skilling-old")
 QUESTS = ["Imp Catcher", "Cook's Assistant", "The Dig Site", "The Giant Dwarf", "Legends' Quest", "Grim Tales",
           "Romeo & Juliet", "The Restless Ghost", "Doric's Quest", "Sheep Shearer"]
 

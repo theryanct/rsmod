@@ -35,6 +35,7 @@ import subprocess
 import sys
 import time
 import tomllib
+from collections import defaultdict
 
 HOME = os.path.expanduser("~")
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
@@ -289,13 +290,136 @@ def report(st, rnd):
             print(f"    {x['severity']:5} {x['rule']:20} {x['where']}: {x['msg']}")
 
 
+# ---------------------------------------------------------------- learn step (Ryan 12-08)
+
+LESSONS = os.path.join(HOME, "code", "rsmod-quest-lessons.md")
+CLASSES = ["generator bug", "checker bug", "schema gap", "harness gap", "real quest issue"]
+OWNER = {"generator bug": "skilling", "checker bug": "devops", "schema gap": "world", "harness gap": "devops",
+         "real quest issue": "world"}
+FIX_KIND = {"generator bug": "generator rule", "checker bug": "checker rule + regression fixture",
+            "schema gap": "schema feature", "harness gap": "harness default", "real quest issue": "spec/quest fix"}
+# Default class per stable checker rule id; a finish --class rule=class overrides, and rules not
+# listed must be classified by the session before finish (no silent default).
+DEFAULT_CLASS = {
+    "hook_unregistered": "schema gap", "built_key": "schema gap", "built_table": "schema gap",
+    "built_predicate": "schema gap", "built_action": "schema gap", "built_requirements": "schema gap",
+    "sym_missing": "generator bug", "npc_at_spawn": "generator bug", "toml": "generator bug",
+    "required_key": "generator bug", "journal_coverage": "generator bug", "requirements_start": "generator bug",
+    "no_section": "generator bug", "no_cond": "generator bug", "no_option": "generator bug",
+    "progress_var": "generator bug", "key_filename": "generator bug", "unknown_set": "generator bug",
+    "op_handler_dup": "generator bug", "contract": "checker bug",
+}
+
+
+def all_findings(st):
+    """(tool, rule, where, msg, first round) per distinct (tool, rule), errors only, all rounds."""
+    seen = {}
+    for rnd in st["rounds"]:
+        for tool, r in rnd["results"].items():
+            for x in r["findings"]:
+                if x["severity"] != "error":
+                    continue
+                seen.setdefault((tool, x["rule"]), (tool, x["rule"], x["where"], x["msg"], rnd["n"]))
+    return list(seen.values())
+
+
+def lesson_rows():
+    """Dated rows of the lessons table as dicts (date, quest, kind, finding, fix, fixture, sha)."""
+    rows = []
+    if not os.path.exists(LESSONS):
+        return rows
+    for ln in open(LESSONS, encoding="utf-8"):
+        if not ln.startswith("| 2026-") and not re.match(r"\| \d{4}-\d\d-\d\d ", ln):
+            continue
+        c = [x.strip() for x in ln.strip().strip("|").split("|")]
+        if len(c) >= 7:
+            rows.append(dict(zip(["date", "quest", "kind", "finding", "fix", "fixture", "sha"], c[:7])))
+    return rows
+
+
+def is_open(row):
+    return not re.match(r"^[0-9a-f]{7,40}$", row["sha"].split()[0] if row["sha"] else "")
+
+
+def append_lessons(new_rows):
+    """Insert rows at the end of the dated (top) lessons table, before the landmines section."""
+    if not new_rows:
+        return
+    text = open(LESSONS, encoding="utf-8").read() if os.path.exists(LESSONS) else \
+        "# Quest loop lessons\n\n| date | quest | kind | finding | fix | fixture | sha |\n|---|---|---|---|---|---|---|\n"
+    lines = text.split("\n")
+    cut = next((i for i, l in enumerate(lines) if l.startswith("## ")), len(lines))
+    last = max((i for i, l in enumerate(lines[:cut]) if l.startswith("|")), default=cut - 1)
+    lines[last + 1:last + 1] = new_rows
+    with open(LESSONS, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines))
+
+
+def cell(s_):
+    return str(s_).replace("|", "/").replace("\n", " ")[:220]
+
+
+def learn(st, overrides, quest_issue_ok):
+    """Classify every error finding of every round; each non-quest class gets an owner + fix row in
+    the lessons file (open until a sha lands). Returns (ok, recurring) - ok False when a finding has
+    no class (the session must pass --class rule=<class>)."""
+    findings = all_findings(st)
+    existing = lesson_rows()
+    have = {(r["quest"], r["finding"].split(":", 1)[0]) for r in existing}
+    rows, unclassified, recurring = [], [], []
+    for tool, rule, where, msg, n in findings:
+        cls = overrides.get(rule) or DEFAULT_CLASS.get(rule)
+        if cls not in CLASSES:
+            unclassified.append(f"{tool}:{rule} ({where}: {msg[:100]})")
+            continue
+        others = sorted({r["quest"] for r in existing if r["finding"].split(":", 1)[0] == rule and r["quest"] != st["key"]})
+        if others:
+            recurring.append(f"{rule} ({cls}) also in {', '.join(others)}")
+        if (st["key"], rule) in have:
+            continue
+        fix = f"{FIX_KIND[cls]} ({OWNER[cls]})"
+        rows.append(f"| {time.strftime('%Y-%m-%d')} | {st['key']} | {cls} | {cell(rule + ': ' + where + ' ' + msg)} "
+                    f"| {fix} | {'regression fixture' if cls == 'checker bug' else '—'} | open (round {n}) |")
+    if unclassified:
+        print("learn: classify these before finish (--class rule=<" + "|".join(CLASSES) + ">):")
+        for u in unclassified:
+            print("  " + u)
+        return False, recurring
+    append_lessons(rows)
+    print(f"learn: {len(findings)} finding kinds, {len(rows)} new lessons rows -> {LESSONS}")
+    for r in recurring:
+        print(f"RECURRING (tell the manager): {r}")
+    return True, recurring
+
+
+def open_lessons(prefix="start"):
+    """Open lessons rows grouped by owner, printed at each quest's start."""
+    rows = [r for r in lesson_rows() if is_open(r)]
+    if not rows:
+        return
+    by = defaultdict(list)
+    for r in rows:
+        m = re.search(r"\((\w+)\)", r["fix"])
+        by[m.group(1) if m else r["kind"]].append(r)
+    print(f"{prefix}: {len(rows)} open lessons rows in {LESSONS}:")
+    for owner, rs in sorted(by.items()):
+        print(f"  {owner}: {len(rs)}")
+        for r in rs[:6]:
+            print(f"    {r['date']} {r['quest']}: {r['finding'][:110]}")
+
+
 def counts(rnd, tool):
     r = rnd["results"].get(tool, {"findings": []})
     e = sum(1 for x in r["findings"] if x["severity"] == "error")
     return f"{e}/{len(r['findings']) - e}"
 
 
-def finish(st, result, note):
+def finish(st, result, note, overrides=None, snapshot=False):
+    if not snapshot:
+        ok, recurring = learn(st, overrides or {}, True)
+        if not ok:
+            return False
+        st["recurring"] = recurring
     new = not os.path.exists(METRICS)
     rounds = st["rounds"]
     row = {
@@ -312,9 +436,11 @@ def finish(st, result, note):
         if new:
             w.writeheader()
         w.writerow(row)
-    st["finished"] = result
+    if not snapshot:
+        st["finished"] = result
     save_state(st)
-    print(f"metrics: {st['key']} {result} -> {METRICS}")
+    print(f"metrics: {st['key']} {result}{' (snapshot)' if snapshot else ''} -> {METRICS}")
+    return True
 
 
 def main():
@@ -330,12 +456,14 @@ def main():
         sub.add_parser(c).add_argument("key")
     f = sub.add_parser("finish")
     f.add_argument("key")
-    f.add_argument("--result", required=True, choices=["inner-pass", "handoff", "outer-pass", "outer-fail"])
+    f.add_argument("--result", required=True, choices=["inner-pass", "handoff", "outer-pass", "outer-fail", "in-progress"])
+    f.add_argument("--class", dest="classes", action="append", default=[], help="rule=<class> (repeatable)")
     f.add_argument("--ci-rounds", type=int)
     f.add_argument("--note")
     a = ap.parse_args()
 
     if a.cmd == "start":
+        open_lessons()
         gen = [sys.executable, "-I", os.path.join(SCRIPTS, "quest_spec_gen.py"), a.quest, "--repo", a.repo]
         if a.key:
             gen += ["--key", a.key]
@@ -382,8 +510,9 @@ def main():
     if a.cmd == "finish":
         if a.ci_rounds is not None:
             st["ci_rounds"] = a.ci_rounds
-        finish(st, a.result, a.note)
-        return 0
+        overrides = dict(c.split("=", 1) for c in a.classes)
+        # in-progress = a summary snapshot row (no learn gate, not finished).
+        return 0 if finish(st, a.result, a.note, overrides, snapshot=a.result == "in-progress") else 4
 
 
 if __name__ == "__main__":

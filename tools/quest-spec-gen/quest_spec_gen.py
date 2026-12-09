@@ -1016,6 +1016,20 @@ def built_action(a):
     return a.split(":", 1)[0] in BUILT_ACTIONS
 
 
+def find_hooks_class(repo, pkg):
+    """The quest package's hooks class: `class X @Inject constructor(...)` declaring `fun hooks(): QuestSpecHooks`."""
+    kdir = os.path.join(repo, "content", "quests", "src", "main", "kotlin", "org", "rsmod", "content", "quests", *pkg.split("."))
+    if not os.path.isdir(kdir):
+        return None
+    for f in sorted(os.listdir(kdir)):
+        if f.endswith(".kt"):
+            txt = open(os.path.join(kdir, f), encoding="utf-8", errors="replace").read()
+            m = re.search(r"class\s+(\w+)\s*@Inject\s+constructor\([^)]*\)\s*\{[\s\S]*?fun\s+hooks\(\)\s*:\s*QuestSpecHooks", txt)
+            if m:
+                return m.group(1)
+    return None
+
+
 def emit_anchor(d, pkg):
     """The Kotlin anchor every spec'd quest keeps (world's rule): QuestDef + literal var/scroll refs + bind."""
     p = pascal(d["key"])
@@ -1023,6 +1037,11 @@ def emit_anchor(d, pkg):
     var = d.get("var") or "TODO"
     kind = d.get("var_kind", "varp")
     scroll = d.get("scroll_obj") or "TODO"
+    hcls = d.get("hooks_class") or (f"{p}Hooks" if d.get("hooks") else None)
+    hvar = (re.sub(r"Hooks$", "", hcls)[:1].lower() + re.sub(r"Hooks$", "", hcls)[1:]) if hcls else ""
+    hvar = hvar if hvar and hvar not in ("spec",) else "hooks"
+    hooks_param = f", private val {hvar}: {hcls}" if hcls else ""
+    hooks_arg = f", {hvar}.hooks()" if hcls else ""
     hooks_doc = ("\n *\n * Hooks (QuestSpecHooks, registered by world; this anchor does not define them): " + ", ".join(d["hooks"]) + ".") if d.get("hooks") else ""
     ref_cls, ref_imp, ref_obj, field = (("VarBitReferences", "org.rsmod.api.type.refs.varbit.VarBitReferences", f"{p}VarBits", "varbit")
                                         if kind == "varbit" else
@@ -1043,9 +1062,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * content/quests/specs/{d['key']}.toml holds the talk, journal and rewards; this script holds the
  * QuestDef, the literal var/scroll refs and the bind. `{var}` {kind}: complete at {d.get('complete', '?')}.{hooks_doc}
  */
-class {p} @Inject constructor(private val spec: QuestSpecRunner) : PluginScript() {{
+class {p} @Inject constructor(private val spec: QuestSpecRunner{hooks_param}) : PluginScript() {{
     override fun ScriptContext.startup() {{
-        with(spec) {{ bind({const}, SPEC, {p}::class.java) }}
+        with(spec) {{ bind({const}, SPEC, {p}::class.java{hooks_arg}) }}
     }}
 
     companion object {{
@@ -1214,6 +1233,10 @@ def main():
     raw = []
     d = analyse(args.quest, args, repo, raw)
     d["hooks"] = [h.strip() for h in (args.hooks or "").split(",") if h.strip()]
+    d["hooks_class"] = find_hooks_class(repo, args.pkg or d.get("pkg") or d["key"].replace("_", ""))
+    if d["hooks"] and not d["hooks_class"]:
+        raw.append(f"hooks: no class with `fun hooks(): QuestSpecHooks` in package {args.pkg or d.get('pkg') or d['key'].replace('_', '')}; "
+                   f"anchor assumes {pascal(d['key'])}Hooks (world writes it)")
     d["golden"] = args.golden
     flags = list(OrderedDict.fromkeys(raw))
     toml = emit_toml(d, flags)
