@@ -475,5 +475,19 @@ class C10Rows(unittest.TestCase):
         self.assertEqual("x_row", SL.resolve_row(REPO, IMP, {"name": "Imp Catcher", "list_row": "x_row"}))
 
 
+class ProseSteps(unittest.TestCase):
+    def test_tips_and_cutscenes_are_not_steps(self):
+        # checker 12-08, Tarn's Lair: 10 missing_steps from tips/cutscene prose.
+        for st in ("Entrance is the same cave as the [[Haunted Mine]] quest, west of [[Burgh de Rott]].",
+                   "This is the last place to restock or heal prior to moving on to Tarn Razorlor.",
+                   "He can attack with both melee and magic.",
+                   "Cut scene of Tarn transforming into a green mutant."):
+            self.assertFalse(G.is_action_step(st), st)
+        for st in ("As soon as the cut scene ends, turn on protect from melee and attack Tarn.",
+                   "Tarn's diary is in this next room on a table, read through it to complete the miniquest.",
+                   "Talk to [[Joe]].", "Climb down the manhole.", "Then use the key on the gate."):
+            self.assertTrue(G.is_action_step(st), st)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

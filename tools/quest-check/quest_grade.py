@@ -47,7 +47,7 @@ TALK_STEP = re.compile(r"^\s*(talk|speak|ask|tell|return to|go back to|report)\b
 UNLOCK = re.compile(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b|\buse of\b|\bpermission\b|\bable to\b|\bquest hall\b|\bcan be built\b|\bbuild\b|\bplayer.owned house\b|\bpoh\b|\bdisplay", re.I)
 TRAVEL = re.compile(r"^\s*(travel|teleport|go|head|run|walk|return|sail|fly|make your way)\b[^.]*?\bto\b", re.I)
 GATE_RULES = {"missing_step", "wrong_reward"}
-RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "external_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
+RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "external_step": "quick_guide", "prose_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
             "wrong_reward": "rewards", "reward_lines": "rewards", "missing_item": "items",
             "missing_requirement": "requirements", "journal_step": "journal", "journal_file": "journal"}
 WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "requirements": 10, "journal": 10}
@@ -137,6 +137,30 @@ def reward_obj_matches(o, wiki_text, wiki, repo):
         if rivals:
             continue
         return True  # nothing better to compare: accept the name match
+    return False
+
+
+IMPERATIVE = set("""talk speak ask tell use go head climb enter exit leave kill attack defeat fight slay
+pick take grab get search open close read give hand bring return walk run travel teleport cross push pull
+operate equip wear wield dig fill light cut chop mine fish cook craft make smith fletch pray bury burn
+squeeze jump swim board sail ride follow find collect obtain buy sell trade show put place drop insert
+pay unlock lock investigate inspect examine check repair fix build mix grind smash break kick ring knock
+offer agree accept continue proceed escape lure kneel cast feed""".split())
+
+
+def is_action_step(step):
+    """True when some clause of the Quick-guide step starts with an imperative verb ("Go inside",
+    "As soon as the cut scene ends, turn on protect from melee and attack Tarn"). Tips and cutscene
+    prose ("Entrance is the same cave...", "He can attack with...", Tarn's Lair) are not steps."""
+    raw = re.sub(r"\{\{[^{}]*\}\}", " ", step)
+    raw = re.sub(r"\[\[([^|\]]*\|)?([^\]]*)\]\]", r"\2", raw)
+    raw = re.sub(r"\bcut[\s-]+scene", "cutscene", raw, flags=re.I)  # not the verb "cut"
+    for clause in re.split(r"[.;:!?()]|,|\bthen\b|\band\b|\bor\b", raw, flags=re.I):
+        w = re.findall(r"[a-z]+", clause.lower())
+        while w and w[0] in ("then", "also", "now", "next", "finally", "first", "simply", "just", "please", "immediately"):
+            w = w[1:]
+        if w and w[0] in IMPERATIVE:
+            return True
     return False
 
 
@@ -451,6 +475,9 @@ def grade(path, repo, wiki, notes):
         tgt_hits = {n for n in targets if len(n) > 3 and f" {n} " in text} | (names & targets)
         if not names and not opts and not npc_hits:
             continue  # preparation advice ("Ensure that you have 2 empty inventory slots"): nothing to cover
+        if not npc_hits and not opts and not item_hits and not tgt_hits and not is_action_step(s):
+            f("warn", "prose_step", f"quick_guide[{i}]", f"tip/description, not an action step: {norm(s)[:100]}")
+            continue
         if not npc_hits and not opts and not item_hits and not tgt_hits and PREP.match(s):
             f("warn", "prep_step", f"quick_guide[{i}]", f"prep/advice step not graded: {norm(s)[:100]}")
             continue
