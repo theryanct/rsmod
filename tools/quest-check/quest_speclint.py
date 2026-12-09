@@ -524,7 +524,8 @@ def hook_owned_ids(src):
         for c in chunk:
             owned |= set(re.findall(r"\b([a-z][a-z0-9_]*)\b", c.split("(")[0]))
     fields = dict(re.findall(r"\bval\s+(\w+)\s*(?::\s*[\w.<>?]+)?\s*=\s*find\(\s*\"([^\"]+)\"", src))
-    for m in re.finditer(r"\bonOp(?:Loc|Npc)\d?\(\s*(?:find\(\s*\"([^\"]+)\"|(?:\w+\.)?(\w+))", src):
+    # onOpLoc1(x) / onOpLocU(x, obj) / onOpNpc2(..) / onLocOpLabel(locTypes, x, "Open") / onNpcOpLabel(..)
+    for m in re.finditer(r"\bon(?:Op(?:Loc|Npc)\w*|(?:Loc|Npc)OpLabel)\(\s*(?:\w+Types\s*,\s*)?(?:find\(\s*\"([^\"]+)\"|(?:\w+\.)?(\w+))", src):
         if m.group(1):
             owned.add(m.group(1))
         elif m.group(2) in fields:
@@ -1123,8 +1124,11 @@ def lint_spec(path, repo, wiki, ctx):
                 L.err("op_handler_dup", f"interact[{i}]", f"'{ik[1] if ik[1] != 'obj' else ' + '.join(ik[2])}' {ik[2] if ik[1] != 'obj' else 'use'} is also bound by spec(s) {others}")
     # Hook vs spec (12-08): ids the quest's hooks Kotlin owns ("HOOK-owned locs:" block or its own
     # onOpLoc/onOpNpc) must not also be bound by the spec.
-    if pkg and os.path.isdir(pkg):
-        owned = hook_owned_ids(pkg_source(pkg))
+    psrc = pkg_source(pkg) if pkg and os.path.isdir(pkg) else ""
+    # Only when the package RUNS the spec (QuestSpecRunner.bind): a hand-built quest's Kotlin is its
+    # implementation and the spec mirrors it (golden set), so its own handlers aren't a second binding.
+    if psrc and re.search(r"QuestSpecRunner|\bspec\.bind\(|\bbind\(\s*\w+\s*,\s*SPEC\b", psrc):
+        owned = hook_owned_ids(psrc)
         for i, it in enumerate(data.get("interact", []) or []):
             tgt = it.get("loc") or it.get("npc")
             if tgt and tgt in owned:
