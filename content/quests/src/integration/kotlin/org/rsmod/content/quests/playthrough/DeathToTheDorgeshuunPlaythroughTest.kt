@@ -196,7 +196,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // The final guard: Zanik waits in the north-east, you come at him from the west.
                 hop(LURE_4_A, NE_SPOT)
                 idle(2)
-                npcOpFrom("dttd_zanik_follower_ham", "Talk-to", dx = 1, dz = 0, options = listOf("Wait here."), expectDialogue = true)
+                // From the south, inside the x=2577 passage (x=2578 is the wall-face column: "I can't reach that!").
+                npcOpFrom("dttd_zanik_follower_ham", "Talk-to", dx = 0, dz = -1, options = listOf("Wait here."), expectDialogue = true)
                 hop(NE_SPOT, CORRIDOR_EAST)
                 hop(CORRIDOR_EAST, CORRIDOR_WEST)
                 standAt(WEST_APPROACH, teleport = true, expectDialogue = true)
