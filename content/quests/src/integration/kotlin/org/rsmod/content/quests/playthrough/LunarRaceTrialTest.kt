@@ -38,6 +38,7 @@ class LunarRaceTrialTest {
                     "lunar_dream_hurdles",
                     "Jump-over",
                     near = HURDLES[0].first,
+                    radius = 1,
                     from = HURDLES[0].second,
                     expectDialogue = true,
                 )
@@ -46,7 +47,15 @@ class LunarRaceTrialTest {
                 idle(COUNTDOWN_TICKS) // "On your marks!", "Get set!", "Go !!!"
                 expectVarbit("lunar_skill_intro", 1)
                 for ((hurdle, south) in HURDLES) {
-                    locOp("lunar_dream_hurdles", "Jump-over", near = hurdle, from = south)
+                    // Radius 1: the test world finds an already-copied hurdle within the
+                    // radius first (the hurdles are 5-6 tiles apart).
+                    locOp(
+                        "lunar_dream_hurdles",
+                        "Jump-over",
+                        near = hurdle,
+                        radius = 1,
+                        from = south,
+                    )
                     expectNear(south.translateZ(2), radius = 0)
                 }
                 standAt(FINISH, expectDialogue = true)
