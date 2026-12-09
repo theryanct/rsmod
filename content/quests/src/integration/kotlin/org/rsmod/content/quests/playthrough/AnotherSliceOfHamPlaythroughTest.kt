@@ -224,9 +224,9 @@ class AnotherSliceOfHamPlaythroughTest {
                     check(sigmund.visType.internalName == "slice_sigmund_melee") { "Sigmund shows ${sigmund.visType.internalName}" }
                     check(sigmund.hitpoints == sigmund.baseHitpointsLvl) { "melee went through his prayer (hp ${sigmund.hitpoints})" }
                 }
-                var prayerBefore = 0
+                var prayerAtSpec = 0
                 server("special attack on, full energy") { p ->
-                    prayerBefore = p.prayerLvl
+                    prayerAtSpec = p.prayerLvl
                     VarPlayerIntMapSetter.set(p, varps.sa_energy, 1000)
                     VarPlayerIntMapSetter.set(p, varps.sa_attack, 1)
                 }
@@ -237,7 +237,7 @@ class AnotherSliceOfHamPlaythroughTest {
                         "Sigmund still shows ${sigmund.visType.internalName}"
                     }
                     check(p.vars[varps.sa_energy] < 1000) { "the special never fired" }
-                    check(p.prayerLvl >= prayerBefore) { "prayer ${p.prayerLvl} < $prayerBefore" }
+                    check(p.prayerLvl >= prayerAtSpec) { "prayer ${p.prayerLvl} < $prayerAtSpec" }
                 }
                 idle(80)
                 expectHeard("Bah! You win again")
