@@ -377,7 +377,10 @@ def grade(path, repo, wiki, notes):
         dn = (data.get("quest", {}) or {}).get("dialogue")
         di = SL.dialogue_index(repo, dn) if dn else None
         if di:
-            hook_src = SL.pkg_source(SL.anchor_pkg(repo, os.path.relpath(di[0], repo)))
+            # dialogue_index returns a repo-relative path (absolute only on old copies): relpath against
+            # repo resolved it from the cwd (skilling 12-08: hook sections "never run" outside the repo).
+            dp = os.path.relpath(di[0], repo) if os.path.isabs(di[0]) else di[0]
+            hook_src = SL.pkg_source(SL.anchor_pkg(repo, dp))
     except Exception:
         hook_src = ""
     hook_strings = {norm(x) for x in re.findall(r'"((?:[^"\\]|\\.)*)"', hook_src)}

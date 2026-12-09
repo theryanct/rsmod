@@ -450,5 +450,20 @@ class Interceptor(unittest.TestCase):
         self.assertFalse(G.interceptor_covers({"shopkeeper"}, "fun isShop(npc: Npc) = true"))  # no interceptor
 
 
+class CwdIndependence(unittest.TestCase):
+    def test_hook_source_found_from_any_cwd(self):
+        # skilling 12-08: grading from ~/code/rsmod-build-scripts lost every hook-run section.
+        di = SL.dialogue_index(REPO, "imp_catcher")
+        if not di:
+            self.skipTest("no imp_catcher.dialogue")
+        old = os.getcwd()
+        try:
+            os.chdir(tempfile.gettempdir())
+            dp = os.path.relpath(di[0], REPO) if os.path.isabs(di[0]) else di[0]
+            self.assertGreater(len(SL.pkg_source(SL.anchor_pkg(REPO, dp))), 0)
+        finally:
+            os.chdir(old)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
