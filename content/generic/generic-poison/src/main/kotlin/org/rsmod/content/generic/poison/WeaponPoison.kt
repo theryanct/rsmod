@@ -65,7 +65,7 @@ constructor(
         }
         // Karambwan paste (kp) spears / hastae: poison like (p++) melee, 6 (Wiki "Karambwan paste").
         for (type in objTypes.values) {
-            if (type.internalName.endsWith("_kp")) poisoned[type.id] = KP_TIER to false
+            if (type.internalName?.endsWith("_kp") == true) poisoned[type.id] = KP_TIER to false
         }
         onEvent<NpcHitEvents.AnyImpact> { onHit(npc, hit) }
         onNpcTimer(WeaponPoisonTimers.npc_poison) { tick(npc) }
