@@ -1118,7 +1118,7 @@ def lint_spec(path, repo, wiki, ctx):
     if "complete" not in acts and not hooks:
         L.warn("state_range", "[[talk]]", "no rule runs 'complete'; the quest can't finish from the spec alone")
 
-    # Journal.
+    # Journal. Gated on name (always required); the row itself comes from def_name() when set.
     if isinstance(q.get("name"), str):
         row = resolve_row(repo, path, q)
         jp = journal_path(repo, path, row)
