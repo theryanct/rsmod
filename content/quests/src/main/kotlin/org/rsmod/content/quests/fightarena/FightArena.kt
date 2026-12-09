@@ -277,7 +277,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.arenaDoor(door: BoundLocInfo) {
-        val inside = player.coords.x < door.coords.x
+        // The door is diagonal: its arena-side tiles include 2606,3153 (north of it), not only west.
+        val inside = inArena(player.coords)
         if (state == OGRE_DOWN) {
             // Khazard blocks the way until you've talked to him (he's back after a relog), from
             // either side of the door: outside, you're back on the arena floor.
