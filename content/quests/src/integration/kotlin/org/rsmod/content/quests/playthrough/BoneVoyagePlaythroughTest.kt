@@ -1,14 +1,17 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
 import org.rsmod.content.quests.bonevoyage.BoneVoyage
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.bonevoyage.BoneVoyageSailing
 import org.rsmod.content.quests.bonevoyage.BoneVoyageSailingScript
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
+import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.map.CoordGrid
 
 /**
@@ -28,6 +31,7 @@ class BoneVoyagePlaythroughTest {
     fun GameTestState.`bone voyage playthrough`() =
         runPlaythrough(
             playthrough(BONE_VOYAGE, BoneVoyage::class, BoneVoyageSailingScript::class) {
+                var qpBefore = 0
                 completeOtherQuest(DIG_SITE)
                 setVarbit("vm_kudos", BoneVoyage.REQUIRED_KUDOS)
                 setLevel("woodcutting", 60)
@@ -105,26 +109,42 @@ class BoneVoyagePlaythroughTest {
                     val v = checkNotNull(BoneVoyageSailing.voyageOf(player)) { "the voyage ended at the throttle" }
                     check(v.sail == BoneVoyageSailing.SAIL_HIGH - 1) { "sail ${v.sail} after throttle_decrease" }
                 }
+                // The helm's real buttons: left a notch, then right back to centre.
+                ifButton("fossilquest_sailing:direction_left")
+                server("rudder one notch left") { player ->
+                    val v = checkNotNull(BoneVoyageSailing.voyageOf(player)) { "the voyage ended at the helm" }
+                    check(v.rudder == -1) { "rudder ${v.rudder} after direction_left" }
+                }
+                ifButton("fossilquest_sailing:direction_right")
+                server("rudder back to centre") { player ->
+                    val v = checkNotNull(BoneVoyageSailing.voyageOf(player)) { "the voyage ended at the helm" }
+                    check(v.rudder == 0) { "rudder ${v.rudder} after direction_right" }
+                }
                 ifButton("fossilquest_sailing:abort_button")
                 idle(2)
                 expectState(BoneVoyage.FAILED)
                 expectNear(BoneVoyage.BARGE_DECK, radius = 1)
 
-                // Again, steered by the junior navigator's calls: on course to Fossil Island.
+                // Again, steered by the junior navigator's calls: on course to Fossil Island. The wind is
+                // random, so each tick picks its notch from the heading he calls and presses it through
+                // the direction buttons' own handler (BoneVoyageSailing.steer, proven above).
                 talk("fossilquest_lead_navigator", at = LEAD, options = listOf("I'm ready, let's go."))
                 repeat(HELM_TICKS) {
                     server("helm") { player ->
                         val v = BoneVoyageSailing.voyageOf(player) ?: return@server
-                        v.rudder =
+                        val want =
                             when {
                                 v.heading > HELM_DEADBAND -> -BoneVoyageSailing.RUDDER_MAX
                                 v.heading < -HELM_DEADBAND -> BoneVoyageSailing.RUDDER_MAX
                                 else -> 0
                             }
+                        if (want != v.rudder) BoneVoyageSailing.steer(player, if (want < v.rudder) -1 else 1)
                     }
                 }
                 idle(2)
+                server("quest points before") { qpBefore = it.questPoints }
                 expectComplete()
+                server("rewards: 1 quest point") { assertEquals(1, it.questPoints - qpBefore) }
                 expectCarrying("fossil_note_book")
                 expectNear(BoneVoyage.ISLAND_LANDING, radius = 1)
 
@@ -135,6 +155,22 @@ class BoneVoyagePlaythroughTest {
                 standAt(GUARD.translate(0, -1), teleport = true)
                 npcOp("fossilquest_barge_guard_port", "Quick-Travel", at = GUARD, expectDialogue = false)
                 expectNear(BoneVoyage.ISLAND_LANDING, radius = 1)
+            }
+        )
+
+    /** Wiki (Digsite pendant): its Fossil Island teleport is locked until Bone Voyage is done. */
+    @Test
+    fun GameTestState.`digsite pendant fossil island teleport needs bone voyage`() =
+        runPlaythrough(
+            playthrough(BONE_VOYAGE, BoneVoyage::class, TeleportJewelleryScript::class) {
+                give("necklace_of_digsite_5")
+                heldSubOp("necklace_of_digsite_5", "Rub", "Fossil Island")
+                expectMessage("You need to complete Bone Voyage to teleport to Fossil Island.")
+                expectCarrying("necklace_of_digsite_5")
+                forceState(BoneVoyage.COMPLETE)
+                heldSubOp("necklace_of_digsite_5", "Rub", "Fossil Island")
+                expectCarrying("necklace_of_digsite_4")
+                expectNear(CoordGrid(3763, 3869, 1), radius = 3)
             }
         )
 

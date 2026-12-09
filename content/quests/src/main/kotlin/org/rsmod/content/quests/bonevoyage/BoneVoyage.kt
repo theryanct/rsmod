@@ -14,6 +14,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.other.teleportjewellery.JewelleryGates
 import org.rsmod.content.quests.ascentofarceuus.BelowHooks
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.framework.QuestDef
@@ -89,6 +90,12 @@ constructor(
         get() = player.vars[BvVarbits.potion]
 
     override fun ScriptContext.startup() {
+        // Wiki (Digsite pendant): Fossil Island needs Bone Voyage (+ the House on the Hill's Strange
+        // Machine, not built yet: the quest alone unlocks it for now).
+        JewelleryGates.register("digsite_pendant", "Fossil Island") { player ->
+            if (player.isQuestComplete(BONE_VOYAGE)) null
+            else "You need to complete Bone Voyage to teleport to Fossil Island." // Authored (not Wiki).
+        }
         QuestRewards.register(BONE_VOYAGE) { invAddOrDrop(objRepo, BvObjs.note_book) }
         with(QuestTalk) {
             register(npcTypes, BvNpcs.curator, BONE_VOYAGE, wants = { wantsCurator() }) { talkCurator(it) }
