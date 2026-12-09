@@ -1130,36 +1130,6 @@ then = ["set_flag:lunar_monk_tanclothes_intro"]
 # "while holding suqah hides" section, whose rule already requires the 4 hides and 400 coins.
 "That seems like a fair deal." = ["take:coins:400", "take:suqka_hide_untanned:4", "give:suqka_hide:4"]
 
-[[talk]]
-npcs = ["lunar_moon_dream_power_game_man"]
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to the Ethereal Expert"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Ethereal Expert during the race"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Talking to the Ethereal Expert during the race"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Losing the race"
-
-[[talk.rules]]
-when = ["started"]  # Generated guess: check.
-section = "Winning the race"
-
-[[talk]]
-npcs = ["lunar_moon_dream_jumping_game_man"]
-
-[[talk.rules]]
-when = []
-section = "Talking to the Ethereal Guide"
-
 # Stage 145 (world 12-08: onOpLocU is per (loc, obj), so the spec binds item-on-altar). Wiki order air, fire, water, earth.
 # lunar_moonclan_sink (fill vial) is [[external]] (generic sink; not bound): [[external]] is not built yet.
 

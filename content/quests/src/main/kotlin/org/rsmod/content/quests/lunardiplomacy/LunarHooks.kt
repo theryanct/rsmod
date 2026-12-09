@@ -2,6 +2,7 @@ package org.rsmod.content.quests.lunardiplomacy
 
 // HOOK-owned npcs: lunar_moon_dream_man lunar_moon_dream_trees_game_man
 // lunar_moon_dream_numbers_game_man lunar_moon_dream_music_game_man lunar_moon_dream_dice_game_man
+// lunar_moon_dream_power_game_man lunar_moon_dream_jumping_game_man
 // HOOK-owned (Lunar Diplomacy dream world, LunarHooks; the spec must not bind these):
 //   lunar_moonclan_brazier_multi + tinderbox   lit through SharedLocUse (Dream Mentor claims it
 // too)
