@@ -3,6 +3,7 @@ package org.rsmod.content.quests.dttd
 import jakarta.inject.Inject
 import java.util.WeakHashMap
 import kotlin.random.Random
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.config.refs.BaseInvs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -1130,6 +1131,7 @@ constructor(
     /** Juna's Talk-to while Zanik's body (6) or the tears (7) are with her. */
     private inner class JunaTalk : OpInterceptors.LocOp {
         override fun claims(player: Player, loc: org.rsmod.game.loc.BoundLocInfo, op: InteractionOp): Boolean {
+            player.mes("DTTDDIAG juna op=$op loc=${loc.id} isJuna=${isJuna(loc)} state=${player.questState(DTTD)} carries=${carriesZanik(player)} inv=${player.inv.objs.filterNotNull().map { it.id }}") // DIAG: remove
             if (op != InteractionOp.Op1 || !isJuna(loc)) return false
             val state = player.questState(DTTD)
             return (state == ZANIK_KILLED && carriesZanik(player)) || state == JUNA_TEARS

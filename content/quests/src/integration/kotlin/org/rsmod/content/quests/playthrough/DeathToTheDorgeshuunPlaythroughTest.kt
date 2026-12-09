@@ -213,6 +213,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 locOp("dttd_zanik_dead_body", "Inspect", near = CORPSE, expectDialogue = true)
                 expectCarrying("dttd_dead_zanik")
                 standAt(JUNA_LEDGE, teleport = true)
+                expectState(DeathToTheDorgeshuun.ZANIK_KILLED)
+                expectCarrying("dttd_dead_zanik")
                 locOp("tog_juna_1op", "Talk-to", near = JUNA, radius = 6, expectDialogue = true, options = listOf("Yes."))
                 expectNotCarrying("dttd_dead_zanik")
                 expectState(DeathToTheDorgeshuun.JUNA_TEARS)
