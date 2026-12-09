@@ -89,7 +89,9 @@ constructor(
             if (ruins != null && talisman != null) {
                 onOpLocU(ruins, talisman) { enterRuins(altar, viaTalisman = true) }
             }
-            altar.ruinsEnter?.let { onLocOp(loc(it), "Enter") { enterRuins(altar, viaTalisman = false) } }
+            altar.ruinsEnter?.let {
+                onLocOp(loc(it), "Enter") { enterRuins(altar, viaTalisman = false) }
+            }
             onLocOp(loc(altar.altar), "Craft-rune") { craftRunes(altar) }
             if (talisman != null && altar.tiara != null) {
                 onOpLocU(loc(altar.altar), RunecraftObjs.tiara) { bindTiara(altar) }
@@ -153,7 +155,8 @@ constructor(
         mes("You feel a powerful force take hold of you...")
         delay(1)
         telejump(arrival(altar, altar.inside))
-        // Wilderness Easy: "Enter the Chaos Runecrafting temple." (the ruins or the Abyss rift; Wiki:
+        // Wilderness Easy: "Enter the Chaos Runecrafting temple." (the ruins or the Abyss rift;
+        // Wiki:
         // not the Tunnel of Chaos or Guardians of the Rift).
         if (altar.key == "chaos") diaries.complete(player, DiaryTask.WildernessChaosTemple)
     }
@@ -206,6 +209,16 @@ constructor(
     /* Altars */
 
     private fun ProtectedAccess.craftRunes(altar: Altar) {
+        // Ryan 12-08: the astral altar is locked until Lunar Diplomacy (cache end state 190),
+        // always
+        // (not behind QuestGates). Wiki transcript "Trying to craft a rune at the Astral altar".
+        if (
+            altar.key == ASTRAL &&
+                player.vars[RunecraftQuestVarBits.lunar] < LUNAR_DIPLOMACY_COMPLETE
+        ) {
+            mes("You don't have permission yet to use this altar.")
+            return
+        }
         if (player.runecraftingLvl < altar.level) {
             mes("You need a Runecraft level of ${altar.level} to infuse these runes.")
             return
@@ -236,21 +249,25 @@ constructor(
         if (altar.key == "earth") diaries.complete(player, DiaryTask.VarrockEarthRunes)
         // Ardougne Hard: "Craft some Death runes from Essence."
         if (altar.key == "death") diaries.complete(player, DiaryTask.ArdyDeathRunes)
-        // Lumbridge & Draynor Hard: "Craft 56 Cosmic runes simultaneously from Essence without the use
+        // Lumbridge & Draynor Hard: "Craft 56 Cosmic runes simultaneously from Essence without the
+        // use
         // of Extracts." (no runic extracts on this server).
         if (altar.key == "cosmic" && essence * perEssence >= LUMBRIDGE_HARD_COSMIC_RUNES) {
             diaries.complete(player, DiaryTask.LumbCosmicRunes)
         }
-        // Falador Hard: "Craft 140 Mind runes simultaneously from Essence without the use of Extracts."
+        // Falador Hard: "Craft 140 Mind runes simultaneously from Essence without the use of
+        // Extracts."
         if (altar.key == "mind" && essence * perEssence >= FALADOR_HARD_MIND_RUNES) {
             diaries.complete(player, DiaryTask.FaladorMindRunes)
         }
-        // Varrock Elite: "Craft 100 or more earth runes simultaneously from Essence without the use of
+        // Varrock Elite: "Craft 100 or more earth runes simultaneously from Essence without the use
+        // of
         // Extracts."
         if (altar.key == "earth" && essence * perEssence >= VARROCK_ELITE_EARTH_RUNES) {
             diaries.complete(player, DiaryTask.VarrockEarthRunes100)
         }
-        // Falador Elite: "Craft 252 Air Runes simultaneously from Essence without the use of Extracts."
+        // Falador Elite: "Craft 252 Air Runes simultaneously from Essence without the use of
+        // Extracts."
         if (altar.key == "air" && essence * perEssence >= FALADOR_ELITE_AIR_RUNES) {
             diaries.complete(player, DiaryTask.FaladorAirRunes)
         }
@@ -261,11 +278,13 @@ constructor(
         }
         // Karamja Hard: "Craft some nature runes from Essence."
         if (altar.key == "nature") diaries.complete(player, DiaryTask.KaramjaNatureRunes)
-        // Karamja Elite: "Craft 56 Nature runes simultaneously from Essence without the use of Extracts."
+        // Karamja Elite: "Craft 56 Nature runes simultaneously from Essence without the use of
+        // Extracts."
         if (altar.key == "nature" && essence * perEssence >= KARAMJA_ELITE_NATURE_RUNES) {
             diaries.complete(player, DiaryTask.KaramjaNatureRunes56)
         }
-        // Fremennik Elite: "Craft 56 astral runes simultaneously from Essence without the use of Extracts."
+        // Fremennik Elite: "Craft 56 astral runes simultaneously from Essence without the use of
+        // Extracts."
         if (altar.key == "astral" && essence * perEssence >= FREMENNIK_ELITE_ASTRAL_RUNES) {
             diaries.complete(player, DiaryTask.FremennikAstralRunes)
         }
@@ -283,7 +302,9 @@ constructor(
         val runeObj = obj(combo.rune)
         val count = minOf(invTotal(inv, RunecraftObjs.pure_essence), invTotal(inv, runeObj))
         if (count == 0) {
-            mes("You need pure essence and ${objTypes[runeObj].name.lowercase()}s to combine runes here.")
+            mes(
+                "You need pure essence and ${objTypes[runeObj].name.lowercase()}s to combine runes here."
+            )
             return
         }
         val necklace = player.front?.id == objTypes[RunecraftObjs.binding_necklace].id
@@ -294,12 +315,19 @@ constructor(
         spotanim(RunecraftSpotanims.bind, height = 92)
         if (made > 0) {
             invAdd(inv, obj(combo.product), made)
-            statAdvance(stats.runecrafting, made * combo.xp * xpMods.get(player, stats.runecrafting))
+            statAdvance(
+                stats.runecrafting,
+                made * combo.xp * xpMods.get(player, stats.runecrafting),
+            )
             // Lumbridge & Draynor Medium: "Craft some Lava runes at the fire altar in Al Kharid."
-            if (combo.product == "lavarune" && combo.altar == "fire") diaries.complete(player, DiaryTask.LumbLavaRunes)
+            if (combo.product == "lavarune" && combo.altar == "fire")
+                diaries.complete(player, DiaryTask.LumbLavaRunes)
         }
         val name = objTypes[obj(combo.product)].name.lowercase()
-        mes(if (made == count) "You bind the temple's power into ${name}s." else "You partially succeed to bind the temple's power into ${name}s.")
+        mes(
+            if (made == count) "You bind the temple's power into ${name}s."
+            else "You partially succeed to bind the temple's power into ${name}s."
+        )
     }
 
     private fun ProtectedAccess.bindTiara(altar: Altar) {
@@ -312,10 +340,7 @@ constructor(
         invAdd(inv, obj(altar.tiara!!))
         anim(RunecraftSeqs.bind)
         spotanim(RunecraftSpotanims.bind, height = 92)
-        statAdvance(
-            stats.runecrafting,
-            altar.tiaraXp * xpMods.get(player, stats.runecrafting),
-        )
+        statAdvance(stats.runecrafting, altar.tiaraXp * xpMods.get(player, stats.runecrafting))
         mes("You bind the power of the talisman into your tiara.")
         // Falador Easy: "Make a mind tiara."
         if (altar.key == "mind") diaries.complete(player, DiaryTask.FaladorMindTiara)
@@ -327,13 +352,7 @@ constructor(
         var choice = 0
         startDialogue(npc) {
             chatNpc(happy, "Do you want to buy some runes?")
-            choice =
-                choice2(
-                    "Can you teleport me to the Rune Essence?",
-                    1,
-                    "No thanks.",
-                    2,
-                )
+            choice = choice2("Can you teleport me to the Rune Essence?", 1, "No thanks.", 2)
         }
         if (choice == 1) {
             teleportToMine(npc)
@@ -375,10 +394,7 @@ constructor(
             // OSRS: essence never depletes; one essence per pickaxe interval until full.
             // Noted when the player turned "Noted gathering" on (Ryan, 2026-11-28).
             invAddGathered(product)
-            statAdvance(
-                stats.mining,
-                RunecraftData.ESSENCE_XP * xpMods.get(player, stats.mining),
-            )
+            statAdvance(stats.mining, RunecraftData.ESSENCE_XP * xpMods.get(player, stats.mining))
             actionDelay = mapClock + pickaxeType.pickaxeTicks
         }
         when (mineOp) {
@@ -464,3 +480,5 @@ private const val LUMB_ELITE_WATER_RUNES = 140
 private const val LUMBRIDGE_HARD_COSMIC_RUNES = 56
 private const val KARAMJA_ELITE_NATURE_RUNES = 56
 private const val FREMENNIK_ELITE_ASTRAL_RUNES = 56
+private const val ASTRAL = "astral"
+internal const val LUNAR_DIPLOMACY_COMPLETE = 190

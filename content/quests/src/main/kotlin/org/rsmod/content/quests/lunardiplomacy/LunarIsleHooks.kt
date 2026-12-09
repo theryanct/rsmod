@@ -2,15 +2,21 @@ package org.rsmod.content.quests.lunardiplomacy
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.player.interact.OpInterceptors
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.tools.hasToolOf
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.content.ContentReferences
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -18,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -59,6 +66,7 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
 
     fun ScriptContext.bindScenes(quest: QuestDef) {
         this@LunarIsleHooks.quest = quest
+        onOpLoc2(IsleLocs.astral_altar) { prayAstral() }
         for (type in locTypes.values) {
             val name = type.name
             if (
@@ -257,6 +265,27 @@ constructor(private val locTypes: LocTypeList, private val objTypes: ObjTypeList
         /** Wiki: "Dig on the blue flowers to the very south-west of the island". */
         private val RING = CoordGrid(2078, 3863, 0)
     }
+
+    /**
+     * Wiki "Astral Altar": after Lunar Diplomacy, Pray switches to the Lunar spellbook from any
+     * other, or to the standard one when already on Lunars ("Lunar spells activated!" / "Lunar
+     * spells deactivated!"); it restores no prayer. Before: the transcript's "Trying to pray at the
+     * Astral altar".
+     */
+    private suspend fun ProtectedAccess.prayAstral() {
+        if (!player.isQuestComplete(quest)) {
+            runQuestSection(null, dialogue, "Trying to pray at the Astral altar")
+            return
+        }
+        val onLunars = vars[varbits.spellbook] == Spellbook.Lunars.varValue
+        val next = if (onLunars) Spellbook.Standard else Spellbook.Lunars
+        VarPlayerIntMapSetter.set(player, varbits.spellbook, next.varValue)
+        mes(if (onLunars) "Lunar spells deactivated!" else "Lunar spells activated!")
+    }
+}
+
+internal object IsleLocs : LocReferences() {
+    val astral_altar = find("astral_altar")
 }
 
 internal object IsleContent : ContentReferences() {

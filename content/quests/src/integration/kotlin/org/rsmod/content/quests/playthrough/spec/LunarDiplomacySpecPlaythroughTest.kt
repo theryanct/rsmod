@@ -402,6 +402,15 @@ class LunarDiplomacySpecPlaythroughTest {
             expectNear(WAKE, radius = 2, walkable = true)
 
             // 180: report to the Oneiromancer.
+            // Unlocks are locked until completion (Ryan 12-08): the astral altar refuses runes
+            // and Pray (the transcript's boxes) and the spellbook stays standard.
+            give("blankrune_high", 5) // pure essence: brought in, not a quest item
+            setLevel("runecrafting", 40)
+            locOp("astral_altar", "Craft-rune", near = ASTRAL_ALTAR, radius = 3)
+            expectNotCarrying("astralrune")
+            expectCarrying("blankrune_high", 5)
+            locOp("astral_altar", "Pray", near = ASTRAL_ALTAR, radius = 3, expectDialogue = true)
+            expectVarbit("spellbook", 0)
             var magicBefore = 0
             var rcBefore = 0
             var qpBefore = 0
@@ -424,6 +433,12 @@ class LunarDiplomacySpecPlaythroughTest {
                 assertEquals(50000, it.statMap.getFineXP(stats.magic) - magicBefore)
                 assertEquals(50000, it.statMap.getFineXP(stats.runecrafting) - rcBefore)
             }
+            // After: Pray switches to Lunars (Wiki "Astral Altar"), and the altar crafts.
+            locOp("astral_altar", "Pray", near = ASTRAL_ALTAR, radius = 3)
+            expectVarbit("spellbook", 2)
+            locOp("astral_altar", "Craft-rune", near = ASTRAL_ALTAR, radius = 3)
+            expectCarrying("astralrune", 55)
+            expectNotCarrying("blankrune_high")
         }
 
     /** World's LunarMemoryTrialTest: path 1 pinned (the floor's random columns), then across. */
@@ -656,6 +671,7 @@ class LunarDiplomacySpecPlaythroughTest {
     }
 
     private companion object {
+        val ASTRAL_ALTAR = CoordGrid(2157, 3863, 0) // Wiki map pin
         val MEM_CENTRE_SPRING = CoordGrid(1751, 5095, 2)
         val MEM_CENTRE_SIDE = CoordGrid(1752, 5094, 2)
         val MEM_ISLAND = CoordGrid(1735, 5113, 2)
