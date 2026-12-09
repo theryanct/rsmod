@@ -279,15 +279,28 @@ def wiki_find(wiki, name, exts=(".wiki", ".md", ".json")):
                 stem, ext = os.path.splitext(f)
                 if ext in (".wiki", ".md", ".json"):
                     idx.setdefault((wiki_key(stem), ext), os.path.join(d, f))
+                    idx.setdefault(("~" + squash_key(stem), ext), os.path.join(d, f))
         _WIKI_INDEX[wiki] = idx
-    # C11: the cache has both "Olaf_s" and "Olafs" spellings: try the apostrophe-dropped form too.
+    # C11: the cache spells punctuation every which way (Olaf_s/Olafs, Contact!/Contact,
+    # "Fairytale_I_-_Growing_Pains"/"Fairytale_I_Growing_Pains"): fall back to an all-alnum key.
     keys = [wiki_key(name), wiki_key(name.replace("’", "").replace("'", ""))]
     for ext in exts:
         for k in keys:
             hit = _WIKI_INDEX[wiki].get((k, ext))
             if hit:
                 return hit
+    sq = squash_key(name)
+    for ext in exts:
+        hit = _WIKI_INDEX[wiki].get(("~" + sq, ext))
+        if hit:
+            return hit
     return None
+
+
+def squash_key(name):
+    """Page name with every non-alnum char dropped (lower-case, %xx decoded, & as "and" dropped)."""
+    from urllib.parse import unquote
+    return re.sub(r"[^a-z0-9]", "", unquote(name).lower())
 
 
 def transcript_speakers(wiki, page):
