@@ -313,7 +313,7 @@ class PlaythroughRunner(
      * Action, movement and teleport steps still stop the run: later steps would start from the wrong
      * place. One CI round then shows all the expect reds instead of one per round (DttD 12-09).
      */
-    private val collectAll: Boolean = System.getenv("PLAYTHROUGH_COLLECT_ALL") == "1"
+    private val collectAll: Boolean = System.getenv("PLAYTHROUGH_COLLECT_ALL") == "1" || PlaythroughMode.forceCollectAll
     private val collected = mutableListOf<String>()
 
     private fun isExpectStep(step: PlaythroughStep): Boolean = step::class.simpleName.orEmpty().startsWith("Expect")

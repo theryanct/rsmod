@@ -4,10 +4,14 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
+import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.onesmallfavour.OsfItems
 import org.rsmod.content.quests.onesmallfavour.OsfWorld
+import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
+import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.map.CoordGrid
 
 /**
@@ -97,6 +101,7 @@ class OneSmallFavourPlaythroughTest {
     fun GameTestState.`one small favour declined start`() =
         runPlaythrough(
             playthrough(ONE_SMALL_FAVOUR, *SCRIPTS) {
+                startRequirements()
                 talk(
                     "shiloantiques",
                     at = YANNI,
@@ -152,7 +157,18 @@ class OneSmallFavourPlaythroughTest {
                 Triple("jade", "jade", 58),
             )
 
+        /**
+         * Yanni's start requirements (Wiki): Rune Mysteries and Shilo Village, with Shilo's own
+         * chain (Jungle Potion, and Druidic Ritual under it) complete as on a real account.
+         */
+        fun PlaythroughBuilder.startRequirements() {
+            for (quest in listOf(RUNE_MYSTERIES, SHILO_VILLAGE, JUNGLE_POTION, DRUIDIC_RITUAL)) {
+                completeOtherQuest(quest)
+            }
+        }
+
         fun PlaythroughBuilder.startToApothecary() {
+            startRequirements()
             // Agreeing to the favours: Yanni Salika in Shilo Village.
             talk(
                 "shiloantiques",

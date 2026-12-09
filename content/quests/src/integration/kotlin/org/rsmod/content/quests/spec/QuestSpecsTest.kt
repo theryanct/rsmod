@@ -110,7 +110,10 @@ class QuestSpecsTest {
             [[talk.rules]]
             section = "Talking to Wizard Mizgog"
             """.trimIndent()
-        assertEquals(2, QuestSpecs.parseText("x", spec).complete)
+        val parsed = QuestSpecs.parseText("x", spec)
+        assertEquals(2, parsed.complete)
+        // SpecPlayer M1: the loader keeps the table (it was accepted but dropped).
+        assertEquals(mapOf("fight" to listOf("1", "complete")), parsed.hookStates)
     }
 
     @Test
