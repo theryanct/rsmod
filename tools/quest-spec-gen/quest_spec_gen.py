@@ -222,9 +222,16 @@ class Symbols:
             for c in r["multinpc"]:
                 if c != "null":
                     self.base.setdefault(c, s)
+        # Only names the repo's .data/symbols knows (the dump can carry records the syms lack).
+        def symset(kind):
+            pth = os.path.join(repo, ".data", "symbols", kind + ".sym")
+            if not os.path.exists(pth):
+                return None
+            return {ln.rstrip("\n").split("\t")[1] for ln in open(pth, encoding="utf-8") if "\t" in ln}
+        self.known = {"npc": symset("npc"), "obj": symset("obj")}
         self.npc_by_name, self.obj_by_name = defaultdict(list), defaultdict(list)
         for s, r in self.npc.items():
-            if r["name"] and r["name"] != "null":
+            if r["name"] and r["name"] != "null" and (self.known["npc"] is None or s in self.known["npc"]):
                 self.npc_by_name[norm(r["name"])].append(s)
         for s, r in self.obj.items():
             if r["name"] and r["name"] != "null" and not s.startswith("cert_") and "_placeholder" not in s:
@@ -248,7 +255,7 @@ class Symbols:
                         self.spawn_files[n.group(1)].append(os.path.relpath(p, repo))
 
     def obj_sym(self, name):
-        c = self.obj_by_name.get(norm(name), [])
+        c = [x for x in self.obj_by_name.get(norm(name), []) if self.known["obj"] is None or x in self.known["obj"]]
         return sorted(c, key=len)[0] if c else None
 
     def family(self, sym):
@@ -279,7 +286,8 @@ class QuestTables:
 
     def quest_row(self, name):
         k = norm(name)
-        for cand in (k, re.sub(r"^the", "", k), re.sub(r"^a", "", k)):
+        for cand in (k, re.sub(r"^the", "", k), re.sub(r"^a", "", k), re.sub(r"quest$", "", k),
+                     re.sub(r"quest$", "", re.sub(r"^the", "", k))):
             if "quest_" + cand in self.end:
                 return self.end["quest_" + cand]
         for row, r in self.end.items():
@@ -306,7 +314,7 @@ def load_converter(repo):
 
 
 def snake(name):
-    return re.sub(r"_+", "_", re.sub(r"[^a-z0-9]+", "_", name.lower().replace("'", ""))).strip("_")
+    return re.sub(r"_+", "_", re.sub(r"[^a-z0-9]+", "_", name.lower().replace("'", "").replace("&", "and"))).strip("_")
 
 
 def pascal(key):
@@ -553,11 +561,17 @@ def analyse(name, args, repo, flags):
         txt = plain(line)
         if re.search(r"quest points?", txt, re.I):
             continue
+        line_item = None
         for l in links(line):
             s = syms.obj_sym(l)
             if s and s not in [i["obj"] for i in ritems]:
                 m = re.search(r"(\d+)\s*(?:x\s*)?\[\[" + re.escape(l), line)
                 ritems.append({"obj": s, "count": int(m.group(1)) if m else 1})
+                line_item = line_item or (f"{m.group(1)} x {l}" if m and int(m.group(1)) > 1 else l)
+        if line_item and len(txt) > 60:
+            # A long item line ("Dwarven helmet - equip this ...") shows as the item on the scroll; the rest is notes.
+            runlocks.append(txt)
+            txt = line_item
         if ritems and re.match(r"(the|an?) ", txt, re.I):
             txt = re.sub(r"^(the|an?) ", "", txt, flags=re.I)
         txt = txt[:1].upper() + txt[1:]
@@ -567,6 +581,28 @@ def analyse(name, args, repo, flags):
             rlines.append(txt)
     d["rewards"] = {"lines": rlines, "xp": rxp, "items": ritems, "unlocks": runlocks}
     d["scroll_obj"] = ritems[0]["obj"] if ritems else None
+    if not d["scroll_obj"]:
+        kroot = os.path.join(repo, "content", "quests", "src", "main", "kotlin")
+        want = norm(name)
+        for dp, _, fns in os.walk(kroot):
+            for f in fns:
+                if not f.endswith(".kt"):
+                    continue
+                txt = open(os.path.join(dp, f), encoding="utf-8", errors="replace").read()
+                m = re.search(r'name\s*=\s*"([^"]+)"[\s\S]{0,600}?scrollObj\s*=\s*\{\s*\w+\.(\w+)\s*\}', txt)
+                if m and norm(m.group(1)) == want:
+                    # The ref property's find("sym") (same package), not the property name.
+                    prop, sym = m.group(2), None
+                    for g in [os.path.join(dp, x) for x in os.listdir(dp) if x.endswith(".kt")]:
+                        fm = re.search(r"\bval\s+" + re.escape(prop) + r"\s*=\s*find\(\s*\"([^\"]+)\"", open(g, encoding="utf-8", errors="replace").read())
+                        if fm:
+                            sym = fm.group(1)
+                            break
+                    d["scroll_obj"] = sym or prop
+                    flags.append(f"rewards: scroll_obj {d['scroll_obj']} taken from {f} (existing QuestDef)")
+                    break
+            if d["scroll_obj"]:
+                break
     if not d["scroll_obj"]:
         flags.append("rewards: scroll_obj unknown (no reward item); pick the reward scroll's model obj")
 
@@ -579,12 +615,25 @@ def analyse(name, args, repo, flags):
         set_name = re.sub(r"[^a-z0-9_]", "_", set_name)
     d["sets"] = {set_name: item_syms} if set_name else {}
     groups = []
-    start_npc = None
-    sd = details.get("start", "")
-    for l in links(sd):
-        if l in npcs:
-            start_npc = l
-            break
+    start_npc, start_section = None, None
+    for s_ in secs:
+        if any(r[1] == "select" and re.search(r"start (the )?.*quest\?", r[2], re.I) for r in s_["rows"]):
+            named, _ = section_npc(s_)
+            cands = [n for n, e in npcs.items() if e["syms"] and s_["title"] in e["sections"]]
+            pick = next((n for n in cands if named and norm(n) == norm(named)), cands[0] if cands else None)
+            if pick:
+                start_npc, start_section = pick, s_["title"]
+                break
+    if start_npc is None:
+        for l in links(details.get("start", "")):
+            if l in npcs and npcs[l]["syms"]:
+                start_npc = l
+                break
+    if start_npc is None:
+        zero = [s_ for s_, (st_, _) in qh_npcs.items() if st_ in ("0", "-")]
+        start_npc = next((n for n, e in npcs.items() if set(e["syms"]) & set(zero)), None)
+    if start_npc is None:
+        flags.append("talk: no start npc found (no 'Start the quest?' select, Quest details link or QH state-0 npc)")
     for n, e in npcs.items():
         if not e["syms"]:
             continue
@@ -595,7 +644,7 @@ def analyse(name, args, repo, flags):
                 continue
             rule = OrderedDict(section=t)
             low = t.lower()
-            if n == start_npc and not groups and not rules and not any(re.search(r"after|complet", t, re.I) for _ in [0]):
+            if n == start_npc and (t == start_section if start_section else (not rules and not re.search(r"after|complet", t, re.I))):
                 rule["when"] = ["state=0"]
             elif re.search(r"after (the quest|completing|completion)|post-quest|post quest", low):
                 rule["when"] = ["complete"]
@@ -699,8 +748,11 @@ def analyse(name, args, repo, flags):
                 out = []
             hits += [h for h in out if d.get("pkg", key.replace("_", "")) not in h.replace("/", ".")]
         if hits:
-            flags.append(f"bound: talk {g['npc']} {g['syms']} already referenced by {sorted(set(hits))[:3]}; block dropped (check for a second Talk-to handler)")
-            d["talk"].remove(g)
+            if getattr(args, "golden", False):
+                flags.append(f"bound: talk {g['npc']} {g['syms']} already referenced by {sorted(set(hits))[:3]} (golden: block kept)")
+            else:
+                flags.append(f"bound: talk {g['npc']} {g['syms']} already referenced by {sorted(set(hits))[:3]}; block dropped (check for a second Talk-to handler)")
+                d["talk"].remove(g)
     d["sources"] = {k: (os.path.relpath(Cache().path(t), WIKI) if Cache().path(t) else None) for k, t in titles.items()} if False else None
     return d
 
@@ -737,7 +789,11 @@ def emit_toml(d, flags):
     if d.get("hooks"):
         o.append(f"hooks = {arr(d['hooks'])}  # QuestSpecHooks names registered by world (bodies are theirs)")
     if d.get("list_row") and d["list_row"] != "quest_" + re.sub(r"[^a-z]", "", d["name"].lower()):
-        o.append(f"list_row = {q(d['list_row'])}")
+        if d.get("golden") or "list_row" in BUILT_KEYS.get("quest", {"list_row"}):
+            o.append(f"list_row = {q(d['list_row'])}")
+        else:
+            o.append(f"# NOT BUILT (world, schema gap): list_row = {q(d['list_row'])}")
+            flags.append(f"schema gap: dbrow {d['list_row']} != quest_<name letters>; [quest].list_row not built (world)")
     o += ["", "[requirements]"]
     sk = ", ".join(f"{{ stat = {q(s['stat'])}, level = {s['level']}, boostable = {str(s['boostable']).lower()} }}" for s in d["req_skills"])
     rk = BUILT_KEYS.get("requirements", set())
@@ -760,7 +816,7 @@ def emit_toml(d, flags):
         ref = next((t for t in d.get("_section_titles", []) if re.search(r"(without|not meeting|lacking|don't have).*(requirement|level)", t, re.I)), None)
         if ref:
             o.append(f"refuse = {q(ref)}  {GUESS}")
-        else:
+        elif not d.get("golden"):
             flags.append("requirements: no Wiki refusal section found; the start rule needs refuse = <section> (person)")
     if d["sets"]:
         o += ["", "[items]"]
@@ -777,7 +833,7 @@ def emit_toml(d, flags):
                   [x for a in r.get("after", []) for x in a["do"] if not built_action(x)]
             block = ["[[talk.rules]]"] + ([f"when = {arr(r['when'])}" + (f"  {GUESS}" if r.get("guess") else "")] if r["when"] else []) + \
                     [f"section = {q(r['section'])}"]
-            if r["when"] == ["state=0"] and "rules_start" in BUILT_KEYS.get("talk", {"rules_start"}):
+            if r["when"] == ["state=0"] and (d["req_quests"] or d["req_skills"] or d.get("req_qp")):
                 block.insert(1, "start = true")
             if r.get("then"):
                 block.append(f"then = {arr(r['then'])}")
@@ -1022,12 +1078,16 @@ def main():
     ap.add_argument("--fetch-missing", action="store_true")
     ap.add_argument("--json")
     ap.add_argument("--stdout", action="store_true")
+    ap.add_argument("--golden", action="store_true",
+                    help="shipped quest (checker golden set): reuse existing .dialogue, keep bound talk blocks (flagged), "
+                         "no refusal flag, emit list_row")
     ap.add_argument("--hooks", help="comma list of QuestSpecHooks names world registered (e.g. ham_bush,swamp_sneak,sigmund)")
     args = ap.parse_args()
     repo = args.repo or (os.getcwd() if os.path.isdir("tools/quest-check") else os.path.join(HOME, "code", "rsmod"))
     raw = []
     d = analyse(args.quest, args, repo, raw)
     d["hooks"] = [h.strip() for h in (args.hooks or "").split(",") if h.strip()]
+    d["golden"] = args.golden
     flags = list(OrderedDict.fromkeys(raw))
     toml = emit_toml(d, flags)
     flags = list(OrderedDict.fromkeys(flags))
@@ -1041,7 +1101,7 @@ def main():
         os.makedirs(out, exist_ok=True)
         pkg = args.pkg or d.get("pkg") or d["key"].replace("_", "")
         files = {f"{d['key']}.toml": toml, f"{pascal(d['key'])}.kt": emit_anchor(d, pkg),
-                 f"{d['dialogue']}.dialogue": emit_dialogue(d),
+                 **({} if args.golden and d.get("pkg") else {f"{d['dialogue']}.dialogue": emit_dialogue(d)}),
                  f"{pascal(d['key'])}SpecPlaythroughTest.kt": emit_test(d, pkg),
                  f"{d['key']}.flags.txt": "\n".join(flags) + "\n"}
         for n, c in files.items():
