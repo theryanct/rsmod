@@ -129,7 +129,11 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 idle(2)
 
                 // 4: the H.A.M. hideout: the deacon, Johanhus, the rubble, the trapdoor.
-                hop(SHOP_DOOR, HAM_TOP)
+                // The talk walks the player to Zanik, who trails at the corner east of the shop (CI
+                // 48221021239: talked at 3236,3230), so the hop starts there: from SHOP_DOOR its first
+                // leg was a 26-tile jump and the tour's teleport check rightly sent her home.
+                expectNpc("dttd_zanik_follower", near = ZANIK_TRAIL, radius = 6)
+                hop(ZANIK_TRAIL, HAM_TOP)
                 idle(4)
                 expectNpc("dttd_zanik_follower", near = HAM_TOP, radius = 8) // bisect (CI 48083871437 step 91)
                 locOp("osf_trapdoor_closed", "Open", near = HAM_TRAPDOOR)
@@ -277,6 +281,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
         /** Where the player meets it (2 tiles south; floor decor only in the cache map). */
         val GOBLIN_WATCH = CoordGrid(3241, 3242, 0)
         val SHOP_DOOR = CoordGrid(3213, 3246, 0)
+        val ZANIK_TRAIL = CoordGrid(3236, 3230, 0)
         val SHOPKEEPER = CoordGrid(3209, 3247, 0)
         val HAM_TOP = CoordGrid(3166, 3251, 0)
         val HAM_TRAPDOOR = CoordGrid(3166, 3252, 0)
@@ -332,6 +337,5 @@ private fun PlaythroughBuilder.hop(from: CoordGrid, to: CoordGrid) {
         // A follower walks: give her a moment each leg so she keeps up (CI 48125243199: Zanik was
         // left behind at 3236,3231 and the next long jump sent her back to the cellar).
         idle(2)
-        expectNotHeard("Zanik has gone back to the Lumbridge Castle cellar.") // bisect (CI 48215379087): which leg
     }
 }
