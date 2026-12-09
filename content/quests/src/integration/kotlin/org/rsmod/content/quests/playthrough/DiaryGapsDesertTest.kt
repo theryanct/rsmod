@@ -14,6 +14,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.golem.TheGolem
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
@@ -73,6 +74,7 @@ class DiaryGapsDesertTest {
 
     @Test
     fun GameTestState.`19 a combat potion in the desert`() = task(Herblore::class) {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual
         setLevel("herblore", 36)
         give("harralandervial")
         give("ground_desert_goat_horn")
@@ -85,6 +87,7 @@ class DiaryGapsDesertTest {
 
     @Test
     fun GameTestState.`a combat potion in lumbridge sets nothing`() = task(Herblore::class) {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual
         setLevel("herblore", 36)
         give("harralandervial")
         give("ground_desert_goat_horn")
