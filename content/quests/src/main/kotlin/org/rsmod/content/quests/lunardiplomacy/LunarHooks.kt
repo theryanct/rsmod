@@ -58,12 +58,26 @@ import org.rsmod.plugin.scripts.ScriptContext
 @Singleton
 class LunarHooks
 @Inject
-constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAccessLauncher) {
-    private val dialogue: QuestDialogue by lazy {
+constructor(
+    private val npcTypes: NpcTypeList,
+    private val launcher: ProtectedAccessLauncher,
+    numbers: LunarNumbersTrial,
+    trees: LunarTreesTrial,
+    dice: LunarDiceTrial,
+    memory: LunarMemoryTrial,
+    race: LunarRaceTrial,
+    mimic: LunarMimicTrial,
+    private val me: LunarMeFight,
+) {
+    /** One part per trial (own file each, so the trials are built in parallel). */
+    private val parts: Map<Trial, LunarTrialPart> =
+        listOf(numbers, trees, dice, memory, race, mimic).associateBy { it.trial }
+
+    internal val dialogue: QuestDialogue by lazy {
         QuestDialogue.load(LunarHooks::class.java, DIALOGUE)
     }
 
-    private val speakers: Map<String, NpcType> by lazy {
+    internal val speakers: Map<String, NpcType> by lazy {
         mapOf(
             "Ethereal Being" to DreamNpcs.being,
             "Ethereal Numerator" to DreamNpcs.numerator,
@@ -71,7 +85,7 @@ constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAc
         )
     }
 
-    private lateinit var quest: QuestDef
+    internal lateinit var quest: QuestDef
 
     /** The trial whose lesson the Being hears next (transient: a relog wakes you anyway). */
     // transient: only picks which lesson the Being asks for; lost on relog, it falls back to the
@@ -100,9 +114,11 @@ constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAc
             onOpLoc1(trial.spring) { stepOn(trial, it.loc.coords) }
         }
         onNpcOpLabel(npcTypes, DreamNpcs.being, "Talk-to") { talkBeing(it) }
+        for (part in parts.values) with(part) { bind(this@LunarHooks) }
+        with(me) { bind(this@LunarHooks) }
     }
 
-    private fun ProtectedAccess.state(): Int = player.questState(quest)
+    internal fun ProtectedAccess.state(): Int = player.questState(quest)
 
     // --- Into the dream -------------------------------------------------------------------------
 
@@ -163,6 +179,10 @@ constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAc
             player.setQuestState(quest, TRIALS)
             return
         }
+        if (state > TRIALS) {
+            with(me) { talkAfterTrials(npc) }
+            return
+        }
         if (state != TRIALS) {
             runQuestSection(
                 npc,
@@ -193,6 +213,8 @@ constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAc
             speakers,
         )
         vars[DreamVarBits.spoken_centre] = 0
+        // Wiki: the last lesson runs on into the final challenge (Me).
+        if (Trial.entries.all { it.done(this) }) with(me) { allTrialsDone(npc) }
     }
 
     /** A trial is done: back to its centre platform, with its lesson to tell. */
@@ -205,7 +227,7 @@ constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAc
     private suspend fun ProtectedAccess.stepOn(trial: Trial, at: CoordGrid) {
         val fromCentre = at == trial.centrePlatform
         if (!fromCentre) {
-            if (trial.leaving(this)) telejump(trial.centre)
+            if (with(parts.getValue(trial)) { leaving() }) telejump(trial.centre)
             return
         }
         if (state() != TRIALS) {
@@ -238,7 +260,7 @@ constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAc
             )
             return
         }
-        if (!trial.built) {
+        if (!parts.getValue(trial).built) {
             mes("The platform doesn't spring.") // Authored placeholder until the trial is built.
             return
         }
@@ -268,7 +290,7 @@ constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAc
 
     /** A trial left half-done starts again (Wiki: the logging race, the number sequences). */
     internal fun ProtectedAccess.resetTrialsInProgress() {
-        for (trial in Trial.entries) trial.reset(this)
+        for (part in parts.values) with(part) { reset() }
     }
 
     private fun login(player: Player) {
@@ -285,13 +307,12 @@ constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAc
      * The six trials. [spring] is the platform pair's loc (one at the centre, one on the island);
      * landing tiles sit beside each platform. Trials not built yet keep their island shut.
      */
-    internal enum class Trial(
+    enum class Trial(
         val springName: String,
         val centrePlatform: CoordGrid,
         val islandPlatform: CoordGrid,
         val lesson: String,
         val someCondition: String,
-        val built: Boolean = false,
     ) {
         Numbers(
             "quest_lunar_spring_numbers_multi",
@@ -356,11 +377,6 @@ constructor(private val npcTypes: NpcTypeList, private val launcher: ProtectedAc
                 Race -> access.vars[DreamVarBits.skill_prog] >= 1
                 Mimic -> access.vars[DreamVarBits.emote_prog] >= 5
             }
-
-        /** Leaving the island (true: go). */
-        suspend fun leaving(access: ProtectedAccess): Boolean = true
-
-        fun reset(access: ProtectedAccess) {}
 
         companion object {
             private fun toward(p: CoordGrid, target: CoordGrid, away: Boolean = false): CoordGrid {
