@@ -14,19 +14,19 @@ req	Level 49 Firemaking
 req	Level 65 Magic
 req	Level 60 Mining
 req	Level 55 Woodcutting
-step	1	-	Quick guide step 1
+step	1	10	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Lokar Searunner</col> on the western most Rellekka docks. D*K*S closest fairy ring.</col>
-step	2	-	Quick guide step 2
+step	2	10	Quick guide step 2
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<col=000080>Speak to <col=800000>Brundt the Chieftain</col> in the Longhall for a <col=800000>Seal of Passage</col>.</col>
-step	3	-	Quick guide step 3
+step	3	20	Quick guide step 3
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
 line	
 line	<col=000080>Return to <col=800000>Lokar Searunner</col>.</col>
-step	4	-	Quick guide step 4
+step	4	45	Quick guide step 4
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -34,7 +34,7 @@ line
 line	<str>Return to Lokar Searunner.</str>
 line	
 line	<col=000080>Climb the ladders, and board the pirate ship. Talk to <col=800000>Captain Bentley</col> about sailing to Lunar Isle.</col>
-step	5	-	Quick guide step 5
+step	5	45	Quick guide step 5
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -44,7 +44,7 @@ line
 line	<str>Climb the ladders, and board the pirate ship. Talk to Captain Bentley about sailing to Lunar Isle.</str>
 line	
 line	<col=000080>Speak to <col=800000>Captain Bentley</col> again.</col>
-step	6	-	Quick guide step 6
+step	6	45	Quick guide step 6
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -56,7 +56,7 @@ line
 line	<str>Speak to Captain Bentley again.</str>
 line	
 line	<col=000080>Climb down the nearby south stairs through the door, talk to <col=800000>'Birds-Eye' Jack</col>.</col>
-step	7	-	Quick guide step 7
+step	7	45	Quick guide step 7
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -70,7 +70,7 @@ line
 line	<str>Climb down the nearby south stairs through the door, talk to 'Birds-Eye' Jack.</str>
 line	
 line	<col=000080>Climb back up the stairs and talk to <col=800000>Captain Bentley</col> again.</col>
-step	8	-	Quick guide step 8
+step	8	50	Quick guide step 8
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -86,7 +86,7 @@ line
 line	<str>Climb back up the stairs and talk to Captain Bentley again.</str>
 line	
 line	<col=000080>Climb back down the stairs and return to <col=800000>'Birds-Eye' Jack</col> again.</col>
-step	9	-	Quick guide step 9
+step	9	60	Quick guide step 9
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -104,7 +104,7 @@ line
 line	<str>Climb back down the stairs and return to 'Birds-Eye' Jack again.</str>
 line	
 line	<col=000080>Talk to <col=800000>'Eagle-eye' Shultz</col> at the very front (north-end deckside) of the ship.</col>
-step	10	-	Quick guide step 10
+step	10	70	Quick guide step 10
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -124,7 +124,7 @@ line
 line	<str>Talk to 'Eagle-eye' Shultz at the very front (north-end deckside) of the ship.</str>
 line	
 line	<col=000080>Talk to the <col=800000>Cabin boy</col> up one deck from the captain (south).</col>
-step	11	-	Quick guide step 11
+step	11	70	Quick guide step 11
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -146,7 +146,7 @@ line
 line	<str>Talk to the Cabin boy up one deck from the captain (south).</str>
 line	
 line	<col=000080>Talk to <col=800000>'Beefy' Burns</col> on the lowest level of the ship.</col>
-step	12	-	Quick guide step 12
+step	12	80	Quick guide step 12
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -170,7 +170,7 @@ line
 line	<str>Talk to 'Beefy' Burns on the lowest level of the ship.</str>
 line	
 line	<col=000080>Talk to <col=800000>'Lecherous' Lee</col> at the very top-rear of the ship.</col>
-step	13	-	Quick guide step 13
+step	13	90	Quick guide step 13
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -196,7 +196,7 @@ line
 line	<str>Talk to 'Lecherous' Lee at the very top-rear of the ship.</str>
 line	
 line	<col=000080>Talk to <col=800000>First mate 'Davey-boy'</col>, on the deck level, south room.</col>
-step	14	-	Quick guide step 14
+step	14	100	Quick guide step 14
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -224,7 +224,7 @@ line
 line	<str>Talk to First mate 'Davey-boy', on the deck level, south room.</str>
 line	
 line	<col=000080>Climb back up to the top, talk to the <col=800000>Cabin boy</col> (2 inventory spaces required).</col>
-step	15	-	Quick guide step 15
+step	15	110	Quick guide step 15
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -254,7 +254,7 @@ line
 line	<str>Climb back up to the top, talk to the Cabin boy (2 inventory spaces required).</str>
 line	
 line	<col=000080>Use the <col=800000>emerald lens</col> on the <col=800000>bullseye lantern</col> you brought. Light it with your tinderbox.</col>
-step	16	-	Quick guide step 16
+step	16	110	Quick guide step 16
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -286,7 +286,7 @@ line
 line	<str>Use the emerald lens on the bullseye lantern you brought. Light it with your tinderbox.</str>
 line	
 line	<col=000080>Use the lantern on the following objects, and rub away the symbols:</col>
-step	17	-	Quick guide step 17
+step	17	120	Quick guide step 17
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -320,7 +320,7 @@ line
 line	<str>Use the lantern on the following objects, and rub away the symbols:</str>
 line	
 line	<col=000080>Talk to <col=800000>Captain Bentley</col>.</col>
-step	18	-	Quick guide step 18
+step	18	120	Quick guide step 18
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -356,7 +356,7 @@ line
 line	<str>Talk to Captain Bentley.</str>
 line	
 line	<col=000080>Climb down the ladders and walk into the city (there will be a small cut-scene).</col>
-step	19	-	Quick guide step 19
+step	19	130	Quick guide step 19
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -394,7 +394,7 @@ line
 line	<str>Climb down the ladders and walk into the city (there will be a small cut-scene).</str>
 line	
 line	<col=000080>Run out of the city to the south-east part of the island. Talk to the <col=800000>Oneiromancer</col>.</col>
-step	20	-	Quick guide step 20
+step	20	140	Quick guide step 20
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -434,7 +434,7 @@ line
 line	<str>Run out of the city to the south-east part of the island. Talk to the Oneiromancer.</str>
 line	
 line	<col=000080>Kill <col=800000>Suqah</col> (safespottable), until you've received a <col=800000>suqah tooth</col>. Keep any hides you get as drops (you will need a total of 4 hides later in the quest, which you can also collect later).</col>
-step	21	-	Quick guide step 21
+step	21	140	Quick guide step 21
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -476,7 +476,7 @@ line
 line	<str>Kill Suqah (safespottable), until you've received a suqah tooth. Keep any hides you get as drops (you will need a total of 4 hides later in the quest, which you can also collect later).</str>
 line	
 line	<col=000080>Return to the city, northern section. Enter the chicken house and talk to <col=800000>Baba Yaga</col> (1 inventory space required).</col>
-step	22	-	Quick guide step 22
+step	22	140	Quick guide step 22
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -520,7 +520,7 @@ line
 line	<str>Return to the city, northern section. Enter the chicken house and talk to Baba Yaga (1 inventory space required).</str>
 line	
 line	<col=000080>Exit the house and use the vial on a nearby water source.</col>
-step	23	-	Quick guide step 23
+step	23	140	Quick guide step 23
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -566,7 +566,7 @@ line
 line	<str>Exit the house and use the vial on a nearby water source.</str>
 line	
 line	<col=000080>Return to the <col=800000>Oneiromancer</col> with the potion.</col>
-step	24	-	Quick guide step 24
+step	24	145	Quick guide step 24
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -614,7 +614,7 @@ line
 line	<str>Return to the Oneiromancer with the potion.</str>
 line	
 line	<col=000080>Use your Dramen staff/staves on the following altars in order:</col>
-step	25	-	Quick guide step 25
+step	25	145	Quick guide step 25
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -664,7 +664,7 @@ line
 line	<str>Use your Dramen staff/staves on the following altars in order:</str>
 line	
 line	<col=000080>Travel back to Lunar Isle and give the <col=800000>Lunar staff</col> to the <col=800000>Oneiromancer</col>. Do not forget to bring your <col=800000>Seal of Passage</col>.</col>
-step	26	-	Quick guide step 26
+step	26	145	Quick guide step 26
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -716,7 +716,7 @@ line
 line	<str>Travel back to Lunar Isle and give the Lunar staff to the Oneiromancer. Do not forget to bring your Seal of Passage.</str>
 line	
 line	<col=000080>In the north-eastern part of the isle, climb down ladder to the Lunar Mine.</col>
-step	27	-	Quick guide step 27
+step	27	155	Quick guide step 27
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -770,7 +770,7 @@ line
 line	<str>In the north-eastern part of the isle, climb down ladder to the Lunar Mine.</str>
 line	
 line	<col=000080>Mine a <col=800000>stalagmite</col> for 1 <col=800000>lunar ore</col>. Grab three extra ores to save time during <col=800000>The Fremennik Exiles</col> quest.</col>
-step	28	-	Quick guide step 28
+step	28	155	Quick guide step 28
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -826,7 +826,7 @@ line
 line	<str>Mine a stalagmite for 1 lunar ore. Grab three extra ores to save time during The Fremennik Exiles quest.</str>
 line	
 line	<col=000080>Smelt the ore at a furnace or <col=800000>superheat</col> the ore to receive a <col=800000>lunar bar</col> (closest furnace and anvil is in Rellekka).</col>
-step	29	-	Quick guide step 29
+step	29	155	Quick guide step 29
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -884,7 +884,7 @@ line
 line	<str>Smelt the ore at a furnace or superheat the ore to receive a lunar bar (closest furnace and anvil is in Rellekka).</str>
 line	
 line	<col=000080>With a hammer, use the bar on an anvil to make the helm.</col>
-step	30	-	Quick guide step 30
+step	30	155	Quick guide step 30
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -944,7 +944,7 @@ line
 line	<str>With a hammer, use the bar on an anvil to make the helm.</str>
 line	
 line	<col=000080>Go back to the Lunar Isle.</col>
-step	31	-	Quick guide step 31
+step	31	155	Quick guide step 31
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1006,7 +1006,7 @@ line
 line	<str>Go back to the Lunar Isle.</str>
 line	
 line	<col=000080>North-west in the city, talk to <col=800000>Pauline Polaris</col> (1 inventory space required) Note: The chat options appear in a random order when guessing her real name. First guess must be Pauline. Pick the option that says "Jane Blud-Hagic-Maid."</col>
-step	32	-	Quick guide step 32
+step	32	155	Quick guide step 32
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1070,7 +1070,7 @@ line
 line	<str>North-west in the city, talk to Pauline Polaris (1 inventory space required) Note: The chat options appear in a random order when guessing her real name. First guess must be Pauline. Pick the option that says "Jane Blud-Hagic-Maid."</str>
 line	
 line	<col=000080>South in the city, talk to <col=800000>Meteora</col>.</col>
-step	33	-	Quick guide step 33
+step	33	155	Quick guide step 33
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1136,7 +1136,7 @@ line
 line	<str>South in the city, talk to Meteora.</str>
 line	
 line	<col=000080>Kill <col=800000>Suqahs</col> until one drops <col=800000>a special tiara</col>. Keep up to 4 hides the Suqahs drop. Make sure you have at least 4 hides.</col>
-step	34	-	Quick guide step 34
+step	34	155	Quick guide step 34
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1204,7 +1204,7 @@ line
 line	<str>Kill Suqahs until one drops a special tiara. Keep up to 4 hides the Suqahs drop. Make sure you have at least 4 hides.</str>
 line	
 line	<col=000080>Give Meteora the tiara.</col>
-step	35	-	Quick guide step 35
+step	35	155	Quick guide step 35
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1274,7 +1274,7 @@ line
 line	<str>Give Meteora the tiara.</str>
 line	
 line	<col=000080>South of the bank, talk to <col=800000>Rimae Sirsalis</col> about ceremonial clothes.</col>
-step	36	-	Quick guide step 36
+step	36	155	Quick guide step 36
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1346,7 +1346,7 @@ line
 line	<str>South of the bank, talk to Rimae Sirsalis about ceremonial clothes.</str>
 line	
 line	<col=000080>Talk to <col=800000>Rimae Sirsalis</col> again, she will tan your hides.</col>
-step	37	-	Quick guide step 37
+step	37	155	Quick guide step 37
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1420,7 +1420,7 @@ line
 line	<str>Talk to Rimae Sirsalis again, she will tan your hides.</str>
 line	
 line	<col=000080>Craft a Lunar torso, trousers, gloves and boots from your hides.</col>
-step	38	-	Quick guide step 38
+step	38	155	Quick guide step 38
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1496,7 +1496,7 @@ line
 line	<str>Craft a Lunar torso, trousers, gloves and boots from your hides.</str>
 line	
 line	<col=000080>Centre of the city, talk to <col=800000>Selene</col>.</col>
-step	39	-	Quick guide step 39
+step	39	155	Quick guide step 39
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1574,7 +1574,7 @@ line
 line	<str>Centre of the city, talk to Selene.</str>
 line	
 line	<col=000080>Exit the city and run south then west past the two bridges. With your spade, dig up the blue flowers furthest west to receive the lunar ring. (You must click continue on the chatbox!)</col>
-step	40	-	Quick guide step 40
+step	40	155	Quick guide step 40
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1654,7 +1654,7 @@ line
 line	<str>Exit the city and run south then west past the two bridges. With your spade, dig up the blue flowers furthest west to receive the lunar ring. (You must click continue on the chatbox!)</str>
 line	
 line	<col=000080>Give the <col=800000>Oneiromancer</col> all your <col=800000>lunar gear</col>. She will then give you all the items back. You will need to have 11 inventory spaces free (8 for your lunar gear and 3 other spaces) or you cannot continue.</col>
-step	41	-	Quick guide step 41
+step	41	160	Quick guide step 41
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1736,7 +1736,7 @@ line
 line	<str>Give the Oneiromancer all your lunar gear. She will then give you all the items back. You will need to have 11 inventory spaces free (8 for your lunar gear and 3 other spaces) or you cannot continue.</str>
 line	
 line	<col=000080>Use the <col=800000>Waking sleep vial</col> on the <col=800000>kindling</col> you received.</col>
-step	42	-	Quick guide step 42
+step	42	160	Quick guide step 42
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1820,7 +1820,7 @@ line
 line	<str>Use the Waking sleep vial on the kindling you received.</str>
 line	
 line	<col=000080>Get your combat runes and supplies and wear all your lunar items (but do NOT bank your <col=800000>Seal of Passage</col>). 4 inventory spaces are required.</col>
-step	43	-	Quick guide step 43
+step	43	160	Quick guide step 43
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1906,7 +1906,7 @@ line
 line	<str>Get your combat runes and supplies and wear all your lunar items (but do NOT bank your Seal of Passage). 4 inventory spaces are required.</str>
 line	
 line	<col=000080>Enter a long building on the western side of the village that has a ceremonial brazier and a staircase inside.</col>
-step	44	-	Quick guide step 44
+step	44	160	Quick guide step 44
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -1994,7 +1994,7 @@ line
 line	<str>Enter a long building on the western side of the village that has a ceremonial brazier and a staircase inside.</str>
 line	
 line	<col=000080>Light the ceremonial brazier then use the kindling on it.</col>
-step	45	-	Quick guide step 45
+step	45	165	Quick guide step 45
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2084,7 +2084,7 @@ line
 line	<str>Light the ceremonial brazier then use the kindling on it.</str>
 line	
 line	<col=000080>Talk to the <col=800000>Ethereal Being</col>.</col>
-step	46	-	Quick guide step 46
+step	46	165	Quick guide step 46
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2176,7 +2176,7 @@ line
 line	<str>Talk to the Ethereal Being.</str>
 line	
 line	<col=000080>If you logout during the dream state you will have to speak to the <col=800000>Oneiromancer</col> again to retrieve the <col=800000>Waking sleep vial</col> and <col=800000>kindling</col>.</col>
-step	47	-	Quick guide step 47
+step	47	170	Quick guide step 47
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2270,7 +2270,7 @@ line
 line	<str>If you logout during the dream state you will have to speak to the Oneiromancer again to retrieve the Waking sleep vial and kindling.</str>
 line	
 line	<col=000080>Step on the <col=800000>south-western yellow platform</col>.</col>
-step	48	-	Quick guide step 48
+step	48	170	Quick guide step 48
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2366,7 +2366,7 @@ line
 line	<str>Step on the south-western yellow platform.</str>
 line	
 line	<col=000080>Talk to <col=800000>Ethereal Fluke</col>.</col>
-step	49	-	Quick guide step 49
+step	49	170	Quick guide step 49
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2464,7 +2464,7 @@ line
 line	<str>Talk to Ethereal Fluke.</str>
 line	
 line	<col=000080>He will call out a number, you need to make the <col=800000>dice</col> add up to the number he called. Roll the dice for the numbers in the answer that are not on the dice. E.g. for number 12, roll any dice that are numbers 4, 5 or 6.</col>
-step	50	-	Quick guide step 50
+step	50	170	Quick guide step 50
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2564,7 +2564,7 @@ line
 line	<str>He will call out a number, you need to make the dice add up to the number he called. Roll the dice for the numbers in the answer that are not on the dice. E.g. for number 12, roll any dice that are numbers 4, 5 or 6.</str>
 line	
 line	<col=000080>He will teleport you back to the centre area after 5-6 correct answers.</col>
-step	51	-	Quick guide step 51
+step	51	170	Quick guide step 51
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2666,7 +2666,7 @@ line
 line	<str>He will teleport you back to the centre area after 5-6 correct answers.</str>
 line	
 line	<col=000080>Talk to the Ethereal Being.</col>
-step	52	-	Quick guide step 52
+step	52	170	Quick guide step 52
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2770,7 +2770,7 @@ line
 line	<str>Talk to the Ethereal Being.</str>
 line	
 line	<col=000080>Step on the <col=800000>south-eastern purple platform</col>.</col>
-step	53	-	Quick guide step 53
+step	53	170	Quick guide step 53
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2876,7 +2876,7 @@ line
 line	<str>Step on the south-eastern purple platform.</str>
 line	
 line	<col=000080>Talk to <col=800000>Ethereal Numerator</col>.</col>
-step	54	-	Quick guide step 54
+step	54	170	Quick guide step 54
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -2984,7 +2984,7 @@ line
 line	<str>Talk to Ethereal Numerator.</str>
 line	
 line	<col=000080>Click on the numbers to complete the patterns:</col>
-step	55	-	Quick guide step 55
+step	55	170	Quick guide step 55
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -3094,7 +3094,7 @@ line
 line	<str>Click on the numbers to complete the patterns:</str>
 line	
 line	<col=000080>He eventually teleports you back to the middle.</col>
-step	56	-	Quick guide step 56
+step	56	170	Quick guide step 56
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -3206,7 +3206,7 @@ line
 line	<str>He eventually teleports you back to the middle.</str>
 line	
 line	<col=000080>Talk to the Ethereal Being.</col>
-step	57	-	Quick guide step 57
+step	57	170	Quick guide step 57
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -3320,7 +3320,7 @@ line
 line	<str>Talk to the Ethereal Being.</str>
 line	
 line	<col=000080>Step on the <col=800000>north-eastern blue platform</col>.</col>
-step	58	-	Quick guide step 58
+step	58	170	Quick guide step 58
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -3436,7 +3436,7 @@ line
 line	<str>Step on the north-eastern blue platform.</str>
 line	
 line	<col=000080>Talk to <col=800000>Ethereal Perceptive</col>. If you don't have an axe, he'll give you one.</col>
-step	59	-	Quick guide step 59
+step	59	170	Quick guide step 59
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -3554,7 +3554,7 @@ line
 line	<str>Talk to Ethereal Perceptive. If you don't have an axe, he'll give you one.</str>
 line	
 line	<col=000080>Run west and chop 20 logs, depositing them on your log pile. (Warning: Pick up any items you dropped before handing in last log or you will be teleported away without time to grab them.)</col>
-step	60	-	Quick guide step 60
+step	60	170	Quick guide step 60
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -3674,7 +3674,7 @@ line
 line	<str>Run west and chop 20 logs, depositing them on your log pile. (Warning: Pick up any items you dropped before handing in last log or you will be teleported away without time to grab them.)</str>
 line	
 line	<col=000080>He will teleport you once you've won the competition.</col>
-step	61	-	Quick guide step 61
+step	61	170	Quick guide step 61
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -3796,7 +3796,7 @@ line
 line	<str>He will teleport you once you've won the competition.</str>
 line	
 line	<col=000080>Talk to the Ethereal Being.</col>
-step	62	-	Quick guide step 62
+step	62	170	Quick guide step 62
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -3920,7 +3920,7 @@ line
 line	<str>Talk to the Ethereal Being.</str>
 line	
 line	<col=000080>Step on the <col=800000>north-western grey platform</col>.</col>
-step	63	-	Quick guide step 63
+step	63	170	Quick guide step 63
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -4046,7 +4046,7 @@ line
 line	<str>Step on the north-western grey platform.</str>
 line	
 line	<col=000080>Talk to <col=800000>Ethereal Guide</col>.</col>
-step	64	-	Quick guide step 64
+step	64	170	Quick guide step 64
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -4174,7 +4174,7 @@ line
 line	<str>Talk to Ethereal Guide.</str>
 line	
 line	<col=000080>Cross the chasm by jumping on the correct combination of Dream Puffs. Keep a note of the correct steps!</col>
-step	65	-	Quick guide step 65
+step	65	170	Quick guide step 65
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -4304,7 +4304,7 @@ line
 line	<str>Cross the chasm by jumping on the correct combination of Dream Puffs. Keep a note of the correct steps!</str>
 line	
 line	<col=000080>Once complete, talk to the Ethereal Being.</col>
-step	66	-	Quick guide step 66
+step	66	170	Quick guide step 66
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -4436,7 +4436,7 @@ line
 line	<str>Once complete, talk to the Ethereal Being.</str>
 line	
 line	<col=000080>Step on the <col=800000>eastern cream platform</col>.</col>
-step	67	-	Quick guide step 67
+step	67	170	Quick guide step 67
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -4570,7 +4570,7 @@ line
 line	<str>Step on the eastern cream platform.</str>
 line	
 line	<col=000080>Talk to <col=800000>Ethereal Expert</col> and start the race.</col>
-step	68	-	Quick guide step 68
+step	68	170	Quick guide step 68
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -4706,7 +4706,7 @@ line
 line	<str>Talk to Ethereal Expert and start the race.</str>
 line	
 line	<col=000080>Turn on run, and keep it on while jumping the hurdles.</col>
-step	69	-	Quick guide step 69
+step	69	170	Quick guide step 69
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -4844,7 +4844,7 @@ line
 line	<str>Turn on run, and keep it on while jumping the hurdles.</str>
 line	
 line	<col=000080>Jump over the Hurdles. If you fail 3 times you will lose the race.</col>
-step	70	-	Quick guide step 70
+step	70	170	Quick guide step 70
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -4984,7 +4984,7 @@ line
 line	<str>Jump over the Hurdles. If you fail 3 times you will lose the race.</str>
 line	
 line	<col=000080>After you have won talk to the Ethereal Being.</col>
-step	71	-	Quick guide step 71
+step	71	170	Quick guide step 71
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -5126,7 +5126,7 @@ line
 line	<str>After you have won talk to the Ethereal Being.</str>
 line	
 line	<col=000080>Step on the <col=800000>south-eastern green platform</col>.</col>
-step	72	-	Quick guide step 72
+step	72	170	Quick guide step 72
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -5270,7 +5270,7 @@ line
 line	<str>Step on the south-eastern green platform.</str>
 line	
 line	<col=000080>Talk to <col=800000>Ethereal Mimic</col>.</col>
-step	73	-	Quick guide step 73
+step	73	170	Quick guide step 73
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -5416,7 +5416,7 @@ line
 line	<str>Talk to Ethereal Mimic.</str>
 line	
 line	<col=000080>Click on him, then copy the emote that he performs. He teleports after each correct emote.</col>
-step	74	-	Quick guide step 74
+step	74	170	Quick guide step 74
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -5564,7 +5564,7 @@ line
 line	<str>Click on him, then copy the emote that he performs. He teleports after each correct emote.</str>
 line	
 line	<col=000080>After 5 correct emotes, he'll teleport you back.</col>
-step	75	-	Quick guide step 75
+step	75	170	Quick guide step 75
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -5714,7 +5714,7 @@ line
 line	<str>After 5 correct emotes, he'll teleport you back.</str>
 line	
 line	<col=000080>Talk to the Ethereal Being to begin the final fight.</col>
-step	76	-	Quick guide step 76
+step	76	170	Quick guide step 76
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -5866,7 +5866,7 @@ line
 line	<str>Talk to the Ethereal Being to begin the final fight.</str>
 line	
 line	<col=000080>Kill <col=800000>Me</col> (level 79, safespottable). (Cannot tele from this area, must kill Me or log out.)</col>
-step	77	-	Quick guide step 77
+step	77	180	Quick guide step 77
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
@@ -6020,7 +6020,7 @@ line
 line	<str>Kill Me (level 79, safespottable). (Cannot tele from this area, must kill Me or log out.)</str>
 line	
 line	<col=000080>Read the lectern to return to Lunar Isle.</col>
-step	78	-	Quick guide step 78
+step	78	180	Quick guide step 78
 line	<str>Talk to Lokar Searunner on the western most Rellekka docks. D*K*S closest fairy ring.</str>
 line	
 line	<str>Speak to Brundt the Chieftain in the Longhall for a Seal of Passage.</str>
