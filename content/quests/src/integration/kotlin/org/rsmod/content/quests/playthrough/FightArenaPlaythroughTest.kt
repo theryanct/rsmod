@@ -92,6 +92,9 @@ class FightArenaPlaythroughTest {
                 expectState(FightArena.JAILED)
                 kill("arena_scorpion", at = OPPONENT)
                 expectState(FightArena.SCORPION_DOWN)
+                // A logout mid-fight: back on the arena floor, the bouncer is still there to fight.
+                relogHere()
+                expectNpc("arena_bouncer", near = OPPONENT)
                 kill("arena_bouncer", at = OPPONENT)
                 expectState(FightArena.BOUNCER_DOWN)
                 kill("general_khazard", at = OPPONENT, scripted = true)
