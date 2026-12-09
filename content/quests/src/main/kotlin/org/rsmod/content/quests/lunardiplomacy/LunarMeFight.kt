@@ -19,4 +19,7 @@ class LunarMeFight @Inject constructor() {
 
     /** The Being at 175+ (before / after the fight). */
     suspend fun ProtectedAccess.talkAfterTrials(npc: Npc) {}
+
+    /** TEMP no-op (the Me fight branch owns the real one): true when it handled an arena chop. */
+    suspend fun ProtectedAccess.chopDuringFight(): Boolean = false
 }
