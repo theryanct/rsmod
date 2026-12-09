@@ -2231,8 +2231,15 @@ class PlaythroughRunner(
 
     private fun killForDrop(step: PlaythroughStep.KillForDrop) {
         val type = objType(step.obj)
+        // What the kills left on the floor (CI 48400450746: 200 imps, no red bead): say what dropped.
+        val seen = HashMap<Int, Int>()
+        val deaths = ArrayList<CoordGrid>()
         for (kills in 1..step.maxKills) {
+            val target = npcFor(step.npc, step.at)
+            if (deaths.size < 5) deaths += target.coords
             kill(PlaythroughStep.Kill(step.npc, step.at))
+            tick()
+            zonesAround(step.at, step.radius).flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }.forEach { seen.merge(it.type, 1, Int::plus) }
             // The drop lands on the death tick or the next one.
             repeat(DROP_SETTLE_TICKS) {
                 if (floorObj(type.id, step.at, step.radius)) {
@@ -2243,7 +2250,8 @@ class PlaythroughRunner(
                 tick()
             }
         }
-        fail("no ${step.obj} from ${step.maxKills} ${step.npc} kills near ${step.at}")
+        val names = seen.entries.sortedByDescending { it.value }.take(12).joinToString { (id, n) -> "${scope.objTypes.types[id]?.internalName ?: id}x$n" }
+        fail("no ${step.obj} from ${step.maxKills} ${step.npc} kills near ${step.at}; first deaths at $deaths; floor tally (obj x kill-ticks seen): [$names]")
     }
 
     private fun floorObj(id: Int, near: CoordGrid, radius: Int): Boolean =
