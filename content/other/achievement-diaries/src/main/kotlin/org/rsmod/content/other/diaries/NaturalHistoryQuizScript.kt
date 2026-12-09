@@ -165,8 +165,8 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
             )
             if (player.vars[QuizVarBits.got_spiel] == 0) {
                 VarPlayerIntMapSetter.set(player, QuizVarBits.got_spiel, 1)
-                access.statAdvance(stats.slayer, REWARD_XP, rate = 1.0, globalRate = 1.0)
-                access.statAdvance(stats.hunter, REWARD_XP, rate = 1.0, globalRate = 1.0)
+                access.statAdvance(stats.slayer, REWARD_XP) // rated (Ryan 12-09)
+                access.statAdvance(stats.hunter, REWARD_XP)
                 access.mes("You have gained 1000xp in Slayer and Hunter.")
             }
             chatPlayer(happy, "Oh, thank you very much.")

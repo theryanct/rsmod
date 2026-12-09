@@ -3652,6 +3652,11 @@ coords = '0_32_61_37_11'
 npc = 'lunar_pirate_cabin_boy'
 coords = '0_32_61_39_20'
 
+# Cabin boy (the Lady Zay galleon's top deck: Quest Helper talkToCabinBoy 2225,3789,3)
+[[spawn]]
+npc = 'lunar_pirate_cabin_boy'
+coords = '3_34_59_49_13'
+
 # Sirsal Banker
 [[spawn]]
 npc = 'lunar_moonclan_monk_man'
