@@ -4,17 +4,23 @@ import jakarta.inject.Inject
 import java.util.concurrent.ConcurrentHashMap
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.script.onPlayerTimer
+import org.rsmod.api.specials.events.AncientMaceSpecialEvent
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -36,6 +42,7 @@ import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -45,6 +52,8 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.giantdwarf.GIANT_DWARF
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -84,6 +93,7 @@ constructor(
     private val spawns: TempSpawns,
     private val collision: CollisionFlagMap,
     private val aiInteractions: AiPlayerInteractions,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     /** Snipers killed in the H.A.M. ambush, per player (owner key), until the stage moves on. */
     // transient: logout despawns the snipers; the next login at stage 6 respawns both (a relog redoes the fight).
@@ -101,6 +111,8 @@ constructor(
         /** Ticks into the fight with the end guard (the shouts take turns). */
         @Volatile var fightTicks = 0
     }
+
+    private val tegdakDialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "tegdak") }
 
     private val dialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "ham") }
 
@@ -144,7 +156,7 @@ constructor(
             register(npcTypes, AsohNpcs.alvijar, ANOTHER_SLICE_OF_HAM, wants = { state in 0 until COMPLETE }) {
                 talkAlvijar(it)
             }
-            default(npcTypes, AsohNpcs.tegdak, ANOTHER_SLICE_OF_HAM, wants = { state in TEGDAK until COMPLETE }) {
+            default(npcTypes, AsohNpcs.tegdak, ANOTHER_SLICE_OF_HAM, wants = { state >= TEGDAK }) {
                 talkTegdak(it)
             }
             register(npcTypes, AsohNpcs.zanik_dig, ANOTHER_SLICE_OF_HAM, wants = { state in TEGDAK until COMPLETE }) {
@@ -167,6 +179,18 @@ constructor(
 
         onLocOpLabel(locTypes, AsohLocs.station_entrance, "Enter") { enterRailway() }
         onLocOpLabel(locTypes, AsohLocs.railway_exit, "Enter") { leaveRailway(it.coords) }
+        onLocOpLabel(locTypes, AsohLocs.dwarf_station_entrance, "Enter") { enterKeldagrimStation() }
+        onLocOpLabel(locTypes, AsohLocs.dwarf_platform_exit, "Enter") { telejumpNear(KELDAGRIM_ARRIVAL) }
+        onPlayerTimer(AsohTimers.train) { trainArrives() }
+
+        // Chapter 5: Sigmund, Zanik on the tracks, the finale; Tegdak after the quest.
+        for (form in AsohNpcs.sigmund_praying) onModifyNpcHit(form) { sigmundPrays(npc, hit) }
+        onEvent<AncientMaceSpecialEvent> { maceSpecial(this) }
+        onPlayerQueue(AsohQueues.sigmund_dead) { sigmundDefeated() }
+        onLocOpLabel(locTypes, AsohLocs.zanik_tied_up, "Untie") { untieZanik() }
+        with(QuestTalk) {
+            default(npcTypes, AsohNpcs.tegdak_after, ANOTHER_SLICE_OF_HAM, wants = { state == COMPLETE }) { talkTegdakAfter(it) }
+        }
 
         // Chapter 3: the generals, the ambush in the Goblin Village and the mace.
         with(QuestTalk) {
@@ -188,6 +212,7 @@ constructor(
             val state = player.questState(ANOTHER_SLICE_OF_HAM)
             if (state == HAM_FIGHT && inAmbush(player.coords)) startAmbush(player)
             if (state == BASE && inBase(player.coords)) enterBase(player)
+            if (state == BASE && inRailwayRoom(player.coords)) spawnSigmund(player)
         }
 
         // Chapter 4: the sergeants, the swamp ladder and the sneak through the H.A.M. base.
@@ -262,18 +287,57 @@ constructor(
     /* The railway doorway (Dorgesh-Kaan's middle level, south-west) and back. */
 
     private suspend fun ProtectedAccess.enterRailway() {
-        if (state in TEGDAK..HAM_FIGHT) {
-            telejumpNear(RAILWAY_ARRIVAL)
-        } else {
-            // TODO(ASoH ch5): the finished station and the train after the quest.
-            runQuestSection(null, dialogue, "Attempting to enter the rail station via Dorgesh-Kaan")
+        when (state) {
+            in TEGDAK..HAM_FIGHT -> telejumpNear(RAILWAY_ARRIVAL)
+            COMPLETE -> boardAt(DK_PLATFORM)
+            else -> runQuestSection(null, dialogue, "Attempting to enter the rail station via Dorgesh-Kaan")
         }
     }
 
     private fun ProtectedAccess.leaveRailway(coords: CoordGrid) {
-        // Only the dig's doorway (the platform's own is chapter 5's station).
-        if (coords.x == RAILWAY_EXIT_X && coords.z == RAILWAY_EXIT_Z) telejumpNear(CITY_ARRIVAL)
+        when {
+            coords.x == RAILWAY_EXIT_X && coords.z == RAILWAY_EXIT_Z -> telejumpNear(CITY_ARRIVAL)
+            coords.x == DK_PLATFORM_EXIT.x && coords.z == DK_PLATFORM_EXIT.z -> telejumpNear(CITY_ARRIVAL)
+        }
     }
+
+    /*
+     * The Dorgesh-Kaan - Keldagrim train (Wiki: "Completion of Another Slice of H.A.M. is required
+     * to use the train"; no npc to talk to: wait on the platform, 50 ticks in all, and you arrive
+     * at the other station). The ride's short cutscene is not played (authored).
+     */
+
+    private suspend fun ProtectedAccess.enterKeldagrimStation() {
+        if (state != COMPLETE) {
+            mes("Completion of Another Slice of H.A.M. is required to use the train.")
+            return
+        }
+        boardAt(KELD_PLATFORM)
+    }
+
+    private fun ProtectedAccess.boardAt(platform: CoordGrid) {
+        telejumpNear(platform)
+        timer(AsohTimers.train, TRAIN_TICKS)
+    }
+
+    private fun ProtectedAccess.trainArrives() {
+        val c = player.coords
+        when {
+            onPlatform(c, DK_PLATFORM) -> {
+                telejumpNear(KELD_PLATFORM)
+                diaries.complete(player, DiaryTask.LumbKeldagrimTrain)
+                timer(AsohTimers.train, TRAIN_TICKS)
+            }
+            onPlatform(c, KELD_PLATFORM) -> {
+                telejumpNear(DK_PLATFORM)
+                timer(AsohTimers.train, TRAIN_TICKS)
+            }
+        }
+    }
+
+    /** Authored: the waiting area around each arrival tile. */
+    private fun onPlatform(c: CoordGrid, platform: CoordGrid): Boolean =
+        c.level == platform.level && c.chebyshevDistance(platform) <= PLATFORM_RADIUS
 
     /* The dig: Tegdak, the artefacts and the specimen table. */
 
@@ -319,6 +383,8 @@ constructor(
 
     private suspend fun ProtectedAccess.talkTegdak(npc: Npc) {
         when {
+            // The city's Tegdak (slice_goblin_archaeologist_post_quest shows this one at stage 11).
+            state == COMPLETE -> talkTegdakAfter(npc)
             state == TEGDAK -> {
                 runQuestSection(npc, dialogue, "Talking to Tegdak", speakers = speakers)
                 if (state == TEGDAK) {
@@ -636,7 +702,7 @@ constructor(
 
     /*
      * The H.A.M. base (Quest Helper's base 2393-2414,5525-5560): a scripted set path, not patrol AI
-     * (Ryan's rule for stealth rooms). Hide behind the marked crate (2408,5538) and the guards go
+     * (simplified per Ryan 12-09: stealth rooms are scripted set-path triggers). Hide behind the marked crate (2408,5538) and the guards go
      * by; step out in front of the end guard (2412,5537) and a following sergeant takes him on; then
      * the ladder down (2413,5526). Out past the crates before hiding, or to the end guard with no
      * sergeant, and you are caught. Patrolling guards: not built (ENABLE_PATROL stays off).
@@ -786,13 +852,124 @@ constructor(
         val sneak = sneak[player.ownerKey]
         when {
             state > BASE -> telejumpNear(RAILWAY_ROOM_ARRIVAL)
+            state == BASE && inRailwayRoomReached() -> {
+                telejumpNear(RAILWAY_ROOM_ARRIVAL)
+                spawnSigmund(player)
+            }
             state == BASE && sneak?.engaged == true -> {
                 clearBase(player)
                 telejumpNear(RAILWAY_ROOM_ARRIVAL)
                 runQuestSection(null, dialogue, "Climbing down to the railway", speakers = withZanik())
+                spawnSigmund(player)
             }
             state == BASE -> caught("If the guard at the end spots the player")
             else -> mes("Nothing interesting happens.")
+        }
+    }
+
+    /*
+     * Sigmund (Quest Helper's final room 2532-2553,5509-5520): he prays against the style that
+     * hits him (slice_sigmund_melee/_ranged/_magic, his line each time) and takes nothing through
+     * it; the ancient mace's special takes his prayers away for good (slice_sigmund_noprayer).
+     */
+
+    private fun inRailwayRoom(c: CoordGrid): Boolean = c.level == 0 && c.x in FINAL_X && c.z in FINAL_Z
+
+    /** Once you have been down (the scene played), the ladder takes you straight back to him. */
+    private fun ProtectedAccess.inRailwayRoomReached(): Boolean = player.ownerKey in sigmundMet
+
+    // transient: who has seen the "Climbing down" scene this session; a relog in the room respawns Sigmund.
+    private val sigmundMet: MutableSet<Long> = ConcurrentHashMap.newKeySet()
+
+    private fun spawnSigmund(player: Player) {
+        sigmundMet += player.ownerKey
+        spawns.spawn(player, SIGMUND_KEY, AsohNpcs.sigmund_showdown, SIGMUND_AT, SIGMUND_LIFETIME, attack = true) { owner ->
+            owner.weakQueue(AsohQueues.sigmund_dead, 1)
+        }
+    }
+
+    private fun sigmundPrays(npc: Npc, hit: HitBuilder) {
+        if (!hit.isFromPlayer) return
+        val (form, line) =
+            when (hit.type) {
+                HitType.Melee -> AsohNpcs.sigmund_melee to "If Sigmund is attacked with melee"
+                HitType.Ranged -> AsohNpcs.sigmund_ranged to "If Sigmund is attacked with Ranged"
+                HitType.Magic -> AsohNpcs.sigmund_magic to "If Sigmund is attacked with Magic"
+                HitType.Typeless -> return
+            }
+        if (npc.visType.id != form.id) {
+            npc.transmog(npcTypes[form], Int.MAX_VALUE)
+            dialogue.section(line).filterIsInstance<Node.Line>().firstOrNull()?.let { npc.say(it.text) }
+        }
+        hit.damage = 0
+    }
+
+    private fun maceSpecial(event: AncientMaceSpecialEvent) {
+        val npc = event.target
+        if (npc.type.id != AsohNpcs.sigmund_showdown.id) return
+        if (npc.visType.id == AsohNpcs.sigmund_noprayer.id) return
+        npc.transmog(npcTypes[AsohNpcs.sigmund_noprayer], Int.MAX_VALUE)
+        dialogue.section("Attacking him with the ancient mace special").filterIsInstance<Node.Line>().firstOrNull()?.let {
+            npc.say(it.text)
+        }
+    }
+
+    /** "Defeating Sigmund": his last words and Zanik's cry, then the tracks (state 10). */
+    private suspend fun ProtectedAccess.sigmundDefeated() {
+        if (state != BASE) return
+        setState(SIGMUND)
+        startDialogue { QuestDialogueRunner(SimpleQuestHooks(), withZanik()).run(this, finale().first) }
+    }
+
+    /** The finale split at Zanik's "Untie me" (before) and the grand opening (after). */
+    private fun finale(): Pair<List<Node>, List<Node>> {
+        val nodes = dialogue.section("Defeating Sigmund")
+        val split = nodes.indexOfFirst { it is Node.Box }
+        return nodes.take(split) to nodes.drop(split)
+    }
+
+    private suspend fun ProtectedAccess.untieZanik() {
+        when (state) {
+            BASE -> {
+                // "Got you!": Sigmund stops you (Wiki walkthrough: about 10 damage).
+                player.queueHit(delay = 1, type = HitType.Typeless, damage = UNTIE_DAMAGE)
+                runQuestSection(null, dialogue, "Attempting to untie Zanik during the fight", speakers = speakers)
+            }
+            SIGMUND -> {
+                spawns.despawn(player, SIGMUND_KEY)
+                sigmundMet.remove(player.ownerKey)
+                telejumpNear(CITY_ARRIVAL)
+                startDialogue { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, finale().second) }
+                completeQuest(ANOTHER_SLICE_OF_HAM)
+            }
+            else -> mes("Nothing interesting happens.")
+        }
+    }
+
+    /** Tegdak in the city after the quest: the finds, and the mace bought back for 1,000 coins. */
+    private suspend fun ProtectedAccess.talkTegdakAfter(npc: Npc) {
+        var buying = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        // Land of the Goblins is not built: Zanik's branch.
+                        "If the player has not completed Land of the Goblins:" to { true },
+                        "If the player has completed Land of the Goblins:" to { false },
+                        "If the player does not have enough coins:" to { invTotal(inv, AsohObjs.coins) < MACE_PRICE },
+                        "If the player does not have any free inventory spaces:" to {
+                            invTotal(inv, AsohObjs.coins) >= MACE_PRICE && inv.freeSpace() == 0
+                        },
+                        "If the player has enough coins and 1 free inventory space:" to {
+                            (invTotal(inv, AsohObjs.coins) >= MACE_PRICE && inv.freeSpace() > 0).also { buying = it }
+                        },
+                    ),
+                visibility = mapOf("I lost the ancient goblin mace" to { !hasMace() }),
+            )
+        runQuestSection(npc, tegdakDialogue, "Standard dialogue", hooks, speakers + ("Tegdak" to AsohNpcs.tegdak_after))
+        if (buying && !hasMace() && invTotal(inv, AsohObjs.coins) >= MACE_PRICE && inv.freeSpace() > 0) {
+            invDel(inv, AsohObjs.coins, MACE_PRICE)
+            invAdd(inv, AsohObjs.ancient_mace)
         }
     }
 
@@ -866,6 +1043,22 @@ constructor(
         private val GOBLIN_VILLAGE_Z = 3490..3520
 
         public const val MACE_PRICE: Int = 1000
+        private const val SIGMUND_KEY = "asoh_sigmund"
+        private const val SIGMUND_LIFETIME = 6000
+        private const val UNTIE_DAMAGE = 10
+        /** Quest Helper's final room and its Sigmund step tile (2543,5511). */
+        private val FINAL_X = 2532..2553
+        private val FINAL_Z = 5509..5520
+        private val SIGMUND_AT = CoordGrid(2543, 5513, 0)
+        /** The train: 50 ticks from boarding to the other station (Wiki). */
+        private const val TRAIN_TICKS = 50
+        private const val PLATFORM_RADIUS = 8
+        /** The platforms (Wiki maps 2480,5535 and 2438,5535); their doorways out. */
+        public val DK_PLATFORM: CoordGrid = CoordGrid(2484, 5535, 0)
+        public val KELD_PLATFORM: CoordGrid = CoordGrid(2438, 5535, 0)
+        private val DK_PLATFORM_EXIT = CoordGrid(2489, 5536, 0)
+        /** Outside Keldagrim's station (slice_dwarf_station_entrance 2942,10179). */
+        public val KELDAGRIM_ARRIVAL: CoordGrid = CoordGrid(2942, 10181, 0)
         /** The Lumbridge Swamp Caves lie at z 9536+ (the surface below 4000). */
         private const val UNDERGROUND_Z = 9000
         private const val SHOUT_TICKS = 3
@@ -979,6 +1172,14 @@ internal object AsohNpcs : NpcReferences() {
     val ham_archer = find("slice_ham_archer")
     val ham_mage = find("slice_ham_mage")
     val ham_guard = find("slice_ham_guard")
+    val sigmund_showdown = find("slice_sigmund_showdown")
+    val sigmund_melee = find("slice_sigmund_melee")
+    val sigmund_ranged = find("slice_sigmund_ranged")
+    val sigmund_magic = find("slice_sigmund_magic")
+    val sigmund_noprayer = find("slice_sigmund_noprayer")
+    /** The forms that pray (the hit modifier is keyed by the visible form). */
+    val sigmund_praying = listOf(sigmund_showdown, sigmund_melee, sigmund_ranged, sigmund_magic)
+    val tegdak_after = find("slice_goblin_archaeologist_post_quest")
     val mossfists = find("slice_sergeant_mossfists")
     val slimetoes = find("slice_sergeant_slimetoes")
     val base_sergeants = listOf(mossfists, slimetoes)
@@ -1018,6 +1219,9 @@ internal object AsohLocs : LocReferences() {
     val stealth_crate = find("slice_stealth_crate_stacked")
     val base_laddertop = find("slice_laddertop")
     val railway_ladder = find("slice_ladder_train")
+    val zanik_tied_up = find("slice_zanik_tied_up")
+    val dwarf_station_entrance = find("slice_dwarf_station_entrance")
+    val dwarf_platform_exit = find("slice_underground_wall_exit_dwarf")
     val hotspot_1 = find("slice_artifact_hotspot_01")
     val hotspot_2 = find("slice_artifact_hotspot_02")
     val hotspot_3 = find("slice_artifact_hotspot_03")
@@ -1060,9 +1264,11 @@ internal object AsohVarbits : VarBitReferences() {
 
 internal object AsohQueues : QueueReferences() {
     val snipers_dead = find("asoh_snipers_dead")
+    val sigmund_dead = find("asoh_sigmund_dead")
 }
 
 internal object AsohTimers : TimerReferences() {
     val ambush = find("asoh_ambush")
     val base = find("asoh_base")
+    val train = find("asoh_train")
 }

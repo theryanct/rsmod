@@ -1,0 +1,43 @@
+# Generated from the OSRS Wiki page "Transcript:Tegdak" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Tegdak	Hello {player}! Thanks again for your help with the dig.
+1	option	What have you learned about the artefacts we dug up?
+2	option	Dialogue 1
+3	line	Tegdak	Bartak used the design of the shield you extracted to recreate a shield like it. Even though the original shield was poorly made, the design itself was a good one.
+3	line	Tegdak	Perhaps there is some important knowledge that we have lost since the early, more war-like days of Dorgesh-Kaan.
+2	option	Dialogue 2
+3	line	Tegdak	The helmet you helped to unearth has come in useful. I used it as a visual aid when I went to talk to the children in the nursery about our history.
+3	line	Tegdak	It's amazing that the ancient goblins' eyes were even smaller than a child's!
+2	option	Dialogue 3
+3	line	Tegdak	Oldak examined the axe blade you dug up and found that it had a faint magical aura. It looks like the mace wasn't the only magical weapon our ancestors brought from the surface.
+3	line	Tegdak	In fact, it could be that a lot of their equipment was magical. This means that either the ancient goblins were skilled magical craftsmen, or some other power was supplying them with magical equipment.
+2	option	Dialogue 4
+3	line	Tegdak	We used the armour fragment you unearthed to reconstruct the shape of the original armour, and with it the shape of the goblin who wore the armour.
+3	line	Tegdak	This told us a lot about how the goblin body shape changed from its surface form to that of the cave goblins.
+2	option	Dialogue 4
+3	line	Tegdak	When we examined the sword you dug up, we found that the blade is covered in tiny symbols.
+3	line	Tegdak	The scribe thinks he has enough of them to begin understanding the ancient goblin language, but it will take a while for him to decipher them.
+2	action	end
+1	option	I lost the ancient goblin mace
+2	line	Player	I lost the ancient goblin mace.
+2	cond	If the player has not completed Land of the Goblins:
+3	line	Tegdak	I know. Zanik says she found it lying around in the caves near the city, almost as if it had made its way back here and wanted her to find it.
+3	action	continues
+2	cond	If the player has completed Land of the Goblins:
+3	line	Tegdak	I know. We found it lying around in the caves near the city, almost as if it had made its way back here and wanted to be found.
+3	action	continues
+2	line	Tegdak	If you want it back, I will sell it to you for 1,000 coins. That should discourage you from losing it again.
+2	option	Okay
+3	line	Player	Okay.
+3	cond	If the player does not have enough coins:
+4	line	Player	But I'll have to go and get the money.
+3	cond	If the player does not have any free inventory spaces:
+4	line	Player	But I should free up some inventory space first.
+3	cond	If the player has enough coins and 1 free inventory space:
+4	box	Tegdak hands you the ancient goblin mace.
+4	line	Tegdak	Look after it well. All the goblins who have handled it say it made them feel uneasy. We want it kept safe, but we don't want it near the city.
+3	action	end
+2	option	No way
+3	line	Player	No way!
+3	line	Tegdak	Suit yourself.
+3	action	end

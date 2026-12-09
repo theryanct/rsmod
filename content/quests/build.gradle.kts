@@ -12,6 +12,8 @@ dependencies {
     implementation(projects.api.registry)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
+    // The ancient mace special's event (Another Slice of H.A.M.'s Sigmund).
+    implementation(projects.api.specials)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.other.skillcapes)
     implementation(projects.content.generic.genericFood)

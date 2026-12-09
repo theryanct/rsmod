@@ -1,8 +1,11 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam
@@ -14,6 +17,8 @@ import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.blocks.FollowersScript
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.framework.questPoints
+import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.map.CoordGrid
@@ -28,7 +33,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class AnotherSliceOfHamPlaythroughTest {
     @Test
-    fun GameTestState.`another slice of ham start to the railway room`() =
+    fun GameTestState.`another slice of ham start to finish`() =
         runPlaythrough(
             playthrough(
                 ANOTHER_SLICE_OF_HAM,
@@ -194,6 +199,55 @@ class AnotherSliceOfHamPlaythroughTest {
                 expectHeard("At last I have defeated you, you filthy goblin!")
                 expectNear(AnotherSliceOfHam.RAILWAY_ROOM_ARRIVAL, radius = 3, walkable = true)
                 expectState(AnotherSliceOfHam.BASE)
+
+                // Chapter 5: Zanik can't be untied mid-fight; Sigmund down, then the tracks.
+                locOp("slice_zanik_tied_up", "Untie", near = ZANIK_TIED, expectDialogue = true)
+                expectHeard("You cannot untie Zanik until you have defeated Sigmund!")
+                killSpawned("slice_sigmund_showdown", near = SIGMUND)
+                idle(3)
+                expectHeard("Bah! You win again")
+                expectHeard("Untie me before the train comes!")
+                expectState(AnotherSliceOfHam.SIGMUND)
+
+                // 10 -> 11: the grand opening; Wiki rewards 1 QP, 3,000 Mining and Prayer xp.
+                var miningBefore = 0
+                var prayerBefore = 0
+                var qpBefore = 0
+                server("reward baseline at 1x") {
+                    it.setSkillXpOverride(stats.mining, 1.0)
+                    it.setSkillXpOverride(stats.prayer, 1.0)
+                    miningBefore = it.statMap.getFineXP(stats.mining)
+                    prayerBefore = it.statMap.getFineXP(stats.prayer)
+                    it.syncQuestPoints()
+                    qpBefore = it.questPoints
+                }
+                locOp("slice_zanik_tied_up", "Untie", near = ZANIK_TIED, expectDialogue = true)
+                expectHeard("It gives me great pleasure to declare this new train link open!")
+                expectComplete()
+                server("rewards: 1 QP, 3,000 Mining, 3,000 Prayer") {
+                    assertEquals(1, it.questPoints - qpBefore)
+                    assertEquals(30_000, it.statMap.getFineXP(stats.mining) - miningBefore)
+                    assertEquals(30_000, it.statMap.getFineXP(stats.prayer) - prayerBefore)
+                }
+                expectCarrying("ancient_goblin_mace")
+
+                // The train, unlocked: Dorgesh-Kaan's station to Keldagrim in 50 ticks.
+                locOp("slice_goblin_station_entrance", "Enter", near = STATION)
+                expectNear(AnotherSliceOfHam.DK_PLATFORM, radius = 8)
+                idle(52)
+                expectNear(AnotherSliceOfHam.KELD_PLATFORM, radius = 8)
+            }
+        )
+
+    @Test
+    fun GameTestState.`the train is locked until the quest is complete`() =
+        runPlaythrough(
+            playthrough(ANOTHER_SLICE_OF_HAM, AnotherSliceOfHam::class) {
+                locOp("slice_dwarf_station_entrance", "Enter", near = KELD_STATION)
+                expectHeard("Completion of Another Slice of H.A.M. is required to use the train.")
+                expectNear(KELD_STATION, radius = 4)
+                locOp("slice_goblin_station_entrance", "Enter", near = STATION, expectDialogue = true)
+                expectHeard("The staircase is closed while the train station is being completed.")
             }
         )
 
@@ -249,6 +303,10 @@ class AnotherSliceOfHamPlaythroughTest {
         val RED_GOBLIN = CoordGrid(2954, 3500, 0)
         val WARTFACE = CoordGrid(2958, 3512, 0)
         val TOWER_LADDER = CoordGrid(2442, 5417, 0)
+        val ZANIK_TIED = CoordGrid(2542, 5512, 0)
+        val SIGMUND = CoordGrid(2543, 5513, 0)
+        val STATION = CoordGrid(2695, 5277, 1)
+        val KELD_STATION = CoordGrid(2942, 10179, 0)
         val TOWER_CRATES = CoordGrid(2444, 5416, 2)
         val TOWER_WEST = CoordGrid(2440, 5417, 2)
         val SWAMP_SERGEANT = CoordGrid(3171, 3170, 0)
