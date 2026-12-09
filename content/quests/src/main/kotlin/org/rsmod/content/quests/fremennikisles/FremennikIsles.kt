@@ -490,7 +490,7 @@ constructor(
     private inner class TaxBanker : OpInterceptors.NpcOp {
         override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
             op == InteractionOp.Op1 &&
-                npc.visType.id in FrisBankers.magnus.map { it.id } &&
+                (npc.type.id in FrisBankers.ids || npc.visType.id in FrisBankers.ids) &&
                 player.questState(FREMENNIK_ISLES) in FremennikIslesTax.WINDOWS until FremennikIslesTax.SPY_AGAIN
 
         override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
@@ -631,8 +631,9 @@ constructor(
 // Every cache ref The Fremennik Isles uses (re-check after cache updates).
 
 internal object FrisBankers : NpcReferences() {
-    /** Magnus Gram, Jatizso's banker: children of the `frisd_banker` multinpc (deadman_mode). */
-    val magnus = listOf(find("frisd_banker_normal"), find("frisd_banker_deadman"))
+    /** Magnus Gram, Jatizso's banker: the `frisd_banker` multinpc and its children (deadman_mode). */
+    val magnus = listOf(find("frisd_banker"), find("frisd_banker_normal"), find("frisd_banker_deadman"))
+    val ids: Set<Int> by lazy { magnus.map { it.id }.toSet() }
 }
 
 internal object FrisNpcs : NpcReferences() {
