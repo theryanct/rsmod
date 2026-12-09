@@ -211,7 +211,8 @@ class DreamMentorHooks @Inject constructor(private val spawns: TempSpawns, priva
         advance(npc)
     }
 
-    private fun edible(obj: ObjType): Boolean {
+    private fun edible(objType: ObjType): Boolean {
+        val obj = objTypes[objType]
         val ops = obj.iop.filterNotNull()
         if (ops.any { it.equals("Eat", ignoreCase = true) }) return true
         val drink = ops.any { it.equals("Drink", ignoreCase = true) }
