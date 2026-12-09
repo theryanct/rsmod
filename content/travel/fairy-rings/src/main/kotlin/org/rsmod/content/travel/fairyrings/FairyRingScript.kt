@@ -25,7 +25,6 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.varbit.VarBitType
-import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -118,7 +117,8 @@ constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementD
     }
 
     /** The Godfather's permission (Fairytale II), or Fairytale II complete. */
-    private fun ProtectedAccess.hasPermission(): Boolean = FairyRingAccess.permitted(player)
+    private fun ProtectedAccess.hasPermission(): Boolean =
+        vars[FairyRingVarbits.permission] > 0 || vars[FairyRingVarbits.ft2_quest] >= FT2_COMPLETE
 
     private fun ProtectedAccess.configure() {
         if (!canUse()) {
@@ -211,6 +211,8 @@ constructor(private val dbRows: DbRowTypeList, private val diaries: AchievementD
         private const val ZANARIS_STATE = 57
         private const val HOUSE_CODE = "DIQ"
         private const val VANISH_TICKS = 3
+        /** fairy2_queencure_quest when Fairytale II is complete. */
+        private const val FT2_COMPLETE = 100
     }
 }
 
@@ -303,16 +305,6 @@ internal object FairyRingComponents : ComponentReferences() {
     val dial3_clockwise = find("fairyrings:3_clockwise")
     val dial3_anticlockwise = find("fairyrings:3_anticlockwise")
     val confirm = find("fairyrings:confirm")
-}
-
-/** Who may use the rings (Fairytale II): the Godfather's permission (stage 40), or the quest done. */
-public object FairyRingAccess {
-    /** fairy2_queencure_quest at FairytaleII.COMPLETE (90). It was 100, which the quest never sets,
-     * so finishing Fairytale II never opened the rings (devops 12-09). */
-    public const val FT2_COMPLETE: Int = 90
-
-    public fun permitted(player: Player): Boolean =
-        player.vars[FairyRingVarbits.permission] > 0 || player.vars[FairyRingVarbits.ft2_quest] >= FT2_COMPLETE
 }
 
 internal object FairyRingVarbits : VarBitReferences() {

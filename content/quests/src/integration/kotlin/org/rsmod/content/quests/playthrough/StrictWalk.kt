@@ -394,11 +394,6 @@ internal class StrictWalker(
     private fun edgeUsable(edge: TransportEdge): Boolean {
         if (edge in deadEdges) return false
         if (!real.isZoneAllocated(edge.dest.x, edge.dest.z, edge.dest.level)) return false
-        if (edge is TeleportEdge && edge.quest != null) {
-            val (name, value) = edge.quest
-            val varp = deps.varpTypes[PlaythroughNames.varp(name)] ?: return false
-            if (player.vars[varp] < value) return false
-        }
         if (edge is TransportEdge.Loc) {
             for ((level, skill) in edge.skills) {
                 val type = deps.statTypes.values.firstOrNull { it.internalName == skill } ?: continue

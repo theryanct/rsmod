@@ -61,8 +61,6 @@ internal class TeleportEdge(
     val label: String?,
     override val cost: Int,
     val name: String,
-    /** The quest varp and value the spell needs (TeleportQuestGate), or null. */
-    val quest: Pair<String, Int>? = null,
 ) : TransportEdge() {
     override val origin: CoordGrid
         get() = dest
@@ -87,8 +85,8 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
     val teleports: List<TeleportEdge> by lazy { spellEdges() + jewelleryEdges() }
 
     private fun spellEdges(): List<TeleportEdge> =
-        SPELLS.map { (name, dest, runes, magic, quest) ->
-            TeleportEdge(dest, "magic_spellbook:${name}_teleport", runes, magic, null, null, TELEPORT_COST, "${name.replaceFirstChar { it.uppercase() }} Teleport", quest)
+        SPELLS.map { (name, dest, runes, magic) ->
+            TeleportEdge(dest, "magic_spellbook:${name}_teleport", runes, magic, null, null, TELEPORT_COST, "${name.replaceFirstChar { it.uppercase() }} Teleport")
         }
 
     /**
@@ -218,27 +216,18 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
         const val TELEPORT_COST = 12
         val JEWELLERY_FAMILIES = listOf("games_necklace", "ring_of_dueling", "amulet_of_glory", "skills_necklace", "combat_bracelet")
 
-        private data class Spell(
-            val name: String,
-            val dest: CoordGrid,
-            val runes: Map<String, Int>,
-            val magic: Int,
-            val quest: Pair<String, Int>? = null,
-        )
+        private data class Spell(val name: String, val dest: CoordGrid, val runes: Map<String, Int>, val magic: Int)
 
-        /**
-         * Wiki runes and levels; landing tiles as MagicUtilityScript binds them; quest gates as
-         * TeleportQuestGate (a locked spell is no leg: GodWarsDungeonTest planned Trollheim).
-         */
+        /** Wiki runes and levels; landing tiles as MagicUtilityScript binds them. */
         private val SPELLS =
             listOf(
                 Spell("varrock", CoordGrid(3213, 3424, 0), mapOf("lawrune" to 1, "airrune" to 3, "firerune" to 1), 25),
                 Spell("lumbridge", CoordGrid(3222, 3218, 0), mapOf("lawrune" to 1, "airrune" to 3, "earthrune" to 1), 31),
                 Spell("falador", CoordGrid(2964, 3378, 0), mapOf("lawrune" to 1, "airrune" to 3, "waterrune" to 1), 37),
                 Spell("camelot", CoordGrid(2757, 3479, 0), mapOf("lawrune" to 1, "airrune" to 5), 45),
-                Spell("ardougne", CoordGrid(2662, 3305, 0), mapOf("lawrune" to 2, "waterrune" to 2), 51, "elenaquest" to 30),
-                Spell("watchtower", CoordGrid(2546, 3114, 2), mapOf("lawrune" to 2, "earthrune" to 2), 58, "itwatchtower" to 14),
-                Spell("trollheim", CoordGrid(2890, 3678, 0), mapOf("lawrune" to 2, "firerune" to 2), 61, "eadgar_quest" to 110),
+                Spell("ardougne", CoordGrid(2662, 3305, 0), mapOf("lawrune" to 2, "waterrune" to 2), 51),
+                Spell("watchtower", CoordGrid(2546, 3114, 2), mapOf("lawrune" to 2, "earthrune" to 2), 58),
+                Spell("trollheim", CoordGrid(2890, 3678, 0), mapOf("lawrune" to 2, "firerune" to 2), 61),
             )
 
         /** The generated rows and the hand-kept ones (TransportFallback reads both). */

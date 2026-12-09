@@ -9,6 +9,8 @@ import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.poison.curePoison
 import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -149,8 +151,13 @@ constructor(
 
     /* Cleaning */
 
-    /** Herblore needs Druidic Ritual when the QuestGates toggle is on (default on). */
-    private fun ProtectedAccess.passesQuestGate(): Boolean = with(HerbloreQuestGate) { passesQuestGate() }
+    /** Herblore needs Druidic Ritual when the QuestGates toggle is on (default off). */
+    private fun ProtectedAccess.passesQuestGate(): Boolean {
+        if (!player.isFeatureOn(Feature.QuestGates)) return true
+        if (player.vars[HerbloreVarps.druidquest] >= DRUIDIC_RITUAL_COMPLETE) return true
+        mes("You need to complete Druidic Ritual to use the Herblore skill.")
+        return false
+    }
 
     private fun ProtectedAccess.clean(herb: HerbloreData.Herb) {
         if (!passesQuestGate()) return

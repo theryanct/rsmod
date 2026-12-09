@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.plaguecity
 
-import org.rsmod.api.config.refs.invs
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -58,7 +57,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * rope (`pipe`), Elena back home, and Jethick's picture flag.
  *
  * Entering West Ardougne needs the gas mask worn (the pipe); the manhole is the way back out.
- * Not done: the West Ardougne citizens' chatter. Reading the scroll learns Ardougne Teleport (30).
+ * Not done: the West Ardougne citizens' chatter, the Ardougne Teleport spell unlock (the scroll is
+ * read and used up).
  */
 class PlagueCity
 @Inject
@@ -117,7 +117,6 @@ constructor(
             if (player.questState(PLAGUE_CITY) >= COMPLETE && player.vars[PcVarBits.elena_home] == 0) {
                 VarPlayerIntMapSetter.set(player, PcVarBits.elena_home, 1)
             }
-            migrateScrollRead(player)
         }
         onLocOpLabel(locTypes, PcLocs.grill, "Open") { openGrill() }
         onOpLocU(PcLocs.grill, PcObjs.rope) { ropeOnGrill() }
@@ -677,29 +676,10 @@ constructor(
     private suspend fun ProtectedAccess.readScroll() {
         invDel(inv, PcObjs.scroll)
         runQuestSection(null, dialogue, "Using the teleport scroll")
-        // Reading the scroll learns Ardougne Teleport: the spellbook unlocks it at 30 (cache proc
-        // telenexus_passed_reqs: elenaquest >= 30 "Learned Ardougne Teleport spell").
-        if (state >= COMPLETE && state < SCROLL_READ) setState(SCROLL_READ)
     }
 
     companion object {
-        /**
-         * Saves from before reading the scroll learned Ardougne Teleport: the scroll was used up at 29.
-         * Complete with no scroll held or banked means it was read, so learn the spell now (30).
-         */
-        public fun migrateScrollRead(player: Player) {
-            if (player.questState(PLAGUE_CITY) != COMPLETE) return
-            val id = PcObjs.scroll.id
-            val held =
-                listOfNotNull(player.inv, player.worn, player.invMap[invs.bank]).any { inv ->
-                    inv.objs.any { it?.id == id }
-                }
-            if (!held) player.setQuestState(PLAGUE_CITY, SCROLL_READ)
-        }
-
         const val STARTED = 1
-        /** Ardougne Teleport learned (the scroll read; cache proc telenexus_passed_reqs). */
-        const val SCROLL_READ = 30
         const val MASK = 2
         const val PLAN = 3
         const val SOFT = 7

@@ -175,11 +175,6 @@ constructor(
             mes("You need to complete Lunar Diplomacy to use the Lunar spellbook.") // Authored.
             return
         }
-        // Ryan 12-08 (quest unlocks gated): Ancients are locked until Desert Treasure (stage 15).
-        if (book == Spellbook.Ancients && vars[PohQuestVarBits.desert_treasure] < DESERT_TREASURE_COMPLETE) {
-            mes("You need to complete Desert Treasure to use the Ancient spellbook.") // Authored.
-            return
-        }
         VarPlayerIntMapSetter.set(player, varbits.spellbook, book.varValue)
         mes(
             "You feel a change in your magical knowledge: ${BOOK_NAMES.getValue(book).lowercase()} spellbook."
@@ -712,11 +707,9 @@ private val OBELISKS =
  */
 internal object PohQuestVarBits : VarBitReferences() {
     val lunar = find("lunar_quest_main")
-    val desert_treasure = find("deserttreasure")
 }
 
 private const val LUNAR_DIPLOMACY_COMPLETE = 190
-private const val DESERT_TREASURE_COMPLETE = 15 // DesertTreasure.COMPLETE
 
 /** Achievement gallery spellbook altars. */
 internal object PohAltarLocs : LocReferences() {

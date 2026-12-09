@@ -10,7 +10,6 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.minigames.templetrekking.TempleTrekkingScript.Token
@@ -86,16 +85,6 @@ class TempleTrekkingTest {
             val gained = player.statMap.getXP(stats.agility) - before
             assertTrue(gained >= 4015) { "tome gave $gained xp" }
             assertEquals(0, player.inv.count(obj("templetrek_tome_agility_level_3")))
-        }
-
-    /** Unlock gate: no trek until In Aid of the Myreque is complete (stage 430). */
-    @Test
-    fun GameTestState.`treks need in aid of the myreque`() =
-        runInjectedGameTest(Deps::class, null, TempleTrekkingScript::class) { deps ->
-            assertFalse(deps.script.trekUnlocked(player)) { "refused before the quest" }
-            val quest = cacheTypes.varbits.types.values.first { it.internalName == "myreque_2_quest" }
-            VarPlayerIntMapSetter.set(player, quest, 430)
-            assertTrue(deps.script.trekUnlocked(player)) { "allowed after the quest" }
         }
 
     private fun GameTestScope.obj(name: String) = firstObjType { it.internalName == name }
