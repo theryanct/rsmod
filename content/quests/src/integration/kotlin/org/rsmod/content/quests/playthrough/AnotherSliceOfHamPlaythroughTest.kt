@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam
 import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam.Companion.ANOTHER_SLICE_OF_HAM
@@ -131,6 +132,19 @@ class AnotherSliceOfHamPlaythroughTest {
                 locOp("slice_goblin_ladder_bottom", "Climb-up", near = TOWER_LADDER)
                 expectNear(AnotherSliceOfHam.TOWER_TOP, radius = 2, walkable = true)
 
+                // Cover behind the crates: no damage while hidden; stepping out ends it.
+                var hpHidden = 0
+                locOp("slice_large_crates", "Hide-behind", near = TOWER_CRATES)
+                expectVarbit("slice_hiding", 1)
+                server("hp while hidden") { hpHidden = it.hitpoints }
+                idle(8)
+                server("no damage behind the crates") {
+                    check(it.hitpoints >= hpHidden) { "hit while hidden (hp ${it.hitpoints} < $hpHidden)" }
+                }
+                standAt(TOWER_WEST)
+                idle(2)
+                expectVarbit("slice_hiding", 0)
+
                 // 6 -> 7: both snipers down; Sigmund takes Zanik, the generals hand over the mace.
                 killSpawned("slice_ham_archer", near = AnotherSliceOfHam.ARCHER_AT)
                 killSpawned("slice_ham_mage", near = AnotherSliceOfHam.MAGE_AT)
@@ -235,6 +249,8 @@ class AnotherSliceOfHamPlaythroughTest {
         val RED_GOBLIN = CoordGrid(2954, 3500, 0)
         val WARTFACE = CoordGrid(2958, 3512, 0)
         val TOWER_LADDER = CoordGrid(2442, 5417, 0)
+        val TOWER_CRATES = CoordGrid(2444, 5416, 2)
+        val TOWER_WEST = CoordGrid(2440, 5417, 2)
         val SWAMP_SERGEANT = CoordGrid(3171, 3170, 0)
         val DARK_HOLE = CoordGrid(3169, 3172, 0)
         val CAVE_SERGEANT = CoordGrid(3170, 9566, 0)

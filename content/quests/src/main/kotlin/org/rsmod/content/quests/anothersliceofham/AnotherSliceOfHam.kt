@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import java.util.concurrent.ConcurrentHashMap
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
@@ -81,6 +83,7 @@ constructor(
     private val followers: Followers,
     private val spawns: TempSpawns,
     private val collision: CollisionFlagMap,
+    private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     /** Snipers killed in the H.A.M. ambush, per player (owner key), until the stage moves on. */
     // transient: logout despawns the snipers; the next login at stage 6 respawns both (a relog redoes the fight).
@@ -176,6 +179,7 @@ constructor(
         }
         onLocOpLabel(locTypes, AsohLocs.tower_ladder_bottom, "Climb-up") { telejumpNear(TOWER_TOP) }
         onLocOpLabel(locTypes, AsohLocs.tower_ladder_top, "Climb-down") { telejumpNear(TOWER_FOOT) }
+        for (crates in AsohLocs.tower_crates) onLocOpLabel(locTypes, crates, "Hide-behind") { hideFromSnipers() }
         onPlayerQueue(AsohQueues.snipers_dead) { snipersDead() }
         onPlayerTimer(AsohTimers.ambush) { ambushTick() }
         onPlayerLogin {
@@ -554,16 +558,42 @@ constructor(
         if (state != HAM_FIGHT || !inAmbush(player.coords)) return
         timer(AsohTimers.ambush, 1)
         val c = player.coords
+        if (player.vars[AsohVarbits.hiding] == 1) {
+            // Wiki: come out from behind the crates (step away or attack) and they shoot again.
+            if (c != hiddenAt[player.ownerKey] || player.interaction != null) unhide() else snipers().forEach { it.resetMode() }
+        }
         if (c.level == 0 && c.x in CENTRE_X && c.z in CENTRE_Z) {
             telejumpNear(AMBUSH_ARRIVAL)
             runQuestSection(null, dialogue, "Walking into the centre of the village")
         }
     }
 
+    // transient: the tile you hid on; a relog respawns the snipers, who attack again (hide again).
+    private val hiddenAt = ConcurrentHashMap<Long, CoordGrid>()
+
+    private fun ProtectedAccess.snipers(): List<Npc> =
+        listOfNotNull(spawns.active(player, ARCHER_KEY), spawns.active(player, MAGE_KEY))
+
+    /** Wiki: "take cover behind the box so you won't take damage"; hide again whenever it gets too hot. */
+    private fun ProtectedAccess.hideFromSnipers() {
+        if (state != HAM_FIGHT) return
+        hiddenAt[player.ownerKey] = player.coords
+        VarPlayerIntMapSetter.set(player, AsohVarbits.hiding, 1)
+        snipers().forEach { it.resetMode() }
+    }
+
+    private fun ProtectedAccess.unhide() {
+        hiddenAt.remove(player.ownerKey)
+        VarPlayerIntMapSetter.set(player, AsohVarbits.hiding, 0)
+        snipers().forEach { it.opPlayer2(player, aiInteractions) }
+    }
+
     /** Both snipers down: Sigmund takes Zanik, the generals give you the mace and the sergeants. */
     private suspend fun ProtectedAccess.snipersDead() {
         if (state != HAM_FIGHT) return
         snipersKilled.remove(player.ownerKey)
+        hiddenAt.remove(player.ownerKey)
+        VarPlayerIntMapSetter.set(player, AsohVarbits.hiding, 0)
         followers.stop(player, ZANIK_KEY)
         setState(GENERALS_AGAIN)
         giveMace()
@@ -964,6 +994,8 @@ internal object AsohLocs : LocReferences() {
     val specimen_table = find("slice_table_01")
     val tower_ladder_bottom = find("slice_goblin_ladder_bottom")
     val tower_ladder_top = find("slice_goblin_ladder_top")
+    /** The tower's cover (slice_large_crates 2444,5416 level 2; slice_hiding_crates its hiding form). */
+    val tower_crates = listOf(find("slice_large_crates"), find("slice_hiding_crates"))
     val swamp_ladder = find("slice_ladder_laddertop_swamp")
     val base_exit_ladder = find("slice_ladder")
     val stealth_crate = find("slice_stealth_crate_stacked")
