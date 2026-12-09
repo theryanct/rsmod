@@ -108,7 +108,8 @@ public data class QuestSpec(
 
     public data class Authored(val mood: String, val text: String)
 
-    public data class Rewards(val lines: List<String>, val xp: List<Xp>, val items: List<Item>)
+    /** [choice]: v5, documentation of an in-dialogue pick (a `hook:` grants one); never granted here. */
+    public data class Rewards(val lines: List<String>, val xp: List<Xp>, val items: List<Item>, val choice: List<Item> = emptyList())
 
     public data class Xp(val stat: String, val amount: Double)
 
@@ -179,7 +180,7 @@ public object QuestSpecs {
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
-            "rewards" to setOf("lines", "xp", "items"),
+            "rewards" to setOf("lines", "xp", "items", "choice"),
             "hand_ins" to setOf("key", "items", "last", "another", "then", "per_talk"),
             "external" to setOf("loc", "npc", "owner", "op"),
         )
@@ -300,6 +301,7 @@ public object QuestSpecs {
                         lines = rewards.strings("lines"),
                         xp = rewards.tables("xp").map { QuestSpec.Xp(it.str("stat"), it.num("amount")) },
                         items = rewards.tables("items").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
+                        choice = rewards.tables("choice").map { QuestSpec.Item(it.str("obj"), (it["count"] as? Number)?.toInt() ?: 1) },
                     ),
                 handIns = handIns,
                 external = external,
