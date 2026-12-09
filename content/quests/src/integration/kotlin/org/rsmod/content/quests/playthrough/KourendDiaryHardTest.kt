@@ -87,6 +87,7 @@ class KourendDiaryHardTest {
     fun GameTestState.`35 monster examine on a troll south of mount quidamortem`() = task(MonsterExamineScript::class) {
         setLevel("magic", 66)
         setVarbit("spellbook", 2)
+        setVarbit("dream_prog", 28) // the spell is a Dream Mentor reward (unlock gate)
         give("astralrune")
         give("cosmicrune")
         give("mindrune")
@@ -109,6 +110,7 @@ class KourendDiaryHardTest {
     fun GameTestState.`monster examine on a death plateau troll sets nothing`() = task(MonsterExamineScript::class) {
         setLevel("magic", 66)
         setVarbit("spellbook", 2)
+        setVarbit("dream_prog", 28) // the spell is a Dream Mentor reward (unlock gate)
         give("astralrune")
         give("cosmicrune")
         give("mindrune")

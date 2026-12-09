@@ -15,6 +15,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.content.skills.magic.utility.DreamMentorSpellGate.dreamMentorLocked
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.obj.ObjType
@@ -71,6 +72,7 @@ constructor(
         inv.indices.filter { inv[it]?.id in from }.take(max)
 
     private suspend fun ProtectedAccess.humidify() {
+        if (dreamMentorLocked()) return
         val slots = slotsOf(LunarObjs.empties.keys.map { it.id })
         if (slots.isEmpty()) {
             mes("You have nothing in your inventory that this spell can humidify.")

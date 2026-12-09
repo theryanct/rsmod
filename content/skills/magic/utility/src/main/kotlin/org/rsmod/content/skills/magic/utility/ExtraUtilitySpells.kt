@@ -20,6 +20,7 @@ import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.content.skills.magic.utility.DreamMentorSpellGate.dreamMentorLocked
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.stat.StatType
@@ -71,6 +72,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.plankMake(slot: Int) {
+        if (dreamMentorLocked()) return
         val log = inv[slot] ?: return
         val plank = ExtraObjs.planks.firstOrNull { it.first.id == log.id }
         if (plank == null) {
