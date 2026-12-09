@@ -119,7 +119,7 @@ class TaleOfTheRighteousPlaythroughTest {
 
                 // Istoria's 3-op form (multinpc akd 30-32) talks like the 2-op one.
                 setVarbit("akd", 30)
-                talk("raidquest_library_historian", at = ISTORIA)
+                talk("raidquest_library_historian", at = ISTORIA, options = listOf("Goodbye."))
                 expectHeard("Welcome to the Grand Library Historical Archive.")
 
                 // The reward page: in the memoirs, its Shayzien teleport.
