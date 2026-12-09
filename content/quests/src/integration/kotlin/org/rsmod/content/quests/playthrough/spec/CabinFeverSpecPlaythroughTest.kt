@@ -165,9 +165,20 @@ class CabinFeverSpecPlaythroughTest {
     private fun PlaythroughBuilder.swingHome() {
         locOp("fever_climbing_net", "Climb", near = ENEMY_NET)
         pinRandom(99)
+        server("diag before swing home") { diag("before", it) }
         useOnLoc("rope", "fever_sail1_hoistedl_climb", near = ENEMY_SAIL)
+        // Diagnostic (step 38 red 12-08): did the swing handler run (a rope used, a telejump)?
+        server("diag after swing home") { diag("after", it) }
         expectNear(CoordGrid(OUR_NET.x, OUR_NET.z, 2))
         locOp("fever_climb_down_location", "Climb-down", near = CoordGrid(OUR_NET.x, OUR_NET.z, 2))
+    }
+
+    /** Diagnostic: the player's tile and held ids/counts; fails with them if still on the enemy. */
+    private fun diag(tag: String, p: org.rsmod.game.entity.Player) {
+        val held = p.inv.indices.mapNotNull { i -> p.inv[i]?.let { "${it.id}x${it.count}" } }
+        val line = "CFDIAG $tag coords=${p.coords} held=$held"
+        println(line)
+        if (tag == "after" && p.coords.x >= 1820) error(line)
     }
 
     /** Powder, ramrod, [ammo], fuse, fire (a pinned hit), from a clean cannon. */
