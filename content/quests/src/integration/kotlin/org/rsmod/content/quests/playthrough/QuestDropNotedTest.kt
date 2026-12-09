@@ -1,8 +1,11 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.QuestDropItems
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
@@ -28,6 +31,15 @@ class QuestDropNotedTest {
                 for (bead in BEADS) expectNotCarrying("cert_$bead")
             }
         )
+
+    /** The startup table (quest_drop_items.tsv) loads in main: exempt rows in, `noted` rows out. */
+    @Test
+    fun `quest drop table loads its exempt rows only`() {
+        val names = QuestDropItems.names
+        for (n in BEADS + listOf("cadavaberries", "potlid")) assertTrue(n in names, "$n not exempt: $names")
+        assertFalse("arctic_pine_log" in names)
+        assertFalse("death_talisman" in names)
+    }
 
     private companion object {
         val BEADS = listOf("red_bead", "yellow_bead", "black_bead", "white_bead")

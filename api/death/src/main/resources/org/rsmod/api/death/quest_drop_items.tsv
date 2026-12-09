@@ -1,0 +1,13 @@
+# Quest-only monster drops that NotedDrops must never note (manager 12-09; QuestDropItems).
+# Built from the drop tables: every obj whose OSRS Wiki infobox has a |quest= field and a note form
+# (39 drop objs have a quest field; 31 have no note form and already drop unnoted). Checker: verify
+# each row against the Wiki. decision: exempt = always unnoted; noted = has non-quest uses, stays noted.
+# obj	decision	wiki_quest	reason
+red_bead	exempt	Imp Catcher	only use is the quest hand-in
+yellow_bead	exempt	Imp Catcher	only use is the quest hand-in
+black_bead	exempt	Imp Catcher	only use is the quest hand-in
+white_bead	exempt	Imp Catcher	only use is the quest hand-in
+cadavaberries	exempt	Romeo & Juliet; Making Friends with My Arm	quest ingredient (cadava potion)
+potlid	exempt	One Small Favour; Swan Song	quest item
+arctic_pine_log	noted	The Fremennik Isles	also Fletching, Construction, Firemaking
+death_talisman	noted	Mourning's End Part II	also Runecraft (Death altar)

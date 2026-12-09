@@ -110,11 +110,11 @@ constructor(
      * stackables (which have none) and quest items ([QuestDropItems]) are unchanged.
      */
     private fun dropType(type: ObjType, noted: Boolean): ObjType {
-        if (!noted || type.id in QuestDropItems) {
+        if (!noted) {
             return type
         }
         val unpacked = objTypes[type]
-        if (unpacked.isStackable || !unpacked.canCert) {
+        if (unpacked.isStackable || !unpacked.canCert || QuestDropItems.exempt(type.id, unpacked.internalName)) {
             return type
         }
         return objTypes.cert(unpacked)
