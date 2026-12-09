@@ -5,13 +5,16 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun
 import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun.Companion.DTTD
 import org.rsmod.content.quests.dttd.DttdTesting
 import org.rsmod.content.quests.framework.blocks.FollowersScript
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.content.quests.onesmallfavour.OsfWorld
 import org.rsmod.content.quests.tearsofguthix.TearsMinigameTesting
@@ -258,10 +261,26 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectState(DeathToTheDorgeshuun.SMASH)
                 locOp("dttd_drilling_machine", "Smash", near = DRILL, expectDialogue = true)
                 expectState(DeathToTheDorgeshuun.EXIT)
+                // Rule 10: a baseline just before the reward (the storeroom can give Thieving xp), at 1x.
+                var thievingBefore = 0
+                var rangedBefore = 0
+                var qpBefore = 0
+                server("reward baseline at 1x") {
+                    it.setSkillXpOverride(stats.thieving, 1.0)
+                    it.setSkillXpOverride(stats.ranged, 1.0)
+                    thievingBefore = it.statMap.getFineXP(stats.thieving)
+                    rangedBefore = it.statMap.getFineXP(stats.ranged)
+                    it.syncQuestPoints() // the setup's prereqs count too; completion recomputes
+                    qpBefore = it.questPoints
+                }
                 locOp("dttd_cave_entrance_millside_blocked", "Unblock", near = TUNNEL, expectDialogue = true)
                 expectComplete()
-                // Wiki rewards: 2,000 Thieving and 2,000 Ranged xp.
-                server("2,000 ranged xp") { assertEquals(20_000, it.statMap.getFineXP(stats.ranged)) }
+                // Wiki rewards: 1 Quest point, 2,000 Thieving and 2,000 Ranged xp.
+                server("rewards: 1 QP, 2,000 Thieving, 2,000 Ranged") {
+                    assertEquals(1, it.questPoints - qpBefore)
+                    assertEquals(20_000, it.statMap.getFineXP(stats.thieving) - thievingBefore)
+                    assertEquals(20_000, it.statMap.getFineXP(stats.ranged) - rangedBefore)
+                }
                 // Rewards: Dorgesh-Kaan's door in the mines now opens.
                 locOp("cave_goblin_city_doorr", "Open", near = CITY_DOOR, radius = 2)
                 expectNear(CITY_ENTRANCE, 1)
