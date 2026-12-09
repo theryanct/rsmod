@@ -168,7 +168,9 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_SOUTH, radius = 1)
                 expectNear(CRACK_SOUTH, 0)
                 standAt(CRACK_NORTH, teleport = true)
-                locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_NORTH, radius = 1)
+                // from = the crack's own tile: without it the approach picked the far side (5195) and the squeeze
+                // sent you back south (diag 48240404637: squeeze from=2569,5195 -> 5194). Wall locs are two-sided.
+                locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_NORTH, radius = 1, from = CRACK_NORTH)
                 expectNear(CRACK_NORTH.translate(0, 1), 0)
                 hop(CRACK_NORTH.translate(0, 1), BY_GUARD_2)
                 talk("dttd_ham_guard_2", at = GUARD_2, options = listOf("Now!"))
