@@ -274,6 +274,104 @@ def list_row(name):
     return "quest_" + re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+QUESTS_KT = "content/quests/src/main/kotlin/org/rsmod/content/quests"
+BUILT_QUESTS_KT = QUESTS_KT + "/framework/QuestList.kt"
+
+
+def anchor_pkg(repo, dpath):
+    """Kotlin package dir of the quest's anchor: the .dialogue's resource dir mirrored under kotlin/."""
+    rel = os.path.relpath(os.path.dirname(os.path.join(repo, dpath)), os.path.join(repo, RES))
+    return os.path.join(repo, QUESTS_KT, rel)
+
+
+def pkg_source(pkg):
+    return "".join(open(p, encoding="utf-8", errors="replace").read()
+                   for p in glob.glob(os.path.join(pkg, "**", "*.kt"), recursive=True))
+
+
+def built_quests(repo):
+    """Constant names listed in BuiltQuests.all (QuestList.kt), or None when not found."""
+    p = os.path.join(repo, BUILT_QUESTS_KT)
+    if not os.path.isfile(p):
+        return None
+    src = open(p, encoding="utf-8").read()
+    m = re.search(r"object BuiltQuests\s*\{.*?listOf\((.*?)\)", src, re.S)
+    return set(re.findall(r"\b([A-Z][A-Z0-9_]+)\b", m.group(1))) if m else None
+
+
+def sym_dups(syms_dir):
+    """{kind: [names listed twice]} over .data/symbols (keep-both resolves duplicate lines)."""
+    out = {}
+    for f in glob.glob(os.path.join(syms_dir, "*.sym")):
+        seen, dup = set(), set()
+        for line in open(f, encoding="utf-8", errors="replace"):
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) >= 2:
+                (dup if parts[1] in seen else seen).add(parts[1])
+        if dup:
+            out[os.path.splitext(os.path.basename(f))[0]] = sorted(dup)
+    return out
+
+
+def spec_bindings(repo):
+    """{('talk', npc) | ('interact', loc/npc, op/use): [spec keys]} over every spec (one op handler per id)."""
+    out = {}
+    for path in glob.glob(os.path.join(repo, SPEC_DIR, "*.toml")):
+        k = os.path.splitext(os.path.basename(path))[0]
+        try:
+            data = tomllib.load(open(path, "rb"))
+        except (OSError, tomllib.TOMLDecodeError):
+            continue
+        for t in data.get("talk", []) or []:
+            for n in strs(t.get("npcs")):
+                out.setdefault(("talk", n), []).append(k)
+        for it in data.get("interact", []) or []:
+            tgt = it.get("loc") or it.get("npc")
+            how = it.get("op") or ("use:" + ",".join(strs(it.get("use"))))
+            out.setdefault(("interact", tgt, str(how).lower()), []).append(k)
+    return out
+
+
+def kotlin_npc_refs(repo, names, exclude_pkg):
+    """{npc: [files]} for Kotlin outside [exclude_pkg] naming the npc in a string literal (git grep)."""
+    if not names:
+        return {}
+    args = ["git", "-C", repo, "grep", "-n", "-F"]
+    for n in names:
+        args += ["-e", f'"{n}"']
+    args += ["--", "content/*.kt", "content/**/*.kt"]
+    try:
+        out = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+    except OSError:
+        return {}
+    ex = os.path.relpath(exclude_pkg, repo).replace("\\", "/") + "/" if exclude_pkg else None
+    refs = {}
+    for line in out.splitlines():
+        f = line.split(":", 1)[0]
+        if ex and f.startswith(ex):
+            continue
+        if "/integration/" in f or "/test/" in f:
+            continue
+        for n in names:
+            if f'"{n}"' in line:
+                refs.setdefault(n, set()).add(f)
+    return {n: sorted(v) for n, v in refs.items()}
+
+
+def family_of(npc, repo):
+    """npc plus every multinpc relative (npc_multinpc_families.tsv 'multi' rows)."""
+    fam = {npc}
+    p = os.path.join(repo, FAMILIES)
+    if os.path.isfile(p):
+        for line in open(p, encoding="utf-8", errors="replace"):
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) >= 3 and parts[0] == "multi":
+                members = {x.strip() for x in parts[2].split(",")} | {parts[1].strip()}
+                if npc in members:
+                    fam |= members
+    return fam
+
+
 def lint_spec(path, repo, wiki, ctx):
     key = os.path.splitext(os.path.basename(path))[0]
     L = Lint(key)
@@ -549,10 +647,8 @@ def lint_spec(path, repo, wiki, ctx):
                         L.err("dialogue_option", f"{where}.{tbl}", f"option '{label}' is not in {dpath}")
         # Hooks: every [quest].hooks name is registered by Kotlin in the anchor's package.
         if hooks:
-            pkg = os.path.join(repo, "content/quests/src/main/kotlin/org/rsmod/content/quests",
-                               os.path.relpath(os.path.dirname(os.path.join(repo, dpath)), os.path.join(repo, RES)))
-            src = "".join(open(p, encoding="utf-8", errors="replace").read()
-                          for p in glob.glob(os.path.join(pkg, "**", "*.kt"), recursive=True))
+            pkg = anchor_pkg(repo, dpath)
+            src = pkg_source(pkg)
             for h in sorted(hooks):
                 if not re.search(r"\.(action|predicate)\(\s*\"" + re.escape(h) + r"\"", src):
                     L.err("hook_unregistered", "[quest].hooks",
@@ -595,6 +691,65 @@ def lint_spec(path, repo, wiki, ctx):
                 if steps and isinstance(s, int) and s not in steps and complete is not None and s > complete:
                     L.warn("journal_step", f"journal[{i}].step", f"step {s} is past complete={complete}")
 
+    # Landmines (rsmod-quest-lessons.md "Known landmines").
+    pkg = anchor_pkg(repo, di[0]) if di else None
+    src = pkg_source(pkg) if pkg else ""
+    # BuiltQuests membership (EoG uncompletable, b202): the anchor's QuestDef constant is listed.
+    bq = ctx.get("built_quests")
+    if src and bq is not None:
+        consts = re.findall(r"\bval\s+([A-Z][A-Z0-9_]+)\s*:\s*QuestDef\b", src)
+        if consts and not any(c in bq for c in consts):
+            L.err("built_quests", "[quest]", f"{consts[0]} is not in BuiltQuests.all ({BUILT_QUESTS_KT}); the quest can't be completed or listed")
+    # Journal coverage (EoG red, QuestJournalCoverageTest): before/done text, every step pinned in
+    # 1..complete-1 and never going down, and every state the spec sets has a step at or below it.
+    if isinstance(q.get("name"), str) and complete is not None:
+        row = q.get("list_row") or list_row(q["name"])
+        jp = os.path.join(repo, JOURNALS, row + ".journal")
+        if os.path.isfile(jp):
+            kinds, pins = set(), []
+            for line in open(jp, encoding="utf-8", errors="replace"):
+                parts = line.rstrip("\n").split("\t")
+                if parts and parts[0] in ("before", "done", "line", "step"):
+                    if len(parts) > 1 and parts[1].strip():
+                        kinds.add(parts[0])
+                    if parts[0] == "step":
+                        pins.append(int(parts[2]) if len(parts) > 2 and parts[2].strip().isdigit() else None)
+            for kind in ("before", "done"):
+                if kind not in kinds:
+                    L.err("journal_coverage", f"{row}.journal", f"no '{kind}' text: the journal is empty in that state")
+            if any(x is None or not (1 <= x < complete) for x in pins):
+                L.err("journal_coverage", f"{row}.journal", f"every step needs a stage pin in 1..{complete - 1}, got {pins}")
+            elif pins != sorted(pins):
+                L.err("journal_coverage", f"{row}.journal", f"step pins go down: {pins}")
+            for val, where in set_states:
+                if 1 <= val < complete and pins and all(x is not None and x > val for x in pins):
+                    L.err("journal_coverage", where, f"state {val} has no journal step (lowest pin {min(pins)})")
+    # One op handler per id across specs (boot crash), and cross-quest npcs (Hazelmere/Grand Tree,
+    # Ur-tag): a talk npc another spec or another package's Kotlin already handles.
+    binds = ctx.get("bindings") or {}
+    for t, npcs, _a in talk_npcs:
+        for n in npcs:
+            others = [k for k in binds.get(("talk", n), []) if k != key]
+            if others:
+                L.err("op_handler_dup", f"talk[{t}].npcs", f"'{n}' Talk-to is also bound by spec(s) {others}")
+    for i, it in enumerate(data.get("interact", []) or []):
+        tgt = it.get("loc") or it.get("npc")
+        how = it.get("op") or ("use:" + ",".join(strs(it.get("use"))))
+        others = [k for k in binds.get(("interact", tgt, str(how).lower()), []) if k != key]
+        if others:
+            L.err("op_handler_dup", f"interact[{i}]", f"'{tgt}' {how} is also bound by spec(s) {others}")
+    if ctx.get("kotlin_refs", True):
+        names = sorted({m for _t, npcs, _a in talk_npcs for n in npcs for m in family_of(n, repo)})
+        for n, files in kotlin_npc_refs(repo, names, pkg).items():
+            L.warn("cross_quest_npc", "[[talk]].npcs",
+                   f"'{n}' is also referenced by {files[:3]}{' …' if len(files) > 3 else ''}: shared npc, check the talk menu (schema sharing rule pending)")
+    # Duplicate .sym names the spec uses (keep-both resolves).
+    dups = ctx.get("sym_dups") or {}
+    for kind, names in dups.items():
+        hit = [n for n in names if f'"{n}"' in json.dumps(data) or f":{n}" in json.dumps(data)]
+        if hit:
+            L.err("sym_dup", f".data/symbols/{kind}.sym", f"listed twice: {hit[:8]}")
+
     # Wiki: page + no silent talk.
     if wiki is None:
         L.warn("wiki_page", "[quest].wiki_page", "wiki-cache not found; transcript checks skipped")
@@ -632,7 +787,9 @@ def main():
     repo = a.repo or repo_root(a.spec or os.getcwd())
     wiki = a.wiki if a.wiki and os.path.isdir(a.wiki) else None
     ctx = {"built": read_built(repo), "syms": read_syms(repo), "families": read_families(repo), "qh": qh_data(repo),
-           "versions": read_versions(repo), "keys": read_keys(repo), "diary": read_diary(repo)}
+           "versions": read_versions(repo), "keys": read_keys(repo), "diary": read_diary(repo),
+           "built_quests": built_quests(repo), "bindings": spec_bindings(repo),
+           "sym_dups": sym_dups(os.path.join(repo, SYMS))}
     specs = sorted(glob.glob(os.path.join(repo, SPEC_DIR, "*.toml"))) if a.all else [a.spec]
     ok = True
     for s in specs:
@@ -640,7 +797,10 @@ def main():
         ok &= r["pass"]
         print(json.dumps(r, ensure_ascii=False))
     if a.all:
-        print(json.dumps({"tool": "speclint", "quest": "*", "pass": ok, "score": None, "findings": [],
+        dupf = [{"severity": "error", "rule": "sym_dup", "where": f".data/symbols/{k}.sym", "msg": f"listed twice: {v[:8]}"}
+                for k, v in ctx["sym_dups"].items()]
+        ok &= not dupf
+        print(json.dumps({"tool": "speclint", "quest": "*", "pass": ok, "score": None, "findings": dupf,
                           "specs": len(specs)}))
     sys.exit(0 if ok else 1)
 

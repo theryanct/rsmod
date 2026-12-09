@@ -104,5 +104,47 @@ class RewardMatching(unittest.TestCase):
         self.assertFalse(G.same_thing("rune scimitar", "dragon scimitar"))
 
 
+class Landmines(Tmp):
+    """rsmod-quest-lessons.md "Known landmines": each automated check fires."""
+
+    def lint(self, text=None, **over):
+        c = ctx()
+        c.update(over)
+        return SL.lint_spec(self.spec(text or open(IMP, encoding="utf-8").read()), REPO, None, c)
+
+    def rules(self, r):
+        return {f["rule"] for f in r["findings"]}
+
+    def test_built_quests(self):
+        self.assertIn("built_quests", self.rules(self.lint(built_quests=set())))
+        self.assertNotIn("built_quests", self.rules(self.lint()))
+
+    def test_journal_coverage(self):
+        jdir = os.path.join(self.dir, "journals")
+        os.makedirs(jdir)
+        with open(os.path.join(jdir, "quest_impcatcher.journal"), "w", encoding="utf-8") as fh:
+            fh.write("before\tStart text\nstep\t1\t\tNo pin\n")
+        old = SL.JOURNALS
+        SL.JOURNALS = jdir
+        try:
+            r = self.lint()
+        finally:
+            SL.JOURNALS = old
+        msgs = [f["msg"] for f in r["findings"] if f["rule"] == "journal_coverage"]
+        self.assertTrue(any("'done'" in m for m in msgs), msgs)
+        self.assertTrue(any("stage pin" in m for m in msgs), msgs)
+
+    def test_op_handler_dup(self):
+        r = self.lint(bindings={("talk", "wizard_mizgog_quest"): ["imp_catcher", "other_quest"]})
+        self.assertIn("op_handler_dup", self.rules(r))
+
+    def test_cross_quest_npc(self):
+        text = open(IMP, encoding="utf-8").read().replace('"wizard_mizgog_quest", "wizard_mizgog_post"', '"cook"')
+        self.assertIn("cross_quest_npc", self.rules(self.lint(text)))
+
+    def test_sym_dup(self):
+        self.assertIn("sym_dup", self.rules(self.lint(sym_dups={"obj": ["red_bead"]})))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
