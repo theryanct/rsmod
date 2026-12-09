@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
@@ -41,7 +42,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class RuneMysteries
 @Inject
-constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepository) :
+constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepository, private val rewardUpdates: QuestRewardUpdates) :
     PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(RuneMysteries::class.java, "rune_mysteries")
@@ -52,6 +53,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(RUNE_MYSTERIES) {
             give(RuneMysteriesObjs.air_talisman)
+            with(rewardUpdates) { grantUpdate(RUNE_MYSTERIES) } // 3 Nov 2026 reward update (shared with the login catch-up)
         }
         // Quest-tagged defaults: Dragon Slayer, Ides of Milk and Lost Tribe also want the Duke, and
         // Temple of the Eye wants Sedridor; while one did, the start / hand-ins were unreachable.
@@ -261,7 +263,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                 varp = { RuneMysteriesVarps.runemysteries },
                 complete = 6,
                 questPoints = 1,
-                rewards = listOf("Air talisman", "Access to the Rune essence mine"),
+                rewards = listOf("Air talisman", "Access to the Rune essence mine", "500 Runecraft XP"),
                 scrollObj = { RuneMysteriesObjs.air_talisman },
             )
     }
