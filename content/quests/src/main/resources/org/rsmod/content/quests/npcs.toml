@@ -3253,6 +3253,36 @@ coords = '0_35_50_55_20'
 npc = 'regicide_tyras_lazy_guard'
 coords = '0_34_49_7_49'
 
+# Bone Voyage: the barge guard on the Digsite canal quay (Embark / Quick-Travel).
+[[spawn]]
+npc = 'fossilquest_barge_guard_port'
+coords = '0_52_53_34_54'
+
+# Bone Voyage: the barge guard on deck (Disembark).
+[[spawn]]
+npc = 'fossilquest_barge_guard_barge'
+coords = '1_52_53_34_60'
+
+# Bone Voyage: the lead navigator on the barge.
+[[spawn]]
+npc = 'fossilquest_lead_navigator'
+coords = '1_52_53_37_61'
+
+# Bone Voyage: the junior navigator on the barge.
+[[spawn]]
+npc = 'fossilquest_jr_navigator'
+coords = '1_52_53_32_61'
+
+# Bone Voyage: John, barge crew.
+[[spawn]]
+npc = 'fossilquest_john'
+coords = '1_52_53_30_60'
+
+# Bone Voyage: David, barge crew.
+[[spawn]]
+npc = 'fossilquest_david'
+coords = '1_52_53_29_62'
+
 # The Eyes of Glouphrie: spy 1, next to Brimstail (Quest Helper 2408,9819 is inside a loc: the nearest free tile 2407,9820;
 # SpawnBlockedSweepTest; multinpc on eyeglo_killed_eye_1).
 [[spawn]]

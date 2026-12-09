@@ -29,6 +29,8 @@ dependencies {
     implementation(projects.content.skills.thieving)
     implementation(projects.content.travel.fairyRings)
     implementation(projects.content.travel.ships)
+    // Quest unlocks of jewellery destinations (JewelleryGates: Bone Voyage's Fossil Island).
+    implementation(projects.content.other.teleportJewellery)
     // Quest playthrough runner (src/integration/.../playthrough).
     integrationImplementation(libs.fastutil)
     integrationImplementation(libs.rsprot.api)
