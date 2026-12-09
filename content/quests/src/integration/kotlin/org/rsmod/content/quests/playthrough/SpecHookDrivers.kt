@@ -164,7 +164,7 @@ internal object SpecHookDrivers {
      */
     private fun lunarDiplomacy() {
         HookDrivers.register("lunar_diplomacy", "lunar_arrive_isle") { _ ->
-            expectState(125)
+            // The trip lands on the pier (125); the walk off it can already reach the town (130: CI 48419089691).
             standAt(LUNAR_TOWN) // Quest Helper "Enter the town on Lunar Isle"
             idle(4)
             expectState(130)

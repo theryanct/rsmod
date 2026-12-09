@@ -1,14 +1,13 @@
 # SpecPlayer play-all baseline (SpecPlayAllTest). key<TAB>walked<TAB>N = walked-edge floor (never goes
-# down); key<TAB>kind<TAB>edge = known gaps at that floor. Refreshed 2026-12-09 from focused run 48415851518 (54d867240).
-cabin_fever	walked	2
-cabin_fever	no_driver	30->40  # PENDING world (P0: HookDriver for kotlin:fever_sabotage, then the battle's other kotlin: edges)
+# down); key<TAB>kind<TAB>edge = known gaps at that floor. Refreshed 2026-12-09 from focused run 48419089691 (6049ee116).
+cabin_fever	walked	13
 dream_mentor	walked	2
-dream_mentor	no_driver	4->10  # PENDING world (P0: HookDriver for kotlin:feed)
+dream_mentor	no_driver	4->10  # PENDING devops (HookDriver for kotlin:feed; 18->complete needs the dream fights)
 imp_catcher	walked	2
-lunar_diplomacy	walked	13
-lunar_diplomacy	grant	110->112  # PENDING devops (spec: lit lantern is crafted in-quest; needs a make source, manager call)
-lunar_diplomacy	stuck	112->114  # PENDING devops (spec: the wallchart symbol is >32 tiles from the cannon; needs a [test] loc tile, manager call)
-lunar_diplomacy	no_driver	120->125  # PENDING world (P0: HookDriver for lunar_arrive_isle)
-lunar_diplomacy	no_driver	160->180  # PENDING world (P0: HookDriver for lunar_enter_dream)
-roving_elves	walked	3
-roving_elves	no_driver	4->5  # PENDING world (P0: HookDriver for kotlin:plant_seed; the reward hooks may need a no-op driver too)
+lunar_diplomacy	walked	17
+lunar_diplomacy	no_driver	160->180  # PENDING devops (HookDriver for lunar_enter_dream: the six trials + Me)
+lunar_diplomacy	grant	140->145  # PENDING devops (spec: the waking sleep vial is made in-quest: make: chain)
+lunar_diplomacy	grant	145->155  # PENDING devops (spec: the Lunar staff comes from the Oneiromancer/altars: source)
+lunar_diplomacy	stuck	120->125  # PENDING devops (arrive_isle driver: the trip already reaches 130; fixed in the next run)
+lunar_diplomacy	stuck	145->155  # PENDING devops (the Oneiromancer's suit menu: [The helm, The cape, The amulet, Next] needs the piece option)
+roving_elves	walked	5
