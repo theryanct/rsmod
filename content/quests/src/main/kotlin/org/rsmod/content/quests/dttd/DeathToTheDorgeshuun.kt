@@ -952,10 +952,15 @@ constructor(
         val g4 = guard(player, 3)
         if (g4 != null && player.deadCount() >= 3) {
             val zanik = zanik(player)
-            // He holds his post until Zanik waits in ambush, then chases you (Quest Helper).
-            if (waiting[player] == true && g4.coords.chebyshevDistance(here) <= 5) g4.walk(here)
-            // QH: Zanik waits by 2576,5195; you run east then south and the guard chases you past her.
-            if (zanik != null && waiting[player] == true && g4.coords.chebyshevDistance(zanik.coords) <= 1) {
+            // Wiki: "run east and south down the room at least 2 steps, making the north-east guard follow
+            // you. Zanik will shoot him as he passes the central corridor again." He chases once he sees
+            // you (authored: 5 tiles), whether Zanik follows you (the Wiki's way) or waits in ambush (QH's,
+            // by 2576,5195).
+            if (g4.coords.chebyshevDistance(here) <= 5) g4.walk(here)
+            // Authored range: she takes the shot once he has left his post (lured) and is within 3 tiles of
+            // her (CI 48269897490: a 1-tile ambush missed by 2, as a player easily could).
+            val lured = g4.coords.chebyshevDistance(STEALTH_POSTS[3]) >= 2
+            if (zanik != null && lured && g4.coords.chebyshevDistance(zanik.coords) <= 3) {
                 killGuard(3)
                 runQuestSection(zanik, dialogue, "Luring the fourth guard towards you")
                 return

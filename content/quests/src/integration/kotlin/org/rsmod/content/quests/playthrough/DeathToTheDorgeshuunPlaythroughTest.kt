@@ -184,28 +184,15 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 expectVarbit("dttd_guard_2_dead", 1)
                 expectVarbit("dttd_guard_3_dead", 1)
                 expectNpc("dttd_zanik_follower_ham", near = BY_GUARD_2, radius = 8)
-                // The east guard: Zanik waits by him, you run and he chases you past her.
-                hop(BY_GUARD_2, NEAR_GUARD_4)
+                // The east guard (Wiki): stop just before he can see you with Zanik next to you, then run east and
+                // south; he follows and Zanik shoots him as he passes. No "Wait here." (the Wiki: she won't shoot).
+                hop(BY_GUARD_2, CORRIDOR_STOP)
                 idle(2)
-                expectNpc("dttd_zanik_follower_ham", near = NEAR_GUARD_4, radius = 8)
-                // The follower herself (npcOpFrom: the closest live one). A plain talk has no world spawn to use, so
-                // the runner staged a copy at its Lumbridge staging tile and jumped you there; the tour check then
-                // sent the real Zanik home (diag 474dc4a51). Runner usage, not a game bug.
-                // Step 202 (CI 48241443779): Zanik offered her disguise menu, so the state or the place was off.
-                // Collect-all records which: still in the storeroom state, guards 2/3 still down (a catch resets
-                // them), and still by the east corridor.
                 expectState(DeathToTheDorgeshuun.STOREROOM)
                 expectVarbit("dttd_guard_2_dead", 1)
-                expectNear(NEAR_GUARD_4, 1)
-                // QH: Zanik waits at 2576,5195 and the guard chases you past her. Step one tile south (walked) so the
-                // follower takes the tile you left, then tell her to wait from there (CI 48269897490: she trailed
-                // west of the spot and the guard's chase missed her by 2).
-                standAt(ZANIK_AMBUSH_STAND)
-                idle(2)
-                npcOpFrom("dttd_zanik_follower_ham", "Talk-to", dx = 0, dz = -1, options = listOf("Wait here."), expectDialogue = true)
-                expectNpc("dttd_zanik_follower_ham", near = NEAR_GUARD_4, radius = 0)
-                standAt(LURE_4_A, teleport = true)
-                standAt(LURE_4_B, teleport = true, expectDialogue = true)
+                expectNpc("dttd_zanik_follower_ham", near = CORRIDOR_STOP, radius = 1) // next to you
+                standAt(LURE_4_A) // walked: Zanik follows
+                standAt(LURE_4_B, expectDialogue = true)
                 expectVarbit("dttd_guard_4_dead", 1)
                 npcOpFrom("dttd_zanik_follower_ham", "Talk-to", dx = 1, dz = 0, options = listOf("Okay."), expectDialogue = true)
                 // The final guard: Zanik waits in the north-east, you come at him from the west.
@@ -343,8 +330,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
         val CRACK_NORTH = CoordGrid(2569, 5194, 0)
         val BY_GUARD_2 = CoordGrid(2566, 5193, 0)
         val GUARD_2 = CoordGrid(2566, 5192, 0)
-        val NEAR_GUARD_4 = CoordGrid(2576, 5195, 0)
-        val ZANIK_AMBUSH_STAND = CoordGrid(2576, 5194, 0) // a step south of QH's ambush tile
+        val CORRIDOR_STOP = CoordGrid(2571, 5195, 0) // 7 from guard 4: just out of his sight
         val LURE_4_A = CoordGrid(2577, 5193, 0)
         val LURE_4_B = CoordGrid(2577, 5191, 0)
         val NE_SPOT = CoordGrid(2577, 5200, 0)
