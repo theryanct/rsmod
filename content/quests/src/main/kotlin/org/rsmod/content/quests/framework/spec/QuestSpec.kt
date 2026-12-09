@@ -116,7 +116,7 @@ public data class QuestSpec(
 
     /**
      * v5: items handed in one at a time, each remembered by its [HandInItem.mark] (a varbit/varp
-     * name, or `<var>:<bit>` for one bit of it). `hand_in:<key>` takes every carried, unmarked item,
+     * name, `<var>:<bit>` for one bit of it, or `<var>=<n>` for a value). `hand_in:<key>` takes every carried, unmarked item,
      * marks it and runs its section; then [last] (all handed: [then] runs too) or [another].
      */
     public data class HandIn(
@@ -154,7 +154,7 @@ public object QuestSpecs {
         setOf(
             "state", "started", "complete", "not_started", "carries", "carries_all", "carries_any",
             "carries_none", "flag", "not_flag", "var", "quest", "quest_started", "skill", "base",
-            "follower", "hook", "owns", "wears", "inv_space", "at", "handed", "can_hand_in",
+            "follower", "hook", "owns", "wears", "inv_space", "at", "handed", "can_hand_in", "handing",
         )
     public val BUILT_ACTIONS: Set<String> =
         setOf(
@@ -366,6 +366,7 @@ public object QuestSpecs {
             if (name in setOf("skill", "base", "var") && !Regex("[a-z0-9_]+(>=|<=|=|<|>)-?\\d+").matches(arg)) {
                 errors += "$where: '$p' needs <name><op><n>"
             }
+            if (name == "handing" && spec.handIns.none { h -> h.items.any { it.obj == arg } }) errors += "$where: '$p' names no [[hand_ins]] item"
             if (name in setOf("owns", "wears") && !Regex("[a-z0-9_]+").matches(arg)) errors += "$where: '$p' needs $name:<obj>"
             if (name == "inv_space" && arg.isNotEmpty() && arg.toIntOrNull()?.takeIf { it in 1..28 } == null) {
                 errors += "$where: '$p' needs inv_space or inv_space:<1..28>"
@@ -438,7 +439,7 @@ public object QuestSpecs {
             h.then.forEach { action(it, where) }
             if (h.then.any { it == "hand_in:${h.key}" }) errors += "$where: then runs its own hand_in"
             for (item in h.items) {
-                if (!Regex("[a-z0-9_]+(:\\d{1,2})?").matches(item.mark)) errors += "$where: mark '${item.mark}' needs <var> or <var>:<bit>"
+                if (!Regex("[a-z0-9_]+(:\\d{1,2}|=\\d+)?").matches(item.mark)) errors += "$where: mark '${item.mark}' needs <var>, <var>:<bit> or <var>=<n>"
             }
             val dupObjs = h.items.groupBy { it.obj }.filter { it.value.size > 1 }.keys
             if (dupObjs.isNotEmpty()) errors += "$where: duplicate items $dupObjs"
