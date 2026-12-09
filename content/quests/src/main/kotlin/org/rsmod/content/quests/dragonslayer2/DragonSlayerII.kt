@@ -111,7 +111,8 @@ constructor(
             register(npcTypes, Ds2Npcs.jardric_camp, DRAGON_SLAYER_II, wants = { state in JARDRIC until BOAT_BUILT }) {
                 talkJardricCamp(it)
             }
-            register(npcTypes, Ds2Npcs.jardric_boat, DRAGON_SLAYER_II, wants = { state in BUILD_BOAT until COMPLETE }) {
+            register(npcTypes, Ds2Npcs.jardric_boat, DRAGON_SLAYER_II, wants = { state in BUILD_BOAT until DOORS }) {
+                // TODO: his after-the-crossing boat offer (Transcript:Jardric) with the boat's npc chat.
                 talkJardricBoat(it)
             }
         }
@@ -452,18 +453,7 @@ constructor(
             runQuestSection(npc, dialogue, "Talking to Jardric at the rowboat space", speakers = ch3Speakers)
             return
         }
-        if (state < DOORS) {
-            readyToGo(npc, replay = true)
-            return
-        }
-        // Wiki (Transcript:Jardric, after the quest): his boat offer, here once you've been across.
-        var go = false
-        startDialogue(npc) {
-            chatNpc(neutral, "Hello. Wanting to go to Lithkren?")
-            go = choice2("Yes please.", true, "No thank you.", false)
-            chatPlayer(neutral, if (go) "Yes please." else "No thank you.")
-        }
-        if (go) travel(LITHKREN_LANDING, "You board the boat and travel to Lithkren.")
+        readyToGo(npc, replay = true)
     }
 
     private suspend fun ProtectedAccess.talkDallasBoat(npc: Npc) {
