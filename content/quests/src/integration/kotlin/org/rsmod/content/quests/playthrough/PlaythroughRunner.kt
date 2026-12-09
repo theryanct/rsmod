@@ -319,6 +319,15 @@ class PlaythroughRunner(
     private fun isExpectStep(step: PlaythroughStep): Boolean = step::class.simpleName.orEmpty().startsWith("Expect")
     private var currentStep: PlaythroughStep? = null
 
+    // Playthrough trace (Ryan 2026-12-09): each step's start snapshot and the op it sent, printed
+    // by [fail] only when the step fails (see [PlaythroughTrace]).
+    private var traceTile: CoordGrid? = null
+    private var traceState: Int = 0
+    private var traceInv: Map<String, Int> = emptyMap()
+    private var traceOp: (() -> String)? = null
+    private var traceKill: String? = null
+    private var traceOffered: List<String>? = null
+
     /** Strict mode ([PlaythroughMode.strict]): walk everywhere, fail on gameplay problems. */
     private val strict = PlaythroughMode.strict
 
@@ -451,6 +460,12 @@ class PlaythroughRunner(
             currentStep = step
             val before = state()
             val beforeTile = player.coords
+            traceTile = beforeTile
+            traceState = before
+            traceInv = invCounts()
+            traceOp = null
+            traceKill = null
+            traceOffered = null
             val splitBefore = qhSplitVars.map { it.second() }
             if (strict) {
                 StrictProblems.lines.clear()
@@ -705,6 +720,8 @@ class PlaythroughRunner(
 
     /** A door / ladder / stairs op for the strict walker: the op packet, then its dialogue driven. */
     private fun strictUseLoc(loc: BoundLocInfo, slot: Int, prefer: List<String>) {
+        val traced = interactionOp(slot)
+        traceOp = { PlaythroughTrace.locClaim(scope.eventBus, deps.locInteractions.opTrigger(player, loc, traced), player, loc, traced) }
         val saw = driveSawDialogue
         closeIdleModal()
         scope.client.clearOutgoing()
@@ -1727,6 +1744,14 @@ class PlaythroughRunner(
     /** Sends the op packet for the [op] label on [npc]; returns its op-binding diagnosis. */
     private fun clickNpc(npc: Npc, op: String): String {
         val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+        // Trace: until a slot is picked, every op slot's claim (a "no such op" failure shows what is bound).
+        traceOp = {
+            (1..5).joinToString(" | ") { s ->
+                val o = interactionOp(s)
+                "op$s '${shown.op.getOrNull(s - 1)}': " +
+                    PlaythroughTrace.npcClaim(scope.eventBus, deps.npcInteractions.opTrigger(player, npc, o), player, npc, o)
+            }
+        }
         requireVisible(npc, shown, op)
         var slot = opSlot(shown.op.toList(), op)
         // A step done again after an interruption: the op may be gone (Sleeping Giants' "Strike"
@@ -1740,6 +1765,8 @@ class PlaythroughRunner(
             )
         }
         val diagnosis = npcDiagnosis(npc, slot, op)
+        val traced = interactionOp(slot)
+        traceOp = { "op$slot '$op': " + PlaythroughTrace.npcClaim(scope.eventBus, deps.npcInteractions.opTrigger(player, npc, traced), player, npc, traced) }
         beginAction()
         with(scope) {
             when (slot) {
@@ -1766,6 +1793,7 @@ class PlaythroughRunner(
             )
         }
         val op = interactionOp(slot)
+        traceOp = { PlaythroughTrace.locClaim(scope.eventBus, deps.locInteractions.opTrigger(player, loc, op), player, loc, op) }
         val bound = deps.locInteractions.hasOpTrigger(player, loc, op)
         val from = step.from
         if (from != null) {
@@ -1921,6 +1949,8 @@ class PlaythroughRunner(
         if (slot !in 1..5) {
             fail("loc ${shownType.internalName ?: shownType.id} at ${loc.coords} has no '${step.op}' op (ops=${shownType.op.toList()})")
         }
+        val traced = interactionOp(slot)
+        traceOp = { PlaythroughTrace.locClaim(scope.eventBus, deps.locInteractions.opTrigger(player, loc, traced), player, loc, traced) }
         approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
         beginAction()
         with(scope) {
@@ -2098,6 +2128,7 @@ class PlaythroughRunner(
         beginAction()
         // Credit the player as the combat manager does, so the death has a hero (NpcKilledEvent).
         npc.heroPoints(player, KILL_DAMAGE)
+        traceKill = "${describe(npc)} heroes=${npc.heroPoints.toMutableList()} (player uuid ${player.uuid}); hp=${npc.hitpoints}"
         with(scope) { npc.queueHit(player, 1, HitType.Typeless, KILL_DAMAGE) }
         repeat(KILL_TICKS) {
             tick()
@@ -2153,6 +2184,7 @@ class PlaythroughRunner(
         requireAttackOp(npc)
         closeIdleModal()
         if (step.credit) npc.heroPoints(player, KILL_DAMAGE)
+        traceKill = "${describe(npc)} credit=${step.credit} heroes=${npc.heroPoints.toMutableList()} (player uuid ${player.uuid}); hp=${npc.hitpoints}"
         with(scope) { npc.queueHit(player, 1, HitType.Typeless, KILL_DAMAGE) }
         val seen = ArrayList<String>()
         repeat(KILL_TICKS) {
@@ -2184,6 +2216,7 @@ class PlaythroughRunner(
         val live = if (step.scripted) step.at?.let { spawnedNear(step.npc, it, KILL_LOOKUP) } else null
         val npc = live ?: npcFor(step.npc, step.at, scripted = step.scripted)
         beginAction()
+        traceKill = "${describe(npc)}: NpcKilledEvent published directly (credit forced)"
         scope.eventBus.publish(NpcKilledEvent(npc, player))
         drive(emptyList(), expectDialogue = false) { "kill of ${describe(npc)}" }
     }
@@ -2316,6 +2349,7 @@ class PlaythroughRunner(
                 }
             if (menu != null) {
                 labels = (menu.values.getOrNull(1) as? String)?.split('|')
+                traceOffered = labels
             }
             // An "Enter amount:" count dialog: answered with the next `#<n>` option (default 1, a
             // wrong answer, for dialogue walks), through the real ResumePCountDialog handler.
@@ -3526,6 +3560,33 @@ class PlaythroughRunner(
         }
     }
 
+    private fun invCounts(): Map<String, Int> {
+        val counts = LinkedHashMap<String, Int>()
+        for (slot in player.inv.indices) {
+            val obj = player.inv[slot] ?: continue
+            val name = scope.objTypes.types[obj.id]?.internalName ?: obj.id.toString()
+            counts[name] = (counts[name] ?: 0) + obj.count
+        }
+        return counts
+    }
+
+    /** The TRACE block [fail] appends (12-09); never masks the real failure. */
+    private fun traceBlock(): String =
+        runCatching {
+            val lines = ArrayList<String>()
+            lines += "op: " + (traceOp?.let { runCatching(it).getOrElse { e -> "lookup failed: $e" } } ?: "(no op sent this step)")
+            val moving = player.routeDestination.size > 0
+            lines += "tile: $traceTile -> ${player.coords} (moving=$moving, route left=${player.routeDestination.size}, delayed=${player.isDelayed})"
+            lines += "quest: state $traceState -> ${state()}"
+            lines += "messages: ${recentMessages.toList().takeLast(5)}"
+            lines += "dialogue heard: ${heard.takeLast(5)}"
+            lines += "options offered: ${traceOffered ?: "(no menu this step)"}"
+            lines += "modals: ${player.ui.modals.values}"
+            lines += "inventory: " + PlaythroughTrace.invDelta(traceInv, invCounts())
+            traceKill?.let { lines += "kill: $it" }
+            lines.joinToString("") { "\n  TRACE $it" }
+        }.getOrElse { "\n  TRACE unavailable: $it" }
+
     private fun invSummary(): String {
         val held =
             player.inv.indices.mapNotNull { slot ->
@@ -3580,7 +3641,7 @@ class PlaythroughRunner(
             if (PlaythroughMode.strictFailStep == null) PlaythroughMode.strictFailStep = at
             recordStrict()
         }
-        throw PlaythroughFailure("PLAYTHROUGH ${quest.name} $at: $what$recent")
+        throw PlaythroughFailure("PLAYTHROUGH ${quest.name} $at: $what$recent${traceBlock()}")
     }
 
     private companion object {
