@@ -13,36 +13,49 @@ import org.rsmod.content.quests.giantdwarf.KeldagrimCarts
 import org.rsmod.map.CoordGrid
 
 /**
- * Quest unlock gate on the White Wolf Mountain minecart (Fishing Contest; Ryan 12-08: every quest
+ * Quest unlock gate on the White Wolf Mountain minecart (Fishing Contest + The Giant Dwarf; Ryan 12-08: every quest
  * unlock is locked until the quest is done; unlock_probes.py listed it as never refused in a test).
  * The route is gated where the ticket is sold: the White Wolf Mountain conductor won't sell one
- * before Fishing Contest (authored line), and sells one after.
+ * before Fishing Contest and The Giant Dwarf are both done (authored line), and sells one after.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class KeldagrimCartQuestGateTest {
     @Test
-    fun GameTestState.`the white wolf mountain conductor sells tickets only after fishing contest`() =
+    fun GameTestState.`the white wolf mountain conductor sells tickets only after fishing contest and the giant dwarf`() =
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, KeldagrimCarts::class) {
-                server("The Giant Dwarf started") { p ->
-                    p.setQuestState(BuiltQuests.all.first { it.name == "The Giant Dwarf" }, GIANT_DWARF_STARTED)
-                }
+                giantDwarf(GIANT_DWARF_STARTED)
                 give("coins", 1000)
+                // Neither quest: refused.
                 npcOp(CONDUCTOR, "Tickets", at = CONDUCTOR_AT, expectDialogue = true)
-                expectHeard("I can't take you to Keldagrim yet.")
+                expectHeard(REFUSAL)
                 expectNotCarrying(TICKET)
 
+                // Fishing Contest done, The Giant Dwarf only started: still refused.
                 completeOtherQuest(FISHING_CONTEST)
+                npcOp(CONDUCTOR, "Tickets", at = CONDUCTOR_AT, expectDialogue = true)
+                expectHeard(REFUSAL)
+                expectNotCarrying(TICKET)
+
+                // Both done: a ticket.
+                giantDwarf(GIANT_DWARF_COMPLETE)
                 npcOp(CONDUCTOR, "Tickets", at = CONDUCTOR_AT, options = listOf("Keldagrim (100 coins)"), expectDialogue = true)
                 expectCarrying(TICKET)
             }
         )
 
+    private fun PlaythroughBuilder.giantDwarf(state: Int) =
+        server("The Giant Dwarf at $state") { p ->
+            p.setQuestState(BuiltQuests.all.first { it.name == "The Giant Dwarf" }, state)
+        }
+
     private companion object {
         const val CONDUCTOR = "dwarf_city_train_conductor6"
         const val TICKET = "dwarf_minecart_ticket_whitewolf_kelda"
-        /** GdStages.STARTED (internal to main). */
+        const val REFUSAL = "I can't take you to Keldagrim yet."
+        /** GdStages.STARTED / COMPLETE (internal to main). */
         const val GIANT_DWARF_STARTED = 10
+        const val GIANT_DWARF_COMPLETE = 50
         /** npcs_members_infobox.toml 0_44_154_59_17. */
         val CONDUCTOR_AT = CoordGrid(2875, 9873, 0)
     }
