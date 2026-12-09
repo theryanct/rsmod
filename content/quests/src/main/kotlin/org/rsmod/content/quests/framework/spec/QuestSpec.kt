@@ -19,6 +19,7 @@ public data class QuestSpec(
     val scrollObj: String,
     val dialogue: String,
     val qh: String?,
+    val listRow: String?,
     /** Kotlin hooks the anchor registers ([QuestSpecHooks]); every `hook:` names one. */
     val hooks: List<String>,
     val requirements: Requirements,
@@ -56,6 +57,8 @@ public data class QuestSpec(
         val options: Map<String, List<String>>,
         /** Transcript option label -> predicate (hidden while false). */
         val visible: Map<String, String>,
+        /** v3: this talk is also the npc's conversation when no quest wants the player. */
+        val default: Boolean,
     )
 
     /** A loc or npc op (by label) or an item used on it, outside Talk-to (v2). */
@@ -105,8 +108,8 @@ public data class QuestSpec(
 public class QuestSpecException(message: String) : RuntimeException(message)
 
 public object QuestSpecs {
-    /** v2 is additive over v1, so both load. */
-    public const val SCHEMA_VERSION: Int = 2
+    /** v2 and v3 are additive over v1, so all load. */
+    public const val SCHEMA_VERSION: Int = 3
     public const val MIN_SCHEMA_VERSION: Int = 1
     private const val DIR = "/org/rsmod/content/quests/specs"
 
@@ -141,7 +144,7 @@ public object QuestSpecs {
     /** Keys per table the loader reads; any other key there is not built yet. */
     private val BUILT_KEYS =
         mapOf(
-            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "hooks"),
+            "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks"),
             "requirements" to setOf("quests", "skills", "qp", "refuse"),
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
@@ -233,6 +236,7 @@ public object QuestSpecs {
                 scrollObj = quest.str("scroll_obj"),
                 dialogue = quest.str("dialogue"),
                 qh = quest["qh"] as? String,
+                listRow = quest["list_row"] as? String,
                 hooks = quest.strings("hooks"),
                 requirements = requirements,
                 items = items,
@@ -285,7 +289,7 @@ public object QuestSpecs {
                     authored = authored,
                 )
             }
-        return QuestSpec.Talk(t.strings("npcs"), useItems, rules, conditions, options, visible)
+        return QuestSpec.Talk(t.strings("npcs"), useItems, rules, conditions, options, visible, t["default"] as? Boolean ?: false)
     }
 
     /** Every predicate/action in [spec] is one the runner builds, with its set or section named. */

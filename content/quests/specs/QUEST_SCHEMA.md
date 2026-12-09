@@ -1,7 +1,7 @@
 # Quest spec format
 
-**schema_version = 2.** Every spec starts with `schema_version = 2` (v1 specs still load: v2
-only adds). The loader rejects other versions. Stream A (world) owns this file: changes are versioned here (see Changelog) and
+**schema_version = 3.** Every spec starts with `schema_version = 3` (v1/v2 specs still load:
+each version only adds). The loader rejects other versions. Stream A (world) owns this file: changes are versioned here (see Changelog) and
 announced to the manager.
 
 One TOML file per quest in `content/quests/specs/<key>.toml`. `QuestSpecEngine` (content/quests
@@ -20,10 +20,10 @@ Named hooks are registered by the anchor too: build a `QuestSpecHooks()` with
 every name in `[quest] hooks` must be registered (the boot fails otherwise). The anchor keeps QuestAudit attribution,
 BuiltQuests and the playthrough's script list unchanged.
 
-**Built so far (v2).** The loader rejects anything not yet built, so a spec never carries
-vocabulary that is silently ignored. Built: `[quest]` (incl. `hooks`), `[requirements]` (quests,
+**Built so far (v3).** The loader rejects anything not yet built, so a spec never carries
+vocabulary that is silently ignored. Built: `[quest]` (incl. `hooks`, `list_row`), `[requirements]` (quests,
 skills, qp, refuse), `[items]`, `[[journal]]`, `[[talk]]` (rules incl. `start`,
-conditions/options/visible/use_items/authored), `[[interact]]`, `[[spawns]]` (key, npc, at,
+conditions/options/visible/use_items/authored, `default`), `[[interact]]`, `[[spawns]]` (key, npc, at,
 lifetime, attack), `[[followers]]` (key, npc, when), `[[drops]]` (npc, obj, count, when),
 `[rewards]` (lines, xp, items), `[test]` (read by the playthrough generator only). Predicates: all
 but `wears`, `owns`. Actions: all. **Not built yet:** `requirements.combat`, `rewards.keep` /
@@ -115,6 +115,15 @@ only say which step shows when it differs from the progress value (the JournalSt
 ## `[[talk]]`
 
 One block per npc group: `npcs = [...]` (cache; every multinpc child that carries Talk-to).
+- **Shared npcs (v3).** Talk-to binds through `QuestTalk`, like hand-written quests: the block is
+  this quest's entry on the npc, wanted while one of its rules' `when` holds. When several quests
+  want the player, QuestTalk shows its "Speak about ..." menu; when one does, it runs directly.
+  So a spec may name an npc another quest already uses (Ur-tag: DttD and ASH). Keep `when` tight:
+  a rule that holds at a stage with nothing to say for this quest puts it in the menu there
+  (SharedNpcTalkTest fails that). Post-quest rules only with a real post-quest transcript section.
+- `default = true` (v3): the block is also the npc's conversation when no quest wants the player
+  (`QuestTalk.default`; one per npc, a second fails the boot). For npc standard dialogue a quest
+  owns, e.g. Hazelmere before/after EoG.
 - `use_items = [...]` or `use_items = "<set>"`: using any of these on the npc runs the same talk
   (HandIns.useOnTalk); the no-Talk-fallback rule makes the generator flag npcs with no transcript.
 - `[[talk.rules]]`: tried in order; the first whose `when` holds runs. `start = true` marks the
@@ -176,3 +185,6 @@ so give the real one).
   `[[spawns]]`, `[[followers]]`, `[[drops]]`, `[quest] hooks` built; predicates flag/var/quest/
   skill/base/follower/hook and actions vars/spawn/follow/tele/xp/diary/hook built. Unknown keys
   inside a built table now fail the load.
+- 3 (2026-12-08): additive. Shared npcs: `[[talk]]` binds Talk-to through QuestTalk.register
+  (wanted while a rule applies) and use_items through HandIns.useOnTalk, so specs share npcs with
+  other quests (Ur-tag); `[[talk]] default = true` (QuestTalk.default); `[quest] list_row` built.
