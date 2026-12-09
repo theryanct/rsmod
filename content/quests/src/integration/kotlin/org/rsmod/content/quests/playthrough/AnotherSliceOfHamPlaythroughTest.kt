@@ -340,7 +340,6 @@ class AnotherSliceOfHamPlaythroughTest {
         val TOWER_LADDER = CoordGrid(2442, 5417, 0)
         val ZANIK_TIED = CoordGrid(2542, 5512, 0)
         val SIGMUND = CoordGrid(2543, 5513, 0)
-        val STATION = CoordGrid(2695, 5277, 1)
         val KELD_STATION = CoordGrid(2942, 10179, 0)
         val TOWER_CRATES = CoordGrid(2444, 5416, 2)
         val TOWER_WEST = CoordGrid(2440, 5417, 2)
