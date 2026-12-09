@@ -173,12 +173,15 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_NORTH, radius = 1, from = CRACK_NORTH)
                 expectNear(CRACK_NORTH.translate(0, 1), 0)
                 hop(CRACK_NORTH.translate(0, 1), BY_GUARD_2)
+                server("dttd zanik diag reset") { DttdTesting.diag = "" } // DIAG: remove
                 talk("dttd_ham_guard_2", at = GUARD_2, options = listOf("Now!"))
                 expectVarbit("dttd_guard_2_dead", 1)
                 expectVarbit("dttd_guard_3_dead", 1)
                 // The east guard: Zanik waits by him, you run and he chases you past her.
                 hop(BY_GUARD_2, NEAR_GUARD_4)
                 idle(2)
+                // DIAG (step 205, strike 2): Zanik was sent to the cellar after guards 2/3 (a teleport seen, or a relog?).
+                server("dttd zanik diag") { error("DTTDDIAG at=${it.coords} uid=${it.uid} log: [${DttdTesting.diag}]") }
                 // Step 202 (CI 48241443779): Zanik offered her disguise menu, so the state or the place was off.
                 // Collect-all records which: still in the storeroom state, guards 2/3 still down (a catch resets
                 // them), and still by the east corridor.

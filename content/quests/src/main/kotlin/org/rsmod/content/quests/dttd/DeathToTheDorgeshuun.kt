@@ -202,6 +202,7 @@ constructor(
         onModifyNpcHit(DttdNpcs.sigmund) { if (hit.isFromPlayer) sigmundPrays(npc, hit.type.name) }
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
         onPlayerLogin {
+            DttdTesting.diag += "login(at=${player.coords} t=${player.currentMapClock} uid=${player.uid} lastSeen=${lastSeen[player]}) " // DIAG: remove
             if (wantsZanik(player)) player.timer(DttdTimers.tour, 1)
             // Wiki: "If you for some reason die with Zanik, she will spawn again at the H.A.M hideout."
             if (
@@ -505,6 +506,7 @@ constructor(
         // many ticks old: allow the ground a runner covers in that time (CI 48209147878: the
         // goblin-watch chat held the timer while the player crossed to the shop, 38 tiles).
         if (before != null && teleported(before.first, here, mapClock - before.second)) {
+            DttdTesting.diag += "TELEPORT(before=${before.first}@${before.second} here=$here t=$mapClock state=${player.questState(DTTD)} uid=${player.uid}) " // DIAG: remove
             // Wiki walkthrough: "any teleports will make her return to the basement below the cook".
             sendZanikToCellar()
             mes("Zanik has gone back to the Lumbridge Castle cellar.") // Authored (not Wiki).
@@ -1640,6 +1642,8 @@ internal object DttdVarbits : VarBitReferences() {
  */
 public object DttdTesting {
     @Volatile public var patrolAway: Boolean = false
+    /** DIAG (step 205): what the tour's teleport check and logins saw. Remove with the diag steps. */
+    @Volatile public var diag: String = ""
 }
 
 internal object DttdSeqs : SeqReferences() {
