@@ -102,6 +102,7 @@ class ShadowOfTheStormPlaythroughTest {
         expectNpc("agrith_denath", near = DENATH)
         talk("agrith_matthew")
         expectState(BOOK_SHOWN)
+        server("DIAG sots after BOOK_SHOWN (always fails: prints recent messages)") { error("DIAG at ${it.coords}") }
         expectNpc("agrith_denath", near = DENATH)
         talk("agrith_matthew")
         expectState(RITUAL)
