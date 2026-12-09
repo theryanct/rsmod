@@ -507,6 +507,7 @@ constructor(
         // many ticks old: allow the ground a runner covers in that time (CI 48209147878: the
         // goblin-watch chat held the timer while the player crossed to the shop, 38 tiles).
         if (before != null && teleported(before.first, here, mapClock - before.second)) {
+            mes("DTTDDIAG TELEPORT before=${before.first}@${before.second} here=$here t=$mapClock zanik=${zanik(player)?.coords}") // DIAG: remove
             // Wiki walkthrough: "any teleports will make her return to the basement below the cook".
             sendZanikToCellar()
             mes("Zanik has gone back to the Lumbridge Castle cellar.") // Authored (not Wiki).
