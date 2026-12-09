@@ -3751,11 +3751,19 @@ class PlaythroughRunner(
         }
 
     private fun launch(block: suspend ProtectedAccess.() -> Unit) {
+        val sent = scope.client.outgoingMessages.size
         if (!deps.protectedAccess.launch(player, block = block)) {
             fail(
                 "the player is busy (protected access unavailable): delayed=${player.isDelayed} " +
                     "modals=${player.ui.modals.values} suspended=${player.activeCoroutine?.isSuspended}"
             )
+        }
+        // A handler that refuses at once (item-on-item: "You need to complete ...") sends its mes
+        // before the next tick, and scope.advance() clears the capture first: keep those lines.
+        for (m in scope.client.outgoingMessages.drop(sent)) {
+            if (m !is MessageGame) continue
+            recentMessages.addLast(m.message)
+            if (recentMessages.size > RECENT_MESSAGES) recentMessages.removeFirst()
         }
     }
 
