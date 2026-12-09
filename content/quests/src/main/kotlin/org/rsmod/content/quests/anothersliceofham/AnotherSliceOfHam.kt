@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.anothersliceofham
 
 import jakarta.inject.Inject
+import java.util.concurrent.ConcurrentHashMap
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -8,10 +10,15 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerQueue
+import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
+import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun.Companion.DTTD
@@ -24,10 +31,13 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.Followers
+import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.giantdwarf.GIANT_DWARF
@@ -68,7 +78,11 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val followers: Followers,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
+    /** Snipers killed in the H.A.M. ambush, per player (owner key), until the stage moves on. */
+    private val snipersKilled = ConcurrentHashMap<Long, MutableSet<String>>()
+
     private val dialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "ham") }
 
     private val speakers by lazy {
@@ -79,6 +93,10 @@ constructor(
             "Zanik" to AsohNpcs.zanik_dig,
             "Goblin scribe" to AsohNpcs.scribe,
             "Oldak" to OldakNpcs.oldak,
+            "General Wartface" to AsohNpcs.wartface,
+            "General Bentnoze" to AsohNpcs.bentnoze,
+            "Grubfoot" to AsohNpcs.grubfoot,
+            "Sigmund" to AsohNpcs.sigmund_village,
         )
     }
 
@@ -100,7 +118,7 @@ constructor(
             register(npcTypes, AsohNpcs.urtag, ANOTHER_SLICE_OF_HAM, wants = { state in 0 until COMPLETE }) {
                 talkUrtag(it)
             }
-            register(npcTypes, AsohNpcs.alvijar, ANOTHER_SLICE_OF_HAM, wants = { state in 0..HAM_FIGHT }) {
+            register(npcTypes, AsohNpcs.alvijar, ANOTHER_SLICE_OF_HAM, wants = { state in 0 until COMPLETE }) {
                 talkAlvijar(it)
             }
             default(npcTypes, AsohNpcs.tegdak, ANOTHER_SLICE_OF_HAM, wants = { state in TEGDAK until COMPLETE }) {
@@ -126,6 +144,23 @@ constructor(
 
         onLocOpLabel(locTypes, AsohLocs.station_entrance, "Enter") { enterRailway() }
         onLocOpLabel(locTypes, AsohLocs.railway_exit, "Enter") { leaveRailway(it.coords) }
+
+        // Chapter 3: the generals, the ambush in the Goblin Village and the mace.
+        with(QuestTalk) {
+            for (general in listOf(AsohNpcs.wartface, AsohNpcs.bentnoze)) {
+                register(npcTypes, general, ANOTHER_SLICE_OF_HAM, wants = { wantsGenerals() }) { talkGenerals(it) }
+            }
+            for ((goblin, green) in AsohNpcs.village_goblins) {
+                register(npcTypes, goblin, ANOTHER_SLICE_OF_HAM, wants = { state == GENERALS && zanikWith() }) {
+                    talkVillageGoblin(it, green)
+                }
+            }
+        }
+        onLocOpLabel(locTypes, AsohLocs.tower_ladder_bottom, "Climb-up") { telejumpNear(TOWER_TOP) }
+        onLocOpLabel(locTypes, AsohLocs.tower_ladder_top, "Climb-down") { telejumpNear(TOWER_FOOT) }
+        onPlayerQueue(AsohQueues.snipers_dead) { snipersDead() }
+        onPlayerTimer(AsohTimers.ambush) { ambushTick() }
+        onPlayerLogin { if (state == HAM_FIGHT && inAmbush(player.coords)) startAmbush() }
 
         for (artefact in ARTEFACTS) {
             onOpLocU(artefact.hotspot, AsohObjs.trowel) { dig(artefact) }
@@ -177,7 +212,8 @@ constructor(
             state == 0 -> runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar", startHooks(), speakers)
             state < SCRIBE ->
                 runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar after starting the quest", speakers = speakers)
-            else -> runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar (2)", speakers = speakers)
+            state <= HAM_FIGHT -> runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar (2)", speakers = speakers)
+            else -> runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar (3)", speakers = speakers)
         }
     }
 
@@ -350,7 +386,7 @@ constructor(
     /* The goblin scribe: Zanik follows you (slice_zanik_at_dig 0) or waits at the dig (1). */
 
     private fun wantsZanik(player: Player): Boolean =
-        player.questState(ANOTHER_SLICE_OF_HAM) in SCRIBE until COMPLETE && player.vars[AsohVarbits.zanik_at_dig] == 0
+        player.questState(ANOTHER_SLICE_OF_HAM) in SCRIBE..HAM_FIGHT && player.vars[AsohVarbits.zanik_at_dig] == 0
 
     private fun ProtectedAccess.zanikWith(): Boolean = followers.has(player, ZANIK_KEY)
 
@@ -428,6 +464,108 @@ constructor(
     private fun inGoblinVillage(coords: CoordGrid): Boolean =
         coords.level == 0 && coords.x in GOBLIN_VILLAGE_X && coords.z in GOBLIN_VILLAGE_Z
 
+    /* The goblin generals and the H.A.M. ambush (the village's copy at 2434-2459,5409-5438). */
+
+    private fun ProtectedAccess.wantsGenerals(): Boolean =
+        (state == GENERALS && zanikWith()) || state == HAM_FIGHT || state in GENERALS_AGAIN until COMPLETE
+
+    private suspend fun ProtectedAccess.talkGenerals(npc: Npc) {
+        when {
+            state <= HAM_FIGHT -> {
+                // Zanik's speech, the attack from the tower (again if you left the ambush).
+                runQuestSection(npc, dialogue, "The goblin generals", speakers = withZanik())
+                if (state == GENERALS) setState(HAM_FIGHT)
+                telejumpNear(AMBUSH_ARRIVAL)
+                startAmbush()
+            }
+            else -> rescueTalk(npc)
+        }
+    }
+
+    /** "Who is in charge here?": the general of the goblin's own colour, the other one's goblin disagrees. */
+    private suspend fun ProtectedAccess.talkVillageGoblin(npc: Npc, green: Boolean) {
+        val opposing = if (green) AsohNpcs.red_goblin else AsohNpcs.green_goblin
+        val hooks = SimpleQuestHooks(rewrites = { text -> pickColour(text, green) })
+        val voices = withZanik() + ("Goblin (opposing armour colour)" to opposing)
+        runQuestSection(npc, dialogue, "Talking to goblins around the village", hooks, voices)
+    }
+
+    /** "[Wartface/Bentnoze]" etc.: the first name for a green goblin (Wartface's), the second for red. */
+    private fun pickColour(text: String, green: Boolean): String =
+        COLOUR_PAIR.replace(text) { m -> if (green) m.groupValues[1] else m.groupValues[2] }
+
+    private fun inAmbush(coords: CoordGrid): Boolean =
+        coords.x in AMBUSH_X && coords.z in AMBUSH_Z && coords.level in 0..2
+
+    /** The H.A.M. archer and mage on the tower (personal spawns, aggressive); a relog brings back the living. */
+    private fun ProtectedAccess.startAmbush() {
+        val killed = snipersKilled.getOrPut(player.ownerKey) { ConcurrentHashMap.newKeySet() }
+        for ((key, type, at) in listOf(Triple(ARCHER_KEY, AsohNpcs.ham_archer, ARCHER_AT), Triple(MAGE_KEY, AsohNpcs.ham_mage, MAGE_AT))) {
+            if (key in killed) continue
+            spawns.spawn(player, key, type, at, AMBUSH_LIFETIME, attack = true, onKilled = { owner -> sniperKilled(owner, key) })
+        }
+        timer(AsohTimers.ambush, 1)
+    }
+
+    private fun sniperKilled(player: Player, key: String) {
+        val killed = snipersKilled.getOrPut(player.ownerKey) { ConcurrentHashMap.newKeySet() }
+        killed += key
+        if (ARCHER_KEY in killed && MAGE_KEY in killed) player.weakQueue(AsohQueues.snipers_dead, 1)
+    }
+
+    /** Wiki: walking into the village centre in their sights, an arrow forces you back (authored area). */
+    private suspend fun ProtectedAccess.ambushTick() {
+        if (state != HAM_FIGHT || !inAmbush(player.coords)) return
+        timer(AsohTimers.ambush, 1)
+        val c = player.coords
+        if (c.level == 0 && c.x in CENTRE_X && c.z in CENTRE_Z) {
+            telejumpNear(AMBUSH_ARRIVAL)
+            runQuestSection(null, dialogue, "Walking into the centre of the village")
+        }
+    }
+
+    /** Both snipers down: Sigmund takes Zanik, the generals give you the mace and the sergeants. */
+    private suspend fun ProtectedAccess.snipersDead() {
+        if (state != HAM_FIGHT) return
+        snipersKilled.remove(player.ownerKey)
+        followers.stop(player, ZANIK_KEY)
+        setState(GENERALS_AGAIN)
+        giveMace()
+        // Back with the generals (the ambush copy ends), then Sigmund's escape as they tell it.
+        telejumpNear(GOBLIN_VILLAGE_ARRIVAL)
+        runQuestSection(null, dialogue, "Upon defeating the two H.A.M. members", speakers = withZanik())
+    }
+
+    private fun ProtectedAccess.giveMace() {
+        invAddOrDrop(objRepo, AsohObjs.ancient_mace)
+        VarPlayerIntMapSetter.set(player, AsohVarbits.received_mace, 1)
+    }
+
+    private fun ProtectedAccess.hasMace(): Boolean =
+        carries(AsohObjs.ancient_mace) ||
+            AsohObjs.ancient_mace in player.worn ||
+            player.invMap[invs.bank]?.let { AsohObjs.ancient_mace in it } == true
+
+    /** "How can I rescue Zanik?" (the generals' menu's other topics are their own quests'). */
+    private suspend fun ProtectedAccess.rescueTalk(npc: Npc) {
+        var buying = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player lost the ancient mace:" to { !hasMace() },
+                        "If the player doesn't have 1,000 coins:" to { invTotal(inv, AsohObjs.coins) < MACE_PRICE },
+                        "If the player has 1,000 coins:" to { (invTotal(inv, AsohObjs.coins) >= MACE_PRICE).also { buying = it } },
+                    )
+            )
+        runQuestBranch(npc, dialogue, "Talking to the generals", "How can I rescue Zanik?", hooks, speakers)
+        if (buying && !hasMace() && invTotal(inv, AsohObjs.coins) >= MACE_PRICE) {
+            invDel(inv, AsohObjs.coins, MACE_PRICE)
+            giveMace()
+        }
+        if (state == GENERALS_AGAIN) setState(SERGEANTS)
+    }
+
     /**
      * The journal's quick-guide step (1-based) for each stage; the dig's by where you are and what
      * you carry: to the railway (2), Tegdak (4), digging (5), cleaning (6), handing in (7).
@@ -497,6 +635,26 @@ constructor(
         private val GOBLIN_VILLAGE_X = 2940..2970
         private val GOBLIN_VILLAGE_Z = 3490..3520
 
+        public const val MACE_PRICE: Int = 1000
+        private const val ARCHER_KEY = "asoh_archer"
+        private const val MAGE_KEY = "asoh_mage"
+        private const val AMBUSH_LIFETIME = 1000
+        private val COLOUR_PAIR = Regex("""\[(Wartface|Bentnoze)/(Wartface|Bentnoze)\]""")
+        /** The Goblin Village's copy for the ambush (Quest Helper's goblinVillage area). */
+        private val AMBUSH_X = 2434..2459
+        private val AMBUSH_Z = 5409..5438
+        /** Where the generals' scene leaves you: the village's north-west (Quest Helper's path start). */
+        public val AMBUSH_ARRIVAL: CoordGrid = CoordGrid(2438, 5429, 0)
+        /** Authored: the open centre in the snipers' sights (the safe path runs west, behind the houses). */
+        private val CENTRE_X = 2444..2455
+        private val CENTRE_Z = 5418..5432
+        /** The tower ladder (slice_goblin_ladder_bottom / _top at 2442,5417). */
+        public val TOWER_TOP: CoordGrid = CoordGrid(2443, 5417, 2)
+        public val TOWER_FOOT: CoordGrid = CoordGrid(2441, 5417, 0)
+        /** Quest Helper's sniper step 2447,5417 (2); the archer beside the mage (authored). */
+        public val MAGE_AT: CoordGrid = CoordGrid(2447, 5417, 2)
+        public val ARCHER_AT: CoordGrid = CoordGrid(2446, 5416, 2)
+
         private const val HAND_IN = "Talking to Tegdak with an artefact"
         private const val DELIVERED_NONE = "Talking to Tegdak without any artefacts and not delivering any before"
         private const val DELIVERED_SOME = "Talking to Tegdak without any artefacts and delivering at least one"
@@ -554,6 +712,28 @@ internal object AsohNpcs : NpcReferences() {
     /** slice_zanik_archaeology's child while slice_zanik_at_dig is 1. */
     val zanik_dig = find("slice_zanik_multi_there")
     val zanik_follower = find("slice_zanik_follower")
+    val wartface = find("general_wartface_green")
+    val bentnoze = find("general_bentnoze_red")
+    val grubfoot = find("slice_cutscene_grubfoot")
+    val sigmund_village = find("slice_sigmund_village")
+    val ham_archer = find("slice_ham_archer")
+    val ham_mage = find("slice_ham_mage")
+    val red_goblin = find("goblin_red_soldier_2")
+    val green_goblin = find("goblin_green_soldier_2")
+    /**
+     * The Goblin Village's soldiers, each with whether its armour is green (Wartface's): the world
+     * spawns only red ones (goblin_red_soldier_2-8); green ones would pass true.
+     */
+    val village_goblins =
+        listOf(
+            find("goblin_red_soldier_2") to false,
+            find("goblin_red_soldier_3") to false,
+            find("goblin_red_soldier_4") to false,
+            find("goblin_red_soldier_5") to false,
+            find("goblin_red_soldier_6") to false,
+            find("goblin_red_soldier_7") to false,
+            find("goblin_red_soldier_8") to false,
+        )
     val scribe = find("dorgesh_male_scribe")
     val builders =
         listOf(find("slice_dwarf_miner1"), find("slice_dwarf_miner2"), find("slice_dwarf_miner3"), find("slice_dwarf_miner4"))
@@ -563,6 +743,8 @@ internal object AsohLocs : LocReferences() {
     val station_entrance = find("slice_goblin_station_entrance")
     val railway_exit = find("slice_underground_wall_exit_goblin")
     val specimen_table = find("slice_table_01")
+    val tower_ladder_bottom = find("slice_goblin_ladder_bottom")
+    val tower_ladder_top = find("slice_goblin_ladder_top")
     val hotspot_1 = find("slice_artifact_hotspot_01")
     val hotspot_2 = find("slice_artifact_hotspot_02")
     val hotspot_3 = find("slice_artifact_hotspot_03")
@@ -575,6 +757,7 @@ internal object AsohObjs : ObjReferences() {
     val trowel = find("trowel")
     val specimen_brush = find("specimen_brush")
     val ancient_mace = find("ancient_goblin_mace")
+    val coins = find("coins")
     val dirty_1 = find("slice_artifact_1_dirty")
     val dirty_2 = find("slice_artifact_2_dirty")
     val dirty_3 = find("slice_artifact_3_dirty")
@@ -599,4 +782,12 @@ internal object AsohVarbits : VarBitReferences() {
     val artifact_6 = find("slice_artifact_6")
     val zanik_at_dig = find("slice_zanik_at_dig")
     val received_mace = find("slice_received_mace")
+}
+
+internal object AsohQueues : QueueReferences() {
+    val snipers_dead = find("asoh_snipers_dead")
+}
+
+internal object AsohTimers : TimerReferences() {
+    val ambush = find("asoh_ambush")
 }

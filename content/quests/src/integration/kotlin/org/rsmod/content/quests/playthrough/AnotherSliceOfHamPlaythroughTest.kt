@@ -13,6 +13,8 @@ import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.blocks.FollowersScript
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
+import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.map.CoordGrid
 
 /**
@@ -25,7 +27,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class AnotherSliceOfHamPlaythroughTest {
     @Test
-    fun GameTestState.`another slice of ham start to the goblin village`() =
+    fun GameTestState.`another slice of ham start to the sergeants`() =
         runPlaythrough(
             playthrough(
                 ANOTHER_SLICE_OF_HAM,
@@ -34,6 +36,9 @@ class AnotherSliceOfHamPlaythroughTest {
                 TempSpawnsScript::class,
                 FollowersScript::class,
             ) {
+                // The prerequisite chain (the generals' own quests stay out of their menu).
+                completeOtherQuest(GOBLIN_DIPLOMACY)
+                completeOtherQuest(LOST_TRIBE)
                 completeOtherQuest(DTTD)
                 completeOtherQuest(giantDwarf())
                 completeOtherQuest(DIG_SITE)
@@ -114,6 +119,36 @@ class AnotherSliceOfHamPlaythroughTest {
                 expectHeard("Sorry about that,")
                 expectState(AnotherSliceOfHam.GENERALS)
                 expectNear(AnotherSliceOfHam.GOBLIN_VILLAGE_ARRIVAL, radius = 3, walkable = true)
+
+                // Chapter 3, 5 -> 6: a red goblin names Bentnoze; the generals and the ambush.
+                talk("goblin_red_soldier_3", at = RED_GOBLIN)
+                expectHeard("That General Bentnoze. He live in big hut.")
+                expectHeard("No General Wartface is leader!")
+                talk("general_wartface_green", at = WARTFACE)
+                expectHeard("There are two snipers up there.")
+                expectState(AnotherSliceOfHam.HAM_FIGHT)
+                expectNear(AnotherSliceOfHam.AMBUSH_ARRIVAL, radius = 3, walkable = true)
+                locOp("slice_goblin_ladder_bottom", "Climb-up", near = TOWER_LADDER)
+                expectNear(AnotherSliceOfHam.TOWER_TOP, radius = 2, walkable = true)
+
+                // 6 -> 7: both snipers down; Sigmund takes Zanik, the generals hand over the mace.
+                killSpawned("slice_ham_archer", near = AnotherSliceOfHam.ARCHER_AT)
+                killSpawned("slice_ham_mage", near = AnotherSliceOfHam.MAGE_AT)
+                idle(3)
+                expectState(AnotherSliceOfHam.GENERALS_AGAIN)
+                expectCarrying("ancient_goblin_mace")
+                expectVarbit("slice_received_mace", 1)
+                expectNear(AnotherSliceOfHam.GOBLIN_VILLAGE_ARRIVAL, radius = 3, walkable = true)
+
+                // 7 -> 8: lose the mace and buy it back for 1,000 coins.
+                heldOp("ancient_goblin_mace", "Drop")
+                expectNotCarrying("ancient_goblin_mace")
+                give("coins", AnotherSliceOfHam.MACE_PRICE)
+                talk("general_wartface_green", at = WARTFACE, options = listOf("Fair enough. Here you go."))
+                expectHeard("You want mace, you give us 1,000 coins.")
+                expectCarrying("ancient_goblin_mace")
+                expectNotCarrying("coins")
+                expectState(AnotherSliceOfHam.SERGEANTS)
             }
         )
 
@@ -166,6 +201,9 @@ class AnotherSliceOfHamPlaythroughTest {
         )
 
     private companion object {
+        val RED_GOBLIN = CoordGrid(2954, 3500, 0)
+        val WARTFACE = CoordGrid(2958, 3512, 0)
+        val TOWER_LADDER = CoordGrid(2442, 5417, 0)
         /** The goblin scribe, west of Ur-tag (middle level). */
         val SCRIBE = CoordGrid(2713, 5369, 1)
         /** Oldak, north-west of the lower level. */
