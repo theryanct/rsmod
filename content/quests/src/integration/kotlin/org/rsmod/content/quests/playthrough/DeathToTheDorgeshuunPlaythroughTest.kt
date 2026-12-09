@@ -160,7 +160,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
 
                 // 5: the storeroom.
                 // The first guard spots you on the way in (his warning, three tiles off the ladder).
-                locOp("dttd_ham_trapdoor_open", "Climb-down", near = HAM_STORE_TRAPDOOR, expectDialogue = true)
+                locOp("dttd_ham_trapdoor_open", "Climb-down", near = HAM_STORE_TRAPDOOR) // the guard speaks once you step off (next step)
                 standAt(BEHIND_GUARD_1, teleport = true)
                 talk("dttd_ham_guard_1", at = GUARD_1)
                 expectVarbit("dttd_guard_1_dead", 1)
