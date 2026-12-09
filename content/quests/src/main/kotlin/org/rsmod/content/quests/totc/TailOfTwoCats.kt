@@ -94,7 +94,7 @@ constructor(
         onIfModalButton(TotcComponents.r_whisker) { turnNose(1) }
         onPlayerLogin {
             if (bobSearch(player.questState(TOTC)) != null) spawnBob(player)
-            if (player.vars[TotcVarBits.tidy_garden] in PLANTED until GROWN) player.timer(TotcTimers.potatoes, growTicks(player))
+            if (player.vars[TotcVarBits.tidy_garden] in PLANTED until GROWN) player.timer(TotcTimers.potatoes, stageTicks(player))
         }
         chores()
     }
@@ -577,7 +577,7 @@ constructor(
         delay(3)
         invDel(inv, TotcObjs.potato_seed, POTATO_SEEDS)
         VarPlayerIntMapSetter.set(player, TotcVarBits.tidy_garden, PLANTED)
-        player.timer(TotcTimers.potatoes, growTicks(player))
+        player.timer(TotcTimers.potatoes, stageTicks(player))
     }
 
     private suspend fun ProtectedAccess.grow() {
@@ -668,8 +668,11 @@ constructor(
         private const val SHEAR_TICKS = 3
         private const val RAKE_TICKS = 4
 
-        /** Wiki: 15-35 minutes for 4 stages; drawn per stage from the account id (no saved state). */
-        fun growTicks(player: Player): Int = 375 + Math.floorMod(player.userId.toInt() * 31, 501)
+        /**
+         * One growth stage, 375-875 ticks per account. Planted is stage 4 and grown is 8: four
+         * stages, so 1,500-3,500 ticks (Wiki: "The patch will take 15–35 minutes to grow").
+         */
+        fun stageTicks(player: Player): Int = 375 + Math.floorMod(player.userId.toInt() * 31, 501)
 
         /** `twocats_chores_tidyhuman` 4: the long-haired Unferth (shears take him to 8, bald). */
         const val HAIR_LONG = 4

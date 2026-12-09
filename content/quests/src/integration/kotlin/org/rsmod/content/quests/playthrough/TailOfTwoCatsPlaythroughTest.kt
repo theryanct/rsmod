@@ -3,7 +3,13 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.skillXpRate
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.diaries.VarrockMuseumScript
+import org.rsmod.content.other.xplamps.XpLampScript
+import org.rsmod.content.quests.framework.questPoints
+import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.content.quests.totc.TailOfTwoCats
@@ -18,8 +24,9 @@ import org.rsmod.map.CoordGrid
  * States are TailOfTwoCats.Companion's (the real `twocats_quest` values, Quest Helper's). The cat
  * is carried (Wiki: "you may choose to keep it in your inventory"). Bob is the quest's personal
  * spawn, at the Wiki's three common spots one search each (Catherby, Draynor Manor, Varrock).
- * The potatoes' 15-35 minute growth is pinned: planted for real, then set to the last stage
- * (`twocats_chores_tidygarden` 7) so one timer fire grows them.
+ * The potatoes grow for real: a timed idle of the Wiki's longest 35 minutes (3,500 ticks), planted
+ * first so the other chores' last one ends the list. Rewards are deltas: +2 QP, a lamp's 2,500
+ * Fishing xp at level 30 (times its rate) and Historian Minas's 5 Kudos.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -28,7 +35,13 @@ class TailOfTwoCatsPlaythroughTest {
     @Test
     fun GameTestState.`a tail of two cats playthrough`() =
         runPlaythrough(
-            playthrough(TOTC, TailOfTwoCats::class) {
+            playthrough(TOTC, TailOfTwoCats::class, XpLampScript::class, VarrockMuseumScript::class) {
+                var qpBefore = 0
+                var xpBefore = 0
+                server("quest points before") {
+                    it.syncQuestPoints()
+                    qpBefore = it.questPoints
+                }
                 toChores()
                 chores()
                 // Quick guide: Unferth feels ill; the Apothecary says he's a hypochondriac.
@@ -53,12 +66,28 @@ class TailOfTwoCatsPlaythroughTest {
                 expectNear(TailOfTwoCats.UNFERTH_DOOR, radius = 2)
                 talk("twocats_unferth", at = UNFERTH)
                 expectComplete()
+                server("rewards: 2 quest points") { check(it.questPoints - qpBefore == 2) { "qp +${it.questPoints - qpBefore}" } }
                 // The present under the bed: two antique lamps and the mouse toy.
                 expectCarrying("twocats_present")
                 heldOp("twocats_present", "Open")
                 expectCarrying("twocats_rewardlamp", 2)
                 expectCarrying("twocats_mouse_toy")
                 expectNotCarrying("twocats_present")
+                // A lamp: 2,500 xp in a skill of level 30 or more (Fishing, xpreward sub 14).
+                setLevel("fishing", 30)
+                server("fishing xp before") { xpBefore = it.statMap.getXP(stats.fishing) }
+                heldOp("twocats_rewardlamp", "Rub", settle = false)
+                pauseButton("xpreward:universe", FISHING_SUB)
+                expectCarrying("twocats_rewardlamp", 1)
+                server("a lamp gives 2,500 fishing xp") {
+                    val expected = (2_500 * it.skillXpRate(stats.fishing) * it.globalXpRate).toInt()
+                    val gained = it.statMap.getXP(stats.fishing) - xpBefore
+                    check(gained == expected) { "lamp: +$gained fishing xp, expected $expected" }
+                }
+                // Historian Minas's display: 5 Kudos.
+                talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+                expectVarbit("vm_robert", 1)
+                expectVarbit("vm_kudos", 5)
             }
         )
 
@@ -143,8 +172,7 @@ class TailOfTwoCatsPlaythroughTest {
         useOnLoc("potato_seed", "twocats_patch", near = PATCH)
         expectVarbit("twocats_chores_tidygarden", TailOfTwoCats.PLANTED)
         expectNotCarrying("potato_seed")
-        setVarbit("twocats_chores_tidygarden", TailOfTwoCats.GROWN - 1)
-        idle(900)
+        timedRun("Unferth's potatoes grow (Wiki: 15-35 minutes)") { idle(GROW_TICKS) }
         expectVarbit("twocats_chores_tidygarden", TailOfTwoCats.GROWN)
         locOp("twocats_bed", "Make", near = BED)
         expectVarbit("twocats_chores_tidyhouse", 1)
@@ -169,6 +197,11 @@ class TailOfTwoCatsPlaythroughTest {
     private companion object {
         const val CAT = "growncatobject"
         const val AMULET = "ics_little_amulet_of_catspeak"
+        const val GROW_TICKS = 3_500
+        /** xpreward:universe sub = skill key - 1 (XpLampPlaythroughTest). */
+        const val FISHING_SUB = 14
+        const val INFORMATION = "I have some information which might be of use in your displays."
+        val MINAS = CoordGrid(3265, 3454, 1)
 
         // Quest Helper ATailOfTwoCats.
         val UNFERTH = CoordGrid(2919, 3559, 0)
