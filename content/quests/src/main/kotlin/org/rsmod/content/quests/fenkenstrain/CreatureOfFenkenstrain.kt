@@ -112,6 +112,11 @@ constructor(
         }
         onNpcOpLabel(npcTypes, FenkNpcs.fenkenstrain, "Pickpocket") { pickpocket(it) }
         for (part in FenkObjs.parts) onOpNpcU(FenkNpcs.fenkenstrain, part) { talkFenkenstrain(it.npc) }
+        // Wiki transcript: the (still moving) zombie head is turned down. No npc to give the head
+        // its chathead: run without one so its line shows as a message box, the doctor's as his.
+        onOpNpcU(FenkNpcs.fenkenstrain, FenkObjs.zombie_head) {
+            section(null, "Using the zombie head on Dr Fenkenstrain")
+        }
 
         onLocOpLabel(locTypes, FenkLocs.signpost, "Read") { readSignpost() }
         onLocOpLabel(locTypes, FenkLocs.bookcase, "Search") { searchBookcase(it) }
@@ -781,6 +786,7 @@ internal object FenkLocs : LocReferences() {
 
 internal object FenkObjs : ObjReferences() {
     val spade = find("spade")
+    val zombie_head = find("zombie_head")
     val star_amulet = find("fenk_star_amulet")
     val cavern_key = find("fenk_mausoleum_key")
     val tower_key = find("fenk_tower_key")

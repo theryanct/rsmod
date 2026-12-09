@@ -47,6 +47,9 @@ class IcthlarinsLittleHelperPlaythroughTest {
                 preparations()
                 // Quick guide: the carpenter takes the willow logs and makes the holy symbol.
                 give("willow_logs")
+                // Siamun (Wiki transcript "Talking to Siamun") won't deal with you.
+                talk("ics_little_linen2_nospots", at = SIAMUN)
+                expectHeard("Clear off!")
                 talk("ics_little_carpenter", at = CARPENTER)
                 expectState(CEREMONY)
                 expectNotCarrying("willow_logs")
@@ -243,6 +246,7 @@ class IcthlarinsLittleHelperPlaythroughTest {
         val SPHINX = coords("0_51_43_33_33")
         val HIGH_PRIEST = coords("0_51_43_17_18")
         val CARPENTER = coords("0_51_43_49_18")
+        val SIAMUN = CoordGrid(3315, 2786, 0) // world spawn
         val EMBALMER = coords("0_51_43_22_2")
         val RAETUL = coords("0_51_43_52_34")
         val CEREMONY_PRIEST = coords("0_51_143_44_43")

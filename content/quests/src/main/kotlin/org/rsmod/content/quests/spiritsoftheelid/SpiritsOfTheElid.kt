@@ -92,6 +92,12 @@ constructor(
                 talkShiratti(it)
             }
             register(npcTypes, ElidNpcs.genie, SPIRITS_OF_THE_ELID, wants = { true }) { talkGenie(it) }
+            // Asking around Nardah about the curse (Wiki transcript "Asking around the town").
+            for ((npc, section) in ElidNpcs.townsfolk) {
+                register(npcTypes, npc, SPIRITS_OF_THE_ELID, wants = { stage >= STARTED && !complete }) {
+                    runQuestSection(it, dialogue, section)
+                }
+            }
             for (spirit in ElidNpcs.spirits) {
                 register(npcTypes, spirit, SPIRITS_OF_THE_ELID, wants = { true }) { talkSpirits(it) }
             }
@@ -504,6 +510,14 @@ constructor(
 
 internal object ElidNpcs : NpcReferences() {
     val mayor = find("elid_mayor")
+    /** The Nardah townsfolk asked about the curse, and their transcript sections. */
+    val townsfolk =
+        listOf(
+            find("ali_the_carter") to "Ali the Carter",
+            find("elid_villager3") to "Garai",
+            find("elid_villager2") to "Nkuku",
+            find("elid_villager1") to "Usi",
+        )
     val ghaslor = find("elid_ghaslor")
     val shiratti = find("elid_shiratti")
     val genie = find("elid_genie")

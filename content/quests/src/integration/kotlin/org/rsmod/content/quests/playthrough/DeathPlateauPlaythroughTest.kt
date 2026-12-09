@@ -127,6 +127,9 @@ class DeathPlateauPlaythroughTest {
                 relog()
                 locOp("death_castledoor", "Open", near = CoordGrid(2894, 3566, 0), radius = 0)
                 expectState(DeathPlateau.EQUIPMENT)
+                // The archer who was locked in upstairs (Wiki transcript) thanks you.
+                talk("death_archer_trapped", at = coords("1_45_55_12_38"))
+                expectHeard("Thank goodness you opened that door!")
                 // 6: Saba, in his cave: a Sherpa knows the way.
                 talk(
                     "death_hermit",
