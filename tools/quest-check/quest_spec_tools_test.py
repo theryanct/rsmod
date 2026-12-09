@@ -465,5 +465,15 @@ class CwdIndependence(unittest.TestCase):
             os.chdir(old)
 
 
+class C10Rows(unittest.TestCase):
+    def test_journal_row_resolution(self):
+        # checker C10: roman numerals and QuestDef listRow (miniquests).
+        self.assertIn("quest_elementalworkshop1", SL.list_row_candidates("Elemental Workshop I"))
+        self.assertEqual("quest_elementalworkshop1", SL.resolve_row(REPO, IMP, {"name": "Elemental Workshop I"}))
+        self.assertEqual("miniquest_magearena1", SL.resolve_row(REPO, IMP, {"name": "Mage Arena I"}))
+        self.assertEqual("quest_impcatcher", SL.resolve_row(REPO, IMP, {"name": "Imp Catcher"}))
+        self.assertEqual("x_row", SL.resolve_row(REPO, IMP, {"name": "Imp Catcher", "list_row": "x_row"}))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

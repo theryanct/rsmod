@@ -350,6 +350,47 @@ def list_row(name):
     return "quest_" + re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+ROMAN = {"i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6"}
+
+
+def list_row_candidates(name):
+    """quest_<name> and its roman-numeral-as-digit form ("Elemental Workshop I" -> ...workshop1)."""
+    words = name.split()
+    out = [list_row(name)]
+    if words and words[-1].lower() in ROMAN:
+        out.append(list_row(" ".join(words[:-1]) + " " + ROMAN[words[-1].lower()]))
+    return out
+
+
+def questdef_list_row(repo, name):
+    """listRow = "x" of the QuestDef(name = "<name>") in the repo's quest Kotlin, or None."""
+    out = subprocess.run(["git", "-C", repo, "grep", "-l", "-F", f'"{name}"', "--", QUESTS_KT + "/*.kt"],
+                         capture_output=True, text=True).stdout.split()
+    for f in out:
+        src = open(os.path.join(repo, f), encoding="utf-8", errors="replace").read()
+        for m in re.finditer(r"QuestDef\(", src):
+            body = src[m.end():m.end() + 1200]
+            if re.search(r'\bname\s*=\s*"' + re.escape(name) + '"', body):
+                lr = re.search(r'\blistRow\s*=\s*"([^"]+)"', body)
+                if lr:
+                    return lr.group(1)
+    return None
+
+
+def resolve_row(repo, spec_path, q):
+    """The quest's journal/list row (C10, checker 12-08)."""
+    if q.get("list_row"):
+        return q["list_row"]
+    name = q.get("name", "")
+    lr = questdef_list_row(repo, name) if name else None
+    if lr:
+        return lr
+    for cand in list_row_candidates(name):
+        if os.path.isfile(journal_path(repo, spec_path, cand)):
+            return cand
+    return list_row(name)
+
+
 QUESTS_KT = "content/quests/src/main/kotlin/org/rsmod/content/quests"
 BUILT_QUESTS_KT = QUESTS_KT + "/framework/QuestList.kt"
 
@@ -452,6 +493,15 @@ def interact_keys(it):
     tgt = it.get("loc") or it.get("npc")
     how = it.get("op") or ("use:" + ",".join(strs(it.get("use"))))
     return [("interact", tgt, str(how).lower())]
+
+
+def owner_source(repo, owner):
+    """Source of the .kt file declaring `class|object <owner>` (git grep), or None."""
+    out = subprocess.run(["git", "-C", repo, "grep", "-l", "-E", r"(class|object)\s+" + re.escape(owner) + r"\b", "--", "*.kt"],
+                         capture_output=True, text=True).stdout.split()
+    if not out:
+        return None
+    return "".join(open(os.path.join(repo, f), encoding="utf-8", errors="replace").read() for f in out)
 
 
 def hook_owned_ids(src):
@@ -662,6 +712,7 @@ def lint_spec(path, repo, wiki, ctx):
     spawn_keys = [s.get("key") for s in data.get("spawns", []) or [] if isinstance(s, dict)]
     spawn_npcs = {s.get("npc") for s in data.get("spawns", []) or [] if isinstance(s, dict)}
     follower_keys = [s.get("key") for s in data.get("followers", []) or [] if isinstance(s, dict)]
+    hand_in_keys = [h.get("key") for h in data.get("hand_ins", []) or [] if isinstance(h, dict)]
     sections_used, set_states, hooks_used = [], [], set()
     OPS = r"(>=|<=|=|<|>)-?\d+"
 
@@ -671,6 +722,8 @@ def lint_spec(path, repo, wiki, ctx):
             L.err("built_predicate", where, f"predicate '{p}' is not built yet")
             return
         arg = bare.split(":", 1)[1] if ":" in bare else ""
+        if name in ("handed", "can_hand_in") and arg.split(":")[0] not in hand_in_keys:
+            L.err("hand_in_key", where, f"'{p}' names no [[hand_ins]] key")
         if name in ("carries_all", "carries_any", "carries_none") and arg not in items:
             L.err("item_set", where, f"'{p}' names no [items] set")
         elif name == "carries" and arg:
@@ -702,6 +755,8 @@ def lint_spec(path, repo, wiki, ctx):
             sym("obj", arg.split(":")[0], where)
         elif name == "section":
             sections_used.append((arg, where))
+        elif name == "hand_in" and arg not in hand_in_keys:
+            L.err("hand_in_key", where, f"'{a}' names no [[hand_ins]] key")
         elif name == "set_state":
             try:
                 set_states.append((int(arg), where))
@@ -752,7 +807,8 @@ def lint_spec(path, repo, wiki, ctx):
             has_section, auth = "section" in rule, rule.get("authored")
             if has_section and auth is not None:
                 L.err("rule_shape", where, "section and authored both set")
-            if not section_optional and not has_section and auth is None:
+            runs_hand_in = any(str(a).startswith("hand_in:") for a in strs(rule.get("then")))
+            if not section_optional and not has_section and auth is None and not runs_hand_in:
                 L.err("rule_shape", where, "needs section or authored")
             if has_section:
                 all_authored = False
@@ -830,7 +886,45 @@ def lint_spec(path, repo, wiki, ctx):
         sym("obj", d.get("obj"), f"drops[{i}].obj")
         for p in strs(d.get("when")):
             predicate(p, f"drops[{i}].when")
-    for label, ks in (("spawns", spawn_keys), ("followers", follower_keys)):
+    for i, h in enumerate(data.get("hand_ins", []) or []):
+        w = f"hand_ins[{i}]"
+        if not h.get("key"):
+            L.err("rule_shape", w, "needs a key")
+        its = h.get("items", []) or []
+        if not its:
+            L.err("rule_shape", w + ".items", "needs at least one item")
+        for j, it in enumerate(its):
+            sym("obj", it.get("obj"), f"{w}.items[{j}].obj")
+            mark = str(it.get("mark", ""))
+            if not mark:
+                L.err("rule_shape", f"{w}.items[{j}]", "needs a mark (varbit/varp or <var>:<bit>)")
+            else:
+                sym(("varbit", "varp"), re.split(r"[:=]", mark)[0], f"{w}.items[{j}].mark")
+            if it.get("section"):
+                sections_used.append((it["section"], f"{w}.items[{j}].section"))
+        for k in ("last", "another"):
+            if h.get(k):
+                sections_used.append((h[k], f"{w}.{k}"))
+        for a in strs(h.get("then")):
+            action(a, f"{w}.then")
+    for i, e in enumerate(data.get("external", []) or []):
+        w = f"external[{i}]"
+        if ("loc" in e) == ("npc" in e):
+            L.err("rule_shape", w, "needs exactly one of loc / npc")
+        kind = "loc" if "loc" in e else "npc"
+        sym(kind, e.get(kind), f"{w}.{kind}")
+        owner = e.get("owner")
+        if not owner:
+            L.err("rule_shape", w, "needs an owner (the Kotlin class that binds it)")
+        elif ctx.get("kotlin_refs", True):
+            src = owner_source(repo, owner)
+            if src is None:
+                L.err("external_owner", f"{w}.owner", f"no Kotlin class '{owner}' in the repo")
+            elif e.get(kind) not in hook_owned_ids(src):
+                L.err("external_owner", f"{w}.owner", f"'{owner}' registers no onOp{kind.title()}/HOOK-owned entry for '{e.get(kind)}'")
+        if any((it.get("loc") or it.get("npc")) == e.get(kind) for it in data.get("interact", []) or []):
+            L.err("op_handler_dup", w, f"'{e.get(kind)}' is external (bound by {owner}) and also in [[interact]]")
+    for label, ks in (("spawns", spawn_keys), ("followers", follower_keys), ("hand_ins", hand_in_keys)):
         dups = sorted({k for k in ks if ks.count(k) > 1 and k})
         if dups:
             L.err("duplicate_key", f"[[{label}]]", f"duplicate keys {dups}")
@@ -965,7 +1059,7 @@ def lint_spec(path, repo, wiki, ctx):
 
     # Journal.
     if isinstance(q.get("name"), str):
-        row = q.get("list_row") or list_row(q["name"])
+        row = resolve_row(repo, path, q)
         jp = journal_path(repo, path, row)
         if not os.path.isfile(jp):
             L.err("journal_file", "[quest].name", f"no journal {JOURNALS}/{row}.journal")
@@ -988,7 +1082,7 @@ def lint_spec(path, repo, wiki, ctx):
     # Journal coverage (EoG red, QuestJournalCoverageTest): before/done text, every step pinned in
     # 1..complete-1 and never going down, and every state the spec sets has a step at or below it.
     if isinstance(q.get("name"), str) and complete is not None:
-        row = q.get("list_row") or list_row(q["name"])
+        row = resolve_row(repo, path, q)
         jp = journal_path(repo, path, row)
         if os.path.isfile(jp):
             kinds, pins = set(), []

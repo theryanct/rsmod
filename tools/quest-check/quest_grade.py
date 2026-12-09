@@ -47,7 +47,7 @@ TALK_STEP = re.compile(r"^\s*(talk|speak|ask|tell|return to|go back to|report)\b
 UNLOCK = re.compile(r"\bafter the quest\b|\bunlock|\baccess to\b|\bability\b|\buse of\b|\bpermission\b|\bable to\b|\bquest hall\b|\bcan be built\b|\bbuild\b|\bplayer.owned house\b|\bpoh\b|\bdisplay", re.I)
 TRAVEL = re.compile(r"^\s*(travel|teleport|go|head|run|walk|return|sail|fly|make your way)\b[^.]*?\bto\b", re.I)
 GATE_RULES = {"missing_step", "wrong_reward"}
-RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
+RULE_CAT = {"uncovered_step": "quick_guide", "unresolved_step": "quick_guide", "missing_step": "quick_guide", "chat_option": "quick_guide", "travel_step": "quick_guide", "interceptor_step": "quick_guide", "external_step": "quick_guide", "prep_step": "quick_guide", "quick_guide": "quick_guide", "missing_section": "transcript",
             "wrong_reward": "rewards", "reward_lines": "rewards", "missing_item": "items",
             "missing_requirement": "requirements", "journal_step": "journal", "journal_file": "journal"}
 WEIGHTS = {"quick_guide": 25, "transcript": 25, "rewards": 20, "items": 10, "requirements": 10, "journal": 10}
@@ -371,6 +371,20 @@ def grade(path, repo, wiki, notes):
             for a in SL.strs(r.get("then")) + [x for af in r.get("after", []) or [] for x in SL.strs(af.get("do"))]:
                 if a.startswith("section:"):
                     sections_used.add(norm(a[8:]))
+    # v5 [[hand_ins]]: items[].section, last, another and then section: actions.
+    for h in data.get("hand_ins", []) or []:
+        for it in h.get("items", []) or []:
+            if it.get("section"):
+                sections_used.add(norm(it["section"]))
+            if it.get("obj"):
+                objs.add(it["obj"])
+        for k in ("last", "another"):
+            if h.get(k):
+                sections_used.add(norm(h[k]))
+        for a in SL.strs(h.get("then")):
+            if a.startswith("section:"):
+                sections_used.add(norm(a[8:]))
+    objs_disp |= {n for o in objs for n in obj_names(o)}
     # Hooks: a section title quoted in the anchor package's Kotlin is run by its hook code.
     hook_src = ""
     try:
@@ -408,6 +422,15 @@ def grade(path, repo, wiki, notes):
         for row in data.get(tbl, []) or []:
             if row.get("npc"):
                 targets |= {norm(x) for x in SL.npc_display_names(row["npc"], families)}
+    # v5 [[external]]: another class binds the loc/npc (Roving Elves on Waterfall's locs).
+    externals = set()
+    for e in data.get("external", []) or []:
+        if e.get("loc"):
+            externals.add(obj_display(e["loc"]))
+            if SL.cache_names("loc").get(e["loc"]):
+                externals.add(norm(SL.cache_names("loc")[e["loc"]]))
+        if e.get("npc"):
+            externals |= {norm(x) for x in SL.npc_display_names(e["npc"], families)}
     hook_actions = {str(e)[5:] for e in exprs if str(e).startswith("hook:")}
     for it in data.get("interact", []) or []:
         for r in it.get("rules", []) or []:
@@ -456,6 +479,9 @@ def grade(path, repo, wiki, notes):
             f("error", "missing_step", f"quick_guide[{i}]", f"talk step with no [[talk]] for its npc: {norm(s)[:140]}")
         elif TALK_STEP.match(s) or opts:
             f("warn", "unresolved_step", f"quick_guide[{i}]", f"talk step names no npc the grader can resolve: {norm(s)[:120]}")
+        elif {n for n in externals if len(n) > 3 and f" {n} " in text} | (names & externals):
+            covered += 1
+            f("warn", "external_step", f"quick_guide[{i}]", f"covered by an [[external]] binding: {norm(s)[:110]}")
         elif hook_actions:
             f("warn", "uncovered_step", f"quick_guide[{i}]",
               f"assumed covered by hook(s) {sorted(hook_actions)[:4]}: {norm(s)[:110]}")
@@ -511,7 +537,7 @@ def grade(path, repo, wiki, notes):
             bad += 1
             f("error", "wrong_reward", "[rewards].items", f"Wiki reward '{norm(b)[:80]}' has no matching [rewards].items obj")
     wiki_reward_links = set(links(qr)) | link_names(qr)
-    for it in rw.get("items", []) or []:
+    for it in (rw.get("items", []) or []) + (rw.get("choice", []) or []):
         o = it.get("obj", "")
         if o and not reward_obj_matches(o, qr, wiki, repo):
             parts += 1
@@ -568,7 +594,7 @@ def grade(path, repo, wiki, notes):
         f("warn", "requirement_unsupported", "[requirements]", f"combat level {m.group(1) or m.group(2) or m.group(3)} (v3 [requirements] has no combat key)")
 
     # Journal.
-    row = q.get("list_row") or SL.list_row(q.get("name", ""))
+    row = SL.resolve_row(repo, path, q)
     jp = SL.journal_path(repo, path, row)
     if os.path.isfile(jp):
         jt = open(jp, encoding="utf-8", errors="replace").read()
