@@ -1,0 +1,134 @@
+# Quest spec format
+
+One TOML file per quest in `content/quests/specs/<key>.toml`. `QuestSpecEngine` (content/quests
+`framework/spec`) runs every spec over the existing framework: `QuestDef`, `QuestTalk`,
+`QuestDialogue` sections, `JournalStages`, `QuestRewards` and the `blocks/*` (HandIns, TempSpawns,
+LockedPassages, QuestDrops, Followers). Anything the vocabulary below can't say goes through a
+**named hook** in Kotlin (`hook = "..."` on a rule, or `[quest].hooks`), the same way boss specs
+work. A quest is never forked into its own engine, and a spec never contains Kotlin.
+
+Sources, marked on each key below:
+- `[wiki]`: from the OSRS Wiki (quest page, Quick guide, `Transcript:` page, Infobox Quest),
+  filled by `rsmod-build-scripts/quest_spec_gen.py` from `~/code/wiki-cache`.
+- `[cache]`: an internal name from `.data/symbols` (npc/obj/loc/varp/varbit/stat/seq…). Every
+  name is checked by questlints (symbols exist, right kind).
+- `[qh]`: from Quest Helper (`tools/quest-check/qh_steps.tsv`); the spec names the QH quest key and
+  questlints checks the stage values line up.
+- `[person]`: written or reviewed by a person. Any value the Wiki doesn't give is marked with a
+  `# Authored (not Wiki).` comment on the line, as in Kotlin.
+
+## Expressions
+
+Conditions (`when`, `if`, `[talk.conditions]` values) are strings; a list means all must hold.
+
+| predicate | true when |
+|---|---|
+| `state=N`, `state<N`, `state>=N`, `state in A..B` | the quest's progress value (`complete` may be used for N) |
+| `started`, `complete`, `not_started` | shorthands for `state>0`, `state>=complete`, `state=0` |
+| `carries:<obj>[:n]` | inventory holds n (default 1) |
+| `carries_all:<set>` / `carries_any:<set>` / `carries_none:<set>` | over an `[items]` set |
+| `wears:<obj>` | worn |
+| `owns:<obj>` | inventory, worn or bank |
+| `flag:<varbit>` / `not_flag:<varbit>` | varbit is non-zero / zero |
+| `var:<varp\|varbit><op><n>` | e.g. `var:dttd_tour_citizens=1` |
+| `quest:<key>` / `quest_started:<key>` | another spec'd or built quest is complete / started |
+| `skill:<stat>>=<n>` | current level (`base:<stat>>=<n>` for unboosted) |
+| `follower:<key>` | the named follower is out |
+| `hook:<name>` | a Kotlin predicate registered under that name |
+| `!<predicate>` | negation |
+
+Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
+
+| action | does |
+|---|---|
+| `set_state:N` | progress value (journal/QH follow it) |
+| `set_flag:<varbit>` / `clear_flag:<varbit>` / `set_var:<var>=<n>` | vars |
+| `take:<obj>[:n]` / `take_all:<set>` | remove from inventory (fails the rule if missing) |
+| `give:<obj>[:n]` | add, dropped at the feet when full |
+| `section:<title>` | run that `.dialogue` section with this rule's npc (titles are the transcript's) |
+| `spawn:<spawn key>` / `despawn:<spawn key>` | a `[[spawns]]` entry |
+| `follow:<follower key>` / `unfollow:<follower key>` | a `[[followers]]` entry |
+| `tele:<x>,<z>,<level>` | telejump (static areas only; no instances) |
+| `xp:<stat>:<amount>` | xp outside the reward (rare: mid-quest xp) |
+| `complete` | `completeQuest` (rewards come from `[rewards]`, the scroll shows) |
+| `diary:<DiaryTask>` | complete an achievement diary task |
+| `mes:<text>` | game message |
+| `hook:<name>` | a Kotlin action registered under that name (fights, puzzles, cutscenes) |
+
+## `[quest]`
+
+| key | type | source | |
+|---|---|---|---|
+| `key` | string | person | file name, snake_case |
+| `name` | string | wiki | exact Wiki title (journal/quest list row derives from it) |
+| `wiki_page` | string | wiki | page title for the generator and lints |
+| `varp` / `varbit` | string | cache | exactly one: the progress var |
+| `complete` | int | qh/wiki | progress value at completion |
+| `quest_points` | int | wiki | |
+| `scroll_obj` | string | cache | the reward scroll's item |
+| `dialogue` | string | wiki | `.dialogue` resource (generated from the `Transcript:` page), beside the quest's package resources |
+| `qh` | string | qh | Quest Helper key (`impcatcher`) |
+| `list_row` | string | cache | only when the dbrow isn't `quest_<name letters>` |
+| `hooks` | list | person | Kotlin hook scripts this quest needs (by name) |
+
+## `[requirements]`
+
+`quests = ["<key or Wiki name>", ...]`, `skills = [{ stat = "attack", level = 15, boostable = false }]`,
+`combat = <n>`, `qp = <n>`. Checked before the start rule runs; the start rule shows the Wiki's
+refusal section when they fail (`refuse = "<section>"` on `[requirements]`).
+
+## `[items]`
+
+Named obj sets, used by the `*_all` / `*_any` predicates and `take_all`:
+`beads = ["red_bead", "yellow_bead", "black_bead", "white_bead"]`.
+
+## `[[journal]]`
+
+The journal text comes from `framework/journals/<list_row>.journal` (already generated). These rows
+only say which step shows when it differs from the progress value (the JournalStages snapshot):
+`{ when = ["state=1", "carries_all:beads"], step = 2 }`. First match wins; no match = the value.
+
+## `[[talk]]`
+
+One block per npc group: `npcs = [...]` (cache; every multinpc child that carries Talk-to).
+- `use_items = [...]` or `use_items = "<set>"`: using any of these on the npc runs the same talk
+  (HandIns.useOnTalk); the no-Talk-fallback rule makes the generator flag npcs with no transcript.
+- `[[talk.rules]]`: tried in order; the first whose `when` holds runs.
+  - `when`: conditions. `section`: the transcript section to run. `then`: actions after it.
+  - `after = [{ if = "...", do = [...] }]`: checked after `section` (e.g. the hand-in that follows
+    "If the player already has all four beads").
+  - `authored = { mood = "happy", text = "..." }`: a line the Wiki has none for, instead of
+    `section` (`# Authored (not Wiki).`). Only for post-quest chatter.
+- `[talk.conditions]`: transcript `cond` text → predicate (the dialogue's branch lines).
+- `[talk.options]`: transcript option label → actions (e.g. `"Yes." = ["set_state:1"]`).
+- `[talk.visible]`: option label → predicate (hide an option until it applies).
+
+## `[[spawns]]`, `[[followers]]`, `[[passages]]`, `[[drops]]`, `[[hand_ins]]`, `[[diary]]`
+
+- `spawns`: `{ key, npc, at = [x,z,level], when = [...], despawn_when = [...] }` (TempSpawns, per player).
+- `followers`: `{ key, npc, when = [...], max_jump = 12, lost_section = "..." }` (Followers).
+- `passages`: `{ loc, when = [...], refuse = "<section or message>", to = [x,z,level] }` (LockedPassages).
+- `drops`: `{ npc, obj, when = [...], once = true }` (QuestDrops).
+- `hand_ins`: `{ loc or npc, objs, progress = "<var>", total = n, then = [...] }` (HandIns.handInUpTo).
+- `diary`: `{ task = "LumbKeldagrimTrain", on = "hook:<name>" | "loc:<loc>" | "npc:<npc>" , when = [...] }`.
+
+## `[rewards]`
+
+`lines = [...]` (scroll text, Wiki order), `xp = [{ stat = "magic", amount = 875 }]` (the xp
+modifiers apply, as `QuestRewards` does), `items = [{ obj = "amulet_of_accuracy", count = 1 }]`,
+`keep = [{ obj, count, always }]` (QuestRewards.keepItems), `unlocks = ["..."]` (documentation).
+
+## `[test]`
+
+For the generated playthrough: `start = [x,z,level]`, `scripts = [...]` extra plugin scripts the
+runner loads besides the quest's (PlayerHitScript, NpcHitScript, TempSpawnsScript come by default),
+and `npc_at = { <npc> = [x,z,level] }` real toml spawns (the runner snaps to spawns within 12 tiles,
+so give the real one).
+
+## Rules
+
+- Dialogue is the Wiki transcript; a talk with no transcript section is an error unless it is an
+  `authored` post-quest line.
+- No instances: Wiki instances become static areas, as with bosses.
+- One spec per quest. A quest that needs new systems (a minigame, a transport) builds them as
+  their own module and calls them through `hook:` names; the spec stays declarative.

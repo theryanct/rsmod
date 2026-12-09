@@ -1,0 +1,70 @@
+# Imp Catcher: the port of content/quests impcatcher/ImpCatcher.kt to a spec (no behaviour change).
+# Wiki: Wizard Mizgog wants his red, yellow, black and white beads back; all four are handed in
+# together (the transcript has no partial hand-in).
+
+[quest]
+key = "imp_catcher"
+name = "Imp Catcher"
+wiki_page = "Imp_Catcher"
+varp = "imp"            # 0 not started, 1 started, 2 complete
+complete = 2
+quest_points = 1
+scroll_obj = "amulet_of_accuracy"
+dialogue = "imp_catcher"
+qh = "impcatcher"
+
+[requirements]
+quests = []
+skills = []
+
+[items]
+beads = ["red_bead", "yellow_bead", "black_bead", "white_bead"]
+
+# Journal step 2 once all four beads are carried (the value stays 1 until they are handed in).
+[[journal]]
+when = ["state=1", "carries_all:beads"]
+step = 2
+
+[[talk]]
+npcs = ["wizard_mizgog_quest", "wizard_mizgog_post"]
+# Using a bead on him runs the same conversation (OSRS takes it either way).
+use_items = "beads"
+
+[[talk.rules]]
+when = ["state=0"]
+section = "Talking to Wizard Mizgog"
+# Accepting with all four beads already carried finishes on the spot (transcript branch).
+after = [{ if = ["state=1", "carries_all:beads"], do = ["take_all:beads", "section:Quest complete", "complete"] }]
+
+[[talk.rules]]
+when = ["state=1", "carries_all:beads"]
+section = "Giving the beads to Wizard Mizgog"
+then = ["take_all:beads", "section:Quest complete", "complete"]
+
+[[talk.rules]]
+when = ["state=1", "carries_any:beads"]
+section = "Speaking to Wizard Mizgog with some beads"
+
+[[talk.rules]]
+when = ["state=1"]
+section = "Speaking to Wizard Mizgog with no beads"
+
+[[talk.rules]]
+when = ["complete"]
+authored = { mood = "happy", text = "Thank you for finding my beads, friend!" }  # Authored (not Wiki).
+
+[talk.conditions]
+"If the player already has all four beads in their inventory:" = "carries_all:beads"
+"If the player does not have all four beads in their inventory:" = "!carries_all:beads"
+
+[talk.options]
+"Yes." = ["set_state:1"]
+
+[rewards]
+lines = ["875 Magic XP", "Amulet of accuracy"]
+xp = [{ stat = "magic", amount = 875 }]
+items = [{ obj = "amulet_of_accuracy", count = 1 }]
+
+[test]
+start = [3103, 3163, 2]
+npc_at = { wizard_mizgog_quest = [3103, 3163, 2] }
