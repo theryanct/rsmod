@@ -115,16 +115,14 @@ class DesertTreasurePlaythroughTest {
             }
         )
 
-    /** B2-17: the Bandit Camp's bandits and the ice trolls past the gate answer Talk-to (Wiki). */
+    /** B2-17: the Bandit Camp's bandits answer Talk-to (Wiki). */
     @Test
-    fun GameTestState.`bandits and ice trolls talk`() =
+    fun GameTestState.`bandits talk`() =
         runPlaythrough(
             playthrough(DESERT_TREASURE, *SCRIPTS) {
                 forceState(DesertTreasure.FIND_DIAMONDS)
                 talk("fourdiamonds_sword_bandit_free")
                 expectHeard("I have no interest in the world that betrayed my people.")
-                talk("i_troll_guard", at = TROLL_FIELD, scripted = true)
-                expectHeard("Hur hur hur! Well look here, a puny fleshy human!")
             }
         )
 

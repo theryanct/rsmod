@@ -80,8 +80,8 @@ constructor(
             }
             default(npcTypes, DtIceNpcs.dad) { play(it, "Talking to the troll father at the ice gate") }
             default(npcTypes, DtIceNpcs.mum) { play(it, "Talking to the troll mother at the ice gate") }
-            // B2-17: the ice trolls past the gate (Wiki "Talking to the ice troll past the gate").
-            default(npcTypes, DtIceNpcs.ice_troll) { play(it, "Talking to the ice troll past the gate") }
+            // B2-17: "Talking to the ice troll past the gate" is not bound: its npc (cache
+            // i_troll_guard, Talk-to) has no Wiki spawn source (bound_npc_spawns). Backlog.
             register(npcTypes, DtIceNpcs.dad, DESERT_TREASURE, wants = { state in FIND_DIAMONDS until COMPLETE }) {
                 talkParent(it, father = true)
             }
@@ -300,8 +300,6 @@ constructor(
 }
 
 internal object DtIceNpcs : NpcReferences() {
-    /** The ice trolls past the gate (Talk-to). */
-    val ice_troll = find("i_troll_guard")
     /** The troll child at the ice gate (multinpc on `fd_icewarrior_subquest`). */
     val child_base = find("fourdiamonds_troll_child")
     val child_crying = find("fourdiamonds_troll_child_crying")
