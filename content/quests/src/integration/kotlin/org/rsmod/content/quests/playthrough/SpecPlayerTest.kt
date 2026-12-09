@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.quests.framework.spec.QuestSpecs
@@ -74,7 +75,7 @@ class SpecPlayerTest {
     fun GameTestState.`a shop source is walked and bought`() {
         PlaythroughMode.lines.clear()
         runPlaythrough(
-            playthrough(IMP_CATCHER, ImpCatcher::class, GenericShopsScript::class) {
+            playthrough(IMP_CATCHER, ImpCatcher::class, GenericShopsScript::class, ShopScript::class) {
                 give("coins", 100)
                 buyFrom("generalassistant4", "bucket_empty", count = 2, at = CoordGrid(2958, 3388, 0))
                 expectCarrying("bucket_empty", 2)

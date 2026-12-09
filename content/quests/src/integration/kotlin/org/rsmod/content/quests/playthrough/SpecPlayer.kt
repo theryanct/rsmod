@@ -317,7 +317,14 @@ internal fun GameTestState.playSpec(spec: QuestSpec, quest: QuestDef, vararg scr
         PlaythroughMode.lines.clear()
         PlaythroughMode.snapshots.clear()
         try {
-            runPlaythrough(Playthrough(quest, scripts.toList(), built.steps))
+            // A walked shop source needs the shop scripts (Trade opens, Buy clicks buy).
+            val shops =
+                if (spec.itemSources.values.any { it.kind == "shop" && it.at != null }) {
+                    listOf(org.rsmod.content.generic.shops.GenericShopsScript::class, org.rsmod.api.shops.ShopScript::class)
+                } else {
+                    emptyList()
+                }
+            runPlaythrough(Playthrough(quest, (scripts.toList() + shops).distinct(), built.steps))
         } catch (t: Throwable) {
             failure = generateSequence(t) { it.cause }.joinToString("\n") { it.message.orEmpty() }
         } finally {
