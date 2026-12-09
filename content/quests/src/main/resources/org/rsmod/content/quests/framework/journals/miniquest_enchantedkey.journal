@@ -1,0 +1,18 @@
+# Hand-written (B2-24): the Wiki has no journal transcript or Quick guide for this miniquest; text from its page.
+before	<col=000080>Begin this mini-quest by getting your <col=800000>enchanted key</col>. If lost, it can be reclaimed from the <col=800000>silver merchant</col> in <col=800000>East Ardougne</col> for 500 coins.</col>
+before	
+before	<col=000080>Difficulty:</col>
+before	<col=800000>Intermediate</col>
+before	<col=000080>Length:</col>
+before	<col=800000>Medium</col>
+before	
+before	<col=000080>Requirements:</col>
+req	Making History
+step	1	1	Started
+line	<col=000080>I have an <col=800000>enchanted key</col>. If I feel it, it grows hotter or colder</col>
+line	<col=000080>the nearer I am to one of the treasures hidden around the land.</col>
+line	
+line	<col=000080>When it is <col=800000>burning hot</col>, I should dig with a <col=800000>spade</col>.</col>
+done	<str>I found the treasures with the enchanted key.</str>
+done	
+done	<col=ff0000>QUEST COMPLETE!</col>
