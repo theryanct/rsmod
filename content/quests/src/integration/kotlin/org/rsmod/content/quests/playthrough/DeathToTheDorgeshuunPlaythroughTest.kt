@@ -181,14 +181,15 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 hop(BY_GUARD_2, NEAR_GUARD_4)
                 idle(2)
                 // DIAG (step 205, strike 2): Zanik was sent to the cellar after guards 2/3 (a teleport seen, or a relog?).
-                server("dttd zanik diag") { error("DTTDDIAG at=${it.coords} uid=${it.uid} log: [${DttdTesting.diag}]") }
                 // Step 202 (CI 48241443779): Zanik offered her disguise menu, so the state or the place was off.
                 // Collect-all records which: still in the storeroom state, guards 2/3 still down (a catch resets
                 // them), and still by the east corridor.
                 expectState(DeathToTheDorgeshuun.STOREROOM)
                 expectVarbit("dttd_guard_2_dead", 1)
                 expectNear(NEAR_GUARD_4, 1)
-                talk("dttd_zanik_follower_ham", options = listOf("Wait here."))
+                // DIAG: talk with no pick (can't fail on the menu), then fail with what tourTick/zanikTour saw.
+                talk("dttd_zanik_follower_ham")
+                server("dttd zanik diag") { error("DTTDDIAG at=${it.coords} uid=${it.uid} log: [${DttdTesting.diag}]") }
                 standAt(LURE_4_A, teleport = true)
                 standAt(LURE_4_B, teleport = true, expectDialogue = true)
                 expectVarbit("dttd_guard_4_dead", 1)
