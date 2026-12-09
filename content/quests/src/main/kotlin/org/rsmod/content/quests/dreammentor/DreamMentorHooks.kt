@@ -6,6 +6,7 @@ package org.rsmod.content.quests.dreammentor
 //     Inspect (his status screen) and item-on-npc (feeding)
 
 import jakarta.inject.Inject
+import org.rsmod.annotations.InternalApi
 import jakarta.inject.Singleton
 import java.util.WeakHashMap
 import org.rsmod.api.player.dialogue.Dialogue
@@ -92,6 +93,7 @@ constructor(private val spawns: TempSpawns, private val objTypes: ObjTypeList, p
             predicate(COMBAT_85) { PlayerSkillXP.calculateCombatLevel(it) >= 85 }
         }
 
+    @OptIn(InternalApi::class)
     fun ScriptContext.bindScenes(quest: QuestDef) {
         this@DreamMentorHooks.quest = quest
         // Wiki Quick guide: "You cannot use Prayer. You cannot use emergency teleports - the only way to
@@ -569,6 +571,7 @@ constructor(private val spawns: TempSpawns, private val objTypes: ObjTypeList, p
         if (i == 0) fear.say("Graaaaarrr!") // the transcript's overhead line for The Inadequacy
     }
 
+    @OptIn(InternalApi::class)
     private fun fearKilled(player: Player, i: Int) {
         if (player.questState(quest) != POTION) return
         val ally = spawns.active(player, ALLY_KEY)
