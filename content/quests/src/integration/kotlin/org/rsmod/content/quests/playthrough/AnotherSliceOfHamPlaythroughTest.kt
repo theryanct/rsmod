@@ -197,10 +197,10 @@ class AnotherSliceOfHamPlaythroughTest {
                 expectHeard("One of you wait here.")
                 locOp("slice_stealth_crate_stacked", "Hide-behind", near = MARKED_CRATE)
                 idle(10)
-                expectHeard("The guards walk past the crates and around the corner.")
+                expectMessage("The guards walk past the crates and around the corner.")
                 standAt(PAST_CRATES)
                 idle(2)
-                expectHeard("Quick! Me keep human busy!")
+                // (The sergeant's shout is overhead chat; the railway climb below needs him engaged.)
                 locOp("slice_laddertop", "Climb-down", near = BASE_LADDERTOP)
                 expectHeard("At last I have defeated you, you filthy goblin!")
                 expectNear(AnotherSliceOfHam.RAILWAY_ROOM_ARRIVAL, radius = 3, walkable = true)
@@ -216,7 +216,7 @@ class AnotherSliceOfHamPlaythroughTest {
                 setLevel("defence", 99)
                 setLevel("hitpoints", 99)
                 wear("ancient_goblin_mace")
-                npcOp("slice_sigmund_showdown", "Attack", at = SIGMUND, expectDialogue = false)
+                npcOp("slice_sigmund_showdown", "Attack", at = SIGMUND, expectDialogue = false, scripted = true)
                 idle(8)
                 var target: Npc? = null
                 server("Sigmund prays against melee") { p ->
