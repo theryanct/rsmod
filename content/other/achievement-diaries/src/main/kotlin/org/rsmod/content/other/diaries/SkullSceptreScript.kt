@@ -137,6 +137,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.teleport(charges: Int): Boolean {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return false
         if (charges <= 0) {
             mes("Your sceptre has run out of charges.")
             return false

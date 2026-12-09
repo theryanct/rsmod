@@ -42,6 +42,7 @@ class ArdougneCloakScript @Inject constructor(private val objTypes: ObjTypeList)
     }
 
     private suspend fun ProtectedAccess.monastery() {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         if (wildernessLevel(player.coords) > MAX_WILDERNESS) {
             mes("You can't use this teleport after level $MAX_WILDERNESS Wilderness.")
             return

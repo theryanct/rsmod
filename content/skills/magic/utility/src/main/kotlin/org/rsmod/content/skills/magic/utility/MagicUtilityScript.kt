@@ -298,6 +298,7 @@ constructor(
         dest: CoordGrid,
         book: Spellbook? = Spellbook.Standard,
     ) {
+        if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
         val spell = cast(spellObj) ?: return
         when (book) {
             Spellbook.Ancients -> {
