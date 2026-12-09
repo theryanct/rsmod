@@ -4,11 +4,13 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.shops.GenericShopsScript
+import org.rsmod.content.quests.framework.spec.QuestSpec
 import org.rsmod.content.quests.framework.spec.QuestSpecs
 import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
@@ -24,6 +26,81 @@ class SpecPlayerTest {
         assertEquals(setOf("grant"), kinds, "${report.summary}\n${SpecPlayer.tsv(report).joinToString("\n")}")
         assertTrue(" reached=2 " in report.summary && " walked=2 " in report.summary, report.summary)
         assertTrue(" verdict=GAPS" in report.summary, report.summary)
+    }
+
+    /** M4 (a): [requirements] prereq quests + skills are staged as setup rows, before the start snapshot. */
+    @Test
+    fun `requirements are staged as setup`() {
+        val built = SpecPlayer.build(QuestSpecs.load("roving_elves"), registered = true)
+        val setup = built.rows.filter { it.kind == "setup" }.map { it.detail }
+        assertTrue(setup.any { it == "completeOtherQuest Regicide" }, setup.toString())
+        assertTrue(setup.any { it == "setLevel agility 56" }, setup.toString())
+        val firstSnapshot = built.steps.indexOfFirst { it is PlaythroughStep.Snapshot }
+        val firstLevel = built.steps.indexOfFirst { it is PlaythroughStep.SetLevel }
+        assertTrue(firstLevel in 0 until firstSnapshot, "setup before the start snapshot: ${built.steps.take(12).map { it.desc }}")
+        assertTrue(built.edgeSteps.all { it.first > firstSnapshot }, "edge ranges shifted past setup")
+    }
+
+    /** M4 (b) + (c): a pin is a TSV row and is set; a driver setting the quest's own state is a stand_in gap. */
+    @Test
+    fun `pins are rows and own-state writes are stand_in`() {
+        val text =
+            """
+            schema_version = 1
+            [quest]
+            key = "imp_pinned"
+            name = "Imp pinned"
+            wiki_page = "Imp Catcher"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [quest.hook_states]
+            "kotlin:cheat" = ["1 -> complete"]
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            when = ["state=0"]
+            section = "Talking to Wizard Mizgog"
+            [talk.options]
+            "Yes." = ["set_state:1"]
+            [specplayer.pins]
+            doricquest = { value = 1, reason = "proof: an unrelated quest's varp" }
+            """.trimIndent()
+        val spec = QuestSpecs.parseText("imp_pinned", text)
+        assertEquals(QuestSpec.Pin(1, "proof: an unrelated quest's varp"), spec.pins["doricquest"])
+        HookDrivers.register("imp_pinned", "cheat") { _ -> setVarp("imp", 2) }
+        try {
+            val built = SpecPlayer.build(spec, registered = true)
+            assertTrue(built.rows.any { it.kind == "pin" && it.detail.startsWith("doricquest=1: proof") }, built.rows.toString())
+            assertTrue(built.steps.any { it is PlaythroughStep.SetVarp && it.varp == "doricquest" && it.value == 1 })
+            assertTrue(built.rows.any { it.kind == "stand_in" && "imp is the quest's own state" in it.detail }, built.rows.toString())
+            assertFalse(SpecPlayer.report(built, failure = null, sha = "t", runnerSha = "t").full)
+        } finally {
+            HookDrivers.unregister("imp_pinned", "cheat")
+        }
+        val noReason = text.replace("reason = \"proof: an unrelated quest's varp\"", "reason = \"\"")
+        assertThrows<org.rsmod.content.quests.framework.spec.QuestSpecException> { QuestSpecs.parseText("imp_pinned", noReason) }
+        val own = text.replace("doricquest = {", "imp = {")
+        assertThrows<org.rsmod.content.quests.framework.spec.QuestSpecException> { QuestSpecs.parseText("imp_pinned", own) }
+    }
+
+    /** M4 (c): the static write-form scan resolves find() fields to var names. */
+    @Test
+    fun `the stand_in scan finds main writes`(@org.junit.jupiter.api.io.TempDir dir: java.io.File) {
+        val f = java.io.File(dir, "content/x/src/main/kotlin/X.kt")
+        f.parentFile.mkdirs()
+        f.writeText(
+            """
+            object V { val flag = find("x_flag"); val other = find("x_other"); val read = find("x_read") }
+            fun a() { vars[V.flag] = 1; player.setVarbit(V.other, 2); val n = vars[V.read]; if (vars[V.read] == 1) {} }
+            """.trimIndent()
+        )
+        val w = StandIns.scan(dir)
+        assertTrue("x_flag" in w && "x_other" in w, w.toString())
+        assertFalse("x_read" in w, w.toString())
+        assertTrue(StandIns.allowlisted("option_brightness"))
     }
 
     /** M3: a registered HookDriver plays a kotlin: edge for real (Imp Catcher's hand-in as the "scene"). */

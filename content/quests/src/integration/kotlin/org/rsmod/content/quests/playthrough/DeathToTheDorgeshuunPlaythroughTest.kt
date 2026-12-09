@@ -286,6 +286,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
                     assertEquals(20_000, it.statMap.getFineXP(stats.thieving) - thievingBefore)
                     assertEquals(20_000, it.statMap.getFineXP(stats.ranged) - rangedBefore)
                 }
+                // Mistag's and Kazgar's Watermill op show from Lost Tribe's post-DttD stage.
+                expectVarbit("lost_tribe_quest", 12)
                 // Rewards: Dorgesh-Kaan's door in the mines now opens.
                 locOp("cave_goblin_city_doorr", "Open", near = CITY_DOOR, radius = 2)
                 expectNear(CITY_ENTRANCE, 1)
@@ -293,6 +295,32 @@ class DeathToTheDorgeshuunPlaythroughTest {
                     TearsMinigameTesting.allBlue = false
                     DttdTesting.patrolAway = false
                 }
+            }
+        )
+
+    /**
+     * Wiki rewards gate: Dorgesh-Kaan's door and the water wheel tunnel (Mistag's Watermill) stay
+     * shut until the quest is done, then open. Before, Mistag shows his 2-op form (no Watermill:
+     * `lost_tribe_quest` 11); the quest's end moves Lost Tribe to 12 (the main playthrough checks that; set here).
+     */
+    @Test
+    fun GameTestState.`dorgesh-kaan door and the water wheel tunnel open only with the quest`() =
+        runPlaythrough(
+            playthrough(DTTD, DeathToTheDorgeshuun::class, OsfWorld::class, TempSpawnsScript::class, FollowersScript::class) {
+                completeOtherQuest(LOST_TRIBE)
+                // Before: both refuse, and the player stays put.
+                locOp("cave_goblin_city_doorr", "Open", near = CITY_DOOR, radius = 2, expectDialogue = false)
+                expectMessage("The door is locked.")
+                expectNear(CITY_DOOR, 3)
+                expectVarbit("lost_tribe_quest", 11)
+                // After: the door lets you into the city and Mistag shows the way to the tunnel.
+                forceState(DeathToTheDorgeshuun.COMPLETE)
+                setVarbit("lost_tribe_quest", 12)
+                npcOp("lost_tribe_mistag", "Watermill", at = MISTAG, expectDialogue = false)
+                expectNear(DeathToTheDorgeshuun.WATERMILL_TUNNEL, 2)
+                standAt(CITY_DOOR.translate(0, 1), teleport = true)
+                locOp("cave_goblin_city_doorr", "Open", near = CITY_DOOR, radius = 2, expectDialogue = false)
+                expectNear(CITY_ENTRANCE, 1)
             }
         )
 

@@ -128,9 +128,72 @@ internal object SpecPlayer {
         }
         if (path.isNotEmpty() && cutAt == null) builder.snapshot("end", rewardStats(spec), rewardObjs(spec))
         val steps = builder.steps.toList()
-        // The start snapshot goes first; edge step indices shift by one.
-        val start = PlaythroughBuilder().apply { snapshot("start", rewardStats(spec), rewardObjs(spec)) }.steps
-        return Built(spec, path, start + steps, edgeSteps.map { (it.first + 1)..(it.last + 1) }, rows, cutAt)
+        // Setup (the spec's [requirements]: prereq quests + skill levels, never the quest's own
+        // state), then the start snapshot, go first; edge step indices shift by their count.
+        val start = PlaythroughBuilder().apply {
+            stageRequirements(this, spec, rows)
+            stagePins(this, spec, rows)
+            snapshot("start", rewardStats(spec), rewardObjs(spec))
+        }.steps
+        standIns(spec, steps, rows)
+        val shift = start.size
+        return Built(spec, path, start + steps, edgeSteps.map { (it.first + shift)..(it.last + shift) }, rows, cutAt)
+    }
+
+    /** M4 (b): each `[specplayer] pins` var set before the run; every pin is a TSV `pin` row. */
+    private fun stagePins(builder: PlaythroughBuilder, spec: QuestSpec, rows: MutableList<Row>) {
+        for ((v, pin) in spec.pins) {
+            if (isVarbit(v)) builder.setVarbit(v, pin.value) else builder.setVarp(v, pin.value)
+            val writers = StandIns.writers[v].orEmpty()
+            rows += Row("pin", "-", "specplayer.pins", "$v=${pin.value}: ${pin.reason}" + if (writers.isEmpty()) " (no main code writes it)" else "")
+        }
+    }
+
+    /**
+     * M4 (c): a var the run's edge steps set (a HookDriver's setVarbit/setVarp) that main code
+     * writes is a `stand_in` gap unless pinned; the quest's own state always is.
+     */
+    private fun standIns(spec: QuestSpec, steps: List<PlaythroughStep>, rows: MutableList<Row>) {
+        for (step in steps) {
+            val v = (step as? PlaythroughStep.SetVarbit)?.varbit ?: (step as? PlaythroughStep.SetVarp)?.varp ?: continue
+            when {
+                v == spec.varp || v == spec.varbit -> rows += Row("stand_in", "-", "setVar", "$v is the quest's own state: set by the run, not played")
+                v in spec.pins -> Unit
+                StandIns.allowlisted(v) -> rows += Row("setup", "-", "setVar", "$v (non-quest setting)")
+                StandIns.writtenByMain(v) -> rows += Row("stand_in", "-", "setVar", "$v is written by ${StandIns.writers[v].orEmpty().take(3)}: play it, or pin it with a reason")
+                else -> rows += Row("setup", "-", "setVar", "$v (no main code writes it)")
+            }
+        }
+    }
+
+    private val varbitNames: Set<String> by lazy {
+        java.io.File(StandIns.repoRoot(), ".data/symbols/varbit.sym").takeIf { it.isFile }?.readLines()
+            ?.mapNotNull { it.split('\t').getOrNull(1)?.trim() }?.toSet().orEmpty()
+    }
+
+    private fun isVarbit(v: String): Boolean = v in varbitNames
+
+    /** M4 (a): the Wiki Quest details prereqs as allowed setup, each an info `setup` row. */
+    private fun stageRequirements(builder: PlaythroughBuilder, spec: QuestSpec, rows: MutableList<Row>) {
+        val req = spec.requirements
+        for (name in req.quests) {
+            val def = BuiltQuests.all.firstOrNull { it.name.equals(name, ignoreCase = true) }
+            if (def == null) {
+                rows += Row("setup", "-", "requirements", "required quest '$name' is not built: not staged (the gate may refuse the start)")
+                continue
+            }
+            builder.completeOtherQuest(def)
+            rows += Row("setup", "-", "requirements", "completeOtherQuest ${def.name}")
+        }
+        for (skill in req.skills) {
+            builder.setLevel(skill.stat, skill.level)
+            rows += Row("setup", "-", "requirements", "setLevel ${skill.stat} ${skill.level}")
+        }
+        if (req.combat > 0) {
+            for (stat in listOf("attack", "strength", "defence", "hitpoints")) builder.setLevel(stat, 99)
+            rows += Row("setup", "-", "requirements", "combat ${req.combat}: melee stats 99")
+        }
+        if (req.qp > 0) rows += Row("setup", "-", "requirements", "qp ${req.qp}: not staged (the prereq quests' points count)")
     }
 
     private fun rewardStats(spec: QuestSpec): List<String> = spec.rewards.xp.map { it.stat }.distinct()

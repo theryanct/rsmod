@@ -8,6 +8,8 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 internal object DtNpcs : NpcReferences() {
     /** Asgarnia Smith: the spawned base (multinpc on `dt2`) and the shown child. */
     val asgarnia = find("fourdiamonds_indiana")
+    /** The Bandit Camp's bandits (Talk-to). */
+    val bandit = find("fourdiamonds_sword_bandit_free")
     val asgarnia_vis = find("fourdiamonds_indiana_vis")
     /** Terry Balando (The Dig Site's expert; shared through QuestTalk). */
     val terry = find("archaeological_expert")
