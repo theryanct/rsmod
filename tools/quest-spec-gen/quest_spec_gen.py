@@ -61,7 +61,9 @@ HARNESS_TODO = "TODO(stream C): bind to devops' shared spec test harness once it
 
 STATS = ["attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic", "cooking",
          "woodcutting", "fletching", "fishing", "firemaking", "crafting", "smithing", "mining",
-         "herblore", "agility", "thieving", "slayer", "farming", "runecraft", "hunter", "construction"]
+         "herblore", "agility", "thieving", "slayer", "farming", "runecrafting", "hunter", "construction", "sailing"]
+# Wiki skill names -> stat.sym names.
+STAT_ALIAS = {"runecraft": "runecrafting", "range": "ranged", "hp": "hitpoints"}
 
 
 def norm(s):
@@ -421,7 +423,7 @@ def analyse(name, args, repo, flags):
     d["req_skills"] = []
     for line in req.splitlines():
         for m in re.finditer(r"\{\{SCP\|([A-Za-z]+)\|(\d+)([^}]*)\}\}", line):
-            stat = m.group(1).lower()
+            stat = STAT_ALIAS.get(m.group(1).lower(), m.group(1).lower())
             if stat in ("quest", "combat"):
                 continue
             boost = not re.search(r"not boostable|boostable\s*=\s*no|\{\{Boostable\|no", line + m.group(3), re.I)
@@ -539,7 +541,7 @@ def analyse(name, args, repo, flags):
         if not line.strip().startswith("*"):
             continue
         for m in re.finditer(r"\{\{SCP\|([A-Za-z]+)\|([\d,]+)", line):
-            stat = m.group(1).lower()
+            stat = STAT_ALIAS.get(m.group(1).lower(), m.group(1).lower())
             if stat in STATS:
                 amt = int(m.group(2).replace(",", ""))
                 rxp.append({"stat": stat, "amount": amt})
@@ -732,6 +734,8 @@ def emit_toml(d, flags):
     o.append(f"dialogue = {q(d['dialogue'])}")
     if d["qh"]:
         o.append(f"qh = {q(d['qh'])}")
+    if d.get("hooks"):
+        o.append(f"hooks = {arr(d['hooks'])}  # QuestSpecHooks names registered by world (bodies are theirs)")
     if d.get("list_row") and d["list_row"] != "quest_" + re.sub(r"[^a-z]", "", d["name"].lower()):
         o.append(f"list_row = {q(d['list_row'])}")
     o += ["", "[requirements]"]
@@ -841,6 +845,7 @@ def emit_anchor(d, pkg):
     var = d.get("var") or "TODO"
     kind = d.get("var_kind", "varp")
     scroll = d.get("scroll_obj") or "TODO"
+    hooks_doc = ("\n *\n * Hooks (QuestSpecHooks, registered by world; this anchor does not define them): " + ", ".join(d["hooks"]) + ".") if d.get("hooks") else ""
     ref_cls, ref_imp, ref_obj, field = (("VarBitReferences", "org.rsmod.api.type.refs.varbit.VarBitReferences", f"{p}VarBits", "varbit")
                                         if kind == "varbit" else
                                         ("VarpReferences", "org.rsmod.api.type.refs.varp.VarpReferences", f"{p}Varps", "varp"))
@@ -858,7 +863,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * {d['name']} (OSRS Wiki). Generated anchor (quest_spec_gen.py): the spec
  * content/quests/specs/{d['key']}.toml holds the talk, journal and rewards; this script holds the
- * QuestDef, the literal var/scroll refs and the bind. `{var}` {kind}: complete at {d.get('complete', '?')}.
+ * QuestDef, the literal var/scroll refs and the bind. `{var}` {kind}: complete at {d.get('complete', '?')}.{hooks_doc}
  */
 class {p} @Inject constructor(private val spec: QuestSpecRunner) : PluginScript() {{
     override fun ScriptContext.startup() {{
@@ -1017,10 +1022,12 @@ def main():
     ap.add_argument("--fetch-missing", action="store_true")
     ap.add_argument("--json")
     ap.add_argument("--stdout", action="store_true")
+    ap.add_argument("--hooks", help="comma list of QuestSpecHooks names world registered (e.g. ham_bush,swamp_sneak,sigmund)")
     args = ap.parse_args()
     repo = args.repo or (os.getcwd() if os.path.isdir("tools/quest-check") else os.path.join(HOME, "code", "rsmod"))
     raw = []
     d = analyse(args.quest, args, repo, raw)
+    d["hooks"] = [h.strip() for h in (args.hooks or "").split(",") if h.strip()]
     flags = list(OrderedDict.fromkeys(raw))
     toml = emit_toml(d, flags)
     flags = list(OrderedDict.fromkeys(flags))

@@ -311,6 +311,7 @@ def main():
     s.add_argument("quest")
     s.add_argument("--key")
     s.add_argument("--fetch-missing", action="store_true")
+    s.add_argument("--hooks", help="QuestSpecHooks names world registered, comma list")
     s.add_argument("--repo", default=DEFAULT_REPO)
     for c in ("round", "status"):
         sub.add_parser(c).add_argument("key")
@@ -327,6 +328,8 @@ def main():
             gen += ["--key", a.key]
         if a.fetch_missing:
             gen.append("--fetch-missing")
+        if a.hooks:
+            gen += ["--hooks", a.hooks]
         t0 = time.time()
         js = os.path.join(WORK, "_last.json")
         os.makedirs(WORK, exist_ok=True)
