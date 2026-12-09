@@ -14,7 +14,7 @@ quest_points = 2
 scroll_obj = "dream_lantern"
 dialogue = "dream_mentor"
 qh = "dreammentor"
-hooks = ["dream_inspect", "dream_spirit"]
+hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after"]
 
 [requirements]
 quests = ["Lunar Diplomacy", "The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village", "Jungle Potion", "Eadgar's Ruse", "Druidic Ritual", "Troll Stronghold", "Death Plateau"]  # Wiki Quest details
@@ -57,16 +57,57 @@ section = "Reaching the first spirit checkpoint"
 then = ["hook:dream_spirit"]
 
 [[talk.rules]]
-when = ["state>=14", "state<=16", "var:dream_spirit<100"]
+when = ["state=14"]
 section = "Checkpoint reached (2)"
 then = ["hook:dream_spirit"]
 
+# Stage 16, armament (hook:dream_gear): the transcript's "Talking to Cyrisus again" menu, or "Bringing
+# him gear in person" with the chest, his verdict naming only the wrong slots. "Gearing up" is the
+# transcript's (empty) heading over both.
 [[talk.rules]]
 when = ["state=16"]
-section = "Talking to Cyrisus again"
+section = "Gearing up"
+then = ["hook:dream_gear"]
+
+[[talk.rules]]
+when = ["state=18"]
+section = "Talking to Cyrisus again (2)"
 
 [talk.options]
 "Yes." = ["set_state:2"]
+
+# 'Bird's-Eye' Jack in the Lunar Isle bank (Quest Helper 2099,3921): his menu, then hook:dream_jack_after
+# hands over the chest and opens Cyrisus' bank (cache interface dream_armour), or opens the player's bank.
+[[talk]]
+npcs = ["dream_birds_eye_jack"]
+
+[[talk.rules]]
+when = ["state>=18"]
+section = "Talking to 'Birds-Eye' Jack (2)"
+then = ["hook:dream_jack_after"]
+
+[[talk.rules]]
+when = ["state=16", "not_flag:dream_banker_intro"]
+section = "Talking to 'Birds-Eye' Jack"
+then = ["hook:dream_jack_after"]
+
+[[talk.rules]]
+when = ["state=16", "owns:dream_chest"]
+section = "Reopening his bank with the chest in your inventory"
+then = ["hook:dream_jack_after"]
+
+[[talk.rules]]
+when = ["state=16"]
+section = "Getting a new chest after losing it"
+then = ["hook:dream_jack_after"]
+
+[talk.conditions]
+"If the player's inventory is full:" = "!inv_space"
+"If the chest is in the player's bank:" = "!carries:dream_chest"
+
+[talk.options]
+"Using the bank" = ["hook:dream_jack_bank"]
+"Cyrisus in the mine" = ["hook:dream_jack_cyrisus"]
 
 [rewards]
 lines = ["15,000 Hitpoints XP", "10,000 Magic XP", "Dreamy lamp", "Seal of Passage"]
