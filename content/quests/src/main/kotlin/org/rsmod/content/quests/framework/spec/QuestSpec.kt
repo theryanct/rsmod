@@ -37,9 +37,11 @@ public data class QuestSpec(
         val skills: List<Skill>,
         val qp: Int,
         val refuse: String?,
+        /** v4: minimum combat level (0 = none). */
+        val combat: Int = 0,
     ) {
         val isEmpty: Boolean
-            get() = quests.isEmpty() && skills.isEmpty() && qp == 0
+            get() = quests.isEmpty() && skills.isEmpty() && qp == 0 && combat == 0
     }
 
     public data class Skill(val stat: String, val level: Int, val boostable: Boolean)
@@ -61,10 +63,14 @@ public data class QuestSpec(
         val default: Boolean,
     )
 
-    /** A loc or npc op (by label) or an item used on it, outside Talk-to (v2). */
+    /**
+     * A loc or npc op (by label) or an item used on it, outside Talk-to (v2); v4: [obj], an item
+     * used on a held item (both orders).
+     */
     public data class Interact(
         val loc: String?,
         val npc: String?,
+        val obj: String? = null,
         val op: String?,
         val use: List<String>,
         val rules: List<TalkRule>,
@@ -109,7 +115,7 @@ public class QuestSpecException(message: String) : RuntimeException(message)
 
 public object QuestSpecs {
     /** v2 and v3 are additive over v1, so all load. */
-    public const val SCHEMA_VERSION: Int = 3
+    public const val SCHEMA_VERSION: Int = 4
     public const val MIN_SCHEMA_VERSION: Int = 1
     private const val DIR = "/org/rsmod/content/quests/specs"
 
@@ -145,7 +151,7 @@ public object QuestSpecs {
     private val BUILT_KEYS =
         mapOf(
             "quest" to setOf("key", "name", "wiki_page", "varp", "varbit", "complete", "quest_points", "scroll_obj", "dialogue", "qh", "list_row", "hooks"),
-            "requirements" to setOf("quests", "skills", "qp", "refuse"),
+            "requirements" to setOf("quests", "skills", "qp", "refuse", "combat"),
             "spawns" to setOf("key", "npc", "at", "lifetime", "attack"),
             "followers" to setOf("key", "npc", "when"),
             "drops" to setOf("npc", "obj", "count", "when"),
@@ -190,6 +196,7 @@ public object QuestSpecs {
                 skills = req.tables("skills").map { QuestSpec.Skill(it.str("stat"), it.int("level"), it["boostable"] as? Boolean ?: false) },
                 qp = (req["qp"] as? Number)?.toInt() ?: 0,
                 refuse = req["refuse"] as? String,
+                combat = (req["combat"] as? Number)?.toInt() ?: 0,
             )
         @Suppress("UNCHECKED_CAST")
         val items = data.table("items").mapValues { (_, v) -> (v as? List<Any?>).orEmpty().map { it.toString() } }
@@ -201,6 +208,7 @@ public object QuestSpecs {
                 QuestSpec.Interact(
                     loc = it["loc"] as? String,
                     npc = it["npc"] as? String,
+                    obj = it["obj"] as? String,
                     op = it["op"] as? String,
                     use = it.strings("use"),
                     rules = t.rules,
@@ -349,7 +357,8 @@ public object QuestSpecs {
         }
         for ((i, it) in spec.interacts.withIndex()) {
             val where = "interact[$i]"
-            if ((it.loc == null) == (it.npc == null)) errors += "$where: needs exactly one of loc / npc"
+            if (listOfNotNull(it.loc, it.npc, it.obj).size != 1) errors += "$where: needs exactly one of loc / npc / obj"
+            if (it.obj != null && it.op != null) errors += "$where: obj takes use, not op (held-item ops are not built yet)"
             if ((it.op == null) == it.use.isEmpty()) errors += "$where: needs exactly one of op / use"
             if (it.npc != null && it.op.equals("Talk-to", ignoreCase = true)) errors += "$where: Talk-to belongs in [[talk]]"
             rules(it.rules, where, sectionOptional = true)

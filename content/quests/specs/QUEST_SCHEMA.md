@@ -1,6 +1,6 @@
 # Quest spec format
 
-**schema_version = 3.** Every spec starts with `schema_version = 3` (v1/v2 specs still load:
+**schema_version = 4.** Every spec starts with `schema_version = 4` (v1-v3 specs still load:
 each version only adds). The loader rejects other versions. Stream A (world) owns this file: changes are versioned here (see Changelog) and
 announced to the manager.
 
@@ -26,7 +26,7 @@ skills, qp, refuse), `[items]`, `[[journal]]`, `[[talk]]` (rules incl. `start`,
 conditions/options/visible/use_items/authored, `default`), `[[interact]]`, `[[spawns]]` (key, npc, at,
 lifetime, attack), `[[followers]]` (key, npc, when), `[[drops]]` (npc, obj, count, when),
 `[rewards]` (lines, xp, items), `[test]` (read by the playthrough generator only). Predicates: all
-but `wears`, `owns`. Actions: all. **Not built yet:** `requirements.combat`, `rewards.keep` /
+but `wears`, `owns`. Actions: all. **Not built yet:** `rewards.keep` /
 `unlocks`, `[[passages]]`, `[[hand_ins]]`, `[[diary]]` (use the `diary:` action), `spawns.when` /
 `despawn_when`, `followers.max_jump` / `lost_section`, `drops.once`. The rest of this document is the agreed
 contract; each part is switched on as a quest needs it, with a changelog line here.
@@ -98,7 +98,7 @@ Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
 ## `[requirements]`
 
 `quests = ["<key or Wiki name>", ...]`, `skills = [{ stat = "attack", level = 15, boostable = false }]`,
-`combat = <n>`, `qp = <n>`. Checked before the start rule runs; the start rule shows the Wiki's
+`combat = <n>` (combat level, v4), `qp = <n>`. Checked before the start rule runs; the start rule shows the Wiki's
 refusal section when they fail (`refuse = "<section>"` on `[requirements]`).
 
 ## `[items]`
@@ -147,6 +147,10 @@ action rules: dig, search, untie) and `authored` needs an npc. E.g. the ASH dig 
 `{ loc = "...", use = ["trowel"] }` with rules `{ when = ["state=2", "!carries:artefact"],
 then = ["give:artefact", "mes:..."] }`.
 
+v4: `obj = "<held obj>"` with `use = [<objs or one [items] set>]` is an item used on a held item,
+in either order (Dig Site's held item-on-item step). `obj` takes `use` only; ops on held items
+are not built yet. A combination another plugin already binds fails the boot (fail closed).
+
 ## `[[spawns]]`, `[[followers]]`, `[[passages]]`, `[[drops]]`, `[[hand_ins]]`, `[[diary]]`
 
 - `spawns`: `{ key, npc, at = [x,z,level], when = [...], despawn_when = [...] }` (TempSpawns, per player).
@@ -188,3 +192,6 @@ so give the real one).
 - 3 (2026-12-08): additive. Shared npcs: `[[talk]]` binds Talk-to through QuestTalk.register
   (wanted while a rule applies) and use_items through HandIns.useOnTalk, so specs share npcs with
   other quests (Ur-tag); `[[talk]] default = true` (QuestTalk.default); `[quest] list_row` built.
+- 4 (2026-12-09): additive. `[requirements] combat = <n>` (combat level, checked with the other
+  requirements; Dream Mentor 85). `[[interact]] obj = "<held obj>"` + `use`: item on held item,
+  either order (Dig Site); exactly one of loc / npc / obj per interact.

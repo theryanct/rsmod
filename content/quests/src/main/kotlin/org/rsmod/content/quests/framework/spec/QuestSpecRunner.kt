@@ -8,6 +8,7 @@ import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -179,6 +180,16 @@ constructor(
                     throw QuestSpecException("$key: loc '${i.loc}' has no '${i.op}' op")
                 }
                 for (o in useObjs) onOpLocU(loc, o) { runRules(bound, rules, null) }
+            } else if (i.obj != null) {
+                // v4: an item used on a held item, in either order (the engine binds both).
+                val held = obj(i.obj)
+                for (o in useObjs) {
+                    try {
+                        onOpHeldU(held, o) { runRules(bound, rules, null) }
+                    } catch (e: IllegalStateException) {
+                        throw QuestSpecException("$key: '${i.obj}' + '${o.internalName}' is already bound elsewhere (${e.message})")
+                    }
+                }
             } else {
                 val npc = npc(checkNotNull(i.npc))
                 if (i.op != null && !onNpcOpLabel(npcTypes, npc, i.op) { runRules(bound, rules, it) }) {
@@ -242,6 +253,7 @@ constructor(
             val level = if (s.boostable) player.stat(stat) else player.statBase(stat)
             if (level < s.level) return false
         }
+        if (player.combatLevel < req.combat) return false
         return player.questPoints >= req.qp
     }
 

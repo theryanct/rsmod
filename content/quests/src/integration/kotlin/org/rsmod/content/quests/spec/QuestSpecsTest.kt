@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.spec
 
 import java.io.File
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -79,6 +80,43 @@ class QuestSpecsTest {
         val error = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", spec) }
         assertTrue("moon_is_full" in error.message.orEmpty()) { error.message.orEmpty() }
     }
+
+    @Test
+    fun `v4 reads requirements combat and item-on-item interacts`() {
+        val spec = QuestSpecs.parseText("x", v4Spec("""obj = "spade"
+            use = ["bucket_empty"]"""))
+        assertEquals(85, spec.requirements.combat)
+        assertEquals("spade", spec.interacts.single().obj)
+        val withOp = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", v4Spec("""obj = "spade"
+            op = "Dig"""")) }
+        assertTrue("obj takes use" in withOp.message.orEmpty()) { withOp.message.orEmpty() }
+        val twoTargets = assertThrows<QuestSpecException> { QuestSpecs.parseText("x", v4Spec("""obj = "spade"
+            loc = "fountain"
+            use = ["bucket_empty"]""")) }
+        assertTrue("exactly one of loc / npc / obj" in twoTargets.message.orEmpty()) { twoTargets.message.orEmpty() }
+    }
+
+    private fun v4Spec(interact: String): String =
+        """
+        schema_version = 4
+        [quest]
+        key = "x"
+        name = "X"
+        wiki_page = "X"
+        varp = "imp"
+        complete = 2
+        quest_points = 1
+        scroll_obj = "amulet_of_accuracy"
+        dialogue = "imp_catcher"
+        [requirements]
+        combat = 85
+        [[interact]]
+        $interact
+        [[interact.rules]]
+        when = ["not_started"]
+        start = true
+        then = ["mes:Authored test line."]
+        """.trimIndent()
 
     private fun specsDir(): File =
         listOf(File("specs"), File("content/quests/specs")).firstOrNull { it.isDirectory } ?: File("specs")
