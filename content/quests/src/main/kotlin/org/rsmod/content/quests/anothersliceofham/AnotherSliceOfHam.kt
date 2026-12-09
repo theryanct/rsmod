@@ -52,6 +52,7 @@ import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Another Slice of H.A.M. (OSRS Wiki quick guide + transcript; Quest Helper's `slice_quest` stages).
@@ -79,10 +80,22 @@ constructor(
     private val xpMods: XpModifiers,
     private val followers: Followers,
     private val spawns: TempSpawns,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     /** Snipers killed in the H.A.M. ambush, per player (owner key), until the stage moves on. */
     // transient: logout despawns the snipers; the next login at stage 6 respawns both (a relog redoes the fight).
     private val snipersKilled = ConcurrentHashMap<Long, MutableSet<String>>()
+
+    /** The H.A.M. base sneak, per player (owner key): the guards passed, the end guard engaged. */
+    // transient: a relog in the base respawns the sergeants and the end guard, and the sneak starts over.
+    private val sneak = ConcurrentHashMap<Long, Sneak>()
+
+    private class Sneak {
+        @Volatile var passed = false
+        @Volatile var engaged = false
+        /** Sergeants following you (2, 1 or 0): "Both of you follow me" / "One of you wait here" / ... */
+        @Volatile var following = 2
+    }
 
     private val dialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "ham") }
 
@@ -98,6 +111,10 @@ constructor(
             "General Bentnoze" to AsohNpcs.bentnoze,
             "Grubfoot" to AsohNpcs.grubfoot,
             "Sigmund" to AsohNpcs.sigmund_village,
+            "Sergeant Mossfists" to AsohNpcs.mossfists,
+            "Sergeant Slimetoes" to AsohNpcs.slimetoes,
+            "Sergeant Mossfists/Slimetoes" to AsohNpcs.mossfists,
+            "Guard" to AsohNpcs.ham_guard,
         )
     }
 
@@ -162,8 +179,24 @@ constructor(
         onPlayerQueue(AsohQueues.snipers_dead) { snipersDead() }
         onPlayerTimer(AsohTimers.ambush) { ambushTick() }
         onPlayerLogin {
-            if (player.questState(ANOTHER_SLICE_OF_HAM) == HAM_FIGHT && inAmbush(player.coords)) startAmbush(player)
+            val state = player.questState(ANOTHER_SLICE_OF_HAM)
+            if (state == HAM_FIGHT && inAmbush(player.coords)) startAmbush(player)
+            if (state == BASE && inBase(player.coords)) enterBase(player)
         }
+
+        // Chapter 4: the sergeants, the swamp ladder and the sneak through the H.A.M. base.
+        with(QuestTalk) {
+            // The swamp and cave sergeants are multinpcs of the base ones: one handler, by where you are.
+            for (sergeant in AsohNpcs.swamp_sergeants + AsohNpcs.cave_sergeants + AsohNpcs.base_sergeants) {
+                register(npcTypes, sergeant, ANOTHER_SLICE_OF_HAM, wants = { state in SERGEANTS..BASE }) { talkSergeant(it) }
+            }
+        }
+        onLocOpLabel(locTypes, AsohLocs.swamp_ladder, "Climb-down") { climbIntoBase() }
+        onLocOpLabel(locTypes, AsohLocs.base_exit_ladder, "Climb-up") { leaveBase(SWAMP_LADDER_FOOT) }
+        onLocOpLabel(locTypes, AsohLocs.stealth_crate, "Hide-behind") { hideBehindCrate() }
+        onLocOpLabel(locTypes, AsohLocs.base_laddertop, "Climb-down") { climbToRailway() }
+        onLocOpLabel(locTypes, AsohLocs.railway_ladder, "Climb-up") { telejumpNear(BASE_LADDER_FOOT) }
+        onPlayerTimer(AsohTimers.base) { baseTick() }
 
         for (artefact in ARTEFACTS) {
             onOpLocU(artefact.hotspot, AsohObjs.trowel) { dig(artefact) }
@@ -569,6 +602,157 @@ constructor(
         if (state == GENERALS_AGAIN) setState(SERGEANTS)
     }
 
+    /*
+     * The H.A.M. base (Quest Helper's base 2393-2414,5525-5560): a scripted set path, not patrol AI
+     * (Ryan's rule for stealth rooms). Hide behind the marked crate (2408,5538) and the guards go
+     * by; step out in front of the end guard (2412,5537) and a following sergeant takes him on; then
+     * the ladder down (2413,5526). Out past the crates before hiding, or to the end guard with no
+     * sergeant, and you are caught. Patrolling guards: not built (ENABLE_PATROL stays off).
+     */
+
+    private suspend fun ProtectedAccess.talkSergeant(npc: Npc) {
+        val c = player.coords
+        when {
+            inBase(c) -> talkBaseSergeant(npc)
+            c.z >= UNDERGROUND_Z ->
+                runQuestSection(npc, dialogue, "Talking to the Sergeants in the Lumbridge Swamp Caves", speakers = sergeantVoice(npc))
+            else -> talkSwampSergeant(npc)
+        }
+    }
+
+    private suspend fun ProtectedAccess.talkSwampSergeant(npc: Npc) {
+        if (state == SERGEANTS) {
+            runQuestSection(npc, dialogue, "Talking to the Sergeants in the Lumbridge Swamp", speakers = speakers)
+            setState(BASE)
+        } else {
+            runQuestSection(npc, dialogue, "Talking to the Sergeants on the surface again", speakers = sergeantVoice(npc))
+        }
+    }
+
+    /** "Sergeant Mossfists/Slimetoes": whichever one you talk to. */
+    private fun sergeantVoice(npc: Npc): Map<String, NpcType> =
+        speakers + ("Sergeant Mossfists/Slimetoes" to npc.type)
+
+    private fun inBase(coords: CoordGrid): Boolean =
+        coords.level == 0 && coords.x in BASE_X && coords.z in BASE_Z
+
+    private suspend fun ProtectedAccess.climbIntoBase() {
+        if (state < BASE) {
+            // Authored (not Wiki): the ladder leads into the H.A.M. base before the sergeants come.
+            mes("You should talk to the goblin sergeants first.")
+            return
+        }
+        telejumpNear(BASE_ARRIVAL)
+        if (state == BASE) {
+            enterBase(player)
+            runQuestSection(null, dialogue, "The under-underground", speakers = speakers)
+        }
+    }
+
+    /** The sergeants beside you and the guard at the end of the corridor; the sneak starts over. */
+    private fun enterBase(player: Player) {
+        sneak[player.ownerKey] = Sneak()
+        spawns.spawn(player, MOSSFISTS_KEY, AsohNpcs.mossfists, MOSSFISTS_AT, BASE_LIFETIME)
+        spawns.spawn(player, SLIMETOES_KEY, AsohNpcs.slimetoes, SLIMETOES_AT, BASE_LIFETIME)
+        spawns.spawn(player, END_GUARD_KEY, AsohNpcs.ham_guard, END_GUARD_AT, BASE_LIFETIME)
+        player.timer(AsohTimers.base, 1)
+    }
+
+    private fun ProtectedAccess.leaveBase(to: CoordGrid) {
+        clearBase(player)
+        telejumpNear(to)
+    }
+
+    private fun clearBase(player: Player) {
+        sneak.remove(player.ownerKey)
+        for (key in listOf(MOSSFISTS_KEY, SLIMETOES_KEY, END_GUARD_KEY)) spawns.despawn(player, key)
+    }
+
+    private suspend fun ProtectedAccess.talkBaseSergeant(npc: Npc) {
+        val sneak = sneak[player.ownerKey]
+        val voice = sergeantVoice(npc)
+        when {
+            sneak == null -> runQuestSection(npc, dialogue, "With both sergeants", speakers = voice)
+            sneak.engaged ->
+                runQuestSection(npc, dialogue, "Talking to either of the sergeants while they are fighting the guards", speakers = voice)
+            sneak.following == 1 -> {
+                val hooks =
+                    SimpleQuestHooks(
+                        options = mapOf("Wait here" to { sneak.following = 0 }, "Follow me" to { sneak.following = 2 })
+                    )
+                runQuestSection(npc, dialogue, "With one sergeant", hooks, voice)
+            }
+            else -> {
+                val hooks =
+                    SimpleQuestHooks(
+                        options =
+                            mapOf(
+                                "Both of you follow me" to { sneak.following = 2 },
+                                "One of you wait here" to { sneak.following = 1 },
+                                "Both of you wait here" to { sneak.following = 0 },
+                            )
+                    )
+                runQuestSection(npc, dialogue, "With both sergeants", hooks, voice)
+            }
+        }
+    }
+
+    private suspend fun ProtectedAccess.hideBehindCrate() {
+        val sneak = sneak[player.ownerKey] ?: return
+        if (state != BASE || sneak.passed) return
+        VarPlayerIntMapSetter.set(player, AsohVarbits.hiding, 1)
+        delay(HIDE_TICKS)
+        VarPlayerIntMapSetter.set(player, AsohVarbits.hiding, 0)
+        sneak.passed = true
+        // Authored (not Wiki): the patrol going by while you hide.
+        mes("The guards walk past the crates and around the corner.")
+    }
+
+    /** Each tick in the base: the open corridor past the crates and the end guard (authored areas). */
+    private suspend fun ProtectedAccess.baseTick() {
+        if (state != BASE || !inBase(player.coords)) return
+        timer(AsohTimers.base, 1)
+        val sneak = sneak[player.ownerKey] ?: return
+        val c = player.coords
+        if (sneak.engaged || c.x !in END_X || c.z !in END_Z) return
+        when {
+            !sneak.passed -> caught("If the guards spot the player")
+            sneak.following == 0 -> caught("If the guard at the end spots the player")
+            else -> engageEndGuard(sneak)
+        }
+    }
+
+    private suspend fun ProtectedAccess.caught(section: String) {
+        runQuestSection(null, dialogue, section, speakers = speakers)
+        leaveBase(SWAMP_LADDER_FOOT)
+    }
+
+    /** A following sergeant runs at the end guard: their shouts, and the way to the ladder is open. */
+    private fun ProtectedAccess.engageEndGuard(sneak: Sneak) {
+        sneak.engaged = true
+        val guard = spawns.active(player, END_GUARD_KEY)
+        val sergeant = spawns.active(player, MOSSFISTS_KEY) ?: spawns.active(player, SLIMETOES_KEY)
+        guard?.say("Goblin!")
+        if (guard != null && sergeant != null) {
+            sergeant.telejump(collision, guard.coords.translate(1, 0, 0))
+            sergeant.say("Quick! Me keep human busy!")
+        }
+    }
+
+    private suspend fun ProtectedAccess.climbToRailway() {
+        val sneak = sneak[player.ownerKey]
+        when {
+            state > BASE -> telejumpNear(RAILWAY_ROOM_ARRIVAL)
+            state == BASE && sneak?.engaged == true -> {
+                clearBase(player)
+                telejumpNear(RAILWAY_ROOM_ARRIVAL)
+                runQuestSection(null, dialogue, "Climbing down to the railway", speakers = withZanik())
+            }
+            state == BASE -> caught("If the guard at the end spots the player")
+            else -> mes("Nothing interesting happens.")
+        }
+    }
+
     /**
      * The journal's quick-guide step (1-based) for each stage; the dig's by where you are and what
      * you carry: to the railway (2), Tegdak (4), digging (5), cleaning (6), handing in (7).
@@ -639,6 +823,32 @@ constructor(
         private val GOBLIN_VILLAGE_Z = 3490..3520
 
         public const val MACE_PRICE: Int = 1000
+        /** The Lumbridge Swamp Caves lie at z 9536+ (the surface below 4000). */
+        private const val UNDERGROUND_Z = 9000
+        private const val MOSSFISTS_KEY = "asoh_mossfists"
+        private const val SLIMETOES_KEY = "asoh_slimetoes"
+        private const val END_GUARD_KEY = "asoh_end_guard"
+        private const val BASE_LIFETIME = 3000
+        /** Authored: how long the patrol takes to go by the crates. */
+        private const val HIDE_TICKS = 8
+        /** Quest Helper's base zone. */
+        private val BASE_X = 2393..2414
+        private val BASE_Z = 5525..5560
+        /** Below the slice_ladder (2397,5557) you climb down to; the sergeants beside you (authored). */
+        public val BASE_ARRIVAL: CoordGrid = CoordGrid(2397, 5556, 0)
+        private val MOSSFISTS_AT = CoordGrid(2398, 5555, 0)
+        private val SLIMETOES_AT = CoordGrid(2396, 5555, 0)
+        /** Authored: the end guard below Quest Helper's lure tile (2412,5537). */
+        private val END_GUARD_AT = CoordGrid(2412, 5533, 0)
+        /** Authored: the corridor east of the marked crate (2408,5538), in the end guard's sight. */
+        private val END_X = 2410..2414
+        private val END_Z = 5527..5540
+        /** Beside the H.A.M. ladder in the Lumbridge Swamp Caves (slice_ladder_swamp 3171,9568). */
+        public val SWAMP_LADDER_FOOT: CoordGrid = CoordGrid(3171, 9567, 0)
+        /** Beside the base's ladder down (slice_laddertop 2413,5526). */
+        public val BASE_LADDER_FOOT: CoordGrid = CoordGrid(2413, 5527, 0)
+        /** Below the railway room's ladder (slice_ladder_train 2544,5509): Quest Helper's final room. */
+        public val RAILWAY_ROOM_ARRIVAL: CoordGrid = CoordGrid(2544, 5510, 0)
         private const val ARCHER_KEY = "asoh_archer"
         private const val MAGE_KEY = "asoh_mage"
         private const val AMBUSH_LIFETIME = 1000
@@ -721,6 +931,12 @@ internal object AsohNpcs : NpcReferences() {
     val sigmund_village = find("slice_sigmund_village")
     val ham_archer = find("slice_ham_archer")
     val ham_mage = find("slice_ham_mage")
+    val ham_guard = find("slice_ham_guard")
+    val mossfists = find("slice_sergeant_mossfists")
+    val slimetoes = find("slice_sergeant_slimetoes")
+    val base_sergeants = listOf(mossfists, slimetoes)
+    val swamp_sergeants = listOf(find("slice_sergeant_mossfists_swamp"), find("slice_sergeant_slimetoes_swamp"))
+    val cave_sergeants = listOf(find("slice_sergeant_mossfists_cave"), find("slice_sergeant_slimetoes_cave"))
     val red_goblin = find("goblin_red_soldier_2")
     val green_goblin = find("goblin_green_soldier_2")
     /**
@@ -748,6 +964,11 @@ internal object AsohLocs : LocReferences() {
     val specimen_table = find("slice_table_01")
     val tower_ladder_bottom = find("slice_goblin_ladder_bottom")
     val tower_ladder_top = find("slice_goblin_ladder_top")
+    val swamp_ladder = find("slice_ladder_laddertop_swamp")
+    val base_exit_ladder = find("slice_ladder")
+    val stealth_crate = find("slice_stealth_crate_stacked")
+    val base_laddertop = find("slice_laddertop")
+    val railway_ladder = find("slice_ladder_train")
     val hotspot_1 = find("slice_artifact_hotspot_01")
     val hotspot_2 = find("slice_artifact_hotspot_02")
     val hotspot_3 = find("slice_artifact_hotspot_03")
@@ -785,6 +1006,7 @@ internal object AsohVarbits : VarBitReferences() {
     val artifact_6 = find("slice_artifact_6")
     val zanik_at_dig = find("slice_zanik_at_dig")
     val received_mace = find("slice_received_mace")
+    val hiding = find("slice_hiding")
 }
 
 internal object AsohQueues : QueueReferences() {
@@ -793,4 +1015,5 @@ internal object AsohQueues : QueueReferences() {
 
 internal object AsohTimers : TimerReferences() {
     val ambush = find("asoh_ambush")
+    val base = find("asoh_base")
 }

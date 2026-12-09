@@ -27,7 +27,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class AnotherSliceOfHamPlaythroughTest {
     @Test
-    fun GameTestState.`another slice of ham start to the sergeants`() =
+    fun GameTestState.`another slice of ham start to the railway room`() =
         runPlaythrough(
             playthrough(
                 ANOTHER_SLICE_OF_HAM,
@@ -149,6 +149,37 @@ class AnotherSliceOfHamPlaythroughTest {
                 expectCarrying("ancient_goblin_mace")
                 expectNotCarrying("coins")
                 expectState(AnotherSliceOfHam.SERGEANTS)
+
+                // Chapter 4, 8 -> 9: the sergeants in the swamp, then the new ladder in the caves.
+                talk("slice_sergeant_slimetoes_swamp", at = SWAMP_SERGEANT)
+                expectHeard("Generals say we help you rescue Chosen Commander.")
+                expectState(AnotherSliceOfHam.BASE)
+                locOp("goblin_cave_entrance", "Climb-down", near = DARK_HOLE)
+                talk("slice_sergeant_mossfists_cave", at = CAVE_SERGEANT)
+                expectHeard("Look, there new hole with ladder just next to climby-out rope.")
+                locOp("slice_ladder_laddertop_swamp", "Climb-down", near = SWAMP_LADDER)
+                expectHeard("Oh no! Goblins!")
+                expectNear(AnotherSliceOfHam.BASE_ARRIVAL, radius = 3, walkable = true)
+
+                // Out past the crates before the guards go by: caught and thrown out.
+                standAt(PAST_CRATES, expectDialogue = true)
+                expectHeard("You are caught and thrown out of the tunnel.")
+                expectNear(AnotherSliceOfHam.SWAMP_LADDER_FOOT, radius = 3, walkable = true)
+
+                // Again: hide behind the marked crate, then out in front of the end guard.
+                locOp("slice_ladder_laddertop_swamp", "Climb-down", near = SWAMP_LADDER)
+                talk("slice_sergeant_mossfists", scripted = true, options = listOf("One of you wait here"))
+                expectHeard("One of you wait here.")
+                locOp("slice_stealth_crate_stacked", "Hide-behind", near = MARKED_CRATE)
+                idle(10)
+                expectHeard("The guards walk past the crates and around the corner.")
+                standAt(PAST_CRATES)
+                idle(2)
+                expectHeard("Quick! Me keep human busy!")
+                locOp("slice_laddertop", "Climb-down", near = BASE_LADDERTOP)
+                expectHeard("At last I have defeated you, you filthy goblin!")
+                expectNear(AnotherSliceOfHam.RAILWAY_ROOM_ARRIVAL, radius = 3, walkable = true)
+                expectState(AnotherSliceOfHam.BASE)
             }
         )
 
@@ -204,6 +235,14 @@ class AnotherSliceOfHamPlaythroughTest {
         val RED_GOBLIN = CoordGrid(2954, 3500, 0)
         val WARTFACE = CoordGrid(2958, 3512, 0)
         val TOWER_LADDER = CoordGrid(2442, 5417, 0)
+        val SWAMP_SERGEANT = CoordGrid(3171, 3170, 0)
+        val DARK_HOLE = CoordGrid(3169, 3172, 0)
+        val CAVE_SERGEANT = CoordGrid(3170, 9566, 0)
+        val SWAMP_LADDER = CoordGrid(3171, 9568, 0)
+        val MARKED_CRATE = CoordGrid(2408, 5538, 0)
+        /** Quest Helper's lure tile, in front of the end guard. */
+        val PAST_CRATES = CoordGrid(2412, 5537, 0)
+        val BASE_LADDERTOP = CoordGrid(2413, 5526, 0)
         /** The goblin scribe, west of Ur-tag (middle level). */
         val SCRIBE = CoordGrid(2713, 5369, 1)
         /** Oldak, north-west of the lower level. */

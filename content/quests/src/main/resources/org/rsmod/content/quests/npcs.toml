@@ -3338,3 +3338,13 @@ coords = '0_39_86_16_60'
 [[spawn]]
 npc = 'slice_zanik_archaeology'
 coords = '0_39_86_16_58'
+
+# Another Slice of H.A.M.: the sergeants beside the new ladder in the Lumbridge Swamp Caves
+# (visible at stage 9; authored tiles by slice_ladder_swamp 3171,9568).
+[[spawn]]
+npc = 'slice_sergeant_mossfists_cave'
+coords = '0_49_149_34_30'
+
+[[spawn]]
+npc = 'slice_sergeant_slimetoes_cave'
+coords = '0_49_149_37_30'
