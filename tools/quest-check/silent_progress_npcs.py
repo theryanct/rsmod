@@ -842,6 +842,20 @@ def main():
         pkgs.append(Pkg(pkg, files))
     # npcs that have a QuestTalk.default anywhere (by internal name or expression)
     defaulted, others = set(), {}
+    # The shared npc talk (content/quests/.../npcs) isn't a quest, but its defaults count (the
+    # Wise Old Man's Draynor conversation answers when no quest wants him).
+    shared = {}
+    for dp, _, fs in os.walk(os.path.join(KT, "npcs")):
+        for f in sorted(fs):
+            if f.endswith(".kt"):
+                p = os.path.join(dp, f)
+                t = read(p)
+                shared[p] = (t, strip_code(t))
+    if shared:
+        sp = Pkg("npcs", shared)
+        for h in handlers(sp):
+            if h[0] == "default":
+                defaulted.add(npc_name(sp, h[1]))
     for p in pkgs:
         for h in handlers(p):
             n = npc_name(p, h[1])

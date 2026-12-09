@@ -8522,6 +8522,9 @@ examine = 'Leader of the White Knights.'
 [[config]]
 npc = 'chickenquest_evil_chicken'
 examine = 'A fowl beast.'
+attack_anim = 2299
+defend_anim = 2298
+death_anim = 2301
 
 [[config]]
 npc = 'chickenquest_baby_black_dragon'
