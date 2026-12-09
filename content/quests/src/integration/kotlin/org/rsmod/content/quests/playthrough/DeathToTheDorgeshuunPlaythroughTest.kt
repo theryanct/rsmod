@@ -162,7 +162,8 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // The first guard spots you on the way in (his warning, three tiles off the ladder).
                 locOp("dttd_ham_trapdoor_open", "Climb-down", near = HAM_STORE_TRAPDOOR) // the guard speaks once you step off (next step)
                 standAt(BEHIND_GUARD_1, teleport = true)
-                talk("dttd_ham_guard_1", at = GUARD_1)
+                // From the west tile: the game wants you past him (x < his), and a plain approach paths to his south side (diag run 48229094069).
+                talk("dttd_ham_guard_1", at = GUARD_1, from = BEHIND_GUARD_1)
                 expectVarbit("dttd_guard_1_dead", 1)
                 locOp("dttd_cave_walls_cracked", "Squeeze-through", near = CRACK_SOUTH, radius = 1)
                 expectNear(CRACK_SOUTH, 0)
