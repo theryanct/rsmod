@@ -159,6 +159,20 @@ class FairytaleIIPlaythroughTest {
             }
         )
 
+    /** B2-12: the certificate shown to a Zanaris cow and a sheep plays their Wiki lines. */
+    @Test
+    fun GameTestState.`fairytale ii certificate on a zanaris cow and sheep`() =
+        runPlaythrough(
+            playthrough(FAIRYTALE_II, FairytaleII::class) {
+                forceState(30)
+                give("fairytale2_nuffs_certificate")
+                useOnNpc("fairytale2_nuffs_certificate", "fairy_cow")
+                expectHeard("Can't the human take a hint?")
+                useOnNpc("fairytale2_nuffs_certificate", "sheepunsheered", at = CoordGrid(2410, 4456, 0))
+                expectHeard("The human found some symbols")
+            }
+        )
+
     /** Rings opened on Fairytale I before Fairytale II was built: such accounts keep them. */
     @Test
     fun GameTestState.`an account with fairytale i done keeps the rings after login`() {
