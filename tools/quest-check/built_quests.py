@@ -10,7 +10,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MAIN = ROOT / "content/quests/src/main/kotlin/org/rsmod/content/quests"
 LIST = MAIN / "framework/QuestList.kt"
-DECL = re.compile(r"\bval\s+([A-Z][A-Z0-9_]*)\s*:\s*QuestDef\s*=")
+# Typed (`val X: QuestDef = ...`) and untyped (`val X =` then `QuestDef(` on the next line) declarations.
+DECL = re.compile(r"\bval\s+([A-Z][A-Z0-9_]*)\s*(?::\s*QuestDef\s*=|=\s*(?:\w+\.)?QuestDef\s*\()")
+# Deliberately unlisted QuestDefs (constant names). Spirit of Adventure (unlisted by design) has no
+# QuestDef, so nothing is needed here today; PlaythroughRunner keeps the matching name list (T-PT1).
+EXEMPT: set = set()
 
 
 def main() -> int:
@@ -20,7 +24,7 @@ def main() -> int:
     missing = []
     for path in sorted(MAIN.rglob("*.kt")):
         for name in DECL.findall(path.read_text(encoding="utf-8")):
-            if name not in listed:
+            if name not in listed and name not in EXEMPT:
                 missing.append(f"{name} ({path.relative_to(ROOT).as_posix()})")
     for m in missing:
         print(f"built_quests: {m} is not in BuiltQuests.all")

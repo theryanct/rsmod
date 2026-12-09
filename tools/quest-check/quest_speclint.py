@@ -26,7 +26,7 @@ by Kotlin in the anchor's package (QuestSpecHooks, checked at bind otherwise).
 Rules are stable ids (skilling's loop keys on them): toml, schema_version, built_table,
 built_key, required_key, key_filename, progress_var, built_predicate, built_action, built_mood,
 item_set, expr_shape, rule_shape, follower_key, spawn_key, duplicate_key, diary_task,
-hook_declared, hook_unregistered, hook_unused, requirements_start, sym_missing, sym_kind,
+hook_declared, hook_unregistered, hook_unused, requirements_start, requirements_built, sym_missing, sym_kind,
 dialogue_file, dialogue_section, dialogue_cond, dialogue_option, qh_key, qh_complete,
 state_range, journal_file, journal_step, no_silent_talk, wiki_page, test_start, rewards.
 """
@@ -279,12 +279,28 @@ def wiki_find(wiki, name, exts=(".wiki", ".md", ".json")):
                 stem, ext = os.path.splitext(f)
                 if ext in (".wiki", ".md", ".json"):
                     idx.setdefault((wiki_key(stem), ext), os.path.join(d, f))
+                    idx.setdefault(("~" + squash_key(stem), ext), os.path.join(d, f))
         _WIKI_INDEX[wiki] = idx
+    # C11: the cache spells punctuation every which way (Olaf_s/Olafs, Contact!/Contact,
+    # "Fairytale_I_-_Growing_Pains"/"Fairytale_I_Growing_Pains"): fall back to an all-alnum key.
+    keys = [wiki_key(name), wiki_key(name.replace("’", "").replace("'", ""))]
     for ext in exts:
-        hit = _WIKI_INDEX[wiki].get((wiki_key(name), ext))
+        for k in keys:
+            hit = _WIKI_INDEX[wiki].get((k, ext))
+            if hit:
+                return hit
+    sq = squash_key(name)
+    for ext in exts:
+        hit = _WIKI_INDEX[wiki].get(("~" + sq, ext))
         if hit:
             return hit
     return None
+
+
+def squash_key(name):
+    """Page name with every non-alnum char dropped (lower-case, %xx decoded, & as "and" dropped)."""
+    from urllib.parse import unquote
+    return re.sub(r"[^a-z0-9]", "", unquote(name).lower())
 
 
 def transcript_speakers(wiki, page):
@@ -350,6 +366,47 @@ def list_row(name):
     return "quest_" + re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+ROMAN = {"i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6"}
+
+
+def list_row_candidates(name):
+    """quest_<name> and its roman-numeral-as-digit form ("Elemental Workshop I" -> ...workshop1)."""
+    words = name.split()
+    out = [list_row(name)]
+    if words and words[-1].lower() in ROMAN:
+        out.append(list_row(" ".join(words[:-1]) + " " + ROMAN[words[-1].lower()]))
+    return out
+
+
+def questdef_list_row(repo, name):
+    """listRow = "x" of the QuestDef(name = "<name>") in the repo's quest Kotlin, or None."""
+    out = subprocess.run(["git", "-C", repo, "grep", "-l", "-F", f'"{name}"', "--", QUESTS_KT + "/*.kt"],
+                         capture_output=True, text=True).stdout.split()
+    for f in out:
+        src = open(os.path.join(repo, f), encoding="utf-8", errors="replace").read()
+        for m in re.finditer(r"QuestDef\(", src):
+            body = src[m.end():m.end() + 1200]
+            if re.search(r'\bname\s*=\s*"' + re.escape(name) + '"', body):
+                lr = re.search(r'\blistRow\s*=\s*"([^"]+)"', body)
+                if lr:
+                    return lr.group(1)
+    return None
+
+
+def resolve_row(repo, spec_path, q):
+    """The quest's journal/list row (C10, checker 12-08)."""
+    if q.get("list_row"):
+        return q["list_row"]
+    name = q.get("name", "")
+    lr = questdef_list_row(repo, name) if name else None
+    if lr:
+        return lr
+    for cand in list_row_candidates(name):
+        if os.path.isfile(journal_path(repo, spec_path, cand)):
+            return cand
+    return list_row(name)
+
+
 QUESTS_KT = "content/quests/src/main/kotlin/org/rsmod/content/quests"
 BUILT_QUESTS_KT = QUESTS_KT + "/framework/QuestList.kt"
 
@@ -373,6 +430,41 @@ def built_quests(repo):
     src = open(p, encoding="utf-8").read()
     m = re.search(r"object BuiltQuests\s*\{.*?listOf\((.*?)\)", src, re.S)
     return set(re.findall(r"\b([A-Z][A-Z0-9_]+)\b", m.group(1))) if m else None
+
+
+def slug(name):
+    """QuestSpecRunner.slug: lower-case, non-alnum runs -> "_", trimmed."""
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+
+
+def built_quest_names(repo):
+    """{exact QuestDef name, slug(name)} of the quests in BuiltQuests.all: what QuestSpecRunner.questDef
+    resolves [requirements].quests against ("no built quest 'x'" at boot otherwise). None when
+    BuiltQuests isn't found. Spec-driven QuestDefs (name = spec.name) take the spec's [quest].name."""
+    consts = built_quests(repo)
+    if consts is None:
+        return None
+    names = set()
+    for f in glob.glob(os.path.join(repo, QUESTS_KT, "**", "*.kt"), recursive=True):
+        src = open(f, encoding="utf-8", errors="replace").read()
+        for m in re.finditer(r"\bval\s+([A-Z][A-Z0-9_]+)\s*(?::\s*QuestDef)?\s*=", src):
+            if m.group(1) not in consts:
+                continue
+            body = src[m.end():m.end() + 1500]
+            nm = re.search(r"\bname\s*=\s*\"((?:[^\"\\]|\\.)*)\"", body)
+            if nm:
+                names.add(nm.group(1).replace("\\", ""))
+                continue
+            sk = re.search(r'QuestSpecs\.load\(\s*(?:"([^"]+)"|(\w+))', src)
+            key = sk and (sk.group(1) or (re.search(r'const val ' + sk.group(2) + r'\s*=\s*"([^"]+)"', src) or [None, None])[1])
+            sp = os.path.join(repo, SPEC_DIR, f"{key}.toml") if key else None
+            if sp and os.path.isfile(sp):
+                try:
+                    names.add(tomllib.load(open(sp, "rb")).get("quest", {}).get("name", ""))
+                except (OSError, tomllib.TOMLDecodeError):
+                    pass
+    names.discard("")
+    return names | {slug(n) for n in names}
 
 
 def sym_dups(syms_dir):
@@ -419,6 +511,25 @@ def interact_keys(it):
     return [("interact", tgt, str(how).lower())]
 
 
+def QG_transitions(data):
+    """The grader's transition walk (quest_grade.transitions), imported lazily to avoid a cycle."""
+    import sys
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:  # python -I leaves the script's directory off sys.path
+        sys.path.insert(0, here)
+    import quest_grade
+    return quest_grade.transitions(data)
+
+
+def owner_source(repo, owner):
+    """Source of the .kt file declaring `class|object <owner>` (git grep), or None."""
+    out = subprocess.run(["git", "-C", repo, "grep", "-l", "-E", r"(class|object)\s+" + re.escape(owner) + r"\b", "--", "*.kt"],
+                         capture_output=True, text=True).stdout.split()
+    if not out:
+        return None
+    return "".join(open(os.path.join(repo, f), encoding="utf-8", errors="replace").read() for f in out)
+
+
 def hook_owned_ids(src):
     """Ids a quest's hooks Kotlin owns: names in a "HOOK-owned locs:" / "HOOK-owned npcs:" comment
     block, plus every loc/npc it registers with onOpLoc*/onOpNpc* (find("x") directly or through a
@@ -439,7 +550,8 @@ def hook_owned_ids(src):
         for c in chunk:
             owned |= set(re.findall(r"\b([a-z][a-z0-9_]*)\b", c.split("(")[0]))
     fields = dict(re.findall(r"\bval\s+(\w+)\s*(?::\s*[\w.<>?]+)?\s*=\s*find\(\s*\"([^\"]+)\"", src))
-    for m in re.finditer(r"\bonOp(?:Loc|Npc)\d?\(\s*(?:find\(\s*\"([^\"]+)\"|(?:\w+\.)?(\w+))", src):
+    # onOpLoc1(x) / onOpLocU(x, obj) / onOpNpc2(..) / onLocOpLabel(locTypes, x, "Open") / onNpcOpLabel(..)
+    for m in re.finditer(r"\bon(?:Op(?:Loc|Npc)\w*|(?:Loc|Npc)OpLabel)\(\s*(?:\w+Types\s*,\s*)?(?:find\(\s*\"([^\"]+)\"|(?:\w+\.)?(\w+))", src):
         if m.group(1):
             owned.add(m.group(1))
         elif m.group(2) in fields:
@@ -627,6 +739,7 @@ def lint_spec(path, repo, wiki, ctx):
     spawn_keys = [s.get("key") for s in data.get("spawns", []) or [] if isinstance(s, dict)]
     spawn_npcs = {s.get("npc") for s in data.get("spawns", []) or [] if isinstance(s, dict)}
     follower_keys = [s.get("key") for s in data.get("followers", []) or [] if isinstance(s, dict)]
+    hand_in_keys = [h.get("key") for h in data.get("hand_ins", []) or [] if isinstance(h, dict)]
     sections_used, set_states, hooks_used = [], [], set()
     OPS = r"(>=|<=|=|<|>)-?\d+"
 
@@ -636,6 +749,8 @@ def lint_spec(path, repo, wiki, ctx):
             L.err("built_predicate", where, f"predicate '{p}' is not built yet")
             return
         arg = bare.split(":", 1)[1] if ":" in bare else ""
+        if name in ("handed", "can_hand_in") and arg.split(":")[0] not in hand_in_keys:
+            L.err("hand_in_key", where, f"'{p}' names no [[hand_ins]] key")
         if name in ("carries_all", "carries_any", "carries_none") and arg not in items:
             L.err("item_set", where, f"'{p}' names no [items] set")
         elif name == "carries" and arg:
@@ -667,6 +782,8 @@ def lint_spec(path, repo, wiki, ctx):
             sym("obj", arg.split(":")[0], where)
         elif name == "section":
             sections_used.append((arg, where))
+        elif name == "hand_in" and arg not in hand_in_keys:
+            L.err("hand_in_key", where, f"'{a}' names no [[hand_ins]] key")
         elif name == "set_state":
             try:
                 set_states.append((int(arg), where))
@@ -717,7 +834,8 @@ def lint_spec(path, repo, wiki, ctx):
             has_section, auth = "section" in rule, rule.get("authored")
             if has_section and auth is not None:
                 L.err("rule_shape", where, "section and authored both set")
-            if not section_optional and not has_section and auth is None:
+            runs_hand_in = any(str(a).startswith("hand_in:") for a in strs(rule.get("then")))
+            if not section_optional and not has_section and auth is None and not runs_hand_in:
                 L.err("rule_shape", where, "needs section or authored")
             if has_section:
                 all_authored = False
@@ -795,7 +913,70 @@ def lint_spec(path, repo, wiki, ctx):
         sym("obj", d.get("obj"), f"drops[{i}].obj")
         for p in strs(d.get("when")):
             predicate(p, f"drops[{i}].when")
-    for label, ks in (("spawns", spawn_keys), ("followers", follower_keys)):
+    # [quest.hook_states]: the states each named hook can set (grader progression check).
+    hs = (data.get("quest", {}) or {}).get("hook_states", {}) or {}
+    if not isinstance(hs, dict):
+        L.err("rule_shape", "quest.hook_states", "must be a table: hook name = [states]")
+        hs = {}
+    used_hooks = set()
+    for _g, acts in QG_transitions(data):
+        used_hooks |= {a[5:] for a in acts if a.startswith("hook:")}
+    comp = (data.get("quest", {}) or {}).get("complete")
+    def progress_value(x):
+        return x == "complete" or (x.isdigit() and not (isinstance(comp, int) and int(x) > comp))
+
+    for name, vals in hs.items():
+        kotlin = str(name).startswith("kotlin:")
+        if not kotlin and name not in used_hooks:
+            L.err("hook_states", f"quest.hook_states.{name}", f"no hook:{name} action anywhere in the spec")
+        for v in strs(vals):
+            v = str(v).strip()
+            m = re.match(r"^(\w+)\s*->\s*(\w+)$", v)
+            if kotlin and m:
+                if not (progress_value(m.group(1)) and progress_value(m.group(2))):
+                    L.err("hook_states", f"quest.hook_states.{name}", f"'{v}' needs progress values 0..complete")
+                continue
+            if not progress_value(v):
+                L.err("hook_states", f"quest.hook_states.{name}", f"'{v}' is not a progress value 0..complete")
+    for i, h in enumerate(data.get("hand_ins", []) or []):
+        w = f"hand_ins[{i}]"
+        if not h.get("key"):
+            L.err("rule_shape", w, "needs a key")
+        its = h.get("items", []) or []
+        if not its:
+            L.err("rule_shape", w + ".items", "needs at least one item")
+        for j, it in enumerate(its):
+            sym("obj", it.get("obj"), f"{w}.items[{j}].obj")
+            mark = str(it.get("mark", ""))
+            if not mark:
+                L.err("rule_shape", f"{w}.items[{j}]", "needs a mark (varbit/varp or <var>:<bit>)")
+            else:
+                sym(("varbit", "varp"), re.split(r"[:=]", mark)[0], f"{w}.items[{j}].mark")
+            if it.get("section"):
+                sections_used.append((it["section"], f"{w}.items[{j}].section"))
+        for k in ("last", "another"):
+            if h.get(k):
+                sections_used.append((h[k], f"{w}.{k}"))
+        for a in strs(h.get("then")):
+            action(a, f"{w}.then")
+    for i, e in enumerate(data.get("external", []) or []):
+        w = f"external[{i}]"
+        if ("loc" in e) == ("npc" in e):
+            L.err("rule_shape", w, "needs exactly one of loc / npc")
+        kind = "loc" if "loc" in e else "npc"
+        sym(kind, e.get(kind), f"{w}.{kind}")
+        owner = e.get("owner")
+        if not owner:
+            L.err("rule_shape", w, "needs an owner (the Kotlin class that binds it)")
+        elif ctx.get("kotlin_refs", True):
+            src = owner_source(repo, owner)
+            if src is None:
+                L.err("external_owner", f"{w}.owner", f"no Kotlin class '{owner}' in the repo")
+            elif e.get(kind) not in hook_owned_ids(src):
+                L.err("external_owner", f"{w}.owner", f"'{owner}' registers no onOp{kind.title()}/HOOK-owned entry for '{e.get(kind)}'")
+        if any((it.get("loc") or it.get("npc")) == e.get(kind) for it in data.get("interact", []) or []):
+            L.err("op_handler_dup", w, f"'{e.get(kind)}' is external (bound by {owner}) and also in [[interact]]")
+    for label, ks in (("spawns", spawn_keys), ("followers", follower_keys), ("hand_ins", hand_in_keys)):
         dups = sorted({k for k in ks if ks.count(k) > 1 and k})
         if dups:
             L.err("duplicate_key", f"[[{label}]]", f"duplicate keys {dups}")
@@ -803,6 +984,14 @@ def lint_spec(path, repo, wiki, ctx):
     # Requirements (built in v2: checked only on start = true rules).
     req = data.get("requirements", {}) or {}
     req_set = bool(strs(req.get("quests")) or req.get("skills") or req.get("qp"))
+    # Landmine (12-08, ASH): a required quest must be in BuiltQuests, or the boot fails with
+    # "no built quest 'x'" (Death to the Dorgeshuun was listed but not built).
+    built_names = ctx.get("built_names") if "built_names" in ctx else built_quest_names(repo)
+    if built_names is not None:
+        for qn in strs(req.get("quests")):
+            if qn not in built_names and slug(qn) not in built_names:
+                L.err("requirements_built", "[requirements].quests",
+                      f"'{qn}' is not a built quest (BuiltQuests.all): boot fails with \"no built quest\"; build it first or drop the requirement")
     for i, s in enumerate(req.get("skills", []) or []):
         if isinstance(s, dict):
             sym("stat", s.get("stat"), f"[requirements].skills[{i}]")
@@ -922,7 +1111,7 @@ def lint_spec(path, repo, wiki, ctx):
 
     # Journal.
     if isinstance(q.get("name"), str):
-        row = q.get("list_row") or list_row(q["name"])
+        row = resolve_row(repo, path, q)
         jp = journal_path(repo, path, row)
         if not os.path.isfile(jp):
             L.err("journal_file", "[quest].name", f"no journal {JOURNALS}/{row}.journal")
@@ -945,7 +1134,7 @@ def lint_spec(path, repo, wiki, ctx):
     # Journal coverage (EoG red, QuestJournalCoverageTest): before/done text, every step pinned in
     # 1..complete-1 and never going down, and every state the spec sets has a step at or below it.
     if isinstance(q.get("name"), str) and complete is not None:
-        row = q.get("list_row") or list_row(q["name"])
+        row = resolve_row(repo, path, q)
         jp = journal_path(repo, path, row)
         if os.path.isfile(jp):
             kinds, pins = set(), []
@@ -986,8 +1175,11 @@ def lint_spec(path, repo, wiki, ctx):
                 L.err("op_handler_dup", f"interact[{i}]", f"'{ik[1] if ik[1] != 'obj' else ' + '.join(ik[2])}' {ik[2] if ik[1] != 'obj' else 'use'} is also bound by spec(s) {others}")
     # Hook vs spec (12-08): ids the quest's hooks Kotlin owns ("HOOK-owned locs:" block or its own
     # onOpLoc/onOpNpc) must not also be bound by the spec.
-    if pkg and os.path.isdir(pkg):
-        owned = hook_owned_ids(pkg_source(pkg))
+    psrc = pkg_source(pkg) if pkg and os.path.isdir(pkg) else ""
+    # Only when the package RUNS the spec (QuestSpecRunner.bind): a hand-built quest's Kotlin is its
+    # implementation and the spec mirrors it (golden set), so its own handlers aren't a second binding.
+    if psrc and re.search(r"QuestSpecRunner|\bspec\.bind\(|\bbind\(\s*\w+\s*,\s*SPEC\b", psrc):
+        owned = hook_owned_ids(psrc)
         for i, it in enumerate(data.get("interact", []) or []):
             tgt = it.get("loc") or it.get("npc")
             if tgt and tgt in owned:

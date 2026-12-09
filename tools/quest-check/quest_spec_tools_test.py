@@ -405,5 +405,175 @@ class RewardObj(unittest.TestCase):
         self.assertIn("akd", G.initials("A Kingdom Divided"))
 
 
+class WorldAsh(unittest.TestCase):
+    def test_scp_expanded_in_norm(self):
+        self.assertEqual("3000 mining experience", G.norm("{{SCP|Mining|3,000|link=yes}} experience"))
+
+
+class RequirementsBuilt(unittest.TestCase):
+    def test_required_quest_must_be_built(self):
+        # ASH 12-08: Death to the Dorgeshuun listed, not in BuiltQuests -> boot "no built quest".
+        names = SL.built_quest_names(REPO)
+        if names is None:
+            self.skipTest("BuiltQuests not found")
+        self.assertIn("Imp Catcher", names)  # spec-driven QuestDef (name = spec.name)
+        self.assertIn("imp_catcher", names)
+        d = tempfile.mkdtemp(prefix="speclint-")
+        try:
+            text = open(IMP, encoding="utf-8").read().replace("quests = []", 'quests = ["Not A Built Quest"]', 1)
+            sp = os.path.join(d, "imp_catcher.toml")
+            with open(sp, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            r = SL.lint_spec(sp, REPO, None, dict(SL.make_ctx(REPO)))
+            rules = {f["rule"] for f in r["findings"] if f["severity"] == "error"}
+            self.assertIn("requirements_built", rules)
+            ok = text.replace('"Not A Built Quest"', '"Imp Catcher"')
+            with open(sp, "w", encoding="utf-8") as fh:
+                fh.write(ok)
+            r = SL.lint_spec(sp, REPO, None, dict(SL.make_ctx(REPO)))
+            self.assertNotIn("requirements_built", {f["rule"] for f in r["findings"]})
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+class Interceptor(unittest.TestCase):
+    def test_generic_shop_interceptor_covers_talk(self):
+        # DttD 12-08: "Talk to a shopkeeper" runs through TourTalk (OpInterceptors.NpcOp, isShop).
+        src = """
+    private inner class TourTalk : OpInterceptors.NpcOp {
+        override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
+            op == InteractionOp.Op1 && (isCitizen(npc) || isShop(npc)) && zanikNear(player)
+        override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) { if (isShop(npc)) tourShop(npc) }
+    }"""
+        self.assertTrue(G.interceptor_covers({"shopkeeper"}, src))
+        self.assertFalse(G.interceptor_covers({"bartender"}, src))
+        self.assertFalse(G.interceptor_covers({"shopkeeper"}, "fun isShop(npc: Npc) = true"))  # no interceptor
+
+
+class CwdIndependence(unittest.TestCase):
+    def test_hook_source_found_from_any_cwd(self):
+        # skilling 12-08: grading from ~/code/rsmod-build-scripts lost every hook-run section.
+        di = SL.dialogue_index(REPO, "imp_catcher")
+        if not di:
+            self.skipTest("no imp_catcher.dialogue")
+        old = os.getcwd()
+        try:
+            os.chdir(tempfile.gettempdir())
+            dp = os.path.relpath(di[0], REPO) if os.path.isabs(di[0]) else di[0]
+            self.assertGreater(len(SL.pkg_source(SL.anchor_pkg(REPO, dp))), 0)
+        finally:
+            os.chdir(old)
+
+
+class C10Rows(unittest.TestCase):
+    def test_journal_row_resolution(self):
+        # checker C10: roman numerals and QuestDef listRow (miniquests).
+        self.assertIn("quest_elementalworkshop1", SL.list_row_candidates("Elemental Workshop I"))
+        self.assertEqual("quest_elementalworkshop1", SL.resolve_row(REPO, IMP, {"name": "Elemental Workshop I"}))
+        self.assertEqual("miniquest_magearena1", SL.resolve_row(REPO, IMP, {"name": "Mage Arena I"}))
+        self.assertEqual("quest_impcatcher", SL.resolve_row(REPO, IMP, {"name": "Imp Catcher"}))
+        self.assertEqual("x_row", SL.resolve_row(REPO, IMP, {"name": "Imp Catcher", "list_row": "x_row"}))
+
+
+class ProseSteps(unittest.TestCase):
+    def test_tips_and_cutscenes_are_not_steps(self):
+        # checker 12-08, Tarn's Lair: 10 missing_steps from tips/cutscene prose.
+        for st in ("Entrance is the same cave as the [[Haunted Mine]] quest, west of [[Burgh de Rott]].",
+                   "This is the last place to restock or heal prior to moving on to Tarn Razorlor.",
+                   "He can attack with both melee and magic.",
+                   "Cut scene of Tarn transforming into a green mutant."):
+            self.assertFalse(G.is_action_step(st), st)
+        for st in ("As soon as the cut scene ends, turn on protect from melee and attack Tarn.",
+                   "Tarn's diary is in this next room on a table, read through it to complete the miniquest.",
+                   "Talk to [[Joe]].", "Climb down the manhole.", "Then use the key on the gate."):
+            self.assertTrue(G.is_action_step(st), st)
+
+
+class OwnerHandlers(unittest.TestCase):
+    def test_label_and_use_handlers_are_owned(self):
+        # world 12-08: WaterfallQuest binds via onLocOpLabel(locTypes, WfLocs.x, "Open") / onOpLocU(WfLocs.y, obj).
+        src = """
+internal object WfLocs : LocReferences() { val raft = find("log_raft"); val rock = find("waterfall_rock") }
+class W { fun s() { onLocOpLabel(locTypes, WfLocs.raft, "Board") { }; onOpLocU(WfLocs.rock, WfObjs.rope) { } } }
+"""
+        self.assertEqual({"log_raft", "waterfall_rock"}, SL.hook_owned_ids(src))
+
+
+class C11Apostrophe(Tmp):
+    def test_apostrophe_dropped_page(self):
+        # checker C11: cache had Transcript_Olafs_Quest.wiki for "Olaf's Quest".
+        self.touch("Transcript_Olafs_Quest.wiki")
+        self.assertIsNotNone(SL.wiki_find(os.path.join(self.dir, "wiki"), "Transcript_Olaf's_Quest", (".wiki",)))
+
+    def test_punctuation_dropped_pages(self):
+        # checker C11b: Contact! -> Transcript_Contact.wiki; "Fairytale I - Growing Pains" -> ..._I_Growing_Pains.md.
+        self.touch("Transcript_Contact.wiki")
+        self.touch("Transcript_Fairytale_I_Growing_Pains.md")
+        w = os.path.join(self.dir, "wiki")
+        self.assertIsNotNone(SL.wiki_find(w, "Transcript_Contact!", (".wiki",)))
+        self.assertIsNotNone(SL.wiki_find(w, "Transcript_Fairytale_I_-_Growing_Pains", (".md",)))
+        self.assertIsNone(SL.wiki_find(w, "Transcript_Contacts", (".wiki",)))
+
+
+class ConverterSeam(unittest.TestCase):
+    """quest_spec_gen.py (rsmod-build-scripts) converts transcripts only through
+    transcript_diff.load_converter(repo). R1 moved the converter's loop into to_rows() and the old
+    text-slice loader raised IndentationError, so every spec generation crashed on b204 (checker
+    2026-12-08). Any converter refactor must keep this seam working."""
+
+    def test_load_converter_matches_to_rows(self):
+        import importlib.util
+        import re
+
+        sp = importlib.util.spec_from_file_location("transcript_diff", os.path.join(HERE, "transcript_diff.py"))
+        td = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(td)
+        clean, convert = td.load_converter(REPO)
+        text = (
+            "==Starting out==\n"
+            "===Talking to Spectator after getting the armour=== <!--armour need not be equipped-->\n"
+            "* '''Spectator:''' Hello there.\n"
+            "* {{tselect|Select an option}}\n"
+            "** Yes.\n"
+            "*** '''Spectator:''' Good.\n"
+        )
+        rows = convert(text)
+        self.assertEqual(rows[1], ("0", "section", "Talking to Spectator after getting the armour"))
+        self.assertIn(("1", "line", "Spectator", "Hello there."), rows)
+        conv = open(os.path.join(REPO, "tools", "quests", "transcript_to_dialogue.py"), encoding="utf-8").read()
+        if "def to_rows(" in conv:
+            ns = {"__name__": "transcript_to_dialogue_test", "re": re}
+            exec(compile(conv, "transcript_to_dialogue.py", "exec"), ns)
+            self.assertEqual(rows, ns["to_rows"](text))
+        self.assertTrue(callable(clean))
+
+
+class Progression(unittest.TestCase):
+    def test_complete_must_be_reachable(self):
+        # manager 12-09: Lunar Diplomacy graded 96 but only ever set state 10.
+        dead = {"quest": {"complete": 5}, "talk": [{"rules": [{"when": ["not_started"], "then": ["set_state:1"]}]}]}
+        reach, comp, _ = G.progression(dead)
+        self.assertNotIn(comp, reach)
+        ok = {"quest": {"complete": 5}, "talk": [{"rules": [
+            {"when": ["not_started"], "then": ["set_state:1"]},
+            {"when": ["state=1"], "then": ["hook:fight"]},
+            {"when": ["state in 3..4"], "then": ["complete"]}]}]}
+        reach, comp, undeclared = G.progression(ok)
+        self.assertNotIn(comp, reach)
+        self.assertEqual(["fight"], undeclared)
+        ok["quest"]["hook_states"] = {"fight": [3]}
+        reach, comp, _ = G.progression(ok)
+        self.assertIn(comp, reach)
+        # Kotlin-only transitions (world DM: onOpNpcU feed 2->4->10)
+        k = {"quest": {"complete": 10, "hook_states": {"kotlin:feed": ["2->4", "4->complete"]}},
+             "talk": [{"rules": [{"when": ["not_started"], "then": ["set_state:2"]}]}]}
+        self.assertIn(10, G.progression(k)[0])
+        k["quest"]["hook_states"]["kotlin:feed"] = ["4->complete"]
+        self.assertNotIn(10, G.progression(k)[0])
+        # a guard that can never hold blocks the edge
+        ok["talk"][0]["rules"][2]["when"] = ["state=9"]
+        self.assertNotIn(5, G.progression(ok)[0])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

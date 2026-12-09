@@ -6,6 +6,7 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.other.pets.PetHooks
 import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.other.pets.petKey
@@ -28,11 +29,25 @@ import org.rsmod.map.zone.ZoneKey
  */
 class RatcatchersPlaythroughTest {
     @Test
+    fun GameTestState.`gertrude does not start it before its requirements`() =
+        runPlaythrough(
+            playthrough(RATCATCHERS, Ratcatchers::class, GertrudesCat::class, Pets::class) {
+                completeOtherQuest(GERTRUDES_CAT)
+                give(CAT)
+                // Gertrude's Cat's post-quest talk runs instead; Ratcatchers stays unstarted.
+                talk("gertrude_post", at = GERTRUDE, options = listOf("I'll be off. See you another time."))
+                expectState(0)
+            }
+        )
+
+    @Test
     fun GameTestState.`part 1 gertrude, the sisters and the cat's rats`() {
         var world: GameTestScope? = null
         runPlaythrough(
             playthrough(RATCATCHERS, Ratcatchers::class, GertrudesCat::class, Pets::class) {
                 completeOtherQuest(GERTRUDES_CAT)
+                completeOtherQuest(ICTHLARINS)
+                completeOtherQuest(GIANT_DWARF)
                 give(CAT)
                 talk("gertrude_post", at = GERTRUDE, options = listOf("Yes.", "I'll be off. See you another time."))
                 expectState(Ratcatchers.TOLD)
@@ -86,6 +101,8 @@ class RatcatchersPlaythroughTest {
         runPlaythrough(
             playthrough(RATCATCHERS, Ratcatchers::class, RatcatchersMansion::class, GertrudesCat::class, Pets::class) {
                 completeOtherQuest(GERTRUDES_CAT)
+                completeOtherQuest(ICTHLARINS)
+                completeOtherQuest(GIANT_DWARF)
                 setVarbit("ratcatch_var", Ratcatchers.SENT_TO_JIMMY)
                 give(CAT)
                 standAt(JIMMY.translate(0, -1), teleport = true)
@@ -128,6 +145,8 @@ class RatcatchersPlaythroughTest {
         runPlaythrough(
             playthrough(RATCATCHERS, Ratcatchers::class, RatcatchersMansion::class, GertrudesCat::class, Pets::class) {
                 completeOtherQuest(GERTRUDES_CAT)
+                completeOtherQuest(ICTHLARINS)
+                completeOtherQuest(GIANT_DWARF)
                 setVarbit("ratcatch_var", Ratcatchers.SENT_TO_JIMMY)
                 setVarbit("vc_raton_off1", 1)
                 give(CAT)
@@ -335,6 +354,9 @@ class RatcatchersPlaythroughTest {
     }
 
     private companion object {
+        // Wiki requirements (B2-14); GIANT_DWARF is internal to main, so look both up by name.
+        val ICTHLARINS = BuiltQuests.all.single { it.name == "Icthlarin's Little Helper" }
+        val GIANT_DWARF = BuiltQuests.all.single { it.name == "The Giant Dwarf" }
         const val CAT = "growncatobject"
         /** gertrude spawn, quests npcs.toml 0_49_53_15_17. */
         val GERTRUDE = CoordGrid(3151, 3409, 0)

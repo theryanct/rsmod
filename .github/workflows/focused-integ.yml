@@ -52,6 +52,9 @@ jobs:
         env:
           MODULES: ${{ inputs.module }}
           TESTS: ${{ inputs.tests }}
+          # Collect-all (12-09): failed expect steps are listed together instead of one per round;
+          # action/movement steps still stop the run. Full Integration runs keep stop-at-first.
+          PLAYTHROUGH_COLLECT_ALL: "1"
         run: |
           args=()
           IFS=',' read -ra pats <<< "$TESTS"
