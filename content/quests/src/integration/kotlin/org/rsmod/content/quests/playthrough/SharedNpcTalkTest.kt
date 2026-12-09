@@ -89,7 +89,7 @@ class SharedNpcTalkTest {
             val others = (target.registered - owner).toList()
             val onNpc = others + owner
             val scripts =
-                (onNpc.map { it.definedIn } + listOfNotNull(target.defaultPkg)).distinct().flatMap(::packageScripts).distinct()
+                (onNpc.map { it.definedIn } + listOfNotNull(target.defaultPkg)).distinct().flatMap(::packageScripts).plus(org.rsmod.content.quests.framework.NpcBarriers::class).distinct()
             if (scripts.isEmpty()) {
                 report += "${target.name}\t${owner.name}\tSKIP\tno PluginScript"
                 continue
@@ -198,7 +198,7 @@ class SharedNpcTalkTest {
                 continue
             }
             val scripts =
-                (quests.map { it.definedIn } + listOfNotNull(defaultPkg[npc])).distinct().flatMap(::packageScripts).distinct()
+                (quests.map { it.definedIn } + listOfNotNull(defaultPkg[npc])).distinct().flatMap(::packageScripts).plus(org.rsmod.content.quests.framework.NpcBarriers::class).distinct()
             val lines = ArrayList<String>()
             val result =
                 runCatching {
