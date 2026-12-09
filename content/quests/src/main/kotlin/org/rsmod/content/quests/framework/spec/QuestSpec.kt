@@ -44,7 +44,46 @@ public data class QuestSpec(
      * from any state). Read by the grader's progression walk and SpecPlayer's planner.
      */
     val hookStates: Map<String, List<String>> = emptyMap(),
+    /**
+     * v5 (extension 12-09) `[item_sources]`: where a player gets a quest item (obj -> [ItemSource]). SpecPlayer walks
+     * it for real; an item a step needs with no source (and no `[[drops]]` row) is granted and
+     * reported as a gap. The game never reads it.
+     */
+    val itemSources: Map<String, ItemSource> = emptyMap(),
 ) {
+    /**
+     * `shop:<npc>`, `drop:<npc>@x,z,level` (kill it there, pick the drop up),
+     * `spawn:x,z,level` (a ground spawn), `locker:<loc>@x,z,level` or `locker:<loc>/<op>@x,z,level`
+     * (op defaults to "Search"), `supply:` (a Wiki Quest details "items required" item the player
+     * brings: granted and logged as setup; anything obtained during the quest needs a real source).
+     */
+    public data class ItemSource(val kind: String, val target: String?, val op: String?, val at: List<Int>?) {
+        public companion object {
+            private val RE = Regex("""^(shop|drop|spawn|locker|supply):([^@/]*)(?:/([^@]+))?(?:@(-?\d+),(-?\d+),(\d+))?$""")
+
+            public fun parse(obj: String, text: String): ItemSource {
+                val m = RE.find(text.trim()) ?: throw QuestSpecException("item_sources.$obj: bad source '$text'")
+                val (kind, rawTarget, op, x, z, l) = m.destructured
+                val at = if (x.isEmpty()) null else listOf(x.toInt(), z.toInt(), l.toInt())
+                fun need(ok: Boolean, what: String) { if (!ok) throw QuestSpecException("item_sources.$obj: '$text' $what") }
+                when (kind) {
+                    "shop" -> need(rawTarget.isNotEmpty() && op.isEmpty(), "needs shop:<npc>[@x,z,level] (the shopkeeper's tile: SpecPlayer walks there and buys)")
+                    "drop" -> need(rawTarget.isNotEmpty() && at != null && op.isEmpty(), "needs drop:<npc>@x,z,level")
+                    "spawn" -> {
+                        val c = Regex("""^(-?\d+),(-?\d+),(\d+)$""").find(rawTarget)
+                        need(c != null && op.isEmpty(), "needs spawn:x,z,level")
+                        return ItemSource(kind, null, null, c!!.groupValues.drop(1).map(String::toInt))
+                    }
+                    "locker" -> need(rawTarget.isNotEmpty() && at != null, "needs locker:<loc>[/<op>]@x,z,level")
+                    // A Wiki {{Quest details}} "items required" item the player brings in (rule 2):
+                    // granted when missing and logged as setup, not a gap. Never for in-quest items.
+                    "supply" -> need(rawTarget.isEmpty() && at == null && op.isEmpty(), "is plain supply: (Quest details item)")
+                }
+                return ItemSource(kind, rawTarget.ifEmpty { null }, op.ifEmpty { if (kind == "locker") "Search" else null }, at)
+            }
+        }
+    }
+
     public data class Requirements(
         val quests: List<String>,
         val skills: List<Skill>,
@@ -178,7 +217,7 @@ public object QuestSpecs {
     private val BUILT_TABLES =
         setOf(
             "schema_version", "quest", "requirements", "items", "journal", "talk", "interact",
-            "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external",
+            "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external", "item_sources",
         )
 
     /** Keys per table the loader reads; any other key there is not built yet. */
@@ -316,6 +355,7 @@ public object QuestSpecs {
                 external = external,
                 defName = quest["def_name"] as? String,
                 hookStates = quest.table("hook_states").mapValues { (_, v) -> v.asStrings() },
+                itemSources = data.table("item_sources").mapValues { (obj, v) -> QuestSpec.ItemSource.parse(obj, v.toString()) },
             )
         if (spec.key != key) errors += "[quest] key '${spec.key}' does not match the file name"
         if ((spec.varp == null) == (spec.varbit == null)) errors += "[quest] needs exactly one of varp / varbit"

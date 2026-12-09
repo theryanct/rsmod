@@ -632,6 +632,30 @@ def grade(path, repo, wiki, notes):
         else:
             f("warn", "progression", "progression", msg + " (Kotlin-driven quest: not gated)")
 
+    # v5 (extension 12-09) [item_sources]: an item a guard needs the player to carry (carries / carries_all / carries_any,
+    # handing:, can_hand_in:) with no source, no [[drops]] row and no spec give: action is one SpecPlayer
+    # has to grant (a gap there). Warn only: the source may be a hand-written step or a shop.
+    sources = data.get("item_sources", {}) or {}
+    dropped = {d.get("obj") for d in data.get("drops", []) or [] if isinstance(d, dict)}
+    spec_text = json.dumps({k: v for k, v in data.items() if k != "item_sources"})
+    given = set(re.findall(r'"give:([\w+]+)', spec_text))
+    sets = {k: SL.strs(v) for k, v in (data.get("items", {}) or {}).items()}
+    hand_items = {h.get("key"): [it.get("obj") for it in h.get("items", []) or []]
+                  for h in data.get("hand_ins", []) or [] if isinstance(h, dict)}
+    needed = set()
+    for g in re.findall(r'"(carries(?:_all|_any)?:[\w+]+|handing:[\w+]+|can_hand_in:[\w+]+)', spec_text):
+        kind, _, arg = g.partition(":")
+        if kind == "can_hand_in":
+            needed.update(hand_items.get(arg, []))
+        elif kind in ("carries_all", "carries_any"):
+            needed.update(sets.get(arg, [arg]))
+        else:
+            needed.add(arg)
+    no_source = sorted(o for o in needed if o and o not in sources and o not in dropped and o not in given)
+    if no_source:
+        f("warn", "item_source", "item_sources",
+          f"{len(no_source)} needed item(s) with no source (SpecPlayer grants them = gap): {', '.join(no_source[:12])}")
+
     # Quick guide. Talk steps must be covered by a [[talk]] (missing_step: gate error). Loc, kill,
     # use and item steps are covered when the spec names the target ([[interact]], spawns, drops,
     # items) and otherwise only cost points (uncovered_step warn): hooks and the playthrough own

@@ -70,13 +70,18 @@ class GolemPlaythroughTest {
 
     /** Quick guide "Starting the quest": the letter, the golem, four soft clay. */
     private fun PlaythroughBuilder.startAndRepair() {
-        setLevel("crafting", 20)
+        setLevel("crafting", 19)
         setLevel("thieving", 25)
         pickUp("golem_letter", near = LETTER)
         expectCarrying("golem_letter")
         talk("golem_golem", at = GOLEM, options = listOf("Yes"))
         expectState(STARTED)
         give("softclay", 4)
+        // Wiki: 20 Crafting to repair it (not needed to start).
+        useOnNpc("softclay", "golem_golem", expectDialogue = false)
+        expectMessage("You need a Crafting level of 20 to repair the golem.")
+        expectVarbit("golem_clay", 0)
+        setLevel("crafting", 20)
         repeat(4) { useOnNpc("softclay", "golem_golem") }
         expectState(REPAIRED)
         expectNotCarrying("softclay")

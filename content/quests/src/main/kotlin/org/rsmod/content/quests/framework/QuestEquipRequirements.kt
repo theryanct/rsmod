@@ -4,12 +4,15 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.worn.EquipRequirements
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
+import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.content.quests.rovingelves.RovingElves.Companion.ROVING_ELVES
+import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -43,6 +46,18 @@ public object QuestEquipRequirements {
             Gate(REGICIDE, "wield", listOf("dragon_halberd")),
             Gate(HEROES_QUEST, "wield", listOf("dragon_battleaxe", "dragon_mace")),
             Gate(MONKEY_MADNESS_I, "wield", listOf("dragon_scimitar", "dragon_scimitar_ornament")),
+            // The Fremennik Trials (Wiki 12-09): Warrior/Berserker/Archer/Farseer helms (45 Defence
+            // in the cache statreqs) and the Fremennik blade (30 Attack).
+            Gate(
+                FREMENNIK_TRIALS,
+                "wear",
+                listOf("viking_helmet_slash", "viking_helmet_crush", "viking_helmet_range", "viking_helmet_magic"),
+            ),
+            Gate(FREMENNIK_TRIALS, "wield", listOf("viking_sword")),
+            // Recruitment Drive: initiate sallet / hauberk / cuisse.
+            Gate(RECRUITMENT_DRIVE, "wear", listOf("basic_tk_helm", "basic_tk_body", "basic_tk_legs")),
+            // The Slug Menace: proselyte sallet / hauberk / cuisse / tasset.
+            Gate(SLUG_MENACE, "wear", listOf("basic_tk_rank2_helm", "basic_tk_rank2_body", "basic_tk_rank2_legs", "basic_tk_rank2_plateskirt")),
             Gate(
                 ROVING_ELVES,
                 "wield",

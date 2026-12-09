@@ -6,10 +6,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.shops.ShopScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.shops.GenericShopsScript
 import org.rsmod.content.quests.framework.spec.QuestSpecs
 import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
+import org.rsmod.map.CoordGrid
 
 /** SpecPlayer M1: plays a spec through the real runner and reports gaps (checker's format). */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -21,6 +24,64 @@ class SpecPlayerTest {
         assertEquals(setOf("grant"), kinds, "${report.summary}\n${SpecPlayer.tsv(report).joinToString("\n")}")
         assertTrue(" reached=2 " in report.summary && " walked=2 " in report.summary, report.summary)
         assertTrue(" verdict=GAPS" in report.summary, report.summary)
+    }
+
+    /** M3: a registered HookDriver plays a kotlin: edge for real (Imp Catcher's hand-in as the "scene"). */
+    @Test
+    fun GameTestState.`a kotlin edge with a HookDriver is walked`() {
+        val spec =
+            QuestSpecs.parseText(
+                "imp_hooked",
+                """
+                schema_version = 1
+                [quest]
+                key = "imp_hooked"
+                name = "Imp hooked"
+                wiki_page = "Imp Catcher"
+                varp = "imp"
+                complete = 2
+                quest_points = 1
+                scroll_obj = "amulet_of_accuracy"
+                dialogue = "imp_catcher"
+                [quest.hook_states]
+                "kotlin:beads" = ["1 -> complete"]
+                [[talk]]
+                npcs = ["wizard_mizgog_quest"]
+                [[talk.rules]]
+                when = ["state=0"]
+                section = "Talking to Wizard Mizgog"
+                [talk.options]
+                "Yes." = ["set_state:1"]
+                """.trimIndent(),
+            )
+        val built0 = SpecPlayer.build(spec, registered = true)
+        assertTrue(built0.rows.any { it.kind == "no_driver" && it.edge == "1->2" }, "without a driver: ${built0.rows}")
+        HookDrivers.register("imp_hooked", "beads") { _ ->
+            for (bead in listOf("red_bead", "yellow_bead", "black_bead", "white_bead")) give(bead)
+            talk("wizard_mizgog_quest")
+        }
+        try {
+            val report = playSpec(spec, IMP_CATCHER, ImpCatcher::class)
+            assertTrue(report.rows.none { it.kind == "no_driver" }, report.summary + "\n" + report.rows)
+            assertTrue(report.rows.any { it.kind == "info" && "HookDriver beads" in it.detail }, report.rows.toString())
+            assertTrue(" reached=2 " in report.summary, report.summary + "\n" + report.rows)
+        } finally {
+            HookDrivers.unregister("imp_hooked", "beads")
+        }
+    }
+
+    /** M3: an [item_sources] shop:<npc>@tile is bought for real (coins are a SUPPLY setup row). */
+    @Test
+    fun GameTestState.`a shop source is walked and bought`() {
+        PlaythroughMode.lines.clear()
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class, GenericShopsScript::class, ShopScript::class) {
+                give("coins", 100)
+                buyFrom("generalassistant4", "bucket_empty", count = 2, at = CoordGrid(2958, 3388, 0))
+                expectCarrying("bucket_empty", 2)
+            }
+        )
+        assertTrue(PlaythroughMode.lines.any { "SPECBUY" in it && "bucket_empty x2" in it }, PlaythroughMode.lines.joinToString("\n"))
     }
 
     /** Proof test (design 8): a hook edge with no HookDriver must report no_driver and not pass. */
@@ -60,6 +121,67 @@ class SpecPlayerTest {
         val report = SpecPlayer.report(built, failure = null, sha = "test", runnerSha = "test")
         assertFalse(report.full, report.summary)
         assertTrue(" verdict=GAPS" in report.summary, report.summary)
+    }
+
+    /** Proof test (design 8): a missing reward is a reward gap and the verdict is GAPS. */
+    @Test
+    fun `a missing reward is a reward gap`() {
+        val spec = QuestSpecs.load("imp_catcher")
+        val start = mapOf("xp:magic" to 0.0, "obj:amulet_of_accuracy" to 0.0)
+        val ok = SpecPlayer.rewardRows(spec, start, mapOf("xp:magic" to 875.0, "obj:amulet_of_accuracy" to 1.0))
+        assertEquals(emptyList<SpecPlayer.Row>(), ok)
+        val missing = SpecPlayer.rewardRows(spec, start, mapOf("xp:magic" to 0.0, "obj:amulet_of_accuracy" to 1.0))
+        assertEquals(listOf("reward"), missing.map { it.kind })
+        assertTrue("875" in missing.single().detail, missing.single().detail)
+    }
+
+    /** Proof test (design 8): a granted quest item is a grant gap on the edge that needed it. */
+    @Test
+    fun `a runtime grant maps to its edge`() {
+        val built = SpecPlayer.build(QuestSpecs.load("imp_catcher"), registered = true)
+        val n = built.edgeSteps[1].first
+        val lines = listOf("PLAYTHROUGH Imp Catcher step $n SPECGRANT: red_bead x1: no [item_sources] entry")
+        val report = SpecPlayer.report(built, failure = null, sha = "t", runnerSha = "t", lines = lines)
+        val grant = report.rows.single { it.kind == "grant" }
+        assertEquals("1->2", grant.edge)
+        assertFalse(report.full, report.summary)
+    }
+
+    @Test
+    fun `can_hand_in needs every item of its hand-in list`() {
+        val spec =
+            QuestSpecs.parseText(
+                "hand",
+                """
+                schema_version = 1
+                [quest]
+                key = "hand"
+                name = "Hand"
+                wiki_page = "Hand"
+                varp = "imp"
+                complete = 2
+                quest_points = 1
+                scroll_obj = "amulet_of_accuracy"
+                dialogue = "imp_catcher"
+                [[hand_ins]]
+                key = "beads"
+                items = [{ obj = "red_bead", mark = "imp=1" }, { obj = "white_bead", mark = "imp=1" }]
+                then = ["complete"]
+                [[talk]]
+                npcs = ["wizard_mizgog_quest"]
+                [[talk.rules]]
+                when = ["state=0"]
+                section = "Talking to Wizard Mizgog"
+                then = ["set_state:1"]
+                [[talk.rules]]
+                when = ["state=1", "can_hand_in:beads"]
+                section = "Giving the beads to Wizard Mizgog"
+                then = ["hand_in:beads"]
+                """.trimIndent(),
+            )
+        val path = SpecPlan.shortestPath(spec)
+        assertEquals(listOf(1, 2), path.map { it.second.to }, "path: $path")
+        assertEquals(listOf("red_bead", "white_bead"), SpecPlan.itemNeeds(path[1].second.guards, spec.items, spec.handIns))
     }
 
     @Test

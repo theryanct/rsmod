@@ -84,6 +84,7 @@ import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy.Companion.LUNAR_DI
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
 import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun.Companion.DTTD
 import org.rsmod.content.quests.misthalinmystery.MisthalinMystery.Companion.MISTHALIN_MYSTERY
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
 import org.rsmod.content.quests.monksfriend.MonksFriend.Companion.MONKS_FRIEND
@@ -242,6 +243,7 @@ public object BuiltQuests {
             MAGE_ARENA_I,
             MERLINS_CRYSTAL,
             LOST_TRIBE,
+            DTTD,
             MAKING_HISTORY,
             MISTHALIN_MYSTERY,
             MONKEY_MADNESS_I,
