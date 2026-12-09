@@ -10,18 +10,18 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
  * quest is complete (Ryan 12-08: quest unlocks stay locked, no early access). Stat Spy is not
  * built yet (no handler to gate). Read from the quest varbit, as the Lunar Diplomacy gates are.
  */
-internal object DreamMentorSpellGate {
+public object DreamMentorSpellGate {
     /** Dream Mentor's complete state (specs/dream_mentor.toml). */
     const val COMPLETE: Int = 28
 
     /** True (and says why) when Dream Mentor isn't complete. */
-    fun ProtectedAccess.dreamMentorLocked(): Boolean {
+    public fun ProtectedAccess.dreamMentorLocked(): Boolean {
         if (player.vars[DreamMentorGateVarBits.dream_prog] >= COMPLETE) return false
         mes("You need to complete Dream Mentor to cast this spell.") // Authored (not Wiki).
         return true
     }
 }
 
-internal object DreamMentorGateVarBits : VarBitReferences() {
-    val dream_prog = find("dream_prog")
+public object DreamMentorGateVarBits : VarBitReferences() {
+    public val dream_prog = find("dream_prog")
 }

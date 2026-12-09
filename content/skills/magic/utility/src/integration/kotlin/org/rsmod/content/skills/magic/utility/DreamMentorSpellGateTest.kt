@@ -33,6 +33,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.magic.utility.DreamMentorSpellGate.dreamMentorLocked
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
@@ -47,20 +48,20 @@ class DreamMentorSpellGateTest {
     class Deps @Inject constructor()
 
     @Test
-    fun GameTestState.`humidify is refused before dream mentor and works after`() = runSpellTest {
+    fun GameTestState.`humidify is refused before dream mentor and works after`() = runSpellTest { humidify ->
         prepare()
         val bucket = obj("bucket_empty")
         player.inv[0] = InvObj(bucket)
-        cast()
+        cast(humidify)
         assertEquals(1, player.inv.count(bucket)) { "Humidify filled a bucket before Dream Mentor" }
         VarPlayerIntMapSetter.set(player, DreamMentorGateVarBits.dream_prog, DreamMentorSpellGate.COMPLETE)
-        cast()
+        cast(humidify)
         assertEquals(0, player.inv.count(bucket)) { "Humidify still refused after Dream Mentor" }
         assertEquals(1, player.inv.count(obj("bucket_water")))
     }
 
     @Test
-    fun GameTestState.`the shared gate locks until the quest is complete`() = runSpellTest {
+    fun GameTestState.`the shared gate locks until the quest is complete`() = runSpellTest { _ ->
         prepare()
         player.withProtectedAccess { assertTrue(dreamMentorLocked()) { "unlocked at state 0" } }
         VarPlayerIntMapSetter.set(player, DreamMentorGateVarBits.dream_prog, DreamMentorSpellGate.COMPLETE - 2)
@@ -80,14 +81,15 @@ class DreamMentorSpellGateTest {
         advance(ticks = 2)
     }
 
-    private fun GameTestScope.cast() {
-        eventBus.publish(IfOverlayButton(player, LunarComponents.humidify, -1, null, IfButtonOp.Op1))
+    private fun GameTestScope.cast(humidify: ComponentType) {
+        eventBus.publish(IfOverlayButton(player, humidify, -1, null, IfButtonOp.Op1))
         advance(ticks = 6)
     }
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
 
-    private fun GameTestState.runSpellTest(body: GameTestScope.() -> Unit) =
+    private fun GameTestState.runSpellTest(body: GameTestScope.(ComponentType) -> Unit) {
+        val humidify = cacheTypes.components.values.first { it.internalName == "magic_spellbook:humidify" }
         runInjectedGameTest(
             Deps::class,
             SpellTestModule,
@@ -99,8 +101,9 @@ class DreamMentorSpellGateTest {
             RuneSubstituteScript::class,
             UnlimitedRuneScript::class,
         ) {
-            body()
+            body(humidify)
         }
+    }
 
     private object SpellTestModule : AbstractModule() {
         override fun configure() {
