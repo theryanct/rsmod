@@ -347,7 +347,9 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.ledgeDoor() {
-        val wearing = invTotal(worn, WfObjs.amulet) > 0
+        // Wiki (Waterfall Dungeon): the amulet may be worn or carried, and "it is not needed after
+        // the quest" (Roving Elves, the fire giants).
+        val wearing = state >= COMPLETE || invTotal(worn, WfObjs.amulet) > 0 || carries(WfObjs.amulet)
         val hooks =
             SimpleQuestHooks(
                 conditions =
