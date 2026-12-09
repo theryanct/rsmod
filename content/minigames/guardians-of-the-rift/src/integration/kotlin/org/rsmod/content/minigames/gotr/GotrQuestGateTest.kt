@@ -9,8 +9,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.quests.framework.BuiltQuests
-import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
@@ -27,14 +26,15 @@ class GotrQuestGateTest {
             startGame()
             player.setFeature(Feature.QuestGates, true)
             player.setBaseLevel(stats.runecrafting, COSMIC_LEVEL)
-            val lostCity = BuiltQuests.all.first { it.name == "Lost City" }
+            // The quests module isn't on this source set's classpath: Lost City's varp by name.
+            val zanaris = cacheTypes.varps.values.first { it.internalName == "zanaris" }
             val talisman = firstObjType { it.internalName == "gotr_portal_talisman_cosmic" }
             val portalTile = player.coords.translate(2, 0)
             allocZoneCollision(portalTile)
             val portal = placeMapLoc(portalTile, findLocTypes { it.internalName == "gotr_portal_cosmic" }.first())
             player.inv[0] = InvObj(talisman)
 
-            player.setQuestState(lostCity, lostCity.complete - 1)
+            VarPlayerIntMapSetter.set(player, zanaris, LOST_CITY_COMPLETE - 1)
             val inArena = player.coords
             player.useOnLoc(portal, invSlot = 0)
             val heard = advanceCollecting(6)
@@ -42,7 +42,7 @@ class GotrQuestGateTest {
             assertTrue(player.coords.chebyshevDistance(inArena) <= 3) { "entered before lost city: ${player.coords}" }
             assertEquals(1, player.inv.count(talisman), "talisman used before lost city")
 
-            player.setQuestState(lostCity, lostCity.complete)
+            VarPlayerIntMapSetter.set(player, zanaris, LOST_CITY_COMPLETE)
             player.useOnLoc(portal, invSlot = 0)
             advanceCollecting(6)
             assertTrue(player.coords.chebyshevDistance(inArena) > 50) { "not taken to the cosmic altar: ${player.coords}" }
@@ -73,6 +73,8 @@ class GotrQuestGateTest {
 
     private companion object {
         const val COSMIC_LEVEL = 27
+        /** LostCity.COMPLETE (zanaris varp). */
+        const val LOST_CITY_COMPLETE = 6
         const val REFUSAL = "You need to complete Lost City to enter this portal."
         val BARRIER = CoordGrid(3615, 9483, 0)
         val LOBBY = CoordGrid(3615, 9480, 0)
