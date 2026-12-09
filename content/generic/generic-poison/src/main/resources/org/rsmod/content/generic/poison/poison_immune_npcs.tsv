@@ -1,6 +1,7 @@
 # Poison-immune npc forms (OSRS Wiki Infobox Monster poisonresistance = 100, per version; checker 2026-12-09,
 # quest-audit/poison-immune-npcs-perform.tsv). Columns: id, internal name (the key), wiki page, version, venom_immune
 # (stored for venom, not wired). Excluded (checker sweep 12-09): 1, 6 (JalTok-Jad placeholder ids), 8163, 8183, 8184, 8185
+# One row per id: 18 ids listed under two pages (echo / unbound variants) keep their first.
 # (Chocco Chicken event ids that are other npcs in rev 243), 19597 (no rev-243 npc).
 319	corp_beast	Corporeal Beast		y
 410	slayer_kursk_1	Kurask	Normal	y
@@ -9,7 +10,6 @@
 476	swamp_wallbeast_combat	Wall beast	Beast	y
 498	smoke_devil	Smoke devil		y
 499	smoke_devil_boss	Thermonuclear smoke devil		y
-499	smoke_devil_boss	Thermonuclear smoke devil (Echo)		y
 690	fourdiamonds_sword_bandit_1	Bandit (Bandit Camp)	Level 74	y
 695	fourdiamonds_sword_bandit_free	Bandit (Bandit Camp)	Level 57	y
 823	melzar_the_mad	Melzar the Mad		y
@@ -405,7 +405,6 @@
 7817	fossil_mine_lavabeast	Lava beast		y
 7851	gargboss_dusk_phase1_defensive	Dusk	First form	y
 7852	gargboss_dawn_phase1	Dawn		y
-7852	gargboss_dawn_phase1	Dawn (Echo)		y
 7853	gargboss_dawn_phase1_transition	Dawn		y
 7854	gargboss_dusk_phase1_transition	Dusk	First form	y
 7855	gargboss_dusk_phase1_flytransition	Dusk	First form	y
@@ -413,14 +412,12 @@
 7859	ma2_boss_guthix	Derwen		y
 7860	ma2_boss_zamorak	Porazdir		y
 7882	gargboss_dusk_phase2_attacking	Definitely Not Dusk		y
-7882	gargboss_dusk_phase2_attacking	Dusk	First form	y
 7883	gargboss_dusk_phase3_defensive	Dusk	First form	y
 7884	gargboss_dawn_phase3	Dawn		y
 7885	gargboss_dawn_death	Dawn		y
 7886	gargboss_dusk_phase3_transition	Dusk	First form	y
 7887	gargboss_dusk_phase4_spawn	Dusk	Second form	y
 7888	gargboss_dusk_phase4	Dusk	Second form	y
-7888	gargboss_dusk_phase4	Dusk (Echo)		y
 7889	gargboss_dusk_death	Dusk	Second form	y
 7894	nzone_hosidiusquest_snake_hard	Sand Snake (Nightmare Zone)	Hard	y
 7895	nzone_hosidiusquest_snake_normal	Sand Snake (Nightmare Zone)	Normal	y
@@ -525,7 +522,6 @@
 8564	molch_lizardbrute_1	Lizardman brute	Battlefront	y
 8565	molch_lizardshaman_1	Lizardman shaman	Lizardman Temple	y
 8583	hespori	Hespori		y
-8583	hespori	Hespori (Echo)		y
 8610	wyrm_dark	Wyrm	Idle	y
 8611	wyrm_light	Wyrm	Attacking	y
 8612	drake	Drake		y
@@ -588,7 +584,6 @@
 9035	crystal_hunllef_melee_hm	Corrupted Hunllef		y
 9036	crystal_hunllef_ranged_hm	Corrupted Hunllef		y
 9037	crystal_hunllef_magic_hm	Corrupted Hunllef		y
-9037	crystal_hunllef_magic_hm	Corrupted Hunllef (Echo)		y
 9038	crystal_hunllef_death_hm	Corrupted Hunllef		y
 9040	crystal_rat_hm	Corrupted Rat		y
 9041	crystal_spider_hm	Corrupted Spider		y
@@ -606,7 +601,6 @@
 9246	nzone_sote_arianwyn_hard	Arianwyn (Nightmare Zone)	Hard Mode	y
 9247	nzone_sote_essyllt_hard	Essyllt (Nightmare Zone)	Hard Mode	y
 9248	nzone_sote_arianwyn_normal	Arianwyn		y
-9248	nzone_sote_arianwyn_normal	Arianwyn (Nightmare Zone)	Normal Mode	y
 9249	nzone_sote_essyllt_normal	Essyllt (Nightmare Zone)	Normal Mode	y
 9258	superior_basilisk_knight	Basilisk Sentinel		y
 9287	vikingexile_basilisk_superior	Monstrous Basilisk (The Fremennik Exiles)		y
@@ -634,21 +628,13 @@
 9432	nightmare_initial	The Nightmare		y
 9433	nightmare_dying	The Nightmare		y
 9435	nightmare_totem_1_ready	Totem (Phosani's Nightmare)		y
-9435	nightmare_totem_1_ready	Totem (The Nightmare)		y
 9436	nightmare_totem_1_charged	Totem (Phosani's Nightmare)		y
-9436	nightmare_totem_1_charged	Totem (The Nightmare)		y
 9438	nightmare_totem_2_ready	Totem (Phosani's Nightmare)		y
-9438	nightmare_totem_2_ready	Totem (The Nightmare)		y
 9439	nightmare_totem_2_charged	Totem (Phosani's Nightmare)		y
-9439	nightmare_totem_2_charged	Totem (The Nightmare)		y
 9441	nightmare_totem_3_ready	Totem (Phosani's Nightmare)		y
-9441	nightmare_totem_3_ready	Totem (The Nightmare)		y
 9442	nightmare_totem_3_charged	Totem (Phosani's Nightmare)		y
-9442	nightmare_totem_3_charged	Totem (The Nightmare)		y
 9444	nightmare_totem_4_ready	Totem (Phosani's Nightmare)		y
-9444	nightmare_totem_4_ready	Totem (The Nightmare)		y
 9445	nightmare_totem_4_charged	Totem (Phosani's Nightmare)		y
-9445	nightmare_totem_4_charged	Totem (The Nightmare)		y
 9446	nightmare_sleepwalker_1	Sleepwalker (monster)	1	y
 9447	nightmare_sleepwalker_2	Sleepwalker (monster)	2	y
 9448	nightmare_sleepwalker_3	Sleepwalker (monster)	3	y
@@ -733,7 +719,6 @@
 10537	soul_wars_soul_strong_2	Forgotten Soul (Soul Wars)	Level 76	y
 10589	shade_level6	Urium Shade	Shade	y
 10623	jad_challenge_jad	JalTok-Jad		y
-10623	jad_challenge_jad	Unbound JalTok-Jad		y
 10768	tob_xarpus_combat_story	Xarpus		y
 10772	tob_xarpus_combat_hard	Xarpus		y
 10774	tob_nylocas_incoming_melee_story	Nylocas Ischyros	Small (Entry Mode)	y
@@ -1027,7 +1012,6 @@
 12818	colosseum_manticore	Manticore		y
 12819	colosseum_shockwave_colossus	Shockwave Colossus		y
 12821	colosseum_sol_p1	Sol Heredit		y
-12821	colosseum_sol_p1	Sol Heredit (Echo)		y
 13004	varlamore_buffalo	Buffalo		y
 13011	pmoon_boss_blood_moon_vis	Blood Moon		y
 13012	pmoon_boss_eclipse_moon_vis	Eclipse Moon	Regular	y
@@ -1047,7 +1031,6 @@
 13673	araxxor_minion_explode	Ruptura Araxyte		y
 13675	araxxor_minion_venom	Acidic Araxyte		y
 13685	amoxliatl	Amoxliatl	Post-quest	y
-13685	amoxliatl	Amoxliatl (Echo)		y
 13686	amoxliatl_quest	Amoxliatl	Quest	y
 13784	vmq3_tower_trial_4_boss	Prince Itzla Arkan		y
 13785	vmq3_tower_trial_4_boss_done	Prince Itzla Arkan		y

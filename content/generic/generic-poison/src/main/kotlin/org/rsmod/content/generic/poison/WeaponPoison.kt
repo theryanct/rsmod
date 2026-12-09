@@ -178,7 +178,7 @@ constructor(
 /**
  * `poison_immune_npcs.tsv`: the npc forms the Wiki lists as immune to poison (Infobox Monster
  * `poisonresistance` = 100, per version), keyed by internal name. A table rather than the npc types'
- * `poison_immunity` param, so 1,153 types aren't edited. Its venom column is stored, not yet used.
+ * `poison_immunity` param, so 1,135 types aren't edited. Its venom column is stored, not yet used.
  */
 object PoisonImmunity {
     private val immune: Set<String> by lazy {

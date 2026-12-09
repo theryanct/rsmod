@@ -209,7 +209,7 @@ class WeaponPoisonTest {
         assertTrue("dttd_sigmund_melee" in names)
         assertFalse(PoisonImmunity.isImmune("dttd_sigmund_melee"), "dttd Sigmund poisonable")
         assertFalse(PoisonImmunity.isImmune("man"))
-        assertEquals(1153, PoisonImmunity.size, "the table's rows")
+        assertEquals(1135, PoisonImmunity.size, "one row per immune npc id")
     }
 
     @Test
