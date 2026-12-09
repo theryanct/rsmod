@@ -11,6 +11,21 @@ LockedPassages, QuestDrops, Followers). Anything the vocabulary below can't say 
 **named hook** in Kotlin (`hook = "..."` on a rule, or `[quest].hooks`), the same way boss specs
 work. A quest is never forked into its own engine, and a spec never contains Kotlin.
 
+**Kotlin anchor (required).** Every spec'd quest keeps one script in its package (the anchor):
+its companion declares the `QuestDef` (name/complete/QP/reward lines read from the spec, the
+progress var and scroll obj as literal `find(...)` refs in the anchor's refs objects), and its
+`startup()` calls `with(spec) { bind(QUEST_DEF, "<key>", Anchor::class.java) }` (QuestSpecRunner).
+Named hooks are registered by the anchor too. The anchor keeps QuestAudit attribution,
+BuiltQuests and the playthrough's script list unchanged.
+
+**Built so far (v1).** The loader rejects anything not yet built, so a spec never carries
+vocabulary that is silently ignored. Built: `[quest]`, `[items]`, `[[journal]]`, `[[talk]]`
+(rules/conditions/options/use_items/authored), `[rewards]` (lines, xp, items), `[test]` (read by
+the playthrough generator only); predicates `state*`, `started`, `complete`, `not_started`,
+`carries*`; actions `set_state`, `take`, `take_all`, `give`, `section`, `complete`, `mes`. The
+rest of this document is the agreed contract; each part is switched on as a quest needs it (ASH
+first), with a changelog line here.
+
 Sources, marked on each key below:
 - `[wiki]`: from the OSRS Wiki (quest page, Quick guide, `Transcript:` page, Infobox Quest),
   filled by `rsmod-build-scripts/quest_spec_gen.py` from `~/code/wiki-cache`.
@@ -70,7 +85,7 @@ Actions (`then`, `do`, `[talk.options]` values) are strings run in order:
 | `complete` | int | qh/wiki | progress value at completion |
 | `quest_points` | int | wiki | |
 | `scroll_obj` | string | cache | the reward scroll's item |
-| `dialogue` | string | wiki | `.dialogue` resource (generated from the `Transcript:` page), beside the quest's package resources |
+| `dialogue` | string | wiki | the `.dialogue` file name (no extension) in the anchor's resource package (generated from the `Transcript:` page) |
 | `qh` | string | qh | Quest Helper key (`impcatcher`) |
 | `list_row` | string | cache | only when the dbrow isn't `quest_<name letters>` |
 | `hooks` | list | person | Kotlin hook scripts this quest needs (by name) |
@@ -140,3 +155,4 @@ so give the real one).
 ## Changelog
 
 - 1 (2026-12-08): first version.
+- 1 (2026-12-08, clarification): Kotlin anchor rule; `dialogue` is a file next to the anchor; "Built so far" list.
