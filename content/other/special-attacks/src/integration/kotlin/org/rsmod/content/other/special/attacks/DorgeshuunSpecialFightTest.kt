@@ -1,0 +1,134 @@
+package org.rsmod.content.other.special.attacks
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import com.google.inject.multibindings.Multibinder
+import jakarta.inject.Inject
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.specials.SpecialAttackMap
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * Backstab in a real fight (the attack op, PvN combat, the spec registry): a fresh target is hit
+ * even when accuracy alone can't land (Attack 1 against Defence 500) and 75% energy is spent; before
+ * Death to the Dorgeshuun the spec spends nothing and says why.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class DorgeshuunSpecialFightTest {
+    class Deps @Inject constructor()
+
+    @Test
+    fun GameTestState.`backstab hits an unsuspecting target and costs 75 percent`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val npc = setUp(dttdDone = true)
+            val hpBefore = npc.hitpoints
+            player.opNpc2(npc)
+            advanceUntil({ npc.hitpoints < hpBefore }, timeoutTicks = 10) {
+                "Backstab never hit (hp ${npc.hitpoints}/$hpBefore, energy ${energy()})"
+            }
+            assertEquals(250, energy(), "100% -> 25%")
+            assertTrue(npc.defenceLvl < DEFENCE, "Defence drained by the damage (${npc.defenceLvl})")
+        }
+
+    @Test
+    fun GameTestState.`a locked backstab spends no energy and says why`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val npc = setUp(dttdDone = false)
+            player.opNpc2(npc)
+            advance(ticks = 3)
+            assertEquals(1000, energy(), "no energy spent")
+            assertMessageSent(DorgeshuunSpecialAttacks.LOCKED_MESSAGE)
+        }
+
+    private fun GameTestScope.setUp(dttdDone: Boolean): Npc {
+        for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(SPOT.translate(dx, dz))
+        player.placeAt(SPOT)
+        player.setFeature(Feature.QuestGates, true)
+        player.setBaseLevel(stats.attack, 1)
+        player.setCurrentLevel(stats.attack, 1)
+        for (stat in listOf(stats.strength, stats.hitpoints, stats.defence)) {
+            player.setBaseLevel(stat, 99)
+            player.setCurrentLevel(stat, 99)
+        }
+        player.worn[Wearpos.RightHand.slot] = InvObj(cacheTypes.objs.values.first { it.internalName == "dttd_bone_dagger" })
+        varp("sa_energy", 1000)
+        varp("sa_attack", 1)
+        VarPlayerIntMapSetter.set(
+            player,
+            cacheTypes.varbits.types.values.first { it.internalName == "dttd_main" },
+            if (dttdDone) DorgeshuunSpecialAttacks.DTTD_COMPLETE else 0,
+        )
+        advance(ticks = 10)
+        val type = cacheTypes.npcs.values.first { it.internalName == "man" }
+        val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
+        npc.infoProtocol = ObservedNpcInfo
+        npc.baseDefenceLvl = DEFENCE
+        npc.defenceLvl = DEFENCE
+        npc.hitpoints = 100
+        return npc
+    }
+
+    private fun GameTestScope.varp(name: String, value: Int) =
+        VarPlayerIntMapSetter.set(player, cacheTypes.varps.values.first { it.internalName == name }, value)
+
+    private fun GameTestScope.energy(): Int =
+        player.vars[cacheTypes.varps.values.first { it.internalName == "sa_energy" }]
+
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private object FightModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            Multibinder.newSetBinder(binder(), SpecialAttackMap::class.java)
+                .addBinding()
+                .to(DorgeshuunSpecialAttacks::class.java)
+        }
+    }
+
+    private companion object {
+        val SPOT = CoordGrid(6400, 6400)
+        const val DEFENCE = 500
+
+        @Suppress("UNCHECKED_CAST")
+        fun script(name: String): KClass<out PluginScript> = Class.forName(name).kotlin as KClass<out PluginScript>
+
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                script("org.rsmod.api.combat.scripts.PvNCombatScript"),
+                script("org.rsmod.api.combat.scripts.NpcRetaliateScript"),
+                script("org.rsmod.api.specials.scripts.SpecialAttackScript"),
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+            )
+    }
+}
