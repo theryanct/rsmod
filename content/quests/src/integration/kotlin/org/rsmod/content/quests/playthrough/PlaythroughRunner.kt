@@ -995,26 +995,29 @@ class PlaythroughRunner(
     /**
      * A logout in the middle of a sequence: the player is dropped even when busy (a disconnect
      * doesn't wait for idle), saved and loaded onto a NEW slot (a new `uid`, a new [Player], as
-     * live), so script state keyed by the old player is gone. [restart]: a server restart, the
-     * quest's temp npcs around the player are despawned too.
+     * live), so script state keyed by the old player is gone. [restart]: a server restart, in
+     * its real order: logout (save), the quest's temp npcs around the player are despawned (the
+     * world boots empty), THEN the player logs in, so login-restore hooks see the empty world.
+     * In-memory quest maps keyed by the old player can't be cleared generically; the new slot
+     * (new uid / new [Player]) already makes them unreachable.
      */
     private fun midRelog(why: String, restart: Boolean) {
         val temps = questTempNpcs()
         val oldSlot = player.slotId
         player.clearInteraction()
+        var despawned = 0
+        val despawnTemps = {
+            for (npc in temps) {
+                if (deps.npcList[npc.slotId] === npc) {
+                    deps.npcRepo.del(npc, Int.MAX_VALUE)
+                    despawned++
+                }
+            }
+        }
         try {
-            relog(auto = true, mid = true)
+            relog(auto = true, mid = true, beforeLogin = if (restart) despawnTemps else ({}))
         } catch (e: PlaythroughFailure) {
             fail("MID-RELOG ($why): ${e.message?.substringAfter(": ")}")
-        }
-        var despawned = 0
-        if (restart) {
-            for (npc in temps) {
-                if (deps.npcList[npc.slotId] !== npc) continue
-                deps.npcRepo.del(npc, Int.MAX_VALUE)
-                despawned++
-            }
-            tick()
         }
         midRelogs++
         log(
@@ -1513,13 +1516,13 @@ class PlaythroughRunner(
      * when it is a declared [LoginRelocation]; after an [auto] relog the player is then put back
      * at the saved coords so the playthrough's route continues.
      */
-    private fun relog(auto: Boolean = false, mid: Boolean = false) {
+    private fun relog(auto: Boolean = false, mid: Boolean = false, beforeLogin: () -> Unit = {}) {
         closeIdleModal()
         if (!mid && (!isIdle() || player.ui.modals.isNotEmpty())) {
             fail("can't relog: the player is busy (interaction or modal open)")
         }
         val before = snapshot(player)
-        val loaded = scope.relog(newSlot = mid)
+        val loaded = scope.relog(newSlot = mid, beforeLogin = beforeLogin)
         if (scope.player !== loaded) fail("the scope still points at the logged-out player")
         tick()
         val after = snapshot(player)
