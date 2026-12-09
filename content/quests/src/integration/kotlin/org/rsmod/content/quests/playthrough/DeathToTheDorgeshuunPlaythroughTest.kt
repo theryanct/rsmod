@@ -296,6 +296,32 @@ class DeathToTheDorgeshuunPlaythroughTest {
             }
         )
 
+    /**
+     * Wiki rewards gate: Dorgesh-Kaan's door and the water wheel tunnel (Mistag's Watermill) stay
+     * shut until the quest is done, then open. Lost Tribe done shows Mistag's 3-op form already.
+     */
+    @Test
+    fun GameTestState.`dorgesh-kaan door and the water wheel tunnel open only with the quest`() =
+        runPlaythrough(
+            playthrough(DTTD, DeathToTheDorgeshuun::class, OsfWorld::class, TempSpawnsScript::class, FollowersScript::class) {
+                completeOtherQuest(LOST_TRIBE)
+                // Before: both refuse, and the player stays put.
+                locOp("cave_goblin_city_doorr", "Open", near = CITY_DOOR, radius = 2, expectDialogue = false)
+                expectMessage("The door is locked.")
+                expectNear(CITY_DOOR, 3)
+                npcOp("lost_tribe_mistag", "Watermill", at = MISTAG, expectDialogue = false)
+                expectMessage("The way to the water mill is still blocked.")
+                expectNear(MISTAG, 3)
+                // After: the door lets you into the city and Mistag shows the way to the tunnel.
+                forceState(DeathToTheDorgeshuun.COMPLETE)
+                npcOp("lost_tribe_mistag", "Watermill", at = MISTAG, expectDialogue = false)
+                expectNear(DeathToTheDorgeshuun.WATERMILL_TUNNEL, 2)
+                standAt(CITY_DOOR.translate(0, 1), teleport = true)
+                locOp("cave_goblin_city_doorr", "Open", near = CITY_DOOR, radius = 2, expectDialogue = false)
+                expectNear(CITY_ENTRANCE, 1)
+            }
+        )
+
     private companion object {
         /** Steps of at most [HOP] tiles: under the quest's teleport check (12 a tick). */
         const val HOP = 8
