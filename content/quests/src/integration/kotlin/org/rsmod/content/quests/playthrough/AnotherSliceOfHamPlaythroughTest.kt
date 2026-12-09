@@ -193,7 +193,7 @@ class AnotherSliceOfHamPlaythroughTest {
 
                 // Again: hide behind the marked crate, then out in front of the end guard.
                 locOp("slice_ladder_laddertop_swamp", "Climb-down", near = SWAMP_LADDER)
-                talk("slice_sergeant_mossfists", scripted = true, options = listOf("One of you wait here"))
+                talk("slice_sergeant_mossfists", at = BASE_MOSSFISTS, scripted = true, options = listOf("One of you wait here"))
                 expectHeard("One of you wait here.")
                 locOp("slice_stealth_crate_stacked", "Hide-behind", near = MARKED_CRATE)
                 idle(10)
@@ -348,6 +348,8 @@ class AnotherSliceOfHamPlaythroughTest {
         val DARK_HOLE = CoordGrid(3169, 3172, 0)
         val CAVE_SERGEANT = CoordGrid(3170, 9571, 0)
         val SWAMP_LADDER = CoordGrid(3171, 9568, 0)
+        /** Where the quest spawns Mossfists on entering the base. */
+        val BASE_MOSSFISTS = CoordGrid(2398, 5555, 0)
         val MARKED_CRATE = CoordGrid(2408, 5538, 0)
         /** Quest Helper's lure tile, in front of the end guard. */
         val PAST_CRATES = CoordGrid(2412, 5537, 0)
