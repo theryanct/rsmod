@@ -171,6 +171,7 @@ op = "Open"
 lines = ["10,000 Strength XP", "Ability to wield the Crystal shield and the Crystal bow (with 50 Agility and 70 Ranged for the bow, and 50 Agility and 70 Defence for the shield)", "Crystal shield or Crystal bow with 500 charges"]
 xp = [{ stat = "strength", amount = 10000 }]
 # The bow or shield is Islwyn's choice (hook:roving_reward_bow / _shield), not a scroll item.
+choice = [{ obj = "crystal_bow", count = 1 }, { obj = "crystal_shield", count = 1 }]
 
 [test]
 start = [2207, 3159, 0]
