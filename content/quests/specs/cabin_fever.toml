@@ -14,10 +14,10 @@ quest_points = 2
 scroll_obj = "coins"
 dialogue = "cabin_fever"
 qh = "cabinfever"
-hooks = ["fever_set_sail", "fever_to_port", "fever_to_battle"]  # QuestSpecHooks names registered by world (bodies are theirs)
+hooks = ["fever_set_sail", "fever_to_port", "fever_to_battle", "fever_locker_nothing"]  # QuestSpecHooks names registered by world (bodies are theirs)
 # Battle states the hooks' scenes set (CabinFeverHooks): sabotage, leaks, plunder, cannon, canister
 # done, then the final hit completes. Port only moves you.
-hook_states = { fever_set_sail = [40, 60, 80, 100, 120, "complete"], fever_to_battle = [40, 60, 80, 100, 120, "complete"], fever_to_port = [] }
+hook_states = { fever_set_sail = [40, 60, 80, 100, 120, "complete"], fever_to_battle = [40, 60, 80, 100, 120, "complete"], fever_to_port = [], fever_locker_nothing = [] }
 
 # Stages (Quest Helper, varp fever_quest): 0 start, 10 agreed (board the Adventurous), 20 talked on
 # the ship, 30 sabotage the enemy cannon, 40 talk to Bill, 50 patch the holes, 60 talk to Bill,
@@ -267,6 +267,10 @@ when = ["state=130"]
 then = ["give:fever_fuse", "give:fever_cannon_ball"]
 after = [{ if = ["!carries:fever_cannon_prod"], do = ["give:fever_cannon_prod"] }]
 
+[[interact.rules]]
+when = ["started"]
+then = ["hook:fever_locker_nothing"]  # "You don't need [..] right now." (the box names an item: CabinFeverHooks)
+
 [[interact]]
 loc = "fever_weapons_locker_open"
 op = "Search"
@@ -294,6 +298,10 @@ after = [{ if = ["!carries:fever_cannon_prod"], do = ["give:fever_cannon_prod"] 
 when = ["state=130"]
 then = ["give:fever_fuse", "give:fever_cannon_ball"]
 after = [{ if = ["!carries:fever_cannon_prod"], do = ["give:fever_cannon_prod"] }]
+
+[[interact.rules]]
+when = ["started"]
+then = ["hook:fever_locker_nothing"]  # "You don't need [..] right now." (the box names an item: CabinFeverHooks)
 
 # The enemy pirates (Talk-To) during the battle. Authored (not Wiki): which pirate says which of the
 # Wiki's eight lines (fever_pirate_enemy_09/10 are left unbound).

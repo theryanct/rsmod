@@ -102,6 +102,7 @@ constructor(
             action(SET_SAIL) { setSail() }
             action(TO_PORT) { toPort() }
             action(TO_BATTLE) { toBattle() }
+            action(LOCKER_NOTHING) { lockerNothing() }
         }
     }
 
@@ -170,6 +171,9 @@ constructor(
         onOpLocU(FeverLocs.cannon, FeverObjs.canister) { loadAmmo(AMMO_CANISTER) }
         onOpLocU(FeverLocs.cannon, FeverObjs.cannon_ball) { loadAmmo(AMMO_BALL) }
         onOpLocU(FeverLocs.cannon, FeverObjs.fuse) { addFuse() }
+        onOpLocU(FeverLocs.cannon, FeverObjs.steel_cannonball) {
+            runQuestSection(null, dialogue, "Attempting to load a steel cannonball into the cannon")
+        }
         for (box in FeverObjs.tinderboxes) onOpLocU(FeverLocs.cannon, box) { fire() }
         onOpLoc1(FeverLocs.our_powder_barrel) { takePowder() }
     }
@@ -177,6 +181,22 @@ constructor(
     private fun ProtectedAccess.state(): Int = player.questState(quest)
 
     private fun ProtectedAccess.setState(value: Int) = player.setQuestState(quest, value)
+
+    /**
+     * The gun locker with nothing to give now: the Wiki's box names the locker's item you don't
+     * need. Which one is authored (not Wiki): a fuse while sabotaging (30), else the ramrod.
+     */
+    private suspend fun ProtectedAccess.lockerNothing() {
+        val item = if (state() == SABOTAGE) "any Fuse" else "a Ramrod" // Authored (not Wiki).
+        runQuestSection(
+            null,
+            dialogue,
+            "Attempting to take other items from the gun locker",
+            SimpleQuestHooks(
+                rewrites = { it.replace("[a Ramrod/a cannon ball/a canister/any Fuse]", item) }
+            ),
+        )
+    }
 
     private fun ProtectedAccess.carriesAny(objs: List<ObjType>): ObjType? =
         objs.firstOrNull { invTotal(inv, it) > 0 }
@@ -660,6 +680,7 @@ constructor(
         const val SET_SAIL = "fever_set_sail"
         const val TO_PORT = "fever_to_port"
         const val TO_BATTLE = "fever_to_battle"
+        const val LOCKER_NOTHING = "fever_locker_nothing"
         const val DIALOGUE = "cabin_fever"
 
         // Quest Helper stages (varp fever_quest).
@@ -790,6 +811,7 @@ internal object FeverObjs : ObjReferences() {
     val ramrod = find("fever_cannon_prod")
     val canister = find("fever_cannister")
     val cannon_ball = find("fever_cannon_ball")
+    val steel_cannonball = find("mcannonball")
 
     /** Taken back at the end (Wiki): everything the ship handed out. */
     val ship_items =
