@@ -15,6 +15,9 @@ scroll_obj = "coins"
 dialogue = "cabin_fever"
 qh = "cabinfever"
 hooks = ["fever_set_sail", "fever_to_port", "fever_to_battle"]  # QuestSpecHooks names registered by world (bodies are theirs)
+# Battle states the hooks' scenes set (CabinFeverHooks): sabotage, leaks, plunder, cannon, canister
+# done, then the final hit completes. Port only moves you.
+hook_states = { fever_set_sail = [40, 60, 80, 100, 120, "complete"], fever_to_battle = [40, 60, 80, 100, 120, "complete"], fever_to_port = [] }
 
 # Stages (Quest Helper, varp fever_quest): 0 start, 10 agreed (board the Adventurous), 20 talked on
 # the ship, 30 sabotage the enemy cannon, 40 talk to Bill, 50 patch the holes, 60 talk to Bill,
