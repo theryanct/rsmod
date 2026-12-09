@@ -277,6 +277,10 @@ constructor(
         for (i in PIRATE_POSTS.indices) spawns.despawn(player, pirateKey(i))
     }
 
+    // transient: when this player's hold was first emptied since the last refill (a relog
+    // forgets it, and the trip back from port refills anyway).
+    private val emptiedAt = java.util.WeakHashMap<Player, Int>()
+
     private fun ProtectedAccess.refillPlunder() {
         vars[FeverVarBits.chest] = 0
         vars[FeverVarBits.crate] = 0
@@ -415,11 +419,19 @@ constructor(
             )
             return
         }
+        // Wiki (Bill): "ye wait for the pirates to stash some more in the hold ... Just give it a
+        // minute and head back!" The hold refills a minute after it was first emptied.
+        val since = emptiedAt[player]
+        if (since != null && mapClock - since >= REFILL_TICKS) {
+            emptiedAt.remove(player)
+            refillPlunder()
+        }
         val looted = vars[varbit] != 0
         val hooks = SimpleQuestHooks(defaultCondition = { looted })
         if (!looted) {
             vars[varbit] = 1
             invAdd(inv, FeverObjs.plunder, count)
+            emptiedAt.putIfAbsent(player, mapClock)
         }
         runQuestSection(null, dialogue, section, hooks)
     }
@@ -776,6 +788,8 @@ constructor(
         private const val PLANKS_PER_HOLE = 2
         private const val TACKS_PER_HOLE = 10
         private const val PLUNDER_NEEDED = 10
+        /** One minute (100 ticks): Bill's "give it a minute" for the hold to refill. */
+        private const val REFILL_TICKS = 100
         private const val HULL_HITS = 3
         private const val BLOW_UP_DAMAGE = 5
         private const val LIFETIME = 6000

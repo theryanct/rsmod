@@ -114,6 +114,8 @@ class CabinFeverSpecPlaythroughTest {
                 ladderUp(OUR_LADDER)
                 swingToEnemy()
                 ladderDown(ENEMY_LADDER)
+                // Wiki (Bill): "give it a minute and head back" for the hold to refill.
+                if (trip == 1) idle(100)
                 locOp("fever_multi_chest", "Plunder", near = ENEMY_HOLD, radius = 12)
                 locOp("fever_multi_crate", "Loot", near = ENEMY_HOLD, radius = 12)
                 locOp("fever_multi_barrel", "Ransack", near = ENEMY_HOLD, radius = 12) // the shown child (fever_barrel_full) says Ransack
