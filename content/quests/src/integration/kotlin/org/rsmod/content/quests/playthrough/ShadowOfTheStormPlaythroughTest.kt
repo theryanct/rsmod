@@ -98,6 +98,7 @@ class ShadowOfTheStormPlaythroughTest {
         expectCarrying("agrith_book")
         heldOp("agrith_book", "Read", expectDialogue = true)
         enterThroneRoom()
+        server("DIAG sots cast after entry (always fails: prints recent messages)") { error("DIAG") }
         // Denath's cast spawn, checked per step (step 53 chant once found none).
         expectNpc("agrith_denath", near = DENATH)
         talk("agrith_matthew")

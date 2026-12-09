@@ -815,6 +815,7 @@ constructor(
     /* The throne room */
 
     private suspend fun ProtectedAccess.enteredThroneRoom() {
+        player.mes("DIAG sots entered state=$state at=${player.coords} inRoom=${player.coords.inThroneRoom()}")
         if (state !in JOINED until COMPLETE) return
         rebuildCast(player)
         if (state == OUTSIDE) section(spawns.active(player, "patrick"), "Re-entering the portal")
@@ -862,6 +863,7 @@ constructor(
     }
 
     private fun rebuildCast(player: Player) {
+        player.mes("DIAG sots rebuild at=${player.coords} inRoom=${player.coords.inThroneRoom()} wanted=${castFor(player).map { it.first }}")
         if (!player.coords.inThroneRoom()) {
             castLogger.warn { "SotS cast not rebuilt: ${player.coords} is outside the throne room" }
             return
@@ -879,6 +881,8 @@ constructor(
                 attack = attack,
                 onKilled = { if (attack) naarKilled(it) },
             )
+            val live = spawns.active(player, key)
+            player.mes("DIAG sots spawn $key live=${live != null} slot=${live?.isSlotAssigned} at=${live?.coords}")
         }
     }
 
