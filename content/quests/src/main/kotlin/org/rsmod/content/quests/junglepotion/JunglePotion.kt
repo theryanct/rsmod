@@ -120,13 +120,13 @@ constructor(
 
     private suspend fun ProtectedAccess.talkTrufitus(npc: Npc) {
         if (state == 0) {
-            if (!player.isQuestComplete(DRUIDIC_RITUAL)) {
-                // Authored line (not Wiki): the Wiki requirement is Druidic Ritual (B2-13).
-                mes("You need to have completed Druidic Ritual to start Jungle Potion.")
-                return
-            }
+            // Wiki requirement: Druidic Ritual (B2-13). Real dialogue only: his Starting off talk
+            // runs either way, but "Yes." starts the quest only once the requirement is met.
+            val eligible = player.isQuestComplete(DRUIDIC_RITUAL)
             val hooks =
-                SimpleQuestHooks(options = mapOf("Yes." to { if (state == 0) setState(STARTED) }))
+                SimpleQuestHooks(
+                    options = mapOf("Yes." to { if (state == 0 && eligible) setState(STARTED) })
+                )
             runQuestSection(npc, dialogue, "Starting off", hooks)
             return
         }

@@ -21,7 +21,16 @@ class JunglePotionPlaythroughTest {
     fun GameTestState.`trufitus does not start it without druidic ritual`() =
         runPlaythrough(
             playthrough(JUNGLE_POTION, JunglePotion::class) {
-                talk("trufitus", at = TRUFITUS)
+                talk(
+                    "trufitus",
+                    at = TRUFITUS,
+                    options =
+                        listOf(
+                            "It's a nice village, where is everyone?",
+                            "Me? How can I help?",
+                            "Yes.",
+                        ),
+                )
                 expectState(0)
             }
         )
