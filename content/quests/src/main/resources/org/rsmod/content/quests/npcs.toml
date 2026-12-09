@@ -3367,3 +3367,7 @@ coords = '0_44_150_40_45'
 [[spawn]]
 npc = 'dallas_jones_crandor_lab'
 coords = '0_44_151_52_13'
+
+[[spawn]]
+npc = 'dallas_jones_fossil_island'
+coords = '0_58_60_50_28'

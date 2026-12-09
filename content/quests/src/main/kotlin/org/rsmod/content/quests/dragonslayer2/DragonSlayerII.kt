@@ -4,7 +4,12 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onIfModalButton
+import org.rsmod.api.script.onIfModalDrag
+import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -32,12 +37,17 @@ import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.interf.IfButtonOp
+import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.stat.StatType
+import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import java.util.WeakHashMap
 
 /**
  * Dragon Slayer II, chapter 1 (OSRS Wiki walkthrough "Starting off" + transcript; Quest Helper's
@@ -48,10 +58,16 @@ import org.rsmod.plugin.scripts.ScriptContext
  * look around (the blockage, Investigate); 16 the blockage found (mine it with a pickaxe); 17 the
  * tunnel open (the laboratory scene plays on entering); 18 in the laboratory (inspect the mural);
  * 22 the Spawn out of the strange egg (kill it); 25 the mural again; 30 Dallas about the mural; 35
- * to the House on the Hill on Fossil Island (the next chapter).
+ * to the House on the Hill on Fossil Island.
  *
- * Dallas is three spawns whose multinpcs show him by stage (Musa Point 5-10, the lair 10-19, the
- * laboratory 17-32). The blockage is a multiloc on ds2 too (15 Investigate, 16 Mine, then Enter).
+ * Chapter 2 (walkthrough "The House on the Hill"): 35 Dallas in the house's basement; 40 the 24 map
+ * pieces (five finds, handed to Dallas: `fossil_map_piece_*`); 45 the map puzzle ([Ds2FossilMap]);
+ * 50 solved (Dallas: "Finishing the map"); 55 find Jardric for a boat (the next chapter).
+ *
+ * Dallas is four spawns whose multinpcs show him by stage (Musa Point 5-10, the lair 10-19, the
+ * laboratory 17-32, the House on the Hill 35-59). The bases have no ops of their own, so Talk-to is
+ * bound once on the `dallas_jones` child they show and routed by the spawn. The blockage, the map
+ * finds and the grid are multilocs on ds2 too: their ops are on the children they show.
  */
 class DragonSlayerII
 @Inject
@@ -73,28 +89,38 @@ constructor(
 
     private fun ProtectedAccess.setState(value: Int) = player.setQuestState(DRAGON_SLAYER_II, value)
 
+    /** The map puzzle each player has open (temp varps: kept here, rewritten on every open). */
+    private val layouts = WeakHashMap<Player, Ds2FossilMap.Layout>()
+
     override fun ScriptContext.startup() {
         JournalStages.register(DRAGON_SLAYER_II) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, Ds2Npcs.alec, DRAGON_SLAYER_II, wants = { state < COMPLETE }) { talkAlec(it) }
-            register(npcTypes, Ds2Npcs.dallas_musa, DRAGON_SLAYER_II, wants = { state in STARTED..LAIR }) {
-                talkDallasMusa(it)
-            }
-            register(npcTypes, Ds2Npcs.dallas_lair, DRAGON_SLAYER_II, wants = { state in LAIR until LAB_FOUND }) {
-                talkDallasLair(it)
-            }
-            register(npcTypes, Ds2Npcs.dallas_lab, DRAGON_SLAYER_II, wants = { state in TUNNEL..FOSSIL }) {
-                talkDallasLab(it)
+            register(npcTypes, Ds2Npcs.dallas, DRAGON_SLAYER_II, wants = { state in STARTED until COMPLETE }) {
+                talkDallas(it)
             }
         }
-        for (blockage in Ds2Locs.blockages) {
-            onLocOpLabel(locTypes, blockage, "Investigate") { investigateBlockage() }
-            onLocOpLabel(locTypes, blockage, "Mine") { mineBlockage() }
-            onLocOpLabel(locTypes, blockage, "Enter") { enterLab() }
+        bind(Ds2Locs.blockage_investigate, "Investigate") { investigateBlockage() }
+        bind(Ds2Locs.blockage_mine, "Mine") { mineBlockage() }
+        bind(Ds2Locs.blockage_enter, "Enter") { enterLab() }
+        bind(listOf(Ds2Locs.lab_exit), "Enter") { telejump(LAIR_TUNNEL) }
+        bind(listOf(Ds2Locs.mural), "Investigate") { investigateMural() }
+        bind(listOf(Ds2Locs.machinery), "Inspect") { inspectMachinery() }
+        for (find in MAP_FINDS) bind(listOf(find.loc), "Search") { searchForPieces(find) }
+        bind(listOf(Ds2Locs.map_puzzle), "Complete") { openMap() }
+        onIfModalButton(Ds2Components.grid) { rotatePiece(it.comsub, it.op) }
+        onIfModalDrag(Ds2Components.grid) { swapPieces(it.selectedSlot, it.targetSlot) }
+    }
+
+    /** Binds [label] on each of [locs]; fails at startup if one has no such op. */
+    private fun ScriptContext.bind(
+        locs: List<org.rsmod.game.type.loc.LocType>,
+        label: String,
+        action: suspend ProtectedAccess.() -> Unit,
+    ) {
+        for (loc in locs) {
+            check(onLocOpLabel(locTypes, loc, label) { action() }) { "DS2: ${loc.internalName} has no '$label' op" }
         }
-        onLocOpLabel(locTypes, Ds2Locs.lab_exit, "Enter") { telejump(LAIR_TUNNEL) }
-        onLocOpLabel(locTypes, Ds2Locs.mural, "Investigate") { investigateMural() }
-        onLocOpLabel(locTypes, Ds2Locs.machinery, "Inspect") { inspectMachinery() }
     }
 
     /** The Quick guide step each chapter-1 stage is on (quest_dragonslayer2.journal). */
@@ -107,6 +133,10 @@ constructor(
             SPAWN_KILLED -> 6
             MURAL_SEEN -> 7
             FOSSIL -> 8
+            in PIECES until PUZZLE -> 9
+            in PUZZLE until MAP_SOLVED -> 10
+            MAP_SOLVED -> 11
+            JARDRIC -> 12
             else -> null
         }
 
@@ -153,6 +183,16 @@ constructor(
     }
 
     /* Dallas Jones */
+
+    private suspend fun ProtectedAccess.talkDallas(npc: Npc) {
+        val spawn = npc.type
+        when {
+            spawn.isType(Ds2Npcs.dallas_musa) -> talkDallasMusa(npc)
+            spawn.isType(Ds2Npcs.dallas_lair) -> talkDallasLair(npc)
+            spawn.isType(Ds2Npcs.dallas_lab) -> talkDallasLab(npc)
+            spawn.isType(Ds2Npcs.dallas_fossil) -> talkDallasFossil(npc)
+        }
+    }
 
     private suspend fun ProtectedAccess.talkDallasMusa(npc: Npc) {
         if (state == STARTED) {
@@ -272,6 +312,157 @@ constructor(
         }
     }
 
+    /* Chapter 2: the House on the Hill */
+
+    private suspend fun ProtectedAccess.talkDallasFossil(npc: Npc) {
+        when (state) {
+            FOSSIL -> {
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                // The straight path: its "not read" menu loops back into it (above).
+                                "If the player has read the ancient diary:" to { true },
+                                "If the player has not read the ancient diary:" to { false },
+                            )
+                    )
+                runQuestSection(npc, dialogue, "Talking to Dallas", hooks, speakers)
+                if (state == FOSSIL) setState(PIECES)
+            }
+            in PIECES until PUZZLE -> talkPieces(npc)
+            in PUZZLE until MAP_SOLVED -> {
+                var now = false
+                startDialogue(npc) {
+                    // Wiki lines ("Searching the map pieces"), once every piece is with him.
+                    chatNpc(neutral, "Now then, shall we see about finishing this map?")
+                    now = choice2("Let's do it!", true, "Not right now.", false)
+                    if (now) {
+                        chatPlayer(neutral, "Let's do it!")
+                    } else {
+                        chatPlayer(neutral, "Not right now.")
+                        chatNpc(neutral, "Fair enough. Let me know when you're ready.")
+                    }
+                }
+                if (now) openMap()
+            }
+            MAP_SOLVED -> {
+                runQuestSection(npc, dialogue, "Finishing the map", speakers = speakers)
+                if (state == MAP_SOLVED) setState(JARDRIC)
+            }
+            else -> runQuestSection(npc, dialogue, "Talking to Dallas again (3)", speakers = speakers)
+        }
+    }
+
+    /** "Searching the map pieces": the pieces you carry go to Dallas; all 24 -> the puzzle. */
+    private suspend fun ProtectedAccess.talkPieces(npc: Npc) {
+        var doIt = false
+        var handed = 0
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player does not have map pieces on them:" to { handed == 0 },
+                        "If there are more pieces to find:" to { piecesLeft() > 0 },
+                        "If there are no more pieces to find:" to { piecesLeft() == 0 },
+                    ),
+                options =
+                    mapOf(
+                        // He takes what you carry ("Great. I'll look after them for you.").
+                        "Let's talk about the investigation." to { handed = handInPieces() },
+                        "Let's do it!" to { doIt = true },
+                    ),
+                rewrites = { it.replace("[amount]", piecesLeft().toString()) },
+            )
+        runQuestSection(npc, dialogue, "Searching the map pieces", hooks, speakers)
+        if (state in PIECES until PUZZLE && piecesLeft() == 0) setState(PUZZLE)
+        if (doIt && state == PUZZLE) openMap()
+    }
+
+    private fun ProtectedAccess.piecesLeft(): Int = MAP_FINDS.sumOf { find -> find.pieces.count { player.vars[it.given] == 0 } }
+
+    /** Gives Dallas every map piece carried (and flags it); returns how many. */
+    private fun ProtectedAccess.handInPieces(): Int {
+        var given = 0
+        for (piece in MAP_FINDS.flatMap { it.pieces }) {
+            if (!carries(piece.obj)) continue
+            invDel(inv, piece.obj)
+            VarPlayerIntMapSetter.set(player, piece.given, 1)
+            given++
+        }
+        return given
+    }
+
+    private suspend fun ProtectedAccess.searchForPieces(find: MapFind) {
+        if (state !in PIECES until PUZZLE) return
+        val missing = find.pieces.filter { player.vars[it.given] == 0 && !carries(it.obj) }
+        if (missing.isEmpty()) {
+            // Authored (not Wiki).
+            mes("You find nothing else of interest.")
+            return
+        }
+        if (inv.freeSpace() < missing.size) {
+            // Authored (not Wiki).
+            mes("You need ${missing.size} free inventory spaces to take the map pieces.")
+            return
+        }
+        for (piece in missing) invAdd(inv, piece.obj)
+        // Authored (not Wiki): the walkthrough only counts what each spot holds.
+        mes(if (missing.size == 1) "You find a map piece." else "You find ${missing.size} map pieces.")
+    }
+
+    /* The map puzzle */
+
+    private fun ProtectedAccess.openMap() {
+        if (state !in PUZZLE until MAP_SOLVED) return
+        val layout = layouts.getOrPut(player) { Ds2FossilMap.testLayout?.copy() ?: Ds2FossilMap.shuffled() }
+        writeLayout(layout)
+        ifOpenMainModal(Ds2Interfaces.map)
+        ifSetEvents(Ds2Components.grid, 0 until Ds2FossilMap.SLOTS, IfEvent.Op1, IfEvent.Op2, IfEvent.Op10, IfEvent.Depth1, IfEvent.DragTarget)
+    }
+
+    private fun ProtectedAccess.writeLayout(layout: Ds2FossilMap.Layout) {
+        for ((i, slot) in Ds2FossilMap.FREE.withIndex()) {
+            VarPlayerIntMapSetter.set(player, Ds2VarBits.map_pieces[i], layout.pieces[slot])
+            VarPlayerIntMapSetter.set(player, Ds2VarBits.map_angles[i], layout.angles[slot])
+        }
+    }
+
+    private fun ProtectedAccess.rotatePiece(slot: Int, op: IfButtonOp) {
+        val layout = layouts[player] ?: return
+        if (state !in PUZZLE until MAP_SOLVED) return
+        if (!layout.rotate(slot, op.slot)) return
+        writeSlot(layout, slot)
+        checkSolved(layout)
+    }
+
+    private fun ProtectedAccess.swapPieces(from: Int?, to: Int?) {
+        val layout = layouts[player] ?: return
+        if (state !in PUZZLE until MAP_SOLVED || from == null || to == null) return
+        if (!layout.swap(from, to)) return
+        writeSlot(layout, from)
+        writeSlot(layout, to)
+        checkSolved(layout)
+    }
+
+    private fun ProtectedAccess.writeSlot(layout: Ds2FossilMap.Layout, slot: Int) {
+        val i = Ds2FossilMap.FREE.indexOf(slot)
+        VarPlayerIntMapSetter.set(player, Ds2VarBits.map_pieces[i], layout.pieces[slot])
+        VarPlayerIntMapSetter.set(player, Ds2VarBits.map_angles[i], layout.angles[slot])
+    }
+
+    /** Solved: the puzzle closes and the grid shows the map (Dallas then has his say). */
+    private fun ProtectedAccess.checkSolved(layout: Ds2FossilMap.Layout) {
+        if (!layout.isSolved()) return
+        layouts.remove(player)
+        ifClose()
+        setState(MAP_SOLVED)
+    }
+
+    /** One spot's map pieces: each obj with the varbit flagging it handed to Dallas. */
+    internal class MapPiece(val obj: ObjType, val given: VarBitType)
+
+    internal class MapFind(val loc: org.rsmod.game.type.loc.LocType, val pieces: List<MapPiece>)
+
     public companion object {
         public const val STARTED: Int = 5
         public const val LAIR: Int = 10
@@ -283,6 +474,10 @@ constructor(
         public const val SPAWN_KILLED: Int = 25
         public const val MURAL_SEEN: Int = 30
         public const val FOSSIL: Int = 35
+        public const val PIECES: Int = 40
+        public const val PUZZLE: Int = 45
+        public const val MAP_SOLVED: Int = 50
+        public const val JARDRIC: Int = 55
         public const val COMPLETE: Int = 215
 
         public const val REQUIRED_QP: Int = 200
@@ -308,6 +503,19 @@ constructor(
 
         private val REQUIRED_QUESTS: List<QuestDef> by lazy {
             listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND)
+        }
+
+        /** Walkthrough + Quest Helper: where each of the 24 map pieces is found. */
+        internal val MAP_FINDS: List<MapFind> by lazy {
+            fun find(loc: org.rsmod.game.type.loc.LocType, vararg codes: String) =
+                MapFind(loc, codes.map { code -> MapPiece(Ds2Objs.mapPiece(code), Ds2VarBits.mapPieceGiven(code)) })
+            listOf(
+                find(Ds2Locs.chest_1, "a1", "a3", "a4", "a6", "b1"),
+                find(Ds2Locs.chest_2, "b2", "b4", "b5"),
+                find(Ds2Locs.fungi, "c1", "c3", "c4", "c5"),
+                find(Ds2Locs.briar, "d2", "d4", "d5", "d6", "e1", "e2", "e3"),
+                find(Ds2Locs.mushtree, "e5", "f2", "f4", "f5", "f6"),
+            )
         }
 
         /** In front of the blockage, outside the tunnel (it's approached from the south). */
@@ -345,23 +553,53 @@ internal object Ds2Npcs : NpcReferences() {
     val dallas_lair = find("dallas_jones_crandor_lair")
     val dallas_lab = find("dallas_jones_crandor_lab")
     val spawn = find("strange_spawn")
+    val dallas_fossil = find("dallas_jones_fossil_island")
 }
 
 internal object Ds2Locs : LocReferences() {
-    val blockage_right = find("dragon_slayer_mine_tunnel_right")
-    val blockage_left = find("dragon_slayer_mine_tunnel_left")
-    val blockages = listOf(blockage_right, blockage_left)
+    val blockage_investigate =
+        listOf(find("dragon_slayer_mine_tunnel_right_investigate"), find("dragon_slayer_mine_tunnel_left_investigate"))
+    val blockage_mine = listOf(find("dragon_slayer_mine_tunnel_right_mine"), find("dragon_slayer_mine_tunnel_left_mine"))
+    val blockage_enter = listOf(find("dragon_slayer_mine_tunnel_right_enter"), find("dragon_slayer_mine_tunnel_left_enter"))
     val lab_exit = find("crandor_lab_exit")
     val mural = find("crandor_lab_birthing_pool_mural")
     val machinery = find("crandor_lab_machine_notes")
+    val chest_1 = find("ds2_map_chest_1_op")
+    val chest_2 = find("ds2_map_chest_2_op")
+    val fungi = find("ds2_map_fungi_op")
+    val briar = find("ds2_map_bush_op")
+    val mushtree = find("ds2_map_tree_op")
+    val map_puzzle = find("fossil_dragonkin_map_puzzle")
 }
 
 internal object Ds2Objs : ObjReferences() {
     val crandor_notes = find("ds2_crandor_notes")
+    private val pieces = PIECE_CODES.associateWith { find("fossil_map_piece_$it") }
+
+    fun mapPiece(code: String): ObjType = pieces.getValue(code)
 }
+
+/** The 24 map pieces' codes (grid slot names: Quest Helper's hadMap1..24). */
+private val PIECE_CODES =
+    listOf("a1", "a3", "a4", "a6", "b1", "b2", "b4", "b5", "c1", "c3", "c4", "c5") +
+        listOf("d2", "d4", "d5", "d6", "e1", "e2", "e3", "e5", "f2", "f4", "f5", "f6")
 
 internal object Ds2VarBits : VarBitReferences() {
     val quest = find("ds2")
     val twocats = find("twocats_quest")
     val barbarian_pyre = find("brut_craft_ship")
+    private val given = PIECE_CODES.associateWith { find("fossil_map_piece_$it") }
+    /** The puzzle's piece / angle varbits, by free slot (Ds2FossilMap.FREE order). */
+    val map_pieces = Ds2FossilMap.FREE.map { find("ds2_map_piece_${Ds2FossilMap.slotName(it)}") }
+    val map_angles = Ds2FossilMap.FREE.map { find("ds2_map_angle_${Ds2FossilMap.slotName(it)}") }
+
+    fun mapPieceGiven(code: String): VarBitType = given.getValue(code)
+}
+
+internal object Ds2Interfaces : InterfaceReferences() {
+    val map = find("ds2_fossil_map")
+}
+
+internal object Ds2Components : ComponentReferences() {
+    val grid = find("ds2_fossil_map:grid")
 }
