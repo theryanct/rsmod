@@ -1,0 +1,141 @@
+# Generated from the OSRS Wiki page "Transcript:Oldak" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Oldak	Oh, hello! I was just trying to discover the properties of these magical stones you call 'runes', and trying to make some devices to harness their power.
+1	select	Select an Option
+1	option	What have you discovered?
+2	line	Player	What have you discovered?
+2	line	Oldak	Oh, it's terribly exciting! Let me explain...
+3	option	Dialogue 1
+4	box	Oldak lectures you on the construction of runes and you find yourself thinking about Runecrafting with greater clarity.
+4	line	Player	Oh, I see!
+4	action	other
+3	option	Dialogue 2
+4	box	Oldak lectures you on the magical energies stored within runes and you find yourself thinking about Magic with greater clarity.
+4	line	Player	Oh, I see!
+4	action	other
+3	option	Dialogue 3
+4	box	Oldak lapses into technical jargon and you don't understand a word.
+4	line	Player	Oh... How interesting.
+4	action	other
+3	option	Dialogue 4
+4	box	Oldak lectures you on the contruction of runes, but you find yourself greatly confused about Runecrafting.
+4	line	Player	What?
+4	action	other
+3	option	Dialogue 5
+4	box	Oldak lectures you on the magical energies stored within runes, but you find yourself greatly confused about Magic.
+4	line	Player	What?
+4	action	other
+1	option	What have you made?
+2	line	Player	What have you made?
+2	line	Oldak	The only thing I've been able to make so far is this. I call it the moving-over-distance sphere.
+2	select	Select an Option
+2	option	What is it?
+3	line	Player	What is it?
+3	line	Oldak	Well, I was experimenting with these blue runes, the ones you call 'law' runes. They have a strange property of being able to move instantly from one place to another.
+3	line	Oldak	I know; I couldn't believe it either!
+3	line	Oldak	I found that whenever I prepared powdered law runes in a certain way and then threw them on the ground, I would appear somewhere else in the city.
+3	box	So, I made this sphere. It's a glass ball coated with powdered law runes, prepared in a special way.
+3	line	Oldak	I asked Zanik to test it, and she said that wherever she was in the caves, even if she went to the surface, whenever she smashed the sphere on the ground she would appear back in the city!
+3	line	Oldak	I can see how it might be useful, but I wish I knew more about how it worked...
+3	action	other
+2	option	Can I buy one?
+3	line	Player	Can I buy one?
+3	cond	
+3	line	Oldak	Oh, I can make one for you if you like. You'll need to give me two law runes and a piece of molten glass.
+3	line	Player	I'll have to go and get some then.
+2	option	Goodbye
+1	option	Goodbye!
+2	line	Player	Goodbye!
+2	line	Oldak	Oh, er, goodbye. Now, where was I...
+2	action	end
+0	section	Buy-sphere
+1	line	Oldak	Where do you want a sphere to?
+1	select	Select an Option
+1	option	Dorgesh-Kaan.
+2	line	Player	Dorgesh-Kaan.
+2	line	Oldak	You'll need to get me two law runes and a piece of molten glass.
+2	cond	If the player doesn't have at two law runes and one molten glass:
+3	line	Player	I'll have to go and get some then.
+3	action	end
+2	cond	If the player has exactly two law runes and one molten glass:
+3	line	Player	I have the right materials here!
+3	line	Oldak	Excellent! Now, just a minute...
+3	box	Oldak makes you a moving-over-distance sphere.
+3	line	Oldak	You're quite welcome! Now, where was I...
+3	action	end
+2	cond	If the player has more than two law runes and one molten glass:
+3	line	Player	I have [X] law runes and [X] pieces of molten glass here!
+3	line	Oldak	Excellent! I can make you [X] moving-over-distance spheres with them! How many do you want?
+3	line	Oldak	Excellent! Now, just a minute...
+3	box	Oldak makes you [X] moving-over-distance spheres.
+3	line	Player	Thank you!
+3	line	Oldak	You're quite welcome! Now, where was I...
+1	option	Goblin Village.
+2	line	Player	Goblin Village.
+2	line	Oldak	You'll need to get me two law runes and a piece of molten glass.
+2	cond	If the player doesn't have at two law runes and one molten glass:
+3	line	Player	I'll have to go and get some then.
+3	action	end
+2	cond	If the player has exactly two law runes and one molten glass:
+3	line	Player	I have the right materials here!
+3	line	Oldak	Excellent! Now, just a minute...
+3	box	Oldak makes you a moving-over-distance sphere.
+3	line	Oldak	You're quite welcome! Now, where was I...
+3	action	end
+2	cond	If the player has more than two law runes and one molten glass:
+3	line	Player	I have [X] law runes and [X] pieces of molten glass here!
+3	line	Oldak	Excellent! I can make you [X] moving-over-distance spheres with them! How many do you want?
+3	line	Oldak	Excellent! Now, just a minute...
+3	box	Oldak makes you [X] moving-over-distance spheres.
+3	line	Player	Thank you!
+3	line	Oldak	You're quite welcome! Now, where was I...
+1	option	The Plain of Mud
+2	line	Player	The Plain of Mud.
+2	line	Oldak	You'll need to get me two law runes and a piece of molten glass.
+2	cond	If the player doesn't have at two law runes and one molten glass:
+3	line	Player	I'll have to go and get some then.
+3	action	end
+2	cond	If the player has exactly two law runes and one molten glass:
+3	line	Player	I have the right materials here!
+3	line	Oldak	Excellent! Now, just a minute...
+3	box	Oldak makes you a moving-over-distance sphere.
+3	line	Oldak	You're quite welcome! Now, where was I...
+3	action	end
+2	cond	If the player has more than two law runes and one molten glass:
+3	line	Player	I have [X] law runes and [X] pieces of molten glass here!
+3	line	Oldak	Excellent! I can make you [X] moving-over-distance spheres with them! How many do you want?
+3	line	Oldak	Excellent! Now, just a minute...
+3	box	Oldak makes you [X] moving-over-distance spheres.
+3	line	Player	Thank you!
+3	line	Oldak	You're quite welcome! Now, where was I...
+1	option	Nowhere.
+2	line	Player	Nowhere.
+2	action	end
+0	section	Intermittent overheads
+1	option	Dialogue 1
+2	line	Oldak	Hmm...
+2	action	end
+1	option	Dialogue 2
+2	line	Oldak	I wonder...
+2	action	end
+1	option	Dialogue 3
+2	line	Oldak	That's funny...
+2	action	end
+1	option	Dialogue 4
+2	line	Oldak	What if I...
+2	action	end
+1	option	Dialogue 5
+2	line	Oldak	No, that's not right...
+2	action	end
+1	option	Dialogue 6
+2	line	Oldak	But that means...
+2	action	end
+1	option	Dialogue 7
+2	line	Oldak	Aha!
+2	action	end
+1	option	Dialogue 8
+2	line	Oldak	Ah! I was wrong about it all along!
+2	action	end
+1	option	Dialogue 9
+2	line	Oldak	I wonder what happens if...
+2	action	end

@@ -23,6 +23,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -34,6 +35,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.varbit.VarBitType
@@ -55,8 +57,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * (middle level); the doorway is open only while the dig and the scribe stage need it (Wiki: "The
  * staircase is closed while the train station is being completed" after the H.A.M. fight).
  *
- * Built in chapters (feat/world-quest-ham): this is chapter 1, states 0-3. Zanik following you (the
- * sixth artefact's "Zanik starts following the player.") is chapter 2's, with the scribe.
+ * Built in chapters (feat/world-quest-ham): chapter 1 states 0-3 (the dig), chapter 2 states 3-5
+ * (Zanik follows you, [Followers] key [ZANIK_KEY]; the scribe; Oldak's sphere to the Goblin Village).
  */
 class AnotherSliceOfHam
 @Inject
@@ -65,6 +67,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val followers: Followers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(AnotherSliceOfHam::class.java, "ham") }
 
@@ -74,6 +77,8 @@ constructor(
             "Ambassador Alvijar" to AsohNpcs.alvijar,
             "Tegdak" to AsohNpcs.tegdak,
             "Zanik" to AsohNpcs.zanik_dig,
+            "Goblin scribe" to AsohNpcs.scribe,
+            "Oldak" to OldakNpcs.oldak,
         )
     }
 
@@ -90,18 +95,28 @@ constructor(
             // The generals hand the mace over mid-quest (slice_received_mace): only if never given.
             if (player.vars[AsohVarbits.received_mace] == 0) invAddOrDrop(objRepo, AsohObjs.ancient_mace)
         }
+        followers.persist(ZANIK_KEY, AsohNpcs.zanik_follower) { wantsZanik(it) }
         with(QuestTalk) {
-            register(npcTypes, AsohNpcs.urtag, ANOTHER_SLICE_OF_HAM, wants = { state in 0 until SCRIBE }) {
+            register(npcTypes, AsohNpcs.urtag, ANOTHER_SLICE_OF_HAM, wants = { state in 0 until COMPLETE }) {
                 talkUrtag(it)
             }
-            register(npcTypes, AsohNpcs.alvijar, ANOTHER_SLICE_OF_HAM, wants = { state in 0 until SCRIBE }) {
+            register(npcTypes, AsohNpcs.alvijar, ANOTHER_SLICE_OF_HAM, wants = { state in 0..HAM_FIGHT }) {
                 talkAlvijar(it)
             }
             default(npcTypes, AsohNpcs.tegdak, ANOTHER_SLICE_OF_HAM, wants = { state in TEGDAK until COMPLETE }) {
                 talkTegdak(it)
             }
-            register(npcTypes, AsohNpcs.zanik_dig, ANOTHER_SLICE_OF_HAM, wants = { state in TEGDAK until SCRIBE }) {
-                runQuestSection(it, dialogue, "Talking to Zanik", speakers = speakers)
+            register(npcTypes, AsohNpcs.zanik_dig, ANOTHER_SLICE_OF_HAM, wants = { state in TEGDAK until COMPLETE }) {
+                talkZanikAtDig(it)
+            }
+            register(npcTypes, AsohNpcs.zanik_follower, ANOTHER_SLICE_OF_HAM, wants = { state in SCRIBE until COMPLETE }) {
+                talkZanikFollower(it)
+            }
+            register(npcTypes, AsohNpcs.scribe, ANOTHER_SLICE_OF_HAM, wants = { state in SCRIBE until COMPLETE && zanikWith() }) {
+                talkScribe(it)
+            }
+            register(npcTypes, OldakNpcs.oldak, ANOTHER_SLICE_OF_HAM, wants = { state in SCRIBE..HAM_FIGHT && zanikWith() }) {
+                talkOldak(it)
             }
             for (builder in AsohNpcs.builders) {
                 default(npcTypes, builder) { runQuestSection(it, dialogue, "The builders", speakers = speakers) }
@@ -146,8 +161,10 @@ constructor(
     private suspend fun ProtectedAccess.talkUrtag(npc: Npc) {
         if (state == 0) {
             runQuestSection(npc, dialogue, "Talking to Ur-tag", startHooks(), speakers)
-        } else {
+        } else if (state < SCRIBE) {
             runQuestSection(npc, dialogue, "Talking to Ur-tag after starting the quest", speakers = speakers)
+        } else {
+            runQuestSection(npc, dialogue, "Talking to Ur-tag (2)", speakers = speakers)
         }
     }
 
@@ -158,7 +175,9 @@ constructor(
             state == 0 && !meetsRequirements() ->
                 runQuestSection(npc, dialogue, "Talking to Ur-tag", startHooks(), speakers)
             state == 0 -> runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar", startHooks(), speakers)
-            else -> runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar after starting the quest", speakers = speakers)
+            state < SCRIBE ->
+                runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar after starting the quest", speakers = speakers)
+            else -> runQuestSection(npc, dialogue, "Talking to Ambassador Alvijar (2)", speakers = speakers)
         }
     }
 
@@ -233,7 +252,9 @@ constructor(
             state == ARTEFACTS_STAGE && ARTEFACTS.any { carries(it.clean) } -> handIn(npc)
             state == ARTEFACTS_STAGE && ARTEFACTS.any { carries(it.dirty) } -> uncleanArtefact(npc)
             state == ARTEFACTS_STAGE -> noArtefacts(npc, delivered = ARTEFACTS.any { stage(it) == HANDED_IN })
-            else -> runQuestSection(npc, dialogue, "Talking to Tegdak after handing in all six artefacts", speakers = speakers)
+            state == SCRIBE ->
+                runQuestSection(npc, dialogue, "Talking to Tegdak after handing in all six artefacts", speakers = speakers)
+            else -> runQuestSection(npc, dialogue, "Talking to Tegdak (2)", speakers = speakers)
         }
     }
 
@@ -315,7 +336,8 @@ constructor(
                 when {
                     ARTEFACTS.all { stage(it) == HANDED_IN } -> {
                         setState(SCRIBE)
-                        runner.run(this, sixth)
+                        val follows = SimpleQuestHooks(actions = mapOf(FOLLOWS to { startZanik() }))
+                        QuestDialogueRunner(follows, speakers).run(this, sixth)
                         break
                     }
                     ARTEFACTS.any { carries(it.clean) } -> runner.run(this, another)
@@ -324,6 +346,87 @@ constructor(
             }
         }
     }
+
+    /* The goblin scribe: Zanik follows you (slice_zanik_at_dig 0) or waits at the dig (1). */
+
+    private fun wantsZanik(player: Player): Boolean =
+        player.questState(ANOTHER_SLICE_OF_HAM) in SCRIBE until COMPLETE && player.vars[AsohVarbits.zanik_at_dig] == 0
+
+    private fun ProtectedAccess.zanikWith(): Boolean = followers.has(player, ZANIK_KEY)
+
+    /** Wiki: she follows "if you don't have a follower already"; otherwise she stays at the dig. */
+    private fun ProtectedAccess.startZanik() {
+        if (followers.has(player) && !zanikWith()) return
+        followers.start(player, ZANIK_KEY, AsohNpcs.zanik_follower)
+        VarPlayerIntMapSetter.set(player, AsohVarbits.zanik_at_dig, 0)
+    }
+
+    private fun ProtectedAccess.zanikToDig() {
+        followers.stop(player, ZANIK_KEY)
+        VarPlayerIntMapSetter.set(player, AsohVarbits.zanik_at_dig, 1)
+    }
+
+    private fun ProtectedAccess.zanikHooks(): SimpleQuestHooks =
+        SimpleQuestHooks(actions = mapOf(FOLLOWS to { startZanik() }, RETURNS to { zanikToDig() }))
+
+    private suspend fun ProtectedAccess.talkZanikAtDig(npc: Npc) {
+        val section =
+            when {
+                state < SCRIBE -> "Talking to Zanik"
+                state == SCRIBE -> "Picking up Zanik from the railway"
+                state == OLDAK -> "Picking up Zanik from the railway (2)"
+                else -> "Getting Zanik from the railway"
+            }
+        runQuestSection(npc, dialogue, section, zanikHooks(), speakers)
+    }
+
+    private suspend fun ProtectedAccess.talkZanikFollower(npc: Npc) {
+        val section =
+            when {
+                state == SCRIBE -> "Talking to Zanik (2)"
+                state == OLDAK -> "Talking to Zanik (3)"
+                inGoblinVillage(player.coords) -> "Talking with Zanik in Goblin Village"
+                else -> "Talking to Zanik in Dorgesh-Kaa"
+            }
+        runQuestSection(npc, dialogue, section, zanikHooks(), withZanik())
+    }
+
+    private suspend fun ProtectedAccess.talkScribe(npc: Npc) {
+        if (state == SCRIBE) {
+            runQuestSection(npc, dialogue, "Talking to the goblin scribe with Zanik", speakers = withZanik())
+            if (state == SCRIBE) setState(OLDAK)
+        } else {
+            runQuestSection(npc, dialogue, "Talking to the goblin scribe again", speakers = withZanik())
+        }
+    }
+
+    /** Zanik's lines while she follows come from her follower (its chathead). */
+    private fun withZanik(): Map<String, NpcType> =
+        speakers + ("Zanik" to AsohNpcs.zanik_follower)
+
+    /* Oldak's Moving-Over-Distance Sphere to the Goblin Village (his own talk and shop: [Oldak]). */
+
+    private suspend fun ProtectedAccess.talkOldak(npc: Npc) {
+        when (state) {
+            SCRIBE -> runQuestSection(npc, dialogue, "Talking to Oldak with Zanik", speakers = withZanik())
+            OLDAK -> {
+                val hooks = SimpleQuestHooks(actions = mapOf(TELEPORTS to { toGoblinVillage() }))
+                runQuestSection(npc, dialogue, "Talking to Oldak", hooks, withZanik())
+            }
+            else -> {
+                runQuestSection(npc, dialogue, "Returning to Oldak again", speakers = withZanik())
+                toGoblinVillage()
+            }
+        }
+    }
+
+    private fun ProtectedAccess.toGoblinVillage() {
+        telejumpNear(GOBLIN_VILLAGE_ARRIVAL)
+        if (state == OLDAK) setState(GENERALS)
+    }
+
+    private fun inGoblinVillage(coords: CoordGrid): Boolean =
+        coords.level == 0 && coords.x in GOBLIN_VILLAGE_X && coords.z in GOBLIN_VILLAGE_Z
 
     /**
      * The journal's quick-guide step (1-based) for each stage; the dig's by where you are and what
@@ -339,7 +442,7 @@ constructor(
                     ARTEFACTS.any { carrying(it.dirty) } -> 6
                     else -> 5
                 }
-            SCRIBE -> 8
+            SCRIBE -> if (player.vars[AsohVarbits.zanik_at_dig] == 0) 9 else 8
             OLDAK -> 10
             GENERALS -> 11
             HAM_FIGHT -> 12
@@ -383,6 +486,16 @@ constructor(
         public const val REQUIRED_ATTACK: Int = 15
         public const val REQUIRED_PRAYER: Int = 25
         public const val REWARD_XP: Double = 3000.0
+
+        public const val ZANIK_KEY: String = "asoh_zanik"
+        private const val FOLLOWS = "Zanik starts following the player."
+        private const val RETURNS = "Zanik returns to the railway"
+        private const val TELEPORTS = "The player finally teleports to Goblin Village"
+        /** Authored (not Wiki): outside the generals' hut (Quest Helper's Goblin Village step 2955,3501). */
+        public val GOBLIN_VILLAGE_ARRIVAL: CoordGrid = CoordGrid(2955, 3501, 0)
+        /** Authored: the surface Goblin Village, for Zanik's lines there. */
+        private val GOBLIN_VILLAGE_X = 2940..2970
+        private val GOBLIN_VILLAGE_Z = 3490..3520
 
         private const val HAND_IN = "Talking to Tegdak with an artefact"
         private const val DELIVERED_NONE = "Talking to Tegdak without any artefacts and not delivering any before"
@@ -440,6 +553,8 @@ internal object AsohNpcs : NpcReferences() {
     val tegdak = find("slice_goblin_archaeologist")
     /** slice_zanik_archaeology's child while slice_zanik_at_dig is 1. */
     val zanik_dig = find("slice_zanik_multi_there")
+    val zanik_follower = find("slice_zanik_follower")
+    val scribe = find("dorgesh_male_scribe")
     val builders =
         listOf(find("slice_dwarf_miner1"), find("slice_dwarf_miner2"), find("slice_dwarf_miner3"), find("slice_dwarf_miner4"))
 }

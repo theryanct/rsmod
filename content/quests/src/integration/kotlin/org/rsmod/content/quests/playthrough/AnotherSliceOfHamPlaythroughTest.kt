@@ -6,10 +6,13 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam
 import org.rsmod.content.quests.anothersliceofham.AnotherSliceOfHam.Companion.ANOTHER_SLICE_OF_HAM
+import org.rsmod.content.quests.anothersliceofham.Oldak
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun.Companion.DTTD
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.blocks.FollowersScript
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.map.CoordGrid
 
 /**
@@ -22,9 +25,15 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class AnotherSliceOfHamPlaythroughTest {
     @Test
-    fun GameTestState.`another slice of ham chapter 1 the dig`() =
+    fun GameTestState.`another slice of ham start to the goblin village`() =
         runPlaythrough(
-            playthrough(ANOTHER_SLICE_OF_HAM, AnotherSliceOfHam::class) {
+            playthrough(
+                ANOTHER_SLICE_OF_HAM,
+                AnotherSliceOfHam::class,
+                Oldak::class,
+                TempSpawnsScript::class,
+                FollowersScript::class,
+            ) {
                 completeOtherQuest(DTTD)
                 completeOtherQuest(giantDwarf())
                 completeOtherQuest(DIG_SITE)
@@ -86,6 +95,25 @@ class AnotherSliceOfHamPlaythroughTest {
                 // Back up into the city.
                 locOp("slice_underground_wall_exit_goblin", "Enter", near = RAILWAY_EXIT)
                 expectNear(AnotherSliceOfHam.CITY_ARRIVAL, radius = 3, walkable = true)
+
+                // Chapter 2, 3 -> 4: Zanik follows; sent back to the dig and picked up again.
+                expectVarbit("slice_zanik_at_dig", 0)
+                talk("slice_zanik_follower", options = listOf("I need to do something else for a bit"), scripted = true)
+                expectVarbit("slice_zanik_at_dig", 1)
+                locOp("slice_goblin_station_entrance", "Enter", near = STATION)
+                talk("slice_zanik_archaeology", at = ZANIK, options = listOf("Yes"))
+                expectVarbit("slice_zanik_at_dig", 0)
+                locOp("slice_underground_wall_exit_goblin", "Enter", near = RAILWAY_EXIT)
+                talk("dorgesh_male_scribe", at = SCRIBE)
+                expectHeard("Perhaps you could talk to them again.")
+                expectState(AnotherSliceOfHam.OLDAK)
+
+                // 4 -> 5: Oldak's sphere to the Goblin Village.
+                talk("dorgesh_oldak", at = OLDAK)
+                expectHeard("Oldak carefully measures out some crushed runes and makes a glass sphere around them.")
+                expectHeard("Sorry about that,")
+                expectState(AnotherSliceOfHam.GENERALS)
+                expectNear(AnotherSliceOfHam.GOBLIN_VILLAGE_ARRIVAL, radius = 3, walkable = true)
             }
         )
 
@@ -108,7 +136,37 @@ class AnotherSliceOfHamPlaythroughTest {
             }
         )
 
+    @Test
+    fun GameTestState.`oldak makes and the spheres break`() =
+        runPlaythrough(
+            playthrough(ANOTHER_SLICE_OF_HAM, AnotherSliceOfHam::class, Oldak::class) {
+                completeOtherQuest(DTTD)
+                // Before the quest's Oldak stage a Goblin Village sphere does nothing.
+                give("slice_teleport_artifact")
+                heldOp("slice_teleport_artifact", "Break")
+                expectMessage("Nothing interesting happens.")
+                expectCarrying("slice_teleport_artifact")
+                // Four law runes and two molten glass (one noted): two Dorgesh-Kaan spheres.
+                give("lawrune", 4)
+                give("molten_glass")
+                give("cert_molten_glass")
+                npcOp("dorgesh_oldak", "Buy-sphere", at = OLDAK, options = listOf("Dorgesh-Kaan."))
+                expectHeard("I have 4 law runes and 2 pieces of molten glass here!")
+                expectCarrying("dorgesh_teleport_artifact", 2)
+                expectNotCarrying("lawrune")
+                expectNotCarrying("molten_glass")
+                expectNotCarrying("cert_molten_glass")
+                heldOp("dorgesh_teleport_artifact", "Break")
+                expectCarrying("dorgesh_teleport_artifact", 1)
+                expectNear(CoordGrid(2715, 5356, 0), radius = 20)
+            }
+        )
+
     private companion object {
+        /** The goblin scribe, west of Ur-tag (middle level). */
+        val SCRIBE = CoordGrid(2713, 5369, 1)
+        /** Oldak, north-west of the lower level. */
+        val OLDAK = CoordGrid(2704, 5366, 0)
         /** Ur-tag's house, Dorgesh-Kaan middle level (Quest Helper 2733,5366). */
         val URTAG = CoordGrid(2733, 5366, 1)
         /** Ambassador Alvijar's spawn, beside Ur-tag. */
