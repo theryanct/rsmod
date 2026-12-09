@@ -301,14 +301,12 @@ constructor(
         if (here.level != 2) return
         val toEnemy = here.x < SHIP_SPLIT_X
         invDel(inv, rope)
-        runQuestSection(null, dialogue, "Using a rope swing")
         // Wiki: "If you fail the jump, your run energy will drop to 0." Authored chance: 1 in 10 at
         // 42 Agility, none from 72.
         val agility = statBase(stats.agility)
-        if (random.of(0, 99) < (72 - agility).coerceIn(0, 30) / 3) {
-            runQuestSection(null, dialogue, "Falling on a rope swing")
-            player.runEnergy = 0
-        }
+        val fell = random.of(0, 99) < (72 - agility).coerceIn(0, 30) / 3
+        if (fell) player.runEnergy = 0
+        // The crossing lands before the boxes: closing a box must not leave you on the mast.
         if (toEnemy) {
             telejump(ENEMY_MAST_TOP)
             // Wiki: a spare rope in the enemy ship's south-western corner.
@@ -316,6 +314,8 @@ constructor(
         } else {
             telejump(OUR_MAST_TOP)
         }
+        runQuestSection(null, dialogue, "Using a rope swing")
+        if (fell) runQuestSection(null, dialogue, "Falling on a rope swing")
     }
 
     // --- Stage 30: the enemy cannon ------------------------------------------------------------
