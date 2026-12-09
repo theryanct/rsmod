@@ -408,7 +408,10 @@ public object QuestSpecs {
                     after.actions.forEach { action(it, "$where.after") }
                 }
                 if (rule.section != null && rule.authored != null) errors += "$where: section and authored both set"
-                if (!sectionOptional && rule.section == null && rule.authored == null) errors += "$where: needs section or authored"
+                val handsIn = rule.then.any { it.startsWith("hand_in:") }
+                if (!sectionOptional && rule.section == null && rule.authored == null && !handsIn) {
+                    errors += "$where: needs section, authored or a hand_in action"
+                }
                 rule.authored?.let { if (it.mood !in BUILT_MOODS) errors += "$where: mood '${it.mood}' is not built yet" }
                 if (rule.start && spec.requirements.isEmpty) errors += "$where: start = true but [requirements] is empty"
             }
