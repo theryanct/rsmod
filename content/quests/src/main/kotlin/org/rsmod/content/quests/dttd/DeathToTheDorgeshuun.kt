@@ -784,6 +784,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.enterStoreroom() {
+        mes("DIAG enterStoreroom state=${player.questState(DTTD)} p=${player.coords}")
         if (player.questState(DTTD) < STOREROOM) return
         telejump(collision.nearestWalkable(STOREROOM_LANDING, 2))
         lastSeen.remove(player)
@@ -864,6 +865,7 @@ constructor(
     private val lastGuard3 = WeakHashMap<Player, Int>() // transient: the patrol's last distance (the "Now!" timing).
 
     private suspend fun ProtectedAccess.talkStealthGuard(i: Int, npc: Npc) {
+        mes("DIAG talk guard$i state=${player.questState(DTTD)} p=${player.coords} g=${npc.coords} dead=${player.deadCount()} spotted=${spotted.contains(player)}")
         if (player.questState(DTTD) != STOREROOM) {
             runQuestSection(npc, dialogue, "Talking to the guard")
             return
@@ -907,6 +909,7 @@ constructor(
     }
 
     private fun ProtectedAccess.killGuard(i: Int) {
+        mes("DIAG killGuard($i) p=${player.coords} g=${guard(player, i)?.coords} var=${DttdVarbits.guard_dead[i]}")
         VarPlayerIntMapSetter.set(player, DttdVarbits.guard_dead[i], 1)
         spawns.despawn(player, guardKey(i))
     }
@@ -926,6 +929,7 @@ constructor(
         val g1 = guard(player, 0)
         if (g1 != null && !spotted.contains(player) && g1.coords.chebyshevDistance(here) <= 3) {
             spotted += player
+            mes("DIAG spotted p=$here g1=${g1.coords}")
             runQuestSection(g1, dialogue, "Getting spotted by the first guard", speakers = zanikHamSpeaker)
             return
         }
@@ -974,6 +978,7 @@ constructor(
 
     /** Caught: the guards jail you, Zanik lets you out, and the storeroom starts over (Wiki). */
     private suspend fun ProtectedAccess.caught() {
+        mes("DIAG caught p=${player.coords}")
         despawnGuards()
         for (v in DttdVarbits.guard_dead) VarPlayerIntMapSetter.set(player, v, 0)
         spotted -= player
