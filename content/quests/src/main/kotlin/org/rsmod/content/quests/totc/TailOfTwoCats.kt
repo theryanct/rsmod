@@ -115,7 +115,7 @@ constructor(
     private fun ProtectedAccess.hasCat(): Boolean = catSpeaker(player) != null
 
     private fun ProtectedAccess.speakers(): Map<String, NpcType> {
-        val map = mutableMapOf("Unferth" to npcTypes[TotcNpcs.unferth], "Hild" to npcTypes[TotcNpcs.hild])
+        val map = mutableMapOf<String, NpcType>("Unferth" to npcTypes[TotcNpcs.unferth], "Hild" to npcTypes[TotcNpcs.hild])
         map["Bob"] = npcTypes[TotcNpcs.bob_vis]
         map["Neite"] = npcTypes[TotcNpcs.neite]
         map["Robert the Strong"] = npcTypes[TotcNpcs.robert]
@@ -500,7 +500,7 @@ constructor(
         onPlayerTimer(TotcTimers.potatoes) { grow() }
     }
 
-    private fun ProtectedAccess.serve(cake: Boolean) {
+    private suspend fun ProtectedAccess.serve(cake: Boolean) {
         if (state != CHORES) return mes("Nothing interesting happens.")
         val table = player.vars[TotcVarBits.feed_human]
         if (cake) {
