@@ -132,9 +132,8 @@ class LunarDiplomacySpecPlaythroughTest {
             // 100: the Cabin boy's emerald lens and lantern frame.
             give("bullseye_lantern_unlit") // a working bullseye lantern (bought / crafted)
             give("tinderbox")
-            // GAP: no galleon spawn of the Cabin boy in world-spawns (only Lunar Isle,
-            // 2087,3924): staged on the top deck at Quest Helper's tile.
-            talk(CABIN_BOY, at = CABIN_BOY_SHIP, scripted = true)
+            // His galleon spawn (top deck; the multinpc shows the base config through 125).
+            talk("lunar_pirate_cabin_boy", at = CABIN_BOY_SHIP)
             expectState(110)
             expectCarrying("bullseye_lantern_lens_lunar_quest")
             expectCarrying("bullseye_lantern_nolens")
@@ -669,7 +668,6 @@ class LunarDiplomacySpecPlaythroughTest {
             )
         const val CAPTAIN = "lunar_pirate_captain_1op"
         const val NAVIGATOR = "lunar_pirate_navigator"
-        const val CABIN_BOY = "lunar_pirate_cabin_boy_base_config"
         const val ONEIROMANCER = "lunar_oneiromancer"
         const val LIT_LANTERN = "bullseye_lantern_lit_lunar_quest"
         const val BEING = "lunar_moon_dream_man"
