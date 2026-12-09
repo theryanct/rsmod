@@ -15,7 +15,7 @@ import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 @Execution(ExecutionMode.SAME_THREAD)
 class SpecPlayerTest {
     @Test
-    fun GameTestState.`imp catcher plays to complete; the beads are its only gap (granted until M2)`() {
+    fun GameTestState.`imp catcher plays to complete with the beads as its only gap (granted until M2)`() {
         val report = playSpec("imp_catcher", IMP_CATCHER, ImpCatcher::class)
         val kinds = report.rows.filter { it.isGap }.map { it.kind }.toSet()
         assertEquals(setOf("grant"), kinds, "${report.summary}\n${SpecPlayer.tsv(report).joinToString("\n")}")
