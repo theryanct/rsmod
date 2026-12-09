@@ -86,6 +86,7 @@ constructor(
     private val ejects = HashSet<Int>()
 
     private var walls: List<Wall>? = null
+    private var diagTicks = 0
     /** Per wall: 0 no tears, [BLUE] or [GREEN]. */
     private var streams = IntArray(0)
     private var nextMove = 0
@@ -183,8 +184,11 @@ constructor(
     }
 
     private fun ProtectedAccess.togCollect(loc: BoundLocInfo) {
-        val run = runs[player.uid.packed] ?: return
-        val index = walls().indexOfFirst { it.coords == loc.coords }
+        val run = runs[player.uid.packed]
+        val all = walls()
+        val index = all.indexOfFirst { it.coords == loc.coords }
+        player.mes("DIAG collect run=${run != null} goal=${run?.goal} loc=${loc.coords.x},${loc.coords.z} idx=$index walls=${all.size} at=${player.coords.x},${player.coords.z} list=${all.joinToString("|") { "${it.coords.x},${it.coords.z}" }}")
+        if (run == null) return
         if (index < 0) return
         run.wall = index
         run.stand = player.coords
@@ -201,6 +205,10 @@ constructor(
         }
         moveStreams(currentMapClock)
         val stand = run.stand
+        if (diagTicks < 30) {
+            diagTicks++
+            mes("DIAG tick wall=${run.wall} stand=${stand?.x},${stand?.z} at=${coords.x},${coords.z} colour=${streams.getOrElse(run.wall) { -9 }} allBlue=${TearsMinigameTesting.allBlue} tears=${run.tears}/${run.goal} rem=${run.remaining} inCave=${vars[TogVarps.in_cave]}")
+        }
         if (run.wall >= 0 && stand != null && coords == stand) {
             when (streams.getOrElse(run.wall) { 0 }) {
                 BLUE -> run.tears++
@@ -235,6 +243,7 @@ constructor(
 
     @OptIn(InternalApi::class)
     private fun Player.togReachGoal(run: Run) {
+        mes("DIAG reachGoal tears=${run.tears} onGoal=${run.onGoal != null}")
         togEndRun()
         VarPlayerIntMapSetter.set(this, TogVarps.in_cave, 0)
         VarPlayerIntMapSetter.set(this, TogVarBits.tears, 0)

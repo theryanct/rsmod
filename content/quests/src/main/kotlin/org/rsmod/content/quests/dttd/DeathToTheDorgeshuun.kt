@@ -1178,6 +1178,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.reviveZanik() {
+        mes("DIAG reviveZanik state=$state")
         if (state != JUNA_TEARS) return
         // Progress first: closing the scene early can't undo the revival.
         setState(ZANIK_STORY)
