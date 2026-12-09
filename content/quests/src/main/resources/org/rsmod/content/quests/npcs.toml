@@ -3371,3 +3371,15 @@ coords = '0_44_151_52_13'
 [[spawn]]
 npc = 'dallas_jones_fossil_island'
 coords = '0_58_60_50_28'
+
+[[spawn]]
+npc = 'jardric_boat'
+coords = '0_57_60_13_11'
+
+[[spawn]]
+npc = 'dallas_jones_fossil_boat'
+coords = '0_57_60_15_9'
+
+[[spawn]]
+npc = 'dallas_jones_dungeon'
+coords = '0_55_162_29_51'

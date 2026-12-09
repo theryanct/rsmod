@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
@@ -26,6 +27,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
@@ -63,7 +65,12 @@ import java.util.WeakHashMap
  *
  * Chapter 2 (walkthrough "The House on the Hill"): 35 Dallas in the house's basement; 40 the 24 map
  * pieces (five finds, handed to Dallas: `fossil_map_piece_*`); 45 the map puzzle ([Ds2FossilMap]);
- * 50 solved (Dallas: "Finishing the map"); 55 find Jardric for a boat (the next chapter).
+ * 50 solved (Dallas: "Finishing the map"); 55 find Jardric for a boat.
+ *
+ * Chapter 3 ("To Lithkren!"): 60 build the rowboat on the west coast (8 oak planks, 10 swamp
+ * paste, 12 nails, a hammer and a saw; Jardric and Dallas wait there); 65 built ("Are you ready to
+ * go?"); 75 Dallas at the Ancient Doors under Lithkren; 80 look around (the charred skeleton gives
+ * Aivas' diary); 81 the diary found; 85 read; 90 find Bob the cat (the next chapter).
  *
  * Dallas is four spawns whose multinpcs show him by stage (Musa Point 5-10, the lair 10-19, the
  * laboratory 17-32, the House on the Hill 35-59). The bases have no ops of their own, so Talk-to is
@@ -101,6 +108,12 @@ constructor(
             register(npcTypes, Ds2Npcs.dallas, DRAGON_SLAYER_II, wants = { state in STARTED until COMPLETE }) {
                 talkDallas(it)
             }
+            register(npcTypes, Ds2Npcs.jardric_camp, DRAGON_SLAYER_II, wants = { state in JARDRIC until BOAT_BUILT }) {
+                talkJardricCamp(it)
+            }
+            register(npcTypes, Ds2Npcs.jardric_boat, DRAGON_SLAYER_II, wants = { state in BUILD_BOAT until COMPLETE }) {
+                talkJardricBoat(it)
+            }
         }
         bind(Ds2Locs.blockage_investigate, "Investigate") { investigateBlockage() }
         bind(Ds2Locs.blockage_mine, "Mine") { mineBlockage() }
@@ -110,6 +123,11 @@ constructor(
         bind(listOf(Ds2Locs.machinery), "Inspect") { inspectMachinery() }
         for (find in MAP_FINDS) bind(listOf(find.loc), "Search") { searchForPieces(find) }
         bind(listOf(Ds2Locs.map_puzzle), "Complete") { openMap() }
+        bind(listOf(Ds2Locs.rowboat_space), "Build") { buildRowboat() }
+        bind(listOf(Ds2Locs.rowboat_fossil), "Travel") { boardFromFossil() }
+        bind(listOf(Ds2Locs.rowboat_lithkren), "Travel") { boardFromLithkren() }
+        bind(listOf(Ds2Locs.skeleton), "Search") { searchSkeleton() }
+        check(onHeldOpLabel(objTypes, Ds2Objs.diary, "Read") { readDiary() }) { "DS2: lithkren_diary has no Read op" }
         onIfModalButton(Ds2Components.grid) { rotatePiece(it.comsub, it.op) }
         onIfModalDrag(Ds2Components.grid) { swapPieces(it.selectedSlot, it.targetSlot) }
     }
@@ -139,6 +157,11 @@ constructor(
             in PUZZLE until MAP_SOLVED -> 10
             MAP_SOLVED -> 11
             JARDRIC -> 12
+            in BUILD_BOAT until BOAT_BUILT -> 13
+            in BOAT_BUILT until DOORS -> 14
+            DOORS -> 15
+            in LOOK_AROUND_DOORS until DIARY_READ -> 16
+            DIARY_READ -> 17
             else -> null
         }
 
@@ -190,6 +213,8 @@ constructor(
             spawn.isType(Ds2Npcs.dallas_lair) -> talkDallasLair(npc)
             spawn.isType(Ds2Npcs.dallas_lab) -> talkDallasLab(npc)
             spawn.isType(Ds2Npcs.dallas_fossil) -> talkDallasFossil(npc)
+            spawn.isType(Ds2Npcs.dallas_boat) -> talkDallasBoat(npc)
+            spawn.isType(Ds2Npcs.dallas_dungeon) -> talkDallasDungeon(npc)
         }
     }
 
@@ -409,6 +434,157 @@ constructor(
         mes(if (missing.size == 1) "You find a map piece." else "You find ${missing.size} map pieces.")
     }
 
+    /* Chapter 3: to Lithkren */
+
+    private val ch3Speakers by lazy { speakers + ("Jardric" to Ds2Npcs.jardric_boat) }
+
+    private suspend fun ProtectedAccess.talkJardricCamp(npc: Npc) {
+        if (state == JARDRIC) {
+            runQuestSection(npc, dialogue, "Talking to Jardric", speakers = ch3Speakers)
+            if (state == JARDRIC) setState(BUILD_BOAT)
+        } else {
+            runQuestSection(npc, dialogue, "Talking to Jardric again", speakers = ch3Speakers)
+        }
+    }
+
+    private suspend fun ProtectedAccess.talkJardricBoat(npc: Npc) {
+        if (state < BOAT_BUILT) {
+            runQuestSection(npc, dialogue, "Talking to Jardric at the rowboat space", speakers = ch3Speakers)
+            return
+        }
+        if (state < DOORS) {
+            readyToGo(npc, replay = true)
+            return
+        }
+        // Wiki (Transcript:Jardric, after the quest): his boat offer, here once you've been across.
+        var go = false
+        startDialogue(npc) {
+            chatNpc(neutral, "Hello. Wanting to go to Lithkren?")
+            go = choice2("Yes please.", true, "No thank you.", false)
+            chatPlayer(neutral, if (go) "Yes please." else "No thank you.")
+        }
+        if (go) travel(LITHKREN_LANDING, "You board the boat and travel to Lithkren.")
+    }
+
+    private suspend fun ProtectedAccess.talkDallasBoat(npc: Npc) {
+        if (state < BOAT_BUILT) {
+            runQuestSection(npc, dialogue, "Talking to Dallas at the rowboat space", speakers = ch3Speakers)
+        } else {
+            readyToGo(npc, replay = true)
+        }
+    }
+
+    /** The rowboat space: the boat from the Wiki's materials (nails of any kind). */
+    private suspend fun ProtectedAccess.buildRowboat() {
+        if (state !in BUILD_BOAT until BOAT_BUILT) return
+        val missing =
+            buildList {
+                if (!carries(Ds2Objs.hammer)) add("a hammer")
+                if (!carries(Ds2Objs.saw)) add("a saw")
+                if (invTotal(inv, Ds2Objs.oak_plank) < BOAT_PLANKS) add("$BOAT_PLANKS oak planks")
+                if (invTotal(inv, Ds2Objs.swamp_paste) < BOAT_PASTE) add("$BOAT_PASTE swamp paste")
+                if (nailCount() < BOAT_NAILS) add("$BOAT_NAILS nails")
+            }
+        if (missing.isNotEmpty()) {
+            // Authored (not Wiki): Jardric's list, as a message.
+            mes("You need ${missing.joinToString(", ")} to build the boat.")
+            return
+        }
+        anim(Ds2Seqs.build)
+        delay(BUILD_TICKS)
+        invDel(inv, Ds2Objs.oak_plank, BOAT_PLANKS)
+        invDel(inv, Ds2Objs.swamp_paste, BOAT_PASTE)
+        var nails = BOAT_NAILS
+        for (type in Ds2Objs.nails) {
+            if (nails == 0) break
+            val used = minOf(nails, invTotal(inv, type))
+            if (used > 0) {
+                invDel(inv, type, used)
+                nails -= used
+            }
+        }
+        setState(BOAT_BUILT)
+        readyToGo(null, replay = false)
+    }
+
+    private fun ProtectedAccess.owns(obj: ObjType): Boolean =
+        carries(obj) || invTotal(worn, obj) > 0 || invTotal(bank, obj) > 0
+
+    private fun ProtectedAccess.nailCount(): Int = Ds2Objs.nails.sumOf { invTotal(inv, it) }
+
+    /**
+     * "After building the boat": "Are you ready to go?" "I'm ready." rows you both over to Lithkren
+     * (Dallas goes off to explore). [replay]: asked again later, without the build box.
+     */
+    private suspend fun ProtectedAccess.readyToGo(npc: Npc?, replay: Boolean) {
+        var go = false
+        val hooks =
+            SimpleQuestHooks(
+                options = mapOf("I'm ready." to { go = true; travel(LITHKREN_LANDING, null) }),
+                boxes = mapOf("You successfully build the boat." to { replay }),
+            )
+        runQuestSection(npc, dialogue, "After building the boat", hooks, ch3Speakers)
+        if (go && state in BOAT_BUILT until DOORS) setState(DOORS)
+    }
+
+    private suspend fun ProtectedAccess.boardFromFossil() {
+        when {
+            state in BOAT_BUILT until DOORS -> readyToGo(null, replay = true)
+            state >= DOORS -> travel(LITHKREN_LANDING, "You board the boat and travel to Lithkren.")
+        }
+    }
+
+    private suspend fun ProtectedAccess.boardFromLithkren() {
+        travel(FOSSIL_LANDING, "You board the boat and travel to Fossil Island.")
+    }
+
+    private suspend fun ProtectedAccess.travel(to: CoordGrid, message: String?) {
+        if (message != null) mes(message)
+        telejump(to)
+    }
+
+    private suspend fun ProtectedAccess.talkDallasDungeon(npc: Npc) {
+        when (state) {
+            DOORS -> {
+                runQuestSection(npc, dialogue, "Talking to Dallas at the Ancient Doors", speakers = speakers)
+                if (state == DOORS) setState(LOOK_AROUND_DOORS)
+            }
+            LOOK_AROUND_DOORS -> runQuestSection(npc, dialogue, "Talking to Dallas again (4)", speakers = speakers)
+            in DIARY_FOUND..DIARY_READ -> {
+                val read = state == DIARY_READ
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If the player has not read Aivas' diary:" to { !read },
+                                "If the player has read Aivas' diary:" to { read },
+                            )
+                    )
+                runQuestSection(npc, dialogue, "Talking to Dallas after finding Aivas' diary", hooks, speakers)
+                if (read && state == DIARY_READ) setState(FIND_BOB)
+            }
+            else -> runQuestSection(npc, dialogue, "Talking to Dallas again (5)", speakers = speakers)
+        }
+    }
+
+    private suspend fun ProtectedAccess.searchSkeleton() {
+        if (state < LOOK_AROUND_DOORS) return
+        if (owns(Ds2Objs.diary)) {
+            // Authored (not Wiki).
+            mes("You find nothing else of interest.")
+            return
+        }
+        runQuestSection(null, dialogue, "Searching the charred skeleton")
+        invAddOrDrop(objRepo, Ds2Objs.diary)
+        if (state == LOOK_AROUND_DOORS) setState(DIARY_FOUND)
+    }
+
+    /** Aivas' diary (Transcript:Aivas' diary), a page at a time. */
+    private suspend fun ProtectedAccess.readDiary() {
+        for (page in AIVAS_DIARY) mesbox(page)
+        if (state in DIARY_FOUND until DIARY_READ) setState(DIARY_READ)
+    }
+
     /* The map puzzle */
 
     private fun ProtectedAccess.openMap() {
@@ -477,6 +653,18 @@ constructor(
         public const val PUZZLE: Int = 45
         public const val MAP_SOLVED: Int = 50
         public const val JARDRIC: Int = 55
+        public const val BUILD_BOAT: Int = 60
+        public const val BOAT_BUILT: Int = 65
+        public const val DOORS: Int = 75
+        public const val LOOK_AROUND_DOORS: Int = 80
+        public const val DIARY_FOUND: Int = 81
+        public const val DIARY_READ: Int = 85
+        public const val FIND_BOB: Int = 90
+
+        private const val BOAT_PLANKS = 8
+        private const val BOAT_PASTE = 10
+        private const val BOAT_NAILS = 12
+        private const val BUILD_TICKS = 3
         public const val COMPLETE: Int = 215
 
         public const val REQUIRED_QP: Int = 200
@@ -516,6 +704,25 @@ constructor(
             )
         }
 
+        /** Transcript:Aivas' diary: an entry's paragraphs, a box each (the date leads its first). */
+        private val AIVAS_DIARY: List<String> =
+            listOf(
+                "12th Moevyng: One of the scouts came back today with a disturbing report. He claimed that he had seen the enemy abducting various beasts from the caves north of Karville. Demons, giants and spectres were just some of the ones he mentioned.",
+                "Of course, the kin are no strangers when it comes to experimenting on creatures, but the scale here is much larger than anything they've done in the past.",
+                "Robert seems concerned, but not surprised. As the tide of this war turned, he always said they would try new methods to regain the advantage.",
+                "An emergency council was called and it was agreed that this be considered a priority threat. Robert has redirected many of our scouts to investigate further and try to work out where the kin are taking these beasts.",
+                "19th Bennath: It's been over a month since the first abductions were sighted and in the time since we've heard very little. However, that changed today as new reports came in. Interestingly, these reports came not from our own scouts, but from a group of sailors. The kin have been terrorising most of the major shipping routes as of late and the sailors have been having to brave more treacherous waters to avoid them. While navigating the rarely travelled northern seas, they spotted an unmapped group of islands to the east.",
+                "They claimed that one of the islands was the home of a large fortress, one built in the distinct architecture of the kin. However, what was most interesting was what they saw on the shores of the island. Demons. A small scout force has been sent out to verify the reports. In the meantime, we prepare for battle.",
+                "32nd Bennath: The scout force has returned and there is now no doubt. This island is what we've been looking for. Robert has issued a call to arms and a force is being prepared for an assault on the island. Much remains uncertain however.",
+                "Although our scouts have verified that this island is where the abducted beasts are being taken, we still have no idea what the kin are doing with them. Looking at the previous experiments of the kin, it's possible that we will face some new foes when we arrive.",
+                "4th Raktuber: We expect to reach the island tomorrow morning and I can feel the fear in the air. Our people are more than familiar with the kin at this point, but to look in the eyes of our enemy is still as terrifying as ever.",
+                "Not for me though. We fight beside Robert the Strong, one of the finest heroes humanity has ever seen. With him on our side, I know we will be victorious. So we now make our final preparations, for with tomorrow, comes war.",
+            )
+
+        /** Off the rowboat on Lithkren's south-east shore, and back on Fossil Island's west coast. */
+        public val LITHKREN_LANDING: CoordGrid = CoordGrid(3580, 3972, 0)
+        public val FOSSIL_LANDING: CoordGrid = CoordGrid(3660, 3849, 0)
+
         /** In front of the blockage, outside the tunnel (it's approached from the south). */
         public val LAIR_TUNNEL: CoordGrid = CoordGrid(2860, 9647, 0)
         /** Inside the laboratory, north of its cave exit. */
@@ -552,6 +759,10 @@ internal object Ds2Npcs : NpcReferences() {
     val dallas_lab = find("dallas_jones_crandor_lab")
     val spawn = find("strange_spawn")
     val dallas_fossil = find("dallas_jones_fossil_island")
+    val dallas_boat = find("dallas_jones_fossil_boat")
+    val dallas_dungeon = find("dallas_jones_dungeon")
+    val jardric_camp = find("jardric_camp")
+    val jardric_boat = find("jardric_boat")
 }
 
 internal object Ds2Locs : LocReferences() {
@@ -568,10 +779,22 @@ internal object Ds2Locs : LocReferences() {
     val briar = find("ds2_map_bush_op")
     val mushtree = find("ds2_map_tree_op")
     val map_puzzle = find("fossil_dragonkin_map_puzzle")
+    val rowboat_space = find("fossil_rowboat_lithkren_hotspot")
+    val rowboat_fossil = find("fossil_rowboat_lithkren_built")
+    val rowboat_lithkren = find("lithkren_rowboat")
+    val skeleton = find("lithkren_dungeon_skeleton_op")
 }
 
 internal object Ds2Objs : ObjReferences() {
     val crandor_notes = find("ds2_crandor_notes")
+    val diary = find("lithkren_diary")
+    val hammer = find("hammer")
+    val saw = find("poh_saw")
+    val oak_plank = find("plank_oak")
+    val swamp_paste = find("swamppaste")
+    val nails =
+        listOf("nails_bronze", "nails_iron", "nails_black", "nails_mithril", "nails_adamant", "nails_rune", "nails_dragon")
+            .map { find(it) }
     private val pieces = PIECE_CODES.associateWith { find("fossil_map_piece_$it") }
 
     fun mapPiece(code: String): ObjType = pieces.getValue(code)
@@ -591,6 +814,10 @@ internal object Ds2VarBits : VarBitReferences() {
     val map_angles = Ds2FossilMap.FREE.map { find("ds2_map_angle_${Ds2FossilMap.slotName(it)}") }
 
     fun mapPieceGiven(code: String): VarBitType = given.getValue(code)
+}
+
+internal object Ds2Seqs : SeqReferences() {
+    val build = find("human_poh_build")
 }
 
 internal object Ds2Interfaces : InterfaceReferences() {
