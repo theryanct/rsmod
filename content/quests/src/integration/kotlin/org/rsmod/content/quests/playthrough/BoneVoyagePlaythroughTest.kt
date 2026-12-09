@@ -45,7 +45,7 @@ class BoneVoyagePlaythroughTest {
                 expectState(BoneVoyage.PROPOSAL)
                 expectCarrying("fossilquest_sawmill_proposal")
                 standAt(GUILD_SAWMILL.translate(0, -1), teleport = true)
-                talk("prif_sawmill_operator", at = GUILD_SAWMILL, options = listOf(MUSEUM))
+                talk("poh_sawmill_opp", at = GUILD_SAWMILL, options = listOf(MUSEUM))
                 expectState(BoneVoyage.AGREEMENT)
                 expectCarrying("fossilquest_sawmill_agreement")
                 expectNotCarrying("fossilquest_sawmill_proposal")
@@ -150,7 +150,7 @@ class BoneVoyagePlaythroughTest {
         val SAWMILL = coords("0_51_54_38_36")
         val SAWMILL_FROM = CoordGrid(3302, 3491, 0)
         /** Quests npcs.toml: the Woodcutting Guild's sawmill operator. */
-        val GUILD_SAWMILL = CoordGrid(1620, 3499, 0)
+        val GUILD_SAWMILL = CoordGrid(1623, 3500, 0) // construction's spawn (Wiki map)
         val GUARD = CoordGrid(3362, 3446, 0)
         val BARGE_GUARD = CoordGrid(3362, 3452, 1)
         val LEAD = CoordGrid(3365, 3453, 1)

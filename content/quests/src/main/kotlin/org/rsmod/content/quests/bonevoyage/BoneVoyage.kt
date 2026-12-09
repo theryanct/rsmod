@@ -95,14 +95,16 @@ constructor(
             default(npcTypes, BvNpcs.foreman, BONE_VOYAGE, wants = { state in FOREMAN until COMPLETE }) {
                 talkForeman(it)
             }
-            // Both operators are talked to across their counters (as in Daddy's Home).
+            // One npc (Wiki: Sawmill operator, id 3101) at both the Varrock Lumber Yard and the
+            // Woodcutting Guild (construction's spawns), talked to across the counter: which one
+            // you're at picks the conversation; the Guild's before the proposal is his usual talk.
             overBarrier(npcTypes, BvNpcs.sawmill)
-            overBarrier(npcTypes, BvNpcs.guild_sawmill)
             register(npcTypes, BvNpcs.sawmill, BONE_VOYAGE, wants = { state in SAWMILL..AGREEMENT }) {
-                talkSawmill(it)
-            }
-            register(npcTypes, BvNpcs.guild_sawmill, BONE_VOYAGE, wants = { state in PROPOSAL..AGREEMENT }) {
-                talkGuildSawmill(it)
+                when {
+                    !atGuild(it) -> talkSawmill(it)
+                    state in PROPOSAL..AGREEMENT -> talkGuildSawmill(it)
+                    else -> with(QuestTalk) { talkDefault(it, BvNpcs.sawmill) }
+                }
             }
             register(npcTypes, BvNpcs.berry, BONE_VOYAGE, wants = { state in PROPOSAL..AGREEMENT }) { talkBerry(it) }
             for (guard in BvNpcs.port_guards) {
@@ -238,6 +240,9 @@ constructor(
                 return with(base) { onBox(text) }
             }
         }
+
+    /** The Woodcutting Guild's operator (Great Kourend), not the Varrock Lumber Yard's. */
+    private fun atGuild(npc: Npc): Boolean = npc.coords.x < GUILD_X_MAX
 
     private suspend fun ProtectedAccess.talkGuildSawmill(npc: Npc) {
         val hooks =
@@ -563,6 +568,7 @@ constructor(
         /** The guild's own entry level (KourendHardScript's gate). */
         private const val GUILD_WOODCUTTING = 60
         private const val BERRY_RANGE = 16
+        private const val GUILD_X_MAX = 2000
         private const val CURSED = "Ever made any cursed voyages?"
 
         private const val MUSEUM = "I'm here on behalf of the museum archaeological team."
@@ -604,7 +610,6 @@ public object BvNpcs : NpcReferences() {
     public val curator: NpcType = find("curator")
     public val foreman: NpcType = find("vm_canal_barge_foremen_talking")
     public val sawmill: NpcType = find("poh_sawmill_opp")
-    public val guild_sawmill: NpcType = find("prif_sawmill_operator")
     public val berry: NpcType = find("wcguild_guard")
     public val port_guard_prequest: NpcType = find("fossilquest_barge_guard_port_prequest")
     public val port_guard_postquest: NpcType = find("fossilquest_barge_guard_port_postquest")

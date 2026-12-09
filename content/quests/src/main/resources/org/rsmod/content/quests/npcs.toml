@@ -3277,10 +3277,6 @@ coords = '1_52_53_30_60'
 npc = 'fossilquest_david'
 coords = '1_52_53_29_62'
 
-# Bone Voyage: the Woodcutting Guild's sawmill operator.
-[[spawn]]
-npc = 'prif_sawmill_operator'
-coords = '0_25_54_20_43'
 # The Eyes of Glouphrie: spy 1, next to Brimstail (Quest Helper 2408,9819 is inside a loc: the nearest free tile 2407,9820;
 # SpawnBlockedSweepTest; multinpc on eyeglo_killed_eye_1).
 [[spawn]]
