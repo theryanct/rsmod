@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import java.io.File
 import java.security.MessageDigest
 import kotlin.reflect.KClass
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
@@ -92,9 +93,12 @@ internal object SpecPlayer {
             val first = builder.steps.size + 1
             // The item a use-interact uses is needed too (sourced, else a logged grant).
             val used = (edge.trigger as? SpecPlan.Trigger.Interact)?.use.orEmpty().take(1)
-            for (obj in (SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns) + used).distinct()) {
+            val needs = (SpecPlan.itemNeeds(edge.guards, spec.items, spec.handIns) + used).distinct()
+            for (obj in needs) {
                 addSource(builder, spec, obj, label, edge.trigger.desc, rows)
             }
+            // M5 item 4: carrying the items can change the journal within a stage (Imp Catcher step 2).
+            if (needs.isNotEmpty()) journalCheck(builder, spec, "$label (items)")
             val driverKey = HookDrivers.keyOf(edge)
             val driver = driverKey?.let { HookDrivers.find(spec.key, it) }
             if (driverKey != null && driver == null && edge.hook != null) {
@@ -138,6 +142,7 @@ internal object SpecPlayer {
                 rows += Row("info", label, edge.trigger.desc, "HookDriver $driverKey")
             }
             builder.expectState(edge.to)
+            journalCheck(builder, spec, label)
             edgeSteps += first..builder.steps.size
         }
         if (path.isNotEmpty() && cutAt == null) builder.snapshot("end", rewardStats(spec), rewardObjs(spec))
@@ -147,12 +152,30 @@ internal object SpecPlayer {
         val start = PlaythroughBuilder().apply {
             stageRequirements(this, spec, rows)
             stagePins(this, spec, rows)
+            // Ryan's NotedDrops (default on) drops a note of the bead, which no carries guard counts
+            // (CI 48401648481: cert_black_bead): a drop source needs the item itself.
+            if (spec.itemSources.values.any { it.kind == "drop" }) {
+                server("noted drops off") { it.setFeature(org.rsmod.api.player.features.Feature.NotedDrops, false) }
+                rows += Row("setup", "-", "feature", "NotedDrops off: a drop source must drop the item, not its note")
+            }
             snapshot("start", rewardStats(spec), rewardObjs(spec))
         }.steps
         standIns(spec, steps, rows)
         val shift = start.size
         return Built(spec, path, start + steps, edgeSteps.map { (it.first + shift)..(it.last + shift) }, rows, cutAt)
     }
+
+    /** M5 item 4 (report-only): the journal shown vs the spec's pins; never fails the step. */
+    private fun journalCheck(builder: PlaythroughBuilder, spec: QuestSpec, label: String) {
+        builder.server("journal check: $label", keepModal = true) { p -> PlaythroughMode.lines += SpecJournalCheck.line(p, spec, label) }
+    }
+
+    /** `SPECJOURNAL` lines the run logged -> TSV `journal` rows (not a gap kind). */
+    fun journalRows(lines: List<String>): List<Row> =
+        lines.filter { it.startsWith(SpecJournalCheck.PREFIX + "\t") }.map { l ->
+            val (_, label, verdict, detail) = (l.split('\t') + listOf("", "", "", "")).take(4)
+            Row("journal", label, verdict, detail)
+        }
 
     /** M4 (b): each `[specplayer] pins` var set before the run; every pin is a TSV `pin` row. */
     private fun stagePins(builder: PlaythroughBuilder, spec: QuestSpec, rows: MutableList<Row>) {
@@ -230,8 +253,9 @@ internal object SpecPlayer {
                 rows += Row("info", label, trig, "source spawn:$obj at ${src.at}")
             }
             src?.kind == "drop" -> {
-                builder.kill(src.target!!, at = coords(src.at!!))
-                builder.pickUp(obj, near = coords(src.at!!))
+                // Killed until the real drop table gives it (a 5/128 bead takes ~26 kills); never a
+                // placed stand-in (the runner's pickUp would otherwise place one: a hidden grant).
+                builder.killForDrop(src.target!!, obj, at = coords(src.at!!))
                 rows += Row("info", label, trig, "source drop:${src.target} at ${src.at}")
             }
             src?.kind == "locker" -> {
@@ -307,6 +331,7 @@ internal object SpecPlayer {
             // Every grant is a TSV row (manager 12-09): a declared supply is setup info, any other a grant gap.
             rows += Row(if ("SUPPLY:" in detail) "setup" else "grant", edge, trig, "granted $detail")
         }
+        rows += journalRows(lines)
         val failed = failure?.let { failedSteps(it) }.orEmpty()
         var reached = 0
         var walked = 0

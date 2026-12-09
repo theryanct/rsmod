@@ -6,6 +6,7 @@
 Each test pins a checker bug the ASH / Lunar Diplomacy loops hit on 2026-12-08.
 """
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -132,7 +133,8 @@ class Landmines(Tmp):
         return {f["rule"] for f in r["findings"]}
 
     def test_item_sources(self):
-        base = open(IMP, encoding="utf-8").read()
+        # The fixture adds its own [item_sources]: drop the spec's (one table per file in TOML).
+        base = re.sub(r"\n\[item_sources\][^\[]*", "\n", open(IMP, encoding="utf-8").read())
         good = base + '\n[item_sources]\nred_bead = "drop:imp@3100,3250,0"\nwhite_bead = "spawn:3225,3290,0"\n'
         self.assertNotIn("item_source", self.rules(self.lint(good)))
         for bad in ('"drop:imp"', '"chest:x"', '"locker:sack"', '"spawn:imp"'):

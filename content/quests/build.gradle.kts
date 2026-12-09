@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.other.skillcapes)
     implementation(projects.content.generic.genericFood)
+    implementation(projects.content.generic.genericPoison)
     implementation(projects.content.skills.cooking)
     implementation(projects.content.other.pets)
     implementation(projects.content.skills.fletching)
