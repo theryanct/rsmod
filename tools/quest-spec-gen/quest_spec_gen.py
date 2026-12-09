@@ -38,6 +38,25 @@ GUESS = "# Generated guess: check."
 # Mirrors framework/spec/QuestSpec.kt BUILT_* (fail-closed loader): emit nothing outside these.
 BUILT_PREDICATES = {"state", "started", "complete", "not_started", "carries", "carries_all", "carries_any", "carries_none"}
 BUILT_ACTIONS = {"set_state", "take", "take_all", "give", "section", "complete", "mes"}
+BUILT_KEYS = {"requirements": set(), "rewards": {"lines", "xp", "items"}}
+SPEC_KT = os.path.join("content", "quests", "src", "main", "kotlin", "org", "rsmod", "content", "quests", "framework", "spec", "QuestSpec.kt")
+
+
+def load_built(repo):
+    """BUILT_PREDICATES / BUILT_ACTIONS / BUILT_KEYS from the repo's QuestSpec.kt, so a schema bump
+    needs no generator edit."""
+    global BUILT_PREDICATES, BUILT_ACTIONS, BUILT_KEYS
+    path = os.path.join(repo, SPEC_KT)
+    if not os.path.exists(path):
+        return
+    src = open(path, encoding="utf-8").read()
+    for name in ("BUILT_PREDICATES", "BUILT_ACTIONS"):
+        m = re.search(name + r"[^=]*=\s*setOf\((.*?)\)", src, re.S)
+        if m:
+            globals()[name] = set(re.findall(r'"([a-z_]+)"', m.group(1)))
+    m = re.search(r"BUILT_KEYS\s*=\s*mapOf\((.*?)\n\s*\)", src, re.S)
+    if m:
+        BUILT_KEYS = {t: set(re.findall(r'"([a-z_]+)"', ks)) for t, ks in re.findall(r'"([a-z_]+)"\s+to\s+setOf\(([^)]*)\)', m.group(1))}
 HARNESS_TODO = "TODO(stream C): bind to devops' shared spec test harness once its API is published."
 
 STATS = ["attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic", "cooking",
@@ -365,6 +384,7 @@ def analyse(name, args, repo, flags):
     rewards_t = template(page, "Quest rewards") or {}
     infobox = template(page, "Infobox Quest") or {}
 
+    load_built(repo)
     syms = Symbols(repo)
     tables = QuestTables(repo)
     convert = load_converter(repo)
@@ -624,6 +644,22 @@ def analyse(name, args, repo, flags):
                        "use_items": set_name if set_name and any(any("carries" in w for w in r["when"]) for r in rules) else None})
         if not rules:
             flags.append(f"talk {n}: no transcript section names or quotes this npc; needs sections by hand")
+    # Two Wiki names on one cache family (e.g. two scribes) must be ONE talk block: two blocks would
+    # register two Talk-to handlers for one npc (boot crash).
+    merged = OrderedDict()
+    for g in groups:
+        k = tuple(sorted(g["syms"]))
+        if k not in merged:
+            merged[k] = g
+            continue
+        m = merged[k]
+        flags.append(f"talk {g['npc']}: same npcs as {m['npc']} {list(k)}; merged into one block")
+        have = {r["section"] for r in m["rules"]}
+        m["rules"] += [r for r in g["rules"] if r["section"] not in have]
+        m["conditions"].update(g["conditions"])
+        m["options"].update(g["options"])
+        m["use_items"] = m["use_items"] or g["use_items"]
+    groups = list(merged.values())
     d["talk"] = groups
     d["unused_sections"] = [s["title"] for s in secs if not any(s["title"] in g_n["sections"] for g_n in d["npcs"]) and s["title"] not in referenced]
     for t in d["unused_sections"]:
@@ -637,6 +673,8 @@ def analyse(name, args, repo, flags):
     d["startmap"] = [int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)] if m else None
     d["dialogue"] = key
     d["_rows"] = rows
+    d["_section_titles"] = [x["title"] for x in secs]
+    d["_qh_steps"] = tables.qh_steps.get(d["qh"], [])
     # An existing quest package (a .dialogue from Transcript:<Quest>) names the package + dialogue.
     qroot = os.path.join(repo, "content", "quests", "src", "main", "resources", "org", "rsmod", "content", "quests")
     for dp, _, fns in os.walk(qroot):
@@ -696,18 +734,30 @@ def emit_toml(d, flags):
         o.append(f"qh = {q(d['qh'])}")
     if d.get("list_row") and d["list_row"] != "quest_" + re.sub(r"[^a-z]", "", d["name"].lower()):
         o.append(f"list_row = {q(d['list_row'])}")
-    o += ["", "[requirements]", "quests = []", "skills = []"]
+    o += ["", "[requirements]"]
     sk = ", ".join(f"{{ stat = {q(s['stat'])}, level = {s['level']}, boostable = {str(s['boostable']).lower()} }}" for s in d["req_skills"])
-    if d["req_quests"]:
-        o.append(f"# NOT BUILT (world): quests = {arr(d['req_quests'])}")
-        flags.append(f"not built: [requirements] quests {d['req_quests']} (loader rejects non-empty; world)")
-    if sk:
-        o.append(f"# NOT BUILT (world): skills = [{sk}]")
-        flags.append("not built: [requirements] skills (loader rejects non-empty; world)")
+    rk = BUILT_KEYS.get("requirements", set())
+    for k, live in (("quests", arr(d["req_quests"])), ("skills", f"[{sk}]")):
+        if k in rk:
+            o.append(f"{k} = {live}  # Wiki Quest details")
+        else:
+            o.append(f"{k} = []")
+            if live != "[]":
+                o.append(f"# NOT BUILT (world): {k} = {live}")
+                flags.append(f"not built: [requirements] {k} (world)")
     for k in ("req_combat", "req_qp"):
         if d.get(k):
-            o.append(f"# NOT BUILT (world): {k[4:]} = {d[k]}")
-            flags.append(f"not built: [requirements] {k[4:]} = {d[k]} (world)")
+            if k[4:] in rk:
+                o.append(f"{k[4:]} = {d[k]}  # Wiki Quest details")
+            else:
+                o.append(f"# NOT BUILT (world): {k[4:]} = {d[k]}")
+                flags.append(f"not built: [requirements] {k[4:]} = {d[k]} (world)")
+    if "refuse" in rk and (d["req_quests"] or d["req_skills"] or d.get("req_qp")):
+        ref = next((t for t in d.get("_section_titles", []) if re.search(r"(without|not meeting|lacking|don't have).*(requirement|level)", t, re.I)), None)
+        if ref:
+            o.append(f"refuse = {q(ref)}  {GUESS}")
+        else:
+            flags.append("requirements: no Wiki refusal section found; the start rule needs refuse = <section> (person)")
     if d["sets"]:
         o += ["", "[items]"]
         for k, v in d["sets"].items():
@@ -723,6 +773,8 @@ def emit_toml(d, flags):
                   [x for a in r.get("after", []) for x in a["do"] if not built_action(x)]
             block = ["[[talk.rules]]"] + ([f"when = {arr(r['when'])}" + (f"  {GUESS}" if r.get("guess") else "")] if r["when"] else []) + \
                     [f"section = {q(r['section'])}"]
+            if r["when"] == ["state=0"] and "rules_start" in BUILT_KEYS.get("talk", {"rules_start"}):
+                block.insert(1, "start = true")
             if r.get("then"):
                 block.append(f"then = {arr(r['then'])}")
             if r.get("after"):
@@ -848,28 +900,109 @@ def emit_dialogue(d):
     return head + "".join("\t".join(r) + "\n" for r in rows)
 
 
+def option_path(rows, section, target):
+    """Option labels from a section's top down to `target` (the accept option), e.g.
+    ["Give me a quest please.", "Yes."]; [] when the option is not in that section."""
+    inside, stack = False, []
+    for r in rows:
+        if r[1] == "section":
+            if inside and r[2] != section:
+                break
+            inside = r[2] == section
+            stack = []
+            continue
+        if not inside or r[1] != "option":
+            continue
+        depth = int(r[0])
+        stack = [(dd, lab) for dd, lab in stack if dd < depth] + [(depth, r[2])]
+        if r[2] == target:
+            return [lab for _, lab in stack]
+    return []
+
+
+def kt(s):
+    return json.dumps(s, ensure_ascii=False).replace("$", "\\$")
+
+
 def emit_test(d, pkg):
+    """A playthrough on devops' shared harness (runSpecPlaythrough, feat/devops-quest-spec-ci):
+    start talk with the Wiki option path, the quest's items, the hand-in, completion + reward."""
     p = pascal(d["key"])
-    at = "\n".join(f'//   {n["test_sym"]} at {n.get("qh_at") or n["spawns"][0]}  ({n["name"]}; spawn from {n["spawned_as"]})'
-                   for n in d["npcs"] if n["test_sym"] and n["spawns"] and n["syms"])
-    return f"""package org.rsmod.content.quests.{pkg}
+    const = re.sub(r"[^A-Z0-9]+", "_", d["key"].upper())
+    rows = d.get("_rows") or []
+    started = next((v for v in d.get("qh_values", []) if v > 0), 1)
+    by_sym = {n["test_sym"]: n for n in d["npcs"] if n.get("test_sym")}
+    steps = []
+    for g in d["talk"]:
+        npc = next((n for n in d["npcs"] if n["syms"] == g["syms"]), None)
+        base = npc["base"] if npc else g["syms"][0]
+        at = npc["test_sym"] if npc and npc["test_sym"] in by_sym and npc["spawns"] else None
+        for r in g["rules"]:
+            if r["when"] == ["state=0"]:
+                accept = next(iter(g["options"]), None)
+                path = option_path(rows, r["section"], accept) if accept else []
+                steps.append(("start", base, at, path))
+    for g in d["talk"]:
+        npc = next((n for n in d["npcs"] if n["syms"] == g["syms"]), None)
+        base = npc["base"] if npc else g["syms"][0]
+        for r in g["rules"]:
+            if "complete" in r.get("then", []) and r["when"] != ["state=0"]:
+                steps.append(("finish", base, r))
+    o = []
+    for s in steps:
+        if s[0] == "start":
+            _, base, at, path = s
+            args = [kt(base)] + ([f'at = spec.npcAt({kt(at)})'] if at else []) + \
+                   ([f"options = listOf({', '.join(kt(x) for x in path)})"] if path else [])
+            o.append(f"            // Start: {base} (Quick guide step 1).")
+            o.append(f"            talk({', '.join(args)})")
+            o.append(f"            expectState({started})")
+    if d.get("qh"):
+        o.append("            // TODO(person): the middle of the quest, from Quest Helper (state: step):")
+        seen = set()
+        for r in d.get("_qh_steps", []):
+            k = (r[1], r[6] if len(r) > 6 else "")
+            if k in seen or not k[1] or (r[1].isdigit() and int(r[1]) < started):
+                continue
+            seen.add(k)
+            o.append(f"            //   {r[1]}: {k[1][:110]}")
+    for sset in d["sets"].values():
+        o.append(f"            for (obj in listOf({', '.join(kt(x) for x in sset)})) give(obj)")
+    finishes = [s for s in steps if s[0] == "finish"]
+    for _, base, r in finishes[:1]:
+        o.append(f"            // Finish: {r['section']}.")
+        o.append(f"            talk({kt(base)})")
+    if finishes:
+        o.append("            expectComplete()")
+        for it in d["rewards"]["items"]:
+            o.append(f"            expectCarrying({kt(it['obj'])})")
+    else:
+        o.append('            fail<Unit>("no rule in the spec runs complete yet")')
+    body = "\n".join(o)
+    name = d["name"].lower().replace("`", "")
+    name = re.sub(r"[.\[\]/\\<>:;]", "", name)
+    return f"""package org.rsmod.content.quests.playthrough.spec
 
-import org.junit.jupiter.api.Assertions.fail
-import org.junit.jupiter.api.Test
+{"import org.junit.jupiter.api.Assertions.fail" + chr(10) if not finishes else ""}import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.{pkg}.{p}
+import org.rsmod.content.quests.{pkg}.{p}.Companion.{const}
 
-// {d['name']}: playthrough generated by quest_spec_gen.py from specs/{d['key']}.toml.
-// {HARNESS_TODO}
-// Runner scripts (prefilled): PlayerHitScript, NpcHitScript, TempSpawnsScript + the quest's own.
-// Real toml spawns (the runner snaps to a spawn within 12 tiles, so these are the real tiles):
-{at}
-// Quest refs are looked up by name (integration tests cannot see `internal`); quest npcs use
-// npcOp(..., scripted = true); scripted kills call npc.heroPoints(player, dmg).
+/**
+ * {d['name']}: playthrough generated by quest_spec_gen.py from specs/{d['key']}.toml on the shared
+ * spec harness. Default scripts (PlayerHit, NpcHit, NpcDeath, TempSpawns) are loaded; the player
+ * starts at [test].start; spec.npcAt() gives the real toml tiles. Quest npcs: scripted talk/npcOp;
+ * scripted kills use kill/killSpawned (hero credit on).
+ */
+@Execution(ExecutionMode.SAME_THREAD)
 class {p}SpecPlaythroughTest {{
     @Test
-    fun `spec plays through to complete`() {{
-        // Fails until bound: a stub must never read as a green playthrough.
-        fail<Unit>("awaiting stream C harness: QuestSpecHarness.playthrough(\\"{d['key']}\\")")
-    }}
+    fun GameTestState.`{name} spec playthrough`() =
+        runSpecPlaythrough("{d['key']}", {const}, {p}::class) {{ spec ->
+{body}
+        }}
 }}
 """
 

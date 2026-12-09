@@ -17,7 +17,7 @@ Checkers (manager contract): each prints ONE JSON object on stdout, exit 0 = pas
 Until devops lands one, the built-in stub below stands in for it (same contract, tool name
 suffixed "-stub", and the round is marked stub=true so the metrics show it).
 
-Metrics: one row per finished quest appended to ~/code/rsmod-quest-metrics.csv (header only when the
+Metrics: one row per finished quest appended to ~/code/rsmod-quest-loop-metrics.csv (devops' grader logs each run to rsmod-quest-metrics.csv) (header only when the
 file is new): quest, key, result, rounds, wall_s, per-round "errors/warns" per tool, final grade score.
 
 Usage:
@@ -39,7 +39,8 @@ import tomllib
 HOME = os.path.expanduser("~")
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.join(HOME, "code", "quest-spec-work")
-METRICS = os.path.join(HOME, "code", "rsmod-quest-metrics.csv")
+# The grader appends per-run rows to rsmod-quest-metrics.csv (its own header); loop summaries go here.
+METRICS = os.path.join(HOME, "code", "rsmod-quest-loop-metrics.csv")
 MAX_ROUNDS = 5
 DEFAULT_REPO = os.path.join(HOME, "code", "rsmod-skilling-specgen")
 CHECKERS = [("speclint", "quest_speclint.py"), ("grade", "quest_grade.py")]
@@ -184,11 +185,33 @@ def find_dialogue(spec_path, name):
     return None
 
 
-def run_checker(tool, script, spec):
+def stage_dialogue(st):
+    """speclint finds the .dialogue under the repo's quest resources only: a new quest's generated file
+    is copied there (uncommitted, in the generator's own worktree) if no file of that name exists."""
+    work = os.path.join(WORK, st["key"])
+    js = os.path.join(work, "gen.json")
+    pkg = json.load(open(js, encoding="utf-8")).get("pkg") if os.path.exists(js) else None
+    for fn in os.listdir(work):
+        if not fn.endswith(".dialogue"):
+            continue
+        res = os.path.join(st.get("repo", DEFAULT_REPO), "content", "quests", "src", "main", "resources", "org", "rsmod", "content", "quests")
+        hits = [dp for dp, _, fns in os.walk(res) if fn in fns]
+        if hits:
+            continue
+        dst = os.path.join(res, (pkg or st["key"].replace("_", "")).replace(".", os.sep))
+        os.makedirs(dst, exist_ok=True)
+        with open(os.path.join(work, fn), encoding="utf-8") as a, open(os.path.join(dst, fn), "w", encoding="utf-8", newline="\n") as b:
+            b.write(a.read())
+        st.setdefault("staged", []).append(os.path.join(dst, fn))
+        print(f"staged {fn} -> {dst} (uncommitted)")
+
+
+def run_checker(tool, script, spec, repo):
     path = os.path.join(SCRIPTS, script)
     if not os.path.exists(path):
         return stub_check(tool, spec), True
-    p = subprocess.run([sys.executable, "-I", path, spec], capture_output=True, text=True, timeout=600)
+    extra = ["--repo", repo]
+    p = subprocess.run([sys.executable, "-I", path, spec] + extra, capture_output=True, text=True, timeout=600)
     try:
         res = json.loads(p.stdout.strip().splitlines()[-1])
     except (json.JSONDecodeError, IndexError):
@@ -220,8 +243,9 @@ def do_round(st):
     spec = os.path.join(WORK, st["key"], st["key"] + ".toml")
     n = len(st["rounds"]) + 1
     rnd = {"n": n, "at": time.time(), "results": {}, "stub": False}
+    stage_dialogue(st)
     for tool, script in CHECKERS:
-        res, stub = run_checker(tool, script, spec)
+        res, stub = run_checker(tool, script, spec, st.get("repo", DEFAULT_REPO))
         rnd["results"][tool] = res
         rnd["stub"] |= stub
     rnd["pass"] = all(r["pass"] for r in rnd["results"].values())
@@ -320,6 +344,7 @@ def main():
             src = os.path.join(WORK, "_new", fn)
             if fn and os.path.isfile(src):
                 os.replace(src, os.path.join(d, fn))
+        os.replace(js, os.path.join(d, "gen.json"))
         st = {"quest": a.quest, "key": key, "started": t0, "rounds": [], "repo": a.repo}
         save_state(st)
         print(p.stdout.strip())
