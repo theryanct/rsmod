@@ -302,7 +302,7 @@ constructor(
             chatNpc(neutral, "Hello. I've heard you stopped the demon, well done.") // Wiki: Transcript:Sir Prysin
             val lost =
                 if (canReclaim) {
-                    choice2("Yes, that's right.", false, "Yes, although I'm afraid I've lost Silverlight.", true)
+                    choice2("Yes, that's right.", false, "Yes, although I'm afraid I've lost Silverlight.", true) // Wiki: Transcript:Sir Prysin
                 } else {
                     false
                 }
@@ -318,7 +318,7 @@ constructor(
                 "Yes, news of your carelessness is almost as widespread as knowledge of your victory. " +
                     "Fortunately for you, Silverlight has come back into my possession.", // Wiki: Transcript:Sir Prysin
             )
-            val borrow = choice2("Phew, that's a relief.", false, "Is there any chance of me borrowing it again?", true)
+            val borrow = choice2("Phew, that's a relief.", false, "Is there any chance of me borrowing it again?", true) // Wiki: Transcript:Sir Prysin
             if (!borrow) {
                 chatPlayer(neutral, "Phew, that's a relief.") // Wiki: Transcript:Sir Prysin
                 return@startDialogue
@@ -334,7 +334,7 @@ constructor(
                 "If you wish to make use of Silverlight again, it will cost you 1000 gold pieces. " +
                     "Maybe that will encourage you to look after it.", // Wiki: Transcript:Sir Prysin
             )
-            val pay = choice2("No way, it's not worth that much.", false, "Ok, I'll pay.", true)
+            val pay = choice2("No way, it's not worth that much.", false, "Ok, I'll pay.", true) // Wiki: Transcript:Sir Prysin
             if (!pay) {
                 chatPlayer(neutral, "No way, it's not worth that much.") // Wiki: Transcript:Sir Prysin
                 return@startDialogue
