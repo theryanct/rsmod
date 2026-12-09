@@ -54,6 +54,33 @@ class PlaythroughCombatTest {
             assertTrue(npc.hitpoints < hp, "no hit in 30 ticks:\n" + trail.joinToString("\n"))
         }
 
+    /**
+     * Manager 12-09 (world's DS2 Spawn died, the stage never moved): a real kill credits hero
+     * points from the hits (NpcHitScript) and NpcDeathScript publishes NpcKilledEvent with this
+     * player as the hero, the event quests and TempSpawns' onKilled hang off.
+     */
+    @Test
+    fun GameTestState.`a real kill fires NpcKilledEvent for the player`() =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *CombatScripts.scripts.toTypedArray()) { _ ->
+            for (st in listOf(stats.attack, stats.strength, stats.defence, stats.hitpoints)) {
+                player.setBaseLevel(st, 99)
+                player.setCurrentLevel(st, 99)
+            }
+            advance(ticks = 10)
+            val type = cacheTypes.npcs.values.first { it.internalName == "imp" }
+            val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
+            val heroes = ArrayList<org.rsmod.game.entity.Player>()
+            eventBus.subscribeUnbound(org.rsmod.api.death.NpcKilledEvent::class.java) { if (this.npc === npc) heroes += hero }
+            player.opNpc2(npc)
+            var ticks = 0
+            while (heroes.isEmpty() && ticks++ < KILL_TICKS) {
+                advance(ticks = 1)
+                if (player.interaction == null && npc.hitpoints > 0 && npc.isSlotAssigned) player.opNpc2(npc)
+            }
+            assertTrue(heroes.isNotEmpty(), "no NpcKilledEvent in $KILL_TICKS ticks (imp hp ${npc.hitpoints}, slot ${npc.isSlotAssigned})")
+            assertTrue(heroes.single() === player, "NpcKilledEvent hero is not the player: ${heroes.single()}")
+        }
+
     @Test
     fun `combat scripts and modules all resolve`() {
         assertTrue(CombatScripts.scripts.size >= 10, CombatScripts.scripts.toString())
@@ -63,5 +90,7 @@ class PlaythroughCombatTest {
     private companion object {
         /** The imp spawn south of Draynor Manor (world-spawns npcs.toml), as imp_catcher.toml's [item_sources]. */
         val IMP_SPAWN = CoordGrid(3073, 3250, 0)
+        /** An imp (8 hp) at 99 melee: a few swings; the death sequence after the last. */
+        const val KILL_TICKS = 120
     }
 }
