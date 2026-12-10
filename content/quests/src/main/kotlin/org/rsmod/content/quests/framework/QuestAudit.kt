@@ -50,22 +50,23 @@ public object QuestAudit {
 
     private val walker = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
 
-    /** The first calling class outside this framework package (the quest script). */
+    /**
+     * The first calling class outside this framework package (the quest script). A script that
+     * lives in the framework package itself (ArceuusLibraryShelves) has no such frame, only the
+     * server's startup: then its own class, the first framework frame that isn't a helper file.
+     */
     internal fun callerClass(): String =
         walker.walk { frames ->
-            frames
-                .map { it.declaringClass.name }
-                .filter { !isHelperFrame(it) && !it.startsWith("kotlin.") && !it.startsWith(PLUGIN_SCRIPTS) }
-                .findFirst()
-                .orElse("?")
+            val names = frames.map { it.declaringClass.name }.toList()
+            names.firstOrNull {
+                !it.startsWith(FRAMEWORK) && !it.startsWith("kotlin.") && !it.startsWith(PLUGIN_SCRIPTS)
+            }?.takeIf { it.startsWith(CONTENT) }
+                ?: names.firstOrNull { it.startsWith(FRAMEWORK) && !isHelperFrame(it) }
+                ?: "?"
         }
 
-    /**
-     * The framework's helper frames (QuestHelpers' top-level binders, QuestAudit, QuestTalk), not
-     * scripts that live in the framework package (ArceuusLibraryShelves binds for itself).
-     */
+    /** The framework's helper frames: QuestHelpers' top-level binders (`*Kt`), QuestAudit, QuestTalk. */
     private fun isHelperFrame(name: String): Boolean {
-        if (!name.startsWith(FRAMEWORK)) return false
         val cls = name.substringBefore('$')
         return cls.endsWith("Kt") || cls.endsWith(".QuestAudit") || cls.endsWith(".QuestTalk")
     }
@@ -134,4 +135,5 @@ public object QuestAudit {
     /** PluginScript.kt inline helpers (their own frames hide the script that called them). */
 
     private const val PLUGIN_SCRIPTS = "org.rsmod.plugin.scripts."
+    private const val CONTENT = "org.rsmod.content."
 }
