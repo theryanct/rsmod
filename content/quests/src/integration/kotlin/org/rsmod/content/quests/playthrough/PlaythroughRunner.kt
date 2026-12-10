@@ -161,6 +161,9 @@ internal val UNLISTED_QUESTS: Set<String> = setOf("Spirit of Adventure")
 /** How far from `at` a scripted npcKilled looks for the quest's live spawn. */
 private const val KILL_LOOKUP = 12
 
+/** Ticks a killed npc's death sequence may take before it leaves the npc list (NpcKilledEvent). */
+private const val DEATH_WAIT_TICKS = 15
+
 /** Varps that regenerate on a timer: a relog may see them rise (never fall). */
 private val REGEN_VARPS = setOf("sa_energy")
 
@@ -1765,6 +1768,12 @@ class PlaythroughRunner(
             if (step.until(player, npc)) {
                 log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
                 val then = step.then ?: return
+                // A kill's dialogue opens off NpcKilledEvent, which fires when the death sequence
+                // ends (hp reaches 0 on the killing hit, ticks earlier): wait for the npc to go.
+                if (npc.hitpoints <= 0) {
+                    var waited = 0
+                    while (waited++ < DEATH_WAIT_TICKS && npc.isSlotAssigned && deps.npcList[npc.slotId] === npc) tick()
+                }
                 drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
                 return
             }
