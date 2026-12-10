@@ -25,6 +25,12 @@ internal object CombatScripts {
             "org.rsmod.api.hit.plugin.PlayerHitScript",
             "org.rsmod.api.hit.plugin.NpcHitScript",
             "org.rsmod.api.death.plugin.NpcDeathScript",
+            // pray(...) and fights' food: the real prayer tab (+ drain) and eating.
+            "org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript",
+            "org.rsmod.content.interfaces.prayer.tab.scripts.PrayerDrainScript",
+            "org.rsmod.content.generic.food.Eating",
+            // The child injector (combat modules' bindings) for pray().
+            "org.rsmod.content.quests.playthrough.ChildInjectorProbe",
         )
 
     /** The combat bindings and both special-attack modules (the registry and its content). */
@@ -37,6 +43,8 @@ internal object CombatScripts {
             "org.rsmod.api.combat.CombatModule",
             "org.rsmod.api.specials.SpecialAttackModule",
             "org.rsmod.content.other.special.attacks.SpecialAttackModule",
+            // PrayerRepository (the prayer tab's components -> prayers).
+            "org.rsmod.content.interfaces.prayer.tab.PrayerModule",
         )
 
     @Suppress("UNCHECKED_CAST")

@@ -3,12 +3,17 @@ package org.rsmod.api.combat.formulas.attributes.collector
 import java.util.EnumSet
 import org.rsmod.api.combat.formulas.attributes.CombatNpcAttributes
 import org.rsmod.api.config.constants
+import org.rsmod.api.config.npc.NpcAttributeTable
 import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.refs.npcs
 import org.rsmod.api.config.refs.params
 import org.rsmod.game.type.npc.UnpackedNpcType
 
 public class CombatNpcAttributeCollector {
+    /** The Wiki's per-form attributes (NpcAttributeTable), for what the cache doesn't flag. */
+    private fun wiki(type: UnpackedNpcType, attribute: String): Boolean =
+        NpcAttributeTable.has(type.internalName, attribute)
+
     public fun collect(
         type: UnpackedNpcType,
         currHp: Int,
@@ -62,11 +67,11 @@ public class CombatNpcAttributeCollector {
             attributes += CombatNpcAttributes.Revenant
         }
 
-        if (type.param(params.undead) != 0) {
+        if (type.param(params.undead) != 0 || wiki(type, NpcAttributeTable.UNDEAD)) {
             attributes += CombatNpcAttributes.Undead
         }
 
-        if (type.param(params.demon) != 0) {
+        if (type.param(params.demon) != 0 || wiki(type, NpcAttributeTable.DEMON)) {
             attributes += CombatNpcAttributes.Demon
         }
 
@@ -74,11 +79,11 @@ public class CombatNpcAttributeCollector {
             attributes += CombatNpcAttributes.DemonbaneResistance
         }
 
-        if (type.param(params.draconic) != 0) {
+        if (type.param(params.draconic) != 0 || wiki(type, NpcAttributeTable.DRAGON)) {
             attributes += CombatNpcAttributes.Draconic
         }
 
-        if (type.param(params.kalphite) != 0) {
+        if (type.param(params.kalphite) != 0 || wiki(type, NpcAttributeTable.KALPHITE)) {
             attributes += CombatNpcAttributes.Kalphite
         }
 
@@ -86,15 +91,15 @@ public class CombatNpcAttributeCollector {
             attributes += CombatNpcAttributes.Golem
         }
 
-        if (type.param(params.leafy) != 0) {
+        if (type.param(params.leafy) != 0 || wiki(type, NpcAttributeTable.LEAFY)) {
             attributes += CombatNpcAttributes.Leafy
         }
 
-        if (type.param(params.rat) != 0) {
+        if (type.param(params.rat) != 0 || wiki(type, NpcAttributeTable.RAT)) {
             attributes += CombatNpcAttributes.Rat
         }
 
-        if (type.param(params.shade) != 0) {
+        if (type.param(params.shade) != 0 || wiki(type, NpcAttributeTable.SHADE)) {
             attributes += CombatNpcAttributes.Shade
         }
 
@@ -110,7 +115,7 @@ public class CombatNpcAttributeCollector {
             attributes += CombatNpcAttributes.CorporealBeast
         }
 
-        if (type.param(params.xerician) != 0) {
+        if (type.param(params.xerician) != 0 || wiki(type, NpcAttributeTable.XERICIAN)) {
             attributes += CombatNpcAttributes.Xerician
         }
 

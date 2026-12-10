@@ -2,6 +2,7 @@ package org.rsmod.content.other.special.attacks
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.stat
@@ -58,6 +59,14 @@ class DarklightSpecialTest {
         assertEquals(83 - 9, npc.attackLvl)
         assertEquals(90 - 10, npc.strengthLvl)
         assertEquals(82 - 9, npc.defenceLvl)
+    }
+
+    @Test
+    fun GameTestState.`the wiki attribute table marks demons for weaken`() = runGameTest {
+        fun at(name: String) =
+            spawnNpc(player.coords.translate(1, 0), cacheTypes.npcs.values.first { it.internalName == name })
+        assertTrue(DarklightSpecialAttack.isDemon(at("lesser_demon")), "Wiki: Lesser demon is demonic")
+        assertFalse(DarklightSpecialAttack.isDemon(at("man")))
     }
 
     @Test
