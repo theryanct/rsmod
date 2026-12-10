@@ -1008,14 +1008,26 @@ def lint_spec(path, repo, wiki, ctx):
                 L.err("item_source", w, f"'{src}' needs make:<used>><target> (two obj names)")
             else:
                 used, tgt = mk.group(1), mk.group(2)
-                sym("obj", used, w)
-                sym("obj", tgt, w)
-                # v5 ext 4: the spec must say what the use does: an [[interact]] obj=<used> use=[<target>]
-                # (either way round) whose rule gives <obj>.
-                ok = any(isinstance(i, dict) and {i.get("obj")} | set(strs(i.get("use", []))) >= {used, tgt}
-                         and f"give:{obj}" in json.dumps(i.get("rules", [])) for i in data.get("interact", []) or [])
-                if not ok:
-                    L.err("item_source", w, f"'{src}': no [[interact]] obj/use of {used} and {tgt} gives {obj}")
+                inter = [i for i in data.get("interact", []) or [] if isinstance(i, dict)]
+                gives = lambda i: f"give:{obj}" in json.dumps(i.get("rules", []))
+                # v5 ext 5: <used> may be a loc: an [[interact]] loc=<used> use=[<target>] giving <obj>,
+                # placed by [test].loc_at (SpecPlayer walks there to use it).
+                on_loc = [i for i in inter if i.get("loc") == used and tgt in strs(i.get("use", []))]
+                if on_loc:
+                    sym("loc", used, w)
+                    sym("obj", tgt, w)
+                    if not any(gives(i) for i in on_loc):
+                        L.err("item_source", w, f"'{src}': [[interact]] loc={used} use={tgt} does not give {obj}")
+                    if used not in ((data.get("test", {}) or {}).get("loc_at", {}) or {}):
+                        L.err("item_source", w, f"'{src}': loc {used} needs a [test].loc_at tile")
+                else:
+                    sym("obj", used, w)
+                    sym("obj", tgt, w)
+                    # v5 ext 4: the spec must say what the use does: an [[interact]] obj=<used> use=[<target>]
+                    # (either way round) whose rule gives <obj>.
+                    ok = any({i.get("obj")} | set(strs(i.get("use", []))) >= {used, tgt} and gives(i) for i in inter)
+                    if not ok:
+                        L.err("item_source", w, f"'{src}': no [[interact]] obj/use of {used} and {tgt} gives {obj}")
         if kind in ("shop", "drop") and target:
             sym("npc", target, w)
         elif kind == "locker" and target:

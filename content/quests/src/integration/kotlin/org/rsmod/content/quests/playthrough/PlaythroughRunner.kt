@@ -205,6 +205,10 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
                 script.qualifiedName.orEmpty().startsWith("org.rsmod.content.skills.magic.") ||
                     script.java.constructors.any { c -> c.parameterTypes.any { it.name == "org.rsmod.api.spells.MagicSpellRegistry" } }
             }
+        if (playthrough.combat) {
+            play(CombatScripts.scripts, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES))
+            return
+        }
         play(emptyList(), if (magic) StrictScripts.childModule(all = false) else null)
         return
     }
@@ -1392,12 +1396,14 @@ class PlaythroughRunner(
             is PlaythroughStep.HitSpawned -> hitSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
             is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
+            is PlaythroughStep.Fight -> fight(step)
             is PlaythroughStep.Idle -> {
                 // Keep the game messages an idle step sees (a background action's own, e.g. a
                 // chop loop) for later failure messages: they only live one tick.
                 tick(step.ticks)
             }
             is PlaythroughStep.IfButton -> ifButton(step)
+            is PlaythroughStep.IfButtonD -> ifButtonD(step)
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.CastOnHeld -> castOnHeld(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
@@ -1732,6 +1738,26 @@ class PlaythroughRunner(
 
     /* Actions */
 
+    private fun fight(step: PlaythroughStep.Fight) {
+        if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
+        var npc = npcFor(step.npc, step.at, scripted = false)
+        clickNpc(npc, "Attack")
+        var clicks = 1
+        for (t in 1..step.maxTicks) {
+            tick()
+            if (step.until(player, npc)) {
+                log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
+                return
+            }
+            if (player.interaction == null && !player.isDelayed) {
+                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = npcFor(step.npc, step.at, scripted = false)
+                clickNpc(npc, "Attack")
+                clicks++
+            }
+        }
+        fail("'${step.untilDesc}' never held within ${step.maxTicks} ticks of fighting ${step.npc} ($clicks clicks); recent messages: ${recentMessages.toList()}")
+    }
+
     private fun npcOp(step: PlaythroughStep.NpcOp) {
         val resume = step.resumeNpc
         val from = step.resumeFromState
@@ -1756,7 +1782,7 @@ class PlaythroughRunner(
                 clickNpc(npc, "Talk-to")
             }
         val options = if (lenientRedo) step.options + step.resume else step.options
-        drive(options, step.expectDialogue, closeAt = step.closeAt) { diagnosis }
+        drive(options, step.expectDialogue, closeAt = step.closeAt, walkOut = step.walkOut) { diagnosis }
     }
 
     private fun npcOpFrom(step: PlaythroughStep.NpcOpFrom) {
@@ -2389,6 +2415,25 @@ class PlaythroughRunner(
      * type follows the component's cache format, as the real client does: an old-style (if1)
      * component sends If1Button (no slot, no op, no if3 events), an if3 one If3Button.
      */
+    private fun ifButtonD(step: PlaythroughStep.IfButtonD) {
+        val packed = PlaythroughNames.component(step.component)
+        if (player.ui.modals.isEmpty() && player.ui.overlays.isEmpty()) fail("no interface is open to drag on ${step.component}")
+        lastActionState = state()
+        scope.client.clearOutgoing()
+        val id = CombinedId(packed ushr 16, packed and 0xFFFF)
+        val message =
+            net.rsprot.protocol.game.incoming.buttons.IfButtonD(
+                id,
+                step.fromSub,
+                step.fromObj?.let { objType(it).id } ?: -1,
+                id,
+                step.toSub,
+                step.toObj?.let { objType(it).id } ?: -1,
+            )
+        scope.client.queue(deps.ifButtonD, message)
+        drive(emptyList(), expectDialogue = false) { "drag ${step.component} ${step.fromSub} -> ${step.toSub}" }
+    }
+
     private fun ifButton(step: PlaythroughStep.IfButton) {
         val packed = PlaythroughNames.component(step.component)
         val comp = deps.componentTypes[org.rsmod.game.ui.Component(packed)]
@@ -2477,8 +2522,10 @@ class PlaythroughRunner(
         closeAt: CloseAt? = null,
         chooser: ((List<String>) -> Int)? = null,
         initialLabels: List<String>? = null,
+        walkOut: List<String> = emptyList(),
         diagnosis: () -> String,
     ) {
+        val fallback = ArrayDeque(walkOut)
         var pagesAfterOptions = 0
         var interrupted = false
         val pending = ArrayDeque(options)
@@ -2640,6 +2687,16 @@ class PlaythroughRunner(
                 with(scope) { player.ifClose() }
                 closed = true
                 continue
+            }
+            if (pending.isEmpty()) {
+                val out = fallback.firstOrNull { labelIndex(shown, it) >= 0 }
+                if (out != null) {
+                    while (fallback.isNotEmpty() && fallback.removeFirst() != out) Unit
+                    log("step $stepIndex menu", "walked out with \"$out\" from $shown")
+                    labels = null
+                    resume(dialogue.button, labelIndex(shown, out) + dialogue.firstSub)
+                    continue
+                }
             }
             val want =
                 pending.firstOrNull()
