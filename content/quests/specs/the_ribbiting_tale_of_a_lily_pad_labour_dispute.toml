@@ -8,7 +8,8 @@ schema_version = 5
 key = "the_ribbiting_tale_of_a_lily_pad_labour_dispute"
 name = "The Ribbiting Tale of a Lily Pad Labour Dispute"
 wiki_page = "The_Ribbiting_Tale_of_a_Lily_Pad_Labour_Dispute"
-varp = "TODO"  # no quest_end_states.tsv row
+varbit = "frog_quest"
+complete = 32  # dbrow quest endstate (QH stops at 30)
 quest_points = 1
 scroll_obj = "frog_quest_plushy"
 dialogue = "ribbiting_tale"
@@ -92,8 +93,9 @@ when = ["started"]  # Generated guess: check.
 section = "Talking to Gary or Sue after defeating Cuthbert"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=30"]
 section = "Talking to Gary or Sue after Marcellus accepts the terms"
+then = ["complete"]
 
 [[talk]]
 npcs = ["frog_quest_gary_named"]
@@ -131,8 +133,9 @@ when = ["started"]  # Generated guess: check.
 section = "Talking to Gary or Sue after defeating Cuthbert"
 
 [[talk.rules]]
-when = ["started"]  # Generated guess: check.
+when = ["state=30"]
 section = "Talking to Gary or Sue after Marcellus accepts the terms"
+then = ["complete"]
 
 [[talk]]
 npcs = ["frog_quest_cuthbert_named"]

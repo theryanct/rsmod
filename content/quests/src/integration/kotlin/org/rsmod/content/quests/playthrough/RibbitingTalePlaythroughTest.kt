@@ -89,6 +89,10 @@ class RibbitingTalePlaythroughTest {
                 expectHeard("My dearest Nalia,")
                 locOp("frog_quest_poo", "Plant-evidence", near = DUNG, radius = 2, expectDialogue = true)
                 expectHeard("While the letter has potential")
+                // A wrong combination keeps it shut.
+                locOp("frog_quest_chest", "Open", near = CHEST, radius = 2, options = listOf("\$MARCE"))
+                expectState(RibbitingTale.STEAL)
+                expectNotCarrying("frog_quest_plushy")
                 locOp("frog_quest_chest", "Open", near = CHEST, radius = 2, options = listOf("\$NALIA"))
                 expectState(RibbitingTale.PLUSHY_FOUND)
                 expectCarrying("frog_quest_plushy")
