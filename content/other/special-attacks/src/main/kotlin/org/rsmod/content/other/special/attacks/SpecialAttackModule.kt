@@ -15,5 +15,6 @@ class SpecialAttackModule : PluginModule() {
         addSetBinding<SpecialAttackMap>(DragonLongswordSpecialAttack::class.java)
         addSetBinding<SpecialAttackMap>(VoidwakerSpecialAttack::class.java)
         addSetBinding<SpecialAttackMap>(GodswordSpecialAttacks::class.java)
+        addSetBinding<SpecialAttackMap>(DorgeshuunSpecialAttacks::class.java)
     }
 }

@@ -53,3 +53,10 @@ Ring of Charos	ring_of_charos	n	n	y
 Wrought iron key	thgoodminekey	n	n	y
 Trollheim Teleport	-	-	-	-	Eadgar's Ruse: the spell unlock; the same-named obj is the NMZ teletab
 Helm of Neitiznot	fris_kingly_helm	n	y	y
+Tarn's diary	lotr_diary	n	n	y
+Book o' Piracy	fever_piracy_book	n	n	y
+Astral runes	astralrune	y	y	y
+Seal of Passage	lunar_seal_of_passage	n	n	y
+Dreamy lamp	dream_lantern	n	n	y
+Fossil island note book	fossil_note_book	n	n	y	Bone Voyage's journal (granted by QuestRewards.register)
+Present	twocats_present	n	n	y	A Tail of Two Cats: 2 antique lamps + the mouse toy (granted by QuestRewards.register)

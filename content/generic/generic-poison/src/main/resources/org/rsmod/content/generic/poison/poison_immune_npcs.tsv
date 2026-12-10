@@ -1,0 +1,1140 @@
+# Poison-immune npc forms (OSRS Wiki Infobox Monster poisonresistance = 100, per version; checker 2026-12-09,
+# quest-audit/poison-immune-npcs-perform.tsv). Columns: id, internal name (the key), wiki page, version, venom_immune
+# (stored for venom, not wired). Excluded (checker sweep 12-09): 1, 6 (JalTok-Jad placeholder ids), 8163, 8183, 8184, 8185
+# One row per id: 18 ids listed under two pages (echo / unbound variants) keep their first.
+# (Chocco Chicken event ids that are other npcs in rev 243), 19597 (no rev-243 npc).
+319	corp_beast	Corporeal Beast		y
+410	slayer_kursk_1	Kurask	Normal	y
+411	slayer_kursk_2	Kurask	Big	y
+475	swamp_wallbeast	Wall beast	Hole	y
+476	swamp_wallbeast_combat	Wall beast	Beast	y
+498	smoke_devil	Smoke devil		y
+499	smoke_devil_boss	Thermonuclear smoke devil		y
+690	fourdiamonds_sword_bandit_1	Bandit (Bandit Camp)	Level 74	y
+695	fourdiamonds_sword_bandit_free	Bandit (Bandit Camp)	Level 57	y
+823	melzar_the_mad	Melzar the Mad		y
+1060	soulbane_anger_bear	Angry bear	Level 40	y
+1061	soulbane_anger_unicorn	Angry unicorn	Level 45	y
+1062	soulbane_anger_rat	Angry giant rat	Level 45	y
+1065	soulbane_anger_goblin	Angry goblin	Level 45	y
+1067	soulbane_confu_creeper	Confusion beast	Level 43 (stab)	y
+1068	soulbane_confu_creeper_fake1	Confusion beast	Level 43 (crush)	y
+1069	soulbane_confu_creeper_fake2	Confusion beast	Level 43 (crush)	y
+1070	soulbane_confu_creeper_fake3	Confusion beast	Level 43 (crush)	y
+1071	soulbane_confu_creeper_fake4	Confusion beast	Level 43 (crush)	y
+1101	royal_sea_snake_mother_smaller	Giant Sea Snake		y
+1128	nzone_blooddiamond_vampirewarrior_hard	Dessous (Nightmare Zone)	Hard Mode	y
+1173	chicken	Chicken	Normal	y
+1174	chicken_brown	Chicken	Normal	y
+1175	rooster	Rooster	Level 3	y
+1276	shadeshadow_level1	Loar Shade	Shadow	y
+1277	shade_level1	Loar Shade	Shade	y
+1279	shadeshadow_level2	Phrin Shade	Shadow	y
+1280	shade_level2	Phrin Shade	Shade	y
+1281	shadeshadow_level3	Riyl Shade	Shadow	y
+1282	shade_level3	Riyl Shade	Shade	y
+1283	shadeshadow_level4	Asyn Shade	Shadow	y
+1284	shade_level4	Asyn Shade	Shade	y
+1285	shadeshadow_level5	Fiyr Shade	Shadow	y
+1286	shade_level5	Fiyr Shade	Shade	y
+1475	chompybird	Chompy bird		y
+1494	eaglepeak_uber_kebbit	Kebbit (Eagles' Peak)		y
+1543	slayer_cave_gargoyle	Gargoyle	Basement	y
+1635	ii_impling_type_1	Baby impling	Overworld	y
+1636	ii_impling_type_2	Young impling		y
+1637	ii_impling_type_3	Gourmet impling		y
+1638	ii_impling_type_4	Earth impling		y
+1639	ii_impling_type_5	Essence impling		y
+1640	ii_impling_type_6	Eclectic impling		y
+1641	ii_impling_type_7	Nature impling		y
+1642	ii_impling_type_8	Magpie impling		y
+1643	ii_impling_type_9	Ninja impling		y
+1644	ii_impling_type_10	Dragon impling		y
+1645	ii_impling_type_1_maze	Baby impling	Puro-Puro	y
+1646	ii_impling_type_2_maze	Young impling		y
+1647	ii_impling_type_3_maze	Gourmet impling		y
+1648	ii_impling_type_4_maze	Earth impling		y
+1649	ii_impling_type_5_maze	Essence impling		y
+1650	ii_impling_type_6_maze	Eclectic impling		y
+1651	ii_impling_type_7_maze	Nature impling		y
+1652	ii_impling_type_8_maze	Magpie impling		y
+1653	ii_impling_type_9_maze	Ninja impling		y
+1654	ii_impling_type_10_maze	Dragon impling		y
+1694	pest_shifter_1a	Shifter	Level 38	y
+1695	pest_shifter_1b	Shifter	Level 38	y
+1696	pest_shifter_2a	Shifter	Level 57	y
+1697	pest_shifter_2b	Shifter	Level 57	y
+1698	pest_shifter_3a	Shifter	Level 76	y
+1699	pest_shifter_3b	Shifter	Level 76	y
+1700	pest_shifter_4a	Shifter	Level 90	y
+1701	pest_shifter_4b	Shifter	Level 90	y
+1702	pest_shifter_5a	Shifter	Level 104	y
+1703	pest_shifter_5b	Shifter	Level 104	y
+1739	pest_portal_1_active	Portal (Pest Control)	Purple, Intermediate/veteran	y
+1740	pest_portal_2_active	Portal (Pest Control)	Blue, Intermediate/veteran	y
+1741	pest_portal_3_active	Portal (Pest Control)	Yellow, Intermediate/veteran	y
+1742	pest_portal_4_active	Portal (Pest Control)	Red, Intermediate/veteran	y
+1743	pest_portal_shield_1_active	Portal (Pest Control)	Purple, Intermediate/veteran (shielded)	y
+1744	pest_portal_shield_2_active	Portal (Pest Control)	Blue, Intermediate/veteran (shielded)	y
+1745	pest_portal_shield_3_active	Portal (Pest Control)	Yellow, Intermediate/veteran (shielded)	y
+1746	pest_portal_shield_4_active	Portal (Pest Control)	Red, Intermediate/veteran (shielded)	y
+1747	pest_portal_1_active_bt1	Portal (Pest Control)	Purple, Novice	y
+1748	pest_portal_2_active_bt1	Portal (Pest Control)	Blue, Novice	y
+1749	pest_portal_3_active_bt1	Portal (Pest Control)	Yellow, Novice	y
+1750	pest_portal_4_active_bt1	Portal (Pest Control)	Red, Novice	y
+1751	pest_portal_shield_1_active_bt1	Portal (Pest Control)	Purple, Novice (shielded)	y
+1752	pest_portal_shield_2_active_bt1	Portal (Pest Control)	Blue, Novice (shielded)	y
+1753	pest_portal_shield_3_active_bt1	Portal (Pest Control)	Yellow, Novice (shielded)	y
+1754	pest_portal_shield_4_active_bt1	Portal (Pest Control)	Red, Novice (shielded)	y
+1838	duck	Duck	Male	y
+1839	duck_female	Duck	Female	y
+2042	snakeboss_boss_ranged	Zulrah	Serpentine	y
+2043	snakeboss_boss_melee	Zulrah	Magma	y
+2044	snakeboss_boss_magic	Zulrah	Tanzanite	y
+2045	snakeboss_minion_melee	Snakeling	Melee	y
+2046	snakeboss_minion_magic	Snakeling	Magic	y
+2205	godwars_saradomin_avatar	Commander Zilyana		y
+2215	godwars_bandos_avatar	General Graardor		y
+2450	warguild_bronze_armour	Animated Bronze Armour		y
+2451	warguild_iron_armour	Animated Iron Armour		y
+2452	warguild_steel_armour	Animated Steel Armour		y
+2453	warguild_black_armour	Animated Black Armour		y
+2454	warguild_mithril_armour	Animated Mithril Armour		y
+2455	warguild_adamant_armour	Animated Adamant Armour		y
+2456	warguild_rune_armour	Animated Rune Armour		y
+2592	mudskipper_ogre	Mogre		y
+2790	cow	Cow	1	y
+2791	cow2	Cow	2	y
+2792	cow2_calf	Cow calf	1	y
+2793	cow3	Cow	3	y
+2794	cow3_calf	Cow calf	2	y
+2795	cow_beef	Cow	Isle of Souls	y
+2801	calf	Cow calf	Farmland	y
+2804	farm_chicken_brown	Chicken	Falador Farm	y
+2805	farm_chicken_dark_brown	Chicken	Falador Farm	y
+2806	farm_chicken_tan	Chicken	Falador Farm	y
+2916	brut_waterfiend	Waterfiend	Normal	y
+2917	waterfiend_strongholdcave	Waterfiend	Slayer task area	y
+2918	brut_green_dragon	Brutal green dragon		y
+2919	brut_mithril_dragon	Mithril dragon		y
+3129	godwars_zamorak_avatar	K'ril Tsutsaroth		y
+3162	godwars_armadyl_avatar	Kree'arra	Normal	y
+3473	dream_inadequacy	The Inadequacy		y
+3474	dream_everlasting	The Everlasting		y
+3475	dream_untouchable	The Untouchable		n
+3476	dream_illusive	The Illusive		y
+3477	dream_razorbeast	A Doubt		y
+3616	hauntedmine_boss_ghost	Treus Dayth		y
+3661	misc_chicken	Chicken	Miscellania	y
+3662	misc_chicken_brown	Chicken	Miscellania	y
+3663	misc_rooster	Rooster	Level 2	y
+3692	sang_myq3_male_juvenile	Vampyre Juvenile	Meiyerditch	y
+3693	sang_myq3_female_juvenile	Vampyre Juvenile	Meiyerditch	y
+3694	sang_myq3_male_juvinate	Vampyre Juvinate	Level 54 (Meiyerditch)	y
+3695	sang_myq3_female_juvinate	Vampyre Juvinate	Level 54 (Meiyerditch)	y
+3696	sang_myq3_male_juvenile_held	Vampyre Juvenile	Meiyerditch	y
+3697	sang_myq3_female_juvenile_held	Vampyre Juvenile	Meiyerditch	y
+3698	sang_myq3_male_juvinate_held	Vampyre Juvinate	Level 54 (Meiyerditch)	y
+3699	sang_myq3_female_juvinate_held	Vampyre Juvinate	Level 54 (Meiyerditch)	y
+3709	sang_myq3_female_walk_vyrewatch_1	Vyrewatch	Level 105	y
+3710	sang_myq3_female_walk_vyrewatch_2	Vyrewatch	Level 110	y
+3711	sang_myq3_female_walk_vyrewatch_3	Vyrewatch	Level 120	y
+3712	sang_myq3_female_walk_vyrewatch_4	Vyrewatch	Level 125	y
+3713	myreque_pt3_takeoff_vyrewatch_female_1	Vyrewatch	Level 105	y
+3714	myreque_pt3_takeoff_vyrewatch_female_2	Vyrewatch	Level 110	y
+3715	myreque_pt3_takeoff_vyrewatch_female_3	Vyrewatch	Level 120	y
+3716	myreque_pt3_takeoff_vyrewatch_female_4	Vyrewatch	Level 125	y
+3717	sang_myq3_female_flying_vyrewatch_1	Vyrewatch	Level 105	y
+3718	sang_myq3_female_flying_vyrewatch_2	Vyrewatch	Level 110	y
+3719	sang_myq3_female_flying_vyrewatch_3	Vyrewatch	Level 120	y
+3720	sang_myq3_female_flying_vyrewatch_4	Vyrewatch	Level 125	y
+3721	sang_myq3_male_walk_vyrewatch_1	Vyrewatch	Level 105	y
+3722	sang_myq3_male_walk_vyrewatch_2	Vyrewatch	Level 110	y
+3723	sang_myq3_male_walk_vyrewatch_3	Vyrewatch	Level 120	y
+3724	sang_myq3_male_walk_vyrewatch_4	Vyrewatch	Level 125	y
+3725	myreque_pt3_takeoff_vyrewatch_male_1	Vyrewatch	Level 105	y
+3726	myreque_pt3_takeoff_vyrewatch_male_2	Vyrewatch	Level 110	y
+3727	myreque_pt3_takeoff_vyrewatch_male_3	Vyrewatch	Level 120	y
+3728	myreque_pt3_takeoff_vyrewatch_male_4	Vyrewatch	Level 125	y
+3729	sang_myq3_male_flying_vyrewatch_1	Vyrewatch	Level 105	y
+3730	sang_myq3_male_flying_vyrewatch_2	Vyrewatch	Level 110	y
+3731	sang_myq3_male_flying_vyrewatch_3	Vyrewatch	Level 120	y
+3732	sang_myq3_male_flying_vyrewatch_4	Vyrewatch	Level 125	y
+3734	myq3_vanstrom_klause_grounded_vampire_state	Vanstrom Klause		y
+3735	myq3_vanstrom_klause_vampyre_attack	Vanstrom Klause		y
+3736	myq3_vanstrom_klause_vampyre_cutscene	Vanstrom Klause		y
+3737	myq3_vanstrom_klause_flying	Vanstrom Klause		y
+3738	myq3_vanstrom_klause_takeoff	Vanstrom Klause		y
+3739	myq3_vanstrom_klause_landing	Vanstrom Klause		y
+3748	sang_myq3_female_flying_ns_vyrewatch_1	Vyrewatch	Level 105	y
+3749	sang_myq3_female_flying_ns_vyrewatch_2	Vyrewatch	Level 110	y
+3750	sang_myq3_female_flying_ns_vyrewatch_3	Vyrewatch	Level 120	y
+3751	sang_myq3_female_flying_ns_vyrewatch_4	Vyrewatch	Level 125	y
+3752	sang_myq3_male_flying_ns_vyrewatch_1	Vyrewatch	Level 105	y
+3753	sang_myq3_male_flying_ns_vyrewatch_2	Vyrewatch	Level 110	y
+3754	sang_myq3_male_flying_ns_vyrewatch_3	Vyrewatch	Level 120	y
+3755	sang_myq3_male_flying_ns_vyrewatch_4	Vyrewatch	Level 125	y
+3756	sang_myq3_female_walk_ns_vyrewatch_1	Vyrewatch	Level 105	y
+3757	sang_myq3_female_walk_ns_vyrewatch_2	Vyrewatch	Level 110	y
+3758	sang_myq3_female_walk_ns_vyrewatch_3	Vyrewatch	Level 120	y
+3759	sang_myq3_female_walk_ns_vyrewatch_4	Vyrewatch	Level 125	y
+3760	sang_myq3_male_walk_ns_vyrewatch_1	Vyrewatch	Level 105	y
+3761	sang_myq3_male_walk_ns_vyrewatch_2	Vyrewatch	Level 110	y
+3762	sang_myq3_male_walk_ns_vyrewatch_3	Vyrewatch	Level 120	y
+3763	sang_myq3_male_walk_ns_vyrewatch_4	Vyrewatch	Level 125	y
+3975	dragonslayer_ghost_1_key	Ghost (Melzar's Maze)	1	y
+3976	dragonslayer_ghost_2	Ghost (Melzar's Maze)	2	y
+3977	dragonslayer_ghost_3	Ghost (Melzar's Maze)	3	y
+3978	dragonslayer_ghost_4	Ghost (Melzar's Maze)	4	y
+3979	dragonslayer_ghost_5	Ghost (Melzar's Maze)	5	y
+4163	surok_king	King Roald		y
+4382	ogre_shaman	Ogre shaman (Swan Song)		y
+4383	qip_watchtower_ogre_shaman_01_normal	Ogre shaman	1	y
+4387	qip_watchtower_ogre_shaman_02_normal	Ogre shaman	2	y
+4389	qip_watchtower_ogre_shaman_03_normal	Ogre shaman	3	y
+4391	qip_watchtower_ogre_shaman_04_normal	Ogre shaman	4	y
+4393	qip_watchtower_ogre_shaman_05_normal	Ogre shaman	5	y
+4395	qip_watchtower_ogre_shaman_06_normal	Ogre shaman	6	y
+4427	burgh_vampire_juve_1	Vampyre Juvinate	Level 54 (Burgh de Rott)	y
+4428	burgh_vampire_juve_2	Vampyre Juvinate	Level 54 (Burgh de Rott)	y
+4429	burgh_vampire_juve_3	Vampyre Juvinate	Level 54 (Burgh de Rott)	y
+4430	burgh_vampire_juve_4	Vampyre Juvinate	Level 54 (Burgh de Rott)	y
+4432	burgh_vampire_juve_held	Vampyre Juvinate	Level 54 (Burgh de Rott)	y
+4436	burgh_vampire_juvenile_1	Vampyre Juvenile	Burgh de Rott and Crombwick Manor	y
+4437	burgh_vampire_juvenile_2	Vampyre Juvenile	Burgh de Rott and Crombwick Manor	y
+4438	burgh_vampire_juvenile_3	Vampyre Juvenile	Burgh de Rott and Crombwick Manor	y
+4439	burgh_vampire_juvenile_held	Vampyre Juvenile	Burgh de Rott and Crombwick Manor	y
+4442	burgh_ivan_temple_vampire_juve_1	Vampyre Juvinate	Level 75 (In Aid of the Myreque)	y
+4443	burgh_ivan_temple_vampire_juve_2	Vampyre Juvinate	Level 50 (In Aid of the Myreque)	y
+4483	burgh_gadderanks	Gadderanks		y
+4484	burgh_gadderanks_attackable	Gadderanks		y
+4485	burgh_gadderanks_wounded	Gadderanks		y
+4486	burgh_vampire_juve_1_attackable	Vampyre Juvinate	Level 50 (In Aid of the Myreque)	y
+4487	burgh_vampire_juve_2_attackable	Vampyre Juvinate	Level 54 (Burgh de Rott)	y
+4797	slug2_the_slug_prince	Slug Prince		y
+4882	hundred_minion3	Karamel		y
+5129	grim_glod	Glod		y
+5139	slice_sigmund_village	Sigmund		y
+5142	slice_sigmund_showdown	Sigmund		y
+5143	slice_sigmund_melee	Sigmund		y
+5144	slice_sigmund_ranged	Sigmund		y
+5145	slice_sigmund_magic	Sigmund		y
+5146	slice_sigmund_noprayer	Sigmund		y
+5329	lost_tribe_cutscene_sigmund	Sigmund		y
+5634	templetrek_vampire_1	Vampyre Juvinate	Level 59 (Temple Trekking)	y
+5635	templetrek_vampire_2	Vampyre Juvinate	Level 90 (Temple Trekking)	y
+5636	templetrek_vampire_3	Vampyre Juvinate	Level 119 (Temple Trekking)	y
+5637	trek_vampire_juve_held_1	Vampyre Juvinate	Level 59 (Temple Trekking)	y
+5638	trek_vampire_juve_held_2	Vampyre Juvinate	Level 90 (Temple Trekking)	y
+5639	trek_vampire_juve_held_3	Vampyre Juvinate	Level 119 (Temple Trekking)	y
+5775	barbassault_pen_queen_new	Penance Queen		y
+5816	yak	Yak		y
+5842	fairy_cow	Cow	Zanaris	y
+5848	fairy_tanglefoot	Tanglefoot		y
+5853	fairy_tanglefoot_sml1	Baby tanglefoot	Tan	y
+5854	fairy_tanglefoot_sml2	Baby tanglefoot	Brown	y
+5862	cerberus_attacking	Cerberus		y
+5863	cerberus_sitting	Cerberus		y
+5866	cerberus_resetting	Cerberus		y
+5886	abyssalsire_sire_stasis_sleeping	Abyssal Sire	Phase 1	y
+5887	abyssalsire_sire_stasis_awake	Abyssal Sire	Phase 1	y
+5888	abyssalsire_sire_stasis_stunned	Abyssal Sire	Phase 1	y
+5889	abyssalsire_sire_puppet	Abyssal Sire	Phase 2	y
+5890	abyssalsire_sire_wandering	Abyssal Sire	Phase 2	y
+5891	abyssalsire_sire_panicking	Abyssal Sire	Phase 3 (stage 1)	y
+5908	abyssalsire_sire_apocalypse	Abyssal Sire	Phase 3 (stage 2)	y
+5912	abyssalsire_tentacle_active	Tentacle (Abyssal Sire)		y
+5914	abyssalsire_lung	Respiratory system		y
+5916	abyssalsire_spawn	Spawn		y
+5917	abyssalsire_spawn_dying	Spawn		y
+5918	abyssalsire_scion	Scion		y
+5977	ma2_boss_saradomin_spawning	Justiciar Zachariah		y
+6119	nzone_dream_inadequacy_hard	The Inadequacy (Nightmare Zone)	Hard Mode	y
+6120	nzone_dream_everlasting_hard	The Everlasting (Nightmare Zone)	Hard Mode	y
+6121	nzone_dream_untouchable_hard	The Untouchable (Nightmare Zone)	Hard Mode	y
+6143	shadeshadow_level6	Urium Shade	Shadow	y
+6177	abyssalsire_scion_dying	Scion		y
+6291	nzone_fairy_tanglefoot_hard	Tanglefoot (Nightmare Zone)	Hard Mode	y
+6297	nzone_grim_glod_hard	Glod (Nightmare Zone)	Hard Mode	y
+6300	nzone_horror_dagganoth_air_hard	Dagannoth mother (Nightmare Zone)	Hard Mode	y
+6301	nzone_horror_dagganoth_water_hard	Dagannoth mother (Nightmare Zone)	Hard Mode	y
+6302	nzone_horror_dagganoth_fire_hard	Dagannoth mother (Nightmare Zone)	Hard Mode	y
+6303	nzone_horror_dagganoth_earth_hard	Dagannoth mother (Nightmare Zone)	Hard Mode	y
+6304	nzone_horror_dagganoth_ranged_hard	Dagannoth mother (Nightmare Zone)	Hard Mode	y
+6305	nzone_horror_dagganoth_melee_hard	Dagannoth mother (Nightmare Zone)	Hard Mode	y
+6310	nzone_hundred_minion3_hard	Karamel (Nightmare Zone)	Hard Mode	y
+6328	nzone_surok_king_hard	King Roald (Nightmare Zone)	Hard Mode	y
+6344	nzone_blooddiamond_vampirewarrior_normal	Dessous (Nightmare Zone)	Normal Mode	y
+6350	nzone_dream_inadequacy_normal	The Inadequacy (Nightmare Zone)	Normal Mode	y
+6351	nzone_dream_everlasting_normal	The Everlasting (Nightmare Zone)	Normal Mode	y
+6352	nzone_dream_untouchable_normal	The Untouchable (Nightmare Zone)	Normal Mode	y
+6353	nzone_fairy_tanglefoot_normal	Tanglefoot (Nightmare Zone)	Normal Mode	y
+6358	nzone_grim_glod_normal	Glod (Nightmare Zone)	Normal Mode	y
+6361	nzone_horror_dagganoth_air_normal	Dagannoth mother (Nightmare Zone)	Normal Mode	y
+6362	nzone_horror_dagganoth_water_normal	Dagannoth mother (Nightmare Zone)	Normal Mode	y
+6363	nzone_horror_dagganoth_fire_normal	Dagannoth mother (Nightmare Zone)	Normal Mode	y
+6364	nzone_horror_dagganoth_earth_normal	Dagannoth mother (Nightmare Zone)	Normal Mode	y
+6365	nzone_horror_dagganoth_ranged_normal	Dagannoth mother (Nightmare Zone)	Normal Mode	y
+6366	nzone_horror_dagganoth_melee_normal	Dagannoth mother (Nightmare Zone)	Normal Mode	y
+6371	nzone_hundred_minion3_normal	Karamel (Nightmare Zone)	Normal Mode	y
+6389	nzone_surok_king_normal	King Roald (Nightmare Zone)	Normal Mode	y
+6438	lotr_steel_armour	Animated steel armour (Tarn's Lair)		y
+6492	clancup_godwars_armadyl_avatar	Kree'arra (PvM Arena)		y
+6493	clancup_godwars_saradomin_avatar	Commander Zilyana (PvM Arena)		y
+6494	clancup_godwars_bandos_avatar	General Graardor (PvM Arena)		y
+6495	clancup_godwars_zamorak_avatar	K'ril Tsutsaroth (PvM Arena)		y
+6503	clancup_callisto	Callisto (PvM Arena)		y
+6504	clancup_venenatis	Venenatis (PvM Arena)		y
+6594	wilderness_ent	Ent		y
+6609	callisto	Callisto		y
+6610	venenatis	Venenatis		y
+6611	vetion	Vet'ion	Normal	y
+6612	vetion_2	Vet'ion	Enraged	y
+6766	zeah_lizardshaman_1	Lizardman shaman	Standard	y
+6767	zeah_lizardshaman_2	Lizardman shaman	Standard	y
+6805	mm2_kruk_combat	Kruk		y
+6904	shayzien_armour_1_noncombat	Soldier (tier 1)		y
+6905	shayzien_armour_1_combat	Soldier (tier 1)		y
+6906	shayzien_armour_2_noncombat	Soldier (tier 2)		y
+6907	shayzien_armour_2_combat	Soldier (tier 2)		y
+6908	shayzien_armour_3_noncombat	Soldier (tier 3)		y
+6909	shayzien_armour_3_combat	Soldier (tier 3)		y
+6910	shayzien_armour_4_noncombat	Soldier (tier 4)		y
+6911	shayzien_armour_4_combat	Soldier (tier 4)		y
+6912	shayzien_armour_5_noncombat	Soldier (tier 5)		y
+6913	shayzien_armour_5_combat	Soldier (tier 5)		y
+6914	zeah_lizardman_1_vn	Lizardman	Level 53	y
+6915	zeah_lizardman_1_vp	Lizardman	Level 53	y
+6916	zeah_lizardman_2_vn	Lizardman	Level 62	y
+6917	zeah_lizardman_2_vp	Lizardman	Level 62	y
+6918	zeah_lizardman_3_vn	Lizardman brute	Standard	y
+6919	zeah_lizardman_3_vp	Lizardman brute	Standard	y
+7101	mm2_demon_glough	Glough		y
+7102	mm2_demon_glough_nomove	Glough		y
+7103	mm2_demon_glough_cutscene	Glough		y
+7104	mm2_chieftan_keef_noncombat	Keef		y
+7105	mm2_chieftan_keef_combat	Keef		y
+7106	mm2_general_kob_noncombat	Kob		y
+7107	mm2_general_kob_combat	Kob		y
+7233	ii_impling_type_11	Lucky impling	Overworld	y
+7234	wcguild_ent	Ent		y
+7273	kourend_blue_dragon	Brutal blue dragon	Catacombs of Kourend	y
+7274	kourend_red_dragon	Brutal red dragon		y
+7275	kourend_black_dragon	Brutal black dragon		y
+7286	cata_boss	Skotizo		y
+7287	cata_boss_minion	Reanimated demon spawn		y
+7288	cata_boss_altar_open_n	Awakened Altar		y
+7290	cata_boss_altar_open_e	Awakened Altar		y
+7292	cata_boss_altar_open_s	Awakened Altar		y
+7294	cata_boss_altar_open_w	Awakened Altar		y
+7296	cata_boss_ankou	Dark Ankou		y
+7302	ii_impling_type_11_maze	Lucky impling	Puro-Puro	y
+7388	superior_crawling_hand	Crushing hand		y
+7389	superior_cave_crawler	Chasm Crawler	Standard	y
+7390	superior_banshee	Screaming banshee		y
+7391	superior_kourend_banshee	Screaming twisted banshee		y
+7392	superior_rockslug	Giant rockslug		y
+7393	superior_cockatrice	Cockathrice		y
+7394	superior_pyrefiend	Flaming pyrelord		y
+7395	superior_basilisk	Monstrous basilisk		y
+7396	superior_infernal_mage	Malevolent Mage		y
+7397	superior_bloodveld	Insatiable Bloodveld		y
+7398	superior_kourend_bloodveld	Insatiable mutated Bloodveld		y
+7399	superior_jelly	Vitreous Jelly		y
+7400	superior_kourend_jelly	Vitreous Warped Jelly		y
+7401	superior_cave_horror	Cave abomination		y
+7402	superior_abberant_spectre	Abhorrent spectre		y
+7403	superior_kourend_spectre	Repugnant spectre		y
+7404	superior_dustdevil	Choke devil		y
+7405	superior_kurask	King kurask		y
+7406	superior_smoke_devil	Nuclear smoke devil		y
+7407	superior_gargoyle	Marble gargoyle		y
+7408	superior_gargoyle_dead	Marble gargoyle		y
+7409	superior_dark_beast	Night beast		y
+7410	superior_abyssal_demon	Greater abyssal demon		y
+7411	superior_nechryael	Nechryarch		y
+7416	hillgiant_boss	Obor		y
+7513	ma2_boss_guthix_spawning	Derwen		y
+7515	ma2_boss_zamorak_spawning	Porazdir		y
+7526	raids_vanguard_walking	Vanguard	Moving	y
+7527	raids_vanguard_melee	Vanguard	Melee	y
+7528	raids_vanguard_ranged	Vanguard	Ranged	y
+7529	raids_vanguard_magic	Vanguard	Magic	y
+7530	raids_vespula_flying	Vespula	Normal	y
+7531	raids_vespula_enraged	Vespula	Normal	y
+7532	raids_vespula_walking	Vespula	Normal	y
+7533	raids_vespula_portal	Abyssal portal	Normal	y
+7538	raids_vespula_vespine_flying	Vespine soldier	Normal	y
+7539	raids_vespula_vespine_walking	Vespine soldier	Normal	y
+7540	raids_tekton_waiting	Tekton	Normal	y
+7541	raids_tekton_walking_standard	Tekton	Normal	y
+7542	raids_tekton_fighting_standard	Tekton	Normal	y
+7543	raids_tekton_walking_enraged	Tekton	Enraged	y
+7544	raids_tekton_fighting_enraged	Tekton	Enraged (Challenge Mode)	y
+7545	raids_tekton_hammering	Tekton	Normal (Challenge Mode)	y
+7550	olm_hand_right_spawning	Great Olm	Right claw (Normal)	y
+7551	olm_head_spawning	Great Olm	Head (Normal)	y
+7552	olm_hand_left_spawning	Great Olm	Left claw (Normal)	y
+7553	olm_hand_right	Great Olm	Right claw (Normal)	y
+7554	olm_head	Great Olm	Head (Normal)	y
+7555	olm_hand_left	Great Olm	Left claw (Normal)	y
+7559	raids_tightrope_ranger	Deathly ranger	Normal	y
+7560	raids_tightrope_mage	Deathly mage	Normal	y
+7561	raids_dogodile_submerged	Muttadile	Large	y
+7562	raids_dogodile_junior	Muttadile	Small	y
+7563	raids_dogodile	Muttadile	Large	y
+7566	raids_vasanistirio_walking	Vasa Nistirio	Normal	y
+7567	raids_vasanistirio_healing	Vasa Nistirio	Normal	y
+7568	raids_vasanistirio_crystal	Glowing crystal	Normal	y
+7573	raids_lizardshaman_a	Lizardman shaman (Chambers of Xeric)	Normal	y
+7574	raids_lizardshaman_b	Lizardman shaman (Chambers of Xeric)	Normal	y
+7584	raids_icedemon_noncombat	Ice demon	Normal	y
+7585	raids_icedemon_combat	Ice demon	Challenge Mode	y
+7691	inferno_nibbler	Jal-Nib		y
+7692	inferno_creature_harpie	Jal-MejRah		y
+7693	inferno_creature_splitter	Jal-Ak		y
+7694	inferno_creature_splitter_mage	Jal-AkRek-Mej		y
+7696	inferno_creature_splitter_melee	Jal-AkRek-Ket		y
+7697	inferno_creature_melee	Jal-ImKot		y
+7700	inferno_jad	JalTok-Jad		y
+7704	inferno_jad_finalwave	JalTok-Jad		y
+7706	inferno_tzkalzuk_placeholder	TzKal-Zuk	Normal	y
+7708	inferno_zuk_healer	Jal-MejJak		y
+7744	lizardman_cave_shaman_1	Lizardman shaman	Standard	y
+7745	lizardman_cave_shaman_2	Lizardman shaman	Standard	y
+7817	fossil_mine_lavabeast	Lava beast		y
+7851	gargboss_dusk_phase1_defensive	Dusk	First form	y
+7852	gargboss_dawn_phase1	Dawn		y
+7853	gargboss_dawn_phase1_transition	Dawn		y
+7854	gargboss_dusk_phase1_transition	Dusk	First form	y
+7855	gargboss_dusk_phase1_flytransition	Dusk	First form	y
+7858	ma2_boss_saradomin	Justiciar Zachariah		y
+7859	ma2_boss_guthix	Derwen		y
+7860	ma2_boss_zamorak	Porazdir		y
+7882	gargboss_dusk_phase2_attacking	Definitely Not Dusk		y
+7883	gargboss_dusk_phase3_defensive	Dusk	First form	y
+7884	gargboss_dawn_phase3	Dawn		y
+7885	gargboss_dawn_death	Dawn		y
+7886	gargboss_dusk_phase3_transition	Dusk	First form	y
+7887	gargboss_dusk_phase4_spawn	Dusk	Second form	y
+7888	gargboss_dusk_phase4	Dusk	Second form	y
+7889	gargboss_dusk_death	Dusk	Second form	y
+7894	nzone_hosidiusquest_snake_hard	Sand Snake (Nightmare Zone)	Hard	y
+7895	nzone_hosidiusquest_snake_normal	Sand Snake (Nightmare Zone)	Normal	y
+7903	hosidiusquest_snake	Sand Snake		y
+7996	nzone_shayzienquest_lizardman_hard	Corrupt Lizardman (Nightmare Zone)	Hard Mode	y
+7997	nzone_shayzienquest_lizardman_normal	Corrupt Lizardman (Nightmare Zone)	Normal Mode	y
+8000	shayzienquest_lizardman_boss	Corrupt Lizardman		y
+8027	poh_rune_dragon	Rune dragon (Construction)		y
+8030	adamant_dragon	Adamant dragon		y
+8031	rune_dragon	Rune dragon		y
+8057	dream_robert_combat	Robert the Strong		y
+8058	vorkath_sleeping_noop	Vorkath	Dragon Slayer II	y
+8059	vorkath_sleeping	Vorkath	Post-quest	y
+8060	vorkath_quest	Vorkath	Dragon Slayer II	y
+8061	vorkath	Vorkath	Post-quest	y
+8062	vorkath_spawn_quest	Zombified Spawn	Dragon Slayer II	y
+8063	vorkath_spawn	Zombified Spawn	Post-quest	y
+8087	ds2_brut_red_dragon	Brutal red dragon		y
+8088	ds2_mithril_dragon_cutscene	Mithril dragon		y
+8089	ds2_mithril_dragon	Mithril dragon		y
+8090	ds2_adamant_dragon	Adamant dragon		y
+8091	ds2_rune_dragon	Rune dragon		y
+8092	ds2_brut_black_dragon_cutscene	Brutal black dragon		y
+8093	ds2_brut_black_dragon	Brutal black dragon		y
+8094	galvek_waves	Galvek	Fire	y
+8095	galvek_fire	Galvek	Fire	y
+8096	galvek_water	Galvek	Water	y
+8097	galvek_wind	Galvek	Air	y
+8098	galvek_earth	Galvek	Earth	y
+8177	galvek_cutscene	Galvek	Fire	y
+8178	galvek_earth_cutscene	Galvek	Earth	y
+8179	galvek_earth_dead	Galvek	Earth	y
+8194	gb_growthling	Growthling		y
+8239	myq4_vanstrom_vampyre	Vanstrom Klause		y
+8240	myq4_vanstrom_vampyre_flying	Vanstrom Klause		y
+8242	myq4_ranis_vampyre	Ranis Drakan		y
+8243	myq4_ranis_vampyre_flying	Ranis Drakan		y
+8244	myq4_ranis_vampyre_combat	Ranis Drakan		y
+8245	myq4_ranis_vampyre_transition	Ranis Drakan		y
+8246	myq4_ranis_vampyre_flying_combat	Ranis Drakan		y
+8247	myq4_ranis_vampyre_flying_transition	Ranis Drakan		y
+8248	myq4_ranis_vampyre_combat_enrage	Ranis Drakan		y
+8252	myq4_vyrewatch_1_crowd	Vyrewatch	Level 87	y
+8253	myq4_vyrewatch_2_crowd	Vyrewatch	Level 87	y
+8254	myq4_vyrewatch_3_crowd	Vyrewatch	Level 87	y
+8255	myq4_vyrewatch_4_crowd	Vyrewatch	Level 87	y
+8256	myq4_vyrewatch_1	Vyrewatch	Level 87	y
+8257	myq4_vyrewatch_2	Vyrewatch	Level 87	y
+8258	myq4_vyrewatch_3	Vyrewatch	Level 87	y
+8259	myq4_vyrewatch_4	Vyrewatch	Level 87	y
+8300	slepe_vyrewatch_female_1	Vyrewatch	Level 105	y
+8301	slepe_vyrewatch_female_2	Vyrewatch	Level 105	y
+8302	slepe_vyrewatch_female_3	Vyrewatch	Level 105	y
+8303	slepe_vyrewatch_female_4	Vyrewatch	Level 105	y
+8304	slepe_vyrewatch_male_1	Vyrewatch	Level 105	y
+8305	slepe_vyrewatch_male_2	Vyrewatch	Level 105	y
+8306	slepe_vyrewatch_male_3	Vyrewatch	Level 105	y
+8307	slepe_vyrewatch_male_4	Vyrewatch	Level 105	y
+8340	tob_xarpus_combat	Xarpus		y
+8342	tob_nylocas_incoming_melee	Nylocas Ischyros	Small	y
+8343	tob_nylocas_incoming_ranged	Nylocas Toxobolos	Small	y
+8344	tob_nylocas_incoming_magic	Nylocas Hagios	Small	y
+8345	tob_nylocas_big_incoming_melee	Nylocas Ischyros	Big	y
+8346	tob_nylocas_big_incoming_ranged	Nylocas Toxobolos	Big	y
+8347	tob_nylocas_big_incoming_magic	Nylocas Hagios	Big	y
+8348	tob_nylocas_fighting_melee	Nylocas Ischyros	Small	y
+8349	tob_nylocas_fighting_ranged	Nylocas Toxobolos	Small	y
+8350	tob_nylocas_fighting_magic	Nylocas Hagios	Small	y
+8351	tob_nylocas_big_fighting_melee	Nylocas Ischyros	Big	y
+8352	tob_nylocas_big_fighting_ranged	Nylocas Toxobolos	Big	y
+8353	tob_nylocas_big_fighting_magic	Nylocas Hagios	Big	y
+8354	nylocas_boss_spawning	Nylocas Vasilias	Normal	y
+8355	nylocas_boss_melee	Nylocas Vasilias	Normal	y
+8356	nylocas_boss_magic	Nylocas Vasilias	Normal	y
+8357	nylocas_boss_ranged	Nylocas Vasilias	Normal	y
+8359	tob_bloat	Pestilent Bloat	Normal	y
+8360	tob_maiden_100	The Maiden of Sugadinti	Normal	y
+8361	tob_maiden_70	The Maiden of Sugadinti	70% Health	y
+8362	tob_maiden_50	The Maiden of Sugadinti	50% Health	y
+8363	tob_maiden_30	The Maiden of Sugadinti	30% Health	y
+8366	maiden_elemental	Nylocas Matomenos	Normal Mode Maiden	y
+8367	maiden_blood_slug	Blood spawn	Entry	y
+8369	verzik_initial	Verzik Vitur	Phase 1	y
+8370	verzik_phase1	Verzik Vitur	Phase 1	y
+8371	verzik_phase1_to2_transition	Verzik Vitur	Phase 1	y
+8372	verzik_phase2	Verzik Vitur	Phase 2	y
+8373	verzik_phase2_to3_transition	Verzik Vitur	Phase 2	y
+8374	verzik_phase3	Verzik Vitur	Phase 3	y
+8375	verzik_death_bat	Verzik Vitur	Phase 3	y
+8381	verzik_nylocas_melee	Nylocas Ischyros	Verzik	y
+8382	verzik_nylocas_ranged	Nylocas Toxobolos	Verzik	y
+8383	verzik_nylocas_magic	Nylocas Hagios	Verzik	y
+8384	tob_verzik_phase2_armourednylocas	Nylocas Athanatos	Normal	y
+8387	tob_sotetseg_noncombat	Sotetseg	Normal	y
+8388	tob_sotetseg_combat	Sotetseg	Normal	y
+8512	arcquest_ghost1	Tormented Soul		y
+8513	arcquest_ghost2	Tormented Soul		y
+8514	arcquest_soul	Trapped Soul		y
+8528	nzone_arceuusquest_soul_normal	Trapped Soul (Nightmare Zone)	Normal Mode	y
+8529	nzone_arceuusquest_soul_hard	Trapped Soul (Nightmare Zone)	Hard Mode	y
+8563	molch_lizardman_1	Lizardman	Level 62	y
+8564	molch_lizardbrute_1	Lizardman brute	Battlefront	y
+8565	molch_lizardshaman_1	Lizardman shaman	Lizardman Temple	y
+8583	hespori	Hespori		y
+8610	wyrm_dark	Wyrm	Idle	y
+8611	wyrm_light	Wyrm	Attacking	y
+8612	drake	Drake		y
+8613	drake_death	Drake		y
+8615	hydraboss	Alchemical Hydra	Serpentine	y
+8616	hydraboss_p1_transition	Alchemical Hydra	Serpentine	y
+8617	hydraboss_p2_transition	Alchemical Hydra	Electric	y
+8618	hydraboss_p3_transition	Alchemical Hydra	Fire	y
+8619	hydraboss_4	Alchemical Hydra	Electric	y
+8620	hydraboss_3	Alchemical Hydra	Fire	y
+8621	hydraboss_2	Alchemical Hydra	Extinguished	y
+8622	hydraboss_finaldeath	Alchemical Hydra	Extinguished	y
+8633	trail_mimic_combat	The Mimic		y
+8713	sarachnis	Sarachnis		y
+8741	ii_impling_type_12_johnny	Crystal impling	Johnny	y
+8742	ii_impling_type_12_junior	Crystal impling	Junior	y
+8743	ii_impling_type_12_andy	Crystal impling	Andy	y
+8744	ii_impling_type_12_joey	Crystal impling	Joey	y
+8745	ii_impling_type_12_trouble	Crystal impling	Trouble	y
+8746	ii_impling_type_12_hingy	Crystal impling	Hingy	y
+8747	ii_impling_type_12_zolty	Crystal impling	Zolty	y
+8748	ii_impling_type_12_neil	Crystal impling	Neil	y
+8749	ii_impling_type_12_yanny	Crystal impling	Yanny	y
+8750	ii_impling_type_12_matty	Crystal impling	Matty	y
+8751	ii_impling_type_12_stace	Crystal impling	Stace	y
+8752	ii_impling_type_12_ian	Crystal impling	Ian	y
+8753	ii_impling_type_12_jamie	Crystal impling	Jamie	y
+8754	ii_impling_type_12_damo	Crystal impling	Damo	y
+8755	ii_impling_type_12_xander	Crystal impling	Xander	y
+8756	ii_impling_type_12_steveo	Crystal impling	Steve-o	y
+8757	ii_impling_type_12_stewie	Crystal impling	Stewie	y
+8847	sote_head_mourner	Essyllt		y
+8849	sote_paladin	Paladin (Song of the Elves)	Level 49	y
+8850	sote_paladin2	Paladin (Song of the Elves)	Level 121	y
+8851	sote_knight	Knight of Ardougne (Song of the Elves)	Level 27	y
+8852	sote_knight2	Knight of Ardougne (Song of the Elves)	Level 53	y
+8865	sote_arianwyn_combat	Arianwyn		y
+8871	sote_essyllt_cutscene	Essyllt		y
+8872	sote_essyllt_cutscene_armed	Essyllt		y
+8917	dark_seren	Fragment of Seren		y
+8918	dark_seren_phantom	Fragment of Seren		y
+8919	dark_seren_cutscene	Fragment of Seren		y
+8920	dark_seren_cutscene_trapped	Fragment of Seren		y
+8950	sote_essyllt_combat	Essyllt		y
+9013	mourning_overpass_mourner_vis	Mourner	level 11	y
+9016	mourner_hideout_head_mourner_vis	Essyllt		y
+9021	crystal_hunllef_melee	Crystalline Hunllef		y
+9022	crystal_hunllef_ranged	Crystalline Hunllef		y
+9023	crystal_hunllef_magic	Crystalline Hunllef		y
+9024	crystal_hunllef_death	Crystalline Hunllef		y
+9026	crystal_rat	Crystalline Rat		y
+9027	crystal_spider	Crystalline Spider		y
+9028	crystal_bat	Crystalline Bat		y
+9029	crystal_unicorn	Crystalline Unicorn		y
+9030	crystal_scorpion	Crystalline Scorpion		y
+9031	crystal_wolf	Crystalline Wolf		y
+9032	crystal_bear	Crystalline Bear		y
+9033	crystal_dragon	Crystalline Dragon		y
+9034	crystal_dark_beast	Crystalline Dark Beast		y
+9035	crystal_hunllef_melee_hm	Corrupted Hunllef		y
+9036	crystal_hunllef_ranged_hm	Corrupted Hunllef		y
+9037	crystal_hunllef_magic_hm	Corrupted Hunllef		y
+9038	crystal_hunllef_death_hm	Corrupted Hunllef		y
+9040	crystal_rat_hm	Corrupted Rat		y
+9041	crystal_spider_hm	Corrupted Spider		y
+9042	crystal_bat_hm	Corrupted Bat		y
+9043	crystal_unicorn_hm	Corrupted Unicorn		y
+9044	crystal_scorpion_hm	Corrupted Scorpion		y
+9045	crystal_wolf_hm	Corrupted Wolf		y
+9046	crystal_bear_hm	Corrupted Bear		y
+9047	crystal_dragon_hm	Corrupted Dragon		y
+9048	crystal_dark_beast_hm	Corrupted Dark Beast		y
+9049	zalcano	Zalcano	Armoured	y
+9050	zalcano_weak	Zalcano	Weakened	y
+9051	zalcano_golem	Golem (Zalcano)		y
+9118	caerbannog	Rabbit (Prifddinas)		y
+9246	nzone_sote_arianwyn_hard	Arianwyn (Nightmare Zone)	Hard Mode	y
+9247	nzone_sote_essyllt_hard	Essyllt (Nightmare Zone)	Hard Mode	y
+9248	nzone_sote_arianwyn_normal	Arianwyn		y
+9249	nzone_sote_essyllt_normal	Essyllt (Nightmare Zone)	Normal Mode	y
+9258	superior_basilisk_knight	Basilisk Sentinel		y
+9287	vikingexile_basilisk_superior	Monstrous Basilisk (The Fremennik Exiles)		y
+9288	vikingexile_basilisk_superior_huntplayer	Monstrous Basilisk (The Fremennik Exiles)		y
+9290	jormungand_turn	The Jormungand		y
+9291	jormungand	The Jormungand		y
+9293	basilisk_knight	Basilisk Knight		y
+9295	typhor_cutscene	Typhor		y
+9296	typhor	Typhor		y
+9416	nightmare_challenge_phase_01	Phosani's Nightmare		y
+9417	nightmare_challenge_phase_02	Phosani's Nightmare		y
+9418	nightmare_challenge_phase_03	Phosani's Nightmare		y
+9419	nightmare_challenge_weak_phase_01	Phosani's Nightmare		y
+9420	nightmare_challenge_weak_phase_02	Phosani's Nightmare		y
+9421	nightmare_challenge_weak_phase_03	Phosani's Nightmare		y
+9422	nightmare_challenge_blast	Phosani's Nightmare		y
+9424	nightmare_challenge_dying	Phosani's Nightmare		y
+9425	nightmare_phase_01	The Nightmare		y
+9426	nightmare_phase_02	The Nightmare		y
+9427	nightmare_phase_03	The Nightmare		y
+9428	nightmare_weak_phase_01	The Nightmare		y
+9429	nightmare_weak_phase_02	The Nightmare		y
+9430	nightmare_weak_phase_03	The Nightmare		y
+9431	nightmare_blast	The Nightmare		y
+9432	nightmare_initial	The Nightmare		y
+9433	nightmare_dying	The Nightmare		y
+9435	nightmare_totem_1_ready	Totem (Phosani's Nightmare)		y
+9436	nightmare_totem_1_charged	Totem (Phosani's Nightmare)		y
+9438	nightmare_totem_2_ready	Totem (Phosani's Nightmare)		y
+9439	nightmare_totem_2_charged	Totem (Phosani's Nightmare)		y
+9441	nightmare_totem_3_ready	Totem (Phosani's Nightmare)		y
+9442	nightmare_totem_3_charged	Totem (Phosani's Nightmare)		y
+9444	nightmare_totem_4_ready	Totem (Phosani's Nightmare)		y
+9445	nightmare_totem_4_charged	Totem (Phosani's Nightmare)		y
+9446	nightmare_sleepwalker_1	Sleepwalker (monster)	1	y
+9447	nightmare_sleepwalker_2	Sleepwalker (monster)	2	y
+9448	nightmare_sleepwalker_3	Sleepwalker (monster)	3	y
+9449	nightmare_sleepwalker_4	Sleepwalker (monster)	4	y
+9450	nightmare_sleepwalker_5	Sleepwalker (monster)	5	y
+9451	nightmare_sleepwalker_6	Sleepwalker (monster)	6	y
+9452	nightmare_parasite	Parasite	Regular	y
+9453	nightmare_parasite_weak	Parasite	Weakened	y
+9454	nightmare_husk_magic	Husk	Magic	y
+9455	nightmare_husk_ranged	Husk	Ranged	y
+9460	nightmare_entry_ready	The Nightmare		y
+9466	nightmare_challenge_husk_magic	Husk (Phosani's Nightmare)	Magic	y
+9467	nightmare_challenge_husk_ranged	Husk (Phosani's Nightmare)	Ranged	y
+9468	nightmare_challenge_parasite	Parasite (Phosani's Nightmare)	Regular	y
+9469	nightmare_challenge_parasite_weak	Parasite (Phosani's Nightmare)	Weakened	y
+9470	nightmare_challenge_sleepwalker	Sleepwalker (Phosani's Nightmare)		y
+9488	tut2_chicken	Chicken	Normal	y
+9560	myq5_kroy_combat	Kroy		y
+9561	myq5_damien_cutscene	Damien Leucurte		y
+9562	myq5_damien_cutscene_weak	Damien Leucurte		y
+9563	myq5_damien_cutscene_strong	Damien Leucurte		y
+9564	myq5_damien_combat	Damien Leucurte		y
+9567	myq5_vanstrom_vampyre_cutscene_vislevel	Vanstrom Klause		y
+9568	myq5_vanstrom_vampyre_enrage_cutscene_vislevel	Vanstrom Klause		y
+9569	myq5_vanstrom_combat	Vanstrom Klause		y
+9570	myq5_vanstrom_combat_noop	Vanstrom Klause		y
+9571	myq5_vanstrom_combat_enrage	Vanstrom Klause		y
+9614	myq5_trek_juvinate_1	Vampyre Juvinate	Level 119 (Sins of the Father)	y
+9615	myq5_trek_juvinate_2	Vampyre Juvinate	Level 119 (Sins of the Father)	y
+9616	myq5_trek_juvinate_1_held	Vampyre Juvinate	Level 119 (Sins of the Father)	y
+9617	myq5_trek_juvinate_2_held	Vampyre Juvinate	Level 119 (Sins of the Father)	y
+9632	route_vanstrom_vampire	Vanstrom Klause		y
+9635	burgh_gadderanks_cutscene	Gadderanks		y
+9727	darkm_juvinate_01	Vampyre Juvinate	Level 54 (Darkmeyer)	y
+9728	darkm_juvinate_02	Vampyre Juvinate	Level 54 (Darkmeyer)	y
+9729	darkm_juvinate_01_held	Vampyre Juvinate	Level 54 (Darkmeyer)	y
+9730	darkm_juvinate_02_held	Vampyre Juvinate	Level 54 (Darkmeyer)	y
+9731	darkm_juvenile_01	Vampyre Juvenile	Darkmeyer	y
+9732	darkm_juvenile_02	Vampyre Juvenile	Darkmeyer	y
+9733	darkm_juvenile_01_held	Vampyre Juvenile	Darkmeyer	y
+9734	darkm_juvenile_02_held	Vampyre Juvenile	Darkmeyer	y
+9735	darkm_vyrewatch_female_1	Vyrewatch	Level 105	y
+9736	darkm_vyrewatch_female_2	Vyrewatch	Level 105	y
+9737	darkm_vyrewatch_female_3	Vyrewatch	Level 105	y
+9738	darkm_vyrewatch_female_4	Vyrewatch	Level 105	y
+9739	darkm_vyrewatch_male_1	Vyrewatch	Level 105	y
+9740	darkm_vyrewatch_male_2	Vyrewatch	Level 105	y
+9741	darkm_vyrewatch_male_3	Vyrewatch	Level 105	y
+9742	darkm_vyrewatch_male_4	Vyrewatch	Level 105	y
+9756	vyrewatch_elite_1	Vyrewatch Sentinel	1	y
+9757	vyrewatch_elite_2	Vyrewatch Sentinel	2	y
+9758	vyrewatch_elite_3	Vyrewatch Sentinel	7	y
+9759	vyrewatch_elite_4	Vyrewatch Sentinel	6	y
+9760	vyrewatch_elite_5	Vyrewatch Sentinel	3	y
+9761	vyrewatch_elite_6	Vyrewatch Sentinel	8	y
+9762	vyrewatch_elite_7	Vyrewatch Sentinel	4	y
+9763	vyrewatch_elite_8	Vyrewatch Sentinel	5	y
+10397	superior_turoth	Spiked Turoth		y
+10398	superior_wyrm_dark	Shadow Wyrm	Idle	y
+10399	superior_wyrm_light	Shadow Wyrm	Attacking	y
+10400	superior_drake	Guardian Drake		y
+10402	superior_hydra	Colossal Hydra		y
+10436	porcine_sourhog_second	Sourhog (A Porcine of Interest)		y
+10492	nzone_ga_beast_hard	Headless Beast (Nightmare Zone)	Hard Mode	y
+10493	nzone_ga_beast_normal	Headless Beast (Nightmare Zone)	Normal Mode	y
+10494	farm_chicken_brown_outdoors	Chicken	Gordon and Mary's Farm	y
+10495	farm_chicken_dark_brown_outdoors	Chicken	Gordon and Mary's Farm	y
+10496	farm_chicken_tan_outdoors	Chicken	Gordon and Mary's Farm	y
+10497	farm_chicken_brown_indoors	Chicken	Gordon and Mary's Farm	y
+10506	ga_beast	Headless Beast		y
+10522	soul_wars_tut_wolf	Wolf (Soul Wars)		y
+10523	soul_wars_tut_soul_weak_1	Forgotten Soul (Soul Wars)	Level 46	y
+10524	soul_wars_tut_soul_weak_2	Forgotten Soul (Soul Wars)	Level 46	y
+10525	soul_wars_tut_soul_strong_1	Forgotten Soul (Soul Wars)	Level 76	y
+10526	soul_wars_tut_soul_strong_2	Forgotten Soul (Soul Wars)	Level 76	y
+10531	soul_wars_avatar_blue	Avatar of Creation		y
+10532	soul_wars_avatar_red	Avatar of Destruction		y
+10533	soul_wars_wolf	Wolf (Soul Wars)		y
+10534	soul_wars_soul_weak_1	Forgotten Soul (Soul Wars)	Level 46	y
+10535	soul_wars_soul_weak_2	Forgotten Soul (Soul Wars)	Level 46	y
+10536	soul_wars_soul_strong_1	Forgotten Soul (Soul Wars)	Level 76	y
+10537	soul_wars_soul_strong_2	Forgotten Soul (Soul Wars)	Level 76	y
+10589	shade_level6	Urium Shade	Shade	y
+10623	jad_challenge_jad	JalTok-Jad		y
+10768	tob_xarpus_combat_story	Xarpus		y
+10772	tob_xarpus_combat_hard	Xarpus		y
+10774	tob_nylocas_incoming_melee_story	Nylocas Ischyros	Small (Entry Mode)	y
+10775	tob_nylocas_incoming_ranged_story	Nylocas Toxobolos	Small (Entry Mode)	y
+10776	tob_nylocas_incoming_magic_story	Nylocas Hagios	Small (Entry Mode)	y
+10777	tob_nylocas_big_incoming_melee_story	Nylocas Ischyros	Big (Entry Mode)	y
+10778	tob_nylocas_big_incoming_ranged_story	Nylocas Toxobolos	Big (Entry Mode)	y
+10779	tob_nylocas_big_incoming_magic_story	Nylocas Hagios	Big (Entry Mode)	y
+10780	tob_nylocas_fighting_melee_story	Nylocas Ischyros	Small (Entry Mode)	y
+10781	tob_nylocas_fighting_ranged_story	Nylocas Toxobolos	Small (Entry Mode)	y
+10782	tob_nylocas_fighting_magic_story	Nylocas Hagios	Small (Entry Mode)	y
+10783	tob_nylocas_big_fighting_melee_story	Nylocas Ischyros	Big (Entry Mode)	y
+10784	tob_nylocas_big_fighting_ranged_story	Nylocas Toxobolos	Big (Entry Mode)	y
+10785	tob_nylocas_big_fighting_magic_story	Nylocas Hagios	Big (Entry Mode)	y
+10786	nylocas_boss_spawning_story	Nylocas Vasilias	Entry	y
+10787	nylocas_boss_melee_story	Nylocas Vasilias	Entry	y
+10788	nylocas_boss_magic_story	Nylocas Vasilias	Entry	y
+10789	nylocas_boss_ranged_story	Nylocas Vasilias	Entry	y
+10791	tob_nylocas_incoming_melee_hard	Nylocas Ischyros	Small	y
+10792	tob_nylocas_incoming_ranged_hard	Nylocas Toxobolos	Small	y
+10793	tob_nylocas_incoming_magic_hard	Nylocas Hagios	Small	y
+10794	tob_nylocas_big_incoming_melee_hard	Nylocas Ischyros	Big	y
+10795	tob_nylocas_big_incoming_ranged_hard	Nylocas Toxobolos	Big	y
+10796	tob_nylocas_big_incoming_magic_hard	Nylocas Hagios	Big	y
+10797	tob_nylocas_fighting_melee_hard	Nylocas Ischyros	Small	y
+10798	tob_nylocas_fighting_ranged_hard	Nylocas Toxobolos	Small	y
+10799	tob_nylocas_fighting_magic_hard	Nylocas Hagios	Small	y
+10800	tob_nylocas_big_fighting_melee_hard	Nylocas Ischyros	Big	y
+10801	tob_nylocas_big_fighting_ranged_hard	Nylocas Toxobolos	Big	y
+10802	tob_nylocas_big_fighting_magic_hard	Nylocas Hagios	Big	y
+10803	nylocas_miniboss_spawning_hard	Nylocas Prinkipas	Melee	y
+10804	nylocas_miniboss_melee_hard	Nylocas Prinkipas	Melee	y
+10805	nylocas_miniboss_magic_hard	Nylocas Prinkipas	Magic	y
+10806	nylocas_miniboss_ranged_hard	Nylocas Prinkipas	Ranged	y
+10807	nylocas_boss_spawning_hard	Nylocas Vasilias	Hard	y
+10808	nylocas_boss_melee_hard	Nylocas Vasilias	Hard	y
+10809	nylocas_boss_magic_hard	Nylocas Vasilias	Hard	y
+10810	nylocas_boss_ranged_hard	Nylocas Vasilias	Hard	y
+10812	tob_bloat_story	Pestilent Bloat	Entry	y
+10813	tob_bloat_hard	Pestilent Bloat	Hard	y
+10814	tob_maiden_100_story	The Maiden of Sugadinti	Entry Mode	y
+10820	maiden_elemental_story	Nylocas Matomenos	Entry Mode Maiden	y
+10821	maiden_blood_slug_story	Blood spawn	Entry	y
+10822	tob_maiden_100_hard	The Maiden of Sugadinti	Hard Mode	y
+10828	maiden_elemental_hard	Nylocas Matomenos	Hard Mode Maiden	y
+10829	maiden_blood_slug_hard	Blood spawn	Entry	y
+10830	verzik_initial_story	Verzik Vitur	Phase 1	y
+10831	verzik_phase1_story	Verzik Vitur	Phase 1	y
+10832	verzik_phase1_to2_transition_story	Verzik Vitur	Phase 1	y
+10833	verzik_phase2_story	Verzik Vitur	Phase 2	y
+10834	verzik_phase2_to3_transition_story	Verzik Vitur	Phase 2	y
+10835	verzik_phase3_story	Verzik Vitur	Phase 3	y
+10836	verzik_death_bat_story	Verzik Vitur	Phase 3	y
+10841	verzik_nylocas_melee_story	Nylocas Ischyros	Verzik (Entry Mode)	y
+10842	verzik_nylocas_ranged_story	Nylocas Toxobolos	Verzik (Entry Mode)	y
+10843	verzik_nylocas_magic_story	Nylocas Hagios	Verzik (Entry Mode)	y
+10844	tob_verzik_phase2_armourednylocas_story	Nylocas Athanatos	Entry	y
+10847	verzik_initial_hard	Verzik Vitur	Phase 1	y
+10848	verzik_phase1_hard	Verzik Vitur	Phase 1	y
+10849	verzik_phase1_to2_transition_hard	Verzik Vitur	Phase 1	y
+10850	verzik_phase2_hard	Verzik Vitur	Phase 2	y
+10851	verzik_phase2_to3_transition_hard	Verzik Vitur	Phase 2	y
+10852	verzik_phase3_hard	Verzik Vitur	Phase 3	y
+10853	verzik_death_bat_hard	Verzik Vitur	Phase 3	y
+10858	verzik_nylocas_melee_hard	Nylocas Ischyros	Verzik	y
+10859	verzik_nylocas_ranged_hard	Nylocas Toxobolos	Verzik	y
+10860	verzik_nylocas_magic_hard	Nylocas Hagios	Verzik	y
+10864	tob_sotetseg_noncombat_story	Sotetseg	Entry	y
+10865	tob_sotetseg_combat_story	Sotetseg	Entry	y
+10867	tob_sotetseg_noncombat_hard	Sotetseg	Hard	y
+10868	tob_sotetseg_combat_hard	Sotetseg	Hard	y
+10936	akd_judge_of_yama_cutscene	Judge of Yama (A Kingdom Divided)		y
+10938	akd_judge_of_yama_combat	Judge of Yama (A Kingdom Divided)		y
+10940	akd_settlement_ruins_assassin	Assassin (A Kingdom Divided)		y
+10947	akd_egg_lizardman	Lizardman brute	Battlefront	y
+10953	akd_xamphur_cutscene_transition_a	Xamphur		y
+10954	akd_xamphur_cutscene_transition_b	Xamphur		y
+10955	akd_xamphur_combat	Xamphur		y
+10956	akd_xamphur_combat_nohands	Xamphur		y
+11153	nightmare_challenge_phase_04	Phosani's Nightmare		y
+11154	nightmare_challenge_phase_05	Phosani's Nightmare		y
+11155	nightmare_challenge_weak_phase_04	Phosani's Nightmare		y
+11192	tobquest_hespori	Hespori (A Night at the Theatre)		y
+11246	wild_cave_superior	Revenant maledictus		y
+11268	lotg_goblin_skeleton	Skoblin		y
+11269	lotg_goblin_skeleton_high_priest1	Snothead		y
+11270	lotg_goblin_skeleton_high_priest2	Snailfeet		y
+11271	lotg_goblin_skeleton_high_priest3	Mosschin		y
+11272	lotg_goblin_skeleton_high_priest4	Redeyes		y
+11273	lotg_goblin_skeleton_high_priest5	Strongbones		y
+11274	lotg_goblin_skeleton_high_priest1_defeated	Snothead		y
+11275	lotg_goblin_skeleton_high_priest2_defeated	Snailfeet		y
+11278	nex	Nex		y
+11279	nex_spawning	Nex		y
+11280	nex_soulsplit	Nex		y
+11281	nex_deflect	Nex		y
+11282	nex_dying	Nex		y
+11283	nex_smokemage	Fumus		y
+11284	nex_shadowmage	Umbra		y
+11285	nex_bloodmage	Cruor		y
+11286	nex_icemage	Glacies		y
+11298	lotg_goblin_skeleton_high_priest3_defeated	Mosschin		y
+11299	lotg_goblin_skeleton_high_priest4_defeated	Redeyes		y
+11300	lotg_goblin_skeleton_high_priest5_defeated	Strongbones		y
+11418	gotr_barrier_npc_tier1	Weak Barrier		y
+11419	gotr_barrier_npc_tier1_large	Weak Barrier		y
+11420	gotr_barrier_npc_tier2	Medium Barrier		y
+11421	gotr_barrier_npc_tier2_large	Medium Barrier		y
+11422	gotr_barrier_npc_tier3	Strong Barrier		y
+11423	gotr_barrier_npc_tier3_large	Strong Barrier		y
+11424	gotr_barrier_npc_tier4	Overcharged Barrier		y
+11425	gotr_barrier_npc_tier4_large	Overcharged Barrier		y
+11462	bcs_menaphite_akh_shadow	Menaphite Shadow		y
+11482	bcs_champion_cutscene	Champion of Scabaras		y
+11483	bcs_champion_combat	Champion of Scabaras		y
+11484	bcs_champion_scarab_swarm	Scarab Swarm (Beneath Cursed Sands)		y
+11492	bcs_menaphite_akh_combat	Menaphite Akh		y
+11697	toa_scabaras_scarab	Scarab (Tombs of Amascut)		y
+11705	toa_crondis_crocodile	Crocodile (Tombs of Amascut)		y
+11709	toa_path_apmeken_baboon_melee_1	Baboon Brawler	Level 56	y
+11710	toa_path_apmeken_baboon_ranged_1	Baboon Thrower	Level 56	y
+11711	toa_path_apmeken_baboon_magic_1	Baboon Mage	Level 56	y
+11712	toa_path_apmeken_baboon_melee_2	Baboon Brawler	Level 68	y
+11713	toa_path_apmeken_baboon_ranged_2	Baboon Thrower	Level 68	y
+11714	toa_path_apmeken_baboon_magic_2	Baboon Mage	Level 68	y
+11716	toa_path_apmeken_baboon_zombie	Volatile Baboon		y
+11717	toa_path_apmeken_baboon_cursed	Cursed Baboon		y
+11718	toa_path_apmeken_baboon_thrall	Baboon Thrall		y
+11719	toa_kephri_boss_shielded	Kephri	Shielded	y
+11721	toa_kephri_boss_enrage	Kephri	Aggressive	y
+11723	toa_kephri_shield_scarab	Scarab Swarm (Tombs of Amascut)		y
+11724	toa_kephri_guardian_melee	Soldier Scarab		y
+11725	toa_kephri_guardian_ranged	Spitting Scarab		y
+11726	toa_kephri_guardian_mage	Arcane Scarab		y
+11727	toa_kephri_scarab_rangekite	Agile Scarab		y
+11730	toa_zebak	Zebak	Normal	y
+11732	toa_zebak_enraged	Zebak	Enraged	y
+11751	toa_wardens_p1_obelisk_npc	Obelisk (Tombs of Amascut)		y
+11753	toa_warden_elidinis_phase2_mage	Elidinis' Warden	Active	y
+11754	toa_warden_elidinis_phase2_range	Elidinis' Warden	Active	y
+11755	toa_warden_elidinis_phase2_exposed	Elidinis' Warden	Core-ejected	y
+11756	toa_warden_tumeken_phase2_mage	Tumeken's Warden	Active	y
+11757	toa_warden_tumeken_phase2_range	Tumeken's Warden	Active	y
+11758	toa_warden_tumeken_phase2_exposed	Tumeken's Warden	Core-ejected	y
+11761	toa_warden_elidinis_phase3	Elidinis' Warden	Damaged	y
+11762	toa_warden_tumeken_phase3	Tumeken's Warden	Damaged	y
+11763	toa_warden_elidinis_phase3_charging	Elidinis' Warden	Invulnerable	y
+11764	toa_warden_tumeken_phase3_charging	Tumeken's Warden	Invulnerable	y
+11778	toa_baba	Ba-Ba		y
+11779	toa_baba_coffin	Ba-Ba		y
+11780	toa_baba_digging	Ba-Ba		y
+11781	toa_baba_baboon	Baboon		y
+11789	akkha_spawn	Akkha		y
+11790	akkha_melee	Akkha		y
+11791	akkha_range	Akkha		y
+11792	akkha_mage	Akkha		y
+11793	akkha_enrage_spawn	Akkha		y
+11794	akkha_enrage_initial	Akkha		y
+11795	akkha_enrage	Akkha		y
+11796	akkha_enrage_dummy	Akkha		y
+11797	akkha_shadow	Akkha's Shadow		y
+11798	akkha_shadow_enrage	Akkha's Shadow		y
+11799	akkha_shadow_enrage_dummy	Akkha's Shadow		y
+11992	callisto_singles	Artio		y
+11993	vetion_single	Calvar'ion	Normal	y
+11994	vetion_2_single	Calvar'ion	Enraged	y
+11998	venenatis_singles	Spindel		y
+12047	sotn_evelot_combat	Evelot		y
+12062	sotn_assassin_combat	Assassin		y
+12073	muspah_quest	Phantom Muspah	Ranged	y
+12074	muspah_melee_quest	Phantom Muspah	Melee	y
+12075	muspah_soulsplit_quest	Phantom Muspah	Shielded	y
+12076	muspah_final_quest	Phantom Muspah	Post-shield	y
+12077	muspah	Phantom Muspah	Ranged	y
+12078	muspah_melee	Phantom Muspah	Melee	y
+12079	muspah_soulsplit	Phantom Muspah	Shielded	y
+12080	muspah_final	Phantom Muspah	Post-shield	y
+12081	muspah_teleport_quest	Phantom Muspah	Teleporting	y
+12082	muspah_teleport	Phantom Muspah	Teleporting	y
+12166	duke_sucellus_inactive	Duke Sucellus	Asleep	y
+12167	duke_sucellus_asleep	Duke Sucellus	Asleep	y
+12204	whisperer	The Whisperer	Post-quest	y
+12205	whisperer_melee	The Whisperer	Post-quest	y
+12206	whisperer_quest	The Whisperer	Quest	y
+12207	whisperer_melee_quest	The Whisperer	Quest	y
+12223	vardorvis	Vardorvis	Post-quest	y
+12224	vardorvis_quest	Vardorvis	Quest	y
+12228	vardorvis_cutscene	Vardorvis	Quest	y
+12248	dt2_shadow_keeper	Shadow Keeper		y
+12262	dt2_kasonde_combat	Kasonde		y
+12263	dt2_kasonde_combat_opbreak	Kasonde		y
+12268	dt2_strangled_ruins_t1_1	Strangled	Strangled 1	y
+12269	dt2_strangled_ruins_t1_2	Strangled	Strangled 2	y
+12270	dt2_strangled_ruins_t1_3	Strangled	Strangled 3	y
+12271	dt2_strangled_ruins_t1_4	Strangled	Strangled 4	y
+12272	dt2_strangled_ruins_t2_1	Strangled	Strangled 1	y
+12273	dt2_strangled_ruins_t2_2	Strangled	Strangled 2	y
+12274	dt2_strangled_ruins_t2_3	Strangled	Strangled 3	y
+12275	dt2_strangled_survival_t1_1	Strangled	Strangled 1	y
+12276	dt2_strangled_survival_t1_2	Strangled	Strangled 2	y
+12277	dt2_strangled_survival_t1_3	Strangled	Strangled 3	y
+12278	dt2_strangled_survival_t2_1	Strangled	Strangled 2	y
+12279	dt2_strangled_temple_1	Strangled	Strangled 4	y
+12280	dt2_strangled_temple_2	Strangled	Strangled 1	y
+12281	dt2_strangled_t1_1_cutscene	Strangled	Strangled 1	y
+12282	dt2_strangled_t1_2_cutscene	Strangled	Strangled 2	y
+12283	dt2_strangled_t1_3_cutscene	Strangled	Strangled 3	y
+12284	dt2_strangled_t1_4_cutscene	Strangled	Strangled 4	y
+12285	dt2_strangled_t2_1_cutscene	Strangled	Strangled 1	y
+12286	dt2_strangled_t2_2_cutscene	Strangled	Strangled 2	y
+12287	dt2_strangled_t2_3_cutscene	Strangled	Strangled 3	y
+12288	dt2_strangled_bear	Strangled Bear		y
+12289	dt2_strangled_boar	Strangled Boar		y
+12290	dt2_strangled_lynx	Strangled Lynx		y
+12300	dt2_pursuer_overworld_combat	Mysterious Figure		y
+12301	dt2_pursuer_hideout_combat	Mysterious Figure		y
+12328	dt2_assassin_wight_combat	The Forsaken Assassin		y
+12329	dt2_ketla_wight_combat	Ketla the Unworthy	Regular	y
+12330	dt2_ketla_wight_combat_clone	Ketla the Unworthy	Shadow Clone	y
+12331	dt2_kasonde_wight_combat	Kasonde the Craven		y
+12332	dt2_kasonde_wight_combat_opbreak	Kasonde the Craven		y
+12333	dt2_persten_wight_combat	Persten the Deceitful		y
+12334	dt2_wight_persten_portal	Portal (wighted leech)		y
+12335	dt2_wight_persten_npc	Wighted Leech		y
+12336	dt2_ancient_guardian	Ancient Guardian (Desert Treasure II)		y
+12337	dt2_ancient_guardian_shield	Ancient Guardian (Desert Treasure II)		y
+12353	dt2_jhallan_chase	Jhallan		y
+12354	dt2_jhallan_combat	Jhallan		y
+12372	dt2_scar_maze_2_pillar_repairer	Abyssal antibody		y
+12376	dt2_scar_maze_3_link_chanter	Lesser demon (The Scar)	Level 39	n
+12425	vardorvis_base_quest	Vardorvis	Quest	y
+12426	vardorvis_base_postquest	Vardorvis	Post-quest	y
+12429	dt2_strangled_base_t1_1	Strangled	Strangled 1	y
+12430	dt2_strangled_base_t1_2	Strangled	Strangled 2	y
+12431	dt2_strangled_base_t1_3	Strangled	Strangled 3	y
+12432	dt2_strangled_base_t1_4	Strangled	Strangled 4	y
+12433	dt2_strangled_base_t2_1	Strangled	Strangled 1	y
+12434	dt2_strangled_base_t2_2	Strangled	Strangled 2	y
+12435	dt2_strangled_base_t2_3	Strangled	Strangled 3	y
+12443	deadman_breach_godwars_armadyl	Kree'arra (Deadman)	Apocalypse	y
+12444	deadman_breach_godwars_bandos	General Graardor (Deadman)	Apocalypse	y
+12445	deadman_breach_godwars_saradomin	Commander Zilyana (Deadman)	Apocalypse	y
+12446	deadman_breach_godwars_zamorak	K'ril Tsutsaroth (Deadman)	Apocalypse	y
+12448	deadman_breach_ma2_zamorak	Porazdir (Deadman)	Apocalypse	y
+12449	deadman_breach_ma2_saradomin	Justiciar Zachariah (Deadman)	Apocalypse	y
+12450	deadman_breach_ma2_guthix	Derwen (Deadman)	Apocalypse	y
+12451	deadman_breach_superior_abyssal_demon	Greater abyssal demon (Deadman)	Apocalypse	y
+12453	deadman_breach_superior_pyrefiend	Flaming pyrelord (Deadman)	Apocalypse	y
+12454	deadman_breach_superior_cave_horror	Cave abomination (Deadman)	Apocalypse, Armageddon	y
+12455	deadman_breach_inferno_melee	Jal-ImKot (Deadman)	Apocalypse	y
+12456	deadman_breach_superior_infernal_mage	Malevolent Mage (Deadman)	Apocalypse	y
+12457	deadman_breach_superior_kourend_jelly	Vitreous warped Jelly (Deadman)	Apocalypse	y
+12459	deadman_breach_superior_dark_beast	Night beast (Deadman)	Apocalypse	y
+12464	superior_warped_terrorbird	Mutated Terrorbird		y
+12465	superior_warped_tortoise	Mutated Tortoise		y
+12538	league_superior_crawling_hand	Bloodthirsty hand		n
+12540	league_superior_banshee	Bloodthirsty banshee		y
+12542	league_superior_kourend_banshee	Bloodthirsty twisted banshee		y
+12561	league_superior_rockslug	Bloodthirst rockslug		y
+12562	league_superior_cockatrice	Bloodthirsty Cockathrice		y
+12563	league_superior_pyrefiend	Bloodthirsty pyrelord		y
+12564	league_superior_pyrelord	Bloodthirsty Infernal pyrelord		y
+12565	league_superior_basilisk	Bloodthirsty basilisk		y
+12566	league_superior_basilisk_knight	Bloodthirsty Basilisk Sentinel		y
+12567	league_superior_infernal_mage	Bloodthirsty Mage		y
+12568	league_superior_bloodveld	Bloodthirsty Bloodveld		y
+12569	league_superior_kourend_bloodveld	Bloodthirsty mutated Bloodveld		y
+12570	league_superior_jelly	Bloodthirsty Jelly		y
+12571	league_superior_kourend_jelly	Bloodthirsty Warped Jelly		y
+12575	league_superior_dustdevil	Bloodthirsty choke devil		y
+12576	league_superior_kurask	Bloodthirsty kurask		y
+12577	league_superior_smoke_devil	Bloodthirsty smoke devil		y
+12578	league_superior_gargoyle	Bloodthirsty gargoyle		y
+12579	league_superior_gargoyle_dead	Bloodthirsty gargoyle		y
+12580	league_superior_dark_beast	Bloodthirsty Night beast		y
+12581	league_superior_abyssal_demon	Bloodthirsty abyssal demon		y
+12583	league_superior_turoth	Bloodthirsty Turoth		y
+12584	league_superior_wyrm_dark	Bloodthirsty Shadow Wyrm	Idle	y
+12585	league_superior_wyrm_light	Bloodthirsty Shadow Wyrm	Attacking	y
+12586	league_superior_drake	Bloodthirsty Drake		y
+12588	league_superior_hydra	Bloodthirsty Hydra		y
+12596	rt_fire_queen	Branda the Fire Queen		y
+12810	colosseum_jaguar_warrior	Jaguar warrior		y
+12811	colosseum_standard_mager	Serpent shaman		y
+12812	colosseum_minotaur	Minotaur (Fortis Colosseum)		y
+12813	colosseum_minotaur_routefind	Minotaur (Fortis Colosseum)		y
+12814	colosseum_warbander_ranged_female	Fremennik warband archer		y
+12815	colosseum_warbander_mage_male	Fremennik warband seer		y
+12816	colosseum_warbander_melee_male	Fremennik warband berserker		y
+12817	colosseum_javelin_colossus	Javelin Colossus		y
+12818	colosseum_manticore	Manticore		y
+12819	colosseum_shockwave_colossus	Shockwave Colossus		y
+12821	colosseum_sol_p1	Sol Heredit		y
+13004	varlamore_buffalo	Buffalo		y
+13011	pmoon_boss_blood_moon_vis	Blood Moon		y
+13012	pmoon_boss_eclipse_moon_vis	Eclipse Moon	Regular	y
+13013	pmoon_boss_blue_moon_vis	Blue Moon		y
+13021	pmoon_boss_jaguar	Blood jaguar		y
+13029	grimy_lizard	Grimy Lizard		y
+13482	dark_squall_combat	Surok Magis		y
+13528	wgs_balance_elemental	Balance Elemental	Ranged	y
+13529	wgs_balance_elemental_dying	Balance Elemental	Melee	y
+13530	wgs_balance_elemental_cutscene	Balance Elemental	Magic	y
+13656	deadman_breach_vardorvis	Vardorvis (Deadman)	Armageddon	y
+13657	deadman_breach_cerberus	Cerberus (Deadman)	Apocalypse, Armageddon	y
+13659	deadman_breach_smoke_devil	Thermonuclear smoke devil (Deadman)	Armageddon	y
+13660	deadman_breach_jaguar_warrior	Jaguar warrior (Deadman)	Armageddon	y
+13668	araxxor	Araxxor	In combat	y
+13671	araxxor_minion_mirrorback	Mirrorback Araxyte		y
+13673	araxxor_minion_explode	Ruptura Araxyte		y
+13675	araxxor_minion_venom	Acidic Araxyte		y
+13685	amoxliatl	Amoxliatl	Post-quest	y
+13686	amoxliatl_quest	Amoxliatl	Quest	y
+13784	vmq3_tower_trial_4_boss	Prince Itzla Arkan		y
+13785	vmq3_tower_trial_4_boss_done	Prince Itzla Arkan		y
+13795	brutal_blue_dragon_tapoyauik	Brutal blue dragon	Ruins of Tapoyauik	y
+13814	mag_minotaur_cutscene	Minotaur (Meat and Greet)		y
+13815	mag_minotaur	Minotaur (Meat and Greet)		y
+13824	doti_adala_boss	Adala		y
+14009	huey_head	The Hueycoatl	Normal	y
+14010	huey_head_respawn_placeholder	The Hueycoatl	Normal	y
+14011	huey_head_invulnerable	The Hueycoatl	Shielded	y
+14012	huey_head_defeated	The Hueycoatl	Defeated	y
+14013	huey_head_enraged	The Hueycoatl	Normal	y
+14014	huey_tail	The Hueycoatl	Normal	y
+14015	huey_tail_broken	The Hueycoatl	Broken	y
+14017	huey_body_part	The Hueycoatl		y
+14031	superior_cave_crawler_ice	Chasm Crawler	Icy	y
+14125	coa_mastaba_golem	Golem guard		y
+14126	coa_scarab	Small scarab		y
+14132	coa_arrav_combat	Arrav		y
+14135	coa_armoured_zombie_arrav_1	Armoured zombie (The Curse of Arrav)	1	y
+14136	coa_armoured_zombie_arrav_2	Armoured zombie (The Curse of Arrav)	2	y
+14147	rt_ice_king	Eldric the Ice King		y
+14176	yama	Yama	Normal	y
+14180	yama_judge_of_yama	Judge of Yama		y
+14313	vmq4_metzli_boss	Metzli, Teokan of Ranul		y
+14318	vmq4_crypt_metzli_noops	Metzli, Teokan of Ranul		y
+14331	vmq4_crypt_ennius_boss	Ennius Tullus		y
+14332	vmq4_crypt_ennius_boss_noops	Ennius Tullus		y
+14430	crypt_of_tonali_grimy_lizard	Grimy Lizard		y
+14520	superior_custodian	Ancient Custodian		y
+14702	juvenile_custodian_stalker	Juvenile custodian stalker		y
+14703	mature_custodian_stalker	Mature custodian stalker		y
+14704	elder_custodian_stalker	Elder custodian stalker		y
+14706	soc_quest_juvenile	Strange creature (Shadows of Custodia)		y
+14708	dom_boss_shielded	Doom of Mokhaiotl	Delve 1	y
+14779	gemstone_crab	Gemstone Crab		y
+14860	gryphon_boss	Shellbane gryphon	Post-quest	y
+15010	tt_pearl_gryphon	Shellbane gryphon	Quest	y
+15163	sailing_charting_drink_crate_snake_gravy_effect_snakeling	Snakeling (Sea charting)		y
+15206	sailing_pygmy_kraken	Pygmy kraken		y
+15501	superior_chilled_jelly	Vitreous Chilled Jelly		y
+15502	superior_aquanite	Elder aquanite	Lure	y
+15503	superior_aquanite_nolure	Elder aquanite	No lure	y
+15504	superior_lava_strykewyrm	Magma strykewyrm		y
+15549	deadman_breach_muspah	Phantom Muspah (Deadman)	Annihilation	y
+15551	deadman_breach_warden_tumeken_range	Tumeken's Warden (Deadman)	Annihilation	y
+15552	deadman_breach_warden_tumeken_mage	Elidinis' Warden (Deadman)	Annihilation	y
+15553	deadman_breach_dscim_npc	I DSCIM YOU	Annihilation	y
+15554	deadman_breach_sol_heredit	Sol Heredit (Deadman)	Annihilation	y
+15555	deadman_breach_yama	Yama (Deadman)	Annihilation	y
+15556	deadman_breach_bloat	Pestilent Bloat (Deadman)	Annihilation	y
+15563	deadman_breach_khazard_minion	Zemouregal Summon	Khazard	y
+15612	league_6_cerberus	Cerberus (Echo)		y
+15628	cowboss_hardmode	Demonic Brutus	Brutus	y
+15629	cowboss_hardmode_ghost	Demonic Brutus	Ghost	y
+15742	maggot_king	Maggot King	Far	y
+15765	venator	Venator	1	y
+15766	venator_2	Venator	2	y
+15767	venator_3	Venator	3	y
+15768	venator_4	Venator	4	y
+15769	venator_5	Venator	5	y
+15770	superior_venator	Blood-starved venator		y
+16204	myq6_lowerniel_final_combat	Lowerniel Drakan		y
+16212	safalaan_wyrd	Wyrd		y
+16305	mad_angel	Mad Angel	Post-quest	y
+16307	mad_angel_anim	Mad Angel	Post-quest	y
+16309	mad_angel_quest	Mad Angel	Quest	y
+16311	mad_angel_anim_quest	Mad Angel	Quest	y
+16344	vampyre_snail	Vampyre Snail		y
+16579	pvptut_expert_boss_magic	Pete Kayer	Final Challenge	y
+16580	pvptut_expert_boss_melee_voidwaker	Pete Kayer	Final Challenge	y
+16581	pvptut_expert_boss_melee_halberd	Pete Kayer	Final Challenge	y
+16582	pvptut_expert_boss_ranged	Pete Kayer	Final Challenge	y
+16583	pvptut_expert_boss_tank	Pete Kayer	Final Challenge	y
+16584	pvptut_expert_boss_melee_mistake	Pete Kayer	Final Challenge	y
+16585	pvptut_expert_boss_ranged_mistake	Pete Kayer	Final Challenge	y
+16586	pvptut_expert_boss_magic_mistake	Pete Kayer	Final Challenge	y
+16588	pvptut_medium_boss_magic	Pete Kayer	Penultimate Challenge	y
+16589	pvptut_medium_boss_ranged	Pete Kayer	Penultimate Challenge	y
+16590	pvptut_medium_boss_melee	Pete Kayer	Penultimate Challenge	y
+16591	pvptut_medium_boss_melee_special	Pete Kayer	Penultimate Challenge	y
+16592	pvptut_medium_boss_more_magic_than_melee	Pete Kayer	Penultimate Challenge	y
+16593	pvptut_medium_boss_more_melee_than_magic	Pete Kayer	Penultimate Challenge	y
+16594	pvptut_medium_boss_more_ranged_than_melee	Pete Kayer	Penultimate Challenge	y
+16595	pvptut_medium_boss_more_melee_than_ranged	Pete Kayer	Penultimate Challenge	y
+16596	pvptut_medium_boss_more_ranged_than_magic	Pete Kayer	Penultimate Challenge	y
+16640	tfa_bork	Bork		y
+16641	tfa_smork	The Smorks		?
+16643	tfa_dagonhai_leader	Dagon'hai Elder		y
+16644	tfa_dagonhai_leader_unshielded	Dagon'hai Elder		y
+16645	tfa_dagonhai_minion_1	Dagon'hai Monk	Staff	y
+16646	tfa_dagonhai_minion_1_unshielded	Dagon'hai Monk	Staff	y
+16647	tfa_dagonhai_minion_2	Dagon'hai Monk	Book	y
+16648	tfa_dagonhai_minion_2_unshielded	Dagon'hai Monk	Book	y
+16652	tfa_ezekiel	Ezekiel		y
+16653	tfa_ezekiel_sword	Animated Sword	Guthixian	y
+16659	tfa_guardian	Archive Guardian	Flying	y
+16660	tfa_guardian_unshielded	Archive Guardian	Grounded	y
+16662	tfa_guardian_battery_active	Inert Guardian		y
+16665	tfa_jelly_boss	Dreadnoth the Jellied		?
+16673	tfa_ocellus_intro_met	Ocellus	Phase 1	y
+16674	tfa_ocellus_p1	Ocellus	Phase 1	y
+16675	tfa_ocellus_p2	Ocellus	Phase 2	y
+16676	tfa_ocellus_p2_sword_hitbox	Ocellus	Phase 2	y
+16677	tfa_ocellus_p3	Ocellus	Phase 3	y
+16684	tfa_xarth	Xarth		y
+16944	raeun	Ræun		y

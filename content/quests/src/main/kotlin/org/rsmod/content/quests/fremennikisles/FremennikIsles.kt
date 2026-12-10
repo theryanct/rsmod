@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAddOrDrop
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
@@ -18,6 +19,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.interfaces.bank.openBank
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -31,8 +33,10 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.fremenniktrials.fremennikName
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -62,6 +66,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val eventBus: EventBus,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(FremennikIsles::class.java, "the_fremennik_isles")
@@ -164,6 +169,7 @@ constructor(
             onOpNpcU(FrisNpcs.gjuki, bag) { with(tax) { bagOnKing(it.npc) } }
             onOpNpcU(FrisNpcs.thorkel, bag) { with(tax) { bagOnThorkel(it.npc) } }
         }
+        OpInterceptors.register(TaxBanker())
         onOpLoc1(FrisLocs.chest_closed) { searchChest() }
         onOpLoc1(FrisLocs.chest_open) { searchChest() }
     }
@@ -476,6 +482,25 @@ constructor(
 
     /* The jester costume chest */
 
+    /**
+     * Magnus Gram while you collect the King's taxes (Wiki "Magnus Gram"): his banker menu gains
+     * "I need to talk to you about tax." Claimed as an interceptor so the generic banker keeps his
+     * Talk-to otherwise; the bank option opens the bank, the others end the chat.
+     */
+    private inner class TaxBanker : OpInterceptors.NpcOp {
+        override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
+            op == InteractionOp.Op1 &&
+                (npc.type.id in FrisBankers.ids || npc.visType.id in FrisBankers.ids) &&
+                player.questState(FREMENNIK_ISLES) in FremennikIslesTax.WINDOWS until FremennikIslesTax.SPY_AGAIN
+
+        override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
+            var bank = false
+            val hooks = SimpleQuestHooks(options = mapOf("I'd like to access my bank account, please." to { bank = true }))
+            runQuestSection(npc, dialogue, "Magnus Gram", hooks)
+            if (bank) player.openBank(eventBus)
+        }
+    }
+
     private suspend fun ProtectedAccess.searchChest() {
         // The King's chest is his spymaster's: it is offered once he has given you the mission.
         if (state < SPY_MISSION) {
@@ -604,6 +629,12 @@ constructor(
 }
 
 // Every cache ref The Fremennik Isles uses (re-check after cache updates).
+
+internal object FrisBankers : NpcReferences() {
+    /** Magnus Gram, Jatizso's banker: the `frisd_banker` multinpc and its children (deadman_mode). */
+    val magnus = listOf(find("frisd_banker"), find("frisd_banker_normal"), find("frisd_banker_deadman"))
+    val ids: Set<Int> by lazy { magnus.map { it.id }.toSet() }
+}
 
 internal object FrisNpcs : NpcReferences() {
     val gjuki = find("fris_r_king")

@@ -11,4 +11,5 @@ dependencies {
     implementation(projects.content.quests)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.invPlugin)
 }

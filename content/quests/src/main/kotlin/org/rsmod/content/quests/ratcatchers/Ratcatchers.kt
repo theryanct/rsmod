@@ -13,10 +13,13 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.gertrudescat.GertrudeKittens
+import org.rsmod.content.quests.giantdwarf.GIANT_DWARF
+import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
@@ -48,7 +51,16 @@ class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList, private
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            register(npcTypes, RcNpcs.gertrude, RATCATCHERS, wants = { state < TASK_SET }) { talkGertrude(it) }
+            // Wiki requirements (B2-14): Icthlarin's Little Helper + The Giant Dwarf; until then
+            // Ratcatchers doesn't claim Gertrude and her other talk (Gertrude's Cat, kittens) runs.
+            register(
+                npcTypes,
+                RcNpcs.gertrude,
+                RATCATCHERS,
+                wants = { state < TASK_SET && (state > 0 || canStart()) },
+            ) {
+                talkGertrude(it)
+            }
             for (sister in RcNpcs.sisters) {
                 default(npcTypes, sister, RATCATCHERS, wants = { state in TOLD until COMPLETE }) { talkSisters(it) }
             }
@@ -67,6 +79,9 @@ class Ratcatchers @Inject constructor(private val npcTypes: NpcTypeList, private
     }
 
     /* Gertrude */
+
+    private fun ProtectedAccess.canStart(): Boolean =
+        player.isQuestComplete(ICTHLARINS_LITTLE_HELPER) && player.isQuestComplete(GIANT_DWARF)
 
     private suspend fun ProtectedAccess.talkGertrude(npc: Npc) {
         var kittens = false

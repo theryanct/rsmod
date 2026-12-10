@@ -21,6 +21,7 @@ import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Assertions
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.account.character.CharacterModule
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.db.Database
 import org.rsmod.api.db.DatabaseConnection
@@ -43,6 +44,7 @@ import org.rsmod.api.npc.hit.processor.StandardNpcHitProcessor
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.player.hit.processor.DamageOnlyPlayerHitProcessor
 import org.rsmod.api.player.hit.processor.InstantPlayerHitProcessor
 import org.rsmod.api.player.interact.LocInteractions
@@ -218,6 +220,7 @@ constructor(
     private val npcHitModifier: NpcHitModifier,
     private val regionRegistry: RegionRegistry,
     private val regionRepo: RegionRepository,
+    private val locTInteractions: LocTInteractions,
     /** The real save/load pipelines over a temp-file SQLite db; see [relog]. */
     public val characterDatabase: TestCharacterDatabase,
 ) {
@@ -322,14 +325,18 @@ constructor(
      * [newSlot]: log back in on another free slot, as a live relog or a server restart usually
      * does, so `player.uid` changes and per-player script state keyed by the old uid (or the old
      * [Player] object) is no longer found. Same slot (the default) keeps the uid.
+     *
+     * [beforeLogin] runs after the save and unregister, before the load: a server restart's
+     * "the world boots empty, then the player logs in" (despawn quest temp npcs there).
      */
-    public fun relog(player: Player = this.player, newSlot: Boolean = false): Player {
+    public fun relog(player: Player = this.player, newSlot: Boolean = false, beforeLogin: () -> Unit = {}): Player {
         val slot = player.slotId
         val uuid = player.uuid
         // PlayerLogoutProcessor: the logout handlers run first, then the account save is queued.
         eventBus.publish(SessionStateEvent.Logout(player))
         characterDatabase.save(player)
         unregisterPlayer(player)
+        beforeLogin()
         val loaded = characterDatabase.load()
         // InvMapInitScript does this on onPlayerInit for a real login: put the default invs the
         // save didn't have and cache `inv` / `worn` (registerPlayer skips it: invMap isn't empty).
@@ -457,6 +464,17 @@ constructor(
     public fun Player.opLoc5(loc: BoundLocInfo, controlKey: Boolean = false) {
         val message = OpLoc(loc.id, loc.x, loc.z, controlKey, op = 5, subop = 0)
         captureClient.queue(opLocHandler, message)
+    }
+
+    /**
+     * Uses the held obj in [invSlot] on [loc] (the inventory "Use" then a click on the loc), through
+     * the same [LocTInteractions] path the client's OpLocT takes: walk-to then the onOpLocU script.
+     * The test must load `org.rsmod.api.inv.LocUOpScript` (the inv bridge to onOpLocU scripts),
+     * or the op falls through to "Nothing interesting happens."
+     */
+    public fun Player.useOnLoc(loc: BoundLocInfo, invSlot: Int) {
+        val held = checkNotNull(inv[invSlot]) { "no obj in inv slot $invSlot to use on $loc" }
+        locTInteractions.interact(this, loc, locTypes[loc], objTypes[held], components.inv_items, invSlot)
     }
 
     public fun Player.opObj3(obj: Obj, controlKey: Boolean = false) {

@@ -63,9 +63,16 @@ constructor(private val shops: Shops, private val npcTypes: NpcTypeList) : Plugi
                 continue
             }
             // A Talk-to vendor goes through QuestTalk (as generic-shops does), so a quest can claim the
-            // conversation (Recipe for Disaster: Murphy); with no quest wanting it the shop opens.
+            // conversation (Recipe for Disaster: Murphy); with no quest wanting it the npc's own
+            // conversation (Murphy's Wiki dialogue) or the shop runs.
             if (op == 1 && ops.getOrNull(0).equals("Talk-to", ignoreCase = true)) {
-                with(QuestTalk) { default(npcTypes, npc) { open(shop) } }
+                with(QuestTalk) {
+                    if (shop.npc == "murphy") {
+                        default(npcTypes, npc) { talkMurphy(it) { open(shop) } }
+                    } else {
+                        default(npcTypes, npc) { open(shop) }
+                    }
+                }
                 bound++
                 continue
             }

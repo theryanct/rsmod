@@ -9,19 +9,19 @@ before
 before	<col=000080>Requirements:</col>
 req	Level 5 Construction
 req	Level 46 Magic
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Brimstail</col> in the cave found in the south-west corner of the Gnome Stronghold.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<col=000080>Inspect the singing bowl in the western portion of the cave.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
 line	
 line	<col=000080>To the north, attempt to unlock Oaknock's Machine.</col>
-step	4	-	Quick guide step 4
+step	4	2	Quick guide step 4
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -29,7 +29,7 @@ line
 line	<str>To the north, attempt to unlock Oaknock's Machine.</str>
 line	
 line	<col=000080>Talk to Brimstail.</col>
-step	5	-	Quick guide step 5
+step	5	5	Quick guide step 5
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -39,7 +39,7 @@ line
 line	<str>Talk to Brimstail.</str>
 line	
 line	<col=000080>Talk to <col=800000>Hazelmere</col>, located upstairs in his house (on the small island east of Yanille, fairy ring code CLS goes directly to his house, <col=800000>Nightmare Zone</col> <col=800000>minigame teleport</col> or Watchtower Teleport). There will be several cutscenes, the last being King Healthorg and the white Spirit Tree Argento. You'll know you're done when you get a <col=800000>Violet pentagon</col> in your backpack.</col>
-step	6	-	Quick guide step 6
+step	6	10	Quick guide step 6
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -51,7 +51,7 @@ line
 line	<str>Talk to Hazelmere, located upstairs in his house (on the small island east of Yanille, fairy ring code CLS goes directly to his house, Nightmare Zone minigame teleport or Watchtower Teleport). There will be several cutscenes, the last being King Healthorg and the white Spirit Tree Argento. You'll know you're done when you get a Violet pentagon in your backpack.</str>
 line	
 line	<col=000080>Return to Brimstail.</col>
-step	7	-	Quick guide step 7
+step	7	20	Quick guide step 7
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -65,7 +65,7 @@ line
 line	<str>Return to Brimstail.</str>
 line	
 line	<col=000080>Use your Mud Rune on the Pestle and Mortar to make Ground Mud Runes.</col>
-step	8	-	Quick guide step 8
+step	8	21	Quick guide step 8
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -81,7 +81,7 @@ line
 line	<str>Use your Mud Rune on the Pestle and Mortar to make Ground Mud Runes.</str>
 line	
 line	<col=000080>Add the Ground Mud Runes to the Bucket of Sap to make Magic glue.</col>
-step	9	-	Quick guide step 9
+step	9	22	Quick guide step 9
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -99,7 +99,7 @@ line
 line	<str>Add the Ground Mud Runes to the Bucket of Sap to make Magic glue.</str>
 line	
 line	<col=000080>Repair Oaknock's machine (click on the machine twice).</col>
-step	10	-	Quick guide step 10
+step	10	25	Quick guide step 10
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -119,7 +119,7 @@ line
 line	<str>Repair Oaknock's machine (click on the machine twice).</str>
 line	
 line	<col=000080>Talk to Brimstail.</col>
-step	11	-	Quick guide step 11
+step	11	27	Quick guide step 11
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -141,7 +141,7 @@ line
 line	<str>Talk to Brimstail.</str>
 line	
 line	<col=000080>Talk to Brimstail twice more to receive more discs.</col>
-step	12	-	Quick guide step 12
+step	12	27	Quick guide step 12
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -165,7 +165,7 @@ line
 line	<str>Talk to Brimstail twice more to receive more discs.</str>
 line	
 line	<col=000080>Optional: Drop the discs and talk to Brimstail to receive even more discs.</col>
-step	13	-	Quick guide step 13
+step	13	27	Quick guide step 13
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -191,7 +191,7 @@ line
 line	<str>Optional: Drop the discs and talk to Brimstail to receive even more discs.</str>
 line	
 line	<col=000080>Head back to the Oaknock's machine and unlock the machine.</col>
-step	14	-	Quick guide step 14
+step	14	27	Quick guide step 14
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -219,7 +219,7 @@ line
 line	<str>Head back to the Oaknock's machine and unlock the machine.</str>
 line	
 line	<col=000080>Unlock the front panel by inserting a disc with a value equal to the green number. (When done, click the green box next to the number.)</col>
-step	15	-	Quick guide step 15
+step	15	30	Quick guide step 15
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -249,7 +249,7 @@ line
 line	<str>Unlock the front panel by inserting a disc with a value equal to the green number. (When done, click the green box next to the number.)</str>
 line	
 line	<col=000080>Talk to Brimstail for more discs.</col>
-step	16	-	Quick guide step 16
+step	16	35	Quick guide step 16
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -281,7 +281,7 @@ line
 line	<str>Talk to Brimstail for more discs.</str>
 line	
 line	<col=000080>Complete the three puzzles inside the unlocked machine</col>
-step	17	-	Quick guide step 17
+step	17	36	Quick guide step 17
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -315,7 +315,7 @@ line
 line	<str>Complete the three puzzles inside the unlocked machine</str>
 line	
 line	<col=000080>Talk to Brimstail.</col>
-step	18	-	Quick guide step 18
+step	18	40	Quick guide step 18
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -351,7 +351,7 @@ line
 line	<str>Talk to Brimstail.</str>
 line	
 line	<col=000080>Talk to Brimstail again.</col>
-step	19	-	Quick guide step 19
+step	19	45	Quick guide step 19
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>
@@ -389,7 +389,7 @@ line
 line	<str>Talk to Brimstail again.</str>
 line	
 line	<col=000080>Kill all Evil Creatures: (wait for the whole death animation to end before running or teleporting away!). Their colour is now black.</col>
-step	20	-	Quick guide step 20
+step	20	50	Quick guide step 20
 line	<str>Talk to Brimstail in the cave found in the south-west corner of the Gnome Stronghold.</str>
 line	
 line	<str>Inspect the singing bowl in the western portion of the cave.</str>

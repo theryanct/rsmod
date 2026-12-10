@@ -1,0 +1,94 @@
+# Imp Catcher: the port of content/quests impcatcher/ImpCatcher.kt to a spec (no behaviour change).
+# Wiki: Wizard Mizgog wants his red, yellow, black and white beads back; all four are handed in
+# together (the transcript has no partial hand-in).
+
+schema_version = 1
+
+[quest]
+key = "imp_catcher"
+name = "Imp Catcher"
+wiki_page = "Imp_Catcher"
+varp = "imp"            # 0 not started, 1 started, 2 complete
+complete = 2
+quest_points = 1
+scroll_obj = "amulet_of_accuracy"
+dialogue = "imp_catcher"
+qh = "impcatcher"
+
+[requirements]
+quests = []
+skills = []
+
+[items]
+beads = ["red_bead", "yellow_bead", "black_bead", "white_bead"]
+
+# Where SpecPlayer gets each bead (Wiki "Imp Catcher": kill imps for them; imp drop table, each 5/128).
+# The imp spawn south of Draynor Manor (world-spawns npcs.toml, 3073,3250,0), nearest the tower.
+[item_sources]
+red_bead = "drop:imp@3073,3250,0"
+yellow_bead = "drop:imp@3073,3250,0"
+black_bead = "drop:imp@3073,3250,0"
+white_bead = "drop:imp@3073,3250,0"
+
+# Journal step 2 once all four beads are carried (the value stays 1 until they are handed in).
+[[journal]]
+when = ["state=1", "carries_all:beads"]
+step = 2
+
+# Without all four beads it is step 1 ("I need to collect some items by killing Imps"): both steps
+# are pinned to stage 1, so with no rule the journal showed step 2 at state 1 (SpecPlayer journal check 12-09).
+[[journal]]
+when = ["state=1"]
+step = 1
+
+[[talk]]
+npcs = ["wizard_mizgog_quest", "wizard_mizgog_post"]
+# Using a bead on him runs the same conversation (OSRS takes it either way).
+use_items = "beads"
+
+[[talk.rules]]
+when = ["state=0"]
+section = "Talking to Wizard Mizgog"
+# Accepting with all four beads already carried finishes on the spot (transcript branch).
+after = [{ if = ["state=1", "carries_all:beads"], do = ["take_all:beads", "section:Quest complete", "mes:The wizard hands you an amulet.", "complete"] }]
+
+[[talk.rules]]
+when = ["state=1", "carries_all:beads"]
+section = "Giving the beads to Wizard Mizgog"
+then = ["take_all:beads", "section:Quest complete", "mes:The wizard hands you an amulet.", "complete"]
+
+[[talk.rules]]
+when = ["state=1", "carries_any:beads"]
+section = "Speaking to Wizard Mizgog with some beads"
+
+[[talk.rules]]
+when = ["state=1"]
+section = "Speaking to Wizard Mizgog with no beads"
+
+[[talk.rules]]
+when = ["complete"]
+authored = { mood = "happy", text = "Thank you for finding my beads, friend!" }  # Authored (not Wiki).
+
+[talk.conditions]
+"If the player already has all four beads in their inventory:" = "carries_all:beads"
+"If the player does not have all four beads in their inventory:" = "!carries_all:beads"
+
+[talk.options]
+"Yes." = ["set_state:1"]
+
+# Grayzag's one transcript line ("Speaking to Wizard Grayzag"); the Wiki gives it unconditioned.
+[[talk]]
+npcs = ["wizard_grayzag"]
+
+[[talk.rules]]
+when = []
+section = "Speaking to Wizard Grayzag"
+
+[rewards]
+lines = ["875 Magic XP", "Amulet of accuracy"]
+xp = [{ stat = "magic", amount = 875 }]
+items = [{ obj = "amulet_of_accuracy", count = 1 }]
+
+[test]
+start = [3103, 3163, 2]
+npc_at = { wizard_mizgog_quest = [3103, 3163, 2] }

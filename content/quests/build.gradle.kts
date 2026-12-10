@@ -7,12 +7,15 @@ dependencies {
     implementation(libs.fastutil)
     implementation(libs.rsprot.api)
     implementation(projects.api.pluginCommons)
+    // Quest specs (content/quests/specs/*.toml, QUEST_SCHEMA.md) are parsed with Jackson TOML.
+    implementation(projects.api.parsers.toml)
     implementation(projects.api.registry)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.other.skillcapes)
     implementation(projects.content.generic.genericFood)
+    implementation(projects.content.generic.genericPoison)
     implementation(projects.content.skills.cooking)
     implementation(projects.content.other.pets)
     implementation(projects.content.skills.fletching)
@@ -27,6 +30,8 @@ dependencies {
     implementation(projects.content.skills.thieving)
     implementation(projects.content.travel.fairyRings)
     implementation(projects.content.travel.ships)
+    // Quest unlocks of jewellery destinations (JewelleryGates: Bone Voyage's Fossil Island).
+    implementation(projects.content.other.teleportJewellery)
     // Quest playthrough runner (src/integration/.../playthrough).
     integrationImplementation(libs.fastutil)
     integrationImplementation(libs.rsprot.api)
@@ -130,5 +135,13 @@ tasks.register("botDist") {
         }
         launcher.singleFile.copyTo(dir.resolve("junit-console.jar"), overwrite = true)
         dir.resolve("classpath.txt").writeText(entries.joinToString("\n") + "\n")
+    }
+}
+
+// The quest specs live beside the module (content/quests/specs) and ship as resources.
+tasks.named<ProcessResources>("processResources") {
+    from("specs") {
+        include("*.toml")
+        into("org/rsmod/content/quests/specs")
     }
 }

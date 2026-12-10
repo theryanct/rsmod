@@ -19,6 +19,7 @@ import org.rsmod.content.quests.bigchompy.BigChompy
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.rovingelves.RovingElves.Companion.ROVING_ELVES
 import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.firemaking.scripts.Firemaking
@@ -79,6 +80,7 @@ class WesternDiaryHardTest {
     fun GameTestState.`25 an elf archer killed with a crystal bow`() = task(WesternHardScript::class) {
         setLevel("ranged", 70)
         setLevel("agility", 50)
+        completeOtherQuest(ROVING_ELVES) // the crystal bow's equip requirement (Wiki)
         give("crystal_bow")
         wear("crystal_bow")
         npcKilled("mourning_guard_range", at = ELF)
@@ -203,6 +205,7 @@ class WesternDiaryHardTest {
     @Test
     fun GameTestState.`36 teleport to ape atoll`() = task(MagicUtilityScript::class) {
         setLevel("magic", 64)
+        setVarbit("hundred_ilm_quest", 50) // Ape Atoll Teleport needs RFD's Awowogei (unlock gates)
         give("lawrune", 2)
         give("firerune", 2)
         give("waterrune", 2)

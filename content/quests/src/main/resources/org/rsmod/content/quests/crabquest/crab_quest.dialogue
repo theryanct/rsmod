@@ -492,6 +492,7 @@
 2	line	Crab	I'm so glad you did! I am having so much fun! I should do this every year!
 2	line	Crab	Also, the crab playing coconut next to me is super cute! I'm so glad I came.
 2	action	end
+0	section	Talking to the main crab before finding the penguin
 1	line	Crab	While you were away, I heard of a commotion near the northernmost tree on the island. Could you please check it out?
 1	line	Player	I didn't notice anything, but I will go and check.
 1	action	end

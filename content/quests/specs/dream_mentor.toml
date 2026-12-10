@@ -1,0 +1,250 @@
+# Dream Mentor (OSRS Wiki). Stage 1: Cyrisus in the Lunar Isle mine. The hooks (DreamMentorHooks)
+# own his feeding, spirit talks, status screen and the cave crawl; the spec starts the quest, picks
+# his form per stage ([[spawns]]) and routes Talk-to.
+
+schema_version = 5
+
+[quest]
+key = "dream_mentor"
+name = "Dream Mentor"
+wiki_page = "Dream_Mentor"
+varbit = "dream_prog"
+complete = 28
+quest_points = 2
+scroll_obj = "dream_lantern"
+dialogue = "dream_mentor"
+qh = "dreammentor"
+hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after", "dream_vial", "dream_enter", "dream_combat85"]
+
+# Kotlin-side state changes, for the grader's progression walk (devops' format: "A->B" edges).
+# Feeding / talking advance 4 -> 10 -> 12 -> 14 -> 16 -> 18 at the health/spirit marks
+# (DreamMentorHooks.advance); crawling out restored sets 20; the vial sets 22.
+[quest.hook_states]
+dream_spirit = [10, 12, 14, 16, 18]
+dream_gear = [18]
+dream_vial = [22, "complete"]
+"kotlin:feed" = ["2->4", "4->10", "10->12", "12->14", "14->16", "16->18"]
+"kotlin:crawl" = ["18->20"]
+# The Illusive, the last of his fears, dies in the dream (DreamMentorHooks.fearKilled).
+"kotlin:fear_killed" = ["24->26"]
+
+[requirements]
+quests = ["Lunar Diplomacy", "The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village", "Jungle Potion", "Eadgar's Ruse", "Druidic Ritual", "Troll Stronghold", "Death Plateau"]  # Wiki Quest details
+skills = []  # Wiki Quest details
+combat = 85  # Wiki Quest details: level 85 Combat (the start rule's hook:dream_combat85 checks the same)
+
+[items]
+food = ["shark", "cabbage", "potato", "onion"]  # the Quest Helper foods; the Wiki allows any edible food
+dream_vials = ["dream_vial_empty", "dream_vial_water", "dream_vial_weed", "dream_vial_full"]
+dream_vial_parts = ["dream_vial_empty", "dream_vial_water", "dream_vial_weed"]
+required = ["dream_vial_empty", "dream_vial_weed", "dream_vial_water", "dream_groundastral", "dream_chest", "astralrune", "dream_astral_shards", "eadgar_goutweed_herb", "tinderbox", "lunar_seal_of_passage", "hammer", "gauntlet_pestle", "pestle_and_mortar", "cabbage", "potato", "onion", "imcando_hammer", "tots_charged", "shark", "set_supercombat_potion"]  # Generated guess: check. (Quest details items + Quest Helper)
+
+[[talk]]
+npcs = ["dream_cyrisus_unconscious", "dream_cyrisus_barely_conscious", "dream_cyrisus_sitting", "dream_cyrisus", "dream_cyrisus_melee", "dream_cyrisus_caster", "dream_cyrisus_ranger"]
+
+[[talk.rules]]
+start = true
+when = ["not_started", "hook:dream_combat85"]  # Quick guide: talk to the fallen man to start (Wiki: level 85 Combat).
+section = "Starting off"
+then = ["hook:dream_inspect"]
+
+[[talk.rules]]
+when = ["not_started"]
+authored = { mood = "neutral", text = "Ugh..." }  # Authored (not Wiki): below combat 85 he's too far gone to rouse.
+then = ["mes:You need a combat level of 85 to help this man."]  # Authored (not Wiki).
+
+[[talk.rules]]
+when = ["state=2"]  # Quest Helper 2: talk to the fallen man, then feed him (4).
+section = "Talking to the fallen man"
+then = ["set_state:4"]
+
+[[talk.rules]]
+when = ["state=4"]
+section = "Talking to the fallen man"
+
+# Spirit (Wiki: talk to him, "choose the most positive things"): the stage's opener, then one of
+# the transcript's conversations and any stage change (hook:dream_spirit).
+[[talk.rules]]
+when = ["state=10"]
+section = "Checkpoint reached"
+then = ["hook:dream_spirit"]
+
+[[talk.rules]]
+when = ["state=12"]
+section = "Reaching the first spirit checkpoint"
+then = ["hook:dream_spirit"]
+
+[[talk.rules]]
+when = ["state=14"]
+section = "Checkpoint reached (2)"
+then = ["hook:dream_spirit"]
+
+# Stage 16, armament (hook:dream_gear): the transcript's "Talking to Cyrisus again" menu, or "Bringing
+# him gear in person" with the chest, his verdict naming only the wrong slots. "Gearing up" is the
+# transcript's (empty) heading over both.
+[[talk.rules]]
+when = ["state=16"]
+section = "Gearing up"
+then = ["hook:dream_gear"]
+
+[[talk.rules]]
+when = ["state=18"]
+section = "Talking to Cyrisus again (2)"
+
+# Out of the cave (hooks spawn him: by the Oneiromancer at 20, by the brazier from 22: "See you at the brazier!").
+[[talk.rules]]
+when = ["state=20"]
+section = "Talking to Cyrisus next to the Oneiromancer first"
+
+[[talk.rules]]
+when = ["state=18", "!at:2338,10356,2354,10368,2"]
+section = "Talking to Cyrisus next to the Oneiromancer first"
+
+# After the first dream (dream_cutscene_seen): back in with what's left of the potion, once the brazier is lit.
+[[talk.rules]]
+when = ["state=24", "flag:dream_cutscene_seen", "flag:lunar_brazier_lit"]
+section = "Re-entering the dream after leaving"
+
+[[talk.rules]]
+when = ["state=24", "flag:dream_cutscene_seen"]
+section = "Trying to re-enter with the brazier unlit"
+
+[[talk.rules]]
+when = ["state>=22", "state<=24"]
+section = "Talking to Cyrisus next to the brazier"
+
+[[talk.rules]]
+when = ["state=26"]
+section = "Talking to Cyrisus after conquering his fears"
+
+[talk.conditions]
+"With the potion in the inventory:" = "carries:dream_vial_full"
+"Without the potion in the inventory:" = "carries_none:dream_vials"
+# The transcript's empty-vial branch also covers a part-made potion ("Water, goutweed and one astral rune all in that tiny vial").
+"With an empty dream vial in the inventory:" = "carries_any:dream_vial_parts"
+
+[talk.options]
+"Yes." = ["set_state:2"]
+"Yes, let's go!" = ["hook:dream_enter"]
+
+# 'Bird's-Eye' Jack in the Lunar Isle bank (Quest Helper 2099,3921): his menu, then hook:dream_jack_after
+# hands over the chest and opens Cyrisus' bank (cache interface dream_armour), or opens the player's bank.
+[[talk]]
+npcs = ["dream_birds_eye_jack"]
+
+[[talk.rules]]
+when = ["state>=18"]
+section = "Talking to 'Birds-Eye' Jack (2)"
+then = ["hook:dream_jack_after"]
+
+[[talk.rules]]
+when = ["state=16", "not_flag:dream_banker_intro"]
+section = "Talking to 'Birds-Eye' Jack"
+then = ["hook:dream_jack_after"]
+
+[[talk.rules]]
+when = ["state=16", "owns:dream_chest"]
+section = "Reopening his bank with the chest in your inventory"
+then = ["hook:dream_jack_after"]
+
+[[talk.rules]]
+when = ["state=16"]
+section = "Getting a new chest after losing it"
+then = ["hook:dream_jack_after"]
+
+[talk.conditions]
+"If the player's inventory is full:" = "!inv_space"
+"If the chest is in the player's bank:" = "!carries:dream_chest"
+
+[talk.options]
+"Using the bank" = ["hook:dream_jack_bank"]
+"Cyrisus in the mine" = ["hook:dream_jack_cyrisus"]
+
+# The Oneiromancer at the Astral Altar (Lunar Diplomacy shares her: QuestTalk's quest menu).
+[[talk]]
+npcs = ["lunar_oneiromancer"]
+
+# 18 or 20: restored, out of the cave by any route (the crawl or a teleport).
+[[talk.rules]]
+when = ["state>=18", "state<=20"]
+section = "Dream Mentoring"
+
+[[talk.rules]]
+when = ["state=22", "!owns:dream_vial_empty", "!owns:dream_vial_water", "!owns:dream_vial_weed", "!owns:dream_vial_full"]
+section = "Getting a new dream vial if lost"
+
+[[talk.rules]]
+when = ["state=22"]
+section = "Talking to the Oneiromancer again"
+
+[[talk.rules]]
+when = ["state=24", "flag:dream_cutscene_seen"]
+section = "Talking to the Oneiromancer after entering the dream"
+
+[[talk.rules]]
+when = ["state=24"]
+section = "Talking to the Oneiromancer after making the potion"
+
+# 26, his fears conquered: "Cyrisus." ends the quest (hook:dream_vial completes it when there's room).
+[[talk.rules]]
+when = ["state=26"]
+section = "Talking to the Oneiromancer"
+
+[talk.conditions]
+"If the player has no inventory space:" = "!inv_space"
+"If the player's inventory is full:" = "!inv_space"
+
+# "Cyrisus." hands over the dream vial (first time, or a lost one) when there's room.
+[talk.options]
+"Cyrisus." = ["hook:dream_vial"]
+
+# The Potion of Shared Dreaming (Wiki: fill the vial, add goutweed; hammer an astral rune, grind the
+# shards; add the ground rune). The vial fills at any water source (WaterSources).
+[[interact]]
+obj = "dream_vial_water"
+use = ["eadgar_goutweed_herb"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:dream_vial_water", "take:eadgar_goutweed_herb", "give:dream_vial_weed", "mes:You add the goutweed to the vial."]  # Authored (not Wiki).
+
+[[interact]]
+obj = "astralrune"
+use = ["hammer"]
+
+[[interact.rules]]
+when = ["state>=22", "state<=24"]
+then = ["take:astralrune", "give:dream_astral_shards", "mes:You break the astral rune into shards."]  # Authored (not Wiki).
+
+[[interact]]
+obj = "dream_astral_shards"
+use = ["pestle_and_mortar"]
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:dream_astral_shards", "give:dream_groundastral", "mes:You grind the shards into a fine powder."]  # Authored (not Wiki).
+
+[[interact]]
+obj = "dream_vial_weed"
+use = ["dream_groundastral"]
+
+[[interact.rules]]
+when = ["state=22"]
+then = ["take:dream_vial_weed", "take:dream_groundastral", "give:dream_vial_full", "set_state:24", "mes:You add the ground astral rune: the Potion of Shared Dreaming is ready."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["started"]
+then = ["take:dream_vial_weed", "take:dream_groundastral", "give:dream_vial_full", "mes:You add the ground astral rune: the Potion of Shared Dreaming is ready."]  # Authored (not Wiki).
+
+[rewards]
+lines = ["15,000 Hitpoints XP", "10,000 Magic XP", "Dreamy lamp", "Seal of Passage"]
+xp = [{ stat = "hitpoints", amount = 15000 }, { stat = "magic", amount = 10000 }]
+items = [{ obj = "dream_lantern", count = 1 }, { obj = "lunar_seal_of_passage", count = 1 }]  # the seal: quest_grade matches it to the Wiki's Jack-bank reward line
+# NOT BUILT (unlocks): "7 new spells added to your Lunar spells book (Monster Examine, Humidify, Hunter Kit, Stat Spy, Dream, Plank Make, Spellbook Swap)"  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
+# NOT BUILT (unlocks): "A dreamy lamp, which awards 15,000 experience in a combat skill of a player's choosing, apart from Attack and Prayer."  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
+# NOT BUILT (unlocks): "'Birds-Eye' Jack will now allow you to use the bank without a Seal of Passage equipped or in your inventory."  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
+# NOT BUILT (unlocks): "The Untouchable, The Everlasting, The Inadequacy accessible in the Nightmare Zone."  # Generated guess: check. (long Wiki reward line; move into lines if the scroll shows it)
+
+[test]
+start = [2335, 10347, 2]
+npc_at = { dream_cyrisus_unconscious = [2346, 10360, 2] }

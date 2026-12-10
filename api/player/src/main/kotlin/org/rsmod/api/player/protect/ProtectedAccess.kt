@@ -2781,7 +2781,10 @@ public class ProtectedAccess(
         eventBus: EventBus,
     ) {
         val inCombatMode = npc.mode == NpcMode.OpPlayer2 || npc.mode == NpcMode.ApPlayer2
-        if (!inCombatMode) {
+        // A follower (pet, quest companion) already faces its player: switching it to a face mode
+        // would end the follow when the chat closes (DttD's Zanik stood still after her first line).
+        val following = npc.mode == NpcMode.PlayerFollow
+        if (!inCombatMode && !following) {
             npc.playerFace(player, faceFar = faceFar)
         }
         player.facePathingEntitySquare(npc)

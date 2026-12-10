@@ -1,0 +1,278 @@
+# Generated from the OSRS Wiki page "Transcript:Roving Elves" by tools/quests/transcript_to_dialogue.py
+0	section	Roving Elves
+0	section	Talking to Islwyn or Eluned
+1	line	Player	Hello there.
+1	line	Islwyn	You, you're the human that killed Tyras. Arianwyn told us about you.
+1	line	Player	That's me. Could you take me to Arianwyn?
+1	line	Islwyn	Why should we? All you human do is take and destroy with no care for others. We don't need your help. You've done enough damage.
+1	line	Player	Well I admit that I've made a few mistakes, but my intentions were good, I swear.
+1	line	Islwyn	Maybe, but it's not a risk worth taking. It was the acts of humans that led my grandmother's death. You will bring similar ruin to us.
+1	line	Player	Your grandmother?
+1	line	Islwyn	Glarial, wife to King Baxtorian. At one time my grandparents ruled over a great elven kingdom. But your kind put an end to that.
+1	line	Player	Glarial? I know that name, I visited her tomb. I moved her remains to Baxtorian Falls, I thought that was where she would want to be.
+1	line	Islwyn	You... you moved her into the waterfall? That... that's the perfect place for her to be.
+1	line	Eluned	Maybe this human isn't as bad as you think Islwyn.
+1	line	Islwyn	Maybe...
+1	line	Islwyn	Very well human, we will take you to Arianwyn. But first, there is something you must do. If my grandmother has been moved, then her new tomb must be consecrated. Do this, and you will earn my trust.
+1	select	Start the Roving Elves quest?
+1	option	Yes.
+2	line	Player	Deal, what do I need to do?
+2	line	Islwyn	I don't know the consecration process myself. You should speak to Eluned. She is wise in the ways of the ritual.
+2	line	Player	Will do.
+2	action	end
+1	option	No.
+2	line	Player	I'd rather not.
+2	line	Islwyn	If you wish to see Arianwyn, this is the only way. Come find us if you change your mind.
+2	action	end
+0	section	Talking to Islwyn again
+1	line	Player	So what do you need to do?
+1	line	Islwyn	I don't know the consecration process myself. You should speak to Eluned. She is wise in the ways of the ritual.
+1	line	Player	Will do.
+1	action	end
+0	section	Talking to Ilfeen
+1	line	Player	Hello.
+1	line	Ilfeen	Hey, how's it going?
+1	line	Player	Not bad, I'm trying to help an elf named Islwyn consecrate his grandmother's resting place. Do you know of anything that could help me?
+1	line	Ilfeen	Sorry, I know nothing of the consecration process. Eluned will know though, she travels with Islwyn.
+1	line	Player	Alright, thanks.
+1	line	Ilfeen	No problem.
+1	cond	If The Eyes of Glouphrie has been completed:
+2	line	Player	Also, while I'm here, I have a question for you.
+2	line	Ilfeen	Well ask away.
+2	line	Player	Do you remember Oaknock? He was a gnome inventor.
+2	line	Ilfeen	Of course! How is the young gnome? I rather liked him he was rather loud, but he had a good soul, and was very interested in elven magic.
+2	line	Player	I think Oaknock died of old age some time ago. He must have visited you a few hundred years ago though...
+2	line	Ilfeen	I keep forgetting, a hundred years is a long time for you. He was very interested in illusion magic, and how to prevent it. I gave him some advice and a few bits of equipment to help him.
+2	line	Player	A seed?
+2	line	Ilfeen	Of course. It grew into an axe. I hope he found it useful.
+2	line	Player	I think he did! Thanks.
+2	box	Ilfeen smiles serenely.
+2	action	end
+1	action	end
+0	section	Consecrating the Tomb
+0	section	Talking to Eluned
+1	line	Player	Hey there, Islwyn said you might be able to help me. He told me you'd know how to consecrate ground for an elven burial. I need to consecrate Glarial's new resting place.
+1	line	Eluned	That I do. It is elvish tradition to plant a specially enchanted crystal seed at the graves of our ancestors. The seed will create guardians to protect the area.
+1	line	Eluned	Unfortunately, the crystal seed must be tuned to the person it's protecting, a new seed won't do. But you should be able to recover the seed from her old tomb.
+1	line	Eluned	I'm not very familiar with the lands to the east so I couldn't tell you where her old tomb is I'm afraid.
+1	line	Player	That's okay, I've been there before. It's just south east of Baxtorian Falls.
+1	line	Eluned	Excellent. Now, the tomb's guardians will be protecting the seed, you'll need to defeat one of them to get it. Once you have it, return to me and I will re-enchant it.
+1	line	Player	Okay, I'll be back as soon as I have it.
+1	action	end
+0	section	Talking to Eluned again
+1	line	Eluned	Hello, any luck finding the consecration seed?
+1	line	Player	No not yet.
+1	line	Eluned	You should be able to find it in her old resting place, I think you said it was south east of Baxtorian Falls. You'll need to defeat one of the old tomb's guardians to obtain it.
+1	line	Eluned	Bring it to me as soon as you find it, then I can re-enchant it.
+1	line	Player	Okay, I'll see what I can do.
+1	action	end
+0	section	Talking to Islwyn again
+1	line	Player	Hello again.
+1	line	Islwyn	Good day. Have you spoken to Eluned yet?
+1	line	Player	Yes, she told me to retrieve a crystal seed from Glarial's old tomb.
+1	line	Islwyn	Well I wish I could help but my kind have no place in the east any more.
+1	action	end
+0	section	Enchanting the Seed
+0	section	Talking to Islwyn with the crystal seed
+1	line	Player	Hello again.
+1	line	Islwyn	Good day. Have you spoken to Eluned yet?
+1	line	Player	Yes, she told me to retrieve a crystal seed from Glarial's old tomb. I have it right here.
+1	line	Islwyn	Good, you should go and show it to her.
+1	line	Player	Okay, will do.
+1	action	end
+0	section	Talking to Eluned
+0	section	With the crystal seed
+1	line	Player	Hello.
+1	line	Eluned	Hello, any luck finding the consecration seed?
+1	line	Player	Yes I have it here.
+1	box	You hand the crystal seed to Eluned.
+1	line	Eluned	
+1	line	Player	How odd. I can see her lips moving... But there's no sound.
+1	box	Eluned hands you an enchanted crystal seed.
+1	line	Eluned	Plant this seed in Glarial's new tomb, close to her remains. With it in place, she will rest in peace.
+1	line	Player	Okay, will do.
+1	action	end
+0	section	With the enchanted seed
+1	line	Player	Hello.
+1	line	Eluned	Hey, how's it going? Have you managed to reconsecrate Glarial's resting place?
+1	line	Player	No, not yet.
+1	line	Eluned	Well when you're ready, plant the seed in Glarial's new tomb, close to her remains. With it in place, she will rest in peace.
+1	line	Player	Okay, will do.
+1	action	end
+0	section	After losing the enchanted seed
+1	line	Player	Hello, I lost the crystal seed.
+1	line	Eluned	Not to worry, now I know the harmonic of Glarial's crystal, I can reproduce another one.
+1	line	Eluned	
+1	box	Eluned hands you another enchanted crystal seed.
+1	action	end
+0	section	Talking to Islwyn after enchanting the crystal seed
+1	line	Player	Hello there.
+1	line	Islwyn	Good day. I hear you managed to retrieve the crystal seed.
+1	line	Player	Indeed I did, all I need to do now is plant it in her new resting place.
+1	line	Islwyn	This is good to hear. It put me at ease to know she is in my grandfather's home. I will rest even easier once it has been consecrated.
+1	action	end
+0	section	Rest in Peace
+0	section	Planting the seed
+0	section	Trying to plant the seed without a spade
+1	box	You need a spade to be able to plant the seed.
+1	action	end
+0	section	Trying to plant the seed at an incorrect location
+1	box	This seed may only be planted close to Glarial's remains.
+1	action	end
+0	section	Planting the seed in the Chalice of Eternity cavern
+1	box	You dig a small hole with your spade.
+1	box	You drop the crystal seed in the hole.
+1	action	end
+0	section	Talking to Eluned
+1	line	Player	Hello.
+1	line	Eluned	Hey, how's it going? Have you managed to reconsecrate Glarial's resting place?
+1	line	Player	Yes, it's done.
+1	line	Eluned	Well done. You should let Islwyn know.
+1	action	end
+0	section	Talking to Islwyn
+1	line	Player	Hello Islwyn.
+1	line	Islwyn	You have returned! Is it done?
+1	line	Player	It is, your grandmother's resting place has been consecrated.
+1	line	Islwyn	Thank you, I admit I was wrong about you. You have showed care and compassion that I didn't think possible for a human. As promised, we will take you to Arianwyn. But first, a reward for you.
+1	box	Islwyn shows you a crystal bow and a crystal shield.
+1	line	Islwyn	We elves use equipment formed out of crystal itself, far superior to your human weapons. However, the crystal does degrade with use and will eventually revert to seed.
+1	line	Islwyn	Both the shield and bow I am carrying have been used, so are not at their full potential. They should still be quite useful though.
+1	line	Player	Fascinating. What do you mean by 'revert to seed'?
+1	line	Islwyn	All elven crystal starts as a seed. It can then be sung into various shapes through the power of the voice. Eventually, it reverts back to seed, ready for the next song.
+1	line	Islwyn	Keep an eye out for an elf named Ilfeen as you wander the forest. She can chant crystal seeds into new items for you.
+1	line	Player	I will, thanks.
+1	line	Islwyn	Anyway, I'm sure you will learn more about crystal seeds as you spend time with our kind. For now though, which one of these creations would you like?
+1	select	Select an Option
+1	option	Shields are for wimps! Give me the bow!
+2	line	Player	Shields are for wimps! Give me the bow!
+2	line	Islwyn	All right. If you ever need a replacement I can sell you another. Remember, the better the condition of crystal equipment, the more potential it has.
+2	cond	If the player doesn't have enough inventory space:
+3	box	Islwyn tries to give you a crystal bow but you don't have enough room for it.
+3	action	end
+2	action	continues
+1	option	I don't like running and hiding behind mushrooms. Shield please!
+2	line	Player	I don't like running and hiding behind mushrooms. Shield please!
+2	line	Islwyn	All right. If you ever need a replacement I can sell you another. Remember, the better the condition of crystal equipment, the more potential it has.
+2	cond	If the player doesn't have enough inventory space:
+3	box	Islwyn tries to give you a crystal shield but you don't have enough room for it.
+2	action	continues
+1	option	I need some time to decide.
+2	line	Player	I need some time to decide.
+2	line	Islwyn	Very well. Come find me when you are ready.
+2	action	end
+1	line	Islwyn	Now, let us know when you are ready to be taken to Arianwyn.
+1	select	Select an option
+1	option	I'm ready now.
+2	action	(Continues with Mourning's End Part I dialogue.)
+1	option	Okay, see you later.
+2	action	end
+0	section	Post quest
+0	section	Talking to Eluned
+1	line	Player	Hi there.
+1	line	Eluned	Hi, I hear you finished consecrating Glarial's tomb. Well done.
+1	line	Player	It was a worthy deed.
+1	line	Eluned	Indeed it was. Anyway, are you ready to be taken to Arianwyn?
+1	select	Select an option
+1	option	I'm ready.
+2	line	Player	I'm ready.
+2	cond	Without the requirements for Mourning's End Part I:
+2	cond	With the requirements for Mourning's End Part I:
+3	line	Eluned	Very well. Arianwyn will be in Lletya, I can take you there.
+3	select	Start the Mourning's End Part I quest?
+3	option	Yes.
+4	action	(Continues with Mourning's End Part I dialogue.)
+3	option	No.
+4	line	Player	Actually, I don't want to go yet.
+4	line	Eluned	Not a problem. Just let us know when you're ready.
+4	action	end
+1	option	Not yet.
+2	line	Player	Not yet.
+2	line	Eluned	Fair enough, just let us know when you are.
+2	action	end
+0	section	Talking to Islwyn
+1	line	Player	Hello again.
+1	line	Islwyn	Hello there. Are you ready to be taken to Arianwyn?
+1	option	I'm ready.
+2	line	Player	I'm ready.
+2	cond	Without the requirements for Mourning's End Part I:
+3	line	Islwyn	Sorry friend, but I don't actually think you are.
+3	box	You do not meet all of the requirements to start the Mourning's End Part I quest.
+3	action	end
+2	cond	With the requirements for Mourning's End Part I:
+3	line	Islwyn	Very well. Arianwyn will be in Lletya, Eluned can take you there.
+3	select	Start the Mourning's End Part I quest?
+3	option	Yes.
+4	action	(Continues with Mourning's End Part I dialogue.)
+3	option	No.
+4	line	Player	Actually, I don't want to go yet.
+4	line	Islwyn	Not a problem. Just let us know when you're ready.
+4	action	end
+1	option	Actually, I wanted to talk about crystal equipment.
+2	line	Player	Actually, I wanted to talk about crystal equipment.
+2	line	Islwyn	As you wish.
+2	option	I'd like to buy a bow.
+3	line	Player	I'd like to buy a bow.
+3	cond	If the player does not have enough coins:
+4	line	Islwyn	Well sorry, but you'll have to get 900,000 coins. Oh well... See you later.
+4	action	end
+3	cond	If the player has enough coins:
+4	cond	If the player doesn't have inventory space:
+5	line	Islwyn	Well sorry, but you don't have space to hold it.
+5	action	end
+4	line	Islwyn	They're 900,000 coins each for new ones.
+4	select	Select an option
+4	option	Here's 900,000 coins.
+5	box	Islwyn gives you a crystal bow.
+5	line	Islwyn	Good hunting.
+5	line	Player	Thanks, goodbye.
+5	action	end
+4	option	That's outrageously expensive.
+5	line	Player	Your prices are outrageously expensive! Do I look like a banker to you?
+5	line	Islwyn	Sorry but they are very expensive to make. But it's your decision.
+5	line	Player	But that's more expensive than a dwarf multicannon!
+5	line	Islwyn	Sloppy bearded mechanics wouldn't know decent craftsmanship if it bit them on the ankle! Besides, they are far too bulky.
+5	line	Player	Which - the dwarf or the cannon?
+5	line	Islwyn	Erm, are you trying to be funny?
+5	line	Player	Sadly sarcasm is lost on these elves. Oh well.
+5	action	end
+2	option	I'd like to buy a shield.
+3	line	Player	I'd like to buy a shield.
+3	cond	If the player does not have enough coins:
+4	line	Islwyn	Well sorry, but you'll have to get 750,000 coins. Oh well... See you later.
+4	action	end
+3	cond	If the player has enough coins:
+4	cond	If the player doesn't have inventory space:
+5	line	Islwyn	Well sorry, but you don't have space to hold it.
+5	action	end
+4	line	Islwyn	They're 750,000 coins each for new ones.
+4	select	Select an option
+4	option	Here's 750,000 coins.
+5	box	Islwyn gives you a crystal shield.
+5	line	Islwyn	Looking after yourself.
+5	line	Player	Thanks, goodbye.
+5	action	end
+4	option	That's outrageously expensive.
+5	line	Player	Your prices are outrageously expensive! Do I look like a banker to you?
+5	line	Islwyn	Sorry but they are very expensive to make. But it's your decision.
+5	line	Player	But that's more expensive than a dwarf multicannon!
+5	line	Islwyn	Sloppy bearded mechanics wouldn't know decent craftsmanship if it bit them on the ankle! Besides, they are far too bulky.
+5	line	Player	Which - the dwarf or the cannon?
+5	line	Islwyn	Erm, are you trying to be funny?
+5	line	Player	Sadly sarcasm is lost on these elves. Oh well.
+5	action	end
+2	option	What should I do with crystal seeds?
+3	line	Player	What should I do with crystal seeds?
+3	line	Islwyn	Ilfeen can chant them into new items for you. She'll be wandering the forest somewhere.
+3	line	Player	I'll keep an eye out for her, thanks.
+3	line	Islwyn	No problem. Let us know when you are ready to be taken to Arianwyn.
+3	action	end
+2	option	Actually, I don't want anything.
+3	line	Player	Actually, I don't want anything.
+3	line	Islwyn	Fair enough. Let us know when you are ready to be taken to Arianwyn.
+3	action	end
+0	section	Talking to Ilfeen for the first time after the quest
+1	line	Player	Hello.
+1	line	Ilfeen	Hey, you're the human that helped my friend Islwyn, aren't you? He told me that he'd given you some crystal equipment.
+1	line	Player	That's right, why?
+1	line	Ilfeen	When it reverts to seed, bring it to me and I'll chant it for you.
+1	action	(Continues in Transcript:Ilfeen.)

@@ -46,6 +46,10 @@ class FamilyCrestPlaythroughTest {
                 expectCarrying("caleb_crest")
                 expectState(FamilyCrest.TOLD_OF_AVAN)
                 // Quick guide 3: the Al Kharid gem trader points to Avan at the mine.
+                // Al Kharid's other traders haven't seen him (Wiki transcript).
+                talk("zeke", at = ZEKE, options = listOf("I'm in search of a man named Avan Fitzharmon."))
+                expectHeard("Can't say as I've seen him...")
+                expectState(FamilyCrest.TOLD_OF_AVAN)
                 talk("gem_trader", at = GEM_TRADER, options = listOf("I'm in search of a man named Avan Fitzharmon."))
                 expectState(FamilyCrest.GEM_TRADER)
                 talk("avan", at = AVAN, options = listOf("I'm looking for a man named Avan Fitzharmon"))
@@ -103,6 +107,7 @@ class FamilyCrestPlaythroughTest {
         val DIMINTHEIS = coords("0_51_53_17_12")
         val CALEB = coords("0_44_53_3_59")
         val GEM_TRADER = coords("0_51_50_23_12")
+        val ZEKE = coords("0_51_49_24_54")
         val AVAN = coords("0_51_51_33_16")
         val BOOT = coords("0_46_153_40_18")
         val JOHNATHON = coords("1_51_54_14_49")

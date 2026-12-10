@@ -20,6 +20,7 @@ import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.FaladorEasyScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.skills.agility.Agility
@@ -284,6 +285,7 @@ class FaladorDiaryEasyTest {
     @Test
     fun GameTestState.`10 blurite limbs on doric's anvil`() = task(Smithing::class) {
         completeOtherQuest(KNIGHTS_SWORD)
+        completeOtherQuest(DORICS_QUEST) // Doric's Quest unlocks his anvils (QuestGates).
         setLevel("smithing", 13)
         give("hammer")
         give("blurite_bar")

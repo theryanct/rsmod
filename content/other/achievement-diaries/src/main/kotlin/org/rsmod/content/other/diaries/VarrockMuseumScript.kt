@@ -20,6 +20,7 @@ import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.hazeelcult.HazeelCult.Companion.HAZEEL_CULT
 import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
@@ -43,7 +44,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   order: its lines, the flag, +5 kudos (Wiki Kudos "Quests that grant rewards") and, for Shield of
  *   Arrav, Merlin's Crystal and Making History, the Varrock Museum antique lamp (1,000 XP, skill 20+;
  *   XpLampScript). Nothing untold: the transcript's "no new quests" lines. No login retro-credit:
- *   players tell him, as in OSRS. Quests not built here (A Tail of Two Cats `vm_robert`, In Aid of
+ *   players tell him, as in OSRS. Quests not built here (In Aid of
  *   the Myreque `vm_salveknights` bit 1, Curse of the Empty Lord `vm_staff_of_armadyl` bit 1,
  *   Defender of Varrock `vm_dov`) get their entries when the quests exist.
  * - Curator Haig Halen: his Talk-to (whichever conversation runs) at 50+ kudos completes the diary
@@ -432,6 +433,30 @@ constructor(
                         "up. Display number 23, 4th Age, year 1100-1200.",
                 )
             },
+            Display(TOTC, MuseumVarBits.robert) { credit ->
+                chatPlayer(neutral, "You know Bob the Cat?")
+                chatNpc(neutral, "The little black cat that used to wander around sometimes? Sure, I remember him.")
+                chatPlayer(
+                    happy,
+                    "I found out a lot about his background...turns out he was once human and helped to " +
+                        "defeat a dragonkin once!",
+                )
+                chatNpc(confused, "Dragonkin?")
+                chatNpc(happy, "Tell me more!")
+                chatPlayer(
+                    neutral,
+                    "Well, you see, it started when Bob went missing...and involved a big sphinx in " +
+                        "Sophanem, the City of the Dead, and me taking care of Unferth...",
+                )
+                chatNpc(confused, "This is starting to sound familiar...")
+                chatPlayer(neutral, "It must...you know Reldo, the Varrock librarian - he knows all about Robert the Strong.")
+                credit()
+                chatNpc(
+                    shocked,
+                    "You mean that was Bob? Wow... I will get a display erected immediately about the " +
+                        "history of this brave warrior. Display number 20, 4th Age, year 1-100.",
+                )
+            },
             Display(MAKING_HISTORY, MuseumVarBits.lathas) { credit ->
                 chatPlayer(neutral, "I found out more about King Lathas's ancestors.")
                 chatNpc(neutral, "Oh? I'd be interested to hear this, we have a painting of him upstairs.")
@@ -579,6 +604,7 @@ internal object MuseumVarBits : VarBitReferences() {
     val runes = find("vm_runes")
     val observatory = find("vm_observatory")
     val excalibur = find("vm_excalibur")
+    val robert = find("vm_robert")
     val glider = find("vm_glider")
     val salveknights = find("vm_salveknights")
     val lathas = find("vm_lathas")
