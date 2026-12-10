@@ -476,6 +476,16 @@ sealed class PlaythroughStep {
             get() = "kill the spawned $npc" + if (credit) "" else " (no credit)"
     }
 
+    /**
+     * Hits the quest's live [npc] near [near] once for [damage] (0 = no hit) with the worn weapon,
+     * then asserts it is alive with [expectHp] hitpoints (a final-blow rule, a heal).
+     */
+    class HitSpawned(val npc: String, val near: CoordGrid, val radius: Int, val damage: Int, val expectHp: Int) :
+        PlaythroughStep() {
+        override val desc: String
+            get() = "hit the spawned $npc for $damage, expect $expectHp hp"
+    }
+
     /** Asserts whether a live [npc] stands within [radius] of [near]. */
     /** Stages [npc]'s real world spawn nearest [at] (only talked-to npcs are staged otherwise). */
     class WorldNpc(val npc: String, val at: CoordGrid) : PlaythroughStep() {
@@ -500,6 +510,10 @@ sealed class PlaythroughStep {
         val untilDesc: String,
         val maxTicks: Int,
         val until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
+        /** Fight the game's own live spawn near [at] (a quest-spawned npc), not a runner-staged one. */
+        val spawned: Boolean = false,
+        /** Once [until] holds, page the dialogue that opens (with these options); null = none expected. */
+        val then: List<String>? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "fight $npc until $untilDesc"
@@ -558,7 +572,12 @@ sealed class PlaythroughStep {
     }
 
     /** Takes worn [obj] off into the inventory. */
-    class Unequip(val obj: String) : PlaythroughStep() {
+    /** [options]/[expectDialogue]: a script that opens a dialogue on unequip (Darklight's reward). */
+    class Unequip(
+        val obj: String,
+        val options: List<String> = emptyList(),
+        val expectDialogue: Boolean = false,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "unequip $obj"
     }
@@ -1099,6 +1118,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes, options)
     }
 
+    /** One [damage] hit on the quest's live [npc] (0 = none), then its hitpoints must be [expectHp]. */
+    fun hitSpawned(npc: String, near: CoordGrid, damage: Int, expectHp: Int, radius: Int = 8) {
+        steps += PlaythroughStep.HitSpawned(npc, near, radius, damage, expectHp)
+    }
+
     /** Stages [npc]'s real world spawn nearest [at], for scripts that look for npcs nearby. */
     fun worldNpc(npc: String, at: CoordGrid) {
         steps += PlaythroughStep.WorldNpc(npc, at)
@@ -1112,9 +1136,36 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Idle(ticks)
     }
 
-    /** Fights [npc] for real (`combat = true`) until [until] (player, the npc fought) holds, within [maxTicks]. */
-    fun fightUntil(npc: String, untilDesc: String, at: CoordGrid? = null, maxTicks: Int = 500, until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean) {
-        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until)
+    /**
+     * Fights [npc] for real (`combat = true`) until [until] (player, the npc fought) holds, within
+     * [maxTicks]. [spawned]: fight the game's own live spawn within 12 tiles of [at] (a quest-spawned
+     * npc; [at] required). [then]: a dialogue opens once [until] holds (e.g. a finale on the kill):
+     * page it, choosing these options.
+     */
+    fun fightUntil(
+        npc: String,
+        untilDesc: String,
+        at: CoordGrid? = null,
+        maxTicks: Int = 500,
+        spawned: Boolean = false,
+        then: List<String>? = null,
+        until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
+    ) {
+        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until, spawned, then)
+    }
+
+    /**
+     * Fights [npc] for real until it dies (the kill goes through the real death path: drops,
+     * NpcKilledEvent, the quest's kill hook). [then]: page the dialogue the kill opens.
+     */
+    fun fightToDeath(
+        npc: String,
+        at: CoordGrid? = null,
+        maxTicks: Int = 500,
+        spawned: Boolean = false,
+        then: List<String>? = null,
+    ) {
+        steps += PlaythroughStep.Fight(npc, at, "it dies", maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then)
     }
 
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */
@@ -1131,8 +1182,8 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.IfButton(component, sub, op, obj, settle)
     }
 
-    fun unequip(obj: String) {
-        steps += PlaythroughStep.Unequip(obj)
+    fun unequip(obj: String, options: List<String> = emptyList(), expectDialogue: Boolean = false) {
+        steps += PlaythroughStep.Unequip(obj, options, expectDialogue)
     }
 
     /** See [PlaythroughStep.CastOnHeld]. */

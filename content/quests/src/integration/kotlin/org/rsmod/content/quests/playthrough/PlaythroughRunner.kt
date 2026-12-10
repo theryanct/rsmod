@@ -161,6 +161,12 @@ internal val UNLISTED_QUESTS: Set<String> = setOf("Spirit of Adventure")
 /** How far from `at` a scripted npcKilled looks for the quest's live spawn. */
 private const val KILL_LOOKUP = 12
 
+/** Ticks a killed npc's death sequence may take before it leaves the npc list (NpcKilledEvent). */
+private const val DEATH_WAIT_TICKS = 15
+
+/** Varps that regenerate on a timer: a relog may see them rise (never fall). */
+private val REGEN_VARPS = setOf("sa_energy")
+
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
@@ -559,6 +565,7 @@ class PlaythroughRunner(
                 is PlaythroughStep.Kill -> step.npc
                 is PlaythroughStep.KillForDrop -> "${step.npc}>${step.obj}"
                 is PlaythroughStep.KillSpawned -> step.npc
+                is PlaythroughStep.HitSpawned -> step.npc
                 is PlaythroughStep.NpcKilled -> step.npc
                 else -> ""
             }
@@ -1392,6 +1399,7 @@ class PlaythroughRunner(
             is PlaythroughStep.KillForDrop -> killForDrop(step)
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
+            is PlaythroughStep.HitSpawned -> hitSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
             is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
             is PlaythroughStep.Fight -> fight(step)
@@ -1644,6 +1652,9 @@ class PlaythroughRunner(
         val reset = ArrayList<String>()
         for ((varp, value) in before.permVarps) {
             val now = after.permVarps[varp] ?: 0
+            // A regenerating varp (spec energy: SpecialEnergyScript's +100 timer, restarted on
+            // login) may rise across the relog's tick; only a drop is a loss (world 12-09, ASoH).
+            if (now > value && varpName(varp) in REGEN_VARPS) continue
             if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
@@ -1736,19 +1747,38 @@ class PlaythroughRunner(
 
     /* Actions */
 
+    /** The npc [step] fights: the game's own live spawn near `at` ([PlaythroughStep.Fight.spawned]) or a staged one. */
+    private fun fightTarget(step: PlaythroughStep.Fight): Npc {
+        if (!step.spawned) return npcFor(step.npc, step.at, scripted = false)
+        val at = step.at ?: fail("'${step.desc}': spawned = true needs `at` (where the quest spawns it)")
+        val npc =
+            spawnedNear(step.npc, at, KILL_LOOKUP)
+                ?: fail("'${step.desc}': no live ${step.npc} within $KILL_LOOKUP tiles of $at (spawned = true fights the game's own spawn; did the quest spawn it?)")
+        approachNpc(npc)
+        return npc
+    }
+
     private fun fight(step: PlaythroughStep.Fight) {
         if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
-        var npc = npcFor(step.npc, step.at, scripted = false)
+        var npc = fightTarget(step)
         clickNpc(npc, "Attack")
         var clicks = 1
         for (t in 1..step.maxTicks) {
             tick()
             if (step.until(player, npc)) {
                 log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
+                val then = step.then ?: return
+                // A kill's dialogue opens off NpcKilledEvent, which fires when the death sequence
+                // ends (hp reaches 0 on the killing hit, ticks earlier): wait for the npc to go.
+                if (npc.hitpoints <= 0) {
+                    var waited = 0
+                    while (waited++ < DEATH_WAIT_TICKS && npc.isSlotAssigned && deps.npcList[npc.slotId] === npc) tick()
+                }
+                drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
                 return
             }
             if (player.interaction == null && !player.isDelayed) {
-                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = npcFor(step.npc, step.at, scripted = false)
+                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = fightTarget(step)
                 clickNpc(npc, "Attack")
                 clicks++
             }
@@ -2340,6 +2370,23 @@ class PlaythroughRunner(
             .minByOrNull { abs(it.coords.x - near.x) + abs(it.coords.z - near.z) }
     }
 
+    private fun hitSpawned(step: PlaythroughStep.HitSpawned) {
+        val npc =
+            spawnedNear(step.npc, step.near, step.radius)
+                ?: fail("no live ${step.npc} within ${step.radius} of ${step.near} (the quest spawns it)")
+        closeIdleModal()
+        if (step.damage > 0) {
+            requireAttackOp(npc)
+            npc.heroPoints(player, step.damage)
+            with(scope) { npc.queueHit(player, 1, HitType.Typeless, step.damage) }
+            repeat(HIT_TICKS) { tick() }
+        }
+        if (deps.npcList[npc.slotId] !== npc) fail("${describe(npc)} died from a ${step.damage} hit")
+        if (npc.hitpoints != step.expectHp) {
+            fail("${describe(npc)} has ${npc.hitpoints} hp after a ${step.damage} hit, expected ${step.expectHp}")
+        }
+    }
+
     private fun killSpawned(step: PlaythroughStep.KillSpawned) {
         val npc =
             spawnedNear(step.npc, step.near, step.radius)
@@ -2481,6 +2528,9 @@ class PlaythroughRunner(
         launch { wornUnequip(slot) }
         tick()
         if (player.inv.count(type) == 0) fail("${step.obj} did not come off; ${invSummary()}")
+        if (step.expectDialogue || step.options.isNotEmpty()) {
+            drive(step.options, step.expectDialogue) { "unequip ${step.obj}" }
+        }
     }
 
     /* Dialogue driver */
@@ -3965,6 +4015,8 @@ class PlaythroughRunner(
         /** The empty npc model OSRS uses for invisible stand-ins (tools/quest-check/npc_placeholder_models.py). */
         val PLACEHOLDER_MODELS = setOf(25362)
         const val KILL_TICKS = 50
+        /** Ticks for one queued hit to land (delay 1) and its modifiers to run. */
+        const val HIT_TICKS = 3
         const val DROP_SETTLE_TICKS = 2
         const val PAUSE_TICKS = 3
         const val TEST_OBSERVER = 1L

@@ -43,3 +43,10 @@ castlewars_barricade_zamorak  # Castle Wars: set up from a barricade item during
 slice_zanik_follower  # Another Slice of H.A.M.: Zanik following you (Followers.start)
 slice_sergeant_mossfists  # Another Slice of H.A.M.: in the H.A.M. base (TempSpawns.spawn)
 slice_sergeant_slimetoes  # Another Slice of H.A.M.: in the H.A.M. base (TempSpawns.spawn)
+agrith_denath  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_eric  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_golem_throneroom  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_jennifer  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_matthew  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_patrick  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_tanya  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state

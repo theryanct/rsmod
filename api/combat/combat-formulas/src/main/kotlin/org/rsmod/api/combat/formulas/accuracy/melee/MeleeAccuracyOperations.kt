@@ -58,6 +58,16 @@ public object MeleeAccuracyOperations {
                 }
         }
 
+        // Darklight: +60% accuracy against demons; 70% demonbane vulnerability makes it +42%.
+        if (MeleeAttr.Darklight in meleeAttributes && NpcAttr.Demon in npcAttributes) {
+            modified =
+                if (NpcAttr.DemonbaneResistance in npcAttributes) {
+                    scale(modified, multiplier = 142, divisor = 100)
+                } else {
+                    scale(modified, multiplier = 160, divisor = 100)
+                }
+        }
+
         if (MeleeAttr.BurningClaws in meleeAttributes && NpcAttr.Demon in npcAttributes) {
             modified =
                 if (NpcAttr.DemonbaneResistance in npcAttributes) {

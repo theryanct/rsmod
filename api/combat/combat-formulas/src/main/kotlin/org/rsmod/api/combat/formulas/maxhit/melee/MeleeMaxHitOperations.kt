@@ -91,7 +91,8 @@ public object MeleeMaxHitOperations {
             modified = scale(modified, multiplier = 3, divisor = 2)
         }
 
-        if (MeleeAttr.Silverlight in meleeAttributes && NpcAttr.Demon in npcAttributes) {
+        val demonbaneSword = MeleeAttr.Silverlight in meleeAttributes || MeleeAttr.Darklight in meleeAttributes
+        if (demonbaneSword && NpcAttr.Demon in npcAttributes) {
             modified =
                 if (NpcAttr.DemonbaneResistance in npcAttributes) {
                     scale(modified, multiplier = 71, divisor = 50)

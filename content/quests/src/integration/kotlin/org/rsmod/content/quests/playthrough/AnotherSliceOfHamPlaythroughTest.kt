@@ -237,13 +237,8 @@ class AnotherSliceOfHamPlaythroughTest {
                         eventBus.publish(AncientMaceSpecialEvent(p, sigmund, 0))
                         check(sigmund.visType.internalName == "slice_sigmund_noprayer") { "Sigmund still shows ${sigmund.visType.internalName}" }
                     }
-                    // Real hits get through now: fight him down to a third of his hitpoints.
-                    fightUntil("slice_sigmund_showdown", "Sigmund is below a third of his hitpoints", at = SIGMUND, maxTicks = 500) { _, npc ->
-                        npc.hitpoints * 3 < npc.baseHitpointsLvl
-                    }
-                    // The last blow: killSpawned drives the finale dialogue his death opens (fightUntil
-                    // does not drive dialogue).
-                    killSpawned("slice_sigmund_showdown", near = SIGMUND)
+                    // Real hits get through now: fight him to the last blow; his death opens the finale.
+                    fightToDeath("slice_sigmund_showdown", at = SIGMUND, maxTicks = 500, spawned = true, then = emptyList())
                     expectHeard("Bah! You win again")
                     expectHeard("Untie me before the train comes!")
                     expectState(AnotherSliceOfHam.SIGMUND)

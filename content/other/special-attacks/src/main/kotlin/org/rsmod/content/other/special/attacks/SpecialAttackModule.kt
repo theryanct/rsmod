@@ -3,6 +3,7 @@ package org.rsmod.content.other.special.attacks
 import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.content.other.special.attacks.boost.StatBoostSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.AncientMaceSpecialAttack
+import org.rsmod.content.other.special.attacks.melee.DarklightSpecialAttack
 import org.rsmod.content.other.special.attacks.melee.DragonLongswordSpecialAttack
 import org.rsmod.content.other.special.attacks.melee.GodswordSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.VoidwakerSpecialAttack
@@ -18,5 +19,6 @@ class SpecialAttackModule : PluginModule() {
         addSetBinding<SpecialAttackMap>(GodswordSpecialAttacks::class.java)
         addSetBinding<SpecialAttackMap>(AncientMaceSpecialAttack::class.java)
         addSetBinding<SpecialAttackMap>(DorgeshuunSpecialAttacks::class.java)
+        addSetBinding<SpecialAttackMap>(DarklightSpecialAttack::class.java)
     }
 }

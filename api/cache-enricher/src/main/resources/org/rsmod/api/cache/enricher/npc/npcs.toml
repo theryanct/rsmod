@@ -4483,6 +4483,9 @@ examine = 'He looks enthusiastic.'
 [[config]]
 npc = 'agrith_naar'
 examine = 'A summoned demon.'
+death_anim = 4677
+attack_anim = 4629
+defend_anim = 4676
 
 [[config]]
 npc = 'agrith_sandy'
