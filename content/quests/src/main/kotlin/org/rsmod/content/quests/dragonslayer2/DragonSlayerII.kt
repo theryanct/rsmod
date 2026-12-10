@@ -584,6 +584,7 @@ constructor(
                 if (state == DOORS) setState(LOOK_AROUND_DOORS)
             }
             LOOK_AROUND_DOORS -> runQuestSection(npc, dialogue, "Talking to Dallas again (4)", speakers = speakers)
+            KEY_FORGED -> runQuestSection(npc, dialogue, "Talking to Dallas (2)", speakers = speakers)
             ALL_PIECES -> {
                 // Bob waits with Dallas now ("So while you were gone, Bob popped up!").
                 runQuestSection(npc, dialogue, "Before forging the key", speakers = speakers + ("Bob" to Ds2DreamNpcs.bob_child))
@@ -717,6 +718,12 @@ constructor(
         public const val FORGE: Int = 130
         /** The dragon key remade at the Ancient Cavern's forge (Quest Helper goOpenDoorWithKey). */
         public const val KEY_FORGED: Int = 135
+        /** The dragon key in the Ancient Doors: into the vault (Quest Helper openDoorWithoutKey). */
+        public const val DOORS_OPEN: Int = 140
+        /** Out of the vault with Bob; Dallas lost (Quest Helper goTalkToBobAfterRelease). */
+        public const val BOB_ESCAPED: Int = 150
+        /** Bob and Jardric gone for help: see King Roald (Quest Helper talkToRoald). */
+        public const val SEE_ROALD: Int = 155
 
         /** The pieces found (each piece's own varbit at its "has the piece" value, as in Quest Helper). */
         internal fun piecesFound(player: Player): Int =

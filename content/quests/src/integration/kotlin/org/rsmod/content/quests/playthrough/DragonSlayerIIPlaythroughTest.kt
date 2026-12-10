@@ -15,6 +15,7 @@ import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Maze
+import org.rsmod.content.quests.dragonslayer2.Ds2Vault
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
@@ -498,11 +499,11 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
-    /** The forge: the mithril door with the ancient key, Fire Wave on the 3 heads, the anvil (ds2 130 -> 135). */
+    /** The forge (ds2 130 -> 135), then the Ultimate Weapon: the Ancient Doors, the vault scene, Bob and Jardric (-> 155). */
     @Test
     fun GameTestState.`dragon slayer ii forging the key`() =
         runPlaythrough(
-            playthrough(DRAGON_SLAYER_II, *FORGE_SCRIPTS) {
+            playthrough(DRAGON_SLAYER_II, *VAULT_SCRIPTS) {
                 requirements()
                 setVarbit("ds2", DragonSlayerII.FORGE)
                 setLevel("magic", 99)
@@ -537,6 +538,25 @@ class DragonSlayerIIPlaythroughTest {
                 expectCarrying("dragonkin_key")
                 expectNotCarrying("dragonkin_key_karam")
                 expectState(DragonSlayerII.KEY_FORGED)
+
+                // The Ultimate Weapon: back to Lithkren's Ancient Doors (the boat and stairs are chapter 3's).
+                standAt(DALLAS_DOORS.translate(1, 0), teleport = true)
+                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
+                expectHeard("Well no point waiting around. Let's get these doors open.")
+                locOp("ds2_lithkren_dungeon_vault_door", "Unlock", near = ANCIENT_DOORS, radius = 3)
+                expectState(DragonSlayerII.DOORS_OPEN)
+                expectNotCarrying("dragonkin_key")
+                locOp("ds2_lithkren_dungeon_vault_door", "Enter", near = ANCIENT_DOORS, radius = 3)
+                expectNear(Ds2Vault.VAULT_ENTRY, radius = 1)
+                talk("dallas_jones_vault", at = DALLAS_VAULT)
+                expectHeard("Humanity is a disease. You have just unleashed the cure.")
+                expectHeard("We'd better go!")
+                expectState(DragonSlayerII.BOB_ESCAPED)
+                expectNear(Ds2Vault.ESCAPED_TO, radius = 1)
+                talk("death_growncat_black_child", at = Ds2Vault.BOB_OUTSIDE, scripted = true)
+                expectHeard("King Roald commands one of the largest armies in the world. He's probably a good starting point.")
+                expectHeard("Bob and Jardric depart.")
+                expectState(DragonSlayerII.SEE_ROALD)
             }
         )
 
@@ -594,6 +614,9 @@ class DragonSlayerIIPlaythroughTest {
         val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
         val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)
         val FORGE_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class)
+        val VAULT_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class, Ds2Vault::class)
+        val ANCIENT_DOORS = CoordGrid(3550, 10425, 0) // Quest Helper
+        val DALLAS_VAULT = CoordGrid(1566, 5099, 0) // Quest Helper
         val CAVERN_DOOR = CoordGrid(1759, 5343, 1) // map
         val FORGE_STEPS = CoordGrid(1744, 5323, 0) // map
         val FORGE_ANVIL = CoordGrid(1748, 5288, 1) // Quest Helper
