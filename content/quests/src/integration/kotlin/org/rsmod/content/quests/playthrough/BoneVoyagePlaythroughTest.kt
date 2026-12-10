@@ -156,6 +156,18 @@ class BoneVoyagePlaythroughTest {
         )
 
     /** Wiki (Digsite pendant): its Fossil Island teleport is locked until Bone Voyage is done. */
+    /** The barge crew: Talk-to is on their visible forms (the multinpc bases have no ops). */
+    @Test
+    fun GameTestState.`bone voyage barge crew john and david talk`() =
+        runPlaythrough(
+            playthrough(BONE_VOYAGE, BoneVoyage::class) {
+                talk("fossilquest_john", at = JOHN)
+                expectHeard("the lead navigator should be able to answer any questions")
+                talk("fossilquest_david", at = DAVID)
+                expectHeard("You should talk to the lead navigator.")
+            }
+        )
+
     @Test
     fun GameTestState.`digsite pendant fossil island teleport needs bone voyage`() =
         runPlaythrough(
@@ -189,6 +201,8 @@ class BoneVoyagePlaythroughTest {
         val GUARD = CoordGrid(3362, 3446, 0)
         val BARGE_GUARD = CoordGrid(3362, 3452, 1)
         val LEAD = CoordGrid(3365, 3453, 1)
+        val JOHN = CoordGrid(3358, 3452, 1) // quests npcs.toml
+        val DAVID = CoordGrid(3357, 3454, 1) // quests npcs.toml
         val JUNIOR = CoordGrid(3360, 3453, 1)
         /** World spawn: Jack Seagull in the Rusty Anchor. */
         val JACK = coords("0_47_50_41_56")
