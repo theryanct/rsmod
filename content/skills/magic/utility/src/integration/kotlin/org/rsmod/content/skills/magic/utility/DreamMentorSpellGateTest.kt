@@ -56,7 +56,7 @@ class DreamMentorSpellGateTest {
         // The capture client clears each tick: look for the refusal on every tick of the cast.
         val refused = cast(humidify, watchFor = "You need to complete Dream Mentor to cast this spell.")
         assertEquals(1, player.inv.count(bucket)) { "Humidify filled a bucket before Dream Mentor" }
-        assertTrue(refused) { "Humidify's refusal line not sent before Dream Mentor" }
+        assertTrue(refused) { "Humidify's refusal line not sent before Dream Mentor; messages by tick: $castTrail" }
         VarPlayerIntMapSetter.set(player, DreamMentorGateVarBits.dream_prog, DreamMentorSpellGate.COMPLETE)
         cast(humidify)
         assertEquals(0, player.inv.count(bucket)) { "Humidify still refused after Dream Mentor" }
@@ -84,13 +84,23 @@ class DreamMentorSpellGateTest {
         advance(ticks = 2)
     }
 
-    /** Casts, advancing 6 ticks; true when [watchFor] was sent on any of them. */
+    /** Every message seen during the last [cast], by tick (0 = right after the click, before any tick). */
+    private val castTrail = ArrayList<String>()
+
+    /**
+     * Casts, advancing 6 ticks; true when [watchFor] was sent. The click's handler can run (and
+     * send) synchronously on publish, and the capture client clears at each tick's start, so the
+     * client is read after the publish and after every tick.
+     */
     private fun GameTestScope.cast(humidify: ComponentType, watchFor: String? = null): Boolean {
+        castTrail.clear()
         eventBus.publish(IfOverlayButton(player, humidify, -1, null, IfButtonOp.Op1))
         var seen = false
-        repeat(6) {
-            advance(ticks = 1)
-            if (watchFor != null && client.mapOf(MessageGame::message).contains(watchFor)) seen = true
+        for (t in 0..6) {
+            if (t > 0) advance(ticks = 1)
+            val messages = client.mapOf(MessageGame::message)
+            if (messages.isNotEmpty()) castTrail += "t$t $messages"
+            if (watchFor != null && watchFor in messages) seen = true
         }
         return seen
     }
