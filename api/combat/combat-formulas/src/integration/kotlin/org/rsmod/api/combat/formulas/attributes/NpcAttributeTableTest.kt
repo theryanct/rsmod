@@ -64,9 +64,13 @@ class NpcAttributeTableTest {
             fun max(target: String): Int =
                 it.maxHit.getMaxHit(player, Npc(npc(target)), MeleeAttackType.Slash, MeleeAttackStyle.Aggressive, 1.0)
 
-            // Silverlight (objs.silverlight: the dyed form) x Demon = max * 80 / 50.
+            // Silverlight (dyed + plain) and Darklight x Demon = max * 80 / 50 (Wiki: +60%).
             player.righthand = obj("agrith_silverlight_dyed")
             assertEquals(max("man") * 80 / 50, max("lesser_demon"), "Silverlight vs a lesser demon")
+            player.righthand = obj("silverlight")
+            assertEquals(max("man") * 80 / 50, max("lesser_demon"), "plain Silverlight vs a lesser demon")
+            player.righthand = obj("darklight")
+            assertEquals(max("man") * 80 / 50, max("lesser_demon"), "Darklight vs a lesser demon")
 
             // Leaf-bladed battleaxe x Leafy = max * 47 / 40; the sword has no bonus (Wiki).
             player.righthand = obj("leafbladed_battleaxe")

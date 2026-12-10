@@ -34,6 +34,11 @@ class Playthrough(
     val strictStart: CoordGrid? = null,
     /** Strict mode: quest-only areas a walk may teleport into / out of ([PlaythroughBuilder.strictTeleportArea]). */
     val strictTeleports: List<StrictTeleportArea> = emptyList(),
+    /**
+     * Opt-in real combat ([PlaythroughBuilder.combat]): PvN/NvP combat, retaliation, weapon styles and
+     * the special-attack modules ([CombatScripts]), so a playthrough fights and uses real specs.
+     */
+    val combat: Boolean = false,
 )
 
 /**
@@ -63,7 +68,7 @@ fun playthrough(
     val builder = PlaythroughBuilder().apply(block)
     return Playthrough(
         quest, scripts.toList(), builder.steps.toList(), builder.loginRelocations.toList(), builder.strictStart,
-        builder.strictTeleports.toList(),
+        builder.strictTeleports.toList(), builder.combat,
     )
 }
 
@@ -158,6 +163,11 @@ sealed class PlaythroughStep {
          * check and spawn it at [at] (or next to the player) as before.
          */
         val scripted: Boolean = false,
+        /**
+         * Fallback labels, used only when a menu opens with no [options] left: the first one the
+         * menu offers is picked (SpecPlayer walks a section's menus out with these).
+         */
+        val walkOut: List<String> = emptyList(),
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $npc${closeAt.suffix()}"
@@ -466,6 +476,16 @@ sealed class PlaythroughStep {
             get() = "kill the spawned $npc" + if (credit) "" else " (no credit)"
     }
 
+    /**
+     * Hits the quest's live [npc] near [near] once for [damage] (0 = no hit) with the worn weapon,
+     * then asserts it is alive with [expectHp] hitpoints (a final-blow rule, a heal).
+     */
+    class HitSpawned(val npc: String, val near: CoordGrid, val radius: Int, val damage: Int, val expectHp: Int) :
+        PlaythroughStep() {
+        override val desc: String
+            get() = "hit the spawned $npc for $damage, expect $expectHp hp"
+    }
+
     /** Asserts whether a live [npc] stands within [radius] of [near]. */
     /** Stages [npc]'s real world spawn nearest [at] (only talked-to npcs are staged otherwise). */
     class WorldNpc(val npc: String, val at: CoordGrid) : PlaythroughStep() {
@@ -480,6 +500,25 @@ sealed class PlaythroughStep {
     }
 
     /** Advances [ticks] game ticks with the player left alone. */
+    /**
+     * A real fight (needs `combat = true`): Attack on [npc], then ticks until [until] holds, the
+     * player clicking Attack again whenever the interaction drops (as a player would).
+     */
+    class Fight(
+        val npc: String,
+        val at: CoordGrid?,
+        val untilDesc: String,
+        val maxTicks: Int,
+        val until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
+        /** Fight the game's own live spawn near [at] (a quest-spawned npc), not a runner-staged one. */
+        val spawned: Boolean = false,
+        /** Once [until] holds, page the dialogue that opens (with these options); null = none expected. */
+        val then: List<String>? = null,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "fight $npc until $untilDesc"
+    }
+
     class Idle(val ticks: Int) : PlaythroughStep() {
         override val desc: String
             get() = "idle $ticks ticks"
@@ -499,6 +538,18 @@ sealed class PlaythroughStep {
      * [sub] is a dynamic child's slot (-1: the component itself), [op] the op slot (1-10).
      */
     /** [obj]: the clicked slot's obj, as the client sends it (shop slots check it). */
+    /** A drag on [component] from sub [fromSub] to [toSub] (IfButtonD: DS2's fossil map swaps). */
+    class IfButtonD(
+        val component: String,
+        val fromSub: Int,
+        val toSub: Int,
+        val fromObj: String? = null,
+        val toObj: String? = null,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "drag $component $fromSub -> $toSub"
+    }
+
     class IfButton(
         val component: String,
         val sub: Int = -1,
@@ -521,7 +572,12 @@ sealed class PlaythroughStep {
     }
 
     /** Takes worn [obj] off into the inventory. */
-    class Unequip(val obj: String) : PlaythroughStep() {
+    /** [options]/[expectDialogue]: a script that opens a dialogue on unequip (Darklight's reward). */
+    class Unequip(
+        val obj: String,
+        val options: List<String> = emptyList(),
+        val expectDialogue: Boolean = false,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "unequip $obj"
     }
@@ -750,6 +806,9 @@ class PlaythroughBuilder {
     /** Strict mode: the start tile (see [Playthrough.strictStart]). */
     var strictStart: CoordGrid? = null
 
+    /** Real combat for this playthrough (see [Playthrough.combat]); `combat = true` in the block. */
+    var combat: Boolean = false
+
     internal val strictTeleports = mutableListOf<StrictTeleportArea>()
 
     /**
@@ -800,11 +859,12 @@ class PlaythroughBuilder {
         resumeFromState: Int? = null,
         from: CoordGrid? = null,
         scripted: Boolean = false,
+        walkOut: List<String> = emptyList(),
     ) {
         steps +=
             PlaythroughStep.NpcOp(
                 npc, "Talk-to", at, options, true, closeAt, resume, resumeNpc, resumeFromState,
-                from = from, scripted = scripted,
+                from = from, scripted = scripted, walkOut = walkOut,
             )
     }
 
@@ -1058,6 +1118,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.KillSpawned(npc, near, radius, credit, mes, options)
     }
 
+    /** One [damage] hit on the quest's live [npc] (0 = none), then its hitpoints must be [expectHp]. */
+    fun hitSpawned(npc: String, near: CoordGrid, damage: Int, expectHp: Int, radius: Int = 8) {
+        steps += PlaythroughStep.HitSpawned(npc, near, radius, damage, expectHp)
+    }
+
     /** Stages [npc]'s real world spawn nearest [at], for scripts that look for npcs nearby. */
     fun worldNpc(npc: String, at: CoordGrid) {
         steps += PlaythroughStep.WorldNpc(npc, at)
@@ -1071,17 +1136,54 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Idle(ticks)
     }
 
+    /**
+     * Fights [npc] for real (`combat = true`) until [until] (player, the npc fought) holds, within
+     * [maxTicks]. [spawned]: fight the game's own live spawn within 12 tiles of [at] (a quest-spawned
+     * npc; [at] required). [then]: a dialogue opens once [until] holds (e.g. a finale on the kill):
+     * page it, choosing these options.
+     */
+    fun fightUntil(
+        npc: String,
+        untilDesc: String,
+        at: CoordGrid? = null,
+        maxTicks: Int = 500,
+        spawned: Boolean = false,
+        then: List<String>? = null,
+        until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
+    ) {
+        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until, spawned, then)
+    }
+
+    /**
+     * Fights [npc] for real until it dies (the kill goes through the real death path: drops,
+     * NpcKilledEvent, the quest's kill hook). [then]: page the dialogue the kill opens.
+     */
+    fun fightToDeath(
+        npc: String,
+        at: CoordGrid? = null,
+        maxTicks: Int = 500,
+        spawned: Boolean = false,
+        then: List<String>? = null,
+    ) {
+        steps += PlaythroughStep.Fight(npc, at, "it dies", maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then)
+    }
+
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */
     fun npcKilled(npc: String, at: CoordGrid? = null, scripted: Boolean = false) {
         steps += PlaythroughStep.NpcKilled(npc, at, scripted)
+    }
+
+    /** Drags [fromSub] onto [toSub] of [component] through the real IfButtonDHandler, then settles. */
+    fun ifButtonD(component: String, fromSub: Int, toSub: Int, fromObj: String? = null, toObj: String? = null) {
+        steps += PlaythroughStep.IfButtonD(component, fromSub, toSub, fromObj, toObj)
     }
 
     fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null, settle: Boolean = true) {
         steps += PlaythroughStep.IfButton(component, sub, op, obj, settle)
     }
 
-    fun unequip(obj: String) {
-        steps += PlaythroughStep.Unequip(obj)
+    fun unequip(obj: String, options: List<String> = emptyList(), expectDialogue: Boolean = false) {
+        steps += PlaythroughStep.Unequip(obj, options, expectDialogue)
     }
 
     /** See [PlaythroughStep.CastOnHeld]. */

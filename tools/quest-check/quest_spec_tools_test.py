@@ -150,6 +150,11 @@ class Landmines(Tmp):
         self.assertIn("item_source", self.rules(self.lint(lunar.replace('"make:tinderbox>bullseye_lantern_unlit_lunar_quest"', '"make:tinderbox"'))))
         bad_tile = lunar.replace("quest_lunar_cannon_symbol_multi = [2227, 3785, 3]", "quest_lunar_cannon_symbol_multi = [2227, 3785]")
         self.assertIn("expr_shape", self.rules(self.lint(bad_tile)))
+        # v5 ext 5: make:<loc>><obj> needs the loc's giving [[interact]] and its [test].loc_at tile.
+        no_tile = lunar.replace(", air_altar = [2843, 4833, 0]", "")
+        self.assertIn("item_source", self.rules(self.lint(no_tile)))
+        wrong_obj = lunar.replace('"make:air_altar>dramen_staff"', '"make:air_altar>dramen_staff_fire"')
+        self.assertIn("item_source", self.rules(self.lint(wrong_obj)))
 
     def test_specplayer_pins(self):
         base = open(IMP, encoding="utf-8").read()
