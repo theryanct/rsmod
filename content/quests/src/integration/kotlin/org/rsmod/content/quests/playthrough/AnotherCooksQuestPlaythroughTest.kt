@@ -55,7 +55,8 @@ class AnotherCooksQuestPlaythroughTest {
                 locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2, expectDialogue = true)
                 expectVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 expectNear(RecipeForDisaster.FROM_KITCHEN, radius = 3)
-                talk("hundred_aris", at = ARIS, options = listOf("Nothing thanks."))
+                // Six options: "Nothing thanks." is on the menu's second page.
+                talk("hundred_aris", at = ARIS, options = listOf("More...", "Nothing thanks."))
                 // A chapter B/C member: its transcript's Inspect, no progress yet.
                 locOp("hundred_monkey_base", "Inspect", near = AWOWOGEI, radius = 1, expectDialogue = true)
                 expectVarbit("hundred_ilm_quest", 0)
