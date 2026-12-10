@@ -55,7 +55,7 @@ public object QuestAudit {
         walker.walk { frames ->
             frames
                 .map { it.declaringClass.name }
-                .filter { !it.startsWith(FRAMEWORK) && !it.startsWith("kotlin.") }
+                .filter { !it.startsWith(FRAMEWORK) && !it.startsWith("kotlin.") && !it.startsWith(PLUGIN_SCRIPTS) }
                 .findFirst()
                 .orElse("?")
         }
@@ -120,4 +120,8 @@ public object QuestAudit {
     }
 
     private const val FRAMEWORK = "org.rsmod.content.quests.framework."
+
+    /** PluginScript.kt inline helpers (their own frames hide the script that called them). */
+
+    private const val PLUGIN_SCRIPTS = "org.rsmod.plugin.scripts."
 }
