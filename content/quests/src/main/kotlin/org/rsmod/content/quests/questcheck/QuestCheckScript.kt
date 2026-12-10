@@ -129,6 +129,11 @@ constructor(
             val kind = miss.kind.name.lowercase()
             val name = miss.name ?: miss.id.toString()
             val subject = "$kind $name"
+            val carriers = carriers(miss)
+            val hasOps = miss.ops.split('|').any { it != "-" }
+            val bound = { id: Int ->
+                binds.any { it.kind == miss.kind && it.id == id && it.use.endsWith(" ${miss.label}", ignoreCase = true) }
+            }
             val sibling =
                 binds.firstOrNull {
                     it.site == miss.site && it.kind == miss.kind && it.use.endsWith(" ${miss.label}", ignoreCase = true)
@@ -136,39 +141,50 @@ constructor(
             val listed = "$kind\t$name\t${miss.label.lowercase()}" in allow
             val owner =
                 questOwners.firstOrNull { miss.site.startsWith(it.first + ".") }?.second ?: opLabelOwner(miss.site)
-            if (sibling != null || listed) {
+            val unbound = carriers.filter { !bound(it.first) }
+            val why =
+                when {
+                    listed -> "oplabel_allow.tsv"
+                    // A form carries the op: harmless only once every such form is bound itself.
+                    carriers.isNotEmpty() ->
+                        if (unbound.isEmpty()) "every form carrying it is bound (${carriers.joinToString { it.second }})" else null
+                    // No form has the label: nothing to click, unless this type's own ops were the target.
+                    !hasOps -> "no form has the op (not clickable)"
+                    sibling != null -> "form loop: bound on ${sibling.name} (${sibling.use})"
+                    else -> null
+                }
+            if (why != null) {
                 allowed++
-                val why = if (sibling != null) "sibling bind ${sibling.name} (${sibling.use})" else "oplabel_allow.tsv"
                 logger.info { "oplabel-miss: ALLOWED $owner ${miss.site} $subject '${miss.label}' ($why)" }
                 findings += Finding("-", owner, "8-oplabel", "INFO", subject, "no '${miss.label}' op; allowed: $why", miss.site)
                 continue
             }
             unallowed++
-            val carriers = carriers(miss)
             val detail =
                 "no '${miss.label}' op (ops ${miss.ops}); " +
-                    (if (carriers.isEmpty()) "no form carries it" else "carried by ${carriers.joinToString()}")
+                    if (carriers.isEmpty()) "no form carries it (wrong type or label?)"
+                    else "carried by unbound ${unbound.joinToString { it.second }}: bind those"
             logger.info { "oplabel-miss: ERROR $owner ${miss.site} $subject $detail" }
             findings += Finding("-", owner, "8-oplabel", "ERROR", subject, detail, miss.site)
         }
         logger.info { "oplabel-miss: $unallowed unallowed, $allowed allowed" }
     }
 
-    /** The multinpc / multiloc forms of [miss]'s type whose op list has its label. */
-    private fun carriers(miss: QuestAudit.Miss): List<String> {
+    /** The multinpc / multiloc forms of [miss]'s type whose op list has its label (id, name). */
+    private fun carriers(miss: QuestAudit.Miss): List<Pair<Int, String>> {
         fun has(ops: Array<String?>) = ops.any { it.equals(miss.label, ignoreCase = true) }
         return when (miss.kind) {
             QuestAudit.Kind.Npc -> {
                 val base = npcTypes[miss.id] ?: return emptyList()
                 val ids = base.multiNpc.map { it.toInt() and 0xFFFF } + base.multiNpcDefault
                 ids.filter { it > 0 && it != 0xFFFF }.distinct().mapNotNull { npcTypes[it] }
-                    .filter { has(it.op) }.map { it.internalName ?: it.id.toString() }
+                    .filter { has(it.op) }.map { it.id to (it.internalName ?: it.id.toString()) }
             }
             QuestAudit.Kind.Loc -> {
                 val base = locTypes[miss.id] ?: return emptyList()
                 val ids = base.multiLoc.map { it.toInt() and 0xFFFF } + base.multiLocDefault
                 ids.filter { it > 0 && it != 0xFFFF }.distinct().mapNotNull { locTypes[it] }
-                    .filter { has(it.op) }.map { it.internalName ?: it.id.toString() }
+                    .filter { has(it.op) }.map { it.id to (it.internalName ?: it.id.toString()) }
             }
             QuestAudit.Kind.Obj -> emptyList()
         }

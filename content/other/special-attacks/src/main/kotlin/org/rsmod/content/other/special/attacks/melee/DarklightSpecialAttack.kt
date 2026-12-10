@@ -3,6 +3,7 @@ package org.rsmod.content.other.special.attacks.melee
 import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.config.constants
+import org.rsmod.api.config.npc.NpcAttributeTable
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -67,12 +68,11 @@ class DarklightSpecialAttack : SpecialAttackMap {
         /** 5% of [base] + 1, or 10% + 1 against a demon (rounded down before the +1). */
         fun drainAmount(base: Int, demon: Boolean): Int = base * (if (demon) 10 else 5) / 100 + 1
 
-        /**
-         * The npc's `demon` param (NpcAttr.Demon). No npc type sets it yet (rsmod backlog), so the
-         * demon rate and the demonbane bonus wait on that data.
-         */
+        /** Demonic per the npc's `demon` param or the Wiki attribute table (NpcAttributeTable). */
         fun isDemon(target: PathingEntity): Boolean =
-            target is Npc && target.visType.param(params.demon) != 0
+            target is Npc &&
+                (target.visType.param(params.demon) != 0 ||
+                    NpcAttributeTable.has(target.visType.internalName, NpcAttributeTable.DEMON))
 
         /** One successful Weaken: Attack, Strength and Defence down by [drainAmount] of each base. */
         fun drain(target: PathingEntity, demon: Boolean = isDemon(target)) {
