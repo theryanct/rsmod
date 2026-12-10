@@ -50,15 +50,16 @@ class RfdPiratePetePlaythroughTest {
                 expectState(RfdPirate.COOK_TOLD)
 
                 standAt(MURPHY_SIDE, teleport = true)
-                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster."))
+                // Murphy's one-option "Talk about Recipe for Disaster." select is auto-taken (no menu shown).
+                talk("murphy", at = MURPHY)
                 expectState(RfdPirate.MURPHY_TOLD)
                 // Bought or blown elsewhere: not this quest's content.
                 give("fishbowl_empty")
-                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster.", "Not just yet."))
+                talk("murphy", at = MURPHY, options = listOf("Not just yet."))
                 expectState(RfdPirate.GEARED)
                 wear("hundred_pirate_diving_helmet")
                 wear("hundred_pirate_diving_backpack")
-                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster.", "Yes, Let's go diving."))
+                talk("murphy", at = MURPHY, options = listOf("Yes, Let's go diving."))
                 expectState(RfdPirate.DIVED)
                 expectNear(RfdPirate.SEABED_ARRIVAL, radius = 2)
 
