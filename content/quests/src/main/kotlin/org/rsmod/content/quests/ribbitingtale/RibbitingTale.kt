@@ -16,6 +16,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -402,6 +403,7 @@ constructor(
                     ),
                 scrollObj = { FrogObjs.plushy },
                 listRow = "quest_ribbitingtale",
+                completionVars = listOf(CompletionVar({ FrogVarBits.patch_unlocked }, 1)),
             )
     }
 }
