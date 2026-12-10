@@ -1,13 +1,8 @@
 # Quest ground items missing from the world spawns (OSRS Wiki positions).
 
-# Sea Slug: damp sticks by the platform ladder, broken glass in Bailey's room.
-[[spawn]]
-obj = 'damp_sticks'
-coords = '1_43_51_31_20'
-
-[[spawn]]
-obj = 'broken_glass'
-coords = '1_43_51_14_12'
+# Sea Slug: the damp sticks (2784,3289,0 by the ladder) and the broken glass (2766,3277,0 on the
+# floor of Bailey's hut) are world spawns at the Wiki/QH tiles; the copies here sat upstairs and on
+# the hut roof (spawn sweep 12-09).
 
 # Nature Spirit: Filliman's washing bowl and the mirror beneath it, on his bench.
 [[spawn]]
