@@ -3397,7 +3397,7 @@ coords = '0_24_76_12_17'
 
 [[spawn]]
 npc = 'ds2_dragon_head_north'
-coords = '0_24_76_19_22'
+coords = '0_24_76_19_20'
 
 [[spawn]]
 npc = 'ds2_dragon_head_east'
