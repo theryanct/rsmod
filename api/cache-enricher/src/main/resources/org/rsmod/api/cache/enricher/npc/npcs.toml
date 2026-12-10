@@ -49506,14 +49506,23 @@ examine = 'A completely well-adjusted farmer.'
 [[config]]
 npc = 'frog_quest_gary_unnamed_noop'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_gary_unnamed'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_gary_named'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_gary_cutscene'
@@ -49522,6 +49531,9 @@ examine = 'A rather large frog.'
 [[config]]
 npc = 'frog_quest_dave_unnamed_noop'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_dave_unnamed'
@@ -49530,6 +49542,9 @@ examine = 'A rather large frog.'
 [[config]]
 npc = 'frog_quest_dave_named'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_dave_cutscene'
@@ -49538,14 +49553,23 @@ examine = 'A rather large frog.'
 [[config]]
 npc = 'frog_quest_sue_unnamed_noop'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_sue_unnamed'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_sue_named'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_sue_cutscene'
@@ -49554,6 +49578,9 @@ examine = 'A rather large frog.'
 [[config]]
 npc = 'frog_quest_jane_unnamed_noop'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_jane_unnamed'
@@ -49562,6 +49589,9 @@ examine = 'A rather large frog.'
 [[config]]
 npc = 'frog_quest_jane_named'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_jane_cutscene'
@@ -49570,6 +49600,9 @@ examine = 'A rather large frog.'
 [[config]]
 npc = 'frog_quest_cuthbert_unnamed_noop'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_cuthbert_unnamed'
@@ -49578,6 +49611,9 @@ examine = 'A rather large frog.'
 [[config]]
 npc = 'frog_quest_cuthbert_named'
 examine = 'A rather large frog.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frog_quest_cuthbert_cutscene'
@@ -49586,6 +49622,9 @@ examine = 'A rather large frog.'
 [[config]]
 npc = 'frog_quest_cuthbert_combat'
 examine = 'Seems he could swim after all.'
+attack_anim = 1793
+defend_anim = 1794
+death_anim = 1795
 
 [[config]]
 npc = 'frogquest_capybara'

@@ -196,36 +196,40 @@ constructor(
     }
 
     private fun ScriptContext.bindItems(patch: Patch, base: LocType) {
-        if (patch.kind == Kind.Flower) onOpLocU(base, ScarecrowObjs.scarecrow) { placeScarecrow(patch) }
-        onOpLocU(base, FarmingObjs.rake) { rake(it.loc, patch, opIndex(it.type, "rake")) }
-        onOpLocU(base, FarmingObjs.spade) { clear(patch) }
-        onOpLocU(base, FarmingObjs.compost) { compost(patch, supercompost = false) }
-        onOpLocU(base, FarmingObjs.supercompost) { compost(patch, supercompost = true) }
-        onOpLocT(base, FertileSoilComps.spell) { fertileSoil(patch) }
-        onOpLocU(base, SeedlingObjs.empty_pot) { fillPot(patch) }
+        if (patch.kind == Kind.Flower) onOpLocU(base, ScarecrowObjs.scarecrow) { if (vetoed(patch)) return@onOpLocU; placeScarecrow(patch) }
+        onOpLocU(base, FarmingObjs.rake) { if (vetoed(patch)) return@onOpLocU; rake(it.loc, patch, opIndex(it.type, "rake")) }
+        onOpLocU(base, FarmingObjs.spade) { if (vetoed(patch)) return@onOpLocU; clear(patch) }
+        onOpLocU(base, FarmingObjs.compost) { if (vetoed(patch)) return@onOpLocU; compost(patch, supercompost = false) }
+        onOpLocU(base, FarmingObjs.supercompost) { if (vetoed(patch)) return@onOpLocU; compost(patch, supercompost = true) }
+        onOpLocT(base, FertileSoilComps.spell) { if (vetoed(patch)) return@onOpLocT; fertileSoil(patch) }
+        onOpLocU(base, SeedlingObjs.empty_pot) { if (vetoed(patch)) return@onOpLocU; fillPot(patch) }
         if (patch.kind.wateredOffset > 0) {
             for (can in FarmingObjs.watering_cans.drop(1)) {
-                onOpLocU(base, can) { water(patch, it.objType.id) }
+                onOpLocU(base, can) { if (vetoed(patch)) return@onOpLocU; water(patch, it.objType.id) }
             }
         }
         for (crop in FarmingData.crops.filter { it.kind == patch.kind }) {
-            onOpLocU(base, FarmingObjs.byName.getValue(crop.seed)) { plant(patch, crop) }
+            onOpLocU(base, FarmingObjs.byName.getValue(crop.seed)) { if (vetoed(patch)) return@onOpLocU; plant(patch, crop) }
         }
         if (patch.kind == Kind.Tree) {
             val willow = FarmingData.crops.first { it.kind == Kind.Tree && it.key == "willow" }
             if (!isLocUBound(base, FarmingObjs.auguste_sapling)) {
                 onOpLocU(base, FarmingObjs.auguste_sapling) {
+                    if (vetoed(patch)) return@onOpLocU
                     plant(patch, willow, seedObj = FarmingObjs.auguste_sapling, auguste = true)
                 }
             }
             if (!isLocUBound(base, FarmingObjs.secateurs)) {
-                onOpLocU(base, FarmingObjs.secateurs) { cutBranches(patch) }
+                onOpLocU(base, FarmingObjs.secateurs) { if (vetoed(patch)) return@onOpLocU; cutBranches(patch) }
             }
             if (!isLocUBound(base, FarmingObjs.magic_secateurs)) {
-                onOpLocU(base, FarmingObjs.magic_secateurs) { cutBranches(patch) }
+                onOpLocU(base, FarmingObjs.magic_secateurs) { if (vetoed(patch)) return@onOpLocU; cutBranches(patch) }
             }
         }
     }
+
+    private suspend fun ProtectedAccess.vetoed(patch: Patch): Boolean =
+        with(FarmingHooks) { vetoesPatch(patch.key) }
 
     private fun ScriptContext.isLocUBound(loc: LocType, obj: ObjType): Boolean =
         eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))
@@ -247,16 +251,19 @@ constructor(
                 }
             if (eventBus.isClaimed(event, type.id)) continue
             when (op) {
-                1 -> if (!isLocOpBound(type, 1)) onOpLoc1(type) { patchOp(it.loc, label, op) }
-                2 -> if (!isLocOpBound(type, 2)) onOpLoc2(type) { patchOp(it.loc, label, op) }
-                3 -> if (!isLocOpBound(type, 3)) onOpLoc3(type) { patchOp(it.loc, label, op) }
-                4 -> if (!isLocOpBound(type, 4)) onOpLoc4(type) { patchOp(it.loc, label, op) }
-                5 -> if (!isLocOpBound(type, 5)) onOpLoc5(type) { patchOp(it.loc, label, op) }
+                1 -> if (!isLocOpBound(type, 1)) onOpLoc1(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
+                2 -> if (!isLocOpBound(type, 2)) onOpLoc2(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
+                3 -> if (!isLocOpBound(type, 3)) onOpLoc3(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
+                4 -> if (!isLocOpBound(type, 4)) onOpLoc4(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
+                5 -> if (!isLocOpBound(type, 5)) onOpLoc5(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
             }
             bound++
         }
         return bound
     }
+
+    private suspend fun ProtectedAccess.vetoedAt(loc: BoundLocInfo): Boolean =
+        patchesByLoc[loc.id]?.let { vetoed(it) } ?: false
 
     private fun ProtectedAccess.patchOp(loc: BoundLocInfo, label: String, op: Int) {
         val bin = binsByLoc[loc.id]

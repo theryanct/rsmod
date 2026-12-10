@@ -1,0 +1,388 @@
+# Generated from the OSRS Wiki page "Transcript:The Ribbiting Tale of a Lily Pad Labour Dispute" by tools/quests/transcript_to_dialogue.py
+0	section	Crazy Frogs
+0	section	Talking to Marcellus without the requirements to start
+1	line	Player	Hello!
+1	line	Marcellus	You! I bet you're with them!
+1	line	Player	Them?
+1	line	Marcellus	The frogs!
+1	line	Player	Frogs? What are you on about?
+1	line	Marcellus	Ah, I see. So you're going to play dumb are you? Well, be gone! I won't fall for your lies!
+1	line	Player	Right...
+1	box	You do not meet all of the requirements to start The Ribbiting Tale of a Lily Pad Labour Dispute quest.
+1	action	end
+0	section	Interacting with the hardwood patch
+1	line	Marcellus	Hey! I didn't say you could touch my farming patch, did I?
+1	action	end
+0	section	Talking to Marcellus
+1	line	Player	Hello!
+1	line	Marcellus	You! I bet you're with them!
+1	line	Player	Them?
+1	line	Marcellus	The frogs!
+1	select	Start The Ribbiting Tale of a Lily Pad Labour Dispute quest?
+1	option	Yes.
+2	line	Player	Frogs? What are you on about?
+2	line	Marcellus	Ah, I see. So you're going to play dumb are you? Well I won't fall for your lies!
+2	line	Player	I promise I have no idea what you're on about. If you explain, maybe I can help you?
+2	line	Marcellus	It's those frogs on the other side of the oasis! They're out to get us! All of us! If someone doesn't kill them all, we'll be living our lives as their slaves!
+2	line	Player	I see... How about I head over there and take a look?
+2	line	Marcellus	You want to go near them? Well then you're a fool! I will watch from a safe distance as they dine on your corpse!
+2	line	Player	Okay then... Well provided that doesn't happen, I'll be back shortly to let you know what I've found.
+2	action	end
+1	option	No.
+2	line	Player	I think I'm just going to go now. You clearly have some... issues that you need to get on top of.
+2	line	Marcellus	That's it! You walk away! Just remember, I know the truth!
+2	action	end
+0	section	Talking to Marcellus again
+1	line	Marcellus	You didn't go near those frogs yet, did you?
+1	line	Player	Not yet.
+1	line	Marcellus	I can tell. If you had, you'd be dead!
+1	line	Player	Okay then... Well assuming that I survive, I'll be back shortly to let you know what I've found.
+1	action	end
+0	section	Talking to the blue frogs
+1	line	Frog	Oh, hello there.
+1	line	Player	Hang on... You can talk?
+1	line	Frog	Well of course we can talk, silly. Why wouldn't we be able to?
+1	line	Player	Well I guess I'd just never considered it before...
+1	line	Frog	We live in a world where giant lizards with wings fly around and expel highly combustible fluids from their throats, but you never considered a frog could talk?
+1	line	Player	Well when you put it like that...
+1	line	Frog	Well now that we've established our remarkable linguistic capabilities, how about some introductions. I'm Sue and this is Gary. Over there you have Dave and Jane, and good old Mr Lonesome over there is Cuthbert.
+1	line	Player	Pleased to meet you. I'm {player}.
+1	line	Sue	Well, {player}, what can we do for you?
+1	line	Player	Well there's a guy over there that thinks you're all evil.
+1	line	Sue	Evil? We're not evil! We're just on strike.
+1	line	Player	I'm sorry, what?
+1	line	Sue	We're on strike. Fair work requires fair treatment, and we've had enough of his nonsense.
+1	line	Player	But... What do you do? What are you striking from?
+1	line	Sue	Oh... Well I can't really remember. It's been so long that I've gone and totally forgotten. Hey, Gary, why are we on strike?
+1	line	Gary	No idea. I've been on strike my whole life, just like my pa, and his pa before him. At this point it's kind of a family tradition.
+1	line	Gary	I know it's because of him though. That monster spends every day mistreating us. If he ever wants to see any work from us, he needs to start showing some basic respect.
+1	line	Sue	Too right, Gary, too right. What reason does he have for thinking we're evil anyway?
+1	line	Gary	Well he's one of them capitalists, isn't he. They see a worker demanding fair rights and they go loopy. Can't have anything getting in the way of their profit margins!
+1	line	Player	Actually, he never mentioned anything about work. He seems to think you're out to overthrow humanity.
+1	line	Sue	Overthrow humanity? What a load of nonsense! We love humans! Gary here had one as a pet once.
+1	line	Gary	Ah, those were the days. I always loved my Sentia. Such a shame about the accident...
+1	line	Sue	It wasn't your fault, Gary. It wasn't your fault. Anyway, if this chap thinks we're plotting to overthrow humanity, what's he planning to do about it?
+1	line	Player	I'm not too sure. He did mention at one point something about killing you all...
+1	line	Sue	He wants to what?!
+1	line	Gary	He wants to kill us?! Well now I think we should overthrow humanity!
+1	line	Player	Wait... No...
+1	line	Sue	Yeah, we've been treated like second class citizens for too long. The revolution starts today!
+1	line	Player	Wait! How about peace?
+1	line	Sue	Peace? Interesting... I suppose peace could be fun. There would need to be some assurances though. Wouldn't want the guy going back on his word.
+1	line	Player	Right... Well how about I go and ask him what conditions he'd be willing to accept.
+1	line	Sue	Well that just sounds swell!
+1	line	Player	Okay, I'll be back shortly.
+1	action	end
+0	section	Talking to Gary or Sue again
+1	line	Sue	Hello again! Have you found out what peace conditions the grumpy guts has?
+1	line	Player	Not yet.
+1	line	Sue	Well don't go taking too long.
+1	action	end
+0	section	Talking to Cuthbert
+1	line	Cuthbert	I hear you're the one handling the peace talks. You will fail. There is no peace to be had with that man.
+1	line	Player	Well I'd still like to give it a good go.
+1	line	Cuthbert	So be it.
+1	action	end
+0	section	Talking to Dave or Jane
+1	line	Dave	Hello there! You're the one sorting out the peace talks, right?
+1	line	Player	That's me.
+1	line	Jane	Good luck!
+1	action	end
+0	section	Talking to Marcellus after talking to Gary and Sue
+1	line	Marcellus	The frogs didn't kill you? This is unexpected.
+1	line	Player	Well I had a chat with them, and they're open to engaging in some peace talks.
+1	line	Marcellus	Peace? The hypocrisy! After everything they've done they think peace is an option? Absolutely not!
+1	line	Player	Okay... But what exactly have they done that means peace isn't an option?
+1	line	Marcellus	Oh... well...
+1	line	Player	...
+1	line	Marcellus	Well, you know...
+1	line	Player	...
+1	line	Marcellus	They just...
+1	line	Player	...
+1	line	Marcellus	Er...
+1	line	Player	Yes?
+1	line	Marcellus	Look, I can't remember. But they must have done something!
+1	line	Marcellus	Tetamo! I know! My brain!
+1	line	Player	Yes I'm starting to think that's where the problem lies as well.
+1	line	Marcellus	They must have taken my brain! That's why I can't remember! You tell them I want my brain back!
+1	line	Player	So you'd be willing to negotiate peace in exchange for your... brain?
+1	line	Marcellus	Negotiate? I don't negotiate with monsters!
+1	line	Player	I don't think they're monsters. They actually seem somewhat friendly.
+1	line	Marcellus	Well do they have a leader?
+1	line	Player	I'm not sure.
+1	line	Marcellus	Well you go tell them that I'll only negotiate with their leader.
+1	line	Player	Every day I find myself further questioning my life choices. Fine. I'll go and ask them about their leader.
+1	action	end
+0	section	Talking to Marcellus again
+1	line	Marcellus	I'm only going to negotiate with the leader of those monsters. You go tell them that!
+1	line	Player	Yup, I'm sorting it.
+1	action	end
+0	section	Democracy at Work
+0	section	Talking to Gary or Sue
+1	line	Sue	Hello again! Have you found out what peace conditions the grumpy guts has?
+1	line	Player	Sort of. He seems open to the idea of peace talks, but he will only negotiate with your leader. Do you have a leader?
+1	line	Sue	Oh, well not really.
+1	line	Gary	Nah, we're more about collective leadership. We did consider starting a union at one point, but Dave messed up the paperwork.
+1	line	Player	Well would you be interested in having a leader?
+1	line	Sue	A change to our political structure? That's quite the thing to undergo.
+1	line	Gary	Yeah, especially in times of war. Still, maybe we need to mix things up. We've been saying for a while now that we've been stagnating. Perhaps this is just the thing we need.
+1	line	Sue	There would need to be an election of course.
+1	line	Player	Do you have a process for that sort of thing?
+1	line	Sue	Absolutely! We use a first past the post system where everyone votes based on a candidate's hopping capabilities.
+1	line	Player	Come again?
+1	line	Sue	Oh it's all very simple. The candidates perform their finest hop and everyone else votes on which they thought was best. The one with the most votes wins!
+1	line	Player	I see. Well, I don't, but for the sake of my sanity, let's say I do. Shall we call an election then?
+1	line	Sue	Sounds like a wonderful idea! There is just the small matter of Cuthbert...
+1	line	Player	Cuthbert?
+1	line	Sue	That's right. You see, while you were gone, we told the others about this whole killing us all business. Now, I must admit, emotions did run a bit high, especially for Cuthbert.
+1	line	Sue	Once he learns about the election, he will almost definitely want to put himself forward, and I'm afraid he has little interest in peace.
+1	line	Gary	I mean, can you blame the guy? Cuthbert was once the leader of the Frogs for Humanity society. The guy loved humans, but after what they did to his favourite plant...
+1	line	Sue	Some wounds never heal...
+1	line	Player	So you're saying Cuthbert can't win the election?
+1	line	Sue	The idea of rigging an election is one that fills my democracy-loving heart with terror, but yes, we will need to do that.
+1	line	Gary	It's okay if we're the ones to do it, right?
+1	line	Sue	Not in the slightest, but I do love that positive attitude. Besides, the alternative is all-out war with humanity.
+1	line	Player	Which we very much need to avoid! So how do we ensure Cuthbert can't win the election?
+1	line	Sue	The hop-off will see the candidates hop from the shore to a lily pad. Now, if Cuthbert's lily pad had an unfortunate hole in it...
+1	line	Player	Okay... I guess I'm off to sabotage a lily pad.
+1	line	Sue	Just be careful of Dave and Jane. They're sticklers for the rules, I'm afraid. You can't let them see you.
+1	action	end
+0	section	Talking to Gary or Sue again
+1	line	Sue	Hello again! How are things going with that lily pad sabotage?
+1	line	Player	I'm still working on it.
+1	line	Sue	Just be careful of Dave and Jane. They're sticklers for the rules, I'm afraid. You can't let them see you.
+1	action	end
+0	section	Talking to Cuthbert
+1	line	Cuthbert	It seems we are to have an election. Know that once I win, our war with humanity will be unlike anything ever seen.
+1	line	Player	Okay...
+1	line	Cuthbert	You should go. Go and be with your loved ones. Hold them close while you can. Soon you will never have that luxury again.
+1	action	end
+0	section	Attempting to sabotage the lily pad
+1	line	Jane	Hey, don't be going near those lily pads. We've got them all set up ready for the hop-off.
+1	action	end
+0	section	Talking to Dave or Jane
+1	line	Dave	Hello there! Have you heard about the election? Isn't it thrilling?
+1	line	Player	That is definitely a word that could be used to describe this situation. Anyway, speaking of the election, I need to inspect the lily pads.
+1	line	Jane	No can do. We've got them all set up nicely. Can't be letting anyone mess things up, can we?
+1	line	Player	Of course not, but don't you think it would be wise for a third party just to give them a quick once over? Besides, the two of you deserve a break.
+1	line	Dave	Well I really could do with a bit of a rest, not to mention the fact that I'm starving. Still, the lily pads are our duty. It would be wrong of us to let someone else touch them.
+1	line	Player	Hmm... You said you were hungry? Out of interest, what would you fancy? For when the election is out of the way, of course.
+1	line	Jane	Oh I'd kill for a nice tasty orange!
+1	line	Player	An orange? I didn't know frogs ate oranges...
+1	line	Dave	Yeah most people think we just eat flies. We do, and we love them, but sometimes you find that you've just had enough flies and fancy something more exotic.
+1	line	Player	Where do you get your oranges?
+1	line	Jane	They grow on trees around here, like this one right next to us. From time to time an orange will fall off, but the really good ones are the ones at the top.
+1	line	Dave	Just a shame we can't reach those ones...
+1	line	Player	Hmm...
+1	action	end
+0	section	Talking to Dave or Jane again
+1	line	Player	Remind me, where do you get your oranges?
+1	line	Jane	They grow on trees around here, like this one right next to us. From time to time an orange will fall off, but the really good ones are the ones at the top.
+1	line	Dave	Just a shame we can't reach those ones...
+1	line	Player	Hmm...
+1	action	end
+0	section	After chopping down the orange tree
+1	line	Jane	Look! Oranges!
+1	action	end
+0	section	Talking to Dave or Jane after chopping down the orange tree
+1	line	Dave	Can't stop to talk! There's oranges to be had!
+1	action	end
+0	section	Sabotaging the lily pad
+1	box	You pick up a small stone from the shore and throw it at the lily pad. It leaves a barely noticeable hole in it.
+1	action	end
+0	section	Talking to Gary or Sue after sabotaging the lily pad
+1	line	Sue	Hello again! How are things going with that lily pad sabotage?
+1	line	Player	It's all sorted.
+1	line	Sue	And just in time as well. The hop-off is about to begin.
+1	line	Player	So who's Cuthbert's competition?
+1	line	Gary	Sue of course!
+1	line	Sue	Don't worry. Once I win, I'll make sure these peace talks go nice and smoothly.
+1	line	Player	Then shall we get started?
+1	line	Sue	Let's!
+1	action	end
+0	section	Watching the frog hop-off
+1	line	Gary	Welcome, one and all, to what is bound to be a thrilling frog hop-off! The stakes are high for this one, and indeed the future of our entire world may well be at stake.
+1	line	Gary	Our first contender for today is Sue! Let's see what she's got!
+1	line	Gary	What a corker of a hop! Excellent work!
+1	line	Gary	Next up, we have Cuthbert!
+1	line	Gary	Well, he's dead!
+1	line	Player	I'm sorry, what?!
+1	line	Gary	Yeah, totally slipped my mind, but he never learnt how to swim!
+1	line	Player	A frog that never learnt to swim? Are you serious right now?!
+1	line	Gary	Afraid so! Cuthbert is now as dead as an Old One. With only one contender left standing, I can now announce that Sue is the winner!
+0	section	Peace Talks
+0	section	Talking to Gary or Sue
+1	line	Sue	Well now that's all sorted, we can get these peace talks underway!
+1	line	Player	I can't believe we killed him...
+1	line	Gary	Ah, don't worry yourself. Something like this was bound to happen at some point. It's his fault really. Imagine never learning to swim!
+1	line	Sue	Exactly! So what does our foe want?
+1	line	Player	He thinks you've stolen his brain and would like it back.
+1	line	Gary	His brain? But we don't have his brain...
+1	line	Player	Well is there anything else you can offer him?
+1	line	Sue	Oh... Er... Not really.
+1	line	Player	There must be something.
+1	line	Gary	It's not like we really do much. We're frogs. All we do is eat flies, along with the odd orange.
+1	line	Player	Well maybe we can still work with that. I'm sure our friend doesn't like flies. Maybe you could deal with the flies around here for him?
+1	line	Sue	Sounds like a job for us! Though we'd of course need something in return.
+1	line	Player	Which is?
+1	line	Sue	Fair pay for fair work, of course. If not, we'll go on strike! We're good at going on strike.
+1	line	Player	And how would you like to be paid?
+1	line	Sue	Well normally I'd say in flies, but it seems we've got that covered.
+1	line	Player	Oranges?
+1	line	Sue	Oranges! Perfect!
+1	line	Gary	Oh, and orange juice as well! Straight from the tap!
+1	line	Player	From the tap? But orange juice doesn't...
+1	line	Player	Actually, never mind. Let's not complicate things further. I'll take these terms to him and see what he says.
+1	action	end
+0	section	Talking to Gary or Sue again
+1	line	Gary	Hello! How go the peace talks?
+1	line	Player	I'm still working on it.
+1	line	Sue	Remember, we kill flies, we get oranges. That's the deal.
+1	action	end
+0	section	Talking to Dave or Jane after the hop-off
+1	line	Dave	Can you believe Cuthbert died? Such a shame.
+1	line	Jane	Sue will be a great leader though. I can't wait to see what she does first!
+1	action	end
+0	section	Talking to Marcellus after talking to Gary and Sue
+1	line	Marcellus	Have you found the leader of those frogs? I'm only going to negotiate with the leader!
+1	line	Player	Yes, the frogs have selected a leader and she has sent me with her terms.
+1	line	Marcellus	Well what are they?
+1	line	Player	The frogs will kill the flies around the oasis and in return they'd like you to pay them in oranges.
+1	line	Marcellus	Flies? But what have the flies done wrong?
+1	line	Player	Well don't they spread disease and eat your food?
+1	line	Marcellus	Yes, but so did my brother, and I never wanted him dead. What else have the flies been doing?
+1	line	Player	I don't know! You seemed convinced the frogs were out to get you before, maybe the flies are as well!
+1	line	Marcellus	The flies are out to get me? Is it really true?
+1	line	Player	You know what, sure. The flies want you dead and they plan to do it tonight.
+1	line	Marcellus	The monsters!
+1	line	Player	So are you willing to make this deal with the frogs?
+1	line	Marcellus	Not yet. First I must see proof of this horrific betrayal by the flies. Find this proof for me, and I will agree to the deal.
+1	line	Player	Maybe my whole life is just one big nightmare. Fine, I'll find this proof.
+1	action	end
+0	section	Talking to Marcellus again
+1	line	Marcellus	You're back. Do you have the proof?
+1	line	Player	Not yet.
+1	line	Marcellus	Then return to me once you have it.
+1	action	end
+0	section	Talking to Gary or Sue
+1	line	Sue	Hello! How go the peace talks?
+1	line	Player	He's open to the proposals, but he wants proof that the flies are against him.
+1	line	Gary	He doesn't half complain, does he? Maybe it would have just been easier to kill him...
+1	line	Sue	How about you steal a prized possession of his and plant it on the flies.
+1	line	Player	Oh good, now we're adding theft to today's crimes.
+1	line	Gary	Well it could be worse. It could be murder!
+1	line	Player	We already committed murder.
+1	line	Gary	Nah, that wasn't murder! Manslaughter at best! Or would that be frogslaughter...
+1	line	Sue	It had to be done. Now, why don't you go and find something to steal.
+1	line	Player	Fine.
+1	action	end
+0	section	Talking to Gary or Sue again
+1	line	Sue	Hello! Did you find something to steal?
+1	line	Player	Not yet.
+1	line	Gary	Keep looking. I'm sure you'll find something suitable.
+1	action	end
+0	section	Searching Marcellus' bed
+1	cond	If the player is already holding the love letter:
+2	box	You search the bed, but find nothing of interest.
+2	action	end
+1	cond	If the player has no inventory space:
+2	box	You search the bed and find a love letter, but you don't have enough room to take it.
+2	action	end
+1	box	You search the bed and find a love letter.
+1	action	end
+0	section	Unlocking Marcellus' chest
+1	cond	If the player has no inventory space:
+2	box	You unlock the chest and find a plushy inside, but you don't have enough room to take it.
+2	action	end
+1	box	You unlock the chest and find a plushy inside.
+1	action	end
+0	section	Opening the chest after unlocking it
+1	cond	If the player already has the plushy:
+2	box	You already have the plushy from this chest.
+2	action	end
+1	cond	If the player has no inventory space:
+2	box	You open the chest and find a plushy inside, but you don't have enough room to take it.
+2	action	end
+1	box	You open the chest and find a plushy inside.
+1	action	end
+0	section	Talking to Gary or Sue with the plushy
+1	line	Sue	Hello! Did you find something to steal?
+1	line	Player	Yes, I have a plushy here of his.
+1	line	Gary	Perfect! Shove it in that big pile of dung the flies keep gathering around and then go and let him know.
+1	line	Player	Poo! How wonderful!
+1	action	end
+0	section	Planting without evidence
+1	box	You don't have anything suitable to plant here.
+1	action	end
+0	section	Attempting to plant the letter
+1	box	While the letter has potential, you feel like you need something even better to plant here.
+1	action	end
+0	section	Planting the plushy
+1	box	You place the plushy right in the middle of the dung.
+1	line	Cuthbert, Lord of Dread	You! Prepare to face the Lord of Dread!
+1	action	end
+0	section	Opening the chest after planting the evidence
+1	box	You search the chest, but find nothing of interest.
+1	action	end
+0	section	Talking to Dave, Jane, or Marcellus before defeating Cuthbert
+1	box	You should first deal with Cuthbert, Lord of Dread.
+0	section	Cuthbert killing the player
+1	line	Cuthbert	I have come for you, {player}.
+0	section	Talking to Gary or Sue before defeating Cuthbert
+1	line	Sue	Hello! How goes the planting of evidence?
+1	line	Player	It's all done, but I do now have a little problem to deal with. I'll be back.
+1	action	end
+0	section	Talking to Gary or Sue after defeating Cuthbert
+1	line	Sue	Hello! How goes the planting of evidence?
+1	line	Player	It's all done.
+1	line	Gary	Well what are you waiting for? Time to go and let him know!
+1	action	end
+0	section	Telling Marcellus of the evidence
+1	line	Marcellus	You're back. Do you have the proof?
+1	line	Player	I think I do. You see that big pile of dung the flies are gathered around? I'm sure I saw something belonging to you in it.
+1	line	Marcellus	It cannot be?! Wait here! I must check at once!
+1	box	Marcellus goes to check on the dung...
+1	line	Marcellus	I see my worst fears have come to pass. This is dark day not just for me, but for all of humanity.
+1	line	Marcellus	Return to the frogs. Tell them we have a deal.
+1	action	end
+0	section	Talking to Marcellus again
+1	line	Marcellus	Leave me. I need time to contemplate this great loss. Return to the frogs. Tell them we have a deal.
+1	action	end
+0	section	Talking to Dave or Jane
+1	line	Dave	I hear the peace talks are going well. We might be close to ending the conflict with that nasty human.
+1	line	Jane	I do hope so. This war is starting to take a toll on all of us. We had to start rationing the oranges!
+1	action	end
+0	section	Talking to Gary or Sue after Marcellus accepts the terms
+1	line	Sue	Hello!
+1	line	Player	I have good news! The terms have been accepted.
+1	line	Sue	Wonderful! Peace at last!
+1	line	Player	Oh, and it turns out Cuthbert was still alive after all.
+1	line	Gary	Cuthbert's alive? Amazing!
+1	line	Player	Er... no. He's now properly dead.
+1	line	Gary	Oh...
+1	line	Sue	War always has casualties. We will forever remember Cuthbert's sacrifice.
+1	line	Gary	Well said! Today will be a day remembered by all of frog-kind, and much of it is thanks to you, {player}.
+1	line	Player	Thanks. I only wish I had the ability to scrub the memories of all this from my brain, but as I can't, I guess I now have to carry them forever.
+1	line	Gary	Have you tried soap and water?
+1	line	Player	Oddly enough, no.
+1	line	Sue	Oh don't be so negative. You've done a good thing, {player}! Now go. Go with the blessing of the frogs, and know that you really are a true hero!
+1	action	end
+0	section	Post-quest dialogue
+0	section	Talking to Marcellus
+1	line	Marcellus	Hello again. You helped forge my alliance with the frogs against those disgusting flies. Please feel free to use my farming patch in return. It's the least I can do.
+1	select	Select an Option
+1	option	Would you look after my crops for me?
+1	option	Can you give me any farming advice?
+1	option	Can you sell me something?
+1	option	I'll come back another time.
+0	section	Talking to Gary or Sue
+1	line	Sue	Look who it is!
+1	line	Player	Hello again. How are things going?
+1	line	Gary	Amazing! We get paid to eat all day, and our payment is more food. Life has never been better!
+1	line	Sue	Too right, Gary! This is much better than being on strike!
+1	line	Player	Glad to hear it.
+1	action	end
+0	section	Talking to Dave or Jane
+1	line	Dave	Today is a good day to be a frog!
+1	line	Jane	It sure is. Now that we have peace, life is at an all time high!
+1	action	end

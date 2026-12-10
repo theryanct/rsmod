@@ -113,6 +113,7 @@ import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_J
 import org.rsmod.content.quests.rovingelves.RovingElves.Companion.ROVING_ELVES
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.content.quests.rumdeal.RumDeal.Companion.RUM_DEAL
+import org.rsmod.content.quests.ribbitingtale.RibbitingTale.Companion.RIBBITING_TALE
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher.Companion.SCORPION_CATCHER
 import org.rsmod.content.quests.seaslug.SeaSlug.Companion.SEA_SLUG
@@ -270,6 +271,7 @@ public object BuiltQuests {
             RATCATCHERS,
             RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
+            RIBBITING_TALE,
             ROMEO_AND_JULIET,
             RUM_DEAL,
             RUNE_MYSTERIES,

@@ -1813,13 +1813,14 @@ class PlaythroughRunner(
             tick()
             if (step.until(player, npc)) {
                 log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s), $eats eat(s)")
-                val then = step.then ?: return
-                // A kill's dialogue opens off NpcKilledEvent, which fires when the death sequence
-                // ends (hp reaches 0 on the killing hit, ticks earlier): wait for the npc to go.
+                // NpcKilledEvent (the quest's kill hook, and a kill's dialogue) fires when the death
+                // sequence ends, ticks after hp reaches 0 on the killing hit: wait for the npc to go,
+                // with or without [then], so the next expect sees the kill (Ribbiting step 56).
                 if (npc.hitpoints <= 0) {
                     var waited = 0
                     while (waited++ < DEATH_WAIT_TICKS && npc.isSlotAssigned && deps.npcList[npc.slotId] === npc) tick()
                 }
+                val then = step.then ?: return
                 drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
                 return
             }
