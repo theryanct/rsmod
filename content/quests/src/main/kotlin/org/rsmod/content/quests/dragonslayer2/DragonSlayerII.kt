@@ -108,10 +108,12 @@ constructor(
             register(npcTypes, Ds2Npcs.dallas, DRAGON_SLAYER_II, wants = { state in STARTED until COMPLETE }) {
                 talkDallas(it)
             }
-            register(npcTypes, Ds2Npcs.jardric_camp, DRAGON_SLAYER_II, wants = { state in JARDRIC until BOAT_BUILT }) {
-                talkJardricCamp(it)
+            // Both Jardric spawns are multinpcs (no ops of their own): the camp one shows jardric
+            // through ds2 60, the rowboat one jardric to 64 and jardric_travel from 65.
+            register(npcTypes, Ds2Npcs.jardric, DRAGON_SLAYER_II, wants = { state in JARDRIC until BOAT_BUILT }) {
+                if (it.type.isType(Ds2Npcs.jardric_boat)) talkJardricBoat(it) else talkJardricCamp(it)
             }
-            register(npcTypes, Ds2Npcs.jardric_boat, DRAGON_SLAYER_II, wants = { state in BUILD_BOAT until DOORS }) {
+            register(npcTypes, Ds2Npcs.jardric_travel, DRAGON_SLAYER_II, wants = { state in BOAT_BUILT until DOORS }) {
                 // TODO: his after-the-crossing boat offer (Transcript:Jardric) with the boat's npc chat.
                 talkJardricBoat(it)
             }
@@ -753,6 +755,8 @@ internal object Ds2Npcs : NpcReferences() {
     val dallas_dungeon = find("dallas_jones_dungeon")
     val jardric_camp = find("jardric_camp")
     val jardric_boat = find("jardric_boat")
+    val jardric = find("jardric")
+    val jardric_travel = find("jardric_travel")
 }
 
 internal object Ds2Locs : LocReferences() {
