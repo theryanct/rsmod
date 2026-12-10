@@ -113,6 +113,7 @@ class RibbitingTalePlaythroughTest {
                 talk(SUE, at = SUE_AT)
                 expectComplete()
                 server("rewards: 1 quest point, 2,000 woodcutting xp") {
+                    it.syncQuestPoints()
                     check(it.questPoints - qpBefore == 1) { "qp +${it.questPoints - qpBefore}" }
                     val expected = (2_000 * it.skillXpRate(stats.woodcutting) * it.globalXpRate).toInt()
                     val gained = it.statMap.getXP(stats.woodcutting) - xpBefore
