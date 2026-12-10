@@ -60,6 +60,16 @@ public object FarmingHooks {
         payVetoes[gardener.id] = veto
     }
 
+    private val patchVetoes = ConcurrentHashMap<String, suspend ProtectedAccess.() -> Boolean>()
+
+    /**
+     * [veto] runs first on any op or item use on the [FarmingData] patch [patch] (a key); `true`
+     * stops it (it is expected to say why). For patches a quest unlocks (Ribbiting Tale: Locus Oasis).
+     */
+    public fun vetoPatch(patch: String, veto: suspend ProtectedAccess.() -> Boolean) {
+        patchVetoes[patch] = veto
+    }
+
     /** The crop key growing in [patch], or null (empty, weeds, or farming not loaded). */
     public fun cropIn(player: Player, patch: String): String? = cropReader?.invoke(player, patch)
 
@@ -75,6 +85,9 @@ public object FarmingHooks {
     internal fun firePlanted(player: Player, patch: String, crop: String) {
         for (listener in planted.values) listener(player, patch, crop)
     }
+
+    internal suspend fun ProtectedAccess.vetoesPatch(patch: String): Boolean =
+        patchVetoes[patch]?.invoke(this) ?: false
 
     internal suspend fun ProtectedAccess.vetoesPay(npc: Npc): Boolean =
         payVetoes[npc.type.id]?.invoke(this, npc) ?: false

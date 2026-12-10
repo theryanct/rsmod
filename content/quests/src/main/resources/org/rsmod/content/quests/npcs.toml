@@ -3357,3 +3357,29 @@ coords = '0_39_153_37_51'
 [[spawn]]
 npc = 'dream_birds_eye_jack_multi'
 coords = '0_32_61_51_17'
+
+# The Ribbiting Tale of a Lily Pad Labour Dispute: the Locus Oasis cast (cache multinpc bases on
+# frog_quest / frog_quest_patch_unlocked; Wiki infobox maps).
+[[spawn]]
+npc = 'frog_quest_marcellus'
+coords = '0_26_46_20_30'
+
+[[spawn]]
+npc = 'frog_quest_gary'
+coords = '0_26_46_31_52'
+
+[[spawn]]
+npc = 'frog_quest_sue'
+coords = '0_26_46_31_51'
+
+[[spawn]]
+npc = 'frog_quest_dave'
+coords = '0_26_46_33_40'
+
+[[spawn]]
+npc = 'frog_quest_jane'
+coords = '0_26_46_32_39'
+
+[[spawn]]
+npc = 'frog_quest_cuthbert'
+coords = '0_26_46_21_59'

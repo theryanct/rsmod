@@ -90,6 +90,8 @@ PATCHES = {
     "hardwood_fossil_1": "farming_hardwood_tree_patch_1",
     "hardwood_fossil_2": "farming_hardwood_tree_patch_2",
     "hardwood_fossil_3": "farming_hardwood_tree_patch_3",
+    # Locus Oasis (Varlamore): unlocked by The Ribbiting Tale of a Lily Pad Labour Dispute.
+    "hardwood_locus_oasis": "farming_hardwood_tree_patch_4",
     "belladonna_draynor": "farming_belladonna_patch",
     "mushroom_canifis": "farming_mushroom_patch",
     # PR3c
