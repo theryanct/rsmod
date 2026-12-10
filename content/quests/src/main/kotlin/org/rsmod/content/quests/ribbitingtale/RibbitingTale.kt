@@ -394,8 +394,8 @@ constructor(
                 questPoints = 1,
                 rewards =
                     listOf(
-                        "2,000 Woodcutting experience",
-                        "Access to the hardwood tree patch in the Locus Oasis",
+                        "2,000 Woodcutting XP",
+                        "Access to a new Hardwood Farming patch",
                     ),
                 scrollObj = { FrogObjs.plushy },
                 listRow = "quest_ribbitingtale",
