@@ -59,6 +59,7 @@ constructor(
 
     // transient: per-player maze ticks and the spike traps they disabled (origin -> until tick).
     private val ticks = ConcurrentHashMap<Long, Int>()
+    // transient: disabled traps re-arm anyway; a relog just re-arms them early.
     private val disabled = ConcurrentHashMap<Long, MutableMap<CoordGrid, Int>>()
 
     private val spikeTypes by lazy { listOf(Ds2MazeLocs.spikes_ns, Ds2MazeLocs.spikes_ew) }
