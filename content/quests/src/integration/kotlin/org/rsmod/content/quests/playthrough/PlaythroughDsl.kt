@@ -514,9 +514,18 @@ sealed class PlaythroughStep {
         val spawned: Boolean = false,
         /** Once [until] holds, page the dialogue that opens (with these options); null = none expected. */
         val then: List<String>? = null,
+        /** Food eaten (its Eat op, the real inventory click) whenever hitpoints drop below [eatBelow]% of base. */
+        val food: String? = null,
+        val eatBelow: Int = 50,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "fight $npc until $untilDesc"
+    }
+
+    /** Turns on [prayer] (its enabled varbit, e.g. protect_from_missiles) by clicking the real prayer tab button. */
+    class Pray(val prayer: String) : PlaythroughStep() {
+        override val desc: String
+            get() = "pray $prayer"
     }
 
     class Idle(val ticks: Int) : PlaythroughStep() {
@@ -1149,9 +1158,11 @@ class PlaythroughBuilder {
         maxTicks: Int = 500,
         spawned: Boolean = false,
         then: List<String>? = null,
+        food: String? = null,
+        eatBelow: Int = 50,
         until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
     ) {
-        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until, spawned, then)
+        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until, spawned, then, food, eatBelow)
     }
 
     /**
@@ -1164,8 +1175,22 @@ class PlaythroughBuilder {
         maxTicks: Int = 500,
         spawned: Boolean = false,
         then: List<String>? = null,
+        food: String? = null,
+        eatBelow: Int = 50,
     ) {
-        steps += PlaythroughStep.Fight(npc, at, "it dies", maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then)
+        steps +=
+            PlaythroughStep.Fight(
+                npc, at, "it dies", maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then, food, eatBelow,
+            )
+    }
+
+    /**
+     * Turns on [prayer] through the real prayer tab (`combat = true` loads it; the player needs the
+     * Prayer level and points). [prayer]: the Wiki-style name (protect_from_missiles, protect_from_magic,
+     * protect_from_melee, piety) or the enabled varbit itself (prayer_protectfrommissiles).
+     */
+    fun pray(prayer: String) {
+        steps += PlaythroughStep.Pray(prayer)
     }
 
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */
