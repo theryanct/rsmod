@@ -501,6 +501,19 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** Finishing up (205 -> complete): Alec hears everything; Galvek's battle (Ryan's call #3) is staged. */
+    @Test
+    fun GameTestState.`dragon slayer ii finishing up`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.FINISHING)
+                talk("alec_kincade", at = ALEC, options = listOf("Let's talk about my quest."))
+                expectHeard("You tell Alec about your quest and all that you discovered.")
+                expectState(DragonSlayerII.COMPLETE)
+            }
+        )
+
     /** A World United (155 -> 170): Roald, the three leaders, the meeting, Bob outside. */
     @Test
     fun GameTestState.`dragon slayer ii a world united`() =

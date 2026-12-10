@@ -29,6 +29,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -230,19 +231,35 @@ constructor(
             runQuestSection(npc, dialogue, "Talking to Alec Kincade", hooks, speakers)
             return
         }
+        if (state in FINISHING until COMPLETE) return finishUp(npc)
         val hooks =
             SimpleQuestHooks(
                 conditions =
                     mapOf(
-                        // Chapter 1 is all before the Ancient Doors.
-                        "Before reaching the Ancient Doors:" to { true },
-                        "Once the player reaches the point where they must find Bob the Cat:" to { false },
-                        "Once the player recovers Bob's memories as Robert:" to { false },
-                        "Once the player opens the Lithkren Vault:" to { false },
-                        "Once Zorgoth and Galvek escape from the vault:" to { false },
+                        "Before reaching the Ancient Doors:" to { state < DOORS },
+                        "Once the player reaches the point where they must find Bob the Cat:" to { state in DOORS until MEMORIES },
+                        "Once the player recovers Bob's memories as Robert:" to { state in MEMORIES until DOORS_OPEN },
+                        "Once the player opens the Lithkren Vault:" to { state in DOORS_OPEN until BOB_ESCAPED },
+                        "Once Zorgoth and Galvek escape from the vault:" to { state >= BOB_ESCAPED },
                     )
             )
         runQuestSection(npc, dialogue, "Talking to Alec again", hooks, speakers)
+    }
+
+    /** "Finishing up": you tell Alec everything; the quest completes (While Guthix Sleeps isn't built). */
+    private suspend fun ProtectedAccess.finishUp(npc: Npc) {
+        var told = false
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player has not completed While Guthix Sleeps:" to { true },
+                        "If the player has completed While Guthix Sleeps:" to { false },
+                    ),
+                options = mapOf("Let's talk about my quest." to { told = true }),
+            )
+        runQuestSection(npc, dialogue, "Finishing up", hooks, speakers)
+        if (told && state in FINISHING until COMPLETE) completeQuest(DRAGON_SLAYER_II)
     }
 
     /* Dallas Jones */
@@ -732,6 +749,8 @@ constructor(
         public const val MEETING_DONE: Int = 165
         /** To the fleet at Rellekka (Quest Helper takeBoatToUngael). */
         public const val TO_THE_FLEET: Int = 170
+        /** Galvek dead, the battle won: tell Alec (Quest Helper talkToAlecToFinish 205/210). */
+        public const val FINISHING: Int = 205
 
         /** The pieces found (each piece's own varbit at its "has the piece" value, as in Quest Helper). */
         internal fun piecesFound(player: Player): Int =
