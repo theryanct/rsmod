@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -104,6 +105,8 @@ constructor(
         }
         onLocOpLabel(locTypes, FrogLocs.tree_op, "Chop down") { chopTree() }
         onLocOpLabel(locTypes, FrogLocs.lily_pad_op, "Sabotage") { sabotage() }
+        // The pad floats in the pond (water all round): reached from the bank, two tiles off.
+        onLocApLabel(locTypes, FrogLocs.lily_pad_op, "Sabotage", range = 2) { sabotage() }
         onLocOpLabel(locTypes, FrogLocs.bed_op, "Search") { searchBed() }
         onLocOpLabel(locTypes, FrogLocs.chest, "Open") { openChest() }
         onLocOpLabel(locTypes, FrogLocs.poo_plant, "Plant-evidence") { plant() }
