@@ -245,6 +245,7 @@ class AnotherSliceOfHamPlaythroughTest {
                     expectHeard("Bah! You win again")
                     expectHeard("Untie me before the train comes!")
                     expectState(AnotherSliceOfHam.SIGMUND)
+                    unequip("ancient_goblin_mace")
                 }
 
                 // 10 -> 11: the grand opening; Wiki rewards 1 QP, 3,000 Mining and Prayer xp.
