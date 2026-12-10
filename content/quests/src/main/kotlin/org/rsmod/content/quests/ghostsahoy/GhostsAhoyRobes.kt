@@ -10,6 +10,7 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
@@ -49,7 +50,8 @@ constructor(
     override fun ScriptContext.startup() {
         onNpcOpLabel(npcTypes, GaNpcs.innkeeper, "Talk-to") { talkInnkeeper(it) }
         onNpcOpLabel(npcTypes, GaNpcs.gravingas, "Talk-to") { talkGravingas(it) }
-        onNpcOpLabel(npcTypes, GaNpcs.villager, "Talk-to") { talkVillager(it) }
+        // Through QuestTalk: Dragon Slayer II asks the villagers about the Corvos (one Talk-to per npc).
+        with(QuestTalk) { default(npcTypes, GaNpcs.villager) { talkVillager(it) } }
         // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
         onOpNpcU(GaNpcs.villager, GaObjs.ecto_token) { talkVillager(it.npc) }
 

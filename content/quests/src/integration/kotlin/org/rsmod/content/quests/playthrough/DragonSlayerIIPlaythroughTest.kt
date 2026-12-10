@@ -12,6 +12,10 @@ import org.rsmod.content.generic.locs.water.WaterSources
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.totc.TailOfTwoCats
+import org.rsmod.content.quests.dragonslayer2.Ds2Keys
+import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
+import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
+import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
@@ -336,6 +340,60 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** Tristan's (Morytania) key piece: Reldo, the census, Sarah Corvo, Ava's locator orb, the dig. */
+    @Test
+    fun GameTestState.`dragon slayer ii tristan's key piece`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *KEY_SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.KEYS)
+
+                talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
+                expectHeard("It's red if I remember right.")
+                expectVarbit("ds2_mory", Ds2Keys.RELDO)
+                locOp("ds2_varrock_bookcase", "Search", near = BOOKCASE, expectDialogue = true)
+                expectHeard("You find an interesting looking book.")
+                expectCarrying("ds2_tristan_book")
+                talk("reldo_normal", at = RELDO, options = listOf("Ask about Tristan."))
+                expectHeard("Perhaps you'll find what you're looking for")
+                expectNotCarrying("ds2_tristan_book")
+                expectVarbit("ds2_mory", Ds2Keys.RELDO_READ)
+
+                give("amulet_of_ghostspeak")
+                wear("amulet_of_ghostspeak")
+                talk("sarah_corvo", at = SARAH)
+                expectHeard("Time for me to visit Draynor Manor.")
+                expectVarbit("ds2_mory", Ds2Keys.SARAH)
+
+                talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
+                expectHeard("Use a glassblowing pipe to craft a glass orb")
+                expectVarbit("ds2_mory", Ds2Keys.AVA)
+                give("glassblowingpipe")
+                give("dragonstone")
+                give("molten_glass", 2)
+                useOnHeld("glassblowingpipe", "dragonstone")
+                expectCarrying("ds2_orb_inert")
+                talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
+                expectHeard("Ava gives you the finished locator orb.")
+                expectCarrying("ds2_orb")
+                expectVarbit("ds2_mory", Ds2Keys.ORB)
+
+                // Mort Myre: the piece at the Wiki's first spot (the random pick pinned), found by the orb.
+                setVarbit("ds2_mory_coord", 1)
+                standAt(Ds2Keys.DIG_SPOTS[0].translateX(-8), teleport = true)
+                heldOp("ds2_orb", "Feel")
+                expectMessage("The locator orb is unstable and hurts you as you use it.")
+                expectMessage("The orb pulls you to the east.")
+                standAt(Ds2Keys.DIG_SPOTS[0], teleport = true)
+                heldOp("ds2_orb", "Feel")
+                expectMessage("The key piece must be buried right here.")
+                give("spade")
+                heldOp("spade", "Dig")
+                expectCarrying("dragonkin_key_mory")
+                expectVarbit("ds2_mory", Ds2Keys.PIECE)
+            }
+        )
+
     /** The Wiki's requirements: quests, skills, 200 QP, A Tail of Two Cats and Otto's pyre lesson. */
     private fun PlaythroughBuilder.requirements() {
         for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC)) {
@@ -353,6 +411,13 @@ class DragonSlayerIIPlaythroughTest {
 
         /** Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream. */
         val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class)
+
+        /** The key pieces: the Tristan piece's npcs, the census bookcase and the spade. */
+        val KEY_SCRIPTS = SCRIPTS + arrayOf(Ds2Keys::class, AnimalMagnetism::class, GhostsAhoyRobes::class, SpadeDig::class)
+        val RELDO = CoordGrid(3209, 3492, 0) // Quest Helper
+        val BOOKCASE = CoordGrid(3211, 3495, 0) // Wiki
+        val SARAH = CoordGrid(3675, 3469, 0) // infobox spawn
+        val AVA = CoordGrid(3093, 3357, 0) // Quest Helper
 
         val SPHINX = CoordGrid(3297, 2785, 0)
         val ONEIROMANCER = CoordGrid(2151, 3868, 0) // Quest Helper
