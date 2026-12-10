@@ -276,6 +276,7 @@ class DragonSlayerIIPlaythroughTest {
     fun GameTestState.`dragon slayer ii chapter 4`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                combat = true
                 requirements()
                 setVarbit("ds2", DragonSlayerII.FIND_BOB)
 
@@ -336,9 +337,13 @@ class DragonSlayerIIPlaythroughTest {
                 talk("not_bob", at = DREAM_NOT_BOB)
                 expectHeard("Pass through the barrier and defeat the guardian.")
                 locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
-                // TODO(final): fightToDeath(spawned = true) once the runner can pray (Protect from
-                // Missiles: his ranged max hit is 34, Wiki) - asked devops.
-                killSpawned("dream_robert_combat", near = Ds2Dream.ROBERT_AT, radius = 8)
+                // The real fight: Protect from Missiles (his ranged max hit is 34, Wiki), sharks below half.
+                for (stat in listOf("attack", "strength", "defence", "hitpoints", "prayer")) setLevel(stat, 99)
+                give("dragon_scimitar")
+                wear("dragon_scimitar")
+                give("shark", 20)
+                pray("protect_from_missiles")
+                fightToDeath("dream_robert_combat", at = Ds2Dream.ROBERT_AT, maxTicks = 1500, spawned = true, food = "shark", eatBelow = 50)
                 expectState(DragonSlayerII.ROBERT_KILLED)
                 expectNear(Ds2Dream.BY_BRAZIER, 2)
 
