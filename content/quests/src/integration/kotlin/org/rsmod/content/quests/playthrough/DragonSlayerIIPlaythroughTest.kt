@@ -348,6 +348,8 @@ class DragonSlayerIIPlaythroughTest {
                 give("shark", 20)
                 pray("protect_from_missiles")
                 fightToDeath("dream_robert_combat", at = Ds2Dream.ROBERT_AT, maxTicks = 1500, spawned = true, food = "shark", eatBelow = 50)
+                // No dialogue on his death (the kill hook wakes you by the brazier): let the death sequence end.
+                idle(10)
                 expectState(DragonSlayerII.ROBERT_KILLED)
                 expectNear(Ds2Dream.BY_BRAZIER, 2)
 
@@ -566,7 +568,7 @@ class DragonSlayerIIPlaythroughTest {
                 expectNotCarrying("ancient_cavern_key")
                 expectVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
                 // The anvil stays cold until all three heads are lit.
-                for ((head, dx, dz) in listOf(Triple("ds2_dragon_head_west", 2, 0), Triple("ds2_dragon_head_north", 0, -3), Triple("ds2_dragon_head_east", -2, 0))) {
+                for ((head, dx, dz) in listOf(Triple("ds2_dragon_head_west", 2, 0), Triple("ds2_dragon_head_north", 2, -3), Triple("ds2_dragon_head_east", -2, 0))) {
                     castOnNpcFrom("magic_spellbook:fire_wave", head, dx = dx, dz = dz)
                     expectMessage("The dragon head roars into life.")
                 }
