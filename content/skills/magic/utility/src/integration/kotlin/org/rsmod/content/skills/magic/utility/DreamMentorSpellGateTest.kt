@@ -3,6 +3,7 @@ package org.rsmod.content.skills.magic.utility
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -52,9 +53,10 @@ class DreamMentorSpellGateTest {
         prepare()
         val bucket = obj("bucket_empty")
         player.inv[0] = InvObj(bucket)
-        cast(humidify)
+        // The capture client clears each tick: look for the refusal on every tick of the cast.
+        val refused = cast(humidify, watchFor = "You need to complete Dream Mentor to cast this spell.")
         assertEquals(1, player.inv.count(bucket)) { "Humidify filled a bucket before Dream Mentor" }
-        assertMessageSent("You need to complete Dream Mentor to cast this spell.")
+        assertTrue(refused) { "Humidify's refusal line not sent before Dream Mentor" }
         VarPlayerIntMapSetter.set(player, DreamMentorGateVarBits.dream_prog, DreamMentorSpellGate.COMPLETE)
         cast(humidify)
         assertEquals(0, player.inv.count(bucket)) { "Humidify still refused after Dream Mentor" }
@@ -82,9 +84,15 @@ class DreamMentorSpellGateTest {
         advance(ticks = 2)
     }
 
-    private fun GameTestScope.cast(humidify: ComponentType) {
+    /** Casts, advancing 6 ticks; true when [watchFor] was sent on any of them. */
+    private fun GameTestScope.cast(humidify: ComponentType, watchFor: String? = null): Boolean {
         eventBus.publish(IfOverlayButton(player, humidify, -1, null, IfButtonOp.Op1))
-        advance(ticks = 6)
+        var seen = false
+        repeat(6) {
+            advance(ticks = 1)
+            if (watchFor != null && client.mapOf(MessageGame::message).contains(watchFor)) seen = true
+        }
+        return seen
     }
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
