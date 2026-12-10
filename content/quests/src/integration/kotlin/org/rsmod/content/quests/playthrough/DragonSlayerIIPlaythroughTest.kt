@@ -429,7 +429,8 @@ class DragonSlayerIIPlaythroughTest {
                 setVarp("ds2_crypt_riddle", 1)
                 locOp("ds2_tombstone_camorra", "Inspect", near = TOMB, expectDialogue = true)
                 expectHeard("You remove the plaque, revealing a second inscription.")
-                expectHeard("The one from Karville sat at the north of the table, opposite the one with the crossbow.")
+                // The plaque runs over several pages: one clue line on one page.
+                expectHeard("Karville sat at the north of the table")
                 expectVarbit("ds2_zeah", Ds2Crypt.PLAQUE)
 
                 // A wrong seating (Tristan and Camorra swapped): back to the top floor, a new riddle.
