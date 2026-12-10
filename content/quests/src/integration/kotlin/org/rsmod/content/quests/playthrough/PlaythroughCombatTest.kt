@@ -120,6 +120,20 @@ class PlaythroughCombatTest {
         }
     }
 
+    /** world 12-09 (ASoH step 80): spec energy regenerating across a relog's tick is not a loss. */
+    @Test
+    fun GameTestState.`spec energy regen across a relog is not a loss`() {
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class) {
+                combat = true
+                setVarp("sa_energy", 400)
+                idle(2)
+                relog()
+                relog()
+            }
+        )
+    }
+
     @Test
     fun `combat scripts and modules all resolve`() {
         assertTrue(CombatScripts.scripts.size >= 10, CombatScripts.scripts.toString())

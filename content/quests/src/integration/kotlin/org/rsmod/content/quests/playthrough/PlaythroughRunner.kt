@@ -161,6 +161,9 @@ internal val UNLISTED_QUESTS: Set<String> = setOf("Spirit of Adventure")
 /** How far from `at` a scripted npcKilled looks for the quest's live spawn. */
 private const val KILL_LOOKUP = 12
 
+/** Varps that regenerate on a timer: a relog may see them rise (never fall). */
+private val REGEN_VARPS = setOf("sa_energy")
+
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
@@ -1644,6 +1647,9 @@ class PlaythroughRunner(
         val reset = ArrayList<String>()
         for ((varp, value) in before.permVarps) {
             val now = after.permVarps[varp] ?: 0
+            // A regenerating varp (spec energy: SpecialEnergyScript's +100 timer, restarted on
+            // login) may rise across the relog's tick; only a drop is a loss (world 12-09, ASoH).
+            if (now > value && varpName(varp) in REGEN_VARPS) continue
             if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
