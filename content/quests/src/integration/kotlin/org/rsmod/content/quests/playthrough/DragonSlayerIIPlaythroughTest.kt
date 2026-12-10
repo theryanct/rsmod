@@ -14,6 +14,7 @@ import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
+import org.rsmod.content.quests.dragonslayer2.Ds2Leaders
 import org.rsmod.content.quests.dragonslayer2.Ds2Maze
 import org.rsmod.content.quests.dragonslayer2.Ds2Vault
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
@@ -500,6 +501,38 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** A World United (155 -> 170): Roald, the three leaders, the meeting, Bob outside. */
+    @Test
+    fun GameTestState.`dragon slayer ii a world united`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *LEADER_SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.SEE_ROALD)
+                talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                expectHeard("I'm here to talk about dragons.")
+                expectState(DragonSlayerII.RECRUIT)
+                talk("sir_amik_varze", at = AMIK, options = listOf("Talk about the dragon threat."))
+                expectHeard("Very well, I shall head to Varrock. Thank you for passing on this message.")
+                expectVarbit("ds2_amik", 1)
+                talk("kinglathas_vis", at = LATHAS, options = listOf("Talk about the dragon threat."))
+                expectHeard("An alliance with King Roald? Interesting. We have no quarrel with Misthalin. I accept.")
+                expectVarbit("ds2_lathas", 1)
+                talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about the dragon threat."))
+                expectHeard("Pah! Outerlanders and their meetings. I will attend, but this better not take long. We have dragons to kill!")
+                expectState(DragonSlayerII.LEADERS_GATHERED)
+                talk("king_roald", at = ROALD, options = listOf("Talk about the dragon threat."))
+                expectHeard("Good work gathering the other leaders. The meeting will begin shortly. Head into the dining room when you are ready.")
+                talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, scripted = true)
+                expectHeard("It's not the dragons I'm worried about")
+                locOp("ds2_varrock_door", "Open", near = Ds2Leaders.DINING_DOOR, radius = 1, expectDialogue = true, options = listOf("It's a good plan."))
+                expectHeard("Good luck to us all.")
+                expectState(DragonSlayerII.MEETING_DONE)
+                talk("death_growncat_black_child", at = Ds2Leaders.BOB_AT, scripted = true)
+                expectHeard("So Galvek must die?")
+                expectState(DragonSlayerII.TO_THE_FLEET)
+            }
+        )
+
     /** The forge (ds2 130 -> 135), then the Ultimate Weapon: the Ancient Doors, the vault scene, Bob and Jardric (-> 155). */
     @Test
     fun GameTestState.`dragon slayer ii forging the key`() =
@@ -616,6 +649,11 @@ class DragonSlayerIIPlaythroughTest {
         val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)
         val FORGE_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class)
         val VAULT_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class, Ds2Vault::class)
+        val LEADER_SCRIPTS = SCRIPTS + arrayOf(Ds2Leaders::class)
+        val ROALD = CoordGrid(3222, 3473, 0) // Quest Helper
+        val AMIK = CoordGrid(2962, 3338, 2) // Quest Helper
+        val LATHAS = CoordGrid(2578, 3293, 1) // Quest Helper
+        val BRUNDT = CoordGrid(2658, 3666, 0) // Quest Helper
         val ANCIENT_DOORS = CoordGrid(3550, 10425, 0) // Quest Helper
         val DALLAS_VAULT = CoordGrid(1566, 5099, 0) // Quest Helper
         val CAVERN_DOOR = CoordGrid(1759, 5343, 1) // map

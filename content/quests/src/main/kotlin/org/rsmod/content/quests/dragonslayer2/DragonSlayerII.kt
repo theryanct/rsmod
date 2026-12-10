@@ -724,6 +724,14 @@ constructor(
         public const val BOB_ESCAPED: Int = 150
         /** Bob and Jardric gone for help: see King Roald (Quest Helper talkToRoald). */
         public const val SEE_ROALD: Int = 155
+        /** Roald's errand: Brundt, Sir Amik and King Lathas (Quest Helper recruitTheTeam). */
+        public const val RECRUIT: Int = 160
+        /** All three agreed: the dining room (Quest Helper enterVarrockDiningRoom). */
+        public const val LEADERS_GATHERED: Int = 161
+        /** The meeting held: Bob outside (Quest Helper talkToBobAfterDiningRoom). */
+        public const val MEETING_DONE: Int = 165
+        /** To the fleet at Rellekka (Quest Helper takeBoatToUngael). */
+        public const val TO_THE_FLEET: Int = 170
 
         /** The pieces found (each piece's own varbit at its "has the piece" value, as in Quest Helper). */
         internal fun piecesFound(player: Player): Int =
