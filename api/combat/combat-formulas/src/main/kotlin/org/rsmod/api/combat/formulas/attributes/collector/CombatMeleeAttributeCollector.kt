@@ -116,11 +116,9 @@ public class CombatMeleeAttributeCollector @Inject constructor(private val objTy
                     CombatMeleeAttributes.Silverlight
                 }
 
-                weapon.isAnyType(
-                    objs.leafbladed_sword,
-                    objs.leafbladed_spear,
-                    objs.leafbladed_battleaxe,
-                ) -> {
+                // Wiki "Leaf-bladed sword": "does NOT have a 17.5% damage buff against turoth and
+                // kurask"; only the leaf-bladed battleaxe has it (the sword/spear just hurt them).
+                weapon.isType(objs.leafbladed_battleaxe) -> {
                     CombatMeleeAttributes.LeafBladed
                 }
 

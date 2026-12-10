@@ -57,9 +57,11 @@ class NpcAttributeTableTest {
             player.righthand = obj("agrith_silverlight_dyed")
             assertEquals(max("man") * 80 / 50, max("lesser_demon"), "Silverlight vs a lesser demon")
 
-            // Leaf-bladed sword x Leafy = max * 47 / 40.
+            // Leaf-bladed battleaxe x Leafy = max * 47 / 40; the sword has no bonus (Wiki).
+            player.righthand = obj("leafbladed_battleaxe")
+            assertEquals(max("man") * 47 / 40, max("slayer_kursk_1"), "leaf-bladed battleaxe vs a kurask")
             player.righthand = obj("leafbladed_sword")
-            assertEquals(max("man") * 47 / 40, max("slayer_kursk_1"), "leaf-bladed sword vs a kurask")
+            assertEquals(max("man"), max("slayer_kursk_1"), "leaf-bladed sword: no bonus vs a kurask")
 
             // Salve amulet x Undead = max * 7 / 6.
             player.righthand = null
