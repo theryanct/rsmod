@@ -6,6 +6,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -36,6 +37,7 @@ import org.rsmod.content.quests.totc.BobSearches
 import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -122,14 +124,14 @@ constructor(
         }
         with(SharedLocUse) {
             claim(Ds2DreamLocs.brazier, Ds2DreamObjs.tinderbox, "Dragon Slayer II", claims = { state == POTION && player.vars[Ds2DreamVarBits.brazier_lit] == 0 }) {
-                set(Ds2DreamVarBits.brazier_lit, 1)
+                VarPlayerIntMapSetter.set(player, Ds2DreamVarBits.brazier_lit, 1)
                 mes("You light the brazier.") // Authored (not Wiki): Dream Mentor's line.
             }
             claim(Ds2DreamLocs.brazier, Ds2DreamObjs.dream_potion, "Dragon Slayer II", claims = { state == POTION }) {
                 usePotion()
             }
         }
-        check(onLocOpLabel(locTypes, Ds2DreamLocs.barrier, "Pass-through") { passBarrier(it.loc) }) {
+        check(onLocOpLabel(locTypes, Ds2DreamLocs.barrier, "Pass-through") { passBarrier(it) }) {
             "DS2: ds2_dream_barrier has no 'Pass-through' op"
         }
         onEvent<NpcKilledEvent> { robertKilled(this) }
