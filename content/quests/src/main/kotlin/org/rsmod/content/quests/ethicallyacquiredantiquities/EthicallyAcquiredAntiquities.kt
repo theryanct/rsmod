@@ -565,7 +565,7 @@ constructor(
     )
 
     private val interrogation by lazy {
-        val title = "Talking to Curator Haig Halen after finding the diadem"
+        val title = INTERROGATION_TITLE
         val nodes = dialogue.branch(title, DIADEM_OPTION)
         val pool = nodes.filterIsInstance<QuestDialogue.Node.Option>()
         val after = nodes.dropWhile { it !is QuestDialogue.Node.Option }.dropWhile { it is QuestDialogue.Node.Option }
@@ -593,7 +593,9 @@ constructor(
     private suspend fun ProtectedAccess.interrogate(npc: Npc, ordinary: Map<String, suspend () -> Unit>) {
         val start = state
         val talk = interrogation
-        say(npc, talk.greeting)
+        // Read the greeting from its transcript section each time (the lookup is what records the
+        // section for the shared-npc probes; the rest comes from the parsed interrogation).
+        say(npc, dialogue.section(INTERROGATION_TITLE).filterIsInstance<QuestDialogue.Node.Line>().first())
         // The Transcript's menu: Fossil Island, the diadem, then Haig's other topics.
         val labels = listOf(HAIG_TOPICS[0], DIADEM_OPTION) + HAIG_TOPICS.drop(1)
         val label = labels[menu("Select an option", hotkeys = false, choices = labels)]
@@ -665,6 +667,8 @@ constructor(
     }
 
     companion object {
+        private const val INTERROGATION_TITLE = "Talking to Curator Haig Halen after finding the diadem"
+
         const val STARTED = 2
         const val INVESTIGATE = 4
         const val VISITORS = 6

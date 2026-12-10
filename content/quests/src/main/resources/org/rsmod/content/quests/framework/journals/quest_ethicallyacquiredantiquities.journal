@@ -14,7 +14,9 @@ before	<col=000080>Requirements:</col>
 req	Children of the Sun
 req	Shield of Arrav
 req	Level 25 Thieving
+# Step 2's line is authored (the Wiki journal transcript marks it 'Missing'), worded from the step 3 line.
 step	2	2	Talking to the curator
+line	<col=000080>I noticed an <col=800000>Empty Display</col> in the <col=800000>Grand Museum</col> of <col=800000>Civitas Illa Fortis</col>. The <col=800000>Display</col> apparently contained <col=800000>Xerna's Diadem</col>, but it was recently stolen. I should speak to the <col=800000>Museum Curator</col> about it.</col>
 step	3	4	Looking for clues
 line	<col=000080>I noticed an <col=800000>Empty Display</col> in the <col=800000>Grand Museum</col> of <col=800000>Civitas Illa Fortis</col>. The <col=800000>Display</col> apparently contained <col=800000>Xerna's Diadem</col>, but it was recently stolen. I spoke to the <col=800000>Museum Curator</col> and he offered me a reward in return for recovering the <col=800000>Diadem</col>. I should start by investigating the <col=800000>Museum</col> for clues.</col>
 step	4	6	Asking around
