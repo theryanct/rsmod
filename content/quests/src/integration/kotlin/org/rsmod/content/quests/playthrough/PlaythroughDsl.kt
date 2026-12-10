@@ -34,6 +34,11 @@ class Playthrough(
     val strictStart: CoordGrid? = null,
     /** Strict mode: quest-only areas a walk may teleport into / out of ([PlaythroughBuilder.strictTeleportArea]). */
     val strictTeleports: List<StrictTeleportArea> = emptyList(),
+    /**
+     * Opt-in real combat ([PlaythroughBuilder.combat]): PvN/NvP combat, retaliation, weapon styles and
+     * the special-attack modules ([CombatScripts]), so a playthrough fights and uses real specs.
+     */
+    val combat: Boolean = false,
 )
 
 /**
@@ -63,7 +68,7 @@ fun playthrough(
     val builder = PlaythroughBuilder().apply(block)
     return Playthrough(
         quest, scripts.toList(), builder.steps.toList(), builder.loginRelocations.toList(), builder.strictStart,
-        builder.strictTeleports.toList(),
+        builder.strictTeleports.toList(), builder.combat,
     )
 }
 
@@ -158,6 +163,11 @@ sealed class PlaythroughStep {
          * check and spawn it at [at] (or next to the player) as before.
          */
         val scripted: Boolean = false,
+        /**
+         * Fallback labels, used only when a menu opens with no [options] left: the first one the
+         * menu offers is picked (SpecPlayer walks a section's menus out with these).
+         */
+        val walkOut: List<String> = emptyList(),
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $npc${closeAt.suffix()}"
@@ -168,7 +178,14 @@ sealed class PlaythroughStep {
      * (map obj spawns aren't loaded) one is placed at [near] (logged as a warning).
      */
     /** [from]: the tile to take it from (an obj on a table: one orthogonal side without a wall). */
-    class PickUp(val obj: String, val near: CoordGrid, val radius: Int, val from: CoordGrid? = null) : PlaythroughStep() {
+    /** [placeIfMissing] false: no [obj] on the floor fails the step (SpecPlayer drop sources: no stand-in item). */
+    class PickUp(
+        val obj: String,
+        val near: CoordGrid,
+        val radius: Int,
+        val from: CoordGrid? = null,
+        val placeIfMissing: Boolean = true,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "take $obj near $near"
     }
@@ -419,6 +436,16 @@ sealed class PlaythroughStep {
             get() = "walk every dialogue branch of ${npc ?: "every quest npc"}"
     }
 
+    /**
+     * Kills [npc] near [at] again and again, as a player farming a drop does, until [obj] lies on
+     * the floor within [radius] of [at], then picks it up; fails after [maxKills] kills. The drop
+     * is rolled by the real drop tables (no forced roll, no placed item).
+     */
+    class KillForDrop(val npc: String, val at: CoordGrid, val obj: String, val maxKills: Int, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "kill $npc until it drops $obj"
+    }
+
     /** Spawns [npc] and kills it with one big hit (needs the death scripts loaded). */
     class Kill(
         val npc: String,
@@ -463,6 +490,21 @@ sealed class PlaythroughStep {
     }
 
     /** Advances [ticks] game ticks with the player left alone. */
+    /**
+     * A real fight (needs `combat = true`): Attack on [npc], then ticks until [until] holds, the
+     * player clicking Attack again whenever the interaction drops (as a player would).
+     */
+    class Fight(
+        val npc: String,
+        val at: CoordGrid?,
+        val untilDesc: String,
+        val maxTicks: Int,
+        val until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "fight $npc until $untilDesc"
+    }
+
     class Idle(val ticks: Int) : PlaythroughStep() {
         override val desc: String
             get() = "idle $ticks ticks"
@@ -482,6 +524,18 @@ sealed class PlaythroughStep {
      * [sub] is a dynamic child's slot (-1: the component itself), [op] the op slot (1-10).
      */
     /** [obj]: the clicked slot's obj, as the client sends it (shop slots check it). */
+    /** A drag on [component] from sub [fromSub] to [toSub] (IfButtonD: DS2's fossil map swaps). */
+    class IfButtonD(
+        val component: String,
+        val fromSub: Int,
+        val toSub: Int,
+        val fromObj: String? = null,
+        val toObj: String? = null,
+    ) : PlaythroughStep() {
+        override val desc: String
+            get() = "drag $component $fromSub -> $toSub"
+    }
+
     class IfButton(
         val component: String,
         val sub: Int = -1,
@@ -733,6 +787,9 @@ class PlaythroughBuilder {
     /** Strict mode: the start tile (see [Playthrough.strictStart]). */
     var strictStart: CoordGrid? = null
 
+    /** Real combat for this playthrough (see [Playthrough.combat]); `combat = true` in the block. */
+    var combat: Boolean = false
+
     internal val strictTeleports = mutableListOf<StrictTeleportArea>()
 
     /**
@@ -783,11 +840,12 @@ class PlaythroughBuilder {
         resumeFromState: Int? = null,
         from: CoordGrid? = null,
         scripted: Boolean = false,
+        walkOut: List<String> = emptyList(),
     ) {
         steps +=
             PlaythroughStep.NpcOp(
                 npc, "Talk-to", at, options, true, closeAt, resume, resumeNpc, resumeFromState,
-                from = from, scripted = scripted,
+                from = from, scripted = scripted, walkOut = walkOut,
             )
     }
 
@@ -808,8 +866,13 @@ class PlaythroughBuilder {
             )
     }
 
-    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10, from: CoordGrid? = null) {
-        steps += PlaythroughStep.PickUp(obj, near, radius, from)
+    fun pickUp(obj: String, near: CoordGrid, radius: Int = 10, from: CoordGrid? = null, placeIfMissing: Boolean = true) {
+        steps += PlaythroughStep.PickUp(obj, near, radius, from, placeIfMissing)
+    }
+
+    /** See [PlaythroughStep.KillForDrop]. */
+    fun killForDrop(npc: String, obj: String, at: CoordGrid, maxKills: Int = 200, radius: Int = 16) {
+        steps += PlaythroughStep.KillForDrop(npc, at, obj, maxKills, radius)
     }
 
     fun locOp(
@@ -1049,9 +1112,19 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Idle(ticks)
     }
 
+    /** Fights [npc] for real (`combat = true`) until [until] (player, the npc fought) holds, within [maxTicks]. */
+    fun fightUntil(npc: String, untilDesc: String, at: CoordGrid? = null, maxTicks: Int = 500, until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean) {
+        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until)
+    }
+
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */
     fun npcKilled(npc: String, at: CoordGrid? = null, scripted: Boolean = false) {
         steps += PlaythroughStep.NpcKilled(npc, at, scripted)
+    }
+
+    /** Drags [fromSub] onto [toSub] of [component] through the real IfButtonDHandler, then settles. */
+    fun ifButtonD(component: String, fromSub: Int, toSub: Int, fromObj: String? = null, toObj: String? = null) {
+        steps += PlaythroughStep.IfButtonD(component, fromSub, toSub, fromObj, toObj)
     }
 
     fun ifButton(component: String, sub: Int = -1, op: Int = 1, obj: String? = null, settle: Boolean = true) {

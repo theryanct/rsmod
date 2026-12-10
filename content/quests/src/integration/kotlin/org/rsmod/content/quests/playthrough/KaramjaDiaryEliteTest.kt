@@ -13,6 +13,7 @@ import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.KaramjaEliteScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.skills.agility.brimhaven.BrimhavenArena
 import org.rsmod.content.skills.herblore.HerbloreMixes
 import org.rsmod.content.skills.runecraft.Runecraft
@@ -83,6 +84,7 @@ class KaramjaDiaryEliteTest {
 
     @Test
     fun GameTestState.`4 anti-venom made in the horse shoe mine`() = task(HerbloreMixes::class) {
+        completeOtherQuest(DRUIDIC_RITUAL) // Herblore needs Druidic Ritual (QuestGates default on)
         setLevel("herblore", 87)
         give("antidote++4")
         give("snakeboss_scale", 40)

@@ -6,6 +6,7 @@
 Each test pins a checker bug the ASH / Lunar Diplomacy loops hit on 2026-12-08.
 """
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -132,12 +133,28 @@ class Landmines(Tmp):
         return {f["rule"] for f in r["findings"]}
 
     def test_item_sources(self):
-        base = open(IMP, encoding="utf-8").read()
+        # The fixture adds its own [item_sources]: drop the spec's (one table per file in TOML).
+        base = re.sub(r"\n\[item_sources\][^\[]*", "\n", open(IMP, encoding="utf-8").read())
         good = base + '\n[item_sources]\nred_bead = "drop:imp@3100,3250,0"\nwhite_bead = "spawn:3225,3290,0"\n'
         self.assertNotIn("item_source", self.rules(self.lint(good)))
         for bad in ('"drop:imp"', '"chest:x"', '"locker:sack"', '"spawn:imp"'):
             r = self.lint(base + f'\n[item_sources]\nred_bead = {bad}\n')
             self.assertIn("item_source", self.rules(r), bad)
+
+    def test_make_source_and_loc_at(self):
+        # v5 ext 4: make:<used>><target> needs an [[interact]] of the pair giving the obj; [test].loc_at tiles.
+        lunar = open(os.path.join(os.path.dirname(IMP), "lunar_diplomacy.toml"), encoding="utf-8").read()
+        self.assertNotIn("item_source", self.rules(self.lint(lunar)))
+        no_rule = lunar.replace('"make:tinderbox>bullseye_lantern_unlit_lunar_quest"', '"make:spade>bullseye_lantern_unlit_lunar_quest"')
+        self.assertIn("item_source", self.rules(self.lint(no_rule)))
+        self.assertIn("item_source", self.rules(self.lint(lunar.replace('"make:tinderbox>bullseye_lantern_unlit_lunar_quest"', '"make:tinderbox"'))))
+        bad_tile = lunar.replace("quest_lunar_cannon_symbol_multi = [2227, 3785, 3]", "quest_lunar_cannon_symbol_multi = [2227, 3785]")
+        self.assertIn("expr_shape", self.rules(self.lint(bad_tile)))
+        # v5 ext 5: make:<loc>><obj> needs the loc's giving [[interact]] and its [test].loc_at tile.
+        no_tile = lunar.replace(", air_altar = [2843, 4833, 0]", "")
+        self.assertIn("item_source", self.rules(self.lint(no_tile)))
+        wrong_obj = lunar.replace('"make:air_altar>dramen_staff"', '"make:air_altar>dramen_staff_fire"')
+        self.assertIn("item_source", self.rules(self.lint(wrong_obj)))
 
     def test_specplayer_pins(self):
         base = open(IMP, encoding="utf-8").read()
@@ -670,6 +687,42 @@ class SpecPlayerReport(unittest.TestCase):
             self.assertEqual("imp_catcher\t2\t2\t2\tGAPS\tgrant 1", rows[1])
             import quest_verdict as V
             self.assertEqual("2", V.specplayer_rows(os.path.join(d, ".data", "integ", "specplayer.tsv"))["imp_catcher"]["walked"])
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+class UnlockProbes(unittest.TestCase):
+    """unlock_probes.py: locked side = a test hears the refusal line, open side = names gate + quest."""
+
+    def test_two_sides(self):
+        import unlock_probes as U
+        d = tempfile.mkdtemp()
+        try:
+            def put(rel, text):
+                path = os.path.join(d, *rel.split("/"))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            put("content/quests/src/main/kotlin/q/gq/GoodQuest.kt", 'val GOOD_QUEST: QuestDef = QuestDef("Good Quest", 10)\n')
+            put("content/skills/x/src/main/kotlin/x/Gates.kt",
+                'object TrekGate {\n    fun ok() {\n        if (!p.isQuestComplete(GOOD_QUEST)) {\n            mes("You need to complete Good Quest to trek here.")\n        }\n    }\n}\n'
+                'object GliderGate {\n    fun fly() {\n        mes("You need to complete Good Quest to fly the gliders.")\n    }\n}\n')
+            put("content/skills/x/src/integration/kotlin/x/TrekGateTest.kt",
+                'class T { fun t() { TrekGate.ok(); assert("You need to complete Good Quest to trek here."); completeOtherQuest(GOOD_QUEST) } }\n')
+            out = os.path.join(d, "out.tsv")
+            argv = sys.argv
+            sys.argv = ["unlock_probes.py", "--repo", d, "--out", out]
+            try:
+                self.assertEqual(0, U.main())
+            finally:
+                sys.argv = argv
+            rows = [r.split("\t") for r in open(out, encoding="utf-8").read().splitlines()[1:]]
+            by = {(r[0], r[1]): r for r in rows}
+            check = by[("GOOD_QUEST", "complete_check")]
+            self.assertEqual(["yes", "yes", "yes"], check[3:6])
+            # both need_messages live in one file: TrekGate's is heard (locked), the glider line isn't
+            needs = sorted((int(r[2].rsplit(":", 1)[1]), r[3]) for r in rows if r[1] == "need_message")
+            self.assertEqual([(4, "yes"), (10, "no")], needs)
         finally:
             shutil.rmtree(d, ignore_errors=True)
 

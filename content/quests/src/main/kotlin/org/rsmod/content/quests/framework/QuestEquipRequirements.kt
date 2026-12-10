@@ -7,6 +7,7 @@ import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYE
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
@@ -25,7 +26,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Failure lines are authored (the Wiki gives none).
  */
 public object QuestEquipRequirements {
-    private class Gate(val quest: QuestDef, val verb: String, val objs: List<String>)
+    private class Gate(val quest: QuestDef, val verb: String, val objs: List<String>, val message: String? = null)
 
     private val gates: List<Gate> =
         listOf(
@@ -54,6 +55,13 @@ public object QuestEquipRequirements {
                 listOf("viking_helmet_slash", "viking_helmet_crush", "viking_helmet_range", "viking_helmet_magic"),
             ),
             Gate(FREMENNIK_TRIALS, "wield", listOf("viking_sword")),
+            // Zogre Flesh Eaters: the inoculation bracelet, with the Wiki's own refusal line.
+            Gate(
+                ZOGRE,
+                "wear",
+                listOf("jewl_bracelet_of_innoculation"),
+                "You need to have completed the Zogre Flesh Eaters quest to wear a bracelet of inoculation.",
+            ),
             // Recruitment Drive: initiate sallet / hauberk / cuisse.
             Gate(RECRUITMENT_DRIVE, "wear", listOf("basic_tk_helm", "basic_tk_body", "basic_tk_legs")),
             // The Slug Menace: proselyte sallet / hauberk / cuisse / tasset.
@@ -76,7 +84,7 @@ public object QuestEquipRequirements {
             val req =
                 EquipRequirements.Requirement(
                     key = "quest:${g.quest.name}",
-                    message = "You need to complete ${g.quest.name} to ${g.verb} this.",
+                    message = g.message ?: "You need to complete ${g.quest.name} to ${g.verb} this.",
                 ) { player -> player.isQuestComplete(g.quest) }
             g.objs.forEach { EquipRequirements.register(it, req) }
         }
@@ -85,7 +93,16 @@ public object QuestEquipRequirements {
                 it.statBase(stats.agility) >= 50
             }
         crystal.forEach { EquipRequirements.register(it, agility) }
+        // Mythical cape (Wiki: Dragon Slayer II's reward, bought from Jack at the Mythical Cape Store
+        // in the Myths' Guild for 10,000 coins).
+        // TODO(DS2): Dragon Slayer II isn't built, so it stays locked; gate on its QuestDef then.
+        val ds2 = EquipRequirements.Requirement(key = "quest:Dragon Slayer II", message = DS2_MESSAGE) { false }
+        UNBUILT_DS2.forEach { EquipRequirements.register(it, ds2) }
     }
+
+    /** Items whose quest isn't built yet: locked until it is (lock on sight). */
+    public val UNBUILT_DS2: List<String> = listOf("mythical_cape")
+    public const val DS2_MESSAGE: String = "You need to complete Dragon Slayer II to wear this."
 }
 
 /** Installs [QuestEquipRequirements] at startup. */

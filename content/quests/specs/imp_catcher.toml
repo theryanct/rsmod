@@ -22,10 +22,24 @@ skills = []
 [items]
 beads = ["red_bead", "yellow_bead", "black_bead", "white_bead"]
 
+# Where SpecPlayer gets each bead (Wiki "Imp Catcher": kill imps for them; imp drop table, each 5/128).
+# The imp spawn south of Draynor Manor (world-spawns npcs.toml, 3073,3250,0), nearest the tower.
+[item_sources]
+red_bead = "drop:imp@3073,3250,0"
+yellow_bead = "drop:imp@3073,3250,0"
+black_bead = "drop:imp@3073,3250,0"
+white_bead = "drop:imp@3073,3250,0"
+
 # Journal step 2 once all four beads are carried (the value stays 1 until they are handed in).
 [[journal]]
 when = ["state=1", "carries_all:beads"]
 step = 2
+
+# Without all four beads it is step 1 ("I need to collect some items by killing Imps"): both steps
+# are pinned to stage 1, so with no rule the journal showed step 2 at state 1 (SpecPlayer journal check 12-09).
+[[journal]]
+when = ["state=1"]
+step = 1
 
 [[talk]]
 npcs = ["wizard_mizgog_quest", "wizard_mizgog_post"]

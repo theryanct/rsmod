@@ -3,6 +3,10 @@
 A Porcine of Interest	farming_shopkeeper_1	0,40	window: no registration wants this state and no default	cosmetic
 A Soul's Bane	soulbane_tolna	0,13	empty: branch shows nothing	cosmetic
 A Soul's Bane	soulbane_tolna	1-4,6,8,10,12	empty: branch shows nothing	progress
+# A Tail of Two Cats: Bob is a personal spawn only while he's being looked for (15/30/60 and after); Unferth has no pre-DS2 post-quest talk on the Wiki.
+A Tail of Two Cats	death_growncat_black_vis	0,70	empty: branch shows nothing	cosmetic
+A Tail of Two Cats	death_growncat_black_vis	5,10,65	empty: branch shows nothing	progress
+A Tail of Two Cats	unferth	70	window: no registration wants this state and no default	cosmetic
 Alfred Grimhand's Barcrawl	bar.npc()	0,2	window: no registration wants this state and no default	cosmetic
 Alfred Grimhand's Barcrawl	bar.npc()	1	window: no registration wants this state and no default	progress
 Big Chompy Bird Hunting	bugs	65	window: no registration wants this state and no default	cosmetic

@@ -101,6 +101,7 @@ constructor(
     private val tears: TearsMinigame,
     private val launcher: ProtectedAccessLauncher,
     private val xpMods: XpModifiers,
+    private val hamGuards: HamStoreroomGuards,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "dttd") }
     private val mistagTalk by lazy { QuestDialogue.load(DeathToTheDorgeshuun::class.java, "mistag") }
@@ -204,6 +205,7 @@ constructor(
         followers.persist(ZANIK_KEY, DttdNpcs.zanik_follower) { wantsZanik(it) }
         onPlayerLogin {
             syncLostTribeAfter(player)
+            if (inStoreroom(player.coords)) hamGuards.spawn(player)
             // A logout despawns the guards (temp spawns), and a login inside the storeroom doesn't come
             // through the trapdoor: put back the ones not yet killed (diag c65524376: after a relog guard
             // 4 was gone for good). At login, not per tick: a later respawn churned them at their posts.
@@ -800,6 +802,7 @@ constructor(
         if (player.questState(DTTD) < STOREROOM) return
         telejump(collision.nearestWalkable(STOREROOM_LANDING, 2))
         lastSeen.remove(player)
+        hamGuards.spawn(player) // After the quest: the pickpocketable guards (HamStorerooms).
         if (player.questState(DTTD) != STOREROOM) return
         spawnGuards()
         zanik(player)?.let { it.teleport(collision, STOREROOM_LANDING) }
@@ -808,6 +811,7 @@ constructor(
 
     private fun ProtectedAccess.leaveStoreroom() {
         despawnGuards()
+        hamGuards.despawn(player)
         telejump(TRAPDOOR.translate(0, 1))
         lastSeen.remove(player)
         zanik(player)?.let { it.teleport(collision, TRAPDOOR.translate(0, 1)) }

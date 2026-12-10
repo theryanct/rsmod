@@ -2,9 +2,11 @@ package org.rsmod.content.quests.framework.spec
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.invs
+import org.rsmod.api.death.QuestDropItems
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -144,6 +146,10 @@ constructor(
             e.npc?.let { npc(it) }
             e.loc?.let { name -> locTypes.values.firstOrNull { it.internalName == name } ?: throw QuestSpecException("$key: [[external]] no loc '$name'") }
         }
+        // A quest item a monster drops is never noted (NotedDrops would drop a note no guard counts).
+        for (o in spec.itemSources.filterValues { it.kind == "drop" }.keys + spec.drops.map { it.obj }) {
+            QuestDropItems.register(obj(o).id)
+        }
         if (spec.journal.isNotEmpty()) {
             JournalStages.register(quest) { player ->
                 spec.journal.firstOrNull { rule -> rule.whenAll.all { test(bound, player, it) } }?.step
@@ -269,7 +275,9 @@ constructor(
             val level = if (s.boostable) player.stat(stat) else player.statBase(stat)
             if (level < s.level) return false
         }
-        if (player.combatLevel < req.combat) return false
+        // From the stats, as the quests' own hooks check (Dream Mentor): the appearance's cached level
+        // only moves when CombatLevelScript runs (SpecPlayer 12-09: staged 99s, still refused).
+        if (PlayerSkillXP.calculateCombatLevel(player) < req.combat) return false
         return player.questPoints >= req.qp
     }
 

@@ -100,7 +100,10 @@ internal object SpecPlan {
             for (rule in rules) {
                 for ((to, hook) in targets(rule.then)) out += Edge(null, to, trig(rule, null), rule.whenAll, hook)
                 for (after in rule.after) {
-                    for ((to, hook) in targets(after.actions)) out += Edge(null, to, trig(rule, null), rule.whenAll + after.ifAll, hook)
+                    // An after gated on var:X=N, where an option sets X=N (Lunar's "Rub away!" sets the
+                    // symbol var its after checks): the edge picks that option, else the menu has no pick.
+                    val opt = options.entries.firstOrNull { (_, acts) -> after.ifAll.any { p -> p.startsWith("var:") && "set_var:${p.removePrefix("var:")}" in acts } }?.key
+                    for ((to, hook) in targets(after.actions)) out += Edge(null, to, trig(rule, opt), rule.whenAll + after.ifAll, hook)
                 }
                 // An option's actions fire from any rule whose section can offer it; the driver picks
                 // the option and the runner fails "never offered" if this rule's section doesn't.
@@ -140,6 +143,29 @@ internal object SpecPlan {
      * Shortest path 0 -> complete (BFS over states; ties keep spec order, so the first rule wins).
      * Prefers edges that need no driver when both reach the same state. Empty = unreachable.
      */
+    /**
+     * The planner walks quest states only, so it can pick the same var-gated edge twice (Lunar's five
+     * jinx symbols: every symbol's after moves 110->112->..->120, gated on its own symbolpresN=2).
+     * Once an edge has made `var:X=N` true (its option set it), a later edge gated on that var would
+     * hit the rule ahead of it instead ("no symbol here"): take an equivalent edge whose var is unused.
+     */
+    fun distinctVarEdges(path: List<Pair<Int, Edge>>, edges: List<Edge>, complete: Int): List<Pair<Int, Edge>> {
+        val used = HashSet<String>()
+        fun vars(e: Edge) = e.guards.filter { it.startsWith("var:") }
+        return path.map { (from, e) ->
+            val chosen =
+                if (vars(e).none { it in used }) e
+                else
+                    edges.firstOrNull { c ->
+                        c.to == e.to && (c.from == null || c.from == from) && c.trigger::class == e.trigger::class &&
+                            vars(c).isNotEmpty() && vars(c).none { it in used } &&
+                            c.guards.filterNot { it.startsWith("var:") }.all { guardOk(it, from, complete) }
+                    } ?: e
+            used += vars(chosen)
+            from to chosen
+        }
+    }
+
     fun shortestPath(spec: QuestSpec, edges: List<Edge> = edges(spec)): List<Pair<Int, Edge>> {
         val ordered = edges.sortedBy { if (it.needsDriver) 1 else 0 }
         val prev = HashMap<Int, Pair<Int, Edge>>()

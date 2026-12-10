@@ -123,7 +123,11 @@ Where a player gets a quest item, for the self-playing runner (the game never re
 Search), `pot = "shop:generalshopkeeper1@3212,3247,0"` (walk there, Trade, Buy-1 clicks; coins are
 granted as a `setup` supply row; without `@tile` the item is granted = gap), `rope = "supply:"` (a Wiki
 {{Quest details}} "items required" item the player brings in: granted when missing, logged as a
-`setup` row; anything obtained DURING the quest needs a real shop/drop/spawn/locker source). An item a guard needs
+`setup` row; anything obtained DURING the quest needs a real shop/drop/spawn/locker/make source),
+`lit_lantern = "make:tinderbox>unlit_lantern"` (v5 extension 4: made in the backpack, the first obj used on
+the second; both are sourced first, an `[[interact]]` obj/use rule of the pair must give it, and it is made
+once a run; extension 5: `make:<loc>><obj>` uses the obj on a loc, e.g. a sink or an altar: an `[[interact]]`
+loc=<loc> use=[<obj>] must give it and `[test].loc_at` must place the loc). An item a guard needs
 (`carries*`, `handing:`, `can_hand_in:`) with no source and no `[[drops]]` row is granted when
 missing and reported as a `grant` gap (the grader warns `item_source`).
 
@@ -214,7 +218,9 @@ v5: `choice = [{ obj, count }]` documents an in-dialogue pick (Roving Elves' bow
 For the generated playthrough: `start = [x,z,level]`, `scripts = [...]` extra plugin scripts the
 runner loads besides the quest's (PlayerHitScript, NpcHitScript, TempSpawnsScript come by default),
 and `npc_at = { <npc> = [x,z,level] }` real toml spawns (the runner snaps to spawns within 12 tiles,
-so give the real one).
+so give the real one). `loc_at = { <loc> = [x,z,level] }` (v5 extension 4, SpecPlayer only): where a loc the spec's
+`[[interact]]` uses stands; SpecPlayer walks there instead of looking around the player (Lunar's jinx
+symbols are on different decks).
 
 ## Changing the format
 
@@ -258,3 +264,11 @@ so give the real one).
 - 5 (2026-12-09, extension 3, devops): additive. `[specplayer.pins]` (loader + BUILT_KEYS + speclint
   `pin` + loader/speclint tests; the grader ignores it: test-only). SpecPlayer stages requirements,
   reports `stand_in` / `pin`; SpecPlayAllTest plays every spec against a shrink-only baseline.
+- 5 (2026-12-09, extension 4, devops): additive. `[item_sources]` `make:<used>><target>` (loader +
+  speclint `item_source` incl. the giving `[[interact]]`; the grader counts it as a source) and `[test].loc_at`
+  (harness + speclint `expr_shape`/sym; the grader ignores `[test]`). SpecPlayer makes items once a run and
+  walks loc_at tiles. Tools tests cover both.
+- 5 (2026-12-09, extension 5, devops): additive. `make:<loc>><obj>`: the first name may be a loc with an
+  `[[interact]]` loc/use rule giving the item (speclint `item_source`: the rule and a `[test].loc_at` tile;
+  the grader counts it as a source like any make:). SpecPlayer uses the obj on the loc at its tile, and walks
+  a talk's menus out (`action end`, else the first option that doesn't loop back) when the spec names no option.

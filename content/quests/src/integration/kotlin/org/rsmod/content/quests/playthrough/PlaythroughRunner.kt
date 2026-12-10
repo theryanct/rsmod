@@ -205,6 +205,10 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
                 script.qualifiedName.orEmpty().startsWith("org.rsmod.content.skills.magic.") ||
                     script.java.constructors.any { c -> c.parameterTypes.any { it.name == "org.rsmod.api.spells.MagicSpellRegistry" } }
             }
+        if (playthrough.combat) {
+            play(CombatScripts.scripts, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES))
+            return
+        }
         play(emptyList(), if (magic) StrictScripts.childModule(all = false) else null)
         return
     }
@@ -553,6 +557,7 @@ class PlaythroughRunner(
                 is PlaythroughStep.HeldSubOp -> step.obj
                 is PlaythroughStep.PickUp -> step.obj
                 is PlaythroughStep.Kill -> step.npc
+                is PlaythroughStep.KillForDrop -> "${step.npc}>${step.obj}"
                 is PlaythroughStep.KillSpawned -> step.npc
                 is PlaythroughStep.NpcKilled -> step.npc
                 else -> ""
@@ -637,6 +642,7 @@ class PlaythroughRunner(
                     is PlaythroughStep.UseOnNpc -> npcSpawnTile(step.npc, step.at, step.scripted)
                     is PlaythroughStep.Interrupt -> npcSpawnTile(step.npc, step.at, step.scripted)
                     is PlaythroughStep.Kill -> npcSpawnTile(step.npc, step.at, step.scripted)
+                    is PlaythroughStep.KillForDrop -> npcSpawnTile(step.npc, step.at, false)
                     is PlaythroughStep.NpcKilled -> npcSpawnTile(step.npc, step.at, step.scripted)
                     is PlaythroughStep.LocOp -> step.from ?: step.near
                     is PlaythroughStep.UseOnLoc -> step.from ?: step.near
@@ -1383,16 +1389,19 @@ class PlaythroughRunner(
             is PlaythroughStep.HeldOp -> heldOp(step)
             is PlaythroughStep.HeldSubOp -> heldSubOp(step)
             is PlaythroughStep.Kill -> kill(step)
+            is PlaythroughStep.KillForDrop -> killForDrop(step)
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
             is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
+            is PlaythroughStep.Fight -> fight(step)
             is PlaythroughStep.Idle -> {
                 // Keep the game messages an idle step sees (a background action's own, e.g. a
                 // chop loop) for later failure messages: they only live one tick.
                 tick(step.ticks)
             }
             is PlaythroughStep.IfButton -> ifButton(step)
+            is PlaythroughStep.IfButtonD -> ifButtonD(step)
             is PlaythroughStep.Unequip -> unequip(step)
             is PlaythroughStep.CastOnHeld -> castOnHeld(step)
             is PlaythroughStep.PauseButton -> pauseButton(step)
@@ -1727,6 +1736,26 @@ class PlaythroughRunner(
 
     /* Actions */
 
+    private fun fight(step: PlaythroughStep.Fight) {
+        if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
+        var npc = npcFor(step.npc, step.at, scripted = false)
+        clickNpc(npc, "Attack")
+        var clicks = 1
+        for (t in 1..step.maxTicks) {
+            tick()
+            if (step.until(player, npc)) {
+                log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
+                return
+            }
+            if (player.interaction == null && !player.isDelayed) {
+                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = npcFor(step.npc, step.at, scripted = false)
+                clickNpc(npc, "Attack")
+                clicks++
+            }
+        }
+        fail("'${step.untilDesc}' never held within ${step.maxTicks} ticks of fighting ${step.npc} ($clicks clicks); recent messages: ${recentMessages.toList()}")
+    }
+
     private fun npcOp(step: PlaythroughStep.NpcOp) {
         val resume = step.resumeNpc
         val from = step.resumeFromState
@@ -1751,7 +1780,7 @@ class PlaythroughRunner(
                 clickNpc(npc, "Talk-to")
             }
         val options = if (lenientRedo) step.options + step.resume else step.options
-        drive(options, step.expectDialogue, closeAt = step.closeAt) { diagnosis }
+        drive(options, step.expectDialogue, closeAt = step.closeAt, walkOut = step.walkOut) { diagnosis }
     }
 
     private fun npcOpFrom(step: PlaythroughStep.NpcOpFrom) {
@@ -2226,6 +2255,36 @@ class PlaythroughRunner(
         drive(step.options, step.expectDialogue, closeAt = step.closeAt) { "held op $op on ${step.obj}" }
     }
 
+    private fun killForDrop(step: PlaythroughStep.KillForDrop) {
+        val type = objType(step.obj)
+        // What the kills left on the floor (CI 48400450746: 200 imps, no red bead): say what dropped.
+        val seen = HashMap<Int, Int>()
+        val deaths = ArrayList<CoordGrid>()
+        for (kills in 1..step.maxKills) {
+            val target = npcFor(step.npc, step.at)
+            if (deaths.size < 5) deaths += target.coords
+            kill(PlaythroughStep.Kill(step.npc, step.at))
+            tick()
+            zonesAround(step.at, step.radius).flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }.forEach { seen.merge(it.type, 1, Int::plus) }
+            // The drop lands on the death tick or the next one.
+            repeat(DROP_SETTLE_TICKS) {
+                if (floorObj(type.id, step.at, step.radius)) {
+                    log("step $stepIndex", "${step.obj} dropped after $kills ${step.npc} kill(s)")
+                    pickUp(PlaythroughStep.PickUp(step.obj, step.at, step.radius, placeIfMissing = false))
+                    return
+                }
+                tick()
+            }
+        }
+        val names = seen.entries.sortedByDescending { it.value }.take(12).joinToString { (id, n) -> "${scope.objTypes.types[id]?.internalName ?: id}x$n" }
+        fail("no ${step.obj} from ${step.maxKills} ${step.npc} kills near ${step.at}; first deaths at $deaths; floor tally (obj x kill-ticks seen): [$names]")
+    }
+
+    private fun floorObj(id: Int, near: CoordGrid, radius: Int): Boolean =
+        zonesAround(near, radius).flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }.any {
+            it.type == id && it.coords.level == near.level && it.coords.chebyshevDistance(near) <= radius
+        }
+
     private fun kill(step: PlaythroughStep.Kill) {
         val npc = npcFor(step.npc, step.at, scripted = step.scripted)
         if (!step.harnessOnly) requireAttackOp(npc)
@@ -2337,6 +2396,25 @@ class PlaythroughRunner(
      * type follows the component's cache format, as the real client does: an old-style (if1)
      * component sends If1Button (no slot, no op, no if3 events), an if3 one If3Button.
      */
+    private fun ifButtonD(step: PlaythroughStep.IfButtonD) {
+        val packed = PlaythroughNames.component(step.component)
+        if (player.ui.modals.isEmpty() && player.ui.overlays.isEmpty()) fail("no interface is open to drag on ${step.component}")
+        lastActionState = state()
+        scope.client.clearOutgoing()
+        val id = CombinedId(packed ushr 16, packed and 0xFFFF)
+        val message =
+            net.rsprot.protocol.game.incoming.buttons.IfButtonD(
+                id,
+                step.fromSub,
+                step.fromObj?.let { objType(it).id } ?: -1,
+                id,
+                step.toSub,
+                step.toObj?.let { objType(it).id } ?: -1,
+            )
+        scope.client.queue(deps.ifButtonD, message)
+        drive(emptyList(), expectDialogue = false) { "drag ${step.component} ${step.fromSub} -> ${step.toSub}" }
+    }
+
     private fun ifButton(step: PlaythroughStep.IfButton) {
         val packed = PlaythroughNames.component(step.component)
         val comp = deps.componentTypes[org.rsmod.game.ui.Component(packed)]
@@ -2422,8 +2500,10 @@ class PlaythroughRunner(
         closeAt: CloseAt? = null,
         chooser: ((List<String>) -> Int)? = null,
         initialLabels: List<String>? = null,
+        walkOut: List<String> = emptyList(),
         diagnosis: () -> String,
     ) {
+        val fallback = ArrayDeque(walkOut)
         var pagesAfterOptions = 0
         var interrupted = false
         val pending = ArrayDeque(options)
@@ -2586,6 +2666,16 @@ class PlaythroughRunner(
                 closed = true
                 continue
             }
+            if (pending.isEmpty()) {
+                val out = fallback.firstOrNull { labelIndex(shown, it) >= 0 }
+                if (out != null) {
+                    while (fallback.isNotEmpty() && fallback.removeFirst() != out) Unit
+                    log("step $stepIndex menu", "walked out with \"$out\" from $shown")
+                    labels = null
+                    resume(dialogue.button, labelIndex(shown, out) + dialogue.firstSub)
+                    continue
+                }
+            }
             val want =
                 pending.firstOrNull()
                     ?: if (botMode) throw BotMenuPending(shown)
@@ -2720,6 +2810,7 @@ class PlaythroughRunner(
                 .flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }
                 .filter { it.type == type.id }
                 .minByOrNull { it.coords.chebyshevDistance(step.near) }
+        if (found == null && !step.placeIfMissing) fail("no ${step.obj} on the floor within ${step.radius} of ${step.near}")
         val obj =
             found
                 ?: run {
@@ -3751,11 +3842,19 @@ class PlaythroughRunner(
         }
 
     private fun launch(block: suspend ProtectedAccess.() -> Unit) {
+        val sent = scope.client.outgoingMessages.size
         if (!deps.protectedAccess.launch(player, block = block)) {
             fail(
                 "the player is busy (protected access unavailable): delayed=${player.isDelayed} " +
                     "modals=${player.ui.modals.values} suspended=${player.activeCoroutine?.isSuspended}"
             )
+        }
+        // A handler that refuses at once (item-on-item: "You need to complete ...") sends its mes
+        // before the next tick, and scope.advance() clears the capture first: keep those lines.
+        for (m in scope.client.outgoingMessages.drop(sent)) {
+            if (m !is MessageGame) continue
+            recentMessages.addLast(m.message)
+            if (recentMessages.size > RECENT_MESSAGES) recentMessages.removeFirst()
         }
     }
 
@@ -3866,6 +3965,7 @@ class PlaythroughRunner(
         /** The empty npc model OSRS uses for invisible stand-ins (tools/quest-check/npc_placeholder_models.py). */
         val PLACEHOLDER_MODELS = setOf(25362)
         const val KILL_TICKS = 50
+        const val DROP_SETTLE_TICKS = 2
         const val PAUSE_TICKS = 3
         const val TEST_OBSERVER = 1L
         const val PICKUP_DURATION = 500

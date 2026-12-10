@@ -72,7 +72,9 @@ object SpecPlaythrough {
         val npcAt = (test["npc_at"] as? Map<String, Any?>).orEmpty().mapValues { (n, v) -> tile(v, "[test].npc_at.$n") }
         @Suppress("UNCHECKED_CAST")
         val scripts = (test["scripts"] as? List<Any?>).orEmpty().map { it.toString() }
-        return SpecTest(key, test["start"]?.let { tile(it, "[test].start") }, npcAt, scripts)
+        @Suppress("UNCHECKED_CAST")
+        val locAt = (test["loc_at"] as? Map<String, Any?>).orEmpty().mapValues { (n, v) -> tile(v, "[test].loc_at.$n") }
+        return SpecTest(key, test["start"]?.let { tile(it, "[test].start") }, npcAt, scripts, locAt)
     }
 
     /** `[test].scripts` names (simple or qualified class names) resolved against the classpath. */
@@ -101,6 +103,8 @@ class SpecTest(
     val start: CoordGrid?,
     val npcAt: Map<String, CoordGrid>,
     val scripts: List<String>,
+    /** `[test].loc_at` (v5 extension 4): where a loc the spec interacts with stands, for SpecPlayer. */
+    val locAt: Map<String, CoordGrid> = emptyMap(),
 ) {
     /** The real spawn tile of [npc] from `[test].npc_at` (fails loudly when the spec doesn't list it). */
     fun npcAt(npc: String): CoordGrid =
