@@ -29,6 +29,8 @@ internal object CombatScripts {
             "org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript",
             "org.rsmod.content.interfaces.prayer.tab.scripts.PrayerDrainScript",
             "org.rsmod.content.generic.food.Eating",
+            // The child injector (combat modules' bindings) for pray().
+            "org.rsmod.content.quests.playthrough.ChildInjectorProbe",
         )
 
     /** The combat bindings and both special-attack modules (the registry and its content). */

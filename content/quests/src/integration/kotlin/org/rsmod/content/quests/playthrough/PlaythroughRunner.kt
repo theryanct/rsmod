@@ -1769,7 +1769,8 @@ class PlaythroughRunner(
     /** [PlaythroughStep.Pray]: clicks the prayer's own button on the prayer tab (PrayerTabScript), then checks it is on. */
     private fun pray(step: PlaythroughStep.Pray) {
         if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (the prayer tab is loaded with combat)")
-        val repo = deps.injector.getInstance(org.rsmod.content.interfaces.prayer.tab.PrayerRepository::class.java)
+        val injector = ChildInjectorProbe.current ?: fail("'${step.desc}': no combat child injector (ChildInjectorProbe not loaded)")
+        val repo = injector.getInstance(org.rsmod.content.interfaces.prayer.tab.PrayerRepository::class.java)
         val (component, prayer) =
             repo.prayerComponents.entries.firstOrNull {
                 val name = it.value.enabled.internalName

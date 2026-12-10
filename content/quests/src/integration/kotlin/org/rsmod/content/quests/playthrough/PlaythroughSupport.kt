@@ -51,8 +51,6 @@ constructor(
     val opObjT: org.rsmod.api.net.rsprot.handlers.OpObjTHandler,
     val ifButtonT: org.rsmod.api.net.rsprot.handlers.IfButtonTHandler,
     val ifButtonD: org.rsmod.api.net.rsprot.handlers.IfButtonDHandler,
-    /** For bindings only some playthroughs install (combat = true's PrayerRepository). */
-    val injector: com.google.inject.Injector,
     val if1Button: If1ButtonHandler,
     val ifSubOp: IfSubOpHandler,
     val componentTypes: org.rsmod.game.type.comp.ComponentTypeList,
