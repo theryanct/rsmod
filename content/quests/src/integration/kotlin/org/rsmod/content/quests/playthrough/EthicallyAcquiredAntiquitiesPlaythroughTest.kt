@@ -90,7 +90,7 @@ class EthicallyAcquiredAntiquitiesPlaythroughTest {
                 talk("betty", at = BETTY_AT, options = listOf("Have you seen a grey-haired man with a case?"))
                 expectState(EthicallyAcquiredAntiquities.NOTES)
                 expectCarrying("eaa_rune_order")
-                heldOp("eaa_rune_order", "Inspect")
+                heldOp("eaa_rune_order", "Read")
                 expectHeard("One that lets me travel, but not fight.")
                 expectState(EthicallyAcquiredAntiquities.HAIG_NEXT)
 

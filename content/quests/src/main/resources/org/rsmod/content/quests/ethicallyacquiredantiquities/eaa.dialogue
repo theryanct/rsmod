@@ -136,14 +136,14 @@
 2	line	Trader Crewmember	I don't think people would really like us talking all about their travels...
 2	line	Trader Crewmember	Although, we could use a hand... Think you could do us a small favour?
 2	select	Select an option
+# Hand-fixed: the Wiki puts "Not right now." beside the One Small Favour conds; each cond now offers both choices (the shared lines repeat).
 2	cond	If the player hasn't completed One Small Favour:
 3	option	Sure. What do you need?
 4	line	Player	Sure. What do you need?
-4	action	continues
-2	cond	If the player has completed One Small Favour:
-3	option	As long as it is just the one favour...
-4	line	Player	As long as it is just the one favour...
-4	action	continues
+3	option	Not right now.
+4	line	Player	Not right now.
+4	line	Trader Crewmember	Then I don't know anything about a man with a case.
+4	action	end
 3	line	Trader Crewmember	We've been meaning to get our old sails stitched up, but haven't had a chance to get away and have it done...
 3	line	Trader Crewmember	Hard to believe that Trader Stan had these clothes enchanted to re-stitch themselves so we can't ruin them, but the sails were too much to ask for! Some people's priorities, huh?
 3	line	Player	I suppose I can help with that.
@@ -154,10 +154,23 @@
 3	cond	If the player has room in their inventory:
 4	box	The trader hands you some old tattered sails.
 4	action	end
-2	option	Not right now.
-3	line	Player	Not right now.
-3	line	Trader Crewmember	Then I don't know anything about a man with a case.
-3	action	end
+2	cond	If the player has completed One Small Favour:
+3	option	As long as it is just the one favour...
+4	line	Player	As long as it is just the one favour...
+3	option	Not right now.
+4	line	Player	Not right now.
+4	line	Trader Crewmember	Then I don't know anything about a man with a case.
+4	action	end
+3	line	Trader Crewmember	We've been meaning to get our old sails stitched up, but haven't had a chance to get away and have it done...
+3	line	Trader Crewmember	Hard to believe that Trader Stan had these clothes enchanted to re-stitch themselves so we can't ruin them, but the sails were too much to ask for! Some people's priorities, huh?
+3	line	Player	I suppose I can help with that.
+3	line	Trader Crewmember	Perfect! There's a crafting store just down the road. They should be able to fix them up.
+3	cond	If the player's inventory is full:
+4	line	Player	Actually, I might need to make some space before I can take them.
+4	action	end
+3	cond	If the player has room in their inventory:
+4	box	The trader hands you some old tattered sails.
+4	action	end
 1	option	No thanks.
 0	section	Talking to a trader crewmember after declining doing the favour
 1	line	Trader Crewmember	Can I help you?
@@ -168,14 +181,39 @@
 2	line	Player	Have you seen a man with a case?
 2	line	Trader Crewmember	That depends. Are you ready to take us up on that favour?
 2	select	Select an option
+# Hand-fixed: the Wiki's "above" (back to the first chat's favour lines) is inlined, and "No thanks." moves into each cond's menu.
 2	cond	If the player hasn't completed One Small Favour:
 3	option	Sure. What do you need?
-4	action	above
+4	line	Player	Sure. What do you need?
+3	option	No thanks.
+4	line	Player	No thanks.
+4	action	end
+3	line	Trader Crewmember	We've been meaning to get our old sails stitched up, but haven't had a chance to get away and have it done...
+3	line	Trader Crewmember	Hard to believe that Trader Stan had these clothes enchanted to re-stitch themselves so we can't ruin them, but the sails were too much to ask for! Some people's priorities, huh?
+3	line	Player	I suppose I can help with that.
+3	line	Trader Crewmember	Perfect! There's a crafting store just down the road. They should be able to fix them up.
+3	cond	If the player's inventory is full:
+4	line	Player	Actually, I might need to make some space before I can take them.
+4	action	end
+3	cond	If the player has room in their inventory:
+4	box	The trader hands you some old tattered sails.
+4	action	end
 2	cond	If the player has completed One Small Favour:
 3	option	As long as it is just the one favour...
-4	action	above
-2	option	No thanks.
-3	action	above
+4	line	Player	As long as it is just the one favour...
+3	option	No thanks.
+4	line	Player	No thanks.
+4	action	end
+3	line	Trader Crewmember	We've been meaning to get our old sails stitched up, but haven't had a chance to get away and have it done...
+3	line	Trader Crewmember	Hard to believe that Trader Stan had these clothes enchanted to re-stitch themselves so we can't ruin them, but the sails were too much to ask for! Some people's priorities, huh?
+3	line	Player	I suppose I can help with that.
+3	line	Trader Crewmember	Perfect! There's a crafting store just down the road. They should be able to fix them up.
+3	cond	If the player's inventory is full:
+4	line	Player	Actually, I might need to make some space before I can take them.
+4	action	end
+3	cond	If the player has room in their inventory:
+4	box	The trader hands you some old tattered sails.
+4	action	end
 1	option	Not right now.
 0	section	Talking to trader crewmember after agreeing to the favour
 1	line	Trader Crewmember	Can I help you?

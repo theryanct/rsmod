@@ -106,7 +106,7 @@ constructor(
         onLocOpLabel(locTypes, EaaLocs.tools_investigate, "Investigate") { investigateTools() }
         onLocOpLabel(locTypes, EaaLocs.crate, "Search") { searchCrate() }
         onLocOpLabel(locTypes, EaaLocs.crates, "Search") { section(null, "Searching the two crates") }
-        onHeldOpLabel(objTypes, EaaObjs.notes, "Inspect") { inspectNotes() }
+        onHeldOpLabel(objTypes, EaaObjs.notes, "Read") { inspectNotes() }
         onOpNpc3(EaaNpcs.haig) { pickpocketHaig() }
         // Using the sails on Artima runs the same conversation.
         onOpNpcU(EaaNpcs.artima, EaaObjs.tattered_sail) { questTalk(it.npc, EaaNpcs.artima) }
