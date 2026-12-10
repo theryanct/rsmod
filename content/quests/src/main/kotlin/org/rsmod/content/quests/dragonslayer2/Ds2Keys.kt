@@ -18,6 +18,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -87,6 +88,11 @@ constructor(
             register(npcTypes, Ds2KeyNpcs.sarah, DRAGON_SLAYER_II, wants = { ds2 >= KEYS }) { talkSarah(it) }
             register(npcTypes, Ds2KeyNpcs.ava, DRAGON_SLAYER_II, wants = { ds2 >= KEYS && mory in SARAH until PIECE }) { talkAva(it) }
         }
+        // Using the book on Reldo, or the inert orb on Ava, runs the same conversation.
+        with(HandIns) {
+            useOnTalk(Ds2KeyNpcs.reldo, Ds2KeyObjs.census)
+            useOnTalk(Ds2KeyNpcs.ava, Ds2KeyObjs.inert_orb)
+        }
         check(onLocOpLabel(locTypes, Ds2KeyLocs.bookcase, "Search") { searchBookcase() }) {
             "DS2: ds2_varrock_bookcase has no 'Search' op"
         }
@@ -134,7 +140,7 @@ constructor(
             startDialogue(npc) {
                 // Authored (not Wiki): Ghosts Ahoy's ghost without the amulet.
                 chatNpc(neutral, "Woooo wooo wooooo woooo")
-                mesbox("You cannot understand the ghost.")
+                mesbox("You cannot understand the ghost.") // Authored (not Wiki).
             }
             return
         }
