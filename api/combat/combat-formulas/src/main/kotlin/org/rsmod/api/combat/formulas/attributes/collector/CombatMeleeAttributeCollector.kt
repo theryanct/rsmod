@@ -112,8 +112,14 @@ public class CombatMeleeAttributeCollector @Inject constructor(private val objTy
                     CombatMeleeAttributes.RevenantWeapon
                 }
 
-                weapon.isType(objs.silverlight) -> {
+                // Wiki "Silverlight": both the plain and the dyed sword are demonbane (+60% damage).
+                weapon.isAnyType(objs.silverlight, objs.silverlight_plain) -> {
                     CombatMeleeAttributes.Silverlight
+                }
+
+                // Wiki "Darklight": +60% accuracy and damage against demons (Mod Ash).
+                weapon.isType(objs.darklight) -> {
+                    CombatMeleeAttributes.Darklight
                 }
 
                 weapon.isAnyType(

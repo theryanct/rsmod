@@ -55,7 +55,10 @@ public fun ScriptContext.onNpcOpLabel(
         3 -> onOpNpc3(npc) { action(it.npc) }
         4 -> onOpNpc4(npc) { action(it.npc) }
         5 -> onOpNpc5(npc) { action(it.npc) }
-        else -> return false
+        else -> {
+            QuestAudit.recordMiss(QuestAudit.Kind.Npc, npc, label, npcTypes[npc].op)
+            return false
+        }
     }
     return true
 }
@@ -75,7 +78,10 @@ public fun ScriptContext.onLocOpLabel(
         3 -> onOpLoc3(loc) { action(it.loc) }
         4 -> onOpLoc4(loc) { action(it.loc) }
         5 -> onOpLoc5(loc) { action(it.loc) }
-        else -> return false
+        else -> {
+            QuestAudit.recordMiss(QuestAudit.Kind.Loc, loc, label, locTypes[loc].op)
+            return false
+        }
     }
     return true
 }
@@ -99,7 +105,10 @@ public fun ScriptContext.onLocApLabel(
         3 -> onApLoc3(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
         4 -> onApLoc4(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
         5 -> onApLoc5(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
-        else -> return false
+        else -> {
+            QuestAudit.recordMiss(QuestAudit.Kind.Loc, loc, label, locTypes[loc].op)
+            return false
+        }
     }
     return true
 }
@@ -123,7 +132,10 @@ public fun ScriptContext.onNpcApLabel(
         3 -> onApNpc3(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
         4 -> onApNpc4(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
         5 -> onApNpc5(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-        else -> return false
+        else -> {
+            QuestAudit.recordMiss(QuestAudit.Kind.Npc, npc, label, npcTypes[npc].op)
+            return false
+        }
     }
     return true
 }
@@ -146,7 +158,10 @@ public fun ScriptContext.onHeldOpLabel(
             3 -> HeldObjEvents.Op3::class.java
             4 -> HeldObjEvents.Op4::class.java
             5 -> HeldObjEvents.Op5::class.java
-            else -> return false
+            else -> {
+                QuestAudit.recordMiss(QuestAudit.Kind.Obj, obj, label, objTypes[obj].iop)
+                return false
+            }
         }
     if (eventBus.isClaimed(event, obj.id)) return false
     QuestAudit.record(QuestAudit.Kind.Obj, obj, "held op$op $label")

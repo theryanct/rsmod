@@ -854,6 +854,8 @@ object BaseObjs : ObjReferences() {
 
     val arclight = find("arclight")
     val silverlight = find("agrith_silverlight_dyed")
+    val silverlight_plain = find("silverlight")
+    val darklight = find("darklight")
     val burning_claws = find("bone_claws")
     val obsidian_helmet = find("obsidian_helmet")
     val obsidian_platebody = find("obsidian_platebody")

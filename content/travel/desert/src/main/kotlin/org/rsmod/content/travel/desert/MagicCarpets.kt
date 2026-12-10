@@ -57,10 +57,19 @@ constructor(
         var yes = false
         startDialogue(npc) {
             chatPlayer(neutral, "Hello.")
-            chatNpc(
-                neutral,
-                "Greetings, desert traveler. Do you require the services of Ali Morrisane's flying carpet fleet?",
-            )
+            if (stationOf(npc) == Station.Uzer && player.stormBrewing()) {
+                // Wiki: Transcript:Shadow of the Storm, "Talking to the Rug Merchant".
+                chatNpc(
+                    neutral,
+                    "Good heavens! I've never seen a weather like this before! It looks like a real sandstorm is coming up!",
+                )
+                chatNpc(neutral, "Ali Morrisane's carpet fleet flies in any weather, though! Do you require our services?")
+            } else {
+                chatNpc(
+                    neutral,
+                    "Greetings, desert traveler. Do you require the services of Ali Morrisane's flying carpet fleet?",
+                )
+            }
             yes = choice2("Yes please.", true, "No thanks.", false)
             if (yes) chatPlayer(neutral, "Yes please.") else chatPlayer(neutral, "No thanks.")
         }
@@ -188,6 +197,9 @@ constructor(
 
     private fun Player.ilhDone(): Boolean = vars[CarpetVarBits.ilh] >= ILH_COMPLETE
 
+    /** Shadow of the Storm started and not complete: the sandstorm over Uzer. */
+    private fun Player.stormBrewing(): Boolean = vars[CarpetVarBits.sots] in 1 until SOTS_COMPLETE
+
     private fun CoordGrid.chebyshev(other: CoordGrid): Int =
         if (level != other.level) Int.MAX_VALUE else maxOf(kotlin.math.abs(x - other.x), kotlin.math.abs(z - other.z))
 
@@ -197,9 +209,10 @@ constructor(
         const val ANY_OF_THOSE = "I don't want to travel to any of those places."
         const val STATION_RADIUS = 12
         const val DEFAULT_RIDE = 60
-        /** The Golem's and Icthlarin's Little Helper's complete values (their QuestDefs). */
+        /** The Golem's, Icthlarin's Little Helper's and Shadow of the Storm's complete values. */
         const val GOLEM_COMPLETE = 10
         const val ILH_COMPLETE = 26
+        const val SOTS_COMPLETE = 125
     }
 }
 
@@ -286,4 +299,5 @@ internal object CarpetNpcs : NpcReferences() {
 internal object CarpetVarBits : VarBitReferences() {
     val golem = find("golem_a")
     val ilh = find("ics_little_var")
+    val sots = find("agrith_quest")
 }

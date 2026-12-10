@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -40,6 +41,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
+import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
 import org.rsmod.game.area.polygon.VertexCoord
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -265,6 +267,10 @@ constructor(
                 state == SWORD -> "Talking to Sir Prysin before fighting Delrith"
                 else -> null
             }
+        if (section == null && state == COMPLETE) {
+            afterTheQuest(npc)
+            return
+        }
         if (section == null) {
             // authored: fallback line, the Wiki transcript has none
             startDialogue(npc) { chatNpc(neutral, "Good day to you.") }
@@ -282,6 +288,79 @@ constructor(
             mes("Sir Prysin hands you another Silverlight. Try not to lose this one.")
         }
     }
+
+    /**
+     * Wiki Transcript:Sir Prysin "Standard dialogue" (its lines mention Agrith-Naar: after Shadow of
+     * the Storm). The lost-sword option shows only when no Silverlight, dyed Silverlight, Darklight
+     * or Arclight is in the inventory, worn or banked (Wiki "Darklight"); 1,000 coins buys a Darklight.
+     * Before Shadow of the Storm only "Yes, that's right." (the Wiki has no earlier reclaim lines).
+     */
+    private suspend fun ProtectedAccess.afterTheQuest(npc: Npc) {
+        val canReclaim = player.isQuestComplete(SHADOW_OF_THE_STORM) && DsObjs.sword_line.none { owns(it) }
+        var reclaim = false
+        startDialogue(npc) {
+            chatNpc(neutral, "Hello. I've heard you stopped the demon, well done.") // Wiki: Transcript:Sir Prysin
+            val lost =
+                if (canReclaim) {
+                    choice2("Yes, that's right.", false, "Yes, although I'm afraid I've lost Silverlight.", true) // Wiki: Transcript:Sir Prysin
+                } else {
+                    false
+                }
+            if (!lost) {
+                chatPlayer(neutral, "Yes, that's right.") // Wiki: Transcript:Sir Prysin
+                chatNpc(neutral, "A good job well done then.") // Wiki: Transcript:Sir Prysin
+                chatPlayer(neutral, "Thank you.") // Wiki: Transcript:Sir Prysin
+                return@startDialogue
+            }
+            chatPlayer(neutral, "Yes, although I'm afraid I've lost Silverlight.") // Wiki: Transcript:Sir Prysin
+            chatNpc(
+                neutral,
+                "Yes, news of your carelessness is almost as widespread as knowledge of your victory. " +
+                    "Fortunately for you, Silverlight has come back into my possession.", // Wiki: Transcript:Sir Prysin
+            )
+            val borrow = choice2("Phew, that's a relief.", false, "Is there any chance of me borrowing it again?", true) // Wiki: Transcript:Sir Prysin
+            if (!borrow) {
+                chatPlayer(neutral, "Phew, that's a relief.") // Wiki: Transcript:Sir Prysin
+                return@startDialogue
+            }
+            chatPlayer(neutral, "Is there any chance of me borrowing it again?") // Wiki: Transcript:Sir Prysin
+            chatNpc(
+                neutral,
+                "I'm not going to give it away that easily again, it's far too important to be treated so " +
+                    "disrespectfully. Especially now its powers have increased after your fight with Agrith-Naar!", // Wiki: Transcript:Sir Prysin
+            )
+            chatNpc(
+                neutral,
+                "If you wish to make use of Silverlight again, it will cost you 1000 gold pieces. " +
+                    "Maybe that will encourage you to look after it.", // Wiki: Transcript:Sir Prysin
+            )
+            val pay = choice2("No way, it's not worth that much.", false, "Ok, I'll pay.", true) // Wiki: Transcript:Sir Prysin
+            if (!pay) {
+                chatPlayer(neutral, "No way, it's not worth that much.") // Wiki: Transcript:Sir Prysin
+                return@startDialogue
+            }
+            chatPlayer(neutral, "Ok, I'll pay.") // Wiki: Transcript:Sir Prysin
+            when {
+                invTotal(inv, DsObjs.coins) < RECLAIM_COINS -> {
+                    chatPlayer(neutral, "But I don't have that much money.") // Wiki: Transcript:Sir Prysin
+                }
+                inv.freeSpace() == 0 -> {
+                    chatNpc(neutral, "You don't even have enough free space to carry it. Stop wasing my time!") // Wiki: Transcript:Sir Prysin
+                }
+                else -> {
+                    reclaim = true
+                    chatNpc(neutral, "May you make good use of it.") // Wiki: Transcript:Sir Prysin
+                }
+            }
+        }
+        if (reclaim && invTotal(inv, DsObjs.coins) >= RECLAIM_COINS && inv.freeSpace() > 0) {
+            invDel(inv, DsObjs.coins, RECLAIM_COINS)
+            invAdd(inv, DsObjs.darklight, 1)
+        }
+    }
+
+    private fun ProtectedAccess.owns(obj: ObjType): Boolean =
+        invTotal(inv, obj) + invTotal(worn, obj) + invTotal(bank, obj) > 0
 
     private fun ProtectedAccess.wieldsSilverlight(): Boolean =
         invTotal(worn, DsObjs.silverlight) > 0
@@ -490,6 +569,8 @@ constructor(
         const val STARTED = 1
         const val SWORD = 2
         const val COMPLETE = 3
+        /** Wiki "Darklight": "reclaimed from Sir Prysin for a cost of 1,000 coins". */
+        const val RECLAIM_COINS = 1_000
 
         private const val PRYSIN_ALL_KEYS = "Returning to Sir Prysin with all the keys"
         private const val TRAIBORN_LAST = "Returning with the last of the bones to Traiborn"
@@ -582,6 +663,10 @@ internal object DsObjs : ObjReferences() {
     val keys =
         listOf(find("silverlight_key_1"), find("silverlight_key_2"), find("silverlight_key_3"))
     val silverlight = find("silverlight")
+    val darklight = find("darklight")
+    /** Silverlight and its upgrades (any of them owned hides Sir Prysin's reclaim option). */
+    val sword_line =
+        listOf(silverlight, find("agrith_silverlight_dyed"), darklight, find("arclight"))
     val bones = find("bones")
     val bucket_water = find("bucket_water")
     val bucket = find("bucket_empty")
