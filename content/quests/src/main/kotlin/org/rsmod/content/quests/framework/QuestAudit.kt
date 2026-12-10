@@ -55,10 +55,20 @@ public object QuestAudit {
         walker.walk { frames ->
             frames
                 .map { it.declaringClass.name }
-                .filter { !it.startsWith(FRAMEWORK) && !it.startsWith("kotlin.") && !it.startsWith(PLUGIN_SCRIPTS) }
+                .filter { !isHelperFrame(it) && !it.startsWith("kotlin.") && !it.startsWith(PLUGIN_SCRIPTS) }
                 .findFirst()
                 .orElse("?")
         }
+
+    /**
+     * The framework's helper frames (QuestHelpers' top-level binders, QuestAudit, QuestTalk), not
+     * scripts that live in the framework package (ArceuusLibraryShelves binds for itself).
+     */
+    private fun isHelperFrame(name: String): Boolean {
+        if (!name.startsWith(FRAMEWORK)) return false
+        val cls = name.substringBefore('$')
+        return cls.endsWith("Kt") || cls.endsWith(".QuestAudit") || cls.endsWith(".QuestTalk")
+    }
 
     internal fun record(kind: Kind, type: CacheType, use: String, quest: QuestDef? = null) {
         binds += Bind(kind, type.id, type.internalName, use, callerClass(), quest?.name)
