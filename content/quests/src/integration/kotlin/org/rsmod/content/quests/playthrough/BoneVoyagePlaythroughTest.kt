@@ -155,7 +155,6 @@ class BoneVoyagePlaythroughTest {
             }
         )
 
-    /** Wiki (Digsite pendant): its Fossil Island teleport is locked until Bone Voyage is done. */
     /** The barge crew: Talk-to is on their visible forms (the multinpc bases have no ops). */
     @Test
     fun GameTestState.`bone voyage barge crew john and david talk`() =
@@ -168,6 +167,7 @@ class BoneVoyagePlaythroughTest {
             }
         )
 
+    /** Wiki (Digsite pendant): its Fossil Island teleport is locked until Bone Voyage is done. */
     @Test
     fun GameTestState.`digsite pendant fossil island teleport needs bone voyage`() =
         runPlaythrough(
