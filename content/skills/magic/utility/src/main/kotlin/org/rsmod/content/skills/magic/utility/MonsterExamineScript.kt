@@ -8,6 +8,7 @@ import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.combat.maxhit.npc.NpcMeleeMaxHit
 import org.rsmod.api.config.aliases.ParamInt
 import org.rsmod.api.config.refs.categories
+import org.rsmod.api.config.npc.NpcAttributeTable
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
@@ -157,12 +158,12 @@ constructor(
             if (type.bonus(params.venom_immunity) > 0) lines += "Immune to venom."
             if (type.bonus(params.cannon_immunity) > 0) lines += "Can't be attacked with a cannon."
             if (type.bonus(params.thrall_immunity) > 0) lines += "Immune to thralls."
-            if (type.bonus(params.demon) > 0) lines += "Demonic."
-            if (type.bonus(params.draconic) > 0) lines += "Draconic."
+            if (type.bonus(params.demon) > 0 || NpcAttributeTable.has(type.internalName, NpcAttributeTable.DEMON)) lines += "Demonic."
+            if (type.bonus(params.draconic) > 0 || NpcAttributeTable.has(type.internalName, NpcAttributeTable.DRAGON)) lines += "Draconic."
             if (type.bonus(params.golem) > 0) lines += "Golem."
-            if (type.bonus(params.undead) > 0) lines += "Undead."
-            if (type.bonus(params.leafy) > 0) lines += "Leafy."
-            if (type.bonus(params.kalphite) > 0) lines += "Kalphite."
+            if (type.bonus(params.undead) > 0 || NpcAttributeTable.has(type.internalName, NpcAttributeTable.UNDEAD)) lines += "Undead."
+            if (type.bonus(params.leafy) > 0 || NpcAttributeTable.has(type.internalName, NpcAttributeTable.LEAFY)) lines += "Leafy."
+            if (type.bonus(params.kalphite) > 0 || NpcAttributeTable.has(type.internalName, NpcAttributeTable.KALPHITE)) lines += "Kalphite."
             val weakness = type.bonus(params.elemental_weakness_percent)
             if (weakness > 0) lines += "Elemental weakness: $weakness%"
             return lines.ifEmpty { listOf("None") }.joinToString("<br>")

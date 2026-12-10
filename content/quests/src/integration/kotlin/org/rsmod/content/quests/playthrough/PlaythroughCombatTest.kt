@@ -134,6 +134,33 @@ class PlaythroughCombatTest {
         )
     }
 
+    /** world 12-09 (DS2 Robert the Strong): pray() turns a protection prayer on through the real prayer tab. */
+    @Test
+    fun GameTestState.`pray turns protect from missiles on`() {
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class) {
+                combat = true
+                setLevel("prayer", 99)
+                pray("protect_from_missiles")
+                expectVarbit("prayer_protectfrommissiles", 1)
+            }
+        )
+    }
+
+    /** A fight's food is eaten through the real inventory click (eatBelow 101: eat on every chance). */
+    @Test
+    fun GameTestState.`a fight eats its food`() {
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class) {
+                combat = true
+                for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 99)
+                give("shark")
+                fightToDeath("imp", at = IMP_SPAWN, maxTicks = KILL_TICKS, food = "shark", eatBelow = 101)
+                expectNotCarrying("shark")
+            }
+        )
+    }
+
     @Test
     fun `combat scripts and modules all resolve`() {
         assertTrue(CombatScripts.scripts.size >= 10, CombatScripts.scripts.toString())
