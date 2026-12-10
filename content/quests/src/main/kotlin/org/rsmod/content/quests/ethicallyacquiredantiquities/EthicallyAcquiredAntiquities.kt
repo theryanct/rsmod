@@ -127,7 +127,7 @@ constructor(
                 haig(it)
             }
             for (type in npcTypes.values) {
-                val name = type.internalName
+                val name = type.internalName ?: continue
                 if (name.startsWith(CREW_PREFIX) || name.startsWith(STAN_PREFIX)) {
                     register(npcTypes, type, ETHICALLY_ACQUIRED_ANTIQUITIES, wants = { wantsCrew() }) { crew(it) }
                 }
@@ -462,7 +462,7 @@ constructor(
                 "If the player has room in their inventory:" to { !inv.isFull() },
                 "If the player's inventory is full:" to { inv.isFull() },
             )
-        val notesBox = mapOf("Betty hands you the notes that she'd taken about the strange rune order." to { giveNotes() })
+        val notesBox = mapOf<String, suspend () -> Boolean>("Betty hands you the notes that she'd taken about the strange rune order." to { giveNotes() })
         when {
             state == NOTES_ASKED -> section(npc, "Talking to Betty", SimpleQuestHooks(conditions = space, options = ordinary, boxes = notesBox))
             state >= HAIG_MET && bit(EaaVarBits.betty_told_about_note) == 0 ->
@@ -617,7 +617,7 @@ constructor(
             val raises = talk.pool.filter { it.label in SHAME_RAISES }
             val lowers = talk.pool.filter { it.label !in SHAME_RAISES }
             repeat(SHAME_ROUNDS) {
-                val offered = (pick(raises, 2) + pick(lowers, 2)).shuffled(random.random)
+                val offered = shuffle(pick(raises, 2) + pick(lowers, 2))
                 val picked = offered[menu("Select an option", hotkeys = false, choices = offered.map { it.label })]
                 for (line in picked.children.filterIsInstance<QuestDialogue.Node.Line>()) say(npc, line)
                 val delta = if (picked.label in SHAME_RAISES) SHAME_STEP else -SHAME_STEP
@@ -636,7 +636,19 @@ constructor(
         }
     }
 
-    private fun <T> pick(from: List<T>, count: Int): List<T> = from.shuffled(random.random).take(count)
+    private fun <T> pick(from: List<T>, count: Int): List<T> = shuffle(from).take(count)
+
+    /** Fisher-Yates with the injected [GameRandom] (seedable in tests). */
+    private fun <T> shuffle(from: List<T>): List<T> {
+        val out = from.toMutableList()
+        for (i in out.indices.reversed()) {
+            val j = random.of(i + 1)
+            val tmp = out[i]
+            out[i] = out[j]
+            out[j] = tmp
+        }
+        return out
+    }
 
     private suspend fun ProtectedAccess.storyAndDeal(npc: Npc, talk: Interrogation) {
         val lines = talk.success
