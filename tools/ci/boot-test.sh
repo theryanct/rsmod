@@ -31,6 +31,17 @@ for ((t = 0; t < timeout; t += 3)); do
         sleep 3
       done
       grep -m1 -oE 'questcheck: .*' "$log" || echo "questcheck: no summary line (checker not present or timed out)"
+      # 8-oplabel: label binds that found no op, i.e. content that silently does nothing. A ratchet:
+      # the boot fails when the unallowed count exceeds tools/quest-check/oplabel_max.txt (lower that
+      # file as misses are fixed; at 0 any new miss fails). By-design misses: oplabel_allow.tsv.
+      grep -oE 'oplabel-miss: .*' "$log" | sort | uniq | head -400 || true
+      OPLABEL=$(grep -oE 'oplabel-miss: [0-9]+ unallowed' "$log" | grep -oE '[0-9]+' | head -1)
+      OPLABEL_MAX=$(head -1 tools/quest-check/oplabel_max.txt 2>/dev/null | tr -dc '0-9')
+      if [ -n "$OPLABEL" ] && [ -n "$OPLABEL_MAX" ] && [ "$OPLABEL" -gt "$OPLABEL_MAX" ]; then
+        echo "OPLABEL FAILED: $OPLABEL unallowed op-label misses > $OPLABEL_MAX (tools/quest-check/oplabel_max.txt); new ones:"
+        grep -oE 'oplabel-miss: ERROR .*' "$log" | head -40
+        kill "$pid" 2>/dev/null; exit 1
+      fi
     fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
     # Boot audits that must fail CI (binders that found nothing to bind).

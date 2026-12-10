@@ -161,6 +161,9 @@ internal val UNLISTED_QUESTS: Set<String> = setOf("Spirit of Adventure")
 /** How far from `at` a scripted npcKilled looks for the quest's live spawn. */
 private const val KILL_LOOKUP = 12
 
+/** Varps that regenerate on a timer: a relog may see them rise (never fall). */
+private val REGEN_VARPS = setOf("sa_energy")
+
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
@@ -1646,6 +1649,9 @@ class PlaythroughRunner(
         val reset = ArrayList<String>()
         for ((varp, value) in before.permVarps) {
             val now = after.permVarps[varp] ?: 0
+            // A regenerating varp (spec energy: SpecialEnergyScript's +100 timer, restarted on
+            // login) may rise across the relog's tick; only a drop is a loss (world 12-09, ASoH).
+            if (now > value && varpName(varp) in REGEN_VARPS) continue
             if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
@@ -1738,19 +1744,32 @@ class PlaythroughRunner(
 
     /* Actions */
 
+    /** The npc [step] fights: the game's own live spawn near `at` ([PlaythroughStep.Fight.spawned]) or a staged one. */
+    private fun fightTarget(step: PlaythroughStep.Fight): Npc {
+        if (!step.spawned) return npcFor(step.npc, step.at, scripted = false)
+        val at = step.at ?: fail("'${step.desc}': spawned = true needs `at` (where the quest spawns it)")
+        val npc =
+            spawnedNear(step.npc, at, KILL_LOOKUP)
+                ?: fail("'${step.desc}': no live ${step.npc} within $KILL_LOOKUP tiles of $at (spawned = true fights the game's own spawn; did the quest spawn it?)")
+        approachNpc(npc)
+        return npc
+    }
+
     private fun fight(step: PlaythroughStep.Fight) {
         if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
-        var npc = npcFor(step.npc, step.at, scripted = false)
+        var npc = fightTarget(step)
         clickNpc(npc, "Attack")
         var clicks = 1
         for (t in 1..step.maxTicks) {
             tick()
             if (step.until(player, npc)) {
                 log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
+                val then = step.then ?: return
+                drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
                 return
             }
             if (player.interaction == null && !player.isDelayed) {
-                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = npcFor(step.npc, step.at, scripted = false)
+                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = fightTarget(step)
                 clickNpc(npc, "Attack")
                 clicks++
             }
