@@ -3384,6 +3384,20 @@ coords = '0_57_60_15_9'
 npc = 'dallas_jones_dungeon'
 coords = '0_55_162_29_51'
 
+# Dragon Slayer II: the Ancient Cavern orb room's three dragon heads (multinpcs on
+# ds2_dragon_head_*: unlit/lit). The Wiki gives no positions: the west, north and east walls (authored).
+[[spawn]]
+npc = 'ds2_dragon_head_west'
+coords = '0_24_76_12_17'
+
+[[spawn]]
+npc = 'ds2_dragon_head_north'
+coords = '0_24_76_19_22'
+
+[[spawn]]
+npc = 'ds2_dragon_head_east'
+coords = '0_24_76_26_18'
+
 # Dragon Slayer II: Bob by the Oneiromancer (ds2 100-109, a guess beside her), by the Ceremonial
 # Brazier (105-125, Quest Helper 2074,3912), and Bob and Not Bob in Bob's dream (Quest Helper
 # 1824,5209,2; Not Bob beside him, a guess).

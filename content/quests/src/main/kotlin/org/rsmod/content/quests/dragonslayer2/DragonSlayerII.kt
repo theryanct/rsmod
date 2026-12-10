@@ -715,6 +715,8 @@ constructor(
         public const val ALL_PIECES: Int = 129
         /** Dallas and Bob told the pieces are found: forge the key (Quest Helper's goForgeKey). */
         public const val FORGE: Int = 130
+        /** The dragon key remade at the Ancient Cavern's forge (Quest Helper goOpenDoorWithKey). */
+        public const val KEY_FORGED: Int = 135
 
         /** The pieces found (each piece's own varbit at its "has the piece" value, as in Quest Helper). */
         internal fun piecesFound(player: Player): Int =

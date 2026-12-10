@@ -133,3 +133,6 @@ cata_boss_altar_open_n	attack_anim	Skotizo's awakened altar never attacks (Wiki:
 cata_boss_altar_open_e	attack_anim	Skotizo's awakened altar never attacks (Wiki: max hit 0, Does not attack)
 cata_boss_altar_open_s	attack_anim	Skotizo's awakened altar never attacks (Wiki: max hit 0, Does not attack)
 cata_boss_altar_open_w	attack_anim	Skotizo's awakened altar never attacks (Wiki: max hit 0, Does not attack)
+ds2_dragon_head_lit	attack_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept
+ds2_dragon_head_lit	defend_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept
+ds2_dragon_head_lit	death_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept

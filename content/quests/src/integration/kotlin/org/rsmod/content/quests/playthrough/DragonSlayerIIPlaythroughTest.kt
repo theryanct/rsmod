@@ -13,6 +13,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Dream
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
+import org.rsmod.content.quests.dragonslayer2.Ds2Forge
 import org.rsmod.content.quests.dragonslayer2.Ds2Maze
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
@@ -476,7 +477,7 @@ class DragonSlayerIIPlaythroughTest {
                 expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
                 // A blocking trap: over it to the far side.
                 standAt(CoordGrid(2835, 9274, 0), teleport = true)
-                locOp("ds2_agility_trap_ns", "Climb-over", near = CoordGrid(2835, 9273, 0), radius = 1)
+                locOp("ds2_agility_trap_ns", "Climb-over", near = CoordGrid(2835, 9273, 0), radius = 1, from = CoordGrid(2835, 9274, 0))
                 expectMessage("You climb over the trap.")
                 expectNear(CoordGrid(2835, 9272, 0), radius = 0)
                 // A spike trap: disabled.
@@ -494,6 +495,48 @@ class DragonSlayerIIPlaythroughTest {
                 expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
                 locOp("ds2_karamja_maze_staircase", "Climb-up", near = CoordGrid(2846, 9293, 0))
                 expectNear(Ds2Maze.OUTSIDE, radius = 2, walkable = true)
+            }
+        )
+
+    /** The forge: the mithril door with the ancient key, Fire Wave on the 3 heads, the anvil (ds2 130 -> 135). */
+    @Test
+    fun GameTestState.`dragon slayer ii forging the key`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *FORGE_SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.FORGE)
+                setLevel("magic", 99)
+                // Ungael's lab chest (Vorkath's branch) gives the ancient key: staged here.
+                for (obj in listOf("ancient_cavern_key", "dragonkin_key_frem", "dragonkin_key_zeah", "dragonkin_key_mory", "dragonkin_key_karam", "hammer")) give(obj)
+                give("airrune", 15)
+                give("bloodrune", 3)
+                give("staff_of_fire")
+                wear("staff_of_fire")
+                standAt(Ds2Forge.OUTSIDE_DOOR, teleport = true)
+                locOp("brut_mithril_door", "Open", near = CAVERN_DOOR, radius = 1)
+                expectNear(Ds2Forge.ORB_ROOM, radius = 1)
+                expectNotCarrying("ancient_cavern_key")
+                expectVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
+                // The anvil stays cold until all three heads are lit.
+                for ((head, dx, dz) in listOf(Triple("ds2_dragon_head_west", 2, 0), Triple("ds2_dragon_head_north", 0, -2), Triple("ds2_dragon_head_east", -2, 0))) {
+                    castOnNpcFrom("magic_spellbook:fire_wave", head, dx = dx, dz = dz)
+                    expectMessage("The dragon head roars into life.")
+                }
+                expectVarbit("ds2_dragon_head_west", 1)
+                expectVarbit("ds2_dragon_head_north", 1)
+                expectVarbit("ds2_dragon_head_east", 1)
+                locOp("ds2_mithril_door", "Open", near = CoordGrid(1555, 4875, 0), radius = 1)
+                expectNear(Ds2Forge.OUTSIDE_DOOR, radius = 1)
+                // Back down past the dragons and up the forge's rough hewn steps.
+                standAt(CoordGrid(1744, 5324, 0), teleport = true)
+                locOp("ds2_forge_stairs_bottom", "Climb-up", near = FORGE_STEPS, radius = 1)
+                expectNear(Ds2Forge.FORGE_TOP, radius = 1)
+                standAt(Ds2Forge.BY_ANVIL, teleport = true)
+                useOnLoc("dragonkin_key_zeah", "ds2_ac_forge_anvil", near = FORGE_ANVIL, radius = 1, options = listOf("Yes"))
+                expectHeard("You successfully remake the key.")
+                expectCarrying("dragonkin_key")
+                expectNotCarrying("dragonkin_key_karam")
+                expectState(DragonSlayerII.KEY_FORGED)
             }
         )
 
@@ -550,6 +593,10 @@ class DragonSlayerIIPlaythroughTest {
 
         val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
         val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)
+        val FORGE_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class)
+        val CAVERN_DOOR = CoordGrid(1759, 5343, 1) // map
+        val FORGE_STEPS = CoordGrid(1744, 5323, 0) // map
+        val FORGE_ANVIL = CoordGrid(1748, 5288, 1) // Quest Helper
         val MAZE_CAVE = CoordGrid(2943, 2894, 0) // map
         val JONATHAN = CoordGrid(1751, 3588, 0) // infobox spawn
         val AMELIA = CoordGrid(1540, 3543, 0) // infobox spawn
