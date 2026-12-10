@@ -104,25 +104,79 @@ constructor(
 
     /**
      * 8 op-label: every onNpcOpLabel / onLocOpLabel / onNpcApLabel / onLocApLabel / onHeldOpLabel
-     * that found no op with its label (QuestAudit.misses: nothing was bound, so unless the caller
-     * falls back, that content silently does nothing). ERROR, owner by the binding script's package.
-     * Each miss is also logged as an `oplabel-miss:` line (Batch boot log).
+     * that found no op with its label (QuestAudit.misses: nothing was bound there).
+     * - ALLOWED (INFO): the same script bound that label on another type (a loop over a npc's or
+     *   loc's forms, where only some forms carry it), or the miss is in oplabel_allow.tsv.
+     * - otherwise ERROR: content that silently does nothing. Owner: the owning quest's
+     *   (quest_owners.tsv; unlisted = world) for quest code, else by package. The detail names the
+     *   multinpc / multiloc forms that DO carry the label (bind those instead).
+     * Logged as `oplabel-miss:` lines plus `oplabel-miss: N unallowed, A allowed` (boot-test.sh
+     * fails when N exceeds tools/quest-check/oplabel_max.txt: a ratchet down to 0).
      */
-    private fun checkOpLabels(findings: MutableList<Finding>) {
+    private fun checkOpLabels(findings: MutableList<Finding>, owners: Map<String, String>) {
         val misses = QuestAudit.misses()
+        val binds = QuestAudit.binds()
+        val allow =
+            readTsv(Path.of("tools", "quest-check", "oplabel_allow.tsv"))
+                .filter { it.size >= 3 }
+                .map { "${it[0].lowercase()}\t${it[1]}\t${it[2].lowercase()}" }
+                .toSet()
+        val questOwners =
+            QuestAudit.manifest().map { it.definedIn to (owners[it.quest.name.lowercase()] ?: "world") }
+        var unallowed = 0
+        var allowed = 0
         for (miss in misses) {
-            val subject = "${miss.kind.name.lowercase()} ${miss.name ?: miss.id}"
-            val detail = "no '${miss.label}' op (ops ${miss.ops})"
-            logger.info { "oplabel-miss: ${opLabelOwner(miss.site)} ${miss.site} $subject $detail" }
-            findings += Finding("-", opLabelOwner(miss.site), "8-oplabel", "ERROR", subject, detail, miss.site)
+            val kind = miss.kind.name.lowercase()
+            val name = miss.name ?: miss.id.toString()
+            val subject = "$kind $name"
+            val sibling =
+                binds.firstOrNull {
+                    it.site == miss.site && it.kind == miss.kind && it.use.endsWith(" ${miss.label}", ignoreCase = true)
+                }
+            val listed = "$kind\t$name\t${miss.label.lowercase()}" in allow
+            val owner =
+                questOwners.firstOrNull { miss.site.startsWith(it.first + ".") }?.second ?: opLabelOwner(miss.site)
+            if (sibling != null || listed) {
+                allowed++
+                val why = if (sibling != null) "sibling bind ${sibling.name} (${sibling.use})" else "oplabel_allow.tsv"
+                logger.info { "oplabel-miss: ALLOWED $owner ${miss.site} $subject '${miss.label}' ($why)" }
+                findings += Finding("-", owner, "8-oplabel", "INFO", subject, "no '${miss.label}' op; allowed: $why", miss.site)
+                continue
+            }
+            unallowed++
+            val carriers = carriers(miss)
+            val detail =
+                "no '${miss.label}' op (ops ${miss.ops}); " +
+                    (if (carriers.isEmpty()) "no form carries it" else "carried by ${carriers.joinToString()}")
+            logger.info { "oplabel-miss: ERROR $owner ${miss.site} $subject $detail" }
+            findings += Finding("-", owner, "8-oplabel", "ERROR", subject, detail, miss.site)
         }
-        logger.info { "oplabel-miss: ${misses.size} total" }
+        logger.info { "oplabel-miss: $unallowed unallowed, $allowed allowed" }
+    }
+
+    /** The multinpc / multiloc forms of [miss]'s type whose op list has its label. */
+    private fun carriers(miss: QuestAudit.Miss): List<String> {
+        fun has(ops: Array<String?>) = ops.any { it.equals(miss.label, ignoreCase = true) }
+        return when (miss.kind) {
+            QuestAudit.Kind.Npc -> {
+                val base = npcTypes[miss.id] ?: return emptyList()
+                val ids = base.multiNpc.map { it.toInt() and 0xFFFF } + base.multiNpcDefault
+                ids.filter { it > 0 && it != 0xFFFF }.distinct().mapNotNull { npcTypes[it] }
+                    .filter { has(it.op) }.map { it.internalName ?: it.id.toString() }
+            }
+            QuestAudit.Kind.Loc -> {
+                val base = locTypes[miss.id] ?: return emptyList()
+                val ids = base.multiLoc.map { it.toInt() and 0xFFFF } + base.multiLocDefault
+                ids.filter { it > 0 && it != 0xFFFF }.distinct().mapNotNull { locTypes[it] }
+                    .filter { has(it.op) }.map { it.internalName ?: it.id.toString() }
+            }
+            QuestAudit.Kind.Obj -> emptyList()
+        }
     }
 
     private fun opLabelOwner(site: String): String =
         when {
             site.startsWith("org.rsmod.content.skills.") -> "skilling"
-            site.startsWith("org.rsmod.content.quests.") -> "quests"
             site.startsWith("org.rsmod.content.interfaces.") -> "ui"
             else -> "world"
         }
@@ -141,7 +195,7 @@ constructor(
                 .associate { it[0].lowercase() to it[1] }
         checkTeleports(findings, owners)
         checkBinds(world, findings, owners)
-        checkOpLabels(findings)
+        checkOpLabels(findings, owners)
 
         val out = Path.of(".data", "logs", "quest-check.tsv")
         Files.createDirectories(out.parent)
