@@ -1820,7 +1820,9 @@ class PlaythroughRunner(
                     var waited = 0
                     while (waited++ < DEATH_WAIT_TICKS && npc.isSlotAssigned && deps.npcList[npc.slotId] === npc) tick()
                 }
-                drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
+                drive(then, expectDialogue = true, waitQueues = true) {
+                    "the dialogue after '${step.untilDesc}' (fighting ${step.npc}); queues ${player.queueList.isNotEmpty}/${player.weakQueueList.isNotEmpty}"
+                }
                 return
             }
             if (eat(step)) eats++
@@ -2598,6 +2600,11 @@ class PlaythroughRunner(
         chooser: ((List<String>) -> Int)? = null,
         initialLabels: List<String>? = null,
         walkOut: List<String> = emptyList(),
+        /**
+         * Not settled while the player has queued scripts: a kill hook's dialogue opens from a queue
+         * (ASoH sigmund_dead, a strong queue that runs once the player is no longer delayed).
+         */
+        waitQueues: Boolean = false,
         diagnosis: () -> String,
     ) {
         val fallback = ArrayDeque(walkOut)
@@ -2667,7 +2674,8 @@ class PlaythroughRunner(
             val dialogue = openDialogue()
             if (dialogue == null) {
                 stuckTicks = 0
-                idleTicks = if (isIdle()) idleTicks + 1 else 0
+                val queued = waitQueues && (player.isDelayed || player.queueList.isNotEmpty || player.weakQueueList.isNotEmpty)
+                idleTicks = if (isIdle() && !queued) idleTicks + 1 else 0
                 if (idleTicks >= SETTLE_TICKS) {
                     settled = true
                     break

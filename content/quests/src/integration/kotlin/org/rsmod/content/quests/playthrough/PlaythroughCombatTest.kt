@@ -180,11 +180,16 @@ class KillFinaleScript @Inject constructor(private val launcher: ProtectedAccess
     override fun ScriptContext.startup() {
         onEvent<NpcKilledEvent> {
             if (npc.type.internalName != "imp") return@onEvent
-            launcher.launch(hero) { startDialogue { mesbox(FINALE) } }
+            // Late, like ASoH's sigmund_dead queue: the old drive settled before it opened (12-09).
+            launcher.launch(hero) {
+                delay(FINALE_DELAY)
+                startDialogue { mesbox(FINALE) }
+            }
         }
     }
 
     companion object {
         const val FINALE = "The imp's last breath fades away."
+        const val FINALE_DELAY = 3
     }
 }
