@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.companions.Companions
 import org.rsmod.content.other.multicannon.Multicannon
 import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
@@ -80,12 +81,15 @@ class QuestUnlockRefusalTest {
             }
         )
 
-    /** EssenceMine.teleportToEssenceMine(): Aubury's Teleport needs Rune Mysteries; the player stays. */
+    /**
+     * EssenceMine.teleportToEssenceMine(): Aubury needs Rune Mysteries; the player stays. Before the
+     * quest his multinpc shows aubury_2op (no Teleport op), so the ask goes through Talk-to.
+     */
     @Test
     fun GameTestState.`aubury's essence teleport refuses before rune mysteries`() =
         runPlaythrough(
-            playthrough(IMP_CATCHER, ImpCatcher::class, EssenceMine::class) {
-                npcOp("aubury", "Teleport", at = AUBURY, expectDialogue = false)
+            playthrough(IMP_CATCHER, ImpCatcher::class, Runecraft::class, EssenceMine::class) {
+                talk("aubury", options = listOf("Can you teleport me to the Rune Essence?"), at = AUBURY)
                 expectMessage("You need to complete Rune Mysteries to do that.")
                 server("not teleported") { p -> check(p.coords.chebyshevDistance(AUBURY) < 16) { "teleported to ${p.coords} before Rune Mysteries" } }
             }
@@ -101,7 +105,19 @@ class QuestUnlockRefusalTest {
             }
         )
 
+    /** Companions.talk(): Doric stays an anvil-keeper (no companion chat) before Doric's Quest. */
+    @Test
+    fun GameTestState.`doric is no companion before doric's quest`() =
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class, Companions::class) {
+                talk("doric", at = DORIC, scripted = true)
+                expectHeard("Hello traveller, feel free to use my anvils any time.")
+            }
+        )
+
     private companion object {
+        /** Doric's house north of Falador (Wiki: Doric). */
+        val DORIC = CoordGrid(2951, 3451, 0)
         /** temple-trekking npcs.toml (0_54_50_23_37), Canifis. */
         val ROLAYNE = CoordGrid(3479, 3237, 0)
         /** world-spawns npcs_members_resolved.toml (Wiki map pin 3812,3021). */
