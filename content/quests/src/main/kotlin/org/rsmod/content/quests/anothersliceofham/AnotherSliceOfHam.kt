@@ -905,9 +905,9 @@ constructor(
     private fun spawnSigmund(player: Player) {
         sigmundMet += player.ownerKey
         spawns.spawn(player, SIGMUND_KEY, AsohNpcs.sigmund_showdown, SIGMUND_AT, SIGMUND_LIFETIME, attack = true) { owner ->
-            // A normal queue: a weak one is cleared by the fight's own clicks (ifClose), and the
-            // killing blow lands mid-combat.
-            owner.queue(AsohQueues.sigmund_dead, 1)
+            // A strong queue: a weak one is cleared by the fight's own clicks (ifClose), and a
+            // normal one never launches while any modal is open; a strong one closes it first.
+            owner.strongQueue(AsohQueues.sigmund_dead, 1)
         }
     }
 
