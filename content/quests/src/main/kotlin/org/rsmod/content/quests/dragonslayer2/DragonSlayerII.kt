@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -103,9 +104,12 @@ constructor(
     // transient: a relog or restart only reshuffles the puzzle (its varps are temp in the cache too).
     private val layouts = WeakHashMap<Player, Ds2FossilMap.Layout>()
 
-    /** Each player's live Spawn: one mural click can run its handler twice (diag/ds2-spawn2). */
-    // transient: a temp npc the owner's logout despawns; the quest state (22) re-spawns it on the next look.
-    private val liveSpawns = WeakHashMap<Player, Npc>()
+    /**
+     * Every Spawn the mural let out, with its owner's account: a look after a relog (the logout
+     * despawns it) lets out a new one, and only the owner's kill counts.
+     */
+    // transient: temp npcs the owner's logout despawns; the quest state (22) re-spawns one on the next look.
+    private val spawnOwners = WeakHashMap<Npc, Long>()
 
     override fun ScriptContext.startup() {
         JournalStages.register(DRAGON_SLAYER_II) { journalStep(it) }
@@ -332,16 +336,14 @@ constructor(
     }
 
     private fun spawnSpawn(player: Player) {
-        val live = liveSpawns[player]
-        if (live != null && live.isSlotAssigned && live.hitpoints > 0) return
-        liveSpawns[player] = spawns.spawn(player, SPAWN_KEY, Ds2Npcs.spawn, SPAWN_AT, SPAWN_LIFETIME, attack = true)
+        val npc = spawns.spawn(player, SPAWN_KEY, Ds2Npcs.spawn, SPAWN_AT, SPAWN_LIFETIME, attack = true)
+        spawnOwners[npc] = player.ownerKey
     }
 
     /** The Spawn's death moves its owner on (credited by the kill's hero, as Below Ice Mountain). */
     private fun spawnKilled(event: NpcKilledEvent) {
         val hero = event.hero
-        if (liveSpawns[hero] !== event.npc) return
-        liveSpawns.remove(hero)
+        if (spawnOwners.remove(event.npc) != hero.ownerKey) return
         if (hero.questState(DRAGON_SLAYER_II) in SPAWN until SPAWN_KILLED) hero.setQuestState(DRAGON_SLAYER_II, SPAWN_KILLED)
     }
 
