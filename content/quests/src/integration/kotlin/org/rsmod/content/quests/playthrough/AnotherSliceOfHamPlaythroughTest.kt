@@ -218,7 +218,10 @@ class AnotherSliceOfHamPlaythroughTest {
                     setLevel("defence", 99)
                     setLevel("hitpoints", 99)
                     wear("ancient_goblin_mace")
-                    npcOp("slice_sigmund_showdown", "Attack", at = SIGMUND, expectDialogue = false, scripted = true)
+                    // Attack him (a fight never "settles", so a fight step that ends once engaged).
+                    fightUntil("slice_sigmund_showdown", "fighting Sigmund", at = SIGMUND, maxTicks = 30, spawned = true) { p, npc ->
+                        (p.interaction as? InteractionNpc)?.target === npc
+                    }
                     var target: Npc? = null
                     server("fighting Sigmund") { p ->
                         target = (p.interaction as? InteractionNpc)?.target
