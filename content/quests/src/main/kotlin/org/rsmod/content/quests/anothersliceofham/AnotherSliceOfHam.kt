@@ -12,6 +12,8 @@ import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpHeld5
@@ -188,7 +190,12 @@ constructor(
         // Chapter 5: Sigmund, Zanik on the tracks, the finale; Tegdak after the quest.
         for (form in AsohNpcs.sigmund_praying) onModifyNpcHit(form) { sigmundPrays(npc, hit) }
         onEvent<AncientMaceSpecialEvent> { maceSpecial(this) }
-        onPlayerQueue(AsohQueues.sigmund_dead) { sigmundDefeated() }
+        onPlayerQueue(AsohQueues.sigmund_dead) { player.mes("DIAG queue sigmund_dead ran: state=$state hp=${player.hitpoints}"); sigmundDefeated() }
+        onEvent<org.rsmod.api.death.NpcKilledEvent> {
+            if (npc.type.id == AsohNpcs.sigmund_showdown.id || npc.visType.id in AsohNpcs.sigmund_praying.map { it.id } + AsohNpcs.sigmund_noprayer.id) {
+                hero.mes("DIAG NpcKilledEvent sigmund uid=${npc.uid} vis=${npc.visType.internalName} hero=${hero.ownerKey} active=${spawns.active(hero, SIGMUND_KEY)?.uid} heroHp=${hero.hitpoints}")
+            }
+        }
         onLocOpLabel(locTypes, AsohLocs.zanik_tied_up, "Untie") { untieZanik() }
         with(QuestTalk) {
             default(npcTypes, AsohNpcs.tegdak_after, ANOTHER_SLICE_OF_HAM, wants = { state == COMPLETE }) { talkTegdakAfter(it) }
@@ -902,16 +909,22 @@ constructor(
     // transient: who has seen the "Climbing down" scene this session; a relog in the room respawns Sigmund.
     private val sigmundMet: MutableSet<Long> = ConcurrentHashMap.newKeySet()
 
+    @Volatile private var diagPlayer: Player? = null
+
     private fun spawnSigmund(player: Player) {
         sigmundMet += player.ownerKey
+        diagPlayer = player
+        player.mes("DIAG spawnSigmund (previous active=${spawns.active(player, SIGMUND_KEY)?.uid})")
         spawns.spawn(player, SIGMUND_KEY, AsohNpcs.sigmund_showdown, SIGMUND_AT, SIGMUND_LIFETIME, attack = true) { owner ->
             // A normal queue: a weak one is cleared by the fight's own clicks (ifClose), and the
             // killing blow lands mid-combat.
+            owner.mes("DIAG onKilled sigmund: state hp=${owner.hitpoints} delayed=${owner.isDelayed}")
             owner.queue(AsohQueues.sigmund_dead, 1)
         }
     }
 
     private fun sigmundPrays(npc: Npc, hit: HitBuilder) {
+        diagPlayer?.mes("DIAG hit sigmund uid=${npc.uid} vis=${npc.visType.internalName} hp=${npc.hitpoints} type=${hit.type}")
         if (!hit.isFromPlayer) return
         val (form, line) =
             when (hit.type) {
@@ -939,6 +952,7 @@ constructor(
 
     /** "Defeating Sigmund": his last words and Zanik's cry, then the tracks (state 10). */
     private suspend fun ProtectedAccess.sigmundDefeated() {
+        player.mes("DIAG sigmundDefeated state=$state")
         if (state != BASE) return
         setState(SIGMUND)
         startDialogue { QuestDialogueRunner(SimpleQuestHooks(), withZanik()).run(this, finale().first) }
