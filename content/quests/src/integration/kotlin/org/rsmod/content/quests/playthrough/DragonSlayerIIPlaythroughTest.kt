@@ -12,6 +12,7 @@ import org.rsmod.content.generic.locs.water.WaterSources
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.totc.TailOfTwoCats
+import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
@@ -404,6 +405,69 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** Camorra's (Kourend) key piece: Amelia, the Shayzien Crypts, the bust riddle (one wrong try), the tomb. */
+    @Test
+    fun GameTestState.`dragon slayer ii camorra's key piece`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CRYPT_SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.KEYS)
+
+                talk("hosidius_historian", at = JONATHAN)
+                expectHeard("The early Hosidius settlers were all pacificts.")
+                talk("shayzien_historian", at = AMELIA)
+                expectHeard("You'll find the entrance to the crypts in the Graveyard of Heroes")
+                expectVarbit("ds2_zeah", Ds2Crypt.AMELIA)
+
+                // No light: turned away. Then down through the three floors (Wiki route).
+                locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY, expectDialogue = true)
+                expectHeard("You'll need a light source")
+                give("torch_lit")
+                cryptDown()
+
+                // The plaque; the riddle pinned to a seating (the first: Tristan, Camorra, Aivas, Robert N/E/S/W).
+                setVarp("ds2_crypt_riddle", 1)
+                locOp("ds2_tombstone_camorra", "Inspect", near = TOMB, expectDialogue = true)
+                expectHeard("You remove the plaque, revealing a second inscription.")
+                expectHeard("The one from Karville sat at the north of the table, opposite the one with the crossbow.")
+                expectVarbit("ds2_zeah", Ds2Crypt.PLAQUE)
+
+                // A wrong seating (Tristan and Camorra swapped): back to the top floor, a new riddle.
+                placeBusts(listOf("camorra", "tristan", "aivas", "robert"))
+                expectNear(Ds2Crypt.CRYPT_TOP, radius = 2, walkable = true)
+                expectVarbit("ds2_plinth_north", 0)
+                cryptDown()
+                setVarp("ds2_crypt_riddle", 1)
+                locOp("ds2_tombstone_camorra", "Inspect", near = TOMB, expectDialogue = true)
+                placeBusts(listOf("tristan", "camorra", "aivas", "robert"))
+                expectVarbit("ds2_zeah", Ds2Crypt.OPENED)
+
+                locOp("ds2_tombstone_camorra", "Search", near = TOMB, expectDialogue = true)
+                expectCarrying("dragonkin_key_zeah")
+                expectVarbit("ds2_zeah", Ds2Crypt.PIECE)
+                locOp("ds2_tomb_exit", "Climb-up", near = CRYPT_EXIT, radius = 60)
+                expectNear(Ds2Crypt.SURFACE, radius = 2, walkable = true)
+            }
+        )
+
+    /** The entrance to the bottom floor and through Camorra's doors (Wiki: NE ladder, then far east). */
+    private fun PlaythroughBuilder.cryptDown() {
+        locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY)
+        expectNear(Ds2Crypt.CRYPT_TOP, radius = 2, walkable = true)
+        locOp("ds2_tomb_ladder_top_right", "Climb-down", near = CoordGrid(1524, 9967, 3), radius = 60)
+        locOp("ds2_tomb_ladder_top", "Climb-down", near = CoordGrid(1528, 9950, 2), radius = 30)
+        locOp("ds2_tomb_door_camorra_l", "Open", near = CoordGrid(1504, 9944, 1), radius = 40)
+        expectNear(CoordGrid(1504, 9943, 1), radius = 2)
+    }
+
+    /** Takes each bust from its corner and places them north, east, south, west. */
+    private fun PlaythroughBuilder.placeBusts(order: List<String>) {
+        for (hero in order) locOp("ds2_tomb_bust_$hero", "Take", near = TOMB, radius = 6)
+        for ((hero, plinth) in order.zip(listOf("north", "east", "south", "west"))) {
+            useOnLoc("ds2_bust_$hero", "ds2_tomb_plinth_$plinth", near = TOMB, radius = 6)
+        }
+    }
+
     /** The Wiki's requirements: quests, skills, 200 QP, A Tail of Two Cats and Otto's pyre lesson. */
     private fun PlaythroughBuilder.requirements() {
         for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC)) {
@@ -421,6 +485,13 @@ class DragonSlayerIIPlaythroughTest {
 
         /** Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream. */
         val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class)
+
+        val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
+        val JONATHAN = CoordGrid(1751, 3588, 0) // infobox spawn
+        val AMELIA = CoordGrid(1540, 3543, 0) // infobox spawn
+        val CRYPT_ENTRY = CoordGrid(1483, 3548, 0) // Wiki
+        val CRYPT_EXIT = CoordGrid(1483, 9950, 3) // map
+        val TOMB = CoordGrid(1503, 9938, 1) // map
 
         /** The key pieces: the Tristan piece's npcs, the census bookcase and the spade. */
         val KEY_SCRIPTS = SCRIPTS + arrayOf(Ds2Keys::class, AnimalMagnetism::class, GhostsAhoyRobes::class, SpadeDig::class)

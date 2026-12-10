@@ -40,10 +40,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * `ds2_mory` (6107):
  * - 10: Reldo asked about Tristan.
  * - 15: the census records found (the red book in the library).
- * - 25: Reldo read them, so Port Phasmatys next.
+ * - 20: the book handed to Reldo; 25: he read it, so Port Phasmatys next (one conversation).
  * - 35: Sarah Corvo says it is buried in Mort Myre.
  * - 40: Ava says to make an orb (pipe, dragonstone, 2 molten glass).
- * - 50: Ava turned the inert orb into a locator orb.
+ * - 46: the inert orb handed to Ava; 50: she gave back the locator orb (one conversation).
  * - 55: the piece dug up.
  *
  * The dig spot is one of the Wiki's 24 (`ds2_mory_coord` = its index + 1). The orb's Feel costs
@@ -115,6 +115,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Reldo with the book", SimpleQuestHooks(options = mapOf("Ask about Tristan." to { asked = true })), speakers)
                 if (asked && mory < RELDO_READ) {
                     invDel(inv, Ds2KeyObjs.census, count = 1)
+                    setMory(BOOK_GIVEN)
                     setMory(RELDO_READ)
                 }
             }
@@ -166,6 +167,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Ava after making the orb", SimpleQuestHooks(options = ask), speakers)
                 if (asked && mory == AVA && carries(Ds2KeyObjs.inert_orb)) {
                     invDel(inv, Ds2KeyObjs.inert_orb, count = 1)
+                    setMory(ORB_GIVEN)
                     invAddOrDrop(objRepo, Ds2KeyObjs.orb)
                     // The piece's resting place: one of the Wiki's 24 spots in Mort Myre.
                     VarPlayerIntMapSetter.set(player, Ds2KeyVarBits.mory_coord, random.of(1, DIG_SPOTS.size))
@@ -243,9 +245,11 @@ constructor(
     companion object {
         const val RELDO = 10
         const val CENSUS = 15
+        const val BOOK_GIVEN = 20
         const val RELDO_READ = 25
         const val SARAH = 35
         const val AVA = 40
+        const val ORB_GIVEN = 46
         const val ORB = 50
         const val PIECE = 55
 
