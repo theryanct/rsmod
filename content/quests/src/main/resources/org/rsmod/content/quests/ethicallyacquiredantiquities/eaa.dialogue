@@ -1,0 +1,671 @@
+# Hand fix: the visitors' "Dialogue 1:/2:" boxes are random variants (options, so the runner picks one).
+# Generated from the OSRS Wiki page "Transcript:Ethically Acquired Antiquities" by tools/quests/transcript_to_dialogue.py
+0	section	Xerna's stolen diadem
+0	section	Inpecting the empty display
+1	cond	If the player does not meet the quest requirements:
+2	line	Player	A high price? That'll be nice for whoever can figure it out...
+2	box	You do not meet all of the requirements to start the Ethically Acquired Antiquities quest.
+2	action	end
+1	cond	If the player meets the quest requirements:
+2	line	Player	A high price? I guess I am somewhat of an expert on finding things for museums...
+2	select	Start the Ethically Acquired Antiquities quest?
+2	option	Yes.
+3	line	Player	Maybe I should talk to the curator to find out some more.
+3	action	end
+2	option	No.
+3	line	Player	But this will have to be a job for another time.
+3	action	end
+0	section	Talking to Curator Herminius
+1	line	Player	Hello.
+1	line	Curator Herminius	Nilsal to you, iknami. Welcome to the Grand Museum. I hope your visit is a pleasant one. If you have any questions about Varlamore, I'm happy to help.
+1	select	Select an option
+1	option	Could you tell me more about the early history of Varlamore?
+1	option	Could you tell me more about religion in Varlamore?
+1	option	Could you tell me more about Varlamore's recent history?
+1	option	Could you tell me more about that empty display?
+2	line	Player	Could you tell me more about that empty display?
+2	line	Curator Herminius	Oh yes, Xerna's Diadem... Quite a shame, isn't it? Do you know anything about it?
+2	line	Player	I'm afraid not, but maybe I can help find it? I have managed to return stolen property to museums in the past.
+2	line	Curator Herminius	That would certainly be most appreciated. The local guards said they'd investigate for us, but it's not proven to be a fast process so far.
+2	line	Curator Herminius	I was starting to consider trying to find it myself, but I'm no detective. It doesn't seem to me like anything else is even out of place...
+2	line	Curator Herminius	Perhaps you'll have better luck though. Maybe you could have a look around for any sort of clues and see if you can find anything wrong.
+2	line	Player	I'll do that. Hopefully I can find something!
+2	line	Curator Herminius	Thank you, iknami.
+2	action	end
+1	option	Thanks. If I have any questions, I'll be sure to ask.
+0	section	Clues in Civitas illa Fortis
+0	section	Talking to Curator Herminius
+1	line	Curator Herminius	Nilsal to you, iknami. Welcome back to the Grand Museum. If you have any questions, I'm happy to help.
+1	select	Select an option
+1	option	Could you tell me more about the early history of Varlamore?
+1	option	Could you tell me more about religion in Varlamore?
+1	option	Could you tell me more about Varlamore's recent history?
+1	option	About that empty display...
+2	line	Player	About that empty display...
+2	line	Curator Herminius	How are you getting on with your investigation?
+2	cond	If the player has not finished investigating:
+3	line	Player	Not so well. I've not made much progress yet.
+3	line	Curator Herminius	Well, you have our thanks for all your efforts in finding it. Thank you, iknami.
+3	action	end
+2	cond	If the player has learned about the suspicious person:
+3	line	Player	Apparently someone was acting a bit odd around here recently. They left and headed towards the quetzals.
+3	line	Curator Herminius	It sounds like you have a lead, iknami. You should follow it.
+3	action	end
+2	cond	If the player has talking to Regulus Cento:
+3	line	Player	Well, it's looking like it could be quite the journey... I'll keep you updated!
+3	line	Curator Herminius	Well, you have our thanks for all your efforts in finding it. Thank you, iknami.
+2	cond	If the player has found Xerna's Diadem:
+3	line	Player	I just know I've almost got it! We'll have the diadem back in no time!
+3	line	Curator Herminius	Well, you have our thanks for all your efforts in finding it. Thank you, iknami.
+3	action	end
+1	option	Thanks. If I have any questions, I'll be sure to ask.
+0	section	Investigating the tools on ground
+1	box	Some specialist tools have been left on the ground. Presumably they were used for no good.
+1	action	end
+0	section	Inpecting the empty display once more
+1	box	On closer inspection, the glass does appear to have been tampered with. It looks like the work of an expert.
+1	line	Player	I don't think I'm going to find much more just lying around... Maybe I should try asking if anyone nearby saw anything.
+1	action	end
+0	section	Talking to an academic, citizen or tourist that didn't see anything
+1	line	Player	Hello there.
+1	line	Academic	Nilsal! Can I help you?
+1	line	Player	I was wondering if you'd seen anything unusual around the museum lately?
+1	option	Dialogue 1
+2	line	Academic	No, I don't think so...
+2	line	Player	That's a shame. Well, thanks for your help.
+2	action	end
+1	option	Dialogue 2
+2	line	Citizen	What sort of unusual?
+2	line	Player	I'm looking into the missing diadem display.
+2	line	Citizen	Oh... Sorry, but I don't think I can be much help.
+2	line	Player	Well, thanks anyway.
+2	action	end
+0	section	Talking to a tourist
+1	line	Player	Hello there.
+1	line	Tourist	Hi! Can I help you?
+1	line	Player	I was wondering if you'd seen anything unusual around the museum lately?
+1	line	Tourist	Now you mention it, I did see somebody skulking around here recently... I thought they looked a little shifty at the time!
+1	line	Player	You did? Do you know where they went?
+1	cond	If the correct NPC was a citizen:
+2	line	Citizen	They left through the front door and turned right, towards the quetzal landing site.
+2	line	Player	Thanks!
+2	action	end
+1	cond	If the correct NPC was a tourist:
+2	line	Tourist	They left through the front door and turned right, towards where they have those big birds.
+2	line	Player	Ah that'll be the quetzals. Thanks!
+2	line	Tourist	Quetzals? You learn something new every day!
+2	action	end
+0	section	Talking to Regulus Cento
+1	line	Regulus Cento	Nilsal, adventurer. Do you wish to return to Varrock?
+1	select	Select an option
+1	option	Yes please.
+1	option	Have you seen anybody suspicious around?
+2	line	Player	Have you seen anybody suspicious around?
+2	line	Regulus Cento	What kind of suspicious?
+2	line	Player	Maybe someone carrying something out of the museum, perhaps?
+2	line	Regulus Cento	Well let's see... Come to think of it, there was this one person carrying some sort of case...
+2	line	Regulus Cento	He came along and asked if he could have a go with my bird.
+2	line	Player	He asked if he could have a go with your bird?
+2	line	Regulus Cento	Yes, I thought it was quite strange. I told him no, and he made his way east, towards the Cothon.
+2	line	Player	To the Cothon... Okay, I guess I'll go and see if I can find some more leads there. Thanks for the help!
+2	line	Regulus Cento	Safe travels, iknami.
+2	action	end
+1	option	I'd like to change Renu's appearance.
+1	option	No thanks.
+0	section	Talking to Regulus Cento again
+1	line	Regulus Cento	Nilsal, adventurer. Do you wish to return to Varrock?
+1	select	Select an option
+1	option	Yes please.
+1	option	Have you seen anybody suspicious around?
+2	line	Player	Have you seen anybody suspicious around?
+2	line	Regulus Cento	Just that man I already told you about. He headed east, towards the Cothon.
+2	line	Player	Ah, yes. Thanks for the help!
+2	line	Regulus Cento	Safe travels, iknami.
+2	action	end
+1	option	I'd like to change Renu's appearance.
+1	option	No thanks.
+0	section	Talking to a trader crewmember
+1	line	Trader Crewmember	Can I help you?
+1	select	Select an option
+1	option	Yes, who are you?
+1	option	Yes, I would like to charter a ship.
+1	option	Have you seen a man with a case?
+2	line	Player	Have you seen a man with a case?
+2	line	Trader Crewmember	Why do you want to know?
+2	line	Player	Well, I'm looking for something and I think he might have it...
+2	line	Trader Crewmember	I don't think people would really like us talking all about their travels...
+2	line	Trader Crewmember	Although, we could use a hand... Think you could do us a small favour?
+2	select	Select an option
+2	cond	If the player hasn't completed One Small Favour:
+3	option	Sure. What do you need?
+4	line	Player	Sure. What do you need?
+4	action	continues
+2	cond	If the player has completed One Small Favour:
+3	option	As long as it is just the one favour...
+4	line	Player	As long as it is just the one favour...
+4	action	continues
+3	line	Trader Crewmember	We've been meaning to get our old sails stitched up, but haven't had a chance to get away and have it done...
+3	line	Trader Crewmember	Hard to believe that Trader Stan had these clothes enchanted to re-stitch themselves so we can't ruin them, but the sails were too much to ask for! Some people's priorities, huh?
+3	line	Player	I suppose I can help with that.
+3	line	Trader Crewmember	Perfect! There's a crafting store just down the road. They should be able to fix them up.
+3	cond	If the player's inventory is full:
+4	line	Player	Actually, I might need to make some space before I can take them.
+4	action	end
+3	cond	If the player has room in their inventory:
+4	box	The trader hands you some old tattered sails.
+4	action	end
+2	option	Not right now.
+3	line	Player	Not right now.
+3	line	Trader Crewmember	Then I don't know anything about a man with a case.
+3	action	end
+1	option	No thanks.
+0	section	Talking to a trader crewmember after declining doing the favour
+1	line	Trader Crewmember	Can I help you?
+1	select	Select an option
+1	option	Yes, who are you?
+1	option	Yes, I would like to charter a ship.
+1	option	Have you seen a man with a case?
+2	line	Player	Have you seen a man with a case?
+2	line	Trader Crewmember	That depends. Are you ready to take us up on that favour?
+2	select	Select an option
+2	cond	If the player hasn't completed One Small Favour:
+3	option	Sure. What do you need?
+4	action	above
+2	cond	If the player has completed One Small Favour:
+3	option	As long as it is just the one favour...
+4	action	above
+2	option	No thanks.
+3	action	above
+1	option	Not right now.
+0	section	Talking to trader crewmember after agreeing to the favour
+1	line	Trader Crewmember	Can I help you?
+1	select	Select an option
+1	option	Yes, who are you?
+1	option	Yes, I would like to charter a ship.
+1	option	So, about that man with the case.
+2	line	Player	So, about that man with the case.
+2	line	Trader Crewmember	Oh, yeah. You're meant to be getting our sails fixed up, right?
+2	cond	The player has the sails:
+3	line	Player	Where was it that I should get them fixed?
+3	line	Trader Crewmember	That crafting store just down the road.
+3	line	Player	Thanks.
+3	action	end
+2	cond	The player lost the sails:
+3	line	Player	I am, but I may have misplaced them...
+3	line	Trader Crewmember	You misplaced them right here. Here you go.
+3	box	The trader hands you some old tattered sails.
+3	action	end
+2	cond	The player's inventory is full:
+3	line	Player	I am, but I think I might need to make some space before I can take them.
+3	action	end
+2	cond	If the player's inventory was full when they would've first been given the sails:
+3	line	Player	I am. Could I grab them now?
+3	line	Trader Crewmember	Alright, here you go.
+3	box	The trader hands you some old tattered sails.
+3	action	end
+1	option	Not right now.
+0	section	Talking to Artima
+1	line	Artima	Nilsal. Here to do some crafting? I've got some supplies that might help you if so.
+1	select	Select an option
+1	option	What do you have?
+1	option	I was hoping for some help.
+2	line	Player	I was hoping for some help.
+2	line	Artima	What sort of help?
+2	line	Player	I've got these sails that need fixing up for the charter ship in the Cothon. The crew thought you could help.
+2	line	Artima	Oh, in that case, I'll help you out, just so long as you can do me a small favour.
+2	select	Select an option
+2	option	Go on then.
+3	line	Player	Go on then.
+3	line	Artima	All I ask is that you tell the charter crew that Artima says thanks for the latest shipment they brought in!
+3	line	Player	Oh, what a relief! I will be sure to pass on the message when I get back there.
+3	line	Artima	Perfect. Now hand those sails over.
+3	line	Player	Here you go.
+3	line	Artima	Let's see... Thread that through there...
+3	line	Artima	Grab some of that, then pull that through...
+3	line	Artima	Tie off the end there and...
+3	line	Artima	There we have it! They might not look the prettiest, but they'll be sturdy enough for the job at least.
+3	box	Artima has repaired the sails for you.
+3	line	Player	Thanks!
+3	line	Artima	Take care now iknami, and come by the shop whenever you need any crafting bits and bobs.
+3	action	end
+2	option	Maybe later.
+3	line	Player	Maybe later.
+3	line	Artima	Suit yourself, but those sails won't fix themselves you know.
+3	action	end
+1	option	Just passing through, thanks.
+0	section	Talking to Artima after declining doing the favour
+1	line	Artima	Nilsal. Here to do some crafting? I've got some supplies that might help you if so.
+1	select	Select an option
+1	option	What do you have?
+1	option	So about those sails...
+2	line	Player	So about those sails...
+2	line	Artima	Are you ready to do that small favour I mentioned?
+2	select	Select an option
+2	option	Go on then.
+3	action	above
+2	option	Maybe later.
+3	action	above
+1	option	Just passing through, thanks.
+0	section	Talking to Artima after losing the repaired sails
+1	line	Artima	Nilsal. Here to do some crafting? I've got some supplies that might help you if so.
+1	select	Select an option
+1	option	What do you have?
+1	option	So about those sails...
+2	line	Player	So about those sails...
+2	line	Artima	I already fixed them for you.
+2	line	Player	You did, but then I lost them.
+2	line	Artima	Well, I'd be able to fix more if you had more.
+2	line	Player	Luckily I do. Here you go.
+2	line	Artima	Let's see... Thread that through there...
+2	line	Artima	Grab some of that, then pull that through...
+2	line	Artima	Tie off the end there and...
+2	line	Artima	There we have it! They might not look the prettiest, but they'll be sturdy enough for the job at least.
+2	box	Artima has repaired the sails for you.
+2	line	Player	Thanks!
+2	line	Artima	Take care now iknami, and come by the shop whenever you need any crafting bits and bobs.
+2	action	end
+1	option	Just passing through, thanks.
+0	section	Talking to a trader crewmember with the sails
+1	line	Trader Crewmember	Can I help you?
+1	select	Select an option
+1	option	Yes, who are you?
+1	option	Yes, I would like to charter a ship.
+1	option	So, about that man with the case.
+2	line	Player	So, about that man with the case.
+2	line	Trader Crewmember	Oh, yeah. You're meant to be getting our sails fixed up, right?
+2	line	Player	Here they are!
+2	box	You hand the newly fixed sails over to the trader.
+2	line	Player	Oh, and Artima said thanks for the latest shipment.
+2	line	Trader Crewmember	That's great! Always nice to hear from a happy customer!
+2	line	Trader Crewmember	Anyway, the man with the case. Grey-haired fella, right? Yeah, he came by. Asked if he could have a go with our boat. Told him that's not really how this works.
+2	line	Player	And then what? Where did he go?
+2	line	Trader Crewmember	Well, we explained how it does work and he then asked us to take him to Port Sarim...
+2	line	Player	Port Sarim? I see... Thanks.
+2	action	end
+1	option	No thanks.
+0	section	Talking to a trader crewmember after having returned the sails
+1	line	Trader Crewmember	Can I help you?
+1	select	Select an option
+1	option	Yes, who are you?
+1	option	Yes, I would like to charter a ship.
+1	option	So, about that man with the case.
+2	line	Player	So, about that man with the case.
+2	line	Trader Crewmember	Oh, yeah. Grey-haired fella, right? Yeah, he came by. Asked if he could have a go with our boat. Told him that's now how this works.
+2	action	above
+1	option	No thanks.
+0	section	Clues in Port Sarim
+0	section	Talking to a trader crewmember in Port Sarim
+1	line	Trader Crewmember	Can I help you?
+1	select	Select an option
+1	option	Yes, who are you?
+1	option	Yes, I would like to charter a ship.
+1	option	Have you seen a grey-haired man with a case?
+2	line	Player	Have you seen a grey-haired man with a case?
+2	line	Trader Crewmember	Yeah, I know the one. Came all the way from Fortis, right?
+2	line	Player	That's right! Do you know where he went?
+2	line	Trader Crewmember	Wandered up north, I think. Said something about trying to get hold of some runes.
+2	line	Player	I see... Thanks for the help!
+2	action	end
+1	option	No thanks.
+0	section	Talking to a trader crewmember in Port Sarim again
+1	line	Trader Crewmember	Can I help you?
+1	select	Select an option
+1	option	Yes, who are you?
+1	option	Yes, I would like to charter a ship.
+1	option	Have you seen a grey-haired man with a case?
+2	line	Player	Have you seen a grey-haired man with a case?
+2	line	Trader Crewmember	The one from Fortis? He wandered up north, I think. Said something about trying to get hold of some runes.
+2	line	Player	I see... Thanks for the help!
+2	action	end
+1	option	No thanks.
+0	section	Talking to Betty
+1	line	Betty	Hello again. What can I do for you?
+1	select	Select an option
+1	option	Can I see your wares?
+1	option	Have you seen a grey-haired man with a case?
+2	line	Player	Have you seen a grey-haired man with a case?
+2	line	Betty	Oh, the one with the monocle? Yes, he did come in.
+2	line	Player	Let me guess, he asked if he could have a go with your runes?
+2	line	Betty	What? What does that even mean?
+2	line	Betty	No, he came in looking to buy some runes, but he didn't really know what he was looking for.
+2	line	Player	Where did he go?
+2	line	Betty	I don't know. He took a look at my stock, but didn't see what he wanted. He then left.
+2	line	Player	Have you got any idea what runes he was looking for?
+2	line	Betty	I did take some notes. It was driving me crazy trying to make sense of it!
+2	line	Player	Could I take a look?
+2	line	Betty	Be my guest! Good luck making sense of them.
+2	cond	If the player has room in their inventory:
+3	box	Betty hands you the notes that she'd taken about the strange rune order.
+3	action	end
+2	cond	If the player's inventory is full:
+3	line	Player	Oh... I'd better free up some space first.
+3	action	end
+1	option	Could I buy some more pink dye?
+1	option	I'm good, thanks.
+0	section	Talking to Betty again
+1	line	Betty	Hello again. What can I do for you?
+1	select	Select an option
+1	option	Can I see your wares?
+1	option	About those notes...
+2	line	Player	About those notes...
+2	line	Betty	What about them?
+2	cond	If the player has the notes:
+3	line	Player	Do you have any idea what he was hoping to do with the runes?
+3	line	Betty	Not a clue. Maybe you can figure out what he was trying to cast.
+3	action	end
+2	cond	If the player lost the notes:
+3	line	Player	Could I take another look at them?
+3	line	Betty	Be my guest! Good luck making sense of them.
+3	cond	If the player has room in their inventory:
+4	box	Betty hands you the notes that she'd taken about the strange rune order.
+4	action	end
+3	cond	If the player's inventory is full:
+4	line	Player	Oh... I'd better free up some space first.
+4	action	end
+1	option	Could I buy some more pink dye?
+1	option	I'm good, thanks.
+0	section	Inspecting Betty's notes for the first time
+1	line	Player	What could this mean?
+1	action	end
+0	section	Talking to Betty again after visiting Curator Haig Halen
+1	line	Betty	Hello again. What can I do for you?
+1	select	Select an option
+1	option	Can I see your wares?
+1	option	I managed to decipher those notes.
+2	line	Player	I managed to decipher those notes.
+2	line	Betty	Oh really? Please do tell. It's been driving me crazy!
+2	line	Player	It seems like he was trying to find the runes for the Varrock teleport spell.
+2	line	Betty	Ah, of course. I'm not sure how I didn't figure that out!
+2	action	end
+1	option	Could I buy some more pink dye?
+1	option	I'm good, thanks.
+0	section	In Varrock Museum
+0	section	Talking to Curtor Haig Halen
+1	line	Curator Haig Halen	Welcome to the museum of Varrock.
+1	select	Select an option
+1	option	Talk about Fossil Island.
+1	option	I'm looking for Xerna's Diadem.
+2	line	Player	I'm looking for Xerna's Diadem.
+2	line	Curator Haig Halen	Xerna's Diadem? How did you-
+2	line	Curator Haig Halen	Er... How did you come to hear about that? It's not something you hear of much around these parts!
+2	line	Player	Well, it's missing from the Grand Museum in Fortis. I was hoping to try and find it...
+2	line	Curator Haig Halen	What awful news! I'm not sure I can help you with that, though...
+2	line	Player	Okay, if you say so...
+2	action	end
+1	option	Have you any interesting news?
+1	option	Do you know where I could find any treasure?
+1	option	How do I get a medallion?
+0	section	Talking to Haig again
+1	line	Curator Haig Halen	Welcome to the museum of Varrock.
+1	select	Select an option
+1	option	Talk about Fossil Island.
+1	option	I'm looking for Xerna's Diadem.
+2	line	Player	I'm looking for Xerna's Diadem.
+2	line	Curator Haig Halen	Yes, awful news! I do hope you manage to find it!
+2	action	end
+1	option	Have you any interesting news?
+1	option	Do you know where I could find any treasure?
+1	option	How do I get a medallion?
+0	section	Pickpocketing Curator Haig Halen
+1	box	You pick the curator's pocket and steal a key.
+1	action	end
+0	section	Searching the crate
+1	box	You search through the crate and find Xerna's Diadem, along with various other artefacts that don't seem to belong here.
+1	line	Player	Well what do we have here? I wonder what our local curator has to say about this...
+1	action	end
+0	section	Searching the two crates
+1	option	Dialogue 1
+2	box	You search through the crates and find some sort of a wooden shield. It has an engraving: 'Property of Tai Bwo Wannai.'
+2	action	end
+1	option	Dialogue 2
+2	box	You search through the crates and find a book. Inside the cover is a stamp: 'Belongs to the Arceuus Library.'
+2	action	end
+1	option	Dialogue 3
+2	box	You search through the crates and find a discarded label: 'Property of the Outpost. Contact Jorral if lost.'
+2	action	end
+0	section	Talking to Curator Haig Halen after finding the diadem
+1	line	Curator Haig Halen	Welcome to the museum of Varrock.
+1	select	Select an option
+1	option	Talk about Fossil Island.
+1	option	I found Xerna's Diadem...
+2	line	Player	I found Xerna's Diadem...
+2	line	Curator Haig Halen	Ah...
+2	line	Curator Haig Halen	So you found the diadem? That's... Er... That's wonderful news!
+2	line	Curator Haig Halen	I'm sure that the Grand Museum will be thrilled to hear it.
+2	line	Player	Do you know where I found it?
+2	line	Curator Haig Halen	I... No, why would I?
+2	line	Player	Be honest with me, curator!
+2	line	Curator Haig Halen	I don't know what you're talking about!
+2	line	Player	You can't just steal artefacts and claim them as your own for the museum!
+2	line	Curator Haig Halen	Steal?! I would never! You need to get your facts straight!
+2	line	Player	The other museums will never trust you again!
+2	line	Curator Haig Halen	They'd understand my actions... I'm just trying to preserve history.
+2	select	Select an option
+2	option	How would you feel if someone came in here and stole all your stuff?
+3	line	Player	How would you feel if someone came in here and stole all your stuff?
+3	line	Curator Haig Halen	Well, I'd feel terrible! Wait...
+2	option	You've ruined Varlamore's museum.
+3	line	Player	You've ruined Varlamore's museum.
+3	line	Curator Haig Halen	Well, as soon as they're ready to display it again, they can have it back!
+2	option	Just give it back already!
+3	line	Player	Just give it back already!
+3	line	Curator Haig Halen	No! You have no idea what you're asking me!
+2	option	What if Varlamore finds out what you've done?
+3	line	Player	What if Varlamore finds out what you've done?
+3	line	Curator Haig Halen	They will find out! As soon as you stop bothering me, I plan to tell them myself.
+2	option	How do you sleep at night?
+3	line	Player	How do you sleep at night?
+3	line	Curator Haig Halen	Much better knowing that this valuable artefact is safe and sound!
+2	option	I thought archaeology was cool. I didn't realise it was just thieving!
+3	line	Player	I thought archaeology was cool. I didn't realise it was just thieving!
+3	line	Curator Haig Halen	Archaeology is cool! This was just an exceptional circumstance...
+2	option	You should be ashamed of yourself.
+3	line	Player	You should be ashamed of yourself.
+3	line	Curator Haig Halen	There's nothing for me to be ashamed of! I merely did the best I could in a tough situation.
+2	option	A real historian would never steal!
+3	line	Player	A real historian would never steal!
+3	line	Curator Haig Halen	Believe me, 'real' historians have done far worse.
+2	option	If you're looking for stolen goods, I can get my hands on plenty.
+3	line	Player	If you're looking for stolen goods, I can get my hands on plenty.
+3	line	Curator Haig Halen	What? Is this really how people see us?
+2	option	Do your colleagues know what you've done? What do they think?
+3	line	Player	Do your colleagues know what you've done? What do they think?
+3	line	Curator Haig Halen	I... haven't had time to inform them yet. But I will! I just have to get my story straight...
+2	option	So can anyone just go around stealing and call it archaeology?
+3	line	Player	So can anyone just go around stealing and call it archaeology?
+3	line	Curator Haig Halen	No, but this really is archaeology! I promise!
+2	option	You're supposed to protect history, not steal it!
+3	line	Player	You're supposed to protect history, not steal it!
+3	line	Curator Haig Halen	Sometimes protecting history means taking... unconventional measures.
+2	option	Nobody wants to see stolen goods on display!
+3	line	Player	Nobody wants to see stolen goods on display!
+3	line	Curator Haig Halen	That's why I put it in storage! No, wait, that's not what I meant!
+2	option	You should give Varlamore a chance before stealing their stuff.
+3	line	Player	You should give Varlamore a chance before stealing their stuff.
+3	line	Curator Haig Halen	Maybe, but I know what I saw, and I wasn't impressed!
+2	option	Do you even have room to display this artefact?
+3	line	Player	Do you even have room to display this artefact?
+3	line	Curator Haig Halen	No, but our duties go well beyond putting artefacts on display for adventurers to gawk at!
+2	option	Don't you have enough artefacts of your own?
+3	line	Player	Don't you have enough artefacts of your own?
+3	line	Curator Haig Halen	If everyone cared only for their own town's history, we'd have a pretty boring world.
+2	option	Do you really think you did the right thing?
+3	line	Player	Do you really think you did the right thing?
+3	line	Curator Haig Halen	I had no other choice. I couldn't just stand by!
+2	option	Did you know Varlamore sends thieves to the Colosseum?
+3	line	Player	Did you know Varlamore sends thieves to the Colosseum?
+3	line	Curator Haig Halen	But I'm no thief! Give me a chance to explain...
+2	option	What if I came into your house and stole your stuff?
+3	line	Player	What if I came into your house and stole your stuff?
+3	line	Curator Haig Halen	Then you'd be a thief! This is nothing like that!
+2	option	You've committed a crime.
+3	line	Player	You've committed a crime.
+3	line	Curator Haig Halen	I have not! Just give me a chance to explain!
+2	option	How will Varlamorians learn their history now?
+3	line	Player	How will Varlamorians learn their history now?
+3	line	Curator Haig Halen	Well, they can always come visit. Or perhaps we can arrange a loan?
+2	option	Varlamore might never let you and your colleagues visit again!
+3	line	Player	Varlamore might never let you and your colleagues visit again!
+3	line	Curator Haig Halen	I've done Varlamore a great service! They just don't know it yet...
+2	option	You should return all these artefacts. It's the only right thing to do.
+3	line	Player	You should return all these artefacts. It's the only right thing to do.
+3	line	Curator Haig Halen	I'll return them as soon as I know they'll be safe. Until then, they'll stay right here!
+2	option	You're a disgrace to your entire profession!
+3	line	Player	You're a disgrace to your entire profession!
+3	line	Curator Haig Halen	How dare you! I've never once failed to follow the proper procedures. Well, except this one time. But this is different!
+2	option	Varlamore might close their lands again after this.
+3	line	Player	Varlamore might close their lands again after this.
+3	line	Curator Haig Halen	Better that than the loss of a priceless artefact! It's not my fault they didn't look after it.
+2	option	How do you explain the other stolen artefacts you have in storage?
+3	line	Player	How do you explain the other stolen artefacts you have in storage?
+3	line	Curator Haig Halen	I didn't steal them! The museum simply borrowed them for further study.
+2	option	You could have damaged the artefact!
+3	line	Player	You could have damaged the artefact!
+3	line	Curator Haig Halen	Had I not done something, it could well have been damaged anyway!
+2	option	Why don't you just cooperate with Varlamore?
+3	line	Player	Why don't you just cooperate with Varlamore?
+3	line	Curator Haig Halen	Believe me, I've been trying!
+2	option	Why should you decide who gets to keep their artefacts?
+3	line	Player	Why should you get to decide who gets to keep their artefacts?
+3	line	Curator Haig Halen	Because I'm the only one willing to protect them!
+2	option	You're setting a terrible example.
+3	line	Player	You're setting a terrible example.
+3	line	Curator Haig Halen	Oh dear... Children! Pay no attention to this loud, dramatic argument!
+2	option	Is everything here stolen from other museums?
+3	line	Player	Is everything here stolen from other museums?
+3	line	Curator Haig Halen	Nothing here is stolen from other museums! Er... I mean, nothing is stolen at all!
+2	option	You can't justify theft by saying it's for preservation.
+3	line	Player	You can't justify theft by saying it's for preservation.
+3	line	Curator Haig Halen	Well that's the reality. Sometimes you have to make tough choices.
+2	option	I'm sick of your excuses!
+3	line	Player	I'm sick of your excuses!
+3	line	Curator Haig Halen	I'm sick of your shouting!
+2	option	You're not above the law! You stole this stuff!
+3	line	Player	You're not above the law! You stole this stuff!
+3	line	Curator Haig Halen	It's more complicated than that!
+2	option	What makes you think you know better?
+3	line	Player	What makes you think you know better?
+3	line	Curator Haig Halen	The fact that I had to save this artefact at all says enough. It needs to be kept safe!
+2	option	What if it's cursed?! It could be dangerous!
+3	line	Player	What if it's cursed?! It could be dangerous!
+3	line	Curator Haig Halen	Are you quite serious? Just because an artefact is from another culture doesn't mean it's cursed. Adventurers these days...
+2	option	Stealing is stealing, no matter how you try to justify it.
+3	line	Player	Stealing is stealing, no matter how you try to justify it.
+3	line	Curator Haig Halen	Normally I'd agree, but this one situation is a little more nuanced than that...
+2	option	Is the artefact really safer here?
+3	line	Player	Is the artefact really safer here?
+3	line	Curator Haig Halen	Absolutely! We're the greatest, most well-equipped museum in the world!
+2	option	Look me in the eye and tell me you did the right thing.
+3	line	Player	Look me in the eye and tell me you did the right thing.
+3	line	Curator Haig Halen	I... I did the right... Stop staring at me like that!
+2	option	You're hoarding artefacts, but you should be sharing them!
+3	line	Player	You're hoarding artefacts, but you should be sharing them!
+3	line	Curator Haig Halen	We don't have enough room to show everything in our collections. If only we had the funding...
+2	option	You're a loose cannon.
+3	line	Player	You're a loose cannon.
+3	line	Curator Haig Halen	A loose cannon? A wild card maybe. Or a lone ranger. But a loose cannon?! Surely not...
+2	option	Hand that artefact back this instant!
+3	line	Player	Hand that artefact back this instant!
+3	line	Curator Haig Halen	There's no need to take that tone with me!
+2	option	I guess you were just in it for the glory, were you?
+3	line	Player	I guess you were just in it for the glory, were you?
+3	line	Curator Haig Halen	That's not true! I mean, I am better than this. I mean... oh, I'm all mixed up.
+2	option	This is stealing! Thieving! Taking what's not yours!
+3	line	Player	This is stealing! Thieving! Taking what's not yours!
+3	line	Curator Haig Halen	Please stop telling everyone I'm a thief...
+2	option	You've stolen from several other museums, too!
+3	line	Player	You've stolen from several other museums, too!
+3	line	Curator Haig Halen	Not every museum has the resources to keep their artefacts safe. We're just taking care of them for now.
+2	option	This artefact doesn't belong to you! It belongs to Varlamore!
+3	line	Player	This artefact doesn't belong to you! It belongs to Varlamore!
+3	line	Curator Haig Halen	I believe artefacts like this belong to all of us. That's why it's so important for me to preserve them.
+2	option	Have you no respect for your colleagues in Varlamore?
+3	line	Player	Have you no respect for your colleagues in Varlamore?
+3	line	Curator Haig Halen	They had the choice to take better care with this artefact! That's not on me.
+2	option	Aren't you embarrassed to have stolen items in your collection?
+3	line	Player	Aren't you embarrassed to have stolen items in your collection?
+3	line	Curator Haig Halen	I'm not embarrassed! I just put it in storage for... for normal reasons!
+2	option	You're nothing but a common thief!
+3	line	Player	You're nothing but a common thief!
+3	line	Curator Haig Halen	How dare you? I'm a well-renowned professional, not a thief!
+2	option	Stealing is against the law!
+3	line	Player	Stealing is against the law!
+3	line	Curator Haig Halen	Well, sometimes the law is wrong!
+2	option	You ought to be ashamed.
+3	line	Player	You ought to be ashamed.
+3	line	Curator Haig Halen	For what? I'm only doing my job!
+2	option	This could destroy your reputation! Everyone will think you're a thief!
+3	line	Player	This could destroy your reputation! Everyone will think you're a thief!
+3	line	Curator Haig Halen	Oh, nonsense! Any real historian would see I'm only trying to preserve vital historical knowledge.
+2	option	You've betrayed the trust of Varlamore.
+3	line	Player	You've betrayed the trust of Varlamore.
+3	line	Curator Haig Halen	It's not my fault they couldn't look after their own history. Better that I took it than some thief!
+2	option	Are you even a real historian, or just a petty criminal?
+3	line	Player	Are you even a real historian, or just a petty criminal?
+3	line	Curator Haig Halen	Of course I'm a real historian! This just isn't my finest moment...
+2	option	You don't even have room to display it! It's just sitting in storage!
+3	line	Player	You don't even have room to display it! It's just sitting in storage!
+3	line	Curator Haig Halen	Artefacts aren't just for gawking at! We keep things in storage so they can be studied and taken care of.
+2	option	You're not preserving anything. You're just a thief.
+3	line	Player	You're not preserving anything. You're just a thief.
+3	line	Curator Haig Halen	Pish-posh! I haven't dedicated my life to this museum for you to slander my good name!
+2	option	Think of the Varlamorian children who won't get to see this artefact.
+3	line	Player	Think of the Varlamorian children who won't get to see this artefact.
+3	line	Curator Haig Halen	Now that's not true! They can see it any time they visit Varrock, for free!
+3	action	continue
+2	line	Player	You can't just keep claiming these stolen goods as your own!
+2	cond	If the player fails the interrogation:
+3	line	Curator Haig Halen	Oh, pish posh! I've had enough of this little shame game of yours! I've got better things to be doing with my time. Come back to me when you've got your facts straight!
+3	action	end
+2	cond	If the player is successful with the interrogation:
+3	line	Curator Haig Halen	I didn't steal anything! These are ethically acquired antiquities!
+3	line	Player	What do you mean? How did you come into possession of Xerna's Diadem? I've heard all about your travels back here with it.
+3	line	Curator Haig Halen	Well...
+3	line	Curator Haig Halen	Naturally, as soon as Varlamore opened, I was keen to visit their Grand Museum.
+3	line	Curator Haig Halen	There was a big event over at the Colosseum, so it was nice and quiet. Perfect for taking in everything the museum had to offer.
+3	line	Curator Haig Halen	All of a sudden, I heard a strange noise coming from behind me...
+3	line	Curator Haig Halen	It was a thief! He'd stolen Xerna's Diadem!
+3	line	Curator Haig Halen	I had to act quick. I called upon my skills from my time in the Varrock Guard and I showed him what for!
+3	line	Curator Haig Halen	He went down easily, but I was left with a conundrum: What to do with the diadem.
+3	line	Curator Haig Halen	This was a priceless artefact, and it was at risk! I knew it had to be protected, and there was nowhere better than in Varrock...
+3	line	Curator Haig Halen	Now I don't know what to do...
+3	line	Player	You can't just be taking these things as your own!
+3	line	Curator Haig Halen	I promise, I only wanted to keep it safe. I guess I panicked...
+3	line	Player	I'll do you a deal. If you arrange for the safe delivery of the diadem back to the Grand Museum, I'll let them know it's taken care of without mentioning your name.
+3	line	Curator Haig Halen	Okay... I'll have it sent back at once.
+3	line	Player	Thank you. I'll head over there and let them know.
+3	action	end
+1	option	Have you any interesting news?
+1	option	Do you know where I could find any treasure?
+1	option	How do I get a medallion?
+0	section	Talking to Curator Haig Halen after arranging the diadem's return
+1	line	Curator Haig Halen	Welcome to the museum of Varrock.
+1	select	Select an option
+1	option	Talk about Fossil Island.
+1	option	About Xerna's Diadem...
+2	line	Player	About Xerna's Diadem...
+2	line	Curator Haig Halen	I'm just making arrangements to have it sent back to Fortis. It will be there very soon.
+2	line	Player	Thank you. I'll head over there and let them know.
+2	action	end
+1	option	Have you any interesting news?
+1	option	Do you know where I could find any treasure?
+1	option	How do I get a medallion?
+0	section	Talking to Curator Herminius
+1	line	Player	Hello.
+1	line	Curator Herminius	Nilsal to you, iknami. Welcome back to the Grand Museum. If you have any questions, I'm happy to help.
+1	select	Select an option
+1	option	Could you tell me more about the early history of Varlamore?
+1	option	Could you tell me more about religion in Varlamore?
+1	option	Could you tell me more about Varlamore's recent history?
+1	option	About that empty display...
+2	line	Player	About that empty display...
+2	line	Curator Herminius	How are you getting on with your investigation?
+2	line	Player	Well, it turned out to be quite the saga, but I found it! Xerna's Diadem is on its way back here, as we speak.
+2	line	Curator Herminius	It is? That's great news! Where did you find it?
+2	line	Player	It was a little far away... But we'll save that story for another day.
+2	cond	If the player's inventory is full:
+3	line	Curator Herminius	Well, what matters is that you found it. Now, I guess you'll be expecting that reward the display mentioned?
+3	line	Player	Oh yes, I better make some space for it.
+3	action	end
+2	line	Curator Herminius	Well, what matters is that you found it. Now, I guess you'll be expecting that reward the display mentioned? Here you go.
+1	option	Thanks. If I have any questions, I'll be sure to ask.
