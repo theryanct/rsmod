@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -26,7 +25,6 @@ import org.rsmod.content.quests.losttribe.LostTribe.Companion.LOST_TRIBE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.interact.InteractionNpc
 import org.rsmod.map.CoordGrid
-import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * Another Slice of H.A.M., chapter by chapter (feat/world-quest-ham). Chapter 1, `slice_quest` 0-3:
@@ -46,9 +44,9 @@ class AnotherSliceOfHamPlaythroughTest {
                 Oldak::class,
                 TempSpawnsScript::class,
                 FollowersScript::class,
-                // Real player-vs-npc combat for the Sigmund fight (the runner loads npc hits only).
-                *COMBAT_SCRIPTS,
             ) {
+                // Real player-vs-npc combat for the Sigmund fight (b228).
+                combat = true
                 // The prerequisite chain (the generals' own quests stay out of their menu).
                 completeOtherQuest(GOBLIN_DIPLOMACY)
                 completeOtherQuest(LOST_TRIBE)
@@ -239,12 +237,12 @@ class AnotherSliceOfHamPlaythroughTest {
                         eventBus.publish(AncientMaceSpecialEvent(p, sigmund, 0))
                         check(sigmund.visType.internalName == "slice_sigmund_noprayer") { "Sigmund still shows ${sigmund.visType.internalName}" }
                     }
-                    idle(12)
-                    server("real hits get through now") { p ->
-                        val sigmund = target ?: error("no Sigmund")
-                        check(sigmund.hitpoints < sigmund.baseHitpointsLvl) { "no damage after the special (hp ${sigmund.hitpoints}, ${p.interaction})" }
+                    // Real hits get through now: fight him down to a third of his hitpoints.
+                    fightUntil("slice_sigmund_showdown", "Sigmund is below a third of his hitpoints", at = SIGMUND, maxTicks = 500) { _, npc ->
+                        npc.hitpoints * 3 < npc.baseHitpointsLvl
                     }
-                    // The last blow (drives the finale the death opens).
+                    // The last blow: killSpawned drives the finale dialogue his death opens (fightUntil
+                    // does not drive dialogue).
                     killSpawned("slice_sigmund_showdown", near = SIGMUND)
                     expectHeard("Bah! You win again")
                     expectHeard("Untie me before the train comes!")
@@ -342,16 +340,6 @@ class AnotherSliceOfHamPlaythroughTest {
         )
 
     private companion object {
-        @Suppress("UNCHECKED_CAST")
-        fun combatScript(name: String): KClass<out PluginScript> = Class.forName(name).kotlin as KClass<out PluginScript>
-
-        val COMBAT_SCRIPTS: Array<KClass<out PluginScript>> =
-            arrayOf(
-                combatScript("org.rsmod.api.combat.scripts.PvNCombatScript"),
-                combatScript("org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript"),
-                combatScript("org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript"),
-            )
-
         val RED_GOBLIN = CoordGrid(2954, 3500, 0)
         val WARTFACE = CoordGrid(2958, 3512, 0)
         val TOWER_LADDER = CoordGrid(2442, 5417, 0)
