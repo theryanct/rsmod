@@ -121,6 +121,10 @@ constructor(
             register(npcTypes, Ds2Npcs.dallas, DRAGON_SLAYER_II, wants = { state in STARTED until COMPLETE }) {
                 talkDallas(it)
             }
+            // The Ancient Doors' Dallas shows dallas_jones_cat from ds2 127 (Bob with him).
+            register(npcTypes, Ds2Npcs.dallas_cat, DRAGON_SLAYER_II, wants = { state in STARTED until COMPLETE }) {
+                talkDallasDungeon(it)
+            }
             // Both Jardric spawns are multinpcs (no ops of their own): the camp one shows jardric
             // through ds2 60, the rowboat one jardric to 64 and jardric_travel from 65.
             register(npcTypes, Ds2Npcs.jardric, DRAGON_SLAYER_II, wants = { state in JARDRIC until BOAT_BUILT }) {
@@ -580,6 +584,11 @@ constructor(
                 if (state == DOORS) setState(LOOK_AROUND_DOORS)
             }
             LOOK_AROUND_DOORS -> runQuestSection(npc, dialogue, "Talking to Dallas again (4)", speakers = speakers)
+            ALL_PIECES -> {
+                // Bob waits with Dallas now ("So while you were gone, Bob popped up!").
+                runQuestSection(npc, dialogue, "Before forging the key", speakers = speakers + ("Bob" to Ds2DreamNpcs.bob_child))
+                if (state == ALL_PIECES) setState(FORGE)
+            }
             in DIARY_FOUND..DIARY_READ -> {
                 val read = state == DIARY_READ
                 val hooks =
@@ -702,6 +711,31 @@ constructor(
         public const val ROBERT_KILLED: Int = 115
         public const val MEMORIES: Int = 120
         public const val KEYS: Int = 125
+        /** 126-129: how many of the four key pieces are found (Quest Helper's goAndForgeTheKey). */
+        public const val ALL_PIECES: Int = 129
+        /** Dallas and Bob told the pieces are found: forge the key (Quest Helper's goForgeKey). */
+        public const val FORGE: Int = 130
+
+        /** The pieces found (each piece's own varbit at its "has the piece" value, as in Quest Helper). */
+        internal fun piecesFound(player: Player): Int =
+            listOf(
+                    player.vars[Ds2KeyVarBits.mory] >= Ds2Keys.PIECE,
+                    player.vars[Ds2CryptVarBits.zeah] >= Ds2Crypt.PIECE,
+                    player.vars[Ds2MazeVarBits.karam] >= Ds2Maze.PIECE,
+                    player.vars[Ds2KeyVarBits.frem] >= FREM_PIECE,
+                )
+                .count { it }
+
+        /** After a piece: the main state counts them, 125 + found (to 129), until the forge. */
+        internal fun countPieces(player: Player) {
+            val state = player.questState(DRAGON_SLAYER_II)
+            if (state !in KEYS until FORGE) return
+            val target = (KEYS + piecesFound(player)).coerceAtMost(ALL_PIECES)
+            if (target > state) player.setQuestState(DRAGON_SLAYER_II, target)
+        }
+
+        /** ds2_frem at the Ungael piece (Quest Helper: hasTheFremennikKeyPiece 35). */
+        private const val FREM_PIECE = 35
 
         private const val BOAT_PLANKS = 8
         private const val BOAT_PASTE = 10
@@ -805,6 +839,7 @@ internal object Ds2Npcs : NpcReferences() {
     val dallas_fossil = find("dallas_jones_fossil_island")
     val dallas_boat = find("dallas_jones_fossil_boat")
     val dallas_dungeon = find("dallas_jones_dungeon")
+    val dallas_cat = find("dallas_jones_cat")
     val jardric_camp = find("jardric_camp")
     val jardric_boat = find("jardric_boat")
     val jardric = find("jardric")

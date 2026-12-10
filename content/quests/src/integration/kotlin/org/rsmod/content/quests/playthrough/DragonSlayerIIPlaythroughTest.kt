@@ -492,6 +492,21 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** All four pieces (the Ungael one staged: Vorkath is Ryan's call #4): Dallas and Bob send you to forge the key. */
+    @Test
+    fun GameTestState.`dragon slayer ii four pieces then forge`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.ALL_PIECES)
+                for ((varbit, value) in listOf("ds2_mory" to 55, "ds2_zeah" to 35, "ds2_karam" to 20, "ds2_frem" to 35)) setVarbit(varbit, value)
+                talk("dallas_jones_dungeon", at = DALLAS_DOORS)
+                expectHeard("I've managed to recover the four key pieces, but I still need to reforge the key.")
+                expectHeard("guarded by some dragons made of solid mithril")
+                expectState(DragonSlayerII.FORGE)
+            }
+        )
+
     /** The entrance to the bottom floor and through Camorra's doors (Wiki: NE ladder, then far east). */
     private fun PlaythroughBuilder.cryptDown() {
         locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY)

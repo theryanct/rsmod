@@ -180,6 +180,7 @@ constructor(
         invAddOrDrop(objRepo, Ds2MazeObjs.piece)
         mes("You take the dragon key piece from the plinth.") // Authored (not Wiki).
         if (karam < PIECE) VarPlayerIntMapSetter.set(player, Ds2MazeVarBits.karam, PIECE)
+        DragonSlayerII.countPieces(player)
     }
 
     /** Wiki: the plinths "can be used as a two-way transport between the entrance and centre". */

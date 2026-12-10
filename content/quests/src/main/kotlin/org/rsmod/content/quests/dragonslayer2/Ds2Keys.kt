@@ -236,6 +236,7 @@ constructor(
         invAddOrDrop(objRepo, Ds2KeyObjs.piece)
         mes("You dig up a dragon key piece!") // Authored (not Wiki).
         if (mory == ORB) setMory(PIECE)
+        DragonSlayerII.countPieces(player)
         return true
     }
 
@@ -306,4 +307,5 @@ internal object Ds2KeyObjs : ObjReferences() {
 internal object Ds2KeyVarBits : VarBitReferences() {
     val mory = find("ds2_mory")
     val mory_coord = find("ds2_mory_coord")
+    val frem = find("ds2_frem")
 }

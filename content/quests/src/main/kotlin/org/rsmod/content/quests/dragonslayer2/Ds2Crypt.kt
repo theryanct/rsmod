@@ -227,6 +227,7 @@ constructor(
         invAddOrDrop(objRepo, Ds2CryptObjs.piece)
         objbox(Ds2CryptObjs.piece, "You find a dragon key piece in the tomb.") // Authored (not Wiki).
         if (zeah < PIECE) setZeah(PIECE)
+        DragonSlayerII.countPieces(player)
     }
 
     private fun ProtectedAccess.owns(obj: ObjType): Boolean =
