@@ -123,7 +123,7 @@ class EthicallyAcquiredAntiquitiesPlaythroughTest {
                     it.syncQuestPoints()
                     qpBefore = it.questPoints
                     xpBefore = it.statMap.getXP(stats.thieving)
-                    coinsBefore = it.inv.count(objs.coins)
+                    coinsBefore = it.inv.objs.sumOf { o -> if (o?.id == objs.coins.id) o.count else 0 }
                 }
                 talk(HERMINIUS, at = HERMINIUS_AT, options = listOf("About that empty display..."))
                 expectComplete()
@@ -133,7 +133,7 @@ class EthicallyAcquiredAntiquitiesPlaythroughTest {
                     val expected = (6_000 * it.skillXpRate(stats.thieving) * it.globalXpRate).toInt()
                     val gained = it.statMap.getXP(stats.thieving) - xpBefore
                     check(gained == expected) { "thieving +$gained xp, expected $expected" }
-                    val coins = it.inv.count(objs.coins) - coinsBefore
+                    val coins = it.inv.objs.sumOf { o -> if (o?.id == objs.coins.id) o.count else 0 } - coinsBefore
                     check(coins == 5_000) { "coins +$coins" }
                 }
             }
