@@ -31,6 +31,9 @@ for ((t = 0; t < timeout; t += 3)); do
         sleep 3
       done
       grep -m1 -oE 'questcheck: .*' "$log" || echo "questcheck: no summary line (checker not present or timed out)"
+      # 8-oplabel (report-only until the count reaches 0, then it fails the boot): label binds
+      # that found no op, i.e. content that silently does nothing.
+      grep -oE 'oplabel-miss: .*' "$log" | sort | uniq | head -400 || true
     fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
     # Boot audits that must fail CI (binders that found nothing to bind).

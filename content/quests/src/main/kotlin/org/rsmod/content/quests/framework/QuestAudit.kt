@@ -64,6 +64,29 @@ public object QuestAudit {
         binds += Bind(kind, type.id, type.internalName, use, callerClass(), quest?.name)
     }
 
+    /**
+     * A label bind that found no op with that label (the helper returned `false`; nothing is
+     * bound, so the content silently does nothing unless the caller handles it). [ops] is the
+     * type's op list as the cache has it.
+     */
+    public data class Miss(
+        val kind: Kind,
+        val id: Int,
+        val name: String?,
+        val label: String,
+        val ops: String,
+        val site: String,
+    )
+
+    private val misses = CopyOnWriteArrayList<Miss>()
+
+    internal fun recordMiss(kind: Kind, type: CacheType, label: String, ops: Array<String?>) {
+        misses += Miss(kind, type.id, type.internalName, label, ops.joinToString("|") { it ?: "-" }, callerClass())
+    }
+
+    /** Every label bind that missed so far (QUEST CHECK's 8-oplabel). */
+    public fun misses(): List<Miss> = misses.toList()
+
     public fun binds(): List<Bind> = binds.toList()
 
     public fun manifest(): List<QuestManifest> {

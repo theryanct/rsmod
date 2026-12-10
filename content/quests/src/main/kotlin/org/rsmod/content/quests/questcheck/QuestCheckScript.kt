@@ -102,6 +102,31 @@ constructor(
         return World(npcs, locs)
     }
 
+    /**
+     * 8 op-label: every onNpcOpLabel / onLocOpLabel / onNpcApLabel / onLocApLabel / onHeldOpLabel
+     * that found no op with its label (QuestAudit.misses: nothing was bound, so unless the caller
+     * falls back, that content silently does nothing). ERROR, owner by the binding script's package.
+     * Each miss is also logged as an `oplabel-miss:` line (Batch boot log).
+     */
+    private fun checkOpLabels(findings: MutableList<Finding>) {
+        val misses = QuestAudit.misses()
+        for (miss in misses) {
+            val subject = "${miss.kind.name.lowercase()} ${miss.name ?: miss.id}"
+            val detail = "no '${miss.label}' op (ops ${miss.ops})"
+            logger.info { "oplabel-miss: ${opLabelOwner(miss.site)} ${miss.site} $subject $detail" }
+            findings += Finding("-", opLabelOwner(miss.site), "8-oplabel", "ERROR", subject, detail, miss.site)
+        }
+        logger.info { "oplabel-miss: ${misses.size} total" }
+    }
+
+    private fun opLabelOwner(site: String): String =
+        when {
+            site.startsWith("org.rsmod.content.skills.") -> "skilling"
+            site.startsWith("org.rsmod.content.quests.") -> "quests"
+            site.startsWith("org.rsmod.content.interfaces.") -> "ui"
+            else -> "world"
+        }
+
     private fun run(world: World): String {
         val findings = mutableListOf<Finding>()
         val static = Path.of(".data", "quest-check", "static.tsv")
@@ -116,6 +141,7 @@ constructor(
                 .associate { it[0].lowercase() to it[1] }
         checkTeleports(findings, owners)
         checkBinds(world, findings, owners)
+        checkOpLabels(findings)
 
         val out = Path.of(".data", "logs", "quest-check.tsv")
         Files.createDirectories(out.parent)
