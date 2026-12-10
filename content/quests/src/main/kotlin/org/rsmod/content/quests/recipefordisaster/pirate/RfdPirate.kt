@@ -233,6 +233,8 @@ constructor(
     /**
      * Each Murphy menu (Transcript RFD Pirate Pete "Select an Option") also offers "Talk about
      * something else.", which runs his own conversation (Fishing Trawler's QuestTalk default).
+     * Wiki lists it under the first and third menus; on "Talking to Murphy again" it is Authored
+     * (not Wiki): the same quest=no option inferred for the second menu.
      */
     private suspend fun ProtectedAccess.talkMurphy(npc: Npc) {
         var other = false
