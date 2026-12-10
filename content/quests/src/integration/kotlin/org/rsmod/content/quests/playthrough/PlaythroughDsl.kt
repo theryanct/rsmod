@@ -500,6 +500,10 @@ sealed class PlaythroughStep {
         val untilDesc: String,
         val maxTicks: Int,
         val until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
+        /** Fight the game's own live spawn near [at] (a quest-spawned npc), not a runner-staged one. */
+        val spawned: Boolean = false,
+        /** Once [until] holds, page the dialogue that opens (with these options); null = none expected. */
+        val then: List<String>? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "fight $npc until $untilDesc"
@@ -1112,9 +1116,36 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.Idle(ticks)
     }
 
-    /** Fights [npc] for real (`combat = true`) until [until] (player, the npc fought) holds, within [maxTicks]. */
-    fun fightUntil(npc: String, untilDesc: String, at: CoordGrid? = null, maxTicks: Int = 500, until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean) {
-        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until)
+    /**
+     * Fights [npc] for real (`combat = true`) until [until] (player, the npc fought) holds, within
+     * [maxTicks]. [spawned]: fight the game's own live spawn within 12 tiles of [at] (a quest-spawned
+     * npc; [at] required). [then]: a dialogue opens once [until] holds (e.g. a finale on the kill):
+     * page it, choosing these options.
+     */
+    fun fightUntil(
+        npc: String,
+        untilDesc: String,
+        at: CoordGrid? = null,
+        maxTicks: Int = 500,
+        spawned: Boolean = false,
+        then: List<String>? = null,
+        until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
+    ) {
+        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until, spawned, then)
+    }
+
+    /**
+     * Fights [npc] for real until it dies (the kill goes through the real death path: drops,
+     * NpcKilledEvent, the quest's kill hook). [then]: page the dialogue the kill opens.
+     */
+    fun fightToDeath(
+        npc: String,
+        at: CoordGrid? = null,
+        maxTicks: Int = 500,
+        spawned: Boolean = false,
+        then: List<String>? = null,
+    ) {
+        steps += PlaythroughStep.Fight(npc, at, "it dies", maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then)
     }
 
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */

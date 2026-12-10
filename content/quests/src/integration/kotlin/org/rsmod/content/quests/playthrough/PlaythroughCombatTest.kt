@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -8,7 +9,12 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
+import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.script.onEvent
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * `combat = true` (manager 12-09): the playthrough world loads real PvN combat, weapon styles and
@@ -81,6 +87,39 @@ class PlaythroughCombatTest {
             assertTrue(heroes.single() === player, "NpcKilledEvent hero is not the player: ${heroes.single()}")
         }
 
+    /** fightToDeath through the real death path, then the finale dialogue the kill opens is paged (manager 12-09: Sigmund's last blow). */
+    @Test
+    fun GameTestState.`fight to death then page the kill's dialogue`() {
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class, KillFinaleScript::class) {
+                combat = true
+                for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 99)
+                fightToDeath("imp", at = IMP_SPAWN, maxTicks = KILL_TICKS, then = emptyList())
+                expectHeard(KillFinaleScript.FINALE)
+            }
+        )
+    }
+
+    /** spawned = true fights the game's own spawn (a quest-spawned npc: the DS2 Spawn), not a staged one. */
+    @Test
+    fun GameTestState.`fight a game-spawned npc`() {
+        var gameImp: org.rsmod.game.entity.Npc? = null
+        runPlaythrough(
+            playthrough(IMP_CATCHER, ImpCatcher::class) {
+                combat = true
+                for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 99)
+                fightToDeath("imp", at = IMP_SPAWN, maxTicks = KILL_TICKS, spawned = true)
+                server("the game's own imp died") { _ ->
+                    val imp = checkNotNull(gameImp) { "setup spawned no imp" }
+                    check(imp.hitpoints <= 0 || !imp.isSlotAssigned) { "the game's imp is alive (hp ${imp.hitpoints}): the fight hit another npc" }
+                }
+            }
+        ) {
+            val type = cacheTypes.npcs.values.first { it.internalName == "imp" }
+            gameImp = spawnNpc(IMP_SPAWN.translate(2, 2), type)
+        }
+    }
+
     @Test
     fun `combat scripts and modules all resolve`() {
         assertTrue(CombatScripts.scripts.size >= 10, CombatScripts.scripts.toString())
@@ -92,5 +131,19 @@ class PlaythroughCombatTest {
         val IMP_SPAWN = CoordGrid(3073, 3250, 0)
         /** An imp (8 hp) at 99 melee: a few swings; the death sequence after the last. */
         const val KILL_TICKS = 120
+    }
+}
+
+/** Test-only: a kill of an imp opens a finale mesbox, as a quest's kill hook does. */
+class KillFinaleScript @Inject constructor(private val launcher: ProtectedAccessLauncher) : PluginScript() {
+    override fun ScriptContext.startup() {
+        onEvent<NpcKilledEvent> {
+            if (npc.type.internalName != "imp") return@onEvent
+            launcher.launch(hero) { startDialogue { mesbox(FINALE) } }
+        }
+    }
+
+    companion object {
+        const val FINALE = "The imp's last breath fades away."
     }
 }

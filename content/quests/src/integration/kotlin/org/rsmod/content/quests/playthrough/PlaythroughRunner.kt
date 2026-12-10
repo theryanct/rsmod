@@ -1736,19 +1736,32 @@ class PlaythroughRunner(
 
     /* Actions */
 
+    /** The npc [step] fights: the game's own live spawn near `at` ([PlaythroughStep.Fight.spawned]) or a staged one. */
+    private fun fightTarget(step: PlaythroughStep.Fight): Npc {
+        if (!step.spawned) return npcFor(step.npc, step.at, scripted = false)
+        val at = step.at ?: fail("'${step.desc}': spawned = true needs `at` (where the quest spawns it)")
+        val npc =
+            spawnedNear(step.npc, at, KILL_LOOKUP)
+                ?: fail("'${step.desc}': no live ${step.npc} within $KILL_LOOKUP tiles of $at (spawned = true fights the game's own spawn; did the quest spawn it?)")
+        approachNpc(npc)
+        return npc
+    }
+
     private fun fight(step: PlaythroughStep.Fight) {
         if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
-        var npc = npcFor(step.npc, step.at, scripted = false)
+        var npc = fightTarget(step)
         clickNpc(npc, "Attack")
         var clicks = 1
         for (t in 1..step.maxTicks) {
             tick()
             if (step.until(player, npc)) {
                 log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
+                val then = step.then ?: return
+                drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
                 return
             }
             if (player.interaction == null && !player.isDelayed) {
-                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = npcFor(step.npc, step.at, scripted = false)
+                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = fightTarget(step)
                 clickNpc(npc, "Attack")
                 clicks++
             }
