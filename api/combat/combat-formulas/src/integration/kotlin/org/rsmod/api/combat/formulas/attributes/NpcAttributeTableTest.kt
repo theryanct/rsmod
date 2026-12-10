@@ -1,6 +1,8 @@
 package org.rsmod.api.combat.formulas.attributes
 
+import com.google.inject.AbstractModule
 import com.google.inject.Inject
+import com.google.inject.Scopes
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -9,6 +11,10 @@ import org.rsmod.api.combat.commons.styles.MeleeAttackStyle
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.combat.formulas.attributes.collector.CombatNpcAttributeCollector
 import org.rsmod.api.combat.formulas.maxhit.melee.PvNMeleeMaxHit
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.npc.NpcAttributeTable
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.front
@@ -46,7 +52,12 @@ class NpcAttributeTableTest {
 
     @Test
     fun GameTestState.`silverlight, salve and leaf-bladed apply against the wiki forms`() =
-        runInjectedGameTest(MaxHitDeps::class) {
+        runInjectedGameTest(
+            MaxHitDeps::class,
+            WeaponTestModule,
+            WeaponAttackStylesScript::class,
+            WeaponAttackTypesScript::class,
+        ) {
             player.setBaseLevel(stats.strength, 99)
             player.setCurrentLevel(stats.strength, 99)
             fun obj(name: String) = InvObj(cacheTypes.objs.values.first { o -> o.internalName == name })
@@ -70,4 +81,12 @@ class NpcAttributeTableTest {
         }
 
     private class MaxHitDeps @Inject constructor(val maxHit: PvNMeleeMaxHit)
+
+    /** As PvPFormulaTest: the test world doesn't load WeaponModule, so bind these as singletons. */
+    private object WeaponTestModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+        }
+    }
 }
