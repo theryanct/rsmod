@@ -15,6 +15,8 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.script.onEvent
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
@@ -101,8 +103,13 @@ constructor(
     // transient: a relog or restart only reshuffles the puzzle (its varps are temp in the cache too).
     private val layouts = WeakHashMap<Player, Ds2FossilMap.Layout>()
 
+    /** Each player's live Spawn: one mural click can run its handler twice (diag/ds2-spawn2). */
+    // transient: a temp npc the owner's logout despawns; the quest state (22) re-spawns it on the next look.
+    private val liveSpawns = WeakHashMap<Player, Npc>()
+
     override fun ScriptContext.startup() {
         JournalStages.register(DRAGON_SLAYER_II) { journalStep(it) }
+        onEvent<NpcKilledEvent> { spawnKilled(this) }
         with(QuestTalk) {
             register(npcTypes, Ds2Npcs.alec, DRAGON_SLAYER_II, wants = { state < COMPLETE }) { talkAlec(it) }
             register(npcTypes, Ds2Npcs.dallas, DRAGON_SLAYER_II, wants = { state in STARTED until COMPLETE }) {
@@ -325,11 +332,17 @@ constructor(
     }
 
     private fun spawnSpawn(player: Player) {
-        spawns.spawn(player, SPAWN_KEY, Ds2Npcs.spawn, SPAWN_AT, SPAWN_LIFETIME, attack = true) { owner ->
-            if (owner.questState(DRAGON_SLAYER_II) in SPAWN until SPAWN_KILLED) {
-                owner.setQuestState(DRAGON_SLAYER_II, SPAWN_KILLED)
-            }
-        }
+        val live = liveSpawns[player]
+        if (live != null && live.isSlotAssigned && live.hitpoints > 0) return
+        liveSpawns[player] = spawns.spawn(player, SPAWN_KEY, Ds2Npcs.spawn, SPAWN_AT, SPAWN_LIFETIME, attack = true)
+    }
+
+    /** The Spawn's death moves its owner on (credited by the kill's hero, as Below Ice Mountain). */
+    private fun spawnKilled(event: NpcKilledEvent) {
+        val hero = event.hero
+        if (liveSpawns[hero] !== event.npc) return
+        liveSpawns.remove(hero)
+        if (hero.questState(DRAGON_SLAYER_II) in SPAWN until SPAWN_KILLED) hero.setQuestState(DRAGON_SLAYER_II, SPAWN_KILLED)
     }
 
     private suspend fun ProtectedAccess.inspectMachinery() {
