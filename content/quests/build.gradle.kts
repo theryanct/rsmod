@@ -62,6 +62,8 @@ dependencies {
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)
+    // Playthrough pray(...): PrayerRepository (combat = true installs PrayerModule).
+    integrationImplementation(projects.content.interfaces.prayerTab)
     // The Depths of Despair: the Crabclaw Caves obstacles are agility.tsv shortcut rows.
     integrationImplementation(projects.content.skills.agility)
     // FaladorDiaryHardTest: the Rogues' Den lobby wall safe.
