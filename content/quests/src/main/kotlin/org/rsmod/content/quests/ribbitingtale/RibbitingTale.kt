@@ -2,6 +2,7 @@ package org.rsmod.content.quests.ribbitingtale
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.content
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
@@ -10,6 +11,7 @@ import org.rsmod.api.player.stat.baseWoodcuttingLvl
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.tools.hasToolOf
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -72,6 +74,8 @@ constructor(
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RibbitingTale::class.java, "ribbiting_tale") }
+    private val cuthbertCombatId by lazy { npcTypes[FrogNpcs.cuthbert_combat].id }
+
     private val speakers by lazy {
         mapOf<String, NpcType>(
             "Marcellus" to npcTypes[FrogNpcs.marcellus],
@@ -115,6 +119,12 @@ constructor(
         onLocOpLabel(locTypes, FrogLocs.poo_plant, "Plant-evidence") { plant() }
         onLocOpLabel(locTypes, FrogLocs.poo_inspect, "Inspect") { inspectDung() }
         onHeldOpLabel(objTypes, FrogObjs.letter, "Read") { readLetter() }
+        // Any kill of Cuthbert, Lord of Dread by a player due to fight him counts (also one re-spawned at login).
+        onEvent<NpcKilledEvent> {
+            if (npc.type.id == cuthbertCombatId && hero.questState(RIBBITING_TALE) == PLANTED) {
+                hero.setQuestState(RIBBITING_TALE, CUTHBERT_DEAD)
+            }
+        }
         // Logging out despawns Cuthbert (a temp npc); back at the dung he is waiting again.
         onPlayerLogin {
             if (player.questState(RIBBITING_TALE) == PLANTED && player.coords.chebyshevDistance(CUTHBERT_SPAWN) <= CUTHBERT_RANGE) {
