@@ -57,6 +57,8 @@ class DragonSlayerIIPlaythroughTest {
     fun GameTestState.`dragon slayer ii chapter 1`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                // Real player-vs-npc combat for the Spawn (b229).
+                combat = true
                 // Without the requirements: Alec turns you away.
                 standAt(ALEC.translate(0, -1), teleport = true)
                 talk("alec_kincade", at = ALEC, options = listOf("How can I gain access to the Guild?"))
@@ -104,7 +106,14 @@ class DragonSlayerIIPlaythroughTest {
                 // The mural lets the Spawn out of the strange egg; killed, the mural again.
                 locOp("crandor_lab_birthing_pool_mural", "Investigate", near = MURAL)
                 expectState(DragonSlayerII.SPAWN)
-                killSpawned("strange_spawn", near = DragonSlayerII.SPAWN_AT)
+                // The real fight (b229): the game's own Spawn, fought to death.
+                setLevel("attack", 99)
+                setLevel("strength", 99)
+                setLevel("defence", 99)
+                setLevel("hitpoints", 99)
+                give("dragon_scimitar")
+                wear("dragon_scimitar")
+                fightToDeath("strange_spawn", at = DragonSlayerII.SPAWN_AT, spawned = true)
                 expectState(DragonSlayerII.SPAWN_KILLED)
                 talk("dallas_jones_crandor_lab", at = DALLAS_LAB)
                 expectHeard("What was that creature?")
@@ -325,7 +334,8 @@ class DragonSlayerIIPlaythroughTest {
                 talk("not_bob", at = DREAM_NOT_BOB)
                 expectHeard("Pass through the barrier and defeat the guardian.")
                 locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
-                // TODO(b229): fightToDeath(spawned = true) for the real fight.
+                // TODO(final): fightToDeath(spawned = true) once the runner can pray (Protect from
+                // Missiles: his ranged max hit is 34, Wiki) - asked devops.
                 killSpawned("dream_robert_combat", near = Ds2Dream.ROBERT_AT, radius = 8)
                 expectState(DragonSlayerII.ROBERT_KILLED)
                 expectNear(Ds2Dream.BY_BRAZIER, 2)

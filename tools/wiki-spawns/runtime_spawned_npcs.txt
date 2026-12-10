@@ -41,3 +41,10 @@ viyeldi  # the blue hat's spirit, summoned by picking it up (Legends' Quest)
 castlewars_barricade_saradomin  # Castle Wars: set up from a barricade item during a game
 castlewars_barricade_zamorak  # Castle Wars: set up from a barricade item during a game
 strange_spawn  # Dragon Slayer II: bursts out of the strange egg at the mural (TempSpawns)
+agrith_denath  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_eric  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_golem_throneroom  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_jennifer  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_matthew  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_patrick  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+agrith_tanya  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
