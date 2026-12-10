@@ -187,6 +187,7 @@
 4	line	Player	Sure. What do you need?
 3	option	No thanks.
 4	line	Player	No thanks.
+4	line	Trader Crewmember	Then I don't know anything about a man with a case.
 4	action	end
 3	line	Trader Crewmember	We've been meaning to get our old sails stitched up, but haven't had a chance to get away and have it done...
 3	line	Trader Crewmember	Hard to believe that Trader Stan had these clothes enchanted to re-stitch themselves so we can't ruin them, but the sails were too much to ask for! Some people's priorities, huh?
@@ -203,6 +204,7 @@
 4	line	Player	As long as it is just the one favour...
 3	option	No thanks.
 4	line	Player	No thanks.
+4	line	Trader Crewmember	Then I don't know anything about a man with a case.
 4	action	end
 3	line	Trader Crewmember	We've been meaning to get our old sails stitched up, but haven't had a chance to get away and have it done...
 3	line	Trader Crewmember	Hard to believe that Trader Stan had these clothes enchanted to re-stitch themselves so we can't ruin them, but the sails were too much to ask for! Some people's priorities, huh?
