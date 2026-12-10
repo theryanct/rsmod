@@ -117,6 +117,7 @@
 2	line	Murphy	Well, I guess some people will do anything for a bit of fresh seafood.
 2	action	end
 1	option	Talk about something else.
+2	action	end
 0	section	Talking to Murphy again
 1	select	Select an Option
 1	option	Talk about Recipe for Disaster.
@@ -144,6 +145,8 @@
 4	line	Player	Not just yet.
 4	line	Murphy	Ok, well I'll be here if you change your mind.
 4	action	end
+1	option	Talk about something else.
+2	action	end
 0	section	Talking to Murphy again again
 1	select	Select an Option
 1	option	Talk about Recipe for Disaster.
@@ -220,6 +223,7 @@
 4	line	Murphy	Ok, well I'll be here if you change your mind.
 4	action	end
 1	option	Talk about something else.
+2	action	end
 0	section	Underwater
 0	section	Trying to enter the Underwater Cavern Entrance early
 1	box	You have no idea what is in there, best leave it for the time being.

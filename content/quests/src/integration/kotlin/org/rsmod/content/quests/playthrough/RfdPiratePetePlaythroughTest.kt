@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.minigames.teamrewards.TeamRewardsScript
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
@@ -23,7 +24,7 @@ class RfdPiratePetePlaythroughTest {
     @Test
     fun GameTestState.`freeing pirate pete playthrough`() =
         runPlaythrough(
-            playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class) {
+            playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class, TeamRewardsScript::class) {
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
 
@@ -50,16 +51,24 @@ class RfdPiratePetePlaythroughTest {
                 expectState(RfdPirate.COOK_TOLD)
 
                 standAt(MURPHY_SIDE, teleport = true)
-                // Murphy's one-option "Talk about Recipe for Disaster." select is auto-taken (no menu shown).
-                talk("murphy", at = MURPHY)
+                // Murphy's menu (Transcript "Select an Option"): "Talk about something else." is his own
+                // conversation (Transcript:Murphy) and leaves the quest where it was.
+                talk(
+                    "murphy",
+                    at = MURPHY,
+                    options = listOf("Talk about something else.", "Could I help?", "Actually, I think I'll leave it."),
+                )
+                expectHeard("Well hello my brave adventurer.")
+                expectState(RfdPirate.COOK_TOLD)
+                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster."))
                 expectState(RfdPirate.MURPHY_TOLD)
                 // Bought or blown elsewhere: not this quest's content.
                 give("fishbowl_empty")
-                talk("murphy", at = MURPHY, options = listOf("Not just yet."))
+                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster.", "Not just yet."))
                 expectState(RfdPirate.GEARED)
                 wear("hundred_pirate_diving_helmet")
                 wear("hundred_pirate_diving_backpack")
-                talk("murphy", at = MURPHY, options = listOf("Yes, Let's go diving."))
+                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster.", "Yes, Let's go diving."))
                 expectState(RfdPirate.DIVED)
                 expectNear(RfdPirate.SEABED_ARRIVAL, radius = 2)
 

@@ -230,16 +230,23 @@ constructor(
     private fun ProtectedAccess.wearsGear(): Boolean =
         invTotal(worn, PirateObjs.helmet) > 0 && invTotal(worn, PirateObjs.backpack) > 0
 
+    /**
+     * Each Murphy menu (Transcript RFD Pirate Pete "Select an Option") also offers "Talk about
+     * something else.", which runs his own conversation (Fishing Trawler's QuestTalk default).
+     */
     private suspend fun ProtectedAccess.talkMurphy(npc: Npc) {
+        var other = false
+        val elseOption = mapOf(SOMETHING_ELSE to suspend { other = true })
         when {
             state == COOK_TOLD -> {
-                section(npc, "Talking to Murphy")
-                setState(MURPHY_TOLD)
+                section(npc, "Talking to Murphy", options = elseOption)
+                if (!other) setState(MURPHY_TOLD)
             }
             state == MURPHY_TOLD ->
                 section(
                     npc,
                     "Talking to Murphy again",
+                    options = elseOption,
                     conditions =
                         mapOf(
                             "If the player doesn't have a fishbowl:" to { !has(PirateObjs.fishbowl) },
@@ -256,11 +263,14 @@ constructor(
                             }
                         ),
                 )
-            else -> murphyAgain(npc)
+            else -> other = murphyAgain(npc)
         }
+        if (other) with(QuestTalk) { talkDefault(npc, PirateNpcs.murphy) }
     }
 
-    private suspend fun ProtectedAccess.murphyAgain(npc: Npc) {
+    /** @return whether the player picked "Talk about something else.". */
+    private suspend fun ProtectedAccess.murphyAgain(npc: Npc): Boolean {
+        var other = false
         val kg = player.runWeight / 1000
         // The replacement lines ("Sure, here you go...") hand the lost piece over.
         var lostHelmet = false
@@ -268,6 +278,7 @@ constructor(
         section(
             npc,
             "Talking to Murphy again again",
+            options = mapOf(SOMETHING_ELSE to suspend { other = true }),
             conditions =
                 mapOf(
                     "If the player has lost their diving helmet:" to { (!owns(PirateObjs.helmet)).also { lostHelmet = it } },
@@ -293,6 +304,7 @@ constructor(
         )
         if (lostHelmet && !inv.isFull()) invAdd(inv, PirateObjs.helmet, 1)
         if (lostBackpack && !inv.isFull()) invAdd(inv, PirateObjs.backpack, 1)
+        return other
     }
 
     /* The seabed */
@@ -471,6 +483,7 @@ constructor(
         private const val HIDES = 5
         private const val WIRES = 3
         private const val MAX_KG = 27
+        private const val SOMETHING_ELSE = "Talk about something else."
         private const val DROP_TICKS = 200
         private const val SKILL_XP = 1000.0
 
