@@ -29,6 +29,8 @@ import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.baseHitpointsLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stopInvTransmit
@@ -163,6 +165,9 @@ private const val KILL_LOOKUP = 12
 
 /** Ticks a killed npc's death sequence may take before it leaves the npc list (NpcKilledEvent). */
 private const val DEATH_WAIT_TICKS = 15
+
+/** Ticks a prayer click may take to turn the prayer on (a queued toggle runs next tick). */
+private const val PRAY_TICKS = 3
 
 /** Varps that regenerate on a timer: a relog may see them rise (never fall). */
 private val REGEN_VARPS = setOf("sa_energy")
@@ -1401,6 +1406,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
             is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
             is PlaythroughStep.Fight -> fight(step)
+            is PlaythroughStep.Pray -> pray(step)
             is PlaythroughStep.Idle -> {
                 // Keep the game messages an idle step sees (a background action's own, e.g. a
                 // chop loop) for later failure messages: they only live one tick.
@@ -1745,6 +1751,43 @@ class PlaythroughRunner(
 
     /* Actions */
 
+    /**
+     * Eats [PlaythroughStep.Fight.food] (the real inventory click, Eat op) when hitpoints are below
+     * eatBelow% of base and the player carries it; true when it clicked. Dead players eat nothing.
+     */
+    private fun eat(step: PlaythroughStep.Fight): Boolean {
+        val food = step.food ?: return false
+        val hp = player.hitpoints
+        if (hp <= 0 || hp * 100 >= player.baseHitpointsLvl * step.eatBelow) return false
+        val type = objType(food)
+        val slot = player.inv.indices.firstOrNull { player.inv[it]?.id == type.id } ?: return false
+        val op = type.iop.indexOfFirst { it.equals("Eat", true) || it.equals("Drink", true) } + 1
+        if (op !in 1..5) fail("$food has no Eat/Drink op (iops=${type.iop.toList()})")
+        return scope.eventBus.publish(IfOverlayButton(player, components.inv_items, slot, type, HELD_BUTTON_OPS[op - 1]))
+    }
+
+    /** [PlaythroughStep.Pray]: clicks the prayer's own button on the prayer tab (PrayerTabScript), then checks it is on. */
+    private fun pray(step: PlaythroughStep.Pray) {
+        if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (the prayer tab is loaded with combat)")
+        val repo = deps.injector.getInstance(org.rsmod.content.interfaces.prayer.tab.PrayerRepository::class.java)
+        val (component, prayer) =
+            repo.prayerComponents.entries.firstOrNull {
+                val name = it.value.enabled.internalName
+                name == step.prayer || name == "prayer_" + step.prayer.replace("_", "")
+            }?.toPair()
+                ?: fail("no prayer with enabled varbit '${step.prayer}' (have ${repo.prayerList.map { it.enabled.internalName }})")
+        if (player.vars[prayer.enabled] != 0) {
+            log("step $stepIndex pray", "${step.prayer} already on")
+            return
+        }
+        scope.eventBus.publish(IfOverlayButton(player, component, -1, null, IfButtonOp.Op1))
+        repeat(PRAY_TICKS) { if (player.vars[prayer.enabled] == 0) tick() }
+        if (player.vars[prayer.enabled] == 0) {
+            fail("${step.prayer} did not turn on (prayer ${player.stat(org.rsmod.api.config.refs.stats.prayer)}); recent messages: ${recentMessages.toList()}")
+        }
+        log("step $stepIndex pray", "${step.prayer} on")
+    }
+
     /** The npc [step] fights: the game's own live spawn near `at` ([PlaythroughStep.Fight.spawned]) or a staged one. */
     private fun fightTarget(step: PlaythroughStep.Fight): Npc {
         if (!step.spawned) return npcFor(step.npc, step.at, scripted = false)
@@ -1761,10 +1804,11 @@ class PlaythroughRunner(
         var npc = fightTarget(step)
         clickNpc(npc, "Attack")
         var clicks = 1
+        var eats = 0
         for (t in 1..step.maxTicks) {
             tick()
             if (step.until(player, npc)) {
-                log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
+                log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s), $eats eat(s)")
                 val then = step.then ?: return
                 // A kill's dialogue opens off NpcKilledEvent, which fires when the death sequence
                 // ends (hp reaches 0 on the killing hit, ticks earlier): wait for the npc to go.
@@ -1775,13 +1819,14 @@ class PlaythroughRunner(
                 drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
                 return
             }
+            if (eat(step)) eats++
             if (player.interaction == null && !player.isDelayed) {
                 if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = fightTarget(step)
                 clickNpc(npc, "Attack")
                 clicks++
             }
         }
-        fail("'${step.untilDesc}' never held within ${step.maxTicks} ticks of fighting ${step.npc} ($clicks clicks); recent messages: ${recentMessages.toList()}")
+        fail("'${step.untilDesc}' never held within ${step.maxTicks} ticks of fighting ${step.npc} ($clicks clicks, $eats eats); recent messages: ${recentMessages.toList()}")
     }
 
     private fun npcOp(step: PlaythroughStep.NpcOp) {
