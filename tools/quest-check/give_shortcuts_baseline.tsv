@@ -50,8 +50,6 @@ PriestInPerilPlaythroughTest.kt	bucket_murkywater	priestinperil/PriestInPeril.kt
 PriestInPerilPlaythroughTest.kt	pipkey_iron	priestinperil/PriestInPeril.kt:408
 RagAndBoneManIIPlaythroughTest.kt	rag_pot_vinegar	ragandboneman/RagAndBoneManI.kt:218
 RagAndBoneManPlaythroughTest.kt	rag_pot_vinegar	ragandboneman/RagAndBoneManI.kt:218
-SeaSlugPlaythroughTest.kt	broken_glass	seaslug/objs.toml spawn
-SeaSlugPlaythroughTest.kt	damp_sticks	seaslug/objs.toml spawn
 ShadesOfMorttonPlaythroughTest.kt	limestonebrick	shadesofmortton/MorttonTemple.kt:477
 ShadesOfMorttonPlaythroughTest.kt	swamppaste	shadesofmortton/MorttonTemple.kt:469
 ShadesOfMorttonPlaythroughTest.kt	timberbeam	shadesofmortton/MorttonTemple.kt:472

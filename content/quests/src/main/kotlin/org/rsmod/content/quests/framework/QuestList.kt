@@ -34,6 +34,7 @@ import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
+import org.rsmod.content.quests.ethicallyacquiredantiquities.EthicallyAcquiredAntiquities.Companion.ETHICALLY_ACQUIRED_ANTIQUITIES
 import org.rsmod.content.quests.eaglespeak.EaglesPeak.Companion.EAGLES_PEAK
 import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI.Companion.ELEMENTAL_WORKSHOP_I
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII.Companion.ELEMENTAL_WORKSHOP_II
@@ -205,6 +206,7 @@ public object BuiltQuests {
             ENCHANTED_KEY,
             ENTER_THE_ABYSS,
             ERNEST,
+            ETHICALLY_ACQUIRED_ANTIQUITIES,
             EYES_OF_GLOUPHRIE,
             FAIRYTALE_I,
             FAIRYTALE_II,
