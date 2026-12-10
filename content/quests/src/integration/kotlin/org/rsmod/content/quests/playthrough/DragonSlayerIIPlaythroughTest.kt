@@ -13,6 +13,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Dream
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
+import org.rsmod.content.quests.dragonslayer2.Ds2Maze
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
@@ -451,6 +452,42 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** Robert's Karamjan key piece: the Karamjan Temple's traps, the centre plinth, the way back. */
+    @Test
+    fun GameTestState.`dragon slayer ii karamjan key piece`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *MAZE_SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.KEYS)
+                // Past the trap odds (authored: none fail by 90).
+                setLevel("agility", 99)
+                setLevel("thieving", 99)
+
+                locOp("ds2_maze_entrance", "Enter", near = MAZE_CAVE)
+                expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
+                // A blocking trap: over it to the far side.
+                standAt(CoordGrid(2835, 9274, 0), teleport = true)
+                locOp("ds2_agility_trap_ns", "Climb-over", near = CoordGrid(2835, 9273, 0), radius = 1)
+                expectMessage("You climb over the trap.")
+                expectNear(CoordGrid(2835, 9272, 0), radius = 0)
+                // A spike trap: disabled.
+                standAt(CoordGrid(2846, 9273, 0), teleport = true)
+                locOp("ds2_thieving_trap_ns", "Disable", near = CoordGrid(2846, 9272, 0), radius = 1)
+                expectMessage("You disable the trap.")
+
+                // TODO(final): walk the Wiki's route to the centre (its map is an image) instead of staging there.
+                standAt(Ds2Maze.BY_CENTRE, teleport = true)
+                locOp("ds2_maze_plinth_middle", "Take-from", near = Ds2Maze.CENTRE_PLINTH)
+                expectCarrying("dragonkin_key_karam")
+                expectVarbit("ds2_karam", Ds2Maze.PIECE)
+                // The plinths now link the centre and the entrance (Wiki).
+                locOp("ds2_maze_plinth_middle", "Activate", near = Ds2Maze.CENTRE_PLINTH)
+                expectNear(Ds2Maze.INSIDE, radius = 2, walkable = true)
+                locOp("ds2_karamja_maze_staircase", "Climb-up", near = CoordGrid(2846, 9293, 0))
+                expectNear(Ds2Maze.OUTSIDE, radius = 2, walkable = true)
+            }
+        )
+
     /** The entrance to the bottom floor and through Camorra's doors (Wiki: NE ladder, then far east). */
     private fun PlaythroughBuilder.cryptDown() {
         locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY)
@@ -488,6 +525,8 @@ class DragonSlayerIIPlaythroughTest {
         val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class)
 
         val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
+        val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)
+        val MAZE_CAVE = CoordGrid(2943, 2894, 0) // map
         val JONATHAN = CoordGrid(1751, 3588, 0) // infobox spawn
         val AMELIA = CoordGrid(1540, 3543, 0) // infobox spawn
         val CRYPT_ENTRY = CoordGrid(1483, 3548, 0) // Wiki
