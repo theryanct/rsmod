@@ -10,6 +10,7 @@ import org.rsmod.api.player.stat.baseWoodcuttingLvl
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.tools.hasToolOf
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -34,6 +35,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.skills.farming.FarmingHooks
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -113,6 +115,12 @@ constructor(
         onLocOpLabel(locTypes, FrogLocs.poo_plant, "Plant-evidence") { plant() }
         onLocOpLabel(locTypes, FrogLocs.poo_inspect, "Inspect") { inspectDung() }
         onHeldOpLabel(objTypes, FrogObjs.letter, "Read") { readLetter() }
+        // Logging out despawns Cuthbert (a temp npc); back at the dung he is waiting again.
+        onPlayerLogin {
+            if (player.questState(RIBBITING_TALE) == PLANTED && player.coords.chebyshevDistance(CUTHBERT_SPAWN) <= CUTHBERT_RANGE) {
+                spawnCuthbert(player)
+            }
+        }
         FarmingHooks.vetoPatch(LOCUS_PATCH) {
             if (player.isQuestComplete(RIBBITING_TALE)) return@vetoPatch false
             section(null, "Interacting with the hardwood patch")
@@ -347,7 +355,9 @@ constructor(
         spawnCuthbert().say(DREAD_LINE)
     }
 
-    private fun ProtectedAccess.spawnCuthbert(): Npc =
+    private fun ProtectedAccess.spawnCuthbert(): Npc = spawnCuthbert(player)
+
+    private fun spawnCuthbert(player: Player): Npc =
         spawns.spawn(
             player,
             CUTHBERT_KEY,
@@ -382,6 +392,7 @@ constructor(
         private const val COMBINATION = "NALIA"
         private const val CUTHBERT_KEY = "frog_quest_cuthbert"
         private const val CUTHBERT_LIFETIME = 500
+        private const val CUTHBERT_RANGE = 20
         private const val DREAD_LINE = "You! Prepare to face the Lord of Dread!"
 
         /** FarmingData patch key of the Locus Oasis hardwood patch (farming_hardwood_tree_patch_4). */
