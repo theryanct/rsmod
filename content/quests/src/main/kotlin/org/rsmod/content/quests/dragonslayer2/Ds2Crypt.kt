@@ -25,7 +25,6 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
-import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -55,7 +54,6 @@ class Ds2Crypt
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
@@ -149,11 +147,9 @@ constructor(
         telejump(CRYPT_TOP)
     }
 
+    /** Held or worn lit light sources (Wiki "Light source"; the same list as Temple of Ikov's). */
     private fun ProtectedAccess.hasLight(): Boolean =
-        (player.inv.objs.asSequence() + player.worn.objs.asSequence()).filterNotNull().any { obj ->
-            val name = objTypes[obj].internalName.orEmpty()
-            LIGHT_HINTS.any { it in name }
-        }
+        Ds2CryptObjs.lights.any { carries(it) || invTotal(worn, it) > 0 }
 
     /** Camorra's doors: a south-edge wall on 9944, so through to 9943 and back. */
     private fun ProtectedAccess.passDoor(door: BoundLocInfo) {
@@ -259,8 +255,6 @@ constructor(
         val CRYPT_TOP = CoordGrid(1484, 9950, 3)
         val SURFACE = CoordGrid(1483, 3547, 0)
 
-        private val LIGHT_HINTS = listOf("_lit", "lit_")
-
         /** Every seating: heroes at (north, east, south, west). */
         val SEATINGS: List<List<Int>> =
             buildList {
@@ -329,6 +323,19 @@ internal object Ds2CryptObjs : ObjReferences() {
     val bust_aivas = find("ds2_bust_aivas")
     val bust_robert = find("ds2_bust_robert")
     val piece = find("dragonkin_key_zeah")
+    val lights =
+        listOf(
+            find("lit_candle"),
+            find("lit_black_candle"),
+            find("torch_lit"),
+            find("oil_lamp_lit"),
+            find("candle_lantern_lit"),
+            find("candle_lantern_black_lit"),
+            find("oil_lantern_lit"),
+            find("bullseye_lantern_lit"),
+            find("tog_sapphire_lantern_lit"),
+            find("cave_goblin_mining_helmet_lit"),
+        )
 }
 
 internal object Ds2CryptVarBits : VarBitReferences() {

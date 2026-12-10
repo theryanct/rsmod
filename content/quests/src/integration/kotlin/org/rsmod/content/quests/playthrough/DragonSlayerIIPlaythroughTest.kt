@@ -423,6 +423,10 @@ class DragonSlayerIIPlaythroughTest {
                 // No light: turned away. Then down through the three floors (Wiki route).
                 locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY, expectDialogue = true)
                 expectHeard("You'll need a light source")
+                // An unlit candle isn't a light source (checker: no name-matching).
+                give("unlit_candle")
+                locOp("ds2_tomb_entry", "Enter", near = CRYPT_ENTRY, expectDialogue = true)
+                expectHeard("You'll need a light source")
                 give("torch_lit")
                 cryptDown()
 
