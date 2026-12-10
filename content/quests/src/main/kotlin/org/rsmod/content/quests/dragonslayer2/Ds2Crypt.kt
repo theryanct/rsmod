@@ -81,10 +81,10 @@ constructor(
 
     private val busts by lazy {
         mapOf(
-            TRISTAN to Ds2CryptObjs.bust_tristan,
-            CAMORRA to Ds2CryptObjs.bust_camorra,
-            AIVAS to Ds2CryptObjs.bust_aivas,
-            ROBERT to Ds2CryptObjs.bust_robert,
+            BUST_TRISTAN to Ds2CryptObjs.bust_tristan,
+            BUST_CAMORRA to Ds2CryptObjs.bust_camorra,
+            BUST_AIVAS to Ds2CryptObjs.bust_aivas,
+            BUST_ROBERT to Ds2CryptObjs.bust_robert,
         )
     }
 
@@ -108,7 +108,7 @@ constructor(
         }
         check(onLocOpLabel(locTypes, Ds2CryptLocs.tomb_inspect, "Inspect") { inspectTomb() }) { "DS2: no tomb 'Inspect' op" }
         check(onLocOpLabel(locTypes, Ds2CryptLocs.tomb_open, "Search") { searchTomb() }) { "DS2: no tomb 'Search' op" }
-        for ((hero, loc) in listOf(TRISTAN to Ds2CryptLocs.bust_tristan, CAMORRA to Ds2CryptLocs.bust_camorra, AIVAS to Ds2CryptLocs.bust_aivas, ROBERT to Ds2CryptLocs.bust_robert)) {
+        for ((hero, loc) in listOf(BUST_TRISTAN to Ds2CryptLocs.bust_tristan, BUST_CAMORRA to Ds2CryptLocs.bust_camorra, BUST_AIVAS to Ds2CryptLocs.bust_aivas, BUST_ROBERT to Ds2CryptLocs.bust_robert)) {
             check(onLocOpLabel(locTypes, loc, "Take") { takeBust(hero) }) { "DS2: bust $hero has no 'Take' op" }
         }
         for (plinth in listOf(Ds2CryptLocs.plinth_tristan, Ds2CryptLocs.plinth_camorra, Ds2CryptLocs.plinth_aivas, Ds2CryptLocs.plinth_robert)) {
@@ -125,17 +125,17 @@ constructor(
 
     private suspend fun ProtectedAccess.talkAmeliaStandard(npc: Npc) {
         startDialogue(npc) {
-            chatPlayer(neutral, "Hello there.")
-            chatNpc(neutral, "Hello. Do you need something?")
-            chatPlayer(neutral, "Nope. Just thought I'd say hi.")
+            chatPlayer(neutral, "Hello there.") // Wiki: Transcript:Amelia
+            chatNpc(neutral, "Hello. Do you need something?") // Wiki: Transcript:Amelia
+            chatPlayer(neutral, "Nope. Just thought I'd say hi.") // Wiki: Transcript:Amelia
         }
     }
 
     private suspend fun ProtectedAccess.talkJonathanStandard(npc: Npc) {
         startDialogue(npc) {
-            chatPlayer(neutral, "Hello there.")
-            chatNpc(neutral, "Hello, lovely day we're having.")
-            chatPlayer(neutral, "Same as every day really, the weather is very consistent around here.")
+            chatPlayer(neutral, "Hello there.") // Wiki: Transcript:Jonathan
+            chatNpc(neutral, "Hello, lovely day we're having.") // Wiki: Transcript:Jonathan
+            chatPlayer(neutral, "Same as every day really, the weather is very consistent around here.") // Wiki: Transcript:Jonathan
         }
     }
 
@@ -164,11 +164,10 @@ constructor(
     /* The tomb and its riddle */
 
     private suspend fun ProtectedAccess.inspectTomb() {
-        // First interface (Wiki).
-        mesbox("Here lies Camorra Shayzien<br>Founder of Shayzien House.")
+        mesbox("Here lies Camorra Shayzien<br>Founder of Shayzien House.") // Wiki: Transcript:Tomb (Dragon Slayer II)
         if (ds2 < KEYS || zeah < AMELIA) return
         if (zeah < PLAQUE) {
-            mesbox("As you inspect the inscription on the tomb, you notice that the plaque it is on is loose. You remove the plaque, revealing a second inscription.")
+            mesbox("As you inspect the inscription on the tomb, you notice that the plaque it is on is loose. You remove the plaque, revealing a second inscription.") // Wiki: Transcript:Tomb (Dragon Slayer II)
         }
         mesbox(riddleText(riddle()))
         if (zeah < PLAQUE) setZeah(PLAQUE)
@@ -244,10 +243,10 @@ constructor(
         const val PIECE = 35
 
         /** The plinth/bust ids (cache multilocs): 1 Tristan, 2 Camorra, 3 Aivas, 4 Robert. */
-        const val TRISTAN = 1
-        const val CAMORRA = 2
-        const val AIVAS = 3
-        const val ROBERT = 4
+        const val BUST_TRISTAN = 1
+        const val BUST_CAMORRA = 2
+        const val BUST_AIVAS = 3
+        const val BUST_ROBERT = 4
 
         /** The plinths (map): north, east, south, west of the tomb, level 1. */
         val PLINTH_NORTH = CoordGrid(1503, 9941, 1)
@@ -265,7 +264,7 @@ constructor(
         /** Every seating: heroes at (north, east, south, west). */
         val SEATINGS: List<List<Int>> =
             buildList {
-                val heroes = listOf(TRISTAN, CAMORRA, AIVAS, ROBERT)
+                val heroes = listOf(BUST_TRISTAN, BUST_CAMORRA, BUST_AIVAS, BUST_ROBERT)
                 for (n in heroes) for (e in heroes - n) for (s in heroes - n - e) add(listOf(n, e, s, (heroes - n - e - s).single()))
             }
 
@@ -273,10 +272,10 @@ constructor(
 
         private val HEROES =
             mapOf(
-                TRISTAN to Hero("Tristan", "Karville", "sword", "a", "his", "him"),
-                CAMORRA to Hero("Camorra", "Saranthium", "axe", "an", "her", "her"),
-                AIVAS to Hero("Aivas", "Zartharim", "crossbow", "a", "his", "him"),
-                ROBERT to Hero("Robert", "Arkney", "bow", "a", "his", "him"),
+                BUST_TRISTAN to Hero("Tristan", "Karville", "sword", "a", "his", "him"),
+                BUST_CAMORRA to Hero("Camorra", "Saranthium", "axe", "an", "her", "her"),
+                BUST_AIVAS to Hero("Aivas", "Zartharim", "crossbow", "a", "his", "him"),
+                BUST_ROBERT to Hero("Robert", "Arkney", "bow", "a", "his", "him"),
             )
 
         /**
