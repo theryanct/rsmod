@@ -8273,7 +8273,7 @@ coords = '0_45_55_43_46'
 # Bob (cat)
 [[spawn]]
 npc = 'death_growncat_black_sophanem'
-coords = '0_45_55_44_45'
+coords = '0_51_43_38_34'
 
 # Hild
 [[spawn]]

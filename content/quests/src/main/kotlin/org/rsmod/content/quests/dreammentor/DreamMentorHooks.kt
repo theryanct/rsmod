@@ -31,6 +31,8 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -103,6 +105,8 @@ constructor(
             action(ENTER) { npc -> if (npc != null) enterDream(npc) }
             // Wiki Quest details: "Level 85 Combat".
             predicate(COMBAT_85) { PlayerSkillXP.calculateCombatLevel(it) >= 85 }
+            // Dragon Slayer II makes the same potion (ds2 105, the Potion of Shared Dreaming).
+            predicate(DS2_POTION) { it.questState(DRAGON_SLAYER_II) == DragonSlayerII.POTION }
         }
 
     @OptIn(InternalApi::class)
@@ -698,6 +702,7 @@ constructor(
         const val VIAL = "dream_vial"
         const val ENTER = "dream_enter"
         const val COMBAT_85 = "dream_combat85"
+        const val DS2_POTION = "dream_ds2_potion"
         const val CYRISUS_KEY = "cyrisus"
         const val SPAWN_LIFETIME = 100_000 // ticks: he stays while the player is in the cave
         const val CONVERSATIONS = "Possible conversations"

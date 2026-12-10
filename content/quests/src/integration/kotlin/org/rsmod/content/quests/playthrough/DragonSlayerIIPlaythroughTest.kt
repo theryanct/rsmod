@@ -8,6 +8,10 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.locs.water.WaterSources
+import org.rsmod.content.quests.dragonslayer2.Ds2Dream
+import org.rsmod.content.quests.dreammentor.DreamMentor
+import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism.Companion.ANIMAL_MAGNETISM
 import org.rsmod.content.quests.bonevoyage.BoneVoyage.Companion.BONE_VOYAGE
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
@@ -252,6 +256,86 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** Chapter 4 (90 -> 125): Bob, the Sphinx, the Oneiromancer, the potion, the dream and Robert. */
+    @Test
+    fun GameTestState.`dragon slayer ii chapter 4`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.FIND_BOB)
+
+                // Bob at A Tail of Two Cats' Catherby spot: he talks to a catspeak amulet.
+                give("twocats_amuletofcatspeak")
+                wear("twocats_amuletofcatspeak")
+                talk("death_growncat_black", at = Ds2Dream.BOB_SPOT, scripted = true)
+                expectHeard("Well that all sounds great to me")
+                expectState(DragonSlayerII.SOPHANEM)
+                talk("death_growncat_black", at = Ds2Dream.BOB_SPOT, scripted = true)
+                expectHeard("I'm on my way to Sophanem to see the Sphinx.")
+
+                // The Sphinx: cats talk to the player from here on, amulet or not.
+                talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help with Bob's memories."))
+                expectHeard("You feel a strange tingling as the Sphinx casts her enchantment upon you.")
+                expectState(DragonSlayerII.ONEIROMANCER)
+
+                // The Oneiromancer (Bob beside her): the shared dream, and a dream vial.
+                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("No thanks."))
+                expectHeard("Here's a vial for your potion. Good luck.")
+                expectCarrying("dream_vial_empty")
+                expectState(DragonSlayerII.POTION)
+
+                // The Potion of Shared Dreaming (Dream Mentor's recipe, taken at ds2 105).
+                standAt(BY_SINK, teleport = true)
+                useOnLoc("dream_vial_empty", "lunar_moonclan_sink_small", near = SINK, radius = 2)
+                idle(3)
+                expectCarrying("dream_vial_water")
+                give("eadgar_goutweed_herb")
+                useOnHeld("eadgar_goutweed_herb", "dream_vial_water")
+                expectCarrying("dream_vial_weed")
+                give("astralrune")
+                give("hammer")
+                useOnHeld("hammer", "astralrune")
+                expectCarrying("dream_astral_shards")
+                give("pestle_and_mortar")
+                useOnHeld("pestle_and_mortar", "dream_astral_shards")
+                expectCarrying("dream_groundastral")
+                useOnHeld("dream_groundastral", "dream_vial_weed")
+                expectCarrying("dream_vial_full")
+
+                // The Ceremonial Brazier: lit, Bob there, the potion into the flames.
+                give("tinderbox")
+                standAt(BY_BRAZIER_TILE, teleport = true)
+                useOnLoc("tinderbox", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2)
+                expectVarbit("lunar_brazier_lit", 1)
+                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
+                expectHeard("Good stuff. Add the potion to the brazier and we can begin.")
+                useOnLoc("dream_vial_full", "lunar_moonclan_brazier_multi", near = BRAZIER, radius = 2, options = listOf("Yes."))
+                expectNear(Ds2Dream.DREAM_ENTRY, 2)
+                expectNotCarrying("dream_vial_full")
+                expectState(DragonSlayerII.IN_DREAM)
+
+                // Bob's dream: Bob and Not Bob, then through the barrier to the guardian.
+                talk("death_growncat_black_dream", at = DREAM_BOB)
+                expectHeard("Looks like it's up to me then. Wish me luck.")
+                expectState(DragonSlayerII.ROBERT)
+                talk("not_bob", at = DREAM_NOT_BOB)
+                expectHeard("Pass through the barrier and defeat the guardian.")
+                locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
+                // TODO(b229): fightToDeath(spawned = true) for the real fight.
+                killSpawned("dream_robert_combat", near = Ds2Dream.ROBERT_AT, radius = 8)
+                expectState(DragonSlayerII.ROBERT_KILLED)
+                expectNear(Ds2Dream.BY_BRAZIER, 2)
+
+                // Bob's memories, then the key pieces.
+                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
+                expectHeard("Don't worry, I'll be careful.")
+                expectState(DragonSlayerII.MEMORIES)
+                talk("death_growncat_black_lunar", at = Ds2Dream.BY_BRAZIER)
+                expectHeard("Could you remind me where those key pieces are?")
+                expectState(DragonSlayerII.KEYS)
+            }
+        )
+
     /** The Wiki's requirements: quests, skills, 200 QP, A Tail of Two Cats and Otto's pyre lesson. */
     private fun PlaythroughBuilder.requirements() {
         for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC)) {
@@ -266,6 +350,19 @@ class DragonSlayerIIPlaythroughTest {
     private companion object {
         /** The Spawn's kill needs the npc hit/death scripts (NpcKilledEvent, TempSpawns' onKilled). */
         val SCRIPTS = arrayOf<KClass<out PluginScript>>(DragonSlayerII::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class)
+
+        /** Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream. */
+        val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class)
+
+        val SPHINX = CoordGrid(3297, 2785, 0)
+        val ONEIROMANCER = CoordGrid(2151, 3868, 0) // Quest Helper
+        val SINK = CoordGrid(2076, 3899, 0)
+        val BY_SINK = CoordGrid(2076, 3898, 0)
+        val BRAZIER = CoordGrid(2072, 3911, 0)
+        val BY_BRAZIER_TILE = CoordGrid(2072, 3909, 0) // Dream Mentor's
+        val DREAM_BOB = CoordGrid(1824, 5209, 2)
+        val DREAM_NOT_BOB = CoordGrid(1826, 5209, 2)
+        val BARRIER = CoordGrid(1824, 5216, 2)
 
         val ALEC = CoordGrid(2457, 2868, 0)
         val DALLAS_MUSA = CoordGrid(2920, 3145, 0)

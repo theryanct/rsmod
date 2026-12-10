@@ -3383,3 +3383,22 @@ coords = '0_57_60_15_9'
 [[spawn]]
 npc = 'dallas_jones_dungeon'
 coords = '0_55_162_29_51'
+
+# Dragon Slayer II: Bob by the Oneiromancer (ds2 100-109, a guess beside her), by the Ceremonial
+# Brazier (105-125, Quest Helper 2074,3912), and Bob and Not Bob in Bob's dream (Quest Helper
+# 1824,5209,2; Not Bob beside him, a guess).
+[[spawn]]
+npc = 'death_growncat_black_astral'
+coords = '0_33_60_38_26'
+
+[[spawn]]
+npc = 'death_growncat_black_lunar'
+coords = '0_32_61_26_8'
+
+[[spawn]]
+npc = 'death_growncat_black_dream'
+coords = '2_28_81_32_25'
+
+[[spawn]]
+npc = 'not_bob'
+coords = '2_28_81_34_25'

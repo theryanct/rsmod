@@ -92,8 +92,9 @@ constructor(
         onHeldOpLabel(objTypes, TotcObjs.amulet_e, "Open") { openLocator() }
         onIfModalButton(TotcComponents.l_whisker) { turnNose(-1) }
         onIfModalButton(TotcComponents.r_whisker) { turnNose(1) }
+        BobSearches.spawner = { spawns.despawn(it, BOB_KEY); spawnBob(it) }
         onPlayerLogin {
-            if (bobSearch(player.questState(TOTC)) != null) spawnBob(player)
+            if (bobSpot(player) != null) spawnBob(player)
             if (player.vars[TotcVarBits.tidy_garden] in PLANTED until GROWN) player.timer(TotcTimers.potatoes, stageTicks(player))
         }
         chores()
@@ -609,7 +610,8 @@ constructor(
     }
 
     private fun bobSpot(player: Player): CoordGrid? {
-        val search = bobSearch(player.questState(TOTC)) ?: return null
+        // Another quest's search (BobSearches) when this one has none (DS2 finds him again).
+        val search = bobSearch(player.questState(TOTC)) ?: return BobSearches.spot(player)
         return BOB_SPOTS[search]
     }
 

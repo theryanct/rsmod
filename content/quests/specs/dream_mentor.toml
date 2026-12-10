@@ -14,7 +14,7 @@ quest_points = 2
 scroll_obj = "dream_lantern"
 dialogue = "dream_mentor"
 qh = "dreammentor"
-hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after", "dream_vial", "dream_enter", "dream_combat85"]
+hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "dream_jack_cyrisus", "dream_jack_after", "dream_vial", "dream_enter", "dream_combat85", "dream_ds2_potion"]
 
 # Kotlin-side state changes, for the grader's progression walk (devops' format: "A->B" edges).
 # Feeding / talking advance 4 -> 10 -> 12 -> 14 -> 16 -> 18 at the health/spirit marks
@@ -216,6 +216,10 @@ use = ["hammer"]
 when = ["state>=22", "state<=24"]
 then = ["take:astralrune", "give:dream_astral_shards", "mes:You break the astral rune into shards."]  # Authored (not Wiki).
 
+[[interact.rules]]
+when = ["hook:dream_ds2_potion"]  # Dragon Slayer II's Potion of Shared Dreaming (ds2 105).
+then = ["take:astralrune", "give:dream_astral_shards", "mes:You break the astral rune into shards."]  # Authored (not Wiki).
+
 [[interact]]
 obj = "dream_astral_shards"
 use = ["pestle_and_mortar"]
@@ -231,6 +235,10 @@ use = ["dream_groundastral"]
 [[interact.rules]]
 when = ["state=22"]
 then = ["take:dream_vial_weed", "take:dream_groundastral", "give:dream_vial_full", "set_state:24", "mes:You add the ground astral rune: the Potion of Shared Dreaming is ready."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["hook:dream_ds2_potion"]  # Dragon Slayer II's Potion of Shared Dreaming (ds2 105).
+then = ["take:dream_vial_weed", "take:dream_groundastral", "give:dream_vial_full", "mes:You add the ground astral rune: the Potion of Shared Dreaming is ready."]  # Authored (not Wiki).
 
 [[interact.rules]]
 when = ["started"]

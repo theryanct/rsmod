@@ -38,6 +38,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.totc.BobSearches
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.game.entity.Npc
@@ -125,7 +126,8 @@ constructor(
                 if (it.type.isType(Ds2Npcs.jardric_boat)) talkJardricBoat(it) else talkJardricCamp(it)
             }
             register(npcTypes, Ds2Npcs.jardric_travel, DRAGON_SLAYER_II, wants = { state in BOAT_BUILT until DOORS }) {
-                // TODO: his after-the-crossing boat offer (Transcript:Jardric) with the boat's npc chat.
+                // TODO: his after-the-crossing boat offer (Transcript:Jardric) with the boat's npc chat;
+                // post-quest he stands by the Lithkren rowboat (Wiki infobox 3582,3973).
                 talkJardricBoat(it)
             }
         }
@@ -173,11 +175,31 @@ constructor(
             JARDRIC -> 12
             in BUILD_BOAT until BOAT_BUILT -> 13
             in BOAT_BUILT until DOORS -> 14
+            // 16-17 are the dungeon route (no stage of their own).
             DOORS -> 15
-            in LOOK_AROUND_DOORS until DIARY_READ -> 16
-            DIARY_READ -> 17
+            in LOOK_AROUND_DOORS until DIARY_READ -> 18
+            DIARY_READ -> 19
+            FIND_BOB -> 20
+            SOPHANEM -> 21
+            // 22 is the Quick guide's "bring your seal of passage" note.
+            ONEIROMANCER -> 23
+            POTION -> potionStep(player)
+            IN_DREAM -> 27
+            ROBERT -> 28
+            in ROBERT_KILLED until KEYS -> 29
+            KEYS -> 30
             else -> null
         }
+
+    /** Quick guide 24-26: crush the rune, make the potion, the brazier (by what the player holds). */
+    private fun potionStep(player: Player): Int {
+        fun holds(obj: ObjType) = player.inv.objs.any { it != null && it.isType(obj) }
+        return when {
+            holds(Ds2DreamObjs.dream_potion) -> 26
+            holds(Ds2Objs.ground_astral) || holds(Ds2Objs.dream_vial_herb) -> 25
+            else -> 24
+        }
+    }
 
     /* Alec Kincade, outside the Myths' Guild */
 
@@ -568,7 +590,11 @@ constructor(
                             )
                     )
                 runQuestSection(npc, dialogue, "Talking to Dallas after finding Aivas' diary", hooks, speakers)
-                if (read && state == DIARY_READ) setState(FIND_BOB)
+                if (read && state == DIARY_READ) {
+                    setState(FIND_BOB)
+                    // Bob waits at A Tail of Two Cats' spot; its compass points there (Ds2Dream).
+                    BobSearches.refresh(player)
+                }
             }
             else -> runQuestSection(npc, dialogue, "Talking to Dallas again (5)", speakers = speakers)
         }
@@ -667,9 +693,19 @@ constructor(
         public const val DIARY_FOUND: Int = 81
         public const val DIARY_READ: Int = 85
         public const val FIND_BOB: Int = 90
+        public const val SOPHANEM: Int = 95
+        public const val ONEIROMANCER: Int = 100
+        public const val POTION: Int = 105
+        public const val IN_DREAM: Int = 110
+        public const val ROBERT: Int = 111
+        public const val ROBERT_KILLED: Int = 115
+        public const val MEMORIES: Int = 120
+        public const val KEYS: Int = 125
 
         private const val BOAT_PLANKS = 8
         private const val BOAT_PASTE = 10
+        // Wiki: bring extra nails "in case some bend". Construction has no nail-bend roll yet, so
+        // the build takes exactly 12 (TODO: share one when Construction gets it).
         private const val BOAT_NAILS = 12
         private const val BUILD_TICKS = 3
         public const val COMPLETE: Int = 215
@@ -801,6 +837,8 @@ internal object Ds2Objs : ObjReferences() {
     val saw = find("poh_saw")
     val oak_plank = find("plank_oak")
     val swamp_paste = find("swamppaste")
+    val ground_astral = find("dream_groundastral")
+    val dream_vial_herb = find("dream_vial_weed")
     val nails =
         listOf("nails_bronze", "nails_iron", "nails_black", "nails_mithril", "nails_adamant", "nails_rune", "nails_dragon")
             .map { find(it) }
