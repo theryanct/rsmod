@@ -218,7 +218,7 @@ class PetFollowersTest {
             // The client only gives its own follower's ops priority (left-click Pick-up on cats).
             val varp = FollowerVarps.follower_npc
             println("PET FOLLOWER VARP ${varp.id} transmit ${varp.transmit}: ${player.vars[varp]} cat slot ${cat.slotId}")
-            assertEquals(cat.slotId, player.vars[varp])
+            assertEquals(FollowerRegistry.packed(cat), player.vars[varp])
             player.clearInv()
             client.clear()
             player.opNpc1(cat)
@@ -243,7 +243,7 @@ class PetFollowersTest {
             val cat = nearbyNpcs(player.coords).single { it.id == BROWN_CAT_NPC && it.isSlotAssigned }
             // follower_npc is a client slot pointer: never saved, set again by the restore.
             assertTrue(!VarpSaveRules.isSaved(FollowerVarps.follower_npc)) { "follower_npc would be saved" }
-            assertEquals(cat.slotId, player.vars[FollowerVarps.follower_npc])
+            assertEquals(FollowerRegistry.packed(cat), player.vars[FollowerVarps.follower_npc])
             player.clearInv()
             client.clear()
             player.opNpc1(cat)

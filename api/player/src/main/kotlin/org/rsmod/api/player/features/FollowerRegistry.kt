@@ -21,13 +21,20 @@ import org.rsmod.game.type.varp.VarpType
  * drops the others ([Entry.isStale]). Owners unregister on put-away / logout; [clear] also runs
  * at logout (EquipmentTabScript) so nothing outlives the session.
  *
- * It also keeps varp `follower_npc` (447) on the npc slot of the player's newest follower that the
- * cache flags as one (pets, cats, dogs), -1 for none: the client treats every other follower as
- * someone else's and moves its ops below "Walk here" (a cat's left-click Pick-up became a walk).
+ * It also keeps varp `follower_npc` (447) on the player's newest follower that the cache flags as
+ * one (pets, cats, dogs) or whose owner opts in ([register] drivesVarp), -1 for none: the client
+ * treats every other follower as someone else's and moves its ops below "Walk here" (a cat's
+ * left-click Pick-up became a walk). OSRS packs it as npc type << 16 | slot ([packed]): Quest
+ * Helper reads the type from the high bits (A Ruff Situation's "stray dog following you").
  */
 @Singleton
 public class FollowerRegistry @Inject constructor() {
-    public class Entry internal constructor(public val npc: Npc, internal val respawn: ((Player) -> Npc?)?) {
+    public class Entry
+    internal constructor(
+        public val npc: Npc,
+        internal val respawn: ((Player) -> Npc?)?,
+        internal val drivesVarp: Boolean,
+    ) {
         public val inWorld: Boolean
             get() = npc.isSlotAssigned
 
@@ -44,12 +51,20 @@ public class FollowerRegistry @Inject constructor() {
     /**
      * @param respawn spawns [player]'s follower again (registering the new npc) after [npc] left
      *   the world, or returns null when it can't come back; null for followers that never return.
+     * @param drivesVarp whether [npc] can be `follower_npc`: the cache's follower flag by default;
+     *   quest followers whose type lacks it but that OSRS still reports there (A Ruff Situation's
+     *   stray dog, which Quest Helper reads from the varp) pass true.
      */
     @Synchronized
-    public fun register(player: Player, npc: Npc, respawn: ((Player) -> Npc?)? = null) {
+    public fun register(
+        player: Player,
+        npc: Npc,
+        drivesVarp: Boolean = npc.type.follower,
+        respawn: ((Player) -> Npc?)? = null,
+    ) {
         val list = entries.getOrPut(player) { mutableListOf() }
         list.removeAll { it.npc === npc || it.isStale }
-        list += Entry(npc, respawn)
+        list += Entry(npc, respawn, drivesVarp)
         syncVarp(player, list)
     }
 
@@ -108,8 +123,10 @@ public class FollowerRegistry @Inject constructor() {
     }
 
     private fun syncVarp(player: Player, list: List<Entry>?) {
-        val npc = list?.lastOrNull { it.inWorld && it.npc.type.follower }?.npc
-        val value = npc?.slotId ?: NO_FOLLOWER
+        val npc = list?.lastOrNull { it.inWorld && it.drivesVarp }?.npc
+        // OSRS packs the follower's npc type in the high 16 bits and its slot in the low 16 (Quest
+        // Helper reads `follower_npc >> 16` for "the stray dog is following you", A Ruff Situation).
+        val value = npc?.let { packed(it) } ?: NO_FOLLOWER
         if (player.vars[FollowerVarps.follower_npc] != value) {
             VarPlayerIntMapSetter.set(player, FollowerVarps.follower_npc, value)
         }
@@ -117,6 +134,9 @@ public class FollowerRegistry @Inject constructor() {
 
     public companion object {
         public const val NO_FOLLOWER: Int = -1
+
+        /** The `follower_npc` value for [npc]: type id << 16 | slot. */
+        public fun packed(npc: Npc): Int = (npc.type.id shl 16) or (npc.slotId and 0xFFFF)
     }
 }
 

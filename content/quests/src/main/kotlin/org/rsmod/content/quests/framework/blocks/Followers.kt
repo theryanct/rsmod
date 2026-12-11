@@ -37,7 +37,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 public class Followers
 @Inject
 constructor(private val spawns: TempSpawns, private val registry: FollowerRegistry) {
-    private class Persist(val type: NpcType, val wanted: (Player) -> Boolean)
+    private class Persist(val type: NpcType, val drivesVarp: Boolean, val wanted: (Player) -> Boolean)
 
     private val persistent = java.util.concurrent.ConcurrentHashMap<String, Persist>()
 
@@ -45,8 +45,13 @@ constructor(private val spawns: TempSpawns, private val registry: FollowerRegist
      * Declares [key] a follower that comes back after a relog while [wanted] holds (e.g. the
      * quest stage still has it with you). Call from the quest's startup(); [start] it as usual.
      */
-    public fun persist(key: String, type: NpcType, wanted: (Player) -> Boolean) {
-        persistent[key] = Persist(type, wanted)
+    public fun persist(
+        key: String,
+        type: NpcType,
+        drivesVarp: Boolean = type.follower,
+        wanted: (Player) -> Boolean,
+    ) {
+        persistent[key] = Persist(type, drivesVarp, wanted)
     }
 
     /** Login: bring back every persistent follower [player] should have (new player object). */
@@ -54,7 +59,7 @@ constructor(private val spawns: TempSpawns, private val registry: FollowerRegist
         var any = false
         for ((key, p) in persistent) {
             if (!p.wanted(player)) continue
-            start(player, key, p.type, player.coords)
+            start(player, key, p.type, player.coords, p.drivesVarp)
             any = true
         }
         if (any) registry.resync(player)
@@ -66,13 +71,14 @@ constructor(private val spawns: TempSpawns, private val registry: FollowerRegist
         key: String,
         type: NpcType,
         at: CoordGrid = player.coords,
+        drivesVarp: Boolean = type.follower,
     ): Npc {
         spawns.active(player, key)?.let { return it }
         val npc = spawns.spawn(player, key, type, at, LIFETIME)
         npc.resetMovement()
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
-        registry.register(player, npc) { owner -> respawn(owner, key, type) }
+        registry.register(player, npc, drivesVarp) { owner -> respawn(owner, key, type, drivesVarp) }
         return npc
     }
 
@@ -92,10 +98,10 @@ constructor(private val spawns: TempSpawns, private val registry: FollowerRegist
     public fun has(player: Player, key: String): Boolean = spawns.active(player, key) != null
 
     /** Left the world (teleport, plane change): the same follower next to the player. */
-    private fun respawn(player: Player, key: String, type: NpcType): Npc? {
+    private fun respawn(player: Player, key: String, type: NpcType, drivesVarp: Boolean): Npc? {
         val old = spawns.active(player, key)
         if (old != null) return null
-        return start(player, key, type, player.coords)
+        return start(player, key, type, player.coords, drivesVarp)
     }
 
     private companion object {

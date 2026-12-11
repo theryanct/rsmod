@@ -108,6 +108,12 @@ constructor(
             }
         }
         onNpcOpLabel(npcTypes, RuffNpcs.dog, "Interact") { interactDog(it) }
+        // 55-66: she follows you as dogq_stray_dog_follower (follower_npc = 16505 << 16 | slot, which
+        // Quest Helper's "with the stray dog following you" reads); back after a relog unless
+        // she was sent to the den.
+        followers.persist(DOG_KEY, RuffNpcs.follower, drivesVarp = true) { followsYou(it) }
+        onNpcOpLabel(npcTypes, RuffNpcs.follower, "Interact") { section(it, "Interacting with the stray dog") }
+        onNpcOpLabel(npcTypes, RuffNpcs.follower, "Dismiss") { dismissDog(it) }
         for ((i, puppy) in RuffNpcs.puppies.withIndex()) {
             onNpcOpLabel(npcTypes, puppy, "Pick-up") { pickUpPuppy(it, i) }
         }
@@ -125,6 +131,25 @@ constructor(
 
     private val ProtectedAccess.stage: Int
         get() = player.questState(A_RUFF_SITUATION)
+
+    private fun followsYou(player: Player): Boolean =
+        player.questState(A_RUFF_SITUATION) in DOG_FOLLOWS..TRADED && player.vars[RuffVarBits.stray_follower] == 0
+
+    private val ProtectedAccess.dogFollowing: Boolean
+        get() = followers.has(player, DOG_KEY)
+
+    /** She follows you (QH 55-66); idempotent. */
+    private fun ProtectedAccess.startDog() {
+        setFlag(RuffVarBits.stray_follower, 0)
+        followers.start(player, DOG_KEY, RuffNpcs.follower, drivesVarp = true)
+    }
+
+    /** Wiki "Dismissing the stray dog": she waits at her den (dogq_stray_follower = 1). */
+    private suspend fun ProtectedAccess.dismissDog(npc: Npc) {
+        section(npc, "Dismissing the stray dog")
+        followers.stop(player, DOG_KEY)
+        if (stage in DOG_FOLLOWS..TRADED) setFlag(RuffVarBits.stray_follower, 1)
+    }
 
     private fun ProtectedAccess.advance(to: Int) {
         if (stage < to) player.setQuestState(A_RUFF_SITUATION, to)
@@ -227,6 +252,15 @@ constructor(
 
     private suspend fun ProtectedAccess.interactDog(npc: Npc) {
         when {
+            stage in DOG_FOLLOWS..TRADED && flag(RuffVarBits.stray_follower) == 1 -> {
+                // QH "Talk to the stray dog in its den" (dogq_varrock_stray_dog_multi_quest_follower).
+                if (followers.has(player)) {
+                    mes("The stray dog can't follow you at the moment.")
+                    return
+                }
+                section(npc, "Interacting with the stray dog")
+                startDog()
+            }
             stage == STRAY -> {
                 section(npc, "Talking to the guard or interacting with the stray dog")
                 // QH 15 -> 25 (20 is the walk to the den: transient).
@@ -257,7 +291,10 @@ constructor(
                     )
                 section(npc, "After the cutscene", hooks)
                 // QH 50 -> 55 (she follows you to the goblins; at 45 the puppy is still to pick up).
-                if (stage == PUPPY_ONE && !hasFollower) advance(DOG_FOLLOWS)
+                if (stage == PUPPY_ONE && !hasFollower) {
+                    advance(DOG_FOLLOWS)
+                    startDog()
+                }
             }
             stage == PUPPY_TWO -> {
                 section(npc, "Looking for the third puppy")
@@ -386,11 +423,14 @@ constructor(
     private suspend fun ProtectedAccess.talkGoblins(npc: Npc) {
         when {
             stage < DOG_FOLLOWS -> section(npc, "Interacting with the goblins without the stray dog")
+            stage == DOG_FOLLOWS && !dogFollowing -> section(npc, "Interacting with the goblins without the stray dog")
             stage == DOG_FOLLOWS -> {
                 section(npc, "Goblins")
                 // QH 55 -> 60.
                 advance(GOBLINS_MET)
             }
+            stage in GOBLINS_MET..STUFFED && carries(RuffObjs.stuffed_dog) && !dogFollowing ->
+                section(npc, "Interacting with the goblins without the stray dog")
             stage in GOBLINS_MET..STUFFED && carries(RuffObjs.stuffed_dog) -> {
                 val full = inv.isFull()
                 val hooks =
@@ -424,13 +464,17 @@ constructor(
                     )
                 section(npc, "Talking to the goblins again or trying to pick up the stray puppy without the stuffed dog", hooks)
             }
+            stage == TRADED && !dogFollowing -> section(npc, "Interacting with the goblins without the stray dog")
             stage == TRADED -> {
                 startDialogue(npc) {
                     // Authored (not Wiki): Picklenose again after the trade.
                     chatNpc(happy, "Big dog guard village now. Human did good.")
                 }
-                // QH 66 -> 70 (puppy two can be picked up).
+                // QH 66 -> 70 (puppy two can be picked up): she stays with the goblins
+                // (dogq_varrock_stray_dog_multi_quest_goblin_post).
                 advance(PUPPY_TWO_FREE)
+                followers.stop(player, DOG_KEY)
+                setFlag(RuffVarBits.stray_follower, 0)
             }
             else ->
                 startDialogue(npc) {
@@ -523,6 +567,7 @@ constructor(
         const val TO_TALIA = 115
         const val COMPLETE = 120
 
+        private const val DOG_KEY = "ruff_stray_dog"
         private const val CRAFTING_REQUIRED = 15
         private const val REWARD_XP = 1000.0
         private const val OUTLAW_TICKS = 500
@@ -560,6 +605,8 @@ internal object RuffNpcs : NpcReferences() {
     val guard = find("dogq_varrock_guard")
     /** The child every stray dog multinpc shows. */
     val dog = find("dogq_dog_stray")
+    /** She follows you at QH 55-66 (Interact, Dismiss). */
+    val follower = find("dogq_stray_dog_follower")
     val puppies = listOf(find("dogq_puppy_one"), find("dogq_puppy_two"), find("dogq_puppy_three"))
     /** The den spawns of [puppies] (shown while dogq_puppy_*_den = 1), same order. */
     val den_puppies =
@@ -607,6 +654,8 @@ internal object RuffVarBits : VarBitReferences() {
      * (Quest Helper ARuffSituation; dump.loc 62485/62488/62491).
      */
     val den_clues = listOf(find("dogq_stray_den_2"), find("dogq_stray_den_3"), find("dogq_stray_den_1"))
+    /** 1 = dismissed: she waits at her den (dogq_varrock_stray_dog_multi_quest_follower). */
+    val stray_follower = find("dogq_stray_follower")
     /** 1 = that puppy waits at the den (dogq_puppy_*_multi_den), in [RuffObjs.puppies] order. */
     val puppy_dens =
         listOf(find("dogq_puppy_one_den"), find("dogq_puppy_two_den"), find("dogq_puppy_three_den"))

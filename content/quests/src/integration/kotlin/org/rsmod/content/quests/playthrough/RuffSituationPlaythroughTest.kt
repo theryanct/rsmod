@@ -1,8 +1,10 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.features.FollowerVarps
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.ruffsituation.RuffSituation
@@ -72,9 +74,21 @@ class RuffSituationPlaythroughTest {
                 // She follows you (no pet out), then Picklenose south-west of the guild.
                 npcOp("dogq_varrock_stray_dog_multi_quest_goblin", "Interact", at = GUILD)
                 expectState(RuffSituation.DOG_FOLLOWS)
+                expectDogFollowing(true)
                 relog()
+                expectDogFollowing(true)
+                // Dismissed, she waits at her den (QH talkToStrayDogInDen); there she follows again.
+                npcOp("dogq_stray_dog_follower", "Dismiss", at = GUILD, scripted = true)
+                expectVarbit("dogq_stray_follower", 1)
+                expectDogFollowing(false)
+                relog()
+                expectDogFollowing(false)
+                npcOp("dogq_varrock_stray_dog_multi_quest_follower", "Interact", at = DEN_FOLLOWER)
+                expectVarbit("dogq_stray_follower", 0)
+                expectDogFollowing(true)
                 talk("dogq_goblin_picklenose_multi", at = PICKLENOSE)
                 expectState(RuffSituation.GOBLINS_MET)
+                expectDogFollowing(true)
                 relog()
 
                 // The stuffed dog: grain on fur, a needle and thread held.
@@ -88,13 +102,17 @@ class RuffSituationPlaythroughTest {
                 expectCarrying("needle")
                 expectNotCarrying("thread")
                 relog()
+                expectDogFollowing(true)
                 // Picklenose again: the trade (66), then the second puppy goes free (70).
                 talk("dogq_goblin_picklenose_multi", at = PICKLENOSE)
                 expectState(RuffSituation.TRADED)
                 expectNotCarrying("dogq_stuffed_dog")
                 relog()
+                expectDogFollowing(true)
                 talk("dogq_goblin_picklenose_multi")
                 expectState(RuffSituation.PUPPY_TWO_FREE)
+                // She stays with the goblins (dogq_varrock_stray_dog_multi_quest_goblin_post).
+                expectDogFollowing(false)
                 relog()
                 npcOp("dogq_puppy_two_multi", "Pick-up", at = PUPPY_TWO, expectDialogue = false)
                 expectState(RuffSituation.PUPPY_TWO)
@@ -159,14 +177,28 @@ class RuffSituationPlaythroughTest {
             }
         )
 
+    /**
+     * Quest Helper's strayDogFollowing, as written: VarplayerRequirement(FOLLOWER_NPC, 16505, 16),
+     * i.e. `follower_npc >> 16 == 16505` (dogq_stray_dog_follower). It gates every Picklenose step
+     * at 55, 65 and 66; without it QH shows "Talk to the stray dog".
+     */
+    private fun PlaythroughBuilder.expectDogFollowing(following: Boolean) {
+        server("QH strayDogFollowing = $following") { p ->
+            val value = p.vars[FollowerVarps.follower_npc]
+            assertEquals(following, (value shr 16) == STRAY_DOG_FOLLOWER, "follower_npc = $value")
+        }
+    }
+
     private companion object {
         const val CRAFTING = 15
+        const val STRAY_DOG_FOLLOWER = 16505
 
         /** World spawns (the quest's multinpc bases). */
         val TALIA = coords("0_47_54_29_1")
         val GERTRUDE = coords("0_49_53_15_17")
         val DOG_GUARD = coords("0_49_53_45_33")
         val DEN = coords("0_49_53_60_23")
+        val DEN_FOLLOWER = coords("0_49_53_61_23")
         val GUILD = coords("0_48_53_62_45")
         val PUPPY_ONE = coords("0_49_53_9_63")
         val PICKLENOSE = coords("0_48_53_60_44")
