@@ -590,7 +590,8 @@ class PlaythroughRunner(
                 )
                 .joinToString("\t") { it.toString().replace('\t', ' ').replace('\n', ' ') }
         )
-        textshot(questField, before, after, kind, targets)
+        // Evidence only: a textshot error must never fail a playthrough that passes.
+        runCatching { textshot(questField, before, after, kind, targets) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\t$it") }
     }
 
     /**
