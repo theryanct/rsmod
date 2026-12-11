@@ -593,7 +593,7 @@ class PlaythroughRunner(
         // Evidence only: a textshot error must never fail a playthrough that passes.
         runCatching { textshot(questField, before, after, kind, targets) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\t$it") }
         if (questField == quest.name) {
-            runCatching { stageVisibility(after) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tstage: $it") }
+            runCatching { stageVisibility(before, beforeTile) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tstage: $it") }
         }
     }
 
@@ -632,15 +632,18 @@ class PlaythroughRunner(
     }
 
     /**
-     * Stage visibility (trust pyramid #1, 2026-12-10; the Ruff Situation dog class): when the quest
-     * reaches [value], every Quest Helper NpcStep of that value (tools/quest-check/qh_steps.tsv) must
-     * have an npc within [STAGE_VIS_RADIUS] tiles of its point whose resolved form a client shows
-     * (non-placeholder models) with at least one op. Else one `STAGE-INVISIBLE quest value x,z,level
-     * text` line; tools/ci/stage_invisible.py fails on lines not in its baseline.
+     * Stage visibility (trust pyramid #1, 2026-12-10; the Ruff Situation dog class): when the player
+     * advances the quest out of [value], every Quest Helper NpcStep of that value
+     * (tools/quest-check/qh_steps.tsv) whose point is within [STAGE_VIS_NEAR] tiles of where they
+     * stood (the test world stages npcs around the player, so far points are not judged) must have an
+     * npc within [STAGE_VIS_RADIUS] tiles of it whose resolved form a client shows (non-placeholder
+     * models) with at least one op. Else one `STAGE-INVISIBLE quest value x,z,level text` line;
+     * tools/ci/stage_invisible.py fails on lines not in its baseline.
      */
-    private fun stageVisibility(value: Int) {
+    private fun stageVisibility(value: Int, at: CoordGrid) {
         val steps = qhNpcSteps[qhKey(quest.name)]?.get(value) ?: return
         for ((x, z, level, text) in steps) {
+            if (level != at.level || abs(x - at.x) > STAGE_VIS_NEAR || abs(z - at.z) > STAGE_VIS_NEAR) continue
             val ok =
                 deps.npcList.any { npc ->
                     npc.coords.level == level && abs(npc.coords.x - x) <= STAGE_VIS_RADIUS &&
@@ -4079,6 +4082,7 @@ class PlaythroughRunner(
         }
 
         const val STAGE_VIS_RADIUS = 8
+        const val STAGE_VIS_NEAR = 32
 
         /** Quest Helper dir key for a quest name: lowercase letters/digits only ("A Ruff Situation" -> aruffsituation). */
         fun qhKey(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }
