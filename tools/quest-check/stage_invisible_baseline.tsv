@@ -27,11 +27,11 @@ Between a Rock...	90	2375,4953,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/o
 Big Chompy Bird Hunting	20	2602,2967,0
 Big Chompy Bird Hunting	45	2635,2966,0
 Biohazard	7	2549,3325,1
-Cold War	10	2670,3988,1	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}}
-Cold War	105	2670,3988,1	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}}
-Cold War	130	2670,3988,1	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}}
-Cold War	30	2670,3988,1	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}}
-Cold War	90	2647,10384,0	QH-MISMATCH: at 90 our KGP agent is the one at the base entrance (npcs.toml peng_kgp 2655,10406), 22 tiles from QH's point | QH qh_steps.tsv: peng_kgp '-' step at 2655,10408,0
+Cold War	10	2670,3988,1	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (quests npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}}
+Cold War	105	2670,3988,1	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (quests npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}}
+Cold War	130	2670,3988,1	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (quests npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}}
+Cold War	30	2670,3988,1	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (quests npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}}
+Cold War	90	2647,10384,0	QH-MISMATCH: at 90 our KGP agent is the one at the base entrance booth (quests npcs.toml peng_multi_kgp_booth 2655,10406), 22 tiles from QH's point | QH qh_steps.tsv: peng_kgp '-' step at 2655,10408,0
 Contact!	40	2258,4317,0
 Cook's Assistant	0	3212,3246,0
 Cook's Assistant	1	3212,3246,0
@@ -96,9 +96,9 @@ The Birds and the Wasps	25	3316,3363,0
 The Birds and the Wasps	35	3324,3361,0
 The Corsair Curse	15	2574,2835,1
 The Corsair Curse	20	2574,2835,1
-The Dig Site	2	3372,3390,0	QH-MISMATCH: QH's pickpocket point is south of the dig site; our workmen spawn on it (npcs.toml digworkman1 3365,3429; workman_03 3362,3416; workman_04 3373,3418) | QH: Pickpocket workmen until you get an animal skull and a specimen brush.
-The Dig Site	2	3385,3386,0	QH-MISMATCH: QH's point is 9 tiles from the Panning guide's spawn (npcs.toml 3376,3379 = Wiki) | Wiki Panning guide: {{Map|name=Panning guide|x=3376|y=3379|r=6}}
-The Dig Site	6	3351,9819,0	QH-MISMATCH: QH's point is 63 tiles north of Doug Deeping's spawn (npcs.toml 3351,9756 = Wiki) | Wiki Doug Deeping: {{Map|name=Doug Deeping|x=3351|y=9756}}
+The Dig Site	2	3372,3390,0	QH-MISMATCH: QH's pickpocket point is south of the dig site; our workmen spawn 26-39 tiles north of it (quests npcs.toml qip_digsite_digworkman_03 3362,3416, qip_digsite_digworkman_04 3373,3418; Wiki infobox spawn digworkman1 3365,3429) | QH: Pickpocket workmen until you get an animal skull and a specimen brush.
+The Dig Site	2	3385,3386,0	QH-MISMATCH: QH's point is 9 tiles from the Panning guide's spawn (world-spawns npcs_members_infobox.toml panning_guide 3376,3379 = Wiki) | Wiki Panning guide: {{Map|name=Panning guide|x=3376|y=3379|r=6}}
+The Dig Site	6	3351,9819,0	QH-MISMATCH: QH's point is 63 tiles north of Doug Deeping's spawn (quests npcs.toml digworkman2 3351,9756 = Wiki) | Wiki Doug Deeping: {{Map|name=Doug Deeping|x=3351|y=9756}} | QH arrow points into the walled +64 copy (DigSiteActivities.kt:55)
 The Feud	10	3332,2948,0
 The Feud	11	3332,2948,0
 The Feud	12	3332,2948,0
