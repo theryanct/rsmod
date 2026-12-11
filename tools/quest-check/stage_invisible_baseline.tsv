@@ -1,10 +1,10 @@
 # quest	value	x,z,level (STAGE-INVISIBLE starting list 2026-12-10, from the first feat/trust-pyramid Integration run; tools/ci/stage_invisible.py)
-A Ruff Situation	100	3136,3467,0
-A Ruff Situation	115	3195,3415,0
-A Ruff Situation	115	3196,3413,0
-A Ruff Situation	115	3196,3416,0
-A Ruff Situation	50	3146,3456,0
-A Ruff Situation	55	3146,3456,0
+A Ruff Situation	100	3136,3467,0	QH-MISMATCH: at dogquest 100 the cache moves the dog to dogq_varrock_stray_dog_multi_quest_outlaw_post (forms 100-105; quests npcs.toml 3136,3477), 10 tiles north of QH's point | QH: Talk to the stray dog near the bandits' camp for a cutscene.
+A Ruff Situation	115	3195,3415,0	QH-MISMATCH: QH's 115 pick-ups are lost-puppy fallbacks; the den puppies show only for puppies not carried (dogq_puppy_*_den, RuffSituation.kt:314 markDenPuppies) and 110->115 needs all three carried | QH 115 main step: talkToTaliaWithPuppies (dogq_talia 3037,3457)
+A Ruff Situation	115	3196,3413,0	QH-MISMATCH: QH's 115 pick-ups are lost-puppy fallbacks; the den puppies show only for puppies not carried (dogq_puppy_*_den, RuffSituation.kt:314 markDenPuppies) and 110->115 needs all three carried | QH 115 main step: talkToTaliaWithPuppies (dogq_talia 3037,3457)
+A Ruff Situation	115	3196,3416,0	QH-MISMATCH: QH's 115 pick-ups are lost-puppy fallbacks; the den puppies show only for puppies not carried (dogq_puppy_*_den, RuffSituation.kt:314 markDenPuppies) and 110->115 needs all three carried | QH 115 main step: talkToTaliaWithPuppies (dogq_talia 3037,3457)
+A Ruff Situation	50	3146,3456,0	QH-MISMATCH: at dogquest 50 the stray dog shows at the goblins' (cache multi dogq_varrock_stray_dog_multi_quest_goblin, forms 40-50; quests npcs.toml 3134,3437), 19 tiles from QH's point | QH: Talk to the stray dog. Dismiss any pet you have out first.
+A Ruff Situation	55	3146,3456,0	QH-MISMATCH: no stray-dog multi has a form at dogquest 55 (cache: goblin 40-50, goblin_post 70-75, den 25-30/110, outlaw 85-95, outlaw_post 100-105), so nothing stands at QH's point | QH: Talk to the stray dog. Dismiss any pet you have out first.
 A Soul's Bane	4	3058,5230,0
 Animal Magnetism	10	3618,3526,0
 Animal Magnetism	100	3618,3526,0
@@ -47,7 +47,7 @@ Crab Quest	47	3049,2657,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmo
 Crab Quest	47	3049,2658,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
 Crab Quest	47	3053,2656,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
 Death to the Dorgeshuun	0	3319,9615,0
-Elemental Workshop II	5	1954,5147,2
+Elemental Workshop II	5	1954,5147,2	QH-MISMATCH: the cart is there (quests npcs.toml elem2_cart_npc 1952,5146,2) but its cache form at jig_state 0 (elem2_cart_npc_empty) has no ops: the bar is used on it | QH: Place the elemental bar on the [cart]
 Enakhra's Lament	30	3091,9324,1
 Enakhra's Lament	30	3092,9308,1
 Enakhra's Lament	30	3116,9323,1
@@ -64,15 +64,15 @@ Lair of Tarn Razorlor	0	3186,4619,0
 Lair of Tarn Razorlor	2	3186,4619,0
 Legends' Quest	0	2729,3348,0
 Legends' Quest	20	2379,4712,0
-Mudfoot's Big Adventure	16	3171,3241,0
-Mudfoot's Big Adventure	18	3171,3241,0
+Mudfoot's Big Adventure	16	3171,3241,0	QH-MISMATCH: the mage outlaw shows at mba 14-18 (cache multi mba_outlaw_magic_woods; quests npcs.toml 3180,3248), 9 tiles from QH's point | QH: Confront the mage outlaw by the H.A.M hideout west of Lumbridge Castle
+Mudfoot's Big Adventure	18	3171,3241,0	QH-MISMATCH: the mage outlaw shows at mba 14-18 (cache multi mba_outlaw_magic_woods; quests npcs.toml 3180,3248), 9 tiles from QH's point | QH: Confront the mage outlaw by the H.A.M hideout west of Lumbridge Castle
 Murder Mystery	1	2734,3575,0
 Murder Mystery	1	2739,3581,0
 Murder Mystery	1	2742,3577,0
-My Arm's Big Adventure	40	2855,10053,1
-My Arm's Big Adventure	50	2855,10053,1
-My Arm's Big Adventure	60	2855,10053,1
-My Arm's Big Adventure	70	2855,10053,1
+My Arm's Big Adventure	40	2855,10053,1	QH-MISMATCH: kitchen My Arm shows at myarm 20-70 (cache multi myarm_multi_kitchen; quests npcs.toml 2843,10054,1), 12 tiles west of QH's point | QH: Talk to My Arm near Burntmeat.
+My Arm's Big Adventure	50	2855,10053,1	QH-MISMATCH: kitchen My Arm shows at myarm 20-70 (cache multi myarm_multi_kitchen; quests npcs.toml 2843,10054,1), 12 tiles west of QH's point | QH: Talk to My Arm near Burntmeat.
+My Arm's Big Adventure	60	2855,10053,1	QH-MISMATCH: kitchen My Arm shows at myarm 20-70 (cache multi myarm_multi_kitchen; quests npcs.toml 2843,10054,1), 12 tiles west of QH's point | QH: Talk to My Arm near Burntmeat.
+My Arm's Big Adventure	70	2855,10053,1	QH-MISMATCH: kitchen My Arm shows at myarm 20-70 (cache multi myarm_multi_kitchen; quests npcs.toml 2843,10054,1), 12 tiles west of QH's point | QH: Talk to My Arm near Burntmeat.
 Nature Spirit	60	3441,9738,0
 Olaf's Quest	20	2670,3670,0
 Olaf's Quest	60	2727,10141,0
@@ -116,13 +116,13 @@ The Fremennik Isles	260	2311,3781,0
 The Fremennik Isles	270	2420,3781,0
 The Fremennik Isles	50	2420,3781,0
 The Queen of Thieves	2	1794,3757,0
-The Slug Menace	11	2351,5093,0
+The Slug Menace	11	2351,5093,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/slugmenace/SlugMenace.kt:665 the Slug Prince spawns when the player starts the fight
 The Tourist Trap	18	3297,9464,0
 The Tourist Trap	22	3287,3021,0
 The Tourist Trap	23	3287,3021,0
 The Writing's on the Wall	36	1449,3638,0
 The Writing's on the Wall	36	1453,3630,0
-Tower of Life	17	3040,4400,0
+Tower of Life	17	3040,4400,0	QH-MISMATCH: the freed Homunculus shows in the basement once tol_homonc_pres=1 (set with 17, TowerOfLife.kt:186; cache multi tol_homonculus_multi2, quests npcs.toml 3038,4380), 20 tiles south of QH's point | QH: Talk to the [Homunculus] in the basement
 Troll Stronghold	0	2895,3528,0
 Underground Pass	4	2397,9596,0
 Underground Pass	8	2163,4648,1
