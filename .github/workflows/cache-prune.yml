@@ -5,7 +5,7 @@ name: Cache prune
 # self-test live in tools/ci/cache_prune.py. Dispatch with apply=false for a dry run.
 on:
   workflow_run:
-    workflows: ["CI", "Batch boot"]
+    workflows: ["CI", "Batch boot", "Strict quests", "Bot dist"]
     types: [completed]
     branches: [main]
   workflow_dispatch:

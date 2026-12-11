@@ -7,7 +7,8 @@ by least-recent use, which can drop the current packed cache as easily as an old
 
 Rules (entries on refs/heads/main only; anything else is left alone):
   gradle-home-*   keep the newest entry per job key (the text before the trailing -<sha>)
-  rsmod-packed-*  keep the newest KEEP_PACKED (2: a branch on yesterday's main still hits)
+  rsmod-packed-*  keep the KEEP_PACKED (2) most recently USED: the key is a content hash, so a
+                  revert re-uses an old entry without re-saving it (created_at would delete it)
   rsmod-vanilla-* never deleted
   other gradle-*  delete when not used for STALE_DAYS days (content-hash keys: no "newest")
 
@@ -40,8 +41,9 @@ def plan(entries, now):
             if now - used > timedelta(days=STALE_DAYS):
                 delete.append(e)
     for (kind, _), group in groups.items():
-        group.sort(key=lambda e: e["created_at"], reverse=True)
-        delete.extend(group[KEEP_PACKED if kind == "packed" else 1:])
+        packed = kind == "packed"
+        group.sort(key=lambda e: e["last_accessed_at" if packed else "created_at"], reverse=True)
+        delete.extend(group[KEEP_PACKED if packed else 1:])
     gone = {e["id"] for e in delete}
     return delete, [e for e in entries if e["id"] not in gone]
 
@@ -57,18 +59,21 @@ def self_test():
         e(1, "gradle-home-v1|Linux-X64|build[b8]-aaa", "2026-12-09T00:00:00Z"),
         e(2, "gradle-home-v1|Linux-X64|build[b8]-bbb", "2026-12-11T00:00:00Z"),
         e(3, "gradle-home-v1|Linux-X64|strict[c1]-aaa", "2026-12-09T00:00:00Z"),
-        e(4, "rsmod-packed-v1-1", "2026-12-08T00:00:00Z"),
+        # Reverted-to inputs: the oldest packed entry is the one main uses now, so it stays.
+        e(4, "rsmod-packed-v1-1", "2026-12-08T00:00:00Z", "2026-12-11T17:00:00Z"),
         e(5, "rsmod-packed-v1-2", "2026-12-09T00:00:00Z"),
         e(6, "rsmod-packed-v1-3", "2026-12-10T00:00:00Z"),
         e(7, "rsmod-vanilla-v1-x", "2026-11-01T00:00:00Z"),
         e(8, "gradle-dependencies-v1-old", "2026-11-30T00:00:00Z", "2026-12-08T00:00:00Z"),
         e(9, "gradle-dependencies-v1-live", "2026-11-30T00:00:00Z", "2026-12-11T17:00:00Z"),
+        e(11, "gradle-home-v1|Linux-X64|dist[a8]-aaa", "2026-12-09T00:00:00Z"),
+        e(12, "gradle-home-v1|Linux-X64|dist[a8]-bbb", "2026-12-11T00:00:00Z"),
         e(10, "gradle-home-v1|Linux-X64|build[b8]-ccc", "2026-12-01T00:00:00Z", ref="refs/heads/fix/x"),
     ]
     delete, keep = plan(entries, now)
     got = sorted(x["id"] for x in delete)
-    assert got == [1, 4, 8], got
-    assert len(keep) == 7
+    assert got == [1, 5, 8, 11], got
+    assert len(keep) == 8
     print("cache_prune self-test OK")
 
 
