@@ -758,7 +758,9 @@ constructor(
             return
         }
         openHud()
-        weakQueue(SgQueues.heat, 1, rate)
+        // The first tick lands on the click (the temperature moves at once; a re-dunk with the hud
+        // already open was a "click did nothing", strict run 48707598349); the rest re-queue.
+        heatTick(rate)
     }
 
     /** One tick at the lava or the waterfall; re-queued (weak: a walk click stops it) until 0 / max. */

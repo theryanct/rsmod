@@ -16,9 +16,8 @@ import org.rsmod.map.CoordGrid
  * and the statuette on the plinth. Every Quest Helper value the quest writes is asserted in order
  * (10, 20, 25, 27, 30, 35, 40, 50, 55, 60), with a relog after each stage.
  *
- * The ancestral key is Telekinetic Grabbed in OSRS; the runner has no cast-on-ground-item step, so
- * it is taken (Take) from the same world spawn on the temple table. The golem fights are combat
- * (not under test): each golem's kill event is published at its world spawn (`npcKilled`).
+ * The ancestral key is Telekinetic Grabbed off the temple table, as in OSRS. The golem fights are
+ * combat (not under test): each golem's kill event is published at its world spawn (`npcKilled`).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -66,8 +65,17 @@ class SpiritsOfTheElidPlaythroughTest {
                 expectCarrying("elid_robebottoms")
                 wear("elid_robetop")
                 wear("elid_robebottoms")
-                // 6: the ancestral key on the temple table (Telegrab in OSRS; see the class doc).
-                pickUp("elid_key", near = KEY, radius = 1)
+                // 6: Telegrab the ancestral key off the table in the enclosed area (Quick
+                // guide), from the tile east of it (strict run 48707598349: Take is refused).
+                setLevel("magic", 33)
+                give("airrune")
+                give("lawrune")
+                castOnObjFrom(
+                    "magic_spellbook:telegrab",
+                    "elid_key",
+                    near = KEY,
+                    from = KEY.translate(1, 0),
+                )
                 expectCarrying("elid_key")
                 expectState(SpiritsOfTheElid.BALLAD)
                 relog()

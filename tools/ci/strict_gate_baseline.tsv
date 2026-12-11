@@ -1,8 +1,2 @@
 # quest	class	step (strict runner click-did-nothing rows; only shrinks; tools/ci/strict_gate.py)
-BlackKnightsFortress	REACH_REFUSED	Listen-at witchgrill
 CreatureOfFenkenstrain	REACH_REFUSED	Talk-to fenk_fenkenstrain_model
-FishingContest	REACH_REFUSED	use garlic on garlicpipe
-ShiloVillage	NOTHING	use zqzadimusbones on tbwt_tribal_statue
-SleepingGiants	NOOP	Dunk-preform giants_foundry_lava_pool for up to 80 ticks until heat 1000
-SpiritsOfTheElid	REACH_REFUSED	expect carrying 1 x elid_key
-WritingsOnTheWall	REACH_REFUSED	Remove-plank wotw_piscarilius_cell_wall_blocked

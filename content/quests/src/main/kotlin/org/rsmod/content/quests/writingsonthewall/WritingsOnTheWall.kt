@@ -7,6 +7,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.advanced.onZone
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -148,6 +149,11 @@ constructor(
         // Piscarilius
         onLocOpLabel(locTypes, WotwLocs.cell_wall_blocked, "Remove-plank") { removePlank() }
         onLocOpLabel(locTypes, WotwLocs.cell_wall_open, "Climb-over") { climbCellWall() }
+        // The cell wall stands on the north edge of a blocked tile row (1785-1788,3782), so the
+        // cell tile below it has no op reach (strict run 48707598349: "I can't reach that!");
+        // use it from the adjacent cell tile (ap).
+        onApLoc1(WotwLocs.cell_wall_blocked) { if (isWithinApRange(it.loc, 1)) removePlank() }
+        onApLoc1(WotwLocs.cell_wall_open) { if (isWithinApRange(it.loc, 1)) climbCellWall() }
         for (ladder in WotwLocs.pisc_ladders_up) onLocOpLabel(locTypes, ladder, "Climb") { climb(+1) }
         for (ladder in WotwLocs.pisc_ladders_down) onLocOpLabel(locTypes, ladder, "Climb") { climb(-1) }
         onLocOpLabel(locTypes, WotwLocs.jensen, "Inspect") { inspectJensen() }

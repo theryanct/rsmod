@@ -151,9 +151,9 @@ class ShiloVillagePlaythroughTest {
                     expectDialogue = true,
                 )
                 expectCarrying("zqzadimusbones")
-                // Bury the corpse by the tribal statue near Trufitus' hut. (The use only walks the
-                // player to the statue, as the runner has no plain walk step; nothing handles it.)
-                useOnLoc("zqzadimusbones", "tbwt_tribal_statue", near = TRIBAL_STATUE, radius = 1)
+                // Bury the corpse by the tribal statue near Trufitus' hut (the tile north of
+                // the 2x2 statue; strict run 48707598349 walked there).
+                standAt(TRIBAL_STATUE.translate(0, 2))
                 heldOp("zqzadimusbones", "Bury", expectDialogue = true)
                 expectState(ShiloVillage.real(4))
                 expectNotCarrying("zqzadimusbones")

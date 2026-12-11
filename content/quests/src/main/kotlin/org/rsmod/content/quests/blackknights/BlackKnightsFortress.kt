@@ -8,6 +8,7 @@ import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -102,6 +103,9 @@ constructor(
         onLocOpLabel(locTypes, BkfLocs.meeting_door, "Open") { meetingDoor(it) }
         onLocOpLabel(locTypes, BkfLocs.fake_wall, "Push") { pushWall(it) }
         onLocOpLabel(locTypes, BkfLocs.grill, "Listen-at") { listen() }
+        // The grill sits in the thick wall two tiles east of the listening room (Wiki: "In this
+        // small room, there will be a grill"), so the room's edge tile has no op reach: use range.
+        onApLoc1(BkfLocs.grill) { if (isWithinApRange(it.loc, distance = 2)) listen() }
         onOpLocU(BkfLocs.hole, BkfObjs.cabbage) { cabbage(magic = false) }
         onOpLocU(BkfLocs.hole, BkfObjs.magic_cabbage) { cabbage(magic = true) }
     }

@@ -234,7 +234,8 @@ class WritingsOnTheWallPlaythroughTest {
             "Remove-plank",
             near = CELL_WALL,
             radius = 1,
-            from = CELL_WALL,
+            // The cell tile below the wall: its own row is blocked (strict run 48707598349).
+            from = CELL_WALL.translate(0, -1),
             options = listOf("Climb through the gap."),
             expectDialogue = true,
         )
