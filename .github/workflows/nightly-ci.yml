@@ -160,6 +160,13 @@ jobs:
 
       # False-green guard: every integration test file must have a JUnit result with >= 1 case
       # (a class that never compiled, or was filtered out of every shard, fails the gate).
+      # Event evidence (trust pyramid): one textshot file per playthrough class; a class that traced
+      # state changes without textshots fails (nothing proves what the player saw).
+      - name: Textshot evidence
+        id: textshots
+        continue-on-error: true
+        run: python3 -I tools/ci/textshots.py ci-xml --out .data/integ/textshots
+
       - name: Test evidence
         id: evidence
         continue-on-error: true
@@ -252,7 +259,7 @@ jobs:
 
       # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
-        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure' || steps.visibility.outcome == 'failure'
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure' || steps.visibility.outcome == 'failure' || steps.textshots.outcome == 'failure'
         run: |
-          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}"
+          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}, textshots: ${{ steps.textshots.outcome }}"
           exit 1

@@ -590,6 +590,41 @@ class PlaythroughRunner(
                 )
                 .joinToString("\t") { it.toString().replace('\t', ' ').replace('\n', ' ') }
         )
+        textshot(questField, before, after, kind, targets)
+    }
+
+    /**
+     * Event evidence (trust pyramid, 2026-12-10): what a player's client would show at this state
+     * change, as text. One `TEXTSHOT` stdout line per QH-TRACE line: quest, before -> after, step,
+     * tile, every npc within [TEXTSHOT_RADIUS] tiles as `name=shownForm[ops]` (INVISIBLE when the
+     * resolved form only has placeholder models: the Ruff Situation dog class), ground items within
+     * the radius as `name@x,z`, and the last chat lines. tools/ci/textshots.py turns them into one
+     * evidence file per test class and fails a playthrough with QH-TRACE lines but no TEXTSHOT.
+     */
+    private fun textshot(questField: String, before: Int, after: Int, kind: String, targets: String) {
+        val c = player.coords
+        val npcs =
+            deps.npcList
+                .filter { it.coords.level == c.level && abs(it.coords.x - c.x) <= TEXTSHOT_RADIUS && abs(it.coords.z - c.z) <= TEXTSHOT_RADIUS }
+                .sortedBy { abs(it.coords.x - c.x) + abs(it.coords.z - c.z) }
+                .take(TEXTSHOT_MAX)
+                .joinToString(" ") { npc ->
+                    val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+                    val name = npc.type.internalName ?: "${npc.type.id}"
+                    if (shown.models.none { it !in PLACEHOLDER_MODELS }) "$name=INVISIBLE"
+                    else "$name=${shown.internalName ?: shown.id}[${shown.op.filterNotNull().joinToString("/")}]"
+                }
+        val objs =
+            zonesAround(c, TEXTSHOT_RADIUS)
+                .flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }
+                .filter { abs(it.coords.x - c.x) <= TEXTSHOT_RADIUS && abs(it.coords.z - c.z) <= TEXTSHOT_RADIUS && it.coords.level == c.level }
+                .take(TEXTSHOT_MAX)
+                .joinToString(" ") { "${objName(it.type)}@${it.coords.x},${it.coords.z}" }
+        val chat = recentMessages.toList().takeLast(TEXTSHOT_CHAT).joinToString(" | ")
+        println(
+            listOf("TEXTSHOT", questField, "$before->$after", "$kind:$targets", "${c.x},${c.z},${c.level}", "npcs: $npcs", "objs: $objs", "chat: $chat")
+                .joinToString("\t") { it.replace('\t', ' ').replace('\n', ' ') }
+        )
     }
 
     /**
@@ -4062,6 +4097,9 @@ class PlaythroughRunner(
         const val KILL_DAMAGE = 10_000
         /** The empty npc model OSRS uses for invisible stand-ins (tools/quest-check/npc_placeholder_models.py). */
         val PLACEHOLDER_MODELS = setOf(25362)
+        const val TEXTSHOT_RADIUS = 10
+        const val TEXTSHOT_MAX = 12
+        const val TEXTSHOT_CHAT = 4
         const val KILL_TICKS = 50
         /** Ticks for one queued hit to land (delay 1) and its modifiers to run. */
         const val HIT_TICKS = 3

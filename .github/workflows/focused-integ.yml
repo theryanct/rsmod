@@ -83,6 +83,22 @@ jobs:
             exit 1
           fi
 
+      # Event evidence: the playthroughs' textshots, one file per class (uploaded below).
+      - name: Textshot evidence
+        if: always()
+        run: |
+          mkdir -p focused-xml && find . -path '*/build/test-results/integration/TEST-*.xml' -exec cp {} focused-xml/ \;
+          python3 -I tools/ci/textshots.py focused-xml --out focused-textshots
+
+      - name: Upload textshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: focused-textshots-${{ github.sha }}-${{ github.run_attempt }}
+          path: focused-textshots
+          retention-days: 14
+          if-no-files-found: warn
+
       # Text only (JUnit XML: messages, stack traces, stdout); never .data/cache.
       - name: Upload JUnit XML
         if: always()
