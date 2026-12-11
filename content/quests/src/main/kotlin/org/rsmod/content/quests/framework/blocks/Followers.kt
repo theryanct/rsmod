@@ -37,7 +37,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 public class Followers
 @Inject
 constructor(private val spawns: TempSpawns, private val registry: FollowerRegistry) {
-    private class Persist(val type: NpcType, val drivesVarp: Boolean, val wanted: (Player) -> Boolean)
+    private class Persist(val type: NpcType, val drivesVarp: Boolean?, val wanted: (Player) -> Boolean)
 
     private val persistent = java.util.concurrent.ConcurrentHashMap<String, Persist>()
 
@@ -48,7 +48,7 @@ constructor(private val spawns: TempSpawns, private val registry: FollowerRegist
     public fun persist(
         key: String,
         type: NpcType,
-        drivesVarp: Boolean = type.follower,
+        drivesVarp: Boolean? = null,
         wanted: (Player) -> Boolean,
     ) {
         persistent[key] = Persist(type, drivesVarp, wanted)
@@ -71,14 +71,14 @@ constructor(private val spawns: TempSpawns, private val registry: FollowerRegist
         key: String,
         type: NpcType,
         at: CoordGrid = player.coords,
-        drivesVarp: Boolean = type.follower,
+        drivesVarp: Boolean? = null,
     ): Npc {
         spawns.active(player, key)?.let { return it }
         val npc = spawns.spawn(player, key, type, at, LIFETIME)
         npc.resetMovement()
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
-        registry.register(player, npc, drivesVarp) { owner -> respawn(owner, key, type, drivesVarp) }
+        registry.register(player, npc, drivesVarp ?: npc.type.follower) { owner -> respawn(owner, key, type, drivesVarp) }
         return npc
     }
 
@@ -98,7 +98,7 @@ constructor(private val spawns: TempSpawns, private val registry: FollowerRegist
     public fun has(player: Player, key: String): Boolean = spawns.active(player, key) != null
 
     /** Left the world (teleport, plane change): the same follower next to the player. */
-    private fun respawn(player: Player, key: String, type: NpcType, drivesVarp: Boolean): Npc? {
+    private fun respawn(player: Player, key: String, type: NpcType, drivesVarp: Boolean?): Npc? {
         val old = spawns.active(player, key)
         if (old != null) return null
         return start(player, key, type, player.coords, drivesVarp)
