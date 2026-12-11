@@ -2101,14 +2101,15 @@ coords = '0_37_150_14_53'
 npc = 'cave_slave7'
 coords = '0_37_150_17_53'
 
-# Underground Pass: the caged unicorn (Wiki map 2397,9603) and the boulder (authored spot in the cage room).
+# Underground Pass: the caged unicorn (Wiki map 2397,9603) and the boulder on the ledge above it
+# (Quest Helper useRailingOnBoulder 2397,9596; the Wiki has no map for it).
 [[spawn]]
 npc = 'unicorn_upass'
 coords = '0_37_150_29_3'
 
 [[spawn]]
 npc = 'boulder_upass'
-coords = '0_37_150_34_8'
+coords = '0_37_149_29_60'
 
 # Underground Pass: Sir Jerro (Wiki 2424,9721), Sir Carl and Sir Harry round their fire.
 [[spawn]]

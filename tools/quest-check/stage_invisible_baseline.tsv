@@ -5,14 +5,14 @@ A Ruff Situation	115	3196,3413,0
 A Ruff Situation	115	3196,3416,0
 A Ruff Situation	50	3146,3456,0
 A Ruff Situation	55	3146,3456,0
-A Soul's Bane	4	3058,5230,0
-Animal Magnetism	10	3618,3526,0
-Animal Magnetism	100	3618,3526,0
-Animal Magnetism	110	3618,3526,0
-Animal Magnetism	30	3618,3526,0
-Animal Magnetism	50	3618,3526,0
-Animal Magnetism	80	3618,3526,0
-Animal Magnetism	90	3618,3526,0
+A Soul's Bane	4	3058,5230,0	QH-MISMATCH: Fear Reapers come out of whichever dark hole the player looks into; QH pins one hole | QH killReaper: Kill the Fear Reaper.
+Animal Magnetism	10	3618,3526,0	QH-MISMATCH: QH point is 11 tiles west of Malcolm; our spawn is the Wiki map spot | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}}
+Animal Magnetism	100	3618,3526,0	QH-MISMATCH: QH point is 11 tiles west of Malcolm; our spawn is the Wiki map spot | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}}
+Animal Magnetism	110	3618,3526,0	QH-MISMATCH: QH point is 11 tiles west of Malcolm; our spawn is the Wiki map spot | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}}
+Animal Magnetism	30	3618,3526,0	QH-MISMATCH: QH point is 11 tiles west of Malcolm; our spawn is the Wiki map spot | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}}
+Animal Magnetism	50	3618,3526,0	QH-MISMATCH: QH point is 11 tiles west of Malcolm; our spawn is the Wiki map spot | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}}
+Animal Magnetism	80	3618,3526,0	QH-MISMATCH: QH point is 11 tiles west of Malcolm; our spawn is the Wiki map spot | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}}
+Animal Magnetism	90	3618,3526,0	QH-MISMATCH: QH point is 11 tiles west of Malcolm; our spawn is the Wiki map spot | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}}
 Barbarian Training	1	2500,3510,0
 Barbarian Training	2	2500,3510,0
 Barbarian Training	3	2500,3510,0
@@ -55,7 +55,7 @@ Fishing Contest	1	2649,3451,0
 Forgettable Tale...	30	2875,9871,0
 Forgettable Tale...	30	2914,10198,0
 Forgettable Tale...	50	2916,10193,1
-Gertrude's Cat	4	3306,3505,0
+Gertrude's Cat	4	3306,3505,0	QH-MISMATCH: the kitten is found by searching the Lumberyard crates (loc op), not shown as an npc beforehand | QH searchNearbyCrates: Search different crates downstairs in the Lumberyard until you find the kitten.
 Heroes' Quest	1	2807,3174,0
 Icthlarin's Little Helper	16	3306,9196,0
 In Aid of the Myreque	20	3484,3242,0
@@ -74,14 +74,14 @@ My Arm's Big Adventure	50	2855,10053,1
 My Arm's Big Adventure	60	2855,10053,1
 My Arm's Big Adventure	70	2855,10053,1
 Nature Spirit	60	3441,9738,0
-Olaf's Quest	20	2670,3670,0
+Olaf's Quest	20	2670,3670,0	QH-MISMATCH: QH point is 10 tiles north of Ingrid; our spawn is the Wiki map spot | Ingrid Hradson: {{Map|name=Ingrid Hradson|x=2669|y=3660}}
 Olaf's Quest	60	2727,10141,0
 One Small Favour	145	2617,9837,0
 Pirate's Treasure	3	2999,3383,0
 Priest in Peril	6	3418,3489,2
 Ratcatchers	35	2563,3320,0
 Regicide	13	2582,3298,0
-Roving Elves	3	2515,9844,0
+Roving Elves	3	2515,9844,0	QH-MISMATCH: no Wiki Moss Guardian pin within 8 tiles of the QH point; ours is at 2533,9843 | Moss Guardian LocLine: x:2528,y:9843|x:2541,y:9845|x:2542,y:9819
 Shades of Mort'ton	15	3488,3287,0
 Shades of Mort'ton	20	3488,3287,0
 Shades of Mort'ton	25	3488,3287,0
@@ -99,17 +99,17 @@ The Corsair Curse	20	2574,2835,1
 The Dig Site	2	3372,3390,0
 The Dig Site	2	3385,3386,0
 The Dig Site	6	3351,9819,0
-The Feud	10	3332,2948,0
-The Feud	11	3332,2948,0
-The Feud	12	3332,2948,0
-The Feud	15	3332,2948,0
-The Feud	16	3332,2948,0
+The Feud	10	3332,2948,0	QH-MISMATCH: QH point is 9 tiles south of Ali the Operator; our spawn is the Wiki map spot | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}}
+The Feud	11	3332,2948,0	QH-MISMATCH: QH point is 9 tiles south of Ali the Operator; our spawn is the Wiki map spot | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}}
+The Feud	12	3332,2948,0	QH-MISMATCH: QH point is 9 tiles south of Ali the Operator; our spawn is the Wiki map spot | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}}
+The Feud	15	3332,2948,0	QH-MISMATCH: QH point is 9 tiles south of Ali the Operator; our spawn is the Wiki map spot | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}}
+The Feud	16	3332,2948,0	QH-MISMATCH: QH point is 9 tiles south of Ali the Operator; our spawn is the Wiki map spot | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}}
 The Feud	17	3345,2986,0
 The Feud	2	3347,2955,0
 The Feud	2	3350,2966,0
 The Feud	3	3350,2966,0
-The Feud	5	3332,2948,0
-The Feud	9	3332,2948,0
+The Feud	5	3332,2948,0	QH-MISMATCH: QH point is 9 tiles south of Ali the Operator; our spawn is the Wiki map spot | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}}
+The Feud	9	3332,2948,0	QH-MISMATCH: QH point is 9 tiles south of Ali the Operator; our spawn is the Wiki map spot | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}}
 The Fremennik Isles	160	2311,3781,0
 The Fremennik Isles	230	2420,3781,0
 The Fremennik Isles	260	2311,3781,0
@@ -124,7 +124,6 @@ The Writing's on the Wall	36	1449,3638,0
 The Writing's on the Wall	36	1453,3630,0
 Tower of Life	17	3040,4400,0
 Troll Stronghold	0	2895,3528,0
-Underground Pass	4	2397,9596,0
 Underground Pass	8	2163,4648,1
 Underground Pass	9	2163,4648,1
 Watchtower	4	2503,3012,0
