@@ -592,6 +592,9 @@ class PlaythroughRunner(
         )
         // Evidence only: a textshot error must never fail a playthrough that passes.
         runCatching { textshot(questField, before, after, kind, targets) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\t$it") }
+        if (questField == quest.name) {
+            runCatching { stageVisibility(after) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tstage: $it") }
+        }
     }
 
     /**
@@ -626,6 +629,28 @@ class PlaythroughRunner(
             listOf("TEXTSHOT", questField, "$before->$after", "$kind:$targets", "${c.x},${c.z},${c.level}", "npcs: $npcs", "objs: $objs", "chat: $chat")
                 .joinToString("\t") { it.replace('\t', ' ').replace('\n', ' ') }
         )
+    }
+
+    /**
+     * Stage visibility (trust pyramid #1, 2026-12-10; the Ruff Situation dog class): when the quest
+     * reaches [value], every Quest Helper NpcStep of that value (tools/quest-check/qh_steps.tsv) must
+     * have an npc within [STAGE_VIS_RADIUS] tiles of its point whose resolved form a client shows
+     * (non-placeholder models) with at least one op. Else one `STAGE-INVISIBLE quest value x,z,level
+     * text` line; tools/ci/stage_invisible.py fails on lines not in its baseline.
+     */
+    private fun stageVisibility(value: Int) {
+        val steps = qhNpcSteps[qhKey(quest.name)]?.get(value) ?: return
+        for ((x, z, level, text) in steps) {
+            val ok =
+                deps.npcList.any { npc ->
+                    npc.coords.level == level && abs(npc.coords.x - x) <= STAGE_VIS_RADIUS &&
+                        abs(npc.coords.z - z) <= STAGE_VIS_RADIUS &&
+                        (deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType).let { shown ->
+                            shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }
+                        }
+                }
+            if (!ok) println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t${text.take(120)}")
+        }
     }
 
     /**
@@ -4051,6 +4076,32 @@ class PlaythroughRunner(
                 ?.map { it.split('\t') }?.filter { it.size >= 6 }
                 ?.map { it[1] to it[5] }?.distinct()
                 ?: emptyList()
+        }
+
+        const val STAGE_VIS_RADIUS = 8
+
+        /** Quest Helper dir key for a quest name: lowercase letters/digits only ("A Ruff Situation" -> aruffsituation). */
+        fun qhKey(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }
+
+        data class QhPoint(val x: Int, val z: Int, val level: Int, val text: String)
+
+        /** helper_dir -> value -> NpcStep points, from tools/quest-check/qh_steps.tsv. */
+        val qhNpcSteps: Map<String, Map<Int, List<QhPoint>>> by lazy {
+            val root =
+                generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                    .firstOrNull { java.io.File(it, "content/quests").isDirectory }
+            val rows =
+                java.io.File(root ?: java.io.File("."), "tools/quest-check/qh_steps.tsv")
+                    .takeIf { it.isFile }?.readLines().orEmpty()
+                    .filter { it.isNotBlank() && !it.startsWith("#") }
+                    .map { it.split('\t') }
+                    .filter { it.size >= 7 && it[3] == "NpcStep" && it[1].toIntOrNull() != null }
+            rows.mapNotNull { r ->
+                val p = r[5].split(',').mapNotNull { it.trim().toIntOrNull() }
+                if (p.size < 3) null else Triple(r[0], r[1].toInt(), QhPoint(p[0], p[1], p[2], r[6]))
+            }
+                .groupBy({ it.first }) { it.second to it.third }
+                .mapValues { (_, v) -> v.groupBy({ it.first }) { it.second }.mapValues { it.value.distinct() } }
         }
 
         /** Quest names in a baseline file (one per line, `#` comments; owner notes after a tab). */

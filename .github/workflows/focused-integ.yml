@@ -89,6 +89,7 @@ jobs:
         run: |
           mkdir -p focused-xml && find . -path '*/build/test-results/integration/TEST-*.xml' -exec cp {} focused-xml/ \;
           python3 -I tools/ci/textshots.py focused-xml --out focused-textshots
+          python3 -I tools/ci/stage_invisible.py focused-xml || echo '::warning::stage visibility: new STAGE-INVISIBLE (gated in Integration)'
 
       - name: Upload textshots
         if: always()
