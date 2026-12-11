@@ -9,7 +9,8 @@ a *_max.txt), unless a commit in the range carries a trailer naming that file an
     Baseline-Grow: tools/quest-check/oplabel_allow.tsv: <why this new exception is correct>
 
 The trailer is the reviewable record (the checker / merge review reads it). Removing rows is always
-allowed. Comment (#) and blank lines are ignored.
+allowed. Comment (#) and blank lines are ignored. A newly created list is a new gate's starting
+point (the gate itself is new strictness), so it is reported, not failed.
 
 Exempt: lists where growth is the GOOD direction (dod_done_baseline: quests that must stay done).
 
@@ -57,7 +58,10 @@ def main() -> int:
         now = show("HEAD", f)
         if now is None:
             continue  # a deleted baseline only removes exceptions
-        old = show(base, f) or ""
+        old = show(base, f)
+        if old is None:
+            print(f"  NEW {f} ({len(rows(now))} rows): a new gate's starting list, not growth")
+            continue
         if f.endswith("_max.txt"):
             try:
                 o, n = int(rows(old)[0]) if rows(old) else 0, int(rows(now)[0])
