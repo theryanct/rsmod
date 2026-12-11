@@ -658,7 +658,7 @@ class PlaythroughRunner(
         val steps = qhNpcSteps[qhKey(quest.name)]?.get(value) ?: return
         val seen = visibleDuring.remove(value).orEmpty()
         val spawnsHere = spawnsVisibleDuring.remove(value).orEmpty()
-        for ((x, z, level, text) in steps) {
+        for ((x, z, level, text, targets) in steps) {
             if (level != at.level || abs(x - at.x) > STAGE_VIS_NEAR || abs(z - at.z) > STAGE_VIS_NEAR) continue
             stageJudged++
             val ok = seen.any { it.level == level && abs(it.x - x) <= STAGE_VIS_RADIUS && abs(it.z - z) <= STAGE_VIS_RADIUS }
@@ -667,10 +667,18 @@ class PlaythroughRunner(
             // this value's vars is visible with an op (recorded in [recordVisible]); evidence names it.
             val spawn =
                 spawnsHere
-                    .filter { (c, _) -> c.level == level && abs(c.x - x) <= STAGE_VIS_RADIUS && abs(c.z - z) <= STAGE_VIS_RADIUS }
+                    .filter { (c, v) ->
+                        val d = maxOf(abs(c.x - x), abs(c.z - z))
+                        // Quest Helper names its npc: one of the spawn's forms must be it (a pie
+                        // merchant 7 tiles off must not stand in for Ruff's dog). Unnamed: on the point.
+                        c.level == level &&
+                            if (targets.isNotEmpty()) d <= STAGE_VIS_RADIUS && v.second.any { it in targets }
+                            else d <= STAGE_SPAWN_UNNAMED
+                    }
                     .minByOrNull { (c, _) -> maxOf(abs(c.x - x), abs(c.z - z)) }
             if (spawn != null) {
-                val (c, name) = spawn
+                val (c, v) = spawn
+                val name = v.first
                 println("STAGE-SPAWN\t${quest.name}\t$value\t$x,$z,$level\t$name@${c.x},${c.z},${c.level}\tdist=${maxOf(abs(c.x - x), abs(c.z - z))}")
             } else {
                 val near =
@@ -709,7 +717,7 @@ class PlaythroughRunner(
     }
 
     /** World spawns (toml) near the player whose form at each value's vars a client shows: tile -> "name(id)". */
-    private val spawnsVisibleDuring = HashMap<Int, MutableMap<CoordGrid, String>>()
+    private val spawnsVisibleDuring = HashMap<Int, MutableMap<CoordGrid, Pair<String, Set<String>>>>()
 
     /** Before each step: every npc near the player that the client shows now, for [stageVisibility]. */
     private fun recordVisible() {
@@ -727,7 +735,10 @@ class PlaythroughRunner(
             if (coords.level != c.level || abs(coords.x - c.x) > STAGE_VIS_NEAR || abs(coords.z - c.z) > STAGE_VIS_NEAR) continue
             val shown = deps.npcInteractions.multiNpc(type, player.vars) ?: type
             if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) {
-                spawns.putIfAbsent(coords, "${type.internalName ?: type.id}(${type.id})")
+                val names =
+                    (listOf(type, shown) + type.multiNpc.mapNotNull { scope.npcTypes.types[it.toInt() and 0xFFFF] })
+                        .mapNotNull { it.internalName?.lowercase() }.toSet()
+                spawns.putIfAbsent(coords, "${type.internalName ?: type.id}(${type.id})" to names)
             }
         }
     }
@@ -4165,11 +4176,13 @@ class PlaythroughRunner(
 
         const val STAGE_VIS_RADIUS = 8
         const val STAGE_VIS_NEAR = 32
+        /** A world spawn for a Quest Helper step that names no npc counts only this close to its point. */
+        const val STAGE_SPAWN_UNNAMED = 2
 
         /** Quest Helper dir key for a quest name: lowercase letters/digits only ("A Ruff Situation" -> aruffsituation). */
         fun qhKey(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }
 
-        data class QhPoint(val x: Int, val z: Int, val level: Int, val text: String)
+        data class QhPoint(val x: Int, val z: Int, val level: Int, val text: String, val targets: Set<String> = emptySet())
 
         /** helper_dir -> value -> NpcStep points, from tools/quest-check/qh_steps.tsv. */
         val qhNpcSteps: Map<String, Map<Int, List<QhPoint>>> by lazy {
@@ -4184,7 +4197,8 @@ class PlaythroughRunner(
                     .filter { it.size >= 7 && it[3] == "NpcStep" && it[1].toIntOrNull() != null }
             rows.mapNotNull { r ->
                 val p = r[5].split(',').mapNotNull { it.trim().toIntOrNull() }
-                if (p.size < 3) null else Triple(r[0], r[1].toInt(), QhPoint(p[0], p[1], p[2], r[6]))
+                val targets = r[4].split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+                if (p.size < 3) null else Triple(r[0], r[1].toInt(), QhPoint(p[0], p[1], p[2], r[6], targets))
             }
                 .groupBy({ it.first }) { it.second to it.third }
                 .mapValues { (_, v) -> v.groupBy({ it.first }) { it.second }.mapValues { it.value.distinct() } }
