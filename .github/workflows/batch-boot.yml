@@ -92,7 +92,7 @@ jobs:
       # QUEST CHECK static half (python over content/quests; no gradle, seconds). Skipped until present.
       - name: Quest check (static)
         run: |
-          if [ -f tools/quest-check/quest_check.py ]; then python3 tools/quest-check/quest_check.py; else echo "quest check not present yet"; fi
+          if [ -f tools/quest-check/quest_check.py ]; then python3 tools/quest-check/quest_check.py; else echo "::error::quest check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # BOSS SPECS (static, seconds): every spec matches schema.toml (unknown keys/enums fail) and its
       # [wiki] keys match the committed Wiki infobox snapshot (drift fails). Live-Wiki drift is
@@ -104,7 +104,7 @@ jobs:
               [ "$(basename "$f")" = schema.toml ] && continue
               python3 tools/bosses/wiki_boss_spec.py - .data/symbols "$f" --check --offline
             done
-          else echo "boss spec check not present yet"; fi
+          else echo "::error::boss spec check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Quest transcript diff (world): fails on NEW dialogue errors and on fixed rows still listed
       # in the baseline (shrink-only). Skipped until present.
@@ -112,28 +112,28 @@ jobs:
         run: |
           if [ -f tools/quest-check/transcript_diff.py ]; then
             python3 -I tools/quest-check/transcript_diff.py --baseline tools/quest-check/transcript_baseline.tsv
-          else echo "transcript diff not present yet"; fi
+          else echo "::error::transcript diff: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Generic transport rows (loc_transports.tsv) must not shadow a quest's ap trigger (world).
       - name: Transport ap shadow check
         run: |
           if [ -f tools/quest-check/transport_ap_shadow.py ]; then
             python3 -I tools/quest-check/transport_ap_shadow.py
-          else echo "transport ap shadow check not present yet"; fi
+          else echo "::error::transport ap shadow check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Every QuestDef on main is in BuiltQuests.all (The Eyes of Glouphrie was left out in b198) (world).
       - name: Built quests list check
         run: |
           if [ -f tools/quest-check/built_quests.py ]; then
             python3 -I tools/quest-check/built_quests.py
-          else echo "built quests check not present yet"; fi
+          else echo "::error::built quests check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Quest hand-ins taken by Talk-to need a Use-item-on-npc binding too, or an allowlist row (world).
       - name: Hand-in use-on check
         run: |
           if [ -f tools/quest-check/handin_use_on.py ]; then
             python3 -I tools/quest-check/handin_use_on.py
-          else echo "hand-in use-on check not present yet"; fi
+          else echo "::error::hand-in use-on check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Quest rewards granted inline next to completeQuest() instead of QuestRewards.register, so
       # ::questcomplete misses them (world). Fails on a new offender or a stale baseline row.
@@ -141,7 +141,7 @@ jobs:
         run: |
           if [ -f tools/quest-check/inline_rewards.py ]; then
             python3 -I tools/quest-check/inline_rewards.py
-          else echo "inline rewards check not present yet"; fi
+          else echo "::error::inline rewards check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Quest npcs whose Talk-to shows nothing (or only "...") at a reachable quest state (world;
       # Ryan's Milli at elenaquest 11). Fails only on a NEW case; baseline rows no longer found warn.
@@ -149,7 +149,7 @@ jobs:
         run: |
           if [ -f tools/quest-check/silent_progress_npcs.py ]; then
             python3 -I tools/quest-check/silent_progress_npcs.py
-          else echo "silent quest npc check not present yet"; fi
+          else echo "::error::silent quest npc check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Quest specs (content/quests/specs/*.toml, stream C): the fail-closed loader's rules plus the
       # late-bound names, dialogue sections, QH/journal and landmine checks, pre-boot (seconds, no
@@ -160,7 +160,7 @@ jobs:
           if [ -f tools/quest-check/quest_speclint.py ] && ls content/quests/specs/*.toml >/dev/null 2>&1; then
             python3 -I tools/quest-check/quest_speclint.py --all --repo .
             python3 -I tools/quest-check/quest_spec_tools_test.py
-          else echo "quest spec lint not present yet"; fi
+          else echo "::error::quest spec lint: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Runtime-only quest npcs (temp-spawned by quest code or listed in
       # tools/wiki-spawns/runtime_spawned_npcs.txt) must not also be world spawns (Ryan 2026-11-30:
@@ -185,7 +185,7 @@ jobs:
         run: |
           if [ -f tools/quest-check/real_state_values.py ]; then
             python3 -I tools/quest-check/real_state_values.py
-          else echo "real quest values check not present yet"; fi
+          else echo "::error::real quest values check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Per-player in-memory quest state (lost on a relog / restart) needs a `// transient:` or
       # `// persisted via` note, or an allowlist row (world).
@@ -193,7 +193,7 @@ jobs:
         run: |
           if [ -f tools/quest-check/transient_state.py ]; then
             python3 -I tools/quest-check/transient_state.py
-          else echo "transient state check not present yet"; fi
+          else echo "::error::transient state check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Multinpc/multiloc vars a later quest or the world depends on, and mid-quest unlocks, must be
       # in the quest's completionVars (so ::questcomplete sets them), or allowlisted (world).
@@ -201,7 +201,7 @@ jobs:
         run: |
           if [ -f tools/quest-check/completion_vars.py ]; then
             python3 -I tools/quest-check/completion_vars.py
-          else echo "completion vars check not present yet"; fi
+          else echo "::error::completion vars check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Npc attack/defend/death seqs must share the npc's ready-anim skeleton (cache only, ~15s).
       # Fails on a wrong-rig seq not in tools/quest-check/npc_anim_skeletons_allow.tsv.
@@ -221,7 +221,7 @@ jobs:
       - name: QH allow evidence check
         run: |
           if [ -f tools/quest-check/qh_allow_evidence.py ]; then python3 -I tools/quest-check/qh_allow_evidence.py
-          else echo "qh allow evidence check not present yet"; fi
+          else echo "::error::qh allow evidence check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # Ratchets (2026-12-06): no new playthrough give() of an obj the quest hands out; no new
       # spawned npc that only has the empty placeholder model. Baselines only shrink.
@@ -234,7 +234,13 @@ jobs:
       - name: Varbit width check
         run: |
           if [ -f tools/quest-check/varbit_width.py ]; then python3 -I tools/quest-check/varbit_width.py
-          else echo "varbit width check not present yet"; fi
+          else echo "::error::varbit width check: tool missing (restore it or remove this gate)"; exit 1; fi
+
+      # Exception lists only shrink (trust pyramid #3): an appended baseline/allow row needs a
+      # `Baseline-Grow: <path>: <why>` commit trailer. main itself is already merged, so skip it.
+      - name: Baseline ratchet
+        if: github.ref != 'refs/heads/main'
+        run: python3 -I tools/ci/baseline_ratchet.py origin/main
 
       - name: Headless boot test
         env:

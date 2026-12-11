@@ -172,7 +172,7 @@ jobs:
         id: qh
         continue-on-error: true
         run: |
-          if [ ! -f tools/quest-check/qh_semantic.py ]; then echo "qh_semantic not present yet"; exit 0; fi
+          if [ ! -f tools/quest-check/qh_semantic.py ]; then echo "::error::qh_semantic: tool missing"; exit 1; fi
           python3 -I tools/quest-check/qh_semantic.py --trace ci-xml --out .data/integ/qh-semantic.tsv | tee .data/integ/qh-semantic.txt || true
           line=$(grep -E '^QH-SEMANTIC ' .data/integ/qh-semantic.txt | tail -1)
           quests=$(echo "$line" | grep -oE 'quests=[0-9]+' | cut -d= -f2)
@@ -214,7 +214,7 @@ jobs:
           rc=0
           if [ -f tools/ci/full_runner.py ]; then
             python3 -I tools/ci/full_runner.py --trace ci-xml --out .data/integ/full-runner.tsv || rc=1
-          fi
+          else echo "::error::full_runner: tool missing"; rc=1; fi
           python3 -I tools/ci/quest_dod.py || rc=1
           exit $rc
 
