@@ -192,10 +192,52 @@ def sources(owners):
                         yield os.path.join(dirpath, f), owner
 
 
+MUTATE = r"\s*(?:[-+]?=(?!=)|\.\s*(?:add|remove|put|set|clear|getOrPut|compute\w*|merge|addAll|removeAll)\s*\()"
+COND = re.compile(r"\b(?:if|when|while|require|check|takeIf|filter|any|all|none)\b|&&|\|\||->|\breturn\b")
+
+
+GUARD_SPAN = 6
+
+
+def gates_progress(name, code):
+    """Trust pyramid #2 (2026-12-10): a transient per-player collection that a condition guarding a
+    setQuestState READS, and that a logout does not clear: it survives the runner's relog check but a
+    server restart wipes it, so the quest can stick with no test noticing (the transient escape)."""
+    if "setQuestState(" not in code:
+        return 0
+    n = re.escape(name)
+    # Keyed by player.uid / slotId: a relog gives a new key, so the runner's relog after every step
+    # already proves the quest recovers. Only a key that survives a relog (username, display name, the
+    # Player's name) escapes that check.
+    key = r"\b(?:username|displayName|player\.name)\b"
+    if not (re.search(r"\b" + n + r"\b[^\n]{0,80}" + key, code) or re.search(key + r"[^\n]{0,80}\b" + n + r"\b", code)):
+        return 0
+    # Cleared on logout (onPlayerLogout { name.remove(..) }): the runner's relog after every step
+    # proves the quest recovers. Only state that SURVIVES a relog but dies on a restart escapes it.
+    for m in re.finditer(r"onPlayerLogout\s*\{", code):
+        if re.search(r"\b" + n + r"\b", code[m.end():m.end() + 600].split("\n    on")[0]):
+            return 0
+    hits = 0
+    clines = code.split("\n")
+    for i, line in enumerate(clines):
+        # Only a condition that guards a state change (same line or the next GUARD_SPAN lines).
+        if "setQuestState(" not in "\n".join(clines[i:i + GUARD_SPAN + 1]):
+            continue
+        if not re.search(r"\b" + n + r"\b", line) or not COND.search(line):
+            continue
+        if re.search(r"\b" + n + MUTATE, line) and not re.search(r"\b" + n + r"\b(?!" + MUTATE + ")", line):
+            continue
+        if re.search(r"\b(?:val|var)\s+" + n + r"\b", line):
+            continue
+        hits += 1
+    return hits
+
+
 def main():
     owners = {r[0].strip().lower(): r[1].strip() for r in load_tsv(os.path.join(TOOLS, "quest_owners.tsv")) if len(r) >= 2}
     allow = {(r[0].strip(), r[1].strip()): r for r in load_tsv(os.path.join(TOOLS, "transient_state_allow.tsv")) if len(r) >= 2}
-    used, found, bad = set(), [], []
+    gallow = {(r[0].strip(), r[1].strip()): r for r in load_tsv(os.path.join(TOOLS, "transient_gating_allow.tsv")) if len(r) >= 2}
+    used, found, bad, gating, gused = set(), [], [], [], set()
     for path, owner in sources(owners):
         text = read(path)
         code = strip_code(text)
@@ -225,6 +267,12 @@ def main():
                 status = "UNEXPLAINED"
                 bad.append((rel, idx + 1, name, owner))
             found.append((rel, idx + 1, name, owner, status))
+            persisted = re.search(r"persisted via", "\n".join(lines[max(0, idx - 6):idx + 1]))
+            if status != "UNEXPLAINED" and not persisted and gates_progress(name, code):
+                if key in gallow:
+                    gused.add(key)
+                else:
+                    gating.append((rel, idx + 1, name, owner))
     if TABLE:
         for rel, line, name, owner, status in found:
             print(f"{owner}\t{status}\t{rel}:{line}\t{name}")
@@ -235,8 +283,16 @@ def main():
             f"transient_state: {rel}:{line} `{name}` ({owner}) is per-player in-memory state: add "
             "`// transient: <why safe>` or `// persisted via <var>` (a relog / restart loses it)"
         )
-    print(f"transient_state: {len(found)} per-player cases, {len(bad)} unexplained")
-    return 1 if bad else 0
+    for key in sorted(set(gallow) - gused):
+        print(f"transient_state: stale gating allowlist row (fixed? remove it): {key[0]}\t{key[1]}")
+    for rel, line, name, owner in gating:
+        print(
+            f"transient_state: GATES-PROGRESS {rel}:{line} `{name}` ({owner}) is transient but a quest condition "
+            "reads it: keep the progress in a saved varp/varbit (relog / restart wipes it), or list it in "
+            "transient_gating_allow.tsv with the Wiki line that says OSRS keeps no state"
+        )
+    print(f"transient_state: {len(found)} per-player cases, {len(bad)} unexplained, {len(gating)} gate progress")
+    return 1 if bad or gating else 0
 
 
 if __name__ == "__main__":

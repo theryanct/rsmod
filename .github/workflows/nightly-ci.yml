@@ -4,8 +4,16 @@ on:
   schedule:
     # Schedule the workflow to run every day at 2:00 AM UTC
     - cron: '0 2 * * *'
-  # Dispatched on every integ/batchNN (the merge gate: main's squash has the same tree) and by hand.
+  # Every integ/batchNN push (trust pyramid #8, 2026-12-10): a push-triggered run is a check on the
+  # PR's head sha, so `gh pr checks` (and the merge gate) see Integration. A hand dispatch is not.
+  # Don't also dispatch it by hand on integ (a second run of the same sha).
   # No main-push run (2026-12-06, CI speed): it re-tested the tree the batch run had just gated.
+  push:
+    branches:
+      - 'integ/**'
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   workflow_dispatch:
   # batch-boot's `full` job on a worker branch that changes core code.
   workflow_call:
@@ -149,6 +157,11 @@ jobs:
 
       # Gate (2026-12-06): a step that clicks an npc a player cannot see (placeholder model or a
       # hidden multinpc) fails unless baselined in tools/quest-check/step_invisible_baseline.tsv.
+      - name: Stage visibility (gate, new only)
+        id: stagevis
+        continue-on-error: true
+        run: python3 -I tools/ci/stage_invisible.py ci-xml
+
       - name: Step visibility (gate, new only)
         id: visibility
         continue-on-error: true
@@ -160,6 +173,13 @@ jobs:
 
       # False-green guard: every integration test file must have a JUnit result with >= 1 case
       # (a class that never compiled, or was filtered out of every shard, fails the gate).
+      # Event evidence (trust pyramid): one textshot file per playthrough class; a class that traced
+      # state changes without textshots fails (nothing proves what the player saw).
+      - name: Textshot evidence
+        id: textshots
+        continue-on-error: true
+        run: python3 -I tools/ci/textshots.py ci-xml --out .data/integ/textshots
+
       - name: Test evidence
         id: evidence
         continue-on-error: true
@@ -172,7 +192,7 @@ jobs:
         id: qh
         continue-on-error: true
         run: |
-          if [ ! -f tools/quest-check/qh_semantic.py ]; then echo "qh_semantic not present yet"; exit 0; fi
+          if [ ! -f tools/quest-check/qh_semantic.py ]; then echo "::error::qh_semantic: tool missing"; exit 1; fi
           python3 -I tools/quest-check/qh_semantic.py --trace ci-xml --out .data/integ/qh-semantic.tsv | tee .data/integ/qh-semantic.txt || true
           line=$(grep -E '^QH-SEMANTIC ' .data/integ/qh-semantic.txt | tail -1)
           quests=$(echo "$line" | grep -oE 'quests=[0-9]+' | cut -d= -f2)
@@ -214,7 +234,7 @@ jobs:
           rc=0
           if [ -f tools/ci/full_runner.py ]; then
             python3 -I tools/ci/full_runner.py --trace ci-xml --out .data/integ/full-runner.tsv || rc=1
-          fi
+          else echo "::error::full_runner: tool missing"; rc=1; fi
           python3 -I tools/ci/quest_dod.py || rc=1
           exit $rc
 
@@ -252,7 +272,7 @@ jobs:
 
       # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
-        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure' || steps.visibility.outcome == 'failure'
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure' || steps.visibility.outcome == 'failure' || steps.textshots.outcome == 'failure' || steps.stagevis.outcome == 'failure'
         run: |
-          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}"
+          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}, textshots: ${{ steps.textshots.outcome }}, stagevis: ${{ steps.stagevis.outcome }}"
           exit 1

@@ -172,6 +172,15 @@ private const val PRAY_TICKS = 3
 /** Varps that regenerate on a timer: a relog may see them rise (never fall). */
 private val REGEN_VARPS = setOf("sa_energy")
 
+/**
+ * Clocks the login/tick scripts advance (the strict runner loads them): a relog's tick may see them
+ * rise. Before 2026-12-10 they failed 108 of 117 strict runs at their first relog (trust pyramid #4).
+ */
+private val CLOCK_VARPS = setOf("map_clock", "playtime", "date_vars")
+
+/** Strict runs: login recounts quest points from quest states (a test's injected qp is replaced). */
+private val DERIVED_VARPS = setOf("qp", "qp_total")
+
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
@@ -475,6 +484,7 @@ class PlaythroughRunner(
             currentStep = step
             val before = state()
             val beforeTile = player.coords
+            runCatching { recordVisible() }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tvisible: $it") }
             traceTile = beforeTile
             traceState = before
             traceInv = invCounts()
@@ -523,6 +533,7 @@ class PlaythroughRunner(
             }
         }
         PlaythroughMode.finalItems = items()
+        if (qhNpcSteps[qhKey(quest.name)] != null) println("STAGE-JUDGED\t${quest.name}\t$stageJudged")
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
         if (collected.isNotEmpty()) {
@@ -590,6 +601,87 @@ class PlaythroughRunner(
                 )
                 .joinToString("\t") { it.toString().replace('\t', ' ').replace('\n', ' ') }
         )
+        // Evidence only: a textshot error must never fail a playthrough that passes.
+        runCatching { textshot(questField, before, after, kind, targets) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\t$it") }
+        if (questField == quest.name) {
+            runCatching { stageVisibility(before, beforeTile) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tstage: $it") }
+        }
+    }
+
+    /**
+     * Event evidence (trust pyramid, 2026-12-10): what a player's client would show at this state
+     * change, as text. One `TEXTSHOT` stdout line per QH-TRACE line: quest, before -> after, step,
+     * tile, every npc within [TEXTSHOT_RADIUS] tiles as `name=shownForm[ops]` (INVISIBLE when the
+     * resolved form only has placeholder models: the Ruff Situation dog class), ground items within
+     * the radius as `name@x,z`, and the last chat lines. tools/ci/textshots.py turns them into one
+     * evidence file per test class and fails a playthrough with QH-TRACE lines but no TEXTSHOT.
+     */
+    private fun textshot(questField: String, before: Int, after: Int, kind: String, targets: String) {
+        val c = player.coords
+        val npcs =
+            deps.npcList
+                .filter { it.coords.level == c.level && abs(it.coords.x - c.x) <= TEXTSHOT_RADIUS && abs(it.coords.z - c.z) <= TEXTSHOT_RADIUS }
+                .sortedBy { abs(it.coords.x - c.x) + abs(it.coords.z - c.z) }
+                .take(TEXTSHOT_MAX)
+                .joinToString(" ") { npc ->
+                    val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+                    val name = npc.type.internalName ?: "${npc.type.id}"
+                    if (shown.models.none { it !in PLACEHOLDER_MODELS }) "$name=INVISIBLE"
+                    else "$name=${shown.internalName ?: shown.id}[${shown.op.filterNotNull().joinToString("/")}]"
+                }
+        val objs =
+            zonesAround(c, TEXTSHOT_RADIUS)
+                .flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }
+                .filter { abs(it.coords.x - c.x) <= TEXTSHOT_RADIUS && abs(it.coords.z - c.z) <= TEXTSHOT_RADIUS && it.coords.level == c.level }
+                .take(TEXTSHOT_MAX)
+                .joinToString(" ") { "${objName(it.type)}@${it.coords.x},${it.coords.z}" }
+        val chat = recentMessages.toList().takeLast(TEXTSHOT_CHAT).joinToString(" | ")
+        println(
+            listOf("TEXTSHOT", questField, "$before->$after", "$kind:$targets", "${c.x},${c.z},${c.level}", "npcs: $npcs", "objs: $objs", "chat: $chat")
+                .joinToString("\t") { it.replace('\t', ' ').replace('\n', ' ') }
+        )
+    }
+
+    /**
+     * Stage visibility (trust pyramid #1, 2026-12-10; the Ruff Situation dog class): when the player
+     * advances the quest out of [value], every Quest Helper NpcStep of that value
+     * (tools/quest-check/qh_steps.tsv) whose point is within [STAGE_VIS_NEAR] tiles of where they
+     * stood (the test world stages npcs around the player, so far points are not judged) must have had,
+     * at some point while the quest was at [value] (before a step, or when clicked: [visibleDuring]),
+     * an npc within [STAGE_VIS_RADIUS] tiles of it whose resolved form a client shows (non-placeholder
+     * models) with at least one op. Else one `STAGE-INVISIBLE quest value x,z,level text` line;
+     * tools/ci/stage_invisible.py fails on lines not in its baseline.
+     */
+    private fun stageVisibility(value: Int, at: CoordGrid) {
+        val steps = qhNpcSteps[qhKey(quest.name)]?.get(value) ?: return
+        val seen = visibleDuring.remove(value).orEmpty()
+        for ((x, z, level, text) in steps) {
+            if (level != at.level || abs(x - at.x) > STAGE_VIS_NEAR || abs(z - at.z) > STAGE_VIS_NEAR) continue
+            stageJudged++
+            val ok = seen.any { it.level == level && abs(it.x - x) <= STAGE_VIS_RADIUS && abs(it.z - z) <= STAGE_VIS_RADIUS }
+            if (!ok) println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t${text.take(120)}")
+        }
+    }
+
+    /** Quest Helper npc-step points [stageVisibility] judged this run (STAGE-JUDGED: proof it ran). */
+    private var stageJudged = 0
+
+    /** Tiles of npcs a client showed (form with models + an op) while the quest was at each value. */
+    private val visibleDuring = HashMap<Int, MutableSet<CoordGrid>>()
+
+    private fun seenVisible(value: Int): MutableSet<CoordGrid> = visibleDuring.getOrPut(value) { HashSet() }
+
+    /** Before each step: every npc near the player that the client shows now, for [stageVisibility]. */
+    private fun recordVisible() {
+        if (qhNpcSteps[qhKey(quest.name)] == null) return
+        val c = player.coords
+        val set = seenVisible(state())
+        deps.npcList.forEach { npc ->
+            if (npc.coords.level == c.level && abs(npc.coords.x - c.x) <= STAGE_VIS_NEAR && abs(npc.coords.z - c.z) <= STAGE_VIS_NEAR) {
+                val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+                if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) set.add(npc.coords)
+            }
+        }
     }
 
     /**
@@ -1661,6 +1753,10 @@ class PlaythroughRunner(
             // A regenerating varp (spec energy: SpecialEnergyScript's +100 timer, restarted on
             // login) may rise across the relog's tick; only a drop is a loss (world 12-09, ASoH).
             if (now > value && varpName(varp) in REGEN_VARPS) continue
+            // Strict only (its real login/tick scripts run): clocks tick, and login recounts the quest
+            // points a test injected (setQuestPoints). Plain runs keep checking both.
+            if (strict && now > value && varpName(varp) in CLOCK_VARPS) continue
+            if (strict && varpName(varp) in DERIVED_VARPS) continue
             if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
@@ -1955,6 +2051,7 @@ class PlaythroughRunner(
     /** Sends the op packet for the [op] label on [npc]; returns its op-binding diagnosis. */
     private fun clickNpc(npc: Npc, op: String): String {
         val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+        if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) seenVisible(state()).add(npc.coords)
         // Trace: until a slot is picked, every op slot's claim (a "no such op" failure shows what is bound).
         traceOp = {
             (1..5).joinToString(" | ") { s ->
@@ -2392,6 +2489,7 @@ class PlaythroughRunner(
      * fails the step instead.
      */
     private fun requireVisible(npc: Npc, shown: UnpackedNpcType, op: String) {
+        if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) seenVisible(state()).add(npc.coords)
         if (shown.models.any { it !in PLACEHOLDER_MODELS }) return
         val what = "${describe(npc)} is invisible (models=${shown.models.toList()}); a player could not '$op' it"
         if (System.getProperty("rsmod.stepVisibility") == "fail") fail(what)
@@ -4017,6 +4115,33 @@ class PlaythroughRunner(
                 ?: emptyList()
         }
 
+        const val STAGE_VIS_RADIUS = 8
+        const val STAGE_VIS_NEAR = 32
+
+        /** Quest Helper dir key for a quest name: lowercase letters/digits only ("A Ruff Situation" -> aruffsituation). */
+        fun qhKey(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }
+
+        data class QhPoint(val x: Int, val z: Int, val level: Int, val text: String)
+
+        /** helper_dir -> value -> NpcStep points, from tools/quest-check/qh_steps.tsv. */
+        val qhNpcSteps: Map<String, Map<Int, List<QhPoint>>> by lazy {
+            val root =
+                generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                    .firstOrNull { java.io.File(it, "content/quests").isDirectory }
+            val rows =
+                java.io.File(root ?: java.io.File("."), "tools/quest-check/qh_steps.tsv")
+                    .takeIf { it.isFile }?.readLines().orEmpty()
+                    .filter { it.isNotBlank() && !it.startsWith("#") }
+                    .map { it.split('\t') }
+                    .filter { it.size >= 7 && it[3] == "NpcStep" && it[1].toIntOrNull() != null }
+            rows.mapNotNull { r ->
+                val p = r[5].split(',').mapNotNull { it.trim().toIntOrNull() }
+                if (p.size < 3) null else Triple(r[0], r[1].toInt(), QhPoint(p[0], p[1], p[2], r[6]))
+            }
+                .groupBy({ it.first }) { it.second to it.third }
+                .mapValues { (_, v) -> v.groupBy({ it.first }) { it.second }.mapValues { it.value.distinct() } }
+        }
+
         /** Quest names in a baseline file (one per line, `#` comments; owner notes after a tab). */
         fun baseline(path: String): Set<String> {
             val root =
@@ -4062,6 +4187,9 @@ class PlaythroughRunner(
         const val KILL_DAMAGE = 10_000
         /** The empty npc model OSRS uses for invisible stand-ins (tools/quest-check/npc_placeholder_models.py). */
         val PLACEHOLDER_MODELS = setOf(25362)
+        const val TEXTSHOT_RADIUS = 10
+        const val TEXTSHOT_MAX = 12
+        const val TEXTSHOT_CHAT = 4
         const val KILL_TICKS = 50
         /** Ticks for one queued hit to land (delay 1) and its modifiers to run. */
         const val HIT_TICKS = 3
