@@ -54,6 +54,10 @@ constructor(private val spawns: TempSpawns, private val registry: FollowerRegist
         persistent[key] = Persist(type, drivesVarp, wanted)
     }
 
+    /** The keys quests declared with [persist] (the playthrough runner checks [FollowersScript] is loaded). */
+    public val persistedKeys: Set<String>
+        get() = persistent.keys.toSet()
+
     /** Login: bring back every persistent follower [player] should have (new player object). */
     internal fun restore(player: Player) {
         var any = false
