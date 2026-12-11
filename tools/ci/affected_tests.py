@@ -218,6 +218,15 @@ def main(argv):
         hit = p in test_files or any(any(i == k or i.startswith(k + ".") for k in pkgs) for i in imports)
         if hit:
             runs.setdefault(quest, set()).update(f"{pkg}.{c}" for c in cls)
+    # Closure: a test that drives another test class by name (InterruptionTest replays playthrough
+    # classes it never imports; missed b227's Crab Quest red) runs when that class is selected.
+    sel = runs.get(quest, set())
+    if sel:
+        simple = {c.split(".")[-1] for c in sel}
+        rx = re.compile(r"\b(" + "|".join(map(re.escape, sorted(simple))) + r")\b")
+        for p, pkg, cls, _imports, text in quest_test_classes():
+            if not all(f"{pkg}.{c}" in sel for c in cls) and rx.search(text):
+                sel.update(f"{pkg}.{c}" for c in cls)
     for f in test_files:
         m = module_of(f)
         if m and m != "content/quests":
