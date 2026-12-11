@@ -430,7 +430,7 @@ constructor(
                 advance(GOBLINS_MET)
             }
             stage in GOBLINS_MET..STUFFED && carries(RuffObjs.stuffed_dog) && !dogFollowing ->
-                section(npc, "Interacting with the goblins without the stray dog")
+                section(npc, "Talking to the goblins without the stray dog")
             stage in GOBLINS_MET..STUFFED && carries(RuffObjs.stuffed_dog) -> {
                 val full = inv.isFull()
                 val hooks =
@@ -464,7 +464,7 @@ constructor(
                     )
                 section(npc, "Talking to the goblins again or trying to pick up the stray puppy without the stuffed dog", hooks)
             }
-            stage == TRADED && !dogFollowing -> section(npc, "Interacting with the goblins without the stray dog")
+            stage == TRADED && !dogFollowing -> section(npc, "Interacting with the goblins again without the stray dog")
             stage == TRADED -> {
                 startDialogue(npc) {
                     // Authored (not Wiki): Picklenose again after the trade.
