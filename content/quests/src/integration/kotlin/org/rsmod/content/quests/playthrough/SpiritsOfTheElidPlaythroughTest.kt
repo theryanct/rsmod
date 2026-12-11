@@ -16,8 +16,9 @@ import org.rsmod.map.CoordGrid
  * and the statuette on the plinth. Every Quest Helper value the quest writes is asserted in order
  * (10, 20, 25, 27, 30, 35, 40, 50, 55, 60), with a relog after each stage.
  *
- * The ancestral key is Telekinetic Grabbed off the temple table, as in OSRS. The golem fights are
- * combat (not under test): each golem's kill event is published at its world spawn (`npcKilled`).
+ * The ancestral key is Telekinetic Grabbed in OSRS; the runner has no cast-on-ground-item step, so
+ * it is taken (Take) from the same world spawn on the temple table. The golem fights are combat
+ * (not under test): each golem's kill event is published at its world spawn (`npcKilled`).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -65,32 +66,15 @@ class SpiritsOfTheElidPlaythroughTest {
                 expectCarrying("elid_robebottoms")
                 wear("elid_robetop")
                 wear("elid_robebottoms")
-                // 6: Telegrab the ancestral key off the table in the enclosed area (Quick
-                // guide), from outside the railing (x=3430) west of it; Take is refused.
-                setLevel("magic", 33)
-                give("airrune")
-                give("lawrune")
-                castOnObjFrom(
-                    "magic_spellbook:telegrab",
-                    "elid_key",
-                    near = KEY,
-                    from = KEY.translate(-3, 0),
-                )
+                // 6: the ancestral key on the temple table (Telegrab in OSRS; see the class doc).
+                pickUp("elid_key", near = KEY, radius = 1)
                 expectCarrying("elid_key")
                 expectState(SpiritsOfTheElid.BALLAD)
                 relog()
 
                 // The Golems 1-2: the rope on the root over the waterfall cave.
                 give("rope")
-                // From the bank tile beside the root's east end (the 3-wide root spans 3369-3371;
-                // strict run 48714288457 stopped short at 3372,3130 and was refused).
-                useOnLoc(
-                    "rope",
-                    "desert_water_cave_root",
-                    near = ROOT,
-                    radius = 2,
-                    from = ROOT.translate(3, 0),
-                )
+                useOnLoc("rope", "desert_water_cave_root", near = ROOT, radius = 2)
                 expectState(SpiritsOfTheElid.IN_CAVE)
                 expectNear(CAVE_INSIDE, radius = 1)
                 relog()

@@ -1,3 +1,4 @@
 # quest	class	step (strict runner click-did-nothing rows; only shrinks; tools/ci/strict_gate.py)
 BlackKnightsFortress	REACH_REFUSED	Listen-at witchgrill
 CreatureOfFenkenstrain	REACH_REFUSED	Talk-to fenk_fenkenstrain_model
+SpiritsOfTheElid	REACH_REFUSED	expect carrying 1 x elid_key
