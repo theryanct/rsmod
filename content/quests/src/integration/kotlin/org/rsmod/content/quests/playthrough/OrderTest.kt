@@ -12,7 +12,8 @@ import org.rsmod.api.testing.GameTestState
  * Order-independent dialogue (trust pyramid #5, 2026-12-10; the Fisher King class): where OSRS lets
  * a player do two talks in either order, ours must too. Each listed quest's enabled playthrough runs
  * plainly (recording the quest state before every step), then again with each pair of adjacent
- * Talk-to units swapped: two talks to different npcs where the first didn't move the quest state.
+ * Talk-to units swapped: two talks to different npcs, after the quest started, where the first
+ * didn't move the quest state.
  * A unit is a talk plus the steps after it up to the next action; the swapped units' own Expect*
  * steps are dropped (they assert the old order), later ones stay, so the run still has to end where
  * the plain run did. A red means our quest only works in the order the test happens to use.
@@ -128,7 +129,10 @@ class OrderTest {
                 val b = units.getOrNull(k + 1)
                 val na = talkNpc(a.second.first())
                 val nb = b?.let { talkNpc(it.second.first()) }
-                val sameState = b != null && states.getOrNull(a.first) != null && states.getOrNull(a.first) == states.getOrNull(b.first)
+                val sa = states.getOrNull(a.first)
+                // Only once the quest has started: steps before that are prerequisite quests (HG's
+                // Merlin's Crystal talks, whose order OSRS does fix) at state 0.
+                val sameState = b != null && sa != null && sa > 0 && sa == states.getOrNull(b.first)
                 if (na != null && nb != null && na != nb && sameState && "$na>$nb" !in excluded) {
                     out += b!!.second.filterNot(::isExpect)
                     out += a.second.filterNot(::isExpect)
