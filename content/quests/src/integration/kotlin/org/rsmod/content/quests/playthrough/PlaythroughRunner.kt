@@ -484,6 +484,7 @@ class PlaythroughRunner(
             currentStep = step
             val before = state()
             val beforeTile = player.coords
+            slotsBeforeStep = deps.npcList.mapTo(HashSet()) { it }
             runCatching { recordVisible() }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tvisible: $it") }
             traceTile = beforeTile
             traceState = before
@@ -604,6 +605,7 @@ class PlaythroughRunner(
         // Evidence only: a textshot error must never fail a playthrough that passes.
         runCatching { textshot(questField, before, after, kind, targets) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\t$it") }
         if (questField == quest.name) {
+            runCatching { recordSpawnedInStep(before) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tin-step: $it") }
             runCatching { stageVisibility(before, beforeTile) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tstage: $it") }
         }
     }
@@ -671,7 +673,12 @@ class PlaythroughRunner(
                 val (c, name) = spawn
                 println("STAGE-SPAWN\t${quest.name}\t$value\t$x,$z,$level\t$name@${c.x},${c.z},${c.level}\tdist=${maxOf(abs(c.x - x), abs(c.z - z))}")
             } else {
-                println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t${text.take(120)}")
+                val near =
+                    worldSpawnTypes.filter { (_, c) -> c.level == level }
+                        .minByOrNull { (_, c) -> maxOf(abs(c.x - x), abs(c.z - z)) }
+                        ?.let { (t, c) -> "nearest=${t.internalName ?: t.id}(${t.id})@${c.x},${c.z},${c.level} d=${maxOf(abs(c.x - x), abs(c.z - z))}" }
+                        ?: "nearest=none"
+                println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t$near\t${text.take(120)}")
             }
         }
     }
@@ -683,6 +690,23 @@ class PlaythroughRunner(
     private val visibleDuring = HashMap<Int, MutableSet<CoordGrid>>()
 
     private fun seenVisible(value: Int): MutableSet<CoordGrid> = visibleDuring.getOrPut(value) { HashSet() }
+
+    /** The npcs alive before the current step (identity), for [recordSpawnedInStep]. */
+    private var slotsBeforeStep: Set<Npc> = emptySet()
+
+    /**
+     * An npc the step itself spawned (a walk-up, a cutscene, a fight's spawn) is never sampled before
+     * a step; if the client shows it after the step it counts for the value the step left [value]
+     * (world 12-10: Regicide 13, Big Chompy 45, Tarn 0/2, Pirate's Treasure 3, Icthlarin 16, DttD 0).
+     */
+    private fun recordSpawnedInStep(value: Int) {
+        val set = seenVisible(value)
+        for (npc in deps.npcList) {
+            if (npc in slotsBeforeStep) continue
+            val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+            if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) set.add(npc.coords)
+        }
+    }
 
     /** World spawns (toml) near the player whose form at each value's vars a client shows: tile -> "name(id)". */
     private val spawnsVisibleDuring = HashMap<Int, MutableMap<CoordGrid, String>>()
