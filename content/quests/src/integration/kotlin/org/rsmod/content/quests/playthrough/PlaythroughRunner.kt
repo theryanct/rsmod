@@ -475,6 +475,7 @@ class PlaythroughRunner(
             currentStep = step
             val before = state()
             val beforeTile = player.coords
+            runCatching { recordVisible() }
             traceTile = beforeTile
             traceState = before
             traceInv = invCounts()
@@ -635,24 +636,37 @@ class PlaythroughRunner(
      * Stage visibility (trust pyramid #1, 2026-12-10; the Ruff Situation dog class): when the player
      * advances the quest out of [value], every Quest Helper NpcStep of that value
      * (tools/quest-check/qh_steps.tsv) whose point is within [STAGE_VIS_NEAR] tiles of where they
-     * stood (the test world stages npcs around the player, so far points are not judged) must have an
-     * npc within [STAGE_VIS_RADIUS] tiles of it whose resolved form a client shows (non-placeholder
+     * stood (the test world stages npcs around the player, so far points are not judged) must have had,
+     * at some point while the quest was at [value] (before a step, or when clicked: [visibleDuring]),
+     * an npc within [STAGE_VIS_RADIUS] tiles of it whose resolved form a client shows (non-placeholder
      * models) with at least one op. Else one `STAGE-INVISIBLE quest value x,z,level text` line;
      * tools/ci/stage_invisible.py fails on lines not in its baseline.
      */
     private fun stageVisibility(value: Int, at: CoordGrid) {
         val steps = qhNpcSteps[qhKey(quest.name)]?.get(value) ?: return
+        val seen = visibleDuring.remove(value).orEmpty()
         for ((x, z, level, text) in steps) {
             if (level != at.level || abs(x - at.x) > STAGE_VIS_NEAR || abs(z - at.z) > STAGE_VIS_NEAR) continue
-            val ok =
-                deps.npcList.any { npc ->
-                    npc.coords.level == level && abs(npc.coords.x - x) <= STAGE_VIS_RADIUS &&
-                        abs(npc.coords.z - z) <= STAGE_VIS_RADIUS &&
-                        (deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType).let { shown ->
-                            shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }
-                        }
-                }
+            val ok = seen.any { it.level == level && abs(it.x - x) <= STAGE_VIS_RADIUS && abs(it.z - z) <= STAGE_VIS_RADIUS }
             if (!ok) println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t${text.take(120)}")
+        }
+    }
+
+    /** Tiles of npcs a client showed (form with models + an op) while the quest was at each value. */
+    private val visibleDuring = HashMap<Int, MutableSet<CoordGrid>>()
+
+    private fun seenVisible(value: Int): MutableSet<CoordGrid> = visibleDuring.getOrPut(value) { HashSet() }
+
+    /** Before each step: every npc near the player that the client shows now, for [stageVisibility]. */
+    private fun recordVisible() {
+        if (qhNpcSteps[qhKey(quest.name)] == null) return
+        val c = player.coords
+        val set = seenVisible(state())
+        deps.npcList.forEach { npc ->
+            if (npc.coords.level == c.level && abs(npc.coords.x - c.x) <= STAGE_VIS_NEAR && abs(npc.coords.z - c.z) <= STAGE_VIS_NEAR) {
+                val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+                if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) set.add(npc.coords)
+            }
         }
     }
 
@@ -2019,6 +2033,7 @@ class PlaythroughRunner(
     /** Sends the op packet for the [op] label on [npc]; returns its op-binding diagnosis. */
     private fun clickNpc(npc: Npc, op: String): String {
         val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+        if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) seenVisible(state()).add(npc.coords)
         // Trace: until a slot is picked, every op slot's claim (a "no such op" failure shows what is bound).
         traceOp = {
             (1..5).joinToString(" | ") { s ->
@@ -2456,6 +2471,7 @@ class PlaythroughRunner(
      * fails the step instead.
      */
     private fun requireVisible(npc: Npc, shown: UnpackedNpcType, op: String) {
+        if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) seenVisible(state()).add(npc.coords)
         if (shown.models.any { it !in PLACEHOLDER_MODELS }) return
         val what = "${describe(npc)} is invisible (models=${shown.models.toList()}); a player could not '$op' it"
         if (System.getProperty("rsmod.stepVisibility") == "fail") fail(what)
