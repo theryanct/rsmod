@@ -33,7 +33,7 @@ class RuffSituationPlaythroughTest {
     @Test
     fun GameTestState.`a ruff situation full playthrough`() =
         runPlaythrough(
-            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class, FollowersScript::class) {
+            playthrough(A_RUFF_SITUATION, RuffSituation::class, TempSpawnsScript::class) {
                 setLevel("crafting", CRAFTING)
                 // The outlaws attack at once: enough hitpoints for the one-hit kills.
                 setLevel("hitpoints", 99)
