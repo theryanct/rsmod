@@ -74,6 +74,100 @@ def quest_test_classes():
     return out
 
 
+# Feature map (trust pyramid, 2026-12-10): two shared quest files select every quest test today
+# (QuestList.kt changed in 19 and the root npcs.toml in 8 of the last 60 bundles). A registration
+# line or a spawn row reaches only its own quest(s), plus the tests that sweep the whole registry.
+QUEST_LIST = QUESTS_MAIN + "framework/QuestList.kt"
+PT = "org.rsmod.content.quests.playthrough."
+REGISTRY_TESTS = {PT + c for c in ("QuestJournalCoverageTest", "QuestCompletionVarsTest",
+                                    "QuestRewardsCompletionTest", "RequirementsTest",
+                                    "SharedNpcTalkTest", "DialogueTreeWalkTest", "SpecPlayAllTest")}
+SPAWN_TESTS = {PT + "NpcReachSweepTest", PT + "NpcSpawnStackSweepTest"}
+ENTRY_RX = re.compile(r"^\s*[A-Z][A-Z0-9_]*\s*,?\s*$")
+QUEST_IMPORT_RX = re.compile(r"^import\s+(org\.rsmod\.content\.quests\.(?!framework\b)[a-z0-9_]+)\b")
+KV_RX = re.compile(r"""^\s*(\w+)\s*=\s*['"]([^'"]*)['"]""")
+
+
+def changed_lines(base, path):
+    out = git("diff", "-U0", f"{base}...HEAD", "--", path)
+    return [l[1:] for l in out.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+
+
+def spawn_blocks(text):
+    """[[spawn]] blocks as frozensets of (key, value); None if the file has any other table."""
+    blocks, cur = [], None
+    for line in text.splitlines():
+        t = line.strip()
+        if not t or t.startswith("#"):
+            continue
+        if t.startswith("["):
+            if t != "[[spawn]]":
+                return None
+            if cur is not None:
+                blocks.append(frozenset(cur))
+            cur = []
+            continue
+        m = KV_RX.match(t)
+        if cur is None or not m:
+            return None
+        cur.append((m.group(1), m.group(2)))
+    if cur is not None:
+        blocks.append(frozenset(cur))
+    return blocks
+
+
+def show(ref, path):
+    r = subprocess.run(["git", "show", f"{ref}:{path}"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
+
+
+def narrow_shared(base, path):
+    """(packages, names, tests, reason) when a shared quest file's change can be pinned down,
+    else None (the caller falls back to every quest test)."""
+    if path == QUEST_LIST:
+        pkgs = set()
+        for l in changed_lines(base, path):
+            if not l.strip():
+                continue
+            m = QUEST_IMPORT_RX.match(l)
+            if m:
+                pkgs.add(m.group(1))
+            elif not ENTRY_RX.match(l):
+                return None  # real code changed in the registry
+        return pkgs, set(), set(REGISTRY_TESTS), f"QuestList: {len(pkgs)} registration(s)"
+    rest = path[len(QUESTS_RES):] if path.startswith(QUESTS_RES) else None
+    if rest is not None and "/" not in rest and rest.endswith(".toml"):
+        mb = git("merge-base", base, "HEAD").strip()
+        old, new = spawn_blocks(show(mb, path)), spawn_blocks(show("HEAD", path))
+        if old is None or new is None:
+            return None
+        changed = set(old) ^ set(new)
+        names = {v for b in changed for k, v in b if k in ("npc", "obj", "loc")}
+        return set(), names, set(SPAWN_TESTS), f"{rest}: {len(changed)} spawn row(s) {sorted(names)[:6]}"
+    return None
+
+
+def name_hits(names):
+    """Quest packages whose main code names one of these types, and test classes that do."""
+    pkgs, tests = set(), set()
+    if not names:
+        return pkgs, tests
+    pats = [re.compile(r"""["']""" + re.escape(n) + r"""["']""") for n in names]
+    for dp, _, fns in os.walk(QUESTS_MAIN):
+        for f in fns:
+            if f.endswith(".kt"):
+                p = os.path.join(dp, f)
+                t = open(p, encoding="utf-8", errors="replace").read()
+                if any(x.search(t) for x in pats):
+                    m = PKG_RX.search(t)
+                    if m and not m.group(1).endswith(".framework"):
+                        pkgs.add(m.group(1))
+    for p, pkg, cls, _imports, text in quest_test_classes():
+        if any(x.search(text) for x in pats):
+            tests.update(f"{pkg}.{c}" for c in cls)
+    return pkgs, tests
+
+
 def main(argv):
     base = argv[0] if argv else "origin/main"
     changed = [l for l in git("diff", "--name-only", f"{base}...HEAD").splitlines() if l]
@@ -84,6 +178,7 @@ def main(argv):
         open(OUT, "w").close()
         return 0
     modules, quest_pkgs, test_files = set(), set(), set()
+    named, extra_tests, reasons = set(), set(), []
     for c in changed:
         if not c.startswith(("content/", "api/")) or not c.endswith((".kt", ".kts", ".toml", ".dialogue", ".tsv", ".json")):
             continue
@@ -95,6 +190,11 @@ def main(argv):
                 modules.add(os.path.dirname(c))
             continue
         if m == "content/quests":
+            narrow = narrow_shared(base, c)
+            if narrow is not None:
+                p_, n_, t_, why = narrow
+                quest_pkgs |= p_; named |= n_; extra_tests |= t_; reasons.append(why)
+                continue
             for root in (QUESTS_MAIN, QUESTS_RES):
                 if c.startswith(root):
                     rest = c[len(root):]
@@ -110,6 +210,10 @@ def main(argv):
         if m not in NO_PROPAGATE:
             pkgs |= packages(m)
     quest = ":content:quests:integration"
+    np_, nt_ = name_hits(named)
+    pkgs |= np_
+    if extra_tests or nt_:
+        runs.setdefault(quest, set()).update(extra_tests | nt_)
     for p, pkg, cls, imports, text in quest_test_classes():
         hit = p in test_files or any(any(i == k or i.startswith(k + ".") for k in pkgs) for i in imports)
         if hit:
@@ -126,6 +230,8 @@ def main(argv):
         for task, classes in sorted(runs.items()):
             f.write(task + "".join(f" --tests {c}" for c in sorted(classes)) + "\n")
     print(f"mode=affected tasks={len(runs)} quest_classes={len(runs.get(quest, ()))}")
+    for r in reasons:
+        print(f"  narrowed {r}")
     for task, classes in sorted(runs.items()):
         print(f"  {task}: {', '.join(sorted(c.split('.')[-1] for c in classes)) or 'all'}")
     return 0
