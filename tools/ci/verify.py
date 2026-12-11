@@ -67,16 +67,18 @@ def main(argv):
     paths = sorted(p for p in sh("git", "diff", "--name-only", base, sha).splitlines() if p)
     fmap = tomllib.load(open(os.path.join(HERE, "features.toml"), "rb"))["feature"]
     rows = {n: f for n, f in fmap.items() if any(fnmatch.fnmatch(p, g) for p in paths for g in f["paths"])}
-    # Generated rows: each touched quest package -> the test classes that import it.
-    pkgs = sorted({p[len(at.QUESTS_MAIN):].split("/")[0] for p in paths
-                   if p.startswith(at.QUESTS_MAIN) and "/" in p[len(at.QUESTS_MAIN):]} - {"framework"})
-    classes = at.quest_test_classes()
-    for pkg in pkgs:
-        full = "org.rsmod.content.quests." + pkg
-        hit = sorted({c for _p, _k, cls, imports, _t in classes
-                      if any(i == full or i.startswith(full + ".") for i in imports) for c in cls})
-        if hit:
-            rows[f"quest:{pkg}"] = {"check": "junit", "tests": hit}
+    # Generated row: the same selection Batch boot runs (tools/ci/affected_tests.py, one map), so a
+    # narrowed QuestList/spawn change, closure and name-hit classes all get checked. mode=full selects
+    # nothing here: the integration row (the whole suite) covers it.
+    sel = subprocess.run([sys.executable, "-I", os.path.join(HERE, "affected_tests.py"), base],
+                         capture_output=True, text=True).stdout.splitlines()[:1]
+    tests = set()
+    if os.path.exists(at.OUT) and sel and not sel[0].startswith("mode=full"):
+        for line in open(at.OUT, encoding="utf-8"):
+            parts = line.split()
+            tests.update(parts[k + 1].strip("*").split(".")[-1] for k, w in enumerate(parts[:-1]) if w == "--tests")
+    if tests:
+        rows["selected-tests"] = {"check": "junit", "tests": sorted(tests)}
     evdir = os.path.join(os.path.expanduser("~"), ".claude", "checks", "evidence", REPO.replace("/", "_"), sha[:12])
     os.makedirs(evdir, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="verify-")
