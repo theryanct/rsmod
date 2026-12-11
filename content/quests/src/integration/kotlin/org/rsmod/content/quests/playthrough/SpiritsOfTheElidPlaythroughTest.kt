@@ -66,7 +66,7 @@ class SpiritsOfTheElidPlaythroughTest {
                 wear("elid_robetop")
                 wear("elid_robebottoms")
                 // 6: Telegrab the ancestral key off the table in the enclosed area (Quick
-                // guide), from the tile east of it (strict run 48707598349: Take is refused).
+                // guide), from outside the railing (x=3430) west of it; Take is refused.
                 setLevel("magic", 33)
                 give("airrune")
                 give("lawrune")
@@ -74,7 +74,7 @@ class SpiritsOfTheElidPlaythroughTest {
                     "magic_spellbook:telegrab",
                     "elid_key",
                     near = KEY,
-                    from = KEY.translate(1, 0),
+                    from = KEY.translate(-3, 0),
                 )
                 expectCarrying("elid_key")
                 expectState(SpiritsOfTheElid.BALLAD)
@@ -82,7 +82,15 @@ class SpiritsOfTheElidPlaythroughTest {
 
                 // The Golems 1-2: the rope on the root over the waterfall cave.
                 give("rope")
-                useOnLoc("rope", "desert_water_cave_root", near = ROOT, radius = 2)
+                // From the bank tile beside the root's east end (the 3-wide root spans 3369-3371;
+                // strict run 48714288457 stopped short at 3372,3130 and was refused).
+                useOnLoc(
+                    "rope",
+                    "desert_water_cave_root",
+                    near = ROOT,
+                    radius = 2,
+                    from = ROOT.translate(3, 0),
+                )
                 expectState(SpiritsOfTheElid.IN_CAVE)
                 expectNear(CAVE_INSIDE, radius = 1)
                 relog()

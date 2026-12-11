@@ -715,6 +715,12 @@ constructor(
             kovacSection(section)
             return
         }
+        // The first hit lands on the click (a queued-only start was a "click did nothing", strict
+        // run 48714288457); the rest re-queue every [Tool.interval] ticks.
+        if (!fromQueue) {
+            hit(tool)
+            return
+        }
         weakQueue(SgQueues.work, tool.interval + queueLag(fromQueue), tool)
     }
 
