@@ -20,6 +20,15 @@ object PlaythroughMode {
      */
     var interrupt: Boolean = false
 
+    /** OrderTest (trust pyramid #5): when set, the run records the quest state before each step (+ the end state). */
+    var recordStates: MutableList<Int>? = null
+
+    /** OrderTest: the steps the recorded run played. */
+    var recordedSteps: List<PlaythroughStep>? = null
+
+    /** OrderTest: play these steps instead of the playthrough's own (a permuted copy). */
+    var stepsOverride: List<PlaythroughStep>? = null
+
     /**
      * Menus: a listed option that isn't offered is skipped (the next listed one that is offered is
      * picked); if none is, the dialogue is closed. A missing dialogue or unused options don't fail.
@@ -75,6 +84,9 @@ object PlaythroughMode {
 
     fun reset() {
         interrupt = false
+        recordStates = null
+        recordedSteps = null
+        stepsOverride = null
         lenientOptions = false
         swallowFailures = false
         capture = null

@@ -355,6 +355,9 @@ class PlaythroughRunner(
     /** Strict mode ([PlaythroughMode.strict]): walk everywhere, fail on gameplay problems. */
     private val strict = PlaythroughMode.strict
 
+    /** The steps this run plays: the playthrough's own, or OrderTest's permuted copy ([PlaythroughMode.stepsOverride]). */
+    private val steps: List<PlaythroughStep> = PlaythroughMode.stepsOverride ?: playthrough.steps
+
     /** Whether a [drive] of the current step showed a dialogue page (strict state-change check). */
     private var driveSawDialogue = false
 
@@ -479,11 +482,13 @@ class PlaythroughRunner(
         tick()
         if (strict) strictStart()
         log("start", "state ${state()}")
-        for ((index, step) in playthrough.steps.withIndex()) {
+        PlaythroughMode.recordStates?.let { PlaythroughMode.recordedSteps = steps }
+        for ((index, step) in steps.withIndex()) {
             stepIndex = index + 1
             currentStep = step
             val before = state()
             val beforeTile = player.coords
+            PlaythroughMode.recordStates?.add(before)
             runCatching { recordVisible() }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tvisible: $it") }
             traceTile = beforeTile
             traceState = before
@@ -532,6 +537,7 @@ class PlaythroughRunner(
                 if (recentRedoables.size > RECENT_REDOABLES) recentRedoables.removeFirst()
             }
         }
+        PlaythroughMode.recordStates?.add(state())
         PlaythroughMode.finalItems = items()
         if (qhNpcSteps[qhKey(quest.name)] != null) println("STAGE-JUDGED\t${quest.name}\t$stageJudged")
         recordStrict()
@@ -739,7 +745,7 @@ class PlaythroughRunner(
 
     /** The first place a step needs the player (npc spawn, loc, tile), for the default start. */
     private fun firstTarget(): CoordGrid? {
-        for (step in playthrough.steps) {
+        for (step in steps) {
             val target =
                 when (step) {
                     is PlaythroughStep.NpcOp -> step.from ?: npcSpawnTile(step.npc, step.at, step.scripted)
@@ -1222,7 +1228,7 @@ class PlaythroughRunner(
 
     /** The Expect* steps right after step [index] (0-based): what the step must achieve. */
     private fun expectsAfter(index: Int): List<PlaythroughStep> =
-        playthrough.steps.drop(index + 1).takeWhile { !it.isAction() }
+        steps.drop(index + 1).takeWhile { !it.isAction() }
 
     /** Whether every one of [expects] holds now (no failure is raised). */
     private fun reached(expects: List<PlaythroughStep>): Boolean =
@@ -1260,7 +1266,7 @@ class PlaythroughRunner(
         redoPicked.clear()
         // A step pinned by the pinRandom just before it rolls again when it is done again (an
         // offer re-made after a close): queue the same values for every redo.
-        val pins = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
+        val pins = (steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
         var pages = 0
         while (true) {
             val before = closeSnapshot()
