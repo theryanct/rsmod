@@ -195,6 +195,11 @@ jobs:
             python3 -I tools/quest-check/transient_state.py
           else echo "::error::transient state check: tool missing (restore it or remove this gate)"; exit 1; fi
 
+      # Trust pyramid #7: every weapon the cache gives a special bar has a registered special
+      # (baseline = today's gaps, only shrinks).
+      - name: Special attack coverage
+        run: python3 -I tools/ci/special_coverage.py
+
       # Multinpc/multiloc vars a later quest or the world depends on, and mid-quest unlocks, must be
       # in the quest's completionVars (so ::questcomplete sets them), or allowlisted (world).
       - name: Completion vars check
