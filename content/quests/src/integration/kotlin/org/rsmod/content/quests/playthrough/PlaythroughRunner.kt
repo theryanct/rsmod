@@ -655,11 +655,24 @@ class PlaythroughRunner(
     private fun stageVisibility(value: Int, at: CoordGrid) {
         val steps = qhNpcSteps[qhKey(quest.name)]?.get(value) ?: return
         val seen = visibleDuring.remove(value).orEmpty()
+        val spawnsHere = spawnsVisibleDuring.remove(value).orEmpty()
         for ((x, z, level, text) in steps) {
             if (level != at.level || abs(x - at.x) > STAGE_VIS_NEAR || abs(z - at.z) > STAGE_VIS_NEAR) continue
             stageJudged++
             val ok = seen.any { it.level == level && abs(it.x - x) <= STAGE_VIS_RADIUS && abs(it.z - z) <= STAGE_VIS_RADIUS }
-            if (!ok) println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t${text.take(120)}")
+            if (ok) continue
+            // A world spawn (npcs*.toml) the test world never staged still counts when its form at
+            // this value's vars is visible with an op (recorded in [recordVisible]); evidence names it.
+            val spawn =
+                spawnsHere
+                    .filter { (c, _) -> c.level == level && abs(c.x - x) <= STAGE_VIS_RADIUS && abs(c.z - z) <= STAGE_VIS_RADIUS }
+                    .minByOrNull { (c, _) -> maxOf(abs(c.x - x), abs(c.z - z)) }
+            if (spawn != null) {
+                val (c, name) = spawn
+                println("STAGE-SPAWN\t${quest.name}\t$value\t$x,$z,$level\t$name@${c.x},${c.z},${c.level}\tdist=${maxOf(abs(c.x - x), abs(c.z - z))}")
+            } else {
+                println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t${text.take(120)}")
+            }
         }
     }
 
@@ -671,6 +684,9 @@ class PlaythroughRunner(
 
     private fun seenVisible(value: Int): MutableSet<CoordGrid> = visibleDuring.getOrPut(value) { HashSet() }
 
+    /** World spawns (toml) near the player whose form at each value's vars a client shows: tile -> "name(id)". */
+    private val spawnsVisibleDuring = HashMap<Int, MutableMap<CoordGrid, String>>()
+
     /** Before each step: every npc near the player that the client shows now, for [stageVisibility]. */
     private fun recordVisible() {
         if (qhNpcSteps[qhKey(quest.name)] == null) return
@@ -680,6 +696,14 @@ class PlaythroughRunner(
             if (npc.coords.level == c.level && abs(npc.coords.x - c.x) <= STAGE_VIS_NEAR && abs(npc.coords.z - c.z) <= STAGE_VIS_NEAR) {
                 val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
                 if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) set.add(npc.coords)
+            }
+        }
+        val spawns = spawnsVisibleDuring.getOrPut(state()) { HashMap() }
+        for ((type, coords) in worldSpawnTypes) {
+            if (coords.level != c.level || abs(coords.x - c.x) > STAGE_VIS_NEAR || abs(coords.z - c.z) > STAGE_VIS_NEAR) continue
+            val shown = deps.npcInteractions.multiNpc(type, player.vars) ?: type
+            if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) {
+                spawns.putIfAbsent(coords, "${type.internalName ?: type.id}(${type.id})")
             }
         }
     }
