@@ -64,7 +64,7 @@ def regen(cache_dir):
             dirs[fid] = ds
             if any(w in (c.get("name") or "").lower() for w in WORDS):
                 climbable.add(fid)
-    placed = []
+    placed, bad = [], 0
     for mx in range(100):
         for mz in range(256):
             try:
@@ -78,6 +78,7 @@ def regen(cache_dir):
                     if lid in dirs:
                         placed.append((lid, mx * 64 + lx, mz * 64 + lz, lv))
             except IndexError:
+                bad += 1
                 continue
     # index: (level, x//32, z//32) -> [(x, z, dirs)]
     grid = {}
@@ -102,12 +103,13 @@ def regen(cache_dir):
                 rows.append((names.get(str(lid), f"loc_{lid}"), f"{x},{z},{lv}", "up" if d == UP else "down", "%d,%d,%d" % t))
     rows.sort()
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        f.write("# Climb locs whose LadderFallback destination has no paired loc within 20 tiles (vanilla cache map).\n")
+        f.write("# Climb locs whose LadderFallback destination has no paired loc within 20 tiles (vanilla cache map;\n")
+        f.write(f"# {bad} map squares unreadable: pairs there are unseen).\n")
         f.write("# Regenerate: python -I tools/ci/climb_pairs.py --regen [--cache ~/code/rsmod/.data/cache/vanilla]\n")
         f.write("# loc\tat\tdir\tfallback_dest\n")
         for r in rows:
             f.write("\t".join(r) + "\n")
-    print(f"climb_pairs: {len(placed)} placed climb locs, {len(rows)} unpaired -> {os.path.relpath(OUT, ROOT)}")
+    print(f"climb_pairs: {len(placed)} placed climb locs, {len(rows)} unpaired, {bad} unreadable map squares -> {os.path.relpath(OUT, ROOT)}")
 
 
 def bound_names():

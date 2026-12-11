@@ -29,6 +29,9 @@ PATTERNS = (
     "tools/quest-check/qh_allow_grandfathered.tsv", "tools/quest-check/*_max.txt",
 )
 # Growth is progress for these (they record what must stay passing).
+# Generated truth files (trust pyramid, 2026-12-10): a gate checks content AGAINST them, so a REMOVED
+# row (or the file) silences the gate. Removals need the same trailer (a cache-update regen says so).
+TRUTH = {"tools/ci/special_weapons.tsv", "tools/ci/climb_unpaired.tsv", "tools/quest-check/qh_steps.tsv"}
 EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}
 TRAILER = re.compile(r"^Baseline-Grow:\s*(\S+?):\s*(.{10,})$", re.M)
 
@@ -54,6 +57,13 @@ def main() -> int:
              and any(fnmatch.fnmatch(f, p) for p in PATTERNS)]
     excused = {m.group(1): m.group(2) for m in TRAILER.finditer(git("log", "--format=%B", f"{base}..HEAD"))}
     added_total, bad = 0, []
+    for f in sorted(TRUTH & set(changed)):
+        old, now = show(base, f), show("HEAD", f)
+        if old is None:
+            continue
+        gone = set(rows(old)) - set(rows(now or ""))
+        if gone and f not in excused:
+            bad.append(f"{f}: truth file lost {len(gone)} row(s) (its gate stops checking them), e.g. {sorted(gone)[0][:120]}")
     for f in files:
         now = show("HEAD", f)
         if now is None:

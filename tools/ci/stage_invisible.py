@@ -18,13 +18,15 @@ RX = re.compile(r"STAGE-INVISIBLE\t([^\t\n<]*)\t([^\t\n<]*)\t([^\t\n<]*)")
 
 def main(argv):
     root = argv[0] if argv else "."
-    seen = set()
+    seen, judged = set(), {}
     for dp, dns, fns in os.walk(root):
         dns[:] = [d for d in dns if d not in (".git", ".gradle")]
         for fn in fns:
             if fn.startswith("TEST-") and fn.endswith(".xml"):
                 text = html.unescape(open(os.path.join(dp, fn), encoding="utf-8", errors="replace").read())
                 seen.update(RX.findall(text))
+                for q, n in re.findall(r"STAGE-JUDGED\t([^\t\n<]*)\t(\d+)", text):
+                    judged[q] = max(judged.get(q, 0), int(n))
     base = set()
     if os.path.exists(BASELINE):
         for line in open(BASELINE, encoding="utf-8"):
@@ -33,7 +35,8 @@ def main(argv):
                 base.add(tuple(p[:3]))
     new = sorted(seen - base)
     gone = sorted(base - seen)
-    print(f"STAGE-INVISIBLE seen={len(seen)} baseline={len(base)} new={len(new)} not_seen={len(gone)}")
+    print(f"STAGE-INVISIBLE seen={len(seen)} baseline={len(base)} new={len(new)} not_seen={len(gone)} "
+          f"quests_with_qh={len(judged)} quests_judged={sum(1 for n in judged.values() if n)} points_judged={sum(judged.values())}")
     for q, n, o in new:
         print(f"::error::STAGE-INVISIBLE new: {q} at value {n}: nothing a player can see or click near {o} (Quest Helper's npc step)")
     for q, n, o in gone:

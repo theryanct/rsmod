@@ -29,6 +29,7 @@ def main(argv: list[str]) -> int:
     os.makedirs(out, exist_ok=True)
     per_class: dict[str, list[str]] = {}
     traces: dict[str, int] = {}
+    errors: list[str] = []
     for path in glob.glob(os.path.join(root, "**", "TEST-*.xml"), recursive=True):
         try:
             suite = ET.parse(path).getroot()
@@ -39,6 +40,7 @@ def main(argv: list[str]) -> int:
         for case in suite.iter("testcase"):
             text += "\n" + "\n".join((e.text or "") for e in case.iter("system-out"))
         shots = [l for l in text.splitlines() if l.startswith("TEXTSHOT\t")]
+        errors.extend(f"{name}: {l}" for l in text.splitlines() if l.startswith("TEXTSHOT-ERROR\t"))
         traces[name] = traces.get(name, 0) + sum(1 for l in text.splitlines() if l.startswith("QH-TRACE\t"))
         per_class.setdefault(name, []).extend(shots)
     missing = sorted(c for c, n in traces.items() if n > 0 and not per_class.get(c))
@@ -58,7 +60,11 @@ def main(argv: list[str]) -> int:
     print(f"TEXTSHOT-EVIDENCE classes={sum(1 for c in per_class if per_class[c])} lines={total} missing={len(missing)}")
     for c in missing:
         print(f"  NO TEXTSHOT: {c} traced {traces[c]} state change(s) but recorded no evidence")
-    if missing or (require_any and total == 0):
+    for e in errors[:20]:
+        print(f"  TEXTSHOT-ERROR {e[:300]}")
+    if errors:
+        print(f"textshots: {len(errors)} evidence error(s): the evidence code threw (fix it; a playthrough isn't failed for it)")
+    if missing or errors or (require_any and total == 0):
         return 1
     return 0
 

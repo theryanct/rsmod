@@ -1,4 +1,5 @@
-# Climb locs whose LadderFallback destination has no paired loc within 20 tiles (vanilla cache map).
+# Climb locs whose LadderFallback destination has no paired loc within 20 tiles (vanilla cache map;
+# 1 map squares unreadable: pairs there are unseen).
 # Regenerate: python -I tools/ci/climb_pairs.py --regen [--cache ~/code/rsmod/.data/cache/vanilla]
 # loc	at	dir	fallback_dest
 100_goblin_ladder_down	2448,5427,0	down	2448,11827,0

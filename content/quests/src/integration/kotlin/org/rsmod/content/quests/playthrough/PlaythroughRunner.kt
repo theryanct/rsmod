@@ -178,7 +178,7 @@ private val REGEN_VARPS = setOf("sa_energy")
  */
 private val CLOCK_VARPS = setOf("map_clock", "playtime", "date_vars")
 
-/** Recomputed on login from the quest states the relog check already compares (quest points). */
+/** Strict runs: login recounts quest points from quest states (a test's injected qp is replaced). */
 private val DERIVED_VARPS = setOf("qp", "qp_total")
 
 private val HELD_BUTTON_OPS =
@@ -484,7 +484,7 @@ class PlaythroughRunner(
             currentStep = step
             val before = state()
             val beforeTile = player.coords
-            runCatching { recordVisible() }
+            runCatching { recordVisible() }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tvisible: $it") }
             traceTile = beforeTile
             traceState = before
             traceInv = invCounts()
@@ -533,6 +533,7 @@ class PlaythroughRunner(
             }
         }
         PlaythroughMode.finalItems = items()
+        if (qhNpcSteps[qhKey(quest.name)] != null) println("STAGE-JUDGED\t${quest.name}\t$stageJudged")
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
         if (collected.isNotEmpty()) {
@@ -656,10 +657,14 @@ class PlaythroughRunner(
         val seen = visibleDuring.remove(value).orEmpty()
         for ((x, z, level, text) in steps) {
             if (level != at.level || abs(x - at.x) > STAGE_VIS_NEAR || abs(z - at.z) > STAGE_VIS_NEAR) continue
+            stageJudged++
             val ok = seen.any { it.level == level && abs(it.x - x) <= STAGE_VIS_RADIUS && abs(it.z - z) <= STAGE_VIS_RADIUS }
             if (!ok) println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t${text.take(120)}")
         }
     }
+
+    /** Quest Helper npc-step points [stageVisibility] judged this run (STAGE-JUDGED: proof it ran). */
+    private var stageJudged = 0
 
     /** Tiles of npcs a client showed (form with models + an op) while the quest was at each value. */
     private val visibleDuring = HashMap<Int, MutableSet<CoordGrid>>()
@@ -1748,8 +1753,10 @@ class PlaythroughRunner(
             // A regenerating varp (spec energy: SpecialEnergyScript's +100 timer, restarted on
             // login) may rise across the relog's tick; only a drop is a loss (world 12-09, ASoH).
             if (now > value && varpName(varp) in REGEN_VARPS) continue
-            if (now > value && varpName(varp) in CLOCK_VARPS) continue
-            if (varpName(varp) in DERIVED_VARPS) continue
+            // Strict only (its real login/tick scripts run): clocks tick, and login recounts the quest
+            // points a test injected (setQuestPoints). Plain runs keep checking both.
+            if (strict && now > value && varpName(varp) in CLOCK_VARPS) continue
+            if (strict && varpName(varp) in DERIVED_VARPS) continue
             if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
