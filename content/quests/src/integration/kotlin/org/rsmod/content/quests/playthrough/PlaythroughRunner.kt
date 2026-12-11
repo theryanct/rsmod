@@ -671,9 +671,11 @@ class PlaythroughRunner(
                         val d = maxOf(abs(c.x - x), abs(c.z - z))
                         // Quest Helper names its npc: one of the spawn's forms must be it (a pie
                         // merchant 7 tiles off must not stand in for Ruff's dog). Unnamed: on the point.
+                        // QH's gameval names differ from our syms (shadeshadow_level1 / shade_level1),
+                        // so a visible spawn on the point (<= 2) counts whatever its name.
+                        val named = v.second.any { n -> targets.any { t -> n == t || n.startsWith(t + "_") } }
                         c.level == level &&
-                            if (targets.isNotEmpty()) d <= STAGE_VIS_RADIUS && v.second.any { it in targets }
-                            else d <= STAGE_SPAWN_UNNAMED
+                            ((d <= STAGE_SPAWN_UNNAMED && v.third) || (d <= STAGE_VIS_RADIUS && named))
                     }
                     .minByOrNull { (c, _) -> maxOf(abs(c.x - x), abs(c.z - z)) }
             if (spawn != null) {
@@ -717,7 +719,7 @@ class PlaythroughRunner(
     }
 
     /** World spawns (toml) near the player whose form at each value's vars a client shows: tile -> "name(id)". */
-    private val spawnsVisibleDuring = HashMap<Int, MutableMap<CoordGrid, Pair<String, Set<String>>>>()
+    private val spawnsVisibleDuring = HashMap<Int, MutableMap<CoordGrid, Triple<String, Set<String>, Boolean>>>()
 
     /** Before each step: every npc near the player that the client shows now, for [stageVisibility]. */
     private fun recordVisible() {
@@ -734,12 +736,14 @@ class PlaythroughRunner(
         for ((type, coords) in worldSpawnTypes) {
             if (coords.level != c.level || abs(coords.x - c.x) > STAGE_VIS_NEAR || abs(coords.z - c.z) > STAGE_VIS_NEAR) continue
             val shown = deps.npcInteractions.multiNpc(type, player.vars) ?: type
-            if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) {
+            // Models are enough for a spawn Quest Helper names (a spell target has no click op, e.g.
+            // Enakhra's fountain); an unnamed stand-in also needs an op ([Triple.third]).
+            if (shown.models.any { it !in PLACEHOLDER_MODELS }) {
                 val names =
                     (listOf(type, shown, scope.npcTypes.types[type.multiNpcDefault]) + type.multiNpc.map { scope.npcTypes.types[it.toInt() and 0xFFFF] })
                         .filterNotNull()
                         .mapNotNull { it.internalName?.lowercase() }.toSet()
-                spawns.putIfAbsent(coords, "${type.internalName ?: type.id}(${type.id})" to names)
+                spawns.putIfAbsent(coords, Triple("${type.internalName ?: type.id}(${type.id})", names, shown.op.any { it != null }))
             }
         }
     }
