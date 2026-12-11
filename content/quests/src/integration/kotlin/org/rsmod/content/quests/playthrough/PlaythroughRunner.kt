@@ -736,7 +736,8 @@ class PlaythroughRunner(
             val shown = deps.npcInteractions.multiNpc(type, player.vars) ?: type
             if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) {
                 val names =
-                    (listOf(type, shown) + type.multiNpc.mapNotNull { scope.npcTypes.types[it.toInt() and 0xFFFF] })
+                    (listOf(type, shown, scope.npcTypes.types[type.multiNpcDefault]) + type.multiNpc.map { scope.npcTypes.types[it.toInt() and 0xFFFF] })
+                        .filterNotNull()
                         .mapNotNull { it.internalName?.lowercase() }.toSet()
                 spawns.putIfAbsent(coords, "${type.internalName ?: type.id}(${type.id})" to names)
             }
