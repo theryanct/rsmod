@@ -110,7 +110,10 @@ def main(argv):
                     detail = f"Integration on {sha[:9]}: {it and it['conclusion'] or 'no run'}"
                 else:
                     counts = it_xml(sha, it["databaseId"], tmp)
-                    bad = [c for c in f["tests"] if counts.get(c, (0, 0))[0] < 1 or counts[c][1] > 0]
+                    # A selected helper class (a test file's non-test class, e.g. CompletionVarsDeps) has
+                    # no testcases of its own; every *Test class must have run.
+                    bad = [c for c in f["tests"] if (c.endswith("Test") and counts.get(c, (0, 0))[0] < 1)
+                           or counts.get(c, (0, 0))[1] > 0]
                     lines = [f"{c}: tests={counts.get(c, (0, 0))[0]} failures={counts.get(c, (0, 0))[1]}" for c in f["tests"]]
                     status = "pass" if not bad else "fail"
                     detail = f"{len(f['tests'])} class(es)" + (f"; not run/red: {bad}" if bad else "")
