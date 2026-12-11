@@ -23,7 +23,7 @@ Barbarian Training	7	2500,3510,0
 Barbarian Training	8	2500,3510,0
 Barbarian Training	9	2500,3510,0
 Between a Rock...	10	2854,10142,0
-Between a Rock...	90	2375,4953,0	QH-MISMATCH: the avatar is spawned by the quest when the player reaches it in the mine (RockMine.kt npcRepo.add), not standing before | QH: Kill the avatar (betweenarock 90 NpcStep dwarf_rock_avatar_* at 2375,4953)
+Between a Rock...	90	2375,4953,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/betweenarock/RockMine.kt:241 the avatar spawns when the player reaches it in the mine
 Big Chompy Bird Hunting	20	2602,2967,0
 Big Chompy Bird Hunting	45	2635,2966,0
 Biohazard	7	2549,3325,1
@@ -35,17 +35,17 @@ Cold War	90	2647,10384,0	QH-MISMATCH: at 90 our KGP agent is the one at the base
 Contact!	40	2258,4317,0
 Cook's Assistant	0	3212,3246,0
 Cook's Assistant	1	3212,3246,0
-Crab Quest	47	3037,2646,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3038,2644,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3040,2647,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3041,2637,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3041,2649,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3042,2639,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3045,2653,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3047,2655,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3049,2657,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3049,2658,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
-Crab Quest	47	3053,2656,0	QH-MISMATCH: the bandmate crabs hide in trees/palms and are spawned by the quest when the player investigates one (CrabQuest.kt spawnBandmate), not standing before | QH: Talk to the crab to recruit a bandmember.
+Crab Quest	47	3037,2646,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3038,2644,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3040,2647,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3041,2637,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3041,2649,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3042,2639,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3045,2653,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3047,2655,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3049,2657,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3049,2658,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3053,2656,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
 Death to the Dorgeshuun	0	3319,9615,0
 Elemental Workshop II	5	1954,5147,2
 Enakhra's Lament	30	3091,9324,1
@@ -76,7 +76,7 @@ My Arm's Big Adventure	70	2855,10053,1
 Nature Spirit	60	3441,9738,0
 Olaf's Quest	20	2670,3670,0
 Olaf's Quest	60	2727,10141,0
-One Small Favour	145	2617,9837,0	QH-MISMATCH: the Slagilith is spawned by the quest next to the player when they disturb it (OsfWorld.kt npcRepo.add) | QH: Kill the Slagilith.
+One Small Favour	145	2617,9837,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/onesmallfavour/OsfWorld.kt:208 the Slagilith spawns next to the player when they disturb it
 Pirate's Treasure	3	2999,3383,0
 Priest in Peril	6	3418,3489,2
 Ratcatchers	35	2563,3320,0
@@ -89,8 +89,8 @@ Shades of Mort'ton	30	3488,3287,0
 Shades of Mort'ton	35	3488,3287,0
 Sheep Herder	2	2609,3347,0
 Shield of Arrav	1	3208,3392,0
-Shilo Village	12	2892,9488,0	QH-MISMATCH: Nazastarool's forms are spawned by the quest when the player triggers the tomb (ShiloDungeons.kt Npc(npcTypes[type], room)) | QH: Defeat Nazastarool's 3 forms.
-Tale of the Righteous	1	1580,10199,0	QH-MISMATCH: the Strange Device is spawned by the quest on entering the prison puzzle (TotrPrison.kt npcRepo.add(device)) | QH: Attack the Strange Device with ranged from the south side.
+Shilo Village	12	2892,9488,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloDungeons.kt:701 Nazastarool's form spawns when the player triggers the tomb
+Tale of the Righteous	1	1580,10199,0	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/taleoftherighteous/TotrPrison.kt:284 the Strange Device spawns on entering the prison puzzle
 Temple of Ikov	60	2655,9876,0
 The Birds and the Wasps	25	3316,3363,0
 The Birds and the Wasps	35	3324,3361,0
