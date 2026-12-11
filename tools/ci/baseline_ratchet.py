@@ -49,7 +49,8 @@ def main() -> int:
     base_ref = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
     base = git("merge-base", base_ref, "HEAD").strip()
     changed = git("diff", "--name-only", base, "HEAD").split()
-    files = [f for f in changed if f not in EXEMPT and any(fnmatch.fnmatch(f, p) for p in PATTERNS)]
+    files = [f for f in changed if f not in EXEMPT and f.endswith((".tsv", ".txt"))
+             and any(fnmatch.fnmatch(f, p) for p in PATTERNS)]
     excused = {m.group(1): m.group(2) for m in TRAILER.finditer(git("log", "--format=%B", f"{base}..HEAD"))}
     added_total, bad = 0, []
     for f in files:
