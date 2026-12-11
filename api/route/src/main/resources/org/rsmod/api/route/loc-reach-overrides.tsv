@@ -1,0 +1,7 @@
+# Per-loc reach overrides (manager-approved 2026-12-10): a loc usable from tiles the engine's reach
+# strategy refuses, because OSRS's map has the player use it across geometry we reproduce exactly
+# (BKF's grill: a wall decoration behind a sealed strip). Narrow on purpose: only these locs at these
+# coords, only from these tiles. Every row cites its Wiki/QH source; tools/ci/reach_overrides_lint.py
+# fails on a loc not in the cache at those coords, an id that isn't that name, or a tile > 3 away.
+# loc	id	x,z,level	tiles (x,z,level;...)	source
+witchgrill	2342	3026,3507,0	3024,3506,0;3024,3507,0;3024,3508,0	QH blackknightfortress listenAtGrill 3026,3507,0 "Listen at the grill." after climbDownLadder6 (dk_laddertop 3021,3510,1) into the ladder room x3021-3024 (tools/quest-check/qh_steps.tsv)

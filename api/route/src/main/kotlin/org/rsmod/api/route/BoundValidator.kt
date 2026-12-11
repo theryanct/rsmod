@@ -30,6 +30,7 @@ public class BoundValidator @Inject constructor(private val flags: CollisionFlag
 
     public fun touches(source: PathingEntityAvatar, target: BoundLocInfo): Boolean {
         assertLevels(source.coords, target.coords)
+        if (LocReachOverrides.allows(target.id, target.coords, source.coords)) return true
         return ReachStrategy.reached(
             flags = flags,
             level = source.coords.level,

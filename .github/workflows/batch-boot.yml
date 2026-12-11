@@ -189,6 +189,10 @@ jobs:
 
       # Per-player in-memory quest state (lost on a relog / restart) needs a `// transient:` or
       # `// persisted via` note, or an allowlist row (world).
+      # Per-loc reach overrides (api/route loc-reach-overrides.tsv): cache name/id/coords, tiles <= 3, a source.
+      - name: Loc reach overrides lint
+        run: python3 -I tools/ci/reach_overrides_lint.py .data/cache/vanilla
+
       - name: Transient quest state check
         run: |
           if [ -f tools/quest-check/transient_state.py ]; then
