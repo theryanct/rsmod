@@ -1,0 +1,37 @@
+# Feature map (trust pyramid, 2026-12-10). verify.py maps a diff to rows and records, per row, a
+# machine pass signal plus an evidence file, keyed to the commit (~/.claude/checks/theryanct_rsmod/).
+#
+# Hand-written rows cover the always-on layers. Content rows are GENERATED from the repo, not written
+# here: every quest package (quest:<pkg>), content module (module:<path>) and diary/boss spec is a row
+# whose tests are the ones tools/ci/affected_tests.py selects for it. Only overrides live below.
+#
+# check kinds:
+#   ci-run      a CI workflow on this sha succeeded; evidence = the gate lines grepped from its log
+#   junit       named test classes ran (>= 1 testcase each) and passed in the sha's Integration XML;
+#               evidence = their testcase counts + textshot files (playthroughs)
+#   static      a tool's summary line in the Batch boot log (counts, not exit 0)
+
+[feature.static-gates]
+paths = ["**"]
+check = "ci-run"
+workflow = "batch-boot.yml"
+# Each line must appear (a gate that printed nothing did not run).
+signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET "]
+
+[feature.boot]
+paths = ["**"]
+check = "ci-run"
+workflow = "batch-boot.yml"
+signals = ["BOOT OK after "]
+
+[feature.integration]
+paths = ["**"]
+check = "ci-run"
+workflow = "nightly-ci.yml"
+signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
+
+# Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).
+[feature.quest-spawns]
+paths = ["content/quests/src/main/resources/org/rsmod/content/quests/*.toml"]
+check = "junit"
+tests = ["NpcReachSweepTest", "NpcSpawnStackSweepTest"]

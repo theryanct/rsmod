@@ -4,8 +4,16 @@ on:
   schedule:
     # Schedule the workflow to run every day at 2:00 AM UTC
     - cron: '0 2 * * *'
-  # Dispatched on every integ/batchNN (the merge gate: main's squash has the same tree) and by hand.
+  # Every integ/batchNN push (trust pyramid #8, 2026-12-10): a push-triggered run is a check on the
+  # PR's head sha, so `gh pr checks` (and the merge gate) see Integration. A hand dispatch is not.
+  # Don't also dispatch it by hand on integ (a second run of the same sha).
   # No main-push run (2026-12-06, CI speed): it re-tested the tree the batch run had just gated.
+  push:
+    branches:
+      - 'integ/**'
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   workflow_dispatch:
   # batch-boot's `full` job on a worker branch that changes core code.
   workflow_call:
