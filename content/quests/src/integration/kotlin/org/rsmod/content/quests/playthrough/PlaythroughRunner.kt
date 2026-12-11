@@ -172,6 +172,15 @@ private const val PRAY_TICKS = 3
 /** Varps that regenerate on a timer: a relog may see them rise (never fall). */
 private val REGEN_VARPS = setOf("sa_energy")
 
+/**
+ * Clocks the login/tick scripts advance (the strict runner loads them): a relog's tick may see them
+ * rise. Before 2026-12-10 they failed 108 of 117 strict runs at their first relog (trust pyramid #4).
+ */
+private val CLOCK_VARPS = setOf("map_clock", "playtime", "date_vars")
+
+/** Recomputed on login from the quest states the relog check already compares (quest points). */
+private val DERIVED_VARPS = setOf("qp", "qp_total")
+
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
@@ -1739,6 +1748,8 @@ class PlaythroughRunner(
             // A regenerating varp (spec energy: SpecialEnergyScript's +100 timer, restarted on
             // login) may rise across the relog's tick; only a drop is a loss (world 12-09, ASoH).
             if (now > value && varpName(varp) in REGEN_VARPS) continue
+            if (now > value && varpName(varp) in CLOCK_VARPS) continue
+            if (varpName(varp) in DERIVED_VARPS) continue
             if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
