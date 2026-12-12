@@ -49,6 +49,7 @@ jobs:
       - name: Scope
         id: scope
         run: |
+          echo "rail proof: scope fails on purpose (throwaway branch)"; exit 1
           if [ "$GITHUB_REF" = refs/heads/main ] || [ "${GITHUB_REF#refs/heads/integ/}" != "$GITHUB_REF" ]; then
             echo "SCOPE code=true (main/integ)"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
