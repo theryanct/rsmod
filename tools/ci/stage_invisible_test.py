@@ -177,6 +177,46 @@ def case_note_stripped():
 
 CASES += [("fail: a note stripped from a kept row needs ratchet-guard (rail)", case_note_stripped)]
 
+SPEC = {"content/quests/specs/roving_elves.toml": 'name = "Roving Elves"\n',
+        "content/quests/src/main/kotlin/org/rsmod/content/quests/rovingelves/RovingElves.kt":
+            'class RovingElves {\n    const val SPEC = "roving_elves"\n}\n'}
+
+
+def spec_note(r):
+    st = si.stamp_of(r, "Roving Elves", NEAR)[0]
+    return {("Roving Elves", "3", "1,1,0"): (NEAR, f"QH-MISMATCH off qh/ColdWar.java:2 files={st}")}
+
+
+def case_spec_resolves():
+    r = mkrepo(SPEC)
+    paths, err = si.quest_files(r, "Roving Elves")
+    return err is None and "content/quests/specs/roving_elves.toml" in paths and why(r, spec_note(r)) is None
+
+
+def case_spec_edit_expires():
+    r = mkrepo(SPEC)
+    base = spec_note(r)
+    put(r, "content/quests/specs/roving_elves.toml", 'name = "Roving Elves"\n# talk edited\n')
+    return starts(why(r, base), "expired")
+
+
+def case_spec_and_kotlin_ambiguous():
+    r = mkrepo(dict(SPEC, **{"content/quests/specs/cold_war.toml": 'name = "Cold War"\n'}))
+    return si.quest_files(r, "Cold War")[1] is not None
+
+
+def case_spec_two_refs_ambiguous():
+    r = mkrepo(dict(SPEC, **{"content/x/src/main/kotlin/Other.kt": 'const val SPEC = "roving_elves"\n'}))
+    return si.quest_files(r, "Roving Elves")[1] is not None
+
+
+CASES += [
+    ("pass: spec-driven quest resolves to its spec + the SPEC= Kotlin dir", case_spec_resolves),
+    ("fail: a spec edit expires the note", case_spec_edit_expires),
+    ("fail: a name in both a spec and Kotlin is ambiguous", case_spec_and_kotlin_ambiguous),
+    ("fail: two Kotlin files with the same SPEC= is ambiguous", case_spec_two_refs_ambiguous),
+]
+
 
 def main():
     bad = 0

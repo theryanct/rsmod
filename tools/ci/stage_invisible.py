@@ -80,24 +80,40 @@ def bad_citation(note, repo="."):
 
 def quest_files(repo, quest):
     """The quest's files: every file in the directory of the one Kotlin file that declares
-    `name = "<quest>"`, plus <Stem>PlaythroughTest.kt anywhere under content. -> (paths, error)"""
+    `name = "<quest>"`, plus <Stem>PlaythroughTest.kt anywhere under content. A spec-driven quest
+    declares its name in content/quests/specs/<spec>.toml instead: then that spec file plus the
+    directory of the one Kotlin file with `SPEC = "<spec>"`. Exactly one declaration. -> (paths, error)"""
     decl = re.compile(r'^\s*name\s*=\s*"' + re.escape(quest) + r'"\s*,?\s*$', re.M)
-    hits, tests = [], {}
+    hits, specs, kts, tests = [], [], [], {}
     for root in QUEST_SRC:
         for dp, dns, fns in os.walk(os.path.join(repo, root)):
             dns[:] = [d for d in dns if d not in ("build", ".gradle")]
             for fn in fns:
+                p = os.path.join(dp, fn)
+                unix = p.replace(os.sep, "/")
+                if fn.endswith(".toml") and "/quests/specs/" in unix:
+                    if decl.search(open(p, encoding="utf-8", errors="replace").read()):
+                        specs.append(p)
                 if not fn.endswith(".kt"):
                     continue
-                p = os.path.join(dp, fn)
                 if fn.endswith("PlaythroughTest.kt"):
                     tests[fn] = p
-                elif "/src/main/" in p.replace(os.sep, "/") and decl.search(open(p, encoding="utf-8", errors="replace").read()):
-                    hits.append(p)
-    if len(hits) != 1:
-        return None, f"quest {quest!r} is declared in {len(hits)} files (need exactly 1)"
+                elif "/src/main/" in unix:
+                    text = open(p, encoding="utf-8", errors="replace").read()
+                    kts.append((p, text))
+                    if decl.search(text):
+                        hits.append(p)
+    extra = []
+    if not hits and len(specs) == 1:
+        spec = os.path.basename(specs[0])[:-5]
+        ref = re.compile(r'\bSPEC\s*=\s*"' + re.escape(spec) + r'"')
+        hits = [p for p, text in kts if ref.search(text)]
+        extra = specs
+    if len(hits) + len(specs) - len(extra) != 1 or len(hits) != 1:
+        return None, (f"quest {quest!r} is declared in {len(hits)} Kotlin file(s) and {len(specs)} spec(s) "
+                      "(need exactly 1)")
     d = os.path.dirname(hits[0])
-    paths = sorted(os.path.join(d, f) for f in os.listdir(d) if os.path.isfile(os.path.join(d, f)))
+    paths = sorted(os.path.join(d, f) for f in os.listdir(d) if os.path.isfile(os.path.join(d, f))) + extra
     stem = os.path.basename(hits[0])[:-3]
     if f"{stem}PlaythroughTest.kt" in tests:
         paths.append(tests[f"{stem}PlaythroughTest.kt"])
