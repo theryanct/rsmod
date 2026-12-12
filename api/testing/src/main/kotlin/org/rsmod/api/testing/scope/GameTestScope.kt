@@ -1197,13 +1197,33 @@ constructor(
             return Source.PIN
         }
 
+        private companion object {
+            /**
+             * Engine processors whose rolls are not the step's: the world tick processes, and the npc
+             * hunt / wander and player id-shuffle processes, and the npc idle step (they roll the shared random
+             * in preTick every tick, so a pin pending across ticks was eaten by a wandering npc).
+             */
+            val TICKER_CLASSES =
+                setOf(
+                    "WorldMainTickProcess",
+                    "WorldPostTickProcess",
+                    "NpcHuntProcessor",
+                    "NpcPlayerHuntProcessor",
+                    "NpcWanderModeProcessor",
+                    "PlayerIdShuffleProcess",
+                )
+        }
+
         private fun isWorldTicker(): Boolean =
             StackWalker.getInstance().walk { frames ->
                 var tick = false
                 var phased = false
                 for (frame in frames) {
                     val cls = frame.className
-                    if (cls.endsWith(".WorldMainTickProcess") || cls.endsWith(".WorldPostTickProcess")) return@walk true
+                    val simple = cls.substringAfterLast('.').substringBefore('$')
+                    if (simple in TICKER_CLASSES) return@walk true
+                    // Only the idle step (the processor also runs npc attack scripts, whose rolls are pinned).
+                    if (simple == "NpcInteractionProcessor" && frame.methodName.startsWith("stepAwayFromTarget")) return@walk true
                     if (cls.endsWith(".GameCycle")) {
                         when (frame.methodName) {
                             "tick" -> tick = true
