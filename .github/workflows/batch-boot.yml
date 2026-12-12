@@ -297,6 +297,10 @@ jobs:
       - name: Verify mode fixtures
         run: python3 -I tools/ci/verify_modes_test.py
 
+      # The shared merge/deploy gate (tools/ci/gate_eval.py, v8 R2a).
+      - name: Gate eval fixtures
+        run: python3 -I tools/ci/gate_eval_test.py
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'
