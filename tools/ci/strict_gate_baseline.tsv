@@ -146,7 +146,7 @@ TrollStronghold	troll stronghold close at dunstan then talk again	FAIL	3	38	NO_R
 Ui	recruitment drive playthrough	FAIL	0	36	CRASH	-
 UndergroundPass	underground pass close at each hand-in	FAIL	4	168	NO_ROUTE	Talk-to caveguide1
 VampyreSlayer	vampyre slayer playthrough	FAIL	13	18	OTHER	Open vampcoffin
-Wanted	wanted playthrough	FAIL	51	120	NO_ROUTE	stand at CoordGrid(0_54_54_39_20)
+Wanted	wanted playthrough	FAIL	83	120	RELOG_LOSS	relog
 Watchtower	watchtower playthrough	FAIL	148	220	NO_ROUTE	Climb-up towerladder
 WaterfallQuest	waterfall quest playthrough	FAIL	4	52	NO_ROUTE	Talk-to hudon_waterfall_quest
 WhatLiesBelow	what lies below full playthrough	PASS	110	110	-	-
