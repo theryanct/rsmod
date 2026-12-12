@@ -36,7 +36,7 @@ import tomllib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import baseline_ratchet  # noqa: E402  (one list of shrink-only files: its PATTERNS and EXEMPT)
 
-SHIP_KEYS = ("ratchet-guard", "ci-rail", "no-test")
+SHIP_KEYS = ("ratchet-guard", "ci-rail", "no-test", "no-scenario")
 ESC_RX = re.compile(r"\bESC-\d+\b", re.I)
 GATE_DIRS = ("tools/ci/", "tools/quest-check/", "tools/lint/")
 CODE_EXT = (".py", ".sh")
@@ -402,3 +402,65 @@ def diff_requires(messages, paths, ship):
         return True, f"{', '.join(ids)}: no test; SHIP no-test: {ship['no-test']}"
     return False, (f"{', '.join(ids)} cited but the diff includes no integration test or tool fixture; "
                    "add one or have the SHIP file say `no-test: <reason>`")
+
+
+# ---- scenario-test (v8 V3) ----------------------------------------------------------------------
+
+def scenario_module(path):
+    """The non-quest content module an ADDED path creates or extends, else None.
+    content/<...>/src/main/**/*.kt -> the path before /src/; content/<...>/build.gradle.kts (a new
+    module) -> its dirname. content/quests/** is graded by the quest loop, not V3."""
+    if not path.startswith("content/") or path.startswith("content/quests/"):
+        return None
+    if posixpath.basename(path) == "build.gradle.kts":
+        d = posixpath.dirname(path)
+        return d if d != "content" else None
+    i = path.find("/src/main/")
+    if i > 0 and path.endswith(".kt"):
+        return path[:i]
+    return None
+
+
+def scenario_tests(module, changed):
+    """Kotlin files under <module>/src/integration/kotlin/ the diff adds or changes (no resources)."""
+    root = module + "/src/integration/kotlin/"
+    return sorted(p for p in changed if p.startswith(root) and p.endswith(".kt"))
+
+
+def scenario_test(added, changed, ship):
+    """added: --no-renames --diff-filter=A paths (a file renamed into src/main counts as added);
+    changed: --no-renames --diff-filter=d paths. -> (ok, detail, {module: [test classes]}).
+
+    A non-quest content module that gains a source file (or is new) must gain or change a test
+    class in its own integration source set, unless the SHIP file says `no-scenario: <reason>`.
+    Known gap (v8 wording, "adds"): a feature written into an EXISTING file does not trigger it.
+    The classes returned must then have run (scenario_junit)."""
+    mods = sorted({m for m in (scenario_module(p) for p in added) if m})
+    if not mods:
+        return True, "no non-quest content source file or module added", {}
+    classes, missing = {}, []
+    for m in mods:
+        tests = scenario_tests(m, changed)
+        if tests:
+            classes[m] = [posixpath.basename(t)[:-3] for t in tests]
+        else:
+            missing.append(m)
+    if missing and "no-scenario" not in ship:
+        return False, (f"no integration test added or changed for {missing} (add one under "
+                       "<module>/src/integration/kotlin/, or the SHIP file says `no-scenario: <reason>`)"), classes
+    why = f"; SHIP no-scenario: {ship['no-scenario']} for {missing}" if missing else ""
+    return True, f"tests {classes}{why}", classes
+
+
+def scenario_junit(classes, counts):
+    """classes: {module: [class]}; counts: {class: (tests, failures+errors)} from the gated run's
+    JUnit XML. Every *Test class must have >= 1 testcase and none red, and each module needs at
+    least one class that ran (an empty class, or a module with no integration task, fails)."""
+    get = lambda c: counts.get(c, (0, 0))  # noqa: E731
+    bad = []
+    for m, cs in sorted(classes.items()):
+        bad += [c for c in cs if (c.endswith("Test") and get(c)[0] < 1) or get(c)[1] > 0]
+        if not any(get(c)[0] >= 1 for c in cs):
+            bad.append(f"{m}: no class ran")
+    lines = [f"{c}: tests={get(c)[0]} failures={get(c)[1]}" for cs in classes.values() for c in cs]
+    return (not bad), lines, ("scenario classes ran" if not bad else f"not run/red: {bad}")

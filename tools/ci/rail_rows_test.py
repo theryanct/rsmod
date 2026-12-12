@@ -95,6 +95,23 @@ RATCHET_BASE = ('EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journ
 FEATURES_TEXT = "[feature.boot]\npaths = []\n\n[gates]\n\"a.py\" = [\"a_test.py\"]\n\n[fixtures]\n\"a_test.py\" = \"A \"\n"
 GROWN = FEATURES_TEXT.replace('[gates]\n', '[gates]\n"b.py" = ["b_test.py"]\n')
 
+FM = "content/skills/fishing"
+FK = FM + "/src/main/kotlin/org/rsmod/content/skills/fishing/Harpoon.kt"
+FT = FM + "/src/integration/kotlin/org/rsmod/content/skills/fishing/FishingScenarioTest.kt"
+FR = FM + "/src/integration/resources/scenario.toml"
+OT = "content/skills/mining/src/integration/kotlin/MiningTest.kt"
+FREN = FM + "/src/main/kotlin/Moved.kt"
+FM2 = "content/skills/fletching2"
+FB = FM2 + "/build.gradle.kts"
+FK2 = FM2 + "/src/main/kotlin/Fletch.kt"
+FT2 = FM2 + "/src/integration/kotlin/NewScenarioTest.kt"
+SHIP_NS = rr.parse_ship("no-scenario: data-only table move, behaviour covered by FishingTest")
+def sc(added, changed, ship=NONE):
+    return rr.scenario_test(added, changed, ship)
+
+
+sj = rr.scenario_junit
+
 CASES = [
     # parse_ship
     ("ship: keys at line start with a reason", rr.parse_ship("ci-rail: x\nno-test: y"), {"ci-rail": "x", "no-test": "y"}),
@@ -289,6 +306,28 @@ CASES = [
     ("fail: SHIP names another key", rr.diff_requires(["see ESC-3, ESC-12"], [KT], SHIP_CI)[0], False),
     ("fail: lower-case esc-41 still counts", rr.diff_requires(["fix esc-41"], [KT], NONE)[0], False),
     ("pass: not a ledger id (ESCAPE-1)", rr.diff_requires(["ESCAPE-1 key"], [KT], NONE)[0], True),
+    # scenario-test (v8 V3): a new non-quest content file or module brings an integration test that ran
+    ("scenario fail: new handler, no test", sc([FK], [FK])[0], False),
+    ("scenario fail: new module (root build.gradle.kts), no test", sc([FB], [FB])[0], False),
+    ("scenario: root build.gradle.kts maps to its dirname", rr.scenario_module(FB), "content/skills/fletching2"),
+    ("scenario fail: test added in ANOTHER module", sc([FK], [FK, OT])[0], False),
+    ("scenario fail: only an integration resource changed", sc([FK], [FK, FR])[0], False),
+    ("scenario fail: a file renamed into src/main (--no-renames lists it as added)", sc([FREN], [FREN])[0], False),
+    ("scenario pass: test class added", sc([FK], [FK, FT]), (True, sc([FK], [FK, FT])[1], {FM: ["FishingScenarioTest"]})),
+    ("scenario pass: existing test class changed", sc([FK], [FK, FT])[0], True),
+    ("scenario pass: new module with its test", sc([FB, FK2], [FB, FK2, FT2])[0], True),
+    ("scenario pass: quest-only diff", sc([KT], [KT])[0], True),
+    ("scenario pass: an existing file changed (known gap: 'adds' only)", sc([], [FK])[0], True),
+    ("scenario pass: no-scenario reason", sc([FK], [FK], SHIP_NS)[0], True),
+    ("scenario fail: empty no-scenario reason", sc([FK], [FK], rr.parse_ship("no-scenario:   "))[0], False),
+    ("scenario fail: SHIP names another key", sc([FK], [FK], SHIP_NT)[0], False),
+    ("scenario pass: content/build.gradle.kts is not a module", rr.scenario_module("content/build.gradle.kts"), None),
+    ("scenario junit pass: class ran green", sj({FM: ["FishingScenarioTest"]}, {"FishingScenarioTest": (4, 0)})[0], True),
+    ("scenario junit fail: empty class (0 testcases)", sj({FM: ["FishingScenarioTest"]}, {"FishingScenarioTest": (0, 0)})[0], False),
+    ("scenario junit fail: new module with no integration task (class absent)", sj({FM2: ["NewScenarioTest"]}, {})[0], False),
+    ("scenario junit fail: red class", sj({FM: ["FishingScenarioTest"]}, {"FishingScenarioTest": (4, 1)})[0], False),
+    ("scenario junit fail: module whose only class is a helper that never ran", sj({FM: ["Helpers"]}, {})[0], False),
+    ("scenario junit pass: helper beside a test that ran", sj({FM: ["Helpers", "FishingScenarioTest"]}, {"FishingScenarioTest": (2, 0)})[0], True),
 ]
 
 
