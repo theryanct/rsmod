@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Fixtures for quest_check.py (the static quest check) and questdefs.py (shared quest discovery).
+
+Each case builds a tiny repo in a temp dir and runs quest_check.py on it with that root, so the
+real .data/quest-check output is never touched. Prints one line per case and a final
+  QUEST-CHECK-FIXTURES cases=N ok=M
+Exit 1 if any case fails.
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import questdefs  # noqa: E402
+
+PY = sys.executable
+TMP = []
+PKG = "org/rsmod/content/quests"
+
+
+def kt(const="DEMO", typed=False, extra=""):
+    t = ": QuestDef " if typed else " "
+    return (f"package x\nobject Demo {{\n    val {const}{t}=\n        QuestDef(\n            name = \"Demo Quest\",\n"
+            f"            complete = 10,\n        )\n{extra}}}\n")
+
+
+SPEC_KT = ("package x\nobject Spec {\n    const val SPEC = \"demo_spec\"\n    val SPECQ: QuestDef =\n"
+           "        QuestSpecs.load(SPEC).let { spec ->\n            QuestDef(\n                name = spec.name,\n"
+           "                complete = spec.complete,\n            )\n        }\n}\n")
+VARIANT_DLG = "0\tsection\tStart\n1\toption\tDialogue 1\n1\toption\tAsk about the quest\n"
+PLACEHOLDER_DLG = "0\tsection\tStart\n1\tline\tWizard\tSay [Word 1] three times.\n"
+CLEAN_DLG = "0\tsection\tStart\n1\tline\tWizard\tHello there.\n"
+
+
+def repo(pkg="demo", code=None, dialogue=None, suppress="", baseline=None, files=None):
+    d = tempfile.mkdtemp(prefix="qc-fx-")
+    TMP.append(d)
+    w = lambda rel, text: (os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True),
+                           open(os.path.join(d, rel), "w", encoding="utf-8", newline="\n").write(text))
+    w(f"content/quests/src/main/kotlin/{PKG}/{pkg}/Demo.kt", kt() if code is None else code)
+    if dialogue is not None:
+        w(f"content/quests/src/main/resources/{PKG}/{pkg}/demo.dialogue", dialogue)
+    w("tools/quest-check/quest_owners.tsv", "Demo Quest\tworld\n")
+    w("tools/quest-check/quest_check_suppress.tsv", "# check\tsubject\tnote\n" + suppress)
+    if baseline is not None:
+        w("tools/quest-check/quest_check_67_baseline.tsv", "# check\tsubject\tquest\towner\n" + baseline)
+    for rel, text in (files or {}).items():
+        w(rel, text)
+    return d
+
+
+def run(d):
+    r = subprocess.run([PY, "-I", os.path.join(HERE, "quest_check.py"), d], capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def static_rows(d):
+    p = os.path.join(d, ".data", "quest-check", "static.tsv")
+    return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+
+
+# --- rule 6 / rule 7 must fail -------------------------------------------------------------
+
+def case_variant_fails():
+    rc, out = run(repo(dialogue=VARIANT_DLG))
+    return rc == 1 and "6-variants" in out and "demo.dialogue:2" in out
+
+
+def case_placeholder_fails():
+    rc, out = run(repo(dialogue=PLACEHOLDER_DLG))
+    return rc == 1 and "7-placeholder" in out and "demo.dialogue:[Word 1]" in out
+
+
+def case_suppressed_passes():
+    rc, out = run(repo(dialogue=VARIANT_DLG + PLACEHOLDER_DLG.replace("0\tsection\tStart\n", ""),
+                       suppress="6-variants\tdemo.dialogue:2\tresolved in code\n"
+                                "7-placeholder\tdemo.dialogue:[Word 1]\tsubstituted in code\n"))
+    return rc == 0, out
+
+
+def case_baseline_passes_new_fails():
+    """A grandfathered finding passes; a different token in the same file still fails."""
+    base = "7-placeholder\tdemo.dialogue:[Word 1]\tDemo Quest\tworld\n"
+    rc, _ = run(repo(dialogue=PLACEHOLDER_DLG, baseline=base))
+    rc2, out2 = run(repo(dialogue=PLACEHOLDER_DLG + "1\tline\tWizard\tThen [Word 2].\n", baseline=base))
+    return rc == 0 and rc2 == 1 and "[Word 2]" in out2 and "[Word 1]" not in out2.split("FAIL", 1)[-1]
+
+
+def case_stale_baseline_fails():
+    """A baseline row whose finding is gone must be removed (the list only shrinks)."""
+    rc, out = run(repo(dialogue=CLEAN_DLG, baseline="7-placeholder\tdemo.dialogue:[Gone]\tDemo Quest\tworld\n"))
+    return rc == 1 and "stale" in out
+
+
+def case_substituted_placeholder_passes():
+    rc, _ = run(repo(code=kt(extra='    val w = "[Word 1]"\n'), dialogue=PLACEHOLDER_DLG))
+    return rc == 0
+
+
+def case_all_variant_group_passes():
+    dlg = "0\tsection\tStart\n1\toption\tDialogue 1\n1\toption\tDialogue 2\n"
+    return run(repo(dialogue=dlg))[0] == 0
+
+
+def case_info_action_passes():
+    """Rule 5b (unknown action tag) stays report-only."""
+    d = repo(dialogue=CLEAN_DLG + "1\taction\tSomething odd happens\n")
+    rc, _ = run(d)
+    return rc == 0 and "5-action" in static_rows(d)
+
+
+def case_error_fails():
+    """Rule 4 (direct write of the complete value) is an ERROR and fails the run."""
+    code = kt(extra="    fun f() { setQuestState(Demo.DEMO, 10) }\n")
+    rc, out = run(repo(code=code, dialogue=CLEAN_DLG))
+    return rc == 1 and "4-end-state" in out
+
+
+def case_clean_passes():
+    rc, out = run(repo(dialogue=CLEAN_DLG))
+    return rc == 0 and "questcheck-static: 0 errors" in out and "quests=1" in out
+
+
+# --- coverage: every QuestDef form is checked ---------------------------------------------
+
+def case_typed_form_checked():
+    rc, out = run(repo(code=kt(typed=True), dialogue=PLACEHOLDER_DLG))
+    return rc == 1 and "7-placeholder" in out
+
+
+def case_spec_form_checked():
+    d = repo(code=SPEC_KT, dialogue=PLACEHOLDER_DLG,
+             files={"content/quests/specs/demo_spec.toml": '[quest]\nname = "Spec Quest"\ncomplete = 4\n'})
+    rc, out = run(d)
+    return rc == 1 and "7-placeholder" in out and "Spec Quest" in static_rows(d)
+
+
+def case_unread_questdef_fails():
+    """A QuestDef( call no declaration form accounts for fails closed instead of skipping a quest."""
+    code = "package x\nobject Odd {\n    fun make() = listOf(QuestDef(name = \"Odd\", complete = 1))\n}\n"
+    rc, out = run(repo(code=code, dialogue=PLACEHOLDER_DLG))
+    return rc == 1 and "cannot read" in out
+
+
+def case_helper_forms():
+    defs, unread = questdefs.quest_defs(kt(typed=True) + "\n" + kt(const="OTHER"), "/nonexistent")
+    spec_dir = tempfile.mkdtemp(prefix="qc-spec-")
+    TMP.append(spec_dir)
+    open(os.path.join(spec_dir, "demo_spec.toml"), "w").write('[quest]\nname = "Spec Quest"\ncomplete = 4\n')
+    sdefs, sunread = questdefs.quest_defs(SPEC_KT, spec_dir)
+    framework = "public class QuestDef(\n    public val name: String,\n)\n"
+    return ([x["const"] for x in defs] == ["DEMO", "OTHER"] and defs[0]["name"] == "Demo Quest"
+            and defs[0]["complete"] == "10" and not unread
+            and sdefs[0]["name"] == "Spec Quest" and sdefs[0]["complete"] == 4 and not sunread
+            and questdefs.quest_defs(framework, spec_dir) == ([], []))
+
+
+def case_real_repo_coverage():
+    """Anti-drift: quest_check reads every QuestDef in the real repo with none unread."""
+    root = os.path.abspath(os.path.join(HERE, "..", ".."))
+    src = os.path.join(root, "content", "quests", "src", "main", "kotlin")
+    n, unread = 0, []
+    for dp, _, fs in os.walk(src):
+        for f in fs:
+            if f.endswith(".kt"):
+                defs, un = questdefs.quest_defs(open(os.path.join(dp, f), encoding="utf-8").read(),
+                                                os.path.join(root, "content", "quests", "specs"))
+                n += len(defs)
+                unread += [(f, u) for u in un]
+    return n >= 155 and not unread, f"quests={n} unread={unread[:3]}"
+
+
+def case_quest_dod_names():
+    """quest_dod's journal column uses the same discovery: typed, spec-loaded and a listRow after a
+    nested call (the old regex stopped at the first inner `)` and missed it)."""
+    d = repo(code=kt(typed=True), files={
+        f"content/quests/src/main/kotlin/{PKG}/spec/Spec.kt": SPEC_KT,
+        "content/quests/specs/demo_spec.toml": '[quest]\nname = "Spec Quest"\ncomplete = 4\n',
+        f"content/quests/src/main/kotlin/{PKG}/rowed/Rowed.kt":
+            "object R {\n    val ROWED =\n        QuestDef(\n            name = \"Rowed\",\n            varbit = { f(\n"
+            "            ) },\n            listRow = \"quest_custom\",\n        )\n}\n",
+        f"content/quests/src/main/resources/{PKG}/framework/journals/quest_custom.journal": "x\n",
+        f"content/quests/src/main/resources/{PKG}/framework/journals/quest_specquest.journal": "x\n"})
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import quest_dod as q; import os; r = sys.argv[2]; "
+            "q.QUESTS_SRC = os.path.join(r, 'content/quests/src/main/kotlin/org/rsmod/content/quests'); "
+            "q.JOURNALS = os.path.join(r, 'content/quests/src/main/resources/org/rsmod/content/quests/framework/journals'); "
+            "q.SPECS = os.path.join(r, 'content/quests/specs'); n, h = q.quest_names(); "
+            "print(sorted(n.items()), sorted(h.items()))")
+    r = subprocess.run([PY, "-I", "-c", code, os.path.join(HERE, "..", "ci"), d], capture_output=True, text=True)
+    want = ("[('DEMO', 'Demo Quest'), ('ROWED', 'Rowed'), ('SPECQ', 'Spec Quest')] "
+            "[('Demo Quest', False), ('Rowed', True), ('Spec Quest', True)]")
+    return r.stdout.strip() == want, (r.stdout + r.stderr)[-300:]
+
+
+def sic(d, reasons):
+    rp = os.path.join(d, "reasons.txt")
+    open(rp, "w", encoding="utf-8").write(reasons)
+    r = subprocess.run([PY, "-I", os.path.join(HERE, "sic_residue.py"), "--root", d], capture_output=True,
+                       text=True, env={**os.environ, "SIC_REASONS": rp})
+    return r.returncode, r.stdout + r.stderr
+
+
+def case_sic_glued_reason_fails():
+    d = repo(dialogue="0\tsection\tStart\n1\tline\tWizard\tHello thereNo full stop\n")
+    rc, out = sic(d, "No full stop\n")
+    return rc == 1 and "hits=1" in out and "reasons=1" in out
+
+
+def case_sic_note_fails_clean_passes():
+    rc, out = sic(repo(dialogue="0\tsection\tStart\n1\tline\tWizard\tIt is [sic] fine.\n"), "Unrelated reason\n")
+    rc2, out2 = sic(repo(dialogue=CLEAN_DLG), "Unrelated reason\n")
+    return rc == 1 and "hits=1" in out and rc2 == 0 and "hits=0" in out2
+
+
+def case_sic_no_reasons_fails():
+    rc, out = sic(repo(dialogue=CLEAN_DLG), "# only a comment\n")
+    return rc == 1 and "reasons=0" in out
+
+
+def case_sic_snapshot_present():
+    from sic_residue import load_reasons
+    return len(load_reasons()) >= 50, f"snapshot reasons={len(load_reasons())}"
+
+
+WORLD_TOML = "content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/objs.toml"
+QUEST_TOML = f"content/quests/src/main/resources/{PKG}/objs.toml"
+
+
+def gs(d, *flags):
+    r = subprocess.run([PY, "-I", os.path.join(HERE, "ground_spawn_quest_items.py"), *flags, d],
+                       capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "RSMOD_DATA"})
+    return r.returncode, r.stdout + r.stderr
+
+
+def case_ground_dupe_fails():
+    spawn = "[[spawn]]\nobj = 'demo_key'\ncoords = '0_50_50_10_10'\n"
+    d = repo(files={WORLD_TOML: spawn, QUEST_TOML: spawn.replace("10_10", "11_10")})
+    rc, out = gs(d, "--no-cache")
+    return rc == 1 and "quest-dupe\tdemo_key" in out
+
+
+def case_ground_far_passes():
+    d = repo(files={WORLD_TOML: "[[spawn]]\nobj = 'demo_key'\ncoords = '0_50_50_10_10'\n",
+                    QUEST_TOML: "[[spawn]]\nobj = 'demo_key'\ncoords = '0_50_50_20_10'\n"})
+    rc, out = gs(d, "--no-cache")
+    return rc == 0 and "0 hits" in out and "rules=quest-dupe" in out
+
+
+def case_ground_no_cache_fails():
+    """Without the cache the quest-item / loc-twin rules cannot run: a red, not a warning."""
+    d = repo(files={WORLD_TOML: "[[spawn]]\nobj = 'demo_key'\ncoords = '0_50_50_10_10'\n"})
+    rc, out = gs(d)
+    return rc == 1 and "CACHE-MISSING" in out
+
+
+CASES = [
+    ("fail: rule 6 'Dialogue N' mixed with real options", case_variant_fails),
+    ("fail: rule 7 placeholder shown literally", case_placeholder_fails),
+    ("pass: rule 6/7 findings in the reasoned suppress list", case_suppressed_passes),
+    ("pass: grandfathered baseline row; fail: a new token beside it", case_baseline_passes_new_fails),
+    ("fail: a stale baseline row (the list only shrinks)", case_stale_baseline_fails),
+    ("pass: a placeholder the quest code substitutes", case_substituted_placeholder_passes),
+    ("pass: a group made only of 'Dialogue N' variants", case_all_variant_group_passes),
+    ("pass: rule 5b unknown action stays INFO", case_info_action_passes),
+    ("fail: an ERROR (rule 4 end-state write)", case_error_fails),
+    ("pass: a clean quest", case_clean_passes),
+    ("fail: typed `val X: QuestDef =` quests are checked", case_typed_form_checked),
+    ("fail: spec-loaded quests are checked, named from the spec", case_spec_form_checked),
+    ("fail: an unreadable QuestDef( call fails closed", case_unread_questdef_fails),
+    ("questdefs: plain, typed, spec forms; class declaration ignored", case_helper_forms),
+    ("anti-drift: every real QuestDef is read (>= 155, none unread)", case_real_repo_coverage),
+    ("quest_dod: typed, spec and nested-listRow quests named, journals found", case_quest_dod_names),
+    ("fail: sic_residue glued {{sic}} reason", case_sic_glued_reason_fails),
+    ("fail: sic_residue [sic] note; pass: clean text", case_sic_note_fails_clean_passes),
+    ("fail: sic_residue with no reasons snapshot", case_sic_no_reasons_fails),
+    ("sic_residue: committed reasons snapshot is present", case_sic_snapshot_present),
+    ("fail: ground spawn duplicated by a quest spawn within 2 tiles", case_ground_dupe_fails),
+    ("pass: ground spawn 10 tiles from the quest spawn", case_ground_far_passes),
+    ("fail: ground spawn check without a cache", case_ground_no_cache_fails),
+]
+
+
+def main():
+    ok = 0
+    try:
+        for name, fn in CASES:
+            try:
+                res = fn()
+                detail = ""
+                if isinstance(res, tuple):
+                    res, detail = res
+            except Exception as ex:  # a crash is a failed case, never a pass
+                res, detail = False, f"{type(ex).__name__}: {ex}"
+            ok += bool(res)
+            print(f"{'ok  ' if res else 'FAIL'} {name}" + (f"  [{str(detail)[:200]}]" if detail and not res else ""))
+    finally:
+        for d in TMP:
+            shutil.rmtree(d, ignore_errors=True)
+    print(f"QUEST-CHECK-FIXTURES cases={len(CASES)} ok={ok}")
+    return 0 if ok == len(CASES) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

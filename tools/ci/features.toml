@@ -26,7 +26,9 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
            "DEPLOY-CHECK-FIXTURES cases=", "STAGE-INVISIBLE-FIXTURES cases=", "STAGE-INVISIBLE-NOTES ",
            "LOCAL-CHECK-FIXTURES cases=", "LOCAL-CHECK steps=",
-           "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: "]
+           "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
+           "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
+           "ground-spawn-quest-items: "]
 
 [feature.boot]
 paths = ["**"]
@@ -66,7 +68,13 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
-"tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
+# G1: the quest static checks and their shared QuestDef discovery share one fixture file.
+"tools/quest-check/quest_check.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/quest-check/questdefs.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/ci/quest_dod.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/quest-check/sic_residue.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/quest-check/ground_spawn_quest_items.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/ci/boot-test.sh" =["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
 [fixtures]
@@ -80,6 +88,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/stage_invisible_test.py" = "STAGE-INVISIBLE-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
+"tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).
