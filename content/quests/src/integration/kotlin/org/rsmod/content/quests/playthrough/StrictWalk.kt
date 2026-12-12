@@ -71,6 +71,38 @@ internal class StrictGoal(
     }
 }
 
+/** The type [loc] shows [player]: its multiloc form for the player's vars, else its own type. */
+internal fun shownLocType(locTypes: LocTypeList, locInteractions: LocInteractions, player: Player, loc: BoundLocInfo): UnpackedLocType {
+    val base = locTypes[loc]
+    val shown = locInteractions.multiLoc(loc, base, player.vars) ?: return base
+    return locTypes.types[shown.id] ?: base
+}
+
+/**
+ * The op slot (1-based) on which [loc] offers a transport row's op ([matches]) for loc [locId], as
+ * [player] sees it: a row on a multiloc's child reads the form the loc shows for the player's varp /
+ * varbit state (that form must be the row's loc); a row on the multiloc itself (the parent id, as
+ * TransportFallback keys it) reads the parent's own ops. Null when it doesn't offer it.
+ */
+internal fun shownEdgeSlot(
+    locTypes: LocTypeList,
+    locInteractions: LocInteractions,
+    player: Player,
+    loc: BoundLocInfo,
+    locId: Int,
+    matches: (String) -> Boolean,
+): Int? {
+    val shown = shownLocType(locTypes, locInteractions, player, loc)
+    val type =
+        when {
+            shown.id == locId -> shown
+            loc.id == locId -> locTypes[loc]
+            else -> return null
+        }
+    val index = type.op.indexOfFirst { it != null && matches(it) }
+    return if (index >= 0) index + 1 else null
+}
+
 /**
  * Strict mode's walking (README "Strict mode"): the player walks like a client would.
  *
@@ -89,32 +121,6 @@ internal class StrictGoal(
  *   used and the walk re-planned, at most [MAX_TRANSPORTS] times.
  * - Every walk has a tick budget; stuck walks fail with "[NO_ROUTE] no route from X to Y".
  */
-/** The type [loc] shows [player]: its multiloc form for the player's vars, else its own type. */
-internal fun shownLocType(locTypes: LocTypeList, locInteractions: LocInteractions, player: Player, loc: BoundLocInfo): UnpackedLocType {
-    val base = locTypes[loc]
-    val shown = locInteractions.multiLoc(loc, base, player.vars) ?: return base
-    return locTypes.types[shown.id] ?: base
-}
-
-/**
- * The op slot (1-based) on which [loc] offers a transport row's op ([matches]) for loc [locId], as
- * [player] sees it: a multiloc's ops are the form it shows for the player's varp / varbit state,
- * not the base type's, and that shown form must be the row's loc. Null when it doesn't.
- */
-internal fun shownEdgeSlot(
-    locTypes: LocTypeList,
-    locInteractions: LocInteractions,
-    player: Player,
-    loc: BoundLocInfo,
-    locId: Int,
-    matches: (String) -> Boolean,
-): Int? {
-    val type = shownLocType(locTypes, locInteractions, player, loc)
-    if (type.id != locId) return null
-    val index = type.op.indexOfFirst { it != null && matches(it) }
-    return if (index >= 0) index + 1 else null
-}
-
 internal class StrictWalker(
     private val scope: GameTestScope,
     private val deps: PlaythroughDeps,
@@ -347,6 +353,12 @@ internal class StrictWalker(
                         useLoc(closed, openSlot, emptyList())
                         settle()
                         loc = edgeLoc(edge)
+                        val said = lastMessages()
+                        if (loc == null && said.any { m -> GATE_WORDS.any { m.contains(it, ignoreCase = true) } }) {
+                            deadEdges += edge
+                            log("WARN [TRANSPORT_GATED] ${edge.desc}: 'Open' refused: $said; planning around it")
+                            return Outcome.Moved
+                        }
                         if (loc == null) {
                             fail("[TRANSPORT_BROKEN] ${edge.desc}: 'Open' on ${scope.locTypes[closed].internalName} at ${closed.coords} did not show ${edge.locId} (messages: ${lastMessages()})")
                         }
