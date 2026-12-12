@@ -68,11 +68,13 @@ class StrictPinIsolationTest {
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                 pinRandom(13)
                 server("of(3) on a pinned 13") { _ ->
-                    val thrown = runCatching { TickerScript.random.of(3) }.exceptionOrNull()
+                    val thrown =
+                        runCatching { GameCycle().tick { PlayerMainProcess().roll(TickerScript.random, 3) } }
+                            .exceptionOrNull()
                     check(thrown is IllegalStateException) { "expected the range check to throw, got $thrown" }
                     val message = thrown.message.orEmpty()
                     check("13" in message && "0..2" in message) { "message should name the value and range: $message" }
-                    check("StrictPinIsolationTest" in message) { "message should name the caller: $message" }
+                    check("PlayerMainProcess" in message) { "message should name the caller: $message" }
                 }
             }
         )

@@ -15,5 +15,5 @@ class NpcWanderModeProcessor {
 }
 
 class PlayerMainProcess {
-    fun roll(random: GameRandom): Int = random.of(0, 200)
+    fun roll(random: GameRandom, bound: Int = 200): Int = random.of(bound)
 }
