@@ -213,11 +213,22 @@ def _exemption_sets(text):
                 seen.add(name)
                 out[name] = set(ast.literal_eval(node.value))
                 top.add(id(node))
+        top_targets = {id(n.targets[0]) for n in tree.body if id(n) in top}
         for node in ast.walk(tree):
-            if isinstance(node, ast.Assign) and id(node) not in top:
-                other += sum(1 for t in node.targets for n in ast.walk(t) if getattr(n, "id", None) in out)
-            elif isinstance(node, (ast.AugAssign, ast.AnnAssign)):
-                other += sum(1 for n in ast.walk(node.target) if getattr(n, "id", None) in out)
+            # Any binding of the name besides the top-level literal: nested/annotated/augmented
+            # assignment, for/with/except targets, walrus, del (Store/Del ctx all rebind it).
+            if isinstance(node, ast.Name) and node.id in out and not isinstance(node.ctx, ast.Load) \
+                    and id(node) not in top_targets:
+                other += 1
+            elif isinstance(node, ast.arg) and node.arg in out:
+                other += 1  # a parameter named EXEMPT shadows the list
+            elif isinstance(node, ast.alias) and (node.asname or node.name.split(".")[-1]) in out:
+                other += 1  # `from x import y as EXEMPT` / `import EXEMPT`
+            elif isinstance(node, ast.alias) and node.name.split(".")[-1] in out:
+                other += 1  # importing the list into another name
+            elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.NamedExpr)) \
+                    and isinstance(node.value, ast.Name) and node.value.id in out:
+                other += 1  # aliasing: X = EXEMPT; X.add(...) mutates the list through X
             elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
                     and getattr(node.func.value, "id", None) in out:
                 other += 1
@@ -304,7 +315,11 @@ def _delete_rule(p, d, gmap, fixtures):
         out.append(f"{p} deleted but still named by {d['invoked'][p][:4]}")
     if p in gmap:
         out.append(f"{p} deleted but still mapped in features.toml [gates]")
-    still_used = {f for g, fs in gmap.items() if g != p for f in fs}
+    # A fixture stays only if another live gate maps it: not the gate's own new (non-gate) path after a
+    # move out, and not a [gates] key that is no gate at the head.
+    own = {p, d["renames"].get(p)}
+    still_used = {f for g, fs in gmap.items() if g not in own
+                  and (d["head_gates"] is None or g in d["head_gates"]) for f in fs}
     for f in d["base_gmap"].get(p, []):
         if f in still_used:
             continue

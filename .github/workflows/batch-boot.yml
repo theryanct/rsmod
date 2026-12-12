@@ -309,6 +309,9 @@ jobs:
       - name: Rail rows fixtures
         run: python3 -I tools/ci/rail_rows_test.py
 
+      - name: Deploy check fixtures
+        run: python3 -I tools/ci/deploy_check_test.py
+
       - name: Op coverage fixtures (C1)
         run: python3 -I tools/quest-check/op_coverage_test.py
 
