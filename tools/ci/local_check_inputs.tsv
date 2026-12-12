@@ -1,0 +1,18 @@
+# Inputs per local-check step, for `local_check.py --changed` (laptop only; CI always runs every step).
+# step name<TAB>space-separated globs (fnmatch; `*` also crosses `/`). A step runs when a changed file
+# matches one of its globs. A step with no row always runs, so a row can only narrow what it names.
+# Changes to the workflow, local_check, tools/ci, tools/quest-check, tools/rail, symbols, cache types,
+# configs, api/ or engine/ run every step regardless (RUN_ALL in local_check.py).
+# Rows here are fixture steps whose tests build their own temp repos or in-memory data; their only
+# real-repo reads are under tools/ or .github/. Before adding a row, check the test reads no real
+# content (Quest check fixtures has no row: case_real_repo_coverage walks the real quest sources).
+Strict gate fixtures	tools/*
+Bundle check fixtures	tools/*
+Verify mode fixtures	tools/*
+Gate eval fixtures	tools/*
+Verify logic fixtures	tools/*
+Rail rows fixtures	tools/*
+Deploy check fixtures	tools/*
+Stage visibility fixtures	tools/*
+Op coverage fixtures (C1)	tools/*
+Local check fixtures	tools/*

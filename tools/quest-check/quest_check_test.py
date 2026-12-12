@@ -300,6 +300,48 @@ def case_ground_no_cache_fails():
     return rc == 1 and "CACHE-MISSING" in out
 
 
+def case_ground_bridges_parse():
+    """Speed rewrite (2026-12-12) of CacheData.bridges: a level-1 settings opcode with bit 2 marks a
+    bridge tile; u16 / u8 operands are skipped; truncated terrain keeps what was parsed, no raise."""
+    import ground_spawn_quest_items as gs
+
+    def tile(*ops):
+        return b"".join(op.to_bytes(2, "big") for op in ops)
+    tiles = []
+    for lv in range(4):
+        for x in range(64):
+            for z in range(64):
+                if lv == 0 and (x, z) == (0, 0):
+                    tiles.append(tile(10) + b"\x00\x07" + tile(1) + b"\x05")  # u16 skip, then op 1 + u8 ends
+                elif lv == 1 and (x, z) == (3, 5):
+                    tiles.append(tile(51, 0))  # (51-49)&2 -> bridge
+                elif lv == 1 and (x, z) == (4, 4):
+                    tiles.append(tile(50, 0))  # (50-49)&2 == 0 -> not a bridge
+                elif lv == 2 and (x, z) == (6, 6):
+                    tiles.append(tile(51, 0))  # bridge bit on level 2 does not count
+                else:
+                    tiles.append(tile(0))
+    full = b"".join(tiles)
+    cut = full[:len(b"".join(tiles[:4096 + 64 * 3 + 6]))]  # stops inside level 1, after (3,5)
+    return (gs.CacheData.bridges(None, full) == {(3, 5)}
+            and gs.CacheData.bridges(None, cut) == {(3, 5)}
+            and gs.CacheData.bridges(None, b"\x00") == set())
+
+
+def case_strip_code_blanks():
+    """transient_state.strip_code (shared with silent_progress_npcs; sped up 2026-12-12): comments and
+    string/char literals become spaces, newlines and length are kept, code (incl. a lone /) stays."""
+    from transient_state import strip_code as sc
+    src = ('val a = b / c // note {\n'
+           '/* block { \n } */ fun x() {\n'
+           'val s = "brace { \\" here" + \'{\' + """multi\n{ line"""\n'
+           'val t = "unterminated\n}\n')
+    # The pre-speed-up output (an unterminated string also blanks its newline: existing behaviour, kept).
+    want = ('val a = b / c          \n           \n      fun x() {\nval s =                   +     +         \n'
+            '         \nval t =               }\n')
+    return sc(src) == want and len(sc(src)) == len(src) and sc("") == "" and sc("/") == "/"
+
+
 def case_importer_exports():
     """transcript_diff.py imports quest_check: the names it uses must stay (a removed QUESTDEF
     crashed the Quest transcript diff step)."""
@@ -312,6 +354,8 @@ def case_importer_exports():
 
 
 CASES = [
+    ("ground spawn: bridge tiles parsed from terrain (level 1 bit 2, truncation safe)", case_ground_bridges_parse),
+    ("strip_code: comments and literals blanked, length and code kept", case_strip_code_blanks),
     ("fail: rule 6 'Dialogue N' mixed with real options", case_variant_fails),
     ("fail: rule 7 placeholder shown literally", case_placeholder_fails),
     ("pass: rule 6/7 findings in the reasoned suppress list", case_suppressed_passes),

@@ -28,6 +28,7 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "LOCAL-CHECK-FIXTURES cases=", "LOCAL-CHECK steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
+           "SPEC-TOOLS-FIXTURES cases=",
            "rules=quest-dupe,quest-item,loc-twin",
            "CACHE-PRUNE-FIXTURES cases=", "METRICS-CI-FIXTURES cases=", "METRICS-LOCAL-FIXTURES cases="]
 
@@ -69,12 +70,14 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
+"tools/quest-check/quest_speclint.py" = ["tools/quest-check/quest_spec_tools_test.py"]
 # G1: the quest static checks and their shared QuestDef discovery share one fixture file.
 "tools/quest-check/quest_check.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/questdefs.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/ci/quest_dod.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/sic_residue.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/ground_spawn_quest_items.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/quest-check/transient_state.py" = ["tools/quest-check/quest_check_test.py"]
 # M1 metrics: each script with its own fixtures (cache_prune's live in its --self-test).
 "tools/ci/cache_prune.py" = ["tools/ci/cache_prune.py"]
 "tools/ci/metrics_ci.py" = ["tools/ci/metrics_ci_test.py"]
@@ -93,6 +96,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/stage_invisible_test.py" = "STAGE-INVISIBLE-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
+"tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
 "tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="
 "tools/ci/cache_prune.py" = "CACHE-PRUNE-FIXTURES cases="
 "tools/ci/metrics_ci_test.py" = "METRICS-CI-FIXTURES cases="

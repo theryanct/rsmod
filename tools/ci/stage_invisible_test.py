@@ -298,7 +298,30 @@ CASES += [
     ("write guard (r299 #2): an allow row without a reason does not count", case_skip_row_needs_reason),
 ]
 
+def case_tree_walked_once_and_not_kept():
+    """Speed (2026-12-12): one quest_tree walk per note_errors call however many quests it stamps, and
+    no tree kept between calls (an edit after one call still expires the note in the next)."""
+    r = mkrepo()
+    put(r, "content/quests/src/main/kotlin/org/rsmod/content/quests/other/Other.kt",
+        'object Other {\n    val q = Quest(\n        name = "Other Quest",\n    )\n}\n')
+    note = "QH-MISMATCH point 12 tiles off qh/ColdWar.java:2"
+    base = dict(noted(r, note))
+    st = si.stamp_of(r, "Other Quest", NEAR, note)[0]
+    base[("Other Quest", "10", "1,1,0")] = (NEAR, note + f" files={st}")
+    calls, real = [], si.quest_tree
+    si.quest_tree = lambda repo: calls.append(repo) or real(repo)
+    try:
+        first = si.note_errors(base, r)
+        put(r, f"{QDIR}/ColdWarDialogue.kt", "// dialogue, edited\n")
+        second = si.note_errors(base, r)
+    finally:
+        si.quest_tree = real
+    return (first == [] and len(calls) == 2 and si._TREE is None
+            and len(second) == 1 and starts(second[0][1], "expired"))
+
+
 CASES += [
+    ("speed: one tree walk per note_errors call, none kept between calls", case_tree_walked_once_and_not_kept),
     ("pass: spec-driven quest resolves to its spec + the SPEC= Kotlin dir", case_spec_resolves),
     ("fail: a spec edit expires the note", case_spec_edit_expires),
     ("fail: a name in both a spec and Kotlin is ambiguous", case_spec_and_kotlin_ambiguous),

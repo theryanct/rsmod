@@ -203,24 +203,29 @@ class CacheData:
 
     def bridges(self, terrain):
         """Tiles whose level-1 settings flag a bridge (their locs render one level down)."""
+        # Byte-indexed (Buf.u16 per opcode was 13.8 M method calls, ~15 s a run); same reads in the same
+        # order, and a read past the end stops the parse exactly as Buf's struct/IndexError did.
         links = set()
-        b = self.w.Buf(terrain)
+        d, i = terrain, 0
         try:
             for lv in range(4):
                 for x in range(64):
                     for z in range(64):
                         while True:
-                            op = b.u16()
+                            op = (d[i] << 8) | d[i + 1]
+                            i += 2
                             if op == 0:
                                 break
                             if op == 1:
-                                b.u8()
+                                d[i]
+                                i += 1
                                 break
                             if op <= 49:
-                                b.u16()
+                                d[i + 1]
+                                i += 2
                             elif op <= 81 and lv == 1 and ((op - 49) & 2):
                                 links.add((x, z))
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001  (as before: any bad terrain only loses its bridges)
             pass
         return links
 

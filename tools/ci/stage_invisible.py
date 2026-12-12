@@ -89,13 +89,14 @@ def bad_citation(note, repo="."):
     return None
 
 
-def quest_files(repo, quest):
-    """The quest's files: every file in the directory of the one Kotlin file that declares
-    `name = "<quest>"`, plus <Stem>PlaythroughTest.kt anywhere under content. A spec-driven quest
-    declares its name in content/quests/specs/<spec>.toml instead: then that spec file plus the
-    directory of the one Kotlin file with `SPEC = "<spec>"`. Exactly one declaration. -> (paths, error)"""
-    decl = re.compile(r'^\s*name\s*=\s*"' + re.escape(quest) + r'"\s*,?\s*$', re.M)
-    hits, specs, kts, tests = [], [], [], {}
+# One walk of the quest sources per note_errors call (it stamps every noted quest; a walk per quest
+# cost ~1 s each on Windows). None outside note_errors: other callers always read the tree fresh.
+_TREE = None
+
+
+def quest_tree(repo):
+    """-> ([(spec toml, text)], [(main .kt, text)], {PlaythroughTest file name: path}) under QUEST_SRC."""
+    spec_texts, kts, tests = [], [], {}
     for root in QUEST_SRC:
         for dp, dns, fns in os.walk(os.path.join(repo, root)):
             dns[:] = [d for d in dns if d not in ("build", ".gradle")]
@@ -103,17 +104,30 @@ def quest_files(repo, quest):
                 p = os.path.join(dp, fn)
                 unix = p.replace(os.sep, "/")
                 if fn.endswith(".toml") and "/quests/specs/" in unix:
-                    if decl.search(open(p, encoding="utf-8", errors="replace").read()):
-                        specs.append(p)
+                    spec_texts.append((p, open(p, encoding="utf-8", errors="replace").read()))
                 if not fn.endswith(".kt"):
                     continue
                 if fn.endswith("PlaythroughTest.kt"):
                     tests[fn] = p
                 elif "/src/main/" in unix:
-                    text = open(p, encoding="utf-8", errors="replace").read()
-                    kts.append((p, text))
-                    if decl.search(text):
-                        hits.append(p)
+                    kts.append((p, open(p, encoding="utf-8", errors="replace").read()))
+    return spec_texts, kts, tests
+
+
+def quest_files(repo, quest):
+    """The quest's files: every file in the directory of the one Kotlin file that declares
+    `name = "<quest>"`, plus <Stem>PlaythroughTest.kt anywhere under content. A spec-driven quest
+    declares its name in content/quests/specs/<spec>.toml instead: then that spec file plus the
+    directory of the one Kotlin file with `SPEC = "<spec>"`. Exactly one declaration. -> (paths, error)"""
+    decl = re.compile(r'^\s*name\s*=\s*"' + re.escape(quest) + r'"\s*,?\s*$', re.M)
+    if _TREE is None:
+        spec_texts, kts, tests = quest_tree(repo)
+    else:
+        if repo not in _TREE:
+            _TREE[repo] = quest_tree(repo)
+        spec_texts, kts, tests = _TREE[repo]
+    specs = [p for p, text in spec_texts if decl.search(text)]
+    hits = [p for p, text in kts if decl.search(text)]
     extra = []
     if not hits and len(specs) == 1:
         spec = os.path.basename(specs[0])[:-5]
@@ -171,6 +185,15 @@ def stamp_of(repo, quest, nearest, note=""):
 
 def note_errors(base, repo=".", stamper=stamp_of):
     """-> [(key, why)] for every noted row whose note is uncited, unstamped or expired."""
+    global _TREE
+    _TREE = {}
+    try:
+        return _note_errors(base, repo, stamper)
+    finally:
+        _TREE = None
+
+
+def _note_errors(base, repo, stamper):
     out, cache = [], {}
     for k, (near, note) in sorted(base.items()):
         if not note:
