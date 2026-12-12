@@ -2,7 +2,6 @@ package org.rsmod.content.quests.arceuuslibrary
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
-import java.util.Random
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
@@ -10,6 +9,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.random.shuffledBySeed
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -376,7 +376,7 @@ public object ArceuusLibraryLayout {
         if (period != Long.MIN_VALUE && now != period) pinned.clear()
         period = now
         val taken = pinned.values.toSet()
-        val shuffled = shelves.map { it.coords }.filter { it !in taken }.shuffled(Random(now))
+        val shuffled = shelves.map { it.coords }.filter { it !in taken }.shuffledBySeed(now)
         val map = HashMap<CoordGrid, Int>()
         val at = arrayOfNulls<CoordGrid>(Books.COUNT)
         var next = 0

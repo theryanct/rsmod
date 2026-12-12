@@ -71,6 +71,8 @@ public class GameTestState {
         scope: GameTestScope = GameTestScope.Builder(this, scripts.toSet()).build(),
         testBody: GameTestScope.() -> Unit,
     ) {
+        // Per test, not per scope: a scope shared by several tests must not carry ambient order.
+        scope.random.resetAmbient()
         try {
             testBody(scope)
         } finally {
@@ -144,6 +146,7 @@ public class GameTestState {
         val injector = GameTestScope.Builder(this, scripts.toSet()).buildInjector(childModule)
         val scope = injector.getInstance(GameTestScope::class.java)
         val injectedDependency = injector.getInstance(dependency.java)
+        scope.random.resetAmbient()
         try {
             testBody(scope, injectedDependency)
         } finally {

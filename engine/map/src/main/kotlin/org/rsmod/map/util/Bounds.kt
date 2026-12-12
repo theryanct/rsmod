@@ -125,7 +125,21 @@ public value class Bounds(public val packed: Long) {
 
     public fun asSequence(): Sequence<CoordGrid> = iterator().asSequence()
 
-    public fun shuffled(): Sequence<CoordGrid> = asSequence().shuffled()
+    /**
+     * The tiles in a random order, drawn lazily like the stdlib's `Sequence.shuffled`: [pick] is
+     * given a size n and returns an index in `0 until n`. The caller supplies it from its seeded
+     * random (engine/map does not depend on api/random).
+     */
+    public fun shuffled(pick: (Int) -> Int): Sequence<CoordGrid> = sequence {
+        val left = asSequence().toMutableList()
+        while (left.isNotEmpty()) {
+            val index = pick(left.size)
+            val tile = left[index]
+            left[index] = left[left.lastIndex]
+            left.removeAt(left.lastIndex)
+            yield(tile)
+        }
+    }
 
     override fun toString(): String = "Bounds(base=$coords, width=$width, length=$length)"
 

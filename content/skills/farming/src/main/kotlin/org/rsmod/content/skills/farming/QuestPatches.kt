@@ -2,7 +2,6 @@ package org.rsmod.content.skills.farming
 
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.min
-import kotlin.random.Random
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.features.invAddGathered
@@ -10,6 +9,7 @@ import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -144,8 +144,8 @@ public object QuestPatches {
     }
 
     /** Whether [patch] is fully grown (growth caught up first). */
-    public fun isGrown(player: Player, patch: QuestPatch): Boolean {
-        advance(player)
+    public fun isGrown(player: Player, patch: QuestPatch, random: GameRandom): Boolean {
+        advance(player, random)
         return player.vars[patch.varbit] >= patch.grown
     }
 
@@ -154,11 +154,11 @@ public object QuestPatches {
         player.vars[patch.varbit] >= SEED
 
     /** Catches every registered garden up to the current growth tick. */
-    public fun advance(player: Player) {
-        for (garden in gardens.values) advance(player, garden)
+    public fun advance(player: Player, random: GameRandom) {
+        for (garden in gardens.values) advance(player, garden, random)
     }
 
-    private fun advance(player: Player, garden: QuestGarden) {
+    private fun advance(player: Player, garden: QuestGarden, random: GameRandom) {
         val tick = FarmingClock.nowMinutes() / FarmingClock.GROWTH_TICK_MINUTES
         val last = player.vars[garden.clock]
         // Nothing growing: leave the clock alone (planting starts it), so a login changes nothing.
@@ -177,7 +177,7 @@ public object QuestPatches {
                     value in SEED until patch.grown ->
                         if (t % patch.period == 0) set(player, patch, value + 1)
                     fruit != null && value >= patch.grown && value < fruit.last && garden.canFruit(player) ->
-                        if (Random.nextInt(FRUIT_REGROW_ODDS) == 0) {
+                        if (random.ambient().of(FRUIT_REGROW_ODDS) == 0) {
                             set(player, patch, if (value < fruit.first) fruit.first else value + 1)
                         }
                 }
@@ -212,7 +212,7 @@ public object QuestPatches {
 
     /** Authored inspect text in the farming patches' style. */
     private fun ProtectedAccess.describe(patch: QuestPatch): String {
-        advance(player)
+        advance(player, random)
         val value = player.vars[patch.varbit]
         val status =
             when {
@@ -271,7 +271,7 @@ public object QuestPatches {
         objTypes: ObjTypeList,
         xpMods: XpModifiers,
     ) {
-        advance(player)
+        advance(player, random)
         val value = player.vars[patch.varbit]
         if (patch.pot || value >= WEEDED) {
             mes("This patch doesn't need weeding right now.")
@@ -308,7 +308,7 @@ public object QuestPatches {
     }
 
     private suspend fun ProtectedAccess.plant(garden: QuestGarden, patch: QuestPatch) {
-        advance(player)
+        advance(player, random)
         if (!garden.canPlant(player)) {
             event(garden, QuestPatchEvent.NotAllowed, patch)
             return
@@ -375,7 +375,7 @@ public object QuestPatches {
     }
 
     private suspend fun ProtectedAccess.pickFruit(patch: QuestPatch, garden: QuestGarden, objTypes: ObjTypeList) {
-        advance(player)
+        advance(player, random)
         val fruit = patch.fruit ?: return
         val obj = patch.fruitObj ?: return
         val value = player.vars[patch.varbit]

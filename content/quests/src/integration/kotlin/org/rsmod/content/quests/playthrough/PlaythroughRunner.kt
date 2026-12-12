@@ -414,7 +414,12 @@ class PlaythroughRunner(
         try {
             runSteps()
         } finally {
-            if (strict) StrictInterceptors.restore()
+            if (strict) {
+                StrictInterceptors.restore()
+                PlaythroughMode.strictStepDraws += scope.random.stepDraws
+                PlaythroughMode.strictTickerDraws += scope.random.tickerDraws
+                PlaythroughMode.strictAmbientDraws += scope.random.ambientDraws
+            }
         }
     }
 
@@ -829,7 +834,8 @@ class PlaythroughRunner(
      */
     private fun noteUnusedPins(where: String) {
         val left =
-            scope.random.pendingCount + scope.random.tickerPendingCount + if (scope.random.fillUnused) 1 else 0
+            scope.random.pendingCount + scope.random.tickerPendingCount + scope.random.ambientPendingCount +
+                if (scope.random.fillUnused) 1 else 0
         if (left == 0) return
         PlaythroughMode.strictUnusedPins += left
         log("unused pins", "$left pinned random value(s) or fill never rolled $where")

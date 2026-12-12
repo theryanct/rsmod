@@ -1130,6 +1130,48 @@ constructor(
          */
         private val tickerDefault = DefaultGameRandom(seed = 654321)
 
+        /**
+         * The ambient stream ([GameRandom.ambient]): world flavour such as impling spawns, dialogue
+         * variants and puzzle shuffles. It is separate from the step and ticker streams, so it never
+         * takes a pin or moves them. [resetAmbient] reseeds it at the start of every test, so a scope
+         * shared by several tests carries no order between them.
+         */
+        private var ambientDefault = DefaultGameRandom(seed = AMBIENT_SEED)
+
+        /** Forced ambient outcomes ([pinAmbient]), taken in order before the seeded stream. */
+        private val ambientPins = ArrayDeque<Int>()
+
+        /** Draws per stream since the last [resetAmbient] (strict report diagnostics). */
+        public var stepDraws: Int = 0
+            private set
+
+        public var tickerDraws: Int = 0
+            private set
+
+        public var ambientDraws: Int = 0
+            private set
+
+        /** Forced ambient outcomes not yet consumed. */
+        public val ambientPendingCount: Int
+            get() = ambientPins.size
+
+        /**
+         * Forces the next ambient rolls to [values], in order (each must be in its roll's range).
+         * Example: force an impling world spawn, or pick a dialogue variant.
+         */
+        public fun pinAmbient(vararg values: Int) {
+            ambientPins.addAll(values.toList())
+        }
+
+        /** Reseeds the ambient stream, drops forced ambient values and zeroes the draw counts. */
+        public fun resetAmbient() {
+            ambientDefault = DefaultGameRandom(seed = AMBIENT_SEED)
+            ambientPins.clear()
+            stepDraws = 0
+            tickerDraws = 0
+            ambientDraws = 0
+        }
+
         /** @see [SequenceRandom.next] */
         public var next: Int by sequence::next
 
@@ -1214,6 +1256,7 @@ constructor(
         public fun clearQueued() {
             sequence.reset()
             tickerPins.clear()
+            ambientPins.clear()
             fillRemaining = 0
             fillArmed = false
         }
@@ -1319,9 +1362,48 @@ constructor(
                     .orElse("?")
             }
 
-        internal inner class InternalRandomImpl : GameRandom {
+        private fun counted(source: Source): Source {
+            when (source) {
+                Source.PIN,
+                Source.DEFAULT,
+                Source.FILL -> stepDraws++
+                Source.TICKER,
+                Source.TICKER_PIN -> tickerDraws++
+            }
+            return source
+        }
+
+        private fun ambientPin(min: Int, maxInclusive: Int): Int? {
+            ambientDraws++
+            val pinned = ambientPins.removeFirstOrNull() ?: return null
+            check(pinned in min..maxInclusive) {
+                "pinned ambient value $pinned is outside the roll's range $min..$maxInclusive " +
+                    "(called from ${callerFrame()})"
+            }
+            return pinned
+        }
+
+        /** [GameRandom.ambient] in tests: forced values first, then the per-test seeded stream. */
+        internal inner class AmbientRandomImpl : GameRandom {
             override fun of(maxExclusive: Int): Int =
-                when (source(0, maxExclusive - 1)) {
+                ambientPin(0, maxExclusive - 1) ?: ambientDefault.of(maxExclusive)
+
+            override fun of(minInclusive: Int, maxInclusive: Int): Int =
+                ambientPin(minInclusive, maxInclusive) ?: ambientDefault.of(minInclusive, maxInclusive)
+
+            override fun randomDouble(): Double =
+                ambientPin(Int.MIN_VALUE, Int.MAX_VALUE)?.let { it / 100.0 } ?: ambientDefault.randomDouble()
+
+            override fun ambient(): GameRandom = this
+        }
+
+        private val ambientImpl = AmbientRandomImpl()
+
+        internal inner class InternalRandomImpl : GameRandom {
+            override fun ambient(): GameRandom = ambientImpl
+
+            override fun of(maxExclusive: Int): Int =
+                when (counted(source(0, maxExclusive - 1))) {
                     Source.PIN -> sequence.of(maxExclusive)
                     Source.DEFAULT -> default.of(maxExclusive)
                     Source.TICKER -> tickerDefault.of(maxExclusive)
@@ -1330,7 +1412,7 @@ constructor(
                 }
 
             override fun of(minInclusive: Int, maxInclusive: Int): Int =
-                when (source(minInclusive, maxInclusive)) {
+                when (counted(source(minInclusive, maxInclusive))) {
                     Source.PIN -> sequence.of(minInclusive, maxInclusive)
                     Source.DEFAULT -> default.of(minInclusive, maxInclusive)
                     Source.TICKER -> tickerDefault.of(minInclusive, maxInclusive)
@@ -1339,7 +1421,7 @@ constructor(
                 }
 
             override fun randomDouble(): Double =
-                when (source(Int.MIN_VALUE, Int.MAX_VALUE)) {
+                when (counted(source(Int.MIN_VALUE, Int.MAX_VALUE))) {
                     Source.PIN -> sequence.randomDouble()
                     Source.DEFAULT -> default.randomDouble()
                     Source.TICKER -> tickerDefault.randomDouble()
@@ -1392,3 +1474,6 @@ constructor(
         }
     }
 }
+
+/** Seed of the test scope's ambient stream ([GameTestScope.VariableGameRandom.resetAmbient]). */
+private const val AMBIENT_SEED: Long = 246_802L
