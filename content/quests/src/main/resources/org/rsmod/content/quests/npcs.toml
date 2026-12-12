@@ -1730,7 +1730,7 @@ coords = '0_49_51_38_36'
 
 [[spawn]]
 npc = 'mba_outlaw_magic_woods'
-coords = '0_49_50_44_48'
+coords = '0_49_50_36_40'
 
 [[spawn]]
 npc = 'mba_outlaw_melee_graveyard'
@@ -2256,7 +2256,7 @@ coords = '1_33_73_33_49'
 # My Arm's Big Adventure: My Arm in Burntmeat's kitchen (multinpc base; shows at myarm 20-70).
 [[spawn]]
 npc = 'myarm_multi_kitchen'
-coords = '1_44_157_27_6'
+coords = '1_44_157_39_5'
 
 # My Arm's Big Adventure: My Arm on Ardougne dock beside Captain Barnaby (multinpc base; shows
 # at myarm 150 and 220). QH has no My Arm point there: next to its talkToBarnaby 2683,3275.
@@ -3383,3 +3383,8 @@ coords = '0_26_46_32_39'
 [[spawn]]
 npc = 'frog_quest_cuthbert'
 coords = '0_26_46_21_59'
+
+# The Dig Site: a workman in the south of the site (Wiki Digsite workman pin 3370,3387; QH pickpocketWorkmen 3372,3390).
+[[spawn]]
+npc = 'digworkman1'
+coords = '0_52_52_42_59'
