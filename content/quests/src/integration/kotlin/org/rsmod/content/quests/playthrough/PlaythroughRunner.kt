@@ -677,16 +677,9 @@ class PlaythroughRunner(
                 spawnsHere
                     .filter { (c, v) ->
                         val d = maxOf(abs(c.x - x), abs(c.z - z))
-                        // Quest Helper names its npc: one of the spawn's forms must be it (a pie
-                        // merchant 7 tiles off must not stand in for Ruff's dog). Unnamed: on the point.
-                        // Exact / prefix name: within 8. QH's gameval names differ from our syms
-                        // (shadeshadow_level1 / shade_level1), so on the point (<= 2) a spawn also counts
-                        // when it has QH's action AND shares a name token with QH's npc; a guard or a
-                        // banker standing there doesn't (manager 12-10: that is a #3 false green).
-                        val named = v.names.any { n -> targets.any { t -> n == t || n.startsWith(t + "_") } }
-                        val action = qhAction(text)
-                        val kin = (action == null || action in v.ops) && v.ops.isNotEmpty() && sharesToken(v.names, targets)
-                        c.level == level && ((d <= STAGE_SPAWN_UNNAMED && kin) || (d <= STAGE_VIS_RADIUS && named))
+                        // Quest Helper's own match, by npc id (no name tokens: ogre_guard2 is not
+                        // ogre_guard3, a guard is not a guardian): QH's gameval names are our syms.
+                        c.level == level && d <= STAGE_VIS_RADIUS && qhNpcMatch(v.baseId, v.shownId, qhTargetIds(targets))
                     }
                     .minByOrNull { (c, _) -> maxOf(abs(c.x - x), abs(c.z - z)) }
             if (spawn != null) {
@@ -732,10 +725,18 @@ class PlaythroughRunner(
     /** World spawns (toml) near the player whose form at each value's vars a client shows: tile -> "name(id)". */
     private val spawnsVisibleDuring = HashMap<Int, MutableMap<CoordGrid, SpawnSeen>>()
 
-    /** A world spawn seen during a value: label, every form's name, the shown form's ops (lowercase). */
-    private data class SpawnSeen(val label: String, val names: Set<String>, val ops: Set<String>)
+    /** A world spawn seen during a value: label, its type id and the id of the form shown at these vars. */
+    private data class SpawnSeen(val label: String, val baseId: Int, val shownId: Int)
 
     /** Before each step: every npc near the player that the client shows now, for [stageVisibility]. */
+    /** npc internal name (lowercase) -> id: Quest Helper's gameval names are our npc syms. */
+    private val npcIdByName: Map<String, Int> by lazy {
+        scope.npcTypes.types.values.mapNotNull { t -> t.internalName?.lowercase()?.let { it to t.id } }.toMap()
+    }
+
+    /** QH step targets as npc ids; a name with no npc type drops out (then nothing can match it). */
+    private fun qhTargetIds(targets: Set<String>): Set<Int> = targets.mapNotNull { npcIdByName[it.lowercase()] }.toSet()
+
     private fun recordVisible() {
         if (qhNpcSteps[qhKey(quest.name)] == null) return
         val c = player.coords
@@ -751,14 +752,9 @@ class PlaythroughRunner(
             if (coords.level != c.level || abs(coords.x - c.x) > STAGE_VIS_NEAR || abs(coords.z - c.z) > STAGE_VIS_NEAR) continue
             val shown = deps.npcInteractions.multiNpc(type, player.vars) ?: type
             // Models are enough for a spawn Quest Helper names (a spell target has no click op, e.g.
-            // Enakhra's fountain); a stand-in by token also needs QH's action ([SpawnSeen.ops]).
+            // Enakhra's fountain); [stageVisibility] then needs QH's npc id ([qhNpcMatch]).
             if (shown.models.any { it !in PLACEHOLDER_MODELS }) {
-                val names =
-                    (listOf(type, shown, scope.npcTypes.types[type.multiNpcDefault]) + type.multiNpc.map { scope.npcTypes.types[it.toInt() and 0xFFFF] })
-                        .filterNotNull()
-                        .mapNotNull { it.internalName?.lowercase() }.toSet()
-                val ops = shown.op.filterNotNull().map { it.lowercase() }.toSet()
-                spawns.putIfAbsent(coords, SpawnSeen("${type.internalName ?: type.id}(${type.id})", names, ops))
+                spawns.putIfAbsent(coords, SpawnSeen("${type.internalName ?: type.id}(${type.id})", type.id, shown.id))
             }
         }
     }
@@ -4222,32 +4218,6 @@ class PlaythroughRunner(
 
         const val STAGE_VIS_RADIUS = 8
         const val STAGE_VIS_NEAR = 32
-        /** A world spawn for a Quest Helper step that names no npc counts only this close to its point. */
-        const val STAGE_SPAWN_UNNAMED = 2
-
-        /** QH step text's verb as our op label (lowercase), or null (any op). */
-        fun qhAction(text: String): String? {
-            val t = text.trim().lowercase()
-            return when {
-                t.startsWith("talk") || t.startsWith("speak") -> "talk-to"
-                t.startsWith("kill") || t.startsWith("attack") || t.startsWith("fight") || t.startsWith("defeat") -> "attack"
-                t.startsWith("pickpocket") -> "pickpocket"
-                else -> null
-            }
-        }
-
-        private val GENERIC_TOKENS = setOf("level", "multi", "multinpc", "quest", "post", "dummy", "inactive", "active", "base", "npc", "vis")
-
-        private fun tokens(name: String): Set<String> =
-            name.lowercase().split('_').map { it.trimEnd { c -> c.isDigit() } }.filter { it.length >= 4 && it !in GENERIC_TOKENS }.toSet()
-
-        /** Some name token of [names] equals, contains or is contained in a token of [targets] (shade / shadeshadow). */
-        fun sharesToken(names: Set<String>, targets: Set<String>): Boolean {
-            val ours = names.flatMap(::tokens)
-            val theirs = targets.flatMap(::tokens)
-            return ours.any { o -> theirs.any { t -> o == t || o.contains(t) || t.contains(o) } }
-        }
-
         /** Quest Helper dir key for a quest name: lowercase letters/digits only ("A Ruff Situation" -> aruffsituation). */
         fun qhKey(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }
 
@@ -4335,3 +4305,11 @@ class PlaythroughRunner(
         const val MAX_STAT_LEVEL = 99
     }
 }
+
+/**
+ * Quest Helper's npc check (quest-helper DetailedQuestStep.npcPassesChecks): the npc's id or its
+ * composition id is one of the step's ids. Ours: the spawn's type id or the id of the form the client
+ * shows at these vars. A step naming no npc (no ids) matches nothing: never vacuous.
+ */
+internal fun qhNpcMatch(baseId: Int, shownId: Int, targetIds: Set<Int>): Boolean =
+    targetIds.isNotEmpty() && (baseId in targetIds || shownId in targetIds)
