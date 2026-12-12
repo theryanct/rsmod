@@ -25,6 +25,7 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
            "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
            "DEPLOY-CHECK-FIXTURES cases=", "STAGE-INVISIBLE-FIXTURES cases=", "STAGE-INVISIBLE-NOTES ",
+           "LOCAL-CHECK-FIXTURES cases=", "LOCAL-CHECK steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: "]
 
 [feature.boot]
@@ -62,6 +63,9 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/deploy_check.py" = ["tools/ci/deploy_check_test.py"]
 "tools/ci/stage_invisible.py" = ["tools/ci/stage_invisible_test.py"]
 "tools/quest-check/op_coverage.py" = ["tools/quest-check/op_coverage_test.py"]
+# S1 local check: the runner and its entry script share one fixture file.
+"tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
+"tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
 "tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
@@ -75,6 +79,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/deploy_check_test.py" = "DEPLOY-CHECK-FIXTURES cases="
 "tools/ci/stage_invisible_test.py" = "STAGE-INVISIBLE-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
+"tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).

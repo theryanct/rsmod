@@ -1,0 +1,20 @@
+# Batch boot `boot` steps that tools/ci/local_check.py does NOT run locally (step name<TAB>reason).
+# Shrink-only (ratchet-guard): a new row needs a Baseline-Grow trailer. Any boot step that is neither
+# static (build-free) nor listed here fails the local check, so a new CI step is never silently skipped.
+Checkout sources	CI checkout action; the local check runs in the current checkout
+Set up Java	CI toolchain action
+Set up Gradle	CI toolchain action
+Keep ephemeral ports clear of the game port	sudo sysctl on the runner; only the headless boot needs it
+Set up RS Mod (game cache from the Actions cache when unchanged)	CI cache action; the local check copies a complete cache from RSMOD_CACHE instead
+Build server install	gradle build (S1 is gradle-free)
+Headless boot test	needs the gradle-built server install
+Op coverage (C1)	reads the headless boot's runtime logs (.data/logs), which exist only after the boot
+Upload unbound ops dump	CI artifact upload
+Upload quest-check report	CI artifact upload
+Affected integration tests	gradle integration tests
+Collect affected JUnit XML	collects the gradle tests' XML
+Upload affected JUnit XML	CI artifact upload
+Boot log excerpt (no cache data)	prints the headless boot log on failure
+Upload server install	CI artifact upload
+Local check (must-pass, real cache)	this check itself (CI runs it once, after the static steps)
+Quest spec Wiki grade (local)	needs WIKI_CACHE (a local Wiki copy); CI has none. Runs whenever WIKI_CACHE is set

@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""LOCAL CHECK (S1): run Batch boot's static gates on this machine, no gradle.
+
+The step list is READ FROM .github/workflows/batch-boot.yml (the `boot` job), so it cannot drift
+from CI. Every boot step is classified:
+  static   a `run:` whose every command is a known, build-free one (python3, ls, [, echo, for/if...)
+           and that uses no `${{ }}` expression and no unknown key -> run here, exactly as CI runs it
+           (bash -eo pipefail, repo root as cwd, the step's own env);
+  allowed  listed in tools/ci/local_check_skip_allow.tsv (step name<TAB>reason): not run here,
+           printed as SKIP with the reason. That file is shrink-only (ratchet-guard).
+Anything else (a step neither static nor allowed, an unknown `if:`, an allow row with no reason
+or naming no step) FAILS: a new CI step is never silently left out of the local check.
+
+Every step runs to the end (no stop at the first red); each child's exit status is collected and
+any non-zero (including 127, command not found) is red. Output, one line per step:
+  LOCAL-CHECK <RED|ok|SKIP|COND-SKIP> rc=<n> <secs>s <step name>   [reason]
+and a last line:
+  LOCAL-CHECK steps=N ran=R red=K skipped=S secs=T budget=60 [OVER]
+COND-SKIP = the step's own `if: github.ref != 'refs/heads/main'` is false here (CI skips it too).
+
+Game cache: the cache gates read <root>/.data/cache/vanilla. It must be complete: main_file_cache.dat2
+and idx255 non-empty, and an idx<N> for every archive idx255 lists. If the directory is missing, it
+is COPIED (never linked) from $RSMOD_CACHE (default ~/code/rsmod/.data/cache/vanilla), which must be
+complete too. A present but empty or partial directory fails; it is never deleted or repaired here.
+
+Extra local steps (not in CI): the kotlin.test import check, and the Wiki grade of every quest spec
+(needs WIKI_CACHE; allowlisted when absent, since CI has no Wiki copy).
+
+Usage: python3 -I tools/ci/local_check.py [--root DIR] [--list] [--no-cache]
+  --list      classify only (no runs, no cache): the anti-drift check
+  --no-cache  skip the cache preparation (fixtures with no cache steps)
+Exit 0 only when no step is red and nothing is unclassified.
+"""
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+
+WORKFLOW = ".github/workflows/batch-boot.yml"
+ALLOW = "tools/ci/local_check_skip_allow.tsv"
+JOB = "boot"
+BUDGET = 60
+STATIC_CMDS = {"python3", "python", "ls", "echo", "exit", "continue", "break", "true", "false", "test", "[",
+               "basename", "dirname"}
+KEYWORDS = {"if", "then", "else", "elif", "fi", "do", "done", "while", "until", "!", "{", "}"}
+SEPS = {";", "&&", "||", "|", "(", "&", "\n", ";;"}
+STEP_KEYS = {"name", "run", "if", "env", "id", "uses", "with"}
+KNOWN_IFS = {"github.ref != 'refs/heads/main'"}
+EXTRA = [
+    ("kotlin.test imports (local)",
+     "! git grep -n '^import kotlin.test' -- 'content/**/integration/**/*.kt' 'api/**/integration/**/*.kt'"),
+    ("Quest spec Wiki grade (local)",
+     'for spec in content/quests/specs/*.toml; do [ -f "$spec" ] || continue; '
+     'python3 -I tools/quest-check/quest_grade.py "$spec" --repo .; done'),
+]
+NEEDS_WIKI = {"Quest spec Wiki grade (local)"}
+PRELUDE = 'if ! python3 -c "" >/dev/null 2>&1; then python3() { python "$@"; }; fi\n'
+
+
+def parse_steps(text):
+    """The boot job's steps as [{key: value}] (env/with as dicts). Raises ValueError on a shape this
+    reader does not know (fails closed rather than guess)."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    i, n = 0, len(lines)
+    while i < n and lines[i] != f"  {JOB}:":
+        i += 1
+    if i == n:
+        raise ValueError(f"no `{JOB}:` job")
+    i += 1
+    while i < n and lines[i] != "    steps:":
+        if lines[i].strip() and not lines[i].startswith("    "):
+            raise ValueError(f"`{JOB}` job has no steps:")
+        i += 1
+    i += 1
+    steps = []
+    while i < n:
+        line = lines[i]
+        s = line.strip()
+        if not s or s.startswith("#"):
+            i += 1
+            continue
+        ind = len(line) - len(line.lstrip(" "))
+        if ind <= 4:
+            break  # next job key / next top-level section
+        if ind == 6 and line[6:8] == "- ":
+            steps.append({})
+            line = " " * 8 + line[8:]
+            ind = 8
+        if not steps or ind != 8:
+            raise ValueError(f"line {i + 1}: unexpected indent {ind}: {s[:60]}")
+        m = re.match(r"^ {8}([A-Za-z_-]+):(?:\s+(.*))?$", line)
+        if not m:
+            raise ValueError(f"line {i + 1}: not a step key: {s[:60]}")
+        key, val = m.group(1), (m.group(2) or "").strip()
+        i += 1
+        if val in ("|", "|-", ">", ">-"):
+            body = []
+            while i < n and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip(" ")) > 8):
+                body.append(lines[i][10:] if lines[i].strip() else "")
+                i += 1
+            while body and not body[-1]:
+                body.pop()
+            val = "\n".join(body) + "\n"
+        elif val == "":
+            sub = {}
+            while i < n and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip(" ")) > 8):
+                t = lines[i].strip()
+                i += 1
+                if not t or t.startswith("#"):
+                    continue
+                mm = re.match(r"^([A-Za-z0-9_.-]+):\s*(.*)$", t)
+                if mm:
+                    sub[mm.group(1)] = mm.group(2)
+                else:
+                    sub.setdefault("__raw__", []).append(t)
+            val = sub
+        else:
+            if len(val) >= 2 and val[0] == val[-1] and val[0] in "'\"":
+                val = val[1:-1]
+            else:
+                val = re.sub(r"\s+#.*$", "", val)  # an unquoted scalar's trailing comment
+        steps[-1][key] = val
+    if not steps:
+        raise ValueError(f"`{JOB}` job: no steps parsed")
+    for k, st in enumerate(steps):
+        if "name" not in st:
+            raise ValueError(f"step {k + 1} has no name")
+    return steps
+
+
+def command_heads(script):
+    """Every command word at a command position in a bash snippet (shlex, punctuation split)."""
+    lex = shlex.shlex(script.replace("\\\n", " "), posix=True, punctuation_chars=";&|()<>")
+    lex.whitespace = " \t\r"
+    lex.wordchars += "$-./:=@%+,[]!{}~^*?#"
+    heads, cmdpos, in_for = [], True, False
+    for tok in lex:
+        if in_for:
+            if tok == "do":
+                in_for, cmdpos = False, True
+            continue
+        if tok in SEPS:
+            cmdpos = True
+            continue
+        if tok == ")":
+            cmdpos = False
+            continue
+        if tok in ("<", ">", ">>", "<<"):
+            continue
+        if not cmdpos:
+            continue
+        if tok in KEYWORDS:
+            cmdpos = tok not in ("fi", "done", "}")
+            continue
+        if tok == "for":
+            in_for = True
+            continue
+        if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tok):
+            continue  # assignment prefix
+        heads.append(tok)
+        cmdpos = False
+    # Command substitutions inside quotes are one shlex token: their commands count too.
+    heads += re.findall(r"\$\(\s*([^\s()\"';|&]+)", script)
+    heads += re.findall(r"`\s*([^\s`\"';|&]+)", script)
+    return heads
+
+
+def classify(step):
+    """-> ('static', None) or ('other', why)."""
+    extra = set(step) - STEP_KEYS
+    if extra:
+        return "other", f"unknown step key(s) {sorted(extra)}"
+    if "uses" in step or "with" in step:
+        return "other", "a `uses:` action"
+    run = step.get("run")
+    if not isinstance(run, str) or not run.strip():
+        return "other", "no run: script"
+    if "${{" in run or any("${{" in str(v) for v in (step.get("env") or {}).values()):
+        return "other", "uses a ${{ }} expression"
+    if not isinstance(step.get("env", {}), dict) or "__raw__" in step.get("env", {}):
+        return "other", "env: not a plain mapping"
+    try:
+        heads = command_heads(run)
+    except ValueError as e:
+        return "other", f"unparseable shell ({e})"
+    bad = sorted({h for h in heads if h not in STATIC_CMDS})
+    if bad:
+        return "other", f"runs {', '.join(bad)}"
+    return "static", None
+
+
+def load_allow(root):
+    """{step name: reason}, [problems]."""
+    out, problems = {}, []
+    p = os.path.join(root, ALLOW)
+    if not os.path.exists(p):
+        return out, problems
+    for k, line in enumerate(open(p, encoding="utf-8"), 1):
+        line = line.rstrip("\r\n")
+        if not line.strip() or line.startswith("#"):
+            continue
+        f = line.split("\t")
+        if len(f) < 2 or not f[1].strip():
+            problems.append(f"{ALLOW}:{k}: allow row without a reason: {f[0]}")
+            continue
+        out[f[0]] = f[1].strip()
+    return out, problems
+
+
+def cache_problem(d):
+    """None if d is a complete JS5 disk cache, else why not."""
+    if not os.path.isdir(d):
+        return f"{d}: no such directory"
+    dat, i255 = os.path.join(d, "main_file_cache.dat2"), os.path.join(d, "main_file_cache.idx255")
+    for f in (dat, i255):
+        if not os.path.isfile(f) or os.path.getsize(f) == 0:
+            return f"{d}: {os.path.basename(f)} missing or empty"
+    raw = open(i255, "rb").read()
+    if len(raw) % 6:
+        return f"{d}: idx255 size {len(raw)} is not a multiple of 6"
+    for a in range(len(raw) // 6):
+        size = int.from_bytes(raw[a * 6:a * 6 + 3], "big")
+        f = os.path.join(d, f"main_file_cache.idx{a}")
+        if size and (not os.path.isfile(f) or os.path.getsize(f) == 0):
+            return f"{d}: archive {a} is listed in idx255 but idx{a} is missing or empty"
+    return None
+
+
+def prepare_cache(root):
+    """None on success, else the reason the check cannot run."""
+    dst = os.path.join(root, ".data", "cache", "vanilla")
+    if os.path.lexists(dst):
+        why = cache_problem(dst)
+        return None if why is None else f"cache present but incomplete ({why}); fix or remove it by hand"
+    src = os.environ.get("RSMOD_CACHE") or os.path.expanduser(os.path.join("~", "code", "rsmod", ".data", "cache", "vanilla"))
+    why = cache_problem(src)
+    if why:
+        return f"no cache at {dst}, and RSMOD_CACHE is not a complete cache ({why})"
+    print(f"LOCAL-CHECK copying the game cache from {src} (once per checkout, never a link)", flush=True)
+    shutil.copytree(src, dst)
+    why = cache_problem(dst)
+    return None if why is None else f"cache copy incomplete ({why})"
+
+
+def on_main(root):
+    ref = os.environ.get("GITHUB_REF")
+    if not ref:
+        r = subprocess.run(["git", "-C", root, "symbolic-ref", "-q", "HEAD"], capture_output=True, text=True)
+        ref = r.stdout.strip()
+    return ref == "refs/heads/main"
+
+
+def plan(root):
+    """-> (rows, problems). rows: (name, kind, payload) with kind run|skip|cond-skip."""
+    problems = []
+    try:
+        text = open(os.path.join(root, WORKFLOW), encoding="utf-8").read()
+        steps = parse_steps(text)
+    except (OSError, ValueError) as e:
+        return [], [f"cannot read the boot job's steps from {WORKFLOW}: {e}"]
+    allow, aprob = load_allow(root)
+    problems += aprob
+    names = [s["name"] for s in steps] + [n for n, _ in EXTRA]
+    for n in sorted(set(allow) - set(names)):
+        problems.append(f"{ALLOW}: allow row names no step: {n}")
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        problems.append(f"duplicate step names: {dup}")
+    rows = []
+    for st in steps:
+        name = st["name"]
+        if name in allow:
+            rows.append((name, "skip", allow[name]))
+            continue
+        kind, why = classify(st)
+        if kind != "static":
+            problems.append(f"step not runnable locally and not in {ALLOW}: {name} ({why})")
+            continue
+        cond = st.get("if")
+        if cond is not None and cond not in KNOWN_IFS:
+            problems.append(f"step has an if: this check cannot evaluate: {name} (if: {cond})")
+            continue
+        if cond is not None and on_main(root):
+            rows.append((name, "cond-skip", f"if: {cond}"))
+            continue
+        rows.append((name, "run", (st["run"], st.get("env") or {})))
+    for name, script in EXTRA:
+        if name in NEEDS_WIKI and not os.environ.get("WIKI_CACHE"):
+            if name in allow:
+                rows.append((name, "skip", allow[name]))
+            else:
+                problems.append(f"{name}: needs WIKI_CACHE and is not in {ALLOW}")
+            continue
+        rows.append((name, "run", (script, {})))
+    return rows, problems
+
+
+def find_bash():
+    """An absolute path to bash: $LOCAL_CHECK_BASH, else (Windows) Git for Windows' bin/bash.exe found
+    above git.exe, else `bash` on PATH. Never a bare "bash": on Windows that resolves to System32's WSL
+    launcher before PATH, which runs the steps in another OS against the wrong git."""
+    if os.environ.get("LOCAL_CHECK_BASH"):
+        return os.environ["LOCAL_CHECK_BASH"]
+    if os.name == "nt":
+        git = shutil.which("git")
+        d = os.path.dirname(git) if git else ""
+        for _ in range(3):
+            d = os.path.dirname(d)
+            cand = os.path.join(d, "bin", "bash.exe")
+            if d and os.path.isfile(cand):
+                return cand
+    found = shutil.which("bash")
+    if found and not (os.name == "nt" and "system32" in found.lower()):
+        return found
+    raise SystemExit("local_check: no usable bash found (set LOCAL_CHECK_BASH)")
+
+
+def run_step(root, script, env):
+    e = dict(os.environ)
+    e.update({k: str(v) for k, v in env.items()})
+    bash = find_bash()
+    t = time.time()
+    try:
+        r = subprocess.run([bash, "--noprofile", "--norc", "-eo", "pipefail", "-c", PRELUDE + script],
+                           cwd=root, env=e, capture_output=True, text=True, errors="replace")
+        rc, out = r.returncode, (r.stdout or "") + (r.stderr or "")
+    except OSError as ex:
+        rc, out = 127, f"cannot start {bash}: {ex}"
+    return rc, out, time.time() - t
+
+
+def main(argv):
+    root = os.path.abspath(argv[argv.index("--root") + 1]) if "--root" in argv else os.getcwd()
+    rows, problems = plan(root)
+    if "--list" in argv:
+        for name, kind, payload in rows:
+            print(f"LOCAL-CHECK-PLAN {kind} {name}" + (f"   [{payload}]" if kind != "run" else ""))
+        for p in problems:
+            print(f"LOCAL-CHECK UNCLASSIFIED {p}")
+        print(f"LOCAL-CHECK-PLAN steps={len(rows)} unclassified={len(problems)}")
+        return 1 if problems else 0
+    if "--no-cache" not in argv and any(k == "run" for _, k, _ in rows):
+        why = prepare_cache(root)
+        if why:
+            problems.append(f"game cache: {why}")
+            rows = []  # nothing runs without a valid cache: a partial cache is a red, not a pass
+    t0, red, ran, skipped = time.time(), 0, 0, 0
+    for name, kind, payload in rows:
+        if kind != "run":
+            skipped += 1
+            print(f"LOCAL-CHECK {'SKIP' if kind == 'skip' else 'COND-SKIP'} rc=- 0.0s {name}   [{payload}]", flush=True)
+            continue
+        rc, out, secs = run_step(root, *payload)
+        ran += 1
+        if rc:
+            red += 1
+            print(f"LOCAL-CHECK RED rc={rc} {secs:.1f}s {name}", flush=True)
+            for line in out.rstrip().split("\n")[-15:]:
+                print(f"    {line}")
+        else:
+            print(f"LOCAL-CHECK ok rc=0 {secs:.1f}s {name}", flush=True)
+    for p in problems:
+        print(f"LOCAL-CHECK UNCLASSIFIED {p}")
+    total = time.time() - t0
+    print(f"LOCAL-CHECK steps={ran + skipped} ran={ran} red={red} skipped={skipped} unclassified={len(problems)} "
+          f"secs={total:.0f} budget={BUDGET}" + (" OVER" if total > BUDGET else ""))
+    return 1 if red or problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
