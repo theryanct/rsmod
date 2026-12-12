@@ -224,7 +224,7 @@ constructor(
         // C1 op coverage (v8): built-area squares and unbound instances per square.
         val squaresA = HashSet<Int>()
         val squaresB = HashSet<Int>()
-        val c1 = LinkedHashMap<Long, C1Row>()
+        val c1 = LinkedHashMap<String, C1Row>()
 
         var locs = 0
         var i = 0
@@ -251,7 +251,7 @@ constructor(
                         val icpt = OpInterceptors.auditLoc(type, entity.shape, coords, op)
                         if (icpt == null) {
                             val why = region ?: note("loc", type.id, type.name, op)?.let { "note: $it" }
-                            c1Add(c1, "loc", type.id, type.name, op, label, square, sample, why)
+                            c1Add(c1, "loc", base.id, type.id, type.name, op, label, square, sample, why)
                         }
                         add("loc", type.id, type.name, op, label, sample, region ?: icpt)
                     }
@@ -285,7 +285,7 @@ constructor(
                     val icpt = OpInterceptors.auditNpc(type, npcCoords, op)
                     if (icpt == null) {
                         val why = region ?: note("npc", type.id, type.name, op)?.let { "note: $it" }
-                        c1Add(c1, "npc", type.id, type.name, op, label, square, coords, why)
+                        c1Add(c1, "npc", npcType.id, type.id, type.name, op, label, square, coords, why)
                     }
                     add("npc", type.id, type.name, op, label, coords, region ?: icpt)
                 }
@@ -432,15 +432,23 @@ constructor(
     /** Map square id, as the cache groups maps: (mx shl 8) or mz, 64x64 tiles. */
     private fun square(c: CoordGrid): Int = ((c.x shr 6) shl 8) or (c.z shr 6)
 
-    private class C1Row(val kind: String, val id: Int, val name: String, val op: Int, val label: String) {
+    private class C1Row(
+        val kind: String,
+        val base: Int,
+        val id: Int,
+        val name: String,
+        val op: Int,
+        val label: String,
+    ) {
         val squares = HashMap<Int, Int>()
         var sample = ""
         var note = ""
     }
 
     private fun c1Add(
-        c1: MutableMap<Long, C1Row>,
+        c1: MutableMap<String, C1Row>,
         kind: String,
+        base: Int,
         id: Int,
         name: String,
         op: Int,
@@ -449,8 +457,8 @@ constructor(
         sample: String,
         note: String?,
     ) {
-        val key = (if (kind == "npc") 1L shl 40 else 0L) or (id.toLong() shl 3) or op.toLong()
-        val row = c1.getOrPut(key) { C1Row(kind, id, name, op, label) }
+        val key = "$kind:$base:$id:$op"
+        val row = c1.getOrPut(key) { C1Row(kind, base, id, name, op, label) }
         if (row.squares.isEmpty()) row.sample = sample
         row.squares.merge(square, 1, Int::plus)
         if (note != null && row.note.isEmpty()) row.note = note
@@ -458,18 +466,21 @@ constructor(
 
     /**
      * `unbound-ops-c1.tsv` for tools/quest-check/op_coverage.py (C1): every loc / npc op no script
-     * or interceptor handles, one row per (type, op, map square), and `unbound-ops-squares.tsv`:
+     * or interceptor handles, one row per (spawned base type, shown type, op, map square; `base` is the
+     * placed loc / npc, `id` the multi child the client shows, or the base), and `unbound-ops-squares.tsv`:
      * built-area squares, A = a placed loc / npc with a type-level script, B = content-group only.
      * Notes and region notes are not coverage here (C1's allow list owns that); they ride along.
      */
-    private fun writeC1(c1: Map<Long, C1Row>, squaresA: Set<Int>, squaresB: Set<Int>): String {
+    private fun writeC1(c1: Map<String, C1Row>, squaresA: Set<Int>, squaresB: Set<Int>): String {
         val out = Path.of(".data", "logs", "unbound-ops-c1.tsv")
         Files.createDirectories(out.parent)
         Files.newBufferedWriter(out).use { w ->
-            w.write("type\tid\tname\top\tlabel\tsquare\tcount\tsample_coord\tnote\n")
+            w.write("type\tid\tname\top\tlabel\tsquare\tcount\tsample_coord\tnote\tbase\n")
             for (r in c1.values) {
                 for ((sq, n) in r.squares.toSortedMap()) {
-                    w.write("${r.kind}\t${r.id}\t${r.name}\top${r.op}\t${r.label}\t$sq\t$n\t${r.sample}\t${r.note}\n")
+                    w.write(
+                        "${r.kind}\t${r.id}\t${r.name}\top${r.op}\t${r.label}\t$sq\t$n\t${r.sample}\t${r.note}\t${r.base}\n"
+                    )
                 }
             }
         }

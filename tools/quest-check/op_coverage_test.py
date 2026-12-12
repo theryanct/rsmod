@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import op_coverage  # noqa: E402
 
-HEAD = "type\tid\tname\top\tlabel\tsquare\tcount\tsample_coord\tnote\n"
+HEAD = "type\tid\tname\top\tlabel\tsquare\tcount\tsample_coord\tnote\tbase\n"
 SQ_LUMB = (3222 >> 6 << 8) | (3218 >> 6)  # 12853
 SQ_DRAYNOR = (3118 >> 6 << 8) | (3244 >> 6)
 SQ_FALADOR = (2944 >> 6 << 8) | (3380 >> 6)
@@ -34,18 +34,12 @@ def run(rows, squares, allow="", baseline=""):
         allow_p = os.path.join(d, "allow.tsv")
         with open(allow_p, "w", encoding="utf-8") as f:
             f.write(allow)
-        old = op_coverage.HERE
-        base_dir = os.path.join(d, "b")
-        os.makedirs(base_dir)
-        with open(os.path.join(base_dir, "op_coverage_baseline.tsv"), "w", encoding="utf-8") as f:
+        base_p = os.path.join(d, "baseline.tsv")
+        with open(base_p, "w", encoding="utf-8") as f:
             f.write(baseline)
-        op_coverage.HERE = base_dir
         out = io.StringIO()
-        try:
-            with contextlib.redirect_stdout(out):
-                code = op_coverage.main(["--runtime", d, "--allow", allow_p, "--quiet"])
-        finally:
-            op_coverage.HERE = old
+        with contextlib.redirect_stdout(out):
+            code = op_coverage.main(["--runtime", d, "--allow", allow_p, "--baseline", base_p, "--quiet"])
         return code, out.getvalue()
 
 
@@ -61,17 +55,34 @@ def main():
     test_loc = f"loc\t99001\tTest chest\top1\tOpen\t{SQ_LUMB}\t1\t3222,3218,0\t"
     trapdoor = f"loc\t881\tTrapdoor\top1\tOpen\t{SQ_DRAYNOR}\t1\t3118,3244,0\t"
     hairdresser = f"npc\t1305\tHairdresser\top4\tHaircut\t{SQ_FALADOR}\t1\t2944,3380,0\t"
-    built = [(SQ_LUMB, "A"), (SQ_DRAYNOR, "A"), (SQ_FALADOR, "A")]
+    hist = [(int(k[4]), "A") for _, _, k in op_coverage.HISTORIC if k]
+    built = [(SQ_LUMB, "A"), (SQ_DRAYNOR, "A"), (SQ_FALADOR, "A")] + hist
+    child = f"loc\t8536\tPatch child\top2\tInspect\t{SQ_LUMB}\t1\t3222,3218,0\t\t8552"
+    child2 = f"loc\t8537\tPatch child\top2\tInspect\t{SQ_LUMB}\t1\t3222,3218,0\t\t8552"
+    child_new_label = f"loc\t8538\tPatch child\top2\tLook\t{SQ_LUMB}\t1\t3222,3218,0\t\t8552"
+    other_sq = test_loc.replace(str(SQ_LUMB), str(SQ_DRAYNOR))
+    filler = [f"loc\t{90000 + i}\tFiller\top1\tPoke\t{SQ_LUMB}\t1\t3222,3218,0\t\t{90000 + i}" for i in range(4)]
+    filler_base = "".join(f"loc\t{90000 + i}\top1\tPoke\t{SQ_LUMB}\n" for i in range(4))
     results = [
         check("must-fail: unbound op in a built square", run([test_loc], built), 1),
         check("must-pass: bound (no dump row)", run([], built), 0),
         check("must-pass: square not built", run([test_loc.replace(str(SQ_LUMB), str(SQ_EMPTY))], built), 0),
-        check("must-pass: square is B only (C1 uses A)", run([test_loc], [(SQ_LUMB, "B")]), 0),
-        check("must-pass: allow-listed", run([test_loc], built, allow="loc\t99001\top1\ttest: by design\n"), 0),
-        check("must-pass: baselined", run([test_loc], built, baseline="loc\t99001\top1\tOpen\n"), 0),
+        check("must-pass: square is B only (C1 uses A)", run([test_loc], [(SQ_LUMB, "B")] + hist), 0),
+        check("must-pass: allow-listed (1 of 5 rows, under 20%)",
+              run([test_loc] + filler, built, allow="loc\t99001\top1\tOpen\ttest: by design\n",
+                  baseline=filler_base), 0),
+        check("must-pass: baselined", run([test_loc], built, baseline=f"loc\t99001\top1\tOpen\t{SQ_LUMB}\n"), 0),
+        check("must-fail: baselined type in a new built square",
+              run([test_loc, other_sq], built, baseline=f"loc\t99001\top1\tOpen\t{SQ_LUMB}\n"), 1),
+        check("must-pass: multi children collapse to the base key",
+              run([child, child2], built, baseline=f"loc\t8552\top2\tInspect\t{SQ_LUMB}\n"), 0),
+        check("must-fail: a child with a new label is a new key",
+              run([child, child_new_label], built, baseline=f"loc\t8552\top2\tInspect\t{SQ_LUMB}\n"), 1),
+        check("must-fail: allow list over 20%",
+              run([test_loc] * 1 + [child], built, allow="loc\t99001\top1\tOpen\tx\nloc\t8552\top2\tInspect\tx\n"), 1),
         check("must-fail: a dump note is not coverage", run([test_loc + "note: POH template"], built), 1),
         check("must-pass: the boot fixture row is ignored",
-              run([f"loc\t8870\tKelda Stout\top1\tLevel\t12850\t1\t3220,3236,0\t"], [(12850, "A")]), 0),
+              run([f"loc\t8870\tKelda Stout\top1\tLevel\t12850\t1\t3220,3236,0\t\t8870"], built), 0),
         check("historic ESC-49 Draynor sewer trapdoor Open", run([trapdoor], built), 1),
         check("historic ESC-131 Hairdresser op4", run([hairdresser], built), 1),
     ]

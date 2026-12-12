@@ -6,10 +6,14 @@ headless by tools/ci/boot-test.sh (UNBOUNDOPS=1) in Batch boot: `--runtime .data
 unbound-ops-c1.tsv (unbound loc/npc ops per map square, after binds of every kind, content groups,
 multi children and OpInterceptors) and unbound-ops-squares.tsv (built area: A = a placed loc/npc
 with a type-level script, B = content-group-only scripting too). C1 uses area A.
-  - allow list `op_coverage_allow.tsv` (kind, id, opN, reason): by-design ops, at most 20% of the
-    first report's rows; region notes / unbound-ops-notes.tsv rows are NOT coverage here.
-  - baseline `op_coverage_baseline.tsv` (kind, id, opN, label): the real gaps of the first report,
-    shrink-only (tools/ci/baseline_ratchet.py).
+  Row key: (kind, spawned base id, opN, label, map square); multi children without a handler of
+  their own collapse into their base's key, and a type placed in a square new to the built area is
+  a new key.
+  - allow list `op_coverage_allow.tsv` (kind, base, opN, label, reason; any square): by-design ops,
+    at most 20% of the report's rows; region notes / unbound-ops-notes.tsv rows are NOT coverage.
+  - baseline `op_coverage_baseline.tsv` (kind, base, opN, label, square, name): the real gaps of
+    the first report (--write-baseline), shrink-only (tools/ci/baseline_ratchet.py).
+  The 6 historic plain escapes are replayed against both lists on every run (HISTORIC).
   Fails on any row in neither. --report never fails. NOT part of S1 (the gradle-free local check):
   it needs a boot. Ground obj ops are out of scope: the dump scans map/spawned locs and npcs only.
 
@@ -848,7 +852,33 @@ def handled(binds, types, kind, base_id, vis_id, slot):
     return None
 
 
-def read_tsv_rows(path, ncols):
+def sq_of(x, z):
+    return ((x >> 6) << 8) | (z >> 6)
+
+
+# Key: (kind, spawned base id, opN, label, map square). Multi children with no handler of their own
+# collapse into their base's key (same slot and label); a child showing a new label is a new key.
+# The square is part of the key, so an existing type placed in a square new to the built area is a
+# new row (new content placing a type with no Talk-to fails).
+
+# C1BootFixture (content/other/commands): its unbound loc in Lumbridge square 12850, spawned only
+# with -Drsmod.c1fixture=true; boot-test.sh asserts the dump lists it, the gate ignores it.
+BOOT_FIXTURE = {("loc", "8870", "op1", "Level", "12850")}
+
+# The 6 historic plain C1 escapes (rsmod-ESCAPES.tsv / v8 yield), replayed as the dump row each bug
+# made: each must NOT be covered by the baseline or allow list, or C1 could never have caught it.
+HISTORIC = [
+    ("ESC-39", "Ides of Milk pen gate Release", ("loc", "60763", "op1", "Release", str(sq_of(3262, 3294)))),
+    ("ESC-49", "Draynor sewer trapdoor Open", ("loc", "6434", "op1", "Open", str(sq_of(3118, 3244)))),
+    ("ESC-75", "Observatory telescope View", ("loc", "25591", "op1", "View", str(sq_of(2440, 3159)))),
+    ("ESC-82", "Dreven Trade", ("npc", "2674", "op5", "Trade", str(sq_of(3183, 3356)))),
+    ("ESC-84", "Shop item packs Open", None),  # an inventory iop: out of C1's scope
+    ("ESC-131", "Hairdresser op4 Haircut", ("npc", "1305", "op4", "Haircut", str(sq_of(2945, 3380)))),
+]
+
+
+def read_keyed(path, ncols):
+    """Rows of a C1 list: the first ncols columns are the key, the next column the reason."""
     out = {}
     if not os.path.exists(path):
         return out
@@ -857,13 +887,8 @@ def read_tsv_rows(path, ncols):
             continue
         c = line.rstrip("\n").split("\t")
         if len(c) >= ncols and c[0] in ("loc", "npc"):
-            out[(c[0], c[1], c[2])] = c[3] if len(c) > 3 else ""
+            out[tuple(c[:ncols])] = c[ncols] if len(c) > ncols else ""
     return out
-
-
-# C1BootFixture (content/other/commands): its unbound loc in Lumbridge square 12850, spawned only
-# with -Drsmod.c1fixture=true; boot-test.sh asserts the dump lists it, the gate ignores it.
-BOOT_FIXTURE = {("loc", "8870", "op1", "12850")}
 
 
 def runtime(args, flags):
@@ -886,45 +911,73 @@ def runtime(args, flags):
         if len(c) < 8 or c[0] not in ("loc", "npc") or not c[5].isdigit():
             continue
         all_rows += 1
-        if (c[0], c[1], c[3], c[5]) in BOOT_FIXTURE:
-            continue  # C1BootFixture's must-fail loc, checked by boot-test.sh
-        if int(c[5]) not in built:
+        base = c[9] if len(c) > 9 and c[9] else c[1]
+        key = (c[0], base, c[3], c[4], c[5])
+        if key in BOOT_FIXTURE or int(c[5]) not in built:
             continue
-        key = (c[0], c[1], c[3])
-        g = gaps.setdefault(key, {"name": c[2], "label": c[4], "count": 0, "squares": 0,
-                                  "sample": c[7], "note": c[8] if len(c) > 8 else ""})
+        g = gaps.setdefault(key, {"name": c[2], "count": 0, "shown": set(), "sample": c[7],
+                                  "note": c[8] if len(c) > 8 else ""})
         g["count"] += int(c[6])
-        g["squares"] += 1
-    allow = read_tsv_rows(args["--allow"] or os.path.join(HERE, "op_coverage_allow.tsv"), 4)
-    base = read_tsv_rows(os.path.join(HERE, "op_coverage_baseline.tsv"), 3)
+        g["shown"].add(c[1])
+    allow_p = args["--allow"] or os.path.join(HERE, "op_coverage_allow.tsv")
+    allow = read_keyed(allow_p, 4)  # kind, base, opN, label (any square) -> reason
+    base_p = args["--baseline"] or os.path.join(HERE, "op_coverage_baseline.tsv")
+    baseline = read_keyed(base_p, 5)  # kind, base, opN, label, square
+
+    def state(key):
+        return "allow" if key[:4] in allow else "baseline" if key in baseline else "NEW"
+
     new, lines = [], []
     for key, g in sorted(gaps.items(), key=lambda kv: (-kv[1]["count"], kv[0])):
-        state = "allow" if key in allow else "baseline" if key in base else "NEW"
-        line = (f"{key[0]}\t{key[1]}\t{key[2]}\t{g['label']}\t{g['name']}\t{g['count']}\t{g['squares']}"
-                f"\t{g['sample']}\t{state}\t{g['note']}")
+        st = state(key)
+        shown = ",".join(sorted(g["shown"] - {key[1]}))
+        line = "\t".join(list(key) + [g["name"], str(g["count"]), g["sample"], st, shown, g["note"]])
         lines.append(line)
-        if state == "NEW":
+        if st == "NEW":
             new.append(line)
     if args["--tsv"]:
         with open(args["--tsv"], "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("kind\tid\top\tlabel\tname\tinstances\tsquares\tsample\tstate\tnote\n")
+            fh.write("kind\tbase\top\tlabel\tsquare\tname\tinstances\tsample\tstate\tshown_children\tnote\n")
             fh.write("".join(l + "\n" for l in lines))
+    if args["--write-baseline"]:
+        with open(args["--write-baseline"], "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("# C1 op coverage baseline (v8): real gaps of the first runtime report, shrink-only\n"
+                     "# (tools/ci/baseline_ratchet.py). kind\tbase\top\tlabel\tsquare\tname. Generated by\n"
+                     "# op_coverage.py --write-baseline from the Batch boot unbound-ops dump.\n")
+            for key, g in sorted(gaps.items()):
+                if key[:4] not in allow:
+                    fh.write("\t".join(list(key) + [g["name"]]) + "\n")
     if "--quiet" not in flags:
         for l in lines:
             print(l)
-    stale = [k for k in list(allow) + list(base) if k not in gaps]
-    noted = sum(1 for g in gaps.values() if g["note"])
+    stale_base = [k for k in baseline if k not in gaps]
+    stale_allow = [k for k in allow if not any(g[:4] == k for g in gaps)]
     a_n = sum(1 for a in area.values() if a == "A")
     print("--")
     print("out of scope: ground obj ops (the dump scans locs and npcs only); inventory iops; use-item-on"
           " (OpLocU/OpNpcU); sub-ops; instance maps. Needs a boot: not part of S1.")
-    print(f"built area A {a_n} squares, B {len(area)} squares (C1 uses {use}); dump rows {all_rows}")
+    print(f"built area A {a_n} squares, B {len(area)} squares (C1 uses {use}; the static scan found 336 A"
+          f" squares: sweeps that bind by label over every type make the runtime A wider); dump rows {all_rows}")
+    allow_rows = sum(1 for k in gaps if k[:4] in allow)
     print(f"op_coverage: {len(gaps)} gaps in area {use} (types {len({k[:2] for k in gaps})},"
-          f" instances {sum(g['count'] for g in gaps.values())}; with a dump note {noted});"
-          f" allow {sum(1 for k in gaps if k in allow)}, baseline {sum(1 for k in gaps if k in base)},"
-          f" NEW {len(new)}; stale allow/baseline rows {len(stale)}")
-    if allow and len(allow) > 0.2 * max(1, len(gaps) + len(stale)):
-        print(f"op_coverage: allow list {len(allow)} rows is over 20% of the report")
+          f" instances {sum(g['count'] for g in gaps.values())}); allow {allow_rows}, baseline"
+          f" {sum(1 for k in gaps if k in baseline)}, NEW {len(new)}; stale baseline rows {len(stale_base)},"
+          f" stale allow rows {len(stale_allow)}")
+    if allow_rows > 0.2 * max(1, len(gaps)):
+        print(f"op_coverage: FAIL allow-listed rows {allow_rows} are over 20% of {len(gaps)} gaps")
+        new.append("allow cap")
+    for esc, what, key in HISTORIC:
+        if key is None:
+            print(f"historic {esc} {what}: out of scope (inventory iop), C1 cannot catch it")
+        else:
+            st = state(key)
+            if int(key[4]) not in built:
+                verdict = "MASKED: square not in the built area"
+            else:
+                verdict = "would FAIL (caught)" if st == "NEW" else "MASKED by " + st
+            print(f"historic {esc} {what}: {verdict} {key}")
+            if verdict != "would FAIL (caught)":
+                new.append(f"historic {esc} masked")
     if "--report" in flags:
         return 0
     for l in new[:60]:
@@ -934,7 +987,7 @@ def runtime(args, flags):
 
 def main(argv):
     args = {"--cache": None, "--area": None, "--tsv": None, "--allow": None, "--oracle": None,
-            "--runtime": None}
+            "--runtime": None, "--baseline": None, "--write-baseline": None}
     flags = set()
     it = iter(argv)
     for a in it:
