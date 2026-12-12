@@ -1,0 +1,5 @@
+# Quest Helper steps whose target id cannot be resolved by qh_semantic.py --regen (which refuses any other
+# step that names an id but keeps none, and any row here that resolves again). Exception list: keep minimal.
+# helper_dir	step_var	reason
+rumdeal	fish5Slugs	id comes from RuneLite's FishingSpot.QUEST_RUM_DEAL enum (runelite-client, not in the Quest Helper source)
+thebloodmoonrises	talkToIvan	QH placeholder `1 /* TODO */` (TheBloodMoonRises.java:1329): QH has no id for Ivan here yet

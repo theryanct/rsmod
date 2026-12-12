@@ -183,7 +183,15 @@ RADIUS = 5
 NPC_RADIUS = 10  # npcs wander; QH's point is roughly their spawn
 FAR = 400
 DISPATCH = 5  # a trigger reaching writes under >= this many guards is a dispatcher: skipped
-ID_RE = re.compile(r'\b(?:NpcID|ObjectID|ItemID|QHObjectID|NullObjectID|NullNpcID)\.([A-Z][A-Z0-9_]*)\b')
+ID_RE = re.compile(r'\b(?:NpcID|ObjectID|ItemID|QHObjectID|NullObjectID|NullNpcID)\.(_?[A-Z0-9][A-Z0-9_]*)\b')
+TODO_RE = re.compile(r'\b\d+\s*/\*\s*TODO\b[^*]*\*/')  # QH's `1 /* TODO */` id placeholder: never an id
+STEP_ID_KIND = (('NpcStep', 'npc'), ('ObjectStep', 'loc'))  # step classes whose 2nd argument is the target id
+STEPS_ID_ALLOW = os.path.join(HERE, 'qh_steps_id_allow.tsv')
+
+
+def gamevals(text):
+    """Lowercased gameval names in text; QH escapes a name that starts with a digit (NpcID._0_39_54_X)."""
+    return {x[1:].lower() if x.startswith('_') else x.lower() for x in ID_RE.findall(text)}
 WP_RE = re.compile(r'new\s+WorldPoint\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)')
 STR_RE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
@@ -324,10 +332,12 @@ def related(a, b):
 # ---------------------------------------------------------------- Quest Helper parsing
 
 class QHHelper:
+    SYMS = {}  # 'npc'/'loc' -> {id: name}: maps QH's raw int ids (--regen sets it from .data/symbols)
+
     def __init__(self, d, files=None):
         self.dir = os.path.basename(d)
         files = files or sorted(glob.glob(os.path.join(d, '*.java')))
-        src = '\n'.join(strip_comments(read(f)) for f in files)
+        src = '\n'.join(strip_comments(TODO_RE.sub('QH_TODO', read(f))) for f in files)
         self.src = src
         self.assigns = {}   # var -> [rhs]
         self.calls = {}     # var -> [(method, argstring)]
@@ -376,7 +386,7 @@ class QHHelper:
         for rhs in self.assigns.get(var, [])[:6]:
             if re.match(r'new\s+\w*Step\b', rhs):
                 continue
-            out |= {x.lower() for x in ID_RE.findall(rhs)}
+            out |= gamevals(rhs)
             if depth < 3:
                 for ident in set(re.findall(r'\b([a-z]\w*)\b', rhs)) - {var, 'new', 'this', 'true', 'false', 'null'}:
                     if ident in self.assigns:
@@ -402,7 +412,12 @@ class QHHelper:
                     out += self.leaves(args[1], '(inline)', depth + 1, seen)
             else:
                 body = expr[i + 1:j]
-                targets = sorted({x.lower() for x in ID_RE.findall(body)})
+                found = gamevals(body)
+                kind = next((k for c, k in STEP_ID_KIND if cls.endswith(c)), None)
+                idarg = args[1].strip() if kind and len(args) > 1 else ''
+                if idarg:
+                    found |= self.arg_ids(idarg, kind)
+                targets = sorted(found)
                 pts = [tuple(map(int, p)) for p in WP_RE.findall(body)]
                 txt = STR_RE.findall(body)
                 items = set()
@@ -410,14 +425,15 @@ class QHHelper:
                     if re.fullmatch(r'[a-z]\w*', a) and a in self.assigns:
                         items |= self.req_items(a)
                 out.append({'var': var, 'cls': cls, 'targets': targets, 'points': pts,
-                            'text': txt[0] if txt else '', 'items': sorted(items - set(targets))})
+                            'text': txt[0] if txt else '', 'items': sorted(items - set(targets)),
+                            'idarg': idarg})
             for cm in re.finditer(r'\.\s*(addStep|addAlternateNpcs|addAlternateObjects)\s*\(', chain):
                 k = cm.end() - 1
                 a = split_args(chain[k + 1:match_close(chain, k)])
                 if cm.group(1) == 'addStep' and a:
                     out += self.leaves(a[-1], '(inline)', depth + 1, seen)
                 elif out:
-                    out[0]['targets'] = sorted(set(out[0]['targets']) | {x.lower() for x in ID_RE.findall(','.join(a))})
+                    out[0]['targets'] = sorted(set(out[0]['targets']) | gamevals(','.join(a)))
             return out
         m = re.fullmatch(r'(\w+)(?:\s*\.\s*\w+\s*\(.*\))?', expr, re.S)
         if m and m.group(1) in self.assigns and m.group(1) not in seen:
@@ -435,9 +451,28 @@ class QHHelper:
                 else:
                     for lf in out:
                         if lf['var'] == v:
-                            lf['targets'] = sorted(set(lf['targets']) | {x.lower() for x in ID_RE.findall(a)})
+                            lf['targets'] = sorted(set(lf['targets']) | gamevals(a))
             return out
         return []
+
+    def arg_ids(self, a, kind, depth=0):
+        """Target names behind a step's id argument: gamevals, raw ints / int[] literals (via SYMS), or a
+        local/field var holding either (up to 3 hops). Unresolvable (QH_TODO, an outside enum) -> empty."""
+        a = a.strip()
+        out = gamevals(a)
+        if re.fullmatch(r'\d+|new\s+int\s*\[\s*\]\s*\{[\d\s,]*\}', a):
+            syms = self.SYMS.get(kind, {})
+            out |= {syms[n] for n in re.findall(r'\d+', a) if n in syms}
+        elif depth < 3 and re.fullmatch(r'[A-Za-z_]\w*', a) and a in self.assigns:
+            for rhs in self.assigns[a]:
+                if rhs != a:
+                    out |= self.arg_ids(rhs, kind, depth + 1)
+        return out
+
+    def lost_ids(self):
+        """(step var, id argument) of every step that names a target id QH-side but kept none."""
+        leaves = [lf for lfs in self.by_value().values() for lf in lfs] + self.all_steps()
+        return {(lf['var'], lf['idarg']) for lf in leaves if lf.get('idarg') and not lf['targets']}
 
     def by_value(self):
         res = {}
@@ -929,8 +964,15 @@ def regen(qh_path):
     if not qh_dirs:
         sys.exit(f'qh_semantic: no Quest Helper helpers under {qhroot}')
     split = regen_helper_vars(qh_path)
+    symdir = os.path.join(ROOT, '.data', 'symbols')
+    if not os.path.exists(os.path.join(symdir, 'npc.sym')):
+        symdir = os.path.expanduser('~/code/rsmod/.data/symbols')
+    QHHelper.SYMS = {'npc': _sym('npc', symdir), 'loc': _sym('loc', symdir)}
+    allow = load_steps_id_allow()
+    lost = set()
     n = 0
-    with open(STEPS_TSV, 'w', encoding='utf-8', newline='\n') as w:
+    tmp = STEPS_TSV + '.tmp'
+    with open(tmp, 'w', encoding='utf-8', newline='\n') as w:
         w.write('\n'.join(HEADER) + '\n')
 
         def row(qd, v, lf):
@@ -945,6 +987,7 @@ def regen(qh_path):
                 w.write(f'{qd}\tnone\t\t\t\t\t\t\n')
                 continue
             n += 1
+            lost |= {(qd, var, a) for var, a in qh.lost_ids()}
             written = set()
             for v in sorted(byv):
                 for lf in byv[v]:
@@ -960,8 +1003,32 @@ def regen(qh_path):
             for v in sorted(byv):
                 for lf in byv[v]:
                     row(f'{qd}@{var.split(":")[1]}', v, lf)
+    # Must-fail: a QH step that names a target id must keep one (117 rows lost theirs unseen until 12-12).
+    bad = sorted(x for x in lost if x[:2] not in allow)
+    stale = sorted(k for k in allow if k not in {x[:2] for x in lost})
+    if bad or stale:
+        os.remove(tmp)
+        for qd, var, a in bad:
+            print(f'qh_semantic: LOST-ID {qd} {var}: QH names {a[:60]!r} but no target resolved')
+        for qd, var in stale:
+            print(f'qh_semantic: STALE-ALLOW {qd} {var}: resolves now; drop it from {os.path.relpath(STEPS_ID_ALLOW)}')
+        sys.exit(f'qh_semantic: --regen refused ({len(bad)} lost id(s), {len(stale)} stale allow row(s)); '
+                 f'{os.path.relpath(STEPS_TSV)} left unchanged')
+    os.replace(tmp, STEPS_TSV)
     print(f'qh_semantic: wrote {os.path.relpath(STEPS_TSV)} ({n} helpers with steps, {len(qh_dirs)} dirs, '
-          f'{len(split)} split-var helper classes)')
+          f'{len(split)} split-var helper classes, {len(lost)} allowed unresolved id(s))')
+
+
+def load_steps_id_allow():
+    """STEPS_ID_ALLOW: (helper_dir, step var) -> reason, for QH steps whose id cannot resolve."""
+    out = {}
+    if os.path.exists(STEPS_ID_ALLOW):
+        for line in open(STEPS_ID_ALLOW, encoding='utf-8'):
+            p = line.rstrip('\n').split('\t')
+            if line.startswith('#') or len(p) < 3 or not p[2].strip():
+                continue
+            out[(p[0], p[1])] = p[2]
+    return out
 
 
 SPLIT_STEPS = {}  # helper_dir@var -> (byv, []) for SPLIT-VAR helper classes

@@ -427,6 +427,57 @@ def case_handin_inline_names():
     return r.stdout.strip() == want, f"got={r.stdout.strip()} err={r.stderr[-300:]}"
 
 
+QH_IDS_JAVA = """public class Demo {
+    protected void setupSteps() {
+        var shops = new int[]{NpcID.SHOP_ONE, NpcID.SHOP_TWO};
+        int[] PAIR = new int[]{NpcID.FROG_A, NpcID.FROG_B};
+        fish = new NpcStep(this, NpcID._0_39_54_SPOT, new WorldPoint(1, 2, 0), "Fish.");
+        dog = new NpcStep(this, 16504, new WorldPoint(3, 4, 0), "Dog.");
+        shop = new NpcStep(this, shops, new WorldPoint(5, 6, 0), "Shop.");
+        monks = new NpcStep(this, new int[]{16155, 16125}, new WorldPoint(7, 8, 0), "Monks.");
+        frogs = new NpcStep(this, PAIR, new WorldPoint(9, 10, 0), "Frogs.");
+        ivan = new NpcStep(this, 1 /* TODO */, new WorldPoint(11, 12, 0), "");
+        rock = new ObjectStep(this, 999, new WorldPoint(13, 14, 0), "Rock.");
+        named = new NpcStep(this, NpcID.COOK, new WorldPoint(15, 16, 0), "Cook.");
+    }
+    public Map<Integer, QuestStep> loadSteps() {
+        steps.put(1, fish);
+        steps.put(2, dog);
+        steps.put(3, shop);
+        steps.put(4, monks);
+        steps.put(5, frogs);
+        steps.put(6, ivan);
+        steps.put(7, rock);
+        steps.put(8, named);
+        return steps;
+    }
+}
+"""
+
+
+def case_qh_step_ids_kept():
+    """qh_semantic (qh_steps.tsv --regen): a Quest Helper step keeps the id it names, in every form QH
+    writes it: an `NpcID._0_..` escaped gameval, a raw int, an int[] literal, a local/field int[] var, an
+    ObjectStep int; a `1 /* TODO */` placeholder keeps none and is reported as lost (never npc 1)."""
+    import qh_semantic as qs
+    d = tempfile.mkdtemp(prefix="qh-ids-")
+    TMP.append(d)
+    with open(os.path.join(d, "Demo.java"), "w", encoding="utf-8") as f:
+        f.write(QH_IDS_JAVA)
+    old = getattr(qs.QHHelper, "SYMS", None)
+    qs.QHHelper.SYMS = {"npc": {"16504": "dogq_dog_stray", "16155": "monk", "16125": "vyre", "1": "molanisk"},
+                        "loc": {"999": "some_rock"}}
+    try:
+        qh = qs.QHHelper(d)
+        got = {v: [lf["targets"] for lf in lfs] for v, lfs in qh.by_value().items()}
+        lost = sorted(qh.lost_ids())
+    finally:
+        qs.QHHelper.SYMS = old
+    want = {1: [["0_39_54_spot"]], 2: [["dogq_dog_stray"]], 3: [["shop_one", "shop_two"]],
+            4: [["monk", "vyre"]], 5: [["frog_a", "frog_b"]], 6: [[]], 7: [["some_rock"]], 8: [["cook"]]}
+    return got == want and lost == [("ivan", "QH_TODO")], f"got={got} lost={lost}"
+
+
 def case_importer_exports():
     """Every name other tools take from quest_check must exist (a removed QUESTDEF crashed the Quest
     transcript diff step): transcript_diff's `qc.<name>` uses, plus every `from quest_check import ...`
@@ -488,6 +539,7 @@ CASES = [
     ("fail: ground spawn duplicated by a quest spawn within 2 tiles", case_ground_dupe_fails),
     ("pass: ground spawn 10 tiles from the quest spawn", case_ground_far_passes),
     ("fail: ground spawn check without a cache", case_ground_no_cache_fails),
+    ("qh_steps: every QH step id form is kept; a TODO placeholder is reported lost", case_qh_step_ids_kept),
 ]
 
 
