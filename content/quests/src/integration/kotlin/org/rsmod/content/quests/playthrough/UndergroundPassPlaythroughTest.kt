@@ -351,7 +351,7 @@ class UndergroundPassPlaythroughTest {
         val KOFTIK_GRID = coords("0_38_151_52_14")
         val KOFTIK_MAZE = coords("0_37_150_54_7")
         val KOFTIK_LAIR = coords("1_33_73_59_53")
-        val BOULDER = coords("0_37_149_29_60")
+        val BOULDER = coords("0_37_150_34_8")
         val PALADINS =
             listOf(coords("0_37_151_56_57"), coords("0_37_151_54_57"), coords("0_37_151_58_55"))
         val NILOOF = coords("0_36_153_11_15")
