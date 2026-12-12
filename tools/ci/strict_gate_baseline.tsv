@@ -56,7 +56,7 @@ GardenOfTranquillity	garden of tranquillity playthrough	FAIL	22	217	NO_ROUTE	Tal
 GertrudesCat	gertrudes cat playthrough	FAIL	23	35	NO_ROUTE	use seasoned_sardine on gertrudescat
 GettingAhead	getting ahead playthrough	PASS	51	51	-	-
 GhostsAhoy	ghosts ahoy playthrough	FAIL	8	92	OTHER	Talk-to ahoy_necrovarus
-GiantDwarf	giant dwarf playthrough	FAIL	53	84	NO_STATE_CHANGE	Talk-to dwarf_city_secretary_purple_pewter
+GiantDwarf	giant dwarf playthrough	PASS	84	84	-	-
 GoblinDiplomacy	goblin diplomacy armour by talk-to	PASS	15	15	-	-
 Golem	the golem playthrough	FAIL	42	89	NO_ROUTE	Climb-down golem_insidestairs_top
 GrandTree	grand tree close at the daconia hand-in	FAIL	9	71	NO_ROUTE	Talk-to grandtree_narnode_2ops
@@ -78,7 +78,7 @@ LegendsQuest	legends quest - start to finish	FAIL	11	223	RELOG_LOSS	Talk-to radi
 LostCity	lost city playthrough	FAIL	21	22	RELOG_LOSS	Open zanarisdoor
 LostLover	lost lover playthrough	PASS	8	8	-	-
 LostTribe	lost tribe playthrough	FAIL	6	41	RELOG_LOSS	Talk-to lost_tribe_sigmund
-LunarDice	five numbers from the dice send you back to the centre	FAIL	18	28	CRASH	-
+LunarDice	five numbers from the dice send you back to the centre	PASS	28	28	-	-
 LunarDream	brazier and kindling take you into the dream, the being starts the trials	PASS	36	36	-	-
 LunarMe	the being sends you to fight me, me's defeat moves the quest to 180	FAIL	3	9	NO_ROUTE	Talk-to lunar_moon_dream_man
 LunarMimic	copy the mimic's five emotes and go back to the centre	FAIL	3	42	NO_ROUTE	Talk-to lunar_moon_dream_music_game_man

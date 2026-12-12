@@ -1124,6 +1124,12 @@ constructor(
         private val sequence = SequenceRandom(size = 128)
         private val default = DefaultGameRandom(seed = 123456)
 
+        /**
+         * World tickers' own seeded stream under [isolatePins]: a ticker that draws a run-dependent
+         * number of values (anything clocked) must not move the stream the step's rolls read.
+         */
+        private val tickerDefault = DefaultGameRandom(seed = 654321)
+
         /** @see [SequenceRandom.next] */
         public var next: Int by sequence::next
 
@@ -1133,6 +1139,23 @@ constructor(
         /** Queued values not yet consumed. */
         public val pending: Boolean
             get() = sequence.hasNext
+
+        /** How many queued values are not yet consumed. */
+        public val pendingCount: Int
+            get() = sequence.pendingCount
+
+        /**
+         * Strict playthroughs only (default off, so every other test keeps the plain queue): a
+         * queued value goes to a roller that belongs to the step that pinned it. World tickers (the
+         * GameLifecycle listeners and the world main/post tick processes: the Mage Training Arena's
+         * bonus-shape timer, other minigame timers) fall through to the seeded random and leave
+         * the queue alone, and a pinned value outside the roll's range throws, naming the caller.
+         * Triage L14: before this a ticker consumed a pin and `others[13]` crashed LunarNumbers.
+         */
+        public var isolatePins: Boolean = false
+
+        /** Rolls a world ticker made while values were queued (they got the seeded random). */
+        public var divertedRolls: Int = 0
 
         /** Drops every queued value not yet consumed (later rolls are the seeded default again). */
         public fun clearQueued() {
@@ -1145,30 +1168,76 @@ constructor(
                 next = if (value) 0 else 1
             }
 
+        private enum class Source {
+            PIN,
+            DEFAULT,
+            TICKER,
+        }
+
+        /** Where this roll's value comes from (see [isolatePins]). */
+        private fun source(min: Int, maxInclusive: Int): Source {
+            if (!isolatePins) return if (sequence.hasNext) Source.PIN else Source.DEFAULT
+            if (isWorldTicker()) {
+                if (sequence.hasNext) divertedRolls++
+                return Source.TICKER
+            }
+            if (!sequence.hasNext) return Source.DEFAULT
+            val value = sequence.next
+            check(value in min..maxInclusive) {
+                "pinned random value $value is outside the roll's range $min..$maxInclusive " +
+                    "(called from ${callerFrame()}); a pin is for the step's own roll"
+            }
+            return Source.PIN
+        }
+
+        private fun isWorldTicker(): Boolean =
+            StackWalker.getInstance().walk { frames ->
+                var tick = false
+                var phased = false
+                for (frame in frames) {
+                    val cls = frame.className
+                    if (cls.endsWith(".WorldMainTickProcess") || cls.endsWith(".WorldPostTickProcess")) return@walk true
+                    if (cls.endsWith(".GameCycle")) {
+                        when (frame.methodName) {
+                            "tick" -> tick = true
+                            "preTick", "postTick" -> phased = true
+                        }
+                    }
+                }
+                // StartCycle / LateCycle / EndCycle listeners run inline in GameCycle.tick.
+                tick && !phased
+            }
+
+        private fun callerFrame(): String =
+            StackWalker.getInstance().walk { frames ->
+                frames
+                    .filter { !it.className.startsWith("org.rsmod.api.testing") && !it.className.startsWith("java.") }
+                    .findFirst()
+                    .map { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+                    .orElse("?")
+            }
+
         internal inner class InternalRandomImpl : GameRandom {
-            override fun of(maxExclusive: Int): Int {
-                return if (sequence.hasNext) {
-                    sequence.of(maxExclusive)
-                } else {
-                    default.of(maxExclusive)
+            override fun of(maxExclusive: Int): Int =
+                when (source(0, maxExclusive - 1)) {
+                    Source.PIN -> sequence.of(maxExclusive)
+                    Source.DEFAULT -> default.of(maxExclusive)
+                    Source.TICKER -> tickerDefault.of(maxExclusive)
                 }
-            }
 
-            override fun of(minInclusive: Int, maxInclusive: Int): Int {
-                return if (sequence.hasNext) {
-                    sequence.of(minInclusive, maxInclusive)
-                } else {
-                    default.of(minInclusive, maxInclusive)
+            override fun of(minInclusive: Int, maxInclusive: Int): Int =
+                when (source(minInclusive, maxInclusive)) {
+                    Source.PIN -> sequence.of(minInclusive, maxInclusive)
+                    Source.DEFAULT -> default.of(minInclusive, maxInclusive)
+                    Source.TICKER -> tickerDefault.of(minInclusive, maxInclusive)
                 }
-            }
 
-            override fun randomDouble(): Double {
-                return if (sequence.hasNext) {
-                    sequence.randomDouble()
-                } else {
-                    default.randomDouble()
+            override fun randomDouble(): Double =
+                when (source(Int.MIN_VALUE, Int.MAX_VALUE)) {
+                    Source.PIN -> sequence.randomDouble()
+                    Source.DEFAULT -> default.randomDouble()
+                    Source.TICKER -> tickerDefault.randomDouble()
                 }
-            }
         }
     }
 
