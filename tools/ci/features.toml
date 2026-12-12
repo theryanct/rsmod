@@ -62,10 +62,11 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/verify.py" = ["tools/ci/verify_logic_test.py", "tools/ci/verify_modes_test.py", "tools/ci/rail_rows_test.py"]
 "tools/ci/rail_rows.py" = ["tools/ci/rail_rows_test.py"]
 # Its PATTERNS / EXEMPT / DELEGATE decide ratchet-guard; rail_rows_test pins suppress, _max, EXEMPT, DELEGATE.
-"tools/ci/baseline_ratchet.py" = ["tools/ci/rail_rows_test.py"]
+"tools/ci/baseline_ratchet.py" = ["tools/ci/rail_rows_test.py", "tools/ci/baseline_ratchet_test.py"]
 "tools/ci/gate_eval.py" = ["tools/ci/gate_eval_test.py"]
 "tools/ci/deploy_check.py" = ["tools/ci/deploy_check_test.py"]
-"tools/ci/stage_invisible.py" = ["tools/ci/stage_invisible_test.py"]
+# baseline_ratchet imports STAMP from it: a changed stamp format changes what counts as a re-stamp.
+"tools/ci/stage_invisible.py" = ["tools/ci/stage_invisible_test.py", "tools/ci/baseline_ratchet_test.py"]
 "tools/quest-check/op_coverage.py" = ["tools/quest-check/op_coverage_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
@@ -100,6 +101,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/gate_eval_test.py" = "GATE-EVAL-FIXTURES cases="
 "tools/ci/deploy_check_test.py" = "DEPLOY-CHECK-FIXTURES cases="
 "tools/ci/stage_invisible_test.py" = "STAGE-INVISIBLE-FIXTURES cases="
+"tools/ci/baseline_ratchet_test.py" = "BASELINE-RATCHET-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
