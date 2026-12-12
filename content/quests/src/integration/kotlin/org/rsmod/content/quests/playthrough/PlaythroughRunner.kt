@@ -886,6 +886,7 @@ class PlaythroughRunner(
         // A pin set by an earlier setup step (pinRandom is in the prefix) is for a later roll: the
         // login scripts' rolls during the relog must not eat it.
         scope.random.pinsHeld = true
+        warmingUp = true
         try {
             while (relogs < WARM_UP_RELOGS) {
                 val loaded = scope.relog()
@@ -900,6 +901,7 @@ class PlaythroughRunner(
             }
         } finally {
             scope.random.pinsHeld = false
+            warmingUp = false
         }
         val lost = ArrayList(setupLost(setup, last))
         for ((id, count) in logBefore) {
@@ -1137,12 +1139,17 @@ class PlaythroughRunner(
     /** The game messages of the last few steps (they only live one tick), for failure reports. */
     private val recentMessages = ArrayDeque<String>()
 
+    /** True while [warmUpRelog] ticks: no in-step sampling (see [tick]). */
+    private var warmingUp = false
+
     /** [scope] advance that keeps each tick's game messages in [recentMessages]. */
     private fun tick(ticks: Int = 1) {
         repeat(ticks) {
             scope.advance()
             // Evidence only: a sampling fault must never fail the playthrough itself.
-            runCatching { sampleInStep() }.onFailure { println("STAGE-INSTEP-ERROR\t${quest.name}\t$it") }
+            // Not while warming up: currentStep is still the last setup step, so a prefix spawn
+            // would be credited to it as its own (InStepSightings).
+            if (!warmingUp) runCatching { sampleInStep() }.onFailure { println("STAGE-INSTEP-ERROR\t${quest.name}\t$it") }
             for (m in scope.client.filterIsInstance<MessageGame>()) {
                 recentMessages.addLast(m.message)
                 if (recentMessages.size > RECENT_MESSAGES) recentMessages.removeFirst()

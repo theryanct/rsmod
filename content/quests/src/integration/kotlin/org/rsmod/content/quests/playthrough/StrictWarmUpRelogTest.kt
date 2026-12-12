@@ -9,7 +9,10 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
@@ -169,6 +172,56 @@ class StrictWarmUpRelogTest {
         runPlaythrough(relogOnly()) { LoginFixtureScript.set(player, COUNTER_VARP, 7) }
     }
 
+    /**
+     * The warm-up relog holds the pin queue, a fill and named ticker pins: the first step after it
+     * still sees the value. [HoldProbeScript] rolls at every login and on every tick, so each of
+     * these goes red if `pinsHeld` is removed (a login or a warm-up tick eats the value).
+     */
+    @Test
+    fun GameTestState.`strict - a pin set before the warm-up reaches the first step`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, HoldProbeScript::class) {
+                pinRandom(777)
+                server("first step rolls once") { _ ->
+                    val rolled = HoldProbeScript.random.of(1000)
+                    check(rolled == 777) { "the step's roll got $rolled, not the pinned 777 (a login ate it?)" }
+                }
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`strict - a fill set before the warm-up reaches the first step`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, HoldProbeScript::class) {
+                fillRandom(555)
+                server("first step rolls once") { _ ->
+                    val rolled = HoldProbeScript.random.of(1000)
+                    check(rolled == 555) { "the step's roll got $rolled, not the fill 555 (a login read it?)" }
+                }
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`strict - a ticker pin set before the warm-up is not taken by its warm-up ticks`() {
+        PlaythroughMode.strict = true
+        HoldProbeScript.tickRolls.clear()
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, HoldProbeScript::class) {
+                pinTickerRandom("HoldProbeScript", 777)
+                server("no tick has taken the pin yet") { _ ->
+                    check(777 !in HoldProbeScript.tickRolls) {
+                        "a warm-up tick took the ticker pin: ${HoldProbeScript.tickRolls.take(8)}"
+                    }
+                }
+            }
+        )
+        assertTrue(777 in HoldProbeScript.tickRolls, "the pin should reach the named ticker after the warm-up")
+    }
+
     private fun relogOnly(): Playthrough =
         playthrough(COOKS_ASSISTANT, CooksAssistant::class, LoginFixtureScript::class) { relog() }
 
@@ -224,6 +277,23 @@ class StrictWarmUpRelogTest {
             fun get(player: Player, name: String): Int = player.vars[type(name)]
 
             fun set(player: Player, name: String, value: Int) = VarPlayerIntMapSetter.set(player, type(name), value)
+        }
+    }
+
+    /** Rolls at every login (a step-phase roll) and on every tick (a ticker), recording both. */
+    class HoldProbeScript @Inject constructor(gameRandom: GameRandom) : PluginScript() {
+        init {
+            random = gameRandom
+        }
+
+        override fun ScriptContext.startup() {
+            onPlayerLogin { random.of(1000) }
+            onEvent<GameLifecycle.LateCycle> { tickRolls += random.of(1000) }
+        }
+
+        companion object {
+            lateinit var random: GameRandom
+            val tickRolls: MutableList<Int> = java.util.concurrent.CopyOnWriteArrayList()
         }
     }
 
