@@ -855,9 +855,12 @@ class PlaythroughRunner(
                 // Recounted at login from the player's own state (the collection log, 12-12 run: a test-set
                 // 7 reads 0 after login): not setup state a login can lose.
                 isCounterVarp(name) -> Unit
-                // Clocks, regenerating and derived varps: the ones relog() already lets rise. A +1 can
-                // clear low bits (7 -> 8), so they may rise, never fall.
-                name in CLOCK_VARPS || name in REGEN_VARPS || name in DERIVED_VARPS ->
+                // Login recounts quest points from quest states: a test's injected qp is replaced (the
+                // same exemption relog() makes in strict mode; Heroes' Quest 55 -> 13, run 48932307122).
+                name in DERIVED_VARPS -> Unit
+                // Clocks and regenerating varps: the ones relog() already lets rise. A +1 can clear
+                // low bits (7 -> 8), so they may rise, never fall.
+                name in CLOCK_VARPS || name in REGEN_VARPS ->
                     if (now.toUInt() < value.toUInt()) out += "varp $name $value -> $now"
                 // Any other varp is a set of flags: the catch-up may set bits, never clear one (a
                 // cleared low bit plus a set higher bit still rises numerically: ClientOfKourend).
