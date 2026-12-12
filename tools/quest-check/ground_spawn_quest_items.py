@@ -14,13 +14,14 @@ in Dwarf Cannon). Rules, each world spawn is a hit when:
   quest-dupe  the same obj is spawned within 2 tiles by content/quests objs.toml (the quest module
               owns that spawn).
 
-quest-item and loc-twin need the cache (<data>/cache/vanilla + <data>/symbols); without it they are
-skipped with a warning. Allowlist: tools/quest-check/ground_spawn_quest_items_allow.tsv
+quest-item and loc-twin need the cache (<data>/cache/vanilla + <data>/symbols; <data> is --data,
+else $RSMOD_DATA, else <repo_root>/.data); without it the run fails, unless --no-cache asks for
+quest-dupe only. Allowlist: tools/quest-check/ground_spawn_quest_items_allow.tsv
   obj<TAB>reason            (allows every spawn of the obj), or
   obj<TAB>coords<TAB>reason (one spawn, coords as in the toml).
 
-Usage: python -I tools/quest-check/ground_spawn_quest_items.py [--data DIR] [repo_root]
-Exit 1 when there are hits (each printed as rule, obj, coords, detail), else 0.
+Usage: python -I tools/quest-check/ground_spawn_quest_items.py [--no-cache] [--data DIR] [repo_root]
+Exit 1 when there are hits (each printed as rule, obj, coords, detail) or the cache is missing, else 0.
 """
 import os
 import re
@@ -28,17 +29,15 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 args = sys.argv[1:]
+NO_CACHE = "--no-cache" in args  # explicit: run quest-dupe only (fixtures); never a silent skip
+args = [a for a in args if a != "--no-cache"]
 data_dir = None
 if args[:1] == ["--data"]:
     data_dir = args[1]
     args = args[2:]
 ROOT = os.path.abspath(args[0] if args else os.path.join(HERE, "..", ".."))
 if data_dir is None:
-    data_dir = os.environ.get("RSMOD_DATA") or next(
-        (d for d in (os.path.join(ROOT, ".data"), os.path.expanduser("~/code/rsmod/.data"))
-         if os.path.isdir(os.path.join(d, "cache", "vanilla"))),
-        None,
-    )
+    data_dir = os.environ.get("RSMOD_DATA") or os.path.join(ROOT, ".data")
 
 WORLD = os.path.join(ROOT, "content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/objs.toml")
 QUEST_SPAWNS = os.path.join(ROOT, "content/quests/src/main/resources/org/rsmod/content/quests/objs.toml")
@@ -239,14 +238,12 @@ def main():
                 hits.append(("quest-dupe", obj, coords, f"content/quests objs.toml spawns it at {qc}"))
                 break
 
-    cache = None
-    if data_dir:
+    cache, cache_error = None, None
+    if not NO_CACHE:
         try:
             cache = CacheData(data_dir)
-        except (OSError, KeyError, ValueError) as e:
-            print(f"warning: cache unreadable under {data_dir} ({e}); quest-item/loc-twin skipped")
-    else:
-        print("warning: no cache (.data/cache/vanilla); quest-item/loc-twin skipped")
+        except (OSError, KeyError, ValueError, ImportError) as e:
+            cache_error = f"cache or symbols unreadable under {data_dir} ({type(e).__name__}: {e})"
 
     if cache:
         q_loc_ids = {i for i, n in cache.loc_names.items() if n in q_locs}
@@ -282,8 +279,13 @@ def main():
         seen.add((rule, obj, coords))
         print(f"{rule}\t{obj}\t{coords}\t{detail}")
         shown += 1
-    print(f"ground-spawn-quest-items: {shown} hits ({len(world)} world spawns)")
-    return 1 if shown else 0
+    if cache_error:
+        print(f"ground-spawn-quest-items FAIL {cache_error}: quest-item/loc-twin cannot run "
+              "(set RSMOD_DATA, or pass --no-cache to run quest-dupe only)")
+    rules = "quest-dupe" if NO_CACHE else "quest-dupe,quest-item,loc-twin"
+    print(f"ground-spawn-quest-items: {shown} hits ({len(world)} world spawns) rules={rules}"
+          + (" CACHE-MISSING" if cache_error else ""))
+    return 1 if shown or cache_error else 0
 
 
 def similar(a, b):

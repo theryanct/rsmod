@@ -127,6 +127,23 @@ jobs:
         run: |
           if [ -f tools/quest-check/quest_check.py ]; then python3 tools/quest-check/quest_check.py; else echo "::error::quest check: tool missing (restore it or remove this gate)"; exit 1; fi
 
+      # G1: quest_check must-fail/must-pass fixtures (rules 4-7, shared QuestDef discovery, quest_dod
+      # names), plus sic_residue and ground_spawn_quest_items cases. Seconds, no cache.
+      - name: Quest check fixtures (G1)
+        run: |
+          python3 -I tools/quest-check/quest_check_test.py
+
+      # Wiki {{sic}} residue in quest dialogue (committed reasons snapshot; any hit fails).
+      - name: Sic residue check
+        run: |
+          python3 -I tools/quest-check/sic_residue.py
+
+      # World ground spawns that duplicate a quest's own source (needs .data cache + symbols from
+      # the RS Mod setup above; a missing cache fails).
+      - name: Ground spawn quest items check
+        run: |
+          python3 -I tools/quest-check/ground_spawn_quest_items.py
+
       # BOSS SPECS (static, seconds): every spec matches schema.toml (unknown keys/enums fail) and its
       # [wiki] keys match the committed Wiki infobox snapshot (drift fails). Live-Wiki drift is
       # report-only in the nightly. Skipped until present.
