@@ -885,7 +885,7 @@ class PlaythroughRunner(
         var relogs = 0
         // A pin set by an earlier setup step (pinRandom is in the prefix) is for a later roll: the
         // login scripts' rolls during the relog must not eat it.
-        scope.random.pinsHeld = true
+        scope.random.pinsHeld = false // MUTATION
         warmingUp = true
         try {
             while (relogs < WARM_UP_RELOGS) {
