@@ -1154,6 +1154,13 @@ constructor(
          */
         public var isolatePins: Boolean = false
 
+        /**
+         * While true (under [isolatePins]) no step roll takes a queued value or fill and no
+         * ticker takes a named ticker pin: every roller reads the seeded streams. The strict warm-up relog holds the queue so a login script's roll
+         * cannot eat a pin set by an earlier setup step.
+         */
+        public var pinsHeld: Boolean = false
+
         /** Rolls a world ticker made while values were queued (they got the seeded random). */
         public var divertedRolls: Int = 0
 
@@ -1236,7 +1243,8 @@ constructor(
             }
             val frames = callerFrames()
             if (isTicker(frames)) {
-                for ((cls, _) in frames) {
+                // Held: a named ticker pin set before the strict warm-up relog is for a later tick.
+                for ((cls, _) in if (pinsHeld) emptyList() else frames) {
                     val queue = tickerPins[cls]
                     if (queue == null || queue.isEmpty()) continue
                     val pinned = queue.first()
@@ -1251,6 +1259,8 @@ constructor(
                 if (sequence.hasNext) divertedRolls++
                 return Source.TICKER
             }
+            // Held (the strict warm-up relog): no pin and no fill is spent on a login's rolls.
+            if (pinsHeld) return Source.DEFAULT
             if (!sequence.hasNext) {
                 if (fillRemaining <= 0) return Source.DEFAULT
                 check(fillValue in min..maxInclusive) {

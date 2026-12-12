@@ -103,7 +103,10 @@ class StrictQuestReportTest {
             val raw = e.message ?: e.toString()
             val message = oneLine(raw)
             val step = PlaythroughMode.strictFailStep ?: "-"
-            val reason = message.substringAfter("$step: ", message)
+            // A crash (not a PlaythroughFailure) names its first frames: the message alone ("Index 13 out
+            // of bounds for length 3") says nothing about where.
+            val frames = if (e is PlaythroughFailure) "" else " @ " + e.stackTrace.take(6).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+            val reason = message.substringAfter("$step: ", message) + frames
             return Row(
                 name, main.name, "FAIL", step, kind(raw, e), reason, PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
@@ -130,25 +133,7 @@ class StrictQuestReportTest {
     private fun PlaythroughStep.isExpect(): Boolean =
         this is PlaythroughStep.ExpectComplete || this is PlaythroughStep.ExpectState
 
-    /**
-     * The failure class, from the failure's own text only: the TRACE trailer (12-09) lists "options
-     * offered" and recent messages, and once put 22 relog-loss rows (and others) under OPTIONS.
-     */
-    private fun kind(raw: String, e: Throwable): String {
-        val message = raw.substringBefore("\n  TRACE").substringBefore("; last closes: ")
-        TAG.find(message)?.let { return it.groupValues[1] }
-        return when {
-            "AUTO-RELOG" in message || "lost on relog" in message -> "RELOG_LOSS"
-            "MID-RELOG" in message -> "MID_RELOG"
-            e !is PlaythroughFailure -> "CRASH"
-            "not world-spawned" in message -> "NPC_SPAWN"
-            "can't reach that" in message -> "REACH_REFUSED"
-            "state unchanged" in message || "expected state" in message || "expected the complete" in message -> "STATE"
-            "dialogue never opened" in message -> "NO_DIALOGUE"
-            "option" in message -> "OPTIONS"
-            else -> "OTHER"
-        }
-    }
+    private fun kind(raw: String, e: Throwable): String = strictFailureClass(raw, e)
 
     private fun write(rows: List<Row>, suffix: String, hooked: Boolean, total: Int, nanos: Long) {
         val dir = File("build/reports").apply { mkdirs() }
@@ -196,7 +181,6 @@ class StrictQuestReportTest {
     private fun oneLine(text: String): String = text.replace('\n', ' ').replace('\r', ' ').take(MAX_CHARS)
 
     private companion object {
-        val TAG = Regex("""\[([A-Z_]+)\]""")
         const val REASON_CHARS = 300
         const val MAX_CHARS = 2000
         const val PACKAGE = "org.rsmod.content.quests.playthrough"
@@ -227,5 +211,28 @@ class StrictQuestReportTest {
                 .filter { '$' !in it }
                 .mapNotNull { runCatching { Class.forName("$PACKAGE.$it", false, loader).kotlin }.getOrNull() }
         }
+    }
+}
+
+private val FAILURE_TAG = Regex("""\[([A-Z_]+)\]""")
+
+/**
+ * The strict report's failure class, from the failure's own text only: the TRACE trailer (12-09)
+ * lists "options offered" and recent messages, and once put 22 relog-loss rows (and others) under
+ * OPTIONS. Internal for the runner's own tests (StrictWarmUpRelogTest).
+ */
+internal fun strictFailureClass(raw: String, e: Throwable): String {
+    val message = raw.substringBefore("\n  TRACE").substringBefore("; last closes: ")
+    FAILURE_TAG.find(message)?.let { return it.groupValues[1] }
+    return when {
+        "AUTO-RELOG" in message || "lost on relog" in message -> "RELOG_LOSS"
+        "MID-RELOG" in message -> "MID_RELOG"
+        e !is PlaythroughFailure -> "CRASH"
+        "not world-spawned" in message -> "NPC_SPAWN"
+        "can't reach that" in message -> "REACH_REFUSED"
+        "state unchanged" in message || "expected state" in message || "expected the complete" in message -> "STATE"
+        "dialogue never opened" in message -> "NO_DIALOGUE"
+        "option" in message -> "OPTIONS"
+        else -> "OTHER"
     }
 }

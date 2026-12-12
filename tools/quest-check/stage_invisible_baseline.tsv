@@ -39,7 +39,7 @@ Heroes' Quest	1	2807,3174,0	nearest=grubor(4916)@2810,3173,0 d=3
 Icthlarin's Little Helper	16	3306,9196,0	nearest=ics_little_hipriest_ceremony(11649)@3308,9195,0 d=2
 Lair of Tarn Razorlor	0	3186,4619,0	nearest=lotr_terror_dog_small(6474)@3183,4621,0 d=3
 Lair of Tarn Razorlor	2	3186,4619,0	nearest=lotr_terror_dog_small(6474)@3183,4621,0 d=3
-Legends' Quest	20	2379,4712,0	nearest=san_tojalon(3964)@2384,4706,0 d=6	QH-MISMATCH: Viyeldi appears only on the optional evil short path (LegendsDarkPathTest); the main test takes the good long path, where he is never met | Legends' Quest/Quick guide: For the "evil" short path: ...kill [[Viyeldi]] by attacking him during the dialogue. / For the "good" long path: Do not try to pick up the [[blue hat]] or talk to [[Viyeldi]]. | cite: content/quests/src/main/kotlin/org/rsmod/content/quests/legends/LegendsQuest.kt:1515 (graded) files=03c8b0342f39
+Legends' Quest	20	2379,4712,0	nearest=san_tojalon(3964)@2384,4706,0 d=6	QH-MISMATCH: Viyeldi appears only on the optional evil short path (LegendsDarkPathTest); the main test takes the good long path, where he is never met | Legends' Quest/Quick guide: For the "evil" short path: ...kill [[Viyeldi]] by attacking him during the dialogue. / For the "good" long path: Do not try to pick up the [[blue hat]] or talk to [[Viyeldi]]. | cite: content/quests/src/main/kotlin/org/rsmod/content/quests/legends/LegendsQuest.kt:1515 (graded) files=1011a1822933
 Mudfoot's Big Adventure	16	3171,3241,0	nearest=spider(3019)@3169,3243,0 d=2
 Mudfoot's Big Adventure	18	3171,3241,0	nearest=spider(3019)@3169,3243,0 d=2
 My Arm's Big Adventure	40	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1 d=2
