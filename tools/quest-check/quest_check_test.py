@@ -362,6 +362,30 @@ def case_transcript_names():
     return r.stdout.strip() == want, f"got={r.stdout.strip()} err={r.stderr[-300:]}"
 
 
+def case_handin_inline_names():
+    """handin_use_on and inline_rewards name quests via questdefs (plain, typed, QuestSpecs-loaded); a
+    file questdefs cannot read keeps the old regex naming (so nothing they used to name changes)."""
+    code = (
+        "import sys, os, tempfile, importlib.util; here, d = sys.argv[1], tempfile.mkdtemp(); "
+        "os.makedirs(os.path.join(d, 'content', 'quests', 'specs')); "
+        "open(os.path.join(d, 'content', 'quests', 'specs', 'demo_spec.toml'), 'w')"
+        ".write('[quest]\\nname = \"Spec Quest\"\\ncomplete = 3\\n'); out = []\n"
+        "for s in ('handin_use_on', 'inline_rewards'):\n"
+        "    spec = importlib.util.spec_from_file_location(s, os.path.join(here, s + '.py'))\n"
+        "    m = importlib.util.module_from_spec(spec); sys.argv = [s, d]; spec.loader.exec_module(m)\n"
+        "    out.append(m.quest_names('val PLAIN = QuestDef(name = \"Plain Quest\", complete = 2)\\n'\n"
+        "        'val TYPED: QuestDef =\\n    QuestDef(name = \"Typed Quest\", complete = 4)\\n'\n"
+        "        'const val SPEC = \"demo_spec\"\\nval S: QuestDef = QuestSpecs.load(SPEC).let { spec -> '\n"
+        "        'QuestDef(name = spec.name, complete = spec.complete) }\\n'))\n"
+        "    out.append(m.quest_names('val BAD = QuestDef(name = someVar, complete = 1)\\n'))\n"
+        "print(out)")
+    r = subprocess.run([PY, "-I", "-c", code, HERE], capture_output=True, text=True)
+    good = {"PLAIN": "Plain Quest", "TYPED": "Typed Quest", "S": "Spec Quest"}
+    # Unreadable: each keeps its own old reading (handin: the raw name= argument; inline: the const).
+    want = repr([good, {"BAD": "someVar"}, good, {"BAD": "BAD"}])
+    return r.stdout.strip() == want, f"got={r.stdout.strip()} err={r.stderr[-300:]}"
+
+
 def case_importer_exports():
     """Every name other tools take from quest_check must exist (a removed QUESTDEF crashed the Quest
     transcript diff step): transcript_diff's `qc.<name>` uses, plus every `from quest_check import ...`
@@ -409,6 +433,7 @@ CASES = [
     ("fail: sic_residue finds no .dialogue files", case_sic_no_files_fails),
     ("importers: every quest_check name other tools use (qc.<name>, from-imports) still exists", case_importer_exports),
     ("transcript_diff: plain, typed and spec QuestDefs named; unreadable left unnamed", case_transcript_names),
+    ("handin/inline: plain, typed and spec QuestDefs named; unreadable keeps the old naming", case_handin_inline_names),
     ("questdefs: plain, typed, spec forms; class declaration ignored", case_helper_forms),
     ("anti-drift: every real QuestDef is read (>= 155, none unread)", case_real_repo_coverage),
     ("quest_dod: typed, spec and nested-listRow quests named, journals found", case_quest_dod_names),
