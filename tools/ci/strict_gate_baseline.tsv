@@ -1,8 +1,158 @@
-# quest	class	step (strict runner click-did-nothing rows; only shrinks; tools/ci/strict_gate.py)
-BlackKnightsFortress	REACH_REFUSED	Listen-at witchgrill
-CreatureOfFenkenstrain	REACH_REFUSED	Talk-to fenk_fenkenstrain_model
-FishingContest	REACH_REFUSED	use garlic on garlicpipe
-ShiloVillage	NOTHING	use zqzadimusbones on tbwt_tribal_statue
-SleepingGiants	NOOP	Dunk-preform giants_foundry_lava_pool for up to 80 ticks until heat 1000
-SpiritsOfTheElid	REACH_REFUSED	expect carrying 1 x elid_key
-WritingsOnTheWall	REACH_REFUSED	Remove-plank wotw_piscarilius_cell_wall_blocked
+# quest	test	result	floor	total	class	step	dropped  (strict progress ratchet; tools/ci/strict_gate.py; floor = steps_done, '-' = not measured yet; only rises; dropped = why a PASS became FAIL)
+AnimalMagnetism	animal magnetism playthrough	FAIL	-	-	OPTIONS	Talk-to anma_assistant_multi
+AscentOfArceuus	ascent of arceuus playthrough	FAIL	-	-	NO_ROUTE	Talk-to tasakaal_xil
+BarbarianTraining	barbarian training playthrough	FAIL	-	-	NO_ROUTE	Dive in brut_whirlpool
+Barcrawl	barcrawl close the hand-in then talk again	FAIL	-	-	NO_ROUTE	Talk-to blurberry
+BearYourSoul	bear your soul aretha beside the altar	FAIL	-	-	NO_ROUTE	Talk-to keeper_of_keys, close after 2 page(s)
+BetweenARock	between a rock playthrough	FAIL	-	-	NO_ROUTE	Talk-to dwarfrock_engineer1
+BigChompyBirdHunting	big chompy spit roast needs cooking 30	PASS	-	-	-	-
+Biohazard	biohazard playthrough	FAIL	-	-	NO_ROUTE	kill mournerstew2
+BirdsAndWasps	birds and the wasps playthrough	FAIL	-	-	NO_ROUTE	Talk-to baw_bea_multi
+BlackKnightsFortress	black knights fortress playthrough	FAIL	-	-	REACH_REFUSED	Listen-at witchgrill
+BoneVoyage	bone voyage playthrough	FAIL	-	-	OPTIONS	Talk-to rag_odd_old_man
+ChildrenOfTheSun	children of the sun playthrough	PASS	-	-	-	-
+ClientOfKourend	client of kourend playthrough	FAIL	-	-	OPTIONS	Talk-to veos
+ClockTower	clock tower close the reward then talk again	PASS	-	-	-	-
+ColdWar	cold war playthrough	FAIL	-	-	OPTIONS	Talk-to fred_the_farmer
+Contact	contact playthrough	FAIL	-	-	OPTIONS	Talk-to ics_little_hipriest_town
+CorsairCurse	corsair curse playthrough	FAIL	-	-	NO_ROUTE	stand at CoordGrid(0_40_44_14_21)
+CrabQuest	crab quest playthrough	FAIL	-	-	OPTIONS	Drink crab_bottle_multi
+CreatureOfFenkenstrain	creature of fenkenstrain full playthrough	FAIL	-	-	REACH_REFUSED	Talk-to fenk_fenkenstrain_model
+DaddysHome	daddys home close the reward then talk again	PASS	-	-	-	-
+DeathPlateau	death plateau playthrough	PASS	-	-	-	-
+DeathToTheDorgeshuun	death to the dorgeshuun start to finish	FAIL	-	-	OPTIONS	Talk-to duke_of_lumbridge
+DemonSlayer	demon slayer playthrough	PASS	-	-	-	-
+DepthsOfDespair	depths of despair playthrough	FAIL	-	-	NO_ROUTE	Talk-to hosidiusquest_son_caves
+DesertTreasure	the whole quest from asgarnia to azzanadra	FAIL	-	-	NO_ROUTE	Talk-to fourdiamonds_indiana_vis
+DigSite	dig site playthrough	PASS	-	-	-	-
+DoricsQuest	dorics quest playthrough	PASS	-	-	-	-
+DreamMentor	dream mentor playthrough	FAIL	-	-	NO_ROUTE	Crawl-through dream_cave_wall_entrance
+DruidicRitual	druidic ritual playthrough	PASS	-	-	-	-
+DwarfCannon	dwarf cannon playthrough	FAIL	-	-	OPTIONS	Inspect mcannonrailing6 until carrying 0 x mcannonrailing1_obj
+EadgarsRuse	eadgars ruse playthrough	FAIL	-	-	OPTIONS	Talk-to troll_eadgar
+EaglesPeak	eagles peak playthrough	FAIL	-	-	NO_ROUTE	Take eaglepeak_feather_pile
+ElementalWorkshopI	elemental workshop i playthrough	PASS	-	-	-	-
+ElementalWorkshopII	elemental workshop ii playthrough	FAIL	-	-	NO_ROUTE	Search elemental_workshop_2_boiler_for_key
+EnakhrasLament	enakhras lament playthrough	FAIL	-	-	NO_DIALOGUE	Open enakh_door_r_sigil
+EnchantedKey	the enchanted key playthrough	FAIL	-	-	NO_ROUTE	stand at CoordGrid(0_38_53_36_44)
+EnlightenedJourney	enlightened journey playthrough	PASS	-	-	-	-
+EnterTheAbyss	enter the abyss close at the orb hand-in	FAIL	-	-	OPTIONS	Talk-to rcu_zammy_mage1
+ErnestTheChicken	ernest the chicken close the hand-in then talk again	FAIL	-	-	NO_ROUTE	Pull leverd_up
+EthicallyAcquiredAntiquities	ethically acquired antiquities playthrough	FAIL	-	-	OPTIONS	Inspect civitas_museum_display_diadem
+EyesOfGlouphrie	eyes of glouphrie playthrough	FAIL	-	-	NO_ROUTE	Inspect eyeglo_singing_bowl
+F2p	the restless ghost playthrough	FAIL	-	-	NO_ROUTE	Search restless_ghost_altar_skull
+F2pPart2	dragon slayer playthrough	FAIL	-	-	OPTIONS	Talk-to duke_of_lumbridge
+FairytaleI	fairytale i close the godfather hand-in then talk again	FAIL	-	-	OPTIONS	Talk-to martin_the_master_farmer
+FairytaleII	fairytale ii playthrough	FAIL	-	-	OPTIONS	Talk-to martin_the_master_farmer
+FamilyCrest	family crest playthrough	FAIL	-	-	NO_ROUTE	Talk-to johnathon_fitzharmon
+FightArena	fight arena playthrough	FAIL	-	-	NO_ROUTE	kill arena_scorpion
+FishingContest	fishing contest playthrough	FAIL	-	-	REACH_REFUSED	use garlic on garlicpipe
+ForgettableTale	forgettable tale playthrough	FAIL	-	-	NO_ROUTE	Talk-to dwarfrock_engineer2
+ForsakenTower	the forsaken tower playthrough	PASS	-	-	-	-
+FremennikIsles	the whole quest from mord to the kingly helm	FAIL	-	-	OPTIONS	Talk-to fris_r_ferryman_rellekka
+FremennikTrials	fremennik trials playthrough	FAIL	-	-	NO_ROUTE	Open viking_cupboardhigh
+GardenOfDeath	garden of death playthrough	FAIL	-	-	NO_ROUTE	Climb-down|Enter|Climb tgod_garden_2_entry
+GardenOfTranquillity	garden of tranquillity playthrough	FAIL	-	-	NO_ROUTE	Talk-to lyra
+GertrudesCat	gertrudes cat playthrough	FAIL	-	-	NO_ROUTE	use seasoned_sardine on gertrudescat
+GettingAhead	getting ahead playthrough	PASS	-	-	-	-
+GhostsAhoy	ghosts ahoy playthrough	FAIL	-	-	OPTIONS	Talk-to ahoy_necrovarus
+GiantDwarf	giant dwarf playthrough	FAIL	-	-	NO_STATE_CHANGE	Talk-to dwarf_city_secretary_purple_pewter
+GoblinDiplomacy	goblin diplomacy armour by talk-to	PASS	-	-	-	-
+Golem	the golem playthrough	FAIL	-	-	NO_ROUTE	Climb-down golem_insidestairs_top
+GrandTree	grand tree close at the daconia hand-in	FAIL	-	-	NO_ROUTE	Talk-to grandtree_narnode_2ops
+GrimTales	parts 3 and 4 the pendant, the helmet, the beans, glod and the stalk	FAIL	-	-	NO_ROUTE	Talk-to grim_miazrqa
+HandInTheSand	hand in the sand playthrough	PASS	-	-	-	-
+HauntedMine	haunted mine playthrough	FAIL	-	-	NO_ROUTE	Pick glowing_mushroom
+HazeelCult	hazeel cult hazeel side	FAIL	-	-	NO_ROUTE	Search carnilleancrate
+HeroesQuest	heroes quest playthrough	FAIL	-	-	OPTIONS	Talk-to achietties
+HolyGrail	holy grail playthrough	FAIL	-	-	NO_ROUTE	kill sir_mordred
+HorrorFromTheDeep	horror from the deep playthrough	FAIL	-	-	NO_ROUTE	Talk-to gunnjorn
+IcthlarinsLittleHelper	icthlarins little helper playthrough	FAIL	-	-	NO_ROUTE	Open icthalarins_ancient_temple_door_1
+IdesOfMilk	ides of milk playthrough	FAIL	-	-	OPTIONS	Talk-to duke_of_lumbridge
+InAidOfTheMyreque	part 8 ivandis' tomb, the rod and veliaf	FAIL	-	-	NO_ROUTE	use hammer on burgh_ivandis_boardedupdoor
+InSearchOfTheMyreque	in search of the myreque playthrough	FAIL	-	-	NO_ROUTE	Talk-to route_curpile_fyod_child
+JunglePotion	jungle potion playthrough	PASS	-	-	-	-
+KnightsSword	knights sword playthrough	PASS	-	-	-	-
+LearningTheRopes	learning the ropes playthrough	PASS	-	-	-	-
+LegendsQuest	legends quest - start to finish	FAIL	-	-	OPTIONS	Talk-to radimus_erkle_hut
+LostCity	lost city playthrough	FAIL	-	-	OPTIONS	Open zanarisdoor
+LostLover	lost lover playthrough	PASS	-	-	-	-
+LostTribe	lost tribe playthrough	FAIL	-	-	OPTIONS	Talk-to lost_tribe_sigmund
+LunarDice	five numbers from the dice send you back to the centre	FAIL	-	-	CRASH	-
+LunarDream	brazier and kindling take you into the dream, the being starts the trials	PASS	-	-	-	-
+LunarMe	the being sends you to fight me, me's defeat moves the quest to 180	FAIL	-	-	NO_ROUTE	Talk-to lunar_moon_dream_man
+LunarMimic	copy the mimic's five emotes and go back to the centre	FAIL	-	-	NO_ROUTE	Talk-to lunar_moon_dream_music_game_man
+LunarNumbers	six number sequences finish the Numerator's trial	PASS	-	-	-	-
+LunarTrees	chop and deposit twenty logs before the Ethereal Perceptive	PASS	-	-	-	-
+MageArena	mage arena i playthrough	FAIL	-	-	NO_ROUTE	Talk-to arenamage1
+MerlinsCrystal	merlins crystal playthrough	FAIL	-	-	NO_ROUTE	kill sir_mordred
+MisthalinMystery	misthalin mystery playthrough	PASS	-	-	-	-
+MonkeyMadnessI	monkey madness i playthrough	FAIL	-	-	NO_ROUTE	Talk-to grandtree_narnode_2ops
+MonksFriend	monks friend playthrough	PASS	-	-	-	-
+MountainDaughter	mountain daughter playthrough	FAIL	-	-	NO_ROUTE	Talk-to mdaughter_hamal
+Mudfoot	mudfoots big adventure close the bounty then talk again	FAIL	-	-	NO_STATE_CHANGE	mba_outlaw_magic_combat killed
+MurderMystery	murder mystery playthrough	PASS	-	-	-	-
+MyArmsBigAdventure	my arms big adventure playthrough	FAIL	-	-	OPTIONS	Talk-to eadgar_troll_chief_cook (closing after 0 page(s))
+NatureSpirit	nature spirit playthrough	FAIL	-	-	NO_ROUTE	Talk-to priestperiltrappedmonk2
+ObservatoryQuest	observatory quest mould hand-in returns the glass	PASS	-	-	-	-
+OlafsQuest	olafs quest playthrough	FAIL	-	-	OPTIONS	Talk-to olaf_camp
+OneSmallFavour	one small favour playthrough	FAIL	-	-	OPTIONS	Talk-to shiloantiques
+Pandemonium	pandemonium playthrough	FAIL	-	-	NO_ROUTE	Deposit-cargo dock_loading_bay_ledger_table_pandemonium
+PiratesTreasure	pirates treasure playthrough	PASS	-	-	-	-
+PlagueCity	plague city playthrough	PASS	-	-	-	-
+PorcineOfInterest	porcine of interest playthrough	PASS	-	-	-	-
+PriestInPeril	priest in peril playthrough	FAIL	-	-	NO_ROUTE	Open pip_underground_door1
+PrinceAliRescue	prince ali rescue playthrough	PASS	-	-	-	-
+QueenOfThieves	queen of thieves playthrough	FAIL	-	-	NO_ROUTE	Talk-to piscquest_queen
+RagAndBoneMan	rag and bone man i playthrough	PASS	-	-	-	-
+RagAndBoneManII	rag and bone man ii playthrough	PASS	-	-	-	-
+Ratcatchers	part 3 hooknosed jack, the poisoned rat holes, pox and the king rat	FAIL	-	-	NO_ROUTE	use ratcatchers_poisonedcheese on ratcatchers_rathole1
+Regicide	regicide playthrough	FAIL	-	-	NO_ROUTE	Talk-to regicide_good_elf1
+Relog	cooks assistant survives a relog mid-quest	PASS	-	-	-	-
+RibbitingTale	the ribbiting tale playthrough	FAIL	-	-	OPTIONS	Talk-to frog_quest_marcellus
+RomeoAndJuliet	romeo and juliet close the message hand-in then talk again	PASS	-	-	-	-
+RuffSituation	a ruff situation full playthrough	FAIL	-	-	OPTIONS	Talk-to gertrude
+RumDeal	rum deal playthrough	PASS	-	-	-	-
+ScorpionCatcher	scorpion catcher close the hand-in then talk again	FAIL	-	-	NO_ROUTE	Talk-to velrak_the_explorer
+SeaSlug	sea slug close the reward then talk again	FAIL	-	-	NO_ROUTE	Talk-to bailey
+ShadesOfMortton	shades of mortton playthrough	PASS	-	-	-	-
+ShadowOfTheStorm	shadow of the storm playthrough	FAIL	-	-	OPTIONS	Talk-to agrith_reen_alkharid
+SheepHerder	sheep herder playthrough from a fresh start	PASS	-	-	-	-
+ShieldOfArrav	shield of arrav black arm playthrough from the live save state	FAIL	-	-	OPTIONS	Talk-to king_roald
+ShiloVillage	shilo village playthrough	FAIL	-	-	NOTHING	use zqzadimusbones on tbwt_tribal_statue
+Skippy	skippy and the mogres playthrough	PASS	-	-	-	-
+SleepingGiants	sleeping giants playthrough	FAIL	-	-	NOOP	Dunk-preform giants_foundry_lava_pool for up to 80 ticks until heat 1000
+SlugMenace	slug menace playthrough	FAIL	-	-	NO_ROUTE	Push slug2_hidden_entrance
+SoulsBane	a souls bane playthrough	FAIL	-	-	OPTIONS	kill the spawned soulbane_final_tolna2
+SpiritOfAdventure	spirit of adventure playthrough	PASS	-	-	-	-
+SpiritsOfTheElid	spirits of the elid playthrough	FAIL	-	-	REACH_REFUSED	expect carrying 1 x elid_key
+SwanSong	swan song playthrough	FAIL	-	-	OPTIONS	expect within 1 of CoordGrid(0_36_57_40_8)
+TaiBwoWannaiTrio	tai bwo wannai trio playthrough	FAIL	-	-	NO_ROUTE	Talk-to tbwt_timfraku
+TailOfTwoCats	a tail of two cats playthrough	FAIL	-	-	OPTIONS	Talk-to death_growncat_black
+TaleOfTheRighteous	tale of the righteous playthrough	FAIL	-	-	NO_ROUTE	Enter shayzienquest_prison_portal
+TarnsLair	lair of tarn razorlor playthrough	PASS	-	-	-	-
+TearsOfGuthix	tears of guthix playthrough	PASS	-	-	-	-
+TeleportJewellery	clicking Rub on a glory in the inventory teleports to Edgeville	PASS	-	-	-	-
+TempleOfIkov	temple of ikov good path playthrough	FAIL	-	-	NO_ROUTE	Open ikov_dooroffearl
+TempleOfTheEye	temple of the eye playthrough	FAIL	-	-	OPTIONS	Talk-to tote_persten_alkharid_parent
+TheFeud	the feud playthrough	FAIL	-	-	NO_ROUTE	use beer on feud_drunken_ali_multi
+ThroneOfMiscellania	throne of miscellania playthrough	FAIL	-	-	OPTIONS	Talk-to misc_king_vargas
+TouristTrap	tourist trap playthrough	FAIL	-	-	NO_ROUTE	kill desertminingcaptain
+TowerOfLife	tower of life full playthrough	FAIL	-	-	NO_ROUTE	Fix tol_cage_broken
+TreeGnomeVillage	tree gnome village playthrough	FAIL	-	-	OPTIONS	kill the spawned khazard_warlord_combat
+TribalTotem	tribal totem playthrough	PASS	-	-	-	-
+TrollRomance	troll romance playthrough	FAIL	-	-	NO_ROUTE	Enter trollromance_caveentrance
+TrollStronghold	troll stronghold close at dunstan then talk again	FAIL	-	-	NO_ROUTE	troll_champion killed
+Ui	recruitment drive playthrough	FAIL	-	-	CRASH	-
+UndergroundPass	underground pass close at each hand-in	FAIL	-	-	NO_ROUTE	Talk-to caveguide1
+VampyreSlayer	vampyre slayer playthrough	FAIL	-	-	OTHER	Open vampcoffin
+Wanted	wanted playthrough	FAIL	-	-	OPTIONS	Talk-to sir_amik_varze
+Watchtower	watchtower playthrough	FAIL	-	-	NO_ROUTE	Climb-up towerladder
+WaterfallQuest	waterfall quest playthrough	FAIL	-	-	NO_ROUTE	Talk-to hudon_waterfall_quest
+WhatLiesBelow	what lies below full playthrough	FAIL	-	-	OPTIONS	Talk-to surok_rat
+WitchsHouse	witchs house close before the hand-in then talk again	PASS	-	-	-	-
+WitchsPotion	witchs potion close the hand-in then talk again	PASS	-	-	-	-
+WritingsOnTheWall	writings on the wall full playthrough	FAIL	-	-	REACH_REFUSED	Remove-plank wotw_piscarilius_cell_wall_blocked
+XMarksTheSpot	x marks the spot playthrough	PASS	-	-	-	-
+XpLamp	the Romeo and Juliet, Shield of Arrav and Ernest lamps give 500 xp in any skill	PASS	-	-	-	-
+ZogreFleshEaters	zogre flesh eaters playthrough	FAIL	-	-	NO_ROUTE	Search zogre_lecturn
