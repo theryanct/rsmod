@@ -39,7 +39,7 @@ class BigChompyBirdHuntingPlaythroughTest {
             // Every roll the test random hands out reads 1: the lure's 1-in-4 failure
             // (`random.of(0, 3) == 0`, BigChompy.placeBait) doesn't come up, so Rantz's miss
             // (state 40) is played, not forced.
-            repeat(SEEDED_ROLLS) { random.next = 1 }
+            random.fill(1, SEEDED_ROLLS)
         }
 
     /**
@@ -110,6 +110,9 @@ class BigChompyBirdHuntingPlaythroughTest {
             // test random): past that roll.
             forceState(BigChompy.MISSED)
         }
+        // The fill (every roll reads 1) was for the lure's roll only: the pluck's of(10, 25)
+        // feathers is out of its range, and a fill that outlives its roll fails the strict check.
+        clearPins()
         // Quick guide 8: offer to shoot; Rantz lends his ogre bow.
         talk(
             "rantz",
