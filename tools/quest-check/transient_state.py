@@ -52,10 +52,21 @@ def read(path):
         return f.read()
 
 
+_SPECIAL = re.compile(r"[/\"']")
+
+
 def strip_code(text):
     """Blanks strings and comments (keeping newlines and length) so braces/keywords are code."""
     out, i, n = [], 0, len(text)
     while i < n:
+        # Copy the plain run up to the next / " ' in one slice (no branch below can fire inside it);
+        # the per-character loop cost ~12 s a run over the quest sources.
+        m = _SPECIAL.search(text, i)
+        j = m.start() if m else n
+        if j > i:
+            out.append(text[i:j])
+            i = j
+            continue
         c = text[i]
         if text.startswith("//", i):
             j = text.find("\n", i)
