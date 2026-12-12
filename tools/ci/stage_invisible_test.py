@@ -55,11 +55,71 @@ def case_expired_by_edit():
     return starts(why(r, base), "expired")
 
 
-def case_expired_by_test_edit():
+def case_uncited_test_edit_keeps_note():
+    """A test-only edit no longer expires a note that doesn't rely on (cite) the test."""
     r = mkrepo()
     base = noted(r, "QH-MISMATCH point off qh/ColdWar.java:2")
     put(r, f"{TDIR}/ColdWarPlaythroughTest.kt", "class ColdWarPlaythroughTest { /* changed */ }\n")
+    return why(r, base) is None
+
+
+def case_cited_test_edit_expires():
+    """A note citing a test expires on ANY edit of that test file (whole file hashed), even far from the line."""
+    r = mkrepo()
+    base = noted(r, f"QH-MISMATCH the test walks past it ({TDIR}/ColdWarPlaythroughTest.kt:2) qh/ColdWar.java:2")
+    put(r, f"{TDIR}/ColdWarPlaythroughTest.kt",
+        "class ColdWarPlaythroughTest {\n    @Test fun run() {}\n}\n// far edit\n")
     return starts(why(r, base), "expired")
+
+
+RES = "content/quests/src/main/resources/org/rsmod/content/quests/coldwar"
+
+
+def case_resources_edit_expires():
+    """The quest's own resources dir (same package path, recursive) is in the stamp."""
+    r = mkrepo({f"{RES}/sub/cold_war.dialogue": "label start\n"})
+    base = noted(r, "QH-MISMATCH off qh/ColdWar.java:2")
+    put(r, f"{RES}/sub/cold_war.dialogue", "label start\n  edited\n")
+    return starts(why(r, base), "expired")
+
+
+QH = "tools/quest-check/qh_steps.tsv"
+
+
+def case_qh_row_edit_expires():
+    """The quest's Quest Helper rows (helper_dir = normalized quest name) are in the stamp; another
+    helper's rows are not."""
+    r = mkrepo({QH: "# header\ncoldwar\t10\tv\tNpcStep\tlarry\t1,1,0\ttalk\t\nother\t1\tv\tNpcStep\tx\t2,2,0\tt\t\n"})
+    base = noted(r, "QH-MISMATCH off qh/ColdWar.java:2")
+    put(r, QH, "# header\ncoldwar\t10\tv\tNpcStep\tlarry\t1,1,0\ttalk\t\nother\t1\tv\tNpcStep\tx\t9,9,0\tt\t\n")
+    kept = why(r, base) is None
+    put(r, QH, "# header\ncoldwar\t10\tv\tNpcStep\tlarry\t5,5,0\ttalk\t\nother\t1\tv\tNpcStep\tx\t9,9,0\tt\t\n")
+    return kept and starts(why(r, base), "expired") and "Cold War" not in si.QH_UNRESOLVED
+
+
+def case_qh_unresolved_reported():
+    """A quest with no Quest Helper rows is counted and named in the run output, never silent."""
+    r = mkrepo({QH: "# header\nother\t1\tv\tNpcStep\tx\t2,2,0\tt\t\n"})
+    si.QH_UNRESOLVED.clear()
+    base = noted(r, "QH-MISMATCH off qh/ColdWar.java:2")
+    import io
+    import contextlib
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        si.qh_report(base)
+    return "qh_unresolved=1: Cold War" in buf.getvalue()
+
+
+def case_lint_uncited_test_claim():
+    """A note that talks about a test must cite a test file (else its edits could never expire it)."""
+    r = mkrepo()
+    out = []
+    for text in ("QH-MISMATCH the test never meets him qh/ColdWar.java:2",
+                 "QH-MISMATCH only the DarkPathTest meets him qh/ColdWar.java:2",
+                 "plain note: tests show it is fine"):
+        out.append(why(r, noted(r, text)))
+    ok_cited = why(r, noted(r, f"QH-MISMATCH the test ({TDIR}/ColdWarPlaythroughTest.kt:2) qh/ColdWar.java:2"))
+    return all(starts(w, "mentions a test") for w in out) and ok_cited is None
 
 
 def case_expired_by_nearest():
@@ -89,7 +149,12 @@ CASES = [
     ("pass: a plain note (no citation kind) with a fresh stamp", lambda: (lambda r: why(r, noted(r, "reviewed: trigger spawn")) is None)(mkrepo())),
     ("fail: unstamped note", lambda: (lambda r: starts(why(r, noted(r, "QH-MISMATCH off qh/ColdWar.java:2", stamp=False)), "has no files="))(mkrepo())),
     ("fail: note expires when a quest file changes", case_expired_by_edit),
-    ("fail: note expires when the quest's playthrough test changes", case_expired_by_test_edit),
+    ("pass: a test-only edit keeps a note that doesn't cite the test", case_uncited_test_edit_keeps_note),
+    ("fail: a note citing a test expires on any edit of that test", case_cited_test_edit_expires),
+    ("fail: an edit in the quest's resources dir expires the note", case_resources_edit_expires),
+    ("fail: an edit of the quest's Quest Helper rows expires the note (others' rows don't)", case_qh_row_edit_expires),
+    ("report: a quest with no Quest Helper rows is counted and named", case_qh_unresolved_reported),
+    ("fail: a note mentioning a test without citing a test file", case_lint_uncited_test_claim),
     ("fail: note expires when the row's nearest= changes (moved spawn)", case_expired_by_nearest),
     ("pass: edits outside the quest (shared npcs.toml, other quest) keep the note", case_unrelated_edit_keeps_note),
     ("pass: CRLF checkout gives the same stamp", case_crlf_same_stamp),
