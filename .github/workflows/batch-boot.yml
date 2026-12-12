@@ -323,6 +323,16 @@ jobs:
       - name: Op coverage fixtures (C1)
         run: python3 -I tools/quest-check/op_coverage_test.py
 
+      # S1 local check (tools/rail/check.sh -> tools/ci/local_check.py): must-fail + must-pass fixtures,
+      # including the anti-drift parse of this job's own steps.
+      - name: Local check fixtures
+        run: python3 -I tools/ci/local_check_test.py
+
+      # The same local check, end to end on this checkout with the real game cache: every static step
+      # above must pass through it exactly as here (a must-pass run on real data).
+      - name: Local check (must-pass, real cache)
+        run: bash tools/rail/check.sh
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'
