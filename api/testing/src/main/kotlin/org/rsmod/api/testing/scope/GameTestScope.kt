@@ -1134,6 +1134,23 @@ constructor(
         public val pending: Boolean
             get() = sequence.hasNext
 
+        /** How many queued values are not yet consumed. */
+        public val pendingCount: Int
+            get() = sequence.pendingCount
+
+        /**
+         * Strict playthroughs only (default off, so every other test keeps the plain queue): a
+         * queued value goes to a roller that belongs to the step that pinned it. World tickers (the
+         * GameLifecycle listeners and the world main/post tick processes: the Mage Training Arena's
+         * bonus-shape timer, other minigame timers) fall through to the seeded random and leave
+         * the queue alone, and a pinned value outside the roll's range throws, naming the caller.
+         * Triage L14: before this a ticker consumed a pin and `others[13]` crashed LunarNumbers.
+         */
+        public var isolatePins: Boolean = false
+
+        /** Rolls a world ticker made while values were queued (they got the seeded random). */
+        public var divertedRolls: Int = 0
+
         /** Drops every queued value not yet consumed (later rolls are the seeded default again). */
         public fun clearQueued() {
             sequence.reset()
@@ -1145,9 +1162,52 @@ constructor(
                 next = if (value) 0 else 1
             }
 
+        /** Whether the queued value is for this roll (see [isolatePins]); false: use the seeded random. */
+        private fun pinnedFor(min: Int, maxInclusive: Int): Boolean {
+            if (!sequence.hasNext) return false
+            if (!isolatePins) return true
+            if (isWorldTicker()) {
+                divertedRolls++
+                return false
+            }
+            val value = sequence.next
+            check(value in min..maxInclusive) {
+                "pinned random value $value is outside the roll's range $min..$maxInclusive " +
+                    "(called from ${callerFrame()}); a pin is for the step's own roll"
+            }
+            return true
+        }
+
+        private fun isWorldTicker(): Boolean =
+            StackWalker.getInstance().walk { frames ->
+                var tick = false
+                var phased = false
+                for (frame in frames) {
+                    val cls = frame.className
+                    if (cls.endsWith(".WorldMainTickProcess") || cls.endsWith(".WorldPostTickProcess")) return@walk true
+                    if (cls.endsWith(".GameCycle")) {
+                        when (frame.methodName) {
+                            "tick" -> tick = true
+                            "preTick", "postTick" -> phased = true
+                        }
+                    }
+                }
+                // StartCycle / LateCycle / EndCycle listeners run inline in GameCycle.tick.
+                tick && !phased
+            }
+
+        private fun callerFrame(): String =
+            StackWalker.getInstance().walk { frames ->
+                frames
+                    .filter { !it.className.startsWith("org.rsmod.api.testing") && !it.className.startsWith("java.") }
+                    .findFirst()
+                    .map { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+                    .orElse("?")
+            }
+
         internal inner class InternalRandomImpl : GameRandom {
             override fun of(maxExclusive: Int): Int {
-                return if (sequence.hasNext) {
+                return if (pinnedFor(0, maxExclusive - 1)) {
                     sequence.of(maxExclusive)
                 } else {
                     default.of(maxExclusive)
@@ -1155,7 +1215,7 @@ constructor(
             }
 
             override fun of(minInclusive: Int, maxInclusive: Int): Int {
-                return if (sequence.hasNext) {
+                return if (pinnedFor(minInclusive, maxInclusive)) {
                     sequence.of(minInclusive, maxInclusive)
                 } else {
                     default.of(minInclusive, maxInclusive)
@@ -1163,7 +1223,7 @@ constructor(
             }
 
             override fun randomDouble(): Double {
-                return if (sequence.hasNext) {
+                return if (sequence.hasNext && !(isolatePins && isWorldTicker().also { if (it) divertedRolls++ })) {
                     sequence.randomDouble()
                 } else {
                     default.randomDouble()

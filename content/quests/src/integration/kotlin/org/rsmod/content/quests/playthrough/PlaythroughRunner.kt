@@ -477,7 +477,11 @@ class PlaythroughRunner(
         // A logged-in player always has one (account load); npc death drops are owned by it.
         if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
         tick()
-        if (strict) strictStart()
+        if (strict) {
+            // L14: pinned values reach only the step's own rolls (not world tickers), range-checked.
+            scope.random.isolatePins = true
+            strictStart()
+        }
         log("start", "state ${state()}")
         for ((index, step) in playthrough.steps.withIndex()) {
             stepIndex = index + 1
@@ -536,6 +540,7 @@ class PlaythroughRunner(
             }
         }
         PlaythroughMode.finalItems = items()
+        if (strict) noteUnusedPins("at the end of the run")
         if (qhNpcSteps[qhKey(quest.name)] != null) println("STAGE-JUDGED\t${quest.name}\t$stageJudged")
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
@@ -723,6 +728,14 @@ class PlaythroughRunner(
      * Strict mode's start: a real tile near the quest start ([Playthrough.strictStart], else next
      * to the first step's target), the one placement strict mode makes.
      */
+    /** Report only (L14): pinned values nothing rolled for. A later change makes it a failure. */
+    private fun noteUnusedPins(where: String) {
+        val left = scope.random.pendingCount
+        if (left == 0) return
+        PlaythroughMode.strictUnusedPins += left
+        log("WARN unused pins", "$left pinned random value(s) never rolled $where")
+    }
+
     private fun strictStart() {
         val w = walker ?: fail("[SETUP] strict mode needs the booted server's real map (loc registry + collision)")
         val declared = playthrough.strictStart
@@ -1524,8 +1537,14 @@ class PlaythroughRunner(
             }
             is PlaythroughStep.PreloadZone -> preloadZone(step)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
-            is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
-            is PlaythroughStep.ClearPins -> scope.random.clearQueued()
+            is PlaythroughStep.PinRandom -> {
+                if (strict) noteUnusedPins("before this pin")
+                for (value in step.values) scope.random.then = value
+            }
+            is PlaythroughStep.ClearPins -> {
+                if (strict) noteUnusedPins("at clearPins")
+                scope.random.clearQueued()
+            }
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.CastOnLoc -> castOnLoc(step)
             is PlaythroughStep.Server -> {

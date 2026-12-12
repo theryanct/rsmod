@@ -67,6 +67,9 @@ object PlaythroughMode {
      */
     var strictStepsDone: Int = 0
 
+    /** Strict mode: pinned random values the last run never rolled for (report only, L14). */
+    var strictUnusedPins: Int = 0
+
     /** Strict mode: the WARN lines of the last run (quest-spawned npcs, approximate walks...). */
     val strictWarns: ArrayList<String> = ArrayList()
 
@@ -91,6 +94,7 @@ object PlaythroughMode {
         strictTransports = 0
         strictFailStep = null
         strictStepsDone = 0
+        strictUnusedPins = 0
         strictWarns.clear()
         strictTeleportsUsed.clear()
         strictScope = "-"
