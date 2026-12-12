@@ -109,6 +109,7 @@ TEST_DIR = re.compile(r"(?:^|/)src/(?:integration|test)/")
 # so editing that test expires the note (test files enter a stamp only when cited).
 TEST_WORD = re.compile(r"\b[Tt]ests?\b|\b\w+Test\b")
 QH_UNRESOLVED = set()  # quests whose Quest Helper rows could not be matched (reported, never silent)
+QH_RESOLVED = set()  # quests whose Quest Helper rows went into a stamp
 
 
 def qh_norm(s):
@@ -126,8 +127,7 @@ def qh_rows(repo, quest):
         for line in open(path, encoding="utf-8", errors="replace"):
             if not line.startswith("#") and qh_norm(line.split("\t", 1)[0]) == key:
                 out.append(line.rstrip("\r\n"))
-    if not out:
-        QH_UNRESOLVED.add(quest)
+    (QH_RESOLVED if out else QH_UNRESOLVED).add(quest)
     return "\n".join(out).encode()
 
 
@@ -236,7 +236,8 @@ def note_errors(base, repo=".", stamper=stamp_of):
     """-> [(key, why)] for every noted row whose note is uncited, unstamped or expired."""
     global _TREE
     _TREE = {}
-    QH_UNRESOLVED.clear()  # this call's quests only (qh_report reads it after)
+    QH_UNRESOLVED.clear()  # this call's quests only (qh_report reads them after)
+    QH_RESOLVED.clear()
     try:
         return _note_errors(base, repo, stamper)
     finally:
@@ -390,10 +391,13 @@ def save_rows(rows, path=BASELINE):
 def qh_report(base):
     """One line: how many noted quests' Quest Helper rows went into their stamps; the rest named."""
     noted = sorted({k[0] for k, (_, n) in base.items() if n})
+    got = sorted(QH_RESOLVED & set(noted))
     miss = sorted(QH_UNRESOLVED & set(noted))
-    print(f"STAGE-INVISIBLE-QH noted_quests={len(noted)} qh_resolved={len(noted) - len(miss)} "
-          f"qh_unresolved={len(miss)}" + (f": {', '.join(miss)} (their stamps hold no Quest Helper rows)"
-                                          if miss else ""))
+    unchecked = sorted(set(noted) - set(got) - set(miss))  # a note error stopped them before stamping
+    print(f"STAGE-INVISIBLE-QH noted_quests={len(noted)} qh_resolved={len(got)} qh_unresolved={len(miss)}"
+          f" qh_unchecked={len(unchecked)}"
+          + (f"; unresolved: {', '.join(miss)} (their stamps hold no Quest Helper rows)" if miss else "")
+          + (f"; unchecked: {', '.join(unchecked)} (fix their note errors first)" if unchecked else ""))
 
 
 def opt(argv, name):

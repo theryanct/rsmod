@@ -68,7 +68,7 @@ def case_cited_test_edit_expires():
     r = mkrepo()
     base = noted(r, f"QH-MISMATCH the test walks past it ({TDIR}/ColdWarPlaythroughTest.kt:2) qh/ColdWar.java:2")
     put(r, f"{TDIR}/ColdWarPlaythroughTest.kt",
-        "class ColdWarPlaythroughTest {\n    @Test fun run() {}\n}\n// far edit\n")
+        "class ColdWarPlaythroughTest {\n    @Test fun run() {}\n}\n\n// far edit, past the cited block's blank line\n")
     return starts(why(r, base), "expired")
 
 
@@ -107,7 +107,7 @@ def case_qh_unresolved_reported():
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         si.qh_report(base)
-    return "qh_unresolved=1: Cold War" in buf.getvalue()
+    return "qh_unresolved=1" in buf.getvalue() and "unresolved: Cold War" in buf.getvalue()
 
 
 def case_lint_uncited_test_claim():
