@@ -145,7 +145,8 @@ class Blobs:
 
     def __init__(self, rev):
         self.rev = rev
-        self.tree = [p for p in sh("git", "ls-tree", "-r", "--name-only", rev).splitlines() if p]
+        # -z: raw paths (no C-quoting of non-ASCII, quotes, tabs), the same form the -z diffs give.
+        self.tree = [p for p in sh("git", "ls-tree", "-r", "-z", "--name-only", rev).split("\0") if p]
         self.p = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 
     def read(self, path):
@@ -168,12 +169,16 @@ def rail_inputs(base, sha, run, ship_text):
     ship = rr.parse_ship(ship_text)
     added = {}
     # --text: a .gitattributes `binary` / `-diff` line must not turn list growth into "-" (+0).
-    for line in git_diff("--numstat", "--text", "--no-renames", base, sha).splitlines():
-        a, _, p = line.split("\t", 2)
+    for rec in git_diff("--numstat", "-z", "--text", "--no-renames", base, sha).split("\0"):
+        if rec.count("\t") < 2:
+            continue
+        a, _, p = rec.split("\t", 2)
         added[p] = int(a) if a.isdigit() else 1  # unreadable count: growth (fails closed)
     head_features = sh("git", "show", f"{sha}:{rr.FEATURES}", check=False)
     base_features = sh("git", "show", f"{base}:{rr.FEATURES}", check=False)
     features_added = rr.table_growth(base_features, head_features)
+    exempt_added = rr.exemption_growth(sh("git", "show", f"{base}:{rr.RATCHET}", check=False),
+                                       sh("git", "show", f"{sha}:{rr.RATCHET}", check=False))
     gates, unhandled, head_texts = set(), [], {}
     for rev in (base, sha):
         b = Blobs(rev)
@@ -197,24 +202,26 @@ def rail_inputs(base, sha, run, ship_text):
     kept = names("--no-renames", "--diff-filter=d", base, sha)
     deleted = set(names("--no-renames", "--diff-filter=D", base, sha))
     renames = {}
-    for line in git_diff("--name-status", "-M", "--diff-filter=R", base, sha).splitlines():
-        parts = line.split("\t")
-        if len(parts) == 3:
-            renames[parts[1]] = parts[2]
+    toks = [t for t in git_diff("--name-status", "-z", "-M", "--diff-filter=R", base, sha).split("\0") if t]
+    for i in range(0, len(toks) - 2, 3):  # -z: "R<score>", old, new
+        if toks[i].startswith("R"):
+            renames[toks[i + 1]] = toks[i + 2]
     dels = {"deleted": deleted, "renames": renames, "base_gmap": base_gmap, "deletes": rr.ship_deletes(ship_text),
-            "invoked": {p: rr.still_invoked(p, head_texts) for p in deleted}}
-    return dict(ship=ship, added=added, features_added=features_added, gates=gates, unhandled=unhandled,
+            "invoked": {p: rr.still_invoked(p, head_texts) for p in deleted},
+            "invoked_path": {p: rr.still_invoked(p, head_texts, by_name=False) for p in renames}}
+    return dict(ship=ship, added=added, features_added=features_added, exempt_added=exempt_added, gates=gates, unhandled=unhandled,
                 gmap=gmap, fixtures=fixtures, found=found, messages=messages, kept=kept, dels=dels)
 
 
 def git_diff(*args):
     """git diff with unquoted paths: under core.quotePath a non-ASCII path comes back as "tools/\\303..",
-    which fails every startswith("tools/") / (".github/") test (review #293 r2 item 12)."""
+    which fails every startswith("tools/") / (".github/") test (review #293 r2 item 12). Listing callers
+    also pass -z, which drops quoting for `"`, `\\`, tab and newline too (review #295 item 6)."""
     return sh("git", "-c", "core.quotePath=false", "diff", *args)
 
 
 def names(*args):
-    return [p for p in git_diff("--name-only", *args).splitlines() if p]
+    return [p for p in git_diff("--name-only", "-z", *args).split("\0") if p]
 
 
 def xml_counts(d):
@@ -326,7 +333,7 @@ def main(argv):
                 rail = rail or rail_inputs(base, sha, run, ship_text)
                 lines = [f"SHIP file: {ship_file or '(none given: --ship)'}", f"SHIP keys: {rail['ship']}"]
                 if kind == "ratchet-guard":
-                    ok, detail = rr.ratchet_guard(rail["added"], rail["ship"], rail["features_added"])
+                    ok, detail = rr.ratchet_guard(rail["added"], rail["ship"], rail["features_added"], rail["exempt_added"])
                     lines += [f"added {p}: +{n}" for p, n in sorted(rail["added"].items()) if rr.is_guarded(p)]
                     lines += [f"features.toml [gates]/[fixtures] new or changed entries: {rail['features_added']}"]
                 elif kind == "ci-rail":

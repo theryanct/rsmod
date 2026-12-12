@@ -66,6 +66,8 @@ def delete(**over):
 REN = {"deleted": {"tools/ci/g.py"}, "renames": {"tools/ci/g.py": "tools/ci/g2.py"}, "base_gmap": GMAP,
        "deletes": {}, "invoked": {}}
 REN_GATES = GATES | {"tools/ci/g2.py"}
+RATCHET_BASE = ('EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}\n'
+                'DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py"}\n')
 
 
 FEATURES_TEXT = "[feature.boot]\npaths = []\n\n[gates]\n\"a.py\" = [\"a_test.py\"]\n\n[fixtures]\n\"a_test.py\" = \"A \"\n"
@@ -178,6 +180,32 @@ CASES = [
     ("fail: fixture renamed to an unmapped path",
      rail(["tools/ci/g_test.py", "tools/ci/g3_test.py"],
           dels=dict(REN, deleted={"tools/ci/g_test.py"}, renames={"tools/ci/g_test.py": "tools/ci/g3_test.py"})), False),
+    # review #295 items 2-5
+    ("fail (r295 #2): rename while a workflow still calls the old path",
+     rail(["tools/ci/g.py", "tools/ci/g2.py", "tools/ci/g_test.py"], gates=REN_GATES,
+          gmap={"tools/ci/g2.py": ["tools/ci/g_test.py"]},
+          dels=dict(REN, invoked_path={"tools/ci/g.py": [".github/workflows/ci.yml"]})), False),
+    ("still_invoked: rename checks the full path only (basename survives a move)",
+     rr.still_invoked("tools/ci/g.py", {"tools/x.sh": "python3 tools/attic/g.py"}, by_name=False), []),
+    ("still_invoked (r295 #3): `import g` in a surviving gate",
+     rr.still_invoked("tools/ci/g.py", {"tools/ci/h.py": "import os, g\n"}), ["tools/ci/h.py"]),
+    ("still_invoked (r295 #3): `from g import x`",
+     rr.still_invoked("tools/ci/g.py", {"tools/ci/h.py": "from g import run\n"}), ["tools/ci/h.py"]),
+    ("still_invoked: `import gx` is another module",
+     rr.still_invoked("tools/ci/g.py", {"tools/ci/h.py": "import gx\n"}), []),
+    ("fail (r295 #4): deleted gate's fixture renamed instead of removed",
+     delete(deleted={"tools/ci/g.py", "tools/ci/g_test.py"}, renames={"tools/ci/g_test.py": "tools/ci/k_test.py"},
+            changed=[".github/workflows/ci.yml", "tools/ci/g.py", "tools/ci/g_test.py", "tools/ci/k_test.py"]), False),
+    ("exempt (r295 #5): a new DELEGATE entry is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE.replace('DELEGATE = {', 'DELEGATE = {"tools/quest-check/oplabel_allow.tsv": "x.py", ')), 1),
+    ("exempt: a new EXEMPT entry is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE.replace('EXEMPT = {', 'EXEMPT = {"tools/ci/x_baseline.txt", ')), 1),
+    ("exempt: unchanged lists -> 0", rr.exemption_growth(RATCHET_BASE, RATCHET_BASE), 0),
+    ("exempt: a removed entry is not growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE.replace('"tools/ci/dod_journal_baseline.txt"', '')), 0),
+    ("exempt: unparsable head counts as growth", rr.exemption_growth(RATCHET_BASE, "EXEMPT = {"), 1),
+    ("fail: DELEGATE grew, no SHIP line", rr.ratchet_guard({}, NONE, 0, 1)[0], False),
+    ("pass: DELEGATE grew, SHIP names ratchet-guard", rr.ratchet_guard({}, SHIP_RG, 0, 1)[0], True),
     # delegated lists have their own checker
     ("guard: strict_gate_baseline is delegated (strict_gate.py --check-diff)",
      rr.is_guarded("tools/ci/strict_gate_baseline.tsv"), False),

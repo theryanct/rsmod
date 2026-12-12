@@ -70,11 +70,18 @@ def ship_deletes(text):
     return {m.group(1): m.group(2).strip() for m in DELETE_RX.finditer(text or "")}
 
 
-def still_invoked(path, head_gate_texts):
-    """Head gate files (.github/** + gate code, {path: text}) that still name `path` by full path or
-    file name. Over-inclusive on purpose: a comment naming it also blocks the deletion (fails closed)."""
+def still_invoked(path, head_gate_texts, by_name=True):
+    """Head gate files (.github/** + gate code, {path: text}) that still name `path`: its full path,
+    and with by_name its file name or (for .py) an `import mod` / `from mod import`. Over-inclusive on
+    purpose: a comment naming it also blocks the deletion (fails closed). A rename keeps its file
+    name, so renames check the full old path only (by_name=False)."""
     name = posixpath.basename(path)
-    return sorted(p for p, t in head_gate_texts.items() if p != path and (path in t or name in t))
+    rx = None
+    if by_name and name.endswith(".py"):
+        mod = re.escape(name[:-3])
+        rx = re.compile(rf"^\s*(?:from\s+{mod}\b|import\s+(?:[\w.]+\s*,\s*)*{mod}\b)", re.M)
+    return sorted(p for p, t in head_gate_texts.items()
+                  if p != path and (path in t or (by_name and (name in t or (rx and rx.search(t))))))
 
 
 def is_test(path):
@@ -181,12 +188,45 @@ def table_growth(base_text, head_text, tables=GUARDED_TABLES):
     return sum(1 for t in tables for k, v in head[t].items() if base[t].get(k) != v)
 
 
-def ratchet_guard(added, ship, features_added=0):
+RATCHET = "tools/ci/baseline_ratchet.py"
+
+
+def _exemption_sets(text):
+    """{name: set} for baseline_ratchet's EXEMPT and DELEGATE (DELEGATE keys), parsed, never run."""
+    import ast
+    out = {"EXEMPT": set(), "DELEGATE": set()}
+    try:
+        tree = ast.parse(text or "")
+    except SyntaxError:
+        return None
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) in out:
+            try:
+                out[node.targets[0].id] = set(ast.literal_eval(node.value))
+            except ValueError:
+                return None
+    return out
+
+
+def exemption_growth(base_text, head_text):
+    """Paths the head ADDS to baseline_ratchet's EXEMPT or DELEGATE. Both lists take a file out of
+    ratchet-guard, and rail_rows reads them from the head checkout, so a new entry is growth (judged
+    against the base, review #295 item 5). An unparsable head counts as growth."""
+    base, head = _exemption_sets(base_text) or {"EXEMPT": set(), "DELEGATE": set()}, _exemption_sets(head_text)
+    if head is None:
+        return 1
+    return sum(len(head[k] - base[k]) for k in head)
+
+
+def ratchet_guard(added, ship, features_added=0, exempt_added=0):
     """added: {path: added line count} (`git diff --numstat --text --no-renames`; an unreadable count
-    is passed as >= 1); features_added: table_growth() of features.toml."""
+    is passed as >= 1); features_added: table_growth() of features.toml; exempt_added:
+    exemption_growth() of baseline_ratchet.py."""
     grew = {p: n for p, n in sorted(added.items()) if is_guarded(p) and n > 0}
     if features_added:
         grew[f"{FEATURES} [gates]/[fixtures]"] = features_added
+    if exempt_added:
+        grew[f"{RATCHET} EXEMPT/DELEGATE"] = exempt_added
     if not grew:
         return True, "no baseline, allow-list or gate-map line added"
     what = ", ".join(f"{p} +{n}" for p, n in grew.items())
@@ -226,14 +266,16 @@ def _delete_rule(p, d, gmap, fixtures):
     for f in d["base_gmap"].get(p, []):
         if f in still_used:
             continue
-        if f not in d["deleted"]:
+        if f in d["renames"]:
+            out.append(f"{p} deleted but its fixture {f} was renamed to {d['renames'][f]}, not removed")
+        elif f not in d["deleted"]:
             out.append(f"{p} deleted but its fixture {f} is kept")
         if f in fixtures:
             out.append(f"{p} deleted but {f} is still in features.toml [fixtures]")
     return out
 
 
-NO_DELETIONS = {"deleted": set(), "renames": {}, "base_gmap": {}, "deletes": {}, "invoked": {}}
+NO_DELETIONS = {"deleted": set(), "renames": {}, "base_gmap": {}, "deletes": {}, "invoked": {}, "invoked_path": {}}
 
 
 def ci_rail(changed, ship, gates, gmap, fixtures, found, unhandled=(), dels=None):
@@ -258,6 +300,8 @@ def ci_rail(changed, ship, gates, gmap, fixtures, found, unhandled=(), dels=None
             new = d["renames"][p]
             if p in gates and is_code(p):
                 problems += _touch_rule(new, changed, gmap, fixtures, found)
+                if d["invoked_path"].get(p):
+                    problems.append(f"{p} renamed to {new} but {d['invoked_path'][p][:4]} still call the old path")
             elif new not in fixtures:
                 problems.append(f"fixture {p} renamed to {new} but {new} has no [fixtures] signal")
         elif p in d["deleted"] and p in gates and is_code(p):
