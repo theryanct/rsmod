@@ -386,6 +386,56 @@ def case_check_sh_passes_exit():
     return r1.returncode == 0 and r2.returncode == 1 and "s B" in r2.stdout
 
 
+def case_check_sh_no_pathconv():
+    """With MSYS_NO_PATHCONV=1 (a common Git Bash setting) check.sh still hands local_check a bash it can
+    start: every step runs (no 'rc=127 cannot start /usr/bin/bash')."""
+    d = mkrepo(OK)
+    os.makedirs(os.path.join(d, "tools", "rail"), exist_ok=True)
+    shutil.copy(os.path.join(REPO, "tools", "rail", "check.sh"), os.path.join(d, "tools", "rail", "check.sh"))
+    shutil.copy(os.path.join(HERE, "local_check.py"), os.path.join(d, "tools", "ci", "local_check.py"))
+    e = dict(os.environ, MSYS_NO_PATHCONV="1", MSYS2_ARG_CONV_EXCL="*")
+    e.pop("WIKI_CACHE", None)
+    e.pop("LOCAL_CHECK_BASH", None)
+    r = subprocess.run([lc.find_bash(), "tools/rail/check.sh", "--no-cache"], cwd=d, capture_output=True,
+                       text=True, env=e)
+    out = r.stdout + r.stderr
+    return r.returncode == 0 and "cannot start" not in out and "ran=3 red=0" in out
+
+
+def case_find_bash_skips_msys_path():
+    """LOCAL_CHECK_BASH=/usr/bin/bash (unconverted MSYS path): on Windows it is passed over for a bash that
+    starts; a step runs through the result."""
+    old = os.environ.get("LOCAL_CHECK_BASH")
+    os.environ["LOCAL_CHECK_BASH"] = "/usr/bin/bash"
+    try:
+        b = lc.find_bash()
+        rc, out, _ = lc.run_step(mkrepo(OK), "echo s1-bash-ok", {})
+    finally:
+        if old is None:
+            os.environ.pop("LOCAL_CHECK_BASH", None)
+        else:
+            os.environ["LOCAL_CHECK_BASH"] = old
+    return rc == 0 and "s1-bash-ok" in out and (os.name != "nt" or not b.startswith("/"))
+
+
+def case_find_bash_none_fails_closed():
+    """No usable bash anywhere -> exit naming what was tried, never a bare 'bash' or a guess."""
+    old, which = os.environ.get("LOCAL_CHECK_BASH"), lc.shutil.which
+    os.environ["LOCAL_CHECK_BASH"] = os.path.join(tempfile.gettempdir(), "no-such-dir-s1", "bash")
+    lc.shutil.which = lambda *a, **k: None
+    try:
+        lc.find_bash()
+        return False
+    except SystemExit as ex:
+        return "no usable bash found (tried: " in str(ex) and "no-such-dir-s1" in str(ex)
+    finally:
+        lc.shutil.which = which
+        if old is None:
+            os.environ.pop("LOCAL_CHECK_BASH", None)
+        else:
+            os.environ["LOCAL_CHECK_BASH"] = old
+
+
 def case_bash_absolute():
     """The runner never execs a bare "bash" (on Windows that is WSL's launcher in System32)."""
     old = os.environ.pop("LOCAL_CHECK_BASH", None)
@@ -540,6 +590,9 @@ CASES = [
     ("fail: a cache missing an archive idx255 lists", case_cache_partial_idx),
     ("fail: an incomplete RSMOD_CACHE source", case_cache_bad_source),
     ("check.sh passes local_check's exit through", case_check_sh_passes_exit),
+    ("check.sh steps start under MSYS_NO_PATHCONV=1 (no rc=127 /usr/bin/bash)", case_check_sh_no_pathconv),
+    ("find_bash passes over an MSYS /usr/bin/bash on Windows; a step runs", case_find_bash_skips_msys_path),
+    ("fail: no usable bash -> exit naming what was tried", case_find_bash_none_fails_closed),
     ("the runner's bash is an absolute path, never WSL's launcher", case_bash_absolute),
     ("anti-drift: the real batch-boot.yml boot job is fully classified", case_real_workflow_classified),
     ("--changed: a step whose inputs did not change is scoped, no-row steps run", case_changed_miss_scopes),
