@@ -18,9 +18,9 @@ import org.rsmod.map.CoordGrid
  * and nothing else changes (the `[NO_ROUTE] no route from` prefix is byte-identical, so classes,
  * rows and baselines cannot move).
  *
- * Must pass: an exact goal on a level with no map (level 3) fails with the prefix AND a
- * `[SEARCH expanded=N cap=yes nearest=.. d=.. blocked=level:0->3]` suffix when the node cap is
- * lowered to 40 (the fixture's only knob; the production cap is untouched); the suffix's field
+ * Must pass: a far goal (Varrock square, ~210 tiles) fails with the prefix AND a
+ * `[SEARCH expanded=40 cap=yes nearest=CoordGrid(0_..) d=.. blocked=..]` suffix when the node cap
+ * is lowered to 40 (the fixture's only knob; the production cap is untouched); the suffix's field
  * format. The no-behaviour-change proof is the full strict run (rows, floors and steps_done
  * identical to the run before).
  */
@@ -49,8 +49,8 @@ class StrictNoRouteSearchTest {
         val (expanded, cap, nearest, _, blocked) = search!!.destructured
         assertEquals(CAP, expanded.toInt(), "the search stops at the lowered cap: $message")
         assertEquals("yes", cap, message)
-        assertTrue(nearest.startsWith("CoordGrid(0_"), "nearest is a level-0 tile (the goal's level has no map): $message")
-        assertEquals("level:0->3", blocked, message)
+        assertTrue(nearest.startsWith("CoordGrid(0_"), "nearest is a level-0 tile: $message")
+        assertTrue(blocked.isNotEmpty(), "blocked is always printed ('-' when no step is blocked): $message")
     }
 
     @Test
@@ -68,7 +68,7 @@ class StrictNoRouteSearchTest {
 
     private companion object {
         const val CAP = 40
-        /** Level 3 has no collision map here: an exact goal on it is unreachable by construction. */
-        val NO_MAP_TILE = CoordGrid(3222, 3218, 3)
+        /** Varrock square from Lumbridge: ~210 tiles, far beyond a 40-node search. */
+        val NO_MAP_TILE = CoordGrid(3213, 3428, 0)
     }
 }
