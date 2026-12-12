@@ -2101,8 +2101,7 @@ coords = '0_37_150_14_53'
 npc = 'cave_slave7'
 coords = '0_37_150_17_53'
 
-# Underground Pass: the caged unicorn (Wiki map 2397,9603) and the boulder on the ledge above it
-# (Quest Helper useRailingOnBoulder 2397,9596; the Wiki has no map for it).
+# Underground Pass: the caged unicorn (Wiki map 2397,9603) and the boulder on the ledge above it (QH 2397,9596).
 [[spawn]]
 npc = 'unicorn_upass'
 coords = '0_37_150_29_3'
