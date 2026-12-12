@@ -770,7 +770,7 @@ class PlaythroughRunner(
      * still fails as "lost on relog". Every later relog is diffed exactly as before.
      */
     private fun warmUpRelog(after: Int) {
-        if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        if (!AUTO_RELOG || quest.name in autoRelogBaseline || !WARM_UP) return
         val label = "strict warm-up after step $after"
         closeIdleModal()
         if (!isIdle() || player.ui.modals.isNotEmpty()) {
@@ -4275,6 +4275,8 @@ class PlaythroughRunner(
         val MID_RELOG: Boolean = System.getenv("PLAYTHROUGH_MID_RELOG") != "0"
         /** [warmUpRelog]: at most this many relogs before step 1 (stops at the first that changes nothing). */
         const val WARM_UP_RELOGS = 3
+        /** PLAYTHROUGH_WARM_UP=0 turns [warmUpRelog] off (diagnosing a row the warm-up may have moved). */
+        val WARM_UP: Boolean = System.getenv("PLAYTHROUGH_WARM_UP") != "0"
         const val MID_RELOG_BASELINE = "content/quests/src/integration/resources/mid-relog-baseline.txt"
         val midRelogBaseline: Set<String> by lazy { baseline(MID_RELOG_BASELINE) }
         /** How close a quest temp npc must be to count as the player's (fight, tail, cutscene). */
