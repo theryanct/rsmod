@@ -5,30 +5,75 @@
 # here: every quest package (quest:<pkg>), content module (module:<path>) and diary/boss spec is a row
 # whose tests are the ones tools/ci/affected_tests.py selects for it. Only overrides live below.
 #
+# Evidence source (R1, 2026-12-11): the head sha's Batch boot push run, for every row. verify.py also
+# adds `test-mode` (the run's affected-tests mode must equal the recomputed one) on worker branches.
+#
 # check kinds:
-#   ci-run      a CI workflow on this sha succeeded; evidence = the gate lines grepped from its log
-#   junit       named test classes ran (>= 1 testcase each) and passed in the sha's Integration XML;
-#               evidence = their testcase counts + textshot files (playthroughs)
+#   ci-run      the Batch boot run on this sha succeeded; evidence = the signal lines grepped from the
+#               log of the row's `job` (a job-name prefix)
+#   junit       named test classes ran (>= 1 testcase each) and passed in the run's JUnit XML: the
+#               `full / *` suite's junit-xml-<sha>-<run id> (mode full) or boot's
+#               junit-affected-<sha>-<run id> (mode affected); evidence = their testcase counts
 #   static      a tool's summary line in the Batch boot log (counts, not exit 0)
 
 [feature.static-gates]
 paths = ["**"]
 check = "ci-run"
-workflow = "batch-boot.yml"
+job = "boot"
 # Each line must appear (a gate that printed nothing did not run).
-signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET "]
+signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases=",
+           "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
+           "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
+           "DEPLOY-CHECK-FIXTURES cases=",
+           "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: "]
 
 [feature.boot]
 paths = ["**"]
 check = "ci-run"
-workflow = "batch-boot.yml"
+job = "boot"
 signals = ["BOOT OK after "]
 
+# Full suite: the run's `full / *` jobs (worker head, mode full) or `integ / *` jobs (integ/** bundle),
+# all success, both signals from their log, and every integration test file in the XML. Dropped in
+# modes affected/none (the suite did not run) and on main. Bundles also get the `bundle` row
+# (tools/ci/bundle_check.py: every constituent branch gated with its own record + SHIP).
 [feature.integration]
 paths = ["**"]
 check = "ci-run"
-workflow = "nightly-ci.yml"
+job = "full / "  # verify.py uses "integ / " on integ/**
 signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
+
+# ci-rail (tools/ci/rail_rows.py, v8 R0c): gate script -> fixtures (must-fail + must-pass cases run in
+# Batch boot). The gate SET is computed from .github/** and the gate dirs, never listed here; a touched
+# gate script missing from this table fails ci-rail until its fixture lands with it. Both tables are
+# shrink-only under ratchet-guard (an added line needs `ratchet-guard: <reason>` in the SHIP file).
+# Limit: verify.py also imports check_record from ~/.claude/hooks, outside the repo and the walk.
+[gates]
+"tools/ci/strict_gate.py" = ["tools/ci/strict_gate_test.py"]
+"tools/ci/bundle_check.py" = ["tools/ci/bundle_check_test.py"]
+"tools/ci/verify_modes.py" = ["tools/ci/verify_modes_test.py"]
+"tools/ci/verify_logic.py" = ["tools/ci/verify_logic_test.py"]
+# verify.py's rail-input parsers (numstat_z, renames_z) live in rail_rows and are pinned by rail_rows_test.
+"tools/ci/verify.py" = ["tools/ci/verify_logic_test.py", "tools/ci/verify_modes_test.py", "tools/ci/rail_rows_test.py"]
+"tools/ci/rail_rows.py" = ["tools/ci/rail_rows_test.py"]
+# Its PATTERNS / EXEMPT / DELEGATE decide ratchet-guard; rail_rows_test pins suppress, _max, EXEMPT, DELEGATE.
+"tools/ci/baseline_ratchet.py" = ["tools/ci/rail_rows_test.py"]
+"tools/ci/gate_eval.py" = ["tools/ci/gate_eval_test.py"]
+"tools/ci/deploy_check.py" = ["tools/ci/deploy_check_test.py"]
+"tools/quest-check/op_coverage.py" = ["tools/quest-check/op_coverage_test.py"]
+"tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
+
+# fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
+[fixtures]
+"tools/ci/strict_gate_test.py" = "STRICT-GATE-FIXTURES cases="
+"tools/ci/bundle_check_test.py" = "BUNDLE-CHECK-FIXTURES cases="
+"tools/ci/verify_modes_test.py" = "VERIFY-MODES-FIXTURES cases="
+"tools/ci/verify_logic_test.py" = "VERIFY-LOGIC-FIXTURES cases="
+"tools/ci/rail_rows_test.py" = "RAIL-ROWS-FIXTURES cases="
+"tools/ci/gate_eval_test.py" = "GATE-EVAL-FIXTURES cases="
+"tools/ci/deploy_check_test.py" = "DEPLOY-CHECK-FIXTURES cases="
+"tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
+"content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).
 [feature.quest-spawns]

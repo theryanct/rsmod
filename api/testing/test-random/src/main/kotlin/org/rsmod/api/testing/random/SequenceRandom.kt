@@ -60,6 +60,10 @@ public class SequenceRandom(private val sequence: MutableList<Int>) : GameRandom
     public val hasNext: Boolean
         get() = readerIndex < writerIndex
 
+    /** Queued values not yet consumed. */
+    public val pendingCount: Int
+        get() = writerIndex - readerIndex
+
     private val size: Int
         get() = sequence.size
 

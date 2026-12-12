@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Every decision tools/ci/verify.py makes, as pure functions (2026-12-12). verify.py keeps only the
+I/O (git, gh, artifact downloads, the record write); tools/ci/verify_logic_test.py pins each
+decision with must-fail and must-pass cases in Batch boot. Messages are verify.py's own.
+"""
+
+RAIL_ROWS = ("ratchet-guard", "ci-rail", "diff-requires")  # tools/ci/rail_rows.py; enforced on workers
+FULL_JOB = "full / "
+INTEG_JOB = "integ / "
+BB = "batch-boot.yml"
+
+
+def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
+    """-> (mode, suite job prefix or None, rows). rows: the diff-matched feature rows (copied).
+    row_signals: verify_modes.row_signals (main drops the ratchet signal)."""
+    rows = {n: dict(f) for n, f in rows.items()}
+    if route == "docs":  # Q6: the only row
+        return "docs", None, {"docs-only": {"check": "docs-only"}}
+    if branch.startswith("integ/"):
+        rows["bundle"] = {"check": "bundle"}
+        return "bundle", INTEG_JOB, rows
+    if branch == "main":  # merged already: no suite runs on main; rail-gate there is boot == success
+        rows.pop("integration", None)
+        for n in ("static-gates", "boot"):  # base == sha on main, so the diff touches nothing
+            rows.setdefault(n, dict(fmap[n]))
+        rows["static-gates"]["signals"] = row_signals("static-gates", rows["static-gates"]["signals"], "main")
+        return "main", None, rows
+    mode = ci_mode or local_mode
+    rows["test-mode"] = {"check": "test-mode"}
+    for k in RAIL_ROWS:  # bundles: each constituent's own record carries them (bundle row)
+        rows[k] = {"check": k}
+    if mode != "full":  # the suite did not run, so its signals are not claimed
+        rows.pop("integration", None)
+    if route == "mismatch":  # CI skipped the work but the diff has code: fail loudly
+        rows["docs-only"] = {"check": "docs-only"}
+    if route == "empty":  # nothing since the merge base: a lone test-mode row must not pass it
+        rows["non-empty-diff"] = {"check": "non-empty-diff"}
+    return mode, FULL_JOB, rows
+
+
+def run_gate(run_id, status, sha):
+    """Before any row: -> detail when there is no finished run (the row fails), else None."""
+    if run_id is None:
+        return f"no {BB} push run on {sha[:9]}"
+    if status != "completed":
+        return f"{BB} run {run_id} still {status}"
+    return None
+
+
+def dispatch(name, check, mode):
+    """Which rule decides a row. "none" = no rule: the row fails (never passes by default)."""
+    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle") + RAIL_ROWS:
+        return check
+    if name == "integration":
+        return "suite" if mode in ("full", "bundle") else "none"
+    if check == "ci-run":
+        return "ci-run"
+    if check == "junit":
+        return "junit"
+    return "none"
+
+
+def test_mode(ci_mode, local_mode):
+    ok = ci_mode == local_mode
+    return ok, (f"mode={local_mode}" if ok else f"CI mode {ci_mode} != recomputed {local_mode}")
+
+
+def ci_run(run_id, event, conclusion, found):
+    """found: {signal: matching line or None} from the row's jobs."""
+    lines = [f"run {run_id} {BB} event={event} conclusion={conclusion}"]
+    lines += [f"{s!r}: {v}" for s, v in found.items()]
+    missing = [s for s, v in found.items() if v is None]
+    ok = conclusion == "success" and not missing
+    return ok, lines, f"run {run_id} {conclusion}" + (f"; missing signal(s) {missing}" if missing else "")
+
+
+def junit_source(mode, sha, run_id, conclusion):
+    """-> ("suite", None) | ("artifact", name) | ("fail", detail): where a junit row's XML comes from."""
+    if conclusion != "success":
+        return "fail", f"run {run_id} {conclusion}"
+    if mode in ("full", "bundle"):
+        return "suite", None
+    if mode == "affected":
+        return "artifact", f"junit-affected-{sha}-{run_id}"
+    return "fail", f"mode={mode}: no integration tests ran for this row"
+
+
+def junit(classes, counts, name):
+    """counts: {class: (tests, failures+errors)}. A selected helper class (a test file's non-test
+    class) has no testcases of its own; every *Test class must have run, and none may be red."""
+    get = lambda c: counts.get(c, (0, 0))  # noqa: E731
+    bad = [c for c in classes if (c.endswith("Test") and get(c)[0] < 1) or get(c)[1] > 0]
+    lines = [f"artifact {name}"] + [f"{c}: tests={get(c)[0]} failures={get(c)[1]}" for c in classes]
+    return (not bad), lines, f"{len(classes)} class(es) from {name}" + (f"; not run/red: {bad}" if bad else "")
+
+
+def suite(run_id, event, conclusion, prefix, jobs, found, artifact, counts, ev_rc, ev_summary):
+    """The whole suite as a called job of the run (`full / *` worker, `integ / *` bundle).
+    jobs: [(name, conclusion)] of the run; found: signals in the prefix jobs' logs; artifact: the
+    junit-xml name or None when it did not download; counts: xml counts; ev_rc: integ_evidence rc."""
+    jobs = [(n, c) for n, c in jobs if n.startswith(prefix)]
+    lines = [f"run {run_id} {BB} event={event} conclusion={conclusion}"] + [f"job {n}: {c}" for n, c in jobs]
+    problems = []
+    if conclusion != "success":
+        problems.append(f"run {conclusion}")
+    if not any(n == prefix + "report" for n, _ in jobs) or len(jobs) < 2:
+        problems.append(f"no `{prefix}*` shards + report jobs ({len(jobs)} found)")
+    problems += [f"{n}={c}" for n, c in jobs if c != "success"]
+    lines += [f"{s!r}: {v}" for s, v in found.items()]
+    missing = [s for s, v in found.items() if v is None]
+    if missing:
+        problems.append(f"missing signal(s) {missing}")
+    if not artifact:
+        problems.append("no junit-xml artifact")
+    else:
+        red = sorted(c for c, (_, f) in counts.items() if f)
+        lines += [f"artifact {artifact}: {len(counts)} classes, {sum(t for t, _ in counts.values())} testcases, red={red}"]
+        lines += ev_summary
+        if red:
+            problems.append(f"red classes {red[:5]}")
+        if ev_rc:
+            problems.append("integration test files without results (integ_evidence)")
+    detail = f"run {run_id} {prefix.strip(' /')} suite" + (f": {'; '.join(problems)}" if problems else " green")
+    return (not problems), lines, detail
