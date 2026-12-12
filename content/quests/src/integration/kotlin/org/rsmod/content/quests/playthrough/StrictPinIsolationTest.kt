@@ -75,6 +75,9 @@ class StrictPinIsolationTest {
                     val message = thrown.message.orEmpty()
                     check("13" in message && "0..2" in message) { "message should name the value and range: $message" }
                     check("PlayerMainProcess" in message) { "message should name the caller: $message" }
+                    // The rejected pin stays queued; a roll it fits takes it, so the run ends clean.
+                    val taken = GameCycle().tick { PlayerMainProcess().roll(TickerScript.random, 100) }
+                    check(taken == 13) { "the pending 13 should go to the next roll that fits, got $taken" }
                 }
             }
         )
