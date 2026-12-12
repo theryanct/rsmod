@@ -1,0 +1,54 @@
+name: Rail proto (throwaway test)
+on:
+  push:
+    branches: ['ruleset-test/**']
+concurrency:
+  group: rail-proto-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.s.outputs.code }}
+    steps:
+      - id: s
+        run: echo "code=true" >> "$GITHUB_OUTPUT"
+  boot:
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    concurrency:
+      group: rail-proto-lane
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep ${{ contains(github.ref, '/o1') && 150 || 5 }}
+  full:
+    needs: boot
+    if: contains(github.ref, '/never')
+    runs-on: ubuntu-latest
+    steps:
+      - run: "true"
+  unit:
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: "true"
+  gate-a:
+    if: ${{ !cancelled() }}
+    needs: [scope, boot, full, unit]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "boot=${{ needs.boot.result }} full=${{ needs.full.result }} unit=${{ needs.unit.result }}"
+          [ "${{ needs.boot.result }}" = success ] && [ "${{ needs.unit.result }}" = success ] && [ "${{ needs.full.result }}" != failure ] && [ "${{ needs.full.result }}" != cancelled ]
+  gate-b:
+    if: ${{ always() }}
+    needs: [scope, boot, full, unit]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "boot=${{ needs.boot.result }} full=${{ needs.full.result }} unit=${{ needs.unit.result }}"
+          [ "${{ needs.boot.result }}" = success ] && [ "${{ needs.unit.result }}" = success ] && [ "${{ needs.full.result }}" != failure ] && [ "${{ needs.full.result }}" != cancelled ]
