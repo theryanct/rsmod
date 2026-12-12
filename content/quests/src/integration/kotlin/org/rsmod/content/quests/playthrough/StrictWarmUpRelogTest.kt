@@ -211,7 +211,9 @@ class StrictWarmUpRelogTest {
         HoldProbeScript.tickRolls.clear()
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, HoldProbeScript::class) {
-                pinTickerRandom("HoldProbeScript", 777)
+                // A nested class's frames read as its outer class ("StrictWarmUpRelogTest$HoldProbeScript..."
+                // up to the first $), so the caller is named by that.
+                pinTickerRandom("StrictWarmUpRelogTest", 777)
                 server("no tick has taken the pin yet") { _ ->
                     check(777 !in HoldProbeScript.tickRolls) {
                         "a warm-up tick took the ticker pin: ${HoldProbeScript.tickRolls.take(8)}"
