@@ -1,0 +1,74 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.Isolated
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.cooksassistant.CooksAssistant
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.game.map.CoordGrid
+
+/**
+ * NO_ROUTE diagnostics (strict triage 12-12, step 1): a failing walk says what its search saw,
+ * and nothing else changes (the `[NO_ROUTE] no route from` prefix is byte-identical, so classes,
+ * rows and baselines cannot move).
+ *
+ * Must pass: an exact goal on a level with no map (level 3) fails with the prefix AND a
+ * `[SEARCH expanded=N cap=yes nearest=.. d=.. blocked=level:0->3]` suffix when the node cap is
+ * lowered to 40 (the fixture's only knob; the production cap is untouched); the suffix's field
+ * format. The no-behaviour-change proof is the full strict run (rows, floors and steps_done
+ * identical to the run before).
+ */
+@Isolated
+@Execution(ExecutionMode.SAME_THREAD)
+class StrictNoRouteSearchTest {
+    @AfterEach
+    fun reset() {
+        PlaythroughMode.reset()
+    }
+
+    @Test
+    fun GameTestState.`strict - a failed walk reports what the search saw`() {
+        PlaythroughMode.strict = true
+        PlaythroughMode.strictMaxNodes = CAP
+        val e =
+            assertThrows<PlaythroughFailure> {
+                runPlaythrough(
+                    playthrough(COOKS_ASSISTANT, CooksAssistant::class) { standAt(NO_MAP_TILE) }
+                )
+            }
+        val message = e.message.orEmpty()
+        assertTrue("[NO_ROUTE] no route from " in message, "the prefix must stay: $message")
+        val search = Regex("""\[SEARCH expanded=(\d+) cap=(yes|no) nearest=(\S+) d=(\S+) blocked=(\S+)]""").find(message)
+        assertTrue(search != null, "expected a [SEARCH ..] suffix in: $message")
+        val (expanded, cap, nearest, _, blocked) = search!!.destructured
+        assertEquals(CAP, expanded.toInt(), "the search stops at the lowered cap: $message")
+        assertEquals("yes", cap, message)
+        assertTrue(nearest.startsWith("CoordGrid(0_"), "nearest is a level-0 tile (the goal's level has no map): $message")
+        assertEquals("level:0->3", blocked, message)
+    }
+
+    @Test
+    fun `search stats describe an exhausted search and an empty one`() {
+        val seen = StrictWalker.SearchStats(12, false, CoordGrid(3000, 3000, 0), 5, "1,0:wall").describe()
+        assertEquals(
+            " [SEARCH expanded=12 cap=no nearest=${CoordGrid(3000, 3000, 0)} d=5 blocked=1,0:wall]",
+            seen,
+        )
+        assertEquals(
+            " [SEARCH expanded=0 cap=yes nearest=none d=- blocked=-]",
+            StrictWalker.SearchStats(0, true, null, 0, null).describe(),
+        )
+    }
+
+    private companion object {
+        const val CAP = 40
+        /** Level 3 has no collision map here: an exact goal on it is unreachable by construction. */
+        val NO_MAP_TILE = CoordGrid(3222, 3218, 3)
+    }
+}
