@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Check record for one commit (trust pyramid #8, 2026-12-10; R1 gate evidence, 2026-12-11).
 
-    python3 tools/ci/verify.py [sha]          (default HEAD; base origin/main)
+    python3 tools/ci/verify.py [sha] [--ship <review file>]   (default HEAD; base origin/main)
+
+Worker heads also get the rail rows (tools/ci/rail_rows.py): ratchet-guard, ci-rail, diff-requires.
+They read the review's SHIP file given with --ship (write the review first, then verify, then record
+it); without --ship they decide as if the SHIP file named nothing. Its sha256 goes in the record.
 
 Run it from a clean checkout OF that sha (affected_tests.py reads the working tree).
 
@@ -30,6 +34,7 @@ gate reads. Exit 1 when any row fails. Read-only on the repo; downloads CI artif
 """
 import fnmatch
 import glob
+import hashlib
 import io
 import json
 import os
@@ -52,6 +57,7 @@ import affected_tests as at  # noqa: E402
 import bundle_check  # noqa: E402
 import verify_modes as vm  # noqa: E402
 import verify_logic as vl  # noqa: E402
+import rail_rows as rr  # noqa: E402
 import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
 
@@ -134,6 +140,58 @@ class Run:
         return None, None
 
 
+class Blobs:
+    """Files at one revision through one `git cat-file --batch` process (the gate walk reads ~100)."""
+
+    def __init__(self, rev):
+        self.rev = rev
+        self.tree = [p for p in sh("git", "ls-tree", "-r", "--name-only", rev).splitlines() if p]
+        self.p = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+    def read(self, path):
+        self.p.stdin.write(f"{self.rev}:{path}\n".encode())
+        self.p.stdin.flush()
+        head = self.p.stdout.readline().split()
+        if len(head) < 3 or head[1] != b"blob":
+            return None
+        data = self.p.stdout.read(int(head[2]))
+        self.p.stdout.read(1)
+        return data.decode("utf-8", errors="replace")
+
+    def close(self):
+        self.p.stdin.close()
+        self.p.wait()
+
+
+def rail_inputs(base, sha, run, ship_text):
+    """Everything the three rail rows decide on, plus evidence lines."""
+    ship = rr.parse_ship(ship_text)
+    added = {}
+    # --text: a .gitattributes `binary` / `-diff` line must not turn list growth into "-" (+0).
+    for line in sh("git", "diff", "--numstat", "--text", "--no-renames", base, sha).splitlines():
+        a, _, p = line.split("\t", 2)
+        added[p] = int(a) if a.isdigit() else 1  # unreadable count: growth (fails closed)
+    head_features = sh("git", "show", f"{sha}:{rr.FEATURES}", check=False)
+    base_features = sh("git", "show", f"{base}:{rr.FEATURES}", check=False)
+    features_added = rr.table_growth(base_features, head_features)
+    gates, unhandled = set(), []
+    for rev in (base, sha):
+        b = Blobs(rev)
+        try:
+            g, u = rr.gate_set(b.tree, b.read)
+        finally:
+            b.close()
+        gates |= g
+        unhandled += [f"{rev[:9]}: {x}" for x in u]
+    cfg = tomllib.loads(head_features)
+    gmap, fixtures = cfg.get("gates", {}), cfg.get("fixtures", {})
+    found = {s: v is not None for s, v in run.signals(sorted(set(fixtures.values())), "boot").items()}
+    messages = sh("git", "log", "--format=%B%x00", f"{base}..{sha}").split("\0")
+    kept = [p for p in sh("git", "diff", "--name-only", "--no-renames", "--diff-filter=d", base, sha).splitlines() if p]
+    return dict(ship=ship, added=added, features_added=features_added, gates=gates, unhandled=unhandled,
+                gmap=gmap, fixtures=fixtures, found=found, messages=messages, kept=kept)
+
+
 def xml_counts(d):
     counts = {}
     for p in glob.glob(os.path.join(d, "**", "TEST-*.xml"), recursive=True):
@@ -164,6 +222,16 @@ def full_suite(run, sha, signals, tmp, prefix=FULL_JOB):
 
 
 def main(argv):
+    ship_file = None
+    if "--ship" in argv:  # the review's SHIP file: ratchet-guard / ci-rail / no-test reasons
+        i = argv.index("--ship")
+        if i + 1 >= len(argv):
+            print("verify.py: --ship needs a file")
+            return 2
+        ship_file = os.path.abspath(argv[i + 1])
+        argv = argv[:i] + argv[i + 2:]
+    ship_bytes = open(ship_file, "rb").read() if ship_file else b""
+    ship_text = ship_bytes.decode("utf-8-sig", errors="replace")  # a BOM must not hide the first key
     root = sh("git", "rev-parse", "--show-toplevel").strip()
     os.chdir(root)
     sha = sh("git", "rev-parse", argv[0] if argv else "HEAD").strip()
@@ -206,7 +274,7 @@ def main(argv):
     evdir = os.path.join(os.path.expanduser("~"), ".claude", "checks", "evidence", REPO.replace("/", "_"), sha[:12])
     os.makedirs(evdir, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="v-")
-    results, full_cache = [], None
+    results, full_cache, rail = [], None, None
     try:
         for name, f in rows.items():
             t0, ev = time.time(), os.path.join(evdir, f"{name.replace(':', '_')}.log")
@@ -229,6 +297,23 @@ def main(argv):
             elif kind == "non-empty-diff":
                 ok, detail = False, f"empty diff {base[:9]}..{sha[:9]}: nothing for this record to vouch for"
                 lines = [f"branch={branch} base={base} sha={sha}", "git diff --no-renames: no files"]
+            elif kind in vl.RAIL_ROWS:
+                rail = rail or rail_inputs(base, sha, run, ship_text)
+                lines = [f"SHIP file: {ship_file or '(none given: --ship)'}", f"SHIP keys: {rail['ship']}"]
+                if kind == "ratchet-guard":
+                    ok, detail = rr.ratchet_guard(rail["added"], rail["ship"], rail["features_added"])
+                    lines += [f"added {p}: +{n}" for p, n in sorted(rail["added"].items()) if rr.is_guarded(p)]
+                    lines += [f"features.toml [gates]/[fixtures] new or changed entries: {rail['features_added']}"]
+                elif kind == "ci-rail":
+                    ok, detail = rr.ci_rail(paths_nr, rail["ship"], rail["gates"], rail["gmap"], rail["fixtures"],
+                                            rail["found"], rail["unhandled"])
+                    lines += [f"gate set (base | head): {len(rail['gates'])} files", f"unhandled: {rail['unhandled']}",
+                              f"fixture signals in boot: {rail['found']}"]
+                    lines += [f"touched gate: {p}" for p in paths_nr if p in rail["gates"]]
+                else:
+                    ok, detail = rr.diff_requires(rail["messages"], rail["kept"], rail["ship"])
+                    lines += [f"ledger ids: {sorted({m for x in rail['messages'] for m in rr.ESC_RX.findall(x)})}"]
+                    lines += [f"kept path: {p}" for p in rail["kept"] if rr.is_test_path(p)]
             elif kind == "bundle":
                 ok, lines, detail = bundle_check.check(root, sha, lambda s: check_record.load(REPO, s))
             elif kind == "suite":
@@ -263,7 +348,8 @@ def main(argv):
     rec = check_record.write_section(REPO, sha, "checks", {
         "touched": sorted(rows), "results": results, "mode": "diff", "test_mode": mode,
         "ci_mode": ci_mode, "local_mode": local_mode, "run": run and run.id, "branch": branch,
-        "base": base, "paths": paths, "paths_no_renames": paths_nr, "route": route})
+        "base": base, "paths": paths, "paths_no_renames": paths_nr, "route": route,
+        "ship_file": ship_file, "ship_sha256": ship_file and hashlib.sha256(ship_bytes).hexdigest()})
     print(f"mode={mode} run={run and run.id} record: {rec}")
     return 0 if all(r["status"] == "pass" for r in results) else 1
 

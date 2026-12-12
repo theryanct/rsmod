@@ -86,7 +86,7 @@ def main():
         check("historic ESC-49 Draynor sewer trapdoor Open", run([trapdoor], built), 1),
         check("historic ESC-131 Hairdresser op4", run([hairdresser], built), 1),
     ]
-    print(f"op_coverage_test: {sum(results)}/{len(results)} passed")
+    print(f"OP-COVERAGE-FIXTURES cases={len(results)} passed={sum(results)}")
     return 0 if all(results) else 1
 
 

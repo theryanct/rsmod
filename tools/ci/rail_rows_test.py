@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Fixtures for tools/ci/rail_rows.py (must-fail and must-pass), run in Batch boot.
+Prints RAIL-ROWS-FIXTURES cases=N ok=K; exit 1 when any case decides wrongly.
+Usage: python3 -I tools/ci/rail_rows_test.py
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rail_rows as rr  # noqa: E402
+
+NONE = {}
+SHIP_RG = rr.parse_ship("ratchet-guard: new quest rows are real gaps, tracked in ESC-12")
+SHIP_CI = rr.parse_ship("Verdict SHIP\nci-rail: adds the bundle fixture case")
+SHIP_NT = rr.parse_ship("no-test: comment-only fix, nothing to assert")
+KT = "content/quests/src/main/kotlin/Q.kt"
+IT = "content/quests/src/integration/kotlin/QTest.kt"
+
+# A small repo for the gate walk.
+FILES = {
+    ".github/workflows/ci.yml": "steps:\n  - run: python3 -I tools/ci/g.py\n  - run: bash tools/other/run.sh\n# see tools/docs/notes.txt\n",
+    "tools/ci/g.py": "import os\nimport helper\nos.path.join(HERE, 'data_baseline.txt')\n",
+    "tools/ci/helper.py": "x = 1\n",
+    "tools/ci/data_baseline.txt": "row\n",
+    "tools/other/run.sh": 'python3 "$(dirname "$0")/called.py"\n',
+    "tools/other/called.py": "import lib2\n",
+    "tools/other/lib2.py": "",
+    "tools/other/gen_to_tsv.py": "print('generator, never invoked')\n",
+    "tools/lint/lint.py": "",
+    "tools/docs/notes.txt": "",
+    # round-1 finding 1: a gate importing a lib from another tools/ dir through sys.path
+    "tools/quest-check/skel.py": "sys.path.insert(0, os.path.join(HERE, '..', 'npc-anims'))\nfrom jagcache import Cache\n",
+    "tools/npc-anims/jagcache.py": "class Cache: pass\n",
+}
+TREE = list(FILES)
+GATES, UNHANDLED = rr.gate_set(TREE, FILES.get)
+
+
+def gs(files):
+    return rr.gate_set(list(files), files.get)
+
+
+GMAP = {"tools/ci/g.py": ["tools/ci/g_test.py"]}
+FIX = {"tools/ci/g_test.py": "G-FIXTURES cases="}
+FOUND = {"G-FIXTURES cases=": True}
+
+
+def rail(changed, ship=SHIP_CI, gates=None, gmap=GMAP, fixtures=FIX, found=FOUND, unhandled=()):
+    return rr.ci_rail(changed, ship, GATES if gates is None else gates, gmap, fixtures, found, unhandled)[0]
+
+
+FEATURES_TEXT = "[feature.boot]\npaths = []\n\n[gates]\n\"a.py\" = [\"a_test.py\"]\n\n[fixtures]\n\"a_test.py\" = \"A \"\n"
+GROWN = FEATURES_TEXT.replace('[gates]\n', '[gates]\n"b.py" = ["b_test.py"]\n')
+
+CASES = [
+    # parse_ship
+    ("ship: keys at line start with a reason", rr.parse_ship("ci-rail: x\nno-test: y"), {"ci-rail": "x", "no-test": "y"}),
+    ("ship: empty reason does not count", rr.parse_ship("ratchet-guard:   \nci-rail:"), {}),
+    ("ship: unknown key ignored", rr.parse_ship("ratchet: x\nCI-RAIL: y"), {}),
+    ("ship: mention mid-line does not count", rr.parse_ship("we skipped ci-rail: later"), {}),
+    # tests vs code
+    ("test: *_test.py", rr.is_test("tools/ci/g_test.py"), True),
+    ("test: test_*.py", rr.is_test("tools/skills/test_tanners.py"), True),
+    ("code: .sh gate", rr.is_code("tools/ci/prescan.sh"), True),
+    ("code: a test is not a gate script", rr.is_code("tools/ci/g_test.py"), False),
+    # gate set
+    ("gates: invoked from .github", "tools/ci/g.py" in GATES, True),
+    ("gates: invoked outside gate dirs (any extension)", "tools/other/run.sh" in GATES, True),
+    ("gates: shell-called file next to the script", "tools/other/called.py" in GATES, True),
+    ("gates: import of a shell-called script", "tools/other/lib2.py" in GATES, True),
+    ("gates: local python import", "tools/ci/helper.py" in GATES, True),
+    ("gates: whole gate dirs", "tools/lint/lint.py" in GATES, True),
+    ("gates: path named in a workflow comment counts (fails closed)", "tools/docs/notes.txt" in GATES, True),
+    ("gates: generator nobody invokes stays out", "tools/other/gen_to_tsv.py" in GATES, False),
+    ("gates: no unhandled forms", UNHANDLED, []),
+    ("unhandled: python -m tools",
+     len(gs({".github/w.yml": "run: python3 -m tools.ci.g"})[1]), 1),
+    ("unhandled: working-directory into tools",
+     len(gs({".github/w.yml": "working-directory: tools/ci"})[1]), 1),
+    ("gates (finding 1): lib imported from another tools/ dir", "tools/npc-anims/jagcache.py" in GATES, True),
+    ("unhandled: cd into tools",
+     len(gs({".github/w.yml": "run: cd tools/ci && python3 g.py"})[1]), 1),
+    ("unhandled: working-directory elsewhere is fine",
+     gs({".github/w.yml": "working-directory: server"})[1], []),
+    ("base|head: a gate dropped from the head workflow is still a gate",
+     "tools/other/run.sh" in (GATES | gs({k: v for k, v in FILES.items() if k != ".github/workflows/ci.yml"})[0]), True),
+    # is_guarded / ratchet-guard
+    ("guard: tsv baseline", rr.is_guarded("tools/quest-check/transcript_baseline.tsv"), True),
+    ("guard: allow list", rr.is_guarded("tools/quest-check/oplabel_allow.tsv"), True),
+    ("guard: allowlist spelling", rr.is_guarded("tools/quest-check/handin-use-on-allowlist.tsv"), True),
+    ("guard: script with allow in its name is code", rr.is_guarded("tools/quest-check/qh_allow_evidence.py"), False),
+    ("guard: shell script is code", rr.is_guarded("tools/ci/allow_x.sh"), False),
+    ("guard: outside tools/", rr.is_guarded("content/x_baseline.txt"), False),
+    ("fail: baseline grew, no SHIP line", rr.ratchet_guard({"tools/ci/full_runner_gaps_baseline.txt": 3}, NONE)[0], False),
+    ("pass: EXEMPT list grew (progress)", rr.ratchet_guard({"tools/ci/dod_done_baseline.txt": 3}, NONE)[0], True),
+    ("fail: allow list grew, SHIP names another row", rr.ratchet_guard({"tools/quest-check/oplabel_allow.tsv": 1}, SHIP_CI)[0], False),
+    ("pass: baseline grew, SHIP names ratchet-guard", rr.ratchet_guard({"tools/ci/dod_done_baseline.txt": 3}, SHIP_RG)[0], True),
+    ("pass: baseline only shrank", rr.ratchet_guard({"tools/ci/dod_done_baseline.txt": 0}, NONE)[0], True),
+    ("pass: code lines added elsewhere", rr.ratchet_guard({KT: 40, "tools/ci/verify.py": 9}, NONE)[0], True),
+    ("fail: gate map grew, no SHIP line", rr.ratchet_guard({}, NONE, features_added=1)[0], False),
+    ("pass: gate map grew, SHIP names ratchet-guard", rr.ratchet_guard({}, SHIP_RG, features_added=1)[0], True),
+    ("guard: suppress list (baseline_ratchet PATTERNS)", rr.is_guarded("tools/quest-check/quest_check_suppress.tsv"), True),
+    ("guard: *_max.txt", rr.is_guarded("tools/quest-check/oplabel_max.txt"), True),
+    ("guard: EXEMPT growth-is-progress list", rr.is_guarded("tools/ci/dod_done_baseline.txt"), False),
+    ("table: unchanged map -> 0", rr.table_growth(FEATURES_TEXT, FEATURES_TEXT), 0),
+    ("table: new [gates] entry -> 1", rr.table_growth(FEATURES_TEXT, GROWN), 1),
+    ("table: removed entry -> 0 (shrink)", rr.table_growth(GROWN, FEATURES_TEXT), 0),
+    ("table: changed fixture signal -> 1",
+     rr.table_growth(FEATURES_TEXT, FEATURES_TEXT.replace('"A "', '"B "')), 1),
+    ("table (finding 2): header with a comment still counts",
+     rr.table_growth(FEATURES_TEXT, GROWN.replace("[gates]\n", "[gates] # map\n")), 1),
+    ("table (finding 2): single-quoted header still counts",
+     rr.table_growth(FEATURES_TEXT, GROWN.replace("[gates]\n", "['gates']\n")), 1),
+    ("table: [feature.*] edits are not map growth",
+     rr.table_growth(FEATURES_TEXT, FEATURES_TEXT.replace("paths = []", 'paths = ["x"]')), 0),
+    ("table: unparsable head counts as growth", rr.table_growth(FEATURES_TEXT, "[gates\n"), 1),
+    # ci-rail
+    ("pass: no rail path", rail([KT, "docs/a.md"], ship=NONE), True),
+    ("fail: workflow change, no SHIP line", rail([".github/workflows/ci.yml"], ship=NONE), False),
+    ("pass: workflow change named in SHIP", rail([".github/workflows/ci.yml"]), True),
+    ("fail: data gate changed, not named", rail(["tools/ci/data_baseline.txt"], ship=NONE), False),
+    ("pass: data gate changed, named (no fixture needed)", rail(["tools/ci/data_baseline.txt"]), True),
+    ("fail: gate script changed without its fixture", rail(["tools/ci/g.py"]), False),
+    ("pass: gate + fixture, named, signal in boot", rail(["tools/ci/g.py", "tools/ci/g_test.py"]), True),
+    ("fail: gate + fixture but the signal is not in the boot log",
+     rail(["tools/ci/g.py", "tools/ci/g_test.py"], found={"G-FIXTURES cases=": False}), False),
+    ("fail: fixture with no [fixtures] signal",
+     rail(["tools/ci/g.py", "tools/ci/g_test.py"], fixtures={}), False),
+    ("fail: unmapped gate script", rail(["tools/ci/helper.py"]), False),
+    ("fail: unmapped shell gate", rail(["tools/other/run.sh"]), False),
+    ("fail: deleting a gate script is a change", rail(["tools/ci/helper.py"], ship=NONE), False),
+    ("fail: fixture weakened alone, not named", rail(["tools/ci/g_test.py"], ship=NONE), False),
+    ("fail: unhandled form fails even with no rail path", rail([KT], ship=NONE, unhandled=["x: python -m"]), False),
+    ("pass: generator change needs nothing", rail(["tools/other/gen_to_tsv.py"], ship=NONE), True),
+    # diff-requires
+    ("pass: no ledger id", rr.diff_requires(["fix: thing"], [KT], NONE)[0], True),
+    ("fail: ESC cited, code only", rr.diff_requires(["fix(quests): ESC-41 stuck"], [KT], NONE)[0], False),
+    ("pass: ESC cited, integration test in diff", rr.diff_requires(["ESC-41"], [KT, IT], NONE)[0], True),
+    ("pass: ESC cited, tool fixture in diff", rr.diff_requires(["ESC-7"], ["tools/ci/g_test.py"], NONE)[0], True),
+    ("pass: ESC cited, test_*.py tool fixture", rr.diff_requires(["ESC-7"], ["tools/skills/test_x.py"], NONE)[0], True),
+    ("pass: ESC cited, SHIP no-test", rr.diff_requires(["ESC-41"], [KT], SHIP_NT)[0], True),
+    ("fail: unit test is not an integration test", rr.diff_requires(["ESC-41"], ["api/x/src/test/kotlin/T.kt"], NONE)[0], False),
+    ("fail: SHIP names another key", rr.diff_requires(["see ESC-3, ESC-12"], [KT], SHIP_CI)[0], False),
+    ("fail: lower-case esc-41 still counts", rr.diff_requires(["fix esc-41"], [KT], NONE)[0], False),
+    ("pass: not a ledger id (ESCAPE-1)", rr.diff_requires(["ESCAPE-1 key"], [KT], NONE)[0], True),
+]
+
+
+def main():
+    good_n = 0
+    for name, got, want in CASES:
+        good = got == want
+        good_n += good
+        print(f"{'ok  ' if good else 'BAD '} {name}" + ("" if good else f": got {got!r}, want {want!r}"))
+    print(f"RAIL-ROWS-FIXTURES cases={len(CASES)} ok={good_n}")
+    return 0 if good_n == len(CASES) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
