@@ -512,7 +512,10 @@ class PlaythroughRunner(
                     }
                 else -> execute(step)
             }
-            if (strict) strictChecks(step, index)
+            if (strict) {
+                strictChecks(step, index)
+                PlaythroughMode.strictStepsDone++
+            }
             val after = state()
             log("step $stepIndex ${step.desc}", "state $before -> $after")
             if (after != before) qhTrace(step, before, after, beforeTile)

@@ -33,6 +33,10 @@ PATTERNS = (
 # row (or the file) silences the gate. Removals need the same trailer (a cache-update regen says so).
 TRUTH = {"tools/ci/special_weapons.tsv", "tools/ci/climb_unpaired.tsv", "tools/quest-check/qh_steps.tsv"}
 EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}
+# Lists whose direction is not "rows only shrink" check themselves; this script runs their checker
+# and fails with it (same Baseline-Grow trailer). strict_gate_baseline.tsv is a per-quest progress
+# floor: a risen floor rewrites its line, which the row rule here would read as growth.
+DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py"}
 TRAILER = re.compile(r"^Baseline-Grow:\s*(\S+?):\s*(.{10,})$", re.M)
 
 
@@ -52,11 +56,17 @@ def show(ref: str, path: str) -> str | None:
 def main() -> int:
     base_ref = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
     base = git("merge-base", base_ref, "HEAD").strip()
+    delegated_bad: list[str] = []
     changed = git("diff", "--name-only", base, "HEAD").split()
-    files = [f for f in changed if f not in EXEMPT and f.endswith((".tsv", ".txt"))
+    for f in sorted(DELEGATE.keys() & set(changed)):
+        r = subprocess.run((sys.executable, "-I", DELEGATE[f], "--check-diff", base), capture_output=True, text=True)
+        print(r.stdout.rstrip())
+        if r.returncode != 0:
+            delegated_bad.append(f"{f}: {DELEGATE[f]} --check-diff failed (exit {r.returncode}) {r.stderr.strip()[-300:]}")
+    files = [f for f in changed if f not in EXEMPT and f not in DELEGATE and f.endswith((".tsv", ".txt"))
              and any(fnmatch.fnmatch(f, p) for p in PATTERNS)]
     excused = {m.group(1): m.group(2) for m in TRAILER.finditer(git("log", "--format=%B", f"{base}..HEAD"))}
-    added_total, bad = 0, []
+    added_total, bad = 0, list(delegated_bad)
     for f in sorted(TRUTH & set(changed)):
         old, now = show(base, f), show("HEAD", f)
         if old is None:

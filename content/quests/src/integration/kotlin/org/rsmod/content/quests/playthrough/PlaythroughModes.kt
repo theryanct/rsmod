@@ -61,6 +61,12 @@ object PlaythroughMode {
     /** Strict mode: the failing step of the last run ("step 3 Talk-to cook"), if it failed. */
     var strictFailStep: String? = null
 
+    /**
+     * Strict mode: steps the last run got through, summed over every playthrough the test ran (a
+     * runner's own step number restarts per playthrough). strict_gate.py ratchets on it.
+     */
+    var strictStepsDone: Int = 0
+
     /** Strict mode: the WARN lines of the last run (quest-spawned npcs, approximate walks...). */
     val strictWarns: ArrayList<String> = ArrayList()
 
@@ -84,6 +90,7 @@ object PlaythroughMode {
         strictTicks = 0
         strictTransports = 0
         strictFailStep = null
+        strictStepsDone = 0
         strictWarns.clear()
         strictTeleportsUsed.clear()
         strictScope = "-"
