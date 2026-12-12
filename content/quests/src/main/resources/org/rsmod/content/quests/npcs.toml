@@ -1753,6 +1753,11 @@ coords = '0_49_53_45_33'
 npc = 'dogq_varrock_stray_dog_multi_quest_den'
 coords = '0_49_53_60_23'
 
+# the dog dismissed at 55-66 waits at her den (dogq_stray_follower = 1; QH talkToStrayDogInDen 3197,3415)
+[[spawn]]
+npc = 'dogq_varrock_stray_dog_multi_quest_follower'
+coords = '0_49_53_61_23'
+
 # the first puppy, north of the Cooks' Guild
 [[spawn]]
 npc = 'dogq_puppy_one_multi'

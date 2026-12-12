@@ -71,6 +71,7 @@ constructor(
     val objRegistry: ObjRegistry,
     val objRepo: ObjRepository,
     val npcRepo: NpcRepository,
+    val followers: org.rsmod.content.quests.framework.blocks.Followers,
 )
 
 /** Sym name -> id, read from the same `.sym` files the server resolves `find()` with. */

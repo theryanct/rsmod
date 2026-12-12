@@ -89,6 +89,21 @@ import org.rsmod.routefinder.reach.ReachStrategy
 class PlaythroughFailure(message: String) : AssertionError(message)
 
 /**
+ * A quest that [persist][org.rsmod.content.quests.framework.blocks.Followers.persist]s a follower
+ * needs [FollowersScript][org.rsmod.content.quests.framework.blocks.FollowersScript] in the
+ * playthrough's scripts: it is the login restore the live server loads. Without it every relog
+ * loses the follower and the run fails later as a confusing MID-RELOG redo (A Ruff Situation's
+ * stray dog, PR #274).
+ */
+internal fun requireFollowersScript(quest: String, persisted: Set<String>, scripts: List<KClass<out PluginScript>>) {
+    if (persisted.isEmpty()) return
+    if (scripts.any { it == org.rsmod.content.quests.framework.blocks.FollowersScript::class }) return
+    throw PlaythroughFailure(
+        "PLAYTHROUGH $quest: quest calls Followers.persist (${persisted.sorted().joinToString()}) but FollowersScript isn't loaded: pass FollowersScript::class to playthrough(...)"
+    )
+}
+
+/**
  * The client-input bridges every playthrough scope needs next to the quest's own scripts. A
  * wrapper that builds its own scope (a setup hook) must add these too: without them every use-on
  * step says "Nothing interesting happens" while the OpU diagnosis still reads bound=true (WotW's
@@ -208,6 +223,7 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
             PlaythroughMode.strictScopeBuilt = true
             PlaythroughTypes.varBits = deps.varBitTypes
             PlaythroughTypes.varps = deps.varpTypes
+            requireFollowersScript(playthrough.quest.name, deps.followers.persistedKeys, scripts.toList())
             setup()
             try {
                 PlaythroughRunner(this, deps, mapLocs, playthrough, realCollision).run()
