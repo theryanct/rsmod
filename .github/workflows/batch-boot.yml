@@ -312,10 +312,31 @@ jobs:
       - name: Deploy check fixtures
         run: python3 -I tools/ci/deploy_check_test.py
 
+      - name: Op coverage fixtures (C1)
+        run: python3 -I tools/quest-check/op_coverage_test.py
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'
+          UNBOUNDOPS: '1'
         run: bash tools/ci/boot-test.sh boot.log
+
+      # C1 op coverage (v8): the live server's unbound ops in built squares (A). Fails on any row in
+      # neither op_coverage_allow.tsv nor the shrink-only op_coverage_baseline.tsv, and when a
+      # historic escape would be masked. Needs the boot above (not part of S1).
+      - name: Op coverage (C1)
+        run: python3 -I tools/quest-check/op_coverage.py --runtime .data/logs --quiet --tsv .data/logs/op-coverage.tsv
+
+      - name: Upload unbound ops dump
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unbound-ops-${{ github.sha }}
+          path: |
+            .data/logs/unbound-ops*.tsv
+            .data/logs/op-coverage.tsv
+          retention-days: 14
+          if-no-files-found: warn
 
       # Text reports only (source-derived refs + findings); never .data/cache or saves.
       - name: Upload quest-check report
