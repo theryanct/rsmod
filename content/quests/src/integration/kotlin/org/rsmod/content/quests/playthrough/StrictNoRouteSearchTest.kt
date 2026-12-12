@@ -19,8 +19,8 @@ import org.rsmod.map.CoordGrid
  * rows and baselines cannot move).
  *
  * Must pass: a far goal (Varrock square, ~210 tiles) fails with the prefix AND a
- * `[SEARCH expanded=40 cap=yes nearest=CoordGrid(0_..) d=.. blocked=..]` suffix when the node cap
- * is lowered to 40 (the fixture's only knob; the production cap is untouched); the suffix's field
+ * `[SEARCH expanded=1 cap=yes nearest=CoordGrid(0_..) d=.. blocked=..]` suffix when the node cap
+ * is lowered to 1 (the fixture's only knob; the production cap is untouched); the suffix's field
  * format. The no-behaviour-change proof is the full strict run (rows, floors and steps_done
  * identical to the run before).
  */
@@ -67,8 +67,9 @@ class StrictNoRouteSearchTest {
     }
 
     private companion object {
-        const val CAP = 40
-        /** Varrock square from Lumbridge: ~210 tiles, far beyond a 40-node search. */
+        /** One node: only the start is expanded, so no walk, transport or teleport edge can complete a route. */
+        const val CAP = 1
+        /** Varrock square from Lumbridge: ~210 tiles, far beyond a 1-node search. */
         val NO_MAP_TILE = CoordGrid(3213, 3428, 0)
     }
 }
