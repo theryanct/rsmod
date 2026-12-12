@@ -78,7 +78,7 @@ def case_suppressed_passes():
     rc, out = run(repo(dialogue=VARIANT_DLG + PLACEHOLDER_DLG.replace("0\tsection\tStart\n", ""),
                        suppress="6-variants\tdemo.dialogue:2\tresolved in code\n"
                                 "7-placeholder\tdemo.dialogue:[Word 1]\tsubstituted in code\n"))
-    return rc == 0, out
+    return rc == 0 and "quests=1 gated=0" in out, out
 
 
 def case_baseline_passes_new_fails():
@@ -96,13 +96,48 @@ def case_stale_baseline_fails():
 
 
 def case_substituted_placeholder_passes():
-    rc, _ = run(repo(code=kt(extra='    val w = "[Word 1]"\n'), dialogue=PLACEHOLDER_DLG))
-    return rc == 0
+    rc, out = run(repo(code=kt(extra='    val w = "[Word 1]"\n'), dialogue=PLACEHOLDER_DLG))
+    return rc == 0 and "quests=1 gated=0" in out
 
 
 def case_all_variant_group_passes():
     dlg = "0\tsection\tStart\n1\toption\tDialogue 1\n1\toption\tDialogue 2\n"
-    return run(repo(dialogue=dlg))[0] == 0
+    rc, out = run(repo(dialogue=dlg))
+    return rc == 0 and "quests=1 gated=0" in out
+
+
+def case_baseline_is_per_quest():
+    """r1 #2: a grandfathered subject in one quest does not cover the same subject in another."""
+    base = "7-placeholder\tdemo.dialogue:[Word 1]\tOther Quest\tworld\n"
+    rc, out = run(repo(dialogue=PLACEHOLDER_DLG, baseline=base))
+    return rc == 1 and "FAIL 7-placeholder" in out and "stale" in out
+
+
+def case_spaced_and_qualified_calls():
+    """r1 #1: `QuestDef (` and `org.x.QuestDef(` are read (or fail closed), never skipped."""
+    spaced = kt().replace("QuestDef(", "QuestDef (")
+    qual = kt().replace("QuestDef(", "org.rsmod.content.quests.framework.QuestDef(")
+    odd = "package x\nobject O {\n    fun f() = org.x.QuestDef (name = \"O\", complete = 1)\n}\n"
+    rc1, out1 = run(repo(code=spaced, dialogue=PLACEHOLDER_DLG))
+    rc2, out2 = run(repo(code=qual, dialogue=PLACEHOLDER_DLG))
+    rc3, out3 = run(repo(code=odd, dialogue=CLEAN_DLG))
+    return (rc1 == 1 and "7-placeholder" in out1 and rc2 == 1 and "7-placeholder" in out2
+            and rc3 == 1 and "cannot read" in out3)
+
+
+def case_non_literal_name_fails():
+    """r1 #6: a non-literal name would give the wrong owner / journal row: fail closed."""
+    code = kt().replace('name = "Demo Quest"', "name = NAME")
+    rc, out = run(repo(code=code, dialogue=CLEAN_DLG))
+    return rc == 1 and "cannot read" in out and "not a string literal" in out
+
+
+def case_questlist_cross_check():
+    """A quest QuestList.kt imports but no declaration form found fails (anti-skip)."""
+    ql = (f"package x\nimport org.rsmod.content.quests.demo.Demo.Companion.DEMO\n"
+          f"import org.rsmod.content.quests.ghost.Ghost.Companion.GHOST\n")
+    rc, out = run(repo(dialogue=CLEAN_DLG, files={f"content/quests/src/main/kotlin/{PKG}/framework/QuestList.kt": ql}))
+    return rc == 1 and "const GHOST" in out and "const DEMO" not in out
 
 
 def case_info_action_passes():
@@ -215,6 +250,14 @@ def case_sic_note_fails_clean_passes():
     return rc == 1 and "hits=1" in out and rc2 == 0 and "hits=0" in out2
 
 
+def case_sic_no_files_fails():
+    """r1 #4: a wrong root or moved layout (no .dialogue found) is red, not 'hits=0'."""
+    d = tempfile.mkdtemp(prefix="qc-empty-")
+    TMP.append(d)
+    rc, out = sic(d, "Some reason here\n")
+    return rc == 1 and "files=0" in out
+
+
 def case_sic_no_reasons_fails():
     rc, out = sic(repo(dialogue=CLEAN_DLG), "# only a comment\n")
     return rc == 1 and "reasons=0" in out
@@ -270,6 +313,11 @@ CASES = [
     ("fail: typed `val X: QuestDef =` quests are checked", case_typed_form_checked),
     ("fail: spec-loaded quests are checked, named from the spec", case_spec_form_checked),
     ("fail: an unreadable QuestDef( call fails closed", case_unread_questdef_fails),
+    ("fail: a baseline row of another quest does not cover this one", case_baseline_is_per_quest),
+    ("fail: spaced `QuestDef (` and qualified calls are read, never skipped", case_spaced_and_qualified_calls),
+    ("fail: a non-literal quest name fails closed", case_non_literal_name_fails),
+    ("fail: a QuestList.kt quest with no readable declaration", case_questlist_cross_check),
+    ("fail: sic_residue finds no .dialogue files", case_sic_no_files_fails),
     ("questdefs: plain, typed, spec forms; class declaration ignored", case_helper_forms),
     ("anti-drift: every real QuestDef is read (>= 155, none unread)", case_real_repo_coverage),
     ("quest_dod: typed, spec and nested-listRow quests named, journals found", case_quest_dod_names),

@@ -28,7 +28,7 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "LOCAL-CHECK-FIXTURES cases=", "LOCAL-CHECK steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
-           "ground-spawn-quest-items: "]
+           "rules=quest-dupe,quest-item,loc-twin"]
 
 [feature.boot]
 paths = ["**"]

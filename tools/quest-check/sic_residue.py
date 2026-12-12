@@ -80,8 +80,10 @@ def main(argv):
                 changed = True
         if changed and fix:
             open(f, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
+    if not files:
+        print(f"SIC-RESIDUE FAIL no .dialogue files under {root} (wrong --root, or the layout moved)")
     print(f"SIC-RESIDUE reasons={len(reasons)} files={len(files)} hits={hits}")
-    return 1 if hits and not fix else 0
+    return 1 if (hits and not fix) or not files else 0
 
 
 if __name__ == "__main__":

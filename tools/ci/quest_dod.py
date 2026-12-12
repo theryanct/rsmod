@@ -189,7 +189,10 @@ def quest_names():
     names, has = {}, {}
     for path in glob.glob(os.path.join(QUESTS_SRC, "**", "*.kt"), recursive=True):
         text = open(path, encoding="utf-8", errors="replace").read()
-        defs, _ = questdefs.quest_defs(text, SPECS)  # unread calls fail quest_check.py, not this report
+        try:
+            defs, _ = questdefs.quest_defs(text, SPECS)  # unread / unreadable fail quest_check.py, not this report
+        except (ValueError, OSError):
+            continue
         for q in defs:
             name = q["name"]
             row = q["list_row"] or "quest_" + "".join(c for c in name.lower() if c.isalnum())

@@ -41,6 +41,8 @@ OUT = os.path.join(ROOT, ".data", "quest-check")
 TOOLS = os.path.join(ROOT, "tools", "quest-check")
 SPECS = os.path.join(ROOT, "content", "quests", "specs")
 BASELINE = "quest_check_67_baseline.tsv"
+QUEST_LIST = os.path.join(KT, "framework", "QuestList.kt")
+QUEST_LIST_IMPORT = re.compile(r"^import org\.rsmod\.content\.quests\.[a-z0-9_]+\.[A-Za-z0-9_]+\.Companion\.([A-Z0-9_]+)\s*$", re.M)
 GATED = {"6-variants", "7-placeholder"}
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -200,7 +202,7 @@ def main():
     # `speaker<TAB>Name` rows: npc-less narrator voices the runner shows as a mesbox (world).
     narrators = {r[1].strip() for r in suppress_rows if r[0].strip() == "speaker"}
     findings, teleports, spawned = [], [], set()
-    unreadable, n_quests = [], 0
+    unreadable, n_quests, found_consts = [], 0, set()
 
     for pkg in sorted(os.listdir(KT)):
         pdir = os.path.join(KT, pkg)
@@ -213,7 +215,11 @@ def main():
                 consts[m.group(1)] = int(m.group(2))
         quests = {}  # const name -> (display name, complete)
         for fname, text in sorted(files.items()):
-            defs, unread = questdefs.quest_defs(text, SPECS)
+            try:
+                defs, unread = questdefs.quest_defs(text, SPECS)
+            except (ValueError, OSError) as ex:
+                unreadable.append(f"{pkg}/{fname} ({ex})")
+                continue
             for off in unread:
                 unreadable.append(f"{pkg}/{fname}:{text.count(chr(10), 0, off) + 1}")
             for q in defs:
@@ -225,6 +231,7 @@ def main():
                 else:
                     complete = consts.get(comp or "")
                 quests[q["const"]] = (q["name"], complete)
+                found_consts.add(q["const"])
         if not quests:
             continue
         n_quests += len(quests)
@@ -372,17 +379,24 @@ def main():
     # Gate: an ERROR, or a rule 6 / rule 7 finding, fails unless it is suppressed (reasoned, in
     # quest_check_suppress.tsv) or grandfathered (quest_check_67_baseline.tsv, shrink-only: a row
     # whose finding is gone must be deleted). Other WARN / INFO rows stay report-only.
-    baseline = {(r[0].strip(), r[1].strip()) for r in load_tsv(os.path.join(TOOLS, BASELINE), 2)}
-    gating = {(r[2], r[4]): r for r in findings if r[3] == "ERROR" or r[2] in GATED}
+    # Keyed on (check, subject, quest): a grandfathered subject never covers the same one elsewhere.
+    baseline = {(r[0].strip(), r[1].strip(), r[2].strip()) for r in load_tsv(os.path.join(TOOLS, BASELINE), 3)}
+    gating = {(r[2], r[4], r[0]): r for r in findings if r[3] == "ERROR" or r[2] in GATED}
     new = [r for k, r in sorted(gating.items()) if k not in baseline]
     stale = sorted(k for k in baseline if k not in gating)
     for r in new:
         print(f"QUEST-CHECK FAIL {r[2]} {r[3]} {r[4]} ({r[0]}, {r[1]}): {r[5]} at {r[6]}")
     for k in stale:
-        print(f"QUEST-CHECK FAIL stale {BASELINE} row: {k[0]} {k[1]} no longer found; delete the row")
+        print(f"QUEST-CHECK FAIL stale {BASELINE} row: {k[0]} {k[1]} ({k[2]}) no longer found; delete the row")
+    # Cross-check: every quest QuestList.kt imports must have been read here (a declaration form
+    # questdefs.py does not know would otherwise skip that quest's package silently).
+    if os.path.exists(QUEST_LIST):
+        listed = set(QUEST_LIST_IMPORT.findall(read(QUEST_LIST)))
+        for const in sorted(listed - found_consts):
+            unreadable.append(f"QuestList.kt const {const} (no QuestDef declaration found for it)")
     for loc in unreadable:
-        print(f"QUEST-CHECK FAIL cannot read a QuestDef( call at {loc}: declare it as `val NAME = QuestDef(` "
-              "or the QuestSpecs form (tools/quest-check/questdefs.py)")
+        print(f"QUEST-CHECK FAIL cannot read a quest at {loc}: declare it as `val NAME = QuestDef(` "
+              "with a literal name, or the QuestSpecs form (tools/quest-check/questdefs.py)")
     bad = len(new) + len(stale) + len(unreadable)
     print(f"QUEST-CHECK quests={n_quests} gated={len(gating)} grandfathered={len(gating) - len(new)} "
           f"new={len(new)} stale={len(stale)} unreadable={len(unreadable)}")

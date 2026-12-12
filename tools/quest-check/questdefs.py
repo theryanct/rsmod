@@ -15,12 +15,14 @@ import os
 import re
 import tomllib
 
+QUAL = r"(?:[a-z_][A-Za-z0-9_]*\.)*"  # an optional package qualifier: org.rsmod...QuestDef
 DECL = re.compile(
-    r"\bval\s+([A-Z][A-Z0-9_]*)\s*(?::\s*QuestDef\s*)?=\s*"
+    r"\bval\s+([A-Z][A-Z0-9_]*)\s*(?::\s*" + QUAL + r"QuestDef\s*)?=\s*"
     r"(?:QuestSpecs\.load\(\s*([A-Za-z_][A-Za-z0-9_]*|\"[^\"]+\")\s*\)\.let\s*\{\s*(\w+)\s*->\s*)?"
-    r"QuestDef\("
+    + QUAL + r"QuestDef\s*\("
 )
-CALL = re.compile(r"(?<!class )(?<![A-Za-z0-9_.])QuestDef\(")  # not the class's own declaration
+# Every call, qualified or spaced (`QuestDef (`), except the class's own declaration.
+CALL = re.compile(r"(?<!class )(?<![A-Za-z0-9_])QuestDef\s*\(")
 SPEC_CONST = r'const\s+val\s+{}\s*=\s*"([^"]+)"'
 
 
@@ -92,7 +94,7 @@ def quest_defs(text, specs_dir):
                 spec_name = c.group(1)
             spec = load_spec(specs_dir, spec_name)
 
-        def value(key, spec_key):
+        def value(key, spec_key, literal_only=False):
             raw = arg(body, key)
             if raw is None:
                 return None
@@ -100,14 +102,16 @@ def quest_defs(text, specs_dir):
                 if spec_key not in spec:
                     raise ValueError(f"{m.group(1)}: spec has no [quest] {spec_key}")
                 return spec[spec_key]
-            if raw.startswith('"') and raw.endswith('"') and '"' not in raw[1:-1]:
+            if raw.startswith('"') and raw.endswith('"') and '"' not in raw[1:-1] and "$" not in raw:
                 return raw[1:-1]
+            if literal_only:
+                raise ValueError(f"{m.group(1)}: {key} is not a string literal or a spec value: {raw[:60]!r}")
             return raw
 
-        name = value("name", "name")
-        if not isinstance(name, str) or not name or name.startswith(("spec.", "$")):
-            raise ValueError(f"{m.group(1)}: name is not a literal or a spec value: {name!r}")
-        row = value("listRow", "list_row")
+        name = value("name", "name", literal_only=True)
+        if not isinstance(name, str) or not name:
+            raise ValueError(f"{m.group(1)}: no name")
+        row = value("listRow", "list_row", literal_only=True)
         defs.append({"const": m.group(1), "name": name, "complete": value("complete", "complete"),
                      "list_row": row if isinstance(row, str) else None, "body": body})
     unread = [c.end() - 1 for c in CALL.finditer(text) if c.end() - 1 not in claimed]
