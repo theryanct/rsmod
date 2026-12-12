@@ -18,6 +18,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.ArceuusShelves
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -53,6 +54,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val clock: MapClock,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -61,6 +63,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         ArceuusLibraryLayout.load(locTypes)
+        ArceuusLibraryLayout.attach { clock.cycle }
         with(QuestTalk) {
             for (customer in Customer.entries) {
                 default(npcTypes, customer.npc) { talk(it, customer) }
@@ -302,6 +305,7 @@ constructor(
 public object ArceuusLibraryLayout {
     /** Wiki: the books move every 80-100 minutes. */
     public const val PERIOD_MINUTES: Long = 90
+    private const val TICKS_PER_MINUTE: Long = 100
 
     private class Shelf(val coords: CoordGrid)
 
@@ -310,6 +314,21 @@ public object ArceuusLibraryLayout {
     private var placed: Map<CoordGrid, Int> = emptyMap()
     private var where: Array<CoordGrid?> = arrayOfNulls(Books.COUNT)
     private val pinned = HashMap<Int, CoordGrid>()
+
+    /** The world's game tick ([attach]); 0 until the script starts. */
+    @Volatile private var cycle: () -> Int = { 0 }
+
+    /**
+     * Binds the period to this world's game clock and drops the last world's layout and pins (a test
+     * scope starts a new world: no layout carries over from the test before).
+     */
+    internal fun attach(cycle: () -> Int) {
+        this.cycle = cycle
+        period = Long.MIN_VALUE
+        placed = emptyMap()
+        where = arrayOfNulls(Books.COUNT)
+        pinned.clear()
+    }
 
     internal fun load(locTypes: LocTypeList) {
         if (shelves.isNotEmpty()) return
@@ -371,7 +390,9 @@ public object ArceuusLibraryLayout {
     }
 
     private fun refresh() {
-        val now = System.currentTimeMillis() / (PERIOD_MINUTES * 60_000)
+        // Game ticks, not the wall clock: one period is PERIOD_MINUTES of world time (100 ticks a
+        // minute), so a test run always starts in period 0 and places the books the same way.
+        val now = cycle().toLong() / (PERIOD_MINUTES * TICKS_PER_MINUTE)
         if (now == period && placed.isNotEmpty()) return
         if (period != Long.MIN_VALUE && now != period) pinned.clear()
         period = now
