@@ -56,7 +56,8 @@ INPUTS = "tools/ci/local_check_inputs.tsv"
 # A change matching any of these runs every step under --changed (many gates read these).
 RUN_ALL = [".github/**", "tools/ci/*", "tools/quest-check/*", "tools/rail/**", ".data/**", "*.sym",
            "api/**", "engine/**", "*/configs/*", "*gameval*", "*/type/*", "build.gradle.kts",
-           "settings.gradle.kts", "gradle/**"]
+           "settings.gradle.kts", "gradle/**", "gradle.properties", "build-logic/**", "server/**",
+           "scripts/**"]
 JOB = "boot"
 BUDGET = 60
 STATIC_CMDS = {"python3", "python", "ls", "echo", "exit", "continue", "break", "true", "false", "test", "[",
@@ -387,11 +388,14 @@ def matches(path, globs):
 
 
 def changed_files(root, base):
-    """Paths changed vs BASE (merge base...HEAD), in the working tree, or untracked; None if git fails."""
+    """Paths changed vs BASE (merge base...HEAD), in the working tree, or untracked; None if git fails.
+    --no-renames lists both sides of a move (a .sym moved away still triggers RUN_ALL); quotePath off
+    keeps non-ASCII paths matchable."""
     out = set()
-    for cmd in (["diff", "--name-only", f"{base}...HEAD"], ["diff", "--name-only", "HEAD"],
+    for cmd in (["diff", "--no-renames", "--name-only", f"{base}...HEAD"], ["diff", "--no-renames", "--name-only", "HEAD"],
                 ["ls-files", "--others", "--exclude-standard"]):
-        r = subprocess.run(["git", "-C", root] + cmd, capture_output=True, text=True, errors="replace")
+        r = subprocess.run(["git", "-c", "core.quotePath=false", "-C", root] + cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
         if r.returncode != 0:
             return None
         out |= {p.strip() for p in r.stdout.splitlines() if p.strip()}
@@ -502,7 +506,7 @@ def main(argv):
     wall = time.time() - t_wall
     print(f"LOCAL-CHECK steps={ran + skipped + nscoped} ran={ran} red={red} skipped={skipped} scoped={nscoped} "
           f"unclassified={len(problems)} secs={total:.0f} wall={wall:.0f} budget={BUDGET}"
-          + (" OVER" if total > BUDGET else "") + scoped_note)
+          + (" OVER" if wall > BUDGET else "") + scoped_note)
     return 1 if red or problems else 0
 
 

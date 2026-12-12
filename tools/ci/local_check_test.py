@@ -410,6 +410,18 @@ def case_changed_committed_diff():
     return rc == 0 and "SCOPED" not in out and "changed=1" in out
 
 
+def case_changed_rename_away_runs_all():
+    """r1 #3 must-fail-safe: a .sym moved to a non-trigger path still runs everything (--no-renames)."""
+    d = mkrepo(SCOPE_STEPS, files=dict(SCOPE_ROWS, **{"content/q/x.sym": "a=1\n" * 20}))
+    base = subprocess.run(["git", "-C", d, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    os.makedirs(os.path.join(d, "content", "b"), exist_ok=True)
+    for cmd in (["mv", "content/q/x.sym", "content/b/x.txt"],
+                ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "mv"]):
+        subprocess.run(["git", "-C", d] + cmd, check=True, capture_output=True)
+    rc, out = run(d, "--no-cache", "--changed", base)
+    return rc == 0 and "SCOPED" not in out and "all=[content/q/x.sym changed]" in out
+
+
 def case_inputs_rows_checked():
     """An inputs row naming no step, or with no globs, is unclassified (anti-drift)."""
     d = mkrepo(SCOPE_STEPS, files={lc.INPUTS: "Gone\tcontent/*\nB\t\n"})
@@ -429,8 +441,9 @@ def case_real_inputs_rows_valid():
     """The real inputs file names real steps (each row a fixture step, no stale names)."""
     rows, _ = lc.plan(REPO)
     inputs, problems = lc.load_inputs(REPO, {n for n, _, _ in rows})
-    return not problems and len(inputs) >= 1 and all(n.endswith(("fixtures", "fixtures (G1)", "fixtures (C1)"))
-                                                       for n in inputs)
+    # r1 #1: Quest check fixtures walks the real quest sources (case_real_repo_coverage): never scoped.
+    return (not problems and len(inputs) >= 1 and "Quest check fixtures (G1)" not in inputs
+            and all(n.endswith(("fixtures", "fixtures (C1)")) for n in inputs))
 
 
 CASES = [
@@ -475,6 +488,7 @@ CASES = [
     ("--changed: an unreadable diff runs everything", case_changed_bad_base_runs_all),
     ("--changed: commits since BASE count", case_changed_committed_diff),
     ("fail: an inputs row naming no step or with no globs", case_inputs_rows_checked),
+    ("--changed: a trigger file moved away still runs everything", case_changed_rename_away_runs_all),
     ("a plain run (CI) never scopes", case_plain_run_never_scoped),
     ("the real inputs file names only real fixture steps", case_real_inputs_rows_valid),
 ]

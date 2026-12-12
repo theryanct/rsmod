@@ -637,7 +637,9 @@ _FIND_INDEX = {}
 def find_index(repo):
     """{name: {files}} for every `find("name"` in content/**/*.kt: ONE git grep per repo, shared by
     every npc_handlers call (one grep per npc cost about 0.3 s each, 16 s of a one-spec lint). Same
-    matches as the per-npc `git grep -l -F 'find("<npc>"'`. None when git cannot run."""
+    matches as the per-npc `git grep -l -F 'find("<npc>"'`. None when git cannot run. The index lives
+    for one process (keyed by repo path): a caller that edits the repo's Kotlin mid-process must pop
+    _FIND_INDEX[repo]."""
     if repo not in _FIND_INDEX:
         try:
             r = subprocess.run(["git", "-C", repo, "grep", "-o", "-E", r'find\("[^"]*"', "--", "content/**/*.kt"],
