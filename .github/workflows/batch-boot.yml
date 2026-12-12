@@ -297,6 +297,10 @@ jobs:
       - name: Verify mode fixtures
         run: python3 -I tools/ci/verify_modes_test.py
 
+      # verify.py's row decisions (tools/ci/verify_logic.py: routing, suite, junit, ci-run, test-mode).
+      - name: Verify logic fixtures
+        run: python3 -I tools/ci/verify_logic_test.py
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'
