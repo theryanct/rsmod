@@ -47,6 +47,9 @@ GATED = {"6-variants", "7-placeholder"}
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import questdefs  # noqa: E402  (shared with tools/ci/quest_dod.py)
+# Kept for tools/quest-check/transcript_diff.py, which imports it (with call_args, split_args and
+# load_tsv). This module's own discovery is questdefs.py; quest_check_test pins these exports.
+QUESTDEF = re.compile(r"val\s+([A-Z][A-Z0-9_]*)\s*=\s*QuestDef\(", re.M)
 CONST = re.compile(r"(?:const\s+)?val\s+([A-Z][A-Z0-9_]*)\s*(?::\s*Int)?\s*=\s*(-?\d+)\b")
 SET_STATE = re.compile(r"setQuestState\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*,\s*([^)\n]+)\)")
 RUN_CALL = re.compile(r"runQuest(Section|Branch)\(\s*null\s*,")

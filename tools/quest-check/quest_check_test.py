@@ -7,6 +7,7 @@ real .data/quest-check output is never touched. Prints one line per case and a f
 Exit 1 if any case fails.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -299,6 +300,17 @@ def case_ground_no_cache_fails():
     return rc == 1 and "CACHE-MISSING" in out
 
 
+def case_importer_exports():
+    """transcript_diff.py imports quest_check: the names it uses must stay (a removed QUESTDEF
+    crashed the Quest transcript diff step)."""
+    used = sorted(set(re.findall(r"\bqc\.([A-Za-z_]+)",
+                                 open(os.path.join(HERE, "transcript_diff.py"), encoding="utf-8").read())))
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); sys.argv = ['x']; import quest_check as qc; "
+            "print([n for n in %r if not hasattr(qc, n)])" % (used,))
+    r = subprocess.run([PY, "-I", "-c", code, HERE], capture_output=True, text=True)
+    return bool(used) and r.stdout.strip() == "[]", f"used={used} missing={r.stdout.strip()} {r.stderr[-200:]}"
+
+
 CASES = [
     ("fail: rule 6 'Dialogue N' mixed with real options", case_variant_fails),
     ("fail: rule 7 placeholder shown literally", case_placeholder_fails),
@@ -318,6 +330,7 @@ CASES = [
     ("fail: a non-literal quest name fails closed", case_non_literal_name_fails),
     ("fail: a QuestList.kt quest with no readable declaration", case_questlist_cross_check),
     ("fail: sic_residue finds no .dialogue files", case_sic_no_files_fails),
+    ("importers: every qc.<name> transcript_diff.py uses still exists", case_importer_exports),
     ("questdefs: plain, typed, spec forms; class declaration ignored", case_helper_forms),
     ("anti-drift: every real QuestDef is read (>= 155, none unread)", case_real_repo_coverage),
     ("quest_dod: typed, spec and nested-listRow quests named, journals found", case_quest_dod_names),
