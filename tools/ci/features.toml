@@ -23,7 +23,8 @@ job = "boot"
 # Each line must appear (a gate that printed nothing did not run).
 signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases=",
            "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
-           "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases="]
+           "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
+           "DEPLOY-CHECK-FIXTURES cases="]
 
 [feature.boot]
 paths = ["**"]
@@ -57,6 +58,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 # Its PATTERNS / EXEMPT / DELEGATE decide ratchet-guard; rail_rows_test pins suppress, _max, EXEMPT, DELEGATE.
 "tools/ci/baseline_ratchet.py" = ["tools/ci/rail_rows_test.py"]
 "tools/ci/gate_eval.py" = ["tools/ci/gate_eval_test.py"]
+"tools/ci/deploy_check.py" = ["tools/ci/deploy_check_test.py"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
 [fixtures]
@@ -66,6 +68,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/verify_logic_test.py" = "VERIFY-LOGIC-FIXTURES cases="
 "tools/ci/rail_rows_test.py" = "RAIL-ROWS-FIXTURES cases="
 "tools/ci/gate_eval_test.py" = "GATE-EVAL-FIXTURES cases="
+"tools/ci/deploy_check_test.py" = "DEPLOY-CHECK-FIXTURES cases="
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).
 [feature.quest-spawns]
