@@ -5,7 +5,7 @@ BarbarianTraining	barbarian training playthrough	FAIL	27	80	NO_ROUTE	Dive in bru
 Barcrawl	barcrawl close the hand-in then talk again	FAIL	5	22	NO_ROUTE	Talk-to blurberry
 BearYourSoul	bear your soul aretha beside the altar	FAIL	12	19	NO_ROUTE	Talk-to keeper_of_keys, close after 2 page(s)
 BetweenARock	between a rock playthrough	FAIL	2	69	NO_ROUTE	Talk-to dwarfrock_engineer1
-BigChompyBirdHunting	big chompy spit roast needs cooking 30	PASS	45	45	-	-
+BigChompyBirdHunting	big chompy spit roast needs cooking 30	PASS	46	46	-	-
 Biohazard	biohazard playthrough	FAIL	37	80	NO_ROUTE	kill mournerstew2
 BirdsAndWasps	birds and the wasps playthrough	FAIL	9	30	NO_ROUTE	Talk-to baw_bea_multi
 BlackKnightsFortress	black knights fortress playthrough	FAIL	12	23	REACH_REFUSED	Listen-at witchgrill
@@ -70,7 +70,7 @@ HorrorFromTheDeep	horror from the deep playthrough	FAIL	3	72	NO_ROUTE	Talk-to gu
 IcthlarinsLittleHelper	icthlarins little helper playthrough	FAIL	14	88	NO_ROUTE	Open icthalarins_ancient_temple_door_1
 IdesOfMilk	ides of milk playthrough	FAIL	15	35	OPTIONS	Talk-to duke_of_lumbridge
 InAidOfTheMyreque	part 8 ivandis' tomb, the rod and veliaf	FAIL	14	37	NO_ROUTE	use hammer on burgh_ivandis_boardedupdoor
-InSearchOfTheMyreque	in search of the myreque playthrough	FAIL	32	81	RELOG_LOSS	seed Curpile's question picks
+InSearchOfTheMyreque	in search of the myreque playthrough	FAIL	32	81	NO_ROUTE	Talk-to route_curpile_fyod_child
 JunglePotion	jungle potion playthrough	PASS	40	40	-	-
 KnightsSword	knights sword playthrough	PASS	27	27	-	-
 LearningTheRopes	learning the ropes playthrough	PASS	7	7	-	-
@@ -149,7 +149,7 @@ VampyreSlayer	vampyre slayer playthrough	FAIL	13	18	OTHER	Open vampcoffin
 Wanted	wanted playthrough	FAIL	12	120	OPTIONS	Talk-to sir_amik_varze
 Watchtower	watchtower playthrough	FAIL	148	220	NO_ROUTE	Climb-up towerladder
 WaterfallQuest	waterfall quest playthrough	FAIL	4	52	NO_ROUTE	Talk-to hudon_waterfall_quest
-WhatLiesBelow	what lies below full playthrough	PASS	110	110	-	-
+WhatLiesBelow	what lies below full playthrough	FAIL	81	110	OTHER	expect surok_king near CoordGrid(0_50_54_12_38)
 WitchsHouse	witchs house close before the hand-in then talk again	PASS	42	42	-	-
 WitchsPotion	witchs potion close the hand-in then talk again	PASS	18	18	-	-
 WritingsOnTheWall	writings on the wall full playthrough	FAIL	72	127	REACH_REFUSED	Remove-plank wotw_piscarilius_cell_wall_blocked
