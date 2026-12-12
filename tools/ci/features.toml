@@ -21,7 +21,9 @@ paths = ["**"]
 check = "ci-run"
 job = "boot"
 # Each line must appear (a gate that printed nothing did not run).
-signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET "]
+signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases=",
+           "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
+           "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases="]
 
 [feature.boot]
 paths = ["**"]
@@ -29,13 +31,14 @@ check = "ci-run"
 job = "boot"
 signals = ["BOOT OK after "]
 
-# Full suite. Worker heads in mode full: the run's `full / *` jobs (all success), both signals from
-# their log, and every integration test file in the XML. Dropped in modes affected/none (the suite did
-# not run). integ/** and main: the sha's nightly-ci push run until R0b moves the shards into Batch boot.
+# Full suite: the run's `full / *` jobs (worker head, mode full) or `integ / *` jobs (integ/** bundle),
+# all success, both signals from their log, and every integration test file in the XML. Dropped in
+# modes affected/none (the suite did not run) and on main. Bundles also get the `bundle` row
+# (tools/ci/bundle_check.py: every constituent branch gated with its own record + SHIP).
 [feature.integration]
 paths = ["**"]
 check = "ci-run"
-job = "full / "
+job = "full / "  # verify.py uses "integ / " on integ/**
 signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).

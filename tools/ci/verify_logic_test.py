@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Fixtures for tools/ci/verify_logic.py (must-fail and must-pass), run in Batch boot.
+Prints VERIFY-LOGIC-FIXTURES cases=N ok=K; exit 1 when any case decides wrongly.
+Usage: python3 -I tools/ci/verify_logic_test.py
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import verify_logic as vl  # noqa: E402
+import verify_modes as vm  # noqa: E402
+
+SHA = "f" * 40
+FMAP = {
+    "static-gates": {"paths": ["**"], "check": "ci-run", "job": "boot", "signals": ["questcheck: ", "BASELINE-RATCHET "]},
+    "boot": {"paths": ["**"], "check": "ci-run", "job": "boot", "signals": ["BOOT OK after "]},
+    "integration": {"paths": ["**"], "check": "ci-run", "job": "full / ", "signals": ["TEXTSHOT-EVIDENCE "]},
+}
+ROWS = dict(FMAP)
+
+
+def plan(route="normal", branch="feat/x", ci="full", local="full", rows=ROWS):
+    return vl.plan_rows(rows, FMAP, route, branch, ci, local, vm.row_signals)
+
+
+def keys(p):
+    return sorted(p[2])
+
+
+SUITE_JOBS = [("boot", "success"), ("full / shard (1)", "success"), ("full / shard (2)", "success"),
+              ("full / report", "success")]
+FOUND = {"TEXTSHOT-EVIDENCE ": "TEXTSHOT-EVIDENCE ok", "evidence: quests=": "evidence: quests=155"}
+COUNTS = {"ATest": (3, 0), "BTest": (1, 0)}
+
+
+def suite(**over):
+    kw = dict(run_id=1, event="push", conclusion="success", prefix="full / ", jobs=SUITE_JOBS, found=FOUND,
+              artifact=f"junit-xml-{SHA}-1", counts=COUNTS, ev_rc=0, ev_summary=["integ-evidence: ok"])
+    kw.update(over)
+    return vl.suite(**kw)[0]
+
+
+CASES = [
+    # plan_rows: routing and row handling
+    ("route: docs -> only docs-only", (plan("docs")[0], keys(plan("docs"))), ("docs", ["docs-only"])),
+    ("route: integ/** -> bundle + integ jobs", plan(branch="integ/b1")[:2], ("bundle", "integ / ")),
+    ("route: integ/** adds the bundle row", "bundle" in plan(branch="integ/b1")[2], True),
+    ("route: integ/** keeps integration", "integration" in plan(branch="integ/b1")[2], True),
+    ("main: mode main, no suite", plan(branch="main")[:2], ("main", None)),
+    ("main: integration dropped", "integration" in plan(branch="main")[2], False),
+    ("main: static-gates + boot kept even when the diff touched nothing",
+     keys(plan(branch="main", rows={})), ["boot", "static-gates"]),
+    ("main: ratchet signal dropped", plan(branch="main")[2]["static-gates"]["signals"], ["questcheck: "]),
+    ("main: fmap itself not mutated", FMAP["static-gates"]["signals"], ["questcheck: ", "BASELINE-RATCHET "]),
+    ("worker: full keeps integration + adds test-mode", keys(plan()), ["boot", "integration", "static-gates", "test-mode"]),
+    ("worker: affected drops integration", "integration" in plan(ci="affected", local="affected")[2], False),
+    ("worker: none drops integration", "integration" in plan(ci="none", local="none")[2], False),
+    ("worker: CI mode wins over local", plan(ci="affected", local="full")[0], "affected"),
+    ("worker: no CI mode -> local", plan(ci=None, local="full")[0], "full"),
+    ("worker: mismatch adds failing docs-only", "docs-only" in plan("mismatch")[2], True),
+    ("worker: empty adds non-empty-diff", "non-empty-diff" in plan("empty")[2], True),
+    # run_gate
+    ("gate: no run fails", vl.run_gate(None, None, SHA) is not None, True),
+    ("gate: unfinished run fails", vl.run_gate(5, "in_progress", SHA), "batch-boot.yml run 5 still in_progress"),
+    ("gate: finished run passes on", vl.run_gate(5, "completed", SHA), None),
+    # dispatch
+    ("dispatch: integration in full -> suite", vl.dispatch("integration", "ci-run", "full"), "suite"),
+    ("dispatch: integration in bundle -> suite", vl.dispatch("integration", "ci-run", "bundle"), "suite"),
+    ("dispatch: integration elsewhere -> no rule (fails)", vl.dispatch("integration", "ci-run", "affected"), "none"),
+    ("dispatch: other ci-run rows", vl.dispatch("boot", "ci-run", "affected"), "ci-run"),
+    ("dispatch: unknown check kind -> no rule (fails)", vl.dispatch("x", "mystery", "full"), "none"),
+    ("dispatch: junit", vl.dispatch("selected-tests", "junit", "affected"), "junit"),
+    # test-mode
+    ("test-mode: equal passes", vl.test_mode("affected", "affected")[0], True),
+    ("test-mode: differ fails", vl.test_mode("none", "affected"), (False, "CI mode none != recomputed affected")),
+    ("test-mode: CI mode unknown fails", vl.test_mode(None, "full")[0], False),
+    # ci-run
+    ("ci-run: success + all signals", vl.ci_run(1, "push", "success", {"a": "a line"})[0], True),
+    ("ci-run: missing signal fails", vl.ci_run(1, "push", "success", {"a": None})[0], False),
+    ("ci-run: run failed fails", vl.ci_run(1, "push", "failure", {"a": "a line"})[0], False),
+    ("ci-run: cancelled fails", vl.ci_run(1, "push", "cancelled", {})[0], False),
+    # junit_source: which XML
+    ("junit src: full -> suite XML", vl.junit_source("full", SHA, 7, "success"), ("suite", None)),
+    ("junit src: bundle -> suite XML", vl.junit_source("bundle", SHA, 7, "success"), ("suite", None)),
+    ("junit src: affected -> junit-affected-<sha>-<run>", vl.junit_source("affected", SHA, 7, "success"),
+     ("artifact", f"junit-affected-{SHA}-7")),
+    ("junit src: none -> fails", vl.junit_source("none", SHA, 7, "success")[0], "fail"),
+    ("junit src: run failed -> fails", vl.junit_source("full", SHA, 7, "failure"), ("fail", "run 7 failure")),
+    # junit
+    ("junit: all ran green", vl.junit(["ATest", "BTest"], COUNTS, "n")[0], True),
+    ("junit: a *Test with 0 testcases fails", vl.junit(["ATest", "CTest"], COUNTS, "n")[0], False),
+    ("junit: a red class fails", vl.junit(["ATest"], {"ATest": (3, 1)}, "n")[0], False),
+    ("junit: helper (non-Test) class with no cases passes", vl.junit(["ATest", "Deps"], COUNTS, "n")[0], True),
+    ("junit: red helper class fails", vl.junit(["Deps"], {"Deps": (0, 1)}, "n")[0], False),
+    # suite
+    ("suite: green", suite(), True),
+    ("suite: run not success", suite(conclusion="failure"), False),
+    ("suite: no report job", suite(jobs=SUITE_JOBS[:3]), False),
+    ("suite: only the report job (< 2 jobs)", suite(jobs=[("full / report", "success")]), False),
+    ("suite: a shard red", suite(jobs=SUITE_JOBS[:1] + [("full / shard (1)", "failure")] + SUITE_JOBS[2:]), False),
+    ("suite: jobs of another prefix do not count", suite(prefix="integ / "), False),
+    ("suite: missing signal", suite(found=dict(FOUND, **{"evidence: quests=": None})), False),
+    ("suite: no artifact", suite(artifact=None), False),
+    ("suite: red class", suite(counts={"ATest": (3, 2)}), False),
+    ("suite: integ_evidence missing files", suite(ev_rc=1), False),
+    ("suite: bundle prefix green", suite(prefix="integ / ", jobs=[(n.replace("full", "integ"), c) for n, c in SUITE_JOBS]), True),
+]
+
+
+def main():
+    good_n = 0
+    for name, got, want in CASES:
+        good = got == want
+        good_n += good
+        print(f"{'ok  ' if good else 'BAD '} {name}" + ("" if good else f": got {got!r}, want {want!r}"))
+    print(f"VERIFY-LOGIC-FIXTURES cases={len(CASES)} ok={good_n}")
+    return 0 if good_n == len(CASES) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

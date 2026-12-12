@@ -492,7 +492,11 @@ class PlaythroughRunner(
         // A logged-in player always has one (account load); npc death drops are owned by it.
         if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
         tick()
-        if (strict) strictStart()
+        if (strict) {
+            // L14: pinned values reach only the step's own rolls (not world tickers), range-checked.
+            scope.random.isolatePins = true
+            strictStart()
+        }
         log("start", "state ${state()}")
         // Strict warm-up (L01): after the leading setup steps, before the first other step.
         val warmUpAt = if (strict) playthrough.steps.indexOfFirst { !isSetupStep(it) }.let { if (it < 0) playthrough.steps.size else it } else -1
@@ -554,6 +558,7 @@ class PlaythroughRunner(
             }
         }
         PlaythroughMode.finalItems = items()
+        if (strict) noteUnusedPins("at the end of the run")
         if (qhNpcSteps[qhKey(quest.name)] != null) println("STAGE-JUDGED\t${quest.name}\t$stageJudged")
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
@@ -736,6 +741,14 @@ class PlaythroughRunner(
 
     private var recordedTicks = 0
     private var recordedTransports = 0
+
+    /** Report only (L14): pinned values nothing rolled for. A later change makes it a failure. */
+    private fun noteUnusedPins(where: String) {
+        val left = scope.random.pendingCount
+        if (left == 0) return
+        PlaythroughMode.strictUnusedPins += left
+        log("WARN unused pins", "$left pinned random value(s) never rolled $where")
+    }
 
     /**
      * Strict mode's start: a real tile near the quest start ([Playthrough.strictStart], else next
@@ -1685,8 +1698,13 @@ class PlaythroughRunner(
             }
             is PlaythroughStep.PreloadZone -> preloadZone(step)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
-            is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
-            is PlaythroughStep.ClearPins -> scope.random.clearQueued()
+            is PlaythroughStep.PinRandom -> {
+                for (value in step.values) scope.random.then = value
+            }
+            is PlaythroughStep.ClearPins -> {
+                if (strict) noteUnusedPins("at clearPins")
+                scope.random.clearQueued()
+            }
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.CastOnLoc -> castOnLoc(step)
             is PlaythroughStep.Server -> {
@@ -1936,6 +1954,9 @@ class PlaythroughRunner(
             // points a test injected (setQuestPoints). Plain runs keep checking both.
             if (strict && now > value && varpName(varp) in CLOCK_VARPS) continue
             if (strict && varpName(varp) in DERIVED_VARPS) continue
+            // date_vars wraps every minute (61412 -> 105, EadgarsRuse run 48938234921): a relog that
+            // crosses a minute boundary is no loss. date_minutes is a clock (CLOCK_VARPS: may rise).
+            if (strict && varpName(varp) == "date_vars") continue
             if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {

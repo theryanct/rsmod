@@ -17,8 +17,13 @@ Per mode (worker branches):
   affected    selected-tests (+ quest-spawns if touched) read boot's junit-affected-<sha>-<run id>;
               no integration row (the full suite did not run, so its signals are not claimed).
   none        no test rows; the record carries mode=none and the file list.
-Bundles (integ/**) and main: integration still reads the sha's nightly-ci push run until R0b moves
-the shards into Batch boot.
+  docs        (tools/ci/verify_modes.py) worker head whose --no-renames diff is all *.md / docs/**
+              and boot did not run: the only row is `docs-only` (scope said code=false, rail-gate
+              success). Scope saying code=false while the diff has code fails that row.
+A sha with any integ/** push run is verified as that bundle, whatever branch was pushed last.
+Bundles (integ/**, R0b): integration + quest-spawns read the run's `integ / *` jobs the same way, and
+the `bundle` row (tools/ci/bundle_check.py) requires every constituent branch merged into the bundle
+to have its own passing record with a run id and a SHIP review.
 Writes evidence files (~/.claude/checks/evidence/theryanct_rsmod/<sha12>/<row>.log) plus the `checks`
 section of ~/.claude/checks/theryanct_rsmod/<sha>.json (check_record.write_section), which the merge
 gate reads. Exit 1 when any row fails. Read-only on the repo; downloads CI artifacts only.
@@ -44,11 +49,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.expanduser("~"), ".claude", "hooks"))
 import affected_tests as at  # noqa: E402
+import bundle_check  # noqa: E402
+import verify_modes as vm  # noqa: E402
+import verify_logic as vl  # noqa: E402
 import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
 
 MODE_RX = re.compile(r"^mode=(full|affected|none)\b")
-FULL_JOB = "full / "
+FULL_JOB = vl.FULL_JOB
 
 
 def sh(*a, check=True):
@@ -65,6 +73,13 @@ def latest_run(sha, workflow, event=None):
         args += ["--event", event]
     runs = json.loads(sh(*args) or "[]")
     return runs[0] if runs else None
+
+
+def push_runs(sha, workflow=BB, limit=100):
+    """The sha's push runs of `workflow`, newest first (Q5: the strictest mode across them)."""
+    out = sh("gh", "run", "list", "-R", REPO, "--commit", sha, "--workflow", workflow, "--event", "push",
+             "-L", str(limit), "--json", "databaseId,conclusion,status,event,headBranch")
+    return json.loads(out or "[]")
 
 
 class Run:
@@ -104,9 +119,7 @@ class Run:
         return hits[-1] if hits else None
 
     def signals(self, signals, job=None):
-        def match(s, t):
-            return any(x in t for x in s.split("|")) and "echo" not in t
-        return {s: next((t for j, t in self.log() if (job is None or j.startswith(job)) and match(s, t)), None)
+        return {s: next((t for j, t in self.log() if (job is None or j.startswith(job)) and vm.signal_hit(s, t)), None)
                 for s in signals}
 
     def xml(self, names, tmp):
@@ -134,47 +147,20 @@ def xml_counts(d):
     return counts
 
 
-def junit_row(classes, d, name):
-    counts = xml_counts(d)
-    # A selected helper class (a test file's non-test class, e.g. CompletionVarsDeps) has no testcases
-    # of its own; every *Test class must have run.
-    bad = [c for c in classes if (c.endswith("Test") and counts.get(c, (0, 0))[0] < 1) or counts.get(c, (0, 0))[1] > 0]
-    lines = [f"artifact {name}"] + [f"{c}: tests={counts.get(c, (0, 0))[0]} failures={counts.get(c, (0, 0))[1]}" for c in classes]
-    return (not bad), lines, f"{len(classes)} class(es) from {name}" + (f"; not run/red: {bad}" if bad else "")
-
-
-def full_suite(run, sha, signals, tmp):
-    """Full mode: the run's `full / *` jobs, their signals, and the whole suite's XML."""
-    jobs = [(n, c) for n, c in run.jobs() if n.startswith(FULL_JOB)]
-    lines = [f"run {run.id} {BB} event={run.info['event']} conclusion={run.info['conclusion']}"]
-    lines += [f"job {n}: {c}" for n, c in jobs]
-    problems = []
-    if run.info["conclusion"] != "success":
-        problems.append(f"run {run.info['conclusion']}")
-    if not any(n == FULL_JOB + "report" for n, _ in jobs) or len(jobs) < 2:
-        problems.append(f"no `{FULL_JOB}*` shards + report jobs ({len(jobs)} found)")
-    problems += [f"{n}={c}" for n, c in jobs if c != "success"]
-    found = run.signals(signals, FULL_JOB)
-    lines += [f"{s!r}: {v}" for s, v in found.items()]
-    missing = [s for s, v in found.items() if v is None]
-    if missing:
-        problems.append(f"missing signal(s) {missing}")
-    d, name = run.xml([f"junit-xml-{sha}-{run.id}", f"junit-xml-{sha}"], tmp)
-    if not d:
-        problems.append("no junit-xml artifact")
-    else:
+def full_suite(run, sha, signals, tmp, prefix=FULL_JOB):
+    """I/O for verify_logic.suite: the prefix jobs' signals, the junit-xml artifact, integ_evidence."""
+    found = run.signals(signals, prefix)
+    d, name = run.xml([f"junit-xml-{sha}-{run.id}"], tmp)
+    counts, ev_rc, summary = {}, 0, []
+    if d:
         counts = xml_counts(d)
-        red = sorted(c for c, (_, f) in counts.items() if f)
         buf = io.StringIO()
         with redirect_stdout(buf):
             ev_rc = integ_evidence.main([d, "--out", os.path.join(tmp, "evidence.tsv")])
         summary = [l for l in buf.getvalue().splitlines() if l.startswith("integ-evidence:") or "MISSING" in l or "EMPTY" in l]
-        lines += [f"artifact {name}: {len(counts)} classes, {sum(t for t, _ in counts.values())} testcases, red={red}"] + summary
-        if red:
-            problems.append(f"red classes {red[:5]}")
-        if ev_rc:
-            problems.append("integration test files without results (integ_evidence)")
-    return (not problems), lines, (f"run {run.id} full suite" + (f": {'; '.join(problems)}" if problems else " green")), d, name
+    ok, lines, detail = vl.suite(run.id, run.info["event"], run.info["conclusion"], prefix, run.jobs(),
+                                 found, name if d else None, counts, ev_rc, summary)
+    return ok, lines, detail, d, name
 
 
 def main(argv):
@@ -185,9 +171,13 @@ def main(argv):
         print(f"verify.py: check out {sha[:9]} cleanly first (the mode is recomputed from the working tree)")
         return 2
     base = sh("git", "merge-base", "origin/main", sha).strip()
-    paths = sorted(p for p in sh("git", "diff", "--name-only", base, sha).splitlines() if p)
+    # Two lists: `paths` (renames detected) is what the merge hook compares with `gh pr diff
+    # --name-only`, which lists only a renamed file's new path (probe PR #284). Classification uses
+    # `paths_nr` (--no-renames: a file moved into docs/ still counts as a code change).
+    paths = sorted(p for p in sh("git", "diff", "--name-only", "-M", base, sha).splitlines() if p)
+    paths_nr = sorted(p for p in sh("git", "diff", "--name-only", "--no-renames", base, sha).splitlines() if p)
     fmap = tomllib.load(open(os.path.join(HERE, "features.toml"), "rb"))["feature"]
-    rows = {n: dict(f) for n, f in fmap.items() if any(fnmatch.fnmatch(p, g) for p in paths for g in f["paths"])}
+    rows = {n: dict(f) for n, f in fmap.items() if any(fnmatch.fnmatch(p, g) for p in paths_nr for g in f["paths"])}
     # Same selection Batch boot runs (one map): narrowed QuestList/spawn changes, closure and name-hit
     # classes. mode=full selects nothing here: the integration row (the whole suite) covers it.
     sel = subprocess.run([sys.executable, "-I", os.path.join(HERE, "affected_tests.py"), base],
@@ -202,91 +192,67 @@ def main(argv):
     if tests:
         rows["selected-tests"] = {"check": "junit", "tests": sorted(tests)}
 
-    info = latest_run(sha, BB, "push")
+    info, bundle_sha = vm.pick_run(push_runs(sha))
     run = Run(info) if info else None
     branch = info["headBranch"] if info else ""
-    bundle = branch == "main" or branch.startswith("integ/")
     ci_mode = run.mode() if run and run.done else None
-    mode = "bundle" if bundle else (ci_mode or local_mode)
-    if not bundle:
-        rows["test-mode"] = {"check": "test-mode"}
-        if mode != "full":
-            rows.pop("integration", None)
+    jobs = dict(run.jobs()) if run and run.done else {}
+    scope_said_docs = bool(run and run.done and any(
+        j == "scope" and t.startswith("SCOPE code=false") for j, t in run.log()))
+    route = vm.plan(branch, bundle_sha, paths_nr, boot_ran=jobs.get("boot") not in (None, "skipped"),
+                    scope_said_docs=scope_said_docs)
+    mode, suite, rows = vl.plan_rows(rows, fmap, route, branch, ci_mode, local_mode, vm.row_signals)
 
     evdir = os.path.join(os.path.expanduser("~"), ".claude", "checks", "evidence", REPO.replace("/", "_"), sha[:12])
     os.makedirs(evdir, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="v-")
-    results, full_cache, nightly = [], None, None
+    results, full_cache = [], None
     try:
         for name, f in rows.items():
             t0, ev = time.time(), os.path.join(evdir, f"{name.replace(':', '_')}.log")
             lines, ok, detail = [], False, ""
-            if not run:
-                detail = f"no {BB} push run on {sha[:9]}"
-            elif not run.done:
-                detail = f"{BB} run {run.id} still {run.info['status']}"
-            elif f["check"] == "test-mode":
-                ok = ci_mode == local_mode
+            gate = vl.run_gate(run and run.id, run and run.info["status"], sha)
+            kind = vl.dispatch(name, f.get("check"), mode)
+            if gate:
+                detail = gate
+            elif kind == "test-mode":
+                ok, detail = vl.test_mode(ci_mode, local_mode)
                 lines = [f"run {run.id} branch={branch}", f"ci mode={ci_mode}", f"recomputed mode={local_mode}",
                          f"files ({len(paths)}):"] + [f"  {p}" for p in paths]
-                detail = f"mode={local_mode}" if ok else f"CI mode {ci_mode} != recomputed {local_mode}"
-            elif name == "integration" and mode == "full":
-                full_cache = full_cache or full_suite(run, sha, f["signals"], tmp)
+            elif kind == "docs-only":
+                ok, detail = vm.docs_row(paths_nr, run.done, run.info["conclusion"] == "success",
+                                         jobs.get("scope") == "success", scope_said_docs,
+                                         jobs.get("rail-gate") == "success")
+                lines = [f"run {run.id} branch={branch}", f"jobs: {jobs}",
+                         f"scope said code=false: {scope_said_docs}",
+                         f"files ({len(paths_nr)}, --no-renames):"] + [f"  {p}" for p in paths_nr]
+            elif kind == "non-empty-diff":
+                ok, detail = False, f"empty diff {base[:9]}..{sha[:9]}: nothing for this record to vouch for"
+                lines = [f"branch={branch} base={base} sha={sha}", "git diff --no-renames: no files"]
+            elif kind == "bundle":
+                ok, lines, detail = bundle_check.check(root, sha, lambda s: check_record.load(REPO, s))
+            elif kind == "suite":
+                full_cache = full_cache or full_suite(run, sha, f["signals"], tmp, suite)
                 ok, lines, detail = full_cache[:3]
-            elif f["check"] == "ci-run" and name != "integration":
-                found = run.signals(f["signals"], f.get("job"))
-                lines = [f"run {run.id} {BB} event={run.info['event']} conclusion={run.info['conclusion']}"]
-                lines += [f"{s!r}: {v}" for s, v in found.items()]
-                missing = [s for s, v in found.items() if v is None]
-                ok = run.info["conclusion"] == "success" and not missing
-                detail = f"run {run.id} {run.info['conclusion']}" + (f"; missing signal(s) {missing}" if missing else "")
-            elif f["check"] == "ci-run" or (f["check"] == "junit" and mode == "bundle"):
-                # Bundles/main until R0b: the sha's separate nightly-ci push run.
-                if nightly is None:
-                    ni = latest_run(sha, "nightly-ci.yml")
-                    nightly = Run(ni) if ni else False
-                if not nightly or not nightly.done or nightly.info["conclusion"] != "success":
-                    detail = f"Integration on {sha[:9]}: {nightly and (nightly.info['conclusion'] or nightly.info['status']) or 'no run'}"
-                elif f["check"] == "ci-run":
-                    found = nightly.signals(f["signals"])
-                    lines = [f"run {nightly.id} nightly-ci.yml event={nightly.info['event']} conclusion=success"]
-                    lines += [f"{s!r}: {v}" for s, v in found.items()]
-                    missing = [s for s, v in found.items() if v is None]
-                    ok = not missing
-                    detail = f"run {nightly.id} success" + (f"; missing signal(s) {missing}" if missing else "")
-                else:
-                    d, an = nightly.xml([f"junit-xml-{sha}-{nightly.id}", f"junit-xml-{sha}"], tmp)
-                    if d:
-                        ok, lines, detail = junit_row(f["tests"], d, an)
-                    else:
-                        detail = f"no junit-xml artifact on nightly run {nightly.id}"
-            elif f["check"] == "junit":
-                if run.info["conclusion"] != "success":
-                    detail = f"run {run.id} {run.info['conclusion']}"
-                elif mode == "full":
-                    full_cache = full_cache or full_suite(run, sha, fmap["integration"]["signals"], tmp)
+            elif kind == "ci-run":
+                ok, lines, detail = vl.ci_run(run.id, run.info["event"], run.info["conclusion"],
+                                              run.signals(f["signals"], f.get("job")))
+            elif kind == "junit":
+                src, arg = vl.junit_source(mode, sha, run.id, run.info["conclusion"])
+                d = an = None
+                if src == "fail":
+                    detail = arg
+                elif src == "suite":
+                    full_cache = full_cache or full_suite(run, sha, fmap["integration"]["signals"], tmp, suite)
                     d, an = full_cache[3:]
-                    if d:
-                        ok, lines, detail = junit_row(f["tests"], d, an)
-                    else:
-                        detail = f"no junit-xml artifact on run {run.id}"
-                elif mode == "affected":
-                    d, an = run.xml([f"junit-affected-{sha}-{run.id}"], tmp)
-                    if not d:
-                        # Interim (manager 12-11): until the first affected-mode head is proven green
-                        # on boot's artifact, a hand-dispatched nightly-ci run on the sha still counts.
-                        if nightly is None:
-                            ni = latest_run(sha, "nightly-ci.yml")
-                            nightly = Run(ni) if ni else False
-                        if nightly and nightly.done and nightly.info["conclusion"] == "success":
-                            d, an = nightly.xml([f"junit-xml-{sha}-{nightly.id}", f"junit-xml-{sha}"], tmp)
-                            an = an and f"{an} (nightly-ci fallback, run {nightly.id})"
-                    if d:
-                        ok, lines, detail = junit_row(f["tests"], d, an)
-                    else:
-                        detail = f"no junit-affected artifact on run {run.id} (and no green nightly-ci fallback)"
+                    detail = "" if d else f"no junit-xml artifact on run {run.id}"
                 else:
-                    detail = f"mode={mode}: no integration tests ran for this row"
+                    d, an = run.xml([arg], tmp)
+                    detail = "" if d else f"no junit-affected artifact on run {run.id}"
+                if d:
+                    ok, lines, detail = vl.junit(f["tests"], xml_counts(d), an)
+            else:
+                detail = f"no rule decides row {name} (check={f.get('check')}, mode={mode})"
             status = "pass" if ok else "fail"
             open(ev, "w", encoding="utf-8").write("\n".join(lines + [f"status={status} {detail}"]) + "\n")
             results.append({"feature": name, "status": status, "detail": detail,
@@ -297,7 +263,7 @@ def main(argv):
     rec = check_record.write_section(REPO, sha, "checks", {
         "touched": sorted(rows), "results": results, "mode": "diff", "test_mode": mode,
         "ci_mode": ci_mode, "local_mode": local_mode, "run": run and run.id, "branch": branch,
-        "base": base, "paths": paths})
+        "base": base, "paths": paths, "paths_no_renames": paths_nr, "route": route})
     print(f"mode={mode} run={run and run.id} record: {rec}")
     return 0 if all(r["status"] == "pass" for r in results) else 1
 

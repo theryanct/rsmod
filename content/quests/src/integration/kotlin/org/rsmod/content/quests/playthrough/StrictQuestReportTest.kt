@@ -41,6 +41,8 @@ class StrictQuestReportTest {
         val stepsDone: Int = 0,
         /** Steps the main test's captured playthroughs hold (the denominator for [stepsDone]). */
         val stepsTotal: Int = 0,
+        /** Pinned random values nothing rolled for (report only, triage L14). */
+        val unusedPins: Int = 0,
     )
 
     @Test
@@ -94,7 +96,7 @@ class StrictQuestReportTest {
                 name, main.name, "PASS", "-", "-", "-", PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
                 PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
-                PlaythroughMode.strictStepsDone, total,
+                PlaythroughMode.strictStepsDone, total, PlaythroughMode.strictUnusedPins,
             )
         } catch (e: Throwable) {
             val ms = (System.nanoTime() - started) / 1_000_000
@@ -109,7 +111,7 @@ class StrictQuestReportTest {
                 name, main.name, "FAIL", step, kind(raw, e), reason, PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
                 PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
-                PlaythroughMode.strictStepsDone, total,
+                PlaythroughMode.strictStepsDone, total, PlaythroughMode.strictUnusedPins,
             )
         } finally {
             PlaythroughMode.reset()
@@ -135,9 +137,9 @@ class StrictQuestReportTest {
 
     private fun write(rows: List<Row>, suffix: String, hooked: Boolean, total: Int, nanos: Long) {
         val dir = File("build/reports").apply { mkdirs() }
-        val tsv = StringBuilder("quest\ttest\tresult\tfirst_failing_step\tclass\treason\tticks_walked\ttransports\twarns\tms\tsteps_done\tsteps_total\n")
+        val tsv = StringBuilder("quest\ttest\tresult\tfirst_failing_step\tclass\treason\tticks_walked\ttransports\twarns\tms\tsteps_done\tsteps_total\tunused_pins\n")
         for (r in rows) {
-            tsv.append(listOf(r.quest, r.test, r.result, r.step, r.kind, r.reason, r.ticks, r.transports, r.warns, r.ms, r.stepsDone, r.stepsTotal).joinToString("\t") { it.toString().replace('\t', ' ') })
+            tsv.append(listOf(r.quest, r.test, r.result, r.step, r.kind, r.reason, r.ticks, r.transports, r.warns, r.ms, r.stepsDone, r.stepsTotal, r.unusedPins).joinToString("\t") { it.toString().replace('\t', ' ') })
             tsv.append('\n')
         }
         File(dir, "strict-quest-report$suffix.tsv").writeText(tsv.toString())
