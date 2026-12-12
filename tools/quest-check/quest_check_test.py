@@ -141,6 +141,20 @@ def case_dialogue_only_rules():
             and rc2 == 0 and "QUEST-CHECK-DIALOGUE-ONLY packages=1 listed=1 mismatched=0" in out2), out + out2
 
 
+def case_dialogue_only_nested():
+    """A dialogue-only package whose .dialogue files are all in subdirectories (npcs/draynor/...) is
+    found and checked; the subject keeps the subdirectory; nested Kotlin counts as hooks."""
+    nested = {f"content/quests/src/main/resources/{PKG}/chat/town/crier.dialogue": VARIANT_DLG,
+              "tools/quest-check/dialogue_only_packages.tsv": "chat\tworld\n"}
+    rc, out = run(repo(pkg="chat", code=NO_QUEST_KT, files=nested))
+    hooked = dict(nested)
+    hooked[f"content/quests/src/main/resources/{PKG}/chat/town/crier.dialogue"] = PLACEHOLDER_DLG
+    hooked[f"content/quests/src/main/kotlin/{PKG}/chat/town/Crier.kt"] = 'package x\nval w = "[Word 1]"\n'
+    rc2, out2 = run(repo(pkg="chat", code=NO_QUEST_KT, files=hooked))
+    return (rc == 1 and "FAIL 6-variants WARN town/crier.dialogue:2 (chat, world)" in out
+            and "packages=1 listed=1 mismatched=0" in out and rc2 == 0), out + out2
+
+
 def case_dialogue_only_list_exact():
     """Unlisted dialogue-only package fails (add it); a listed package with a QuestDef, or a
     listed package that does not exist, fails (delete the row). Kotlin with no .dialogue is ignored."""
@@ -457,6 +471,7 @@ CASES = [
     ("fail: spaced `QuestDef (` and qualified calls are read, never skipped", case_spaced_and_qualified_calls),
     ("fail: a non-literal quest name fails closed", case_non_literal_name_fails),
     ("dialogue-only: rules 6/7 run under the package name and listed owner", case_dialogue_only_rules),
+    ("dialogue-only: nested-only .dialogue found and checked; nested Kotlin counts as hooks", case_dialogue_only_nested),
     ("dialogue-only: the list is exact (unlisted, has QuestDef, missing package all fail)", case_dialogue_only_list_exact),
     ("fail: a QuestList.kt quest with no readable declaration", case_questlist_cross_check),
     ("fail: sic_residue finds no .dialogue files", case_sic_no_files_fails),

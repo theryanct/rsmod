@@ -210,12 +210,17 @@ def dialogue_only_rules(pkg, files, findings, suppress, seen, listed):
     dpath = os.path.join(RES, pkg)
     if not os.path.isdir(dpath):
         return
-    dnames = sorted(d for d in os.listdir(dpath) if d.endswith(".dialogue"))
+    # Nested too (npcs/ keeps its chat in npcs/draynor/, npcs/exchanges/): dname is relative to dpath.
+    dnames = sorted(os.path.relpath(os.path.join(dp, f), dpath).replace(os.sep, "/")
+                    for dp, _, fns in os.walk(dpath) for f in fns if f.endswith(".dialogue"))
     if not dnames:
         return
     seen.append(pkg)
     owner = listed.get(pkg, "unassigned")
-    all_code = "\n".join(files.values())
+    # The package's code, nested files included, counts as hooks for rule 7.
+    code = [read(os.path.join(dp, f)) for dp, _, fns in os.walk(os.path.join(KT, pkg)) for f in sorted(fns)
+            if f.endswith(".kt")]
+    all_code = "\n".join(code) if code else "\n".join(files.values())
     for dname in dnames:
         text = read(os.path.join(dpath, dname))
         variant_groups(pkg, owner, pkg, dname, text, findings, suppress)
