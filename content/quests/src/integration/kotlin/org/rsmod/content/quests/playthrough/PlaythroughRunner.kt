@@ -824,8 +824,8 @@ class PlaythroughRunner(
         }
         // DIAG (NatureSpirit 21 -> 8, run 48934730841): is the strict start's loaded area gone after a relog?
         walker?.let { w ->
-            log(label, "DIAG reloading ${STRICT_START_RADIUS} tiles around ${player.coords} after the relog")
-            w.loadAround(player.coords, STRICT_START_RADIUS)
+            log(label, "DIAG reloading every zone the strict walker had loaded")
+            w.reloadAll()
         }
         log(label, "$relogs relog(s); login catch-up absorbed")
     }
