@@ -320,6 +320,42 @@ def case_tree_walked_once_and_not_kept():
             and len(second) == 1 and starts(second[0][1], "expired"))
 
 
+
+def gate_run(lines):
+    """main() on a results dir whose one suite prints [lines], in an empty repo (no baseline)."""
+    r = mkrepo()
+    d = os.path.join(r, "xml")
+    put(d, "TEST-org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest.xml",
+        '<testsuite name="x" tests="1" failures="0" errors="0">\n<system-out><![CDATA['
+        + "".join(l + "\n" for l in lines) + "]]></system-out>\n</testsuite>\n")
+    cwd = os.getcwd()
+    os.chdir(r)
+    try:
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = si.main([d])
+        return rc, buf.getvalue()
+    finally:
+        os.chdir(cwd)
+
+
+def case_instep_error_fails():
+    rc, out = gate_run(["STAGE-JUDGED\tCold War\t1", "STAGE-INSTEP-ERROR\tCold War\tjava.lang.IllegalStateException: x"])
+    return rc == 1 and "instep_errors=1" in out and "::error::STAGE-INSTEP-ERROR" in out
+
+
+def case_no_instep_error_passes():
+    rc, out = gate_run(["STAGE-JUDGED\tCold War\t1", "STAGE-INSTEP\tCold War\t3\t1,1,0"])
+    return rc == 0 and "instep_errors=0" in out
+
+
+CASES += [
+    ("fail: a STAGE-INSTEP-ERROR line fails the gate and is counted", case_instep_error_fails),
+    ("pass: no STAGE-INSTEP-ERROR (a STAGE-INSTEP credit line is not an error)", case_no_instep_error_passes),
+]
+
 CASES += [
     ("speed: one tree walk per note_errors call, none kept between calls", case_tree_walked_once_and_not_kept),
     ("pass: spec-driven quest resolves to its spec + the SPEC= Kotlin dir", case_spec_resolves),

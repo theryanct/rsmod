@@ -30,23 +30,14 @@ Cold War	30	2670,3988,1	nearest=peng_larry_ice(829)@2661,3990,1 d=9	QH-MISMATCH:
 Cold War	90	2647,10384,0	nearest=peng_kgp_tie(842)@2635,10382,0 d=12
 Cook's Assistant	0	3212,3246,0	nearest=mba_outlaw_ranged_general_store(16833)@3212,3245,0 d=1
 Cook's Assistant	1	3212,3246,0	nearest=mba_outlaw_ranged_general_store(16833)@3212,3245,0 d=1
-Crab Quest	47	3037,2646,0	nearest=hunting_bird_jungle(5549)@3038,2642,0 d=4	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=93ebb086a842
-Crab Quest	47	3038,2644,0	nearest=hunting_bird_jungle(5549)@3038,2642,0 d=2	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=7a83bfc8e470
-Crab Quest	47	3040,2647,0	nearest=hunting_bird_jungle(5549)@3041,2648,0 d=1	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=3e866a5a8759
-Crab Quest	47	3041,2637,0	nearest=hunting_bird_jungle(5549)@3038,2642,0 d=5	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=74af599ebacf
-Crab Quest	47	3041,2649,0	nearest=hunting_bird_jungle(5549)@3041,2648,0 d=1	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=3e866a5a8759
-Crab Quest	47	3042,2639,0	nearest=hunting_bird_jungle(5549)@3038,2642,0 d=4	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=93ebb086a842
-Crab Quest	47	3045,2653,0	nearest=hunting_bird_jungle(5549)@3045,2650,0 d=3	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=e824e3508bb6
-Crab Quest	47	3047,2655,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=1	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=57c602e9484e
-Crab Quest	47	3049,2657,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=1	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=57c602e9484e
 Crab Quest	47	3049,2658,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=2	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=2f8b9eb31c7f
-Crab Quest	47	3053,2656,0	nearest=chameleon_green(15415)@3053,2651,0 d=5	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=18df5d53a2cd
 Elemental Workshop II	5	1954,5147,2	nearest=elem2_cart_npc(6285)@1952,5146,2 d=2
 Enakhra's Lament	30	3092,9308,1	nearest=enakh_dummy_fountain_multinpc(6145)@3091,9307,1 d=1
 Enakhra's Lament	30	3116,9323,1	nearest=enakh_dummy_furnace_multinpc(6146)@3115,9323,1 d=1
 Gertrude's Cat	4	3306,3505,0	nearest=poh_sawmill_opp(3101)@3302,3492,0 d=13
 Heroes' Quest	1	2807,3174,0	nearest=grubor(4916)@2810,3173,0 d=3
 Icthlarin's Little Helper	16	3306,9196,0	nearest=ics_little_hipriest_ceremony(11649)@3308,9195,0 d=2
+Lair of Tarn Razorlor	0	3186,4619,0	nearest=lotr_terror_dog_small(6474)@3183,4621,0 d=3
 Lair of Tarn Razorlor	2	3186,4619,0	nearest=lotr_terror_dog_small(6474)@3183,4621,0 d=3
 Legends' Quest	20	2379,4712,0	nearest=san_tojalon(3964)@2384,4706,0 d=6	QH-MISMATCH: Viyeldi appears only on the optional evil short path (LegendsDarkPathTest); the main test takes the good long path, where he is never met | Legends' Quest/Quick guide: For the "evil" short path: ...kill [[Viyeldi]] by attacking him during the dialogue. / For the "good" long path: Do not try to pick up the [[blue hat]] or talk to [[Viyeldi]]. | cite: content/quests/src/main/kotlin/org/rsmod/content/quests/legends/LegendsQuest.kt:1515 (graded) files=03c8b0342f39
 Mudfoot's Big Adventure	16	3171,3241,0	nearest=spider(3019)@3169,3243,0 d=2
@@ -57,6 +48,7 @@ My Arm's Big Adventure	60	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1
 My Arm's Big Adventure	70	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1 d=2
 Nature Spirit	60	3441,9738,0	nearest=filliman_tarlock_ns(944)@3441,9738,0 d=0
 Olaf's Quest	20	2670,3670,0	nearest=viking_guard2(3950)@2668,3670,0 d=2	QH-MISMATCH: our spawn 2669,3660 is the Wiki map spot (d=0); the QH point is the outlier (QH to Wiki d=10, script-measured) | Ingrid Hradson: {{Map|name=Ingrid Hradson|x=2669|y=3660}} | cite: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:6444 (graded) files=2ecb68521ba7
+One Small Favour	145	2617,9837,0	nearest=bat(2834)@2606,9825,0 d=12
 Pirate's Treasure	3	2999,3383,0	nearest=falador_gardener2(3276)@2996,3381,0 d=3
 Regicide	13	2582,3298,0	nearest=paladin_variant02(11931)@2581,3299,0 d=1
 Roving Elves	3	2515,9844,0	nearest=roving_mossgiant(891)@2533,9843,0 d=18	QH-MISMATCH: no Wiki Moss Guardian pin within 8 tiles of the QH point; ours is at 2533,9843 | Moss Guardian LocLine: x:2528,y:9843|x:2541,y:9845|x:2542,y:9819 | cite: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:3352 (graded) files=0cf1aa2627bf
@@ -66,6 +58,7 @@ Shades of Mort'ton	25	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
 Shades of Mort'ton	30	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
 Shades of Mort'ton	35	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
 Shilo Village	12	2892,9488,0	nearest=zqzombie_armed3(5351)@2905,9505,0 d=17	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloDungeons.kt:701 Nazastarool's form spawns when the player triggers the tomb files=1e438377c590
+Tale of the Righteous	1	1580,10199,0	nearest=raidquest_library_traphunter(7608)@1554,10221,0 d=26
 The Corsair Curse	15	2574,2835,1	nearest=corscurs_thief_sick(7977)@2557,2857,1 d=22
 The Corsair Curse	20	2574,2835,1	nearest=corscurs_thief_sick(7977)@2557,2857,1 d=22
 The Dig Site	2	3372,3390,0	nearest=student1(3632)@3363,3397,0 d=9
@@ -78,6 +71,7 @@ The Feud	15	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMA
 The Feud	16	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066 (graded) files=ad52e1a4c8ce
 The Feud	5	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066 (graded) files=ad52e1a4c8ce
 The Feud	9	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066 (graded) files=ad52e1a4c8ce
+The Slug Menace	11	2351,5093,0	nearest=tzhaar_ket_strong(7679)@2435,5117,0 d=84
 The Tourist Trap	18	3297,9464,0	nearest=tourtrap_qip_desert_mining_guard_4(4663)@3299,9467,0 d=3
 Tower of Life	17	3040,4400,0	nearest=tol_homonculus_multi2(6156)@3038,4380,0 d=20
 Underground Pass	4	2397,9596,0	nearest=unicorn_upass(9209)@2397,9603,0 d=7
