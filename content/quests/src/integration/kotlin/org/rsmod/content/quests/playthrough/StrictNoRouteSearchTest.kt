@@ -11,7 +11,7 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
-import org.rsmod.game.map.CoordGrid
+import org.rsmod.map.CoordGrid
 
 /**
  * NO_ROUTE diagnostics (strict triage 12-12, step 1): a failing walk says what its search saw,
