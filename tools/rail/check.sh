@@ -4,7 +4,8 @@
 #   RSMOD_CACHE  a complete game cache, copied (never linked) into .data/cache/vanilla when that is
 #                absent (needed once per checkout)
 #   WIKI_CACHE   optional: also grade every quest spec against the local Wiki copy
-# Exit 0 only if no step is red and no boot step is unclassified. Options: --list (classify only).
+# Exit 0 only if no step is red and no boot step is unclassified. Options: --list (classify only),
+# --changed [BASE] (laptop: skip steps whose listed inputs did not change; CI always runs it full).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 export LOCAL_CHECK_BASH="$BASH"
