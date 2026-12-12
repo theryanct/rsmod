@@ -126,6 +126,47 @@ def case_spaced_and_qualified_calls():
             and rc3 == 1 and "cannot read" in out3)
 
 
+NO_QUEST_KT = "package x\nobject Chat {\n    fun f() = 1\n}\n"
+
+
+def case_dialogue_only_rules():
+    """A listed dialogue-only package (no QuestDef) gets rules 6 and 7 under its package name and
+    owner; with neither finding it passes."""
+    listed = {"tools/quest-check/dialogue_only_packages.tsv": "# package\towner\nchat\tskilling\n"}
+    rc, out = run(repo(pkg="chat", code=NO_QUEST_KT, dialogue=VARIANT_DLG + "1\tline\tWizard\tSay [Word 1].\n",
+                       files=listed))
+    rc2, out2 = run(repo(pkg="chat", code=NO_QUEST_KT, dialogue=CLEAN_DLG, files=listed))
+    return (rc == 1 and "FAIL 6-variants WARN demo.dialogue:2 (chat, skilling)" in out
+            and "FAIL 7-placeholder INFO demo.dialogue:[Word 1] (chat, skilling)" in out
+            and rc2 == 0 and "QUEST-CHECK-DIALOGUE-ONLY packages=1 listed=1 mismatched=0" in out2), out + out2
+
+
+def case_dialogue_only_nested():
+    """A dialogue-only package whose .dialogue files are all in subdirectories (npcs/draynor/...) is
+    found and checked; the subject keeps the subdirectory; nested Kotlin counts as hooks."""
+    nested = {f"content/quests/src/main/resources/{PKG}/chat/town/crier.dialogue": VARIANT_DLG,
+              "tools/quest-check/dialogue_only_packages.tsv": "chat\tworld\n"}
+    rc, out = run(repo(pkg="chat", code=NO_QUEST_KT, files=nested))
+    hooked = dict(nested)
+    hooked[f"content/quests/src/main/resources/{PKG}/chat/town/crier.dialogue"] = PLACEHOLDER_DLG
+    hooked[f"content/quests/src/main/kotlin/{PKG}/chat/town/Crier.kt"] = 'package x\nval w = "[Word 1]"\n'
+    rc2, out2 = run(repo(pkg="chat", code=NO_QUEST_KT, files=hooked))
+    return (rc == 1 and "FAIL 6-variants WARN town/crier.dialogue:2 (chat, world)" in out
+            and "packages=1 listed=1 mismatched=0" in out and rc2 == 0), out + out2
+
+
+def case_dialogue_only_list_exact():
+    """Unlisted dialogue-only package fails (add it); a listed package with a QuestDef, or a
+    listed package that does not exist, fails (delete the row). Kotlin with no .dialogue is ignored."""
+    rc1, out1 = run(repo(pkg="chat", code=NO_QUEST_KT, dialogue=CLEAN_DLG))
+    stale = {"tools/quest-check/dialogue_only_packages.tsv": "demo\tworld\ngone\tworld\n"}
+    rc2, out2 = run(repo(dialogue=CLEAN_DLG, files=stale))
+    rc3, out3 = run(repo(pkg="chat", code=NO_QUEST_KT))
+    return (rc1 == 1 and "dialogue-only package chat" in out1 and "not in dialogue_only_packages.tsv" in out1
+            and rc2 == 1 and "lists demo" in out2 and "lists gone" in out2
+            and rc3 == 0 and "packages=0 listed=0 mismatched=0" in out3), out1 + out2 + out3
+
+
 def case_non_literal_name_fails():
     """r1 #6: a non-literal name would give the wrong owner / journal row: fail closed."""
     code = kt().replace('name = "Demo Quest"', "name = NAME")
@@ -429,6 +470,9 @@ CASES = [
     ("fail: a baseline row of another quest does not cover this one", case_baseline_is_per_quest),
     ("fail: spaced `QuestDef (` and qualified calls are read, never skipped", case_spaced_and_qualified_calls),
     ("fail: a non-literal quest name fails closed", case_non_literal_name_fails),
+    ("dialogue-only: rules 6/7 run under the package name and listed owner", case_dialogue_only_rules),
+    ("dialogue-only: nested-only .dialogue found and checked; nested Kotlin counts as hooks", case_dialogue_only_nested),
+    ("dialogue-only: the list is exact (unlisted, has QuestDef, missing package all fail)", case_dialogue_only_list_exact),
     ("fail: a QuestList.kt quest with no readable declaration", case_questlist_cross_check),
     ("fail: sic_residue finds no .dialogue files", case_sic_no_files_fails),
     ("importers: every quest_check name other tools use (qc.<name>, from-imports) still exists", case_importer_exports),
