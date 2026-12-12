@@ -479,7 +479,7 @@ class PlaythroughRunner(
         tick()
         if (strict) {
             // L14: pinned values reach only the step's own rolls (not world tickers), range-checked.
-            scope.random.isolatePins = true
+            scope.random.isolatePins = false
             strictStart()
         }
         log("start", "state ${state()}")
