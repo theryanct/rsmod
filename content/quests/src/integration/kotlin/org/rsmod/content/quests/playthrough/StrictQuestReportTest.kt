@@ -49,7 +49,9 @@ class StrictQuestReportTest {
         Assumptions.assumeTrue(enabled, "strict report off (STRICT_QUESTS=1 or -Pstrict=true)")
         val shards = System.getenv("STRICT_SHARDS")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
         val shard = System.getenv("STRICT_SHARD")?.toIntOrNull()?.coerceIn(0, shards - 1) ?: 0
-        val filter = System.getenv("STRICT_FILTER")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+        // An empty STRICT_FILTER (the workflow always sets it) means all quests, not none.
+        val filter =
+            System.getenv("STRICT_FILTER")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
         val classes =
             playthroughTestClasses()
                 .filter { cls -> filter == null || filter.any { cls.simpleName!!.contains(it, ignoreCase = true) } }
