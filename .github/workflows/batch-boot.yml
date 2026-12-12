@@ -312,10 +312,14 @@ jobs:
       - name: Op coverage fixtures (C1)
         run: python3 -I tools/quest-check/op_coverage_test.py
 
+      - name: Interface lint fixtures (C2)
+        run: python3 -I tools/quest-check/interface_lint_test.py
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'
           UNBOUNDOPS: '1'
+          C2DUMP: '1'
         run: bash tools/ci/boot-test.sh boot.log
 
       # C1 op coverage (v8): the live server's unbound ops in built squares (A). Fails on any row in
@@ -323,6 +327,22 @@ jobs:
       # historic escape would be masked. Needs the boot above (not part of S1).
       - name: Op coverage (C1)
         run: python3 -I tools/quest-check/op_coverage.py --runtime .data/logs --quiet --tsv .data/logs/op-coverage.tsv
+
+      # C2 interface lint (v8 item 12): handlers from the boot dump, opens / ifSetEvents from Kotlin, cs2
+      # arg counts from the vanilla cache. Report-only until baselined; needs the boot (not part of S1).
+      - name: Interface lint (C2, report-only)
+        run: python3 -I tools/quest-check/interface_lint.py --runtime .data/logs --cache .data/cache/vanilla --report --quiet --tsv .data/logs/interface-lint.tsv
+
+      - name: Upload interface lint dump
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: interface-lint-${{ github.sha }}
+          path: |
+            .data/logs/interface-components.tsv
+            .data/logs/interface-lint.tsv
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: Upload unbound ops dump
         if: always()

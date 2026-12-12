@@ -1,0 +1,5 @@
+# C2 allow list: rows here are by design, never a missing handler. Mirrors If3ButtonHandler's
+# CLIENT_HANDLED / STONE (the Kotlin list alone is not coverage). check<TAB>component glob<TAB>op|*<TAB>label|*<TAB>reason
+handler	bankmain:search	*	*	client-handled: cs2 bankmain_search_toggle opens the chatbox search and filters client-side (ESC-41 fix)
+handler	settings:searchbar_image*	*	*	client-handled: All Settings search box runs in cs2
+handler	toplevel*:stone[0-9]*	*	*	client-handled: side-panel tab stones switch tabs client-side

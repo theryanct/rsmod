@@ -24,6 +24,12 @@ if [ "${UNBOUNDOPS:-0}" = 1 ]; then
   # C1BootFixture: spawns an unbound and a bound loc in Lumbridge square 12850 (checked below).
   export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.control.dir=$CONTROL_DIR -Drsmod.c1fixture=true"
 fi
+# C2DUMP=1 (C2 interface lint, v8 item 12): C2InterfaceDump writes .data/logs/interface-components.tsv
+# on the first cycle (checked below, read by tools/quest-check/interface_lint.py). Needs a boot.
+if [ "${C2DUMP:-0}" = 1 ]; then
+  rm -f .data/logs/interface-components.tsv
+  export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.c2dump=true"
+fi
 ./server/app/build/install/app/bin/app >"$log" 2>&1 &
 pid=$!
 for ((t = 0; t < timeout; t += 3)); do
@@ -79,6 +85,29 @@ for ((t = 0; t < timeout; t += 3)); do
         kill "$pid" 2>/dev/null; exit 1
       fi
       echo "C1 FIXTURE OK: both spawned, 8870 op1 listed, 3195 op1 not"
+    fi
+    if [ "${C2DUMP:-0}" = 1 ]; then
+      for ((u = 0; u < ${C2DUMP_TIMEOUT:-120}; u += 3)); do
+        grep -q 'c2dump: ' "$log" && break
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 3
+      done
+      if ! grep -q 'c2dump: ok ' "$log"; then
+        echo "C2 FIXTURE FAILED: no dump ($(grep -m1 -oE 'c2dump: .*' "$log" || echo 'no c2dump line'))"
+        kill "$pid" 2>/dev/null; exit 1
+      fi
+      grep -m1 -oE 'c2dump: .*' "$log"
+      # Boot-level C2 fixture: the bound component shows a handler, the unbound one is listed without.
+      c2=.data/logs/interface-components.tsv
+      if ! awk -F'\t' '$3=="rangingguild_ticketexchange:value" && $8=="1" {f=1} END {exit !f}' "$c2"; then
+        echo "C2 FIXTURE FAILED: bound fixture rangingguild_ticketexchange:value not bound in $c2"
+        kill "$pid" 2>/dev/null; exit 1
+      fi
+      if ! awk -F'\t' '$3=="rangingguild_ticketexchange:1" && $6!="" && $8=="0" && $9=="0" {f=1} END {exit !f}' "$c2"; then
+        echo "C2 FIXTURE FAILED: unbound fixture rangingguild_ticketexchange:1 not listed unbound in $c2"
+        kill "$pid" 2>/dev/null; exit 1
+      fi
+      echo "C2 FIXTURE OK: rangingguild_ticketexchange:value bound, :1 unbound"
     fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
     # Boot audits that must fail CI (binders that found nothing to bind).

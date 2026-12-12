@@ -24,7 +24,8 @@ job = "boot"
 signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases=",
            "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
            "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
-           "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: "]
+           "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
+           "INTERFACE-LINT-FIXTURES cases=", "C2 FIXTURE OK: ", "c2dump: ok ", "interface_lint: "]
 
 [feature.boot]
 paths = ["**"]
@@ -59,7 +60,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/baseline_ratchet.py" = ["tools/ci/rail_rows_test.py"]
 "tools/ci/gate_eval.py" = ["tools/ci/gate_eval_test.py"]
 "tools/quest-check/op_coverage.py" = ["tools/quest-check/op_coverage_test.py"]
-"tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
+"tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt", "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C2InterfaceDump.kt"]
+"tools/quest-check/interface_lint.py" = ["tools/quest-check/interface_lint_test.py"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
 [fixtures]
@@ -71,6 +73,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/gate_eval_test.py" = "GATE-EVAL-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
+"tools/quest-check/interface_lint_test.py" = "INTERFACE-LINT-FIXTURES cases="
+"content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C2InterfaceDump.kt" = "C2 FIXTURE OK: "
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).
 [feature.quest-spawns]
