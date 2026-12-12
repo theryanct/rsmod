@@ -29,7 +29,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * setup holds (as a music backfill does for prerequisites marked complete), [Mode.DROP_BIT]
  * clears bit 0 of another perm varp on every login (a real persistence fault).
  *
- * Must pass: the catch-up in strict mode; a counter varp (collection_count) rising 7 -> 8. Must fail: the same catch-up without the warm-up (the
+ * Must pass: the catch-up in strict mode; a varp the login recounts (collection_count). Must fail: the same catch-up without the warm-up (the
  * plain runner, the control), a dropped bit after step 1 (still RELOG_LOSS), and a dropped bit in
  * the setup state (the warm-up does not hide it).
  */
@@ -104,10 +104,9 @@ class StrictWarmUpRelogTest {
         assertTrue("$DROP_VARP 3 -> 10" in e.message.orEmpty(), "expected the swapped bits in: ${e.message}")
     }
 
-    /** A real counter may rise across the warm-up even when the +1 clears low bits (7 -> 8). */
+    /** The collection log is recounted at login (a test-set 7 reads 0): not setup state to lose. */
     @Test
-    fun GameTestState.`strict - a counter varp may rise across the warm-up`() {
-        LoginFixtureScript.mode = Mode.COUNT_UP
+    fun GameTestState.`strict - a varp the login recounts is not setup state`() {
         PlaythroughMode.strict = true
         runPlaythrough(relogOnly()) { LoginFixtureScript.set(player, COUNTER_VARP, 7) }
     }
@@ -126,7 +125,6 @@ class StrictWarmUpRelogTest {
         CATCH_UP,
         DROP_BIT,
         SWAP_BIT,
-        COUNT_UP,
     }
 
     class LoginFixtureScript @Inject constructor(private val varpTypes: VarpTypeList) : PluginScript() {
@@ -139,7 +137,6 @@ class StrictWarmUpRelogTest {
                     Mode.DROP_BIT -> set(player, DROP_VARP, get(player, DROP_VARP) and 1.inv())
                     // Clears bit 0, sets bit 3 (and keeps bit 1): 3 -> 10 rises numerically.
                     Mode.SWAP_BIT -> set(player, DROP_VARP, (get(player, DROP_VARP) and 1.inv()) or 8)
-                    Mode.COUNT_UP -> set(player, COUNTER_VARP, get(player, COUNTER_VARP).let { if (it < 8) it + 1 else it })
                 }
             }
         }
