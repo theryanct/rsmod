@@ -167,12 +167,13 @@ def rail_inputs(base, sha, run, ship_text):
     """Everything the three rail rows decide on, plus evidence lines."""
     ship = rr.parse_ship(ship_text)
     added = {}
-    for line in sh("git", "diff", "--numstat", "--no-renames", base, sha).splitlines():
+    # --text: a .gitattributes `binary` / `-diff` line must not turn list growth into "-" (+0).
+    for line in sh("git", "diff", "--numstat", "--text", "--no-renames", base, sha).splitlines():
         a, _, p = line.split("\t", 2)
-        added[p] = int(a) if a.isdigit() else 0
-    head_features = open(os.path.join(HERE, "features.toml"), encoding="utf-8").read()
-    fadd = rr.added_line_numbers(sh("git", "diff", "-U0", "--no-renames", base, sha, "--", rr.FEATURES))
-    features_added = len(fadd & rr.toml_table_lines(head_features))
+        added[p] = int(a) if a.isdigit() else 1  # unreadable count: growth (fails closed)
+    head_features = sh("git", "show", f"{sha}:{rr.FEATURES}", check=False)
+    base_features = sh("git", "show", f"{base}:{rr.FEATURES}", check=False)
+    features_added = rr.table_growth(base_features, head_features)
     gates, unhandled = set(), []
     for rev in (base, sha):
         b = Blobs(rev)
@@ -229,7 +230,8 @@ def main(argv):
             return 2
         ship_file = os.path.abspath(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
-    ship_text = open(ship_file, encoding="utf-8").read() if ship_file else ""
+    ship_bytes = open(ship_file, "rb").read() if ship_file else b""
+    ship_text = ship_bytes.decode("utf-8-sig", errors="replace")  # a BOM must not hide the first key
     root = sh("git", "rev-parse", "--show-toplevel").strip()
     os.chdir(root)
     sha = sh("git", "rev-parse", argv[0] if argv else "HEAD").strip()
@@ -301,7 +303,7 @@ def main(argv):
                 if kind == "ratchet-guard":
                     ok, detail = rr.ratchet_guard(rail["added"], rail["ship"], rail["features_added"])
                     lines += [f"added {p}: +{n}" for p, n in sorted(rail["added"].items()) if rr.is_guarded(p)]
-                    lines += [f"features.toml [gates]/[fixtures] added lines: {rail['features_added']}"]
+                    lines += [f"features.toml [gates]/[fixtures] new or changed entries: {rail['features_added']}"]
                 elif kind == "ci-rail":
                     ok, detail = rr.ci_rail(paths_nr, rail["ship"], rail["gates"], rail["gmap"], rail["fixtures"],
                                             rail["found"], rail["unhandled"])
@@ -347,7 +349,7 @@ def main(argv):
         "touched": sorted(rows), "results": results, "mode": "diff", "test_mode": mode,
         "ci_mode": ci_mode, "local_mode": local_mode, "run": run and run.id, "branch": branch,
         "base": base, "paths": paths, "paths_no_renames": paths_nr, "route": route,
-        "ship_file": ship_file, "ship_sha256": ship_file and hashlib.sha256(ship_text.encode("utf-8")).hexdigest()})
+        "ship_file": ship_file, "ship_sha256": ship_file and hashlib.sha256(ship_bytes).hexdigest()})
     print(f"mode={mode} run={run and run.id} record: {rec}")
     return 0 if all(r["status"] == "pass" for r in results) else 1
 

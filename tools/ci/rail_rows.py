@@ -22,11 +22,17 @@ Python imports and file names in strings or shell paths (`$(dirname "$0")/lazyfi
 Limit: verify.py imports check_record from ~/.claude/hooks, outside the repo and outside this walk.
 """
 import fnmatch
+import os
 import posixpath
 import re
+import sys
+import tomllib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import baseline_ratchet  # noqa: E402  (one list of shrink-only files: its PATTERNS and EXEMPT)
 
 SHIP_KEYS = ("ratchet-guard", "ci-rail", "no-test")
-ESC_RX = re.compile(r"\bESC-\d+\b")
+ESC_RX = re.compile(r"\bESC-\d+\b", re.I)
 GATE_DIRS = ("tools/ci/", "tools/quest-check/", "tools/lint/")
 CODE_EXT = (".py", ".sh")
 GUARDED_TABLES = ("gates", "fixtures")
@@ -38,6 +44,7 @@ IMPORT_RX = re.compile(r"^\s*(?:from\s+([\w.]+)\s+import\b|import\s+([\w.]+(?:\s
 UNHANDLED = [
     (re.compile(r"python[\d.]*\s+(?:-\S+\s+)*-m\s+tools\b"), "`python -m tools...` (module run the gate walk cannot follow)"),
     (re.compile(r"working-directory:\s*['\"]?\.?/?tools\b"), "`working-directory:` into tools/ (relative calls the walk cannot follow)"),
+    (re.compile(r"\b(?:cd|pushd)\s+['\"]?\.?/?tools\b"), "`cd`/`pushd` into tools/ (relative calls the walk cannot follow)"),
 ]
 
 
@@ -62,14 +69,25 @@ def is_code(path):
 
 # ---- gate set -----------------------------------------------------------------------------------
 
-def _refs(path, text, tree):
-    """Repo files a gate code file calls: same-dir imports, tools/ paths, file names next to it."""
+def module_index(tree):
+    """{module name: [tools/**/<name>.py]}: a bare import may reach any tools/ dir through a
+    sys.path.insert, so it resolves to every same-named module under tools/ (fails closed)."""
+    idx = {}
+    for p in tree:
+        if p.startswith("tools/") and p.endswith(".py"):
+            idx.setdefault(posixpath.basename(p)[:-3], []).append(p)
+    return idx
+
+
+def _refs(path, text, tree, index):
+    """Repo files a gate code file calls: imports (any tools/ dir), tools/ paths, file names next to it."""
     d = posixpath.dirname(path)
     out = set()
     for m in IMPORT_RX.finditer(text):
         for mod in (m.group(1) or m.group(2) or "").split(","):
             mod = mod.strip().split(" ")[0]
-            for cand in (posixpath.join(d, mod.split(".")[0] + ".py"), mod.replace(".", "/") + ".py"):
+            first = mod.split(".")[0]
+            for cand in [posixpath.join(d, first + ".py"), mod.replace(".", "/") + ".py"] + index.get(first, []):
                 if cand in tree:
                     out.add(cand)
     for tok in TOOLS_TOKEN.findall(text):
@@ -96,13 +114,13 @@ def gate_set(tree, read):
                 problems.append(f"{p}: {why}")
     gates |= {p for p in tree if p.startswith(GATE_DIRS)}
     todo = [p for p in gates if p.endswith(CODE_EXT)]
-    seen = set()
+    seen, index = set(), module_index(tree)
     while todo:
         p = todo.pop()
         if p in seen:
             continue
         seen.add(p)
-        for r in _refs(p, read(p) or "", tree):
+        for r in _refs(p, read(p) or "", tree, index):
             if r not in gates:
                 gates.add(r)
                 if r.endswith(CODE_EXT):
@@ -113,40 +131,37 @@ def gate_set(tree, read):
 # ---- ratchet-guard ------------------------------------------------------------------------------
 
 def is_guarded(path):
-    """Baseline or allow-list data file under tools/ (scripts are code, not lists)."""
-    if not path.startswith("tools/") or path.endswith(CODE_EXT):
+    """Shrink-only data under tools/: baseline_ratchet's PATTERNS (baselines, allow lists, suppress
+    lists, *_max.txt) plus any *_baseline.* / *allow* data file, minus its EXEMPT (lists where growth is
+    progress, e.g. dod_done). Scripts are code, not lists."""
+    if not path.startswith("tools/") or path.endswith(CODE_EXT) or path in baseline_ratchet.EXEMPT:
         return False
     name = posixpath.basename(path)
-    return "_baseline." in name or "allow" in name
+    return ("_baseline." in name or "allow" in name
+            or any(fnmatch.fnmatch(path, g) for g in baseline_ratchet.PATTERNS))
 
 
-def toml_table_lines(text, tables=GUARDED_TABLES):
-    """1-based line numbers inside the named top-level TOML tables (header lines included)."""
-    out, cur = set(), None
-    for i, line in enumerate((text or "").splitlines(), 1):
-        s = line.strip()
-        if s.startswith("[") and not s.startswith("[["):
-            cur = s.strip("[]").split(".")[0].strip().strip('"')
-        if cur in tables:
-            out.add(i)
-    return out
+def _tables(text, tables):
+    try:
+        cfg = tomllib.loads(text or "")
+    except tomllib.TOMLDecodeError:
+        return None
+    return {t: cfg.get(t) if isinstance(cfg.get(t), dict) else {} for t in tables}
 
 
-HUNK_RX = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", re.M)
-
-
-def added_line_numbers(diff_u0):
-    """Head-side line numbers a `git diff -U0` adds (each hunk header's +start,count)."""
-    out = set()
-    for m in HUNK_RX.finditer(diff_u0 or ""):
-        start, count = int(m.group(1)), int(m.group(2) if m.group(2) is not None else 1)
-        out.update(range(start, start + count))
-    return out
+def table_growth(base_text, head_text, tables=GUARDED_TABLES):
+    """Entries of features.toml [gates]/[fixtures] that are new or changed at the head (parsed, so
+    header spelling, comments and quoting cannot hide them). An unparsable head counts as growth."""
+    base = _tables(base_text, tables) or {t: {} for t in tables}
+    head = _tables(head_text, tables)
+    if head is None:
+        return 1
+    return sum(1 for t in tables for k, v in head[t].items() if base[t].get(k) != v)
 
 
 def ratchet_guard(added, ship, features_added=0):
-    """added: {path: added line count} (`git diff --numstat --no-renames`); features_added: added
-    lines of features.toml that land inside [gates] / [fixtures] at the head."""
+    """added: {path: added line count} (`git diff --numstat --text --no-renames`; an unreadable count
+    is passed as >= 1); features_added: table_growth() of features.toml."""
     grew = {p: n for p, n in sorted(added.items()) if is_guarded(p) and n > 0}
     if features_added:
         grew[f"{FEATURES} [gates]/[fixtures]"] = features_added

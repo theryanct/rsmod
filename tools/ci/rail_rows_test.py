@@ -28,6 +28,9 @@ FILES = {
     "tools/other/gen_to_tsv.py": "print('generator, never invoked')\n",
     "tools/lint/lint.py": "",
     "tools/docs/notes.txt": "",
+    # round-1 finding 1: a gate importing a lib from another tools/ dir through sys.path
+    "tools/quest-check/skel.py": "sys.path.insert(0, os.path.join(HERE, '..', 'npc-anims'))\nfrom jagcache import Cache\n",
+    "tools/npc-anims/jagcache.py": "class Cache: pass\n",
 }
 TREE = list(FILES)
 GATES, UNHANDLED = rr.gate_set(TREE, FILES.get)
@@ -47,6 +50,7 @@ def rail(changed, ship=SHIP_CI, gates=None, gmap=GMAP, fixtures=FIX, found=FOUND
 
 
 FEATURES_TEXT = "[feature.boot]\npaths = []\n\n[gates]\n\"a.py\" = [\"a_test.py\"]\n\n[fixtures]\n\"a_test.py\" = \"A \"\n"
+GROWN = FEATURES_TEXT.replace('[gates]\n', '[gates]\n"b.py" = ["b_test.py"]\n')
 
 CASES = [
     # parse_ship
@@ -73,6 +77,9 @@ CASES = [
      len(gs({".github/w.yml": "run: python3 -m tools.ci.g"})[1]), 1),
     ("unhandled: working-directory into tools",
      len(gs({".github/w.yml": "working-directory: tools/ci"})[1]), 1),
+    ("gates (finding 1): lib imported from another tools/ dir", "tools/npc-anims/jagcache.py" in GATES, True),
+    ("unhandled: cd into tools",
+     len(gs({".github/w.yml": "run: cd tools/ci && python3 g.py"})[1]), 1),
     ("unhandled: working-directory elsewhere is fine",
      gs({".github/w.yml": "working-directory: server"})[1], []),
     ("base|head: a gate dropped from the head workflow is still a gate",
@@ -84,17 +91,29 @@ CASES = [
     ("guard: script with allow in its name is code", rr.is_guarded("tools/quest-check/qh_allow_evidence.py"), False),
     ("guard: shell script is code", rr.is_guarded("tools/ci/allow_x.sh"), False),
     ("guard: outside tools/", rr.is_guarded("content/x_baseline.txt"), False),
-    ("fail: baseline grew, no SHIP line", rr.ratchet_guard({"tools/ci/dod_done_baseline.txt": 3}, NONE)[0], False),
+    ("fail: baseline grew, no SHIP line", rr.ratchet_guard({"tools/ci/full_runner_gaps_baseline.txt": 3}, NONE)[0], False),
+    ("pass: EXEMPT list grew (progress)", rr.ratchet_guard({"tools/ci/dod_done_baseline.txt": 3}, NONE)[0], True),
     ("fail: allow list grew, SHIP names another row", rr.ratchet_guard({"tools/quest-check/oplabel_allow.tsv": 1}, SHIP_CI)[0], False),
     ("pass: baseline grew, SHIP names ratchet-guard", rr.ratchet_guard({"tools/ci/dod_done_baseline.txt": 3}, SHIP_RG)[0], True),
     ("pass: baseline only shrank", rr.ratchet_guard({"tools/ci/dod_done_baseline.txt": 0}, NONE)[0], True),
     ("pass: code lines added elsewhere", rr.ratchet_guard({KT: 40, "tools/ci/verify.py": 9}, NONE)[0], True),
     ("fail: gate map grew, no SHIP line", rr.ratchet_guard({}, NONE, features_added=1)[0], False),
     ("pass: gate map grew, SHIP names ratchet-guard", rr.ratchet_guard({}, SHIP_RG, features_added=1)[0], True),
-    ("toml: lines inside [gates]/[fixtures] only", sorted(rr.toml_table_lines(FEATURES_TEXT)), [4, 5, 6, 7, 8]),
-    ("toml: [feature.*] lines not guarded", 2 in rr.toml_table_lines(FEATURES_TEXT), False),
-    ("hunks: +start,count", sorted(rr.added_line_numbers("@@ -3,0 +4,2 @@\n+a\n+b\n@@ -9 +11 @@\n-x\n+y\n")), [4, 5, 11]),
-    ("hunks: pure deletion adds nothing", rr.added_line_numbers("@@ -3,2 +2,0 @@\n-a\n-b\n"), set()),
+    ("guard: suppress list (baseline_ratchet PATTERNS)", rr.is_guarded("tools/quest-check/quest_check_suppress.tsv"), True),
+    ("guard: *_max.txt", rr.is_guarded("tools/quest-check/oplabel_max.txt"), True),
+    ("guard: EXEMPT growth-is-progress list", rr.is_guarded("tools/ci/dod_done_baseline.txt"), False),
+    ("table: unchanged map -> 0", rr.table_growth(FEATURES_TEXT, FEATURES_TEXT), 0),
+    ("table: new [gates] entry -> 1", rr.table_growth(FEATURES_TEXT, GROWN), 1),
+    ("table: removed entry -> 0 (shrink)", rr.table_growth(GROWN, FEATURES_TEXT), 0),
+    ("table: changed fixture signal -> 1",
+     rr.table_growth(FEATURES_TEXT, FEATURES_TEXT.replace('"A "', '"B "')), 1),
+    ("table (finding 2): header with a comment still counts",
+     rr.table_growth(FEATURES_TEXT, GROWN.replace("[gates]\n", "[gates] # map\n")), 1),
+    ("table (finding 2): single-quoted header still counts",
+     rr.table_growth(FEATURES_TEXT, GROWN.replace("[gates]\n", "['gates']\n")), 1),
+    ("table: [feature.*] edits are not map growth",
+     rr.table_growth(FEATURES_TEXT, FEATURES_TEXT.replace("paths = []", 'paths = ["x"]')), 0),
+    ("table: unparsable head counts as growth", rr.table_growth(FEATURES_TEXT, "[gates\n"), 1),
     # ci-rail
     ("pass: no rail path", rail([KT, "docs/a.md"], ship=NONE), True),
     ("fail: workflow change, no SHIP line", rail([".github/workflows/ci.yml"], ship=NONE), False),
@@ -122,6 +141,7 @@ CASES = [
     ("pass: ESC cited, SHIP no-test", rr.diff_requires(["ESC-41"], [KT], SHIP_NT)[0], True),
     ("fail: unit test is not an integration test", rr.diff_requires(["ESC-41"], ["api/x/src/test/kotlin/T.kt"], NONE)[0], False),
     ("fail: SHIP names another key", rr.diff_requires(["see ESC-3, ESC-12"], [KT], SHIP_CI)[0], False),
+    ("fail: lower-case esc-41 still counts", rr.diff_requires(["fix esc-41"], [KT], NONE)[0], False),
     ("pass: not a ledger id (ESCAPE-1)", rr.diff_requires(["ESCAPE-1 key"], [KT], NONE)[0], True),
 ]
 
