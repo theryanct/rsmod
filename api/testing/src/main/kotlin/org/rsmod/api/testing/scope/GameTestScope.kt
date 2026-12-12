@@ -1136,7 +1136,7 @@ constructor(
          * takes a pin or moves them. [resetAmbient] reseeds it at the start of every test, so a scope
          * shared by several tests carries no order between them.
          */
-        private var ambientDefault = DefaultGameRandom(seed = AMBIENT_SEED)
+        private var ambientDefault = DefaultGameRandom(seed = ambientSeed())
 
         /** Forced ambient outcomes ([pinAmbient]), taken in order before the seeded stream. */
         private val ambientPins = ArrayDeque<Int>()
@@ -1165,7 +1165,7 @@ constructor(
 
         /** Reseeds the ambient stream, drops forced ambient values and zeroes the draw counts. */
         public fun resetAmbient() {
-            ambientDefault = DefaultGameRandom(seed = AMBIENT_SEED)
+            ambientDefault = DefaultGameRandom(seed = ambientSeed())
             ambientPins.clear()
             stepDraws = 0
             tickerDraws = 0
@@ -1477,3 +1477,9 @@ constructor(
 
 /** Seed of the test scope's ambient stream ([GameTestScope.VariableGameRandom.resetAmbient]). */
 private const val AMBIENT_SEED: Long = 246_802L
+
+/**
+ * [AMBIENT_SEED], or RSMOD_AMBIENT_SEED when set: the strict determinism check's negative control
+ * runs one sha with two ambient seeds and must see the draw counts change.
+ */
+private fun ambientSeed(): Long = System.getenv("RSMOD_AMBIENT_SEED")?.trim()?.toLongOrNull() ?: AMBIENT_SEED
