@@ -92,7 +92,7 @@ class CorsairCursePlaythroughTest {
             options = listOf("Okay, I'm ready go to Corsair Cove."),
         )
         expectState(CorsairCurse.SAILED)
-        // The pin is a hull tile: the ferry lands on the nearest walkable one (within 5).
+        // The ferry lands on the ship's deck (level 1; the nearest walkable tile, within 5).
         expectNear(COVE_LANDING, 5)
         // Quick guide 1.3: Ithoi first, upstairs in the south-westernmost hut (OSRS: no state,
         // corscurs_navigator = 1; the whole investigation is 15).
@@ -234,7 +234,7 @@ class CorsairCursePlaythroughTest {
 
         val TOCK_CROSSROADS = coords("0_47_51_22_9")
         val TOCK_RIMMINGTON = coords("0_45_50_30_26")
-        val TOCK_COVE = coords("0_40_44_12_17")
+        val TOCK_COVE = coords("1_40_44_14_19")
         val ITHOI = coords("1_39_44_33_23")
         val ARSEN = coords("1_39_44_61_41")
         val COLIN = coords("1_39_44_59_41")
@@ -242,8 +242,8 @@ class CorsairCursePlaythroughTest {
         /** Chief Tess by the Corsair Cove Dungeon's vine (world-spawns infobox spawn). */
         val TESS = coords("0_31_140_29_46")
 
-        /** Where Tock's ship lands at the cove (CorsairCurse.COVE_LANDING). */
-        val COVE_LANDING = CoordGrid(2574, 2837, 0)
+        /** Where Tock's ship lands at the cove: its deck (CorsairCurse.COVE_LANDING). */
+        val COVE_LANDING = CoordGrid(2575, 2836, 1)
         /** The doll's lump of sand (Wiki 2503,2839; the script digs within 1 of 2504,2839). */
         val DOLL_SPOT = CoordGrid(2504, 2839, 0)
         /** The driftwood under Ithoi's hut (CorsairCurse.DRIFTWOOD). */

@@ -196,7 +196,7 @@ constructor(
 
     /** Tock's ferry (content/travel/ships; free, quest-gated). */
     private suspend fun ProtectedAccess.sail() {
-        // The pins sit on the ships (COVE_LANDING is a hull tile, so sailTo refused the trip).
+        // The ferry lands on the ship (COVE_LANDING is on the cove ship's deck, level 1).
         val dest = collision.nearestWalkable(if (atCove()) RIMMINGTON_LANDING else COVE_LANDING)
         sailTo(dest, fare = 0, message = "The ship sails...", collision = collision, fade = false) {
             state >= SAILED
@@ -571,7 +571,7 @@ constructor(
         private const val COVE_MAX_Z = 3000
 
         private val RIMMINGTON_LANDING = CoordGrid(2909, 3226, 0)
-        private val COVE_LANDING = CoordGrid(2574, 2837, 0)
+        private val COVE_LANDING = CoordGrid(2575, 2836, 1)
         private val DOLL_SPOT = CoordGrid(2504, 2839, 0)
         private val DRIFTWOOD = CoordGrid(2530, 2837, 0)
         private val ITHOI_DOOR = CoordGrid(2531, 2833, 0)

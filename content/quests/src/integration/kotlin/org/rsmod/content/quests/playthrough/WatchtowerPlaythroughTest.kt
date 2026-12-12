@@ -59,6 +59,26 @@ class WatchtowerPlaythroughTest {
         }
 
     /**
+     * The guards carry Quest Helper's ids (ogre_guard2 at the north-west gate, ogre_guard3 at the
+     * battlement) and each still asks for its own item at its own post: the battlement guard takes the
+     * rock cake, and the north-west gate guard doesn't.
+     */
+    @Test
+    fun GameTestState.`watchtower guards keep their items under QH ids`() =
+        runPlaythrough(
+            playthrough(WATCHTOWER, Watchtower::class) {
+                forceState(Watchtower.IN_CITY)
+                give("rockcake", 1)
+                talk("ogre_guard2", at = NW_GUARD)
+                expectState(Watchtower.IN_CITY)
+                expectCarrying("rockcake")
+                talk("ogre_guard3", at = BATTLEMENT_GUARD)
+                expectState(Watchtower.BATTLEMENT)
+                expectNotCarrying("rockcake")
+            }
+        )
+
+    /**
      * Requirements: the Wizard gives the quest with no levels (OSRS has no start gate; the skills
      * gate its steps). The trellis turns you back below 18 Agility, the bridge gap below 25, and
      * the jangerberries won't mix below 14 Herblore; each works at its level.
@@ -179,7 +199,7 @@ class WatchtowerPlaythroughTest {
     /** Gu'Tanoth: the gate guards, the rock cake, the battlement, the gap, the city guard. */
     private fun PlaythroughBuilder.guTanoth() {
         downTower()
-        talk("ogre_guard1", at = NW_GUARD)
+        talk("ogre_guard2", at = NW_GUARD)
         expectHeard("Welcome to Gu'Tanoth")
         expectState(Watchtower.IN_CITY)
         relog()
@@ -361,7 +381,7 @@ class WatchtowerPlaythroughTest {
         val GREW = coords("0_39_48_15_14")
         val TOBAN = coords("0_40_47_15_20")
         val GORAD = coords("0_40_47_17_13")
-        /** ogre_guard1, the north-west gate. */
+        /** ogre_guard2, the north-west gate (Quest Helper enterGuTanoth). */
         val NW_GUARD = coords("0_39_47_9_54")
         val CITY_GUARD = coords("0_39_47_45_21")
         val ENCLAVE_GUARD = coords("0_39_47_11_28")
@@ -396,6 +416,8 @@ class WatchtowerPlaythroughTest {
         val TOBAN_CHEST = CoordGrid(2575, 3031, 0)
         val COUNTER = CoordGrid(2513, 3036, 0)
         val BATTLEMENT = CoordGrid(2507, 3012, 0)
+        /** ogre_guard3 by the battlement (Quest Helper talkToGuardBattlement 2503,3012). */
+        val BATTLEMENT_GUARD = coords("0_39_47_7_3")
         val GAP_SOUTH_LOC = CoordGrid(2530, 3026, 0)
         val GAP_NORTH_LOC = CoordGrid(2531, 3029, 0)
         /** The east gate (ogreguardgate1): a wall on the south edge of this, the city-side tile. */
