@@ -39,7 +39,12 @@ class StrictNoRouteSearchTest {
         val e =
             assertThrows<PlaythroughFailure> {
                 runPlaythrough(
-                    playthrough(COOKS_ASSISTANT, CooksAssistant::class) { standAt(NO_MAP_TILE) }
+                    playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
+                        // The runner starts a test at its first stand tile: begin in Lumbridge (a declared
+                        // teleport), then walk to the far goal under the 1-node cap.
+                        standAt(START_TILE, teleport = true)
+                        standAt(NO_MAP_TILE)
+                    }
                 )
             }
         val message = e.message.orEmpty()
@@ -69,6 +74,8 @@ class StrictNoRouteSearchTest {
     private companion object {
         /** One node: only the start is expanded, so no walk, transport or teleport edge can complete a route. */
         const val CAP = 1
+        val START_TILE = CoordGrid(3222, 3218, 0)
+
         /** Varrock square from Lumbridge: ~210 tiles, far beyond a 1-node search. */
         val NO_MAP_TILE = CoordGrid(3213, 3428, 0)
     }
