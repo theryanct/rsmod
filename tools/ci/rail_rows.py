@@ -427,7 +427,15 @@ def scenario_tests(module, changed):
     return sorted(p for p in changed if p.startswith(root) and p.endswith(".kt"))
 
 
-def scenario_test(added, changed, ship):
+def scenario_class(path, packages):
+    """Fully qualified class for a test file: its `package` line (packages: {path: package}) + stem,
+    the name the JUnit XML carries. Simple names collide across modules, so never match on those."""
+    stem = posixpath.basename(path)[:-3]
+    pkg = (packages or {}).get(path)
+    return f"{pkg}.{stem}" if pkg else stem
+
+
+def scenario_test(added, changed, ship, packages=None):
     """added: --no-renames --diff-filter=A paths (a file renamed into src/main counts as added);
     changed: --no-renames --diff-filter=d paths. -> (ok, detail, {module: [test classes]}).
 
@@ -442,7 +450,7 @@ def scenario_test(added, changed, ship):
     for m in mods:
         tests = scenario_tests(m, changed)
         if tests:
-            classes[m] = [posixpath.basename(t)[:-3] for t in tests]
+            classes[m] = [scenario_class(t, packages) for t in tests]
         else:
             missing.append(m)
     if missing and "no-scenario" not in ship:
@@ -453,9 +461,11 @@ def scenario_test(added, changed, ship):
 
 
 def scenario_junit(classes, counts):
-    """classes: {module: [class]}; counts: {class: (tests, failures+errors)} from the gated run's
-    JUnit XML. Every *Test class must have >= 1 testcase and none red, and each module needs at
-    least one class that ran (an empty class, or a module with no integration task, fails)."""
+    """classes: {module: [fully qualified class]}; counts: {fully qualified class: (tests,
+    failures+errors)} from the gated run's JUnit XML (unsplit names, so a same-named class in
+    another module never stands in). Every *Test class must have >= 1 testcase and none red, and
+    each module needs at least one class that ran (an empty class, or a module with no integration
+    task, fails)."""
     get = lambda c: counts.get(c, (0, 0))  # noqa: E731
     bad = []
     for m, cs in sorted(classes.items()):

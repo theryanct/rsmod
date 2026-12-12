@@ -106,8 +106,8 @@ FB = FM2 + "/build.gradle.kts"
 FK2 = FM2 + "/src/main/kotlin/Fletch.kt"
 FT2 = FM2 + "/src/integration/kotlin/NewScenarioTest.kt"
 SHIP_NS = rr.parse_ship("no-scenario: data-only table move, behaviour covered by FishingTest")
-def sc(added, changed, ship=NONE):
-    return rr.scenario_test(added, changed, ship)
+def sc(added, changed, ship=NONE, packages=None):
+    return rr.scenario_test(added, changed, ship, packages)
 
 
 sj = rr.scenario_junit
@@ -327,6 +327,18 @@ CASES = [
     ("scenario junit fail: new module with no integration task (class absent)", sj({FM2: ["NewScenarioTest"]}, {})[0], False),
     ("scenario junit fail: red class", sj({FM: ["FishingScenarioTest"]}, {"FishingScenarioTest": (4, 1)})[0], False),
     ("scenario junit fail: module whose only class is a helper that never ran", sj({FM: ["Helpers"]}, {})[0], False),
+    ("scenario: class is package + file stem", rr.scenario_class(FT, {FT: "org.rsmod.content.skills.fishing"}),
+     "org.rsmod.content.skills.fishing.FishingScenarioTest"),
+    ("scenario junit fail: a same-named class in ANOTHER package ran (no stand-in)",
+     sj(sc([FK], [FK, FT], NONE, {FT: "org.rsmod.content.skills.fishing"})[2],
+        {"org.rsmod.content.skills.mining.FishingScenarioTest": (3, 0)})[0], False),
+    ("scenario junit pass: the qualified class ran",
+     sj(sc([FK], [FK, FT], NONE, {FT: "org.rsmod.content.skills.fishing"})[2],
+        {"org.rsmod.content.skills.fishing.FishingScenarioTest": (3, 0)})[0], True),
+    ("scenario junit fail: ATest ran but BTest (same module) did not", sj({FM: ["ATest", "BTest"]}, {"ATest": (2, 0)})[0], False),
+    ("scenario pass + classes kept: no-scenario covers one module, the other's test must still run",
+     sc([FK, FK2], [FK, FK2, FT], SHIP_NS), (True, sc([FK, FK2], [FK, FK2, FT], SHIP_NS)[1], {FM: ["FishingScenarioTest"]})),
+    ("scenario pass: a non-.kt file added under src/main does not trigger", sc([FM + "/src/main/resources/x.toml"], [])[0], True),
     ("scenario junit pass: helper beside a test that ran", sj({FM: ["Helpers", "FishingScenarioTest"]}, {"FishingScenarioTest": (2, 0)})[0], True),
 ]
 

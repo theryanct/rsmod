@@ -221,14 +221,18 @@ def names(*args):
     return [p for p in git_diff("--name-only", "-z", *args).split("\0") if p]
 
 
-def xml_counts(d):
+PKG_LINE = re.compile(r"^\s*package\s+([\w.]+)", re.M)
+
+
+def xml_counts(d, qualified=False):
+    """{class: (tests, failures+errors)}; qualified=True keys on the full name (scenario-test)."""
     counts = {}
     for p in glob.glob(os.path.join(d, "**", "TEST-*.xml"), recursive=True):
         try:
             s = ET.parse(p).getroot()
         except ET.ParseError:
             continue
-        cls = s.get("name", "").split(".")[-1]
+        cls = s.get("name", "") if qualified else s.get("name", "").split(".")[-1]
         t, f = counts.get(cls, (0, 0))
         counts[cls] = (t + int(s.get("tests", 0)), f + int(s.get("failures", 0)) + int(s.get("errors", 0)))
     return counts
@@ -340,7 +344,13 @@ def main(argv):
                               f"fixture signals in boot: {rail['found']}"]
                     lines += [f"touched gate: {p}" for p in paths_nr if p in rail["gates"]]
                 elif kind == "scenario-test":
-                    ok, detail, classes = rr.scenario_test(rail["added_paths"], rail["kept"], rail["ship"])
+                    pkgs = {}
+                    for t in rail["kept"]:
+                        if "/src/integration/kotlin/" in t and t.endswith(".kt"):
+                            pm = PKG_LINE.search(sh("git", "show", f"{sha}:{t}", check=False) or "")
+                            if pm:
+                                pkgs[t] = pm.group(1)
+                    ok, detail, classes = rr.scenario_test(rail["added_paths"], rail["kept"], rail["ship"], pkgs)
                     lines += [f"added non-quest content: {p}" for p in rail["added_paths"] if rr.scenario_module(p)]
                     if ok and classes:  # the scenario classes must have run in this run's JUnit XML
                         src, arg = vl.junit_source(mode, sha, run.id, run.info["conclusion"])
@@ -356,7 +366,7 @@ def main(argv):
                             if not d:
                                 ok, detail = False, f"no JUnit XML on run {run.id} for the scenario classes"
                             else:
-                                ok, jl, detail = rr.scenario_junit(classes, xml_counts(d))
+                                ok, jl, detail = rr.scenario_junit(classes, xml_counts(d, qualified=True))
                                 lines += [f"artifact {an}"] + jl
                 else:
                     ok, detail = rr.diff_requires(rail["messages"], rail["kept"], rail["ship"])
