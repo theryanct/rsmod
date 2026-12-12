@@ -54,18 +54,36 @@ EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}
 DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py"}
 TRAILER = re.compile(r"^Baseline-Grow:\s*(\S+?):\s*(.{10,})$", re.M)
 RESTAMP_FILE = "tools/quest-check/stage_invisible_baseline.tsv"
-RESTAMP_TRAILER = re.compile(r"^Note-Restamp:\s*([^\t\n]+?):\s+(.{10,})$", re.M)
+RESTAMP_TRAILER = re.compile(r"^Note-Restamp:[ \t]*([^\t\n]+?):[ \t]+(\S.{9,})$", re.M)
 
 
-def split_restamps(old_rows: list[str], added: list[str]) -> tuple[list[str], list[str]]:
-    """-> (re-stamped rows, still-added rows). An added row is a re-stamp when it carries a stamp and,
-    with the stamp removed, equals a removed row with its stamp removed; each removed row pairs once."""
-    now_set = set(added)
-    removed = collections.Counter(STAMP.sub("", r) for r in old_rows if r not in now_set)
+def restamp_key(row: str):
+    """(every column but the note, the note without its stamp) for a row whose LAST column is a stamped
+    note (not nearest=, never empty without the stamp); None otherwise. The stamp is stripped from the
+    note column only, so no other column, and no tab, can change unseen."""
+    cols = row.split("\t")
+    if len(cols) < 4:
+        return None
+    note = cols[-1]
+    if note.startswith("nearest=") or not STAMP.search(note):
+        return None
+    body = STAMP.sub("", note)
+    return (tuple(cols[:-1]), body) if body.strip() else None
+
+
+def split_restamps(old_rows: list[str], now_rows: list[str], added: list[str]) -> tuple[list[str], list[str]]:
+    """-> (re-stamped rows, still-added rows). An added row is a re-stamp when its restamp_key equals that
+    of an old row which HEAD no longer has (multiset: each removed row pairs once)."""
+    gone = collections.Counter(old_rows) - collections.Counter(now_rows)
+    removed = collections.Counter()
+    for r, n in gone.items():
+        k = restamp_key(r)
+        if k is not None:
+            removed[k] += n
     restamped, rest = [], []
     for r in added:
-        k = STAMP.sub("", r)
-        if STAMP.search(r) and removed[k] > 0:
+        k = restamp_key(r)
+        if k is not None and removed[k] > 0:
             removed[k] -= 1
             restamped.append(r)
         else:
@@ -130,14 +148,15 @@ def main() -> int:
         old_set = set(rows(old))
         added = [r for r in rows(now) if r not in old_set]
         if f == RESTAMP_FILE and added:
-            restamped, added = split_restamps(rows(old), added)
+            restamped, added = split_restamps(rows(old), rows(now), added)
             restamped_total += len(restamped)
             for q in sorted({r.split("\t", 1)[0] for r in restamped} - restamp_ok):
                 bad.append(f"{f}: re-stamped note(s) of {q!r} with no `Note-Restamp: {q}: <why>` trailer "
                            "(a re-stamp must record its re-adjudication)")
             if restamped:
+                top = git("rev-parse", "--show-toplevel").strip()
                 r = subprocess.run((sys.executable, "-I", "tools/ci/stage_invisible.py", "--notes-only"),
-                                   capture_output=True, text=True)
+                                   capture_output=True, text=True, cwd=top)
                 if r.returncode != 0:
                     bad.append(f"{f}: re-stamp fails stage_invisible.py --notes-only (exit {r.returncode}): "
                                f"{(r.stdout + r.stderr).strip()[-300:]}")
