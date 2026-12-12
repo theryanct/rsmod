@@ -206,10 +206,14 @@ def case_env_forms():
     rc2, out2 = run(wf_edit(OK, "    steps:\n", "    env: {J: x}\n    steps:\n"), "--no-cache")
     rc3, out3 = run(wf_edit(OK, "jobs:\n", "env: {W: x}\njobs:\n"), "--no-cache")
     rc4, out4 = run(wf_edit(OK, "jobs:\n", "defaults:\n  run:\n    shell: sh\njobs:\n"), "--no-cache")
+    # A comment at a lower indent inside the mapping does not end it (W2 is still read).
+    rc5, out5 = run(wf_edit(step("Late", "|\n          [ \"$W2\" = late ]"), "jobs:\n",
+                            "env:\n  W1: a\n# note\n  W2: late\njobs:\n"), "--no-cache")
     return (rc == 0 and has(out, "ok rc=0", "Layered")
             and rc2 == 1 and has(out2, "job env: in a form")
             and rc3 == 1 and has(out3, "workflow env: in a form")
-            and rc4 == 1 and has(out4, "workflow sets defaults:")), out + out2 + out3 + out4
+            and rc4 == 1 and has(out4, "workflow sets defaults:")
+            and rc5 == 0 and has(out5, "ok rc=0", "Late")), out + out2 + out3 + out4 + out5
 
 
 def case_single_quote_comment_unescaped():
@@ -227,17 +231,15 @@ def case_is_link_without_isjunction():
     TMP.append(src)
     dst = os.path.join(tempfile.mkdtemp(prefix="lc-jl-"), "link")
     TMP.append(os.path.dirname(dst))
-    try:
-        os.symlink(src, dst, target_is_directory=True)
-    except OSError:
-        import _winapi
-        _winapi.CreateJunction(src, dst)
-    code = ("import os, sys; sys.path.insert(0, sys.argv[1]); del os.path.isjunction; import local_check as lc; "
+    import _winapi  # a junction first: os.path.islink misses it, so only the new branch can see it
+    _winapi.CreateJunction(src, dst)
+    code = ("import os, sys; sys.path.insert(0, sys.argv[1]); vars(os.path).pop('isjunction', None); "
+            "import local_check as lc; "
             "print(lc.is_link(sys.argv[2]), lc.is_link(sys.argv[3]))")
     try:
         r = subprocess.run([PY, "-I", "-c", code, HERE, dst, src], capture_output=True, text=True)
     finally:
-        (os.rmdir if os.path.isdir(dst) and not os.path.islink(dst) else os.unlink)(dst)
+        os.rmdir(dst)  # removes the junction itself, never the target's contents
     return r.stdout.strip() == "True False", r.stdout + r.stderr[-300:]
 
 

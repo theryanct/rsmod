@@ -91,7 +91,9 @@ def parse_steps(text):
     def env_block(i, indent, where):
         """The `env:` mapping whose entries sit at `indent` spaces, from line i; (dict, next i)."""
         env = {}
-        while i < n and (not lines[i].strip() or lines[i].startswith(" " * indent)):
+        # A comment may sit at any indent inside the mapping: it must not end the block early.
+        while i < n and (not lines[i].strip() or lines[i].lstrip().startswith("#")
+                         or lines[i].startswith(" " * indent)):
             t = lines[i].strip()
             i += 1
             if not t or t.startswith("#"):
