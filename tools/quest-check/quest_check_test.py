@@ -342,11 +342,44 @@ def case_strip_code_blanks():
     return sc(src) == want and len(sc(src)) == len(src) and sc("") == "" and sc("/") == "/"
 
 
+def case_transcript_names():
+    """transcript_diff names each package from questdefs: plain, typed and spec-loaded QuestDefs
+    (the old regex named only the plain form); an unreadable one leaves the package unnamed."""
+    code = (
+        "import sys, os, types, tempfile; sys.path.insert(0, sys.argv[1]); import transcript_diff as td; "
+        "qc = td.load_quest_check(sys.argv[2]); d = tempfile.mkdtemp(); "
+        "open(os.path.join(d, 'demo_spec.toml'), 'w').write('[quest]\\nname = \"Spec Quest\"\\ncomplete = 3\\n'); "
+        "qc.SPECS = d; K = lambda t: types.SimpleNamespace(text=t); "
+        "files = {'plain': [K('val PLAIN = QuestDef(name = \"Plain Quest\", complete = 2)')], "
+        "'typed': [K('// none here'), K('val TYPED: QuestDef =\\n    QuestDef(name = \"Typed Quest\", complete = 4)')], "
+        "'spec': [K('const val SPEC = \"demo_spec\"\\nval S: QuestDef = QuestSpecs.load(SPEC).let { spec -> "
+        "QuestDef(name = spec.name, complete = spec.complete) }')], "
+        "'bad': [K('val BAD = QuestDef(name = someVar, complete = 1)')]}; "
+        "print(sorted(td.package_quest_names(files, qc).items()))")
+    r = subprocess.run([PY, "-I", "-c", code, HERE, os.path.dirname(os.path.dirname(HERE))],
+                       capture_output=True, text=True)
+    want = "[('plain', 'Plain Quest'), ('spec', 'Spec Quest'), ('typed', 'Typed Quest')]"
+    return r.stdout.strip() == want, f"got={r.stdout.strip()} err={r.stderr[-300:]}"
+
+
 def case_importer_exports():
-    """transcript_diff.py imports quest_check: the names it uses must stay (a removed QUESTDEF
-    crashed the Quest transcript diff step)."""
-    used = sorted(set(re.findall(r"\bqc\.([A-Za-z_]+)",
-                                 open(os.path.join(HERE, "transcript_diff.py"), encoding="utf-8").read())))
+    """Every name other tools take from quest_check must exist (a removed QUESTDEF crashed the Quest
+    transcript diff step): transcript_diff's `qc.<name>` uses, plus every `from quest_check import ...`
+    (one line or parenthesized) in any tools/**/*.py."""
+    used = set(re.findall(r"\bqc\.([A-Za-z_]+)",
+                          open(os.path.join(HERE, "transcript_diff.py"), encoding="utf-8").read()))
+    froms = 0
+    for dp, _, fns in os.walk(os.path.dirname(HERE)):
+        for fn in fns:
+            if not fn.endswith(".py"):
+                continue
+            text = open(os.path.join(dp, fn), encoding="utf-8", errors="replace").read()
+            for m in re.finditer(r"^\s*from\s+quest_check\s+import\s+(\([^)]*\)|[^\n#]+)", text, re.M):
+                froms += 1
+                used |= {n.split(" as ")[0].strip() for n in m.group(1).strip("()").split(",") if n.strip()}
+    used = sorted(used)
+    if froms == 0:  # silent_progress_npcs.py imports dialogue_sections this way today
+        return False, "no `from quest_check import` found: the scan is broken"
     code = ("import sys; sys.path.insert(0, sys.argv[1]); sys.argv = ['x']; import quest_check as qc; "
             "print([n for n in %r if not hasattr(qc, n)])" % (used,))
     r = subprocess.run([PY, "-I", "-c", code, HERE], capture_output=True, text=True)
@@ -374,7 +407,8 @@ CASES = [
     ("fail: a non-literal quest name fails closed", case_non_literal_name_fails),
     ("fail: a QuestList.kt quest with no readable declaration", case_questlist_cross_check),
     ("fail: sic_residue finds no .dialogue files", case_sic_no_files_fails),
-    ("importers: every qc.<name> transcript_diff.py uses still exists", case_importer_exports),
+    ("importers: every quest_check name other tools use (qc.<name>, from-imports) still exists", case_importer_exports),
+    ("transcript_diff: plain, typed and spec QuestDefs named; unreadable left unnamed", case_transcript_names),
     ("questdefs: plain, typed, spec forms; class declaration ignored", case_helper_forms),
     ("anti-drift: every real QuestDef is read (>= 155, none unread)", case_real_repo_coverage),
     ("quest_dod: typed, spec and nested-listRow quests named, journals found", case_quest_dod_names),
