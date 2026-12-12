@@ -108,6 +108,52 @@ def case_strict_filtered_ignored():
     return m.strict_numbers(full)["pass"] == 40 and m.strict_numbers(part) is None
 
 
+def case_list_cap_fails():
+    """r1 #1 must-fail: a day the list API truncates (1000 cap) raises instead of undercounting."""
+    try:
+        m.check_complete(1000, 1533, "batch-boot.yml 2026-12-11")
+        return False
+    except RuntimeError as ex:
+        m.check_complete(200, 200, "ok day")
+        return "1000 of 1533" in str(ex)
+
+
+def case_inspect_caps():
+    """r1 #2: only the newest JOBS_CAP failures cost a jobs call and LOG_CAP of those a log read; the
+    rest are planned as unread, never dropped."""
+    plan = m.inspect_plan(list(range(10)), jobs_cap=4, logs_cap=2)
+    return (len(plan) == 10 and [p[1] for p in plan] == [True] * 4 + [False] * 6
+            and [p[2] for p in plan] == [True] * 2 + [False] * 8
+            and m.inspect_plan(list(range(3)), 4, 9)[2] == (2, True, True))
+
+
+def case_real_failure_before_cancelled():
+    """Manager: a cancelled job that started first is not the first failure when another job failed."""
+    jobs = [job("full / (1)", "cancelled", "2026-12-12T10:00:00Z", [step(1, "Run", "cancelled")]),
+            job("boot", "failure", "2026-12-12T10:01:00Z", [step(3, "Spec lint", "failure")])]
+    j, s = m.first_failure(jobs)
+    return j["name"] == "boot" and s["name"] == "Spec lint"
+
+
+def case_classify_setup_and_task_failed():
+    """r1 #5: a setup step whose log shows a failed Gradle task is setup; a non-test task failure is
+    not an assertion."""
+    return (m.classify("Set up RS Mod (game cache)", "> Task :tools:packCache FAILED") == "setup"
+            and m.classify("Build server install", "> Task :server:app:installDist FAILED") == "other"
+            and m.classify("Run focused tests", "FooTest > bar() FAILED\r") == "assert"
+            # Actions log lines carry a timestamp ending in Z: "...Z > Task :x FAILED" is not a test.
+            and m.classify("Affected integration tests",
+                           "2026-12-12T08:09:27.29Z > Task :content:quests:integration FAILED") == "other")
+
+
+def case_render_cancelled_and_calls():
+    base = {"failures": [], "focused_per_day": {}, "pushes": {}, "setup_share": None, "focused_today": 0,
+            "cancelled": {"Batch boot": 7, "Focused integration": 2}, "api_calls": 321,
+            "strict": {"cur": None, "prev": None, "runs": []}}
+    md, line, _ = m.render(base)
+    return "cancelled_7d=9 api_calls=321" in line and "Batch boot 7" in md and "failed_7d=0" in line
+
+
 def case_render_exit():
     base = {"failures": [], "focused_per_day": {"2026-12-12": 1}, "pushes": {}, "setup_share": None,
             "focused_today": 1, "strict": {"cur": {"pass": 39, "baseline": 100}, "prev": {"pass": 40, "baseline": 100}, "runs": [1, 2]}}
@@ -129,6 +175,11 @@ CASES = [
     ("render: summary line and the strict exit verdict", case_render_exit),
     ("unread logs are counted, never the top class", case_unread_never_top),
     ("strict: a filtered dispatch's partial line is ignored", case_strict_filtered_ignored),
+    ("fail: a day truncated by the 1000-run list cap", case_list_cap_fails),
+    ("API budget: jobs and log reads capped, the rest planned unread", case_inspect_caps),
+    ("first failure: a real failure before an earlier cancelled job", case_real_failure_before_cancelled),
+    ("classify: setup name wins; a non-test task failure is not assert", case_classify_setup_and_task_failed),
+    ("render: cancelled runs and API calls reported", case_render_cancelled_and_calls),
 ]
 
 

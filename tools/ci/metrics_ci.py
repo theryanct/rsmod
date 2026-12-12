@@ -5,14 +5,17 @@ Run daily by .github/workflows/metrics.yml (and by hand: `python3 -I tools/ci/me
 Reports, to stdout and $GITHUB_STEP_SUMMARY, and as JSON to --out FILE:
   1 failed runs (Batch boot, Focused integration; 7 days) by first failing job/step, each classed
     compile / assert / setup / other from the step and its log; the top class gets the next tooling slot
-  2 Focused runs per day (7 days) and the setup share (seconds before "Run focused tests" over the job);
-    TRIGGER when every one of the last 7 days had more than 100 (the v8 §5.2 split trigger)
+  2 Focused runs per completed UTC day (the 7 before today) and the setup share (seconds before
+    "Run focused tests" over the job); TRIGGER when each of those 7 days had more than 100 (v8 §5.2)
+  Runs are listed one UTC day per query (the list API caps a query at 1000); a truncated day fails.
+  Cancelled runs are counted apart (bumped runs are not faults).
   3 pushes per green run, per branch (push runs of Batch boot, last 24 h); FOCUSED-FIRST above 5
   4 strict: PASS count and baseline rows from the two newest completed Strict quests runs on main
     whose gate printed a full (unfiltered) STRICT-GATE line; FAIL when PASS fell or baseline rows
     grew; unknown until two such runs exist
-Failed-job logs are read for the newest LOG_CAP failures; older ones are classed `unread` (never the
-top class).
+The newest JOBS_CAP failed runs are inspected (jobs) and LOG_CAP of them have their failing job's log
+read; the rest are classed `unread` (counted, never the top class). That keeps a run under the
+GITHUB_TOKEN budget of 1000 API calls an hour.
 Not here: escapes and the undeployed-merge age (tools/rail/metrics_local.py, laptop data); V3's
 first-run reds (the grader's own record).
 
@@ -20,6 +23,7 @@ Exit 1 when the strict numbers fail, or when the API cannot be read (a metric th
 never reported as fine); every other flag is a report. Summary line:
   METRICS-CI failed_7d=N unread=U top=<class> focused_today=N trigger=0|1 setup_share=P pushes_flagged=N
              strict_pass=P strict_prev=Q strict_rows=B strict_rows_prev=C strict=ok|FAIL|unknown
+             cancelled_7d=N api_calls=N
 Pure functions take parsed API JSON; tools/ci/metrics_ci_test.py pins them in Batch boot.
 """
 import json
@@ -32,12 +36,16 @@ from datetime import datetime, timedelta, timezone
 REPO = os.environ.get("GITHUB_REPOSITORY") or "theryanct/rsmod"
 WATCHED = {"batch-boot.yml": "Batch boot", "focused-integ.yml": "Focused integration"}
 FOCUSED_RUN_STEP = "Run focused tests"
-SETUP_HINTS = ("set up", "checkout", "keep ephemeral", "scope", "install")
+SETUP_HINTS = ("set up", "checkout", "keep ephemeral", "scope")
 TRIGGER_PER_DAY, TRIGGER_DAYS = 100, 7
 PUSHES_PER_GREEN = 5
 STRICT_RX = re.compile(r"STRICT-GATE rows=(\d+) pass=(\d+) baseline=(\d+)\b.*?filter=(\S*)")
 STRICT_SCAN = 10  # newest completed main runs searched for two full (unfiltered) STRICT-GATE lines
-LOG_CAP = 150  # failed-job logs read per run of this script
+JOBS_CAP = 400  # newest failed runs whose jobs are read (one call each)
+LOG_CAP = 150  # of those, failed-job logs read (one call each)
+SETUP_SAMPLE = 20  # completed Focused runs sampled for the setup share
+# Budget: about 16 run-list pages + JOBS_CAP + LOG_CAP + SETUP_SAMPLE + ~21 strict calls < 700 of the
+# token's 1000 per hour; the summary prints api_calls.
 
 
 def ts(s):
@@ -49,7 +57,10 @@ def ts(s):
 def first_failure(jobs):
     """(job, step) of the earliest failing step in a run's jobs, or (job, None) for a job that failed
     without a failing step (cancelled, timed out), or (None, None) when nothing failed."""
-    failed = [j for j in jobs if j.get("conclusion") in ("failure", "timed_out", "cancelled")]
+    # A real failure first; a cancelled job (bumped, or cancelled because another job failed) only
+    # when nothing failed outright.
+    failed = [j for j in jobs if j.get("conclusion") in ("failure", "timed_out")] or \
+        [j for j in jobs if j.get("conclusion") == "cancelled"]
     failed.sort(key=lambda j: j.get("started_at") or "")
     for j in failed:
         steps = [s for s in j.get("steps") or [] if s.get("conclusion") == "failure"]
@@ -61,19 +72,21 @@ def first_failure(jobs):
 
 COMPILE_RX = re.compile(r"(^|\s)e: (file:|/|[A-Za-z]:)|Compilation error|compileKotlin.*FAILED|"
                         r"Execution failed for task '[^']*compile", re.M)
+# Test failures only: a Gradle test line ("FooTest > bar() FAILED") or the test task summary; not any
+# "> Task :x:y FAILED" (a pack or install task failing is not an assertion).
 ASSERT_RX = re.compile(r"\d+ tests? completed, \d+ failed|There were failing tests|AssertionError|"
-                       r"AssertionFailedError|expected:<|FAILED$", re.M)
+                       r"AssertionFailedError|expected:<|\w*(Test|Tests|IT)\w* > .+ FAILED\s*$", re.M)
 
 
 def classify(step_name, log):
-    """compile / assert / setup / other for one failing step."""
+    """setup / compile / assert / other for one failing step (a setup step's own name wins)."""
     name = (step_name or "").lower()
+    if any(h in name for h in SETUP_HINTS):
+        return "setup"
     if COMPILE_RX.search(log or ""):
         return "compile"
     if ASSERT_RX.search(log or ""):
         return "assert"
-    if any(h in name for h in SETUP_HINTS):
-        return "setup"
     return "other"
 
 
@@ -82,7 +95,8 @@ def failure_table(rows):
     counts by class desc)."""
     by_step, by_class = {}, {}
     for r in rows:
-        k = (r["workflow"], f"{r['job']} / {r['step'] or '(no failing step)'}", r["class"])
+        where = "(not inspected)" if r["job"] is None else f"{r['job']} / {r['step'] or '(no failing step)'}"
+        k = (r["workflow"], where, r["class"])
         by_step[k] = by_step.get(k, 0) + 1
         by_class[r["class"]] = by_class.get(r["class"], 0) + 1
     return (sorted(by_step.items(), key=lambda kv: (-kv[1], kv[0])),
@@ -164,9 +178,13 @@ def strict_verdict(cur, prev):
 
 # ---- I/O -----------------------------------------------------------------------------------------
 
-def gh_json(path):
-    r = subprocess.run(["gh", "api", "--paginate", path], capture_output=True, text=True, encoding="utf-8",
-                       errors="replace")
+CALLS = [0]  # API calls this run (GITHUB_TOKEN: 1000 / hour / repo)
+
+
+def gh_json(path, paginate=True):
+    CALLS[0] += 1
+    r = subprocess.run(["gh", "api"] + (["--paginate"] if paginate else []) + [path], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError(f"gh api {path}: {r.stderr.strip()[:200]}")
     # --paginate concatenates JSON documents; split them.
@@ -176,67 +194,96 @@ def gh_json(path):
         docs.append(doc)
         while i < len(s) and s[i].isspace():
             i += 1
+    CALLS[0] += max(len(docs) - 1, 0)  # --paginate: one call per page
     return docs
 
 
 def gh_text(path):
+    CALLS[0] += 1
     r = subprocess.run(["gh", "api", path], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout if r.returncode == 0 else None
 
 
-def runs_since(workflow, since, extra=""):
-    docs = gh_json(f"repos/{REPO}/actions/workflows/{workflow}/runs?per_page=100&created=>={since}{extra}")
-    return [r for d in docs for r in d.get("workflow_runs", [])]
+def runs_on_day(workflow, day):
+    """Every run created on one UTC day. The list API returns at most 1000 per query, so the query is
+    per day, and a day it truncates fails the run (a count that silently drops runs is never reported)."""
+    docs = gh_json(f"repos/{REPO}/actions/workflows/{workflow}/runs?per_page=100&created={day}")
+    runs = [r for d in docs for r in d.get("workflow_runs", [])]
+    total = max((d.get("total_count", 0) for d in docs), default=0)
+    check_complete(len(runs), total, f"{workflow} {day}")
+    return runs
+
+
+def check_complete(got, total, what):
+    if got < total:
+        raise RuntimeError(f"{what}: the API returned {got} of {total} runs (list cap); metrics would undercount")
 
 
 def jobs_of(run_id):
     return [j for d in gh_json(f"repos/{REPO}/actions/runs/{run_id}/jobs?per_page=100") for j in d.get("jobs", [])]
 
 
+def inspect_plan(failed, jobs_cap, logs_cap):
+    """Newest first: the first jobs_cap failed runs get a jobs call, the first logs_cap of those a log
+    read. -> [(run, inspect_jobs, read_log)]. The rest are counted as `unread`, never dropped."""
+    return [(r, i < jobs_cap, i < min(logs_cap, jobs_cap)) for i, r in enumerate(failed)]
+
+
 def collect(now):
-    week = (now - timedelta(days=7)).strftime("%Y-%m-%d")
+    days = [(now - timedelta(days=d)).strftime("%Y-%m-%d") for d in range(8)]  # today + 7 full days
     day_ago = now - timedelta(hours=24)
-    out, rows, logs_read = {}, [], 0
-    focused_runs = []
+    out, rows, cancelled = {}, [], {}
+    focused_runs, failed = [], []
     for wf, label in WATCHED.items():
-        runs = runs_since(wf, week)
+        runs = [r for d in days for r in runs_on_day(wf, d)]
+        week = [r for r in runs if (r.get("created_at") or "")[:10] in days[:7]]  # rolling: today + 6
         if wf == "focused-integ.yml":
             focused_runs = runs
-        for r in runs:
-            if r.get("conclusion") != "failure":
-                continue
-            job, step = first_failure(jobs_of(r["id"]))
-            if job is None:
-                continue
-            log = None  # newest failures first (the API's order) get the LOG_CAP log reads
-            if step is not None and logs_read < LOG_CAP:
-                log = (gh_text(f"repos/{REPO}/actions/jobs/{job['id']}/logs") or "")[-200_000:]
-                logs_read += 1
-            cls = "unread" if step is not None and log is None else classify(step and step.get("name"), log)
-            rows.append({"workflow": label, "job": job.get("name"), "step": step and step.get("name"),
-                         "class": cls, "run": r["id"], "created_at": r.get("created_at")})
+        cancelled[label] = sum(1 for r in week if r.get("conclusion") == "cancelled")
+        failed += [(label, r) for r in week if r.get("conclusion") == "failure"]
         if wf == "batch-boot.yml":
             recent = [r for r in runs if ts(r.get("created_at")) and ts(r["created_at"]) >= day_ago]
             out["pushes"] = pushes_per_green(recent)
+    failed.sort(key=lambda lr: lr[1].get("created_at") or "", reverse=True)
+    for (label, r), (_, jobs_ok, log_ok) in zip(failed, inspect_plan([r for _, r in failed], JOBS_CAP, LOG_CAP)):
+        row = {"workflow": label, "job": None, "step": None, "class": "unread", "run": r["id"],
+               "created_at": r.get("created_at")}
+        if jobs_ok:
+            job, step = first_failure(jobs_of(r["id"]))
+            row.update(job=job and job.get("name"), step=step and step.get("name"))
+            if job is not None and step is not None and log_ok:
+                log = gh_text(f"repos/{REPO}/actions/jobs/{job['id']}/logs")
+                if log is not None:
+                    row["class"] = classify(step.get("name"), log[-200_000:])
+            elif job is not None and step is None:
+                row["class"] = "other"  # failed job with no failing step (timed out)
+        rows.append(row)
     out["failures"] = rows
-    out["focused_per_day"] = per_day(focused_runs, now, 7)
-    today = [r for r in focused_runs if (r.get("created_at") or "")[:10] == now.strftime("%Y-%m-%d")]
-    sample = [r for r in focused_runs if r.get("status") == "completed"][:20]
+    out["cancelled"] = cancelled
+    out["focused_per_day"] = per_day(focused_runs, now - timedelta(days=1), 7)  # 7 completed days
+    out["focused_today"] = sum(1 for r in focused_runs if (r.get("created_at") or "")[:10] == days[0])
+    sample = [r for r in focused_runs if r.get("status") == "completed"][:SETUP_SAMPLE]
     out["setup_share"] = setup_share([j for r in sample for j in jobs_of(r["id"])])
-    out["focused_today"] = len(today)
     out["strict"] = strict_latest_two()
+    out["api_calls"] = CALLS[0]
     return out
 
 
 def strict_latest_two():
     """The two newest completed main Strict quests runs whose gate printed a full STRICT-GATE line
     (older runs predate the gate; filtered dispatches are partial)."""
-    runs = [r for d in gh_json(f"repos/{REPO}/actions/workflows/strict-quests.yml/runs?branch=main&status=completed&per_page={STRICT_SCAN}")
+    runs = [r for d in gh_json(f"repos/{REPO}/actions/workflows/strict-quests.yml/runs?branch=main&status=completed&per_page={STRICT_SCAN}",
+                               paginate=False)
             for r in d.get("workflow_runs", [])][:STRICT_SCAN]
     found = []
     for r in runs:
         gate = next((j for j in jobs_of(r["id"]) if any(s.get("name") == "Strict progress gate" for s in j.get("steps") or [])), None)
-        nums = strict_numbers(gh_text(f"repos/{REPO}/actions/jobs/{gate['id']}/logs")) if gate else None
+        if gate is None:
+            continue  # older runs predate the gate
+        log = gh_text(f"repos/{REPO}/actions/jobs/{gate['id']}/logs")
+        if log is None:
+            raise RuntimeError(f"strict gate log unreadable (run {r['id']})")
+        nums = strict_numbers(log)
         if nums:
             found.append((r["id"], nums))
         if len(found) == 2:
@@ -255,11 +302,14 @@ def render(m):
     share = m["setup_share"]
     md = ["## CI metrics (v8 M1)", "",
           f"### Failed runs, 7 days: {len(m['failures'])} (top class: **{top}**, gets the next tooling slot; "
-          f"logs read for the newest {LOG_CAP}, the rest are `unread`)", "",
+          f"the newest {JOBS_CAP} are inspected and {LOG_CAP} logs read, the rest are `unread`)", "",
+          "Cancelled runs (bumped by the lane rule or by hand; not faults): "
+          + (", ".join(f"{w} {n}" for w, n in m.get("cancelled", {}).items()) or "-"), "",
           "| class | runs |", "|---|---|"] + [f"| {c} | {n} |" for c, n in by_class] + [
           "", "| workflow | first failing job / step | class | runs |", "|---|---|---|---|"] + [
           f"| {w} | {st} | {c} | {n} |" for (w, st, c), n in by_step[:25]] + [
-          "", f"### Focused runs per day (trigger: {TRIGGER_DAYS} days above {TRIGGER_PER_DAY}): "
+          "", f"### Focused runs per completed day (trigger: {TRIGGER_DAYS} days above {TRIGGER_PER_DAY}; "
+              f"today so far {m['focused_today']}): "
               f"{'**TRIGGER**' if trig else 'no'}; setup share {'-' if share is None else f'{share:.0%}'}", "",
           "| day | runs |", "|---|---|"] + [f"| {d} | {n} |" for d, n in m["focused_per_day"].items()] + [
           "", f"### Pushes per green run, Batch boot, 24 h (above {PUSHES_PER_GREEN}: Focused-first)", "",
@@ -275,7 +325,8 @@ def render(m):
             f"trigger={int(trig)} setup_share={'-' if share is None else f'{share:.2f}'} "
             f"pushes_flagged={len(flagged)} strict_pass={s['cur'] and s['cur']['pass']} "
             f"strict_prev={s['prev'] and s['prev']['pass']} strict_rows={s['cur'] and s['cur']['baseline']} "
-            f"strict_rows_prev={s['prev'] and s['prev']['baseline']} strict={verdict}")
+            f"strict_rows_prev={s['prev'] and s['prev']['baseline']} strict={verdict} "
+            f"cancelled_7d={sum(m.get('cancelled', {}).values())} api_calls={m.get('api_calls', '-')}")
     return "\n".join(md) + "\n", line, verdict
 
 

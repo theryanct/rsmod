@@ -3,7 +3,7 @@
 Prints METRICS-LOCAL-FIXTURES cases=N ok=M; exit 1 if any case fails."""
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import metrics_local as ml  # noqa: E402
@@ -37,16 +37,36 @@ def case_undated_counted():
 
 
 def case_year_rollover():
-    """A January run reads 12-30 as last year, not a future date."""
-    jan = datetime(2027, 1, 2, tzinfo=timezone.utc)
-    return ml.row_date("12-30", jan).year == 2026 and ml.row_date("01-01", jan).year == 2027
+    """A January run reads 12-30 as last year; a later day this month (a typo) is undated, not last year."""
+    jan = date(2027, 1, 2)
+    return (ml.row_date("12-30", jan) == date(2026, 12, 30) and ml.row_date("01-01", jan) == date(2027, 1, 1)
+            and ml.row_date("01-05", jan) is None and ml.row_date("2027-02-01", jan) is None)
 
 
 def case_test_share():
-    with_col = [row(1, "", status="fixed", closed_by_test="yes"), row(2, "", status="fixed", closed_by_test="no"),
-                row(3, "", status="open", closed_by_test="")]
-    no_col = [row(1, "", status="fixed")]
-    return ml.escapes(with_col, NOW)["test_share"] == 0.5 and ml.escapes(no_col, NOW)["test_share"] is None
+    """Manager rule: yes / (yes + no) over fixed rows; blank is unknown, never 'no'."""
+    rows = [row(1, "", status="fixed", closed_by_test="yes"), row(2, "", status="fixed", closed_by_test="no"),
+            row(3, "", status="fixed", closed_by_test=""), row(4, "", status="fixed", closed_by_test="  "),
+            row(5, "", status="open", closed_by_test="yes")]
+    e = ml.escapes(rows, NOW)
+    all_blank = ml.escapes([row(1, "", status="fixed", closed_by_test="")], NOW)
+    no_col = ml.escapes([row(1, "", status="fixed")], NOW)
+    return (e["test_share"] == 0.5 and e["test_unknown"] == 2
+            and all_blank["test_share"] is None and all_blank["test_unknown"] == 1
+            and no_col["test_share"] is None and "test_share=unknown" in ml.summary_line(all_blank, None, None))
+
+
+def case_ct_day_window():
+    """Ledger days are CT: at 03:00 UTC on 12-13 it is still 12-12 in Central Time."""
+    late = datetime(2026, 12, 13, 3, 0, tzinfo=timezone.utc)
+    e = ml.escapes([row(1, "12-13"), row(2, "12-12"), row(3, "12-06"), row(4, "12-05")], late)
+    return ml.ledger_today(late) == date(2026, 12, 12) and sum(e["recent"].values()) == 2 and e["undated"] == 1
+
+
+def case_unknown_age_not_zero():
+    """r1 #8: a pending merge whose age cannot be read is deploy=unknown, not 0, and does not crash."""
+    line = ml.summary_line(None, (1, "c" * 40, None), None)
+    return "deploy=unknown" in line and "oldest_age_h=-" in line and "deploy=0" in ml.summary_line(None, (0, None, None), None)
 
 
 def case_undeployed_oldest_passing_code():
@@ -102,7 +122,9 @@ CASES = [
     ("rolling 7 days, not calendar weeks", case_rolling_window),
     ("undated rows counted apart, never dropped; blank ids skipped", case_undated_counted),
     ("MM-DD dates across the new year", case_year_rollover),
-    ("share closed with a test; unknown without the column", case_test_share),
+    ("share closed with a test: yes/(yes+no), blank is unknown", case_test_share),
+    ("window in CT days (the ledger's)", case_ct_day_window),
+    ("unknown age of a pending merge: deploy=unknown, no crash", case_unknown_age_not_zero),
     ("undeployed: oldest passing merge touching code dirs", case_undeployed_oldest_passing_code),
     ("fail: undeployed passing merge over 2 h flags DEPLOY", case_deploy_flag),
     ("undeployed: nothing past live", case_nothing_undeployed),
