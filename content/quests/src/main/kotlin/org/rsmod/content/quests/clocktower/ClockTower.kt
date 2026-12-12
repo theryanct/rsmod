@@ -69,7 +69,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(CLOCK_TOWER) { journalStep(it) }
-        // The real ending and ::questcomplete both grant through this.
+        // The real ending and ::questcomplete both grant through this (rail proof, throwaway).
         QuestRewards.register(CLOCK_TOWER) {
             invAddOrDrop(objRepo, CtObjs.coins, REWARD_COINS)
             statAdvance(stats.firemaking, REWARD_XP * xpMods.get(player, stats.firemaking))
