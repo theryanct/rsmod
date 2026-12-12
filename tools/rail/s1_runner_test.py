@@ -289,9 +289,32 @@ def case_runner_inside_another_checkout_refused():
     inner = os.path.join(s["w"], "sub")
     os.makedirs(inner)
     s["runner"] = inner
-    head_before = g(s["w"], "rev-parse", "HEAD")
+    branch_before = g(s["w"], "symbolic-ref", "-q", "HEAD")
     rc, out = run(s)
-    return rc == 1 and "not a checkout of its own" in out and g(s["w"], "rev-parse", "HEAD") == head_before, out
+    # checkout --detach --force would have detached the enclosing checkout from its branch.
+    return (rc == 1 and "not a checkout of its own" in out
+            and g(s["w"], "symbolic-ref", "-q", "HEAD") == branch_before), out
+
+
+def case_unresolvable_clean_path_refused():
+    """r2 #1: a path git clean lists that cannot be resolved as written is ISSUES, nothing deleted.
+    A real link under an unusual (non-ASCII, quote) name is still found."""
+    s = setup()
+    rc0, _ = run(s)
+    odd = os.path.join(s["runner"], "été \"x\"" if os.name != "nt" else "été")
+    os.makedirs(odd)
+    target = os.path.join(s["t"], "precious")
+    os.makedirs(target)
+    open(os.path.join(target, "keep.txt"), "w").write("keep\n")
+    before = tree_hash(target)
+    link = os.path.join(odd, "inner")
+    make_link(target, link)
+    try:
+        rc, out = run(s)
+        still = os.path.isdir(odd)
+    finally:
+        drop_link(link)
+    return rc0 == 0 and rc == 1 and "refusing to clean" in out and still and tree_hash(target) == before, out
 
 
 def case_prepush_calls_runner():
@@ -319,6 +342,8 @@ CASES = [
     ("pass: a stale lock is moved aside atomically, a re-taken one given back", case_take_stale_is_atomic),
     ("fail: a link anywhere git clean would delete -> ISSUES, targets untouched", case_links_in_runner_refused_before_clean),
     ("fail: a runner inside another checkout is refused", case_runner_inside_another_checkout_refused),
+    ("fail: a link under a non-ASCII-named untracked dir is still found before clean",
+     case_unresolvable_clean_path_refused),
     ("wiring: prepush.sh runs the runner, red -> ISSUES", case_prepush_calls_runner),
 ]
 

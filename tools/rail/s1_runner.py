@@ -262,9 +262,18 @@ def reset_runner(runner, worker, sha):
     git(runner, "checkout", "--detach", "--force", sha)
     # Before deleting anything: no link or junction among the paths clean would remove (or below
     # them), so a delete can never follow one out of the runner.
-    doomed = [l[len("Would remove "):].rstrip("/\\") for l in
-              git(runner, "clean", "-n", "-ffdx", "-e", ".data/cache/vanilla").stdout.splitlines()
+    dry = subprocess.run(["git", "-C", runner, "-c", "core.quotePath=false", "clean", "-n", "-ffdx",
+                          "-e", ".data/cache/vanilla"], capture_output=True, encoding="utf-8", errors="replace")
+    if dry.returncode != 0:
+        raise Issues(f"git clean -n failed in {runner}: {(dry.stderr or dry.stdout).strip()[:300]}")
+    doomed = [l[len("Would remove "):].rstrip("/\\") for l in dry.stdout.splitlines()
               if l.startswith("Would remove ")]
+    # A listed path that does not exist as written (still quoted, or mis-decoded) cannot be checked:
+    # refuse rather than clean past it.
+    unseen = [rel for rel in doomed if not os.path.lexists(os.path.join(runner, rel))]
+    if unseen:
+        raise Issues("git clean would delete paths this check cannot resolve, refusing to clean: "
+                     + ", ".join(unseen[:5]))
     bad = [p for rel in doomed for p in links_under(os.path.join(runner, rel))]
     if bad:
         raise Issues("links or junctions in the runner, refusing to clean (remove the links by hand, "
