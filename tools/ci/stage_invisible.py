@@ -236,6 +236,19 @@ def scan(root):
     return seen, nearest, judged, spawned
 
 
+def instep_errors(root):
+    """STAGE-INSTEP-ERROR lines (the runner's in-step sampling raised; it is evidence only and never
+    fails a playthrough itself, so the gate must): -> [line]."""
+    out = []
+    for dp, dns, fns in os.walk(root):
+        dns[:] = [d for d in dns if d not in (".git", ".gradle")]
+        for fn in fns:
+            if fn.startswith("TEST-") and fn.endswith(".xml"):
+                text = html.unescape(open(os.path.join(dp, fn), encoding="utf-8", errors="replace").read())
+                out += re.findall(r"STAGE-INSTEP-ERROR\t[^\n<]*", text)
+    return out
+
+
 def evidence_error(repo, results, sha, head=None, failed=None):
     """None when the results are a complete, clean run of this checkout; else why --write-baseline refuses."""
     if not sha or not re.fullmatch(r"[0-9a-f]{40}", sha):
@@ -353,8 +366,11 @@ def main(argv):
             print(f"::error::stage_invisible baseline: {q}\t{n}\t{o}: the note {why}")
         return 1 if bad_notes else 0
     seen, nearest, judged, spawned = scan(root)
+    errors = instep_errors(root)
     if "--write-baseline" in argv:
         err = evidence_error(".", root, opt(argv, "--sha"))
+        if not err and errors:
+            err = f"{len(errors)} STAGE-INSTEP-ERROR line(s): in-step sampling failed, the run's rows are incomplete"
         if err:
             print(f"::error::stage_invisible --write-baseline refused: {err}")
             return 1
@@ -366,7 +382,9 @@ def main(argv):
     bad_notes = note_errors(base)
     print(f"STAGE-INVISIBLE seen={len(seen)} baseline={len(base)} new={len(new)} not_seen={len(gone)} "
           f"via_world_spawn={spawned} quests_with_qh={len(judged)} quests_judged={sum(1 for n in judged.values() if n)} "
-          f"points_judged={sum(judged.values())} bad_notes={len(bad_notes)}")
+          f"points_judged={sum(judged.values())} bad_notes={len(bad_notes)} instep_errors={len(errors)}")
+    for line in errors:
+        print(f"::error::{line.strip()} (in-step sampling raised: fix the runner, the evidence is incomplete)")
     for k in new:
         q, n, o = k
         print(f"::error::STAGE-INVISIBLE new: {q} at value {n}: nothing a player can see or click near {o} "
@@ -375,7 +393,7 @@ def main(argv):
         print(f"::error::stage_invisible baseline: {q}\t{n}\t{o}: the note {why}")
     for q, n, o in gone:
         print(f"  baseline row not seen (fixed? remove it): {q}\t{n}\t{o}")
-    return 1 if new or bad_notes else 0
+    return 1 if new or bad_notes or errors else 0
 
 
 if __name__ == "__main__":
