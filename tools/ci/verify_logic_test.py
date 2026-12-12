@@ -53,7 +53,7 @@ CASES = [
     ("main: ratchet signal dropped", plan(branch="main")[2]["static-gates"]["signals"], ["questcheck: "]),
     ("main: fmap itself not mutated", FMAP["static-gates"]["signals"], ["questcheck: ", "BASELINE-RATCHET "]),
     ("worker: full keeps integration + adds test-mode and the rail rows", keys(plan()),
-     ["boot", "ci-rail", "diff-requires", "integration", "ratchet-guard", "static-gates", "test-mode"]),
+     ["boot", "ci-rail", "diff-requires", "integration", "ratchet-guard", "scenario-test", "static-gates", "test-mode"]),
     ("bundle: no test-mode or rail rows (constituents carry them)",
      [k for k in plan(branch="integ/b1")[2] if k in ("test-mode",) + vl.RAIL_ROWS], []),
     ("main: no test-mode or rail rows", [k for k in plan(branch="main")[2] if k in ("test-mode",) + vl.RAIL_ROWS], []),
@@ -76,7 +76,7 @@ CASES = [
     ("dispatch: unknown check kind -> no rule (fails)", vl.dispatch("x", "mystery", "full"), "none"),
     ("dispatch: junit", vl.dispatch("selected-tests", "junit", "affected"), "junit"),
     ("dispatch: pass-through kinds", [vl.dispatch(k, k, "full") for k in ("test-mode", "docs-only", "non-empty-diff", "bundle") + vl.RAIL_ROWS],
-     ["test-mode", "docs-only", "non-empty-diff", "bundle", "ratchet-guard", "ci-rail", "diff-requires"]),
+     ["test-mode", "docs-only", "non-empty-diff", "bundle", "ratchet-guard", "ci-rail", "diff-requires", "scenario-test"]),
     ("dispatch: no check key -> no rule (fails)", vl.dispatch("x", None, "full"), "none"),
     ("junit src: affected + run failed -> fails", vl.junit_source("affected", SHA, 7, "failure"), ("fail", "run 7 failure")),
     # test-mode

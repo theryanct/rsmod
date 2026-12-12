@@ -4,7 +4,7 @@ I/O (git, gh, artifact downloads, the record write); tools/ci/verify_logic_test.
 decision with must-fail and must-pass cases in Batch boot. Messages are verify.py's own.
 """
 
-RAIL_ROWS = ("ratchet-guard", "ci-rail", "diff-requires")  # tools/ci/rail_rows.py; enforced on workers
+RAIL_ROWS = ("ratchet-guard", "ci-rail", "diff-requires", "scenario-test")  # tools/ci/rail_rows.py; enforced on workers
 FULL_JOB = "full / "
 INTEG_JOB = "integ / "
 BB = "batch-boot.yml"
