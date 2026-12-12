@@ -12,9 +12,12 @@ hand-typed distance was wrong 12-10), then an optional note.
 
 Notes (a reviewed claim that the row is not a real gap) EXPIRE. Every note must end in
 `files=<12 hex>`: a hash over the quest's files (the directory of the Kotlin file declaring
-`name = "<quest>"`, or a spec-driven quest's spec + its SPEC= Kotlin dir; plus <Stem>PlaythroughTest.kt
-if present), the row's nearest= value, and the block each cited path:line points at (the line and the
-lines after it to the next blank line: a toml spawn's npc + coords). When any of them changes (or a
+`name = "<quest>"`, or a spec-driven quest's spec + its SPEC= Kotlin dir; plus the same package path
+under src/main/resources, recursively), the quest's Quest Helper rows in qh_steps.tsv (helper_dir =
+the normalized quest name; a quest with none is named in the run's STAGE-INVISIBLE-QH line), the
+row's nearest= value, and the block each cited path:line points at (the line and the lines after it
+to the next blank line: a toml spawn's npc + coords; a cited TEST file is hashed whole). Test files
+count only when cited, and a note that mentions a test must cite one. When any of them changes (or a
 line shift moves the cite onto other text), the gate fails with "note expired" until the row is
 re-adjudicated and re-stamped (`--stamp <quest>`). `--notes-only` checks just that, with no test XML
 (Batch boot, per PR). A note starting QH-MISMATCH or TRIGGER-SPAWN must also cite `path:line` of a
@@ -73,10 +76,16 @@ def load_baseline(path=BASELINE):
 
 
 def bad_citation(note, repo="."):
-    """Why a QH-MISMATCH / TRIGGER-SPAWN note's file:line citation fails, or None."""
+    """Why a note's file:line citation fails, or None: a QH-MISMATCH / TRIGGER-SPAWN note must cite an
+    existing path:line, and any note that mentions a test must cite a test file (src/integration|test)."""
+    body = STAMP.sub("", note)
+    cites = CITE.findall(body)
+    m = TEST_WORD.search(body)
+    if m and not any(TEST_DIR.search(p) for p, _ in cites):
+        return (f"mentions a test ({m.group(0)!r}) but cites no test file: cite the test's path:line "
+                "(a cited test's edits expire the note; uncited tests do not)")
     if not note.startswith(NOTE_KINDS):
         return None
-    cites = CITE.findall(STAMP.sub("", note))
     if not cites:
         return "cites no path:line"
     for path, line in cites:
@@ -92,6 +101,34 @@ def bad_citation(note, repo="."):
 # One walk of the quest sources per note_errors call (it stamps every noted quest; a walk per quest
 # cost ~1 s each on Windows). None outside note_errors: other callers always read the tree fresh.
 _TREE = None
+
+
+QH_STEPS = os.path.join("tools", "quest-check", "qh_steps.tsv")
+TEST_DIR = re.compile(r"(?:^|/)src/(?:integration|test)/")
+# A note that talks about a test ("the test", "tests", "LegendsDarkPathTest") must cite the test file,
+# so editing that test expires the note (test files enter a stamp only when cited).
+TEST_WORD = re.compile(r"\b[Tt]ests?\b|\b\w+Test\b")
+QH_UNRESOLVED = set()  # quests whose Quest Helper rows could not be matched (reported, never silent)
+QH_RESOLVED = set()  # quests whose Quest Helper rows went into a stamp
+
+
+def qh_norm(s):
+    """qh_semantic.norm: Quest Helper's helper_dir form of a quest name (exact matches only here)."""
+    s = s.lower().replace("(minigame)", "").replace("miniquest", "")
+    return re.sub(r"^the", "", re.sub(r"[^a-z0-9]", "", s))
+
+
+def qh_rows(repo, quest):
+    """The quest's rows of qh_steps.tsv (helper_dir == qh_norm(quest)), as bytes; b"" and the quest added
+    to QH_UNRESOLVED when none match."""
+    path = os.path.join(repo, QH_STEPS)
+    key, out = qh_norm(quest), []
+    if os.path.isfile(path):
+        for line in open(path, encoding="utf-8", errors="replace"):
+            if not line.startswith("#") and qh_norm(line.split("\t", 1)[0]) == key:
+                out.append(line.rstrip("\r\n"))
+    (QH_RESOLVED if out else QH_UNRESOLVED).add(quest)
+    return "\n".join(out).encode()
 
 
 def quest_tree(repo):
@@ -116,9 +153,11 @@ def quest_tree(repo):
 
 def quest_files(repo, quest):
     """The quest's files: every file in the directory of the one Kotlin file that declares
-    `name = "<quest>"`, plus <Stem>PlaythroughTest.kt anywhere under content. A spec-driven quest
-    declares its name in content/quests/specs/<spec>.toml instead: then that spec file plus the
-    directory of the one Kotlin file with `SPEC = "<spec>"`. Exactly one declaration. -> (paths, error)"""
+    `name = "<quest>"`, plus everything under the same package path in src/main/resources (its dialogue,
+    recursively). A spec-driven quest declares its name in content/quests/specs/<spec>.toml instead:
+    then that spec file plus the directory of the one Kotlin file with `SPEC = "<spec>"` (and its
+    resources). Test files are NOT included: a note that relies on a test cites it (whole file hashed).
+    Exactly one declaration. -> (paths, error)"""
     decl = re.compile(r'^\s*name\s*=\s*"' + re.escape(quest) + r'"\s*,?\s*$', re.M)
     if _TREE is None:
         spec_texts, kts, tests = quest_tree(repo)
@@ -139,9 +178,14 @@ def quest_files(repo, quest):
                       "(need exactly 1)")
     d = os.path.dirname(hits[0])
     paths = sorted(os.path.join(d, f) for f in os.listdir(d) if os.path.isfile(os.path.join(d, f))) + extra
-    stem = os.path.basename(hits[0])[:-3]
-    if f"{stem}PlaythroughTest.kt" in tests:
-        paths.append(tests[f"{stem}PlaythroughTest.kt"])
+    unix = d.replace(os.sep, "/")
+    if "/src/main/kotlin/" in unix:
+        res = unix.replace("/src/main/kotlin/", "/src/main/resources/", 1)
+        if os.path.isdir(res):
+            found = []
+            for dp, dns, fns in os.walk(res):
+                found += [os.path.join(dp, f) for f in fns]
+            paths += sorted(found)
     return [os.path.relpath(p, repo).replace(os.sep, "/") for p in paths], None
 
 
@@ -154,10 +198,14 @@ def cited_blocks(repo, note):
         full = os.path.join(repo, path)
         if not os.path.isfile(full):
             return None, f"cites {path}, which doesn't exist"
-        lines = open(full, encoding="utf-8", errors="replace").read().replace("\r\n", "\n").split("\n")
+        text = open(full, encoding="utf-8", errors="replace").read().replace("\r\n", "\n")
+        lines = text.split("\n")
         i = int(line) - 1
         if i < 0 or i >= len(lines):
             return None, f"cites {path}:{line}, past the end of the file"
+        if TEST_DIR.search(path):
+            out.append(f"{path}\n{text}")  # a cited test: any edit to it expires the note
+            continue
         block = []
         for l in lines[i:i + CITE_BLOCK]:
             if block and not l.strip():
@@ -179,6 +227,7 @@ def stamp_of(repo, quest, nearest, note=""):
     h = hashlib.sha256()
     for p in paths:
         h.update(p.encode() + b"\0" + open(os.path.join(repo, p), "rb").read().replace(b"\r\n", b"\n") + b"\0")
+    h.update(b"qh\0" + qh_rows(repo, quest) + b"\0")
     h.update(nearest.encode() + b"\0" + cited)
     return h.hexdigest()[:12], None
 
@@ -187,6 +236,8 @@ def note_errors(base, repo=".", stamper=stamp_of):
     """-> [(key, why)] for every noted row whose note is uncited, unstamped or expired."""
     global _TREE
     _TREE = {}
+    QH_UNRESOLVED.clear()  # this call's quests only (qh_report reads them after)
+    QH_RESOLVED.clear()
     try:
         return _note_errors(base, repo, stamper)
     finally:
@@ -337,6 +388,18 @@ def save_rows(rows, path=BASELINE):
             f.write("\t".join(list(k) + [near or "nearest=?"] + ([note] if note else [])) + "\n")
 
 
+def qh_report(base):
+    """One line: how many noted quests' Quest Helper rows went into their stamps; the rest named."""
+    noted = sorted({k[0] for k, (_, n) in base.items() if n})
+    got = sorted(QH_RESOLVED & set(noted))
+    miss = sorted(QH_UNRESOLVED & set(noted))
+    unchecked = sorted(set(noted) - set(got) - set(miss))  # a note error stopped them before stamping
+    print(f"STAGE-INVISIBLE-QH noted_quests={len(noted)} qh_resolved={len(got)} qh_unresolved={len(miss)}"
+          f" qh_unchecked={len(unchecked)}"
+          + (f"; unresolved: {', '.join(miss)} (their stamps hold no Quest Helper rows)" if miss else "")
+          + (f"; unchecked: {', '.join(unchecked)} (fix their note errors first)" if unchecked else ""))
+
+
 def opt(argv, name):
     if name in argv:
         i = argv.index(name)
@@ -356,12 +419,14 @@ def main(argv):
             print(f"::error::stage_invisible --stamp: {err}")
             return 1
         save_rows(rows)
-        print(f"stage_invisible: re-stamped {n} notes for {quest}")
+        print(f"stage_invisible: re-stamped {n} notes for {quest} (Quest Helper rows "
+              f"{'NOT resolved: the stamp holds none' if quest in QH_UNRESOLVED else 'included'})")
         return 0
     if "--notes-only" in argv:
         # Batch boot (no test XML): note expiry and citations per PR, not only per Integration bundle.
         bad_notes = note_errors(base)
         print(f"STAGE-INVISIBLE-NOTES notes={sum(1 for _, n in base.values() if n)} bad_notes={len(bad_notes)}")
+        qh_report(base)
         for (q, n, o), why in bad_notes:
             print(f"::error::stage_invisible baseline: {q}\t{n}\t{o}: the note {why}")
         return 1 if bad_notes else 0
@@ -383,6 +448,7 @@ def main(argv):
     print(f"STAGE-INVISIBLE seen={len(seen)} baseline={len(base)} new={len(new)} not_seen={len(gone)} "
           f"via_world_spawn={spawned} quests_with_qh={len(judged)} quests_judged={sum(1 for n in judged.values() if n)} "
           f"points_judged={sum(judged.values())} bad_notes={len(bad_notes)} instep_errors={len(errors)}")
+    qh_report(base)
     for line in errors:
         print(f"::error::{line.strip()} (in-step sampling raised: fix the runner, the evidence is incomplete)")
     for k in new:
