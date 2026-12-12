@@ -4,7 +4,7 @@ spec'd quest, the three independent checks into one row:
   speclint  (loader rules: pass, errors)        quest_speclint.py --all --repo
   grade     (Wiki rubric: score, pass)          quest_grade.py <spec> --repo --no-metrics (local: needs wiki-cache)
   play-all  (SpecPlayer: walked/edges, reached, gaps by kind) from .data/integ/specplayer.tsv
-            (tools/ci/specplayer_report.py output; nightly uploads it in integ-report-<sha>)
+            (tools/ci/specplayer_report.py output; nightly uploads it in integ-report-<sha>-<run id>)
 and a combined verdict: PLAYS (speclint pass + grade pass + play-all FULL), GRADED (lint + grade
 pass, play-all not FULL), or OPEN. Informational: it changes no gate and no FINAL definition.
 
