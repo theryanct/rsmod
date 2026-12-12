@@ -197,6 +197,31 @@ def placeholders(primary, owner, pkg, dname, text, all_code, findings, suppress)
                              "placeholder shown literally (no hook substitutes it)", f"{pkg}/{dname}:{lineno}"))
 
 
+# Packages with .dialogue files but no QuestDef (npc chat, travel, minigame text) have no quest
+# name to file findings under: rules 6 and 7 run on them under the package name, owned per
+# DIALOGUE_ONLY_TSV (`package<TAB>owner`). The list is exact: an unlisted dialogue-only package, or
+# a listed one that gained a QuestDef or lost its .dialogue files, fails the check.
+DIALOGUE_ONLY_TSV = "dialogue_only_packages.tsv"
+
+
+def dialogue_only_rules(pkg, files, findings, suppress, seen, listed):
+    """Rules 6 and 7 for a package with .dialogue files and no QuestDef (see DIALOGUE_ONLY_TSV). The
+    findings carry the package name as their quest; rule 7 counts the package's code as hooks."""
+    dpath = os.path.join(RES, pkg)
+    if not os.path.isdir(dpath):
+        return
+    dnames = sorted(d for d in os.listdir(dpath) if d.endswith(".dialogue"))
+    if not dnames:
+        return
+    seen.append(pkg)
+    owner = listed.get(pkg, "unassigned")
+    all_code = "\n".join(files.values())
+    for dname in dnames:
+        text = read(os.path.join(dpath, dname))
+        variant_groups(pkg, owner, pkg, dname, text, findings, suppress)
+        placeholders(pkg, owner, pkg, dname, text, all_code, findings, suppress)
+
+
 def main():
     owners = {r[0].strip().lower(): r[1].strip() for r in load_tsv(os.path.join(TOOLS, "quest_owners.tsv"), 2)}
     suppress_rows = load_tsv(os.path.join(TOOLS, "quest_check_suppress.tsv"), 2)
@@ -205,6 +230,8 @@ def main():
     narrators = {r[1].strip() for r in suppress_rows if r[0].strip() == "speaker"}
     findings, teleports, spawned = [], [], set()
     unreadable, n_quests, found_consts = [], 0, set()
+    dialogue_only = []  # packages with .dialogue files but no QuestDef (checked by rules 6 / 7 only)
+    listed_only = {r[0].strip(): r[1].strip() for r in load_tsv(os.path.join(TOOLS, DIALOGUE_ONLY_TSV), 2)}
 
     for pkg in sorted(os.listdir(KT)):
         pdir = os.path.join(KT, pkg)
@@ -216,6 +243,7 @@ def main():
             for m in CONST.finditer(text):
                 consts[m.group(1)] = int(m.group(2))
         quests = {}  # const name -> (display name, complete)
+        unread_before = len(unreadable)
         for fname, text in sorted(files.items()):
             try:
                 defs, unread = questdefs.quest_defs(text, SPECS)
@@ -235,6 +263,8 @@ def main():
                 quests[q["const"]] = (q["name"], complete)
                 found_consts.add(q["const"])
         if not quests:
+            if len(unreadable) == unread_before:  # an unreadable QuestDef already fails the check
+                dialogue_only_rules(pkg, files, findings, suppress, dialogue_only, listed_only)
             continue
         n_quests += len(quests)
         primary = next(iter(quests.values()))[0]
@@ -399,7 +429,19 @@ def main():
     for loc in unreadable:
         print(f"QUEST-CHECK FAIL cannot read a quest at {loc}: declare it as `val NAME = QuestDef(` "
               "with a literal name, or the QuestSpecs form (tools/quest-check/questdefs.py)")
-    bad = len(new) + len(stale) + len(unreadable)
+    # Dialogue-only packages: the found set must equal the listed one (no silently unchecked package).
+    listing = []
+    for pkg in sorted(set(dialogue_only) - set(listed_only)):
+        listing.append(f"QUEST-CHECK FAIL dialogue-only package {pkg} (.dialogue, no QuestDef) is not in "
+                       f"{DIALOGUE_ONLY_TSV}: add `{pkg}<TAB>owner`")
+    for pkg in sorted(set(listed_only) - set(dialogue_only)):
+        listing.append(f"QUEST-CHECK FAIL {DIALOGUE_ONLY_TSV} lists {pkg}, which has a QuestDef, no "
+                       ".dialogue or no package: delete the row")
+    for line in listing:
+        print(line)
+    print(f"QUEST-CHECK-DIALOGUE-ONLY packages={len(dialogue_only)} listed={len(listed_only)} "
+          f"mismatched={len(listing)}")
+    bad = len(new) + len(stale) + len(unreadable) + len(listing)
     print(f"QUEST-CHECK quests={n_quests} gated={len(gating)} grandfathered={len(gating) - len(new)} "
           f"new={len(new)} stale={len(stale)} unreadable={len(unreadable)}")
     return 1 if bad else 0
