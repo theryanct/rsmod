@@ -53,6 +53,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/verify_logic.py" = ["tools/ci/verify_logic_test.py"]
 "tools/ci/verify.py" = ["tools/ci/verify_logic_test.py", "tools/ci/verify_modes_test.py"]
 "tools/ci/rail_rows.py" = ["tools/ci/rail_rows_test.py"]
+# Its PATTERNS / EXEMPT / DELEGATE decide ratchet-guard; rail_rows_test pins suppress, _max, EXEMPT, DELEGATE.
+"tools/ci/baseline_ratchet.py" = ["tools/ci/rail_rows_test.py"]
 "tools/ci/gate_eval.py" = ["tools/ci/gate_eval_test.py"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
