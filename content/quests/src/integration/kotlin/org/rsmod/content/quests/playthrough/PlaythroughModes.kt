@@ -78,6 +78,9 @@ object PlaythroughMode {
     var strictTickerDraws: Int = 0
     var strictAmbientDraws: Int = 0
 
+    /** Strict mode: combined hash of the drawn values (step, ticker, ambient), over its playthroughs. */
+    var strictDrawHash: Int = 0
+
     /** Strict mode: the WARN lines of the last run (quest-spawned npcs, approximate walks...). */
     val strictWarns: ArrayList<String> = ArrayList()
 
@@ -106,6 +109,7 @@ object PlaythroughMode {
         strictStepDraws = 0
         strictTickerDraws = 0
         strictAmbientDraws = 0
+        strictDrawHash = 0
         strictWarns.clear()
         strictTeleportsUsed.clear()
         strictScope = "-"

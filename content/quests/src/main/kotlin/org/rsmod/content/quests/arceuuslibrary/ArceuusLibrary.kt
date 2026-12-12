@@ -9,6 +9,8 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.random.CoreRandom
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.random.shuffledBySeed
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpNpcU
@@ -55,6 +57,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
     private val clock: MapClock,
+    @CoreRandom private val coreRandom: GameRandom,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -63,7 +66,9 @@ constructor(
 
     override fun ScriptContext.startup() {
         ArceuusLibraryLayout.load(locTypes)
-        ArceuusLibraryLayout.attach { clock.cycle }
+        // A boot offset so live play doesn't repeat one layout after every restart; tests bind a fixed
+        // CoreRandom (0), so a test run always gets the same layout.
+        ArceuusLibraryLayout.attach(periodOffset = coreRandom.of(1_000_000).toLong()) { clock.cycle }
         with(QuestTalk) {
             for (customer in Customer.entries) {
                 default(npcTypes, customer.npc) { talk(it, customer) }
@@ -318,12 +323,16 @@ public object ArceuusLibraryLayout {
     /** The world's game tick ([attach]); 0 until the script starts. */
     @Volatile private var cycle: () -> Int = { 0 }
 
+    /** Added to the period number ([attach]): random per live boot, fixed in tests. */
+    @Volatile private var periodOffset = 0L
+
     /**
      * Binds the period to this world's game clock and drops the last world's layout and pins (a test
      * scope starts a new world: no layout carries over from the test before).
      */
-    internal fun attach(cycle: () -> Int) {
+    internal fun attach(periodOffset: Long, cycle: () -> Int) {
         this.cycle = cycle
+        this.periodOffset = periodOffset
         period = Long.MIN_VALUE
         placed = emptyMap()
         where = arrayOfNulls(Books.COUNT)
@@ -392,7 +401,7 @@ public object ArceuusLibraryLayout {
     private fun refresh() {
         // Game ticks, not the wall clock: one period is PERIOD_MINUTES of world time (100 ticks a
         // minute), so a test run always starts in period 0 and places the books the same way.
-        val now = cycle().toLong() / (PERIOD_MINUTES * TICKS_PER_MINUTE)
+        val now = periodOffset + cycle().toLong() / (PERIOD_MINUTES * TICKS_PER_MINUTE)
         if (now == period && placed.isNotEmpty()) return
         if (period != Long.MIN_VALUE && now != period) pinned.clear()
         period = now

@@ -419,6 +419,9 @@ class PlaythroughRunner(
                 PlaythroughMode.strictStepDraws += scope.random.stepDraws
                 PlaythroughMode.strictTickerDraws += scope.random.tickerDraws
                 PlaythroughMode.strictAmbientDraws += scope.random.ambientDraws
+                PlaythroughMode.strictDrawHash =
+                    ((PlaythroughMode.strictDrawHash * 31 + scope.random.stepHash) * 31 + scope.random.tickerHash) * 31 +
+                        scope.random.ambientHash
             }
         }
     }

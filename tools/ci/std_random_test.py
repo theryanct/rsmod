@@ -34,6 +34,9 @@ MUST_FAIL = [
     ("Collections.shuffle", "Collections.shuffle(list)", "collections-shuffle"),
     ("UUID.randomUUID", "val id = UUID.randomUUID()", "random-uuid"),
     ("wildcard java.util", "import java.util.*", "wildcard-import"),
+    ("SplittableRandom", "val r = SplittableRandom(1)", "splittable-random"),
+    ("new Date()", "val d = Date()", "date-now"),
+    ("fq new Date()", "val d = java.util.Date()", "date-now"),
     ("no-arg shuffled", "val order = WORDS.indices.shuffled()", "noarg-shuffle"),
     ("no-arg shuffle", "slots.shuffle()", "noarg-shuffle"),
     ("no-arg shuffled spaced", "val o = xs.shuffled( )", "noarg-shuffle"),
@@ -60,6 +63,8 @@ MUST_PASS = [
     ("MusicPlayMode.Random enum entry", "    Random(2),"),
     ("GameRandom type", "private val random: GameRandom,"),
     ("statRandom", "if (statRandom(stats.thieving, 1, 2, 0)) ok()"),
+    ("Date.from a given instant", "return authenticator.isValid(code, Date.from(now))"),
+    ("import java.util.Date", "import java.util.Date"),
 ]
 
 

@@ -138,6 +138,9 @@ class StdRandomKonsistTest {
                 Regex("""\bThreadLocalRandom\b|\bSecureRandom\b|\bMath\.random\s*\("""),
                 Regex("""\.shuffled?\(\s*\)|\.(random|randomOrNull)\(\s*\)"""),
                 Regex("""\bSystem\.(currentTimeMillis|nanoTime)\s*\("""),
+                Regex("""\bCollections\.shuffle\s*\(|\bUUID\.randomUUID\s*\(|\bSplittableRandom\b"""),
+                Regex("""\b(Instant|LocalDate|LocalDateTime|LocalTime|ZonedDateTime|OffsetDateTime)\.now\s*\(|\bClock\.system"""),
+                Regex("""^\s*import\s+(java\.util|java\.security|java\.util\.concurrent)\.\*"""),
             )
 
         private const val RANDOM_GENERATION_ERROR_MESSAGE =

@@ -34,6 +34,8 @@ RULES = (
     ("math-random", re.compile(r"\bMath\.random\s*\(")),
     ("collections-shuffle", re.compile(r"\bCollections\.shuffle\s*\(")),
     ("random-uuid", re.compile(r"\bUUID\.randomUUID\s*\(")),
+    ("splittable-random", re.compile(r"\bSplittableRandom\b")),
+    ("date-now", re.compile(r"(?<![\w.])(java\.util\.)?Date\(\s*\)")),
     ("wildcard-import", re.compile(r"^\s*import\s+(java\.util|java\.security|java\.util\.concurrent)\.\*")),
     ("noarg-shuffle", re.compile(r"\.shuffled?\(\s*\)")),
     ("noarg-pick", re.compile(r"\.(random|randomOrNull)\(\s*\)")),

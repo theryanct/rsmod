@@ -1,3 +1,5 @@
+@file:Suppress("konsist.avoid usage of stdlib Random in functions")
+
 package org.rsmod.api.random
 
 /**

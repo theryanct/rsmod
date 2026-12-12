@@ -1151,13 +1151,28 @@ constructor(
         public var ambientDraws: Int = 0
             private set
 
+        /**
+         * Rolling hashes of the values drawn per stream since the last [resetAmbient]: equal counts with
+         * different values (another incantation order, another dialogue variant) still differ here.
+         */
+        public var stepHash: Int = 0
+            private set
+
+        public var tickerHash: Int = 0
+            private set
+
+        public var ambientHash: Int = 0
+            private set
+
         /** Forced ambient outcomes not yet consumed. */
         public val ambientPendingCount: Int
             get() = ambientPins.size
 
         /**
          * Forces the next ambient rolls to [values], in order (each must be in its roll's range).
-         * Example: force an impling world spawn, or pick a dialogue variant.
+         * Example: force an impling world spawn, or pick a dialogue variant. Not routed by caller: the
+         * next ambient roll of any kind takes the value (an npc's ambient tile shuffle included), so
+         * pin right before the roll you mean, in a world with nothing else rolling ambient.
          */
         public fun pinAmbient(vararg values: Int) {
             ambientPins.addAll(values.toList())
@@ -1170,6 +1185,9 @@ constructor(
             stepDraws = 0
             tickerDraws = 0
             ambientDraws = 0
+            stepHash = 0
+            tickerHash = 0
+            ambientHash = 0
         }
 
         /** @see [SequenceRandom.next] */
@@ -1362,7 +1380,21 @@ constructor(
                     .orElse("?")
             }
 
+        /** The stream the last step/ticker roll came from ([record] hashes its value there). */
+        private var lastTicker = false
+
+        private fun record(value: Int): Int {
+            if (lastTicker) tickerHash = tickerHash * 31 + value else stepHash = stepHash * 31 + value
+            return value
+        }
+
+        private fun ambientRecord(value: Int): Int {
+            ambientHash = ambientHash * 31 + value
+            return value
+        }
+
         private fun counted(source: Source): Source {
+            lastTicker = source == Source.TICKER || source == Source.TICKER_PIN
             when (source) {
                 Source.PIN,
                 Source.DEFAULT,
@@ -1386,13 +1418,14 @@ constructor(
         /** [GameRandom.ambient] in tests: forced values first, then the per-test seeded stream. */
         internal inner class AmbientRandomImpl : GameRandom {
             override fun of(maxExclusive: Int): Int =
-                ambientPin(0, maxExclusive - 1) ?: ambientDefault.of(maxExclusive)
+                ambientRecord(ambientPin(0, maxExclusive - 1) ?: ambientDefault.of(maxExclusive))
 
             override fun of(minInclusive: Int, maxInclusive: Int): Int =
-                ambientPin(minInclusive, maxInclusive) ?: ambientDefault.of(minInclusive, maxInclusive)
+                ambientRecord(ambientPin(minInclusive, maxInclusive) ?: ambientDefault.of(minInclusive, maxInclusive))
 
             override fun randomDouble(): Double =
-                ambientPin(Int.MIN_VALUE, Int.MAX_VALUE)?.let { it / 100.0 } ?: ambientDefault.randomDouble()
+                (ambientPin(Int.MIN_VALUE, Int.MAX_VALUE)?.let { it / 100.0 } ?: ambientDefault.randomDouble())
+                    .also { ambientRecord(it.toBits().hashCode()) }
 
             override fun ambient(): GameRandom = this
         }
@@ -1402,7 +1435,9 @@ constructor(
         internal inner class InternalRandomImpl : GameRandom {
             override fun ambient(): GameRandom = ambientImpl
 
-            override fun of(maxExclusive: Int): Int =
+            override fun of(maxExclusive: Int): Int = record(rawOf(maxExclusive))
+
+            private fun rawOf(maxExclusive: Int): Int =
                 when (counted(source(0, maxExclusive - 1))) {
                     Source.PIN -> sequence.of(maxExclusive)
                     Source.DEFAULT -> default.of(maxExclusive)
@@ -1412,6 +1447,9 @@ constructor(
                 }
 
             override fun of(minInclusive: Int, maxInclusive: Int): Int =
+                record(rawOf(minInclusive, maxInclusive))
+
+            private fun rawOf(minInclusive: Int, maxInclusive: Int): Int =
                 when (counted(source(minInclusive, maxInclusive))) {
                     Source.PIN -> sequence.of(minInclusive, maxInclusive)
                     Source.DEFAULT -> default.of(minInclusive, maxInclusive)
@@ -1420,7 +1458,9 @@ constructor(
                     Source.FILL -> takeFill()
                 }
 
-            override fun randomDouble(): Double =
+            override fun randomDouble(): Double = rawDouble().also { record(it.toBits().hashCode()) }
+
+            private fun rawDouble(): Double =
                 when (counted(source(Int.MIN_VALUE, Int.MAX_VALUE))) {
                     Source.PIN -> sequence.randomDouble()
                     Source.DEFAULT -> default.randomDouble()

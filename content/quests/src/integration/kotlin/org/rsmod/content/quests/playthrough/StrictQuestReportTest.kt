@@ -43,7 +43,7 @@ class StrictQuestReportTest {
         val stepsTotal: Int = 0,
         /** Pinned random values nothing rolled for (report only, triage L14). */
         val unusedPins: Int = 0,
-        /** Random draws per stream, "step/ticker/ambient" (the determinism check compares them). */
+        /** Random draws per stream, "step/ticker/ambient#hash of the drawn values" (the determinism check compares it). */
         val draws: String = "-",
     )
 
@@ -145,7 +145,8 @@ class StrictQuestReportTest {
     private var orderSeed: Long? = null
 
     private fun draws(): String =
-        "${PlaythroughMode.strictStepDraws}/${PlaythroughMode.strictTickerDraws}/${PlaythroughMode.strictAmbientDraws}"
+        "${PlaythroughMode.strictStepDraws}/${PlaythroughMode.strictTickerDraws}/${PlaythroughMode.strictAmbientDraws}" +
+            "#" + Integer.toHexString(PlaythroughMode.strictDrawHash)
 
     private fun kind(raw: String, e: Throwable): String = strictFailureClass(raw, e)
 
