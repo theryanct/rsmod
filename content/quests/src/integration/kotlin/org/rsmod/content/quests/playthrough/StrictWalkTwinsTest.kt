@@ -1,27 +1,20 @@
 package org.rsmod.content.quests.playthrough
 
-import jakarta.inject.Inject
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
-import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
-import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.map.CoordGrid
-import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Strict walker: transport rows whose loc the map shows in another form (strict diag 49022100428,
@@ -30,9 +23,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * A. The Paterdomus trapdoor row is on `trapdoor_open` (1581, 'Climb-down'); the map holds the
  *    closed `trapdoor` (1579, 'Open'). The walker opens it for real, then climbs down (also the
  *    Draynor sewer: `vampire_trap1` -> `vampire_trap2`, TrapdoorFallback's Open). Must fail: an
- *    Open that does nothing is TRANSPORT_BROKEN, never walked or teleported past. (The control
- *    binds Draynor's `vampire_trap1`, which no script binds: 1579's Open is PriestInPeril's, and a
- *    second binding would break the all-scripts world; each strict test asserts that world.)
+ *    Open after which the row's loc doesn't show is TRANSPORT_BROKEN unless the game gave a
+ *    reason (then GATED, planned around): [twinOpenOutcome], the decision useTransport acts on.
+ *    (No test PluginScript: the test game boots once per JVM with every script on the classpath,
+ *    so a stuck-Open binding would apply to every test.) Each strict test asserts the all-scripts
+ *    world, not the fallback set.
  * B. The Port Phasmatys barrier rows are on `ahoy_town_barrier` (16105, 'Pay-toll(2-Ecto)'); the
  *    map holds `ahoy_town_barrier_multi`, whose base type has no ops. The op is read from the form
  *    the player is shown (ahoy_questvar 0-7). Must fail: at 8 the shown form
@@ -63,13 +58,20 @@ class StrictWalkTwinsTest {
     }
 
     @Test
-    fun GameTestState.`strict - a closed trapdoor whose Open does nothing is TRANSPORT_BROKEN`() {
-        PlaythroughMode.strict = true
-        val e = assertThrows<PlaythroughFailure> { runPlaythrough(down(DRAYNOR_ROW_ORIGIN, UNDER_DRAYNOR, StuckTrapdoorScript::class)) }
-        assertAllScripts()
-        val message = e.message.orEmpty()
-        assertTrue("[TRANSPORT_BROKEN]" in message, message)
-        assertTrue("'Open' on vampire_trap1" in message, message)
+    fun `an Open that shows nothing and gives no reason is BROKEN, not walked past`() {
+        assertEquals(TwinOpen.BROKEN, twinOpenOutcome(reopened = false, said = emptyList(), StrictWalker.GATE_WORDS))
+        assertEquals(TwinOpen.BROKEN, twinOpenOutcome(reopened = false, said = listOf("It's stuck."), StrictWalker.GATE_WORDS))
+    }
+
+    @Test
+    fun `an Open refused with a reason is GATED (planned around)`() {
+        val said = listOf("You need a Thieving level of 50 to do that.")
+        assertEquals(TwinOpen.GATED, twinOpenOutcome(reopened = false, said = said, StrictWalker.GATE_WORDS))
+    }
+
+    @Test
+    fun `an Open that shows the row's loc is used`() {
+        assertEquals(TwinOpen.OPENED, twinOpenOutcome(reopened = true, said = listOf("You need nothing."), StrictWalker.GATE_WORDS))
     }
 
     @Test
@@ -105,8 +107,8 @@ class StrictWalkTwinsTest {
         }
 
     /** From a trapdoor row's origin to its landing below. */
-    private fun down(from: CoordGrid, to: CoordGrid, vararg extra: kotlin.reflect.KClass<out PluginScript>): Playthrough =
-        playthrough(COOKS_ASSISTANT, CooksAssistant::class, *extra) {
+    private fun down(from: CoordGrid, to: CoordGrid): Playthrough =
+        playthrough(COOKS_ASSISTANT, CooksAssistant::class) {
             standAt(from, teleport = true)
             standAt(to)
         }
@@ -123,14 +125,6 @@ class StrictWalkTwinsTest {
     }
 
     private fun GameTestScope.locId(name: String): Int = findLocTypes { it.internalName == name }.first().id
-
-    /** Binds the closed Draynor sewer trapdoor's Open to a no-op (the control). */
-    class StuckTrapdoorScript @Inject constructor(private val locTypes: LocTypeList) : PluginScript() {
-        override fun ScriptContext.startup() {
-            val trapdoor = locTypes.values.first { it.internalName == "vampire_trap1" }
-            onLocOpLabel(locTypes, trapdoor, "Open") { mes("It's stuck.") }
-        }
-    }
 
     private companion object {
         const val TOLL = "Pay-toll(2-Ecto)"

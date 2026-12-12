@@ -71,6 +71,26 @@ internal class StrictGoal(
     }
 }
 
+/** What clicking a closed twin's 'Open' did (the walker then uses, plans around, or fails). */
+internal enum class TwinOpen {
+    /** The row's open loc now shows: use the row's op. */
+    OPENED,
+
+    /** Refused with a reason the game gives (a level, an item, a quest): plan around it. */
+    GATED,
+
+    /** Nothing showed and no reason was given: a broken transport, never walked past. */
+    BROKEN,
+}
+
+/** [reopened]: the row's loc is found after the Open; [said]: the game messages it showed. */
+internal fun twinOpenOutcome(reopened: Boolean, said: List<String>, gateWords: List<String>): TwinOpen =
+    when {
+        reopened -> TwinOpen.OPENED
+        said.any { m -> gateWords.any { m.contains(it, ignoreCase = true) } } -> TwinOpen.GATED
+        else -> TwinOpen.BROKEN
+    }
+
 /** The type [loc] shows [player]: its multiloc form for the player's vars, else its own type. */
 internal fun shownLocType(locTypes: LocTypeList, locInteractions: LocInteractions, player: Player, loc: BoundLocInfo): UnpackedLocType {
     val base = locTypes[loc]
@@ -354,13 +374,15 @@ internal class StrictWalker(
                         settle()
                         loc = edgeLoc(edge)
                         val said = lastMessages()
-                        if (loc == null && said.any { m -> GATE_WORDS.any { m.contains(it, ignoreCase = true) } }) {
-                            deadEdges += edge
-                            log("WARN [TRANSPORT_GATED] ${edge.desc}: 'Open' refused: $said; planning around it")
-                            return Outcome.Moved
-                        }
-                        if (loc == null) {
-                            fail("[TRANSPORT_BROKEN] ${edge.desc}: 'Open' on ${scope.locTypes[closed].internalName} at ${closed.coords} did not show ${edge.locId} (messages: ${lastMessages()})")
+                        when (twinOpenOutcome(loc != null, said, GATE_WORDS)) {
+                            TwinOpen.OPENED -> {}
+                            TwinOpen.GATED -> {
+                                deadEdges += edge
+                                log("WARN [TRANSPORT_GATED] ${edge.desc}: 'Open' refused: $said; planning around it")
+                                return Outcome.Moved
+                            }
+                            TwinOpen.BROKEN ->
+                                fail("[TRANSPORT_BROKEN] ${edge.desc}: 'Open' on ${scope.locTypes[closed].internalName} at ${closed.coords} did not show ${edge.locId} (messages: $said)")
                         }
                     }
                 }
