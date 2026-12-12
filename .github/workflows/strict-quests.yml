@@ -13,6 +13,10 @@ on:
         description: 'STRICT_FILTER: comma-separated quest class-name substrings (empty = all quests)'
         required: false
         default: ''
+      warm_up:
+        description: 'PLAYTHROUGH_WARM_UP: 0 turns the strict warm-up relog off (diagnosis only)'
+        required: false
+        default: '1'
   # For a later bundle wiring (devops): run the strict shards + gate from another workflow.
   workflow_call:
     inputs:
@@ -67,6 +71,7 @@ jobs:
           STRICT_SHARDS: '4'
           STRICT_SHARD: ${{ matrix.shard }}
           STRICT_FILTER: ${{ inputs.filter }}
+          PLAYTHROUGH_WARM_UP: ${{ inputs.warm_up || '1' }}
         run: ./gradlew :content:quests:integration --continue --console=plain --tests "*StrictQuestReport*"
 
       - name: Upload strict quest report
