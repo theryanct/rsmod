@@ -28,7 +28,7 @@ DigSite	dig site playthrough	PASS	80	80	-	-
 DoricsQuest	dorics quest playthrough	PASS	11	11	-	-
 DreamMentor	dream mentor playthrough	FAIL	16	118	NO_ROUTE	Crawl-through dream_cave_wall_entrance
 DruidicRitual	druidic ritual playthrough	PASS	23	23	-	-
-DwarfCannon	dwarf cannon playthrough	FAIL	11	44	RELOG_LOSS	Inspect mcannonrailing6 until carrying 0 x mcannonrailing1_obj
+DwarfCannon	dwarf cannon playthrough	FAIL	14	44	RELOG_LOSS	Talk-to lawgof2
 EadgarsRuse	eadgars ruse playthrough	FAIL	6	71	OTHER	Talk-to troll_eadgar
 EaglesPeak	eagles peak playthrough	FAIL	13	116	NO_ROUTE	Take eaglepeak_feather_pile
 ElementalWorkshopI	elemental workshop i playthrough	PASS	56	56	-	-
@@ -56,7 +56,7 @@ GardenOfTranquillity	garden of tranquillity playthrough	FAIL	22	217	NO_ROUTE	Tal
 GertrudesCat	gertrudes cat playthrough	FAIL	23	35	NO_ROUTE	use seasoned_sardine on gertrudescat
 GettingAhead	getting ahead playthrough	PASS	51	51	-	-
 GhostsAhoy	ghosts ahoy playthrough	FAIL	8	92	OTHER	Talk-to ahoy_necrovarus
-GiantDwarf	giant dwarf playthrough	FAIL	53	84	NO_STATE_CHANGE	Talk-to dwarf_city_secretary_purple_pewter
+GiantDwarf	giant dwarf playthrough	PASS	84	84	-	-
 GoblinDiplomacy	goblin diplomacy armour by talk-to	PASS	15	15	-	-
 Golem	the golem playthrough	FAIL	42	89	NO_ROUTE	Climb-down golem_insidestairs_top
 GrandTree	grand tree close at the daconia hand-in	FAIL	9	71	NO_ROUTE	Talk-to grandtree_narnode_2ops
@@ -70,7 +70,7 @@ HorrorFromTheDeep	horror from the deep playthrough	FAIL	3	72	NO_ROUTE	Talk-to gu
 IcthlarinsLittleHelper	icthlarins little helper playthrough	FAIL	14	88	NO_ROUTE	Open icthalarins_ancient_temple_door_1
 IdesOfMilk	ides of milk playthrough	FAIL	15	35	OPTIONS	Talk-to duke_of_lumbridge
 InAidOfTheMyreque	part 8 ivandis' tomb, the rod and veliaf	FAIL	14	37	NO_ROUTE	use hammer on burgh_ivandis_boardedupdoor
-InSearchOfTheMyreque	in search of the myreque playthrough	FAIL	32	81	NO_ROUTE	Talk-to route_curpile_fyod_child
+InSearchOfTheMyreque	in search of the myreque playthrough	FAIL	32	81	RELOG_LOSS	seed Curpile's question picks
 JunglePotion	jungle potion playthrough	PASS	40	40	-	-
 KnightsSword	knights sword playthrough	PASS	27	27	-	-
 LearningTheRopes	learning the ropes playthrough	PASS	7	7	-	-
