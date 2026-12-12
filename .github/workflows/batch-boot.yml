@@ -6,8 +6,9 @@ name: Batch boot
 # that artifact and re-packs its local cache only when cache inputs changed.
 # Worker branches (2026-12-06, CI speed): the same compile + static gates + boot, then only the
 # affected integration tests (tools/ci/affected_tests.py); a change to core code runs the full
-# suite instead (job `full`). integ/batchNN runs the full sharded suite once (nightly-ci, dispatched):
-# that stays the merge gate.
+# suite instead (job `full`). integ/batchNN runs the full sharded suite once (job `integ`).
+# R0b (2026-12-12, v8 §4): ONE required check, `rail-gate`, on this push run. `scope` decides whether
+# the push is code at all (docs-only pushes skip boot and still get a green gate).
 on:
   push:
     branches:
@@ -18,9 +19,9 @@ on:
       - 'perf/**'
       - 'chore/**'
       - 'ci/**'
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
+      - 'seed/**'
+      - 'diag/**'
+  # No paths-ignore (R0b): a docs-only push must still produce `rail-gate`; `scope` skips the work.
   workflow_dispatch:
 
 concurrency:
@@ -30,11 +31,42 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
 
 jobs:
+  # code=true always on main and integ/**. Elsewhere code=false only when every file changed since the
+  # merge base with origin/main is **/*.md or docs/**.
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scope
+        id: scope
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ] || [ "${GITHUB_REF#refs/heads/integ/}" != "$GITHUB_REF" ]; then
+            echo "SCOPE code=true (main/integ)"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          base=$(git merge-base origin/main HEAD)
+          files=$(git diff --name-only "$base" HEAD)
+          echo "$files" | sed 's/^/  /'
+          other=$(printf '%s\n' "$files" | grep -v -E '(\.md$|^docs/)' | grep -c . || true)
+          if [ -n "$files" ] && [ "$other" -eq 0 ]; then code=false; else code=true; fi
+          echo "SCOPE code=$code files=$(printf '%s\n' "$files" | grep -c .) non-docs=$other base=$base"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   # At most 2 batch-boot runs per worker (1 running + 1 pending) across all of its branches: a
   # restack of 7 branches no longer takes 7 runners. A newer pending run replaces the older
   # pending one (that run ends "cancelled": the newest push, usually the stack head, wins).
   # integ/* and main get a group of their own per run, so they are never capped or cancelled.
   boot:
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
     concurrency:
       group: >-
         boot-lane-${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/integ/')) && github.run_id
@@ -252,6 +284,14 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: python3 -I tools/ci/baseline_ratchet.py origin/main
 
+      # The strict gate's own fixtures (must-fail + must-pass cases for tools/ci/strict_gate.py).
+      - name: Strict gate fixtures
+        run: python3 -I tools/ci/strict_gate_test.py
+
+      # verify.py's bundle row (tools/ci/bundle_check.py): must-fail + must-pass fixtures.
+      - name: Bundle check fixtures
+        run: python3 -I tools/ci/bundle_check_test.py
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'
@@ -292,7 +332,8 @@ jobs:
           exit $rc
 
       # R1 gate evidence (2026-12-11): the affected tests' JUnit XML is the selected-tests row's
-      # evidence in tools/ci/verify.py. Name carries the run id so a rerun or another run never mixes.
+      # evidence in tools/ci/verify.py. The name carries the run id so another run never mixes in; a
+      # rerun keeps the run id, and `overwrite` replaces the earlier attempt's artifact.
       - name: Collect affected JUnit XML
         if: always() && steps.affected.outputs.mode == 'affected'
         run: |
@@ -308,7 +349,9 @@ jobs:
           name: junit-affected-${{ github.sha }}-${{ github.run_id }}
           path: ci-xml
           retention-days: 7
-          if-no-files-found: error
+          # warn, not error (review of #279): a selection that wrote no XML must not turn boot red;
+          # verify.py's selected-tests row fails on the missing artifact instead.
+          if-no-files-found: warn
           overwrite: true
 
       - name: Boot log excerpt (no cache data)
@@ -338,3 +381,51 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/nightly-ci.yml
+
+  # integ/** bundles: the full sharded suite, started alongside boot (needs scope only), in the
+  # callee's own per-ref group. Replaces nightly-ci's push trigger (R0b).
+  integ:
+    needs: scope
+    if: startsWith(github.ref, 'refs/heads/integ/')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/nightly-ci.yml
+
+  # The one required check. Never skippable (always()); every need's result is read explicitly, and
+  # scope's result is checked before its output (a failed scope leaves `code` empty).
+  rail-gate:
+    if: always()
+    needs: [scope, boot, full, integ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Rail gate
+        env:
+          SCOPE: ${{ needs.scope.result }}
+          CODE: ${{ needs.scope.outputs.code }}
+          BOOT: ${{ needs.boot.result }}
+          MODE: ${{ needs.boot.outputs.mode }}
+          FULL: ${{ needs.full.result }}
+          INTEG: ${{ needs.integ.result }}
+          REF: ${{ github.ref }}
+        run: |
+          echo "RAIL-GATE scope=$SCOPE code=$CODE boot=$BOOT mode=$MODE full=$FULL integ=$INTEG ref=$REF"
+          fail() { echo "::error::rail-gate: $1"; exit 1; }
+          [ "$SCOPE" = success ] || fail "scope $SCOPE"
+          case "$CODE" in
+            false) echo "RAIL-GATE pass (docs only)"; exit 0;;
+            true) ;;
+            *) fail "scope gave no code output ('$CODE')";;
+          esac
+          [ "$BOOT" = success ] || fail "boot $BOOT"
+          if [ "$MODE" = full ]; then
+            [ "$FULL" = success ] || fail "mode=full but full $FULL"
+          else
+            [ "$FULL" = skipped ] || fail "mode=$MODE but full $FULL"
+          fi
+          case "$REF" in
+            refs/heads/integ/*) [ "$INTEG" = success ] || fail "integ $INTEG";;
+            *) [ "$INTEG" = skipped ] || fail "integ ran off integ/** ($INTEG)";;
+          esac
+          echo "RAIL-GATE pass"
