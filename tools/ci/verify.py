@@ -169,11 +169,7 @@ def rail_inputs(base, sha, run, ship_text):
     ship = rr.parse_ship(ship_text)
     added = {}
     # --text: a .gitattributes `binary` / `-diff` line must not turn list growth into "-" (+0).
-    for rec in git_diff("--numstat", "-z", "--text", "--no-renames", base, sha).split("\0"):
-        if rec.count("\t") < 2:
-            continue
-        a, _, p = rec.split("\t", 2)
-        added[p] = int(a) if a.isdigit() else 1  # unreadable count: growth (fails closed)
+    added.update(rr.numstat_z(git_diff("--numstat", "-z", "--text", "--no-renames", base, sha)))
     head_features = sh("git", "show", f"{sha}:{rr.FEATURES}", check=False)
     base_features = sh("git", "show", f"{base}:{rr.FEATURES}", check=False)
     features_added = rr.table_growth(base_features, head_features)
@@ -202,11 +198,7 @@ def rail_inputs(base, sha, run, ship_text):
     messages = sh("git", "log", "--format=%B%x00", f"{base}..{sha}").split("\0")
     kept = names("--no-renames", "--diff-filter=d", base, sha)
     deleted = set(names("--no-renames", "--diff-filter=D", base, sha))
-    renames = {}
-    toks = [t for t in git_diff("--name-status", "-z", "-M", "--diff-filter=R", base, sha).split("\0") if t]
-    for i in range(0, len(toks) - 2, 3):  # -z: "R<score>", old, new
-        if toks[i].startswith("R"):
-            renames[toks[i + 1]] = toks[i + 2]
+    renames = rr.renames_z(git_diff("--name-status", "-z", "-M", "--diff-filter=R", base, sha))
     dels = {"deleted": deleted, "renames": renames, "base_gmap": base_gmap, "deletes": rr.ship_deletes(ship_text),
             "invoked": {p: rr.still_invoked(p, head_texts) for p in deleted},
             "invoked_path": {p: rr.still_invoked(p, head_texts, by_name=False) for p in renames},

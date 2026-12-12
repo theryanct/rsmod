@@ -51,7 +51,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/bundle_check.py" = ["tools/ci/bundle_check_test.py"]
 "tools/ci/verify_modes.py" = ["tools/ci/verify_modes_test.py"]
 "tools/ci/verify_logic.py" = ["tools/ci/verify_logic_test.py"]
-"tools/ci/verify.py" = ["tools/ci/verify_logic_test.py", "tools/ci/verify_modes_test.py"]
+# verify.py's rail-input parsers (numstat_z, renames_z) live in rail_rows and are pinned by rail_rows_test.
+"tools/ci/verify.py" = ["tools/ci/verify_logic_test.py", "tools/ci/verify_modes_test.py", "tools/ci/rail_rows_test.py"]
 "tools/ci/rail_rows.py" = ["tools/ci/rail_rows_test.py"]
 # Its PATTERNS / EXEMPT / DELEGATE decide ratchet-guard; rail_rows_test pins suppress, _max, EXEMPT, DELEGATE.
 "tools/ci/baseline_ratchet.py" = ["tools/ci/rail_rows_test.py"]

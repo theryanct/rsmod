@@ -192,31 +192,72 @@ def table_growth(base_text, head_text, tables=GUARDED_TABLES):
 RATCHET = "tools/ci/baseline_ratchet.py"
 
 
+EXEMPT_NAMES = ("EXEMPT", "DELEGATE")
+
+
 def _exemption_sets(text):
-    """{name: set} for baseline_ratchet's EXEMPT and DELEGATE (DELEGATE keys), parsed, never run."""
+    """({name: set}, other_writes) for baseline_ratchet's EXEMPT and DELEGATE (DELEGATE keys), parsed,
+    never run. other_writes counts every write besides one plain top-level `NAME = <literal>`:
+    `|=`, annotated or nested assignments, `.add()`/`.update()`-style calls, subscript stores. Any of
+    those can grow a list the literal does not show. None when unparsable or not a literal."""
     import ast
-    out = {"EXEMPT": set(), "DELEGATE": set()}
+    out, other, seen = {n: set() for n in EXEMPT_NAMES}, 0, set()
     try:
         tree = ast.parse(text or "")
-    except SyntaxError:
+        top = set()
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) in out:
+                name = node.targets[0].id
+                if name in seen:
+                    other += 1  # a second top-level assignment overrides the first
+                seen.add(name)
+                out[name] = set(ast.literal_eval(node.value))
+                top.add(id(node))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and id(node) not in top:
+                other += sum(1 for t in node.targets for n in ast.walk(t) if getattr(n, "id", None) in out)
+            elif isinstance(node, (ast.AugAssign, ast.AnnAssign)):
+                other += sum(1 for n in ast.walk(node.target) if getattr(n, "id", None) in out)
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
+                    and getattr(node.func.value, "id", None) in out:
+                other += 1
+            elif isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store) \
+                    and getattr(node.value, "id", None) in out:
+                other += 1
+    except Exception:  # noqa: BLE001  (syntax error, non-literal, unhashable: all fail closed)
         return None
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) in out:
-            try:
-                out[node.targets[0].id] = set(ast.literal_eval(node.value))
-            except ValueError:
-                return None
-    return out
+    return out, other
 
 
 def exemption_growth(base_text, head_text):
-    """Paths the head ADDS to baseline_ratchet's EXEMPT or DELEGATE. Both lists take a file out of
-    ratchet-guard, and rail_rows reads them from the head checkout, so a new entry is growth (judged
-    against the base, review #295 item 5). An unparsable head counts as growth."""
-    base, head = _exemption_sets(base_text) or {"EXEMPT": set(), "DELEGATE": set()}, _exemption_sets(head_text)
+    """Paths the head ADDS to baseline_ratchet's EXEMPT or DELEGATE, plus any new write to them other
+    than the plain literal (review #295 r2 item 3). Both lists take a file out of ratchet-guard, and
+    rail_rows reads them from the head checkout, so growth is judged against the base. An unparsable
+    head counts as growth."""
+    base = _exemption_sets(base_text) or ({n: set() for n in EXEMPT_NAMES}, 0)
+    head = _exemption_sets(head_text)
     if head is None:
         return 1
-    return sum(len(head[k] - base[k]) for k in head)
+    return sum(len(head[0][k] - base[0][k]) for k in head[0]) + max(0, head[1] - base[1])
+
+
+def numstat_z(text):
+    """`git diff --numstat -z --no-renames` -> {path: added lines}; an unreadable count ("-", binary)
+    is 1 (growth, fails closed). Records are "added<TAB>deleted<TAB>path<NUL>"; a path keeps tabs."""
+    out = {}
+    for rec in (text or "").split("\0"):
+        if rec.count("\t") < 2:
+            continue
+        a, _, p = rec.split("\t", 2)
+        out[p] = int(a) if a.isdigit() else 1
+    return out
+
+
+def renames_z(text):
+    """`git diff --name-status -z -M --diff-filter=R` -> {old: new}. Tokens come in triples
+    "R<score>", old, new (NUL-separated, raw paths)."""
+    toks = [t for t in (text or "").split("\0") if t]
+    return {toks[i + 1]: toks[i + 2] for i in range(0, len(toks) - 2, 3) if toks[i].startswith("R")}
 
 
 def ratchet_guard(added, ship, features_added=0, exempt_added=0):
