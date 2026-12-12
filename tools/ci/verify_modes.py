@@ -29,9 +29,11 @@ def pick_run(runs):
 
 
 def plan(branch, bundle, paths_nr, boot_ran, scope_said_docs):
-    """-> "normal" | "docs" | "mismatch"."""
+    """-> "normal" | "docs" | "mismatch" | "empty"."""
     if bundle or branch == "main" or branch.startswith("integ/"):
         return "normal"
+    if not paths_nr:  # worker head with nothing since the merge base: no record may vouch for it
+        return "empty"
     docs = is_docs_only(paths_nr)
     if docs and not boot_ran:
         return "docs"
@@ -51,10 +53,15 @@ def row_signals(row, signals, mode):
     return list(signals)
 
 
+def signal_hit(signal, text):
+    """One log line satisfies a signal ("a|b" = either); echo source lines don't count.
+    verify.Run.signals uses this too, so the fixtures test the matcher the rows really use."""
+    return any(x in text for x in signal.split("|")) and "echo" not in text
+
+
 def missing_signals(signals, texts):
-    """Signals (each may be "a|b") with no log text containing them (echo lines don't count)."""
-    return [s for s in signals
-            if not any(any(x in t for x in s.split("|")) and "echo" not in t for t in texts)]
+    """Signals with no log text satisfying them."""
+    return [s for s in signals if not any(signal_hit(s, t) for t in texts)]
 
 
 def docs_row(paths_nr, run_done, run_ok, scope_ok, scope_said_docs, gate_ok):
