@@ -598,7 +598,8 @@ internal object PirateNpcs : NpcReferences() {
             find("captain_tobias_2op"),
         )
     val wydin = find("wydin")
-    val gardener = find("falador_gardener")
+    // The quest's own angry Gardener (Attack only; Quest Helper killGardener).
+    val gardener = find("pirate_irate_gardener")
 }
 
 internal object PirateLocs : LocReferences() {
