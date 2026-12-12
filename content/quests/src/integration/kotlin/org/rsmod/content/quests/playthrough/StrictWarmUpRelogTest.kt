@@ -14,6 +14,8 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.varp.UnpackedVarpType
 import org.rsmod.game.type.varp.VarpSaveRules
@@ -104,6 +106,27 @@ class StrictWarmUpRelogTest {
         assertTrue("$DROP_VARP 3 -> 10" in e.message.orEmpty(), "expected the swapped bits in: ${e.message}")
     }
 
+    /** (a) A login may not raise the quest's own progress: the warm-up must not absorb it. */
+    @Test
+    fun GameTestState.`strict - a login that raises the quest state fails the warm-up`() {
+        LoginFixtureScript.mode = Mode.RAISE_QUEST
+        PlaythroughMode.strict = true
+        val e = assertThrows<PlaythroughFailure> { runPlaythrough(relogOnly()) }
+        assertEquals("RELOG_LOSS", strictFailureClass(e.message.orEmpty(), e), e.message)
+        assertTrue("strict warm-up after step 0" in e.message.orEmpty(), "expected the label in: ${e.message}")
+        assertTrue("quest state 0 -> 1" in e.message.orEmpty(), "expected the raised state in: ${e.message}")
+    }
+
+    /** (b) A collection log entry the setup held and the login lost is a loss, not a recount. */
+    @Test
+    fun GameTestState.`strict - a collection log entry lost across the warm-up fails it`() {
+        LoginFixtureScript.mode = Mode.DROP_LOG
+        PlaythroughMode.strict = true
+        val e = assertThrows<PlaythroughFailure> { runPlaythrough(relogOnly()) { player.collectionLog.obtained[LOG_OBJ] = 1 } }
+        assertEquals("RELOG_LOSS", strictFailureClass(e.message.orEmpty(), e), e.message)
+        assertTrue("collection log obj $LOG_OBJ 1 -> 0" in e.message.orEmpty(), "expected the lost entry in: ${e.message}")
+    }
+
     /** The collection log is recounted at login (a test-set 7 reads 0): not setup state to lose. */
     @Test
     fun GameTestState.`strict - a varp the login recounts is not setup state`() {
@@ -125,6 +148,8 @@ class StrictWarmUpRelogTest {
         CATCH_UP,
         DROP_BIT,
         SWAP_BIT,
+        RAISE_QUEST,
+        DROP_LOG,
     }
 
     class LoginFixtureScript @Inject constructor(private val varpTypes: VarpTypeList) : PluginScript() {
@@ -136,6 +161,8 @@ class StrictWarmUpRelogTest {
                     Mode.CATCH_UP -> set(player, CATCH_UP_VARP, get(player, CATCH_UP_VARP) or 4)
                     Mode.DROP_BIT -> set(player, DROP_VARP, get(player, DROP_VARP) and 1.inv())
                     // Clears bit 0, sets bit 3 (and keeps bit 1): 3 -> 10 rises numerically.
+                    Mode.RAISE_QUEST -> if (player.questState(COOKS_ASSISTANT) == 0) player.setQuestState(COOKS_ASSISTANT, 1)
+                    Mode.DROP_LOG -> player.collectionLog.obtained.clear()
                     Mode.SWAP_BIT -> set(player, DROP_VARP, (get(player, DROP_VARP) and 1.inv()) or 8)
                 }
             }
@@ -162,5 +189,6 @@ class StrictWarmUpRelogTest {
         const val CATCH_UP_VARP = "hallowed_tools"
         const val DROP_VARP = "hunting_trail_basevar11"
         const val COUNTER_VARP = "collection_count"
+        const val LOG_OBJ = 4151
     }
 }

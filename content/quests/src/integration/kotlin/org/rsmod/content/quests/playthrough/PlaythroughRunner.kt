@@ -185,7 +185,12 @@ private val DERIVED_VARPS = setOf("qp", "qp_total")
  * Varps the login recounts from the player's own state (the collection log), so the strict warm-up
  * ([warmUpRelog]) does not treat them as setup state. Add a varp here only with evidence.
  */
-private fun isCounterVarp(name: String): Boolean = name.startsWith("collection_count")
+private fun isCounterVarp(name: String): Boolean = name in COLLECTION_COUNT_VARPS
+
+/** The 13 varps CollectionLogScript.syncCounts writes (collection_count_unsynced is not one). */
+private val COLLECTION_COUNT_VARPS =
+    setOf("collection_count", "collection_count_highscores", "collection_count_max") +
+        listOf("bosses", "raids", "clues", "minigames", "other").flatMap { listOf("collection_count_$it", "collection_count_${it}_max") }
 
 
 private val HELD_BUTTON_OPS =
@@ -484,12 +489,12 @@ class PlaythroughRunner(
         // A logged-in player always has one (account load); npc death drops are owned by it.
         if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
         tick()
-        if (strict) {
-            strictStart()
-            warmUpRelog()
-        }
+        if (strict) strictStart()
         log("start", "state ${state()}")
+        // Strict warm-up (L01): after the leading setup steps, before the first other step.
+        val warmUpAt = if (strict) playthrough.steps.indexOfFirst { !isSetupStep(it) }.let { if (it < 0) playthrough.steps.size else it } else -1
         for ((index, step) in playthrough.steps.withIndex()) {
+            if (index == warmUpAt) warmUpRelog(index)
             stepIndex = index + 1
             currentStep = step
             val before = state()
@@ -761,15 +766,19 @@ class PlaythroughRunner(
      * whose bits were cleared and value fell, an item, a stat's base level or XP, a string varp)
      * still fails as "lost on relog". Every later relog is diffed exactly as before.
      */
-    private fun warmUpRelog() {
+    private fun warmUpRelog(after: Int) {
         if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        val label = "strict warm-up after step $after"
         closeIdleModal()
         if (!isIdle() || player.ui.modals.isNotEmpty()) {
-            log("strict warm-up", "skipped (player busy)")
+            log(label, "skipped (player busy)")
             return
         }
         val at = player.coords
         val setup = snapshot(player)
+        val stateBefore = state()
+        val splitBefore = qhSplitVars.map { it.second() }
+        val logBefore = HashMap(player.collectionLog.obtained)
         var last = setup
         var relogs = 0
         while (relogs < WARM_UP_RELOGS) {
@@ -781,18 +790,42 @@ class PlaythroughRunner(
             val changed = loginChanges(last, now)
             last = now
             if (changed.isEmpty()) break
-            log("strict warm-up", "relog $relogs: login changed ${changed.joinToString("; ")}")
+            log(label, "relog $relogs: login changed ${changed.joinToString("; ")}")
         }
-        val lost = setupLost(setup, last)
-        if (lost.isNotEmpty()) fail("lost on relog (strict warm-up, setup state): ${lost.joinToString("; ")}")
+        val lost = ArrayList(setupLost(setup, last))
+        for ((id, count) in logBefore) {
+            val now = player.collectionLog.obtained[id] ?: 0
+            if (now < count) lost += "collection log obj $id $count -> $now"
+        }
+        // A login may not raise the quest's own progress: that would be absorbed as setup.
+        if (state() != stateBefore) lost += "quest state $stateBefore -> ${state()}"
+        for ((i, split) in qhSplitVars.withIndex()) {
+            val now = split.second()
+            if (now != splitBefore[i]) lost += "quest var ${split.first} ${splitBefore[i]} -> $now"
+        }
+        if (lost.isNotEmpty()) fail("lost on relog ($label, setup state): ${lost.joinToString("; ")}")
         if (player.coords != at) {
             // Teleport-allowed in strict mode too: undoes a login relocation before step 1.
             prepareZone(at)
             with(scope) { player.teleport(at) }
             tick()
         }
-        log("strict warm-up", "$relogs relog(s); login catch-up absorbed before step 1")
+        log(label, "$relogs relog(s); login catch-up absorbed")
     }
+
+    /**
+     * The steps that only build the quest's starting state (closed list, 12-12): the warm-up runs
+     * after this leading prefix. ForceState, Server, StandAt, held ops, TimedRun and Snapshot end it
+     * (a Snapshot before the warm-up would put catch-up XP inside the reward diff).
+     */
+    private fun isSetupStep(step: PlaythroughStep): Boolean =
+        step is PlaythroughStep.CompleteOtherQuest || step is PlaythroughStep.SetOtherQuestState ||
+            step is PlaythroughStep.SetQuestPoints || step is PlaythroughStep.SetLevel ||
+            step is PlaythroughStep.Give || step is PlaythroughStep.GrantIfMissing ||
+            step is PlaythroughStep.SetVarp || step is PlaythroughStep.SetVarbit ||
+            step is PlaythroughStep.QuestGates || step is PlaythroughStep.PinRandom ||
+            step === PlaythroughStep.ClearPins || step is PlaythroughStep.PreloadZone ||
+            step is PlaythroughStep.WorldNpc || step is PlaythroughStep.PlaceLoc
 
     /** What a login changed between two snapshots (perm varps, perm invs, stats, string varps). */
     private fun loginChanges(before: Snapshot, after: Snapshot): List<String> {
