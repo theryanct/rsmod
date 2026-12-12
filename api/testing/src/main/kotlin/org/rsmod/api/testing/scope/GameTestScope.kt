@@ -1154,6 +1154,13 @@ constructor(
          */
         public var isolatePins: Boolean = false
 
+        /**
+         * While true (under [isolatePins]) no roll takes a queued value: every roller reads the seeded
+         * streams. The strict warm-up relog holds the queue so a login script's roll cannot eat a pin
+         * set by an earlier setup step.
+         */
+        public var pinsHeld: Boolean = false
+
         /** Rolls a world ticker made while values were queued (they got the seeded random). */
         public var divertedRolls: Int = 0
 
@@ -1181,7 +1188,7 @@ constructor(
                 if (sequence.hasNext) divertedRolls++
                 return Source.TICKER
             }
-            if (!sequence.hasNext) return Source.DEFAULT
+            if (!sequence.hasNext || pinsHeld) return Source.DEFAULT
             val value = sequence.next
             check(value in min..maxInclusive) {
                 "pinned random value $value is outside the roll's range $min..$maxInclusive " +

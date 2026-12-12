@@ -797,16 +797,23 @@ class PlaythroughRunner(
         val logBefore = HashMap(player.collectionLog.obtained)
         var last = setup
         var relogs = 0
-        while (relogs < WARM_UP_RELOGS) {
-            val loaded = scope.relog()
-            if (scope.player !== loaded) fail("the scope still points at the logged-out player")
-            tick()
-            relogs++
-            val now = snapshot(player)
-            val changed = loginChanges(last, now)
-            last = now
-            if (changed.isEmpty()) break
-            log(label, "relog $relogs: login changed ${changed.joinToString("; ")}")
+        // A pin set by an earlier setup step (pinRandom is in the prefix) is for a later roll: the
+        // login scripts' rolls during the relog must not eat it.
+        scope.random.pinsHeld = true
+        try {
+            while (relogs < WARM_UP_RELOGS) {
+                val loaded = scope.relog()
+                if (scope.player !== loaded) fail("the scope still points at the logged-out player")
+                tick()
+                relogs++
+                val now = snapshot(player)
+                val changed = loginChanges(last, now)
+                last = now
+                if (changed.isEmpty()) break
+                log(label, "relog $relogs: login changed ${changed.joinToString("; ")}")
+            }
+        } finally {
+            scope.random.pinsHeld = false
         }
         val lost = ArrayList(setupLost(setup, last))
         for ((id, count) in logBefore) {
