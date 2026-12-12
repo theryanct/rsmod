@@ -79,12 +79,13 @@ ASSERT_RX = re.compile(r"\d+ tests? completed, \d+ failed|There were failing tes
 
 
 def classify(step_name, log):
-    """setup / compile / assert / other for one failing step (a setup step's own name wins)."""
+    """compile / setup / assert / other for one failing step. Compile first: the setup action runs
+    `gradlew install`, the first compile of api/ and engine/, so a Kotlin break there is compile."""
     name = (step_name or "").lower()
-    if any(h in name for h in SETUP_HINTS):
-        return "setup"
     if COMPILE_RX.search(log or ""):
         return "compile"
+    if any(h in name for h in SETUP_HINTS):
+        return "setup"
     if ASSERT_RX.search(log or ""):
         return "assert"
     return "other"
@@ -208,7 +209,8 @@ def runs_on_day(workflow, day):
     """Every run created on one UTC day. The list API returns at most 1000 per query, so the query is
     per day, and a day it truncates fails the run (a count that silently drops runs is never reported)."""
     docs = gh_json(f"repos/{REPO}/actions/workflows/{workflow}/runs?per_page=100&created={day}")
-    runs = [r for d in docs for r in d.get("workflow_runs", [])]
+    # Dedupe by id: today's pages can shift while runs are being created.
+    runs = list({r["id"]: r for d in docs for r in d.get("workflow_runs", [])}.values())
     total = max((d.get("total_count", 0) for d in docs), default=0)
     check_complete(len(runs), total, f"{workflow} {day}")
     return runs
@@ -255,8 +257,10 @@ def collect(now):
                 log = gh_text(f"repos/{REPO}/actions/jobs/{job['id']}/logs")
                 if log is not None:
                     row["class"] = classify(step.get("name"), log[-200_000:])
-            elif job is not None and step is None:
-                row["class"] = "other"  # failed job with no failing step (timed out)
+            elif step is None:
+                row["class"] = "other"  # timed out, or no failed job at all
+                if job is None:
+                    row["job"] = "(no failed job)"
         rows.append(row)
     out["failures"] = rows
     out["cancelled"] = cancelled

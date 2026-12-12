@@ -139,6 +139,8 @@ def case_classify_setup_and_task_failed():
     """r1 #5: a setup step whose log shows a failed Gradle task is setup; a non-test task failure is
     not an assertion."""
     return (m.classify("Set up RS Mod (game cache)", "> Task :tools:packCache FAILED") == "setup"
+            # r2 #1 must-fail: setup runs gradlew install (first api/engine compile); a Kotlin break is compile
+            and m.classify("Set up RS Mod (game cache)", "e: file:///x/Foo.kt:3:1 Unresolved reference") == "compile"
             and m.classify("Build server install", "> Task :server:app:installDist FAILED") == "other"
             and m.classify("Run focused tests", "FooTest > bar() FAILED\r") == "assert"
             # Actions log lines carry a timestamp ending in Z: "...Z > Task :x FAILED" is not a test.
