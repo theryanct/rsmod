@@ -3,8 +3,9 @@
 
 For an integ/** head, every constituent branch merged into the bundle must itself have passed the
 gate. Walks `git log --first-parent base..sha` with base = merge-base(origin/main, sha):
-  (a) a first-parent commit that is not a merge fails (a squashed or cherry-picked constituent, or a
-      direct fixup on the bundle, would otherwise be invisible);
+  (a) a first-parent commit that is not a two-parent merge fails: a non-merge (a squashed or
+      cherry-picked constituent, or a direct fixup on the bundle) would otherwise be invisible, and
+      an octopus merge would hide every parent after the second from (c);
   (b) a merge whose second parent is already in origin/main is skipped (merging main in is not a
       constituent);
   (c) every other merge's second parent needs a check record on that exact sha: all checks rows
@@ -16,7 +17,7 @@ import subprocess
 
 
 def git(repo, *args, check=True):
-    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if check and r.returncode != 0:
         raise RuntimeError(f"git {' '.join(args[:3])}: {r.stderr.strip()[:200]}")
     return r
@@ -49,9 +50,10 @@ def check(repo, sha, load, main_ref="origin/main"):
     for row in filter(None, commits):
         c, *parents = row.split()
         subject = git(repo, "log", "-1", "--format=%s", c).stdout.strip()
-        if len(parents) < 2:
-            problems.append(f"non-merge {c[:9]} on the bundle line")
-            lines.append(f"FAIL {c[:9]} not a merge: {subject[:80]}")
+        if len(parents) != 2:
+            kind = "not a merge" if len(parents) < 2 else f"octopus merge ({len(parents)} parents)"
+            problems.append(f"{kind} {c[:9]} on the bundle line")
+            lines.append(f"FAIL {c[:9]} {kind}: {subject[:80]}")
             continue
         second = parents[1]
         if git(repo, "merge-base", "--is-ancestor", second, main_ref, check=False).returncode == 0:

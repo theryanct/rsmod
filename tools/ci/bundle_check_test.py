@@ -92,6 +92,20 @@ def case_one_bad_of_two(repo):
     return {a: GOOD}
 
 
+def case_octopus(repo):
+    g(repo, "checkout", "-q", "-b", "feat/a", "main"); a = commit(repo, "fa")
+    g(repo, "checkout", "-q", "-b", "feat/b", "main"); commit(repo, "fb")
+    g(repo, "checkout", "-q", "integ/b1")
+    g(repo, "merge", "-q", "--no-ff", "-m", "Octopus", "feat/a", "feat/b")
+    return {a: GOOD}  # feat/b has no record; only parents[1] would have been checked
+
+
+def case_rename_subject(repo):
+    s = feature(repo, "feat/a")
+    g(repo, "commit", "-q", "--amend", "-m", "Merge feat/a \u2190 \u0081 bytes")
+    return {s: GOOD}
+
+
 def case_empty(repo):
     return {}
 
@@ -104,6 +118,8 @@ CASES = [  # (name, builder, expected ok)
     ("fail (c): constituent with a FAIL row", case_failed_row, False),
     ("fail (c): constituent record without run id", case_no_run, False),
     ("fail (c): second constituent has no record", case_one_bad_of_two, False),
+    ("fail (a): octopus merge hides a constituent", case_octopus, False),
+    ("pass: non-ASCII merge subject decodes", case_rename_subject, True),
     ("fail: bundle with no constituents", case_empty, False),
 ]
 

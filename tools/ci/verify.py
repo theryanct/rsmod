@@ -189,7 +189,7 @@ def main(argv):
         print(f"verify.py: check out {sha[:9]} cleanly first (the mode is recomputed from the working tree)")
         return 2
     base = sh("git", "merge-base", "origin/main", sha).strip()
-    paths = sorted(p for p in sh("git", "diff", "--name-only", base, sha).splitlines() if p)
+    paths = sorted(p for p in sh("git", "diff", "--name-only", "--no-renames", base, sha).splitlines() if p)
     fmap = tomllib.load(open(os.path.join(HERE, "features.toml"), "rb"))["feature"]
     rows = {n: dict(f) for n, f in fmap.items() if any(fnmatch.fnmatch(p, g) for p in paths for g in f["paths"])}
     # Same selection Batch boot runs (one map): narrowed QuestList/spawn changes, closure and name-hit
@@ -213,9 +213,11 @@ def main(argv):
     if branch.startswith("integ/"):
         mode, suite = "bundle", INTEG_JOB
         rows["bundle"] = {"check": "bundle"}
-    elif branch == "main":  # merged already: no suite runs on main (boot only)
+    elif branch == "main":  # merged already: no suite runs on main; rail-gate there is boot == success
         mode, suite = "main", None
         rows.pop("integration", None)
+        for n in ("static-gates", "boot"):  # base == sha on main, so the diff touches nothing
+            rows.setdefault(n, dict(fmap[n]))
     else:
         mode, suite = ci_mode or local_mode, FULL_JOB
         rows["test-mode"] = {"check": "test-mode"}
