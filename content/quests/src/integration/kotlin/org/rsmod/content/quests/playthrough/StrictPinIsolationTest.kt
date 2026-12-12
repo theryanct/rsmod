@@ -34,6 +34,7 @@ class StrictPinIsolationTest {
     @AfterEach
     fun reset() {
         TickerScript.rolls.clear()
+        TickerScript.sawTick = false
         PlaythroughMode.reset()
     }
 
@@ -43,10 +44,11 @@ class StrictPinIsolationTest {
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                 pinRandom(13)
-                server("let the ticker roll while 13 is pinned") { TickerScript.rolls.clear() }
+                server("let the ticker roll while 13 is pinned") { TickerScript.rolls.clear(); TickerScript.sawTick = false }
                 // Ticks pass between steps: the ticker rolls of(3) on each of them.
                 server("the step's own roll gets the pin") { _ ->
                     check(TickerScript.rolls.all { it in 0..2 }) { "the ticker rolled ${TickerScript.rolls}" }
+                    check(TickerScript.sawTick) { "the ticker never rolled while 13 was pinned: nothing tested" }
                     val rolled = TickerScript.random.of(100)
                     check(rolled == 13) { "the step's roll got $rolled, not the pinned 13 (a ticker took it)" }
                 }
