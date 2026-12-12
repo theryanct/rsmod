@@ -138,7 +138,7 @@ constructor(
     private class Snapshot(
         /** Pairs of (packed LocEntity, packed CoordGrid). */
         val locs: IntArray,
-        /** Pairs of (npc type id, packed CoordGrid). */
+        /** Pairs of (npc type id, packed spawn CoordGrid). */
         val npcs: IntArray,
         /** (interface id, isOverlay) open for the player(s). */
         val open: List<Pair<Int, Boolean>>,
@@ -166,7 +166,9 @@ constructor(
         for (npc in npcList) {
             if (n + 2 > npcs.size) break
             npcs[n++] = npc.type.id
-            npcs[n++] = npc.coords.packed
+            // Spawn coords, not current ones: a wandering npc never moves its row to another map
+            // square between dumps (C1 keys rows on the square).
+            npcs[n++] = npc.spawnCoords.packed
         }
         val players = if (player != null) listOf(player) else playerList.toList()
         val open =
