@@ -54,7 +54,7 @@ class SlugMenacePlaythroughTest {
                 expectState(SlugMenace.DOOR_SCANNED)
                 expectCarrying("slug2_transcript")
                 // QH 4 pickUpDeadSlug: the dead sea slug by the doors; Savant calls on the Commorb.
-                pickUp("slug2_seaslug_young", near = SLUG, placeIfMissing = false)
+                pickUp("slug2_seaslug_young", near = SLUG) // placed on its objs.toml tile (toml obj spawns are not loaded in tests)
                 expectVarbit("slug2_haveslug", 1)
                 // Quick guide 5: Jorral at the outpost translates; Savant names Mother Mallum.
                 talk("makinghistory_jorral", at = JORRAL)
