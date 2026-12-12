@@ -4,6 +4,7 @@ I/O (git, gh, artifact downloads, the record write); tools/ci/verify_logic_test.
 decision with must-fail and must-pass cases in Batch boot. Messages are verify.py's own.
 """
 
+RAIL_ROWS = ("ratchet-guard", "ci-rail", "diff-requires")  # tools/ci/rail_rows.py; enforced on workers
 FULL_JOB = "full / "
 INTEG_JOB = "integ / "
 BB = "batch-boot.yml"
@@ -26,6 +27,8 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
         return "main", None, rows
     mode = ci_mode or local_mode
     rows["test-mode"] = {"check": "test-mode"}
+    for k in RAIL_ROWS:  # bundles: each constituent's own record carries them (bundle row)
+        rows[k] = {"check": k}
     if mode != "full":  # the suite did not run, so its signals are not claimed
         rows.pop("integration", None)
     if route == "mismatch":  # CI skipped the work but the diff has code: fail loudly
@@ -46,7 +49,7 @@ def run_gate(run_id, status, sha):
 
 def dispatch(name, check, mode):
     """Which rule decides a row. "none" = no rule: the row fails (never passes by default)."""
-    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle"):
+    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle") + RAIL_ROWS:
         return check
     if name == "integration":
         return "suite" if mode in ("full", "bundle") else "none"
