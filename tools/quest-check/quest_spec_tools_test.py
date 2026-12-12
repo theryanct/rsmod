@@ -656,6 +656,39 @@ class HookNpcHandlers(unittest.TestCase):
 
 
 
+class FindIndex(unittest.TestCase):
+    """npc_handlers' one-grep index (S1 --changed, 2026-12-12): the same files per npc as the old
+    per-npc `git grep -l -F 'find("<npc>"'`, on a temp repo with near-miss names."""
+
+    def test_index_equals_per_npc_grep(self):
+        import subprocess
+        d = tempfile.mkdtemp(prefix="findidx-")
+        try:
+            files = {
+                "content/a/src/main/kotlin/A.kt": 'val bob = find("bob")\nval x = find("bobby", 1)\n',
+                "content/b/src/main/kotlin/refs/B.kt": 'val b: NpcType = find("bob", 123)\nfind("al")\n',
+                "content/c/src/main/kotlin/C.kt": 'listOf(find("al"), find("bob_2"))\n',
+                "content/c/src/main/kotlin/D.java": 'find("bob")\n',
+                "api/x/E.kt": 'find("bob")\n',
+            }
+            for p, body in files.items():
+                os.makedirs(os.path.dirname(os.path.join(d, p)), exist_ok=True)
+                with open(os.path.join(d, p), "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(body)
+            for cmd in (["init", "-q"], ["add", "-A"]):
+                subprocess.run(["git", "-C", d] + cmd, check=True, capture_output=True)
+            SL._FIND_INDEX.pop(d, None)
+            idx = SL.find_index(d)
+            for npc in ("bob", "bobby", "al", "bob_2", "nobody"):
+                old = subprocess.run(["git", "-C", d, "grep", "-l", "-F", f'find("{npc}"', "--", "content/**/*.kt"],
+                                     capture_output=True, text=True).stdout.split()
+                self.assertEqual(sorted(old), sorted(idx.get(npc, ())), npc)
+            self.assertEqual({"content/a/src/main/kotlin/A.kt", "content/b/src/main/kotlin/refs/B.kt"}, idx["bob"])
+        finally:
+            SL._FIND_INDEX.pop(d, None)
+            shutil.rmtree(d, ignore_errors=True)
+
+
 class SpecPlayerReport(unittest.TestCase):
     """tools/ci/specplayer_report.py (nightly, report-only) + quest_verdict.py rows."""
 
@@ -727,4 +760,7 @@ class UnlockProbes(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
 if __name__ == "__main__":
-    unittest.main(verbosity=1)
+    res = unittest.main(verbosity=1, exit=False).result
+    # The Batch boot signal for the rail's gate -> fixture row (stdout; unittest writes to stderr).
+    print(f"SPEC-TOOLS-FIXTURES cases={res.testsRun} failed={len(res.failures) + len(res.errors)}")
+    sys.exit(0 if res.wasSuccessful() else 1)

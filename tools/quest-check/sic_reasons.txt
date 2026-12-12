@@ -1,0 +1,82 @@
+# {{sic|reason}} reasons from the Wiki quest transcripts (sic_residue.py --refresh)
+"Thieving" should be capitalised.
+2 commas
+2 spaces
+A rusty sword is shown instead of a rusty scimitar.
+Always uses he regardless of pronouns
+Double space present in game
+Ellipsis character
+Empty space for they/them
+Extra spaces
+Fearsome instead of fiercesome?
+Gatekeeper
+Greldo, not Greebo
+Havea to havea
+Incorrectly uses american spelling, only marking this first instance with sic but happens elsewhere in the quest
+Meant to be an option not a heading?
+Might be a transcription error
+Missing "to"
+Missing full stop
+Missing period
+NPC name is Solus, rather than Solus Dellagar
+No full stop
+No full stop.
+No period
+No period at the end
+No period.
+No question mark
+No space
+Said twice
+Saradomin
+Should be "ships"
+Should be 'that' not 'the'
+Should say ''a better'' agility potion
+Shouldn't exist
+Spelled Nobody?
+Spelled apothecaries
+Spelled occasionally
+Spelled particularly
+Supposed to be a semicolon
+Supposed to be centre
+Supposed to be loom
+Supposed to be smouldering
+Supposed to be spelled Filliman's
+Supposed to be stick's
+The Karamja gloves 2 do not have a teleport option.
+The v should be lowercase
+The wrought iron key is not for the main gate.
+There is no gate.
+Uncapitalized
+Unnecessary space
+What is a mo?
+always calls you son
+comma instead of period
+doesnt change based on selected pronouns
+double the
+extra comma in name
+extra space
+extra space?
+incorrectly capitalised
+missing apostrophe
+missing comma
+missing punctuation
+no comma
+no ellipsis
+no full stop
+no fullstop
+no period
+not capitalised
+option says "Okay"
+should be who, not that
+supposed to be "Fremennik, you"
+supposed to be "the room"
+supposed to be Zaff's
+supposed to be in, not on
+suspiscious
+trailing space
+two spaces
+unnecessary apostrophe
+unnecessary space
+way more than five at this point
+wrong character!!!
+wrong form of its

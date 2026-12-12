@@ -3,7 +3,8 @@
 
     python3 tools/ci/verify.py [sha] [--ship <review file>]   (default HEAD; base origin/main)
 
-Worker heads also get the rail rows (tools/ci/rail_rows.py): ratchet-guard, ci-rail, diff-requires.
+Worker heads also get the rail rows (tools/ci/rail_rows.py): ratchet-guard, ci-rail, diff-requires,
+scenario-test (v8 V3: a new non-quest content file or module brings an integration test that ran).
 They read the review's SHIP file given with --ship (write the review first, then verify, then record
 it); without --ship they decide as if the SHIP file named nothing. Its sha256 goes in the record.
 
@@ -198,13 +199,15 @@ def rail_inputs(base, sha, run, ship_text):
     messages = sh("git", "log", "--format=%B%x00", f"{base}..{sha}").split("\0")
     kept = names("--no-renames", "--diff-filter=d", base, sha)
     deleted = set(names("--no-renames", "--diff-filter=D", base, sha))
+    added_paths = names("--no-renames", "--diff-filter=A", base, sha)  # a rename into src/main is an add
     renames = rr.renames_z(git_diff("--name-status", "-z", "-M", "--diff-filter=R", base, sha))
     dels = {"deleted": deleted, "renames": renames, "base_gmap": base_gmap, "deletes": rr.ship_deletes(ship_text),
             "invoked": {p: rr.still_invoked(p, head_texts) for p in deleted},
             "invoked_path": {p: rr.still_invoked(p, head_texts, by_name=False) for p in renames},
             "head_gates": head_gates}
     return dict(ship=ship, added=added, features_added=features_added, exempt_added=exempt_added, gates=gates, unhandled=unhandled,
-                gmap=gmap, fixtures=fixtures, found=found, messages=messages, kept=kept, dels=dels)
+                gmap=gmap, fixtures=fixtures, found=found, messages=messages, kept=kept, dels=dels,
+                added_paths=added_paths)
 
 
 def git_diff(*args):
@@ -218,14 +221,18 @@ def names(*args):
     return [p for p in git_diff("--name-only", "-z", *args).split("\0") if p]
 
 
-def xml_counts(d):
+PKG_LINE = re.compile(r"^\s*package\s+([\w.]+)", re.M)
+
+
+def xml_counts(d, qualified=False):
+    """{class: (tests, failures+errors)}; qualified=True keys on the full name (scenario-test)."""
     counts = {}
     for p in glob.glob(os.path.join(d, "**", "TEST-*.xml"), recursive=True):
         try:
             s = ET.parse(p).getroot()
         except ET.ParseError:
             continue
-        cls = s.get("name", "").split(".")[-1]
+        cls = s.get("name", "") if qualified else s.get("name", "").split(".")[-1]
         t, f = counts.get(cls, (0, 0))
         counts[cls] = (t + int(s.get("tests", 0)), f + int(s.get("failures", 0)) + int(s.get("errors", 0)))
     return counts
@@ -336,6 +343,31 @@ def main(argv):
                     lines += [f"gate set (base | head): {len(rail['gates'])} files", f"unhandled: {rail['unhandled']}",
                               f"fixture signals in boot: {rail['found']}"]
                     lines += [f"touched gate: {p}" for p in paths_nr if p in rail["gates"]]
+                elif kind == "scenario-test":
+                    pkgs = {}
+                    for t in rail["kept"]:
+                        if "/src/integration/kotlin/" in t and t.endswith(".kt"):
+                            pm = PKG_LINE.search(sh("git", "show", f"{sha}:{t}", check=False) or "")
+                            if pm:
+                                pkgs[t] = pm.group(1)
+                    ok, detail, classes = rr.scenario_test(rail["added_paths"], rail["kept"], rail["ship"], pkgs)
+                    lines += [f"added non-quest content: {p}" for p in rail["added_paths"] if rr.scenario_module(p)]
+                    if ok and classes:  # the scenario classes must have run in this run's JUnit XML
+                        src, arg = vl.junit_source(mode, sha, run.id, run.info["conclusion"])
+                        d = an = None
+                        if src == "fail":
+                            ok, detail = False, arg
+                        elif src == "suite":
+                            full_cache = full_cache or full_suite(run, sha, fmap["integration"]["signals"], tmp, suite)
+                            d, an = full_cache[3:]
+                        else:
+                            d, an = run.xml([arg], tmp)
+                        if src != "fail":
+                            if not d:
+                                ok, detail = False, f"no JUnit XML on run {run.id} for the scenario classes"
+                            else:
+                                ok, jl, detail = rr.scenario_junit(classes, xml_counts(d, qualified=True))
+                                lines += [f"artifact {an}"] + jl
                 else:
                     ok, detail = rr.diff_requires(rail["messages"], rail["kept"], rail["ship"])
                     lines += [f"ledger ids: {sorted({m for x in rail['messages'] for m in rr.ESC_RX.findall(x)})}"]

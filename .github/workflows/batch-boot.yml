@@ -127,6 +127,23 @@ jobs:
         run: |
           if [ -f tools/quest-check/quest_check.py ]; then python3 tools/quest-check/quest_check.py; else echo "::error::quest check: tool missing (restore it or remove this gate)"; exit 1; fi
 
+      # G1: quest_check must-fail/must-pass fixtures (rules 4-7, shared QuestDef discovery, quest_dod
+      # names), plus sic_residue and ground_spawn_quest_items cases. Seconds, no cache.
+      - name: Quest check fixtures (G1)
+        run: |
+          python3 -I tools/quest-check/quest_check_test.py
+
+      # Wiki {{sic}} residue in quest dialogue (committed reasons snapshot; any hit fails).
+      - name: Sic residue check
+        run: |
+          python3 -I tools/quest-check/sic_residue.py
+
+      # World ground spawns that duplicate a quest's own source (needs .data cache + symbols from
+      # the RS Mod setup above; a missing cache fails).
+      - name: Ground spawn quest items check
+        run: |
+          python3 -I tools/quest-check/ground_spawn_quest_items.py
+
       # BOSS SPECS (static, seconds): every spec matches schema.toml (unknown keys/enums fail) and its
       # [wiki] keys match the committed Wiki infobox snapshot (drift fails). Live-Wiki drift is
       # report-only in the nightly. Skipped until present.
@@ -312,8 +329,33 @@ jobs:
       - name: Deploy check fixtures
         run: python3 -I tools/ci/deploy_check_test.py
 
+      # tools/ci/stage_invisible.py (the stage-visibility gate in the full suite): note expiry, write guard.
+      - name: Stage visibility fixtures
+        run: python3 -I tools/ci/stage_invisible_test.py
+
+      # Note expiry per PR (no test XML needed): a quest edit or a moved cited spawn expires its note here.
+      - name: Stage visibility notes
+        run: python3 -I tools/ci/stage_invisible.py --notes-only
+
       - name: Op coverage fixtures (C1)
         run: python3 -I tools/quest-check/op_coverage_test.py
+
+      # S1 local check (tools/rail/check.sh -> tools/ci/local_check.py): must-fail + must-pass fixtures,
+      # including the anti-drift parse of this job's own steps.
+      - name: Local check fixtures
+        run: python3 -I tools/ci/local_check_test.py
+
+      # The same local check, end to end on this checkout with the real game cache: every static step
+      # above must pass through it exactly as here (a must-pass run on real data).
+      - name: Local check (must-pass, real cache)
+        run: bash tools/rail/check.sh
+
+      # M1 metrics: fixtures for the 8 GB cache limit, the CI metrics and the laptop metrics (no network).
+      - name: Metrics fixtures (M1)
+        run: |
+          python3 -I tools/ci/cache_prune.py --self-test
+          python3 -I tools/ci/metrics_ci_test.py
+          python3 -I tools/rail/metrics_local_test.py
 
       - name: Headless boot test
         env:
