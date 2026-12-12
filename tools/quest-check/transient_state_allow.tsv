@@ -43,7 +43,6 @@ quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloDungeons.kt	fi
 quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloVillage.kt	crystalAlways	skilling	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/sleepinggiants/SleepingGiants.kt	hudOpen	skilling	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/slugmenace/SlugMenace.kt	princes	ui	PENDING owner review
-quests/src/main/kotlin/org/rsmod/content/quests/slugmenace/SlugMenace.kt	slugReported	ui	PENDING owner review: likely progress-gating (Savant call keyed by the Player object)
 quests/src/main/kotlin/org/rsmod/content/quests/swansong/SwanColony.kt	fishingTrolls	skilling	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/swansong/SwanSong.kt	ambushes	skilling	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/swansong/SwanSong.kt	queens	skilling	PENDING owner review
