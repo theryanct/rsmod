@@ -74,6 +74,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 # G1: the quest static checks and their shared QuestDef discovery share one fixture file.
 "tools/quest-check/quest_check.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/transcript_diff.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/quest-check/handin_use_on.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/quest-check/inline_rewards.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/questdefs.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/ci/quest_dod.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/sic_residue.py" = ["tools/quest-check/quest_check_test.py"]

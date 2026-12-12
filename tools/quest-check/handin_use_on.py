@@ -52,6 +52,25 @@ TOOLS = os.path.join(ROOT, "tools", "quest-check")
 
 REF = r"[A-Za-z][A-Za-z0-9_]*\.[a-z_][A-Za-z0-9_]*"
 QUESTDEF = re.compile(r"val\s+([A-Z][A-Z0-9_]*)\s*(?::\s*QuestDef\s*)?=\s*QuestDef\(")
+SPECS = os.path.join(ROOT, "content", "quests", "specs")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import questdefs  # noqa: E402  (the shared QuestDef discovery: plain, typed and QuestSpecs-loaded)
+
+
+def quest_names(text):
+    """{QuestDef const: display name} in source order, from questdefs (which also reads the
+    QuestSpecs.load form the old regex missed). A file questdefs cannot read keeps the old regex
+    reading (the call's name= argument, else the const) so nothing it used to name changes."""
+    try:
+        defs, _ = questdefs.quest_defs(text, SPECS)
+        return {d["const"]: d["name"] for d in defs}
+    except (ValueError, OSError):
+        out = {}
+        for m in QUESTDEF.finditer(text):
+            args, _, _ = call_at(text, m.end() - 1)
+            kv = {a.split("=", 1)[0].strip(): a.split("=", 1)[1].strip() for a in args if "=" in a}
+            out[m.group(1)] = kv.get("name", m.group(1)).strip('"')
+        return out
 REFOBJ = re.compile(r"object\s+([A-Za-z0-9_]+)\s*:\s*(Npc|Obj)References\(\)\s*\{")
 FUN = re.compile(r"\bfun\s+(?:[A-Za-z0-9_.<>]+\.)?([a-zA-Z_][A-Za-z0-9_]*)\s*\(")
 TALK_LABEL = re.compile(r'"Talk-to"')
@@ -369,11 +388,7 @@ def main():
             continue
         quests = {}
         for p in files:
-            t = texts[p]
-            for m in QUESTDEF.finditer(t):
-                args, _, _ = call_at(t, m.end() - 1)
-                kv = {a.split("=", 1)[0].strip(): a.split("=", 1)[1].strip() for a in args if "=" in a}
-                quests[m.group(1)] = kv.get("name", m.group(1)).strip('"')
+            quests.update(quest_names(texts[p]))
         primary = next(iter(quests.values()), pkg)
         allfuns = {}
         for p in files:
