@@ -110,6 +110,9 @@ class BigChompyBirdHuntingPlaythroughTest {
             // test random): past that roll.
             forceState(BigChompy.MISSED)
         }
+        // The fill (every roll reads 1) was for the lure's roll only: the pluck's of(10, 25)
+        // feathers is out of its range, and a fill that outlives its roll fails the strict check.
+        clearPins()
         // Quick guide 8: offer to shoot; Rantz lends his ogre bow.
         talk(
             "rantz",
