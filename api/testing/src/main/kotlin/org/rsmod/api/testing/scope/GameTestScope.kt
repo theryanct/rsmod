@@ -1169,7 +1169,7 @@ constructor(
 
         /**
          * Pins [values] for the world roller made under the class named [caller] (a simple class
-         * name, e.g. `MorttonTemple`): only a roll with that class on its stack takes them, in
+         * name, e.g. `NpcWanderModeProcessor`; a class that rolls in a player phase, like a player soft timer, is a step roll and cannot be pinned this way): only a roll with that class on its stack takes them, in
          * order; no other ticker and no step roll does. Without [isolatePins] there is no such
          * routing, so they queue like any pin (the plain queue every other test uses).
          */
