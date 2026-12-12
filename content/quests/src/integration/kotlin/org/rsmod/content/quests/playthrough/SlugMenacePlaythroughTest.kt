@@ -15,7 +15,7 @@ import org.rsmod.map.CoordGrid
  * The Slug Menace, one step per OSRS Wiki Quick guide step (DoD full runner: state 0 to complete).
  * Npc spots are the world spawns (Witchaven's multinpc bases); loc spots are from the rev 243 map.
  *
- * Given, not played: the dead sea slug, the swamp paste, the chisel and rune essence. The desk's
+ * Given, not played: the swamp paste, the chisel and rune essence (the dead sea slug is picked up). The desk's
  * Thieving roll and each rune's shaping / empowering roll are pinned to succeed (pinRandom). The
  * Slug Prince's death is published as a kill (combat isn't under test).
  */

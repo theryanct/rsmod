@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.slugmenace
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.Constants
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.invtx.invAddOrDrop
@@ -706,11 +707,11 @@ constructor(
 
     private suspend fun ProtectedAccess.takeDeadSlug(obj: Obj) {
         if (inv.isFull()) {
-            mes("You don't have enough inventory space.")
+            mes(Constants.dm_take_invspace) // The default Take's messages (ObjTakePlugin).
             return
         }
         if (!objRepo.del(obj)) {
-            mes("Too late - it's gone!")
+            mes(Constants.dm_take_taken)
             return
         }
         invAdd(inv, SlugObjs.dead_slug)
