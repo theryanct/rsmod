@@ -724,12 +724,18 @@ class PlaythroughRunner(
     private var recordedTicks = 0
     private var recordedTransports = 0
 
-    /** Report only (L14): pinned values nothing rolled for. A later change makes it a failure. */
+    /**
+     * Pinned values nothing rolled for fail the run (L14 follow-up; report-only before, with a clean
+     * baseline measured first). A pin the step's own roll never took means the test pins a roll the
+     * quest does not make (or one a ticker used to eat): the playthrough is not testing what it says.
+     */
     private fun noteUnusedPins(where: String) {
-        val left = scope.random.pendingCount
+        val left =
+            scope.random.pendingCount + scope.random.tickerPendingCount + if (scope.random.fillUnused) 1 else 0
         if (left == 0) return
         PlaythroughMode.strictUnusedPins += left
-        log("WARN unused pins", "$left pinned random value(s) never rolled $where")
+        log("unused pins", "$left pinned random value(s) or fill never rolled $where")
+        fail("[UNUSED_PINS] $left pinned random value(s) (or a fill) were never rolled $where: pin only the rolls the step makes")
     }
 
     /**
@@ -1540,6 +1546,10 @@ class PlaythroughRunner(
             is PlaythroughStep.PinRandom -> {
                 for (value in step.values) scope.random.then = value
             }
+            is PlaythroughStep.PinTickerRandom -> {
+                scope.random.pinTicker(step.caller, *step.values.toIntArray())
+            }
+            is PlaythroughStep.FillRandom -> scope.random.fill(step.value, Int.MAX_VALUE)
             is PlaythroughStep.ClearPins -> {
                 if (strict) noteUnusedPins("at clearPins")
                 scope.random.clearQueued()

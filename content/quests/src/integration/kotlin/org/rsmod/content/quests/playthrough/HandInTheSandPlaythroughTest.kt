@@ -175,7 +175,7 @@ class HandInTheSandPlaythroughTest {
             }
         ) {
             val scope = this
-            seedRolls = { repeat(SEEDED_ROLLS) { scope.random.next = 0 } }
+            seedRolls = { scope.random.fill(0, SEEDED_ROLLS) }
         }
 
     /** Bert won't hand over the hand below 17 Thieving and 49 Crafting; at both he does. */
