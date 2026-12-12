@@ -76,6 +76,10 @@ CASES = [
     ("provenance: a file missing from the folder refuses",
      prov(files={k: v for k, v in FILES.items() if k != "merge-gate.json"}) is not None, True),
     ("provenance: bad json refuses", prov(p=b"{") is not None, True),
+    # cache: a failure must be re-evaluated next time
+    ("cache: a passing range is cached", dc.cacheable(rng(step(A))), True),
+    ("cache: a failing range is not cached", dc.cacheable(rng(step(A), step(B, ok=False))), False),
+    ("cache: no result is not cached", dc.cacheable(None), False),
     # cli
     ("cli: no args refused", dc.main([]), 1),
     ("cli: short shas refused", dc.main(["abc1234", "def5678"]), 1),

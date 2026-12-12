@@ -137,9 +137,15 @@ def _load_record(sha):
         return None
 
 
+def cacheable(result):
+    """Only a fully passing range is cached: a failing step may pass later (a review recorded, CI
+    rerun), and a cached failure would hide that from every re-check of the same (live, target)."""
+    return bool(result and result.get("ok"))
+
+
 def evaluate(live, target, cwd, require, cache):
-    """gate_eval.collect + eval_range, cached per (live, target) when it succeeds (the watch loop
-    would otherwise spend ~3 gh calls per commit every minute)."""
+    """gate_eval.collect + eval_range, cached per (live, target) when the whole range passes (the
+    watch loop would otherwise spend ~3 gh calls per commit every minute)."""
     cp = cache and os.path.join(cache, f"{live}_{target}.json")
     if cp and os.path.isfile(cp):
         try:
@@ -151,7 +157,7 @@ def evaluate(live, target, cwd, require, cache):
     if error:
         return None, error
     result = gate_eval.eval_range(live, steps)
-    if cp:
+    if cp and cacheable(result):
         os.makedirs(cache, exist_ok=True)
         with open(cp, "w", encoding="utf-8") as f:
             json.dump(result, f)
