@@ -20,7 +20,7 @@ if [ "$JS5VERIFY" = 1 ]; then export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.js5.verif
 # tools/quest-check/op_coverage.py. Not part of S1 (needs a boot).
 CONTROL_DIR="$PWD/.data/control"
 if [ "${UNBOUNDOPS:-0}" = 1 ]; then
-  mkdir -p "$CONTROL_DIR"; rm -f .data/logs/unbound-ops-c1.tsv
+  mkdir -p "$CONTROL_DIR"; rm -f .data/logs/unbound-ops-c1.tsv .data/logs/unbound-ops-squares.tsv
   # C1BootFixture: spawns an unbound and a bound loc in Lumbridge square 12850 (checked below).
   export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.control.dir=$CONTROL_DIR -Drsmod.c1fixture=true"
 fi
@@ -54,7 +54,8 @@ for ((t = 0; t < timeout; t += 3)); do
       fi
     fi
     if [ "${UNBOUNDOPS:-0}" = 1 ]; then
-      printf 'unboundops' >"$CONTROL_DIR/rsmod-server.cmd"
+      # Write then rename: the server polls the file and must never read it half-written.
+      printf 'unboundops' >"$CONTROL_DIR/rsmod-server.cmd.tmp" && mv -f "$CONTROL_DIR/rsmod-server.cmd.tmp" "$CONTROL_DIR/rsmod-server.cmd"
       for ((u = 0; u < ${UNBOUNDOPS_TIMEOUT:-300}; u += 3)); do
         grep -q 'unboundops via' "$log" && break
         kill -0 "$pid" 2>/dev/null || break
@@ -64,15 +65,20 @@ for ((t = 0; t < timeout; t += 3)); do
       # Boot-level C1 fixture: the unbound loc (8870 op1) must be listed in its square, the bound one
       # (3195 op1) must not. A missing dump fails here too.
       c1=.data/logs/unbound-ops-c1.tsv
+      # Both fixture locs must really be placed, or the "bound not listed" half passes by default.
+      if ! grep -q 'c1fixture: spawned unbound=true bound=true' "$log"; then
+        echo "C1 FIXTURE FAILED: fixture locs not both spawned ($(grep -m1 -oE 'c1fixture: .*' "$log" || echo 'no c1fixture line'))"
+        kill "$pid" 2>/dev/null; exit 1
+      fi
       if ! awk -F'\t' '$1=="loc" && $2=="8870" && $4=="op1" && $6=="12850" {f=1} END {exit !f}' "$c1" 2>/dev/null; then
         echo "C1 FIXTURE FAILED: unbound fixture loc 8870 op1 not in $c1 at square 12850"
         kill "$pid" 2>/dev/null; exit 1
       fi
-      if awk -F'\t' '$1=="loc" && $2=="3195" && $4=="op1" && $6=="12850" {f=1} END {exit !f}' "$c1"; then
+      if awk -F'\t' '$1=="loc" && $2=="3195" && $4=="op1" {f=1} END {exit !f}' "$c1"; then
         echo "C1 FIXTURE FAILED: bound fixture loc 3195 op1 listed in $c1"
         kill "$pid" 2>/dev/null; exit 1
       fi
-      echo "C1 FIXTURE OK: 8870 op1 listed, 3195 op1 not"
+      echo "C1 FIXTURE OK: both spawned, 8870 op1 listed, 3195 op1 not"
     fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
     # Boot audits that must fail CI (binders that found nothing to bind).

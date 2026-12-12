@@ -919,6 +919,11 @@ def runtime(args, flags):
                                   "note": c[8] if len(c) > 8 else ""})
         g["count"] += int(c[6])
         g["shown"].add(c[1])
+    if all_rows == 0 or not any(a == "A" for a in area.values()):
+        # A real boot always lists gaps and built squares: an empty dump means the scan did not run.
+        print(f"op_coverage: FAIL empty runtime dump in {d} ({all_rows} rows, "
+              f"{sum(1 for a in area.values() if a == 'A')} A squares)")
+        return 2
     allow_p = args["--allow"] or os.path.join(HERE, "op_coverage_allow.tsv")
     allow = read_keyed(allow_p, 4)  # kind, base, opN, label (any square) -> reason
     base_p = args["--baseline"] or os.path.join(HERE, "op_coverage_baseline.tsv")

@@ -8,6 +8,9 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocEntity
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.routefinder.loc.LocLayerConstants
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -47,10 +50,17 @@ class C1BootFixture @Inject constructor(private val locRepo: LocRepository) : Pl
     private fun spawn() {
         if (spawned) return
         spawned = true
+        val unbound = place(UNBOUND_AT, c1_fixture_locs.unbound.id)
+        val bound = place(BOUND_AT, c1_fixture_locs.bound.id)
+        // boot-test.sh requires "unbound=true bound=true": a rejected spawn must not let the
+        // "not listed" half of the fixture pass by default.
+        logger.info { "c1fixture: spawned unbound=$unbound bound=$bound at $UNBOUND_AT, $BOUND_AT" }
+    }
+
+    private fun place(coords: CoordGrid, type: Int): Boolean {
         val shape = LocShape.CentrepieceStraight
-        locRepo.add(UNBOUND_AT, c1_fixture_locs.unbound, Int.MAX_VALUE, LocAngle.West, shape)
-        locRepo.add(BOUND_AT, c1_fixture_locs.bound, Int.MAX_VALUE, LocAngle.West, shape)
-        logger.info { "c1fixture: spawned unbound at $UNBOUND_AT, bound at $BOUND_AT" }
+        val entity = LocEntity(type, shape.id, LocAngle.West.id)
+        return locRepo.add(LocInfo(LocLayerConstants.of(shape.id), coords, entity), Int.MAX_VALUE)
     }
 
     private companion object {
