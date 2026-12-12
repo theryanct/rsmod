@@ -489,6 +489,7 @@ class PlaythroughRunner(
             val before = state()
             val beforeTile = player.coords
             slotsBeforeStep = deps.npcList.mapTo(HashSet()) { it }
+            inStep.endStep()
             runCatching { recordVisible() }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tvisible: $it") }
             traceTile = beforeTile
             traceState = before
@@ -613,7 +614,6 @@ class PlaythroughRunner(
         // Evidence only: a textshot error must never fail a playthrough that passes.
         runCatching { textshot(questField, before, after, kind, targets) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\t$it") }
         if (questField == quest.name) {
-            runCatching { recordSpawnedInStep(before) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tin-step: $it") }
             runCatching { stageVisibility(before, beforeTile) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tstage: $it") }
         }
     }
@@ -666,11 +666,17 @@ class PlaythroughRunner(
         val steps = qhNpcSteps[qhKey(quest.name)]?.get(value) ?: return
         val seen = visibleDuring.remove(value).orEmpty()
         val spawnsHere = spawnsVisibleDuring.remove(value).orEmpty()
+        val inStepHere = inStep.take(value)
         for ((x, z, level, text, targets) in steps) {
             if (level != at.level || abs(x - at.x) > STAGE_VIS_NEAR || abs(z - at.z) > STAGE_VIS_NEAR) continue
             stageJudged++
             val ok = seen.any { it.level == level && abs(it.x - x) <= STAGE_VIS_RADIUS && abs(it.z - z) <= STAGE_VIS_RADIUS }
             if (ok) continue
+            // The step's own spawn, seen alive >= 2 ticks: only as QH's npc (id), never by tile alone.
+            if (inStep.matches(inStepHere, x, z, level, STAGE_VIS_RADIUS, qhTargetIds(targets))) {
+                println("STAGE-INSTEP\t${quest.name}\t$value\t$x,$z,$level")
+                continue
+            }
             // A world spawn (npcs*.toml) the test world never staged still counts when its form at
             // this value's vars is visible with an op (recorded in [recordVisible]); evidence names it.
             val spawn =
@@ -705,21 +711,28 @@ class PlaythroughRunner(
 
     private fun seenVisible(value: Int): MutableSet<CoordGrid> = visibleDuring.getOrPut(value) { HashSet() }
 
-    /** The npcs alive before the current step (identity), for [recordSpawnedInStep]. */
+    /** The npcs alive before the current step (identity), for [sampleInStep]. */
     private var slotsBeforeStep: Set<Npc> = emptySet()
 
     /**
      * An npc the step itself spawned (a walk-up, a cutscene, a fight's spawn) is never sampled before
-     * a step; if the client shows it after the step it counts for the value the step left [value]
-     * (world 12-10: Regicide 13, Big Chompy 45, Tarn 0/2, Pirate's Treasure 3, Icthlarin 16, DttD 0).
+     * a step, and may be gone by its end (PT 3: the Gardener spawns, attacks and dies inside the dig).
+     * Sampled after every tick of a running step ([sampleInStep]); credited per [InStepSightings].
      */
-    private fun recordSpawnedInStep(value: Int) {
-        val set = seenVisible(value)
-        for (npc in deps.npcList) {
-            if (npc in slotsBeforeStep) continue
-            val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
-            if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) set.add(npc.coords)
-        }
+    private val inStep = InStepSightings()
+
+    /** After each tick of a running step: the step's own spawns, alive and shown, for [inStep]. */
+    private fun sampleInStep() {
+        if (currentStep == null || stepIndex <= 0 || qhNpcSteps[qhKey(quest.name)] == null) return
+        val samples =
+            deps.npcList.filter { it !in slotsBeforeStep }.map { npc ->
+                val form = deps.npcInteractions.multiNpc(npc.visType, player.vars)
+                val shown = form ?: npc.visType
+                val visible = shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }
+                val c = npc.coords
+                InStepSightings.Sample(npc, c.x, c.z, c.level, npc.visType.id, shown.id, npc.hitpoints > 0, visible)
+            }
+        inStep.sample(state(), samples)
     }
 
     /** World spawns (toml) near the player whose form at each value's vars a client shows: tile -> "name(id)". */
@@ -959,6 +972,7 @@ class PlaythroughRunner(
     private fun tick(ticks: Int = 1) {
         repeat(ticks) {
             scope.advance()
+            sampleInStep()
             for (m in scope.client.filterIsInstance<MessageGame>()) {
                 recentMessages.addLast(m.message)
                 if (recentMessages.size > RECENT_MESSAGES) recentMessages.removeFirst()
@@ -2124,7 +2138,7 @@ class PlaythroughRunner(
         closeIdleModal()
         if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
             with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
-            scope.advance()
+            tick()
         }
         val spell = deps.componentTypes[org.rsmod.game.ui.Component(PlaythroughNames.component(step.spell))]
         approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
