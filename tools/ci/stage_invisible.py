@@ -12,9 +12,12 @@ hand-typed distance was wrong 12-10), then an optional note.
 
 Notes (a reviewed claim that the row is not a real gap) EXPIRE. Every note must end in
 `files=<12 hex>`: a hash over the quest's files (the directory of the Kotlin file declaring
-`name = "<quest>"`, plus <Stem>PlaythroughTest.kt if present) and the row's nearest= value. When either
-changes, the gate fails with "note expired" until the row is re-adjudicated and re-stamped
-(`--stamp <quest>`). A note starting QH-MISMATCH or TRIGGER-SPAWN must also cite `path:line` of a
+`name = "<quest>"`, or a spec-driven quest's spec + its SPEC= Kotlin dir; plus <Stem>PlaythroughTest.kt
+if present), the row's nearest= value, and the block each cited path:line points at (the line and the
+lines after it to the next blank line: a toml spawn's npc + coords). When any of them changes (or a
+line shift moves the cite onto other text), the gate fails with "note expired" until the row is
+re-adjudicated and re-stamped (`--stamp <quest>`). `--notes-only` checks just that, with no test XML
+(Batch boot, per PR). A note starting QH-MISMATCH or TRIGGER-SPAWN must also cite `path:line` of a
 file in the repo; the gate fails when the cited file or line doesn't exist. A note removed or edited
 changes a baseline line, which ratchet-guard (tools/ci/rail_rows.py) fails without a SHIP line.
 
@@ -25,8 +28,10 @@ Usage: python3 -I tools/ci/stage_invisible.py [results root, default .]
          [--write-baseline --sha <HEAD sha>]   rewrite the baseline from this run: seen rows only
               (cleared rows pruned), the gate's nearest= column, notes kept as they are (never
               re-stamped). Refused unless the checkout is at <sha> and every integration test file
-              of that checkout has a result with >= 1 case and no failure or error (a crashed or
-              skipped test would look like cleared rows and drop rows and notes).
+              of that checkout has a result with >= 1 case and no failure or error, and every skipped
+              quests-module case is listed in tools/quest-check/stage_invisible_skip_allow.tsv (a
+              crashed or skipped test would look like cleared rows and drop rows and notes).
+         [--notes-only]   note expiry + citations only (no XML needed).
          [--stamp <quest>]   re-stamp that quest's notes after re-adjudication (a reviewed change).
 """
 import hashlib
@@ -46,6 +51,12 @@ QUEST_SRC = ("content",)
 HEADER = ("# quest\tvalue\tx,z,level\tnearest world spawn (written by tools/ci/stage_invisible.py --write-baseline)"
           "\tnote (QH-MISMATCH / TRIGGER-SPAWN must cite path:line; every note ends files=<stamp>)\n")
 FAILED_RX = re.compile(r'<testsuite\b[^>]*\b(?:failures|errors)="([1-9]\d*)"')
+CITE_BLOCK = 12
+# Skipped test cases a baseline write tolerates: quests-module suites emit the STAGE lines, so a skipped
+# case there could drop rows. Each (suite, case) must be listed; growth is ratchet-guarded (an allow list).
+SKIP_ALLOW = os.path.join("tools", "quest-check", "stage_invisible_skip_allow.tsv")
+SKIP_SCOPE = "org.rsmod.content.quests."
+SKIPPED_RX = re.compile(r'<testcase\b[^>]*\bname="([^"]*)"[^>]*\bclassname="([^"]*)"[^>]*>\s*<skipped')
 
 
 def load_baseline(path=BASELINE):
@@ -120,15 +131,41 @@ def quest_files(repo, quest):
     return [os.path.relpath(p, repo).replace(os.sep, "/") for p in paths], None
 
 
-def stamp_of(repo, quest, nearest):
-    """12-hex hash of the quest's files (path + bytes, LF-normalized) and the row's nearest=. -> (stamp, error)"""
+def cited_blocks(repo, note):
+    """Each path:line the note cites, with its block: the cited line and the lines after it up to the next
+    blank line (a toml [[spawn]]'s npc + coords, a code paragraph), at most CITE_BLOCK lines.
+    -> (bytes, error). A moved/deleted spawn or a line shift under the cite changes the bytes."""
+    out = []
+    for path, line in CITE.findall(STAMP.sub("", note)):
+        full = os.path.join(repo, path)
+        if not os.path.isfile(full):
+            return None, f"cites {path}, which doesn't exist"
+        lines = open(full, encoding="utf-8", errors="replace").read().replace("\r\n", "\n").split("\n")
+        i = int(line) - 1
+        if i < 0 or i >= len(lines):
+            return None, f"cites {path}:{line}, past the end of the file"
+        block = []
+        for l in lines[i:i + CITE_BLOCK]:
+            if block and not l.strip():
+                break
+            block.append(l)
+        out.append(f"{path}:{line}\n" + "\n".join(block))
+    return "\0".join(out).encode(), None
+
+
+def stamp_of(repo, quest, nearest, note=""):
+    """12-hex hash of the quest's files (path + bytes, LF-normalized), the row's nearest= and the blocks
+    the note cites (cited_blocks). -> (stamp, error)"""
     paths, err = quest_files(repo, quest)
+    if err:
+        return None, err
+    cited, err = cited_blocks(repo, note)
     if err:
         return None, err
     h = hashlib.sha256()
     for p in paths:
         h.update(p.encode() + b"\0" + open(os.path.join(repo, p), "rb").read().replace(b"\r\n", b"\n") + b"\0")
-    h.update(nearest.encode())
+    h.update(nearest.encode() + b"\0" + cited)
     return h.hexdigest()[:12], None
 
 
@@ -144,9 +181,10 @@ def note_errors(base, repo=".", stamper=stamp_of):
             if not m:
                 why = "has no files=<stamp> (every note expires with its quest's files; run --stamp after review)"
             else:
-                ck = (k[0], near)
+                body = STAMP.sub("", note)
+                ck = (k[0], near, body)
                 if ck not in cache:
-                    cache[ck] = stamper(repo, k[0], near)
+                    cache[ck] = stamper(repo, k[0], near, body)
                 st, err = cache[ck]
                 if err:
                     why = f"cannot be checked: {err}"
@@ -200,7 +238,34 @@ def evidence_error(repo, results, sha, head=None, failed=None):
                         failed.append(fn)
     if failed:
         return f"{len(failed)} result suites failed or errored (e.g. {sorted(failed)[0]}): a stopped test drops rows"
+    allow = load_skip_allow(repo)
+    skipped = sorted(k for k in skipped_cases(results) if k[0].startswith(SKIP_SCOPE) and k not in allow)
+    if skipped:
+        return (f"{len(skipped)} skipped quest test case(s) not in {SKIP_ALLOW} (e.g. {skipped[0][0]} / "
+                f"{skipped[0][1]}): a skipped playthrough drops its rows and notes")
     return None
+
+
+def skipped_cases(results):
+    """{(classname, case name)} of every skipped JUnit test case under results."""
+    out = set()
+    for dp, _, fns in os.walk(results):
+        for fn in fns:
+            if fn.startswith("TEST-") and fn.endswith(".xml"):
+                text = open(os.path.join(dp, fn), encoding="utf-8", errors="replace").read()
+                out |= {(html.unescape(c), html.unescape(n)) for n, c in SKIPPED_RX.findall(text)}
+    return out
+
+
+def load_skip_allow(repo="."):
+    """{(classname, case name)} from SKIP_ALLOW (classname<TAB>case<TAB>reason)."""
+    out, p = set(), os.path.join(repo, SKIP_ALLOW)
+    if os.path.exists(p):
+        for line in open(p, encoding="utf-8"):
+            f = line.rstrip("\n").split("\t")
+            if len(f) >= 3 and not line.startswith("#") and f[2].strip():
+                out.add((f[0], f[1]))
+    return out
 
 
 def write_baseline(seen, nearest, base, path=BASELINE):
@@ -217,10 +282,11 @@ def restamp(base, quest, repo=".", stamper=stamp_of):
     for k, (near, note) in base.items():
         if k[0] != quest or not note:
             continue
-        st, err = stamper(repo, quest, near)
+        body = STAMP.sub("", note).rstrip()
+        st, err = stamper(repo, quest, near, body)
         if err:
             return None, 0, err
-        out[k] = (near, STAMP.sub("", note).rstrip() + f" files={st}")
+        out[k] = (near, body + f" files={st}")
         n += 1
     if not n:
         return None, 0, f"no noted rows for {quest!r}"
@@ -256,6 +322,13 @@ def main(argv):
         save_rows(rows)
         print(f"stage_invisible: re-stamped {n} notes for {quest}")
         return 0
+    if "--notes-only" in argv:
+        # Batch boot (no test XML): note expiry and citations per PR, not only per Integration bundle.
+        bad_notes = note_errors(base)
+        print(f"STAGE-INVISIBLE-NOTES notes={sum(1 for _, n in base.values() if n)} bad_notes={len(bad_notes)}")
+        for (q, n, o), why in bad_notes:
+            print(f"::error::stage_invisible baseline: {q}\t{n}\t{o}: the note {why}")
+        return 1 if bad_notes else 0
     seen, nearest, judged, spawned = scan(root)
     if "--write-baseline" in argv:
         err = evidence_error(".", root, opt(argv, "--sha"))

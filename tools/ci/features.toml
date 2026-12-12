@@ -24,7 +24,7 @@ job = "boot"
 signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases=",
            "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
            "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
-           "DEPLOY-CHECK-FIXTURES cases=", "STAGE-INVISIBLE-FIXTURES cases=",
+           "DEPLOY-CHECK-FIXTURES cases=", "STAGE-INVISIBLE-FIXTURES cases=", "STAGE-INVISIBLE-NOTES ",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: "]
 
 [feature.boot]

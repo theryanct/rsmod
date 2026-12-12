@@ -35,7 +35,7 @@ def mkrepo(extra=None):
 
 
 def noted(r, note, near=NEAR, stamp=True):
-    st = si.stamp_of(r, "Cold War", near)[0] if stamp else None
+    st = si.stamp_of(r, "Cold War", near, note)[0] if stamp else None
     return {("Cold War", "10", "1,1,0"): (near, note + (f" files={st}" if st else ""))}
 
 
@@ -183,8 +183,9 @@ SPEC = {"content/quests/specs/roving_elves.toml": 'name = "Roving Elves"\n',
 
 
 def spec_note(r):
-    st = si.stamp_of(r, "Roving Elves", NEAR)[0]
-    return {("Roving Elves", "3", "1,1,0"): (NEAR, f"QH-MISMATCH off qh/ColdWar.java:2 files={st}")}
+    body = "QH-MISMATCH off qh/ColdWar.java:2"
+    st = si.stamp_of(r, "Roving Elves", NEAR, body)[0]
+    return {("Roving Elves", "3", "1,1,0"): (NEAR, f"{body} files={st}")}
 
 
 def case_spec_resolves():
@@ -209,6 +210,93 @@ def case_spec_two_refs_ambiguous():
     r = mkrepo(dict(SPEC, **{"content/x/src/main/kotlin/Other.kt": 'const val SPEC = "roving_elves"\n'}))
     return si.quest_files(r, "Roving Elves")[1] is not None
 
+
+TOML = "content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml"
+SPAWNS = "[[spawn]]\nnpc = 'peng_larry_ice'\ncoords = '1_41_62_37_22'\n\n[[spawn]]\nnpc = 'other'\ncoords = '0_1_1_1_1'\n"
+TOML_NOTE = f"QH-MISMATCH Larry's iceberg spawn {TOML}:2"
+
+
+def case_cited_spawn_moved():
+    """r299 #1: the note rests on a spawn that is not the row's nearest=; moving it must expire the note."""
+    r = mkrepo({TOML: SPAWNS})
+    base = noted(r, TOML_NOTE)
+    put(r, TOML, SPAWNS.replace("1_41_62_37_22", "1_41_62_40_22"))
+    return starts(why(r, base), "expired")
+
+
+def case_cited_spawn_deleted():
+    r = mkrepo({TOML: SPAWNS})
+    base = noted(r, TOML_NOTE)
+    put(r, TOML, "[[spawn]]\nnpc = 'other'\ncoords = '0_1_1_1_1'\n")
+    return why(r, base) is not None
+
+
+def case_cite_line_shift():
+    """A line inserted above moves the cite onto other text: expired, not silently re-pointed."""
+    r = mkrepo({TOML: SPAWNS})
+    base = noted(r, TOML_NOTE)
+    put(r, TOML, "# header\n" + SPAWNS)
+    return starts(why(r, base), "expired")
+
+
+def case_unrelated_toml_edit():
+    r = mkrepo({TOML: SPAWNS})
+    base = noted(r, TOML_NOTE)
+    put(r, TOML, SPAWNS.replace("0_1_1_1_1", "0_2_2_2_2"))
+    return why(r, base) is None
+
+
+def results_skipped(r, cases):
+    d = os.path.join(r, "xml-skip")
+    body = "".join(f'<testcase name="{n}" classname="org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest" time="0">\n'
+                   f"    <skipped/>\n</testcase>\n" for n in cases)
+    put(d, "TEST-org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest.xml",
+        f'<testsuite name="org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest" tests="{len(cases) + 1}" '
+        f'skipped="{len(cases)}" failures="0" errors="0">\n'
+        f'<testcase name="cold war(GameTestState)" classname="org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest" time="1"/>\n'
+        f"{body}</testsuite>\n")
+    return d
+
+
+def case_all_skipped_refuses():
+    """r299 #2: tests= counts skipped cases; a fully skipped playthrough must still refuse."""
+    r = mkrepo_pkg()
+    d = os.path.join(r, "xml-all")
+    put(d, "TEST-org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest.xml",
+        '<testsuite name="org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest" tests="1" skipped="1" '
+        'failures="0" errors="0">\n<testcase name="cold war(GameTestState)" '
+        'classname="org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest" time="0">\n    <skipped/>\n</testcase>\n</testsuite>\n')
+    return si.evidence_error(r, d, SHA, head=SHA) is not None
+
+
+def case_skip_allowed():
+    r = mkrepo_pkg()
+    put(r, si.SKIP_ALLOW, "org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest\tclose(GameTestState)\t@Disabled close variant\n")
+    return si.evidence_error(r, results_skipped(r, ["close(GameTestState)"]), SHA, head=SHA) is None
+
+
+def case_skip_unlisted():
+    r = mkrepo_pkg()
+    put(r, si.SKIP_ALLOW, "org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest\tclose(GameTestState)\t@Disabled\n")
+    return si.evidence_error(r, results_skipped(r, ["close(GameTestState)", "other(GameTestState)"]), SHA, head=SHA) is not None
+
+
+def case_skip_row_needs_reason():
+    r = mkrepo_pkg()
+    put(r, si.SKIP_ALLOW, "org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest\tclose(GameTestState)\t\n")
+    return si.evidence_error(r, results_skipped(r, ["close(GameTestState)"]), SHA, head=SHA) is not None
+
+
+CASES += [
+    ("fail (r299 #1): moving the cited spawn (not the nearest=) expires the note", case_cited_spawn_moved),
+    ("fail (r299 #1): deleting the cited spawn expires the note", case_cited_spawn_deleted),
+    ("fail (r299 #1): a line shift under the cite expires the note", case_cite_line_shift),
+    ("pass (r299 #1): an unrelated spawn edit in the same toml keeps the note", case_unrelated_toml_edit),
+    ("write guard (r299 #2): a fully skipped playthrough refuses", case_all_skipped_refuses),
+    ("write guard (r299 #2): a skipped case listed with a reason is allowed", case_skip_allowed),
+    ("write guard (r299 #2): an unlisted skipped case refuses", case_skip_unlisted),
+    ("write guard (r299 #2): an allow row without a reason does not count", case_skip_row_needs_reason),
+]
 
 CASES += [
     ("pass: spec-driven quest resolves to its spec + the SPEC= Kotlin dir", case_spec_resolves),
