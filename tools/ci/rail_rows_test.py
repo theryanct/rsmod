@@ -78,6 +78,16 @@ def out_rail(**over):
                 gmap=over.get("gmap", {}), fixtures={}, found={}, dels=dels)
 
 
+def touch_only(**over):
+    """g.py moved to tools/attic/g.py, the new path mapped to g_test.py, the fixture edited (kept) and
+    its signal found: everything the touch rule asks for. head_gates=None reads it as a touch."""
+    base = dict(OUT, deleted={"tools/ci/g.py"})
+    dels = dict(base, **{k: v for k, v in over.items() if k in base})
+    return rail(["tools/ci/g.py", "tools/attic/g.py", "tools/ci/g_test.py"], ship=DEL_SHIP,
+                gmap=over.get("gmap", {"tools/attic/g.py": ["tools/ci/g_test.py"]}), fixtures=FIX, found=FOUND,
+                dels=dels)
+
+
 RATCHET_BASE = ('EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}\n'
                 'DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py"}\n')
 
@@ -236,15 +246,29 @@ CASES = [
     ("exempt (r2 #3): subscript store is growth",
      rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'DELEGATE["x"] = "y"\n') > 0, True),
     ("exempt (r2 #4): a non-literal value fails closed", rr.exemption_growth(RATCHET_BASE, "EXEMPT = 3\n"), 1),
+    ("exempt (mgr): walrus is growth", rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + '(EXEMPT := {"x"})\n') > 0, True),
+    ("exempt (mgr): for-target is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'for EXEMPT in [{"x"}]:\n    pass\n') > 0, True),
+    ("exempt (mgr): import-as is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'from extra import more as EXEMPT\n') > 0, True),
+    ("exempt (mgr): aliasing then mutating is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'X = EXEMPT\nX.add("y")\n') > 0, True),
+    ("exempt (mgr): with-as is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'with open("f") as DELEGATE:\n    pass\n') > 0, True),
+    ("exempt (mgr): a parameter named EXEMPT is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'def f(EXEMPT=None):\n    return EXEMPT\n') > 0, True),
     ("exempt: reads (in, iteration) are not writes",
      rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'x = [f for f in EXEMPT if f in DELEGATE]\n'), 0),
     # rename out of the gate set = deletion (manager 12-12); rename within it = touch
     ("pass: gate moved out of the gate set, retired the deletion way", out_rail(), True),
-    ("fail: gate moved out without a `delete` SHIP line", out_rail(deletes={}), False),
-    ("fail: gate moved out but its fixture kept",
-     out_rail(deleted={"tools/ci/g.py"}, changed=["tools/ci/g.py", "tools/attic/g.py"]), False),
-    ("fail: gate moved out but still in [gates]", out_rail(gmap=GMAP), False),
-    ("fail: gate moved out but still invoked", out_rail(invoked={"tools/ci/g.py": [".github/workflows/ci.yml"]}), False),
+    # Each fail below satisfies the TOUCH rule for the new path (mapped, fixture in the diff, signal
+    # found), so the pre-rule code (rename = touch) passed it; only the deletion reading fails it.
+    ("touch-only setup passes when moved out is read as a touch", touch_only(head_gates=None), True),
+    ("fail: gate moved out without a `delete` SHIP line", touch_only(deletes={}), False),
+    ("fail: gate moved out but its fixture kept", touch_only(), False),
+    ("fail: gate moved out but still in [gates]",
+     touch_only(gmap={"tools/attic/g.py": ["tools/ci/g_test.py"], "tools/ci/g.py": ["tools/ci/g_test.py"]}), False),
+    ("fail: gate moved out but still invoked", touch_only(invoked={"tools/ci/g.py": [".github/workflows/ci.yml"]}), False),
     ("pass: rename within the gate set is a touch (mapped + fixture in diff)",
      rail(["tools/ci/g.py", "tools/ci/g2.py", "tools/ci/g_test.py"], gates=REN_GATES,
           gmap={"tools/ci/g2.py": ["tools/ci/g_test.py"]}, dels=dict(REN, head_gates=REN_GATES - {"tools/ci/g.py"})), True),
