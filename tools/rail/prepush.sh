@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Pre-push heuristics: import scan, ktfmt parse check, mapClock.cycle grep.
+# Pre-push heuristics: import scan, ktfmt parse check, mapClock.cycle grep, conflict markers, then S1
+# (tools/rail/s1_runner.py: the local static check of the committed HEAD).
 # Usage: prepush.sh [base]   (run inside the worktree; default base origin/main)
 export MSYS_NO_PATHCONV=1
 base=${1:-origin/main}
@@ -52,5 +53,9 @@ for f in $( { git diff --name-only "$(git merge-base "$base" HEAD)" HEAD; git di
   m=$(grep -nE '^(<<<<<<< |>>>>>>> )' "$f" | head -3)
   if [ -n "$m" ]; then echo "CONFLICT-MARKERS $f:"; echo "$m"; rc=1; fi
 done
+# R3: the local static check (S1) for the committed HEAD, in the one shared runner checkout (one cache
+# copy, one run at a time across workers). Fails closed: an unresolvable base, uncommitted tracked
+# changes, a branch without S1 ("merge origin/main first"), a lock timeout or a red step are ISSUES.
+S1_BASH="$(topath "$BASH")" python -I "$(topath "$RAIL/s1_runner.py")" --base "$base" || rc=1
 [ $rc -eq 0 ] && echo "prepush: clean" || echo "prepush: ISSUES"
 exit $rc
