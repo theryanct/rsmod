@@ -101,7 +101,10 @@ class StrictQuestReportTest {
             val raw = e.message ?: e.toString()
             val message = oneLine(raw)
             val step = PlaythroughMode.strictFailStep ?: "-"
-            val reason = message.substringAfter("$step: ", message)
+            // A crash (not a PlaythroughFailure) names its first frames: the message alone ("Index 13 out
+            // of bounds for length 3") says nothing about where.
+            val frames = if (e is PlaythroughFailure) "" else " @ " + e.stackTrace.take(6).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+            val reason = message.substringAfter("$step: ", message) + frames
             return Row(
                 name, main.name, "FAIL", step, kind(raw, e), reason, PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,

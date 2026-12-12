@@ -877,6 +877,9 @@ class PlaythroughRunner(
                     }
                 // Clocks and regenerating varps: the ones relog() already lets rise. A +1 can clear
                 // low bits (7 -> 8), so they may rise, never fall.
+                // Wall-clock varps: a login at a day or minute rollover rewrites them (date_vars 61332 -> 46
+                // in FairytaleII, run 48933861751), so they are no setup state at all.
+                name == "date_vars" || name == "date_minutes" -> Unit
                 name in CLOCK_VARPS || name in REGEN_VARPS ->
                     if (now.toUInt() < value.toUInt()) out += "varp $name $value -> $now"
                 // Any other varp is a set of flags: the catch-up may set bits, never clear one (a
