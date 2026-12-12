@@ -315,7 +315,7 @@ class MyArmsBigAdventurePlaythroughTest {
 
         /** World spawns: Burntmeat and the kitchen My Arm (Troll Stronghold, level 1). */
         val BURNTMEAT = coords("1_44_157_30_8")
-        val KITCHEN_ARM = coords("1_44_157_27_6")
+        val KITCHEN_ARM = coords("1_44_157_39_5")
         /** The roof My Arm (`myarm_fixed`, 2830,3697; Companions spawns it). */
         val ROOF_ARM = coords("0_44_57_14_49")
         /** Ardougne dock: Captain Barnaby (QH 2683,3275) and My Arm beside him (`myarm_multi_ardougne`). */
