@@ -28,6 +28,7 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "LOCAL-CHECK-FIXTURES cases=", "LOCAL-CHECK steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
+           "SPEC-TOOLS-FIXTURES cases=",
            "rules=quest-dupe,quest-item,loc-twin"]
 
 [feature.boot]
@@ -68,6 +69,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
+"tools/quest-check/quest_speclint.py" = ["tools/quest-check/quest_spec_tools_test.py"]
 # G1: the quest static checks and their shared QuestDef discovery share one fixture file.
 "tools/quest-check/quest_check.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/questdefs.py" = ["tools/quest-check/quest_check_test.py"]
@@ -88,6 +90,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/stage_invisible_test.py" = "STAGE-INVISIBLE-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
+"tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
 "tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
 

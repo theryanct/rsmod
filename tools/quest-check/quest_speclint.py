@@ -631,6 +631,29 @@ def npc_spawns(repo):
     return out
 
 
+_FIND_INDEX = {}
+
+
+def find_index(repo):
+    """{name: {files}} for every `find("name"` in content/**/*.kt: ONE git grep per repo, shared by
+    every npc_handlers call (one grep per npc cost about 0.3 s each, 16 s of a one-spec lint). Same
+    matches as the per-npc `git grep -l -F 'find("<npc>"'`. None when git cannot run."""
+    if repo not in _FIND_INDEX:
+        try:
+            r = subprocess.run(["git", "-C", repo, "grep", "-o", "-E", r'find\("[^"]*"', "--", "content/**/*.kt"],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+        except OSError:
+            _FIND_INDEX[repo] = None
+            return None
+        idx = {}
+        for line in r.stdout.splitlines():
+            path, sep, rest = line.partition(':find("')
+            if sep:
+                idx.setdefault(rest[:-1], set()).add(path)
+        _FIND_INDEX[repo] = idx
+    return _FIND_INDEX[repo]
+
+
 def npc_handlers(repo, npc, exclude_pkg):
     """How Kotlin outside [exclude_pkg] binds Talk-to on [npc]: {"raw": [files], "default": [files],
     "shared": [files]}. Per package that declares the npc (`val x = find("npc"...)`, typed or not),
@@ -638,11 +661,10 @@ def npc_handlers(repo, npc, exclude_pkg):
     (bypasses QuestTalk: the spec's block never runs, or the boot fails on two handlers);
     QuestTalk.default(...x...) = the npc's standard dialogue; QuestTalk.register / want = shared."""
     out = {"raw": [], "default": [], "shared": []}
-    try:
-        hits = subprocess.run(["git", "-C", repo, "grep", "-l", "-F", f'find("{npc}"', "--", "content/**/*.kt"],
-                              capture_output=True, text=True).stdout.split()
-    except OSError:
+    index = find_index(repo)
+    if index is None:
         return out
+    hits = sorted(index.get(npc, ()))
     ex = os.path.relpath(exclude_pkg, repo).replace("\\", "/") + "/" if exclude_pkg else None
     seen_pkgs = set()
     for f in hits:

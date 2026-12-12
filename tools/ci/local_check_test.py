@@ -345,6 +345,94 @@ def case_real_workflow_classified():
     return rc == 0 and has(out, "unclassified=0") and "UNCLASSIFIED" not in out
 
 
+SCOPE_STEPS = step("A", "echo a") + step("B", "echo b")
+SCOPE_ROWS = {lc.INPUTS: "# rows\nA\tcontent/a/*\n"}
+
+
+def put(d, rel, body="x\n"):
+    os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+    with open(os.path.join(d, rel), "w", newline="\n") as f:
+        f.write(body)
+
+
+def case_changed_miss_scopes():
+    """A step whose inputs did not change is SCOPED; a step with no row still runs."""
+    d = mkrepo(SCOPE_STEPS, files=SCOPE_ROWS)
+    put(d, "content/b/x.txt")
+    rc, out = run(d, "--no-cache", "--changed", "HEAD")
+    return (rc == 0 and has(out, "SCOPED rc=- 0.0s A", "ok rc=0", "s B\n", "scoped=1", "changed=1 base=HEAD")
+            and "wall=" in out)
+
+
+def case_changed_hit_runs():
+    d = mkrepo(SCOPE_STEPS, files=SCOPE_ROWS)
+    put(d, "content/a/deep/y.txt")
+    rc, out = run(d, "--no-cache", "--changed", "HEAD")
+    return rc == 0 and "SCOPED" not in out and has(out, "s A\n", "scoped=0")
+
+
+def case_changed_no_row_red_still_red():
+    """must-fail: scoping never hides a red step that has no inputs row."""
+    d = mkrepo(step("A", "echo a") + step("B", "python3 -c 'import sys; sys.exit(4)'"), files=SCOPE_ROWS)
+    put(d, "content/b/x.txt")
+    rc, out = run(d, "--no-cache", "--changed", "HEAD")
+    return rc == 1 and has(out, "RED rc=4", "SCOPED rc=- 0.0s A")
+
+
+def case_changed_run_all_triggers():
+    """A change to shared tools, a .sym, a configs file or the workflow runs every step."""
+    ok = True
+    for rel in ("tools/ci/x.py", ".data/symbols/npc.sym", "content/q/configs/Refs.kt", "content/x/y.sym",
+                ".github/workflows/other.yml", "engine/game/A.kt"):
+        d = mkrepo(SCOPE_STEPS, files=SCOPE_ROWS)
+        put(d, rel)
+        rc, out = run(d, "--no-cache", "--changed", "HEAD")
+        ok &= rc == 0 and "SCOPED" not in out and f"all=[{rel} changed]" in out
+    return ok
+
+
+def case_changed_bad_base_runs_all():
+    """must-fail-safe: an unreadable diff runs everything."""
+    d = mkrepo(SCOPE_STEPS, files=SCOPE_ROWS)
+    put(d, "content/b/x.txt")
+    rc, out = run(d, "--no-cache", "--changed", "no-such-ref")
+    return rc == 0 and "SCOPED" not in out and has(out, "changed=? base=no-such-ref", "could not be read")
+
+
+def case_changed_committed_diff():
+    """Commits since BASE count, not only the working tree."""
+    d = mkrepo(SCOPE_STEPS, files=SCOPE_ROWS)
+    base = subprocess.run(["git", "-C", d, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    put(d, "content/a/z.txt")
+    for cmd in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "y"]):
+        subprocess.run(["git", "-C", d] + cmd, check=True, capture_output=True)
+    rc, out = run(d, "--no-cache", "--changed", base)
+    return rc == 0 and "SCOPED" not in out and "changed=1" in out
+
+
+def case_inputs_rows_checked():
+    """An inputs row naming no step, or with no globs, is unclassified (anti-drift)."""
+    d = mkrepo(SCOPE_STEPS, files={lc.INPUTS: "Gone\tcontent/*\nB\t\n"})
+    rc, out = run(d, "--list")
+    return rc == 1 and has(out, "inputs row names no step: Gone", "inputs row without globs: B")
+
+
+def case_plain_run_never_scoped():
+    """Without --changed (CI, check.sh default) nothing is scoped."""
+    d = mkrepo(SCOPE_STEPS, files=SCOPE_ROWS)
+    put(d, "content/b/x.txt")
+    rc, out = run(d, "--no-cache")
+    return rc == 0 and "SCOPED" not in out and "scoped=0" in out
+
+
+def case_real_inputs_rows_valid():
+    """The real inputs file names real steps (each row a fixture step, no stale names)."""
+    rows, _ = lc.plan(REPO)
+    inputs, problems = lc.load_inputs(REPO, {n for n, _, _ in rows})
+    return not problems and len(inputs) >= 1 and all(n.endswith(("fixtures", "fixtures (G1)", "fixtures (C1)"))
+                                                       for n in inputs)
+
+
 CASES = [
     ("pass: every static step green", case_pass),
     ("fail: the red step is named, and the steps after it still run", case_red_named_and_all_run),
@@ -380,6 +468,15 @@ CASES = [
     ("check.sh passes local_check's exit through", case_check_sh_passes_exit),
     ("the runner's bash is an absolute path, never WSL's launcher", case_bash_absolute),
     ("anti-drift: the real batch-boot.yml boot job is fully classified", case_real_workflow_classified),
+    ("--changed: a step whose inputs did not change is scoped, no-row steps run", case_changed_miss_scopes),
+    ("--changed: a matching change runs the step", case_changed_hit_runs),
+    ("fail: --changed never hides a red step without an inputs row", case_changed_no_row_red_still_red),
+    ("--changed: tools, .sym, configs, workflow, engine changes run everything", case_changed_run_all_triggers),
+    ("--changed: an unreadable diff runs everything", case_changed_bad_base_runs_all),
+    ("--changed: commits since BASE count", case_changed_committed_diff),
+    ("fail: an inputs row naming no step or with no globs", case_inputs_rows_checked),
+    ("a plain run (CI) never scopes", case_plain_run_never_scoped),
+    ("the real inputs file names only real fixture steps", case_real_inputs_rows_valid),
 ]
 
 

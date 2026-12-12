@@ -29,11 +29,19 @@ flow / anchor values, job `defaults:`, job env with expressions).
 Extra local steps (not in CI): the kotlin.test import check, and the Wiki grade of every quest spec
 (needs WIKI_CACHE; allowlisted when absent, since CI has no Wiki copy).
 
-Usage: python3 -I tools/ci/local_check.py [--root DIR] [--list] [--no-cache]
+--changed [BASE] (laptop only; CI and a plain run stay full): the changed files are `git diff BASE...HEAD`
+(BASE defaults to origin/main) plus the working tree and untracked files. A step listed in
+tools/ci/local_check_inputs.tsv (step name<TAB>space-separated globs) runs only when a changed file
+matches one of its globs, else it prints SCOPED. A step with no row always runs, so the file can only
+narrow what it names. Everything runs when a changed file matches RUN_ALL (the workflow, this checker
+and its lists, shared tool modules, symbols, cache types and configs) or when the diff cannot be read.
+
+Usage: python3 -I tools/ci/local_check.py [--root DIR] [--list] [--no-cache] [--changed [BASE]]
   --list      classify only (no runs, no cache): the anti-drift check
   --no-cache  skip the cache preparation (fixtures with no cache steps)
 Exit 0 only when no step is red and nothing is unclassified.
 """
+import fnmatch
 import os
 import re
 import shlex
@@ -44,6 +52,11 @@ import time
 
 WORKFLOW = ".github/workflows/batch-boot.yml"
 ALLOW = "tools/ci/local_check_skip_allow.tsv"
+INPUTS = "tools/ci/local_check_inputs.tsv"
+# A change matching any of these runs every step under --changed (many gates read these).
+RUN_ALL = [".github/**", "tools/ci/*", "tools/quest-check/*", "tools/rail/**", ".data/**", "*.sym",
+           "api/**", "engine/**", "*/configs/*", "*gameval*", "*/type/*", "build.gradle.kts",
+           "settings.gradle.kts", "gradle/**"]
 JOB = "boot"
 BUDGET = 60
 STATIC_CMDS = {"python3", "python", "ls", "echo", "exit", "continue", "break", "true", "false", "test", "[",
@@ -347,6 +360,60 @@ def plan(root):
     return rows, problems
 
 
+def load_inputs(root, names):
+    """{step name: [globs]}, [problems]. A row naming no step, or with no globs, is a problem."""
+    out, problems = {}, []
+    p = os.path.join(root, INPUTS)
+    if not os.path.exists(p):
+        return out, problems
+    for k, line in enumerate(open(p, encoding="utf-8"), 1):
+        line = line.rstrip("\r\n")
+        if not line.strip() or line.startswith("#"):
+            continue
+        f = line.split("\t")
+        globs = f[1].split() if len(f) > 1 else []
+        if not globs:
+            problems.append(f"{INPUTS}:{k}: inputs row without globs: {f[0]}")
+        elif f[0] not in names:
+            problems.append(f"{INPUTS}:{k}: inputs row names no step: {f[0]}")
+        else:
+            out[f[0]] = globs
+    return out, problems
+
+
+def matches(path, globs):
+    """fnmatch, where `*` also crosses `/` (a glob can only match more, never less)."""
+    return any(fnmatch.fnmatchcase(path, g) for g in globs)
+
+
+def changed_files(root, base):
+    """Paths changed vs BASE (merge base...HEAD), in the working tree, or untracked; None if git fails."""
+    out = set()
+    for cmd in (["diff", "--name-only", f"{base}...HEAD"], ["diff", "--name-only", "HEAD"],
+                ["ls-files", "--others", "--exclude-standard"]):
+        r = subprocess.run(["git", "-C", root] + cmd, capture_output=True, text=True, errors="replace")
+        if r.returncode != 0:
+            return None
+        out |= {p.strip() for p in r.stdout.splitlines() if p.strip()}
+    return sorted(out)
+
+
+def scope(rows, inputs, changed):
+    """Rows with kind 'scoped' for run steps none of whose inputs changed. -> (rows, why_all or None)."""
+    if changed is None:
+        return rows, "the diff could not be read"
+    trigger = next((p for p in changed if matches(p, RUN_ALL)), None)
+    if trigger:
+        return rows, f"{trigger} changed"
+    out = []
+    for name, kind, payload in rows:
+        if kind == "run" and name in inputs and not any(matches(p, inputs[name]) for p in changed):
+            out.append((name, "scoped", "no input changed"))
+        else:
+            out.append((name, kind, payload))
+    return out, None
+
+
 def find_bash():
     """An absolute path to bash: $LOCAL_CHECK_BASH, else (Windows) Git for Windows' bin/bash.exe found
     above git.exe, else `bash` on PATH. Never a bare "bash": on Windows that resolves to System32's WSL
@@ -385,7 +452,19 @@ def run_step(root, script, env):
 
 def main(argv):
     root = os.path.abspath(argv[argv.index("--root") + 1]) if "--root" in argv else os.getcwd()
+    t_wall = time.time()
     rows, problems = plan(root)
+    names = {n for n, _, _ in rows}
+    inputs, iprob = load_inputs(root, names)
+    problems += iprob
+    scoped_note = ""
+    if "--changed" in argv:
+        i = argv.index("--changed")
+        base = argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith("--") else "origin/main"
+        changed = changed_files(root, base)
+        rows, why_all = scope(rows, inputs, changed)
+        scoped_note = f" changed={'?' if changed is None else len(changed)} base={base}" + (
+            f" all=[{why_all}]" if why_all else "")
     if "--list" in argv:
         for name, kind, payload in rows:
             print(f"LOCAL-CHECK-PLAN {kind} {name}" + (f"   [{payload}]" if kind != "run" else ""))
@@ -393,13 +472,17 @@ def main(argv):
             print(f"LOCAL-CHECK UNCLASSIFIED {p}")
         print(f"LOCAL-CHECK-PLAN steps={len(rows)} unclassified={len(problems)}")
         return 1 if problems else 0
-    t0, red, ran, skipped = time.time(), 0, 0, 0  # the total includes a first-run cache copy
+    t0, red, ran, skipped, nscoped = time.time(), 0, 0, 0, 0  # the total includes a first-run cache copy
     if "--no-cache" not in argv and any(k == "run" for _, k, _ in rows):
         why = prepare_cache(root)
         if why:
             problems.append(f"game cache: {why}")
             rows = []  # nothing runs without a valid cache: a partial cache is a red, not a pass
     for name, kind, payload in rows:
+        if kind == "scoped":
+            nscoped += 1
+            print(f"LOCAL-CHECK SCOPED rc=- 0.0s {name}   [{payload}]", flush=True)
+            continue
         if kind != "run":
             skipped += 1
             print(f"LOCAL-CHECK {'SKIP' if kind == 'skip' else 'COND-SKIP'} rc=- 0.0s {name}   [{payload}]", flush=True)
@@ -416,8 +499,10 @@ def main(argv):
     for p in problems:
         print(f"LOCAL-CHECK UNCLASSIFIED {p}")
     total = time.time() - t0
-    print(f"LOCAL-CHECK steps={ran + skipped} ran={ran} red={red} skipped={skipped} unclassified={len(problems)} "
-          f"secs={total:.0f} budget={BUDGET}" + (" OVER" if total > BUDGET else ""))
+    wall = time.time() - t_wall
+    print(f"LOCAL-CHECK steps={ran + skipped + nscoped} ran={ran} red={red} skipped={skipped} scoped={nscoped} "
+          f"unclassified={len(problems)} secs={total:.0f} wall={wall:.0f} budget={BUDGET}"
+          + (" OVER" if total > BUDGET else "") + scoped_note)
     return 1 if red or problems else 0
 
 
