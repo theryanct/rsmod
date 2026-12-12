@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Stage-visibility gate (trust pyramid #1, 2026-12-10). PlaythroughRunner.stageVisibility logs
+"""Stage-visibility gate (trust pyramid #1, 2026-12-10; note expiry v8 V1, 2026-12-12).
+PlaythroughRunner.stageVisibility logs
 `STAGE-INVISIBLE <quest> <value> <x,z,level> nearest=<npc>(<id>)@x,z,l d=N <QH text>` when the
 player left a quest value whose Quest Helper NpcStep had no npc a client shows (resolved form, models
 + an op) within 8 tiles of its point: not a live npc, not an unstaged world spawn (STAGE-SPAWN
@@ -7,59 +8,141 @@ evidence), not an npc the step itself spawned. This collects those lines from th
 and fails on any (quest, value, tile) not in tools/quest-check/stage_invisible_baseline.tsv.
 
 Baseline columns: quest, value, x,z,level, nearest=... (WRITTEN BY THIS GATE, never by hand: a
-hand-typed distance was wrong 12-10), then an optional note. A note starting QH-MISMATCH or
-TRIGGER-SPAWN must cite `path:line` of a file in the repo (the Quest Helper / trigger source it
-rests on); the gate fails when the cited file or line doesn't exist.
+hand-typed distance was wrong 12-10), then an optional note.
+
+Notes (a reviewed claim that the row is not a real gap) EXPIRE. Every note must end in
+`files=<12 hex>`: a hash over the quest's files (the directory of the Kotlin file declaring
+`name = "<quest>"`, plus <Stem>PlaythroughTest.kt if present) and the row's nearest= value. When either
+changes, the gate fails with "note expired" until the row is re-adjudicated and re-stamped
+(`--stamp <quest>`). A note starting QH-MISMATCH or TRIGGER-SPAWN must also cite `path:line` of a
+file in the repo; the gate fails when the cited file or line doesn't exist. A note removed or edited
+changes a baseline line, which ratchet-guard (tools/ci/rail_rows.py) fails without a SHIP line.
 
 Baseline rows that no longer occur are listed (not a failure: a test that did not run would
 otherwise fail the gate; integ_evidence covers that).
-Usage: python3 -I tools/ci/stage_invisible.py [results root, default .] [--write-baseline]
-  --write-baseline  rewrite the baseline from this run: seen rows only (cleared rows pruned), the
-                    gate's nearest= column, existing notes kept.
+
+Usage: python3 -I tools/ci/stage_invisible.py [results root, default .]
+         [--write-baseline --sha <HEAD sha>]   rewrite the baseline from this run: seen rows only
+              (cleared rows pruned), the gate's nearest= column, notes kept as they are (never
+              re-stamped). Refused unless the checkout is at <sha> and every integration test file
+              of that checkout has a result with >= 1 case and no failure or error (a crashed or
+              skipped test would look like cleared rows and drop rows and notes).
+         [--stamp <quest>]   re-stamp that quest's notes after re-adjudication (a reviewed change).
 """
+import hashlib
 import html
 import os
 import re
+import subprocess
 import sys
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 BASELINE = os.path.join("tools", "quest-check", "stage_invisible_baseline.tsv")
 RX = re.compile(r"STAGE-INVISIBLE\t([^\t\n<]*)\t([^\t\n<]*)\t([^\t\n<]*)(?:\t(nearest=[^\t\n<]*))?")
 NOTE_KINDS = ("QH-MISMATCH", "TRIGGER-SPAWN")
 CITE = re.compile(r"([\w./-]+\.\w+):(\d+)")
+STAMP = re.compile(r"\s*\bfiles=([0-9a-f]{12})\s*$")
+QUEST_SRC = ("content",)
 HEADER = ("# quest\tvalue\tx,z,level\tnearest world spawn (written by tools/ci/stage_invisible.py --write-baseline)"
-          "\tnote (QH-MISMATCH / TRIGGER-SPAWN must cite path:line)\n")
+          "\tnote (QH-MISMATCH / TRIGGER-SPAWN must cite path:line; every note ends files=<stamp>)\n")
+FAILED_RX = re.compile(r'<testsuite\b[^>]*\b(?:failures|errors)="([1-9]\d*)"')
 
 
-def load_baseline():
+def load_baseline(path=BASELINE):
+    """-> {(quest, value, tile): (nearest, note)}"""
     rows = {}
-    if os.path.exists(BASELINE):
-        for line in open(BASELINE, encoding="utf-8"):
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
             p = line.rstrip("\n").split("\t")
             if len(p) >= 3 and not line.startswith("#"):
+                near = next((c for c in p[3:] if c.startswith("nearest=")), "")
                 note = next((c for c in p[3:] if c and not c.startswith("nearest=")), "")
-                rows[tuple(p[:3])] = note
+                rows[tuple(p[:3])] = (near, note)
     return rows
 
 
-def bad_citation(note):
+def bad_citation(note, repo="."):
     """Why a QH-MISMATCH / TRIGGER-SPAWN note's file:line citation fails, or None."""
     if not note.startswith(NOTE_KINDS):
         return None
-    cites = CITE.findall(note)
+    cites = CITE.findall(STAMP.sub("", note))
     if not cites:
         return "cites no path:line"
     for path, line in cites:
-        if not os.path.isfile(path):
+        full = os.path.join(repo, path)
+        if not os.path.isfile(full):
             return f"cites {path}, which doesn't exist"
-        n = sum(1 for _ in open(path, encoding="utf-8", errors="replace"))
+        n = sum(1 for _ in open(full, encoding="utf-8", errors="replace"))
         if int(line) < 1 or int(line) > n:
             return f"cites {path}:{line}, but the file has {n} lines"
     return None
 
 
-def main(argv):
-    args = [a for a in argv if not a.startswith("--")]
-    root = args[0] if args else "."
+def quest_files(repo, quest):
+    """The quest's files: every file in the directory of the one Kotlin file that declares
+    `name = "<quest>"`, plus <Stem>PlaythroughTest.kt anywhere under content. -> (paths, error)"""
+    decl = re.compile(r'^\s*name\s*=\s*"' + re.escape(quest) + r'"\s*,?\s*$', re.M)
+    hits, tests = [], {}
+    for root in QUEST_SRC:
+        for dp, dns, fns in os.walk(os.path.join(repo, root)):
+            dns[:] = [d for d in dns if d not in ("build", ".gradle")]
+            for fn in fns:
+                if not fn.endswith(".kt"):
+                    continue
+                p = os.path.join(dp, fn)
+                if fn.endswith("PlaythroughTest.kt"):
+                    tests[fn] = p
+                elif "/src/main/" in p.replace(os.sep, "/") and decl.search(open(p, encoding="utf-8", errors="replace").read()):
+                    hits.append(p)
+    if len(hits) != 1:
+        return None, f"quest {quest!r} is declared in {len(hits)} files (need exactly 1)"
+    d = os.path.dirname(hits[0])
+    paths = sorted(os.path.join(d, f) for f in os.listdir(d) if os.path.isfile(os.path.join(d, f)))
+    stem = os.path.basename(hits[0])[:-3]
+    if f"{stem}PlaythroughTest.kt" in tests:
+        paths.append(tests[f"{stem}PlaythroughTest.kt"])
+    return [os.path.relpath(p, repo).replace(os.sep, "/") for p in paths], None
+
+
+def stamp_of(repo, quest, nearest):
+    """12-hex hash of the quest's files (path + bytes, LF-normalized) and the row's nearest=. -> (stamp, error)"""
+    paths, err = quest_files(repo, quest)
+    if err:
+        return None, err
+    h = hashlib.sha256()
+    for p in paths:
+        h.update(p.encode() + b"\0" + open(os.path.join(repo, p), "rb").read().replace(b"\r\n", b"\n") + b"\0")
+    h.update(nearest.encode())
+    return h.hexdigest()[:12], None
+
+
+def note_errors(base, repo=".", stamper=stamp_of):
+    """-> [(key, why)] for every noted row whose note is uncited, unstamped or expired."""
+    out, cache = [], {}
+    for k, (near, note) in sorted(base.items()):
+        if not note:
+            continue
+        why = bad_citation(note, repo)
+        if not why:
+            m = STAMP.search(note)
+            if not m:
+                why = "has no files=<stamp> (every note expires with its quest's files; run --stamp after review)"
+            else:
+                ck = (k[0], near)
+                if ck not in cache:
+                    cache[ck] = stamper(repo, k[0], near)
+                st, err = cache[ck]
+                if err:
+                    why = f"cannot be checked: {err}"
+                elif st != m.group(1):
+                    why = (f"expired: {k[0]}'s files or this row's nearest= changed since it was reviewed "
+                           f"(stamp {m.group(1)}, now {st}); re-adjudicate, then --stamp")
+        if why:
+            out.append((k, why))
+    return out
+
+
+def scan(root):
     seen, nearest, judged, spawned = set(), {}, {}, 0
     for dp, dns, fns in os.walk(root):
         dns[:] = [d for d in dns if d not in (".git", ".gradle")]
@@ -73,29 +156,114 @@ def main(argv):
                 spawned += text.count("STAGE-SPAWN\t")
                 for q, n in re.findall(r"STAGE-JUDGED\t([^\t\n<]*)\t(\d+)", text):
                     judged[q] = max(judged.get(q, 0), int(n))
+    return seen, nearest, judged, spawned
+
+
+def evidence_error(repo, results, sha, head=None, failed=None):
+    """None when the results are a complete, clean run of this checkout; else why --write-baseline refuses."""
+    if not sha or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return "--write-baseline needs --sha <full 40-char sha of the run>"
+    if head is None:
+        r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True)
+        head = r.stdout.strip()
+    if head != sha:
+        return f"checkout is {head[:9] or '?'}, not the run's {sha[:9]}"
+    sys.path.insert(0, HERE)
+    import integ_evidence as ie
+    expected, suites = ie.source_tests(repo), ie.result_suites(results)
+    bad = [p for p, fqn in expected.items()
+           if sum(c for n, c in suites.items() if n == fqn or n.startswith(fqn + "$")) == 0]
+    if bad:
+        return f"{len(bad)} of {len(expected)} test files have no result with cases (e.g. {sorted(bad)[0]})"
+    if failed is None:
+        failed = []
+        for dp, _, fns in os.walk(results):
+            for fn in fns:
+                if fn.startswith("TEST-") and fn.endswith(".xml"):
+                    if FAILED_RX.search(open(os.path.join(dp, fn), encoding="utf-8", errors="replace").read(4000)):
+                        failed.append(fn)
+    if failed:
+        return f"{len(failed)} result suites failed or errored (e.g. {sorted(failed)[0]}): a stopped test drops rows"
+    return None
+
+
+def write_baseline(seen, nearest, base, path=BASELINE):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(HEADER)
+        for k in sorted(seen):
+            note = base.get(k, ("", ""))[1]
+            f.write("\t".join(list(k) + [nearest.get(k, "nearest=?")] + ([note] if note else [])) + "\n")
+
+
+def restamp(base, quest, repo=".", stamper=stamp_of):
+    """-> (rows, count, error): the quest's notes with a fresh files= stamp."""
+    out, n = dict(base), 0
+    for k, (near, note) in base.items():
+        if k[0] != quest or not note:
+            continue
+        st, err = stamper(repo, quest, near)
+        if err:
+            return None, 0, err
+        out[k] = (near, STAMP.sub("", note).rstrip() + f" files={st}")
+        n += 1
+    if not n:
+        return None, 0, f"no noted rows for {quest!r}"
+    return out, n, None
+
+
+def save_rows(rows, path=BASELINE):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(HEADER)
+        for k in sorted(rows):
+            near, note = rows[k]
+            f.write("\t".join(list(k) + [near or "nearest=?"] + ([note] if note else [])) + "\n")
+
+
+def opt(argv, name):
+    if name in argv:
+        i = argv.index(name)
+        return argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith("--") else ""
+    return None
+
+
+def main(argv):
+    vals = {opt(argv, "--sha"), opt(argv, "--stamp")}
+    args = [a for a in argv if not a.startswith("--") and a not in vals]
+    root = args[0] if args else "."
     base = load_baseline()
+    quest = opt(argv, "--stamp")
+    if quest is not None:
+        rows, n, err = restamp(base, quest)
+        if err:
+            print(f"::error::stage_invisible --stamp: {err}")
+            return 1
+        save_rows(rows)
+        print(f"stage_invisible: re-stamped {n} notes for {quest}")
+        return 0
+    seen, nearest, judged, spawned = scan(root)
     if "--write-baseline" in argv:
-        with open(BASELINE, "w", encoding="utf-8", newline="\n") as f:
-            f.write(HEADER)
-            for k in sorted(seen):
-                f.write("\t".join(list(k) + [nearest.get(k, "nearest=?")] + ([base[k]] if base.get(k) else [])) + "\n")
+        err = evidence_error(".", root, opt(argv, "--sha"))
+        if err:
+            print(f"::error::stage_invisible --write-baseline refused: {err}")
+            return 1
+        write_baseline(seen, nearest, base)
         print(f"stage_invisible: wrote {len(seen)} rows ({len(set(base) - seen)} pruned, {len(seen - set(base))} added)")
         return 0
     new = sorted(seen - set(base))
     gone = sorted(set(base) - seen)
-    cite_bad = [(k, why) for k, note in sorted(base.items()) if (why := bad_citation(note))]
+    bad_notes = note_errors(base)
     print(f"STAGE-INVISIBLE seen={len(seen)} baseline={len(base)} new={len(new)} not_seen={len(gone)} "
           f"via_world_spawn={spawned} quests_with_qh={len(judged)} quests_judged={sum(1 for n in judged.values() if n)} "
-          f"points_judged={sum(judged.values())} bad_citations={len(cite_bad)}")
+          f"points_judged={sum(judged.values())} bad_notes={len(bad_notes)}")
     for k in new:
         q, n, o = k
         print(f"::error::STAGE-INVISIBLE new: {q} at value {n}: nothing a player can see or click near {o} "
               f"(Quest Helper's npc step; {nearest.get(k, 'nearest=?')})")
-    for (q, n, o), why in cite_bad:
+    for (q, n, o), why in bad_notes:
         print(f"::error::stage_invisible baseline: {q}\t{n}\t{o}: the note {why}")
     for q, n, o in gone:
         print(f"  baseline row not seen (fixed? remove it): {q}\t{n}\t{o}")
-    return 1 if new or cite_bad else 0
+    return 1 if new or bad_notes else 0
 
 
 if __name__ == "__main__":

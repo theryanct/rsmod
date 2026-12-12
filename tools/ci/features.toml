@@ -24,7 +24,7 @@ job = "boot"
 signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases=",
            "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
            "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
-           "DEPLOY-CHECK-FIXTURES cases=",
+           "DEPLOY-CHECK-FIXTURES cases=", "STAGE-INVISIBLE-FIXTURES cases=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: "]
 
 [feature.boot]
@@ -60,6 +60,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/baseline_ratchet.py" = ["tools/ci/rail_rows_test.py"]
 "tools/ci/gate_eval.py" = ["tools/ci/gate_eval_test.py"]
 "tools/ci/deploy_check.py" = ["tools/ci/deploy_check_test.py"]
+"tools/ci/stage_invisible.py" = ["tools/ci/stage_invisible_test.py"]
 "tools/quest-check/op_coverage.py" = ["tools/quest-check/op_coverage_test.py"]
 "tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
 
@@ -72,6 +73,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/rail_rows_test.py" = "RAIL-ROWS-FIXTURES cases="
 "tools/ci/gate_eval_test.py" = "GATE-EVAL-FIXTURES cases="
 "tools/ci/deploy_check_test.py" = "DEPLOY-CHECK-FIXTURES cases="
+"tools/ci/stage_invisible_test.py" = "STAGE-INVISIBLE-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
 

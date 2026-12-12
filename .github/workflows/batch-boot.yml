@@ -312,6 +312,10 @@ jobs:
       - name: Deploy check fixtures
         run: python3 -I tools/ci/deploy_check_test.py
 
+      # tools/ci/stage_invisible.py (the stage-visibility gate in the full suite): note expiry, write guard.
+      - name: Stage visibility fixtures
+        run: python3 -I tools/ci/stage_invisible_test.py
+
       - name: Op coverage fixtures (C1)
         run: python3 -I tools/quest-check/op_coverage_test.py
 
