@@ -181,6 +181,9 @@ private val CLOCK_VARPS = setOf("map_clock", "playtime", "date_vars")
 /** Strict runs: login recounts quest points from quest states (a test's injected qp is replaced). */
 private val DERIVED_VARPS = setOf("qp", "qp_total")
 
+/** The qp_total varbits the login recounts (the rest of that varp, e.g. tog_countdown, is not derived). */
+private val DERIVED_QP_TOTAL_VARBITS = listOf("qp_max", "quests_completed_count", "quests_total_count")
+
 /**
  * Varps the login recounts from the player's own state (the collection log), so the strict warm-up
  * ([warmUpRelog]) does not treat them as setup state. Add a varp here only with evidence.
@@ -804,6 +807,15 @@ class PlaythroughRunner(
             if (now != splitBefore[i]) lost += "quest var ${split.first} ${splitBefore[i]} -> $now"
         }
         if (lost.isNotEmpty()) fail("lost on relog ($label, setup state): ${lost.joinToString("; ")}")
+        // Login recounted qp from quest states and replaced the injected value: put it back, or a
+        // quest's own qp check (Heroes' Quest: 55) would fail on the runner's account.
+        lastSetQuestPoints?.let { qp ->
+            val type = deps.varpTypes.types[PlaythroughNames.varp("qp")] ?: fail("no qp varp type")
+            if (player.vars[type] != qp) {
+                log(label, "login recounted qp ${player.vars[type]}; restored the setup's $qp")
+                VarPlayerIntMapSetter.set(player, type, qp)
+            }
+        }
         if (player.coords != at) {
             // Teleport-allowed in strict mode too: undoes a login relocation before step 1.
             prepareZone(at)
@@ -857,7 +869,12 @@ class PlaythroughRunner(
                 isCounterVarp(name) -> Unit
                 // Login recounts quest points from quest states: a test's injected qp is replaced (the
                 // same exemption relog() makes in strict mode; Heroes' Quest 55 -> 13, run 48932307122).
-                name in DERIVED_VARPS -> Unit
+                name == "qp" -> Unit
+                // qp_total: only the recounted varbits are exempt; any other cleared bit is a loss.
+                name == "qp_total" ->
+                    (value and now.inv() and derivedQpTotalMask().inv()).takeIf { it != 0 }?.let {
+                        out += "varp $name $value -> $now (bits cleared: $it)"
+                    }
                 // Clocks and regenerating varps: the ones relog() already lets rise. A +1 can clear
                 // low bits (7 -> 8), so they may rise, never fall.
                 name in CLOCK_VARPS || name in REGEN_VARPS ->
@@ -1782,7 +1799,22 @@ class PlaythroughRunner(
         }
     }
 
+    /** Bits of qp_total that login recomputes (see [DERIVED_QP_TOTAL_VARBITS]). */
+    private fun derivedQpTotalMask(): Int {
+        var mask = 0
+        for (name in DERIVED_QP_TOTAL_VARBITS) {
+            val type = deps.varBitTypes.types[PlaythroughNames.varbit(name)] ?: continue
+            if (varpName(type.baseVar.id) != "qp_total") continue
+            for (bit in type.bits) mask = mask or (1 shl bit)
+        }
+        return mask
+    }
+
+    /** The last quest points a step set: login recounts qp, so the warm-up restores it. */
+    private var lastSetQuestPoints: Int? = null
+
     private fun setQuestPoints(points: Int) {
+        lastSetQuestPoints = points
         val type = deps.varpTypes.types[PlaythroughNames.varp("qp")] ?: fail("no qp varp type")
         VarPlayerIntMapSetter.set(player, type, points)
         if (player.vars[type] != points) fail("quest points read ${player.vars[type]}, set $points")

@@ -128,6 +128,36 @@ class StrictWarmUpRelogTest {
         assertTrue("collection log obj $LOG_OBJ 1 -> 0" in e.message.orEmpty(), "expected the lost entry in: ${e.message}")
     }
 
+    /** The login recount replaces the setup's quest points; the warm-up puts them back. */
+    @Test
+    fun GameTestState.`strict - the warm-up restores the setup's quest points after the login recount`() {
+        LoginFixtureScript.mode = Mode.RECOUNT_QP
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, LoginFixtureScript::class) {
+                setQuestPoints(55)
+                server("qp after the warm-up") { player ->
+                    check(LoginFixtureScript.get(player, "qp") == 55) { "qp reads ${LoginFixtureScript.get(player, "qp")}, not the setup's 55" }
+                }
+            }
+        ) { LoginFixtureScript.armed = true }
+    }
+
+    /** Only the recounted qp_total varbits are exempt: tog_countdown (bits 10-19) is not. */
+    @Test
+    fun GameTestState.`strict - a non-derived bit cleared in qp_total is lost`() {
+        LoginFixtureScript.mode = Mode.DROP_TOG
+        PlaythroughMode.strict = true
+        val e =
+            assertThrows<PlaythroughFailure> {
+                runPlaythrough(relogOnly()) {
+                    LoginFixtureScript.set(player, "qp_total", LoginFixtureScript.get(player, "qp_total") or TOG_BITS)
+                    LoginFixtureScript.armed = true
+                }
+            }
+        assertRelogLoss(e, "qp_total")
+    }
+
     /** The collection log is recounted at login (a test-set 7 reads 0): not setup state to lose. */
     @Test
     fun GameTestState.`strict - a varp the login recounts is not setup state`() {
@@ -151,6 +181,8 @@ class StrictWarmUpRelogTest {
         SWAP_BIT,
         RAISE_QUEST,
         DROP_LOG,
+        RECOUNT_QP,
+        DROP_TOG,
     }
 
     class LoginFixtureScript @Inject constructor(private val varpTypes: VarpTypeList) : PluginScript() {
@@ -164,6 +196,8 @@ class StrictWarmUpRelogTest {
                     // Clears bit 0, sets bit 3 (and keeps bit 1): 3 -> 10 rises numerically.
                     // Armed by the test's setup lambda: the world's first login (before the runner) must not raise it.
                     Mode.RAISE_QUEST -> if (armed && player.questState(COOKS_ASSISTANT) == 0) player.setQuestState(COOKS_ASSISTANT, 1)
+                    Mode.RECOUNT_QP -> if (armed) set(player, "qp", 13)
+                    Mode.DROP_TOG -> if (armed) set(player, "qp_total", get(player, "qp_total") and TOG_BITS.inv())
                     Mode.DROP_LOG -> player.collectionLog.obtained.clear()
                     Mode.SWAP_BIT -> set(player, DROP_VARP, (get(player, DROP_VARP) and 1.inv()) or 8)
                 }
@@ -193,5 +227,6 @@ class StrictWarmUpRelogTest {
         const val DROP_VARP = "hunting_trail_basevar11"
         const val COUNTER_VARP = "collection_count"
         const val LOG_OBJ = 4151
+        const val TOG_BITS = 0x3FF shl 10
     }
 }
