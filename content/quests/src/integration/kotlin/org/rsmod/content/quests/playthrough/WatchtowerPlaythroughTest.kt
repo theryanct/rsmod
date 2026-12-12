@@ -67,8 +67,10 @@ class WatchtowerPlaythroughTest {
     fun GameTestState.`watchtower guards keep their items under QH ids`() =
         runPlaythrough(
             playthrough(WATCHTOWER, Watchtower::class) {
+                setLevel("thieving", 15)
                 forceState(Watchtower.IN_CITY)
-                give("rockcake", 1)
+                locOp("rockcounter_withcakes", "Steal-From", near = COUNTER, radius = 1)
+                expectCarrying("rockcake")
                 talk("ogre_guard2", at = NW_GUARD)
                 expectState(Watchtower.IN_CITY)
                 expectCarrying("rockcake")

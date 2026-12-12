@@ -254,8 +254,6 @@ coords = '0_45_50_30_26'
 
 [[spawn]]
 npc = 'corsair_ferry_covedocks'
-# on the ship's deck (level 1: railings z 2834/2838; level 0 there is hull). Wiki Captain Tock "Corsair Cove
-# Ship" and post-quest Cabin Boy Colin both pin 2574,2835; QH talkToTockShip 2574,2835,1.
 coords = '1_40_44_14_19'
 
 [[spawn]]
@@ -1175,8 +1173,6 @@ coords = '3_41_50_25_19'
 # Tower of Life: the freed Homunculus in the basement, north of the ladder (tol_homonc_pres).
 [[spawn]]
 npc = 'tol_homonculus_multi2'
-# size 3, just east of the magic well (well + pipes block 3037-3041 x 4398-4402); QH talkToHomunculusBasement
-# 3040,4400 is inside the well.
 coords = '0_47_68_34_46'
 
 # Troll Stronghold: Dad in the troll arena (Wiki 2911,3612).
@@ -1306,8 +1302,6 @@ coords = '1_41_62_37_22'
 # Cold War: the debriefing agent (west room) and the booth agent by the war room doors, KGP base.
 [[spawn]]
 npc = 'peng_kgp_tie'
-# in the first room west of the entrance (Wiki Cold War: "the first room on the left (West)"; room x 2641-2653
-# between its doors; QH kgpAgentInAvalanche 2647,10384)
 coords = '0_41_162_23_16'
 
 [[spawn]]
@@ -1441,10 +1435,7 @@ coords = '2_39_48_48_40'
 npc = 'qip_watchtower_wizard_04'
 coords = '1_39_48_53_40'
 
-# Watchtower: Gu'Tanoth's ogre guards at the north-west gate, the battlement and the bridge. Ids per Quest
-# Helper's NpcSteps (Watchtower.java enterGuTanoth = OGRE_GUARD2 at the NW gate, talkToGuardBattlement =
-# OGRE_GUARD3): RuneLite highlights those ids in-game. QH has no bridge-guard step, so the bridge keeps
-# ogre_guard3 (unchanged). The Kotlin picks a guard's dialogue by its post, not its id.
+# Watchtower: Gu'Tanoth's ogre guards, NW gate / battlement / bridge (ids per QH NpcSteps; no QH bridge step).
 [[spawn]]
 npc = 'ogre_guard2'
 coords = '0_39_47_9_54'
@@ -1767,8 +1758,7 @@ coords = '0_49_53_60_23'
 npc = 'dogq_puppy_one_multi'
 coords = '0_49_53_9_63'
 
-# the stray dog at 40-50 (the multi's only forms): she stops just north of the Cooks' Guild
-# (Wiki A Ruff Situation: "will stop just north of the Cooks' Guild"; QH ARuffSituation 40-50 point 3146,3456)
+# the stray dog at 40-50, just north of the Cooks' Guild (Wiki; QH 3146,3456)
 [[spawn]]
 npc = 'dogq_varrock_stray_dog_multi_quest_goblin'
 coords = '0_49_54_10_0'
@@ -2118,8 +2108,6 @@ coords = '0_37_150_29_3'
 
 [[spawn]]
 npc = 'boulder_upass'
-# size 2, filling the 2-wide passage south of the unicorn (walls x 2395 / 2398): Wiki Underground Pass "head
-# (south) up the path above where the cage is you'll find a large boulder"; QH useRailingOnBoulder 2397,9596.
 coords = '0_37_149_28_60'
 
 # Underground Pass: Sir Jerro (Wiki 2424,9721), Sir Carl and Sir Harry round their fire.
