@@ -16,6 +16,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.playthrough.fake.GameCycle
 import org.rsmod.content.quests.playthrough.fake.NpcWanderModeProcessor
+import org.rsmod.content.quests.playthrough.fake.OtherTickerProcess
 import org.rsmod.content.quests.playthrough.fake.PlayerMainProcess
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -104,6 +105,58 @@ class StrictPinIsolationTest {
                 }
             }
         )
+    }
+
+    @Test
+    fun GameTestState.`strict - a ticker pin goes only to its named caller, a step pin never to a ticker`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
+                pinTickerRandom("NpcWanderModeProcessor", 1000)
+                pinRandom(1500)
+                server("each roll under its own roller") { _ ->
+                    val other = GameCycle().tick { OtherTickerProcess().roll(TickerScript.random, 2000) }
+                    check(other != 1000 && other != 1500) { "another ticker took a pin (got $other)" }
+                    val step = GameCycle().tick { PlayerMainProcess().roll(TickerScript.random, 2000) }
+                    check(step == 1500) { "the step roll got $step, not its pinned 1500" }
+                    val wander = GameCycle().tick { NpcWanderModeProcessor().roll(TickerScript.random, 2000) }
+                    check(wander == 1000) { "the named ticker got $wander, not its pinned 1000" }
+                }
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`strict - a ticker fill reads for its caller only`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
+                fillTickerRandom("NpcWanderModeProcessor", 7)
+                server("fill reads under the named caller only") { _ ->
+                    repeat(3) {
+                        val wander = GameCycle().tick { NpcWanderModeProcessor().roll(TickerScript.random, 2000) }
+                        check(wander == 7) { "the filled ticker got $wander, not 7" }
+                    }
+                    val other = GameCycle().tick { OtherTickerProcess().roll(TickerScript.random, 2000) }
+                    check(other != 7) { "another ticker read the fill" }
+                }
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`strict - an unused ticker pin fails the run`() {
+        PlaythroughMode.strict = true
+        val e =
+            assertThrows<PlaythroughFailure> {
+                runPlaythrough(
+                    playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
+                        pinTickerRandom("NoSuchRoller", 5)
+                        server("nothing rolls for the pin") { _ -> }
+                    }
+                )
+            }
+        assertTrue("[UNUSED_PINS]" in e.message.orEmpty(), "expected the unused-pin failure: ${e.message}")
     }
 
     @Test

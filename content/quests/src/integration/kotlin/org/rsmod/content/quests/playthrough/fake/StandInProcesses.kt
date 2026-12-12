@@ -11,7 +11,12 @@ class GameCycle {
 }
 
 class NpcWanderModeProcessor {
-    fun roll(random: GameRandom): Int = random.of(0, 20)
+    fun roll(random: GameRandom, bound: Int = 21): Int = random.of(bound)
+}
+
+/** A ticker that is not the one a test pins for. */
+class OtherTickerProcess {
+    fun roll(random: GameRandom, bound: Int = 21): Int = random.of(bound)
 }
 
 class PlayerMainProcess {

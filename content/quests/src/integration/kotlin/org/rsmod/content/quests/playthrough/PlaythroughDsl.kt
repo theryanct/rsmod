@@ -717,6 +717,20 @@ sealed class PlaythroughStep {
 
     class PinRandom(val values: List<Int>, override val desc: String = "pin random $values") : PlaythroughStep()
 
+    /** Every world roll made under [caller] reads [value], see fillTickerRandom. */
+    class FillTickerRandom(
+        val caller: String,
+        val value: Int,
+        override val desc: String = "every $caller world roll reads $value",
+    ) : PlaythroughStep()
+
+    /** Values for the world roller made under [caller] (a simple class name), see pinTickerRandom. */
+    class PinTickerRandom(
+        val caller: String,
+        val values: List<Int>,
+        override val desc: String = "pin $caller's world rolls $values",
+    ) : PlaythroughStep()
+
     /**
      * Hands the runner to a test that loops over many cases in one scope (SharedNpcTalkTest);
      * the playthrough quest's state is put back afterwards.
@@ -1324,6 +1338,25 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.PinRandom(values.toList())
     }
 
+    /**
+     * Queues [values] for the world roller made under the class named [caller] (a simple class name,
+     * e.g. `"MorttonTemple"`): a tick roll no step makes. Only that class takes them, in order; an
+     * unused one fails the strict run. [pinRandom] is for the step's own rolls and never reaches a
+     * world roller.
+     */
+    fun pinTickerRandom(caller: String, vararg values: Int) {
+        steps += PlaythroughStep.PinTickerRandom(caller, values.toList())
+    }
+
+    /**
+     * Every world roll made under [caller] reads [value] until clearPins: for a ticker whose number
+     * of rolls follows the clock (a decay every N ticks), where [pinTickerRandom] cannot know the
+     * count. Never fails as unused.
+     */
+    fun fillTickerRandom(caller: String, value: Int) {
+        steps += PlaythroughStep.FillTickerRandom(caller, value)
+    }
+
     fun expectState(state: Int) {
         steps += PlaythroughStep.ExpectState(state)
     }
@@ -1395,6 +1428,8 @@ val PlaythroughStep.teleportAllowed: Boolean
             is PlaythroughStep.ForceState,
             is PlaythroughStep.Server,
             is PlaythroughStep.PinRandom,
+            is PlaythroughStep.PinTickerRandom,
+            is PlaythroughStep.FillTickerRandom,
             is PlaythroughStep.ClearPins,
             is PlaythroughStep.CastOnObjFrom,
             is PlaythroughStep.Relog,

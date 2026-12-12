@@ -1157,9 +1157,66 @@ constructor(
         /** Rolls a world ticker made while values were queued (they got the seeded random). */
         public var divertedRolls: Int = 0
 
+        /** Ticker pins by caller (simple class name): only a roll made under that class takes them. */
+        private val tickerPins = LinkedHashMap<String, ArrayDeque<Int>>()
+
+        /** Ticker pins not yet consumed, across every caller. */
+        public val tickerPendingCount: Int
+            get() = tickerPins.values.sumOf { it.size }
+
+        /** The value a ticker pin gave the roll [source] just classified (single-threaded). */
+        private var tickerPinValue: Int = 0
+
+        /**
+         * Pins [values] for the world roller made under the class named [caller] (a simple class
+         * name, e.g. `MorttonTemple`): only a roll with that class on its stack takes them, in
+         * order; no other ticker and no step roll does. Without [isolatePins] there is no such
+         * routing, so they queue like any pin (the plain queue every other test uses).
+         */
+        public fun pinTicker(caller: String, vararg values: Int) {
+            if (!isolatePins) {
+                for (value in values) sequence.next = value
+                return
+            }
+            tickerPins.getOrPut(caller) { ArrayDeque() }.addAll(values.toList())
+        }
+
+        /** Ticker fills by caller: every roll made under that class reads the value, unused or not. */
+        private val tickerFills = HashMap<String, Int>()
+
+        /**
+         * "Every world roll made under [caller] reads [value]" until the pins are cleared: for a
+         * ticker whose roll count depends on the clock (a decay every N ticks), where an exact pin
+         * count cannot be known. Not an unused pin; see [pinTicker] for an exact sequence.
+         */
+        public fun fillTicker(caller: String, value: Int) {
+            if (!isolatePins) {
+                // No routing without isolation: the plain queue, as the test had before (100 values).
+                repeat(100) { sequence.next = value }
+                return
+            }
+            tickerFills[caller] = value
+        }
+
+        private var fillValue = 0
+        private var fillRemaining = 0
+
+        /**
+         * "Every step roll reads [value]" for the next [count] rolls the queue does not cover: a
+         * fill, not a pin, so what is left over at the end is not an unused pin (a quest rolls an
+         * unknowable number of times, only the early ones matter). Pins are taken first.
+         */
+        public fun fill(value: Int, count: Int) {
+            fillValue = value
+            fillRemaining = count
+        }
+
         /** Drops every queued value not yet consumed (later rolls are the seeded default again). */
         public fun clearQueued() {
             sequence.reset()
+            tickerPins.clear()
+            tickerFills.clear()
+            fillRemaining = 0
         }
 
         public var nextBoolean: Boolean
@@ -1172,16 +1229,37 @@ constructor(
             PIN,
             DEFAULT,
             TICKER,
+            TICKER_PIN,
+            FILL,
         }
 
         /** Where this roll's value comes from (see [isolatePins]). */
         private fun source(min: Int, maxInclusive: Int): Source {
-            if (!isolatePins) return if (sequence.hasNext) Source.PIN else Source.DEFAULT
-            if (isTicker()) {
+            if (!isolatePins) {
+                return when {
+                    sequence.hasNext -> Source.PIN
+                    fillRemaining > 0 -> Source.FILL
+                    else -> Source.DEFAULT
+                }
+            }
+            val frames = callerFrames()
+            if (isTicker(frames)) {
+                for ((cls, _) in frames) {
+                    val queue = tickerPins[cls]
+                    val pinned =
+                        if (queue != null && queue.isNotEmpty()) queue.first() else tickerFills[cls] ?: continue
+                    check(pinned in min..maxInclusive) {
+                        "pinned ticker value $pinned for $cls is outside the roll's range " +
+                            "$min..$maxInclusive (called from ${callerFrame()})"
+                    }
+                    if (queue != null && queue.isNotEmpty()) queue.removeFirst()
+                    tickerPinValue = pinned
+                    return Source.TICKER_PIN
+                }
                 if (sequence.hasNext) divertedRolls++
                 return Source.TICKER
             }
-            if (!sequence.hasNext) return Source.DEFAULT
+            if (!sequence.hasNext) return if (fillRemaining > 0) Source.FILL else Source.DEFAULT
             val value = sequence.next
             check(value in min..maxInclusive) {
                 "pinned random value $value is outside the roll's range $min..$maxInclusive " +
@@ -1198,22 +1276,29 @@ constructor(
          * login, the npc idle step `stepAwayFromTarget`) reads the ticker stream, so a roller that
          * is not listed here fails closed: the pin is not eaten, and the step that needed it fails.
          */
-        private fun isTicker(): Boolean =
-            StackWalker.getInstance().walk { frames ->
-                var cycle = false
-                var step = false
-                var idleStep = false
-                for (frame in frames) {
-                    when (val cls = frame.className.substringAfterLast('.').substringBefore('$')) {
-                        "GameCycle" -> cycle = true
-                        "PlayerInputProcess",
-                        "PlayerMainProcess" -> step = true
-                        "NpcInteractionProcessor" ->
-                            if (frame.methodName.startsWith("stepAwayFromTarget")) idleStep = true else step = true
-                        else -> Unit
-                    }
+        private fun isTicker(frames: List<Pair<String, String>>): Boolean {
+            var cycle = false
+            var step = false
+            var idleStep = false
+            for ((cls, method) in frames) {
+                when (cls) {
+                    "GameCycle" -> cycle = true
+                    "PlayerInputProcess",
+                    "PlayerMainProcess" -> step = true
+                    "NpcInteractionProcessor" ->
+                        if (method.startsWith("stepAwayFromTarget")) idleStep = true else step = true
+                    else -> Unit
                 }
-                cycle && (!step || idleStep)
+            }
+            return cycle && (!step || idleStep)
+        }
+
+        /** The stack as (simple class name, method), innermost first. */
+        private fun callerFrames(): List<Pair<String, String>> =
+            StackWalker.getInstance().walk { frames ->
+                frames
+                    .map { it.className.substringAfterLast('.').substringBefore('$') to it.methodName }
+                    .toList()
             }
 
         private fun callerFrame(): String =
@@ -1231,6 +1316,8 @@ constructor(
                     Source.PIN -> sequence.of(maxExclusive)
                     Source.DEFAULT -> default.of(maxExclusive)
                     Source.TICKER -> tickerDefault.of(maxExclusive)
+                    Source.TICKER_PIN -> tickerPinValue
+                    Source.FILL -> takeFill()
                 }
 
             override fun of(minInclusive: Int, maxInclusive: Int): Int =
@@ -1238,6 +1325,8 @@ constructor(
                     Source.PIN -> sequence.of(minInclusive, maxInclusive)
                     Source.DEFAULT -> default.of(minInclusive, maxInclusive)
                     Source.TICKER -> tickerDefault.of(minInclusive, maxInclusive)
+                    Source.TICKER_PIN -> tickerPinValue
+                    Source.FILL -> takeFill()
                 }
 
             override fun randomDouble(): Double =
@@ -1245,7 +1334,14 @@ constructor(
                     Source.PIN -> sequence.randomDouble()
                     Source.DEFAULT -> default.randomDouble()
                     Source.TICKER -> tickerDefault.randomDouble()
+                    Source.TICKER_PIN -> tickerPinValue / 100.0
+                    Source.FILL -> takeFill() / 100.0
                 }
+
+            private fun takeFill(): Int {
+                fillRemaining--
+                return fillValue
+            }
         }
     }
 
