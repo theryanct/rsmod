@@ -8,7 +8,10 @@
 # --changed [BASE] (laptop: skip steps whose listed inputs did not change; CI always runs it full).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-export LOCAL_CHECK_BASH="$BASH"
+# A path Windows Python can start: Git Bash's $BASH is /usr/bin/bash, which reaches Python unconverted
+# when MSYS_NO_PATHCONV=1. cygpath exists only under MSYS/Cygwin; elsewhere $BASH is already native.
+if command -v cygpath >/dev/null 2>&1; then LOCAL_CHECK_BASH="$(cygpath -m "$BASH")"; else LOCAL_CHECK_BASH="$BASH"; fi
+export LOCAL_CHECK_BASH
 py=python3
 python3 -c "" >/dev/null 2>&1 || py=python
 exec "$py" -I tools/ci/local_check.py "$@"
