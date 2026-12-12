@@ -730,11 +730,12 @@ class PlaythroughRunner(
      * quest does not make (or one a ticker used to eat): the playthrough is not testing what it says.
      */
     private fun noteUnusedPins(where: String) {
-        val left = scope.random.pendingCount + scope.random.tickerPendingCount
+        val left =
+            scope.random.pendingCount + scope.random.tickerPendingCount + if (scope.random.fillUnused) 1 else 0
         if (left == 0) return
         PlaythroughMode.strictUnusedPins += left
-        log("unused pins", "$left pinned random value(s) never rolled $where")
-        fail("[UNUSED_PINS] $left pinned random value(s) were never rolled $where: pin only the rolls the step makes")
+        log("unused pins", "$left pinned random value(s) or fill never rolled $where")
+        fail("[UNUSED_PINS] $left pinned random value(s) (or a fill) were never rolled $where: pin only the rolls the step makes")
     }
 
     /**

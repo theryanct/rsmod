@@ -1183,15 +1183,24 @@ constructor(
 
         private var fillValue = 0
         private var fillRemaining = 0
+        private var fillArmed = false
+        private var fillReads = 0
+
+        /** A fill was set and no roll ever read it: like an unused pin, the test pins nothing real. */
+        public val fillUnused: Boolean
+            get() = fillArmed && fillReads == 0
 
         /**
          * "Every step roll reads [value]" for the next [count] rolls the queue does not cover: a
          * fill, not a pin, so what is left over at the end is not an unused pin (a quest rolls an
-         * unknowable number of times, only the early ones matter). Pins are taken first.
+         * unknowable number of times, only the early ones matter). Pins are taken first. A fill no
+         * roll ever read is an unused pin ([fillUnused]); one read at least once is not.
          */
         public fun fill(value: Int, count: Int) {
             fillValue = value
             fillRemaining = count
+            fillArmed = true
+            fillReads = 0
         }
 
         /** Drops every queued value not yet consumed (later rolls are the seeded default again). */
@@ -1199,6 +1208,7 @@ constructor(
             sequence.reset()
             tickerPins.clear()
             fillRemaining = 0
+            fillArmed = false
         }
 
         public var nextBoolean: Boolean
@@ -1322,6 +1332,7 @@ constructor(
 
             private fun takeFill(): Int {
                 fillRemaining--
+                fillReads++
                 return fillValue
             }
         }

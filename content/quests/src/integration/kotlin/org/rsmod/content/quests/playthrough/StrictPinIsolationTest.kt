@@ -142,6 +142,30 @@ class StrictPinIsolationTest {
     }
 
     @Test
+    fun GameTestState.`strict - a fill nothing reads fails, one read once does not`() {
+        PlaythroughMode.strict = true
+        val e =
+            assertThrows<PlaythroughFailure> {
+                runPlaythrough(
+                    playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
+                        fillRandom(5)
+                        server("nothing rolls for the fill") { _ -> }
+                    }
+                )
+            }
+        assertTrue("[UNUSED_PINS]" in e.message.orEmpty(), "expected the unused-fill failure: ${e.message}")
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
+                fillRandom(5)
+                server("one roll reads the fill") { _ ->
+                    val read = GameCycle().tick { PlayerMainProcess().roll(TickerScript.random, 100) }
+                    check(read == 5) { "the fill gave $read, not 5" }
+                }
+            }
+        )
+    }
+
+    @Test
     fun GameTestState.`strict - an unused pin fails the run`() {
         PlaythroughMode.strict = true
         val e =
