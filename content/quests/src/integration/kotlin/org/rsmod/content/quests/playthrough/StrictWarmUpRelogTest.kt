@@ -41,6 +41,7 @@ class StrictWarmUpRelogTest {
     @AfterEach
     fun reset() {
         LoginFixtureScript.mode = Mode.OFF
+        LoginFixtureScript.armed = false
         PlaythroughMode.reset()
     }
 
@@ -111,8 +112,7 @@ class StrictWarmUpRelogTest {
     fun GameTestState.`strict - a login that raises the quest state fails the warm-up`() {
         LoginFixtureScript.mode = Mode.RAISE_QUEST
         PlaythroughMode.strict = true
-        LoginFixtureScript.trace.clear()
-        val e = assertThrows<PlaythroughFailure>({ "diag trace: ${LoginFixtureScript.trace}" }) { runPlaythrough(relogOnly()) }
+        val e = assertThrows<PlaythroughFailure> { runPlaythrough(relogOnly()) { LoginFixtureScript.armed = true } }
         assertEquals("RELOG_LOSS", strictFailureClass(e.message.orEmpty(), e), e.message)
         assertTrue("strict warm-up after step 0" in e.message.orEmpty(), "expected the label in: ${e.message}")
         assertTrue("quest state 0 -> 1" in e.message.orEmpty(), "expected the raised state in: ${e.message}")
@@ -162,11 +162,8 @@ class StrictWarmUpRelogTest {
                     Mode.CATCH_UP -> set(player, CATCH_UP_VARP, get(player, CATCH_UP_VARP) or 4)
                     Mode.DROP_BIT -> set(player, DROP_VARP, get(player, DROP_VARP) and 1.inv())
                     // Clears bit 0, sets bit 3 (and keeps bit 1): 3 -> 10 rises numerically.
-                    Mode.RAISE_QUEST -> {
-                        trace += "login: state ${player.questState(COOKS_ASSISTANT)}"
-                        if (player.questState(COOKS_ASSISTANT) == 0) player.setQuestState(COOKS_ASSISTANT, 1)
-                        trace += "login: state now ${player.questState(COOKS_ASSISTANT)}"
-                    }
+                    // Armed by the test's setup lambda: the world's first login (before the runner) must not raise it.
+                    Mode.RAISE_QUEST -> if (armed && player.questState(COOKS_ASSISTANT) == 0) player.setQuestState(COOKS_ASSISTANT, 1)
                     Mode.DROP_LOG -> player.collectionLog.obtained.clear()
                     Mode.SWAP_BIT -> set(player, DROP_VARP, (get(player, DROP_VARP) and 1.inv()) or 8)
                 }
@@ -175,7 +172,7 @@ class StrictWarmUpRelogTest {
 
         companion object {
             @Volatile var mode: Mode = Mode.OFF
-            val trace: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
+            @Volatile var armed: Boolean = false
             private lateinit var types: VarpTypeList
 
             private fun type(name: String): UnpackedVarpType {
