@@ -85,6 +85,9 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/cache_prune.py" = ["tools/ci/cache_prune.py"]
 "tools/ci/metrics_ci.py" = ["tools/ci/metrics_ci_test.py"]
 "tools/rail/metrics_local.py" = ["tools/rail/metrics_local_test.py"]
+# R3: prepush runs S1 in the shared runner.
+"tools/rail/s1_runner.py" = ["tools/rail/s1_runner_test.py"]
+"tools/rail/prepush.sh" = ["tools/rail/s1_runner_test.py"]
 "tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
@@ -104,6 +107,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/cache_prune.py" = "CACHE-PRUNE-FIXTURES cases="
 "tools/ci/metrics_ci_test.py" = "METRICS-CI-FIXTURES cases="
 "tools/rail/metrics_local_test.py" = "METRICS-LOCAL-FIXTURES cases="
+"tools/rail/s1_runner_test.py" = "S1-RUNNER-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).
