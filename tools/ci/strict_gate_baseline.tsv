@@ -28,7 +28,7 @@ DigSite	dig site playthrough	PASS	80	80	-	-
 DoricsQuest	dorics quest playthrough	PASS	11	11	-	-
 DreamMentor	dream mentor playthrough	FAIL	16	118	NO_ROUTE	Crawl-through dream_cave_wall_entrance
 DruidicRitual	druidic ritual playthrough	PASS	23	23	-	-
-DwarfCannon	dwarf cannon playthrough	FAIL	14	44	RELOG_LOSS	Talk-to lawgof2
+DwarfCannon	dwarf cannon playthrough	FAIL	11	44	RELOG_LOSS	Inspect mcannonrailing6 until carrying 0 x mcannonrailing1_obj
 EadgarsRuse	eadgars ruse playthrough	FAIL	6	71	OTHER	Talk-to troll_eadgar
 EaglesPeak	eagles peak playthrough	FAIL	13	116	NO_ROUTE	Take eaglepeak_feather_pile
 ElementalWorkshopI	elemental workshop i playthrough	PASS	56	56	-	-
