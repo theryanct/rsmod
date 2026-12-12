@@ -56,6 +56,13 @@ CASES = [  # (name, got, want)
      vm.missing_signals(vm.row_signals("static-gates", SG, "full"), NO_RATCHET_LOG), ["BASELINE-RATCHET "]),
     ("fail: main, another gate silent -> still missing",
      vm.missing_signals(vm.row_signals("static-gates", SG, "main"), NO_RATCHET_LOG[1:]), ["questcheck: "]),
+    # empty worker diff (round-2 follow-up)
+    ("route: empty worker diff -> empty", vm.plan("feat/x", False, [], False, False), "empty"),
+    ("route: empty diff on main -> normal", vm.plan("main", False, [], True, False), "normal"),
+    ("route: empty diff on a bundle sha -> normal", vm.plan("feat/x", True, [], True, False), "normal"),
+    # the shared matcher Run.signals uses
+    ("match: alternation", vm.signal_hit("A |B ", "x B y"), True),
+    ("match: echo source line never counts", vm.signal_hit("SCOPE code=", 'echo "SCOPE code=false"'), False),
     ("keep: boot row signals unchanged on main", vm.row_signals("boot", ["BOOT OK after "], "main"), ["BOOT OK after "]),
 ]
 

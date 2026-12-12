@@ -119,9 +119,7 @@ class Run:
         return hits[-1] if hits else None
 
     def signals(self, signals, job=None):
-        def match(s, t):
-            return any(x in t for x in s.split("|")) and "echo" not in t
-        return {s: next((t for j, t in self.log() if (job is None or j.startswith(job)) and match(s, t)), None)
+        return {s: next((t for j, t in self.log() if (job is None or j.startswith(job)) and vm.signal_hit(s, t)), None)
                 for s in signals}
 
     def xml(self, names, tmp):
@@ -252,6 +250,8 @@ def main(argv):
             rows.pop("integration", None)
         if route == "mismatch":  # CI skipped the work but the diff has code: fail loudly
             rows["docs-only"] = {"check": "docs-only"}
+        if route == "empty":  # nothing since the merge base: a lone test-mode row must not pass it
+            rows["non-empty-diff"] = {"check": "non-empty-diff"}
 
     evdir = os.path.join(os.path.expanduser("~"), ".claude", "checks", "evidence", REPO.replace("/", "_"), sha[:12])
     os.makedirs(evdir, exist_ok=True)
@@ -277,6 +277,9 @@ def main(argv):
                 lines = [f"run {run.id} branch={branch}", f"jobs: {jobs}",
                          f"scope said code=false: {scope_said_docs}",
                          f"files ({len(paths_nr)}, --no-renames):"] + [f"  {p}" for p in paths_nr]
+            elif f["check"] == "non-empty-diff":
+                ok, detail = False, f"empty diff {base[:9]}..{sha[:9]}: nothing for this record to vouch for"
+                lines = [f"branch={branch} base={base} sha={sha}", "git diff --no-renames: no files"]
             elif f["check"] == "bundle":
                 ok, lines, detail = bundle_check.check(root, sha, lambda s: check_record.load(REPO, s))
             elif name == "integration" and mode in ("full", "bundle"):
