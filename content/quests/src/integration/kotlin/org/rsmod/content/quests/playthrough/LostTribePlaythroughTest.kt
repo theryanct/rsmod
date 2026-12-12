@@ -154,7 +154,7 @@ class LostTribePlaythroughTest {
         talk("duke_of_lumbridge", options = listOf("I dug through the rubble..."))
         expectState(LostTribe.BROOCH_SHOWN)
         // Reldo in the Varrock Palace library, then the northern bookcase on the west wall.
-        talk("reldo", at = RELDO, options = listOf("What can you tell me about this brooch?"))
+        talk("reldo", at = RELDO, options = listOf("Speak about The Lost Tribe", "What can you tell me about this brooch?"))
         locOp("lost_tribe_bookcase", "Search", near = BOOKCASE, radius = 3)
         // Quest Helper 5 -> 6: the book sends you straight to the generals.
         expectState(LostTribe.SYMBOL)
