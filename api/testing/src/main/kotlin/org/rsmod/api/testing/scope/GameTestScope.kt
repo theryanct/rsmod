@@ -1146,10 +1146,10 @@ constructor(
 
         /**
          * Strict playthroughs only (default off, so every other test keeps the plain queue): a
-         * queued value goes to a roller that belongs to the step that pinned it. World tickers (the
-         * GameLifecycle listeners and the world main/post tick processes: the Mage Training Arena's
-         * bonus-shape timer, other minigame timers) fall through to the seeded random and leave
-         * the queue alone, and a pinned value outside the roll's range throws, naming the caller.
+         * queued value goes to a roller that belongs to the step that pinned it (see [isTicker]);
+         * every other roller (world and lifecycle tickers such as the Mage Training Arena's
+         * bonus-shape timer, npc hunt / wander / ai timers) falls through to the ticker stream and
+         * leaves the queue alone, and a pinned value outside the roll's range throws, naming the caller.
          * Triage L14: before this a ticker consumed a pin and `others[13]` crashed LunarNumbers.
          */
         public var isolatePins: Boolean = false
@@ -1177,7 +1177,7 @@ constructor(
         /** Where this roll's value comes from (see [isolatePins]). */
         private fun source(min: Int, maxInclusive: Int): Source {
             if (!isolatePins) return if (sequence.hasNext) Source.PIN else Source.DEFAULT
-            if (isWorldTicker()) {
+            if (isTicker()) {
                 if (sequence.hasNext) divertedRolls++
                 return Source.TICKER
             }
@@ -1190,22 +1190,30 @@ constructor(
             return Source.PIN
         }
 
-        private fun isWorldTicker(): Boolean =
+        /**
+         * Allow-list (L14 follow-up): a pinned value is for the step's own roll. A roll is the
+         * step's when no GameCycle is running (the runner or a test calling directly), or when the
+         * cycle is in the player input / player main phase, or in the npc interaction (attack) path.
+         * Every other roller (world and lifecycle tickers, npc hunt / wander / ai timers, controllers,
+         * login, the npc idle step `stepAwayFromTarget`) reads the ticker stream, so a roller that
+         * is not listed here fails closed: the pin is not eaten, and the step that needed it fails.
+         */
+        private fun isTicker(): Boolean =
             StackWalker.getInstance().walk { frames ->
-                var tick = false
-                var phased = false
+                var cycle = false
+                var step = false
+                var idleStep = false
                 for (frame in frames) {
-                    val cls = frame.className
-                    if (cls.endsWith(".WorldMainTickProcess") || cls.endsWith(".WorldPostTickProcess")) return@walk true
-                    if (cls.endsWith(".GameCycle")) {
-                        when (frame.methodName) {
-                            "tick" -> tick = true
-                            "preTick", "postTick" -> phased = true
-                        }
+                    when (val cls = frame.className.substringAfterLast('.').substringBefore('$')) {
+                        "GameCycle" -> cycle = true
+                        "PlayerInputProcess",
+                        "PlayerMainProcess" -> step = true
+                        "NpcInteractionProcessor" ->
+                            if (frame.methodName.startsWith("stepAwayFromTarget")) idleStep = true else step = true
+                        else -> Unit
                     }
                 }
-                // StartCycle / LateCycle / EndCycle listeners run inline in GameCycle.tick.
-                tick && !phased
+                cycle && (!step || idleStep)
             }
 
         private fun callerFrame(): String =

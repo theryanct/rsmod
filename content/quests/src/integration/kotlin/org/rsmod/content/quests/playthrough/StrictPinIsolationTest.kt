@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -13,6 +14,9 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.playthrough.fake.GameCycle
+import org.rsmod.content.quests.playthrough.fake.NpcWanderModeProcessor
+import org.rsmod.content.quests.playthrough.fake.PlayerMainProcess
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -72,6 +76,45 @@ class StrictPinIsolationTest {
                 }
             }
         )
+    }
+
+    /**
+     * The allow-list classifies by the simple names of the frames on the stack. These stand-ins are
+     * named like the engine classes (an npc wander roll under GameCycle / NpcWanderModeProcessor, a
+     * player roll under GameCycle / PlayerMainProcess) so the classifier is tested without spawning
+     * npcs. If the engine classes are renamed the allow-list fails closed, and the pin test below
+     * for the real step roll still holds.
+     */
+    @Test
+    fun GameTestState.`strict - a wandering npc takes no pin, the player phase does`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
+                pinRandom(99)
+                server("npc wander roll under the cycle, then the player phase roll") { _ ->
+                    val npcRoll = GameCycle().tick { NpcWanderModeProcessor().roll(TickerScript.random) }
+                    check(npcRoll != 99) { "the wandering npc took the pin (got $npcRoll)" }
+                    val playerRoll = GameCycle().tick { PlayerMainProcess().roll(TickerScript.random) }
+                    check(playerRoll == 99) { "the player phase roll got $playerRoll, not the pinned 99" }
+                }
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`strict - an unused pin fails the run`() {
+        PlaythroughMode.strict = true
+        val e =
+            assertThrows<PlaythroughFailure> {
+                runPlaythrough(
+                    playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
+                        pinRandom(5)
+                        server("nothing rolls for the pin") { _ -> }
+                    }
+                )
+            }
+        assertTrue("[UNUSED_PINS]" in e.message.orEmpty(), "expected the unused-pin failure: ${e.message}")
+        assertEquals("UNUSED_PINS", strictFailureClass(e.message.orEmpty(), e))
     }
 
     class TickerScript @Inject constructor(gameRandom: GameRandom) : PluginScript() {
