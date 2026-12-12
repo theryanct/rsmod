@@ -108,6 +108,10 @@ DIFF_CASES = [
     ("fail: new FAIL row", base(A_PASS), base(A_PASS, ("Charlie", "FAIL", 2, 5)), "", 1),
     ("pass: vanished row with a Baseline-Grow trailer", base(A_PASS, B_FAIL), base(A_PASS),
      "Baseline-Grow: floor.tsv: Bravo playthrough deleted with the quest rewrite", 0),
+    ("fail: fallen floor with a shorter total, no trailer", base(A_PASS, B_FAIL), base(A_PASS, ("Bravo", "FAIL", 3, 12)), "", 1),
+    ("fail: floor to 0 with a shorter total, no trailer", base(A_PASS, B_FAIL), base(A_PASS, ("Bravo", "FAIL", 0, 23)), "", 1),
+    ("fail: total inflated (more steps left), no trailer", base(A_PASS, B_FAIL), base(A_PASS, ("Bravo", "FAIL", 7, 500)), "", 1),
+    ("pass: floor and total both rose, steps left shrank", base(A_PASS, B_FAIL), base(A_PASS, ("Bravo", "FAIL", 9, 31)), "", 0),
     ("pass: fallen floor with a Baseline-Grow trailer", base(A_PASS, B_FAIL), base(A_PASS, ("Bravo", "FAIL", 3, 12)),
      "Baseline-Grow: floor.tsv: Bravo spec rewritten, steps renumbered", 0),
     ("fail: PASS -> FAIL even with a trailer", base(A_PASS, B_FAIL), base(("Alpha", "FAIL", 19, 20), B_FAIL),
@@ -195,6 +199,7 @@ def main():
     for name, args, want_row in [
         ("raise --drop Alpha=runner-fix records the reason", ["--drop", "Alpha=runner-fix"], "Alpha\tt\tFAIL\t19\t20\tNO_ROUTE\tTalk-to someone\trunner-fix"),
         ("raise without --drop keeps the PASS row", [], "Alpha\tt\tPASS\t20\t20\t"),
+        ("raise --filter Bravo leaves Alpha's row alone", ["--filter", "Bravo"], "Alpha\tt\tPASS\t20\t20\t"),
     ]:
         total += 1
         with tempfile.TemporaryDirectory() as d:

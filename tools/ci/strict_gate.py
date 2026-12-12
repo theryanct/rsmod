@@ -199,6 +199,8 @@ def gate(root, path, raise_mode, only=None, shards=None, drops=None):
             fresh = dict(quest=q, test=r.get("test", "-"), result=res, floor=done, total=total,
                          cls=r.get("class", "-"), step=strip_step(r.get("first_failing_step")) or "-",
                          dropped="" if (res == "PASS" or b is None) else b.get("dropped", ""))
+            if b is None and q in full:
+                continue  # outside --filter: never rewrite a row this run did not gate
             if b is None:
                 out[q] = fresh
             elif b["result"] == "PASS" and res != "PASS" and (drops or {}).get(q) in DROP_REASONS:
@@ -207,8 +209,12 @@ def gate(root, path, raise_mode, only=None, shards=None, drops=None):
             elif ((b["result"] == "PASS" and res != "PASS")
                   or (res in ("ERROR", "SKIP") and b["result"] not in ("ERROR", "SKIP"))
                   or went_back((b["floor"], b["total"]), (done, total))
-                  or (res != "PASS" and held_by_steps_left((b["floor"], b["total"]), (done, total)))):
-                continue  # never lower a row: a regression stays red, a held floor stays where it was
+                  or (res != "PASS" and b["floor"] is not None and b["total"] is not None
+                      and (done < b["floor"] or (total - done) > (b["total"] - b["floor"])))):
+                # Never loosen a row: a regression stays red; a floor held by steps left, or a
+                # longer playthrough with more steps left, keeps the old row (--check-diff would
+                # read the new one as a loosening). Update it by hand with a Baseline-Grow trailer.
+                continue
             else:
                 out[q] = fresh
         write_baseline(path, out)
@@ -286,7 +292,11 @@ def check_diff(base_ref, path, rel):
             bad.append(f"{q}: row removed")
         elif o["floor"] is not None and n["floor"] is None:
             bad.append(f"{q}: floor {o['floor']} -> unmeasured")
-        elif went_back((o["floor"], o["total"]), (n["floor"], n["total"])):
+        elif o["floor"] is not None and n["result"] != "PASS" and (
+                n["floor"] < o["floor"] or n["total"] is None or o["total"] is None
+                or (n["total"] - n["floor"]) > (o["total"] - o["floor"])):
+            # Strict here, unlike the gate: in the file itself nothing shows the playthrough really
+            # changed length, so a fallen floor or more steps left (a raised total) is a loosening.
             bad.append(f"{q}: floor {o['floor']}/{o['total']} -> {n['floor']}/{n['total']}")
     for q, n in sorted(new.items()):
         if q not in old and n["result"] != "PASS":

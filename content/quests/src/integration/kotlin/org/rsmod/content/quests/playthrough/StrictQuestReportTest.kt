@@ -67,7 +67,7 @@ class StrictQuestReportTest {
         try {
             for (cls in classes) {
                 rows += runCatching { runOne(cls) }.getOrElse { e ->
-                    Row(cls.simpleName!!, "-", "ERROR", "-", "RUNNER", oneLine(e.toString()), 0, 0, 0, 0)
+                    Row(cls.simpleName!!.removeSuffix("PlaythroughTest"), "-", "ERROR", "-", "RUNNER", oneLine(e.toString()), 0, 0, 0, 0)
                 }
                 runCatching { write(rows, suffix, hooked, classes.size, System.nanoTime() - started) }
             }

@@ -28,7 +28,7 @@ concurrency:
 jobs:
   # STRICT quest runner (Ryan P1, world): real walking, world-spawned npcs, fails a quest on
   # REACH_REFUSED/NOTHING/NOOP/UNHANDLED/early dialogue end. Report job (never fails); the `gate`
-  # job below fails on NEW click-did-nothing rows (trust pyramid #4).
+  # job below is the per-quest progress ratchet (tools/ci/strict_gate.py).
   strict:
     runs-on: ubuntu-latest
     timeout-minutes: 60
