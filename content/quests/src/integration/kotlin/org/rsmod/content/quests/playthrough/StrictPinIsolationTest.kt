@@ -127,24 +127,6 @@ class StrictPinIsolationTest {
     }
 
     @Test
-    fun GameTestState.`strict - a ticker fill reads for its caller only`() {
-        PlaythroughMode.strict = true
-        runPlaythrough(
-            playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
-                fillTickerRandom("NpcWanderModeProcessor", 7)
-                server("fill reads under the named caller only") { _ ->
-                    repeat(3) {
-                        val wander = GameCycle().tick { NpcWanderModeProcessor().roll(TickerScript.random, 2000) }
-                        check(wander == 7) { "the filled ticker got $wander, not 7" }
-                    }
-                    val other = GameCycle().tick { OtherTickerProcess().roll(TickerScript.random, 2000) }
-                    check(other != 7) { "another ticker read the fill" }
-                }
-            }
-        )
-    }
-
-    @Test
     fun GameTestState.`strict - an unused ticker pin fails the run`() {
         PlaythroughMode.strict = true
         val e =

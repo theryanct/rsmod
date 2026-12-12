@@ -1548,7 +1548,7 @@ class PlaythroughRunner(
             is PlaythroughStep.PinTickerRandom -> {
                 scope.random.pinTicker(step.caller, *step.values.toIntArray())
             }
-            is PlaythroughStep.FillTickerRandom -> scope.random.fillTicker(step.caller, step.value)
+            is PlaythroughStep.FillRandom -> scope.random.fill(step.value, Int.MAX_VALUE)
             is PlaythroughStep.ClearPins -> {
                 if (strict) noteUnusedPins("at clearPins")
                 scope.random.clearQueued()

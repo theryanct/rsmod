@@ -1181,23 +1181,6 @@ constructor(
             tickerPins.getOrPut(caller) { ArrayDeque() }.addAll(values.toList())
         }
 
-        /** Ticker fills by caller: every roll made under that class reads the value, unused or not. */
-        private val tickerFills = HashMap<String, Int>()
-
-        /**
-         * "Every world roll made under [caller] reads [value]" until the pins are cleared: for a
-         * ticker whose roll count depends on the clock (a decay every N ticks), where an exact pin
-         * count cannot be known. Not an unused pin; see [pinTicker] for an exact sequence.
-         */
-        public fun fillTicker(caller: String, value: Int) {
-            if (!isolatePins) {
-                // No routing without isolation: the plain queue, as the test had before (100 values).
-                repeat(100) { sequence.next = value }
-                return
-            }
-            tickerFills[caller] = value
-        }
-
         private var fillValue = 0
         private var fillRemaining = 0
 
@@ -1215,7 +1198,6 @@ constructor(
         public fun clearQueued() {
             sequence.reset()
             tickerPins.clear()
-            tickerFills.clear()
             fillRemaining = 0
         }
 
@@ -1246,13 +1228,13 @@ constructor(
             if (isTicker(frames)) {
                 for ((cls, _) in frames) {
                     val queue = tickerPins[cls]
-                    val pinned =
-                        if (queue != null && queue.isNotEmpty()) queue.first() else tickerFills[cls] ?: continue
+                    if (queue == null || queue.isEmpty()) continue
+                    val pinned = queue.first()
                     check(pinned in min..maxInclusive) {
                         "pinned ticker value $pinned for $cls is outside the roll's range " +
                             "$min..$maxInclusive (called from ${callerFrame()})"
                     }
-                    if (queue != null && queue.isNotEmpty()) queue.removeFirst()
+                    queue.removeFirst()
                     tickerPinValue = pinned
                     return Source.TICKER_PIN
                 }

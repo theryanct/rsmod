@@ -108,10 +108,10 @@ class ShadesOfMorttonPlaythroughTest {
                 // The earlier segments' leftovers banked: the repairs need ~20 free slots.
                 server("bank the leftovers") { p -> p.inv.fillNulls() }
                 // The walls decay while the player is at the temple: every 30 ticks a random
-                // standing piece (MorttonTemple.decayWalls) loses 2 of its 10 stages. Read as 0,
+                // standing piece (MorttonTemple.decayWalls, a player soft timer: a step roll) loses 2 of its 10 stages. Read as 0,
                 // each decay hits the lowest-index standing piece and the repairs run from the
                 // last piece to the first, so piece 0 is repaired last (the step reaching 100%).
-                fillTickerRandom("MorttonTemple", 0)
+                fillRandom(0)
                 // The broken altar into the test world first (the map holds it, but the runner
                 // only copies a loc in when a step targets it by its own name), so the temple's
                 // altar changes (broken -> unlit -> lit) land on it.

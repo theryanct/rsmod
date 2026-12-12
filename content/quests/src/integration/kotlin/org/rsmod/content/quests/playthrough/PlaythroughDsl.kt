@@ -717,12 +717,9 @@ sealed class PlaythroughStep {
 
     class PinRandom(val values: List<Int>, override val desc: String = "pin random $values") : PlaythroughStep()
 
-    /** Every world roll made under [caller] reads [value], see fillTickerRandom. */
-    class FillTickerRandom(
-        val caller: String,
-        val value: Int,
-        override val desc: String = "every $caller world roll reads $value",
-    ) : PlaythroughStep()
+    /** Every step roll reads [value] until clearPins, see fillRandom. */
+    class FillRandom(val value: Int, override val desc: String = "every step roll reads $value") :
+        PlaythroughStep()
 
     /** Values for the world roller made under [caller] (a simple class name), see pinTickerRandom. */
     class PinTickerRandom(
@@ -1349,12 +1346,12 @@ class PlaythroughBuilder {
     }
 
     /**
-     * Every world roll made under [caller] reads [value] until clearPins: for a ticker whose number
-     * of rolls follows the clock (a decay every N ticks), where [pinTickerRandom] cannot know the
-     * count. Never fails as unused.
+     * Every step roll reads [value] until [clearPins]: for rolls whose number follows the clock (a
+     * player soft timer's decay every N ticks), where [pinRandom] cannot know the count. A fill,
+     * never an unused pin.
      */
-    fun fillTickerRandom(caller: String, value: Int) {
-        steps += PlaythroughStep.FillTickerRandom(caller, value)
+    fun fillRandom(value: Int) {
+        steps += PlaythroughStep.FillRandom(value)
     }
 
     fun expectState(state: Int) {
@@ -1429,7 +1426,7 @@ val PlaythroughStep.teleportAllowed: Boolean
             is PlaythroughStep.Server,
             is PlaythroughStep.PinRandom,
             is PlaythroughStep.PinTickerRandom,
-            is PlaythroughStep.FillTickerRandom,
+            is PlaythroughStep.FillRandom,
             is PlaythroughStep.ClearPins,
             is PlaythroughStep.CastOnObjFrom,
             is PlaythroughStep.Relog,
