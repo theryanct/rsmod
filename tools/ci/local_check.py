@@ -46,6 +46,7 @@ import os
 import re
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -85,29 +86,54 @@ def parse_steps(text):
     """The boot job's steps as [{key: value}] (env/with as dicts). Raises ValueError on a shape this
     reader does not know (fails closed rather than guess)."""
     lines = text.replace("\r\n", "\n").split("\n")
-    i, n = 0, len(lines)
+    n = len(lines)
+
+    def env_block(i, indent, where):
+        """The `env:` mapping whose entries sit at `indent` spaces, from line i; (dict, next i)."""
+        env = {}
+        # A comment may sit at any indent inside the mapping: it must not end the block early.
+        while i < n and (not lines[i].strip() or lines[i].lstrip().startswith("#")
+                         or lines[i].startswith(" " * indent)):
+            t = lines[i].strip()
+            i += 1
+            if not t or t.startswith("#"):
+                continue
+            mm = re.match(r"^([A-Za-z0-9_.-]+):\s*(.*)$", t)
+            if not mm or "${{" in mm.group(2):
+                raise ValueError(f"{where} env: entry this check cannot apply: {t[:60]}")
+            env[mm.group(1)] = scalar(mm.group(2))
+        return env, i
+
+    # Workflow-level env applies to every job (under the job's own); workflow defaults are refused
+    # like the job's. Any env: / defaults: line in another form (flow, inline value) fails closed.
+    wf_env = {}
+    i = 0
+    while i < n:
+        if re.match(r"^defaults:", lines[i]):
+            raise ValueError("workflow sets defaults: (shell / working-directory), which this check does not apply")
+        if re.match(r"^env:", lines[i]):
+            if not re.fullmatch(r"env:\s*(#.*)?", lines[i]):
+                raise ValueError(f"workflow env: in a form this check cannot read: {lines[i][:60]}")
+            wf_env, i = env_block(i + 1, 2, "workflow")
+            continue
+        i += 1
+    i = 0
     while i < n and lines[i] != f"  {JOB}:":
         i += 1
     if i == n:
         raise ValueError(f"no `{JOB}:` job")
     i += 1
-    job_env = {}
+    job_env = dict(wf_env)
     while i < n and lines[i] != "    steps:":
         if lines[i].strip() and not lines[i].startswith("    "):
             raise ValueError(f"`{JOB}` job has no steps:")
         if re.match(r"^    defaults:", lines[i]):
             raise ValueError(f"`{JOB}` job sets defaults: (shell / working-directory), which this check does not apply")
-        if lines[i] == "    env:":
-            i += 1
-            while i < n and (not lines[i].strip() or lines[i].startswith("      ")):
-                t = lines[i].strip()
-                i += 1
-                if not t or t.startswith("#"):
-                    continue
-                mm = re.match(r"^([A-Za-z0-9_.-]+):\s*(.*)$", t)
-                if not mm or "${{" in mm.group(2):
-                    raise ValueError(f"`{JOB}` job env: entry this check cannot apply: {t[:60]}")
-                job_env[mm.group(1)] = scalar(mm.group(2))
+        if re.match(r"^    env:", lines[i]):
+            if not re.fullmatch(r"    env:\s*(#.*)?", lines[i]):
+                raise ValueError(f"`{JOB}` job env: in a form this check cannot read: {lines[i].strip()[:60]}")
+            more, i = env_block(i + 1, 6, f"`{JOB}` job")
+            job_env.update(more)
             continue
         i += 1
     i += 1
@@ -182,7 +208,7 @@ def scalar(v):
         m = re.match(r"^(['\"])(.*?)\1\s+#.*$", v)
         if not m or "\\" in m.group(2):
             raise ValueError(f"quoted scalar this check cannot read: {v[:60]}")
-        return m.group(2)
+        return m.group(2).replace("''", "'") if m.group(1) == "'" else m.group(2)
     if v[:1] in ("[", "{", "&", "*", "!"):
         raise ValueError(f"flow / anchor / tag scalar: {v[:60]}")
     return re.sub(r"\s+#.*$", "", v)
@@ -290,8 +316,18 @@ def cache_problem(d):
 
 
 def is_link(p):
-    """A symlink, or (Windows) a junction: removing a worktree can follow either into the real cache."""
-    return os.path.islink(p) or bool(getattr(os.path, "isjunction", lambda _: False)(p))
+    """A symlink, or (Windows) a junction: removing a worktree can follow either into the real cache.
+    os.path.isjunction is 3.12+; on Windows any reparse point counts too, so an older Python still
+    sees a junction instead of reading it as a plain directory."""
+    if os.path.islink(p) or bool(getattr(os.path, "isjunction", lambda _: False)(p)):
+        return True
+    if os.name == "nt":
+        try:
+            attrs = getattr(os.lstat(p), "st_file_attributes", 0)
+        except OSError:
+            return False
+        return bool(attrs & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+    return False
 
 
 def prepare_cache(root):

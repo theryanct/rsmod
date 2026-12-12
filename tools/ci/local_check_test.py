@@ -186,6 +186,63 @@ def case_job_env_and_defaults():
     return rc == 0 and has(out, "ok rc=0", "UsesJobEnv") and rc2 == 1 and has(out2, "defaults:")
 
 
+def wf_edit(steps, old, new):
+    d = mkrepo(steps)
+    p = os.path.join(d, lc.WORKFLOW)
+    text = open(p).read()
+    open(p, "w", newline="\n").write(text.replace(old, new, 1))
+    return d
+
+
+def case_env_forms():
+    """S1 nit (a): workflow-level env reaches the step (job env over it, step env over both); a job
+    or workflow env: in flow / inline form, and workflow defaults:, fail closed; `env:  # note` is fine."""
+    steps = step("Layered", "|\n          [ \"$W\" = wf ] && [ \"$J\" = job ] && [ \"$S\" = step ]",
+                 "        env:\n          S: step\n")
+    d = wf_edit(steps, "jobs:\n", "env:\n  W: wf\n  J: wf\n  S: wf\njobs:\n")
+    p = os.path.join(d, lc.WORKFLOW)
+    open(p, "w", newline="\n").write(open(p).read().replace("    steps:\n", "    env:  # job-wide\n      J: job\n    steps:\n", 1))
+    rc, out = run(d, "--no-cache")
+    rc2, out2 = run(wf_edit(OK, "    steps:\n", "    env: {J: x}\n    steps:\n"), "--no-cache")
+    rc3, out3 = run(wf_edit(OK, "jobs:\n", "env: {W: x}\njobs:\n"), "--no-cache")
+    rc4, out4 = run(wf_edit(OK, "jobs:\n", "defaults:\n  run:\n    shell: sh\njobs:\n"), "--no-cache")
+    # A comment at a lower indent inside the mapping does not end it (W2 is still read).
+    rc5, out5 = run(wf_edit(step("Late", "|\n          [ \"$W2\" = late ]"), "jobs:\n",
+                            "env:\n  W1: a\n# note\n  W2: late\njobs:\n"), "--no-cache")
+    return (rc == 0 and has(out, "ok rc=0", "Layered")
+            and rc2 == 1 and has(out2, "job env: in a form")
+            and rc3 == 1 and has(out3, "workflow env: in a form")
+            and rc4 == 1 and has(out4, "workflow sets defaults:")
+            and rc5 == 0 and has(out5, "ok rc=0", "Late")), out + out2 + out3 + out4 + out5
+
+
+def case_single_quote_comment_unescaped():
+    """S1 nit (b): a single-quoted value with a trailing comment still unescapes '' (as CI does)."""
+    return (lc.scalar("'it''s' # note") == "it's" and lc.scalar("'it''s'") == "it's"
+            and lc.scalar('"a b"  # n') == "a b")
+
+
+def case_is_link_without_isjunction():
+    """S1 nit (c): with os.path.isjunction missing (Python < 3.12), a junction or symlink still
+    counts as a link on Windows; a plain directory does not."""
+    if os.name != "nt":
+        return True, "not Windows: junctions do not exist"
+    src = tempfile.mkdtemp(prefix="lc-jt-")
+    TMP.append(src)
+    dst = os.path.join(tempfile.mkdtemp(prefix="lc-jl-"), "link")
+    TMP.append(os.path.dirname(dst))
+    import _winapi  # a junction first: os.path.islink misses it, so only the new branch can see it
+    _winapi.CreateJunction(src, dst)
+    code = ("import os, sys; sys.path.insert(0, sys.argv[1]); vars(os.path).pop('isjunction', None); "
+            "import local_check as lc; "
+            "print(lc.is_link(sys.argv[2]), lc.is_link(sys.argv[3]))")
+    try:
+        r = subprocess.run([PY, "-I", "-c", code, HERE, dst, src], capture_output=True, text=True)
+    finally:
+        os.rmdir(dst)  # removes the junction itself, never the target's contents
+    return r.stdout.strip() == "True False", r.stdout + r.stderr[-300:]
+
+
 def case_127_through_main():
     d = mkrepo(step("Exit127", "python3 -c 'import os; os._exit(127)'"))
     rc, out = run(d, "--no-cache")
@@ -472,6 +529,9 @@ CASES = [
     ("fail: a folded run: > scalar is refused", case_folded_rejected),
     ("pass: step env values unquoted, comments dropped", case_env_scalars),
     ("job env is applied; job defaults: are refused", case_job_env_and_defaults),
+    ("workflow env layered under job/step env; flow env: and workflow defaults: refused", case_env_forms),
+    ("a single-quoted value with a trailing comment still unescapes ''", case_single_quote_comment_unescaped),
+    ("is_link sees a junction/symlink without os.path.isjunction (Python < 3.12)", case_is_link_without_isjunction),
     ("fail: rc=127 through main is red and named", case_127_through_main),
     ("fail: a hung step times out red (124)", case_timeout),
     ("fail: a git grep error in the kotlin.test extra is red", case_kotlin_git_error_red),
