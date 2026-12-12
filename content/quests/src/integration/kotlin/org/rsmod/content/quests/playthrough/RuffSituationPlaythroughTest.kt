@@ -43,7 +43,7 @@ class RuffSituationPlaythroughTest {
                 expectState(RuffSituation.TALIA_AGAIN)
                 relog()
                 // Gertrude, west of Varrock.
-                talk("gertrude", at = GERTRUDE, options = listOf("Speak about A Ruff Situation", "Ask about lost dogs."))
+                talk("gertrude", at = GERTRUDE, options = speakAbout("A Ruff Situation") + listOf("Ask about lost dogs."))
                 expectState(RuffSituation.STRAY)
                 relog()
                 // The stray dog barking at the guard south of the west Varrock bank.

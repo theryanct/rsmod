@@ -97,7 +97,7 @@ class BoneVoyagePlaythroughTest {
                 expectCarrying("fossilquest_potion")
                 expectNotCarrying("vodka")
                 standAt(OLD_MAN.translate(0, -1), teleport = true)
-                talk("rag_odd_old_man", at = OLD_MAN, options = listOf("Speak about Bone Voyage", "Talk about lucky charms.", "I'm making a cursed voyage."))
+                talk("rag_odd_old_man", at = OLD_MAN, options = speakAbout("Bone Voyage") + listOf("Talk about lucky charms.", "I'm making a cursed voyage."))
                 expectVarbit("fossilquest_lucky_charm", BoneVoyage.CHARM_GOT)
                 expectCarrying("fossilquest_bone_charm")
 

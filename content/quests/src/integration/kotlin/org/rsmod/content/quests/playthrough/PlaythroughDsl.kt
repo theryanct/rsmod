@@ -59,6 +59,15 @@ class LoginRelocation(val x: IntRange, val z: IntRange, val level: Int?, val to:
     fun covers(coords: CoordGrid): Boolean = (level == null || coords.level == level) && coords.x in x && coords.z in z
 }
 
+/**
+ * The shared-npc chooser entry `Speak about <title>`, as a leading option of a `talk`: listed only
+ * in strict mode, where the world has other quests on the npc and its first menu is that chooser
+ * (the plain runs talk to a lone quest, so no chooser opens there). The label is exact: strict
+ * still fails OPTIONS if the entry is not in the menu, and a missing label below it still fails.
+ */
+fun speakAbout(title: String): List<String> =
+    if (PlaythroughMode.strict) listOf("Speak about $title") else emptyList()
+
 fun playthrough(
     quest: QuestDef,
     vararg scripts: KClass<out PluginScript>,
