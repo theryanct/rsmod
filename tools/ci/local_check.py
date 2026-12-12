@@ -457,21 +457,32 @@ def scope(rows, inputs, changed):
 def find_bash():
     """An absolute path to bash: $LOCAL_CHECK_BASH, else (Windows) Git for Windows' bin/bash.exe found
     above git.exe, else `bash` on PATH. Never a bare "bash": on Windows that resolves to System32's WSL
-    launcher before PATH, which runs the steps in another OS against the wrong git."""
+    launcher before PATH, which runs the steps in another OS against the wrong git.
+    Only a path that exists as a file counts. On Windows an MSYS path such as /usr/bin/bash (what
+    check.sh's $BASH is when MSYS_NO_PATHCONV=1 stops Git Bash converting it) cannot be started by
+    Windows Python, so it is passed over for Git's own bash.exe. None usable -> exit with what was tried."""
+    cands, tried = [], []
     if os.environ.get("LOCAL_CHECK_BASH"):
-        return os.environ["LOCAL_CHECK_BASH"]
+        cands.append(os.environ["LOCAL_CHECK_BASH"])
     if os.name == "nt":
         git = shutil.which("git")
         d = os.path.dirname(git) if git else ""
         for _ in range(3):
             d = os.path.dirname(d)
-            cand = os.path.join(d, "bin", "bash.exe")
-            if d and os.path.isfile(cand):
-                return cand
+            if d:
+                cands.append(os.path.join(d, "bin", "bash.exe"))
     found = shutil.which("bash")
     if found and not (os.name == "nt" and "system32" in found.lower()):
-        return found
-    raise SystemExit("local_check: no usable bash found (set LOCAL_CHECK_BASH)")
+        cands.append(found)
+    for c in cands:
+        if os.name == "nt" and c.startswith("/"):
+            tried.append(f"{c} (an MSYS path Windows cannot start)")
+        elif os.path.isfile(c) or (os.name == "nt" and os.path.isfile(c + ".exe")):
+            return c
+        else:
+            tried.append(c)
+    raise SystemExit("local_check: no usable bash found (tried: " + (", ".join(tried) or "nothing") +
+                     "); set LOCAL_CHECK_BASH to bash's full path, e.g. C:/Program Files/Git/bin/bash.exe")
 
 
 def run_step(root, script, env):
