@@ -178,7 +178,9 @@ def main():
 
 QUESTS_SRC = os.path.join(ROOT, "content/quests/src/main/kotlin/org/rsmod/content/quests")
 JOURNALS = os.path.join(ROOT, "content/quests/src/main/resources/org/rsmod/content/quests/framework/journals")
-QUEST_DEF = re.compile(r'val ([A-Z][A-Z0-9_]*)\s*(?::\s*QuestDef\s*)?=\s*QuestDef\((.*?)\n\s*\)', re.S)
+SPECS = os.path.join(ROOT, "content", "quests", "specs")
+sys.path.insert(0, os.path.join(ROOT, "tools", "quest-check"))
+import questdefs  # noqa: E402  (shared with quest_check.py: plain, typed and QuestSpecs-loaded QuestDefs)
 
 
 def quest_names():
@@ -187,15 +189,15 @@ def quest_names():
     names, has = {}, {}
     for path in glob.glob(os.path.join(QUESTS_SRC, "**", "*.kt"), recursive=True):
         text = open(path, encoding="utf-8", errors="replace").read()
-        for m in QUEST_DEF.finditer(text):
-            body = m.group(2)
-            name = re.search(r'name\s*=\s*"([^"]+)"', body)
-            if not name:
-                continue
-            row = re.search(r'listRow\s*=\s*"([^"]+)"', body)
-            row = row.group(1) if row else "quest_" + "".join(c for c in name.group(1).lower() if c.isalnum())
-            names[m.group(1)] = name.group(1)
-            has[name.group(1)] = os.path.exists(os.path.join(JOURNALS, row + ".journal"))
+        try:
+            defs, _ = questdefs.quest_defs(text, SPECS)  # unread / unreadable fail quest_check.py, not this report
+        except (ValueError, OSError):
+            continue
+        for q in defs:
+            name = q["name"]
+            row = q["list_row"] or "quest_" + "".join(c for c in name.lower() if c.isalnum())
+            names[q["const"]] = name
+            has[name] = os.path.exists(os.path.join(JOURNALS, row + ".journal"))
     return names, has
 
 
