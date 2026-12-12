@@ -28,7 +28,8 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "LOCAL-CHECK-FIXTURES cases=", "LOCAL-CHECK steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
-           "rules=quest-dupe,quest-item,loc-twin"]
+           "rules=quest-dupe,quest-item,loc-twin",
+           "CACHE-PRUNE-FIXTURES cases=", "METRICS-CI-FIXTURES cases=", "METRICS-LOCAL-FIXTURES cases="]
 
 [feature.boot]
 paths = ["**"]
@@ -74,7 +75,11 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/quest_dod.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/sic_residue.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/ground_spawn_quest_items.py" = ["tools/quest-check/quest_check_test.py"]
-"tools/ci/boot-test.sh" =["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
+# M1 metrics: each script with its own fixtures (cache_prune's live in its --self-test).
+"tools/ci/cache_prune.py" = ["tools/ci/cache_prune.py"]
+"tools/ci/metrics_ci.py" = ["tools/ci/metrics_ci_test.py"]
+"tools/rail/metrics_local.py" = ["tools/rail/metrics_local_test.py"]
+"tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
 [fixtures]
@@ -89,6 +94,9 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="
+"tools/ci/cache_prune.py" = "CACHE-PRUNE-FIXTURES cases="
+"tools/ci/metrics_ci_test.py" = "METRICS-CI-FIXTURES cases="
+"tools/rail/metrics_local_test.py" = "METRICS-LOCAL-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).
