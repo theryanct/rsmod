@@ -1,0 +1,45 @@
+# Lines tools/ci/std_random.py allows: path<TAB>the line's text (stripped)<TAB>reason (>= 10 chars).
+# A row with no matching flagged line fails (stale). Ratchet list: a new row needs Baseline-Grow.
+# Kinds: the GameRandom implementation itself; seeded helpers (one GameRandom draw seeds them);
+# timing/metrics clocks (no game outcome); real-time game clocks (daily/minute resets, growth,
+# cooldowns: wall time by design, see the PR's clock note); login/session values (not game rolls).
+api/random/src/main/kotlin/org/rsmod/api/random/DefaultGameRandom.kt	import kotlin.random.Random	the GameRandom implementation wraps the stdlib generator (seeded by its caller)
+api/random/src/main/kotlin/org/rsmod/api/random/SeededShuffle.kt	public fun <T> Iterable<T>.shuffledBySeed(seed: Long): List<T> = shuffled(java.util.Random(seed))	seeded helper: the seed is one GameRandom draw at the call site; output equals the old inline form
+api/random/src/main/kotlin/org/rsmod/api/random/SeededShuffle.kt	public fun <T> Collection<T>.randomOrNullBySeed(seed: Int): T? = randomOrNull(kotlin.random.Random(seed))	seeded helper: the seed is one GameRandom draw at the call site; output equals the old inline form
+api/random/src/main/kotlin/org/rsmod/api/random/RandomModule.kt	override fun get(): GameRandom = DefaultGameRandom(seed = System.currentTimeMillis())	live GameRandom seed; tests bind their own seeded VariableGameRandom instead
+api/net/src/main/kotlin/org/rsmod/api/net/rsprot/player/AccountLoadResponseHook.kt	private fun randomInt(): Int = java.security.SecureRandom().nextInt()	login known-device id: a session value, not a game roll; SecureRandom, no protocol change
+api/net/src/main/kotlin/org/rsmod/api/net/rsprot/player/AccountLoadResponseHook.kt	val daysSince = ChronoUnit.DAYS.between(lastVerified, LocalDateTime.now())	login 2FA re-verify window: account security, real time by design
+api/net/src/main/kotlin/org/rsmod/api/net/rsprot/player/AccountLoadResponseHook.kt	val t0 = System.nanoTime()	login timing log only (no game outcome)
+api/net/src/main/kotlin/org/rsmod/api/net/rsprot/player/AccountLoadResponseHook.kt	val t1 = System.nanoTime()	login timing log only (no game outcome)
+api/net/src/main/kotlin/org/rsmod/api/net/rsprot/player/AccountLoadResponseHook.kt	val t2 = System.nanoTime()	login timing log only (no game outcome)
+api/net/src/main/kotlin/org/rsmod/api/net/rsprot/player/AccountLoadResponseHook.kt	val t3 = System.nanoTime()	login timing log only (no game outcome)
+api/net/src/main/kotlin/org/rsmod/api/net/rsprot/player/AccountLoadResponseHook.kt	val t4 = System.nanoTime()	login timing log only (no game outcome)
+api/net/src/main/kotlin/org/rsmod/api/net/rsprot/handlers/MessageHandler.kt	val start = System.nanoTime()	packet handler timing log only (no game outcome)
+api/net/src/main/kotlin/org/rsmod/api/net/rsprot/handlers/MessageHandler.kt	val ms = (System.nanoTime() - start) / 1_000_000	packet handler timing log only (no game outcome)
+api/game-process/src/main/kotlin/org/rsmod/api/game/process/GameCycle.kt	val start = System.nanoTime()	cycle phase timing metrics only (no game outcome)
+api/game-process/src/main/kotlin/org/rsmod/api/game/process/GameCycle.kt	CycleTimings.nanos[index] = System.nanoTime() - start	cycle phase timing metrics only (no game outcome)
+engine/events/src/main/kotlin/org/rsmod/events/EventBus.kt	val start = System.nanoTime()	event handler timing metrics only (no game outcome)
+engine/events/src/main/kotlin/org/rsmod/events/EventBus.kt	timing(action.javaClass.name, System.nanoTime() - start)	event handler timing metrics only (no game outcome)
+server/app/src/main/kotlin/org/rsmod/server/app/GameService.kt	val now = System.nanoTime()	server tick scheduler: real-time pacing of the game loop, not an outcome
+api/account/src/main/kotlin/org/rsmod/api/account/character/main/CharacterAccountApplier.kt	player.lastLogin = LocalDateTime.now()	last-login timestamp stored for the account (display/record only)
+engine/game/src/main/kotlin/org/rsmod/game/entity/Player.kt	public var lastLogin: LocalDateTime = LocalDateTime.now()	last-login default before the account loads (display/record only)
+api/totp/src/main/kotlin/org/rsmod/api/totp/Totp.kt	public fun verifyCode(secret: CharArray, code: String, now: Instant = Instant.now()): Boolean	TOTP 2FA codes are wall-clock by definition (callers can pass now)
+api/utils/utils-time/src/main/kotlin/org/rsmod/api/utils/time/RuneTime.kt	val now = LocalDate.now().atStartOfDay()	in-game RuneTime display date (real time by design)
+api/utils/utils-time/src/main/kotlin/org/rsmod/api/utils/time/RuneTime.kt	return TimeUnit.MILLISECONDS.toMinutes(System.currentTimeMillis()).toInt()	in-game RuneTime minutes (real time by design)
+content/other/mapclock/src/main/kotlin/org/rsmod/content/other/mapclock/MapClockScript.kt	private fun currentMinute(): Int = (System.currentTimeMillis() / 60_000L).toInt()	map clock: the real-time minute counter the game shows
+content/other/mapclock/src/main/kotlin/org/rsmod/content/other/mapclock/MapClockScript.kt	val now = System.currentTimeMillis()	map clock: the real-time minute counter the game shows
+content/bosses/src/main/kotlin/org/rsmod/content/bosses/fightcaves/FightCaves.kt	val today = (LocalDate.now(ZoneOffset.UTC).toEpochDay() % DAY_WRAP).toInt()	daily reset by real UTC day (OSRS behaviour)
+content/minigames/nightmare-zone/src/main/kotlin/org/rsmod/content/minigames/nmz/NmzRewards.kt	val today = LocalDate.now(ZoneOffset.UTC).toEpochDay().toInt()	daily reset by real UTC day (OSRS behaviour)
+content/other/achievement-diaries/src/main/kotlin/org/rsmod/content/other/diaries/DiaryDailyReset.kt	val today = (LocalDate.now(ZoneOffset.UTC).toEpochDay() % DAY_WRAP).toInt()	diary daily rewards reset by real UTC day (OSRS behaviour)
+content/quests/src/main/kotlin/org/rsmod/content/quests/tearsofguthix/TearsMinigame.kt	private fun today(): Int = LocalDate.now(ZoneOffset.UTC).toEpochDay().toInt()	Tears of Guthix weekly lockout by real UTC day (OSRS behaviour)
+content/quests/src/main/kotlin/org/rsmod/content/quests/throneofmiscellania/ManagingMiscellania.kt	private fun today(): Int = LocalDate.now(ZoneOffset.UTC).toEpochDay().toInt()	Managing Miscellania daily upkeep by real UTC day (OSRS behaviour)
+content/minigames/pyramid-plunder/src/main/kotlin/org/rsmod/content/minigames/pyramidplunder/PyramidPlunderScript.kt	private fun currentMinute(): Int = (System.currentTimeMillis() / 60_000L).toInt()	real-minute timer (rotation/cooldown is real time in OSRS)
+content/skills/magic/teleports/src/main/kotlin/org/rsmod/content/skills/magic/teleports/HomeTeleportScript.kt	private fun currentMinute(): Int = (System.currentTimeMillis() / 60_000L).toInt()	home teleport 30-minute cooldown is real time in OSRS
+content/travel/minigame-teleports/src/main/kotlin/org/rsmod/content/travel/minigames/MinigameTeleportScript.kt	private fun currentMinute(): Int = (System.currentTimeMillis() / 60_000L).toInt()	minigame teleport 20-minute cooldown is real time in OSRS
+content/skills/construction/src/main/kotlin/org/rsmod/content/skills/construction/PohTreasureChest.kt	fun nowMinutes(): Int = (System.currentTimeMillis() / 60_000L).toInt()	real-time minute counter for a timed POH feature (real time by design)
+content/skills/cooking/src/main/kotlin/org/rsmod/content/skills/cooking/scripts/Brewing.kt	public fun nowMinutes(): Int = (System.currentTimeMillis() / 60_000L).toInt()	brewing fermentation runs on real minutes (offline progress)
+content/skills/farming/src/main/kotlin/org/rsmod/content/skills/farming/FarmingHooks.kt	public fun nowMinutes(): Int = (System.currentTimeMillis() / 60_000L).toInt() + skewMinutes	farming growth runs on real minutes (offline progress); tests skew it
+content/skills/hunter/src/main/kotlin/org/rsmod/content/skills/hunter/Birdhouses.kt	private fun nowMinutes(): Int = (System.currentTimeMillis() / 60_000L).toInt()	birdhouses fill over real minutes (offline progress); a strict-variation candidate, see the PR clock note
+content/skills/smithing/src/main/kotlin/org/rsmod/content/skills/smithing/scripts/BlastFurnace.kt	fun nowFeeSeconds(): Int = (System.currentTimeMillis() / 1000L - FEE_EPOCH_SECONDS).toInt()	Blast Furnace coffer fee runs on real time (OSRS behaviour)
+content/quests/src/main/kotlin/org/rsmod/content/quests/mudfoot/MudfootsBigAdventure.kt	val now = System.currentTimeMillis()	authored weapon re-claim cooldown in real ms; a strict-variation candidate, see the PR clock note
+content/quests/src/main/kotlin/org/rsmod/content/quests/arceuuslibrary/ArceuusLibrary.kt	val now = System.currentTimeMillis() / (PERIOD_MINUTES * 60_000)	book shelves reshuffle per real-time period (OSRS behaviour); a strict-variation candidate, see the PR clock note

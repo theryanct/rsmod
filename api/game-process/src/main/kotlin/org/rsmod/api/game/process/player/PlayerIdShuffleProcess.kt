@@ -18,7 +18,7 @@ constructor(
             return
         }
         nextShuffle = random.of(SHUFFLE_INTERVAL)
-        shuffledPlayerList.shuffle()
+        shuffledPlayerList.shuffle { random.of(it) }
     }
 
     private companion object {
