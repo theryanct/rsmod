@@ -11,16 +11,20 @@ Steps, each failing closed (exit 1, "S1-RUNNER ISSUES: ..."):
      files only warn; a commit without tools/rail/check.sh or tools/ci/local_check.py is ISSUES
      ("merge origin/main first").
   2. Lock (one S1 at a time, low memory): a lock directory holding owner.json (pid, start, worktree).
-     Stale when that pid is dead or the lock is older than S1_LOCK_STALE seconds (600). Waiting longer
-     than S1_LOCK_TIMEOUT (900) is ISSUES. Released on exit, Ctrl-C and SIGTERM.
+     Stale when that pid is dead or the lock is older than S1_LOCK_STALE seconds (600); a stale lock is
+     moved aside by an atomic rename (one waiter wins). Waiting longer than S1_LOCK_TIMEOUT (1800) is
+     ISSUES. Released (only when it is still ours: pid and start) on exit, Ctrl-C and SIGTERM.
   3. Runner guards, before every run: the runner's real path is neither the live checkout nor under
-     it; its .data/cache/vanilla is not a link or junction.
-  4. Reset at the start: stale index.lock removed, `checkout --detach --force <sha>`,
+     it, it is its own checkout of the worker's repository, and its .data/cache/vanilla is not a link.
+  4. Reset at the start: stale index.lock removed, `checkout --detach --force <sha>`, then (after a dry
+     run proves no link or junction is among or below the paths it would delete)
      `clean -ffdx -e .data/cache/vanilla`, submodules when .gitmodules exists. The runner is created
      on first use as `git worktree add --detach` of the worker's repository (shared objects).
   5. Cache: copied (never linked) from RSMOD_CACHE when the runner has none or the source changed
-     (a stamp of names, sizes and mtimes), copy-then-rename. The source is only read.
+     (a stamp of names, sizes and mtimes), copy-then-rename. The source is only read; the steps get
+     the runner's own copy as RSMOD_CACHE.
   6. `bash tools/rail/check.sh --changed <base sha>` in the runner: the worker's own version of S1.
+     Its result counts only if the lock was still this run's and the runner still at <sha> after.
 
 Paths (env overrides, used by the fixtures): S1_RUNNER (~/code/rsmod-s1-runner), S1_LOCK
 (~/code/rsmod-s1.lock), RSMOD_CACHE (~/code/rsmod-cache/vanilla, a read-only snapshot), S1_LIVE
@@ -137,6 +141,28 @@ class Lock:
         except (OSError, ValueError):
             return None
 
+    def take_stale(self, judged):
+        """Move a stale lock aside atomically: only one waiter's rename wins. The renamed lock must be
+        the one judged stale (same owner file); if another run re-took it in between, put it back."""
+        aside = f"{self.path}.stale.{os.getpid()}.{time.time_ns()}"
+        try:
+            os.rename(self.path, aside)
+        except OSError:
+            return  # another waiter moved it first, or it was released: retry the loop
+        try:
+            with open(os.path.join(aside, "owner.json"), encoding="utf-8") as f:
+                now = json.load(f)
+        except (OSError, ValueError):
+            now = None
+        if now != judged:
+            try:
+                os.rename(aside, self.path)  # not the lock we judged: give it back
+            except OSError:
+                pass  # its owner sees the loss at the end of its run (ISSUES), never a false green
+            return
+        if not is_link(aside):
+            shutil.rmtree(aside, ignore_errors=True)
+
     def acquire(self):
         start, said = time.time(), False
         while True:
@@ -157,7 +183,7 @@ class Lock:
                            else "older than %ds" % self.stale if age > self.stale else None)
                 if why:
                     print(f"S1-RUNNER taking a stale lock ({why}): {o}", flush=True)
-                    shutil.rmtree(self.path, ignore_errors=True)
+                    self.take_stale(o)
                     continue
                 if time.time() - start > self.timeout:
                     raise Issues(f"timed out after {self.timeout}s waiting for the S1 lock held by {o}")
@@ -166,17 +192,21 @@ class Lock:
                     said = True
                 time.sleep(min(5, max(0.2, self.timeout / 20)))
                 continue
+            self.me = {"pid": os.getpid(), "start": time.time(), "worktree": self.worktree}
             with open(os.path.join(self.path, "owner.json"), "w", encoding="utf-8") as f:
-                json.dump({"pid": os.getpid(), "start": time.time(), "worktree": self.worktree}, f)
+                json.dump(self.me, f)
             self.held = True
             return
 
+    def still_mine(self):
+        o = self.owner()
+        return bool(self.held and o and o.get("pid") == self.me["pid"] and o.get("start") == self.me["start"])
+
     def release(self):
-        if self.held:
-            o = self.owner()
-            if o is None or int(o.get("pid", -1)) == os.getpid():
-                shutil.rmtree(self.path, ignore_errors=True)
-            self.held = False
+        # Only our own lock (same pid AND start): never a stealer's, even half-written.
+        if self.held and self.still_mine():
+            shutil.rmtree(self.path, ignore_errors=True)
+        self.held = False
 
 
 # --- 3-5. the runner ------------------------------------------------------------------------------
@@ -192,17 +222,53 @@ def guard_runner(runner, live):
             raise Issues(f"{p} is a link or junction; the runner needs a real copy (remove the link, not its target)")
 
 
+def same(a, b):
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def links_under(path):
+    """Links or junctions at or below path, without following any."""
+    if is_link(path):
+        return [path]
+    found = []
+    for dp, dns, _ in os.walk(path):
+        for dn in list(dns):
+            p = os.path.join(dp, dn)
+            if is_link(p):
+                found.append(p)
+                dns.remove(dn)  # never walk into it
+    return found
+
+
 def reset_runner(runner, worker, sha):
     if not os.path.isdir(runner):
+        git(worker, "worktree", "prune")  # a runner dir deleted without prune is still registered
         git(worker, "worktree", "add", "--detach", runner, sha)
-    if git(runner, "rev-parse", "--show-toplevel", check=False).returncode != 0:
+    r = git(runner, "rev-parse", "--show-toplevel", check=False)
+    if r.returncode != 0:
         raise Issues(f"{runner} exists but is not a git checkout; fix it by hand")
+    # The runner must be its own checkout of the worker's repository (never a subdirectory of
+    # another checkout, whose tree `checkout --force` would switch).
+    if not same(r.stdout.strip(), runner):
+        raise Issues(f"{runner} is inside the checkout {r.stdout.strip()}, not a checkout of its own")
+    common = lambda d: os.path.join(d, git(d, "rev-parse", "--git-common-dir").stdout.strip())
+    if not same(common(runner), common(worker)):
+        raise Issues(f"{runner} is a checkout of another repository; fix it by hand")
     gitdir = git(runner, "rev-parse", "--absolute-git-dir").stdout.strip()
     lock = os.path.join(gitdir, "index.lock")
     if os.path.exists(lock):
         print(f"S1-RUNNER removing a stale {lock}", flush=True)
         os.remove(lock)
     git(runner, "checkout", "--detach", "--force", sha)
+    # Before deleting anything: no link or junction among the paths clean would remove (or below
+    # them), so a delete can never follow one out of the runner.
+    doomed = [l[len("Would remove "):].rstrip("/\\") for l in
+              git(runner, "clean", "-n", "-ffdx", "-e", ".data/cache/vanilla").stdout.splitlines()
+              if l.startswith("Would remove ")]
+    bad = [p for rel in doomed for p in links_under(os.path.join(runner, rel))]
+    if bad:
+        raise Issues("links or junctions in the runner, refusing to clean (remove the links by hand, "
+                     "never their targets): " + ", ".join(bad[:5]))
     git(runner, "clean", "-ffdx", "-e", ".data/cache/vanilla")
     if os.path.exists(os.path.join(runner, ".gitmodules")):
         git(runner, "submodule", "update", "--init", "--recursive")
@@ -261,7 +327,7 @@ def main(argv):
         base = argv[i + 1] if i + 1 < len(argv) else ""
     runner = env_path("S1_RUNNER", "code/rsmod-s1-runner")
     lock = Lock(env_path("S1_LOCK", "code/rsmod-s1.lock"), os.getcwd(),
-                float(os.environ.get("S1_LOCK_TIMEOUT", "900")), float(os.environ.get("S1_LOCK_STALE", "600")))
+                float(os.environ.get("S1_LOCK_TIMEOUT", "1800")), float(os.environ.get("S1_LOCK_STALE", "600")))
     live = env_path("S1_LIVE", "code/rsmod")
     src = env_path("RSMOD_CACHE", "code/rsmod-cache/vanilla")
 
@@ -281,11 +347,19 @@ def main(argv):
         guard_runner(runner, live)
         refresh_cache(runner, src)
         print(f"S1-RUNNER run {sha[:9]} --changed {base_sha[:9]} in {runner}", flush=True)
-        env = dict(os.environ, RSMOD_CACHE=src)
+        # Steps see the runner's own copy, never the snapshot (the snapshot is only ever read, here).
+        env = dict(os.environ, RSMOD_CACHE=os.path.join(runner, CACHE_REL))
         # The caller's bash (prepush passes Git Bash's $BASH): a bare "bash" on Windows can resolve to
         # System32's WSL bash.exe before PATH is searched.
         bash = os.environ.get("S1_BASH") or shutil.which("bash") or "bash"
         rc = subprocess.run([bash, "tools/rail/check.sh", "--changed", base_sha], cwd=runner, env=env).returncode
+        # The result counts only if this run held the lock throughout and checked the right tree.
+        if not lock.still_mine():
+            raise Issues(f"the S1 lock was taken from this run mid-check (now {lock.owner()}); the result "
+                         "may be another tree's: run prepush again")
+        head = git(runner, "rev-parse", "HEAD").stdout.strip()
+        if head != sha:
+            raise Issues(f"the runner moved to {head[:9]} during the check (expected {sha[:9]}): run prepush again")
     except Issues as ex:
         print(f"S1-RUNNER ISSUES: {ex}", flush=True)
         return 1

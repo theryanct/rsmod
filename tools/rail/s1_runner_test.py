@@ -18,6 +18,8 @@ TMP = []
 STUB = ('#!/usr/bin/env bash\n'
         'c=no; [ -f .data/cache/vanilla/main_file_cache.idx255 ] && c=yes\n'
         'echo "head=$(git rev-parse HEAD) args=$* cache=$c" >> "$S1_TEST_RECORD"\n'
+        'echo "rsmod_cache=$RSMOD_CACHE" >> "$S1_TEST_RECORD"\n'
+        'if [ -n "${S1_TEST_STEAL:-}" ]; then echo \'{"pid": 1, "start": 1, "worktree": "thief"}\' > "$S1_LOCK/owner.json"; fi\n'
         'exit "$(cat stub_rc 2>/dev/null || echo 0)"\n')
 
 
@@ -91,7 +93,9 @@ def case_green_literal_shas_cache_copied_source_untouched():
     before = tree_hash(s["src"])
     rc, out = run(s, base="HEAD~1")
     cache = os.path.join(s["runner"], ".data", "cache", "vanilla", "main_file_cache.idx255")
+    seen = next((l.split("=", 1)[1] for l in record(s).splitlines() if l.startswith("rsmod_cache=")), "")
     ok = (rc == 0 and f"head={s['head']} args=--changed {s['base']} cache=yes" in record(s)
+          and seen and os.path.normcase(os.path.abspath(seen)) == os.path.normcase(os.path.dirname(cache))
           and os.path.isfile(cache) and tree_hash(s["src"]) == before and not os.path.exists(s["lock"])
           and "S1-RUNNER clean" in out)
     return ok, out + record(s)
@@ -219,6 +223,77 @@ def case_source_change_recopies():
     return ok, out
 
 
+def make_link(target, link):
+    os.makedirs(os.path.dirname(link), exist_ok=True)
+    if os.name == "nt":
+        import _winapi
+        _winapi.CreateJunction(target, link)
+    else:
+        os.symlink(target, link)
+
+
+def drop_link(link):
+    (os.rmdir if os.name == "nt" else os.unlink)(link)  # the link only, never the target
+
+
+def case_lock_lost_mid_run_is_issues():
+    """r1 #1: a lock taken from this run while check.sh ran (owner.json now another's) is ISSUES, and
+    this run does not delete the other owner's lock."""
+    s = setup()
+    rc, out = run(s, S1_TEST_STEAL="1")
+    kept = os.path.exists(os.path.join(s["lock"], "owner.json"))
+    return rc == 1 and "taken from this run" in out and kept, out
+
+
+def case_take_stale_is_atomic():
+    """r1 #1: a stale lock is moved aside only if it is still the one judged stale; a lock re-taken
+    in between is given back untouched."""
+    sys.path.insert(0, HERE)
+    import s1_runner as r
+    s = setup()
+    write_lock(s, 111, 1.0)
+    judged = {"pid": 111, "start": 1.0, "worktree": "other"}
+    lk = r.Lock(s["lock"], "me", 1, 600)
+    lk.take_stale({"pid": 222, "start": 2.0, "worktree": "other"})  # not what is there now
+    still = json.load(open(os.path.join(s["lock"], "owner.json")))
+    lk.take_stale(judged)
+    leftovers = [n for n in os.listdir(s["t"]) if n.startswith("lock")]
+    return still == judged and leftovers == [], f"{still} {leftovers}"
+
+
+def case_links_in_runner_refused_before_clean():
+    """r1 #2: a junction/symlink anywhere git clean would delete (top level or nested in an untracked
+    dir) is ISSUES before anything is deleted; the targets are untouched."""
+    s = setup()
+    rc0, _ = run(s)
+    target = os.path.join(s["t"], "precious")
+    os.makedirs(target)
+    open(os.path.join(target, "keep.txt"), "w").write("do not delete\n")
+    before = tree_hash(target)
+    outs, rcs = "", []
+    for link in (os.path.join(s["runner"], ".data", "x"), os.path.join(s["runner"], "junk", "inner")):
+        make_link(target, link)
+        try:
+            rc, out = run(s)
+        finally:
+            drop_link(link)
+        rcs.append(rc)
+        outs += out
+    return (rc0 == 0 and rcs == [1, 1] and outs.count("refusing to clean") == 2
+            and tree_hash(target) == before), outs
+
+
+def case_runner_inside_another_checkout_refused():
+    """r1 #5: S1_RUNNER pointing inside another checkout is refused (checkout --force would switch it)."""
+    s = setup()
+    inner = os.path.join(s["w"], "sub")
+    os.makedirs(inner)
+    s["runner"] = inner
+    head_before = g(s["w"], "rev-parse", "HEAD")
+    rc, out = run(s)
+    return rc == 1 and "not a checkout of its own" in out and g(s["w"], "rev-parse", "HEAD") == head_before, out
+
+
 def case_prepush_calls_runner():
     """prepush.sh runs s1_runner.py with the base and Git Bash's bash, and a red runner is ISSUES."""
     text = open(os.path.join(HERE, "prepush.sh"), encoding="utf-8").read()
@@ -240,6 +315,10 @@ CASES = [
     ("fail: a linked runner cache is refused; the target is untouched", case_cache_link_refused),
     ("pass: reset at start (junk, edits, index.lock gone; cache kept, no recopy)", case_reset_at_start_keeps_cache),
     ("pass: a changed snapshot is re-copied (copy-then-rename); source untouched", case_source_change_recopies),
+    ("fail: the lock taken mid-run -> ISSUES; the other owner's lock is kept", case_lock_lost_mid_run_is_issues),
+    ("pass: a stale lock is moved aside atomically, a re-taken one given back", case_take_stale_is_atomic),
+    ("fail: a link anywhere git clean would delete -> ISSUES, targets untouched", case_links_in_runner_refused_before_clean),
+    ("fail: a runner inside another checkout is refused", case_runner_inside_another_checkout_refused),
     ("wiring: prepush.sh runs the runner, red -> ISSUES", case_prepush_calls_runner),
 ]
 
