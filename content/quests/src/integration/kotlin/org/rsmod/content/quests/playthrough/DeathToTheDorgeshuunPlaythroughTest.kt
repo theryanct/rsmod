@@ -92,7 +92,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // Zanik walks after the hops (the tour only answers with her within 8 tiles).
                 idle(8)
                 expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48033494403): before Aereck
-                talk("father_aereck", at = AERECK, options = listOf("Bye."))
+                talk("father_aereck", at = AERECK, options = listOf("Speak about Death to the Dorgeshuun", "Bye."))
                 expectVarbit("dttd_tour_priest", 1)
                 expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48029141357): after Aereck
                 // West bank only: x=3241 north of 3228 is the River Lum, where Zanik can't follow

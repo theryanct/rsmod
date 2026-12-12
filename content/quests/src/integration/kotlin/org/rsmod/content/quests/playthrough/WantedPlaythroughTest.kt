@@ -68,7 +68,7 @@ class WantedPlaythroughTest {
                 expectState(Wanted.CRISIS)
                 relog()
                 // 4: Sir Amik again.
-                talk("sir_amik_varze", at = AMIK, options = listOf("Sure, I'll help you!"))
+                talk("sir_amik_varze", at = AMIK, options = listOf("Speak about Wanted!", "Sure, I'll help you!"))
                 expectState(Wanted.DEPUTISED)
                 relog()
                 // 5: Tiffy: the Commorb explained (closed at "What would you like to do?" to see QH
