@@ -11,6 +11,8 @@ import verify_modes as vm  # noqa: E402
 
 DOCS = ["docs/a.md", "README.md"]
 MIXED = ["docs/a.md", "content/x/src/main/kotlin/X.kt"]
+SG = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases="]
+NO_RATCHET_LOG = ["questcheck: 155 quests", "oplabel-miss: 0", "STRICT-GATE-FIXTURES cases=57 ok=57"]
 GREEN = dict(run_done=True, run_ok=True, scope_ok=True, scope_said_docs=True, gate_ok=True)
 
 
@@ -47,6 +49,14 @@ CASES = [  # (name, got, want)
      vm.pick_run([{"headBranch": "fix/a", "databaseId": 5}, {"headBranch": "fix/b", "databaseId": 4}]),
      ({"headBranch": "fix/a", "databaseId": 5}, False)),
     ("pick: no runs", vm.pick_run([]), (None, False)),
+    # main-mode static-gates: the ratchet step is off on main
+    ("pass: main, no ratchet line -> static-gates complete",
+     vm.missing_signals(vm.row_signals("static-gates", SG, "main"), NO_RATCHET_LOG), []),
+    ("fail: worker, no ratchet line -> ratchet signal missing",
+     vm.missing_signals(vm.row_signals("static-gates", SG, "full"), NO_RATCHET_LOG), ["BASELINE-RATCHET "]),
+    ("fail: main, another gate silent -> still missing",
+     vm.missing_signals(vm.row_signals("static-gates", SG, "main"), NO_RATCHET_LOG[1:]), ["questcheck: "]),
+    ("keep: boot row signals unchanged on main", vm.row_signals("boot", ["BOOT OK after "], "main"), ["BOOT OK after "]),
 ]
 
 

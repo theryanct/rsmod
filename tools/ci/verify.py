@@ -75,7 +75,7 @@ def latest_run(sha, workflow, event=None):
     return runs[0] if runs else None
 
 
-def push_runs(sha, workflow=BB, limit=20):
+def push_runs(sha, workflow=BB, limit=100):
     """The sha's push runs of `workflow`, newest first (Q5: the strictest mode across them)."""
     out = sh("gh", "run", "list", "-R", REPO, "--commit", sha, "--workflow", workflow, "--event", "push",
              "-L", str(limit), "--json", "databaseId,conclusion,status,event,headBranch")
@@ -242,6 +242,9 @@ def main(argv):
         rows.pop("integration", None)
         for n in ("static-gates", "boot"):  # base == sha on main, so the diff touches nothing
             rows.setdefault(n, dict(fmap[n]))
+        # The Baseline ratchet step is off on main (batch-boot.yml: `if: github.ref != main`), so its
+        # signal can never appear there; every other static-gates signal still must.
+        rows["static-gates"]["signals"] = vm.row_signals("static-gates", rows["static-gates"]["signals"], "main")
     else:
         mode, suite = ci_mode or local_mode, FULL_JOB
         rows["test-mode"] = {"check": "test-mode"}

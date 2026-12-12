@@ -40,6 +40,23 @@ def plan(branch, bundle, paths_nr, boot_ran, scope_said_docs):
     return "normal"
 
 
+RATCHET = "BASELINE-RATCHET "
+
+
+def row_signals(row, signals, mode):
+    """Signals a ci-run row must find. On main the Baseline ratchet step is off
+    (batch-boot.yml: `if: github.ref != 'refs/heads/main'`), so its line can never appear there."""
+    if mode == "main" and row == "static-gates":
+        return [s for s in signals if s != RATCHET]
+    return list(signals)
+
+
+def missing_signals(signals, texts):
+    """Signals (each may be "a|b") with no log text containing them (echo lines don't count)."""
+    return [s for s in signals
+            if not any(any(x in t for x in s.split("|")) and "echo" not in t for t in texts)]
+
+
 def docs_row(paths_nr, run_done, run_ok, scope_ok, scope_said_docs, gate_ok):
     """-> (ok, detail) for the `docs-only` row."""
     code = [p for p in paths_nr if not is_docs(p)]
