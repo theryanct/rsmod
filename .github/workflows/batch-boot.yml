@@ -350,6 +350,13 @@ jobs:
       - name: Local check (must-pass, real cache)
         run: bash tools/rail/check.sh
 
+      # M1 metrics: fixtures for the 8 GB cache limit, the CI metrics and the laptop metrics (no network).
+      - name: Metrics fixtures (M1)
+        run: |
+          python3 -I tools/ci/cache_prune.py --self-test
+          python3 -I tools/ci/metrics_ci_test.py
+          python3 -I tools/rail/metrics_local_test.py
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'

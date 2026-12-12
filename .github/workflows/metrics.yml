@@ -1,0 +1,42 @@
+name: Metrics
+
+# v8 M1 (2026-12-12): daily CI metrics from the Actions API, read-only. tools/ci/metrics_ci.py writes
+# the run summary (failed runs by first failing step and class, Focused runs per day and setup share,
+# pushes per green run, strict PASS count and baseline rows) and a metrics-<date>.json artifact.
+# The run is red only when the strict numbers fall/grow or the API cannot be read; other flags are
+# report lines the manager reads at the first check-in each day.
+on:
+  schedule:
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: metrics
+  cancel-in-progress: false
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+      - name: Metrics fixtures
+        run: python3 -I tools/ci/metrics_ci_test.py
+      - name: CI metrics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/ci/metrics_ci.py --out metrics.json
+      - name: Upload metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: metrics-${{ github.run_id }}
+          path: metrics.json
+          if-no-files-found: ignore
+          retention-days: 30
