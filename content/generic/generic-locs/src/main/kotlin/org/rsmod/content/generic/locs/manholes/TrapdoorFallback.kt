@@ -50,33 +50,12 @@ constructor(
     }
 
     private fun buildPartners() {
-        val byName = HashMap<String, UnpackedLocType>()
-        for (type in locTypes.values) type.internalName?.let { byName[it] = type }
-        for (type in locTypes.values) {
-            if (!type.isTrapdoor() || type.op.none { isOpen(it) }) continue
-            val name = type.internalName ?: continue
-            val partner =
-                nameCandidates(name).firstNotNullOfOrNull { byName[it]?.takeIf { p -> p.isOpenForm(type) } }
-                    ?: ID_OFFSETS.firstNotNullOfOrNull { d ->
-                        locTypes.types[type.id + d]?.takeIf { p -> p.isOpenForm(type) }
-                    }
-                    ?: continue
-            opens.putIfAbsent(type.id, partner.id)
-            closes.putIfAbsent(partner.id, type.id)
+        // The pairs come from TrapdoorPartners (shared with the strict playthrough walker).
+        for ((closed, open) in TrapdoorPartners.opens(locTypes)) {
+            opens.putIfAbsent(closed, open)
+            closes.putIfAbsent(open, closed)
         }
     }
-
-    private fun nameCandidates(name: String): List<String> =
-        listOf(
-                name.replace("closed", "open"),
-                name.replace("close", "open"),
-                name + "_open",
-                name + "open",
-            )
-            .filter { it != name }
-
-    private fun UnpackedLocType.isOpenForm(closed: UnpackedLocType): Boolean =
-        id != closed.id && name == closed.name && op.none { isOpen(it) } && op.any { !it.isNullOrBlank() }
 
     private inner class Interceptor : OpInterceptors.LocOp {
         override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean {
@@ -119,23 +98,15 @@ constructor(
         }
     }
 
-    private fun isOpen(label: String?): Boolean = label?.trim().equals("open", ignoreCase = true)
+    private fun isOpen(label: String?): Boolean = TrapdoorPartners.isOpen(label)
 
     private fun isClose(label: String?): Boolean {
         val l = label?.trim()?.lowercase()
         return l == "close" || l == "shut"
     }
 
-    private fun UnpackedLocType.isTrapdoor(): Boolean {
-        val n = name.lowercase()
-        return TRAPDOOR_WORDS.any { it in n }
-    }
-
     private companion object {
         /** How long an opened trapdoor stays open (ticks), like the doors and manholes. */
         const val OPEN_TICKS = 500
-
-        val ID_OFFSETS = listOf(1, -1, 2, -2)
-        val TRAPDOOR_WORDS = listOf("trapdoor", "trap door", "manhole", "hatch")
     }
 }

@@ -1,5 +1,5 @@
 # quest	test	result	floor	total	class	step	dropped  (strict progress ratchet; tools/ci/strict_gate.py; floor = steps_done, '-' = not measured yet; only rises; dropped = why a PASS became FAIL)
-AnimalMagnetism	animal magnetism playthrough	FAIL	11	113	NO_ROUTE	Talk-to farming_shopkeeper_4
+AnimalMagnetism	animal magnetism playthrough	PASS	113	113	-	-
 AscentOfArceuus	ascent of arceuus playthrough	FAIL	50	64	NO_ROUTE	Talk-to tasakaal_xil
 BarbarianTraining	barbarian training playthrough	FAIL	27	80	NO_ROUTE	Dive in brut_whirlpool
 Barcrawl	barcrawl close the hand-in then talk again	FAIL	5	22	NO_ROUTE	Talk-to blurberry
@@ -42,7 +42,7 @@ EthicallyAcquiredAntiquities	ethically acquired antiquities playthrough	PASS	67	
 EyesOfGlouphrie	eyes of glouphrie playthrough	FAIL	5	84	NO_ROUTE	Inspect eyeglo_singing_bowl
 F2p	the restless ghost playthrough	FAIL	9	15	NO_ROUTE	Search restless_ghost_altar_skull
 F2pPart2	dragon slayer playthrough	FAIL	39	83	REACH_REFUSED	Open funchestshut
-FairytaleI	fairytale i close the godfather hand-in then talk again	FAIL	7	56	NO_ROUTE	Talk-to lyra
+FairytaleI	fairytale i close the godfather hand-in then talk again	FAIL	11	56	NO_ROUTE	Talk-to fairy_godfather_multi
 FairytaleII	fairytale ii playthrough	FAIL	11	219	NO_ROUTE	Take fairytale2_cert_large_broken_a
 FamilyCrest	family crest playthrough	FAIL	39	51	NO_ROUTE	Talk-to johnathon_fitzharmon
 FightArena	fight arena playthrough	FAIL	29	42	NO_ROUTE	kill arena_scorpion
@@ -52,10 +52,10 @@ ForsakenTower	the forsaken tower playthrough	PASS	166	166	-	-
 FremennikIsles	the whole quest from mord to the kingly helm	FAIL	29	212	TRANSPORT_BROKEN	Talk-to fris_spymaster
 FremennikTrials	fremennik trials playthrough	FAIL	142	190	NO_ROUTE	Open viking_cupboardhigh
 GardenOfDeath	garden of death playthrough	FAIL	26	100	NO_ROUTE	Climb-down|Enter|Climb tgod_garden_2_entry
-GardenOfTranquillity	garden of tranquillity playthrough	FAIL	22	217	NO_ROUTE	Talk-to lyra
+GardenOfTranquillity	garden of tranquillity playthrough	FAIL	123	217	NOOP	Big-push garden_trolley from (-1, 0)
 GertrudesCat	gertrudes cat playthrough	FAIL	23	35	NO_ROUTE	use seasoned_sardine on gertrudescat
 GettingAhead	getting ahead playthrough	PASS	51	51	-	-
-GhostsAhoy	ghosts ahoy playthrough	FAIL	8	92	OTHER	Talk-to ahoy_necrovarus
+GhostsAhoy	ghosts ahoy playthrough	FAIL	10	92	NO_ROUTE	Talk-to ahoy_velorina
 GiantDwarf	giant dwarf playthrough	PASS	84	84	-	-
 GoblinDiplomacy	goblin diplomacy armour by talk-to	PASS	15	15	-	-
 Golem	the golem playthrough	FAIL	42	89	NO_ROUTE	Climb-down golem_insidestairs_top
@@ -93,7 +93,7 @@ MountainDaughter	mountain daughter playthrough	FAIL	18	77	NO_ROUTE	Talk-to mdaug
 Mudfoot	mudfoots big adventure close the bounty then talk again	FAIL	14	28	NO_STATE_CHANGE	mba_outlaw_magic_combat killed
 MurderMystery	murder mystery playthrough	PASS	90	90	-	-
 MyArmsBigAdventure	my arms big adventure playthrough	PASS	114	114	-	-
-NatureSpirit	nature spirit playthrough	FAIL	21	53	NO_ROUTE	Talk-to priestperiltrappedmonk2
+NatureSpirit	nature spirit playthrough	FAIL	28	53	OTHER	expect not carrying mortmyremushroom
 ObservatoryQuest	observatory quest mould hand-in returns the glass	PASS	60	60	-	-
 OlafsQuest	olafs quest playthrough	PASS	66	66	-	-
 OneSmallFavour	one small favour playthrough	FAIL	14	223	NO_ROUTE	Talk-to favour_johanhus_ulsbrecht
@@ -101,9 +101,9 @@ Pandemonium	pandemonium playthrough	FAIL	24	30	NO_ROUTE	Deposit-cargo dock_loadi
 PiratesTreasure	pirates treasure playthrough	PASS	41	41	-	-
 PlagueCity	plague city playthrough	PASS	76	76	-	-
 PorcineOfInterest	porcine of interest playthrough	PASS	34	34	-	-
-PriestInPeril	priest in peril playthrough	FAIL	23	70	NO_ROUTE	Open pip_underground_door1
+PriestInPeril	priest in peril playthrough	FAIL	25	70	NOTHING	use pipkey_gold on priestperil_grave_base1
 PrinceAliRescue	prince ali rescue playthrough	PASS	52	52	-	-
-QueenOfThieves	queen of thieves playthrough	FAIL	35	38	NO_ROUTE	Talk-to piscquest_queen
+QueenOfThieves	queen of thieves playthrough	PASS	38	38	-	-
 RagAndBoneMan	rag and bone man i playthrough	PASS	45	45	-	-
 RagAndBoneManII	rag and bone man ii playthrough	PASS	89	89	-	-
 Ratcatchers	part 3 hooknosed jack, the poisoned rat holes, pox and the king rat	FAIL	15	41	NO_ROUTE	use ratcatchers_poisonedcheese on ratcatchers_rathole1
@@ -149,7 +149,7 @@ VampyreSlayer	vampyre slayer playthrough	FAIL	13	18	OTHER	Open vampcoffin
 Wanted	wanted playthrough	FAIL	51	120	NO_ROUTE	stand at CoordGrid(0_54_54_39_20)
 Watchtower	watchtower playthrough	FAIL	148	220	NO_ROUTE	Climb-up towerladder
 WaterfallQuest	waterfall quest playthrough	FAIL	4	52	NO_ROUTE	Talk-to hudon_waterfall_quest
-WhatLiesBelow	what lies below full playthrough	FAIL	81	110	OTHER	expect surok_king near CoordGrid(0_50_54_12_38)
+WhatLiesBelow	what lies below full playthrough	PASS	110	110	-	-
 WitchsHouse	witchs house close before the hand-in then talk again	PASS	42	42	-	-
 WitchsPotion	witchs potion close the hand-in then talk again	PASS	18	18	-	-
 WritingsOnTheWall	writings on the wall full playthrough	FAIL	72	127	REACH_REFUSED	Remove-plank wotw_piscarilius_cell_wall_blocked

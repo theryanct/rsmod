@@ -8,11 +8,16 @@ import java.util.PriorityQueue
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 import kotlin.math.max
+import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.generic.locs.manholes.TrapdoorPartners
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.StepValidator
@@ -64,6 +69,58 @@ internal class StrictGoal(
         val dz = if (z < target.z) target.z - z else if (z >= target.z + length) z - (target.z + length - 1) else 0
         return max(dx, dz)
     }
+}
+
+/** What clicking a closed twin's 'Open' did (the walker then uses, plans around, or fails). */
+internal enum class TwinOpen {
+    /** The row's open loc now shows: use the row's op. */
+    OPENED,
+
+    /** Refused with a reason the game gives (a level, an item, a quest): plan around it. */
+    GATED,
+
+    /** Nothing showed and no reason was given: a broken transport, never walked past. */
+    BROKEN,
+}
+
+/** [reopened]: the row's loc is found after the Open; [said]: the game messages it showed. */
+internal fun twinOpenOutcome(reopened: Boolean, said: List<String>, gateWords: List<String>): TwinOpen =
+    when {
+        reopened -> TwinOpen.OPENED
+        said.any { m -> gateWords.any { m.contains(it, ignoreCase = true) } } -> TwinOpen.GATED
+        else -> TwinOpen.BROKEN
+    }
+
+/** The type [loc] shows [player]: its multiloc form for the player's vars, else its own type. */
+internal fun shownLocType(locTypes: LocTypeList, locInteractions: LocInteractions, player: Player, loc: BoundLocInfo): UnpackedLocType {
+    val base = locTypes[loc]
+    val shown = locInteractions.multiLoc(loc, base, player.vars) ?: return base
+    return locTypes.types[shown.id] ?: base
+}
+
+/**
+ * The op slot (1-based) on which [loc] offers a transport row's op ([matches]) for loc [locId], as
+ * [player] sees it: a row on a multiloc's child reads the form the loc shows for the player's varp /
+ * varbit state (that form must be the row's loc); a row on the multiloc itself (the parent id, as
+ * TransportFallback keys it) reads the parent's own ops. Null when it doesn't offer it.
+ */
+internal fun shownEdgeSlot(
+    locTypes: LocTypeList,
+    locInteractions: LocInteractions,
+    player: Player,
+    loc: BoundLocInfo,
+    locId: Int,
+    matches: (String) -> Boolean,
+): Int? {
+    val shown = shownLocType(locTypes, locInteractions, player, loc)
+    val type =
+        when {
+            shown.id == locId -> shown
+            loc.id == locId -> locTypes[loc]
+            else -> return null
+        }
+    val index = type.op.indexOfFirst { it != null && matches(it) }
+    return if (index >= 0) index + 1 else null
 }
 
 /**
@@ -305,7 +362,30 @@ internal class StrictWalker(
         log("transport: ${edge.desc}")
         when (edge) {
             is TransportEdge.Loc -> {
-                val loc = edgeLoc(edge)
+                var loc = edgeLoc(edge)
+                if (loc == null) {
+                    // The row is on an open trapdoor / manhole and the map holds its closed form:
+                    // open it for real first (no teleport past it), then use the row's op.
+                    val twin = closedTwin(edge)
+                    if (twin != null) {
+                        val (closed, openSlot) = twin
+                        log("transport: open ${scope.locTypes[closed].internalName} at ${closed.coords} first (closed form of ${edge.locId})")
+                        useLoc(closed, openSlot, emptyList())
+                        settle()
+                        loc = edgeLoc(edge)
+                        val said = lastMessages()
+                        when (twinOpenOutcome(loc != null, said, GATE_WORDS)) {
+                            TwinOpen.OPENED -> {}
+                            TwinOpen.GATED -> {
+                                deadEdges += edge
+                                log("WARN [TRANSPORT_GATED] ${edge.desc}: 'Open' refused: $said; planning around it")
+                                return Outcome.Moved
+                            }
+                            TwinOpen.BROKEN ->
+                                fail("[TRANSPORT_BROKEN] ${edge.desc}: 'Open' on ${scope.locTypes[closed].internalName} at ${closed.coords} did not show ${edge.locId} (messages: $said)")
+                        }
+                    }
+                }
                 if (loc == null) {
                     deadEdges += edge
                     log("WARN [TRANSPORT_MISSING] no loc ${edge.locId} with '${edge.op}' within $EDGE_RADIUS of ${edge.origin} in our map; planning around it")
@@ -362,9 +442,35 @@ internal class StrictWalker(
                 .filter { matchesLoc(it.id, edge.locId) }
                 .sortedBy { it.coords.chebyshevDistance(edge.origin) }
         for (loc in found) {
-            val type = scope.locTypes[loc]
-            val index = type.op.indexOfFirst { it != null && normalOp(it) == want }
-            if (index >= 0) return BoundLocInfo(loc, type) to index + 1
+            val bound = BoundLocInfo(loc, scope.locTypes[loc])
+            val slot = shownEdgeSlot(scope.locTypes, deps.locInteractions, player, bound, edge.locId) { normalOp(it) == want }
+            if (slot != null) return bound to slot
+        }
+        return null
+    }
+
+    private fun shownType(loc: BoundLocInfo): UnpackedLocType = shownLocType(scope.locTypes, deps.locInteractions, player, loc)
+
+    /** Closed loc id -> its open form (TrapdoorFallback's cache pairs). */
+    private val trapdoorOpens: Map<Int, Int> by lazy { TrapdoorPartners.opens(scope.locTypes) }
+
+    /**
+     * A closed trapdoor / manhole near [edge]'s origin whose open form is the row's loc, with its
+     * 'Open' op slot; null when there is none.
+     */
+    private fun closedTwin(edge: TransportEdge.Loc): Pair<BoundLocInfo, Int>? {
+        val closedIds = trapdoorOpens.filterValues { it == edge.locId }.keys
+        if (closedIds.isEmpty()) return null
+        val found =
+            zonesNear(edge.origin, EDGE_RADIUS)
+                .flatMap { scope.findLocs(it) }
+                .filter { it.coords.level == edge.origin.level && it.coords.chebyshevDistance(edge.origin) <= EDGE_RADIUS }
+                .sortedBy { it.coords.chebyshevDistance(edge.origin) }
+        for (loc in found) {
+            val type = shownType(BoundLocInfo(loc, scope.locTypes[loc]))
+            if (type.id !in closedIds) continue
+            val index = type.op.indexOfFirst { TrapdoorPartners.isOpen(it) }
+            if (index >= 0) return BoundLocInfo(loc, scope.locTypes[loc]) to index + 1
         }
         return null
     }
