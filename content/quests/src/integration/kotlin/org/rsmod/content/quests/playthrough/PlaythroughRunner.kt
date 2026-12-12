@@ -477,7 +477,10 @@ class PlaythroughRunner(
         // A logged-in player always has one (account load); npc death drops are owned by it.
         if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
         tick()
-        if (strict) strictStart()
+        if (strict) {
+            strictStart()
+            warmUpRelog()
+        }
         log("start", "state ${state()}")
         for ((index, step) in playthrough.steps.withIndex()) {
             stepIndex = index + 1
@@ -738,6 +741,91 @@ class PlaythroughRunner(
         tick()
         val why = if (declared != null) "declared strictStart" else "next to the first step's target $target"
         log("strict start", "$why: ${player.coords}")
+    }
+
+    /**
+     * Strict mode, before step 1 (runner limit L01, strict triage 12-11): relog until a login
+     * changes nothing (at most [WARM_UP_RELOGS]), so the login scripts' catch-up for the test's
+     * setup (prerequisite quests marked complete without their rewards: lamps, XP, music
+     * backfill, collection counts, derived quest bits) fires before any relog is diffed. Without
+     * it the first state-change relog read that catch-up as "lost on relog" (21 strict rows).
+     *
+     * Only gains are absorbed. Anything the setup held that is gone after the warm-up (a varp
+     * whose bits were cleared and value fell, an item, a stat's base level or XP, a string varp)
+     * still fails as "lost on relog". Every later relog is diffed exactly as before.
+     */
+    private fun warmUpRelog() {
+        if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        closeIdleModal()
+        if (!isIdle() || player.ui.modals.isNotEmpty()) {
+            log("strict warm-up", "skipped (player busy)")
+            return
+        }
+        val at = player.coords
+        val setup = snapshot(player)
+        var last = setup
+        var relogs = 0
+        while (relogs < WARM_UP_RELOGS) {
+            val loaded = scope.relog()
+            if (scope.player !== loaded) fail("the scope still points at the logged-out player")
+            tick()
+            relogs++
+            val now = snapshot(player)
+            val changed = loginChanges(last, now)
+            last = now
+            if (changed.isEmpty()) break
+            log("strict warm-up", "relog $relogs: login changed ${changed.joinToString("; ")}")
+        }
+        val lost = setupLost(setup, last)
+        if (lost.isNotEmpty()) fail("lost on relog (strict warm-up, setup state): ${lost.joinToString("; ")}")
+        if (player.coords != at) {
+            // Teleport-allowed in strict mode too: undoes a login relocation before step 1.
+            prepareZone(at)
+            with(scope) { player.teleport(at) }
+            tick()
+        }
+        log("strict warm-up", "$relogs relog(s); login catch-up absorbed before step 1")
+    }
+
+    /** What a login changed between two snapshots (perm varps, perm invs, stats, string varps). */
+    private fun loginChanges(before: Snapshot, after: Snapshot): List<String> {
+        val out = ArrayList<String>()
+        for (varp in before.permVarps.keys + after.permVarps.keys) {
+            val a = before.permVarps[varp] ?: 0
+            val b = after.permVarps[varp] ?: 0
+            if (a != b) out += "varp ${varpName(varp)} $a -> $b"
+        }
+        for (inv in before.permInvs.keys + after.permInvs.keys) {
+            val a = before.permInvs[inv].orEmpty()
+            val b = after.permInvs[inv].orEmpty()
+            if (a != b) out += "inv $inv $a -> $b"
+        }
+        for ((stat, value) in before.stats) if (after.stats[stat] != value) out += "stat $stat $value -> ${after.stats[stat]}"
+        if (before.strVars != after.strVars) out += "string varps ${before.strVars} -> ${after.strVars}"
+        return out
+    }
+
+    /** What the setup held that is gone after the warm-up (see [warmUpRelog]): losses, never gains. */
+    private fun setupLost(setup: Snapshot, after: Snapshot): List<String> {
+        val out = ArrayList<String>()
+        for ((varp, value) in setup.permVarps) {
+            val now = after.permVarps[varp] ?: 0
+            // A packed varp may gain bits (catch-up) but not lose them; a counter may rise, not fall.
+            if ((value and now.inv()) != 0 && now.toUInt() < value.toUInt()) out += "varp ${varpName(varp)} $value -> $now"
+        }
+        for ((inv, objs) in setup.permInvs) {
+            val now = after.permInvs[inv].orEmpty().map { it.substringAfter(':') }.toMutableList()
+            for (obj in objs.map { it.substringAfter(':') }) if (!now.remove(obj)) out += "inv $inv lost $obj"
+        }
+        for ((stat, value) in setup.stats) {
+            val (base, _, xp) = value.split('/')
+            val now = after.stats[stat]?.split('/') ?: continue
+            if (now[0].toInt() < base.toInt() || now[2].toInt() < xp.toInt()) out += "stat $stat $value -> ${after.stats[stat]}"
+        }
+        for ((varp, value) in setup.strVars) {
+            if (after.strVars[varp] != value) out += "string varp ${varpName(varp)} '$value' -> '${after.strVars[varp]}' (not persisted)"
+        }
+        return out
     }
 
     /** The first place a step needs the player (npc spawn, loc, tile), for the default start. */
@@ -4096,6 +4184,8 @@ class PlaythroughRunner(
         const val AUTO_RELOG_BASELINE = "content/quests/src/integration/resources/auto-relog-baseline.txt"
         val autoRelogBaseline: Set<String> by lazy { baseline(AUTO_RELOG_BASELINE) }
         val MID_RELOG: Boolean = System.getenv("PLAYTHROUGH_MID_RELOG") != "0"
+        /** [warmUpRelog]: at most this many relogs before step 1 (stops at the first that changes nothing). */
+        const val WARM_UP_RELOGS = 3
         const val MID_RELOG_BASELINE = "content/quests/src/integration/resources/mid-relog-baseline.txt"
         val midRelogBaseline: Set<String> by lazy { baseline(MID_RELOG_BASELINE) }
         /** How close a quest temp npc must be to count as the player's (fight, tail, cutscene). */
