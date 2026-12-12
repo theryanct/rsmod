@@ -77,6 +77,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/quest_dod.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/sic_residue.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/ground_spawn_quest_items.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/quest-check/transient_state.py" = ["tools/quest-check/quest_check_test.py"]
 # M1 metrics: each script with its own fixtures (cache_prune's live in its --self-test).
 "tools/ci/cache_prune.py" = ["tools/ci/cache_prune.py"]
 "tools/ci/metrics_ci.py" = ["tools/ci/metrics_ci_test.py"]
