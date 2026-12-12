@@ -1251,7 +1251,14 @@ constructor(
                 if (sequence.hasNext) divertedRolls++
                 return Source.TICKER
             }
-            if (!sequence.hasNext) return if (fillRemaining > 0) Source.FILL else Source.DEFAULT
+            if (!sequence.hasNext) {
+                if (fillRemaining <= 0) return Source.DEFAULT
+                check(fillValue in min..maxInclusive) {
+                    "fill value $fillValue is outside the roll's range $min..$maxInclusive " +
+                        "(called from ${callerFrame()}); a fill is for the step's own roll"
+                }
+                return Source.FILL
+            }
             val value = sequence.next
             check(value in min..maxInclusive) {
                 "pinned random value $value is outside the roll's range $min..$maxInclusive " +

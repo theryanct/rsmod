@@ -166,6 +166,26 @@ class StrictPinIsolationTest {
     }
 
     @Test
+    fun GameTestState.`strict - a fill outside the roll's range throws, an in-range one is read`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
+                fillRandom(13)
+                server("a fill of 13 on of(3) throws, then an in-range roll reads it") { _ ->
+                    val thrown =
+                        runCatching { GameCycle().tick { PlayerMainProcess().roll(TickerScript.random, 3) } }
+                            .exceptionOrNull()
+                    check(thrown is IllegalStateException) { "expected the fill's range check to throw, got $thrown" }
+                    val message = thrown.message.orEmpty()
+                    check("fill value 13" in message && "0..2" in message) { "message should name the fill and range: $message" }
+                    val read = GameCycle().tick { PlayerMainProcess().roll(TickerScript.random, 100) }
+                    check(read == 13) { "the in-range roll should read the fill, got $read" }
+                }
+            }
+        )
+    }
+
+    @Test
     fun GameTestState.`strict - an unused pin fails the run`() {
         PlaythroughMode.strict = true
         val e =
