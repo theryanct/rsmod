@@ -14,6 +14,7 @@ import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -45,6 +46,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -63,19 +65,25 @@ import org.rsmod.plugin.scripts.ScriptContext
  * 30 to start (the Wiki's start requirements), Crafting 30 to shape the runes and Thieving 30 for
  * the Mayor's desk.
  *
- * Stages (ours, laid on the cache multinpc ranges: Jeb gains Travel from 2, Maledict is possessed
- * from 8, O'Niall from 9, Hobb's stage-3 npc from 12, O'Niall's chair from 13): 0, 1 Tiffy gave the
+ * Stages are Quest Helper's (TheSlugMenace.java steps 0-12; the cache dbrow's end state 14, 13 is
+ * never set), laid on the cache multinpc ranges (Jeb gains Travel from 2, Maledict is possessed from
+ * 8, O'Niall's stage-2 form from 9 and gone from 13, Hobb's stage-3 form 12-13): 0, 1 Tiffy gave the
  * mission (Commorb v2), 2 O'Niall briefed, 3 reported back (search the shrine), 4 door scanned
  * (transcription), 5 Jorral translated, 6 Savant told of Mother Mallum, 7 told O'Niall, 8 Maledict
- * possessed (transient), 9 Maledict wants his pages, 10 Savant explained the glue, 11 page glued,
- * 12 door opened (Slug Prince fight), 13 Prince dead, 14 complete.
+ * possessed (transient), 9 Maledict wants his pages, 10 Savant explained the glue (QH goMakePaste),
+ * 11 Bailey made the glue (QH glueTogether: glue the page `slug2_fixed_page`, shape and empower the
+ * runes, use all five on the doors `slug2_used_runes` = 31, kill the Slug Prince - the fight is
+ * stage 11 with all runes used), 12 Prince dead (QH reportBackToTiffy), 14 complete.
  *
- * Cache sub-varbits: `slug2_npc_track1/2/3` (Holgart / Maledict / Hobb talked to at stage 2; the
+ * Cache sub-varbits: `slug2_npc_track1/2/3` (Holgart / Hobb / Maledict talked to at stage 2, as QH's
+ * talkedToHobb = TRACK2, talkedToMaledict = TRACK3; the
  * cache's Fishing Platform Holgart/Jeb multinpc keys on track1), `slug2_npc_alltrack` (all three),
  * `slug2_savant_scan` (Savant wants a scan of Hobb), `slug2_scan_mayor` (scanned), `slug2_doorbit`
  * (the shrine's false wall pushed open; the multiloc), `slug2_doorscan`, `slug2_savant_gotinfo`
  * (glue), `slug2_tornpages` (O'Niall gave the fragments), `slug2_fixed_page`, `slug2_used_*_rune`
- * (+ `slug2_used_runes`, all five), `slug2_queen_door` (1 = the Mother Mallum scene played).
+ * (+ `slug2_used_runes`, bits 19-23 over the five, 31 = all), `slug2_queen_door` (1 = the Mother
+ * Mallum scene played), `slug2_haveslug` (the dead sea slug picked up at 3-4 and Savant's call; QH's
+ * pickedUpSlug).
  *
  * The cave behind the shrine's false wall (2701,9688) is the cache's template copy at 2320,5104
  * (Passage 2322,5104, shortcut 2331,5096, Imposing Doors 2348,5093).
@@ -128,9 +136,6 @@ constructor(
     private val cutsceneVoices: Map<String, NpcType> by lazy {
         voices + ("Mayor Hobb" to npcTypes[SlugNpcs.hobb_cutscene])
     }
-
-    /* Per-player, in-memory: the Prince fight and Savant's dead sea slug call. */
-    private val slugReported = HashSet<Player>()
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
@@ -185,6 +190,7 @@ constructor(
             onOpHeldU(SlugObjs.swamp_paste, fragment) { pasteOnFragment() }
             onOpHeldU(SlugObjs.glue, fragment) { glueFragments() }
         }
+        onOpObj3(SlugObjs.dead_slug) { takeDeadSlug(it.obj) }
         // A relog mid-fight in the chamber (the Prince left with the old session): he is back on login.
         onPlayerLogin { if (inPrinceFight(player)) spawnPrince(player) }
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
@@ -375,7 +381,7 @@ constructor(
                 section(npc, "Talking to Col. O'Niall after learning about Mother Mallum")
             }
             stage >= PAGES && missingFragments().isNotEmpty() -> giveFragments(npc)
-            stage in PAGE_FIXED until FIGHT && vars[SlugVarbits.fixed_page] == 1 && !hasAnywhere(SlugObjs.page3) -> {
+            beforeFight() && stage == GLUE_MADE && vars[SlugVarbits.fixed_page] == 1 && !hasAnywhere(SlugObjs.page3) -> {
                 // Authored (not Wiki): a lost glued page is handed back.
                 startDialogue(npc) { chatNpc(neutral, "Careless. Here, take the page. It is already mended.") }
                 invAddOrDrop(objRepo, SlugObjs.page3)
@@ -405,9 +411,9 @@ constructor(
     private suspend fun ProtectedAccess.talkHobb(npc: Npc) {
         when {
             stage < MET_ONIALL -> section(npc, "Talking to Mayor Hobb", speakers = emptyMap())
-            stage == MET_ONIALL && vars[SlugVarbits.track3] == 0 -> {
+            stage == MET_ONIALL && vars[SlugVarbits.track2] == 0 -> {
                 // Both set up front: walking away mid-talk must not lose Savant's scan request.
-                vars[SlugVarbits.track3] = 1
+                vars[SlugVarbits.track2] = 1
                 vars[SlugVarbits.savant_scan] = 1
                 section(npc, "Talking to Mayor Hobb (2)", speakers = emptyMap())
                 askForScan()
@@ -431,8 +437,8 @@ constructor(
     private suspend fun ProtectedAccess.talkMaledict(npc: Npc) {
         when {
             stage < MET_ONIALL -> section(npc, "Talking to Brother Maledict", speakers = emptyMap())
-            stage == MET_ONIALL && vars[SlugVarbits.track2] == 0 -> {
-                vars[SlugVarbits.track2] = 1
+            stage == MET_ONIALL && vars[SlugVarbits.track3] == 0 -> {
+                vars[SlugVarbits.track3] = 1
                 section(npc, "Talking to Brother Maledict (2)", speakers = emptyMap())
             }
             stage < TOLD_ONIALL ->
@@ -482,6 +488,8 @@ constructor(
         when (stage) {
             in MET_ONIALL..PAGES -> true
             GLUE_KNOWN -> !hasAnywhere(SlugObjs.glue)
+            // A lost glue before the page is glued (QH 11 starts with the glue in hand).
+            GLUE_MADE -> !hasAnywhere(SlugObjs.glue) && vars[SlugVarbits.fixed_page] == 0
             else -> false
         }
 
@@ -493,9 +501,11 @@ constructor(
                 val slug = carries(SlugObjs.dead_slug)
                 val hooks = slugHooks(mapOf("If the player has no sea slug:" to { !slug }))
                 section(npc, "Talking to Bailey after learning about the glue", hooks, emptyMap())
-                if (slug && carries(SlugObjs.dead_slug)) {
+                if (slug && carries(SlugObjs.dead_slug) && wantsBailey()) {
                     invDel(inv, SlugObjs.dead_slug, 1)
                     invAddOrDrop(objRepo, SlugObjs.glue)
+                    // QH: 11 (useGlueOnFragment) once Bailey's glue is made.
+                    advance(GLUE_MADE)
                 }
             }
         }
@@ -504,7 +514,7 @@ constructor(
     /* Ezekial Lovecraft (fishing shop) */
 
     private fun ProtectedAccess.wantsLovecraft(): Boolean =
-        stage in PAGES until FIGHT && !hasAnywhere(SlugObjs.page2)
+        beforeFight() && !hasAnywhere(SlugObjs.page2)
 
     private suspend fun ProtectedAccess.talkLovecraft(npc: Npc) {
         val space = inv.hasFreeSpace()
@@ -542,7 +552,7 @@ constructor(
     /* The Mayor's study desk */
 
     private suspend fun ProtectedAccess.searchDesk() {
-        if (stage !in PAGES until FIGHT || hasAnywhere(SlugObjs.page1)) {
+        if (!beforeFight() || hasAnywhere(SlugObjs.page1)) {
             section(null, "Opening Hobb's desk again")
             return
         }
@@ -607,7 +617,7 @@ constructor(
             return
         }
         when {
-            stage == FIGHT -> {
+            inFight() -> {
                 section(null, "Reentering the fight", speakers = doorVoices)
                 spawnPrince()
             }
@@ -632,12 +642,12 @@ constructor(
             section(null, "Opening the door without the commorb")
             return
         }
-        if (stage == FIGHT) {
+        if (inFight()) {
             section(null, "Reentering the fight", speakers = doorVoices)
             spawnPrince()
             return
         }
-        if (stage != PAGE_FIXED || vars[rune.used()] == 1) {
+        if (stage != GLUE_MADE || vars[SlugVarbits.fixed_page] != 1 || vars[rune.used()] == 1) {
             burn()
             return
         }
@@ -647,7 +657,7 @@ constructor(
             mes("The rune sinks into the door's glyphs.") // Authored (not Wiki).
             return
         }
-        setStage(FIGHT)
+        // QH: the fight stays at 11 (glueTogether's killSlugPrince on usedAllRunes).
         section(null, "Opening the door with the runes and commorb", speakers = doorVoices)
         spawnPrince()
     }
@@ -665,13 +675,22 @@ constructor(
         spawns.spawn(player, PRINCE_KEY, SlugNpcs.prince, PRINCE_SPAWN, FIGHT_TICKS, attack = true, onKilled = ::princeKilled)
     }
 
+    private fun inFight(player: Player): Boolean =
+        player.questState(SLUG_MENACE) == GLUE_MADE && player.vars[SlugVarbits.used_runes] == ALL_RUNES
+
+    private fun ProtectedAccess.inFight(): Boolean = inFight(player)
+
+    /** Pages 1-3 are still needed (re-issued if lost): from Maledict's ask until all runes are used. */
+    private fun ProtectedAccess.beforeFight(): Boolean =
+        stage in PAGES..GLUE_MADE && vars[SlugVarbits.used_runes] != ALL_RUNES
+
     private fun inPrinceFight(player: Player): Boolean =
-        player.questState(SLUG_MENACE) == FIGHT &&
+        inFight(player) &&
             player.coords.level == PRINCE_SPAWN.level &&
             player.coords.chebyshevDistance(PRINCE_SPAWN) <= PRINCE_ROOM_RADIUS
 
     private fun princeKilled(player: Player) {
-        if (player.questState(SLUG_MENACE) != FIGHT) return
+        if (!inFight(player)) return
         player.setQuestState(SLUG_MENACE, PRINCE_DEAD)
         player.mes("The Slug Prince is dead. Savant is calling you on your CommOrb.") // Authored (not Wiki).
     }
@@ -683,19 +702,33 @@ constructor(
         telejump(PARK)
     }
 
+    /* The dead sea slug by the Imposing Doors */
+
+    private suspend fun ProtectedAccess.takeDeadSlug(obj: Obj) {
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space.")
+            return
+        }
+        if (!objRepo.del(obj)) {
+            mes("Too late - it's gone!")
+            return
+        }
+        invAdd(inv, SlugObjs.dead_slug)
+        if (stage !in SHRINE..DOOR_SCANNED || vars[SlugVarbits.haveslug] == 1) return
+        // QH stage 4's pickedUpSlug; Savant's call ("I've detected a sea slug on you") needs the orb.
+        vars[SlugVarbits.haveslug] = 1
+        if (carries(SlugObjs.orb)) section(null, "Picking up the dead sea slug")
+    }
+
     /* Commorb v2 */
 
     private suspend fun ProtectedAccess.contact() {
-        if (stage in SHRINE..DOOR_SCANNED && carries(SlugObjs.dead_slug) && slugReported.add(player)) {
-            section(null, "Picking up the dead sea slug")
-            return
-        }
         when (stage) {
             MET_ONIALL -> section(null, "Contacting Savant after talking to Col. O'Niall")
             SHRINE -> section(null, "Contacting commorb before scanning the shrine")
             DOOR_SCANNED -> section(null, "Contacting the commorb after scanning the doors")
             TRANSLATED -> afterJorral()
-            in MALLUM_KNOWN..FIGHT -> section(null, "Contacting the commorb after learning about Mother Mallum")
+            in MALLUM_KNOWN..GLUE_MADE -> section(null, "Contacting the commorb after learning about Mother Mallum")
             PRINCE_DEAD ->
                 if (vars[SlugVarbits.queen_door] == 0) {
                     mallumScene()
@@ -783,7 +816,7 @@ constructor(
         takeAll(SlugObjs.glue to 1, *SlugObjs.fragments.map { it to 1 }.toTypedArray())
         invAdd(inv, SlugObjs.page3)
         vars[SlugVarbits.fixed_page] = 1
-        advance(PAGE_FIXED)
+        advance(GLUE_MADE)
         // Authored (not Wiki): the puzzle interface is skipped.
         startDialogue { mesbox("You carefully glue the three fragments together into a single page.") }
     }
@@ -862,9 +895,9 @@ constructor(
         const val MALEDICT_TAKEN = 8
         const val PAGES = 9
         const val GLUE_KNOWN = 10
-        const val PAGE_FIXED = 11
-        const val FIGHT = 12
-        const val PRINCE_DEAD = 13
+        /** QH 11: the glue in hand through the Slug Prince's death (see [SlugMenace]'s stage notes). */
+        const val GLUE_MADE = 11
+        const val PRINCE_DEAD = 12
         const val COMPLETE = 14
 
         private const val REQUIRED_LEVEL = 30
@@ -1072,5 +1105,6 @@ internal object SlugVarbits : VarBitReferences() {
     val used_water = find("slug2_used_water_rune")
     val used_mind = find("slug2_used_mind_rune")
     val used_runes = find("slug2_used_runes")
+    val haveslug = find("slug2_haveslug")
     val queen_door = find("slug2_queen_door")
 }

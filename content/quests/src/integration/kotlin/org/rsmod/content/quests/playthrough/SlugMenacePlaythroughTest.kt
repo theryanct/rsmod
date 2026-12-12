@@ -39,7 +39,9 @@ class SlugMenacePlaythroughTest {
                 // Quick guide 3: Holgart, Brother Maledict and Mayor Hobb; scan the Mayor.
                 talk("holgartland", at = HOLGART)
                 talk("slug2_maledict", at = MALEDICT, options = listOf("That's enough for now."))
+                expectVarbit("slug2_npc_track3", 1) // QH talkedToMaledict
                 talk("slug2_hobb", at = HOBB, options = listOf("I'm here to relax.", "Nothing at the moment thanks."))
+                expectVarbit("slug2_npc_track2", 1) // QH talkedToHobb
                 heldOp("slug2_crystal_ball", "Scan", expectDialogue = true)
                 expectVarbit("slug2_scan_mayor", 1)
                 talk("slug2_oniall", at = ONIALL, options = listOf("That's enough for now."))
@@ -51,6 +53,9 @@ class SlugMenacePlaythroughTest {
                 heldOp("slug2_crystal_ball", "Scan", expectDialogue = true)
                 expectState(SlugMenace.DOOR_SCANNED)
                 expectCarrying("slug2_transcript")
+                // QH 4 pickUpDeadSlug: the dead sea slug by the doors; Savant calls on the Commorb.
+                pickUp("slug2_seaslug_young", near = SLUG, placeIfMissing = false)
+                expectVarbit("slug2_haveslug", 1)
                 // Quick guide 5: Jorral at the outpost translates; Savant names Mother Mallum.
                 talk("makinghistory_jorral", at = JORRAL)
                 expectState(SlugMenace.MALLUM_KNOWN)
@@ -70,13 +75,14 @@ class SlugMenacePlaythroughTest {
                 give("swamppaste")
                 useOnHeld("swamppaste", "slug2_page4a", expectDialogue = true)
                 expectState(SlugMenace.GLUE_KNOWN)
-                // Bailey (the Fishing Platform) makes glue from a dead sea slug.
-                give("slug2_seaslug_young")
+                // Bailey (the Fishing Platform) makes glue from the dead sea slug: QH 11.
                 talk("bailey", at = BAILEY)
                 expectCarrying("slug2_slug_paste")
+                expectState(SlugMenace.GLUE_MADE)
                 useOnHeld("slug2_slug_paste", "slug2_page4a", expectDialogue = true)
                 expectCarrying("slug2_page3")
-                expectState(SlugMenace.PAGE_FIXED)
+                expectVarbit("slug2_fixed_page", 1)
+                expectState(SlugMenace.GLUE_MADE)
                 // Quick guide 8: shape the five runes from the pages, empower each at its altar.
                 give("chisel")
                 give("blankrune", RUNES.size)
@@ -94,7 +100,8 @@ class SlugMenacePlaythroughTest {
                     val last = index == RUNES.lastIndex
                     useOnLoc("slug2_rune_${rune.first.lowercase()}", "slug2_cave_doors_closed", near = DOORS, expectDialogue = last)
                 }
-                expectState(SlugMenace.FIGHT)
+                expectVarbit("slug2_used_runes", 31)
+                expectState(SlugMenace.GLUE_MADE) // QH: the fight is stage 11 with all runes used
                 // The relog after the doors open sends the Prince away with the old session; the
                 // doors' Open re-enters the fight (Wiki "Reentering the fight").
                 locOp("slug2_cave_doors_closed", "Open", near = DOORS, expectDialogue = true)
@@ -119,6 +126,7 @@ class SlugMenacePlaythroughTest {
         val DESK = CoordGrid(2708, 3294, 0)
         val FALSE_WALL = CoordGrid(2701, 9688, 0)
         val DOORS = CoordGrid(2348, 5093, 0)
+        val SLUG = CoordGrid(2352, 5095, 0)
         val PRINCE_SPAWN = CoordGrid(2349, 5097, 0)
 
         /** Rune, the page that shapes it, its altar (inside each altar's ruins). */
