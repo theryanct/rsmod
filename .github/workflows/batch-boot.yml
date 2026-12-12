@@ -291,6 +291,26 @@ jobs:
           echo "$(find . -path '*/build/test-results/integration/TEST-*.xml' | wc -l) result files"
           exit $rc
 
+      # R1 gate evidence (2026-12-11): the affected tests' JUnit XML is the selected-tests row's
+      # evidence in tools/ci/verify.py. Name carries the run id so a rerun or another run never mixes.
+      - name: Collect affected JUnit XML
+        if: always() && steps.affected.outputs.mode == 'affected'
+        run: |
+          mkdir -p ci-xml
+          find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
+            | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
+          echo "$(find ci-xml -name 'TEST-*.xml' | wc -l) affected result files"
+
+      - name: Upload affected JUnit XML
+        if: always() && steps.affected.outputs.mode == 'affected'
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-affected-${{ github.sha }}-${{ github.run_id }}
+          path: ci-xml
+          retention-days: 7
+          if-no-files-found: error
+          overwrite: true
+
       - name: Boot log excerpt (no cache data)
         if: failure()
         run: grep -nE 'Exception|Caused by|already registered|Loaded|Bound' boot.log | head -80 || true

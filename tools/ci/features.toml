@@ -5,29 +5,37 @@
 # here: every quest package (quest:<pkg>), content module (module:<path>) and diary/boss spec is a row
 # whose tests are the ones tools/ci/affected_tests.py selects for it. Only overrides live below.
 #
+# Evidence source (R1, 2026-12-11): the head sha's Batch boot push run, for every row. verify.py also
+# adds `test-mode` (the run's affected-tests mode must equal the recomputed one) on worker branches.
+#
 # check kinds:
-#   ci-run      a CI workflow on this sha succeeded; evidence = the gate lines grepped from its log
-#   junit       named test classes ran (>= 1 testcase each) and passed in the sha's Integration XML;
-#               evidence = their testcase counts + textshot files (playthroughs)
+#   ci-run      the Batch boot run on this sha succeeded; evidence = the signal lines grepped from the
+#               log of the row's `job` (a job-name prefix)
+#   junit       named test classes ran (>= 1 testcase each) and passed in the run's JUnit XML: the
+#               `full / *` suite's junit-xml-<sha>-<run id> (mode full) or boot's
+#               junit-affected-<sha>-<run id> (mode affected); evidence = their testcase counts
 #   static      a tool's summary line in the Batch boot log (counts, not exit 0)
 
 [feature.static-gates]
 paths = ["**"]
 check = "ci-run"
-workflow = "batch-boot.yml"
+job = "boot"
 # Each line must appear (a gate that printed nothing did not run).
 signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET "]
 
 [feature.boot]
 paths = ["**"]
 check = "ci-run"
-workflow = "batch-boot.yml"
+job = "boot"
 signals = ["BOOT OK after "]
 
+# Full suite. Worker heads in mode full: the run's `full / *` jobs (all success), both signals from
+# their log, and every integration test file in the XML. Dropped in modes affected/none (the suite did
+# not run). integ/** and main: the sha's nightly-ci push run until R0b moves the shards into Batch boot.
 [feature.integration]
 paths = ["**"]
 check = "ci-run"
-workflow = "nightly-ci.yml"
+job = "full / "
 signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).

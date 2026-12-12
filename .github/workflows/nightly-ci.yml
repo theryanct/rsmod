@@ -94,8 +94,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: junit-shard-${{ matrix.shard }}-${{ github.sha }}
+          name: junit-shard-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_id }}
           path: ci-xml
+          overwrite: true
           include-hidden-files: true
           retention-days: 3
           if-no-files-found: warn
@@ -114,7 +115,7 @@ jobs:
       - name: Download shard JUnit XML
         uses: actions/download-artifact@v4
         with:
-          pattern: junit-shard-*-${{ github.sha }}
+          pattern: junit-shard-*-${{ github.sha }}-${{ github.run_id }}
           path: ci-xml
           merge-multiple: true
 
@@ -242,17 +243,18 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: integ-report-${{ github.sha }}
+          name: integ-report-${{ github.sha }}-${{ github.run_id }}
           path: .data/integ/*
           retention-days: 14
           if-no-files-found: warn
 
-      # Raw JUnit XML for EVERY module (full stack traces + stdout), merged from the shards.
+      # Raw JUnit XML for EVERY module (full stack traces + stdout), merged from the shards. Names carry
+      # the run id (R1): under workflow_call that is the calling Batch boot run, which verify.py reads.
       - name: Upload JUnit XML (all modules)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: junit-xml-${{ github.sha }}
+          name: junit-xml-${{ github.sha }}-${{ github.run_id }}
           path: ci-xml
           retention-days: 7
           if-no-files-found: warn
