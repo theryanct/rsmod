@@ -293,6 +293,10 @@ jobs:
       - name: Bundle check fixtures
         run: python3 -I tools/ci/bundle_check_test.py
 
+      # verify.py's mode decisions (tools/ci/verify_modes.py: docs-only heads, bundle shas).
+      - name: Verify mode fixtures
+        run: python3 -I tools/ci/verify_modes_test.py
+
       - name: Headless boot test
         env:
           QUESTCHECK: '1'

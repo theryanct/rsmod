@@ -17,6 +17,10 @@ Per mode (worker branches):
   affected    selected-tests (+ quest-spawns if touched) read boot's junit-affected-<sha>-<run id>;
               no integration row (the full suite did not run, so its signals are not claimed).
   none        no test rows; the record carries mode=none and the file list.
+  docs        (tools/ci/verify_modes.py) worker head whose --no-renames diff is all *.md / docs/**
+              and boot did not run: the only row is `docs-only` (scope said code=false, rail-gate
+              success). Scope saying code=false while the diff has code fails that row.
+A sha with any integ/** push run is verified as that bundle, whatever branch was pushed last.
 Bundles (integ/**, R0b): integration + quest-spawns read the run's `integ / *` jobs the same way, and
 the `bundle` row (tools/ci/bundle_check.py) requires every constituent branch merged into the bundle
 to have its own passing record with a run id and a SHIP review.
@@ -46,6 +50,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.expanduser("~"), ".claude", "hooks"))
 import affected_tests as at  # noqa: E402
 import bundle_check  # noqa: E402
+import verify_modes as vm  # noqa: E402
 import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
 
@@ -68,6 +73,13 @@ def latest_run(sha, workflow, event=None):
         args += ["--event", event]
     runs = json.loads(sh(*args) or "[]")
     return runs[0] if runs else None
+
+
+def push_runs(sha, workflow=BB, limit=20):
+    """The sha's push runs of `workflow`, newest first (Q5: the strictest mode across them)."""
+    out = sh("gh", "run", "list", "-R", REPO, "--commit", sha, "--workflow", workflow, "--event", "push",
+             "-L", str(limit), "--json", "databaseId,conclusion,status,event,headBranch")
+    return json.loads(out or "[]")
 
 
 class Run:
@@ -189,9 +201,13 @@ def main(argv):
         print(f"verify.py: check out {sha[:9]} cleanly first (the mode is recomputed from the working tree)")
         return 2
     base = sh("git", "merge-base", "origin/main", sha).strip()
-    paths = sorted(p for p in sh("git", "diff", "--name-only", "--no-renames", base, sha).splitlines() if p)
+    # Two lists: `paths` (renames detected) is what the merge hook compares with `gh pr diff
+    # --name-only`, which lists only a renamed file's new path (probe PR #284). Classification uses
+    # `paths_nr` (--no-renames: a file moved into docs/ still counts as a code change).
+    paths = sorted(p for p in sh("git", "diff", "--name-only", "-M", base, sha).splitlines() if p)
+    paths_nr = sorted(p for p in sh("git", "diff", "--name-only", "--no-renames", base, sha).splitlines() if p)
     fmap = tomllib.load(open(os.path.join(HERE, "features.toml"), "rb"))["feature"]
-    rows = {n: dict(f) for n, f in fmap.items() if any(fnmatch.fnmatch(p, g) for p in paths for g in f["paths"])}
+    rows = {n: dict(f) for n, f in fmap.items() if any(fnmatch.fnmatch(p, g) for p in paths_nr for g in f["paths"])}
     # Same selection Batch boot runs (one map): narrowed QuestList/spawn changes, closure and name-hit
     # classes. mode=full selects nothing here: the integration row (the whole suite) covers it.
     sel = subprocess.run([sys.executable, "-I", os.path.join(HERE, "affected_tests.py"), base],
@@ -206,11 +222,19 @@ def main(argv):
     if tests:
         rows["selected-tests"] = {"check": "junit", "tests": sorted(tests)}
 
-    info = latest_run(sha, BB, "push")
+    info, bundle_sha = vm.pick_run(push_runs(sha))
     run = Run(info) if info else None
     branch = info["headBranch"] if info else ""
     ci_mode = run.mode() if run and run.done else None
-    if branch.startswith("integ/"):
+    jobs = dict(run.jobs()) if run and run.done else {}
+    scope_said_docs = bool(run and run.done and any(
+        j == "scope" and t.startswith("SCOPE code=false") for j, t in run.log()))
+    route = vm.plan(branch, bundle_sha, paths_nr, boot_ran=jobs.get("boot") not in (None, "skipped"),
+                    scope_said_docs=scope_said_docs)
+    if route == "docs":  # Q6: the only row
+        mode, suite = "docs", None
+        rows = {"docs-only": {"check": "docs-only"}}
+    elif branch.startswith("integ/"):
         mode, suite = "bundle", INTEG_JOB
         rows["bundle"] = {"check": "bundle"}
     elif branch == "main":  # merged already: no suite runs on main; rail-gate there is boot == success
@@ -223,6 +247,8 @@ def main(argv):
         rows["test-mode"] = {"check": "test-mode"}
         if mode != "full":
             rows.pop("integration", None)
+        if route == "mismatch":  # CI skipped the work but the diff has code: fail loudly
+            rows["docs-only"] = {"check": "docs-only"}
 
     evdir = os.path.join(os.path.expanduser("~"), ".claude", "checks", "evidence", REPO.replace("/", "_"), sha[:12])
     os.makedirs(evdir, exist_ok=True)
@@ -241,6 +267,13 @@ def main(argv):
                 lines = [f"run {run.id} branch={branch}", f"ci mode={ci_mode}", f"recomputed mode={local_mode}",
                          f"files ({len(paths)}):"] + [f"  {p}" for p in paths]
                 detail = f"mode={local_mode}" if ok else f"CI mode {ci_mode} != recomputed {local_mode}"
+            elif f["check"] == "docs-only":
+                ok, detail = vm.docs_row(paths_nr, run.done, run.info["conclusion"] == "success",
+                                         jobs.get("scope") == "success", scope_said_docs,
+                                         jobs.get("rail-gate") == "success")
+                lines = [f"run {run.id} branch={branch}", f"jobs: {jobs}",
+                         f"scope said code=false: {scope_said_docs}",
+                         f"files ({len(paths_nr)}, --no-renames):"] + [f"  {p}" for p in paths_nr]
             elif f["check"] == "bundle":
                 ok, lines, detail = bundle_check.check(root, sha, lambda s: check_record.load(REPO, s))
             elif name == "integration" and mode in ("full", "bundle"):
@@ -281,7 +314,7 @@ def main(argv):
     rec = check_record.write_section(REPO, sha, "checks", {
         "touched": sorted(rows), "results": results, "mode": "diff", "test_mode": mode,
         "ci_mode": ci_mode, "local_mode": local_mode, "run": run and run.id, "branch": branch,
-        "base": base, "paths": paths})
+        "base": base, "paths": paths, "paths_no_renames": paths_nr, "route": route})
     print(f"mode={mode} run={run and run.id} record: {rec}")
     return 0 if all(r["status"] == "pass" for r in results) else 1
 

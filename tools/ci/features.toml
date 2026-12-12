@@ -22,7 +22,7 @@ check = "ci-run"
 job = "boot"
 # Each line must appear (a gate that printed nothing did not run).
 signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases=",
-           "BUNDLE-CHECK-FIXTURES cases="]
+           "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases="]
 
 [feature.boot]
 paths = ["**"]
