@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Fixtures for op_coverage.py runtime mode (C1). Synthetic ::unboundops dumps, no boot.
+
+- must-fail: a loc with an unbound op in a built (A) square, in neither allow list nor baseline.
+- must-pass: the same loc bound (the dump has no row for it), or its square not built, or listed.
+- historic catches, as the dump would have written them before their fixes:
+  ESC-49 Draynor sewer trapdoor "Open" did nothing; ESC-131 Hairdresser op4 did nothing.
+
+usage: python3 -I tools/quest-check/op_coverage_test.py
+"""
+import contextlib
+import io
+import os
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import op_coverage  # noqa: E402
+
+HEAD = "type\tid\tname\top\tlabel\tsquare\tcount\tsample_coord\tnote\n"
+SQ_LUMB = (3222 >> 6 << 8) | (3218 >> 6)  # 12853
+SQ_DRAYNOR = (3118 >> 6 << 8) | (3244 >> 6)
+SQ_FALADOR = (2944 >> 6 << 8) | (3380 >> 6)
+SQ_EMPTY = (2500 >> 6 << 8) | (2500 >> 6)
+
+
+def run(rows, squares, allow="", baseline=""):
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "unbound-ops-c1.tsv"), "w", encoding="utf-8") as f:
+            f.write(HEAD + "".join(r + "\n" for r in rows))
+        with open(os.path.join(d, "unbound-ops-squares.tsv"), "w", encoding="utf-8") as f:
+            f.write("square\tarea\n" + "".join(f"{s}\t{a}\n" for s, a in squares))
+        allow_p = os.path.join(d, "allow.tsv")
+        with open(allow_p, "w", encoding="utf-8") as f:
+            f.write(allow)
+        old = op_coverage.HERE
+        base_dir = os.path.join(d, "b")
+        os.makedirs(base_dir)
+        with open(os.path.join(base_dir, "op_coverage_baseline.tsv"), "w", encoding="utf-8") as f:
+            f.write(baseline)
+        op_coverage.HERE = base_dir
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                code = op_coverage.main(["--runtime", d, "--allow", allow_p, "--quiet"])
+        finally:
+            op_coverage.HERE = old
+        return code, out.getvalue()
+
+
+def check(name, got, want):
+    ok = got[0] == want
+    print(f"{'ok  ' if ok else 'FAIL'} {name}: exit {got[0]} (want {want})")
+    if not ok:
+        print(got[1])
+    return ok
+
+
+def main():
+    test_loc = f"loc\t99001\tTest chest\top1\tOpen\t{SQ_LUMB}\t1\t3222,3218,0\t"
+    trapdoor = f"loc\t881\tTrapdoor\top1\tOpen\t{SQ_DRAYNOR}\t1\t3118,3244,0\t"
+    hairdresser = f"npc\t1305\tHairdresser\top4\tHaircut\t{SQ_FALADOR}\t1\t2944,3380,0\t"
+    built = [(SQ_LUMB, "A"), (SQ_DRAYNOR, "A"), (SQ_FALADOR, "A")]
+    results = [
+        check("must-fail: unbound op in a built square", run([test_loc], built), 1),
+        check("must-pass: bound (no dump row)", run([], built), 0),
+        check("must-pass: square not built", run([test_loc.replace(str(SQ_LUMB), str(SQ_EMPTY))], built), 0),
+        check("must-pass: square is B only (C1 uses A)", run([test_loc], [(SQ_LUMB, "B")]), 0),
+        check("must-pass: allow-listed", run([test_loc], built, allow="loc\t99001\top1\ttest: by design\n"), 0),
+        check("must-pass: baselined", run([test_loc], built, baseline="loc\t99001\top1\tOpen\n"), 0),
+        check("must-fail: a dump note is not coverage", run([test_loc + "note: POH template"], built), 1),
+        check("historic ESC-49 Draynor sewer trapdoor Open", run([trapdoor], built), 1),
+        check("historic ESC-131 Hairdresser op4", run([hairdresser], built), 1),
+    ]
+    print(f"op_coverage_test: {sum(results)}/{len(results)} passed")
+    return 0 if all(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

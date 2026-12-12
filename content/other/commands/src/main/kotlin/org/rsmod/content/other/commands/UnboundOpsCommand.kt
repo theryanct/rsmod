@@ -221,6 +221,11 @@ constructor(
             if (cover != null && row.coveredBy.isEmpty()) row.coveredBy = cover
         }
 
+        // C1 op coverage (v8): built-area squares and unbound instances per square.
+        val squaresA = HashSet<Int>()
+        val squaresB = HashSet<Int>()
+        val c1 = LinkedHashMap<Long, C1Row>()
+
         var locs = 0
         var i = 0
         while (i < snapshot.locs.size) {
@@ -231,14 +236,24 @@ constructor(
                 locs++
                 val base = locTypes.getOrDefault(entity.id, null) ?: return@run
                 val sample = "${coords.x},${coords.z},${coords.level}"
+                val square = square(coords)
                 val region = regionNote(coords)?.let { "note: $it" }
                 for (type in locVariants(base)) {
                     for (op in 1..OPS) {
                         val label = type.op.getOrNull(op - 1) ?: continue
                         if (label.isBlank() || label.equals("hidden", ignoreCase = true)) continue
+                        if (locTypeBound(type, op) || (type !== base && locTypeBound(base, op))) {
+                            squaresA += square
+                        } else if (locContentBound(type, op) || (type !== base && locContentBound(base, op))) {
+                            squaresB += square
+                        }
                         if (locHandled(type, op) || (type !== base && locHandled(base, op))) continue
-                        val by = region ?: OpInterceptors.auditLoc(type, entity.shape, coords, op)
-                        add("loc", type.id, type.name, op, label, sample, by)
+                        val icpt = OpInterceptors.auditLoc(type, entity.shape, coords, op)
+                        if (icpt == null) {
+                            val why = region ?: note("loc", type.id, type.name, op)?.let { "note: $it" }
+                            c1Add(c1, "loc", type.id, type.name, op, label, square, sample, why)
+                        }
+                        add("loc", type.id, type.name, op, label, sample, region ?: icpt)
                     }
                 }
             }
@@ -253,19 +268,32 @@ constructor(
             npcType ?: continue
             npcs++
             val coords = npcCoords.let { "${it.x},${it.z},${it.level}" }
+            val square = square(npcCoords)
             val region = regionNote(npcCoords)?.let { "note: $it" }
             for (type in npcVariants(npcType)) {
                 for (op in 1..OPS) {
                     val label = type.op.getOrNull(op - 1) ?: continue
                     if (label.isBlank() || label.equals("hidden", ignoreCase = true)) continue
-                    if (npcHandled(type, op) || (type !== npcType && npcHandled(npcType, op))) continue
-                    val by = region ?: OpInterceptors.auditNpc(type, npcCoords, op)
-                    add("npc", type.id, type.name, op, label, coords, by)
+                    if (npcTypeBound(type, op) || (type !== npcType && npcTypeBound(npcType, op))) {
+                        squaresA += square
+                    } else if (npcContentBound(type, op) || (type !== npcType && npcContentBound(npcType, op))) {
+                        squaresB += square
+                    }
+                    val handled =
+                        npcHandled(type, op, label) || (type !== npcType && npcHandled(npcType, op, label))
+                    if (handled) continue
+                    val icpt = OpInterceptors.auditNpc(type, npcCoords, op)
+                    if (icpt == null) {
+                        val why = region ?: note("npc", type.id, type.name, op)?.let { "note: $it" }
+                        c1Add(c1, "npc", type.id, type.name, op, label, square, coords, why)
+                    }
+                    add("npc", type.id, type.name, op, label, coords, region ?: icpt)
                 }
             }
         }
 
         covered.keys.removeAll(rows.keys)
+        val c1Summary = writeC1(c1, squaresA, squaresB)
 
         val labelCounts = rows.values.groupingBy { it.label.lowercase() }.eachCount()
         val sorted =
@@ -297,7 +325,7 @@ constructor(
                 "${sorted.count { it.kind == "npc" }} npc) across $locs locs and $npcs npcs -> $out " +
                 "(${covered.size} covered by fallbacks/claims/notes -> $coveredOut)"
         val buttons = dumpButtons(snapshot.open)
-        val all = "$summary; $buttons interface button rows -> .data/logs/unbound-ifbuttons.tsv"
+        val all = "$summary; $c1Summary; $buttons interface button rows -> .data/logs/unbound-ifbuttons.tsv"
         logger.info { all }
         return all
     }
@@ -376,15 +404,82 @@ constructor(
             has(LOC_DEFAULT_AP[i], DEFAULT_KEY)
     }
 
-    private fun npcHandled(type: UnpackedNpcType, op: Int): Boolean {
+    /**
+     * The npc default scripts are PvN combat's op2/ap2 (any npc's op2 starts a fight): they count
+     * as handling an op only when its label is "Attack", so a "Talk-to" on op2 with no script of
+     * its own is listed (it would start combat instead).
+     */
+    private fun npcHandled(type: UnpackedNpcType, op: Int, label: String): Boolean {
         val i = op - 1
-        return has(NPC_OP[i], type.id) ||
-            has(NPC_AP[i], type.id) ||
-            has(NPC_CONTENT_OP[i], type.contentGroup) ||
-            has(NPC_CONTENT_AP[i], type.contentGroup) ||
-            has(NPC_UNIMPLEMENTED[i], type.id) ||
-            has(NPC_DEFAULT_OP[i], DEFAULT_KEY) ||
-            has(NPC_DEFAULT_AP[i], DEFAULT_KEY)
+        val attack = label.equals("Attack", ignoreCase = true)
+        return npcTypeBound(type, op) ||
+            npcContentBound(type, op) ||
+            (attack && (has(NPC_DEFAULT_OP[i], DEFAULT_KEY) || has(NPC_DEFAULT_AP[i], DEFAULT_KEY)))
+    }
+
+    private fun locTypeBound(type: UnpackedLocType, op: Int): Boolean =
+        has(LOC_OP[op - 1], type.id) || has(LOC_AP[op - 1], type.id) || has(LOC_UNIMPLEMENTED[op - 1], type.id)
+
+    private fun locContentBound(type: UnpackedLocType, op: Int): Boolean =
+        has(LOC_CONTENT_OP[op - 1], type.contentGroup) || has(LOC_CONTENT_AP[op - 1], type.contentGroup)
+
+    private fun npcTypeBound(type: UnpackedNpcType, op: Int): Boolean =
+        has(NPC_OP[op - 1], type.id) || has(NPC_AP[op - 1], type.id) || has(NPC_UNIMPLEMENTED[op - 1], type.id)
+
+    private fun npcContentBound(type: UnpackedNpcType, op: Int): Boolean =
+        has(NPC_CONTENT_OP[op - 1], type.contentGroup) || has(NPC_CONTENT_AP[op - 1], type.contentGroup)
+
+    /** Map square id, as the cache groups maps: (mx shl 8) or mz, 64x64 tiles. */
+    private fun square(c: CoordGrid): Int = ((c.x shr 6) shl 8) or (c.z shr 6)
+
+    private class C1Row(val kind: String, val id: Int, val name: String, val op: Int, val label: String) {
+        val squares = HashMap<Int, Int>()
+        var sample = ""
+        var note = ""
+    }
+
+    private fun c1Add(
+        c1: MutableMap<Long, C1Row>,
+        kind: String,
+        id: Int,
+        name: String,
+        op: Int,
+        label: String,
+        square: Int,
+        sample: String,
+        note: String?,
+    ) {
+        val key = (if (kind == "npc") 1L shl 40 else 0L) or (id.toLong() shl 3) or op.toLong()
+        val row = c1.getOrPut(key) { C1Row(kind, id, name, op, label) }
+        if (row.squares.isEmpty()) row.sample = sample
+        row.squares.merge(square, 1, Int::plus)
+        if (note != null && row.note.isEmpty()) row.note = note
+    }
+
+    /**
+     * `unbound-ops-c1.tsv` for tools/quest-check/op_coverage.py (C1): every loc / npc op no script
+     * or interceptor handles, one row per (type, op, map square), and `unbound-ops-squares.tsv`:
+     * built-area squares, A = a placed loc / npc with a type-level script, B = content-group only.
+     * Notes and region notes are not coverage here (C1's allow list owns that); they ride along.
+     */
+    private fun writeC1(c1: Map<Long, C1Row>, squaresA: Set<Int>, squaresB: Set<Int>): String {
+        val out = Path.of(".data", "logs", "unbound-ops-c1.tsv")
+        Files.createDirectories(out.parent)
+        Files.newBufferedWriter(out).use { w ->
+            w.write("type\tid\tname\top\tlabel\tsquare\tcount\tsample_coord\tnote\n")
+            for (r in c1.values) {
+                for ((sq, n) in r.squares.toSortedMap()) {
+                    w.write("${r.kind}\t${r.id}\t${r.name}\top${r.op}\t${r.label}\t$sq\t$n\t${r.sample}\t${r.note}\n")
+                }
+            }
+        }
+        val sqOut = out.resolveSibling("unbound-ops-squares.tsv")
+        Files.newBufferedWriter(sqOut).use { w ->
+            w.write("square\tarea\n")
+            for (sq in squaresA.sorted()) w.write("$sq\tA\n")
+            for (sq in (squaresB - squaresA).sorted()) w.write("$sq\tB\n")
+        }
+        return "c1: ${c1.size} unbound type ops, built squares A ${squaresA.size} / B ${(squaresA + squaresB).size} -> $out"
     }
 
     private companion object {

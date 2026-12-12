@@ -1,7 +1,22 @@
 #!/usr/bin/env python3
-"""C1 op coverage: cache ops on placed locs, npcs and ground objs in a built area with no handler.
+"""C1 op coverage: cache ops on placed locs and npcs in a built area with no handler.
 
-v8 C1 / v7 section 4. Static only. For every loc placed on the map, npc and obj spawned by a content
+v8 C1 / v7 section 4. Source of truth (default, CI): the live server's ::unboundops dump, written
+headless by tools/ci/boot-test.sh (UNBOUNDOPS=1) in Batch boot: `--runtime .data/logs` reads
+unbound-ops-c1.tsv (unbound loc/npc ops per map square, after binds of every kind, content groups,
+multi children and OpInterceptors) and unbound-ops-squares.tsv (built area: A = a placed loc/npc
+with a type-level script, B = content-group-only scripting too). C1 uses area A.
+  - allow list `op_coverage_allow.tsv` (kind, id, opN, reason): by-design ops, at most 20% of the
+    first report's rows; region notes / unbound-ops-notes.tsv rows are NOT coverage here.
+  - baseline `op_coverage_baseline.tsv` (kind, id, opN, label): the real gaps of the first report,
+    shrink-only (tools/ci/baseline_ratchet.py).
+  Fails on any row in neither. --report never fails. NOT part of S1 (the gradle-free local check):
+  it needs a boot. Ground obj ops are out of scope: the dump scans map/spawned locs and npcs only.
+
+Static mode (`--static`, diagnostic only, not a gate) is the first-report scan below; it cannot see
+binds made by sweeps over every type or data tables, so its gaps over-count.
+
+Static mode, as first written: For every loc placed on the map, npc and obj spawned by a content
 toml, inside a "built area" map square, each op1-op5 label the client shows must reach a handler
 the way LocInteractions / NpcInteractions / ObjInteractions.opTrigger look one up:
 
@@ -37,9 +52,9 @@ spawns made at runtime by Kotlin, instance maps, and the minigame interceptors (
 Garden, treasure trails) whose covers depend on runtime state. Conditional ops (loc 101, npc 252)
 are decoded: each alternate label is checked as its own op on that slot.
 
-usage: python3 -I tools/quest-check/op_coverage.py [--cache DIR] [--area A|B] [--tsv OUT]
-       [--allow FILE] [--quiet]
-Exit 1 when a gap is not in the allow list (report-only until baselined: run with --report).
+usage: python3 -I tools/quest-check/op_coverage.py [--runtime DIR] [--area A|B] [--tsv OUT]
+       [--allow FILE] [--quiet] [--report]
+       python3 -I tools/quest-check/op_coverage.py --static [--cache DIR] [--oracle unbound-ops.tsv]
 """
 
 import collections
@@ -833,8 +848,86 @@ def handled(binds, types, kind, base_id, vis_id, slot):
     return None
 
 
+def read_tsv_rows(path, ncols):
+    out = {}
+    if not os.path.exists(path):
+        return out
+    for line in open(path, encoding="utf-8"):
+        if not line.strip() or line.startswith("#"):
+            continue
+        c = line.rstrip("\n").split("\t")
+        if len(c) >= ncols and c[0] in ("loc", "npc"):
+            out[(c[0], c[1], c[2])] = c[3] if len(c) > 3 else ""
+    return out
+
+
+def runtime(args, flags):
+    d = args["--runtime"]
+    rows_p, sq_p = os.path.join(d, "unbound-ops-c1.tsv"), os.path.join(d, "unbound-ops-squares.tsv")
+    if not (os.path.exists(rows_p) and os.path.exists(sq_p)):
+        print(f"op_coverage: FAIL no runtime dump in {d} (unbound-ops-c1.tsv + unbound-ops-squares.tsv;"
+              " boot with UNBOUNDOPS=1 tools/ci/boot-test.sh)")
+        return 2
+    area = {}
+    for line in open(sq_p, encoding="utf-8"):
+        c = line.rstrip("\n").split("\t")
+        if len(c) == 2 and c[0].isdigit():
+            area[int(c[0])] = c[1]
+    use = args["--area"] or "A"
+    built = {sq for sq, a in area.items() if a == "A" or use == "B"}
+    gaps, all_rows = {}, 0
+    for line in open(rows_p, encoding="utf-8"):
+        c = line.rstrip("\n").split("\t")
+        if len(c) < 8 or c[0] not in ("loc", "npc") or not c[5].isdigit():
+            continue
+        all_rows += 1
+        if int(c[5]) not in built:
+            continue
+        key = (c[0], c[1], c[3])
+        g = gaps.setdefault(key, {"name": c[2], "label": c[4], "count": 0, "squares": 0,
+                                  "sample": c[7], "note": c[8] if len(c) > 8 else ""})
+        g["count"] += int(c[6])
+        g["squares"] += 1
+    allow = read_tsv_rows(args["--allow"] or os.path.join(HERE, "op_coverage_allow.tsv"), 4)
+    base = read_tsv_rows(os.path.join(HERE, "op_coverage_baseline.tsv"), 3)
+    new, lines = [], []
+    for key, g in sorted(gaps.items(), key=lambda kv: (-kv[1]["count"], kv[0])):
+        state = "allow" if key in allow else "baseline" if key in base else "NEW"
+        line = (f"{key[0]}\t{key[1]}\t{key[2]}\t{g['label']}\t{g['name']}\t{g['count']}\t{g['squares']}"
+                f"\t{g['sample']}\t{state}\t{g['note']}")
+        lines.append(line)
+        if state == "NEW":
+            new.append(line)
+    if args["--tsv"]:
+        with open(args["--tsv"], "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("kind\tid\top\tlabel\tname\tinstances\tsquares\tsample\tstate\tnote\n")
+            fh.write("".join(l + "\n" for l in lines))
+    if "--quiet" not in flags:
+        for l in lines:
+            print(l)
+    stale = [k for k in list(allow) + list(base) if k not in gaps]
+    noted = sum(1 for g in gaps.values() if g["note"])
+    a_n = sum(1 for a in area.values() if a == "A")
+    print("--")
+    print("out of scope: ground obj ops (the dump scans locs and npcs only); inventory iops; use-item-on"
+          " (OpLocU/OpNpcU); sub-ops; instance maps. Needs a boot: not part of S1.")
+    print(f"built area A {a_n} squares, B {len(area)} squares (C1 uses {use}); dump rows {all_rows}")
+    print(f"op_coverage: {len(gaps)} gaps in area {use} (types {len({k[:2] for k in gaps})},"
+          f" instances {sum(g['count'] for g in gaps.values())}; with a dump note {noted});"
+          f" allow {sum(1 for k in gaps if k in allow)}, baseline {sum(1 for k in gaps if k in base)},"
+          f" NEW {len(new)}; stale allow/baseline rows {len(stale)}")
+    if allow and len(allow) > 0.2 * max(1, len(gaps) + len(stale)):
+        print(f"op_coverage: allow list {len(allow)} rows is over 20% of the report")
+    if "--report" in flags:
+        return 0
+    for l in new[:60]:
+        print("NEW\t" + l)
+    return 1 if new else 0
+
+
 def main(argv):
-    args = {"--cache": None, "--area": "B", "--tsv": None, "--allow": None, "--oracle": None}
+    args = {"--cache": None, "--area": None, "--tsv": None, "--allow": None, "--oracle": None,
+            "--runtime": None}
     flags = set()
     it = iter(argv)
     for a in it:
@@ -842,6 +935,11 @@ def main(argv):
             args[a] = next(it)
         else:
             flags.add(a)
+    if "--static" not in flags:
+        if not args["--runtime"]:
+            args["--runtime"] = os.path.join(ROOT, ".data", "logs")
+        return runtime(args, flags)
+    args["--area"] = args["--area"] or "A"
     cache_dir = args["--cache"] or os.environ.get("RSMOD_CACHE") or os.path.join(ROOT, ".data", "cache", "enriched")
     cache_dir = os.path.expanduser(cache_dir)
     if not os.path.exists(os.path.join(cache_dir, "main_file_cache.dat2")):

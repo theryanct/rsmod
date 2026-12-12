@@ -14,6 +14,15 @@ if [ "${QUESTCHECK:-0}" = 1 ]; then export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.que
 # Lazy Js5Store self-check (eager vs lazy bytes for every group) when the code supports it.
 JS5VERIFY=0; git grep -q "rsmod.js5.verify" -- api 2>/dev/null && JS5VERIFY=1
 if [ "$JS5VERIFY" = 1 ]; then export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.js5.verify=true"; fi
+# UNBOUNDOPS=1 (C1 op coverage, v8): once booted, ask the server for its ::unboundops dump through
+# the control-file path (ServerControlFiles: rsmod-server.cmd in -Drsmod.control.dir) and wait
+# (UNBOUNDOPS_TIMEOUT, default 300 s) for .data/logs/unbound-ops-c1.tsv. Read by
+# tools/quest-check/op_coverage.py. Not part of S1 (needs a boot).
+CONTROL_DIR="$PWD/.data/control"
+if [ "${UNBOUNDOPS:-0}" = 1 ]; then
+  mkdir -p "$CONTROL_DIR"; rm -f .data/logs/unbound-ops-c1.tsv
+  export JAVA_OPTS="${JAVA_OPTS:-} -Drsmod.control.dir=$CONTROL_DIR"
+fi
 ./server/app/build/install/app/bin/app >"$log" 2>&1 &
 pid=$!
 for ((t = 0; t < timeout; t += 3)); do
@@ -42,6 +51,15 @@ for ((t = 0; t < timeout; t += 3)); do
         grep -oE 'oplabel-miss: ERROR .*' "$log" | head -40
         kill "$pid" 2>/dev/null; exit 1
       fi
+    fi
+    if [ "${UNBOUNDOPS:-0}" = 1 ]; then
+      printf 'unboundops' >"$CONTROL_DIR/rsmod-server.cmd"
+      for ((u = 0; u < ${UNBOUNDOPS_TIMEOUT:-300}; u += 3)); do
+        grep -q 'unboundops via' "$log" && break
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 3
+      done
+      grep -m1 -oE 'unboundops via .*' "$log" || echo "UNBOUNDOPS: no dump (timed out or the server stopped)"
     fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
     # Boot audits that must fail CI (binders that found nothing to bind).
