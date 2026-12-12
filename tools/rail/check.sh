@@ -2,7 +2,7 @@
 # Local static check (S1): every build-free gate the Batch boot job runs, read from
 # .github/workflows/batch-boot.yml, plus two local-only checks. No gradle. Run from any checkout.
 #   RSMOD_CACHE  a complete game cache, copied (never linked) into .data/cache/vanilla when that is
-#                absent (default: ~/code/rsmod/.data/cache/vanilla)
+#                absent (needed once per checkout)
 #   WIKI_CACHE   optional: also grade every quest spec against the local Wiki copy
 # Exit 0 only if no step is red and no boot step is unclassified. Options: --list (classify only).
 set -euo pipefail

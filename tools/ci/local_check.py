@@ -16,12 +16,15 @@ any non-zero (including 127, command not found) is red. Output, one line per ste
   LOCAL-CHECK <RED|ok|SKIP|COND-SKIP> rc=<n> <secs>s <step name>   [reason]
 and a last line:
   LOCAL-CHECK steps=N ran=R red=K skipped=S secs=T budget=60 [OVER]
-COND-SKIP = the step's own `if: github.ref != 'refs/heads/main'` is false here (CI skips it too).
+COND-SKIP = in CI on main (GITHUB_REF=refs/heads/main), a step whose `if:` skips it on main; locally
+such a step always runs. A step running longer than STEP_TIMEOUT is red (rc=124).
 
-Game cache: the cache gates read <root>/.data/cache/vanilla. It must be complete: main_file_cache.dat2
-and idx255 non-empty, and an idx<N> for every archive idx255 lists. If the directory is missing, it
-is COPIED (never linked) from $RSMOD_CACHE (default ~/code/rsmod/.data/cache/vanilla), which must be
-complete too. A present but empty or partial directory fails; it is never deleted or repaired here.
+Game cache: the cache gates read <root>/.data/cache/vanilla. It must be a real directory (not a link
+or junction) and complete: main_file_cache.dat2 and idx255 non-empty, and an idx<N> for every archive
+idx255 lists. If the directory is missing, it is COPIED (never linked) from $RSMOD_CACHE, which must be
+set and complete too. A present but empty or partial directory fails; it is never deleted or repaired.
+The workflow reader fails closed on YAML it does not model (folded scalars, escapes in double quotes,
+flow / anchor values, job `defaults:`, job env with expressions).
 
 Extra local steps (not in CI): the kotlin.test import check, and the Wiki grade of every quest spec
 (needs WIKI_CACHE; allowlisted when absent, since CI has no Wiki copy).
@@ -46,12 +49,16 @@ BUDGET = 60
 STATIC_CMDS = {"python3", "python", "ls", "echo", "exit", "continue", "break", "true", "false", "test", "[",
                "basename", "dirname"}
 KEYWORDS = {"if", "then", "else", "elif", "fi", "do", "done", "while", "until", "!", "{", "}"}
-SEPS = {";", "&&", "||", "|", "(", "&", "\n", ";;"}
+PUNCT = ";&|()<>"
+SEPS = {"\n"}
+STEP_TIMEOUT = 900  # seconds; a hung step is red (rc=124), never a hang of the whole check
 STEP_KEYS = {"name", "run", "if", "env", "id", "uses", "with"}
 KNOWN_IFS = {"github.ref != 'refs/heads/main'"}
 EXTRA = [
     ("kotlin.test imports (local)",
-     "! git grep -n '^import kotlin.test' -- 'content/**/integration/**/*.kt' 'api/**/integration/**/*.kt'"),
+     # git grep: 1 = no match (green), 0 = a match (red), >1 = git error (red, never masked).
+     "rc=0; git grep -n '^import kotlin.test' -- 'content/**/integration/**/*.kt' 'api/**/integration/**/*.kt' "
+     "|| rc=$?; [ \"$rc\" -eq 1 ]"),
     ("Quest spec Wiki grade (local)",
      'for spec in content/quests/specs/*.toml; do [ -f "$spec" ] || continue; '
      'python3 -I tools/quest-check/quest_grade.py "$spec" --repo .; done'),
@@ -70,9 +77,24 @@ def parse_steps(text):
     if i == n:
         raise ValueError(f"no `{JOB}:` job")
     i += 1
+    job_env = {}
     while i < n and lines[i] != "    steps:":
         if lines[i].strip() and not lines[i].startswith("    "):
             raise ValueError(f"`{JOB}` job has no steps:")
+        if re.match(r"^    defaults:", lines[i]):
+            raise ValueError(f"`{JOB}` job sets defaults: (shell / working-directory), which this check does not apply")
+        if lines[i] == "    env:":
+            i += 1
+            while i < n and (not lines[i].strip() or lines[i].startswith("      ")):
+                t = lines[i].strip()
+                i += 1
+                if not t or t.startswith("#"):
+                    continue
+                mm = re.match(r"^([A-Za-z0-9_.-]+):\s*(.*)$", t)
+                if not mm or "${{" in mm.group(2):
+                    raise ValueError(f"`{JOB}` job env: entry this check cannot apply: {t[:60]}")
+                job_env[mm.group(1)] = scalar(mm.group(2))
+            continue
         i += 1
     i += 1
     steps = []
@@ -96,7 +118,9 @@ def parse_steps(text):
             raise ValueError(f"line {i + 1}: not a step key: {s[:60]}")
         key, val = m.group(1), (m.group(2) or "").strip()
         i += 1
-        if val in ("|", "|-", ">", ">-"):
+        if val.startswith(">"):
+            raise ValueError(f"line {i}: folded scalar ({val}) for {key}: use a `|` block")
+        if val in ("|", "|-"):
             body = []
             while i < n and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip(" ")) > 8):
                 body.append(lines[i][10:] if lines[i].strip() else "")
@@ -113,27 +137,46 @@ def parse_steps(text):
                     continue
                 mm = re.match(r"^([A-Za-z0-9_.-]+):\s*(.*)$", t)
                 if mm:
-                    sub[mm.group(1)] = mm.group(2)
+                    sub[mm.group(1)] = scalar(mm.group(2))
                 else:
                     sub.setdefault("__raw__", []).append(t)
             val = sub
         else:
-            if len(val) >= 2 and val[0] == val[-1] and val[0] in "'\"":
-                val = val[1:-1]
-            else:
-                val = re.sub(r"\s+#.*$", "", val)  # an unquoted scalar's trailing comment
+            val = scalar(val)
         steps[-1][key] = val
     if not steps:
         raise ValueError(f"`{JOB}` job: no steps parsed")
     for k, st in enumerate(steps):
         if "name" not in st:
             raise ValueError(f"step {k + 1} has no name")
+        if job_env and isinstance(st.get("env", {}), dict):
+            st["env"] = {**job_env, **(st.get("env") or {})}  # CI: job env, then the step's own
     return steps
+
+
+def scalar(v):
+    """A one-line YAML scalar as CI sees it: quotes removed ('' escapes ' inside single quotes), or an
+    unquoted value with its trailing ` # comment` dropped. Anything fancier fails closed."""
+    v = v.strip()
+    if len(v) >= 2 and v[0] == "'" and v.endswith("'"):
+        return v[1:-1].replace("''", "'")
+    if len(v) >= 2 and v[0] == '"' and v.endswith('"'):
+        if "\\" in v:
+            raise ValueError(f"double-quoted scalar with escapes: {v[:60]}")
+        return v[1:-1]
+    if v[:1] in ("'", '"'):
+        m = re.match(r"^(['\"])(.*?)\1\s+#.*$", v)
+        if not m or "\\" in m.group(2):
+            raise ValueError(f"quoted scalar this check cannot read: {v[:60]}")
+        return m.group(2)
+    if v[:1] in ("[", "{", "&", "*", "!"):
+        raise ValueError(f"flow / anchor / tag scalar: {v[:60]}")
+    return re.sub(r"\s+#.*$", "", v)
 
 
 def command_heads(script):
     """Every command word at a command position in a bash snippet (shlex, punctuation split)."""
-    lex = shlex.shlex(script.replace("\\\n", " "), posix=True, punctuation_chars=";&|()<>")
+    lex = shlex.shlex(script.replace("\\\n", " "), posix=True, punctuation_chars=PUNCT)
     lex.whitespace = " \t\r"
     lex.wordchars += "$-./:=@%+,[]!{}~^*?#"
     heads, cmdpos, in_for = [], True, False
@@ -145,10 +188,13 @@ def command_heads(script):
         if tok in SEPS:
             cmdpos = True
             continue
-        if tok == ")":
-            cmdpos = False
-            continue
-        if tok in ("<", ">", ">>", "<<"):
+        if tok and all(c in PUNCT for c in tok):
+            # shlex merges runs of punctuation ("a;(", "||(", ")|", "|&", "<(", ">("): a ; | or ( in the
+            # run, or an & that is not part of a redirection (>&, &>, <&), starts a new command.
+            if any(c in ";|(" for c in tok) or ("&" in tok and not any(c in "<>" for c in tok)):
+                cmdpos = True
+            elif tok == ")":
+                cmdpos = False
             continue
         if not cmdpos:
             continue
@@ -229,13 +275,22 @@ def cache_problem(d):
     return None
 
 
+def is_link(p):
+    """A symlink, or (Windows) a junction: removing a worktree can follow either into the real cache."""
+    return os.path.islink(p) or bool(getattr(os.path, "isjunction", lambda _: False)(p))
+
+
 def prepare_cache(root):
     """None on success, else the reason the check cannot run."""
     dst = os.path.join(root, ".data", "cache", "vanilla")
+    if is_link(dst):
+        return f"{dst} is a link or junction; it must be a real copy (remove the link by hand, not its target)"
     if os.path.lexists(dst):
         why = cache_problem(dst)
         return None if why is None else f"cache present but incomplete ({why}); fix or remove it by hand"
-    src = os.environ.get("RSMOD_CACHE") or os.path.expanduser(os.path.join("~", "code", "rsmod", ".data", "cache", "vanilla"))
+    src = os.environ.get("RSMOD_CACHE")
+    if not src:
+        return f"no cache at {dst}: set RSMOD_CACHE to a complete game cache to copy from"
     why = cache_problem(src)
     if why:
         return f"no cache at {dst}, and RSMOD_CACHE is not a complete cache ({why})"
@@ -243,14 +298,6 @@ def prepare_cache(root):
     shutil.copytree(src, dst)
     why = cache_problem(dst)
     return None if why is None else f"cache copy incomplete ({why})"
-
-
-def on_main(root):
-    ref = os.environ.get("GITHUB_REF")
-    if not ref:
-        r = subprocess.run(["git", "-C", root, "symbolic-ref", "-q", "HEAD"], capture_output=True, text=True)
-        ref = r.stdout.strip()
-    return ref == "refs/heads/main"
 
 
 def plan(root):
@@ -283,7 +330,9 @@ def plan(root):
         if cond is not None and cond not in KNOWN_IFS:
             problems.append(f"step has an if: this check cannot evaluate: {name} (if: {cond})")
             continue
-        if cond is not None and on_main(root):
+        # Only CI (GITHUB_REF set) skips a main-only-skipped step; locally it always runs, so unpushed
+        # commits on a local main are still checked.
+        if cond is not None and os.environ.get("GITHUB_REF") == "refs/heads/main":
             rows.append((name, "cond-skip", f"if: {cond}"))
             continue
         rows.append((name, "run", (st["run"], st.get("env") or {})))
@@ -325,8 +374,10 @@ def run_step(root, script, env):
     t = time.time()
     try:
         r = subprocess.run([bash, "--noprofile", "--norc", "-eo", "pipefail", "-c", PRELUDE + script],
-                           cwd=root, env=e, capture_output=True, text=True, errors="replace")
+                           cwd=root, env=e, capture_output=True, text=True, errors="replace", timeout=STEP_TIMEOUT)
         rc, out = r.returncode, (r.stdout or "") + (r.stderr or "")
+    except subprocess.TimeoutExpired:
+        rc, out = 124, f"timed out after {STEP_TIMEOUT}s"
     except OSError as ex:
         rc, out = 127, f"cannot start {bash}: {ex}"
     return rc, out, time.time() - t
@@ -342,12 +393,12 @@ def main(argv):
             print(f"LOCAL-CHECK UNCLASSIFIED {p}")
         print(f"LOCAL-CHECK-PLAN steps={len(rows)} unclassified={len(problems)}")
         return 1 if problems else 0
+    t0, red, ran, skipped = time.time(), 0, 0, 0  # the total includes a first-run cache copy
     if "--no-cache" not in argv and any(k == "run" for _, k, _ in rows):
         why = prepare_cache(root)
         if why:
             problems.append(f"game cache: {why}")
             rows = []  # nothing runs without a valid cache: a partial cache is a red, not a pass
-    t0, red, ran, skipped = time.time(), 0, 0, 0
     for name, kind, payload in rows:
         if kind != "run":
             skipped += 1

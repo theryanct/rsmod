@@ -133,18 +133,91 @@ def case_unknown_if():
 
 
 def case_cond_skip_main():
+    """CI on main skips a main-only-skipped step (as CI does); a branch, or any local run, runs it."""
     d = mkrepo(step("Ratchet", "echo x", "        if: github.ref != 'refs/heads/main'\n"))
     rc, out = run(d, "--no-cache", env={"GITHUB_REF": "refs/heads/main"})
     rc2, out2 = run(d, "--no-cache", env={"GITHUB_REF": "refs/heads/feature"})
-    return rc == 0 and has(out, "COND-SKIP", "Ratchet") and rc2 == 0 and has(out2, "ok rc=0", "Ratchet")
+    rc3, out3 = run(d, "--no-cache")
+    return rc == 0 and has(out, "COND-SKIP", "Ratchet") and rc2 == 0 and has(out2, "ok rc=0", "Ratchet") \
+        and rc3 == 0 and has(out3, "ok rc=0", "Ratchet") and "COND-SKIP" not in out3
+
+
+PUNCT_FORMS = ["echo a;(curl x)", "true||(curl x)", "echo a&&(curl x)", "(echo a)|curl x",
+               "echo a |& curl x", "python3 a.py <(curl x)", "echo x >(curl y)", "echo a;curl x",
+               "echo a|curl x", "echo `curl x`"]
+
+
+def case_punct_runs():
+    """r1 #1: shlex merges punctuation runs; a command after any of them still counts."""
+    for form in PUNCT_FORMS:
+        kind, why = lc.classify({"name": "x", "run": form})
+        if kind == "static" or "curl" not in (why or ""):
+            return False
+    return lc.classify({"name": "x", "run": "python3 a.py > out.txt 2>&1; echo done"})[0] == "static"
+
+
+def case_folded_rejected():
+    d = mkrepo("      - name: Fold\n        run: >\n          echo a\n          echo b\n\n")
+    rc, out = run(d, "--no-cache")
+    return rc == 1 and has(out, "folded scalar")
+
+
+def case_env_scalars():
+    """Step env values are read as CI does: quotes removed, a trailing comment dropped."""
+    d = mkrepo(step("Env", "|\n          [ \"$A\" = 1 ] && [ \"$B\" = 'a b' ] && [ \"$C\" = plain ]",
+                    "        env:\n          A: '1'\n          B: \"a b\"  # note\n          C: plain # note\n"))
+    rc, out = run(d, "--no-cache")
+    return rc == 0 and has(out, "ok rc=0", "Env")
+
+
+def case_job_env_and_defaults():
+    steps = step("UsesJobEnv", "|\n          [ \"$J\" = from-job ]")
+    d = mkrepo(steps)
+    p = os.path.join(d, lc.WORKFLOW)
+    text = open(p).read()
+    open(p, "w", newline="\n").write(text.replace("    steps:\n", "    env:\n      J: 'from-job'\n    steps:\n", 1))
+    rc, out = run(d, "--no-cache")
+    d2 = mkrepo(steps)
+    p2 = os.path.join(d2, lc.WORKFLOW)
+    text2 = open(p2).read()
+    open(p2, "w", newline="\n").write(text2.replace(
+        "    steps:\n", "    defaults:\n      run:\n        shell: sh\n    steps:\n", 1))
+    rc2, out2 = run(d2, "--no-cache")
+    return rc == 0 and has(out, "ok rc=0", "UsesJobEnv") and rc2 == 1 and has(out2, "defaults:")
+
+
+def case_127_through_main():
+    d = mkrepo(step("Exit127", "python3 -c 'import os; os._exit(127)'"))
+    rc, out = run(d, "--no-cache")
+    return rc == 1 and has(out, "RED rc=127", "s Exit127")
+
+
+def case_timeout():
+    old = lc.STEP_TIMEOUT
+    lc.STEP_TIMEOUT = 1
+    try:
+        rc, out, _ = lc.run_step(mkrepo(OK), "python3 -c 'import time; time.sleep(8)'", {})
+    finally:
+        lc.STEP_TIMEOUT = old
+    return rc == 124 and "timed out" in out
+
+
+def case_kotlin_git_error_red():
+    """r1 #5: a git grep error (exit > 1) is red, not masked as 'no match'."""
+    d = tempfile.mkdtemp(prefix="lc-nogit-")
+    TMP.append(d)
+    rc, out, _ = lc.run_step(d, dict(lc.EXTRA)["kotlin.test imports (local)"], {"GIT_CEILING_DIRECTORIES": os.path.dirname(d)})
+    return rc != 0
 
 
 def case_no_boot_job():
     d = mkrepo(OK)
     p = os.path.join(d, lc.WORKFLOW)
-    open(p, "w", newline="\n").write(open(p).read().replace("  boot:", "  other:"))
+    text = open(p).read()
+    assert "  boot:" in text
+    open(p, "w", newline="\n").write(text.replace("  boot:", "  other:"))
     rc, out = run(d, "--no-cache")
-    return rc == 1 and has(out, "no `boot:` job")
+    return rc == 1 and has(out, "no `boot:` job") and "  other:" in open(p).read()
 
 
 def case_kotlin_test_import():
@@ -192,6 +265,36 @@ def case_cache_copied():
 def case_cache_missing_everywhere():
     d, rc, out = cache_run()
     return rc == 1 and has(out, "game cache:", "no such directory") and "ok rc=0" not in out
+
+
+def case_cache_no_source_set():
+    """r1 #8: no default source path: without RSMOD_CACHE a missing cache fails and nothing runs."""
+    d = mkrepo(OK)
+    e = {k: v for k, v in os.environ.items() if k != "RSMOD_CACHE"}
+    r = subprocess.run([PY, "-I", os.path.join(HERE, "local_check.py"), "--root", d], capture_output=True,
+                       text=True, env=e)
+    out = r.stdout + r.stderr
+    return r.returncode == 1 and has(out, "set RSMOD_CACHE") and "ok rc=0" not in out
+
+
+def case_cache_link_rejected():
+    """r1 #3: a link or junction at .data/cache/vanilla fails, even when its target is complete."""
+    d = mkrepo(OK)
+    src = tempfile.mkdtemp(prefix="lc-cache-")
+    TMP.append(src)
+    mkcache(src)
+    dst = os.path.join(d, ".data", "cache", "vanilla")
+    os.makedirs(os.path.dirname(dst))
+    try:
+        os.symlink(src, dst, target_is_directory=True)
+    except OSError:
+        import _winapi  # Windows without symlink rights: a junction (the 12-07 incident's kind)
+        _winapi.CreateJunction(src, dst)
+    try:
+        rc, out = run(d)
+    finally:
+        (os.rmdir if os.path.isdir(dst) and not os.path.islink(dst) else os.unlink)(dst)
+    return rc == 1 and has(out, "is a link or junction") and "ok rc=0" not in out and lc.cache_problem(src) is None
 
 
 def case_cache_empty_dir():
@@ -262,6 +365,15 @@ CASES = [
     ("fail: the Wiki grade without WIKI_CACHE needs an allow row", case_wiki_unallowed),
     ("pass: a missing cache is copied (not linked) from RSMOD_CACHE", case_cache_copied),
     ("fail: no cache anywhere runs nothing", case_cache_missing_everywhere),
+    ("fail: no RSMOD_CACHE set and no cache: no default path", case_cache_no_source_set),
+    ("fail: a link or junction as the cache dir", case_cache_link_rejected),
+    ("fail: a command after merged punctuation (a;( ||( )| |& <( >( ...) counts", case_punct_runs),
+    ("fail: a folded run: > scalar is refused", case_folded_rejected),
+    ("pass: step env values unquoted, comments dropped", case_env_scalars),
+    ("job env is applied; job defaults: are refused", case_job_env_and_defaults),
+    ("fail: rc=127 through main is red and named", case_127_through_main),
+    ("fail: a hung step times out red (124)", case_timeout),
+    ("fail: a git grep error in the kotlin.test extra is red", case_kotlin_git_error_red),
     ("fail: an empty cache dir", case_cache_empty_dir),
     ("fail: a cache missing an archive idx255 lists", case_cache_partial_idx),
     ("fail: an incomplete RSMOD_CACHE source", case_cache_bad_source),
