@@ -14,13 +14,28 @@ point (the gate itself is new strictness), so it is reported, not failed.
 
 Exempt: lists where growth is the GOOD direction (dod_done_baseline: quests that must stay done).
 
+Re-stamps (stage_invisible_baseline.tsv only): `stage_invisible.py --stamp <quest>` rewrites a note's
+trailing `files=<12 hex>` after re-adjudication. A row that differs from a removed row ONLY in that stamp
+(paired one-to-one; key, nearest= and note body byte-identical) is a re-stamp, not growth. It still
+needs, per quest, a commit trailer recording the re-adjudication:
+
+    Note-Restamp: <quest>: <why the note still holds>
+
+and `tools/ci/stage_invisible.py --notes-only` must pass at HEAD. No Baseline-Grow trailer excuses a
+missing Note-Restamp or a failing --notes-only.
+
 Usage: baseline_ratchet.py [base-ref]   (default origin/main)
-Prints BASELINE-RATCHET files=N added=M excused=K; exit 1 on any unexcused growth.
+Prints BASELINE-RATCHET files=N added=M excused=K restamped=R; exit 1 on any unexcused growth.
 """
+import collections
 import fnmatch
+import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from stage_invisible import STAMP  # noqa: E402  (the stamp's own definition, never a copy)
 
 PATTERNS = (
     "tools/ci/*baseline*", "tools/ci/*_allow*.tsv",
@@ -38,6 +53,24 @@ EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}
 # floor: a risen floor rewrites its line, which the row rule here would read as growth.
 DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py"}
 TRAILER = re.compile(r"^Baseline-Grow:\s*(\S+?):\s*(.{10,})$", re.M)
+RESTAMP_FILE = "tools/quest-check/stage_invisible_baseline.tsv"
+RESTAMP_TRAILER = re.compile(r"^Note-Restamp:\s*([^\t\n]+?):\s+(.{10,})$", re.M)
+
+
+def split_restamps(old_rows: list[str], added: list[str]) -> tuple[list[str], list[str]]:
+    """-> (re-stamped rows, still-added rows). An added row is a re-stamp when it carries a stamp and,
+    with the stamp removed, equals a removed row with its stamp removed; each removed row pairs once."""
+    now_set = set(added)
+    removed = collections.Counter(STAMP.sub("", r) for r in old_rows if r not in now_set)
+    restamped, rest = [], []
+    for r in added:
+        k = STAMP.sub("", r)
+        if STAMP.search(r) and removed[k] > 0:
+            removed[k] -= 1
+            restamped.append(r)
+        else:
+            rest.append(r)
+    return restamped, rest
 
 
 def git(*args: str) -> str:
@@ -65,8 +98,10 @@ def main() -> int:
             delegated_bad.append(f"{f}: {DELEGATE[f]} --check-diff failed (exit {r.returncode}) {r.stderr.strip()[-300:]}")
     files = [f for f in changed if f not in EXEMPT and f not in DELEGATE and f.endswith((".tsv", ".txt"))
              and any(fnmatch.fnmatch(f, p) for p in PATTERNS)]
-    excused = {m.group(1): m.group(2) for m in TRAILER.finditer(git("log", "--format=%B", f"{base}..HEAD"))}
-    added_total, bad = 0, list(delegated_bad)
+    log = git("log", "--format=%B", f"{base}..HEAD")
+    excused = {m.group(1): m.group(2) for m in TRAILER.finditer(log)}
+    restamp_ok = {m.group(1).strip() for m in RESTAMP_TRAILER.finditer(log)}
+    added_total, restamped_total, bad = 0, 0, list(delegated_bad)
     for f in sorted(TRUTH & set(changed)):
         old, now = show(base, f), show("HEAD", f)
         if old is None:
@@ -94,10 +129,22 @@ def main() -> int:
             continue
         old_set = set(rows(old))
         added = [r for r in rows(now) if r not in old_set]
+        if f == RESTAMP_FILE and added:
+            restamped, added = split_restamps(rows(old), added)
+            restamped_total += len(restamped)
+            for q in sorted({r.split("\t", 1)[0] for r in restamped} - restamp_ok):
+                bad.append(f"{f}: re-stamped note(s) of {q!r} with no `Note-Restamp: {q}: <why>` trailer "
+                           "(a re-stamp must record its re-adjudication)")
+            if restamped:
+                r = subprocess.run((sys.executable, "-I", "tools/ci/stage_invisible.py", "--notes-only"),
+                                   capture_output=True, text=True)
+                if r.returncode != 0:
+                    bad.append(f"{f}: re-stamp fails stage_invisible.py --notes-only (exit {r.returncode}): "
+                               f"{(r.stdout + r.stderr).strip()[-300:]}")
         added_total += len(added)
         if added and f not in excused:
             bad.append(f"{f}: +{len(added)} row(s), e.g. {added[0][:120]}")
-    print(f"BASELINE-RATCHET files={len(files)} added={added_total} excused={len(excused)} base={base[:9]}")
+    print(f"BASELINE-RATCHET files={len(files)} added={added_total} excused={len(excused)} restamped={restamped_total} base={base[:9]}")
     for b in bad:
         print(f"  GREW {b}")
     if bad:

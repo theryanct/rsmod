@@ -16,3 +16,4 @@ Deploy check fixtures	tools/*
 Stage visibility fixtures	tools/*
 Op coverage fixtures (C1)	tools/*
 Local check fixtures	tools/*
+Baseline ratchet fixtures	tools/*
