@@ -181,6 +181,12 @@ private val CLOCK_VARPS = setOf("map_clock", "playtime", "date_vars")
 /** Strict runs: login recounts quest points from quest states (a test's injected qp is replaced). */
 private val DERIVED_VARPS = setOf("qp", "qp_total")
 
+/**
+ * Varps that are counters, not flag sets: the strict warm-up lets them rise ([warmUpRelog]). The
+ * collection log recounts at login (a +1 clears low bits). Add a varp here only with evidence.
+ */
+private fun isCounterVarp(name: String): Boolean = name.startsWith("collection_count")
+
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
@@ -810,8 +816,14 @@ class PlaythroughRunner(
         val out = ArrayList<String>()
         for ((varp, value) in setup.permVarps) {
             val now = after.permVarps[varp] ?: 0
-            // A packed varp may gain bits (catch-up) but not lose them; a counter may rise, not fall.
-            if ((value and now.inv()) != 0 && now.toUInt() < value.toUInt()) out += "varp ${varpName(varp)} $value -> $now"
+            val name = varpName(varp)
+            when {
+                // A real counter: +1 can clear low bits (7 -> 8), so it may rise, never fall.
+                isCounterVarp(name) -> if (now < value) out += "varp $name $value -> $now"
+                // Any other varp is a set of flags: the catch-up may set bits, never clear one (a
+                // cleared low bit plus a set higher bit still rises numerically: ClientOfKourend).
+                (value and now.inv()) != 0 -> out += "varp $name $value -> $now (bits cleared: ${value and now.inv()})"
+            }
         }
         for ((inv, objs) in setup.permInvs) {
             val now = after.permInvs[inv].orEmpty().map { it.substringAfter(':') }.toMutableList()
