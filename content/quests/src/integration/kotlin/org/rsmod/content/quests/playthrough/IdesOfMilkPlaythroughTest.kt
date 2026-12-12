@@ -28,7 +28,7 @@ class IdesOfMilkPlaythroughTest {
                 expectState(IdesOfMilk.SAMPLED)
                 expectCarrying("cowquest_milk_sample_2")
                 // Quick guide 7: Duke Horacio upstairs in the castle.
-                talk("duke_of_lumbridge", at = DUKE)
+                talk("duke_of_lumbridge", at = DUKE, options = listOf("Speak about The Ides of Milk"))
                 expectState(IdesOfMilk.DUKE_ASKED)
                 // Quick guide 8: back to Gillie, then drink the sample beside her.
                 talk("gillie_the_milkmaid")

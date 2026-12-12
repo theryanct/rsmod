@@ -738,6 +738,7 @@ class F2pPart2PlaythroughTest {
                 at = DUKE,
                 options =
                     listOf(
+                        "Speak about Dragon Slayer I",
                         "I seek a shield that will protect me from dragonbreath.",
                         "Elvarg, the dragon of Crandor island!",
                         "Yes",

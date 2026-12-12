@@ -59,7 +59,7 @@ class WantedPlaythroughTest {
                 expectState(Wanted.ASKED_PLAN)
                 relog()
                 // 2: Sir Amik (White Knights' Castle, 2nd floor): decline the squire offer.
-                talk("sir_amik_varze", at = AMIK, options = listOf("No, not right now..."))
+                talk("sir_amik_varze", at = AMIK, options = listOf("Speak about Wanted!", "No, not right now..."))
                 expectState(Wanted.AMIK_VISITED)
                 expectVarbit("wanted_joke_option", 0)
                 relog()

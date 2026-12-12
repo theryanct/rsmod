@@ -75,7 +75,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 standAt(KEEP_FLOOR, teleport = true)
                 standAt(DUKE_ROOM, teleport = true)
                 idle(2)
-                talk("duke_of_lumbridge", at = DUKE, options = listOf("Tell me about the treaty."))
+                talk("duke_of_lumbridge", at = DUKE, options = listOf("Speak about Death to the Dorgeshuun", "Tell me about the treaty."))
                 expectVarbit("dttd_tour_duke", 1)
                 standAt(KEEP_FLOOR, teleport = true)
                 hop(KEEP_FLOOR, KEEP_DOOR)
