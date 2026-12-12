@@ -1,4 +1,5 @@
 ## TODO
+<!-- rail proof (throwaway, no rail-gate run) -->
 - Explain types' computeIdentityHash.
 - Nested EnumTypes in EnumProvider. Due to type-erasure, it is extremely tedious
 to even begin to try and make the inner EnumTypes type-safe (checked during
