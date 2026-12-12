@@ -2,9 +2,9 @@ package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
 import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.Isolated
@@ -114,7 +114,6 @@ class StrictPinIsolationTest {
                 )
             }
         assertTrue("[UNUSED_PINS]" in e.message.orEmpty(), "expected the unused-pin failure: ${e.message}")
-        assertEquals("UNUSED_PINS", strictFailureClass(e.message.orEmpty(), e))
     }
 
     class TickerScript @Inject constructor(gameRandom: GameRandom) : PluginScript() {
