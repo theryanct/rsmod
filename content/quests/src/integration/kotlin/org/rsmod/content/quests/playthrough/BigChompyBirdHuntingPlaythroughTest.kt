@@ -39,7 +39,7 @@ class BigChompyBirdHuntingPlaythroughTest {
             // Every roll the test random hands out reads 1: the lure's 1-in-4 failure
             // (`random.of(0, 3) == 0`, BigChompy.placeBait) doesn't come up, so Rantz's miss
             // (state 40) is played, not forced.
-            repeat(SEEDED_ROLLS) { random.next = 1 }
+            random.fill(1, SEEDED_ROLLS)
         }
 
     /**
