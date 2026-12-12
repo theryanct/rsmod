@@ -1124,6 +1124,12 @@ constructor(
         private val sequence = SequenceRandom(size = 128)
         private val default = DefaultGameRandom(seed = 123456)
 
+        /**
+         * World tickers' own seeded stream under [isolatePins]: a ticker that draws a run-dependent
+         * number of values (anything clocked) must not move the stream the step's rolls read.
+         */
+        private val tickerDefault = DefaultGameRandom(seed = 654321)
+
         /** @see [SequenceRandom.next] */
         public var next: Int by sequence::next
 
@@ -1162,20 +1168,26 @@ constructor(
                 next = if (value) 0 else 1
             }
 
-        /** Whether the queued value is for this roll (see [isolatePins]); false: use the seeded random. */
-        private fun pinnedFor(min: Int, maxInclusive: Int): Boolean {
-            if (!sequence.hasNext) return false
-            if (!isolatePins) return true
+        private enum class Source {
+            PIN,
+            DEFAULT,
+            TICKER,
+        }
+
+        /** Where this roll's value comes from (see [isolatePins]). */
+        private fun source(min: Int, maxInclusive: Int): Source {
+            if (!isolatePins) return if (sequence.hasNext) Source.PIN else Source.DEFAULT
             if (isWorldTicker()) {
-                divertedRolls++
-                return false
+                if (sequence.hasNext) divertedRolls++
+                return Source.TICKER
             }
+            if (!sequence.hasNext) return Source.DEFAULT
             val value = sequence.next
             check(value in min..maxInclusive) {
                 "pinned random value $value is outside the roll's range $min..$maxInclusive " +
                     "(called from ${callerFrame()}); a pin is for the step's own roll"
             }
-            return true
+            return Source.PIN
         }
 
         private fun isWorldTicker(): Boolean =
@@ -1206,29 +1218,26 @@ constructor(
             }
 
         internal inner class InternalRandomImpl : GameRandom {
-            override fun of(maxExclusive: Int): Int {
-                return if (pinnedFor(0, maxExclusive - 1)) {
-                    sequence.of(maxExclusive)
-                } else {
-                    default.of(maxExclusive)
+            override fun of(maxExclusive: Int): Int =
+                when (source(0, maxExclusive - 1)) {
+                    Source.PIN -> sequence.of(maxExclusive)
+                    Source.DEFAULT -> default.of(maxExclusive)
+                    Source.TICKER -> tickerDefault.of(maxExclusive)
                 }
-            }
 
-            override fun of(minInclusive: Int, maxInclusive: Int): Int {
-                return if (pinnedFor(minInclusive, maxInclusive)) {
-                    sequence.of(minInclusive, maxInclusive)
-                } else {
-                    default.of(minInclusive, maxInclusive)
+            override fun of(minInclusive: Int, maxInclusive: Int): Int =
+                when (source(minInclusive, maxInclusive)) {
+                    Source.PIN -> sequence.of(minInclusive, maxInclusive)
+                    Source.DEFAULT -> default.of(minInclusive, maxInclusive)
+                    Source.TICKER -> tickerDefault.of(minInclusive, maxInclusive)
                 }
-            }
 
-            override fun randomDouble(): Double {
-                return if (sequence.hasNext && !(isolatePins && isWorldTicker().also { if (it) divertedRolls++ })) {
-                    sequence.randomDouble()
-                } else {
-                    default.randomDouble()
+            override fun randomDouble(): Double =
+                when (source(Int.MIN_VALUE, Int.MAX_VALUE)) {
+                    Source.PIN -> sequence.randomDouble()
+                    Source.DEFAULT -> default.randomDouble()
+                    Source.TICKER -> tickerDefault.randomDouble()
                 }
-            }
         }
     }
 
