@@ -62,19 +62,23 @@ class StrictWarmUpRelogTest {
 
     @Test
     fun GameTestState.`strict - a bit dropped on a relog after step 1 is still RELOG_LOSS`() {
-        LoginFixtureScript.mode = Mode.DROP_BIT
+        // The login only drops the bit once the test armed it, in a step AFTER the warm-up (a server
+        // step is not a setup step, so the warm-up runs before it and sees a clean login).
+        LoginFixtureScript.mode = Mode.DROP_BIT_LATE
         PlaythroughMode.strict = true
         val e =
             assertThrows<PlaythroughFailure> {
                 runPlaythrough(
                     playthrough(COOKS_ASSISTANT, CooksAssistant::class, LoginFixtureScript::class) {
                         setVarp(DROP_VARP, 3)
+                        server("arm the dropping login") { _ -> LoginFixtureScript.armed = true }
                         relog()
                     }
                 )
             }
         assertRelogLoss(e, DROP_VARP)
         assertTrue("$DROP_VARP 3 -> 2" in e.message.orEmpty(), "expected the dropped bit in: ${e.message}")
+        assertTrue("strict warm-up" !in e.message.orEmpty(), "the warm-up caught it, not the later relog: ${e.message}")
     }
 
     @Test
@@ -178,6 +182,7 @@ class StrictWarmUpRelogTest {
         OFF,
         CATCH_UP,
         DROP_BIT,
+        DROP_BIT_LATE,
         SWAP_BIT,
         RAISE_QUEST,
         DROP_LOG,
@@ -199,6 +204,7 @@ class StrictWarmUpRelogTest {
                     Mode.RECOUNT_QP -> if (armed) set(player, "qp", 13)
                     Mode.DROP_TOG -> if (armed) set(player, "qp_total", get(player, "qp_total") and TOG_BITS.inv())
                     Mode.DROP_LOG -> player.collectionLog.obtained.clear()
+                    Mode.DROP_BIT_LATE -> if (armed) set(player, DROP_VARP, get(player, DROP_VARP) and 1.inv())
                     Mode.SWAP_BIT -> set(player, DROP_VARP, (get(player, DROP_VARP) and 1.inv()) or 8)
                 }
             }
