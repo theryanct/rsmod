@@ -145,7 +145,8 @@ class Blobs:
 
     def __init__(self, rev):
         self.rev = rev
-        self.tree = [p for p in sh("git", "ls-tree", "-r", "--name-only", rev).splitlines() if p]
+        # -z: raw paths (no C-quoting of non-ASCII, quotes, tabs), the same form the -z diffs give.
+        self.tree = [p for p in sh("git", "ls-tree", "-r", "-z", "--name-only", rev).split("\0") if p]
         self.p = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 
     def read(self, path):
@@ -168,28 +169,53 @@ def rail_inputs(base, sha, run, ship_text):
     ship = rr.parse_ship(ship_text)
     added = {}
     # --text: a .gitattributes `binary` / `-diff` line must not turn list growth into "-" (+0).
-    for line in sh("git", "diff", "--numstat", "--text", "--no-renames", base, sha).splitlines():
-        a, _, p = line.split("\t", 2)
-        added[p] = int(a) if a.isdigit() else 1  # unreadable count: growth (fails closed)
+    added.update(rr.numstat_z(git_diff("--numstat", "-z", "--text", "--no-renames", base, sha)))
     head_features = sh("git", "show", f"{sha}:{rr.FEATURES}", check=False)
     base_features = sh("git", "show", f"{base}:{rr.FEATURES}", check=False)
     features_added = rr.table_growth(base_features, head_features)
-    gates, unhandled = set(), []
+    exempt_added = rr.exemption_growth(sh("git", "show", f"{base}:{rr.RATCHET}", check=False),
+                                       sh("git", "show", f"{sha}:{rr.RATCHET}", check=False))
+    gates, unhandled, head_texts, head_gates = set(), [], {}, set()
     for rev in (base, sha):
         b = Blobs(rev)
         try:
             g, u = rr.gate_set(b.tree, b.read)
+            if rev == sha:  # head files that could still call a deleted gate
+                head_gates = set(g)
+                head_texts = {p: b.read(p) or "" for p in sorted(g) if p.startswith(".github/") or p.endswith(rr.CODE_EXT)}
+                head_texts.update({p: b.read(p) or "" for p in b.tree if p.startswith(".github/")})
         finally:
             b.close()
         gates |= g
         unhandled += [f"{rev[:9]}: {x}" for x in u]
     cfg = tomllib.loads(head_features)
     gmap, fixtures = cfg.get("gates", {}), cfg.get("fixtures", {})
+    try:
+        base_gmap = tomllib.loads(base_features or "").get("gates", {})
+    except tomllib.TOMLDecodeError:
+        base_gmap = {}
     found = {s: v is not None for s, v in run.signals(sorted(set(fixtures.values())), "boot").items()}
     messages = sh("git", "log", "--format=%B%x00", f"{base}..{sha}").split("\0")
-    kept = [p for p in sh("git", "diff", "--name-only", "--no-renames", "--diff-filter=d", base, sha).splitlines() if p]
-    return dict(ship=ship, added=added, features_added=features_added, gates=gates, unhandled=unhandled,
-                gmap=gmap, fixtures=fixtures, found=found, messages=messages, kept=kept)
+    kept = names("--no-renames", "--diff-filter=d", base, sha)
+    deleted = set(names("--no-renames", "--diff-filter=D", base, sha))
+    renames = rr.renames_z(git_diff("--name-status", "-z", "-M", "--diff-filter=R", base, sha))
+    dels = {"deleted": deleted, "renames": renames, "base_gmap": base_gmap, "deletes": rr.ship_deletes(ship_text),
+            "invoked": {p: rr.still_invoked(p, head_texts) for p in deleted},
+            "invoked_path": {p: rr.still_invoked(p, head_texts, by_name=False) for p in renames},
+            "head_gates": head_gates}
+    return dict(ship=ship, added=added, features_added=features_added, exempt_added=exempt_added, gates=gates, unhandled=unhandled,
+                gmap=gmap, fixtures=fixtures, found=found, messages=messages, kept=kept, dels=dels)
+
+
+def git_diff(*args):
+    """git diff with unquoted paths: under core.quotePath a non-ASCII path comes back as "tools/\\303..",
+    which fails every startswith("tools/") / (".github/") test (review #293 r2 item 12). Listing callers
+    also pass -z, which drops quoting for `"`, `\\`, tab and newline too (review #295 item 6)."""
+    return sh("git", "-c", "core.quotePath=false", "diff", *args)
+
+
+def names(*args):
+    return [p for p in git_diff("--name-only", "-z", *args).split("\0") if p]
 
 
 def xml_counts(d):
@@ -242,8 +268,8 @@ def main(argv):
     # Two lists: `paths` (renames detected) is what the merge hook compares with `gh pr diff
     # --name-only`, which lists only a renamed file's new path (probe PR #284). Classification uses
     # `paths_nr` (--no-renames: a file moved into docs/ still counts as a code change).
-    paths = sorted(p for p in sh("git", "diff", "--name-only", "-M", base, sha).splitlines() if p)
-    paths_nr = sorted(p for p in sh("git", "diff", "--name-only", "--no-renames", base, sha).splitlines() if p)
+    paths = sorted(names("-M", base, sha))
+    paths_nr = sorted(names("--no-renames", base, sha))
     fmap = tomllib.load(open(os.path.join(HERE, "features.toml"), "rb"))["feature"]
     rows = {n: dict(f) for n, f in fmap.items() if any(fnmatch.fnmatch(p, g) for p in paths_nr for g in f["paths"])}
     # Same selection Batch boot runs (one map): narrowed QuestList/spawn changes, closure and name-hit
@@ -301,12 +327,12 @@ def main(argv):
                 rail = rail or rail_inputs(base, sha, run, ship_text)
                 lines = [f"SHIP file: {ship_file or '(none given: --ship)'}", f"SHIP keys: {rail['ship']}"]
                 if kind == "ratchet-guard":
-                    ok, detail = rr.ratchet_guard(rail["added"], rail["ship"], rail["features_added"])
+                    ok, detail = rr.ratchet_guard(rail["added"], rail["ship"], rail["features_added"], rail["exempt_added"])
                     lines += [f"added {p}: +{n}" for p, n in sorted(rail["added"].items()) if rr.is_guarded(p)]
                     lines += [f"features.toml [gates]/[fixtures] new or changed entries: {rail['features_added']}"]
                 elif kind == "ci-rail":
                     ok, detail = rr.ci_rail(paths_nr, rail["ship"], rail["gates"], rail["gmap"], rail["fixtures"],
-                                            rail["found"], rail["unhandled"])
+                                            rail["found"], rail["unhandled"], rail["dels"])
                     lines += [f"gate set (base | head): {len(rail['gates'])} files", f"unhandled: {rail['unhandled']}",
                               f"fixture signals in boot: {rail['found']}"]
                     lines += [f"touched gate: {p}" for p in paths_nr if p in rail["gates"]]

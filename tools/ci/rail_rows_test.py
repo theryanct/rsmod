@@ -45,8 +45,41 @@ FIX = {"tools/ci/g_test.py": "G-FIXTURES cases="}
 FOUND = {"G-FIXTURES cases=": True}
 
 
-def rail(changed, ship=SHIP_CI, gates=None, gmap=GMAP, fixtures=FIX, found=FOUND, unhandled=()):
-    return rr.ci_rail(changed, ship, GATES if gates is None else gates, gmap, fixtures, found, unhandled)[0]
+def rail(changed, ship=SHIP_CI, gates=None, gmap=GMAP, fixtures=FIX, found=FOUND, unhandled=(), dels=None):
+    return rr.ci_rail(changed, ship, GATES if gates is None else gates, gmap, fixtures, found, unhandled, dels)[0]
+
+
+# Deleting tools/ci/g.py (mapped to g_test.py) the allowed way, and each way it must fail.
+DEL_SHIP_TEXT = "ci-rail: removes the retired g gate\nci-rail: delete tools/ci/g.py: replaced by lint.py"
+DEL_SHIP = rr.parse_ship(DEL_SHIP_TEXT)
+DEL_OK = {"deleted": {"tools/ci/g.py", "tools/ci/g_test.py"}, "renames": {}, "base_gmap": GMAP,
+          "deletes": rr.ship_deletes(DEL_SHIP_TEXT), "invoked": {}}
+DEL_CHANGED = [".github/workflows/ci.yml", "tools/ci/g.py", "tools/ci/g_test.py"]
+
+
+def delete(**over):
+    dels = dict(DEL_OK, **{k: v for k, v in over.items() if k in DEL_OK})
+    return rail(over.get("changed", DEL_CHANGED), ship=over.get("ship", DEL_SHIP), gmap=over.get("gmap", {}),
+                fixtures=over.get("fixtures", {}), found={}, dels=dels)
+
+
+REN = {"deleted": {"tools/ci/g.py"}, "renames": {"tools/ci/g.py": "tools/ci/g2.py"}, "base_gmap": GMAP,
+       "deletes": {}, "invoked": {}}
+REN_GATES = GATES | {"tools/ci/g2.py"}
+# tools/ci/g.py moved to tools/attic/g.py (not a gate at the head), retired with its fixture.
+OUT = {"deleted": {"tools/ci/g.py", "tools/ci/g_test.py"}, "renames": {"tools/ci/g.py": "tools/attic/g.py"},
+       "base_gmap": GMAP, "deletes": rr.ship_deletes(DEL_SHIP_TEXT), "invoked": {}, "invoked_path": {},
+       "head_gates": GATES - {"tools/ci/g.py"}}
+
+
+def out_rail(**over):
+    dels = dict(OUT, **{k: v for k, v in over.items() if k in OUT})
+    return rail(over.get("changed", ["tools/ci/g.py", "tools/attic/g.py", "tools/ci/g_test.py"]), ship=DEL_SHIP,
+                gmap=over.get("gmap", {}), fixtures={}, found={}, dels=dels)
+
+
+RATCHET_BASE = ('EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}\n'
+                'DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py"}\n')
 
 
 FEATURES_TEXT = "[feature.boot]\npaths = []\n\n[gates]\n\"a.py\" = [\"a_test.py\"]\n\n[fixtures]\n\"a_test.py\" = \"A \"\n"
@@ -132,6 +165,95 @@ CASES = [
     ("fail: fixture weakened alone, not named", rail(["tools/ci/g_test.py"], ship=NONE), False),
     ("fail: unhandled form fails even with no rail path", rail([KT], ship=NONE, unhandled=["x: python -m"]), False),
     ("pass: generator change needs nothing", rail(["tools/other/gen_to_tsv.py"], ship=NONE), True),
+    # deletion rule (manager 12-12): SHIP `delete` line, nothing calls it, fixture + entries gone
+    ("ship: delete lines parsed", rr.ship_deletes(DEL_SHIP_TEXT), {"tools/ci/g.py": "replaced by lint.py"}),
+    ("pass: gate deleted the allowed way", delete(), True),
+    ("fail: deleted without a `delete` SHIP line", delete(deletes={}), False),
+    ("fail: deleted but still invoked", delete(invoked={"tools/ci/g.py": [".github/workflows/ci.yml"]}), False),
+    ("fail: deleted but its fixture kept", delete(deleted={"tools/ci/g.py"}, changed=[".github/workflows/ci.yml", "tools/ci/g.py"]), False),
+    ("fail: deleted but still in [gates]", delete(gmap=GMAP), False),
+    ("fail: deleted but fixture still in [fixtures]", delete(fixtures=FIX), False),
+    ("pass: a shared fixture another gate maps stays",
+     delete(deleted={"tools/ci/g.py"}, changed=[".github/workflows/ci.yml", "tools/ci/g.py"],
+            gmap={"tools/ci/h.py": ["tools/ci/g_test.py"]}, fixtures=FIX), True),
+    ("fail: fixture deleted while its gate stays",
+     rail(["tools/ci/g_test.py"], dels=dict(DEL_OK, deleted={"tools/ci/g_test.py"})), False),
+    ("still_invoked: names by path or file name",
+     rr.still_invoked("tools/ci/g.py", {".github/w.yml": "python3 tools/ci/g.py", "tools/ci/x.sh": "./g.py", "tools/ci/y.py": ""}),
+     [".github/w.yml", "tools/ci/x.sh"]),
+    # rename = touch: the new path needs its mapping, fixture in the diff and signal
+    ("fail: gate renamed without mapping the new path",
+     rail(["tools/ci/g.py", "tools/ci/g2.py", "tools/ci/g_test.py"], gates=REN_GATES, dels=REN), False),
+    ("pass: gate renamed, new path mapped + fixture in diff",
+     rail(["tools/ci/g.py", "tools/ci/g2.py", "tools/ci/g_test.py"], gates=REN_GATES,
+          gmap={"tools/ci/g2.py": ["tools/ci/g_test.py"]}, dels=REN), True),
+    ("fail: renamed gate is not a deletion (no fixture in diff)",
+     rail(["tools/ci/g.py", "tools/ci/g2.py"], gates=REN_GATES, gmap={"tools/ci/g2.py": ["tools/ci/g_test.py"]}, dels=REN), False),
+    ("fail: fixture renamed to an unmapped path",
+     rail(["tools/ci/g_test.py", "tools/ci/g3_test.py"],
+          dels=dict(REN, deleted={"tools/ci/g_test.py"}, renames={"tools/ci/g_test.py": "tools/ci/g3_test.py"})), False),
+    # review #295 items 2-5
+    ("fail (r295 #2): rename while a workflow still calls the old path",
+     rail(["tools/ci/g.py", "tools/ci/g2.py", "tools/ci/g_test.py"], gates=REN_GATES,
+          gmap={"tools/ci/g2.py": ["tools/ci/g_test.py"]},
+          dels=dict(REN, invoked_path={"tools/ci/g.py": [".github/workflows/ci.yml"]})), False),
+    ("still_invoked: rename checks the full path only (basename survives a move)",
+     rr.still_invoked("tools/ci/g.py", {"tools/x.sh": "python3 tools/attic/g.py"}, by_name=False), []),
+    ("still_invoked (r295 #3): `import g` in a surviving gate",
+     rr.still_invoked("tools/ci/g.py", {"tools/ci/h.py": "import os, g\n"}), ["tools/ci/h.py"]),
+    ("still_invoked (r295 #3): `from g import x`",
+     rr.still_invoked("tools/ci/g.py", {"tools/ci/h.py": "from g import run\n"}), ["tools/ci/h.py"]),
+    ("still_invoked: `import gx` is another module",
+     rr.still_invoked("tools/ci/g.py", {"tools/ci/h.py": "import gx\n"}), []),
+    ("fail (r295 #4): deleted gate's fixture renamed instead of removed",
+     delete(deleted={"tools/ci/g.py", "tools/ci/g_test.py"}, renames={"tools/ci/g_test.py": "tools/ci/k_test.py"},
+            changed=[".github/workflows/ci.yml", "tools/ci/g.py", "tools/ci/g_test.py", "tools/ci/k_test.py"]), False),
+    ("exempt (r295 #5): a new DELEGATE entry is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE.replace('DELEGATE = {', 'DELEGATE = {"tools/quest-check/oplabel_allow.tsv": "x.py", ')), 1),
+    ("exempt: a new EXEMPT entry is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE.replace('EXEMPT = {', 'EXEMPT = {"tools/ci/x_baseline.txt", ')), 1),
+    ("exempt: unchanged lists -> 0", rr.exemption_growth(RATCHET_BASE, RATCHET_BASE), 0),
+    ("exempt: a removed entry is not growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE.replace('"tools/ci/dod_journal_baseline.txt"', '')), 0),
+    ("exempt: unparsable head counts as growth", rr.exemption_growth(RATCHET_BASE, "EXEMPT = {"), 1),
+    ("fail: DELEGATE grew, no SHIP line", rr.ratchet_guard({}, NONE, 0, 1)[0], False),
+    ("pass: DELEGATE grew, SHIP names ratchet-guard", rr.ratchet_guard({}, SHIP_RG, 0, 1)[0], True),
+    # review #295 r2: -z parsers (raw paths) and every other way to write EXEMPT/DELEGATE
+    ("numstat_z: tab, space and é kept; binary '-' is growth; trailing NUL ignored",
+     rr.numstat_z("3\t1\ttools/ci/a b.tsv\x002\t0\ttools/ci/t\tab.txt\x00-\t-\ttools/ci/vérif_allow.tsv\x00"),
+     {"tools/ci/a b.tsv": 3, "tools/ci/t\tab.txt": 2, "tools/ci/vérif_allow.tsv": 1}),
+    ("numstat_z: empty output", rr.numstat_z(""), {}),
+    ("renames_z: score + raw paths",
+     rr.renames_z("R097\x00tools/ci/g.py\x00tools/ci/vérif g.py\x00R100\x00a.sh\x00b.sh\x00"),
+     {"tools/ci/g.py": "tools/ci/vérif g.py", "a.sh": "b.sh"}),
+    ("renames_z: empty output", rr.renames_z(""), {}),
+    ("exempt (r2 #3): `|=` is growth", rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'EXEMPT |= {"x"}\n'), 1),
+    ("exempt (r2 #3): `.add()` is growth", rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'EXEMPT.add("x")\n'), 1),
+    ("exempt (r2 #3): annotated reassignment is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'EXEMPT: set = {"x"}\n'), 1),
+    ("exempt (r2 #3): nested reassignment is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'if True:\n    DELEGATE = {"x": "y"}\n'), 1),
+    ("exempt (r2 #3): subscript store is growth",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'DELEGATE["x"] = "y"\n') > 0, True),
+    ("exempt (r2 #4): a non-literal value fails closed", rr.exemption_growth(RATCHET_BASE, "EXEMPT = 3\n"), 1),
+    ("exempt: reads (in, iteration) are not writes",
+     rr.exemption_growth(RATCHET_BASE, RATCHET_BASE + 'x = [f for f in EXEMPT if f in DELEGATE]\n'), 0),
+    # rename out of the gate set = deletion (manager 12-12); rename within it = touch
+    ("pass: gate moved out of the gate set, retired the deletion way", out_rail(), True),
+    ("fail: gate moved out without a `delete` SHIP line", out_rail(deletes={}), False),
+    ("fail: gate moved out but its fixture kept",
+     out_rail(deleted={"tools/ci/g.py"}, changed=["tools/ci/g.py", "tools/attic/g.py"]), False),
+    ("fail: gate moved out but still in [gates]", out_rail(gmap=GMAP), False),
+    ("fail: gate moved out but still invoked", out_rail(invoked={"tools/ci/g.py": [".github/workflows/ci.yml"]}), False),
+    ("pass: rename within the gate set is a touch (mapped + fixture in diff)",
+     rail(["tools/ci/g.py", "tools/ci/g2.py", "tools/ci/g_test.py"], gates=REN_GATES,
+          gmap={"tools/ci/g2.py": ["tools/ci/g_test.py"]}, dels=dict(REN, head_gates=REN_GATES - {"tools/ci/g.py"})), True),
+    ("fail: rename within the gate set without its mapping is still a touch failure",
+     rail(["tools/ci/g.py", "tools/ci/g2.py", "tools/ci/g_test.py"], gates=REN_GATES,
+          dels=dict(REN, head_gates=REN_GATES - {"tools/ci/g.py"})), False),
+    # delegated lists have their own checker
+    ("guard: strict_gate_baseline is delegated (strict_gate.py --check-diff)",
+     rr.is_guarded("tools/ci/strict_gate_baseline.tsv"), False),
     # diff-requires
     ("pass: no ledger id", rr.diff_requires(["fix: thing"], [KT], NONE)[0], True),
     ("fail: ESC cited, code only", rr.diff_requires(["fix(quests): ESC-41 stuck"], [KT], NONE)[0], False),
