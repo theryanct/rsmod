@@ -861,6 +861,11 @@ def read_tsv_rows(path, ncols):
     return out
 
 
+# C1BootFixture (content/other/commands): its unbound loc in Lumbridge square 12850, spawned only
+# with -Drsmod.c1fixture=true; boot-test.sh asserts the dump lists it, the gate ignores it.
+BOOT_FIXTURE = {("loc", "8870", "op1", "12850")}
+
+
 def runtime(args, flags):
     d = args["--runtime"]
     rows_p, sq_p = os.path.join(d, "unbound-ops-c1.tsv"), os.path.join(d, "unbound-ops-squares.tsv")
@@ -881,6 +886,8 @@ def runtime(args, flags):
         if len(c) < 8 or c[0] not in ("loc", "npc") or not c[5].isdigit():
             continue
         all_rows += 1
+        if (c[0], c[1], c[3], c[5]) in BOOT_FIXTURE:
+            continue  # C1BootFixture's must-fail loc, checked by boot-test.sh
         if int(c[5]) not in built:
             continue
         key = (c[0], c[1], c[3])

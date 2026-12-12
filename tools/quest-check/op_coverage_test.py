@@ -70,6 +70,8 @@ def main():
         check("must-pass: allow-listed", run([test_loc], built, allow="loc\t99001\top1\ttest: by design\n"), 0),
         check("must-pass: baselined", run([test_loc], built, baseline="loc\t99001\top1\tOpen\n"), 0),
         check("must-fail: a dump note is not coverage", run([test_loc + "note: POH template"], built), 1),
+        check("must-pass: the boot fixture row is ignored",
+              run([f"loc\t8870\tKelda Stout\top1\tLevel\t12850\t1\t3220,3236,0\t"], [(12850, "A")]), 0),
         check("historic ESC-49 Draynor sewer trapdoor Open", run([trapdoor], built), 1),
         check("historic ESC-131 Hairdresser op4", run([hairdresser], built), 1),
     ]
