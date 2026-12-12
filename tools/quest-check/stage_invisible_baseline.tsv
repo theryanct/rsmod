@@ -1,132 +1,76 @@
-# quest	value	x,z,level (STAGE-INVISIBLE starting list 2026-12-10, from the first feat/trust-pyramid Integration run; tools/ci/stage_invisible.py)
-A Ruff Situation	100	3136,3467,0
-A Ruff Situation	115	3195,3415,0
-A Ruff Situation	115	3196,3413,0
-A Ruff Situation	115	3196,3416,0
-A Ruff Situation	50	3146,3456,0
-A Ruff Situation	55	3146,3456,0
-A Soul's Bane	4	3058,5230,0
-Animal Magnetism	10	3618,3526,0
-Animal Magnetism	100	3618,3526,0
-Animal Magnetism	110	3618,3526,0
-Animal Magnetism	30	3618,3526,0
-Animal Magnetism	50	3618,3526,0
-Animal Magnetism	80	3618,3526,0
-Animal Magnetism	90	3618,3526,0
-Barbarian Training	1	2500,3510,0
-Barbarian Training	2	2500,3510,0
-Barbarian Training	3	2500,3510,0
-Barbarian Training	4	2500,3510,0
-Barbarian Training	5	2500,3510,0
-Barbarian Training	6	2500,3510,0
-Barbarian Training	7	2500,3510,0
-Barbarian Training	8	2500,3510,0
-Barbarian Training	9	2500,3510,0
-Between a Rock...	10	2854,10142,0
-Between a Rock...	90	2375,4953,0
-Big Chompy Bird Hunting	20	2602,2967,0
-Big Chompy Bird Hunting	45	2635,2966,0
-Biohazard	7	2549,3325,1
-Cold War	10	2670,3988,1
-Cold War	105	2670,3988,1
-Cold War	130	2670,3988,1
-Cold War	30	2670,3988,1
-Cold War	90	2647,10384,0
-Contact!	40	2258,4317,0
-Cook's Assistant	0	3212,3246,0
-Cook's Assistant	1	3212,3246,0
-Crab Quest	47	3037,2646,0
-Crab Quest	47	3038,2644,0
-Crab Quest	47	3040,2647,0
-Crab Quest	47	3041,2637,0
-Crab Quest	47	3041,2649,0
-Crab Quest	47	3042,2639,0
-Crab Quest	47	3045,2653,0
-Crab Quest	47	3047,2655,0
-Crab Quest	47	3049,2657,0
-Crab Quest	47	3049,2658,0
-Crab Quest	47	3053,2656,0
-Death to the Dorgeshuun	0	3319,9615,0
-Elemental Workshop II	5	1954,5147,2
-Enakhra's Lament	30	3091,9324,1
-Enakhra's Lament	30	3092,9308,1
-Enakhra's Lament	30	3116,9323,1
-Fishing Contest	1	2649,3451,0
-Forgettable Tale...	30	2875,9871,0
-Forgettable Tale...	30	2914,10198,0
-Forgettable Tale...	50	2916,10193,1
-Gertrude's Cat	4	3306,3505,0
-Heroes' Quest	1	2807,3174,0
-Icthlarin's Little Helper	16	3306,9196,0
-In Aid of the Myreque	20	3484,3242,0
-In Search of the Myreque	55	3506,9837,0
-Lair of Tarn Razorlor	0	3186,4619,0
-Lair of Tarn Razorlor	2	3186,4619,0
-Legends' Quest	0	2729,3348,0
-Legends' Quest	20	2379,4712,0
-Mudfoot's Big Adventure	16	3171,3241,0
-Mudfoot's Big Adventure	18	3171,3241,0
-Murder Mystery	1	2734,3575,0
-Murder Mystery	1	2739,3581,0
-Murder Mystery	1	2742,3577,0
-My Arm's Big Adventure	40	2855,10053,1
-My Arm's Big Adventure	50	2855,10053,1
-My Arm's Big Adventure	60	2855,10053,1
-My Arm's Big Adventure	70	2855,10053,1
-Nature Spirit	60	3441,9738,0
-Olaf's Quest	20	2670,3670,0
-Olaf's Quest	60	2727,10141,0
-One Small Favour	145	2617,9837,0
-Pirate's Treasure	3	2999,3383,0
-Priest in Peril	6	3418,3489,2
-Ratcatchers	35	2563,3320,0
-Regicide	13	2582,3298,0
-Roving Elves	3	2515,9844,0
-Shades of Mort'ton	15	3488,3287,0
-Shades of Mort'ton	20	3488,3287,0
-Shades of Mort'ton	25	3488,3287,0
-Shades of Mort'ton	30	3488,3287,0
-Shades of Mort'ton	35	3488,3287,0
-Sheep Herder	2	2609,3347,0
-Shield of Arrav	1	3208,3392,0
-Shilo Village	12	2892,9488,0
-Tale of the Righteous	1	1580,10199,0
-Temple of Ikov	60	2655,9876,0
-The Birds and the Wasps	25	3316,3363,0
-The Birds and the Wasps	35	3324,3361,0
-The Corsair Curse	15	2574,2835,1
-The Corsair Curse	20	2574,2835,1
-The Dig Site	2	3372,3390,0
-The Dig Site	2	3385,3386,0
-The Dig Site	6	3351,9819,0
-The Feud	10	3332,2948,0
-The Feud	11	3332,2948,0
-The Feud	12	3332,2948,0
-The Feud	15	3332,2948,0
-The Feud	16	3332,2948,0
-The Feud	17	3345,2986,0
-The Feud	2	3347,2955,0
-The Feud	2	3350,2966,0
-The Feud	3	3350,2966,0
-The Feud	5	3332,2948,0
-The Feud	9	3332,2948,0
-The Fremennik Isles	160	2311,3781,0
-The Fremennik Isles	230	2420,3781,0
-The Fremennik Isles	260	2311,3781,0
-The Fremennik Isles	270	2420,3781,0
-The Fremennik Isles	50	2420,3781,0
-The Queen of Thieves	2	1794,3757,0
-The Slug Menace	11	2351,5093,0
-The Tourist Trap	18	3297,9464,0
-The Tourist Trap	22	3287,3021,0
-The Tourist Trap	23	3287,3021,0
-The Writing's on the Wall	36	1449,3638,0
-The Writing's on the Wall	36	1453,3630,0
-Tower of Life	17	3040,4400,0
-Troll Stronghold	0	2895,3528,0
-Underground Pass	4	2397,9596,0
-Underground Pass	8	2163,4648,1
-Underground Pass	9	2163,4648,1
-Watchtower	4	2503,3012,0
-Watchtower	4	2543,3032,0
-Waterfall Quest	1	2511,3484,0
+# quest	value	x,z,level	nearest world spawn (written by tools/ci/stage_invisible.py --write-baseline)	note (QH-MISMATCH / TRIGGER-SPAWN must cite path:line; every note ends files=<stamp>)
+A Ruff Situation	100	3136,3467,0	nearest=dogq_varrock_stray_dog_multi_quest_outlaw(16501)@3136,3467,0 d=0	QH-MISMATCH: at dogquest 100 the cache moves the dog to dogq_varrock_stray_dog_multi_quest_outlaw_post (forms 100-105; quests npcs.toml 3136,3477), 10 tiles north of QH's point | QH: Talk to the stray dog near the bandits' camp for a cutscene. | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1788
+A Ruff Situation	115	3195,3415,0	nearest=dogq_puppy_one_multi_den(16509)@3195,3415,0 d=0	QH-MISMATCH: QH's 115 pick-ups are lost-puppy fallbacks; the den puppies show only for puppies not carried (dogq_puppy_*_den, content/quests/src/main/kotlin/org/rsmod/content/quests/ruffsituation/RuffSituation.kt:314 markDenPuppies) and 110->115 needs all three carried | QH 115 main step: talkToTaliaWithPuppies (dogq_talia 3037,3457)
+A Ruff Situation	115	3196,3413,0	nearest=dogq_puppy_three_multi_den(16511)@3196,3413,0 d=0	QH-MISMATCH: QH's 115 pick-ups are lost-puppy fallbacks; the den puppies show only for puppies not carried (dogq_puppy_*_den, content/quests/src/main/kotlin/org/rsmod/content/quests/ruffsituation/RuffSituation.kt:314 markDenPuppies) and 110->115 needs all three carried | QH 115 main step: talkToTaliaWithPuppies (dogq_talia 3037,3457)
+A Ruff Situation	115	3196,3416,0	nearest=dogq_puppy_two_multi_den(16510)@3196,3416,0 d=0	QH-MISMATCH: QH's 115 pick-ups are lost-puppy fallbacks; the den puppies show only for puppies not carried (dogq_puppy_*_den, content/quests/src/main/kotlin/org/rsmod/content/quests/ruffsituation/RuffSituation.kt:314 markDenPuppies) and 110->115 needs all three carried | QH 115 main step: talkToTaliaWithPuppies (dogq_talia 3037,3457)
+A Ruff Situation	50	3146,3456,0	nearest=dogq_puppy_one_multi(16506)@3145,3455,0 d=1	QH-MISMATCH: at dogquest 50 the stray dog shows at the goblins' (cache multi dogq_varrock_stray_dog_multi_quest_goblin, forms 40-50; quests npcs.toml 3134,3437), 19 tiles from QH's point | QH: Talk to the stray dog. Dismiss any pet you have out first. | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1763
+A Ruff Situation	55	3146,3456,0	nearest=dogq_puppy_one_multi(16506)@3145,3455,0 d=1	QH-MISMATCH: no stray-dog multi has a form at dogquest 55 (cache: goblin 40-50, goblin_post 70-75, den 25-30/110, outlaw 85-95, outlaw_post 100-105), so nothing stands at QH's point | QH: Talk to the stray dog. Dismiss any pet you have out first.
+A Soul's Bane	4	3058,5230,0	nearest=soulbane_confu_creeper_fake1(1068)@3050,5207,0 d=23	QH-MISMATCH: Fear Reapers come out of whichever dark hole the player looks into; QH pins one hole | QH killReaper: Kill the Fear Reaper.
+Animal Magnetism	10	3618,3526,0	nearest=ahoy_undead_cow(2992)@3616,3525,0 d=2	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=11), but our spawn 3629,3528 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=11, script-measured) | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:829
+Animal Magnetism	100	3618,3526,0	nearest=ahoy_undead_cow(2992)@3616,3525,0 d=2	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=11), but our spawn 3629,3528 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=11, script-measured) | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:829
+Animal Magnetism	110	3618,3526,0	nearest=ahoy_undead_cow(2992)@3616,3525,0 d=2	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=11), but our spawn 3629,3528 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=11, script-measured) | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:829
+Animal Magnetism	30	3618,3526,0	nearest=ahoy_undead_cow(2992)@3616,3525,0 d=2	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=11), but our spawn 3629,3528 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=11, script-measured) | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:829
+Animal Magnetism	50	3618,3526,0	nearest=ahoy_undead_cow(2992)@3616,3525,0 d=2	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=11), but our spawn 3629,3528 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=11, script-measured) | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:829
+Animal Magnetism	80	3618,3526,0	nearest=ahoy_undead_cow(2992)@3616,3525,0 d=2	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=11), but our spawn 3629,3528 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=11, script-measured) | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:829
+Animal Magnetism	90	3618,3526,0	nearest=ahoy_undead_cow(2992)@3616,3525,0 d=2	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=11), but our spawn 3629,3528 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=11, script-measured) | Alice's husband: {{Map|name=Malcolm|x=3629|y=3528|r=5}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:829
+Barbarian Training	1	2500,3510,0	nearest=0_39_54_brut_fishing_spot(1542)@2500,3512,0 d=2
+Barbarian Training	2	2500,3510,0	nearest=0_39_54_brut_fishing_spot(1542)@2500,3512,0 d=2
+Barbarian Training	3	2500,3510,0	nearest=0_39_54_brut_fishing_spot(1542)@2500,3512,0 d=2
+Barbarian Training	4	2500,3510,0	nearest=0_39_54_brut_fishing_spot(1542)@2500,3512,0 d=2
+Barbarian Training	5	2500,3510,0	nearest=0_39_54_brut_fishing_spot(1542)@2500,3512,0 d=2
+Barbarian Training	6	2500,3510,0	nearest=0_39_54_brut_fishing_spot(1542)@2500,3512,0 d=2
+Barbarian Training	7	2500,3510,0	nearest=0_39_54_brut_fishing_spot(1542)@2500,3512,0 d=2
+Barbarian Training	8	2500,3510,0	nearest=0_39_54_brut_fishing_spot(1542)@2500,3512,0 d=2
+Barbarian Training	9	2500,3510,0	nearest=0_39_54_brut_fishing_spot(1542)@2500,3512,0 d=2
+Between a Rock...	90	2375,4953,0	nearest=rd_observer_room_5(4684)@2443,4956,0 d=68	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/betweenarock/RockMine.kt:241 the avatar spawns when the player reaches it in the mine
+Cold War	10	2670,3988,1	nearest=peng_larry_ice(829)@2661,3990,1 d=9	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (quests npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1298
+Cold War	105	2670,3988,1	nearest=peng_larry_ice(829)@2661,3990,1 d=9	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (quests npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1298
+Cold War	130	2670,3988,1	nearest=peng_larry_ice(829)@2661,3990,1 d=9	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (quests npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1298
+Cold War	30	2670,3988,1	nearest=peng_larry_ice(829)@2661,3990,1 d=9	QH-MISMATCH: QH's Larry point is 9 tiles east of Larry's iceberg spawn (quests npcs.toml peng_larry_ice 2661,3990,1) | Wiki Larry: map3 = {{Map|name=Larry|x=2661|y=3990|plane=1}} | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1298
+Cold War	90	2647,10384,0	nearest=peng_kgp_tie(842)@2635,10382,0 d=12	QH-MISMATCH: at 90 our KGP agent is the one at the base entrance booth (quests npcs.toml peng_multi_kgp_booth 2655,10406), 22 tiles from QH's point | QH qh_steps.tsv: peng_kgp '-' step at 2655,10408,0 | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1308
+Cook's Assistant	0	3212,3246,0	nearest=mba_outlaw_ranged_general_store(16833)@3212,3245,0 d=1
+Cook's Assistant	1	3212,3246,0	nearest=mba_outlaw_ranged_general_store(16833)@3212,3245,0 d=1
+Crab Quest	47	3037,2646,0	nearest=hunting_bird_jungle(5549)@3038,2642,0 d=4	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3038,2644,0	nearest=hunting_bird_jungle(5549)@3038,2642,0 d=2	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3040,2647,0	nearest=hunting_bird_jungle(5549)@3041,2648,0 d=1	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3041,2637,0	nearest=hunting_bird_jungle(5549)@3038,2642,0 d=5	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3041,2649,0	nearest=hunting_bird_jungle(5549)@3041,2648,0 d=1	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3042,2639,0	nearest=hunting_bird_jungle(5549)@3038,2642,0 d=4	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3045,2653,0	nearest=hunting_bird_jungle(5549)@3045,2650,0 d=3	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3047,2655,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=1	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3049,2657,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=1	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3049,2658,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=2	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Crab Quest	47	3053,2656,0	nearest=chameleon_green(15415)@3053,2651,0 d=5	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:637 a bandmate crab spawns when the player investigates its tree or palm
+Enakhra's Lament	30	3092,9308,1	nearest=enakh_dummy_fountain_multinpc(6145)@3091,9307,1 d=1
+Enakhra's Lament	30	3116,9323,1	nearest=enakh_dummy_furnace_multinpc(6146)@3115,9323,1 d=1
+Gertrude's Cat	4	3306,3505,0	nearest=poh_sawmill_opp(3101)@3302,3492,0 d=13	QH-MISMATCH: the kitten is found by searching the Lumberyard crates (loc op), not shown as an npc beforehand | QH searchNearbyCrates: Search different crates downstairs in the Lumberyard until you find the kitten.
+Heroes' Quest	1	2807,3174,0	nearest=grubor(4916)@2810,3173,0 d=3
+Icthlarin's Little Helper	16	3306,9196,0	nearest=ics_little_hipriest_ceremony(11649)@3308,9195,0 d=2
+Lair of Tarn Razorlor	2	3186,4619,0	nearest=lotr_terror_dog_small(6474)@3183,4621,0 d=3
+Legends' Quest	20	2379,4712,0	nearest=san_tojalon(3964)@2384,4706,0 d=6	QH-MISMATCH: Viyeldi appears only on the optional evil short path (LegendsDarkPathTest); the main test takes the good long path, where he is never met | Legends' Quest/Quick guide: For the "evil" short path: ...kill [[Viyeldi]] by attacking him during the dialogue. / For the "good" long path: Do not try to pick up the [[blue hat]] or talk to [[Viyeldi]]. | cite added by devops: content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/LegendsDarkPathTest.kt:17
+Mudfoot's Big Adventure	16	3171,3241,0	nearest=spider(3019)@3169,3243,0 d=2	QH-MISMATCH: the mage outlaw shows at mba 14-18 (cache multi mba_outlaw_magic_woods; quests npcs.toml 3180,3248), 9 tiles from QH's point | QH: Confront the mage outlaw by the H.A.M hideout west of Lumbridge Castle | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1732
+Mudfoot's Big Adventure	18	3171,3241,0	nearest=spider(3019)@3169,3243,0 d=2	QH-MISMATCH: the mage outlaw shows at mba 14-18 (cache multi mba_outlaw_magic_woods; quests npcs.toml 3180,3248), 9 tiles from QH's point | QH: Confront the mage outlaw by the H.A.M hideout west of Lumbridge Castle | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1732
+My Arm's Big Adventure	40	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1 d=2	QH-MISMATCH: kitchen My Arm shows at myarm 20-70 (cache multi myarm_multi_kitchen; quests npcs.toml 2843,10054,1), 12 tiles west of QH's point | QH: Talk to My Arm near Burntmeat. | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:2258
+My Arm's Big Adventure	50	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1 d=2	QH-MISMATCH: kitchen My Arm shows at myarm 20-70 (cache multi myarm_multi_kitchen; quests npcs.toml 2843,10054,1), 12 tiles west of QH's point | QH: Talk to My Arm near Burntmeat. | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:2258
+My Arm's Big Adventure	60	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1 d=2	QH-MISMATCH: kitchen My Arm shows at myarm 20-70 (cache multi myarm_multi_kitchen; quests npcs.toml 2843,10054,1), 12 tiles west of QH's point | QH: Talk to My Arm near Burntmeat. | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:2258
+My Arm's Big Adventure	70	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1 d=2	QH-MISMATCH: kitchen My Arm shows at myarm 20-70 (cache multi myarm_multi_kitchen; quests npcs.toml 2843,10054,1), 12 tiles west of QH's point | QH: Talk to My Arm near Burntmeat. | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:2258
+Olaf's Quest	20	2670,3670,0	nearest=viking_guard2(3950)@2668,3670,0 d=2	QH-MISMATCH: our spawn 2669,3660 is the Wiki map spot (d=0); the QH point is the outlier (QH to Wiki d=10, script-measured) | Ingrid Hradson: {{Map|name=Ingrid Hradson|x=2669|y=3660}} | cite added by devops: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:6444
+Pirate's Treasure	3	2999,3383,0	nearest=falador_gardener2(3276)@2996,3381,0 d=3
+Regicide	13	2582,3298,0	nearest=paladin_variant02(11931)@2581,3299,0 d=1
+Roving Elves	3	2515,9844,0	nearest=roving_mossgiant(891)@2533,9843,0 d=18	QH-MISMATCH: no Wiki Moss Guardian pin within 8 tiles of the QH point; ours is at 2533,9843 | Moss Guardian LocLine: x:2528,y:9843|x:2541,y:9845|x:2542,y:9819 | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:3352
+Shilo Village	12	2892,9488,0	nearest=zqzombie_armed3(5351)@2905,9505,0 d=17	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloDungeons.kt:701 Nazastarool's form spawns when the player triggers the tomb
+The Corsair Curse	15	2574,2835,1	nearest=corscurs_thief_sick(7977)@2557,2857,1 d=22
+The Corsair Curse	20	2574,2835,1	nearest=corscurs_thief_sick(7977)@2557,2857,1 d=22
+The Dig Site	2	3372,3390,0	nearest=student1(3632)@3363,3397,0 d=9	QH-MISMATCH: QH's pickpocket point is south of the dig site; our workmen spawn 26-39 tiles north of it (quests npcs.toml qip_digsite_digworkman_03 3362,3416, qip_digsite_digworkman_04 3373,3418; Wiki infobox spawn digworkman1 3365,3429) | QH: Pickpocket workmen until you get an animal skull and a specimen brush. | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:2648
+The Dig Site	2	3385,3386,0	nearest=panning_guide(3640)@3376,3379,0 d=9	QH-MISMATCH: QH's point is 9 tiles from the Panning guide's spawn (world-spawns npcs_members_infobox.toml panning_guide 3376,3379 = Wiki) | Wiki Panning guide: {{Map|name=Panning guide|x=3376|y=3379|r=6}} | cite added by devops: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10081
+The Dig Site	6	3351,9819,0	nearest=digworkman2(3629)@3351,9756,0 d=63	QH-MISMATCH: QH's point is 63 tiles north of Doug Deeping's spawn (quests npcs.toml digworkman2 3351,9756 = Wiki) | Wiki Doug Deeping: {{Map|name=Doug Deeping|x=3351|y=9756}} | QH arrow points into the walled +64 copy (content/quests/src/main/kotlin/org/rsmod/content/quests/digsite/DigSiteActivities.kt:55) | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:2656
+The Feud	10	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite added by devops: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066
+The Feud	11	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite added by devops: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066
+The Feud	12	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite added by devops: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066
+The Feud	15	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite added by devops: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066
+The Feud	16	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite added by devops: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066
+The Feud	5	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite added by devops: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066
+The Feud	9	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMATCH: triage first read this as a missing spawn (QH point to our spawn d=9), but our spawn 3334,2957 is the Wiki map spot (d=0) and the QH point is the outlier (QH to Wiki d=9, script-measured) | Ali the Operator: {{Map|name=Ali the Operator|x=3334|y=2957|plane=0}} | cite added by devops: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:10066
+The Tourist Trap	18	3297,9464,0	nearest=tourtrap_qip_desert_mining_guard_4(4663)@3299,9467,0 d=3
+Tower of Life	17	3040,4400,0	nearest=tol_homonculus_multi2(6156)@3038,4380,0 d=20	QH-MISMATCH: the freed Homunculus shows in the basement once tol_homonc_pres=1 (set with 17, content/quests/src/main/kotlin/org/rsmod/content/quests/toweroflife/TowerOfLife.kt:186; cache multi tol_homonculus_multi2, quests npcs.toml 3038,4380), 20 tiles south of QH's point | QH: Talk to the [Homunculus] in the basement | cite added by devops: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:1175
+Underground Pass	4	2397,9596,0	nearest=unicorn_upass(9209)@2397,9603,0 d=7
