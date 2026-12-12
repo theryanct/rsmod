@@ -7,6 +7,7 @@ and allow file, runs the local check on it, and asserts the exit status AND whic
 classification on THIS repo's real workflow. Prints: LOCAL-CHECK-FIXTURES cases=N ok=M
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -500,7 +501,7 @@ def case_real_inputs_rows_valid():
     inputs, problems = lc.load_inputs(REPO, {n for n, _, _ in rows})
     # r1 #1: Quest check fixtures walks the real quest sources (case_real_repo_coverage): never scoped.
     return (not problems and len(inputs) >= 1 and "Quest check fixtures (G1)" not in inputs
-            and all(n.endswith(("fixtures", "fixtures (C1)")) for n in inputs))
+            and all(re.search(r"fixtures(?: \([A-Z]\d+\))?$", n) for n in inputs))
 
 
 CASES = [
