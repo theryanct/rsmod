@@ -41,6 +41,7 @@ Crab Quest	47	3047,2655,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=1	TRIG
 Crab Quest	47	3049,2657,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=1	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=57c602e9484e
 Crab Quest	47	3049,2658,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=2	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=2f8b9eb31c7f
 Crab Quest	47	3053,2656,0	nearest=chameleon_green(15415)@3053,2651,0 d=5	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=18df5d53a2cd
+Elemental Workshop II	5	1954,5147,2	nearest=elem2_cart_npc(6285)@1952,5146,2 d=2
 Enakhra's Lament	30	3092,9308,1	nearest=enakh_dummy_fountain_multinpc(6145)@3091,9307,1 d=1
 Enakhra's Lament	30	3116,9323,1	nearest=enakh_dummy_furnace_multinpc(6146)@3115,9323,1 d=1
 Gertrude's Cat	4	3306,3505,0	nearest=poh_sawmill_opp(3101)@3302,3492,0 d=13
@@ -54,10 +55,16 @@ My Arm's Big Adventure	40	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1
 My Arm's Big Adventure	50	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1 d=2
 My Arm's Big Adventure	60	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1 d=2
 My Arm's Big Adventure	70	2855,10053,1	nearest=mountain_goat2(4117)@2857,10055,1 d=2
+Nature Spirit	60	3441,9738,0	nearest=filliman_tarlock_ns(944)@3441,9738,0 d=0
 Olaf's Quest	20	2670,3670,0	nearest=viking_guard2(3950)@2668,3670,0 d=2	QH-MISMATCH: our spawn 2669,3660 is the Wiki map spot (d=0); the QH point is the outlier (QH to Wiki d=10, script-measured) | Ingrid Hradson: {{Map|name=Ingrid Hradson|x=2669|y=3660}} | cite: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:6444 (graded) files=2ecb68521ba7
 Pirate's Treasure	3	2999,3383,0	nearest=falador_gardener2(3276)@2996,3381,0 d=3
 Regicide	13	2582,3298,0	nearest=paladin_variant02(11931)@2581,3299,0 d=1
 Roving Elves	3	2515,9844,0	nearest=roving_mossgiant(891)@2533,9843,0 d=18	QH-MISMATCH: no Wiki Moss Guardian pin within 8 tiles of the QH point; ours is at 2533,9843 | Moss Guardian LocLine: x:2528,y:9843|x:2541,y:9845|x:2542,y:9819 | cite: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:3352 (graded) files=0cf1aa2627bf
+Shades of Mort'ton	15	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
+Shades of Mort'ton	20	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
+Shades of Mort'ton	25	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
+Shades of Mort'ton	30	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
+Shades of Mort'ton	35	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
 Shilo Village	12	2892,9488,0	nearest=zqzombie_armed3(5351)@2905,9505,0 d=17	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloDungeons.kt:701 Nazastarool's form spawns when the player triggers the tomb files=1e438377c590
 The Corsair Curse	15	2574,2835,1	nearest=corscurs_thief_sick(7977)@2557,2857,1 d=22
 The Corsair Curse	20	2574,2835,1	nearest=corscurs_thief_sick(7977)@2557,2857,1 d=22
@@ -74,3 +81,4 @@ The Feud	9	3332,2948,0	nearest=feud_desert_snake(3544)@3328,2952,0 d=4	QH-MISMAT
 The Tourist Trap	18	3297,9464,0	nearest=tourtrap_qip_desert_mining_guard_4(4663)@3299,9467,0 d=3
 Tower of Life	17	3040,4400,0	nearest=tol_homonculus_multi2(6156)@3038,4380,0 d=20
 Underground Pass	4	2397,9596,0	nearest=unicorn_upass(9209)@2397,9603,0 d=7
+Watchtower	4	2503,3012,0	nearest=ogre_guard2(4370)@2503,3011,0 d=1
