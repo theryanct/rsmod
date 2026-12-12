@@ -1242,6 +1242,13 @@ constructor(
                 }
             }
             val frames = callerFrames()
+            if (sequence.hasNext && !pinsHeld && isTicker(frames) &&
+                StackWalker.getInstance().walk { f -> f.anyMatch { it.className.startsWith("org.rsmod.content.quests.giantdwarf") } }) {
+                throw IllegalStateException(
+                    "DIAG pending pin skipped for a quest roll: pending=${sequence.pendingCount} range=$min..$maxInclusive frames=" +
+                        StackWalker.getInstance().walk { f -> f.limit(45).map { "${it.className.substringAfterLast('.')}.${it.methodName}" }.toList() }.joinToString(" < ")
+                )
+            }
             if (isTicker(frames)) {
                 // Held: a named ticker pin set before the strict warm-up relog is for a later tick.
                 for ((cls, _) in if (pinsHeld) emptyList() else frames) {
