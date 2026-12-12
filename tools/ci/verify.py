@@ -85,13 +85,18 @@ class Run:
         return self._jobs
 
     def log(self):
+        # Per job (latest attempt's job list): `gh run view --log` fails outright on a rerun run
+        # ("log not found" for a job carried over from attempt 1), and rerun is the remedy for a bump.
         if self._log is None:
             self._log = []
-            for line in sh("gh", "run", "view", str(self.id), "-R", REPO, "--log", check=False).splitlines():
-                parts = line.split("\t", 2)
-                if len(parts) == 3:
-                    text = parts[2].lstrip("﻿")
-                    self._log.append((parts[0], text.split("Z ", 1)[1] if "Z " in text[:40] else text))
+            out = sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs")
+            for j in json.loads(out)["jobs"]:
+                if j["conclusion"] == "skipped":
+                    continue
+                text = sh("gh", "api", f"repos/{REPO}/actions/jobs/{j['databaseId']}/logs", check=False)
+                for line in text.splitlines():
+                    line = line.lstrip("﻿")
+                    self._log.append((j["name"], line.split("Z ", 1)[1] if "Z " in line[:40] else line))
         return self._log
 
     def mode(self):
