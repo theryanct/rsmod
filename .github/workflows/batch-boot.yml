@@ -302,6 +302,10 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: python3 -I tools/ci/baseline_ratchet.py origin/main
 
+      # The ratchet's own fixtures (re-stamp rule: Note-Restamp trailer, --notes-only, exact pairing).
+      - name: Baseline ratchet fixtures
+        run: python3 -I tools/ci/baseline_ratchet_test.py
+
       # The strict gate's own fixtures (must-fail + must-pass cases for tools/ci/strict_gate.py).
       - name: Strict gate fixtures
         run: python3 -I tools/ci/strict_gate_test.py
