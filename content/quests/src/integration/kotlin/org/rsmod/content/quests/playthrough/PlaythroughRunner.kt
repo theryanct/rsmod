@@ -489,7 +489,7 @@ class PlaythroughRunner(
             val before = state()
             val beforeTile = player.coords
             slotsBeforeStep = deps.npcList.mapTo(HashSet()) { it }
-            inStep.endStep()
+            inStep.startStep(before)
             runCatching { recordVisible() }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tvisible: $it") }
             traceTile = beforeTile
             traceState = before
