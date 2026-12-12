@@ -13,6 +13,9 @@ Rules (entries on refs/heads/main only; anything else is left alone):
   other gradle-*  delete when not used for STALE_DAYS days (content-hash keys: no "newest")
 
 Dry run by default; --apply deletes. Prints a CACHE-PRUNE summary line (counts, not exit 0).
+Exit 1 when a delete failed, or when the repo would hold more than LIMIT_GB (8) after the prune:
+kept entries on every ref plus failed deletes (v8 M1, "Actions cache GB").
+--self-test runs the fixtures (CACHE-PRUNE-FIXTURES cases=N ok=M; Batch boot and cache-prune.yml).
 """
 import json
 import os
@@ -20,6 +23,7 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 
+LIMIT_GB = 8  # v8 M1: GitHub evicts at 10 GB; above 8 after a prune the run is red (no flag lowers this)
 KEEP_PACKED = 2
 STALE_DAYS = 2
 MAIN = "refs/heads/main"
@@ -48,6 +52,14 @@ def plan(entries, now):
     return delete, [e for e in entries if e["id"] not in gone]
 
 
+def size_after(keep, failed):
+    """(GB, over) for what the repo holds once this run is done: every kept entry (all refs, the
+    limit is repo-wide) plus every delete that failed. Over LIMIT_GB is a red run (v8 M1)."""
+    total = sum(e["size_in_bytes"] for e in keep) + sum(e["size_in_bytes"] for e in failed)
+    gb = total / 1_000_000_000
+    return gb, gb > LIMIT_GB
+
+
 def self_test():
     now = datetime(2026, 12, 11, 18, 0, tzinfo=timezone.utc)
 
@@ -70,16 +82,37 @@ def self_test():
         e(12, "gradle-home-v1|Linux-X64|dist[a8]-bbb", "2026-12-11T00:00:00Z"),
         e(10, "gradle-home-v1|Linux-X64|build[b8]-ccc", "2026-12-01T00:00:00Z", ref="refs/heads/fix/x"),
     ]
+    cases, ok = 0, 0
+
+    def check(name, cond):
+        nonlocal cases, ok
+        cases += 1
+        ok += bool(cond)
+        print(f"{'ok  ' if cond else 'FAIL'} {name}")
+
     delete, keep = plan(entries, now)
     got = sorted(x["id"] for x in delete)
-    assert got == [1, 5, 8, 11], got
-    assert len(keep) == 8
-    print("cache_prune self-test OK")
+    check("plan: superseded homes, an old packed entry and a stale gradle-* go", got == [1, 5, 8, 11])
+    check("plan: the rest is kept", len(keep) == 8)
+
+    GB = 1_000_000_000
+    sized = lambda i, n: {"id": i, "size_in_bytes": int(n * GB)}
+    check("pass: 7.9 GB kept", size_after([sized(1, 7.9)], []) == (7.9, False))
+    gb, over = size_after([sized(1, 4.0), sized(2, 4.1)], [])
+    check("fail: 8.1 GB kept (summed over entries)", over and abs(gb - 8.1) < 1e-6)
+    check("pass: exactly 8 GB", size_after([sized(1, 8.0)], [])[1] is False)
+    check("fail: 7 GB kept + 1.5 GB whose delete failed", size_after([sized(1, 7.0)], [sized(2, 1.5)])[1])
+    # A prune from 9 GB to 7 GB: the deleted entries no longer count.
+    big = [sized(1, 7.0), sized(2, 2.0)]
+    check("pass: a prune that brings 9 GB down to 7 GB",
+          size_after([big[0]], [])[1] is False and size_after(big, [])[1])
+    print(f"CACHE-PRUNE-FIXTURES cases={cases} ok={ok}")
+    return 0 if ok == cases else 1
 
 
 def main():
     if "--self-test" in sys.argv:
-        return self_test()
+        sys.exit(self_test())
     # Not `gh repo view`: in a fork checkout it can resolve to the upstream repo.
     repo = os.environ.get("GITHUB_REPOSITORY") or "theryanct/rsmod"
     out = subprocess.check_output(
@@ -87,19 +120,25 @@ def main():
          "--jq", ".actions_caches[]"], text=True)
     entries = [json.loads(line) for line in out.splitlines() if line.strip()]
     delete, keep = plan(entries, datetime.now(timezone.utc))
-    apply, failed = "--apply" in sys.argv, 0
+    apply, failed = "--apply" in sys.argv, []
     for e in delete:
         print(f"{'delete' if apply else 'would delete'} {e['size_in_bytes'] // 1_000_000:>5} MB  {e['key'][:90]}")
         if apply and subprocess.run(
                 ["gh", "api", "-X", "DELETE", f"repos/{repo}/actions/caches/{e['id']}"],
                 stdout=subprocess.DEVNULL).returncode != 0:
-            failed += 1
+            failed.append(e)
     mb = lambda xs: sum(x["size_in_bytes"] for x in xs) // 1_000_000
+    # Dry run: the size the repo WOULD hold after an apply (the deletes are planned, not failed).
+    gb, over = size_after(keep, failed)
     print(f"CACHE-PRUNE entries={len(entries)} delete={len(delete)} delete_mb={mb(delete)} "
-          f"keep={len(keep)} keep_mb={mb(keep)} applied={int(apply)} failed={failed}")
+          f"keep={len(keep)} keep_mb={mb(keep)} applied={int(apply)} failed={len(failed)} "
+          f"kept_gb={gb:.2f} limit_gb={LIMIT_GB}")
     if not entries:
         sys.exit("CACHE-PRUNE: the cache list came back empty (token or API problem)")
-    sys.exit(1 if failed else 0)
+    if over:
+        print(f"CACHE-PRUNE FAIL {gb:.2f} GB after the prune is over the {LIMIT_GB} GB limit: "
+              "find what grew (gh api repos/<repo>/actions/caches) before GitHub evicts at 10 GB")
+    sys.exit(1 if failed or over else 0)
 
 
 if __name__ == "__main__":
