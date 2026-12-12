@@ -179,12 +179,13 @@ def rail_inputs(base, sha, run, ship_text):
     features_added = rr.table_growth(base_features, head_features)
     exempt_added = rr.exemption_growth(sh("git", "show", f"{base}:{rr.RATCHET}", check=False),
                                        sh("git", "show", f"{sha}:{rr.RATCHET}", check=False))
-    gates, unhandled, head_texts = set(), [], {}
+    gates, unhandled, head_texts, head_gates = set(), [], {}, set()
     for rev in (base, sha):
         b = Blobs(rev)
         try:
             g, u = rr.gate_set(b.tree, b.read)
             if rev == sha:  # head files that could still call a deleted gate
+                head_gates = set(g)
                 head_texts = {p: b.read(p) or "" for p in sorted(g) if p.startswith(".github/") or p.endswith(rr.CODE_EXT)}
                 head_texts.update({p: b.read(p) or "" for p in b.tree if p.startswith(".github/")})
         finally:
@@ -208,7 +209,8 @@ def rail_inputs(base, sha, run, ship_text):
             renames[toks[i + 1]] = toks[i + 2]
     dels = {"deleted": deleted, "renames": renames, "base_gmap": base_gmap, "deletes": rr.ship_deletes(ship_text),
             "invoked": {p: rr.still_invoked(p, head_texts) for p in deleted},
-            "invoked_path": {p: rr.still_invoked(p, head_texts, by_name=False) for p in renames}}
+            "invoked_path": {p: rr.still_invoked(p, head_texts, by_name=False) for p in renames},
+            "head_gates": head_gates}
     return dict(ship=ship, added=added, features_added=features_added, exempt_added=exempt_added, gates=gates, unhandled=unhandled,
                 gmap=gmap, fixtures=fixtures, found=found, messages=messages, kept=kept, dels=dels)
 

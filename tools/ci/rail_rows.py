@@ -13,7 +13,8 @@ pins every must-fail and must-pass case in Batch boot. All three rows are enforc
                  `python -m tools...` or `working-directory: tools...` in .github is unhandled -> fail.
                  Deleting a gate script (manager 12-12) needs `ci-rail: delete <path>: <reason>`, no
                  head gate file still naming it, and its own fixture + [gates]/[fixtures] entries gone
-                 in the same diff. A rename is a touch: the new path needs its mapping and fixture.
+                 in the same diff. A rename that stays in the head's gate set is a touch (the new path
+                 needs its mapping and fixture); a rename out of it is a deletion.
                  Lists with their own checker (baseline_ratchet DELEGATE) are not ratchet-guarded here.
   diff-requires  commits citing a ledger id (ESC-n) in merge-base..sha must include a file under an
                  integration source set or a tool fixture, unless the SHIP file says `no-test: <reason>`.
@@ -275,7 +276,10 @@ def _delete_rule(p, d, gmap, fixtures):
     return out
 
 
-NO_DELETIONS = {"deleted": set(), "renames": {}, "base_gmap": {}, "deletes": {}, "invoked": {}, "invoked_path": {}}
+# head_gates: gate_set(head) alone. None (not given) treats every rename as staying a gate (a touch);
+# verify.py always passes it.
+NO_DELETIONS = {"deleted": set(), "renames": {}, "base_gmap": {}, "deletes": {}, "invoked": {}, "invoked_path": {},
+                "head_gates": None}
 
 
 def ci_rail(changed, ship, gates, gmap, fixtures, found, unhandled=(), dels=None):
@@ -295,7 +299,13 @@ def ci_rail(changed, ship, gates, gmap, fixtures, found, unhandled=(), dels=None
         problems.append("the SHIP file must say `ci-rail: <reason>`")
     gone_gates = {p for p in d["deleted"] if p in gates and is_code(p)}
     for p in hit:
-        if p in d["renames"] and (p in gates and is_code(p) or p in base_fixture_paths):
+        moved_out = (p in d["renames"] and p in gates and is_code(p)
+                     and d["head_gates"] is not None and d["renames"][p] not in d["head_gates"])
+        if moved_out:
+            # Manager 12-12: a rename whose new path is no gate at the head (tools/attic/...) retires
+            # the gate, so it is a deletion: `delete` line, nothing calling it, fixture removed.
+            problems += _delete_rule(p, d, gmap, fixtures)
+        elif p in d["renames"] and (p in gates and is_code(p) or p in base_fixture_paths):
             # A rename is a touch: the new path carries the gate (or fixture) and its mapping.
             new = d["renames"][p]
             if p in gates and is_code(p):

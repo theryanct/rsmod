@@ -66,6 +66,18 @@ def delete(**over):
 REN = {"deleted": {"tools/ci/g.py"}, "renames": {"tools/ci/g.py": "tools/ci/g2.py"}, "base_gmap": GMAP,
        "deletes": {}, "invoked": {}}
 REN_GATES = GATES | {"tools/ci/g2.py"}
+# tools/ci/g.py moved to tools/attic/g.py (not a gate at the head), retired with its fixture.
+OUT = {"deleted": {"tools/ci/g.py", "tools/ci/g_test.py"}, "renames": {"tools/ci/g.py": "tools/attic/g.py"},
+       "base_gmap": GMAP, "deletes": rr.ship_deletes(DEL_SHIP_TEXT), "invoked": {}, "invoked_path": {},
+       "head_gates": GATES - {"tools/ci/g.py"}}
+
+
+def out_rail(**over):
+    dels = dict(OUT, **{k: v for k, v in over.items() if k in OUT})
+    return rail(over.get("changed", ["tools/ci/g.py", "tools/attic/g.py", "tools/ci/g_test.py"]), ship=DEL_SHIP,
+                gmap=over.get("gmap", {}), fixtures={}, found={}, dels=dels)
+
+
 RATCHET_BASE = ('EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}\n'
                 'DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py"}\n')
 
@@ -206,6 +218,19 @@ CASES = [
     ("exempt: unparsable head counts as growth", rr.exemption_growth(RATCHET_BASE, "EXEMPT = {"), 1),
     ("fail: DELEGATE grew, no SHIP line", rr.ratchet_guard({}, NONE, 0, 1)[0], False),
     ("pass: DELEGATE grew, SHIP names ratchet-guard", rr.ratchet_guard({}, SHIP_RG, 0, 1)[0], True),
+    # rename out of the gate set = deletion (manager 12-12); rename within it = touch
+    ("pass: gate moved out of the gate set, retired the deletion way", out_rail(), True),
+    ("fail: gate moved out without a `delete` SHIP line", out_rail(deletes={}), False),
+    ("fail: gate moved out but its fixture kept",
+     out_rail(deleted={"tools/ci/g.py"}, changed=["tools/ci/g.py", "tools/attic/g.py"]), False),
+    ("fail: gate moved out but still in [gates]", out_rail(gmap=GMAP), False),
+    ("fail: gate moved out but still invoked", out_rail(invoked={"tools/ci/g.py": [".github/workflows/ci.yml"]}), False),
+    ("pass: rename within the gate set is a touch (mapped + fixture in diff)",
+     rail(["tools/ci/g.py", "tools/ci/g2.py", "tools/ci/g_test.py"], gates=REN_GATES,
+          gmap={"tools/ci/g2.py": ["tools/ci/g_test.py"]}, dels=dict(REN, head_gates=REN_GATES - {"tools/ci/g.py"})), True),
+    ("fail: rename within the gate set without its mapping is still a touch failure",
+     rail(["tools/ci/g.py", "tools/ci/g2.py", "tools/ci/g_test.py"], gates=REN_GATES,
+          dels=dict(REN, head_gates=REN_GATES - {"tools/ci/g.py"})), False),
     # delegated lists have their own checker
     ("guard: strict_gate_baseline is delegated (strict_gate.py --check-diff)",
      rr.is_guarded("tools/ci/strict_gate_baseline.tsv"), False),
