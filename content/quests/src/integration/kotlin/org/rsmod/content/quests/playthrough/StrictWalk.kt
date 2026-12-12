@@ -121,7 +121,6 @@ internal class StrictWalker(
         private set
 
     private val loaded = HashSet<Int>()
-    private val loadedAt = ArrayList<IntArray>()
     private val realSteps = StepValidator(real)
     private val scopeSteps = StepValidator(deps.collision)
     private val blockedDoors = HashSet<Int>()
@@ -140,14 +139,6 @@ internal class StrictWalker(
         }
     }
 
-    /** Loads every zone this walker loaded again (DIAG: a relog may have dropped the copied zones). */
-    fun reloadAll() {
-        val zones = ArrayList(loadedAt)
-        loaded.clear()
-        loadedAt.clear()
-        for (z in zones) loadZone(z[0], z[1], z[2])
-    }
-
     /** Whether [coords]' zone already holds its real collision and locs (copied by [loadZone]). */
     fun isLoaded(coords: CoordGrid): Boolean =
         ZoneKey.fromAbsolute(coords.x, coords.z, coords.level).packed in loaded
@@ -157,7 +148,6 @@ internal class StrictWalker(
         if (x < 0 || z < 0) return
         val key = ZoneKey.fromAbsolute(x, z, level)
         if (!loaded.add(key.packed)) return
-        loadedAt += intArrayOf(x, z, level)
         if (!real.isZoneAllocated(x, z, level)) return
         val baseX = x and 7.inv()
         val baseZ = z and 7.inv()

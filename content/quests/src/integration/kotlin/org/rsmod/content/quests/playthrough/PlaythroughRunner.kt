@@ -176,7 +176,7 @@ private val REGEN_VARPS = setOf("sa_energy")
  * Clocks the login/tick scripts advance (the strict runner loads them): a relog's tick may see them
  * rise. Before 2026-12-10 they failed 108 of 117 strict runs at their first relog (trust pyramid #4).
  */
-private val CLOCK_VARPS = setOf("map_clock", "playtime", "date_vars")
+private val CLOCK_VARPS = setOf("map_clock", "playtime", "date_vars", "date_minutes")
 
 /** Strict runs: login recounts quest points from quest states (a test's injected qp is replaced). */
 private val DERIVED_VARPS = setOf("qp", "qp_total")
@@ -822,11 +822,6 @@ class PlaythroughRunner(
             with(scope) { player.teleport(at) }
             tick()
         }
-        // DIAG (NatureSpirit 21 -> 8, run 48934730841): is the strict start's loaded area gone after a relog?
-        walker?.let { w ->
-            log(label, "DIAG reloading every zone the strict walker had loaded")
-            w.reloadAll()
-        }
         log(label, "$relogs relog(s); login catch-up absorbed")
     }
 
@@ -882,9 +877,8 @@ class PlaythroughRunner(
                     }
                 // Clocks and regenerating varps: the ones relog() already lets rise. A +1 can clear
                 // low bits (7 -> 8), so they may rise, never fall.
-                // Wall-clock varps: a login at a day or minute rollover rewrites them (date_vars 61332 -> 46
-                // in FairytaleII, run 48933861751), so they are no setup state at all.
-                name == "date_vars" || name == "date_minutes" -> Unit
+                // date_vars wraps every minute (61332 -> 46 in FairytaleII, run 48933861751): no setup state.
+                name == "date_vars" -> Unit
                 name in CLOCK_VARPS || name in REGEN_VARPS ->
                     if (now.toUInt() < value.toUInt()) out += "varp $name $value -> $now"
                 // Any other varp is a set of flags: the catch-up may set bits, never clear one (a
