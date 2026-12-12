@@ -488,6 +488,7 @@ class PlaythroughRunner(
             currentStep = step
             val before = state()
             val beforeTile = player.coords
+            slotsBeforeStep = deps.npcList.mapTo(HashSet()) { it }
             runCatching { recordVisible() }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tvisible: $it") }
             traceTile = beforeTile
             traceState = before
@@ -612,6 +613,7 @@ class PlaythroughRunner(
         // Evidence only: a textshot error must never fail a playthrough that passes.
         runCatching { textshot(questField, before, after, kind, targets) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\t$it") }
         if (questField == quest.name) {
+            runCatching { recordSpawnedInStep(before) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tin-step: $it") }
             runCatching { stageVisibility(before, beforeTile) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tstage: $it") }
         }
     }
@@ -663,11 +665,42 @@ class PlaythroughRunner(
     private fun stageVisibility(value: Int, at: CoordGrid) {
         val steps = qhNpcSteps[qhKey(quest.name)]?.get(value) ?: return
         val seen = visibleDuring.remove(value).orEmpty()
-        for ((x, z, level, text) in steps) {
+        val spawnsHere = spawnsVisibleDuring.remove(value).orEmpty()
+        for ((x, z, level, text, targets) in steps) {
             if (level != at.level || abs(x - at.x) > STAGE_VIS_NEAR || abs(z - at.z) > STAGE_VIS_NEAR) continue
             stageJudged++
             val ok = seen.any { it.level == level && abs(it.x - x) <= STAGE_VIS_RADIUS && abs(it.z - z) <= STAGE_VIS_RADIUS }
-            if (!ok) println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t${text.take(120)}")
+            if (ok) continue
+            // A world spawn (npcs*.toml) the test world never staged still counts when its form at
+            // this value's vars is visible with an op (recorded in [recordVisible]); evidence names it.
+            val spawn =
+                spawnsHere
+                    .filter { (c, v) ->
+                        val d = maxOf(abs(c.x - x), abs(c.z - z))
+                        // Quest Helper names its npc: one of the spawn's forms must be it (a pie
+                        // merchant 7 tiles off must not stand in for Ruff's dog). Unnamed: on the point.
+                        // Exact / prefix name: within 8. QH's gameval names differ from our syms
+                        // (shadeshadow_level1 / shade_level1), so on the point (<= 2) a spawn also counts
+                        // when it has QH's action AND shares a name token with QH's npc; a guard or a
+                        // banker standing there doesn't (manager 12-10: that is a #3 false green).
+                        val named = v.names.any { n -> targets.any { t -> n == t || n.startsWith(t + "_") } }
+                        val action = qhAction(text)
+                        val kin = (action == null || action in v.ops) && v.ops.isNotEmpty() && sharesToken(v.names, targets)
+                        c.level == level && ((d <= STAGE_SPAWN_UNNAMED && kin) || (d <= STAGE_VIS_RADIUS && named))
+                    }
+                    .minByOrNull { (c, _) -> maxOf(abs(c.x - x), abs(c.z - z)) }
+            if (spawn != null) {
+                val (c, v) = spawn
+                val name = v.label
+                println("STAGE-SPAWN\t${quest.name}\t$value\t$x,$z,$level\t$name@${c.x},${c.z},${c.level}\tdist=${maxOf(abs(c.x - x), abs(c.z - z))}")
+            } else {
+                val near =
+                    worldSpawnTypes.filter { (_, c) -> c.level == level }
+                        .minByOrNull { (_, c) -> maxOf(abs(c.x - x), abs(c.z - z)) }
+                        ?.let { (t, c) -> "nearest=${t.internalName ?: t.id}(${t.id})@${c.x},${c.z},${c.level} d=${maxOf(abs(c.x - x), abs(c.z - z))}" }
+                        ?: "nearest=none"
+                println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t$near\t${text.take(120)}")
+            }
         }
     }
 
@@ -679,6 +712,29 @@ class PlaythroughRunner(
 
     private fun seenVisible(value: Int): MutableSet<CoordGrid> = visibleDuring.getOrPut(value) { HashSet() }
 
+    /** The npcs alive before the current step (identity), for [recordSpawnedInStep]. */
+    private var slotsBeforeStep: Set<Npc> = emptySet()
+
+    /**
+     * An npc the step itself spawned (a walk-up, a cutscene, a fight's spawn) is never sampled before
+     * a step; if the client shows it after the step it counts for the value the step left [value]
+     * (world 12-10: Regicide 13, Big Chompy 45, Tarn 0/2, Pirate's Treasure 3, Icthlarin 16, DttD 0).
+     */
+    private fun recordSpawnedInStep(value: Int) {
+        val set = seenVisible(value)
+        for (npc in deps.npcList) {
+            if (npc in slotsBeforeStep) continue
+            val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+            if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) set.add(npc.coords)
+        }
+    }
+
+    /** World spawns (toml) near the player whose form at each value's vars a client shows: tile -> "name(id)". */
+    private val spawnsVisibleDuring = HashMap<Int, MutableMap<CoordGrid, SpawnSeen>>()
+
+    /** A world spawn seen during a value: label, every form's name, the shown form's ops (lowercase). */
+    private data class SpawnSeen(val label: String, val names: Set<String>, val ops: Set<String>)
+
     /** Before each step: every npc near the player that the client shows now, for [stageVisibility]. */
     private fun recordVisible() {
         if (qhNpcSteps[qhKey(quest.name)] == null) return
@@ -688,6 +744,21 @@ class PlaythroughRunner(
             if (npc.coords.level == c.level && abs(npc.coords.x - c.x) <= STAGE_VIS_NEAR && abs(npc.coords.z - c.z) <= STAGE_VIS_NEAR) {
                 val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
                 if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) set.add(npc.coords)
+            }
+        }
+        val spawns = spawnsVisibleDuring.getOrPut(state()) { HashMap() }
+        for ((type, coords) in worldSpawnTypes) {
+            if (coords.level != c.level || abs(coords.x - c.x) > STAGE_VIS_NEAR || abs(coords.z - c.z) > STAGE_VIS_NEAR) continue
+            val shown = deps.npcInteractions.multiNpc(type, player.vars) ?: type
+            // Models are enough for a spawn Quest Helper names (a spell target has no click op, e.g.
+            // Enakhra's fountain); a stand-in by token also needs QH's action ([SpawnSeen.ops]).
+            if (shown.models.any { it !in PLACEHOLDER_MODELS }) {
+                val names =
+                    (listOf(type, shown, scope.npcTypes.types[type.multiNpcDefault]) + type.multiNpc.map { scope.npcTypes.types[it.toInt() and 0xFFFF] })
+                        .filterNotNull()
+                        .mapNotNull { it.internalName?.lowercase() }.toSet()
+                val ops = shown.op.filterNotNull().map { it.lowercase() }.toSet()
+                spawns.putIfAbsent(coords, SpawnSeen("${type.internalName ?: type.id}(${type.id})", names, ops))
             }
         }
     }
@@ -4151,11 +4222,36 @@ class PlaythroughRunner(
 
         const val STAGE_VIS_RADIUS = 8
         const val STAGE_VIS_NEAR = 32
+        /** A world spawn for a Quest Helper step that names no npc counts only this close to its point. */
+        const val STAGE_SPAWN_UNNAMED = 2
+
+        /** QH step text's verb as our op label (lowercase), or null (any op). */
+        fun qhAction(text: String): String? {
+            val t = text.trim().lowercase()
+            return when {
+                t.startsWith("talk") || t.startsWith("speak") -> "talk-to"
+                t.startsWith("kill") || t.startsWith("attack") || t.startsWith("fight") || t.startsWith("defeat") -> "attack"
+                t.startsWith("pickpocket") -> "pickpocket"
+                else -> null
+            }
+        }
+
+        private val GENERIC_TOKENS = setOf("level", "multi", "multinpc", "quest", "post", "dummy", "inactive", "active", "base", "npc", "vis")
+
+        private fun tokens(name: String): Set<String> =
+            name.lowercase().split('_').map { it.trimEnd { c -> c.isDigit() } }.filter { it.length >= 4 && it !in GENERIC_TOKENS }.toSet()
+
+        /** Some name token of [names] equals, contains or is contained in a token of [targets] (shade / shadeshadow). */
+        fun sharesToken(names: Set<String>, targets: Set<String>): Boolean {
+            val ours = names.flatMap(::tokens)
+            val theirs = targets.flatMap(::tokens)
+            return ours.any { o -> theirs.any { t -> o == t || o.contains(t) || t.contains(o) } }
+        }
 
         /** Quest Helper dir key for a quest name: lowercase letters/digits only ("A Ruff Situation" -> aruffsituation). */
         fun qhKey(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }
 
-        data class QhPoint(val x: Int, val z: Int, val level: Int, val text: String)
+        data class QhPoint(val x: Int, val z: Int, val level: Int, val text: String, val targets: Set<String> = emptySet())
 
         /** helper_dir -> value -> NpcStep points, from tools/quest-check/qh_steps.tsv. */
         val qhNpcSteps: Map<String, Map<Int, List<QhPoint>>> by lazy {
@@ -4170,7 +4266,8 @@ class PlaythroughRunner(
                     .filter { it.size >= 7 && it[3] == "NpcStep" && it[1].toIntOrNull() != null }
             rows.mapNotNull { r ->
                 val p = r[5].split(',').mapNotNull { it.trim().toIntOrNull() }
-                if (p.size < 3) null else Triple(r[0], r[1].toInt(), QhPoint(p[0], p[1], p[2], r[6]))
+                val targets = r[4].split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+                if (p.size < 3) null else Triple(r[0], r[1].toInt(), QhPoint(p[0], p[1], p[2], r[6], targets))
             }
                 .groupBy({ it.first }) { it.second to it.third }
                 .mapValues { (_, v) -> v.groupBy({ it.first }) { it.second }.mapValues { it.value.distinct() } }
