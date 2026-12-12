@@ -43,7 +43,10 @@ internal class InStepSightings {
             }
             val c = Credit(s.x, s.z, s.level, s.baseId, s.shownId)
             if (st.total >= MIN_TICKS && st.firstValue == stepStart) credit(st, stepStart, c)
-            if (st.atValue >= MIN_TICKS) credit(st, value, c)
+            // The start value only through the line above: a W, V, V streak began after V.
+            if (st.atValue >= MIN_TICKS && (value != stepStart || st.firstValue == stepStart)) {
+                credit(st, value, c)
+            }
         }
     }
 

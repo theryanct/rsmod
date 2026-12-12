@@ -972,7 +972,8 @@ class PlaythroughRunner(
     private fun tick(ticks: Int = 1) {
         repeat(ticks) {
             scope.advance()
-            sampleInStep()
+            // Evidence only: a sampling fault must never fail the playthrough itself.
+            runCatching { sampleInStep() }.onFailure { println("STAGE-INSTEP-ERROR\t${quest.name}\t$it") }
             for (m in scope.client.filterIsInstance<MessageGame>()) {
                 recentMessages.addLast(m.message)
                 if (recentMessages.size > RECENT_MESSAGES) recentMessages.removeFirst()

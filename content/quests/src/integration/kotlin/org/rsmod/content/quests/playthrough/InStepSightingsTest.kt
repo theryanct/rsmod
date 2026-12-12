@@ -137,6 +137,15 @@ class InStepSightingsTest {
     }
 
     @Test
+    fun `must-fail - W then back to V twice never credits V (streak began at W)`() {
+        val t = InStepSightings().apply { startStep(3) }
+        t.sample(4, listOf(s()))
+        t.sample(3, listOf(s()))
+        t.sample(3, listOf(s()))
+        assertFalse(credited(t, 3))
+    }
+
+    @Test
     fun `take removes the value's credits`() {
         val t = InStepSightings().apply { startStep(3) }
         t.sample(3, listOf(s()))
