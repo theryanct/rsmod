@@ -161,6 +161,14 @@ SPOT_NAMES = {
 # (poh_chapelwindow_hotspot_<style door name>, cache poh_dummy_chapel hotspot 3).
 EXTRA_SPOT_NAMES = {"chapel": {"poh_chapelwindow_hotspot": 3}}
 
+# Hotspot locs whose "<prefix><n>" number names the wrong poh_room hotspot: loc name -> group. The
+# throne room's poh_throne_room_3_<style> locs are "Floor space" (dump.loc name; Wiki "Floor space":
+# ids 15427-15432, throne room options Floor decoration / Steel cage / Trapdoor / Lesser and Greater
+# magic cage = the cache's throneroom_cage_hotspot, poh_dummy_throneroom hotspot 1), not the wall
+# crest group 2 (poh_throne_room_3_q, "Decoration space"): grouped with the crests, a built crest
+# also covered the centre floor tiles.
+NAME_GROUPS = {"throne": {f"poh_throne_room_3_{door}": 1 for door in ["rimmington", *scan["styles"]]}}
+
 # Groups added to a room that already had saved furniture bits (not RESERVED): their bits go after
 # the room's other groups, so existing saves keep reading their furniture.
 LATE = {("chapel", 3)}
@@ -287,8 +295,8 @@ FAMILIES = {
     # Chapel window (suffix = the house style's door name). Wiki "Shuttered window" (ids 13217,
     # 13226, ..: poh_<style>_window_shutters), "Decorative window" (version 1 Saradomin:
     # poh_<style>_window_saradomin) and "Stained glass" (version 1 Saradomin:
-    # poh_<style>_window_saradomin2). The Wiki has the window follow the chapel's icon; like the
-    # altars (altar_hotspot below) it shows the Saradomin version (unsourced: no god choice yet).
+    # poh_<style>_window_saradomin2). The Wiki has the window follow the chapel's icon: the server
+    # swaps in the icon's god version (Construction ChapelWindows).
     "chapel_window_hotspot": lambda t, s: (f"poh_{s.strip('_')}_window_{['shutters', 'saradomin', 'saradomin2'][t - 1]}"
                                            if s and t <= 3 else None),
     # Round 3 (Ryan's P1 2026-12-07): the last groups with no options.
@@ -312,6 +320,11 @@ FAMILIES = {
         8: "poh_greenman_wall_decoration"}.get(t),
     "fancy_wall_crest_hotspot": lambda t, s: {
         1: "poh_round_shield_saradomin", 2: "poh_square_shield_saradomin", 3: "poh_kite_shield_saradomin"}.get(t),
+    # Throne room floor space (suffix = the house style's door name): Wiki "Floor decoration" ids
+    # 13684-13689 = poh_floordecor_<style>, a 1x1 loc on each of the space's four tiles (as every
+    # multi-tile group here). Steel cage, Trapdoor and the 2x2 magic cages have no rule yet (which
+    # tile a 2x2 goes on, and the trapdoor's loc, aren't sourced).
+    "throneroom_cage_hotspot": lambda t, s: f"poh_floordecor_{s.strip('_')}" if t == 1 and s else None,
     "throneroom_chairs_hotspot": lambda t, s: f"poh_throneroom_bench_{t}" if t <= 3 else None,
     "trapdoor_hotspot": lambda t, s: {1: "poh_trapdoor_oak_7", 2: "poh_trapdoor_teak_7", 3: "poh_trapdoor_mag_7"}.get(t),
     "treasure_hotspot": lambda t, s: {1: "poh_treasure_woodencrate", 2: "poh_treasure_oak_chest",
@@ -597,6 +610,8 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
                         if m})
         spots = sorted(set(spots) | {(nm, group, nm[len(start):]) for nm, *_ in placed_all
                                      for start, group in EXTRA_SPOT_NAMES.get(room, {}).items() if nm.startswith(start)})
+        moved = NAME_GROUPS.get(room, {})
+        spots = sorted({(nm, moved.get(nm, group), suffix) for nm, group, suffix in spots})
     for nm, group, suffix in spots:
         lines.append(["spot", room, nm, group, suffix])
     suffixes = {}

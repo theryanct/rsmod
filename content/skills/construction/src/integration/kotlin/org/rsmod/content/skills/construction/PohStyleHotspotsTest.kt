@@ -77,54 +77,27 @@ class PohStyleHotspotsTest {
     }
 
     /**
-     * In a Basic stone house (the lumbridge templates, plane 1): Build on the chapel's own window
-     * space builds that style's shuttered window, and the garden's Big Tree space builds a tree
-     * (Wiki "Shuttered window": level 49, 8 planks and 8 nails; "Big Tree space": Tree, level 5, a
-     * bagged tree, 31 Construction and 31 Farming xp).
+     * In a Basic stone house (the lumbridge templates, plane 1) whose chapel has a Zamorak symbol:
+     * Build on the chapel's own window space builds that style's decorative window in Zamorak's
+     * version (Wiki "Chapel": the icon picks the god, its windows show it; "Decorative window":
+     * level 69, 8 molten glass), and the garden's Big Tree space builds a tree ("Big Tree space":
+     * Tree, level 5, a bagged tree, 31 Construction and 31 Farming xp).
      */
     @Test
-    fun GameTestState.`a basic stone house builds its own chapel window and a garden tree`() {
-        val mapLocs = realMapLocs()
-        val real = realCollision()
-        runInjectedGameTest(Deps::class, SpellModule, Construction::class) { deps ->
-            val style = PohHouse.STYLES.single { it.door == "lumbridge" }
-            for (x in TEMPLATE_X) {
-                for (z in TEMPLATE_Z) {
-                    for (plane in setOf(0, style.plane)) {
-                        loadZone(deps, mapLocs, real, ZoneKey(x + style.dx, z, plane))
-                    }
-                }
-            }
-            for (stat in listOf(stats.construction, stats.farming)) {
-                player.setBaseLevel(stat, 99)
-                player.setCurrentLevel(stat, 99)
-            }
-            PohHouse.setStyle(player, style)
-            // Garden (4,4) and parlour (5,4) as a new house has them, a chapel north of the garden.
-            fun varp(name: String) = cacheTypes.varps.values.first { it.internalName == name }
-            val layout1 = slot(4, 4, GARDEN) or (slot(5, 4, PARLOUR) shl SLOT_BITS)
-            VarPlayerIntMapSetter.set(player, varp("poh_layout_1"), layout1)
-            VarPlayerIntMapSetter.set(player, varp("poh_layout_2"), slot(4, 5, CHAPEL))
-            val contents =
-                cacheTypes.components.values.first {
-                    it.internalName == "poh_furniture_creation:contents"
-                }
-            enterBuildMode()
-
-            val sw = deps.regions[player.coords]?.southWest ?: error("not in a house: ${player.coords}")
-            fun roomSw(x: Int, z: Int) = sw.translate(x * 8, z * 8, GROUND_PLANE - sw.level)
-
+    fun GameTestState.`a basic stone house builds its own zamorak chapel window and a garden tree`() =
+        inHouse(room = CHAPEL, furniture = ZAMORAK_SYMBOL) { deps, roomSw, contents ->
             // The chapel's window space: the lumbridge style's own hotspot loc.
             val windowTile = roomSw(4, 5).translate(WINDOW.first, WINDOW.second)
             val window = find(windowTile, "poh_chapelwindow_hotspot_lumbridge")
-            give(listOf("hammer" to 1, "poh_saw" to 1, "woodplank" to 8, "nails_bronze" to 8))
+            give(listOf("hammer" to 1, "poh_saw" to 1, "molten_glass" to 8))
             stand(windowTile)
             player.opLoc5(window)
             advance(ticks = 2)
-            resumeFurniture(deps, contents, slot = 1)
+            // Menu: Shuttered window, Decorative window, Stained glass.
+            resumeFurniture(deps, contents, slot = 2)
             advance(ticks = 4)
-            assertTrue(findOrNull(windowTile, "poh_lumbridge_window_shutters") != null) {
-                "no lumbridge shuttered window at $windowTile ${messages()}"
+            assertTrue(findOrNull(windowTile, "poh_lumbridge_window_zamorak") != null) {
+                "no lumbridge zamorak decorative window at $windowTile ${messages()}"
             }
 
             // The garden's Big Tree space (the same loc in every style).
@@ -141,6 +114,71 @@ class PohStyleHotspotsTest {
                 "no tree at $treeTile ${messages()}"
             }
             assertTrue(player.statMap.getFineXP(stats.farming) > farming) { "no Farming xp for the tree" }
+        }
+
+    /**
+     * The throne room's poh_throne_room_3_<style> locs are its Floor space (Wiki "Floor space": ids
+     * 15427-15432; the cache's throneroom_cage_hotspot), not the wall crest group: an oak
+     * decoration built on the Decoration space (poh_throne_room_3_q) leaves the floor unbuilt.
+     */
+    @Test
+    fun GameTestState.`a throne room crest leaves the floor space unbuilt`() =
+        inHouse(room = THRONE) { deps, roomSw, contents ->
+            val crestTile = roomSw(4, 5).translate(CREST.first, CREST.second)
+            val crest = find(crestTile, "poh_throne_room_3_q")
+            give(listOf("hammer" to 1, "poh_saw" to 1, "plank_oak" to 2))
+            stand(crestTile)
+            player.opLoc5(crest)
+            advance(ticks = 2)
+            resumeFurniture(deps, contents, slot = 1)
+            advance(ticks = 4)
+            assertTrue(findOrNull(crestTile, "poh_decor_oak_saradomin") != null) {
+                "no oak decoration at $crestTile ${messages()}"
+            }
+            for ((x, z) in FLOOR) {
+                val tile = roomSw(4, 5).translate(x, z)
+                assertTrue(findOrNull(tile, "poh_decor_oak_saradomin") == null) { "a crest on the floor at $tile" }
+                assertTrue(findOrNull(tile, "poh_throne_room_3_lumbridge") != null) { "floor space gone at $tile" }
+            }
+        }
+
+    /**
+     * A Basic stone house in building mode: garden (4,4) and parlour (5,4) as a new house has them,
+     * [room] north of the garden (slot 2) with furniture varp [furniture].
+     */
+    private fun GameTestState.inHouse(
+        room: Int,
+        furniture: Int = 0,
+        body: GameTestScope.(Deps, (Int, Int) -> CoordGrid, ComponentType) -> Unit,
+    ) {
+        val mapLocs = realMapLocs()
+        val real = realCollision()
+        runInjectedGameTest(Deps::class, SpellModule, Construction::class) { deps ->
+            val style = PohHouse.STYLES.single { it.door == "lumbridge" }
+            for (x in TEMPLATE_X) {
+                for (z in TEMPLATE_Z) {
+                    for (plane in setOf(0, style.plane)) {
+                        loadZone(deps, mapLocs, real, ZoneKey(x + style.dx, z, plane))
+                    }
+                }
+            }
+            for (stat in listOf(stats.construction, stats.farming)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            PohHouse.setStyle(player, style)
+            fun varp(name: String) = cacheTypes.varps.values.first { it.internalName == name }
+            val layout1 = slot(4, 4, GARDEN) or (slot(5, 4, PARLOUR) shl SLOT_BITS)
+            VarPlayerIntMapSetter.set(player, varp("poh_layout_1"), layout1)
+            VarPlayerIntMapSetter.set(player, varp("poh_layout_2"), slot(4, 5, room))
+            VarPlayerIntMapSetter.set(player, varp("poh_room_furniture_3"), furniture)
+            val contents =
+                cacheTypes.components.values.first {
+                    it.internalName == "poh_furniture_creation:contents"
+                }
+            enterBuildMode()
+            val sw = deps.regions[player.coords]?.southWest ?: error("not in a house: ${player.coords}")
+            this.body(deps, { x, z -> sw.translate(x * 8, z * 8, GROUND_PLANE - sw.level) }, contents)
         }
     }
 
@@ -265,12 +303,21 @@ class PohStyleHotspotsTest {
         const val GARDEN = 1
         const val PARLOUR = 2
         const val CHAPEL = 6
+        const val THRONE = 17
+        /**
+         * The chapel's furniture varp with a Zamorak symbol built: the icon group (0) is the first
+         * in its layout, tier 2 = the cache's second icon_hotspot option.
+         */
+        const val ZAMORAK_SYMBOL = 2
         const val SLOT_BITS = 15
         /** The house's ground floor plane. */
         const val GROUND_PLANE = 1
         /** Room-local tiles at rotation 0 (tools/construction/poh_template_scan.json). */
         val WINDOW = 0 to 2
         val BIG_TREE = 1 to 5
+        /** Throne room: a Decoration space tile and the four Floor space tiles. */
+        val CREST = 3 to 7
+        val FLOOR = listOf(3 to 3, 3 to 4, 4 to 3, 4 to 4)
         val OCCUPANCY = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
     }
 }

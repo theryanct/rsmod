@@ -33,6 +33,7 @@ internal object ConstructionLocs : LocReferences() {
     val byName: Map<String, LocType> =
         (ConstructionData.spots.map { it.hotspot } +
                 ConstructionData.options.flatMap { it.locs.values } +
+                ChapelWindows.variants(ConstructionData.options.flatMap { it.locs.values }) +
                 listOf("round", "square", "kite").flatMap { shape ->
                     CrestShields.CRESTS.map { "poh_${shape}_shield_$it" }
                 })
@@ -251,6 +252,42 @@ internal object PohPassageLocs : LocReferences() {
     val benches = (1..3).map { find("poh_throneroom_bench_$it") }
     val dungeon_entrance = find("poh_crude_garden_centrepiece5")
     val prize_chests = listOf("oak", "teak", "mag").map { find("poh_prize_chest_${it}_closed") }
+}
+
+/**
+ * Wiki "Chapel": "The chapel aligns to either Guthix, Saradomin, Zamorak, or Bob depending on the
+ * icon chosen. The default alignment is to Saradomin if no icon is built", and the windows show
+ * that god (Wiki "Decorative window": "it will take the shape of the god the chapel is dedicated
+ * to"; "Stained glass": "The window's glass changes according to the Icon you have"). Their
+ * versions Saradomin, Guthix, Zamorak, Bob and Gnome child are the cache's
+ * poh_<style>_window_<god> (decorative) and poh_<style>_window_<god>2 (stained glass), Wiki ids
+ * e.g. 13222 / 13220 / 13224 / 13218 / 40879 (tropical wood). poh_rooms.tsv names the Saradomin
+ * version; the chapel's icon picks the god.
+ */
+internal object ChapelWindows {
+    /** The chapel's icon space and window space (cache poh_dummy_chapel hotspots 0 and 3). */
+    const val ICON_GROUP = 0
+    const val WINDOW_GROUP = 3
+
+    /**
+     * By icon tier (the cache icon_hotspot options: Saradomin, Zamorak and Guthix symbols, then
+     * their icons, Bob icon, Gnome Child icon).
+     */
+    private val GODS =
+        listOf("saradomin", "zamorak", "guthix", "saradomin", "zamorak", "guthix", "bob", "gnomechild")
+    private val SARADOMIN = Regex("^(poh_[a-z]+_window)_saradomin(2?)$")
+
+    /** The god of a chapel with icon [iconTier] built (0: none, Saradomin). */
+    fun god(iconTier: Int): String = GODS.getOrElse(iconTier - 1) { "saradomin" }
+
+    /** [built] (a Saradomin window loc, or anything else unchanged) for the chapel's icon. */
+    fun forIcon(built: String, iconTier: Int): String =
+        SARADOMIN.matchEntire(built)?.let { "${it.groupValues[1]}_${god(iconTier)}${it.groupValues[2]}" }
+            ?: built
+
+    /** Every god's version of the Saradomin window locs in [names]. */
+    fun variants(names: Collection<String>): List<String> =
+        names.filter { SARADOMIN.matches(it) }.flatMap { name -> (1..GODS.size).map { forIcon(name, it) } }.distinct()
 }
 
 /** Wiki "Heraldic crest": the sixteen crests, in Sir Renitee's (and the varp's) order. */

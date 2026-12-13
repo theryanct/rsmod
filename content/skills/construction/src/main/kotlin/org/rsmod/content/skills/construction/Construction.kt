@@ -179,7 +179,8 @@ constructor(
         for (hotspot in ConstructionData.spots.map { it.hotspot }.distinct()) {
             onLocOp(loc(hotspot), "build") { buildFurniture(it) }
         }
-        for (name in ConstructionData.options.flatMap { it.locs.values }.distinct()) {
+        val builtNames = ConstructionData.options.flatMap { it.locs.values }
+        for (name in (builtNames + ChapelWindows.variants(builtNames)).distinct()) {
             onLocOp(loc(name), "remove") { removeFurniture(it) }
         }
         // Wiki "Superior garden": each pool is an upgrade of the one before ("Upgrade" on the
@@ -1115,6 +1116,10 @@ constructor(
                 return PohFurnitureLocs.byName.getValue(name)
             }
         }
+        // Chapel windows show the god of the chapel's icon (ChapelWindows).
+        if (room == "chapel" && group == ChapelWindows.WINDOW_GROUP) {
+            return loc(ChapelWindows.forIcon(built, tier(player, slot, room, ChapelWindows.ICON_GROUP)))
+        }
         // Crest shields show the family crest Sir Renitee keeps (Saradomin until one is set).
         CrestShields.withCrest(built, player.vars[ConstructionVarps.family_crest])?.let { name ->
             ConstructionLocs.byName[name]?.let {
@@ -1394,6 +1399,11 @@ constructor(
                 furniture?.let { builtLoc(player, slot, room, group, it.tier, tile.suffix) }
                     ?: tile.hotspot
             if (current.id != locTypes[built].id) locRepo.change(current, built, PERMANENT)
+        }
+        // Wiki "Chapel": a changed icon updates the chapel's furniture theme (its windows).
+        if (room == "chapel" && group == ChapelWindows.ICON_GROUP) {
+            val window = tier(player, slot, room, ChapelWindows.WINDOW_GROUP)
+            placeGroup(house, slot, ChapelWindows.WINDOW_GROUP, option(room, ChapelWindows.WINDOW_GROUP, window))
         }
     }
 

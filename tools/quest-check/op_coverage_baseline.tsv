@@ -257,7 +257,6 @@ loc	13668	op1	Sit-on	7257	Throne
 loc	13673	op1	Pull	7257	Lever
 loc	13673	op2	Challenge-mode	7257	Lever
 loc	13677	op4	Remove-room	7257	Mahogany trapdoor
-loc	13685	op5	Remove	7257	Floor decoration
 loc	13831	op2	Evade-event	8526	Path
 loc	13832	op1	Continue-trek	8526	Path
 loc	13832	op2	Look-at	8526	Path
