@@ -19,6 +19,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * loaded too: the transport row wins and the player lands on the real tile and
  * level. The guess would not: up from Brimhaven Dungeon's level 0 it lands on the surface, the
  * bamboo ladder's guess stops on level 1, and Hosidius's ladder comes up 128 tiles from the hole.
+ * Further tests climb bridge-level locs (placed on level 0 here, as GameMapDecoder stands them)
+ * and the hand-kept climb rows, and check those rows' landings on the real map.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ServedClimbsTest {

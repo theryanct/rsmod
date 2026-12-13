@@ -1,5 +1,6 @@
 # Hand-kept loc transports (same columns as loc_transports.tsv, which is generated and must not be
-# edited). Rows here are routes the Shortest Path plugin does not record. Source per block.
+# edited). Rows here are routes the generated file lacks: ones the Shortest Path plugin does not record, or (the
+# climbs block) plugin rows the generated copy misses. Source per block.
 # loc_id	option	ox	oz	olevel	dx	dz	dlevel	skills	duration	target
 #
 # Waterbirth Island + Waterbirth Island Dungeon: tiles/destinations from GregHib/void
