@@ -498,9 +498,12 @@ constructor(
 
     private suspend fun ProtectedAccess.searchCupboard() {
         if (state == INTERROGATED && !carries(GtObjs.journal)) {
-            runQuestSection(null, dialogue, "Searching Glough's cupboard")
-            invAddOrDrop(objRepo, GtObjs.journal)
-            setState(JOURNAL)
+            commitOnClose({
+                invAddOrDrop(objRepo, GtObjs.journal)
+                setState(JOURNAL)
+            }) {
+                runQuestSection(null, dialogue, "Searching Glough's cupboard")
+            }
             return
         }
         mes("You search the cupboard but find nothing of interest.")
@@ -515,10 +518,14 @@ constructor(
             mes("The chest is empty.")
             return
         }
-        invDel(inv, GtObjs.key)
-        runQuestSection(null, dialogue, "Searching Glough's chest")
-        invAddOrDrop(objRepo, GtObjs.plans)
-        if (state == CHEST) setState(PLANS)
+        // The key goes and the plans come as one, even if the chat is closed (closed mid-chat).
+        commitOnClose({
+            invDel(inv, GtObjs.key)
+            invAddOrDrop(objRepo, GtObjs.plans)
+            if (state == CHEST) setState(PLANS)
+        }) {
+            runQuestSection(null, dialogue, "Searching Glough's chest")
+        }
     }
 
     /* Charlie and Anita */
