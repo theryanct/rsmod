@@ -244,8 +244,11 @@ constructor(
                     rules.options.mapValues { (_, actions) ->
                         suspend {
                             for (a in actions) {
-                                act(bound, npc, a)
-                                if (a.startsWith("take") || a.startsWith("hand_in")) consumed = true
+                                // A hand_in consumes before its own chat, so a close inside it counts.
+                                val before = consumed
+                                if (a.startsWith("hand_in")) consumed = true
+                                val took = act(bound, npc, a)
+                                consumed = before || (took && (a.startsWith("take") || a.startsWith("hand_in")))
                             }
                         }
                     },
@@ -304,7 +307,8 @@ constructor(
             try {
                 if (!act(bound, npc, a, hooks)) return false
             } catch (e: kotlin.coroutines.cancellation.CancellationException) {
-                if (took) {
+                // A hand_in consumes before its own chat, so a close inside it counts too.
+                if (took || a.startsWith("hand_in")) {
                     for (rest in actions.drop(i + 1)) {
                         if (rest.startsWith("section") || rest.startsWith("hand_in")) continue
                         if (!act(bound, npc, rest, hooks)) break
