@@ -4,16 +4,21 @@ import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.content.other.special.attacks.boost.MoreStatBoostSpecialAttacks
 import org.rsmod.content.other.special.attacks.boost.StatBoostSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.BloodMoonMeleeSpecialAttacks
+import org.rsmod.content.other.special.attacks.melee.BloodSacrificeSpecialAttack
 import org.rsmod.content.other.special.attacks.melee.DarklightSpecialAttack
 import org.rsmod.content.other.special.attacks.melee.DragonLongswordSpecialAttack
 import org.rsmod.content.other.special.attacks.melee.GraniteMaulSpecialAttack
+import org.rsmod.content.other.special.attacks.melee.HastaBlessedSwordSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.MoreMeleeSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.StandardMeleeSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.SweepingMeleeSpecialAttacks
 import org.rsmod.content.other.special.attacks.ranged.StandardRangedSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.GodswordSpecialAttacks
+import org.rsmod.content.other.special.attacks.melee.VirulenceSpecialAttack
+import org.rsmod.content.other.special.attacks.melee.VirulenceWeapon
 import org.rsmod.content.other.special.attacks.melee.VoidwakerSpecialAttack
 import org.rsmod.content.other.special.attacks.ranged.DarkBowSpecialAttack
+import org.rsmod.api.weapons.WeaponMap
 import org.rsmod.plugin.module.PluginModule
 
 class SpecialAttackModule : PluginModule() {
@@ -32,5 +37,10 @@ class SpecialAttackModule : PluginModule() {
         addSetBinding<SpecialAttackMap>(GodswordSpecialAttacks::class.java)
         addSetBinding<SpecialAttackMap>(DorgeshuunSpecialAttacks::class.java)
         addSetBinding<SpecialAttackMap>(DarklightSpecialAttack::class.java)
+        addSetBinding<SpecialAttackMap>(HastaBlessedSwordSpecialAttacks::class.java)
+        addSetBinding<SpecialAttackMap>(VirulenceSpecialAttack::class.java)
+        addSetBinding<SpecialAttackMap>(BloodSacrificeSpecialAttack::class.java)
+        // Virulence's buff rides on the noxious halberd's normal attack.
+        addSetBinding<WeaponMap>(VirulenceWeapon::class.java)
     }
 }
