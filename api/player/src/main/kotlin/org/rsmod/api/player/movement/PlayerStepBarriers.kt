@@ -12,7 +12,9 @@ import org.rsmod.map.CoordGrid
  * are global; a barrier lets one player through and stops another (e.g. a guild tier gate that
  * needs a skill level).
  *
- * Nothing registered (the usual case) costs one empty-list check per step.
+ * Cost: one call per registered barrier per step, with no allocation (an indexed loop). The
+ * Farming Guild tier gates (FarmingGuildTiers) are always registered, so in production every step
+ * of every player makes that call; each barrier must stay a cheap int/coord comparison.
  *
  * No per-player step check existed to reuse (checked 2026-12-13): PlayerMovementProcessor only
  * refuses movement for freeze/bind (the whole route, not a step); `AreaBlocks` (api/player/area)
@@ -35,9 +37,9 @@ public class PlayerStepBarriers @Inject constructor() {
     }
 
     public fun blocks(player: Player, from: CoordGrid, to: CoordGrid): Boolean {
-        if (barriers.isEmpty()) return false
-        for (barrier in barriers) {
-            if (barrier.blocks(player, from, to)) return true
+        // Indexed: no iterator allocated on this per-step path.
+        for (i in barriers.indices) {
+            if (barriers[i].blocks(player, from, to)) return true
         }
         return false
     }

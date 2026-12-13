@@ -15,8 +15,9 @@ import org.rsmod.map.CoordGrid
  * The Farming Guild's tier gates ([FarmingGuildTiers], Wiki "Farming Guild"): below 65 Farming
  * the west wing's gate (t2) stops the player, below 85 the north wing's (t3). At the level, or
  * boosted to it, they walk through; once inside, a lower level still walks out. A logout in the
- * advanced tier saves the player in the central area. The test world has the real map's locs
- * and collision, so every walk follows a line checked clear against the cache (square 4922):
+ * advanced tier saves the player in the central area. The test world copies the real map's
+ * collision flags only (GameTestScope's TestModule adds no locs to the loc registry), so every
+ * walk follows a line checked clear against the cache's collision (square 4922):
  * t2 along z 3729 (the gate leaves are walls on their south/north edges), t3 along x 1248, the
  * courtyard along x 1247 (trees, book stands and shelves stand on x 1246, the 2x2 fountain on
  * 1248-1249,3729-3730), and outside along z 3720 (the 2x2 statues start at z 3721).
@@ -55,12 +56,15 @@ class FarmingGuildTiersTest {
     @Test
     fun GameTestState.`walks elsewhere in and outside the guild are not stopped at level 1`() =
         runGameTest(FarmingGuildTiers::class) {
-            // Control: the barrier only covers the two gateways. Level 1 walks the central
-            // courtyard (past the t2 gateway, without crossing it) and outside the main door.
+            // Control: the barrier only stops a step onto a gate tile. Level 1 walks the central
+            // courtyard and outside the main door, and steps sideways along each gate line on
+            // the stop tiles (inside the barrier's `from` range, without crossing the gate).
             enterAt(level = 1, start = COURTYARD_SOUTH, dest = COURTYARD_NORTH)
             assertArrives(COURTYARD_NORTH)
-            enterAt(level = 1, start = BESIDE_T2_SOUTH, dest = BESIDE_T2_NORTH)
-            assertArrives(BESIDE_T2_NORTH)
+            enterAt(level = 1, start = T2_STOP, dest = T2_SIDEWAYS)
+            assertArrives(T2_SIDEWAYS)
+            enterAt(level = 1, start = T3_STOP, dest = T3_SIDEWAYS)
+            assertArrives(T3_SIDEWAYS)
             enterAt(level = 1, start = OUTSIDE_EAST, dest = OUTSIDE_WEST)
             assertArrives(OUTSIDE_WEST)
         }
@@ -147,11 +151,11 @@ class FarmingGuildTiersTest {
         val COURTYARD_SOUTH = CoordGrid(1247, 3726, 0)
         val COURTYARD_NORTH = CoordGrid(1247, 3741, 0)
         /**
-         * Past the t2 gateway on the courtyard side, along x 1247: the gate-side walls (locs
-         * 34467/34468, 1x2) cover x 1243-1244 at z 3728 and 3731, so x 1244 is not a clear line.
+         * Sideways steps along each gate line, from the stop tile (decoded clear; the gate-side
+         * walls 34467/34468 block x 1243-1244 only at z 3728 and 3731, and 1247/1250 at z 3744).
          */
-        val BESIDE_T2_SOUTH = CoordGrid(1247, 3726, 0)
-        val BESIDE_T2_NORTH = CoordGrid(1247, 3733, 0)
+        val T2_SIDEWAYS = CoordGrid(1244, 3730, 0)
+        val T3_SIDEWAYS = CoordGrid(1249, 3744, 0)
         val OUTSIDE_EAST = CoordGrid(1252, 3720, 0)
         val OUTSIDE_WEST = CoordGrid(1244, 3720, 0)
     }
