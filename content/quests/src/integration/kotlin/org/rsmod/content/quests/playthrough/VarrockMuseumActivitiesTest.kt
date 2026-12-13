@@ -16,6 +16,7 @@ import org.rsmod.content.other.diaries.VarrockMuseumScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -228,6 +229,25 @@ class VarrockMuseumActivitiesTest {
             expectHeard("Scorpius, the early 4th Age astrologer, used this machine")
         }
 
+    /**
+     * Case 24: empty until Minas is told about Shield of Arrav, then the shield (Transcript:Historian
+     * Minas "Display number 24"; `vm_soa_vis` saved).
+     */
+    @Test
+    fun GameTestState.`display case 24 shows the shield after telling minas about shield of arrav`() =
+        museum(MuseumDisplaysScript::class, VarrockMuseumScript::class) {
+            completeOtherQuest(SHIELD_OF_ARRAV)
+            standAt(TIMELINE, teleport = true)
+            locOp("vm_timeline_shield_of_arrav", "Study", near = CASE_24, radius = 3)
+            expectHeard("we keep this display case empty in the hopes it will one day be returned.")
+            talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+            expectVarbit("vm_soa_vis", 1)
+            locOp("vm_timeline_shield_of_arrav", "Study", near = CASE_24, radius = 3)
+            expectHeard("We thank the daring adventurer who recently returned the shield to us.")
+            relog()
+            expectVarbit("vm_soa_vis", 1)
+        }
+
     /** MuseumDisplaysScript: a wall map opens the museum map, and Take gives a copy. */
     @Test
     fun GameTestState.`a wall map opens the museum map and gives a copy`() =
@@ -250,6 +270,10 @@ class VarrockMuseumActivitiesTest {
         val TIMELINE = CoordGrid(3256, 3446, 1)
         val CASE_25 = CoordGrid(3257, 3444, 1)
         val CASE_17 = CoordGrid(3255, 3444, 1)
+        /** Case 24 (cache map: 24638 3261,3450,1) and Historian Minas (VarrockDiaryEasyTest). */
+        val CASE_24 = CoordGrid(3261, 3450, 1)
+        val MINAS = CoordGrid(3265, 3454, 1)
+        const val INFORMATION = "I have some information which might be of use in your displays."
         /** Ground-floor wall map (cache map: 24390 3253,3451), and the tile in front of it. */
         val MAP_FLOOR_0 = CoordGrid(3254, 3451, 0)
         val MAP_01 = CoordGrid(3253, 3451, 0)

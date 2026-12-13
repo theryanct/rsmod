@@ -46,9 +46,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   hidden (nothing says which exhibit they belong to).
  * - An empty case with no Wiki text (36, 37, 42, 43, 44, 45 before their find is added; 3, 9, 20,
  *   23, 28 before Minas is told; 21's runes exhibit) opens with its number and model and no text.
- * - 28: Minas's Temple of Ikov entry sets bit 0 of `vm_staff_of_armadyl` (its encoding is
- *   unverified, see VarrockMuseumScript); bit 0 shows the Ikov text, the Curse of the Empty Lord
- *   value alone the first text.
+ * - 28: `vm_staff_of_armadyl` is 1 once Minas is told about Temple of Ikov, 2 for Curse of the
+ *   Empty Lord (cs2 1968 `vm_kudos_get_status`: Ikov's entry is value > 0, the Curse's value == 2;
+ *   the multiloc shows the staff for both). A told case shows the Wiki's "After telling about
+ *   Temple of Ikov" text; the Wiki's first text has no state in that encoding (0 is the empty
+ *   case), so it isn't used. Value 2 isn't reachable (the Curse isn't built).
  * - Not built, so their variants are never shown: Curse of the Empty Lord (16), In Aid of the
  *   Myreque (23), Defender of Varrock (24).
  *
@@ -225,11 +227,10 @@ class MuseumDisplaysScript @Inject constructor() : PluginScript() {
             plain(l.soil_layers, 27, listOf(t.soil_layers), x.D27),
             plain(l.map_of_runescape, 16, t.map_of_runescape, x.D16),
             Case(l.staff_of_armadyll, 28, digsite = false) {
-                val value = it.vars[m.staff_of_armadyl]
-                when {
-                    value == 0 -> Exhibit(listOf(t.no_display), null)
-                    value and 1 != 0 -> Exhibit(listOf(t.staff_of_armadyll), x.D28_IKOV)
-                    else -> Exhibit(listOf(t.staff_of_armadyll), x.D28)
+                if (it.vars[m.staff_of_armadyl] == 0) {
+                    Exhibit(listOf(t.no_display), null)
+                } else {
+                    Exhibit(listOf(t.staff_of_armadyll), x.D28_IKOV)
                 }
             },
             plain(l.three_god_symbols, 31, listOf(t.three_god_symbols), x.D31),
@@ -253,7 +254,8 @@ class MuseumDisplaysScript @Inject constructor() : PluginScript() {
             plain(l.star_chart, 29, listOf(t.star_chart), x.D29),
             plain(l.world_map, 34, t.world_map, x.D34),
             Case(l.shield_of_arrav, 24, digsite = false) {
-                if (it.vars[v.soa_vis] == 0) {
+                // vm_soa_vis: set when Minas is told about Shield of Arrav (VarrockMuseumScript).
+                if (it.vars[m.soa_vis] == 0) {
                     Exhibit(listOf(t.no_display), x.D24)
                 } else {
                     Exhibit(listOf(t.shield_of_arrav), x.D24_SHIELD)
@@ -406,13 +408,6 @@ internal object DisplayTexts {
             "2nd Age - Research suggests this age was roughly 2,000 years long. This map is our " +
                 "approximation of the lands at that time, based upon our existing knowledge of " +
                 "the world.",
-        )
-    val D28 =
-        p(
-            "End of 2nd Age",
-            "This is a replica of the Staff of Armadyl, made from descriptions given to us by a " +
-                "brave adventurer. Armadyl is said to be a god whom was worshipped during the 2nd " +
-                "and 3rd Ages, though he does not seem to have much of a following in modern times.",
         )
     val D28_IKOV =
         p(
@@ -1023,7 +1018,6 @@ internal object DisplayVarBits : VarBitReferences() {
     val coin_senn = find("vm_digsite_coin_senn")
     val coin_sara = find("vm_digsite_coin_sara")
     val golem_statuette = find("golem_retrieved_statuette")
-    val soa_vis = find("vm_soa_vis")
     /** Hazeel Cult: set on the Hazeel side (HazeelCult `hazeelSide`). */
     val hazeel_side = find("hazeelcult_given_poison")
 }
