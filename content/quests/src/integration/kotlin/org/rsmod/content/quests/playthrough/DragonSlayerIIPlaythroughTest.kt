@@ -9,6 +9,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
+import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.generic.locs.water.WaterSources
 import org.rsmod.content.quests.dragonslayer2.Ds2Dream
 import org.rsmod.content.quests.dreammentor.DreamMentor
@@ -715,8 +717,13 @@ class DragonSlayerIIPlaythroughTest {
     }
 
     private companion object {
-        /** The Spawn's kill needs the npc hit/death scripts (NpcKilledEvent, TempSpawns' onKilled). */
-        val SCRIPTS = arrayOf<KClass<out PluginScript>>(DragonSlayerII::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class)
+        /**
+         * The Spawn's kill needs the npc hit/death scripts (NpcKilledEvent, TempSpawns' onKilled). The
+         * climbs (the fossil ladder and stairs, Lithkren's stairs and trapdoor) are TransportFallback's rows
+         * and DungeonLadderScript's handlers; without them a click only worked when an earlier test in
+         * the shard had left them bound ("Nothing interesting happens").
+         */
+        val SCRIPTS = arrayOf<KClass<out PluginScript>>(DragonSlayerII::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class, DungeonLadderScript::class, TransportFallback::class)
 
         /** Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream. */
         val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class)
