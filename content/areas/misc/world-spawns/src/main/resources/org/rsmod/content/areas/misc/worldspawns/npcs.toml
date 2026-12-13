@@ -5010,7 +5010,7 @@ coords = '0_48_53_12_62'
 
 [[spawn]]
 npc = 'fai_barbarian_female_4'
-coords = '0_48_53_13_17'
+coords = '0_48_53_12_16'
 
 [[spawn]]
 npc = 'fai_barbarian_female_4'
@@ -7586,7 +7586,7 @@ coords = '1_48_49_35_21'
 
 [[spawn]]
 npc = 'wizard'
-coords = '1_48_49_40_21'
+coords = '1_48_49_39_21'
 
 [[spawn]]
 npc = 'house_ghost5'

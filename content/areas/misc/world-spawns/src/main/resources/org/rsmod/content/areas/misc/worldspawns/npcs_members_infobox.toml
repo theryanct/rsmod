@@ -218,12 +218,12 @@ coords = '0_19_57_31_40'
 # Soldier (Kebos Lowlands)
 [[spawn]]
 npc = 'farming_guild_guard_1'
-coords = '0_19_57_38_35'
+coords = '0_19_57_37_36'
 
 # Ranger (Kebos Lowlands)
 [[spawn]]
 npc = 'farming_guild_guard_3'
-coords = '0_19_57_38_35'
+coords = '0_19_57_38_34'
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]
@@ -623,7 +623,7 @@ coords = '0_21_44_57_36'
 # Lucrezia
 [[spawn]]
 npc = 'aldarin_brewing_helper'
-coords = '0_21_45_17_42'
+coords = '0_21_45_16_41'
 
 # Vineyard worker
 [[spawn]]
@@ -4760,12 +4760,12 @@ coords = '0_38_47_12_41'
 # Grug
 [[spawn]]
 npc = 'zogre_dying2'
-coords = '0_38_47_12_42'
+coords = '0_38_47_10_40'
 
 # Grish
 [[spawn]]
 npc = 'zogre_ogre_shaman'
-coords = '0_38_47_12_42'
+coords = '0_38_47_10_42'
 
 # Ogre guard (Jiggig)
 [[spawn]]
@@ -5122,11 +5122,6 @@ coords = '0_39_147_27_3'
 npc = 'skavidtalker1'
 coords = '0_39_147_34_57'
 
-# Door-support
-[[spawn]]
-npc = 'dagannoth_weak_door_south'
-coords = '0_39_158_47_31'
-
 # Runolf
 [[spawn]]
 npc = 'royal_citizen_man1'
@@ -5165,7 +5160,7 @@ coords = '0_39_160_29_24'
 # Donal
 [[spawn]]
 npc = 'royal_dwarf_drunk'
-coords = '0_39_160_33_17'
+coords = '0_39_160_32_17'
 
 # Thora
 [[spawn]]
@@ -5743,7 +5738,7 @@ coords = '0_40_51_53_52'
 # Kortan
 [[spawn]]
 npc = 'kortan'
-coords = '0_40_51_54_29'
+coords = '0_40_51_53_28'
 
 # Ross
 [[spawn]]
@@ -6177,7 +6172,7 @@ coords = '0_41_51_60_61'
 # Demon butler
 [[spawn]]
 npc = 'league_butler'
-coords = '0_41_52_43_4'
+coords = '0_41_52_42_3'
 
 # Kragen
 [[spawn]]
@@ -6377,7 +6372,7 @@ coords = '0_41_57_35_22'
 # Eldgrim
 [[spawn]]
 npc = 'viking_reveller_2'
-coords = '0_41_57_35_25'
+coords = '0_41_57_34_25'
 
 # Ospak
 [[spawn]]
@@ -7123,7 +7118,7 @@ coords = '0_43_47_7_53'
 # Aisles
 [[spawn]]
 npc = 'uncerter_jiminua'
-coords = '0_43_48_15_50'
+coords = '0_43_48_14_50'
 
 # Rionasta
 [[spawn]]
@@ -8664,7 +8659,7 @@ coords = '0_47_50_49_59'
 # Elstan
 [[spawn]]
 npc = 'elstan'
-coords = '0_47_51_45_41'
+coords = '0_47_51_44_40'
 
 # Dusuri
 [[spawn]]
@@ -9044,7 +9039,7 @@ coords = '0_49_44_23_28'
 # Retired sailor
 [[spawn]]
 npc = 'tempoross_hut_character'
-coords = '0_49_44_24_32'
+coords = '0_49_44_23_31'
 
 # Sailor (Ruins of Unkah)
 [[spawn]]
@@ -9094,7 +9089,7 @@ coords = '0_49_45_55_46'
 # Tiles
 [[spawn]]
 npc = 'uncerter_bandit'
-coords = '0_49_46_41_44'
+coords = '0_49_46_40_43'
 
 # Eblis
 [[spawn]]
@@ -9109,7 +9104,7 @@ coords = '0_49_47_35_21'
 # Bedabin Nomad Guard
 [[spawn]]
 npc = 'bedabin_guard'
-coords = '0_49_47_36_20'
+coords = '0_49_47_35_19'
 
 # Rug Merchant
 [[spawn]]
@@ -10984,17 +10979,17 @@ coords = '0_56_52_8_17'
 # Crimsonette van Marr
 [[spawn]]
 npc = 'crimsonette_van_marr'
-coords = '0_56_53_16_0'
+coords = '0_56_53_15_0'
 
 # Grigor Rasputin
 [[spawn]]
 npc = 'grigor_rasputin'
-coords = '0_56_53_16_0'
+coords = '0_56_52_16_63'
 
 # Vormar Vakan
 [[spawn]]
 npc = 'vormar_vakan'
-coords = '0_56_53_16_0'
+coords = '0_56_52_17_63'
 
 # Vlad Diaemus
 [[spawn]]

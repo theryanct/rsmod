@@ -35,6 +35,27 @@ RELOCATED_MAPS = {
 MAP_OFFSETS = {32: (-64, 0)}
 
 
+# spawn_spread.tsv: npc<TAB>coords<TAB>new coords or DROP<TAB>area<TAB>reason. Both importers apply it
+# when they write, so a regen keeps it. "spread within Wiki area, tile chosen by rule": two
+# always-visible npcs on one Wiki area pin (a {{Map}} square of radius r, or a bare pin: 2 tiles)
+# stacked on its centre; one moves to the nearest free walkable tile to the centre, clear of every
+# other npc's footprint and reachable from the centre on foot (Chebyshev distance, ties by x then
+# z). SpawnSpreadRuleTest recomputes each move on the real map.
+SPREAD_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "spawn_spread.tsv")
+_spread = None
+
+
+def spread_coords(npc, coords):
+    """coords after spawn_spread.tsv: the moved tile, None for a dropped spawn, else unchanged."""
+    global _spread
+    if _spread is None:
+        _spread = {}
+        for line in open(SPREAD_FILE, encoding="utf-8"):
+            p = line.rstrip("\n").split("\t")
+            if len(p) >= 3 and not line.startswith("#"): _spread[(p[0], p[1])] = None if p[2] == "DROP" else p[2]
+    return _spread.get((npc, coords), coords)
+
+
 def translate_pin(map_id, x, z):
     """(x, z) of a pin on `map_id` in real world tiles (MAP_OFFSETS), else unchanged."""
     dx, dz = MAP_OFFSETS.get(map_id, (0, 0)) if map_id is not None else (0, 0)
