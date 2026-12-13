@@ -575,7 +575,7 @@ constructor(
         var done = false
         val hooks = SimpleQuestHooks(options = mapOf("Take me to Karamja please!" to { go = true }))
         // Chosen but the chat closed before its end: the flight still happens (closed mid-chat).
-        commitOnClose({ if (go && !done) crash() }) {
+        commitOnClose({ mes("DIAG commit go=$go done=$done"); if (go && !done) crash() }) {
             runQuestSection(npc, dialogue, "Fleeing the Grand Tree", hooks, speakers)
             done = true
         }
