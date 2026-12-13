@@ -4396,10 +4396,21 @@ class PlaythroughRunner(
         if (strict && ("WARN" in where || text.startsWith("WARN"))) PlaythroughMode.strictWarns += line
     }
 
+    /** A close note whose "state a -> b" differs (the diagnosis of a sweep failure needs those, not every page). */
+    private fun stateMoved(note: String): Boolean {
+        val m = Regex("state (-?\\d+) -> (-?\\d+)").find(note) ?: return false
+        return m.groupValues[1] != m.groupValues[2]
+    }
+
     private fun fail(what: String): Nothing {
         val step = currentStep
         val at = if (step != null) "step $stepIndex ${step.desc}" else "setup"
-        val recent = if (closes.isEmpty()) "" else "; last closes: ${closes.takeLast(LINES_SHOWN)}"
+        val moved = closes.filter { it.contains("; lost") || it.contains("; gained") || stateMoved(it) }
+        val recent =
+            if (closes.isEmpty()) ""
+            else
+                "; last closes: ${closes.takeLast(LINES_SHOWN)}" +
+                    (if (moved.isEmpty()) "" else "; closes that moved state or items: ${moved.takeLast(MOVED_SHOWN)}")
         if (strict) {
             if (PlaythroughMode.strictFailStep == null) PlaythroughMode.strictFailStep = at
             recordStrict()
@@ -4519,6 +4530,7 @@ class PlaythroughRunner(
         /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
+        const val MOVED_SHOWN = 14
         const val RECENT_MESSAGES = 20
         const val MAX_INTERRUPT_PAGES = 200
         const val MAX_FIRST_PICKS = 3

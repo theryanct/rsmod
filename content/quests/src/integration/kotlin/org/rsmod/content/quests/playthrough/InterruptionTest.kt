@@ -84,6 +84,7 @@ class InterruptionTest {
             CorsairCursePlaythroughTest::class,
             DeathPlateauPlaythroughTest::class,
             BiohazardPlaythroughTest::class,
+            EadgarsRusePlaythroughTest::class,
             spare =
                 mapOf(
                     DeathPlateauPlaythroughTest::class to
