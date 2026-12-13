@@ -735,8 +735,6 @@ loc	20873	op1	Unlock	12853	Cage
 loc	20873	op1	Unlock	15692	Cage
 loc	20873	op1	Unlock	6968	Cage
 loc	20877	op1	Pay	10801	Dungeon entrance
-loc	20882	op1	Walk-across	10644	Log balance
-loc	20884	op1	Walk-across	10644	Log balance
 loc	20885	op1	Buy	10288	Crate
 loc	20885	op1	Buy	10550	Crate
 loc	20885	op1	Buy	12853	Crate
@@ -1796,8 +1794,6 @@ loc	31436	op1	Open	14652	Sluice Gate
 loc	31437	op1	Check	14652	Rinsing pool
 loc	31479	op1	Inspect	14651	Muddy patch
 loc	31480	op1	Inspect	14908	Muddy patch
-loc	31481	op1	Climb through	14907	Hole
-loc	31482	op1	Climb through	14907	Hole
 loc	31483	op1	Open	12598	null
 loc	31483	op1	Open	15437	null
 loc	31483	op2	Toggle XP	12598	null
@@ -2064,7 +2060,6 @@ loc	34662	op1	Unlock	5179	Brimstone chest
 loc	34662	op2	Check	5179	Brimstone chest
 loc	34712	op5	Search	4922	Twisted bush
 loc	34733	op1	Search	6455	<col=ffff00>Strange casket</col>
-loc	34741	op1	Climb	6972	Rocks
 loc	34810	op4	Deposit-box	12597	null
 loc	34810	op4	Deposit-box	12853	null
 loc	34810	op4	Deposit-box	15436	null
@@ -2325,8 +2320,6 @@ loc	37989	op1	Chop	14388	Blisterwood tree
 loc	37997	op1	Turn	14388	Valve
 loc	37998	op1	Turn	14388	Valve
 loc	38016	op1	Enter	13977	Cave
-loc	3803	op1	Climb	11577	Rocks
-loc	3804	op1	Climb	11577	Rocks
 loc	38044	op1	Enter	14484	Portal
 loc	38092	op1	Search	14642	Mud mound
 loc	38101	op1	Use	14388	Poll booth
@@ -3230,9 +3223,6 @@ loc	57274	op1	Enter	5272	Cave
 loc	57288	op1	Read	5269	Scoreboard
 loc	57288	op2	General-stats	5269	Scoreboard
 loc	57288	op3	Delve-stats	5269	Scoreboard
-loc	57593	op1	Walk-across	5169	Log balance
-loc	57604	op1	Climb	4910	Rocks
-loc	57605	op1	Climb	4910	Rocks
 loc	57631	op1	Crawl-through	4911	Cave
 loc	57631	op1	Crawl-through	4913	Cave
 loc	57631	op1	Crawl-through	5424	Cave

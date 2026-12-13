@@ -74,6 +74,8 @@ class AgilityShortcutRunnerTest {
 
         const val FALADOR_WALL = "the loc is on the take-off plane only (wall up, then jump down)"
 
+        const val BRIMHAVEN_LOG = "each end log is reached from its own side only (the logs block)"
+
         /**
          * Shortcuts the sweep only crosses one way ("a->b" or "b->a" is the direction tested), with
          * why the other side has nothing the player can click in this map (CI 46295290281):
@@ -100,6 +102,10 @@ class AgilityShortcutRunnerTest {
                 // (Shortest Path one-way rows), one row per loc.
                 "ectopool_sc_wallclimb" to ("a->b" to FALADOR_WALL),
                 "ectopool_sc_raildown" to ("a->b" to FALADOR_WALL),
+                // Brimhaven Dungeon log balance: one row per end log, each crossed from its own side
+                // (Shortest Path one-way rows; the Wiki levels differ by direction).
+                "karam_dungeon_bamboo_logbalance1" to ("a->b" to BRIMHAVEN_LOG),
+                "karam_dungeon_bamboo_logbalance3" to ("a->b" to BRIMHAVEN_LOG),
                 "wyrmscraig_cliff_shortcut_bottom" to
                     ("a->b" to "the top shows the multiloc wyrmscraig_cliff_shortcut_top beside a blockage; its " +
                         "climbable variant top_vis depends on a varbit the sweep does not set"),

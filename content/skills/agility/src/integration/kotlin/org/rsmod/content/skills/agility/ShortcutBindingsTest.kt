@@ -250,8 +250,6 @@ class ShortcutBindingsTest {
                 "laguna_aurorae_shortcut" to "Sailing island outcrop (not in the Wiki shortcut list)",
                 "morytania_climbingrocks_sc" to "not in the Wiki shortcut list",
                 "area_sanguine_outer_crumble" to "Sanguinesti ruins jump 3604,3163 (restored by the LINK_BELOW map fix): not in the Wiki Shortcuts list, no Shortest Path row",
-                "tlati_tree_area_shortcut" to "not in the Wiki shortcut list",
-                "troll_mountain_shortcut" to "Death Plateau quest rocks (not in the Wiki shortcut list)",
                 // Quest or area not built.
                 "ds2_ogre_corsair_dungeon_shortcut" to "Corsair Cove Dungeon pillar (15): landing tile",
                 "ds2_" to "Dragon Slayer II (not built)",
@@ -281,7 +279,6 @@ class ShortcutBindingsTest {
                 "wild_cave_agility_jump" to "Revenant Caves pillars: per-pillar landing tiles",
                 "grimstone_shortcut" to "Grimstone ledges: landing tiles",
                 "fairy_sc_juttingwall" to "Zanaris jutting walls (46 / 66): landing tiles",
-                "archeuus_runestone_shortcut_grey_shortcut_north" to "dense essence north: single loc",
             )
 
         val WIDE_VERB_PREFIXES = listOf("climb", "squeeze", "crawl", "jump", "balance", "swing", "shimmy", "vault", "leap")
@@ -298,15 +295,13 @@ class ShortcutBindingsTest {
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
                 "elves_overpass_sc_rocks_falloff" to "scenery beside the Arandar rocks (top/bottom are bound)",
-                "tlati_north_river_log_balance" to "Wiki agility shortcut, not built yet",
-                "fossil_shortcut_basecamp_" to "Wiki agility shortcut, not built yet",
                 "fossil_flora_swamp_fallen_trunk" to "Wiki agility shortcut, not built yet",
                 "zeah_cata_stepstone" to "Wiki agility shortcut, not built yet",
                 "champions_guild_stepstone" to "Wiki agility shortcut, not built yet",
                 "karuulm_wall_tunnel" to "Wiki agility shortcut, not built yet",
                 "karuulm_lava_jump" to "Wiki agility shortcut, not built yet",
                 "karuulm_safe_stepover" to "Wiki agility shortcut, not built yet",
-                "karam_dungeon_" to "Wiki agility shortcut, not built yet",
+                "karam_dungeon_pipe" to "Wiki agility shortcut, not built yet",
                 "eaglepeak_vines_patch" to "Wiki agility shortcut, not built yet",
                 "wildclimbingrock" to "Wiki agility shortcut, not built yet",
                 "caverockpile" to "Wiki agility shortcut, not built yet",
