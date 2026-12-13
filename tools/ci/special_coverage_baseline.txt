@@ -103,7 +103,6 @@ verzik_special_weapon
 
 # To build: specials still to write (Wiki numbers, cache seq/spotanim, a test that fires each); includes
 # main-game ornament and charge variants (trailblazer tools, infernal tools, crystal halberd).
-3a_axe_2h
 abyssal_tentacle
 acb
 ancient_goblin_mace
@@ -130,31 +129,21 @@ burgh_rod_command_final_7
 burgh_rod_command_final_8
 burgh_rod_command_final_9
 crimson_kisten
-crystal_axe_2h
 crystal_halberd
 crystal_halberd_2500
-daganoth_cave_magic_shortbow
 dragon_2h_sword
-dragon_axe_2h
-dragon_battleaxe
 dragon_claws
 dragon_claws_ornament
 dragon_halberd
-dragon_knife
-dragon_knife_p
-dragon_knife_p+
-dragon_knife_p++
 dragon_spear
 dragon_spear_p
 dragon_spear_p+
 dragon_spear_p++
-dragon_thrownaxe
 dragonfire_shield
 dragonfire_ward
 dual_macuahuitl
 eclipse_atlatl
 emberlight
-excalibur
 eye_of_ayak
 fang_of_the_hound
 frostmoon_spear
@@ -164,18 +153,10 @@ granite_maul_plus
 granite_maul_pretty
 granite_maul_pretty_plus
 hallowed_flail
-heavy_ballista
-heavy_ballista_ornament
-infernal_axe_empty
-infernal_harpoon_empty
 infernal_tecpatl
 ivandis_flail
 league_3_whip_tentacle
-light_ballista
 lithic_sceptre_charged
-magic_longbow
-magic_shortbow
-magic_shortbow_i
 morrigans_javelin
 morrigans_javelin_bh
 morrigans_thrownaxe
@@ -208,17 +189,6 @@ toxic_blowpipe_loaded
 toxic_blowpipe_loaded_ornament
 toxic_sotd
 toxic_sotd_charged
-trail_composite_bow_magic
-trailblazer_axe_empty
-trailblazer_reloaded_axe
-trailblazer_reloaded_axe_empty
-trailblazer_reloaded_axe_no_infernal
-trailblazer_reloaded_harpoon
-trailblazer_reloaded_harpoon_empty
-trailblazer_reloaded_harpoon_no_infernal
-trailblazer_reloaded_pickaxe
-trailblazer_reloaded_pickaxe_empty
-trailblazer_reloaded_pickaxe_no_infernal
 vestas_longsword
 vestas_longsword_bh
 vestas_spear
