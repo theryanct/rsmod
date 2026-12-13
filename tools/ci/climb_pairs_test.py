@@ -61,6 +61,24 @@ def cases():
         s = cp.served_types([("nameless", "100,200,0", "up")], ids, t)
         out.append(("not served: name with no loc id", s == set()))
 
+        # bridge levels (GameMapDecoder.resolveLevel): only a level-1 tile's LINK_BELOW (settings & 2) counts
+        def terrain(flags):
+            out = bytearray()
+            for lv in range(4):
+                for x in range(64):
+                    for z in range(64):
+                        for op in flags.get((lv, x, z), []):
+                            out += op.to_bytes(2, "big") + (b"\x00\x07" if op <= 49 else b"")
+                        out += b"\x00\x00"
+            return bytes(out)
+        links = cp.bridge_tiles(terrain({(1, 5, 7): [49 + 2], (1, 6, 7): [49 + 1], (2, 9, 9): [49 + 2],
+                                         (1, 8, 8): [10, 49 + 3]}))
+        out.append(("bridge: level-1 LINK_BELOW (alone or with other bits, after an overlay) only",
+                    links == {(5, 7), (8, 8)}))
+        out.append(("bridge: a level-1 loc there stands on level 0, a level-0 one is dropped",
+                    (cp.placed_level(1, (5, 7), links), cp.placed_level(0, (5, 7), links),
+                     cp.placed_level(1, (6, 7), links)) == (0, -1, 1)))
+
         # default mode on scratch files
         unp = write(d, "unp.tsv", "# loc\tat\tdir\tdest\nlad_a\t100,200,0\tup\t100,200,1\n"
                                   "lad_c\t500,500,0\tup\t500,500,1\n")

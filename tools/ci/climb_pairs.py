@@ -51,6 +51,37 @@ def dest(x, z, lv, d):
     return x, z + OFFSET, 0
 
 
+def bridge_tiles(terrain):
+    """Local (x, z) of a map square whose LEVEL-1 tile has LINK_BELOW (settings & 2): the client and
+    GameMapDecoder move that whole column down a level (a bridge deck onto the ground; a level-0 loc
+    there is dropped). terrain: archive 5 file 0 (ushort opcodes, as MapTileDecoder reads them)."""
+    links, i = set(), 0
+    try:
+        for lv in range(4):
+            for x in range(64):
+                for z in range(64):
+                    while True:
+                        op = (terrain[i] << 8) | terrain[i + 1]
+                        i += 2
+                        if op == 0:
+                            break
+                        if op == 1:
+                            i += 1
+                            break
+                        if op <= 49:
+                            i += 2
+                        elif op <= 81 and lv == 1 and (op - 49) & 2:
+                            links.add((x, z))
+    except IndexError:
+        pass
+    return links
+
+
+def placed_level(raw_level, local, links):
+    """The level a loc stands on in game (GameMapDecoder.resolveLevel); -1 = dropped."""
+    return raw_level - 1 if local in links else raw_level
+
+
 def regen(cache_dir):
     sys.path.insert(0, os.path.join(ROOT, "tools", "quest-check"))
     sys.path.insert(0, os.path.join(ROOT, "tools", "npc-anims"))
@@ -76,14 +107,17 @@ def regen(cache_dir):
     for mx in range(100):
         for mz in range(256):
             try:
-                buf = (cache.group_files(5, (mx << 8) | mz) or {}).get(1)
+                files = cache.group_files(5, (mx << 8) | mz) or {}
             except Exception:
                 continue
+            buf = files.get(1)
             if not buf:
                 continue
+            links = bridge_tiles(files[0]) if files.get(0) else set()
             try:
-                for lid, lx, lz, lv in qs._map_locs(buf):
-                    if lid in dirs:
+                for lid, lx, lz, raw in qs._map_locs(buf):
+                    lv = placed_level(raw, (lx, lz), links)
+                    if lid in dirs and lv >= 0:
                         placed.append((lid, mx * 64 + lx, mz * 64 + lz, lv))
             except IndexError:
                 bad += 1

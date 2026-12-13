@@ -51,7 +51,6 @@ ds2_boat_kand_agility_climb
 ds2_boat_mist_agility_climb
 ds2_guild_dungeon_ladder
 ds2_karamja_maze_staircase
-ds2_lithkren_dungeon_stairs_active
 ds2_lithkren_surface_staircase_down
 dt2_lassar_church_exit
 dt2_lassar_exit
@@ -76,7 +75,6 @@ hanging_vine_bloody
 hanging_vine_dark
 hs_stairs_narrow_down_01
 hs_stairs_wide_down_01
-hunterguild_stairs_up01
 kr_bkf_basement_ladder
 kr_bkf_basement_laddertop
 kr_underground_jail_ladder
@@ -117,7 +115,6 @@ newbieladdertop1
 newbieladdertop2
 osb10_spiral_stairs_b1
 osb10_spiral_stairs_b2
-pandemonium_ladder_down
 phasmatys_brewery_ladder
 prif_crystal_staircase_k
 prif_crystal_staircase_top_arches
@@ -136,8 +133,6 @@ slice_goblin_ladder_top
 slice_ladder
 slice_ladder_train
 slice_laddertop
-slp_basement_exit
-slp_basement_trapdoor_manor_open
 sos_fam_ladd_up
 sos_fam_rope_down
 sos_pest_ladd_up
@@ -155,7 +150,6 @@ toa_zebak_climbing_rock
 tobquest_crypt_entrance
 twilight_temple_stairs_up
 vm_basement_wall_stairs_down
-vm_basement_wall_stairs_up
 vmq3_tower_stairs_start
 vmq4_janus_basement_stairs
 vmq4_teumo_house_stairs_up
@@ -163,4 +157,6 @@ waa_ladder
 wild_laddertop
 wyrmscraig_cathedral_spiralstairs
 wyrmscraig_cathedral_spiralstairstop
-zeah_cata_exit_02
+# Seen once the lint read bridge levels like the game (2026-12-12): unpaired and unbound, real work.
+fossil_cave_stairs_2_top_dummy
+kr_courthouse_stairs_top
