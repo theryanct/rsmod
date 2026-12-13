@@ -246,15 +246,15 @@ constructor(
         const val BUST_ROBERT = 4
 
         /** The plinths (map): north, east, south, west of the tomb, level 1. */
-        val PLINTH_NORTH = CoordGrid(1503, 9941, 1) // Beside Quest Helper CryptPuzzle.java:229 (1504,9941,1); the exact tile is authored, off by 1.
-        val PLINTH_EAST = CoordGrid(1506, 9938, 1) // Beside Quest Helper CryptPuzzle.java:230 (1506,9939,1); the exact tile is authored, off by 1.
-        val PLINTH_SOUTH = CoordGrid(1503, 9936, 1) // Beside Quest Helper CryptPuzzle.java:231 (1504,9936,1); the exact tile is authored, off by 1.
-        val PLINTH_WEST = CoordGrid(1501, 9938, 1) // Beside Quest Helper CryptPuzzle.java:232 (1501,9939,1); the exact tile is authored, off by 1.
+        val PLINTH_NORTH = CoordGrid(1503, 9941, 1) // Beside Quest Helper CryptPuzzle.java:229 (1504,9941,1); the exact tile is authored, off by 1 tiles (Manhattan).
+        val PLINTH_EAST = CoordGrid(1506, 9938, 1) // Beside Quest Helper CryptPuzzle.java:230 (1506,9939,1); the exact tile is authored, off by 1 tiles (Manhattan).
+        val PLINTH_SOUTH = CoordGrid(1503, 9936, 1) // Beside Quest Helper CryptPuzzle.java:231 (1504,9936,1); the exact tile is authored, off by 1 tiles (Manhattan).
+        val PLINTH_WEST = CoordGrid(1501, 9938, 1) // Beside Quest Helper CryptPuzzle.java:232 (1501,9939,1); the exact tile is authored, off by 1 tiles (Manhattan).
         val SEAT_ORDER = listOf(PLINTH_NORTH, PLINTH_EAST, PLINTH_SOUTH, PLINTH_WEST)
 
         /** Beside the exit ladder (1483,9950,3) on the top floor; the surface beside the entrance. */
         val CRYPT_TOP = CoordGrid(1484, 9950, 3) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
-        val SURFACE = CoordGrid(1483, 3547, 0) // Beside Quest Helper DragonSlayerII.java:813 (1483,3548,0); the exact tile is authored, off by 1.
+        val SURFACE = CoordGrid(1483, 3547, 0) // Beside Quest Helper DragonSlayerII.java:813 (1483,3548,0); the exact tile is authored, off by 1 tiles (Manhattan).
 
         /** Every seating: heroes at (north, east, south, west). */
         val SEATINGS: List<List<Int>> =

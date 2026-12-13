@@ -89,7 +89,8 @@ constructor(
         with(QuestTalk) {
             register(npcTypes, Ds2UngaelNpcs.brundt, DRAGON_SLAYER_II, wants = { fremWanted() }) { talkBrundt(it) }
             for (torfinn in Ds2UngaelNpcs.torfinns) {
-                register(npcTypes, torfinn, DRAGON_SLAYER_II, wants = { fremWanted() && frem >= TALKED }) { talkTorfinn(it) }
+                // Past the piece too: a lost piece or key is fetched again (Wiki: "you will need to return").
+                register(npcTypes, torfinn, DRAGON_SLAYER_II, wants = { ds2 in KEYS until FORGE && frem >= TALKED }) { talkTorfinn(it) }
             }
             register(npcTypes, Ds2UngaelNpcs.torfinn_ungael, DRAGON_SLAYER_II, wants = { ds2 >= KEYS }) { backToRellekka(it) }
         }
@@ -241,11 +242,12 @@ constructor(
         }
         if (wantPiece) invAddOrDrop(objRepo, Ds2UngaelObjs.piece_frem)
         if (wantKey) invAddOrDrop(objRepo, Ds2UngaelObjs.ancient_key)
+        val found = if (wantPiece && wantKey) "a dragon key piece and an ancient key" else if (wantPiece) "a dragon key piece" else "an ancient key"
         if (frem < PIECE) {
             setFrem(PIECE)
             DragonSlayerII.countPieces(player)
         }
-        mes("You find a dragon key piece and an ancient key.") // Authored (not Wiki).
+        mes("You find $found.") // Authored (not Wiki).
     }
 
     companion object {

@@ -335,13 +335,13 @@ constructor(
         val BOB_SPOT: CoordGrid = TailOfTwoCats.BOB_SPOTS[0]
 
         /** Quest Helper: Bob in the dream (1824,5209,2); arriving just south (a guess). */
-        val DREAM_ENTRY = CoordGrid(1824, 5207, 2) // Beside Quest Helper DragonSlayerII.java:803 (1824,5209,2); the exact tile is authored, off by 2.
+        val DREAM_ENTRY = CoordGrid(1824, 5207, 2) // Beside Quest Helper DragonSlayerII.java:803 (1824,5209,2); the exact tile is authored, off by 2 tiles (Manhattan).
 
         /** Quest Helper: Robert the Strong beyond the barrier. */
         val ROBERT_AT = CoordGrid(1824, 5224, 2) // Quest Helper DragonSlayerII.java:805 (1824,5224,2).
 
         /** Dream Mentor's wake-up tile by the Ceremonial Brazier. */
-        val BY_BRAZIER = CoordGrid(2074, 3911, 0) // Beside Quest Helper DragonSlayerII.java:800 (2074,3912,0); the exact tile is authored, off by 1.
+        val BY_BRAZIER = CoordGrid(2074, 3911, 0) // Beside Quest Helper DragonSlayerII.java:800 (2074,3912,0); the exact tile is authored, off by 1 tiles (Manhattan).
 
         private const val ROBERT_KEY = "ds2_robert"
         private const val ROBERT_LIFETIME = 3000

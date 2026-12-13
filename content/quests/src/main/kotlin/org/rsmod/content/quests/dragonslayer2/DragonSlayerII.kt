@@ -851,14 +851,14 @@ constructor(
 
         /** Off the rowboat on Lithkren's south-east shore, and back on Fossil Island's west coast. */
         public val LITHKREN_LANDING: CoordGrid = CoordGrid(3580, 3972, 0) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
-        public val FOSSIL_LANDING: CoordGrid = CoordGrid(3660, 3849, 0) // Beside Quest Helper DragonSlayerII.java:759 (3659,3849,0); the exact tile is authored, off by 1.
+        public val FOSSIL_LANDING: CoordGrid = CoordGrid(3660, 3849, 0) // Beside Quest Helper DragonSlayerII.java:759 (3659,3849,0); the exact tile is authored, off by 1 tiles (Manhattan).
 
         /** In front of the blockage, outside the tunnel (it's approached from the south). */
-        public val LAIR_TUNNEL: CoordGrid = CoordGrid(2860, 9647, 0) // Beside Quest Helper DragonSlayerII.java:722 (2860,9648,0); the exact tile is authored, off by 1.
+        public val LAIR_TUNNEL: CoordGrid = CoordGrid(2860, 9647, 0) // Beside Quest Helper DragonSlayerII.java:722 (2860,9648,0); the exact tile is authored, off by 1 tiles (Manhattan).
         /** Inside the laboratory, north of its cave exit. */
-        public val LAB_ARRIVAL: CoordGrid = CoordGrid(2866, 9674, 0) // Beside Quest Helper DragonSlayerII.java:727 (2867,9676,0); the exact tile is authored, off by 3.
+        public val LAB_ARRIVAL: CoordGrid = CoordGrid(2866, 9674, 0) // Beside Quest Helper DragonSlayerII.java:727 (2867,9676,0); the exact tile is authored, off by 3 tiles (Manhattan).
         /** Beside the strange egg, in front of the mural. */
-        public val SPAWN_AT: CoordGrid = CoordGrid(2866, 9678, 0) // Beside Quest Helper DragonSlayerII.java:726 (2867,9680,0); the exact tile is authored, off by 3.
+        public val SPAWN_AT: CoordGrid = CoordGrid(2866, 9678, 0) // Beside Quest Helper DragonSlayerII.java:726 (2867,9680,0); the exact tile is authored, off by 3 tiles (Manhattan).
 
         public val DRAGON_SLAYER_II: QuestDef =
             QuestDef(
