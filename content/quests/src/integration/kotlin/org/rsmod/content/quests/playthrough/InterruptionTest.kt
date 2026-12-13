@@ -102,6 +102,17 @@ class InterruptionTest {
                 ),
         )
 
+    @Test
+    fun GameTestState.closedChatGroup2() =
+        sweepAll(
+            MonkeyMadnessIPlaythroughTest::class,
+            PriestInPerilPlaythroughTest::class,
+            PrinceAliRescuePlaythroughTest::class,
+            MerlinsCrystalPlaythroughTest::class,
+            PiratesTreasurePlaythroughTest::class,
+            ShieldOfArravPlaythroughTest::class,
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
