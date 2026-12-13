@@ -447,8 +447,6 @@ loc	16214	op1	Search	9541	Fairy workbench
 loc	16264	op1	Chop-down	13881	Tree
 loc	16265	op1	Chop-down	12102	Tree
 loc	16465	op2	Listen	13972	Crevice
-loc	16525	op1	Jump-up	14746	Weathered wall
-loc	16526	op1	Jump-down	14746	Weathered wall
 loc	16655	op2	Status	14647	Bone grinder
 loc	16708	op1	Admire	8252	Tall mirror
 loc	16708	op1	Admire	8253	Tall mirror
@@ -528,7 +526,6 @@ loc	190	op1	Open	9780	Gate
 loc	19005	op1	Use	8017	Portal
 loc	19037	op1	Exit	10129	Cave
 loc	19039	op1	Enter	10029	Cave
-loc	19042	op1	Jump-to	14638	Stepping stone
 loc	19147	op1	Prune	9781	Diseased Oak
 loc	19222	op3	Leave	9528	Stile
 loc	19337	op1	Flush	9271	Rabbit hole
@@ -3213,10 +3210,6 @@ loc	56960	op1	Cure	5684	Diseased Belladonna
 loc	56960	op1	Rake	5684	Belladonna patch
 loc	56960	op2	Inspect	5684	Belladonna patch
 loc	56960	op4	Guide	5684	Belladonna patch
-loc	56989	op1	Climb-into	5427	Tunnel
-loc	56990	op1	Walk-across	5427	Log balance
-loc	56991	op1	Walk-across	5684	Log balance
-loc	56994	op1	Climb	5427	Rocks
 loc	57112	op1	Admire	5427	Beautiful log
 loc	57112	op1	Admire	5428	Beautiful log
 loc	57112	op1	Admire	5683	Beautiful log
@@ -3245,7 +3238,6 @@ loc	57631	op1	Crawl-through	5424	Cave
 loc	57667	op1	Teeth-grip	14908	Zip line
 loc	57677	op1	Climb-up	13623	Ivy
 loc	57678	op1	Climb-down	13623	Broken window
-loc	57679	op1	Climb-through	13623	Broken window
 loc	57709	op1	Cross	13879	Bridge
 loc	57715	op1	Build	13879	Bridge
 loc	57715	op1	Cross	13879	Bridge
@@ -3812,9 +3804,6 @@ loc	62398	op1	Disembark	10374	Gangplank
 loc	62398	op2	Board-previous	10374	Gangplank
 loc	62398	op3	Board-friend	10374	Gangplank
 loc	62412	op1	Jump-to	12596	Stepping stone
-loc	62414	op1	Climb-up	13358	Slope
-loc	62415	op1	Climb-down	13358	Slope
-loc	62416	op1	Cross	13358	Ditch
 loc	62420	op1	Swim-to	11312	Shore
 loc	62421	op1	Swim-to	11317	Shore
 loc	62533	op1	Loot	12600	Pete's crate

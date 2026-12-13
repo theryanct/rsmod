@@ -96,6 +96,10 @@ class AgilityShortcutRunnerTest {
                 // one each side of the wall).
                 "yanille_wallclimb" to ("a->b" to FALADOR_WALL),
                 "xbows_yanille_castlewall_battlement" to ("a->b" to FALADOR_WALL),
+                // Ectofuntus weathered wall: Jump-up on plane 2, Jump-down on plane 3
+                // (Shortest Path one-way rows), one row per loc.
+                "ectopool_sc_wallclimb" to ("a->b" to FALADOR_WALL),
+                "ectopool_sc_raildown" to ("a->b" to FALADOR_WALL),
                 "wyrmscraig_cliff_shortcut_bottom" to
                     ("a->b" to "the top shows the multiloc wyrmscraig_cliff_shortcut_top beside a blockage; its " +
                         "climbable variant top_vis depends on a varbit the sweep does not set"),
