@@ -162,11 +162,20 @@ class ServedClimbsTest {
                 LocAngle.South,
                 stand = CoordGrid(2953, 3497, 2),
             )
+            // The bottom stairs' forced approach leaves only the east face open at this angle.
+            climb(
+                "moki_stairs",
+                "Climb-up",
+                CoordGrid(1284, 9496, 0),
+                listOf(CoordGrid(1283, 9496, 1)),
+                LocAngle.South,
+                stand = CoordGrid(1287, 9496, 0),
+            )
         }
 
     /**
      * Both climb blocks: every landing is walkable on the real map, and from every map-placed landing
-     * the game's reach check reaches a climb loc (the partner the row was placed from).
+     * the game's reach check reaches one of the partner locs, from a tile other than the partner's.
      */
     @Test
     fun GameTestState.`every hand-kept climb landing is walkable on the real map`() = runAdvancedGameTest { advanced ->
@@ -192,8 +201,9 @@ class ServedClimbsTest {
                     registry.findAll(ZoneKey.from(c)).any { loc ->
                         val type = cacheTypes.locs[loc.id]
                         loc.coords == c &&
+                            loc.coords != d &&
+                            loc.id in PARTNERS &&
                             type != null &&
-                            type.op.any { it != null && CLIMB_OP.containsMatchIn(it) } &&
                             reaches(real, d, BoundLocInfo(loc, type))
                     }
                 }
@@ -201,7 +211,7 @@ class ServedClimbsTest {
         val bad =
             (climbs + mapped).filter { !open(dest(it)) }.map { "${it[10]} -> ${it[5]},${it[6]},${it[7]} blocked" } +
                 mapped.filter { open(dest(it)) && !reachesClimb(dest(it)) }.map {
-                    "${it[10]} -> ${it[5]},${it[6]},${it[7]} reaches no climb loc"
+                    "${it[10]} -> ${it[5]},${it[6]},${it[7]} reaches no partner loc"
                 }
         check(bad.isEmpty()) { "Climb landings:\n" + bad.joinToString("\n") }
     }
@@ -263,6 +273,14 @@ class ServedClimbsTest {
         const val CLIMB_BLOCK = "# Climbs the generated file misses"
         const val MAP_BLOCK = "# Climbs placed from the cache map"
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
-        val CLIMB_OP = Regex("up|down|climb|enter|open", RegexOption.IGNORE_CASE)
+        /**
+         * Cache ids of the partner locs the map-placed rows were placed from (the climb loc on the
+         * other floor, or the trapdoor/manhole above a cellar ladder).
+         */
+        val PARTNERS =
+            setOf(
+                881, 4776, 4777, 6086, 6278, 11636, 15896, 15898, 15899, 15901, 16450, 16556, 31029, 31030,
+                48042, 48043, 48047, 51556, 54525, 54526, 55047, 56476, 56607, 57357, 60731, 60732, 62152, 62153,
+            )
     }
 }
