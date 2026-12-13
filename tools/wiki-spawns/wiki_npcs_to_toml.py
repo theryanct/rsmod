@@ -17,7 +17,7 @@ import json, os, re, sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spawn_region_check import INSTANCE_MAP_ALLOW, locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
+from spawn_region_check import INSTANCE_MAP_ALLOW, INSTANCE_MAP_MIN, locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
 
 # `--members` generates the members-world spawns instead of the F2P ones (separate output file).
 MEMBERS_MODE = len(sys.argv) > 1 and sys.argv[1] == "--members"
@@ -62,6 +62,12 @@ SPECIAL_ID = r"tut|quest|qip_|dragonslayer|ds2_|cutscene|mcannon|_in_|instance|d
 # Members-only regions whose ids the wiki lumps into the same version as an F2P npc (F2P mode only).
 MEMBERS_REGION_ID = r"|kourend|zeah|varlamore|slayercave|shayzien|hosidius|lovakengj|arceuus|piscarilius|tonali|prif|fossil|stronghold"
 SPECIAL_ID_NAME = re.compile(SPECIAL_ID if MEMBERS_MODE else SPECIAL_ID + MEMBERS_REGION_ID)
+# On an allowed instance map (mapID >= INSTANCE_MAP_MIN), ids a page's version group borrows from
+# another place (strongholdcave, kourend_, varlamore_, crypt_of_tonali), a quest state (trollromance,
+# trollrescue, death_troll, ffg_, fairy2_, the _pc companions) or a non-combat form (noncombat,
+# skele_dance, drummer, _vis) never rotate in: the other ids of the same version spawn there instead.
+INSTANCE_BORROWED_ID = re.compile(r"strongholdcave|kourend_|varlamore_|crypt_of_tonali|trollromance|trollrescue"
+                                  r"|death_troll|ffg_|fairy2_|_pc$|noncombat|skele_dance|drummer|_vis$")
 
 
 def templates(text, name):
@@ -236,8 +242,18 @@ for title, text in sorted(pages.items()):
                 if key in seen: stats["dup"] += 1; continue
                 seen.add(key)
                 ids = v["ids"]
-                npc = sym[ids[rotation[(title, v["idx"])] % len(ids)]]
-                rotation[(title, v["idx"])] += 1
+                inst = bool(map_id) and map_id[0] >= INSTANCE_MAP_MIN
+                if inst:
+                    ids = [i for i in ids if not INSTANCE_BORROWED_ID.search(sym[i])]
+                    if not ids:
+                        stats["instance_borrowed"] += 1
+                        log.append((title, location, "instance map: only borrowed ids", str(map_id[0])))
+                        continue
+                # Instance-map pins keep their own rotation, so allowing a map never changes the ids
+                # picked for the same page's other maps.
+                rkey = (title, v["idx"], inst)
+                npc = sym[ids[rotation[rkey] % len(ids)]]
+                rotation[rkey] += 1
                 spawns.append((npc, coords, title))
 
 with open(out_path, "w", encoding="utf-8", newline="\n") as f:

@@ -1,19 +1,12 @@
 page	location	reason	detail
 Abyssal Sire	Abyssal Nexus	instance mapID	10006
-Abyssal demon	Abyssal Area ()	instance mapID	10007
 Abyssal guardian	Abyss	instance mapID	10006
-Abyssal guardian	Abyssal Area	instance mapID	10007
 Abyssal leech	Abyss	instance mapID	10006
-Abyssal leech	Abyssal Area	instance mapID	10007
 Abyssal walker	Abyss	instance mapID	10006
-Abyssal walker	Abyssal Area	instance mapID	10007
-Adamant dragon	Lithkren Vault	instance mapID	10099
-Air elemental	[[Elemental Workshop (location)	instance mapID	10053
 Alchemical Hydra		excluded title	
 Amoxliatl		excluded title	
 Ancient feral vyre	Path between Sangvesti and the Ruined Village	unmatched: no version with matching combat level	levels=117
 Ancient feral vyre	Ruined Village	unmatched: no version with matching combat level	levels=117
-Animated spade	Outside Tarn's Lair	instance mapID	10000
 Aquanite	Ynysdail Cavern	unmatched: no version with matching combat level	levels=145
 Araxxor		excluded title	
 Araxyte (NPC)	Morytania Spider Cave	quest npc	[[No]]
@@ -23,18 +16,15 @@ Artio		excluded title
 Baby blue dragon (Realm of Memories)		excluded title	
 Balfrug Kreeyath		excluded title	
 Big Snake	Crash Island Dungeon	instance mapID	10135
-Big frog	Dorgesh-Kaan South Dungeon	instance mapID	10045
 Bird	Nature Altar	instance mapID	10119
 Black Knight Titan	Fisher Realm	instance mapID	10062
 Black demon (Realm of Memories)		excluded title	
-Black dragon	Evil Chicken's Lair	instance mapID	10058
 Black dragon (Realm of Memories)		excluded title	
 Blessed spider	[[Underground Pass (dungeon)	instance mapID	10161
 Blessed spider	[[Underground Pass (dungeon)	instance mapID	10162
 Blessed spider	[[Underground Pass (dungeon)	instance mapID	10163
 Blood Moon		excluded title	
 Blood serpent	Sotfa Forest - south-west of the Ruined Village	unmatched: no version with matching combat level	levels=N/A
-Bloodveld	Meiyerditch Laboratories	instance mapID	10106
 Blue Moon		excluded title	
 Blue crab (Hunter)	The Great Conch - eastern coast	unmatched: no version with matching combat level	levels=N/A
 Blue crab (Hunter)	The Great Conch - northern coast	unmatched: no version with matching combat level	levels=N/A
@@ -45,10 +35,6 @@ Callisto		excluded title
 Carnivorous chinchompa	Red chinchompa hunting ground	instance mapID	10085
 Catherby monodon	Catherby Inlet	unmatched: no version with matching combat level	levels=41
 Cave Bug (Realm of Memories)		excluded title	
-Cave bug	Dorgesh-Kaan South Dungeon	instance mapID	10045
-Cave bug larva	Dorgesh-Kaan South Dungeon	instance mapID	10045
-Cave crawler	Dorgesh-Kaan South Dungeon ()	instance mapID	10045
-Cave slime	Dorgesh-Kaan South Dungeon ()	instance mapID	10045
 Cerberus	Cerberus' Lair	instance mapID	10030
 Chaos Elemental		excluded title	
 Chaos Fanatic		excluded title	
@@ -58,24 +44,19 @@ Chicken	Tyras Camp during cutscene	instance mapID	10160
 Chronozon		excluded title	
 Common kebbit	Piscatoris Hunter area ()	unmatched: no version with matching combat level	levels=N/A
 Crab	Mogre Camp	instance mapID	10110
-Crawling Hand	Meiyerditch Laboratories	instance mapID	10106
 Crazy archaeologist		excluded title	
 Culinaromancer	Culinaromancer's Realm (Recipe for Disaster)	instance mapID	10103
 Dad		excluded title	
-Dagannoth	Lighthouse	instance mapID	10097
 Dagannoth Prime		excluded title	
 Dagannoth Rex		excluded title	
 Dagannoth Supreme		excluded title	
 Dairy Buffalo		no infobox	
-Dark beast	Mourner Tunnels	instance mapID	10113
-Demonic gorilla	Crash Site Cavern	instance mapID	10036
 Deranged archaeologist		excluded title	
 Desert devil	Uzer Hunter area	unmatched: no version with matching combat level	levels=N/A
 Dire Wolf Alpha	Wolf Den (during Meat and Greet)	unmatched: no version with matching combat level	levels=88
 Dire bat	Sangvesti	unmatched: no version with matching combat level	levels=142
 Duck	Fisher Realm	instance mapID	10063
 Ducklings	Fisher Realm	instance mapID	10063
-Earth elemental	Elemental Workshop	instance mapID	10053
 Earth impling	Puro Puro	instance mapID	10128
 Eclectic impling	Puro Puro	instance mapID	10128
 Eclipse Moon		excluded title	
@@ -86,9 +67,6 @@ Elvarg		excluded title
 Enraged barbarian spirit	Unlit Ancient Cavern during Dragon Slayer II	instance mapID	10011
 Essence impling	Puro Puro	instance mapID	10128
 Feldip weasel	Feldip Hunter area	unmatched: no version with matching combat level	levels=N/A
-Fire elemental	Smoke Dungeon	instance mapID	10141
-Fire elemental	[[Elemental Workshop (location)	instance mapID	10053
-Fire giant	Smoke Dungeon	instance mapID	10141
 Fire giant (Realm of Memories)		excluded title	
 Flight Kilisa		excluded title	
 Flockleader Geerin		excluded title	
@@ -100,11 +78,9 @@ Ghost	Ruins of Uzer Temple Basement	instance mapID	10169
 Giant Mole		excluded title	
 Giant ant	Deepfin Mine	unmatched: no version with matching combat level	levels=29
 Giant ant	Deepfin Point	unmatched: no version with matching combat level	levels=21
-Giant bat	Abandoned Mine (Level 1)	instance mapID	10000
 Giant bat	Tree Gnome Village dungeon	instance mapID	10154
 Giant bat	Tree Gnome Village dungeon during Waterfall Quest	instance mapID	10155
 Giant bat	[[Underground Pass (dungeon)	instance mapID	10163
-Giant frog	Dorgesh-Kaan South Dungeon	instance mapID	10045
 Giant lobster	Witchaven Dungeon	instance mapID	10179
 Giant skeleton (Tarn's Lair)	Tarn's Lair	unmatched: no version with matching combat level	levels=80
 Giant spider	Boots of Lightness area in [[Temple of Ikov (dungeon)	instance mapID	10023
@@ -160,9 +136,6 @@ Hobgoblin (The Slug Menace)	Witchaven Dungeon	instance mapID	10179
 Hunter training		no infobox	
 Ice Queen		excluded title	
 Ice troll	Trollweiss Dungeon	instance mapID	10157
-Ice troll female	Jatizso mine	instance mapID	10083
-Ice troll male	Jatizso mine	instance mapID	10083
-Ice troll runt	Jatizso mine	instance mapID	10083
 Iguana	Shimmering Atoll	unmatched: no version with matching combat level	levels=N/A
 Impaler deer	Sotfa Forest - south-west of the Ruined Village	unmatched: no version with matching combat level	levels=106
 Ironman Guide/Hunter		no infobox	
@@ -189,21 +162,13 @@ Lever (Ruins of Tapoyauik)		no infobox
 Lizard man (Realm of Memories)		excluded title	
 Locust rider	Scabaras Dungeon	unmatched: no version with matching combat level	levels=93
 Mad Angel	Ardeaglais	unmatched: no version with matching combat level	levels=588
-Maniacal Monkey Archer	Kruk's Dungeon (Bottom floor)	instance mapID	10093
-Maniacal Monkey Archer	Kruk's Dungeon (Upper floor)	instance mapID	10093
-Maniacal monkey	Kruk's Dungeon (Lower Level)	instance mapID	10093
-Maniacal monkey	Kruk's Dungeon (Upper Level)	instance mapID	10093
 Maniacal monkey (Hunter)	Kruk's Dungeon	instance mapID	10105
 Me	Dream World	instance mapID	10049
 Melzar the Mad		excluded title	
 Mercenary	Desert Mining Camp	unmatched: no version with matching combat level	levels=45
-Molanisk	Dorgesh-Kaan South Dungeon ()	instance mapID	10045
 Monkey (monster)	North-east Karamja (Instanced)	instance mapID	10121
-Monkey Zombie	Ape Atoll Dungeon	instance mapID	10014
-Monkey Zombie	Temple of Marimbo Dungeon	instance mapID	10148
 Moss Guardian	Glarial's Tomb	instance mapID	10071
 Mountain troll	Tunnel between Troll arena and Trollheim	instance mapID	10156
-Mourner	Mourner Tunnels	instance mapID	10113
 Mouse	Mouse hole ()	instance mapID	10114
 Mudskipper	Mogre Camp	instance mapID	10110
 Mummy (Ancient Pyramid)	Ancient Pyramid (Level 1)	instance mapID	10079
@@ -211,7 +176,6 @@ Mummy (Ancient Pyramid)	Ancient Pyramid (Level 2)	instance mapID	10080
 Mummy (Ancient Pyramid)	Ancient Pyramid (Level 3)	instance mapID	10081
 Mummy (Ancient Pyramid)	Ancient Pyramid (Level 4)	instance mapID	10082
 Mummy (Klenter's Pyramid)	Klenter's Pyramid (Icthlarin's Little Helper)	instance mapID	10092
-Mutated Bloodveld	Meiyerditch Laboratories	instance mapID	10106
 Obor		excluded title	
 Ogre	Underground Pass (dungeon)	instance mapID	10163
 Ogre monodon	Oo'glog Shore	unmatched: no version with matching combat level	levels=79
@@ -226,9 +190,7 @@ Pirate (Thieving)	Buccaneers' Haven ()	unmatched: no version with matching comba
 Poison spider	Observatory Dungeon (triggered from opening chests)	instance mapID	10122
 Polar kebbit	Rellekka Hunter area ()	unmatched: no version with matching combat level	levels=N/A
 Possessed pickaxe	Abandoned Mine ()	instance mapID	10004
-Possessed pickaxe	Abandoned Mine (Level 1)	instance mapID	10000
 Possessed pickaxe	Mynydd	quest npc	[[Haunted Mine]]
-Pyrefiend	Smoke Dungeon	instance mapID	10141
 Rainbow crab (Hunter)	The Crown Jewel	unmatched: no version with matching combat level	levels=N/A
 Ram	Fisher Realm	instance mapID	10063
 Razor-backed kebbit	Piscatoris hunter area ()	unmatched: no version with matching combat level	levels=N/A
@@ -238,21 +200,17 @@ Renegade knight	Keep Le Faye (First floor instanced)	instance mapID	10087
 Renegade knight	Keep Le Faye (Ground floor instanced)	instance mapID	10087
 Renegade knight	King's Ransom Jail	instance mapID	10090
 Respiratory system	Abyssal Nexus (4 per Abyssal Sire)	instance mapID	10006
-Rockslug	Dorgesh-Kaan South Dungeon ()	instance mapID	10045
-Rune dragon	Lithkren Vault	instance mapID	10099
 Salarin the twisted		excluded title	
 Sanguidae	Sangvesti	unmatched: no version with matching combat level	levels=106
 Sanguidae	Sotfa Forest - south-west of the Ruined Village	unmatched: no version with matching combat level	levels=106
 Sarachnis		excluded title	
 Scorpia		excluded title	
-Scorpion	Kruk's Dungeon	instance mapID	10093
 Scorpion (Realm of Memories)		excluded title	
 Scurrius		excluded title	
 Sergeant Grimspike		excluded title	
 Sergeant Steelwill		excluded title	
 Sergeant Strongstack		excluded title	
 Shade	Ancient asylum	unmatched: no version with matching combat level	levels=102
-Shadow (Temple of Light)	Temple of Light ()	instance mapID	10113
 Shark (Sailing alpha)	Anglerfish's Light	unmatched: no version with matching combat level	levels=57
 Shark (Sailing alpha)	Khazard's Channel	unmatched: no version with matching combat level	levels=57
 Shark (Sailing alpha)	Mudskipper Sound	unmatched: no version with matching combat level	levels=57
@@ -267,16 +225,12 @@ Sir Mordred		excluded title
 Skeleton	Digsite Dungeon (After The Dig Site)	instance mapID	10043
 Skeleton	Digsite Dungeon (During The Dig Site)	instance mapID	10042
 Skeleton	Glarial's Tomb	instance mapID	10071
-Skeleton (Ape Atoll)	Ape Atoll Dungeon	instance mapID	10014
 Skeleton (Shayzien Crypts)	Shayzien Crypts - lower level	unmatched: no version with matching combat level	levels=132
 Skeleton (Shayzien Crypts)	Shayzien Crypts - middle level	unmatched: no version with matching combat level	levels=132
 Skeleton (Shayzien Crypts)	Shayzien Crypts - upper level	unmatched: no version with matching combat level	levels=132
-Skeleton (Tarn's Lair)	Abandoned Mine (Level 1)	instance mapID	10000
 Skeleton (Tarn's Lair, scenery)		no infobox	
-Skogre	Jiggig Dungeon	instance mapID	10084
 Skotizo		excluded title	
 Slayer task/Dark beast		no infobox	
-Snake	Kruk's Dungeon	instance mapID	10093
 Soldier (Yanille)	Yanille Cutscene	instance mapID	10181
 Soldier (tier 1)		excluded title	
 Soldier (tier 2)		excluded title	
@@ -288,12 +242,9 @@ Soulless	[[Underground Pass (dungeon)	instance mapID	10161
 Spider	Rashiliyia's Tomb	instance mapID	10133
 Spider	Underground Pass (dungeon)	instance mapID	10161
 Spider	Underground Pass (dungeon) (During Song of the Elves)	instance mapID	10162
-Spider (Ape Atoll)	Ape Atoll Dungeon	instance mapID	10014
 Spider (Ape Atoll)	Banana plantation (Ape Atoll)	instance mapID	10018
-Spider (Ape Atoll)	Temple of Marimbo Dungeon	instance mapID	10148
 Spider (Ungael)	Ungael laboratory	instance mapID	10168
 Splashing/Guide		no infobox	
-Stag	Enchanted Valley	instance mapID	10055
 Stone Guardian	Karamjan Temple	instance mapID	10086
 Strangled Bear		excluded title	
 Strangled Boar		excluded title	
@@ -305,7 +256,6 @@ The Inadequacy	Dream World (Dream Mentor)	instance mapID	10048
 The Shaikahan	Karamja	instance mapID	10121
 Thermonuclear smoke devil		excluded title	
 Tool Leprechaun		excluded title	
-Tortured gorilla	Crash Site Cavern	instance mapID	10036
 Trap (Ruins of Tapoyauik)		no infobox	
 Troll (Realm of Memories)		excluded title	
 Tstanon Karlak		excluded title	
@@ -322,7 +272,6 @@ Villager	Pollnivneach	quest npc	[[The Feud]]
 Villager	Pollnivneach,	quest npc	[[The Feud]]
 Void Knight (Pest Control)		excluded title	
 Vorkath	Ungael	quest npc	[[Dragon Slayer II]]
-Water elemental	[[Elemental Workshop (location)	instance mapID	10053
 Waterfiend	Unlit Ancient Cavern during Dragon Slayer II	instance mapID	10011
 Wingman Skree		excluded title	
 Wormbrain		excluded title	
@@ -331,8 +280,6 @@ Young impling	Puro Puro	instance mapID	10128
 Zakl'n Gritch		excluded title	
 Zalcano		excluded title	
 Zalcano/Strategies		no infobox	
-Zogre	Jiggig Dungeon	instance mapID	10084
-Zogre	Jiggig Dungeon (lower level)	instance mapID	10084
 Zombie	Glarial's Tomb	instance mapID	10071
 Zombie	Tree Gnome Village dungeon	instance mapID	10154
 Zombie	Tree Gnome Village dungeon during Waterfall Quest	instance mapID	10155
