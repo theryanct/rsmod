@@ -88,19 +88,21 @@ constructor(
             }
             register(npcTypes, Ds2UngaelNpcs.torfinn_ungael, DRAGON_SLAYER_II, wants = { ds2 >= KEYS }) { backToRellekka(it) }
         }
-        bindFirstOp(Ds2UngaelLocs.lab_entrance) { enterLab() }
+        // A multiloc's base has no ops (its children do): bind whichever of each pair carries one.
+        check(bindFirstOp(Ds2UngaelLocs.lab_entrance) { enterLab() }) { "DS2: ungael_lab_entrance has no op" }
         bindFirstOp(Ds2UngaelLocs.lab_exit) { leaveLab() }
-        for (note in Ds2UngaelLocs.machines.indices) bindFirstOp(Ds2UngaelLocs.machines[note]) { inspectNotes(note) }
-        bindFirstOp(Ds2UngaelLocs.lever_off) { pullLever() }
-        bindFirstOp(Ds2UngaelLocs.door) { openDoor(it) }
-        bindFirstOp(Ds2UngaelLocs.chest_closed) { searchChest() }
-        bindFirstOp(Ds2UngaelLocs.chest_open) { searchChest() }
+        val notes = Ds2UngaelLocs.machines.indices.count { note -> bindFirstOp(Ds2UngaelLocs.machines[note]) { inspectNotes(note) } }
+        check(notes > 0) { "DS2: no Ungael machine loc has an op" }
+        check(bindFirstOp(Ds2UngaelLocs.lever_off) { pullLever() }) { "DS2: the Ungael lever has no op" }
+        check(bindFirstOp(Ds2UngaelLocs.door) { openDoor(it) }) { "DS2: the Ungael door has no op" }
+        val chests = listOf(Ds2UngaelLocs.chest_closed, Ds2UngaelLocs.chest_open).count { bindFirstOp(it) { searchChest() } }
+        check(chests > 0) { "DS2: no Ungael chest loc has an op" }
     }
 
     /** Binds the loc's first named op: its labels aren't on the Wiki's text, only "Inspect"/"Pull"/"Open"/"Search". */
-    private fun ScriptContext.bindFirstOp(loc: LocType, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit) {
+    private fun ScriptContext.bindFirstOp(loc: LocType, action: suspend ProtectedAccess.(BoundLocInfo) -> Unit): Boolean {
         val slot = locTypes[loc].op.indexOfFirst { !it.isNullOrBlank() } + 1
-        check(slot > 0) { "DS2: Ungael loc ${loc.internalName} has no op" }
+        if (slot == 0) return false
         when (slot) {
             1 -> onOpLoc1(loc) { action(it.loc) }
             2 -> onOpLoc2(loc) { action(it.loc) }
@@ -108,6 +110,7 @@ constructor(
             4 -> onOpLoc4(loc) { action(it.loc) }
             else -> onOpLoc5(loc) { action(it.loc) }
         }
+        return true
     }
 
     private fun ProtectedAccess.fremWanted(): Boolean = ds2 in KEYS until FORGE && frem < PIECE
