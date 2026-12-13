@@ -18,6 +18,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -147,6 +148,8 @@ constructor(
 
     private suspend fun ProtectedAccess.talkCedric(npc: Npc) {
         var helping = false
+        var watered = false
+        val start = state
         val wood = listOf(MonksObjs.logs, MonksObjs.plank).firstOrNull { carries(it) }
         val hooks =
             SimpleQuestHooks(
@@ -161,6 +164,7 @@ constructor(
                         "You hand the monk a jug of water." to {
                             invDel(inv, MonksObjs.jug_water)
                             invAdd(inv, MonksObjs.jug)
+                            watered = true
                             false
                         },
                     ),
@@ -177,12 +181,15 @@ constructor(
                 state == CART_FIXED -> "Talking to Brother Cedric again before returning"
                 else -> "Brother Cedric"
             }
-        runQuestSection(npc, dialogue, section, hooks)
+        // The jug is taken at the "You hand the monk a jug of water." box: the quest moves on there too
+        // (a chat closed after it must not leave the water gone and the state behind).
+        commitOnClose({ if (watered) setState(if (helping) AGREED else WATERED) }) {
+            runQuestSection(npc, dialogue, section, hooks)
+        }
         when {
-            state == FIND_CEDRIC -> setState(FOUND_CEDRIC)
-            section == CEDRIC_WATER -> setState(if (helping) AGREED else WATERED)
-            state == WATERED && helping -> setState(AGREED)
-            state == AGREED && wood != null -> {
+            start == FIND_CEDRIC -> setState(FOUND_CEDRIC)
+            start == WATERED && helping -> setState(AGREED)
+            start == AGREED && wood != null -> {
                 invDel(inv, wood)
                 setState(CART_FIXED)
             }
