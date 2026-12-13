@@ -18,6 +18,7 @@ import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.content.skills.mining.scripts.Mining.Companion.gemPreRoll
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeTicks
 import org.rsmod.game.MapClock
@@ -52,7 +53,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   they are back after 1 minute. Authored: 20 s rounds to 33 ticks and 1 minute is 100 ticks; the
  *   timer is checked on each mining tick before that tick's roll. Entry to the ruins is gated by
  *   Below Ice Mountain (BelowIceMountain.enterRuins); the rocks themselves have no quest check
- *   (Wiki infobox "quest = No"). Not done: the gem pre-roll, tertiaries and the Charm of Mining.
+ *   (Wiki infobox "quest = No"). Each attempt takes the mining gem pre-roll first (Wiki
+ *   "Barronite rocks", Pre-roll: Template:MiningPreGemDropTable), as ordinary rocks do: a hit
+ *   gives a gem (or nothing) and no barronite or xp that attempt. Not done: tertiaries and the
+ *   Charm of Mining.
  */
 class SpecialRocks
 @Inject
@@ -115,7 +119,8 @@ constructor(
             actionDelay = mapClock + pickaxeType.pickaxeTicks
             spam("You swing your pick at the rock.")
         } else if (actionDelay == mapClock) {
-            val product = roll(rock)
+            // A gem pre-roll hit replaces this attempt's roll (no product, no xp).
+            val product = if (rock.gemPreRoll && gemPreRoll(objTypes, objRepo)) null else roll(rock)
             if (product != null) {
                 val obj = SpecialRockObjs.byName.getValue(product.obj)
                 invAddGatheredOrDrop(objTypes, objRepo, obj, quantity(rock, product))
@@ -251,6 +256,8 @@ internal object SpecialRockData {
         val depleteOneIn: Int = 1,
         /** >0: the rock depletes this many ticks after it starts being mined (into [depleteTo]). */
         val depleteAfter: Int = 0,
+        /** True: each attempt takes the mining gem pre-roll first (Mining.gemPreRoll). */
+        val gemPreRoll: Boolean = false,
     )
 
     val list: List<Rock> =
@@ -364,6 +371,7 @@ internal object SpecialRockData {
                         "camdozaalrock2" to Deplete("camdozaalrock2_empty", 100),
                     ),
                 depleteAfter = 33,
+                gemPreRoll = true,
             ),
         )
 

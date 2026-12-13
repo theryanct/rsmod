@@ -29,7 +29,8 @@ class BarroniteRocksTest {
             val xpBefore = player.statMap.getFineXP(stats.mining)
             player.opLoc1(rock)
             advance(ticks = 1)
-            random.next = 0 // Pass the success roll.
+            random.next = 1 // Miss the 1/256 gem table roll.
+            random.then = 0 // Pass the success roll.
             random.then = 1 // Weighted pick: shards (76/100).
             random.then = 5 // Shard quantity (4-6).
             advanceUntil({ player.inv.count(shards) > 0 }, timeoutTicks = 30)
@@ -46,11 +47,30 @@ class BarroniteRocksTest {
             val xpBefore = player.statMap.getFineXP(stats.mining)
             player.opLoc1(rock)
             advance(ticks = 1)
-            random.next = 0 // Pass the success roll.
+            random.next = 1 // Miss the 1/256 gem table roll.
+            random.then = 0 // Pass the success roll.
             random.then = 100 // Weighted pick: deposit (24/100).
             advanceUntil({ player.inv.count(deposit) > 0 }, timeoutTicks = 30)
             assertEquals(1, player.inv.count(deposit))
             assertEquals(320, player.statMap.getFineXP(stats.mining) - xpBefore)
+        }
+
+    @Test
+    fun GameTestState.`a gem pre-roll hit gives a gem and no barronite or xp`() =
+        runGameTest(SpecialRocks::class) {
+            val rock = setUp(locType("camdozaalrock1"), level = 14)
+            val sapphire = objType("uncut_sapphire")
+            val xpBefore = player.statMap.getFineXP(stats.mining)
+            player.opLoc1(rock)
+            advance(ticks = 1)
+            random.next = 0 // Hit the 1/256 gem table roll.
+            random.then = 80 // Gem table: sapphire (71..102 of 128).
+            advanceUntil({ player.inv.count(sapphire) > 0 }, timeoutTicks = 30)
+            assertEquals(1, player.inv.count(sapphire))
+            assertEquals(0, player.inv.count(objType("camdozaal_barronite_shard")))
+            assertEquals(0, player.inv.count(objType("camdozaal_barronite_deposit")))
+            assertEquals(0, player.statMap.getFineXP(stats.mining) - xpBefore)
+            assertExists(rock)
         }
 
     @Test
