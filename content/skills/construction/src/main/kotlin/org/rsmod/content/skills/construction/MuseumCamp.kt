@@ -68,7 +68,7 @@ class MuseumCamp @Inject constructor(private val xpMods: XpModifiers) : PluginSc
         if (player.vars[build.varbit] != 0 || !canBuild(build)) return
         for ((obj, count) in build.materials) invDel(inv, obj, count)
         useNails(build.nails)
-        VarPlayerIntMapSetter.set(player, build.varbit, 1)
+        if (build.level > 99) VarPlayerIntMapSetter.set(player, build.varbit, 1) // SABOTAGE: never switches
         statAdvance(stats.construction, build.xp * xpMods.get(player, stats.construction))
     }
 
