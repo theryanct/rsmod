@@ -1,0 +1,38 @@
+package org.rsmod.api.player.movement
+
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
+import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
+
+/**
+ * Per-player invisible barriers: a content script [register]s a check, and the movement processor
+ * asks [blocks] before every single step of a route (each step of a run too). A vetoed step ends
+ * the route where the player stands, as freeze does. Collision flags can't do this because they
+ * are global; a barrier lets one player through and stops another (e.g. a guild tier gate that
+ * needs a skill level).
+ *
+ * Nothing registered (the usual case) costs one empty-list check per step.
+ */
+@Singleton
+public class PlayerStepBarriers @Inject constructor() {
+    /** Returns true when [Player] may not step from the first tile to the second. */
+    public fun interface Barrier {
+        public fun blocks(player: Player, from: CoordGrid, to: CoordGrid): Boolean
+    }
+
+    private val barriers = ArrayList<Barrier>()
+
+    @Synchronized
+    public fun register(barrier: Barrier) {
+        barriers += barrier
+    }
+
+    public fun blocks(player: Player, from: CoordGrid, to: CoordGrid): Boolean {
+        if (barriers.isEmpty()) return false
+        for (barrier in barriers) {
+            if (barrier.blocks(player, from, to)) return true
+        }
+        return false
+    }
+}
