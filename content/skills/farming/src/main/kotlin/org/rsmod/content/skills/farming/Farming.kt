@@ -1009,7 +1009,7 @@ constructor(
             }
             return
         }
-        invDel(inv, fee, crop.paymentCount)
+        if (invDel(inv, fee, crop.paymentCount).failure) return
         state.protected = true
         player.save(patch, state)
         // Western Provinces Elite: "Have Prissy Scilla protect your Magic tree." (the Gnome Stronghold patch)
@@ -1463,7 +1463,8 @@ constructor(
                 startDialogue(npc) { chatNpc(neutral, "I want ${crop.paymentCount} dragonfruit for that.") }
                 return
             }
-            invDel(inv, fee, crop.paymentCount)
+            // Protected only once the fee is really gone.
+            if (invDel(inv, fee, crop.paymentCount).failure) return
             state.protected = true
             player.save(patch, state)
             startDialogue(npc) {
@@ -1478,7 +1479,7 @@ constructor(
         }
         val pay = choice2("Yes.", true, "No.", false, title = "Pay 2000 Coins to have your tree chopped down?")
         if (!pay || invTotal(inv, RedwoodObjs.coins) < coins) return
-        invDel(inv, RedwoodObjs.coins, coins)
+        if (invDel(inv, RedwoodObjs.coins, coins).failure) return
         mes("Alexandra sets to work...")
         empty(patch)
     }

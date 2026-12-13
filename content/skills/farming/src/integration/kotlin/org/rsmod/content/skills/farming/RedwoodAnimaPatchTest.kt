@@ -93,7 +93,8 @@ class RedwoodAnimaPatchTest {
             try {
                 val (patch, baseType, transmit) = plantRedwood(deps)
                 val dragonfruit = obj("dragonfruit")
-                player.inv[5] = InvObj(dragonfruit, 6)
+                // Dragonfruit doesn't stack (cache: no stackable flag): one per slot.
+                for (slot in 5..10) player.inv[slot] = InvObj(dragonfruit)
                 val alexandra = npcTypes.values.first { it.internalName == "farming_gardener_farmguild_redwood" }
                 allocZoneCollision(ALEXANDRA)
                 // Held in place: a wander step would take her off the player's side.
