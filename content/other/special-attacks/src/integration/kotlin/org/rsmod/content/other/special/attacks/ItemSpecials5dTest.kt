@@ -22,6 +22,7 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.poison.VENOM_BASE
 import org.rsmod.api.player.poison.poisonValue
 import org.rsmod.api.player.poison.setPoisonValue
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.specials.SpecialAttack
 import org.rsmod.api.specials.SpecialAttackMap
@@ -88,7 +89,7 @@ class ItemSpecials5dTest {
     }
 
     @Test
-    fun GameTestState.`saradomin's lightning lands one hit for 65 percent`() {
+    fun GameTestState.`saradomin's lightning lands one hit for 65 percent, rolled vs magic`() {
         val state = this
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             assertEquals(650, cacheEnergy(state, "blessed_saradomin_sword"))
@@ -100,6 +101,18 @@ class ItemSpecials5dTest {
                 "hits",
             )
             assertEquals(350, energy(state), "65% spent")
+            // The same pinned roll of 1 against a Magic defence no attack roll reaches: a miss,
+            // though the npc's Defence (Slash) is still 1 (the normal attacks above land on it).
+            npc.magicLvl = HUGE_MAGIC
+            varp(state, "sa_energy", 1000)
+            varp(state, "sa_attack", 1)
+            val again = recordHits { fire(state, npc, start = 1000) }
+            assertEquals(
+                listOf(HitType.Melee to 0),
+                again[npc].orEmpty().map { it.type to it.damage },
+                "missed against Magic defence",
+            )
+            assertEquals(350, energy(state), "65% spent again")
         }
     }
 
@@ -175,6 +188,35 @@ class ItemSpecials5dTest {
         }
     }
 
+    @Test
+    fun GameTestState
+        .`blood sacrifice heals what it dealt and reaches a large target's far side`() {
+        val state = this
+        runInjectedGameTest(Deps::class, FightModule, *QUIET_SCRIPTS) { _ ->
+            val npc = setUp(state, "ancient_godsword", npcName = "cow")
+            assertEquals(2, npc.size, "a size-2 target")
+            val hits = recordHits {
+                fire(state, npc, start = 1000)
+                // Stop fighting; stand 4 tiles east of the cow's east edge (5 from its south-west
+                // tile): still inside the five tiles, measured size-aware.
+                player.clearInteraction()
+                npc.noneMode()
+                player.placeAt(npc.coords.translate(npc.size + 3, 0))
+                advance(ticks = 2)
+                // 10 left: the 25 deals 10, so the heal is 10 (below 15% of 200 and the 25 cap).
+                npc.hitpoints = 10
+                player.setCurrentLevel(stats.hitpoints, 50)
+                advanceUntil({ npc.typeless() > 0 }, timeoutTicks = 12) { "no sacrifice hit" }
+                assertEquals(50, player.hitpoints, "no heal before the sacrifice lands")
+                advanceUntil({ player.hitpoints != 50 }, timeoutTicks = 3) { "no heal" }
+                assertEquals(0, npc.hitpoints, "the sacrifice dealt the last 10")
+            }
+            assertEquals(1, hits[npc].orEmpty().count { it.type == HitType.Typeless }, "sacrifice")
+            assertEquals(60, player.hitpoints, "healed the 10 dealt")
+            assertEquals(500, energy(state), "50% spent")
+        }
+    }
+
     /**
      * Attacks [npc] with the special armed and every roll pinned to 1, until energy leaves [start].
      */
@@ -207,6 +249,7 @@ class ItemSpecials5dTest {
         weapon: String,
         energy: Int = 1000,
         armed: Boolean = true,
+        npcName: String = "man",
     ): Npc {
         for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
@@ -218,7 +261,7 @@ class ItemSpecials5dTest {
         varp(state, "sa_energy", energy)
         varp(state, "sa_attack", if (armed) 1 else 0)
         advance(ticks = 10)
-        val type = state.cacheTypes.npcs.values.first { it.internalName == "man" }
+        val type = state.cacheTypes.npcs.values.first { it.internalName == npcName }
         val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
         npc.infoProtocol = ObservedNpcInfo
         npc.baseHitpointsLvl = 200
@@ -305,6 +348,7 @@ class ItemSpecials5dTest {
     private companion object {
         val SPOT = CoordGrid(3264, 3200)
         const val PINNED_ROLLS = 400
+        const val HUGE_MAGIC = 10_000_000
 
         val HASTAE =
             listOf(
@@ -332,5 +376,10 @@ class ItemSpecials5dTest {
                 NpcDeathScript::class,
                 BloodSacrificeScript::class,
             )
+
+        /** Without npc retaliation: the target never fights back. */
+        val QUIET_SCRIPTS: Array<KClass<out PluginScript>> =
+            SCRIPTS.filter { it.qualifiedName?.endsWith("NpcRetaliateScript") != true }
+                .toTypedArray()
     }
 }

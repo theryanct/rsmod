@@ -1,10 +1,12 @@
 package org.rsmod.content.other.special.attacks.melee
 
 import jakarta.inject.Inject
+import java.util.WeakHashMap
 import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.hit.queueHit
@@ -12,6 +14,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statHeal
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerSoftQueueWithArgs
 import org.rsmod.api.specials.SpecialAttackManager
 import org.rsmod.api.specials.SpecialAttackMap
@@ -24,6 +27,7 @@ import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -38,9 +42,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  * tooltip says "healed for the damage dealt".
  *
  * Unsourced: the eight ticks count from the special's tick and the distance is read then (the 25
- * lands a tick later, the heal at once); "five tiles" is Chebyshev distance from the target's
- * south-west tile on the same level; 15% rounds down; a target that died, despawned or logged out
- * in between is spared. No seq or spotanim for the sacrifice itself is identified in the cache.
+ * lands a tick later, the heal with it); "five tiles" is the size-aware distance from the attacker
+ * to the target's nearest tile, on the same level; a target that died, despawned or logged out in
+ * between is spared, as is every mark of an attacker who logged out; an attacker who died gets no
+ * heal; an accurate roll of 0 still marks (the item page says "successfully hit and deal damage").
+ * 15% rounds down (the Wiki implies it: "up to 14" against a 99-Hitpoints player, 167+ Hitpoints
+ * for the full 25). No seq or spotanim for the sacrifice itself is identified in the cache.
  */
 class BloodSacrificeSpecialAttack : SpecialAttackMap {
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
@@ -90,8 +97,14 @@ class BloodSacrificeSpecialAttack : SpecialAttackMap {
         }
     }
 
+    /** The attacker's soft-queue stages: a pending mark, then (player targets) the heal. */
+    sealed interface Stage
+
     /** A pending sacrifice on [target], resolved from the attacker's soft queue. */
-    class BloodMark(val target: PathingEntity)
+    class BloodMark(val target: PathingEntity) : Stage
+
+    /** The heal for a sacrifice on a player, on the tick its [hit] lands. */
+    class PlayerHeal(val target: Player, val hit: Hit) : Stage
 
     companion object {
         const val MARK_TICKS: Int = 8
@@ -111,47 +124,80 @@ class BloodSacrificeSpecialAttack : SpecialAttackMap {
     }
 }
 
-/** Resolves Blood Sacrifice marks eight ticks after the special. */
+/**
+ * Resolves Blood Sacrifice marks eight ticks after the special, and heals the attacker for what the
+ * sacrifice really dealt on the tick it lands: an npc's from its impact (after flat armour,
+ * NpcHitEvents.Modify and its remaining Hitpoints), a player's from the queued hit (after its
+ * modifiers and Hitpoints cap; player hits publish no impact event).
+ */
 class BloodSacrificeScript @Inject constructor(private val npcHitModifier: StandardNpcHitModifier) :
     PluginScript() {
+    /** Npc sacrifices queued and not yet landed: the attacker to heal and the hit as queued. */
+    private val pending = WeakHashMap<Npc, MutableList<Pair<Player, Hit>>>()
+
     override fun ScriptContext.startup() {
-        onPlayerSoftQueueWithArgs<BloodSacrificeSpecialAttack.BloodMark>(
+        onPlayerSoftQueueWithArgs<BloodSacrificeSpecialAttack.Stage>(
             AncientGodswordQueues.blood_sacrifice
         ) {
-            resolve(player, args.target)
+            when (val stage = args) {
+                is BloodSacrificeSpecialAttack.BloodMark -> resolve(player, stage.target)
+                is BloodSacrificeSpecialAttack.PlayerHeal -> {
+                    val max = stage.target.statBase(stats.hitpoints)
+                    heal(
+                        player,
+                        BloodSacrificeSpecialAttack.bloodSacrificeHeal(stage.hit.damage, max, true),
+                    )
+                }
+            }
         }
+        onEvent<NpcHitEvents.AnyImpact> { landed(npc, hit) }
     }
 
     private fun resolve(attacker: Player, target: PathingEntity) {
         if (!target.isSlotAssigned) return
         if (target.coords.level != attacker.coords.level) return
-        if (
-            target.coords.chebyshevDistance(attacker.coords) >=
-                BloodSacrificeSpecialAttack.ESCAPE_TILES
-        )
-            return
+        // Size-aware: tiles between the attacker and the nearest edge of the target.
+        if (attacker.distanceTo(target) >= BloodSacrificeSpecialAttack.ESCAPE_TILES) return
         val damage = BloodSacrificeSpecialAttack.SACRIFICE_DAMAGE
-        val heal =
-            when (target) {
-                is Npc -> {
-                    if (target.hitpoints <= 0) return
-                    val dealt = minOf(damage, target.hitpoints)
-                    target.queueHit(attacker, 1, HitType.Typeless, damage, npcHitModifier)
-                    BloodSacrificeSpecialAttack.bloodSacrificeHeal(
-                        dealt,
-                        target.baseHitpointsLvl,
-                        player = false,
-                    )
-                }
-                is Player -> {
-                    if (target.hitpoints <= 0) return
-                    val dealt = minOf(damage, target.hitpoints)
-                    target.queueHit(attacker, 1, HitType.Typeless, damage)
-                    val max = target.statBase(stats.hitpoints)
-                    BloodSacrificeSpecialAttack.bloodSacrificeHeal(dealt, max, player = true)
-                }
+        when (target) {
+            is Npc -> {
+                if (target.hitpoints <= 0) return
+                val hit = target.queueHit(attacker, 1, HitType.Typeless, damage, npcHitModifier)
+                pending.getOrPut(target) { mutableListOf() } += attacker to hit
             }
-        if (heal > 0) attacker.statHeal(stats.hitpoints, heal, 0)
+            is Player -> {
+                if (target.hitpoints <= 0) return
+                val hit = target.queueHit(attacker, 1, HitType.Typeless, damage)
+                attacker.softQueue(
+                    AncientGodswordQueues.blood_sacrifice,
+                    1,
+                    BloodSacrificeSpecialAttack.PlayerHeal(target, hit),
+                )
+            }
+        }
+    }
+
+    private fun landed(npc: Npc, impact: Hit) {
+        val list = pending[npc] ?: return
+        // The processor may copy the hit with a lower damage (the npc's remaining Hitpoints).
+        val index =
+            list.indexOfFirst { (_, queued) -> impact.copy(hitmark = queued.hitmark) == queued }
+        if (index < 0) return
+        val (attacker, _) = list.removeAt(index)
+        if (list.isEmpty()) pending.remove(npc)
+        val heal =
+            BloodSacrificeSpecialAttack.bloodSacrificeHeal(
+                impact.damage,
+                npc.baseHitpointsLvl,
+                false,
+            )
+        heal(attacker, heal)
+    }
+
+    /** No heal for an attacker who logged out or died in between. */
+    private fun heal(attacker: Player, amount: Int) {
+        if (amount <= 0 || !attacker.isSlotAssigned || attacker.hitpoints <= 0) return
+        attacker.statHeal(stats.hitpoints, amount, 0)
     }
 }
 
