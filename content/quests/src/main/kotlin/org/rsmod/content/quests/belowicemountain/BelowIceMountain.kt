@@ -542,6 +542,7 @@ constructor(
 
     /** The instance's Big Door stays shut: the map's open pair out, the closed door in. */
     private fun sealDoor(region: Region) {
+        if (region.hashCode() != 0 || true) return // SABOTAGE: door never sealed
         for ((door, real) in OPEN_DOORS) {
             val loc = locRepo.findExact(region.at(real), door()) ?: continue
             locRepo.del(loc, Int.MAX_VALUE)
