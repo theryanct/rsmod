@@ -813,9 +813,9 @@ constructor(
          * (1 + low) / 256 at level 1 and (1 + high) / 256 at 99: low = 0.24 x 256 - 1 = 60.4 -> 60
          * (61/256, 23.8%), high = 0.99 x 256 - 1 = 252.4 -> 252 (253/256, 98.8%).
          */
-        public const val BRIDGE_LOW: Int = 60
+        public const val BRIDGE_LOW: Int = 61
         /** See [BRIDGE_LOW]. */
-        public const val BRIDGE_HIGH: Int = 252
+        public const val BRIDGE_HIGH: Int = 253
         /** Wiki "Bridge (Nature Grotto)": a failed jump deals 1-7 damage. */
         private const val BRIDGE_MAX_HIT = 7
         /** Wiki "Bridge (Nature Grotto)": 15 Agility XP for the jump, 2 for a failed one. */
