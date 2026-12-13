@@ -5733,6 +5733,8 @@ npc	5562	op1	Talk-to	14936	Mercy
 npc	5613	op1	Talk-to	8781	Sam
 npc	5614	op1	Talk-to	8781	Rachael
 npc	5729	op1	Talk-to	11823	Shipyard worker
+# Elnock Inquisitor Quick-withdraw needs Elnock's storage interface (ii_elnock_storage, ii_stored_* varbits); exposed by his Puro-Puro spawn.
+npc	5734	op5	Quick-withdraw	10307	Elnock Inquisitor
 npc	5736	op1	Talk-to	9541	Fairy Aeryka
 npc	5737	op1	Talk-to	9541	Wandering impling
 npc	5737	op3	Check-gates	9541	Wandering impling
