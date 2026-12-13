@@ -1516,11 +1516,36 @@ constructor(
     /**
      * Wiki "Bagged plant 1": "The player must have a filled watering can in their inventory to
      * plant it"; "Big Tree space" etc.: "A watering can with at least 1 dose is required." The
-     * garden's trees and plants (built from the cache's poh_sapling_* bagged plants). The Wiki
-     * doesn't say a dose is used, so none is.
+     * garden's trees and plants (built from the cache's poh_sapling_* bagged plants). The formal and
+     * superior gardens' builds come from [WATERING_CAN_BUILDS]. The Wiki doesn't say a dose is
+     * used, so none is.
      */
     private fun needsWateringCan(furniture: Option): Boolean =
-        furniture.room == "garden" && furniture.materials.any { it.first.startsWith("poh_sapling_") }
+        (furniture.room == "garden" && furniture.materials.any { it.first.startsWith("poh_sapling_") }) ||
+            WATERING_CAN_BUILDS[furniture.room]?.get(furniture.group)?.let { tiers ->
+                tiers.isEmpty() || furniture.tier in tiers
+            } == true
+
+    /**
+     * Room → hotspot group → tiers (empty: every tier) whose Wiki recipe needs a watering can with
+     * at least 1 dose. Builds not listed (pools, fences, benches, centrepieces, the tip jar, the
+     * obelisk) list only a saw and hammer on the Wiki and need none.
+     * - Formal garden: Wiki "Formal garden" Hedging footnote "A watering can with at least 1 dose
+     *   is required." (group 2, the bagged hedges; "Fancy hedge" Recipe tools = Watering can) and
+     *   Big/Small plant footnote "A watering can with at least 1 dose is required for placing
+     *   bagged plants" (groups 3-6; "Bagged sunflower": "The player must have a filled watering
+     *   can in their inventory to plant it").
+     * - Superior garden: Wiki "Superior garden" Teleport footnote "The spirit tree, fairy ring, and
+     *   spirit tree & fairy ring require a watering can with at least 1 dose." (group 0 tiers 1-3,
+     *   not the obelisk, whose Recipe tools = Saw, Hammer); Topiary footnote (group 1; "Topiary
+     *   bush" tools = Watering can); Theme footnote on the Materials header (group 3, all three
+     *   themes; "Zen theme", "Otherworldly theme", "Volcanic theme" tools = Watering can).
+     */
+    private val WATERING_CAN_BUILDS: Map<String, Map<Int, Set<Int>>> =
+        mapOf(
+            "formal" to (2..6).associateWith { emptySet() },
+            "superior" to mapOf(0 to setOf(1, 2, 3), 1 to emptySet(), 3 to emptySet()),
+        )
 
     private fun ProtectedAccess.hasWateringCan(): Boolean =
         ConstructionObjs.watering_cans.any { invTotal(inv, it) > 0 }
