@@ -27,6 +27,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
@@ -184,13 +185,15 @@ constructor(
     private suspend fun ProtectedAccess.talkForeman(npc: Npc) {
         when (state) {
             FOREMAN -> {
-                runQuestSection(npc, dialogue, "Talking to the barge foreman", speakers = speakers)
-                if (state == FOREMAN) setState(SAWMILL)
+                commitOnClose({ if (state == FOREMAN) setState(SAWMILL) }) {
+                    runQuestSection(npc, dialogue, "Talking to the barge foreman", speakers = speakers)
+                }
             }
             in SAWMILL until REINFORCED -> runQuestSection(npc, dialogue, "Talking to barge foreman again", speakers = speakers)
             REINFORCED -> {
-                runQuestSection(npc, dialogue, "Talking to the barge foreman (2)", speakers = speakers)
-                if (state == REINFORCED) setState(BARGE)
+                commitOnClose({ if (state == REINFORCED) setState(BARGE) }) {
+                    runQuestSection(npc, dialogue, "Talking to the barge foreman (2)", speakers = speakers)
+                }
             }
             else -> runQuestSection(npc, dialogue, "Talking to the barge foreman again", speakers = speakers)
         }
@@ -398,7 +401,10 @@ constructor(
     private suspend fun ProtectedAccess.talkBen(npc: Npc) {
         var cursed = false
         val hooks = SimpleQuestHooks(options = mapOf(CURSED to { cursed = true }))
-        runQuestSection(npc, dialogue, "Talking to Longbow Ben", hooks, speakers)
+        // The cursed-voyage option moves the stage even if the chat is closed after it.
+        commitOnClose({ if (cursed && state == JACK) setState(NAVIGATORS) }) {
+            runQuestSection(npc, dialogue, "Talking to Longbow Ben", hooks, speakers)
+        }
         if (!cursed) return
         val jack = npc.coords.let { c -> npcList.firstOrNull { it.type.id == BvNpcs.jack.id && it.coords.chebyshevDistance(c) <= 6 } }
         // The branch starts past the option itself, so its hook doesn't run: the stage moves here.
@@ -422,8 +428,9 @@ constructor(
             }
             state == JACK -> runQuestSection(npc, dialogue, "Talking to the Lead Navigator again", speakers = speakers)
             state == NAVIGATORS -> {
-                runQuestSection(npc, dialogue, "Returning to the navigators", speakers = speakers)
-                if (state == NAVIGATORS) setState(ITEMS)
+                commitOnClose({ if (state == NAVIGATORS) setState(ITEMS) }) {
+                    runQuestSection(npc, dialogue, "Returning to the navigators", speakers = speakers)
+                }
             }
             state == ITEMS && potion < POTION_MADE ->
                 runQuestSection(npc, dialogue, "Talking to Lead Navigator before getting the potion", speakers = speakers)
