@@ -103,6 +103,18 @@ public object OpInterceptors {
         locOps += interceptor
     }
 
+    /**
+     * Drops every interceptor, for test worlds only (as [org.rsmod.api.player.dig.DigSpots.clear]):
+     * these lists are process-wide, and a game-test world built after another in the same JVM would
+     * otherwise keep the earlier worlds' interceptors, acting on their repositories. Each world's
+     * scripts register theirs again from `startup()`. A running server registers once. Public only
+     * because the test scope lives in another module.
+     */
+    public fun clear() {
+        npcOps.clear()
+        locOps.clear()
+    }
+
     public fun npc(player: Player, npc: Npc, op: InteractionOp): NpcOp? =
         highest(npcOps, { it.tier }) { it.claims(player, npc, op) }
 
