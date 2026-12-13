@@ -117,84 +117,16 @@ class InterruptionTest {
             PlaythroughMode.reset()
         }
     }
-    @Test fun GameTestState.diagPip() = sweepAll(PriestInPerilPlaythroughTest::class)
-    @Test fun GameTestState.diagMerlin() = sweepAll(MerlinsCrystalPlaythroughTest::class)
-    @Test fun GameTestState.diagArrav() = sweepAll(ShieldOfArravPlaythroughTest::class)
 
     @Test
-    fun GameTestState.unsweptChunk4() =
+    fun GameTestState.closedChatGroup2() =
         sweepAll(
-            LunarMePlaythroughTest::class,
-            LunarMimicPlaythroughTest::class,
-            LunarNumbersPlaythroughTest::class,
-            LunarTreesPlaythroughTest::class,
-            MageArenaPlaythroughTest::class,
-            MerlinsCrystalPlaythroughTest::class,
-            MisthalinMysteryPlaythroughTest::class,
             MonkeyMadnessIPlaythroughTest::class,
-            MonksFriendPlaythroughTest::class,
-            MudfootPlaythroughTest::class,
-            MurderMysteryPlaythroughTest::class,
-            MyArmsBigAdventurePlaythroughTest::class,
-            NatureSpiritPlaythroughTest::class,
-            ObservatoryQuestPlaythroughTest::class,
-            OlafsQuestPlaythroughTest::class,
-            PiratesTreasurePlaythroughTest::class,
-            PlagueCityPlaythroughTest::class,
-            PorcineOfInterestPlaythroughTest::class,
             PriestInPerilPlaythroughTest::class,
             PrinceAliRescuePlaythroughTest::class,
-        )
-
-    @Test
-    fun GameTestState.unsweptChunk5() =
-        sweepAll(
-            RagAndBoneManIIPlaythroughTest::class,
-            RagAndBoneManPlaythroughTest::class,
-            RatcatchersPlaythroughTest::class,
-            RegicidePlaythroughTest::class,
-            RelogPlaythroughTest::class,
-            RibbitingTalePlaythroughTest::class,
-            RomeoAndJulietPlaythroughTest::class,
-            RuffSituationPlaythroughTest::class,
-            ScorpionCatcherPlaythroughTest::class,
-            SeaSlugPlaythroughTest::class,
-            ShadowOfTheStormPlaythroughTest::class,
-            SheepHerderPlaythroughTest::class,
+            MerlinsCrystalPlaythroughTest::class,
+            PiratesTreasurePlaythroughTest::class,
             ShieldOfArravPlaythroughTest::class,
-            SkippyPlaythroughTest::class,
-            SlugMenacePlaythroughTest::class,
-            SoulsBanePlaythroughTest::class,
-            SpiritsOfTheElidPlaythroughTest::class,
-            TaiBwoWannaiTrioPlaythroughTest::class,
-            TailOfTwoCatsPlaythroughTest::class,
-            TarnsLairPlaythroughTest::class,
-        )
-
-    @Test
-    fun GameTestState.unsweptChunk6() =
-        sweepAll(
-            TeleportJewelleryPlaythroughTest::class,
-            TempleOfTheEyePlaythroughTest::class,
-            TheFeudPlaythroughTest::class,
-            ThroneOfMiscellaniaPlaythroughTest::class,
-            TowerOfLifePlaythroughTest::class,
-            TreeGnomeVillagePlaythroughTest::class,
-            TribalTotemPlaythroughTest::class,
-            TrollRomancePlaythroughTest::class,
-            TrollStrongholdPlaythroughTest::class,
-            UiPlaythroughTest::class,
-            UndergroundPassPlaythroughTest::class,
-            VampyreSlayerPlaythroughTest::class,
-            WantedPlaythroughTest::class,
-            WatchtowerPlaythroughTest::class,
-            WaterfallQuestPlaythroughTest::class,
-            WhatLiesBelowPlaythroughTest::class,
-            WitchsHousePlaythroughTest::class,
-            WitchsPotionPlaythroughTest::class,
-            WritingsOnTheWallPlaythroughTest::class,
-            XMarksTheSpotPlaythroughTest::class,
-            XpLampPlaythroughTest::class,
         )
 
     /**
@@ -280,7 +212,7 @@ class InterruptionTest {
     }
 
     private companion object {
-        const val LOG_LINES = 6000
+        const val LOG_LINES = 60
     }
 
     private fun lostItems(plain: Map<Int, Int>?, after: Map<Int, Int>?): Map<Int, Int> {

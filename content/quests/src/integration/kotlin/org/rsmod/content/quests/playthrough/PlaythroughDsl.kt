@@ -726,6 +726,11 @@ sealed class PlaythroughStep {
 
     class PinRandom(val values: List<Int>, override val desc: String = "pin random $values") : PlaythroughStep()
 
+    /** Marks the next step as closed once in the interruption sweep, see [PlaythroughBuilder.interruptOnce]. */
+    object InterruptOnce : PlaythroughStep() {
+        override val desc: String = "interrupt the next step once"
+    }
+
     /** Every step roll reads [value] until clearPins, see fillRandom. */
     class FillRandom(val value: Int, override val desc: String = "every step roll reads $value") :
         PlaythroughStep()
@@ -1342,6 +1347,16 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.ClearPins
     }
 
+    /**
+     * Interruption sweep only: the next step is closed once (before its first page) and not done
+     * again. For a world action whose re-do is itself a quest step, not a re-talk: a second Dig
+     * at the treasure spot completes Pirate's Treasure, so repeating the first one for each
+     * further page would test a different quest state.
+     */
+    fun interruptOnce() {
+        steps += PlaythroughStep.InterruptOnce
+    }
+
     /** Queues [values] on the test RNG for the next rolls (a scramble or pick made mid-run). */
     fun pinRandom(vararg values: Int) {
         steps += PlaythroughStep.PinRandom(values.toList())
@@ -1437,6 +1452,7 @@ val PlaythroughStep.teleportAllowed: Boolean
             is PlaythroughStep.ForceState,
             is PlaythroughStep.Server,
             is PlaythroughStep.PinRandom,
+            is PlaythroughStep.InterruptOnce,
             is PlaythroughStep.PinTickerRandom,
             is PlaythroughStep.FillRandom,
             is PlaythroughStep.ClearPins,
