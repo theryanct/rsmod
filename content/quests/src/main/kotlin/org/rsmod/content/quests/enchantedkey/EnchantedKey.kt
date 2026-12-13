@@ -2,7 +2,6 @@ package org.rsmod.content.quests.enchantedkey
 
 import jakarta.inject.Inject
 import java.util.WeakHashMap
-import java.util.concurrent.atomic.AtomicBoolean
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
@@ -62,11 +61,7 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
             }
         }
         MakingHistoryKeyHooks.afterQuestFeel = { feel() }
-        // One registration per JVM: DigSpots never forgets a handler, so later boots swap the slot.
-        digSlot = { dig() }
-        if (digRegistered.compareAndSet(false, true)) {
-            QuestDigSpots.register { digSlot?.invoke(this) ?: false }
-        }
+        QuestDigSpots.register { dig() }
     }
 
     private val ProtectedAccess.state: Int
@@ -183,9 +178,6 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
 
         /** Each player's last reading's distance, since logging in or the last find. */
         private val lastDistance = WeakHashMap<Player, Int>()
-
-        @Volatile private var digSlot: (suspend ProtectedAccess.() -> Boolean)? = null
-        private val digRegistered = AtomicBoolean(false)
 
         /** The Wiki's "Treasure locations" table, in its order; the first is always first. */
         private val SITES =
