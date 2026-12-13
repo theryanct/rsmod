@@ -250,6 +250,9 @@ jobs:
       - name: Special attack coverage
         run: python3 -I tools/ci/special_coverage.py
 
+      - name: Special coverage fixtures
+        run: python3 -I tools/ci/special_coverage_test.py
+
       # Trust pyramid #6: an unscripted climb loc whose generic fallback has no paired loc at the
       # destination (baseline = today's, only shrinks).
       - name: Climb fallback pairs

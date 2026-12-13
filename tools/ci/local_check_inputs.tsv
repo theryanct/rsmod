@@ -12,6 +12,7 @@ Verify mode fixtures	tools/*
 Gate eval fixtures	tools/*
 Verify logic fixtures	tools/*
 Rail rows fixtures	tools/*
+Special coverage fixtures	tools/*
 Deploy check fixtures	tools/*
 Stage visibility fixtures	tools/*
 Op coverage fixtures (C1)	tools/*
