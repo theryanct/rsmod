@@ -21,7 +21,7 @@ class StashTiersTest {
     @Test
     fun GameTestState.`medium stash builds from oak planks`() =
         runGameTest(StashScript::class) {
-            val unit = place(CoordGrid(0, 50, 50, 10, 10), "hh_medium001")
+            val unit = place(CoordGrid(0, 45, 45, 10, 10), "hh_medium001")
             tools(level = 42)
             player.inv[3] = InvObj(obj("plank_oak"), 2)
             player.opLoc1(unit)
@@ -33,7 +33,7 @@ class StashTiersTest {
     @Test
     fun GameTestState.`master stash needs a gold leaf`() =
         runGameTest(StashScript::class) {
-            val unit = place(CoordGrid(0, 50, 50, 20, 10), "hh_master001")
+            val unit = place(CoordGrid(0, 45, 45, 20, 10), "hh_master001")
             tools(level = 88)
             player.inv[3] = InvObj(obj("plank_mahogany"), 2)
             player.opLoc1(unit)
