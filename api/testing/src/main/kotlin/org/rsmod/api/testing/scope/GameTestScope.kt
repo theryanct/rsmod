@@ -490,9 +490,10 @@ constructor(
 
     /**
      * Casts the spellbook [spell] (a spell component, e.g. a MagicSpell's `component`) on [npc]
-     * through the same [NpcTInteractions] path the client's OpNpcT takes once the packet is
-     * validated: walk-to range, then the onApNpcT/onOpNpcT script. The packet's own checks (an open
-     * spellbook, the component's target event) are skipped: a test player has no tabs open.
+     * through [NpcTInteractions]: an InteractionNpcT (walk-to range, then the onApNpcT/onOpNpcT
+     * script), as the OpNpcT handler builds one. The handler's own steps are skipped: the packet
+     * checks (an open spellbook, the component's target event), the delay checks and the
+     * pending-action clear. A test player has no tabs open.
      */
     public fun Player.castOnNpc(npc: Npc, spell: ComponentType, comsub: Int = -1) {
         npcTInteractions.interact(this, npc, spell, comsub, objType = null)

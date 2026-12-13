@@ -77,7 +77,8 @@ class IceSpellFreezeTest {
                 repeat(PINS) { random.next = 1 }
                 cast(deps, spell, npc)
                 advanceUntil({ npc.isFrozen() }, timeoutTicks = 10) { "$spell did not freeze the npc" }
-                assertTrue(npc.freezeTicksLeft() in ticks - 1..ticks) {
+                // The tick the freeze is first seen still shows its full length.
+                assertTrue(npc.freezeTicksLeft() == ticks) {
                     "$spell: a $ticks-tick freeze, ${npc.freezeTicksLeft()} left"
                 }
                 random.clearQueued()
@@ -93,6 +94,7 @@ class IceSpellFreezeTest {
             random.next = MISS
             cast(deps, objs.spell_ice_barrage, npc)
             advance(ticks = 6)
+            assertEquals(250, npc.hitpoints, "the barrage was meant to splash (no damage)")
             assertFalse(npc.isFrozen(), "a splash froze the npc")
             random.clearQueued()
         }
@@ -107,6 +109,7 @@ class IceSpellFreezeTest {
             repeat(PINS) { random.next = 1 }
             cast(deps, objs.spell_ice_barrage, npc)
             advance(ticks = 6)
+            assertTrue(npc.hitpoints < 250) { "the barrage was meant to hit (it would have frozen a non-immune npc)" }
             assertFalse(npc.isFrozen(), "an immune npc was frozen")
             random.clearQueued()
         }
@@ -121,7 +124,7 @@ class IceSpellFreezeTest {
             repeat(PINS) { random.next = 1 }
             cast(deps, objs.spell_ice_barrage, npc)
             advanceUntil({ npc.isFrozen() }, timeoutTicks = 10) { "the barrage did not freeze the npc" }
-            assertTrue(npc.freezeTicksLeft() in 20..21) { "32 * 67% = 21 ticks, ${npc.freezeTicksLeft()} left" }
+            assertTrue(npc.freezeTicksLeft() == 21) { "32 * 67% = 21 ticks, ${npc.freezeTicksLeft()} left" }
             random.clearQueued()
         }
     }
