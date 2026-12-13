@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.fishing.tempoross
 
-import kotlin.random.Random
 import org.rsmod.annotations.InternalApi
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
@@ -15,6 +14,7 @@ import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.baseConstructionLvl
 import org.rsmod.api.player.stat.baseFishingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -94,6 +94,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val locRepo: LocRepository,
     private val collision: CollisionFlagMap,
+    private val random: GameRandom,
 ) : PluginScript() {
     private val games = HashMap<Int, Game>()
 
@@ -518,7 +519,7 @@ constructor(
     private fun permitsFor(points: Int): Int {
         if (points < TemporossTuning.PERMIT_POINTS) return 0
         val extra = points - TemporossTuning.PERMIT_POINTS
-        val bonus = if (Random.nextInt(TemporossTuning.PERMIT_STEP) < extra % TemporossTuning.PERMIT_STEP) 1 else 0
+        val bonus = if (random.ambient().of(TemporossTuning.PERMIT_STEP) < extra % TemporossTuning.PERMIT_STEP) 1 else 0
         return 1 + extra / TemporossTuning.PERMIT_STEP + bonus
     }
 
@@ -634,7 +635,7 @@ constructor(
         var damaged = false
         for (i in 0 until 4) {
             val site = game.siteLocs[i] ?: continue
-            if (game.broken[i] || Random.nextInt(100) >= chance) continue
+            if (game.broken[i] || random.ambient().of(100) >= chance) continue
             game.siteLocs[i] = swapLoc(site, TemporossLocs.sites_broken[i])
             game.broken[i] = true
             damaged = true
@@ -652,7 +653,7 @@ constructor(
         val centre = game.at(TemporossMap.CENTRE)
         val away = Pair(Integer.signum(from.x - centre.x), Integer.signum(from.z - centre.z))
         val first = if (away in PUSH_DIRS) listOf(away) else emptyList()
-        for ((dx, dz) in first + PUSH_DIRS.filter { it != away }.shuffled()) {
+        for ((dx, dz) in first + random.ambient().shuffled(PUSH_DIRS.filter { it != away })) {
             var dest = from
             var stopped = false
             repeat(TemporossTuning.WAVE_PUSH) {
@@ -677,7 +678,7 @@ constructor(
         repeat(count) {
             val held = TemporossObjs.losable.filter { it in player.inv }
             if (held.isEmpty()) return lost
-            player.invDel(player.inv, held.random())
+            player.invDel(player.inv, random.ambient().pick(held))
             lost++
         }
         return lost
@@ -723,7 +724,7 @@ constructor(
     private fun pickStrike(game: Game, around: CoordGrid): CoordGrid? {
         val r = TemporossTuning.LIGHTNING_RADIUS
         repeat(STRIKE_ATTEMPTS) {
-            val tile = around.translate(Random.nextInt(-r, r + 1), Random.nextInt(-r, r + 1))
+            val tile = around.translate(random.ambient().of(-r, r), random.ambient().of(-r, r))
             if (fireFits(game, tile) && game.strikes.none { overlaps(it, tile) }) return tile
         }
         return null
@@ -757,7 +758,7 @@ constructor(
             fire.spreadIn -= TemporossTuning.LOOP_TICKS
             if (fire.spreadIn > 0) continue
             fire.spreadIn = TemporossTuning.FIRE_SPREAD_TICKS
-            for ((dx, dz) in SPREAD_DIRS.shuffled()) {
+            for ((dx, dz) in random.ambient().shuffled(SPREAD_DIRS)) {
                 if (spawnFire(game, fire.coords.translate(dx * 2, dz * 2))) {
                     fire.spreads++
                     break
@@ -801,7 +802,7 @@ constructor(
         }
         // Solo: aim at a loaded cannon when there is one.
         val loaded = ready.filter { (game.crates.getOrNull(it)?.total ?: 0) > 0 }
-        game.torrentTarget = (loaded.ifEmpty { ready }).random()
+        game.torrentTarget = random.ambient().pick(loaded.ifEmpty { ready })
         game.torrentHitIn = TemporossTuning.TORRENT_WARN
         player.mes("A charged torrent of water surges towards a nearby cannon...")
     }
@@ -837,7 +838,7 @@ constructor(
         }
         game.doubleIn -= TemporossTuning.LOOP_TICKS
         if (game.doubleIn > 0) return
-        val spot = game.spots.randomOrNull() ?: return
+        val spot = random.ambient().pickOrNull(game.spots) ?: return
         despawn(spot.npc, game)
         spot.npc = addNpc(game, TemporossNpcs.spot_special, spot.tile)
         game.special = spot
@@ -890,7 +891,7 @@ constructor(
                 catchFish()
                 spam("You catch a harpoonfish.")
                 // Wiki (Mod Squid): leaping-fish spots roll a flat 50% for an extra fish on success.
-                if (double && !inv.isFull() && Random.nextInt(100) < TemporossTuning.DOUBLE_SPOT_BONUS) {
+                if (double && !inv.isFull() && random.ambient().of(100) < TemporossTuning.DOUBLE_SPOT_BONUS) {
                     catchFish()
                     spam("You catch an extra harpoonfish.")
                 }

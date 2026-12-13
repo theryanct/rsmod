@@ -449,7 +449,7 @@ constructor(
         }
         startDialogue(npc) {
             chatPlayer(neutral, "Can you impart your wise knowledge to me, O Oracle?")
-            chatNpc(neutral, ORACLE_WISDOM.random())
+            chatNpc(neutral, random.ambient().pick(ORACLE_WISDOM))
         }
     }
 

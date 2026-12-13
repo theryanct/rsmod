@@ -653,7 +653,7 @@ constructor(
         val access = this
         val cast = (casts[player] ?: 0) + 1
         // Wiki: "It might take several tries" (authored odds: 1 in 3, sure by the 4th cast).
-        val success = cast >= SURE_CAST || kotlin.random.Random.nextInt(3) == 0
+        val success = cast >= SURE_CAST || random.ambient().of(3) == 0
         casts[player] = if (success) 0 else cast
         val hooks =
             GotqHooks(

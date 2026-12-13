@@ -11,6 +11,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.random.shuffledBySeed
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -108,7 +109,7 @@ constructor(
         lastSummon[npc] = npc.currentMapClock
         val type = npcTypes[BryophytaNpcs.growthling]
         val batch = ArrayList<Npc>()
-        for (spot in spotsAround(npc).shuffled(java.util.Random(random.of(Int.MAX_VALUE).toLong())).take(GROWTHLINGS)) {
+        for (spot in spotsAround(npc).shuffledBySeed(random.of(Int.MAX_VALUE).toLong()).take(GROWTHLINGS)) {
             val growthling = Npc(type, spot)
             npcRepo.add(growthling, GROWTHLING_TICKS)
             growthling.opPlayer2(target, aiInteractions)

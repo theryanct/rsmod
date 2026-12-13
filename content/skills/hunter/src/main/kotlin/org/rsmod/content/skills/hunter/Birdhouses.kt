@@ -214,7 +214,7 @@ constructor(
         }
         statAdvance(stats.hunter, tier.hunterXp * xpMods.get(player, stats.hunter))
         objRepo.add(BirdhouseObjs.raw_bird_meat, player.coords, MEAT_DURATION, player, count = 10)
-        invAddOrDrop(objRepo, BirdhouseObjs.feather, FEATHERS.random())
+        invAddOrDrop(objRepo, BirdhouseObjs.feather, random.ambient().pick(FEATHERS))
         val level = player.hunterLvl.coerceAtMost(99)
         if (random.of(1, 1000) <= (785 * (level - 1)) / 98) invAddGatheredOrDrop(objTypes, objRepo, BirdhouseObjs.nest_seeds)
         val p99 = BirdhouseData.nestChance99[tierIndex]

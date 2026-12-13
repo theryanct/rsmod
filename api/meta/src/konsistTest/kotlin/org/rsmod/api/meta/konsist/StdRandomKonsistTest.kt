@@ -88,7 +88,61 @@ class StdRandomKonsistTest {
         parameters.assertFalse(additionalMessage = ERROR_MESSAGE) { it.isRandomReference() }
     }
 
+    /**
+     * Mirror of the gating rail lint tools/ci/std_random.py (report-only here: konsist runs with
+     * continue-on-error). Text-level, so it also sees fully qualified calls (`kotlin.random.Random.
+     * nextInt`), `Random.Default` and no-arg `shuffled()` / `random()`, which the declaration checks
+     * above miss. Lines in tools/ci/std_random_allow.tsv are allowed.
+     */
+    @Test
+    fun `avoid stdlib Random and clock calls in main code lines`() {
+        val root = repoRoot() ?: return
+        val allowed = allowedLines(root)
+        val bad = ArrayList<String>()
+        for (file in KonsistScope.files) {
+            val rel = file.path.replace('\\', '/').removePrefix(root.path.replace('\\', '/')).removePrefix("/")
+            if (!rel.endsWith(".kt") || !("/$rel").contains("/src/main/")) continue
+            file.text.lines().forEachIndexed { i, line ->
+                val trimmed = line.trim()
+                if (COMMENT_LINE.containsMatchIn(line)) return@forEachIndexed
+                if (TEXT_RULES.any { it.containsMatchIn(line) } && "$rel\t$trimmed" !in allowed) {
+                    bad += "$rel:${i + 1}: $trimmed"
+                }
+            }
+        }
+        check(bad.isEmpty()) { "$RANDOM_GENERATION_ERROR_MESSAGE\n" + bad.joinToString("\n") }
+    }
+
+    private fun repoRoot(): java.io.File? {
+        var dir: java.io.File? = java.io.File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null && !java.io.File(dir, ALLOW_FILE).isFile) dir = dir.parentFile
+        return dir
+    }
+
+    private fun allowedLines(root: java.io.File): Set<String> =
+        java.io.File(root, ALLOW_FILE).readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .mapNotNull { row -> row.split('\t').takeIf { it.size == 3 }?.let { "${it[0].trim()}\t${it[1].trim()}" } }
+            .toSet()
+
     private companion object {
+        private const val ALLOW_FILE = "tools/ci/std_random_allow.tsv"
+
+        private val COMMENT_LINE = Regex("""^\s*(//|\*|/\*)""")
+
+        private val TEXT_RULES =
+            listOf(
+                Regex("""^\s*import\s+(kotlin\.random\.|java\.util\.Random\b|java\.util\.concurrent\.ThreadLocalRandom\b|java\.security\.SecureRandom\b)"""),
+                Regex("""\bkotlin\.random\.Random\b|\bjava\.util\.Random\b"""),
+                Regex("""(?<![\w.])Random\.(Default|next\w*)\b"""),
+                Regex("""\bThreadLocalRandom\b|\bSecureRandom\b|\bMath\.random\s*\("""),
+                Regex("""\.shuffled?\(\s*\)|\.(random|randomOrNull)\(\s*\)"""),
+                Regex("""\bSystem\.(currentTimeMillis|nanoTime)\s*\("""),
+                Regex("""\bCollections\.shuffle\s*\(|\bUUID\.randomUUID\s*\(|\bSplittableRandom\b|(?<![\w.])(java\.util\.)?Date\(\s*\)"""),
+                Regex("""\b(Instant|LocalDate|LocalDateTime|LocalTime|ZonedDateTime|OffsetDateTime)\.now\s*\(|\bClock\.system"""),
+                Regex("""^\s*import\s+(java\.util|java\.security|java\.util\.concurrent)\.\*"""),
+            )
+
         private const val RANDOM_GENERATION_ERROR_MESSAGE =
             "Random number generation should come from a " +
                 "[org.rsmod.api.random.GameRandom] implementation."

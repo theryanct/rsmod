@@ -17,6 +17,14 @@ on:
         description: 'PLAYTHROUGH_WARM_UP: 0 turns the strict warm-up relog off (diagnosis only)'
         required: false
         default: '1'
+      order_seed:
+        description: 'STRICT_ORDER_SEED: run each shard''s quests in an order shuffled by this seed (determinism check; empty = default order)'
+        required: false
+        default: ''
+      ambient_seed:
+        description: 'RSMOD_AMBIENT_SEED: another ambient-stream seed (negative control of the determinism check; empty = the fixed seed)'
+        required: false
+        default: ''
   # For a later bundle wiring (devops): run the strict shards + gate from another workflow.
   workflow_call:
     inputs:
@@ -72,6 +80,8 @@ jobs:
           STRICT_SHARD: ${{ matrix.shard }}
           STRICT_FILTER: ${{ inputs.filter }}
           PLAYTHROUGH_WARM_UP: ${{ inputs.warm_up || '1' }}
+          STRICT_ORDER_SEED: ${{ inputs.order_seed }}
+          RSMOD_AMBIENT_SEED: ${{ inputs.ambient_seed }}
         run: ./gradlew :content:quests:integration --continue --console=plain --tests "*StrictQuestReport*"
 
       - name: Upload strict quest report

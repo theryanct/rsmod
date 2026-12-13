@@ -4,6 +4,7 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.CollectionLogObtained
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.random.shuffledBySeed
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
@@ -187,7 +188,7 @@ class MadamSikaro : PluginScript() {
     private fun Dialogue.shuffleInv() {
         val inv = player.inv
         val slots = (0 until inv.size).toList()
-        val shuffled = slots.map { inv[it] }.shuffled(java.util.Random(access.random.of(Int.MAX_VALUE).toLong()))
+        val shuffled = slots.map { inv[it] }.shuffledBySeed(access.random.of(Int.MAX_VALUE).toLong())
         for (slot in slots) inv[slot] = shuffled[slot]
     }
 
