@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.ladders.LadderFallback
+import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -29,7 +30,7 @@ import org.rsmod.routefinder.reach.ReachStrategy
 @Execution(ExecutionMode.SAME_THREAD)
 class ServedClimbsTest {
     @Test
-    fun GameTestState.`Brimhaven Dungeon cave stairs climb between levels 0 and 2`() =
+    fun GameTestState.`brimhaven dungeon cave stairs climb between levels 0 and 2`() =
         runGameTest(TransportFallback::class, LadderFallback::class) {
             climb("karam_dungeon_cavestairs", "Walk-up", CoordGrid(2648, 9592, 0), listOf(CoordGrid(2643, 9595, 2)))
             climb(
@@ -41,14 +42,14 @@ class ServedClimbsTest {
         }
 
     @Test
-    fun GameTestState.`Ape Atoll bridge ladder climbs between levels 0 and 2`() =
+    fun GameTestState.`ape atoll bridge ladder climbs between levels 0 and 2`() =
         runGameTest(TransportFallback::class, LadderFallback::class) {
             climb("mm_bridge_ladder", "Climb-up", CoordGrid(2803, 2734, 0), listOf(CoordGrid(2803, 2733, 2)))
             climb("mm_bridge_ladder_top", "Climb-down", CoordGrid(2803, 2734, 2), listOf(CoordGrid(2803, 2735, 0)))
         }
 
     @Test
-    fun GameTestState.`Hosidius dungeon ladder goes down from the surface and back up`() =
+    fun GameTestState.`hosidius dungeon ladder goes down from the surface and back up`() =
         runGameTest(TransportFallback::class, LadderFallback::class) {
             climb(
                 "hosdun_entrance_ladder_hole",
