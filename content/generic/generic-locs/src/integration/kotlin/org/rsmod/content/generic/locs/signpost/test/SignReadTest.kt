@@ -1,8 +1,10 @@
-package org.rsmod.content.generic.locs.signpost
+package org.rsmod.content.generic.locs.signpost.test
 
 import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.generic.locs.signpost.SignReadScript
+import org.rsmod.content.generic.locs.signpost.SignpostScript
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
