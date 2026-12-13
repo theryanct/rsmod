@@ -261,11 +261,15 @@ constructor(
                 }
             }
             state == STARTED -> runQuestSection(npc, dialogue, "Talking to Willow again", hooks)
-            state < COMPLETE ->
+            state < COMPLETE -> {
                 startDialogue(npc) {
                     // authored: Willow while the golem is undealt with (not on the Wiki)
                     chatNpc(angry, "What are you still doing out here? Deal with that thing!")
                 }
+                // authored: she sends you back in (a logout leaves the room and its guardian;
+                // the entrance does the same), so the fight restarts (not on the Wiki)
+                if (state == RUINS_OPEN) enterRuins()
+            }
             else -> runQuestSection(npc, dialogue, "Willow", speakers = speakers)
         }
     }
