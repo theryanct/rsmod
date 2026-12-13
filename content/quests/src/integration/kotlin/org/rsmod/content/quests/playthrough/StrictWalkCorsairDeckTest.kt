@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -32,6 +33,7 @@ class StrictWalkCorsairDeckTest {
         PlaythroughMode.strict = true
         runPlaythrough(walk(BEACH, DECK))
         assertAllScripts()
+        assertPlankOnly()
     }
 
     @Test
@@ -39,6 +41,7 @@ class StrictWalkCorsairDeckTest {
         PlaythroughMode.strict = true
         runPlaythrough(walk(DECK, BEACH))
         assertAllScripts()
+        assertPlankOnly()
     }
 
     private fun walk(from: CoordGrid, to: CoordGrid): Playthrough =
@@ -46,6 +49,14 @@ class StrictWalkCorsairDeckTest {
             standAt(from, teleport = true)
             standAt(to)
         }
+
+    /**
+     * Exactly one transport: the plank. Without its rows the walker still finds a way round (a
+     * teleport and the Musa Point charter, 2 transports), so this is what makes the test fail.
+     */
+    private fun assertPlankOnly() {
+        assertEquals(1, PlaythroughMode.strictTransports, "transports used (the plank only)")
+    }
 
     /** The strict world loaded every live script (not the hand-picked fallback set). */
     private fun assertAllScripts() {
