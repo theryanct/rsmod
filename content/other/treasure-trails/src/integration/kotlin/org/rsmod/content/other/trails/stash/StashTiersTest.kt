@@ -2,10 +2,12 @@ package org.rsmod.content.other.trails.stash
 
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.trails.StashScript
 import org.rsmod.content.other.trails.TrailObjs
+import org.rsmod.content.other.trails.TrailVarps
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
@@ -44,6 +46,33 @@ class StashTiersTest {
             advance(ticks = 4)
             assertMessageSent("You build a STASH unit.")
             assertEquals(0, player.inv.count(objTypes[TrailObjs.gold_leaf]))
+        }
+
+    /**
+     * The four new varps are saved: a stored outfit (bits) survives a logout/login, and a save made
+     * before they existed (this fresh character never wrote them) loads them as empty.
+     */
+    @Test
+    fun GameTestState.`stash tiers survive a relog and old saves load empty`() =
+        runGameTest(StashScript::class) {
+            val varps =
+                listOf(
+                    TrailVarps.stash_medium,
+                    TrailVarps.stash_hard,
+                    TrailVarps.stash_elite,
+                    TrailVarps.stash_master,
+                )
+            relog()
+            for (varp in varps) {
+                assertEquals(0, player.vars[varp])
+            }
+            for ((i, varp) in varps.withIndex()) {
+                VarPlayerIntMapSetter.set(player, varp, 0b101 shl i)
+            }
+            relog()
+            for ((i, varp) in varps.withIndex()) {
+                assertEquals(0b101 shl i, player.vars[varp])
+            }
         }
 
     private fun GameTestScope.tools(level: Int) {
