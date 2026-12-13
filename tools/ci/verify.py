@@ -27,8 +27,10 @@ Per mode (worker branches):
               success). Scope saying code=false while the diff has code fails that row.
 A sha with any integ/** push run is verified as that bundle, whatever branch was pushed last.
 Bundles (integ/**, R0b): integration + quest-spawns read the run's `integ / *` jobs the same way, and
-the `bundle` row (tools/ci/bundle_check.py) requires every constituent branch merged into the bundle
-to have its own passing record with a run id and a SHIP review.
+the `bundle` row (tools/ci/bundle_check.py, option B) requires every constituent to carry a SHIP
+recorded by tools/ci/record_ship.py, recomputes its rail rows from git against that SHIP text, finds
+its scenario classes in this run's XML, and needs this head's push run green (integ, boot + C1,
+rail-gate) and every merge on the line clean (or its own SHIP).
 Writes evidence files (~/.claude/checks/evidence/theryanct_rsmod/<sha12>/<row>.log) plus the `checks`
 section of ~/.claude/checks/theryanct_rsmod/<sha>.json (check_record.write_section), which the merge
 gate reads. Exit 1 when any row fails. Read-only on the repo; downloads CI artifacts only.
@@ -254,6 +256,49 @@ def full_suite(run, sha, signals, tmp, prefix=FULL_JOB):
     return ok, lines, detail, d, name
 
 
+def constituent_rail(item, ship_text, run):
+    """bundle_check (ii)+(iii) for one constituent: its ratchet-guard, ci-rail and diff-requires
+    rows on merge-base(origin/main, item)..item against its SHIP text (pure git; ci-rail's fixture
+    signals come from the bundle run's boot log), and its scenario classes. -> (problems, classes)."""
+    base = sh("git", "merge-base", "origin/main", item).strip()
+    rail = rail_inputs(base, item, run, ship_text)
+    paths_nr = sorted(names("--no-renames", base, item))
+    out = []
+    ok, d = rr.ratchet_guard(rail["added"], rail["ship"], rail["features_added"], rail["exempt_added"])
+    if not ok:
+        out.append(f"ratchet-guard: {d}")
+    ok, d = rr.ci_rail(paths_nr, rail["ship"], rail["gates"], rail["gmap"], rail["fixtures"], rail["found"],
+                       rail["unhandled"], rail["dels"])
+    if not ok:
+        out.append(f"ci-rail: {d}")
+    ok, d = rr.diff_requires(rail["messages"], rail["kept"], rail["ship"])
+    if not ok:
+        out.append(f"diff-requires: {d}")
+    pkgs = {}
+    for t in rail["kept"]:
+        if "/src/integration/kotlin/" in t and t.endswith(".kt"):
+            pm = PKG_LINE.search(sh("git", "show", f"{item}:{t}", check=False) or "")
+            if pm:
+                pkgs[t] = pm.group(1)
+    ok, d, classes = rr.scenario_test(rail["added_paths"], rail["kept"], rail["ship"], pkgs)
+    if not ok:
+        out.append(f"scenario-test: {d}")
+    return out, classes
+
+
+def bundle_row(root, sha, run, tmp):
+    """The `bundle` row: bundle_check.check with this head's run, its JUnit XML and the rail."""
+    if run is None:
+        return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s), run=None,
+                                  rail=None, counts=None)
+    boot = [t for j, t in run.log() if j == "boot"] if run.done else []
+    d, _ = run.xml([f"junit-xml-{sha}-{run.id}"], tmp) if run.done else (None, None)
+    counts = xml_counts(d, qualified=True) if d else None
+    return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s),
+                              run=(run.info, run.jobs() if run.done else [], boot),
+                              rail=lambda i, t: constituent_rail(i, t, run), counts=counts)
+
+
 def main(argv):
     ship_file = None
     if "--ship" in argv:  # the review's SHIP file: ratchet-guard / ci-rail / no-test reasons
@@ -373,7 +418,7 @@ def main(argv):
                     lines += [f"ledger ids: {sorted({m for x in rail['messages'] for m in rr.ESC_RX.findall(x)})}"]
                     lines += [f"kept path: {p}" for p in rail["kept"] if rr.is_test_path(p)]
             elif kind == "bundle":
-                ok, lines, detail = bundle_check.check(root, sha, lambda s: check_record.load(REPO, s))
+                ok, lines, detail = bundle_row(root, sha, run, tmp)
             elif kind == "suite":
                 full_cache = full_cache or full_suite(run, sha, f["signals"], tmp, suite)
                 ok, lines, detail = full_cache[:3]
