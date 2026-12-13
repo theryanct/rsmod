@@ -280,12 +280,41 @@ constructor(
             }
             throw e
         }
-        for (a in rule.then) if (!act(bound, npc, a, hooks)) return
+        if (!runActions(bound, npc, rule.then, hooks)) return
         for (after in rule.after) {
             if (!after.ifAll.all { test(bound, player, it) }) continue
-            for (a in after.actions) if (!act(bound, npc, a, hooks)) return
+            runActions(bound, npc, after.actions, hooks)
             return
         }
+    }
+
+    /**
+     * Runs a rule's actions in order; false when one stops the rule. If the player closes a chat
+     * (`section`) after an earlier action took an item, the rest of the actions still run (minus
+     * their dialogue), so the quest moves with the item (closed mid-chat).
+     */
+    private suspend fun ProtectedAccess.runActions(
+        bound: Bound,
+        npc: Npc?,
+        actions: List<String>,
+        hooks: QuestDialogueHooks,
+    ): Boolean {
+        var took = false
+        for ((i, a) in actions.withIndex()) {
+            try {
+                if (!act(bound, npc, a, hooks)) return false
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                if (took) {
+                    for (rest in actions.drop(i + 1)) {
+                        if (rest.startsWith("section") || rest.startsWith("hand_in")) continue
+                        if (!act(bound, npc, rest, hooks)) break
+                    }
+                }
+                throw e
+            }
+            if (a.startsWith("take") || a.startsWith("hand_in")) took = true
+        }
+        return true
     }
 
     private fun meetsRequirements(bound: Bound, player: Player): Boolean {
