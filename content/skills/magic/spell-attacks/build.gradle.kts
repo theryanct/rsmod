@@ -24,4 +24,11 @@ dependencies {
     integrationImplementation(projects.engine.game)
     integrationImplementation(projects.engine.plugin)
     integrationImplementation(projects.server.shared)
+    // IceSpellFreezeTest names these scripts and modules directly.
+    integrationImplementation(projects.api.combat.combatCommons)
+    integrationImplementation(projects.api.combat.combatManager)
+    integrationImplementation(projects.api.combat.combatScripts)
+    integrationImplementation(projects.api.hitPlugin)
+    integrationImplementation(projects.api.deathPlugin)
+    integrationImplementation(projects.api.weapons)
 }
