@@ -47,6 +47,11 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
     fun state(n: Int) {
         if (check) expectState(n)
     }
+    // Before the quest no quest wants Sir Gawain: his ordinary talk (Wiki standard dialogue).
+    if (check) {
+        talk("sir_gawain", at = coords("0_43_54_11_50"), options = listOf("Good day."))
+        state(0)
+    }
     // Quick guide 1: King Arthur in Camelot.
     talk(
         "king_arthur",
@@ -54,6 +59,14 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
         options = listOf("I want to become a Knight of the Round Table!", "Yes."),
     )
     state(MerlinsCrystal.STARTED)
+    // Outside their quest windows Arhein, the candle maker and the Lady of the Lake talk as
+    // ordinary npcs (Wiki standard dialogue): silent_progress_npcs had them mute at states 1-6.
+    if (check) {
+        talk("arhein", at = coords("0_43_53_51_40"), options = listOf("I'd best be off."))
+        talk("candle_maker", at = candleMaker, options = listOf("No thank you."))
+        talk("ladyofthelake", at = coords("0_45_53_45_13"), options = listOf("Good day."))
+        state(MerlinsCrystal.STARTED)
+    }
     // 2: Sir Gawain: Morgan Le Faye trapped Merlin.
     talk(
         "sir_gawain",
