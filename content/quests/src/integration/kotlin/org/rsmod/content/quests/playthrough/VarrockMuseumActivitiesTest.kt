@@ -250,8 +250,8 @@ class VarrockMuseumActivitiesTest {
         val TIMELINE = CoordGrid(3256, 3446, 1)
         val CASE_25 = CoordGrid(3257, 3444, 1)
         val CASE_17 = CoordGrid(3255, 3444, 1)
-        /** Ground-floor wall map (cache map: 24390 3253,3451). */
-        val MAP_FLOOR_0 = CoordGrid(3255, 3451, 0)
+        /** Ground-floor wall map (cache map: 24390 3253,3451), and the tile in front of it. */
+        val MAP_FLOOR_0 = CoordGrid(3254, 3451, 0)
         val MAP_01 = CoordGrid(3253, 3451, 0)
         val KIT =listOf("leather_boots", "leather_gloves", "rockpick", "specimen_brush", "trowel")
         /** The cleaning area (Wiki: tools 3259,3442; rocks 3263-3265,3446; table 3259,3444). */
