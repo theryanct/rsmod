@@ -251,8 +251,11 @@ constructor(
         set(DreamVarbits.health, (player.vars[DreamVarbits.health] + HEALTH_PER_FOOD).coerceAtMost(FULL))
         if (state == STARTED) stage(FEEDING)
         val section = if (named) "Using edible items on him after learning his name" else "Using edible items on him"
-        runQuestSection(npc, dialogue, section)
-        advance(npc)
+        val from = player.questState(quest)
+        commitOnClose({ commitStage(from) }) {
+            runQuestSection(npc, dialogue, section)
+            advance(npc)
+        }
     }
 
     private fun edible(objType: ObjType): Boolean {
@@ -272,8 +275,11 @@ constructor(
      * others do nothing.
      */
     private suspend fun ProtectedAccess.spirit(npc: Npc) {
-        conversation(npc)
-        advance(npc)
+        val from = player.questState(quest)
+        commitOnClose({ commitStage(from) }) {
+            conversation(npc)
+            advance(npc)
+        }
     }
 
     /** One of the transcript's conversations: a menu of four openers, some with a follow-up menu. */
@@ -656,33 +662,45 @@ constructor(
      * and 72% spirit before he sends the player to the bank; the earlier marks are authored.
      */
     private suspend fun ProtectedAccess.advance(npc: Npc) {
+        val target = nextStage() ?: return
+        val section =
+            when (target) {
+                AWAKE -> "Waking up"
+                SITTING -> "Reaching the first spirit checkpoint"
+                NAMED -> "Reaching food and spirit threshold"
+                ARMAMENT -> "Reaching both thresholds again"
+                else -> "Fully restored"
+            }
+        // The stage counts even if the chat is closed on the way (closed mid-chat).
+        commitOnClose({ stage(target) }) {
+            runQuestSection(npc, dialogue, section)
+            if (target == SITTING) conversation(npc)
+        }
+    }
+
+    /** The stage his health and spirit have reached, or null while he stays where he is. */
+    private fun ProtectedAccess.nextStage(): Int? {
         val health = player.vars[DreamVarbits.health]
         val spirit = player.vars[DreamVarbits.spirit]
-        when (player.questState(quest)) {
-            FEEDING ->
-                if (health >= WAKE_HEALTH) {
-                    commitOnClose({ stage(AWAKE) }) { runQuestSection(npc, dialogue, "Waking up") }
-                }
-            AWAKE ->
-                if (health >= SIT_HEALTH && spirit >= SIT_SPIRIT) {
-                    commitOnClose({ stage(SITTING) }) {
-                        runQuestSection(npc, dialogue, "Reaching the first spirit checkpoint")
-                        conversation(npc)
-                    }
-                }
-            SITTING ->
-                if (health >= NAME_HEALTH && spirit >= NAME_SPIRIT) {
-                    commitOnClose({ stage(NAMED) }) { runQuestSection(npc, dialogue, "Reaching food and spirit threshold") }
-                }
-            NAMED ->
-                if (health >= BANK_HEALTH && spirit >= BANK_SPIRIT) {
-                    commitOnClose({ stage(ARMAMENT) }) { runQuestSection(npc, dialogue, "Reaching both thresholds again") }
-                }
+        return when (player.questState(quest)) {
+            FEEDING -> AWAKE.takeIf { health >= WAKE_HEALTH }
+            AWAKE -> SITTING.takeIf { health >= SIT_HEALTH && spirit >= SIT_SPIRIT }
+            SITTING -> NAMED.takeIf { health >= NAME_HEALTH && spirit >= NAME_SPIRIT }
+            NAMED -> ARMAMENT.takeIf { health >= BANK_HEALTH && spirit >= BANK_SPIRIT }
             ARMAMENT ->
-                if (health >= FULL && spirit >= FULL && player.vars[DreamVarbits.armament] >= FULL) {
-                    commitOnClose({ stage(RESTORED) }) { runQuestSection(npc, dialogue, "Fully restored") }
+                RESTORED.takeIf {
+                    health >= FULL && spirit >= FULL && player.vars[DreamVarbits.armament] >= FULL
                 }
+            else -> null
         }
+    }
+
+    /**
+     * What a closed chat keeps of [advance]: the stage, without its dialogue. Only if the stage is
+     * still [from] (the advance's own commit may already have moved it one step).
+     */
+    private fun ProtectedAccess.commitStage(from: Int) {
+        if (player.questState(quest) == from) nextStage()?.let { stage(it) }
     }
 
     private fun ProtectedAccess.set(varbit: VarBitType, value: Int) {
