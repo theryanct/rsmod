@@ -741,7 +741,7 @@ class PlaythroughRunner(
 
     /** After each tick of a running step: the step's own spawns, alive and shown, for [inStep]. */
     private fun sampleInStep() {
-        if (quest.name.startsWith("Pirate")) org.rsmod.content.quests.piratestreasure.Pt3Diag.last?.let { g -> println("PT3DIAG gardener slot=${g.slotId} assigned=${g.isSlotAssigned} hp=${g.hitpoints} inList=${deps.npcList.any { it === g }} listSize=${deps.npcList.count()} hidden=${g.hidden} coords=${g.coords} delCycle=${g.lifecycleDelCycle}") }
+        if (quest.name.startsWith("Pirate")) org.rsmod.content.quests.piratestreasure.Pt3Diag.last?.let { g -> println("PT3DIAG gardener slot=${g.slotId} assigned=${g.isSlotAssigned} hp=${g.hitpoints} inList=${deps.npcList.any { it === g }} listSize=${deps.npcList.count()} coords=${g.coords} delCycle=${g.lifecycleDelCycle}") }
         if (quest.name.startsWith("Pirate")) println("PT3DIAG sampleInStep step=$stepIndex cur=${currentStep != null} qh=${qhNpcSteps[qhKey(quest.name)] != null} list=${deps.npcList.filter { it !in slotsBeforeStep }.map { "slot=${it.slotId} type=${it.type.id} vis=${it.visType.id} hp=${it.hitpoints} del=${it.lifecycleDelCycle}" }}")
         if (currentStep == null || stepIndex <= 0 || qhNpcSteps[qhKey(quest.name)] == null) return
         val samples =
