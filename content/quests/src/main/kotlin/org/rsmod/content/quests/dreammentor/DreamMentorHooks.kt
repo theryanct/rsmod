@@ -287,10 +287,14 @@ constructor(
                     if (label in POSITIVE) positive = true
                 }
             }
-        startDialogue(npc) { QuestDialogueRunner(hooks).run(this, sets[index]) }
-        set(DreamVarbits.spirit_ques, (index + 1) % sets.size)
-        if (positive) {
-            set(DreamVarbits.spirit, (player.vars[DreamVarbits.spirit] + SPIRIT_PER_ANSWER).coerceAtMost(FULL))
+        // A positive answer counts even if the chat is closed after it (closed mid-chat).
+        commitOnClose({
+            set(DreamVarbits.spirit_ques, (index + 1) % sets.size)
+            if (positive) {
+                set(DreamVarbits.spirit, (player.vars[DreamVarbits.spirit] + SPIRIT_PER_ANSWER).coerceAtMost(FULL))
+            }
+        }) {
+            startDialogue(npc) { QuestDialogueRunner(hooks).run(this, sets[index]) }
         }
     }
 
