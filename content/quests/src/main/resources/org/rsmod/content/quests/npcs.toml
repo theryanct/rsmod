@@ -3451,3 +3451,203 @@ coords = '0_26_46_21_59'
 [[spawn]]
 npc = 'digworkman1'
 coords = '0_52_52_42_59'
+
+# Dragon Slayer II: the Shayzien Crypts' zombies (Kourend Hard diary "Kill a Zombie in the Shayzien Crypts").
+# Placed from Wiki map by area, Ryan 12-13: Wiki "Zombie (Shayzien Crypts)" lists 15 / 18 / 15 spawn points
+# for the lower / middle / upper levels, in the Wiki map's own coordinates (they do not match the cache).
+# Each point keeps its relative position within its floor's footprint (Wiki floor extent -> this crypt's
+# connected floor extent) and sits on the nearest free walkable tile. Levels: lower = plane 1, middle = 2,
+# upper = 3. Authored (not Wiki): the melee/ranged/magic variant per spawn (the Wiki gives three types
+# with no spawn split), assigned in rotation.
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_10_54'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_11_45'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_14_30'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_20_59'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_24_10'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_26_21'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_29_34'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_30_55'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_34_50'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_42_33'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_40_38'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_41_18'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_46_54'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_57_28'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_55_43'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_7_18'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_7_46'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_14_16'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_19_21'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_21_7'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_24_29'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_25_61'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_28_13'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_28_44'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_30_21'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_31_31'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_31_52'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_34_3'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_34_11'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_43_20'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_50_42'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_52_24'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_56_12'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_9_37'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_8_41'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_18_7'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_17_17'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_17_45'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_28_40'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_28_52'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_30_16'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_30_31'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_34_23'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_45_16'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_45_46'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_46_8'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_46_9'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_54_36'

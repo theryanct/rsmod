@@ -27,8 +27,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * Kourend & Kebos Hard (skilling 2026-12-07): each task runs through its REAL hook; the region's
  * task varps (Quest Helper KourendHard: `kourend_achievement_diary` bits 26-31,
  * `kourend_achievement_diary2` bits 0-3 = 32-35) must then hold exactly that task's bit. The
- * Shayzien crypt zombie and Monster Examine are blocked: the claim test sets the bits as a
- * finished diary would.
+ * Monster Examine is blocked: the claim test sets the bits as a finished diary would.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class KourendDiaryHardTest {
@@ -166,6 +165,19 @@ class KourendDiaryHardTest {
     }
 
     @Test
+    fun GameTestState.`30 a zombie in the shayzien crypts`() = task(KourendHardScript::class) {
+        // The crypt's lower level (plane 1): Wiki-map placement by area (npcs.toml).
+        npcKilled("ds2_zombie_melee", at = CRYPT_ZOMBIE)
+        expectOnlyBit(30)
+    }
+
+    @Test
+    fun GameTestState.`a zombie killed outside the crypt sets nothing`() = task(KourendHardScript::class) {
+        npcKilled("ds2_zombie_melee", at = WYRM)
+        expectNoBits()
+    }
+
+    @Test
     fun GameTestState.`34 a wyrm in the karuulm slayer dungeon`() = task(KourendHardScript::class) {
         npcKilled("wyrm_dark", at = WYRM)
         expectOnlyBit(34)
@@ -218,6 +230,8 @@ class KourendDiaryHardTest {
         val KHALED = CoordGrid(28 * 64 + 54, 58 * 64 + 42, 0)
         /** Quest Helper KourendHard's killWyrm step. */
         val WYRM = CoordGrid(1282, 10189, 0)
+        /** The crypt's lower level (plane 1), inside map square 23_155. */
+        val CRYPT_ZOMBIE = CoordGrid(1500, 9950, 1)
         /** Skotizo's lair (specs/skotizo.toml spawn). */
         val SKOTIZO = CoordGrid(2271, 5661, 0)
         val ELISE = CoordGrid(1648, 3665, 0)
