@@ -13,11 +13,11 @@ import org.rsmod.map.CoordGrid
 
 /**
  * tools/ci/climb_pairs.py counts a climb as served (not left to the ladder guess) when a loc
- * transport row covers it. Three of the climbs that rule took off the baseline, picked by a seeded
- * random draw from three regions, climbed both ways (the way back by the partner loc's row) with
- * the ladder fallback loaded too: the transport row wins and the player lands on the real tile and
- * level. The guess would not: up from Brimhaven Dungeon's level 0 it lands on the surface, and the
- * bamboo ladder's guess stops on level 1.
+ * transport row covers it. Three up/down pairs from the climbs that rule took off the baseline (both
+ * locs of each pair are among them), in three regions, climbed both ways with the ladder fallback
+ * loaded too: the transport row wins and the player lands on the real tile and
+ * level. The guess would not: up from Brimhaven Dungeon's level 0 it lands on the surface, the
+ * bamboo ladder's guess stops on level 1, and Hosidius's ladder comes up 128 tiles from the hole.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ServedClimbsTest {
@@ -41,20 +41,15 @@ class ServedClimbsTest {
         }
 
     @Test
-    fun GameTestState.`Hunter Guild stairs go down to the guild basement and back`() =
+    fun GameTestState.`Hosidius dungeon ladder goes down from the surface and back up`() =
         runGameTest(TransportFallback::class, LadderFallback::class) {
             climb(
-                "hunterguild_stairs_down01_combined",
+                "hosdun_entrance_ladder_hole",
                 "Climb-down",
-                CoordGrid(1556, 3048, 0),
-                listOf(CoordGrid(1557, 9451, 0), CoordGrid(1558, 9451, 0)),
+                CoordGrid(1702, 3574, 0),
+                listOf(CoordGrid(1830, 9973, 0)),
             )
-            climb(
-                "hunterguild_stairs_up01",
-                "Climb-up",
-                CoordGrid(1557, 9450, 0),
-                listOf(CoordGrid(1557, 3047, 0), CoordGrid(1558, 3047, 0)),
-            )
+            climb("hosdun_entrance_ladder", "Climb-up", CoordGrid(1830, 9974, 0), listOf(CoordGrid(1702, 3575, 0)))
         }
 
     /** Climbs [name]'s [op] at [at]; the player must land on one of [expected] (the rows for a wide loc). */
