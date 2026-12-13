@@ -101,8 +101,16 @@ constructor(
         }
         if (state == 0) {
             val hooks = Hooks(this, given = 0, remaining = BALLS)
-            startDialogue(npc) {
-                QuestDialogueRunner(hooks).run(this, dialogue.section("Starting off"))
+            // The quest began at "Yes.": the shears come with it even if the chat is closed before
+            // Fred's box (a normal chat gives them at the box, so the commit finds them carried).
+            commitOnClose({
+                if (hooks.startedHere && invTotal(inv, SheepShearerObjs.shears) == 0) {
+                    invAdd(inv, SheepShearerObjs.shears)
+                }
+            }) {
+                startDialogue(npc) {
+                    QuestDialogueRunner(hooks).run(this, dialogue.section("Starting off"))
+                }
             }
             if (hooks.instantHandIn && invTotal(inv, SheepShearerObjs.ball_of_wool) >= BALLS) {
                 invDel(inv, SheepShearerObjs.ball_of_wool, BALLS)
@@ -144,6 +152,9 @@ constructor(
         /** The player already carried 20 balls of wool when starting: hand them in at once. */
         var instantHandIn = false
 
+        /** "Yes." started the quest in this chat (Fred's shears are owed if it is closed early). */
+        var startedHere = false
+
         override fun condition(text: String): Boolean {
             val shears = access.invTotal(access.inv, SheepShearerObjs.shears) > 0
             return when (text) {
@@ -162,15 +173,12 @@ constructor(
         override suspend fun Dialogue.onOption(label: String) {
             if (label == "Yes." && access.player.questState(SHEEP_SHEARER) == 0) {
                 access.player.setQuestState(SHEEP_SHEARER, 1)
-                // Fred's shears come with starting, even if the chat is closed before their box.
-                if (access.invTotal(access.inv, SheepShearerObjs.shears) == 0) {
-                    access.invAdd(access.inv, SheepShearerObjs.shears)
-                }
+                startedHere = true
             }
         }
 
         override suspend fun Dialogue.onBox(text: String): Boolean {
-            if (text.startsWith("Fred gives you") && access.invTotal(access.inv, SheepShearerObjs.shears) == 0) {
+            if (text.startsWith("Fred gives you")) {
                 access.invAdd(access.inv, SheepShearerObjs.shears)
             }
             return false
