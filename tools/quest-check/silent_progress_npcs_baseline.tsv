@@ -23,7 +23,8 @@ Biohazard	omart_vis	0	window: no registration wants this state and no default	co
 Daddy's Home	marlo	0,13	window: no registration wants this state and no default	cosmetic
 Daddy's Home	poh_sawmill_opp	0,13	window: no registration wants this state and no default	cosmetic
 Daddy's Home	poh_sawmill_opp	1-3,5,10	window: no registration wants this state and no default	progress
-Doric's Quest	doric	100	window: no registration wants this state and no default	cosmetic
+Doric's Quest	doric	0,100	window: no registration wants this state and no default	cosmetic
+Doric's Quest	doric	10	window: no registration wants this state and no default	progress
 Fairytale I - Growing Pains	elemental_wizard_boss	0,90	window: no registration wants this state and no default	cosmetic
 Fairytale I - Growing Pains	elemental_wizard_boss	10,20,30,40	window: no registration wants this state and no default	progress
 Fairytale I - Growing Pains	fairy_godfather	0,90	window: no registration wants this state and no default	cosmetic

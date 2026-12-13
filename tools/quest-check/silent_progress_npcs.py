@@ -346,8 +346,6 @@ class Sim:
             inner = t[1:].strip()
             if match_close(inner, 0) == len(inner) - 1:
                 return not self.cond(inner)
-        if t.startswith("!") and not t.startswith("!=") and re.fullmatch(r"![\w.]+\(\s*[A-Z]\w*\s*\)", t):
-            return not self.cond(t[1:].strip())
         m = re.fullmatch(r"(.+?)\s*(==|!=|>=|<=|>|<)\s*(.+)", t, re.S)
         if m and self.is_state(m.group(1)):
             v = self.p.value(m.group(3), self.q)
