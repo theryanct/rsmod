@@ -59,7 +59,7 @@ class WantedPlaythroughTest {
                 expectState(Wanted.ASKED_PLAN)
                 relog()
                 // 2: Sir Amik (White Knights' Castle, 2nd floor): decline the squire offer.
-                talk("sir_amik_varze", at = AMIK, options = listOf("No, not right now..."))
+                talk("sir_amik_varze", at = AMIK, options = speakAbout("Wanted!") + listOf("No, not right now..."))
                 expectState(Wanted.AMIK_VISITED)
                 expectVarbit("wanted_joke_option", 0)
                 relog()
@@ -68,7 +68,7 @@ class WantedPlaythroughTest {
                 expectState(Wanted.CRISIS)
                 relog()
                 // 4: Sir Amik again.
-                talk("sir_amik_varze", at = AMIK, options = listOf("Sure, I'll help you!"))
+                talk("sir_amik_varze", at = AMIK, options = speakAbout("Wanted!") + listOf("Sure, I'll help you!"))
                 expectState(Wanted.DEPUTISED)
                 relog()
                 // 5: Tiffy: the Commorb explained (closed at "What would you like to do?" to see QH
