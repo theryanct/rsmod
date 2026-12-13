@@ -366,8 +366,9 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.completeCombination() {
-        runQuestSection(null, dialogue, "Completing the ball combination")
+        // Before the chat: closing it must not leave the balls placed with the door still locked.
         setState(EQUIPMENT) // QH 60 -> 70: the stone balls in place (was our 30 -> 40).
+        runQuestSection(null, dialogue, "Completing the ball combination")
     }
 
     private suspend fun ProtectedAccess.equipmentDoor(door: BoundLocInfo) {
