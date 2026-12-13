@@ -138,22 +138,6 @@ class InterruptionTest {
         )
 
     @Test
-    fun GameTestState.diagLunarNumbers() {
-        for (test in enabledPlaythroughTests(LunarNumbersPlaythroughTest::class)) {
-            PlaythroughMode.reset()
-            PlaythroughMode.interrupt = true
-            try {
-                invokePlaythroughTest(test)
-            } catch (e: Throwable) {
-                println("DIAGFAIL " + e.message?.take(200))
-            }
-            val out = PlaythroughMode.lines.filter { Regex("step (4[89]|5[0-4]) ").containsMatchIn(it) }.joinToString("\n") { it.take(240) }
-            PlaythroughMode.reset()
-            throw AssertionError("DIAG\n" + out)
-        }
-    }
-
-    @Test
     fun GameTestState.closedChatGroup3() =
         sweepAll(
             LunarNumbersPlaythroughTest::class,
