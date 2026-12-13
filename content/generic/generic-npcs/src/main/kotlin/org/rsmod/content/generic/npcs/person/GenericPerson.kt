@@ -221,6 +221,7 @@ internal object GenericPeople : NpcReferences() {
         listOf(
             find("man4"),
             find("death_man_indoors1"),
+            // No section of its own in Transcript:Man; the Man page infobox lists it as version 9.
             find("karamja_man"),
             find("zeah_man"),
             find("zeah_man2"),
