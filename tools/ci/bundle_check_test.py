@@ -3,7 +3,7 @@
 
 Builds a scratch git repo per case (main + feature branches + an integ bundle), fake review
 records, a fake bundle run, a fake rail and fake JUnit counts. One case per condition: (a)
-merges-only, (b) main merges skipped, (i) the recorded SHIP and its delta lines, (ii) the rail,
+merges-only, (b) main merges skipped, (i) the recorded SHIP and its fixed header (sha, scope), (ii) the rail,
 (iii) scenario classes in the bundle XML, (iv) the bundle run, (v) clean merges, (vi) records on
 the exact sha. Prints BUNDLE-CHECK-FIXTURES cases=N ok=K; exit 1 when any case decides wrongly.
 Usage: python3 -I tools/ci/bundle_check_test.py
@@ -318,10 +318,16 @@ def case_conflict_self_delta(repo):
     return {"recs": {a: GOOD, b: GOOD, m: lambda sha: ship(hdr(sha, f"delta {sha}"))}}
 
 
-def case_conflict_delta_first_parent(repo):  # a delta onto the bundle line never counts
+def case_conflict_delta_first_parent(repo):  # p1 is a merge on the line with no record of its own
     a, b, m = conflicted(repo)
     p1 = g(repo, "rev-parse", f"{m}^1")
     return {"recs": {a: GOOD, b: GOOD, m: delta_of(p1)}}
+
+
+def case_conflict_delta_reviewed_first_parent(repo):  # p1's own full SHIP + the delta cover it all
+    a, b, m = conflicted(repo)
+    p1 = g(repo, "rev-parse", f"{m}^1")
+    return {"recs": {a: GOOD, b: GOOD, p1: GOOD, m: delta_of(p1)}}
 
 
 def case_main_merge_with_edit(repo):  # (b) must not hide an edit made inside the main merge
@@ -391,6 +397,7 @@ CASES = [  # (name, builder, expected ok)
     ("fail (i): delta base not an ancestor", case_delta_not_ancestor, False),
     ("fail (vi): SHIP recorded on the item's pre-amend sha", case_record_on_old_sha, False),
     ("fail (ii): constituent rail row red", case_rail_red, False),
+    ("pass (ii): rail gets the second parent and its SHIP text", strict_rail_case, True),
     ("pass (iii): scenario class ran in the bundle XML", case_scenario_ran, True),
     ("fail (iii): scenario class absent from the bundle XML", case_scenario_missing, False),
     ("fail (iii): no bundle XML for scenario classes", case_scenario_no_xml, False),
@@ -410,18 +417,21 @@ CASES = [  # (name, builder, expected ok)
     ("pass (v): conflicted merge with its own SHIP", case_conflict_reviewed, True),
     ("fail (v): an edit inside a merge commit", case_edit_in_merge, False),
     ("fail (v): conflicted merge whose SHIP is a delta of itself", case_conflict_self_delta, False),
-    ("fail (v): conflicted merge whose SHIP is a delta onto its first parent", case_conflict_delta_first_parent, False),
+    ("fail (v): conflicted merge's delta onto an unreviewed first parent", case_conflict_delta_first_parent, False),
+    ("pass (v): conflicted merge's delta onto a first parent with its own SHIP", case_conflict_delta_reviewed_first_parent, True),
     ("fail (b)+(v): an edit inside a main merge", case_main_merge_with_edit, False),
 ]
 
 
 SHA = "b" * 40
 BASE = "c" * 40  # reviewed full; an ancestor of SHA, not in main
-RECORD_RECS = {BASE: ship(hdr(BASE)), "e" * 40: {"review": {"verdict": "FIXES"}}}
+# SHA already has a full SHIP: re-recording it as `delta <itself>` must still refuse (base == sha),
+# not pass through the recursion into its own earlier record.
+RECORD_RECS = {BASE: ship(hdr(BASE)), SHA: ship(hdr(SHA)), "e" * 40: {"review": {"verdict": "FIXES"}}}
 
 
-def rec_is_ancestor(a, b):
-    return b is not None and a != b
+def rec_is_ancestor(a, b):  # like git: a commit is its own ancestor, so `base == sha` must refuse
+    return b is not None
 
 
 RECORD_CASES = [  # tools/ci/record_ship.py refusal(): (name, text, may record)

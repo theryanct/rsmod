@@ -15,8 +15,9 @@ The SHIP file starts with this fixed 3-line header (exact, lowercase hex, full 4
 then the review text, then any rail keys the item needs (`ratchet-guard: <why>`, `ci-rail: <why>`,
 `no-test: <why>`, `no-scenario: <why>`). Scope is read from the header only, never from the prose.
 A delta's base must be a strict ancestor of the sha and carry a counting SHIP itself (recorded with
-this tool) or already be in origin/main. A conflicted manager merge needs a `scope: full` SHIP on
-the merge sha (a delta onto its first parent never counts: that parent has no record of its own).
+this tool) or already be in origin/main. A conflicted manager merge needs its own SHIP on the
+merge sha: normally `scope: full`. A delta onto its first parent counts only when that parent has
+its own counting SHIP or is in main (a merge on the bundle line usually has neither).
 
 Writes the `review` section of ~/.claude/checks/theryanct_rsmod/<full sha>.json (the section the
 merge gate reads: verdict + summary) plus the file's full text, its sha256 and its path. An integ/**
