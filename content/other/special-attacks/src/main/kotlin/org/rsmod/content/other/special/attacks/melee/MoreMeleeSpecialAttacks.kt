@@ -112,7 +112,8 @@ class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeL
 
     private class HammerBlow(manager: SpecialAttackManager, private val objTypes: ObjTypeList) : Base(manager) {
         override fun ProtectedAccess.strike(target: PathingEntity, attack: CombatAttack.Melee) {
-            fx(objTypes[attack.weapon].paramOrNull(params.attack_anim_stance1), MoreMeleeSpots.granite_hammer)
+            val anim = attack.weapon?.let { objTypes[it] }?.paramOrNull(params.attack_anim_stance1)
+            fx(anim, MoreMeleeSpots.granite_hammer)
             val hit = hits(target, attack, attack.type, 1.5)
             val max = manager.calculateMeleeMaxHit(this, target, attack.type, attack.style, 1.0)
             land(target, attack, hammerBlow(if (hit) random.of(0, (max - 5).coerceAtLeast(0)) else null))
