@@ -23,10 +23,8 @@ class StashTiersTest {
         runGameTest(StashScript::class) {
             val unit = place(CoordGrid(0, 45, 45, 10, 10), "hh_medium001")
             tools(level = 42)
-            player.inv[3] = InvObj(obj("plank_oak"), 2)
-            player.opLoc1(unit)
-            advance(ticks = 4)
-            assertMessageSent("You build a STASH unit.")
+            planks("plank_oak")
+            build(unit, BUILT)
             assertEquals(0, player.inv.count(obj("plank_oak")))
         }
 
@@ -35,14 +33,12 @@ class StashTiersTest {
         runGameTest(StashScript::class) {
             val unit = place(CoordGrid(0, 45, 45, 20, 10), "hh_master001")
             tools(level = 88)
-            player.inv[3] = InvObj(obj("plank_mahogany"), 2)
-            player.opLoc1(unit)
-            advance(ticks = 4)
-            assertMessageNotSent("You build a STASH unit.")
-            player.inv[4] = InvObj(obj("gold_leaf"), 1)
-            player.opLoc1(unit)
-            advance(ticks = 4)
-            assertMessageSent("You build a STASH unit.")
+            planks("plank_mahogany")
+            build(unit, NEEDS_LEAF)
+            assertEquals(2, player.inv.count(obj("plank_mahogany")))
+            player.inv[5] = InvObj(obj("gold_leaf"), 1)
+            build(unit, BUILT)
+            assertEquals(0, player.inv.count(obj("plank_mahogany")))
             assertEquals(0, player.inv.count(obj("gold_leaf")))
         }
 
@@ -79,6 +75,28 @@ class StashTiersTest {
         player.inv[2] = InvObj(obj("nails_bronze"), 10)
     }
 
+    /** Planks are not stackable: one per slot (3 and 4), or a strict delete finds none. */
+    private fun GameTestScope.planks(name: String) {
+        player.inv[3] = InvObj(obj(name), 1)
+        player.inv[4] = InvObj(obj(name), 1)
+    }
+
+    /**
+     * Op1 the unit and wait for [text]: [advance] clears captured messages every tick, and the
+     * build message comes 2 ticks after the click (anim + delay).
+     */
+    private fun GameTestScope.build(unit: BoundLocInfo, text: String) {
+        player.opLoc1(unit)
+        advanceUntil(
+            {
+                runCatching { assertMessageSent(text) }.isSuccess
+            },
+            timeoutTicks = 8,
+        ) {
+            "no message '$text' within 8 ticks"
+        }
+    }
+
     private fun GameTestScope.obj(name: String) = firstObjType { it.internalName == name }
 
     private fun GameTestScope.place(tile: CoordGrid, name: String): BoundLocInfo {
@@ -89,3 +107,8 @@ class StashTiersTest {
         return loc
     }
 }
+
+private const val BUILT = "You build a STASH unit."
+
+private const val NEEDS_LEAF =
+    "You need 2 mahogany planks, a gold leaf and 10 nails of one metal to build it."
