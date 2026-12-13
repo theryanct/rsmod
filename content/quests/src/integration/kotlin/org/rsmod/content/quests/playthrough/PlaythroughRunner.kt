@@ -1551,6 +1551,7 @@ class PlaythroughRunner(
         // offer re-made after a close): queue the same values for every redo.
         val pins = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
         var pages = 0
+        val spareLeft = HashMap(PlaythroughMode.spare)
         while (true) {
             val before = closeSnapshot()
             if (pages > 0 && pins != null && !scope.random.pending) for (value in pins) scope.random.then = value
@@ -1581,6 +1582,7 @@ class PlaythroughRunner(
                     "${before.state} -> ${after.state}${itemDiff(before.items, after.items)}"
             closes += note
             log("step $stepIndex interrupt", note)
+            topUpSpares(before, after, spareLeft)
             val changed = after.state != before.state || after.items != before.items
             val done =
                 when {
@@ -1667,6 +1669,23 @@ class PlaythroughRunner(
             }
         }
         return counts
+    }
+
+    /**
+     * Gives back what a closed attempt used of an allowed spare item ([PlaythroughMode.spare]: an
+     * OSRS-faithful hand-over that a closed chat keeps), so the redo can hand it over again.
+     */
+    private fun topUpSpares(before: CloseSnapshot, after: CloseSnapshot, left: MutableMap<String, Int>) {
+        for ((name, remaining) in left.toMap()) {
+            if (remaining <= 0) continue
+            val id = PlaythroughNames.obj(name)
+            val used = (before.items[id] ?: 0) - (after.items[id] ?: 0)
+            if (used <= 0) continue
+            val n = minOf(used, remaining)
+            left[name] = remaining - n
+            give(PlaythroughStep.Give(name, n))
+            log("step $stepIndex spare", "gave back $n x $name (allowance)")
+        }
     }
 
     private fun itemDiff(before: Map<Int, Int>, after: Map<Int, Int>): String {

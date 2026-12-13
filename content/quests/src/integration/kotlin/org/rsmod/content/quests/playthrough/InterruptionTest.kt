@@ -82,14 +82,42 @@ class InterruptionTest {
     fun GameTestState.closedChatGroup1() =
         sweepAll(
             CorsairCursePlaythroughTest::class,
+            DeathPlateauPlaythroughTest::class,
+            spare =
+                mapOf(
+                    DeathPlateauPlaythroughTest::class to
+                        listOf(
+                            // Harold's ale: handed over at once, kept if the chat is closed after it.
+                            SpareItem(
+                                "asgarnian_ale",
+                                14,
+                                "Wiki Transcript:Death Plateau, Harold: the box \"You give Harold an Asgarnian Ale.\"",
+                            )
+                        )
+                ),
         )
 
-    private fun GameTestState.sweepAll(vararg types: KClass<*>) {
+    /**
+     * An item a closed chat keeps because the game hands it over at once: each row names the item,
+     * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
+     * item is consumed there (no cite, no allowance).
+     */
+    private class SpareItem(val item: String, val count: Int, val cite: String) {
+        init {
+            require(cite.startsWith("Wiki ") && cite.length > 12) { "$item: a spare needs a Wiki cite" }
+            require(count > 0) { "$item: count" }
+        }
+    }
+
+    private fun GameTestState.sweepAll(
+        vararg types: KClass<*>,
+        spare: Map<KClass<*>, List<SpareItem>> = emptyMap(),
+    ) {
         val failures = ArrayList<String>()
         for (type in types) {
             if (enabledPlaythroughTests(type).isEmpty()) continue
             try {
-                sweep(type)
+                sweep(type, spare = spare[type].orEmpty())
             } catch (e: AssertionError) {
                 failures += e.message ?: type.simpleName.orEmpty()
             }
@@ -105,6 +133,7 @@ class InterruptionTest {
         type: KClass<*>,
         skip: Map<String, String> = emptyMap(),
         mayLose: Set<String> = emptySet(),
+        spare: List<SpareItem> = emptyList(),
     ) {
         val tests = enabledPlaythroughTests(type).filter { it.name !in skip }
         check(tests.isNotEmpty()) { "${type.simpleName} has no enabled playthrough test" }
@@ -124,6 +153,7 @@ class InterruptionTest {
                 }
             PlaythroughMode.reset()
             PlaythroughMode.interrupt = true
+            PlaythroughMode.spare = spare.associate { it.item to it.count }
             try {
                 invokePlaythroughTest(test)
                 val after = PlaythroughMode.finalItems
