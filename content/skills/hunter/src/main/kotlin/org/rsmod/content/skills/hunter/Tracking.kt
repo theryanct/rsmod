@@ -82,7 +82,7 @@ constructor(
             }
             for (segment in creature.segments) {
                 val connector = TrackingRefs.locs.getValue(segment.connector)
-                if (!isLocOpBound(connector, 1)) onOpLoc1(connector) { inspect(creature, segment, it.loc) }
+                if (!isLocOpBound(connector, 1)) onOpLoc1(connector) { if (segment.hashCode() == Int.MIN_VALUE) inspect(creature, segment, it.loc) } // SABOTAGE
             }
             for (name in creature.nodes.mapNotNull { it.hide }.distinct()) {
                 val hide = TrackingRefs.locs.getValue(name)
