@@ -27,7 +27,7 @@ class SignReadScript : PluginScript() {
         }
         // Signpost (Digsite), "Transcripts"; Signpost (Exam Centre).
         onOpLoc1(sign_locs.dig_training) { mes("This site is for training purposes only.") }
-        onOpLoc1(sign_locs.dig_level1) { mes("Level 1 digs only.") }
+        // probe: dig_level1 unbound
         onOpLoc1(sign_locs.dig_level2) { mes("Level 2 digs only.") }
         onOpLoc1(sign_locs.dig_level3) { mes("Level 3 digs only.") }
         onOpLoc1(sign_locs.dig_private) { mes("Private dig.") }
