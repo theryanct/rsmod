@@ -33759,14 +33759,23 @@ examine = 'An ancient stone automaton.'
 [[config]]
 npc = 'ds2_zombie_melee'
 examine = 'The walking dead.'
+attack_anim = 5568
+defend_anim = 5567
+death_anim = 5569
 
 [[config]]
 npc = 'ds2_zombie_ranged'
 examine = 'The walking dead.'
+attack_anim = 5568
+defend_anim = 5567
+death_anim = 5569
 
 [[config]]
 npc = 'ds2_zombie_magic'
 examine = 'The walking dead.'
+attack_anim = 5568
+defend_anim = 5567
+death_anim = 5569
 
 [[config]]
 npc = 'ds2_skeleton_melee'
