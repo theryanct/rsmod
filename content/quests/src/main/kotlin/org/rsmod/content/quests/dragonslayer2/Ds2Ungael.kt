@@ -6,7 +6,9 @@ import org.rsmod.api.config.constants
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -30,6 +32,8 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -62,6 +66,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objRepo: ObjRepository,
     private val spawns: TempSpawns,
+    private val locRepo: LocRepository,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
@@ -94,8 +99,9 @@ constructor(
         val notes = Ds2UngaelLocs.machines.indices.count { note -> bindFirstOp(Ds2UngaelLocs.machines[note]) { inspectNotes(note) } }
         check(notes > 0) { "DS2: no Ungael machine loc has an op" }
         check(bindFirstOp(Ds2UngaelLocs.lever_off) { pullLever() }) { "DS2: the Ungael lever has no op" }
-        val doors = listOf(Ds2UngaelLocs.door_left, Ds2UngaelLocs.door_right).count { bindFirstOp(it) { loc -> openDoor(loc) } }
-        check(doors > 0) { "DS2: no Ungael door loc has an op" }
+        // The map has only the wall pieces either side of the doorway; the door itself is placed here.
+        check(bindFirstOp(Ds2UngaelLocs.door) { loc -> openDoor(loc) }) { "DS2: the Ungael door has no op" }
+        onPlayerLogin { placeDoor() }
         val chests = listOf(Ds2UngaelLocs.chest_closed, Ds2UngaelLocs.chest_open).count { bindFirstOp(it) { searchChest() } }
         check(chests > 0) { "DS2: no Ungael chest loc has an op" }
     }
@@ -112,6 +118,12 @@ constructor(
             else -> onOpLoc5(loc) { action(it.loc) }
         }
         return true
+    }
+
+    private fun placeDoor() {
+        if (locRepo.findExact(DOOR_AT, Ds2UngaelLocs.door) != null) return
+        // Authored: the angle and shape (the wall pieces beside it run north-south).
+        locRepo.add(DOOR_AT, Ds2UngaelLocs.door, Int.MAX_VALUE, LocAngle.West, LocShape.WallStraight)
     }
 
     private fun ProtectedAccess.fremWanted(): Boolean = ds2 in KEYS until FORGE && frem < PIECE
@@ -250,6 +262,8 @@ constructor(
         /** Authored (not Wiki: "a timer will start"): 40 ticks, the run to the east room with margin. */
         private const val DOOR_TICKS = 40
 
+        /** Wiki "Door (Ungael laboratory)" pin (2288,10465). */
+        val DOOR_AT: CoordGrid = CoordGrid(2288, 10465, 0)
         /** Quest Helper: Vorkath (2273,4065,0). */
         val VORKATH_AT: CoordGrid = CoordGrid(2273, 4065, 0)
         /** Wiki Torfinn's Ungael pins (2278,4034); the exact tile is authored. */
@@ -293,9 +307,7 @@ internal object Ds2UngaelLocs : LocReferences() {
     val lab_entrance = find("ungael_lab_entrance")
     val lab_exit = find("ungael_lab_exit")
     val lever_off = find("ungael_lab_lever_off")
-    /** The Wiki's door (2288,10465) is this pair of wall doors, at (2288,10464) and (2288,10466). */
-    val door_left = find("ungael_lab_wall_door_left")
-    val door_right = find("ungael_lab_wall_door_right")
+    val door = find("ungael_lab_door")
     val chest_closed = find("ungael_lab_chest_closed")
     val chest_open = find("ungael_lab_chest_open_quest")
     val machines =
