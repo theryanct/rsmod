@@ -13,9 +13,8 @@
 #   Optional failure, after the quest gate column (write "-" there when there is no gate), only where the
 #   shortcut's Wiki page states it: <fail chance> <damage min-max> [fail landing x,z,level|-]. Fail chance is
 #   <low>/<high> (the page's "Skilling success chart" low / high out of 256, rolled on the Agility level like
-#   other skills) or <n>% (a flat fail rate the page states). A fail is the damage hit and no xp, with no chat
-#   line and no anim (no source gives either); the player stays on the take-off side unless the landing column
-#   names where the Wiki says a fall lands.
+#   other skills) or <n>% (a flat fail rate the page states). A fail plays the anim, hits for the damage and
+#   gives no xp; the player stays on the take-off side unless the landing column names where a fall lands.
 
 course	gnome	Gnome Stronghold Agility Course	50	0	-
 obstacle	gnome	1	gnome_log_balance1	1	10	walk	human_walk_logbalance	7	2474,3429,0	2474,3436,0
@@ -321,34 +320,3 @@ shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	68	0	human_r
 shortcut	elves_overpass_sc_rocks_top,elves_overpass_sc_rocks_bottom	85	0	human_reachforladder	4	2332,3252,0	2338,3253,0	varp:regicide_quest>=15:Regicide
 # Dense essence mine boulder (Wiki "Boulder (dense essence mine)": 49 Agility, one-way back to the mine; sides: shortest-path's transport).
 shortcut	archeuus_runestone_shortcut_boulder	49	0	human_jump_hurdle	4	1776,3884,0	1776,3880,0
-# Asgarnia (cluster 2). No page below states a failure, so no failure columns. Anims: no source ties one to
-# these locs; they follow the existing rows (rock / wall climbs human_reachforladder, tunnels
-# agilty_shortcut_tunnel_walk, the Dwarven Mine crevice human_doublepipesqueeze, the rooftop drops
-# agility_shortcut_wall_jumpdown), as do the ticks (confirm in game).
-# Falador rough wall, barehanded (Wiki "Rough wall (Falador)": 52 Agility without the grapple, 0 xp, quest No;
-# the Jump version 17051/17052 is 4 Agility). Two steps up and over: climb 62418 / 62419 from plane 0 onto the
-# wall (plane 1), then jump 17051 / 17052 down. Tiles: Shortest Path agility_shortcuts.tsv (62418 3033,3390,0 ->
-# 3033,3389,1; 62419 3032,3388,0 -> 3032,3389,1; 17051 3033,3389,1 -> 3033,3390,0; 17052 3032,3389,1 ->
-# 3032,3388,0); the cache map has the climbs on plane 0 and the jump locs on plane 1 at 3033,3390 / 3032,3388.
-# Not built: the grapple route (17049/17050: 11 Agility, 37 Strength, 19 Ranged, crossbow + mith grapple).
-shortcut	falador_wallclimb	52	0	human_reachforladder	3	3033,3390,0	3033,3389,1
-shortcut	falador_wallclimb2	52	0	human_reachforladder	3	3032,3388,0	3032,3389,1
-shortcut	xbows_fai_falador_castle_walls_battlement	4	0	agility_shortcut_wall_jumpdown	2	3033,3389,1	3033,3390,0
-shortcut	xbows_fai_falador_castle_walls_crenalation	4	0	agility_shortcut_wall_jumpdown	2	3032,3389,1	3032,3388,0
-# Taverley Dungeon rocks (Wiki "Rocks (Taverley Dungeon)": 70 Agility, 0 xp, quest No, id 154 Jump-up; the
-# 14106 Jump-down is Shortest Path's 70 Agility return). Tiles: Shortest Path 2886,9823,0 <-> 2888,9823,1 (the
-# cache map has both locs at 2887,9823, up on plane 0, down on plane 1). Not built: the Wiki's "Slayer task only"
-# blue dragon area beyond.
-shortcut	taverley_dragon_jumpup,taverley_dragon_jumpdown	70	0	human_reachforladder	3	2886,9823,0	2888,9823,1
-# Heroes' Guild crevice (Wiki "Crevice (Heroes' Guild)": 67 Agility, 0 xp, ids 9739/9740, unlocked by the hard
-# Falador Diary; Shortest Path agility_shortcuts.tsv gates it on varbit 4464=1, falador_diary_hard_complete).
-# Tiles: Shortest Path, 2899,9902 / 2898,9901 -> 2915,9894 and 2915,9895 / 2914,9894 -> 2898,9902 (the cache map
-# has 9739 at 2899,9901 and 9740 at 2914,9895). The refusal is the shortcut gate's usual line.
-shortcut	heroes_guild_shortcut_to_fountain,heroes_guild_shortcut_from_fountain	67	0	human_doublepipesqueeze	4	2898,9902,0	2915,9894,0	varbit:falador_diary_hard_complete>=1:the hard Falador Diary
-# Asgarnian Ice Dungeon tunnels (Wiki "Tunnel (Asgarnian Ice Dungeon, level 60|72|82)": 60 / 72 / 82 Agility,
-# 0 xp, quest No; ids 55988/55989, 42506/42507, 53250/53251, matching the cache map's pairs at 2990,9546 /
-# 2968,9549, 3025,9570 / 3034,9559 and 3014,9549 / 3023,9553). Landing tiles: Shortest Path agility_shortcuts.tsv
-# (55988: 2969,9551 / 2992,9547; 42506: 3026,9571 / 3035,9557; 53250: 3012,9550 / 3025,9554).
-shortcut	cavewall_shortcut_royal_titans_east,cavewall_shortcut_royal_titans_west	60	0	agilty_shortcut_tunnel_walk	5	2969,9551,0	2992,9547,0
-shortcut	cavewall_shortcut_wyvern_north,cavewall_shortcut_wyvern_south	72	0	agilty_shortcut_tunnel_walk	5	3026,9571,0	3035,9557,0
-shortcut	cavewall_shortcut_wyvern_west,cavewall_shortcut_wyvern_east	82	0	agilty_shortcut_tunnel_walk	5	3012,9550,0	3025,9554,0
