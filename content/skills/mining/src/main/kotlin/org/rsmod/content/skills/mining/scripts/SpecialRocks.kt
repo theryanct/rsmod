@@ -106,7 +106,7 @@ constructor(
             mes("Your inventory is too full to hold any more.")
             return
         }
-        if (deplete != null && rock.depleteAfter > 0 && timerDepleted(loc, rock, deplete)) {
+        if (false) { // SABOTAGE: timer never depletes
             resetAnim()
             return
         }
@@ -120,7 +120,7 @@ constructor(
             spam("You swing your pick at the rock.")
         } else if (actionDelay == mapClock) {
             // A gem pre-roll hit replaces this attempt's roll (no product, no xp).
-            val product = if (rock.gemPreRoll && gemPreRoll(objTypes, objRepo)) null else roll(rock)
+            val product = roll(rock) // SABOTAGE: no gem pre-roll
             if (product != null) {
                 val obj = SpecialRockObjs.byName.getValue(product.obj)
                 invAddGatheredOrDrop(objTypes, objRepo, obj, quantity(rock, product))
