@@ -49,8 +49,9 @@ internal object ConstructionObjs : ObjReferences() {
     val coins = find("coins")
     val house_tab = find("poh_tablet_teleporttohouse")
     /**
-     * Filled watering cans (1-8 doses). Gricoller's can (zeah_wateringcan) isn't counted: its
-     * charges aren't tracked here.
+     * Filled watering cans (1-8 doses). Deviation from the Wiki: Gricoller's can (zeah_wateringcan)
+     * "acts like a watering can" (Wiki "Gricoller's can"), but it isn't counted here because its
+     * charges aren't tracked.
      */
     val watering_cans = (1..8).map { find("watering_can_$it") }
 

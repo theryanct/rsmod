@@ -5,6 +5,7 @@ import com.google.inject.Scopes
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -67,6 +68,11 @@ class PohStyleHotspotsTest {
             assertTrue("throne" to "poh_throne_room_3_$door" in spots) {
                 "${style.label}: no throne room spot poh_throne_room_3_$door"
             }
+            // Floor space: the cage group (1), not the wall crests (2).
+            val floor = rows.filter { it[0] == "spot" && it[1] == "throne" && it[2] == "poh_throne_room_3_$door" }
+            assertTrue(floor.isNotEmpty() && floor.all { it[3] == "1" }) {
+                "${style.label}: throne floor space rows $floor, expected group 1"
+            }
             // Wiki "Shuttered window": the style's own built loc.
             assertTrue("_$door=poh_${door}_window_shutters" in shutters!![10].split(';')) {
                 "${style.label}: shuttered window locs ${shutters[10]}"
@@ -128,15 +134,19 @@ class PohStyleHotspotsTest {
 
     /**
      * The throne room's poh_throne_room_3_<style> locs are its Floor space (Wiki "Floor space": ids
-     * 15427-15432; the cache's throneroom_cage_hotspot), not the wall crest group: an oak
-     * decoration built on the Decoration space (poh_throne_room_3_q) leaves the floor unbuilt.
+     * 15427-15432, options Floor decoration / Steel cage / Trapdoor / magic cages = the cache's
+     * throneroom_cage_hotspot), not the wall crest group: an oak decoration built on the
+     * Decoration space (poh_throne_room_3_q) leaves the floor unbuilt, and Build on the floor space
+     * offers Floor decoration (not crests) and builds poh_floordecor_<style> (Wiki "Floor
+     * decoration": level 61, 5 mahogany planks) on its four tiles.
      */
     @Test
-    fun GameTestState.`a throne room crest leaves the floor space unbuilt`() = throneCrest("lumbridge")
+    fun GameTestState.`a throne room floor space builds floor decoration, not crests`() = throneCrest("lumbridge")
 
     /** As above in a basic wood (Rimmington) house, whose floor space was grouped with the crests. */
     @Test
-    fun GameTestState.`a basic wood throne room crest leaves the floor space unbuilt`() = throneCrest("rimmington")
+    fun GameTestState.`a basic wood throne room floor space builds floor decoration, not crests`() =
+        throneCrest("rimmington")
 
     private fun GameTestState.throneCrest(door: String) =
         inHouse(room = THRONE, door = door) { deps, roomSw, contents ->
@@ -155,6 +165,28 @@ class PohStyleHotspotsTest {
                 val tile = roomSw(4, 5).translate(x, z)
                 assertTrue(findOrNull(tile, "poh_decor_oak_saradomin") == null) { "a crest on the floor at $tile" }
                 assertTrue(findOrNull(tile, "poh_throne_room_3_$door") != null) { "floor space gone at $tile" }
+            }
+            // Build on the floor space: the menu lists Floor decoration, no crest.
+            val floorTile = roomSw(4, 5).translate(FLOOR[0].first, FLOOR[0].second)
+            val floor = find(floorTile, "poh_throne_room_3_$door")
+            give(listOf("hammer" to 1, "poh_saw" to 1, "plank_mahogany" to 5))
+            stand(floorTile.translate(-1, 0))
+            client.clearOutgoing()
+            player.opLoc5(floor)
+            val sent = client.filterIsInstance<RunClientScript>().toMutableList()
+            repeat(2) {
+                advance(ticks = 1)
+                sent += client.filterIsInstance<RunClientScript>()
+            }
+            val entries = sent.filter { it.id == FURNITURE_ENTRY_SCRIPT }.map { (it.values[4] as String).substringBefore('|') }
+            assertTrue(entries.firstOrNull() == "Floor decoration" && "Oak decoration" !in entries) {
+                "floor space menu $entries ${messages()}"
+            }
+            resumeFurniture(deps, contents, slot = 1)
+            advance(ticks = 4)
+            for ((x, z) in FLOOR) {
+                val tile = roomSw(4, 5).translate(x, z)
+                assertTrue(findOrNull(tile, "poh_floordecor_$door") != null) { "no floor decoration at $tile ${messages()}" }
             }
         }
 
@@ -324,6 +356,8 @@ class PohStyleHotspotsTest {
         const val PARLOUR = 2
         const val CHAPEL = 6
         const val THRONE = 17
+        /** The rev 243 furniture menu's per-entry clientscript (ProtectedAccess.furnitureMenu). */
+        const val FURNITURE_ENTRY_SCRIPT = 1404
         /**
          * The chapel's furniture varp with a Zamorak symbol built: the icon group (0) is the first
          * in its layout, tier 2 = the cache's second icon_hotspot option.
