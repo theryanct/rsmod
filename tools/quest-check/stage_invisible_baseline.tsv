@@ -35,7 +35,6 @@ Elemental Workshop II	5	1954,5147,2	nearest=elem2_cart_npc(6285)@1952,5146,2 d=2
 Enakhra's Lament	30	3092,9308,1	nearest=enakh_dummy_fountain_multinpc(6145)@3091,9307,1 d=1
 Enakhra's Lament	30	3116,9323,1	nearest=enakh_dummy_furnace_multinpc(6146)@3115,9323,1 d=1
 Gertrude's Cat	4	3306,3505,0	nearest=poh_sawmill_opp(3101)@3302,3492,0 d=13
-Heroes' Quest	1	2807,3174,0	nearest=grubor(4916)@2810,3173,0 d=3
 Icthlarin's Little Helper	16	3306,9196,0	nearest=ics_little_hipriest_ceremony(11649)@3308,9195,0 d=2
 Lair of Tarn Razorlor	0	3186,4619,0	nearest=lotr_terror_dog_small(6474)@3183,4621,0 d=3
 Lair of Tarn Razorlor	2	3186,4619,0	nearest=lotr_terror_dog_small(6474)@3183,4621,0 d=3
