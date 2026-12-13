@@ -429,10 +429,13 @@ shortcut	av_scramble_1	41	9.5	human_reachforladder	6	1391,3323,0	1396,3323,0
 # Agility, the page wins as for the other Trollheim rocks; the Wiki Shortcuts list omits it). The page's fail damage
 # is floor(current hp x 0.05) + 1 with no fail chance, so no failure columns. Tiles: Shortest Path
 # agility_shortcuts.tsv 3803 2886,3683 <-> 2884,3683 and 3804 2886,3684 <-> 2884,3684 (the cache map has the rocks
-# at 2885,3683 / 2885,3684). Not built: the second pair at 2888,3661 / 2887,3661 (on the page's map; no Shortest
-# Path row, 22 tiles from these rows so it does nothing).
+# at 2885,3683 / 2885,3684). The page's map also marks 2888,3661: 3804 at 2887,3661, whose tiles are Shortest
+# Path transports.tsv 3804 "Climb" 2887,3662 <-> 2887,3660 (no agility_shortcuts.tsv row; its duration column is the
+# generic 1, so the ticks follow the pair above). Without this row the Agility binding of 3804 refused that climb
+# ("Nothing interesting happens") and broke the generic transport there (MyArm strict route, stage/b9 merge 6).
 shortcut	troll_mountain_shortcut_climbingrocks1	15	1	human_reachforladder	4	2886,3683,0	2884,3683,0
 shortcut	troll_mountain_shortcut_climbingrocks2	15	1	human_reachforladder	4	2886,3684,0	2884,3684,0
+shortcut	troll_mountain_shortcut_climbingrocks2	15	1	human_reachforladder	4	2887,3662,0	2887,3660,0
 # Fossil Island hole (Wiki "Hole (Fossil Island)": 70 Agility, 0 xp, ids 31481,31482). No quest gate: the infobox's
 # quest Bone Voyage is the island's access quest; the page text and Shortest Path give no quest. Tiles and ticks:
 # Shortest Path agility_shortcuts.tsv 3713,3830 -> 3715,3815 and 3715,3815 -> 3713,3830, duration 1 (the cache map
