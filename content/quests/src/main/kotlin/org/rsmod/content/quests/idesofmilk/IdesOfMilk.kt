@@ -89,6 +89,10 @@ constructor(
             register(npcTypes, IomNpcs.seth, IDES_OF_MILK, wants = { state in STARTED until BOOK_GIVEN }) {
                 talkSeth(it)
             }
+            // Wiki Transcript:Seth Groats, "Standard dialogue": what he says outside his quest talk.
+            default(npcTypes, IomNpcs.seth) {
+                startDialogue(it) { chatNpc(neutral, "M'arnin'....going to milk me cowsies!") }
+            }
             register(npcTypes, IomNpcs.duke, IDES_OF_MILK, wants = { state in SAMPLED until GILLIE_ASKED }) {
                 talkDuke(it)
             }
