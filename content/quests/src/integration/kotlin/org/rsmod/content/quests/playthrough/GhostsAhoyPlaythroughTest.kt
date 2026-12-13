@@ -186,11 +186,11 @@ class GhostsAhoyPlaythroughTest {
         )
         expectVarbit("ahoy_subquest_bow", 1)
         // Robin's Runedraw: each game's bag is shuffled from random.of(0, Int.MAX_VALUE - 1). Seed
-        // 13 (java.util.Random) puts a 6 first and the Death rune second, so you draw once and
+        // 54 (java.util.Random) puts a 6 first and the Death rune second, so you draw once and
         // Robin draws Death. Two wins leave him owing 100 and he signs the bow.
         give("oak_longbow")
         give("coins", 2 * 25)
-        pinRandom(13, 13)
+        pinRandom(54, 54)
         talk(
             "ahoy_robin",
             at = ROBIN,
