@@ -1,5 +1,6 @@
 # Hand-kept loc transports (same columns as loc_transports.tsv, which is generated and must not be
-# edited). Rows here are routes the Shortest Path plugin does not record. Source per block.
+# edited). Rows here are routes the generated file lacks: ones the Shortest Path plugin does not record, or (the
+# climbs block) plugin rows the generated copy misses. Source per block.
 # loc_id	option	ox	oz	olevel	dx	dz	dlevel	skills	duration	target
 #
 # Waterbirth Island + Waterbirth Island Dungeon: tiles/destinations from GregHib/void
@@ -69,3 +70,17 @@
 # and lands on the other one, as Shortest Path's gangplank rows do. QH goOntoShip/leaveShip.
 31756	Cross	2578	2840	0	2578	2837	1		3	ds2_corsair_cove_shipplank
 31756	Cross	2578	2837	1	2578	2840	0		3	ds2_corsair_cove_shipplank
+#
+# Climbs the generated file misses (tools/ci/climb_pairs.py baseline, 2026-12-12). Source: the Shortest Path plugin's
+# transports.tsv (Skretzo/shortest-path, BSD 2-Clause) rows for these locs, ungated, newer than the generated file's
+# copy, or lost to the generator's old one-word option split ("Climb up Crystal Staircase"). balance40up: the
+# plugin's row is for 16665, an older id of the same Yanille agility dungeon staircase on the same tile.
+23562	Climb-up	2578	9584	0	2567	9524	0		1	balance40up
+61609	Climb-down	2503	7382	0	3702	3186	0		1	castle_drakan_stairs_down_invisible_1x3
+32579	Climb-up	3603	9611	0	3606	3215	0		1	myq4_hideout_exit
+61208	Climb-up	3148	7584	0	3150	7717	0		1	myq6_castle_drakan_dungeon_stairs_north
+61210	Climb-down	3150	7717	0	3148	7584	0		1	myq6_castle_drakan_dungeon_stairs_north_top
+61207	Climb-up	3148	7582	0	3150	7705	0		1	myq6_castle_drakan_dungeon_stairs_south
+61209	Climb-down	3150	7705	0	3148	7582	0		1	myq6_castle_drakan_dungeon_stairs_south_top
+36387	Climb up	3263	6078	0	3268	6082	2		1	prif_crystal_staircase_k
+36390	Climb down	3268	6082	2	3263	6078	0		1	prif_crystal_staircase_top_arches
