@@ -234,30 +234,51 @@ constructor(
             }
             return
         }
+        // An item the chat's options already took (consumed): the rule's effects follow even if the
+        // chat is closed part-way, so closing never loses the item and leaves the quest behind.
+        var consumed = false
         val hooks =
             SimpleQuestHooks(
                 conditions = rules.conditions.mapValues { (_, p) -> { test(bound, player, p) } },
-                options = rules.options.mapValues { (_, actions) -> suspend { for (a in actions) act(bound, npc, a) } },
+                options =
+                    rules.options.mapValues { (_, actions) ->
+                        suspend {
+                            for (a in actions) {
+                                act(bound, npc, a)
+                                if (a.startsWith("take") || a.startsWith("hand_in")) consumed = true
+                            }
+                        }
+                    },
                 visibility = rules.visible.mapValues { (_, p) -> { test(bound, player, p) } },
             )
         val authored = rule.authored
         val section = rule.section
-        if (authored != null && npc != null) {
-            startDialogue(npc) {
-                val mood =
-                    when (authored.mood) {
-                        "happy" -> happy
-                        "sad" -> sad
-                        "angry" -> angry
-                        "confused" -> confused
-                        "shocked" -> shocked
-                        "laugh" -> laugh
-                        else -> neutral
-                    }
-                chatNpc(mood, authored.text)
+        try {
+            if (authored != null && npc != null) {
+                startDialogue(npc) {
+                    val mood =
+                        when (authored.mood) {
+                            "happy" -> happy
+                            "sad" -> sad
+                            "angry" -> angry
+                            "confused" -> confused
+                            "shocked" -> shocked
+                            "laugh" -> laugh
+                            else -> neutral
+                        }
+                    chatNpc(mood, authored.text)
+                }
+            } else if (section != null) {
+                runQuestSection(npc, bound.dialogue, section, hooks)
             }
-        } else if (section != null) {
-            runQuestSection(npc, bound.dialogue, section, hooks)
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            if (consumed) {
+                for (a in rule.then) {
+                    if (a.startsWith("section") || a.startsWith("hand_in")) continue
+                    if (!act(bound, npc, a, hooks)) break
+                }
+            }
+            throw e
         }
         for (a in rule.then) if (!act(bound, npc, a, hooks)) return
         for (after in rule.after) {
