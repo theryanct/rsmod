@@ -3,7 +3,11 @@ package org.rsmod.content.other.trails.stash
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import jakarta.inject.Inject
+import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.game.interact.InteractionOp
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.trails.StashScript
 import org.rsmod.game.inv.InvObj
@@ -18,14 +22,23 @@ import org.rsmod.map.CoordGrid
  * and 2 oak planks; master 88, 2 mahogany planks and a gold leaf (plus 10 nails, hammer, saw).
  */
 class StashTiersTest {
+    class Deps @Inject constructor(val li: LocInteractions, val lt: LocTypeList)
+
     @Test
     fun GameTestState.`medium stash builds from oak planks`() =
-        runGameTest(StashScript::class) {
+        runInjectedGameTest(Deps::class, null, StashScript::class) { deps ->
             val unit = place(CoordGrid(0, 45, 45, 10, 10), "hh_medium001")
             tools(level = 42)
             player.inv[3] = InvObj(obj("plank_oak"), 2)
+            val li = deps.li
+            val t = deps.lt[unit]
+            val m = li.multiLoc(unit, t, player.vars)
+            println("DIAG2 base=" + unit.id + " w=" + t.width + " l=" + t.length + " multi=" + m?.id + " hasOp=" + li.hasOp(unit, t, player.vars, InteractionOp.Op1) + " opTrig=" + li.opTrigger(player, unit, InteractionOp.Op1) + " busy=" + player.isDelayed + " at=" + player.coords + " loc=" + unit.coords)
             player.opLoc1(unit)
-            advance(ticks = 4)
+            for (i in 1..4) {
+                advance(ticks = 1)
+                println("DIAG2 t=" + i + " at=" + player.coords + " inter=" + player.interaction + " route=" + player.routeDestination)
+            }
             assertMessageSent("You build a STASH unit.")
             assertEquals(0, player.inv.count(obj("plank_oak")))
         }
