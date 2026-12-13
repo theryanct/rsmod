@@ -21,6 +21,7 @@ import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetModel
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.random.shuffledBySeed
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
@@ -423,7 +424,7 @@ constructor(
 
     private fun ProtectedAccess.openPuzzle(door: CoordGrid, angle: Int) {
         val puzzle = PUZZLES[random.of(PUZZLES.size)]
-        val order = puzzle.answers.shuffled(java.util.Random(random.of(Int.MAX_VALUE).toLong()))
+        val order = puzzle.answers.shuffledBySeed(random.of(Int.MAX_VALUE).toLong())
         ifOpenMainModal(BarrowsInterfaces.puzzle)
         for ((i, component) in BarrowsComponents.sequence.withIndex()) player.ifSetModel(component, puzzle.sequence[i])
         for ((i, component) in BarrowsComponents.pictures.withIndex()) player.ifSetModel(component, order[i])

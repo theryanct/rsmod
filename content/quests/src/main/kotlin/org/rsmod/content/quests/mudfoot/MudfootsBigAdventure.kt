@@ -227,9 +227,10 @@ constructor(
             mes("Captain Harlan has nothing for you yet.") // Authored (not Wiki).
             return
         }
-        val now = System.currentTimeMillis()
-        val last = lastClaim[player.uid.packed] ?: 0L
-        if (now - last < CLAIM_COOLDOWN_MS) {
+        // Game ticks, not the wall clock (the cooldown is transient anyway): deterministic in tests.
+        val now = mapClock.toLong()
+        val last = lastClaim[player.uid.packed] ?: Long.MIN_VALUE / 2
+        if (now - last < CLAIM_COOLDOWN_TICKS) {
             mes("You've already received some equipment recently. Come back later.") // Authored.
             return
         }
@@ -408,7 +409,8 @@ constructor(
         private const val LAMPS = 4
         private const val REWARD_COINS = 500
         private const val KIT_AMMO = 50
-        private const val CLAIM_COOLDOWN_MS = 30L * 60 * 1000
+        /** 30 minutes of game ticks (0.6 s each). */
+        private const val CLAIM_COOLDOWN_TICKS = 30L * 100
         private const val FIGHT_TICKS = 300
         private val WINDMILL_OUTLAW = CoordGrid(3166, 3292, 0)
 
