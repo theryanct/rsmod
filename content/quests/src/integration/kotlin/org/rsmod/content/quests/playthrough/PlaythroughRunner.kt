@@ -2423,7 +2423,11 @@ class PlaythroughRunner(
             val ops = runCatching {
                 val f = org.rsmod.api.player.interact.OpInterceptors::class.java.getDeclaredField("locOps")
                 f.isAccessible = true
-                (f.get(org.rsmod.api.player.interact.OpInterceptors) as List<*>).map { it!!.javaClass.name.substringAfterLast('.') + "@" + System.identityHashCode(it) }
+                (f.get(org.rsmod.api.player.interact.OpInterceptors) as List<*>).map {
+                    val i = it as org.rsmod.api.player.interact.OpInterceptors.LocOp
+                    i.javaClass.name.substringAfterLast('.') + "=" +
+                        runCatching { i.claims(player, loc, op).toString() }.getOrElse { e -> "THREW " + e.toString() + " at " + e.stackTrace.take(4).joinToString(" < ") }
+                }
             }.getOrElse { "err $it" }
             val near = runCatching {
                 val c = Class.forName("org.rsmod.content.generic.locs.transports.LocTransports")
