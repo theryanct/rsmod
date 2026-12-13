@@ -5,7 +5,6 @@ abyssal_dagger
 abyssal_dagger_p
 abyssal_dagger_p+
 abyssal_dagger_p++
-abyssal_tentacle
 abyssal_whip
 abyssal_whip_ice
 abyssal_whip_lava
@@ -38,10 +37,6 @@ bh_dragon_mace_corrupted
 bh_dragon_mace_imbue
 bh_dragon_scimitar_corrupted
 bh_dragon_shortsword_corrupted
-bh_dragon_spear_corrupted
-bh_dragon_spear_p++_corrupted
-bh_dragon_spear_p+_corrupted
-bh_dragon_spear_p_corrupted
 bh_dragon_warhammer_corrupted
 bh_vestas_longsword
 bh_xbows_crossbow_dragon_corrupted
@@ -49,7 +44,6 @@ blessed_saradomin_sword
 blessed_saradomin_sword_degraded
 blisterwood_flail
 bone_claws
-br_abyssal_tentacle
 br_abyssal_whip
 br_acb
 br_ags
@@ -67,7 +61,6 @@ br_dragon_warhammer
 br_dual_macuahuitl
 br_eclipse_atlatl
 br_elder_maul
-br_frostmoon_spear
 br_granite_maul
 br_heavy_ballista
 br_light_ballista
@@ -139,10 +132,6 @@ dragon_mace
 dragon_scimitar
 dragon_scimitar_ornament
 dragon_shortsword
-dragon_spear
-dragon_spear_p
-dragon_spear_p+
-dragon_spear_p++
 dragon_thrownaxe
 dragon_warhammer
 dragon_warhammer_ornament
@@ -162,7 +151,6 @@ emberlight
 excalibur
 eye_of_ayak
 fang_of_the_hound
-frostmoon_spear
 granite_hammer
 granite_maul
 granite_maul_plus
@@ -178,7 +166,6 @@ ivandis_flail
 keris_partisan_corruption
 keris_partisan_sun
 league_3_whip
-league_3_whip_tentacle
 league_trailblazer_axe
 league_trailblazer_harpoon
 league_trailblazer_pickaxe
@@ -216,7 +203,6 @@ staff_of_light
 statius_warhammer
 statius_warhammer_bh
 sunspear
-tbwt_dragon_spear_kp
 thunder_khopesh
 tonalztics_of_ralos_charged
 tonalztics_of_ralos_uncharged
@@ -249,8 +235,6 @@ wild_cave_ursine_charged
 wild_cave_webweaver_charged
 wyvern_shield
 xbows_crossbow_dragon
-zamorak_hasta
-zamorak_spear
 zaryte_xbow
 zgs
 zgsg
