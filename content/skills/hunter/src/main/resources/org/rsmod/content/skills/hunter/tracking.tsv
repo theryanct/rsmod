@@ -1,18 +1,22 @@
-# Kebbit tracking (OSRS Wiki "Tracking", "Polar kebbit"). Hand-transcribed: the Wiki has no tabular
-# source for trails. Topology (which connector links which nodes) is read from the Wiki trail map
-# File:Polar_Kebbit_Trail_Map.png; loc/varbit names and node tiles are the rev-243 cache's own
-# (hunting_trail_spawn_*/hunting_trail_end_*/hunting_trail_clueN_M + hunting_trail_stateN_M).
-# creature	key	level	xp	low	high	nmin	hide_loc	catch_seq	loot
-# node	key	name	x	z	level	den_loc (- = none)
-# log	key	trail_varbit	connector_loc	node_a	node_b
+# Kebbit tracking (OSRS Wiki "Tracking": creatures, dens, connectors, hiding spots, № of nodes, N_min).
+# creature	key	level	xp	low	high	nmin	catch_seq	loot	(low/high "-" = no catch roll: see Tracking.kt)
+# node	key	name	x	z	level	den_loc	hide_loc	("-" = none)
+# log	key	trail_varbit	connector_loc	node_a	node_b	[ax	az	bx	bz]
+#   A segment with one connector loc: the loc serves both ends. With two placements, the optional
+#   columns give the one at node_a and the one at node_b; inspecting the other end's shows nothing.
 # tunnel	key	trail_varbit	connector_loc	node	tunnel_group (a tunnel links any two mouths of its group)
-# Polar: Wiki 30 xp at Hunter 1; "around 93% at level 1, increasing to 100% at level 3" -> low 238,
-# high 1120 (derived so the skilling chart gives 93% at 1 and 100% at 3). N_min 3 (Wiki table).
-creature	polar	1	30	238	1120	3	hunting_trail_end_polar	hunting_noose_polar	bones,huntingbeast_polar_fur,spit_raw_beast_meat
-node	polar	blue	2712	3831	1	hunting_trail_spawn_polar1
-node	polar	red	2716	3827	1	-
-node	polar	green	2708	3819	1	-
-node	polar	yellow	2718	3820	1	hunting_trail_spawn_polar2
+#
+# Polar: hand-transcribed from the Wiki trail map File:Polar_Kebbit_Trail_Map.png; loc/varbit names and
+# node tiles are the rev-243 cache's own (hunting_trail_spawn_*/hunting_trail_end_*/
+# hunting_trail_clueN_M + hunting_trail_stateN_M). Every polar node has a snow drift (cache placements
+# of hunting_trail_end_polar on the four node tiles). Wiki 30 xp at Hunter 1; "around 93% at level 1,
+# increasing to 100% at level 3" -> low 238, high 1120 (derived so the skilling chart gives 93% at 1
+# and 100% at 3). N_min 3 (Wiki table).
+creature	polar	1	30	238	1120	3	hunting_noose_polar	bones,huntingbeast_polar_fur,spit_raw_beast_meat
+node	polar	blue	2712	3831	1	hunting_trail_spawn_polar1	hunting_trail_end_polar
+node	polar	red	2716	3827	1	-	hunting_trail_end_polar
+node	polar	green	2708	3819	1	-	hunting_trail_end_polar
+node	polar	yellow	2718	3820	1	hunting_trail_spawn_polar2	hunting_trail_end_polar
 log	polar	hunting_trail_state8_7	hunting_trail_clue8_7	blue	red
 log	polar	hunting_trail_state8_4	hunting_trail_clue8_4	blue	green
 log	polar	hunting_trail_state8_0	hunting_trail_clue8_0	green	yellow
@@ -22,3 +26,114 @@ tunnel	polar	hunting_trail_state8_3	hunting_trail_clue8_3	yellow	1
 tunnel	polar	hunting_trail_state8_1	hunting_trail_clue8_1	green	2
 tunnel	polar	hunting_trail_state8_5	hunting_trail_clue8_5	red	2
 tunnel	polar	hunting_trail_state8_2	hunting_trail_clue8_2	yellow	2
+#
+# Common kebbit (Piscatoris, 9271), razor-backed kebbit (Piscatoris, 9272), feldip weasel (Feldip
+# Hunter area, 10029): every row below is read from the rev-243 cache's map placements, not names:
+# - segments: each hunting_trail_stateN_M varbit is the multiloc varbit of the footprint locs placed
+#   along it; its two nodes are the two nodes nearest those footprints (both <= 2 tiles, the third
+#   strictly farther).
+# - connectors: every hunting_trail_clueN_M placement (Plant / Jungle plant) lies within 2 tiles of
+#   stateN_M's footprints; with two placements each sits strictly nearer one of the segment's nodes.
+#   One placement serves both ends: File:Common Kebbit Tracking Graph.png marks such a plant (e.g.
+#   hunting_trail_clue3_1 at 2333,3565) with a tile in each of its two nodes' colours (the colours of
+#   Module:Tile markers/Common kebbit.json), and Tracking says each possible segment from a node has
+#   exactly one connector there.
+# - nodes: every placed Burrow (den) and Bush (hiding spot), plus the junction tiles where three
+#   segments meet with no loc (razor-backed 1, feldip 2). Node counts match the Wiki table: 11, 12, 10.
+# - state5_9, placed in 9272, is 23+ tiles from every razor-backed node (a desert segment): not used.
+# Level/xp: Wiki pages (Common kebbit 3/36, Razor-backed kebbit 49/348.5, Feldip weasel 7/48); N_min 5
+# (Wiki table). Loot: Wiki drop tables (bones, fur or long kebbit spike, raw beast meat), cache names
+# huntingbeast_woodland_fur "Common kebbit fur", huntingbeast_bigspike "Long kebbit spike",
+# huntingbeast_jungle_fur "Feldip weasel fur". Catch seqs: the cache's hunting_noose_wood /
+# hunting_noose_razorback / hunting_noose_jungle, matched by name (unsourced pairing).
+# Catch chance: unsourced (no Wiki figure): "-" = no roll, see Tracking.kt.
+# common: map square 9271
+creature	common	3	36	-	-	5	hunting_noose_wood	bones,huntingbeast_woodland_fur,spit_raw_beast_meat
+node	common	bush2322_3570	2322	3570	0	-	hunting_trail_end_bush35_55
+node	common	bush2323_3563	2323	3563	0	-	hunting_trail_end_bush35_55
+node	common	bush2327_3573	2327	3573	0	-	hunting_trail_end_bush35_55
+node	common	bush2332_3568	2332	3568	0	-	hunting_trail_end_bush35_55
+node	common	bush2332_3578	2332	3578	0	-	hunting_trail_end_bush35_55
+node	common	bush2336_3571	2336	3571	0	-	hunting_trail_end_bush35_55
+node	common	bush2337_3565	2337	3565	0	-	hunting_trail_end_bush35_55
+node	common	bush2343_3568	2343	3568	0	-	hunting_trail_end_bush35_55
+node	common	den2331_3562	2331	3562	0	hunting_trail_spawn4	-
+node	common	den2322_3576	2322	3576	0	hunting_trail_spawn5	-
+node	common	den2341_3577	2341	3577	0	hunting_trail_spawn6	-
+log	common	hunting_trail_state3_0	hunting_trail_clue3_0	bush2323_3563	den2331_3562	2323	3562	2330	3562
+log	common	hunting_trail_state3_1	hunting_trail_clue3_1	bush2332_3568	den2331_3562
+log	common	hunting_trail_state3_2	hunting_trail_clue3_2	bush2337_3565	den2331_3562
+log	common	hunting_trail_state3_3	hunting_trail_clue3_3	bush2337_3565	bush2343_3568	2338	3563	2346	3566
+log	common	hunting_trail_state3_4	hunting_trail_clue3_4	bush2322_3570	bush2323_3563
+log	common	hunting_trail_state3_5	hunting_trail_clue3_5	bush2323_3563	bush2332_3568	2325	3565	2330	3568
+log	common	hunting_trail_state3_6	hunting_trail_clue3_6	bush2336_3571	bush2337_3565	2337	3573	2335	3564
+log	common	hunting_trail_state3_7	hunting_trail_clue3_7	bush2336_3571	bush2343_3568	2338	3570	2343	3566
+log	common	hunting_trail_state3_8	hunting_trail_clue3_8	bush2343_3568	den2341_3577	2345	3567	2341	3579
+log	common	hunting_trail_state3_9	hunting_trail_clue3_9	bush2322_3570	den2322_3576
+log	common	hunting_trail_state4_0	hunting_trail_clue4_0	bush2322_3570	bush2327_3573
+log	common	hunting_trail_state4_1	hunting_trail_clue4_1	bush2327_3573	bush2332_3568
+log	common	hunting_trail_state4_2	hunting_trail_clue4_2	bush2327_3573	den2322_3576
+log	common	hunting_trail_state4_3	hunting_trail_clue4_3	bush2332_3578	den2322_3576	2331	3576	2323	3577
+log	common	hunting_trail_state4_4	hunting_trail_clue4_4	bush2332_3578	bush2336_3571
+log	common	hunting_trail_state4_5	hunting_trail_clue4_5	den2341_3577	bush2336_3571
+log	common	hunting_trail_state4_6	hunting_trail_clue4_6	bush2332_3578	den2341_3577
+# razorback: map square 9272
+creature	razorback	49	348.5	-	-	5	hunting_noose_razorback	bones,huntingbeast_bigspike,spit_raw_beast_meat
+node	razorback	bush2349_3604	2349	3604	0	-	hunting_trail_end_bush29
+node	razorback	bush2351_3619	2351	3619	0	-	hunting_trail_end_bush29
+node	razorback	bush2354_3609	2354	3609	0	-	hunting_trail_end_bush29
+node	razorback	bush2355_3601	2355	3601	0	-	hunting_trail_end_bush29
+node	razorback	bush2357_3607	2357	3607	0	-	hunting_trail_end_bush29
+node	razorback	bush2358_3620	2358	3620	0	-	hunting_trail_end_bush29
+node	razorback	bush2360_3602	2360	3602	0	-	hunting_trail_end_bush29
+node	razorback	bush2362_3615	2362	3615	0	-	hunting_trail_end_bush29
+node	razorback	den2357_3624	2357	3624	0	hunting_trail_spawn1	-
+node	razorback	den2353_3595	2353	3595	0	hunting_trail_spawn2	-
+node	razorback	den2360_3611	2360	3611	0	hunting_trail_spawn3	-
+node	razorback	junction2345_3612	2345	3612	0	-	-
+log	razorback	hunting_trail_state1_0	hunting_trail_clue1_0	den2353_3595	bush2360_3602
+log	razorback	hunting_trail_state1_1	hunting_trail_clue1_1	bush2355_3601	den2353_3595
+log	razorback	hunting_trail_state1_2	hunting_trail_clue1_2	bush2349_3604	den2353_3595
+log	razorback	hunting_trail_state1_3	hunting_trail_clue1_3	bush2355_3601	bush2360_3602
+log	razorback	hunting_trail_state1_4	hunting_trail_clue1_4	bush2349_3604	bush2355_3601
+log	razorback	hunting_trail_state1_5	hunting_trail_clue1_5	bush2357_3607	bush2360_3602
+log	razorback	hunting_trail_state1_6	hunting_trail_clue1_6	bush2360_3602	den2360_3611	2363	3602	2362	3610
+log	razorback	hunting_trail_state1_7	hunting_trail_clue1_7	bush2357_3607	den2360_3611	2358	3607	2359	3613
+log	razorback	hunting_trail_state1_8	hunting_trail_clue1_8	bush2354_3609	bush2357_3607
+log	razorback	hunting_trail_state1_9	hunting_trail_clue1_9	bush2354_3609	bush2349_3604
+log	razorback	hunting_trail_state2_0	hunting_trail_clue2_0	bush2362_3615	den2357_3624
+log	razorback	hunting_trail_state2_1	hunting_trail_clue2_1	bush2351_3619	den2357_3624
+log	razorback	hunting_trail_state2_2	hunting_trail_clue2_2	bush2358_3620	den2357_3624
+log	razorback	hunting_trail_state2_3	hunting_trail_clue2_3	junction2345_3612	bush2349_3604	2344	3612	2347	3607
+log	razorback	hunting_trail_state2_4	hunting_trail_clue2_4	bush2354_3609	junction2345_3612	2352	3612	2348	3612
+log	razorback	hunting_trail_state2_5	hunting_trail_clue2_5	bush2351_3619	junction2345_3612	2349	3617	2345	3614
+log	razorback	hunting_trail_state2_6	hunting_trail_clue2_6	bush2351_3619	bush2358_3620	2352	3618	2356	3618
+log	razorback	hunting_trail_state2_7	hunting_trail_clue2_7	bush2362_3615	den2360_3611
+log	razorback	hunting_trail_state2_8	hunting_trail_clue2_8	bush2358_3620	bush2362_3615
+# feldip: map square 10029
+creature	feldip	7	48	-	-	5	hunting_noose_jungle	bones,huntingbeast_jungle_fur,spit_raw_beast_meat
+node	feldip	bush2525_2882	2525	2882	0	-	hunting_trail_end_jungle
+node	feldip	bush2531_2890	2531	2890	0	-	hunting_trail_end_jungle
+node	feldip	bush2533_2885	2533	2885	0	-	hunting_trail_end_jungle
+node	feldip	bush2540_2886	2540	2886	0	-	hunting_trail_end_jungle
+node	feldip	bush2542_2881	2542	2881	0	-	hunting_trail_end_jungle
+node	feldip	bush2553_2888	2553	2888	0	-	hunting_trail_end_jungle
+node	feldip	den2525_2889	2525	2889	0	hunting_trail_spawn_jungle2	-
+node	feldip	den2554_2882	2554	2882	0	hunting_trail_spawn_jungle1	-
+node	feldip	junction2533_2880	2533	2880	0	-	-
+node	feldip	junction2541_2890	2541	2890	0	-	-
+log	feldip	hunting_trail_state6_3	hunting_trail_clue6_3	bush2525_2882	den2525_2889	2522	2881	2524	2891
+log	feldip	hunting_trail_state6_4	hunting_trail_clue6_4	bush2525_2882	den2525_2889
+log	feldip	hunting_trail_state6_5	hunting_trail_clue6_5	bush2531_2890	den2525_2889
+log	feldip	hunting_trail_state6_6	hunting_trail_clue6_6	bush2531_2890	bush2533_2885
+log	feldip	hunting_trail_state6_7	hunting_trail_clue6_7	junction2533_2880	bush2525_2882	2531	2881	2526	2882
+log	feldip	hunting_trail_state6_8	hunting_trail_clue6_8	bush2533_2885	junction2533_2880
+log	feldip	hunting_trail_state7_0	hunting_trail_clue7_0	bush2531_2890	junction2541_2890	2533	2889	2539	2890
+log	feldip	hunting_trail_state7_1	hunting_trail_clue7_1	bush2533_2885	bush2540_2886	2534	2886	2540	2884
+log	feldip	hunting_trail_state7_2	hunting_trail_clue7_2	bush2542_2881	junction2533_2880
+log	feldip	hunting_trail_state7_3	hunting_trail_clue7_3	bush2540_2886	bush2542_2881
+log	feldip	hunting_trail_state7_4	hunting_trail_clue7_4	bush2540_2886	junction2541_2890
+log	feldip	hunting_trail_state7_5	hunting_trail_clue7_5	junction2541_2890	bush2553_2888	2543	2890	2551	2888
+log	feldip	hunting_trail_state7_6	hunting_trail_clue7_6	bush2542_2881	den2554_2882	2544	2881	2551	2881
+log	feldip	hunting_trail_state7_7	hunting_trail_clue7_7	bush2553_2888	den2554_2882
+log	feldip	hunting_trail_state7_8	hunting_trail_clue7_8	bush2553_2888	den2554_2882	2554	2888	2555	2881

@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.seq.SeqType
@@ -27,29 +28,43 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Tracking (OSRS Wiki "Tracking"), a generic engine over `tracking.tsv` (one creature's nodes,
- * hollow-log edges and tunnel mouths per block; polar kebbits first):
- * - Inspect a den (hole/burrow): the kebbit's first track segment from that node is revealed.
- * - A segment through a log reveals the next node at once. A segment into a tunnel shows only its
- *   mouth; inspecting the right one of the group's other mouths shows the track out to the next
- *   node ("inspect one of the two remaining tunnels").
+ * connector edges and tunnel mouths per block): polar kebbit, common kebbit, razor-backed kebbit and
+ * feldip weasel.
+ * - Inspect a den (hole/burrow): the kebbit's first track segment from that node is revealed (Wiki
+ *   creature pages: "inspect a burrow, which will immediately locate the second node").
+ * - A segment through a log or plant reveals the next node at once. A segment into a tunnel shows
+ *   only its mouth; inspecting the right one of the group's other mouths shows the track out to the
+ *   next node ("inspect one of the two remaining tunnels").
  * - At each node found, inspect its connectors: the one on the kebbit's next segment reveals it;
- *   the others show nothing. A path uses each segment once.
- * - Once N_min nodes (counting the first) are found, that node's hiding spot is the end: Attack it
- *   wielding a noose wand to catch the kebbit (Wiki level, xp, loot and success chart).
+ *   the others show nothing. A segment whose connector has a placement at each end is revealed only
+ *   by the placement at the node the player is at ("only one object per track segment from a single
+ *   node"). A path uses each segment once.
+ * - "A path will try to end once N_min nodes (including the starting node) have been discovered and
+ *   is guaranteed to end at the first hiding spot encountered at or beyond this step": dens and
+ *   junctions have no hiding spot, so the path goes on to the next node that has one. The whole path
+ *   is picked when the den is inspected (each step a random unused edge, backing off a step that
+ *   cannot reach such an ending), so it never strands at a node whose edges are all used.
+ * - Attack the end node's hiding spot wielding a noose wand to catch the creature (Wiki level, xp
+ *   and loot). Catch chance: the polar kebbit's is derived from the Wiki's success figures; the
+ *   others have no Wiki figure (unsourced): they fall back to no roll (always caught at the level).
  * Footprints are the cache's trail multilocs, shown by setting the segment's trail varbit
  * (3 = visible; the 4 = "visible180" facing is not used yet: direction unverified in game).
- * Authored (not Wiki): every message, and losing the trail when a new den is inspected.
- * Not built: ring of pursuit, the "old boot" hiding-spot find, other kebbits' rows.
+ * Authored (not Wiki): every message (the hiding-spot line names the spot by its cache name, e.g.
+ * "snow drift", "bush"), and losing the trail when a new den is inspected.
+ * Not built: ring of pursuit, the "old boot" hiding-spot find, desert devil and herbiboar rows.
  */
 class Tracking
 @Inject
-constructor(private val random: GameRandom, private val xpMods: XpModifiers) : PluginScript() {
-    private class Trail(val creature: TrackingData.Creature) {
+constructor(
+    private val random: GameRandom,
+    private val xpMods: XpModifiers,
+    private val locTypes: LocTypeList,
+) : PluginScript() {
+    private class Trail(val creature: TrackingData.Creature, val path: List<TrackingData.Edge>) {
+        /** The node the player has reached (the den first). */
         var node: TrackingData.Node? = null
-        val used = HashSet<String>()
-        var found = 0
-        /** The next segment to reveal at [node] (inspect its connector), and its edge. */
-        var next: TrackingData.Edge? = null
+        /** Index in [path] of the next edge to reveal. */
+        var step = 0
         /** Inside a tunnel: the mouth (segment) the track comes out of. */
         var tunnelOut: TrackingData.Segment? = null
         var end: TrackingData.Node? = null
@@ -65,98 +80,125 @@ constructor(private val random: GameRandom, private val xpMods: XpModifiers) : P
             }
             for (segment in creature.segments) {
                 val connector = TrackingRefs.locs.getValue(segment.connector)
-                if (!isLocOpBound(connector, 1)) onOpLoc1(connector) { inspect(creature, segment) }
+                if (!isLocOpBound(connector, 1)) onOpLoc1(connector) { inspect(creature, segment, it.loc) }
             }
-            val hide = TrackingRefs.locs.getValue(creature.hideLoc)
-            if (!isLocOpBound(hide, 1)) onOpLoc1(hide) { search(creature, it.loc) }
-            if (!isLocOpBound(hide, 2)) onOpLoc2(hide) { attack(creature, it.loc) }
+            for (name in creature.nodes.mapNotNull { it.hide }.distinct()) {
+                val hide = TrackingRefs.locs.getValue(name)
+                if (!isLocOpBound(hide, 1)) onOpLoc1(hide) { search(it.loc) }
+                if (!isLocOpBound(hide, 2)) onOpLoc2(hide) { attack(it.loc) }
+            }
         }
     }
 
-    private fun ProtectedAccess.start(creature: TrackingData.Creature, node: TrackingData.Node) {
+    private fun ProtectedAccess.start(creature: TrackingData.Creature, den: TrackingData.Node) {
         reset(player)
-        val trail = Trail(creature)
-        trails[player.uid.packed] = trail
-        trail.node = node
-        trail.found = 1
-        val edge = pick(trail, node)
-        if (edge == null) {
+        val path = walk(creature, den, 1, HashSet())
+        if (path.isNullOrEmpty()) {
             mes("You can't find any tracks here.") // Authored (not Wiki).
             return
         }
+        val trail = Trail(creature, path)
+        trails[player.uid.packed] = trail
+        trail.node = den
         mes("You find some tracks leading away from the den.") // Authored (not Wiki).
-        follow(trail, edge)
+        follow(trail)
     }
 
-    private fun ProtectedAccess.inspect(creature: TrackingData.Creature, segment: TrackingData.Segment) {
-        val trail = trails[player.uid.packed]?.takeIf { it.creature === creature }
-        val out = trail?.tunnelOut
-        if (trail != null && out == segment) {
-            trail.tunnelOut = null
-            show(segment)
-            trail.used += segment.varbit
-            mes("You find tracks leading out of the tunnel.") // Authored (not Wiki).
-            arrive(trail, segment.node!!)
-            return
+    /**
+     * A path from [node] (the [found]th node found) that ends at the first hiding spot at or after
+     * N_min, using each segment once; null when none can. Picks a random unused edge per step.
+     */
+    private fun walk(
+        creature: TrackingData.Creature,
+        node: TrackingData.Node,
+        found: Int,
+        used: MutableSet<String>,
+    ): List<TrackingData.Edge>? {
+        if (found >= creature.nmin && node.hide != null) return emptyList()
+        val options =
+            creature.edges
+                .filter {
+                    it.from == node && it.first.varbit !in used && it.tunnelOut?.varbit !in used
+                }
+                .toMutableList()
+        while (options.isNotEmpty()) {
+            val edge = options.removeAt(random.of(options.size))
+            val segments = listOfNotNull(edge.first.varbit, edge.tunnelOut?.varbit)
+            used += segments
+            val rest = walk(creature, edge.to, found + 1, used)
+            if (rest != null) return listOf(edge) + rest
+            used -= segments.toSet()
         }
-        val next = trail?.next
-        if (trail == null || next == null || next.first != segment) {
+        return null
+    }
+
+    private fun ProtectedAccess.inspect(
+        creature: TrackingData.Creature,
+        segment: TrackingData.Segment,
+        loc: BoundLocInfo,
+    ) {
+        val trail = trails[player.uid.packed]?.takeIf { it.creature === creature }
+        if (trail == null) {
             mes("You find nothing of interest.") // Authored (not Wiki).
             return
         }
-        trail.next = null
-        follow(trail, next)
+        if (trail.tunnelOut == segment) {
+            trail.tunnelOut = null
+            show(segment)
+            mes("You find tracks leading out of the tunnel.") // Authored (not Wiki).
+            arrive(trail)
+            return
+        }
+        val next = if (trail.tunnelOut == null && trail.end == null) trail.path.getOrNull(trail.step) else null
+        val here = trail.node
+        if (next == null || here == null || next.first != segment || !segment.servesFrom(here, loc.coords)) {
+            mes("You find nothing of interest.") // Authored (not Wiki).
+            return
+        }
+        follow(trail)
     }
 
-    /** Reveals [edge]'s first segment; a log arrives at the next node, a tunnel waits for its exit. */
-    private fun ProtectedAccess.follow(trail: Trail, edge: TrackingData.Edge) {
+    /** Reveals the next edge's first segment; a log arrives at the next node, a tunnel waits for its exit. */
+    private fun ProtectedAccess.follow(trail: Trail) {
+        val edge = trail.path[trail.step]
         show(edge.first)
-        trail.used += edge.first.varbit
         val out = edge.tunnelOut
         if (out == null) {
             mes("You find some tracks.") // Authored (not Wiki).
-            arrive(trail, edge.to)
+            arrive(trail)
         } else {
             trail.tunnelOut = out
             mes("The tracks lead into a tunnel.") // Authored (not Wiki).
         }
     }
 
-    private fun ProtectedAccess.arrive(trail: Trail, node: TrackingData.Node) {
-        trail.node = node
-        trail.found++
-        val next = if (trail.found >= trail.creature.nmin) null else pick(trail, node)
-        if (next == null) {
-            trail.end = node
+    private fun ProtectedAccess.arrive(trail: Trail) {
+        val edge = trail.path[trail.step]
+        trail.step++
+        trail.node = edge.to
+        if (trail.step == trail.path.size) {
+            trail.end = edge.to
             mes("The tracks lead to a hiding place.") // Authored (not Wiki).
-            return
         }
-        trail.next = next
     }
 
-    private fun pick(trail: Trail, node: TrackingData.Node): TrackingData.Edge? {
-        val edges =
-            trail.creature.edges.filter {
-                it.from == node && it.first.varbit !in trail.used && it.tunnelOut?.varbit !in trail.used
-            }
-        return if (edges.isEmpty()) null else edges[random.of(edges.size)]
-    }
-
-    private fun ProtectedAccess.search(creature: TrackingData.Creature, loc: BoundLocInfo) {
+    private fun ProtectedAccess.search(loc: BoundLocInfo) {
         val trail = trails[player.uid.packed]
-        if (trail?.creature === creature && trail.end?.coords == loc.coords) {
-            mes("Something is hiding in the snow drift.") // Authored (not Wiki).
+        if (trail?.end?.coords == loc.coords) {
+            // Authored (not Wiki); the spot's name is the loc's cache name ("Snow drift", "Bush").
+            mes("Something is hiding in the ${locTypes[loc].name.lowercase()}.")
         } else {
             mes("You search but find nothing.") // Authored (not Wiki).
         }
     }
 
-    private fun ProtectedAccess.attack(creature: TrackingData.Creature, loc: BoundLocInfo) {
+    private fun ProtectedAccess.attack(loc: BoundLocInfo) {
         val trail = trails[player.uid.packed]
-        if (trail?.creature !== creature || trail.end?.coords != loc.coords) {
+        if (trail == null || trail.end?.coords != loc.coords) {
             mes("There's nothing hiding here.") // Authored (not Wiki).
             return
         }
+        val creature = trail.creature
         if (player.worn[Wearpos.RightHand.slot]?.id != TrackingObjs.noose_wand.id) {
             mes("You need to be wielding a noose wand to catch this creature.") // Authored (not Wiki).
             return
@@ -167,7 +209,8 @@ constructor(private val random: GameRandom, private val xpMods: XpModifiers) : P
         }
         anim(TrackingRefs.seqs.getValue(creature.catchSeq))
         reset(player)
-        if (!statRandom(stats.hunter, creature.low, creature.high, 0)) {
+        val chance = creature.chance
+        if (chance != null && !statRandom(stats.hunter, chance.first, chance.second, 0)) {
             mes("The creature escapes.") // Authored (not Wiki).
             return
         }
@@ -197,10 +240,21 @@ constructor(private val random: GameRandom, private val xpMods: XpModifiers) : P
 
 /** `tracking.tsv`. */
 internal object TrackingData {
-    class Node(val name: String, val coords: CoordGrid, val den: String?)
+    class Node(val name: String, val coords: CoordGrid, val den: String?, val hide: String?)
 
-    /** A track segment: its trail varbit and connector; [node] is a tunnel mouth's node. */
-    class Segment(val varbit: String, val connector: String, val node: Node?)
+    /**
+     * A track segment: its trail varbit and connector; [node] is a tunnel mouth's node. [ends] holds
+     * the connector placement at each node when the segment has one at both ends (else the single
+     * placement serves both).
+     */
+    class Segment(
+        val varbit: String,
+        val connector: String,
+        val node: Node?,
+        val ends: Map<Node, CoordGrid>? = null,
+    ) {
+        fun servesFrom(node: Node, at: CoordGrid): Boolean = ends?.get(node)?.let { it == at } ?: true
+    }
 
     /** From [from] along [first] to [to]; a tunnel edge comes out at [tunnelOut]. */
     class Edge(val from: Node, val to: Node, val first: Segment, val tunnelOut: Segment?)
@@ -209,10 +263,9 @@ internal object TrackingData {
         val key: String,
         val level: Int,
         val xp: Double,
-        val low: Int,
-        val high: Int,
+        /** statRandom low/high; null = no roll (unsourced catch chance). */
+        val chance: Pair<Int, Int>?,
         val nmin: Int,
-        val hideLoc: String,
         val catchSeq: String,
         val loot: List<String>,
     ) {
@@ -231,21 +284,35 @@ internal object TrackingData {
             if (line.isBlank() || line.startsWith("#")) continue
             val p = line.split('\t')
             when (p[0]) {
-                "creature" ->
+                "creature" -> {
+                    val chance = if (p[4] == "-") null else p[4].toInt() to p[5].toInt()
                     byKey[p[1]] =
-                        Creature(
-                            p[1], p[2].toInt(), p[3].toDouble(), p[4].toInt(), p[5].toInt(), p[6].toInt(),
-                            p[7], p[8], p[9].split(','),
-                        )
+                        Creature(p[1], p[2].toInt(), p[3].toDouble(), chance, p[6].toInt(), p[7], p[8].split(','))
+                }
                 "node" -> {
                     val c = byKey.getValue(p[1])
-                    c.nodes += Node(p[2], CoordGrid(p[3].toInt(), p[4].toInt(), p[5].toInt()), p[6].takeIf { it != "-" })
+                    c.nodes +=
+                        Node(
+                            p[2],
+                            CoordGrid(p[3].toInt(), p[4].toInt(), p[5].toInt()),
+                            p[6].takeIf { it != "-" },
+                            p[7].takeIf { it != "-" },
+                        )
                 }
                 "log" -> {
                     val c = byKey.getValue(p[1])
                     val a = c.nodes.first { it.name == p[4] }
                     val b = c.nodes.first { it.name == p[5] }
-                    val segment = Segment(p[2], p[3], null)
+                    val ends =
+                        if (p.size > 6) {
+                            mapOf(
+                                a to CoordGrid(p[6].toInt(), p[7].toInt(), a.coords.level),
+                                b to CoordGrid(p[8].toInt(), p[9].toInt(), b.coords.level),
+                            )
+                        } else {
+                            null
+                        }
+                    val segment = Segment(p[2], p[3], null, ends)
                     c.segments += segment
                     c.edges += Edge(a, b, segment, null)
                     c.edges += Edge(b, a, segment, null)
@@ -283,7 +350,9 @@ internal object TrackingRefs {
 internal object TrackingLocs : LocReferences() {
     val byName: Map<String, LocType> =
         TrackingData.creatures
-            .flatMap { c -> c.nodes.mapNotNull { it.den } + c.segments.map { it.connector } + c.hideLoc }
+            .flatMap { c ->
+                c.nodes.mapNotNull { it.den } + c.segments.map { it.connector } + c.nodes.mapNotNull { it.hide }
+            }
             .distinct()
             .associateWith { find(it) }
 }
