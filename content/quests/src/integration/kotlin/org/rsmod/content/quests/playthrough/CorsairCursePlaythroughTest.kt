@@ -243,7 +243,7 @@ class CorsairCursePlaythroughTest {
         val TESS = coords("0_31_140_29_46")
 
         /** Where Tock's ship lands at the cove: its deck (CorsairCurse.COVE_LANDING). */
-        val COVE_LANDING = CoordGrid(2575, 2836, 1)
+        val COVE_LANDING = CoordGrid(2576, 2836, 1)
         /** The doll's lump of sand (Wiki 2503,2839; the script digs within 1 of 2504,2839). */
         val DOLL_SPOT = CoordGrid(2504, 2839, 0)
         /** The driftwood under Ithoi's hut (CorsairCurse.DRIFTWOOD). */

@@ -571,7 +571,7 @@ constructor(
         private const val COVE_MAX_Z = 3000
 
         private val RIMMINGTON_LANDING = CoordGrid(2909, 3226, 0)
-        private val COVE_LANDING = CoordGrid(2575, 2836, 1)
+        private val COVE_LANDING = CoordGrid(2576, 2836, 1)
         private val DOLL_SPOT = CoordGrid(2504, 2839, 0)
         private val DRIFTWOOD = CoordGrid(2530, 2837, 0)
         private val ITHOI_DOOR = CoordGrid(2531, 2833, 0)

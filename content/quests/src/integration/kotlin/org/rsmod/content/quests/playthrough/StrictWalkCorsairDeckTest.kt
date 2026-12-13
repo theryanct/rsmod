@@ -53,9 +53,9 @@ class StrictWalkCorsairDeckTest {
     }
 
     private companion object {
-        /** The beach under Ithoi's hut (CorsairCursePlaythroughTest DRIFTWOOD). */
-        val BEACH = CoordGrid(2530, 2837, 0)
-        /** Tock's ship's deck (CorsairCurse.COVE_LANDING). */
-        val DECK = CoordGrid(2575, 2836, 1)
+        /** The beach by Ithoi's hut, beside the driftwood (CorsairCursePlaythroughTest DRIFTWOOD is its 2x2 corner). */
+        val BEACH = CoordGrid(2531, 2836, 0)
+        /** Tock's ship's deck, east of the wheel at 2575,2836 (CorsairCurse.COVE_LANDING). */
+        val DECK = CoordGrid(2576, 2836, 1)
     }
 }
