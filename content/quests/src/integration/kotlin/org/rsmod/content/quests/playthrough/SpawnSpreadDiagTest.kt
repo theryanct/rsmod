@@ -20,6 +20,7 @@ class SpawnSpreadDiagTest {
         val names = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
         val real = advanced.readOnly.collision
         val routes = RouteFinding(real)
+        val out = ArrayList<String>()
         val taken = WorldNpcSpawns.all.map { it.coords }.toHashSet()
         for ((npc, coords, r) in MOVERS) {
             val centre = WorldNpcSpawns.parse(coords)!!
@@ -35,8 +36,9 @@ class SpawnSpreadDiagTest {
                 }
             if (pick != null) taken += pick
             val enc = pick?.let { "${it.level}_${it.x shr 6}_${it.z shr 6}_${it.x and 63}_${it.z and 63}" }
-            println("SPREAD\t$npc\t$coords\t$r\t$size\t${enc ?: "NONE"}\t${pick?.let { cheb(it, centre) }}")
+            out += ("SPREAD\t$npc\t$coords\t$r\t$size\t${enc ?: "NONE"}\t${pick?.let { cheb(it, centre) }}")
         }
+        check(false) { out.joinToString("\n") }
     }
 
     private fun reaches(routes: RouteFinding, from: CoordGrid, to: CoordGrid): Boolean {
