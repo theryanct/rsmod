@@ -11,7 +11,6 @@ akd_lookout_ladder
 akd_rose_basement_exit
 akd_shayzien_bar_spiralstairs
 area_sanguine_myreque_hideout_ladder_up
-balance40up
 barbassault_game_entrance
 barbassault_game_exit
 barbassault_recruitment_entrance
@@ -104,10 +103,7 @@ mm_bamboo_ladder_watchtower_west
 moki_stairs
 mourner_hideout_ladder1
 my2arm_cave_ladder
-myq4_hideout_exit
-myq6_castle_drakan_dungeon_stairs_north
 myq6_castle_drakan_dungeon_stairs_north_top
-myq6_castle_drakan_dungeon_stairs_south
 myq6_castle_drakan_dungeon_stairs_south_top
 myq6_sugadinti_hideout_stairs
 myq6_sugadinti_hideout_stairs_m
@@ -116,8 +112,6 @@ newbieladdertop2
 osb10_spiral_stairs_b1
 osb10_spiral_stairs_b2
 phasmatys_brewery_ladder
-prif_crystal_staircase_k
-prif_crystal_staircase_top_arches
 pvpa_stagingarea_entry
 pvpa_stagingarea_entry02
 rag3_asylum_stairs_down

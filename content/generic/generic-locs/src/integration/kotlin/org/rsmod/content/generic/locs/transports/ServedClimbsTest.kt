@@ -10,6 +10,7 @@ import org.rsmod.content.generic.locs.ladders.LadderFallback
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * tools/ci/climb_pairs.py counts a climb as served (not left to the ladder guess) when a loc
@@ -94,6 +95,56 @@ class ServedClimbsTest {
             )
         }
 
+    /** loc_transports_hand.tsv's climb block (2026-12-12): rows the generated file misses. */
+    @Test
+    fun GameTestState.`hand-kept climb rows take the player to their landing`() =
+        runGameTest(TransportFallback::class, LadderFallback::class) {
+            climb(
+                "balance40up",
+                "Climb-up",
+                CoordGrid(2578, 9584, 0),
+                listOf(CoordGrid(2567, 9524, 0)),
+                LocAngle.West,
+                stand = CoordGrid(2578, 9583, 0),
+            )
+            climb(
+                "myq4_hideout_exit",
+                "Climb-up",
+                CoordGrid(3604, 9611, 0),
+                listOf(CoordGrid(3606, 3215, 0)),
+                LocAngle.East,
+                stand = CoordGrid(3603, 9611, 0),
+            )
+            climb(
+                "prif_crystal_staircase_k",
+                "Climb up",
+                CoordGrid(3263, 6079, 0),
+                listOf(CoordGrid(3268, 6082, 2)),
+                LocAngle.West,
+                stand = CoordGrid(3263, 6078, 0),
+            )
+        }
+
+    @Test
+    fun GameTestState.`every hand-kept climb landing is walkable on the real map`() = runAdvancedGameTest { advanced ->
+        val real = advanced.readOnly.collision
+        val text =
+            checkNotNull(javaClass.classLoader.getResourceAsStream(HAND)) { "$HAND not found" }
+                .bufferedReader()
+                .use { it.readText() }
+        val block = text.substringAfter(CLIMB_BLOCK, "").lines().filter { it.isNotBlank() && !it.startsWith("#") }
+        check(block.size >= 9) { "only ${block.size} rows after '$CLIMB_BLOCK'" }
+        val bad =
+            block
+                .map { it.split('\t') }
+                .filter { p ->
+                    val d = CoordGrid(p[5].toInt(), p[6].toInt(), p[7].toInt())
+                    !real.isZoneAllocated(d.x, d.z, d.level) || real[d.x, d.z, d.level] and BLOCKING != 0
+                }
+                .map { "${it[10]} -> ${it[5]},${it[6]},${it[7]}" }
+        check(bad.isEmpty()) { "Climb landings blocked or unloaded:\n" + bad.joinToString("\n") }
+    }
+
     /**
      * Climbs [name]'s [op] at [at] (placed at [angle]) from [stand]; the player must land on one of
      * [expected] (the rows for a wide loc).
@@ -128,5 +179,11 @@ class ServedClimbsTest {
         assertTrue(player.coords in expected) {
             "$name '$op' at $at: landed on ${player.coords}, want one of $expected"
         }
+    }
+
+    private companion object {
+        const val HAND = "org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv"
+        const val CLIMB_BLOCK = "# Climbs the generated file misses"
+        val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 }
