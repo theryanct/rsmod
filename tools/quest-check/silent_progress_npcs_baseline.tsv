@@ -3,6 +3,12 @@
 # A Tail of Two Cats: Bob is a personal spawn only while he's being looked for (15/30/60 and after); Unferth has no pre-DS2 post-quest talk on the Wiki.
 # False positive: generic-shops gives route_veliaf_hurtz a vendor Talk-to default (shops.tsv), which this lint doesn't see.
 # Alfred Grimhand's Barcrawl: `bar.npc()` is the per-bar loop in Barcrawl.kt (wantsBar(bar) per bartender); the lint can't expand it, each real bartender has a registration.
+# Holy Grail (Wiki-checked 12-13): king_arthur is covered by wantsArthur()/talkArthur (all states); fisher_king, grail_fisherman and king_percival are only reachable in the Fisher Realm after the High Priest (state >= PRIEST) or after Percival is brought home, and the transcript has no earlier dialogue; merlin2 has only "Talking to Merlin" (state STARTED), the Wiki gives no later Merlin lines.
+# Merlin's Crystal: Morgan Le Faye and the Lake beggar are runtime-only per-player spawns registered only while spawned (wantsMorgan/wantsBeggar, MerlinsCrystal.kt); the Wiki has no other dialogue for them.
+# Olaf's Quest: Ingrid and Volf are covered by wantsIngrid()/wantsVolf() (20-60, repeat sections); at 10 the transcript has no dialogue for them (the carving is not yet found).
+# Biohazard: Guidor is only talkable after the Chemist (the door blocks earlier, Wiki "Entering Guidor's room before talking to the Chemist"); Kilron's only quest dialogue is "Talking to Kilron" over the wall (state >= OVER_WALL), Transcript:Kilron has no mid-quest lines.
+# Fairytale I: the Godfather, Nuff and Zandar sections start at Zanaris / the list (state 40+), the Wiki has no earlier or repeat lines (Nuff 20 and Malignius's generic menu 10-40 have no Wiki replies; ours would be authored).
+# The Grand Tree: the foreman has no Wiki dialogue before the shipyard (state 80); from the order on he is "too busy" (covered). The Feud: the bandit leader is invisible at 24 and the Menaphite leader teleports away and says nothing after (Wiki).
 # Doric's Quest 100: after the quest the Companions default conversation (another package) takes Doric's Talk-to.
 A Porcine of Interest	farming_shopkeeper_1	0,40	window: no registration wants this state and no default	cosmetic
 A Soul's Bane	soulbane_tolna	0,13	empty: branch shows nothing	cosmetic
@@ -91,12 +97,12 @@ The Feud	feud_menap_boss	24,26	no-branch: when has no branch for this state	prog
 The Grand Tree	errdo	0,160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	errdo	10,20,30,40,50,60,70,80,90,100,110,120,130,140,150	window: no registration wants this state and no default	progress
 The Grand Tree	grandtree_foreman	0,160	window: no registration wants this state and no default	cosmetic
-The Grand Tree	grandtree_foreman	10,20,30,40,50,60,70,90,100,110,120,130,140,150	window: no registration wants this state and no default	progress
 The Grand Tree	gt_anita	0,160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	gt_anita	10,20,30,40,50,60,70,80,90,120,130,140,150	window: no registration wants this state and no default	progress
 The Grand Tree	king	160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	pilot_digsite	0	window: no registration wants this state and no default	cosmetic
 The Grand Tree	pilot_digsite	10,20,30,40,50,60,70,80	window: no registration wants this state and no default	progress
+The Grand Tree	grandtree_foreman	10,20,30,40,50,60,70	window: no registration wants this state and no default	progress
 The Ides of Milk	favour_seth_groats	0,22	window: no registration wants this state and no default	cosmetic
 The Ides of Milk	favour_seth_groats	6,8,10,12,14,16,18,20-21	window: no registration wants this state and no default	progress
 The Ides of Milk	gillie_the_milkmaid	0	window: no registration wants this state and no default	cosmetic

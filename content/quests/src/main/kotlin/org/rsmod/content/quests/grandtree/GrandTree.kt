@@ -134,7 +134,7 @@ constructor(
             register(npcTypes, GtNpcs.anita, GRAND_TREE, wants = { state in CHEST..PLANS }) {
                 talkAnita(it)
             }
-            register(npcTypes, GtNpcs.foreman, GRAND_TREE, wants = { state == FREED }) {
+            register(npcTypes, GtNpcs.foreman, GRAND_TREE, wants = { state in FREED until COMPLETE }) {
                 talkForeman(it)
             }
             for (errdo in GtNpcs.errdos) {
@@ -606,7 +606,9 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkForeman(npc: Npc) {
-        if (carries(GtObjs.order)) {
+        // Wiki "Talking to Foreman after obtaining the lumber order": the foreman is too busy, from the
+        // order on (also after it was handed over or lost), not only while it is carried.
+        if (carries(GtObjs.order) || state >= ORDER) {
             runQuestSection(npc, dialogue, "Talking to Foreman after obtaining the lumber order")
             return
         }
