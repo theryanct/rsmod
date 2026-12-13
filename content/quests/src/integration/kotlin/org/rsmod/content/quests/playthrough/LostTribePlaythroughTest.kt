@@ -126,7 +126,7 @@ class LostTribePlaythroughTest {
         talk("lost_tribe_sigmund", at = SIGMUND, options = SIGMUND_START)
         expectState(LostTribe.STARTED)
         // The witness's own menu; its cellar option tells his account.
-        talk("cook", at = COOK, options = listOf("Do you know what happened in the castle cellar?"))
+        talk("cook", at = COOK, options = speakAbout("The Lost Tribe") + listOf("Do you know what happened in the castle cellar?"))
         expectState(LostTribe.SAW_GOBLIN) // Quest Helper 2: go to the Duke
         // The Duke's option names the witness ("[NPC]" rewritten).
         talk(
@@ -154,7 +154,7 @@ class LostTribePlaythroughTest {
         talk("duke_of_lumbridge", options = listOf("I dug through the rubble..."))
         expectState(LostTribe.BROOCH_SHOWN)
         // Reldo in the Varrock Palace library, then the northern bookcase on the west wall.
-        talk("reldo", at = RELDO, options = listOf("What can you tell me about this brooch?"))
+        talk("reldo", at = RELDO, options = speakAbout("The Lost Tribe") + listOf("What can you tell me about this brooch?"))
         locOp("lost_tribe_bookcase", "Search", near = BOOKCASE, radius = 3)
         // Quest Helper 5 -> 6: the book sends you straight to the generals.
         expectState(LostTribe.SYMBOL)
