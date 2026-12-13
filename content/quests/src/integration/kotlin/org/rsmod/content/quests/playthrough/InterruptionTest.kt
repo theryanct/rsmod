@@ -74,6 +74,177 @@ class InterruptionTest {
 
     @Test fun GameTestState.`mountain daughter`() = sweep(MountainDaughterPlaythroughTest::class)
 
+    /*
+     * ESC-3: every other playthrough, swept the same way, in chunks (one CI run each). A quest whose
+     * plain test is disabled is skipped; the failures of a chunk are reported together.
+     */
+    @Test
+    fun GameTestState.unsweptChunk1() =
+        sweepAll(
+            AnimalMagnetismPlaythroughTest::class,
+            BarbarianTrainingPlaythroughTest::class,
+            BarcrawlPlaythroughTest::class,
+            BigChompyBirdHuntingPlaythroughTest::class,
+            BiohazardPlaythroughTest::class,
+            BlackKnightsFortressPlaythroughTest::class,
+            BoneVoyagePlaythroughTest::class,
+            ChildrenOfTheSunPlaythroughTest::class,
+            ClientOfKourendPlaythroughTest::class,
+            ClockTowerPlaythroughTest::class,
+            ContactPlaythroughTest::class,
+            CorsairCursePlaythroughTest::class,
+            CreatureOfFenkenstrainPlaythroughTest::class,
+            DaddysHomePlaythroughTest::class,
+            DeathPlateauPlaythroughTest::class,
+            DeathToTheDorgeshuunPlaythroughTest::class,
+            DemonSlayerPlaythroughTest::class,
+            DesertTreasurePlaythroughTest::class,
+            DoricsQuestPlaythroughTest::class,
+            DreamMentorPlaythroughTest::class,
+            DruidicRitualPlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.unsweptChunk2() =
+        sweepAll(
+            DwarfCannonPlaythroughTest::class,
+            EadgarsRusePlaythroughTest::class,
+            ElementalWorkshopIIPlaythroughTest::class,
+            ElementalWorkshopIPlaythroughTest::class,
+            EnterTheAbyssPlaythroughTest::class,
+            ErnestTheChickenPlaythroughTest::class,
+            EthicallyAcquiredAntiquitiesPlaythroughTest::class,
+            EyesOfGlouphriePlaythroughTest::class,
+            F2pPart2PlaythroughTest::class,
+            F2pPlaythroughTest::class,
+            FairytaleIPlaythroughTest::class,
+            FamilyCrestPlaythroughTest::class,
+            FightArenaPlaythroughTest::class,
+            FishingContestPlaythroughTest::class,
+            ForgettableTalePlaythroughTest::class,
+            FremennikIslesPlaythroughTest::class,
+            FremennikTrialsPlaythroughTest::class,
+            GardenOfTranquillityPlaythroughTest::class,
+            GertrudesCatPlaythroughTest::class,
+            GhostsAhoyPlaythroughTest::class,
+            GoblinDiplomacyPlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.unsweptChunk3() =
+        sweepAll(
+            GolemPlaythroughTest::class,
+            GrandTreePlaythroughTest::class,
+            GrimTalesPlaythroughTest::class,
+            HandInTheSandPlaythroughTest::class,
+            HauntedMinePlaythroughTest::class,
+            HazeelCultPlaythroughTest::class,
+            HeroesQuestPlaythroughTest::class,
+            HolyGrailPlaythroughTest::class,
+            HorrorFromTheDeepPlaythroughTest::class,
+            IcthlarinsLittleHelperPlaythroughTest::class,
+            IdesOfMilkPlaythroughTest::class,
+            InAidOfTheMyrequePlaythroughTest::class,
+            InSearchOfTheMyrequePlaythroughTest::class,
+            JunglePotionPlaythroughTest::class,
+            KnightsSwordPlaythroughTest::class,
+            LearningTheRopesPlaythroughTest::class,
+            LegendsQuestPlaythroughTest::class,
+            LostCityPlaythroughTest::class,
+            LostTribePlaythroughTest::class,
+            LunarDicePlaythroughTest::class,
+            LunarDreamPlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.unsweptChunk4() =
+        sweepAll(
+            LunarMePlaythroughTest::class,
+            LunarMimicPlaythroughTest::class,
+            LunarNumbersPlaythroughTest::class,
+            LunarTreesPlaythroughTest::class,
+            MageArenaPlaythroughTest::class,
+            MerlinsCrystalPlaythroughTest::class,
+            MisthalinMysteryPlaythroughTest::class,
+            MonkeyMadnessIPlaythroughTest::class,
+            MonksFriendPlaythroughTest::class,
+            MudfootPlaythroughTest::class,
+            MurderMysteryPlaythroughTest::class,
+            MyArmsBigAdventurePlaythroughTest::class,
+            NatureSpiritPlaythroughTest::class,
+            ObservatoryQuestPlaythroughTest::class,
+            OlafsQuestPlaythroughTest::class,
+            PiratesTreasurePlaythroughTest::class,
+            PlagueCityPlaythroughTest::class,
+            PorcineOfInterestPlaythroughTest::class,
+            PriestInPerilPlaythroughTest::class,
+            PrinceAliRescuePlaythroughTest::class,
+            RagAndBoneManIIPlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.unsweptChunk5() =
+        sweepAll(
+            RagAndBoneManPlaythroughTest::class,
+            RatcatchersPlaythroughTest::class,
+            RegicidePlaythroughTest::class,
+            RelogPlaythroughTest::class,
+            RibbitingTalePlaythroughTest::class,
+            RomeoAndJulietPlaythroughTest::class,
+            RuffSituationPlaythroughTest::class,
+            ScorpionCatcherPlaythroughTest::class,
+            SeaSlugPlaythroughTest::class,
+            ShadowOfTheStormPlaythroughTest::class,
+            SheepHerderPlaythroughTest::class,
+            ShieldOfArravPlaythroughTest::class,
+            SkippyPlaythroughTest::class,
+            SlugMenacePlaythroughTest::class,
+            SoulsBanePlaythroughTest::class,
+            SpiritsOfTheElidPlaythroughTest::class,
+            TaiBwoWannaiTrioPlaythroughTest::class,
+            TailOfTwoCatsPlaythroughTest::class,
+            TarnsLairPlaythroughTest::class,
+            TeleportJewelleryPlaythroughTest::class,
+            TempleOfTheEyePlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.unsweptChunk6() =
+        sweepAll(
+            TheFeudPlaythroughTest::class,
+            ThroneOfMiscellaniaPlaythroughTest::class,
+            TowerOfLifePlaythroughTest::class,
+            TreeGnomeVillagePlaythroughTest::class,
+            TribalTotemPlaythroughTest::class,
+            TrollRomancePlaythroughTest::class,
+            TrollStrongholdPlaythroughTest::class,
+            UiPlaythroughTest::class,
+            UndergroundPassPlaythroughTest::class,
+            VampyreSlayerPlaythroughTest::class,
+            WantedPlaythroughTest::class,
+            WatchtowerPlaythroughTest::class,
+            WaterfallQuestPlaythroughTest::class,
+            WhatLiesBelowPlaythroughTest::class,
+            WitchsHousePlaythroughTest::class,
+            WitchsPotionPlaythroughTest::class,
+            WritingsOnTheWallPlaythroughTest::class,
+            XMarksTheSpotPlaythroughTest::class,
+            XpLampPlaythroughTest::class,
+        )
+
+    private fun GameTestState.sweepAll(vararg types: KClass<*>) {
+        val failures = ArrayList<String>()
+        for (type in types) {
+            if (enabledPlaythroughTests(type).isEmpty()) continue
+            try {
+                sweep(type)
+            } catch (e: AssertionError) {
+                failures += e.message ?: type.simpleName.orEmpty()
+            }
+        }
+        if (failures.isNotEmpty()) throw AssertionError("${failures.size} quest(s) lost progress to a closed dialogue:\n" + failures.joinToString("\n\n"))
+    }
+
     /**
      * Plays each enabled test of [type] plainly, then interrupted; one assertion lists every
      * failure. A test whose plain run fails is its own test's failure and is only noted.
