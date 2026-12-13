@@ -143,7 +143,7 @@ constructor(
         val JARDRIC_OUTSIDE: CoordGrid = CoordGrid(3550, 10480, 0) // Authored.
         private const val BOB_KEY = "ds2_bob_escaped"
         private const val JARDRIC_KEY = "ds2_jardric_escaped"
-        private const val BOB_LIFETIME = 3000
+        private const val BOB_LIFETIME = 100_000
     }
 }
 

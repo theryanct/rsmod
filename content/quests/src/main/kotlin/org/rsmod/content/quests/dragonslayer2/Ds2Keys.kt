@@ -212,7 +212,7 @@ constructor(
     private fun ProtectedAccess.feelOrb() {
         val hp = stat(stats.hitpoints)
         if (hp > 1) statSub(stats.hitpoints, constant = (hp - 1).coerceAtMost(ORB_DAMAGE), percent = 0)
-        mes("The locator orb is unstable and hurts you as you use it.")
+        mes("The locator orb is unstable and hurts you as you use it.") // Authored (not Wiki).
         val spot = digSpot()
         if (spot == null || ds2 < KEYS || mory != ORB) {
             mes("The orb doesn't seem to be pulling you anywhere.") // Authored (not Wiki).
