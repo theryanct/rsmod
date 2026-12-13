@@ -10,11 +10,11 @@ Walks `git log --first-parent base..sha` with base = merge-base(origin/main, sha
   (b) a merge whose second parent is already in origin/main is skipped (merging main in is not a
       constituent);
   (i) every other merge's second parent (a constituent) needs a review record on that exact sha
-      written by tools/ci/record_ship.py: verdict SHIP, the SHIP file's text (first line `Verdict
-      SHIP`) and its sha256, which must match the text. `sha:` / `delta:` lines (any case, markdown
-      allowed) must each name one full sha, the same one if repeated. A delta review (a `delta:
-      <base>` line) counts only if it names `sha: <the constituent>`, its base is a strict ancestor,
-      and the base carries a counting review itself (recursively) or is already in main;
+      written by tools/ci/record_ship.py: verdict SHIP, the SHIP file's text and its sha256, which
+      must match the text. The text starts with a fixed header (ship_header): `Verdict SHIP`,
+      `sha: <the constituent's full sha>`, `scope: full` or `scope: delta <full base sha>`; a delta
+      counts only when its base is a strict ancestor and carries a counting review itself
+      (recursively) or is already in main. Nothing below the header is read for scope;
   (ii) the constituent's ratchet-guard, ci-rail and diff-requires rows, decided on
       merge-base(origin/main, item)..item against that SHIP text (pure git: `rail(item, text)`);
   (iii) its scenario-test classes each ran (>= 1 testcase, none red) in the bundle run's JUnit XML;
@@ -32,7 +32,6 @@ tools/ci/bundle_check_test.py can drive it with a scratch repo and fakes.
 import hashlib
 import re
 import subprocess
-import unicodedata
 
 SHA_RX = re.compile(r"^[0-9a-f]{40}$")
 INTEG_JOB = "integ / "
@@ -46,56 +45,34 @@ def git(repo, *args, check=True):
     return r
 
 
-KEY_RX = re.compile(r"^(sha|delta)\s*:\s*(\S*)\s*$", re.I)
-MARKUP = "-*>`_ \t"
-LOOSE_RX = re.compile(r"(?i)(?<![a-z0-9])(sha|delta)(?![a-z0-9]|-?\d)")  # `_` is a boundary; SHA-256/sha1 are hashes, not commits
-LABEL_SPLIT_RX = re.compile(r":|=|\s-\s|\|")
-LIST_MARK_RX = re.compile(r"^(?:[#>*+\-|_`\s]|\d+[.)])+")
-BARE_LABEL_WORDS = 4  # a line with no separator is a label (e.g. `**Delta base**`) only when this short
+HEADER_SHA_RX = re.compile(r"^sha: ([0-9a-f]{40})$")
+HEADER_SCOPE_RX = re.compile(r"^scope: (?:(full)|delta ([0-9a-f]{40}))$")
+HEADER_FORM = "`Verdict SHIP` / `sha: <full sha>` / `scope: full` or `scope: delta <full base sha>`"
 
 
-def loose_label(line):
-    """True when a non-standard line labels itself sha/delta: the text before its first `:`, `=`,
-    ` - ` or `|` (markup and list numbers stripped) names the word sha or delta; a line with no
-    separator counts only when it is a short label of its own. Prose that mentions a sha mid-sentence
-    is not a label, whatever hex it carries."""
-    body = LIST_MARK_RX.sub("", line).replace("**", "").replace("__", "").replace("`", "").strip()
-    parts = LABEL_SPLIT_RX.split(body, 1)
-    label = parts[0] if len(parts) > 1 else (body if len(body.split()) <= BARE_LABEL_WORDS else "")
-    return bool(LOOSE_RX.search(label))
-
-
-def ship_lines(text):
-    """-> ({key: full sha}, [problems]) for the `sha:` and `delta:` lines of a SHIP text. A key
-    line is matched case-insensitively after leading markdown (bullets, quotes, bold, backticks);
-    its value must be one full lowercase-able sha, and a key named twice must name the same sha."""
-    found, problems = {}, []
-    for raw in (text or "").splitlines():
-        raw = unicodedata.normalize("NFKC", raw)
-        line = raw.strip().lstrip(MARKUP).replace("**", "").replace("`", "").strip()
-        head = line.split(":", 1)[0].strip().lower()
-        if ":" not in line or head not in ("sha", "delta"):
-            if loose_label(raw.strip()):
-                problems.append(f"line is labelled sha/delta but is not `sha: <full sha>` or "
-                                f"`delta: <full sha>`: {raw.strip()[:60]!r}")
-            continue
-        m = KEY_RX.match(line)
-        value = (m.group(2) if m else "").lower()
-        if not SHA_RX.match(value):
-            problems.append(f"`{head}:` line is not one full sha: {raw.strip()[:60]!r}")
-            continue
-        if head in found and found[head] != value:
-            problems.append(f"two `{head}:` lines name different shas")
-            continue
-        found[head] = value
-    return found, problems
+def ship_header(text):
+    """The SHIP file's fixed 3-line header -> ({"sha", "scope", "base"}, None) or (None, problem).
+    Line 1 `Verdict SHIP`, line 2 `sha: <40 lowercase hex>`, line 3 `scope: full` or
+    `scope: delta <40 lowercase hex>` (trailing whitespace ignored). Nothing below the header is
+    parsed for scope: the review declares it, prose cannot change it."""
+    lines = [l.rstrip() for l in (text or "").splitlines()[:3]]
+    lines += [""] * (3 - len(lines))
+    if lines[0] != "Verdict SHIP":
+        return None, f"SHIP header line 1 is not `Verdict SHIP` (got {lines[0][:40]!r}); header: {HEADER_FORM}"
+    m = HEADER_SHA_RX.match(lines[1])
+    if not m:
+        return None, f"SHIP header line 2 is not `sha: <full sha>` (got {lines[1][:60]!r})"
+    s = HEADER_SCOPE_RX.match(lines[2])
+    if not s:
+        return None, f"SHIP header line 3 is not `scope: full` / `scope: delta <full sha>` (got {lines[2][:60]!r})"
+    return {"sha": m.group(1), "scope": "full" if s.group(1) else "delta", "base": s.group(2)}, None
 
 
 def review_problems(rec, sha, is_ancestor, load=None, depth=0):
     """Why a review record does not count for `sha` under (i) (empty list = it does).
-    is_ancestor(a, b) -> bool: a is an ancestor of b. load(sha) -> record, for a delta's base: the
-    base must itself carry a counting review (recursively), unless it is already in main
-    (is_ancestor(base, None) answers that)."""
+    is_ancestor(a, b) -> bool: a is an ancestor of b; is_ancestor(a, None): a is already in main.
+    load(sha) -> record, for a delta's base: the base must itself carry a counting review
+    (recursively), unless it is already in main."""
     rev = rec.get("review") or {}
     verdict = rev.get("verdict")
     if verdict != "SHIP":
@@ -105,27 +82,24 @@ def review_problems(rec, sha, is_ancestor, load=None, depth=0):
         return ["review has no SHIP file text + sha256 (record it with tools/ci/record_ship.py)"]
     if hashlib.sha256(text.encode("utf-8")).hexdigest() != digest:
         return ["review ship_sha256 does not match its SHIP text"]
-    if (text.splitlines() or [""])[0].strip() != "Verdict SHIP":
-        return ["SHIP text's first line is not `Verdict SHIP`"]
-    named, out = ship_lines(text)
-    if "sha" in named and named["sha"] != sha:
-        out.append(f"SHIP file names sha {named['sha'][:12]}, not {sha[:9]}")
-    if "delta" in named:
-        base = named["delta"]
-        if named.get("sha") != sha:
-            out.append("delta review does not name `sha: <this full sha>`")
-        elif base == sha:
-            out.append("delta base is the sha itself (a review of nothing)")
-        elif not is_ancestor(base, sha):
-            out.append(f"delta base {base[:9]} is not an ancestor of {sha[:9]}")
-        elif not is_ancestor(base, None):
-            if load is None or depth > 50:
-                out.append(f"delta base {base[:9]} review not checked")
-            else:
-                why = review_problems(load(base) or {}, base, is_ancestor, load, depth + 1)
-                if why:
-                    out.append(f"delta base {base[:9]} not reviewed: {'; '.join(why)}")
-    return out
+    head, why = ship_header(text)
+    if why:
+        return [why]
+    if head["sha"] != sha:
+        return [f"SHIP header names sha {head['sha'][:12]}, not {sha[:9]}"]
+    if head["scope"] == "full":
+        return []
+    base = head["base"]
+    if base == sha:
+        return ["delta base is the sha itself (a review of nothing)"]
+    if not is_ancestor(base, sha):
+        return [f"delta base {base[:9]} is not an ancestor of {sha[:9]}"]
+    if is_ancestor(base, None):
+        return []
+    if load is None or depth > 50:
+        return [f"delta base {base[:9]} review not checked"]
+    why = review_problems(load(base) or {}, base, is_ancestor, load, depth + 1)
+    return [f"delta base {base[:9]} not reviewed: {'; '.join(why)}"] if why else []
 
 
 def run_problems(info, jobs, boot_lines):

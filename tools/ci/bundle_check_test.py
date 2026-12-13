@@ -23,12 +23,21 @@ ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTE
 SCENARIO = "org.rsmod.content.x.XTest"
 
 
-def ship(text="Verdict SHIP\nlooks right\n"):
+def hdr(sha, scope="full", body="looks right\n"):
+    return f"Verdict SHIP\nsha: {sha}\nscope: {scope}\n{body}"
+
+
+def ship(text):
     return {"review": {"verdict": "SHIP", "ship_text": text,
                        "ship_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}}
 
 
-GOOD = ship()
+def GOOD(sha):  # a full-scope SHIP recorded on `sha` (recs values may be callables of the sha)
+    return ship(hdr(sha))
+
+
+def delta_of(base):
+    return lambda sha: ship(hdr(sha, f"delta {base}"))
 INFO = {"databaseId": 7, "status": "completed", "conclusion": "success", "event": "push", "headBranch": "integ/b1"}
 JOBS = [("scope", "success"), ("boot", "success"), ("integ / shard 1", "success"), ("integ / shard 2", "success"),
         ("integ / report", "success"), ("rail-gate", "success")]
@@ -130,13 +139,54 @@ def case_old_record(repo):  # check_record.py review: verdict + summary only
 
 
 def case_hash_mismatch(repo):
-    rec = ship()
-    rec["review"]["ship_text"] += "edited after recording\n"
+    def rec(sha):
+        r = GOOD(sha)
+        r["review"]["ship_text"] += "edited after recording\n"
+        return r
     return one(repo, rec)
 
 
-def case_names_other_sha(repo):
-    return one(repo, ship("Verdict SHIP\nsha: " + "a" * 40 + "\n"))
+def case_header_names_other_sha(repo):
+    return one(repo, ship(hdr("a" * 40)))
+
+
+def case_no_header(repo):  # the pre-header form: scope undeclared
+    return one(repo, lambda sha: ship(f"Verdict SHIP\nlooks right\nsha: {sha}\n"))
+
+
+def case_header_out_of_order(repo):
+    return one(repo, lambda sha: ship(f"Verdict SHIP\nscope: full\nsha: {sha}\n"))
+
+
+def case_header_markdown(repo):
+    return one(repo, lambda sha: ship(f"Verdict SHIP\n- **sha:** {sha}\nscope: full\n"))
+
+
+def case_header_short_sha(repo):
+    return one(repo, lambda sha: ship(hdr(sha[:9])))
+
+
+def case_header_uppercase(repo):
+    return one(repo, lambda sha: ship(f"Verdict SHIP\nSHA: {sha}\nScope: full\n"))
+
+
+def case_header_scope_missing(repo):
+    return one(repo, lambda sha: ship(f"Verdict SHIP\nsha: {sha}\nlooks right\n"))
+
+
+def case_scope_delta_short_base(repo):
+    first, item = two_commits(repo)
+    return {"recs": {first: GOOD, item: delta_of(first[:9])}}
+
+
+def case_text_not_ship(repo):  # a hand-made record whose text is not a SHIP
+    return one(repo, lambda sha: ship(f"Verdict NO-SHIP\nsha: {sha}\nscope: full\n"))
+
+
+def case_prose_ignored(repo):  # prose naming shas / deltas below the header never changes scope
+    body = ("- CI evidence: run 1 passed with headSha " + "a" * 40 + ", the reviewed sha.\n"
+            "Delta base: " + "b" * 40 + "\ndelta: " + "c" * 40 + "\nsha: " + "d" * 40 + "\n")
+    return one(repo, lambda sha: ship(hdr(sha, body=body)))
 
 
 def two_commits(repo):
@@ -150,76 +200,52 @@ def two_commits(repo):
 
 def case_delta_good(repo):
     first, item = two_commits(repo)
-    return {"recs": {first: GOOD, item: ship(f"Verdict SHIP\ndelta: {first}\nsha: {item}\n")}}
+    return {"recs": {first: GOOD, item: delta_of(first)}}
 
 
-def case_delta_markdown_good(repo):
-    first, item = two_commits(repo)
-    return {"recs": {first: GOOD, item: ship(f"Verdict SHIP\n- **Delta:** `{first}`\n- **SHA:** {item}\n")}}
+def case_delta_chain_good(repo):
+    g(repo, "checkout", "-q", "-b", "feat/a", "main")
+    c1 = commit(repo, "fa")
+    c2 = commit(repo, "fa_fix")
+    c3 = commit(repo, "fa_fix2")
+    g(repo, "checkout", "-q", "integ/b1")
+    g(repo, "merge", "-q", "--no-ff", "-m", "Merge feat/a", "feat/a")
+    return {"recs": {c1: GOOD, c2: delta_of(c1), c3: delta_of(c2)}}
+
+
+def case_delta_chain_broken(repo):
+    g(repo, "checkout", "-q", "-b", "feat/a", "main")
+    c1 = commit(repo, "fa")
+    c2 = commit(repo, "fa_fix")
+    c3 = commit(repo, "fa_fix2")
+    g(repo, "checkout", "-q", "integ/b1")
+    g(repo, "merge", "-q", "--no-ff", "-m", "Merge feat/a", "feat/a")
+    return {"recs": {c2: delta_of(c1), c3: delta_of(c2)}}  # c1 never reviewed
+
+
+def case_delta_base_in_main(repo):
+    base = g(repo, "rev-parse", "main")
+    return one(repo, delta_of(base))
 
 
 def case_delta_base_unreviewed(repo):
     first, item = two_commits(repo)
-    return {"recs": {item: ship(f"Verdict SHIP\ndelta: {first}\nsha: {item}\n")}}
+    return {"recs": {item: delta_of(first)}}
 
 
 def case_delta_base_fixes(repo):
     first, item = two_commits(repo)
-    return {"recs": {first: {"review": {"verdict": "FIXES"}}, item: ship(f"Verdict SHIP\ndelta: {first}\nsha: {item}\n")}}
+    return {"recs": {first: {"review": {"verdict": "FIXES"}}, item: delta_of(first)}}
 
 
 def case_delta_of_itself(repo):
-    item = feature(repo, "feat/a")
-    return {"recs": {item: ship(f"Verdict SHIP\ndelta: {item}\nsha: {item}\n")}}
-
-
-def case_capitalised_delta_unreviewed_base(repo):  # `Delta:` / `Sha:` must still be a delta
-    first, item = two_commits(repo)
-    return {"recs": {item: ship(f"Verdict SHIP\nDelta: {first}\nSha: {item}\n")}}
-
-
-def case_bullet_names_other_sha(repo):
-    return one(repo, ship("Verdict SHIP\n- **sha:** " + "a" * 40 + "\n"))
-
-
-def case_two_sha_lines(repo):
-    item = feature(repo, "feat/a")
-    return {"recs": {item: ship(f"Verdict SHIP\nsha: {item}\nsha: {'a' * 40}\n")}}
-
-
-def case_short_sha_line(repo):
-    item = feature(repo, "feat/a")
-    return {"recs": {item: ship(f"Verdict SHIP\nsha: {item[:9]}\n")}}
-
-
-def case_delta_base_spelled_loosely(repo):  # `Delta base:` must not turn a delta into a full review
-    first, item = two_commits(repo)
-    return {"recs": {item: ship(f"Verdict SHIP\nDelta base: {first}\nsha: {item}\n")}}
-
-
-def case_numbered_delta(repo):
-    first, item = two_commits(repo)
-    return {"recs": {item: ship(f"Verdict SHIP\n1. delta: {first}\n2. sha: {item}\n")}}
-
-
-def case_text_not_ship(repo):  # S1: a hand-made record whose text is not a SHIP
-    return one(repo, ship("Verdict NO-SHIP\nmust: lots\n"))
-
-
-def case_delta_no_sha(repo):
-    g(repo, "checkout", "-q", "-b", "feat/a", "main")
-    first = commit(repo, "fa")
-    item = commit(repo, "fa_fix")
-    g(repo, "checkout", "-q", "integ/b1")
-    g(repo, "merge", "-q", "--no-ff", "-m", "Merge feat/a", "feat/a")
-    return {"recs": {item: ship(f"Verdict SHIP\ndelta: {first}\n")}}
+    return one(repo, lambda sha: ship(hdr(sha, f"delta {sha}")))
 
 
 def case_delta_not_ancestor(repo):
     g(repo, "checkout", "-q", "-b", "other", "main")
     elsewhere = commit(repo, "elsewhere")
-    item = feature(repo, "feat/a")
-    return {"recs": {item: ship(f"Verdict SHIP\ndelta: {elsewhere}\nsha: {item}\n")}}
+    return dict(one(repo, delta_of(elsewhere)), extra={elsewhere: GOOD})
 
 
 def case_record_on_old_sha(repo):  # (vi): the item was amended after its review
@@ -284,12 +310,18 @@ def case_conflict_unreviewed(repo):
 
 def case_conflict_reviewed(repo):
     a, b, m = conflicted(repo)
-    return {"recs": {a: GOOD, b: GOOD, m: ship()}}
+    return {"recs": {a: GOOD, b: GOOD, m: GOOD}}
 
 
 def case_conflict_self_delta(repo):
     a, b, m = conflicted(repo)
-    return {"recs": {a: GOOD, b: GOOD, m: ship(f"Verdict SHIP\ndelta: {m}\nsha: {m}\n")}}
+    return {"recs": {a: GOOD, b: GOOD, m: lambda sha: ship(hdr(sha, f"delta {sha}"))}}
+
+
+def case_conflict_delta_first_parent(repo):  # a delta onto the bundle line never counts
+    a, b, m = conflicted(repo)
+    p1 = g(repo, "rev-parse", f"{m}^1")
+    return {"recs": {a: GOOD, b: GOOD, m: delta_of(p1)}}
 
 
 def case_main_merge_with_edit(repo):  # (b) must not hide an edit made inside the main merge
@@ -306,8 +338,8 @@ def case_main_merge_with_edit(repo):  # (b) must not hide an edit made inside th
 
 
 def strict_rail_case(repo):  # (ii): the rail must get (second parent, its own SHIP text)
-    text = "Verdict SHIP\nratchet-guard: grew for a reason\n"
     item = feature(repo, "feat/a")
+    text = hdr(item, body="ratchet-guard: grew for a reason\n")
 
     def rail(sha, ship_text):
         if sha != item or ship_text != text:
@@ -339,22 +371,24 @@ CASES = [  # (name, builder, expected ok)
     ("fail (i): review verdict FIXES", case_fixes, False),
     ("fail (i): SHIP recorded without its file (old command)", case_old_record, False),
     ("fail (i): SHIP text does not match its sha256", case_hash_mismatch, False),
-    ("fail (i): SHIP file names another sha", case_names_other_sha, False),
-    ("pass (i): delta review naming its sha and an ancestor base", case_delta_good, True),
-    ("fail (i): delta review without a sha line", case_delta_no_sha, False),
-    ("fail (i): delta base not an ancestor", case_delta_not_ancestor, False),
-    ("pass (i): delta lines in markdown, any case", case_delta_markdown_good, True),
+    ("fail (i): header names another sha", case_header_names_other_sha, False),
+    ("fail (i): no header (scope undeclared)", case_no_header, False),
+    ("fail (i): header lines out of order", case_header_out_of_order, False),
+    ("fail (i): header line in markdown", case_header_markdown, False),
+    ("fail (i): header with a short sha", case_header_short_sha, False),
+    ("fail (i): header keys in upper case", case_header_uppercase, False),
+    ("fail (i): header without a scope line", case_header_scope_missing, False),
+    ("fail (i): scope delta with a short base", case_scope_delta_short_base, False),
+    ("fail (i): recorded text is not a SHIP", case_text_not_ship, False),
+    ("pass (i): sha/delta prose below the header is never parsed", case_prose_ignored, True),
+    ("pass (i): delta onto a reviewed ancestor", case_delta_good, True),
+    ("pass (i): delta chain onto a full review", case_delta_chain_good, True),
+    ("pass (i): delta onto a base already in main", case_delta_base_in_main, True),
+    ("fail (i): delta chain whose root was never reviewed", case_delta_chain_broken, False),
     ("fail (i): delta base never reviewed", case_delta_base_unreviewed, False),
     ("fail (i): delta base reviewed FIXES", case_delta_base_fixes, False),
     ("fail (i): delta of the sha itself", case_delta_of_itself, False),
-    ("fail (i): capitalised Delta:/Sha: with an unreviewed base", case_capitalised_delta_unreviewed_base, False),
-    ("fail (i): bulleted bold sha: line names another sha", case_bullet_names_other_sha, False),
-    ("fail (i): two sha: lines naming different shas", case_two_sha_lines, False),
-    ("fail (i): sha: line with a short sha", case_short_sha_line, False),
-    ("fail (i): recorded text is not a SHIP", case_text_not_ship, False),
-    ("fail (i): `Delta base:` line with an unreviewed base", case_delta_base_spelled_loosely, False),
-    ("fail (i): numbered `1. delta:` line", case_numbered_delta, False),
-    ("pass (ii): rail gets the second parent and its SHIP text", strict_rail_case, True),
+    ("fail (i): delta base not an ancestor", case_delta_not_ancestor, False),
     ("fail (vi): SHIP recorded on the item's pre-amend sha", case_record_on_old_sha, False),
     ("fail (ii): constituent rail row red", case_rail_red, False),
     ("pass (iii): scenario class ran in the bundle XML", case_scenario_ran, True),
@@ -376,39 +410,38 @@ CASES = [  # (name, builder, expected ok)
     ("pass (v): conflicted merge with its own SHIP", case_conflict_reviewed, True),
     ("fail (v): an edit inside a merge commit", case_edit_in_merge, False),
     ("fail (v): conflicted merge whose SHIP is a delta of itself", case_conflict_self_delta, False),
+    ("fail (v): conflicted merge whose SHIP is a delta onto its first parent", case_conflict_delta_first_parent, False),
     ("fail (b)+(v): an edit inside a main merge", case_main_merge_with_edit, False),
 ]
 
 
 SHA = "b" * 40
+BASE = "c" * 40  # reviewed full; an ancestor of SHA, not in main
+RECORD_RECS = {BASE: ship(hdr(BASE)), "e" * 40: {"review": {"verdict": "FIXES"}}}
+
+
+def rec_is_ancestor(a, b):
+    return b is not None and a != b
+
+
 RECORD_CASES = [  # tools/ci/record_ship.py refusal(): (name, text, may record)
-    ("record: plain SHIP", "Verdict SHIP\nfine\n", True),
-    ("record: SHIP naming its own sha", f"Verdict SHIP\nsha: {SHA}\n", True),
-    ("record: delta with its sha", f"Verdict SHIP\ndelta: {'c' * 40}\nsha: {SHA}\n", True),
-    ("record refuses: first line not Verdict SHIP", "Review\nVerdict SHIP\n", False),
-    ("record refuses: FIXES", "Verdict FIXES\n", False),
-    ("record refuses: names another sha", f"Verdict SHIP\nsha: {'a' * 40}\n", False),
-    ("record refuses: delta without a sha line", f"Verdict SHIP\ndelta: {'c' * 40}\n", False),
-    ("record refuses: bulleted bold sha of another commit", f"Verdict SHIP\n- **sha:** {'a' * 40}\n", False),
-    ("record refuses: SHA: of another commit", f"Verdict SHIP\nSHA: {'a' * 40}\n", False),
-    ("record refuses: two different sha lines", f"Verdict SHIP\nsha: {SHA}\nsha: {'a' * 40}\n", False),
-    ("record refuses: delta of itself", f"Verdict SHIP\ndelta: {SHA}\nsha: {SHA}\n", False),
-    ("record refuses: short sha line", "Verdict SHIP\nsha: bbbbbbbbb\n", False),
-    ("record refuses: numbered sha of another commit", f"Verdict SHIP\n1. sha: {'a' * 40}\n", False),
-    ("record refuses: heading delta", f"Verdict SHIP\n## Delta: {'c' * 40}\n", False),
-    ("record refuses: Reviewed sha of another commit", f"Verdict SHIP\nReviewed sha: {'a' * 40}\n", False),
-    ("record refuses: delta = form", f"Verdict SHIP\ndelta = {'c' * 40}\n", False),
-    ("record refuses: __sha__ of another commit", f"Verdict SHIP\n__sha__: {'a' * 40}\n", False),
-    ("record: prose naming a full sha after `headSha` (live melee2 SHIP)",
-     f"Verdict SHIP\n- CI evidence: run 1 (Batch boot) passed with headSha {SHA}, the reviewed sha.\n", True),
-    ("record: prose `Fixes the sha check in <sha>`", f"Verdict SHIP\nFixes the sha check in {'a' * 40}.\n", True),
-    ("record: `SHA-256 of file:` is a file hash", f"Verdict SHIP\nSHA-256 of file: {'c' * 64}\n", True),
-    ("record refuses: `Delta reviewed: git diff <short> <short>`",
-     "Verdict SHIP\nDelta reviewed: git diff aaaaaaaaa bbbbbbbbb\n", False),
-    ("record refuses: `Delta base:` with a short sha", "Verdict SHIP\nDelta base: aaaaaaaaa\n", False),
-    ("record refuses: bold label, sha on the next line", f"Verdict SHIP\n**Delta base**\n`{'c' * 40}`\n", False),
-    ("record refuses: table row delta", f"Verdict SHIP\n| delta | {'c' * 40} |\n", False),
-    ("record refuses: full-width delta of itself (NFKC)", f"Verdict SHIP\n\uff44\uff45\uff4c\uff54\uff41: {SHA}\nsha: {SHA}\n", False),
+    ("record: full header", hdr(SHA), True),
+    ("record: delta onto a reviewed ancestor", hdr(SHA, f"delta {BASE}"), True),
+    ("record: prose naming other shas below the header",
+     hdr(SHA, body=f"- CI evidence: passed with headSha {'a' * 40}, the reviewed sha.\nDelta base: {'a' * 40}\n"), True),
+    ("record: trailing spaces on header lines", f"Verdict SHIP  \nsha: {SHA} \nscope: full\t\n", True),
+    ("record refuses: no header", "Verdict SHIP\nfine\n", False),
+    ("record refuses: FIXES", f"Verdict FIXES\nsha: {SHA}\nscope: full\n", False),
+    ("record refuses: header names another sha", hdr("a" * 40), False),
+    ("record refuses: short header sha", hdr(SHA[:9]), False),
+    ("record refuses: bold header key", f"Verdict SHIP\n**sha:** {SHA}\nscope: full\n", False),
+    ("record refuses: scope missing", f"Verdict SHIP\nsha: {SHA}\n", False),
+    ("record refuses: unknown scope", f"Verdict SHIP\nsha: {SHA}\nscope: partial\n", False),
+    ("record refuses: delta of itself", hdr(SHA, f"delta {SHA}"), False),
+    ("record refuses: delta base never reviewed", hdr(SHA, f"delta {'f' * 40}"), False),
+    ("record refuses: delta base reviewed FIXES", hdr(SHA, f"delta {'e' * 40}"), False),
+    ("record refuses: delta with a short base", hdr(SHA, "delta ccccccccc"), False),
+    ("record refuses: full-width header (no normalising)", f"Verdict SHIP\n\uff53ha: {SHA}\nscope: full\n", False),
 ]
 
 
@@ -417,7 +450,7 @@ def main():
 
     ok = 0
     for name, text, want in RECORD_CASES:
-        got = record_ship.refusal(SHA, text) is None
+        got = record_ship.refusal(SHA, text, rec_is_ancestor, RECORD_RECS.get) is None
         good = got == want
         ok += good
         print(f"{'ok  ' if good else 'BAD '} {name}: {'records' if got else 'refuses'}")
@@ -426,8 +459,13 @@ def main():
         try:
             g(repo, "checkout", "-q", "integ/b1")
             spec = build(repo)
+            recs = dict(spec.get("extra", {}), **spec["recs"])
+
+            def load(sha, recs=recs):
+                v = recs.get(sha)
+                return v(sha) if callable(v) else v
             got, lines, detail = bundle_check.check(
-                repo, g(repo, "rev-parse", "HEAD"), spec["recs"].get, main_ref="main",
+                repo, g(repo, "rev-parse", "HEAD"), load, main_ref="main",
                 run=spec.get("run", RUN), rail=spec.get("rail", ok_rail), counts=spec.get("counts", {}))
         finally:
             shutil.rmtree(repo, ignore_errors=True)
