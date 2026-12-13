@@ -74,6 +74,29 @@ class InterruptionTest {
 
     @Test fun GameTestState.`mountain daughter`() = sweep(MountainDaughterPlaythroughTest::class)
 
+    /*
+     * ESC-3: the other playthroughs, swept in groups as each group's quests are fixed (a group is
+     * added here only once it is green). A quest whose plain test is disabled is skipped.
+     */
+    @Test
+    fun GameTestState.closedChatGroup1() =
+        sweepAll(
+            CorsairCursePlaythroughTest::class,
+        )
+
+    private fun GameTestState.sweepAll(vararg types: KClass<*>) {
+        val failures = ArrayList<String>()
+        for (type in types) {
+            if (enabledPlaythroughTests(type).isEmpty()) continue
+            try {
+                sweep(type)
+            } catch (e: AssertionError) {
+                failures += e.message ?: type.simpleName.orEmpty()
+            }
+        }
+        if (failures.isNotEmpty()) throw AssertionError("${failures.size} quest(s) lost progress to a closed dialogue:\n" + failures.joinToString("\n\n"))
+    }
+
     /**
      * Plays each enabled test of [type] plainly, then interrupted; one assertion lists every
      * failure. A test whose plain run fails is its own test's failure and is only noted.
