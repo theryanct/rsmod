@@ -29,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -502,8 +503,12 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
             )
         if (early && carries(ErObjs.drunk_parrot)) return
         invDel(inv, ErObjs.alco_chunks)
-        runQuestSection(null, dialogue, "Using alco-chunks on the hatch", hooks, speakers)
-        if (early) give(ErObjs.drunk_parrot) else mes("The parrott flew off, you need to find it again.")
+        // The chunks are gone, so the parrot (or its flying off) comes even if the chat is closed.
+        commitOnClose({
+            if (early) give(ErObjs.drunk_parrot) else mes("The parrott flew off, you need to find it again.")
+        }) {
+            runQuestSection(null, dialogue, "Using alco-chunks on the hatch", hooks, speakers)
+        }
     }
 
     private suspend fun ProtectedAccess.hideParrot() {

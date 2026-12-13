@@ -14,4 +14,6 @@ public data class NpcAttackHitEvent(
     public val target: Player,
     public val type: HitType,
     public val damage: Int,
+    /** The accuracy roll passed (a hit that rolled 0, or was prayer-blocked, is still accurate). */
+    public val accurate: Boolean = damage > 0,
 ) : UnboundEvent

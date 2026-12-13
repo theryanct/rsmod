@@ -125,6 +125,50 @@ INSTANCE_MAP_ALLOW = {
     10176,  # Waterfall Dungeon (pins sit within 6 tiles of an existing spawn).
     10177,  # Waterfall Dungeon (Flooded during quest) (pins sit within 6 tiles of an existing spawn).
 }
+# Instance maps left out (2026-12-13 triage of npc_spawns_*skipped.tsv), by why:
+#  - quest, cutscene or "during X" maps: 10011 (Dragon Slayer II), 10029 (Cabin Fever), 10042/10043
+#    (The Dig Site), 10068/10078/10162 (Song of the Elves), 10087/10090 (King's Ransom), 10092
+#    (Icthlarin's Little Helper), 10103 (Recipe for Disaster), 10121 (instanced Karamja), 10149
+#    (Temple Trekking), 10151 (Monkey Madness II), 10155 (Waterfall Quest), 10160/10181 (cutscenes),
+#    10179 (The Slug Menace npcs);
+#  - minigames, dreams and realms: 10019 (Barbarian Assault), 10048/10049 (Dream World), 10062/10063
+#    (Fisher Realm), 10064 (Fishing Trawler), 10104 (Mage Training Arena), 10128 (Puro-Puro);
+#  - boss maps: 10006 (Abyssal Nexus: the Abyssal Sire), 10030 (Cerberus);
+#  - quest-version npcs only: 10004 (Abandoned Mine floor 3: the Haunted Mine possessed pickaxe);
+#  - Wiki pins on tiles the real map blocks (WikiInstanceMapSpawnsTest, CI run 49108201730):
+#    10079/10080/10081 (Ancient Pyramid mummies), 10089 (Killerwatt plane), 10110 (Mogre Camp);
+#  - every pin in a square an area or quest module owns (allowing adds no spawn): 10008, 10071,
+#    10073, 10082, 10085, 10133, 10142, 10154, 10156, 10157;
+#  - mixed or unsure: 10122 (Observatory Dungeon: chest-triggered spiders), 10161/10163 (Underground
+#    Pass: quest knights and Kalrag), 10105 (Hunter maniacal monkeys: the trap mechanic is not built),
+#    10018 (Ape Atoll banana plantation cave), 10168 (Ungael laboratory), 10039 (Death Altar ghost),
+#    10056 (balloon crash shark), 10074 (H.A.M. store room), 10077, 10086, 10114, 10119, 10135, 10169
+#    (no source here that the npc is a permanent world spawn).
+
+# Dungeon maps allowed on 2026-12-13, each citing the Wiki page that keeps it open after its quest.
+# "Pins on walkable tiles" is WikiInstanceMapSpawnsTest's check of every spawn they bring.
+# wiki_npcs_to_toml.py gives each of these maps its own id rotation, skips ids borrowed from other
+# places or quest states, and writes their spawns to their own file (npcs_members_dungeons.toml), so
+# adding a map here never changes an id picked on a page's other maps.
+INSTANCE_MAP_OWN_FILE = {
+    10000,  # Abandoned Mine (Level 1): Wiki 'Abandoned Mine', a permanent mine; 3 of 9 pins within 6 tiles of an existing spawn.
+    10007,  # the Abyssal Area: Wiki 'Abyssal Area', fairy ring ALR once Fairytale II is started; pins on walkable tiles.
+    10014,  # Ape Atoll Dungeon: Wiki, mobs stay after Monkey Madness II; 10 of 76 pins within 6 tiles of an existing spawn.
+    10023,  # Temple of Ikov (dungeon), the Boots of Lightness room: the dungeon (10147) is allowed above; pins on walkable tiles.
+    10036,  # Crash Site Cavern: Wiki, 'remains accessible after completing the quest' (gorillas); pins on walkable tiles.
+    10045,  # Dorgesh-Kaan South Dungeon: Wiki, entry after Death to the Dorgeshuun; 5 of 49 pins within 6 tiles of an existing spawn.
+    10055,  # Enchanted Valley: Wiki, reached by fairy ring BKQ; 2 of 2 pins within 6 tiles of an existing spawn.
+    10058,  # Evil Chicken's Lair: Wiki, 'accessible during and after' Freeing Sir Amik Varze; pins on walkable tiles.
+    10083,  # Jatizso mine: Wiki, open once The Fremennik Isles is started; 4 of 10 pins within 6 tiles of an existing spawn.
+    10084,  # Jiggig: Wiki, the dungeon 'can only be entered during and after' Zogre Flesh Eaters; 6 of 36 pins within 6 tiles of an existing spawn.
+    10093,  # Kruk's Dungeon: Wiki, a hunter and maniacal monkey training area after Monkey Madness II; pins on walkable tiles.
+    10097,  # Lighthouse: Wiki 'Dagannoth', in the Lighthouse basement after Horror from the Deep; pins on walkable tiles.
+    10099,  # Lithkren Vault: Wiki, the adamant and rune dragons after Dragon Slayer II; pins on walkable tiles.
+    10106,  # Meiyerditch Laboratories: Wiki, the full laboratory after Sins of the Father; 6 of 21 pins within 6 tiles of an existing spawn.
+    10113,  # Mourner Tunnels and Temple of Light: Wiki, slayer-ring access after Mourning's End Part II, shadows stay after it; 4 of 23 pins within 6 tiles of an existing spawn.
+    10148,  # Temple of Marimbo Dungeon: Wiki, the monkey zombie areas; 13 of 63 pins within 6 tiles of an existing spawn.
+}
+INSTANCE_MAP_ALLOW |= INSTANCE_MAP_OWN_FILE
 
 
 def relocated_pin(map_id, x, z, plane):

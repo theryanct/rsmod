@@ -154,5 +154,5 @@ WitchsHouse	witchs house close before the hand-in then talk again	PASS	42	42	-	-
 WitchsPotion	witchs potion close the hand-in then talk again	PASS	18	18	-	-
 WritingsOnTheWall	writings on the wall full playthrough	FAIL	72	127	REACH_REFUSED	Remove-plank wotw_piscarilius_cell_wall_blocked
 XMarksTheSpot	x marks the spot playthrough	PASS	34	34	-	-
-XpLamp	the Romeo and Juliet, Shield of Arrav and Ernest lamps give 500 xp in any skill	PASS	18	18	-	-
+XpLamp	the romeo and juliet, shield of arrav and ernest lamps give 500 xp in any skill	PASS	18	18	-	-
 ZogreFleshEaters	zogre flesh eaters playthrough	FAIL	18	83	NO_ROUTE	Search zogre_lecturn

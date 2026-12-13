@@ -3358,6 +3358,69 @@ coords = '0_39_153_37_51'
 npc = 'dream_birds_eye_jack_multi'
 coords = '0_32_61_51_17'
 
+# Dragon Slayer II: Dallas Jones in Elvarg's lair (ds2 10-19) and the dragonkin laboratory (17-32);
+# Quest Helper's tiles. Musa Point's is a world spawn.
+[[spawn]]
+npc = 'dallas_jones_crandor_lair'
+coords = '0_44_150_40_45'
+
+[[spawn]]
+npc = 'dallas_jones_crandor_lab'
+coords = '0_44_151_52_13'
+
+[[spawn]]
+npc = 'dallas_jones_fossil_island'
+coords = '0_58_60_50_28'
+
+[[spawn]]
+npc = 'jardric_boat'
+coords = '0_57_60_13_11'
+
+[[spawn]]
+npc = 'dallas_jones_fossil_boat'
+coords = '0_57_60_15_9'
+
+[[spawn]]
+npc = 'dallas_jones_dungeon'
+coords = '0_55_162_29_51'
+
+# Dragon Slayer II: the Ancient Cavern orb room's three dragon heads (multinpcs on
+# ds2_dragon_head_*: unlit/lit). The Wiki gives no positions: the west, north and east walls (authored; the north head is on the open floor at 1554,4888, not inside the rock).
+# Dragon Slayer II: Dallas in the Lithkren vault (Quest Helper talkToDallasAfterDoors 1566,5099).
+[[spawn]]
+npc = 'dallas_jones_vault'
+coords = '0_24_79_30_43'
+
+[[spawn]]
+npc = 'ds2_dragon_head_west'
+coords = '0_24_76_12_17'
+
+[[spawn]]
+npc = 'ds2_dragon_head_north'
+coords = '0_24_76_18_24'
+
+[[spawn]]
+npc = 'ds2_dragon_head_east'
+coords = '0_24_76_26_18'
+
+# Dragon Slayer II: Bob by the Oneiromancer (ds2 100-109, a guess beside her), by the Ceremonial
+# Brazier (105-125, Quest Helper 2074,3912), and Bob and Not Bob in Bob's dream (Quest Helper
+# 1824,5209,2; Not Bob beside him, a guess).
+[[spawn]]
+npc = 'death_growncat_black_astral'
+coords = '0_33_60_38_26'
+
+[[spawn]]
+npc = 'death_growncat_black_lunar'
+coords = '0_32_61_26_8'
+
+[[spawn]]
+npc = 'death_growncat_black_dream'
+coords = '2_28_81_32_25'
+
+[[spawn]]
+npc = 'not_bob'
+coords = '2_28_81_34_25'
 # The Ribbiting Tale of a Lily Pad Labour Dispute: the Locus Oasis cast (cache multinpc bases on
 # frog_quest / frog_quest_patch_unlocked; Wiki infobox maps).
 [[spawn]]

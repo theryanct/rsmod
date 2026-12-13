@@ -6,9 +6,11 @@ plugins {
 dependencies {
     implementation(projects.api.pluginCommons)
     implementation(projects.api.specials)
+    implementation(projects.api.weapons)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.specials)
+    integrationImplementation(projects.api.weapons)
     integrationImplementation(projects.api.combat.combatCommons)
     integrationImplementation(projects.api.combat.combatScripts)
     integrationImplementation(projects.api.hitPlugin)
