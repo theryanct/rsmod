@@ -89,6 +89,7 @@
 2	line	Fairy Godfather	Yous weel change-a your mind. Come and talk-a to me me yous do.
 2	action	end
 0	section	Contract scroll
+1	box	I (insert full name here) do hereby swear fealty and indebtedness to the Fairy Godfather until such time as he releases me from my bond. Signed (insert full name and date here)
 0	section	Co-ordinator
 1	select	What do you want to ask about?
 1	option	Fairy Nuff's certificate.

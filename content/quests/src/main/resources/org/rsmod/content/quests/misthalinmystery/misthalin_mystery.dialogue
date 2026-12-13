@@ -26,7 +26,9 @@
 1	line	Player	I should probably talk to whoever left this boat here before rowing off in it...
 1	action	end
 0	section	Board rowboat to the island
+1	box	You row through the fog to the nearby island.
 0	section	Board rowboat to Lumbridge swamp
+1	box	You row through the fog back to Lumbridge Swamp.
 0	section	Arriving to the manor
 0	section	Taking the bucket
 1	cond	If the player has no inventory space:
@@ -102,6 +104,7 @@
 1	cond	If the player has inventory space:
 2	action	end
 0	section	Climbing the staircase
+1	box	Those stairs don't look so safe...
 0	section	The first riddle
 0	section	Slashing the wrong painting
 1	box	Nope, nothing here...
@@ -200,6 +203,7 @@
 1	box	You take a copy of the note.
 1	action	end
 0	section	Observing tree after Lacey is killed
+1	box	There doesn't seem to be anything to observe past the trees.
 0	section	Playing the piano
 1	cond	Before getting the note:
 2	line	Player	There is no time to be playing around!
@@ -208,6 +212,7 @@
 2	line	Player	I don't think that's right... Perhaps the clue the killer left behind could help?
 2	action	end
 0	section	After playing the correct sequence
+1	box	There is a clicking sound as the compartment on the piano unlocks.
 0	section	Searching the piano after unlocking it
 1	cond	If the player has no inventory space:
 2	box	You don't have enough space in your inventory.
@@ -249,6 +254,7 @@
 1	box	You find a panel of switches inside the hidden compartment. Each switch is crafted from a different gemstone.
 1	action	end
 0	section	Flipping each switch
+1	box	You flip the [gemstone] switch.
 0	section	Entering a code
 1	cond	If the code was incorrect:
 2	line	Player	I don't think that's the right order.. Perhaps the clue the killer left behind could help?
@@ -325,6 +331,7 @@
 1	line	Player	This could be my chance to take advantage of the situation...
 1	action	end
 0	section	Taking the killer's knife with a full inventory
+1	box	You don't have enough inventory space to hold that item.
 0	section	Fighting Abigale
 0	section	Attempt to talk to Hewey
 1	line	Player	I don't think he's in a very talkative mood.

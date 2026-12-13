@@ -158,11 +158,17 @@
 2	box	Some red thread. Not enough to be worth taking.
 2	action	end
 0	section	Investigating the compost heap
+1	box	It's a heap of compost.
 0	section	Investigating the Sinclair family beehive
+1	box	It's a very old beehive.
 0	section	Investigating the drain
+1	box	It's the drains from the kitchen.
 0	section	Investigate spiders nest
+1	box	It looks like a spiders' nest of some kind...
 0	section	Investigate fountain
+1	box	A fountain with large numbers of insects around the base.
 0	section	Investigate family crest
+1	box	The Sinclair Family Crest is hung up here.
 0	section	Investigate sturdy wooden gate
 1	box	As you approach the gate the guard dog starts barking loudly at you. There is no way an intruder could have committed the murder. It must have been someone the dog knew to get past it quietly.
 1	action	end
@@ -546,26 +552,58 @@
 1	cond	If the player has an empty pot:
 2	action	end
 0	section	Using empty pot on flour barrel
+1	box	You take some flour from the barrel.
+1	box	There's still plenty of flour left.
 0	section	Using silver pot or pungent pot on flour barrel
 1	box	You probably shouldn't use evidence from a crime scene to keep flour in...
 1	action	end
 0	section	Using flour on evidence
 0	section	Criminal's dagger
+1	box	You sprinkle a small amount of flour on the murder weapon.
+1	box	The murder weapon is now coated with a thin layer of flour.
 0	section	Pungent pot
+1	box	You sprinkle a small amount of flour on the strange smelling pot.
+1	box	The surface isn't shiny enough to take a fingerprint from.
 0	section	Silver necklace
+1	box	You sprinkle the flour on Anna's necklace.
+1	box	The necklace is now coated with a thin layer of flour.
 0	section	Silver cup
+1	box	You sprinkle the flour on Bob's cup.
+1	box	The cup is now coated with a thin layer of flour.
 0	section	Silver bottle
+1	box	You sprinkle the flour on Carol's bottle.
+1	box	The bottle is now coated with a thin layer of flour.
 0	section	Silver book
+1	box	You sprinkle the flour on David's book.
+1	box	The Book is now coated with a thin layer of flour.
 0	section	Silver needle
+1	box	You sprinkle the flour on Elizabeth's needle.
+1	box	The Needle is now coated with a thin layer of flour.
 0	section	Silver pot
+1	box	You sprinkle the flour on Frank's pot
+1	box	The Pot is now coated with a thin layer of flour.
 0	section	Using flypaper on floured silver items
 0	section	Criminal's dagger (dusted)
+1	box	You use the flypaper on the floury dagger.
+1	box	You have a clean impression of the murderer's finger prints.
 0	section	Silver necklace (dusted)
+1	box	You use the flypaper on the flour covered necklace.
+1	box	You have a clean impression of Anna's finger prints.
 0	section	Silver cup (dusted)
+1	box	You use the flypaper on the flour covered cup.
+1	box	You have a clean impression of Bob's finger prints.
 0	section	Silver bottle (dusted)
+1	box	You use the flypaper on the flour covered bottle.
+1	box	You have a clean impression of Carol's finger prints.
 0	section	Silver book (dusted)
+1	box	You use the flypaper on the flour covered book.
+1	box	You have a clean impression of David's finger prints.
 0	section	Silver needle (dusted)
+1	box	You use the flypaper on the flour covered needle.
+1	box	You have a clean impression of Elizabeth's finger prints.
 0	section	Silver pot (dusted)
+1	box	You use the flypaper on the flour covered pot.
+1	box	You have a clean impression of Frank's finger prints.
 0	section	Comparing fingerprints
 0	section	Using Anna's print on unknown print
 1	cond	If Anna is the murderer:

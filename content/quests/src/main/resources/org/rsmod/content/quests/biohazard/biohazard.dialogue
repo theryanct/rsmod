@@ -120,6 +120,7 @@
 2	action	above
 0	section	Infiltrating the Mourner HQ
 0	section	Attempting to remove gas mask while inside West Ardougne
+1	box	You should leave your gas mask on while you're in West Ardougne
 0	section	Talking to Kilron
 1	line	Player	Hello Kilron.
 1	line	Kilron	Hello traveller. Do you need to go back over?
@@ -186,7 +187,9 @@
 1	line	Mourner	You heard right. Head on in and see what you can do.
 1	action	end
 0	section	Attempting to remove gown while inside Mourner Headquarters
+1	box	You should leave your medical gown on while you're in the Mourner Headquarters.
 0	section	Attempting to open trapdoor inside Mourner Headquarters
+1	box	The trapdoor is bolted on the other side.
 0	section	Talking to Mourner inside Mourner Headquarters
 1	line	Player	Hello there.
 1	line	Mourner	Oh dear oh dear. I feel terrible, I think it was the stew.
