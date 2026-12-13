@@ -72,6 +72,8 @@ class AgilityShortcutRunnerTest {
         /** `<first loc name>` -> why the shortcut sweep skips it (verified). */
         val SHORTCUT_ALLOWLIST: Map<String, String> = linkedMapOf()
 
+        const val FALADOR_WALL = "the loc is on the take-off plane only (wall up, then jump down)"
+
         /**
          * Shortcuts the sweep only crosses one way ("a->b" or "b->a" is the direction tested), with
          * why the other side has nothing the player can click in this map (CI 46295290281):
@@ -84,6 +86,12 @@ class AgilityShortcutRunnerTest {
                     ("a->b" to "Wiki: the handholds' last step is one way (ONE_WAY_LOCS refuses b -> a)"),
                 "archeuus_runestone_shortcut_boulder" to
                     ("a->b" to "Wiki: one way back to the dense essence mine (Agility.ONE_WAY_LOCS refuses b -> a)"),
+                // Falador rough wall: each loc is one step of the climb over (Shortest Path one-way
+                // rows); the climbs sit on plane 0, the jumps on the wall top (plane 1).
+                "falador_wallclimb" to ("a->b" to FALADOR_WALL),
+                "falador_wallclimb2" to ("a->b" to FALADOR_WALL),
+                "xbows_fai_falador_castle_walls_battlement" to ("a->b" to FALADOR_WALL),
+                "xbows_fai_falador_castle_walls_crenalation" to ("a->b" to FALADOR_WALL),
                 "wyrmscraig_cliff_shortcut_bottom" to
                     ("a->b" to "the top shows the multiloc wyrmscraig_cliff_shortcut_top beside a blockage; its " +
                         "climbable variant top_vis depends on a varbit the sweep does not set"),

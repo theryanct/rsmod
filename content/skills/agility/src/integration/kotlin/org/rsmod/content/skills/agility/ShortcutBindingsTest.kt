@@ -274,10 +274,8 @@ class ShortcutBindingsTest {
                 "cof_" to "Chasm of Fire gaps / chain: per-platform landing tiles",
                 "slayertower_" to "Slayer Tower chains / ivy / window: level-change landing tiles",
                 "swamp_cave_steppingstone" to "Lumbridge Swamp Caves stones: multi-stone path",
-                "cavewall_shortcut_" to "Asgarnian Ice Dungeon tunnels: far-apart pair landing tiles",
                 "motherlode_shortcut" to "Motherlode Mine dark tunnels: per-tunnel landing tiles",
                 "karuulm_dungeon_shortcut_pipe" to "Karuulm Slayer Dungeon pipe: landing tile",
-                "heroes_guild_shortcut" to "Heroes' Guild crevice: far-apart pair landing tiles",
                 "wilderness_gwd_" to "Wilderness GWD crevices / jutting wall: landing tiles",
                 "wilderness_deep_crevice" to "Deep Wilderness Dungeon crevice: landing tile",
                 "wild_cave_agility_jump" to "Revenant Caves pillars: per-pillar landing tiles",
@@ -299,10 +297,8 @@ class ShortcutBindingsTest {
         val WIDE_ALLOWLIST =
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
-                "taverley_dragon_jump" to "Wiki agility shortcut, not built yet",
                 "elves_overpass_sc_rocks_falloff" to "scenery beside the Arandar rocks (top/bottom are bound)",
                 "yanille_wallclimb" to "Wiki agility shortcut, not built yet",
-                "falador_wallclimb" to "Wiki agility shortcut, not built yet",
                 "tlati_north_river_log_balance" to "Wiki agility shortcut, not built yet",
                 "av_balance_" to "Wiki agility shortcut, not built yet",
                 "av_scramble_" to "Wiki agility shortcut, not built yet",
