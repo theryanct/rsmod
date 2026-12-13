@@ -202,7 +202,6 @@ public class GameTestState {
         advancedScope: AdvancedGameTestScope = AdvancedGameTestScope(readOnly),
         testBody: BasicGameTestScope.(AdvancedGameTestScope) -> Unit,
     ) {
-        OpInterceptors.restore(bootedInterceptors)
         testBody(standardScope, advancedScope)
     }
 
