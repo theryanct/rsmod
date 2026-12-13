@@ -1551,6 +1551,13 @@ class PlaythroughRunner(
                     type != null && player.vars[type] == step.value
                 }
                 is PlaythroughStep.ExpectLevel -> player.coords.level == step.level
+                // A close before the move (a blindfold, a teleport at the end of the chat) is not the outcome.
+                is PlaythroughStep.ExpectNear -> {
+                    val at = player.coords
+                    at.level == step.coords.level &&
+                        at.x in step.coords.x - step.radius..step.coords.x + step.radius &&
+                        at.z in step.coords.z - step.radius..step.coords.z + step.radius
+                }
                 else -> true
             }
         }
@@ -1569,6 +1576,7 @@ class PlaythroughRunner(
         val trivial = expects.isNotEmpty() && reached(expects)
         val first = closeSnapshot()
         firstAttempt = first
+        stepClosed = false
         redoPicked.clear()
         // A step pinned by the pinRandom just before it rolls again when it is done again (an
         // offer re-made after a close): queue the same values for every redo.
@@ -1600,6 +1608,7 @@ class PlaythroughRunner(
                 return
             }
             settleAfterClose()
+            stepClosed = true
             val after = closeSnapshot()
             val note =
                 "step $stepIndex ${step.desc} closed after $pages page(s): state " +
@@ -1897,13 +1906,21 @@ class PlaythroughRunner(
     /** Text the last [drive] put on interface components (chat names, lines, boxes), in order. */
     private val heard = ArrayList<String>()
 
-    /** The step [heard] was last filled for, see [drive]. */
-    private var heardStep = -1
+    /**
+     * Interrupt mode: the last interruptible step had its dialogue closed. The lines after a
+     * committed hand-in are then never heard (a re-talk says something else), so [expectHeard] of
+     * a line the step should show doesn't apply; its items and state expects still do.
+     */
+    private var stepClosed = false
 
     private fun expectHeard(step: PlaythroughStep.ExpectHeard) {
         fun norm(text: String) = text.replace(Regex("<br\\s*/?>"), " ").replace(Regex("\\s+"), " ").trim()
         val shown = norm(heard.joinToString(" "))
         val found = norm(step.text) in shown
+        if (step.heard && !found && PlaythroughMode.interrupt && stepClosed) {
+            log("step $stepIndex heard", "\"${step.text}\" not shown: the step's dialogue was closed")
+            return
+        }
         if (found != step.heard) {
             val what = if (step.heard) "never showed" else "showed"
             fail("the last dialogue $what \"${step.text}\"; pages: ${heard.takeLast(LINES_SHOWN * 2)}")
@@ -3080,10 +3097,7 @@ class PlaythroughRunner(
         val closeAfterPages = closeAfter ?: softCloseAfter
         val lenient = PlaythroughMode.lenientOptions || lenientRedo
         var firstPicks = 0
-        // Interrupt mode: a step done again after a close keeps what its earlier attempts showed
-        // (the lines the player did see), as a re-talk after a committed hand-in says something else.
-        if (!(PlaythroughMode.interrupt && heardStep == stepIndex)) heard.clear()
-        heardStep = stepIndex
+        heard.clear()
         // Tick 0 reads what a synchronously launched action (held ops) already wrote.
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) tick()

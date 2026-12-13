@@ -549,6 +549,8 @@ constructor(
     private suspend fun ProtectedAccess.talkBeggar(npc: Npc?, again: Boolean) {
         val hasBread = carries(McObjs.bread)
         var refused = false
+        var gave = false
+        var sword = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -565,10 +567,12 @@ constructor(
                     mapOf(
                         "You give the bread to the beggar." to {
                             invDel(inv, McObjs.bread)
+                            gave = true
                             false
                         },
                         "The beggar has turned into the Lady of the Lake!" to {
                             invAddOrDrop(objRepo, McObjs.excalibur)
+                            sword = true
                             false
                         },
                     ),
@@ -576,7 +580,15 @@ constructor(
         val section =
             if (again) "Talking to the Beggar again if they were not given bread initially"
             else "Attempting to enter the jewellery shop"
-        runQuestSection(npc, dialogue, section, hooks, speakers)
+        // The bread is taken before the Lady's reveal: closing between the two still hands the sword.
+        commitOnClose({
+            if (gave && !sword) {
+                invAddOrDrop(objRepo, McObjs.excalibur)
+                sword = true
+            }
+        }) {
+            runQuestSection(npc, dialogue, section, hooks, speakers)
+        }
         if (refused || !hasBread) setFlag(BEGGAR_REFUSED)
     }
 
