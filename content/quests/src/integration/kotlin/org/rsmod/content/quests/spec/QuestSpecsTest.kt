@@ -36,11 +36,18 @@ class QuestSpecsTest {
             val lines = dialogue.readLines().map { it.split('\t') }
             // As QuestDialogue.parse names them: repeated headings become "Title (2)", "Title (3)", ...
             val sections = HashSet<String>()
-            for (title in lines.filter { it.getOrNull(1) == "section" }.mapNotNull { it.getOrNull(2) }) {
+            // Sections with no rows before the next heading (a Wiki parent heading, or rows an older
+            // converter dropped: Lunar Diplomacy's RSFont message played nothing).
+            val empty = HashSet<String>()
+            val rows = lines.filter { it.size > 1 && !it[0].startsWith("#") }
+            for ((i, row) in rows.withIndex()) {
+                if (row[1] != "section") continue
+                val title = row.getOrNull(2) ?: continue
                 var name = title
                 var copy = 2
                 while (name in sections) name = "$title (${copy++})"
                 sections += name
+                if (rows.getOrNull(i + 1)?.get(1).let { it == null || it == "section" }) empty += name
             }
             val conds = lines.filter { it.getOrNull(1) == "cond" }.mapNotNull { it.getOrNull(2) }.toSet()
             val options = lines.filter { it.getOrNull(1) == "option" }.mapNotNull { it.getOrNull(2) }.toSet()
@@ -52,6 +59,11 @@ class QuestSpecsTest {
                             .filter { it.startsWith("section:") }
                             .map { it.removePrefix("section:") }
                     for (s in named) if (s !in sections) problems += "$key: no section '$s' in ${dialogue.name}"
+                    // An empty section plays nothing unless the rule hands the talk to a hook
+                    // (Dream Mentor's "Gearing up": hook:dream_gear).
+                    if (rule.then.none { it.startsWith("hook:") }) {
+                        for (s in named) if (s in empty) problems += "$key: section '$s' in ${dialogue.name} is empty"
+                    }
                 }
             }
             spec.requirements.refuse?.let {

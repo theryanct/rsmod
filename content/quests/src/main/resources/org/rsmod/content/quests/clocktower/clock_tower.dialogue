@@ -37,6 +37,7 @@
 2	box	The death throes of the rats seem to have shaken the door loose its hinges. You pick it up and go through.
 2	action	end
 0	section	Placing the cogs
+1	box	The cog fits perfectly.
 0	section	After placing a cog
 1	line	Player	I've placed a cog!
 1	line	Brother Kojo	That's great. Come see me when you've done the other three.
