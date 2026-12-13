@@ -14,8 +14,8 @@ import org.rsmod.map.CoordGrid
  * display case, the statuette in the empty alcove under Uzer and the statues turned, the portal and
  * back, black dye, the phoenix quill, the program and the golem's head.
  *
- * Random rolls the runner can't drive: the curator's pickpocket (the display cabinet key) and the
- * Desert Phoenix's feather are handed over with `give`. The world spawns the `golem_golem`
+ * The two Thieving rolls are driven with the roll pinned to succeed: the curator's pickpocket (the
+ * display cabinet key) and the Desert Phoenix's feather. The world spawns the `golem_golem`
  * multinpc base; the quest's state npcs are its variants.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.

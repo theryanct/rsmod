@@ -17,7 +17,7 @@ import org.rsmod.map.CoordGrid
  *
  * Not driven: the boots cellar (the web slash and plain ground takes aren't loaded, so the boots
  * and the lever are given), the unsteady bridge (a 1-tick timer teleport) and the fights (kills
- * are published as kill events). The ice arrow chest's two rolls are pinned.
+ * are published as kill events). The ice arrow chest's three rolls are pinned.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class TempleOfIkovPlaythroughTest {

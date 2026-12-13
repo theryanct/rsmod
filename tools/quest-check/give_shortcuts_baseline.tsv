@@ -34,7 +34,7 @@ ObservatoryQuestPlaythroughTest.kt	lens_mould	observatory/ObservatoryQuest.kt:38
 OneSmallFavourPlaythroughTest.kt	favour_animate_rock	onesmallfavour/OneSmallFavour.kt:854	resume test; full route played in `one small favour playthrough`
 OneSmallFavourPlaythroughTest.kt	favour_herbal_tincture	onesmallfavour/OneSmallFavour.kt:616	resume test; full route played in `one small favour playthrough`
 OneSmallFavourPlaythroughTest.kt	favour_weather_report	onesmallfavour/OneSmallFavour.kt:823	resume test; full route played in `one small favour playthrough`
-PriestInPerilPlaythroughTest.kt	bucket_murkywater	priestinperil/PriestInPeril.kt:413	resume test; full route played in `priest in peril from ryan's state`
+PriestInPerilPlaythroughTest.kt	bucket_murkywater	priestinperil/PriestInPeril.kt:413	resume test; full route played in `priest in peril playthrough`
 PriestInPerilPlaythroughTest.kt	pipkey_iron	priestinperil/PriestInPeril.kt:408	resume test; full route played in `priest in peril playthrough`
 RagAndBoneManIIPlaythroughTest.kt	rag_pot_vinegar	ragandboneman/RagAndBoneManI.kt:218
 RagAndBoneManPlaythroughTest.kt	rag_pot_vinegar	ragandboneman/RagAndBoneManI.kt:218

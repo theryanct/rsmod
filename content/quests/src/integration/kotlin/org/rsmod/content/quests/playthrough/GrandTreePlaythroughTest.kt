@@ -16,8 +16,8 @@ import org.rsmod.map.CoordGrid
  * at their world spawns (multinpc bases); loc coords are the Wiki map's (Glough's cupboard at
  * 2476,3465 L1) or the quest's own anchors (watchtower top 2486,3464 L2, tunnel 2491,9864).
  *
- * Not driven: the black demon fight (its kill event is published) and the Daconia root, which
- * the King picks at random from 12 (the rock is given).
+ * Not driven: the black demon fight (its kill event is published). The Daconia root, which the
+ * King picks at random from 12, is pinned to the largeroot_gnome at 2443,9878 and searched.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */

@@ -275,6 +275,7 @@ class GhostsAhoyPlaythroughTest {
     }
 
     private companion object {
+        /** Robin's spawn (quests npcs.toml `ahoy_robin` 0_57_54_28_38). */
         val ROBIN = CoordGrid(3676, 3494, 0)
         val SCRIPTS =
             arrayOf<KClass<out PluginScript>>(

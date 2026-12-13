@@ -305,6 +305,7 @@ class TheFeudPlaythroughTest {
     }
 
     private companion object {
+        /** A world spawn (npcs_members.toml `feud_desert_snake` 0_51_46_16_31). */
         val DESERT_SNAKE = CoordGrid(3280, 2975, 0)
         /** The quest's private stages (`TheFeud.Companion`). */
         const val BEER1 = 2

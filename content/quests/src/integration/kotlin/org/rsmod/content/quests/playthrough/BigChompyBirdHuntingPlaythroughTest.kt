@@ -17,8 +17,7 @@ import org.rsmod.map.CoordGrid
  *
  * Not driven: fletching the ogre arrows (given, with Bugs' and Fycie's tools/feathers skipped);
  * the first bait's 1 in 4 failed lure (forced to "Rantz missed" if it failed); the chompy fight
- * (its kill event is published, combat is not
- * under test); the ingredient picks (all six ingredients are carried, the spit takes the three the
+ * (its kill event is published, combat is not under test); the ingredient picks (all six ingredients are carried, the spit takes the three the
  * player was assigned).
  *
  * Requirements: the quest code only gates the spit-roast on 30 Cooking (Fletching 5 and Ranged 30
@@ -87,7 +86,7 @@ class BigChompyBirdHuntingPlaythroughTest {
         talk("rantz", options = listOf("Ok, thanks."))
         expectState(BigChompy.ARROWS)
         expectNotCarrying("ogre_arrow")
-        // Quick guide 4: the bellows from Rantz's chest (2637,9398). Lifting the rock off it fails on
+        // Quick guide 4: the bellows from Rantz's chest (2638,9398). Lifting the rock off it fails on
         // random.of(0, 2) == 0: pinned to lift.
         pinRandom(1)
         locOp("chompybird_chest", "Unlock", near = RANTZ_CHEST, radius = 2)
@@ -175,7 +174,8 @@ class BigChompyBirdHuntingPlaythroughTest {
          * in the pond with water on every side ("not reachable by the player", Wiki Swamp bubbles).
          */
         val BUBBLES = CoordGrid(2598, 2962, 0)
-        val RANTZ_CHEST = CoordGrid(2637, 9398, 0)
+        /** Quest Helper's chest step (tools/quest-check/qh_steps.tsv, bigchompybirdhunting). */
+        val RANTZ_CHEST = CoordGrid(2638, 9398, 0)
         /** BigChompy.BAIT_CENTRE: the clearing south of Rantz. */
         val BAIT_CENTRE = CoordGrid(2632, 2968, 0)
         val CHOMPY = CoordGrid(2633, 2968, 0)

@@ -19,7 +19,7 @@ jug_water
 vial_empty
 vial_water
 bread
-# Bought (OSRS Wiki shop tables, 2026-12-13); a quest that also hands one out still lets a test bring it.
+# Bought or crafted (OSRS Wiki, 2026-12-13); a quest that also hands one out still lets a test bring it.
 banana  # Food Store, Port Sarim (oldschool.runescape.wiki/w/Banana)
 beer  # Blue Moon Inn, Varrock (oldschool.runescape.wiki/w/Beer)
 karamja_rum  # Karamja Wines, Spirits, and Beers, Karamja (oldschool.runescape.wiki/w/Karamjan_rum)
