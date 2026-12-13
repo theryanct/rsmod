@@ -2082,7 +2082,6 @@ loc	34655	op1	Enter	5279	Mysterious pipe
 loc	34655	op1	Enter	5535	Mysterious pipe
 loc	34662	op1	Unlock	5179	Brimstone chest
 loc	34662	op2	Check	5179	Brimstone chest
-loc	34712	op5	Search	4922	Twisted bush
 loc	34733	op1	Search	6455	<col=ffff00>Strange casket</col>
 loc	34741	op1	Climb	6972	Rocks
 loc	34810	op4	Deposit-box	12597	null
@@ -6316,7 +6315,6 @@ npc	8623	op5	Rewards	5179	Konar quo Maten
 npc	8628	op1	Talk-to	4922	Guildmaster Jane
 npc	8628	op3	Contract	4922	Guildmaster Jane
 npc	8629	op1	Talk-to	4922	Taylor
-npc	8629	op3	Pay (Celastrus tree)	4922	Taylor
 npc	863	op1	Talk-to	9775	Grug
 npc	8631	op1	Talk-to	12078	Seaman Morris
 npc	8631	op3	Port Sarim	12078	Seaman Morris
