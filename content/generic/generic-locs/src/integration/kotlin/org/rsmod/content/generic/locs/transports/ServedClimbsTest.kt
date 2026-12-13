@@ -160,7 +160,8 @@ class ServedClimbsTest {
                 CoordGrid(1284, 9496, 0),
                 listOf(CoordGrid(1283, 9496, 1)),
                 LocAngle.South,
-                stand = CoordGrid(1284, 9495, 0),
+                // Its forced approach is the west side, as for the partner on level 1.
+                stand = CoordGrid(1283, 9496, 0),
             )
         }
 
