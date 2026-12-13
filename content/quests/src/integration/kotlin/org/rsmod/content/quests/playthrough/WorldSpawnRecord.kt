@@ -10,5 +10,5 @@ internal data class SpawnKey(val coords: CoordGrid, val typeId: Int)
 
 /** Records one visible world spawn; the first sighting of a key wins. */
 internal fun recordWorldSpawn(spawns: MutableMap<SpawnKey, SpawnSeen>, coords: CoordGrid, seen: SpawnSeen) {
-    spawns.putIfAbsent(SpawnKey(coords, 0), seen)
+    spawns.putIfAbsent(SpawnKey(coords, seen.baseId), seen)
 }
