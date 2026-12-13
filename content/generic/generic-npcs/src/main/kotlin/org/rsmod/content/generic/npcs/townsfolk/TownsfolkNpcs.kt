@@ -182,4 +182,29 @@ internal object TownsfolkNpcs : NpcReferences() {
     val eastArdougneWoman = listOf(find("ardougnian_female1"))
 
     val farmerTalTeklan = listOf(find("tal_teklan_farmer"))
+
+    // Specifics (class c of the plan): the dialogue depends on the spawn, or is one message.
+
+    /** Man v10 'Varrock' (Man.wiki id10); TownsfolkScript picks the dialogue per spawn. */
+    val varrockMen = listOf(find("varrock_man1"))
+
+    /** Man v7/v8 'Falador' (Man.wiki id7, id8); TownsfolkScript picks the dialogue per spawn. */
+    val faladorMen = listOf(find("falador_man2"), find("falador_man3"))
+
+    /** Guard (The Darkfrost), Guard_(The_Darkfrost).wiki id 14000. */
+    val guardsDarkfrost = listOf(find("huey_lobby_guard"))
+
+    /** Guard (Burthorpe), Guard_(Burthorpe).wiki id1 4099 (id2 4100 was not approved here). */
+    val guardsBurthorpe = listOf(find("death_guard1"))
+
+    /*
+     * Left out (they stay in tools/quest-check/op_coverage_baseline.tsv until a source settles
+     * them):
+     * - 6287 mourner_hideout_gnome: Gnome_(Mourner_Headquarters).wiki lists only ids 5309 and 8848,
+     *   and its Talk-to is quest-state content (after Song of the Elves; Mourning's End Part I).
+     * - West Ardougne woman: the transcript's 'variant 1 and 3' / 'variant 2 and 4' headings do not
+     *   map to the page's three Level-3 ids (1119, 1131, 1141), so variant -> id is unsourced.
+     * - 6947 Golden Field farmer: the page does not say which version tells the story, and the wiki
+     *   gives the storyteller's Talk-to line to 'Miner:', so the speaker is unsourced.
+     */
 }

@@ -1,6 +1,7 @@
 package org.rsmod.content.generic.npcs.townsfolk
 
 import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
+import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.dialogue.Dialogue
@@ -428,4 +429,74 @@ private suspend fun Dialogue.eastArdougneWomanNoTrade() {
 
 private suspend fun Dialogue.eastArdougneWomanCreatures() {
     chatNpc(neutral, "I've heard there are many fearsome creatures that dwell under the ground...")
+}
+
+/**
+ * Wiki: Transcript:Man, 'The suited man on the top floor of the Blue Moon Inn or the Jolly Boar
+ * Inn' (L152-161).
+ */
+internal suspend fun Dialogue.drunkSuitedMan() {
+    chatPlayer(neutral, "Hello.")
+    chatNpc(neutral, "... whassup?")
+    chatPlayer(neutral, "Are you alright?")
+    chatNpc(neutral, "... see... two of you... why there two of you?")
+    chatPlayer(neutral, "There's only one of me, friend.")
+    chatNpc(neutral, "... no, two of you... you can't count... ... maybe you drunk too much...")
+    chatPlayer(neutral, "Whatever you say, friend.")
+    chatNpc(neutral, "... giant hairy cabbages...")
+}
+
+/**
+ * Wiki: Transcript:Man, 'The Fancily Clad Man in the house south-east of the Falador Park'
+ * (L129-141). The closing {{qact|NPC backs away from the player}} gives no distance or path, so
+ * only the lines are here.
+ */
+internal suspend fun Dialogue.fancilyCladMan() {
+    chatPlayer(neutral, "Hello.")
+    chatNpc(neutral, "What are you doing in my house?")
+    chatPlayer(neutral, "I was just exploring.")
+    chatNpc(neutral, "You're exploring my house?")
+    chatPlayer(neutral, "You don't mind, do you?")
+    chatNpc(neutral, "But... why are you exploring in my house?")
+    chatPlayer(
+        neutral,
+        "Oh, I don't know, I just wandered in, saw you and thought it'd be fun to speak to you.",
+    )
+    chatNpc(neutral, "... you are very strange...")
+    chatPlayer(neutral, "Perhaps I should go now.")
+    chatNpc(neutral, "Yes, please go away now.")
+}
+
+/**
+ * Wiki: Transcript:Man, 'The man with the pink cap in the house north-east of the Falador
+ * fountain' (L143-150). The greeting is "[Good day, sir/Good day, madam/Good day]"; sir/madam
+ * follow the body type as elsewhere in the repo. The page does not say when the bare "Good day"
+ * is used, so it is not used.
+ */
+internal suspend fun Dialogue.pinkCapMan() {
+    val greeting =
+        if (player.appearance.bodyType == constants.bodytype_a) {
+            "Good day, sir"
+        } else {
+            "Good day, madam"
+        }
+    chatPlayer(neutral, "Hello.")
+    chatNpc(neutral, "$greeting. What brings you to this end of town?")
+    chatPlayer(neutral, "Well, what is there to do around here?")
+    chatNpc(
+        neutral,
+        "If you're into Mining, plenty! The dwarves have one of the largest mines in the world " +
+            "just under our feet. There's an entrance in the building just north-east of my house.",
+    )
+    chatNpc(
+        neutral,
+        "If you'd rather enjoy yourself, there's the party room just north of here! Or you might " +
+            "like to climb up onto the city wall - you can get a good view of Falador from there.",
+    )
+    chatPlayer(neutral, "Thanks.")
+}
+
+/** Wiki: Transcript:Guard (The Darkfrost), 'Standard dialogue': {{tbox}} only. */
+internal suspend fun Dialogue.guardDarkfrost() {
+    mesbox("The guard stares at you suspiciously.")
 }

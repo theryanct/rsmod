@@ -4331,7 +4331,6 @@ npc	13984	op3	Travel	5934	Antonia
 npc	13996	op1	Talk-to	5939	Taala
 npc	13997	op1	Talk-to	5939	Seer
 npc	14	op1	Talk-to	9782	Rometti
-npc	14000	op1	Talk-to	5939	Guard
 npc	14003	op1	Talk-to	5939	Worker
 npc	14007	op1	Talk-to	5939	Manauia
 npc	14020	op1	Talk-to	5938	Bartender
@@ -4872,10 +4871,6 @@ npc	3004	op1	Talk-to	14646	Ghost sailor
 npc	3007	op1	Talk-to	14646	Ghost guard
 npc	301	op1	Talk-to	12089	Black Heather
 npc	3013	op1	Talk-to	12854	Captain
-npc	3014	op1	Talk-to	12597	Man
-npc	3014	op1	Talk-to	12852	Man
-npc	3014	op1	Talk-to	12853	Man
-npc	3014	op1	Talk-to	13110	Man
 npc	302	op1	Talk-to	12089	Donny the lad
 npc	303	op1	Talk-to	12089	Speedy Keith
 npc	3056	op1	Talk-to	10039	Barbarian
@@ -4923,9 +4918,6 @@ npc	3258	op1	Talk-to	11574	Druid
 npc	3262	op1	Talk-to	12853	Barbarian
 npc	3263	op1	Talk-to	11828	Drunken man
 npc	3263	op3	Pickpocket	11828	Drunken man
-npc	3264	op1	Talk-to	11827	Man
-npc	3264	op1	Talk-to	12084	Man
-npc	3265	op1	Talk-to	12084	Man
 npc	3275	op1	Talk-to	12084	Gardener
 npc	3276	op1	Talk-to	11828	Gardener
 npc	3276	op1	Talk-to	12084	Gardener
@@ -5115,7 +5107,6 @@ npc	4092	op1	Talk-to	11320	Soldier
 npc	4095	op1	Talk-to	11575	Eadburg
 npc	4096	op1	Talk-to	11575	Archer
 npc	4097	op1	Talk-to	11575	Archer
-npc	4099	op1	Talk-to	11575	Guard
 npc	4102	op1	Talk-to	11575	Tostig
 npc	4104	op1	Talk-to	11575	Servant
 npc	4106	op1	Talk-to	11575	Wistan
