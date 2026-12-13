@@ -35,7 +35,7 @@ class XpLampPlaythroughTest {
     /** 3 Nov 2026 quest lamps (Wiki): 500 XP in any skill. */
     @Test
     fun GameTestState
-        .`the Romeo and Juliet, Shield of Arrav and Ernest lamps give 500 xp in any skill`() {
+        .`the romeo and juliet, shield of arrav and ernest lamps give 500 xp in any skill`() {
         for (lamp in listOf("randj_lamp", "soa_lamp", "ernest_chicken_lamp")) {
             rubAndPick(lamp, COOKING_SUB, "cooking", gained = 500, consumed = true)
         }
@@ -44,7 +44,7 @@ class XpLampPlaythroughTest {
     /** 3 Nov 2026 quest lamps (Wiki): 1,000 XP in any combat skill, including Prayer. */
     @Test
     fun GameTestState
-        .`the Demon Slayer and Black Knights' Fortress lamps give 1000 xp in prayer, times its rate`() {
+        .`the demon slayer and black knights' fortress lamps give 1000 xp in prayer, times its rate`() {
         for (lamp in listOf("demon_slayer_lamp", "bkf_lamp")) {
             rubAndPick(lamp, PRAYER_SUB, "prayer", gained = 1_000, consumed = true)
         }
@@ -52,7 +52,7 @@ class XpLampPlaythroughTest {
 
     @Test
     fun GameTestState
-        .`the Demon Slayer and Black Knights' Fortress lamps refuse a non-combat skill`() {
+        .`the demon slayer and black knights' fortress lamps refuse a non-combat skill`() {
         for (lamp in listOf("demon_slayer_lamp", "bkf_lamp")) {
             rubAndPick(lamp, FISHING_SUB, "fishing", gained = 0, consumed = false)
         }
