@@ -47,9 +47,8 @@ class MultilocTransportTest {
     fun GameTestState.`transport rows 1 landings are walkable on the real map`() =
         runAdvancedGameTest { advanced ->
             val real = advanced.readOnly.collision
-            for (tile in LANDINGS) {
-                check(walkable(real, tile)) { "landing $tile is blocked or unloaded" }
-            }
+            val blocked = LANDINGS.filterNot { walkable(real, it) }
+            check(blocked.isEmpty()) { "landings blocked or unloaded: $blocked" }
         }
 
     private fun walkable(map: CollisionFlagMap, c: CoordGrid): Boolean =
@@ -69,8 +68,6 @@ class MultilocTransportTest {
                 CoordGrid(3671, 3542, 0),
                 CoordGrid(1256, 3395, 0),
                 CoordGrid(2960, 9737, 0),
-                CoordGrid(2646, 9377, 0),
-                CoordGrid(2630, 2997, 0),
                 CoordGrid(3109, 3159, 0),
                 CoordGrid(2907, 3333, 0),
                 CoordGrid(2703, 3406, 0),

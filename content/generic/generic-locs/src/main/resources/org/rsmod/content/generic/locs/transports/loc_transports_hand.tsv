@@ -91,11 +91,6 @@
 # beside the crypt's exit stairs (fai_death_crypt_exit 2957,9736, map); MultilocTransportTest checks
 # that it is walkable.
 39617	Enter	2964	3331	0	2960	9737	0		1	fai_death_crypt_entrance
-# Rantz's cave (Wiki "Rantz's cave", Feldip Hills): entrance 2629,2998, exits on the cave's north
-# wall at 2646/2647,9377 (map). Landings checked walkable as above.
-3379	Enter	2630	2997	0	2646	9377	0		1	rantzogrecaveentrance
-3380	Walk through	2646	9377	0	2630	2997	0		1	rantzogrecaveexitr
-3381	Walk through	2647	9377	0	2630	2997	0		1	rantzogrecaveexitl
 # Portals (SP teleportation_portals.tsv). Wizards' Guild top floor: Wizards' Tower, Dark Wizards'
 # Tower, Sorcerer's Tower. Ferox Enclave: Castle Wars, and Soul Wars' Isle of Souls.
 2156	Enter	2595	3087	2	3109	3159	0		1	wiztowerportal
