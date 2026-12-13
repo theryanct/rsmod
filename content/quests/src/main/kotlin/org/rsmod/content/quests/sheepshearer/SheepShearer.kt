@@ -162,11 +162,15 @@ constructor(
         override suspend fun Dialogue.onOption(label: String) {
             if (label == "Yes." && access.player.questState(SHEEP_SHEARER) == 0) {
                 access.player.setQuestState(SHEEP_SHEARER, 1)
+                // Fred's shears come with starting, even if the chat is closed before their box.
+                if (access.invTotal(access.inv, SheepShearerObjs.shears) == 0) {
+                    access.invAdd(access.inv, SheepShearerObjs.shears)
+                }
             }
         }
 
         override suspend fun Dialogue.onBox(text: String): Boolean {
-            if (text.startsWith("Fred gives you")) {
+            if (text.startsWith("Fred gives you") && access.invTotal(access.inv, SheepShearerObjs.shears) == 0) {
                 access.invAdd(access.inv, SheepShearerObjs.shears)
             }
             return false
