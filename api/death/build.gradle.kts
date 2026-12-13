@@ -22,4 +22,5 @@ dependencies {
     implementation(projects.engine.events)
     implementation(projects.engine.game)
     implementation(projects.engine.map)
+    testImplementation(projects.api.testing.testRandom)
 }

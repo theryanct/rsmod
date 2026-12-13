@@ -32,23 +32,26 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
     public fun roll(npcType: Int): List<Pair<UnpackedObjType, Int>>? {
         val table = data.byNpc[npcType] ?: return null
         val drops = ArrayList<Pair<UnpackedObjType, Int>>()
-        for (entry in table.always) {
+        for (entry in rollEntries(table)) {
             drops.addDrop(entry)
-        }
-        rollMain(table.main, drops, depth = 0)
-        for (slot in table.tertiary) {
-            if (random.of(PPM) < slot.ppm) {
-                drops.addDrop(slot.entry)
-            }
         }
         return drops
     }
 
-    private fun rollMain(
-        slots: List<MainSlot>,
-        drops: MutableList<Pair<UnpackedObjType, Int>>,
-        depth: Int,
-    ) {
+    /** The entries one kill drops, before counts are rolled: always, `rolls` main rolls, tertiary. */
+    internal fun rollEntries(table: DropTable): List<DropEntry> {
+        val picked = ArrayList<DropEntry>()
+        picked.addAll(table.always)
+        repeat(table.rolls) { rollMain(table.main, picked, depth = 0) }
+        for (slot in table.tertiary) {
+            if (random.of(PPM) < slot.ppm) {
+                picked.add(slot.entry)
+            }
+        }
+        return picked
+    }
+
+    private fun rollMain(slots: List<MainSlot>, drops: MutableList<DropEntry>, depth: Int) {
         if (slots.isEmpty() || depth > MAX_SHARED_DEPTH) {
             return
         }
@@ -61,7 +64,7 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
             }
             val entry = slot.entry
             if (entry != null) {
-                drops.addDrop(entry)
+                drops.add(entry)
             } else {
                 val key = slot.shared ?: return
                 val shared = data.shared[key] ?: return
@@ -91,6 +94,8 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
         val always: List<DropEntry>,
         val main: List<MainSlot>,
         val tertiary: List<TertiarySlot>,
+        /** The Wiki's `rolls=N`: the main table is rolled this many times per kill (always/tertiary once). */
+        val rolls: Int = 1,
     )
 
     internal class DropData(val byNpc: Map<Int, DropTable>, val shared: Map<String, List<MainSlot>>) {
@@ -112,9 +117,10 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                 var always = ArrayList<DropEntry>()
                 var main = ArrayList<MainSlot>()
                 var tertiary = ArrayList<TertiarySlot>()
+                var rolls = 1
 
                 fun flush() {
-                    val table = DropTable(always, main, tertiary)
+                    val table = DropTable(always, main, tertiary, rolls)
                     npcs?.forEach { byNpc[it] = table }
                     sharedKey?.let { shared[it] = main }
                     npcs = null
@@ -122,6 +128,7 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                     always = ArrayList()
                     main = ArrayList()
                     tertiary = ArrayList()
+                    rolls = 1
                 }
 
                 for (raw in lines) {
@@ -139,6 +146,7 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                             flush()
                             sharedKey = parts[1]
                         }
+                        "rolls" -> rolls = parts[1].toInt()
                         "always" -> always.add(entry(parts))
                         "main" -> main.add(MainSlot(ppm(parts[5], parts[6]), entry(parts), null))
                         "tertiary" -> tertiary.add(TertiarySlot(ppm(parts[5], parts[6]), entry(parts)))
