@@ -384,6 +384,7 @@
 1	option	No.
 2	action	end
 0	section	Using the poison on the range
+1	box	You pour the poison into the pot and it dissolves into the soup.
 0	section	Using another poison the range
 1	box	You've already done enough poisoning.
 0	section	Talking to Claus after the poisoning

@@ -867,6 +867,7 @@
 1	line	Col. O'Niall	Don't mention it.
 1	action	end
 0	section	Using swamp paste on the pages without the Commorb
+1	box	Player: I really should get my commorb before trying that.
 0	section	Using swamp paste on the pages
 1	line	Savant	{player}, stop!
 1	line	Player	What? I'm only trying to glue these pages back together.
@@ -914,6 +915,7 @@
 1	line	Bailey	Good luck.
 1	action	end
 0	section	Gluing the page together
+1	box	Player: That's it, it all makes sense now!
 0	section	Crafting the runes
 0	section	Shaping a rune
 1	cond	If the player has no chisel:
