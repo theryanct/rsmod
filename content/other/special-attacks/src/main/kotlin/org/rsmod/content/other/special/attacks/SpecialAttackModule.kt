@@ -8,6 +8,7 @@ import org.rsmod.content.other.special.attacks.melee.DragonLongswordSpecialAttac
 import org.rsmod.content.other.special.attacks.melee.GraniteMaulSpecialAttack
 import org.rsmod.content.other.special.attacks.melee.MoreMeleeSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.StandardMeleeSpecialAttacks
+import org.rsmod.content.other.special.attacks.melee.SweepingMeleeSpecialAttacks
 import org.rsmod.content.other.special.attacks.ranged.StandardRangedSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.GodswordSpecialAttacks
 import org.rsmod.content.other.special.attacks.melee.VoidwakerSpecialAttack
@@ -23,6 +24,7 @@ class SpecialAttackModule : PluginModule() {
         addSetBinding<SpecialAttackMap>(StandardMeleeSpecialAttacks::class.java)
         addSetBinding<SpecialAttackMap>(MoreMeleeSpecialAttacks::class.java)
         addSetBinding<SpecialAttackMap>(GraniteMaulSpecialAttack::class.java)
+        addSetBinding<SpecialAttackMap>(SweepingMeleeSpecialAttacks::class.java)
         addSetBinding<SpecialAttackMap>(StandardRangedSpecialAttacks::class.java)
         addSetBinding<SpecialAttackMap>(VoidwakerSpecialAttack::class.java)
         addSetBinding<SpecialAttackMap>(GodswordSpecialAttacks::class.java)

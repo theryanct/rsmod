@@ -107,9 +107,18 @@ verzik_special_weapon
 dragon_claws
 dragon_claws_ornament
 
+# Need an engine npc freeze/stun (none exists; Player.freeze only): Binding Tentacle, Shove.
+abyssal_tentacle
+dragon_spear
+dragon_spear_p
+dragon_spear_p+
+dragon_spear_p++
+tbwt_dragon_spear_kp
+zamorak_hasta
+zamorak_spear
+
 # To build: specials still to write (Wiki numbers, cache seq/spotanim, a test that fires each); includes
 # main-game ornament and charge variants (trailblazer tools, infernal tools, crystal halberd).
-abyssal_tentacle
 acb
 ancient_godsword
 arkan_blade
@@ -132,14 +141,6 @@ burgh_rod_command_final_7
 burgh_rod_command_final_8
 burgh_rod_command_final_9
 crimson_kisten
-crystal_halberd
-crystal_halberd_2500
-dragon_2h_sword
-dragon_halberd
-dragon_spear
-dragon_spear_p
-dragon_spear_p+
-dragon_spear_p++
 dragonfire_shield
 dragonfire_ward
 dual_macuahuitl
@@ -173,7 +174,6 @@ staff_of_light
 statius_warhammer
 statius_warhammer_bh
 sunspear
-tbwt_dragon_spear_kp
 tonalztics_of_ralos_charged
 toxic_blowpipe_loaded
 toxic_blowpipe_loaded_ornament
@@ -189,7 +189,5 @@ wild_cave_ursine_charged
 wild_cave_webweaver_charged
 wyvern_shield
 xbows_crossbow_dragon
-zamorak_hasta
-zamorak_spear
 zaryte_xbow
 zoryas_tome
