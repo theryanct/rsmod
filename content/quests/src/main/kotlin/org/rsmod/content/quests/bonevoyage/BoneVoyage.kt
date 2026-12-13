@@ -443,6 +443,7 @@ constructor(
         if (go) {
             if (state == FAILED) setState(READY)
             // Unsourced choice: the potion stays in the pack until here (a closed chat never loses it).
+            // No carry gate: the relog-in-READY path has no re-issue (BoneVoyageSailing.kt:123), a gate would soft-lock.
             if (carries(BvObjs.potion)) takeAll(BvObjs.potion to 1)
             sailing.start(this)
         }
