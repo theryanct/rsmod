@@ -1,4 +1,4 @@
-package org.rsmod.content.generic.locs.transports
+package org.rsmod.content.bosses
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -21,10 +21,10 @@ class MapClimbApproachDiagTest {
     fun GameTestState.`diag map-placed approach tiles`() = runAdvancedGameTest { advanced ->
         val real = advanced.readOnly.collision
         val registry = advanced.readOnly.locRegistry
-        val text =
-            checkNotNull(javaClass.classLoader.getResourceAsStream(HAND)) { "$HAND not found" }
-                .bufferedReader()
-                .use { it.readText() }
+        // generic-locs is not on this module's classpath: read the repo file (tests run inside the repo).
+        var dir: java.io.File? = java.io.File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null && !java.io.File(dir, HAND).isFile) dir = dir.parentFile
+        val text = java.io.File(checkNotNull(dir) { "$HAND not found above ${System.getProperty("user.dir")}" }, HAND).readText()
         val rows =
             text.substringAfter("# Climbs placed from the cache map", "").lines().drop(1).filter {
                 it.isNotBlank() && !it.startsWith("#")
@@ -84,6 +84,6 @@ class MapClimbApproachDiagTest {
     }
 
     private companion object {
-        const val HAND = "org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv"
+        const val HAND = "content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv"
     }
 }
