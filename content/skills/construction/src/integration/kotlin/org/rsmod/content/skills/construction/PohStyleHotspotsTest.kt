@@ -24,8 +24,11 @@ import org.rsmod.api.spells.runes.subs.RuneSubstituteRepository
 import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.construction.Construction
+import org.rsmod.content.skills.construction.PohHouse
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -98,8 +101,14 @@ class PohStyleHotspotsTest {
             }
             PohHouse.setStyle(player, style)
             // Garden (4,4) and parlour (5,4) as a new house has them, a chapel north of the garden.
-            setVarp("poh_layout_1", slot(4, 4, GARDEN) or (slot(5, 4, PARLOUR) shl SLOT_BITS))
-            setVarp("poh_layout_2", slot(4, 5, CHAPEL))
+            fun varp(name: String) = cacheTypes.varps.values.first { it.internalName == name }
+            val layout1 = slot(4, 4, GARDEN) or (slot(5, 4, PARLOUR) shl SLOT_BITS)
+            VarPlayerIntMapSetter.set(player, varp("poh_layout_1"), layout1)
+            VarPlayerIntMapSetter.set(player, varp("poh_layout_2"), slot(4, 5, CHAPEL))
+            val contents =
+                cacheTypes.components.values.first {
+                    it.internalName == "poh_furniture_creation:contents"
+                }
             enterBuildMode()
 
             val sw = deps.regions[player.coords]?.southWest ?: error("not in a house: ${player.coords}")
@@ -112,7 +121,7 @@ class PohStyleHotspotsTest {
             stand(windowTile)
             player.opLoc5(window)
             advance(ticks = 2)
-            resumeFurniture(deps, slot = 1)
+            resumeFurniture(deps, contents, slot = 1)
             advance(ticks = 4)
             assertTrue(findOrNull(windowTile, "poh_lumbridge_window_shutters") != null) {
                 "no lumbridge shuttered window at $windowTile ${messages()}"
@@ -126,7 +135,7 @@ class PohStyleHotspotsTest {
             stand(treeTile.translate(2, 0))
             player.opLoc5(space)
             advance(ticks = 2)
-            resumeFurniture(deps, slot = 1)
+            resumeFurniture(deps, contents, slot = 1)
             advance(ticks = 4)
             assertTrue(findOrNull(treeTile, "poh_big_tree1_4") != null) {
                 "no tree at $treeTile ${messages()}"
@@ -144,17 +153,12 @@ class PohStyleHotspotsTest {
     /** A saved layout slot: x (4 bits), z (4), room type id (5), rotation 0 (Construction). */
     private fun slot(x: Int, z: Int, room: Int): Int = x or (z shl 4) or (room shl 8)
 
-    private fun GameTestScope.setVarp(name: String, value: Int) {
-        val varp = cacheTypes.varps.values.first { it.internalName == name }
-        VarPlayerIntMapSetter.set(player, varp, value)
-    }
-
     /** The Rimmington house portal's "Build mode" (the house's town is Rimmington by default). */
     private fun GameTestScope.enterBuildMode() {
         allocZoneCollision(START)
         player.teleport(START)
         advance(ticks = 1)
-        val type = cacheTypes.locs.values.first { it.internalName == "poh_rimmington_portal" }
+        val type = locTypes.types.values.first { it.internalName == "poh_rimmington_portal" }
         val portal = placeMapLoc(START.translate(2, 0), type)
         val op = type.op.indexOfFirst { it.equals("Build mode", ignoreCase = true) } + 1
         when (op) {
@@ -170,14 +174,14 @@ class PohStyleHotspotsTest {
     }
 
     private fun GameTestScope.findOrNull(at: CoordGrid, name: String): BoundLocInfo? {
-        val type = cacheTypes.locs.values.first { it.internalName == name }
+        val type = locTypes.types.values.first { it.internalName == name }
         val loc = findLocs(at).firstOrNull { it.id == type.id && it.coords == at } ?: return null
         return BoundLocInfo(loc, type)
     }
 
     private fun GameTestScope.find(at: CoordGrid, name: String): BoundLocInfo =
         findOrNull(at, name)
-            ?: error("no $name at $at: ${findLocs(at).filter { it.coords == at }.map { cacheTypes.locs.types[it.id]?.internalName }.toList()}")
+            ?: error("no $name at $at: ${findLocs(at).filter { it.coords == at }.map { locTypes.types[it.id]?.internalName }.toList()}")
 
     private fun GameTestScope.stand(at: CoordGrid) {
         player.teleport(at)
@@ -188,7 +192,7 @@ class PohStyleHotspotsTest {
         player.clearInv()
         var slot = 0
         for ((name, count) in items) {
-            val type = cacheTypes.objs.values.first { it.internalName == name }
+            val type = objTypes.types.values.first { it.internalName == name }
             if (type.isStackable || count == 1) {
                 player.inv[slot++] = InvObj(type, count)
             } else {
@@ -198,8 +202,7 @@ class PohStyleHotspotsTest {
     }
 
     /** "Build" on the furniture menu row [slot]: resume_pausebutton(contents, sub = slot). */
-    private fun GameTestScope.resumeFurniture(deps: Deps, slot: Int) {
-        val contents = cacheTypes.components.values.first { it.internalName == "poh_furniture_creation:contents" }
+    private fun GameTestScope.resumeFurniture(deps: Deps, contents: ComponentType, slot: Int) {
         client.queue(deps.resume, ResumePauseButton(CombinedId(contents.interfaceId, contents.component), slot))
         advance(ticks = 1)
     }
