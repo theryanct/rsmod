@@ -11,6 +11,7 @@ import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.UnpackedLocType
@@ -110,6 +111,100 @@ class FarmingDiseaseTest {
                 random.fill(14, 1)
                 FarmingHooks.refresh(player)
                 assertTrue(player.vars[herbs.transmit] == 6) { "composted herb diseased: transmit=${player.vars[herbs.transmit]}" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /** The other side of 14/128: a roll of 13 still diseases a composted herb. */
+    @Test
+    fun GameTestState.`a composted herb still catches disease below its chance`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val herbs = plantGuam(deps, compost = true)
+                FarmingClock.skewMinutes += 40
+                random.fill(13, 1)
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 128) { "composted herb healthy: transmit=${player.vars[herbs.transmit]}" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /**
+     * Wiki "Iasor seed": a living iasor cuts the chance to 20% (herbs 27 -> 5 of 128, rounded
+     * down). Roll 5 leaves the guam healthy on its stage-1 roll; roll 4 diseases it on stage 2.
+     */
+    @Test
+    fun GameTestState.`a living iasor lowers the disease chance`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                player.stats[stats.farming] = 76
+                val anima = varbit(deps, "farming_transmit_m")
+                val animaType = loc("farming_anima_patch_1")
+                val animaPatch = placeMapLoc(ANIMA, animaType)
+                player.teleport(ANIMA.translateX(-1))
+                giveTools()
+                player.inv[0] = InvObj(obj("iasor_seed"))
+                FarmingHooks.refresh(player)
+                rake(animaPatch, animaType, anima)
+                player.useOnLoc(animaPatch, 0)
+                advanceUntil({ player.vars[anima] > 3 }, timeoutTicks = 10) {
+                    "iasor not planted: transmit=${player.vars[anima]}"
+                }
+                val herbs = plantGuam(deps, compost = false)
+                FarmingClock.skewMinutes += 40
+                random.fill(5, 1)
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 5) { "iasor-guarded guam diseased: transmit=${player.vars[herbs.transmit]}" }
+                FarmingClock.skewMinutes += 20
+                random.fill(4, 1)
+                FarmingHooks.refresh(player)
+                // Cache: guam diseased stage 2 = 129.
+                assertTrue(player.vars[herbs.transmit] == 129) { "guam not diseased: transmit=${player.vars[herbs.transmit]}" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /**
+     * A farmer won't take payment for a diseased crop (it could not "grow to completion"): no fee
+     * is taken and the patch is not protected. Apple at Brimhaven (Wiki fee: 9 sweetcorn).
+     */
+    @Test
+    fun GameTestState.`a farmer refuses to protect a diseased tree`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                player.stats[stats.farming] = 27
+                val transmit = varbit(deps, "farming_transmit_a")
+                val type = loc("farming_fruit_tree_patch_3")
+                val patch = placeMapLoc(FRUIT, type)
+                player.teleport(FRUIT_STAND)
+                giveTools()
+                player.inv[0] = InvObj(obj("plantpot_apple_sapling"))
+                FarmingHooks.refresh(player)
+                rake(patch, type, transmit)
+                player.useOnLoc(patch, 0)
+                // Cache: apple 8 seedling, diseased stage 1 = 21 (160-minute cycles).
+                advanceUntil({ player.vars[transmit] == 8 }, timeoutTicks = 10) {
+                    "apple not planted: transmit=${player.vars[transmit]}"
+                }
+                FarmingClock.skewMinutes += 320
+                random.fill(0, 1)
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[transmit] == 21) { "apple not diseased: transmit=${player.vars[transmit]}" }
+                val sweetcorn = obj("sweetcorn")
+                for (slot in 5..13) player.inv[slot] = InvObj(sweetcorn)
+                val gardener = npcTypes.values.first { it.internalName == "farming_gardener_fruit_1" }
+                allocZoneCollision(GARDENER)
+                val npc = spawnNpc(GARDENER, gardener) { mode = NpcMode.None }
+                // Cache: op3 "Pay".
+                player.opNpc3(npc)
+                // The gardener answers (the refusal) in a dialogue.
+                advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 20) { "the gardener never answered" }
+                assertTrue(player.inv.count(sweetcorn) == 9) { "fee taken: ${player.inv.count(sweetcorn)} sweetcorn left" }
+                val state = varp(deps, "farming_fruit_brimhaven_state")
+                assertTrue(player.vars[state] and (1 shl 16) == 0) { "diseased apple protected" }
             } finally {
                 FarmingClock.skewMinutes = 0
             }
@@ -315,6 +410,13 @@ class FarmingDiseaseTest {
         val HERB = CoordGrid(3058, 3311, 0)
         /** Cache map: farming_tree_patch_1, Taverley's tree patch. */
         val TREE = CoordGrid(2935, 3437, 0)
+        /** Cache map: farming_anima_patch_1 (3x3), the Farming Guild. */
+        val ANIMA = CoordGrid(1231, 3722, 0)
+        /** Cache map: farming_fruit_tree_patch_3, Brimhaven (as KaramjaDiaryMediumTest). */
+        val FRUIT = CoordGrid(2764, 3212, 0)
+        val FRUIT_STAND = CoordGrid(2766, 3212, 0)
+        /** Next to [FRUIT_STAND] (an npc op from an adjacent tile, as the redwood Pay test). */
+        val GARDENER = CoordGrid(2767, 3212, 0)
         /** Cache map: farming_veg_patch_1, Falador's west allotment. */
         val VEG = CoordGrid(3050, 3307, 0)
     }

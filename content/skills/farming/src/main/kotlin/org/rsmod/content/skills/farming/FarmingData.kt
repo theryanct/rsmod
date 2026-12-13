@@ -855,6 +855,15 @@ internal object FarmingData {
     fun diseasedCycleMinutes(minutesPerCycle: Int): Int =
         GROWTH_TICK_MINUTES.firstOrNull { it > minutesPerCycle } ?: minutesPerCycle
 
+    /**
+     * Wiki "Iasor seed" / "Disease (Farming)" (Mod Ash 12 April 2019): "Iasor reduces the chance
+     * to 20% of what it would otherwise have been", "rounded down to the nearest 1/128th", "to a
+     * minimum chance of 1/128 per growth cycle". The table's "with Ultracompost and Iasor" column
+     * (1/128 for every rated crop) is what this gives with ultracompost; for the other compost
+     * tiers, 20% of the table value rounded down is a reading (the Wiki gives no other column).
+     */
+    fun iasorChance(chance: Int): Int = maxOf(1, chance * 2 / 10)
+
     /** The highest stage the 4-bit saved disease stage can hold. */
     const val MAX_DISEASE_STAGE = 15
 
