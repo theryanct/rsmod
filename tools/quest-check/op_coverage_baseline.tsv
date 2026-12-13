@@ -4189,11 +4189,6 @@ npc	1064	op3	Travel	11570	Cabin Boy Colin
 npc	10702	op1	Talk-to	11866	Ramarno
 npc	10703	op1	Talk-to	11866	Ramarno
 npc	10703	op3	Exchange	11866	Ramarno
-npc	10728	op1	Talk-to	11317	Woman
-npc	10728	op1	Talk-to	6455	Woman
-npc	10728	op1	Talk-to	6712	Woman
-npc	10728	op1	Talk-to	6713	Woman
-npc	10728	op1	Talk-to	6970	Woman
 npc	10732	op1	Talk-to	12598	Zamorakian recruiter
 npc	10732	op3	Join Castle Wars	12598	Zamorakian recruiter
 npc	10733	op1	Talk-to	12598	Meredith
@@ -4234,17 +4229,8 @@ npc	11046	op1	Talk-to	6199	Soldier
 npc	11050	op1	Talk-to	5943	Father Eysseric
 npc	11051	op1	Talk-to	5943	Mia
 npc	11052	op1	Talk-to	6199	Elijah
-npc	11053	op1	Talk-to	5943	Woman
-npc	11053	op1	Talk-to	5944	Woman
-npc	11053	op1	Talk-to	6199	Woman
-npc	11054	op1	Talk-to	5943	Woman
-npc	11054	op1	Talk-to	6199	Woman
 npc	11055	op1	Talk-to	5944	Kaston
 npc	11056	op1	Talk-to	5943	Old man
-npc	11057	op1	Talk-to	5943	Man
-npc	11057	op1	Talk-to	5944	Man
-npc	11057	op1	Talk-to	6199	Man
-npc	11058	op1	Talk-to	6199	Man
 npc	11059	op1	Talk-to	5943	Commissioner Anwar
 npc	11061	op1	Talk-to	5943	Sergeant Ricardo
 npc	11062	op1	Talk-to	5688	Jessie
@@ -5184,12 +5170,6 @@ npc	3097	op4	Redecorate	6968	Estate agent
 npc	3098	op1	Talk-to	11423	Stonemason
 npc	310	op1	Talk-to	13106	Ayesha
 npc	3102	op1	Talk-to	12084	Garden supplier
-npc	3109	op1	Talk-to	10806	Man
-npc	3109	op1	Talk-to	12082	Man
-npc	3109	op1	Talk-to	12342	Man
-npc	3109	op1	Talk-to	6713	Man
-npc	3109	op1	Talk-to	6968	Man
-npc	3109	op1	Talk-to	7226	Man
 npc	311	op1	Talk-to	12850	null
 npc	311	op3	Armour	12850	null
 npc	311	op4	Setup	12850	null
@@ -5270,7 +5250,6 @@ npc	3644	op4	The Pandemonium	12082	Captain Tobias
 npc	3645	op4	The Pandemonium	12082	Seaman Lorris
 npc	3646	op4	The Pandemonium	12082	Seaman Thresnor
 npc	3648	op4	The Pandemonium	11825	Customs officer
-npc	3652	op1	Talk-to	11569	Man
 npc	3658	op1	Talk-to	10300	Carpenter Kjallak
 npc	3658	op3	Check-Approval	10300	Carpenter Kjallak
 npc	3659	op1	Talk-to	10300	Farmer Fromund
@@ -5756,11 +5735,6 @@ npc	6771	op5	Deposit buckets	12589	Drew
 npc	6776	op1	Talk-to	7223	Man
 npc	6807	op1	Talk-to	11051	Assistant Le Smith
 npc	6814	op3	Pay	6711	Lammy Langle
-npc	6815	op1	Talk-to	10806	Man
-npc	6815	op1	Talk-to	12342	Man
-npc	6815	op1	Talk-to	6712	Man
-npc	6815	op1	Talk-to	6713	Man
-npc	6815	op1	Talk-to	7225	Man
 npc	6823	op1	Talk-to	6968	Town Crier
 npc	6858	op1	Talk-to	6460	Look-out
 npc	6865	op1	Talk-to	5944	General Salara
@@ -5788,33 +5762,6 @@ npc	6962	op1	Talk-to	6968	Farmer Hayfield
 npc	6963	op1	Talk-to	7226	Frankie
 npc	6967	op1	Talk-to	7226	Dock worker
 npc	6981	op1	Talk-to	7226	Fisherman
-npc	6987	op1	Talk-to	11061	Man
-npc	6987	op1	Talk-to	6713	Man
-npc	6987	op1	Talk-to	6968	Man
-npc	6987	op1	Talk-to	6970	Man
-npc	6987	op1	Talk-to	7226	Man
-npc	6988	op1	Talk-to	10288	Man
-npc	6988	op1	Talk-to	10293	Man
-npc	6988	op1	Talk-to	6713	Man
-npc	6988	op1	Talk-to	6969	Man
-npc	6988	op1	Talk-to	6970	Man
-npc	6989	op1	Talk-to	10806	Man
-npc	6989	op1	Talk-to	6713	Man
-npc	6989	op1	Talk-to	6968	Man
-npc	6989	op1	Talk-to	7226	Man
-npc	6990	op1	Talk-to	10806	Woman
-npc	6990	op1	Talk-to	6713	Woman
-npc	6990	op1	Talk-to	6966	Woman
-npc	6990	op1	Talk-to	6968	Woman
-npc	6990	op1	Talk-to	6970	Woman
-npc	6991	op1	Talk-to	10806	Woman
-npc	6991	op1	Talk-to	6713	Woman
-npc	6991	op1	Talk-to	7224	Woman
-npc	6991	op1	Talk-to	7225	Woman
-npc	6992	op1	Talk-to	10806	Woman
-npc	6992	op1	Talk-to	6713	Woman
-npc	6992	op1	Talk-to	6968	Woman
-npc	6992	op1	Talk-to	6970	Woman
 npc	6993	op1	Talk-to	8763	Pirate
 npc	6994	op1	Talk-to	11057	Pirate
 npc	6995	op1	Talk-to	6970	Pirate
