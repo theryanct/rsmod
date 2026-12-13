@@ -22,6 +22,7 @@ import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
+import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -86,12 +87,13 @@ constructor(
             if (!isLocOpBound(circle, 1)) onOpLoc1(circle) { telejump(walkable(PURO_ARRIVAL)) }
         }
         if (!isLocOpBound(ImplingLocs.puro_portal, 1)) onOpLoc1(ImplingLocs.puro_portal) { telejump(walkable(ZANARIS)) }
-        for (op in 1..4) {
+        for (op in 1..5) {
             if (isNpcOpBound(ImplingNpcs.elnock, op)) continue
             when (op) {
                 1 -> onOpNpc1(ImplingNpcs.elnock) { elnock(it.npc) }
                 3 -> onOpNpc3(ImplingNpcs.elnock) { buyJars(it.npc) }
                 4 -> onOpNpc4(ImplingNpcs.elnock) { exchange(it.npc) }
+                5 -> onOpNpc5(ImplingNpcs.elnock) { quickWithdraw() }
             }
         }
         onPlayerLogin {
@@ -179,11 +181,66 @@ constructor(
             }
             return
         }
-        val pick = menu("Elnock Inquisitor", hotkeys = true, choices = listOf("Buy impling jars", "Exchange impling jars", "Nothing"))
-        when (pick) {
+        val choices = listOf("Buy impling jars", "Exchange impling jars", "Could you store some equipment for me?", "Nothing")
+        when (menu("Elnock Inquisitor", hotkeys = true, choices = choices)) {
             0 -> buyJars(npc)
             1 -> exchange(npc)
+            2 -> store(npc)
         }
+    }
+
+    /*
+     * Equipment storage (Wiki "Elnock Inquisitor": he stores "insect nets, an imp repellent, and up
+     * to 1,000 impling jars"; "Quick-withdraw" withdraws "their equipment"). The Wiki's storage
+     * interface isn't built: storing hands him every net, repellent and empty jar in the pack, and
+     * Quick-withdraw returns all of it that fits. The game messages are authored (none on the Wiki).
+     */
+
+    private suspend fun ProtectedAccess.store(npc: Npc) {
+        startDialogue(npc) {
+            chatNpc(neutral, "I suppose I could keep hold of a net and a few empty jars for you. Just give me what you want me to hold.")
+        }
+        var stored = ElnockStorage.unpack(vars[ImplingVarps.storage])
+        if (stored.net == 0) {
+            val net = ImplingObjs.nets.lastOrNull { it in inv }
+            if (net != null) {
+                invDel(inv, net, 1)
+                stored = stored.copy(net = ImplingObjs.nets.indexOf(net) + 1)
+            }
+        }
+        if (!stored.repellent && ImplingObjs.repellent in inv) {
+            invDel(inv, ImplingObjs.repellent, 1)
+            stored = stored.copy(repellent = true)
+        }
+        val jars = minOf(invTotal(inv, ImplingObjs.empty_jar), ElnockStorage.MAX_JARS - stored.jars)
+        if (jars > 0) {
+            invDel(inv, ImplingObjs.empty_jar, jars)
+            stored = stored.copy(jars = stored.jars + jars)
+        }
+        vars[ImplingVarps.storage] = stored.pack()
+    }
+
+    private fun ProtectedAccess.quickWithdraw() {
+        var stored = ElnockStorage.unpack(vars[ImplingVarps.storage])
+        if (stored == ElnockStorage()) {
+            mes("Elnock isn't holding any equipment for you.")
+            return
+        }
+        if (stored.net != 0 && inv.freeSpace() > 0) {
+            invAdd(inv, ImplingObjs.nets[stored.net - 1])
+            stored = stored.copy(net = 0)
+        }
+        if (stored.repellent && inv.freeSpace() > 0) {
+            invAdd(inv, ImplingObjs.repellent)
+            stored = stored.copy(repellent = false)
+        }
+        val jars = minOf(stored.jars, inv.freeSpace())
+        if (jars > 0) {
+            invAdd(inv, ImplingObjs.empty_jar, jars)
+            stored = stored.copy(jars = stored.jars - jars)
+        }
+        vars[ImplingVarps.storage] = stored.pack()
+        if (stored != ElnockStorage()) mes("You don't have enough inventory space to withdraw everything.")
     }
 
     /** Wiki: impling jars for 2,000 coins each (the daily 10-jar limit is not modelled). */
@@ -365,6 +422,7 @@ internal object ImplingObjs : ObjReferences() {
     val coins = find("coins")
     val jars = (1..11).map { find("ii_captured_impling_$it") }
     val nets = listOf(find("hunting_butterfly_net"), find("ii_magic_butterfly_net"))
+    val repellent = find("ii_imp_repellent")
     val byName: Map<String, ObjType> =
         (ImplingData.imps.flatMap { i -> i.loot.map { it.obj } } + ImplingData.exchanges.map { it.reward })
             .distinct()
@@ -385,10 +443,26 @@ internal object ImplingTimers : TimerReferences() {
 internal object ImplingVarpBuilds : org.rsmod.api.type.builders.varp.VarpBuilder() {
     init {
         build("hunter_elnock_starter")
+        build("hunter_elnock_storage")
     }
 }
 
 internal object ImplingVarps : org.rsmod.api.type.refs.varp.VarpReferences() {
     /** 1 once Elnock has handed out the starter net and jars. */
     val elnock = find("hunter_elnock_starter")
+
+    /** Elnock's equipment storage, packed by [ElnockStorage]. */
+    val storage = find("hunter_elnock_storage")
+}
+
+/** Elnock's storage: net (0 none, 1 butterfly net, 2 magic butterfly net), repellent, empty jars. */
+data class ElnockStorage(val net: Int = 0, val repellent: Boolean = false, val jars: Int = 0) {
+    fun pack(): Int = net or (if (repellent) 4 else 0) or (jars shl 3)
+
+    companion object {
+        /** Wiki: "up to 1,000 impling jars". */
+        const val MAX_JARS: Int = 1000
+
+        fun unpack(value: Int): ElnockStorage = ElnockStorage(value and 3, value and 4 != 0, value ushr 3)
+    }
 }
