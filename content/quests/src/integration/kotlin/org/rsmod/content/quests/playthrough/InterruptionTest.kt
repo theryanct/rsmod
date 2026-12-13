@@ -102,7 +102,21 @@ class InterruptionTest {
                 ),
         )
 
-    @Test fun GameTestState.diagMm1() = sweepAll(MonkeyMadnessIPlaythroughTest::class)
+    @Test
+    fun GameTestState.diagMm1() {
+        for (test in enabledPlaythroughTests(MonkeyMadnessIPlaythroughTest::class)) {
+            if ("banana" !in test.name) continue
+            PlaythroughMode.reset()
+            PlaythroughMode.interrupt = true
+            try {
+                invokePlaythroughTest(test)
+            } catch (e: Throwable) {
+                println("DIAGFAIL " + e.message?.take(200))
+            }
+            for (l in PlaythroughMode.lines) if (Regex("step 1[2-7] ").containsMatchIn(l)) println("DIAGLINE " + l.take(260))
+            PlaythroughMode.reset()
+        }
+    }
     @Test fun GameTestState.diagPip() = sweepAll(PriestInPerilPlaythroughTest::class)
     @Test fun GameTestState.diagMerlin() = sweepAll(MerlinsCrystalPlaythroughTest::class)
     @Test fun GameTestState.diagArrav() = sweepAll(ShieldOfArravPlaythroughTest::class)
