@@ -47,6 +47,11 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
     fun state(n: Int) {
         if (check) expectState(n)
     }
+    // Before the quest no quest wants Sir Gawain: his ordinary talk (Wiki standard dialogue).
+    if (check) {
+        talk("sir_gawain", at = coords("0_43_54_11_50"), options = listOf("Good day."))
+        state(0)
+    }
     // Quick guide 1: King Arthur in Camelot.
     talk(
         "king_arthur",

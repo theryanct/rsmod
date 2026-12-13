@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -144,6 +145,9 @@ constructor(
             // Outside their quest windows these three are ordinary npcs (Wiki transcripts
             // "Arhein" subsequent dialogue, "Candle maker" and "The Lady of the Lake" standard
             // dialogue); the quest conversations above still win while they want the player.
+            for ((name, knight) in McNpcs.knights) {
+                default(npcTypes, knight) { talkKnightStandard(it, name) }
+            }
             default(npcTypes, McNpcs.arhein) { talkArheinStandard(it) }
             default(npcTypes, McNpcs.candle_maker) { talkCandleMakerStandard(it) }
             default(npcTypes, McNpcs.lady) { talkLadyStandard(it) }
@@ -440,6 +444,51 @@ constructor(
             }
         }
         if (shop) ShopDirectory.open(this, "Arhein's General Goods")
+    }
+
+    /** The Camelot knights' ordinary talk ([CamelotKnights]): after Merlin's Crystal or before it. */
+    private suspend fun ProtectedAccess.talkKnightStandard(npc: Npc, name: String) {
+        val after = player.isQuestComplete(MERLINS_CRYSTAL)
+        // Authored lines (Wiki Transcripts Sir Gawain / Sir Lancelot, standard dialogue: not on this quest's page).
+        startDialogue(npc) {
+            val lines = CamelotKnights.linear[name]
+            if (lines != null) {
+                for (line in if (after) lines.second else lines.first) {
+                    if (line.npc) chatNpc(neutral, line.text) else chatPlayer(neutral, line.text)
+                }
+                return@startDialogue
+            }
+            if (name == "Sir Gawain") {
+                chatNpc(happy, CamelotKnights.GAWAIN_GREETING)
+                when (choice2("Good day.", 0, "Know you of any quests sir knight?", 1)) {
+                    0 -> chatPlayer(neutral, "Good day.")
+                    else -> {
+                        chatPlayer(quiz, "Know you of any quests sir knight?")
+                        chatNpc(
+                            neutral,
+                            if (after && player.isQuestComplete(HOLY_GRAIL)) CamelotKnights.GAWAIN_QUEST_AFTER
+                            else CamelotKnights.GAWAIN_QUEST_BEFORE,
+                        )
+                    }
+                }
+            } else {
+                chatNpc(happy, CamelotKnights.LANCELOT_GREETING)
+                if (after) {
+                    chatNpc(neutral, CamelotKnights.LANCELOT_AFTER)
+                    return@startDialogue
+                }
+                when (choice2("You're a little full of yourself aren't you?", 0, "I seek a quest!", 1)) {
+                    0 -> {
+                        chatPlayer(quiz, "You're a little full of yourself aren't you?")
+                        for (line in CamelotKnights.LANCELOT_PROUD) chatNpc(neutral, line)
+                    }
+                    else -> {
+                        chatPlayer(happy, "I seek a quest!")
+                        for (line in CamelotKnights.LANCELOT_QUEST_BEFORE) chatNpc(neutral, line)
+                    }
+                }
+            }
+        }
     }
 
     /** Wiki "Transcript:Candle maker" (standard dialogue). */

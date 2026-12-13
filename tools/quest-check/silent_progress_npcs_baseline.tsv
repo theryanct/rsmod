@@ -46,14 +46,10 @@ Holy Grail	king_arthur	0,10	window: no registration wants this state and no defa
 Holy Grail	king_arthur	2-4,8-9	window: no registration wants this state and no default	progress
 Holy Grail	king_percival	0	window: no registration wants this state and no default	cosmetic
 Holy Grail	king_percival	2-4,8	window: no registration wants this state and no default	progress
-Holy Grail	knight	0,10	window: no registration wants this state and no default	cosmetic
-Holy Grail	knight	8-9	window: no registration wants this state and no default	progress
 Holy Grail	merlin2	0,10	window: no registration wants this state and no default	cosmetic
 Holy Grail	merlin2	3-4,8-9	window: no registration wants this state and no default	progress
 In Aid of the Myreque	route_veliaf_hurtz	0,430	window: no registration wants this state and no default	cosmetic
 Merlin's Crystal	king_arthur	7	window: no registration wants this state and no default	cosmetic
-Merlin's Crystal	knight	0,7	window: no registration wants this state and no default	cosmetic
-Merlin's Crystal	knight	6	window: no registration wants this state and no default	progress
 Merlin's Crystal	lake_beggar	0,7	window: no registration wants this state and no default	cosmetic
 Merlin's Crystal	lake_beggar	1-6	window: no registration wants this state and no default	progress
 Merlin's Crystal	morgan_le_faye	0,7	window: no registration wants this state and no default	cosmetic
