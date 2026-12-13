@@ -6,8 +6,6 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.trails.StashScript
-import org.rsmod.content.other.trails.TrailObjs
-import org.rsmod.content.other.trails.TrailVarps
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
@@ -25,11 +23,11 @@ class StashTiersTest {
         runGameTest(StashScript::class) {
             val unit = place(CoordGrid(0, 50, 50, 10, 10), "hh_medium001")
             tools(level = 42)
-            player.inv[3] = InvObj(TrailObjs.oak_plank, 2)
+            player.inv[3] = InvObj(obj("plank_oak"), 2)
             player.opLoc1(unit)
             advance(ticks = 4)
             assertMessageSent("You build a STASH unit.")
-            assertEquals(0, player.inv.count(objTypes[TrailObjs.oak_plank]))
+            assertEquals(0, player.inv.count(obj("plank_oak")))
         }
 
     @Test
@@ -37,15 +35,15 @@ class StashTiersTest {
         runGameTest(StashScript::class) {
             val unit = place(CoordGrid(0, 50, 50, 20, 10), "hh_master001")
             tools(level = 88)
-            player.inv[3] = InvObj(TrailObjs.mahogany_plank, 2)
+            player.inv[3] = InvObj(obj("plank_mahogany"), 2)
             player.opLoc1(unit)
             advance(ticks = 4)
             assertMessageNotSent("You build a STASH unit.")
-            player.inv[4] = InvObj(TrailObjs.gold_leaf, 1)
+            player.inv[4] = InvObj(obj("gold_leaf"), 1)
             player.opLoc1(unit)
             advance(ticks = 4)
             assertMessageSent("You build a STASH unit.")
-            assertEquals(0, player.inv.count(objTypes[TrailObjs.gold_leaf]))
+            assertEquals(0, player.inv.count(obj("gold_leaf")))
         }
 
     /**
@@ -56,12 +54,9 @@ class StashTiersTest {
     fun GameTestState.`stash tiers survive a relog and old saves load empty`() =
         runGameTest(StashScript::class) {
             val varps =
-                listOf(
-                    TrailVarps.stash_medium,
-                    TrailVarps.stash_hard,
-                    TrailVarps.stash_elite,
-                    TrailVarps.stash_master,
-                )
+                listOf("medium", "hard", "elite", "master").map { tier ->
+                    cacheTypes.varps.values.first { it.internalName == "trail_stash_$tier" }
+                }
             relog()
             for (varp in varps) {
                 assertEquals(0, player.vars[varp])
@@ -79,10 +74,12 @@ class StashTiersTest {
         player.clearInv()
         player.setBaseLevel(stats.construction, level)
         player.setCurrentLevel(stats.construction, level)
-        player.inv[0] = InvObj(TrailObjs.hammer)
-        player.inv[1] = InvObj(TrailObjs.saw)
-        player.inv[2] = InvObj(TrailObjs.nails.first(), 10)
+        player.inv[0] = InvObj(obj("hammer"))
+        player.inv[1] = InvObj(obj("poh_saw"))
+        player.inv[2] = InvObj(obj("nails_bronze"), 10)
     }
+
+    private fun GameTestScope.obj(name: String) = firstObjType { it.internalName == name }
 
     private fun GameTestScope.place(tile: CoordGrid, name: String): BoundLocInfo {
         val type = findLocTypes { it.internalName == name }.first()
