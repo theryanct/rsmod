@@ -38,6 +38,15 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
         return drops
     }
 
+    /**
+     * Test seam: parses [tableLines] (drop_tables.tsv syntax) and rolls [npcType]'s table once,
+     * returning the dropped obj ids in order (counts are not rolled).
+     */
+    public fun rollObjIds(tableLines: List<String>, npcType: Int): List<Int>? {
+        val table = DropData.parse(tableLines).byNpc[npcType] ?: return null
+        return rollEntries(table).map { it.obj }
+    }
+
     /** The entries one kill drops, before counts are rolled: always, `rolls` main rolls, tertiary. */
     internal fun rollEntries(table: DropTable): List<DropEntry> {
         val picked = ArrayList<DropEntry>()
