@@ -79,7 +79,7 @@ The Feud	feud_bandit_boss	0,28	no-branch: when has no branch for this state	cosm
 The Feud	feud_bandit_boss	24	no-branch: when has no branch for this state	progress
 The Feud	feud_menap_boss	0,28	no-branch: when has no branch for this state	cosmetic
 The Feud	feud_menap_boss	24,26	no-branch: when has no branch for this state	progress
-The Grand Tree	errdo	160	window: no registration wants this state and no default	cosmetic
+The Grand Tree	errdo	0,160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	grandtree_foreman	0,160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	grandtree_foreman	10,20,30,40,50,60,70,90,100,110,120,130,140,150	window: no registration wants this state and no default	progress
 The Grand Tree	king	160	window: no registration wants this state and no default	cosmetic
