@@ -1,9 +1,11 @@
-package org.rsmod.content.other.trails
+package org.rsmod.content.other.trails.stash
 
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.trails.StashScript
+import org.rsmod.content.other.trails.TrailObjs
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
