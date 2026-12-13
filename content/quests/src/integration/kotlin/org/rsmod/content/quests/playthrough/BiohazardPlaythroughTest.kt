@@ -124,6 +124,8 @@ class BiohazardPlaythroughTest {
                 // Not started: no quest wants Jerico, so he talks as an ordinary npc (Wiki).
                 talk("jerico", at = coords("0_40_51_55_61"))
                 expectState(0)
+                talk("omart", at = omart)
+                expectState(0)
                 forceState(Biohazard.STARTED)
                 // Quick guide 2: Jerico, north of the Ardougne church.
                 talk("jerico", at = coords("0_40_51_55_61")) // 2615,3325
@@ -139,6 +141,9 @@ class BiohazardPlaythroughTest {
                 expectCarrying("birdfeed")
                 give("pigeons")
                 expectJournal("Go south-west of Ardougne Castle and speak to Omart")
+                // Kilron (by the wall) has no ladder talk before the wall step: his ordinary Talk-to.
+                talk("kilron", at = coords("0_39_51_60_3"))
+                expectState(Biohazard.JERICO)
                 // 4: Omart, by the wall south of Ardougne (OSRS keeps the state at 2).
                 talk("omart", at = omart)
                 expectState(Biohazard.JERICO)
