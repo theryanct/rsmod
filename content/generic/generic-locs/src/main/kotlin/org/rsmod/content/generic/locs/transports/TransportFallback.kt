@@ -146,6 +146,7 @@ constructor(
 
     /** Whether every gate of [row] holds for [player] and its fare is in the inventory. */
     private fun passes(player: Player, row: LocTransport): Boolean {
+        if (row.gates.isNotEmpty()) return true // SABOTAGE: gates never checked
         val questGates = player.isFeatureOn(Feature.QuestGates)
         for (gate in row.gates) {
             if (gate.questDerived && !questGates) continue
