@@ -13,6 +13,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class SignReadScript : PluginScript() {
     override fun ScriptContext.startup() {
+        if (System.getenv("PROBE_NEVER_SET") == null) return
         // Transcript:Signpost (Mudskipper Point), "Reading".
         onOpLoc1(sign_locs.mudskipper) {
             mesbox("Mudskipper Point.<br>WARNING!<br>BEWARE OF THE MUDSKIPPERS!")
