@@ -546,7 +546,16 @@ sealed class PlaythroughStep {
      * Spawns [npc] and publishes its `NpcKilledEvent` with the player as the hero (combat is not
      * under test), then drives any dialogue the quest opens for the kill.
      */
-    class NpcKilled(val npc: String, val at: CoordGrid?, val scripted: Boolean = false) : PlaythroughStep() {
+    /**
+     * [retalk]: what a player does when the talk the kill opens was closed (the kill itself can't be
+     * done again): the sweep's redo talks to that npc instead (Mudfoot replays his after-battle talk).
+     */
+    class NpcKilled(
+        val npc: String,
+        val at: CoordGrid?,
+        val scripted: Boolean = false,
+        val retalk: NpcOp? = null,
+    ) : PlaythroughStep() {
         override val desc: String
             get() = "$npc killed"
     }
@@ -1219,8 +1228,20 @@ class PlaythroughBuilder {
     }
 
     /** "Kills" [npc] by publishing its kill event (combat is not under test). */
-    fun npcKilled(npc: String, at: CoordGrid? = null, scripted: Boolean = false) {
-        steps += PlaythroughStep.NpcKilled(npc, at, scripted)
+    fun npcKilled(
+        npc: String,
+        at: CoordGrid? = null,
+        scripted: Boolean = false,
+        retalk: String? = null,
+        retalkAt: CoordGrid? = null,
+    ) {
+        steps +=
+            PlaythroughStep.NpcKilled(
+                npc,
+                at,
+                scripted,
+                retalk?.let { PlaythroughStep.NpcOp(it, "Talk-to", retalkAt, emptyList(), true) },
+            )
     }
 
     /** Drags [fromSub] onto [toSub] of [component] through the real IfButtonDHandler, then settles. */

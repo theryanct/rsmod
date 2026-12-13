@@ -2988,6 +2988,11 @@ class PlaythroughRunner(
     }
 
     private fun npcKilled(step: PlaythroughStep.NpcKilled) {
+        // A sweep redo of a kill whose after-talk was closed: the player talks to the npc that replays it.
+        if (lenientRedo && step.retalk != null) {
+            execute(step.retalk)
+            return
+        }
         // scripted: kill the quest's OWN live spawn when there is one (blocks such as TempSpawns
         // credit by npc identity, as the live game does); otherwise stage one as before.
         val live = if (step.scripted) step.at?.let { spawnedNear(step.npc, it, KILL_LOOKUP) } else null
