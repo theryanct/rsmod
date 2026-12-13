@@ -2,6 +2,7 @@
 # Shrinks as cases are fixed (--write-baseline); a case outside these rows fails batch-boot.
 # A Tail of Two Cats: Bob is a personal spawn only while he's being looked for (15/30/60 and after); Unferth has no pre-DS2 post-quest talk on the Wiki.
 # False positive: generic-shops gives route_veliaf_hurtz a vendor Talk-to default (shops.tsv), which this lint doesn't see.
+# Alfred Grimhand's Barcrawl: `bar.npc()` is the per-bar loop in Barcrawl.kt (wantsBar(bar) per bartender); the lint can't expand it, each real bartender has a registration.
 # Doric's Quest 100: after the quest the Companions default conversation (another package) takes Doric's Talk-to.
 A Porcine of Interest	farming_shopkeeper_1	0,40	window: no registration wants this state and no default	cosmetic
 A Soul's Bane	soulbane_tolna	0,13	empty: branch shows nothing	cosmetic
