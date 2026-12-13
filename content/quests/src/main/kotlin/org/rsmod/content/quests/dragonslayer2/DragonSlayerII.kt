@@ -3,6 +3,7 @@ package org.rsmod.content.quests.dragonslayer2
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
@@ -91,6 +92,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val spawns: TempSpawns,
+    private val random: GameRandom,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
 
@@ -656,7 +658,7 @@ constructor(
 
     private fun ProtectedAccess.openMap() {
         if (state !in PUZZLE until MAP_SOLVED) return
-        val layout = layouts.getOrPut(player) { Ds2FossilMap.testLayout?.copy() ?: Ds2FossilMap.shuffled() }
+        val layout = layouts.getOrPut(player) { Ds2FossilMap.testLayout?.copy() ?: Ds2FossilMap.shuffled(random) }
         writeLayout(layout)
         ifOpenMainModal(Ds2Interfaces.map)
         ifSetEvents(Ds2Components.grid, 0 until Ds2FossilMap.SLOTS, IfEvent.Op1, IfEvent.Op2, IfEvent.Op10, IfEvent.Depth1, IfEvent.DragTarget)

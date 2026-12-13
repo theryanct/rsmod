@@ -1,6 +1,6 @@
 package org.rsmod.content.quests.dragonslayer2
 
-import kotlin.random.Random
+import org.rsmod.api.random.GameRandom
 
 /**
  * The House on the Hill's map puzzle (interface `ds2_fossil_map`, cs2 `ds2_fossil_map_*`): a 6x6
@@ -70,14 +70,14 @@ public object Ds2FossilMap {
     }
 
     /** A random layout that isn't already solved. */
-    public fun shuffled(random: Random = Random.Default): Layout {
+    public fun shuffled(random: GameRandom): Layout {
         while (true) {
-            val order = (1..FREE.size).shuffled(random)
+            val order = random.shuffled(1..FREE.size)
             val pieces = IntArray(SLOTS)
             val angles = IntArray(SLOTS)
             for ((i, slot) in FREE.withIndex()) {
                 pieces[slot] = order[i]
-                angles[slot] = random.nextInt(4)
+                angles[slot] = random.of(4)
             }
             val layout = Layout(pieces, angles)
             if (!layout.isSolved()) return layout

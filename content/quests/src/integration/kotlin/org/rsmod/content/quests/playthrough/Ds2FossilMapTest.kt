@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.api.random.DefaultGameRandom
 import org.rsmod.content.quests.dragonslayer2.Ds2FossilMap
 
 /** The House on the Hill map puzzle's rules (cs2 ds2_fossil_map_rotate / _swap), no game needed. */
@@ -58,7 +59,7 @@ class Ds2FossilMapTest {
     @Test
     fun `a shuffle is never solved and keeps every piece once`() {
         repeat(20) { seed ->
-            val layout = Ds2FossilMap.shuffled(Random(seed))
+            val layout = Ds2FossilMap.shuffled(DefaultGameRandom(Random(seed)))
             assertFalse(layout.isSolved())
             val pieces = Ds2FossilMap.FREE.map { layout.pieces[it] }.sorted()
             assertEquals((1..31).toList(), pieces)
