@@ -210,6 +210,24 @@ class InterruptionTest {
             SlugMenacePlaythroughTest::class,
             SoulsBanePlaythroughTest::class,
             TaiBwoWannaiTrioPlaythroughTest::class,
+            spare =
+                mapOf(
+                    RatcatchersPlaythroughTest::class to
+                        listOf(
+                            // The coin in Ali's pot and the cheese poisoned at once are spent by each closed attempt.
+                            SpareItem(
+                                "coins",
+                                // An upper bound: one coin per closed attempt of the pot step (its chat is ~45 pages).
+                                60,
+                                "Wiki Transcript:Ratcatchers, snake charmer: \"Using a coin on the snake charmer's money pot\" (the coin goes in the pot)",
+                            ),
+                            SpareItem(
+                                "cheese",
+                                10,
+                                "Wiki Transcript:Ratcatchers, Hooknosed Jack: \"They love a bit of cheese, so pour some poison on that and then leave it in the rat holes.\"",
+                            ),
+                        )
+                ),
         )
 
     /**

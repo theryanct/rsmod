@@ -2668,6 +2668,8 @@ class PlaythroughRunner(
         val shown = deps.locInteractions.multiLoc(loc, type, player.vars)
         val shownType = if (shown != null) scope.locTypes[shown] else type
         val slot = opSlot(shownType.op.toList(), step.op)
+        // A step done again after an interruption: the loc may have changed form (a pushed door is open).
+        if (slot !in 1..5 && lenientRedo) throw RedoUnavailable("loc ${shownType.internalName ?: shownType.id} has no '${step.op}' op")
         if (slot !in 1..5) {
             fail("loc ${shownType.internalName ?: shownType.id} at ${loc.coords} has no '${step.op}' op (ops=${shownType.op.toList()})")
         }
@@ -3131,6 +3133,7 @@ class PlaythroughRunner(
         var settled = false
         var pages = 0
         var closed = false
+        var reopens = 0
         val hardCloseAfter = closeAfter
         val closeAfterPages = closeAfter ?: softCloseAfter
         val lenient = PlaythroughMode.lenientOptions || lenientRedo
@@ -3195,6 +3198,14 @@ class PlaythroughRunner(
             idleTicks = 0
             sawDialogue = true
             driveSawDialogue = true
+            if (closed && softClosed && closeAfterPages != null && reopens < MAX_REOPENS) {
+                // A scripted sequence (a chase, a cutscene) goes on to its next chat after the one the sweep
+                // closed: the player closes each in turn. A chat that never stays closed hits the cap and fails.
+                reopens++
+                log("step $stepIndex close", "'${dialogue.name}' followed the closed chat; closed again ($reopens)")
+                with(scope) { player.ifClose() }
+                continue
+            }
             if (closed) {
                 fail(
                     "dialogue '${dialogue.name}' reopened after the close; last lines: " +
@@ -4617,6 +4628,7 @@ class PlaythroughRunner(
         const val MOVED_SHOWN = 14
         const val RECENT_MESSAGES = 20
         const val MAX_INTERRUPT_PAGES = 200
+        const val MAX_REOPENS = 8
         const val MAX_FIRST_PICKS = 3
         const val MAX_RETALKS = 3
         const val KILL_DAMAGE = 10_000
