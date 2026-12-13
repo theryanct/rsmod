@@ -75,6 +75,31 @@ class FarmingDiseaseTest {
             }
         }
 
+    /**
+     * Wiki: "While diseased, the crop stops growing". Rolls 127, 127, 0: diseased on the stage-3
+     * roll at +80, when a healthy guam is grown. Frozen at stage 3 it still takes compost (a grown
+     * crop "doesn't need compost now").
+     */
+    @Test
+    fun GameTestState.`a diseased herb stays at its stage instead of growing`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val herbs = plantGuam(deps, compost = false)
+                FarmingClock.skewMinutes += 80
+                random.next = 127
+                random.then = 127
+                random.then = 0
+                FarmingHooks.refresh(player)
+                // Cache: guam diseased stage 3 = 130.
+                assertTrue(player.vars[herbs.transmit] == 130) { "not diseased at 3: transmit=${player.vars[herbs.transmit]}" }
+                player.inv[5] = InvObj(obj("bucket_compost"))
+                player.useOnLoc(herbs.patch, 5)
+                expectMessage("You treat the herb patch with compost.")
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
     /** Wiki table: herbs 27/128, with compost 14/128. A roll of 14 diseases only an uncomposted herb. */
     @Test
     fun GameTestState.`compost lowers the disease chance`() =
@@ -275,6 +300,13 @@ class FarmingDiseaseTest {
             3 -> player.opLoc3(patch)
             4 -> player.opLoc4(patch)
             else -> player.opLoc5(patch)
+        }
+    }
+
+    /** [advance] clears captured messages each tick: look for [text] as the ticks go by. */
+    private fun GameTestScope.expectMessage(text: String) {
+        advanceUntil({ runCatching { assertMessageSent(text) }.isSuccess }, timeoutTicks = 10) {
+            "no message \"$text\""
         }
     }
 
