@@ -50,7 +50,7 @@ class AbandonedMineVeinsTest {
     private fun GameTestScope.mineAndDeplete(name: String, depleted: String, level: Int, xp: Int) {
         val type = locType(name)
         val empty = locType(depleted)
-        assertEquals(empty.id, type.rockEmpty.id) { "$name depletes to the wrong wall" }
+        assertTrue(empty.id == type.rockEmpty.id) { "$name depletes to the wrong wall" }
         val vein = setUp(type, level)
         val ore = objTypes[type.rockOre]
         val xpBefore = player.statMap.getFineXP(stats.mining)
