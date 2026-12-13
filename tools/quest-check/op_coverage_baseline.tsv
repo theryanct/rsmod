@@ -526,6 +526,7 @@ loc	190	op1	Open	9780	Gate
 loc	19005	op1	Use	8017	Portal
 loc	19037	op1	Exit	10129	Cave
 loc	19039	op1	Enter	10029	Cave
+loc	19042	op1	Jump-to	14638	Stepping stone
 loc	19147	op1	Prune	9781	Diseased Oak
 loc	19222	op3	Leave	9528	Stile
 loc	19337	op1	Flush	9271	Rabbit hole
@@ -3804,6 +3805,7 @@ loc	62398	op1	Disembark	10374	Gangplank
 loc	62398	op2	Board-previous	10374	Gangplank
 loc	62398	op3	Board-friend	10374	Gangplank
 loc	62412	op1	Jump-to	12596	Stepping stone
+loc	62416	op1	Cross	13358	Ditch
 loc	62420	op1	Swim-to	11312	Shore
 loc	62421	op1	Swim-to	11317	Shore
 loc	62533	op1	Loot	12600	Pete's crate

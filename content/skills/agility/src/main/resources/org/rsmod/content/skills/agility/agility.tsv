@@ -394,18 +394,14 @@ shortcut	slayertower_window_shortcut_through	18	3	human_reachforladder	4	3442,35
 # ectopool_sc_raildown on plane 3, both at 3670,9888).
 shortcut	ectopool_sc_wallclimb	58	0	human_reachforladder	3	3671,9888,2	3670,9888,3
 shortcut	ectopool_sc_raildown	58	0	agility_shortcut_wall_jumpdown	2	3670,9888,3	3671,9888,2
-# Mos Le'Harmless stepping stone (Wiki "Stepping stone (Mos Le'Harmless)": 60 Agility, 0 xp, id 19042; the hard
-# Morytania Diary requirement was removed 8 May 2024). Tiles: Shortest Path agility_shortcuts.tsv 3708,2969 <->
-# 3714,2969 (no quest or varbit column; the cache map has the stone at 3711,2969). No gate: the infobox lists Cabin
-# Fever (the island's access quest) but the page text and Shortest Path give no requirement for the stone itself.
-shortcut	mos_les_stepping_stone	60	0	human_steppingstonejump	3	3708,2969,0	3714,2969,0
 # Pollnivneach slope and ditch (Wiki "Slope (Pollnivneach)": 83 Agility, quest No, "4 Agility XP in each half of the
 # crossing, for a total of 8 XP"; the cache gives all three locs param_2291 = 83 (level) and param_2296 = 40 (xp x10),
 # so the ditch, which has no page, is the other 4 xp half). Tiles: Shortest Path agility_shortcuts.tsv slope 62414
 # 3348,2981 -> 3339,2981 / 62415 back, ditch 62416 3330,2983 <-> 3336,2983 (the cache map has the slope locs at
 # 3347,2981 / 3340,2981 and the ditch at 3330,2983 / 3335,2983).
 shortcut	pollnivneach_scramble_up,pollnivneach_scramble_down	83	4	human_reachforladder	4	3348,2981,0	3339,2981,0
-shortcut	pollnivneach_scramble_across	83	4	human_reachforladder	4	3330,2983,0	3336,2983,0
+# Not built: the ditch (62416). Shortest Path's take-off 3330,2983 is the ditch loc's own tile, blocked
+# on our map (AgilityLandingTilesTest, CI 49076413401); no sourced walkable tile.
 # Nemus Retreat (Varlamore). The cache params match each page: param_2291 the level, param_2296 the xp x10.
 # Tunnel (Wiki "Tunnel (Nemus Retreat)": 33 Agility, 7.5 xp, quest No, id 56989). Tiles and ticks: Shortest Path
 # agility_shortcuts.tsv 1368,3327 <-> 1368,3323, duration 5 (the cache map has av_tunnel_1 at 1368,3324 / 1368,3326).

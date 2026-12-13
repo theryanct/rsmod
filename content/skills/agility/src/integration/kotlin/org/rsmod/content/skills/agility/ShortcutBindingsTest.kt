@@ -236,6 +236,8 @@ class ShortcutBindingsTest {
                 "prif_agility_" to "Prifddinas Agility Course (course, not built)",
                 "shayzien_agility_up_" to "Shayzien Agility Course advanced tier (not built; the basic tier is agility.tsv course shayzien)",
                 "varlamore_wyrm_agility_" to "Colossal Wyrm Agility Course (course, not built)",
+                "mos_les_" to "Mos Le'Harmless stone: SP landing 3714,2969 blocked here",
+                "pollnivneach_scramble_across" to "Pollnivneach ditch: SP tile blocked",
                 "peng_agility_" to "Penguin agility course (Cold War, not built)",
                 "toa_" to "Tombs of Amascut (raid)",
                 "league_6_yama_" to "Yama's lair (boss instance)",
