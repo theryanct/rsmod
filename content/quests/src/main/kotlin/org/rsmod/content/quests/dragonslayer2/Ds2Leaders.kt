@@ -100,7 +100,8 @@ constructor(
             register(npcTypes, Ds2LeaderNpcs.amik, DRAGON_SLAYER_II, wants = { ds2 in RECRUIT until MEETING_DONE }) {
                 recruit(it, Ds2LeaderVarBits.amik, "Talking to Sir Amik Varze", "Talking to Sir Amik Varze again")
             }
-            register(npcTypes, Ds2LeaderNpcs.lathas, DRAGON_SLAYER_II, wants = { ds2 in RECRUIT until MEETING_DONE }) {
+            // Lathas only until he agrees: the transcript's "Talking to King Lathas again" is empty.
+            register(npcTypes, Ds2LeaderNpcs.lathas, DRAGON_SLAYER_II, wants = { ds2 == RECRUIT && player.vars[Ds2LeaderVarBits.lathas] == 0 }) {
                 recruit(it, Ds2LeaderVarBits.lathas, "King Lathas", null)
             }
             register(npcTypes, Ds2LeaderNpcs.brundt, DRAGON_SLAYER_II, wants = { ds2 in RECRUIT until MEETING_DONE }) {
@@ -142,12 +143,10 @@ constructor(
     private suspend fun ProtectedAccess.recruit(npc: Npc, varbit: VarBitType, first: String, again: String?) {
         val agreed = player.vars[varbit] == 1
         if (agreed || ds2 != RECRUIT) {
+            // No again section (King Lathas): his entry is only wanted before he agrees.
             if (again != null) {
                 val other = otherTopics(npc)
                 runQuestSection(npc, dialogue, again, hooks(player, other), speakers)
-            } else {
-                // Authored (not Wiki): the transcript's "Talking to King Lathas again" is empty.
-                startDialogue(npc) { chatNpc(neutral, "I will see you in Varrock, adventurer.") }
             }
             return
         }

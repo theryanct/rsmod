@@ -13,6 +13,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.FORGE
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.KEYS
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
@@ -81,12 +82,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            register(npcTypes, Ds2KeyNpcs.reldo, DRAGON_SLAYER_II, wants = { ds2 >= KEYS && mory < SARAH }) { talkReldo(it) }
-            register(npcTypes, Ds2KeyNpcs.villager, DRAGON_SLAYER_II, wants = { ds2 >= KEYS && mory in RELDO_READ until SARAH && wearingGhostspeak() }) {
+            register(npcTypes, Ds2KeyNpcs.reldo, DRAGON_SLAYER_II, wants = { ds2 in KEYS until FORGE && mory < SARAH }) { talkReldo(it) }
+            register(npcTypes, Ds2KeyNpcs.villager, DRAGON_SLAYER_II, wants = { ds2 in KEYS until FORGE && mory in RELDO_READ until SARAH && wearingGhostspeak() }) {
                 runQuestSection(it, dialogue, "Talking to a ghost villager", speakers = speakers)
             }
             register(npcTypes, Ds2KeyNpcs.sarah, DRAGON_SLAYER_II, wants = { ds2 >= KEYS }) { talkSarah(it) }
-            register(npcTypes, Ds2KeyNpcs.ava, DRAGON_SLAYER_II, wants = { ds2 >= KEYS && mory in SARAH until PIECE }) { talkAva(it) }
+            register(npcTypes, Ds2KeyNpcs.ava, DRAGON_SLAYER_II, wants = { ds2 in KEYS until FORGE && mory in SARAH until PIECE }) { talkAva(it) }
         }
         // Using the book on Reldo, or the inert orb on Ava, runs the same conversation.
         with(HandIns) {
