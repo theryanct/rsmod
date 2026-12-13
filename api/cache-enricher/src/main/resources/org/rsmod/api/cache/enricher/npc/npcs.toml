@@ -33659,6 +33659,9 @@ examine = 'Let sleeping dragons lie.'
 [[config]]
 npc = 'vorkath_quest'
 examine = "This won't be fun."
+attack_anim = 7951
+defend_anim = 7954
+death_anim = 7949
 
 [[config]]
 npc = 'vorkath'
@@ -33965,6 +33968,9 @@ examine = 'Incey wincey.'
 [[config]]
 npc = 'laboratory_spider_aggressive'
 examine = 'Incey wincey.'
+attack_anim = 6249
+defend_anim = 6250
+death_anim = 6251
 
 [[config]]
 npc = 'wrath_skeleton'
