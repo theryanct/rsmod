@@ -100,6 +100,24 @@ class InterruptionTest {
                 ),
         )
 
+    // PROBE (not shipped): the diagnostics of the quests not yet fixed.
+    @Test
+    fun GameTestState.closedChatProbe() =
+        sweepAll(
+            HeroesQuestPlaythroughTest::class,
+            HolyGrailPlaythroughTest::class,
+            HauntedMinePlaythroughTest::class,
+            HazeelCultPlaythroughTest::class,
+            IdesOfMilkPlaythroughTest::class,
+            GrimTalesPlaythroughTest::class,
+            FremennikTrialsPlaythroughTest::class,
+            IcthlarinsLittleHelperPlaythroughTest::class,
+            HorrorFromTheDeepPlaythroughTest::class,
+            ForgettableTalePlaythroughTest::class,
+            ElementalWorkshopIIPlaythroughTest::class,
+            EthicallyAcquiredAntiquitiesPlaythroughTest::class,
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
