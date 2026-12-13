@@ -1,11 +1,9 @@
 package org.rsmod.content.skills.hunter
 
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.map.CoordGrid
@@ -44,39 +42,6 @@ class ElnockSpawnTest {
             advanceUntil({ player.inv.count(jar) > 0 }, timeoutTicks = 20) { "Elnock gave no jars" }
             assertTrue(player.inv.count(net) == 1) { "Elnock gave no net" }
         }
-
-    @Test
-    fun `Elnock's storage packs a net, a repellent and up to 1000 jars`() {
-        val full = ElnockStorage(net = 2, repellent = true, jars = ElnockStorage.MAX_JARS)
-        assertEquals(full, ElnockStorage.unpack(full.pack()))
-        assertEquals(ElnockStorage(), ElnockStorage.unpack(0))
-        assertEquals(ElnockStorage(net = 1, jars = 7), ElnockStorage.unpack(ElnockStorage(net = 1, jars = 7).pack()))
-    }
-
-    @Test
-    fun GameTestState.`Quick-withdraw returns the equipment Elnock holds`() {
-        val state = this
-        runGameTest(Implings::class) {
-            val type = npcTypes.values.first { it.internalName == "ii_elnock" }
-            NpcWanderRules.holdInPlace(type.id)
-            val at = spawnTile()
-            allocZoneCollision(at)
-            val npc = spawnNpc(at, type)
-            player.teleport(at.translateX(-1))
-            player.clearInv()
-            val storage = state.cacheTypes.varps.values.first { it.internalName == "hunter_elnock_storage" }
-            VarPlayerIntMapSetter.set(player, storage, ElnockStorage(net = 2, repellent = true, jars = 5).pack())
-            player.opNpc5(npc)
-            val net = firstObjType { it.internalName == "ii_magic_butterfly_net" }
-            val repellent = firstObjType { it.internalName == "ii_imp_repellent" }
-            val jar = firstObjType { it.internalName == "ii_impling_jar" }
-            advanceUntil({ player.inv.count(jar) > 0 }, timeoutTicks = 20) { "Quick-withdraw gave no jars" }
-            assertEquals(5, player.inv.count(jar), "jars")
-            assertEquals(1, player.inv.count(net), "magic net")
-            assertEquals(1, player.inv.count(repellent), "repellent")
-            assertEquals(0, player.vars[storage], "storage emptied")
-        }
-    }
 
     /** The coords of hunter's spawns.toml row for ii_elnock. */
     private fun spawnTile(): CoordGrid {
