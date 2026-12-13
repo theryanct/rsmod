@@ -56,6 +56,7 @@ import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoodcuttingAnim
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeXp
 import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -92,7 +93,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   pot is smashed (`brut_farming_smashing`; afterwards while `brut_smash_pots_automatically`).
  * - Farming Guild redwood (Farming 90; Wiki "Redwood tree (Farming)"): 19 base locs on one patch
  *   across three floors; Check-health, then Cut on its four level-1 sides (each side cuts out
- *   1/11 per log, back after 120 s); Alexandra protects it (6 dragonfruit) or removes it (2,000
+ *   1/11 per log, back after 200 ticks); Alexandra protects it (6 dragonfruit) or removes it (2,000
  *   coins); a spade won't clear it once grown. Known gap: no bird nests from it (Wiki "Bird nest":
  *   "Randomly dropped while Woodcutting"), as with every farmed-tree chop here; the nest table is
  *   internal to the woodcutting module.
@@ -115,6 +116,8 @@ constructor(
     private val random: GameRandom,
     private val enumTypes: EnumTypeList,
     private val invisibleLvls: InvisibleLevels,
+    /** The map clock (the redwood sides' respawn); not `mapClock`, which ProtectedAccess shadows. */
+    private val clock: MapClock,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -1335,10 +1338,11 @@ constructor(
     /*
      * Sides: Wiki "player-grown redwoods have four spaces for chopping, each with a 1/11 chance to be
      * depleted per log cut. When a slot is depleted, it will take 200 ticks (2 minutes) to respawn."
-     * Saved so a relog keeps them: the redwood's time varp holds a base second
-     * ([FarmingClock.nowSeconds]) and [FarmingData.REDWOOD_SIDES_VARP] one byte per side: 0 standing, n = cut
-     * out at base + n - 1. Every side still out was cut less than 120 s ago, and the base is moved
-     * up to the earliest of them on each cut, so a byte never passes 120.
+     * Kept in game ticks (the Wiki's unit): the redwood's time varp holds a base map-clock tick and
+     * [FarmingData.REDWOOD_SIDES_VARP] one byte per side: 0 standing, n = cut out at base + n - 1.
+     * Every side still out was cut less than 200 ticks ago, and the base moves up to the earliest
+     * of them on each cut, so a byte never passes 200 (read back with `ushr`/`and 0xFF`). The map
+     * clock restarts with the server: a base ahead of it means a restart, and every side is back.
      */
 
     private fun Player.redwoodSides(): Int = vars[FarmingVarps.byName.getValue(FarmingData.REDWOOD_SIDES_VARP)]
@@ -1352,22 +1356,27 @@ constructor(
         val patch = redwoodPatch
         val base = player.planted(patch)
         val bytes = player.redwoodSides()
-        val now = nowSeconds()
+        val now = clock.cycle
+        // Restart guard: the map clock started over, so every side has long respawned.
+        if (bytes == 0 || base > now) return 0
         var mask = 0
         for (side in 0 until REDWOOD_SIDES) {
-            val n = (bytes shr (side * 8)) and 0xFF
-            if (n != 0 && now < base + n - 1 + FarmingData.REDWOOD_RESPAWN_SECONDS) mask = mask or (1 shl side)
+            val n = (bytes ushr (side * 8)) and 0xFF
+            if (n != 0 && now < base + n - 1 + FarmingData.REDWOOD_RESPAWN_TICKS) mask = mask or (1 shl side)
         }
         return mask
     }
 
     /** Cuts out [side] now: drops respawned sides, re-bases on the earliest still out. */
     private fun ProtectedAccess.cutOutRedwoodSide(patch: Patch, state: State, side: Int) {
-        val now = nowSeconds()
+        val now = clock.cycle
         val out = redwoodCutSides(player)
         val oldBase = player.planted(patch)
         val bytes = player.redwoodSides()
-        val cutAt = IntArray(REDWOOD_SIDES) { s -> if (out and (1 shl s) != 0) oldBase + ((bytes shr (s * 8)) and 0xFF) - 1 else -1 }
+        val cutAt =
+            IntArray(REDWOOD_SIDES) { s ->
+                if (out and (1 shl s) != 0) oldBase + ((bytes ushr (s * 8)) and 0xFF) - 1 else -1
+            }
         cutAt[side] = now
         val base = cutAt.filter { it >= 0 }.min()
         var packed = 0
@@ -1379,8 +1388,6 @@ constructor(
     }
 
     private val redwoodPatch: Patch by lazy { FarmingData.patches.first { it.key == FarmingData.REDWOOD_PATCH } }
-
-    private fun nowSeconds(): Int = FarmingClock.nowSeconds()
 
     /**
      * Cut on one of the checked redwood's four sides (level 1): the woodcutting module's redwood

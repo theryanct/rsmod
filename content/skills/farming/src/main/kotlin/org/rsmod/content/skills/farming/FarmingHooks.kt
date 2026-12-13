@@ -16,15 +16,6 @@ public object FarmingClock {
 
     public fun nowMinutes(): Int = (System.currentTimeMillis() / 60_000L).toInt() + skewMinutes
 
-    /**
-     * Seconds since [SECONDS_EPOCH] (2026-01-01 UTC; an Int for decades), skewed like [nowMinutes]:
-     * for respawns shorter than a growth cycle (the farmed redwood's sides, 200 ticks).
-     */
-    public fun nowSeconds(): Int =
-        (System.currentTimeMillis() / 1_000L - SECONDS_EPOCH).toInt() + skewMinutes * 60
-
-    private const val SECONDS_EPOCH: Long = 1_767_225_600L
-
     /** Wiki "Growth tick": farming advances every 5 minutes. */
     public const val GROWTH_TICK_MINUTES: Int = 5
 }

@@ -801,8 +801,11 @@ internal object FarmingData {
     /** Wiki "Redwood tree (Farming)": each log has a 1/11 chance to deplete its side. */
     const val REDWOOD_DEPLETE_CHANCE = 11
 
-    /** Wiki "Redwood tree (Farming)": a depleted side respawns after 200 ticks (2 minutes). */
-    const val REDWOOD_RESPAWN_SECONDS = 120
+    /**
+     * Wiki "Redwood tree (Farming)": "When a slot is depleted, it will take 200 ticks (2 minutes)
+     * to respawn."
+     */
+    const val REDWOOD_RESPAWN_TICKS = 200
 
     /** Wiki "Redwood tree (Farming)": Alexandra's fee to remove the tree. */
     const val REDWOOD_REMOVAL_COINS = 2_000
