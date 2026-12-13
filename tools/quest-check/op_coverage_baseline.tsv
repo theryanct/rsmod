@@ -328,6 +328,9 @@ loc	14828	op3	Set Destination	12347	Obelisk
 loc	14829	op1	Activate	12600	Obelisk
 loc	14829	op2	Teleport to Destination	12600	Obelisk
 loc	14829	op3	Set Destination	12600	Obelisk
+loc	14830	op1	Activate	12857	Obelisk
+loc	14830	op2	Teleport to Destination	12857	Obelisk
+loc	14830	op3	Set Destination	12857	Obelisk
 loc	14831	op1	Activate	13117	Obelisk
 loc	14831	op2	Teleport to Destination	13117	Obelisk
 loc	14831	op3	Set Destination	13117	Obelisk
