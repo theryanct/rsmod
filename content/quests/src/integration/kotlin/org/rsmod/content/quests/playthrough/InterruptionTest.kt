@@ -102,6 +102,82 @@ class InterruptionTest {
                 ),
         )
 
+    @Test
+    fun GameTestState.unsweptChunk4() =
+        sweepAll(
+            LunarMePlaythroughTest::class,
+            LunarMimicPlaythroughTest::class,
+            LunarNumbersPlaythroughTest::class,
+            LunarTreesPlaythroughTest::class,
+            MageArenaPlaythroughTest::class,
+            MerlinsCrystalPlaythroughTest::class,
+            MisthalinMysteryPlaythroughTest::class,
+            MonkeyMadnessIPlaythroughTest::class,
+            MonksFriendPlaythroughTest::class,
+            MudfootPlaythroughTest::class,
+            MurderMysteryPlaythroughTest::class,
+            MyArmsBigAdventurePlaythroughTest::class,
+            NatureSpiritPlaythroughTest::class,
+            ObservatoryQuestPlaythroughTest::class,
+            OlafsQuestPlaythroughTest::class,
+            PiratesTreasurePlaythroughTest::class,
+            PlagueCityPlaythroughTest::class,
+            PorcineOfInterestPlaythroughTest::class,
+            PriestInPerilPlaythroughTest::class,
+            PrinceAliRescuePlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.unsweptChunk5() =
+        sweepAll(
+            RagAndBoneManIIPlaythroughTest::class,
+            RagAndBoneManPlaythroughTest::class,
+            RatcatchersPlaythroughTest::class,
+            RegicidePlaythroughTest::class,
+            RelogPlaythroughTest::class,
+            RibbitingTalePlaythroughTest::class,
+            RomeoAndJulietPlaythroughTest::class,
+            RuffSituationPlaythroughTest::class,
+            ScorpionCatcherPlaythroughTest::class,
+            SeaSlugPlaythroughTest::class,
+            ShadowOfTheStormPlaythroughTest::class,
+            SheepHerderPlaythroughTest::class,
+            ShieldOfArravPlaythroughTest::class,
+            SkippyPlaythroughTest::class,
+            SlugMenacePlaythroughTest::class,
+            SoulsBanePlaythroughTest::class,
+            SpiritsOfTheElidPlaythroughTest::class,
+            TaiBwoWannaiTrioPlaythroughTest::class,
+            TailOfTwoCatsPlaythroughTest::class,
+            TarnsLairPlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.unsweptChunk6() =
+        sweepAll(
+            TeleportJewelleryPlaythroughTest::class,
+            TempleOfTheEyePlaythroughTest::class,
+            TheFeudPlaythroughTest::class,
+            ThroneOfMiscellaniaPlaythroughTest::class,
+            TowerOfLifePlaythroughTest::class,
+            TreeGnomeVillagePlaythroughTest::class,
+            TribalTotemPlaythroughTest::class,
+            TrollRomancePlaythroughTest::class,
+            TrollStrongholdPlaythroughTest::class,
+            UiPlaythroughTest::class,
+            UndergroundPassPlaythroughTest::class,
+            VampyreSlayerPlaythroughTest::class,
+            WantedPlaythroughTest::class,
+            WatchtowerPlaythroughTest::class,
+            WaterfallQuestPlaythroughTest::class,
+            WhatLiesBelowPlaythroughTest::class,
+            WitchsHousePlaythroughTest::class,
+            WitchsPotionPlaythroughTest::class,
+            WritingsOnTheWallPlaythroughTest::class,
+            XMarksTheSpotPlaythroughTest::class,
+            XpLampPlaythroughTest::class,
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
