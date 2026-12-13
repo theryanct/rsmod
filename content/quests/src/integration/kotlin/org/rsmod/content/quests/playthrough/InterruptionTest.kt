@@ -85,6 +85,7 @@ class InterruptionTest {
             DeathPlateauPlaythroughTest::class,
             BiohazardPlaythroughTest::class,
             EadgarsRusePlaythroughTest::class,
+            HeroesQuestPlaythroughTest::class,
             spare =
                 mapOf(
                     DeathPlateauPlaythroughTest::class to
@@ -98,24 +99,6 @@ class InterruptionTest {
                             )
                         )
                 ),
-        )
-
-    // PROBE (not shipped): the diagnostics of the quests not yet fixed.
-    @Test
-    fun GameTestState.closedChatProbe() =
-        sweepAll(
-            HeroesQuestPlaythroughTest::class,
-            HolyGrailPlaythroughTest::class,
-            HauntedMinePlaythroughTest::class,
-            HazeelCultPlaythroughTest::class,
-            IdesOfMilkPlaythroughTest::class,
-            GrimTalesPlaythroughTest::class,
-            FremennikTrialsPlaythroughTest::class,
-            IcthlarinsLittleHelperPlaythroughTest::class,
-            HorrorFromTheDeepPlaythroughTest::class,
-            ForgettableTalePlaythroughTest::class,
-            ElementalWorkshopIIPlaythroughTest::class,
-            EthicallyAcquiredAntiquitiesPlaythroughTest::class,
         )
 
     /**
