@@ -320,16 +320,12 @@ loc	14206	op1	Eat	13210	Food Pile
 loc	146	op2	Inspect	12440	Lever A
 loc	147	op2	Inspect	12440	Lever B
 loc	148	op2	Inspect	12440	Lever C
-loc	14827	op1	Activate	12090	Obelisk
 loc	14827	op2	Teleport to Destination	12090	Obelisk
 loc	14827	op3	Set Destination	12090	Obelisk
-loc	14828	op1	Activate	12347	Obelisk
 loc	14828	op2	Teleport to Destination	12347	Obelisk
 loc	14828	op3	Set Destination	12347	Obelisk
-loc	14829	op1	Activate	12600	Obelisk
 loc	14829	op2	Teleport to Destination	12600	Obelisk
 loc	14829	op3	Set Destination	12600	Obelisk
-loc	14831	op1	Activate	13117	Obelisk
 loc	14831	op2	Teleport to Destination	13117	Obelisk
 loc	14831	op3	Set Destination	13117	Obelisk
 loc	14837	op1	Empty	6710	Charcoal furnace
