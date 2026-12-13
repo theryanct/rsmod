@@ -21,9 +21,9 @@ import org.rsmod.map.CoordGrid
  * (`anma_assistant_multi`, `anma_witch_multi`, `anma_ghost_farmer_multi`); the quest binds their
  * children.
  *
- * Not driven: the ecto-tokens (Ectofuntus; given), the blessed-axe chop (a 1 in 3 roll on the
- * `nasty_tree` multinpc; the twigs are given), facing north in the mine (not tracked). The mithril
- * axe's bounce (150 -> 160) is driven.
+ * Not driven: the ecto-tokens (Ectofuntus; given) and facing north in the mine (not tracked). The
+ * blessed-axe chop on the `nasty_tree` multinpc (a 1 in 3 roll) is driven with the roll pinned, and
+ * the mithril axe's bounce (150 -> 160) is driven.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -191,10 +191,11 @@ class AnimalMagnetismPlaythroughTest {
         expectCarrying("anma_axe")
         expectNotCarrying("mithril_axe")
         expectNotCarrying("blessedstar")
-        // Undead twigs 5: chop an undead tree with the blessed axe.
-        // TODO: the chop succeeds 1 time in 3 (random.of(1, 3)) and the runner has no npc-op
-        //  retry; the twigs are given.
-        give("anma_wood")
+        // Undead twigs 5: chop an undead tree with the blessed axe. The chop succeeds 1 time in 3
+        // (random.of(1, 3) == 1): pinned to succeed.
+        pinRandom(1)
+        npcOp("nasty_tree", "Chop", at = UNDEAD_TREE, expectDialogue = false)
+        expectCarrying("anma_wood")
         // Undead twigs 6-7: the twigs to Ava (180 -> 190); asked again, her garbled research
         // notes (190 -> 200).
         talk(AVA)

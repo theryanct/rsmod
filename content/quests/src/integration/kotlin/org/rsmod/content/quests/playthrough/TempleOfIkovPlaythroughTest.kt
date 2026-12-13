@@ -16,9 +16,8 @@ import org.rsmod.map.CoordGrid
  * rev 243 map placements (tools/agility/maplocs.py).
  *
  * Not driven: the boots cellar (the web slash and plain ground takes aren't loaded, so the boots
- * and the lever are given), the unsteady bridge (a 1-tick timer teleport), the ice arrow chests (a
- * random chest holds a random 1-5 arrows, so arrows are given) and the fights (kills are published
- * as kill events).
+ * and the lever are given), the unsteady bridge (a 1-tick timer teleport) and the fights (kills
+ * are published as kill events). The ice arrow chest's three rolls are pinned.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class TempleOfIkovPlaythroughTest {
@@ -51,8 +50,12 @@ class TempleOfIkovPlaythroughTest {
                 expectNotCarrying("ikov_lever")
                 locOp("ikov_mendedlever", "Pull", near = BRACKET, expectDialogue = true)
                 expectState(20)
-                // Ice arrows from the chests (random: given).
-                give("ice_arrow", 20)
+                // Ice arrows from the chests: which of the six holds them is random.of(0, 5), then
+                // random.of(1, 5) arrows and the next full chest: pinned to the first chest, 5 arrows.
+                pinRandom(0, 5, 0)
+                locOp("ikov_chestclosed", "Open", near = ICE_CHEST, radius = 1)
+                locOp("ikov_chestopen", "Search", near = ICE_CHEST, radius = 1, expectDialogue = true)
+                expectCarrying("ice_arrow", 5)
                 // Killing the Fire Warrior: the trap lever (42 Thieving), then the warrior.
                 locOp("ikov_traplever", "Search for traps", near = TRAP_LEVER, expectDialogue = true)
                 locOp("ikov_traplever", "Pull", near = TRAP_LEVER)
@@ -128,6 +131,7 @@ class TempleOfIkovPlaythroughTest {
         val FEAR_GATE = CoordGrid(2662, 9815, 0)
         val BRACKET = CoordGrid(2671, 9804, 0)
         val TRAP_LEVER = CoordGrid(2665, 9855, 0)
+        val ICE_CHEST = CoordGrid(2710, 9850, 0)
         /** The Fire Warrior's summoning room (IkovDungeon.WARRIOR_SPAWN). */
         val WARRIOR = CoordGrid(2646, 9867, 0)
         /** The staff's table spot (TempleOfIkov.STAFF_TABLE). */

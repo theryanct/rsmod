@@ -25,6 +25,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -344,6 +345,12 @@ internal object ImplingData {
         }
         flush()
         out
+    }
+}
+
+object ImplingSpawns : MapNpcSpawnBuilder() {
+    override fun onPackMapTask() {
+        resourceFile<ImplingSpawns>("spawns.toml")
     }
 }
 

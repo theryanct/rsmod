@@ -1,0 +1,6 @@
+# Elnock Inquisitor in Puro-Puro's centre (OSRS Wiki "Elnock Inquisitor" map: 2586,4314, plane 0).
+# The generated world spawns skip Puro-Puro, so his jar shop and exchange stand here.
+
+[[spawn]]
+npc = 'ii_elnock'
+coords = '0_40_67_26_26'

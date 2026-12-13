@@ -8273,7 +8273,7 @@ coords = '0_45_55_43_46'
 # Bob (cat)
 [[spawn]]
 npc = 'death_growncat_black_sophanem'
-coords = '0_45_55_44_45'
+coords = '0_51_43_38_34'
 
 # Hild
 [[spawn]]
@@ -10714,7 +10714,7 @@ coords = '0_55_55_32_30'
 # Jardric
 [[spawn]]
 npc = 'jardric_camp'
-coords = '0_55_62_62_5'
+coords = '0_58_59_7_36'
 
 # Flaygian Screwte
 [[spawn]]
