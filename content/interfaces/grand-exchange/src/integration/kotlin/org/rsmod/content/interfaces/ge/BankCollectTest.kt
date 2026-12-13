@@ -15,7 +15,8 @@ class BankCollectTest {
     /**
      * Op-coverage C1 (2026-12-12): "Collect" on bank booths and chests away from the GE did nothing
      * (170 baseline rows). It opens the GE collection box, like Banker op4. Covers a named booth, a
-     * nameless multiloc booth parent (only its "Bank" op marks it), a bank chest and a coloured name.
+     * nameless multiloc booth parent (only its "Bank" op marks it), a bank chest (the PvP-world
+     * chest's shown child) and a coloured name (Bank Camel).
      */
     @Test
     fun GameTestState.`collect on any bank booth or chest opens the collection box`() =
@@ -24,8 +25,8 @@ class BankCollectTest {
                 listOf(
                     "fai_varrock_bankbooth",
                     "bankbooth_multi",
-                    "pvpw_bankchest",
-                    "toa_bank_camel_parent",
+                    "castlewars_bankchest",
+                    "toa_bank_camel",
                 )
             for ((i, name) in names.withIndex()) {
                 collectAt(CoordGrid(0, 50, 50, 10 + i * 8, 10), name)
