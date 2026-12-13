@@ -69,7 +69,7 @@
 # 2646,9377 / 2647,9377). Each row starts on an open tile beside its loc and lands on the other end's:
 # outside, the middle tile on the entrance's south (Rantz's) side; inside, the exits' only open
 # neighbours (2646,9378 for the landing, ties by x).
-3379	Enter	2630	2997	0	2646	9378	0		1	rantzogrecaveentrance
+3379	Enter	2630	2997	0	2645	9378	0		1	rantzogrecaveentrance
 3380	Walk through	2646	9378	0	2630	2997	0		1	rantzogrecaveexitr
 3381	Walk through	2647	9378	0	2630	2997	0		1	rantzogrecaveexitl
 
