@@ -23,7 +23,11 @@ WEAPONS = os.path.join(HERE, "special_weapons.tsv")
 BASELINE = os.path.join(HERE, "special_coverage_baseline.txt")
 REG = re.compile(r"register(?:Melee|Ranged|Magic|Instant)\(\s*([A-Za-z_][\w.]*)")
 FIND = re.compile(r"\b(?:val|var)\s+(\w+)\s*(?::\s*\w+\s*)?(?:=|by)\s*find\(\s*\"([^\"]+)\"")
-LISTDEF = re.compile(r"\b(?:val|var)\s+(\w+)\s*(?::[^=]+)?=\s*(?:listOf|setOf|arrayOf)\(([^)]*)\)", re.S)
+LISTDEF = re.compile(r"\b(?:val|var)\s+(\w+)\s*(?::[^=]+)?=\s*(?:listOf|setOf|arrayOf)\(", re.S)
+LISTCALL = re.compile(r"\b(?:listOf|setOf|arrayOf)\(")
+FINDARG = re.compile(r"^find\(\s*\"([^\"]+)\"")
+# for (obj in sword.objs()) / for (dagger in DorgObjs.daggers): loop variable -> iterated expression.
+FORIN = re.compile(r"for\s*\(\s*(\w+)\s+in\s+([\w.]+)\s*(\(\s*\))?\s*\)")
 
 
 def sym(kind):
@@ -83,27 +87,84 @@ def regen(cache_dir):
     print(f"special_coverage: wrote {len(rows)} weapons to {os.path.relpath(WEAPONS, ROOT)}")
 
 
+def balanced(text, start):
+    """The text inside the parenthesis opened just before [start], up to its matching close."""
+    depth, i = 1, start
+    while i < len(text) and depth:
+        depth += {"(": 1, ")": -1}.get(text[i], 0)
+        i += 1
+    return text[start : i - 1]
+
+
+def split_args(body):
+    """Top-level comma-separated items of a call's argument text."""
+    out, depth, cur = [], 0, ""
+    for ch in body:
+        if ch == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+            continue
+        depth += {"(": 1, ")": -1}.get(ch, 0)
+        cur += ch
+    out.append(cur)
+    return [x.strip() for x in out if x.strip()]
+
+
+def list_items(body):
+    """A list's items: a property name (its last segment), or the obj name of an inline find("x")."""
+    out = []
+    for item in split_args(body):
+        m = FINDARG.match(item)
+        out.append(("name", m.group(1)) if m else ("prop", item.split(".")[-1]))
+    return out
+
+
+def fun_lists(text, name):
+    """Every listOf/setOf/arrayOf item in the body of `fun name(` (up to the next blank line)."""
+    m = re.search(r"\bfun\s+" + re.escape(name) + r"\s*\(", text)
+    if not m:
+        return []
+    body = text[m.end() :].split("\n\n", 1)[0]
+    out = []
+    for c in LISTCALL.finditer(body):
+        out += list_items(balanced(body, c.end()))
+    return out
+
+
 def kotlin_files():
     out = subprocess.run(["git", "-C", ROOT, "ls-files", "*.kt"], capture_output=True, text=True).stdout
     return [p for p in out.splitlines() if "/src/main/" in p]
 
 
-def registered():
-    props, lists, refs = {}, {}, []
-    for p in kotlin_files():
-        text = open(os.path.join(ROOT, p), encoding="utf-8", errors="replace").read()
+def registered(sources=None):
+    """Obj names with a register{Melee,Ranged,Magic,Instant}; sources = [(path, text)] (default: the repo)."""
+    if sources is None:
+        sources = [(p, open(os.path.join(ROOT, p), encoding="utf-8", errors="replace").read()) for p in kotlin_files()]
+    props, lists, regs = {}, {}, []
+    for p, text in sources:
         for m in FIND.finditer(text):
             props.setdefault(m.group(1), set()).add(m.group(2))
         for m in LISTDEF.finditer(text):
-            lists[m.group(1)] = [x.strip().split(".")[-1] for x in m.group(2).split(",") if x.strip()]
+            lists[m.group(1)] = list_items(balanced(text, m.end()))
         if p.startswith("content/"):
+            loops = {m.group(1): (m.group(2).split(".")[-1], bool(m.group(3))) for m in FORIN.finditer(text)}
             for m in REG.finditer(text):
-                refs.append(m.group(1).split(".")[-1])
-    # A loop variable (for (dagger in DorgObjs.daggers) registerMelee(dagger, ..)): the loop's list.
+                regs.append((m.group(1).split(".")[-1], loops, text))
+
+    def resolve(items):
+        out = set()
+        for kind, v in items:
+            out |= {v} if kind == "name" else props.get(v, {v})
+        return out
+
     names = set()
-    for r in refs:
-        for prop in lists.get(r + "s", lists.get(r, [r])):
-            names |= props.get(prop, {prop})
+    for r, loops, text in regs:
+        if r in loops:
+            # A loop variable: the iterated list property, or the lists a called function returns.
+            target, call = loops[r]
+            names |= resolve(fun_lists(text, target) if call else lists.get(target, [("prop", target)]))
+        else:
+            names |= resolve([("prop", r)])
     return names
 
 

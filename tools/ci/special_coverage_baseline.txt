@@ -10,15 +10,11 @@ abyssal_whip
 abyssal_whip_ice
 abyssal_whip_lava
 acb
-ags
-agsg
 ancient_goblin_mace
 ancient_godsword
 arclight
 arclight_inactive
 arkan_blade
-bgs
-bgsg
 bh_abyssal_dagger_imbue
 bh_abyssal_dagger_p++_imbue
 bh_abyssal_dagger_p+_imbue
@@ -148,10 +144,6 @@ dragon_warhammer
 dragon_warhammer_ornament
 dragonfire_shield
 dragonfire_ward
-dttd_bone_dagger
-dttd_bone_dagger_p
-dttd_bone_dagger_p+
-dttd_bone_dagger_p++
 dual_macuahuitl
 echo_gauntlet_crystal_dagger_t3
 echo_godsword
@@ -205,8 +197,6 @@ rune_claws
 rune_thrownaxe
 saradomin_sword
 scorching_bow
-sgs
-sgsg
 sotd
 soulflame_horn
 soulreaper
@@ -252,6 +242,4 @@ xbows_crossbow_dragon
 zamorak_hasta
 zamorak_spear
 zaryte_xbow
-zgs
-zgsg
 zoryas_tome
