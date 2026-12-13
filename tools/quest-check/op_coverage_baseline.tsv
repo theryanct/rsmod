@@ -2725,6 +2725,7 @@ loc	51373	op1	Use	5782	Statue
 loc	51374	op1	Use	5782	Statue
 loc	51375	op1	Pass-through	5525	Entrance
 loc	51375	op1	Pass-through	5680	Entrance
+loc	51375	op1	Pass-through	5780	Entrance
 loc	51375	op1	Pass-through	5782	Entrance
 loc	51375	op1	Pass-through	6039	Entrance
 loc	51376	op1	Pass-through	5782	Entrance
@@ -3977,8 +3978,6 @@ npc	11151	op3	Teleport	6303	Istoria
 npc	11151	op4	Pickpocket	6303	Istoria
 npc	1116	op3	Enchant	8753	Eluned
 npc	1116	op3	Enchant	9009	Eluned
-npc	1118	op1	Talk-to	10035	Man
-npc	1118	op1	Talk-to	9779	Man
 npc	1119	op1	Talk-to	10035	Woman
 npc	1119	op1	Talk-to	9779	Woman
 npc	11235	op1	Talk-to	11061	The Sage
@@ -3990,7 +3989,6 @@ npc	1131	op1	Talk-to	10035	Woman
 npc	1131	op1	Talk-to	9779	Woman
 npc	11314	op1	Talk-to	10393	Goblin guard
 npc	11316	op1	Pass	14915	Guard
-npc	1132	op1	Talk-to	10035	Child
 npc	11320	op1	Pass	14915	Guard
 npc	11321	op1	Pass	14915	Guard
 npc	1137	op1	Talk-to	10035	Priest
@@ -4126,62 +4124,8 @@ npc	13042	op1	Talk-to	5781	Sonalo
 npc	13042	op4	Haircut	5781	Sonalo
 npc	13042	op5	Shave	5781	Sonalo
 npc	13043	op1	Talk-to	5781	Bartender
-npc	13048	op1	Talk-to	5680	Guard
-npc	13048	op1	Talk-to	5781	Guard
-npc	13049	op1	Talk-to	5781	Guard
-npc	13050	op1	Talk-to	5781	Guard
-npc	13051	op1	Talk-to	5680	Guard
-npc	13051	op1	Talk-to	5781	Guard
-npc	13052	op1	Talk-to	5781	Guard
-npc	13053	op1	Talk-to	5525	Guard
-npc	13054	op1	Talk-to	5525	Guard
-npc	13054	op1	Talk-to	5781	Guard
-npc	13054	op1	Talk-to	6037	Guard
-npc	13055	op1	Talk-to	5781	Guard
-npc	13056	op1	Talk-to	5781	Guard
-npc	13057	op1	Talk-to	5781	Guard
-npc	13057	op1	Talk-to	6037	Guard
-npc	13058	op1	Talk-to	5781	Guard
-npc	13059	op1	Talk-to	5781	Guard
 npc	1306	op1	Talk-to	11571	Makeover Mage
 npc	1306	op4	Makeover	11571	Makeover Mage
-npc	13060	op1	Talk-to	5781	Guard
-npc	13061	op1	Talk-to	5781	Guard
-npc	13062	op1	Talk-to	5781	Guard
-npc	13063	op1	Talk-to	5781	Citizen
-npc	13063	op1	Talk-to	6037	Citizen
-npc	13064	op1	Talk-to	5781	Citizen
-npc	13065	op1	Talk-to	5781	Citizen
-npc	13065	op1	Talk-to	6037	Citizen
-npc	13066	op1	Talk-to	5525	Citizen
-npc	13066	op1	Talk-to	5781	Citizen
-npc	13067	op1	Talk-to	5781	Citizen
-npc	13068	op1	Talk-to	5781	Citizen
-npc	13069	op1	Talk-to	5525	Citizen
-npc	13069	op1	Talk-to	5781	Citizen
-npc	13070	op1	Talk-to	5525	Citizen
-npc	13070	op1	Talk-to	6037	Citizen
-npc	13071	op1	Talk-to	5781	Citizen
-npc	13072	op1	Talk-to	5781	Citizen
-npc	13073	op1	Talk-to	5781	Citizen
-npc	13073	op1	Talk-to	6037	Citizen
-npc	13074	op1	Talk-to	5781	Citizen
-npc	13075	op1	Talk-to	5781	Citizen
-npc	13075	op1	Talk-to	6037	Citizen
-npc	13076	op1	Talk-to	5781	Citizen
-npc	13077	op1	Talk-to	5781	Citizen
-npc	13078	op1	Talk-to	5781	Citizen
-npc	13079	op1	Talk-to	5781	Citizen
-npc	13080	op1	Talk-to	5525	Citizen
-npc	13080	op1	Talk-to	5781	Citizen
-npc	13081	op1	Talk-to	5525	Citizen
-npc	13081	op1	Talk-to	6037	Citizen
-npc	13082	op1	Talk-to	5781	Citizen
-npc	13083	op1	Talk-to	6037	Child
-npc	13084	op1	Talk-to	5781	Child
-npc	13085	op1	Talk-to	5781	Child
-npc	13086	op1	Talk-to	5525	Child
-npc	13086	op1	Talk-to	5781	Child
 npc	13088	op1	Talk-to	5781	Kalko
 npc	13089	op1	Talk-to	5781	Worker
 npc	13097	op1	Talk-to	5781	Cuica
@@ -4212,32 +4156,8 @@ npc	13160	op1	Talk-to	5934	Thurid
 npc	13161	op1	Talk-to	5934	Reinn
 npc	13162	op1	Talk-to	5934	Inga
 npc	13163	op1	Talk-to	5934	Arnkel
-npc	13174	op1	Talk-to	6704	Child
-npc	13174	op1	Talk-to	6960	Child
-npc	13175	op1	Talk-to	6704	Child
-npc	13176	op1	Talk-to	6704	Child
-npc	13177	op1	Talk-to	6447	Child
-npc	13188	op1	Talk-to	6960	Child
-npc	13189	op1	Talk-to	6448	Child
-npc	13190	op1	Talk-to	6448	Child
-npc	13191	op1	Talk-to	6447	Child
-npc	13228	op1	Talk-to	5422	Farmer
-npc	13228	op1	Talk-to	6447	Farmer
-npc	13229	op1	Talk-to	5422	Farmer
-npc	13229	op1	Talk-to	6447	Farmer
 npc	1323	op1	Talk-to	12852	Tarquin
 npc	1323	op3	Store-axe	12852	Tarquin
-npc	13230	op1	Talk-to	5421	Farmer
-npc	13230	op1	Talk-to	6959	Farmer
-npc	13231	op1	Talk-to	5421	Farmer
-npc	13231	op1	Talk-to	6703	Farmer
-npc	13232	op1	Talk-to	5421	Farmer
-npc	13232	op1	Talk-to	6192	Farmer
-npc	13233	op1	Talk-to	6192	Farmer
-npc	13233	op1	Talk-to	6447	Farmer
-npc	13234	op1	Talk-to	6192	Farmer
-npc	13234	op1	Talk-to	6959	Farmer
-npc	13235	op1	Talk-to	6703	Farmer
 npc	13236	op1	Talk-to	6447	Master Farmer
 npc	13237	op1	Talk-to	6703	Master Farmer
 npc	13238	op1	Talk-to	6959	Master Farmer
@@ -4362,37 +4282,6 @@ npc	13677	op1	Talk-to	14746	Weave
 npc	13766	op1	Talk-to	6450	Forebearer Janus
 npc	13841	op1	Pet	5677	Smart-looking dog
 npc	13876	op1	Talk-to	5781	Seer
-npc	13883	op1	Talk-to	5422	Citizen
-npc	13884	op1	Talk-to	5421	Citizen
-npc	13884	op1	Talk-to	5678	Citizen
-npc	13885	op1	Talk-to	5421	Citizen
-npc	13885	op1	Talk-to	5422	Citizen
-npc	13886	op1	Talk-to	5421	Citizen
-npc	13886	op1	Talk-to	5677	Citizen
-npc	13887	op1	Talk-to	5422	Citizen
-npc	13887	op1	Talk-to	5678	Citizen
-npc	13888	op1	Talk-to	5422	Citizen
-npc	13888	op1	Talk-to	5678	Citizen
-npc	13889	op1	Talk-to	5421	Citizen
-npc	13889	op1	Talk-to	5677	Citizen
-npc	13890	op1	Talk-to	5422	Citizen
-npc	13890	op1	Talk-to	5677	Citizen
-npc	13891	op1	Talk-to	5421	Citizen
-npc	13891	op1	Talk-to	5678	Citizen
-npc	13892	op1	Talk-to	5421	Citizen
-npc	13892	op1	Talk-to	5422	Citizen
-npc	13893	op1	Talk-to	5421	Citizen
-npc	13894	op1	Talk-to	5678	Citizen
-npc	13895	op1	Talk-to	5422	Citizen
-npc	13896	op1	Talk-to	5421	Citizen
-npc	13897	op1	Talk-to	5422	Citizen
-npc	13898	op1	Talk-to	5678	Citizen
-npc	13899	op1	Talk-to	5421	Citizen
-npc	13900	op1	Talk-to	5422	Citizen
-npc	13901	op1	Talk-to	5678	Citizen
-npc	13902	op1	Talk-to	5422	Child
-npc	13902	op1	Talk-to	5678	Child
-npc	13903	op1	Talk-to	5678	Child
 npc	13904	op1	Talk-to	5421	Vineyard worker
 npc	13908	op1	Talk-to	5421	Vineyard foreman
 npc	13909	op1	Talk-to	5421	Well-dressed man
@@ -4410,21 +4299,6 @@ npc	13927	op1	Talk-to	5521	Kali
 npc	13928	op1	Talk-to	5420	Bartender
 npc	13929	op1	Talk-to	5420	Ichta
 npc	13930	op1	Talk-to	5420	Necto
-npc	13933	op1	Talk-to	5420	Guard
-npc	13934	op1	Talk-to	5420	Guard
-npc	13935	op1	Talk-to	5420	Guard
-npc	13936	op1	Talk-to	5420	Citizen
-npc	13937	op1	Talk-to	5420	Citizen
-npc	13938	op1	Talk-to	5420	Citizen
-npc	13939	op1	Talk-to	5420	Citizen
-npc	13940	op1	Talk-to	5420	Citizen
-npc	13941	op1	Talk-to	5420	Citizen
-npc	13942	op1	Talk-to	5420	Citizen
-npc	13943	op1	Talk-to	5420	Citizen
-npc	13944	op1	Talk-to	5420	Child
-npc	13945	op1	Talk-to	5420	Child
-npc	13946	op1	Talk-to	5420	Child
-npc	13947	op1	Talk-to	5420	Child
 npc	13948	op1	Talk-to	5677	Worker
 npc	13956	op1	Talk-to	5420	Overseer Khougo
 npc	13958	op1	Pet	5422	Techichi
@@ -4524,16 +4398,6 @@ npc	14576	op1	Talk-to	5428	Ranulph
 npc	14576	op3	Trade	5428	Ranulph
 npc	1458	op1	Talk-to	9526	Zooknock
 npc	1459	op1	Talk-to	9526	Carado
-npc	14646	op1	Talk-to	5428	Citizen
-npc	14646	op1	Talk-to	5684	Citizen
-npc	14647	op1	Talk-to	5428	Citizen
-npc	14647	op1	Talk-to	5684	Citizen
-npc	14648	op1	Talk-to	5428	Citizen
-npc	14649	op1	Talk-to	5684	Citizen
-npc	14650	op1	Talk-to	5428	Citizen
-npc	14651	op1	Talk-to	5428	Citizen
-npc	14652	op1	Talk-to	5684	Citizen
-npc	14653	op1	Talk-to	5684	Citizen
 npc	14656	op1	Talk-to	5428	Shopkeeper
 npc	14657	op1	Talk-to	5428	Lunami
 npc	14658	op1	Talk-to	5684	Sebamo
@@ -4560,20 +4424,6 @@ npc	14728	op3	Kastori	4912	Achilka
 npc	14728	op4	Gloomthorn Trail	4912	Achilka
 npc	14737	op1	Talk-to	4656	Bard
 npc	14740	op1	Talk-to	5168	Kiyahtla
-npc	14741	op1	Talk-to	5423	Citizen
-npc	14742	op1	Talk-to	5423	Citizen
-npc	14743	op1	Talk-to	5423	Citizen
-npc	14744	op1	Talk-to	5423	Citizen
-npc	14745	op1	Talk-to	5423	Citizen
-npc	14746	op1	Talk-to	5423	Citizen
-npc	14747	op1	Talk-to	5423	Citizen
-npc	14748	op1	Talk-to	5423	Citizen
-npc	14749	op1	Talk-to	5423	Child
-npc	14750	op1	Talk-to	5423	Child
-npc	14751	op1	Talk-to	5423	Farmer
-npc	14752	op1	Talk-to	5423	Farmer
-npc	14753	op1	Talk-to	5423	Farmer
-npc	14754	op1	Talk-to	5423	Farmer
 npc	14755	op1	Talk-to	5938	Master Farmer
 npc	14756	op1	Talk-to	6192	Master Farmer
 npc	14757	op1	Talk-to	5423	Master Farmer
@@ -4582,11 +4432,7 @@ npc	14759	op1	Talk-to	5934	Fisher
 npc	14759	op1	Talk-to	6960	Fisher
 npc	14760	op1	Talk-to	5423	Shopkeeper
 npc	14761	op1	Talk-to	5423	Ameyalli
-npc	14763	op1	Talk-to	4912	Citizen
 npc	1477	op1	Talk-to	9265	Eudav
-npc	14771	op1	Talk-to	4912	Child
-npc	14772	op1	Talk-to	4912	Child
-npc	14773	op1	Talk-to	4912	Farmer
 npc	14774	op1	Talk-to	4656	Xochitl
 npc	14776	op1	Talk-to	4656	Arcuani
 npc	14777	op1	Talk-to	4912	Shopkeeper
@@ -4882,8 +4728,6 @@ npc	2312	op1	Talk-to	10835	Gundik
 npc	2313	op1	Talk-to	10834	Zenkog
 npc	2314	op1	Talk-to	10835	Lurgon
 npc	2315	op1	Talk-to	10835	Ur-tag
-npc	2316	op1	Talk-to	10834	Guard
-npc	2316	op1	Talk-to	10835	Guard
 npc	2319	op1	Talk-to	10835	Young 'un
 npc	2320	op1	Talk-to	10835	Tyke
 npc	2321	op1	Talk-to	10835	Nipper
@@ -5054,7 +4898,6 @@ npc	3102	op1	Talk-to	12084	Garden supplier
 npc	311	op1	Talk-to	12850	null
 npc	311	op3	Armour	12850	null
 npc	311	op4	Setup	12850	null
-npc	3110	op1	Talk-to	11569	Man
 npc	3143	op1	Tackle	9526	Gnome baller
 npc	3155	op1	Pass-to	9526	Gnome winger
 npc	3158	op1	Talk-to	9526	Cheerleader
@@ -5101,7 +4944,6 @@ npc	3284	op3	Pickpocket	11826	Hengel
 npc	3285	op1	Talk-to	11826	Anja
 npc	3285	op3	Pickpocket	11826	Anja
 npc	3298	op1	Talk-to	10291	Man
-npc	3299	op1	Talk-to	10291	Woman
 npc	3306	op1	Talk-to	11826	Henja
 npc	3331	op1	Talk-to	13106	Mubariz
 npc	3331	op3	Trade	13106	Mubariz
@@ -5537,25 +5379,6 @@ npc	6092	op4	Glider-to Ta Quir Priw	11822	Captain Klemfoodle
 npc	6093	op1	Talk-to	12850	Nigel
 npc	6093	op3	Teleport	12850	Nigel
 npc	6093	op4	Trade	12850	Nigel
-npc	6094	op1	Talk-to	10033	Gnome
-npc	6094	op1	Talk-to	10034	Gnome
-npc	6094	op1	Talk-to	9524	Gnome
-npc	6094	op1	Talk-to	9525	Gnome
-npc	6094	op1	Talk-to	9526	Gnome
-npc	6094	op1	Talk-to	9782	Gnome
-npc	6095	op1	Talk-to	10033	Gnome
-npc	6095	op1	Talk-to	10034	Gnome
-npc	6095	op1	Talk-to	9524	Gnome
-npc	6095	op1	Talk-to	9525	Gnome
-npc	6095	op1	Talk-to	9526	Gnome
-npc	6095	op1	Talk-to	9781	Gnome
-npc	6095	op1	Talk-to	9782	Gnome
-npc	6096	op1	Talk-to	10033	Gnome
-npc	6096	op1	Talk-to	10034	Gnome
-npc	6096	op1	Talk-to	9525	Gnome
-npc	6096	op1	Talk-to	9526	Gnome
-npc	6096	op1	Talk-to	9781	Gnome
-npc	6096	op1	Talk-to	9782	Gnome
 npc	6100	op1	Talk-to	10034	Lieutenant Schepbur
 npc	6101	op1	Talk-to	9527	Trainer Nacklepen
 npc	6130	op1	Talk-to	11311	Scout
@@ -5878,10 +5701,6 @@ npc	7913	op1	Talk-to	7070	Shop keeper
 npc	7914	op1	Talk-to	7070	Thief
 npc	7915	op1	Talk-to	7070	Thief
 npc	7916	op1	Talk-to	7070	Thief
-npc	7919	op1	Talk-to	7070	Man
-npc	7920	op1	Talk-to	7070	Man
-npc	7921	op1	Talk-to	7070	Woman
-npc	7922	op1	Talk-to	7070	Woman
 npc	7950	op1	Talk-to	9772	Alec Kincade
 npc	7952	op1	Talk-to	9772	Erdan
 npc	7954	op1	Talk-to	9772	Mysterious Adventurer
