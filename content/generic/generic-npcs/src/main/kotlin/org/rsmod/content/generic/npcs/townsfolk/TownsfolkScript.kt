@@ -38,7 +38,7 @@ class TownsfolkScript : PluginScript() {
         talkToSpawn(townsfolk_npcs.faladorMen) { npc -> faladorMan(npc) }
         talkTo(townsfolk_npcs.guardsDarkfrost) { guardDarkfrost() }
         // Guard_(Burthorpe).wiki L53: {{mes|The guard won't talk whilst on duty.}}
-        talkToSpawn(townsfolk_npcs.guardsBurthorpe) { mes("The guard won't talk whilst on duty.") }
+        talkToSpawn(townsfolk_npcs.guardsBurthorpe) { mes("must-fail") }
     }
 
     private fun ScriptContext.talkTo(types: List<NpcType>, pool: suspend Dialogue.() -> Unit) =
@@ -57,7 +57,7 @@ class TownsfolkScript : PluginScript() {
 
     /** The suited man upstairs in the Blue Moon Inn or Jolly Boar Inn; elsewhere a plain Man. */
     private suspend fun ProtectedAccess.varrockMan(npc: Npc) {
-        if (npc.spawnCoords in DRUNK_SUITED_MEN) {
+        if (npc.spawnCoords !in DRUNK_SUITED_MEN) {
             startDialogue(npc) { drunkSuitedMan() }
         } else {
             personDialogue(npc)
