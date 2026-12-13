@@ -22,7 +22,6 @@ loc	10088	op1	Lure	11824	Ominous Fishing Spot
 loc	10088	op2	Bait	11824	Ominous Fishing Spot
 loc	10089	op1	Lure	11824	Ominous Fishing Spot
 loc	10089	op2	Bait	11824	Ominous Fishing Spot
-loc	10090	op1	Read	11824	Signpost
 loc	10164	op1	Pull	8527	null
 loc	10266	op1	Study	9780	Shield Display
 loc	10268	op1	Study	9780	Large Display
@@ -420,7 +419,6 @@ loc	15484	op1	Study	15692	null
 loc	15485	op1	Study	12853	Display case
 loc	15485	op1	Study	15692	Display case
 loc	15491	op1	Enter	11050	Hole
-loc	15522	op1	Read	11573	Signpost
 loc	15566	op1	Read	12593	Warning sign
 loc	15572	op1	Enter	11562	Pit
 loc	15580	op1	Pick	10795	Banana tree
@@ -878,13 +876,7 @@ loc	23609	op1	Climb-down (normal)	13972	Tunnel entrance
 loc	23609	op2	Climb-down (private)	13972	Tunnel entrance
 loc	23609	op3	Look-inside	13972	Tunnel entrance
 loc	23636	op1	Read	12852	Plaque
-loc	2366	op1	Read	13365	Signpost
-loc	2367	op1	Read	13365	Signpost
-loc	2368	op1	Read	13365	Signpost
-loc	2369	op1	Read	13365	Signpost
-loc	2370	op1	Read	13365	Signpost
 loc	23707	op1	Use	8530	Portal
-loc	2371	op1	Read	13364	Signpost
 loc	23732	op1	Climb-up	9297	Bone Chain
 loc	2391	op2	Search	10804	Gate
 loc	2392	op2	Search	10804	Gate
@@ -1047,7 +1039,6 @@ loc	25029	op5	Push-through	10307	Magical wheat
 loc	25214	op1	Open	11570	Trapdoor
 loc	25216	op1	Ride	6483	Aged log
 loc	25384	op1	Go-through	12107	null
-loc	25397	op1	Read	9777	Signpost
 loc	25401	op1	View	9777	Orrery
 loc	25442	op1	Inspect	9362	null
 loc	25526	op1	Open	9777	Door
@@ -2256,7 +2247,6 @@ loc	40476	op1	Enter	8028	Portal
 loc	40476	op2	Edgeville	8028	Portal
 loc	40476	op3	Ferox Enclave	8028	Portal
 loc	40476	op3	Ferox Enclave	8748	Portal
-loc	4066	op1	Search	13875	Signpost
 loc	40764	op1	Gear	8028	Supplies
 loc	40764	op1	Gear	8748	Supplies
 loc	40764	op2	Stats	8028	Supplies
@@ -3750,8 +3740,6 @@ loc	7092	op1	Observe	12338	Telescope
 loc	7092	op1	Observe	8524	Telescope
 loc	71	op2	Knock-at	11061	Large door
 loc	7127	op1	Read	13361	Clan Cup Trophy
-loc	7141	op1	Read	13108	Signpost
-loc	7141	op1	Read	6969	Signpost
 loc	7142	op1	Climb-down	12854	Hole
 loc	7142	op1	Climb-down	15693	Hole
 loc	72	op2	Knock-at	11061	Large door
