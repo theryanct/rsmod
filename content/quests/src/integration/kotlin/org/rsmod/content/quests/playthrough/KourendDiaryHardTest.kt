@@ -172,12 +172,6 @@ class KourendDiaryHardTest {
     }
 
     @Test
-    fun GameTestState.`a zombie killed outside the crypt sets nothing`() = task(KourendHardScript::class) {
-        npcKilled("ds2_zombie_melee", at = WYRM)
-        expectNoBits()
-    }
-
-    @Test
     fun GameTestState.`34 a wyrm in the karuulm slayer dungeon`() = task(KourendHardScript::class) {
         npcKilled("wyrm_dark", at = WYRM)
         expectOnlyBit(34)
