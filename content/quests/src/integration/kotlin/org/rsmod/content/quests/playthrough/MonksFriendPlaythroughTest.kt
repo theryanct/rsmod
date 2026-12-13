@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.locs.ladders.DungeonLadderScript
+import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.quests.monksfriend.MonksFriend
 import org.rsmod.content.quests.monksfriend.MonksFriend.Companion.MONKS_FRIEND
 import org.rsmod.map.CoordGrid
@@ -11,13 +13,18 @@ import org.rsmod.map.CoordGrid
 /**
  * Monk's Friend, one step per Quick guide step: down the stone circle's ladder (placed by the
  * quest script; the cache map has none there) to the blanket's ground spawn and back up.
+ *
+ * The ladders' scripts are loaded here as the live server has them: the climb down is a recorded
+ * transport (TransportFallback) and the climb back up is ladder_from_cellar's dungeonladder_up
+ * handler (DungeonLadderScript). Without them the climbs only worked when an earlier test in the
+ * same JVM had left its own fallback registered.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class MonksFriendPlaythroughTest {
     @Test
     fun GameTestState.`monks friend playthrough`() =
         runPlaythrough(
-            playthrough(MONKS_FRIEND, MonksFriend::class) {
+            playthrough(MONKS_FRIEND, MonksFriend::class, DungeonLadderScript::class, TransportFallback::class) {
                 val omad = coords("0_40_50_44_9")
                 val cedric = coords("0_40_50_54_59")
                 // Quick guide 1: Brother Omad, Ardougne monastery.

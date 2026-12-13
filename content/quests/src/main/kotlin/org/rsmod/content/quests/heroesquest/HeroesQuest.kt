@@ -286,11 +286,11 @@ constructor(
                     SimpleQuestHooks(
                         boxes =
                             mapOf(
-                                "You hand Straven the candlestick." to {
-                                    invDel(inv, HqObjs.candlestick)
-                                    false
-                                },
+                                // The candlestick goes with the armband (one box), so a chat closed
+                                // between the two lines doesn't lose it.
+                                "You hand Straven the candlestick." to { false },
                                 "Straven hands you a Master Thief armband." to {
+                                    invDel(inv, HqObjs.candlestick)
                                     invAddOrDrop(objRepo, HqObjs.armband)
                                     setFlag(ARMBAND)
                                     false

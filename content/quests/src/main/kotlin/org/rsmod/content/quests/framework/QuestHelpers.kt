@@ -283,9 +283,10 @@ public class SimpleQuestHooks(
  * Runs [dialogue] then [commit], and also runs [commit] when the player closes the dialogue
  * part-way (the script is cancelled at a page): what the dialogue already handed over (a box that
  * took or gave an item) is saved as it would be in OSRS, where the item and the state change go
- * together. [commit] must not suspend, and must only write what flags set by hooks that actually
- * ran (or the player's items) say happened, never an unconditional state change (closing on the
- * first page would then skip the conversation).
+ * together. [commit] must not suspend. It should write only what the hooks that actually ran (or
+ * the player's items) say happened. An unconditional state change is acceptable only when the chat
+ * is exposition: closing on the first page then skips lines the player can hear again, never a
+ * required item exchange or a choice.
  */
 public suspend fun ProtectedAccess.commitOnClose(
     commit: ProtectedAccess.() -> Unit,

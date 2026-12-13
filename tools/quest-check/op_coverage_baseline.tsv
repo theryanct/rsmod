@@ -22,7 +22,6 @@ loc	10088	op1	Lure	11824	Ominous Fishing Spot
 loc	10088	op2	Bait	11824	Ominous Fishing Spot
 loc	10089	op1	Lure	11824	Ominous Fishing Spot
 loc	10089	op2	Bait	11824	Ominous Fishing Spot
-loc	10090	op1	Read	11824	Signpost
 loc	10164	op1	Pull	8527	null
 loc	10266	op1	Study	9780	Shield Display
 loc	10268	op1	Study	9780	Large Display
@@ -74,10 +73,6 @@ loc	10836	op1	Remove-coal	10294	Coal Truck
 loc	10836	op1	Remove-coal	10806	Coal Truck
 loc	10836	op2	Investigate	10294	Coal Truck
 loc	10836	op2	Investigate	10806	Coal Truck
-loc	11045	op1	Climb-down	12589	Secret entrance
-loc	11046	op1	Climb-down	12589	Secret entrance
-loc	11047	op1	Climb-down	12589	Secret entrance
-loc	11048	op1	Climb-down	12589	Secret entrance
 loc	11097	op1	Take-axe	12589	Rock
 loc	11224	op1	Fill	7243	null
 loc	11225	op1	Fill	7243	null
@@ -287,7 +282,6 @@ loc	13932	op1	Use	12113	Exit
 loc	13932	op1	Use	12369	Exit
 loc	13967	op1	Enter	13109	Rift
 loc	13967	op1	Enter	15948	Rift
-loc	13968	op1	Enter	13109	Rift
 loc	13968	op1	Enter	15948	Rift
 loc	13969	op1	Enter	13109	Rift
 loc	13969	op1	Enter	15948	Rift
@@ -308,7 +302,6 @@ loc	14001	op1	Read	13109	null
 loc	14001	op1	Read	15948	null
 loc	14010	op1	Read	13366	Wish-list
 loc	1408	op1	Pick	11057	Pineapple Plant
-loc	14106	op1	Jump-down	11673	Rocks
 loc	14170	op1	Use-Logs	10810	null
 loc	14203	op1	Climb-through (normal)	13210	Broken bars
 loc	14203	op2	Climb-through (private)	13210	Broken bars
@@ -329,6 +322,9 @@ loc	14828	op3	Set Destination	12347	Obelisk
 loc	14829	op1	Activate	12600	Obelisk
 loc	14829	op2	Teleport to Destination	12600	Obelisk
 loc	14829	op3	Set Destination	12600	Obelisk
+loc	14830	op1	Activate	12857	Obelisk
+loc	14830	op2	Teleport to Destination	12857	Obelisk
+loc	14830	op3	Set Destination	12857	Obelisk
 loc	14831	op1	Activate	13117	Obelisk
 loc	14831	op2	Teleport to Destination	13117	Obelisk
 loc	14831	op3	Set Destination	13117	Obelisk
@@ -350,16 +346,12 @@ loc	15067	op1	Rake	10300	Weedy patch
 loc	151	op2	Inspect	12440	Lever F
 loc	15127	op1	Take-pickaxe	10144	Rocks
 loc	15127	op1	Take-pickaxe	11414	Rocks
-loc	15193	op1	Climb-up	10400	Exit
-loc	15203	op1	Climb-down	10300	Hole
 loc	15206	op1	Search	10144	Fire remains
 loc	15207	op1	Search	10144	Fire remains
 loc	15208	op1	Search	10144	Fire remains
 loc	15209	op1	Search	10144	Fire remains
 loc	15210	op1	Search	10400	Fire remains
 loc	15213	op1	Look-at	10144	Rocks
-loc	15239	op1	Use-Lift	10144	Platform
-loc	15242	op1	Use-Lift	10144	Lift Platform
 loc	15243	op1	Take-Beam	10144	Crate
 loc	15244	op1	Take-Pulley-Beam	10144	Crate
 loc	15245	op1	Take-Rope	10144	Crate
@@ -399,7 +391,6 @@ loc	15391	op5	Build	7534	Stair Space
 loc	15391	op5	Build	7790	Stair Space
 loc	15391	op5	Build	8046	Stair Space
 loc	15391	op5	Build	8302	Stair Space
-loc	154	op1	Jump-up	11673	Rocks
 loc	15410	op1	Mine	9377	Rune essence
 loc	15419	op1	Swing Across	10794	Monkeybars
 loc	15428	op5	Build	7534	Floor space
@@ -420,7 +411,6 @@ loc	15484	op1	Study	15692	null
 loc	15485	op1	Study	12853	Display case
 loc	15485	op1	Study	15692	Display case
 loc	15491	op1	Enter	11050	Hole
-loc	15522	op1	Read	11573	Signpost
 loc	15566	op1	Read	12593	Warning sign
 loc	15572	op1	Enter	11562	Pit
 loc	15580	op1	Pick	10795	Banana tree
@@ -449,12 +439,6 @@ loc	16214	op1	Search	9541	Fairy workbench
 loc	16264	op1	Chop-down	13881	Tree
 loc	16265	op1	Chop-down	12102	Tree
 loc	16465	op2	Listen	13972	Crevice
-loc	16521	op1	Climb	11321	Rocks
-loc	16522	op1	Climb	11321	Rocks
-loc	16523	op1	Climb	11577	Rocks
-loc	16524	op1	Climb	11577	Rocks
-loc	16525	op1	Jump-up	14746	Weathered wall
-loc	16526	op1	Jump-down	14746	Weathered wall
 loc	16655	op2	Status	14647	Bone grinder
 loc	16708	op1	Admire	8252	Tall mirror
 loc	16708	op1	Admire	8253	Tall mirror
@@ -471,11 +455,6 @@ loc	16885	op1	Take-from	8509	Barrel
 loc	16885	op1	Take-from	8763	Barrel
 loc	16998	op1	Climb	13622	Rocks
 loc	16999	op1	Climb	13622	Rocks
-loc	17042	op1	Grapple	11317	Rocks
-loc	17048	op1	Jump	10032	Wall
-loc	17048	op1	Jump	11593	Wall
-loc	17051	op1	Jump	12084	Wall
-loc	17052	op1	Jump	12084	Wall
 loc	17235	op1	Take-bowl	9625	Table
 loc	17238	op1	Search	9625	Aspidistra plant
 loc	17269	op1	Walk-across	9625	Crystal bridge
@@ -493,7 +472,6 @@ loc	18039	op1	Look-at	14386	Fireplace
 loc	18056	op1	Search	14386	Rocky surface
 loc	18065	op1	Search	14386	Pots
 loc	18065	op1	Search	5691	Pots
-loc	18083	op1	Climb-into	14386	Trapdoor tunnel
 loc	18083	op1	Open	14386	Trapdoor table
 loc	18084	op1	Open	14386	Trapdoor table
 loc	18115	op1	Search	14386	Wall
@@ -501,21 +479,12 @@ loc	18116	op1	Search	14386	Broken ladder
 loc	18120	op1	Open	14386	Lumpy rug
 loc	18120	op2	Close	14386	Trapdoor
 loc	18121	op1	Search	13366	Bush
-loc	18122	op1	Climb-down	14385	Floor
 loc	18122	op1	Search	14385	Floor
-loc	18124	op1	Climb-up	14385	Floor
-loc	18125	op1	Walk-through	14387	Slashed tapestry
 loc	18126	op1	Inspect	14386	Portrait
 loc	18127	op1	Inspect	14387	Vampyre statue
 loc	18128	op1	Push	14386	Wall
-loc	18129	op1	Walk-across	14386	Floor
-loc	18130	op1	Walk-across	14386	Floor
 loc	18131	op1	Push	14386	Wall
-loc	18132	op1	Walk-across	14386	Floor
-loc	18133	op1	Walk-across	14386	Floor
 loc	18134	op1	Push	14386	Wall
-loc	18135	op1	Walk-across	14386	Floor
-loc	18136	op1	Walk-across	14386	Floor
 loc	18146	op1	Press	14386	Decorated wall
 loc	18146	op1	Search	14386	Decorated wall
 loc	1815	op3	Swap-options	12605	Lever
@@ -687,56 +656,6 @@ loc	20283	op1	Climb-up	9538	null
 loc	20341	op1	Open	13099	Gate
 loc	20348	op1	Search	13099	Spice stall
 loc	2038	op1	Hit	10036	Dummy
-loc	20407	op1	Mine	10822	Tin ore vein
-loc	20407	op1	Mine	11079	Tin ore vein
-loc	20408	op1	Mine	10822	Copper ore vein
-loc	20408	op1	Mine	11079	Copper ore vein
-loc	20410	op1	Mine	10821	Coal ore vein
-loc	20410	op1	Mine	11077	Coal ore vein
-loc	20410	op1	Mine	11079	Coal ore vein
-loc	20411	op1	Mine	10821	Coal ore vein
-loc	20411	op1	Mine	11077	Coal ore vein
-loc	20411	op1	Mine	11079	Coal ore vein
-loc	20412	op1	Mine	10821	Coal ore vein
-loc	20412	op1	Mine	11077	Coal ore vein
-loc	20412	op1	Mine	11079	Coal ore vein
-loc	20413	op1	Mine	10821	Coal ore vein
-loc	20413	op1	Mine	11077	Coal ore vein
-loc	20413	op1	Mine	11079	Coal ore vein
-loc	20414	op1	Mine	11077	Adamant ore vein
-loc	20414	op1	Mine	11079	Adamant ore vein
-loc	20415	op1	Mine	11077	Adamant ore vein
-loc	20415	op1	Mine	11079	Adamant ore vein
-loc	20416	op1	Mine	11079	Adamant ore vein
-loc	20417	op1	Mine	11077	Adamant ore vein
-loc	20418	op1	Mine	11077	Mithril ore vein
-loc	20418	op1	Mine	11079	Mithril ore vein
-loc	20419	op1	Mine	11077	Mithril ore vein
-loc	20419	op1	Mine	11079	Mithril ore vein
-loc	20420	op1	Mine	11077	Mithril ore vein
-loc	20420	op1	Mine	11079	Mithril ore vein
-loc	20421	op1	Mine	11077	Mithril ore vein
-loc	20422	op1	Mine	10821	Iron ore vein
-loc	20423	op1	Mine	10821	Iron ore vein
-loc	20425	op1	Mine	10821	Iron ore vein
-loc	20443	op1	Mine	10822	Tin ore vein
-loc	20443	op1	Mine	11079	Tin ore vein
-loc	20443	op1	Mine	13718	Tin ore vein
-loc	20444	op1	Mine	10822	Tin ore vein
-loc	20444	op1	Mine	11079	Tin ore vein
-loc	20444	op1	Mine	13718	Tin ore vein
-loc	20445	op1	Mine	10822	Tin ore vein
-loc	20445	op1	Mine	11079	Tin ore vein
-loc	20445	op1	Mine	13718	Tin ore vein
-loc	20446	op1	Mine	10822	Copper ore vein
-loc	20446	op1	Mine	11079	Copper ore vein
-loc	20446	op1	Mine	13718	Copper ore vein
-loc	20447	op1	Mine	10822	Copper ore vein
-loc	20447	op1	Mine	11079	Copper ore vein
-loc	20447	op1	Mine	13718	Copper ore vein
-loc	20448	op1	Mine	13718	Copper ore vein
-loc	20449	op1	Mine	13718	Clay ore vein
-loc	20450	op1	Mine	13718	Clay ore vein
 loc	20782	op1	Climb-up	7505	Spikey chain
 loc	20783	op1	Climb-down	7505	Spikey chain
 loc	20786	op1	Use	7505	Portal
@@ -747,8 +666,6 @@ loc	20873	op1	Unlock	12853	Cage
 loc	20873	op1	Unlock	15692	Cage
 loc	20873	op1	Unlock	6968	Cage
 loc	20877	op1	Pay	10801	Dungeon entrance
-loc	20882	op1	Walk-across	10644	Log balance
-loc	20884	op1	Walk-across	10644	Log balance
 loc	20885	op1	Buy	10288	Crate
 loc	20885	op1	Buy	10550	Crate
 loc	20885	op1	Buy	12853	Crate
@@ -766,9 +683,6 @@ loc	21176	op3	Weiss	10810	Boat
 loc	21394	op1	Ring-bell	9531	Bell
 loc	2146	op1	Search	12437	null
 loc	21511	op1	Climb-up	9275	null
-loc	2156	op1	Enter	10288	Wizards' Tower Portal
-loc	2157	op1	Enter	10288	Dark Wizards' Tower Portal
-loc	2158	op1	Enter	10288	Sorcerer's Tower Portal
 loc	21800	op1	Enter	10393	Crack
 loc	21950	op1	Cure	15148	Diseased potatoes
 loc	22102	op1	Peer-through	15148	Peephole
@@ -776,7 +690,6 @@ loc	2211	op1	Read	9778	Grave of Scorpius
 loc	22119	op1	Open	15148	null
 loc	2216	op1	Look-at	11310	Broken cart
 loc	22298	op1	Open	15148	Locker
-loc	22355	op1	Climb-down	15148	Statue
 loc	22355	op1	Pull	15148	Statue
 loc	22365	op1	Descend	15248	Stairs
 loc	22366	op1	Descend	15248	Stairs
@@ -793,70 +706,6 @@ loc	22493	op1	Empty	15148	Flour bin
 loc	22667	op1	Climb-down	10833	Rocks
 loc	22730	op1	Grab	10834	Wire
 loc	22945	op1	Open	10835	Bone door
-loc	22978	op1	Fix	10834	Broken lamp
-loc	22979	op1	Fix	10834	Broken lamp
-loc	22980	op1	Fix	10834	Broken lamp
-loc	22981	op1	Fix	10834	Broken lamp
-loc	22982	op1	Fix	10834	Broken lamp
-loc	22983	op1	Fix	10834	Broken lamp
-loc	22984	op1	Fix	10834	Broken lamp
-loc	22985	op1	Fix	10834	Broken lamp
-loc	22986	op1	Fix	10834	Broken lamp
-loc	22987	op1	Fix	10834	Broken lamp
-loc	22988	op1	Fix	10834	Broken lamp
-loc	22989	op1	Fix	10834	Broken lamp
-loc	22990	op1	Fix	10834	Broken lamp
-loc	22991	op1	Fix	10834	Broken lamp
-loc	22992	op1	Fix	10834	Broken lamp
-loc	22993	op1	Fix	10834	Broken lamp
-loc	22994	op1	Fix	10834	Broken lamp
-loc	22995	op1	Fix	10834	Broken lamp
-loc	22996	op1	Fix	10834	Broken lamp
-loc	22997	op1	Fix	10834	Broken lamp
-loc	22998	op1	Fix	10834	Broken lamp
-loc	22999	op1	Fix	10834	Broken lamp
-loc	23000	op1	Fix	10834	Broken lamp
-loc	23001	op1	Fix	10834	Broken lamp
-loc	23002	op1	Fix	10834	Broken lamp
-loc	23003	op1	Fix	10834	Broken lamp
-loc	23004	op1	Fix	10834	Broken lamp
-loc	23005	op1	Fix	10834	Broken lamp
-loc	23006	op1	Fix	10834	Broken lamp
-loc	23007	op1	Fix	10834	Broken lamp
-loc	23008	op1	Fix	10834	Broken lamp
-loc	23009	op1	Fix	10834	Broken lamp
-loc	23010	op1	Fix	10835	Broken lamp
-loc	23011	op1	Fix	10835	Broken lamp
-loc	23012	op1	Fix	10835	Broken lamp
-loc	23013	op1	Fix	10835	Broken lamp
-loc	23014	op1	Fix	10835	Broken lamp
-loc	23015	op1	Fix	10835	Broken lamp
-loc	23016	op1	Fix	10835	Broken lamp
-loc	23017	op1	Fix	10835	Broken lamp
-loc	23018	op1	Fix	10835	Broken lamp
-loc	23019	op1	Fix	10835	Broken lamp
-loc	23020	op1	Fix	10835	Broken lamp
-loc	23021	op1	Fix	10835	Broken lamp
-loc	23022	op1	Fix	10835	Broken lamp
-loc	23023	op1	Fix	10835	Broken lamp
-loc	23024	op1	Fix	10835	Broken lamp
-loc	23025	op1	Fix	10835	Broken lamp
-loc	23026	op1	Fix	10835	Broken lamp
-loc	23027	op1	Fix	10835	Broken lamp
-loc	23028	op1	Fix	10835	Broken lamp
-loc	23029	op1	Fix	10835	Broken lamp
-loc	23030	op1	Fix	10835	Broken lamp
-loc	23031	op1	Fix	10835	Broken lamp
-loc	23032	op1	Fix	10835	Broken lamp
-loc	23033	op1	Fix	10835	Broken lamp
-loc	23034	op1	Fix	10835	Broken lamp
-loc	23035	op1	Fix	10835	Broken lamp
-loc	23036	op1	Fix	10835	Broken lamp
-loc	23037	op1	Fix	10835	Broken lamp
-loc	23038	op1	Fix	10835	Broken lamp
-loc	23039	op1	Fix	10835	Broken lamp
-loc	23040	op1	Fix	10835	Broken lamp
-loc	23041	op1	Fix	10835	Broken lamp
 loc	23042	op1	Take	10834	Tools
 loc	23043	op1	Take	10834	Tools
 loc	23045	op1	Take	10834	Tools
@@ -871,20 +720,11 @@ loc	23533	op1	Hide-behind	9812	Crate
 loc	23548	op1	Walk-across	10388	Balancing ledge
 loc	23558	op1	Walk-on	9781	Balancing rope
 loc	23561	op1	Climb-down	9781	Tree branch
-loc	23563	op1	Climb-up	10389	Pile of rubble
-loc	23564	op1	Climb-down	10388	Pile of rubble
 loc	23567	op1	Swing across	10388	Monkeybars
-loc	23609	op1	Climb-down (normal)	13972	Tunnel entrance
 loc	23609	op2	Climb-down (private)	13972	Tunnel entrance
 loc	23609	op3	Look-inside	13972	Tunnel entrance
 loc	23636	op1	Read	12852	Plaque
-loc	2366	op1	Read	13365	Signpost
-loc	2367	op1	Read	13365	Signpost
-loc	2368	op1	Read	13365	Signpost
-loc	2369	op1	Read	13365	Signpost
-loc	2370	op1	Read	13365	Signpost
 loc	23707	op1	Use	8530	Portal
-loc	2371	op1	Read	13364	Signpost
 loc	23732	op1	Climb-up	9297	Bone Chain
 loc	2391	op2	Search	10804	Gate
 loc	2392	op2	Search	10804	Gate
@@ -1047,7 +887,6 @@ loc	25029	op5	Push-through	10307	Magical wheat
 loc	25214	op1	Open	11570	Trapdoor
 loc	25216	op1	Ride	6483	Aged log
 loc	25384	op1	Go-through	12107	null
-loc	25397	op1	Read	9777	Signpost
 loc	25401	op1	View	9777	Orrery
 loc	25442	op1	Inspect	9362	null
 loc	25526	op1	Open	9777	Door
@@ -1096,11 +935,6 @@ loc	26280	op3	Store	10288	Absorption potion
 loc	26292	op1	Unlock	10288	Dominic's coffer
 loc	26292	op1	Use	10288	Dominic's coffer
 loc	2638	op1	Look	10804	Totem Pole
-loc	26400	op1	Climb	11578	Rocky handholds
-loc	26401	op1	Climb	11578	Rocky handholds
-loc	26402	op1	Climb	11578	Rocky handholds
-loc	26404	op1	Climb	11834	Rocky handholds
-loc	26406	op1	Climb	11834	Rocky handholds
 loc	26457	op1	Take	8494	<col=ff9040>Bird snare
 loc	26502	op1	Open (normal)	11346	Big door
 loc	26502	op2	Open (private)	11346	Big door
@@ -1417,7 +1251,6 @@ loc	28792	op2	Unlock	10639	Chest
 loc	28796	op2	Unlock	10126	Chest
 loc	28796	op2	Unlock	10638	Chest
 loc	28800	op1	Climb-down	8022	Tree
-loc	28800	op1	Climb-down	9782	Tree
 loc	28800	op2	Investigate	8022	Tree
 loc	28800	op2	Investigate	9782	Tree
 loc	28807	op1	Pass-through	8023	Opening
@@ -1443,160 +1276,6 @@ loc	28918	op1	Enter	7323	Strange passage
 loc	28919	op1	Enter	5689	Hole
 loc	28920	op1	Enter	6716	Hole
 loc	28921	op1	Enter	6203	Hole
-loc	28987	op1	Build	13878	null
-loc	28987	op2	Search	13878	null
-loc	28988	op1	Build	13879	null
-loc	28988	op2	Search	13879	null
-loc	28989	op1	Build	12341	null
-loc	28989	op2	Search	12341	null
-loc	28990	op1	Build	11056	null
-loc	28990	op2	Search	11056	null
-loc	28991	op1	Build	9776	null
-loc	28991	op2	Search	9776	null
-loc	28992	op1	Build	10039	null
-loc	28992	op2	Search	10039	null
-loc	28993	op1	Build	9781	null
-loc	28993	op2	Search	9781	null
-loc	28994	op1	Build	10288	null
-loc	28994	op2	Search	10288	null
-loc	28995	op1	Build	9777	null
-loc	28995	op2	Search	9777	null
-loc	28996	op1	Build	10036	null
-loc	28996	op2	Search	10036	null
-loc	28997	op1	Build	13365	null
-loc	28997	op2	Search	13365	null
-loc	28998	op1	Build	11317	null
-loc	28998	op2	Search	11317	null
-loc	28999	op1	Build	13104	null
-loc	28999	op2	Search	13104	null
-loc	29000	op1	Build	12693	null
-loc	29000	op1	Build	12949	null
-loc	29000	op2	Search	12693	null
-loc	29000	op2	Search	12949	null
-loc	29001	op1	Build	11061	null
-loc	29001	op2	Search	11061	null
-loc	29002	op1	Build	10806	null
-loc	29002	op2	Search	10806	null
-loc	29003	op1	Build	11317	null
-loc	29003	op2	Search	11317	null
-loc	29004	op1	Build	9808	null
-loc	29004	op2	Search	9808	null
-loc	29005	op1	Build	12342	null
-loc	29005	op2	Search	12342	null
-loc	29006	op1	Build	6200	null
-loc	29006	op2	Search	6200	null
-loc	29007	op1	Build	6459	null
-loc	29007	op2	Search	6459	null
-loc	29008	op1	Build	12338	null
-loc	29008	op2	Search	12338	null
-loc	29010	op1	Build	10293	null
-loc	29010	op2	Search	10293	null
-loc	29011	op1	Build	10040	null
-loc	29011	op2	Search	10040	null
-loc	29012	op1	Build	13099	null
-loc	29012	op2	Search	13099	null
-loc	29013	op1	Build	12089	null
-loc	29013	op2	Search	12089	null
-loc	29014	op1	Build	11569	null
-loc	29014	op2	Search	11569	null
-loc	29015	op1	Build	11065	null
-loc	29015	op2	Search	11065	null
-loc	29016	op1	Build	11318	null
-loc	29016	op2	Search	11318	null
-loc	29017	op1	Build	11310	null
-loc	29017	op2	Search	11310	null
-loc	29018	op1	Build	13364	null
-loc	29018	op2	Search	13364	null
-loc	29019	op1	Build	11821	null
-loc	29019	op2	Search	11821	null
-loc	29021	op1	Build	9775	null
-loc	29021	op2	Search	9775	null
-loc	29022	op1	Build	13356	null
-loc	29022	op2	Search	13356	null
-loc	29023	op1	Build	6456	null
-loc	29023	op2	Search	6456	null
-loc	29024	op1	Build	10035	null
-loc	29024	op2	Search	10035	null
-loc	29025	op1	Build	9532	null
-loc	29025	op2	Search	9532	null
-loc	29026	op1	Build	12092	null
-loc	29026	op2	Search	12092	null
-loc	29027	op1	Build	10575	null
-loc	29027	op2	Search	10575	null
-loc	29028	op1	Build	11319	null
-loc	29028	op2	Search	11319	null
-loc	29029	op1	Build	12086	null
-loc	29029	op2	Search	12086	null
-loc	29030	op1	Build	11059	null
-loc	29030	op2	Search	11059	null
-loc	29031	op1	Build	13623	null
-loc	29031	op2	Search	13623	null
-loc	29032	op1	Build	11577	null
-loc	29032	op2	Search	11577	null
-loc	29033	op1	Build	11674	null
-loc	29033	op2	Search	11674	null
-loc	29034	op1	Build	6483	null
-loc	29034	op1	Build	6995	null
-loc	29034	op2	Search	6483	null
-loc	29034	op2	Search	6995	null
-loc	29035	op1	Build	11067	null
-loc	29035	op2	Search	11067	null
-loc	29036	op1	Build	5944	null
-loc	29036	op2	Search	5944	null
-loc	29037	op1	Build	10804	null
-loc	29037	op2	Search	10804	null
-loc	29038	op1	Build	10547	null
-loc	29038	op1	Build	13404	null
-loc	29038	op2	Search	10547	null
-loc	29038	op2	Search	13404	null
-loc	29039	op1	Build	10289	null
-loc	29039	op2	Search	10289	null
-loc	29040	op1	Build	12859	null
-loc	29040	op2	Search	12859	null
-loc	29041	op1	Build	8751	null
-loc	29041	op2	Search	8751	null
-loc	29042	op1	Build	14231	null
-loc	29042	op2	Search	14231	null
-loc	29043	op1	Build	8009	null
-loc	29043	op2	Search	8009	null
-loc	29044	op1	Build	14132	null
-loc	29044	op2	Search	14132	null
-loc	29045	op1	Build	7749	null
-loc	29045	op2	Search	7749	null
-loc	29046	op1	Build	7228	null
-loc	29046	op2	Search	7228	null
-loc	29047	op1	Build	11319	null
-loc	29047	op2	Search	11319	null
-loc	29048	op1	Build	11316	null
-loc	29048	op2	Search	11316	null
-loc	29049	op1	Build	9808	null
-loc	29049	op2	Search	9808	null
-loc	29050	op1	Build	12893	null
-loc	29050	op1	Build	8754	null
-loc	29050	op2	Search	12893	null
-loc	29050	op2	Search	8754	null
-loc	29051	op1	Build	11830	null
-loc	29051	op2	Search	11830	null
-loc	29052	op1	Build	6556	null
-loc	29052	op2	Search	6556	null
-loc	29053	op1	Build	9033	null
-loc	29053	op2	Search	9033	null
-loc	29054	op1	Build	11603	null
-loc	29054	op2	Search	11603	null
-loc	29055	op1	Build	12854	null
-loc	29055	op2	Search	12854	null
-loc	29056	op1	Build	12605	null
-loc	29056	op2	Search	12605	null
-loc	29057	op1	Build	10032	null
-loc	29057	op1	Build	11593	null
-loc	29057	op2	Search	10032	null
-loc	29057	op2	Search	11593	null
-loc	29058	op1	Build	8779	null
-loc	29058	op2	Search	8779	null
-loc	29059	op1	Build	12338	null
-loc	29059	op2	Search	12338	null
-loc	29060	op1	Build	12102	null
-loc	29060	op2	Search	12102	null
 loc	29063	op1	Claim	12600	Reward chest
 loc	29064	op1	View	12600	Scoreboard
 loc	29068	op1	Use	12600	Supply chest
@@ -1641,8 +1320,6 @@ loc	29776	op1	Read	4919	Recruiting board
 loc	29777	op1	Enter	4919	Chambers of Xeric
 loc	29789	op1	Enter	13137	Passage
 loc	29789	op1	Enter	13393	Passage
-loc	29869	op1	Climb-down	9023	Ice chunks
-loc	29870	op1	Climb-up	9023	Ice chunks
 loc	29873	op1	Enter	11414	Tunnel
 loc	29873	op1	Investigate	11414	Blockage
 loc	29873	op1	Mine	11414	Blockage
@@ -1689,7 +1366,6 @@ loc	30357	op1	Claim-staves	12853	Barrel
 loc	30357	op1	Claim-staves	15692	Barrel
 loc	30376	op1	Travel to platform	10293	Row boat
 loc	30377	op1	Leave platform	10293	Row boat
-loc	30386	op1	Enter	12600	Castle Wars portal
 loc	30389	op4	Deposit-box	12598	Grand Exchange booth
 loc	30389	op4	Deposit-box	15437	Grand Exchange booth
 loc	30396	op1	Pass-through	13128	Shimmering barrier
@@ -1754,16 +1430,12 @@ loc	30565	op1	Interact	14652	Birdhouse
 loc	30566	op1	Interact	14651	Birdhouse
 loc	30567	op1	Interact	14906	Birdhouse
 loc	30568	op1	Interact	14906	Birdhouse
-loc	30606	op1	Jump on	14651	Rubber cap mushroom
 loc	30644	op1	Clear	14651	Vines
 loc	30646	op1	Chop	14651	Thick vine
 loc	30648	op1	Chop	14651	Thick vines
 loc	30730	op1	Activate	11408	Plinth
 loc	30730	op1	Take-from	11408	Plinth
-loc	30842	op1	Climb Down	14652	Trap Door
 loc	30869	op1	Enter	14907	Cave Entrance
-loc	30915	op1	Travel	14908	Rowboat
-loc	30919	op1	Travel	14908	Rowboat
 loc	30919	op2	Dive	14908	Rowboat
 loc	30920	op1	Use	14908	Magic Mushtree
 loc	30924	op1	Use	14652	Magic Mushtree
@@ -1815,8 +1487,6 @@ loc	31436	op1	Open	14652	Sluice Gate
 loc	31437	op1	Check	14652	Rinsing pool
 loc	31479	op1	Inspect	14651	Muddy patch
 loc	31480	op1	Inspect	14908	Muddy patch
-loc	31481	op1	Climb through	14907	Hole
-loc	31482	op1	Climb through	14907	Hole
 loc	31483	op1	Open	12598	null
 loc	31483	op1	Open	15437	null
 loc	31483	op2	Toggle XP	12598	null
@@ -1852,7 +1522,6 @@ loc	31681	op1	Go-through	13623	Roof Entrance
 loc	31681	op2	Unlock	13623	Roof Entrance
 loc	31714	op1	Inspect	5942	Old Memorial
 loc	31724	op1	Check	10028	Burning driftwood
-loc	31757	op1	Climb	10028	Rocks
 loc	31766	op1	Enter	9773	Cave
 loc	31806	op1	Enter	7821	Cave
 loc	31825	op1	Reminisce	9772	Pool of Dreams
@@ -1891,7 +1560,6 @@ loc	32554	op1	Climb-up	14642	Roof
 loc	32555	op1	Climb-down	14642	Roof
 loc	32559	op1	Search	14387	Bed
 loc	32601	op1	Travel	14647	Row boat
-loc	32602	op1	Travel	14643	Row boat
 loc	3263	op1	Cross	14389	Swamp
 loc	3263	op1	Cross	14390	Swamp
 loc	3263	op1	Cross	14645	Swamp
@@ -2072,11 +1740,6 @@ loc	34640	op4	Guide	4922	Redwood tree
 loc	34641	op1	Check-health	4922	Redwood tree
 loc	34641	op2	Inspect	4922	Redwood tree
 loc	34641	op4	Guide	4922	Redwood tree
-loc	34642	op1	Pass	5277	Mystical barrier
-loc	34643	op1	Pass	5277	Mystical barrier
-loc	34644	op1	Pass	5277	Mystical barrier
-loc	34645	op1	Pass	5277	Mystical barrier
-loc	34646	op1	Pass	5277	Mystical barrier
 loc	34648	op1	Take	5432	<col=ff9040>King worm</col>
 loc	34655	op1	Enter	5279	Mysterious pipe
 loc	34655	op1	Enter	5535	Mysterious pipe
@@ -2084,7 +1747,6 @@ loc	34662	op1	Unlock	5179	Brimstone chest
 loc	34662	op2	Check	5179	Brimstone chest
 loc	34712	op5	Search	4922	Twisted bush
 loc	34733	op1	Search	6455	<col=ffff00>Strange casket</col>
-loc	34741	op1	Climb	6972	Rocks
 loc	34810	op4	Deposit-box	12597	null
 loc	34810	op4	Deposit-box	12853	null
 loc	34810	op4	Deposit-box	15436	null
@@ -2115,10 +1777,6 @@ loc	34919	op5	Remove	13151	Scarecrow
 loc	34921	op1	Cure	13151	Diseased potatoes
 loc	34922	op1	Cure	13151	Diseased potatoes
 loc	34947	op4	Friend's house	12894	Portal
-loc	34953	op1	Build	12896	null
-loc	34953	op1	Build	8757	null
-loc	34953	op2	Search	12896	null
-loc	34953	op2	Search	8757	null
 loc	3500	op1	Play	12850	Church organ
 loc	3500	op1	Play	13622	Church organ
 loc	35846	op1	Enter	12893	Cave
@@ -2345,8 +2003,6 @@ loc	37989	op1	Chop	14388	Blisterwood tree
 loc	37997	op1	Turn	14388	Valve
 loc	37998	op1	Turn	14388	Valve
 loc	38016	op1	Enter	13977	Cave
-loc	3803	op1	Climb	11577	Rocks
-loc	3804	op1	Climb	11577	Rocks
 loc	38044	op1	Enter	14484	Portal
 loc	38092	op1	Search	14642	Mud mound
 loc	38101	op1	Use	14388	Poll booth
@@ -2376,11 +2032,9 @@ loc	3945	op1	Enter	9524	Huge Gate
 loc	39515	op1	Inspect	14899	Barrel
 loc	39521	op1	Board	14643	Boat
 loc	39535	op1	Enter	12895	Death's Domain
-loc	39541	op1	Climb	14644	Wall
 loc	39542	op1	Climb	14644	Wall
 loc	39546	op1	Enter	10806	Death's Domain
 loc	39547	op1	Enter	12342	Death's Domain
-loc	39617	op1	Enter	11828	Crypt
 loc	39637	op1	Enter	12344	Death's domain
 loc	39639	op1	Pass-Through	12600	Casual
 loc	39640	op1	Pass-Through	12600	Competitive
@@ -2409,12 +2063,10 @@ loc	40432	op2	Take-5	11358	Table
 loc	40432	op2	Take-5	9520	Table
 loc	40448	op1	View	8028	Scoreboard
 loc	40448	op1	View	8748	Scoreboard
-loc	40475	op1	Enter	12700	Soul Wars Portal
 loc	40476	op1	Enter	8028	Portal
 loc	40476	op2	Edgeville	8028	Portal
 loc	40476	op3	Ferox Enclave	8028	Portal
 loc	40476	op3	Ferox Enclave	8748	Portal
-loc	4066	op1	Search	13875	Signpost
 loc	40764	op1	Gear	8028	Supplies
 loc	40764	op1	Gear	8748	Supplies
 loc	40764	op2	Stats	8028	Supplies
@@ -2488,12 +2140,9 @@ loc	41199	op1	Pass	8748	Barrier
 loc	41200	op1	Pass	8028	Barrier
 loc	41200	op1	Pass	8748	Barrier
 loc	41230	op1	Read	9777	Shooting Star Noticeboard
-loc	41311	op1	Board	12588	Ferry
-loc	41311	op1	Board	13105	Ferry
 loc	41314	op1	View	12588	Spirit Angler stats
 loc	41317	op1	Take-axe	12588	Rock
 loc	41317	op1	Take-axe	12836	Rock
-loc	41326	op1	Go-through	12588	Shantay pass
 loc	41326	op2	Look-at	12588	Shantay pass
 loc	41404	op1	Fix	7499	Broken rail
 loc	41404	op1	Fix	8011	Broken rail
@@ -2518,8 +2167,6 @@ loc	41437	op1	Claim	14642	Rewards Chest
 loc	4147	op1	Enter	11064	Cave Entrance
 loc	41545	op1	Prepare-fish	11610	Preparation Table
 loc	41546	op1	Offer-fish	11610	Altar
-loc	41547	op1	Mine	11610	Barronite rocks
-loc	41548	op1	Mine	11610	Barronite rocks
 loc	41551	op1	Smith	11866	Barronite Crusher
 loc	41593	op1	Take-pickaxe	11610	Barrel
 loc	41593	op1	Take-pickaxe	11866	Barrel
@@ -2545,8 +2192,6 @@ loc	41728	op1	View	12598	Clan recruitment board
 loc	41728	op1	View	15437	Clan recruitment board
 loc	41730	op1	View	12598	Clan recruitment board
 loc	41730	op1	View	15437	Clan recruitment board
-loc	41758	op1	Build	6710	null
-loc	41758	op2	Search	6710	null
 loc	42103	op1	Search	6200	Broken altar
 loc	42204	op1	Pet	5943	<col=ffff00>Cat</col>
 loc	42217	op1	Grapple	5944	Beam
@@ -2580,8 +2225,6 @@ loc	42462	op1	Search	4920	Lizardman eggs
 loc	42464	op1	Open	6199	Trapdoor
 loc	42465	op1	Inspect	7223	Wine barrel
 loc	42466	op1	Take-from	6713	Protest Banners
-loc	42506	op1	Enter	12181	Tunnel
-loc	42507	op1	Enter	12181	Tunnel
 loc	42819	op1	Enter	12335	Portal
 loc	42826	op1	Travel	12335	Rowboat
 loc	42827	op1	Take	12335	Armour crate
@@ -2790,7 +2433,6 @@ loc	47343	op1	Enter	13631	Arena
 loc	47344	op1	Exit	13631	Arena
 loc	47346	op1	Enter	12600	Bounty Hunter portal
 loc	47347	op1	Enter	13631	Bounty Hunter portal
-loc	4745	op1	Jump off	11050	End of bridge
 loc	47461	op1	Use	13631	Coffer
 loc	4754	op1	Search	10795	Banana tree
 loc	47593	op1	Climb	8291	Handholds
@@ -2861,7 +2503,6 @@ loc	49926	op1	Enter	8036	Passage
 loc	49999	op2	Reload	13137	Steps
 loc	49999	op2	Reload	13393	Steps
 loc	5002	op1	Cross	13877	Rope bridge
-loc	5003	op1	Cross-bridge	13877	Tree
 loc	5003	op2	Climb	13877	Tree
 loc	50116	op1	Read	12854	Varrock Census
 loc	50116	op1	Read	15693	Varrock Census
@@ -2924,10 +2565,6 @@ loc	50695	op1	Cure	6192	Diseased potatoes
 loc	50696	op1	Cure	6192	Diseased potatoes
 loc	50697	op1	Cure	6192	Diseased guam leaf
 loc	50721	op1	Set-trap	5680	Young tree
-loc	50739	op1	Build	6704	null
-loc	50739	op2	Search	6704	null
-loc	50740	op1	Build	5680	null
-loc	50740	op2	Search	5680	null
 loc	50747	op1	View	7316	Colosseum scoreboard
 loc	50747	op2	View-stats	7316	Colosseum scoreboard
 loc	50747	op3	View-glory	7316	Colosseum scoreboard
@@ -2971,6 +2608,7 @@ loc	51373	op1	Use	5782	Statue
 loc	51374	op1	Use	5782	Statue
 loc	51375	op1	Pass-through	5525	Entrance
 loc	51375	op1	Pass-through	5680	Entrance
+loc	51375	op1	Pass-through	5780	Entrance
 loc	51375	op1	Pass-through	5782	Entrance
 loc	51375	op1	Pass-through	6039	Entrance
 loc	51376	op1	Pass-through	5782	Entrance
@@ -3041,8 +2679,6 @@ loc	532	op1	Open	15436	Door
 loc	53224	op1	Tag	11837	Agility dispenser
 loc	53224	op2	Pay	11837	Agility dispenser
 loc	53224	op3	Redeem	11837	Agility dispenser
-loc	53250	op1	Enter	12181	Tunnel
-loc	53251	op1	Enter	12181	Tunnel
 loc	53272	op3	Bait	10029	Pit trap
 loc	53272	op3	Trap	10029	Pit
 loc	53272	op4	Dismantle	10029	Collapsed trap
@@ -3051,13 +2687,10 @@ loc	53889	op1	Open	10034	Trapdoor table
 loc	539	op1	Enter	12442	Curtain
 loc	54076	op1	Inspect	7490	Tile
 loc	54270	op1	Read	14745	Scoreboard
-loc	54275	op1	Build	6451	null
-loc	54275	op2	Search	6451	null
 loc	54370	op1	Exit	6450	Staircase
 loc	54370	op2	Quick-exit	6450	Staircase
 loc	54371	op1	Exit	6450	Staircase
 loc	54371	op2	Quick-exit	6450	Staircase
-loc	544	op1	Jump	10809	Broken Fence
 loc	54521	op1	Use	6550	Lift Platform
 loc	54524	op1	Use	6450	Lift Platform
 loc	54545	op1	Activate	5939	Statue
@@ -3086,7 +2719,6 @@ loc	55065	op1	Peek	5421	Lab notes
 loc	55099	op1	Inspect	6195	Campfire
 loc	55198	op1	Read	5939	Scoreboard
 loc	55203	op1	Fight-privately	5939	Meeting flag
-loc	55234	op2	Quick-slide	5939	Slope
 loc	55322	op1	Pass-through	5938	Gate
 loc	55323	op1	Pass-through	5938	Gate
 loc	55331	op1	Build	6451	Unbuilt Landing Site
@@ -3123,16 +2755,14 @@ loc	55400	op1	Search	5421	Nest
 loc	55401	op1	Climb	5939	Chain
 loc	55401	op2	Quick-climb	5939	Chain
 loc	55401	op3	Peek	5939	Chain
-loc	55403	op1	Build	6707	null
-loc	55403	op2	Search	6707	null
-loc	55404	op1	Build	6450	null
-loc	55404	op2	Search	6450	null
-loc	55405	op1	Build	6706	null
-loc	55405	op2	Search	6706	null
 loc	55410	op1	Drink-from	5421	Cauldron
 loc	55775	op1	Read	7749	Mural
+loc	55986	op1	Enter	11925	Tunnel
+loc	55986	op2	Join	11925	Tunnel
+loc	55986	op3	Quick-start	11925	Tunnel
 loc	55990	op1	Reinvigorate	6714	Book of Eternal Flame
 loc	55992	op1	Reinvigorate	12588	Book of Storms
+loc	56004	op1	Read	11925	Scoreboard
 loc	56141	op5	Build	8046	Window space
 loc	56142	op5	Build	8046	Window space
 loc	56143	op5	Build	8046	Door hotspot
@@ -3232,10 +2862,6 @@ loc	56960	op1	Cure	5684	Diseased Belladonna
 loc	56960	op1	Rake	5684	Belladonna patch
 loc	56960	op2	Inspect	5684	Belladonna patch
 loc	56960	op4	Guide	5684	Belladonna patch
-loc	56989	op1	Climb-into	5427	Tunnel
-loc	56990	op1	Walk-across	5427	Log balance
-loc	56991	op1	Walk-across	5684	Log balance
-loc	56994	op1	Climb	5427	Rocks
 loc	57112	op1	Admire	5427	Beautiful log
 loc	57112	op1	Admire	5428	Beautiful log
 loc	57112	op1	Admire	5683	Beautiful log
@@ -3250,21 +2876,16 @@ loc	57114	op1	Admire	5683	Beautiful rock
 loc	57114	op1	Admire	5684	Beautiful rock
 loc	57212	op1	Milk	5423	<col=ffff00>Dairy Buffalo</col>
 loc	57215	op1	Build	5167	Unbuilt Landing Site
-loc	57271	op1	Travel	5172	Rowboat
 loc	57274	op1	Enter	5272	Cave
 loc	57288	op1	Read	5269	Scoreboard
 loc	57288	op2	General-stats	5269	Scoreboard
 loc	57288	op3	Delve-stats	5269	Scoreboard
-loc	57593	op1	Walk-across	5169	Log balance
-loc	57604	op1	Climb	4910	Rocks
-loc	57605	op1	Climb	4910	Rocks
 loc	57631	op1	Crawl-through	4911	Cave
 loc	57631	op1	Crawl-through	4913	Cave
 loc	57631	op1	Crawl-through	5424	Cave
 loc	57667	op1	Teeth-grip	14908	Zip line
 loc	57677	op1	Climb-up	13623	Ivy
 loc	57678	op1	Climb-down	13623	Broken window
-loc	57679	op1	Climb-through	13623	Broken window
 loc	57709	op1	Cross	13879	Bridge
 loc	57715	op1	Build	13879	Bridge
 loc	57715	op1	Cross	13879	Bridge
@@ -3288,10 +2909,6 @@ loc	5800	op1	Open	10895	Trapdoor
 loc	5801	op1	Open	10895	Trapdoor
 loc	5802	op1	Open	10895	Trapdoor
 loc	58095	op1	Picklock	7475	Cell door
-loc	58131	op1	Build	8232	null
-loc	58131	op2	Search	8232	null
-loc	58132	op1	Build	7743	null
-loc	58132	op2	Search	7743	null
 loc	58170	op1	Pass-through	12176	Door
 loc	58191	op1	Inspect	12176	Shadowy Rift
 loc	58199	op1	Chop-down	13881	Tree
@@ -3831,13 +3448,7 @@ loc	62398	op1	Disembark	10374	Gangplank
 loc	62398	op2	Board-previous	10374	Gangplank
 loc	62398	op3	Board-friend	10374	Gangplank
 loc	62412	op1	Jump-to	12596	Stepping stone
-loc	62414	op1	Climb-up	13358	Slope
-loc	62415	op1	Climb-down	13358	Slope
 loc	62416	op1	Cross	13358	Ditch
-loc	62417	op1	Climb	10032	Rough wall
-loc	62417	op1	Climb	11593	Rough wall
-loc	62418	op1	Climb	12084	Rough wall
-loc	62419	op1	Climb	12084	Rough wall
 loc	62420	op1	Swim-to	11312	Shore
 loc	62421	op1	Swim-to	11317	Shore
 loc	62533	op1	Loot	12600	Pete's crate
@@ -3888,7 +3499,6 @@ loc	63925	op1	Board	11070	Mooring point
 loc	63925	op1	Disembark	11070	Mooring point
 loc	63925	op2	Board-previous	11070	Mooring point
 loc	63925	op3	Board-friend	11070	Mooring point
-loc	6440	op1	Enter	11322	Cave entrance
 loc	651	op1	Search	10905	Buried skeleton
 loc	6512	op1	Search	12945	Sarcophagus
 loc	6513	op1	Search	12945	Sarcophagus
@@ -3926,8 +3536,6 @@ loc	7092	op1	Observe	12338	Telescope
 loc	7092	op1	Observe	8524	Telescope
 loc	71	op2	Knock-at	11061	Large door
 loc	7127	op1	Read	13361	Clan Cup Trophy
-loc	7141	op1	Read	13108	Signpost
-loc	7141	op1	Read	6969	Signpost
 loc	7142	op1	Climb-down	12854	Hole
 loc	7142	op1	Climb-down	15693	Hole
 loc	72	op2	Knock-at	11061	Large door
@@ -4062,8 +3670,6 @@ loc	9734	op1	Chop down	12335	Oak tree
 loc	9734	op1	Chop down	12336	Oak tree
 loc	9734	op1	Chop down	12592	Oak tree
 loc	9734	op1	Chop down	5958	Oak tree
-loc	9739	op1	Use	11674	Crevice
-loc	9740	op1	Use	11674	Crevice
 loc	9748	op1	Collect	7496	Crystal dispenser
 loc	9749	op1	Collect	7496	Crystal dispenser
 loc	9750	op1	Search	7496	Crystal
@@ -4126,8 +3732,6 @@ loc	9970	op1	Search	7496	Pillar of Light
 loc	9971	op1	Search	7496	Pillar of Light
 loc	9972	op1	Search	7496	Pillar of Light
 loc	9973	op1	Search	7496	Pillar of Light
-loc	9974	op1	Descend	9369	Cave
-loc	9974	op1	Descend	9823	Cave
 loc	9977	op1	Enter	7496	Tunnel
 npc	0	op4	Deposit-all	10548	Tool Leprechaun
 npc	0	op4	Deposit-all	11062	Tool Leprechaun
@@ -4188,11 +3792,6 @@ npc	1064	op3	Travel	11570	Cabin Boy Colin
 npc	10702	op1	Talk-to	11866	Ramarno
 npc	10703	op1	Talk-to	11866	Ramarno
 npc	10703	op3	Exchange	11866	Ramarno
-npc	10728	op1	Talk-to	11317	Woman
-npc	10728	op1	Talk-to	6455	Woman
-npc	10728	op1	Talk-to	6712	Woman
-npc	10728	op1	Talk-to	6713	Woman
-npc	10728	op1	Talk-to	6970	Woman
 npc	10732	op1	Talk-to	12598	Zamorakian recruiter
 npc	10732	op3	Join Castle Wars	12598	Zamorakian recruiter
 npc	10733	op1	Talk-to	12598	Meredith
@@ -4233,17 +3832,8 @@ npc	11046	op1	Talk-to	6199	Soldier
 npc	11050	op1	Talk-to	5943	Father Eysseric
 npc	11051	op1	Talk-to	5943	Mia
 npc	11052	op1	Talk-to	6199	Elijah
-npc	11053	op1	Talk-to	5943	Woman
-npc	11053	op1	Talk-to	5944	Woman
-npc	11053	op1	Talk-to	6199	Woman
-npc	11054	op1	Talk-to	5943	Woman
-npc	11054	op1	Talk-to	6199	Woman
 npc	11055	op1	Talk-to	5944	Kaston
 npc	11056	op1	Talk-to	5943	Old man
-npc	11057	op1	Talk-to	5943	Man
-npc	11057	op1	Talk-to	5944	Man
-npc	11057	op1	Talk-to	6199	Man
-npc	11058	op1	Talk-to	6199	Man
 npc	11059	op1	Talk-to	5943	Commissioner Anwar
 npc	11061	op1	Talk-to	5943	Sergeant Ricardo
 npc	11062	op1	Talk-to	5688	Jessie
@@ -4271,8 +3861,6 @@ npc	11151	op3	Teleport	6303	Istoria
 npc	11151	op4	Pickpocket	6303	Istoria
 npc	1116	op3	Enchant	8753	Eluned
 npc	1116	op3	Enchant	9009	Eluned
-npc	1118	op1	Talk-to	10035	Man
-npc	1118	op1	Talk-to	9779	Man
 npc	1119	op1	Talk-to	10035	Woman
 npc	1119	op1	Talk-to	9779	Woman
 npc	11235	op1	Talk-to	11061	The Sage
@@ -4284,7 +3872,6 @@ npc	1131	op1	Talk-to	10035	Woman
 npc	1131	op1	Talk-to	9779	Woman
 npc	11314	op1	Talk-to	10393	Goblin guard
 npc	11316	op1	Pass	14915	Guard
-npc	1132	op1	Talk-to	10035	Child
 npc	11320	op1	Pass	14915	Guard
 npc	11321	op1	Pass	14915	Guard
 npc	1137	op1	Talk-to	10035	Priest
@@ -4420,62 +4007,8 @@ npc	13042	op1	Talk-to	5781	Sonalo
 npc	13042	op4	Haircut	5781	Sonalo
 npc	13042	op5	Shave	5781	Sonalo
 npc	13043	op1	Talk-to	5781	Bartender
-npc	13048	op1	Talk-to	5680	Guard
-npc	13048	op1	Talk-to	5781	Guard
-npc	13049	op1	Talk-to	5781	Guard
-npc	13050	op1	Talk-to	5781	Guard
-npc	13051	op1	Talk-to	5680	Guard
-npc	13051	op1	Talk-to	5781	Guard
-npc	13052	op1	Talk-to	5781	Guard
-npc	13053	op1	Talk-to	5525	Guard
-npc	13054	op1	Talk-to	5525	Guard
-npc	13054	op1	Talk-to	5781	Guard
-npc	13054	op1	Talk-to	6037	Guard
-npc	13055	op1	Talk-to	5781	Guard
-npc	13056	op1	Talk-to	5781	Guard
-npc	13057	op1	Talk-to	5781	Guard
-npc	13057	op1	Talk-to	6037	Guard
-npc	13058	op1	Talk-to	5781	Guard
-npc	13059	op1	Talk-to	5781	Guard
 npc	1306	op1	Talk-to	11571	Makeover Mage
 npc	1306	op4	Makeover	11571	Makeover Mage
-npc	13060	op1	Talk-to	5781	Guard
-npc	13061	op1	Talk-to	5781	Guard
-npc	13062	op1	Talk-to	5781	Guard
-npc	13063	op1	Talk-to	5781	Citizen
-npc	13063	op1	Talk-to	6037	Citizen
-npc	13064	op1	Talk-to	5781	Citizen
-npc	13065	op1	Talk-to	5781	Citizen
-npc	13065	op1	Talk-to	6037	Citizen
-npc	13066	op1	Talk-to	5525	Citizen
-npc	13066	op1	Talk-to	5781	Citizen
-npc	13067	op1	Talk-to	5781	Citizen
-npc	13068	op1	Talk-to	5781	Citizen
-npc	13069	op1	Talk-to	5525	Citizen
-npc	13069	op1	Talk-to	5781	Citizen
-npc	13070	op1	Talk-to	5525	Citizen
-npc	13070	op1	Talk-to	6037	Citizen
-npc	13071	op1	Talk-to	5781	Citizen
-npc	13072	op1	Talk-to	5781	Citizen
-npc	13073	op1	Talk-to	5781	Citizen
-npc	13073	op1	Talk-to	6037	Citizen
-npc	13074	op1	Talk-to	5781	Citizen
-npc	13075	op1	Talk-to	5781	Citizen
-npc	13075	op1	Talk-to	6037	Citizen
-npc	13076	op1	Talk-to	5781	Citizen
-npc	13077	op1	Talk-to	5781	Citizen
-npc	13078	op1	Talk-to	5781	Citizen
-npc	13079	op1	Talk-to	5781	Citizen
-npc	13080	op1	Talk-to	5525	Citizen
-npc	13080	op1	Talk-to	5781	Citizen
-npc	13081	op1	Talk-to	5525	Citizen
-npc	13081	op1	Talk-to	6037	Citizen
-npc	13082	op1	Talk-to	5781	Citizen
-npc	13083	op1	Talk-to	6037	Child
-npc	13084	op1	Talk-to	5781	Child
-npc	13085	op1	Talk-to	5781	Child
-npc	13086	op1	Talk-to	5525	Child
-npc	13086	op1	Talk-to	5781	Child
 npc	13088	op1	Talk-to	5781	Kalko
 npc	13089	op1	Talk-to	5781	Worker
 npc	13097	op1	Talk-to	5781	Cuica
@@ -4506,32 +4039,8 @@ npc	13160	op1	Talk-to	5934	Thurid
 npc	13161	op1	Talk-to	5934	Reinn
 npc	13162	op1	Talk-to	5934	Inga
 npc	13163	op1	Talk-to	5934	Arnkel
-npc	13174	op1	Talk-to	6704	Child
-npc	13174	op1	Talk-to	6960	Child
-npc	13175	op1	Talk-to	6704	Child
-npc	13176	op1	Talk-to	6704	Child
-npc	13177	op1	Talk-to	6447	Child
-npc	13188	op1	Talk-to	6960	Child
-npc	13189	op1	Talk-to	6448	Child
-npc	13190	op1	Talk-to	6448	Child
-npc	13191	op1	Talk-to	6447	Child
-npc	13228	op1	Talk-to	5422	Farmer
-npc	13228	op1	Talk-to	6447	Farmer
-npc	13229	op1	Talk-to	5422	Farmer
-npc	13229	op1	Talk-to	6447	Farmer
 npc	1323	op1	Talk-to	12852	Tarquin
 npc	1323	op3	Store-axe	12852	Tarquin
-npc	13230	op1	Talk-to	5421	Farmer
-npc	13230	op1	Talk-to	6959	Farmer
-npc	13231	op1	Talk-to	5421	Farmer
-npc	13231	op1	Talk-to	6703	Farmer
-npc	13232	op1	Talk-to	5421	Farmer
-npc	13232	op1	Talk-to	6192	Farmer
-npc	13233	op1	Talk-to	6192	Farmer
-npc	13233	op1	Talk-to	6447	Farmer
-npc	13234	op1	Talk-to	6192	Farmer
-npc	13234	op1	Talk-to	6959	Farmer
-npc	13235	op1	Talk-to	6703	Farmer
 npc	13236	op1	Talk-to	6447	Master Farmer
 npc	13237	op1	Talk-to	6703	Master Farmer
 npc	13238	op1	Talk-to	6959	Master Farmer
@@ -4656,37 +4165,6 @@ npc	13677	op1	Talk-to	14746	Weave
 npc	13766	op1	Talk-to	6450	Forebearer Janus
 npc	13841	op1	Pet	5677	Smart-looking dog
 npc	13876	op1	Talk-to	5781	Seer
-npc	13883	op1	Talk-to	5422	Citizen
-npc	13884	op1	Talk-to	5421	Citizen
-npc	13884	op1	Talk-to	5678	Citizen
-npc	13885	op1	Talk-to	5421	Citizen
-npc	13885	op1	Talk-to	5422	Citizen
-npc	13886	op1	Talk-to	5421	Citizen
-npc	13886	op1	Talk-to	5677	Citizen
-npc	13887	op1	Talk-to	5422	Citizen
-npc	13887	op1	Talk-to	5678	Citizen
-npc	13888	op1	Talk-to	5422	Citizen
-npc	13888	op1	Talk-to	5678	Citizen
-npc	13889	op1	Talk-to	5421	Citizen
-npc	13889	op1	Talk-to	5677	Citizen
-npc	13890	op1	Talk-to	5422	Citizen
-npc	13890	op1	Talk-to	5677	Citizen
-npc	13891	op1	Talk-to	5421	Citizen
-npc	13891	op1	Talk-to	5678	Citizen
-npc	13892	op1	Talk-to	5421	Citizen
-npc	13892	op1	Talk-to	5422	Citizen
-npc	13893	op1	Talk-to	5421	Citizen
-npc	13894	op1	Talk-to	5678	Citizen
-npc	13895	op1	Talk-to	5422	Citizen
-npc	13896	op1	Talk-to	5421	Citizen
-npc	13897	op1	Talk-to	5422	Citizen
-npc	13898	op1	Talk-to	5678	Citizen
-npc	13899	op1	Talk-to	5421	Citizen
-npc	13900	op1	Talk-to	5422	Citizen
-npc	13901	op1	Talk-to	5678	Citizen
-npc	13902	op1	Talk-to	5422	Child
-npc	13902	op1	Talk-to	5678	Child
-npc	13903	op1	Talk-to	5678	Child
 npc	13904	op1	Talk-to	5421	Vineyard worker
 npc	13908	op1	Talk-to	5421	Vineyard foreman
 npc	13909	op1	Talk-to	5421	Well-dressed man
@@ -4704,21 +4182,6 @@ npc	13927	op1	Talk-to	5521	Kali
 npc	13928	op1	Talk-to	5420	Bartender
 npc	13929	op1	Talk-to	5420	Ichta
 npc	13930	op1	Talk-to	5420	Necto
-npc	13933	op1	Talk-to	5420	Guard
-npc	13934	op1	Talk-to	5420	Guard
-npc	13935	op1	Talk-to	5420	Guard
-npc	13936	op1	Talk-to	5420	Citizen
-npc	13937	op1	Talk-to	5420	Citizen
-npc	13938	op1	Talk-to	5420	Citizen
-npc	13939	op1	Talk-to	5420	Citizen
-npc	13940	op1	Talk-to	5420	Citizen
-npc	13941	op1	Talk-to	5420	Citizen
-npc	13942	op1	Talk-to	5420	Citizen
-npc	13943	op1	Talk-to	5420	Citizen
-npc	13944	op1	Talk-to	5420	Child
-npc	13945	op1	Talk-to	5420	Child
-npc	13946	op1	Talk-to	5420	Child
-npc	13947	op1	Talk-to	5420	Child
 npc	13948	op1	Talk-to	5677	Worker
 npc	13956	op1	Talk-to	5420	Overseer Khougo
 npc	13958	op1	Pet	5422	Techichi
@@ -4751,7 +4214,6 @@ npc	13984	op3	Travel	5934	Antonia
 npc	13996	op1	Talk-to	5939	Taala
 npc	13997	op1	Talk-to	5939	Seer
 npc	14	op1	Talk-to	9782	Rometti
-npc	14000	op1	Talk-to	5939	Guard
 npc	14003	op1	Talk-to	5939	Worker
 npc	14007	op1	Talk-to	5939	Manauia
 npc	14020	op1	Talk-to	5938	Bartender
@@ -4818,16 +4280,6 @@ npc	14576	op1	Talk-to	5428	Ranulph
 npc	14576	op3	Trade	5428	Ranulph
 npc	1458	op1	Talk-to	9526	Zooknock
 npc	1459	op1	Talk-to	9526	Carado
-npc	14646	op1	Talk-to	5428	Citizen
-npc	14646	op1	Talk-to	5684	Citizen
-npc	14647	op1	Talk-to	5428	Citizen
-npc	14647	op1	Talk-to	5684	Citizen
-npc	14648	op1	Talk-to	5428	Citizen
-npc	14649	op1	Talk-to	5684	Citizen
-npc	14650	op1	Talk-to	5428	Citizen
-npc	14651	op1	Talk-to	5428	Citizen
-npc	14652	op1	Talk-to	5684	Citizen
-npc	14653	op1	Talk-to	5684	Citizen
 npc	14656	op1	Talk-to	5428	Shopkeeper
 npc	14657	op1	Talk-to	5428	Lunami
 npc	14658	op1	Talk-to	5684	Sebamo
@@ -4854,20 +4306,6 @@ npc	14728	op3	Kastori	4912	Achilka
 npc	14728	op4	Gloomthorn Trail	4912	Achilka
 npc	14737	op1	Talk-to	4656	Bard
 npc	14740	op1	Talk-to	5168	Kiyahtla
-npc	14741	op1	Talk-to	5423	Citizen
-npc	14742	op1	Talk-to	5423	Citizen
-npc	14743	op1	Talk-to	5423	Citizen
-npc	14744	op1	Talk-to	5423	Citizen
-npc	14745	op1	Talk-to	5423	Citizen
-npc	14746	op1	Talk-to	5423	Citizen
-npc	14747	op1	Talk-to	5423	Citizen
-npc	14748	op1	Talk-to	5423	Citizen
-npc	14749	op1	Talk-to	5423	Child
-npc	14750	op1	Talk-to	5423	Child
-npc	14751	op1	Talk-to	5423	Farmer
-npc	14752	op1	Talk-to	5423	Farmer
-npc	14753	op1	Talk-to	5423	Farmer
-npc	14754	op1	Talk-to	5423	Farmer
 npc	14755	op1	Talk-to	5938	Master Farmer
 npc	14756	op1	Talk-to	6192	Master Farmer
 npc	14757	op1	Talk-to	5423	Master Farmer
@@ -4876,11 +4314,7 @@ npc	14759	op1	Talk-to	5934	Fisher
 npc	14759	op1	Talk-to	6960	Fisher
 npc	14760	op1	Talk-to	5423	Shopkeeper
 npc	14761	op1	Talk-to	5423	Ameyalli
-npc	14763	op1	Talk-to	4912	Citizen
 npc	1477	op1	Talk-to	9265	Eudav
-npc	14771	op1	Talk-to	4912	Child
-npc	14772	op1	Talk-to	4912	Child
-npc	14773	op1	Talk-to	4912	Farmer
 npc	14774	op1	Talk-to	4656	Xochitl
 npc	14776	op1	Talk-to	4656	Arcuani
 npc	14777	op1	Talk-to	4912	Shopkeeper
@@ -5176,8 +4610,6 @@ npc	2312	op1	Talk-to	10835	Gundik
 npc	2313	op1	Talk-to	10834	Zenkog
 npc	2314	op1	Talk-to	10835	Lurgon
 npc	2315	op1	Talk-to	10835	Ur-tag
-npc	2316	op1	Talk-to	10834	Guard
-npc	2316	op1	Talk-to	10835	Guard
 npc	2319	op1	Talk-to	10835	Young 'un
 npc	2320	op1	Talk-to	10835	Tyke
 npc	2321	op1	Talk-to	10835	Nipper
@@ -5322,10 +4754,6 @@ npc	3004	op1	Talk-to	14646	Ghost sailor
 npc	3007	op1	Talk-to	14646	Ghost guard
 npc	301	op1	Talk-to	12089	Black Heather
 npc	3013	op1	Talk-to	12854	Captain
-npc	3014	op1	Talk-to	12597	Man
-npc	3014	op1	Talk-to	12852	Man
-npc	3014	op1	Talk-to	12853	Man
-npc	3014	op1	Talk-to	13110	Man
 npc	302	op1	Talk-to	12089	Donny the lad
 npc	303	op1	Talk-to	12089	Speedy Keith
 npc	3056	op1	Talk-to	10039	Barbarian
@@ -5345,16 +4773,9 @@ npc	3097	op4	Redecorate	6968	Estate agent
 npc	3098	op1	Talk-to	11423	Stonemason
 npc	310	op1	Talk-to	13106	Ayesha
 npc	3102	op1	Talk-to	12084	Garden supplier
-npc	3109	op1	Talk-to	10806	Man
-npc	3109	op1	Talk-to	12082	Man
-npc	3109	op1	Talk-to	12342	Man
-npc	3109	op1	Talk-to	6713	Man
-npc	3109	op1	Talk-to	6968	Man
-npc	3109	op1	Talk-to	7226	Man
 npc	311	op1	Talk-to	12850	null
 npc	311	op3	Armour	12850	null
 npc	311	op4	Setup	12850	null
-npc	3110	op1	Talk-to	11569	Man
 npc	3143	op1	Tackle	9526	Gnome baller
 npc	3155	op1	Pass-to	9526	Gnome winger
 npc	3158	op1	Talk-to	9526	Cheerleader
@@ -5380,9 +4801,6 @@ npc	3258	op1	Talk-to	11574	Druid
 npc	3262	op1	Talk-to	12853	Barbarian
 npc	3263	op1	Talk-to	11828	Drunken man
 npc	3263	op3	Pickpocket	11828	Drunken man
-npc	3264	op1	Talk-to	11827	Man
-npc	3264	op1	Talk-to	12084	Man
-npc	3265	op1	Talk-to	12084	Man
 npc	3275	op1	Talk-to	12084	Gardener
 npc	3276	op1	Talk-to	11828	Gardener
 npc	3276	op1	Talk-to	12084	Gardener
@@ -5401,7 +4819,6 @@ npc	3284	op3	Pickpocket	11826	Hengel
 npc	3285	op1	Talk-to	11826	Anja
 npc	3285	op3	Pickpocket	11826	Anja
 npc	3298	op1	Talk-to	10291	Man
-npc	3299	op1	Talk-to	10291	Woman
 npc	3306	op1	Talk-to	11826	Henja
 npc	3331	op1	Talk-to	13106	Mubariz
 npc	3331	op3	Trade	13106	Mubariz
@@ -5436,7 +4853,6 @@ npc	3644	op4	The Pandemonium	12082	Captain Tobias
 npc	3645	op4	The Pandemonium	12082	Seaman Lorris
 npc	3646	op4	The Pandemonium	12082	Seaman Thresnor
 npc	3648	op4	The Pandemonium	11825	Customs officer
-npc	3652	op1	Talk-to	11569	Man
 npc	3658	op1	Talk-to	10300	Carpenter Kjallak
 npc	3658	op3	Check-Approval	10300	Carpenter Kjallak
 npc	3659	op1	Talk-to	10300	Farmer Fromund
@@ -5574,7 +4990,6 @@ npc	4092	op1	Talk-to	11320	Soldier
 npc	4095	op1	Talk-to	11575	Eadburg
 npc	4096	op1	Talk-to	11575	Archer
 npc	4097	op1	Talk-to	11575	Archer
-npc	4099	op1	Talk-to	11575	Guard
 npc	4102	op1	Talk-to	11575	Tostig
 npc	4104	op1	Talk-to	11575	Servant
 npc	4106	op1	Talk-to	11575	Wistan
@@ -5733,6 +5148,8 @@ npc	5562	op1	Talk-to	14936	Mercy
 npc	5613	op1	Talk-to	8781	Sam
 npc	5614	op1	Talk-to	8781	Rachael
 npc	5729	op1	Talk-to	11823	Shipyard worker
+# Elnock Inquisitor Quick-withdraw needs Elnock's storage interface (ii_elnock_storage, ii_stored_* varbits); exposed by his Puro-Puro spawn.
+npc	5734	op5	Quick-withdraw	10307	Elnock Inquisitor
 npc	5736	op1	Talk-to	9541	Fairy Aeryka
 npc	5737	op1	Talk-to	9541	Wandering impling
 npc	5737	op3	Check-gates	9541	Wandering impling
@@ -5836,25 +5253,6 @@ npc	6092	op4	Glider-to Ta Quir Priw	11822	Captain Klemfoodle
 npc	6093	op1	Talk-to	12850	Nigel
 npc	6093	op3	Teleport	12850	Nigel
 npc	6093	op4	Trade	12850	Nigel
-npc	6094	op1	Talk-to	10033	Gnome
-npc	6094	op1	Talk-to	10034	Gnome
-npc	6094	op1	Talk-to	9524	Gnome
-npc	6094	op1	Talk-to	9525	Gnome
-npc	6094	op1	Talk-to	9526	Gnome
-npc	6094	op1	Talk-to	9782	Gnome
-npc	6095	op1	Talk-to	10033	Gnome
-npc	6095	op1	Talk-to	10034	Gnome
-npc	6095	op1	Talk-to	9524	Gnome
-npc	6095	op1	Talk-to	9525	Gnome
-npc	6095	op1	Talk-to	9526	Gnome
-npc	6095	op1	Talk-to	9781	Gnome
-npc	6095	op1	Talk-to	9782	Gnome
-npc	6096	op1	Talk-to	10033	Gnome
-npc	6096	op1	Talk-to	10034	Gnome
-npc	6096	op1	Talk-to	9525	Gnome
-npc	6096	op1	Talk-to	9526	Gnome
-npc	6096	op1	Talk-to	9781	Gnome
-npc	6096	op1	Talk-to	9782	Gnome
 npc	6100	op1	Talk-to	10034	Lieutenant Schepbur
 npc	6101	op1	Talk-to	9527	Trainer Nacklepen
 npc	6130	op1	Talk-to	11311	Scout
@@ -5942,11 +5340,6 @@ npc	6771	op5	Deposit buckets	12589	Drew
 npc	6776	op1	Talk-to	7223	Man
 npc	6807	op1	Talk-to	11051	Assistant Le Smith
 npc	6814	op3	Pay	6711	Lammy Langle
-npc	6815	op1	Talk-to	10806	Man
-npc	6815	op1	Talk-to	12342	Man
-npc	6815	op1	Talk-to	6712	Man
-npc	6815	op1	Talk-to	6713	Man
-npc	6815	op1	Talk-to	7225	Man
 npc	6823	op1	Talk-to	6968	Town Crier
 npc	6858	op1	Talk-to	6460	Look-out
 npc	6865	op1	Talk-to	5944	General Salara
@@ -5974,33 +5367,6 @@ npc	6962	op1	Talk-to	6968	Farmer Hayfield
 npc	6963	op1	Talk-to	7226	Frankie
 npc	6967	op1	Talk-to	7226	Dock worker
 npc	6981	op1	Talk-to	7226	Fisherman
-npc	6987	op1	Talk-to	11061	Man
-npc	6987	op1	Talk-to	6713	Man
-npc	6987	op1	Talk-to	6968	Man
-npc	6987	op1	Talk-to	6970	Man
-npc	6987	op1	Talk-to	7226	Man
-npc	6988	op1	Talk-to	10288	Man
-npc	6988	op1	Talk-to	10293	Man
-npc	6988	op1	Talk-to	6713	Man
-npc	6988	op1	Talk-to	6969	Man
-npc	6988	op1	Talk-to	6970	Man
-npc	6989	op1	Talk-to	10806	Man
-npc	6989	op1	Talk-to	6713	Man
-npc	6989	op1	Talk-to	6968	Man
-npc	6989	op1	Talk-to	7226	Man
-npc	6990	op1	Talk-to	10806	Woman
-npc	6990	op1	Talk-to	6713	Woman
-npc	6990	op1	Talk-to	6966	Woman
-npc	6990	op1	Talk-to	6968	Woman
-npc	6990	op1	Talk-to	6970	Woman
-npc	6991	op1	Talk-to	10806	Woman
-npc	6991	op1	Talk-to	6713	Woman
-npc	6991	op1	Talk-to	7224	Woman
-npc	6991	op1	Talk-to	7225	Woman
-npc	6992	op1	Talk-to	10806	Woman
-npc	6992	op1	Talk-to	6713	Woman
-npc	6992	op1	Talk-to	6968	Woman
-npc	6992	op1	Talk-to	6970	Woman
 npc	6993	op1	Talk-to	8763	Pirate
 npc	6994	op1	Talk-to	11057	Pirate
 npc	6995	op1	Talk-to	6970	Pirate
@@ -6209,10 +5575,6 @@ npc	7913	op1	Talk-to	7070	Shop keeper
 npc	7914	op1	Talk-to	7070	Thief
 npc	7915	op1	Talk-to	7070	Thief
 npc	7916	op1	Talk-to	7070	Thief
-npc	7919	op1	Talk-to	7070	Man
-npc	7920	op1	Talk-to	7070	Man
-npc	7921	op1	Talk-to	7070	Woman
-npc	7922	op1	Talk-to	7070	Woman
 npc	7950	op1	Talk-to	9772	Alec Kincade
 npc	7952	op1	Talk-to	9772	Erdan
 npc	7954	op1	Talk-to	9772	Mysterious Adventurer

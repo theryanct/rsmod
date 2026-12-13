@@ -15,6 +15,8 @@ internal typealias signpost_components = SignpostComponents
 
 internal object SignpostLocs : LocReferences() {
     val signpost = find("aide_signpost_1", 5944252288185964868)
+    /** West/East Varrock and Kourend (the same compass interface; texts in the enum below). */
+    val varrock = find("fai_varrock_signpost_1")
 }
 
 internal object SignpostInterfaces : InterfaceReferences() {
@@ -68,6 +70,29 @@ internal object SignpostEnumBuild : EnumBuilder() {
                     "|Follow the path south to Rimmington." +
                     "|North to the glorious White Knights' city of Falador." +
                     "|Follow the path east to Port Sarim and Draynor Village."
+
+            // fai_varrock_signpost_1 posts: the four lines are read off the Wiki's interface
+            // screenshots (Signpost page gallery: West Varrock, East Varrock, Kourend).
+            val varrockWest = CoordGrid(0, 51, 52, 4, 4)
+            this[varrockWest] =
+                "West to Champions' Guild and Varrock south gate." +
+                    "|South through farms to Al Kharid and Lumbridge." +
+                    "|Sheep lay this way." +
+                    "|East to Al Kharid mine and follow the path north to Varrock east gate."
+
+            val varrockEast = CoordGrid(0, 51, 52, 19, 5)
+            this[varrockEast] =
+                "West to Champions' Guild and Varrock south gate." +
+                    "|South to large Mining area and Al Kharid." +
+                    "|North to Varrock mine and Varrock east gate." +
+                    "|Follow the path east to the Dig Site (members only)."
+
+            val kourend = CoordGrid(0, 27, 57, 57, 34)
+            this[kourend] =
+                "West to Shayzien and Lovakengj." +
+                    "|South to Hosidius." +
+                    "|North to Arceuus and Port Piscarilius." +
+                    "|East to Port Piscarilius."
         }
     }
 }

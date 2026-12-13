@@ -146,6 +146,16 @@ constructor(
             multiplier = multiplier,
         )
 
+    /** @see [PlayerAttackManager.rollMagicalMeleeAccuracy] (melee attack roll vs Magic defence) */
+    public fun rollMagicalMeleeAccuracy(
+        source: ProtectedAccess,
+        target: PathingEntity,
+        attackType: MeleeAttackType?,
+        attackStyle: MeleeAttackStyle?,
+        multiplier: Double,
+    ): Boolean =
+        manager.rollMagicalMeleeAccuracy(source.player, target, attackType, attackStyle, multiplier)
+
     /** @see [PlayerAttackManager.rollMeleeMaxHit] */
     public fun rollMeleeMaxHit(
         source: ProtectedAccess,

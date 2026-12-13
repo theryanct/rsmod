@@ -26,3 +26,6 @@ troll_prison_guard1_awake 0_44_157_16_31
 troll_prison_guard2_awake 0_44_157_16_35
 # Taverley Dungeon magic axe room borders the Dwarven Mine square on the Wiki maps.
 magicaxe 0_46_153_11_3
+# Tarn's Lair's entrance is inside Abandoned Mine level 1: the Wiki's 'Outside Tarn's Lair' animated spades sit in that square.
+lotr_possessed_spade 0_53_150_28_57
+lotr_possessed_spade 0_53_150_37_48
