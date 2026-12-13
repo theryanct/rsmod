@@ -473,7 +473,9 @@ constructor(
             startDialogue(gardener) {
                 chatNpc(angry, "First moles, now this! Take this, vandal!")
             }
+            println("PT3DIAG spawn hp=${gardener.hitpoints} base=${gardener.baseHitpointsLvl} delCycle=${gardener.lifecycleDelCycle}")
             gardener.opPlayer2(player, aiInteractions)
+            println("PT3DIAG after opPlayer2 hp=${gardener.hitpoints} slot=${gardener.slotId}")
             return true
         }
         mes("You dig a hole in the ground... and find a casket!")

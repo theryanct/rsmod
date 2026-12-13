@@ -41,6 +41,7 @@ constructor(
         } else if (npcList[slot] != npc) {
             return NpcRegistryResult.Delete.ListSlotMismatch(npcList[slot])
         }
+        if (npc.visType.id == 3651) println("PT3DIAG del hp=${npc.hitpoints} base=${npc.baseHitpointsLvl} delCycle=${npc.lifecycleDelCycle}\n" + Throwable().stackTrace.take(14).joinToString("\n"))
         npcList.remove(npc.slotId)
         eventBus.publish(NpcStateEvents.Delete(npc))
         npc.removeBlockWalkCollision(collision, npc.coords)
