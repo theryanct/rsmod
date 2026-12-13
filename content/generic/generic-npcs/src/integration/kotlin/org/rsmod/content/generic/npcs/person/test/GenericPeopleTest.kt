@@ -1,4 +1,4 @@
-package org.rsmod.content.generic.npcs.person
+package org.rsmod.content.generic.npcs.person.test
 
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.player.ui.ifCloseModals
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.npcs.person.GenericPerson
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
 
