@@ -175,6 +175,22 @@ class ServedClimbsTest {
         }
 
     /**
+     * The isolated pairs the ladder guess misses by a whole map area (the Lunar Isle mine's slanty
+     * ladder, the mah3 cellar stairs) and the basement exits whose trapdoor is the partner (the
+     * Champions' Guild, the vmq4 Janus house): each lands on its partner's approach tile.
+     */
+    @Test
+    fun GameTestState.`isolated climb pairs land beside their partner`() =
+        runGameTest(TransportFallback::class, LadderFallback::class) {
+            climb("lunar_mine_slanty_ladder_down", "Climb-down", CoordGrid(2142, 3944, 0), listOf(CoordGrid(2330, 10352, 2)))
+            climb("lunar_mine_slanty_ladder_up", "Climb-up", CoordGrid(2330, 10353, 2), listOf(CoordGrid(2141, 3944, 0)))
+            climb("mah3_cellar_stairs_down", "Climb-down", CoordGrid(2854, 3868, 0), listOf(CoordGrid(2810, 10267, 0)))
+            climb("mah3_cellar_stairs", "Climb-up", CoordGrid(2811, 10267, 0), listOf(CoordGrid(2856, 3868, 0)))
+            climb("champions_ladderup", "Climb-up", CoordGrid(3190, 9758, 0), listOf(CoordGrid(3190, 3356, 0)))
+            climb("vmq4_janus_basement_stairs", "Climb-up", CoordGrid(1641, 9492, 0), listOf(CoordGrid(1644, 3092, 0)))
+        }
+
+    /**
      * Both climb blocks: every landing is walkable on the real map, and from every map-placed landing
      * the game's reach check reaches one of the partner locs, from a tile other than the partner's.
      */
@@ -286,6 +302,8 @@ class ServedClimbsTest {
             setOf(
                 881, 4776, 4777, 6086, 6278, 11636, 15896, 15898, 15899, 15901, 16450, 16556, 31029, 31030,
                 48042, 48043, 48047, 51556, 54525, 54526, 55047, 56476, 56607, 57357, 60731, 60732, 62152, 62153,
+                // The isolated pairs and basement trapdoors (Champions' Guild 10558, vmq4 Janus 56512).
+                10558, 14995, 14996, 50508, 50509, 56512,
             )
     }
 }
