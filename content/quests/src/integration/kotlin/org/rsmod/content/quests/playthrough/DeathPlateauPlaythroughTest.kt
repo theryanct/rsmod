@@ -75,6 +75,9 @@ class DeathPlateauPlaythroughTest {
                 // 7-8: another ale, then the gamble: bet his whole purse (200) and win (seeded);
                 // he runs out of money and writes an IOU for the rest (50 -> 55).
                 give("asgarnian_ale")
+                // A spare: Harold keeps an ale handed over even if the chat is closed right after
+                // (as in OSRS), so an interrupted run must be able to hand him another.
+                give("asgarnian_ale")
                 give("coins", HAROLD_PURSE)
                 talk(
                     "death_guard_equiproom",
