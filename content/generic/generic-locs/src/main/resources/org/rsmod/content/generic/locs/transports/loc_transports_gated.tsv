@@ -5,8 +5,6 @@
 # varp:<id><op><n> | item:<id>|<id>...=<qty> (held: inventory or worn). fare: <obj id>=<coins>,
 # taken on use (OSRS Wiki fares, tools/travel/transports_to_tsv.py FARES).
 # loc_id	option	ox	oz	olevel	dx	dz	dlevel	skills	duration	target	gates	fare
-11728	Pick-lock	2601	9481	0	2601	9482	0	82 thieving	10	Door	item:1523=1	
-11728	Pick-lock	2601	9482	0	2601	9481	0	82 thieving	10	Door	item:1523=1	
 10283	Swim	2512	3476	0	2527	3413	0		1	River	stage:Waterfall Quest>0	
 1987	Board	2510	3494	0	2512	3481	0		1	Log raft	stage:Waterfall Quest>0	
 1987	Board	2510	3493	0	2512	3481	0		1	Log raft	stage:Waterfall Quest>0	
@@ -199,8 +197,6 @@
 2634	Mine	2840	3518	0	2837	3519	0	50 mining	10	Rock slide	item:1265|1267|1269|12297|1273|1271|1275|11920|23680|23276|20014|12797|23677|25376|30351|13243=1	
 12656	Enter	2344	3650	0	2344	3655	0		1	Hole	quest:Swan Song	
 12656	Enter	2344	3655	0	2344	3650	0		1	Hole	quest:Swan Song	
-11726	Pick-lock	3190	3957	0	3190	3958	0	23 thieving	1	Door	item:1523=1	
-11726	Pick-lock	3191	3963	0	3191	3962	0	23 thieving	1	Door	item:1523=1	
 41439	Enter	2998	3493	0	2952	5762	0		2	Ruins Entrance	quest:Below Ice Mountain	
 41439	Enter	2998	3494	0	2952	5762	0		2	Ruins Entrance	quest:Below Ice Mountain	
 41439	Enter	2998	3495	0	2952	5762	0		2	Ruins Entrance	quest:Below Ice Mountain	

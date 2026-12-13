@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.transports.TransportFallback
@@ -19,8 +18,10 @@ import org.rsmod.map.CoordGrid
  * plugin's transports.tsv / boats.tsv): each gate kind refuses the move until it holds.
  * - varbit: Lunar Isle's Return Orb (`fremennik_diary_elite_teleport`, 2101,3918 -> 2631,3678)
  *   needs `fremennik_diary_elite_complete`=1 and `fremennik_elite_reward`=1 (both).
- * - item: the Wilderness magic axe hut door (`toollock2` Pick-lock, 3190,3957 -> 3190,3958) needs
- *   a lockpick (obj 1523) held, and 23 Thieving.
+ * - multiloc: the map places the orb's base `fremennik_diary_elite_multi` (Teleport-less); with
+ *   `fremennik_diary_elite_complete`=1 the player sees the orb child, whose row applies.
+ * - item: the Troll Romance ice tunnel (`trollromance_piste_top` Enter, 2778,3869 -> 2772,10232)
+ *   needs a rope (obj 954) held. (TrollRomance binds it in the full server; this checks the gate.)
  * - fare: Andras's row boat (`slepe_boat` Travel, 3671,3544 -> 3661,3277) takes 10,000 coins
  *   (OSRS Wiki "Andras"); with fewer it stays put and takes nothing.
  * The quest gates are content/quests' QuestGatedTransportsTest (they need its quest registry).
@@ -40,15 +41,33 @@ class GatedTransportsTest {
         }
 
     @Test
-    fun GameTestState.`the axe hut door needs a held lockpick`() =
+    fun GameTestState.`the placed orb multiloc uses the visible child's row`() =
         runGameTest(TransportFallback::class) {
-            setUp(HUT_FROM, HUT_TO)
-            player.setBaseLevel(stats.thieving, 23)
-            player.setCurrentLevel(stats.thieving, 23)
-            assertRefused("toollock2", "Pick-lock", HUT_FROM)
-            player.inv[0] = InvObj(obj("lockpick"))
-            assertMoves("toollock2", "Pick-lock", HUT_FROM, HUT_TO)
-            assertEquals(1, player.inv.count(obj("lockpick")), "the lockpick is a requirement, not taken")
+            val complete = cacheTypes.varbits.types.values.first { it.internalName == "fremennik_diary_elite_complete" }
+            val reward = cacheTypes.varbits.types.values.first { it.internalName == "fremennik_elite_reward" }
+            val base = findLocTypes { it.internalName == "fremennik_diary_elite_multi" }.first()
+            setUp(ORB_FROM, ORB_TO)
+            val loc = placeMapLoc(ORB_FROM.translateX(1), base, LocShape.CentrepieceStraight, LocAngle.West)
+            // The orb child shows (and has Teleport) once the diary is complete; the reward is unclaimed.
+            player.setVarBit(complete, 1)
+            player.teleport(ORB_FROM)
+            player.opLoc1(loc)
+            advance(ticks = 6)
+            assertEquals(ORB_FROM, player.coords, "the orb teleported before the elite reward was claimed")
+            player.setVarBit(reward, 1)
+            player.teleport(ORB_FROM)
+            player.opLoc1(loc)
+            advanceUntil({ player.coords == ORB_TO }, timeoutTicks = 10) { "orb multiloc: at ${player.coords}, not $ORB_TO" }
+        }
+
+    @Test
+    fun GameTestState.`the troll romance tunnel needs a held rope`() =
+        runGameTest(TransportFallback::class) {
+            setUp(TUNNEL_FROM, TUNNEL_TO)
+            assertRefused("trollromance_piste_top", "Enter", TUNNEL_FROM)
+            player.inv[0] = InvObj(obj("rope"))
+            assertMoves("trollromance_piste_top", "Enter", TUNNEL_FROM, TUNNEL_TO)
+            assertEquals(1, player.inv.count(obj("rope")), "the rope is a requirement, not taken")
         }
 
     @Test
@@ -103,8 +122,8 @@ class GatedTransportsTest {
     private companion object {
         val ORB_FROM = CoordGrid(2101, 3918, 0)
         val ORB_TO = CoordGrid(2631, 3678, 0)
-        val HUT_FROM = CoordGrid(3190, 3957, 0)
-        val HUT_TO = CoordGrid(3190, 3958, 0)
+        val TUNNEL_FROM = CoordGrid(2778, 3869, 0)
+        val TUNNEL_TO = CoordGrid(2772, 10232, 0)
         val SLEPE_FROM = CoordGrid(3671, 3544, 0)
         val SLEPE_TO = CoordGrid(3661, 3277, 0)
         const val FARE = 10000

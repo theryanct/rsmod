@@ -89,6 +89,14 @@ FARES = {
 }
 COINS = 995
 
+# Rows left out on purpose: our transport would be known-wrong, by (loc id, SP option) -> why.
+EXCLUDED_OPS = {
+    # Door (Magic axe hut).wiki: the lock can fail ("Your chance to successfully unlock the door
+    # depends on your Thieving level") and from inside it just opens; SP models neither.
+    (11726, "pick-lock"): "lockpick door: Wiki fail chance and inside exit not modelled",
+    (11728, "pick-lock"): "lockpick door: Wiki fail chance and inside exit not modelled",
+}
+
 # SP section headers ("# <name>") whose rows are left out: Tutorial Island and group minigames.
 EXCLUDED_SECTIONS = ("tutorial island", "castle wars", "soul wars", "pest control", "barbarian assault",
                      "theatre of blood", "chambers of xeric", "tombs of amascut", "last man standing",
@@ -327,6 +335,8 @@ def write_gated(src_dir, out):
                     raise Drop("Climb op (devops' climbs)")
                 if option.lower() in ("open", "close"):
                     raise Drop("Open/Close (door fallback)")
+                if (loc_id, option.lower()) in EXCLUDED_OPS:
+                    raise Drop(EXCLUDED_OPS[(loc_id, option.lower())])
                 if any(s in section.lower() for s in EXCLUDED_SECTIONS):
                     raise Drop(f"excluded area: {section}")
                 ids = loc_ids(loc_id, option, ops, multi)

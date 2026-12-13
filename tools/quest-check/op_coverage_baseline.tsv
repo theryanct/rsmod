@@ -116,6 +116,7 @@ loc	11721	op2	Pick-lock	10647	Gate
 loc	11722	op2	Pick-lock	10647	Gate
 loc	11723	op2	Pick-lock	10292	Door
 loc	11724	op2	Pick-lock	10291	Door
+loc	11726	op2	Pick-lock	12605	Door
 loc	11727	op2	Pick-lock	12093	Door
 loc	11788	op1	Knock-at	12597	Door
 loc	11788	op1	Knock-at	15436	Door
