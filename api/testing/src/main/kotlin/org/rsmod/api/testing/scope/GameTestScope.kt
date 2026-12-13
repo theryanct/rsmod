@@ -45,6 +45,7 @@ import org.rsmod.api.npc.hit.processor.StandardNpcHitProcessor
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.dig.DigSpots
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.player.hit.processor.DamageOnlyPlayerHitProcessor
 import org.rsmod.api.player.hit.processor.InstantPlayerHitProcessor
@@ -921,6 +922,9 @@ constructor(
         }
 
         private fun bindScriptEvents(injector: Injector) {
+            // DigSpots is process-wide: drop the earlier worlds' handlers before this world's
+            // scripts register theirs.
+            DigSpots.clear()
             val context = injector.getInstance(ScriptContext::class.java)
             for (clazz in scripts) {
                 val script = injector.getInstance(clazz.java)

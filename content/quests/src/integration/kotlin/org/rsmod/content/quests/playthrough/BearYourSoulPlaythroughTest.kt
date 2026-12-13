@@ -84,7 +84,17 @@ class BearYourSoulPlaythroughTest {
     fun GameTestState.`bear your soul aretha declined`() =
         runPlaythrough(
             playthrough(BEAR_YOUR_SOUL, BearYourSoul::class, SpadeDig::class, ArceuusLibraryShelves::class) {
-                give("arceuus_library_soulbearerbook")
+                // The book is found as in the main route: Search a library bookcase until it turns up.
+                locOpUntil(
+                    BOOKCASE,
+                    "Search",
+                    near = LIBRARY,
+                    obj = "arceuus_library_soulbearerbook",
+                    count = 1,
+                    radius = 16,
+                    attempts = 150,
+                )
+                expectCarrying("arceuus_library_soulbearerbook")
                 heldOp("arceuus_library_soulbearerbook", "Read", expectDialogue = true)
                 expectState(BearYourSoul.READ)
                 talk(

@@ -153,6 +153,9 @@ class TempleOfTheEyePlaythroughTest {
 
     /** Quick guide (An Eye for a Favour) 1-3: Persten's amulet, the Mage, the Tea Seller. */
     private fun PlaythroughBuilder.toTea() {
+        // Before the quest no quest wants him: the Tea Seller's ordinary talk (Wiki standard dialogue).
+        talk("tea_seller", at = TEA_SELLER, options = listOf("No thanks."))
+        expectState(0)
         talk("tote_persten_alkharid_parent", at = PERSTEN_AK, options = START)
         expectState(TempleOfTheEye.AMULET)
         expectCarrying("tote_amulet")

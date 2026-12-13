@@ -12,7 +12,8 @@ import org.rsmod.map.CoordGrid
 
 /**
  * Nature Spirit, one step per OSRS Wiki Quick guide step: Filliman's grotto, the mirror and the
- * journal, the stones puzzle, the nature spirit's blessing and three ghasts.
+ * journal, Bloom by a rotting log (the fungus and the used spell earned), the stones puzzle, the
+ * nature spirit's blessing and three ghasts.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -83,10 +84,18 @@ class NatureSpiritPlaythroughTest {
                 // Quick guide 7: Drezel's blessing.
                 talk("priestperiltrappedmonk2", at = DREZEL)
                 expectState(NatureSpirit.BLESSED)
-                // Quick guide 8-9: Bloom by a rotting log, pick a fungus. TODO: no step stands
-                // the player next to a swamp log (the test world has no map locs for Bloom).
-                give("mortmyremushroom")
-                give("used_bloom_spell")
+                // Quick guide 8-9: Bloom by a rotting log (the real map locs loaded around it),
+                // pick a fungus. Casting costs 1-6 Prayer (one random.of(1, 6) roll: pinned to 1)
+                // and turns the spell into the used spell.
+                preloadZone(ROTTING_LOG, radius = 2)
+                standAt(BY_THE_LOG)
+                expectNear(BY_THE_LOG, radius = 0, walkable = true)
+                pinRandom(1)
+                heldOp("bloom_spell", "Cast")
+                expectCarrying("used_bloom_spell")
+                expectNotCarrying("bloom_spell")
+                locOp("log_druidicspirit2", "Pick", near = ROTTING_LOG, radius = 1)
+                expectCarrying("mortmyremushroom")
                 // Quick guide 10: show Filliman the fungus.
                 talk("filliman_tarlock_spirit", options = listOf("Ok, thanks."), scripted = true)
                 expectState(NatureSpirit.PUZZLE)
@@ -150,5 +159,15 @@ class NatureSpiritPlaythroughTest {
         val OUTSIDE_GROTTO = CoordGrid(3440, 3336, 0)
         /** The bench's ground spawns (quests objs.toml). */
         val BENCH = coords("0_53_52_45_9")
+        /**
+         * A Mort Myre rotting log (`log_druidicspirit`, 3510,3330,0: the map loc listed in
+         * loc-reach-allowlist.tsv). Bloom only reaches logs within one tile in the player's zone.
+         */
+        val ROTTING_LOG = CoordGrid(3510, 3330, 0)
+        /**
+         * The log's only walkable neighbour on the real map: the other seven and the log's own tile
+         * are blocked (collision probe of all nine tiles, focused CI run 49096952710).
+         */
+        val BY_THE_LOG = CoordGrid(3509, 3331, 0)
     }
 }

@@ -15,6 +15,7 @@ import org.rsmod.content.quests.ghostsahoy.GhostsAhoyBook
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyManual
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.restlessghost.RestlessGhost
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -25,10 +26,15 @@ import org.rsmod.plugin.scripts.PluginScript
  * manual (Ak-Haranu and Robin), the Robes of Necrovarus (bedsheet, petition, bone key, tomb), the
  * crone's enchantment, Necrovarus commanded and Velorina's Ectophial.
  *
- * Random parts the runner can't drive are set up, each marked TODO: the shipwreck flag's colours
- * (rolled into the server varp `ahoy_progress`, which `setVarbit` can't reach), the stepping-rock
- * falls (1 in 5 per jump), Robin's Runedraw games, the ghost villagers' signature rolls, and the
- * giant lobster (GhostsAhoyBook only counts the lobster it spawned; `npcKilled` spawns its own).
+ * The ghostspeak amulet is earned where OSRS hands it out: Father Urhney, during The Restless
+ * Ghost ([amuletFromUrhney]; that quest is then marked complete). The shipwreck flag's colours
+ * are rolled (three `random.of(1, 3)`) the first time the old man checks the toy boat: pinned all
+ * red, the boat is dyed red and traded for his chest key. Robin's Runedraw games are played, with
+ * each bag's shuffle seed pinned.
+ *
+ * Random parts the runner can't drive are set up, each marked TODO: the stepping-rock falls (1 in
+ * 5 per jump), the ghost villagers' signature rolls, and the giant lobster (GhostsAhoyBook only
+ * counts the lobster it spawned; `npcKilled` spawns its own).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -73,12 +79,14 @@ class GhostsAhoyPlaythroughTest {
     fun GameTestState.`ghosts ahoy needs its requirements`() =
         runPlaythrough(
             playthrough(GHOSTS_AHOY, *SCRIPTS) {
-                give("amulet_of_ghostspeak")
+                // The Restless Ghost only started: Father Urhney's amulet, the quest not complete.
+                setOtherQuestState(RESTLESS_GHOST, RestlessGhost.STARTED)
+                talkUrhney()
                 wear("amulet_of_ghostspeak")
                 completeOtherQuest(PRIEST_IN_PERIL)
                 setLevel("agility", 25)
                 setLevel("cooking", 20)
-                // Without The Restless Ghost: a message, no quest.
+                // Without The Restless Ghost complete: a message, no quest.
                 npcOp("ahoy_velorina", "Talk-to", at = VELORINA, expectDialogue = false)
                 expectState(0)
                 completeOtherQuest(RESTLESS_GHOST)
@@ -91,10 +99,9 @@ class GhostsAhoyPlaythroughTest {
     private fun PlaythroughBuilder.toRobes() {
         // Requirements: Priest in Peril, The Restless Ghost, 25 Agility, 20 Cooking.
         completeOtherQuest(PRIEST_IN_PERIL)
-        completeOtherQuest(RESTLESS_GHOST)
+        amuletFromUrhney()
         setLevel("agility", 25)
         setLevel("cooking", 20)
-        give("amulet_of_ghostspeak")
         wear("amulet_of_ghostspeak")
         // Beginning 2-4: Velorina, Necrovarus at the Ectofuntus, Velorina again.
         talk("ahoy_velorina", at = VELORINA, options = VELORINA_START)
@@ -134,11 +141,18 @@ class GhostsAhoyPlaythroughTest {
         give("reddye")
         useOnHeld("reddye", "ahoy_toy_boat_repaired", options = listOf("Top half"))
         expectNotCarrying("reddye")
-        // TODO: the shipwreck flag's colours are rolled into the server varp ahoy_progress (bits
-        // 0-5), which the runner can't set or read, so the old man's trade is set up: boat
-        // returned (ahoy_subquest_toyboat 2) and his chest key.
-        setVarbit("ahoy_subquest_toyboat", GhostsAhoy.BOAT_RETURNED)
-        give("ahoy_chest_key")
+        give("reddye")
+        useOnHeld("reddye", "ahoy_toy_boat_repaired", options = listOf("Skull emblem"))
+        give("reddye")
+        useOnHeld("reddye", "ahoy_toy_boat_repaired", options = listOf("Bottom half"))
+        // The old man on the shipwreck: his check of the boat rolls the shipwreck flag's three
+        // colours (GhostsAhoyBook.target, random.of(1, 3) per part: 1 = red), pinned all red to
+        // match the boat. He takes it and hands over his chest key.
+        pinRandom(1, 1, 1)
+        talk("ahoy_oldman", at = OLD_MAN, options = listOf("Is this your toy boat?"))
+        expectVarbit("ahoy_subquest_toyboat", GhostsAhoy.BOAT_RETURNED)
+        expectNotCarrying("ahoy_toy_boat_repaired")
+        expectCarrying("ahoy_chest_key")
         // The key on the captain's office chest: the first map scrap.
         locOp("ahoy_chest_locked", "Open", near = OFFICE_CHEST, radius = 2)
         expectCarrying("ahoy_map_scrap_1")
@@ -184,10 +198,26 @@ class GhostsAhoyPlaythroughTest {
             options = listOf("Okay, wait here - I'll get you your bow."),
         )
         expectVarbit("ahoy_subquest_bow", 1)
-        // TODO: Robin's Runedraw is random (shuffled bag, his draws) and the debt lives in the
-        // server varp ahoy_progress: set up the signed bow (ahoy_subquest_bow 2) instead.
-        setVarbit("ahoy_subquest_bow", 2)
-        give("oak_longbow_signed")
+        // Robin's Runedraw: each game's bag is shuffled from random.of(0, Int.MAX_VALUE - 1). Seed
+        // 54 (java.util.Random) puts a 6 first and the Death rune second, so you draw once and
+        // Robin draws Death. Two wins leave him owing 100 and he signs the bow.
+        give("oak_longbow")
+        give("coins", 2 * 25)
+        pinRandom(54, 54)
+        talk(
+            "ahoy_robin",
+            at = ROBIN,
+            options =
+                listOf(
+                    "Yes, I'll give you a game.",
+                    "Draw a rune (you have 0 points).",
+                    "Yes, I'll give you a game.",
+                    "Draw a rune (you have 0 points).",
+                ),
+        )
+        expectNotCarrying("oak_longbow")
+        expectVarbit("ahoy_subquest_bow", 2)
+        expectCarrying("oak_longbow_signed")
         talk("ahoy_akharanu")
         expectCarrying("ahoy_translation_manual")
         expectNotCarrying("oak_longbow_signed")
@@ -251,6 +281,25 @@ class GhostsAhoyPlaythroughTest {
         }
     }
 
+    /**
+     * The Restless Ghost's Quick guide 2 (as in F2pPlaythroughTest): with that quest started,
+     * Father Urhney hands over the ghostspeak amulet; then it is marked complete (a requirement).
+     */
+    private fun PlaythroughBuilder.amuletFromUrhney() {
+        setOtherQuestState(RESTLESS_GHOST, RestlessGhost.STARTED)
+        talkUrhney()
+        completeOtherQuest(RESTLESS_GHOST)
+    }
+
+    private fun PlaythroughBuilder.talkUrhney() {
+        talk(
+            "father_urhney",
+            at = URHNEY,
+            options = listOf("Father Aereck sent me to talk to you.", "He's got a ghost haunting his graveyard."),
+        )
+        expectCarrying("amulet_of_ghostspeak")
+    }
+
     private fun PlaythroughBuilder.materialsTaken() {
         expectNotCarrying("ahoy_book_of_haricanto")
         expectNotCarrying("ahoy_translation_manual")
@@ -258,6 +307,8 @@ class GhostsAhoyPlaythroughTest {
     }
 
     private companion object {
+        /** Robin's spawn (quests npcs.toml `ahoy_robin` 0_57_54_28_38). */
+        val ROBIN = CoordGrid(3676, 3494, 0)
         val SCRIPTS =
             arrayOf<KClass<out PluginScript>>(
                 GhostsAhoy::class,
@@ -265,6 +316,8 @@ class GhostsAhoyPlaythroughTest {
                 GhostsAhoyManual::class,
                 GhostsAhoyRobes::class,
                 SpadeDig::class,
+                // Father Urhney's ghostspeak amulet.
+                RestlessGhost::class,
             )
 
         val VELORINA_START = listOf("Why, what is the matter?", "No - could you tell me?", "Yes.")
@@ -277,6 +330,10 @@ class GhostsAhoyPlaythroughTest {
         val INNKEEPER = coords("0_57_54_32_42")
         val AKHARANU = coords("0_57_54_42_41")
         val CAPTAIN = coords("0_57_54_56_31")
+        /** The old man's spawn on the shipwreck (quests npcs.toml `ahoy_oldman` 1_56_55_35_23). */
+        val OLD_MAN = coords("1_56_55_35_23")
+        /** Father Urhney's world spawn in Lumbridge Swamp (as F2pPlaythroughTest's Restless Ghost). */
+        val URHNEY = coords("0_49_49_10_38")
 
         /** GhostsAhoyBook's chest coords (the scraps are keyed on them). */
         val OFFICE_CHEST = CoordGrid(3619, 3545, 1)
