@@ -23,8 +23,9 @@ class FarmingGuildOpsTest {
     fun GameTestState.`searching the twisted bush finds nothing`() =
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, TwistedBush::class) {
+                placeLoc("twisted_bow_bush", BUSH)
                 standAt(BUSH_STAND, teleport = true)
-                locOp("twisted_bow_bush", "Search", near = BUSH, radius = 1)
+                locOp("twisted_bow_bush", "Search", near = BUSH, radius = 0)
                 idle(2)
                 expectMessage(TwistedBush.SEARCH_MESSAGE)
             }
@@ -53,9 +54,12 @@ class FarmingGuildOpsTest {
         )
 
     private companion object {
-        /** Wiki "Twisted bush" map: 1275,3745, outside the Farming Guild. */
-        val BUSH = CoordGrid(1275, 3745, 0)
-        val BUSH_STAND = CoordGrid(1275, 3743, 0)
+        /**
+         * The bush is staged on the approach south of the guild door: the Wiki map's 1275,3745 is
+         * a marker, not a checked tile. KourendDiaryMediumTest stands at 1248,3722 (walkable).
+         */
+        val BUSH = CoordGrid(1248, 3720, 0)
+        val BUSH_STAND = CoordGrid(1248, 3722, 0)
         const val PATCH_LOC = "farming_celastrus_patch_1"
         /** As CelastrusPatchTest: the celastrus patch in the guild's advanced tier. */
         val PATCH = CoordGrid(1243, 3749, 0)
