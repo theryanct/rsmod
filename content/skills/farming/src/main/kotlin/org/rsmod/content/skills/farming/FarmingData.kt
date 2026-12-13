@@ -817,4 +817,130 @@ internal object FarmingData {
     const val ATTAS_SAVE_MULTIPLIER = 1.05
 
     const val RAKE_XP = 4.0
+
+    /* Disease (Wiki "Disease (Farming)") */
+
+    /**
+     * A crop's disease odds and its diseased/dead stage values.
+     *
+     * [chances]: out of 128, per growth cycle, by the patch's compost (0 none, 1 compost, 2
+     * supercompost, 3 ultracompost): the Wiki table "Disease Chance per Cycle" / "with Compost" /
+     * "with Supercompost" / "with Ultracompost" (which already holds the 1/128 floor).
+     *
+     * [stages]: the growing stages that can turn diseased. The roll is made as the crop ends that
+     * stage's cycle; diseased, it stays at the stage (Wiki: "the crop stops growing and does not
+     * advance to the next stage"). Wiki: never in the first stage (stage 0, the seed) nor once
+     * fully grown.
+     *
+     * Stage values (cache multilocs, rev 243): stage s (1-based) shows [diseasedValue] + s - 1
+     * diseased and [deadValue] + s - 1 dead.
+     */
+    class DiseaseSpec(val chances: List<Int>, val stages: IntRange, val diseasedValue: Int, val deadValue: Int) {
+        init {
+            check(stages.first >= 1 && stages.last <= MAX_DISEASE_STAGE) { "disease stages $stages" }
+        }
+    }
+
+    /**
+     * Wiki "Farming", "Growth timing": the growth tick clocks, "every 5 minutes, every 10 minutes,
+     * every 20 minutes, every 40 minutes, and so on" (the table: 5, 10, 20, 40, 80, 160, 320, 640).
+     */
+    private val GROWTH_TICK_MINUTES = listOf(5, 10, 20, 40, 80, 160, 320, 640)
+
+    /**
+     * Wiki "Disease (Farming)": a diseased crop's cycle is "one tier slower than if it were
+     * healthy". 640 minutes, the slowest tier, has no slower one: unsourced, it stays 640 (no crop
+     * that catches disease here grows on it).
+     */
+    fun diseasedCycleMinutes(minutesPerCycle: Int): Int =
+        GROWTH_TICK_MINUTES.firstOrNull { it > minutesPerCycle } ?: minutesPerCycle
+
+    /** The highest stage the 4-bit saved disease stage can hold. */
+    const val MAX_DISEASE_STAGE = 15
+
+    /**
+     * Wiki "Disease (Farming)" table: "All Herbs", 3 cycles with a chance, 27/128, compost 14/128,
+     * supercompost 6/128, ultracompost 3/128. Cache farming_herb_patch_N: diseased stages 1-3 at
+     * 128 + 3 per herb in the multiloc's order (huasca sits at 173, so kwuarm+ follow avantoe),
+     * dead herbs 170-172 for every herb.
+     */
+    private val HERB_CHANCES = listOf(27, 14, 6, 3)
+    private val HERB_DISEASED =
+        mapOf(
+            "guam" to 128,
+            "marrentill" to 131,
+            "tarromin" to 134,
+            "harralander" to 137,
+            "ranarr" to 140,
+            "toadflax" to 143,
+            "irit" to 146,
+            "avantoe" to 149,
+            "kwuarm" to 152,
+            "snapdragon" to 155,
+            "cadantine" to 158,
+            "lantadyme" to 161,
+            "dwarf_weed" to 164,
+            "torstol" to 167,
+        )
+    private const val HERB_DEAD = 170
+
+    /**
+     * Wiki table: "All Fruit trees", 18/128, 9/128, 4/128, 2/128, and "fruit trees can become
+     * diseased in 4 of their 6 growth cycles". Which 4: stages 1-4 is this server's reading (the
+     * cache has diseased variants for stages 1-5). Cache farming_fruit_tree_patch_N: stage s
+     * diseased at seed + 12 + s, dead at seed + 18 + s (e.g. apple 8: 21-25 / 27-31).
+     */
+    private val FRUIT_TREE_CHANCES = listOf(18, 9, 4, 2)
+    private val FRUIT_TREES = listOf("apple", "banana", "orange", "curry", "pineapple", "papaya", "palm", "dragonfruit")
+
+    /**
+     * Wiki table: "Maple Trees" 7 cycles 13/128, 7, 3, 2; "Magic Tree" 11 cycles 9/128, 5, 2, 1.
+     * Cache farming_tree_patch_N: stage s diseased at seed + 64 + s, dead at seed + 128 + s (maple
+     * 24: 89-95 / 153-159; magic 48: 113-123 / 177-187).
+     */
+    private val TREE_CHANCES = mapOf("maple" to listOf(13, 7, 3, 2), "magic" to listOf(9, 5, 2, 1))
+
+    /**
+     * Crops that can catch disease. Every other crop has no Wiki disease rate, so disease stays
+     * off for it (tagged, one line per kind):
+     * - no Wiki disease rate: allotments potato, onion, cabbage, tomato, sweetcorn, strawberry,
+     *   watermelon;
+     * - no Wiki disease rate: flowers marigold, rosemary, nasturtium, woad, limpwurt;
+     * - no Wiki disease rate: hops barley, hammerstone, asgarnian, jute, yanillian;
+     * - no Wiki disease rate: trees oak, willow, yew; the calquat; hardwoods teak, mahogany;
+     *   the spirit tree; celastrus; the redwood;
+     * - no Wiki disease rate: bushes redberry, cadavaberry, dwellberry, jangerberry, whiteberry
+     *   (poison ivy: Wiki "Poison ivy bushes are immune to disease"); cactus, potato cactus;
+     *   belladonna; bittercap;
+     * - no Wiki disease rate: the anima plants attas, iasor, kronos.
+     */
+    val disease: Map<String, DiseaseSpec> by lazy {
+        val byKey = crops.associateBy { it.key }
+        val out = HashMap<String, DiseaseSpec>()
+        for ((key, value) in HERB_DISEASED) {
+            out[key] = DiseaseSpec(HERB_CHANCES, 1..3, value, HERB_DEAD)
+        }
+        for (key in FRUIT_TREES) {
+            val seed = byKey.getValue(key).seedValue
+            out[key] = DiseaseSpec(FRUIT_TREE_CHANCES, 1..4, seed + 13, seed + 19)
+        }
+        for ((key, chances) in TREE_CHANCES) {
+            val crop = byKey.getValue(key)
+            out[key] = DiseaseSpec(chances, 1 until crop.cycles, crop.seedValue + 65, crop.seedValue + 129)
+        }
+        out
+    }
+
+    /**
+     * Wiki "Disease (Farming)", "Eliminating disease risk": the My Arm's herb patch (Troll
+     * Stronghold) and the Harmony Island herb patch are disease-free. (Falador Park's tree patch
+     * after the Falador elite diary: checked in [Farming], it needs the diary.)
+     */
+    val diseaseFreePatches = setOf("herb_troll_stronghold", "herb_harmony")
+
+    /**
+     * Wiki "Farming", "Disease-free patches": "With the elite tier of the Falador Diary complete,
+     * the tree patch in Falador Park will no longer become diseased."
+     */
+    const val FALADOR_PARK_TREE = "tree_falador"
 }

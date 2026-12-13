@@ -317,6 +317,8 @@ constructor(
             return
         }
         val patch = patchesByLoc[loc.id] ?: return
+        // Act on the patch as it is now (a cycle may have ended since the last refresh).
+        player.advanceDisease(patch)
         when (label) {
             "rake" -> rake(loc, patch, op)
             "harvest",
@@ -337,7 +339,12 @@ constructor(
      * 10 watered (trees: health checked), 11-14 harvest lives, 15 tree stump, 16 protected, 17 a
      * scarecrow stands in the (flower) patch; [time varp] minute
      * the crop was planted (trees, once checked: minute the tree was cut down; the checked redwood:
-     * the sides' respawn base second, see [redwoodCutSides]). */
+     * the sides' respawn base tick, see [redwoodCutSides]).
+     * Disease (Wiki "Disease (Farming)"; bits that older saves hold as 0 = healthy, never rolled):
+     * 18 diseased, 19 dead, 20-23 the stage it caught disease at (frozen there), 24-27 the last
+     * stage whose end-of-cycle disease roll is done (so a roll is never made twice), 28 disease
+     * tracked: set when planted from this build on, so a crop already in an older save is never
+     * rolled for retroactively (it grows on healthy, as it was saved). */
 
     private class State(
         var weeds: Int,
@@ -348,6 +355,11 @@ constructor(
         var stump: Boolean = false,
         var protected: Boolean = false,
         var scarecrow: Boolean = false,
+        var diseased: Boolean = false,
+        var dead: Boolean = false,
+        var diseaseStage: Int = 0,
+        var rolledStage: Int = 0,
+        var tracked: Boolean = false,
     ) {
         fun pack(): Int =
             (weeds and 3) or
@@ -357,7 +369,21 @@ constructor(
                 ((lives and 15) shl 11) or
                 ((if (stump) 1 else 0) shl 15) or
                 ((if (protected) 1 else 0) shl 16) or
-                ((if (scarecrow) 1 else 0) shl 17)
+                ((if (scarecrow) 1 else 0) shl 17) or
+                ((if (diseased) 1 else 0) shl 18) or
+                ((if (dead) 1 else 0) shl 19) or
+                ((diseaseStage and 15) shl 20) or
+                ((rolledStage and 15) shl 24) or
+                ((if (tracked) 1 else 0) shl 28)
+
+        /** A fresh planting: no disease, nothing rolled, rolls from now on. */
+        fun startDisease() {
+            diseased = false
+            dead = false
+            diseaseStage = 0
+            rolledStage = 0
+            tracked = true
+        }
     }
 
     private fun unpack(value: Int): State =
@@ -370,6 +396,11 @@ constructor(
             stump = (value shr 15) and 1 == 1,
             protected = (value shr 16) and 1 == 1,
             scarecrow = (value shr 17) and 1 == 1,
+            diseased = (value shr 18) and 1 == 1,
+            dead = (value shr 19) and 1 == 1,
+            diseaseStage = (value shr 20) and 15,
+            rolledStage = (value shr 24) and 15,
+            tracked = (value shr 28) and 1 == 1,
         )
 
     private fun Player.state(patch: Patch): State =
@@ -389,9 +420,73 @@ constructor(
 
     private fun nowMinutes(): Int = FarmingClock.nowMinutes()
 
-    /** Growth cycles completed (capped at the crop's cycles = fully grown). */
-    private fun Player.stage(patch: Patch, crop: Crop): Int =
+    /**
+     * Growth cycles completed (capped at the crop's cycles = fully grown). A diseased or dead crop
+     * stays at the stage it caught disease at (Wiki: "the crop stops growing").
+     */
+    private fun Player.stage(patch: Patch, crop: Crop): Int {
+        val state = state(patch)
+        if (state.diseased || state.dead) return state.diseaseStage
+        return elapsedCycles(patch, crop)
+    }
+
+    /** Cycles since planting, as if healthy (capped at fully grown). */
+    private fun Player.elapsedCycles(patch: Patch, crop: Crop): Int =
         (max(0, nowMinutes() - planted(patch)) / crop.minutesPerCycle).coerceAtMost(crop.cycles)
+
+    /**
+     * Brings [patch]'s disease up to now, offline time included: one roll (the seeded game random)
+     * for each growing stage whose cycle has ended since the last roll, then death. Saved without
+     * a client refresh (the caller refreshes).
+     *
+     * Wiki "Disease (Farming)": "When a healthy crop ends a growth cycle, there is a chance it may
+     * become diseased"; compost/supercompost/ultracompost lower the chance (the table); a farmer
+     * paid to watch the patch ([State.protected]) prevents it; listed patches are immune.
+     * Death: a crop left uncured dies when its diseased cycle ends, this server's reading of "may
+     * die at the end of the diseased cycle if left uncured" (no odds are given, so it always dies).
+     * The diseased cycle starts as the cycle that turned it diseased ends and lasts one growth tick
+     * tier slower than the crop's (Wiki: "The cycle length of a diseased crop will tend to become
+     * one tier slower than if it were healthy", Mod Ash 3 February 2023).
+     */
+    private fun Player.advanceDisease(patch: Patch) {
+        val state = state(patch)
+        val crop = state.crop ?: return
+        val spec = FarmingData.disease[crop.key] ?: return
+        if (!state.tracked || state.dead || state.stump || state.watered) return
+        val elapsed = elapsedCycles(patch, crop)
+        var changed = false
+        if (!state.diseased && !diseaseFree(patch, state)) {
+            val from = max(state.rolledStage + 1, spec.stages.first)
+            // A stage's roll comes when its cycle has ended (elapsed > stage).
+            val to = minOf(spec.stages.last, elapsed - 1)
+            for (stage in from..to) {
+                state.rolledStage = stage
+                changed = true
+                val chance = spec.chances[state.compost.coerceIn(0, spec.chances.lastIndex)]
+                if (random.of(DISEASE_ROLL) < chance) {
+                    state.diseased = true
+                    state.diseaseStage = stage
+                    break
+                }
+            }
+        }
+        val diseasedFrom = (state.diseaseStage + 1) * crop.minutesPerCycle
+        val diesAt = diseasedFrom + FarmingData.diseasedCycleMinutes(crop.minutesPerCycle)
+        if (state.diseased && nowMinutes() - planted(patch) >= diesAt) {
+            state.diseased = false
+            state.dead = true
+            changed = true
+        }
+        if (changed) {
+            VarPlayerIntMapSetter.set(this, FarmingVarps.byName.getValue(patch.stateVarp), state.pack())
+        }
+    }
+
+    /** Wiki "Eliminating disease risk": a paid farmer, the immune patches, Falador Park (elite). */
+    private fun Player.diseaseFree(patch: Patch, state: State): Boolean =
+        state.protected ||
+            patch.key in FarmingData.diseaseFreePatches ||
+            (patch.key == FarmingData.FALADOR_PARK_TREE && diaries.claimed(this, DiaryRegion.Falador, DiaryTier.Elite))
 
     private fun Player.isGrown(patch: Patch, crop: Crop): Boolean =
         (crop.kind in TREE_LIKE && state(patch).watered) || stage(patch, crop) >= crop.cycles
@@ -412,6 +507,11 @@ constructor(
         val state = state(patch)
         if (state.scarecrow) return SCARECROW_VALUE
         val crop = state.crop ?: return state.weeds
+        val disease = FarmingData.disease[crop.key]
+        if (disease != null && (state.diseased || state.dead)) {
+            val base = if (state.dead) disease.deadValue else disease.diseasedValue
+            return base + state.diseaseStage - 1
+        }
         if (crop.kind == Kind.Redwood && state.watered) {
             val cut = redwoodCutSides(this)
             return if (cut == 0) crop.checkedValue else FarmingData.REDWOOD_SIDES_BASE + cut
@@ -447,6 +547,8 @@ constructor(
         keldaGrow(player)
         FarmingHooks.onRefresh.forEach { it(player) }
         QuestPatches.advance(player, random)
+        // Disease runs for every patch, near or not (crops grow while the player is away).
+        for (patch in FarmingData.patches) player.advanceDisease(patch)
         val coords = player.coords
         // Every area in range; the nearest is written last so it wins a shared transmit letter.
         val inRange =
@@ -744,6 +846,7 @@ constructor(
         }
         state.crop = crop
         state.watered = false
+        state.startDisease()
         state.lives = if (crop.fixedYield > 0) 1 else crop.baseLives + state.compost
         state.protected = false
         player.save(patch, state, planted = nowMinutes())
@@ -1165,7 +1268,11 @@ constructor(
             return
         }
         val status =
-            if (player.isGrown(patch, crop)) "is fully grown"
+            // Unsourced, authored like the rest of this framework line: the Wiki "Disease (Farming)"
+            // page gives no Inspect text for a diseased or dead crop.
+            if (state.dead) "has died"
+            else if (state.diseased) "is diseased"
+            else if (player.isGrown(patch, crop)) "is fully grown"
             else {
                 val total = crop.cycles * crop.minutesPerCycle
                 val left = total - (nowMinutes() - player.planted(patch))
@@ -1920,6 +2027,9 @@ constructor(
         const val BIN_SUPER_ROTTING = 95
         const val BIN_SUPER_READY = 112
         const val REFRESH_TICKS = 8
+
+        /** Wiki "Disease (Farming)": chances are out of 128 (a roll of 0-127). */
+        const val DISEASE_ROLL = 128
         const val RAKE_TICKS = 4
         const val HARVEST_TICKS = 3
     }

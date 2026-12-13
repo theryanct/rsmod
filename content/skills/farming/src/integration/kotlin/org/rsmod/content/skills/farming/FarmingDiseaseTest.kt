@@ -1,0 +1,289 @@
+package org.rsmod.content.skills.farming
+
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.inv.LocUOpScript
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.game.type.varbit.UnpackedVarBitType
+import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.game.type.varp.UnpackedVarpType
+import org.rsmod.game.type.varp.VarpTypeList
+import org.rsmod.map.CoordGrid
+
+/**
+ * Farming disease (Wiki "Disease (Farming)"): rolls on the seeded game random as a growth cycle
+ * ends, compost lowers the odds (the Wiki table), a paid farmer prevents it, crops without a Wiki
+ * rate never catch it, a diseased crop stops growing and dies when its (one tier slower) diseased
+ * cycle ends, and the state bits
+ * survive a save. Stage values: the cache multilocs (guam 4 seed .. 8 grown, 128-130 diseased,
+ * 170-172 dead).
+ */
+@Execution(ExecutionMode.SAME_THREAD) // skews the shared farming clock
+class FarmingDiseaseTest {
+    class Deps @Inject constructor(val varBits: VarBitTypeList, val varps: VarpTypeList)
+
+    @Test
+    fun GameTestState.`a seeded roll makes a herb diseased and it stops growing`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val herbs = plantGuam(deps, compost = false)
+                // Stage 1's cycle ends at +40 min (guam: 4 x 20): one roll, pinned to 0 (< 27/128).
+                FarmingClock.skewMinutes += 40
+                random.fill(0, 1)
+                FarmingHooks.refresh(player)
+                // Diseased at stage 1 (128), not grown on to stage 2 (healthy guam: 6).
+                assertTrue(player.vars[herbs.transmit] == 128) { "not diseased: transmit=${player.vars[herbs.transmit]}" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    @Test
+    fun GameTestState.`an uncured diseased herb dies the next cycle and clears`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val herbs = plantGuam(deps, compost = false)
+                FarmingClock.skewMinutes += 40
+                random.fill(0, 1)
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 128) { "not diseased: transmit=${player.vars[herbs.transmit]}" }
+                // Wiki: the diseased cycle is one growth tick tier slower (herbs 20 -> 40 minutes),
+                // so at +60 it is still diseased and at +80 it has died.
+                FarmingClock.skewMinutes += 20
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 128) { "died too soon: transmit=${player.vars[herbs.transmit]}" }
+                FarmingClock.skewMinutes += 20
+                FarmingHooks.refresh(player)
+                // Cache: dead herbs at stage 1 = 170 ("Clear").
+                assertTrue(player.vars[herbs.transmit] == 170) { "not dead: transmit=${player.vars[herbs.transmit]}" }
+                opNamed(herbs.patch, herbs.type, herbs.transmit, "Clear")
+                advanceUntil({ player.vars[herbs.transmit] == 3 }, timeoutTicks = 10) {
+                    "dead herbs not cleared: transmit=${player.vars[herbs.transmit]}"
+                }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /** Wiki table: herbs 27/128, with compost 14/128. A roll of 14 diseases only an uncomposted herb. */
+    @Test
+    fun GameTestState.`compost lowers the disease chance`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val herbs = plantGuam(deps, compost = true)
+                FarmingClock.skewMinutes += 40
+                random.fill(14, 1)
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 6) { "composted herb diseased: transmit=${player.vars[herbs.transmit]}" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /** Wiki: a farmer paid to watch the patch "ensure[s] that it grows to completion". */
+    @Test
+    fun GameTestState.`a protected tree never catches disease`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                player.stats[stats.farming] = 45
+                val transmit = varbit(deps, "farming_transmit_a")
+                val type = loc("farming_tree_patch_1")
+                val patch = placeMapLoc(TREE, type)
+                player.teleport(TREE.translateX(-1))
+                giveTools()
+                player.inv[0] = InvObj(obj("plantpot_maple_sapling"))
+                FarmingHooks.refresh(player)
+                rake(patch, type, transmit)
+                player.useOnLoc(patch, 0)
+                // Cache: maple 24 seedling .. 32 grown (8 x 40 min).
+                advanceUntil({ player.vars[transmit] == 24 }, timeoutTicks = 10) {
+                    "maple not planted: transmit=${player.vars[transmit]}"
+                }
+                // A paid farmer (the state's protected bit, as the gardener's Pay sets it).
+                val state = varp(deps, "farming_tree_taverley_state")
+                VarPlayerIntMapSetter.set(player, state, player.vars[state] or (1 shl 16))
+                // Every roll that could come would disease it (0 < 13/128); none may come.
+                FarmingClock.skewMinutes += 320
+                random.fill(0, 10)
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[transmit] == 32) { "protected maple not grown: transmit=${player.vars[transmit]}" }
+                // The fill stands for "a roll, if one were made": unread is the point here.
+                random.clearQueued()
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /** Potatoes have no Wiki disease rate: disease stays off for them. */
+    @Test
+    fun GameTestState.`a crop with no wiki rate never catches disease`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val transmit = varbit(deps, "farming_transmit_a")
+                val type = loc("farming_veg_patch_1")
+                val patch = placeMapLoc(VEG, type)
+                player.teleport(VEG.translateX(-1))
+                giveTools()
+                player.inv[0] = InvObj(obj("potato_seed"), 3)
+                FarmingHooks.refresh(player)
+                rake(patch, type, transmit)
+                player.useOnLoc(patch, 0)
+                advanceUntil({ player.vars[transmit] > 3 }, timeoutTicks = 10) {
+                    "potatoes not planted: transmit=${player.vars[transmit]}"
+                }
+                FarmingClock.skewMinutes += 1_000
+                random.fill(0, 10)
+                FarmingHooks.refresh(player)
+                val child = stageLoc(type, player.vars[transmit])
+                assertTrue(child.op.any { it.equals("Harvest", ignoreCase = true) }) {
+                    "potatoes not grown: transmit=${player.vars[transmit]} (${child.internalName})"
+                }
+                // The fill stands for "a roll, if one were made": unread is the point here.
+                random.clearQueued()
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /**
+     * Save: a crop from an older save (no disease bits) is never rolled for, so it grows on
+     * healthy; the disease bits of a new planting survive a relog (the production save).
+     */
+    @Test
+    fun GameTestState.`old saves load healthy and disease bits survive a relog`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val herbs = plantGuam(deps, compost = false)
+                val state = varp(deps, "farming_falador_herb_state")
+                // An older save: the same planting without bits 18+.
+                val old = player.vars[state] and 0x3FFFF
+                VarPlayerIntMapSetter.set(player, state, old)
+                FarmingClock.skewMinutes += 80
+                random.fill(0, 10)
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 8) { "old-save guam not grown: transmit=${player.vars[herbs.transmit]}" }
+                assertTrue(player.vars[state] == old) { "old save changed: ${player.vars[state]} vs $old" }
+                // As in the tree test: the 0 fill is the roll that must never come.
+                random.clearQueued()
+                relog()
+                assertTrue(player.vars[state] == old) { "old save not loaded as saved: ${player.vars[state]} vs $old" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    @Test
+    fun GameTestState.`a diseased herb is still diseased after a relog`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val herbs = plantGuam(deps, compost = false)
+                val state = varp(deps, "farming_falador_herb_state")
+                FarmingClock.skewMinutes += 40
+                random.fill(0, 1)
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 128) { "not diseased: transmit=${player.vars[herbs.transmit]}" }
+                val saved = player.vars[state]
+                assertTrue(saved and (1 shl 18) != 0) { "no diseased bit: $saved" }
+                relog()
+                assertTrue(player.vars[state] == saved) { "state after relog ${player.vars[state]} vs $saved" }
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 128) { "relogged herb: transmit=${player.vars[herbs.transmit]}" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    private class Planted(val patch: BoundLocInfo, val type: UnpackedLocType, val transmit: UnpackedVarBitType)
+
+    /** Falador's herb patch: rake, optionally compost, plant a guam seed (transmit 4). */
+    private fun GameTestScope.plantGuam(deps: Deps, compost: Boolean): Planted {
+        player.setFeature(Feature.NotedGathering, false)
+        player.stats[stats.farming] = 9
+        val transmit = varbit(deps, "farming_transmit_d")
+        val type = loc("farming_herb_patch_1")
+        val patch = placeMapLoc(HERB, type)
+        player.teleport(HERB.translateX(-1))
+        giveTools()
+        player.inv[0] = InvObj(obj("guam_seed"))
+        FarmingHooks.refresh(player)
+        rake(patch, type, transmit)
+        if (compost) {
+            player.inv[5] = InvObj(obj("bucket_compost"))
+            player.useOnLoc(patch, 5)
+            advanceUntil({ player.inv.count(obj("bucket_compost")) == 0 }, timeoutTicks = 10) { "compost not used" }
+        }
+        player.useOnLoc(patch, 0)
+        advanceUntil({ player.vars[transmit] == 4 }, timeoutTicks = 10) {
+            "guam not planted: transmit=${player.vars[transmit]}"
+        }
+        return Planted(patch, type, transmit)
+    }
+
+    private fun GameTestScope.giveTools() {
+        player.clearInv()
+        player.inv[1] = InvObj(obj("rake"))
+        player.inv[2] = InvObj(obj("spade"))
+        player.inv[3] = InvObj(obj("dibber"))
+    }
+
+    private fun varbit(deps: Deps, name: String): UnpackedVarBitType =
+        deps.varBits.values.first { it.internalName == name }
+
+    private fun varp(deps: Deps, name: String): UnpackedVarpType = deps.varps.values.first { it.internalName == name }
+
+    private fun GameTestScope.loc(name: String): UnpackedLocType = findLocTypes { it.internalName == name }.first()
+
+    private fun GameTestScope.obj(name: String) = firstObjType { it.internalName == name }
+
+    private fun GameTestScope.rake(patch: BoundLocInfo, base: UnpackedLocType, transmit: UnpackedVarBitType) {
+        opNamed(patch, base, transmit, "Rake")
+        advanceUntil({ player.vars[transmit] == 3 }, timeoutTicks = 100) {
+            "not raked: transmit=${player.vars[transmit]}"
+        }
+    }
+
+    private fun GameTestScope.stageLoc(base: UnpackedLocType, value: Int): UnpackedLocType {
+        val childId = base.multiLoc.getOrNull(value)?.let { it.toInt() and 0xFFFF }
+        val child = childId?.let { locTypes[it] }
+        return checkNotNull(child) { "${base.internalName}: no stage loc for transmit $value" }
+    }
+
+    /** The op named [label] on the stage loc the transmit value shows (the client's multiloc). */
+    private fun GameTestScope.opNamed(
+        patch: BoundLocInfo,
+        base: UnpackedLocType,
+        transmit: UnpackedVarBitType,
+        label: String,
+    ) {
+        val value = player.vars[transmit]
+        val child = stageLoc(base, value)
+        val op = child.op.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
+        assertTrue(op in 1..5) { "${child.internalName} (transmit $value): no \"$label\" op" }
+        when (op) {
+            1 -> player.opLoc1(patch)
+            2 -> player.opLoc2(patch)
+            3 -> player.opLoc3(patch)
+            4 -> player.opLoc4(patch)
+            else -> player.opLoc5(patch)
+        }
+    }
+
+    private companion object {
+        /** Cache map: farming_herb_patch_1, Falador's herb patch. */
+        val HERB = CoordGrid(3058, 3311, 0)
+        /** Cache map: farming_tree_patch_1, Taverley's tree patch. */
+        val TREE = CoordGrid(2935, 3437, 0)
+        /** Cache map: farming_veg_patch_1, Falador's west allotment. */
+        val VEG = CoordGrid(3050, 3307, 0)
+    }
+}

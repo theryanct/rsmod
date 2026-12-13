@@ -183,6 +183,9 @@ class RedwoodAnimaPatchTest {
                 advanceUntil({ player.vars[herbs] == 4 }, timeoutTicks = 10) {
                     "guam not planted: transmit=${player.vars[herbs]}"
                 }
+                // Disease (Wiki "Disease (Farming)", herbs 27/128 per cycle): the three end-of-cycle
+                // rolls read 127, so the guam stays healthy.
+                random.fill(127, 3)
                 FarmingClock.skewMinutes += 80
                 FarmingHooks.refresh(player)
                 assertTrue(player.vars[herbs] == 8) { "guam not grown: transmit=${player.vars[herbs]}" }
