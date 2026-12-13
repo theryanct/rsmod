@@ -25,6 +25,7 @@ class FarmingGuildTiersTest {
             // Refused at 64: the player stops on the central side of the gate tile.
             enterAt(level = 64, start = T2_OUTSIDE, dest = T2_INSIDE)
             assertStaysOut { it.x > T2_GATE_X }
+            assertEquals(T2_STOP, player.coords, "should stop on the tile before the gate")
             // At 65: through to the wing.
             enterAt(level = 65, start = T2_OUTSIDE, dest = T2_INSIDE)
             assertArrives(T2_INSIDE)
@@ -40,11 +41,25 @@ class FarmingGuildTiersTest {
         runGameTest(FarmingGuildTiers::class) {
             enterAt(level = 84, start = T3_OUTSIDE, dest = T3_INSIDE)
             assertStaysOut { it.z < T3_GATE_Z }
+            assertEquals(T3_STOP, player.coords, "should stop on the tile before the gate")
             enterAt(level = 85, start = T3_OUTSIDE, dest = T3_INSIDE)
             assertArrives(T3_INSIDE)
             walkOut(level = 1, dest = T3_OUTSIDE)
             enterAt(level = 84, start = T3_OUTSIDE, dest = T3_INSIDE, boost = 1)
             assertArrives(T3_INSIDE)
+        }
+
+    @Test
+    fun GameTestState.`walks elsewhere in and outside the guild are not stopped at level 1`() =
+        runGameTest(FarmingGuildTiers::class) {
+            // Control: the barrier only covers the two gateways. Level 1 walks the central
+            // courtyard (beside both gates, without crossing them) and outside the main door.
+            enterAt(level = 1, start = COURTYARD_SOUTH, dest = COURTYARD_NORTH)
+            assertArrives(COURTYARD_NORTH)
+            enterAt(level = 1, start = T2_STOP.translateZ(-2), dest = T2_STOP.translateZ(2))
+            assertArrives(T2_STOP.translateZ(2))
+            enterAt(level = 1, start = OUTSIDE_EAST, dest = OUTSIDE_WEST)
+            assertArrives(OUTSIDE_WEST)
         }
 
     @Test
@@ -65,7 +80,12 @@ class FarmingGuildTiersTest {
     }
 
     private fun GameTestScope.alloc() {
-        for (tile in listOf(T2_OUTSIDE, T2_INSIDE, T3_OUTSIDE, T3_INSIDE, FarmingGuildTiers.CENTRAL)) {
+        val tiles =
+            listOf(
+                T2_OUTSIDE, T2_INSIDE, T3_OUTSIDE, T3_INSIDE, FarmingGuildTiers.CENTRAL,
+                COURTYARD_SOUTH, COURTYARD_NORTH, OUTSIDE_EAST, OUTSIDE_WEST,
+            )
+        for (tile in tiles) {
             allocZoneCollision(tile)
         }
     }
@@ -87,7 +107,7 @@ class FarmingGuildTiersTest {
         assertArrives(dest)
     }
 
-    /** Every tick for 12 ticks the player is on the allowed side, and never reaches the wing. */
+    /** Every tick for [WALK_TICKS] ticks the player is on the allowed side, and never reaches the wing. */
     private fun GameTestScope.assertStaysOut(allowed: (CoordGrid) -> Boolean) {
         repeat(WALK_TICKS) {
             advance(ticks = 1)
@@ -100,20 +120,30 @@ class FarmingGuildTiersTest {
             if (player.coords == dest) return
             advance(ticks = 1)
         }
-        assertEquals(dest, player.coords, "did not walk through the gate")
+        assertEquals(dest, player.coords, "did not arrive")
     }
 
     private companion object {
-        const val WALK_TICKS = 12
+        const val WALK_TICKS = 24
 
         /** Cache square 4922: t2 gate tiles at x 1243, z 3729-3730; the west wing lies west. */
         const val T2_GATE_X = 1243
         val T2_OUTSIDE = CoordGrid(1246, 3729, 0)
         val T2_INSIDE = CoordGrid(1239, 3729, 0)
+        /** The central-side tile next to the t2 gate tile, where a refused walk ends. */
+        val T2_STOP = CoordGrid(1244, 3729, 0)
 
         /** Cache square 4922: t3 gate tiles at z 3745, x 1248-1249; the north wing lies north. */
         const val T3_GATE_Z = 3745
         val T3_OUTSIDE = CoordGrid(1248, 3741, 0)
         val T3_INSIDE = CoordGrid(1248, 3750, 0)
+        /** The central-side tile next to the t3 gate tile, where a refused walk ends. */
+        val T3_STOP = CoordGrid(1248, 3744, 0)
+
+        /** Controls: the central courtyard (x 1245-1252) and the path outside the main door. */
+        val COURTYARD_SOUTH = CoordGrid(1247, 3726, 0)
+        val COURTYARD_NORTH = CoordGrid(1247, 3741, 0)
+        val OUTSIDE_EAST = CoordGrid(1252, 3720, 0)
+        val OUTSIDE_WEST = CoordGrid(1244, 3720, 0)
     }
 }

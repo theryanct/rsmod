@@ -13,6 +13,12 @@ import org.rsmod.map.CoordGrid
  * needs a skill level).
  *
  * Nothing registered (the usual case) costs one empty-list check per step.
+ *
+ * No per-player step check existed to reuse (checked 2026-12-13): PlayerMovementProcessor only
+ * refuses movement for freeze/bind (the whole route, not a step); `AreaBlocks` (api/player/area)
+ * blocks teleports and prayers, not walking; `Wilderness` (api/player/wilderness) only reports a
+ * level; `onArea` / WalkTrigger events fire after a step has landed; `OpInterceptors` claims
+ * interactions; `NpcHuntRules` vetoes npc hunting; engine/routefinder collision is global.
  */
 @Singleton
 public class PlayerStepBarriers @Inject constructor() {
