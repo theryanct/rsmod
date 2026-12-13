@@ -109,11 +109,6 @@ dragon_claws_ornament
 
 # Need an engine npc freeze/stun (none exists; Player.freeze only): Binding Tentacle, Shove, Break Shackles.
 abyssal_tentacle
-brut_dragon_spear
-brut_dragon_spear_kp
-brut_dragon_spear_p
-brut_dragon_spear_p+
-brut_dragon_spear_p++
 dragon_spear
 dragon_spear_p
 dragon_spear_p+
@@ -123,8 +118,7 @@ tbwt_dragon_spear_kp
 zamorak_hasta
 zamorak_spear
 
-# Need an engine burn/mark damage-over-time (none exists): Blood Sacrifice, Flames of Ralos, Burning barrage.
-ancient_godsword
+# Need an engine burn damage-over-time (none exists; poison and venom only): Flames of Ralos, Burning barrage.
 arkan_blade
 bone_claws
 
@@ -133,15 +127,16 @@ blisterwood_flail
 hallowed_flail
 ivandis_flail
 
-# Need a melee accuracy roll against Magic defence (the roll takes only Stab/Slash/Crush): Saradomin's Lightning.
-blessed_saradomin_sword
-
-# Need a buff carried to the next accurate attack (no hook exists): Virulence.
-noxious_halberd
-
 # To build: specials still to write (Wiki numbers, cache seq/spotanim, a test that fires each); includes
 # main-game ornament and charge variants (trailblazer tools, infernal tools, crystal halberd).
 acb
+ancient_godsword
+blessed_saradomin_sword
+brut_dragon_spear
+brut_dragon_spear_kp
+brut_dragon_spear_p
+brut_dragon_spear_p+
+brut_dragon_spear_p++
 burgh_rod_command_final_1
 burgh_rod_command_final_10
 burgh_rod_command_final_2
@@ -164,6 +159,7 @@ morrigans_thrownaxe
 morrigans_thrownaxe_bh
 nightmare_staff_eldritch
 nightmare_staff_volatile
+noxious_halberd
 olaf2_brine_sabre
 osb10_dragon_candle
 purging_staff
