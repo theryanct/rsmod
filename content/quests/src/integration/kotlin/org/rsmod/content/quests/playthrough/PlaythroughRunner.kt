@@ -1759,6 +1759,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectHeard,
             is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
+            is PlaythroughStep.ExpectNear,
             is PlaythroughStep.TimedRun,
             is PlaythroughStep.WorldNpc,
             is PlaythroughStep.PreloadZone,
