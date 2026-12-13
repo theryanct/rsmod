@@ -114,8 +114,8 @@ internal val INV_U_BRIDGES =
 
 /**
  * Strict mode's door / gate / ladder / stairs / transport scripts, as the live server has them.
- * The fallbacks register global [org.rsmod.api.player.interact.OpInterceptors]; each strict run
- * removes the ones its scope added ([StrictInterceptors]).
+ * The fallbacks register global [org.rsmod.api.player.interact.OpInterceptors]; every test world
+ * clears those first (GameTestScope), so none outlives its world.
  */
 internal val STRICT_LOC_SCRIPTS =
     listOf(
@@ -146,7 +146,6 @@ internal val STRICT_LOC_SCRIPTS =
  */
 internal fun strictLocScripts(all: Boolean = true): List<KClass<out PluginScript>> {
     if (!PlaythroughMode.strict) return emptyList()
-    StrictInterceptors.capture()
     return if (all) STRICT_LOC_SCRIPTS + StrictScripts.all else STRICT_LOC_SCRIPTS
 }
 /** The if1 button types the client sends as If1Button: 1 ok, 4 toggle, 5 select. */
@@ -260,7 +259,6 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     } catch (e: Throwable) {
         if (PlaythroughMode.strictScopeBuilt) throw e
         resetQuestTalk()
-        StrictInterceptors.restore()
         // Guice lists its errors as "1) [Guice/...]: ..." lines: keep them, not just the header.
         val why = StrictScripts.errorText(e)
         PlaythroughMode.strictScope = "FALLBACK (all-scripts scope failed: ${e::class.simpleName}: $why)"
@@ -415,7 +413,6 @@ class PlaythroughRunner(
             runSteps()
         } finally {
             if (strict) {
-                StrictInterceptors.restore()
                 PlaythroughMode.strictStepDraws += scope.random.stepDraws
                 PlaythroughMode.strictTickerDraws += scope.random.tickerDraws
                 PlaythroughMode.strictAmbientDraws += scope.random.ambientDraws
