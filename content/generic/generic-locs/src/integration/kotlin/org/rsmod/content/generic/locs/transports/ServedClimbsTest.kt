@@ -202,8 +202,21 @@ class ServedClimbsTest {
                 LocAngle.South,
                 stand = CoordGrid(2810, 10267, 0),
             )
-            climb("champions_ladderup", "Climb-up", CoordGrid(3190, 9758, 0), listOf(CoordGrid(3190, 3356, 0)))
-            climb("vmq4_janus_basement_stairs", "Climb-up", CoordGrid(1641, 9492, 0), listOf(CoordGrid(1644, 3092, 0)))
+            // Both force the approach from the south (rev 243 loc dump: forceapproach=south).
+            climb(
+                "champions_ladderup",
+                "Climb-up",
+                CoordGrid(3190, 9758, 0),
+                listOf(CoordGrid(3190, 3356, 0)),
+                stand = CoordGrid(3190, 9757, 0),
+            )
+            climb(
+                "vmq4_janus_basement_stairs",
+                "Climb-up",
+                CoordGrid(1641, 9492, 0),
+                listOf(CoordGrid(1644, 3092, 0)),
+                stand = CoordGrid(1641, 9491, 0),
+            )
         }
 
     /**
