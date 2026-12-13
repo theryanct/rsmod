@@ -19,10 +19,8 @@ import org.rsmod.map.CoordGrid
  *
  * The quest's stage constants are private, so the stages are mirrored in the companion.
  *
- * Snake charming succeeds 3 times in 4 (`random.of(1, CHARM_ODDS)`), and there is no repeat-until
- * step for an item used on an npc, so the test hands over the charmed snake basket after the money
- * pot gives the charm and the empty basket. TODO: drive `snake_flute` on `feud_desert_snake` once
- * the runner can repeat an npc use until an item turns up.
+ * Snake charming succeeds 3 times in 4 (`random.of(1, CHARM_ODDS)`): the money pot's charm is used
+ * on a desert snake with the roll pinned to succeed.
  *
  * Fights aren't simulated (`npcKilled`).
  *
@@ -67,7 +65,7 @@ class TheFeudPlaythroughTest {
                 handInJewels()
                 traitor()
                 useOnLoc("coins", "feud_money_bowl", near = MONEY_POT, radius = 2)
-                give("basket_with_snake")
+                charmSnake()
                 // The basket box comes after twelve chat pages; close on the third.
                 talkAndClose("feud_hag_multi", closeAfter = 3, at = HAG)
                 expectState(SNAKE)
@@ -244,11 +242,21 @@ class TheFeudPlaythroughTest {
         useOnLoc("coins", "feud_money_bowl", near = MONEY_POT, radius = 2)
         expectCarrying("snake_flute")
         expectCarrying("basket_for_snake")
-        // Past the 1-in-4 failed charm roll: the charmed snake in its basket.
-        give("basket_with_snake")
+        charmSnake()
         talk("feud_hag_multi", at = HAG)
         expectState(DUNG)
         expectNotCarrying("basket_with_snake")
+    }
+
+    /**
+     * The charm on a desert snake (the world spawn at 3280,2975). It fails when random.of(1, 4)
+     * is 1: pinned to succeed.
+     */
+    private fun PlaythroughBuilder.charmSnake() {
+        pinRandom(2)
+        useOnNpc("snake_flute", "feud_desert_snake", at = DESERT_SNAKE)
+        expectNotCarrying("basket_for_snake")
+        expectCarrying("basket_with_snake")
     }
 
     /** The kebab seller's sauce on the camel trough, a bucket of dung, the poison in the drink. */
@@ -297,6 +305,7 @@ class TheFeudPlaythroughTest {
     }
 
     private companion object {
+        val DESERT_SNAKE = CoordGrid(3280, 2975, 0)
         /** The quest's private stages (`TheFeud.Companion`). */
         const val BEER1 = 2
         const val BEER2 = 3

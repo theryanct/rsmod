@@ -27,8 +27,9 @@ import org.rsmod.plugin.scripts.PluginScript
  *
  * Random parts the runner can't drive are set up, each marked TODO: the shipwreck flag's colours
  * (rolled into the server varp `ahoy_progress`, which `setVarbit` can't reach), the stepping-rock
- * falls (1 in 5 per jump), Robin's Runedraw games, the ghost villagers' signature rolls, and the
- * giant lobster (GhostsAhoyBook only counts the lobster it spawned; `npcKilled` spawns its own).
+ * falls (1 in 5 per jump), the ghost villagers' signature rolls, and the giant lobster
+ * (GhostsAhoyBook only counts the lobster it spawned; `npcKilled` spawns its own). Robin's
+ * Runedraw games are played, with each bag's shuffle seed pinned.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -184,10 +185,26 @@ class GhostsAhoyPlaythroughTest {
             options = listOf("Okay, wait here - I'll get you your bow."),
         )
         expectVarbit("ahoy_subquest_bow", 1)
-        // TODO: Robin's Runedraw is random (shuffled bag, his draws) and the debt lives in the
-        // server varp ahoy_progress: set up the signed bow (ahoy_subquest_bow 2) instead.
-        setVarbit("ahoy_subquest_bow", 2)
-        give("oak_longbow_signed")
+        // Robin's Runedraw: each game's bag is shuffled from random.of(0, Int.MAX_VALUE - 1). Seed
+        // 13 (java.util.Random) puts a 6 first and the Death rune second, so you draw once and
+        // Robin draws Death. Two wins leave him owing 100 and he signs the bow.
+        give("oak_longbow")
+        give("coins", 2 * 25)
+        pinRandom(13, 13)
+        talk(
+            "ahoy_robin",
+            at = ROBIN,
+            options =
+                listOf(
+                    "Yes, I'll give you a game.",
+                    "Draw a rune (you have 0 points).",
+                    "Yes, I'll give you a game.",
+                    "Draw a rune (you have 0 points).",
+                ),
+        )
+        expectNotCarrying("oak_longbow")
+        expectVarbit("ahoy_subquest_bow", 2)
+        expectCarrying("oak_longbow_signed")
         talk("ahoy_akharanu")
         expectCarrying("ahoy_translation_manual")
         expectNotCarrying("oak_longbow_signed")
@@ -258,6 +275,7 @@ class GhostsAhoyPlaythroughTest {
     }
 
     private companion object {
+        val ROBIN = CoordGrid(3676, 3494, 0)
         val SCRIPTS =
             arrayOf<KClass<out PluginScript>>(
                 GhostsAhoy::class,

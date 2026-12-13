@@ -191,10 +191,11 @@ class AnimalMagnetismPlaythroughTest {
         expectCarrying("anma_axe")
         expectNotCarrying("mithril_axe")
         expectNotCarrying("blessedstar")
-        // Undead twigs 5: chop an undead tree with the blessed axe.
-        // TODO: the chop succeeds 1 time in 3 (random.of(1, 3)) and the runner has no npc-op
-        //  retry; the twigs are given.
-        give("anma_wood")
+        // Undead twigs 5: chop an undead tree with the blessed axe. The chop succeeds 1 time in 3
+        // (random.of(1, 3) == 1): pinned to succeed.
+        pinRandom(1)
+        npcOp("nasty_tree", "Chop", at = UNDEAD_TREE, expectDialogue = false)
+        expectCarrying("anma_wood")
         // Undead twigs 6-7: the twigs to Ava (180 -> 190); asked again, her garbled research
         // notes (190 -> 200).
         talk(AVA)

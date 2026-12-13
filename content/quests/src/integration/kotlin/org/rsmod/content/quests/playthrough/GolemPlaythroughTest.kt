@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.golem.TheGolem
 import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
+import org.rsmod.map.CoordGrid
 
 /**
  * The Golem, one step per OSRS Wiki Quick guide step: the letter and the broken golem in Uzer, four
@@ -125,8 +126,11 @@ class GolemPlaythroughTest {
         )
         expectState(REPAIRED)
         expectVarbit("golem_b", 3) // 2-bit varbit: notes read stays the side value
-        // Pickpocketing the curator is a Thieving roll: hand over the display cabinet key.
-        give("golem_statuettekey")
+        // Pickpocketing the curator gives the display cabinet key: the Thieving roll (statRandom)
+        // pinned to succeed (0).
+        pinRandom(0)
+        npcOp("curator", "Pickpocket", at = CURATOR)
+        expectCarrying("golem_statuettekey")
         useOnLoc(
             "golem_statuettekey",
             "vm_timeline_terracotta_statue",
@@ -171,8 +175,13 @@ class GolemPlaythroughTest {
         useOnHeld("pestle_and_mortar", "golem_mushroom", expectDialogue = true)
         expectCarrying("golem_ink")
         expectNotCarrying("golem_mushroom")
-        // Stealing the Desert Phoenix's feather is a Thieving roll: hand it over.
-        give("golem_phoenixfeather")
+        // Stealing the Desert Phoenix's feather: 25 Thieving, the roll (statRandom) pinned to
+        // succeed (0).
+        setLevel("thieving", 25)
+        pinRandom(0)
+        npcOp("golem_phoenix", "Grab-feather", at = PHOENIX, expectDialogue = false)
+        idle(2)
+        expectCarrying("golem_phoenixfeather")
         useOnHeld("golem_phoenixfeather", "golem_ink", expectDialogue = true)
         expectCarrying("golem_pen")
         talk("golem_golem")
@@ -207,5 +216,7 @@ class GolemPlaythroughTest {
         val EXAM_CENTRE = coords("0_52_52_40_25")
         val CURATOR = coords("0_50_53_56_56")
         val MUSEUM_UPSTAIRS = coords("1_50_53_58_52")
+        /** golem_phoenix spawn (npcs_members_infobox), as DiaryGapsDesertTest. */
+        val PHOENIX = CoordGrid(3419, 3155, 0)
     }
 }
