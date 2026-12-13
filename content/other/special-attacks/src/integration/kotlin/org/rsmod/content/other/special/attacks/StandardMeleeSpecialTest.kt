@@ -50,6 +50,13 @@ class StandardMeleeSpecialTest {
     }
 
     @Test
+    fun `energy drain moves a tenth of the target's run energy, capped at the maximum`() {
+        assertEquals(9000 to 2000, StandardMeleeSpecialAttacks.drainRunEnergy(10000, 1000))
+        assertEquals(9 to 10000, StandardMeleeSpecialAttacks.drainRunEnergy(9, 10000))
+        assertEquals(4500 to 10000, StandardMeleeSpecialAttacks.drainRunEnergy(5000, 9900))
+    }
+
+    @Test
     fun `penance adds half a percent per missing prayer point`() {
         assertEquals(1.0, StandardMeleeSpecialAttacks.penanceMultiplier(0))
         assertEquals(1.495, StandardMeleeSpecialAttacks.penanceMultiplier(99), 1e-9)
@@ -76,8 +83,8 @@ class StandardMeleeSpecialTest {
         val state = this
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val npc = setUp(state, "dragon_warhammer", defence = 1)
-            // Specs until one deals damage (a landed hit can still roll 0): each refills the bar,
-            // and a Smash that dealt nothing must leave Defence alone.
+            // Specs until one lands (a miss deals 0): each refills the bar, and a Smash that dealt
+            // nothing must leave Defence alone.
             var drained = false
             for (attempt in 1..10) {
                 npc.baseDefenceLvl = 75
@@ -161,6 +168,7 @@ class StandardMeleeSpecialTest {
                 "abyssal_whip",
                 "abyssal_whip_ice",
                 "abyssal_whip_lava",
+                "league_3_whip",
                 "abyssal_dagger",
                 "abyssal_dagger_p",
                 "abyssal_dagger_p+",

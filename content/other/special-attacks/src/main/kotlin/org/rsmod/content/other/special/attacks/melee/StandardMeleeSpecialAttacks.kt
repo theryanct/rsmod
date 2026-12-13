@@ -43,7 +43,8 @@ import org.rsmod.game.type.spot.SpotanimType
  *   both miss), each at 85% damage, against Slash.
  * - Abyssal bludgeon, Penance (50%): 0.5% more damage for each Prayer point the wielder is missing.
  *
- * Poisoned (p, p+, p++) and ornament variants share their base weapon's special.
+ * Poisoned (p, p+, p++), ornament and recolour variants (Abyssal whip (or) is league_3_whip) share
+ * their base weapon's special.
  */
 class StandardMeleeSpecialAttacks : SpecialAttackMap {
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
@@ -80,7 +81,7 @@ class StandardMeleeSpecialAttacks : SpecialAttackMap {
 
         abstract fun ProtectedAccess.strike(target: PathingEntity, attack: CombatAttack.Melee)
 
-        /** One accuracy roll and one damage roll; queues the hit and gives its xp. */
+        /** One accuracy roll and one damage roll; queues the hit, gives its xp, returns the damage that lands. */
         fun ProtectedAccess.single(
             target: PathingEntity,
             attack: CombatAttack.Melee,
@@ -98,8 +99,8 @@ class StandardMeleeSpecialAttacks : SpecialAttackMap {
                     blockType = block,
                 )
             manager.giveCombatXp(this, target, attack, dealt)
-            manager.queueMeleeHit(this, target, dealt)
-            return dealt
+            // The target's hit modifiers apply as the hit is queued (e.g. an npc immune to melee).
+            return manager.queueMeleeHit(this, target, dealt).damage
         }
     }
 
@@ -127,8 +128,8 @@ class StandardMeleeSpecialAttacks : SpecialAttackMap {
     private class Smash(manager: SpecialAttackManager) :
         Standard(manager, StandardSpecialSeqs.smash, StandardSpecialSpots.smash) {
         override fun ProtectedAccess.strike(target: PathingEntity, attack: CombatAttack.Melee) {
-            val dealt = single(target, attack, accuracy = 1.0, damage = 1.5, block = MeleeAttackType.Crush)
-            if (dealt > 0) drainDefence(target)
+            val landed = single(target, attack, accuracy = 1.0, damage = 1.5, block = MeleeAttackType.Crush)
+            if (landed > 0) drainDefence(target)
         }
 
         private fun drainDefence(target: PathingEntity) {
@@ -151,9 +152,9 @@ class StandardMeleeSpecialAttacks : SpecialAttackMap {
         override fun ProtectedAccess.strike(target: PathingEntity, attack: CombatAttack.Melee) {
             single(target, attack, accuracy = 1.25, damage = 1.0, block = MeleeAttackType.Slash)
             if (target is Player) {
-                val taken = target.runEnergy / 10
-                target.runEnergy -= taken
-                player.runEnergy = (player.runEnergy + taken).coerceAtMost(constants.run_max_energy)
+                val (left, gained) = drainRunEnergy(target.runEnergy, player.runEnergy)
+                target.runEnergy = left
+                player.runEnergy = gained
                 target.mes(DRAINED_MESSAGE)
             }
         }
@@ -186,6 +187,15 @@ class StandardMeleeSpecialAttacks : SpecialAttackMap {
         /** Smash: 30% of the current Defence, rounded down (Wiki: 75 loses 22, then 53 loses 15). */
         fun smashDrain(current: Int): Int = current * 3 / 10
 
+        /**
+         * Energy Drain (PvP): the target loses 10% of its run energy to the wielder, whose energy
+         * stops at the maximum. Returns (target's energy, wielder's energy).
+         */
+        fun drainRunEnergy(target: Int, wielder: Int): Pair<Int, Int> {
+            val taken = target / 10
+            return (target - taken) to (wielder + taken).coerceAtMost(constants.run_max_energy)
+        }
+
         /** Penance: 0.5% more damage per missing Prayer point. */
         fun penanceMultiplier(missingPrayer: Int): Double = 1.0 + missingPrayer * 0.005
     }
@@ -205,6 +215,7 @@ internal object StandardSpecialObjs : ObjReferences() {
     val abyssal_whip = find("abyssal_whip")
     val abyssal_whip_ice = find("abyssal_whip_ice")
     val abyssal_whip_lava = find("abyssal_whip_lava")
+    val abyssal_whip_or = find("league_3_whip")
     val abyssal_dagger = find("abyssal_dagger")
     val abyssal_dagger_p = find("abyssal_dagger_p")
     val abyssal_dagger_p1 = find("abyssal_dagger_p+")
@@ -214,7 +225,7 @@ internal object StandardSpecialObjs : ObjReferences() {
     val dragon_daggers: List<ObjType> = listOf(dragon_dagger, dragon_dagger_p, dragon_dagger_p1, dragon_dagger_p2)
     val dragon_warhammers: List<ObjType> = listOf(dragon_warhammer, dragon_warhammer_or)
     val dragon_scimitars: List<ObjType> = listOf(dragon_scimitar, dragon_scimitar_or)
-    val abyssal_whips: List<ObjType> = listOf(abyssal_whip, abyssal_whip_ice, abyssal_whip_lava)
+    val abyssal_whips: List<ObjType> = listOf(abyssal_whip, abyssal_whip_ice, abyssal_whip_lava, abyssal_whip_or)
     val abyssal_daggers: List<ObjType> = listOf(abyssal_dagger, abyssal_dagger_p, abyssal_dagger_p1, abyssal_dagger_p2)
 }
 
@@ -224,7 +235,8 @@ internal object StandardSpecialSeqs : SeqReferences() {
     val wild_stab = find("human_dragon_sword_spec")
     val smash = find("dragon_warhammer_sa_player")
     val sever = find("sp_attack_dragon_scimitar")
-    val energy_drain = find("slayer_whip_sp_attack")
+    // The whip attack: slayer_whip_sp_attack (1669) is spotanim 341's own seq, not a player one.
+    val energy_drain = find("slayer_abyssal_whip_attack")
     val abyssal_puncture = find("abyssal_dagger_special")
     val penance = find("abyssal_bludgeon_special_attack")
 }

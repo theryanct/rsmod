@@ -27,6 +27,7 @@ LISTDEF = re.compile(r"\b(?:val|var)\s+(\w+)\s*(?::[^=]+)?=\s*(?:listOf|setOf|ar
 LISTCALL = re.compile(r"\b(?:listOf|setOf|arrayOf)\(")
 FINDARG = re.compile(r"^find\(\s*\"([^\"]+)\"")
 # for (obj in sword.objs()) / for (dagger in DorgObjs.daggers): loop variable -> iterated expression.
+FORANY = re.compile(r"for\s*\(\s*(\w+)\s+in\b")
 FORIN = re.compile(r"for\s*\(\s*(\w+)\s+in\s+([\w.]+)\s*(\(\s*\))?\s*\)")
 
 
@@ -137,38 +138,54 @@ def kotlin_files():
 
 
 def registered(sources=None):
-    """Obj names with a register{Melee,Ranged,Magic,Instant}; sources = [(path, text)] (default: the repo)."""
+    """Obj names with a register{Melee,Ranged,Magic,Instant}; sources = [(path, text)] (default: the repo).
+
+    A property or list name resolves in the registering file first, then anywhere (refs objects
+    live in other files). A loop the resolver can't read (`for (x in listOf(..))`, a parameter)
+    resolves to nothing rather than to an unrelated property of the same name.
+    """
     if sources is None:
         sources = [(p, open(os.path.join(ROOT, p), encoding="utf-8", errors="replace").read()) for p in kotlin_files()]
-    props, lists, regs = {}, {}, []
+    props, lists, local_props, local_lists, regs = {}, {}, {}, {}, []
     for p, text in sources:
+        fp, fl = {}, {}
         for m in FIND.finditer(text):
+            fp.setdefault(m.group(1), set()).add(m.group(2))
             props.setdefault(m.group(1), set()).add(m.group(2))
         for m in LISTDEF.finditer(text):
-            lists[m.group(1)] = list_items(balanced(text, m.end()))
+            fl[m.group(1)] = list_items(balanced(text, m.end()))
+            lists.setdefault(m.group(1), fl[m.group(1)])
+        local_props[p], local_lists[p] = fp, fl
         if p.startswith("content/"):
-            fors = list(FORIN.finditer(text))
+            fors = list(FORANY.finditer(text))
             for m in REG.finditer(text):
                 r = m.group(1).split(".")[-1]
                 # The loop a variable belongs to: the nearest `for (r in ..)` before the call (one name
                 # like `obj` is reused by many loops in a file).
-                loop = next((f for f in reversed(fors) if f.start() < m.start() and f.group(1) == r), None)
-                regs.append((r, (loop.group(2).split(".")[-1], bool(loop.group(3))) if loop else None, text))
+                f = next((f for f in reversed(fors) if f.start() < m.start() and f.group(1) == r), None)
+                loop = None
+                if f:
+                    lm = FORIN.match(text, f.start())
+                    loop = (lm.group(2).split(".")[-1], bool(lm.group(3))) if lm else ("", False)
+                regs.append((p, r, loop, text))
 
-    def resolve(items):
+    def resolve(p, items):
         out = set()
         for kind, v in items:
-            out |= {v} if kind == "name" else props.get(v, {v})
+            out |= {v} if kind == "name" else local_props[p].get(v) or props.get(v, {v})
         return out
 
     names = set()
-    for r, loop, text in regs:
+    for p, r, loop, text in regs:
         if loop:
             # A loop variable: the iterated list property, or the lists a called function returns.
             target, call = loop
-            names |= resolve(fun_lists(text, target) if call else lists.get(target, [("prop", target)]))
+            if not target:
+                continue
+            items = fun_lists(text, target) if call else local_lists[p].get(target) or lists.get(target, [])
+            names |= resolve(p, items)
         else:
-            names |= resolve([("prop", r)])
+            names |= resolve(p, [("prop", r)])
     return names
 
 

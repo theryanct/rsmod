@@ -1,7 +1,7 @@
 # weapons with a cache special bar and no registered special, 2026-12-10 starting list (only shrinks; tools/ci/special_coverage.py)
 # Grouped 2026-12-12 by why each is still here.
 
-# Game-mode variants (PvP Arena br_, Bounty Hunter bh_, Deadman, Leagues/Trailblazer, Echo): mode not in scope.
+# Game-mode variants (PvP Arena br_, Bounty Hunter bh_, Deadman, Leagues, Echo): mode not in scope.
 bh_abyssal_dagger_imbue
 bh_abyssal_dagger_p++_imbue
 bh_abyssal_dagger_p+_imbue
@@ -75,32 +75,19 @@ deadman_thunder_khopesh
 deadman_voidwaker
 echo_gauntlet_crystal_dagger_t3
 echo_godsword
-league_3_whip
-league_3_whip_tentacle
 league_trailblazer_axe
 league_trailblazer_harpoon
 league_trailblazer_pickaxe
-trailblazer_axe_empty
-trailblazer_reloaded_axe
-trailblazer_reloaded_axe_empty
-trailblazer_reloaded_axe_no_infernal
-trailblazer_reloaded_harpoon
-trailblazer_reloaded_harpoon_empty
-trailblazer_reloaded_harpoon_no_infernal
-trailblazer_reloaded_pickaxe
-trailblazer_reloaded_pickaxe_empty
-trailblazer_reloaded_pickaxe_no_infernal
+toxic_sotd_charged_deadman
+toxic_sotd_deadman
 
-# Inactive, empty, uncharged or degraded states: unreachable without degradation (not modelled).
+# Inactive, uncharged or degraded states: unreachable without degradation (not modelled).
 arclight_inactive
 blessed_saradomin_sword_degraded
 crystal_axe_2h_inactive
 crystal_axe_inactive
-crystal_halberd_2500
 crystal_harpoon_inactive
 crystal_pickaxe_inactive
-infernal_axe_empty
-infernal_harpoon_empty
 tonalztics_of_ralos_uncharged
 
 # Raid-exclusive weapons: raids come last.
@@ -114,7 +101,8 @@ osmumtens_fang
 osmumtens_fang_ornament
 verzik_special_weapon
 
-# To build: specials still to write (Wiki numbers, cache seq/spotanim, a test that fires each).
+# To build: specials still to write (Wiki numbers, cache seq/spotanim, a test that fires each); includes
+# main-game ornament and charge variants (trailblazer tools, infernal tools, crystal halberd).
 3a_axe_2h
 abyssal_tentacle
 acb
@@ -144,6 +132,7 @@ burgh_rod_command_final_9
 crimson_kisten
 crystal_axe_2h
 crystal_halberd
+crystal_halberd_2500
 daganoth_cave_magic_shortbow
 dragon_2h_sword
 dragon_axe_2h
@@ -177,8 +166,11 @@ granite_maul_pretty_plus
 hallowed_flail
 heavy_ballista
 heavy_ballista_ornament
+infernal_axe_empty
+infernal_harpoon_empty
 infernal_tecpatl
 ivandis_flail
+league_3_whip_tentacle
 light_ballista
 lithic_sceptre_charged
 magic_longbow
@@ -216,9 +208,17 @@ toxic_blowpipe_loaded
 toxic_blowpipe_loaded_ornament
 toxic_sotd
 toxic_sotd_charged
-toxic_sotd_charged_deadman
-toxic_sotd_deadman
 trail_composite_bow_magic
+trailblazer_axe_empty
+trailblazer_reloaded_axe
+trailblazer_reloaded_axe_empty
+trailblazer_reloaded_axe_no_infernal
+trailblazer_reloaded_harpoon
+trailblazer_reloaded_harpoon_empty
+trailblazer_reloaded_harpoon_no_infernal
+trailblazer_reloaded_pickaxe
+trailblazer_reloaded_pickaxe_empty
+trailblazer_reloaded_pickaxe_no_infernal
 vestas_longsword
 vestas_longsword_bh
 vestas_spear

@@ -76,6 +76,22 @@ def reused_loop_variable_takes_its_own_loop():
 
 
 @case
+def same_file_list_wins_over_another_files():
+    refs = 'object R : ObjReferences() {\n    val a = find("obj_a")\n    val x = find("excalibur")\n}\n'
+    other = "val axes = listOf(R.x)\n"
+    mine = "val axes = listOf(R.a)\nfor (obj in axes) registerInstant(obj, ::boost)\n"
+    assert reg(refs, mine, other) == {"obj_a"}
+    assert reg(refs, other, mine) == {"obj_a"}
+
+
+@case
+def unreadable_loop_resolves_to_nothing():
+    refs = 'object R : ObjReferences() {\n    val x = find("excalibur")\n}\n'
+    text = "for (x in listOf(foo(), bar())) registerMelee(x, S(manager))\n"
+    assert reg(refs, text) == set()
+
+
+@case
 def function_body_stops_at_blank_line():
     text = (
         'object O : ObjReferences() {\n    val a = find("obj_a")\n    val z = find("obj_z")\n}\n'
