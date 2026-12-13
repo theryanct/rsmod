@@ -13,6 +13,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.game.type.dbrow.DbRowTypeList
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.game.type.varp.VarpType
@@ -21,11 +22,12 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * STASH units, the POH-free version (they are world objects anyway): "Build" with the tier's
- * Construction level, a hammer, a saw, 2 planks and 10 nails of one metal; "Search" then stores
- * or takes back exactly the outfit of the emote clue that uses that unit (OSRS Wiki, STASH).
+ * Construction level, a hammer, a saw, 2 of the tier's planks (+ 1 gold leaf for master) and 10
+ * nails of one metal; "Search" then stores or takes back exactly the outfit of the emote clue that
+ * uses that unit. Levels, materials and xp per tier: OSRS Wiki, STASH (table "Level / Exp").
  *
- * Built: the unit's own `hh_constructed_*` varbit. Stored outfit: one bit per unit in
- * [TrailVarps.stash_beginner] / [TrailVarps.stash_easy].
+ * Built: the unit's own `hh_constructed_*` varbit. Stored outfit: one bit per unit in the tier's
+ * `trail_stash_*` varp (every tier has at most 32 units).
  */
 class StashScript
 @Inject
@@ -64,7 +66,7 @@ constructor(
         val steps = ClueSteps.load(dbRows, names.dbTables, emptySet(), emptySet())
         val locNames = names.locs.entries.associate { (name, id) -> id to name }
         val out = ArrayList<Stash>()
-        for (tier in listOf(ClueTier.Beginner, ClueTier.Easy)) {
+        for (tier in ClueTier.entries) {
             val byLoc =
                 steps.byRow.values
                     .filter { it.tier == tier && it.kind == ClueKind.Emote && it.stashLoc != null }
@@ -83,9 +85,27 @@ constructor(
     }
 
     private fun storedVarp(tier: ClueTier): VarpType =
-        if (tier == ClueTier.Beginner) TrailVarps.stash_beginner else TrailVarps.stash_easy
+        when (tier) {
+            ClueTier.Beginner -> TrailVarps.stash_beginner
+            ClueTier.Easy -> TrailVarps.stash_easy
+            ClueTier.Medium -> TrailVarps.stash_medium
+            ClueTier.Hard -> TrailVarps.stash_hard
+            ClueTier.Elite -> TrailVarps.stash_elite
+            ClueTier.Master -> TrailVarps.stash_master
+        }
 
-    private fun level(tier: ClueTier): Int = if (tier == ClueTier.Beginner) 12 else 27
+    /** Wiki, STASH: Construction level, plank, xp per tier; master also takes a gold leaf. */
+    private class Build(val level: Int, val plank: ObjType, val planks: String, val xp: Double)
+
+    private fun buildCost(tier: ClueTier): Build =
+        when (tier) {
+            ClueTier.Beginner -> Build(12, TrailObjs.plank, "planks", 150.0)
+            ClueTier.Easy -> Build(27, TrailObjs.plank, "planks", 150.0)
+            ClueTier.Medium -> Build(42, TrailObjs.oak_plank, "oak planks", 250.0)
+            ClueTier.Hard -> Build(55, TrailObjs.teak_plank, "teak planks", 400.0)
+            ClueTier.Elite -> Build(77, TrailObjs.mahogany_plank, "mahogany planks", 600.0)
+            ClueTier.Master -> Build(88, TrailObjs.mahogany_plank, "mahogany planks", 1500.0)
+        }
 
     private fun ProtectedAccess.isBuilt(stash: Stash): Boolean {
         val varbit = varBitTypes[stash.builtVarbit ?: return true] ?: return true
@@ -107,7 +127,8 @@ constructor(
             mes("This STASH unit has already been built.")
             return
         }
-        val level = level(stash.tier)
+        val cost = buildCost(stash.tier)
+        val level = cost.level
         if (player.constructionLvl < level) {
             mes("You need a Construction level of $level to build this STASH unit.")
             return
@@ -118,19 +139,28 @@ constructor(
             return
         }
         val nails = TrailObjs.nails.firstOrNull { invTotal(inv, it) >= NAILS }
-        if (invTotal(inv, TrailObjs.plank) < PLANKS || nails == null) {
-            mes("You need $PLANKS planks and $NAILS nails of the same metal to build this.")
+        val leaf = stash.tier == ClueTier.Master
+        if (
+            invTotal(inv, cost.plank) < PLANKS ||
+                nails == null ||
+                (leaf && invTotal(inv, TrailObjs.gold_leaf) < 1)
+        ) {
+            val leafText = if (leaf) ", a gold leaf" else ""
+            mes("You need $PLANKS ${cost.planks}$leafText and $NAILS nails of one metal to build it.")
             return
         }
         anim(TrailSeqs.build)
         delay(2)
-        invDel(inv, TrailObjs.plank, PLANKS)
+        invDel(inv, cost.plank, PLANKS)
         invDel(inv, nails, NAILS)
+        if (leaf) {
+            invDel(inv, TrailObjs.gold_leaf, 1)
+        }
         val varbit = stash.builtVarbit?.let { varBitTypes[it] }
         if (varbit != null) {
             VarPlayerIntMapSetter.set(player, varbit, 1)
         }
-        statAdvance(stats.construction, XP * xpMods.get(player, stats.construction))
+        statAdvance(stats.construction, cost.xp * xpMods.get(player, stats.construction))
         mes("You build a STASH unit.")
     }
 
@@ -171,6 +201,5 @@ constructor(
     private companion object {
         private const val PLANKS = 2
         private const val NAILS = 10
-        private const val XP = 150.0
     }
 }
