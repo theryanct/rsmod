@@ -10,9 +10,11 @@ Walks `git log --first-parent base..sha` with base = merge-base(origin/main, sha
   (b) a merge whose second parent is already in origin/main is skipped (merging main in is not a
       constituent);
   (i) every other merge's second parent (a constituent) needs a review record on that exact sha
-      written by tools/ci/record_ship.py: verdict SHIP, the SHIP file's text, and its sha256, which
-      must match the text. A delta review (a `delta: <base sha>` line) counts only if it also names
-      `sha: <the constituent's full sha>` and its base is a full sha that is an ancestor of it;
+      written by tools/ci/record_ship.py: verdict SHIP, the SHIP file's text (first line `Verdict
+      SHIP`) and its sha256, which must match the text. `sha:` / `delta:` lines (any case, markdown
+      allowed) must each name one full sha, the same one if repeated. A delta review (a `delta:
+      <base>` line) counts only if it names `sha: <the constituent>`, its base is a strict ancestor,
+      and the base carries a counting review itself (recursively) or is already in main;
   (ii) the constituent's ratchet-guard, ci-rail and diff-requires rows, decided on
       merge-base(origin/main, item)..item against that SHIP text (pure git: `rail(item, text)`);
   (iii) its scenario-test classes each ran (>= 1 testcase, none red) in the bundle run's JUnit XML;
@@ -43,19 +45,37 @@ def git(repo, *args, check=True):
     return r
 
 
+KEY_RX = re.compile(r"^(sha|delta)\s*:\s*(\S*)\s*$", re.I)
+MARKUP = "-*>`_ \t"
+
+
 def ship_lines(text):
-    """{key: value} for `sha:` and `delta:` lines (first of each)."""
-    out = {}
-    for line in (text or "").splitlines():
-        k, sep, v = line.strip().partition(":")
-        if sep and k.strip() in ("sha", "delta") and v.strip():
-            out.setdefault(k.strip(), v.strip().split()[0])
-    return out
+    """-> ({key: full sha}, [problems]) for the `sha:` and `delta:` lines of a SHIP text. A key
+    line is matched case-insensitively after leading markdown (bullets, quotes, bold, backticks);
+    its value must be one full lowercase-able sha, and a key named twice must name the same sha."""
+    found, problems = {}, []
+    for raw in (text or "").splitlines():
+        line = raw.strip().lstrip(MARKUP).replace("**", "").replace("`", "").strip()
+        head = line.split(":", 1)[0].strip().lower()
+        if ":" not in line or head not in ("sha", "delta"):
+            continue
+        m = KEY_RX.match(line)
+        value = (m.group(2) if m else "").lower()
+        if not SHA_RX.match(value):
+            problems.append(f"`{head}:` line is not one full sha: {raw.strip()[:60]!r}")
+            continue
+        if head in found and found[head] != value:
+            problems.append(f"two `{head}:` lines name different shas")
+            continue
+        found[head] = value
+    return found, problems
 
 
-def review_problems(rec, sha, is_ancestor):
+def review_problems(rec, sha, is_ancestor, load=None, depth=0):
     """Why a review record does not count for `sha` under (i) (empty list = it does).
-    is_ancestor(a, b) -> bool: a is an ancestor of b."""
+    is_ancestor(a, b) -> bool: a is an ancestor of b. load(sha) -> record, for a delta's base: the
+    base must itself carry a counting review (recursively), unless it is already in main
+    (is_ancestor(base, None) answers that)."""
     rev = rec.get("review") or {}
     verdict = rev.get("verdict")
     if verdict != "SHIP":
@@ -65,18 +85,26 @@ def review_problems(rec, sha, is_ancestor):
         return ["review has no SHIP file text + sha256 (record it with tools/ci/record_ship.py)"]
     if hashlib.sha256(text.encode("utf-8")).hexdigest() != digest:
         return ["review ship_sha256 does not match its SHIP text"]
-    named = ship_lines(text)
-    out = []
+    if (text.splitlines() or [""])[0].strip() != "Verdict SHIP":
+        return ["SHIP text's first line is not `Verdict SHIP`"]
+    named, out = ship_lines(text)
     if "sha" in named and named["sha"] != sha:
         out.append(f"SHIP file names sha {named['sha'][:12]}, not {sha[:9]}")
     if "delta" in named:
+        base = named["delta"]
         if named.get("sha") != sha:
             out.append("delta review does not name `sha: <this full sha>`")
-        base = named["delta"]
-        if not SHA_RX.match(base):
-            out.append(f"delta base {base[:12]!r} is not a full sha")
+        elif base == sha:
+            out.append("delta base is the sha itself (a review of nothing)")
         elif not is_ancestor(base, sha):
             out.append(f"delta base {base[:9]} is not an ancestor of {sha[:9]}")
+        elif not is_ancestor(base, None):
+            if load is None or depth > 50:
+                out.append(f"delta base {base[:9]} review not checked")
+            else:
+                why = review_problems(load(base) or {}, base, is_ancestor, load, depth + 1)
+                if why:
+                    out.append(f"delta base {base[:9]} not reviewed: {'; '.join(why)}")
     return out
 
 
@@ -117,8 +145,8 @@ def check(repo, sha, load, main_ref="origin/main", run=None, rail=None, counts=N
     the bundle run's JUnit XML, or None when it did not download, for (iii)."""
     import rail_rows as rr  # noqa: PLC0415 (only scenario_junit, kept next to its rule)
 
-    def is_ancestor(a, b):
-        return git(repo, "merge-base", "--is-ancestor", a, b, check=False).returncode == 0
+    def is_ancestor(a, b):  # b None: a is already in main
+        return git(repo, "merge-base", "--is-ancestor", a, b or main_ref, check=False).returncode == 0
 
     base = git(repo, "merge-base", main_ref, sha).stdout.strip()
     commits = git(repo, "log", "--first-parent", "--format=%H %T %P", f"{base}..{sha}").stdout.split("\n")
@@ -140,7 +168,7 @@ def check(repo, sha, load, main_ref="origin/main", run=None, rail=None, counts=N
         mt = git(repo, "merge-tree", "--write-tree", first, second, check=False)
         clean = mt.returncode == 0 and mt.stdout.split("\n")[0].strip() == tree
         if not clean:
-            why = review_problems(load(c) or {}, c, is_ancestor)
+            why = review_problems(load(c) or {}, c, is_ancestor, load)
             lines.append(f"{'FAIL' if why else 'ok  '} merge {c[:9]} not clean (conflict or edit): "
                          f"needs its own SHIP" + (f" -- {'; '.join(why)}" if why else " (recorded)"))
             if why:
@@ -150,7 +178,7 @@ def check(repo, sha, load, main_ref="origin/main", run=None, rail=None, counts=N
             continue
         constituents += 1
         rec = load(second) or {}
-        why = review_problems(rec, second, is_ancestor)
+        why = review_problems(rec, second, is_ancestor, load)
         classes = {}
         if not why:
             if rail is None:

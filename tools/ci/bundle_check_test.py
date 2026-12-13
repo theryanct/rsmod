@@ -139,13 +139,61 @@ def case_names_other_sha(repo):
     return one(repo, ship("Verdict SHIP\nsha: " + "a" * 40 + "\n"))
 
 
-def case_delta_good(repo):
+def two_commits(repo):
     g(repo, "checkout", "-q", "-b", "feat/a", "main")
     first = commit(repo, "fa")
     item = commit(repo, "fa_fix")
     g(repo, "checkout", "-q", "integ/b1")
     g(repo, "merge", "-q", "--no-ff", "-m", "Merge feat/a", "feat/a")
+    return first, item
+
+
+def case_delta_good(repo):
+    first, item = two_commits(repo)
+    return {"recs": {first: GOOD, item: ship(f"Verdict SHIP\ndelta: {first}\nsha: {item}\n")}}
+
+
+def case_delta_markdown_good(repo):
+    first, item = two_commits(repo)
+    return {"recs": {first: GOOD, item: ship(f"Verdict SHIP\n- **Delta:** `{first}`\n- **SHA:** {item}\n")}}
+
+
+def case_delta_base_unreviewed(repo):
+    first, item = two_commits(repo)
     return {"recs": {item: ship(f"Verdict SHIP\ndelta: {first}\nsha: {item}\n")}}
+
+
+def case_delta_base_fixes(repo):
+    first, item = two_commits(repo)
+    return {"recs": {first: {"review": {"verdict": "FIXES"}}, item: ship(f"Verdict SHIP\ndelta: {first}\nsha: {item}\n")}}
+
+
+def case_delta_of_itself(repo):
+    item = feature(repo, "feat/a")
+    return {"recs": {item: ship(f"Verdict SHIP\ndelta: {item}\nsha: {item}\n")}}
+
+
+def case_capitalised_delta_unreviewed_base(repo):  # `Delta:` / `Sha:` must still be a delta
+    first, item = two_commits(repo)
+    return {"recs": {item: ship(f"Verdict SHIP\nDelta: {first}\nSha: {item}\n")}}
+
+
+def case_bullet_names_other_sha(repo):
+    return one(repo, ship("Verdict SHIP\n- **sha:** " + "a" * 40 + "\n"))
+
+
+def case_two_sha_lines(repo):
+    item = feature(repo, "feat/a")
+    return {"recs": {item: ship(f"Verdict SHIP\nsha: {item}\nsha: {'a' * 40}\n")}}
+
+
+def case_short_sha_line(repo):
+    item = feature(repo, "feat/a")
+    return {"recs": {item: ship(f"Verdict SHIP\nsha: {item[:9]}\n")}}
+
+
+def case_text_not_ship(repo):  # S1: a hand-made record whose text is not a SHIP
+    return one(repo, ship("Verdict NO-SHIP\nmust: lots\n"))
 
 
 def case_delta_no_sha(repo):
@@ -229,6 +277,35 @@ def case_conflict_reviewed(repo):
     return {"recs": {a: GOOD, b: GOOD, m: ship()}}
 
 
+def case_conflict_self_delta(repo):
+    a, b, m = conflicted(repo)
+    return {"recs": {a: GOOD, b: GOOD, m: ship(f"Verdict SHIP\ndelta: {m}\nsha: {m}\n")}}
+
+
+def case_main_merge_with_edit(repo):  # (b) must not hide an edit made inside the main merge
+    out = one(repo)
+    g(repo, "checkout", "-q", "main")
+    commit(repo, "m1")
+    g(repo, "checkout", "-q", "integ/b1")
+    g(repo, "merge", "-q", "--no-ff", "--no-commit", "main")
+    with open(os.path.join(repo, "sneaked"), "w") as f:
+        f.write("edit hidden in the main merge")
+    g(repo, "add", "sneaked")
+    g(repo, "commit", "-q", "-m", "Merge main")
+    return out
+
+
+def strict_rail_case(repo):  # (ii): the rail must get (second parent, its own SHIP text)
+    text = "Verdict SHIP\nratchet-guard: grew for a reason\n"
+    item = feature(repo, "feat/a")
+
+    def rail(sha, ship_text):
+        if sha != item or ship_text != text:
+            return [f"rail called with {sha[:9]} / wrong text"], {}
+        return [], {}
+    return {"recs": {item: ship(text)}, "rail": rail}
+
+
 def case_edit_in_merge(repo):
     g(repo, "checkout", "-q", "-b", "feat/a", "main")
     a = commit(repo, "fa")
@@ -256,6 +333,16 @@ CASES = [  # (name, builder, expected ok)
     ("pass (i): delta review naming its sha and an ancestor base", case_delta_good, True),
     ("fail (i): delta review without a sha line", case_delta_no_sha, False),
     ("fail (i): delta base not an ancestor", case_delta_not_ancestor, False),
+    ("pass (i): delta lines in markdown, any case", case_delta_markdown_good, True),
+    ("fail (i): delta base never reviewed", case_delta_base_unreviewed, False),
+    ("fail (i): delta base reviewed FIXES", case_delta_base_fixes, False),
+    ("fail (i): delta of the sha itself", case_delta_of_itself, False),
+    ("fail (i): capitalised Delta:/Sha: with an unreviewed base", case_capitalised_delta_unreviewed_base, False),
+    ("fail (i): bulleted bold sha: line names another sha", case_bullet_names_other_sha, False),
+    ("fail (i): two sha: lines naming different shas", case_two_sha_lines, False),
+    ("fail (i): sha: line with a short sha", case_short_sha_line, False),
+    ("fail (i): recorded text is not a SHIP", case_text_not_ship, False),
+    ("pass (ii): rail gets the second parent and its SHIP text", strict_rail_case, True),
     ("fail (vi): SHIP recorded on the item's pre-amend sha", case_record_on_old_sha, False),
     ("fail (ii): constituent rail row red", case_rail_red, False),
     ("pass (iii): scenario class ran in the bundle XML", case_scenario_ran, True),
@@ -276,6 +363,8 @@ CASES = [  # (name, builder, expected ok)
     ("fail (v): conflicted merge without its own SHIP", case_conflict_unreviewed, False),
     ("pass (v): conflicted merge with its own SHIP", case_conflict_reviewed, True),
     ("fail (v): an edit inside a merge commit", case_edit_in_merge, False),
+    ("fail (v): conflicted merge whose SHIP is a delta of itself", case_conflict_self_delta, False),
+    ("fail (b)+(v): an edit inside a main merge", case_main_merge_with_edit, False),
 ]
 
 
@@ -288,6 +377,11 @@ RECORD_CASES = [  # tools/ci/record_ship.py refusal(): (name, text, may record)
     ("record refuses: FIXES", "Verdict FIXES\n", False),
     ("record refuses: names another sha", f"Verdict SHIP\nsha: {'a' * 40}\n", False),
     ("record refuses: delta without a sha line", f"Verdict SHIP\ndelta: {'c' * 40}\n", False),
+    ("record refuses: bulleted bold sha of another commit", f"Verdict SHIP\n- **sha:** {'a' * 40}\n", False),
+    ("record refuses: SHA: of another commit", f"Verdict SHIP\nSHA: {'a' * 40}\n", False),
+    ("record refuses: two different sha lines", f"Verdict SHIP\nsha: {SHA}\nsha: {'a' * 40}\n", False),
+    ("record refuses: delta of itself", f"Verdict SHIP\ndelta: {SHA}\nsha: {SHA}\n", False),
+    ("record refuses: short sha line", "Verdict SHIP\nsha: bbbbbbbbb\n", False),
 ]
 
 

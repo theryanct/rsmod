@@ -36,11 +36,15 @@ def refusal(sha, text):
     first = text.splitlines()[0].strip() if text.strip() else ""
     if first != "Verdict SHIP":
         return f"first line must be `Verdict SHIP` (got {first[:40]!r})"
-    named = bundle_check.ship_lines(text)
+    named, problems = bundle_check.ship_lines(text)
+    if problems:
+        return "; ".join(problems)
     if "sha" in named and named["sha"] != sha:
         return f"the SHIP file names sha {named['sha']}, not {sha}"
     if "delta" in named and "sha" not in named:
         return "a delta review needs a `sha: <full sha>` line too"
+    if named.get("delta") == sha:
+        return "a delta review's base cannot be the sha itself"
     return None
 
 
