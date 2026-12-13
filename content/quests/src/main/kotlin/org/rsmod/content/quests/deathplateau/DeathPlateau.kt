@@ -456,11 +456,15 @@ constructor(
                             ),
                         boxes =
                             mapOf(
-                                // The certificate goes with the boots swap (one box), so a chat closed
-                                // between the two lines doesn't leave Dunstan without his certificate.
-                                "You give Dunstan the certificate." to { false },
+                                // Wiki: the certificate is always taken here. With the boots and bar it goes
+                                // with the swap box instead (one box), so a chat closed between the two
+                                // lines doesn't leave Dunstan without his certificate.
+                                "You give Dunstan the certificate." to {
+                                    if (!ready) invDel(inv, DpObjs.certificate)
+                                    false
+                                },
                                 "Dunstan has given you the spiked boots." to {
-                                    invDel(inv, DpObjs.certificate)
+                                    if (carries(DpObjs.certificate)) invDel(inv, DpObjs.certificate)
                                     invDel(inv, DpObjs.climbing_boots)
                                     invDel(inv, DpObjs.iron_bar)
                                     give(DpObjs.spiked_boots)

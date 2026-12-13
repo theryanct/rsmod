@@ -90,6 +90,7 @@ class InterruptionTest {
                             // Harold's ale: handed over at once, kept if the chat is closed after it.
                             SpareItem(
                                 "asgarnian_ale",
+                                // An upper bound: at most one ale per closed attempt of the hand-over step.
                                 14,
                                 "Wiki Transcript:Death Plateau, Harold: the box \"You give Harold an Asgarnian Ale.\"",
                             )
