@@ -15,11 +15,12 @@ class ProbeGrandTreeLocsTest {
                 Triple("TREE", CoordGrid(2466, 3496, 0), 24),
                 Triple("ANITA", CoordGrid(2390, 3514, 0), 16),
                 Triple("BLOOM", CoordGrid(3440, 3336, 0), 40),
+                Triple("BRIDGE", CoordGrid(3440, 3330, 0), 10),
             )
         runInjectedGameTest(PlaythroughDeps::class) { _ ->
             val byId = findLocTypes { true }.associateBy { it.id }
             for ((label, centre, r) in sites) {
-                val levels = if (label == "BLOOM") 0..0 else 0..3
+                val levels = if (label == "BLOOM" || label == "BRIDGE") 0..0 else 0..3
                 for (lvl in levels) {
                     for (zx in ((centre.x - r) shr 3)..((centre.x + r) shr 3)) {
                         for (zz in ((centre.z - r) shr 3)..((centre.z + r) shr 3)) {
@@ -28,7 +29,9 @@ class ProbeGrandTreeLocsTest {
                                 val ops = type.op.filterNotNull().joinToString("/")
                                 val name = type.internalName ?: "${loc.id}"
                                 val hit =
-                                    if (label == "BLOOM") {
+                                    if (label == "BRIDGE") {
+                                        name == "druidjump_loc"
+                                    } else if (label == "BLOOM") {
                                         name.startsWith("log_druidicspirit")
                                     } else {
                                         ops.contains("Climb", true) || ops.contains("Walk-", true) ||
