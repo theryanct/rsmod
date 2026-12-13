@@ -2070,7 +2070,7 @@ coords = '0_20_48_49_20'
 
 [[spawn]]
 npc = 'varlamore_parrot_caique'
-coords = '0_20_48_49_20'
+coords = '0_20_48_48_21'
 
 [[spawn]]
 npc = 'myarm_flies_base'
@@ -3534,7 +3534,7 @@ coords = '0_21_47_35_38'
 
 [[spawn]]
 npc = 'varlamore_dog_molossus_1_indoors'
-coords = '0_21_47_35_38'
+coords = '0_21_47_34_37'
 
 [[spawn]]
 npc = 'kastori_citizen_normal_f_1'
@@ -3566,7 +3566,7 @@ coords = '0_21_47_6_43'
 
 [[spawn]]
 npc = 'varlamore_capybara'
-coords = '0_21_47_6_49'
+coords = '0_21_47_5_50'
 
 [[spawn]]
 npc = 'varlamore_capybara'
@@ -3614,7 +3614,7 @@ coords = '0_21_48_25_25'
 
 [[spawn]]
 npc = 'varlamore_capybara_pup'
-coords = '0_21_48_25_25'
+coords = '0_21_48_24_24'
 
 [[spawn]]
 npc = 'varlamore_parrot_caique'
@@ -3894,7 +3894,7 @@ coords = '0_21_52_30_58'
 
 [[spawn]]
 npc = 'crow'
-coords = '0_21_52_30_58'
+coords = '0_21_52_29_57'
 
 [[spawn]]
 npc = 'auburn_citizen_normal_m_3'
@@ -5958,7 +5958,7 @@ coords = '0_23_50_21_25'
 
 [[spawn]]
 npc = 'varlamore_alpaca_sheared_1'
-coords = '0_23_50_21_25'
+coords = '0_23_50_21_26'
 
 [[spawn]]
 npc = 'regicide_bunny2'
@@ -20006,7 +20006,7 @@ coords = '0_38_158_12_25'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_12_25'
+coords = '0_38_158_11_26'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom_deeper'
@@ -20026,7 +20026,7 @@ coords = '0_38_158_15_52'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_15_52'
+coords = '0_38_158_15_51'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20034,7 +20034,7 @@ coords = '0_38_158_16_54'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_16_54'
+coords = '0_38_158_15_53'
 
 [[spawn]]
 npc = 'horror_rockcrab'
@@ -20050,7 +20050,7 @@ coords = '0_38_158_17_55'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_17_55'
+coords = '0_38_158_17_54'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20058,7 +20058,7 @@ coords = '0_38_158_19_22'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_19_22'
+coords = '0_38_158_19_23'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20078,7 +20078,7 @@ coords = '0_38_158_20_21'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_20_21'
+coords = '0_38_158_20_22'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20086,7 +20086,7 @@ coords = '0_38_158_20_24'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_20_24'
+coords = '0_38_158_20_23'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20094,7 +20094,7 @@ coords = '0_38_158_22_14'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_22_14'
+coords = '0_38_158_22_13'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20102,7 +20102,7 @@ coords = '0_38_158_22_17'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_22_17'
+coords = '0_38_158_22_16'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20110,7 +20110,7 @@ coords = '0_38_158_22_20'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_22_20'
+coords = '0_38_158_21_20'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20150,7 +20150,7 @@ coords = '0_38_158_26_35'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_26_35'
+coords = '0_38_158_25_34'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20158,7 +20158,7 @@ coords = '0_38_158_26_36'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_26_36'
+coords = '0_38_158_25_35'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom_deeper'
@@ -20174,7 +20174,7 @@ coords = '0_38_158_27_15'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_27_15'
+coords = '0_38_158_26_15'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20190,7 +20190,7 @@ coords = '0_38_158_27_57'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_27_57'
+coords = '0_38_158_26_56'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom_deeper'
@@ -20210,7 +20210,7 @@ coords = '0_38_158_28_57'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_28_57'
+coords = '0_38_158_27_56'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20230,7 +20230,7 @@ coords = '0_38_158_30_16'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_30_16'
+coords = '0_38_158_29_15'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20262,7 +20262,7 @@ coords = '0_38_158_33_13'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_33_13'
+coords = '0_38_158_32_14'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20270,7 +20270,7 @@ coords = '0_38_158_34_29'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_34_29'
+coords = '0_38_158_33_28'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20286,7 +20286,7 @@ coords = '0_38_158_35_29'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_35_29'
+coords = '0_38_158_34_28'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20302,7 +20302,7 @@ coords = '0_38_158_37_13'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_37_13'
+coords = '0_38_158_36_13'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20354,7 +20354,7 @@ coords = '0_38_158_42_47'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_42_47'
+coords = '0_38_158_41_46'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20362,7 +20362,7 @@ coords = '0_38_158_43_14'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_43_14'
+coords = '0_38_158_42_13'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom_deeper'
@@ -20382,7 +20382,7 @@ coords = '0_38_158_45_46'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_45_46'
+coords = '0_38_158_44_45'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20398,7 +20398,7 @@ coords = '0_38_158_46_46'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_46_46'
+coords = '0_38_158_45_45'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20414,7 +20414,7 @@ coords = '0_38_158_49_13'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_49_13'
+coords = '0_38_158_48_14'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20438,7 +20438,7 @@ coords = '0_38_158_53_11'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_53_11'
+coords = '0_38_158_52_12'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20462,7 +20462,7 @@ coords = '0_38_158_53_56'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_53_56'
+coords = '0_38_158_52_55'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom'
@@ -20474,7 +20474,7 @@ coords = '0_38_158_55_12'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_55_12'
+coords = '0_38_158_54_12'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_mainroom_deeper'
@@ -20502,7 +20502,7 @@ coords = '0_38_158_57_32'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_57_32'
+coords = '0_38_158_56_31'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20510,7 +20510,7 @@ coords = '0_38_158_60_27'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_60_27'
+coords = '0_38_158_59_26'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -20518,7 +20518,7 @@ coords = '0_38_158_60_43'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_38_158_60_43'
+coords = '0_38_158_59_42'
 
 [[spawn]]
 npc = 'basilisk_knight'
@@ -22170,7 +22170,7 @@ coords = '0_38_80_18_1'
 
 [[spawn]]
 npc = 'tzhaar_ket1'
-coords = '0_38_80_18_1'
+coords = '0_38_80_17_2'
 
 [[spawn]]
 npc = 'tzhaar_xil2'
@@ -22206,7 +22206,7 @@ coords = '0_38_80_25_1'
 
 [[spawn]]
 npc = 'tzhaar_ket2'
-coords = '0_38_80_25_1'
+coords = '0_38_80_24_1'
 
 [[spawn]]
 npc = 'tzhaar_xil5'
@@ -22350,7 +22350,7 @@ coords = '0_38_80_4_2'
 
 [[spawn]]
 npc = 'tzhaar_ket7'
-coords = '0_38_80_4_2'
+coords = '0_38_80_3_2'
 
 [[spawn]]
 npc = 'tzhaar_xil5'
@@ -22434,7 +22434,7 @@ coords = '0_38_80_60_53'
 
 [[spawn]]
 npc = 'tzhaar_ket3'
-coords = '0_38_80_60_53'
+coords = '0_38_80_59_52'
 
 [[spawn]]
 npc = 'tzhaar_guard_spawningpool'
@@ -22442,7 +22442,7 @@ coords = '0_38_80_60_56'
 
 [[spawn]]
 npc = 'tzhaar_ket4'
-coords = '0_38_80_60_56'
+coords = '0_38_80_59_55'
 
 [[spawn]]
 npc = 'tzhaar_ket_strong'
@@ -22458,7 +22458,7 @@ coords = '0_38_80_61_36'
 
 [[spawn]]
 npc = 'tzhaar_ket5'
-coords = '0_38_80_61_36'
+coords = '0_38_80_60_35'
 
 [[spawn]]
 npc = 'tzhaar_guard_spawningpool'
@@ -22466,7 +22466,7 @@ coords = '0_38_80_61_39'
 
 [[spawn]]
 npc = 'tzhaar_ket6'
-coords = '0_38_80_61_39'
+coords = '0_38_80_60_38'
 
 [[spawn]]
 npc = 'tzhaar_xil5'
@@ -22946,7 +22946,7 @@ coords = '0_39_158_50_30'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_39_158_50_30'
+coords = '0_39_158_49_30'
 
 [[spawn]]
 npc = 'dagganoth_critter'
@@ -22954,7 +22954,7 @@ coords = '0_39_158_50_32'
 
 [[spawn]]
 npc = 'dungeon_dagganoth_egg1'
-coords = '0_39_158_50_32'
+coords = '0_39_158_49_31'
 
 [[spawn]]
 npc = 'giant_rockcrab_deeper'
@@ -26750,7 +26750,7 @@ coords = '0_40_51_42_3'
 
 [[spawn]]
 npc = 'monkey'
-coords = '0_40_51_43_15'
+coords = '0_40_51_42_14'
 
 [[spawn]]
 npc = 'monkey'
@@ -30086,7 +30086,7 @@ coords = '0_42_59_29_22' # snapped from 0_42_59_29_28: Wiki tile is cliff in-gam
 
 [[spawn]]
 npc = 'hunting_bird_polar'
-coords = '0_42_59_21_30' # snapped from 0_42_59_31_40: Wiki tile is cliff in-game (Shortest Path collision); hunter npc roams
+coords = '0_42_59_20_29' # snapped from 0_42_59_31_40 (Wiki tile is cliff in-game; hunter npc roams) to 0_42_59_21_30, then spread off the butterfly there (tools/wiki-spawns/spawn_spread.tsv)
 
 [[spawn]]
 npc = 'butterfly_glacialis'
@@ -44914,7 +44914,7 @@ coords = '0_54_48_11_37'
 
 [[spawn]]
 npc = 'rat_indoors'
-coords = '0_54_50_27_10'
+coords = '0_54_50_26_11'
 
 [[spawn]]
 npc = 'vampire_juve'
@@ -51210,7 +51210,7 @@ coords = '1_37_53_47_43'
 
 [[spawn]]
 npc = 'gnomechildgreen'
-coords = '1_37_53_48_24'
+coords = '1_37_53_47_25'
 
 [[spawn]]
 npc = 'gnomefemale'

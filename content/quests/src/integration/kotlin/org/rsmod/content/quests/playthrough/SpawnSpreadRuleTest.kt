@@ -109,6 +109,9 @@ class SpawnSpreadRuleTest {
 
     private companion object {
         const val TABLE = "tools/wiki-spawns/spawn_spread.tsv"
-        val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.BLOCK_NPCS
+        // Map collision only. BLOCK_NPCS is not used: npcs set it on the tiles they stand on in the
+        // test world (BlockWalk), so it would make the rule depend on where npcs are standing. Other
+        // spawns are kept out by their footprints instead.
+        val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 }
