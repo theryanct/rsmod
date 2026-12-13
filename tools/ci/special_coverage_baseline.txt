@@ -140,10 +140,8 @@ burgh_rod_command_final_6
 burgh_rod_command_final_7
 burgh_rod_command_final_8
 burgh_rod_command_final_9
-crimson_kisten
 dragonfire_shield
 dragonfire_ward
-dual_macuahuitl
 eclipse_atlatl
 eye_of_ayak
 frostmoon_spear
