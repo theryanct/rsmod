@@ -34,6 +34,23 @@ SPECIAL_ID = re.compile(
 MEMBERS_F2P = {"n", "no", "f", "false"}
 # Bosses / event npcs never world-spawned, and locations that only exist during an event.
 EXCLUDE_TITLES = {"Mad Angel", "Vampyre Snail", "Brutus", "Zalcano/Strategies"}
+# Pages whose only cache npcs are another module's: quest-owned variants (favour_* = One Small Favour,
+# contact_* = Contact!, dragonslayer_* = Dragon Slayer, tourtrap_* = Tourist Trap), Sailing alpha
+# creatures (no Sailing here), non-npc pages (Tapoyauik levers/traps) and guides.
+QUEST_OR_NON_WORLD = {
+    "Dwarf gang member": "One Small Favour npcs (favour_gangster_dwarf*)",
+    "H.A.M. Guard": "One Small Favour npcs (favour_guard_*)",
+    "Locust rider": "Contact! npcs (contact_locust_*)",
+    "Zombie rat": "Dragon Slayer npcs (dragonslayer_giantrat_*)",
+    "Mercenary": "Tourist Trap npcs (tourtrap_qip_desert_mining_merc_*)",
+    "Catherby monodon": "Sailing alpha creature",
+    "Ogre monodon": "Sailing alpha creature",
+    "Kharazi monodon": "Sailing alpha creature",
+    "Vampyre kraken": "Sailing alpha creature (sailing_vampyre_kraken)",
+    "Lever (Ruins of Tapoyauik)": "not an npc (Varlamore scenery)",
+    "Trap (Ruins of Tapoyauik)": "not an npc (Varlamore scenery)",
+    "Hunter training": "guide page",
+}
 # Not world npcs: game-mode variants (Deadman, Sailing alpha) and wiki guide subpages ("Splashing/Guide").
 EXCLUDE_TITLE_PATTERN = re.compile(r"\((Deadman Mode|Sailing alpha)\)|/")
 EXCLUDE_LOCATION = re.compile(r"\bduring\b|task-only", re.I)
@@ -290,6 +307,9 @@ def main():
         ids = [i for i in dict.fromkeys(ids) if i in sym and not SPECIAL_ID.search(sym[i])]
         # Only npcs whose cache name matches the page (guards against stale/foreign ids).
         ids = [i for i in ids if npc[i][0].lower() == base_title(title) and not EXCLUDE_ID.search(sym[i])]
+        if title in QUEST_OR_NON_WORLD:
+            log.append((title, "", "excluded", QUEST_OR_NON_WORLD[title]))
+            continue
         if title in EXCLUDE_TITLES or EXCLUDE_TITLE_PATTERN.search(title):
             log.append((title, "", "excluded", "boss/event" if title in EXCLUDE_TITLES else "game-mode variant / wiki guide page"))
             continue

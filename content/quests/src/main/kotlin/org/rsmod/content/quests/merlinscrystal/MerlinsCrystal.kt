@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.merlinscrystal
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.constants
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
@@ -14,6 +15,7 @@ import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -27,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onDoorTileSide
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -34,6 +37,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.rewardupdates.QuestRewardUpdates
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -139,6 +143,15 @@ constructor(
                 talkBeggar(it, again = hasFlag(BEGGAR_REFUSED))
             }
             onOpNpcU(McNpcs.beggar, McObjs.bread) { questTalk(it.npc, McNpcs.beggar) }
+            // Outside their quest windows these three are ordinary npcs (Wiki transcripts
+            // "Arhein" subsequent dialogue, "Candle maker" and "The Lady of the Lake" standard
+            // dialogue); the quest conversations above still win while they want the player.
+            for ((name, knight) in McNpcs.knights) {
+                default(npcTypes, knight) { talkKnightStandard(it, name) }
+            }
+            default(npcTypes, McNpcs.arhein) { talkArheinStandard(it) }
+            default(npcTypes, McNpcs.candle_maker) { talkCandleMakerStandard(it) }
+            default(npcTypes, McNpcs.lady) { talkLadyStandard(it) }
         }
         onLocOpLabel(locTypes, McLocs.crate, "Hide-in") { hideInCrate() }
         onLocOpLabel(locTypes, McLocs.keep_crate, "Hide-in") { telejump(CATHERBY_CRATE) }
@@ -378,6 +391,137 @@ constructor(
         invDel(inv, McObjs.black_candle)
         invAdd(inv, McObjs.lit_black_candle)
         mes("You light the black candle.")
+    }
+
+    /** Wiki "Transcript:Arhein" (subsequent dialogue; the duck and mayor options belong to Current Affairs). */
+    private suspend fun ProtectedAccess.talkArheinStandard(npc: Npc) {
+        var shop = false
+        // Authored lines (Wiki Transcript:Arhein, subsequent dialogue: not on this quest's page).
+        startDialogue(npc) {
+            chatNpc(happy, "Hello again!")
+            when (
+                choice3(
+                    "What do you have for sale?",
+                    0,
+                    "Where abouts do you make deliveries to?",
+                    1,
+                    "I'd best be off.",
+                    2,
+                )
+            ) {
+                0 -> {
+                    chatPlayer(quiz, "What do you have for sale?")
+                    chatNpc(happy, "All sorts of things! Why don't you take a look?")
+                    shop = true
+                }
+                1 -> {
+                    chatNpc(
+                        neutral,
+                        "Oh, various places up and down the coast. Mostly Karamja and Port Sarim.",
+                    )
+                    when (
+                        choice2(
+                            "I don't suppose I could get a lift anywhere?",
+                            0,
+                            "I see. Well, I'd best be off.",
+                            1,
+                        )
+                    ) {
+                        0 -> {
+                            chatPlayer(quiz, "I don't suppose I could get a lift anywhere?")
+                            chatNpc(
+                                neutral,
+                                "Sorry, but that's not the kind of service I offer. Why not try the charter ship?",
+                            )
+                            chatPlayer(happy, "I might do that. Thanks.")
+                        }
+                        else -> {
+                            chatPlayer(neutral, "I see. Well, I'd best be off.")
+                            chatNpc(happy, "Until next time!")
+                        }
+                    }
+                }
+                else -> chatPlayer(neutral, "I'd best be off.")
+            }
+        }
+        if (shop) ShopDirectory.open(this, "Arhein's General Goods")
+    }
+
+    /** The Camelot knights' ordinary talk ([CamelotKnights]): after Merlin's Crystal or before it. */
+    private suspend fun ProtectedAccess.talkKnightStandard(npc: Npc, name: String) {
+        val after = player.isQuestComplete(MERLINS_CRYSTAL)
+        // Authored lines (Wiki Transcripts Sir Gawain / Sir Lancelot, standard dialogue: not on this quest's page).
+        startDialogue(npc) {
+            val lines = CamelotKnights.linear[name]
+            if (lines != null) {
+                for (line in if (after) lines.second else lines.first) {
+                    if (line.npc) chatNpc(neutral, line.text) else chatPlayer(neutral, line.text)
+                }
+                return@startDialogue
+            }
+            if (name == "Sir Gawain") {
+                chatNpc(happy, CamelotKnights.GAWAIN_GREETING)
+                when (choice2("Good day.", 0, "Know you of any quests sir knight?", 1)) {
+                    0 -> chatPlayer(neutral, "Good day.")
+                    else -> {
+                        chatPlayer(quiz, "Know you of any quests sir knight?")
+                        chatNpc(
+                            neutral,
+                            if (after && player.isQuestComplete(HOLY_GRAIL)) CamelotKnights.GAWAIN_QUEST_AFTER
+                            else CamelotKnights.GAWAIN_QUEST_BEFORE,
+                        )
+                    }
+                }
+            } else {
+                chatNpc(happy, CamelotKnights.LANCELOT_GREETING)
+                if (after) {
+                    chatNpc(neutral, CamelotKnights.LANCELOT_AFTER)
+                    return@startDialogue
+                }
+                when (choice2("You're a little full of yourself aren't you?", 0, "I seek a quest!", 1)) {
+                    0 -> {
+                        chatPlayer(quiz, "You're a little full of yourself aren't you?")
+                        for (line in CamelotKnights.LANCELOT_PROUD) chatNpc(neutral, line)
+                    }
+                    else -> {
+                        chatPlayer(happy, "I seek a quest!")
+                        for (line in CamelotKnights.LANCELOT_QUEST_BEFORE) chatNpc(neutral, line)
+                    }
+                }
+            }
+        }
+    }
+
+    /** Wiki "Transcript:Candle maker" (standard dialogue). */
+    private suspend fun ProtectedAccess.talkCandleMakerStandard(npc: Npc) {
+        var shop = false
+        startDialogue(npc) {
+            chatNpc(happy, "Hi! Would you be interested in some of my fine candles?")
+            when (choice2("Yes please.", 0, "No thank you.", 1)) {
+                0 -> {
+                    chatPlayer(happy, "Yes please.")
+                    shop = true
+                }
+                else -> chatPlayer(neutral, "No thank you.")
+            }
+        }
+        if (shop) ShopDirectory.open(this, "Candle Shop")
+    }
+
+    /** Wiki "Transcript:The Lady of the Lake" (standard dialogue). */
+    private suspend fun ProtectedAccess.talkLadyStandard(npc: Npc) {
+        // Authored lines (Wiki Transcript:The Lady of the Lake, standard dialogue: not on this quest's page).
+        startDialogue(npc) {
+            val sirMadam = if (player.appearance.bodyType == constants.bodytype_a) "sir" else "madam"
+            chatNpc(neutral, "Good day to you $sirMadam.")
+            when (choice2("Who are you?", 0, "Good day.", 1)) {
+                0 -> {
+                    chatPlayer(quiz, "Who are you?")
+                    chatNpc(neutral, "I am the Lady of the Lake.")
+                }
+                else -> chatPlayer(neutral, "Good day.")
+            }
+        }
     }
 
     private fun ProtectedAccess.wantsBeggar(): Boolean = state >= RITUAL && !hasExcalibur()

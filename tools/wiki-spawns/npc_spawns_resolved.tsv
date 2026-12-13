@@ -7,14 +7,14 @@ Blue crab (Hunter)	The Great Conch - northern coast	resolved: same model/size	le
 Blue crab (Hunter)	The Great Conch - eastern coast	resolved: same model/size	levels=N/A placed=21 ids=blue_crab
 Brutus		excluded	boss/event
 Butterfly (Vampyrium)	Vampyrium - behind Castle Drakan	resolved: same model/size	levels=N/A placed=5 ids=sotfa_forest_butterfly
-Catherby monodon	Catherby Inlet	ambiguous	levels=41 (infobox) no candidate ids
+Catherby monodon	Catherby Inlet	excluded	Sailing alpha creature
 Common kebbit	Piscatoris Hunter area ()	ambiguous	levels=N/A (cache name) no candidate ids
 Dairy Buffalo	Ortus Farm	ambiguous	levels=N/A (cache name) no candidate ids
 Dairy Buffalo	Kastori	ambiguous	levels=N/A (cache name) no candidate ids
 Desert devil	Uzer Hunter area	ambiguous	levels=N/A (cache name) no candidate ids
 Dire Wolf Alpha	Wolf Den (during Meat and Greet)	excluded	event/task-only location
 Dire bat	Sangvesti	resolved: cache combat level	levels=142 placed=8 ids=vampyrium_dire_bat
-Dwarf gang member	Dwarven Mine	ambiguous	levels=44, 48, 49 (infobox) no candidate ids
+Dwarf gang member	Dwarven Mine	excluded	One Small Favour npcs (favour_gangster_dwarf*)
 Enraged Boar	Southern island of The Node	ambiguous	levels=13 (infobox) no candidate ids
 Feldip weasel	Feldip Hunter area	ambiguous	levels=N/A (cache name) no candidate ids
 Frost dragon	Grimstone Dungeon ()	resolved: cache combat level	levels=202 placed=20 ids=frost_dragon
@@ -58,26 +58,26 @@ Guard (Desert Mining Camp)	Desert Mining Camp	ambiguous	levels=45 (infobox) no c
 Guard (Desert Mining Camp)	Desert Mining Camp HQ (Upstairs)	ambiguous	levels=45 (infobox) no candidate ids
 Guard (dwarf)	Dwarven Mine Entrance (Ice Mountain)	ambiguous	levels=10 (infobox) no candidate ids
 Guard (dwarf)	South of Coal Trucks	ambiguous	levels=10 (infobox) no candidate ids
-H.A.M. Guard	H.A.M. Hideout	ambiguous	levels=12, 18, 22 (infobox) no candidate ids
+H.A.M. Guard	H.A.M. Hideout	excluded	One Small Favour npcs (favour_guard_*)
 Hermit crab	Cape Conch	resolved: cache combat level	levels=19 placed=30 ids=great_conch_hermit_crab
-Hunter training	Rellekka Hunter area	ambiguous	levels=N/A (cache name) no candidate ids
-Hunter training	Farming Guild	ambiguous	levels=N/A (cache name) no candidate ids
-Hunter training	Mons Gratia	ambiguous	levels=N/A (cache name) no candidate ids
+Hunter training	Rellekka Hunter area	excluded	guide page
+Hunter training	Farming Guild	excluded	guide page
+Hunter training	Mons Gratia	excluded	guide page
 Iguana	Shimmering Atoll	resolved: same model/size	levels=N/A placed=4 ids=iguana,iguana_orange
 Impaler deer	Sotfa Forest - south-west of the Ruined Village	resolved: same model/size	levels=106 placed=5 ids=vampyrium_impaler_deer
 Ironman Guide/Hunter	Rellekka Hunter area	excluded	game-mode variant / wiki guide page
 Ironman Guide/Hunter	Farming Guild	excluded	game-mode variant / wiki guide page
 Ironman Guide/Hunter	Mons Gratia	excluded	game-mode variant / wiki guide page
-Kharazi monodon	The Kharazi Strait	ambiguous	levels=64 (infobox) no candidate ids
+Kharazi monodon	The Kharazi Strait	excluded	Sailing alpha creature
 Lava Strykewyrm	Charred Dungeon	resolved: cache combat level	levels=116 placed=12 ids=slayer_lava_strykewyrm
 Lava Strykewyrm	Wyrmscraig Cavern	resolved: cache combat level	levels=116 placed=3 ids=slayer_lava_strykewyrm
 Letvek (Hunter)	Vampyrium - [[Apsul Hunting Ground	resolved: same model/size	levels=N/A placed=26 ids=hunting_letvek
-Lever (Ruins of Tapoyauik)	Ruins of Tapoyauik - middle level	ambiguous	levels=N/A (cache name) no candidate ids
-Lever (Ruins of Tapoyauik)	Ruins of Tapoyauik - bottom level	ambiguous	levels=N/A (cache name) no candidate ids
-Locust rider	Scabaras Dungeon	ambiguous	levels=93 (infobox) contact_locust_bow cb=98 size=2 models=4; contact_locust_bow_b cb=68 size=2 models=4; contact_locust_lance cb=106 size=2 models=4; contact_locust_lance_b cb=68 size=2 models=4
+Lever (Ruins of Tapoyauik)	Ruins of Tapoyauik - middle level	excluded	not an npc (Varlamore scenery)
+Lever (Ruins of Tapoyauik)	Ruins of Tapoyauik - bottom level	excluded	not an npc (Varlamore scenery)
+Locust rider	Scabaras Dungeon	excluded	Contact! npcs (contact_locust_*)
 Mad Angel		excluded	boss/event
-Mercenary	Desert Mining Camp	ambiguous	levels=45 (infobox) no candidate ids
-Ogre monodon	Oo'glog Shore	ambiguous	levels=79 (infobox) no candidate ids
+Mercenary	Desert Mining Camp	excluded	Tourist Trap npcs (tourtrap_qip_desert_mining_merc_*)
+Ogre monodon	Oo'glog Shore	excluded	Sailing alpha creature
 Pirate (Thieving)	Buccaneers' Haven ()	resolved: cache combat level	levels=52 placed=5 ids=pirate_pickpocketable_1,pirate_pickpocketable_2,pirate_pickpocketable_3,pirate_pickpocketable_4
 Pirate (Thieving)	Buccaneers' Haven ()	resolved: cache combat level	levels=52 placed=2 ids=pirate_pickpocketable_1,pirate_pickpocketable_2,pirate_pickpocketable_3,pirate_pickpocketable_4
 Pirate (Thieving)	Buccaneers' Haven ()	resolved: cache combat level	levels=52 placed=1 ids=pirate_pickpocketable_1,pirate_pickpocketable_2,pirate_pickpocketable_3,pirate_pickpocketable_4
@@ -183,11 +183,11 @@ Splashing/Guide	Sisterhood Sanctuary	excluded	game-mode variant / wiki guide pag
 Splashing/Guide	Stronghold of Security, Pit of Pestilence (level 3)	excluded	game-mode variant / wiki guide page
 Splashing/Guide	Taverley Dungeon	excluded	game-mode variant / wiki guide page
 Splashing/Guide	Isle of Souls - Crumbling Tower basement	excluded	game-mode variant / wiki guide page
-Trap (Ruins of Tapoyauik)	Ruins of Tapoyauik - middle level	ambiguous	levels=N/A (cache name) no candidate ids
-Trap (Ruins of Tapoyauik)	Ruins of Tapoyauik - bottom level	ambiguous	levels=N/A (cache name) no candidate ids
+Trap (Ruins of Tapoyauik)	Ruins of Tapoyauik - middle level	excluded	not an npc (Varlamore scenery)
+Trap (Ruins of Tapoyauik)	Ruins of Tapoyauik - bottom level	excluded	not an npc (Varlamore scenery)
 Vampyre Snail		excluded	boss/event
-Vampyre kraken	Everwinter Sea - north of Brittle Isle	ambiguous	levels=211 (infobox) no candidate ids
-Vampyre kraken	Shiverwake Expanse - north-west of Grimstone	ambiguous	levels=211 (infobox) no candidate ids
+Vampyre kraken	Everwinter Sea - north of Brittle Isle	excluded	Sailing alpha creature (sailing_vampyre_kraken)
+Vampyre kraken	Shiverwake Expanse - north-west of Grimstone	excluded	Sailing alpha creature (sailing_vampyre_kraken)
 Venator	Apsul Hunting Ground	resolved: cache combat level	levels=246 placed=7 ids=venator,venator_2,venator_3,venator_4
 Venator	Virer Hunting Ground	resolved: cache combat level	levels=246 placed=12 ids=venator,venator_2,venator_3,venator_4
 Wyrmscraig Goat	South Wyrmscraig	resolved: same model/size	levels=N/A placed=21 ids=goat_pit_goat
@@ -196,4 +196,4 @@ Zombie (Melzar's Maze)	Melzar's Maze Basement	ambiguous	levels=24 (infobox) no c
 Zombie (Shayzien Crypts)	Shayzien Crypts - lower level	ambiguous	levels=132 (infobox) no candidate ids
 Zombie (Shayzien Crypts)	Shayzien Crypts - upper level	ambiguous	levels=132 (infobox) no candidate ids
 Zombie (Shayzien Crypts)	Shayzien Crypts - middle level	ambiguous	levels=132 (infobox) no candidate ids
-Zombie rat	Melzar's Maze	ambiguous	levels=3 (infobox) no candidate ids
+Zombie rat	Melzar's Maze	excluded	Dragon Slayer npcs (dragonslayer_giantrat_*)
