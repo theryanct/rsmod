@@ -287,7 +287,10 @@ internal class StrictWalker(
             }
             if (!transports || transportTries++ >= MAX_TRANSPORTS || !transportHop(goal, tried)) {
                 if (transports && declaredTeleport(start, goal)) return
-                fail("[NO_ROUTE] no route from $start to ${goal.desc} (at ${player.coords}, ${transportsUsed} transport(s) used)")
+                fail(
+                    "[NO_ROUTE] no route from $start to ${goal.desc} (at ${player.coords}, ${transportsUsed} transport(s) used)" +
+                        (lastSearch?.describe() ?: "")
+                )
             }
         }
     }
@@ -637,6 +640,25 @@ internal class StrictWalker(
     class Plan(val tiles: List<CoordGrid>, val approx: Boolean, val edges: Map<Int, TransportEdge>)
 
     /**
+     * What the last [plan] search saw, appended to a NO_ROUTE line (diagnostics only: nothing reads
+     * it to decide anything). [nearest] is the expanded tile closest to the goal (the goal's level
+     * first), [blocked] the first step from it toward the goal that is not passable.
+     */
+    class SearchStats(
+        val expanded: Int,
+        val capHit: Boolean,
+        val nearest: CoordGrid?,
+        val nearestDistance: Int,
+        val blocked: String?,
+    ) {
+        fun describe(): String =
+            " [SEARCH expanded=$expanded cap=${if (capHit) "yes" else "no"} nearest=${nearest ?: "none"} " +
+                "d=${if (nearest == null) "-" else nearestDistance} blocked=${blocked ?: "-"}]"
+    }
+
+    private var lastSearch: SearchStats? = null
+
+    /**
      * Bounded A* from [from] over walking steps and (with [transports]) the [TransportGraph]'s
      * edges, to a tile [goal] accepts (or, failing that, one within [NEAR] on its level).
      */
@@ -655,8 +677,12 @@ internal class StrictWalker(
         var nearDistance = Int.MAX_VALUE
         var expanded = 0
         var found: Int? = null
+        var seenKey: Int? = null
+        var seenScore = Int.MAX_VALUE
+        lastSearch = null
+        val maxNodes = PlaythroughMode.strictMaxNodes
         val edges = if (transports) graph.byOrigin else emptyMap()
-        while (open.isNotEmpty() && expanded < MAX_NODES) {
+        while (open.isNotEmpty() && expanded < maxNodes) {
             val entry = open.poll()
             val key = (entry and MASK).toInt()
             val level = key ushr 28
@@ -666,6 +692,12 @@ internal class StrictWalker(
             val f = (entry ushr 32).toInt()
             if (f > cost + heuristic(x, z, tx, tz)) continue
             expanded++
+            // Diagnostics: the expanded tile nearest the goal (another level counts far).
+            val score = goal.distance(x, z) + if (level == tl) 0 else WRONG_LEVEL_PENALTY
+            if (score < seenScore) {
+                seenScore = score
+                seenKey = key
+            }
             if (level == tl && goal.reached(real, x, z, level)) {
                 found = key
                 break
@@ -698,7 +730,11 @@ internal class StrictWalker(
                 for (edge in graph.teleports) if (edgeUsable(edge)) relax(TransportGraph.key(edge.dest), cost + edge.cost, edge)
             }
         }
-        val end = found ?: near ?: return null
+        val end = found ?: near
+        if (end == null) {
+            lastSearch = searchStats(seenKey, expanded, open.isNotEmpty() && expanded >= maxNodes, goal)
+            return null
+        }
         val keys = ArrayList<Int>()
         var at: Int? = end
         while (at != null) {
@@ -710,6 +746,31 @@ internal class StrictWalker(
         val used = HashMap<Int, TransportEdge>()
         for (i in 1 until keys.size) via[keys[i]]?.let { used[i - 1] = it }
         return Plan(tiles, approx = found == null, edges = used)
+    }
+
+    private fun searchStats(seen: Int?, expanded: Int, capHit: Boolean, goal: StrictGoal): SearchStats {
+        if (seen == null) return SearchStats(expanded, capHit, null, 0, null)
+        val x = (seen ushr 14) and 0x3FFF
+        val z = seen and 0x3FFF
+        val level = seen ushr 28
+        val nearest = CoordGrid(x, z, level)
+        val sx = Integer.signum(goal.target.x - x)
+        val sz = Integer.signum(goal.target.z - z)
+        var blocked: String? = null
+        for ((dx, dz) in listOf(sx to sz, sx to 0, 0 to sz)) {
+            if (dx == 0 && dz == 0) continue
+            if (stepCost(level, x, z, dx, dz) >= 0) continue
+            val kind =
+                when {
+                    !real.isZoneAllocated(x + dx, z + dz, level) -> "unloaded"
+                    !walkable(x + dx, z + dz, level) -> "blocked-tile"
+                    else -> "wall"
+                }
+            blocked = "$dx,$dz:$kind"
+            break
+        }
+        if (level != goal.target.level) blocked = "level:${level}->${goal.target.level}"
+        return SearchStats(expanded, capHit, nearest, goal.distance(x, z), blocked)
     }
 
     /** Far enough (or on another level / underground) that a teleport may beat walking. */
@@ -905,6 +966,7 @@ internal class StrictWalker(
         const val CORRIDOR = 16
         const val NEAR = 2
         const val MAX_NODES = 300_000
+        const val WRONG_LEVEL_PENALTY = 100_000
         const val MAX_REPLANS = 6
         const val MAX_TRANSPORTS = 8
         const val MAX_GRAPH_HOPS = 16
