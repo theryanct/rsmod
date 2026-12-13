@@ -2064,6 +2064,7 @@ loc	33732	op1	Prune	4922	Diseased Oak
 loc	33733	op1	Prune	4922	Diseased Spirit Tree
 loc	33733	op3	Last-destination	4922	Spirit Tree
 loc	33761	op1	Cure	4922	Diseased cactus
+loc	3365	op1	Climb	9621	Protruding rocks
 loc	3379	op1	Enter	10542	Cave entrance
 loc	3380	op1	Walk through	10642	Cave exit
 loc	3381	op1	Walk through	10642	Cave exit
