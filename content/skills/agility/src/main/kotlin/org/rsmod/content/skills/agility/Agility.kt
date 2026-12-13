@@ -30,6 +30,7 @@ import org.rsmod.content.skills.agility.dorgesh.DorgeshState
 import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegAllowed
 import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegCrossed
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.Wearpos
@@ -283,6 +284,11 @@ constructor(
             mes("You can't climb back up the rocks from here.") // Authored (not Wiki).
             return
         }
+        val failure = shortcut.failure
+        if (failure != null && failed(failure)) {
+            fail(failure)
+            return
+        }
         move(shortcut.anim, shortcut.ticks, end, climb = false)
         if (dorgesh) agilityLegCrossed()
         if (shortcut.xp > 0) {
@@ -332,6 +338,27 @@ constructor(
         if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
             diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
         }
+    }
+
+    /**
+     * The shortcut's Wiki failure roll (agility.tsv columns 10-12): a skilling success chart
+     * (low/high out of 256 on the Agility level, [statRandom]) or a flat percentage.
+     */
+    private fun ProtectedAccess.failed(failure: AgilityData.Failure): Boolean {
+        val flat = failure.flatPercent
+        if (flat != null) return random.of(100) < flat
+        return !statRandom(stats.agility, failure.low, failure.high, 0)
+    }
+
+    /**
+     * A failed attempt: the Wiki's damage, no xp. The player stays on the take-off side unless the
+     * Wiki names where a fall lands. No chat line and no fall anim: no source gives either for
+     * these shortcuts (the hit plays the default defend anim); rsmod-BACKLOG "Agility follow-ups".
+     */
+    private suspend fun ProtectedAccess.fail(failure: AgilityData.Failure) {
+        arriveDelay()
+        failure.landing?.let { agilityLand(resolve(it)) }
+        queueHit(1, HitType.Typeless, random.of(failure.minDamage, failure.maxDamage))
     }
 
     /** Tiles from the player to the nearer side of [row]. */
@@ -436,7 +463,13 @@ constructor(
          * Shortcuts used from side a to side b only. Wiki "Rocks (Wilderness, Trollheim)": the final
          * step "is one-way and can not be used to leave the Wilderness".
          */
-        val ONE_WAY_LOCS = setOf("trollheim_wildy_climb_rocks", "archeuus_runestone_shortcut_boulder")
+        val ONE_WAY_LOCS =
+            setOf(
+                "trollheim_wildy_climb_rocks",
+                "archeuus_runestone_shortcut_boulder",
+                // Wiki "Rocky handholds (God Wars Dungeon, Wilderness)": the final step is one-way.
+                "godwars_climbing_rocks_plain_down",
+            )
         /** Wiki "Rocks (Tirannwn)": the advanced shortcut's Agility level. */
         const val ELVEN_ADVANCED_LEVEL = 85
     }

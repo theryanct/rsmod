@@ -9,6 +9,7 @@ import org.rsmod.api.player.events.interact.LocUnimplementedEvents
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.skills.agility.Agility
 import org.rsmod.events.EventBus
 import org.rsmod.events.SuspendEvent
 import org.rsmod.game.loc.LocEntity
@@ -235,6 +236,8 @@ class ShortcutBindingsTest {
                 "prif_agility_" to "Prifddinas Agility Course (course, not built)",
                 "shayzien_agility_up_" to "Shayzien Agility Course advanced tier (not built; the basic tier is agility.tsv course shayzien)",
                 "varlamore_wyrm_agility_" to "Colossal Wyrm Agility Course (course, not built)",
+                "mos_les_" to "Mos Le'Harmless stone: SP landing 3714,2969 blocked here",
+                "pollnivneach_scramble_across" to "Pollnivneach ditch: SP tile blocked",
                 "peng_agility_" to "Penguin agility course (Cold War, not built)",
                 "toa_" to "Tombs of Amascut (raid)",
                 "league_6_yama_" to "Yama's lair (boss instance)",
@@ -247,10 +250,7 @@ class ShortcutBindingsTest {
                 "laguna_aurorae_shortcut" to "Sailing island outcrop (not in the Wiki shortcut list)",
                 "morytania_climbingrocks_sc" to "not in the Wiki shortcut list",
                 "area_sanguine_outer_crumble" to "Sanguinesti ruins jump 3604,3163 (restored by the LINK_BELOW map fix): not in the Wiki Shortcuts list, no Shortest Path row",
-                "tlati_tree_area_shortcut" to "not in the Wiki shortcut list",
-                "troll_mountain_shortcut" to "Death Plateau quest rocks (not in the Wiki shortcut list)",
                 // Quest or area not built.
-                "ds2_corsair_cove_shortcut" to "Corsair Cove rocks (10): single loc, landing tile",
                 "ds2_ogre_corsair_dungeon_shortcut" to "Corsair Cove Dungeon pillar (15): landing tile",
                 "ds2_" to "Dragon Slayer II (not built)",
                 "ungael_" to "Ungael (Dragon Slayer II, not built)",
@@ -266,24 +266,19 @@ class ShortcutBindingsTest {
                 "tapoyauik_" to "post-quest chain (The Heart of Darkness, not built)",
                 "prif_slayer_dungeon_shortcut" to "Iorwerth Dungeon (Song of the Elves, not built)",
                 "viyeldi_" to "Viyeldi caves (Legends' Quest, not built)",
-                "mos_les_" to "Mos Le'Harmless (Cabin Fever, not built)",
                 "garden_trellis_" to "Varrock trellis (Garden of Tranquillity, not built)",
                 // Real shortcuts whose landing tiles need in-game confirmation (multi-loc paths,
                 // level-change climbs, far-apart tunnel pairs, single locs with no far side).
                 "cof_" to "Chasm of Fire gaps / chain: per-platform landing tiles",
-                "godwars_climbing_rocks" to "GWD handholds: multi-loc path, per-loc landing tiles",
                 "slayertower_" to "Slayer Tower chains / ivy / window: level-change landing tiles",
                 "swamp_cave_steppingstone" to "Lumbridge Swamp Caves stones: multi-stone path",
-                "cavewall_shortcut_" to "Asgarnian Ice Dungeon tunnels: far-apart pair landing tiles",
                 "motherlode_shortcut" to "Motherlode Mine dark tunnels: per-tunnel landing tiles",
                 "karuulm_dungeon_shortcut_pipe" to "Karuulm Slayer Dungeon pipe: landing tile",
-                "heroes_guild_shortcut" to "Heroes' Guild crevice: far-apart pair landing tiles",
                 "wilderness_gwd_" to "Wilderness GWD crevices / jutting wall: landing tiles",
                 "wilderness_deep_crevice" to "Deep Wilderness Dungeon crevice: landing tile",
                 "wild_cave_agility_jump" to "Revenant Caves pillars: per-pillar landing tiles",
                 "grimstone_shortcut" to "Grimstone ledges: landing tiles",
                 "fairy_sc_juttingwall" to "Zanaris jutting walls (46 / 66): landing tiles",
-                "archeuus_runestone_shortcut_grey_shortcut_north" to "dense essence north: single loc",
             )
 
         val WIDE_VERB_PREFIXES = listOf("climb", "squeeze", "crawl", "jump", "balance", "swing", "shimmy", "vault", "leap")
@@ -299,27 +294,16 @@ class ShortcutBindingsTest {
         val WIDE_ALLOWLIST =
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
-                "taverley_dragon_jump" to "Wiki agility shortcut, not built yet",
                 "elves_overpass_sc_rocks_falloff" to "scenery beside the Arandar rocks (top/bottom are bound)",
-                "yanille_wallclimb" to "Wiki agility shortcut, not built yet",
-                "falador_wallclimb" to "Wiki agility shortcut, not built yet",
-                "tlati_north_river_log_balance" to "Wiki agility shortcut, not built yet",
-                "av_balance_" to "Wiki agility shortcut, not built yet",
-                "av_scramble_" to "Wiki agility shortcut, not built yet",
-                "av_tunnel_" to "Wiki agility shortcut, not built yet",
-                "fossil_shortcut_basecamp_" to "Wiki agility shortcut, not built yet",
                 "fossil_flora_swamp_fallen_trunk" to "Wiki agility shortcut, not built yet",
                 "zeah_cata_stepstone" to "Wiki agility shortcut, not built yet",
                 "champions_guild_stepstone" to "Wiki agility shortcut, not built yet",
-                "pollnivneach_scramble_" to "Wiki agility shortcut, not built yet",
                 "karuulm_wall_tunnel" to "Wiki agility shortcut, not built yet",
                 "karuulm_lava_jump" to "Wiki agility shortcut, not built yet",
                 "karuulm_safe_stepover" to "Wiki agility shortcut, not built yet",
-                "ectopool_sc_" to "Wiki agility shortcut, not built yet",
-                "karam_dungeon_" to "Wiki agility shortcut, not built yet",
+                "karam_dungeon_pipe" to "Wiki agility shortcut, not built yet",
                 "eaglepeak_vines_patch" to "Wiki agility shortcut, not built yet",
                 "wildclimbingrock" to "Wiki agility shortcut, not built yet",
-                "climbingcaverocks" to "Wiki agility shortcut, not built yet",
                 "caverockpile" to "Wiki agility shortcut, not built yet",
                 "obstical_" to "Wiki agility shortcut, not built yet",
                 "swamp_bridge1" to "Wiki agility shortcut, not built yet",
@@ -368,7 +352,6 @@ class ShortcutBindingsTest {
                 "fossil_zipwire_start" to "Boss / raid / dungeon entrance mechanic",
                 "fossil_jumpshroom" to "Boss / raid / dungeon entrance mechanic",
                 "archeuus_library_railing_" to "Boss / raid / dungeon entrance mechanic",
-                "viking_pike_defence_broken" to "Boss / raid / dungeon entrance mechanic",
                 "bridgecollapsed" to "Boss / raid / dungeon entrance mechanic",
                 // Quest content not built (quest obstacle)
                 "mm2_" to "Quest content not built",
@@ -393,7 +376,6 @@ class ShortcutBindingsTest {
                 "fever_" to "Quest content not built",
                 "vc_" to "Quest content not built",
                 "xbows_" to "Quest content not built",
-                "asc_troll_mountain" to "Quest content not built",
             )
 
         fun wideAllowlisted(name: String): String? =

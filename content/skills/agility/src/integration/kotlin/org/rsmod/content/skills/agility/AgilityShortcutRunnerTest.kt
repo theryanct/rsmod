@@ -9,6 +9,12 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.agility.Agility
+import org.rsmod.content.skills.agility.AgilityLocs
+import org.rsmod.content.skills.agility.AgilityQuestVarBits
+import org.rsmod.content.skills.agility.AgilityQuestVarps
+import org.rsmod.content.skills.agility.AgilityTrace
+import org.rsmod.content.skills.agility.GenericObstacles
 import org.rsmod.content.skills.agility.brimhaven.BrimhavenArena
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -66,6 +72,10 @@ class AgilityShortcutRunnerTest {
         /** `<first loc name>` -> why the shortcut sweep skips it (verified). */
         val SHORTCUT_ALLOWLIST: Map<String, String> = linkedMapOf()
 
+        const val FALADOR_WALL = "the loc is on the take-off plane only (wall up, then jump down)"
+
+        const val BRIMHAVEN_LOG = "each end log is reached from its own side only (the logs block)"
+
         /**
          * Shortcuts the sweep only crosses one way ("a->b" or "b->a" is the direction tested), with
          * why the other side has nothing the player can click in this map (CI 46295290281):
@@ -74,8 +84,28 @@ class AgilityShortcutRunnerTest {
             linkedMapOf(
                 "trollheim_wildy_climb_rocks" to
                     ("a->b" to "Wiki: one way into the Wilderness (Agility.ONE_WAY_LOCS refuses b -> a)"),
+                "godwars_climbing_rocks_plain_down" to
+                    ("a->b" to "Wiki: the handholds' last step is one way (ONE_WAY_LOCS refuses b -> a)"),
                 "archeuus_runestone_shortcut_boulder" to
                     ("a->b" to "Wiki: one way back to the dense essence mine (Agility.ONE_WAY_LOCS refuses b -> a)"),
+                // Falador rough wall: each loc is one step of the climb over (Shortest Path one-way
+                // rows); the climbs sit on plane 0, the jumps on the wall top (plane 1).
+                "falador_wallclimb" to ("a->b" to FALADOR_WALL),
+                "falador_wallclimb2" to ("a->b" to FALADOR_WALL),
+                "xbows_fai_falador_castle_walls_battlement" to ("a->b" to FALADOR_WALL),
+                "xbows_fai_falador_castle_walls_crenalation" to ("a->b" to FALADOR_WALL),
+                // Yanille wall, the same two steps (Shortest Path one-way rows; two rows per loc name,
+                // one each side of the wall).
+                "yanille_wallclimb" to ("a->b" to FALADOR_WALL),
+                "xbows_yanille_castlewall_battlement" to ("a->b" to FALADOR_WALL),
+                // Ectofuntus weathered wall: Jump-up on plane 2, Jump-down on plane 3
+                // (Shortest Path one-way rows), one row per loc.
+                "ectopool_sc_wallclimb" to ("a->b" to FALADOR_WALL),
+                "ectopool_sc_raildown" to ("a->b" to FALADOR_WALL),
+                // Brimhaven Dungeon log balance: one row per end log, each crossed from its own side
+                // (Shortest Path one-way rows; the Wiki levels differ by direction).
+                "karam_dungeon_bamboo_logbalance1" to ("a->b" to BRIMHAVEN_LOG),
+                "karam_dungeon_bamboo_logbalance3" to ("a->b" to BRIMHAVEN_LOG),
                 "wyrmscraig_cliff_shortcut_bottom" to
                     ("a->b" to "the top shows the multiloc wyrmscraig_cliff_shortcut_top beside a blockage; its " +
                         "climbable variant top_vis depends on a varbit the sweep does not set"),
@@ -132,8 +162,12 @@ private class ObstacleSweep(
                 val first = locs.first()
                 val oneWay = AgilityShortcutRunnerTest.ONE_WAY[first]
                 if (oneWay != null) say("$label: one way only (${oneWay.second})")
-                if (oneWay?.first != "b->a" && !go(label, a, b, ids, row[4])) continue
-                if (oneWay?.first != "a->b" && !go("$label back", b, a, ids, row[4])) continue
+                // Rows with a Wiki failure roll (column 10) are pinned to succeed: the sweep checks
+                // the crossing, test.TrollheimShortcutsTest the fail.
+                val fails = row.getOrNull(9).let { it != null && it != "-" }
+                val anim = row[4]
+                if (oneWay?.first != "b->a" && !go(label, a, b, ids, anim, fails)) continue
+                if (oneWay?.first != "a->b" && !go("$label back", b, a, ids, anim, fails)) continue
                 crossed++
             }
             say("SHORTCUTS: $crossed crossed both ways, ${failures.size} failed")
@@ -194,7 +228,14 @@ private class ObstacleSweep(
         }
 
     /** One shortcut crossing from [from] to [to]; false (and a failure row) when it doesn't land. */
-    private fun go(label: String, from: CoordGrid, to: CoordGrid, ids: Set<Int>, anim: String): Boolean {
+    private fun go(
+        label: String,
+        from: CoordGrid,
+        to: CoordGrid,
+        ids: Set<Int>,
+        anim: String,
+        pinSuccess: Boolean = false,
+    ): Boolean {
         // A multiloc base right beside this side beats a farther row loc (the far rock).
         val base =
             ids.flatMap(basesOf).mapNotNull { AgilityMapLocs.byId(mapLocs, it, from) }
@@ -207,6 +248,8 @@ private class ObstacleSweep(
         with(scope) { player.teleport(from) }
         scope.advance()
         events.clear()
+        // randomDouble() is the pin / 100: 0 passes any success chance.
+        if (pinSuccess) scope.random.next = 0
         op(bind(loc))
         val messages = waitFor { events.any { it is AgilityTrace.Event.Land } && player.coords == to && isIdle() }
         val played = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
