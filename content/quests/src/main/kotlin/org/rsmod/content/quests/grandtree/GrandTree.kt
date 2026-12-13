@@ -572,17 +572,27 @@ constructor(
 
     private suspend fun ProtectedAccess.flee(npc: Npc) {
         var go = false
+        var done = false
         val hooks = SimpleQuestHooks(options = mapOf("Take me to Karamja please!" to { go = true }))
-        runQuestSection(npc, dialogue, "Fleeing the Grand Tree", hooks, speakers)
+        // Chosen but the chat closed before its end: the flight still happens (closed mid-chat).
+        commitOnClose({ if (go && !done) crash() }) {
+            runQuestSection(npc, dialogue, "Fleeing the Grand Tree", hooks, speakers)
+            done = true
+        }
         if (!go) return
         // Authored line (not Wiki): the crash itself is a cutscene in OSRS.
         mes("The glider shudders violently over the Karamja Volcano...")
         delay(2)
+        val errdo = crash()
+        runQuestSection(errdo, dialogue, "Landing (crashing) the glider", speakers = speakers)
+    }
+
+    private fun ProtectedAccess.crash(): Npc {
         telejump(CRASH_SITE)
         setFlag(CRASHED)
         val errdo = Npc(npcTypes[GtNpcs.errdo_crash], CRASH_SITE.translate(1, 1))
         npcRepo.add(errdo, ERRDO_TICKS)
-        runQuestSection(errdo, dialogue, "Landing (crashing) the glider", speakers = speakers)
+        return errdo
     }
 
     private suspend fun ProtectedAccess.shipyardGate(gate: BoundLocInfo) {
