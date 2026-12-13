@@ -163,19 +163,19 @@ constructor(
         const val DOOR_OPENED: Int = 40
 
         /** Inside the orb room, by its door (ds2_mithril_door 1555,4875). Authored. */
-        val ORB_ROOM: CoordGrid = CoordGrid(1555, 4876, 0)
+        val ORB_ROOM: CoordGrid = CoordGrid(1555, 4876, 0) // Beside Quest Helper DragonSlayerII.java:933 (1555,4875,0); the exact tile is authored, off by 1.
         /** South of the cavern's mithril door (its southern face, Wiki). Authored. */
-        val OUTSIDE_DOOR: CoordGrid = CoordGrid(1759, 5342, 1)
+        val OUTSIDE_DOOR: CoordGrid = CoordGrid(1759, 5342, 1) // Beside Quest Helper DragonSlayerII.java:929 (1759,5343,1); the exact tile is authored, off by 1.
         /** The brutal green dragons' floor, below the large stairs (1769,5365,1). Authored. */
-        val GREEN_FLOOR: CoordGrid = CoordGrid(1772, 5366, 0)
+        val GREEN_FLOOR: CoordGrid = CoordGrid(1772, 5366, 0) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
         /** The mithril dragons' ledge, above the cave stairs (1778,5344). Authored. */
-        val LEDGE: CoordGrid = CoordGrid(1778, 5343, 1)
-        val LEDGE_FOOT: CoordGrid = CoordGrid(1778, 5346, 0)
+        val LEDGE: CoordGrid = CoordGrid(1778, 5343, 1) // Beside Quest Helper DragonSlayerII.java:934 (1778,5345,1); the exact tile is authored, off by 2.
+        val LEDGE_FOOT: CoordGrid = CoordGrid(1778, 5346, 0) // Beside Quest Helper DragonSlayerII.java:928 (1778,5345,0); the exact tile is authored, off by 1.
         /** The forge's rough hewn steps (1744,5323): top and foot. Authored. */
-        val FORGE_TOP: CoordGrid = CoordGrid(1744, 5321, 1)
-        val FORGE_FOOT: CoordGrid = CoordGrid(1744, 5325, 0)
+        val FORGE_TOP: CoordGrid = CoordGrid(1744, 5321, 1) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
+        val FORGE_FOOT: CoordGrid = CoordGrid(1744, 5325, 0) // Beside Quest Helper DragonSlayerII.java:935 (1745,5324,0); the exact tile is authored, off by 2.
         /** By the anvils (Quest Helper forgeDragonKey 1748,5288,1). */
-        val BY_ANVIL: CoordGrid = CoordGrid(1749, 5288, 1)
+        val BY_ANVIL: CoordGrid = CoordGrid(1749, 5288, 1) // Beside Quest Helper DragonSlayerII.java:936 (1748,5288,1); the exact tile is authored, off by 1.
     }
 }
 

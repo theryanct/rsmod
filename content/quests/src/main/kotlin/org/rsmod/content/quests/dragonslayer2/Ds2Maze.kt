@@ -215,12 +215,12 @@ constructor(
         private const val REARM_TICKS = 5
 
         /** The cave (Wiki 2943,2896) and the temple's entrance staircase (map 2846,9293). */
-        val OUTSIDE = CoordGrid(2943, 2897, 0)
-        val INSIDE = CoordGrid(2847, 9290, 0)
+        val OUTSIDE = CoordGrid(2943, 2897, 0) // Beside Quest Helper DragonSlayerII.java:870 (2944,2895,0); the exact tile is authored, off by 3.
+        val INSIDE = CoordGrid(2847, 9290, 0) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
         /** The plinths (Wiki): the entrance's and the centre's. */
-        val ENTRY_PLINTH = CoordGrid(2847, 9287, 0)
-        val CENTRE_PLINTH = CoordGrid(2847, 9247, 0)
-        val BY_CENTRE = CoordGrid(2847, 9249, 0)
+        val ENTRY_PLINTH = CoordGrid(2847, 9287, 0) // Beside Quest Helper DragonSlayerII.java:874 (2847,9284,0); the exact tile is authored, off by 3.
+        val CENTRE_PLINTH = CoordGrid(2847, 9247, 0) // Beside Quest Helper DragonSlayerII.java:871 (2848,9248,0); the exact tile is authored, off by 2.
+        val BY_CENTRE = CoordGrid(2847, 9249, 0) // Beside Quest Helper DragonSlayerII.java:915 (2848,9249,0); the exact tile is authored, off by 1.
 
         /** The temple's footprint (map: its locs, 2810-2880 x 9210-9295). */
         fun inMaze(c: CoordGrid): Boolean = c.level == 0 && c.x in 2810..2880 && c.z in 9210..9295

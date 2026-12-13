@@ -134,12 +134,12 @@ constructor(
 
     companion object {
         /** Inside the vault's door (ds2_lithkren_vault_door 1565,5058). Authored. */
-        val VAULT_ENTRY: CoordGrid = CoordGrid(1566, 5060, 0)
+        val VAULT_ENTRY: CoordGrid = CoordGrid(1566, 5060, 0) // Authored, unsourced: no Quest Helper or Wiki tile for it (flagged for the checker).
         /** South of the Ancient Doors (3550,10425), where Dallas waits. Authored. */
-        val OUTSIDE_DOORS: CoordGrid = CoordGrid(3551, 10422, 0)
+        val OUTSIDE_DOORS: CoordGrid = CoordGrid(3551, 10422, 0) // Beside Quest Helper DragonSlayerII.java:937 (3550,10425,0); the exact tile is authored, off by 4.
         /** Outside after the escape, by Bob (Quest Helper talkToBobAfterRelease 3548,10480). */
-        val ESCAPED_TO: CoordGrid = CoordGrid(3548, 10478, 0)
-        val BOB_OUTSIDE: CoordGrid = CoordGrid(3548, 10480, 0)
+        val ESCAPED_TO: CoordGrid = CoordGrid(3548, 10478, 0) // Beside Quest Helper DragonSlayerII.java:942 (3548,10480,0); the exact tile is authored, off by 2.
+        val BOB_OUTSIDE: CoordGrid = CoordGrid(3548, 10480, 0) // Quest Helper DragonSlayerII.java:942 (3548,10480,0).
         val JARDRIC_OUTSIDE: CoordGrid = CoordGrid(3550, 10480, 0) // Authored.
         private const val BOB_KEY = "ds2_bob_escaped"
         private const val JARDRIC_KEY = "ds2_jardric_escaped"
