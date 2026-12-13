@@ -79,6 +79,9 @@ class DeathPlateauPlaythroughTest {
                 // (as in OSRS), so an interrupted run must be able to hand him another.
                 give("asgarnian_ale")
                 give("coins", HAROLD_PURSE)
+                // Every roll reads 1 (`random.of(1, 2) == 1`: the player wins), so a redone gamble
+                // after an interrupted chat wins too instead of drawing the next seeded number.
+                fillRandom(1)
                 talk(
                     "death_guard_equiproom",
                     at = harold,
@@ -86,6 +89,7 @@ class DeathPlateauPlaythroughTest {
                 )
                 expectState(DeathPlateau.IOU)
                 expectCarrying("death_iou")
+                clearPins()
                 relog()
                 heldOp("death_iou", "Read", expectDialogue = true)
                 expectState(DeathPlateau.COMBINATION)
