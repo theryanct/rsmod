@@ -35,11 +35,12 @@ RELOCATED_MAPS = {
 MAP_OFFSETS = {32: (-64, 0)}
 
 
-# spawn_spread.tsv: npc<TAB>coords<TAB>new coords or DROP<TAB>reason. Both importers apply it when they
-# write, so a regen keeps it. "spread within Wiki area, tile chosen by rule": two always-visible
-# npcs on one Wiki area pin (a {{Map}} square of radius r, or a bare pin: 2 tiles) stacked on its
-# centre; one moves to the nearest free walkable tile to the centre reachable from it on foot
-# (Chebyshev distance, ties by x then z), on the real map (SpawnSpread diag, CI run in the reason).
+# spawn_spread.tsv: npc<TAB>coords<TAB>new coords or DROP<TAB>area<TAB>reason. Both importers apply it
+# when they write, so a regen keeps it. "spread within Wiki area, tile chosen by rule": two
+# always-visible npcs on one Wiki area pin (a {{Map}} square of radius r, or a bare pin: 2 tiles)
+# stacked on its centre; one moves to the nearest free walkable tile to the centre, clear of every
+# other npc's footprint and reachable from the centre on foot (Chebyshev distance, ties by x then
+# z). SpawnSpreadRuleTest recomputes each move on the real map.
 SPREAD_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "spawn_spread.tsv")
 _spread = None
 

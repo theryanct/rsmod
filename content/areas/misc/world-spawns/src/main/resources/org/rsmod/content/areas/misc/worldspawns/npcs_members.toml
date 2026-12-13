@@ -45592,7 +45592,6 @@ coords = '0_54_53_20_48'
 npc = 'ghast_vis'
 coords = '0_54_53_19_9'
 
-
 [[spawn]]
 npc = 'mmsnailround_swamp'
 coords = '0_54_53_21_27'
@@ -45660,7 +45659,6 @@ coords = '0_54_53_29_51'
 [[spawn]]
 npc = 'ghast_vis'
 coords = '0_54_53_29_59'
-
 
 [[spawn]]
 npc = 'ghast_vis'
@@ -45833,8 +45831,6 @@ coords = '0_54_53_58_26'
 [[spawn]]
 npc = 'ghast_vis'
 coords = '0_54_53_59_22'
-
-
 
 [[spawn]]
 npc = 'ghast_vis'

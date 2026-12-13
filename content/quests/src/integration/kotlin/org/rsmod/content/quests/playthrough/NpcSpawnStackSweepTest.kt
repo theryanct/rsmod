@@ -58,15 +58,15 @@ class NpcSpawnStackSweepTest {
                 .sorted()
         // An allowlisted stack that is gone should leave the file.
         val stale = allowed - stacks.map { it.first }.toSet()
-        // Stale rows are printed, not failed (the allowlist was built offline from the vanilla cache).
         println(
             "NPC-SPAWN-STACK ${hits.size} (allowlisted ${allowed.size}, stale ${stale.size})\n" +
                 hits.joinToString("\n") +
                 stale.sorted().joinToString("") { "\nNPC-SPAWN-STACK stale row (remove from $ALLOWLIST): $it" }
         )
-        check(hits.isEmpty()) {
+        check(hits.isEmpty() && stale.isEmpty()) {
             "World npc spawns stacked on a quest npc's tile (${hits.size}; coords, npcs, files): " +
-                "move one to its Wiki map tile\n" + hits.joinToString("\n")
+                "move one to its Wiki map tile. Stale allowlist rows: ${stale.size}\n" + hits.joinToString("\n") +
+                stale.sorted().joinToString("") { "\nstale: $it" }
         }
     }
 
@@ -81,7 +81,8 @@ class NpcSpawnStackSweepTest {
     fun GameTestState.`no two always-visible npcs share a spawn tile`() = runBasicGameTest {
         val names = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
         fun alwaysVisible(npc: String): Boolean {
-            val type = names.npcs[npc]?.let { cacheTypes.npcs[it] } ?: return false
+            val id = names.npcs[npc] ?: error("npc spawn of unknown npc $npc")
+            val type = cacheTypes.npcs[id] ?: error("npc spawn of $npc ($id): not in the cache")
             return type.multiNpc.isEmpty() && type.multiNpcDefault <= 0 && type.models.isNotEmpty()
         }
         val baseline =

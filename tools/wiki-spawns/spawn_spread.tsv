@@ -1,37 +1,47 @@
-# spawn_spread.tsv: world spawns the importers move or drop (spawn_region_check.spread_coords).
-# npc	coords	new coords or DROP	reason
-fai_barbarian_female_4	0_48_53_13_17	0_48_53_12_16	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-wizard	1_48_49_40_21	1_48_49_39_21	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-generalassistant7	0_45_49_25_13	0_45_49_24_12	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-generalassistant6	0_46_50_5_15	0_46_50_4_14	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-generalassistant5	0_48_54_8_54	0_48_54_7_53	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-head_chef	0_49_53_7_57	0_49_53_6_56	spread within Wiki area, tile chosen by rule (area 6; CI run 49114872295)
-wildy_bear_hunter	0_49_56_16_60	0_49_56_15_59	spread within Wiki area, tile chosen by rule (area 4; CI run 49114872295)
-wildy_skeleton_hunter	0_49_56_16_60	0_49_56_15_60	spread within Wiki area, tile chosen by rule (area 4; CI run 49114872295)
-wildy_spider_hunter	0_49_56_16_60	0_49_56_16_59	spread within Wiki area, tile chosen by rule (area 4; CI run 49114872295)
-varrock_granny_1	0_50_53_6_24	0_50_53_5_24	spread within Wiki area, tile chosen by rule (area 3; CI run 49114872295)
-swordshop2	0_50_53_6_8	0_50_53_5_7	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-yanille_watchman	1_39_48_53_40	1_39_48_52_39	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-farming_guild_guard_1	0_19_57_38_35	0_19_57_37_36	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-farming_guild_guard_3	0_19_57_38_35	0_19_57_38_34	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-aldarin_brewing_helper	0_21_45_17_42	0_21_45_16_41	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-zogre_dying2	0_38_47_12_42	0_38_47_11_43	spread within Wiki area, tile chosen by rule (area 5; CI run 49114872295)
-zogre_ogre_shaman	0_38_47_12_42	0_38_47_12_43	spread within Wiki area, tile chosen by rule (area 5; CI run 49114872295)
-royal_dwarf_drunk	0_39_160_33_17	0_39_160_32_17	spread within Wiki area, tile chosen by rule (area 4; CI run 49114872295)
-kortan	0_40_51_54_29	0_40_51_53_28	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-league_butler	0_41_52_43_4	0_41_52_42_3	spread within Wiki area, tile chosen by rule (area 6; CI run 49114872295)
-viking_reveller_2	0_41_57_35_25	0_41_57_34_25	spread within Wiki area, tile chosen by rule (area 6; CI run 49114872295)
-uncerter_jiminua	0_43_48_15_50	0_43_48_14_50	spread within Wiki area, tile chosen by rule (area 4; CI run 49114872295)
-elstan	0_47_51_45_41	0_47_51_44_40	spread within Wiki area, tile chosen by rule (area 5; CI run 49114872295)
-tempoross_hut_character	0_49_44_24_32	0_49_44_23_31	spread within Wiki area, tile chosen by rule (area 3; CI run 49114872295)
-uncerter_bandit	0_49_46_41_44	0_49_46_40_43	spread within Wiki area, tile chosen by rule (area 3; CI run 49114872295)
-bedabin_guard	0_49_47_36_20	0_49_47_35_19	spread within Wiki area, tile chosen by rule (area 2; CI run 49114872295)
-crimsonette_van_marr	0_56_53_16_0	0_56_53_15_0	spread within Wiki area, tile chosen by rule (area 6; CI run 49114872295)
-grigor_rasputin	0_56_53_16_0	0_56_52_16_63	spread within Wiki area, tile chosen by rule (area 6; CI run 49114872295)
-vormar_vakan	0_56_53_16_0	0_56_52_17_63	spread within Wiki area, tile chosen by rule (area 6; CI run 49114872295)
-ghast_vis	0_54_53_1_19	DROP	Nature Spirit's ghast_invis spawns here and becomes ghast_vis when revealed (MortMyreHazards)
-ghast_vis	0_54_53_2_9	DROP	Nature Spirit's ghast_invis spawns here and becomes ghast_vis when revealed (MortMyreHazards)
-ghast_vis	0_54_53_5_14	DROP	Nature Spirit's ghast_invis spawns here and becomes ghast_vis when revealed (MortMyreHazards)
-ghast_vis	0_54_53_5_45	DROP	Nature Spirit's ghast_invis spawns here and becomes ghast_vis when revealed (MortMyreHazards)
-priestperilevilmonk2	0_53_54_19_33	DROP	Priest in Peril's key-dropping hooded monk (priestperilevilmonk3) holds this Wiki pin
-dagannoth_weak_door_south	0_39_158_47_31	DROP	Waterbirth's module spawns the three door-supports (WaterbirthDungeon spawns.toml); this Wiki Door-support pin is the west one's tile
+# spawn_spread.tsv: spawns moved off another npc's tile, or dropped as duplicates. Both wiki importers
+# apply the world rows (spawn_region_check.spread_coords); module rows are edited in their toml.
+# A move is "spread within Wiki area, tile chosen by rule": the nearest free walkable tile to the stacked
+# Wiki pin centre (coords) within <area> tiles, reachable from it on foot, by Chebyshev distance, ties by x
+# then z. SpawnSpreadRuleTest recomputes every move and checks every drop.
+# npc	coords	new coords or DROP	area	reason
+fai_barbarian_female_4	0_48_53_13_17	0_48_53_12_16	2	spread within Wiki area, tile chosen by rule
+wizard	1_48_49_40_21	1_48_49_39_21	2	spread within Wiki area, tile chosen by rule
+generalassistant7	0_45_49_25_13	0_45_49_24_12	2	spread within Wiki area, tile chosen by rule
+generalassistant6	0_46_50_5_15	0_46_50_4_14	2	spread within Wiki area, tile chosen by rule
+generalassistant5	0_48_54_8_54	0_48_54_7_53	2	spread within Wiki area, tile chosen by rule
+head_chef	0_49_53_7_57	0_49_53_6_56	6	spread within Wiki area, tile chosen by rule
+wildy_bear_hunter	0_49_56_16_60	0_49_56_15_59	4	spread within Wiki area, tile chosen by rule
+wildy_skeleton_hunter	0_49_56_16_60	0_49_56_15_60	4	spread within Wiki area, tile chosen by rule
+wildy_spider_hunter	0_49_56_16_60	0_49_56_16_59	4	spread within Wiki area, tile chosen by rule
+varrock_granny_1	0_50_53_6_24	0_50_53_5_24	3	spread within Wiki area, tile chosen by rule
+swordshop2	0_50_53_6_8	0_50_53_5_7	2	spread within Wiki area, tile chosen by rule
+yanille_watchman	1_39_48_53_40	1_39_48_52_39	2	spread within Wiki area, tile chosen by rule
+farming_guild_guard_1	0_19_57_38_35	0_19_57_37_36	2	spread within Wiki area, tile chosen by rule
+farming_guild_guard_3	0_19_57_38_35	0_19_57_38_34	2	spread within Wiki area, tile chosen by rule
+aldarin_brewing_helper	0_21_45_17_42	0_21_45_16_41	2	spread within Wiki area, tile chosen by rule
+zogre_dying2	0_38_47_12_42	0_38_47_11_43	5	spread within Wiki area, tile chosen by rule
+zogre_ogre_shaman	0_38_47_12_42	0_38_47_12_43	5	spread within Wiki area, tile chosen by rule
+royal_dwarf_drunk	0_39_160_33_17	0_39_160_32_17	4	spread within Wiki area, tile chosen by rule
+kortan	0_40_51_54_29	0_40_51_53_28	2	spread within Wiki area, tile chosen by rule
+league_butler	0_41_52_43_4	0_41_52_42_3	6	spread within Wiki area, tile chosen by rule
+viking_reveller_2	0_41_57_35_25	0_41_57_34_25	6	spread within Wiki area, tile chosen by rule
+uncerter_jiminua	0_43_48_15_50	0_43_48_14_50	4	spread within Wiki area, tile chosen by rule
+elstan	0_47_51_45_41	0_47_51_44_40	5	spread within Wiki area, tile chosen by rule
+tempoross_hut_character	0_49_44_24_32	0_49_44_23_31	3	spread within Wiki area, tile chosen by rule
+uncerter_bandit	0_49_46_41_44	0_49_46_40_43	3	spread within Wiki area, tile chosen by rule
+bedabin_guard	0_49_47_36_20	0_49_47_35_19	2	spread within Wiki area, tile chosen by rule
+crimsonette_van_marr	0_56_53_16_0	0_56_53_15_0	6	spread within Wiki area, tile chosen by rule
+grigor_rasputin	0_56_53_16_0	0_56_52_16_63	6	spread within Wiki area, tile chosen by rule
+vormar_vakan	0_56_53_16_0	0_56_52_17_63	6	spread within Wiki area, tile chosen by rule
+frisd_oremerchant	0_37_59_28_21	0_37_59_27_20	3	spread within Wiki area, tile chosen by rule
+hunting_weapon_designer	0_40_48_7_11	0_40_48_6_10	4	spread within Wiki area, tile chosen by rule
+magic_store_owner2	1_40_48_31_16	1_40_48_30_15	6	spread within Wiki area, tile chosen by rule
+myths_guild_weapon_seller	2_38_44_32_31	2_38_44_31_30	3	spread within Wiki area, tile chosen by rule
+vm_archaeologist4_npc_dummy	0_50_53_56_52	0_50_53_55_51	1	spread within Wiki area, tile chosen by rule
+vm_archaeologist6_npc_dummy	0_51_53_2_53	0_51_53_1_52	1	spread within Wiki area, tile chosen by rule
+ghast_vis	0_54_53_1_19	DROP	-	Nature Spirit's ghast_invis spawns here and becomes ghast_vis when revealed (MortMyreHazards)
+ghast_vis	0_54_53_2_9	DROP	-	Nature Spirit's ghast_invis spawns here and becomes ghast_vis when revealed (MortMyreHazards)
+ghast_vis	0_54_53_5_14	DROP	-	Nature Spirit's ghast_invis spawns here and becomes ghast_vis when revealed (MortMyreHazards)
+ghast_vis	0_54_53_5_45	DROP	-	Nature Spirit's ghast_invis spawns here and becomes ghast_vis when revealed (MortMyreHazards)
+priestperilevilmonk2	0_53_54_19_33	DROP	-	Priest in Peril's key-dropping hooded monk (priestperilevilmonk3) holds this Wiki pin
+dagannoth_weak_door_south	0_39_158_47_31	DROP	-	Waterbirth's module spawns the three door-supports (WaterbirthDungeon spawns.toml); this Wiki Door-support pin is the west one's tile

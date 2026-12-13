@@ -31,7 +31,7 @@ coords = '0_50_53_56_52'
 # Thias Leacke: Wiki map x=3256 y=3444 r=1 (the same pin as Caden Azro).
 [[spawn]]
 npc = 'vm_archaeologist4_npc_dummy'
-# Spread within Wiki area, tile chosen by rule (area 1; CI run 49114872295): was 0_50_53_56_52, stacked on another shop npc.
+# Spread within Wiki area, tile chosen by rule (area 1; tools/wiki-spawns/spawn_spread.tsv): was 0_50_53_56_52, on another npc's tile.
 coords = '0_50_53_55_51'
 
 # Sinco Doar: Wiki map x=3266 y=3445 r=1.
@@ -42,5 +42,5 @@ coords = '0_51_53_2_53'
 # Tinse Torpe: Wiki map x=3266 y=3445 r=1 (the same pin as Sinco Doar).
 [[spawn]]
 npc = 'vm_archaeologist6_npc_dummy'
-# Spread within Wiki area, tile chosen by rule (area 1; CI run 49114872295): was 0_51_53_2_53, stacked on another shop npc.
+# Spread within Wiki area, tile chosen by rule (area 1; tools/wiki-spawns/spawn_spread.tsv): was 0_51_53_2_53, on another npc's tile.
 coords = '0_51_53_1_52'
