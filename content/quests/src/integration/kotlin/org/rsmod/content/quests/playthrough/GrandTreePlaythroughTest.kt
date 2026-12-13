@@ -50,6 +50,34 @@ class GrandTreePlaythroughTest {
             }
         )
 
+    /**
+     * Before the quest no quest wants Errdo or Anita: Errdo refuses humans, Anita "is busy
+     * cleaning" (Wiki). Each is followed by the real way back down: the Grand Tree's ladders
+     * (2466,3495, planes 3 to 0) from Errdo's platform, the spiral stairs (2389,3513) out of
+     * Anita's upstairs; each climb's plane change is checked before the next step moves on.
+     * Their own test: the strict runner finds no route down from either spot, so in the main
+     * playthrough they would block every step after.
+     */
+    @Test
+    fun GameTestState.`grand tree errdo and anita before the quest`() =
+        runPlaythrough(
+            // The ladders and stairs are the generic loc scripts', the set strict runs.
+            playthrough(GRAND_TREE, GrandTree::class, *STRICT_LOC_SCRIPTS.toTypedArray()) {
+                talk("pilot_grand_tree", at = ERRDO, options = listOf("I'll leave you to it."))
+                expectState(0)
+                locOp("grandtree_laddertop", "Climb-down", near = LADDER_3, radius = 0)
+                expectLevel(2)
+                locOp("grandtree_laddermiddle_top", "Climb-down", near = LADDER_2, radius = 0)
+                expectLevel(1)
+                locOp("grandtree_laddermiddle_bottom", "Climb-down", near = LADDER_1, radius = 0)
+                expectLevel(0)
+                talk("grandtree_anita", at = ANITA)
+                expectState(0)
+                locOp("spiralstairstop_wooden", "Climb-down", near = ANITA_STAIRS, radius = 0)
+                expectLevel(0)
+            }
+        )
+
     /** Requirement: below 25 Agility the watchtower tree in Glough's house refuses the climb. */
     @Test
     fun GameTestState.`grand tree watchtower blocked at 24 agility`() =
@@ -75,11 +103,7 @@ class GrandTreePlaythroughTest {
     /** Quick guide up to holding the last Daconia rock (state 150). */
     private fun PlaythroughBuilder.toRock() {
         setLevel("agility", 25)
-        // Before the quest no quest wants them: Errdo refuses humans, Anita is cleaning (Wiki).
-        talk("pilot_grand_tree", at = ERRDO, options = listOf("I'll leave you to it."))
-        expectState(0)
-        talk("grandtree_anita", at = ANITA)
-        expectState(0)
+        // Errdo's and Anita's talks before the quest: their own test, above.
         // Getting started: the King (bark sample + translation book), then Hazelmere.
         talk(KING, at = KING_SPAWN, options = listOf("You seem worried, what's up?", "Yes."))
         expectState(GrandTree.STARTED)
@@ -191,6 +215,12 @@ class GrandTreePlaythroughTest {
         val ERRDO = coords("3_38_54_33_45")
         val FOREMAN = coords("0_46_47_55_35")
         val ANITA = coords("1_37_54_22_58")
+        /** The Grand Tree's ladders down, one per plane on 2466,3495 (real map locs). */
+        val LADDER_3 = CoordGrid(2466, 3495, 3)
+        val LADDER_2 = CoordGrid(2466, 3495, 2)
+        val LADDER_1 = CoordGrid(2466, 3495, 1)
+        /** The spiral stairs down from Anita's upstairs (real map `spiralstairstop_wooden`). */
+        val ANITA_STAIRS = CoordGrid(2389, 3513, 1)
 
         /** Glough's cupboard (Wiki map, plane 1); his chest is in the same room. */
         val CUPBOARD = CoordGrid(2476, 3465, 1)
