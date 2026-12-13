@@ -102,6 +102,11 @@ class InterruptionTest {
                 ),
         )
 
+    @Test fun GameTestState.diagMm1() = sweepAll(MonkeyMadnessIPlaythroughTest::class)
+    @Test fun GameTestState.diagPip() = sweepAll(PriestInPerilPlaythroughTest::class)
+    @Test fun GameTestState.diagMerlin() = sweepAll(MerlinsCrystalPlaythroughTest::class)
+    @Test fun GameTestState.diagArrav() = sweepAll(ShieldOfArravPlaythroughTest::class)
+
     @Test
     fun GameTestState.unsweptChunk4() =
         sweepAll(
@@ -261,7 +266,7 @@ class InterruptionTest {
     }
 
     private companion object {
-        const val LOG_LINES = 60
+        const val LOG_LINES = 6000
     }
 
     private fun lostItems(plain: Map<Int, Int>?, after: Map<Int, Int>?): Map<Int, Int> {
