@@ -146,10 +146,6 @@ dual_macuahuitl
 eclipse_atlatl
 eye_of_ayak
 frostmoon_spear
-granite_maul
-granite_maul_plus
-granite_maul_pretty
-granite_maul_pretty_plus
 hallowed_flail
 ivandis_flail
 league_3_whip_tentacle
