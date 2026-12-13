@@ -1,5 +1,6 @@
 # Hand-kept loc transports (same columns as loc_transports.tsv, which is generated and must not be
-# edited). Rows here are routes the Shortest Path plugin does not record. Source per block.
+# edited). Rows here are routes the generated file lacks: ones the Shortest Path plugin does not record, or (the
+# climbs block) plugin rows the generated copy misses. Source per block.
 # loc_id	option	ox	oz	olevel	dx	dz	dlevel	skills	duration	target
 #
 # Waterbirth Island + Waterbirth Island Dungeon: tiles/destinations from GregHib/void
@@ -105,3 +106,77 @@
 4745	Jump off	2803	2727	2	2806	2724	0		1	mm_jumping_square
 23609	Climb-down (normal)	3508	9498	2	3508	9493	0		1	kalphite_chamber_entrance_update
 55234	Quick-slide	1524	3290	0	1519	3289	0		1	huey_fight_exit_shortcut
+#
+# Climbs the generated file misses (tools/ci/climb_pairs.py baseline, 2026-12-12). Source: the Shortest Path plugin's
+# transports.tsv (Skretzo/shortest-path, BSD 2-Clause) rows for these locs, ungated, newer than the generated file's
+# copy, or lost to the generator's old one-word option split ("Climb up Crystal Staircase"). balance40up: the
+# plugin's row is for 16665, an older id of the same Yanille agility dungeon staircase on the same tile.
+23562	Climb-up	2578	9584	0	2567	9524	0		1	balance40up
+61609	Climb-down	2503	7382	0	3702	3186	0		1	castle_drakan_stairs_down_invisible_1x3
+32579	Climb-up	3603	9611	0	3606	3215	0		1	myq4_hideout_exit
+61208	Climb-up	3148	7584	0	3150	7717	0		1	myq6_castle_drakan_dungeon_stairs_north
+61210	Climb-down	3150	7717	0	3148	7584	0		1	myq6_castle_drakan_dungeon_stairs_north_top
+61207	Climb-up	3148	7582	0	3150	7705	0		1	myq6_castle_drakan_dungeon_stairs_south
+61209	Climb-down	3150	7705	0	3148	7582	0		1	myq6_castle_drakan_dungeon_stairs_south_top
+36387	Climb up	3263	6078	0	3268	6082	2		1	prif_crystal_staircase_k
+36390	Climb down	3268	6082	2	3263	6078	0		1	prif_crystal_staircase_top_arches
+#
+# Climbs placed from the cache map (tools/ci/climb_pairs.py baseline, 2026-12-12): each loc's real partner is the
+# climb loc the cache map places on the floor or square the ladder guess misses (two-floor ladders, z>=6400 areas
+# that are upper floors rather than underground, isolated cellar pairs). Each row lands on the partner loc's
+# approach tile: the open tile, nearest the climber's origin (ties by x then z), from which the game's reach check
+# reaches the partner on the real map. The partner tile itself blocks walking. No landing tile here is invented.
+# Placements whose partner has no such tile stay in the baseline.
+60731	Climb-up	3217	3398	1	3218	3398	3		1	25th_ladder_bottom
+60732	Climb-down	3217	3398	3	3216	3398	1		1	25th_ladder_top
+15896	Climb-up	3813	2952	0	3814	2952	2		1	brew_copper_ladder_1
+15899	Climb-up	3820	2999	0	3819	2999	2		1	brew_copper_ladder_1_reverse
+15898	Climb-down	3813	2952	2	3812	2952	0		1	brew_copper_ladder_top
+15901	Climb-down	3820	2999	2	3821	2999	0		1	brew_copper_ladder_top_reverse
+54716	Climb-up	1447	9338	0	1450	2939	0		1	doti_cellar_stair_exit_villa
+6085	Climb-up	2871	10174	0	2871	10176	1		1	dwarf_keldagrim_stairs_lower
+31030	Climb-up	3802	10159	1	3802	10161	3		1	fossil_volcano_staircase_bottom
+31030	Climb-up	3813	10159	1	3812	10160	3		1	fossil_volcano_staircase_bottom
+31029	Climb-down	3802	10159	3	3801	10159	1		1	fossil_volcano_staircase_top
+31029	Climb-down	3813	10159	3	3812	10159	1		1	fossil_volcano_staircase_top
+16450	Climb-up	2954	3497	0	2953	3497	2		1	goblin_ladder_bottom
+16556	Climb-down	2954	3497	2	2953	3497	0		1	goblin_ladder_top
+17385	Climb-up	2632	9694	0	2631	3294	0		1	ladder_from_cellar
+17385	Climb-up	2637	9808	0	2637	3409	0		1	ladder_from_cellar
+48040	Climb-up	2650	6438	0	2650	6439	1		1	lassar_ladder
+48041	Climb-up	2595	6407	0	2595	6406	1		1	lassar_ladder_bottom
+4774	Climb-up	2729	2766	0	2730	2766	2		1	mm_bamboo_ladder_watchtower_east
+4775	Climb-up	2713	2766	0	2712	2766	2		1	mm_bamboo_ladder_watchtower_west
+56606	Climb-up	1284	9496	0	1283	9496	1		1	moki_stairs
+56606	Climb-up	1286	9480	0	1285	9480	1		1	moki_stairs
+56606	Climb-up	1301	9496	0	1304	9496	1		1	moki_stairs
+56606	Climb-up	1306	9480	0	1309	9480	1		1	moki_stairs
+56606	Climb-up	1314	9480	0	1313	9480	1		1	moki_stairs
+56606	Climb-up	1319	9496	0	1318	9496	1		1	moki_stairs
+56606	Climb-up	1334	9480	0	1337	9480	1		1	moki_stairs
+56606	Climb-up	1336	9496	0	1339	9496	1		1	moki_stairs
+62150	Climb-up	3171	7823	0	3172	7824	1		1	myq6_sugadinti_hideout_stairs
+62151	Climb-up	3164	7823	0	3164	7824	1		1	myq6_sugadinti_hideout_stairs_m
+51555	Climb-up	1409	9570	0	1412	9572	1		1	stairs_imcando01_lower01_specific
+51555	Climb-up	1410	9551	0	1409	9553	1		1	stairs_imcando01_lower01_specific
+51555	Climb-up	1415	9570	0	1412	9572	1		1	stairs_imcando01_lower01_specific
+51555	Climb-up	1420	9556	0	1423	9558	1		1	stairs_imcando01_lower01_specific
+51555	Climb-up	1433	9588	0	1430	9590	1		1	stairs_imcando01_lower01_specific
+51555	Climb-up	1445	9588	0	1448	9590	1		1	stairs_imcando01_lower01_specific
+51555	Climb-up	1452	9588	0	1449	9590	1		1	stairs_imcando01_lower01_specific
+51555	Climb-up	1453	9554	0	1458	9555	1		1	stairs_imcando01_lower01_specific
+51555	Climb-up	1453	9557	0	1458	9555	1		1	stairs_imcando01_lower01_specific
+51555	Climb-up	1471	9551	0	1470	9553	1		1	stairs_imcando01_lower01_specific
+48046	Climb-up	2628	6429	0	2628	6428	1		1	steps_stone01_lassar01_bottom01
+48046	Climb-up	2636	6404	0	2636	6403	1		1	steps_stone01_lassar01_bottom01
+48046	Climb-up	2636	6409	0	2636	6412	1		1	steps_stone01_lassar01_bottom01
+48046	Climb-up	2645	6406	0	2645	6405	1		1	steps_stone01_lassar01_bottom01
+48046	Climb-up	2665	6407	0	2668	6407	1		1	steps_stone01_lassar01_bottom01
+48046	Climb-up	2679	6420	0	2682	6420	1		1	steps_stone01_lassar01_bottom01
+48046	Climb-up	2682	6442	0	2682	6445	1		1	steps_stone01_lassar01_bottom01
+48046	Climb-up	2691	6427	0	2694	6427	1		1	steps_stone01_lassar01_bottom01
+57358	Climb-down	1241	3095	2	1241	3096	0		1	tal_teklan_ladder_tall_top
+54525	Climb-down	1693	3230	0	1693	9633	2		1	tapoyauik_temple_entrance
+54526	Climb-up	1693	9630	2	1693	3233	0		1	tapoyauik_temple_exit
+56477	Climb-up	1468	9573	0	1470	9570	1		1	vmq4_teumo_house_stairs_up
+11635	Climb-up	3549	9864	0	3543	3463	0		1	waa_ladder
