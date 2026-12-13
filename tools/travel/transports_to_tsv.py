@@ -97,6 +97,14 @@ EXCLUDED_OPS = {
     (11728, "pick-lock"): "lockpick door: Wiki fail chance and inside exit not modelled",
 }
 
+# Directions SP quest-gates that the game leaves free, by (loc id, SP option, origin x, z) -> why.
+QUEST_FREE_DIRECTIONS = {
+    # Arandar.wiki: "Prior to completion, the huge gate is a one-way exit, leading to the forest
+    # south-west of the Tree Gnome Stronghold." Arandar lies south of the gate (its Climb Rocks
+    # rows are at z 3252-3300), so 2386,3333 -> 2386,3335 is that exit.
+    (3944, "enter", "2386", "3333"): "Huge Gate exit from Arandar is free before Regicide",
+}
+
 # SP section headers ("# <name>") whose rows are left out: Tutorial Island and group minigames.
 EXCLUDED_SECTIONS = ("tutorial island", "castle wars", "soul wars", "pest control", "barbarian assault",
                      "theatre of blood", "chambers of xeric", "tombs of amascut", "last man standing",
@@ -348,7 +356,10 @@ def write_gated(src_dir, out):
                 if skills is None:
                     raise Drop(f"skill {r.get('Skills')}: not supported")
                 clauses = []
+                quest_free = (loc_id, option.lower(), origin[0], origin[1]) in QUEST_FREE_DIRECTIONS
                 for q in filter(None, (q.strip() for q in gated["Quests"].split(";"))):
+                    if quest_free:
+                        continue
                     if q.lower() not in quests:
                         raise Drop(f"quest not built: {q}")
                     clauses.append(f"quest:{quests[q.lower()]}")

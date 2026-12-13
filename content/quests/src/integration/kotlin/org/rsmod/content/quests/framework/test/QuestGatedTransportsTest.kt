@@ -22,8 +22,9 @@ import org.rsmod.map.CoordGrid
 /**
  * The quest gates of generic-locs' `loc_transports_gated.tsv`, read through [TransportQuests] (which
  * [TransportQuestGatesScript] fills from [BuiltQuests]):
- * - `quest:` Regicide's Huge Gate into Tirannwn (`overpass_gate_right` Enter, 2386,3333 ->
- *   2386,3335): Shortest Path needs Regicide finished.
+ * - `quest:` Regicide's Huge Gate into Arandar (`overpass_gate_right` Enter, 2386,3335 ->
+ *   2386,3333): Shortest Path needs Regicide. The way out (2386,3333 -> 2386,3335) is free:
+ *   Arandar.wiki, "Prior to completion, the huge gate is a one-way exit".
  * - `stage:` the Burgh de Rott low fence (`burgh_agility_shortcut_fence` Jump-over, 3474,3221 ->
  *   3473,3221; 25 Agility): Shortest Path's `1990>39`, In Aid of the Myreque's own progress varbit.
  * And every quest the file names is one the script registers (an unregistered one never passes).
@@ -31,7 +32,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class QuestGatedTransportsTest {
     @Test
-    fun GameTestState.`the tirannwn gate needs regicide complete`() =
+    fun GameTestState.`the huge gate into arandar needs regicide complete`() =
         runGameTest(TransportFallback::class, TransportQuestGatesScript::class) {
             val regicide = quest("Regicide")
             setUp(GATE_FROM, GATE_TO)
@@ -41,6 +42,14 @@ class QuestGatedTransportsTest {
             assertRefused("overpass_gate_right", "Enter", GATE_FROM)
             player.setQuestState(regicide, regicide.complete)
             assertMoves("overpass_gate_right", "Enter", GATE_FROM, GATE_TO)
+        }
+
+    @Test
+    fun GameTestState.`the huge gate lets you out of arandar before regicide`() =
+        runGameTest(TransportFallback::class, TransportQuestGatesScript::class) {
+            setUp(GATE_TO, GATE_FROM)
+            player.setQuestState(quest("Regicide"), 0)
+            assertMoves("overpass_gate_right", "Enter", GATE_TO, GATE_FROM)
         }
 
     @Test
@@ -118,8 +127,8 @@ class QuestGatedTransportsTest {
 
     private companion object {
         const val GATED = "org/rsmod/content/generic/locs/transports/loc_transports_gated.tsv"
-        val GATE_FROM = CoordGrid(2386, 3333, 0)
-        val GATE_TO = CoordGrid(2386, 3335, 0)
+        val GATE_FROM = CoordGrid(2386, 3335, 0)
+        val GATE_TO = CoordGrid(2386, 3333, 0)
         val FENCE_FROM = CoordGrid(3474, 3221, 0)
         val FENCE_TO = CoordGrid(3473, 3221, 0)
     }

@@ -93,7 +93,7 @@
 4971	Walk-down	2691	4438	0	2758	4454	0		1	Stairs	item:4075=1	
 4971	Walk-down	2691	4437	0	2758	4454	0		1	Stairs	item:4075=1	
 30160	Teleport	2101	3918	0	2631	3678	0		5	Return Orb	varbit:4494=1;varbit:4534=1	
-3944	Enter	2386	3333	0	2386	3335	0		2	Huge Gate	quest:Regicide	
+3944	Enter	2386	3333	0	2386	3335	0		2	Huge Gate		
 3944	Enter	2386	3335	0	2386	3333	0		2	Huge Gate	quest:Regicide	
 20876	Enter	2744	3152	0	2713	9564	0		2	Dungeon entrance	varbit:5628=1	
 20876	Enter	2745	3152	0	2713	9564	0		2	Dungeon entrance	varbit:5628=1	
