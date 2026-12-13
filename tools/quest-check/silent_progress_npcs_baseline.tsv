@@ -16,7 +16,6 @@ Big Chompy Bird Hunting	rantz	65	window: no registration wants this state and no
 Biohazard	elena2_vis	0	empty: branch shows nothing (when !player.isQuestComplete(PLAGUE_CITY))	cosmetic
 Biohazard	guidor	0	window: no registration wants this state and no default	cosmetic
 Biohazard	guidor	1-7	window: no registration wants this state and no default	progress
-Biohazard	jerico	0,16	window: no registration wants this state and no default	cosmetic
 Biohazard	kilron_vis	0	window: no registration wants this state and no default	cosmetic
 Biohazard	kilron_vis	1-4	window: no registration wants this state and no default	progress
 Biohazard	omart_vis	0	window: no registration wants this state and no default	cosmetic
@@ -87,7 +86,7 @@ The Feud	feud_bandit_boss	0,28	no-branch: when has no branch for this state	cosm
 The Feud	feud_bandit_boss	24	no-branch: when has no branch for this state	progress
 The Feud	feud_menap_boss	0,28	no-branch: when has no branch for this state	cosmetic
 The Feud	feud_menap_boss	24,26	no-branch: when has no branch for this state	progress
-The Grand Tree	errdo	160	window: no registration wants this state and no default	cosmetic
+The Grand Tree	errdo	0,160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	grandtree_foreman	0,160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	grandtree_foreman	10,20,30,40,50,60,70,90,100,110,120,130,140,150	window: no registration wants this state and no default	progress
 The Grand Tree	king	160	window: no registration wants this state and no default	cosmetic

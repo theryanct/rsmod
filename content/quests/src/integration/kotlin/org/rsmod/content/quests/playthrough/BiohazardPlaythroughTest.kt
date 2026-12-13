@@ -121,6 +121,9 @@ class BiohazardPlaythroughTest {
                 val omart = coords("0_40_51_0_2") // 2560,3266
                 // Requirement: Plague City (Elena is home); see the KDoc for the start.
                 setVarbit("plaguecity_elena_at_home", 1)
+                // Not started: no quest wants Jerico, so he talks as an ordinary npc (Wiki).
+                talk("jerico", at = coords("0_40_51_55_61"))
+                expectState(0)
                 forceState(Biohazard.STARTED)
                 // Quick guide 2: Jerico, north of the Ardougne church.
                 talk("jerico", at = coords("0_40_51_55_61")) // 2615,3325

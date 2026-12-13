@@ -105,6 +105,7 @@ constructor(
             register(npcTypes, BioNpcs.jerico, BIOHAZARD, wants = { state in STARTED until COMPLETE }) {
                 talkJerico(it)
             }
+            default(npcTypes, BioNpcs.jerico) { talkJericoStandard(it) }
             // After the quest too: his Wiki "after returning the distillator" line (he said nothing).
             register(npcTypes, BioNpcs.omart, BIOHAZARD, wants = { state >= STARTED }) {
                 talkOmart(it)
@@ -348,6 +349,15 @@ constructor(
                 setState(ELENA_TOLD)
             }
             state == ELENA_TOLD -> runQuestSection(npc, dialogue, "Talking to Elena again before talking to the King")
+        }
+    }
+
+    private suspend fun ProtectedAccess.talkJericoStandard(npc: Npc) {
+        // Authored lines (Wiki Transcript:Jerico, standard dialogue: not on this quest's page).
+        startDialogue(npc) {
+            chatPlayer(neutral, "Hello.")
+            chatNpc(neutral, "How's it going?")
+            chatPlayer(happy, "Good thanks. Just passing by.")
         }
     }
 
