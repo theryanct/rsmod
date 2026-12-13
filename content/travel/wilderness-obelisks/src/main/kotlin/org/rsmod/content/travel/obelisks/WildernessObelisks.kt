@@ -1,11 +1,19 @@
 package org.rsmod.content.travel.obelisks
 
 import jakarta.inject.Inject
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.script.onOpLoc3
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.loc.BoundLocInfo
@@ -19,7 +27,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
- * The six Wilderness obelisks' "Activate" (OSRS Wiki "Wilderness Obelisk").
+ * The six Wilderness obelisks (OSRS Wiki "Wilderness Obelisk").
  *
  * Sourced:
  * - Layout (Wiki): "a 5x5 area with four obelisks to the corners and a 3x3 grid in the centre";
@@ -28,12 +36,18 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - Activate (Wiki): "touch one of the obelisks, then stand in the 3x3 grid in the centre to
  *   teleport after a short delay. This will teleport everyone in the 3x3 grid regardless if they
  *   activated it or not, following rules set by the first player who activated it." The touching
- *   player does not need to stand in the grid; the destination is rolled when they touch it (the
+ *   player does not need to stand in the grid; the destination is fixed when they touch it (the
  *   first player's rules), and the glowing obelisk (14825) has no ops, so nobody re-activates it.
  * - Destination (Wiki): "completely random, and players may even be teleported to the same
  *   location"; Changes (25 February 2016): "left-click travel will take players to a random
  *   destination"; Wilderness Diary: "instead of being teleported to a random obelisk". So the roll
  *   is over all six, the origin included.
+ * - Set Destination / Teleport to Destination (Wiki): "After collecting the rewards from the Hard
+ *   Wilderness Diary ... right-click the obelisk for "Set Destination" and then pick the obelisk
+ *   they wish to teleport to in the subsequent interface. Then ... right-click for the "Teleport to
+ *   Destination" option". The pick is the "Select Obelisk destination" scroll menu (the menu
+ *   interface, 187) with the six levels and no Cancel, as the POH obelisk (PohFurniture) shows it;
+ *   the labels are Shortest Path's display names. The gate is the Hard tier's reward-claimed flag.
  * - The activated look (Wiki infobox, cache): the four corners swap to `wilderness_portal_stone_glowing`
  *   (14825, whose loc anim is `wilderness_portal_stone_glow`) and revert after the teleport.
  * - Arrival message (Wiki): "Ancient magic teleports you somewhere in the Wilderness!"
@@ -44,13 +58,16 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   Rounding that up to 8 ticks (one full glow) is unsourced.
  * - Landing offset: the Wiki and Shortest Path give only the destination centre; each player
  *   keeping their tile offset inside the 3x3 is unsourced.
+ * - Set / Teleport to Destination without the Hard reward, and Teleport to Destination with no
+ *   favourite set: no Wiki text, so nothing happens and no message is sent.
+ * - The favourite lives in a server varp ([ObeliskVarps.destination]); the cache has none for it,
+ *   and whether OSRS shares it with the POH obelisk is unsourced (it is kept separate here).
+ *
+ * Scoped out:
+ * - The copy of the level 44 obelisk (14826) at 4091,4312 (square 16195): its centre is not one of
+ *   the Wiki's six obelisk locations, so its ops do nothing.
  *
  * Not built:
- * - Activate on the level 44 (14826) and level 19 (14830) obelisks: their map squares (11836,
- *   16195; 12857) are outside the C1 built area today, and a type bind there would add their
- *   unbound op2/op3 as new C1 rows. They are still destinations. Binding them waits on a decision.
- * - "Teleport to Destination" / "Set Destination" (Hard Wilderness Diary): the cache has no obelisk
- *   destination interface to pick the favourite in, so both ops stay unbound.
  * - Tele Block (Wiki: tele-blocked players are not teleported): the server has no tele-block state.
  */
 class WildernessObelisks
@@ -60,29 +77,58 @@ constructor(
     private val locRepo: LocRepository,
     private val worldQueues: WorldQueueList,
     private val collision: CollisionFlagMap,
+    private val diaries: AchievementDiaries,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
-        onOpLoc1(ObeliskLocs.level_27) { activate(it.loc, ObeliskLocs.level_27) }
-        onOpLoc1(ObeliskLocs.level_35) { activate(it.loc, ObeliskLocs.level_35) }
-        onOpLoc1(ObeliskLocs.level_13) { activate(it.loc, ObeliskLocs.level_13) }
-        onOpLoc1(ObeliskLocs.level_50) { activate(it.loc, ObeliskLocs.level_50) }
+        bind(ObeliskLocs.level_44)
+        bind(ObeliskLocs.level_27)
+        bind(ObeliskLocs.level_35)
+        bind(ObeliskLocs.level_13)
+        bind(ObeliskLocs.level_19)
+        bind(ObeliskLocs.level_50)
     }
 
-    private fun ProtectedAccess.activate(touched: BoundLocInfo, type: LocType) {
+    private fun ScriptContext.bind(type: LocType) {
+        onOpLoc1(type) { activate(it.loc, type, SITES[random.of(SITES.size)]) }
+        onOpLoc2(type) { teleportToDestination(it.loc, type) }
+        onOpLoc3(type) { setDestination() }
+    }
+
+    private fun ProtectedAccess.activate(touched: BoundLocInfo, type: LocType, dest: CoordGrid) {
         val corners = corners(touched.coords, type) ?: return
         val centre = corners.centre
-        val dest = SITES[random.of(SITES.size)]
         for (corner in corners.locs) locRepo.change(corner, ObeliskLocs.glowing, DELAY)
         worldQueues.add(DELAY) { teleport(centre, dest) }
     }
 
+    private fun ProtectedAccess.teleportToDestination(touched: BoundLocInfo, type: LocType) {
+        if (!hardRewardClaimed()) return // Unsourced: no Wiki refusal text.
+        val chosen = vars[ObeliskVarps.destination]
+        if (chosen !in 1..SITES.size) return // Unsourced: no Wiki text for an unset favourite.
+        activate(touched, type, SITES[chosen - 1])
+    }
+
+    private suspend fun ProtectedAccess.setDestination() {
+        if (!hardRewardClaimed()) return // Unsourced: no Wiki refusal text.
+        val picked = menu("Select Obelisk destination", hotkeys = true, choices = SITE_NAMES)
+        if (picked !in SITES.indices) return
+        VarPlayerIntMapSetter.set(player, ObeliskVarps.destination, picked + 1)
+    }
+
+    private fun ProtectedAccess.hardRewardClaimed(): Boolean =
+        diaries.claimed(player, DiaryRegion.Wilderness, DiaryTier.Hard)
+
     private class Corners(val centre: CoordGrid, val locs: List<LocInfo>)
 
-    /** The site [touched] is a corner of: the centre 2 tiles diagonal from it with all four corners. */
+    /**
+     * The Wiki site [touched] is a corner of: the centre 2 tiles diagonal from it with all four
+     * corners, if that centre is one of [SITES] (the 16195 copy is not).
+     */
     private fun corners(touched: CoordGrid, type: LocType): Corners? {
         for (dx in intArrayOf(-2, 2)) {
             for (dz in intArrayOf(-2, 2)) {
                 val centre = touched.translate(dx, dz)
+                if (centre !in SITES) continue
                 val locs = CORNER_OFFSETS.mapNotNull { (cx, cz) -> locRepo.findExact(centre.translate(cx, cz), type) }
                 if (locs.size == CORNER_OFFSETS.size) return Corners(centre, locs)
             }
@@ -111,12 +157,23 @@ constructor(
         /** The six centres (Wiki "Wilderness Obelisk" locations; Shortest Path destinations). */
         val SITES: List<CoordGrid> =
             listOf(
-                CoordGrid(3156, 3620, 0), // Level 13
-                CoordGrid(3227, 3667, 0), // Level 18-19
-                CoordGrid(3035, 3732, 0), // Level 27
-                CoordGrid(3106, 3794, 0), // Level 35
-                CoordGrid(2980, 3866, 0), // Level 44
-                CoordGrid(3307, 3916, 0), // Level 50
+                CoordGrid(3156, 3620, 0),
+                CoordGrid(3227, 3667, 0),
+                CoordGrid(3035, 3732, 0),
+                CoordGrid(3106, 3794, 0),
+                CoordGrid(2980, 3866, 0),
+                CoordGrid(3307, 3916, 0),
+            )
+
+        /** [SITES]' menu labels (Shortest Path display info; the POH obelisk's menu). */
+        val SITE_NAMES: List<String> =
+            listOf(
+                "Level 13 Wilderness",
+                "Level 19 Wilderness",
+                "Level 27 Wilderness",
+                "Level 35 Wilderness",
+                "Level 44 Wilderness",
+                "Level 50 Wilderness",
             )
     }
 }
@@ -124,8 +181,22 @@ constructor(
 /** The obelisk at each site (cache map placements; Shortest Path `wilderness_obelisks.tsv`). */
 internal object ObeliskLocs : LocReferences() {
     val glowing = find("wilderness_portal_stone_glowing")
+    val level_44 = find("wilderness_portal_stone_0")
     val level_27 = find("wilderness_portal_stone_1")
     val level_35 = find("wilderness_portal_stone_2")
     val level_13 = find("wilderness_portal_stone_3")
+    val level_19 = find("wilderness_portal_stone_4")
     val level_50 = find("wilderness_portal_stone_5")
+}
+
+/** The Set Destination favourite: [WildernessObelisks.SITES] index + 1, 0 = none. */
+internal object ObeliskVarps : VarpReferences() {
+    val destination = find("wilderness_obelisk_destination")
+}
+
+/** Saved per character. World range: 65840 in varp.sym (free on main and every remote branch). */
+internal object ObeliskVarpBuilds : VarpBuilder() {
+    init {
+        build("wilderness_obelisk_destination")
+    }
 }
