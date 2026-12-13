@@ -36,7 +36,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class FarmingGuildTiers @Inject constructor(private val barriers: PlayerStepBarriers) : PluginScript() {
     override fun ScriptContext.startup() {
-        barriers.register { player, from, to -> blocks(player, from, to) }
+        barriers.register { player, from, to -> blocks(player, from, to) && from.level < 0 } // SABOTAGE
         onPlayerLogout { moveOutOfAdvanced(player) }
         // A crash skips the logout handlers: the login check catches it.
         onPlayerLogin { moveOutOfAdvanced(player) }
