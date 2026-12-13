@@ -44,6 +44,8 @@ class NatureGrottoBridgeTest {
             // PlayerHitScript: the slip's queued hit lands only with it loaded.
             playthrough(NATURE_SPIRIT, NatureSpirit::class, PlayerHitScript::class) {
                 setLevel("agility", level)
+                // Enough to take the full hit (the test world's player starts at 1 Hitpoints).
+                setLevel("hitpoints", 99)
                 standAt(SWAMP_SIDE, teleport = true)
                 server("before the jump") {
                     xpBefore = it.statMap.getXP(stats.agility)
