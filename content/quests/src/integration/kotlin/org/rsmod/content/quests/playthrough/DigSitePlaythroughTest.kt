@@ -18,11 +18,12 @@ import org.rsmod.map.CoordGrid
  * winch, blowing the bricks, the stone tablet back to Terry.
  *
  * Driven finds: the special cup (a tray, tea for the panning guide, panning and the tray's search),
- * the talisman (the south cupboard's specimen jar, then a level 3 dig), the ground charcoal (pestle
- * and mortar) and the arcenia root (picked in the bricked chamber). Each find roll is pinned.
+ * the talisman (the south cupboard's specimen jar, then a level 3 dig), the ground charcoal (a
+ * specimen tray's charcoal, then the pestle and mortar) and the arcenia root (picked in the bricked
+ * chamber). Each find roll is pinned.
  *
  * Not driven: the other finds (the teddy's bush, the opal, stealing the skull: given here), the
- * cup of tea, charcoal, pestle and mortar and specimen brush (brought: bought or pickpocketed), and
+ * cup of tea, pestle and mortar and specimen brush (brought), and
  * the chemicals' sources (the barrel, Doug's chest key and the chest: given here).
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -68,7 +69,7 @@ class DigSitePlaythroughTest {
                 // The special cup: a tray from the dig site, tea for the panning guide, then pan
                 // and search the tray. The cup is the 17-19 share of the panning table (40 shares).
                 pickUp("tray_empty", near = PANNING_TRAY, radius = 2)
-                give("cup_of_tea") // Bought at the Varrock tea stall (not under test).
+                give("cup_of_tea") // Brought (not under test).
                 talk("panning_guide", at = PANNING_GUIDE)
                 expectNotCarrying("cup_of_tea")
                 locOp("panning_point", "Pan", near = PANNING_POINT, radius = 2)
@@ -158,11 +159,16 @@ class DigSitePlaythroughTest {
                 // A workman takes the invitation: the shafts are open.
                 useOnNpc("digexpertscroll", "digworkman1", at = WORKMAN)
                 expectNotCarrying("digexpertscroll")
-                // The compound: the barrel's and chest's chemicals are given; the charcoal is ground
-                // with a pestle and mortar (both brought), then mixed by hand.
+                // The compound: the barrel's and chest's chemicals are given; the charcoal comes
+                // from a specimen tray (the jar is still carried; the tray table's third share: coins,
+                // dagger, charcoal, weight 1 each), is ground with a pestle and mortar (brought),
+                // then mixed by hand.
                 give("nitroglycerin")
                 give("ammonium_nitrate")
-                give("charcoal")
+                expectCarrying("specimen_jar")
+                pinRandom(2)
+                locOp("specimen_tray", "Search", near = SPECIMEN_TRAY, radius = 1)
+                expectCarrying("charcoal")
                 give("pestle_and_mortar")
                 useOnHeld("pestle_and_mortar", "charcoal")
                 expectCarrying("ground_charcoal")
@@ -222,6 +228,8 @@ class DigSitePlaythroughTest {
         val WEST_CHAMBER_OPEN = coords("0_52_152_41_35")
         /** The empty panning tray's world spawn (worldspawns objs.toml; Quest Helper takeTray 3369,3378). */
         val PANNING_TRAY = coords("0_52_52_41_50")
+        /** A specimen tray (OSRS Wiki "Specimen tray" map pin 3353,3386). */
+        val SPECIMEN_TRAY = CoordGrid(3353, 3386, 0)
         /** The panning guide's world spawn (npcs_members_infobox.toml). */
         val PANNING_GUIDE = coords("0_52_52_48_51")
         /** Quest Helper panWater: the panning point in the river. */

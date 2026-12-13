@@ -126,7 +126,7 @@ class XpLampPlaythroughTest {
     private companion object {
         /** Veos in the Sheared Ram (Quest Helper 3228,3242). */
         val VEOS_LUMBRIDGE = coords("0_50_50_28_42")
-        /** Veos on the Port Sarim pier (Quest Helper 3054,3245). */
+        /** Veos on the Port Sarim pier (quests npcs.toml `veos_sarim` spawn). */
         val VEOS_SARIM = coords("0_47_50_46_53")
         /* OSRS Wiki "Map:X Marks the Spot" pins (the quest's dig spots). */
         val DIG_BOB = CoordGrid(3230, 3210, 0)

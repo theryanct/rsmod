@@ -207,7 +207,7 @@ class ElementalWorkshopIIPlaythroughTest {
         for (rock in EW1_ROCKS) {
             npcOp("elem1_qip_earth_elemental_rock_version_rock", "Mine", at = rock, expectDialogue = false)
             npcKilled("elem1_qip_earth_elemental_rock_version", at = rock)
-            pickUp("elemental_workshop_ore", near = rock, radius = 3)
+            pickUp("elemental_workshop_ore", near = rock, radius = 3, placeIfMissing = false)
             useOnLoc("elemental_workshop_ore", "elemental_workshop_furnace_lit", EW1_FURNACE, radius = 16)
         }
         expectCarrying("elemental_workshop_bar", 2)
