@@ -139,7 +139,7 @@ class PohStyleHotspotsTest {
      */
     @Test
     fun GameTestState.`a formal garden sunflower needs a filled watering can`() =
-        plantsWithCan(FORMAL, "poh_posh_garden_2", SUNFLOWER, "poh_sapling_flowera1", "poh_flowera1")
+        plantsWithCan(FORMAL, "poh_posh_garden_2", SUNFLOWER, "poh_sapling_flowera1", "poh_flowera1_big")
 
     /**
      * Wiki "Superior garden" Topiary footnote: "A watering can with at least 1 dose is required.";

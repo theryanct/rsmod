@@ -1531,13 +1531,13 @@ constructor(
      * at least 1 dose. Builds not listed (pools, fences, benches, centrepieces, the tip jar, the
      * obelisk) list only a saw and hammer on the Wiki and need none.
      * - Formal garden: Wiki "Formal garden" Hedging footnote "A watering can with at least 1 dose
-     *   is required." (group 2, the bagged hedges; "Fancy hedge" infobox tools = Watering can) and
+     *   is required." (group 2, the bagged hedges; "Fancy hedge" Recipe tools = Watering can) and
      *   Big/Small plant footnote "A watering can with at least 1 dose is required for placing
      *   bagged plants" (groups 3-6; "Bagged sunflower": "The player must have a filled watering
      *   can in their inventory to plant it").
      * - Superior garden: Wiki "Superior garden" Teleport footnote "The spirit tree, fairy ring, and
      *   spirit tree & fairy ring require a watering can with at least 1 dose." (group 0 tiers 1-3,
-     *   not the obelisk, whose infobox tools = Saw, Hammer); Topiary footnote (group 1; "Topiary
+     *   not the obelisk, whose Recipe tools = Saw, Hammer); Topiary footnote (group 1; "Topiary
      *   bush" tools = Watering can); Theme footnote on the Materials header (group 3, all three
      *   themes; "Zen theme", "Otherworldly theme", "Volcanic theme" tools = Watering can).
      */
