@@ -185,8 +185,8 @@ constructor(
     private fun ProtectedAccess.search(loc: BoundLocInfo) {
         val trail = trails[player.uid.packed]
         if (trail?.end?.coords == loc.coords) {
-            // Authored (not Wiki); the spot's name is the loc's cache name ("Snow drift", "Bush").
-            mes("Something is hiding in the ${locTypes[loc].name.lowercase()}.")
+            // The spot's name is the loc's cache name ("Snow drift", "Bush").
+            mes("Something is hiding in the ${locTypes[loc].name.lowercase()}.") // Authored (not Wiki).
         } else {
             mes("You search but find nothing.") // Authored (not Wiki).
         }

@@ -34,10 +34,14 @@ tunnel	polar	hunting_trail_state8_2	hunting_trail_clue8_2	yellow	2
 #   strictly farther).
 # - connectors: every hunting_trail_clueN_M placement (Plant / Jungle plant) lies within 2 tiles of
 #   stateN_M's footprints; with two placements each sits strictly nearer one of the segment's nodes.
-#   One placement serves both ends: File:Common Kebbit Tracking Graph.png marks such a plant (e.g.
-#   hunting_trail_clue3_1 at 2333,3565) with a tile in each of its two nodes' colours (the colours of
-#   Module:Tile markers/Common kebbit.json), and Tracking says each possible segment from a node has
-#   exactly one connector there.
+#   One placement serves both ends: Module:Tile markers/Common kebbit.json marks such a plant in both
+#   of its nodes' colours, e.g. hunting_trail_clue3_1 at 2333,3565 (square tile 29,45) has markers
+#   "28,45 #FFFFFF00" (the 2331,3562 den's yellow, also on 26,42 and 27,42) and "29,46 #FF00FF00" (the
+#   2332,3568 bush's green, also on 28,48); and Tracking says each possible segment from a node has
+#   exactly one connector there. The far placement of a two-placement connector showing nothing is
+#   inferred from that sentence ("only one object per track segment from a single node").
+#   Pairing: clueN_M with stateN_M is the cache's own naming, checked by placement as above (for
+#   clue3_6/3_7/3_8/4_6 another segment's footprints are as close: the name decides there).
 # - nodes: every placed Burrow (den) and Bush (hiding spot), plus the junction tiles where three
 #   segments meet with no loc (razor-backed 1, feldip 2). Node counts match the Wiki table: 11, 12, 10.
 # - state5_9, placed in 9272, is 23+ tiles from every razor-backed node (a desert segment): not used.
