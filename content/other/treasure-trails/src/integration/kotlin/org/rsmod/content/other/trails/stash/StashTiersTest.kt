@@ -37,7 +37,7 @@ class StashTiersTest {
             player.opLoc1(unit)
             for (i in 1..4) {
                 advance(ticks = 1)
-                println("DIAG2 t=" + i + " at=" + player.coords + " inter=" + player.interaction + " route=" + player.routeDestination)
+                println("DIAG3 t=" + i + " planks=" + player.inv.count(obj("plank_oak")) + " nails=" + player.inv.count(obj("nails_bronze")) + " xp=" + player.statMap.getXP(stats.construction) + " anim=" + player.pendingSequence + " ev=" + (li.opTrigger(player, unit, InteractionOp.Op1) as org.rsmod.events.SuspendEvent<*>).id)
             }
             assertMessageSent("You build a STASH unit.")
             assertEquals(0, player.inv.count(obj("plank_oak")))
