@@ -149,6 +149,13 @@ loot	mithril_cannonball	1	1	3	32	0
 loot	adamant_cannonball	1	1	3	32	0
 loot	rune_cannonball	1	1	1	32	0
 
+# Named men (Wiki pages "Drunken man", "Cuffs", "Narf", "Rusty", "Jeff", "Hengel", "Anja"): each page's {{Thieving info}} gives
+# level 1, 8 xp and loot Coins 3 (Always); Drunken man "pickpocket loot are the same as a normal man", Cuffs/Narf/Rusty/Jeff
+# "the same amount of experience and coins". Their pages list no chart/stun/damage: those are the Wiki "Man" page's
+# (180/240, stun 4.8s = 8 ticks, damage 1). Plain coins, no coin pouch (Wiki "Coin pouch" lists only Man/Woman).
+pickpocket	Man (named)	falador_man1,falador_doric_area_man1,falador_doric_area_man2,falador_doric_area_man3,falador_doric_area_man4,rimmington_hengel,rimmington_anja	1	8.0	180	240	8	1
+loot	coins	3	3	1	1	1
+
 # Guard (H.A.M. Storerooms), after Death to the Dorgeshuun (world 12-09): Wiki level 20, 22.2 xp, loot table
 # (easy clue not modelled, as for H.A.M. Member). No Wiki chart/stun: stand-in copied from H.A.M. Member; damage up to 3 (Wiki).
 pickpocket	Guard (H.A.M. Storerooms)	dttd_ham_guard_1_postquest,dttd_ham_guard_2_postquest,dttd_ham_guard_3_postquest,dttd_ham_guard_4_postquest,dttd_ham_guard_5_postquest	20	22.2	0	254	7	3
