@@ -115,6 +115,24 @@ public object OpInterceptors {
         locOps.clear()
     }
 
+    /** Every interceptor now registered (test support: the booted test server's, see [restore]). */
+    public class Snapshot internal constructor(
+        internal val npc: List<NpcOp>,
+        internal val loc: List<LocOp>,
+    ) {
+        public val size: Int
+            get() = npc.size + loc.size
+    }
+
+    public fun snapshot(): Snapshot = Snapshot(npcOps.toList(), locOps.toList())
+
+    /** Replaces every interceptor with [snapshot]'s (test support: a later world [clear]ed them). */
+    public fun restore(snapshot: Snapshot) {
+        clear()
+        npcOps += snapshot.npc
+        locOps += snapshot.loc
+    }
+
     public fun npc(player: Player, npc: Npc, op: InteractionOp): NpcOp? =
         highest(npcOps, { it.tier }) { it.claims(player, npc, op) }
 
