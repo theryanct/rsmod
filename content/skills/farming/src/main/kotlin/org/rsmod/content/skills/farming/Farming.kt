@@ -93,7 +93,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Farming Guild redwood (Farming 90; Wiki "Redwood tree (Farming)"): 19 base locs on one patch
  *   across three floors; Check-health, then Cut on its four level-1 sides (each side cuts out
  *   1/11 per log, back after 120 s); Alexandra protects it (6 dragonfruit) or removes it (2,000
- *   coins); a spade won't clear it once grown. Not built: bird nests from it (the Wiki doesn't say).
+ *   coins); a spade won't clear it once grown. Known gap: no bird nests from it (Wiki "Bird nest":
+ *   "Randomly dropped while Woodcutting"), as with every farmed-tree chop here; the nest table is
+ *   internal to the woodcutting module.
  * - Farming Guild anima patch (Farming 76; attas/iasor/kronos): one plant at a time (one patch),
  *   8 x 640 min then dead; only attas's effect is live (see [attasAlive]).
  *

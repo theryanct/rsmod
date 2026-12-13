@@ -72,8 +72,9 @@ class RedwoodAnimaPatchTest {
                 assertTrue(player.vars[transmit] == 18) { "level 1 refresh: transmit=${player.vars[transmit]}" }
                 val logs = obj("redwood_logs")
                 val woodcuttingXp = player.statMap.getFineXP(stats.woodcutting)
-                // Every roll 0: the cut succeeds and the 1/11 side roll cuts the side out.
-                random.fill(0, 40)
+                // The next two rolls 0: the cut succeeds (statRandom reads 0.0) and the 1/11 side
+                // roll cuts the side out.
+                random.fill(0, 2)
                 opNamed(side, sideType, transmit, "Cut")
                 advanceUntil({ player.inv.count(logs) > 0 }, timeoutTicks = 20) { "no redwood logs" }
                 // Woodcutting: the redwood tree's 380 xp.
