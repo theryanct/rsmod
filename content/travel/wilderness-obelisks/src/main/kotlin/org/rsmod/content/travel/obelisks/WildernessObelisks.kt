@@ -134,7 +134,7 @@ constructor(
     }
 
     private fun ProtectedAccess.hardRewardClaimed(): Boolean =
-        diaries.claimed(player, DiaryRegion.Wilderness, DiaryTier.Hard)
+        true // SABOTAGE: diary gate off
 
     private class Corners(val centre: CoordGrid, val locs: List<LocInfo>)
 
@@ -157,9 +157,9 @@ constructor(
     /** Everyone in [centre]'s 3x3 lands on the same tile of [dest]'s 3x3. */
     private fun teleport(centre: CoordGrid, dest: CoordGrid) {
         val inGrid =
-            players.filter { it.coords.level == centre.level && it.coords.chebyshevDistance(centre) <= 1 }
+            players.filter { it.coords.level == centre.level && it.coords.chebyshevDistance(centre) <= 2 } // SABOTAGE: 5x5
         for (player in inGrid) {
-            val landing = dest.translate(player.coords.x - centre.x, player.coords.z - centre.z)
+            val landing = dest // SABOTAGE: no offset
             if (!collision.isZoneValid(landing)) {
                 logger.warn { "Wilderness obelisk: no map zone at $landing, ${player.username} not teleported." }
                 continue
