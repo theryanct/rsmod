@@ -324,12 +324,13 @@ constructor(
                                 "Elena gives you a plague sample along with three vials." to {
                                     invDel(inv, BioObjs.distillator)
                                     for (obj in BioObjs.samples) give(obj)
+                                    // With the swap, so a chat closed after it can't strand the player.
+                                    setState(SAMPLES)
                                     false
                                 }
                             )
                     )
                 runQuestSection(npc, dialogue, "Talking to Elena with the distillator", hooks)
-                setState(SAMPLES)
             }
             state in SAMPLES until GUIDOR -> {
                 val missing = BioObjs.samples.any { !carries(it) }
@@ -344,8 +345,9 @@ constructor(
                 if (state == SAMPLES) for (obj in BioObjs.samples) give(obj)
             }
             state == GUIDOR -> {
-                runQuestSection(npc, dialogue, "Talking to Elena after talking to Guidor")
-                setState(ELENA_TOLD)
+                commitOnClose({ setState(ELENA_TOLD) }) {
+                    runQuestSection(npc, dialogue, "Talking to Elena after talking to Guidor")
+                }
             }
             state == ELENA_TOLD -> runQuestSection(npc, dialogue, "Talking to Elena again before talking to the King")
         }
@@ -354,8 +356,7 @@ constructor(
     private suspend fun ProtectedAccess.talkJerico(npc: Npc) {
         when {
             state == STARTED -> {
-                runQuestSection(npc, dialogue, "Talking to Jerico")
-                setState(JERICO)
+                commitOnClose({ setState(JERICO) }) { runQuestSection(npc, dialogue, "Talking to Jerico") }
             }
             state == JERICO && !hasFlag(OMART_MET) -> runQuestSection(npc, dialogue, "Talking to Jerico again")
             state == JERICO || state == FEED_THROWN ->
@@ -371,8 +372,9 @@ constructor(
             return
         }
         val hooks = spaceHooks(mapOf("If the player already has bird feed:" to { carries(BioObjs.birdfeed) }))
-        runQuestSection(null, dialogue, "Searching the cupboard", hooks)
-        if (inv.freeSpace() > 0) give(BioObjs.birdfeed)
+        commitOnClose({ if (inv.freeSpace() > 0) give(BioObjs.birdfeed) }) {
+            runQuestSection(null, dialogue, "Searching the cupboard", hooks)
+        }
     }
 
     private fun ladderHooks() =
@@ -381,8 +383,9 @@ constructor(
     private suspend fun ProtectedAccess.talkOmart(npc: Npc) {
         when {
             state == JERICO && !hasFlag(OMART_MET) -> {
-                runQuestSection(npc, dialogue, "Talking to Omart", spaceHooks())
-                setFlag(OMART_MET) // OSRS keeps `biohazard` at 2 here.
+                commitOnClose({ setFlag(OMART_MET) }) { // OSRS keeps `biohazard` at 2 here.
+                    runQuestSection(npc, dialogue, "Talking to Omart", spaceHooks())
+                }
             }
             state == JERICO || state == FEED_THROWN -> runQuestSection(npc, dialogue, "Talking to Omart again")
             state == DISTRACTED -> {
@@ -390,9 +393,12 @@ constructor(
                     runQuestSection(npc, dialogue, "Talking to Omart after freeing the birds", spaceHooks())
                     return
                 }
-                runQuestSection(npc, dialogue, "Talking to Omart after freeing the birds", spaceHooks())
-                setState(OVER_WALL)
-                telejump(WEST_OF_WALL)
+                commitOnClose({
+                    setState(OVER_WALL)
+                    telejump(WEST_OF_WALL)
+                }) {
+                    runQuestSection(npc, dialogue, "Talking to Omart after freeing the birds", spaceHooks())
+                }
             }
             state in OVER_WALL until SAMPLES -> {
                 runQuestSection(npc, dialogue, "Talking to Omart after entering West Ardougne", spaceHooks())
