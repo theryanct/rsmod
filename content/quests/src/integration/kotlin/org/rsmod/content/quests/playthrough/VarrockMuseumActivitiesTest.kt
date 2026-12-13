@@ -256,7 +256,9 @@ class VarrockMuseumActivitiesTest {
             standAt(TIMELINE, teleport = true)
             setVarbit("vm_soa", 1)
             expectVarbit("vm_soa_vis", 0)
-            relog()
+            // The login sync changes vm_displays on purpose: relogHere logs a login-time varp
+            // change instead of failing it (as QuestCompletionVarsTest's emote_flex fix-up).
+            relogHere(restart = false)
             expectVarbit("vm_soa_vis", 1)
             locOp("vm_timeline_shield_of_arrav", "Study", near = CASE_24, radius = 3)
             expectHeard("We thank the daring adventurer who recently returned the shield to us.")
