@@ -7,10 +7,14 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.ladders.LadderFallback
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.reach.ReachStrategy
 
 /**
  * tools/ci/climb_pairs.py counts a climb as served (not left to the ladder guess) when a loc
@@ -127,7 +131,10 @@ class ServedClimbsTest {
             )
         }
 
-    /** The map-placed block: each lands on its partner loc's cache tile, on the floor the guess misses. */
+    /**
+     * The map-placed block: each lands on the partner loc's approach tile (the open tile nearest the
+     * climber's origin from which the partner is reached), on the floor the guess misses.
+     */
     @Test
     fun GameTestState.`map-placed climb rows reach the partner's floor`() =
         runGameTest(TransportFallback::class, LadderFallback::class) {
@@ -135,7 +142,7 @@ class ServedClimbsTest {
                 "goblin_ladder_bottom",
                 "Climb-up",
                 CoordGrid(2954, 3497, 0),
-                listOf(CoordGrid(2954, 3497, 2)),
+                listOf(CoordGrid(2953, 3497, 2)),
                 LocAngle.South,
                 stand = CoordGrid(2953, 3497, 0),
             )
@@ -143,7 +150,7 @@ class ServedClimbsTest {
                 "tapoyauik_temple_entrance",
                 "Climb-down",
                 CoordGrid(1693, 3230, 0),
-                listOf(CoordGrid(1693, 9630, 2)),
+                listOf(CoordGrid(1693, 9633, 2)),
                 LocAngle.West,
                 stand = CoordGrid(1692, 3230, 0),
             )
@@ -151,38 +158,69 @@ class ServedClimbsTest {
                 "moki_stairs",
                 "Climb-up",
                 CoordGrid(1284, 9496, 0),
-                listOf(CoordGrid(1284, 9496, 1)),
+                listOf(CoordGrid(1283, 9496, 1)),
                 LocAngle.South,
                 stand = CoordGrid(1284, 9495, 0),
             )
         }
 
+    /**
+     * Both climb blocks: every landing is walkable on the real map, and from every map-placed landing
+     * the game's reach check reaches a climb loc (the partner the row was placed from).
+     */
     @Test
     fun GameTestState.`every hand-kept climb landing is walkable on the real map`() = runAdvancedGameTest { advanced ->
         val real = advanced.readOnly.collision
+        val registry = advanced.readOnly.locRegistry
         val text =
             checkNotNull(javaClass.classLoader.getResourceAsStream(HAND)) { "$HAND not found" }
                 .bufferedReader()
                 .use { it.readText() }
-        // The rows after the block's header comment (its first line's rest is not a row).
-        val block =
-            text
-                .substringAfter(CLIMB_BLOCK, "")
-                .substringBefore(MAP_BLOCK)
-                .lines()
-                .drop(1)
-                .filter { it.isNotBlank() && !it.startsWith("#") }
-        check(block.size >= 9) { "only ${block.size} rows after '$CLIMB_BLOCK'" }
-        val bad =
-            block
-                .map { it.split('\t') }
-                .filter { p ->
-                    val d = CoordGrid(p[5].toInt(), p[6].toInt(), p[7].toInt())
-                    !real.isZoneAllocated(d.x, d.z, d.level) || real[d.x, d.z, d.level] and BLOCKING != 0
+        // The rows after each block's header comment (its first line's rest is not a row).
+        fun rows(block: String) =
+            block.lines().drop(1).filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+        val climbs = rows(text.substringAfter(CLIMB_BLOCK, "").substringBefore(MAP_BLOCK))
+        val mapped = rows(text.substringAfter(MAP_BLOCK, ""))
+        check(climbs.size >= 9) { "only ${climbs.size} rows after '$CLIMB_BLOCK'" }
+        check(mapped.size >= 50) { "only ${mapped.size} rows after '$MAP_BLOCK'" }
+        fun dest(p: List<String>) = CoordGrid(p[5].toInt(), p[6].toInt(), p[7].toInt())
+        fun open(d: CoordGrid) = real.isZoneAllocated(d.x, d.z, d.level) && real[d.x, d.z, d.level] and BLOCKING == 0
+        fun reachesClimb(d: CoordGrid): Boolean =
+            (-4..4).any { dx ->
+                (-4..4).any { dz ->
+                    val c = d.translate(dx, dz)
+                    registry.findAll(ZoneKey.from(c)).any { loc ->
+                        val type = cacheTypes.locs[loc.id]
+                        loc.coords == c &&
+                            type != null &&
+                            type.op.any { it != null && CLIMB_OP.containsMatchIn(it) } &&
+                            reaches(real, d, BoundLocInfo(loc, type))
+                    }
                 }
-                .map { "${it[10]} -> ${it[5]},${it[6]},${it[7]}" }
-        check(bad.isEmpty()) { "Climb landings blocked or unloaded:\n" + bad.joinToString("\n") }
+            }
+        val bad =
+            (climbs + mapped).filter { !open(dest(it)) }.map { "${it[10]} -> ${it[5]},${it[6]},${it[7]} blocked" } +
+                mapped.filter { open(dest(it)) && !reachesClimb(dest(it)) }.map {
+                    "${it[10]} -> ${it[5]},${it[6]},${it[7]} reaches no climb loc"
+                }
+        check(bad.isEmpty()) { "Climb landings:\n" + bad.joinToString("\n") }
     }
+
+    private fun reaches(map: CollisionFlagMap, from: CoordGrid, loc: BoundLocInfo): Boolean =
+        ReachStrategy.reached(
+            flags = map,
+            level = from.level,
+            srcX = from.x,
+            srcZ = from.z,
+            destX = loc.coords.x,
+            destZ = loc.coords.z,
+            destWidth = loc.width,
+            destLength = loc.length,
+            srcSize = 1,
+            locAngle = loc.angleId,
+            locShape = loc.shapeId,
+            blockAccessFlags = loc.forceApproachFlags,
+        )
 
     /**
      * Climbs [name]'s [op] at [at] (placed at [angle]) from [stand]; the player must land on one of
@@ -223,8 +261,8 @@ class ServedClimbsTest {
     private companion object {
         const val HAND = "org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv"
         const val CLIMB_BLOCK = "# Climbs the generated file misses"
-        /** The map-placed block lands on its partner loc's tile (the source), not a checked-open tile. */
         const val MAP_BLOCK = "# Climbs placed from the cache map"
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
+        val CLIMB_OP = Regex("up|down|climb|enter|open", RegexOption.IGNORE_CASE)
     }
 }

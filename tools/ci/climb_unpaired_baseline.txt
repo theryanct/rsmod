@@ -78,6 +78,8 @@ luc2_mov_steps_up
 lunar_mine_slanty_ladder_down
 lunar_mine_slanty_ladder_up
 lunar_moonclan_stairs
+mah3_cellar_stairs
+mah3_cellar_stairs_down
 mistmyst_stairs_up
 mm2_cave_boss_exit
 mm2_maze_exit_rope
@@ -122,6 +124,7 @@ tobquest_crypt_entrance
 twilight_temple_stairs_up
 vm_basement_wall_stairs_down
 vmq3_tower_stairs_start
+vmq4_janus_basement_stairs
 wild_laddertop
 wyrmscraig_cathedral_spiralstairs
 wyrmscraig_cathedral_spiralstairstop
