@@ -3114,8 +3114,12 @@ loc	55405	op1	Build	6706	null
 loc	55405	op2	Search	6706	null
 loc	55410	op1	Drink-from	5421	Cauldron
 loc	55775	op1	Read	7749	Mural
+loc	55986	op1	Enter	11925	Tunnel
+loc	55986	op2	Join	11925	Tunnel
+loc	55986	op3	Quick-start	11925	Tunnel
 loc	55990	op1	Reinvigorate	6714	Book of Eternal Flame
 loc	55992	op1	Reinvigorate	12588	Book of Storms
+loc	56004	op1	Read	11925	Scoreboard
 loc	56141	op5	Build	8046	Window space
 loc	56142	op5	Build	8046	Window space
 loc	56143	op5	Build	8046	Door hotspot
