@@ -4,9 +4,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.generic.locs.ladders.LadderFallback
-import org.rsmod.content.generic.locs.ladders.LadderScript
-import org.rsmod.content.generic.locs.staircase.SpiralStaircaseScript
 import org.rsmod.content.quests.grandtree.GrandTree
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.map.CoordGrid
@@ -63,14 +60,8 @@ class GrandTreePlaythroughTest {
     @Test
     fun GameTestState.`grand tree errdo and anita before the quest`() =
         runPlaythrough(
-            // The ladders and stairs are the generic scripts' (as strict runs them).
-            playthrough(
-                GRAND_TREE,
-                GrandTree::class,
-                LadderScript::class,
-                LadderFallback::class,
-                SpiralStaircaseScript::class,
-            ) {
+            // The ladders and stairs are the generic loc scripts', the set strict runs.
+            playthrough(GRAND_TREE, GrandTree::class, *STRICT_LOC_SCRIPTS.toTypedArray()) {
                 talk("pilot_grand_tree", at = ERRDO, options = listOf("I'll leave you to it."))
                 expectState(0)
                 locOp("grandtree_laddertop", "Climb-down", near = TREE_LADDER.copy(level = 3), radius = 0)
