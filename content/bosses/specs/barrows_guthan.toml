@@ -50,7 +50,7 @@ impact_delay = 0
 [[specials]]
 name = "infestation"
 effect = "heal_by_damage"
-trigger = { on_attack_percent = 25, needs_damage = true }   # Wiki: 25% per successful hit, heals the damage dealt
+trigger = { on_attack_percent = 25, needs_hit = true }   # Wiki: 25% per successful hit, heals the damage dealt
 
 [tips]
 lines = [

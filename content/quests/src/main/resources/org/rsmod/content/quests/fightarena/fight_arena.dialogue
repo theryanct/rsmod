@@ -44,6 +44,7 @@
 1	line	Khazard Guard	Well I'm off-duty right now, so why don't you go and bother someone else.
 1	action	end
 0	section	Opening the armour chest
+1	box	You open the chest.
 0	section	Searching the armour chest
 1	cond	If the player has a full inventory:
 2	box	You search the chest and find a helmet and platebody. However, you don't have enough room to take them.

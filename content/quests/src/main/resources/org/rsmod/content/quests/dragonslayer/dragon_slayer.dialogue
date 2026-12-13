@@ -183,6 +183,7 @@
 1	box	These books are full of scrawled notes. You open one at a random page...
 1	action	Melzar's notes]] is displayed.
 0	section	Using any key on the correct door
+1	box	The key disintegrates as it unlocks the door.
 0	section	Fighting Melzar the Mad
 1	option	Dialogue 1
 2	line	Melzar the Mad	By the power of custard!
@@ -208,6 +209,11 @@
 2	action	end
 1	option	Can you impart your wise knowledge to me, O Oracle?
 0	section	Using respective items on the door
+1	box	You put the silk into the opening in the door.
+1	box	You put the Lobster pot into the opening in the door.
+1	box	You put the unfired bowl into the opening in the door.
+1	box	You pour the Wizard's Mind Bomb into the opening in the door.
+1	box	The door opens...
 0	section	Searching the chest
 1	box	As you open the chest, you notice an inscription on the lid:
 1	box	Here I rest the map to my beloved home. To whoever finds it, I beg of you, let it be. I was honour-bound not to destroy the map piece, but I have used all my magical skill to keep it from being recovered.
@@ -286,7 +292,9 @@
 1	line	Wormbrain	Ow!
 1	action	end
 0	section	Trying to attack him while having his map piece
+1	box	You have already taken Wormbrain's map piece. There is no use in beating him up further.
 0	section	Trying to attack him without his map piece after having just defeated him
+1	box	You have just beaten Wormbrain up. Give the poor goblin a break.
 0	section	Studying Lozar's map part
 1	box	This is a piece of map that you got from Wormbrain, the goblin thief. You will need to join it to the other two map pieces before you can see the route to Crandor.
 1	action	end
@@ -701,6 +709,7 @@
 1	option	Can I board the ship now?
 2	action	above
 0	section	Killing Elvarg
+1	box	You cut off Elvarg's head as proof of your victory!
 0	section	Talking to the Guildmaster after slaying Elvarg
 1	line	Guildmaster	Greetings!
 1	select	Select an Option

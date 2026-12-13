@@ -22,6 +22,8 @@ class SignpostScript @Inject constructor(private val enums: EnumTypeMapResolver)
         signposts = enums[SignpostEnums.signpost_directions]
         onApLoc1(signpost_locs.signpost) { apReadSignpost(it.loc) }
         onOpLoc1(signpost_locs.signpost) { readSignpost(it.loc) }
+        onApLoc1(signpost_locs.varrock) { apReadSignpost(it.loc) }
+        onOpLoc1(signpost_locs.varrock) { readSignpost(it.loc) }
         onIfClose(signpost_interfaces.signpost) { player.exitSignpost() }
     }
 

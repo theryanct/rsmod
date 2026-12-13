@@ -50,7 +50,7 @@ impact_delay = 0
 [[specials]]
 name = "blighted_aura"
 effect = "stat_drain"
-trigger = { on_attack_percent = 20, needs_damage = true }   # Wiki: 20% per successful hit, -5 Strength
+trigger = { on_attack_percent = 20, needs_hit = true }   # Wiki: 20% per successful hit, -5 Strength
 
 [specials.params]
 stat = "strength"

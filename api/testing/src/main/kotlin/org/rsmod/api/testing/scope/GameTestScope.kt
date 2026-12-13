@@ -7,6 +7,7 @@ import com.google.inject.Provider
 import com.google.inject.Scopes
 import com.google.inject.multibindings.Multibinder
 import jakarta.inject.Inject
+import java.lang.StackWalker
 import kotlin.contracts.contract
 import kotlin.reflect.KClass
 import net.rsprot.protocol.game.incoming.buttons.If3Button
@@ -44,6 +45,7 @@ import org.rsmod.api.npc.hit.processor.StandardNpcHitProcessor
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.dig.DigSpots
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.player.hit.processor.DamageOnlyPlayerHitProcessor
 import org.rsmod.api.player.hit.processor.InstantPlayerHitProcessor
@@ -132,6 +134,7 @@ import org.rsmod.game.map.collision.addLoc
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.queue.EngineQueueCache
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.region.Region
 import org.rsmod.game.region.RegionListLarge
 import org.rsmod.game.region.RegionListSmall
@@ -919,6 +922,9 @@ constructor(
         }
 
         private fun bindScriptEvents(injector: Injector) {
+            // DigSpots is process-wide: drop the earlier worlds' handlers before this world's
+            // scripts register theirs.
+            DigSpots.clear()
             val context = injector.getInstance(ScriptContext::class.java)
             for (clazz in scripts) {
                 val script = injector.getInstance(clazz.java)
@@ -978,6 +984,8 @@ constructor(
             bind(ControllerRegistry::class.java).`in`(Scopes.SINGLETON)
             bind(ControllerRepository::class.java).`in`(Scopes.SINGLETON)
             bind(PlayerList::class.java).`in`(Scopes.SINGLETON)
+            // matches CoreModule's bindInstance
+            bind(WorldQueueList::class.java).`in`(Scopes.SINGLETON)
             bind(PlayerRegistry::class.java).`in`(Scopes.SINGLETON)
             bind(PlayerRepository::class.java).`in`(Scopes.SINGLETON)
             bind(ZonePlayerActivityBitSet::class.java).`in`(Scopes.SINGLETON)

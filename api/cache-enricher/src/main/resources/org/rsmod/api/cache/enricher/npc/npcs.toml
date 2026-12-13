@@ -9,6 +9,9 @@ defend_anim = 3964
 npc = 'molanisk'
 examine = 'A strange mole-like being.'
 slayer_req = 39
+attack_anim = 6012
+defend_anim = 6013
+death_anim = 6014
 
 [[config]]
 npc = 'slayer_abberant_spectre_1'
@@ -2200,6 +2203,9 @@ slayer_req = 5
 npc = 'slayer_crawling_hand_3'
 examine = "Gimmie five.  Actually, don't."
 slayer_req = 5
+attack_anim = 1592
+defend_anim = 1591
+death_anim = 1590
 
 [[config]]
 npc = 'slayer_crawling_hand_4'
@@ -11737,14 +11743,23 @@ examine = 'An initiate of Zamorak.'
 [[config]]
 npc = 'abyssal_leech'
 examine = 'A blood-drinking denizen of the Abyss.'
+attack_anim = 2181
+defend_anim = 2182
+death_anim = 2183
 
 [[config]]
 npc = 'abyssal_pyramid'
 examine = 'It seems to have eyes in the back of its head...'
+attack_anim = 2186
+defend_anim = 2188
+death_anim = 2189
 
 [[config]]
 npc = 'abyssal_walker'
 examine = 'Apparently walks the Abyss.'
+attack_anim = 2192
+defend_anim = 2193
+death_anim = 2194
 
 [[config]]
 npc = 'skippy'
@@ -18198,6 +18213,9 @@ examine = 'A small boisterous bird, a delicacy for ogres.'
 [[config]]
 npc = 'mourning_shadow_beast'
 examine = 'A shadow.'
+attack_anim = 2738
+defend_anim = 2736
+death_anim = 2739
 
 [[config]]
 npc = 'mourning_dark_beast'
@@ -23076,6 +23094,9 @@ examine = 'He looks like the type of guy who would mind monkeys.'
 [[config]]
 npc = 'mm_skeleton'
 examine = 'It looks just a bit... underfed.'
+attack_anim = 5519
+defend_anim = 5520
+death_anim = 5521
 
 [[config]]
 npc = 'mm_warehouse_spider'
@@ -23288,6 +23309,9 @@ examine = 'This poor pet monkey looks very lost.'
 [[config]]
 npc = 'mm_zombie_monkey_large'
 examine = 'A large and lumbering undead monkey.'
+attack_anim = 1383
+defend_anim = 1393
+death_anim = 1384
 
 [[config]]
 npc = 'mm_zombie_monkey_large_guard'
@@ -23296,6 +23320,9 @@ examine = 'A large and lumbering undead monkey stands here, blocking the way.'
 [[config]]
 npc = 'mm_zombie_monkey_small'
 examine = 'A recently deceased monkey. Its flesh seems to be worse for the wear.'
+attack_anim = 1383
+defend_anim = 1393
+death_anim = 1384
 
 [[config]]
 npc = 'mm_bonzara'
@@ -27513,6 +27540,9 @@ examine = "He obviously hasn't realised he's dead."
 [[config]]
 npc = 'lotr_skeleton_miner1'
 examine = 'Put some meat on those bones!'
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'lotr_zombie1_lvl_53'
@@ -27622,6 +27652,9 @@ examine = 'How does it move of its own accord?'
 [[config]]
 npc = 'lotr_possessed_spade'
 examine = 'How does it move of its own accord?'
+attack_anim = 5597
+defend_anim = 5590
+death_anim = 5596
 
 [[config]]
 npc = 'lotr_terror_dog_statue'
@@ -29962,10 +29995,16 @@ examine = 'A brave adventurer who looks a bit lost.'
 [[config]]
 npc = 'mm2_maniacal_monkey_maze'
 examine = 'It looks like someone has tampered with its mind.'
+attack_anim = 1392
+defend_anim = 1393
+death_anim = 1384
 
 [[config]]
 npc = 'mm2_monkey_archer_maze'
 examine = 'It looks like someone has tampered with its mind.'
+attack_anim = 1392
+defend_anim = 1393
+death_anim = 1384
 
 [[config]]
 npc = 'mm2_javelinstoreowner'
@@ -30069,34 +30108,58 @@ examine = 'Like a guard, except short and hairy.'
 [[config]]
 npc = 'mm2_demon_gorilla_1_melee'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_1_ranged'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_1_magic'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_2_melee'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_2_ranged'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_2_magic'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_tortured_gorilla_1'
 examine = "One of Glough's tortured creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_tortured_gorilla_2'
 examine = "One of Glough's tortured creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_noncombat'
@@ -33542,10 +33605,16 @@ examine = 'Three legs on my dragon...'
 [[config]]
 npc = 'adamant_dragon'
 examine = 'Its scales seem to be made of adamantite.'
+attack_anim = 80
+defend_anim = 89
+death_anim = 92
 
 [[config]]
 npc = 'rune_dragon'
 examine = 'Its scales seem to be made of runite.'
+attack_anim = 80
+defend_anim = 89
+death_anim = 92
 
 [[config]]
 npc = 'elvarg_alive'
@@ -33642,6 +33711,9 @@ examine = 'Formerly Robert the Strong, now a cat.'
 [[config]]
 npc = 'strange_spawn'
 examine = 'What in the world is that?'
+attack_anim = 7890
+defend_anim = 7889
+death_anim = 7891
 
 [[config]]
 npc = 'dream_robert_combat'
@@ -33658,6 +33730,9 @@ examine = 'Let sleeping dragons lie.'
 [[config]]
 npc = 'vorkath_quest'
 examine = "This won't be fun."
+attack_anim = 7951
+defend_anim = 7954
+death_anim = 7949
 
 [[config]]
 npc = 'vorkath'
@@ -33688,14 +33763,23 @@ examine = 'An ancient stone automaton.'
 [[config]]
 npc = 'ds2_zombie_melee'
 examine = 'The walking dead.'
+attack_anim = 5568
+defend_anim = 5567
+death_anim = 5569
 
 [[config]]
 npc = 'ds2_zombie_ranged'
 examine = 'The walking dead.'
+attack_anim = 5568
+defend_anim = 5567
+death_anim = 5569
 
 [[config]]
 npc = 'ds2_zombie_magic'
 examine = 'The walking dead.'
+attack_anim = 5568
+defend_anim = 5567
+death_anim = 5569
 
 [[config]]
 npc = 'ds2_skeleton_melee'
@@ -33966,6 +34050,9 @@ examine = 'Incey wincey.'
 [[config]]
 npc = 'laboratory_spider_aggressive'
 examine = 'Incey wincey.'
+attack_anim = 6249
+defend_anim = 6250
+death_anim = 6251
 
 [[config]]
 npc = 'wrath_skeleton'

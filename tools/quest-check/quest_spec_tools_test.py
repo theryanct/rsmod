@@ -291,6 +291,26 @@ class CacheNames(unittest.TestCase):
         text = "==P1==\n===Romeo===\nx\n==P2==\n===Romeo===\ny\n===Health===\n===Juliet===\nz\n"
         self.assertEqual(["Romeo", "Romeo (2)", "Juliet"], G.transcript_sections(text))
 
+    def test_transcript_message_bullets_are_boxes(self):
+        # A section of only game messages must not come out empty: QuestDialogue firstLine threw in
+        # game (Tarn's Slayer-40 aura: a plain bullet) and spec rules played nothing (Lunar Diplomacy
+        # "If the scenery does not have a symbol": {{RSFont|...}}). Stage directions stay out.
+        sys.path.insert(0, os.path.join(REPO, "tools", "quests"))
+        import transcript_to_dialogue as T
+        rows = T.to_rows(
+            "==Aura==\n* You feel a dark aura.\n"
+            "==Mes==\n* {{mes|You pull the lever.}}\n"
+            "==Font==\n* {{RSFont|Nope, nothing here.}}\n"
+            "==Act==\n* {{qact|The player inspects the scenery.}}\n"
+        )
+        self.assertEqual(
+            [("0", "section", "Aura"), ("1", "box", "You feel a dark aura."),
+             ("0", "section", "Mes"), ("1", "box", "You pull the lever."),
+             ("0", "section", "Font"), ("1", "box", "Nope, nothing here."),
+             ("0", "section", "Act")],
+            rows,
+        )
+
     def test_reward_link_names(self):
         # R&J: [[Antique lamp (Romeo & Juliet)|antique lamp]] offers "antique lamp" (akd_lamp's cache name).
         self.assertIn("antique lamp", G.link_names("*[[Antique lamp (Romeo & Juliet)|antique lamp]]"))

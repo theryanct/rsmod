@@ -86,12 +86,13 @@ class ShadesOfMorttonPlaythroughTest {
                         ),
                 )
                 expectState(ShadesOfMortton.TEMPLE)
-                // One set of materials (a timber beam, a limestone brick, five swamp paste).
+                // One set of materials (a timber beam, a limestone brick, five swamp paste), bought
+                // at Razmire's Builders Merchants (his op4; the cured Razmire still stands in the
+                // store). Coins are a supply: the store's prices aren't under test.
                 setLevel("crafting", 20)
                 give("hammer")
-                give("timberbeam")
-                give("limestonebrick")
-                give("swamppaste", 5)
+                give("coins", 20_000)
+                buyMaterials(sets = 1)
                 locOp("templewall_base", "Repair|Reinforce", near = FIRST_WALL, radius = 0)
                 expectState(ShadesOfMortton.REPAIRED)
                 expectNotCarrying("timberbeam")
@@ -121,10 +122,10 @@ class ShadesOfMorttonPlaythroughTest {
                 give("hammer")
                 give("tinderbox")
                 give("oliveoil3")
-                // About 70 repairs at 0.5% each (45 to build, the rest after decay): nine sets.
-                give("timberbeam", 9)
-                give("limestonebrick", 9)
-                give("swamppaste", 45)
+                // About 70 repairs at 0.5% each (45 to build, the rest after decay): nine sets,
+                // bought at Razmire's Builders Merchants.
+                give("coins", 20_000)
+                buyMaterials(sets = 9)
                 // Each piece by any of its stage locs (the script swaps base -> _1 .. _10).
                 fun stages(base: String) = (listOf("${base}_base") + (1..10).map { "${base}_$it" }).joinToString("|")
                 val pieces = WALLS.map { stages("templewall") to it } +
@@ -176,9 +177,26 @@ class ShadesOfMorttonPlaythroughTest {
             }
         )
 
+    /** [sets] repair sets (a beam, a brick, five paste) from Razmire's Builders Merchants. */
+    private fun PlaythroughBuilder.buyMaterials(sets: Int) {
+        val store = "Trade-Builders-Store"
+        buyFrom("razmire_keelgan_afflicted", "timberbeam", sets, at = RAZMIRE, op = store)
+        buyFrom("razmire_keelgan_afflicted", "limestonebrick", sets, at = RAZMIRE, op = store)
+        buyFrom("razmire_keelgan_afflicted", "swamppaste", 5 * sets, at = RAZMIRE, op = store)
+        expectCarrying("timberbeam", sets)
+        expectCarrying("limestonebrick", sets)
+        expectCarrying("swamppaste", 5 * sets)
+    }
+
     private companion object {
         val SCRIPTS: Array<KClass<out PluginScript>> =
-            arrayOf(ShadesOfMortton::class, MorttonTemple::class, MorttonPyres::class)
+            // ShopScript: the store's buy button (Razmire's Builders Merchants materials).
+            arrayOf(
+                ShadesOfMortton::class,
+                MorttonTemple::class,
+                MorttonPyres::class,
+                org.rsmod.api.shops.ShopScript::class,
+            )
 
         /** Wiki "Smashed table (Mort'ton)" (3482,3278), in the start house. */
         val HOUSE = coords("0_54_51_26_14")

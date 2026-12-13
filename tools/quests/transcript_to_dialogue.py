@@ -12,7 +12,7 @@ kinds:
                                             ("Dialogue N" options are random variants, no menu)
   cond    <text>           {{tcond|...}}     a branch taken when the quest's condition holds
   box     <text>           {{tbox|...}}      an item/message box
-                           a plain bullet     (no speaker or template) a game message
+                           a plain bullet     (no speaker or template) or {{RSFont|...}}: a game message
                            {{mes|...}}       a game message (also emitted as a box)
   action  <tag>            {{tact|...}}      e.g. "end"
 Wiki links, bold/italics and inline templates are stripped; "[player name]" becomes {player}.
@@ -136,9 +136,11 @@ def to_rows(text):
             sp = re.match(r"^'''(.+?):'''\s*(.*)$", body)
             if sp:
                 rows.append((depth, "line", clean(sp.group(1)), clean(sp.group(2))))
-            elif not body.startswith("{{"):
+            elif not body.startswith("{{") or re.match(r"\{\{\s*rsfont\s*\|", body, re.I):
                 # A plain bullet (no speaker, no template) is a message the game shows, e.g. Tarn's
                 # Slayer-40 aura: a box. Dropping it left that section empty and firstLine threw in game.
+                # So is a bullet in the game's font ({{RSFont|...}}: Lunar Diplomacy's "Nope, nothing
+                # here."); {{qact}} stage directions, {{trandom}} and the like stay out.
                 plain = clean(body)
                 if plain:
                     rows.append((depth, "box", plain))
