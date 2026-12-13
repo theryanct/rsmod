@@ -59,10 +59,10 @@ class BarrowsFightTimingTest {
                 val start = System.nanoTime()
                 advance(ticks = 1)
                 nanos[tick] = System.nanoTime() - start
+                if (player.hitpoints < PLAYER_HP) hits++
                 // Keep both alive; he stays at 10% so the missing-hitpoints scaling is in play.
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 boss.hitpoints = boss.baseHitpointsLvl / 10
-                if (player.hitpoints < PLAYER_HP) hits++
             }
             val sorted = nanos.sorted()
             val maxMs = sorted.last() / 1_000_000
