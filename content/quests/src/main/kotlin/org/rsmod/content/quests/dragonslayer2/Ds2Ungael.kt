@@ -94,7 +94,8 @@ constructor(
         val notes = Ds2UngaelLocs.machines.indices.count { note -> bindFirstOp(Ds2UngaelLocs.machines[note]) { inspectNotes(note) } }
         check(notes > 0) { "DS2: no Ungael machine loc has an op" }
         check(bindFirstOp(Ds2UngaelLocs.lever_off) { pullLever() }) { "DS2: the Ungael lever has no op" }
-        check(bindFirstOp(Ds2UngaelLocs.door) { openDoor(it) }) { "DS2: the Ungael door has no op" }
+        val doors = listOf(Ds2UngaelLocs.door_left, Ds2UngaelLocs.door_right).count { bindFirstOp(it) { loc -> openDoor(loc) } }
+        check(doors > 0) { "DS2: no Ungael door loc has an op" }
         val chests = listOf(Ds2UngaelLocs.chest_closed, Ds2UngaelLocs.chest_open).count { bindFirstOp(it) { searchChest() } }
         check(chests > 0) { "DS2: no Ungael chest loc has an op" }
     }
@@ -292,7 +293,9 @@ internal object Ds2UngaelLocs : LocReferences() {
     val lab_entrance = find("ungael_lab_entrance")
     val lab_exit = find("ungael_lab_exit")
     val lever_off = find("ungael_lab_lever_off")
-    val door = find("ungael_lab_door")
+    /** The Wiki's door (2288,10465) is this pair of wall doors, at (2288,10464) and (2288,10466). */
+    val door_left = find("ungael_lab_wall_door_left")
+    val door_right = find("ungael_lab_wall_door_right")
     val chest_closed = find("ungael_lab_chest_closed")
     val chest_open = find("ungael_lab_chest_open_quest")
     val machines =
