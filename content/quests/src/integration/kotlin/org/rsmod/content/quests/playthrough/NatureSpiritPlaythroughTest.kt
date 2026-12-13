@@ -160,14 +160,13 @@ class NatureSpiritPlaythroughTest {
         /** The bench's ground spawns (quests objs.toml). */
         val BENCH = coords("0_53_52_45_9")
         /**
-         * A Mort Myre rotting log (`log_druidicspirit`, 3510,3330,0: the map loc listed in
-         * loc-reach-allowlist.tsv). Bloom only reaches logs within one tile in the player's zone.
+         * A Mort Myre rotting log by the west river path to the grotto (`log_druidicspirit`,
+         * 3441,3349,0 on the real map; Wiki: "look for any rotting log"). Not the earlier
+         * 3510,3330: loc-reach-allowlist.tsv lists that one as one the reach sweep can't reach.
+         * Bloom only reaches logs within one tile in the player's zone.
          */
-        val ROTTING_LOG = CoordGrid(3510, 3330, 0)
-        /**
-         * The log's only walkable neighbour on the real map: the other seven and the log's own tile
-         * are blocked (collision probe of all nine tiles, focused CI run 49096952710).
-         */
-        val BY_THE_LOG = CoordGrid(3509, 3331, 0)
+        val ROTTING_LOG = CoordGrid(3441, 3349, 0)
+        /** A walkable neighbour of the log, in its zone (real collision probe, focused CI run 49172035797). */
+        val BY_THE_LOG = CoordGrid(3440, 3349, 0)
     }
 }

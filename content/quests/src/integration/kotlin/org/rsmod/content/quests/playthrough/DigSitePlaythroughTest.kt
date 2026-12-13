@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.quests.digsite.DigSite
 import org.rsmod.content.quests.digsite.DigSiteActivities
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
@@ -31,7 +32,9 @@ class DigSitePlaythroughTest {
     @Test
     fun GameTestState.`dig site playthrough`() =
         runPlaythrough(
-            playthrough(DIG_SITE, DigSite::class, DigSiteActivities::class) {
+            // Pets: strict runs every live script, so the digs' skill-pet rolls come first there;
+            // loaded here too, so both modes roll the same (as Ratcatchers).
+            playthrough(DIG_SITE, DigSite::class, DigSiteActivities::class, Pets::class) {
                 // Requirements: 25 Thieving, 10 Agility, 10 Herblore.
                 setLevel("thieving", 25)
                 setLevel("agility", 10)
@@ -151,7 +154,9 @@ class DigSitePlaythroughTest {
                 locOp("qip_digsite_cupboardopen", "Search", near = SOUTH_CUPBOARD, radius = 1, expectDialogue = true)
                 expectCarrying("specimen_jar")
                 give("specimen_brush")
-                pinRandom(0)
+                // The dig's Mining XP rolls for the Rock golem first (Pets: every xp gain in a pet's
+                // skill rolls, 0 = the pet): pinned 1, no pet; then the find, 0.
+                pinRandom(1, 0)
                 useOnLoc("trowel", "digdugupsoil2", near = TALISMAN_SOIL, radius = 1, expectDialogue = true)
                 expectCarrying("digtalisman")
                 talk("archaeological_expert", at = TERRY)
@@ -166,7 +171,9 @@ class DigSitePlaythroughTest {
                 give("nitroglycerin")
                 give("ammonium_nitrate")
                 expectCarrying("specimen_jar")
-                pinRandom(2)
+                // The search's Mining XP rolls for the Rock golem first (as the dig): 1, no pet; then
+                // the find, 2.
+                pinRandom(1, 2)
                 locOp("specimen_tray", "Search", near = SPECIMEN_TRAY, radius = 1)
                 expectCarrying("charcoal")
                 give("pestle_and_mortar")
