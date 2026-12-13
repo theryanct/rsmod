@@ -24,6 +24,7 @@ import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
@@ -42,8 +43,12 @@ import org.rsmod.game.type.spot.SpotanimType
  * - Light and heavy ballista (and (or)), Concentrated Shot (65%): one javelin at 125% accuracy and
  *   damage.
  * - Dragon knife (and p, p+, p++), Duality (25%): two knives, each rolled on its own, no multiplier.
- * - Dragon thrownaxe, Momentum Throw (25%): one axe at 125% accuracy; the next attack comes on the
- *   next tick.
+ * - Dragon thrownaxe, Momentum Throw (25%): one axe at 125% accuracy. It counts as a normal attack
+ *   (the weapon's delay follows). Not modelled: the Wiki's "fires on the next tick, skipping the
+ *   remaining delay" (the combat script holds every attack until the delay ends).
+ * - Magic comp bow: Powershot uses the magic longbow's speed, a tick slower than the comp bow.
+ * - Thrown specials stop combat with "That was your last one!" after the last knife or axe, as a
+ *   normal throw does.
  *
  * Bow-spec max hit (Snapshot, Powershot, Soulshot): floor(0.5 + (visible Ranged + 10) x (ammo
  * ranged strength + 64) / 640); prayers and other gear don't count. The Wiki doesn't say these
@@ -58,7 +63,8 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
         val shooter = Shooter(manager, ammunition, objTypes)
         for (obj in RangedSpecialObjs.magic_shortbows) registerRanged(obj, Snapshot(shooter))
-        for (obj in RangedSpecialObjs.magic_longbows) registerRanged(obj, Powershot(shooter, soulshot = false))
+        registerRanged(RangedSpecialObjs.magic_longbow, Powershot(shooter, soulshot = false))
+        registerRanged(RangedSpecialObjs.magic_comp_bow, Powershot(shooter, soulshot = false, slower = true))
         registerRanged(RangedSpecialObjs.seercull, Powershot(shooter, soulshot = true))
         for (obj in RangedSpecialObjs.ballistas) registerRanged(obj, ConcentratedShot(shooter))
         for (obj in RangedSpecialObjs.dragon_knives) registerRanged(obj, Duality(shooter))
@@ -138,6 +144,11 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
 
         private fun ProtectedAccess.run(target: PathingEntity, attack: CombatAttack.Ranged): Boolean {
             if (!special(target, attack)) return false
+            if (player.righthand == null) {
+                // The last thrown knife or axe is gone: stop, as a normal throw does.
+                mes("That was your last one!")
+                return true
+            }
             shooter.manager.continueCombat(this, target)
             return true
         }
@@ -169,7 +180,11 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
             }
     }
 
-    private class Powershot(shooter: Shooter, private val soulshot: Boolean) : Standard(shooter) {
+    private class Powershot(
+        shooter: Shooter,
+        private val soulshot: Boolean,
+        private val slower: Boolean = false,
+    ) : Standard(shooter) {
         override fun ProtectedAccess.special(target: PathingEntity, attack: CombatAttack.Ranged): Boolean =
             with(shooter) {
                 val ammo = ammo(attack, thrown = false) ?: return false
@@ -179,6 +194,11 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                 val damage = bowSpecDamage(ammo, landed = true)
                 fire(target, attack, ammo, damage)
                 if (soulshot && damage > 0) drainMagic(target, damage)
+                if (slower) {
+                    // The combat script set this attack's delay; the magic longbow's is a tick longer.
+                    val delay = player.actionDelay - player.currentMapClock
+                    manager.setNextAttackDelay(this@special, delay + 1)
+                }
                 true
             }
 
@@ -221,12 +241,14 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
         override fun ProtectedAccess.special(target: PathingEntity, attack: CombatAttack.Ranged): Boolean =
             with(shooter) {
                 val ammo = ammo(attack, thrown = true) ?: return false
-                anim(RangedSpecialSeqs.duality)
+                val poisoned = !player.righthand.isType(RangedSpecialObjs.dragon_knife)
+                anim(if (poisoned) RangedSpecialSeqs.duality_poison else RangedSpecialSeqs.duality)
                 spotanim(RangedSpecialSpots.duality_launch, height = 96, slot = constants.spotanim_slot_combat)
+                val travel = if (poisoned) RangedSpecialSpots.duality_travel_p else RangedSpecialSpots.duality_travel
                 val projs = listOf(projanims.doublearrow_one, projanims.doublearrow_two)
                 for (projanim in projs.take(ammo.count.coerceIn(1, 2))) {
                     val damage = manager.rollRangedDamage(this@special, target, attack)
-                    fire(target, attack, ammo, damage, travel = RangedSpecialSpots.duality_travel, projanim = projanim)
+                    fire(target, attack, ammo, damage, travel = travel, projanim = projanim)
                 }
                 true
             }
@@ -240,8 +262,6 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                 spotanim(RangedSpecialSpots.momentum_launch, height = 96, slot = constants.spotanim_slot_combat)
                 val damage = manager.rollRangedDamage(this@special, target, attack, accuracyMultiplier = 1.25)
                 fire(target, attack, ammo, damage, travel = RangedSpecialSpots.momentum_travel)
-                // Wiki: guarantees the player attacks on the next game tick.
-                manager.setNextAttackDelay(this@special, 1)
                 true
             }
     }
@@ -272,7 +292,6 @@ internal object RangedSpecialObjs : ObjReferences() {
     val dragon_thrownaxe = find("dragon_thrownaxe")
 
     val magic_shortbows: List<ObjType> = listOf(magic_shortbow, magic_shortbow_i)
-    val magic_longbows: List<ObjType> = listOf(magic_longbow, magic_comp_bow)
     val ballistas: List<ObjType> = listOf(light_ballista, heavy_ballista, heavy_ballista_or)
     val dragon_knives: List<ObjType> = listOf(dragon_knife, dragon_knife_p, dragon_knife_p1, dragon_knife_p2)
 }
@@ -280,6 +299,7 @@ internal object RangedSpecialObjs : ObjReferences() {
 internal object RangedSpecialSeqs : SeqReferences() {
     val snapshot = find("snapshot")
     val duality = find("human_dragon_tknives_spec")
+    val duality_poison = find("human_dragon_tknives_spec_poison")
     val momentum_throw = find("human_dragon_taxe_spec")
 }
 
@@ -287,6 +307,7 @@ internal object RangedSpecialSpots : SpotanimReferences() {
     val snapshot = find("sp_attack_snapshot_spotanim")
     val duality_launch = find("dragon_tknife_launch")
     val duality_travel = find("dragon_tknife_travel_spec")
+    val duality_travel_p = find("dragon_tknife_travel_spec_p")
     val momentum_launch = find("dragon_taxe_launch_spec")
     val momentum_travel = find("dragon_taxe_travel_spec")
 }
