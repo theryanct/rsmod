@@ -57,7 +57,7 @@ class TrollStrongholdPlaythroughTest {
 
     /**
      * Requirements: Denulth has nothing to say about Godric before Death Plateau, and the climbing
-     * rocks turn you back below 15 Agility (boots worn).
+     * rocks turn you back below 15 Agility (boots bought from Tenzing and worn).
      *
      * TODO: the allowed side of the rocks (15 Agility) rolls a 1 in 10 slip the runner can't
      * drive, and Twig's pickpocket at 30 Thieving rolls 60%; only the blocked sides are asserted.
@@ -70,7 +70,18 @@ class TrollStrongholdPlaythroughTest {
                 expectState(0)
                 completeOtherQuest(DEATH_PLATEAU)
                 start()
-                give("death_climbingboots")
+                // Tenzing sells the climbing boots for 12 coins (TrollStronghold.BOOTS_PRICE). His
+                // menu loops ("Was there anything else?"), so the chat is closed two pages after
+                // the purchase.
+                give("coins", 12)
+                talk(
+                    "death_sherpa",
+                    at = TENZING,
+                    options = listOf("Can I buy some Climbing boots?", "OK, sounds good."),
+                    closeAt = CloseAt.AfterPages(2),
+                )
+                expectCarrying("death_climbingboots")
+                expectNotCarrying("coins")
                 wear("death_climbingboots")
                 setLevel("agility", 14)
                 locOp(ROCKS, "Climb", near = ROCK, radius = 1, from = ROCK_WEST)
@@ -134,6 +145,8 @@ class TrollStrongholdPlaythroughTest {
     private companion object {
         /** World spawns (`death_ig_commander`, `death_smithy`, quests `npcs.toml`). */
         val DENULTH = coords("0_45_55_16_8")
+        /** Tenzing's world spawn (npcs_members_infobox.toml, `death_sherpa`): (2821,3556). */
+        val TENZING = coords("0_44_55_5_36")
         val DUNSTAN = coords("0_45_55_39_54")
         val DAD = coords("0_45_56_31_28")
         val TWIG = coords("0_44_157_16_31")

@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.digsite.DigSite
 import org.rsmod.content.quests.digsite.DigSiteActivities
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
+import org.rsmod.map.CoordGrid
 
 /**
  * The Dig Site, one step per OSRS Wiki Quick guide step, through the three exams (stage 7, the
@@ -16,9 +17,13 @@ import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
  * Then "Helping the expert" to completion: the invitation, a workman, mixing the compound, the west
  * winch, blowing the bricks, the stone tablet back to Terry.
  *
- * Not driven: the finds themselves (the teddy's bush, panning for the cup and the opal, stealing
- * the skull, the level 3 dig's talisman: given here) and the chemicals' sources (the barrel, Doug's
- * chest key and the chest: given here).
+ * Driven finds: the special cup (a tray, tea for the panning guide, panning and the tray's search),
+ * the talisman (the south cupboard's specimen jar, then a level 3 dig), the ground charcoal (pestle
+ * and mortar) and the arcenia root (picked in the bricked chamber). Each find roll is pinned.
+ *
+ * Not driven: the other finds (the teddy's bush, the opal, stealing the skull: given here), the
+ * cup of tea, charcoal, pestle and mortar and specimen brush (brought: bought or pickpocketed), and
+ * the chemicals' sources (the barrel, Doug's chest key and the chest: given here).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DigSitePlaythroughTest {
@@ -60,7 +65,17 @@ class DigSitePlaythroughTest {
                 talk("student2")
                 expectNotCarrying("rock_sample3")
                 talk("student3", at = STUDENT_CUP)
-                give("rock_sample2")
+                // The special cup: a tray from the dig site, tea for the panning guide, then pan
+                // and search the tray. The cup is the 17-19 share of the panning table (40 shares).
+                pickUp("tray_empty", near = PANNING_TRAY, radius = 2)
+                give("cup_of_tea") // Bought at the Varrock tea stall (not under test).
+                talk("panning_guide", at = PANNING_GUIDE)
+                expectNotCarrying("cup_of_tea")
+                locOp("panning_point", "Pan", near = PANNING_POINT, radius = 2)
+                expectCarrying("tray_mud")
+                pinRandom(17)
+                heldOp("tray_mud", "Search", expectDialogue = true)
+                expectCarrying("rock_sample2")
                 talk("student3")
                 expectNotCarrying("rock_sample2")
                 talk("student1", at = STUDENT_SKULL)
@@ -128,28 +143,42 @@ class DigSitePlaythroughTest {
                 expectCarrying("level3certificate")
                 expectCarrying("level1certificate")
                 expectCarrying("level2certificate")
-                // Helping the expert. The level 3 dig's ancient talisman is given (like the finds).
-                give("digtalisman")
+                // Helping the expert: a specimen jar from the Exam Centre's south cupboard, then the
+                // level 3 dig (trowel, brush and jar) turns up the talisman, the table's first share
+                // (20 shares). The brush is pickpocketed from a workman (thieving: not under test).
+                locOp("qip_digsite_cupboardshut", "Open", near = SOUTH_CUPBOARD, radius = 1)
+                locOp("qip_digsite_cupboardopen", "Search", near = SOUTH_CUPBOARD, radius = 1, expectDialogue = true)
+                expectCarrying("specimen_jar")
+                give("specimen_brush")
+                pinRandom(0)
+                useOnLoc("trowel", "digdugupsoil2", near = TALISMAN_SOIL, radius = 1, expectDialogue = true)
+                expectCarrying("digtalisman")
                 talk("archaeological_expert", at = TERRY)
                 expectCarrying("digexpertscroll")
                 // A workman takes the invitation: the shafts are open.
                 useOnNpc("digexpertscroll", "digworkman1", at = WORKMAN)
                 expectNotCarrying("digexpertscroll")
-                // The compound: the barrel's and chest's chemicals are given, then mixed by hand.
+                // The compound: the barrel's and chest's chemicals are given; the charcoal is ground
+                // with a pestle and mortar (both brought), then mixed by hand.
                 give("nitroglycerin")
                 give("ammonium_nitrate")
-                give("ground_charcoal")
-                give("arcenia_root")
+                give("charcoal")
+                give("pestle_and_mortar")
+                useOnHeld("pestle_and_mortar", "charcoal")
+                expectCarrying("ground_charcoal")
                 useOnHeld("nitroglycerin", "ammonium_nitrate")
                 useOnHeld("precharcoalmixture", "ground_charcoal")
-                useOnHeld("postcharcoalmixture", "arcenia_root")
-                expectCarrying("digcompound")
-                // Down the west winch to the bricks; pour the compound on them and light it.
+                // Down the west winch to the bricked chamber.
                 give("rope")
                 give("tinderbox")
                 useOnLoc("rope", "digwinch1", near = WEST_WINCH)
                 locOp("digwinch1", "Operate", near = WEST_WINCH)
                 expectNear(WEST_CHAMBER_BRICKED, radius = 4)
+                // The arcenia root growing in the chamber completes the compound.
+                pickUp("arcenia_root", near = ARCENIA_ROOT, radius = 2)
+                useOnHeld("postcharcoalmixture", "arcenia_root")
+                expectCarrying("digcompound")
+                // Pour the compound on the bricks and light it.
                 useOnLoc("digcompound", "digblastbrick", near = BRICKS, expectDialogue = true)
                 useOnLoc("tinderbox", "digblastbrick", near = BRICKS, expectDialogue = true)
                 expectState(DigSite.BLOWN)
@@ -191,5 +220,17 @@ class DigSitePlaythroughTest {
         val WEST_CHAMBER_BRICKED = coords("0_52_153_41_35")
         val BRICKS = coords("0_52_153_50_32")
         val WEST_CHAMBER_OPEN = coords("0_52_152_41_35")
+        /** The empty panning tray's world spawn (worldspawns objs.toml; Quest Helper takeTray 3369,3378). */
+        val PANNING_TRAY = coords("0_52_52_41_50")
+        /** The panning guide's world spawn (npcs_members_infobox.toml). */
+        val PANNING_GUIDE = coords("0_52_52_48_51")
+        /** Quest Helper panWater: the panning point in the river. */
+        val PANNING_POINT = CoordGrid(3384, 3381, 0)
+        /** Quest Helper getJar: the Exam Centre's south wall cupboard (DigLocs: the specimen jar one). */
+        val SOUTH_CUPBOARD = CoordGrid(3355, 3332, 0)
+        /** Quest Helper digForTalisman: the north-east level 3 soil (DigSiteActivities.digLevel 3370-3378, 3437-3443). */
+        val TALISMAN_SOIL = CoordGrid(3374, 3438, 0)
+        /** An arcenia root in the bricked west chamber: the quest's own spawn (objs.toml). */
+        val ARCENIA_ROOT = coords("0_52_153_36_36")
     }
 }

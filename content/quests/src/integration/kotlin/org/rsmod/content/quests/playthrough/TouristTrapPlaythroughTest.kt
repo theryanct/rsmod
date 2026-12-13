@@ -14,10 +14,9 @@ import org.rsmod.content.quests.touristtrap.TtCamp
  * The Tourist Trap, one step per OSRS Wiki Quick guide step. Npc coords are the world spawns; loc
  * searches start at the coords `TtCamp` documents (the mine carts at 3303,9417 and 3318,9430).
  *
- * The chain lockpick's roll is pinned to a success. Not driven (stats the test player lacks or
- * success rolls): the experimental anvil and the feathers (Smithing 20,
- * Fletching 10 and success rolls, so the prototype dart is given), and the camp gate / mine door /
- * mine cart rides (the runner teleports next to each target).
+ * The chain lockpick's roll is pinned to a success, and so are the experimental anvil's dart tip
+ * (Smithing 20) and the feathers on it (Fletching 10): the prototype dart is made, not given. Not
+ * driven: the camp gate / mine door / mine cart rides (the runner teleports next to each target).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class TouristTrapPlaythroughTest {
@@ -132,8 +131,28 @@ class TouristTrapPlaythroughTest {
                     options = listOf("Yes, I'm very interested.", "Yes, I'm kind of curious."),
                 )
                 expectState(14)
-                // The anvil and the feathers (see the class doc).
-                give("thprotodart")
+                // The experimental anvil in the north tent: the bar -> the prototype dart tip
+                // (Smithing 20, TouristTrap.SMITHING_LEVEL). One roll, the randomDouble success
+                // check, pinned to 0 (0.0 < the chance: success, so no waste roll follows).
+                setLevel("smithing", 20)
+                setLevel("fletching", 10)
+                pinRandom(0)
+                useOnLoc(
+                    "bronze_bar",
+                    "experimental_anvil",
+                    near = ANVIL,
+                    options = listOf("Yes. I'd like to try."),
+                    expectDialogue = true,
+                )
+                expectCarrying("thprotodarttip")
+                expectNotCarrying("bronze_bar")
+                // Ten feathers on the tip: the prototype dart (Fletching 10,
+                // TouristTrap.FLETCHING_LEVEL). One roll, pinned to 0 (success).
+                pinRandom(0)
+                useOnHeld("thprotodarttip", "feather", expectDialogue = true)
+                expectCarrying("thprotodart")
+                expectNotCarrying("thprotodarttip")
+                expectNotCarrying("feather")
                 // Interruption: close the dart hand-in right after the dart is shown. The trade is
                 // whole (pineapple, darts, state) and a re-talk is the post-trade chat.
                 talkAndClose("al_shabim", closeAfter = 2)
@@ -273,6 +292,8 @@ class TouristTrapPlaythroughTest {
         val SLAVE = coords("0_51_47_39_17")
         val CAVE_GUARD = coords("0_51_147_15_6")
         val SHABIM = coords("0_49_47_35_21")
+        /** Quest Helper useAnvil (qh_steps.tsv): the experimental anvil at (3171,3048). */
+        val ANVIL = coords("0_49_47_35_40")
         val SIAD = coords("1_51_47_27_25")
         val ANA = coords("0_51_147_38_58")
         val DRIVER = coords("0_51_47_24_15")
