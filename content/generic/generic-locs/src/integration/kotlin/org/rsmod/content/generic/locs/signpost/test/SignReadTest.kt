@@ -1,6 +1,7 @@
 package org.rsmod.content.generic.locs.signpost.test
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.signpost.SignReadScript
@@ -20,8 +21,13 @@ class SignReadTest {
     fun GameTestState.`dig site sign sends its line`() =
         runGameTest(SignReadScript::class) {
             val sign = place(CoordGrid(0, 50, 50, 10, 10), "digsign1")
+            val bus = eventBus
+            println("DIAG claimed op1=" + bus.isClaimed(LocEvents.Op1::class.java, sign.id) + " ap1=" + bus.isClaimed(LocEvents.Ap1::class.java, sign.id) + " id=" + sign.id + " player=" + player.coords + " loc=" + sign.coords)
             player.opLoc1(sign)
-            advance(ticks = 3)
+            for (t in 1..5) {
+                advance(ticks = 1)
+                println("DIAG t=" + t + " player=" + player.coords + " modals=" + player.ui.modals.isNotEmpty())
+            }
             assertMessageSent("Level 1 digs only.")
         }
 
