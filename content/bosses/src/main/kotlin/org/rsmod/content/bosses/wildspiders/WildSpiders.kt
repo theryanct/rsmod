@@ -17,6 +17,7 @@ import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.random.shuffledBySeed
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
@@ -201,7 +202,7 @@ constructor(
         val room = MAX_SPIDERLINGS - state.spiderlings.size
         if (room <= 0) return
         val type = npcTypes[SpiderNpcs.byName.getValue(spider.spiderling)]
-        for (spot in spotsAround(npc).shuffled(java.util.Random(random.of(Int.MAX_VALUE).toLong())).take(minOf(SPIDERLINGS_PER_SUMMON, room))) {
+        for (spot in spotsAround(npc).shuffledBySeed(random.of(Int.MAX_VALUE).toLong()).take(minOf(SPIDERLINGS_PER_SUMMON, room))) {
             val spiderling = Npc(type, spot)
             npcRepo.add(spiderling, SPIDERLING_TICKS)
             spiderling.opPlayer2(target, aiInteractions)

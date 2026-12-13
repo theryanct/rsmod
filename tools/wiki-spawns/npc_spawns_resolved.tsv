@@ -25,35 +25,35 @@ Giant skeleton (Tarn's Lair)	Tarn's Lair	resolved: same model/size	levels=80 pla
 Giant wasp	Deepfin Point	resolved: cache combat level	levels=28 placed=11 ids=giant_wasp,giant_wasp_red
 Gryphon	Gryphon Caves	resolved: cache combat level	levels=95 placed=18 ids=slayer_gryphon_1,slayer_gryphon_2
 Gryphon	[[Gryphon Caves#Task-only	excluded	event/task-only location
-Guard (Deadman Mode)	Void Knights Outpost	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Varrock	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Rellekka	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Neitiznot	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Grand Exchange	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	East Ardougne	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Port Phasmatys	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Varrock Palace	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Tree Gnome Stronghold	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Tree Gnome Stronghold,	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Falador	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Sophanem	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Grand Tree	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Seers' Village	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Ardougne Zoo	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Lumbridge	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Lumbridge,	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Lumbridge Wall,	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Lumbridge Castle,	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Lumbridge Castle,	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Yanille	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Catherby	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Jatizso	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Tower of Voices (Prifddinas),	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Tower of Voices (Prifddinas),	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Warriors' Guild,	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Warriors' Guild,	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Warriors' Guild,	ambiguous	levels=1337 (infobox) no candidate ids
-Guard (Deadman Mode)	Warriors' Guild, underground	ambiguous	levels=1337 (infobox) no candidate ids
+Guard (Deadman Mode)	Void Knights Outpost	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Varrock	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Rellekka	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Neitiznot	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Grand Exchange	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	East Ardougne	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Port Phasmatys	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Varrock Palace	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Tree Gnome Stronghold	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Tree Gnome Stronghold,	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Falador	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Sophanem	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Grand Tree	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Seers' Village	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Ardougne Zoo	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Lumbridge	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Lumbridge,	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Lumbridge Wall,	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Lumbridge Castle,	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Lumbridge Castle,	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Yanille	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Catherby	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Jatizso	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Tower of Voices (Prifddinas),	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Tower of Voices (Prifddinas),	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Warriors' Guild,	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Warriors' Guild,	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Warriors' Guild,	excluded	game-mode variant / wiki guide page
+Guard (Deadman Mode)	Warriors' Guild, underground	excluded	game-mode variant / wiki guide page
 Guard (Desert Mining Camp)	Desert Mining Camp	ambiguous	levels=45 (infobox) no candidate ids
 Guard (Desert Mining Camp)	Desert Mining Camp HQ (Upstairs)	ambiguous	levels=45 (infobox) no candidate ids
 Guard (dwarf)	Dwarven Mine Entrance (Ice Mountain)	ambiguous	levels=10 (infobox) no candidate ids
@@ -65,9 +65,9 @@ Hunter training	Farming Guild	ambiguous	levels=N/A (cache name) no candidate ids
 Hunter training	Mons Gratia	ambiguous	levels=N/A (cache name) no candidate ids
 Iguana	Shimmering Atoll	resolved: same model/size	levels=N/A placed=4 ids=iguana,iguana_orange
 Impaler deer	Sotfa Forest - south-west of the Ruined Village	resolved: same model/size	levels=106 placed=5 ids=vampyrium_impaler_deer
-Ironman Guide/Hunter	Rellekka Hunter area	ambiguous	levels=N/A (cache name) no candidate ids
-Ironman Guide/Hunter	Farming Guild	ambiguous	levels=N/A (cache name) no candidate ids
-Ironman Guide/Hunter	Mons Gratia	ambiguous	levels=N/A (cache name) no candidate ids
+Ironman Guide/Hunter	Rellekka Hunter area	excluded	game-mode variant / wiki guide page
+Ironman Guide/Hunter	Farming Guild	excluded	game-mode variant / wiki guide page
+Ironman Guide/Hunter	Mons Gratia	excluded	game-mode variant / wiki guide page
 Kharazi monodon	The Kharazi Strait	ambiguous	levels=64 (infobox) no candidate ids
 Lava Strykewyrm	Charred Dungeon	resolved: cache combat level	levels=116 placed=12 ids=slayer_lava_strykewyrm
 Lava Strykewyrm	Wyrmscraig Cavern	resolved: cache combat level	levels=116 placed=3 ids=slayer_lava_strykewyrm
@@ -88,10 +88,10 @@ Red crab (Hunter)	The Pandemonium	resolved: same model/size	levels=N/A placed=9 
 Sanguidae	Sangvesti	resolved: cache combat level	levels=106 placed=3 ids=castle_drakan_sanguidae,castle_drakan_sanguidae_full
 Sanguidae	Sotfa Forest - south-west of the Ruined Village	resolved: cache combat level	levels=106 placed=12 ids=castle_drakan_sanguidae,castle_drakan_sanguidae_full
 Shade	Ancient asylum	resolved: cache combat level	levels=102 placed=10 ids=rag3_shade
-Shark (Sailing alpha)	Mudskipper Sound	ambiguous	levels=57 (infobox) no candidate ids
-Shark (Sailing alpha)	Ship Yard	ambiguous	levels=57 (infobox) no candidate ids
-Shark (Sailing alpha)	Khazard's Channel	ambiguous	levels=57 (infobox) no candidate ids
-Shark (Sailing alpha)	Anglerfish's Light	ambiguous	levels=57 (infobox) no candidate ids
+Shark (Sailing alpha)	Mudskipper Sound	excluded	game-mode variant / wiki guide page
+Shark (Sailing alpha)	Ship Yard	excluded	game-mode variant / wiki guide page
+Shark (Sailing alpha)	Khazard's Channel	excluded	game-mode variant / wiki guide page
+Shark (Sailing alpha)	Anglerfish's Light	excluded	game-mode variant / wiki guide page
 Skeleton (Melzar's Maze)	Melzar's Maze ()	ambiguous	levels=22 (infobox) no candidate ids
 Skeleton (Shayzien Crypts)	Shayzien Crypts - upper level	ambiguous	levels=132 (infobox) no candidate ids
 Skeleton (Shayzien Crypts)	Shayzien Crypts - middle level	ambiguous	levels=132 (infobox) no candidate ids
@@ -99,90 +99,90 @@ Skeleton (Shayzien Crypts)	Shayzien Crypts - lower level	ambiguous	levels=132 (i
 Skeleton (Tarn's Lair, scenery)	Tarn's Lair (plane 0)	resolved: cache combat level	levels=72, 87 placed=4 ids=lotr_skeleton_possesed_1,lotr_skeleton_possesed_2
 Skeleton (Tarn's Lair, scenery)	Tarn's Lair (plane 1)	resolved: cache combat level	levels=87 placed=2 ids=lotr_skeleton_possesed_2
 Skeleton (Tarn's Lair, scenery)	Tarn's Lair (plane 2)	resolved: cache combat level	levels=72 placed=1 ids=lotr_skeleton_possesed_1
-Slayer task/Dark beast	Iorwerth Dungeon	ambiguous	levels=182 (cache name) no candidate ids
-Splashing/Guide	House west of the Grand Exchange	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	South of Slepe	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Lovakengj	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Ruins (east)	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Ferox Enclave	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Port Piscarilius	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	House west of McGrubor's Wood	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Port Sarim jail	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Draynor Village	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	South-east of Mount Quidamortem	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Farm south of Falador	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	South-east of the Farming Guild	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Arceuus	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	North of the Chaos Temple (Wilderness)	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Gertrude's House	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Fire Altar	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Port Phasmatys	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	South of Kourend Castle	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Mos Le'Harmless	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Lunar Isle Ship	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Rimmington	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Burgh De Rott	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Brimhaven	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	West Ruins	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Sinclair Mansion	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Lunar Isle	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	South of the Farming Guild	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Draynor Manor	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	North-west of Hosidius Town Square	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Melzar's Maze	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	South of Gu'Tanoth	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Fishing Guild	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Gnome maze	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Varrock	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	West Ardougne	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Port Phasmatys Ship	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Port Piscarilius (1st Floor Buildings)	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Lunar Isle Dock	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Melzar's Maze (1st Floor)	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Mos Le'Harmless Ship	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Port Piscarilius (2nd Floor Buildings)	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Melzar's Maze (2nd Floor)	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Ardougne Sewers	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Goblin Cave	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	[[Clock Tower (building)	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Rat Pits	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Melzar's Maze Basement	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Dwarven Mines	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Crandor and Karamja Dungeon	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Draynor Sewers	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Varrock Sewers	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Draynor Manor Basement	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Edgeville Dungeon	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Sisterhood Sanctuary	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Stronghold of Security: Catacomb of Famine	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Stronghold of Security: Vault of War	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Grand Tree Mine	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Taverley Dungeon	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	The Warrens	ambiguous	levels=1 (cache name) no candidate ids
+Slayer task/Dark beast	Iorwerth Dungeon	excluded	game-mode variant / wiki guide page
+Splashing/Guide	House west of the Grand Exchange	excluded	game-mode variant / wiki guide page
+Splashing/Guide	South of Slepe	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Lovakengj	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Ruins (east)	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Ferox Enclave	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Port Piscarilius	excluded	game-mode variant / wiki guide page
+Splashing/Guide	House west of McGrubor's Wood	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Port Sarim jail	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Draynor Village	excluded	game-mode variant / wiki guide page
+Splashing/Guide	South-east of Mount Quidamortem	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Farm south of Falador	excluded	game-mode variant / wiki guide page
+Splashing/Guide	South-east of the Farming Guild	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Arceuus	excluded	game-mode variant / wiki guide page
+Splashing/Guide	North of the Chaos Temple (Wilderness)	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Gertrude's House	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Fire Altar	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Port Phasmatys	excluded	game-mode variant / wiki guide page
+Splashing/Guide	South of Kourend Castle	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Mos Le'Harmless	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Lunar Isle Ship	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Rimmington	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Burgh De Rott	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Brimhaven	excluded	game-mode variant / wiki guide page
+Splashing/Guide	West Ruins	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Sinclair Mansion	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Lunar Isle	excluded	game-mode variant / wiki guide page
+Splashing/Guide	South of the Farming Guild	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Draynor Manor	excluded	game-mode variant / wiki guide page
+Splashing/Guide	North-west of Hosidius Town Square	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Melzar's Maze	excluded	game-mode variant / wiki guide page
+Splashing/Guide	South of Gu'Tanoth	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Fishing Guild	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Gnome maze	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Varrock	excluded	game-mode variant / wiki guide page
+Splashing/Guide	West Ardougne	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Port Phasmatys Ship	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Port Piscarilius (1st Floor Buildings)	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Lunar Isle Dock	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Melzar's Maze (1st Floor)	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Mos Le'Harmless Ship	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Port Piscarilius (2nd Floor Buildings)	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Melzar's Maze (2nd Floor)	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Ardougne Sewers	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Goblin Cave	excluded	game-mode variant / wiki guide page
+Splashing/Guide	[[Clock Tower (building)	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Rat Pits	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Melzar's Maze Basement	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Dwarven Mines	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Crandor and Karamja Dungeon	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Draynor Sewers	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Varrock Sewers	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Draynor Manor Basement	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Edgeville Dungeon	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Sisterhood Sanctuary	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Stronghold of Security: Catacomb of Famine	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Stronghold of Security: Vault of War	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Grand Tree Mine	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Taverley Dungeon	excluded	game-mode variant / wiki guide page
+Splashing/Guide	The Warrens	excluded	game-mode variant / wiki guide page
 Splashing/Guide	Waterfall Dungeon (Flooded during quest)	excluded	event/task-only location
-Splashing/Guide	Isle of Souls	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Corsair Cove	ambiguous	levels=2, 3 (cache name) no candidate ids
-Splashing/Guide	Port Sarim	ambiguous	levels=2, 3 (cache name) no candidate ids
-Splashing/Guide	Port Piscarilius	ambiguous	levels=2, 3 (cache name) no candidate ids
-Splashing/Guide	Icyene Graveyard	ambiguous	levels=3 (cache name) no candidate ids
-Splashing/Guide	Ruins of Unkah	ambiguous	levels=3 (cache name) no candidate ids
-Splashing/Guide	Hosidius	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Lovakengj	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Arceuus, outside the Tower of Magic	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Port Piscarilius	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Varrock	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Al Kharid	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	East of Yanille	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Ruins (west), in the Wilderness	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Wilderness spider nest holding a Sapphire spawn	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Gnome Maze	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Melzar's Maze, Basement Floor	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Varrock Sewers	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Draynor Manor, Basement	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Sisterhood Sanctuary	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Stronghold of Security, Pit of Pestilence (level 3)	ambiguous	levels=51, 24 (cache name) no candidate ids
-Splashing/Guide	Taverley Dungeon	ambiguous	levels=1 (cache name) no candidate ids
-Splashing/Guide	Isle of Souls - Crumbling Tower basement	ambiguous	levels=1 (cache name) no candidate ids
+Splashing/Guide	Isle of Souls	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Corsair Cove	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Port Sarim	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Port Piscarilius	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Icyene Graveyard	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Ruins of Unkah	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Hosidius	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Lovakengj	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Arceuus, outside the Tower of Magic	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Port Piscarilius	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Varrock	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Al Kharid	excluded	game-mode variant / wiki guide page
+Splashing/Guide	East of Yanille	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Ruins (west), in the Wilderness	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Wilderness spider nest holding a Sapphire spawn	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Gnome Maze	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Melzar's Maze, Basement Floor	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Varrock Sewers	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Draynor Manor, Basement	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Sisterhood Sanctuary	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Stronghold of Security, Pit of Pestilence (level 3)	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Taverley Dungeon	excluded	game-mode variant / wiki guide page
+Splashing/Guide	Isle of Souls - Crumbling Tower basement	excluded	game-mode variant / wiki guide page
 Trap (Ruins of Tapoyauik)	Ruins of Tapoyauik - middle level	ambiguous	levels=N/A (cache name) no candidate ids
 Trap (Ruins of Tapoyauik)	Ruins of Tapoyauik - bottom level	ambiguous	levels=N/A (cache name) no candidate ids
 Vampyre Snail		excluded	boss/event

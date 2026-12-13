@@ -220,7 +220,7 @@ constructor(
             return
         }
         if (carries(DsObjs.coins)) invDel(inv, DsObjs.coins)
-        val order = WORDS.indices.shuffled()
+        val order = random.ambient().shuffled(WORDS.indices)
         for ((slot, varbit) in DsVarBits.incantation.withIndex()) {
             VarPlayerIntMapSetter.set(player, varbit, order[slot])
         }

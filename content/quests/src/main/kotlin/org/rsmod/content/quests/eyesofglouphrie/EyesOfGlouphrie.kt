@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.eyesofglouphrie
 
 import jakarta.inject.Inject
-import kotlin.random.Random
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
@@ -13,6 +12,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.tools.hasAnyTool
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
@@ -397,7 +397,7 @@ constructor(
             setState(DISCS_GIVEN)
             return
         }
-        repeat(3) { invAddOrDrop(objRepo, BRIMSTAIL_DISCS.random().obj) }
+        repeat(3) { invAddOrDrop(objRepo, random.ambient().pick(BRIMSTAIL_DISCS).obj) }
     }
 
     /**
@@ -407,7 +407,7 @@ constructor(
      * above 63 (the 2-disc sum could reach 65 and overflow eyeglo_coin_value_3, a flaky red 12-08).
      */
     private fun ProtectedAccess.rollTargets() {
-        val targets = rollTargetValues(Random.Default)
+        val targets = rollTargetValues(random.ambient())
         for ((i, value) in targets.withIndex()) {
             VarPlayerIntMapSetter.set(player, EogVarbits.coin_value[i], value)
         }
@@ -839,10 +839,10 @@ constructor(
         private const val MAX_TARGET = 63
 
         /** The four targets (1, 1, 2 and 3 random discs), each rerolled until it fits 6 bits. */
-        public fun rollTargetValues(rng: Random): IntArray {
+        public fun rollTargetValues(rng: GameRandom): IntArray {
             fun sum(n: Int): Int {
                 var total: Int
-                do total = (1..n).sumOf { OBTAINABLE.random(rng).value } while (total > MAX_TARGET)
+                do total = (1..n).sumOf { rng.pick(OBTAINABLE).value } while (total > MAX_TARGET)
                 return total
             }
             return intArrayOf(sum(1), sum(1), sum(2), sum(3))

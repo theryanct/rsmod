@@ -1,7 +1,7 @@
 package org.rsmod.content.quests.eyesofglouphrie
 
-import kotlin.random.Random
 import org.junit.jupiter.api.Test
+import org.rsmod.api.random.DefaultGameRandom
 import org.rsmod.api.testing.GameTestState
 
 /**
@@ -16,7 +16,7 @@ class EyesOfGlouphrieTargetsTest {
             val values = EyesOfGlouphrie.OBTAINABLE.map { it.value }
             check(values.sorted().takeLast(2).sum() > 63) { "no 2-disc sum over 63: test is moot" }
             for (seed in 0 until 5000) {
-                val targets = EyesOfGlouphrie.rollTargetValues(Random(seed))
+                val targets = EyesOfGlouphrie.rollTargetValues(DefaultGameRandom(seed.toLong()))
                 check(targets.size == 4) { "seed $seed: ${targets.toList()}" }
                 check(targets.all { it in 1..63 }) { "seed $seed: ${targets.toList()}" }
             }

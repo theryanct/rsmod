@@ -435,8 +435,6 @@ def main():
         fo.write("page\tversion\treason\tdetail\n")
         for row in sorted(set(log)):
             fo.write("\t".join(str(r).replace("\t", " ") for r in row) + "\n")
-        for _, n, c, t in sorted(spawns, key=lambda s: s[3]):
-            fo.write(f"{t}\t\tspawned\t{n} {c}\n")
     print("spawns", len(spawns), dict(stats))
 
 

@@ -152,4 +152,24 @@ public interface GameRandom {
 
     /** Returns a random double value within bounds `0` to `1.0`. */
     public fun randomDouble(): Double
+
+    /**
+     * The stream for ambient rolls: world flavour such as impling spawns, dialogue variants and
+     * cosmetic or puzzle shuffles, which must not move the rolls a test pins. Live play has one
+     * stream, so this is the same generator. The test scope returns its own seeded stream, reseeded
+     * for every test.
+     */
+    public fun ambient(): GameRandom = this
+
+    /** [items] in a random order (Fisher-Yates, one [of] draw per swap). */
+    public fun <T> shuffled(items: Iterable<T>): List<T> {
+        val list = items.toMutableList()
+        for (i in list.lastIndex downTo 1) {
+            val j = of(i + 1)
+            val held = list[i]
+            list[i] = list[j]
+            list[j] = held
+        }
+        return list
+    }
 }

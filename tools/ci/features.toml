@@ -26,6 +26,7 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
            "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
            "DEPLOY-CHECK-FIXTURES cases=", "STAGE-INVISIBLE-FIXTURES cases=", "STAGE-INVISIBLE-NOTES ",
+           "STD-RANDOM-FIXTURES cases=", "STD-RANDOM files=",
            "LOCAL-CHECK-FIXTURES cases=", "LOCAL-CHECK steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
@@ -71,6 +72,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/quest-check/op_coverage.py" = ["tools/quest-check/op_coverage_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
+"tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
 "tools/quest-check/quest_speclint.py" = ["tools/quest-check/quest_spec_tools_test.py"]
 # G1: the quest static checks and their shared QuestDef discovery share one fixture file.
@@ -106,6 +108,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/deploy_check_test.py" = "DEPLOY-CHECK-FIXTURES cases="
 "tools/ci/stage_invisible_test.py" = "STAGE-INVISIBLE-FIXTURES cases="
 "tools/ci/baseline_ratchet_test.py" = "BASELINE-RATCHET-FIXTURES cases="
+"tools/ci/std_random_test.py" = "STD-RANDOM-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="

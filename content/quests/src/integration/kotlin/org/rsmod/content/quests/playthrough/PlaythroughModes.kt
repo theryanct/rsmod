@@ -70,6 +70,17 @@ object PlaythroughMode {
     /** Strict mode: pinned random values the last run never rolled for (report only, L14). */
     var strictUnusedPins: Int = 0
 
+    /**
+     * Strict mode: random draws the last run made, per stream (step, ticker, ambient), summed over
+     * its playthroughs. Two runs of one sha must match exactly (the strict determinism check).
+     */
+    var strictStepDraws: Int = 0
+    var strictTickerDraws: Int = 0
+    var strictAmbientDraws: Int = 0
+
+    /** Strict mode: combined hash of the drawn values (step, ticker, ambient), over its playthroughs. */
+    var strictDrawHash: Int = 0
+
     /** Strict mode: the WARN lines of the last run (quest-spawned npcs, approximate walks...). */
     val strictWarns: ArrayList<String> = ArrayList()
 
@@ -82,7 +93,11 @@ object PlaythroughMode {
     /** Strict mode: the declared quest-only-area teleports the last run made ("from -> to: reason"). */
     val strictTeleportsUsed: ArrayList<String> = ArrayList()
 
+    /** Test-only: the strict walker's A* node cap ([StrictWalker.MAX_NODES] unless a fixture lowers it). */
+    var strictMaxNodes: Int = StrictWalker.MAX_NODES
+
     fun reset() {
+        strictMaxNodes = StrictWalker.MAX_NODES
         interrupt = false
         lenientOptions = false
         swallowFailures = false
@@ -95,6 +110,10 @@ object PlaythroughMode {
         strictFailStep = null
         strictStepsDone = 0
         strictUnusedPins = 0
+        strictStepDraws = 0
+        strictTickerDraws = 0
+        strictAmbientDraws = 0
+        strictDrawHash = 0
         strictWarns.clear()
         strictTeleportsUsed.clear()
         strictScope = "-"

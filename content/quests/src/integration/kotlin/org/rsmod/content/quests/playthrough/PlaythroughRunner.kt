@@ -414,7 +414,15 @@ class PlaythroughRunner(
         try {
             runSteps()
         } finally {
-            if (strict) StrictInterceptors.restore()
+            if (strict) {
+                StrictInterceptors.restore()
+                PlaythroughMode.strictStepDraws += scope.random.stepDraws
+                PlaythroughMode.strictTickerDraws += scope.random.tickerDraws
+                PlaythroughMode.strictAmbientDraws += scope.random.ambientDraws
+                PlaythroughMode.strictDrawHash =
+                    ((PlaythroughMode.strictDrawHash * 31 + scope.random.stepHash) * 31 + scope.random.tickerHash) * 31 +
+                        scope.random.ambientHash
+            }
         }
     }
 
@@ -699,15 +707,17 @@ class PlaythroughRunner(
             // this value's vars is visible with an op (recorded in [recordVisible]); evidence names it.
             val spawn =
                 spawnsHere
-                    .filter { (c, v) ->
+                    .filter { (k, v) ->
+                        val c = k.coords
                         val d = maxOf(abs(c.x - x), abs(c.z - z))
                         // Quest Helper's own match, by npc id (no name tokens: ogre_guard2 is not
                         // ogre_guard3, a guard is not a guardian): QH's gameval names are our syms.
                         c.level == level && d <= STAGE_VIS_RADIUS && qhNpcMatch(v.baseId, v.shownId, qhTargetIds(targets))
                     }
-                    .minByOrNull { (c, _) -> maxOf(abs(c.x - x), abs(c.z - z)) }
+                    .minByOrNull { (k, _) -> maxOf(abs(k.coords.x - x), abs(k.coords.z - z)) }
             if (spawn != null) {
-                val (c, v) = spawn
+                val c = spawn.key.coords
+                val v = spawn.value
                 val name = v.label
                 println("STAGE-SPAWN\t${quest.name}\t$value\t$x,$z,$level\t$name@${c.x},${c.z},${c.level}\tdist=${maxOf(abs(c.x - x), abs(c.z - z))}")
             } else {
@@ -754,10 +764,8 @@ class PlaythroughRunner(
     }
 
     /** World spawns (toml) near the player whose form at each value's vars a client shows: tile -> "name(id)". */
-    private val spawnsVisibleDuring = HashMap<Int, MutableMap<CoordGrid, SpawnSeen>>()
+    private val spawnsVisibleDuring = HashMap<Int, MutableMap<SpawnKey, SpawnSeen>>()
 
-    /** A world spawn seen during a value: label, its type id and the id of the form shown at these vars. */
-    private data class SpawnSeen(val label: String, val baseId: Int, val shownId: Int)
 
     /** Before each step: every npc near the player that the client shows now, for [stageVisibility]. */
     /** npc internal name (lowercase) -> id: Quest Helper's gameval names are our npc syms. */
@@ -785,7 +793,7 @@ class PlaythroughRunner(
             // Models are enough for a spawn Quest Helper names (a spell target has no click op, e.g.
             // Enakhra's fountain); [stageVisibility] then needs QH's npc id ([qhNpcMatch]).
             if (shown.models.any { it !in PLACEHOLDER_MODELS }) {
-                spawns.putIfAbsent(coords, SpawnSeen("${type.internalName ?: type.id}(${type.id})", type.id, shown.id))
+                recordWorldSpawn(spawns, coords, SpawnSeen("${type.internalName ?: type.id}(${type.id})", type.id, shown.id))
             }
         }
     }
@@ -829,7 +837,8 @@ class PlaythroughRunner(
      */
     private fun noteUnusedPins(where: String) {
         val left =
-            scope.random.pendingCount + scope.random.tickerPendingCount + if (scope.random.fillUnused) 1 else 0
+            scope.random.pendingCount + scope.random.tickerPendingCount + scope.random.ambientPendingCount +
+                if (scope.random.fillUnused) 1 else 0
         if (left == 0) return
         PlaythroughMode.strictUnusedPins += left
         log("unused pins", "$left pinned random value(s) or fill never rolled $where")
