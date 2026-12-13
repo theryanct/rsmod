@@ -1792,13 +1792,7 @@ loc	31424	op1	Cut	14651	Sulliuscep
 loc	31424	op2	Inject	14651	Sulliuscep
 loc	31425	op1	Cut	14651	Sulliuscep
 loc	31425	op2	Inject	14651	Sulliuscep
-loc	31427	op1	Build	14907	Chest pieces
-loc	31428	op1	Build	14907	Table parts
 loc	31428	op1	Use	14907	Fossil cleaning bench
-loc	31429	op1	Build on	14907	Ring of Stones
-loc	31430	op1	Build on	14907	Fire pit
-loc	31431	op1	Build on	14907	Broken Spinning Wheel
-loc	31432	op1	Build on	14907	Half-built Loom
 loc	31433	op1	Harvest	15008	Drift net anchors
 loc	31433	op1	Set up	15008	Drift net anchors
 loc	31433	op1	Take down	15008	Drift net anchors
