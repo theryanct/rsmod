@@ -65,6 +65,7 @@
 
 # Corsair Cove: Captain Tock's ship plank (loc 31756 ds2_corsair_cove_shipplank, op1 Cross; one loc on the dock
 # at 2578,2839,0 and one on the deck at 2578,2838,1, from the map). Shortest Path does not record it; each
-# side lands on the other plank's tile, as the generated gangplank rows do. QH goOntoShip/leaveShip.
-31756	Cross	2578	2839	0	2578	2838	1		3	ds2_corsair_cove_shipplank
-31756	Cross	2578	2838	1	2578	2839	0		3	ds2_corsair_cove_shipplank
+# plank blocks walk, so each row starts on the walkable tile beside it (pier 2578,2840,0 / deck 2578,2837,1)
+# and lands on the other one, as Shortest Path's gangplank rows do. QH goOntoShip/leaveShip.
+31756	Cross	2578	2840	0	2578	2837	1		3	ds2_corsair_cove_shipplank
+31756	Cross	2578	2837	1	2578	2840	0		3	ds2_corsair_cove_shipplank
