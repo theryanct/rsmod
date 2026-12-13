@@ -1595,6 +1595,7 @@ class PlaythroughRunner(
                 execute(step)
             } catch (e: RedoUnavailable) {
                 closes += "step $stepIndex can't be done again (${e.message}); carrying on"
+                log("step $stepIndex redo", "can't be done again (${e.message})")
                 return
             } finally {
                 softCloseAfter = null
