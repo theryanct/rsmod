@@ -120,7 +120,7 @@ class RedwoodAnimaPatchTest {
                 }
                 println(
                     "DIAG npc type id=${alexandra.id} ops=${alexandra.op.toList()} mode=${npc.mode} " +
-                        "stateVarp=${stateVarp?.internalId}"
+                        "stateVarp=${stateVarp != null}"
                 )
                 for (tick in 1..20) {
                     advance()
