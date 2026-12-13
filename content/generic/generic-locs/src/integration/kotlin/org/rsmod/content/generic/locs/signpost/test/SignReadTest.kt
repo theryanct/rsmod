@@ -21,8 +21,10 @@ class SignReadTest {
         runGameTest(SignReadScript::class) {
             val sign = place(CoordGrid(0, 50, 50, 10, 10), "digsign1")
             player.opLoc1(sign)
-            advance(ticks = 3)
-            assertMessageSent("Level 1 digs only.")
+            // advance() clears captured messages every tick: check on each tick, not after 3.
+            advanceUntil({ runCatching { assertMessageSent(DIG) }.isSuccess }, timeoutTicks = 5) {
+                "the dig site sign sent no '$DIG' within 5 ticks"
+            }
         }
 
     @Test
@@ -47,3 +49,5 @@ class SignReadTest {
         return loc
     }
 }
+
+private const val DIG = "Level 1 digs only."
