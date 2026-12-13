@@ -76,18 +76,26 @@ class StandardMeleeSpecialTest {
         val state = this
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val npc = setUp(state, "dragon_warhammer", defence = 1)
-            npc.baseDefenceLvl = 75
-            npc.defenceLvl = 75
-            val hp = npc.hitpoints
-            player.opNpc2(npc)
-            advanceUntil({ energy(state) < 1000 }, timeoutTicks = 10) { "no Smash" }
-            advance(ticks = 3)
-            if (npc.hitpoints < hp) {
-                assertEquals(53, npc.defenceLvl, "75 - 30% after a damaging Smash")
-            } else {
+            // Specs until one deals damage (a landed hit can still roll 0): each refills the bar,
+            // and a Smash that dealt nothing must leave Defence alone.
+            var drained = false
+            for (attempt in 1..10) {
+                npc.baseDefenceLvl = 75
+                npc.defenceLvl = 75
+                varp(state, "sa_energy", 1000)
+                varp(state, "sa_attack", 1)
+                val hp = npc.hitpoints
+                player.opNpc2(npc)
+                advanceUntil({ energy(state) < 1000 }, timeoutTicks = 10) { "no Smash (attempt $attempt)" }
+                advance(ticks = 3)
+                if (npc.hitpoints < hp) {
+                    assertEquals(53, npc.defenceLvl, "75 - 30% after a damaging Smash")
+                    drained = true
+                    break
+                }
                 assertEquals(75, npc.defenceLvl, "no drain without damage")
             }
-            assertTrue(npc.defenceLvl == 53 || npc.hitpoints == hp)
+            assertTrue(drained, "no damaging Smash in 10 specs")
         }
     }
 
