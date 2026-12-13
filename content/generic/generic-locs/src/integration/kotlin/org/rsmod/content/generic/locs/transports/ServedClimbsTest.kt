@@ -125,36 +125,6 @@ class ServedClimbsTest {
             )
         }
 
-    /** The map-placed block: each lands on its partner loc's cache tile, on the floor the guess misses. */
-    @Test
-    fun GameTestState.`map-placed climb rows reach the partner's floor`() =
-        runGameTest(TransportFallback::class, LadderFallback::class) {
-            climb(
-                "goblin_ladder_bottom",
-                "Climb-up",
-                CoordGrid(2954, 3497, 0),
-                listOf(CoordGrid(2954, 3497, 2)),
-                LocAngle.South,
-                stand = CoordGrid(2953, 3497, 0),
-            )
-            climb(
-                "tapoyauik_temple_entrance",
-                "Climb-down",
-                CoordGrid(1693, 3230, 0),
-                listOf(CoordGrid(1693, 9630, 2)),
-                LocAngle.West,
-                stand = CoordGrid(1692, 3230, 0),
-            )
-            climb(
-                "moki_stairs",
-                "Climb-up",
-                CoordGrid(1284, 9496, 0),
-                listOf(CoordGrid(1284, 9496, 1)),
-                LocAngle.South,
-                stand = CoordGrid(1284, 9495, 0),
-            )
-        }
-
     @Test
     fun GameTestState.`every hand-kept climb landing is walkable on the real map`() = runAdvancedGameTest { advanced ->
         val real = advanced.readOnly.collision
@@ -164,12 +134,7 @@ class ServedClimbsTest {
                 .use { it.readText() }
         // The rows after the block's header comment (its first line's rest is not a row).
         val block =
-            text
-                .substringAfter(CLIMB_BLOCK, "")
-                .substringBefore(MAP_BLOCK)
-                .lines()
-                .drop(1)
-                .filter { it.isNotBlank() && !it.startsWith("#") }
+            text.substringAfter(CLIMB_BLOCK, "").lines().drop(1).filter { it.isNotBlank() && !it.startsWith("#") }
         check(block.size >= 9) { "only ${block.size} rows after '$CLIMB_BLOCK'" }
         val bad =
             block
@@ -221,8 +186,6 @@ class ServedClimbsTest {
     private companion object {
         const val HAND = "org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv"
         const val CLIMB_BLOCK = "# Climbs the generated file misses"
-        /** The map-placed block lands on its partner loc's tile (the source), not a checked-open tile. */
-        const val MAP_BLOCK = "# Climbs placed from the cache map"
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 }
