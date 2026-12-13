@@ -2419,6 +2419,24 @@ class PlaythroughRunner(
         val op = interactionOp(slot)
         traceOp = { PlaythroughTrace.locClaim(scope.eventBus, deps.locInteractions.opTrigger(player, loc, op), player, loc, op) }
         val bound = deps.locInteractions.hasOpTrigger(player, loc, op)
+        run {
+            val ops = runCatching {
+                val f = org.rsmod.api.player.interact.OpInterceptors::class.java.getDeclaredField("locOps")
+                f.isAccessible = true
+                (f.get(org.rsmod.api.player.interact.OpInterceptors) as List<*>).map { it!!.javaClass.name.substringAfterLast('.') + "@" + System.identityHashCode(it) }
+            }.getOrElse { "err $it" }
+            val near = runCatching {
+                val c = Class.forName("org.rsmod.content.generic.locs.transports.LocTransports")
+                val inst = c.getDeclaredField("INSTANCE").get(null)
+                val m = c.declaredMethods.first { it.name.startsWith("near") }
+                m.invoke(inst, shownType.id, shownType.op.getOrNull(slot - 1), loc.coords)
+            }.getOrElse { "err $it" }
+            println(
+                "DIAG-LOCOP step=$stepIndex ${step.loc} id=${type.id} cg=${type.contentGroup} shown=${shownType.internalName} " +
+                    "slot=$slot ops=${shownType.op.toList()} bound=$bound near=$near interceptors=$ops claim=" +
+                    PlaythroughTrace.locClaim(scope.eventBus, deps.locInteractions.opTrigger(player, loc, op), player, loc, op)
+            )
+        }
         val from = step.from
         if (from != null) {
             moveTo(from)
