@@ -1509,7 +1509,21 @@ constructor(
         ConstructionData.nails.sumOf { invTotal(inv, ConstructionObjs.byName.getValue(it)) }
 
     private fun ProtectedAccess.hasMaterials(furniture: Option): Boolean =
-        furniture.materials.all { (name, count) -> carried(name) >= count } && nailCount() >= furniture.nails
+        furniture.materials.all { (name, count) -> carried(name) >= count } &&
+            nailCount() >= furniture.nails &&
+            (!needsWateringCan(furniture) || hasWateringCan())
+
+    /**
+     * Wiki "Bagged plant 1": "The player must have a filled watering can in their inventory to
+     * plant it"; "Big Tree space" etc.: "A watering can with at least 1 dose is required." The
+     * garden's trees and plants (built from the cache's poh_sapling_* bagged plants). The Wiki
+     * doesn't say a dose is used, so none is.
+     */
+    private fun needsWateringCan(furniture: Option): Boolean =
+        furniture.room == "garden" && furniture.materials.any { it.first.startsWith("poh_sapling_") }
+
+    private fun ProtectedAccess.hasWateringCan(): Boolean =
+        ConstructionObjs.watering_cans.any { invTotal(inv, it) > 0 }
 
     private fun ProtectedAccess.canBuild(furniture: Option, flatpack: Boolean = false): Boolean {
         if (player.farmingLvl < farmingNeeded(furniture)) {
@@ -1527,6 +1541,10 @@ constructor(
             return false
         }
         if (flatpack) return true
+        if (needsWateringCan(furniture) && !hasWateringCan()) {
+            mes("You need a filled watering can to plant that.") // Authored (not Wiki).
+            return false
+        }
         if (
             !furniture.materials.all { (name, count) -> carried(name) >= count }
         ) {

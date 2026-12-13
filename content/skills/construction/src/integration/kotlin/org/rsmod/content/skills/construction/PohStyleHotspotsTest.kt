@@ -104,8 +104,16 @@ class PohStyleHotspotsTest {
             val treeTile = roomSw(4, 4).translate(BIG_TREE.first, BIG_TREE.second)
             val space = find(treeTile, "poh_crude_garden_2")
             val farming = player.statMap.getFineXP(stats.farming)
-            give(listOf("hammer" to 1, "poh_saw" to 1, "poh_sapling_tree_1" to 1))
             stand(treeTile.translate(2, 0))
+            // Wiki "Bagged plant 1": planting needs a filled watering can. Without one: refused.
+            give(listOf("hammer" to 1, "poh_saw" to 1, "poh_sapling_tree_1" to 1, "watering_can_0" to 1))
+            player.opLoc5(space)
+            advance(ticks = 2)
+            resumeFurniture(deps, contents, slot = 1)
+            advance(ticks = 4)
+            assertTrue(findOrNull(treeTile, "poh_big_tree1_4") == null) { "a tree planted without a filled can" }
+            assertTrue(player.inv.objs.any { it?.id == obj("poh_sapling_tree_1") }) { "the bagged tree was used up" }
+            give(listOf("hammer" to 1, "poh_saw" to 1, "poh_sapling_tree_1" to 1, "watering_can_8" to 1))
             player.opLoc5(space)
             advance(ticks = 2)
             resumeFurniture(deps, contents, slot = 1)
@@ -113,6 +121,8 @@ class PohStyleHotspotsTest {
             assertTrue(findOrNull(treeTile, "poh_big_tree1_4") != null) {
                 "no tree at $treeTile ${messages()}"
             }
+            // The Wiki doesn't say a dose is used: the can stays full.
+            assertTrue(player.inv.objs.any { it?.id == obj("watering_can_8") }) { "the watering can was emptied" }
             assertTrue(player.statMap.getFineXP(stats.farming) > farming) { "no Farming xp for the tree" }
         }
 
@@ -122,8 +132,14 @@ class PohStyleHotspotsTest {
      * decoration built on the Decoration space (poh_throne_room_3_q) leaves the floor unbuilt.
      */
     @Test
-    fun GameTestState.`a throne room crest leaves the floor space unbuilt`() =
-        inHouse(room = THRONE) { deps, roomSw, contents ->
+    fun GameTestState.`a throne room crest leaves the floor space unbuilt`() = throneCrest("lumbridge")
+
+    /** As above in a basic wood (Rimmington) house, whose floor space was grouped with the crests. */
+    @Test
+    fun GameTestState.`a basic wood throne room crest leaves the floor space unbuilt`() = throneCrest("rimmington")
+
+    private fun GameTestState.throneCrest(door: String) =
+        inHouse(room = THRONE, door = door) { deps, roomSw, contents ->
             val crestTile = roomSw(4, 5).translate(CREST.first, CREST.second)
             val crest = find(crestTile, "poh_throne_room_3_q")
             give(listOf("hammer" to 1, "poh_saw" to 1, "plank_oak" to 2))
@@ -138,23 +154,24 @@ class PohStyleHotspotsTest {
             for ((x, z) in FLOOR) {
                 val tile = roomSw(4, 5).translate(x, z)
                 assertTrue(findOrNull(tile, "poh_decor_oak_saradomin") == null) { "a crest on the floor at $tile" }
-                assertTrue(findOrNull(tile, "poh_throne_room_3_lumbridge") != null) { "floor space gone at $tile" }
+                assertTrue(findOrNull(tile, "poh_throne_room_3_$door") != null) { "floor space gone at $tile" }
             }
         }
 
     /**
-     * A Basic stone house in building mode: garden (4,4) and parlour (5,4) as a new house has them,
+     * A house of style [door] (default Basic stone) in building mode: garden (4,4) and parlour (5,4) as a new house has them,
      * [room] north of the garden (slot 2) with furniture varp [furniture].
      */
     private fun GameTestState.inHouse(
         room: Int,
         furniture: Int = 0,
+        door: String = "lumbridge",
         body: GameTestScope.(Deps, (Int, Int) -> CoordGrid, ComponentType) -> Unit,
     ) {
         val mapLocs = realMapLocs()
         val real = realCollision()
         runInjectedGameTest(Deps::class, SpellModule, Construction::class) { deps ->
-            val style = PohHouse.STYLES.single { it.door == "lumbridge" }
+            val style = PohHouse.STYLES.single { it.door == door }
             for (x in TEMPLATE_X) {
                 for (z in TEMPLATE_Z) {
                     for (plane in setOf(0, style.plane)) {
@@ -220,6 +237,9 @@ class PohStyleHotspotsTest {
     private fun GameTestScope.find(at: CoordGrid, name: String): BoundLocInfo =
         findOrNull(at, name)
             ?: error("no $name at $at: ${findLocs(at).filter { it.coords == at }.map { locTypes.types[it.id]?.internalName }.toList()}")
+
+    private fun GameTestScope.obj(name: String): Int =
+        objTypes.types.values.first { it.internalName == name }.id
 
     private fun GameTestScope.stand(at: CoordGrid) {
         player.teleport(at)

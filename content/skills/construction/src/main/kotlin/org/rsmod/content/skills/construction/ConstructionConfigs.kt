@@ -48,6 +48,11 @@ internal object ConstructionObjs : ObjReferences() {
     val saw = find("poh_saw")
     val coins = find("coins")
     val house_tab = find("poh_tablet_teleporttohouse")
+    /**
+     * Filled watering cans (1-8 doses). Gricoller's can (zeah_wateringcan) isn't counted: its
+     * charges aren't tracked here.
+     */
+    val watering_cans = (1..8).map { find("watering_can_$it") }
 
     val byName: Map<String, ObjType> =
         (ConstructionData.options.flatMap { o -> o.materials.flatMap { it.first.split('|') } + o.icon } +
@@ -271,7 +276,9 @@ internal object ChapelWindows {
 
     /**
      * By icon tier (the cache icon_hotspot options: Saradomin, Zamorak and Guthix symbols, then
-     * their icons, Bob icon, Gnome Child icon).
+     * their icons, Bob icon, Gnome Child icon). Gnome Child: Wiki "Gnome child icon
+     * (Construction)" ("aligning the player's chapel toward the gnome child", 6 January 2021), and
+     * the windows' "Gnome child" version (same release; cache poh_<style>_window_gnomechild).
      */
     private val GODS =
         listOf("saradomin", "zamorak", "guthix", "saradomin", "zamorak", "guthix", "bob", "gnomechild")
