@@ -81,8 +81,58 @@ internal object MiningLocs : LocReferences() {
     val rocks3 = find("rocks3")
     val prif_rocks1_empty = find("prif_mine_rocks1_empty")
 
+    // Abandoned Mine ore veins (cache lotr_mine_wall_<ore>_<shape>) and their depleted walls.
+    val vein_tin_l = find("lotr_mine_wall_tin_l")
+    val vein_tin_mid = find("lotr_mine_wall_tin_mid")
+    val vein_tin_r = find("lotr_mine_wall_tin_r")
+    val vein_tin_single = find("lotr_mine_wall_tin_single")
+    val vein_copper_l = find("lotr_mine_wall_copper_l")
+    val vein_copper_mid = find("lotr_mine_wall_copper_mid")
+    val vein_copper_r = find("lotr_mine_wall_copper_r")
+    val vein_copper_single = find("lotr_mine_wall_copper_single")
+    val vein_clay_l = find("lotr_mine_wall_clay_l")
+    val vein_clay_mid = find("lotr_mine_wall_clay_mid")
+    val vein_clay_r = find("lotr_mine_wall_clay_r")
+    val vein_clay_single = find("lotr_mine_wall_clay_single")
+    val vein_iron_l = find("lotr_mine_wall_iron_l")
+    val vein_iron_mid = find("lotr_mine_wall_iron_mid")
+    val vein_iron_r = find("lotr_mine_wall_iron_r")
+    val vein_iron_single = find("lotr_mine_wall_iron_single")
+    val vein_coal_l = find("lotr_mine_wall_coal_l")
+    val vein_coal_mid = find("lotr_mine_wall_coal_mid")
+    val vein_coal_r = find("lotr_mine_wall_coal_r")
+    val vein_coal_single = find("lotr_mine_wall_coal_single")
+    val vein_mithril_l = find("lotr_mine_wall_mithril_l")
+    val vein_mithril_mid = find("lotr_mine_wall_mithril_mid")
+    val vein_mithril_r = find("lotr_mine_wall_mithril_r")
+    val vein_mithril_single = find("lotr_mine_wall_mithril_single")
+    val vein_adamant_l = find("lotr_mine_wall_adamant_l")
+    val vein_adamant_mid = find("lotr_mine_wall_adamant_mid")
+    val vein_adamant_r = find("lotr_mine_wall_adamant_r")
+    val vein_adamant_single = find("lotr_mine_wall_adamant_single")
+    val vein_depleted_l = find("lotr_mine_wall_depleted_l")
+    val vein_depleted_mid = find("lotr_mine_wall_depleted_mid")
+    val vein_depleted_r = find("lotr_mine_wall_depleted_r")
+    val vein_depleted_single = find("lotr_mine_wall_depleted_single")
+
+    // Depleted barronite rocks (SpecialRocks mines the full ones).
+    val camdozaal_empty1 = find("camdozaalrock1_empty")
+    val camdozaal_empty2 = find("camdozaalrock2_empty")
+
     /** Depleted rocks (cache op1 "Mine"): mining one only says there's no ore. */
-    val empty = listOf(rocks1, rocks2, rocks3, prif_rocks1_empty)
+    val empty =
+        listOf(
+            rocks1,
+            rocks2,
+            rocks3,
+            prif_rocks1_empty,
+            vein_depleted_l,
+            vein_depleted_mid,
+            vein_depleted_r,
+            vein_depleted_single,
+            camdozaal_empty1,
+            camdozaal_empty2,
+        )
 }
 
 internal object MiningObjs : ObjReferences() {
@@ -163,7 +213,8 @@ internal object MiningRocks : LocEditor() {
         val tin = Rock(mining_objs.tin_ore, level = 1, xp = 17.5, 100, 350, respawn = 4)
         val clay = Rock(mining_objs.clay, level = 1, xp = 5.0, 128, 400, respawn = 2)
         val iron = Rock(mining_objs.iron_ore, level = 15, xp = 35.0, 96, 350, respawn = 9)
-        val coal = Rock(mining_objs.coal, level = 30, xp = 50.0, 16, 100, respawn = 49)
+        // Wiki "Coal rocks" and "Coal ore vein": respawn 30 seconds = 50 ticks.
+        val coal = Rock(mining_objs.coal, level = 30, xp = 50.0, 16, 100, respawn = 50)
 
         rock(mining_locs.copperrock1, mining_locs.rocks1, copper)
         rock(mining_locs.copperrock2, mining_locs.rocks2, copper)
@@ -206,6 +257,38 @@ internal object MiningRocks : LocEditor() {
         rock(mining_locs.prif_mithrilrock1, mining_locs.prif_rocks1_empty, mithril)
         rock(mining_locs.prif_adamantiterock1, mining_locs.prif_rocks1_empty, adamantite)
         rock(mining_locs.prif_runiterock1, mining_locs.prif_rocks1_empty, runite)
+        // Abandoned Mine ore veins: Wiki "<Ore> ore vein" pages call each "a variant of <ore>
+        // rocks" with the same Mining info (level, xp, respawn time); cache categories match the
+        // rocks. Success rates are the rocks' (no vein source). Each shape depletes to the cache's
+        // matching lotr_mine_wall_depleted_<shape>.
+        rock(mining_locs.vein_copper_l, mining_locs.vein_depleted_l, copper)
+        rock(mining_locs.vein_copper_mid, mining_locs.vein_depleted_mid, copper)
+        rock(mining_locs.vein_copper_r, mining_locs.vein_depleted_r, copper)
+        rock(mining_locs.vein_copper_single, mining_locs.vein_depleted_single, copper)
+        rock(mining_locs.vein_tin_l, mining_locs.vein_depleted_l, tin)
+        rock(mining_locs.vein_tin_mid, mining_locs.vein_depleted_mid, tin)
+        rock(mining_locs.vein_tin_r, mining_locs.vein_depleted_r, tin)
+        rock(mining_locs.vein_tin_single, mining_locs.vein_depleted_single, tin)
+        rock(mining_locs.vein_clay_l, mining_locs.vein_depleted_l, clay)
+        rock(mining_locs.vein_clay_mid, mining_locs.vein_depleted_mid, clay)
+        rock(mining_locs.vein_clay_r, mining_locs.vein_depleted_r, clay)
+        rock(mining_locs.vein_clay_single, mining_locs.vein_depleted_single, clay)
+        rock(mining_locs.vein_iron_l, mining_locs.vein_depleted_l, iron)
+        rock(mining_locs.vein_iron_mid, mining_locs.vein_depleted_mid, iron)
+        rock(mining_locs.vein_iron_r, mining_locs.vein_depleted_r, iron)
+        rock(mining_locs.vein_iron_single, mining_locs.vein_depleted_single, iron)
+        rock(mining_locs.vein_coal_l, mining_locs.vein_depleted_l, coal)
+        rock(mining_locs.vein_coal_mid, mining_locs.vein_depleted_mid, coal)
+        rock(mining_locs.vein_coal_r, mining_locs.vein_depleted_r, coal)
+        rock(mining_locs.vein_coal_single, mining_locs.vein_depleted_single, coal)
+        rock(mining_locs.vein_mithril_l, mining_locs.vein_depleted_l, mithril)
+        rock(mining_locs.vein_mithril_mid, mining_locs.vein_depleted_mid, mithril)
+        rock(mining_locs.vein_mithril_r, mining_locs.vein_depleted_r, mithril)
+        rock(mining_locs.vein_mithril_single, mining_locs.vein_depleted_single, mithril)
+        rock(mining_locs.vein_adamant_l, mining_locs.vein_depleted_l, adamantite)
+        rock(mining_locs.vein_adamant_mid, mining_locs.vein_depleted_mid, adamantite)
+        rock(mining_locs.vein_adamant_r, mining_locs.vein_depleted_r, adamantite)
+        rock(mining_locs.vein_adamant_single, mining_locs.vein_depleted_single, adamantite)
     }
 
     private class Rock(
