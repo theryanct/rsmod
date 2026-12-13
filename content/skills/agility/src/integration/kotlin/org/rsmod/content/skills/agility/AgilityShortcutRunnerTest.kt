@@ -92,6 +92,10 @@ class AgilityShortcutRunnerTest {
                 "falador_wallclimb2" to ("a->b" to FALADOR_WALL),
                 "xbows_fai_falador_castle_walls_battlement" to ("a->b" to FALADOR_WALL),
                 "xbows_fai_falador_castle_walls_crenalation" to ("a->b" to FALADOR_WALL),
+                // Yanille wall, the same two steps (Shortest Path one-way rows; two rows per loc name,
+                // one each side of the wall).
+                "yanille_wallclimb" to ("a->b" to FALADOR_WALL),
+                "xbows_yanille_castlewall_battlement" to ("a->b" to FALADOR_WALL),
                 "wyrmscraig_cliff_shortcut_bottom" to
                     ("a->b" to "the top shows the multiloc wyrmscraig_cliff_shortcut_top beside a blockage; its " +
                         "climbable variant top_vis depends on a varbit the sweep does not set"),

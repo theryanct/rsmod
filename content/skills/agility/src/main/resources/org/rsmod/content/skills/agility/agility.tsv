@@ -352,3 +352,30 @@ shortcut	heroes_guild_shortcut_to_fountain,heroes_guild_shortcut_from_fountain	6
 shortcut	cavewall_shortcut_royal_titans_east,cavewall_shortcut_royal_titans_west	60	0	agilty_shortcut_tunnel_walk	5	2969,9551,0	2992,9547,0
 shortcut	cavewall_shortcut_wyvern_north,cavewall_shortcut_wyvern_south	72	0	agilty_shortcut_tunnel_walk	5	3026,9571,0	3035,9557,0
 shortcut	cavewall_shortcut_wyvern_west,cavewall_shortcut_wyvern_east	82	0	agilty_shortcut_tunnel_walk	5	3012,9550,0	3025,9554,0
+# Kandarin and Fremennik (cluster 3). No row below has a Wiki failure (the rubble page: "cannot be failed"; the
+# others state none), so no failure columns. Anims: no source ties one to these locs; they follow the existing
+# rows (rock / wall climbs human_reachforladder, the rooftop drops agility_shortcut_wall_jumpdown, fence jumps
+# human_jump_hurdle), as do the ticks (confirm in game).
+# Yanille wall, barehanded (Wiki "Wall (Yanille)": 69 Agility without the grapple, 0 xp, quest No; the Jump Wall
+# 17048 is 4 Agility; the cache gives yanille_wallclimb param_2291 = 69). Two steps up and over, as the Falador
+# rough wall: climb 62417 from plane 0 onto the wall (plane 1), then jump 17048 down. Tiles: Shortest Path
+# agility_shortcuts.tsv (62417 2556,3072,0 -> 2556,3073,1 and 2556,3075,0 -> 2556,3074,1; 17048 2556,3073,1 ->
+# 2556,3072,0 and 2556,3074,1 -> 2556,3075,0); the cache map has the climbs at 2556,3072 / 2556,3075 on plane 0
+# and the jumps at 2556,3073 / 2556,3074 on plane 1 (a copy of the wall near 2940,4672 has no row: too far).
+# Not built: the grapple route (17047: 39 Agility, 38 Strength, 21 Ranged, crossbow + mith grapple).
+shortcut	yanille_wallclimb	69	0	human_reachforladder	3	2556,3072,0	2556,3073,1
+shortcut	yanille_wallclimb	69	0	human_reachforladder	3	2556,3075,0	2556,3074,1
+shortcut	xbows_yanille_castlewall_battlement	4	0	agility_shortcut_wall_jumpdown	2	2556,3073,1	2556,3072,0
+shortcut	xbows_yanille_castlewall_battlement	4	0	agility_shortcut_wall_jumpdown	2	2556,3074,1	2556,3075,0
+# Yanille Agility Dungeon pile of rubble (Wiki "Pile of rubble (Yanille Agility Dungeon)": 67 Agility, 5.5 xp,
+# quest No, ids 23564 Climb-down / 23563 Climb-up; the dungeon page: "This obstacle cannot be failed"). Tiles:
+# Shortest Path agility_shortcuts.tsv (23564 2615,9503-2616,9506 -> 2616,9571; 23563 2616,9571 -> 2615,9506; the
+# ticks are its duration 3); the cache map has 23564 at 2615,9504 and 23563 at 2616,9572. The two caves are 65
+# tiles apart: the move is one long exactmove (confirm in game).
+shortcut	climbingcaverocks2,climbingcaverocks1	67	5.5	human_reachforladder	3	2615,9506,0	2616,9571,0
+# Corsair Cove rocks (Wiki "Rocks (Corsair Cove)": 10 Agility, 1 xp, quest No, id 31757). Tiles: Shortest Path
+# agility_shortcuts.tsv 2546,2873 <-> 2546,2871 (the cache map has the rocks at 2546,2872).
+shortcut	ds2_corsair_cove_shortcut	10	1	human_reachforladder	3	2546,2873,0	2546,2871,0
+# Rellekka broken fence (Wiki "Broken Fence (Rellekka)": 57 Agility, 0 xp, quest No, id 544). Tiles: Shortest
+# Path agility_shortcuts.tsv 2688,3697 <-> 2691,3697 (the cache map has the 2-wide fence at 2689,3697).
+shortcut	viking_pike_defence_broken	57	0	human_jump_hurdle	3	2688,3697,0	2691,3697,0

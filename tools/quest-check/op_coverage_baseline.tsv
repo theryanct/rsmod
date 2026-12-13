@@ -466,8 +466,6 @@ loc	16885	op1	Take-from	8763	Barrel
 loc	16998	op1	Climb	13622	Rocks
 loc	16999	op1	Climb	13622	Rocks
 loc	17042	op1	Grapple	11317	Rocks
-loc	17048	op1	Jump	10032	Wall
-loc	17048	op1	Jump	11593	Wall
 loc	17235	op1	Take-bowl	9625	Table
 loc	17238	op1	Search	9625	Aspidistra plant
 loc	17269	op1	Walk-across	9625	Crystal bridge
@@ -863,8 +861,6 @@ loc	23533	op1	Hide-behind	9812	Crate
 loc	23548	op1	Walk-across	10388	Balancing ledge
 loc	23558	op1	Walk-on	9781	Balancing rope
 loc	23561	op1	Climb-down	9781	Tree branch
-loc	23563	op1	Climb-up	10389	Pile of rubble
-loc	23564	op1	Climb-down	10388	Pile of rubble
 loc	23567	op1	Swing across	10388	Monkeybars
 loc	23609	op1	Climb-down (normal)	13972	Tunnel entrance
 loc	23609	op2	Climb-down (private)	13972	Tunnel entrance
@@ -1839,7 +1835,6 @@ loc	31681	op1	Go-through	13623	Roof Entrance
 loc	31681	op2	Unlock	13623	Roof Entrance
 loc	31714	op1	Inspect	5942	Old Memorial
 loc	31724	op1	Check	10028	Burning driftwood
-loc	31757	op1	Climb	10028	Rocks
 loc	31766	op1	Enter	9773	Cave
 loc	31806	op1	Enter	7821	Cave
 loc	31825	op1	Reminisce	9772	Pool of Dreams
@@ -3040,7 +3035,6 @@ loc	54370	op1	Exit	6450	Staircase
 loc	54370	op2	Quick-exit	6450	Staircase
 loc	54371	op1	Exit	6450	Staircase
 loc	54371	op2	Quick-exit	6450	Staircase
-loc	544	op1	Jump	10809	Broken Fence
 loc	54521	op1	Use	6550	Lift Platform
 loc	54524	op1	Use	6450	Lift Platform
 loc	54545	op1	Activate	5939	Statue
@@ -3821,8 +3815,6 @@ loc	62412	op1	Jump-to	12596	Stepping stone
 loc	62414	op1	Climb-up	13358	Slope
 loc	62415	op1	Climb-down	13358	Slope
 loc	62416	op1	Cross	13358	Ditch
-loc	62417	op1	Climb	10032	Rough wall
-loc	62417	op1	Climb	11593	Rough wall
 loc	62420	op1	Swim-to	11312	Shore
 loc	62421	op1	Swim-to	11317	Shore
 loc	62533	op1	Loot	12600	Pete's crate

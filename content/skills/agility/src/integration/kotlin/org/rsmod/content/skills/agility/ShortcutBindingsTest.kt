@@ -251,7 +251,6 @@ class ShortcutBindingsTest {
                 "tlati_tree_area_shortcut" to "not in the Wiki shortcut list",
                 "troll_mountain_shortcut" to "Death Plateau quest rocks (not in the Wiki shortcut list)",
                 // Quest or area not built.
-                "ds2_corsair_cove_shortcut" to "Corsair Cove rocks (10): single loc, landing tile",
                 "ds2_ogre_corsair_dungeon_shortcut" to "Corsair Cove Dungeon pillar (15): landing tile",
                 "ds2_" to "Dragon Slayer II (not built)",
                 "ungael_" to "Ungael (Dragon Slayer II, not built)",
@@ -298,7 +297,6 @@ class ShortcutBindingsTest {
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
                 "elves_overpass_sc_rocks_falloff" to "scenery beside the Arandar rocks (top/bottom are bound)",
-                "yanille_wallclimb" to "Wiki agility shortcut, not built yet",
                 "tlati_north_river_log_balance" to "Wiki agility shortcut, not built yet",
                 "av_balance_" to "Wiki agility shortcut, not built yet",
                 "av_scramble_" to "Wiki agility shortcut, not built yet",
@@ -315,7 +313,6 @@ class ShortcutBindingsTest {
                 "karam_dungeon_" to "Wiki agility shortcut, not built yet",
                 "eaglepeak_vines_patch" to "Wiki agility shortcut, not built yet",
                 "wildclimbingrock" to "Wiki agility shortcut, not built yet",
-                "climbingcaverocks" to "Wiki agility shortcut, not built yet",
                 "caverockpile" to "Wiki agility shortcut, not built yet",
                 "obstical_" to "Wiki agility shortcut, not built yet",
                 "swamp_bridge1" to "Wiki agility shortcut, not built yet",
@@ -364,7 +361,6 @@ class ShortcutBindingsTest {
                 "fossil_zipwire_start" to "Boss / raid / dungeon entrance mechanic",
                 "fossil_jumpshroom" to "Boss / raid / dungeon entrance mechanic",
                 "archeuus_library_railing_" to "Boss / raid / dungeon entrance mechanic",
-                "viking_pike_defence_broken" to "Boss / raid / dungeon entrance mechanic",
                 "bridgecollapsed" to "Boss / raid / dungeon entrance mechanic",
                 // Quest content not built (quest obstacle)
                 "mm2_" to "Quest content not built",
