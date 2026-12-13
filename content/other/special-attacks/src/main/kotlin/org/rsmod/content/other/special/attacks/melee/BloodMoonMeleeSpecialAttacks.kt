@@ -25,17 +25,23 @@ import org.rsmod.game.type.obj.Wearpos
  *
  * - Crimson kisten, Brutal Swing (50%): four accuracy rolls against Crush in one hit. With n of them
  *   landing (n >= 1), the hit deals (50 + 20n)% to (90 + 20n)% of the max hit: 70-110% for one up to
- *   130-170% for four. All four missing is a miss. A target the player always hits counts as four,
- *   as the engine's accuracy roll does. Percent of the max hit rounds down (unsourced).
+ *   130-170% for four. All four missing is a miss. The Wiki treats an always-hit target as four;
+ *   the engine has no always-hit flag, so all four land only when the hit chance rounds to certain.
+ *   Unsourced: percent of the max hit rounds down; the attack roll uses the selected stance's type
+ *   (the Wiki fixes only the Crush defence side).
  * - Dual macuahuitl, Blood Infusion (25%): needs the blood moon helm, chestplate and tassets worn.
  *   The wielder loses 25% of their current Hitpoints (rounded down), hit or miss. The max hit is
  *   raised 25% and then split: the first hitsplat takes half (rounded down), the second the rest,
- *   one tick later. Each rolls accuracy at 125% on its own (the item page; the SA table says none).
+ *   one tick later (the Wiki gives that spacing against monsters; used against players too,
+ *   unsourced). Each rolls accuracy at 125% on its own (the item page; the SA table says none).
+ *   Unsourced: the Hitpoints cost lands as a Typeless hit one tick later; only the three undegraded
+ *   pieces count as the set (the Wiki says broken pieces keep the Bloodrager effect, not the special).
  *
  * Not modelled: the dual macuahuitl's normal two-hit attack and the blood moon set's Bloodrager
  * effect (neither exists here), so "Bloodrager is guaranteed if either hitsplat hits" isn't either.
  * The macuahuitl's special has no player seq identified in the cache: only its spotanim plays. No
- * message for a missing armour set is sourced, so the special just doesn't fire.
+ * message for a missing armour set is sourced: without it the special stops combat with no message,
+ * no energy spent and no Hitpoints cost (the bar disarms, as the combat tab does on activation).
  */
 class BloodMoonMeleeSpecialAttacks : SpecialAttackMap {
     override fun SpecialAttackRepository.register(manager: SpecialAttackManager) {
@@ -56,7 +62,7 @@ class BloodMoonMeleeSpecialAttacks : SpecialAttackMap {
             return true
         }
 
-        /** Performs the special; false when it can't be used (nothing happens, no energy spent). */
+        /** Performs the special; false when it can't be used (combat stops, no energy spent). */
         abstract fun ProtectedAccess.strike(target: PathingEntity, attack: CombatAttack.Melee): Boolean
 
         fun ProtectedAccess.land(target: PathingEntity, attack: CombatAttack.Melee, damage: Int, delay: Int) {
@@ -83,7 +89,10 @@ class BloodMoonMeleeSpecialAttacks : SpecialAttackMap {
 
     private class BloodInfusion(manager: SpecialAttackManager) : Base(manager) {
         override fun ProtectedAccess.strike(target: PathingEntity, attack: CombatAttack.Melee): Boolean {
-            if (BloodMoonObjs.set.any { (slot, obj) -> player.worn[slot.slot]?.id != obj.id }) return false
+            if (BloodMoonObjs.set.any { (slot, obj) -> player.worn[slot.slot]?.id != obj.id }) {
+                manager.stopCombat(this)
+                return false
+            }
             spotanim(BloodMoonSpots.blood_infusion, height = 0, slot = constants.spotanim_slot_combat)
             val cost = bloodInfusionCost(player.stat(stats.hitpoints))
             if (cost > 0) player.queueHit(delay = 1, type = HitType.Typeless, damage = cost)

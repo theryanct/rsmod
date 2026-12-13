@@ -18,6 +18,7 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.api.spells.MagicSpellModule
@@ -82,9 +83,15 @@ class BloodMoonSpecialTest {
         val state = this
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val npc = setUp(state, "dual_macuahuitl")
-            player.opNpc2(npc)
-            advance(ticks = 5)
+            val hits =
+                recordHits {
+                    player.opNpc2(npc)
+                    advance(ticks = 5)
+                }
             assertEquals(1000, energy(state), "no energy spent without the set")
+            assertEquals(0, hits[npc]?.size ?: 0, "no hit on the target (no fall-through to a normal attack)")
+            assertEquals(0, hits[player]?.size ?: 0, "no Hitpoints cost")
+            assertEquals(99, player.stat(stats.hitpoints), "Hitpoints unchanged")
         }
     }
 
