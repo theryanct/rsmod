@@ -1,3 +1,5 @@
+@file:OptIn(InternalApi::class)
+
 package org.rsmod.content.other.special.attacks
 
 import com.google.inject.AbstractModule
@@ -11,11 +13,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
@@ -27,6 +31,7 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.special.attacks.melee.SweepingMeleeSpecialAttacks
+import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
@@ -40,6 +45,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
@@ -50,7 +56,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class SweepingMeleeSpecialTest {
-    class Deps @Inject constructor(val areas: AreaChecker)
+    class Deps @Inject constructor(val areas: AreaChecker, val index: AreaIndex)
 
     @Test
     fun GameTestState.`sweep hits a large target twice and a 1x1 target once`() {
@@ -74,6 +80,8 @@ class SweepingMeleeSpecialTest {
     fun GameTestState.`powerstab also hits an adjacent npc in multi-combat`() {
         val state = this
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            // The map's area index marks multiway zones at boot; the test map has none, so mark this one.
+            deps.index.registerAll(ZoneKey.from(MULTI), listOf(areas.multiway.id.toShort()).iterator())
             val npc = setUp(state, "dragon_2h_sword", MULTI, npcType(state, "man"))
             assertTrue(player.mapMultiway(deps.areas), "$MULTI is not multi-combat")
             val beside = spawnBystander(state, player.coords.translate(1, 0))
@@ -193,8 +201,8 @@ class SweepingMeleeSpecialTest {
     private companion object {
         val SINGLE = CoordGrid(6400, 6400)
 
-        /** Inside multiway.json's "Temple of Ikov Multiway" polygon (2624..2666, 9856..9919). */
-        val MULTI = CoordGrid(2645, 9890, 0)
+        /** A test-map tile whose zone the multi-combat test registers as multiway. */
+        val MULTI = CoordGrid(6464, 6464)
 
         val HALBERDS = listOf("dragon_halberd", "crystal_halberd", "crystal_halberd_2500")
 
