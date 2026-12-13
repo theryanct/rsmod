@@ -1,5 +1,6 @@
 package org.rsmod.content.other.trails
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -39,6 +40,8 @@ constructor(
     private val varBitTypes: VarBitTypeList,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
+    private val logger = InlineLogger()
+
     private class Stash(
         val loc: Int,
         val tier: ClueTier,
@@ -50,15 +53,19 @@ constructor(
     private val stashes: List<Stash> by lazy { loadStashes() }
 
     override fun ScriptContext.startup() {
+        val bound = HashMap<ClueTier, Int>()
         for (stash in stashes) {
             val type = locTypes[stash.loc] ?: continue
             if (!isLocOpBound(type, 1)) {
                 onOpLoc1(type) { build(stash) }
+                bound.merge(stash.tier, 1, Int::plus)
             }
             if (!isLocOpBound(type, 2)) {
                 onOpLoc2(type) { search(stash) }
             }
         }
+        val byTier = stashes.groupingBy { it.tier }.eachCount()
+        logger.info { "STASH units: loaded $byTier, Build bound $bound." }
     }
 
     private fun loadStashes(): List<Stash> {
