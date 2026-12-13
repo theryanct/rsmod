@@ -73,7 +73,7 @@ class DragonSlayerIIPlaythroughTest {
                 DragonSlayerII.Ds2Release.open = false
                 standAt(ALEC.translate(0, -1), teleport = true)
                 requirements()
-                talk("alec_kincade", at = ALEC, options = listOf("How can I gain access to the Guild?", "Yes."))
+                npcOp("alec_kincade", "Talk-to", at = ALEC, expectDialogue = false)
                 expectMessage("Alec Kincade has nothing for you right now.")
                 expectState(0)
             }
@@ -589,7 +589,7 @@ class DragonSlayerIIPlaythroughTest {
                 expectNotCarrying("ancient_cavern_key")
                 expectVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
                 // The anvil stays cold until all three heads are lit.
-                for ((head, dx, dz) in listOf(Triple("ds2_dragon_head_west", 2, 0), Triple("ds2_dragon_head_north", 2, -3), Triple("ds2_dragon_head_east", -2, 0))) {
+                for ((head, dx, dz) in listOf(Triple("ds2_dragon_head_west", 2, 0), Triple("ds2_dragon_head_north", -2, 0), Triple("ds2_dragon_head_east", -2, 0))) {
                     castOnNpcFrom("magic_spellbook:fire_wave", head, dx = dx, dz = dz)
                     expectMessage("The dragon head roars into life.")
                 }
