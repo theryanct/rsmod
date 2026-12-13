@@ -10,6 +10,17 @@ class ProbeGrandTreeLocsTest {
     @Test
     fun GameTestState.`probe grand tree and anita locs`() {
         val reg = realMapLocs() ?: error("no map locs")
+        val flags = realCollision() ?: error("no collision")
+        val blocking = org.rsmod.routefinder.flag.CollisionFlag.LOC or org.rsmod.routefinder.flag.CollisionFlag.BLOCK_WALK
+        for (log in listOf(CoordGrid(3440, 3357, 0), CoordGrid(3441, 3349, 0), CoordGrid(3439, 3352, 0), CoordGrid(3444, 3357, 0), CoordGrid(3445, 3354, 0))) {
+            val open = ArrayList<String>()
+            for (dx in -1..1) for (dz in -1..1) {
+                if (dx == 0 && dz == 0) continue
+                val f = flags[log.x + dx, log.z + dz, 0]
+                if ((f and blocking) == 0) open += "${log.x + dx},${log.z + dz}"
+            }
+            println("PROBE-WALK log ${log.x},${log.z} open=$open")
+        }
         val sites =
             listOf(
                 Triple("TREE", CoordGrid(2466, 3496, 0), 24),
