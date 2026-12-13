@@ -399,6 +399,16 @@ RECORD_CASES = [  # tools/ci/record_ship.py refusal(): (name, text, may record)
     ("record refuses: Reviewed sha of another commit", f"Verdict SHIP\nReviewed sha: {'a' * 40}\n", False),
     ("record refuses: delta = form", f"Verdict SHIP\ndelta = {'c' * 40}\n", False),
     ("record refuses: __sha__ of another commit", f"Verdict SHIP\n__sha__: {'a' * 40}\n", False),
+    ("record: prose naming a full sha after `headSha` (live melee2 SHIP)",
+     f"Verdict SHIP\n- CI evidence: run 1 (Batch boot) passed with headSha {SHA}, the reviewed sha.\n", True),
+    ("record: prose `Fixes the sha check in <sha>`", f"Verdict SHIP\nFixes the sha check in {'a' * 40}.\n", True),
+    ("record: `SHA-256 of file:` is a file hash", f"Verdict SHIP\nSHA-256 of file: {'c' * 64}\n", True),
+    ("record refuses: `Delta reviewed: git diff <short> <short>`",
+     "Verdict SHIP\nDelta reviewed: git diff aaaaaaaaa bbbbbbbbb\n", False),
+    ("record refuses: `Delta base:` with a short sha", "Verdict SHIP\nDelta base: aaaaaaaaa\n", False),
+    ("record refuses: bold label, sha on the next line", f"Verdict SHIP\n**Delta base**\n`{'c' * 40}`\n", False),
+    ("record refuses: table row delta", f"Verdict SHIP\n| delta | {'c' * 40} |\n", False),
+    ("record refuses: full-width delta of itself (NFKC)", f"Verdict SHIP\n\uff44\uff45\uff4c\uff54\uff41: {SHA}\nsha: {SHA}\n", False),
 ]
 
 

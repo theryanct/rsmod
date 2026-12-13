@@ -32,6 +32,7 @@ tools/ci/bundle_check_test.py can drive it with a scratch repo and fakes.
 import hashlib
 import re
 import subprocess
+import unicodedata
 
 SHA_RX = re.compile(r"^[0-9a-f]{40}$")
 INTEG_JOB = "integ / "
@@ -47,8 +48,21 @@ def git(repo, *args, check=True):
 
 KEY_RX = re.compile(r"^(sha|delta)\s*:\s*(\S*)\s*$", re.I)
 MARKUP = "-*>`_ \t"
-LOOSE_RX = re.compile(r"(?i)(?<![a-z0-9])(sha|delta)(?![a-z0-9])")  # `_` counts as a boundary
-FULL_HEX_RX = re.compile(r"(?i)(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
+LOOSE_RX = re.compile(r"(?i)(?<![a-z0-9])(sha|delta)(?![a-z0-9]|-?\d)")  # `_` is a boundary; SHA-256/sha1 are hashes, not commits
+LABEL_SPLIT_RX = re.compile(r":|=|\s-\s|\|")
+LIST_MARK_RX = re.compile(r"^(?:[#>*+\-|_`\s]|\d+[.)])+")
+BARE_LABEL_WORDS = 4  # a line with no separator is a label (e.g. `**Delta base**`) only when this short
+
+
+def loose_label(line):
+    """True when a non-standard line labels itself sha/delta: the text before its first `:`, `=`,
+    ` - ` or `|` (markup and list numbers stripped) names the word sha or delta; a line with no
+    separator counts only when it is a short label of its own. Prose that mentions a sha mid-sentence
+    is not a label, whatever hex it carries."""
+    body = LIST_MARK_RX.sub("", line).replace("**", "").replace("__", "").replace("`", "").strip()
+    parts = LABEL_SPLIT_RX.split(body, 1)
+    label = parts[0] if len(parts) > 1 else (body if len(body.split()) <= BARE_LABEL_WORDS else "")
+    return bool(LOOSE_RX.search(label))
 
 
 def ship_lines(text):
@@ -57,12 +71,13 @@ def ship_lines(text):
     its value must be one full lowercase-able sha, and a key named twice must name the same sha."""
     found, problems = {}, []
     for raw in (text or "").splitlines():
+        raw = unicodedata.normalize("NFKC", raw)
         line = raw.strip().lstrip(MARKUP).replace("**", "").replace("`", "").strip()
         head = line.split(":", 1)[0].strip().lower()
         if ":" not in line or head not in ("sha", "delta"):
-            if LOOSE_RX.search(raw) and FULL_HEX_RX.search(raw):
-                problems.append(f"line names a full sha next to sha/delta but is not `sha: <sha>` or "
-                                f"`delta: <sha>`: {raw.strip()[:60]!r}")
+            if loose_label(raw.strip()):
+                problems.append(f"line is labelled sha/delta but is not `sha: <full sha>` or "
+                                f"`delta: <full sha>`: {raw.strip()[:60]!r}")
             continue
         m = KEY_RX.match(line)
         value = (m.group(2) if m else "").lower()

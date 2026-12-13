@@ -12,8 +12,9 @@ Delta review (a review of only the fix on top of an earlier reviewed sha): add t
 `delta: <full sha of the earlier reviewed commit>` and `sha: <full sha of this commit>`. A bundle
 counts it only with both lines, when the delta base is a strict ancestor of the sha, and when the
 base carries a counting SHIP itself (or is already in main). Write these lines exactly as
-`sha: <40 hex>` / `delta: <40 hex>` (markdown bullets/bold allowed); any other line that puts a full
-sha next to the word sha or delta is refused. A conflicted manager merge needs a full SHIP on the
+`sha: <40 hex>` / `delta: <40 hex>` (markdown bullets/bold allowed); any other line labelled sha or
+delta (`Delta base: ...`, `1. delta:`, `| delta | ... |`, a short sha) is refused. Prose that only
+mentions a sha mid-sentence is fine. A conflicted manager merge needs a full SHIP on the
 merge sha: a delta onto its first parent never counts (that parent has no record of its own).
 
 Writes the `review` section of ~/.claude/checks/theryanct_rsmod/<full sha>.json (the section the
