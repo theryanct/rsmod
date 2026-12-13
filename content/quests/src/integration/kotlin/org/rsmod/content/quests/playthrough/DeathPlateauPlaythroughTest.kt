@@ -163,7 +163,7 @@ class DeathPlateauPlaythroughTest {
             }
         ) {
             // Every roll reads 1: Harold's coin flip (`random.of(1, 2) == 1`) goes to the player.
-            repeat(SEEDED_ROLLS) { random.next = 1 }
+            random.fill(1, SEEDED_ROLLS)
         }
 
     private companion object {

@@ -54630,3 +54630,17 @@ coords = '0_51_146_7_43'
 [[spawn]]
 npc = 'slayer_pyrefiend_1'
 coords = '0_51_146_9_22'
+
+# Real-tile dungeon maps (wiki mapID >= 10000 added to INSTANCE_MAP_ALLOW; see tools/wiki-spawns/spawn_region_check.py)
+
+[[spawn]]
+npc = 'wizard'
+coords = '0_31_73_26_38'
+
+[[spawn]]
+npc = 'wizard'
+coords = '0_31_73_26_42'
+
+[[spawn]]
+npc = 'ungadulu_good'
+coords = '0_43_145_40_47'

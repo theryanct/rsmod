@@ -35,6 +35,7 @@ import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
+import org.rsmod.content.quests.ethicallyacquiredantiquities.EthicallyAcquiredAntiquities.Companion.ETHICALLY_ACQUIRED_ANTIQUITIES
 import org.rsmod.content.quests.eaglespeak.EaglesPeak.Companion.EAGLES_PEAK
 import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI.Companion.ELEMENTAL_WORKSHOP_I
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII.Companion.ELEMENTAL_WORKSHOP_II
@@ -114,6 +115,7 @@ import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_J
 import org.rsmod.content.quests.rovingelves.RovingElves.Companion.ROVING_ELVES
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.content.quests.rumdeal.RumDeal.Companion.RUM_DEAL
+import org.rsmod.content.quests.ribbitingtale.RibbitingTale.Companion.RIBBITING_TALE
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher.Companion.SCORPION_CATCHER
 import org.rsmod.content.quests.seaslug.SeaSlug.Companion.SEA_SLUG
@@ -205,6 +207,7 @@ public object BuiltQuests {
             ENCHANTED_KEY,
             ENTER_THE_ABYSS,
             ERNEST,
+            ETHICALLY_ACQUIRED_ANTIQUITIES,
             EYES_OF_GLOUPHRIE,
             FAIRYTALE_I,
             FAIRYTALE_II,
@@ -271,6 +274,7 @@ public object BuiltQuests {
             RATCATCHERS,
             RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
+            RIBBITING_TALE,
             ROMEO_AND_JULIET,
             RUM_DEAL,
             RUNE_MYSTERIES,

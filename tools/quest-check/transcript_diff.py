@@ -580,6 +580,23 @@ def packages(kt_root):
     return sorted(out)
 
 
+def package_quest_names(files, qc):
+    """{package rel: quest name} from the shared discovery (questdefs.py via quest_check: plain, typed
+    and QuestSpecs-loaded QuestDefs; the old QUESTDEF regex missed the last two, so `--quest <name>`
+    found none of them). The first file declaring one wins. A QuestDef questdefs cannot read
+    (non-literal name) leaves the package unnamed here; quest_check fails on it."""
+    out = {}
+    for rel, kfs in files.items():
+        for kf in kfs:
+            try:
+                defs, _ = qc.questdefs.quest_defs(kf.text, qc.SPECS)
+            except (ValueError, OSError):
+                defs = []
+            if defs:
+                out.setdefault(rel, defs[0]["name"])
+    return out
+
+
 def check_code(root, clean, qc, owners, only, findings, stats):
     kt_root = os.path.join(root, *"content/quests/src/main/kotlin/org/rsmod/content/quests".split("/"))
     res_root = os.path.join(root, *"content/quests/src/main/resources/org/rsmod/content/quests".split("/"))
@@ -590,14 +607,7 @@ def check_code(root, clean, qc, owners, only, findings, stats):
         for kf in kfs:
             for m in re.finditer(r"^(?:[a-z]+\s+)*(?:class|object)\s+([A-Z]\w*)", kf.text, re.M):
                 class_pkg.setdefault(m.group(1), rel)
-    quest_name = {}
-    for rel, kfs in files.items():
-        for kf in kfs:
-            for m in qc.QUESTDEF.finditer(kf.text):
-                kv = dict((a.split("=", 1)[0].strip(), a.split("=", 1)[1].strip())
-                          for a in qc.split_args(qc.call_args(kf.text, m.end() - 1)) if "=" in a)
-                quest_name.setdefault(rel, kv.get("name", m.group(1)).strip('"'))
-                break
+    quest_name = package_quest_names(files, qc)
     for rel, kfs in files.items():
         if only and only not in (rel, rel.split("/")[-1]) and only.lower() != quest_name.get(rel, "").lower():
             continue

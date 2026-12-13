@@ -683,7 +683,7 @@ public class ProtectedAccess(
         }
         val base = centre.translate(-maxRadius, -maxRadius)
         val bounds = Bounds(base, 2 * maxRadius + 1, 2 * maxRadius + 1)
-        return bounds.shuffled().filter { centre.chebyshevDistance(it) >= minRadius }
+        return bounds.shuffled { random.ambient().of(it) }.filter { centre.chebyshevDistance(it) >= minRadius }
     }
 
     /** Returns `true` if there is a valid line-of-walk from [from] to [to] */

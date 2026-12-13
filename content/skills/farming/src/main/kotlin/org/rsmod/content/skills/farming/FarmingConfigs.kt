@@ -87,7 +87,10 @@ internal object FarmingNpcs : NpcReferences() {
             "farming_gardener_tree_gnome",
             "fossil_squirrel_gardener1",
             "fossil_squirrel_gardener2",
-            "fossil_squirrel_gardener3",        )
+            "fossil_squirrel_gardener3",
+            // Locus Oasis hardwood patch: Marcellus after The Ribbiting Tale (his farmer form).
+            "frog_quest_marcellus_farmer",
+        )
             .map { find(it) }
 }
 

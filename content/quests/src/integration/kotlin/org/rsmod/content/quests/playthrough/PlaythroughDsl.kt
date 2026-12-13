@@ -59,6 +59,15 @@ class LoginRelocation(val x: IntRange, val z: IntRange, val level: Int?, val to:
     fun covers(coords: CoordGrid): Boolean = (level == null || coords.level == level) && coords.x in x && coords.z in z
 }
 
+/**
+ * The shared-npc chooser entry `Speak about <title>`, as a leading option of a `talk`: listed only
+ * in strict mode, where the world has other quests on the npc and its first menu is that chooser
+ * (the plain runs talk to a lone quest, so no chooser opens there). The label is exact: strict
+ * still fails OPTIONS if the entry is not in the menu, and a missing label below it still fails.
+ */
+fun speakAbout(title: String): List<String> =
+    if (PlaythroughMode.strict) listOf("Speak about $title") else emptyList()
+
 fun playthrough(
     quest: QuestDef,
     vararg scripts: KClass<out PluginScript>,
@@ -717,6 +726,17 @@ sealed class PlaythroughStep {
 
     class PinRandom(val values: List<Int>, override val desc: String = "pin random $values") : PlaythroughStep()
 
+    /** Every step roll reads [value] until clearPins, see fillRandom. */
+    class FillRandom(val value: Int, override val desc: String = "every step roll reads $value") :
+        PlaythroughStep()
+
+    /** Values for the world roller made under [caller] (a simple class name), see pinTickerRandom. */
+    class PinTickerRandom(
+        val caller: String,
+        val values: List<Int>,
+        override val desc: String = "pin $caller's world rolls $values",
+    ) : PlaythroughStep()
+
     /**
      * Hands the runner to a test that loops over many cases in one scope (SharedNpcTalkTest);
      * the playthrough quest's state is put back afterwards.
@@ -1324,6 +1344,25 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.PinRandom(values.toList())
     }
 
+    /**
+     * Queues [values] for the world roller made under the class named [caller] (a simple class name,
+     * e.g. `"MorttonTemple"`): a tick roll no step makes. Only that class takes them, in order; an
+     * unused one fails the strict run. [pinRandom] is for the step's own rolls and never reaches a
+     * world roller.
+     */
+    fun pinTickerRandom(caller: String, vararg values: Int) {
+        steps += PlaythroughStep.PinTickerRandom(caller, values.toList())
+    }
+
+    /**
+     * Every step roll reads [value] until [clearPins]: for rolls whose number follows the clock (a
+     * player soft timer's decay every N ticks), where [pinRandom] cannot know the count. A fill,
+     * never an unused pin.
+     */
+    fun fillRandom(value: Int) {
+        steps += PlaythroughStep.FillRandom(value)
+    }
+
     fun expectState(state: Int) {
         steps += PlaythroughStep.ExpectState(state)
     }
@@ -1395,6 +1434,8 @@ val PlaythroughStep.teleportAllowed: Boolean
             is PlaythroughStep.ForceState,
             is PlaythroughStep.Server,
             is PlaythroughStep.PinRandom,
+            is PlaythroughStep.PinTickerRandom,
+            is PlaythroughStep.FillRandom,
             is PlaythroughStep.ClearPins,
             is PlaythroughStep.CastOnObjFrom,
             is PlaythroughStep.Relog,

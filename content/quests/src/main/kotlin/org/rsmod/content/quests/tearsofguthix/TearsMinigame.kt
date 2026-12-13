@@ -15,6 +15,7 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onPlayerLogin
@@ -64,6 +65,7 @@ constructor(
     private val eventBus: EventBus,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val random: GameRandom,
 ) {
     private class Wall(val coords: CoordGrid, val stand: CoordGrid, val tears: LocInfo?, val left: Boolean)
 
@@ -293,7 +295,7 @@ constructor(
         val walls = walls()
         if (walls.isEmpty() || clock < nextMove) return
         nextMove = clock + STREAM_TICKS
-        val order = walls.indices.shuffled()
+        val order = random.ambient().shuffled(walls.indices)
         streams = IntArray(walls.size)
         if (TearsMinigameTesting.allBlue) {
             streams.fill(BLUE)
@@ -418,8 +420,8 @@ constructor(
 }
 
 /**
- * Test-only: every wall runs blue (the streams' shuffle isn't the game random, so a playthrough
- * can't pin it). False outside tests.
+ * Test-only: every wall runs blue. The streams' shuffle is an ambient roll, so a step pin cannot
+ * reach it. False outside tests.
  */
 public object TearsMinigameTesting {
     @Volatile public var allBlue: Boolean = false

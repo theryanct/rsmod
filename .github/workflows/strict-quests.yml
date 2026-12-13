@@ -8,6 +8,30 @@ on:
     - cron: '0 2 * * *'
   # Report-only: scheduled + by hand (no main-push run since 2026-12-06, CI speed).
   workflow_dispatch:
+    inputs:
+      filter:
+        description: 'STRICT_FILTER: comma-separated quest class-name substrings (empty = all quests)'
+        required: false
+        default: ''
+      warm_up:
+        description: 'PLAYTHROUGH_WARM_UP: 0 turns the strict warm-up relog off (diagnosis only)'
+        required: false
+        default: '1'
+      order_seed:
+        description: 'STRICT_ORDER_SEED: run each shard''s quests in an order shuffled by this seed (determinism check; empty = default order)'
+        required: false
+        default: ''
+      ambient_seed:
+        description: 'RSMOD_AMBIENT_SEED: another ambient-stream seed (negative control of the determinism check; empty = the fixed seed)'
+        required: false
+        default: ''
+  # For a later bundle wiring (devops): run the strict shards + gate from another workflow.
+  workflow_call:
+    inputs:
+      filter:
+        type: string
+        required: false
+        default: ''
 
 concurrency:
   group: strict-${{ github.ref }}
@@ -15,7 +39,8 @@ concurrency:
 
 jobs:
   # STRICT quest runner (Ryan P1, world): real walking, world-spawned npcs, fails a quest on
-  # REACH_REFUSED/NOTHING/NOOP/UNHANDLED/early dialogue end. REPORT-ONLY: its own job, never gates.
+  # REACH_REFUSED/NOTHING/NOOP/UNHANDLED/early dialogue end. Report job (never fails); the `gate`
+  # job below is the per-quest progress ratchet (tools/ci/strict_gate.py).
   strict:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -53,6 +78,10 @@ jobs:
           STRICT_QUESTS: '1'
           STRICT_SHARDS: '4'
           STRICT_SHARD: ${{ matrix.shard }}
+          STRICT_FILTER: ${{ inputs.filter }}
+          PLAYTHROUGH_WARM_UP: ${{ inputs.warm_up || '1' }}
+          STRICT_ORDER_SEED: ${{ inputs.order_seed }}
+          RSMOD_AMBIENT_SEED: ${{ inputs.ambient_seed }}
         run: ./gradlew :content:quests:integration --continue --console=plain --tests "*StrictQuestReport*"
 
       - name: Upload strict quest report
@@ -63,3 +92,33 @@ jobs:
           path: build/reports/strict-quest-report*
           retention-days: 14
           if-no-files-found: warn
+
+  # Trust pyramid V2 (2026-12-11): a per-quest progress ratchet over tools/ci/strict_gate_baseline.tsv
+  # (strict_gate.py): a strict PASS stays PASS, a failing quest may not get less far, every failure
+  # class counts, a missing / ERROR / SKIP baselined quest fails. The strict job stays
+  # continue-on-error (a red playthrough is the report's content); this job is the gate.
+  gate:
+    needs: strict
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: strict-quest-report-*-${{ github.sha }}
+          path: strict-reports
+      - name: Strict gate fixtures (must-pass and must-fail)
+        run: python3 -I tools/ci/strict_gate_test.py
+      - name: Strict progress gate
+        env:
+          FILTER: ${{ inputs.filter }}
+        run: |
+          if [ -n "$FILTER" ]; then
+            python3 -I tools/ci/strict_gate.py strict-reports --shards 4 --filter "$FILTER"
+          else
+            python3 -I tools/ci/strict_gate.py strict-reports --shards 4
+          fi

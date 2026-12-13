@@ -2,7 +2,6 @@ package org.rsmod.content.quests.dttd
 
 import jakarta.inject.Inject
 import java.util.WeakHashMap
-import kotlin.random.Random
 import org.rsmod.api.config.refs.BaseInvs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.dialogue.Dialogue
@@ -601,7 +600,7 @@ constructor(
             if (underground) {
                 "Dialogue 11; if you took her underground"
             } else {
-                TOUR_CHATTER.map { (flag, before, after) -> if (player.flag(flag())) after else before }.random(Random)
+                random.ambient().pick(TOUR_CHATTER.map { (flag, before, after) -> if (player.flag(flag())) after else before })
             }
         // The tour's heading is the transcript's second "Talking to Zanik" (the first is the cellar meeting).
         val section = dialogue.section(TOUR_SECTION)

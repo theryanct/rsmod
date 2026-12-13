@@ -254,7 +254,7 @@ coords = '0_45_50_30_26'
 
 [[spawn]]
 npc = 'corsair_ferry_covedocks'
-coords = '0_40_44_12_17'
+coords = '1_40_44_14_19'
 
 [[spawn]]
 npc = 'corscurs_navigator_sick'
@@ -1173,7 +1173,7 @@ coords = '3_41_50_25_19'
 # Tower of Life: the freed Homunculus in the basement, north of the ladder (tol_homonc_pres).
 [[spawn]]
 npc = 'tol_homonculus_multi2'
-coords = '0_47_68_30_28'
+coords = '0_47_68_34_46'
 
 # Troll Stronghold: Dad in the troll arena (Wiki 2911,3612).
 [[spawn]]
@@ -1302,7 +1302,7 @@ coords = '1_41_62_37_22'
 # Cold War: the debriefing agent (west room) and the booth agent by the war room doors, KGP base.
 [[spawn]]
 npc = 'peng_kgp_tie'
-coords = '0_41_162_11_14'
+coords = '0_41_162_23_16'
 
 [[spawn]]
 npc = 'peng_multi_kgp_booth'
@@ -1435,21 +1435,21 @@ coords = '2_39_48_48_40'
 npc = 'qip_watchtower_wizard_04'
 coords = '1_39_48_53_40'
 
-# Watchtower: Gu'Tanoth's ogre guards at the north-west gate, the battlement and the bridge.
+# Watchtower: Gu'Tanoth's ogre guards, NW gate / battlement / bridge (ids per QH NpcSteps; no QH bridge step).
 [[spawn]]
-npc = 'ogre_guard1'
+npc = 'ogre_guard2'
 coords = '0_39_47_9_54'
 
 [[spawn]]
-npc = 'ogre_guard1'
+npc = 'ogre_guard2'
 coords = '0_39_47_11_54'
 
 [[spawn]]
-npc = 'ogre_guard2'
+npc = 'ogre_guard3'
 coords = '0_39_47_5_4'
 
 [[spawn]]
-npc = 'ogre_guard2'
+npc = 'ogre_guard3'
 coords = '0_39_47_7_3'
 
 [[spawn]]
@@ -1730,7 +1730,7 @@ coords = '0_49_51_38_36'
 
 [[spawn]]
 npc = 'mba_outlaw_magic_woods'
-coords = '0_49_50_44_48'
+coords = '0_49_50_36_40'
 
 [[spawn]]
 npc = 'mba_outlaw_melee_graveyard'
@@ -1758,10 +1758,10 @@ coords = '0_49_53_60_23'
 npc = 'dogq_puppy_one_multi'
 coords = '0_49_53_9_63'
 
-# the dog by the goblins
+# the stray dog at 40-50, just north of the Cooks' Guild (Wiki; QH 3146,3456)
 [[spawn]]
 npc = 'dogq_varrock_stray_dog_multi_quest_goblin'
-coords = '0_48_53_62_45'
+coords = '0_49_54_10_0'
 
 # Picklenose (Toetaller is a world spawn)
 [[spawn]]
@@ -2108,7 +2108,7 @@ coords = '0_37_150_29_3'
 
 [[spawn]]
 npc = 'boulder_upass'
-coords = '0_37_150_34_8'
+coords = '0_37_149_28_60'
 
 # Underground Pass: Sir Jerro (Wiki 2424,9721), Sir Carl and Sir Harry round their fire.
 [[spawn]]
@@ -2256,7 +2256,7 @@ coords = '1_33_73_33_49'
 # My Arm's Big Adventure: My Arm in Burntmeat's kitchen (multinpc base; shows at myarm 20-70).
 [[spawn]]
 npc = 'myarm_multi_kitchen'
-coords = '1_44_157_27_6'
+coords = '1_44_157_39_5'
 
 # My Arm's Big Adventure: My Arm on Ardougne dock beside Captain Barnaby (multinpc base; shows
 # at myarm 150 and 220). QH has no My Arm point there: next to its talkToBarnaby 2683,3275.
@@ -3421,3 +3421,33 @@ coords = '2_28_81_32_25'
 [[spawn]]
 npc = 'not_bob'
 coords = '2_28_81_34_25'
+# The Ribbiting Tale of a Lily Pad Labour Dispute: the Locus Oasis cast (cache multinpc bases on
+# frog_quest / frog_quest_patch_unlocked; Wiki infobox maps).
+[[spawn]]
+npc = 'frog_quest_marcellus'
+coords = '0_26_46_20_30'
+
+[[spawn]]
+npc = 'frog_quest_gary'
+coords = '0_26_46_31_52'
+
+[[spawn]]
+npc = 'frog_quest_sue'
+coords = '0_26_46_31_51'
+
+[[spawn]]
+npc = 'frog_quest_dave'
+coords = '0_26_46_33_40'
+
+[[spawn]]
+npc = 'frog_quest_jane'
+coords = '0_26_46_32_39'
+
+[[spawn]]
+npc = 'frog_quest_cuthbert'
+coords = '0_26_46_21_59'
+
+# The Dig Site: a workman in the south of the site (Wiki Digsite workman pin 3370,3387; QH pickpocketWorkmen 3372,3390).
+[[spawn]]
+npc = 'digworkman1'
+coords = '0_52_52_42_59'

@@ -44,6 +44,24 @@ REWARD_FN = re.compile(r"reward|grant|give|prize|lamp|xp", re.I)
 COMPLETE = re.compile(r"\bcompleteQuest\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)")
 QUESTDEF = re.compile(r"val\s+([A-Z][A-Z0-9_]*)\s*(?::\s*QuestDef\s*)?=\s*QuestDef\(")
 NAME_ARG = re.compile(r'\bname\s*=\s*"([^"]+)"')
+SPECS = os.path.join(ROOT, "content", "quests", "specs")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import questdefs  # noqa: E402  (the shared QuestDef discovery: plain, typed and QuestSpecs-loaded)
+
+
+def quest_names(text):
+    """{QuestDef const: display name} in source order, from questdefs (which also reads the
+    QuestSpecs.load form the old regex missed). A file questdefs cannot read keeps the old regex
+    reading (name= literal within 600 chars, else the const) so nothing it used to name changes."""
+    try:
+        defs, _ = questdefs.quest_defs(text, SPECS)
+        return {d["const"]: d["name"] for d in defs}
+    except (ValueError, OSError):
+        out = {}
+        for m in QUESTDEF.finditer(text):
+            n = NAME_ARG.search(text, m.end(), m.end() + 600)
+            out[m.group(1)] = n.group(1) if n else m.group(1)
+        return out
 FUN = re.compile(r"^\s*(?:(?:private|internal|public|protected|override|inline|suspend|operator)\s+)*fun\s+(?:<[^>]*>\s*)?(?:[A-Za-z_][A-Za-z0-9_.<>?, ]*\.)?([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 REGISTER = re.compile(r"QuestRewards\.register\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)\s*\{")
 
@@ -101,9 +119,7 @@ def main():
         files = {f: read(os.path.join(pdir, f)) for f in sorted(os.listdir(pdir)) if f.endswith(".kt")}
         names = {}  # QuestDef const -> display name
         for text in files.values():
-            for m in QUESTDEF.finditer(text):
-                n = NAME_ARG.search(text, m.end(), m.end() + 600)
-                names[m.group(1)] = n.group(1) if n else m.group(1)
+            names.update(quest_names(text))
 
         # Mask QuestRewards.register blocks (their grants are the right place) and remember which
         # helper functions they call: those helpers are reward declarations, not inline grants.

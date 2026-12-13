@@ -68,6 +68,38 @@ jobs:
           # shellcheck disable=SC2086
           ./gradlew $MODULES --continue --console=plain "${args[@]}"
 
+      # False-green guard (trust pyramid #3): the suite sets failOnNoMatchingTests=false (CI shards
+      # need it), so a filter that matches nothing passes. A focused run must have run >= 1 test.
+      - name: Tests actually ran
+        if: always()
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          files=$(find . -path '*/build/test-results/integration/TEST-*.xml' | wc -l)
+          cases=$(find . -path '*/build/test-results/integration/TEST-*.xml' -exec grep -ho '<testcase ' {} + | wc -l)
+          echo "FOCUSED-EVIDENCE files=$files testcases=$cases filter='$TESTS'"
+          if [ "$cases" -lt 1 ]; then
+            echo "::error::no test ran for filter '$TESTS' (0 testcases): a green here would be a lie"
+            exit 1
+          fi
+
+      # Event evidence: the playthroughs' textshots, one file per class (uploaded below).
+      - name: Textshot evidence
+        if: always()
+        run: |
+          mkdir -p focused-xml && find . -path '*/build/test-results/integration/TEST-*.xml' -exec cp {} focused-xml/ \;
+          python3 -I tools/ci/textshots.py focused-xml --out focused-textshots
+          python3 -I tools/ci/stage_invisible.py focused-xml || echo '::warning::stage visibility: new STAGE-INVISIBLE (gated in Integration)'
+
+      - name: Upload textshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: focused-textshots-${{ github.sha }}-${{ github.run_attempt }}
+          path: focused-textshots
+          retention-days: 14
+          if-no-files-found: warn
+
       # Text only (JUnit XML: messages, stack traces, stdout); never .data/cache.
       - name: Upload JUnit XML
         if: always()

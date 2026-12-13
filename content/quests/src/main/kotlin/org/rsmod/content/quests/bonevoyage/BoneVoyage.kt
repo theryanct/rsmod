@@ -123,8 +123,9 @@ constructor(
             default(npcTypes, BvNpcs.barge_guard) {
                 runQuestSection(it, dialogue, "Talking to the barge guard", speakers = speakers)
             }
-            default(npcTypes, BvNpcs.david) { runQuestSection(it, dialogue, "Talking to David", speakers = speakers) }
-            default(npcTypes, BvNpcs.john) { runQuestSection(it, dialogue, "Talking to John", speakers = speakers) }
+            // Their bases are multinpcs with no ops: Talk-to is on the visible forms.
+            default(npcTypes, BvNpcs.david_vis) { runQuestSection(it, dialogue, "Talking to David", speakers = speakers) }
+            default(npcTypes, BvNpcs.john_vis) { runQuestSection(it, dialogue, "Talking to John", speakers = speakers) }
             default(npcTypes, BvNpcs.lead_quest, BONE_VOYAGE, wants = { state in BARGE until COMPLETE }) { talkLead(it) }
             default(npcTypes, BvNpcs.junior_quest, BONE_VOYAGE, wants = { state in BARGE until COMPLETE }) {
                 talkJunior(it)
@@ -664,6 +665,8 @@ public object BvNpcs : NpcReferences() {
     public val junior_base: NpcType = find("fossilquest_jr_navigator")
     public val john: NpcType = find("fossilquest_john")
     public val david: NpcType = find("fossilquest_david")
+    public val john_vis: NpcType = find("fossilquest_john_vis")
+    public val david_vis: NpcType = find("fossilquest_david_vis")
     public val jack: NpcType = find("sarim_pub_drinker_1")
     public val ben: NpcType = find("sarim_pub_drinker_2")
     public val ahab: NpcType = find("sarim_pub_sitting_patron")

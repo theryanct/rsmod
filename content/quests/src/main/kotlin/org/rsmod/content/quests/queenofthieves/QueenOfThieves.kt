@@ -310,7 +310,7 @@ constructor(
         startDialogue(target) {
             val picked = choice2(brutally.label, brutally, softly.label, softly, title = title)
             if (state == KILL_ORDER) setState(KILLED)
-            target.say(CONRAD_LAST_WORDS.random())
+            target.say(random.ambient().pick(CONRAD_LAST_WORDS))
             mesbox((picked.children.first { it is Node.Box } as Node.Box).text)
         }
     }

@@ -543,7 +543,7 @@ class UiPlaythroughTest {
         npcOp("dogq_varrock_stray_dog_multi_quest_den", "Interact")
         expectState(RuffSituation.DOG_AT_GUILD)
         // She leads you north of the Cooks' Guild: Picklenose drops a puppy.
-        val guild = coords("0_48_53_62_45")
+        val guild = coords("0_49_54_10_0")
         npcOp("dogq_varrock_stray_dog_multi_quest_goblin", "Interact", at = guild)
         expectState(RuffSituation.GOBLINS)
         npcOp("dogq_puppy_one_multi", "Pick-up", at = coords("0_49_53_9_63"), expectDialogue = false)

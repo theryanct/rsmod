@@ -1,0 +1,14 @@
+# Quest packages with .dialogue files but no QuestDef (npc chat, travel, minigame text). quest_check.py runs
+# rules 6 (Dialogue-N variants) and 7 (literal placeholders) on them under the package name, with this owner.
+# Exact list: an unlisted dialogue-only package, or a row whose package now has a QuestDef or no .dialogue, fails.
+# Owners default to world (unlisted built content; see quest_owners.tsv).
+# package	owner
+aggie	world
+arceuuslibrary	world
+godwars	world
+lostlover	world
+reldo	world
+spiritofadventure	world
+taibwowannai	world
+travel	world
+npcs	world

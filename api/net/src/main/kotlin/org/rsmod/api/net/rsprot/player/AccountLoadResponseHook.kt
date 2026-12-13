@@ -346,7 +346,9 @@ class AccountLoadResponseHook(
             }
         }
 
+        // The known-device id is a login/session value, not a game roll: SecureRandom, not GameRandom.
+        // Same int the client gets as before (no protocol change), just from a CSPRNG.
         @Suppress("konsist.avoid usage of stdlib Random in functions")
-        private fun randomInt(): Int = java.util.concurrent.ThreadLocalRandom.current().nextInt()
+        private fun randomInt(): Int = java.security.SecureRandom().nextInt()
     }
 }

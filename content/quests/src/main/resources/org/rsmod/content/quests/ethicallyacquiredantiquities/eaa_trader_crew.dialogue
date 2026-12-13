@@ -1,0 +1,82 @@
+# Generated from the OSRS Wiki page "Transcript:Trader Crewmember" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Trader Crewmember	Can I help you?
+1	option	Yes, who are you?
+2	line	Player	Yes, who are you?
+2	line	Trader Crewmember	I'm one of Trader Stan's crew. We are all part of one of the largest fleet of trading and sailing vessels to ever sail the seas.
+2	line	Trader Crewmember	If you want to get to a port in a hurry, then you can charter one of our ships to take you there, if the price is right...
+2	line	Player	So, where exactly can I go with your ships?
+2	line	Trader Crewmember	We run ships all over the place. Port Sarim, Catherby, Brimhaven, Musa Point and Port Khazard are just a few of our many destinations!
+2	line	Player	If you visit a lot of ports, I take it you have some exotic stuff to trade?
+2	line	Trader Crewmember	We certainly do! We have access to items bought and sold from around the world. Would you like to take a look? Or would you like to charter a ship?
+2	option	Yes, let's see what you're trading.
+3	line	Player	Yes, let's see what you're trading.
+3	action	
+2	option	Yes, I would like to charter a ship.
+3	action	below
+2	option	Isn't it tricky to sail about in those clothes?
+3	line	Player	Isn't it tricky to sail about in those clothes?
+3	line	Trader Crewmember	Tricky? Tricky!
+3	line	Trader Crewmember	With all due credit, Trader Stan is a great employer, but he insists we wear the latest in high fashion even when sailing.
+3	line	Trader Crewmember	Do you have even the slightest idea how tricky it is to sail in this stuff?
+3	line	Trader Crewmember	Some of us tried tearing it and arguing that it was too fragile to wear when on a boat, but he just had it enchanted to re-stitch itself.
+3	line	Trader Crewmember	It's hard to hate him when we know how much he shells out on this gear, but if I fall overboard because of this getup one more time, I'm going to quit.
+3	line	Player	Wow, that's kind of harsh.
+3	line	Trader Crewmember	Yes... Anyway, would you like to take a look at our exotic wares from around the world? Or would you like to charter a ship?
+3	action	other
+2	option	No thanks.
+3	action	below
+1	option	Yes, I would like to charter a ship.
+2	line	Player	Yes, I would like to charter a ship.
+2	line	Trader Crewmember	[Certainly, sir/Certainly, madam/Certainly]. Where would you like to go?
+2	cond	If the player does not have the bedsheet in their inventory:
+3	action	
+3	action	Player selects destination
+3	action	Sailing to [destination] costs [x] coins.
+3	option	Okay
+4	action	end
+3	option	Choose again
+4	action	previous
+3	option	Cancel
+4	action	end
+2	cond	If the player chooses Crandor during Dragon Slayer I:
+3	line	Trader Crewmember	Crandor? Are you crazy? No charter ship would take you to that island. You'd need to use your own ship, but even then, you'd need a miracle to find a safe route there!
+3	action	end
+2	cond	If the player has the bedsheet in their inventory:
+3	line	Trader Crewmember	Sorry, but we aren't a laundry ship. You'll need to leave those dirty bedsheets behind.
+3	line	Player	Would you let me bring it if I told you it was a security blanket?
+3	line	Trader Crewmember	No, then we would just mock you.
+3	line	Player	Ah, I see.
+3	action	end
+2	cond	If the player has the ectoplasm covered bedsheet in their inventory:
+3	line	Trader Crewmember	Is that your bedsheet covered in filthy slime?
+3	line	Player	I can say in all honesty that it is not.
+3	line	Trader Crewmember	Well, whoever it belongs to, it's not coming on this ship!
+3	action	end
+2	cond	If the player has Karamjan rum in their inventory:
+3	line	Trader Crewmember	I'm afraid we can't take you anywhere if you're trying to smuggle that rum.
+3	action	end
+1	option	What brings you all the way out here?
+2	line	Player	What brings you all the way out here?
+2	line	Trader Crewmember	The same thing that brings us everywhere, friend. We're here to trade. The tortugans were reluctant at first, but we eventually convinced them to let us do business with them.
+2	line	Trader Crewmember	It's a shame they won't let us actually go beyond the docks though. I'd quite like to see the rest of their island...
+2	line	Trader Crewmember	Anyway, would you like to take a look at our exotic wares from around the world? Or would you like to charter a ship?
+2	action	previous
+1	option	No thanks.
+2	line	Player	No thanks.
+2	action	end
+0	section	Right click Charter option
+1	cond	If the player has the bedsheet in their inventory:
+2	action	above
+1	cond	If the player has the ectoplasm covered bedsheet in their inventory:
+2	action	above
+1	cond	If the player has Karamjan rum in their inventory:
+2	action	above
+0	section	Right click Charter-to current location
+1	line	Trader Crewmember	Why do you want to travel to a port you are already at? Do you want to travel somewhere else?
+1	select	Select an option
+1	option	Yes, choose a new destination.
+2	action	
+2	action	above
+1	option	No, stay at this port.
+2	action	end

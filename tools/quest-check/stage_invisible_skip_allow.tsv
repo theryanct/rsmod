@@ -1,0 +1,7 @@
+# Skipped quests-module test cases that stage_invisible.py --write-baseline tolerates (classname<TAB>case<TAB>reason).
+# Shrink-only (ratchet-guard): a skipped playthrough emits no STAGE lines, so its rows and notes would be pruned.
+org.rsmod.content.quests.playthrough.BotServerTest	bot server(GameTestState)	manual bot harness; runs only with RSMOD_BOT=1 (assumeTrue), not a quest playthrough
+org.rsmod.content.quests.playthrough.StrictQuestReportTest	strict quest report(GameTestState)	strict report runs only with STRICT_QUESTS=1 (assumeTrue); playthroughs run in their own classes
+org.rsmod.content.quests.playthrough.MonkeyMadnessIPlaythroughTest	monkey madness i close at the gold bar hand-in(GameTestState)	@Disabled close variant; the class's full playthrough runs
+org.rsmod.content.quests.playthrough.RagAndBoneManIIPlaythroughTest	rag and bone man ii close at the last hand-in(GameTestState)	@Disabled close variant; the class's full playthrough runs
+org.rsmod.content.quests.playthrough.WildernessDiaryMediumTest	14 yew logs from a fallen ent(GameTestState)	@Disabled diary task (ent chop loop, backlog); not a quest

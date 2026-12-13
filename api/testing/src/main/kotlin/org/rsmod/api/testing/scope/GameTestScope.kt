@@ -1124,6 +1124,72 @@ constructor(
         private val sequence = SequenceRandom(size = 128)
         private val default = DefaultGameRandom(seed = 123456)
 
+        /**
+         * World tickers' own seeded stream under [isolatePins]: a ticker that draws a run-dependent
+         * number of values (anything clocked) must not move the stream the step's rolls read.
+         */
+        private val tickerDefault = DefaultGameRandom(seed = 654321)
+
+        /**
+         * The ambient stream ([GameRandom.ambient]): world flavour such as impling spawns, dialogue
+         * variants and puzzle shuffles. It is separate from the step and ticker streams, so it never
+         * takes a pin or moves them. [resetAmbient] reseeds it at the start of every test, so a scope
+         * shared by several tests carries no order between them.
+         */
+        private var ambientDefault = DefaultGameRandom(seed = ambientSeed())
+
+        /** Forced ambient outcomes ([pinAmbient]), taken in order before the seeded stream. */
+        private val ambientPins = ArrayDeque<Int>()
+
+        /** Draws per stream since the last [resetAmbient] (strict report diagnostics). */
+        public var stepDraws: Int = 0
+            private set
+
+        public var tickerDraws: Int = 0
+            private set
+
+        public var ambientDraws: Int = 0
+            private set
+
+        /**
+         * Rolling hashes of the values drawn per stream since the last [resetAmbient]: equal counts with
+         * different values (another incantation order, another dialogue variant) still differ here.
+         */
+        public var stepHash: Int = 0
+            private set
+
+        public var tickerHash: Int = 0
+            private set
+
+        public var ambientHash: Int = 0
+            private set
+
+        /** Forced ambient outcomes not yet consumed. */
+        public val ambientPendingCount: Int
+            get() = ambientPins.size
+
+        /**
+         * Forces the next ambient rolls to [values], in order (each must be in its roll's range).
+         * Example: force an impling world spawn, or pick a dialogue variant. Not routed by caller: the
+         * next ambient roll of any kind takes the value (an npc's ambient tile shuffle included), so
+         * pin right before the roll you mean, in a world with nothing else rolling ambient.
+         */
+        public fun pinAmbient(vararg values: Int) {
+            ambientPins.addAll(values.toList())
+        }
+
+        /** Reseeds the ambient stream, drops forced ambient values and zeroes the draw counts. */
+        public fun resetAmbient() {
+            ambientDefault = DefaultGameRandom(seed = ambientSeed())
+            ambientPins.clear()
+            stepDraws = 0
+            tickerDraws = 0
+            ambientDraws = 0
+            stepHash = 0
+            tickerHash = 0
+            ambientHash = 0
+        }
+
         /** @see [SequenceRandom.next] */
         public var next: Int by sequence::next
 
@@ -1134,9 +1200,83 @@ constructor(
         public val pending: Boolean
             get() = sequence.hasNext
 
+        /** How many queued values are not yet consumed. */
+        public val pendingCount: Int
+            get() = sequence.pendingCount
+
+        /**
+         * Strict playthroughs only (default off, so every other test keeps the plain queue): a
+         * queued value goes to a roller that belongs to the step that pinned it (see [isTicker]);
+         * every other roller (world and lifecycle tickers such as the Mage Training Arena's
+         * bonus-shape timer, npc hunt / wander / ai timers) falls through to the ticker stream and
+         * leaves the queue alone, and a pinned value outside the roll's range throws, naming the caller.
+         * Triage L14: before this a ticker consumed a pin and `others[13]` crashed LunarNumbers.
+         */
+        public var isolatePins: Boolean = false
+
+        /**
+         * While true (under [isolatePins]) no step roll takes a queued value or fill and no
+         * ticker takes a named ticker pin: every roller reads the seeded streams. The strict warm-up relog holds the queue so a login script's roll
+         * cannot eat a pin set by an earlier setup step.
+         */
+        public var pinsHeld: Boolean = false
+
+        /** Rolls a world ticker made while values were queued (they got the seeded random). */
+        public var divertedRolls: Int = 0
+
+        /** Ticker pins by caller (simple class name): only a roll made under that class takes them. */
+        private val tickerPins = LinkedHashMap<String, ArrayDeque<Int>>()
+
+        /** Ticker pins not yet consumed, across every caller. */
+        public val tickerPendingCount: Int
+            get() = tickerPins.values.sumOf { it.size }
+
+        /** The value a ticker pin gave the roll [source] just classified (single-threaded). */
+        private var tickerPinValue: Int = 0
+
+        /**
+         * Pins [values] for the world roller made under the class named [caller] (a simple class
+         * name, e.g. `NpcWanderModeProcessor`; a class that rolls in a player phase, like a player soft timer, is a step roll and cannot be pinned this way): only a roll with that class on its stack takes them, in
+         * order; no other ticker and no step roll does. Without [isolatePins] there is no such
+         * routing, so they queue like any pin (the plain queue every other test uses).
+         */
+        public fun pinTicker(caller: String, vararg values: Int) {
+            if (!isolatePins) {
+                for (value in values) sequence.next = value
+                return
+            }
+            tickerPins.getOrPut(caller) { ArrayDeque() }.addAll(values.toList())
+        }
+
+        private var fillValue = 0
+        private var fillRemaining = 0
+        private var fillArmed = false
+        private var fillReads = 0
+
+        /** A fill was set and no roll ever read it: like an unused pin, the test pins nothing real. */
+        public val fillUnused: Boolean
+            get() = fillArmed && fillReads == 0
+
+        /**
+         * "Every step roll reads [value]" for the next [count] rolls the queue does not cover: a
+         * fill, not a pin, so what is left over at the end is not an unused pin (a quest rolls an
+         * unknowable number of times, only the early ones matter). Pins are taken first. A fill no
+         * roll ever read is an unused pin ([fillUnused]); one read at least once is not.
+         */
+        public fun fill(value: Int, count: Int) {
+            fillValue = value
+            fillRemaining = count
+            fillArmed = true
+            fillReads = 0
+        }
+
         /** Drops every queued value not yet consumed (later rolls are the seeded default again). */
         public fun clearQueued() {
             sequence.reset()
+            tickerPins.clear()
+            ambientPins.clear()
+            fillRemaining = 0
+            fillArmed = false
         }
 
         public var nextBoolean: Boolean
@@ -1145,29 +1285,194 @@ constructor(
                 next = if (value) 0 else 1
             }
 
+        private enum class Source {
+            PIN,
+            DEFAULT,
+            TICKER,
+            TICKER_PIN,
+            FILL,
+        }
+
+        /** Where this roll's value comes from (see [isolatePins]). */
+        private fun source(min: Int, maxInclusive: Int): Source {
+            if (!isolatePins) {
+                return when {
+                    sequence.hasNext -> Source.PIN
+                    fillRemaining > 0 -> Source.FILL
+                    else -> Source.DEFAULT
+                }
+            }
+            val frames = callerFrames()
+            if (isTicker(frames)) {
+                // Held: a named ticker pin set before the strict warm-up relog is for a later tick.
+                for ((cls, _) in if (pinsHeld) emptyList() else frames) {
+                    val queue = tickerPins[cls]
+                    if (queue == null || queue.isEmpty()) continue
+                    val pinned = queue.first()
+                    check(pinned in min..maxInclusive) {
+                        "pinned ticker value $pinned for $cls is outside the roll's range " +
+                            "$min..$maxInclusive (called from ${callerFrame()})"
+                    }
+                    queue.removeFirst()
+                    tickerPinValue = pinned
+                    return Source.TICKER_PIN
+                }
+                if (sequence.hasNext) divertedRolls++
+                return Source.TICKER
+            }
+            // Held (the strict warm-up relog): no pin and no fill is spent on a login's rolls.
+            if (pinsHeld) return Source.DEFAULT
+            if (!sequence.hasNext) {
+                if (fillRemaining <= 0) return Source.DEFAULT
+                check(fillValue in min..maxInclusive) {
+                    "fill value $fillValue is outside the roll's range $min..$maxInclusive " +
+                        "(called from ${callerFrame()}); a fill is for the step's own roll"
+                }
+                return Source.FILL
+            }
+            val value = sequence.next
+            check(value in min..maxInclusive) {
+                "pinned random value $value is outside the roll's range $min..$maxInclusive " +
+                    "(called from ${callerFrame()}); a pin is for the step's own roll"
+            }
+            return Source.PIN
+        }
+
+        /**
+         * Allow-list (L14 follow-up): a pinned value is for the step's own roll. A roll is the
+         * step's when no GameCycle is running (the runner or a test calling directly), or when the
+         * cycle is in the player input / player main phase, or in the npc interaction (attack) path.
+         * Every other roller (world and lifecycle tickers, npc hunt / wander / ai timers, controllers,
+         * login, the npc idle step `stepAwayFromTarget`) reads the ticker stream, so a roller that
+         * is not listed here fails closed: the pin is not eaten, and the step that needed it fails.
+         */
+        private fun isTicker(frames: List<Pair<String, String>>): Boolean {
+            var cycle = false
+            var step = false
+            var idleStep = false
+            for ((cls, method) in frames) {
+                when (cls) {
+                    "GameCycle" -> cycle = true
+                    "PlayerInputProcess",
+                    "PlayerMainProcess" -> step = true
+                    "NpcInteractionProcessor" ->
+                        if (method.startsWith("stepAwayFromTarget")) idleStep = true else step = true
+                    else -> Unit
+                }
+            }
+            return cycle && (!step || idleStep)
+        }
+
+        /** The stack as (simple class name, method), innermost first. */
+        private fun callerFrames(): List<Pair<String, String>> =
+            StackWalker.getInstance().walk { frames ->
+                frames
+                    .map { it.className.substringAfterLast('.').substringBefore('$') to it.methodName }
+                    .toList()
+            }
+
+        private fun callerFrame(): String =
+            StackWalker.getInstance().walk { frames ->
+                frames
+                    .filter { !it.className.startsWith("org.rsmod.api.testing") && !it.className.startsWith("java.") }
+                    .findFirst()
+                    .map { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+                    .orElse("?")
+            }
+
+        /** The stream the last step/ticker roll came from ([record] hashes its value there). */
+        private var lastTicker = false
+
+        private fun record(value: Int): Int {
+            if (lastTicker) tickerHash = tickerHash * 31 + value else stepHash = stepHash * 31 + value
+            return value
+        }
+
+        private fun ambientRecord(value: Int): Int {
+            ambientHash = ambientHash * 31 + value
+            return value
+        }
+
+        private fun counted(source: Source): Source {
+            lastTicker = source == Source.TICKER || source == Source.TICKER_PIN
+            when (source) {
+                Source.PIN,
+                Source.DEFAULT,
+                Source.FILL -> stepDraws++
+                Source.TICKER,
+                Source.TICKER_PIN -> tickerDraws++
+            }
+            return source
+        }
+
+        private fun ambientPin(min: Int, maxInclusive: Int): Int? {
+            ambientDraws++
+            val pinned = ambientPins.removeFirstOrNull() ?: return null
+            check(pinned in min..maxInclusive) {
+                "pinned ambient value $pinned is outside the roll's range $min..$maxInclusive " +
+                    "(called from ${callerFrame()})"
+            }
+            return pinned
+        }
+
+        /** [GameRandom.ambient] in tests: forced values first, then the per-test seeded stream. */
+        internal inner class AmbientRandomImpl : GameRandom {
+            override fun of(maxExclusive: Int): Int =
+                ambientRecord(ambientPin(0, maxExclusive - 1) ?: ambientDefault.of(maxExclusive))
+
+            override fun of(minInclusive: Int, maxInclusive: Int): Int =
+                ambientRecord(ambientPin(minInclusive, maxInclusive) ?: ambientDefault.of(minInclusive, maxInclusive))
+
+            override fun randomDouble(): Double =
+                (ambientPin(Int.MIN_VALUE, Int.MAX_VALUE)?.let { it / 100.0 } ?: ambientDefault.randomDouble())
+                    .also { ambientRecord(it.toBits().hashCode()) }
+
+            override fun ambient(): GameRandom = this
+        }
+
+        private val ambientImpl = AmbientRandomImpl()
+
         internal inner class InternalRandomImpl : GameRandom {
-            override fun of(maxExclusive: Int): Int {
-                return if (sequence.hasNext) {
-                    sequence.of(maxExclusive)
-                } else {
-                    default.of(maxExclusive)
-                }
-            }
+            override fun ambient(): GameRandom = ambientImpl
 
-            override fun of(minInclusive: Int, maxInclusive: Int): Int {
-                return if (sequence.hasNext) {
-                    sequence.of(minInclusive, maxInclusive)
-                } else {
-                    default.of(minInclusive, maxInclusive)
-                }
-            }
+            override fun of(maxExclusive: Int): Int = record(rawOf(maxExclusive))
 
-            override fun randomDouble(): Double {
-                return if (sequence.hasNext) {
-                    sequence.randomDouble()
-                } else {
-                    default.randomDouble()
+            private fun rawOf(maxExclusive: Int): Int =
+                when (counted(source(0, maxExclusive - 1))) {
+                    Source.PIN -> sequence.of(maxExclusive)
+                    Source.DEFAULT -> default.of(maxExclusive)
+                    Source.TICKER -> tickerDefault.of(maxExclusive)
+                    Source.TICKER_PIN -> tickerPinValue
+                    Source.FILL -> takeFill()
                 }
+
+            override fun of(minInclusive: Int, maxInclusive: Int): Int =
+                record(rawOf(minInclusive, maxInclusive))
+
+            private fun rawOf(minInclusive: Int, maxInclusive: Int): Int =
+                when (counted(source(minInclusive, maxInclusive))) {
+                    Source.PIN -> sequence.of(minInclusive, maxInclusive)
+                    Source.DEFAULT -> default.of(minInclusive, maxInclusive)
+                    Source.TICKER -> tickerDefault.of(minInclusive, maxInclusive)
+                    Source.TICKER_PIN -> tickerPinValue
+                    Source.FILL -> takeFill()
+                }
+
+            override fun randomDouble(): Double = rawDouble().also { record(it.toBits().hashCode()) }
+
+            private fun rawDouble(): Double =
+                when (counted(source(Int.MIN_VALUE, Int.MAX_VALUE))) {
+                    Source.PIN -> sequence.randomDouble()
+                    Source.DEFAULT -> default.randomDouble()
+                    Source.TICKER -> tickerDefault.randomDouble()
+                    Source.TICKER_PIN -> tickerPinValue / 100.0
+                    Source.FILL -> takeFill() / 100.0
+                }
+
+            private fun takeFill(): Int {
+                fillRemaining--
+                fillReads++
+                return fillValue
             }
         }
     }
@@ -1209,3 +1514,12 @@ constructor(
         }
     }
 }
+
+/** Seed of the test scope's ambient stream ([GameTestScope.VariableGameRandom.resetAmbient]). */
+private const val AMBIENT_SEED: Long = 246_802L
+
+/**
+ * [AMBIENT_SEED], or RSMOD_AMBIENT_SEED when set: the strict determinism check's negative control
+ * runs one sha with two ambient seeds and must see the draw counts change.
+ */
+private fun ambientSeed(): Long = System.getenv("RSMOD_AMBIENT_SEED")?.trim()?.toLongOrNull() ?: AMBIENT_SEED

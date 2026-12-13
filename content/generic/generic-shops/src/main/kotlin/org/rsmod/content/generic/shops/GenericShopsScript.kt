@@ -68,6 +68,9 @@ constructor(
         with(QuestTalk) { default(npcTypes, HarryNpcs.harry) { harry(it) } }
         // Yrsa (Rellekka): her transcript after the Fremennik Trials (clothes, the shoe makeover).
         with(QuestTalk) { default(npcTypes, HarryNpcs.yrsa) { yrsa(it) } }
+        // Betty (Port Sarim): her standard Talk-to when no quest (Hand in the Sand, Ethically
+        // Acquired Antiquities) claims it.
+        with(QuestTalk) { default(npcTypes, HarryNpcs.betty) { betty(it) } }
         for (vendor in GenericShopData.vendors) {
             val npc = GenericShopNpcs.byName.getValue(vendor.npc)
             // A Talk-to vendor goes through QuestTalk, so quests (e.g. the Barcrawl) can claim the
@@ -146,6 +149,20 @@ constructor(
      * Transcript:Harry, standard dialogue. The bowl options show with a water or water-and-seaweed
      * fishbowl carried; the tiny net is 10 coins (Wiki "Tiny net"), the empty fish food box free.
      */
+    /**
+     * Wiki Transcript:Betty "Standard dialogue". Outside the quest-gated options (Ethically Acquired
+     * Antiquities' notes, The Hand in the Sand's pink dye, which those quests' own talk handles), her
+     * menu has only "Can I see your wares?", so it plays straight through.
+     */
+    private suspend fun ProtectedAccess.betty(npc: Npc) {
+        startDialogue(npc) {
+            chatNpc(happy, "Hello again. What can I do for you?")
+            chatPlayer(quiz, "Can I see your wares?")
+            chatNpc(happy, "Of course.")
+        }
+        GenericShopData.shops.firstOrNull { it.inv == "magicshop" }?.let { openShop(it) }
+    }
+
     private suspend fun ProtectedAccess.harry(npc: Npc) {
         val water = carries(HarryRefs.fishbowl_water)
         val weed = carries(HarryRefs.fishbowl_water_weed)
@@ -340,4 +357,5 @@ internal object HarryRefs : org.rsmod.api.type.refs.obj.ObjReferences() {
 internal object HarryNpcs : org.rsmod.api.type.refs.npc.NpcReferences() {
     val harry = find("harry")
     val yrsa = find("viking_clothing_shopkeeper")
+    val betty = find("betty")
 }

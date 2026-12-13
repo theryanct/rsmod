@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.shuffledBySeed
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -262,7 +263,7 @@ class GhostsAhoyManual @Inject constructor(private val npcTypes: NpcTypeList) : 
     // Authored lines: Runedraw prompts and results (the Wiki doesn't transcribe the game).
     private suspend fun Dialogue.play(): Boolean {
         val seed = access.random.of(0, Int.MAX_VALUE - 1).toLong()
-        val bag = (0..9).shuffled(java.util.Random(seed)).toMutableList()
+        val bag = (0..9).shuffledBySeed(seed).toMutableList()
         var mine = 0
         var his = 0
         var iHold = false

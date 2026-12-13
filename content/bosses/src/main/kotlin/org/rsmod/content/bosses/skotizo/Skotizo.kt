@@ -9,6 +9,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.righthand
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.random.randomOrNullBySeed
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -201,7 +202,7 @@ constructor(
         if (fight.altars.none { it.awake }) return
         if (fight.ankou?.let(::alive) == true) return
         if (!SkotizoFight.forceAnkou && random.of(ankouOneIn) != 0) return
-        val spot = spotsAround(boss).randomOrNull(kotlin.random.Random(random.of(Int.MAX_VALUE))) ?: return
+        val spot = spotsAround(boss).randomOrNullBySeed(random.of(Int.MAX_VALUE)) ?: return
         val ankou = place(SkotizoNpcs.ankou, spot)
         nearestPlayer(boss)?.let { ankou.opPlayer2(it, aiInteractions) }
         fight.ankou = ankou
