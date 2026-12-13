@@ -250,7 +250,7 @@ constructor(
                             squaresB += square
                         }
                         if (locHandled(type, op) || (type !== base && locHandled(base, op))) continue
-                        val icpt = OpInterceptors.auditLoc(type, entity.shape, coords, op, base)
+                        val icpt = OpInterceptors.auditLoc(type, entity.shape, coords, op)
                         if (icpt == null) {
                             val why = region ?: note("loc", type.id, type.name, op)?.let { "note: $it" }
                             c1Add(c1, "loc", base.id, type.id, type.name, op, label, square, sample, why)
