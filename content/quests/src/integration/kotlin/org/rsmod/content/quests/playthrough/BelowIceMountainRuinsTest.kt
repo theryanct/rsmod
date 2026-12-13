@@ -1,4 +1,4 @@
-package org.rsmod.content.quests.belowicemountain
+package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.belowicemountain.BelowIceMountain
 import org.rsmod.content.quests.belowicemountain.BelowIceMountain.Companion.BELOW_ICE_MOUNTAIN
 import org.rsmod.content.quests.belowicemountain.BelowIceMountain.Companion.DOOR
 import org.rsmod.content.quests.belowicemountain.BelowIceMountain.Companion.INSIDE
