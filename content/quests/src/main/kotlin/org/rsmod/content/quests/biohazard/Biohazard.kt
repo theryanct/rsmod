@@ -105,6 +105,9 @@ constructor(
             register(npcTypes, BioNpcs.jerico, BIOHAZARD, wants = { state in STARTED until COMPLETE }) {
                 talkJerico(it)
             }
+            default(npcTypes, BioNpcs.jerico) { talkJericoStandard(it) }
+            default(npcTypes, BioNpcs.kilron) { talkKilronStandard(it) }
+            default(npcTypes, BioNpcs.omart) { talkOmartStandard(it) }
             // After the quest too: his Wiki "after returning the distillator" line (he said nothing).
             register(npcTypes, BioNpcs.omart, BIOHAZARD, wants = { state >= STARTED }) {
                 talkOmart(it)
@@ -348,6 +351,40 @@ constructor(
                 setState(ELENA_TOLD)
             }
             state == ELENA_TOLD -> runQuestSection(npc, dialogue, "Talking to Elena again before talking to the King")
+        }
+    }
+
+    private suspend fun ProtectedAccess.talkJericoStandard(npc: Npc) {
+        // Authored lines (Wiki Transcript:Jerico, standard dialogue: not on this quest's page).
+        startDialogue(npc) {
+            chatPlayer(neutral, "Hello.")
+            chatNpc(neutral, "How's it going?")
+            chatPlayer(happy, "Good thanks. Just passing by.")
+        }
+    }
+
+    /**
+     * Kilron before the ladder step: the Wiki's "Standard dialogue, Before Plague City" (the transcript
+     * has no tier for Plague City done, Song of the Elves not: it is the same npc, so the same words).
+     */
+    private suspend fun ProtectedAccess.talkKilronStandard(npc: Npc) {
+        // Authored lines (Wiki Transcript:Kilron, standard dialogue: not on this quest's page).
+        startDialogue(npc) {
+            chatPlayer(neutral, "Hello there.")
+            chatNpc(neutral, "Hello.")
+            chatPlayer(neutral, "How are you?")
+            chatNpc(neutral, "Busy.")
+        }
+    }
+
+    /** Omart before the quest: the Wiki's "Standard dialogue" (same note as Kilron's). */
+    private suspend fun ProtectedAccess.talkOmartStandard(npc: Npc) {
+        // Authored lines (Wiki Transcript:Omart, standard dialogue: not on this quest's page).
+        startDialogue(npc) {
+            chatPlayer(neutral, "Hello there.")
+            chatNpc(neutral, "Hello.")
+            chatPlayer(neutral, "How are you?")
+            chatNpc(neutral, "Fine thanks.")
         }
     }
 
