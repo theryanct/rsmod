@@ -35,6 +35,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
@@ -604,22 +605,27 @@ constructor(
             )
             return
         }
-        invDel(inv, McObjs.bat_bones)
         val thrantax = Npc(npcTypes[McNpcs.thrantax], STAR.translate(1, 1))
         npcRepo.add(thrantax, THRANTAX_TICKS)
         var bound = false
         val hooks = SimpleQuestHooks(options = mapOf("Snarthon Candtrick Termanto" to { bound = true }))
-        runQuestSection(
-            thrantax,
-            dialogue,
-            "Dropping bat bones on the ritual circle with a lit black candle after reading the incantation",
-            hooks,
-            speakers,
-        )
-        npcRepo.del(thrantax, 1)
-        if (bound) {
-            invDel(inv, McObjs.lit_black_candle)
-            setState(BOUND)
+        // The bones are used up with the incantation: a chat closed before it is spoken keeps them,
+        // one closed after it still binds (the words are said).
+        commitOnClose({
+            npcRepo.del(thrantax, 1)
+            if (bound) {
+                invDel(inv, McObjs.bat_bones)
+                invDel(inv, McObjs.lit_black_candle)
+                setState(BOUND)
+            }
+        }) {
+            runQuestSection(
+                thrantax,
+                dialogue,
+                "Dropping bat bones on the ritual circle with a lit black candle after reading the incantation",
+                hooks,
+                speakers,
+            )
         }
     }
 

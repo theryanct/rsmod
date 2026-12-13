@@ -953,6 +953,7 @@ class PlaythroughRunner(
             step is PlaythroughStep.Give || step is PlaythroughStep.GrantIfMissing ||
             step is PlaythroughStep.SetVarp || step is PlaythroughStep.SetVarbit ||
             step is PlaythroughStep.QuestGates || step is PlaythroughStep.PinRandom ||
+            step is PlaythroughStep.InterruptOnce ||
             step is PlaythroughStep.PinTickerRandom || step is PlaythroughStep.FillRandom ||
             step === PlaythroughStep.ClearPins || step is PlaythroughStep.PreloadZone ||
             step is PlaythroughStep.WorldNpc || step is PlaythroughStep.PlaceLoc
@@ -1555,6 +1556,7 @@ class PlaythroughRunner(
         // A step pinned by the pinRandom just before it rolls again when it is done again (an
         // offer re-made after a close): queue the same values for every redo.
         val pins = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
+        val once = playthrough.steps.getOrNull(stepIndex - 2) is PlaythroughStep.InterruptOnce
         var pages = 0
         val spareLeft = HashMap(PlaythroughMode.spare)
         while (true) {
@@ -1591,6 +1593,7 @@ class PlaythroughRunner(
             val changed = after.state != before.state || after.items != before.items
             val done =
                 when {
+                    once -> true
                     expects.isEmpty() -> changed
                     trivial -> false
                     else -> reached(expects)
@@ -1837,6 +1840,7 @@ class PlaythroughRunner(
             is PlaythroughStep.PinRandom -> {
                 for (value in step.values) scope.random.then = value
             }
+            is PlaythroughStep.InterruptOnce -> Unit
             is PlaythroughStep.PinTickerRandom -> {
                 scope.random.pinTicker(step.caller, *step.values.toIntArray())
             }
@@ -1875,6 +1879,9 @@ class PlaythroughRunner(
 
     /** Text the last [drive] put on interface components (chat names, lines, boxes), in order. */
     private val heard = ArrayList<String>()
+
+    /** The step [heard] was last filled for, see [drive]. */
+    private var heardStep = -1
 
     private fun expectHeard(step: PlaythroughStep.ExpectHeard) {
         fun norm(text: String) = text.replace(Regex("<br\\s*/?>"), " ").replace(Regex("\\s+"), " ").trim()
@@ -3056,7 +3063,10 @@ class PlaythroughRunner(
         val closeAfterPages = closeAfter ?: softCloseAfter
         val lenient = PlaythroughMode.lenientOptions || lenientRedo
         var firstPicks = 0
-        heard.clear()
+        // Interrupt mode: a step done again after a close keeps what its earlier attempts showed
+        // (the lines the player did see), as a re-talk after a committed hand-in says something else.
+        if (!(PlaythroughMode.interrupt && heardStep == stepIndex)) heard.clear()
+        heardStep = stepIndex
         // Tick 0 reads what a synchronously launched action (held ops) already wrote.
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) tick()
