@@ -48,7 +48,7 @@ class NatureGrottoBridgeTest {
                     hpBefore = it.hitpoints
                 }
                 pinRandom(*pins)
-                locOp("druidjump_loc", "Jump", near = BRIDGE, radius = 3, from = SWAMP_SIDE)
+                locOp("druidjump_loc", "Jump", near = BRIDGE, radius = 0, from = SWAMP_SIDE)
                 if (fails) expectMessage("You slip and fall into the swamp!")
                 expectNear(ISLAND_SIDE, radius = 0)
                 server("xp and damage") {
@@ -67,7 +67,10 @@ class NatureGrottoBridgeTest {
         /** NatureSpirit's jump ends: the swamp side and the island side of the bridge. */
         val SWAMP_SIDE = CoordGrid(3440, 3328, 0)
         val ISLAND_SIDE = CoordGrid(3440, 3332, 0)
-        /** Between the two ends: the bridge loc. */
-        val BRIDGE = CoordGrid(3440, 3330, 0)
+        /**
+         * The swamp-side jump loc, next to [SWAMP_SIDE] (real map `druidjump_loc` at 3440/3441 x
+         * 3329 and 3331: the island-side pair can't be reached from the swamp).
+         */
+        val BRIDGE = CoordGrid(3440, 3329, 0)
     }
 }
