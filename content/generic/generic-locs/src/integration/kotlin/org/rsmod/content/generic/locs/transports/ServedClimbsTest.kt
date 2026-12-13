@@ -155,13 +155,12 @@ class ServedClimbsTest {
                 stand = CoordGrid(1692, 3230, 0),
             )
             climb(
-                "moki_stairs",
-                "Climb-up",
-                CoordGrid(1284, 9496, 0),
-                listOf(CoordGrid(1283, 9496, 1)),
+                "goblin_ladder_top",
+                "Climb-down",
+                CoordGrid(2954, 3497, 2),
+                listOf(CoordGrid(2953, 3497, 0)),
                 LocAngle.South,
-                // Its forced approach is the west side, as for the partner on level 1.
-                stand = CoordGrid(1283, 9496, 0),
+                stand = CoordGrid(2953, 3497, 2),
             )
         }
 
