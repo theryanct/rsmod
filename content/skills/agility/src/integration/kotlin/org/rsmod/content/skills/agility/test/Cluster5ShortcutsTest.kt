@@ -53,30 +53,39 @@ class Cluster5ShortcutsTest {
         }
 
     /**
-     * The page's second spot (Wiki map 2888,3661): 3804 at 2887,3661, Shortest Path transports.tsv
-     * 2887,3662 <-> 2887,3660. Before its row, the Agility binding of 3804 answered "Nothing
-     * interesting happens." here and broke the generic transport (MyArm strict route).
+     * The page's second pair (Wiki map pin 2888,3661; cache map 3803 at 2888,3661 and 3804 at
+     * 2887,3661, rotation 2), Shortest Path transports.tsv 2888,3662 <-> 2888,3660 and 2887,3662 <->
+     * 2887,3660. Before their rows, the Agility binding answered "Nothing interesting happens." here
+     * and broke the generic transports (MyArm strict route).
      */
     @Test
-    fun GameTestState.`trollheim very easy rocks second spot climbs south with the wiki xp`() =
-        runGameTest(Agility::class) {
-            player.stats[stats.agility] = 15
-            player.placeAt(SOUTH_SPOT_NORTH)
-            val xp = player.statMap.getFineXP(stats.agility)
-            player.opLoc1(
-                placeMapLoc(
-                    SOUTH_SPOT_ROCKS,
-                    locTypes[AgilityLocs.byName.getValue("troll_mountain_shortcut_climbingrocks2")],
-                    shape = LocShape.GroundDecor,
-                    angle = LocAngle.West,
-                )
+    fun GameTestState.`trollheim very easy rocks second pair 3804 climbs south with the wiki xp`() =
+        runGameTest(Agility::class) { climbSecondPair("troll_mountain_shortcut_climbingrocks2", 2887) }
+
+    @Test
+    fun GameTestState.`trollheim very easy rocks second pair 3803 climbs south with the wiki xp`() =
+        runGameTest(Agility::class) { climbSecondPair("troll_mountain_shortcut_climbingrocks1", 2888) }
+
+    private fun GameTestScope.climbSecondPair(name: String, x: Int) {
+        val north = CoordGrid(x, 3662, 0)
+        val south = CoordGrid(x, 3660, 0)
+        player.stats[stats.agility] = 15
+        player.placeAt(north)
+        val xp = player.statMap.getFineXP(stats.agility)
+        player.opLoc1(
+            placeMapLoc(
+                CoordGrid(x, 3661, 0),
+                locTypes[AgilityLocs.byName.getValue(name)],
+                shape = LocShape.GroundDecor,
+                angle = LocAngle.East,
             )
-            advanceUntil({ player.statMap.getFineXP(stats.agility) != xp }, timeoutTicks = 16) {
-                "no xp (at ${player.coords}; messages ${messages()})"
-            }
-            assertEquals(SOUTH_SPOT_SOUTH, player.coords, "not on the far side")
-            assertEquals(XP_FINE, player.statMap.getFineXP(stats.agility) - xp, "Wiki: 1 xp")
+        )
+        advanceUntil({ player.statMap.getFineXP(stats.agility) != xp }, timeoutTicks = 16) {
+            "no xp (at ${player.coords}; messages ${messages()})"
         }
+        assertEquals(south, player.coords, "not on the far side")
+        assertEquals(XP_FINE, player.statMap.getFineXP(stats.agility) - xp, "Wiki: 1 xp")
+    }
 
     private fun GameTestScope.messages(): List<String> =
         client.filterIsInstance<MessageGame>().map { it.message }
@@ -95,10 +104,6 @@ class Cluster5ShortcutsTest {
         val EAST_SIDE = CoordGrid(2886, 3683, 0)
         val WEST_SIDE = CoordGrid(2884, 3683, 0)
         val ROCKS = CoordGrid(2885, 3683, 0)
-        /** Shortest Path transports.tsv: 3804 "Climb" 2887,3662 <-> 2887,3660 (rock between). */
-        val SOUTH_SPOT_NORTH = CoordGrid(2887, 3662, 0)
-        val SOUTH_SPOT_SOUTH = CoordGrid(2887, 3660, 0)
-        val SOUTH_SPOT_ROCKS = CoordGrid(2887, 3661, 0)
         const val XP_FINE = 10
         const val LEVEL_REFUSAL = "You need an Agility level of 15 to use this shortcut."
     }
