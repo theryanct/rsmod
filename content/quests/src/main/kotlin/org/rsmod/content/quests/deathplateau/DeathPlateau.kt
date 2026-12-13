@@ -415,13 +415,14 @@ constructor(
                             ),
                         boxes =
                             mapOf(
-                                "You give Tenzing the Spiked boots." to { invDel(inv, DpObjs.spiked_boots); false },
-                                "You give Tenzing the loaves of bread and the cooked trout." to {
+                                // The hand-overs are taken with the map (one box), so a chat closed between
+                                // the lines doesn't leave Tenzing without his boots and supplies.
+                                "You give Tenzing the Spiked boots." to { false },
+                                "You give Tenzing the loaves of bread and the cooked trout." to { false },
+                                "Tenzing has given you a map of the secret way!" to {
+                                    invDel(inv, DpObjs.spiked_boots)
                                     invDel(inv, DpObjs.bread, SUPPLIES)
                                     invDel(inv, DpObjs.trout, SUPPLIES)
-                                    false
-                                },
-                                "Tenzing has given you a map of the secret way!" to {
                                     give(DpObjs.map)
                                     setFlag(MAP_GIVEN) // QH 70: sub-progress (was our 60 -> 70).
                                     false
