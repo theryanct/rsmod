@@ -14,6 +14,8 @@ import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
+import org.rsmod.api.player.stat.rangedLvl
+import org.rsmod.api.player.stat.strengthLvl
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onApLoc1
@@ -31,8 +33,10 @@ import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegAllowed
 import org.rsmod.content.skills.agility.dorgesh.DorgeshState.agilityLegCrossed
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -59,6 +63,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val collision: CollisionFlagMap,
     private val diaries: AchievementDiaries,
+    private val objTypes: ObjTypeList,
 ) : PluginScript() {
     /** Player -> (course key, last obstacle step completed in order). */
     private val progress = WeakHashMap<Player, Pair<String, Int>>()
@@ -270,6 +275,9 @@ constructor(
             mes("You need to complete ${gate.quest} to use this shortcut.")
             return
         }
+        // Item and other-skill refusals are silent: neither the Wiki nor the cache gives their
+        // lines (Wiki "Mith grapple": "Both items must be equipped"; levels per shortcut page).
+        if (!hasItems(shortcut.items) || !hasSkills(shortcut.skills)) return
         if (player.agilityLvl < shortcut.level) {
             mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
             return
@@ -281,7 +289,8 @@ constructor(
         val b = resolve(shortcut.sideB)
         val end = if (distance(player.coords, a) <= distance(player.coords, b)) b else a
         if (end == a && shortcut.locs.any { it in ONE_WAY_LOCS }) {
-            mes("You can't climb back up the rocks from here.") // Authored (not Wiki).
+            // Authored (not Wiki); the item-gated rows refuse silently (no source gives a line).
+            if (shortcut.items == null) mes("You can't climb back up the rocks from here.")
             return
         }
         val failure = shortcut.failure
@@ -334,6 +343,15 @@ constructor(
         }
         // Kourend & Kebos Medium: "Use the boulder leap shortcut in the Arceuus essence mine."
         if ("archeuus_runestone_shortcut_boulder" in shortcut.locs) diaries.complete(player, DiaryTask.KourendBoulderLeap)
+        // Falador Medium: "Grapple up and then jump off the north Falador wall." (Wiki "Rough
+        // wall (Falador)": not without the grapple; these rows need it)
+        if (shortcut.locs.any { it in FALADOR_GRAPPLE_WALLS }) {
+            diaries.complete(player, DiaryTask.FaladorNorthWall)
+        }
+        // Ardougne Medium: "Grapple over Yanille's south wall." (Wiki "Wall (Yanille)": likewise)
+        if ("xbows_yanille_castlewall" in shortcut.locs) {
+            diaries.complete(player, DiaryTask.ArdyYanilleWall)
+        }
         // Falador Medium: "Squeeze through the crevice in the Dwarven mines." (either way)
         if ("dwarf_mines_sc_wall_crack" in shortcut.locs) {
             diaries.complete(player, DiaryTask.FaladorDwarvenCrevice)
@@ -360,6 +378,25 @@ constructor(
         failure.landing?.let { agilityLand(resolve(it)) }
         queueHit(1, HitType.Typeless, random.of(failure.minDamage, failure.maxDamage))
     }
+
+    /** Every obj (and one obj of each category) of agility.tsv column 13 worn or carried. */
+    private fun ProtectedAccess.hasItems(items: AgilityData.Items?): Boolean {
+        if (items == null) return true
+        val wornObjs = worn.filterNotNull()
+        val categories = items.wornCategories.map { AgilityItemCategories.byName.getValue(it) }
+        val wornTypes = items.worn.map { AgilityItemObjs.byName.getValue(it) }
+        val carriedTypes = items.carried.map { AgilityItemObjs.byName.getValue(it) }
+        return wornTypes.all { type -> wornObjs.any { it.isType(type) } } &&
+            categories.all { cat -> wornObjs.any { objTypes[it].isCategoryType(cat) } } &&
+            carriedTypes.all { type -> inv.any { it.isType(type) } }
+    }
+
+    /** agility.tsv column 14: the other skills' levels (AgilityData.OTHER_SKILLS). */
+    private fun ProtectedAccess.hasSkills(skills: Map<String, Int>): Boolean =
+        skills.all { (stat, level) ->
+            val current = if (stat == "strength") player.strengthLvl else player.rangedLvl
+            current >= level
+        }
 
     /** Tiles from the player to the nearer side of [row]. */
     private fun ProtectedAccess.reach(row: Shortcut): Int =
@@ -452,6 +489,9 @@ constructor(
                 // Trollheim rocks into the Wilderness: ground rocks on a slope, climbed from the top tile
                 // 2950,3681 beside them (shortcut sweep, CI 48048847920).
                 "trollheim_wildy_climb_rocks" to 2,
+                // Catherby grapple rocks (blockwalk, on the cliff top at 2869,3429): fired from the
+                // Shortest Path origin 2866,3428 below, 3 tiles off.
+                "xbows_rock_hilltop_basic" to 3,
             )
         /**
          * Tiles from a stepping stone the jump starts from: shortcut sides are the bank tiles, up to
@@ -469,6 +509,19 @@ constructor(
                 "archeuus_runestone_shortcut_boulder",
                 // Wiki "Rocky handholds (God Wars Dungeon, Wilderness)": the final step is one-way.
                 "godwars_climbing_rocks_plain_down",
+                // Wiki "Rocks (Catherby)": "a one-way shortcut when using a grapple".
+                "xbows_rock_hilltop_basic",
+                // Grapples onto the Falador / Yanille wall tops: Shortest Path has them one way
+                // only (down is the Jump rows).
+                "xbows_fai_falador_castle_walls_hillskew",
+                "xbows_fai_falador_castle_arches_hillskew",
+                "xbows_yanille_castlewall",
+            )
+        /** Falador Medium's north wall grapple locs (Wiki "Rough wall (Falador)": 17049, 17050). */
+        val FALADOR_GRAPPLE_WALLS =
+            setOf(
+                "xbows_fai_falador_castle_walls_hillskew",
+                "xbows_fai_falador_castle_arches_hillskew",
             )
         /** Wiki "Rocks (Tirannwn)": the advanced shortcut's Agility level. */
         const val ELVEN_ADVANCED_LEVEL = 85
