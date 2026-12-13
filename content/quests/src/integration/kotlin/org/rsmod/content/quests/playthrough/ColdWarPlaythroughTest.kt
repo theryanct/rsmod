@@ -148,7 +148,7 @@ class ColdWarPlaythroughTest {
                 talk(
                     "fred_the_farmer",
                     at = FRED,
-                    options = listOf("I need to talk to you about penguins.", "Bully Fred"),
+                    options = speakAbout("Cold War") + listOf("I need to talk to you about penguins.", "Bully Fred"),
                 )
                 expectState(ColdWar.real(ColdWar.FRED_DONE))
                 npcOp("peng_multi_larry_lumb", "Tuxedo-time")

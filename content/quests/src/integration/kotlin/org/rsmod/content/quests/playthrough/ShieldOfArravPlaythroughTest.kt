@@ -138,7 +138,7 @@ class ShieldOfArravPlaythroughTest {
                 expectCarrying("arravcertificate_lft")
                 heldOp("arravcertificate_rht", "Inspect", options = listOf("Yes."), expectDialogue = true)
                 expectCarrying("arravcertificate")
-                talk("king_roald", at = KING, options = listOf(SHIELD_OPTION))
+                talk("king_roald", at = KING, options = speakAbout("Shield of Arrav") + listOf(SHIELD_OPTION))
                 expectComplete()
                 expectCarrying("coins", REWARD_COINS)
                 expectJournal("I searched the Black Arm Gang Headquarters and found half of the Shield of Arrav")
