@@ -17,7 +17,7 @@ import org.rsmod.map.CoordGrid
  * ([merlinsCrystalSteps], unchecked).
  *
  * Not covered: the magic whistles' trips (blowing one between the Brimhaven pillars and back, the
- * runner can't walk to the pillars; the whistles from Draynor Manor are given), the Titan's chat
+ * runner can't walk to the pillars; the two whistles are taken from the Draynor Manor table), the Titan's chat
  * and the fight itself (`kill` deals one hit with Excalibur wielded), ringing the Grail bell by the
  * castle bricks (the runner teleports next to the Fisher King), the fisherman and the knights'
  * chatter, the magic feather's directions, prodding the sacks, and taking the Grail from the
@@ -64,9 +64,13 @@ class HolyGrailPlaythroughTest {
                 )
                 expectState(HolyGrail.PRIEST)
                 expectCarrying("holy_table_napkin")
-                // 5: two magic whistles (Draynor Manor); through the pillars to the Fisher Realm,
-                // where the Black Knight Titan only falls to Excalibur.
-                give("magic_whistle", 2)
+                // 5: two magic whistles, taken from the table on Draynor Manor's top floor (the
+                // quest's objs.toml spawns, 2_48_52_35_31 = 3107,3359 plane 2; Quest Helper
+                // takeWhistles, qh_steps.tsv 3107,3359,2); through the pillars to the Fisher
+                // Realm, where the Black Knight Titan only falls to Excalibur.
+                pickUp("magic_whistle", near = WHISTLE_TABLE, radius = 1)
+                pickUp("magic_whistle", near = WHISTLE_TABLE, radius = 1)
+                expectCarrying("magic_whistle", 2)
                 setLevel("attack", 20)
                 wear("excalibur")
                 kill("black_knight_titan", at = CoordGrid(2778, 4722, 0), scripted = true)
@@ -105,4 +109,9 @@ class HolyGrailPlaythroughTest {
                 expectNotCarrying("holy_grail")
             }
         )
+
+    private companion object {
+        /** The magic whistles' spawn (quest objs.toml `2_48_52_35_31`): Draynor Manor's top-floor table. */
+        val WHISTLE_TABLE = coords("2_48_52_35_31")
+    }
 }

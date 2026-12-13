@@ -16,8 +16,8 @@ import org.rsmod.map.CoordGrid
  *
  * Grish starts it once his requirements are met (the other quests completed, the levels set).
  * Not driven: the stairs and stone doors (the runner teleports next to each target), the
- * zombie and Slash Bash fights (their kill events are published), taking their floor drops (the
- * obj take script isn't loaded: the backpack and artefact are given), and the portrait's Crafting
+ * zombie and Slash Bash fights (their kill events are published; Slash Bash's ogre artefact is
+ * taken from his floor drop), the zombie's backpack (given), and the portrait's Crafting
  * roll (a good portrait is given after the papyrus is drawn on). The coffin lid's Strength roll is
  * retried until the prism comes out.
  */
@@ -187,8 +187,10 @@ class ZogreFleshEatersPlaythroughTest {
                 locOp("zogre_stand", "Search", near = STAND, expectDialogue = true)
                 npcKilled("zogre_slash_bash", at = BASH, scripted = true)
                 expectState(12)
-                // His ogre artefact (see the class doc) to Grish.
-                give("zogre_artifacts")
+                // He drops the ogre artefact where he falls (ZogreFleshEaters.npcKilled); taken
+                // from the floor, not placed if missing. Then to Grish.
+                pickUp("zogre_artifacts", near = BASH, placeIfMissing = false)
+                expectCarrying("zogre_artifacts")
                 talk("zogre_ogre_shaman", options = listOf("Yeah, I have them here!"))
                 expectComplete()
                 expectNotCarrying("zogre_artifacts")
