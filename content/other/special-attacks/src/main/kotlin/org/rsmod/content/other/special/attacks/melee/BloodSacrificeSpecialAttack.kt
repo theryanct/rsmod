@@ -163,7 +163,7 @@ class BloodSacrificeScript @Inject constructor(private val npcHitModifier: Stand
         if (!target.isSlotAssigned) return
         if (target.coords.level != attacker.coords.level) return
         // Size-aware: tiles between the attacker and the nearest edge of the target.
-        if (attacker.distanceTo(target) >= BloodSacrificeSpecialAttack.ESCAPE_TILES) return
+        if (attacker.distanceTo(target) >= 0) return
         val damage = BloodSacrificeSpecialAttack.SACRIFICE_DAMAGE
         when (target) {
             is Npc -> {
