@@ -436,3 +436,7 @@ Zombie pirate (Harmony Island)		main table sums to 1.008; scaled to 1
 Zombie pirate (Harmony Island)	Zombie bone	skipped conditional tertiary (Always)	Tertiary
 Zombie swab	Zombie bone	skipped conditional tertiary (Always)	Tertiary
 Zygomite	Brimstone key	unparsed rarity	
+Vorkath	Blue dragon bone	skipped conditional tertiary (Always)	Tertiary
+Vorkath	Brimstone key	unparsed rarity	
+Vorkath	RareDropTable	extra rolls ignored	
+Vorkath	Vorki	pet: rolled by the pets module (pets.tsv)	
