@@ -133,6 +133,47 @@ class PohStyleHotspotsTest {
         }
 
     /**
+     * Wiki "Formal garden" Big plant footnote: "A watering can with at least 1 dose is required for
+     * placing bagged plants"; "Bagged sunflower": level 66, planted in the formal garden. The Big
+     * plant 1 space (poh_posh_garden_2) refuses a Sunflower without a filled can, builds it with one.
+     */
+    @Test
+    fun GameTestState.`a formal garden sunflower needs a filled watering can`() =
+        plantsWithCan(FORMAL, "poh_posh_garden_2", SUNFLOWER, "poh_sapling_flowera1", "poh_flowera1")
+
+    /**
+     * Wiki "Superior garden" Topiary footnote: "A watering can with at least 1 dose is required.";
+     * "Topiary bush": level 65, a bagged topiary hedge. The topiary space refuses it without a
+     * filled can, builds it with one.
+     */
+    @Test
+    fun GameTestState.`a superior garden topiary bush needs a filled watering can`() =
+        plantsWithCan(SUPERIOR, "poh_superior_garden_hotspot_topiary", TOPIARY, "poh_sapling_hedge4", "poh_topiary_null")
+
+    /** Build menu slot 1 on [spot] at room tile [at]: refused with an empty can, built with a full one. */
+    private fun GameTestState.plantsWithCan(room: Int, spot: String, at: Pair<Int, Int>, bagged: String, built: String) =
+        inHouse(room = room) { deps, roomSw, contents ->
+            val tile = roomSw(4, 5).translate(at.first, at.second)
+            val space = find(tile, spot)
+            stand(tile.translate(2, 0))
+            give(listOf("hammer" to 1, "poh_saw" to 1, bagged to 1, "watering_can_0" to 1))
+            player.opLoc5(space)
+            advance(ticks = 2)
+            resumeFurniture(deps, contents, slot = 1)
+            advance(ticks = 4)
+            assertTrue(findOrNull(tile, built) == null) { "$built built without a filled can" }
+            assertTrue(player.inv.objs.any { it?.id == obj(bagged) }) { "the $bagged was used up" }
+            give(listOf("hammer" to 1, "poh_saw" to 1, bagged to 1, "watering_can_8" to 1))
+            stand(tile.translate(2, 0))
+            player.opLoc5(find(tile, spot))
+            advance(ticks = 2)
+            resumeFurniture(deps, contents, slot = 1)
+            advance(ticks = 4)
+            assertTrue(findOrNull(tile, built) != null) { "no $built at $tile ${messages()}" }
+            assertTrue(player.inv.objs.none { it?.id == obj(bagged) }) { "the $bagged wasn't used" }
+        }
+
+    /**
      * The throne room's poh_throne_room_3_<style> locs are its Floor space (Wiki "Floor space": ids
      * 15427-15432, options Floor decoration / Steel cage / Trapdoor / magic cages = the cache's
      * throneroom_cage_hotspot), not the wall crest group: an oak decoration built on the
@@ -356,6 +397,8 @@ class PohStyleHotspotsTest {
         const val PARLOUR = 2
         const val CHAPEL = 6
         const val THRONE = 17
+        const val SUPERIOR = 9
+        const val FORMAL = 26
         /** The rev 243 furniture menu's per-entry clientscript (ProtectedAccess.furnitureMenu). */
         const val FURNITURE_ENTRY_SCRIPT = 1404
         /**
@@ -369,6 +412,9 @@ class PohStyleHotspotsTest {
         /** Room-local tiles at rotation 0 (tools/construction/poh_template_scan.json). */
         val WINDOW = 0 to 2
         val BIG_TREE = 1 to 5
+        /** Formal garden Big plant 1 space (poh_posh_garden_2); superior garden topiary space. */
+        val SUNFLOWER = 1 to 6
+        val TOPIARY = 0 to 6
         /** Throne room: a Decoration space tile and the four Floor space tiles. */
         val CREST = 3 to 7
         val FLOOR = listOf(3 to 3, 3 to 4, 4 to 3, 4 to 4)
