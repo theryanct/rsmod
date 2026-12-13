@@ -112,7 +112,35 @@ def sc(added, changed, ship=NONE, packages=None):
 
 sj = rr.scenario_junit
 
+# constituent_rows (verify.py's bundle row, bundle_check (ii)): each row decided on the item's own
+# rail inputs + SHIP, its problems prefixed with the row, scenario classes passed through.
+CLEAN = {"added": {}, "ship": NONE, "features_added": 0, "exempt_added": 0, "gates": GATES, "gmap": GMAP,
+         "fixtures": FIX, "found": FOUND, "unhandled": (), "dels": None, "messages": ["fix: thing"],
+         "kept": [], "added_paths": []}
+
+
+def crow(paths=(), **over):
+    return rr.constituent_rows(dict(CLEAN, **over), list(paths), {})
+
+
+def heads(res):
+    return [p.split(":")[0] for p in res[0]]
+
+
 CASES = [
+    ("constituent: clean item has no problems and no classes", crow(), ([], {})),
+    ("constituent: baseline grew without a reason -> ratchet-guard",
+     heads(crow(added={"tools/ci/full_runner_gaps_baseline.txt": 3})), ["ratchet-guard"]),
+    ("constituent: gate changed without its fixture -> ci-rail",
+     heads(crow(["tools/ci/g.py"], ship=SHIP_CI, kept=["tools/ci/g.py"])), ["ci-rail"]),
+    ("constituent: ESC cited, code only -> diff-requires",
+     heads(crow(messages=["fix(quests): ESC-41 stuck"], kept=[KT])), ["diff-requires"]),
+    ("constituent: new handler without a test -> scenario-test",
+     heads(crow([FK], added_paths=[FK], kept=[FK])), ["scenario-test"]),
+    ("constituent: scenario classes come back for the bundle XML",
+     crow([FK, FT], added_paths=[FK], kept=[FK, FT]), ([], {FM: ["FishingScenarioTest"]})),
+    ("constituent: rows read the item's own SHIP (ratchet-guard reason excuses the growth)",
+     crow(added={"tools/ci/full_runner_gaps_baseline.txt": 3}, ship=SHIP_RG)[0], []),
     # parse_ship
     ("ship: keys at line start with a reason", rr.parse_ship("ci-rail: x\nno-test: y"), {"ci-rail": "x", "no-test": "y"}),
     ("ship: empty reason does not count", rr.parse_ship("ratchet-guard:   \nci-rail:"), {}),

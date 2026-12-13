@@ -421,6 +421,28 @@ def scenario_module(path):
     return None
 
 
+def constituent_rows(rail, paths_nr, packages):
+    """bundle_check (ii): one constituent's ratchet-guard, ci-rail, diff-requires and scenario-test on
+    merge-base(main, item)..item, read against its SHIP text. rail: verify.rail_inputs() for that
+    range; paths_nr: its --no-renames paths; packages: {integration test path: package}.
+    -> ([problem lines, each prefixed with its row], {module: [scenario test classes]})."""
+    out = []
+    ok, d = ratchet_guard(rail["added"], rail["ship"], rail["features_added"], rail["exempt_added"])
+    if not ok:
+        out.append(f"ratchet-guard: {d}")
+    ok, d = ci_rail(paths_nr, rail["ship"], rail["gates"], rail["gmap"], rail["fixtures"], rail["found"],
+                    rail["unhandled"], rail["dels"])
+    if not ok:
+        out.append(f"ci-rail: {d}")
+    ok, d = diff_requires(rail["messages"], rail["kept"], rail["ship"])
+    if not ok:
+        out.append(f"diff-requires: {d}")
+    ok, d, classes = scenario_test(rail["added_paths"], rail["kept"], rail["ship"], packages)
+    if not ok:
+        out.append(f"scenario-test: {d}")
+    return out, classes
+
+
 def scenario_tests(module, changed):
     """Kotlin files under <module>/src/integration/kotlin/ the diff adds or changes (no resources)."""
     root = module + "/src/integration/kotlin/"

@@ -257,33 +257,19 @@ def full_suite(run, sha, signals, tmp, prefix=FULL_JOB):
 
 
 def constituent_rail(item, ship_text, run):
-    """bundle_check (ii)+(iii) for one constituent: its ratchet-guard, ci-rail and diff-requires
-    rows on merge-base(origin/main, item)..item against its SHIP text (pure git; ci-rail's fixture
-    signals come from the bundle run's boot log), and its scenario classes. -> (problems, classes)."""
+    """bundle_check (ii)+(iii) for one constituent: git inputs for merge-base(origin/main, item)..item
+    (ci-rail's fixture signals come from the bundle run's boot log), decided by
+    rail_rows.constituent_rows against its SHIP text. -> (problems, classes)."""
     base = sh("git", "merge-base", "origin/main", item).strip()
     rail = rail_inputs(base, item, run, ship_text)
     paths_nr = sorted(names("--no-renames", base, item))
-    out = []
-    ok, d = rr.ratchet_guard(rail["added"], rail["ship"], rail["features_added"], rail["exempt_added"])
-    if not ok:
-        out.append(f"ratchet-guard: {d}")
-    ok, d = rr.ci_rail(paths_nr, rail["ship"], rail["gates"], rail["gmap"], rail["fixtures"], rail["found"],
-                       rail["unhandled"], rail["dels"])
-    if not ok:
-        out.append(f"ci-rail: {d}")
-    ok, d = rr.diff_requires(rail["messages"], rail["kept"], rail["ship"])
-    if not ok:
-        out.append(f"diff-requires: {d}")
     pkgs = {}
     for t in rail["kept"]:
         if "/src/integration/kotlin/" in t and t.endswith(".kt"):
             pm = PKG_LINE.search(sh("git", "show", f"{item}:{t}", check=False) or "")
             if pm:
                 pkgs[t] = pm.group(1)
-    ok, d, classes = rr.scenario_test(rail["added_paths"], rail["kept"], rail["ship"], pkgs)
-    if not ok:
-        out.append(f"scenario-test: {d}")
-    return out, classes
+    return rr.constituent_rows(rail, paths_nr, pkgs)
 
 
 def bundle_row(root, sha, run, tmp):
