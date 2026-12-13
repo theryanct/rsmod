@@ -42,7 +42,6 @@ Legends' Quest	20	2379,4712,0	nearest=san_tojalon(3964)@2384,4706,0 d=6	QH-MISMA
 Nature Spirit	60	3441,9738,0	nearest=filliman_tarlock_ns(944)@3441,9738,0 d=0
 Olaf's Quest	20	2670,3670,0	nearest=viking_guard2(3950)@2668,3670,0 d=2	QH-MISMATCH: our spawn 2669,3660 is the Wiki map spot (d=0); the QH point is the outlier (QH to Wiki d=10, script-measured) | Ingrid Hradson: {{Map|name=Ingrid Hradson|x=2669|y=3660}} | cite: content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/worldspawns/npcs_members_infobox.toml:6444 (graded) files=512a04ab8093
 One Small Favour	145	2617,9837,0	nearest=bat(2834)@2606,9825,0 d=12
-Pirate's Treasure	3	2999,3383,0	nearest=falador_gardener2(3276)@2996,3381,0 d=3
 Regicide	13	2582,3298,0	nearest=paladin_variant02(11931)@2581,3299,0 d=1
 Roving Elves	3	2515,9844,0	nearest=roving_mossgiant(891)@2533,9843,0 d=18	QH-MISMATCH: no Wiki Moss Guardian pin within 8 tiles of the QH point; ours is at 2533,9843 | Moss Guardian LocLine: x:2528,y:9843|x:2541,y:9845|x:2542,y:9819 | cite: content/quests/src/main/resources/org/rsmod/content/quests/npcs.toml:3352 (graded) files=faad496f02e4
 Shades of Mort'ton	15	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
