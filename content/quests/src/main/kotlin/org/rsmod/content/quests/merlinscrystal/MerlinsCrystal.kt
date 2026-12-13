@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onDoorTileSide
@@ -35,7 +36,6 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
-import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
@@ -623,13 +623,25 @@ constructor(
         val thrantax = Npc(npcTypes[McNpcs.thrantax], STAR.translate(1, 1))
         npcRepo.add(thrantax, THRANTAX_TICKS)
         var bound = false
-        val hooks = SimpleQuestHooks(options = mapOf("Snarthon Candtrick Termanto" to { bound = true }))
-        // The bones are used up with the incantation: a chat closed before it is spoken keeps them,
-        // one closed after it still binds (the words are said).
+        var spoke = false
+        val hooks =
+            SimpleQuestHooks(
+                options =
+                    mapOf(
+                        "Snarthtrick Candanto Termon" to { spoke = true },
+                        "Snarthanto Candon Termtrick" to { spoke = true },
+                        "Snarthon Candtrick Termanto" to {
+                            spoke = true
+                            bound = true
+                        },
+                    )
+            )
+        // The bones are used up with the incantation (a wrong one too): a chat closed before any is
+        // spoken keeps them, one closed after it still counts (the words are said).
         commitOnClose({
             npcRepo.del(thrantax, 1)
+            if (spoke) invDel(inv, McObjs.bat_bones)
             if (bound) {
-                invDel(inv, McObjs.bat_bones)
                 invDel(inv, McObjs.lit_black_candle)
                 setState(BOUND)
             }

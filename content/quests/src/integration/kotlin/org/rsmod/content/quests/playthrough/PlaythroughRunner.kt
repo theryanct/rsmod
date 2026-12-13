@@ -510,6 +510,8 @@ class PlaythroughRunner(
             if (index == warmUpAt) warmUpRelog(index)
             stepIndex = index + 1
             currentStep = step
+            // A closed chat excuses a "heard" line only for the expectations right after that step.
+            if (step.isAction()) stepClosed = false
             val before = state()
             val beforeTile = player.coords
             slotsBeforeStep = deps.npcList.mapTo(HashSet()) { it }
@@ -1603,6 +1605,8 @@ class PlaythroughRunner(
                 redoMoved = false
             }
             if (!softClosed) {
+                // The last attempt ran to its end: its lines are what the expectations are checked against.
+                stepClosed = false
                 if (pages > 0 && !trivial && expects.isNotEmpty() && !reached(expects)) {
                     retalk(step, expects, first)
                 }
