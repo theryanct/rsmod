@@ -673,8 +673,11 @@ constructor(
                 if (!buildMode && connected(rooms, placed, edge)) locRepo.del(loc, PERMANENT)
                 continue
             }
-            if (placed.room.key == "garden") {
-                setUpGardenLoc(loc, entrance, buildMode)
+            if (
+                placed.room.key == "garden" &&
+                    loc.id == locTypes[ConstructionLocs.garden_centrepiece].id
+            ) {
+                setUpGardenCentrepiece(loc, entrance, buildMode)
                 continue
             }
             val spot = spotsByLoc[placed.room.key to loc.id] ?: continue
@@ -686,21 +689,22 @@ constructor(
                     ?: stairsFromNeighbour(player, rooms, placed, spot.group, spot.suffix)
             when {
                 built != null -> locRepo.change(loc, built, PERMANENT)
-                !buildMode -> locRepo.del(loc, PERMANENT)
+                !buildMode && (placed.room.key to spot.group) !in WALL_SPOTS ->
+                    locRepo.del(loc, PERMANENT)
             }
         }
     }
 
-    private fun setUpGardenLoc(loc: LocInfo, entrance: Boolean, buildMode: Boolean) {
-        if (loc.id == locTypes[ConstructionLocs.garden_centrepiece].id) {
-            when {
-                entrance -> locRepo.change(loc, ConstructionLocs.exit_portal, PERMANENT)
-                !buildMode -> locRepo.del(loc, PERMANENT)
-            }
-            return
+    /**
+     * The garden's centrepiece space: the entrance garden's is its exit portal; elsewhere it shows
+     * only in building mode (nothing can be built on it yet: its options aren't in the room data).
+     * The garden's other spaces are ordinary furniture spots.
+     */
+    private fun setUpGardenCentrepiece(loc: LocInfo, entrance: Boolean, buildMode: Boolean) {
+        when {
+            entrance -> locRepo.change(loc, ConstructionLocs.exit_portal, PERMANENT)
+            !buildMode -> locRepo.del(loc, PERMANENT)
         }
-        val hotspot = ConstructionData.gardenHotspots.any { loc(it).id == loc.id }
-        if (hotspot && !buildMode) locRepo.del(loc, PERMANENT)
     }
 
     /**
@@ -1363,6 +1367,10 @@ constructor(
             // Farming.
             if (farmingNeeded(furniture) > 0)
                 statAdvance(stats.farming, furniture.xp * xpMods.get(player, stats.farming))
+            // Wiki "Tree space" / "Big Plant space 1" etc.: garden trees and plants give Farming xp
+            // too.
+            if (furniture.farmingXp > 0)
+                statAdvance(stats.farming, furniture.farmingXp * xpMods.get(player, stats.farming))
         }
         mes("You build a ${furniture.name.lowercase()}.")
         // Western Hard: "Build an Isafdar painting in your POH Quest hall." (flatpacks count too)
@@ -1640,6 +1648,14 @@ private fun farmingNeeded(furniture: Option): Int =
     if (furniture.name.startsWith("Spirit tree", ignoreCase = true)) SPIRIT_TREE_FARMING else 0
 
 private const val SPIRIT_TREE_FARMING = 83
+
+/**
+ * Hotspot groups whose hotspot loc is the room's wall: the chapel's window spaces are the only loc
+ * on their tiles (wall shape 0 in the template scan), so outside building mode an unbuilt one stays
+ * (as it did before it was buildable) rather than leaving a hole in the wall. What OSRS shows there
+ * outside building mode is unsourced.
+ */
+private val WALL_SPOTS = setOf("chapel" to 3)
 
 /** The bedroom's bed space (poh_room hotspot 0). */
 private const val BED_GROUP = 0

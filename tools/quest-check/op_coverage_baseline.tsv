@@ -251,8 +251,6 @@ loc	13114	op1	Examine	9782	Ornament
 loc	13213	op1	Re-light	7257	Incense burner
 loc	13213	op5	Remove	7257	Incense burner
 loc	13216	op1	Play	7257	Organ
-loc	13258	op5	Remove	7257	Decorative window
-loc	13267	op5	Remove	7257	Decorative window
 loc	13609	op1	Take-from	9273	Net
 loc	13664	op1	Study	7257	Infernal chart
 loc	13668	op1	Sit-on	7257	Throne
@@ -260,12 +258,6 @@ loc	13673	op1	Pull	7257	Lever
 loc	13673	op2	Challenge-mode	7257	Lever
 loc	13677	op4	Remove-room	7257	Mahogany trapdoor
 loc	13685	op5	Remove	7257	Floor decoration
-loc	13728	op5	Build	7534	Window space
-loc	13729	op5	Build	7534	Window space
-loc	13730	op5	Build	7534	Window space
-loc	13731	op5	Build	7790	Window space
-loc	13732	op5	Build	7534	Window space
-loc	13733	op5	Build	7790	Window space
 loc	13831	op2	Evade-event	8526	Path
 loc	13832	op1	Continue-trek	8526	Path
 loc	13832	op2	Look-at	8526	Path
@@ -367,30 +359,6 @@ loc	15361	op5	Build	7534	Centrepiece space
 loc	15361	op5	Build	7790	Centrepiece space
 loc	15361	op5	Build	8046	Centrepiece space
 loc	15361	op5	Build	8302	Centrepiece space
-loc	15362	op5	Build	7534	Big Tree space
-loc	15362	op5	Build	7790	Big Tree space
-loc	15362	op5	Build	8046	Big Tree space
-loc	15362	op5	Build	8302	Big Tree space
-loc	15363	op5	Build	7534	Tree space
-loc	15363	op5	Build	7790	Tree space
-loc	15363	op5	Build	8046	Tree space
-loc	15363	op5	Build	8302	Tree space
-loc	15364	op5	Build	7534	Big Plant space 1
-loc	15364	op5	Build	7790	Big Plant space 1
-loc	15364	op5	Build	8046	Big Plant space 1
-loc	15364	op5	Build	8302	Big Plant space 1
-loc	15365	op5	Build	7534	Big Plant space 2
-loc	15365	op5	Build	7790	Big Plant space 2
-loc	15365	op5	Build	8046	Big Plant space 2
-loc	15365	op5	Build	8302	Big Plant space 2
-loc	15366	op5	Build	7534	Small Plant space 1
-loc	15366	op5	Build	7790	Small Plant space 1
-loc	15366	op5	Build	8046	Small Plant space 1
-loc	15366	op5	Build	8302	Small Plant space 1
-loc	15367	op5	Build	7534	Small Plant space 2
-loc	15367	op5	Build	7790	Small Plant space 2
-loc	15367	op5	Build	8046	Small Plant space 2
-loc	15367	op5	Build	8302	Small Plant space 2
 loc	15381	op5	Build	7534	Stair Space
 loc	15381	op5	Build	7790	Stair Space
 loc	15381	op5	Build	8046	Stair Space
@@ -402,12 +370,6 @@ loc	15391	op5	Build	8302	Stair Space
 loc	154	op1	Jump-up	11673	Rocks
 loc	15410	op1	Mine	9377	Rune essence
 loc	15419	op1	Swing Across	10794	Monkeybars
-loc	15428	op5	Build	7534	Floor space
-loc	15429	op5	Build	7534	Floor space
-loc	15430	op5	Build	7534	Floor space
-loc	15430	op5	Build	8046	Floor space
-loc	15431	op5	Build	7790	Floor space
-loc	15432	op5	Build	7790	Floor space
 loc	15477	op4	Friend's house	11574	Portal
 loc	15478	op4	Friend's house	11826	Portal
 loc	15479	op4	Friend's house	13358	Portal

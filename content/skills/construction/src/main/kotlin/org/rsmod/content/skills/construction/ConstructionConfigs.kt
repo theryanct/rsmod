@@ -33,7 +33,6 @@ internal object ConstructionLocs : LocReferences() {
     val byName: Map<String, LocType> =
         (ConstructionData.spots.map { it.hotspot } +
                 ConstructionData.options.flatMap { it.locs.values } +
-                ConstructionData.gardenHotspots +
                 listOf("round", "square", "kite").flatMap { shape ->
                     CrestShields.CRESTS.map { "poh_${shape}_shield_$it" }
                 })
