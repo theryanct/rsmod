@@ -48,23 +48,58 @@ constructor(
         OpInterceptors.register(Interceptor())
     }
 
+    /**
+     * The row for this click: the op label comes from the type the player sees (a multiloc
+     * parent has no ops of its own), and the row is keyed on that shown type or on the placed (parent) type.
+     * [near] = any row near the loc (claim); else the one whose origin is closest to the player.
+     */
+    private fun rowFor(
+        player: Player,
+        loc: BoundLocInfo,
+        op: InteractionOp,
+        near: Boolean,
+    ): Pair<String, LocTransport>? {
+        val base = locTypes[loc]
+        val shown = locInteractions.multiLoc(loc, base, player.vars)?.let { locTypes[it] } ?: base
+        val label = shown.op.getOrNull(op.slot - 1) ?: return null
+        for (id in listOf(shown.id, base.id).distinct()) {
+            val row =
+                if (near) LocTransports.near(id, label, loc.coords)
+                else LocTransports.best(id, label, loc.coords, player.coords)
+            if (row != null) return label to row
+        }
+        return null
+    }
+
     private inner class Interceptor : OpInterceptors.LocOp {
         override val auditName: String = "loc transport"
 
         override fun auditCovers(type: UnpackedLocType, shape: Int, coords: CoordGrid, op: Int): Boolean =
-            LocTransports.near(type.id, type.op.getOrNull(op - 1), coords) != null
+            auditCovers(type, type, shape, coords, op)
+
+        // The audit sees the shown form; a row may be keyed on the placed (parent) type, exactly
+        // as rowFor looks it up on a click. A form placed on its own is not its parent.
+        override fun auditCovers(
+            type: UnpackedLocType,
+            base: UnpackedLocType,
+            shape: Int,
+            coords: CoordGrid,
+            op: Int,
+        ): Boolean {
+            val label = type.op.getOrNull(op - 1)
+            return listOf(type.id, base.id).distinct().any { LocTransports.near(it, label, coords) != null }
+        }
 
         override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean {
             val type = locTypes[loc]
-            if (LocTransports.near(type.id, type.op.getOrNull(op.slot - 1), loc.coords) == null) return false
+            if (rowFor(player, loc, op, near = true) == null) return false
             return locInteractions.opTrigger(player, loc, op, type) == null &&
                 locInteractions.apTrigger(player, loc, op, type) == null
         }
 
         override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
             val type = locTypes[loc]
-            val label = type.op.getOrNull(op.slot - 1)
-            val row = LocTransports.best(type.id, label, loc.coords, player.coords) ?: return
+            val (label, row) = rowFor(player, loc, op, near = false) ?: return
             for ((level, skill) in row.skills) {
                 val stat = statTypes.types.values.firstOrNull { it.displayName.equals(skill, ignoreCase = true) }
                 if (stat != null && stat(stat) < level) {

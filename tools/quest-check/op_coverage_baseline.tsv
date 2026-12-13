@@ -73,10 +73,6 @@ loc	10836	op1	Remove-coal	10294	Coal Truck
 loc	10836	op1	Remove-coal	10806	Coal Truck
 loc	10836	op2	Investigate	10294	Coal Truck
 loc	10836	op2	Investigate	10806	Coal Truck
-loc	11045	op1	Climb-down	12589	Secret entrance
-loc	11046	op1	Climb-down	12589	Secret entrance
-loc	11047	op1	Climb-down	12589	Secret entrance
-loc	11048	op1	Climb-down	12589	Secret entrance
 loc	11097	op1	Take-axe	12589	Rock
 loc	11224	op1	Fill	7243	null
 loc	11225	op1	Fill	7243	null
@@ -286,7 +282,6 @@ loc	13932	op1	Use	12113	Exit
 loc	13932	op1	Use	12369	Exit
 loc	13967	op1	Enter	13109	Rift
 loc	13967	op1	Enter	15948	Rift
-loc	13968	op1	Enter	13109	Rift
 loc	13968	op1	Enter	15948	Rift
 loc	13969	op1	Enter	13109	Rift
 loc	13969	op1	Enter	15948	Rift
@@ -351,16 +346,12 @@ loc	15067	op1	Rake	10300	Weedy patch
 loc	151	op2	Inspect	12440	Lever F
 loc	15127	op1	Take-pickaxe	10144	Rocks
 loc	15127	op1	Take-pickaxe	11414	Rocks
-loc	15193	op1	Climb-up	10400	Exit
-loc	15203	op1	Climb-down	10300	Hole
 loc	15206	op1	Search	10144	Fire remains
 loc	15207	op1	Search	10144	Fire remains
 loc	15208	op1	Search	10144	Fire remains
 loc	15209	op1	Search	10144	Fire remains
 loc	15210	op1	Search	10400	Fire remains
 loc	15213	op1	Look-at	10144	Rocks
-loc	15239	op1	Use-Lift	10144	Platform
-loc	15242	op1	Use-Lift	10144	Lift Platform
 loc	15243	op1	Take-Beam	10144	Crate
 loc	15244	op1	Take-Pulley-Beam	10144	Crate
 loc	15245	op1	Take-Rope	10144	Crate
@@ -482,7 +473,6 @@ loc	18039	op1	Look-at	14386	Fireplace
 loc	18056	op1	Search	14386	Rocky surface
 loc	18065	op1	Search	14386	Pots
 loc	18065	op1	Search	5691	Pots
-loc	18083	op1	Climb-into	14386	Trapdoor tunnel
 loc	18083	op1	Open	14386	Trapdoor table
 loc	18084	op1	Open	14386	Trapdoor table
 loc	18115	op1	Search	14386	Wall
@@ -490,21 +480,12 @@ loc	18116	op1	Search	14386	Broken ladder
 loc	18120	op1	Open	14386	Lumpy rug
 loc	18120	op2	Close	14386	Trapdoor
 loc	18121	op1	Search	13366	Bush
-loc	18122	op1	Climb-down	14385	Floor
 loc	18122	op1	Search	14385	Floor
-loc	18124	op1	Climb-up	14385	Floor
-loc	18125	op1	Walk-through	14387	Slashed tapestry
 loc	18126	op1	Inspect	14386	Portrait
 loc	18127	op1	Inspect	14387	Vampyre statue
 loc	18128	op1	Push	14386	Wall
-loc	18129	op1	Walk-across	14386	Floor
-loc	18130	op1	Walk-across	14386	Floor
 loc	18131	op1	Push	14386	Wall
-loc	18132	op1	Walk-across	14386	Floor
-loc	18133	op1	Walk-across	14386	Floor
 loc	18134	op1	Push	14386	Wall
-loc	18135	op1	Walk-across	14386	Floor
-loc	18136	op1	Walk-across	14386	Floor
 loc	18146	op1	Press	14386	Decorated wall
 loc	18146	op1	Search	14386	Decorated wall
 loc	1815	op3	Swap-options	12605	Lever
@@ -753,9 +734,6 @@ loc	21176	op3	Weiss	10810	Boat
 loc	21394	op1	Ring-bell	9531	Bell
 loc	2146	op1	Search	12437	null
 loc	21511	op1	Climb-up	9275	null
-loc	2156	op1	Enter	10288	Wizards' Tower Portal
-loc	2157	op1	Enter	10288	Dark Wizards' Tower Portal
-loc	2158	op1	Enter	10288	Sorcerer's Tower Portal
 loc	21800	op1	Enter	10393	Crack
 loc	21950	op1	Cure	15148	Diseased potatoes
 loc	22102	op1	Peer-through	15148	Peephole
@@ -763,7 +741,6 @@ loc	2211	op1	Read	9778	Grave of Scorpius
 loc	22119	op1	Open	15148	null
 loc	2216	op1	Look-at	11310	Broken cart
 loc	22298	op1	Open	15148	Locker
-loc	22355	op1	Climb-down	15148	Statue
 loc	22355	op1	Pull	15148	Statue
 loc	22365	op1	Descend	15248	Stairs
 loc	22366	op1	Descend	15248	Stairs
@@ -859,7 +836,6 @@ loc	23548	op1	Walk-across	10388	Balancing ledge
 loc	23558	op1	Walk-on	9781	Balancing rope
 loc	23561	op1	Climb-down	9781	Tree branch
 loc	23567	op1	Swing across	10388	Monkeybars
-loc	23609	op1	Climb-down (normal)	13972	Tunnel entrance
 loc	23609	op2	Climb-down (private)	13972	Tunnel entrance
 loc	23609	op3	Look-inside	13972	Tunnel entrance
 loc	23636	op1	Read	12852	Plaque
@@ -1390,7 +1366,6 @@ loc	28792	op2	Unlock	10639	Chest
 loc	28796	op2	Unlock	10126	Chest
 loc	28796	op2	Unlock	10638	Chest
 loc	28800	op1	Climb-down	8022	Tree
-loc	28800	op1	Climb-down	9782	Tree
 loc	28800	op2	Investigate	8022	Tree
 loc	28800	op2	Investigate	9782	Tree
 loc	28807	op1	Pass-through	8023	Opening
@@ -1460,8 +1435,6 @@ loc	29776	op1	Read	4919	Recruiting board
 loc	29777	op1	Enter	4919	Chambers of Xeric
 loc	29789	op1	Enter	13137	Passage
 loc	29789	op1	Enter	13393	Passage
-loc	29869	op1	Climb-down	9023	Ice chunks
-loc	29870	op1	Climb-up	9023	Ice chunks
 loc	29873	op1	Enter	11414	Tunnel
 loc	29873	op1	Investigate	11414	Blockage
 loc	29873	op1	Mine	11414	Blockage
@@ -1508,7 +1481,6 @@ loc	30357	op1	Claim-staves	12853	Barrel
 loc	30357	op1	Claim-staves	15692	Barrel
 loc	30376	op1	Travel to platform	10293	Row boat
 loc	30377	op1	Leave platform	10293	Row boat
-loc	30386	op1	Enter	12600	Castle Wars portal
 loc	30389	op4	Deposit-box	12598	Grand Exchange booth
 loc	30389	op4	Deposit-box	15437	Grand Exchange booth
 loc	30396	op1	Pass-through	13128	Shimmering barrier
@@ -1573,16 +1545,12 @@ loc	30565	op1	Interact	14652	Birdhouse
 loc	30566	op1	Interact	14651	Birdhouse
 loc	30567	op1	Interact	14906	Birdhouse
 loc	30568	op1	Interact	14906	Birdhouse
-loc	30606	op1	Jump on	14651	Rubber cap mushroom
 loc	30644	op1	Clear	14651	Vines
 loc	30646	op1	Chop	14651	Thick vine
 loc	30648	op1	Chop	14651	Thick vines
 loc	30730	op1	Activate	11408	Plinth
 loc	30730	op1	Take-from	11408	Plinth
-loc	30842	op1	Climb Down	14652	Trap Door
 loc	30869	op1	Enter	14907	Cave Entrance
-loc	30915	op1	Travel	14908	Rowboat
-loc	30919	op1	Travel	14908	Rowboat
 loc	30919	op2	Dive	14908	Rowboat
 loc	30920	op1	Use	14908	Magic Mushtree
 loc	30924	op1	Use	14652	Magic Mushtree
@@ -1707,7 +1675,6 @@ loc	32554	op1	Climb-up	14642	Roof
 loc	32555	op1	Climb-down	14642	Roof
 loc	32559	op1	Search	14387	Bed
 loc	32601	op1	Travel	14647	Row boat
-loc	32602	op1	Travel	14643	Row boat
 loc	3263	op1	Cross	14389	Swamp
 loc	3263	op1	Cross	14390	Swamp
 loc	3263	op1	Cross	14645	Swamp
@@ -1888,11 +1855,6 @@ loc	34640	op4	Guide	4922	Redwood tree
 loc	34641	op1	Check-health	4922	Redwood tree
 loc	34641	op2	Inspect	4922	Redwood tree
 loc	34641	op4	Guide	4922	Redwood tree
-loc	34642	op1	Pass	5277	Mystical barrier
-loc	34643	op1	Pass	5277	Mystical barrier
-loc	34644	op1	Pass	5277	Mystical barrier
-loc	34645	op1	Pass	5277	Mystical barrier
-loc	34646	op1	Pass	5277	Mystical barrier
 loc	34648	op1	Take	5432	<col=ff9040>King worm</col>
 loc	34655	op1	Enter	5279	Mysterious pipe
 loc	34655	op1	Enter	5535	Mysterious pipe
@@ -2185,11 +2147,9 @@ loc	3945	op1	Enter	9524	Huge Gate
 loc	39515	op1	Inspect	14899	Barrel
 loc	39521	op1	Board	14643	Boat
 loc	39535	op1	Enter	12895	Death's Domain
-loc	39541	op1	Climb	14644	Wall
 loc	39542	op1	Climb	14644	Wall
 loc	39546	op1	Enter	10806	Death's Domain
 loc	39547	op1	Enter	12342	Death's Domain
-loc	39617	op1	Enter	11828	Crypt
 loc	39637	op1	Enter	12344	Death's domain
 loc	39639	op1	Pass-Through	12600	Casual
 loc	39640	op1	Pass-Through	12600	Competitive
@@ -2218,7 +2178,6 @@ loc	40432	op2	Take-5	11358	Table
 loc	40432	op2	Take-5	9520	Table
 loc	40448	op1	View	8028	Scoreboard
 loc	40448	op1	View	8748	Scoreboard
-loc	40475	op1	Enter	12700	Soul Wars Portal
 loc	40476	op1	Enter	8028	Portal
 loc	40476	op2	Edgeville	8028	Portal
 loc	40476	op3	Ferox Enclave	8028	Portal
@@ -2296,12 +2255,9 @@ loc	41199	op1	Pass	8748	Barrier
 loc	41200	op1	Pass	8028	Barrier
 loc	41200	op1	Pass	8748	Barrier
 loc	41230	op1	Read	9777	Shooting Star Noticeboard
-loc	41311	op1	Board	12588	Ferry
-loc	41311	op1	Board	13105	Ferry
 loc	41314	op1	View	12588	Spirit Angler stats
 loc	41317	op1	Take-axe	12588	Rock
 loc	41317	op1	Take-axe	12836	Rock
-loc	41326	op1	Go-through	12588	Shantay pass
 loc	41326	op2	Look-at	12588	Shantay pass
 loc	41404	op1	Fix	7499	Broken rail
 loc	41404	op1	Fix	8011	Broken rail
@@ -2594,7 +2550,6 @@ loc	47343	op1	Enter	13631	Arena
 loc	47344	op1	Exit	13631	Arena
 loc	47346	op1	Enter	12600	Bounty Hunter portal
 loc	47347	op1	Enter	13631	Bounty Hunter portal
-loc	4745	op1	Jump off	11050	End of bridge
 loc	47461	op1	Use	13631	Coffer
 loc	4754	op1	Search	10795	Banana tree
 loc	47593	op1	Climb	8291	Handholds
@@ -2665,7 +2620,6 @@ loc	49926	op1	Enter	8036	Passage
 loc	49999	op2	Reload	13137	Steps
 loc	49999	op2	Reload	13393	Steps
 loc	5002	op1	Cross	13877	Rope bridge
-loc	5003	op1	Cross-bridge	13877	Tree
 loc	5003	op2	Climb	13877	Tree
 loc	50116	op1	Read	12854	Varrock Census
 loc	50116	op1	Read	15693	Varrock Census
@@ -2881,7 +2835,6 @@ loc	55065	op1	Peek	5421	Lab notes
 loc	55099	op1	Inspect	6195	Campfire
 loc	55198	op1	Read	5939	Scoreboard
 loc	55203	op1	Fight-privately	5939	Meeting flag
-loc	55234	op2	Quick-slide	5939	Slope
 loc	55322	op1	Pass-through	5938	Gate
 loc	55323	op1	Pass-through	5938	Gate
 loc	55331	op1	Build	6451	Unbuilt Landing Site
@@ -3039,7 +2992,6 @@ loc	57114	op1	Admire	5683	Beautiful rock
 loc	57114	op1	Admire	5684	Beautiful rock
 loc	57212	op1	Milk	5423	<col=ffff00>Dairy Buffalo</col>
 loc	57215	op1	Build	5167	Unbuilt Landing Site
-loc	57271	op1	Travel	5172	Rowboat
 loc	57274	op1	Enter	5272	Cave
 loc	57288	op1	Read	5269	Scoreboard
 loc	57288	op2	General-stats	5269	Scoreboard
@@ -3663,7 +3615,6 @@ loc	63925	op1	Board	11070	Mooring point
 loc	63925	op1	Disembark	11070	Mooring point
 loc	63925	op2	Board-previous	11070	Mooring point
 loc	63925	op3	Board-friend	11070	Mooring point
-loc	6440	op1	Enter	11322	Cave entrance
 loc	651	op1	Search	10905	Buried skeleton
 loc	6512	op1	Search	12945	Sarcophagus
 loc	6513	op1	Search	12945	Sarcophagus
@@ -3897,8 +3848,6 @@ loc	9970	op1	Search	7496	Pillar of Light
 loc	9971	op1	Search	7496	Pillar of Light
 loc	9972	op1	Search	7496	Pillar of Light
 loc	9973	op1	Search	7496	Pillar of Light
-loc	9974	op1	Descend	9369	Cave
-loc	9974	op1	Descend	9823	Cave
 loc	9977	op1	Enter	7496	Tunnel
 npc	0	op4	Deposit-all	10548	Tool Leprechaun
 npc	0	op4	Deposit-all	11062	Tool Leprechaun
