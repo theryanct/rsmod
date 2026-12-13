@@ -219,6 +219,12 @@ constructor(
     private suspend fun ProtectedAccess.talkAlec(npc: Npc) {
         if (state == 0) {
             val meets = meetsRequirements()
+            if (meets && !Ds2Release.open) {
+                // Authored (not Wiki): the quest can't be finished yet (BACKLOG: Dragon Slayer II
+                // PRs 4-6), so nobody may start it and strand at the key pieces.
+                mes("Alec Kincade has nothing for you right now.")
+                return
+            }
             val hooks =
                 SimpleQuestHooks(
                     conditions =
@@ -698,6 +704,14 @@ constructor(
     internal class MapPiece(val obj: ObjType, val given: VarBitType)
 
     internal class MapFind(val loc: org.rsmod.game.type.loc.LocType, val pieces: List<MapPiece>)
+
+    /**
+     * The release gate (manager 2026-12-13): the start is refused while this is off, until the
+     * Ungael key piece, the voyage and Galvek (PRs 4-6) make the quest completable. Tests flip it.
+     */
+    public object Ds2Release {
+        @Volatile public var open: Boolean = false
+    }
 
     public companion object {
         public const val STARTED: Int = 5

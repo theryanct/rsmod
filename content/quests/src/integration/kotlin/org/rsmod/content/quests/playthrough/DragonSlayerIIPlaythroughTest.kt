@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -53,10 +54,30 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DragonSlayerIIPlaythroughTest {
+    @BeforeEach
+    fun openRelease() {
+        DragonSlayerII.Ds2Release.open = true
+    }
+
     @AfterEach
     fun resetMap() {
         Ds2FossilMap.testLayout = null
+        DragonSlayerII.Ds2Release.open = false
     }
+
+    /** The release gate (manager 2026-12-13): a qualified player can't start while it is off. */
+    @Test
+    fun GameTestState.`dragon slayer ii start is refused while the release gate is off`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                DragonSlayerII.Ds2Release.open = false
+                standAt(ALEC.translate(0, -1), teleport = true)
+                requirements()
+                talk("alec_kincade", at = ALEC, options = listOf("How can I gain access to the Guild?", "Yes."))
+                expectMessage("Alec Kincade has nothing for you right now.")
+                expectState(0)
+            }
+        )
 
     @Test
     fun GameTestState.`dragon slayer ii chapter 1`() =
