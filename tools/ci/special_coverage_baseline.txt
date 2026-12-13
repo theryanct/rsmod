@@ -116,15 +116,7 @@ verzik_special_weapon
 
 # To build: specials still to write (Wiki numbers, cache seq/spotanim, a test that fires each).
 3a_axe_2h
-abyssal_bludgeon
-abyssal_dagger
-abyssal_dagger_p
-abyssal_dagger_p+
-abyssal_dagger_p++
 abyssal_tentacle
-abyssal_whip
-abyssal_whip_ice
-abyssal_whip_lava
 acb
 ancient_goblin_mace
 ancient_godsword
@@ -158,26 +150,16 @@ dragon_axe_2h
 dragon_battleaxe
 dragon_claws
 dragon_claws_ornament
-dragon_dagger
-dragon_dagger_p
-dragon_dagger_p+
-dragon_dagger_p++
 dragon_halberd
 dragon_knife
 dragon_knife_p
 dragon_knife_p+
 dragon_knife_p++
-dragon_mace
-dragon_scimitar
-dragon_scimitar_ornament
-dragon_shortsword
 dragon_spear
 dragon_spear_p
 dragon_spear_p+
 dragon_spear_p++
 dragon_thrownaxe
-dragon_warhammer
-dragon_warhammer_ornament
 dragonfire_shield
 dragonfire_ward
 dual_macuahuitl

@@ -65,6 +65,17 @@ def loop_over_function_call():
 
 
 @case
+def reused_loop_variable_takes_its_own_loop():
+    text = (
+        'object O : ObjReferences() {\n    val a = find("obj_a")\n    val b = find("obj_b")\n'
+        "    val firsts: List<ObjType> = listOf(a)\n    val seconds: List<ObjType> = listOf(b)\n}\n"
+        "for (obj in O.firsts) registerMelee(obj, A(manager))\n"
+        "for (obj in O.seconds) registerMelee(obj, B(manager))\n"
+    )
+    assert reg(text) == {"obj_a", "obj_b"}
+
+
+@case
 def function_body_stops_at_blank_line():
     text = (
         'object O : ObjReferences() {\n    val a = find("obj_a")\n    val z = find("obj_z")\n}\n'

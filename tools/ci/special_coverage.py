@@ -147,9 +147,13 @@ def registered(sources=None):
         for m in LISTDEF.finditer(text):
             lists[m.group(1)] = list_items(balanced(text, m.end()))
         if p.startswith("content/"):
-            loops = {m.group(1): (m.group(2).split(".")[-1], bool(m.group(3))) for m in FORIN.finditer(text)}
+            fors = list(FORIN.finditer(text))
             for m in REG.finditer(text):
-                regs.append((m.group(1).split(".")[-1], loops, text))
+                r = m.group(1).split(".")[-1]
+                # The loop a variable belongs to: the nearest `for (r in ..)` before the call (one name
+                # like `obj` is reused by many loops in a file).
+                loop = next((f for f in reversed(fors) if f.start() < m.start() and f.group(1) == r), None)
+                regs.append((r, (loop.group(2).split(".")[-1], bool(loop.group(3))) if loop else None, text))
 
     def resolve(items):
         out = set()
@@ -158,10 +162,10 @@ def registered(sources=None):
         return out
 
     names = set()
-    for r, loops, text in regs:
-        if r in loops:
+    for r, loop, text in regs:
+        if loop:
             # A loop variable: the iterated list property, or the lists a called function returns.
-            target, call = loops[r]
+            target, call = loop
             names |= resolve(fun_lists(text, target) if call else lists.get(target, [("prop", target)]))
         else:
             names |= resolve([("prop", r)])
