@@ -24,20 +24,20 @@ class ServedClimbsTest {
     @Test
     fun GameTestState.`Brimhaven Dungeon cave stairs climb between levels 0 and 2`() =
         runGameTest(TransportFallback::class, LadderFallback::class) {
-            climb("karam_dungeon_cavestairs", "Walk-up", CoordGrid(2648, 9592, 0), CoordGrid(2643, 9595, 2))
+            climb("karam_dungeon_cavestairs", "Walk-up", CoordGrid(2648, 9592, 0), listOf(CoordGrid(2643, 9595, 2)))
             climb(
                 "karam_dungeon_cavestairs_lev2_down",
                 "Walk-down",
                 CoordGrid(2644, 9593, 2),
-                CoordGrid(2649, 9591, 0),
+                listOf(CoordGrid(2649, 9591, 0)),
             )
         }
 
     @Test
     fun GameTestState.`Ape Atoll bridge ladder climbs between levels 0 and 2`() =
         runGameTest(TransportFallback::class, LadderFallback::class) {
-            climb("mm_bridge_ladder", "Climb-up", CoordGrid(2803, 2734, 0), CoordGrid(2803, 2733, 2))
-            climb("mm_bridge_ladder_top", "Climb-down", CoordGrid(2803, 2734, 2), CoordGrid(2803, 2735, 0))
+            climb("mm_bridge_ladder", "Climb-up", CoordGrid(2803, 2734, 0), listOf(CoordGrid(2803, 2733, 2)))
+            climb("mm_bridge_ladder_top", "Climb-down", CoordGrid(2803, 2734, 2), listOf(CoordGrid(2803, 2735, 0)))
         }
 
     @Test
@@ -47,20 +47,18 @@ class ServedClimbsTest {
                 "hunterguild_stairs_down01_combined",
                 "Climb-down",
                 CoordGrid(1556, 3048, 0),
-                CoordGrid(1557, 9451, 0),
-                CoordGrid(1558, 9451, 0),
+                listOf(CoordGrid(1557, 9451, 0), CoordGrid(1558, 9451, 0)),
             )
             climb(
                 "hunterguild_stairs_up01",
                 "Climb-up",
                 CoordGrid(1557, 9450, 0),
-                CoordGrid(1557, 3047, 0),
-                CoordGrid(1558, 3047, 0),
+                listOf(CoordGrid(1557, 3047, 0), CoordGrid(1558, 3047, 0)),
             )
         }
 
     /** Climbs [name]'s [op] at [at]; the player must land on one of [expected] (the rows for a wide loc). */
-    private fun GameTestScope.climb(name: String, op: String, at: CoordGrid, vararg expected: CoordGrid) {
+    private fun GameTestScope.climb(name: String, op: String, at: CoordGrid, expected: List<CoordGrid>) {
         val type = findLocTypes { it.internalName == name }.first()
         val slot = type.op.indexOfFirst { it.equals(op, ignoreCase = true) } + 1
         check(slot in 1..5) { "$name has no '$op' op (ops=${type.op.toList()})" }
@@ -82,7 +80,7 @@ class ServedClimbsTest {
             ticks++
         }
         assertTrue(player.coords in expected) {
-            "$name '$op' at $at: landed on ${player.coords}, want one of ${expected.toList()}"
+            "$name '$op' at $at: landed on ${player.coords}, want one of $expected"
         }
     }
 }
