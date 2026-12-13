@@ -434,7 +434,7 @@ constructor(
     /** Denath's "What do I have to do?": he gives the incantation (rolled once). */
     private fun ProtectedAccess.learnIncantation() {
         if (state != JOINED) return
-        val order = WORDS.indices.shuffled()
+        val order = random.ambient().shuffled(WORDS.indices)
         for ((slot, varbit) in SotsVarBits.incantation.withIndex()) setVarbit(varbit, order[slot])
         setState(TASKS)
     }

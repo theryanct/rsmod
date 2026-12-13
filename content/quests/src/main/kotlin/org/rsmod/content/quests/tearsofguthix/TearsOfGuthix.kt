@@ -417,7 +417,7 @@ internal class TogHooks(
         val done =
             BuiltQuests.all.filter { access.player.isQuestComplete(it) }.mapTo(HashSet()) { storyKey(it.name) }
         val known = stories.filter { storyKey(it) in done || storyKey(it.removeSuffix(" I")) in done }
-        return (known.ifEmpty { stories }).random()
+        return access.random.ambient().pick(known.ifEmpty { stories })
     }
 
     private companion object {

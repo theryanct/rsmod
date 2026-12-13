@@ -2,6 +2,7 @@ package org.rsmod.content.skills.farming
 
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.spells.MagicSpellRegistry
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
@@ -100,6 +101,7 @@ constructor(
     private val diaries: AchievementDiaries,
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
+    private val random: GameRandom,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -400,7 +402,7 @@ constructor(
         Seedlings.grow(player, nowMinutes())
         keldaGrow(player)
         FarmingHooks.onRefresh.forEach { it(player) }
-        QuestPatches.advance(player)
+        QuestPatches.advance(player, random)
         val coords = player.coords
         // Every area in range; the nearest is written last so it wins a shared transmit letter.
         val inRange =
