@@ -142,7 +142,11 @@ private class ObstacleSweep(
 
     private val events = ArrayList<AgilityTrace.Event>()
     private val log = StringBuilder()
-    private val placed = HashSet<CoordGrid>()
+    /**
+     * Locs already put in the test map, by tile and loc id: two rows' locs can share a tile on
+     * different layers (Falador: the falador_wallclimb decor and the 17049 wall at 3033,3390).
+     */
+    private val placed = HashSet<Pair<CoordGrid, Int>>()
     private val failures = ArrayList<String>()
 
     fun shortcuts() =
@@ -367,7 +371,7 @@ private class ObstacleSweep(
 
     private fun bind(loc: LocInfo): BoundLocInfo {
         val type = checkNotNull(locType(loc.id)) { "No loc type ${loc.id}" }
-        return if (placed.add(loc.coords)) scope.placeMapLoc(loc.coords, type, loc.shape, loc.angle)
+        return if (placed.add(loc.coords to loc.id)) scope.placeMapLoc(loc.coords, type, loc.shape, loc.angle)
         else BoundLocInfo(loc, type)
     }
 
