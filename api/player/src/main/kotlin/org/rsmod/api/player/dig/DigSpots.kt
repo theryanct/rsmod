@@ -16,6 +16,16 @@ public object DigSpots {
         handlers += handler
     }
 
+    /**
+     * Forgets every handler. For test worlds only: the registry is process-wide, so a world built
+     * after another in the same JVM would otherwise ask the earlier worlds' scripts first, and
+     * they act on THEIR repositories (Pirate's Treasure's dig put the Gardener into a dead
+     * world's npc list, invisible to the live one). A running server registers once.
+     */
+    public fun clear() {
+        handlers.clear()
+    }
+
     /** @return `true` if some handler dug something up here. */
     public suspend fun dig(access: ProtectedAccess): Boolean =
         handlers.any { handler -> handler(access) }
