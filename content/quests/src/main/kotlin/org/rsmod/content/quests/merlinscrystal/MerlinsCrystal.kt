@@ -391,6 +391,7 @@ constructor(
     /** Wiki "Transcript:Arhein" (subsequent dialogue; the duck and mayor options belong to Current Affairs). */
     private suspend fun ProtectedAccess.talkArheinStandard(npc: Npc) {
         var shop = false
+        // Authored lines (Wiki Transcript:Arhein, subsequent dialogue: not on this quest's page).
         startDialogue(npc) {
             chatNpc(happy, "Hello again!")
             when (
@@ -459,6 +460,7 @@ constructor(
 
     /** Wiki "Transcript:The Lady of the Lake" (standard dialogue). */
     private suspend fun ProtectedAccess.talkLadyStandard(npc: Npc) {
+        // Authored lines (Wiki Transcript:The Lady of the Lake, standard dialogue: not on this quest's page).
         startDialogue(npc) {
             val sirMadam = if (player.appearance.bodyType == constants.bodytype_a) "sir" else "madam"
             chatNpc(neutral, "Good day to you $sirMadam.")
