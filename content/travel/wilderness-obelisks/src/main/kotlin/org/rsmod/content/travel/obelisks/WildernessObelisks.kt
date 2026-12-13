@@ -1,5 +1,6 @@
 package org.rsmod.content.travel.obelisks
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
@@ -65,7 +66,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *
  * Scoped out:
  * - The copy of the level 44 obelisk (14826) at 4091,4312 (square 16195): its centre is not one of
- *   the Wiki's six obelisk locations, so its ops do nothing.
+ *   the Wiki's six obelisk locations, so its ops do nothing and log a warning.
  *
  * Not built:
  * - Tele Block (Wiki: tele-blocked players are not teleported): the server has no tele-block state.
@@ -89,23 +90,40 @@ constructor(
     }
 
     private fun ScriptContext.bind(type: LocType) {
-        onOpLoc1(type) { activate(it.loc, type, SITES[random.of(SITES.size)]) }
-        onOpLoc2(type) { teleportToDestination(it.loc, type) }
-        onOpLoc3(type) { setDestination() }
+        onOpLoc1(type) {
+            val corners = site(it.loc, type) ?: return@onOpLoc1
+            activate(corners, SITES[random.of(SITES.size)])
+        }
+        onOpLoc2(type) {
+            val corners = site(it.loc, type) ?: return@onOpLoc2
+            teleportToDestination(corners)
+        }
+        onOpLoc3(type) {
+            site(it.loc, type) ?: return@onOpLoc3
+            setDestination()
+        }
     }
 
-    private fun ProtectedAccess.activate(touched: BoundLocInfo, type: LocType, dest: CoordGrid) {
-        val corners = corners(touched.coords, type) ?: return
+    /** [touched]'s Wiki site, or null (logged) for a placement that is not one of [SITES]. */
+    private fun site(touched: BoundLocInfo, type: LocType): Corners? {
+        val corners = corners(touched.coords, type)
+        if (corners == null) {
+            logger.warn { "Wilderness obelisk ${touched.coords} (loc ${type.id}) is not a corner of a Wiki site: ops ignored." }
+        }
+        return corners
+    }
+
+    private fun activate(corners: Corners, dest: CoordGrid) {
         val centre = corners.centre
         for (corner in corners.locs) locRepo.change(corner, ObeliskLocs.glowing, DELAY)
         worldQueues.add(DELAY) { teleport(centre, dest) }
     }
 
-    private fun ProtectedAccess.teleportToDestination(touched: BoundLocInfo, type: LocType) {
+    private fun ProtectedAccess.teleportToDestination(corners: Corners) {
         if (!hardRewardClaimed()) return // Unsourced: no Wiki refusal text.
         val chosen = vars[ObeliskVarps.destination]
         if (chosen !in 1..SITES.size) return // Unsourced: no Wiki text for an unset favourite.
-        activate(touched, type, SITES[chosen - 1])
+        activate(corners, SITES[chosen - 1])
     }
 
     private suspend fun ProtectedAccess.setDestination() {
@@ -142,13 +160,18 @@ constructor(
             players.filter { it.coords.level == centre.level && it.coords.chebyshevDistance(centre) <= 1 }
         for (player in inGrid) {
             val landing = dest.translate(player.coords.x - centre.x, player.coords.z - centre.z)
-            if (!collision.isZoneValid(landing)) continue
+            if (!collision.isZoneValid(landing)) {
+                logger.warn { "Wilderness obelisk: no map zone at $landing, ${player.username} not teleported." }
+                continue
+            }
             PathingEntityCommon.telejump(player, collision, landing)
             player.mes("Ancient magic teleports you somewhere in the Wilderness!")
         }
     }
 
     internal companion object {
+        private val logger = InlineLogger()
+
         /** Unsourced: the glow seq's 7.43 ticks rounded up (see the class KDoc). */
         const val DELAY: Int = 8
 

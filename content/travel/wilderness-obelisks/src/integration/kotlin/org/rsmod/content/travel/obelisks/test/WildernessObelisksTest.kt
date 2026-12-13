@@ -94,16 +94,20 @@ class WildernessObelisksTest {
             player.opLoc3(corners[0])
             advance(ticks = 3)
             assertModalNotOpen(interfaces.menu)
+            val favourite = cacheTypes.varps.values.first { it.internalName == "wilderness_obelisk_destination" }
+            player.setVarp(favourite, LEVEL_19_INDEX + 1) // A favourite is set: only the diary gate can refuse.
             player.opLoc2(corners[0])
             advance(ticks = 3)
             check(CORNERS.none { locIds(it).contains(glowing.id) }) { "Teleport to Destination worked without the diary" }
+            player.setVarp(favourite, 0) // The menu below must set it.
 
             deps.diaries.setClaimed(player, DiaryRegion.Wilderness, DiaryTier.Hard)
             player.opLoc3(corners[0])
             advanceUntil({ player.ui.containsModal(interfaces.menu) }, timeoutTicks = 5) { "no destination menu" }
             val list = components.menu_list
-            client.queue(deps.resume, ResumePauseButton(CombinedId(list.interfaceId, list.component), 1)) // Level 19.
+            client.queue(deps.resume, ResumePauseButton(CombinedId(list.interfaceId, list.component), LEVEL_19_INDEX))
             advance(ticks = 2)
+            check(player.vars[favourite] == LEVEL_19_INDEX + 1) { "favourite not set: ${player.vars[favourite]}" }
 
             player.opLoc2(corners[0])
             advanceUntil({ CORNERS.all { locIds(it).contains(glowing.id) } }, timeoutTicks = 10) {
@@ -160,6 +164,7 @@ class WildernessObelisksTest {
         /** Level 19 and 44 obelisk centres (Wiki; Shortest Path): indexes 1 and 4. */
         val LEVEL_19 = CoordGrid(3227, 3667, 0)
         val LEVEL_44 = CoordGrid(2980, 3866, 0)
+        const val LEVEL_19_INDEX = 1
 
         val CORNERS =
             listOf(ORIGIN.translate(-2, -2), ORIGIN.translate(-2, 2), ORIGIN.translate(2, -2), ORIGIN.translate(2, 2))
