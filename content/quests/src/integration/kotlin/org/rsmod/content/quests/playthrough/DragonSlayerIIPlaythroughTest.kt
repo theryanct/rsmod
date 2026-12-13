@@ -15,6 +15,7 @@ import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.totc.TailOfTwoCats
 import org.rsmod.content.quests.dragonslayer2.Ds2Crypt
 import org.rsmod.content.quests.dragonslayer2.Ds2Forge
+import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2Leaders
 import org.rsmod.content.quests.dragonslayer2.Ds2Maze
 import org.rsmod.content.quests.dragonslayer2.Ds2Vault
@@ -490,6 +491,45 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Robert's Karamjan key piece: the Karamjan Temple's traps, the centre plinth, the way back. */
     @Test
+    fun GameTestState.`dragon slayer ii ungael key piece`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *UNGAEL_SCRIPTS) {
+                requirements()
+                setVarbit("ds2", DragonSlayerII.KEYS)
+                setLevel("hitpoints", 99)
+                standAt(BRUNDT.translate(0, -1), teleport = true)
+                talk("viking_brundt_child", at = BRUNDT, options = listOf("Ask about the dragonkin fortress."))
+                expectHeard("Go see Torfinn on the docks. He can take you to Ungael.")
+                expectVarbit("ds2_frem", Ds2Ungael.TALKED)
+
+                standAt(TORFINN.translate(0, -1), teleport = true)
+                talk("torfinn_no_travel", at = TORFINN, options = listOf("I'm ready."))
+                expectNear(Ds2Ungael.ARRIVAL, radius = 2)
+                // The quest Vorkath is waiting from the first step; the real fight is the Vorkath item.
+                killSpawned("vorkath_quest", near = Ds2Ungael.VORKATH_AT, radius = 12)
+                expectVarbit("ds2_frem", Ds2Ungael.DEFEATED)
+
+                // Past him, the laboratory: a note, then the lever, the door and the chest.
+                standAt(UNGAEL_LAB_DOOR.translate(0, -1), teleport = true)
+                locOp("ungael_lab_entrance", UNGAEL_ENTER, near = UNGAEL_LAB_DOOR)
+                expectNear(Ds2Ungael.LAB_IN, radius = 2)
+                standAt(CoordGrid(2254, 10466, 0), teleport = true)
+                locOp("ungael_lab_machine_notes", "Inspect", near = CoordGrid(2254, 10465, 0), radius = 1)
+                expectCarrying("ds2_ungael_notes_1")
+                standAt(CoordGrid(2260, 10463, 0), teleport = true)
+                locOp("ungael_lab_lever_off", "Pull", near = CoordGrid(2260, 10464, 0), radius = 1)
+                standAt(CoordGrid(2287, 10465, 0), teleport = true)
+                locOp("ungael_lab_door", "Open", near = CoordGrid(2288, 10465, 0), radius = 1)
+                standAt(CoordGrid(2292, 10465, 0), teleport = true)
+                locOp("ungael_lab_chest_closed", "Search", near = CoordGrid(2292, 10466, 0), radius = 1)
+                expectCarrying("dragonkin_key_frem")
+                expectCarrying("ancient_cavern_key")
+                expectVarbit("ds2_frem", Ds2Ungael.PIECE)
+                expectState(DragonSlayerII.KEYS + 1)
+            }
+        )
+
+    @Test
     fun GameTestState.`dragon slayer ii karamjan key piece`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *MAZE_SCRIPTS) {
@@ -683,6 +723,10 @@ class DragonSlayerIIPlaythroughTest {
 
         val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
         val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)
+        val UNGAEL_SCRIPTS = SCRIPTS + arrayOf(Ds2Ungael::class)
+        val TORFINN = CoordGrid(2641, 3697, 0) // Wiki
+        val UNGAEL_LAB_DOOR = CoordGrid(2249, 4078, 0) // Quest Helper
+        const val UNGAEL_ENTER = "Enter"
         val FORGE_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class)
         val VAULT_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class, Ds2Vault::class)
         val LEADER_SCRIPTS = SCRIPTS + arrayOf(Ds2Leaders::class)
