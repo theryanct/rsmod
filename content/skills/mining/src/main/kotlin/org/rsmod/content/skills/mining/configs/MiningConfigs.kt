@@ -115,6 +115,10 @@ internal object MiningLocs : LocReferences() {
     val vein_depleted_r = find("lotr_mine_wall_depleted_r")
     val vein_depleted_single = find("lotr_mine_wall_depleted_single")
 
+    // Depleted barronite rocks (SpecialRocks mines the full ones).
+    val camdozaal_empty1 = find("camdozaalrock1_empty")
+    val camdozaal_empty2 = find("camdozaalrock2_empty")
+
     /** Depleted rocks (cache op1 "Mine"): mining one only says there's no ore. */
     val empty =
         listOf(
@@ -126,6 +130,8 @@ internal object MiningLocs : LocReferences() {
             vein_depleted_mid,
             vein_depleted_r,
             vein_depleted_single,
+            camdozaal_empty1,
+            camdozaal_empty2,
         )
 }
 
