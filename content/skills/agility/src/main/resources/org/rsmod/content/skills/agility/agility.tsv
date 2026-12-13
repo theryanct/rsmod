@@ -16,6 +16,11 @@
 #   other skills) or <n>% (a flat fail rate the page states). A fail is the damage hit and no xp, with no chat
 #   line and no anim (no source gives either); the player stays on the take-off side unless the landing column
 #   names where the Wiki says a fall lands.
+#   Optional items and other skills, after the failure columns ("-" in each unused one), only as the
+#   Wiki states them: <items> <skills>. Items: "+"-joined worn:<obj>, worn:category:<category> (any
+#   worn obj of the category) or inv:<obj> (carried). Skills: "+"-joined <stat>=<level> (strength,
+#   ranged). Missing either refuses silently, before the Agility level check (no source gives the
+#   lines).
 
 course	gnome	Gnome Stronghold Agility Course	50	0	-
 obstacle	gnome	1	gnome_log_balance1	1	10	walk	human_walk_logbalance	7	2474,3429,0	2474,3436,0
@@ -219,7 +224,7 @@ shortcut	dagannoth_waterbirth_rock_climb_agility_shortcut_bottom,dagannoth_water
 shortcut	darkfrost_shortcut_bottom,darkfrost_shortcut_top	76	0	human_reachforladder	3	1477,3309,0	1477,3305,0
 # Giants' Plateau: the Wiki map pin (3393,3155) is these locs (its page lists 62423/62424, which sit at Catherby).
 shortcut	gh_climbing_rocks_bottom,gh_climbing_rocks_top	54	7.5	human_reachforladder	4	3396,3155,0	3391,3155,0
-# Catherby cliff, barehanded (Wiki Rocks (Catherby): 68, 0 xp; grapple route not built).
+# Catherby cliff, barehanded (Wiki Rocks (Catherby): 68, 0 xp; the grapple route: item-gated rows).
 shortcut	hilltop_shortcut_bottom,hilltop_shortcut_top	68	0	human_reachforladder	3	2866,3428,0	2869,3428,0
 shortcut	ice_mountain_shortcut_bottom,ice_mountain_shortcut_top	68	0	human_reachforladder	4	2997,3483,0	3002,3483,0
 shortcut	mount_karuulm_shortcut_rocks_low	29	0	human_reachforladder	5	1324,3777,0	1324,3785,0
@@ -330,7 +335,7 @@ shortcut	archeuus_runestone_shortcut_boulder	49	0	human_jump_hurdle	4	1776,3884,
 # wall (plane 1), then jump 17051 / 17052 down. Tiles: Shortest Path agility_shortcuts.tsv (62418 3033,3390,0 ->
 # 3033,3389,1; 62419 3032,3388,0 -> 3032,3389,1; 17051 3033,3389,1 -> 3033,3390,0; 17052 3032,3389,1 ->
 # 3032,3388,0); the cache map has the climbs on plane 0 and the jump locs on plane 1 at 3033,3390 / 3032,3388.
-# Not built: the grapple route (17049/17050: 11 Agility, 37 Strength, 19 Ranged, crossbow + mith grapple).
+# The grapple route (17049/17050) is in the item-gated rows at the end.
 shortcut	falador_wallclimb	52	0	human_reachforladder	3	3033,3390,0	3033,3389,1
 shortcut	falador_wallclimb2	52	0	human_reachforladder	3	3032,3388,0	3032,3389,1
 shortcut	xbows_fai_falador_castle_walls_battlement	4	0	agility_shortcut_wall_jumpdown	2	3033,3389,1	3033,3390,0
@@ -362,7 +367,7 @@ shortcut	cavewall_shortcut_wyvern_west,cavewall_shortcut_wyvern_east	82	0	agilty
 # agility_shortcuts.tsv (62417 2556,3072,0 -> 2556,3073,1 and 2556,3075,0 -> 2556,3074,1; 17048 2556,3073,1 ->
 # 2556,3072,0 and 2556,3074,1 -> 2556,3075,0); the cache map has the climbs at 2556,3072 / 2556,3075 on plane 0
 # and the jumps at 2556,3073 / 2556,3074 on plane 1 (a copy of the wall near 2940,4672 has no row: too far).
-# Not built: the grapple route (17047: 39 Agility, 38 Strength, 21 Ranged, crossbow + mith grapple).
+# The grapple route (17047) is in the item-gated rows at the end.
 shortcut	yanille_wallclimb	69	0	human_reachforladder	3	2556,3072,0	2556,3073,1
 shortcut	yanille_wallclimb	69	0	human_reachforladder	3	2556,3075,0	2556,3074,1
 shortcut	xbows_yanille_castlewall_battlement	4	0	agility_shortcut_wall_jumpdown	2	2556,3073,1	2556,3072,0
@@ -455,3 +460,25 @@ shortcut	tlati_tree_area_shortcut_top,tlati_tree_area_shortcut_bottom	43	0	human
 # from its own side (the end logs block the way back).
 shortcut	karam_dungeon_bamboo_logbalance1	30	10	human_walk_logbalance	7	2682,9506,0	2687,9506,0
 shortcut	karam_dungeon_bamboo_logbalance3	1	10	human_walk_logbalance	7	2687,9506,0	2682,9506,0
+# Item-gated shortcuts (cluster 6): the mith grapple routes. Items: Wiki "Mith grapple": "used
+# together with any crossbow (excluding the love crossbow, light, and heavy ballistae) ... Both
+# items must be equipped" (the cache gives the love crossbow category_55 and the ballistae
+# category_567, not crossbow), "players will also need a certain Ranged and Strength level". No xp,
+# no failure (the pages give 0 xp and no fail). Anim: xbows_human_fire_and_climb_grapple_fast, as
+# every grapple script; ticks follow the barehanded rows on the same tiles (confirm in game). One
+# way each (Agility.ONE_WAY_LOCS).
+# Catherby rocks (Wiki "Rocks (Catherby)": 32 Agility, 35 Strength, 35 Ranged with the crossbow and
+# mith grapple, 0 xp, id 17042, "a one-way shortcut when using a grapple"). Tiles: Shortest Path
+# agility_shortcuts.tsv 2866,3428,0 -> 2869,3428,0 (the cache map has the rock at 2869,3429).
+shortcut	xbows_rock_hilltop_basic	32	0	xbows_human_fire_and_climb_grapple_fast	3	2866,3428,0	2869,3428,0	-	-	-	-	worn:category:crossbow+worn:xbows_grapple_tip_bolt_mithril_rope	strength=35+ranged=35
+# Falador rough wall (Wiki "Rough wall (Falador)": 11 Agility, 37 Strength, 19 Ranged with the
+# crossbow and mith grapple, 0 xp, ids 17049/17050; Falador Medium). Tiles: Shortest Path 17049
+# 3033,3390,0 -> 3033,3389,1 and 17050 3032,3388,0 -> 3032,3389,1 (onto the wall top; down by the
+# Jump rows above).
+shortcut	xbows_fai_falador_castle_walls_hillskew	11	0	xbows_human_fire_and_climb_grapple_fast	3	3033,3390,0	3033,3389,1	-	-	-	-	worn:category:crossbow+worn:xbows_grapple_tip_bolt_mithril_rope	strength=37+ranged=19
+shortcut	xbows_fai_falador_castle_arches_hillskew	11	0	xbows_human_fire_and_climb_grapple_fast	3	3032,3388,0	3032,3389,1	-	-	-	-	worn:category:crossbow+worn:xbows_grapple_tip_bolt_mithril_rope	strength=37+ranged=19
+# Yanille wall (Wiki "Wall (Yanille)": 39 Agility, 38 Strength, 21 Ranged with the crossbow and mith
+# grapple, 0 xp, id 17047; Ardougne Medium). Tiles: Shortest Path 2556,3072,0 -> 2556,3073,1 and
+# 2556,3075,0 -> 2556,3074,1 (onto the wall top; down by the Jump rows above).
+shortcut	xbows_yanille_castlewall	39	0	xbows_human_fire_and_climb_grapple_fast	3	2556,3072,0	2556,3073,1	-	-	-	-	worn:category:crossbow+worn:xbows_grapple_tip_bolt_mithril_rope	strength=38+ranged=21
+shortcut	xbows_yanille_castlewall	39	0	xbows_human_fire_and_climb_grapple_fast	3	2556,3075,0	2556,3074,1	-	-	-	-	worn:category:crossbow+worn:xbows_grapple_tip_bolt_mithril_rope	strength=38+ranged=21

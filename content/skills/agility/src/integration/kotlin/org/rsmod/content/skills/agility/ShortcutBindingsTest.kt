@@ -305,6 +305,10 @@ class ShortcutBindingsTest {
                 "eaglepeak_vines_patch" to "Wiki agility shortcut, not built yet",
                 "wildclimbingrock" to "Wiki agility shortcut, not built yet",
                 "caverockpile" to "Wiki agility shortcut, not built yet",
+                // 23123 at 2461,9692 (cache map), south of the Underground Pass pit: Wiki "Rope
+                // swing (Underground Pass, north)" calls it "a permanently attached rope swing that
+                // can be crossed eastwards" (quest content; no item needed). Not built here.
+                "obstical_rockswing_withrope" to "Underground Pass rope swing (quest, not built)",
                 "obstical_" to "Wiki agility shortcut, not built yet",
                 "swamp_bridge1" to "Wiki agility shortcut, not built yet",
                 "balancing_ledge3" to "Wiki agility shortcut, not built yet",

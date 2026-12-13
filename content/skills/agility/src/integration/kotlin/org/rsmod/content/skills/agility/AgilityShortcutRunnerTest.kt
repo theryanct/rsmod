@@ -17,8 +17,10 @@ import org.rsmod.content.skills.agility.AgilityTrace
 import org.rsmod.content.skills.agility.GenericObstacles
 import org.rsmod.content.skills.agility.brimhaven.BrimhavenArena
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -106,6 +108,12 @@ class AgilityShortcutRunnerTest {
                 // (Shortest Path one-way rows; the Wiki levels differ by direction).
                 "karam_dungeon_bamboo_logbalance1" to ("a->b" to BRIMHAVEN_LOG),
                 "karam_dungeon_bamboo_logbalance3" to ("a->b" to BRIMHAVEN_LOG),
+                // Mith grapple rows (Agility.ONE_WAY_LOCS refuses b -> a): Catherby per the Wiki
+                // ("a one-way shortcut when using a grapple"), the wall tops per Shortest Path.
+                "xbows_rock_hilltop_basic" to ("a->b" to "Wiki: one way when using a grapple"),
+                "xbows_fai_falador_castle_walls_hillskew" to ("a->b" to FALADOR_WALL),
+                "xbows_fai_falador_castle_arches_hillskew" to ("a->b" to FALADOR_WALL),
+                "xbows_yanille_castlewall" to ("a->b" to FALADOR_WALL),
                 "wyrmscraig_cliff_shortcut_bottom" to
                     ("a->b" to "the top shows the multiloc wyrmscraig_cliff_shortcut_top beside a blockage; its " +
                         "climbable variant top_vis depends on a varbit the sweep does not set"),
@@ -149,6 +157,7 @@ private class ObstacleSweep(
                     continue
                 }
                 gate(row.getOrNull(8))
+                kit(row.getOrNull(12))
                 val ids = locs.mapNotNull { AgilityLocs.byName[it]?.id }.toSet()
                 val aTile = checkNotNull(AgilityCourseData.tile(row[6]))
                 val bTile = checkNotNull(AgilityCourseData.tile(row[7]))
@@ -272,6 +281,25 @@ private class ObstacleSweep(
         return true
     }
 
+    /**
+     * Item-gated rows (agility.tsv column 13): the Wiki's kit worn (a mithril crossbow and the mith
+     * grapple); other skills (column 14) are 99 for every row.
+     */
+    private fun kit(items: String?) {
+        with(scope) {
+            player.stats[stats.strength] = 99
+            player.stats[stats.ranged] = 99
+            player.worn[Wearpos.RightHand.slot] = null
+            player.worn[Wearpos.Quiver.slot] = null
+            if (items == null || items == "-") return
+            check(items == GRAPPLE_KIT) { "no sweep kit for $items" }
+            val crossbow = firstObjType { it.internalName == "xbows_crossbow_mithril" }
+            val grapple = firstObjType { it.internalName == "xbows_grapple_tip_bolt_mithril_rope" }
+            player.worn[Wearpos.RightHand.slot] = InvObj(crossbow, 1)
+            player.worn[Wearpos.Quiver.slot] = InvObj(grapple, 1)
+        }
+    }
+
     private fun gate(text: String?) {
         if (text == null || text == "-" || text.isBlank()) return
         val (kind, rest) = text.split(':', limit = 2)
@@ -393,6 +421,7 @@ private class ObstacleSweep(
 
     private companion object {
         const val MAX_TICKS = 40
+        const val GRAPPLE_KIT = "worn:category:crossbow+worn:xbows_grapple_tip_bolt_mithril_rope"
         val REFUSALS =
             listOf(
                 "I can't reach that",

@@ -1,13 +1,16 @@
 package org.rsmod.content.skills.agility
 
 import org.rsmod.api.type.builders.bas.BasBuilder
+import org.rsmod.api.type.refs.category.CategoryReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.type.bas.UnpackedBasType
+import org.rsmod.game.type.category.CategoryType
 import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.game.type.varp.VarpType
@@ -36,6 +39,26 @@ object AgilityQuestVarBits : VarBitReferences() {
             .mapNotNull { it.quest }
             .filter { it.varbit }
             .map { it.name }
+            .distinct()
+            .associateWith { find(it) }
+}
+
+/** Objs shortcuts require (agility.tsv column 13). */
+object AgilityItemObjs : ObjReferences() {
+    val byName: Map<String, ObjType> =
+        AgilityData.shortcuts
+            .mapNotNull { it.items }
+            .flatMap { it.worn + it.carried }
+            .distinct()
+            .associateWith { find(it) }
+}
+
+/** Obj categories shortcuts require worn (agility.tsv column 13, `worn:category:<name>`). */
+object AgilityItemCategories : CategoryReferences() {
+    val byName: Map<String, CategoryType> =
+        AgilityData.shortcuts
+            .mapNotNull { it.items }
+            .flatMap { it.wornCategories }
             .distinct()
             .associateWith { find(it) }
 }
