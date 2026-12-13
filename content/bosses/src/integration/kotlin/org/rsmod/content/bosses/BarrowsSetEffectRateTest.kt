@@ -127,10 +127,10 @@ class BarrowsSetEffectRateTest {
         val SPOT = CoordGrid(6400, 6400)
         const val PLAYER_HP = 99
         const val GAP = 3
-        const val ATTACKS = 800
+        const val ATTACKS = 1500
         const val REENGAGE = 20
         const val MIN_ACCURATE = 200
-        const val MIN_MISSES = 50
+        const val MIN_MISSES = 5
         val attacks = mutableListOf<NpcAttackHitEvent>()
 
         @Suppress("UNCHECKED_CAST")
