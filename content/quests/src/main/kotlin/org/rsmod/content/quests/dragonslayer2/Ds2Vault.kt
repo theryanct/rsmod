@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -23,6 +24,7 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.map.CoordGrid
@@ -69,6 +71,9 @@ constructor(
         onOpLocU(Ds2VaultLocs.doors_unlockable, Ds2VaultObjs.dragon_key) { unlockDoors() }
         check(onLocOpLabel(locTypes, Ds2VaultLocs.doors_open, "Enter") { enterVault() }) { "DS2: Ancient Doors have no 'Enter' op" }
         check(onLocOpLabel(locTypes, Ds2VaultLocs.vault_door, "Enter") { telejump(OUTSIDE_DOORS) }) { "DS2: vault door has no 'Enter' op" }
+        // Bob and Jardric are personal temp npcs and a logout despawns them: put them back by the
+        // doors for a player who is still at ds2 150, or they would be stranded.
+        onPlayerLogin { if (player.questState(DRAGON_SLAYER_II) == BOB_ESCAPED) spawnEscaped(player) }
         with(QuestTalk) {
             register(npcTypes, Ds2VaultNpcs.dallas, DRAGON_SLAYER_II, wants = { ds2 in DOORS_OPEN until BOB_ESCAPED }) {
                 vaultScene(it)
@@ -102,6 +107,10 @@ constructor(
         if (ds2 !in DOORS_OPEN until BOB_ESCAPED) return
         player.setQuestState(DRAGON_SLAYER_II, BOB_ESCAPED)
         telejump(ESCAPED_TO)
+        spawnEscaped(player)
+    }
+
+    private fun spawnEscaped(player: Player) {
         spawns.spawn(player, BOB_KEY, Ds2VaultNpcs.bob, BOB_OUTSIDE, BOB_LIFETIME)
         spawns.spawn(player, JARDRIC_KEY, Ds2VaultNpcs.jardric, JARDRIC_OUTSIDE, BOB_LIFETIME)
     }
