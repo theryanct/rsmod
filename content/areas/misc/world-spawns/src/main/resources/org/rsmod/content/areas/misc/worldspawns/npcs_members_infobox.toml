@@ -4760,12 +4760,12 @@ coords = '0_38_47_12_41'
 # Grug
 [[spawn]]
 npc = 'zogre_dying2'
-coords = '0_38_47_11_43'
+coords = '0_38_47_10_40'
 
 # Grish
 [[spawn]]
 npc = 'zogre_ogre_shaman'
-coords = '0_38_47_12_43'
+coords = '0_38_47_10_42'
 
 # Ogre guard (Jiggig)
 [[spawn]]
