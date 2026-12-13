@@ -45,8 +45,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * - Melee when he can reach the player, ranged (his crescent projectile) when he cannot.
  * - His melee is "extremely accurate" with a minimum hit (Mod Ash: 35 Callisto, 15 Artio) and
  *   Protect from Melee only reduces it by ~50%.
- * - Occasionally (spec `[estimates] knockback_one_in`) a slow magic orb instead: without Protect
- *   from Magic when it lands the player is knocked back up to 3 tiles and stunned; damage is 5 for
+ * - Occasionally (spec `[estimates] knockback_one_in`; unsourced: Wiki says "occasionally send out a
+ *   slow magic attack", no rate, so 1 in 5 is an estimate that may be too frequent) a slow magic
+ *   orb instead: without Protect from Magic when it lands the player is knocked back up to 3 tiles and stunned; damage is 5 for
  *   a full knockback, +15 per tile it could not complete (50 against a wall).
  * - At 66% and 33% health he roars and deploys bear traps across the den; after the second roar
  *   fresh traps come with every attack. A trap snares (binds) and deals up to 15.
