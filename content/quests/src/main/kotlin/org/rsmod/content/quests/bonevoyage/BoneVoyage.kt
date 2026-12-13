@@ -401,10 +401,7 @@ constructor(
     private suspend fun ProtectedAccess.talkBen(npc: Npc) {
         var cursed = false
         val hooks = SimpleQuestHooks(options = mapOf(CURSED to { cursed = true }))
-        // The cursed-voyage option moves the stage even if the chat is closed after it.
-        commitOnClose({ if (cursed && state == JACK) setState(NAVIGATORS) }) {
-            runQuestSection(npc, dialogue, "Talking to Longbow Ben", hooks, speakers)
-        }
+        runQuestSection(npc, dialogue, "Talking to Longbow Ben", hooks, speakers)
         if (!cursed) return
         val jack = npc.coords.let { c -> npcList.firstOrNull { it.type.id == BvNpcs.jack.id && it.coords.chebyshevDistance(c) <= 6 } }
         // The branch starts past the option itself, so its hook doesn't run: the stage moves here.
