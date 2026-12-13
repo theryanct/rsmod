@@ -175,6 +175,8 @@ constructor(
                 onOpLocU(base, FarmingObjs.byName.getValue(name)) { fillBin(bin, it.objType.id, superItem = true) }
             }
             onOpLocU(base, FarmingObjs.bucket) { takeCompost(it.loc, bin, 0) }
+            // Wiki "Cure Plant" trivia: cast on a compost bin, "Bins don't often get diseased."
+            onOpLocT(base, CurePlantComps.spell) { mes("Bins don't often get diseased.") }
             for (child in locTypes[base].multiLoc) {
                 val id = child.toInt() and 0xFFFF
                 if (id == 0xFFFF || !children.add(id)) continue
@@ -859,6 +861,7 @@ constructor(
         val state = player.state(patch)
         val crop = state.crop
         if (crop == null || !state.diseased) {
+            // Authored (not Wiki): the Cure Plant spell's refusal lines, reused for the plant cure.
             mes(cureRefusal(patch, state, spell = false))
             return
         }
@@ -874,9 +877,10 @@ constructor(
         invAdd(inv, DiseaseObjs.vial)
         anim(DiseaseSeqs.plant_cure)
         heal(patch, state, crop)
-        // A reading: the Wiki's only plant cure line is the quest one, "You treat the diseased
-        // grapevines with plant cure ..." (Transcript:Garden of Tranquillity).
-        mes("You treat the ${patch.kind.noun} with plant cure.")
+        // Authored (not Wiki): no Wiki page gives a plant cure success line. Adapted from the quest
+        // line "You treat the diseased grapevines with plant cure ..." (Transcript:Garden of
+        // Tranquillity).
+        mes("You treat the ${patch.kind.noun} with plant cure.") // Authored (not Wiki).
     }
 
     /**
@@ -890,6 +894,7 @@ constructor(
         val state = player.state(patch)
         val crop = state.crop
         if (crop == null || !state.diseased) {
+            // Authored (not Wiki): the Cure Plant spell's refusal lines, reused for secateurs.
             mes(cureRefusal(patch, state, spell = false))
             return
         }
@@ -937,18 +942,25 @@ constructor(
     /**
      * Wiki "Cure Plant" trivia: "It's growing just fine." (a growing, healthy plant), "That's not
      * diseased." (fully grown), "The weeds are healthy enough already.", "There's nothing there to
-     * cure." and, dead, "It says 'Cure' not 'Resurrect'. ...". The plant cure and secateurs reuse
-     * them (a reading: the Wiki has no lines for those), a dead plant then "That's not diseased.".
+     * cure." and, dead, "It says 'Cure' not 'Resurrect'. ...". Authored (not Wiki): every use with
+     * spell = false (the plant cure and secateurs reuse the spell's lines; the Wiki has none for
+     * those), and "That's not diseased." for a dead plant there.
      */
     private fun ProtectedAccess.cureRefusal(patch: Patch, state: State, spell: Boolean): String {
         val crop = state.crop
         return when {
+            // Wiki when spell; Authored (not Wiki) when !spell.
             crop == null && state.weeds < 3 -> "The weeds are healthy enough already."
+            // Wiki when spell; Authored (not Wiki) when !spell.
             crop == null -> "There's nothing there to cure."
             state.dead && spell ->
                 "It says 'Cure' not 'Resurrect'. Although death may arise from disease, it is not in " +
                     "itself a disease and hence cannot be cured. So there."
-            state.dead || player.isGrown(patch, crop) -> "That's not diseased."
+            // Authored (not Wiki) for a dead plant (plant cure, secateurs).
+            state.dead -> "That's not diseased."
+            // Wiki when spell; Authored (not Wiki) when !spell.
+            player.isGrown(patch, crop) -> "That's not diseased."
+            // Wiki when spell; Authored (not Wiki) when !spell.
             else -> "It's growing just fine."
         }
     }

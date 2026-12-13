@@ -40,7 +40,7 @@ import org.rsmod.map.CoordGrid
  * Disease cures (Wiki "Disease (Farming)", "Plant cure", "Secateurs", "Cure Plant"): a plant cure
  * heals a diseased herb and it grows on, Cure without one is refused, secateurs prune a diseased
  * maple 75% of the time (both sides of the roll), and the Lunar Cure Plant spell heals a herb with
- * its Wiki xp. Stage values: the cache multilocs (guam 4 seed, 5/6 stages 1/2, 128 diseased stage
+ * its Wiki xp (and on a compost bin gives the Wiki's bin line). Stage values: the cache multilocs (guam 4 seed, 5/6 stages 1/2, 128 diseased stage
  * 1; maple 24 seed, 25 stage 1, 89 diseased stage 1).
  */
 @Execution(ExecutionMode.SAME_THREAD) // skews the shared farming clock
@@ -146,6 +146,34 @@ class FarmingCureTest {
             } finally {
                 FarmingClock.skewMinutes = 0
             }
+        }
+    }
+
+    /** Wiki "Cure Plant" trivia: cast on a compost bin, "Bins don't often get diseased." */
+    @Test
+    fun GameTestState.`cure plant on a compost bin`() {
+        val spell = cacheTypes.components.values.first { it.internalName == "magic_spellbook:cure_plant" }
+        runInjectedGameTest(
+            Deps::class,
+            SpellTestModule,
+            Farming::class,
+            LocUOpScript::class,
+            ComboRuneScript::class,
+            CompactRuneScript::class,
+            FakeRuneScript::class,
+            StaffSubstituteScript::class,
+            RuneSubstituteScript::class,
+            UnlimitedRuneScript::class,
+        ) { deps ->
+            val type = loc("farming_compost_bin_1")
+            val bin = placeMapLoc(BIN, type)
+            player.teleport(BIN.translateX(-1))
+            player.setBaseLevel(stats.magic, 66)
+            player.setCurrentLevel(stats.magic, 66)
+            player.setFeature(Feature.InfiniteRunes, true)
+            VarPlayerIntMapSetter.set(player, varbits.spellbook, Spellbook.Lunars.varValue)
+            deps.locT.interact(player, bin, type, null, spell, -1)
+            expectMessage("Bins don't often get diseased.")
         }
     }
 
@@ -259,5 +287,7 @@ class FarmingCureTest {
         val HERB = CoordGrid(3058, 3311, 0)
         /** Cache map: farming_tree_patch_1, Taverley's tree patch. */
         val TREE = CoordGrid(2935, 3437, 0)
+        /** Cache map: farming_compost_bin_1, Falador's compost bin. */
+        val BIN = CoordGrid(3056, 3312, 0)
     }
 }
