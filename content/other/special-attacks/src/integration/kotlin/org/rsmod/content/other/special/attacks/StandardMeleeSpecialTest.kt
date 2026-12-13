@@ -62,7 +62,7 @@ class StandardMeleeSpecialTest {
         for (weapon in WEAPONS) {
             runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
                 val obj = state.cacheTypes.objs.values.first { it.internalName == weapon }
-                val cost = checkNotNull(energyEnum.primitiveMap[obj.id]) { "$weapon has no special energy" }
+                val cost = checkNotNull(energyEnum.primitiveMap[obj.id] as? Int) { "$weapon has no special energy" }
                 val npc = setUp(state, weapon)
                 player.opNpc2(npc)
                 advanceUntil({ energy(state) < 1000 }, timeoutTicks = 10) { "$weapon: no special fired" }
