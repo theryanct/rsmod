@@ -83,6 +83,7 @@ class InterruptionTest {
         sweepAll(
             CorsairCursePlaythroughTest::class,
             DeathPlateauPlaythroughTest::class,
+            DreamMentorPlaythroughTest::class,
             spare =
                 mapOf(
                     DeathPlateauPlaythroughTest::class to
