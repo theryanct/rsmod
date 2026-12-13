@@ -47,3 +47,5 @@ agrith_jennifer  # Shadow of the Storm: the throne-room cast, temp spawns rebuil
 agrith_matthew  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
 agrith_patrick  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
 agrith_tanya  # Shadow of the Storm: the throne-room cast, temp spawns rebuilt from the quest state
+mba_mudfoot_follower  # Followers.start in Mudfoot's Big Adventure
+razmire_keelgan  # Shades of Mortton: the spawned razmire_keelgan_afflicted transmogs to him when cured
