@@ -137,3 +137,8 @@
 54526	Climb-up	1693	9630	2	1693	3233	0		1	tapoyauik_temple_exit
 56477	Climb-up	1468	9573	0	1470	9570	1		1	vmq4_teumo_house_stairs_up
 11635	Climb-up	3549	9864	0	3543	3463	0		1	waa_ladder
+14996	Climb-down	2142	3944	0	2330	10352	2		1	lunar_mine_slanty_ladder_down
+14995	Climb-up	2330	10353	2	2141	3944	0		1	lunar_mine_slanty_ladder_up
+50509	Climb-down	2854	3868	0	2810	10267	0		1	mah3_cellar_stairs_down
+50508	Climb-up	2811	10267	0	2856	3868	0		1	mah3_cellar_stairs
+10560	Climb-up	3190	9758	0	3190	3356	0		1	champions_ladderup

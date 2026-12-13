@@ -1,133 +1,264 @@
 # climb loc types with an unpaired fallback destination and no content binding, 2026-12-10 starting list (only shrinks; tools/ci/climb_pairs.py)
-100_goblin_ladder_down
-100_goblin_ladder_up
-100_goblin_ladder_up_charred
-4d_ladder2
-agility_pyramid_steps1
-akd_hosidius_office_exit
-akd_lookout_ladder
-akd_rose_basement_exit
-akd_shayzien_bar_spiralstairs
-area_sanguine_myreque_hideout_ladder_up
-barbassault_game_entrance
-barbassault_game_exit
-barbassault_recruitment_entrance
-barbassault_recruitment_exit
-bcs_tomb_stairs_top
-bcs_tomb_stairs_top_mirror
-brain_boat_stairs_down
-brain_boat_stairs_down_side
-brain_boat_stairs_down_side_mirror
-brain_mon_ladder_top_secret_room
-castle_drakan_spiral_stairs_down
-castle_drakan_spiral_stairs_up
-castle_drakan_stairs_down
-castle_drakan_stairs_down_invisible_1x3
-castle_drakan_stairs_up
-castle_drakan_stairs_up_norug
-castlewars_ladder_cellar_directional
-castlewars_saradomin_spawnladder
-castlewars_zamorak_spawnladder
-champions_arenaladder
-champions_ladderup
-chickenquest_chamber_exit
-civitas_ladder
-civitas_stairs_1x3
-contact_ladder_twofloors
-dagannoth_ladder_base
+# Each row's reason is the comment above it; rows are grouped by why they stay.
+#
+# == Scripted outside .kt (the lint's bound_names() misses it) ==
+# bound in content/bosses/specs/dagannoth_rex.toml; climb_pairs' bound_names() scans .kt only
 dagexp_bossroomladder_up
-doti_cellar_stair_exit_backstage
-dov_base_exit
-ds2_boat_asg_agility_climb
-ds2_boat_kand_agility_climb
-ds2_boat_mist_agility_climb
-ds2_guild_dungeon_ladder
-ds2_karamja_maze_staircase
-ds2_lithkren_surface_staircase_down
-dt2_lassar_church_exit
-dt2_lassar_exit
-dt2_vault_exit_staircase
-dt2_vault_main_staircase
-easter24_crypt_stairs
-easter24_crypt_stairstop
-fai_varrock_bank_stairs
-fai_varrock_ladder_deep
-fossil_cave_stairs_2_lower
-fossil_volcano_agility_rope_bottom
-fossil_volcano_agility_rope_top
-grandtree_laddermiddle_bottom
-greybox_stairs_tall_2x3
+#
+# == Mixed: real placements plus copies or unpaired ones (the lint can't exempt one placement) ==
+# copy in the Another Slice of H.A.M. block (2400s,5400s; slice_* locs there); sqSP=0; real placement 2960,3507 (Goblin Village)
+100_goblin_ladder_down
+# vine ladders exist only on lv1/lv2 (243 placements, none on lv0, no climb-down vine anywhere); likely unreachable decoration
 hanging_vine_arcane
-hanging_vine_bloody
-hanging_vine_dark
-hs_stairs_narrow_down_01
-hs_stairs_wide_down_01
-kr_bkf_basement_ladder
-kr_bkf_basement_laddertop
-kr_underground_jail_ladder
-kr_underground_jail_laddertop
-ladder_from_cellar
-ladder_from_cellar_directional
-lassar_ladder
-lassar_ladder_bottom
-lotg_goblin_staircase
-luc2_black_knight_catacomb_ladder
-luc2_mov_spiral_stairs_top_small
-luc2_mov_steps_down
-luc2_mov_steps_up
-lunar_mine_slanty_ladder_down
-lunar_mine_slanty_ladder_up
-lunar_moonclan_stairs
-mah3_cellar_stairs
-mah3_cellar_stairs_down
-mistmyst_stairs_up
-mm2_cave_boss_exit
-mm2_maze_exit_rope
-mm2_secret_lair_exit
-mm2_shipyard_ladder_leave
-mm_bamboo_ladder
-mourner_hideout_ladder1
-my2arm_cave_ladder
-myq6_castle_drakan_dungeon_stairs_north_top
-myq6_castle_drakan_dungeon_stairs_south_top
-newbieladdertop1
-newbieladdertop2
-osb10_spiral_stairs_b1
-osb10_spiral_stairs_b2
-phasmatys_brewery_ladder
-pvpa_stagingarea_entry
-pvpa_stagingarea_entry02
-rag3_asylum_stairs_down
-raids_ascentto2
-raids_ascentto3
-raids_bossexit
-roguesden_passage_down
-roving_golrie_ladder_from_cellar
+# 2 real placements (1240,3392/3398) and 144 copies in instance grids (x 3089-3755, z 8593-8814)
 shayzien_ladder
-ship_ladder
-slice_goblin_ladder_bottom
-slice_goblin_ladder_top
-slice_ladder
-slice_ladder_train
-slice_laddertop
-sos_fam_ladd_up
-sos_fam_rope_down
-sos_pest_ladd_up
-sos_pest_rope_down
-sos_war_ladd_up
+# 1429,9570 has no upper stairs within 2 tiles; 1459,9565/9569 pair with lv1 upper stairs
 stairs_imcando01_lower01_specific
-steps_stone01_lassar01_bottom01_shadow
-sw_tower_basement_ladder
-sw_tower_basement_trapdoor
-toa_zebak_climbing_rock
-tobquest_crypt_entrance
-twilight_temple_stairs_up
+#
+# == Map copies in instance or template regions (the real loc is elsewhere or already served) ==
+# copy of the Agility Pyramid at 3034,4687 (sqSP=0); the real steps (3354,2831...) are bound by content/skills/agility pyramid.tsv
+agility_pyramid_steps1
+# 8 copies in a ring at 3667-3756,8659-8748 (AKD instance block with shayzien_ladder copies); sqSP=0; real stairs at 1550-1552,3560-3567 have SP rows
+akd_shayzien_bar_spiralstairs
+# copy of The Great Brain Robbery boat (3368,3624-3626 lv2); the real boat is off Harmony Island
+brain_boat_stairs_down
+# copy of The Great Brain Robbery boat (3368,3624-3626 lv2); the real boat is off Harmony Island
+brain_boat_stairs_down_side
+# copy of The Great Brain Robbery boat (3368,3624-3626 lv2); the real boat is off Harmony Island
+brain_boat_stairs_down_side_mirror
+# stacked lv1 copy over dagannoth_ladder_base_ext2 (2546,10143,0), which the hand rows already serve; no lv1 floor
+dagannoth_ladder_base
+# copy of the Ancient Vault at 3157-3167,6429-6430 (sqSP=0); real exit 3925,9630 is served by SP
+dt2_vault_exit_staircase
+# copy of the Ancient Vault at 3157-3167,6429-6430 (sqSP=0); real exit 3925,9630 is served by SP
+dt2_vault_main_staircase
+# copy of Varrock buildings at 3891-3935,4873-4905 (sqSP=0); real placements in Varrock (3187,3433 / 3232,3402) are served by SP
+fai_varrock_bank_stairs
+# copy of Varrock buildings at 3891-3935,4873-4905 (sqSP=0); real placements in Varrock (3187,3433 / 3232,3402) are served by SP
+fai_varrock_ladder_deep
+# copy of the Grand Tree ladder stack at 2338,5415 lv1-3 (sqSP=0, H.A.M./quest block); real 2466,3495
+grandtree_laddermiddle_bottom
+# stacked lv1 copy over the lv0 ladder at 3084,9672 (served by SP); no lv1 floor
+ladder_from_cellar
+# copy block 3363-3431,4053-4123 (sqSP=0) holding lunar_moonclan_stairs + wild_laddertop; real moonclan stairs on Lunar Isle 2078-2104,3894-3918, real wild_laddertop rows in SP (3126,3639...)
+lunar_moonclan_stairs
+# copy at 1360-1383,4655-4662 (sqSP=0); the real Tutorial Island ladders (3088,3119 / 3111,3126) are served by SP
+newbieladdertop1
+# copy at 1360-1383,4655-4662 (sqSP=0); the real Tutorial Island ladders (3088,3119 / 3111,3126) are served by SP
+newbieladdertop2
+# stacked lv1-3 copies over the lv0 Stronghold of Security climb at the same tile (lv0 is served by SP); SoS floors are lv0 only
+sos_fam_ladd_up
+# stacked lv1-3 copies over the lv0 Stronghold of Security climb at the same tile (lv0 is served by SP); SoS floors are lv0 only
+sos_fam_rope_down
+# stacked lv1-3 copies over the lv0 Stronghold of Security climb at the same tile (lv0 is served by SP); SoS floors are lv0 only
+sos_pest_ladd_up
+# stacked lv1-3 copies over the lv0 Stronghold of Security climb at the same tile (lv0 is served by SP); SoS floors are lv0 only
+sos_pest_rope_down
+# stacked lv1-3 copies over the lv0 Stronghold of Security climb at the same tile (lv0 is served by SP); SoS floors are lv0 only
+sos_war_ladd_up
+# copy at 3959,4923 (sqSP=0) of the Varrock Museum basement stairs (real 3255,3451 served by SP)
 vm_basement_wall_stairs_down
-vmq3_tower_stairs_start
-vmq4_janus_basement_stairs
+# copy block 3363-3431,4053-4123 (sqSP=0) holding lunar_moonclan_stairs + wild_laddertop; real moonclan stairs on Lunar Isle 2078-2104,3894-3918, real wild_laddertop rows in SP (3126,3639...)
 wild_laddertop
+#
+# == Minigame, quest or scripted content (needs a script, not a transport row) ==
+# A Kingdom Divided quest room; isolated map region, no SP rows
+akd_hosidius_office_exit
+# A Kingdom Divided quest room; isolated map region, no SP rows
+akd_lookout_ladder
+# A Kingdom Divided quest room; isolated map region, no SP rows
+akd_rose_basement_exit
+# Barbarian Assault minigame entrances/exits (lobby + wave rooms)
+barbassault_game_entrance
+# Barbarian Assault minigame entrances/exits (lobby + wave rooms)
+barbassault_game_exit
+# Barbarian Assault minigame entrances/exits (lobby + wave rooms)
+barbassault_recruitment_entrance
+# Barbarian Assault minigame entrances/exits (lobby + wave rooms)
+barbassault_recruitment_exit
+# SP rows exist but gated by varbit 13841>41 (Beneath Cursed Sands / Necropolis tomb)
+bcs_tomb_stairs_top
+# SP rows exist but gated by varbit 13841>41 (Beneath Cursed Sands / Necropolis tomb)
+bcs_tomb_stairs_top_mirror
+# The Great Brain Robbery: Harmony monastery secret room (underwater ladder room 3831,9254); no SP row
+brain_mon_ladder_top_secret_room
+# Castle Drakan quest-stage copies (x 2300-2570, z 7360-7405); castle entry gated by varbit 15464 (Myreque quest); no SP rows for these stairs
+castle_drakan_spiral_stairs_down
+# Castle Drakan quest-stage copies (x 2300-2570, z 7360-7405); castle entry gated by varbit 15464 (Myreque quest); no SP rows for these stairs
+castle_drakan_spiral_stairs_up
+# Castle Drakan quest-stage copies (x 2300-2570, z 7360-7405); castle entry gated by varbit 15464 (Myreque quest); no SP rows for these stairs
+castle_drakan_stairs_down
+# Castle Drakan quest-stage copies (x 2300-2570, z 7360-7405); castle entry gated by varbit 15464 (Myreque quest); no SP rows for these stairs
+castle_drakan_stairs_down_invisible_1x3
+# Castle Drakan quest-stage copies (x 2300-2570, z 7360-7405); castle entry gated by varbit 15464 (Myreque quest); no SP rows for these stairs
+castle_drakan_stairs_up
+# Castle Drakan quest-stage copies (x 2300-2570, z 7360-7405); castle entry gated by varbit 15464 (Myreque quest); no SP rows for these stairs
+castle_drakan_stairs_up_norug
+# Castle Wars arena (2368-2431,3072-3135 and the 2816-2879,6016-6079 copy): minigame
+castlewars_ladder_cellar_directional
+# Castle Wars arena (2368-2431,3072-3135 and the 2816-2879,6016-6079 copy): minigame
+castlewars_saradomin_spawnladder
+# Castle Wars arena (2368-2431,3072-3135 and the 2816-2879,6016-6079 copy): minigame
+castlewars_zamorak_spawnladder
+# Champions' Challenge arena ladder (fight exit; Wiki Champions_Guild: challenge needs a champion scroll)
+champions_arenaladder
+# Evil Chicken's Lair (Zanaris): entered by a use-item-on-shrine script; no SP rows, exit dest unknown
+chickenquest_chamber_exit
+# isolated quest base at 3559,4552; no SP rows
+dov_base_exit
+# Dragon Slayer II fleet boats block (1600-1710,5530-5740); no SP rows in the region
+ds2_boat_asg_agility_climb
+# Dragon Slayer II fleet boats block (1600-1710,5530-5740); no SP rows in the region
+ds2_boat_kand_agility_climb
+# Dragon Slayer II fleet boats block (1600-1710,5530-5740); no SP rows in the region
+ds2_boat_mist_agility_climb
+# SP row 1936,9009,0 -> 2457,2849,0 gated by Dragon Slayer II (also: the loc sits on raw lv1, SP origin is lv0)
+ds2_guild_dungeon_ladder
+# Dragon Slayer II Karamja maze; no SP row
+ds2_karamja_maze_staircase
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+dt2_lassar_church_exit
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+dt2_lassar_exit
+# Easter 2024 holiday event
+easter24_crypt_stairs
+# Easter 2024 holiday event
+easter24_crypt_stairstop
+# Hallowed Sepulchre floors: minigame floor transitions
+hs_stairs_narrow_down_01
+# Hallowed Sepulchre floors: minigame floor transitions
+hs_stairs_wide_down_01
+# King's Ransom quest (BKF basement 1867,4244; Camelot jail 1696-1887,4262-4269)
+kr_bkf_basement_ladder
+# King's Ransom quest (BKF basement 1867,4244; Camelot jail 1696-1887,4262-4269)
+kr_bkf_basement_laddertop
+# King's Ransom quest (BKF basement 1867,4244; Camelot jail 1696-1887,4262-4269)
+kr_underground_jail_ladder
+# King's Ransom quest (BKF basement 1867,4244; Camelot jail 1696-1887,4262-4269)
+kr_underground_jail_laddertop
+# Castle Wars arena tunnels (trapdoors at 2399,3099 / 2400,3108 in the arena)
+ladder_from_cellar_directional
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+lassar_ladder
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+lassar_ladder_bottom
+# Land of the Goblins: Goblin Cave staircase to the Goblin Temple
+lotg_goblin_staircase
+# quest instance block x 4105-4209 (luc2_*: Black Knight catacomb/mausoleum); no SP rows
+luc2_black_knight_catacomb_ladder
+# quest instance block x 4105-4209 (luc2_*: Black Knight catacomb/mausoleum); no SP rows
+luc2_mov_spiral_stairs_top_small
+# quest instance block x 4105-4209 (luc2_*: Black Knight catacomb/mausoleum); no SP rows
+luc2_mov_steps_down
+# quest instance block x 4105-4209 (luc2_*: Black Knight catacomb/mausoleum); no SP rows
+luc2_mov_steps_up
+# Monkey Madness II quest areas (Kruk maze, secret lair, shipyard, cave boss)
+mm2_cave_boss_exit
+# Monkey Madness II quest areas (Kruk maze, secret lair, shipyard, cave boss)
+mm2_maze_exit_rope
+# Monkey Madness II quest areas (Kruk maze, secret lair, shipyard, cave boss)
+mm2_secret_lair_exit
+# Monkey Madness II quest areas (Kruk maze, secret lair, shipyard, cave boss)
+mm2_shipyard_ladder_leave
+# Monkey Madness II quest areas (Kruk maze, secret lair, shipyard, cave boss)
+mm_bamboo_ladder
+# Mourning's End hideout; no SP row
+mourner_hideout_ladder1
+# My Arm's Big Adventure cave; no SP row
+my2arm_cave_ladder
+# Castle Drakan copy at 2829,7386-7393 (the gated post-quest castle); SP rows are for the 3149 copy
+myq6_castle_drakan_dungeon_stairs_north_top
+# Castle Drakan copy at 2829,7386-7393 (the gated post-quest castle); SP rows are for the 3149 copy
+myq6_castle_drakan_dungeon_stairs_south_top
+# PvP Arena staging area
+pvpa_stagingarea_entry
+# PvP Arena staging area
+pvpa_stagingarea_entry02
+# Chambers of Xeric raid levels
+raids_ascentto2
+# Chambers of Xeric raid levels
+raids_ascentto3
+# Chambers of Xeric raid levels
+raids_bossexit
+# Rogues' Den maze minigame passages
+roguesden_passage_down
+# SP rows 2597,4435 -> 2533,3156 gated (65=10)
+roving_golrie_ladder_from_cellar
+# Dragon Slayer II fleet boats block (1600-1710,5530-5740); no SP rows in the region
+ship_ladder
+# Another Slice of H.A.M. quest areas
+slice_goblin_ladder_bottom
+# Another Slice of H.A.M. quest areas
+slice_goblin_ladder_top
+# Another Slice of H.A.M. quest areas
+slice_ladder
+# Another Slice of H.A.M. quest areas
+slice_ladder_train
+# Another Slice of H.A.M. quest areas
+slice_laddertop
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+steps_stone01_lassar01_bottom01_shadow
+# Tombs of Amascut (Zebak room)
+toa_zebak_climbing_rock
+# Theatre of Blood related quest crypt (A Taste of Hope); no SP row
+tobquest_crypt_entrance
+# Varlamore quest 3 tower; no SP row
+vmq3_tower_stairs_start
+# SP rows gated by varbits 15759/34055 (Wyrmscraig cathedral)
 wyrmscraig_cathedral_spiralstairs
+# SP rows gated by varbits 15759/34055 (Wyrmscraig cathedral)
 wyrmscraig_cathedral_spiralstairstop
-# Seen once the lint read bridge levels like the game (2026-12-12): unpaired and unbound, real work.
+#
+# == No sourceable partner: no partner loc found on the map and no SP row ==
+# Goblin Village ladder and its cave (2981,9876-9916): mutual nearest pair 21 tiles off; no SP rows, no cached Wiki page; charred variant suggests quest state
+100_goblin_ladder_up
+# Goblin Village ladder and its cave (2981,9876-9916): mutual nearest pair 21 tiles off; no SP rows, no cached Wiki page; charred variant suggests quest state
+100_goblin_ladder_up_charred
+# ladder placed on lv2 straight above the Smokey Well rope (3205,9379,0, served by SP); no SP row, no lv2 floor seen; stacked leftover?
+4d_ladder2
+# Meiyerditch Myreque hideout exit; no SP row for 17986; no trapdoor/hatch found at 3626,3217 (ghetto ladders 4 tiles away go to lv1)
+area_sanguine_myreque_hideout_ladder_up
+# lone ladder at 2563,2280 (sqSP=0); nearest civitas_ladder_top 27 tiles off on lv1
+civitas_ladder
+# two Civitas illa Fortis stairs at 1531,9428/9434 (z>=6400 upper area); no partner loc on any level within 12 tiles, no SP row
+civitas_stairs_1x3
+# Menaphos (3240-3247,2806); SP pattern for this id is +2 levels, but no climb-down loc on lv1/lv2 within 15 tiles
+contact_ladder_twofloors
+# Aldarin cellar backstage exit; nothing at 1469,2927 or within 6 tiles; no SP row
+doti_cellar_stair_exit_backstage
+# second Lithkren surface staircase; the SP row (3555,4002 -> 3549,10448) belongs to the other one 14 tiles away; nearest dungeon up-stairs 3549,10385 is 31 off
+ds2_lithkren_surface_staircase_down
+# Fossil Island cave: top_dummy at 3633,10261 is raw lv1 on a bridge (resolves to lv0); no SP row
+fossil_cave_stairs_2_lower
+# a dummy top one tile from fossil_cave_stairs_2_lower on the same level; no floor below it, no SP row
 fossil_cave_stairs_2_top_dummy
+# Fossil Island volcano rope anchors (3779/3783,3821): an Agility shortcut whose level requirement has no local source
+fossil_volcano_agility_rope_bottom
+# Fossil Island volcano rope anchors (3779/3783,3821): an Agility shortcut whose level requirement has no local source
+fossil_volcano_agility_rope_top
+# 'greybox' placeholder stairs, 24 in 1545-1588,9545-9594; no tops on any level, no SP rows
+greybox_stairs_tall_2x3
+# vine ladders exist only on lv1/lv2 (243 placements, none on lv0, no climb-down vine anywhere); likely unreachable decoration
+hanging_vine_bloody
+# vine ladders exist only on lv1/lv2 (243 placements, none on lv0, no climb-down vine anywhere); likely unreachable decoration
+hanging_vine_dark
+# Seers' Village courthouse stairs top (2737,3469); no bottom stairs within 12 tiles and no z+6400 floor, no SP row
 kr_courthouse_stairs_top
+# isolated stairs at 1633,4825; nothing near, no SP
+mistmyst_stairs_up
+# lone spiral stairs at 3039,9951; no partner loc within 12 tiles on any level, no SP row
+osb10_spiral_stairs_b1
+# lone spiral stairs at 2975,9951; no partner loc within 12 tiles on any level, no SP row
+osb10_spiral_stairs_b2
+# Port Phasmatys brewery cellar; nothing at 3682,3562 or within 10; no SP row
+phasmatys_brewery_ladder
+# isolated quest-like region 1371,4790; no SP
+rag3_asylum_stairs_down
+# sw_tower basement: trapdoor at 2131,2994 (+copy 1939,6066), ladder 1941,9451 isolated; sqSP=0; content unknown
+sw_tower_basement_ladder
+# sw_tower basement: trapdoor at 2131,2994 (+copy 1939,6066), ladder 1941,9451 isolated; sqSP=0; content unknown
+sw_tower_basement_trapdoor
+# isolated at 1671,9684; nothing at 1671,3284; twilight_temple_stairs (down) is at 1677,3247 (37 off); no SP for either
+twilight_temple_stairs_up
+# VMQ4 Janus house basement stairs (2x3, forceapproach south): the map gives a landing beside the trapdoor (1644,3092), but no tile climbs the stairs in the test world (focused diag run 49104414413), so the row is unproven
+vmq4_janus_basement_stairs
