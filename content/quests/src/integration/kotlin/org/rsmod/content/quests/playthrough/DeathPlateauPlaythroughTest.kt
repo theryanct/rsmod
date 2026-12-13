@@ -74,10 +74,9 @@ class DeathPlateauPlaythroughTest {
                 relog()
                 // 7-8: another ale, then the gamble: bet his whole purse (200) and win (seeded);
                 // he runs out of money and writes an IOU for the rest (50 -> 55).
-                give("asgarnian_ale")
-                // A spare: Harold keeps an ale handed over even if the chat is closed right after
-                // (as in OSRS), so an interrupted run must be able to hand him another.
-                give("asgarnian_ale")
+                // Spares: Harold keeps an ale handed over even if the chat is closed right after
+                // (as in OSRS), so each closed attempt of an interrupted run costs one more.
+                give("asgarnian_ale", 14)
                 give("coins", HAROLD_PURSE)
                 // Every roll reads 1 (`random.of(1, 2) == 1`: the player wins), so a redone gamble
                 // after an interrupted chat wins too instead of drawing the next seeded number.
