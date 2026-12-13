@@ -46,7 +46,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   and the rock comes back full. Depleted gem/amethyst/lovakite rocks keep their look (no empty
  *   loc in the cache); mining them tells you they're empty until they're back.
  * - Ash piles (Fossil Island Volcano, 22, 10 xp): volcanic ash 19/20 (1 at 22, +1 per 15 levels, 6
- *   at 97) or soda ash 1/20; a 1/4 chance to deplete per product, back after ~30 s.
+ *   at 97) or soda ash 1/20; a 1/4 chance to deplete per product, back after ~30 s. Each attempt
+ *   takes the mining gem pre-roll first (Wiki "Ash pile", Pre-roll: Template:MiningPreGemDropTable;
+ *   "they can still receive gems"), like barronite below.
  * - Barronite rocks (Ruins of Camdozaal, 14): barronite shards 4-6 (76/100, 16 xp) or a barronite
  *   deposit (24/100, 32 xp) on every success; chart 80/100 (Mod Ash via the Wiki: "31% at level 1
  *   to 39% at level 99"). The Wiki: "Rocks deplete 20 seconds after they start being mined", and
@@ -353,6 +355,7 @@ internal object SpecialRockData {
                 high = 350,
                 depleteTo = mapOf("fossil_ashpile" to Deplete("fossil_ashpile_empty", 50)),
                 depleteOneIn = 4,
+                gemPreRoll = true,
             ),
             Rock(
                 listOf("camdozaalrock1", "camdozaalrock2"),
