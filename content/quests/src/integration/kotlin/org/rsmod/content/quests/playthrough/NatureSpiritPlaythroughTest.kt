@@ -50,7 +50,8 @@ class NatureSpiritPlaythroughTest {
                 expectCarrying("meat_pie", 3)
                 expectCarrying("apple_pie", 3)
                 // Quick guide 2: through Mort Myre to the grotto. TODO: the gate menu depends on
-                // the side the runner stands on, and the bridge jump slips 1 in 4; not driven.
+                // the side the runner stands on, and the bridge jump is an Agility roll (Wiki
+                // "Bridge (Nature Grotto)"; NatureGrottoBridgeTest); not driven.
                 // Quick guide 3: the grotto, and Filliman appears.
                 locOp(
                     "grotto_door_druidicspirit",
