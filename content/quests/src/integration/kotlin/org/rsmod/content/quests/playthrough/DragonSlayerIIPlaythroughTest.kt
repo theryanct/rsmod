@@ -409,7 +409,7 @@ class DragonSlayerIIPlaythroughTest {
                 expectHeard("Time for me to visit Draynor Manor.")
                 expectVarbit("ds2_mory", Ds2Keys.SARAH)
 
-                talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
+                talk("anma_assistant", at = AVA, options = listOf("Speak about Dragon Slayer II", "I need your help with a key piece."))
                 expectHeard("Use a glassblowing pipe to craft a glass orb")
                 expectVarbit("ds2_mory", Ds2Keys.AVA)
                 give("glassblowingpipe")
@@ -417,7 +417,7 @@ class DragonSlayerIIPlaythroughTest {
                 give("molten_glass", 2)
                 useOnHeld("glassblowingpipe", "dragonstone")
                 expectCarrying("ds2_orb_inert")
-                talk("anma_assistant", at = AVA, options = listOf("I need your help with a key piece."))
+                talk("anma_assistant", at = AVA, options = listOf("Speak about Dragon Slayer II", "I need your help with a key piece."))
                 expectHeard("Ava gives you the finished locator orb.")
                 expectCarrying("ds2_orb")
                 expectVarbit("ds2_mory", Ds2Keys.ORB)
