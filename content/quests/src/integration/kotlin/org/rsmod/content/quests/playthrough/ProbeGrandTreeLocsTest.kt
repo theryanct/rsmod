@@ -11,12 +11,13 @@ class ProbeGrandTreeLocsTest {
     fun GameTestState.`probe grand tree and anita locs`() {
         val reg = realMapLocs() ?: error("no map locs")
         runBasicGameTest {
+            val byId = findLocTypes { true }.associateBy { it.id }
             for ((label, centre, r) in listOf(Triple("TREE", CoordGrid(2466, 3496, 0), 24), Triple("ANITA", CoordGrid(2390, 3514, 0), 16))) {
                 for (lvl in 0..3) {
                     for (zx in ((centre.x - r) shr 3)..((centre.x + r) shr 3)) {
                         for (zz in ((centre.z - r) shr 3)..((centre.z + r) shr 3)) {
                             for (loc in reg.findAll(ZoneKey(zx, zz, lvl))) {
-                                val type = locTypes.types[loc.id] ?: continue
+                                val type = byId[loc.id] ?: continue
                                 val ops = type.op.filterNotNull().joinToString("/")
                                 val name = type.internalName ?: "${loc.id}"
                                 val climb = ops.contains("Climb", true) || ops.contains("Walk-", true) || ops.contains("Go-", true) || name.contains("ladder") || name.contains("stair")
