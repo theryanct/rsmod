@@ -113,8 +113,9 @@ class InterruptionTest {
             } catch (e: Throwable) {
                 println("DIAGFAIL " + e.message?.take(200))
             }
-            for (l in PlaythroughMode.lines) if (Regex("step 1[2-7] ").containsMatchIn(l)) println("DIAGLINE " + l.take(260))
+            val out = PlaythroughMode.lines.filter { Regex("step 1[2-7] ").containsMatchIn(it) }.joinToString("\n") { it.take(260) }
             PlaythroughMode.reset()
+            throw AssertionError("DIAG\n" + out)
         }
     }
 
