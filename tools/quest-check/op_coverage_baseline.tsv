@@ -199,7 +199,6 @@ loc	12234	op1	Study	15692	null
 loc	12239	op1	Search	11309	Vanilla plant
 loc	12266	op1	Open	12342	Trapdoor
 loc	12266	op2	Close	12342	Open trapdoor
-loc	12308	op3	Collect	12950	Chest
 loc	12308	op4	Buy-food	12950	Chest
 loc	12308	op5	Buy-items	12950	Chest
 loc	12354	op1	Use	12850	Portal
@@ -1303,22 +1302,12 @@ loc	29776	op1	Read	4919	Recruiting board
 loc	29777	op1	Enter	4919	Chambers of Xeric
 loc	29789	op1	Enter	13137	Passage
 loc	29789	op1	Enter	13393	Passage
-loc	29873	op1	Enter	11414	Tunnel
-loc	29873	op1	Investigate	11414	Blockage
-loc	29873	op1	Mine	11414	Blockage
 loc	2989	op1	Check	10550	Vine
-loc	29896	op1	Enter	11414	Tunnel
-loc	29896	op1	Investigate	11414	Blockage
-loc	29896	op1	Mine	11414	Blockage
 loc	2990	op1	Check	10550	Vine
+loc	29872	op1	Inspect	14242	Ancient Doors
 loc	29900	op1	Escape	6489	Debris
 loc	29900	op2	Quick-escape	6489	Debris
 loc	2991	op1	Check	10550	Vine
-loc	29910	op1	Complete	14908	Incomplete map
-loc	29913	op1	Search	14908	Fungi
-loc	29914	op1	Search	14908	Hook briar
-loc	29916	op1	Build	14652	Rowboat space
-loc	29916	op1	Travel	14652	Rowboat
 loc	29917	op1	Travel	10553	Fremennik Boat
 loc	2992	op1	Check	10550	Vine
 loc	2993	op1	Check	10550	Vine
@@ -1416,8 +1405,6 @@ loc	30568	op1	Interact	14906	Birdhouse
 loc	30644	op1	Clear	14651	Vines
 loc	30646	op1	Chop	14651	Thick vine
 loc	30648	op1	Chop	14651	Thick vines
-loc	30730	op1	Activate	11408	Plinth
-loc	30730	op1	Take-from	11408	Plinth
 loc	30869	op1	Enter	14907	Cave Entrance
 loc	30919	op2	Dive	14908	Rowboat
 loc	30920	op1	Use	14908	Magic Mushtree
@@ -1517,21 +1504,25 @@ loc	31852	op1	Grapple	9777	Rocks
 loc	31952	op1	Chop	13876	Hespori
 loc	31989	op1	Travel	9023	Fremennik Boat
 loc	32138	op1	Use	5179	Poll booth
+loc	32144	op1	Read	6223	Mural
 loc	32145	op1	Inspect	11828	Wanted poster
 loc	32145	op1	Inspect	12084	Wanted poster
 loc	32145	op1	Inspect	12597	Wanted poster
 loc	32145	op1	Inspect	12852	Wanted poster
 loc	32145	op1	Inspect	12853	Wanted poster
+loc	32156	op1	Inspect	6223	Machinery
+loc	32157	op1	Inspect	6223	Machinery
+loc	32158	op1	Inspect	6223	Ancient Machinery
+loc	32159	op1	Inspect	6223	Incubator
+loc	32160	op1	Inspect	6223	Incubator
+loc	32161	op1	Inspect	6223	Machinery
 loc	32312	op1	Jump	6489	Gap
 loc	32313	op1	Jump	6489	Gap
 loc	32316	op1	Cross	6489	Debris
 loc	32317	op1	Cross	6489	Debris
 loc	32319	op1	Jump-to	6489	Wreckage
 loc	32439	op1	Claim	8253	Item Chest
-loc	32479	op1	Enter	11565	Cave
-loc	32483	op1	Disable	11408	Trap
-loc	32484	op1	Disable	11408	Trap
-loc	32488	op1	Search	11408	Skeleton
+loc	32458	op1	Read	7249	History
 loc	32534	op2	Check-Count	12698	Gate
 loc	3254	op1	Cross	8009	Bridge
 loc	32544	op1	Read	4919	Score board
@@ -1675,6 +1666,7 @@ loc	34501	op1	Search	5178	Bed
 loc	34513	op1	Activate	5179	Elevator controls
 loc	34516	op1	Crawl through	5279	Tunnel
 loc	34544	op1	Climb	5279	Rocks
+loc	34628	op1	Investigate	6223	Machinery
 loc	34629	op1	Prune	4922	Diseased celastrus tree
 loc	34631	op1	Close	4922	Big Compost Bin
 loc	34631	op1	Open	4922	Big Compost Bin
@@ -3724,6 +3716,7 @@ npc	1014	op1	Talk-to	11599	Gamer
 npc	1015	op1	Talk-to	11926	Gamer
 npc	1016	op1	Talk-to	10646	Gamer
 npc	1017	op1	Talk-to	11926	Gamer
+npc	7498	op3	Travel	14652	Jardric
 npc	10369	op1	Talk-to	11050	Bobawu
 npc	10369	op3	Lap-count	11050	Bobawu
 npc	10370	op1	Talk-to	12600	Marten
@@ -5425,7 +5418,6 @@ npc	7282	op1	Talk-to	6556	Pirate
 npc	7321	op1	Talk-to	6454	Nesty
 npc	7322	op1	Talk-to	10297	Haskell
 npc	7322	op3	Island of Stone	10297	Haskell
-npc	7325	op1	Talk-to	11569	Dallas Jones
 npc	7369	op1	Talk-to	13613	Wesley
 npc	7384	op1	Talk-to	7757	Stumpy
 npc	7385	op1	Talk-to	7757	Pumpy
@@ -5446,7 +5438,6 @@ npc	7479	op1	Talk-to	5941	null
 npc	7482	op1	Talk-to	5687	Captain Sdiar
 npc	7483	op1	Talk-to	6966	Sandicrahb
 npc	7483	op3	Travel	6966	Sandicrahb
-npc	7499	op1	Talk-to	11575	Bob
 npc	7504	op1	Talk-to	10553	Torfinn
 npc	7504	op3	Ungael	10553	Torfinn
 npc	7504	op4	Collect	10553	Torfinn
@@ -5556,7 +5547,6 @@ npc	7913	op1	Talk-to	7070	Shop keeper
 npc	7914	op1	Talk-to	7070	Thief
 npc	7915	op1	Talk-to	7070	Thief
 npc	7916	op1	Talk-to	7070	Thief
-npc	7950	op1	Talk-to	9772	Alec Kincade
 npc	7952	op1	Talk-to	9772	Erdan
 npc	7954	op1	Talk-to	9772	Mysterious Adventurer
 npc	7960	op1	Talk-to	10284	Captain Tock
@@ -5576,9 +5566,6 @@ npc	809	op1	Talk-to	10553	Ospak
 npc	810	op1	Talk-to	10553	Styrmir
 npc	811	op1	Talk-to	10553	Torbrund
 npc	812	op1	Talk-to	10553	Fridgeir
-npc	8134	op1	Talk-to	14646	Sarah
-npc	8180	op1	Talk-to	6199	Amelia
-npc	8181	op1	Talk-to	6968	Jonathan
 npc	8192	op1	Talk-to	4919	Natural Historian
 npc	8212	op1	Talk-to	14386	null
 npc	8267	op1	Talk-to	14647	Andras
