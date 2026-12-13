@@ -10,10 +10,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
- * The spawns npcs_members.toml gained from the Wiki dungeon maps allowed in
- * tools/wiki-spawns/spawn_region_check.py (INSTANCE_MAP_ALLOW, 2026-12-13): every one names a
- * cache npc and stands, whole footprint, on walkable tiles of the booted server's real map. A
- * Wiki map that draws an instance's template copy would put its pins on blank or blocked tiles.
+ * npcs_members_dungeons.toml, the spawns of the Wiki dungeon maps in
+ * tools/wiki-spawns/spawn_region_check.py's INSTANCE_MAP_OWN_FILE: every one names a cache npc and
+ * stands, whole footprint, on walkable tiles of the booted server's real map. A Wiki map that
+ * draws an instance's template copy would put its pins on blank or blocked tiles.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class WikiInstanceMapSpawnsTest {
@@ -22,8 +22,8 @@ class WikiInstanceMapSpawnsTest {
         runAdvancedGameTest { advanced ->
             val real = advanced.readOnly.collision
             val byName = cacheTypes.npcs.values.associateBy { it.internalName }
-            val spawns = addedSpawns()
-            check(spawns.size >= 1000) { "only ${spawns.size} spawns below the marker" }
+            val spawns = dungeonSpawns()
+            check(spawns.size >= 1000) { "only ${spawns.size} spawns in $TOML" }
             val bad = ArrayList<String>()
             for ((npc, at) in spawns) {
                 val type = byName[npc]
@@ -44,17 +44,13 @@ class WikiInstanceMapSpawnsTest {
     private fun walkable(map: CollisionFlagMap, c: CoordGrid): Boolean =
         map.isZoneAllocated(c.x, c.z, c.level) && map[c.x, c.z, c.level] and BLOCKING == 0
 
-    private fun addedSpawns(): List<Pair<String, CoordGrid>> {
-        val text = File(repoRoot(), TOML).readText()
-        val start = text.indexOf(MARKER)
-        check(start >= 0) { "no '$MARKER' in $TOML" }
-        return SPAWN.findAll(text.substring(start))
+    private fun dungeonSpawns(): List<Pair<String, CoordGrid>> =
+        SPAWN.findAll(File(repoRoot(), TOML).readText())
             .map { m ->
                 val (level, mx, mz, lx, lz) = m.groupValues[2].split("_").map(String::toInt)
                 m.groupValues[1] to CoordGrid(mx * 64 + lx, mz * 64 + lz, level)
             }
             .toList()
-    }
 
     private fun repoRoot(): File {
         var dir: File? = File(System.getProperty("user.dir")).absoluteFile
@@ -65,8 +61,7 @@ class WikiInstanceMapSpawnsTest {
     private companion object {
         const val TOML =
             "content/areas/misc/world-spawns/src/main/resources/org/rsmod/content/areas/misc/" +
-                "worldspawns/npcs_members.toml"
-        const val MARKER = "# Added 2026-12-13:"
+                "worldspawns/npcs_members_dungeons.toml"
         val SPAWN = Regex("npc = '([^']+)'\\ncoords = '([^']+)'")
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }

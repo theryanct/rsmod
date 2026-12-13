@@ -51,6 +51,7 @@ Dagannoth Prime		excluded title
 Dagannoth Rex		excluded title	
 Dagannoth Supreme		excluded title	
 Dairy Buffalo		no infobox	
+Dark beast	Mourner Tunnels	blocked pin	0_31_72_11_42
 Deranged archaeologist		excluded title	
 Desert devil	Uzer Hunter area	unmatched: no version with matching combat level	levels=N/A
 Dire Wolf Alpha	Wolf Den (during Meat and Greet)	unmatched: no version with matching combat level	levels=88
@@ -83,7 +84,6 @@ Giant bat	Tree Gnome Village dungeon during Waterfall Quest	instance mapID	10155
 Giant bat	[[Underground Pass (dungeon)	instance mapID	10163
 Giant lobster	Witchaven Dungeon	instance mapID	10179
 Giant skeleton (Tarn's Lair)	Tarn's Lair	unmatched: no version with matching combat level	levels=80
-Giant spider	Boots of Lightness area in [[Temple of Ikov (dungeon)	instance mapID	10023
 Giant wasp	Deepfin Point	unmatched: no version with matching combat level	levels=28
 Gladiator (Fortis Colosseum)		excluded title	
 Gnome	Inside the Grand Tree during Monkey Madness II,	instance mapID	10151
@@ -169,6 +169,7 @@ Mercenary	Desert Mining Camp	unmatched: no version with matching combat level	le
 Monkey (monster)	North-east Karamja (Instanced)	instance mapID	10121
 Moss Guardian	Glarial's Tomb	instance mapID	10071
 Mountain troll	Tunnel between Troll arena and Trollheim	instance mapID	10156
+Mourner	Mourner Tunnels	instance map: only borrowed ids	10113
 Mouse	Mouse hole ()	instance mapID	10114
 Mudskipper	Mogre Camp	instance mapID	10110
 Mummy (Ancient Pyramid)	Ancient Pyramid (Level 1)	instance mapID	10079
@@ -176,6 +177,7 @@ Mummy (Ancient Pyramid)	Ancient Pyramid (Level 2)	instance mapID	10080
 Mummy (Ancient Pyramid)	Ancient Pyramid (Level 3)	instance mapID	10081
 Mummy (Ancient Pyramid)	Ancient Pyramid (Level 4)	instance mapID	10082
 Mummy (Klenter's Pyramid)	Klenter's Pyramid (Icthlarin's Little Helper)	instance mapID	10092
+Mutated Bloodveld	Meiyerditch Laboratories	instance map: only borrowed ids	10106
 Obor		excluded title	
 Ogre	Underground Pass (dungeon)	instance mapID	10163
 Ogre monodon	Oo'glog Shore	unmatched: no version with matching combat level	levels=79
