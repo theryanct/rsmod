@@ -207,7 +207,8 @@ internal object MiningRocks : LocEditor() {
         val tin = Rock(mining_objs.tin_ore, level = 1, xp = 17.5, 100, 350, respawn = 4)
         val clay = Rock(mining_objs.clay, level = 1, xp = 5.0, 128, 400, respawn = 2)
         val iron = Rock(mining_objs.iron_ore, level = 15, xp = 35.0, 96, 350, respawn = 9)
-        val coal = Rock(mining_objs.coal, level = 30, xp = 50.0, 16, 100, respawn = 49)
+        // Wiki "Coal rocks" and "Coal ore vein": respawn 30 seconds = 50 ticks.
+        val coal = Rock(mining_objs.coal, level = 30, xp = 50.0, 16, 100, respawn = 50)
 
         rock(mining_locs.copperrock1, mining_locs.rocks1, copper)
         rock(mining_locs.copperrock2, mining_locs.rocks2, copper)
