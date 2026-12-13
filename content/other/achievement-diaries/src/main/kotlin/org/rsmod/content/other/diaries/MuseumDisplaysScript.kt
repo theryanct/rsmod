@@ -3,9 +3,11 @@ package org.rsmod.content.other.diaries
 import jakarta.inject.Inject
 import org.rsmod.api.config.Constants
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -76,6 +78,13 @@ class MuseumDisplaysScript @Inject constructor() : PluginScript() {
         }
         for ((button, layer) in MapComponents.buttons) {
             onIfModalButton(button) { showFloor(layer) }
+        }
+        // Saves from before Minas's Shield of Arrav entry set `vm_soa_vis` (the told flag
+        // `vm_soa` is saved): case 24 shows the shield once he has been told.
+        onPlayerLogin {
+            if (player.vars[MuseumVarBits.soa] != 0 && player.vars[MuseumVarBits.soa_vis] == 0) {
+                VarPlayerIntMapSetter.set(player, MuseumVarBits.soa_vis, 1)
+            }
         }
     }
 

@@ -248,6 +248,20 @@ class VarrockMuseumActivitiesTest {
             expectVarbit("vm_soa_vis", 1)
         }
 
+    /** An older save: Minas told (`vm_soa` 1) but `vm_soa_vis` 0; the login sync shows the shield. */
+    @Test
+    fun GameTestState.`an older save that told minas shows the shield after relog`() =
+        museum(MuseumDisplaysScript::class, VarrockMuseumScript::class) {
+            completeOtherQuest(SHIELD_OF_ARRAV)
+            standAt(TIMELINE, teleport = true)
+            setVarbit("vm_soa", 1)
+            expectVarbit("vm_soa_vis", 0)
+            relog()
+            expectVarbit("vm_soa_vis", 1)
+            locOp("vm_timeline_shield_of_arrav", "Study", near = CASE_24, radius = 3)
+            expectHeard("We thank the daring adventurer who recently returned the shield to us.")
+        }
+
     /** MuseumDisplaysScript: a wall map opens the museum map, and Take gives a copy. */
     @Test
     fun GameTestState.`a wall map opens the museum map and gives a copy`() =
