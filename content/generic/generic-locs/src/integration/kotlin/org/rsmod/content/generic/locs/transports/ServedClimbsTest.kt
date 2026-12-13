@@ -185,11 +185,15 @@ class ServedClimbsTest {
             checkNotNull(javaClass.classLoader.getResourceAsStream(HAND)) { "$HAND not found" }
                 .bufferedReader()
                 .use { it.readText() }
-        // The rows after each block's header comment (its first line's rest is not a row).
-        fun rows(block: String) =
-            block.lines().drop(1).filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-        val climbs = rows(text.substringAfter(CLIMB_BLOCK, "").substringBefore(MAP_BLOCK))
-        val mapped = rows(text.substringAfter(MAP_BLOCK, ""))
+        // The climb rows of a block: after its header comment, up to the next bare "#" separator
+        // (where another block, e.g. boats or passes, starts), with a climb option.
+        fun rows(header: String) =
+            text.substringAfter(header, "").substringBefore("\n#\n").lines().drop(1)
+                .filter { it.isNotBlank() && !it.startsWith("#") }
+                .map { it.split('\t') }
+                .filter { it.size > 10 && it[1].startsWith("Climb") }
+        val climbs = rows(CLIMB_BLOCK)
+        val mapped = rows(MAP_BLOCK)
         check(climbs.size >= 9) { "only ${climbs.size} rows after '$CLIMB_BLOCK'" }
         check(mapped.size >= 50) { "only ${mapped.size} rows after '$MAP_BLOCK'" }
         fun dest(p: List<String>) = CoordGrid(p[5].toInt(), p[6].toInt(), p[7].toInt())
