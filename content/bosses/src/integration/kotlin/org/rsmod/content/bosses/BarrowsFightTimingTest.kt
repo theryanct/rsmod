@@ -68,6 +68,7 @@ class BarrowsFightTimingTest {
             val maxMs = sorted.last() / 1_000_000
             val p99Ms = sorted[(TICKS * 99) / 100] / 1_000_000
             val meanMs = nanos.sum() / TICKS / 1_000_000
+            assertTrue(hits >= MIN_HITS) { "Dharok barely fought ($hits damaged ticks in $TICKS): the timing means nothing; ${state(boss)}" }
             assertTrue(maxMs < MAX_TICK_MS) { "slowest tick ${maxMs}ms (p99 ${p99Ms}ms, mean ${meanMs}ms) over $TICKS ticks; hits=$hits ${state(boss)}" }
         }
 
@@ -107,6 +108,7 @@ class BarrowsFightTimingTest {
         const val PLAYER_HP = 99
         const val TICKS = 600
         const val REENGAGE = 20
+        const val MIN_HITS = 10
         /** Ryan's stall was 11 000 ms in the npc phase; a healthy tick is single-digit ms. */
         const val MAX_TICK_MS = 750L
 
