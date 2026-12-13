@@ -149,7 +149,7 @@ VampyreSlayer	vampyre slayer playthrough	FAIL	13	18	OTHER	Open vampcoffin
 Wanted	wanted playthrough	FAIL	12	120	OPTIONS	Talk-to sir_amik_varze
 Watchtower	watchtower playthrough	FAIL	148	220	NO_ROUTE	Climb-up towerladder
 WaterfallQuest	waterfall quest playthrough	FAIL	4	52	NO_ROUTE	Talk-to hudon_waterfall_quest
-WhatLiesBelow	what lies below full playthrough	PASS	110	110	-	-
+WhatLiesBelow	what lies below full playthrough	FAIL	97	110	OTHER	expect surok_king near CoordGrid(0_50_54_12_38)	false-pass
 WitchsHouse	witchs house close before the hand-in then talk again	PASS	42	42	-	-
 WitchsPotion	witchs potion close the hand-in then talk again	PASS	18	18	-	-
 WritingsOnTheWall	writings on the wall full playthrough	FAIL	72	127	REACH_REFUSED	Remove-plank wotw_piscarilius_cell_wall_blocked
