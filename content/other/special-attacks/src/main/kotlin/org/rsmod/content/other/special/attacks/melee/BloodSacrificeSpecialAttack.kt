@@ -168,6 +168,6 @@ internal object AncientGodswordSpots : SpotanimReferences() {
 }
 
 internal object AncientGodswordQueues : QueueReferences() {
-    /** Custom queue (65900): a Blood Sacrifice mark resolving on the attacker. */
+    /** Custom queue (65800, world range): a Blood Sacrifice mark resolving on the attacker. */
     val blood_sacrifice = find("ags_blood_sacrifice")
 }
