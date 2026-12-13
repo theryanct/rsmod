@@ -45,8 +45,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   is picked when the den is inspected (each step a random unused edge, backing off a step that
  *   cannot reach such an ending), so it never strands at a node whose edges are all used.
  * - Attack the end node's hiding spot wielding a noose wand to catch the creature (Wiki level, xp
- *   and loot). Catch chance: the polar kebbit's is derived from the Wiki's success figures; the
- *   others have no Wiki figure (unsourced): they fall back to no roll (always caught at the level).
+ *   and loot). Attacking it without one scares the creature off (Wiki "Noose wand": "without the
+ *   noose wand, a Kebbit will simply be scared off"): the trail is lost. Catch chance: the polar
+ *   kebbit's is derived from the Wiki's success figures; the others have no Wiki figure
+ *   (unsourced): they fall back to no roll (always caught at the level).
  * Footprints are the cache's trail multilocs, shown by setting the segment's trail varbit
  * (3 = visible; the 4 = "visible180" facing is not used yet: direction unverified in game).
  * Authored (not Wiki): every message (the hiding-spot line names the spot by its cache name, e.g.
@@ -200,6 +202,9 @@ constructor(
         }
         val creature = trail.creature
         if (player.worn[Wearpos.RightHand.slot]?.id != TrackingObjs.noose_wand.id) {
+            // Wiki "Noose wand": "without the noose wand, a Kebbit will simply be scared off": the
+            // trail ends and the player starts again at a den.
+            reset(player)
             mes("You need to be wielding a noose wand to catch this creature.") // Authored (not Wiki).
             return
         }

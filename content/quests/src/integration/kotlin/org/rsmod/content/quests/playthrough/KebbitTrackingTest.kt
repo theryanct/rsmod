@@ -99,6 +99,34 @@ class KebbitTrackingTest {
     }
 
     /**
+     * Wiki "Noose wand": "without the noose wand, a Kebbit will simply be scared off". The common
+     * kebbit walk above, but the wand is only carried at the end bush: Attack loses the trail (its
+     * footprints are cleared), and a wielded Attack after it finds nothing and catches nothing.
+     */
+    @Test
+    fun GameTestState.`attacking without a noose wand scares the kebbit off`() = run {
+        setLevel("hunter", 3)
+        give("noose_wand")
+        pinRandom(0, 0, 0, 0)
+        locOp("hunting_trail_spawn6", "Inspect", near = CoordGrid(2341, 3577, 0), radius = 0)
+        expectVarbit("hunting_trail_state3_8", 3)
+        locOp("hunting_trail_clue3_3", "Inspect", near = CoordGrid(2346, 3566, 0), radius = 0)
+        expectVarbit("hunting_trail_state3_3", 3)
+        locOp("hunting_trail_clue3_2", "Inspect", near = CoordGrid(2335, 3561, 0), radius = 0)
+        expectVarbit("hunting_trail_state3_2", 3)
+        locOp("hunting_trail_clue3_0", "Inspect", near = CoordGrid(2330, 3562, 0), radius = 0)
+        expectVarbit("hunting_trail_state3_0", 3)
+        locOp("hunting_trail_end_bush35_55", "Attack", near = COMMON_END, radius = 0)
+        expectMessage("You need to be wielding a noose wand to catch this creature.")
+        expectVarbit("hunting_trail_state3_8", 0)
+        expectVarbit("hunting_trail_state3_0", 0)
+        wear("noose_wand")
+        locOp("hunting_trail_end_bush35_55", "Attack", near = COMMON_END, radius = 0)
+        expectMessage("There's nothing hiding here.")
+        expectNotCarrying("huntingbeast_woodland_fur")
+    }
+
+    /**
      * Razor-backed kebbit (Piscatoris): the den at 2360,3611 runs to the bush at 2360,3602, the den at
      * 2353,3595, the bush at 2355,3601 and back to the 2360,3602 bush (5th node, a hiding spot).
      */
