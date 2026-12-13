@@ -1959,66 +1959,17 @@ loc	3379	op1	Enter	10542	Cave entrance
 loc	3380	op1	Walk through	10642	Cave exit
 loc	3381	op1	Walk through	10642	Cave exit
 loc	33979	op1	Cure	4922	Diseased guam leaf
-loc	33998	op1	Clear	4922	Dead Attas plant
-loc	33998	op1	Rake	4922	Anima patch
-loc	33998	op2	Inspect	4922	Anima patch
-loc	33998	op4	Guide	4922	Anima patch
 loc	34006	op1	Prune	4922	Diseased redberry bush
 loc	34007	op1	Prune	4922	Diseased apple tree
-loc	34051	op1	Check-health	4922	Redwood tree
-loc	34051	op1	Clear	4922	Redwood tree
 loc	34051	op1	Prune	4922	Diseased Redwood tree
-loc	34051	op1	Rake	4922	Redwood tree patch
-loc	34051	op2	Inspect	4922	Redwood tree patch
-loc	34051	op4	Guide	4922	Redwood tree patch
-loc	34052	op1	Check-health	4922	Redwood tree
-loc	34052	op1	Clear	4922	Redwood tree
 loc	34052	op1	Prune	4922	Diseased Redwood tree
-loc	34052	op1	Rake	4922	Redwood tree patch
-loc	34052	op2	Inspect	4922	Redwood tree patch
-loc	34052	op4	Guide	4922	Redwood tree patch
-loc	34053	op1	Check-health	4922	Redwood tree
-loc	34053	op1	Clear	4922	Redwood tree
 loc	34053	op1	Prune	4922	Diseased Redwood tree
-loc	34053	op1	Rake	4922	Redwood tree patch
-loc	34053	op2	Inspect	4922	Redwood tree patch
-loc	34053	op4	Guide	4922	Redwood tree patch
-loc	34054	op1	Check-health	4922	Redwood tree
-loc	34054	op1	Clear	4922	Redwood tree
 loc	34054	op1	Prune	4922	Diseased Redwood tree
-loc	34054	op1	Rake	4922	Redwood tree patch
-loc	34054	op2	Inspect	4922	Redwood tree patch
-loc	34054	op4	Guide	4922	Redwood tree patch
-loc	34055	op1	Check-health	4922	Redwood tree
-loc	34055	op1	Clear	4922	Dead Redwood tree
 loc	34055	op1	Prune	4922	Diseased Redwood tree
-loc	34055	op1	Rake	4922	Redwood tree patch
-loc	34055	op2	Inspect	4922	Redwood tree patch
-loc	34055	op4	Guide	4922	Redwood tree patch
-loc	34056	op1	Check-health	4922	Redwood tree
-loc	34056	op1	Clear	4922	Redwood tree
 loc	34056	op1	Prune	4922	Diseased Redwood tree
-loc	34056	op1	Rake	4922	Redwood tree patch
-loc	34056	op2	Inspect	4922	Redwood tree patch
-loc	34056	op4	Guide	4922	Redwood tree patch
-loc	34057	op1	Check-health	4922	Redwood tree
-loc	34057	op1	Clear	4922	Redwood tree
 loc	34057	op1	Prune	4922	Diseased Redwood tree
-loc	34057	op1	Rake	4922	Redwood tree patch
-loc	34057	op2	Inspect	4922	Redwood tree patch
-loc	34057	op4	Guide	4922	Redwood tree patch
-loc	34058	op1	Check-health	4922	Redwood tree
-loc	34058	op1	Clear	4922	Redwood tree
 loc	34058	op1	Prune	4922	Diseased Redwood tree
-loc	34058	op1	Rake	4922	Redwood tree patch
-loc	34058	op2	Inspect	4922	Redwood tree patch
-loc	34058	op4	Guide	4922	Redwood tree patch
-loc	34059	op1	Check-health	4922	Redwood tree
-loc	34059	op1	Clear	4922	Redwood tree
 loc	34059	op1	Prune	4922	Diseased Redwood tree
-loc	34059	op1	Rake	4922	Redwood tree patch
-loc	34059	op2	Inspect	4922	Redwood tree patch
-loc	34059	op4	Guide	4922	Redwood tree patch
 loc	34499	op1	Enter	4922	Cave
 loc	34500	op1	Search	4921	Chicken coop
 loc	34501	op1	Search	5178	Bed
@@ -2030,48 +1981,14 @@ loc	34631	op1	Close	4922	Big Compost Bin
 loc	34631	op1	Open	4922	Big Compost Bin
 loc	34631	op1	Take	4922	Big Compost Bin
 loc	34631	op5	Dump	4922	Big Compost Bin
-loc	34632	op1	Check-health	4922	Redwood tree
 loc	34632	op1	Prune	4922	Diseased Redwood tree
-loc	34632	op2	Inspect	4922	Redwood tree
-loc	34632	op4	Guide	4922	Redwood tree
-loc	34633	op1	Check-health	4922	Redwood tree
-loc	34633	op1	Cut	4922	Redwood tree
 loc	34633	op1	Prune	4922	Diseased Redwood tree
-loc	34633	op2	Inspect	4922	Redwood tree
-loc	34633	op4	Guide	4922	Redwood tree
-loc	34634	op1	Check-health	4922	Redwood tree
 loc	34634	op1	Prune	4922	Diseased Redwood tree
-loc	34634	op2	Inspect	4922	Redwood tree
-loc	34634	op4	Guide	4922	Redwood tree
-loc	34635	op1	Check-health	4922	Redwood tree
-loc	34635	op1	Cut	4922	Redwood tree
 loc	34635	op1	Prune	4922	Diseased Redwood tree
-loc	34635	op2	Inspect	4922	Redwood tree
-loc	34635	op4	Guide	4922	Redwood tree
-loc	34636	op1	Check-health	4922	Redwood tree
-loc	34636	op2	Inspect	4922	Redwood tree
-loc	34636	op4	Guide	4922	Redwood tree
-loc	34637	op1	Check-health	4922	Redwood tree
-loc	34637	op1	Cut	4922	Redwood tree
 loc	34637	op1	Prune	4922	Diseased Redwood tree
-loc	34637	op2	Inspect	4922	Redwood tree
-loc	34637	op4	Guide	4922	Redwood tree
-loc	34638	op1	Check-health	4922	Redwood tree
 loc	34638	op1	Prune	4922	Diseased Redwood tree
-loc	34638	op2	Inspect	4922	Redwood tree
-loc	34638	op4	Guide	4922	Redwood tree
-loc	34639	op1	Check-health	4922	Redwood tree
-loc	34639	op1	Cut	4922	Redwood tree
 loc	34639	op1	Prune	4922	Diseased Redwood tree
-loc	34639	op2	Inspect	4922	Redwood tree
-loc	34639	op4	Guide	4922	Redwood tree
-loc	34640	op1	Check-health	4922	Redwood tree
 loc	34640	op1	Prune	4922	Diseased Redwood tree
-loc	34640	op2	Inspect	4922	Redwood tree
-loc	34640	op4	Guide	4922	Redwood tree
-loc	34641	op1	Check-health	4922	Redwood tree
-loc	34641	op2	Inspect	4922	Redwood tree
-loc	34641	op4	Guide	4922	Redwood tree
 loc	34642	op1	Pass	5277	Mystical barrier
 loc	34643	op1	Pass	5277	Mystical barrier
 loc	34644	op1	Pass	5277	Mystical barrier
@@ -6288,7 +6205,6 @@ npc	8534	op3	Pay (tree patch)	4922	Rosie
 npc	8535	op1	Talk-to	4922	Alan
 npc	8535	op3	Pay	4922	Alan
 npc	8536	op1	Talk-to	4922	Alexandra
-npc	8536	op3	Pay (Redwood tree)	4922	Alexandra
 npc	8537	op1	Talk-to	4922	Latlink Fastbell
 npc	8537	op3	Pay (Spirit tree)	4922	Latlink Fastbell
 npc	8546	op1	Talk-to	5947	Thirus
