@@ -48,6 +48,16 @@ def cases():
         out.append(("not served: another level", s == set()))
         s = cp.served_types([("lad_a", "100,200,0", "up"), ("lad_a", "900,900,0", "up")], ids, t)
         out.append(("not served: one of two placements has no row", s == set()))
+        t2 = cp.load_transports([write(d, "t2.tsv", tsv([
+            (20, "Walk-up", 10, 10, 0, 10, 10, 1, "", 1, "Stairs"),
+            (21, "Ascend", 10, 10, 0, 10, 10, 1, "", 1, "Stairs"),
+            (22, "Climb-up", 10, 10, 0, 10, 10, 1, "60 Agility", 1, "Ladder"),
+        ]))])
+        s = cp.served_types([("st_w", "10,10,0", "up"), ("st_a", "10,10,0", "up"), ("lad_k", "10,10,0", "up")],
+                            {"st_w": 20, "st_a": 21, "lad_k": 22}, t2)
+        # walk-up shares the up key in game; "ascend" also does there, but the lint stays stricter (keeps it
+        # listed); a skill-gated row still serves: LadderFallback defers to any near row, so no guessed tile
+        out.append(("served: walk-up synonym and skill-gated rows; ascend stays listed", s == {"st_w", "lad_k"}))
         s = cp.served_types([("nameless", "100,200,0", "up")], ids, t)
         out.append(("not served: name with no loc id", s == set()))
 
