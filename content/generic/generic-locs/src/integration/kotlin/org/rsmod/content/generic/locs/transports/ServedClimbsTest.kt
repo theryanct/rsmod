@@ -132,7 +132,9 @@ class ServedClimbsTest {
             checkNotNull(javaClass.classLoader.getResourceAsStream(HAND)) { "$HAND not found" }
                 .bufferedReader()
                 .use { it.readText() }
-        val block = text.substringAfter(CLIMB_BLOCK, "").lines().filter { it.isNotBlank() && !it.startsWith("#") }
+        // The rows after the block's header comment (its first line's rest is not a row).
+        val block =
+            text.substringAfter(CLIMB_BLOCK, "").lines().drop(1).filter { it.isNotBlank() && !it.startsWith("#") }
         check(block.size >= 9) { "only ${block.size} rows after '$CLIMB_BLOCK'" }
         val bad =
             block
