@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.inv.LocUOpScript
+import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
@@ -16,6 +17,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.varbit.UnpackedVarBitType
 import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.map.CoordGrid
 
 /**
@@ -28,7 +30,7 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD) // skews the shared farming clock
 class RedwoodAnimaPatchTest {
-    class Deps @Inject constructor(val varBits: VarBitTypeList)
+    class Deps @Inject constructor(val varBits: VarBitTypeList, val varps: VarpTypeList)
 
     @Test
     fun GameTestState.`redwood from sapling to check-health and a cut side`() =
@@ -100,6 +102,42 @@ class RedwoodAnimaPatchTest {
                 val npc = spawnNpc(ALEXANDRA, alexandra) { mode = NpcMode.None }
                 // Cache: op3 "Pay (Redwood tree)". Transcript:Alexandra: 6 dragonfruit.
                 player.opNpc3(npc)
+                // DIAG (temporary, "diag: alexandra pay trace"): one line per tick.
+                val stateVarp = deps.varps.values.firstOrNull { it.internalName == "farming_redwood_guild_state" }
+                for (op in 1..5) {
+                    val event = when (op) {
+                        1 -> NpcEvents.Op1::class.java
+                        2 -> NpcEvents.Op2::class.java
+                        3 -> NpcEvents.Op3::class.java
+                        4 -> NpcEvents.Op4::class.java
+                        else -> NpcEvents.Op5::class.java
+                    }
+                    println(
+                        "DIAG bound op$op=${eventBus.contains(event, alexandra.id)} " +
+                            "owner=${eventBus.ownerOf(event, alexandra.id.toLong())} " +
+                            "tier=${eventBus.tierOf(event, alexandra.id.toLong())}"
+                    )
+                }
+                println(
+                    "DIAG npc type id=${alexandra.id} ops=${alexandra.op.toList()} mode=${npc.mode} " +
+                        "stateVarp=${stateVarp?.internalId}"
+                )
+                for (tick in 1..20) {
+                    advance()
+                    val messages =
+                        runCatching { assertMessageSent("\u0000diag") }.exceptionOrNull()?.message
+                    val v = stateVarp?.let { player.vars[it] }
+                    val crop = v?.let { ((it shr 2) and 63) - 1 }
+                    val protected = v?.let { (it shr 16) and 1 }
+                    println(
+                        "DIAG t$tick player=${player.coords} npc=${npc.coords} " +
+                            "interaction=${player.interaction} coroutine=${player.activeCoroutine} " +
+                            "delay=${player.delay} route=${player.routeDestination} " +
+                            "modals=${player.ui.modals} topLevel=${player.ui.topLevel} " +
+                            "state=$v crop=$crop protected=$protected " +
+                            "dragonfruit=${player.inv.count(dragonfruit)} messages=$messages"
+                    )
+                }
                 advanceUntil({ player.inv.count(dragonfruit) == 0 }, timeoutTicks = 20) {
                     "no dragonfruit taken: ${player.inv.count(dragonfruit)} left"
                 }
