@@ -9,10 +9,14 @@ player lands on a guessed tile: a wrong floor, a sealed room, the middle of nowh
   --regen [--cache DIR]  (local, from the vanilla cache map) write climb_unpaired.tsv: every placed
                          climb loc whose fallback destination has no paired loc
   (default, Batch boot)  fail on an unpaired loc type that no content script binds (onOpLoc / find of
-                         its name outside the generic fallback) and that climb_unpaired_baseline.txt
-                         does not list. Baseline only shrinks; bind the loc (real destination) or add
-                         a Wiki block message to fix a row.
-Prints CLIMB-PAIRS unpaired_types=N bound=B baseline=K new=M.
+                         its name outside the generic fallback), that the loc transport data does not
+                         serve at every unpaired placement, and that climb_unpaired_baseline.txt does
+                         not list. Baseline only shrinks; bind the loc (real destination), add a
+                         loc_transports_hand.tsv row, or add a Wiki block message to fix a row.
+A placement is "served" when loc_transports(.tsv|_hand.tsv) has a row for the same loc id with a climb
+op in the same direction, on the same level, origin within TRANSPORT_RADIUS: TransportFallback runs
+before the ladder guess and sends the player to that row's real destination.
+Prints CLIMB-PAIRS unpaired_types=N bound=B served=S baseline=K new=M.
 """
 import os
 import re
@@ -26,6 +30,10 @@ BASELINE = os.path.join(HERE, "climb_unpaired_baseline.txt")
 WORDS = ("ladder", "stair", "steps", "trapdoor", "hatch", "manhole", "rope", "vine")
 UP, DOWN = 1, -1
 OFFSET, MAX_LEVEL, PAIR_RADIUS = 6400, 3, 20
+TRANSPORT_RADIUS = 6  # TransportFallback's ORIGIN_RADIUS
+TRANSPORTS = os.path.join(ROOT, "content", "generic", "generic-locs", "src", "main", "resources", "org", "rsmod",
+                          "content", "generic", "locs", "transports")
+LOC_SYM = os.path.join(ROOT, ".data", "symbols", "loc.sym")
 
 
 def direction(label):
@@ -122,18 +130,67 @@ def bound_names():
     return set(re.findall(r"\"([a-z0-9_]+)\"", "\n".join(text)))
 
 
+def load_transports(paths):
+    """{loc id: [(direction, x, z, level)]} from loc_transports-style TSVs (climb ops only)."""
+    out = {}
+    for path in paths:
+        if not os.path.exists(path):
+            continue
+        for line in open(path, encoding="utf-8"):
+            if line.startswith("#") or not line.strip():
+                continue
+            f = line.rstrip("\n").split("\t")
+            d = direction(f[1]) if len(f) > 4 else None
+            if d is None or not (f[0].isdigit() and f[2].lstrip("-").isdigit()):
+                continue
+            out.setdefault(int(f[0]), []).append((d, int(f[2]), int(f[3]), int(f[4])))
+    return out
+
+
+def load_ids(path):
+    ids = {}
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            f = line.rstrip("\n").split("\t")
+            if len(f) >= 2 and f[0].isdigit():
+                ids[f[1]] = int(f[0])
+    return ids
+
+
+def served_types(rows, ids, transports):
+    """Types whose every unpaired placement a transport row serves. rows: [(name, "x,z,lv", dir)]."""
+    per = {}
+    for name, at, d in rows:
+        x, z, lv = map(int, at.split(","))
+        want = UP if d == "up" else DOWN
+        hit = any(td == want and tl == lv and max(abs(tx - x), abs(tz - z)) <= TRANSPORT_RADIUS
+                  for td, tx, tz, tl in transports.get(ids.get(name, -1), []))
+        per.setdefault(name, []).append(hit)
+    return {n for n, hits in per.items() if all(hits)}
+
+
+def unpaired_rows(path):
+    return [tuple(l.rstrip("\n").split("\t")[:3]) for l in open(path, encoding="utf-8")
+            if l.strip() and not l.startswith("#")]
+
+
 def main(argv):
     if "--regen" in argv:
         regen(argv[argv.index("--cache") + 1] if "--cache" in argv else "~/code/rsmod/.data/cache/vanilla")
         return 0
-    types = sorted({l.split("\t")[0] for l in open(OUT, encoding="utf-8") if l.strip() and not l.startswith("#")})
-    bound = bound_names()
+    rows = unpaired_rows(OUT)
+    types = sorted({r[0] for r in rows})
+    transports = load_transports([os.path.join(TRANSPORTS, "loc_transports.tsv"),
+                                  os.path.join(TRANSPORTS, "loc_transports_hand.tsv")])
+    served = served_types(rows, load_ids(LOC_SYM), transports)
+    bound = bound_names() | served
     base = set()
     if os.path.exists(BASELINE):
         base = {l.strip() for l in open(BASELINE, encoding="utf-8") if l.strip() and not l.startswith("#")}
     open_types = [t for t in types if t not in bound]
     new = [t for t in open_types if t not in base]
-    print(f"CLIMB-PAIRS unpaired_types={len(types)} bound={len(types) - len(open_types)} baseline={len(base)} new={len(new)}")
+    print(f"CLIMB-PAIRS unpaired_types={len(types)} bound={len(types) - len(open_types)} served={len(served)} "
+          f"baseline={len(base)} new={len(new)}")
     for t in new:
         print(f"::error::climb_pairs: {t}: the generic climb fallback lands it next to no paired loc (see climb_unpaired.tsv); bind its real destination or block it with the Wiki message")
     for t in sorted(base - set(open_types)):
