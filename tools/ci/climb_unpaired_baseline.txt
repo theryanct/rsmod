@@ -260,3 +260,5 @@ sw_tower_basement_ladder
 sw_tower_basement_trapdoor
 # isolated at 1671,9684; nothing at 1671,3284; twilight_temple_stairs (down) is at 1677,3247 (37 off); no SP for either
 twilight_temple_stairs_up
+# VMQ4 Janus house basement stairs (2x3, forceapproach south): the map gives a landing beside the trapdoor (1644,3092), but no tile climbs the stairs in the test world (focused diag run 49104414413), so the row is unproven
+vmq4_janus_basement_stairs

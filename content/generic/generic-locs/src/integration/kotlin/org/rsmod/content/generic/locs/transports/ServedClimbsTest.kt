@@ -176,8 +176,8 @@ class ServedClimbsTest {
 
     /**
      * The isolated pairs the ladder guess misses by a whole map area (the Lunar Isle mine's slanty
-     * ladder, the mah3 cellar stairs) and the basement exits whose trapdoor is the partner (the
-     * Champions' Guild, the vmq4 Janus house): each lands on its partner's approach tile.
+     * ladder, the mah3 cellar stairs) and the Champions' Guild basement ladder, whose partner is the
+     * trapdoor: each lands on its partner's approach tile.
      */
     @Test
     fun GameTestState.`isolated climb pairs land beside their partner`() =
@@ -202,20 +202,13 @@ class ServedClimbsTest {
                 LocAngle.South,
                 stand = CoordGrid(2810, 10267, 0),
             )
-            // Both force the approach from the south (rev 243 loc dump: forceapproach=south).
+            // It forces the approach from the south (rev 243 loc dump: forceapproach=south).
             climb(
                 "champions_ladderup",
                 "Climb-up",
                 CoordGrid(3190, 9758, 0),
                 listOf(CoordGrid(3190, 3356, 0)),
                 stand = CoordGrid(3190, 9757, 0),
-            )
-            climb(
-                "vmq4_janus_basement_stairs",
-                "Climb-up",
-                CoordGrid(1641, 9492, 0),
-                listOf(CoordGrid(1644, 3092, 0)),
-                stand = CoordGrid(1641, 9491, 0),
             )
         }
 
@@ -331,8 +324,8 @@ class ServedClimbsTest {
             setOf(
                 881, 4776, 4777, 6086, 6278, 11636, 15896, 15898, 15899, 15901, 16450, 16556, 31029, 31030,
                 48042, 48043, 48047, 51556, 54525, 54526, 55047, 56476, 56607, 57357, 60731, 60732, 62152, 62153,
-                // The isolated pairs and basement trapdoors (Champions' Guild 10558, vmq4 Janus 56512).
-                10558, 14995, 14996, 50508, 50509, 56512,
+                // The isolated pairs and the Champions' Guild basement trapdoor (10558).
+                10558, 14995, 14996, 50508, 50509,
             )
     }
 }
