@@ -1375,7 +1375,12 @@ class PlaythroughRunner(
         return deps.npcList.filter { npc ->
             npc.lifecycleDelCycle != -1 &&
                 npc.coords.level == at.level &&
-                npc.coords.chebyshevDistance(at) <= MID_RELOG_RADIUS
+                npc.coords.chebyshevDistance(at) <= MID_RELOG_RADIUS &&
+                // The world's roaming implings are temp spawns too, but no quest's: one wandering
+                // past made What Lies Below's mid-relog read it as "the login re-created a quest
+                // npc" and skip the redo of "Bring it on!", so the king never came back (strict
+                // steps 82 / 98).
+                !npc.type.internalName.startsWith("ii_impling")
         }
     }
 
