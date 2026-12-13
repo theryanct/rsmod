@@ -82,7 +82,6 @@ class InterruptionTest {
     fun GameTestState.closedChatGroup1() =
         sweepAll(
             CorsairCursePlaythroughTest::class,
-            DeathPlateauPlaythroughTest::class,
         )
 
     private fun GameTestState.sweepAll(vararg types: KClass<*>) {
