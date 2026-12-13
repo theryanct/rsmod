@@ -687,56 +687,6 @@ loc	20283	op1	Climb-up	9538	null
 loc	20341	op1	Open	13099	Gate
 loc	20348	op1	Search	13099	Spice stall
 loc	2038	op1	Hit	10036	Dummy
-loc	20407	op1	Mine	10822	Tin ore vein
-loc	20407	op1	Mine	11079	Tin ore vein
-loc	20408	op1	Mine	10822	Copper ore vein
-loc	20408	op1	Mine	11079	Copper ore vein
-loc	20410	op1	Mine	10821	Coal ore vein
-loc	20410	op1	Mine	11077	Coal ore vein
-loc	20410	op1	Mine	11079	Coal ore vein
-loc	20411	op1	Mine	10821	Coal ore vein
-loc	20411	op1	Mine	11077	Coal ore vein
-loc	20411	op1	Mine	11079	Coal ore vein
-loc	20412	op1	Mine	10821	Coal ore vein
-loc	20412	op1	Mine	11077	Coal ore vein
-loc	20412	op1	Mine	11079	Coal ore vein
-loc	20413	op1	Mine	10821	Coal ore vein
-loc	20413	op1	Mine	11077	Coal ore vein
-loc	20413	op1	Mine	11079	Coal ore vein
-loc	20414	op1	Mine	11077	Adamant ore vein
-loc	20414	op1	Mine	11079	Adamant ore vein
-loc	20415	op1	Mine	11077	Adamant ore vein
-loc	20415	op1	Mine	11079	Adamant ore vein
-loc	20416	op1	Mine	11079	Adamant ore vein
-loc	20417	op1	Mine	11077	Adamant ore vein
-loc	20418	op1	Mine	11077	Mithril ore vein
-loc	20418	op1	Mine	11079	Mithril ore vein
-loc	20419	op1	Mine	11077	Mithril ore vein
-loc	20419	op1	Mine	11079	Mithril ore vein
-loc	20420	op1	Mine	11077	Mithril ore vein
-loc	20420	op1	Mine	11079	Mithril ore vein
-loc	20421	op1	Mine	11077	Mithril ore vein
-loc	20422	op1	Mine	10821	Iron ore vein
-loc	20423	op1	Mine	10821	Iron ore vein
-loc	20425	op1	Mine	10821	Iron ore vein
-loc	20443	op1	Mine	10822	Tin ore vein
-loc	20443	op1	Mine	11079	Tin ore vein
-loc	20443	op1	Mine	13718	Tin ore vein
-loc	20444	op1	Mine	10822	Tin ore vein
-loc	20444	op1	Mine	11079	Tin ore vein
-loc	20444	op1	Mine	13718	Tin ore vein
-loc	20445	op1	Mine	10822	Tin ore vein
-loc	20445	op1	Mine	11079	Tin ore vein
-loc	20445	op1	Mine	13718	Tin ore vein
-loc	20446	op1	Mine	10822	Copper ore vein
-loc	20446	op1	Mine	11079	Copper ore vein
-loc	20446	op1	Mine	13718	Copper ore vein
-loc	20447	op1	Mine	10822	Copper ore vein
-loc	20447	op1	Mine	11079	Copper ore vein
-loc	20447	op1	Mine	13718	Copper ore vein
-loc	20448	op1	Mine	13718	Copper ore vein
-loc	20449	op1	Mine	13718	Clay ore vein
-loc	20450	op1	Mine	13718	Clay ore vein
 loc	20782	op1	Climb-up	7505	Spikey chain
 loc	20783	op1	Climb-down	7505	Spikey chain
 loc	20786	op1	Use	7505	Portal
