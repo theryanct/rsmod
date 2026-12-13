@@ -51,9 +51,24 @@ internal object FarmingObjs : ObjReferences() {
 
 internal object FarmingLocs : LocReferences() {
     val byName: Map<String, LocType> =
-        (FarmingData.patches.map { it.loc } + FarmingData.bins.map { it.loc })
+        (FarmingData.patches.flatMap { it.locs } + FarmingData.bins.map { it.loc })
             .distinct()
             .associateWith { find(it) }
+
+    /**
+     * The Woodcutting Guild's redwood: its woodcutting params (level 90, 380 xp, redwood logs and the
+     * redwood axe success rates, set by the woodcutting module) are reused for the farmed redwood.
+     */
+    val guild_redwood = find("redwoodtree_l")
+}
+
+/** Alexandra (Wiki): protects the redwood for 6 dragonfruit, removes it for 2,000 coins. */
+internal object RedwoodNpcs : NpcReferences() {
+    val alexandra = find("farming_gardener_farmguild_redwood")
+}
+
+internal object RedwoodObjs : ObjReferences() {
+    val coins = find("coins")
 }
 
 internal object FarmingNpcs : NpcReferences() {
