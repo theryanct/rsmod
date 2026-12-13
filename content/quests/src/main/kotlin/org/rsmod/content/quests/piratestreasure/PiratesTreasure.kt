@@ -473,6 +473,7 @@ constructor(
             startDialogue(gardener) {
                 chatNpc(angry, "First moles, now this! Take this, vandal!")
             }
+            Pt3Diag.last = gardener
             println("PT3DIAG spawn hp=${gardener.hitpoints} base=${gardener.baseHitpointsLvl} delCycle=${gardener.lifecycleDelCycle}")
             gardener.opPlayer2(player, aiInteractions)
             println("PT3DIAG after opPlayer2 hp=${gardener.hitpoints} slot=${gardener.slotId}")
@@ -648,4 +649,9 @@ internal object PirateVarpBuilds : VarpBuilder() {
     init {
         build("pirate_progress")
     }
+}
+
+/** Throwaway probe holder. */
+object Pt3Diag {
+    @JvmField var last: org.rsmod.game.entity.Npc? = null
 }
