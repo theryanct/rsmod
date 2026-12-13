@@ -2435,6 +2435,17 @@ class PlaythroughRunner(
                 val m = c.declaredMethods.first { it.name.startsWith("near") }
                 m.invoke(inst, shownType.id, shownType.op.getOrNull(slot - 1), loc.coords)
             }.getOrElse { "err $it" }
+            val tf = runCatching {
+                val f = org.rsmod.api.player.interact.OpInterceptors::class.java.getDeclaredField("locOps")
+                f.isAccessible = true
+                val i = (f.get(org.rsmod.api.player.interact.OpInterceptors) as List<*>).first { it!!.javaClass.name.endsWith("TransportFallback\$Interceptor") }!!
+                val outer = i.javaClass.getDeclaredField("this\$0").apply { isAccessible = true }.get(i)
+                val li = outer.javaClass.declaredFields.first { it.type.name.endsWith("LocInteractions") }.apply { isAccessible = true }.get(outer) as org.rsmod.api.player.interact.LocInteractions
+                "tfLI=" + System.identityHashCode(li) + " depsLI=" + System.identityHashCode(deps.locInteractions) +
+                    " tfOp=" + (li.opTrigger(player, loc, op) != null) + " tfAp=" + (li.apTrigger(player, loc, op, type) != null) +
+                    " depsAp=" + (deps.locInteractions.apTrigger(player, loc, op, type) != null)
+            }.getOrElse { "tf err $it" }
+            println("DIAG-TF step=$stepIndex $tf scripts=${playthrough.scripts.map { it.simpleName }}")
             println(
                 "DIAG-LOCOP step=$stepIndex ${step.loc} id=${type.id} cg=${type.contentGroup} shown=${shownType.internalName} " +
                     "slot=$slot ops=${shownType.op.toList()} bound=$bound near=$near interceptors=$ops claim=" +
