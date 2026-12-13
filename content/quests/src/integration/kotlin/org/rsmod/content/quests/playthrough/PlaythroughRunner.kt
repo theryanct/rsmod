@@ -1605,8 +1605,9 @@ class PlaythroughRunner(
                 redoMoved = false
             }
             if (!softClosed) {
-                // The last attempt ran to its end: its lines are what the expectations are checked against.
-                stepClosed = false
+                // stepClosed stays set: this last attempt is a re-talk after the closes (Katrine's "Have you got
+                // those crossbows" for her first offer), so the first run's lines are not owed here. The plain
+                // run of the same playthrough still checks every heard line in full.
                 if (pages > 0 && !trivial && expects.isNotEmpty() && !reached(expects)) {
                     retalk(step, expects, first)
                 }
