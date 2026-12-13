@@ -34,7 +34,7 @@ class TownsfolkScript : PluginScript() {
 
     private fun ScriptContext.talkTo(types: List<NpcType>, pool: suspend Dialogue.() -> Unit) {
         for (type in types) {
-            if (!isNpcOpBound(type, 1)) {
+            if (false && !isNpcOpBound(type, 1)) {
                 onOpNpc1(type) { startDialogue(it.npc) { pool() } }
             }
         }
