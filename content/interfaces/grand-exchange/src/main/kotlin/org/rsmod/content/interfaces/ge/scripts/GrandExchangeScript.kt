@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.market.MarketPrices
+import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.input.ObjDialogCancelledException
 import org.rsmod.api.player.output.ClientScripts.mesLayerClose
 import org.rsmod.api.player.output.StockMarket
@@ -150,14 +151,46 @@ constructor(
                 onOpLocSlot(type, slot + 1) { openExchange() }
                 locs++
             }
-            // Only the GE's own booths: other bank booths' "Collect" is left to the bank module.
             val collect = type.op.indexOfFirst { it.equals("Collect", ignoreCase = true) }
             if (collect != -1) {
                 onOpLocSlot(type, collect + 1) { openCollectionBox() }
             }
         }
-        logger.info { "Grand Exchange: bound $npcs clerks and $locs booths." }
+        val banks = bindBankCollect()
+        logger.info { "Grand Exchange: bound $npcs clerks, $locs booths, $banks bank Collects." }
     }
+
+    /**
+     * Bank booths, chests, tables and counters carry a "Collect" op: it opens the GE collection
+     * box, the same one Banker op4 opens (Wiki, Grand Exchange: items "can be collected at any
+     * bank"). Ops already bound by another script are left alone.
+     */
+    private fun ScriptContext.bindBankCollect(): Int {
+        var bound = 0
+        for (type in locTypes.values) {
+            // Nameless multiloc booth parents (bankbooth_multi, ...) carry the "Bank" op instead.
+            val bankOp = type.op.any { it.equals("Bank", ignoreCase = true) }
+            if (!isBankLoc(type.name) && !bankOp) {
+                continue
+            }
+            val slot = type.op.indexOfFirst { it.equals("Collect", ignoreCase = true) } + 1
+            if (slot !in 1..5 || isLocOpClaimed(slot, type.id)) {
+                continue
+            }
+            onOpLocSlot(type, slot) { openCollectionBox() }
+            bound++
+        }
+        return bound
+    }
+
+    private fun ScriptContext.isLocOpClaimed(slot: Int, id: Int): Boolean =
+        when (slot) {
+            1 -> eventBus.isClaimed(LocEvents.Op1::class.java, id)
+            2 -> eventBus.isClaimed(LocEvents.Op2::class.java, id)
+            3 -> eventBus.isClaimed(LocEvents.Op3::class.java, id)
+            4 -> eventBus.isClaimed(LocEvents.Op4::class.java, id)
+            else -> eventBus.isClaimed(LocEvents.Op5::class.java, id)
+        }
 
     private fun ScriptContext.onOpNpcSlot(
         type: NpcType,
@@ -856,3 +889,7 @@ constructor(
         VarpSync.writeVarp(this, varbit.baseVar, vars[varbit.baseVar])
     }
 }
+
+/** A bank booth, chest, table or counter; names may be coloured (`<col=ffff00>Bank Crab</col>`). */
+internal fun isBankLoc(name: String): Boolean =
+    name.replace(Regex("<[^>]*>"), "").split(' ').any { it.equals("bank", ignoreCase = true) }

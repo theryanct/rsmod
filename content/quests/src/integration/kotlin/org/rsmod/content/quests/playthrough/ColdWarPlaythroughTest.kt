@@ -284,7 +284,7 @@ class ColdWarPlaythroughTest {
         val FRED = coords("0_49_51_53_9")
         val KGP = coords("1_41_62_16_41")
         val NOODLE = coords("1_41_62_14_42")
-        val DEBRIEF = coords("0_41_162_11_14")
+        val DEBRIEF = coords("0_41_162_23_16")
         val INSTRUCTOR = coords("1_41_63_30_8")
         val BOOTH_AGENT = coords("0_41_162_31_38")
         val PING = coords("0_41_162_46_27")
