@@ -156,7 +156,8 @@ class FarmingDiseaseTest {
                 FarmingClock.skewMinutes += 40
                 random.fill(5, 1)
                 FarmingHooks.refresh(player)
-                assertTrue(player.vars[herbs.transmit] == 5) { "iasor-guarded guam diseased: transmit=${player.vars[herbs.transmit]}" }
+                // Healthy guam after its stage-1 cycle = 6 (as in the compost test).
+                assertTrue(player.vars[herbs.transmit] == 6) { "iasor-guarded guam diseased: transmit=${player.vars[herbs.transmit]}" }
                 FarmingClock.skewMinutes += 20
                 random.fill(4, 1)
                 FarmingHooks.refresh(player)
