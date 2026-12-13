@@ -17,6 +17,7 @@ import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
+import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -100,6 +101,10 @@ class GhostsAhoyPlaythroughTest {
         // Requirements: Priest in Peril, The Restless Ghost, 25 Agility, 20 Cooking.
         completeOtherQuest(PRIEST_IN_PERIL)
         amuletFromUrhney()
+        // Brought (Quick guide "Items required": 31 ecto-tokens): the captain's 25 are given at
+        // his step; the other 6 pay the town barrier's 2-token toll on the way in (Quick guide
+        // "Pay 2 ecto-tokens").
+        give("ectotoken", 6)
         setLevel("agility", 25)
         setLevel("cooking", 20)
         wear("amulet_of_ghostspeak")
@@ -175,13 +180,20 @@ class GhostsAhoyPlaythroughTest {
         expectCarrying("ahoy_map_complete")
         expectNotCarrying("ahoy_map_scrap_3")
         // The ghost captain on the docks rows you to Dragontooth Island for 25 ecto-tokens.
+        // Tolls left over from the barrier stay carried (the runner only walks through it in
+        // strict mode), so the captain's fare is checked as exactly 25 taken.
         give("ectotoken", 25)
+        var tokens = 0
+        server("ecto-tokens before the fare") { tokens = ectoTokens(it) }
         talk(
             "ahoy_ghost_captain_1",
             at = CAPTAIN,
             options = listOf("Okay, here's 25 ectotokens. Let's go."),
         )
-        expectNotCarrying("ectotoken")
+        server("the captain took 25 ecto-tokens") {
+            val paid = tokens - ectoTokens(it)
+            check(paid == 25) { "paid $paid ecto-tokens, expected 25" }
+        }
         expectNear(ISLAND_LANDING, radius = 5)
         // Dig at the treasure's spot (GhostsAhoyBook BOOK_X/BOOK_Z) with the map carried.
         give("spade")
@@ -298,6 +310,11 @@ class GhostsAhoyPlaythroughTest {
             options = listOf("Father Aereck sent me to talk to you.", "He's got a ghost haunting his graveyard."),
         )
         expectCarrying("amulet_of_ghostspeak")
+    }
+
+    private fun ectoTokens(player: Player): Int {
+        val id = PlaythroughNames.obj("ectotoken")
+        return player.inv.objs.sumOf { o -> if (o?.id == id) o.count else 0 }
     }
 
     private fun PlaythroughBuilder.materialsTaken() {
