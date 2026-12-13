@@ -166,7 +166,7 @@ class RegicidePlaythroughTest {
         const val PRESSURE_UP = "regicide_still:regicide_pressure_valve_up"
         const val ADD_COAL = "regicide_still:regicide_add_coal"
         /** East of the castle drawbridge, inside the custom `regicide_castle` area. */
-        val CASTLE_GATE = coords("0_40_51_30_33") // 2590,3297
+        val CASTLE_GATE = coords("0_40_51_28_33") // 2588,3297: inside regicide_castle (x 2565..2594, z 3282..3312), 6 from QH 2582,3298
         /** area.sym regicide_castle. */
         const val CASTLE_AREA: Short = 32740
         val LATHAS = coords("1_40_51_18_30")
