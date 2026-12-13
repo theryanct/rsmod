@@ -307,6 +307,7 @@ loc	14001	op1	Read	13109	null
 loc	14001	op1	Read	15948	null
 loc	14010	op1	Read	13366	Wish-list
 loc	1408	op1	Pick	11057	Pineapple Plant
+loc	14106	op1	Jump-down	11673	Rocks
 loc	14170	op1	Use-Logs	10810	null
 loc	14203	op1	Climb-through (normal)	13210	Broken bars
 loc	14203	op2	Climb-through (private)	13210	Broken bars
@@ -400,6 +401,7 @@ loc	15391	op5	Build	7534	Stair Space
 loc	15391	op5	Build	7790	Stair Space
 loc	15391	op5	Build	8046	Stair Space
 loc	15391	op5	Build	8302	Stair Space
+loc	154	op1	Jump-up	11673	Rocks
 loc	15410	op1	Mine	9377	Rune essence
 loc	15419	op1	Swing Across	10794	Monkeybars
 loc	15428	op5	Build	7534	Floor space
@@ -448,6 +450,10 @@ loc	16214	op1	Search	9541	Fairy workbench
 loc	16264	op1	Chop-down	13881	Tree
 loc	16265	op1	Chop-down	12102	Tree
 loc	16465	op2	Listen	13972	Crevice
+loc	16521	op1	Climb	11321	Rocks
+loc	16522	op1	Climb	11321	Rocks
+loc	16523	op1	Climb	11577	Rocks
+loc	16524	op1	Climb	11577	Rocks
 loc	16525	op1	Jump-up	14746	Weathered wall
 loc	16526	op1	Jump-down	14746	Weathered wall
 loc	16655	op2	Status	14647	Bone grinder
@@ -469,6 +475,8 @@ loc	16999	op1	Climb	13622	Rocks
 loc	17042	op1	Grapple	11317	Rocks
 loc	17048	op1	Jump	10032	Wall
 loc	17048	op1	Jump	11593	Wall
+loc	17051	op1	Jump	12084	Wall
+loc	17052	op1	Jump	12084	Wall
 loc	17235	op1	Take-bowl	9625	Table
 loc	17238	op1	Search	9625	Aspidistra plant
 loc	17269	op1	Walk-across	9625	Crystal bridge
@@ -1082,6 +1090,11 @@ loc	26280	op3	Store	10288	Absorption potion
 loc	26292	op1	Unlock	10288	Dominic's coffer
 loc	26292	op1	Use	10288	Dominic's coffer
 loc	2638	op1	Look	10804	Totem Pole
+loc	26400	op1	Climb	11578	Rocky handholds
+loc	26401	op1	Climb	11578	Rocky handholds
+loc	26402	op1	Climb	11578	Rocky handholds
+loc	26404	op1	Climb	11834	Rocky handholds
+loc	26406	op1	Climb	11834	Rocky handholds
 loc	26457	op1	Take	8494	<col=ff9040>Bird snare
 loc	26502	op1	Open (normal)	11346	Big door
 loc	26502	op2	Open (private)	11346	Big door
@@ -2400,6 +2413,8 @@ loc	42462	op1	Search	4920	Lizardman eggs
 loc	42464	op1	Open	6199	Trapdoor
 loc	42465	op1	Inspect	7223	Wine barrel
 loc	42466	op1	Take-from	6713	Protest Banners
+loc	42506	op1	Enter	12181	Tunnel
+loc	42507	op1	Enter	12181	Tunnel
 loc	42819	op1	Enter	12335	Portal
 loc	42826	op1	Travel	12335	Rowboat
 loc	42827	op1	Take	12335	Armour crate
@@ -2856,6 +2871,8 @@ loc	532	op1	Open	15436	Door
 loc	53224	op1	Tag	11837	Agility dispenser
 loc	53224	op2	Pay	11837	Agility dispenser
 loc	53224	op3	Redeem	11837	Agility dispenser
+loc	53250	op1	Enter	12181	Tunnel
+loc	53251	op1	Enter	12181	Tunnel
 loc	53272	op3	Bait	10029	Pit trap
 loc	53272	op3	Trap	10029	Pit
 loc	53272	op4	Dismantle	10029	Collapsed trap
@@ -3637,6 +3654,8 @@ loc	62415	op1	Climb-down	13358	Slope
 loc	62416	op1	Cross	13358	Ditch
 loc	62417	op1	Climb	10032	Rough wall
 loc	62417	op1	Climb	11593	Rough wall
+loc	62418	op1	Climb	12084	Rough wall
+loc	62419	op1	Climb	12084	Rough wall
 loc	62420	op1	Swim-to	11312	Shore
 loc	62421	op1	Swim-to	11317	Shore
 loc	62533	op1	Loot	12600	Pete's crate
@@ -3859,6 +3878,8 @@ loc	9734	op1	Chop down	12335	Oak tree
 loc	9734	op1	Chop down	12336	Oak tree
 loc	9734	op1	Chop down	12592	Oak tree
 loc	9734	op1	Chop down	5958	Oak tree
+loc	9739	op1	Use	11674	Crevice
+loc	9740	op1	Use	11674	Crevice
 loc	9748	op1	Collect	7496	Crystal dispenser
 loc	9749	op1	Collect	7496	Crystal dispenser
 loc	9750	op1	Search	7496	Crystal

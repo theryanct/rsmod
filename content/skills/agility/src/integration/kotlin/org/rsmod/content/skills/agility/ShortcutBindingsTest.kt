@@ -9,7 +9,6 @@ import org.rsmod.api.player.events.interact.LocUnimplementedEvents
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.skills.agility.Agility
 import org.rsmod.events.EventBus
 import org.rsmod.events.SuspendEvent
 import org.rsmod.game.loc.LocEntity
@@ -272,10 +271,13 @@ class ShortcutBindingsTest {
                 // Real shortcuts whose landing tiles need in-game confirmation (multi-loc paths,
                 // level-change climbs, far-apart tunnel pairs, single locs with no far side).
                 "cof_" to "Chasm of Fire gaps / chain: per-platform landing tiles",
+                "godwars_climbing_rocks" to "GWD handholds: multi-loc path, per-loc landing tiles",
                 "slayertower_" to "Slayer Tower chains / ivy / window: level-change landing tiles",
                 "swamp_cave_steppingstone" to "Lumbridge Swamp Caves stones: multi-stone path",
+                "cavewall_shortcut_" to "Asgarnian Ice Dungeon tunnels: far-apart pair landing tiles",
                 "motherlode_shortcut" to "Motherlode Mine dark tunnels: per-tunnel landing tiles",
                 "karuulm_dungeon_shortcut_pipe" to "Karuulm Slayer Dungeon pipe: landing tile",
+                "heroes_guild_shortcut" to "Heroes' Guild crevice: far-apart pair landing tiles",
                 "wilderness_gwd_" to "Wilderness GWD crevices / jutting wall: landing tiles",
                 "wilderness_deep_crevice" to "Deep Wilderness Dungeon crevice: landing tile",
                 "wild_cave_agility_jump" to "Revenant Caves pillars: per-pillar landing tiles",
@@ -297,8 +299,10 @@ class ShortcutBindingsTest {
         val WIDE_ALLOWLIST =
             linkedMapOf(
                 // Wiki agility shortcut, not built yet (backlog: needs Wiki level/xp + landing tiles)
+                "taverley_dragon_jump" to "Wiki agility shortcut, not built yet",
                 "elves_overpass_sc_rocks_falloff" to "scenery beside the Arandar rocks (top/bottom are bound)",
                 "yanille_wallclimb" to "Wiki agility shortcut, not built yet",
+                "falador_wallclimb" to "Wiki agility shortcut, not built yet",
                 "tlati_north_river_log_balance" to "Wiki agility shortcut, not built yet",
                 "av_balance_" to "Wiki agility shortcut, not built yet",
                 "av_scramble_" to "Wiki agility shortcut, not built yet",
@@ -389,6 +393,7 @@ class ShortcutBindingsTest {
                 "fever_" to "Quest content not built",
                 "vc_" to "Quest content not built",
                 "xbows_" to "Quest content not built",
+                "asc_troll_mountain" to "Quest content not built",
             )
 
         fun wideAllowlisted(name: String): String? =
