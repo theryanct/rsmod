@@ -332,7 +332,8 @@ coords = '0_37_59_28_21'
 
 [[spawn]]
 npc = 'frisd_oremerchant'
-coords = '0_37_59_28_21'
+# Spread within Wiki area, tile chosen by rule (area 3; CI run 49114872295): was 0_37_59_28_21, stacked on another shop npc.
+coords = '0_37_59_27_20'
 
 [[spawn]]
 npc = 'frisd_weaponmerchant'
@@ -426,7 +427,8 @@ coords = '0_40_48_7_11'
 
 [[spawn]]
 npc = 'hunting_weapon_designer'
-coords = '0_40_48_7_11'
+# Spread within Wiki area, tile chosen by rule (area 4; CI run 49114872295): was 0_40_48_7_11, stacked on another shop npc.
+coords = '0_40_48_6_10'
 
 [[spawn]]
 npc = 'frenita'
@@ -1278,7 +1280,8 @@ coords = '1_39_56_13_57'
 
 [[spawn]]
 npc = 'magic_store_owner2'
-coords = '1_40_48_31_16'
+# Spread within Wiki area, tile chosen by rule (area 6; CI run 49114872295): was 1_40_48_31_16, stacked on another shop npc.
+coords = '1_40_48_30_15'
 
 [[spawn]]
 npc = 'magic_store_owner'
@@ -1322,7 +1325,8 @@ coords = '2_38_44_32_31'
 
 [[spawn]]
 npc = 'myths_guild_weapon_seller'
-coords = '2_38_44_32_31'
+# Spread within Wiki area, tile chosen by rule (area 3; CI run 49114872295): was 2_38_44_32_31, stacked on another shop npc.
+coords = '2_38_44_31_30'
 
 [[spawn]]
 npc = 'gnome_gulluck'

@@ -213,7 +213,7 @@ coords = '0_42_54_14_7'
 # Shop assistant (Musa Point)
 [[spawn]]
 npc = 'generalassistant7'
-coords = '0_45_49_25_13'
+coords = '0_45_49_24_12'
 
 # Jeff (child)
 [[spawn]]
@@ -328,7 +328,7 @@ coords = '0_46_50_23_13'
 # Shop assistant (Rimmington)
 [[spawn]]
 npc = 'generalassistant6'
-coords = '0_46_50_5_15'
+coords = '0_46_50_4_14'
 
 # Phials
 [[spawn]]
@@ -716,7 +716,7 @@ coords = '0_48_54_60_53'
 # Shop assistant (Edgeville)
 [[spawn]]
 npc = 'generalassistant5'
-coords = '0_48_54_8_54'
+coords = '0_48_54_7_53'
 
 # Sister Scarophia
 [[spawn]]
@@ -796,7 +796,7 @@ coords = '0_49_53_63_41'
 # Head chef
 [[spawn]]
 npc = 'head_chef'
-coords = '0_49_53_7_57'
+coords = '0_49_53_6_56'
 
 # Nevet
 [[spawn]]
@@ -846,17 +846,17 @@ coords = '0_49_54_8_15'
 # Derse Venator
 [[spawn]]
 npc = 'wildy_bear_hunter'
-coords = '0_49_56_16_60'
+coords = '0_49_56_15_59'
 
 # Andros Mai
 [[spawn]]
 npc = 'wildy_skeleton_hunter'
-coords = '0_49_56_16_60'
+coords = '0_49_56_15_60'
 
 # Phabelle Bile
 [[spawn]]
 npc = 'wildy_spider_hunter'
-coords = '0_49_56_16_60'
+coords = '0_49_56_16_59'
 
 # Marten
 [[spawn]]
@@ -931,12 +931,12 @@ coords = '0_50_53_61_63'
 # Iffie
 [[spawn]]
 npc = 'varrock_granny_1'
-coords = '0_50_53_6_24'
+coords = '0_50_53_5_24'
 
 # Shop assistant (Varrock Swordshop)
 [[spawn]]
 npc = 'swordshop2'
-coords = '0_50_53_6_8'
+coords = '0_50_53_5_7'
 
 # Zaff
 [[spawn]]

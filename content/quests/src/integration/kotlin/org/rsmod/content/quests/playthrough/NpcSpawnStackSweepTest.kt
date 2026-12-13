@@ -70,6 +70,52 @@ class NpcSpawnStackSweepTest {
         }
     }
 
+    /**
+     * No two always-visible npcs share a spawn tile: a click goes to whichever the client picks. A
+     * type is always visible when it is not a multinpc (no varbit/varp picks its form) and has
+     * models; a multinpc's form follows quest state, so a stack with one is a state variant (only one
+     * shown at a time). Stacks still in [DOUBLE_VISIBLE_BASELINE] are world-spawn rows on one Wiki
+     * area pin, to be spread within the Wiki area; the file only shrinks.
+     */
+    @Test
+    fun GameTestState.`no two always-visible npcs share a spawn tile`() = runBasicGameTest {
+        val names = Guice.createInjector(SymbolModule).getInstance(NameMapping::class.java)
+        fun alwaysVisible(npc: String): Boolean {
+            val type = names.npcs[npc]?.let { cacheTypes.npcs[it] } ?: return false
+            return type.multiNpc.isEmpty() && type.multiNpcDefault <= 0 && type.models.isNotEmpty()
+        }
+        val baseline =
+            File(WorldNpcSpawns.repoRoot, DOUBLE_VISIBLE_BASELINE).takeIf { it.isFile }?.readLines()
+                ?.filter { it.isNotBlank() && !it.startsWith("#") }
+                ?.map { it.split('\t').take(2).joinToString("\t") }
+                ?.toSet() ?: emptySet()
+        val spawns = WorldNpcSpawns.all
+        check(spawns.size > 10_000) { "only ${spawns.size} npc spawns read under ${WorldNpcSpawns.repoRoot}" }
+        val stacks =
+            spawns
+                .groupBy { it.coords }
+                .mapNotNull { (coords, group) ->
+                    val visible = group.filter { alwaysVisible(it.npc) }
+                    if (visible.size < 2) return@mapNotNull null
+                    "${tomlCoords(coords)}\t${visible.map { it.npc }.sorted().joinToString(",")}" to visible
+                }
+        val hits =
+            stacks
+                .filter { (key, _) -> key !in baseline }
+                .map { (key, group) -> "$key\t" + group.joinToString(", ") { "${it.npc} in ${it.file}" } }
+                .sorted()
+        val stale = baseline - stacks.map { it.first }.toSet()
+        println(
+            "NPC-DOUBLE-VISIBLE ${hits.size} (baseline ${baseline.size}, stale ${stale.size})\n" + hits.joinToString("\n") +
+                stale.sorted().joinToString("") { "\nNPC-DOUBLE-VISIBLE stale row (remove from $DOUBLE_VISIBLE_BASELINE): $it" }
+        )
+        check(hits.isEmpty() && stale.isEmpty()) {
+            "Always-visible npcs stacked on one spawn tile (${hits.size}; coords, npcs, files): spread one within its " +
+                "Wiki area (nearest free walkable tile to the pin centre, ties by x then z), or drop a duplicate. " +
+                "Stale baseline rows: ${stale.size}\n" + hits.joinToString("\n") + stale.sorted().joinToString("") { "\nstale: $it" }
+        }
+    }
+
     /** Sym names of the npcs the quests bind a Talk-to on. */
     private fun questBoundNpcs(): Set<String> {
         val root = WorldNpcSpawns.repoRoot
@@ -114,6 +160,7 @@ class NpcSpawnStackSweepTest {
 
     private companion object {
         const val ALLOWLIST = "content/quests/src/integration/resources/npc-spawn-stack-allowlist.tsv"
+        const val DOUBLE_VISIBLE_BASELINE = "content/quests/src/integration/resources/npc-spawn-double-visible-baseline.tsv"
         val REFS_OBJECT = Regex("""object\s+(\w+)\s*:\s*NpcReferences\(""")
         val OTHER_DECL = Regex("""^(internal |private |public )?(object|class) """)
         val FIND = Regex("""val\s+(\w+)\s*=\s*find\("([^"]+)"""")

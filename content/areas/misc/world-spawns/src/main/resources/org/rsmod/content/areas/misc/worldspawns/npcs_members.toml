@@ -44153,10 +44153,6 @@ npc = 'priestperilevilmonk2'
 coords = '0_53_54_18_37'
 
 [[spawn]]
-npc = 'priestperilevilmonk2'
-coords = '0_53_54_19_33'
-
-[[spawn]]
 npc = 'ghoul'
 coords = '0_53_54_20_56'
 
@@ -45596,9 +45592,6 @@ coords = '0_54_53_20_48'
 npc = 'ghast_vis'
 coords = '0_54_53_19_9'
 
-[[spawn]]
-npc = 'ghast_vis'
-coords = '0_54_53_1_19'
 
 [[spawn]]
 npc = 'mmsnailround_swamp'
@@ -45668,9 +45661,6 @@ coords = '0_54_53_29_51'
 npc = 'ghast_vis'
 coords = '0_54_53_29_59'
 
-[[spawn]]
-npc = 'ghast_vis'
-coords = '0_54_53_2_9'
 
 [[spawn]]
 npc = 'ghast_vis'
@@ -45844,13 +45834,7 @@ coords = '0_54_53_58_26'
 npc = 'ghast_vis'
 coords = '0_54_53_59_22'
 
-[[spawn]]
-npc = 'ghast_vis'
-coords = '0_54_53_5_14'
 
-[[spawn]]
-npc = 'ghast_vis'
-coords = '0_54_53_5_45'
 
 [[spawn]]
 npc = 'ghast_vis'
@@ -51478,7 +51462,7 @@ coords = '1_39_48_49_44'
 
 [[spawn]]
 npc = 'yanille_watchman'
-coords = '1_39_48_53_40'
+coords = '1_39_48_52_39'
 
 [[spawn]]
 npc = 'yanille_watchman'

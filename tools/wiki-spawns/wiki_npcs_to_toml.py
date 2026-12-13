@@ -17,7 +17,7 @@ import json, os, re, sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spawn_region_check import INSTANCE_MAP_ALLOW, locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
+from spawn_region_check import INSTANCE_MAP_ALLOW, spread_coords, locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
 
 # `--members` generates the members-world spawns instead of the F2P ones (separate output file).
 MEMBERS_MODE = len(sys.argv) > 1 and sys.argv[1] == "--members"
@@ -240,6 +240,7 @@ for title, text in sorted(pages.items()):
                 rotation[(title, v["idx"])] += 1
                 spawns.append((npc, coords, title))
 
+spawns = [(n, spread_coords(n, c), t) for n, c, t in spawns if spread_coords(n, c)]
 with open(out_path, "w", encoding="utf-8", newline="\n") as f:
     f.write("# Generated from OSRS Wiki LocLine data (F2P) by tools/wiki-spawns/wiki_npcs_to_toml.py\n")
     for npc, coords, _ in sorted(spawns, key=lambda t: (t[1], t[0])):
